@@ -49,24 +49,22 @@ export function SellPicker({ open, onClose }: { open: boolean; onClose: () => vo
           {p.role === 'expert' ? 'Record a task in the Studio first.' : 'Switch to an expert (Maria) in the top bar to list a skill.'}
         </EmptyState>
       ) : (
-        <ul className="space-y-2">
+        <ul className="divide-y divide-line border-y border-line">
           {list.map((s) => {
             const st = listability(s)
             const body = (
               <>
-                <div className="grid size-10 shrink-0 place-items-center rounded-md bg-white/[0.04] text-fg-subtle shadow-[inset_0_0_0_1px_var(--color-line)]">
-                  <Store className="size-4" aria-hidden />
-                </div>
+                <Store className="size-4 shrink-0 text-fg-faint" strokeWidth={1.5} aria-hidden />
                 <div className="min-w-0 flex-1">
-                  <div className="truncate text-[13px] font-medium text-fg">{s.title}</div>
-                  <div className="mt-1 flex flex-wrap items-center gap-2 text-[11px] text-fg-subtle">
+                  <div className="truncate text-sm font-medium text-fg">{s.title}</div>
+                  <div className="mt-1.5 flex flex-wrap items-center gap-2 text-[11px] text-fg-subtle">
                     <VerifiedBadge status={s.verification_status} />
                     <span className="telemetry">{s.steps_count} steps</span>
                     <span className="telemetry">{fmtDuration(s.duration)}</span>
                   </div>
                 </div>
                 <Badge tone={st.ok ? 'ok' : 'neutral'}>{st.reason}</Badge>
-                {st.ok && <ArrowRight className="size-4 text-fg-subtle" aria-hidden />}
+                {st.ok && <ArrowRight className="size-4 text-fg-muted" aria-hidden />}
               </>
             )
             return (
@@ -76,7 +74,7 @@ export function SellPicker({ open, onClose }: { open: boolean; onClose: () => vo
                     to={`/exchange/sell/${s.id}`}
                     onClick={onClose}
                     data-testid={`sell-pick-${s.id}`}
-                    className="flex items-center gap-3 rounded-lg bg-white/[0.02] p-3 shadow-[inset_0_0_0_1px_var(--color-line)] transition-colors hover:bg-ion/[0.05] hover:shadow-[inset_0_0_0_1px_rgb(60_215_255/0.35)]"
+                    className="flex items-center gap-4 px-2 py-4 transition-colors hover:bg-white/[0.03]"
                   >
                     {body}
                   </Link>
@@ -84,7 +82,7 @@ export function SellPicker({ open, onClose }: { open: boolean; onClose: () => vo
                   <Link
                     to={s.listed ? `/exchange/sell/${s.id}` : `/skills/${s.id}`}
                     onClick={onClose}
-                    className={cn('flex items-center gap-3 rounded-lg p-3 opacity-70 shadow-[inset_0_0_0_1px_var(--color-line)] hover:opacity-100')}
+                    className={cn('flex items-center gap-4 px-2 py-4 opacity-60 transition-opacity hover:opacity-100')}
                   >
                     {body}
                   </Link>

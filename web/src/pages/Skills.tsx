@@ -6,47 +6,40 @@ import type { SkillSummary } from '@/lib/api'
 import { fmtAgo, fmtDuration } from '@/lib/format'
 import { cn } from '@/lib/cn'
 import { Page, PageHeader } from '@/components/layout/Page'
-import { Badge, ButtonLink, EmptyState, ErrorState, Panel, Segmented, SkillStatusBadge, Skeleton, Spotlight, TextInput, VerifiedBadge } from '@/components/ui'
+import { Badge, ButtonLink, EmptyState, ErrorState, Segmented, SkillStatusBadge, Skeleton, TextInput, VerifiedBadge } from '@/components/ui'
 
 export function SkillCard({ s }: { s: SkillSummary }) {
   return (
-    <Spotlight className="panel group overflow-hidden rounded-xl has-[:focus-visible]:shadow-[0_0_0_2px_var(--color-ion),0_0_28px_-6px_rgb(60_215_255/0.7)]">
-      <Link to={`/skills/${s.id}`} className="flex h-full flex-col outline-none" data-testid={`skill-card-${s.id}`}>
-        <div className="relative aspect-video overflow-hidden bg-ink-950">
-          {s.thumb ? <img src={s.thumb} alt="" loading="lazy" className="size-full object-cover opacity-85 transition-transform duration-500 group-hover:scale-[1.03]" /> : <div className="size-full grid-bg" />}
-          <div className="absolute inset-0 bg-gradient-to-t from-ink-850 via-ink-850/10 to-transparent" />
-          <div className="absolute top-3 left-3 flex gap-1.5">
-            <SkillStatusBadge status={s.status} className="bg-ink-950/70 backdrop-blur" />
-            {s.listed && (
-              <Badge tone="violet" icon={<Store className="size-3" />} className="backdrop-blur">
-                Listed
-              </Badge>
-            )}
-          </div>
-          {s.status === 'processing' && (
-            <div className="absolute inset-0 grid place-items-center">
-              <Loader2 className="size-6 animate-spin text-ion" />
-            </div>
-          )}
+    <Link to={`/skills/${s.id}`} className="group flex flex-col rounded-xl outline-none focus-visible:ring-2 focus-visible:ring-ion focus-visible:ring-offset-8 focus-visible:ring-offset-ink-900" data-testid={`skill-card-${s.id}`}>
+      <div className="relative aspect-video overflow-hidden rounded-xl bg-ink-950 ring-1 ring-line transition-shadow group-hover:ring-line-bright">
+        {s.thumb && <img src={s.thumb} alt="" loading="lazy" className="size-full object-cover opacity-80 transition-[opacity,transform] duration-500 group-hover:scale-[1.02] group-hover:opacity-100" />}
+        <div className="absolute top-3 left-3 flex gap-1 rounded-full bg-ink-950/80 p-0.5 backdrop-blur">
+          <SkillStatusBadge status={s.status} />
+          {s.listed && <Badge icon={<Store className="size-3" />}>Listed</Badge>}
         </div>
-        <div className="flex flex-1 flex-col p-4">
-          <h3 className="text-[15px] font-medium tracking-[-0.01em] text-fg">{s.title}</h3>
-          <p className="mt-1 line-clamp-2 text-[13px] text-fg-subtle">{s.summary}</p>
-          <div className="mt-auto flex flex-wrap items-center gap-2 pt-4">
-            <VerifiedBadge status={s.verification_status} />
-            <span className="telemetry flex items-center gap-1 text-[11px] text-fg-subtle">
-              <Layers className="size-3" /> {s.steps_count} steps
-            </span>
-            <span className="telemetry flex items-center gap-1 text-[11px] text-fg-subtle">
-              <Clock className="size-3" /> {fmtDuration(s.duration)}
-            </span>
-            <span className="ml-auto text-[11px] text-fg-faint">
-              {s.expert.name} · {fmtAgo(s.created_at)}
-            </span>
+        {s.status === 'processing' && (
+          <div className="absolute inset-0 grid place-items-center">
+            <Loader2 className="size-6 animate-spin text-fg" />
           </div>
-        </div>
-      </Link>
-    </Spotlight>
+        )}
+      </div>
+      <div className="mt-5 flex items-start justify-between gap-4">
+        <h3 className="text-base font-medium tracking-[-0.01em] text-fg">{s.title}</h3>
+        <VerifiedBadge status={s.verification_status} />
+      </div>
+      <p className="mt-1.5 line-clamp-2 text-[13px] leading-relaxed text-fg-subtle">{s.summary}</p>
+      <div className="telemetry mt-4 flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-fg-faint">
+        <span className="flex items-center gap-1.5">
+          <Layers className="size-3" /> {s.steps_count} steps
+        </span>
+        <span className="flex items-center gap-1.5">
+          <Clock className="size-3" /> {fmtDuration(s.duration)}
+        </span>
+        <span className="ml-auto font-sans">
+          {s.expert.name} · {fmtAgo(s.created_at)}
+        </span>
+      </div>
+    </Link>
   )
 }
 
@@ -83,7 +76,7 @@ export default function SkillsPage() {
           </ButtonLink>
         }
       />
-      <div className="mb-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+      <div className="mb-10 flex flex-col gap-3 border-b border-line pb-6 sm:flex-row sm:items-center sm:justify-between">
         <Segmented
           label="Filter by status"
           value={filter}
@@ -94,7 +87,7 @@ export default function SkillsPage() {
             label: (
               <span className="flex items-center gap-1.5">
                 {k[0].toUpperCase() + k.slice(1)}
-                <span className={cn('telemetry text-[10px]', filter === k ? 'text-ion' : 'text-fg-faint')}>{counts[k]}</span>
+                <span className={cn('telemetry text-[10px]', filter === k ? 'text-fg-muted' : 'text-fg-faint')}>{counts[k]}</span>
               </span>
             ),
           }))}
@@ -102,23 +95,27 @@ export default function SkillsPage() {
         <TextInput placeholder="Search skills" value={q} onChange={(e) => setQ(e.target.value)} icon={<Search className="size-4" />} className="sm:w-72" aria-label="Search skills" />
       </div>
       {skills.isError ? (
-        <Panel>
-          <ErrorState error={skills.error} onRetry={() => skills.refetch()} />
-        </Panel>
+        <ErrorState error={skills.error} onRetry={() => skills.refetch()} className="py-24" />
       ) : skills.isLoading ? (
-        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
+        <div className="grid gap-x-8 gap-y-14 sm:grid-cols-2 xl:grid-cols-3">
           {Array.from({ length: 6 }, (_, i) => (
             <Skeleton key={i} className="h-80 rounded-xl" />
           ))}
         </div>
       ) : list.length === 0 ? (
-        <Panel>
-          <EmptyState title={q || filter !== 'all' ? 'No skills match' : 'No skills yet'} action={<ButtonLink to="/studio" variant="primary" size="sm">Capture the first one</ButtonLink>}>
-            Record an expert in the Studio, upload a video, or start from the sample.
-          </EmptyState>
-        </Panel>
+        <EmptyState
+          title={q || filter !== 'all' ? 'No skills match' : 'No skills yet'}
+          action={
+            <ButtonLink to="/studio" variant="outline" size="sm">
+              Capture the first one
+            </ButtonLink>
+          }
+          className="py-24"
+        >
+          Record an expert in the Studio, upload a video, or start from the sample.
+        </EmptyState>
       ) : (
-        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
+        <div className="grid gap-x-8 gap-y-14 sm:grid-cols-2 xl:grid-cols-3">
           {list.map((s) => (
             <SkillCard key={s.id} s={s} />
           ))}

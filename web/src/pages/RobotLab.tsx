@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState, type HTMLAttributes, type ReactNode } from 'react'
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { ArrowUpRight, Bot, Camera, CheckCircle2, Eye, History, Route, Tags, TriangleAlert, XCircle } from 'lucide-react'
 import { useShallow } from 'zustand/react/shallow'
@@ -89,18 +89,33 @@ function PhasePill({ scene }: { scene: SimScene }) {
   )
 }
 
+function Block({ title, eyebrow, icon, children, ...rest }: { title: string; eyebrow: string; icon: ReactNode; children: ReactNode } & HTMLAttributes<HTMLElement>) {
+  return (
+    <section className="min-w-0" {...rest}>
+      <header className="flex items-end justify-between gap-3 border-b border-line pb-3">
+        <div>
+          <div className="eyebrow">{eyebrow}</div>
+          <h2 className="mt-1.5 text-[15px] font-medium tracking-[-0.01em] text-fg">{title}</h2>
+        </div>
+        <span className="text-fg-faint">{icon}</span>
+      </header>
+      {children}
+    </section>
+  )
+}
+
 function RunHistory({ status }: { status: RobotStatus | undefined }) {
   const runs = [...(status?.runs ?? [])].reverse().slice(0, 8)
   return (
-    <Panel title="Recent runs" eyebrow="History" actions={<History className="size-4 text-fg-faint" />} pad={false}>
+    <Block title="Recent runs" eyebrow="History" icon={<History className="size-4" />}>
       {runs.length === 0 ? (
-        <EmptyState title="No runs yet" className="py-8">
+        <EmptyState title="No runs yet" className="py-10">
           Replay the human, run the policy or GR00T; every run lands here.
         </EmptyState>
       ) : (
         <ul className="divide-y divide-line" data-testid="run-history">
           {runs.map((r) => (
-            <li key={r.id} className="flex items-center gap-3 px-4 py-2.5 text-[12.5px]">
+            <li key={r.id} className="flex items-center gap-3 py-3 text-[13px]">
               {r.success === null ? (
                 <span className="size-4" />
               ) : r.success ? (
@@ -108,14 +123,14 @@ function RunHistory({ status }: { status: RobotStatus | undefined }) {
               ) : (
                 <XCircle className={cn('size-4', r.mode === 'gr00t' ? 'text-warn' : 'text-fault')} aria-label={r.mode === 'gr00t' ? 'did not finish (expected for the baseline)' : 'failed'} />
               )}
-              <span className="font-medium text-fg">{RUN_LABEL[r.mode] ?? r.mode}</span>
+              <span className="w-16 font-medium text-fg">{RUN_LABEL[r.mode] ?? r.mode}</span>
               <span className="telemetry text-[11px] text-fg-faint">{r.id}</span>
-              <span className="ml-auto text-[11px] text-fg-subtle">{fmtAgo(r.at)}</span>
+              <span className="ml-auto text-[12px] text-fg-subtle">{fmtAgo(r.at)}</span>
             </li>
           ))}
         </ul>
       )}
-    </Panel>
+    </Block>
   )
 }
 
@@ -127,27 +142,27 @@ function ProgramPanel({ status, scene }: { status: RobotStatus | undefined; scen
     return c ? `rgb(${Math.round(c[0] * 255)} ${Math.round(c[1] * 255)} ${Math.round(c[2] * 255)})` : 'var(--color-fg-subtle)'
   }
   return (
-    <Panel title="Robot program" eyebrow="Written from the capture" actions={<Route className="size-4 text-fg-faint" />}>
+    <Block title="Robot program" eyebrow="Written from the capture" icon={<Route className="size-4" />}>
       {program.length === 0 ? (
-        <p className="text-[12.5px] text-fg-subtle">No program yet.</p>
+        <p className="py-4 text-[13px] text-fg-subtle">No program yet.</p>
       ) : (
-        <ol className="space-y-1.5" data-testid="robot-program">
+        <ol className="divide-y divide-line" data-testid="robot-program">
           {program.map((a, i) => (
-            <li key={i} className="flex items-center gap-2.5 text-[12.5px]">
-              <span className="telemetry w-5 text-right text-[10px] text-fg-faint">{i + 1}</span>
-              <span className={cn('telemetry rounded-xs px-1.5 py-px text-[10px] uppercase', a.op === 'pick' ? 'bg-ion-soft text-ion' : 'bg-[rgb(167_139_250/0.12)] text-data-right')}>{a.op}</span>
-              <span className="size-2.5 rounded-[3px]" style={{ background: color(a.object ?? a.target) }} aria-hidden />
+            <li key={i} className="flex items-center gap-3 py-3 text-[13px]">
+              <span className="telemetry w-5 text-[11px] text-fg-faint">{String(i + 1).padStart(2, '0')}</span>
+              <span className={cn('telemetry w-12 text-[11px] uppercase', a.op === 'pick' ? 'text-fg' : 'text-fg-subtle')}>{a.op}</span>
+              <span className="size-2 rounded-full" style={{ background: color(a.object ?? a.target) }} aria-hidden />
               <span className="text-fg">{a.object ?? a.target}</span>
             </li>
           ))}
         </ol>
       )}
       {scene && (
-        <p className="mt-3 border-t border-line pt-3 text-[11.5px] text-fg-subtle">
+        <p className="mt-4 max-w-lg text-[12px] leading-relaxed text-fg-faint">
           Objects and bins come from the expert&rsquo;s capture; the sim gives each a shape and a fixed colour, and bins sit along the far edge of the table.
         </p>
       )}
-    </Panel>
+    </Block>
   )
 }
 
@@ -301,15 +316,16 @@ export default function RobotLabPage() {
                 <Avatar name={s.expert.name} size={22} />
                 {s.expert.name}
               </span>
-              <span className="text-fg-faint">·</span>
               {tasks.map((t) => (
-                <Badge key={t} tone="neutral" icon={<Tags className="size-3" />}>
-                  {t}
-                </Badge>
+                <span key={t} className="flex items-center gap-2 text-[13px] text-fg-subtle">
+                  <span className="text-fg-faint">·</span>
+                  <span className="telemetry text-[12px]">{t}</span>
+                </span>
               ))}
-              <Badge tone="neutral" icon={<Bot className="size-3" />}>
-                Franka Panda · MuJoCo
-              </Badge>
+              <span className="flex items-center gap-2 text-[13px] text-fg-subtle">
+                <span className="text-fg-faint">·</span>
+                Franka Panda in MuJoCo
+              </span>
               {simOff && <Badge tone="fault">Simulator not installed</Badge>}
             </>
           )
@@ -342,9 +358,9 @@ export default function RobotLabPage() {
             onMode={setMode}
           />
 
-          <div className="mt-5 grid gap-5 xl:grid-cols-12">
-            <div className="flex min-w-0 flex-col gap-5 xl:col-span-8">
-              <div className="panel overflow-hidden p-1.5">
+          <div className="mt-10 grid gap-6 xl:grid-cols-12">
+            <div className="flex min-w-0 flex-col gap-10 xl:col-span-8">
+              <div className="overflow-hidden rounded-xl bg-ink-950 shadow-[0_0_0_1px_var(--color-line)]">
                 {scene.data ? (
                   <SimViewer
                     scene={scene.data}
@@ -356,11 +372,11 @@ export default function RobotLabPage() {
                     humanPath={humanPath}
                     className="aspect-[16/10] min-h-[420px] w-full"
                   >
-                    <div className="pointer-events-none absolute inset-x-0 top-0 flex items-start justify-between gap-3 p-3">
+                    <div className="pointer-events-none absolute inset-x-0 top-0 flex items-start justify-between gap-3 p-4">
                       <div className="pointer-events-auto flex flex-wrap items-center gap-2">
                         <RunStatusChip />
                       </div>
-                      <div className="pointer-events-auto flex items-center gap-1.5 rounded-md bg-ink-950/70 p-1 shadow-[inset_0_0_0_1px_var(--color-line-strong)] backdrop-blur">
+                      <div className="pointer-events-auto flex items-center gap-1 rounded-lg bg-ink-950/80 p-1 shadow-[inset_0_0_0_1px_var(--color-line)] backdrop-blur">
                         <Segmented
                           label="Camera view"
                           value={view}
@@ -370,7 +386,7 @@ export default function RobotLabPage() {
                           }}
                           items={VIEWS}
                         />
-                        <span className="mx-0.5 h-5 w-px bg-line-strong" aria-hidden />
+                        <span className="mx-1 h-4 w-px bg-line-strong" aria-hidden />
                         <IconButton label={labels ? 'Hide labels' : 'Show labels'} size="xs" onClick={() => setLabels((v) => !v)} className={labels ? 'text-fg' : undefined} aria-pressed={labels}>
                           <Tags className="size-3.5" />
                         </IconButton>
@@ -382,23 +398,23 @@ export default function RobotLabPage() {
                         </IconButton>
                       </div>
                     </div>
-                    <div className="pointer-events-none absolute inset-x-0 bottom-0 flex items-end justify-between gap-3 p-3">
+                    <div className="pointer-events-none absolute inset-x-0 bottom-0 flex items-end justify-between gap-3 p-4">
                       <PhasePill scene={scene.data} />
                       {showGr00t && (
-                        <span className="flex items-center gap-1.5 rounded-xs bg-ink-950/70 px-1.5 py-0.5 text-[10px] text-data-gaze backdrop-blur">
-                          <Camera className="size-3" /> GR00T&rsquo;s two cameras shown as frustums
+                        <span className="flex items-center gap-1.5 rounded-sm bg-ink-950/80 px-2 py-1 text-[11px] text-fg-muted backdrop-blur">
+                          <Camera className="size-3 text-data-gaze" /> GR00T&rsquo;s two cameras shown as frustums
                         </span>
                       )}
                     </div>
                   </SimViewer>
                 ) : scene.isError ? (
-                  <div className="grid aspect-[16/10] min-h-[420px] place-items-center rounded-lg bg-ink-950">
+                  <div className="grid aspect-[16/10] min-h-[420px] place-items-center bg-ink-950">
                     <ErrorState error={scene.error} onRetry={() => scene.refetch()} />
                   </div>
                 ) : (
-                  <Skeleton className="aspect-[16/10] min-h-[420px] w-full rounded-lg" />
+                  <Skeleton className="aspect-[16/10] min-h-[420px] w-full rounded-none" />
                 )}
-                <div className="space-y-3 px-3 pt-3 pb-2">
+                <div className="space-y-4 border-t border-line bg-ink-900 px-5 pt-4 pb-5">
                   <PlaybackBar pose={pose} />
                   {scene.data && <JointTelemetry robot={scene.data.robot} pose={pose} />}
                 </div>
@@ -406,50 +422,45 @@ export default function RobotLabPage() {
               {showGr00t && <Gr00tFeeds />}
             </div>
 
-            <div className="flex min-w-0 flex-col gap-3 xl:col-span-4">
-              <ModeTabs value={mode} onChange={setMode} states={modeStates} />
-              <Panel
-                id="robot-mode-panel"
-                role="tabpanel"
-                aria-labelledby={`robot-mode-${mode}`}
-                eyebrow="Mode"
-                title={MODE_META[mode].title}
-                actions={
-                  <Badge tone={modeStates[mode].tone} dot pulse={modeStates[mode].busy}>
-                    {modeStates[mode].label}
-                  </Badge>
-                }
-                data-testid={`panel-${mode}`}
-                className="-mt-2"
-              >
-                {mode === 'replay' && (
-                  <ReplayPanel
-                    expert={s?.expert.name.split(' ')[0] ?? 'the expert'}
-                    path={ghost ? { seconds: ghost.times[ghost.times.length - 1] - ghost.t0, frames: ghost.wrist.length, scale: ghost.scale, side: ghost.side } : null}
-                    ghost={ghostOn}
-                    onGhost={setGhostOn}
-                    onRun={() => run('replay', 0)}
-                    disabledReason={replayReason}
-                  />
-                )}
-                {mode === 'train' && <TrainPanel jobs={jobs} status={status.data} onPreview={() => run('scripted', Math.floor(Math.random() * 1000))} />}
-                {mode === 'evaluate' && (
-                  <EvaluatePanel
-                    jobs={jobs}
-                    status={status.data}
-                    onWatch={(seed) => {
-                      run('policy', seed)
-                      toast.info(`Watching trial seed ${seed}`, 'The same seed rebuilds the same scene, so the policy replays that trial live.')
-                    }}
-                  />
-                )}
-                {mode === 'policy' && <PolicyPanel status={status.data} onRun={(seed) => run('policy', seed)} onScripted={(seed) => run('scripted', seed)} />}
-                {mode === 'gr00t' && <Gr00tPanel onRun={() => run('gr00t', Math.floor(Math.random() * 1000))} />}
-              </Panel>
+            <div className="min-w-0 xl:col-span-4">
+              <div className="panel overflow-hidden">
+                <ModeTabs value={mode} onChange={setMode} states={modeStates} />
+                <section id="robot-mode-panel" role="tabpanel" aria-labelledby={`robot-mode-${mode}`} data-testid={`panel-${mode}`} className="p-6">
+                  <header className="mb-5 flex items-start justify-between gap-3">
+                    <h2 className="min-w-0 text-lg font-medium tracking-[-0.02em] text-fg">{MODE_META[mode].title}</h2>
+                    <Badge tone={modeStates[mode].tone} dot pulse={modeStates[mode].busy} className="mt-0.5">
+                      {modeStates[mode].label}
+                    </Badge>
+                  </header>
+                  {mode === 'replay' && (
+                    <ReplayPanel
+                      expert={s?.expert.name.split(' ')[0] ?? 'the expert'}
+                      path={ghost ? { seconds: ghost.times[ghost.times.length - 1] - ghost.t0, frames: ghost.wrist.length, scale: ghost.scale, side: ghost.side } : null}
+                      ghost={ghostOn}
+                      onGhost={setGhostOn}
+                      onRun={() => run('replay', 0)}
+                      disabledReason={replayReason}
+                    />
+                  )}
+                  {mode === 'train' && <TrainPanel jobs={jobs} status={status.data} onPreview={() => run('scripted', Math.floor(Math.random() * 1000))} />}
+                  {mode === 'evaluate' && (
+                    <EvaluatePanel
+                      jobs={jobs}
+                      status={status.data}
+                      onWatch={(seed) => {
+                        run('policy', seed)
+                        toast.info(`Watching trial seed ${seed}`, 'The same seed rebuilds the same scene, so the policy replays that trial live.')
+                      }}
+                    />
+                  )}
+                  {mode === 'policy' && <PolicyPanel status={status.data} onRun={(seed) => run('policy', seed)} onScripted={(seed) => run('scripted', seed)} />}
+                  {mode === 'gr00t' && <Gr00tPanel onRun={() => run('gr00t', Math.floor(Math.random() * 1000))} />}
+                </section>
+              </div>
             </div>
           </div>
 
-          <div className="mt-5 grid gap-5 lg:grid-cols-2">
+          <div className="mt-16 grid gap-x-12 gap-y-14 lg:grid-cols-2">
             <RunHistory status={status.data} />
             <ProgramPanel status={status.data} scene={scene.data} />
           </div>

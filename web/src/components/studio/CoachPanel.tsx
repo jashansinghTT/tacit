@@ -3,8 +3,9 @@ import { AnimatePresence, motion } from 'framer-motion'
 import { Bot, Loader2, Send, Volume2 } from 'lucide-react'
 import { cn } from '@/lib/cn'
 import type { MicState } from '@/lib/media'
-import { ChipTag, Panel, Switch } from '@/components/ui'
+import { ChipTag, IconButton, Switch, TextInput } from '@/components/ui'
 import { Caption, TalkButton } from '@/components/speech/Speech'
+import { Section } from '@/components/skill/Section'
 import type { ChatLine } from './useCapture'
 
 interface CoachPanelProps {
@@ -17,6 +18,7 @@ interface CoachPanelProps {
   onSay: (text: string) => void
   onReplay: (l: ChatLine) => void
   expertName: string
+  className?: string
 }
 
 function Elapsed({ since }: { since: number }) {
@@ -29,7 +31,7 @@ function Elapsed({ since }: { since: number }) {
 }
 
 /** The coach's spoken "why" questions with captions, and the expert's transcribed answers. */
-export function CoachPanel({ chat, live, speaking, mic, handsFree, onHandsFree, onSay, onReplay, expertName }: CoachPanelProps) {
+export function CoachPanel({ chat, live, speaking, mic, handsFree, onHandsFree, onSay, onReplay, expertName, className }: CoachPanelProps) {
   const [text, setText] = useState('')
   const list = useRef<HTMLDivElement>(null)
   useEffect(() => {
@@ -43,24 +45,23 @@ export function CoachPanel({ chat, live, speaking, mic, handsFree, onHandsFree, 
   }
   const openQuestion = [...chat].reverse().find((l) => l.who === 'coach')
   return (
-    <Panel
+    <Section
       title="Coach"
-      eyebrow="asks why at each step"
+      meta="asks why at each step"
       actions={
-        <span className="hidden items-center gap-1 text-[10px] text-fg-subtle sm:flex">
+        <span className="hidden items-center gap-1 sm:flex">
           <ChipTag chip={2} />
           <ChipTag chip={1} />
         </span>
       }
-      pad={false}
-      className="min-h-[360px]"
+      className={className}
       data-testid="coach-panel"
     >
-      <div ref={list} className="max-h-[340px] min-h-[180px] space-y-3 overflow-y-auto p-4" aria-live="polite">
+      <div ref={list} className="max-h-[340px] min-h-[150px] space-y-4 overflow-y-auto" aria-live="polite">
         {chat.length === 0 && (
-          <div className="flex h-[150px] flex-col items-center justify-center gap-2 text-center">
+          <div className="flex h-[150px] flex-col items-center justify-center gap-3 rounded-lg text-center shadow-[inset_0_0_0_1px_var(--color-line)]">
             <Bot className="size-5 text-fg-faint" />
-            <p className="max-w-[260px] text-xs text-fg-subtle">
+            <p className="max-w-[260px] text-xs leading-relaxed text-fg-subtle">
               {live ? 'Work as usual. When a step closes, the coach asks one short question about why.' : 'Start a capture. The coach asks why at each step, out loud, with captions.'}
             </p>
           </div>
@@ -68,10 +69,10 @@ export function CoachPanel({ chat, live, speaking, mic, handsFree, onHandsFree, 
         <AnimatePresence initial={false}>
           {chat.map((l) => (
             <motion.div key={l.id} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} className={cn('flex gap-2.5', l.who === 'expert' && 'flex-row-reverse')} data-testid={l.who === 'coach' ? 'coach-question' : 'expert-answer'}>
-              <div className={cn('grid size-6 shrink-0 place-items-center rounded-full text-[10px] font-semibold', l.who === 'coach' ? 'bg-ion-soft text-ion' : 'bg-white/[0.08] text-fg-muted')}>
+              <div className={cn('grid size-6 shrink-0 place-items-center rounded-full text-[10px] font-semibold', l.who === 'coach' ? 'text-fg-muted ring-1 ring-line-strong' : 'bg-white/[0.08] text-fg-muted')}>
                 {l.who === 'coach' ? <Bot className="size-3.5" /> : expertName.slice(0, 1)}
               </div>
-              <div className={cn('max-w-[85%] rounded-lg px-3 py-2 text-[13px]', l.who === 'coach' ? 'rounded-tl-sm bg-ion/[0.07] text-fg shadow-[inset_0_0_0_1px_rgb(60_215_255/0.2)]' : 'rounded-tr-sm bg-white/[0.05] text-fg')}>
+              <div className={cn('max-w-[85%] rounded-lg px-3 py-2 text-[13px] leading-relaxed text-fg', l.who === 'coach' ? 'rounded-tl-sm ring-1 ring-line' : 'rounded-tr-sm bg-white/[0.06]')}>
                 {l.text || (
                   <span className="flex items-center gap-1.5 text-fg-subtle">
                     <Loader2 className="size-3 animate-spin" /> Transcribing with Whisper…
@@ -86,7 +87,7 @@ export function CoachPanel({ chat, live, speaking, mic, handsFree, onHandsFree, 
                         <Loader2 className="size-2.5 animate-spin" /> voice coming
                       </span>
                     ) : l.audio ? (
-                      <button onClick={() => onReplay(l)} className="flex items-center gap-1 hover:text-ion">
+                      <button onClick={() => onReplay(l)} className="flex items-center gap-1 hover:text-fg">
                         <Volume2 className="size-3" /> replay
                       </button>
                     ) : null)}
@@ -97,7 +98,7 @@ export function CoachPanel({ chat, live, speaking, mic, handsFree, onHandsFree, 
           ))}
         </AnimatePresence>
       </div>
-      <div className="space-y-3 border-t border-line p-4">
+      <div className="mt-6 space-y-4">
         <Caption text={speaking?.text} who="Coach" speaking />
         <div className="flex flex-wrap items-center justify-between gap-3">
           <TalkButton state={mic.state} level={mic.level} onBegin={mic.begin} onEnd={mic.end} disabled={!live} label={openQuestion ? 'Answer' : 'Talk'} />
@@ -106,23 +107,16 @@ export function CoachPanel({ chat, live, speaking, mic, handsFree, onHandsFree, 
             Hands-free
           </label>
         </div>
-        <p className="text-[11px] text-fg-faint">
+        <form onSubmit={submit} className="flex gap-2">
+          <TextInput value={text} onChange={(e) => setText(e.target.value)} disabled={!live} placeholder="Or type an answer" aria-label="Type an answer" className="min-w-0 flex-1 has-[:disabled]:opacity-50" />
+          <IconButton type="submit" label="Send answer" variant="outline" size="md" disabled={!live || !text.trim()}>
+            <Send className="size-4" />
+          </IconButton>
+        </form>
+        <p className="text-[11px] leading-relaxed text-fg-faint">
           Hands-free listens after each question and stops when you go quiet. Questions by gpt-oss-20b (chip 2), voice by S2 Pro and transcripts by Whisper (chip 1).
         </p>
-        <form onSubmit={submit} className="flex gap-2">
-          <input
-            value={text}
-            onChange={(e) => setText(e.target.value)}
-            disabled={!live}
-            placeholder="Or type an answer"
-            aria-label="Type an answer"
-            className="h-9 min-w-0 flex-1 rounded-md bg-ink-900 px-3 text-[13px] text-fg shadow-[inset_0_0_0_1px_var(--color-line-strong)] outline-none placeholder:text-fg-faint focus:shadow-[inset_0_0_0_1px_var(--color-ion)] disabled:opacity-50"
-          />
-          <button type="submit" disabled={!live || !text.trim()} className="grid size-9 place-items-center rounded-md bg-ion-soft text-ion disabled:opacity-40" aria-label="Send answer">
-            <Send className="size-4" />
-          </button>
-        </form>
       </div>
-    </Panel>
+    </Section>
   )
 }

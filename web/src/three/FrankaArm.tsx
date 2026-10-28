@@ -4,16 +4,16 @@ import * as THREE from 'three'
 import { forward, HOME } from './franka'
 
 /**
- * A procedural Franka Panda built from its kinematics: white joint housings, graphite links,
- * an accent ring at every joint, and a parallel gripper. It sits in the robot's own frame
+ * A procedural Franka Panda built from its kinematics: white links, white and light grey joint
+ * housings, a pale ring at every joint, and a parallel gripper. It sits in the robot's own frame
  * (z up); wrap it in a group to place it. `q` holds 7 joints plus the finger opening (metres).
  */
 export function FrankaArm({
   q,
   glow = 0.6,
   ghost = false,
-  color = '#e7eaee',
-  accent = '#3cd7ff',
+  color = '#e8e8e8',
+  accent = '#f4f4f5',
 }: {
   q: MutableRefObject<number[]>
   glow?: number | MutableRefObject<number>
@@ -40,9 +40,10 @@ export function FrankaArm({
 
   const mats = useMemo(() => {
     const body = new THREE.MeshStandardMaterial({ color, roughness: 0.32, metalness: 0.15, transparent: ghost, opacity: ghost ? 0.25 : 1 })
-    const dark = new THREE.MeshStandardMaterial({ color: '#2a2f36', roughness: 0.55, metalness: 0.4, transparent: ghost, opacity: ghost ? 0.25 : 1 })
+    const grey = new THREE.MeshStandardMaterial({ color: '#a8a8a8', roughness: 0.4, metalness: 0.15, transparent: ghost, opacity: ghost ? 0.25 : 1 })
+    const dark = new THREE.MeshStandardMaterial({ color: '#3a3a3a', roughness: 0.55, metalness: 0.3, transparent: ghost, opacity: ghost ? 0.25 : 1 })
     const ring = new THREE.MeshBasicMaterial({ color: accent, transparent: true, opacity: 0.9, toneMapped: false })
-    return { body, dark, ring }
+    return { body, grey, dark, ring }
   }, [color, accent, ghost])
 
   const tmp = useMemo(
@@ -88,7 +89,7 @@ export function FrankaArm({
       <mesh geometry={geo.base} material={mats.dark} />
       {Array.from({ length: 7 }, (_, i) => (
         <group key={i}>
-          <mesh ref={(el) => void (housings.current[i] = el)} geometry={geo.housing} material={i % 2 ? mats.dark : mats.body} matrixAutoUpdate={false} />
+          <mesh ref={(el) => void (housings.current[i] = el)} geometry={geo.housing} material={i % 2 ? mats.grey : mats.body} matrixAutoUpdate={false} />
           <mesh ref={(el) => void (rings.current[i] = el)} geometry={geo.ring} material={mats.ring} matrixAutoUpdate={false} />
         </group>
       ))}

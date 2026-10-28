@@ -1,47 +1,57 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { motion, useReducedMotion } from 'framer-motion'
-import { ArrowUpRight, Check, Eye, FileText, Quote, Sparkles } from 'lucide-react'
+import { ArrowUpRight, Check, FileText } from 'lucide-react'
 import { cn } from '@/lib/cn'
-import { ScoreRing, Sparkline, Spotlight } from '@/components/ui'
+import { Sparkline } from '@/components/ui'
 import { useFeatured } from '@/lib/featured'
 
-function Tile({ className, eyebrow, title, body, to, children }: { className?: string; eyebrow: string; title: string; body: string; to: string; children: ReactNode }) {
+/** One use case: a number, a small monochrome illustration, then three lines of text. */
+function Card({ n, eyebrow, title, body, to, children }: { n: string; eyebrow: string; title: string; body: string; to: string; children: ReactNode }) {
   return (
-    <Spotlight className={cn('panel group overflow-hidden rounded-2xl has-[:focus-visible]:shadow-[0_0_0_2px_var(--color-ion),0_0_28px_-6px_rgb(60_215_255/0.7)]', className)}>
-      <Link to={to} className="flex h-full flex-col p-6 outline-none">
-        <div className="flex items-start justify-between gap-4">
-          <div>
-            <div className="eyebrow">{eyebrow}</div>
-            <h3 className="mt-2 text-lg font-medium tracking-[-0.02em] text-fg">{title}</h3>
-            <p className="mt-1.5 max-w-sm text-[13px] leading-relaxed text-fg-subtle">{body}</p>
-          </div>
-          <ArrowUpRight className="size-4 shrink-0 text-fg-faint transition-all group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-ion" />
-        </div>
-        <div className="mt-5 min-h-0 flex-1">{children}</div>
-      </Link>
-    </Spotlight>
+    <Link
+      to={to}
+      className="group flex flex-col rounded-2xl p-8 shadow-[inset_0_0_0_1px_var(--color-line)] transition-[background-color,box-shadow] duration-300 outline-none hover:bg-white/[0.015] hover:shadow-[inset_0_0_0_1px_var(--color-line-bright)] focus-visible:shadow-[inset_0_0_0_1px_var(--color-line-bright)] lg:p-10"
+    >
+      <div className="flex items-center justify-between">
+        <span className="telemetry text-[11px] text-fg-faint">{n}</span>
+        <ArrowUpRight className="size-4 text-fg-faint transition-all duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-fg" />
+      </div>
+      <div className="mt-10 flex h-36 flex-col justify-end">{children}</div>
+      <div className="mt-12 border-t border-line pt-8">
+        <div className="eyebrow">{eyebrow}</div>
+        <h3 className="mt-3 text-[22px] leading-snug font-medium tracking-[-0.025em] text-fg">{title}</h3>
+        <p className="mt-3 text-[14px] leading-relaxed text-fg-subtle">{body}</p>
+      </div>
+    </Link>
   )
 }
 
 function LessonMini() {
-  const steps = ['Read the work order', 'Pick a bracket from the blue bin', 'Seat the bracket in slot A', 'Pick two M6 bolts', 'Drop the bolts into slot B', 'Check the kit and push it out']
+  const steps = ['Read the work order', 'Pick a bracket', 'Seat it in slot A', 'Pick two M6 bolts']
   return (
-    <div className="flex h-full gap-4 rounded-xl bg-ink-900/70 p-4 shadow-[inset_0_0_0_1px_var(--color-line)]">
-      <ol className="flex-1 space-y-2">
-        {steps.map((s, i) => (
-          <li key={s} className={cn('flex items-center gap-2.5 rounded-md px-2.5 py-2 text-[13px]', i === 2 ? 'bg-ion/[0.08] text-fg shadow-[inset_0_0_0_1px_rgb(60_215_255/0.3)]' : 'text-fg-subtle')}>
-            <span className={cn('grid size-5 shrink-0 place-items-center rounded-full text-[10px]', i < 2 ? 'bg-ok/15 text-ok' : i === 2 ? 'bg-ion text-ion-ink' : 'bg-white/[0.05] text-fg-faint')}>
-              {i < 2 ? <Check className="size-3" strokeWidth={3} /> : i + 1}
-            </span>
-            <span className="truncate">{s}</span>
-          </li>
+    <ol className="space-y-3">
+      {steps.map((s, i) => (
+        <li key={s} className={cn('flex items-center gap-3 text-[14px]', i === 2 ? 'text-fg' : i < 2 ? 'text-fg-subtle' : 'text-fg-faint')}>
+          <span className={cn('grid size-4 shrink-0 place-items-center rounded-full', i === 2 ? 'bg-fg' : 'shadow-[inset_0_0_0_1px_var(--color-line-bright)]')}>
+            {i < 2 && <Check className="size-2.5 text-fg-muted" strokeWidth={3} />}
+          </span>
+          {s}
+        </li>
+      ))}
+    </ol>
+  )
+}
+
+function TrialsMini() {
+  return (
+    <div>
+      <div className="grid grid-cols-10 gap-1.5">
+        {Array.from({ length: 20 }, (_, i) => (
+          <span key={i} className={cn('aspect-square rounded-[2px]', i === 6 || i === 15 ? 'shadow-[inset_0_0_0_1px_var(--color-line-bright)]' : 'bg-fg/25')} />
         ))}
-      </ol>
-      <div className="hidden w-40 shrink-0 flex-col items-center justify-center gap-3 border-l border-line pl-4 sm:flex">
-        <ScoreRing value={0.86} size={104} sub="match" />
-        <p className="text-center text-[11px] text-fg-subtle">"Press the centre once; it should not rock."</p>
       </div>
+      <div className="telemetry mt-4 text-[11px] text-fg-subtle">18 / 20 trials · simulation</div>
     </div>
   )
 }
@@ -49,37 +59,26 @@ function LessonMini() {
 function EarningsMini() {
   const data = [4, 6, 5, 9, 12, 11, 15, 18, 17, 24, 27, 33]
   return (
-    <div className="flex h-full items-end justify-between gap-4">
+    <div className="flex items-end justify-between gap-6">
       <div>
-        <div className="telemetry text-3xl font-medium tracking-tight text-fg">$1,712</div>
-        <div className="mt-1 text-xs text-fg-subtle">royalties to Maria · 70% of each licence</div>
+        <div className="telemetry text-4xl tracking-[-0.03em] text-fg">$1,712</div>
+        <div className="mt-2 text-xs text-fg-subtle">to the expert, 70% of each licence</div>
       </div>
-      <Sparkline data={data} width={180} height={64} tone="ok" />
-    </div>
-  )
-}
-
-function TrialsMini() {
-  return (
-    <div className="grid grid-cols-10 gap-1.5">
-      {Array.from({ length: 20 }, (_, i) => (
-        <span key={i} className={cn('aspect-square rounded-[3px]', i === 6 || i === 15 ? 'bg-fault/70' : 'bg-ok/70')} />
-      ))}
-      <div className="telemetry col-span-10 mt-2 text-xs text-fg-subtle">18 / 20 trials · policy in sim</div>
+      <Sparkline data={data} width={120} height={48} tone="ion" fill={false} />
     </div>
   )
 }
 
 function SopMini() {
   return (
-    <div className="space-y-2 rounded-lg bg-ink-900/70 p-4 shadow-[inset_0_0_0_1px_var(--color-line)]">
-      <div className="flex items-center gap-2 text-[13px] font-medium text-fg">
-        <FileText className="size-3.5 text-ion" /> Kit an M6 bracket set
+    <div className="space-y-3">
+      <div className="flex items-center gap-2 text-[14px] text-fg">
+        <FileText className="size-3.5 text-fg-subtle" /> Kit an M6 bracket set
       </div>
-      {[92, 78, 85, 60].map((w, i) => (
-        <div key={i} className="flex items-center gap-2">
-          <span className="telemetry text-[10px] text-fg-faint">{i + 1}.</span>
-          <span className="h-1.5 rounded-full bg-white/[0.08]" style={{ width: `${w}%` }} />
+      {[88, 72, 80, 56].map((w, i) => (
+        <div key={i} className="flex items-center gap-3">
+          <span className="telemetry w-3 text-[10px] text-fg-faint">{i + 1}</span>
+          <span className="h-px bg-fg/25" style={{ width: `${w}%` }} />
         </div>
       ))}
     </div>
@@ -89,28 +88,22 @@ function SopMini() {
 function GazeMini() {
   const reduce = useReducedMotion()
   return (
-    <div className="relative h-full min-h-24 rounded-xl bg-ink-900/70 p-4 shadow-[inset_0_0_0_1px_var(--color-line)]">
-      <div className="flex items-center justify-between text-xs">
-        <span className="flex items-center gap-1.5 text-fg-muted">
-          <Eye className="size-3.5 text-data-gaze" /> Looked at the gauge
-        </span>
-        <span className="flex items-center gap-1 text-ok">
-          <Check className="size-3.5" /> before opening the valve
-        </span>
-      </div>
-      <div className="relative mt-4 h-8 rounded-md bg-white/[0.03]">
-        <div className="absolute inset-y-0 left-[18%] w-[22%] rounded-md bg-data-gaze/25 shadow-[inset_0_0_0_1px_rgb(255_200_87/0.5)]" />
-        <div className="absolute inset-y-0 left-[46%] w-[30%] rounded-md bg-ion/20 shadow-[inset_0_0_0_1px_rgb(60_215_255/0.45)]" />
+    <div>
+      <div className="relative h-8 border-y border-line">
+        <div className="absolute inset-y-2 left-[10%] w-[26%] rounded-[2px] shadow-[inset_0_0_0_1px_var(--color-line-bright)]" />
+        <div className="absolute inset-y-2 left-[46%] w-[34%] rounded-[2px] bg-fg/25" />
         <motion.div
-          className="absolute -inset-y-1 w-px bg-fg shadow-[0_0_8px_white]"
-          animate={reduce ? undefined : { left: ['10%', '90%'] }}
-          transition={{ duration: 5, repeat: Infinity, ease: 'linear' }}
-          style={{ left: '50%' }}
+          className="absolute -inset-y-1.5 w-px bg-fg"
+          initial={reduce ? false : { left: '4%' }}
+          whileInView={{ left: '62%' }}
+          viewport={{ once: true }}
+          transition={{ duration: 2.4, ease: [0.16, 1, 0.3, 1] }}
+          style={{ left: '62%' }}
         />
       </div>
-      <div className="telemetry mt-2 flex justify-between text-[10px] text-fg-faint">
-        <span>gaze: gauge</span>
-        <span>hand: valve</span>
+      <div className="telemetry mt-4 flex justify-between text-[11px] text-fg-subtle">
+        <span>looked at the gauge</span>
+        <span>then opened the valve</span>
       </div>
     </div>
   )
@@ -129,21 +122,21 @@ function LangMini() {
   const [i, setI] = useState(0)
   useEffect(() => {
     if (reduce) return
-    const t = setInterval(() => setI((x) => (x + 1) % LANGS.length), 2400)
+    const t = setInterval(() => setI((x) => (x + 1) % LANGS.length), 2800)
     return () => clearInterval(t)
   }, [reduce])
   return (
     <div>
-      <div className="flex gap-1">
+      <motion.p key={i} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.5 }} className="min-h-14 font-serif text-[19px] leading-snug text-fg italic">
+        &ldquo;{LANGS[i][1]}&rdquo;
+      </motion.p>
+      <div className="mt-4 flex gap-4">
         {LANGS.map(([l], k) => (
-          <span key={l} className={cn('telemetry rounded-sm px-1.5 py-0.5 text-[10px] transition-colors', k === i ? 'bg-ion text-ion-ink' : 'bg-white/[0.05] text-fg-subtle')}>
+          <span key={l} className={cn('telemetry text-[11px] transition-colors', k === i ? 'text-fg' : 'text-fg-faint')}>
             {l}
           </span>
         ))}
       </div>
-      <motion.p key={i} initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} className="mt-3 text-[13px] text-fg">
-        "{LANGS[i][1]}"
-      </motion.p>
     </div>
   )
 }
@@ -151,52 +144,40 @@ function LangMini() {
 export function UseCases() {
   const { links } = useFeatured()
   return (
-    <section className="relative px-4 py-16 lg:px-6" id="use-cases" data-testid="landing-usecases">
-      <div className="mx-auto max-w-[1680px]">
-        <div className="max-w-2xl">
-          <div className="eyebrow">Use cases</div>
-          <h2 className="mt-4 text-[clamp(2.2rem,4vw,3.5rem)] leading-[1.02] font-medium tracking-[-0.035em] text-fg">
-            Know-how that used to walk out the door.
-          </h2>
+    <section className="relative border-t border-line" id="use-cases" data-testid="landing-usecases">
+      <div className="mx-auto max-w-[1440px] px-6 py-28 lg:px-10 lg:py-40">
+        <div className="grid gap-8 lg:grid-cols-[1.4fr_1fr] lg:items-end">
+          <div>
+            <div className="eyebrow">Use cases</div>
+            <h2 className="mt-6 max-w-4xl text-[clamp(2.5rem,5.2vw,4.75rem)] leading-[1] font-medium tracking-[-0.045em] text-fg">
+              Know-how that used to <span className="font-serif font-normal text-fg-muted italic">walk out the door.</span>
+            </h2>
+          </div>
+          <p className="max-w-md text-[17px] leading-relaxed text-fg-muted lg:justify-self-end">
+            Record a retiring expert while they are still here. One recording then serves six purposes.
+          </p>
         </div>
-        <div className="mt-12 grid auto-rows-[minmax(220px,auto)] gap-3 md:grid-cols-2 xl:grid-cols-4">
-          <Tile className="md:col-span-2 xl:row-span-2" eyebrow="Onboarding and training" title="New hires learn from the best person on the line" body="A lesson per skill: the expert's steps and reasons, a 3D twin, narration and live practice feedback." to="/learn">
+        <div className="mt-20 grid gap-6 md:grid-cols-2 xl:grid-cols-3">
+          <Card n="01" eyebrow="Onboarding" title="New hires learn from the best person on the line" body="A lesson per skill: the expert's steps and reasons, a 3D twin, narration and live practice feedback." to="/learn">
             <LessonMini />
-          </Tile>
-          <Tile className="md:col-span-2" eyebrow="Selling skill data" title="Verified skills, licensed to robot makers" body="Consented motion, gaze and text, with a certificate. The expert earns on every licence." to="/exchange">
-            <EarningsMini />
-          </Tile>
-          <Tile eyebrow="Robot teaching" title="Trains a policy in sim" body="Randomised demos, behaviour cloning, GR00T baseline." to={links.robot}>
+          </Card>
+          <Card n="02" eyebrow="Robot teaching" title="A policy trained in simulation" body="Randomised demos and behaviour cloning, with GR00T as the baseline." to={links.robot}>
             <TrialsMini />
-          </Tile>
-          <Tile eyebrow="Work instructions" title="SOPs write themselves" body="Illustrated standard work from every capture." to={links.sop}>
+          </Card>
+          <Card n="03" eyebrow="Skill data" title="Verified skills, licensed to robot makers" body="Consented motion, gaze and text with a certificate. The expert earns on every licence." to="/exchange">
+            <EarningsMini />
+          </Card>
+          <Card n="04" eyebrow="Work instructions" title="Standard work writes itself" body="An illustrated SOP from every capture, kept in step with the lesson." to={links.sop}>
             <SopMini />
-          </Tile>
-          <Tile className="md:col-span-2" eyebrow="Quality and safety" title="Did they check before they acted?" body="Compare any run with the expert's. Gaze shows whether the gauge was read before the valve opened." to={links.skill}>
+          </Card>
+          <Card n="05" eyebrow="Quality and safety" title="Did they check before they acted?" body="Compare any run with the expert's. Gaze shows whether the gauge was read before the valve opened." to={links.skill}>
             <GazeMini />
-          </Tile>
-          <Tile eyebrow="Multilingual" title="Taught in their language" body="The tutor narrates and answers in the trainee's language." to={links.learn}>
+          </Card>
+          <Card n="06" eyebrow="Multilingual" title="Taught in their own language" body="The lesson is narrated, and the tutor answers, in the trainee's language." to={links.learn}>
             <LangMini />
-          </Tile>
-          <Tile eyebrow="Retirement capture" title="Before they leave" body="Record a retiring expert's skills while they are still here." to="/studio">
-            <div className="flex h-full flex-col justify-end gap-4">
-              <div className="flex items-center gap-3">
-                <span className="grid size-9 place-items-center rounded-full bg-gradient-to-br from-ion to-[#1b6f8a] text-xs font-semibold text-ink-950">MC</span>
-                <div className="text-xs">
-                  <div className="font-medium text-fg">Maria Chen</div>
-                  <div className="telemetry text-fg-subtle">22 yrs · 6 skills captured</div>
-                </div>
-              </div>
-              <p className="flex gap-2 text-[13px] text-fg-muted">
-                <Quote className="size-4 shrink-0 text-ion" />
-                <span>Twenty-two years of small tricks, captured in an afternoon at the bench where they were learned.</span>
-              </p>
-            </div>
-          </Tile>
+          </Card>
         </div>
-        <p className="mt-4 flex items-center gap-1.5 text-xs text-fg-faint">
-          <Sparkles className="size-3.5" /> Tiles are illustrations; the numbers in the box section above are live.
-        </p>
+        <p className="mt-8 text-xs text-fg-faint">The cards are illustrations. The live numbers are in the box section above.</p>
       </div>
     </section>
   )

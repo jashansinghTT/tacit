@@ -1,6 +1,6 @@
 import { useEffect, useMemo } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import { Camera, Clock, Eye, GraduationCap, Hand, Languages, Layers, ListChecks, Loader2, ShieldAlert, Volume2 } from 'lucide-react'
+import { Camera, Eye, GraduationCap, Hand, Languages, Layers, Loader2, ShieldAlert, Volume2 } from 'lucide-react'
 import { Page, PageHeader } from '@/components/layout/Page'
 import { Avatar, Badge, ButtonLink, Button, EmptyState, ErrorState, Segmented, Select, Skeleton, VerifiedBadge } from '@/components/ui'
 import { ApiError, type Skill, type Tracks } from '@/lib/api'
@@ -85,13 +85,14 @@ function LessonHeader({ lesson, skill, passed, translating }: { lesson: LessonDe
       description={lesson.summary}
       meta={
         <>
-          <span className="inline-flex items-center gap-2 text-[13px] text-fg-muted">
+          <span className="mr-2 inline-flex items-center gap-2 text-[13px] text-fg-muted">
             <Avatar name={lesson.expert.name} size={22} />
             Taught by <span className="text-fg">{lesson.expert.name}</span>
             {lesson.expert.title && <span className="text-fg-subtle">· {lesson.expert.title}</span>}
           </span>
-          <Badge icon={<ListChecks className="size-3" />}>{lesson.steps.length} steps</Badge>
-          {duration != null && <Badge icon={<Clock className="size-3" />}>{fmtDuration(duration)}</Badge>}
+          <span className="telemetry mr-2 text-[12px] text-fg-subtle">
+            {lesson.steps.length} steps{duration != null && <> · {fmtDuration(duration)}</>}
+          </span>
           {skill && <VerifiedBadge status={skill.verification.status} score={skill.verification.score} />}
           {skill?.status === 'processing' && (
             <Badge tone="warn" dot pulse data-testid="lesson-updating">
@@ -117,14 +118,14 @@ function LessonHeader({ lesson, skill, passed, translating }: { lesson: LessonDe
               {voiced < lesson.steps.length && <span className="telemetry opacity-80">· narration {voiced}/{lesson.steps.length}</span>}
             </Badge>
           ) : null}
-          {me && <span className="text-xs text-fg-subtle">Learning as {me.name}</span>}
+          {me && <span className="ml-2 text-xs text-fg-subtle">Learning as {me.name}</span>}
         </>
       }
       actions={
         <>
           <LanguagePicker lesson={lesson} translating={translating} />
           <Button
-            variant="secondary"
+            variant="outline"
             icon={<Volume2 className="size-4" />}
             onClick={() => {
               if (!narrate) setNarrate(true)
@@ -148,11 +149,11 @@ function LessonHeader({ lesson, skill, passed, translating }: { lesson: LessonDe
 function SafetyCard({ items }: { items: string[] }) {
   if (!items.length) return null
   return (
-    <section className="panel-flat p-4" data-testid="lesson-safety">
-      <div className="eyebrow mb-2.5 flex items-center gap-1.5 text-warn">
+    <section className="border-t border-line pt-6" data-testid="lesson-safety">
+      <div className="eyebrow mb-3 flex items-center gap-1.5 text-warn">
         <ShieldAlert className="size-3.5" /> Safety
       </div>
-      <ul className="space-y-2">
+      <ul className="space-y-2.5">
         {items.map((s, i) => (
           <li key={i} className="text-[12.5px] leading-relaxed text-fg-muted">
             {s}
@@ -168,9 +169,9 @@ function ModeBar({ expert }: { expert: string }) {
   const setMode = useLesson((s) => s.setMode)
   const hint = MODES.find((m) => m.key === mode)?.hint(expert)
   return (
-    <div className="flex flex-wrap items-center justify-between gap-3" data-testid="mode-bar">
+    <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2" data-testid="mode-bar">
       <Segmented label="Lesson mode" value={mode} onChange={setMode} size="md" items={MODES.map((m) => ({ key: m.key, label: m.label, icon: m.icon }))} />
-      <span className="text-xs text-fg-subtle">{hint}</span>
+      <span className="text-[12.5px] text-fg-subtle">{hint}</span>
     </div>
   )
 }
@@ -217,14 +218,14 @@ function LessonPlayer({
   return (
     <LessonContext.Provider value={ctx}>
       <LessonHeader lesson={lesson} skill={skill} passed={passed} translating={translating} />
-      <div className="grid items-start gap-4 lg:grid-cols-[232px_minmax(0,1fr)] xl:grid-cols-[248px_minmax(0,1fr)_368px]">
-        <div className="flex min-w-0 flex-col gap-4 lg:sticky lg:top-[calc(var(--header-h)+16px)]">
+      <div className="grid items-start gap-x-10 gap-y-12 lg:grid-cols-[224px_minmax(0,1fr)] xl:grid-cols-[224px_minmax(0,1fr)_344px]">
+        <div className="flex min-w-0 flex-col gap-8 lg:sticky lg:top-[calc(var(--header-h)+24px)]">
           <StepRail lesson={lesson} quizPassed={passed} savedDone={savedDone} />
           <div className="hidden lg:block">
             <SafetyCard items={lesson.safety} />
           </div>
         </div>
-        <div className="flex min-w-0 flex-col gap-4" data-testid="lesson-main" data-tour="lesson-player" data-mode={mode} data-view={view} data-step={step.index}>
+        <div className="flex min-w-0 flex-col gap-5" data-testid="lesson-main" data-tour="lesson-player" data-mode={mode} data-view={view} data-step={step.index}>
           {view === 'quiz' ? (
             <QuizPanel />
           ) : (
@@ -237,7 +238,7 @@ function LessonPlayer({
             </>
           )}
         </div>
-        <AskExpert className="h-[560px] lg:col-span-2 xl:sticky xl:top-[calc(var(--header-h)+16px)] xl:col-span-1 xl:h-[calc(100vh-var(--header-h)-40px)]" />
+        <AskExpert className="h-[500px] border-t border-line pt-8 lg:col-span-2 xl:sticky xl:top-[calc(var(--header-h)+24px)] xl:col-span-1 xl:h-[calc(100vh-var(--header-h)-48px)] xl:border-t-0 xl:border-l xl:pt-0 xl:pl-8" />
       </div>
     </LessonContext.Provider>
   )
@@ -248,7 +249,7 @@ function LessonSkeleton() {
     <div aria-busy="true" aria-label="Loading the lesson">
       <Skeleton className="mb-3 h-4 w-40" />
       <Skeleton className="mb-8 h-9 w-[420px] max-w-full" />
-      <div className="grid gap-4 lg:grid-cols-[232px_minmax(0,1fr)] xl:grid-cols-[248px_minmax(0,1fr)_368px]">
+      <div className="grid gap-x-10 gap-y-12 lg:grid-cols-[224px_minmax(0,1fr)] xl:grid-cols-[224px_minmax(0,1fr)_344px]">
         <Skeleton className="h-[420px]" />
         <div className="space-y-4">
           <Skeleton className="aspect-video" />

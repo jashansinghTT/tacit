@@ -25,18 +25,18 @@ export function RoyaltyBar({
   const r = royaltySplit(amount, split)
   return (
     <div className={cn('min-w-0', className)} data-testid="royalty-bar">
-      <div className="flex h-2 overflow-hidden rounded-full bg-white/[0.06]" role="img" aria-label={`${fmtPct(split.expert)} to ${expertName}, ${fmtPct(split.plant)} to ${plantName}`}>
-        <motion.div className="h-full bg-ion shadow-[0_0_12px_rgb(60_215_255/0.6)]" initial={false} animate={{ width: `${split.expert * 100}%` }} transition={{ type: 'spring', stiffness: 260, damping: 30 }} />
-        <motion.div className="h-full bg-data-right/70" initial={false} animate={{ width: `${split.plant * 100}%` }} transition={{ type: 'spring', stiffness: 260, damping: 30 }} />
+      <div className="flex h-1.5 gap-0.5 overflow-hidden rounded-full" role="img" aria-label={`${fmtPct(split.expert)} to ${expertName}, ${fmtPct(split.plant)} to ${plantName}`}>
+        <motion.div className="h-full rounded-full bg-fg" initial={false} animate={{ width: `${split.expert * 100}%` }} transition={{ type: 'spring', stiffness: 260, damping: 30 }} />
+        <motion.div className="h-full rounded-full bg-white/25" initial={false} animate={{ width: `${split.plant * 100}%` }} transition={{ type: 'spring', stiffness: 260, damping: 30 }} />
       </div>
-      <div className={cn('mt-2 grid grid-cols-2 gap-3', compact ? 'text-[11px]' : 'text-xs')}>
+      <div className={cn('mt-3 grid grid-cols-2 gap-3', compact ? 'text-[11px]' : 'text-xs')}>
         <div className="min-w-0">
           <div className="flex items-center gap-1.5 text-fg-subtle">
-            <UserRound className="size-3 text-ion" aria-hidden />
+            <UserRound className="size-3 text-fg-faint" aria-hidden />
             <span className="truncate">{expertName}</span>
             <span className="telemetry text-fg-faint">{fmtPct(split.expert)}</span>
           </div>
-          <div className={cn('telemetry mt-0.5 font-medium text-ion', compact ? 'text-sm' : 'text-base')} data-testid="royalty-bar-expert">
+          <div className={cn('telemetry mt-1 font-medium text-fg', compact ? 'text-sm' : 'text-base')} data-testid="royalty-bar-expert">
             {fmtMoney(r.expert, currency, 2)}
           </div>
         </div>
@@ -46,9 +46,9 @@ export function RoyaltyBar({
             <span className="truncate" title={plantName}>
               {compact ? 'The plant' : plantName}
             </span>
-            <Factory className="size-3 text-data-right" aria-hidden />
+            <Factory className="size-3 text-fg-faint" aria-hidden />
           </div>
-          <div className={cn('telemetry mt-0.5 font-medium text-data-right', compact ? 'text-sm' : 'text-base')} data-testid="royalty-bar-plant">
+          <div className={cn('telemetry mt-1 font-medium text-fg-muted', compact ? 'text-sm' : 'text-base')} data-testid="royalty-bar-plant">
             {fmtMoney(r.plant, currency, 2)}
           </div>
         </div>

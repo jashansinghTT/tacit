@@ -63,44 +63,40 @@ export function LossChart({ curve, epochs, live, className }: { curve: [number, 
       >
         <defs>
           <linearGradient id={`${id}-a`} x1="0" x2="0" y1="0" y2="1">
-            <stop offset="0" stopColor="#3cd7ff" stopOpacity="0.28" />
-            <stop offset="1" stopColor="#3cd7ff" stopOpacity="0" />
+            <stop offset="0" stopColor="#f4f4f5" stopOpacity="0.08" />
+            <stop offset="1" stopColor="#f4f4f5" stopOpacity="0" />
           </linearGradient>
-          <filter id={`${id}-g`} x="-20%" y="-20%" width="140%" height="140%">
-            <feGaussianBlur stdDeviation="2.2" />
-          </filter>
         </defs>
         {geo.yTicks.map((v) => (
           <g key={v}>
-            <line x1={pad.l} x2={W - pad.r} y1={geo.sy(v)} y2={geo.sy(v)} stroke="rgb(255 255 255 / 0.06)" />
-            <text x={pad.l - 6} y={geo.sy(v) + 3} textAnchor="end" className="fill-fg-subtle font-mono text-[9px]">
+            <line x1={pad.l} x2={W - pad.r} y1={geo.sy(v)} y2={geo.sy(v)} stroke="rgb(255 255 255 / 0.05)" />
+            <text x={pad.l - 6} y={geo.sy(v) + 3} textAnchor="end" className="fill-fg-faint font-mono text-[9px]">
               {v >= 0.01 ? v.toPrecision(1) : v.toExponential(0)}
             </text>
           </g>
         ))}
         {geo.xTicks.map((e) => (
-          <text key={e} x={geo.sx(e)} y={H - 6} textAnchor="middle" className="fill-fg-subtle font-mono text-[9px]">
+          <text key={e} x={geo.sx(e)} y={H - 6} textAnchor="middle" className="fill-fg-faint font-mono text-[9px]">
             {e}
           </text>
         ))}
         {geo.area && <path d={geo.area} fill={`url(#${id}-a)`} />}
-        {geo.line && <path d={geo.line} fill="none" stroke="#3cd7ff" strokeWidth="3" opacity="0.45" filter={`url(#${id}-g)`} />}
-        {geo.line && <path d={geo.line} fill="none" stroke="#3cd7ff" strokeWidth="1.6" strokeLinejoin="round" />}
+        {geo.line && <path d={geo.line} fill="none" stroke="#f4f4f5" strokeWidth="1.5" strokeLinejoin="round" />}
         {last && (
           <g>
             {live && (
-              <circle cx={geo.sx(last[0])} cy={geo.sy(last[1])} r="7" fill="#3cd7ff" opacity="0.25">
+              <circle cx={geo.sx(last[0])} cy={geo.sy(last[1])} r="7" fill="#f4f4f5" opacity="0.25">
                 <animate attributeName="r" values="4;9;4" dur="1.6s" repeatCount="indefinite" />
                 <animate attributeName="opacity" values="0.4;0;0.4" dur="1.6s" repeatCount="indefinite" />
               </circle>
             )}
-            <circle cx={geo.sx(last[0])} cy={geo.sy(last[1])} r="3" fill="#fff" stroke="#3cd7ff" strokeWidth="1.5" />
+            <circle cx={geo.sx(last[0])} cy={geo.sy(last[1])} r="2.5" fill="#fff" />
           </g>
         )}
         {h && (
           <g>
             <line x1={geo.sx(h[0])} x2={geo.sx(h[0])} y1={pad.t} y2={H - pad.b} stroke="rgb(255 255 255 / 0.2)" strokeDasharray="2 3" />
-            <circle cx={geo.sx(h[0])} cy={geo.sy(h[1])} r="3.5" fill="#3cd7ff" />
+            <circle cx={geo.sx(h[0])} cy={geo.sy(h[1])} r="3.5" fill="#f4f4f5" />
           </g>
         )}
         {!geo.pts.length && (

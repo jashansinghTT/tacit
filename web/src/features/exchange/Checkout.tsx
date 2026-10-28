@@ -8,7 +8,7 @@ import { useUsers } from '@/lib/api/queries'
 import { fmtDate, fmtMoney, fmtPct } from '@/lib/format'
 import { personaOf, useApp } from '@/lib/store'
 import { cn } from '@/lib/cn'
-import { Avatar, Badge, Button, CheckRow, Dialog, toast } from '@/components/ui'
+import { Avatar, Button, CheckRow, Dialog, toast } from '@/components/ui'
 import { useLicense } from './hooks'
 import { LICENSES, royaltySplit, termsFor } from './meta'
 import { RoyaltyBar } from './Royalty'
@@ -16,11 +16,11 @@ import { useSwitchPersona } from './ExchangeNav'
 
 export const LICENSE_ORDER: LicenseType[] = ['training', 'robot_deploy', 'exclusive']
 
-/** Radio cards for the three license types with their prices. */
+/** The three license types with their prices, as one grouped radio list. */
 export function LicenseOptions({ listing, value, onChange, dense }: { listing: ExListingDetail; value: LicenseType; onChange: (t: LicenseType) => void; dense?: boolean }) {
   const name = useId()
   return (
-    <div role="radiogroup" aria-label="License type" className="flex flex-col gap-2">
+    <div role="radiogroup" aria-label="License type" className="flex flex-col divide-y divide-line overflow-hidden rounded-lg border border-line-strong">
       {LICENSE_ORDER.map((t) => {
         const m = LICENSES[t]
         const on = t === value
@@ -28,28 +28,26 @@ export function LicenseOptions({ listing, value, onChange, dense }: { listing: E
           <label
             key={t}
             data-testid={`license-option-${t}`}
-            className={cn(
-              'relative flex cursor-pointer items-center gap-3 rounded-lg transition-[background-color,box-shadow]',
-              dense ? 'p-2.5' : 'p-3',
-              on ? 'bg-ion/[0.07] shadow-[inset_0_0_0_1px_rgb(60_215_255/0.55),0_0_24px_-12px_rgb(60_215_255/0.6)]' : 'bg-white/[0.02] shadow-[inset_0_0_0_1px_var(--color-line)] hover:bg-white/[0.04]',
-            )}
+            className={cn('relative flex cursor-pointer items-center gap-3 transition-colors', dense ? 'px-3.5 py-3' : 'px-4 py-3.5', on ? 'bg-white/[0.05]' : 'hover:bg-white/[0.025]')}
           >
             <input type="radio" name={name} value={t} checked={on} onChange={() => onChange(t)} className="peer sr-only" />
             <span
               className={cn(
                 'grid size-4 shrink-0 place-items-center rounded-full peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-ion',
-                on ? 'bg-ion shadow-[0_0_10px_rgb(60_215_255/0.6)]' : 'shadow-[inset_0_0_0_1.5px_var(--color-line-bright)]',
+                on ? 'shadow-[inset_0_0_0_1.5px_var(--color-fg)]' : 'shadow-[inset_0_0_0_1.5px_var(--color-line-bright)]',
               )}
               aria-hidden
             >
-              {on && <span className="size-1.5 rounded-full bg-ion-ink" />}
+              {on && <span className="size-2 rounded-full bg-fg" />}
             </span>
-            <m.icon className={cn('size-4 shrink-0', on ? 'text-ion' : 'text-fg-subtle')} aria-hidden />
             <span className="min-w-0 flex-1">
-              <span className="block text-[13px] font-medium text-fg">{m.label}</span>
-              {!dense && <span className="block truncate text-[11px] text-fg-subtle">{m.short}</span>}
+              <span className={cn('flex items-center gap-1.5 text-[13px] font-medium', on ? 'text-fg' : 'text-fg-muted')}>
+                <m.icon className="size-3.5 shrink-0 text-fg-faint" aria-hidden />
+                {m.label}
+              </span>
+              {!dense && <span className="mt-0.5 block truncate text-[11px] text-fg-subtle">{m.short}</span>}
             </span>
-            <span className="telemetry text-[15px] font-medium text-fg">{fmtMoney(listing.price[t], listing.currency)}</span>
+            <span className={cn('telemetry text-[15px] font-medium', on ? 'text-fg' : 'text-fg-muted')}>{fmtMoney(listing.price[t], listing.currency)}</span>
           </label>
         )
       })}
@@ -65,44 +63,44 @@ export function LicensePanel({ listing, onLicense, type, setType }: { listing: E
   const switchTo = useSwitchPersona()
   const amount = listing.price[type]
   return (
-    <div className="panel p-4" data-tour="license-panel" data-testid="license-panel">
-      <div className="flex items-center justify-between">
-        <div className="eyebrow">License this skill</div>
-        <Badge tone="violet" icon={<FlaskConical className="size-3" />} title="No payment is taken anywhere in Tacit">
-          Demo checkout
-        </Badge>
+    <div className="panel p-6" data-tour="license-panel" data-testid="license-panel">
+      <div className="flex items-center justify-between gap-3">
+        <div className="text-[15px] font-medium tracking-[-0.01em] text-fg">License this skill</div>
+        <span className="telemetry inline-flex items-center gap-1.5 text-[11px] text-fg-faint" title="No payment is taken anywhere in Tacit">
+          <FlaskConical className="size-3" /> Demo checkout
+        </span>
       </div>
-      <div className="mt-3">
+      <div className="mt-5">
         <LicenseOptions listing={listing} value={type} onChange={setType} />
       </div>
-      <p className="mt-3 text-xs leading-relaxed text-fg-muted" data-testid="license-terms">
+      <p className="mt-4 text-[13px] leading-relaxed text-fg-muted" data-testid="license-terms">
         {termsFor(listing, type)}
       </p>
-      <div className="mt-4 rounded-lg bg-white/[0.02] p-3 shadow-[inset_0_0_0_1px_var(--color-line)]">
-        <div className="mb-2 text-[11px] text-fg-subtle">Where the {fmtMoney(amount, listing.currency)} goes</div>
+      <div className="mt-5 border-t border-line pt-5">
+        <div className="mb-3 text-[11px] text-fg-subtle">Where the {fmtMoney(amount, listing.currency)} goes</div>
         <RoyaltyBar amount={amount} split={listing.royalty_split} expertName={listing.expert.name} plantName={listing.plant} currency={listing.currency} compact />
       </div>
       {own ? (
-        <div className="mt-4 rounded-lg bg-ion/[0.05] p-3 text-xs text-fg-muted shadow-[inset_0_0_0_1px_rgb(60_215_255/0.2)]">
+        <div className="mt-6 border-t border-line pt-5 text-[13px] leading-relaxed text-fg-muted">
           This is your listing. Robot makers license it here; you earn {fmtPct(listing.royalty_split.expert)} of every fee.
-          <div className="mt-2 flex flex-wrap gap-2">
-            <Button size="xs" variant="secondary" onClick={() => switchTo('u_atlas')} data-testid="view-as-buyer">
+          <div className="mt-4 flex flex-wrap items-center gap-3">
+            <Button size="sm" variant="outline" onClick={() => switchTo('u_atlas')} data-testid="view-as-buyer">
               View as Atlas Robotics
             </Button>
-            <Link to="/earnings" className="inline-flex h-7 items-center gap-1 px-1 text-xs font-medium text-ion hover:underline">
-              Your earnings <ArrowRight className="size-3" />
+            <Link to="/earnings" className="inline-flex items-center gap-1 text-[13px] font-medium text-fg hover:underline">
+              Your earnings <ArrowRight className="size-3.5" />
             </Link>
           </div>
         </div>
       ) : (
         <>
-          <Button variant="primary" size="lg" className="mt-4 w-full" onClick={onLicense} data-testid="license-button">
+          <Button variant="primary" size="lg" className="mt-6 w-full" onClick={onLicense} data-testid="license-button">
             License for {fmtMoney(amount, listing.currency)}
           </Button>
           {p.role !== 'buyer' && (
-            <p className="mt-2 text-center text-[11px] text-fg-subtle">
+            <p className="mt-3 text-center text-[11px] text-fg-subtle">
               You are browsing as {p.name}.{' '}
-              <button className="font-medium text-ion hover:underline" onClick={() => switchTo('u_atlas')}>
+              <button className="font-medium text-fg underline-offset-2 hover:underline" onClick={() => switchTo('u_atlas')}>
                 Switch to Atlas Robotics
               </button>{' '}
               to buy as the robot maker.
@@ -110,7 +108,7 @@ export function LicensePanel({ listing, onLicense, type, setType }: { listing: E
           )}
         </>
       )}
-      <p className="mt-3 text-center text-[11px] text-fg-faint">Demo checkout: no payment is taken. A license record and a receipt are created.</p>
+      <p className="mt-4 text-center text-[11px] leading-relaxed text-fg-faint">Demo checkout: no payment is taken. A license record and a receipt are created.</p>
     </div>
   )
 }
@@ -127,21 +125,21 @@ function ReceiptView({ result, listing, buyer }: { result: LicenseResult; listin
           initial={{ scale: 0.6, opacity: 0 }}
           animate={{ scale: 1, opacity: 1 }}
           transition={{ type: 'spring', stiffness: 380, damping: 22 }}
-          className="grid size-14 place-items-center rounded-full bg-ok/15 text-ok shadow-[inset_0_0_0_1px_rgb(61_220_151/0.4),0_0_40px_-6px_rgb(61_220_151/0.6)]"
+          className="grid size-12 place-items-center rounded-full text-ok shadow-[inset_0_0_0_1px_rgb(143_214_174/0.45)]"
         >
-          <CircleCheck className="size-7" />
+          <CircleCheck className="size-6" strokeWidth={1.5} />
         </motion.div>
-        <h3 className="mt-3 text-lg font-medium text-fg">License issued</h3>
+        <h3 className="mt-4 text-lg font-medium tracking-[-0.01em] text-fg">License issued</h3>
         <p className="mt-1 max-w-sm text-[13px] text-fg-subtle">
           {listing.title} is in {buyer}’s library. The royalties below were booked to the ledger.
         </p>
       </div>
-      <div className="mt-5 overflow-hidden rounded-lg bg-ink-900 shadow-[inset_0_0_0_1px_var(--color-line-strong)]">
-        <div className="flex items-center justify-between border-b border-dashed border-line-strong px-4 py-3">
+      <div className="mt-6 overflow-hidden rounded-lg border border-line-strong">
+        <div className="flex items-center justify-between gap-3 border-b border-dashed border-line-strong px-4 py-3">
           <div className="flex items-center gap-2 text-[13px] font-medium text-fg">
             <ReceiptIcon className="size-4 text-fg-subtle" /> Receipt
           </div>
-          <span className="rotate-[-4deg] rounded-sm px-2 py-0.5 text-[10px] font-semibold tracking-[0.16em] text-data-right uppercase shadow-[inset_0_0_0_1.5px_rgb(167_139_250/0.6)]" data-testid="receipt-demo-stamp">
+          <span className="rounded-sm px-2 py-0.5 text-[10px] font-semibold tracking-[0.16em] text-fg-muted uppercase shadow-[inset_0_0_0_1px_var(--color-line-bright)]" data-testid="receipt-demo-stamp">
             Demo · no payment taken
           </span>
           <span className="telemetry text-[11px] text-fg-subtle" data-testid="license-id">
@@ -149,55 +147,55 @@ function ReceiptView({ result, listing, buyer }: { result: LicenseResult; listin
           </span>
         </div>
         <dl className="divide-y divide-line px-4 text-[13px]">
-          <div className="flex justify-between py-2">
+          <div className="flex justify-between py-2.5">
             <dt className="text-fg-subtle">License</dt>
             <dd className="text-fg">{LICENSES[type].label}</dd>
           </div>
-          <div className="flex justify-between py-2">
+          <div className="flex justify-between py-2.5">
             <dt className="text-fg-subtle">Licensee</dt>
             <dd className="text-fg">{buyer}</dd>
           </div>
-          <div className="flex justify-between py-2">
+          <div className="flex justify-between py-2.5">
             <dt className="text-fg-subtle">Issued</dt>
             <dd className="telemetry text-fg">{fmtDate(r.issued_at ?? new Date().toISOString(), true)}</dd>
           </div>
-          <div className="flex items-baseline justify-between py-2">
+          <div className="flex items-baseline justify-between py-2.5">
             <dt className="text-fg-subtle">Amount</dt>
             <dd className="telemetry text-lg font-medium text-fg" data-testid="receipt-amount">
               {fmtMoney(r.amount, r.currency, 2)}
             </dd>
           </div>
         </dl>
-        <div className="border-t border-line bg-white/[0.015] px-4 py-3">
-          <div className="eyebrow mb-2">Royalties booked</div>
+        <div className="border-t border-line px-4 py-3.5">
+          <div className="eyebrow mb-2.5">Royalties booked</div>
           <ul className="space-y-1.5">
             {r.royalties.map((x) => (
               <li key={x.to} className="flex items-center justify-between text-[13px]" data-testid={`royalty-${x.to}`}>
                 <span className="flex items-center gap-2 text-fg-muted">
-                  <span className={cn('size-1.5 rounded-full', x.to === 'plant' ? 'bg-data-right' : 'bg-ion')} />
+                  <span className={cn('size-1.5 rounded-full', x.to === 'plant' ? 'bg-white/30' : 'bg-fg')} />
                   {nameOf(x.to)}
                   <span className="telemetry text-[11px] text-fg-faint">{fmtPct(r.amount ? x.amount / r.amount : 0)}</span>
                 </span>
-                <span className={cn('telemetry font-medium', x.to === 'plant' ? 'text-data-right' : 'text-ion')}>{fmtMoney(x.amount, r.currency, 2)}</span>
+                <span className={cn('telemetry font-medium', x.to === 'plant' ? 'text-fg-muted' : 'text-fg')}>{fmtMoney(x.amount, r.currency, 2)}</span>
               </li>
             ))}
           </ul>
         </div>
       </div>
-      <div className="mt-5 flex flex-col gap-2 sm:flex-row">
+      <div className="mt-6 flex flex-col gap-2 sm:flex-row">
         <a
           href={result.download}
           download
           data-testid="download-pack"
           onClick={() => toast.ok('Skill pack downloading', 'Motion, SOP, robot program and certificates. No video.')}
-          className="inline-flex h-11 flex-1 items-center justify-center gap-2 rounded-lg bg-ion px-5 text-[15px] font-medium text-ion-ink shadow-[0_0_0_1px_rgb(60_215_255/0.6),0_8px_24px_-8px_rgb(60_215_255/0.6),inset_0_1px_0_rgb(255_255_255/0.45)] transition-colors hover:bg-[#6ee2ff]"
+          className="inline-flex h-11 flex-1 items-center justify-center gap-2 rounded-lg bg-ion px-5 text-[15px] font-medium text-ion-ink transition-colors hover:bg-white"
         >
           <Download className="size-4" /> Download skill pack (.zip)
         </a>
         <Link
           to="/library"
           data-testid="open-library"
-          className="inline-flex h-11 items-center justify-center gap-2 rounded-lg bg-ink-700 px-5 text-sm font-medium text-fg shadow-[0_0_0_1px_var(--color-line-strong)] hover:bg-ink-600"
+          className="inline-flex h-11 items-center justify-center gap-2 rounded-lg px-5 text-sm font-medium text-fg shadow-[0_0_0_1px_var(--color-line-strong)] transition-colors hover:bg-white/[0.04]"
         >
           <Library className="size-4" /> Open library
         </Link>
@@ -256,26 +254,27 @@ export function CheckoutDialog({ listing, open, onClose, type, setType }: { list
       {result ? (
         <ReceiptView result={result} listing={listing} buyer={buyer} />
       ) : (
-        <div className="space-y-4">
-          <div className="flex items-start gap-3 rounded-lg bg-[rgb(167_139_250/0.1)] p-3 shadow-[inset_0_0_0_1px_rgb(167_139_250/0.35)]" role="note" data-testid="demo-banner">
-            <FlaskConical className="mt-0.5 size-4 shrink-0 text-data-right" />
+        <div className="space-y-5">
+          <div className="flex items-start gap-3 rounded-lg border border-line-strong p-3.5" role="note" data-testid="demo-banner">
+            <FlaskConical className="mt-0.5 size-4 shrink-0 text-fg-muted" />
             <div className="text-[13px]">
               <div className="font-medium text-fg">Demo checkout: no payment is taken</div>
               <div className="mt-0.5 text-xs text-fg-muted">Confirming creates a license record and a receipt, and books the royalties. There is no card form and no payment data anywhere in Tacit.</div>
             </div>
           </div>
-          <div className="flex items-center gap-3 rounded-lg bg-white/[0.02] p-3 shadow-[inset_0_0_0_1px_var(--color-line)]">
+          <div className="flex items-center gap-3">
             <Avatar name={buyer} src={me?.avatar} size={32} />
             <div className="min-w-0 flex-1">
               <div className="text-[11px] text-fg-subtle">Licensee</div>
               <div className="text-[13px] font-medium text-fg">{buyer}</div>
             </div>
-            <Badge tone={p.role === 'buyer' ? 'violet' : 'neutral'} icon={<UserRound className="size-3" />}>
+            <span className="telemetry inline-flex items-center gap-1.5 text-[11px] text-fg-faint">
+              <UserRound className="size-3" />
               {p.roleLabel}
-            </Badge>
+            </span>
           </div>
           <LicenseOptions listing={listing} value={type} onChange={setType} dense />
-          <div className="rounded-lg bg-white/[0.02] p-3 shadow-[inset_0_0_0_1px_var(--color-line)]">
+          <div className="border-t border-line pt-4">
             <div className="flex items-baseline justify-between">
               <span className="text-[13px] text-fg-muted">Total</span>
               <span className="telemetry text-xl font-medium text-fg" data-testid="checkout-total">

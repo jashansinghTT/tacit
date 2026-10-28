@@ -1,50 +1,50 @@
 @import 'tailwindcss';
 
 /*
- * Tacit design tokens. A control room for skills: near-black base, graphite panels, hairline
- * borders, one electric accent (ion) and three signal colours. Every colour on screen comes
- * from here; data colours are only used for overlays and charts.
+ * Tacit design tokens. Monochrome, after the "Robot + Human" ASCII artwork: true black, neutral
+ * greys, hairline borders and white as the only accent (still called ion). Signal colours are muted
+ * and data colours are pale; both appear only where they carry meaning. Every colour comes from here.
  */
 @theme {
   --font-sans: 'Geist Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
   --font-serif: 'Instrument Serif', ui-serif, Georgia, serif;
   --font-mono: 'Geist Mono Variable', ui-monospace, 'SFMono-Regular', Menlo, monospace;
 
-  --color-ink-950: #040506;
-  --color-ink-900: #08090b;
-  --color-ink-850: #0c0e10;
-  --color-ink-800: #111316;
-  --color-ink-750: #15181c;
-  --color-ink-700: #1a1e23;
-  --color-ink-600: #23282e;
-  --color-ink-500: #2e343b;
+  --color-ink-950: #000000;
+  --color-ink-900: #050505;
+  --color-ink-850: #0a0a0a;
+  --color-ink-800: #0f0f0f;
+  --color-ink-750: #141414;
+  --color-ink-700: #1a1a1a;
+  --color-ink-600: #242424;
+  --color-ink-500: #303030;
 
   --color-line: rgb(255 255 255 / 0.07);
-  --color-line-strong: rgb(255 255 255 / 0.12);
-  --color-line-bright: rgb(255 255 255 / 0.2);
+  --color-line-strong: rgb(255 255 255 / 0.11);
+  --color-line-bright: rgb(255 255 255 / 0.22);
 
-  --color-fg: #eceef1;
-  --color-fg-muted: #a3a9b2;
-  --color-fg-subtle: #868d97;
-  --color-fg-faint: #767d88;
+  --color-fg: #ededed;
+  --color-fg-muted: #a3a3a3;
+  --color-fg-subtle: #8c8c8c;
+  --color-fg-faint: #7d7d7d;
 
-  --color-ion: #3cd7ff;
-  --color-ion-strong: #14bff2;
-  --color-ion-soft: rgb(60 215 255 / 0.12);
-  --color-ion-ink: #021820;
+  --color-ion: #f4f4f5;
+  --color-ion-strong: #ffffff;
+  --color-ion-soft: rgb(255 255 255 / 0.07);
+  --color-ion-ink: #0a0a0a;
 
-  --color-ok: #3ddc97;
-  --color-ok-soft: rgb(61 220 151 / 0.12);
-  --color-warn: #ffb547;
-  --color-warn-soft: rgb(255 181 71 / 0.12);
-  --color-fault: #ff5d5d;
-  --color-fault-soft: rgb(255 93 93 / 0.12);
+  --color-ok: #8fd6ae;
+  --color-ok-soft: rgb(143 214 174 / 0.1);
+  --color-warn: #e6c27e;
+  --color-warn-soft: rgb(230 194 126 / 0.1);
+  --color-fault: #ec8a8a;
+  --color-fault-soft: rgb(236 138 138 / 0.1);
 
-  --color-data-left: #3cd7ff;
-  --color-data-right: #a78bfa;
-  --color-data-gaze: #ffc857;
-  --color-data-object: #7cf5c4;
-  --color-data-pose: rgb(236 238 241 / 0.55);
+  --color-data-left: #f4f4f5;
+  --color-data-right: #b6b6c9;
+  --color-data-gaze: #e7d3a1;
+  --color-data-object: #a7d7c2;
+  --color-data-pose: rgb(237 237 237 / 0.5);
 
   --radius-xs: 3px;
   --radius-sm: 4px;
@@ -55,15 +55,13 @@
 
   --text-2xs: 0.6875rem;
   --text-2xs--line-height: 1rem;
-  --text-display: clamp(3rem, 6.2vw, 6.25rem);
-  --text-display--line-height: 0.95;
+  --text-display: clamp(3.25rem, 7vw, 7.5rem);
+  --text-display--line-height: 0.92;
   --text-display--letter-spacing: -0.045em;
 
-  --shadow-panel: 0 0 0 1px var(--color-line), inset 0 1px 0 0 rgb(255 255 255 / 0.03),
-    0 24px 48px -24px rgb(0 0 0 / 0.7);
-  --shadow-raised: 0 0 0 1px var(--color-line-strong), inset 0 1px 0 0 rgb(255 255 255 / 0.05),
-    0 28px 60px -20px rgb(0 0 0 / 0.85);
-  --shadow-glow: 0 0 0 1px rgb(60 215 255 / 0.4), 0 0 28px -6px rgb(60 215 255 / 0.55);
+  --shadow-panel: 0 0 0 1px var(--color-line);
+  --shadow-raised: 0 0 0 1px var(--color-line-strong), 0 24px 48px -24px rgb(0 0 0 / 0.9);
+  --shadow-glow: 0 0 0 1px rgb(255 255 255 / 0.28);
 
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
 
@@ -131,7 +129,7 @@
 @layer base {
   :root {
     color-scheme: dark;
-    --header-h: 56px;
+    --header-h: 64px;
   }
   html {
     background: var(--color-ink-900);
@@ -149,7 +147,7 @@
     background: var(--color-ink-900);
   }
   ::selection {
-    background: rgb(60 215 255 / 0.28);
+    background: rgb(255 255 255 / 0.22);
     color: #fff;
   }
   :focus-visible {
@@ -226,7 +224,7 @@
     height: 16px;
     border-radius: 999px;
     background: #fff;
-    box-shadow: 0 0 0 4px rgb(60 215 255 / 0.25), 0 2px 6px rgb(0 0 0 / 0.5);
+    box-shadow: 0 0 0 4px rgb(255 255 255 / 0.14), 0 2px 6px rgb(0 0 0 / 0.5);
     cursor: grab;
   }
   .tacit-range::-moz-range-thumb {
@@ -235,17 +233,17 @@
     border: 0;
     border-radius: 999px;
     background: #fff;
-    box-shadow: 0 0 0 4px rgb(60 215 255 / 0.25), 0 2px 6px rgb(0 0 0 / 0.5);
+    box-shadow: 0 0 0 4px rgb(255 255 255 / 0.14), 0 2px 6px rgb(0 0 0 / 0.5);
   }
   .panel {
-    background: linear-gradient(180deg, var(--color-ink-800), var(--color-ink-850));
+    background: var(--color-ink-850);
     box-shadow: var(--shadow-panel);
-    border-radius: var(--radius-lg);
+    border-radius: var(--radius-xl);
   }
   .panel-flat {
-    background: var(--color-ink-850);
+    background: transparent;
     box-shadow: 0 0 0 1px var(--color-line);
-    border-radius: var(--radius-lg);
+    border-radius: var(--radius-xl);
   }
   .hairline {
     border-color: var(--color-line);
@@ -269,6 +267,11 @@
       linear-gradient(to bottom, rgb(255 255 255 / 0.035) 1px, transparent 1px);
     background-size: 48px 48px;
   }
+  /* The artwork's texture: a fine dot screen, for heroes and bands only. */
+  .ascii-bg {
+    background-image: radial-gradient(rgb(255 255 255 / 0.09) 0.6px, transparent 0.8px);
+    background-size: 4px 4px;
+  }
   .dot-bg {
     background-image: radial-gradient(rgb(255 255 255 / 0.07) 1px, transparent 1px);
     background-size: 18px 18px;
@@ -289,7 +292,7 @@
     color: transparent;
   }
   .text-ion-gradient {
-    background: linear-gradient(90deg, #8be9ff, var(--color-ion) 40%, #6aa8ff);
+    background: linear-gradient(90deg, #ffffff, #d4d4d4 55%, #8c8c8c);
     -webkit-background-clip: text;
     background-clip: text;
     color: transparent;

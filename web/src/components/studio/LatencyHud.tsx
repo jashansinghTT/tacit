@@ -1,7 +1,7 @@
-import { Gauge } from 'lucide-react'
 import { cn } from '@/lib/cn'
 import type { ServedBy } from '@/lib/api'
-import { BackendBadge, ChipTag, Panel } from '@/components/ui'
+import { BackendBadge, ChipTag } from '@/components/ui'
+import { Section } from '@/components/skill/Section'
 
 const ROWS: { key: string; label: string; chip: number | null; budget: number }[] = [
   { key: 'mediapipe', label: 'MediaPipe · hands, pose, face', chip: null, budget: 60 },
@@ -11,11 +11,11 @@ const ROWS: { key: string; label: string; chip: number | null; budget: number }[
 ]
 
 /** Per-model latency of the last analysed frame, with the chip that served it. */
-export function LatencyHud({ timing, served, stats, live }: { timing: Record<string, number>; served: ServedBy[]; stats: { sent: number; analysed: number; dropped: number; fps: number; lagMs: number }; live: boolean }) {
+export function LatencyHud({ timing, served, stats, live, className }: { timing: Record<string, number>; served: ServedBy[]; stats: { sent: number; analysed: number; dropped: number; fps: number; lagMs: number }; live: boolean; className?: string }) {
   const byModel = (key: string) => served.find((s) => s.model.toLowerCase().replace(/[^a-z]/g, '').includes(key.replace('gaze', 'gazelle').replace(/[^a-z]/g, '')))
   return (
-    <Panel title="Latency" eyebrow="per frame, live" actions={<Gauge className="size-4 text-fg-subtle" />} data-testid="latency-hud">
-      <ul className="space-y-2.5">
+    <Section title="Latency" meta="per frame, live" className={className} data-testid="latency-hud">
+      <ul className="space-y-4">
         {ROWS.map((r) => {
           const s = byModel(r.key)
           // HaMeR runs once per hand: the backend reports hamer_left / hamer_right
@@ -26,7 +26,7 @@ export function LatencyHud({ timing, served, stats, live }: { timing: Record<str
           return (
             <li key={r.key} data-testid={`latency-${r.key}`}>
               <div className="flex items-center justify-between gap-2 text-xs">
-                <span className="flex min-w-0 items-center gap-1.5 text-fg-muted">
+                <span className="flex min-w-0 items-center gap-2 text-fg-muted">
                   <span className="truncate">
                     {r.label}
                     {hands}
@@ -35,28 +35,29 @@ export function LatencyHud({ timing, served, stats, live }: { timing: Record<str
                 </span>
                 <span className={cn('telemetry shrink-0', ms ? 'text-fg' : 'text-fg-faint')}>{ms ? `${ms.toFixed(1)} ms` : '–'}</span>
               </div>
-              <div className="mt-1 h-1 overflow-hidden rounded-full bg-white/[0.05]">
-                <div className={cn('h-full rounded-full transition-[width] duration-200', pct > 0.9 ? 'bg-warn' : 'bg-ion')} style={{ width: `${pct * 100}%` }} />
+              <div className="mt-2 h-px bg-line-strong">
+                <div className={cn('h-px transition-[width] duration-200', pct > 0.9 ? 'bg-warn' : 'bg-fg/70')} style={{ width: `${pct * 100}%` }} />
               </div>
             </li>
           )
         })}
       </ul>
-      <div className="mt-4 grid grid-cols-4 gap-2 border-t border-line pt-3 text-center">
+      <dl className="mt-8 grid grid-cols-4 gap-3">
         {[
-          ['total', timing.total ? `${Math.round(timing.total)}` : '–', 'ms'],
-          ['analysed', live ? stats.fps.toFixed(1) : '–', 'fps'],
-          ['round trip', live && stats.lagMs ? `${Math.round(stats.lagMs)}` : '–', 'ms'],
-          ['skipped', String(stats.dropped), 'frames'],
+          ['Total', timing.total ? `${Math.round(timing.total)}` : '–', 'ms'],
+          ['Analysed', live ? stats.fps.toFixed(1) : '–', 'fps'],
+          ['Round trip', live && stats.lagMs ? `${Math.round(stats.lagMs)}` : '–', 'ms'],
+          ['Skipped', String(stats.dropped), 'frames'],
         ].map(([k, v, u]) => (
-          <div key={k}>
-            <div className="telemetry text-sm text-fg">{v}</div>
-            <div className="eyebrow text-[9px]">
-              {k} · {u}
-            </div>
+          <div key={k} className="flex min-w-0 flex-col-reverse">
+            <dt className="mt-2 truncate text-[11px] text-fg-subtle">{k}</dt>
+            <dd className="telemetry text-lg leading-none text-fg">
+              {v}
+              <span className="ml-1 text-[10px] text-fg-subtle">{u}</span>
+            </dd>
           </div>
         ))}
-      </div>
-    </Panel>
+      </dl>
+    </Section>
   )
 }

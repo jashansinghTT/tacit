@@ -137,7 +137,7 @@ export function Tour() {
               animate={{ opacity: 1, left: rect.left - 6, top: rect.top - 6, width: rect.width + 12, height: rect.height + 12 }}
               exit={{ opacity: 0 }}
               transition={{ type: 'spring', stiffness: 260, damping: 32 }}
-              style={{ boxShadow: '0 0 0 2px var(--color-ion), 0 0 0 9999px rgb(4 5 6 / 0.55), 0 0 40px rgb(60 215 255 / 0.4)' }}
+              style={{ boxShadow: '0 0 0 2px var(--color-ion), 0 0 0 9999px rgb(4 5 6 / 0.55), 0 0 40px rgb(244 244 245 / 0.4)' }}
             />
           )}
           <motion.aside

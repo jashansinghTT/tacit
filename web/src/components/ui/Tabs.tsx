@@ -73,7 +73,7 @@ export function Tabs<K extends string>({ items, value, onChange, className, size
             {active && (
               <motion.span
                 layoutId={`${id}-underline`}
-                className="absolute inset-x-2 -bottom-px h-0.5 rounded-full bg-ion shadow-[0_0_12px_rgb(60_215_255/0.8)]"
+                className="absolute inset-x-2 -bottom-px h-px bg-fg"
                 transition={{ type: 'spring', stiffness: 500, damping: 38 }}
               />
             )}
@@ -116,7 +116,7 @@ export function Segmented<K extends string>({ items, value, onChange, label, cla
             {active && (
               <motion.span
                 layoutId={`${id}-seg`}
-                className="absolute inset-0 rounded-[5px] bg-ink-600 shadow-[inset_0_1px_0_rgb(255_255_255/0.06),0_0_0_1px_var(--color-line-strong)]"
+                className="absolute inset-0 rounded-[5px] bg-white/[0.08]"
                 transition={{ type: 'spring', stiffness: 500, damping: 40 }}
               />
             )}

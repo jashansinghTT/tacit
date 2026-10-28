@@ -27,9 +27,9 @@ const FLEX = [1.3, 1.7, 1.15]
 const THUMB_FLEX = [0.55, 0.75, 0.95]
 
 // Glove fabric, the matte graphite exoskeleton, and dark joint caps.
-const FABRIC = new THREE.MeshStandardMaterial({ color: '#6b7482', metalness: 0.05, roughness: 0.82 })
-const SHELL = new THREE.MeshStandardMaterial({ color: '#3a414b', metalness: 0.25, roughness: 0.6 })
-const CAP = new THREE.MeshStandardMaterial({ color: '#1d2228', metalness: 0.3, roughness: 0.55 })
+const FABRIC = new THREE.MeshStandardMaterial({ color: '#717175', metalness: 0.05, roughness: 0.82 })
+const SHELL = new THREE.MeshStandardMaterial({ color: '#3c3c40', metalness: 0.25, roughness: 0.6 })
+const CAP = new THREE.MeshStandardMaterial({ color: '#1e1e20', metalness: 0.3, roughness: 0.55 })
 
 const START = new THREE.Vector3(0.16, 0.2, 0.62)
 const TARGET = new THREE.Vector3(0.004, 0.05, 0)
@@ -125,7 +125,7 @@ function Hand({ track, timeRef, side, curls }: { track: FingerTrack | undefined;
   const group = useRef<THREE.Group>(null)
   const target = useRef([0, 0, 0, 0, 0])
   const reduce = useReducedMotion()
-  const strip = useMemo(() => new THREE.MeshStandardMaterial({ color: '#0b0d10', emissive: new THREE.Color('#3cd7ff'), emissiveIntensity: 1.3, toneMapped: false }), [])
+  const strip = useMemo(() => new THREE.MeshStandardMaterial({ color: '#0b0d10', emissive: new THREE.Color('#f4f4f5'), emissiveIntensity: 1.3, toneMapped: false }), [])
   useFrame(({ clock }, dt) => {
     curlsAt(track, timeRef.current, target.current)
     const k = 1 - Math.exp(-dt * 18)
@@ -160,11 +160,11 @@ export function VirtualGlove({ track, timeRef, side = 'right', className }: { tr
   return (
     <div className={className} data-testid="virtual-glove">
       <Canvas camera={{ position: START.toArray(), fov: 34, near: 0.01, far: 5 }} dpr={[1, 2]} gl={{ antialias: true }}>
-        <color attach="background" args={['#090a0c']} />
-        <hemisphereLight args={['#e6eef8', '#0b0d10', 0.75]} />
+        <color attach="background" args={['#000000']} />
+        <hemisphereLight args={['#ededed', '#0a0a0a', 0.75]} />
         <directionalLight position={[0.4, 0.7, 0.7]} intensity={2.0} />
         <directionalLight position={[0.1, 0.15, 0.9]} intensity={0.55} />
-        <directionalLight position={[-0.6, 0.3, -0.5]} intensity={1.0} color="#3cd7ff" />
+        <directionalLight position={[-0.6, 0.3, -0.5]} intensity={1.0} color="#f4f4f5" />
         <Hand track={track} timeRef={timeRef} side={side} curls={curls} />
         <ContactShadows position={[0, -0.072, 0]} opacity={0.55} scale={0.45} blur={2.6} far={0.25} resolution={512} color="#000000" />
         <OrbitControls target={TARGET.toArray()} enablePan={false} minDistance={0.2} maxDistance={0.8} enableDamping makeDefault />

@@ -12,7 +12,7 @@ const TRAIL_SECONDS = 2.4
 const TRAIL_MAX = 96
 
 /** A fading line behind the gripper: the last few seconds of the TCP, from the state buffer. */
-export function TcpTrail({ pose, color = '#3cd7ff' }: { pose: MutableRefObject<Pose>; color?: string }) {
+export function TcpTrail({ pose, color = '#f4f4f5' }: { pose: MutableRefObject<Pose>; color?: string }) {
   const { geo, line } = useMemo(() => {
     const g = new THREE.BufferGeometry()
     g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(TRAIL_MAX * 3), 3))
@@ -68,9 +68,9 @@ export function HumanPath({ points, progress }: { points: Vec3[]; progress: Muta
     g1.setAttribute('position', new THREE.BufferAttribute(flat, 3))
     const g2 = new THREE.BufferGeometry()
     g2.setAttribute('position', new THREE.BufferAttribute(flat.slice(), 3))
-    const a = new THREE.Line(g1, new THREE.LineDashedMaterial({ color: '#b9a4ff', dashSize: 0.01, gapSize: 0.006, transparent: true, opacity: 0.7, depthWrite: false }))
+    const a = new THREE.Line(g1, new THREE.LineDashedMaterial({ color: '#a3a3a3', dashSize: 0.01, gapSize: 0.006, transparent: true, opacity: 0.6, depthWrite: false }))
     a.computeLineDistances()
-    const d = new THREE.Line(g2, new THREE.LineBasicMaterial({ color: '#d6c9ff', transparent: true, opacity: 1, depthWrite: false, toneMapped: false }))
+    const d = new THREE.Line(g2, new THREE.LineBasicMaterial({ color: '#f4f4f5', transparent: true, opacity: 1, depthWrite: false, toneMapped: false }))
     a.frustumCulled = d.frustumCulled = false
     return { ahead: a, done: d, doneGeo: g2 }
   }, [points])
@@ -108,14 +108,14 @@ export function GhostHands({ track, pose, progress }: { track: GhostTrack; pose:
   })
   return (
     <group>
-      <HandSkeleton points={left} color="#3cd7ff" dim={glow} />
-      <HandSkeleton points={right} color="#a78bfa" dim={glow} />
+      <HandSkeleton points={left} color="#f4f4f5" dim={glow} />
+      <HandSkeleton points={right} color="#b6b6c9" dim={glow} />
     </group>
   )
 }
 
 /** A wireframe view frustum for a MuJoCo camera (looks along local -z, +y up, 16:9). */
-export function CameraFrustum({ cam, color = '#ffc857', depth = 0.12, aspect = 16 / 9 }: { cam: SimCamera; color?: string; depth?: number; aspect?: number }) {
+export function CameraFrustum({ cam, color = '#e7d3a1', depth = 0.12, aspect = 16 / 9 }: { cam: SimCamera; color?: string; depth?: number; aspect?: number }) {
   const geo = useMemo(() => {
     const h = Math.tan(((cam.fovy ?? 60) * Math.PI) / 360) * depth
     const w = h * aspect

@@ -23,13 +23,13 @@ export interface ModeState {
   disabled?: boolean
 }
 
-/** The five things the lab does, as a tab bar; each tab carries its readiness as a status dot. */
+/** The five things the lab does, as a tab bar; each tab carries its readiness as a status dot and a short label. */
 export function ModeTabs({ value, onChange, states }: { value: LabMode; onChange: (m: LabMode) => void; states: Record<LabMode, ModeState> }) {
   return (
     <div
       role="tablist"
       aria-label="Robot Lab modes"
-      className="panel grid grid-cols-5 gap-1 p-1"
+      className="grid grid-cols-5 border-b border-line"
       data-tour="robot-modes"
       data-testid="robot-modes"
     >
@@ -57,18 +57,15 @@ export function ModeTabs({ value, onChange, states }: { value: LabMode; onChange
               document.getElementById(`robot-mode-${next}`)?.focus()
             }}
             tabIndex={active ? 0 : -1}
-            className={cn(
-              'group relative flex flex-col items-center gap-1 rounded-md px-1 pt-2 pb-1.5 transition-colors',
-              active ? 'bg-ion-soft shadow-[inset_0_0_0_1px_rgb(60_215_255/0.4)]' : 'hover:bg-white/[0.04]',
-            )}
+            className="group relative flex flex-col items-center gap-1.5 px-1 pt-4 pb-3.5 transition-colors"
           >
             <span className="relative">
-              <Icon className={cn('size-[18px]', active ? 'text-ion' : 'text-fg-muted group-hover:text-fg')} />
-              <StatusDot tone={st.tone} pulse={st.busy} className="absolute -top-1 -right-2 scale-90" />
+              <Icon className={cn('size-[18px] transition-colors', active ? 'text-fg' : 'text-fg-subtle group-hover:text-fg-muted')} strokeWidth={1.75} />
+              <StatusDot tone={st.tone} pulse={st.busy} className="absolute -top-0.5 -right-2 scale-75" />
             </span>
-            <span className={cn('text-[12px] font-medium', active ? 'text-fg' : 'text-fg-muted group-hover:text-fg')}>{meta.short}</span>
-            <span className={cn('telemetry max-w-full truncate text-[10px]', st.disabled ? 'text-fg-faint' : active ? 'text-ion' : 'text-fg-subtle')}>{st.label}</span>
-            {active && <span className="absolute inset-x-3 -bottom-px h-0.5 rounded-full bg-ion shadow-[0_0_10px_rgb(60_215_255/0.8)]" aria-hidden />}
+            <span className={cn('text-[12px] font-medium transition-colors', active ? 'text-fg' : 'text-fg-subtle group-hover:text-fg-muted')}>{meta.short}</span>
+            <span className={cn('telemetry max-w-full truncate text-[10px]', st.disabled || !active ? 'text-fg-faint' : 'text-fg-muted')}>{st.label}</span>
+            {active && <span className="absolute inset-x-3 -bottom-px h-px bg-fg" aria-hidden />}
           </button>
         )
       })}

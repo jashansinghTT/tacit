@@ -1,10 +1,10 @@
 import { useMemo } from 'react'
 import { ArrowRight, Users } from 'lucide-react'
 import { Page, PageHeader } from '@/components/layout/Page'
-import { ButtonLink, EmptyState, ErrorState, Panel, Skeleton, Stat } from '@/components/ui'
+import { ButtonLink, EmptyState, ErrorState, Skeleton, Stat } from '@/components/ui'
 import { useCapturedSkills, useRobotReadiness, useTeamProgress } from '@/lib/api/learn'
 import { useUsers } from '@/lib/api/queries'
-import { Activity, isRobotReady, ProgressMatrix, ROBOT_TARGET, SkillsTable, traineesFrom } from '@/features/learn/team'
+import { Activity, isRobotReady, ProgressMatrix, ROBOT_TARGET, SectionHead, SkillsTable, traineesFrom } from '@/features/learn/team'
 
 export default function TeamPage() {
   const progress = useTeamProgress()
@@ -33,51 +33,63 @@ export default function TeamPage() {
         title="Team"
         description="Who has learned which skill, what the plant has captured, and which skills a robot can already do."
         actions={
-          <ButtonLink to="/studio" variant="secondary" iconRight={<ArrowRight className="size-4" />}>
+          <ButtonLink to="/studio" variant="outline" iconRight={<ArrowRight className="size-4" />}>
             Capture a skill
           </ButtonLink>
         }
       />
 
       {loading ? (
-        <div className="space-y-4" aria-busy="true">
-          <Skeleton className="h-28" />
-          <Skeleton className="h-64" />
-          <Skeleton className="h-80" />
+        <div className="space-y-12" aria-busy="true">
+          <Skeleton className="h-24" />
+          <Skeleton className="h-56" />
+          <Skeleton className="h-72" />
         </div>
       ) : progress.error || skills.error ? (
         <ErrorState error={progress.error ?? skills.error} onRetry={() => void Promise.all([progress.refetch(), skills.refetch()])} />
       ) : (
-        <div className="flex flex-col gap-4">
-          <section className="panel grid grid-cols-2 gap-x-6 gap-y-5 p-5 md:grid-cols-3 xl:grid-cols-6" data-testid="team-stats">
+        <div className="flex flex-col gap-16">
+          <section className="grid grid-cols-2 gap-x-8 gap-y-8 border-y border-line py-7 md:grid-cols-3 xl:grid-cols-6" data-testid="team-stats">
             <Stat label="Skills captured" value={all.length} hint={`${ready.length} ready · ${verified} verified`} />
             <Stat label="Trainees" value={trainees.length} hint={`${new Set(rows.map((r) => r.trainee.id)).size} active`} />
-            <Stat label="Lessons started" value={rows.length} tone={rows.length ? 'ion' : 'neutral'} />
+            <Stat label="Lessons started" value={rows.length} />
             <Stat label="Certificates" value={certified} tone={certified ? 'ok' : 'neutral'} />
             <Stat label="Average best match" value={avgBest === null ? '–' : Math.round(avgBest * 100)} unit={avgBest === null ? undefined : '/ 100'} />
             <Stat label="Robot-ready" value={robotReady} unit={`/ ${ready.length}`} tone={robotReady ? 'ok' : 'neutral'} hint={`${trained} trained · target ${ROBOT_TARGET * 100}% in sim`} />
           </section>
 
-          <div className="grid grid-cols-1 items-start gap-4 xl:grid-cols-[minmax(0,1fr)_340px]">
-            <Panel title="Trainee progress" eyebrow="Per trainee and skill" pad={false} data-testid="team-progress">
+          <div className="grid grid-cols-1 items-start gap-x-12 gap-y-16 xl:grid-cols-[minmax(0,1fr)_320px]">
+            <section className="min-w-0" aria-labelledby="team-progress-title" data-testid="team-progress">
+              <SectionHead id="team-progress-title" title="Trainee progress" caption="Per trainee and skill: steps practised, best match, quiz and certificate." />
               {ready.length === 0 ? (
-                <EmptyState icon={<Users className="size-5" />} title="No lessons yet">
+                <EmptyState className="border-y border-line" icon={<Users className="size-5" />} title="No lessons yet">
                   Trainee progress appears here once a skill is ready to teach.
                 </EmptyState>
               ) : trainees.length === 0 ? (
-                <EmptyState icon={<Users className="size-5" />} title="No trainees yet" />
+                <EmptyState className="border-y border-line" icon={<Users className="size-5" />} title="No trainees yet" />
               ) : (
                 <ProgressMatrix trainees={trainees} skills={ready} rows={rows} />
               )}
-            </Panel>
-            <Panel title="Recent activity" eyebrow="Live" pad={false}>
+            </section>
+            <section className="min-w-0" aria-labelledby="team-activity-title">
+              <SectionHead
+                id="team-activity-title"
+                title="Recent activity"
+                caption={
+                  <span className="inline-flex items-center gap-1.5">
+                    <span className="size-1.5 rounded-full bg-ok" aria-hidden /> Live, refreshed every few seconds
+                  </span>
+                }
+              />
               <Activity rows={rows} />
-            </Panel>
+            </section>
           </div>
 
-          <Panel title="Skills captured" eyebrow={`${all.length} skills · provenance, trainees and robot readiness`} pad={false} data-testid="team-skills">
+          <section aria-labelledby="team-skills-title" data-testid="team-skills">
+            <SectionHead id="team-skills-title" title="Skills captured" caption={`${all.length} skills · provenance, trainees and robot readiness`} />
             {all.length === 0 ? (
               <EmptyState
+                className="border-y border-line"
                 title="Nothing captured yet"
                 action={
                   <ButtonLink to="/studio" size="sm" variant="primary">
@@ -90,7 +102,7 @@ export default function TeamPage() {
             ) : (
               <SkillsTable skills={all} rows={rows} robot={robot} />
             )}
-          </Panel>
+          </section>
         </div>
       )}
     </Page>

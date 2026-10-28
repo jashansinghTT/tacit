@@ -47,7 +47,7 @@ export function Captions({ className }: { className?: string }) {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: 4 }}
             transition={{ duration: 0.25 }}
-            className="max-w-[min(46rem,92%)] rounded-lg bg-ink-950/80 px-4 py-2.5 text-center text-[15px] leading-relaxed text-pretty shadow-[0_0_0_1px_var(--color-line)] backdrop-blur-md"
+            className="max-w-[min(46rem,92%)] rounded-md bg-ink-950/75 px-4 py-2.5 text-center text-[15px] leading-relaxed text-pretty backdrop-blur-md"
           >
             {status === 'loading' && (
               <span className="mb-1 flex items-center justify-center gap-1.5 text-[10.5px] text-fg-subtle" data-testid="captions-voicing">
@@ -83,10 +83,10 @@ export function MusicCredit({ className }: { className?: string }) {
           initial={{ opacity: 0, y: -4 }}
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0 }}
-          className={cn('pointer-events-none inline-flex items-center gap-1.5 rounded-full bg-ink-950/80 px-2.5 py-1 text-[10.5px] text-fg-muted shadow-[0_0_0_1px_var(--color-line)] backdrop-blur', className)}
+          className={cn('pointer-events-none inline-flex items-center gap-1.5 rounded-full bg-ink-950/75 px-2.5 py-1 text-[10.5px] text-fg-muted backdrop-blur', className)}
           data-testid="music-credit"
         >
-          <Music className="size-3 text-data-right" />
+          <Music className="size-3 text-fg-subtle" />
           {music.credit}
         </motion.span>
       )}

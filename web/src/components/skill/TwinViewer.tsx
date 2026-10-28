@@ -55,11 +55,11 @@ function Body({ frame }: { frame: MutableRefObject<TwinFrame | undefined> }) {
   return (
     <group>
       <lineSegments ref={lines} geometry={geo} frustumCulled={false}>
-        <lineBasicMaterial color="#c9d3dd" transparent opacity={0.55} />
+        <lineBasicMaterial color="#d4d4d4" transparent opacity={0.5} />
       </lineSegments>
       <mesh ref={head}>
         <sphereGeometry args={[0.085, 24, 18]} />
-        <meshBasicMaterial color="#c9d3dd" transparent opacity={0.14} depthWrite={false} />
+        <meshBasicMaterial color="#d4d4d4" transparent opacity={0.12} depthWrite={false} />
       </mesh>
     </group>
   )
@@ -74,8 +74,8 @@ function Gaze({ frame }: { frame: MutableRefObject<TwinFrame | undefined> }) {
     g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(6), 3))
     return g
   }, [])
-  const lineObj = useMemo(() => new THREE.Line(geo, new THREE.LineBasicMaterial({ color: '#ffc857', transparent: true, opacity: 0.9, toneMapped: false })), [geo])
-  useFrame(({ clock }) => {
+  const lineObj = useMemo(() => new THREE.Line(geo, new THREE.LineBasicMaterial({ color: '#e7d3a1', transparent: true, opacity: 0.9, toneMapped: false })), [geo])
+  useFrame(() => {
     const g = frame.current?.gaze
     const vis = Boolean(g)
     lineObj.visible = vis
@@ -87,22 +87,18 @@ function Gaze({ frame }: { frame: MutableRefObject<TwinFrame | undefined> }) {
     arr.set(g.target, 3)
     geo.attributes.position.needsUpdate = true
     dot.current?.position.set(...g.target)
-    if (ring.current) {
-      ring.current.position.set(g.target[0], g.target[1] + 0.002, g.target[2])
-      const s = 1 + 0.25 * Math.sin(clock.elapsedTime * 5)
-      ring.current.scale.setScalar(s)
-    }
+    ring.current?.position.set(g.target[0], g.target[1] + 0.002, g.target[2])
   })
   return (
     <group>
       <primitive object={lineObj} ref={line} />
       <mesh ref={dot}>
         <sphereGeometry args={[0.008, 12, 10]} />
-        <meshBasicMaterial color="#ffc857" toneMapped={false} />
+        <meshBasicMaterial color="#e7d3a1" toneMapped={false} />
       </mesh>
       <mesh ref={ring} rotation={[-Math.PI / 2, 0, 0]}>
         <ringGeometry args={[0.025, 0.031, 40]} />
-        <meshBasicMaterial color="#ffc857" transparent opacity={0.8} side={THREE.DoubleSide} toneMapped={false} />
+        <meshBasicMaterial color="#e7d3a1" transparent opacity={0.8} side={THREE.DoubleSide} toneMapped={false} />
       </mesh>
     </group>
   )
@@ -159,7 +155,7 @@ function Objects({ twin, frame, highlight }: { twin: Twin; frame: MutableRefObje
           <group key={key} visible={false}>
             <mesh>
               <octahedronGeometry args={[0.012]} />
-              <meshBasicMaterial color={hl ? '#ffffff' : '#7cf5c4'} toneMapped={false} />
+              <meshBasicMaterial color={hl ? '#ffffff' : '#a7d7c2'} toneMapped={false} />
             </mesh>
             <Html
               ref={(el) => {
@@ -192,16 +188,16 @@ function TwinScene({ twin, timeRef, layers, cloud, highlight }: { twin: Twin; ti
   const view = useMemo(() => twinView(twin), [twin])
   return (
     <>
-      <color attach="background" args={['#08090b']} />
+      <color attach="background" args={['#000000']} />
       <ambientLight intensity={0.6} />
       <directionalLight position={[1, 2, -1]} intensity={1.2} />
-      <gridHelper args={[3, 60, '#1c2a30', '#121a1e']} position={[0, -0.002, 0]} />
+      <gridHelper args={[3, 60, '#262626', '#141414']} position={[0, -0.002, 0]} />
       {layers.cloud && <PointCloud data={cloud} size={0.007} />}
       {layers.body && <Body frame={frame} />}
       {layers.hands && (
         <>
-          <GhostHand points={left} color="#3cd7ff" jointScale={1.1} />
-          <GhostHand points={right} color="#a78bfa" jointScale={1.1} />
+          <GhostHand points={left} color="#f4f4f5" jointScale={1.1} />
+          <GhostHand points={right} color="#b6b6c9" jointScale={1.1} />
         </>
       )}
       {layers.gaze && <Gaze frame={frame} />}
@@ -241,8 +237,8 @@ export function CloudViewer({ data, className, tint, autoRotate = true, view }: 
   return (
     <div className={className} data-testid="cloud-viewer">
       <Canvas camera={{ position: v.position, fov: 40, near: 0.02, far: 20 }} dpr={[1, 2]}>
-        <color attach="background" args={['#08090b']} />
-        <gridHelper args={[3, 60, '#1c2a30', '#121a1e']} position={[0, Math.min(-0.003, v.target[1] - 0.5), 0]} />
+        <color attach="background" args={['#000000']} />
+        <gridHelper args={[3, 60, '#262626', '#141414']} position={[0, Math.min(-0.003, v.target[1] - 0.5), 0]} />
         <PointCloud data={data} size={0.008} tint={tint} />
         <CameraRig view={v} />
         <OrbitControls target={v.target} autoRotate={autoRotate} autoRotateSpeed={0.5} enableDamping makeDefault />

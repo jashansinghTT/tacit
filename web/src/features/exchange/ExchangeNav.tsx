@@ -4,7 +4,7 @@ import { Coins, Library, Store } from 'lucide-react'
 import { useUsers } from '@/lib/api/queries'
 import { personaOf, useApp, type PersonaId } from '@/lib/store'
 import { cn } from '@/lib/cn'
-import { Avatar, Badge } from '@/components/ui'
+import { Avatar } from '@/components/ui'
 
 const LINKS = [
   { to: '/exchange', label: 'Browse', icon: Store, end: true, testId: 'exnav-browse' },
@@ -21,8 +21,8 @@ export function ExchangeNav() {
   const p = personaOf(persona)
   const active = (to: string, end: boolean) => (end ? pathname === to || /^\/exchange\/(?!sell)/.test(pathname) : pathname.startsWith(to))
   return (
-    <div className="mb-6 flex flex-wrap items-center justify-between gap-3 border-b border-line">
-      <nav aria-label="Skill Exchange" className="-mb-px flex items-center gap-1">
+    <div className="mb-10 flex flex-wrap items-center justify-between gap-3 border-b border-line">
+      <nav aria-label="Skill Exchange" className="-mb-px flex items-center gap-6">
         {LINKS.map((l) => {
           const on = active(l.to, l.end)
           return (
@@ -32,11 +32,11 @@ export function ExchangeNav() {
               end={l.end}
               data-testid={l.testId}
               title={l.hint}
-              className={cn('relative inline-flex h-11 items-center gap-2 rounded-t-sm px-3 text-sm font-medium transition-colors', on ? 'text-fg' : 'text-fg-subtle hover:text-fg-muted')}
+              className={cn('relative inline-flex h-11 items-center gap-2 text-sm transition-colors', on ? 'text-fg' : 'text-fg-subtle hover:text-fg-muted')}
             >
-              <l.icon className="size-4" aria-hidden />
+              <l.icon className="size-3.5 opacity-70" aria-hidden />
               {l.label}
-              {on && <motion.span layoutId="exnav-underline" className="absolute inset-x-2 -bottom-px h-0.5 rounded-full bg-ion shadow-[0_0_12px_rgb(60_215_255/0.8)]" transition={{ type: 'spring', stiffness: 500, damping: 38 }} />}
+              {on && <motion.span layoutId="exnav-underline" className="absolute inset-x-0 -bottom-px h-px bg-fg" transition={{ type: 'spring', stiffness: 500, damping: 38 }} />}
             </NavLink>
           )
         })}
@@ -45,7 +45,7 @@ export function ExchangeNav() {
         <span className="hidden sm:inline">Viewing as</span>
         <Avatar name={me?.name ?? p.name} src={me?.avatar} size={20} />
         <span className="text-fg-muted">{me?.name ?? p.name}</span>
-        <Badge tone={p.role === 'buyer' ? 'violet' : p.role === 'expert' ? 'ion' : 'neutral'}>{p.roleLabel}</Badge>
+        <span className="telemetry text-[11px] text-fg-faint">{p.roleLabel}</span>
       </div>
     </div>
   )

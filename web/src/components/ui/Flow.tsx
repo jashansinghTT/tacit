@@ -16,19 +16,19 @@ function parseModel(m: string): { name: string; chip: number | null } {
 function StageIcon({ status }: { status: JobStage['status'] }) {
   if (status === 'done')
     return (
-      <span className="grid size-6 place-items-center rounded-full bg-ok/15 text-ok shadow-[inset_0_0_0_1px_rgb(61_220_151/0.4)]">
+      <span className="grid size-6 place-items-center rounded-full bg-ok/15 text-ok shadow-[inset_0_0_0_1px_rgb(143_214_174/0.4)]">
         <Check className="size-3.5" strokeWidth={2.5} />
       </span>
     )
   if (status === 'running')
     return (
-      <span className="relative grid size-6 place-items-center rounded-full bg-ion-soft text-ion shadow-[inset_0_0_0_1px_rgb(60_215_255/0.5),0_0_16px_rgb(60_215_255/0.4)]">
+      <span className="relative grid size-6 place-items-center rounded-full bg-ion-soft text-ion shadow-[inset_0_0_0_1px_rgb(255_255_255/0.23)]">
         <Loader2 className="size-3.5 animate-spin" strokeWidth={2.5} />
       </span>
     )
   if (status === 'failed')
     return (
-      <span className="grid size-6 place-items-center rounded-full bg-fault-soft text-fault shadow-[inset_0_0_0_1px_rgb(255_93_93/0.4)]">
+      <span className="grid size-6 place-items-center rounded-full bg-fault-soft text-fault shadow-[inset_0_0_0_1px_rgb(236_138_138/0.4)]">
         <X className="size-3.5" strokeWidth={2.5} />
       </span>
     )
@@ -67,7 +67,7 @@ export function Stepper({ stages, className }: { stages: JobStage[]; className?:
                   {s.status === 'done' && s.ms != null ? fmtMs(s.ms) : s.status === 'running' && s.progress != null ? `${Math.round(s.progress * 100)}%` : ''}
                 </span>
               </div>
-              {(s.detail || s.models?.length) && (
+              {(s.detail || s.models?.length) ? (
                 <div className="mt-1 flex flex-wrap items-center gap-1.5 text-xs text-fg-subtle">
                   {s.models?.map((m) => {
                     const pm = parseModel(m)
@@ -80,7 +80,7 @@ export function Stepper({ stages, className }: { stages: JobStage[]; className?:
                   })}
                   {s.detail && <span>{s.detail}</span>}
                 </div>
-              )}
+              ) : null}
               {s.status === 'running' && s.progress != null && (
                 <div className="mt-2 h-0.5 overflow-hidden rounded-full bg-white/[0.06]">
                   <div className="h-full bg-ion transition-[width] duration-300" style={{ width: `${s.progress * 100}%` }} />
@@ -168,7 +168,7 @@ export function Timeline({
               className={cn(
                 'absolute inset-y-0 overflow-hidden rounded-sm transition-colors',
                 s.done ? 'bg-ion/[0.14]' : 'bg-white/[0.05]',
-                active && 'bg-ion/[0.22] shadow-[inset_0_0_0_1px_rgb(60_215_255/0.6)]',
+                active && 'bg-ion/[0.22] shadow-[inset_0_0_0_1px_rgb(255_255_255/0.27)]',
               )}
               style={{ left: `calc(${(s.t0 / d) * 100}% + 1px)`, width: `calc(${((s.t1 - s.t0) / d) * 100}% - 2px)` }}
               title={`${i + 1}. ${s.label}`}
@@ -182,7 +182,7 @@ export function Timeline({
           )
         })}
         {time !== undefined && (
-          <div className="pointer-events-none absolute -top-1 -bottom-1 w-px bg-fg shadow-[0_0_8px_rgb(255_255_255/0.8)]" style={{ left: pct(time) }}>
+          <div className="pointer-events-none absolute -top-1 -bottom-1 w-px bg-fg" style={{ left: pct(time) }}>
             <div className="absolute -top-1 left-1/2 size-2 -translate-x-1/2 rotate-45 bg-fg" />
           </div>
         )}

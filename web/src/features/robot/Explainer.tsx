@@ -1,5 +1,4 @@
 import type { ReactNode } from 'react'
-import { BrainCircuit, Grid3x3, Hand, Shuffle, Waypoints, type LucideIcon } from 'lucide-react'
 import type { RobotAction, Skill } from '@/lib/api'
 import type { RobotStatus } from '@/lib/api/robot'
 import { cn } from '@/lib/cn'
@@ -12,7 +11,6 @@ type NodeState = 'done' | 'active' | 'pending'
 interface Node {
   key: string
   label: string
-  icon: LucideIcon
   value: ReactNode
   unit?: ReactNode
   sub: ReactNode
@@ -73,7 +71,6 @@ export function ExplainerStrip({
     {
       key: 'demo',
       label: 'Human demo',
-      icon: Hand,
       value: skill ? skill.steps.length : '–',
       unit: 'steps',
       sub: skill ? `${skill.source.duration.toFixed(0)} s by ${skill.expert.name.split(' ')[0]}` : '…',
@@ -83,7 +80,6 @@ export function ExplainerStrip({
     {
       key: 'program',
       label: 'Program',
-      icon: Waypoints,
       value: program.length || '–',
       unit: 'actions',
       sub: tasks.length ? tasks.join(' · ') : 'written when the skill is processed',
@@ -92,7 +88,6 @@ export function ExplainerStrip({
     {
       key: 'variations',
       label: 'Sim demos',
-      icon: Shuffle,
       value: training && train.demosDone != null && train.scriptedSuccess == null ? `${train.demosDone}` : (demos ?? 200),
       unit: training && train.demosDone != null && train.scriptedSuccess == null ? `/ ${train.demosTotal}` : 'demos',
       sub: train.scriptedSuccess != null ? `randomised · scripted ${fmtPct(train.scriptedSuccess)} success` : 'randomised start poses + noise',
@@ -102,7 +97,6 @@ export function ExplainerStrip({
     {
       key: 'policy',
       label: 'Policy',
-      icon: BrainCircuit,
       value: loss != null ? loss.toFixed(3) : '–',
       unit: 'loss',
       sub: training
@@ -118,7 +112,6 @@ export function ExplainerStrip({
     {
       key: 'trials',
       label: 'Trials',
-      icon: Grid3x3,
       value: rate != null ? Math.round(rate * 100) : '–',
       unit: rate != null ? '% success' : undefined,
       sub: evalLive ? `${evalLive.ok}/${evalLive.n} so far` : policy?.trials ? `${Math.round((policy.success_rate ?? 0) * policy.trials)}/${policy.trials} randomised trials` : 'randomised scenes it never saw',
@@ -127,52 +120,42 @@ export function ExplainerStrip({
     },
   ]
   return (
-    <div className="panel relative overflow-hidden" data-testid="robot-explainer">
-            <ol className="relative grid grid-cols-2 gap-px bg-line sm:grid-cols-3 lg:grid-cols-5">
+    <div data-testid="robot-explainer">
+      <ol className="grid grid-cols-2 gap-x-6 gap-y-8 sm:grid-cols-3 lg:grid-cols-5">
         {nodes.map((n, i) => {
-          const Icon = n.icon
           const body = (
             <>
               <div className="flex items-center gap-2">
-                <span
-                  className={cn(
-                    'grid size-6 place-items-center rounded-md',
-                    n.state === 'done' && 'bg-ion-soft text-ion shadow-[inset_0_0_0_1px_rgb(60_215_255/0.35)]',
-                    n.state === 'active' && 'bg-ion text-ion-ink shadow-glow',
-                    n.state === 'pending' && 'bg-white/[0.03] text-fg-faint shadow-[inset_0_0_0_1px_var(--color-line-strong)]',
-                  )}
-                >
-                  <Icon className="size-3.5" />
-                </span>
                 <span className="eyebrow truncate">
                   <span className="text-fg-faint">{String(i + 1).padStart(2, '0')}</span> {n.label}
                 </span>
-                {n.state === 'active' && <span className="ml-auto size-1.5 animate-pulse-dot rounded-full bg-ion" aria-label="in progress" />}
+                {n.state === 'active' && <span className="size-1.5 shrink-0 animate-pulse-dot rounded-full bg-fg" aria-label="in progress" />}
               </div>
-              <div className={cn('mt-3 flex items-baseline gap-1.5', n.state === 'pending' ? 'text-fg-subtle' : 'text-fg')}>
-                <span className="telemetry text-[26px] leading-none font-medium tracking-tight">{n.value}</span>
+              <div className={cn('mt-3 flex items-baseline gap-1.5', n.state === 'pending' ? 'text-fg-faint' : 'text-fg')}>
+                <span className="telemetry text-[28px] leading-none font-medium tracking-[-0.03em]">{n.value}</span>
                 {n.unit && n.value !== '–' && <span className="text-[12px] text-fg-subtle">{n.unit}</span>}
               </div>
-              <div className="mt-1.5 line-clamp-2 text-[12px] text-fg-subtle">{n.sub}</div>
+              <div className="mt-2 line-clamp-2 text-[12px] leading-relaxed text-fg-subtle">{n.sub}</div>
             </>
           )
           return (
-            <li key={n.key} className="relative bg-ink-850" data-testid={`explainer-${n.key}`} data-state={n.state}>
-              <span
-                className={cn(
-                  'absolute inset-x-0 bottom-0 h-0.5',
-                  n.state === 'done' && 'bg-ion/70',
-                  n.state === 'active' && 'animate-shimmer bg-[linear-gradient(90deg,rgb(60_215_255/0.25),var(--color-ion),rgb(60_215_255/0.25))] bg-[length:200%_100%]',
-                  n.state === 'pending' && 'bg-white/[0.06]',
-                )}
-                aria-hidden
-              />
+            <li
+              key={n.key}
+              className={cn(
+                'relative border-l transition-colors',
+                n.state === 'done' && 'border-line-bright',
+                n.state === 'active' && 'border-fg',
+                n.state === 'pending' && 'border-line',
+              )}
+              data-testid={`explainer-${n.key}`}
+              data-state={n.state}
+            >
               {n.mode ? (
-                <button type="button" onClick={() => onMode(n.mode!)} className="block h-full w-full px-4 py-4 text-left transition-colors hover:bg-white/[0.025]">
+                <button type="button" onClick={() => onMode(n.mode!)} className="group block h-full w-full py-1 pr-2 pl-5 text-left [&_.eyebrow]:transition-colors hover:[&_.eyebrow]:text-fg-muted">
                   {body}
                 </button>
               ) : (
-                <div className="px-4 py-4">{body}</div>
+                <div className="py-1 pr-2 pl-5">{body}</div>
               )}
             </li>
           )

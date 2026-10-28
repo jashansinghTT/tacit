@@ -23,12 +23,12 @@ const toneBg: Record<Tone, string> = {
   violet: 'bg-data-right',
 }
 export const toneHex: Record<Tone, string> = {
-  neutral: '#a3a9b2',
-  ion: '#3cd7ff',
-  ok: '#3ddc97',
-  warn: '#ffb547',
-  fault: '#ff5d5d',
-  violet: '#a78bfa',
+  neutral: '#a3a3a3',
+  ion: '#f4f4f5',
+  ok: '#8fd6ae',
+  warn: '#e6c27e',
+  fault: '#ec8a8a',
+  violet: '#b6b6c9',
 }
 
 /** Counts up to a number once it changes (telemetry ticking). */
@@ -130,7 +130,7 @@ export function ScoreRing({ value, size = 120, stroke = 8, tone, label, sub, cla
           strokeLinecap="round"
           strokeDasharray={c}
           strokeDashoffset={c * (1 - v)}
-          style={{ transition: 'stroke-dashoffset 400ms cubic-bezier(0.16,1,0.3,1), stroke 300ms', filter: `drop-shadow(0 0 6px ${toneHex[t]}80)` }}
+          style={{ transition: 'stroke-dashoffset 400ms cubic-bezier(0.16,1,0.3,1), stroke 300ms' }}
         />
       </svg>
       <div className="absolute inset-0 grid place-items-center text-center">
@@ -222,7 +222,7 @@ export function ErrorState({ error, onRetry, className, title, action }: { error
   )
 }
 
-const AVATAR_HUES = ['#3cd7ff', '#a78bfa', '#3ddc97', '#ffb547', '#ff7ab6', '#7aa2ff']
+const AVATAR_HUES = ['#e5e5e5', '#c7c7c7', '#a8a8a8', '#d9d9d9', '#b5b5b5']
 
 export function Avatar({ name, src, size = 28, className }: { name: string; src?: string | null; size?: number; className?: string }) {
   const [broken, setBroken] = useState(false)
@@ -230,10 +230,10 @@ export function Avatar({ name, src, size = 28, className }: { name: string; src?
   return (
     <span
       className={cn('relative inline-grid shrink-0 place-items-center overflow-hidden rounded-full font-medium text-ink-950', className)}
-      style={{ width: size, height: size, fontSize: size * 0.38, background: `linear-gradient(135deg, ${hue}, ${hue}99)` }}
+      style={{ width: size, height: size, fontSize: size * 0.38, background: hue }}
       aria-hidden
     >
-      {src && !broken ? <img src={src} alt="" className="size-full object-cover" onError={() => setBroken(true)} /> : initials(name)}
+      {src && !broken ? <img src={src} alt="" className="size-full object-cover grayscale" onError={() => setBroken(true)} /> : initials(name)}
     </span>
   )
 }

@@ -74,17 +74,17 @@ function makeCloud(n: number) {
   let seed = 11
   const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647)
   const boxes: [Vec3, Vec3, THREE.Color][] = [
-    [BIN_L, [0.18, 0.09, 0.15], new THREE.Color('#3d6fc0')],
-    [[-BIN_L[0], 0, BIN_L[2]], [0.18, 0.09, 0.15], new THREE.Color('#3d6fc0')],
-    [TRAY_L, [0.16, 0.025, 0.14], new THREE.Color('#9aa4b0')],
-    [[-TRAY_L[0], 0, TRAY_L[2]], [0.16, 0.025, 0.14], new THREE.Color('#9aa4b0')],
+    [BIN_L, [0.18, 0.09, 0.15], new THREE.Color('#8a8a8a')],
+    [[-BIN_L[0], 0, BIN_L[2]], [0.18, 0.09, 0.15], new THREE.Color('#8a8a8a')],
+    [TRAY_L, [0.16, 0.025, 0.14], new THREE.Color('#a3a3a3')],
+    [[-TRAY_L[0], 0, TRAY_L[2]], [0.16, 0.025, 0.14], new THREE.Color('#a3a3a3')],
   ]
   const c = new THREE.Color()
   for (let i = 0; i < n; i++) {
     let p: Vec3
     if (rnd() < 0.62) {
       p = [lerp(-0.78, 0.78, rnd()), 0.001, lerp(-0.38, 0.38, rnd())]
-      c.set('#3cd7ff').multiplyScalar(0.25 + 0.25 * rnd())
+      c.set('#f4f4f5').multiplyScalar(0.25 + 0.25 * rnd())
     } else {
       const [ctr, s, col0] = boxes[Math.floor(rnd() * boxes.length)]
       const face = Math.floor(rnd() * 3)
@@ -136,16 +136,16 @@ function Tray({ pos, glow }: { pos: Vec3; glow?: MutableRefObject<number> }) {
     <group position={[pos[0], 0.012, pos[2]]}>
       <mesh>
         <boxGeometry args={[0.16, 0.024, 0.14]} />
-        <meshStandardMaterial color="#3a4048" roughness={0.7} />
+        <meshStandardMaterial color="#3a3a3a" roughness={0.7} />
       </mesh>
       <mesh position={[0, 0.0125, 0]} rotation={[-Math.PI / 2, 0, 0]}>
         <planeGeometry args={[0.12, 0.1]} />
-        <meshStandardMaterial color="#20252b" roughness={0.9} />
+        <meshStandardMaterial color="#1f1f1f" roughness={0.9} />
       </mesh>
       {glow && (
         <mesh position={[0, -0.011, 0]} rotation={[-Math.PI / 2, 0, 0]}>
           <ringGeometry args={[0.12, 0.13, 48]} />
-          <meshBasicMaterial ref={ring} color="#ffc857" transparent opacity={0.2} toneMapped={false} />
+          <meshBasicMaterial ref={ring} color="#f4f4f5" transparent opacity={0.2} toneMapped={false} />
         </mesh>
       )}
     </group>
@@ -247,39 +247,39 @@ function Scene({ focus, frozen }: { focus: HeroFocus; frozen: boolean }) {
   })
 
   const trailLine = useMemo(() => {
-    const l = new THREE.Line(trailGeo, new THREE.LineDashedMaterial({ color: '#ffc857', dashSize: 0.015, gapSize: 0.012, transparent: true, opacity: 0.12 }))
+    const l = new THREE.Line(trailGeo, new THREE.LineDashedMaterial({ color: '#d4d4d4', dashSize: 0.015, gapSize: 0.012, transparent: true, opacity: 0.12 }))
     l.computeLineDistances()
     return l
   }, [trailGeo])
 
   return (
     <>
-      <color attach="background" args={['#0a0c0e']} />
-      <fog attach="fog" args={['#0a0c0e', 2.6, 5]} />
+      <color attach="background" args={['#0a0a0a']} />
+      <fog attach="fog" args={['#0a0a0a', 2.6, 5]} />
       <ambientLight intensity={0.35} />
       <directionalLight position={[1.5, 2.5, 2]} intensity={1.6} />
-      <directionalLight position={[-2, 1.2, -1.5]} intensity={0.9} color="#3cd7ff" />
-      <pointLight position={[0.6, 0.8, 0.6]} intensity={0.8} color="#bfefff" />
+      <directionalLight position={[-2, 1.2, -1.5]} intensity={0.9} color="#f4f4f5" />
+      <pointLight position={[0.6, 0.8, 0.6]} intensity={0.8} color="#ffffff" />
 
       {/* table */}
       <mesh position={[0, -0.02, 0]}>
         <boxGeometry args={[2.1, 0.04, 0.9]} />
-        <meshStandardMaterial color="#14181c" roughness={0.85} metalness={0.1} />
+        <meshStandardMaterial color="#161616" roughness={0.85} metalness={0.1} />
       </mesh>
-      <gridHelper args={[2.1, 42, '#1f3a44', '#152228']} position={[0, 0.0005, 0]} scale={[1, 1, 0.9 / 2.1]} />
+      <gridHelper args={[2.1, 42, '#2a2a2a', '#1c1c1c']} position={[0, 0.0005, 0]} scale={[1, 1, 0.9 / 2.1]} />
       <mesh position={[0, 0.001, 0]} rotation={[-Math.PI / 2, 0, 0]}>
         <planeGeometry args={[0.004, 0.88]} />
-        <meshBasicMaterial color="#3cd7ff" transparent opacity={0.35} toneMapped={false} />
+        <meshBasicMaterial color="#f4f4f5" transparent opacity={0.2} toneMapped={false} />
       </mesh>
 
-      <Bin pos={BIN_L} color="#2b4f86" />
-      <Bin pos={[-BIN_L[0], 0, BIN_L[2]]} color="#2b4f86" />
+      <Bin pos={BIN_L} color="#3d3d3d" />
+      <Bin pos={[-BIN_L[0], 0, BIN_L[2]]} color="#3d3d3d" />
       <Tray pos={TRAY_L} />
       <Tray pos={[-TRAY_L[0], 0, TRAY_L[2]]} glow={earnGlow} />
 
       <mesh ref={partHand}>
         <boxGeometry args={[0.05, 0.016, 0.03]} />
-        <meshBasicMaterial color="#3cd7ff" transparent opacity={0.55} blending={THREE.AdditiveBlending} toneMapped={false} />
+        <meshBasicMaterial color="#f4f4f5" transparent opacity={0.55} blending={THREE.AdditiveBlending} toneMapped={false} />
       </mesh>
       <mesh ref={partRobot}>
         <boxGeometry args={[0.05, 0.016, 0.03]} />
@@ -287,7 +287,7 @@ function Scene({ focus, frozen }: { focus: HeroFocus; frozen: boolean }) {
       </mesh>
 
       <GhostHand points={handA} intensity={handGlow} jointScale={1.6} />
-      <GhostHand points={handB} intensity={handGlow} jointScale={1.6} color="#7fdcff" />
+      <GhostHand points={handB} intensity={handGlow} jointScale={1.6} color="#b6b6c9" />
       <primitive object={trailLine} ref={trail} />
 
       <group matrixAutoUpdate={false} matrix={robotBasis}>
@@ -296,7 +296,7 @@ function Scene({ focus, frozen }: { focus: HeroFocus; frozen: boolean }) {
 
       <instancedMesh ref={beam} args={[undefined, undefined, 18]} frustumCulled={false}>
         <sphereGeometry args={[0.006, 8, 8]} />
-        <meshBasicMaterial color="#8be9ff" transparent opacity={0.9} blending={THREE.AdditiveBlending} toneMapped={false} />
+        <meshBasicMaterial color="#ffffff" transparent opacity={0.9} blending={THREE.AdditiveBlending} toneMapped={false} />
       </instancedMesh>
 
       <points geometry={cloud}>
@@ -304,7 +304,7 @@ function Scene({ focus, frozen }: { focus: HeroFocus; frozen: boolean }) {
       </points>
       <mesh ref={scan} rotation={[0, 0, 0]} position={[0, 0.12, 0]}>
         <planeGeometry args={[1.6, 0.26]} />
-        <meshBasicMaterial color="#3cd7ff" transparent opacity={0} side={THREE.DoubleSide} depthWrite={false} blending={THREE.AdditiveBlending} toneMapped={false} />
+        <meshBasicMaterial color="#f4f4f5" transparent opacity={0} side={THREE.DoubleSide} depthWrite={false} blending={THREE.AdditiveBlending} toneMapped={false} />
       </mesh>
     </>
   )

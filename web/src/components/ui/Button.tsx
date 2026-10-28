@@ -12,13 +12,12 @@ const base =
   'active:translate-y-px disabled:pointer-events-none disabled:opacity-45 focus-visible:outline-2'
 
 const variants: Record<ButtonVariant, string> = {
-  primary:
-    'bg-ion text-ion-ink shadow-[0_0_0_1px_rgb(60_215_255/0.6),0_8px_24px_-8px_rgb(60_215_255/0.6),inset_0_1px_0_rgb(255_255_255/0.45)] hover:bg-[#6ee2ff]',
+  primary: 'bg-ion text-ion-ink shadow-[0_0_0_1px_rgb(255_255_255/0.2)] hover:bg-white',
   secondary:
-    'bg-ink-700 text-fg shadow-[0_0_0_1px_var(--color-line-strong),inset_0_1px_0_rgb(255_255_255/0.06)] hover:bg-ink-600',
+    'bg-white/[0.05] text-fg shadow-[0_0_0_1px_var(--color-line-strong)] hover:bg-white/[0.09]',
   outline: 'bg-transparent text-fg shadow-[0_0_0_1px_var(--color-line-strong)] hover:bg-white/[0.04] hover:shadow-[0_0_0_1px_var(--color-line-bright)]',
   ghost: 'bg-transparent text-fg-muted hover:bg-white/[0.05] hover:text-fg',
-  danger: 'bg-fault/12 text-fault shadow-[0_0_0_1px_rgb(255_93_93/0.35)] hover:bg-fault/20',
+  danger: 'bg-fault/12 text-fault shadow-[0_0_0_1px_rgb(236_138_138/0.35)] hover:bg-fault/20',
   glass: 'liquid-glass text-fg hover:bg-white/[0.06]',
   white: 'bg-fg text-ink-950 hover:bg-white shadow-[0_8px_24px_-10px_rgb(255_255_255/0.5)]',
 }

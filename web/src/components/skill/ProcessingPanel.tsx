@@ -1,7 +1,19 @@
-import { CheckCircle2, Cpu, XCircle } from 'lucide-react'
+import type { ReactNode } from 'react'
+import { CheckCircle2, XCircle } from 'lucide-react'
+import { cn } from '@/lib/cn'
 import type { Job } from '@/lib/api'
 import { fmtMs, STAGE_LABEL } from '@/lib/format'
-import { Badge, Meter, Panel, Skeleton, Stepper } from '@/components/ui'
+import { Badge, Meter, Skeleton, Stepper } from '@/components/ui'
+import { Section } from './Section'
+
+function Note({ tone, children, role }: { tone: 'warn' | 'ok' | 'fault'; children: ReactNode; role?: string }) {
+  const border = { warn: 'border-warn/60', ok: 'border-ok/60', fault: 'border-fault/60' }[tone]
+  return (
+    <p className={cn('mt-6 border-l-2 py-1 pl-4 text-[13px] leading-relaxed text-fg-muted', border)} role={role}>
+      {children}
+    </p>
+  )
+}
 
 /** The F2 pipeline as it runs: each stage, the model and chip that ran it, and timings. */
 export function ProcessingPanel({ job, title = 'Processing on the box', className, state }: { job: Job | null; title?: string; className?: string; state?: 'running' | 'done' | 'rerunning' | 'failed' }) {
@@ -10,10 +22,10 @@ export function ProcessingPanel({ job, title = 'Processing on the box', classNam
   const doneElsewhere = state === 'done' && job?.status === 'failed'
   const total = job?.stages.reduce((s, x) => s + (x.ms ?? 0), 0) ?? 0
   return (
-    <Panel
+    <Section
       className={className}
-      eyebrow={job ? `job ${job.id}` : 'job'}
       title={title}
+      meta={<span className="telemetry">{job ? `job ${job.id}` : 'job'}</span>}
       actions={
         job &&
         (rerunning ? (
@@ -48,29 +60,27 @@ export function ProcessingPanel({ job, title = 'Processing on the box', classNam
         </div>
       ) : (
         <>
-          <div className="mb-5">
-            <div className="mb-1.5 flex items-center justify-between text-xs">
-              <span className="flex items-center gap-1.5 text-fg-muted">
-                <Cpu className="size-3.5 text-ion" /> {job.kind === 'process' ? 'Decode → perceive → events → steps → write → verify → twin → narrate' : job.kind}
-              </span>
-              <span className="telemetry text-fg">{Math.round(job.progress * 100)}%</span>
+          <div className="mb-8">
+            <div className="mb-2 flex items-baseline justify-between gap-4 text-xs">
+              <span className="text-fg-subtle">{job.kind === 'process' ? 'Decode → perceive → events → steps → write → verify → twin → narrate' : job.kind}</span>
+              <span className="telemetry text-[13px] text-fg">{Math.round(job.progress * 100)}%</span>
             </div>
-            <Meter value={job.progress} tone={job.status === 'failed' ? 'fault' : job.status === 'done' ? 'ok' : 'ion'} label="Job progress" height={5} />
+            <Meter value={job.progress} tone={job.status === 'failed' ? 'fault' : job.status === 'done' ? 'ok' : 'ion'} label="Job progress" height={2} />
           </div>
           <Stepper stages={job.stages} />
           {rerunning ? (
-            <p className="mt-4 rounded-md bg-warn-soft p-3 text-[13px] text-warn" role="status">
+            <Note tone="warn" role="status">
               {job.error ? `${job.error}. ` : ''}The box picks the job up again on its own; this view follows it.
-            </p>
+            </Note>
           ) : doneElsewhere ? (
-            <p className="mt-4 rounded-md bg-ok-soft p-3 text-[13px] text-ok" role="status">
+            <Note tone="ok" role="status">
               This run was interrupted, and the box finished the skill in a re-run. It is ready.
-            </p>
+            </Note>
           ) : (
-            job.error && <p className="mt-4 rounded-md bg-fault-soft p-3 text-[13px] text-fault">{job.error}</p>
+            job.error && <Note tone="fault">{job.error}</Note>
           )}
         </>
       )}
-    </Panel>
+    </Section>
   )
 }

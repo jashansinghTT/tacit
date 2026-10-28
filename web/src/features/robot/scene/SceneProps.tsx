@@ -8,9 +8,9 @@ import { quat, rgbaColor } from './frames'
 
 // Everything here sits inside the z-up root group, in MuJoCo coordinates.
 
-const TABLE_TOP = new THREE.MeshStandardMaterial({ color: '#0e1114', roughness: 0.9, metalness: 0.04 })
-const TABLE_EDGE = new THREE.MeshStandardMaterial({ color: '#0d1013', roughness: 0.6, metalness: 0.2 })
-const LEG = new THREE.MeshStandardMaterial({ color: '#1d2228', roughness: 0.5, metalness: 0.6 })
+const TABLE_TOP = new THREE.MeshStandardMaterial({ color: '#161616', roughness: 0.9, metalness: 0.04 })
+const TABLE_EDGE = new THREE.MeshStandardMaterial({ color: '#101010', roughness: 0.6, metalness: 0.2 })
+const LEG = new THREE.MeshStandardMaterial({ color: '#1c1c1c', roughness: 0.5, metalness: 0.5 })
 
 export function Table({ body }: { body: SimStatic }) {
   const [sx, sy, sz] = body.size
@@ -78,7 +78,7 @@ export function SpawnRegion({ spawn, z = 0.0016, emphasis = 0 }: { spawn: NonNul
     ])
     return g
   }, [x0, x1, y0, y1, z])
-  const mat = useMemo(() => new THREE.LineDashedMaterial({ color: '#3cd7ff', dashSize: 0.012, gapSize: 0.008, transparent: true, opacity: 0.35 }), [])
+  const mat = useMemo(() => new THREE.LineDashedMaterial({ color: '#f4f4f5', dashSize: 0.012, gapSize: 0.008, transparent: true, opacity: 0.35 }), [])
   const obj = useMemo(() => new THREE.Line(line, mat).computeLineDistances(), [line, mat])
   mat.opacity = 0.28 + 0.4 * emphasis
   return (
@@ -86,7 +86,7 @@ export function SpawnRegion({ spawn, z = 0.0016, emphasis = 0 }: { spawn: NonNul
       <primitive object={obj} />
       <mesh position={[(x0 + x1) / 2, (y0 + y1) / 2, z - 0.0002]}>
         <planeGeometry args={[x1 - x0, y1 - y0]} />
-        <meshBasicMaterial color="#3cd7ff" transparent opacity={0.025 + 0.05 * emphasis} depthWrite={false} />
+        <meshBasicMaterial color="#f4f4f5" transparent opacity={0.025 + 0.05 * emphasis} depthWrite={false} />
       </mesh>
     </group>
   )
@@ -97,7 +97,7 @@ export function Bin({ target, label }: { target: SimTarget; label: boolean }) {
   const wall = target.wall ?? 0.006
   const floor = target.floor ?? 0.008
   const h = target.height ?? oh
-  const color = useMemo(() => rgbaColor(target.rgba, '#6b6f76'), [target.rgba])
+  const color = useMemo(() => rgbaColor(target.rgba, '#6b6b6b'), [target.rgba])
   const mat = useMemo(() => new THREE.MeshStandardMaterial({ color, roughness: 0.55, metalness: 0.1 }), [color])
   const [x, y, z] = target.pos
   return (
@@ -157,7 +157,7 @@ export function SimObjects({ objects, pose, labels }: { objects: SimObject[]; po
 }
 
 function ObjectMesh({ obj }: { obj: SimObject }) {
-  const color = useMemo(() => rgbaColor(obj.rgba, '#d5dae0'), [obj.rgba])
+  const color = useMemo(() => rgbaColor(obj.rgba, '#d4d4d4'), [obj.rgba])
   if (obj.shape === 'cylinder') {
     const [d, h] = obj.size
     return (
