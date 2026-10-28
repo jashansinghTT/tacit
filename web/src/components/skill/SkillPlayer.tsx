@@ -9,6 +9,7 @@ import { OverlayCanvas } from '@/components/overlay/OverlayCanvas'
 import { FootageCredit } from '@/components/media/Credit'
 import { ALL_LAYERS, type OverlayLayers } from '@/components/overlay/draw'
 import { IconButton, Segmented, Timeline } from '@/components/ui'
+import { toggleClass } from './Section'
 
 /** The step whose time range contains t (steps need not cover the whole clip). */
 export function stepAt(skill: Skill, t: number) {
@@ -26,15 +27,7 @@ export function LayerToggles({ layers, onChange }: { layers: OverlayLayers; onCh
   return (
     <div className="flex items-center gap-1" role="group" aria-label="Overlay layers">
       {LAYER_BTNS.map(({ key, label, icon: Icon }) => (
-        <button
-          key={key}
-          aria-pressed={layers[key]}
-          onClick={() => onChange({ ...layers, [key]: !layers[key] })}
-          className={cn(
-            'inline-flex h-7 items-center gap-1.5 rounded-md px-2 text-[11px] font-medium transition-colors',
-            layers[key] ? 'bg-white/[0.07] text-fg shadow-[inset_0_0_0_1px_var(--color-line-strong)]' : 'text-fg-faint hover:text-fg-muted',
-          )}
-        >
+        <button key={key} aria-pressed={layers[key]} onClick={() => onChange({ ...layers, [key]: !layers[key] })} className={toggleClass(layers[key])}>
           <Icon className="size-3.5" />
           {label}
         </button>
@@ -54,8 +47,8 @@ export function SkillPlayer({ skill, tracks, pb, className, showTimeline = true 
   const hasVideo = Boolean(skill.source.video) && !videoFailed
   const looping = Boolean(pb.loop)
   return (
-    <div className={cn('flex flex-col gap-3', className)} data-testid="skill-player">
-      <div className="relative overflow-hidden rounded-lg bg-ink-950 shadow-[inset_0_0_0_1px_var(--color-line)]" style={{ aspectRatio: `${W} / ${H}` }}>
+    <div className={cn('flex flex-col gap-4', className)} data-testid="skill-player">
+      <div className="relative overflow-hidden rounded-xl bg-ink-950 ring-1 ring-line" style={{ aspectRatio: `${W} / ${H}` }}>
         {hasVideo ? (
           <video
             ref={pb.bindVideo}
@@ -69,7 +62,7 @@ export function SkillPlayer({ skill, tracks, pb, className, showTimeline = true 
             aria-label={`Recording of ${skill.title}`}
           />
         ) : (
-          <div className="absolute inset-0 grid-bg">
+          <div className="absolute inset-0">
             <div className="absolute top-3 right-3 flex items-center gap-1.5 rounded-sm bg-ink-900/80 px-2 py-1 text-[11px] text-fg-subtle">
               <VideoOff className="size-3.5" /> Motion only. Raw video stays in the plant.
             </div>
@@ -78,20 +71,20 @@ export function SkillPlayer({ skill, tracks, pb, className, showTimeline = true 
         {hasVideo && <FootageCredit skill={skill} overlay className="absolute bottom-3 left-3 z-10" />}
         <OverlayCanvas getFrame={() => (tracks ? nearestFrame(tracks.frames, pb.timeRef.current) : null)} srcW={W} srcH={H} layers={layers} highlightObject={step?.objects?.[0] ?? null} />
         <div className="pointer-events-none absolute top-3 left-3 flex items-center gap-2">
-          <span className="telemetry flex items-center gap-1.5 rounded-sm bg-ink-950/75 px-2 py-1 text-[10px] text-fg-muted backdrop-blur">
-            <ScanLine className="size-3 text-ion" />
+          <span className="telemetry flex items-center gap-1.5 rounded-sm bg-ink-950/70 px-2 py-1 text-[10px] text-fg-muted backdrop-blur">
+            <ScanLine className="size-3" />
             {tracks ? `${tracks.fps} fps analysis` : 'loading analysis'}
           </span>
           {step && (
-            <span className="rounded-sm bg-ink-950/75 px-2 py-1 text-[11px] text-fg backdrop-blur">
-              <span className="telemetry mr-1.5 text-ion">{String(step.index).padStart(2, '0')}</span>
+            <span className="rounded-sm bg-ink-950/70 px-2 py-1 text-[11px] text-fg backdrop-blur">
+              <span className="telemetry mr-1.5 text-fg-subtle">{String(step.index).padStart(2, '0')}</span>
               {step.title}
             </span>
           )}
         </div>
       </div>
-      <div className="flex flex-wrap items-center gap-2">
-        <IconButton label={pb.playing ? 'Pause' : 'Play'} onClick={pb.toggle} variant="secondary" size="sm" data-testid="player-toggle">
+      <div className="flex flex-wrap items-center gap-x-2 gap-y-2">
+        <IconButton label={pb.playing ? 'Pause' : 'Play'} onClick={pb.toggle} variant="outline" size="sm" data-testid="player-toggle">
           {pb.playing ? <Pause className="size-4" /> : <Play className="size-4 fill-current" />}
         </IconButton>
         <span className="telemetry min-w-[118px] text-xs text-fg-muted">
@@ -110,7 +103,7 @@ export function SkillPlayer({ skill, tracks, pb, className, showTimeline = true 
         <button
           aria-pressed={looping}
           onClick={() => (looping || !step ? pb.setLoop(null) : pb.setLoop([step.t_start, step.t_end]))}
-          className={cn('inline-flex h-8 items-center gap-1.5 rounded-md px-2.5 text-xs font-medium transition-colors', looping ? 'bg-ion-soft text-ion shadow-[inset_0_0_0_1px_rgb(255_255_255/0.16)]' : 'text-fg-muted hover:bg-white/5 hover:text-fg')}
+          className={cn('inline-flex h-8 items-center gap-1.5 rounded-md px-2.5 text-xs font-medium transition-colors', looping ? 'bg-white/[0.06] text-fg' : 'text-fg-subtle hover:text-fg')}
           data-testid="loop-step"
         >
           <Repeat className="size-3.5" />
