@@ -1,4 +1,4 @@
-import { useEffect, useId, useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { useReducedMotion } from 'framer-motion'
 import type { Twin, Vec3 } from '@/lib/api'
 import { HAND_CONNECTIONS, POSE_CONNECTIONS } from '@/lib/geometry'
@@ -133,13 +133,13 @@ function Figure({ p, i }: { p: Projected; i: number }) {
       )}
       {hands.map((h, k) =>
         h.pts ? (
-          <g key={k} stroke={h.color} strokeWidth={1.1} strokeLinecap="round" style={{ filter: `drop-shadow(0 0 3px ${k ? '#b6b6c9' : '#f4f4f5'})` }}>
+          <g key={k} stroke={h.color} strokeWidth={1.1} strokeLinecap="round">
             {HAND_CONNECTIONS.map(([a, c]) => (
               <line key={`${a}-${c}`} x1={h.pts![a][0]} y1={h.pts![a][1]} x2={h.pts![c][0]} y2={h.pts![c][1]} />
             ))}
           </g>
         ) : b ? (
-          <circle key={k} cx={b[k ? R_WRIST : L_WRIST]?.[0]} cy={b[k ? R_WRIST : L_WRIST]?.[1]} r={2.6} fill={h.color} style={{ filter: `drop-shadow(0 0 4px ${k ? '#b6b6c9' : '#f4f4f5'})` }} />
+          <circle key={k} cx={b[k ? R_WRIST : L_WRIST]?.[0]} cy={b[k ? R_WRIST : L_WRIST]?.[1]} r={2.6} fill={h.color} />
         ) : null,
       )}
     </g>
@@ -150,7 +150,6 @@ function Figure({ p, i }: { p: Projected; i: number }) {
 export function MotionGlyph({ twin, playing, className }: { twin: Twin; playing?: boolean; className?: string }) {
   const p = useMemo(() => project(twin), [twin])
   const reduce = useReducedMotion()
-  const id = useId().replace(/:/g, '')
   const [k, setK] = useState<number | null>(null)
   const raf = useRef(0)
   useEffect(() => {
@@ -172,18 +171,11 @@ export function MotionGlyph({ twin, playing, className }: { twin: Twin; playing?
   const frame = k == null ? p.best : p.good[k]
   return (
     <svg viewBox={`0 0 ${W} ${H}`} className={cn('size-full', className)} role="img" aria-label="Motion preview: the expert's body and hand paths">
-      <defs>
-        <radialGradient id={`${id}-floor`} cx="50%" cy="85%" r="60%">
-          <stop offset="0" stopColor="#f4f4f5" stopOpacity="0.10" />
-          <stop offset="1" stopColor="#f4f4f5" stopOpacity="0" />
-        </radialGradient>
-      </defs>
-      <rect width={W} height={H} fill={`url(#${id}-floor)`} />
       {p.trailL.map((t, n) => (
-        <path key={`l${n}`} d={path(t)} fill="none" stroke="var(--color-data-left)" strokeOpacity={0.4} strokeWidth={1} strokeLinejoin="round" strokeLinecap="round" />
+        <path key={`l${n}`} d={path(t)} fill="none" stroke="var(--color-data-left)" strokeOpacity={0.32} strokeWidth={1} strokeLinejoin="round" strokeLinecap="round" />
       ))}
       {p.trailR.map((t, n) => (
-        <path key={`r${n}`} d={path(t)} fill="none" stroke="var(--color-data-right)" strokeOpacity={0.4} strokeWidth={1} strokeLinejoin="round" strokeLinecap="round" />
+        <path key={`r${n}`} d={path(t)} fill="none" stroke="var(--color-data-right)" strokeOpacity={0.32} strokeWidth={1} strokeLinejoin="round" strokeLinecap="round" />
       ))}
       <Figure p={p} i={frame} />
     </svg>

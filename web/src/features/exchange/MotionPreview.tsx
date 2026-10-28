@@ -5,7 +5,7 @@ import type { Step } from '@/lib/api'
 import { usePlayback } from '@/lib/playback'
 import { fmtClock } from '@/lib/format'
 import { cn } from '@/lib/cn'
-import { Badge, IconButton, Segmented, Skeleton } from '@/components/ui'
+import { IconButton, Segmented, Skeleton } from '@/components/ui'
 import { useMotion } from './hooks'
 import { MotionScene } from './MotionScene'
 
@@ -38,8 +38,8 @@ export function MotionPreview({ skillId, steps, duration, className }: { skillId
   const looping = Boolean(pb.loop && current && pb.loop[0] === current.t_start)
 
   return (
-    <div className={cn('panel overflow-hidden', className)} data-testid="motion-preview">
-      <div className="relative aspect-[16/10] bg-ink-950">
+    <div className={cn('overflow-hidden rounded-xl bg-ink-950 shadow-[0_0_0_1px_var(--color-line-strong)]', className)} data-testid="motion-preview">
+      <div className="relative aspect-[16/10]">
         {twin.data ? (
           <MotionScene twin={twin.data} timeRef={pb.timeRef} className="absolute inset-0" />
         ) : twin.isError ? (
@@ -47,16 +47,16 @@ export function MotionPreview({ skillId, steps, duration, className }: { skillId
         ) : (
           <Skeleton className="absolute inset-4" />
         )}
-        <div className="pointer-events-none absolute inset-x-0 top-0 flex items-start justify-between gap-3 p-3">
-          <div className="flex flex-col items-start gap-1.5">
-            <Badge tone="ion" size="md" icon={<ShieldCheck className="size-3.5" />} className="bg-ink-950/70 backdrop-blur">
-              Motion only
-            </Badge>
-            <span className="max-w-64 rounded-sm bg-ink-950/60 px-2 py-1 text-[11px] leading-snug text-fg-muted backdrop-blur">
+        <div className="pointer-events-none absolute inset-x-0 top-0 flex items-start justify-between gap-3 p-4">
+          <div className="flex flex-col items-start gap-2">
+            <span className="inline-flex h-6 items-center gap-1.5 rounded-full bg-ink-950/80 px-2.5 text-xs font-medium text-fg shadow-[inset_0_0_0_1px_var(--color-line-strong)] backdrop-blur">
+              <ShieldCheck className="size-3.5" /> Motion only
+            </span>
+            <span className="max-w-64 text-[11px] leading-snug text-fg-subtle">
               What you license: body, hands, gaze and parts in 3D. The video and faces never leave the plant.
             </span>
           </div>
-          <ul className="flex flex-col gap-1 rounded-md bg-ink-950/60 px-2 py-1.5 text-[10px] text-fg-muted backdrop-blur" aria-label="Legend">
+          <ul className="flex flex-col gap-1 text-[10px] text-fg-subtle" aria-label="Legend">
             {LEGEND.map((x) => (
               <li key={x.l} className="flex items-center gap-1.5">
                 <span className={cn('size-1.5 rounded-full', x.c)} aria-hidden />
@@ -67,7 +67,7 @@ export function MotionPreview({ skillId, steps, duration, className }: { skillId
         </div>
         {current && (
           <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-ink-950/90 via-ink-950/50 to-transparent p-4 pt-10" aria-live="polite">
-            <div className={cn('telemetry text-[11px]', inside ? 'text-ion' : 'text-fg-subtle')}>
+            <div className={cn('telemetry text-[11px]', inside ? 'text-fg-muted' : 'text-fg-faint')}>
               Step {String(current.index).padStart(2, '0')} of {String(steps.length).padStart(2, '0')}
               {!inside && ' · done'}
             </div>
@@ -76,7 +76,7 @@ export function MotionPreview({ skillId, steps, duration, className }: { skillId
           </div>
         )}
       </div>
-      <div className="flex flex-col gap-3 border-t border-line p-3">
+      <div className="flex flex-col gap-3 border-t border-line p-4">
         <div className="flex items-center gap-2">
           <IconButton label={pb.playing ? 'Pause' : 'Play'} variant="secondary" onClick={pb.toggle} data-testid="preview-play">
             {pb.playing ? <Pause className="size-4" /> : <Play className="size-4" />}
@@ -104,7 +104,7 @@ export function MotionPreview({ skillId, steps, duration, className }: { skillId
             aria-pressed={looping}
             className={cn(
               'ml-auto inline-flex h-8 items-center gap-1.5 rounded-md px-2.5 text-xs font-medium transition-colors disabled:opacity-40',
-              looping ? 'bg-ion-soft text-ion shadow-[inset_0_0_0_1px_rgb(255_255_255/0.18)]' : 'text-fg-subtle hover:bg-white/[0.05] hover:text-fg',
+              looping ? 'text-fg shadow-[inset_0_0_0_1px_var(--color-line-bright)]' : 'text-fg-subtle hover:bg-white/[0.05] hover:text-fg',
             )}
           >
             <Repeat className="size-3.5" />
@@ -122,7 +122,7 @@ function StepTrack({ steps, duration, time, onSeek, activeId }: { steps: PublicS
   const pct = (t: number) => `${Math.max(0, Math.min(100, (t / duration) * 100))}%`
   return (
     <div
-      className="relative h-9 cursor-pointer rounded-sm bg-white/[0.025] select-none"
+      className="relative h-9 cursor-pointer rounded-sm bg-white/[0.02] select-none"
       data-testid="step-track"
       onClick={(e) => {
         const r = e.currentTarget.getBoundingClientRect()
@@ -144,19 +144,19 @@ function StepTrack({ steps, duration, time, onSeek, activeId }: { steps: PublicS
             }}
             className={cn(
               'absolute inset-y-0 overflow-hidden rounded-sm text-left transition-colors',
-              active ? 'bg-ion/[0.22] shadow-[inset_0_0_0_1px_rgb(255_255_255/0.27)]' : done ? 'bg-ion/[0.12]' : 'bg-white/[0.06] hover:bg-white/[0.09]',
+              active ? 'bg-white/[0.14] shadow-[inset_0_0_0_1px_var(--color-line-bright)]' : done ? 'bg-white/[0.08]' : 'bg-white/[0.04] hover:bg-white/[0.07]',
             )}
             style={{ left: pct(s.t_start), width: `calc(${pct(s.t_end - s.t_start)} - 2px)` }}
           >
-            {(done || active) && <span className="absolute inset-x-0 bottom-0 h-0.5 bg-ion" />}
+            {(done || active) && <span className="absolute inset-x-0 bottom-0 h-px bg-fg/70" />}
             <span className="flex h-full items-center gap-1.5 px-2 text-[11px] whitespace-nowrap">
-              <span className={cn('telemetry', active || done ? 'text-ion' : 'text-fg-faint')}>{String(s.index).padStart(2, '0')}</span>
+              <span className={cn('telemetry', active || done ? 'text-fg-muted' : 'text-fg-faint')}>{String(s.index).padStart(2, '0')}</span>
               <span className={cn('truncate', active ? 'text-fg' : done ? 'text-fg-muted' : 'text-fg-subtle')}>{s.title}</span>
             </span>
           </button>
         )
       })}
-      <div className="pointer-events-none absolute -top-1 -bottom-1 w-px bg-fg shadow-[0_0_8px_rgb(255_255_255/0.8)]" style={{ left: pct(time) }}>
+      <div className="pointer-events-none absolute -top-1 -bottom-1 w-px bg-fg" style={{ left: pct(time) }}>
         <div className="absolute -top-1 left-1/2 size-2 -translate-x-1/2 rotate-45 bg-fg" />
       </div>
     </div>

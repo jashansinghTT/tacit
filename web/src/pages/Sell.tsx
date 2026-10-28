@@ -18,7 +18,7 @@ import { eligibility, initialDraft, STEPS, stepValid, toBody, type SellDraft, ty
 
 function StepNav({ current, reached, valid, goto }: { current: number; reached: number; valid: boolean[]; goto: (i: number) => void }) {
   return (
-    <ol className="flex gap-1 overflow-x-auto lg:flex-col" aria-label="Steps" data-testid="sell-steps">
+    <ol className="flex gap-1 overflow-x-auto lg:flex-col lg:gap-0" aria-label="Steps" data-testid="sell-steps">
       {STEPS.map((s, i) => {
         const on = i === current
         const done = i < current && valid[i]
@@ -30,22 +30,19 @@ function StepNav({ current, reached, valid, goto }: { current: number; reached: 
               disabled={!can}
               aria-current={on ? 'step' : undefined}
               data-testid={`sell-nav-${s.key}`}
-              className={cn(
-                'flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left transition-colors',
-                on ? 'bg-white/[0.05] shadow-[inset_0_0_0_1px_var(--color-line-strong)]' : can ? 'hover:bg-white/[0.03]' : 'opacity-50',
-              )}
+              className={cn('group flex w-full items-center gap-3 rounded-md py-2.5 pr-3 text-left transition-colors lg:pr-0', !can && 'opacity-50')}
             >
               <span
                 className={cn(
-                  'telemetry grid size-6 shrink-0 place-items-center rounded-full text-[11px]',
-                  done ? 'bg-ok/15 text-ok shadow-[inset_0_0_0_1px_rgb(143_214_174/0.4)]' : on ? 'bg-ion text-ion-ink shadow-[0_0_14px_rgb(255_255_255/0.23)]' : 'text-fg-subtle shadow-[inset_0_0_0_1px_var(--color-line-strong)]',
+                  'telemetry grid size-6 shrink-0 place-items-center rounded-full text-[11px] transition-colors',
+                  done ? 'text-ok shadow-[inset_0_0_0_1px_rgb(143_214_174/0.45)]' : on ? 'bg-fg text-ink-950' : 'text-fg-subtle shadow-[inset_0_0_0_1px_var(--color-line-strong)]',
                 )}
               >
-                {done ? <Check className="size-3.5" strokeWidth={3} /> : i + 1}
+                {done ? <Check className="size-3.5" strokeWidth={2.5} /> : i + 1}
               </span>
               <span className="min-w-0">
-                <span className={cn('block text-[13px] font-medium', on ? 'text-fg' : 'text-fg-muted')}>{s.title}</span>
-                <span className="hidden text-[11px] text-fg-subtle lg:block">{s.hint}</span>
+                <span className={cn('block text-[13px] font-medium transition-colors', on ? 'text-fg' : can ? 'text-fg-muted group-hover:text-fg' : 'text-fg-subtle')}>{s.title}</span>
+                <span className="hidden text-[11px] text-fg-faint lg:block">{s.hint}</span>
               </span>
             </button>
           </li>
@@ -84,15 +81,15 @@ function Preview({ skill, draft }: { skill: Skill; draft: SellDraft }) {
     duration: skill.source?.duration,
   }
   return (
-    <div className="lg:sticky lg:top-[calc(var(--header-h)+16px)]">
-      <div className="eyebrow mb-2 flex items-center gap-1.5">
+    <div className="lg:col-start-2 lg:max-w-sm xl:sticky xl:top-[calc(var(--header-h)+24px)] xl:col-start-auto xl:max-w-none xl:self-start">
+      <div className="eyebrow mb-4 flex items-center gap-1.5">
         <Eye className="size-3" /> How buyers will see it
       </div>
       <div ref={ref} aria-hidden>
         <ListingCard l={l} />
       </div>
-      <div className="mt-3 rounded-lg bg-white/[0.02] p-3 text-xs text-fg-subtle shadow-[inset_0_0_0_1px_var(--color-line)]">
-        Per robot-deploy license: <span className="telemetry text-ion">{fmtMoney(Math.round(draft.price.robot_deploy * draft.expertShare * 100) / 100, 'USD', 2)}</span> to{' '}
+      <div className="mt-5 border-t border-line pt-4 text-xs leading-relaxed text-fg-subtle">
+        Per robot-deploy license: <span className="telemetry text-fg">{fmtMoney(Math.round(draft.price.robot_deploy * draft.expertShare * 100) / 100, 'USD', 2)}</span> to{' '}
         {skill.expert.name.split(' ')[0]} ({fmtPct(draft.expertShare)}).
       </div>
     </div>
@@ -102,25 +99,25 @@ function Preview({ skill, draft }: { skill: Skill; draft: SellDraft }) {
 function Published({ listing, skill }: { listing: ExListing; skill: Skill }) {
   const switchTo = useSwitchPersona()
   return (
-    <Panel data-testid="sell-published">
-      <div className="flex flex-col items-center py-8 text-center">
+    <section className="border-y border-line" data-testid="sell-published">
+      <div className="flex flex-col items-center py-20 text-center">
         <motion.div
           initial={{ scale: 0.5, opacity: 0 }}
           animate={{ scale: 1, opacity: 1 }}
           transition={{ type: 'spring', stiffness: 360, damping: 20 }}
-          className="grid size-16 place-items-center rounded-full bg-ok/15 text-ok shadow-[inset_0_0_0_1px_rgb(143_214_174/0.4),0_0_50px_-8px_rgb(143_214_174/0.7)]"
+          className="grid size-14 place-items-center rounded-full text-ok shadow-[inset_0_0_0_1px_rgb(143_214_174/0.45)]"
         >
-          <Rocket className="size-7" />
+          <Rocket className="size-6" strokeWidth={1.5} />
         </motion.div>
-        <h2 className="mt-4 text-2xl font-medium tracking-[-0.02em] text-fg">Listed on the Skill Exchange</h2>
-        <p className="mt-2 max-w-md text-sm text-fg-muted">
+        <h2 className="mt-6 text-3xl font-medium tracking-[-0.03em] text-fg">Listed on the Skill Exchange</h2>
+        <p className="mt-3 max-w-md text-sm leading-relaxed text-fg-muted">
           {skill.title} is live. Every time a robot maker licenses it, {fmtPct(listing.royalty_split.expert)} of the fee goes to {skill.expert.name}.
         </p>
-        <div className="mt-6 flex flex-wrap justify-center gap-2">
+        <div className="mt-8 flex flex-wrap justify-center gap-2">
           <ButtonLink to={`/exchange/${listing.id}`} variant="primary" icon={<Store className="size-4" />} data-testid="open-listing">
             Open the listing
           </ButtonLink>
-          <Button variant="secondary" onClick={() => switchTo('u_atlas', `/exchange/${listing.id}`)} data-testid="see-as-buyer">
+          <Button variant="outline" onClick={() => switchTo('u_atlas', `/exchange/${listing.id}`)} data-testid="see-as-buyer">
             See it as Atlas Robotics
           </Button>
           <ButtonLink to="/earnings" variant="ghost">
@@ -128,7 +125,7 @@ function Published({ listing, skill }: { listing: ExListing; skill: Skill }) {
           </ButtonLink>
         </div>
       </div>
-    </Panel>
+    </section>
   )
 }
 
@@ -197,16 +194,16 @@ export default function SellPage() {
           {published ? (
             <Published listing={published} skill={s} />
           ) : s.listing_id ? (
-            <Panel data-testid="sell-already-listed">
+            <section className="border-y border-line py-6" data-testid="sell-already-listed">
               <EmptyState
                 icon={<CircleCheck className="size-5 text-ok" />}
                 title="This skill is already on the Exchange"
                 action={
-                  <div className="flex gap-2">
+                  <div className="mt-2 flex gap-2">
                     <ButtonLink to={`/exchange/${s.listing_id}`} variant="primary" size="sm">
                       Open the listing
                     </ButtonLink>
-                    <ButtonLink to="/earnings" variant="secondary" size="sm">
+                    <ButtonLink to="/earnings" variant="outline" size="sm">
                       Earnings
                     </ButtonLink>
                   </div>
@@ -214,27 +211,27 @@ export default function SellPage() {
               >
                 A skill is listed once. Its royalties show up in {expertName.split(' ')[0]}’s earnings.
               </EmptyState>
-            </Panel>
+            </section>
           ) : (
             <>
               {!isExpert && (
-                <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-lg bg-warn/[0.06] px-4 py-3 text-[13px] text-fg-muted shadow-[inset_0_0_0_1px_rgb(230_194_126/0.3)]" role="note">
+                <div className="mb-10 flex flex-wrap items-center justify-between gap-3 border-l-2 border-warn py-1 pl-4 text-[13px] text-fg-muted" role="note">
                   <span>
                     This is {expertName}’s skill. Only {expertName.split(' ')[0]} can sign the consent and list it.
                   </span>
                   {s.expert.id === 'u_maria' && (
-                    <Button size="xs" variant="secondary" onClick={() => switchTo('u_maria')}>
+                    <Button size="xs" variant="outline" onClick={() => switchTo('u_maria')}>
                       Switch to {expertName}
                     </Button>
                   )}
                 </div>
               )}
-              <div className="grid gap-6 lg:grid-cols-[230px_minmax(0,1fr)_330px]">
-                <div className="lg:sticky lg:top-[calc(var(--header-h)+16px)] lg:self-start">
+              <div className="grid gap-10 lg:grid-cols-[180px_minmax(0,1fr)] lg:gap-12 xl:grid-cols-[200px_minmax(0,1fr)_320px] xl:gap-14">
+                <div className="lg:sticky lg:top-[calc(var(--header-h)+24px)] lg:self-start">
                   <StepNav current={current} reached={Math.max(reached, current)} valid={valid} goto={goto} />
                 </div>
                 <div className="min-w-0">
-                  <Panel bodyClassName="p-5 lg:p-6">
+                  <div>
                     <AnimatePresence mode="wait" initial={false}>
                       <motion.div key={step} initial={{ opacity: 0, x: 8 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -8 }} transition={{ duration: 0.18 }}>
                         {props && step === 'check' && <CheckStep {...props} />}
@@ -246,12 +243,12 @@ export default function SellPage() {
                       </motion.div>
                     </AnimatePresence>
                     {step === 'review' && create.isError && (
-                      <div role="alert" data-testid="sell-error" className="mt-4 rounded-lg bg-fault-soft px-4 py-3 text-[13px] text-fg shadow-[inset_0_0_0_1px_rgb(236_138_138/0.35)]">
+                      <div role="alert" data-testid="sell-error" className="mt-6 border-l-2 border-fault py-1 pl-4 text-[13px] text-fg">
                         <div className="font-medium text-fault">The Exchange did not accept this listing</div>
                         <div className="mt-0.5 text-fg-muted">{(create.error as Error).message}</div>
                       </div>
                     )}
-                    <div className="mt-6 flex items-center justify-between border-t border-line pt-4">
+                    <div className="mt-10 flex items-center justify-between border-t border-line pt-6">
                       {current > 0 ? (
                         <Button variant="ghost" icon={<ArrowLeft className="size-4" />} onClick={() => goto(current - 1)} data-testid="sell-back">
                           Back
@@ -277,7 +274,7 @@ export default function SellPage() {
                         </Button>
                       )}
                     </div>
-                  </Panel>
+                  </div>
                 </div>
                 <Preview skill={s} draft={draft} />
               </div>

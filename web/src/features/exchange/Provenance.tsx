@@ -6,12 +6,28 @@ import type { Verification } from '@/lib/api'
 import type { ExConsent, ListingContents } from '@/lib/api/exchange'
 import { fmtDate, fmtInt } from '@/lib/format'
 import { cn } from '@/lib/cn'
-import { ChipTag, Meter, Panel, ScoreRing } from '@/components/ui'
+import { ChipTag, Meter } from '@/components/ui'
 import { reprojection } from './meta'
+
+/** A titled block without a box: the listing lays these out between hairlines. */
+function Block({ eyebrow, title, aside, className, children, ...rest }: { eyebrow: string; title: string; aside?: ReactNode; className?: string; children: ReactNode; 'data-testid'?: string }) {
+  return (
+    <section className={cn('min-w-0', className)} {...rest}>
+      <header className="mb-6 flex items-start justify-between gap-3">
+        <div>
+          <div className="eyebrow">{eyebrow}</div>
+          <h3 className="mt-2 text-[15px] font-medium tracking-[-0.01em] text-fg">{title}</h3>
+        </div>
+        {aside}
+      </header>
+      {children}
+    </section>
+  )
+}
 
 function Row({ label, children, hint }: { label: ReactNode; children: ReactNode; hint?: ReactNode }) {
   return (
-    <div className="flex items-center justify-between gap-4 py-2 text-[13px]">
+    <div className="flex items-center justify-between gap-4 py-2.5 text-[13px]">
       <span className="text-fg-subtle" title={typeof hint === 'string' ? hint : undefined}>
         {label}
       </span>
@@ -21,10 +37,10 @@ function Row({ label, children, hint }: { label: ReactNode; children: ReactNode;
 }
 
 const VERDICT = {
-  verified: { icon: ShieldCheck, tone: 'text-ok', title: 'Real camera recording', body: 'The views agree on one rigid 3D scene.' },
-  suspect: { icon: ShieldAlert, tone: 'text-fault', title: 'Suspect recording', body: 'The views disagree, as AI-made video does.' },
-  pending: { icon: ShieldQuestion, tone: 'text-fg-subtle', title: 'Not checked yet', body: 'VGGT has not rebuilt this scene.' },
-}
+  verified: { icon: ShieldCheck, tone: 'text-ok', meter: 'ok', title: 'Real camera recording', body: 'The views agree on one rigid 3D scene.' },
+  suspect: { icon: ShieldAlert, tone: 'text-fault', meter: 'fault', title: 'Suspect recording', body: 'The views disagree, as AI-made video does.' },
+  pending: { icon: ShieldQuestion, tone: 'text-fg-subtle', meter: 'neutral', title: 'Not checked yet', body: 'VGGT has not rebuilt this scene.' },
+} as const
 
 export function VerificationCertificate({ v, className }: { v: Verification | null | undefined; className?: string }) {
   const status = v?.status ?? 'pending'
@@ -33,28 +49,29 @@ export function VerificationCertificate({ v, className }: { v: Verification | nu
   const rp = reprojection(d)
   const stability = typeof d.depth_stability === 'number' ? d.depth_stability : null
   const drift = typeof d.camera_drift === 'number' ? d.camera_drift : null
+  const score = v?.score ?? null
   return (
-    <Panel
-      className={className}
-      eyebrow="Provenance"
-      title="Verification certificate"
-      actions={<ScanEye className="size-4 text-fg-subtle" aria-hidden />}
-      data-testid="verification-certificate"
-    >
-      <div className="flex items-center gap-4">
-        <ScoreRing value={v?.score ?? null} size={92} stroke={7} sub="score" label="Verification score" />
-        <div className="min-w-0">
-          <div className={cn('flex items-center gap-1.5 text-sm font-medium', verdict.tone)}>
-            <verdict.icon className="size-4" aria-hidden />
-            {verdict.title}
-          </div>
-          <p className="mt-1 text-xs text-fg-subtle">{verdict.body}</p>
-          <div className="mt-2 flex items-center gap-1.5 text-[11px] text-fg-subtle">
-            VGGT-1B <ChipTag chip={0} />
+    <Block className={className} eyebrow="Provenance" title="Verification certificate" aside={<ScanEye className="size-4 text-fg-faint" strokeWidth={1.5} aria-hidden />} data-testid="verification-certificate">
+      <div className="flex items-end gap-5">
+        <div className="shrink-0" role="img" aria-label={`Verification score ${score == null ? 'not available' : Math.round(score * 100)}`}>
+          <div className="telemetry text-5xl leading-none font-medium tracking-[-0.04em] text-fg">
+            {score == null ? '–' : Math.round(score * 100)}
+            <span className="ml-1 text-sm font-normal tracking-normal text-fg-faint">/100</span>
           </div>
         </div>
+        <div className="min-w-0 pb-0.5">
+          <div className={cn('flex items-center gap-1.5 text-[13px] font-medium', verdict.tone)}>
+            <verdict.icon className="size-3.5" aria-hidden />
+            {verdict.title}
+          </div>
+          <p className="mt-0.5 text-xs text-fg-subtle">{verdict.body}</p>
+        </div>
       </div>
-      <div className="mt-4 divide-y divide-line border-t border-line">
+      <Meter value={score ?? 0} tone={verdict.meter} height={2} className="mt-5" label="Verification score" />
+      <div className="mt-2 flex items-center gap-1.5 text-[11px] text-fg-subtle">
+        VGGT-1B <ChipTag chip={0} />
+      </div>
+      <div className="mt-5 divide-y divide-line border-t border-line">
         <Row label="Method">{v?.method ?? 'VGGT multi-view consistency'}</Row>
         <Row label="Views compared">{typeof d.views === 'number' ? d.views : '–'}</Row>
         <Row label="Reprojection error" hint="How far the views disagree when projected onto each other">
@@ -63,7 +80,7 @@ export function VerificationCertificate({ v, className }: { v: Verification | nu
         <Row label="Depth stability">
           {stability != null ? (
             <span className="flex items-center gap-2">
-              <Meter value={stability} tone={stability >= 0.8 ? 'ok' : 'warn'} className="w-16" label="Depth stability" />
+              <Meter value={stability} tone={stability >= 0.8 ? 'ok' : 'warn'} className="w-16" height={2} label="Depth stability" />
               {stability.toFixed(2)}
             </span>
           ) : (
@@ -73,11 +90,11 @@ export function VerificationCertificate({ v, className }: { v: Verification | nu
         {drift != null && <Row label="Camera drift">{drift.toFixed(3)}</Row>}
         <Row label="Checked">{fmtDate(v?.checked_at, true)}</Row>
       </div>
-      <p className="mt-3 text-xs leading-relaxed text-fg-subtle">
+      <p className="mt-4 text-xs leading-relaxed text-fg-subtle">
         A real camera filming a real bench sees one rigid scene from every frame. VGGT rebuilds the scene in 3D from several frames and
         measures how well they agree; AI-made video drifts.
       </p>
-    </Panel>
+    </Block>
   )
 }
 
@@ -96,22 +113,22 @@ export function ConsentRecord({ consent, expertName, className }: { consent: ExC
   const c = consent ?? { motion: false, gaze: false, voice_text: false, raw_video: false }
   const signed = Boolean(c.signed_at || c.expert_confirmed)
   return (
-    <Panel className={className} eyebrow="Provenance" title="Consent record" data-testid="consent-record">
-      <div className={cn('flex items-center gap-3 rounded-lg p-3', signed ? 'bg-ion/[0.06] shadow-[inset_0_0_0_1px_rgb(255_255_255/0.11)]' : 'bg-white/[0.03]')}>
-        <div className="font-serif text-2xl leading-none text-fg italic">{signed ? expertName : 'Unsigned'}</div>
-        <div className="ml-auto text-right text-[11px] text-fg-subtle">
-          <div>{signed ? 'Signed by the expert' : 'No signature on file'}</div>
-          <div className="telemetry">{fmtDate(c.signed_at, true)}</div>
-        </div>
+    <Block className={className} eyebrow="Provenance" title="Consent record" data-testid="consent-record">
+      <div className="border-b border-line-strong pb-2">
+        <div className={cn('font-serif text-[32px] leading-none italic', signed ? 'text-fg' : 'text-fg-faint')}>{signed ? expertName : 'Unsigned'}</div>
       </div>
-      <div className="mt-4">
-        <div className="eyebrow mb-2">Shared with licensees</div>
-        <ul className="space-y-1.5">
+      <div className="mt-2 flex justify-between gap-3 text-[11px] text-fg-subtle">
+        <span>{signed ? 'Signed by the expert' : 'No signature on file'}</span>
+        <span className="telemetry">{fmtDate(c.signed_at, true)}</span>
+      </div>
+      <div className="mt-7">
+        <div className="eyebrow mb-3">Shared with licensees</div>
+        <ul className="space-y-2.5">
           {SHARED.map((s) => {
             const on = Boolean(c[s.key])
             return (
               <li key={s.key} className="flex items-start gap-2.5 text-[13px]" data-testid={`consent-${s.key}`} data-on={on}>
-                <span className={cn('mt-0.5 grid size-4 shrink-0 place-items-center rounded-[4px]', on ? 'bg-ion text-ion-ink' : 'shadow-[inset_0_0_0_1.5px_var(--color-line-bright)]')}>
+                <span className={cn('mt-0.5 grid size-4 shrink-0 place-items-center rounded-[4px]', on ? 'bg-fg text-ink-950' : 'shadow-[inset_0_0_0_1.5px_var(--color-line-bright)]')}>
                   {on && <Check className="size-3" strokeWidth={3} />}
                 </span>
                 <span>
@@ -123,19 +140,19 @@ export function ConsentRecord({ consent, expertName, className }: { consent: ExC
           })}
         </ul>
       </div>
-      <div className="mt-4">
-        <div className="eyebrow mb-2">Never shared</div>
-        <ul className="grid grid-cols-2 gap-2">
+      <div className="mt-7">
+        <div className="eyebrow mb-3">Never shared</div>
+        <ul className="flex flex-wrap gap-x-6 gap-y-2">
           {NEVER.map((n) => (
-            <li key={n.key} className="flex items-center gap-2 rounded-md bg-fault-soft/60 px-2.5 py-2 text-[13px] text-fg-muted shadow-[inset_0_0_0_1px_rgb(236_138_138/0.22)]" data-testid={`never-${n.key}`}>
-              <Lock className="size-3.5 text-fault" aria-hidden />
+            <li key={n.key} className="flex items-center gap-2 text-[13px] text-fg-muted" data-testid={`never-${n.key}`}>
+              <Lock className="size-3.5 text-fg-faint" aria-hidden />
               {n.title}
             </li>
           ))}
         </ul>
-        <p className="mt-3 text-xs leading-relaxed text-fg-subtle">The recording stays on the Tacit box inside the plant. Only the tracks above ever leave it.</p>
+        <p className="mt-4 text-xs leading-relaxed text-fg-subtle">The recording stays on the Tacit box inside the plant. Only the tracks above ever leave it.</p>
       </div>
-    </Panel>
+    </Block>
   )
 }
 
@@ -170,15 +187,15 @@ export function packTree(c: ListingContents | null | undefined): TreeItem[] {
 
 export function PackTree({ contents, root, className }: { contents: ListingContents | null | undefined; root: string; className?: string }) {
   return (
-    <div className={cn('rounded-lg bg-ink-950/60 p-3 shadow-[inset_0_0_0_1px_var(--color-line)]', className)} data-testid="pack-tree">
+    <div className={cn('border-l border-line pl-3', className)} data-testid="pack-tree">
       <div className="telemetry flex items-center gap-1.5 text-xs text-fg-muted">
-        <Folder className="size-3.5 text-ion" aria-hidden />
+        <Folder className="size-3.5 text-fg-subtle" aria-hidden />
         {root}/
       </div>
       <ul className="mt-1.5 space-y-1">
         {packTree(contents).map((it) => (
           <li key={it.path + it.depth} className="telemetry flex items-center gap-1.5 text-[11.5px]" style={{ paddingLeft: it.depth * 14 }}>
-            <it.icon className={cn('size-3 shrink-0', it.icon === Folder ? 'text-ion/80' : 'text-fg-faint')} aria-hidden />
+            <it.icon className={cn('size-3 shrink-0', it.icon === Folder ? 'text-fg-subtle' : 'text-fg-faint')} aria-hidden />
             <span className="text-fg-muted">{it.path}</span>
             {it.note && <span className="truncate font-sans text-fg-faint">· {it.note}</span>}
           </li>
@@ -197,27 +214,21 @@ export function PackContents({ contents, skillId, stepsCount, className }: { con
     { label: 'Policy', value: c?.policy ? 'Trained' : 'Not yet' },
   ]
   return (
-    <Panel className={className} eyebrow="Skill pack" title="What you download" data-testid="pack-contents">
-      <dl className="grid grid-cols-4 gap-2">
+    <Block className={className} eyebrow="Skill pack" title="What you download" data-testid="pack-contents">
+      <dl className="grid grid-cols-2 gap-x-6 gap-y-5 sm:grid-cols-4 lg:grid-cols-2">
         {stats.map((s) => (
-          <div key={s.label} className="rounded-md bg-white/[0.02] px-2.5 py-2 shadow-[inset_0_0_0_1px_var(--color-line)]">
+          <div key={s.label} className="min-w-0">
             <dt className="eyebrow text-[10px]">{s.label}</dt>
-            <dd className="telemetry mt-0.5 text-sm text-fg">{s.value}</dd>
+            <dd className="telemetry mt-1 text-[15px] text-fg">{s.value}</dd>
           </div>
         ))}
       </dl>
-      <div className="mt-3 flex flex-wrap gap-1.5">
-        {(c?.formats ?? ['tacit-json']).map((f) => (
-          <span key={f} className="telemetry rounded-sm bg-white/[0.04] px-1.5 py-0.5 text-[10px] text-fg-muted shadow-[inset_0_0_0_1px_var(--color-line)]">
-            {f}
-          </span>
-        ))}
-      </div>
-      <PackTree contents={c} root={`tacit-skill-${skillId}`} className="mt-3" />
-      <p className="mt-3 flex items-center gap-1.5 text-xs text-fg-subtle">
-        <Ban className="size-3.5 text-fault" aria-hidden />
+      <div className="telemetry mt-5 text-[11px] text-fg-subtle">{(c?.formats ?? ['tacit-json']).join(' · ')}</div>
+      <PackTree contents={c} root={`tacit-skill-${skillId}`} className="mt-4" />
+      <p className="mt-5 flex items-center gap-1.5 text-xs text-fg-subtle">
+        <Ban className="size-3.5 shrink-0 text-fg-faint" aria-hidden />
         No camera video, no photos, no faces. Only motion, text and the robot’s own data.
       </p>
-    </Panel>
+    </Block>
   )
 }
