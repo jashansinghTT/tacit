@@ -61,12 +61,12 @@ function ChipMap({ box, selected, onSelect }: { box: BoxStatus; selected: number
     <div className="rounded-2xl" data-tour="chip-map" data-testid="chip-map">
       <div className="grid gap-5 md:grid-cols-2 lg:gap-8">
         {boards.map(([board, chips]) => (
-          <div key={board} className="rounded-2xl bg-ink-950 p-4 shadow-[inset_0_0_0_1px_var(--color-line-strong)] lg:p-5">
+          <div key={board} className="flex flex-col rounded-2xl bg-ink-950 p-4 shadow-[inset_0_0_0_1px_var(--color-line-strong)] lg:p-5">
             <div className="mb-4 flex items-center justify-between">
               <span className="telemetry text-[10px] tracking-widest text-fg-subtle">{board.toUpperCase()}</span>
               <span className="telemetry text-[10px] text-fg-faint">PCIe</span>
             </div>
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid flex-1 grid-cols-2 gap-3">
               {chips.map((c) => {
                 const tone = chipTone(c)
                 const active = selected === c.id

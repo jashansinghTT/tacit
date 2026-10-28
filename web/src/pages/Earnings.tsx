@@ -261,12 +261,12 @@ export default function EarningsPage() {
               <MonthChart data={d} />
             </div>
           </section>
-          <div className="mt-24 grid gap-16 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)] lg:gap-14">
+          <div className="mt-24 grid gap-16 xl:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)] xl:gap-14">
             <section className="min-w-0">
               <SectionHead eyebrow="Ledger" title="Every license, newest first" />
               <Ledger data={d} listings={listings.data ?? []} />
             </section>
-            <div className="space-y-16">
+            <div className="grid content-start gap-16 lg:grid-cols-2 lg:gap-14 xl:grid-cols-1">
               <section>
                 <SectionHead eyebrow="By skill" title="What earns" />
                 <BySkill data={d} listings={listings.data ?? []} />

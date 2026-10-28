@@ -285,9 +285,9 @@ export default function ListingPage() {
           </div>
 
           <div className="mt-24 grid gap-14 border-t border-line pt-12 lg:grid-cols-3 lg:gap-0 lg:divide-x lg:divide-line">
-            <VerificationCertificate v={l.skill.verification} className="lg:pr-10" />
-            <ConsentRecord consent={l.consent} expertName={l.expert.name} className="lg:px-10" />
-            <PackContents contents={l.contents} skillId={l.skill_id} stepsCount={l.skill.steps.length} className="lg:pl-10" />
+            <VerificationCertificate v={l.skill.verification} className="lg:pr-7 xl:pr-10" />
+            <ConsentRecord consent={l.consent} expertName={l.expert.name} className="lg:px-7 xl:px-10" />
+            <PackContents contents={l.contents} skillId={l.skill_id} stepsCount={l.skill.steps.length} className="lg:pl-7 xl:pl-10" />
           </div>
 
           <div className="mt-24 grid gap-16 lg:grid-cols-[minmax(0,1fr)_380px] lg:gap-10">

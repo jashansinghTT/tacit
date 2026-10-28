@@ -196,44 +196,42 @@ export default function ExchangePage() {
             <ProvenanceStrip />
           </div>
 
-          <div className="mt-14 mb-8 flex flex-col gap-3 lg:flex-row lg:items-center" role="search">
+          <div className="mt-14 mb-8 flex flex-wrap items-center gap-x-2 gap-y-3" role="search">
             <TextInput
               placeholder="Search skills, tasks, parts"
               value={q}
               onChange={(e) => setQ(e.target.value)}
               icon={<Search className="size-4" />}
-              className="lg:w-80"
+              className="w-full sm:mr-2 sm:w-72"
               aria-label="Search listings"
               data-testid="exchange-search"
             />
-            <div className="flex flex-wrap items-center gap-2">
-              <Select aria-label="Industry" value={industry} onChange={(e) => set('industry', e.target.value)} data-testid="filter-industry" className="min-w-40">
-                <option value="">All industries</option>
-                {facets.industries.map((i) => (
-                  <option key={i} value={i}>
-                    {i}
-                  </option>
-                ))}
-              </Select>
-              <Select aria-label="Robot type" value={robot} onChange={(e) => set('robot', e.target.value)} data-testid="filter-robot" className="min-w-36">
-                <option value="">Any robot</option>
-                {facets.robots.map((r) => (
-                  <option key={r} value={r}>
-                    {robotLabel(r)}
-                  </option>
-                ))}
-              </Select>
-              <label className="flex h-9 items-center gap-2.5 px-2 text-[13px] text-fg-muted">
-                <Switch checked={verified} onChange={(v) => set('verified', v ? '1' : '')} label="Verified only" />
-                Verified only
-              </label>
-              {filtering && (
-                <Button variant="ghost" size="sm" icon={<X className="size-3.5" />} onClick={clear}>
-                  Clear
-                </Button>
-              )}
-            </div>
-            <div className="flex items-center gap-2 lg:ml-auto">
+            <Select aria-label="Industry" value={industry} onChange={(e) => set('industry', e.target.value)} data-testid="filter-industry" className="min-w-40">
+              <option value="">All industries</option>
+              {facets.industries.map((i) => (
+                <option key={i} value={i}>
+                  {i}
+                </option>
+              ))}
+            </Select>
+            <Select aria-label="Robot type" value={robot} onChange={(e) => set('robot', e.target.value)} data-testid="filter-robot" className="min-w-36">
+              <option value="">Any robot</option>
+              {facets.robots.map((r) => (
+                <option key={r} value={r}>
+                  {robotLabel(r)}
+                </option>
+              ))}
+            </Select>
+            <label className="flex h-9 items-center gap-2.5 px-2 text-[13px] text-fg-muted">
+              <Switch checked={verified} onChange={(v) => set('verified', v ? '1' : '')} label="Verified only" />
+              Verified only
+            </label>
+            {filtering && (
+              <Button variant="ghost" size="sm" icon={<X className="size-3.5" />} onClick={clear}>
+                Clear
+              </Button>
+            )}
+            <div className="ml-auto flex items-center gap-2">
               <span className="text-xs text-fg-subtle">Sort</span>
               <Select aria-label="Sort" value={sort} onChange={(e) => set('sort', e.target.value === 'newest' ? '' : e.target.value)} data-testid="sort" className="min-w-44">
                 {SORTS.map((s) => (

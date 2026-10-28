@@ -81,7 +81,7 @@ function Preview({ skill, draft }: { skill: Skill; draft: SellDraft }) {
     duration: skill.source?.duration,
   }
   return (
-    <div className="lg:sticky lg:top-[calc(var(--header-h)+24px)]">
+    <div className="lg:col-start-2 lg:max-w-sm xl:sticky xl:top-[calc(var(--header-h)+24px)] xl:col-start-auto xl:max-w-none xl:self-start">
       <div className="eyebrow mb-4 flex items-center gap-1.5">
         <Eye className="size-3" /> How buyers will see it
       </div>
@@ -226,7 +226,7 @@ export default function SellPage() {
                   )}
                 </div>
               )}
-              <div className="grid gap-10 lg:grid-cols-[200px_minmax(0,1fr)_320px] lg:gap-14">
+              <div className="grid gap-10 lg:grid-cols-[180px_minmax(0,1fr)] lg:gap-12 xl:grid-cols-[200px_minmax(0,1fr)_320px] xl:gap-14">
                 <div className="lg:sticky lg:top-[calc(var(--header-h)+24px)] lg:self-start">
                   <StepNav current={current} reached={Math.max(reached, current)} valid={valid} goto={goto} />
                 </div>
