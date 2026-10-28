@@ -4,6 +4,7 @@ import { useListings } from '@/lib/api/queries'
 import { ButtonLink, Skeleton } from '@/components/ui'
 import { ListingCard } from '@/components/exchange/ListingCard'
 import { Logo } from '@/components/layout/Logo'
+import { AsciiArt } from '@/components/ui/robot-human'
 
 export function ExchangePreview() {
   const listings = useListings({ verified: true })
@@ -36,15 +37,18 @@ export function Cta() {
   return (
     <section className="relative overflow-hidden border-t border-line" data-testid="landing-cta">
       <div
-        className="ascii-bg pointer-events-none absolute inset-0 [mask-image:radial-gradient(ellipse_60%_70%_at_50%_50%,#000,transparent)]"
+        className="pointer-events-none absolute top-1/2 left-1/2 w-[max(1280px,118%)] -translate-x-1/2 -translate-y-1/2 opacity-70 [mask-composite:intersect] [mask-image:radial-gradient(ellipse_62%_80%_at_50%_50%,transparent_26%,#000_52%,#000_64%,transparent_100%),linear-gradient(to_bottom,transparent,#000_28%,#000_72%,transparent)] [-webkit-mask-composite:source-in]"
         aria-hidden
-      />
-      <div className="relative mx-auto flex max-w-[1440px] flex-col items-center px-6 py-36 text-center lg:px-10 lg:py-48">
-        <h2 className="max-w-[16ch] text-[clamp(2.75rem,6.4vw,6rem)] leading-[0.98] font-medium tracking-[-0.045em] text-fg">
-          Every expert retires. Their hands{' '}
-          <span className="font-serif font-normal tracking-[-0.02em] text-fg-muted italic">do not have to.</span>
+      >
+        <AsciiArt className="aspect-[960/246] mix-blend-screen" />
+      </div>
+      <div className="relative mx-auto flex max-w-[1440px] flex-col items-center px-6 py-40 text-center lg:px-10 lg:py-56">
+        <h2 className="max-w-[15ch] text-[clamp(2.75rem,6vw,5.5rem)] leading-[0.98] font-medium tracking-[-0.045em] text-fg">
+          Every expert retires. Their hands <span className="font-serif font-normal tracking-[-0.02em] text-fg-muted italic">do not have to.</span>
         </h2>
-        <p className="mt-8 max-w-lg text-[17px] leading-relaxed text-fg-muted">Record a skill in an afternoon. Train people the next morning. Teach a robot by the end of the week.</p>
+        <p className="mt-8 max-w-md text-[17px] leading-relaxed text-fg-muted">
+          Record a skill in an afternoon. Train people the next morning. Teach a robot by the end of the week.
+        </p>
         <div className="mt-12 flex flex-col gap-3 sm:flex-row">
           <ButtonLink to="/studio" variant="primary" size="lg" pill iconRight={<ArrowRight className="size-4" />}>
             Capture a skill
@@ -53,6 +57,7 @@ export function Cta() {
             Explore the Skill Exchange
           </ButtonLink>
         </div>
+        <div className="telemetry mt-16 text-[11px] tracking-[0.18em] text-fg-faint uppercase">One box · inside the plant · raw video never leaves</div>
       </div>
     </section>
   )
