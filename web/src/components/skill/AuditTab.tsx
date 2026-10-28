@@ -196,7 +196,7 @@ function AuditReport({ skill, audit }: { skill: Skill; audit: Audit }) {
                 const g = st.gaze_check
                 return (
                   <tr key={st.index} className={cn('transition-colors hover:bg-white/[0.02]', meta.bar)} data-testid={`audit-step-${st.index}`} data-status={st.status}>
-                    <td className="py-4 pr-2 pl-4">
+                    <td className="min-w-48 py-4 pr-2 pl-4">
                       <span className="telemetry mr-2 text-fg-faint">{String(st.index).padStart(2, '0')}</span>
                       <span className="text-fg">{st.title}</span>
                     </td>
