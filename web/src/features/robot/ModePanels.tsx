@@ -5,7 +5,7 @@ import type { RobotStatus, RunMode } from '@/lib/api/robot'
 import { useBox } from '@/lib/api/queries'
 import { cn } from '@/lib/cn'
 import { fmtAgo, fmtMs, fmtPct } from '@/lib/format'
-import { Badge, Button, ChipTag, Meter, Panel, ScoreRing, Segmented, Sparkline, Stat, StatusDot, Switch } from '@/components/ui'
+import { Badge, Button, ChipTag, Meter, ScoreRing, Segmented, Sparkline, Stat, StatusDot, Switch } from '@/components/ui'
 import { CameraFeed } from './Live'
 import { LossChart } from './LossChart'
 import { FailureReasons, TrialGrid } from './TrialGrid'
@@ -13,13 +13,13 @@ import { stopRun, useRunUi } from './runStream'
 import type { LabJobs } from './useLabJobs'
 
 function Explain({ children }: { children: ReactNode }) {
-  return <p className="text-[12.5px] leading-relaxed text-fg-subtle">{children}</p>
+  return <p className="text-[13px] leading-relaxed text-fg-muted">{children}</p>
 }
 
 function Section({ title, children, aside, className }: { title: ReactNode; children: ReactNode; aside?: ReactNode; className?: string }) {
   return (
-    <section className={cn('border-t border-line pt-3.5', className)}>
-      <div className="mb-2.5 flex items-center justify-between gap-2">
+    <section className={cn('border-t border-line pt-5', className)}>
+      <div className="mb-3 flex items-center justify-between gap-2">
         <h3 className="eyebrow">{title}</h3>
         {aside}
       </div>
@@ -52,20 +52,20 @@ function RunOutcome({ modes }: { modes: RunMode[] }) {
   if (!ui.mode || !modes.includes(ui.mode) || ui.status === 'idle') return null
   if (ui.status === 'error')
     return (
-      <div role="alert" className="flex items-start gap-2 rounded-md bg-fault-soft px-3 py-2 text-[12.5px] text-fault" data-testid="run-error">
+      <div role="alert" className="flex items-start gap-2 border-l-2 border-fault py-1 pl-3 text-[12.5px] text-fault" data-testid="run-error">
         <XCircle className="mt-0.5 size-4 shrink-0" />
         {ui.error}
       </div>
     )
   if (ui.status === 'stopped')
     return (
-      <div className="rounded-md bg-white/[0.03] px-3 py-2 text-[12.5px] text-fg-muted shadow-[inset_0_0_0_1px_var(--color-line)]" data-testid="run-stopped">
+      <div className="border-l-2 border-line-strong py-1 pl-3 text-[12.5px] text-fg-muted" data-testid="run-stopped">
         Stopped. Scrub the timeline under the view to look back over it.
       </div>
     )
   if (ui.status !== 'done' || !ui.done)
     return (
-      <div className="flex items-center gap-2 rounded-md bg-ion-soft px-3 py-2 text-[12.5px] text-ion" data-testid="run-live">
+      <div className="flex items-center gap-2 border-l-2 border-fg py-1 pl-3 text-[12.5px] text-fg" data-testid="run-live">
         <Loader2 className="size-4 animate-spin" />
         {ui.status === 'starting' ? 'Starting the simulation…' : <>Running · <span className="telemetry">{ui.phase ?? '…'}</span></>}
       </div>
@@ -76,7 +76,7 @@ function RunOutcome({ modes }: { modes: RunMode[] }) {
   const tone = d.success ? 'ok' : expected ? 'warn' : 'fault'
   return (
     <div
-      className={cn('rounded-md px-3 py-2.5 shadow-[inset_0_0_0_1px_currentColor]', { ok: 'bg-ok-soft text-ok/40', warn: 'bg-warn-soft text-warn/40', fault: 'bg-fault-soft text-fault/40' }[tone])}
+      className={cn('border-l-2 py-1 pl-3', { ok: 'border-ok', warn: 'border-warn', fault: 'border-fault' }[tone])}
       data-testid="run-outcome"
       data-success={d.success}
     >
@@ -116,7 +116,7 @@ export function ReplayPanel({
   disabledReason: string | null
 }) {
   return (
-    <div className="space-y-4">
+    <div className="space-y-5">
       <Explain>
         The arm follows {expert}&rsquo;s wrist, frame by frame. The path was tracked in 3D from the camera, laid onto the table plane and scaled into the robot&rsquo;s reach; the
         expert&rsquo;s hands replay alongside as a ghost so you can compare.
@@ -128,11 +128,11 @@ export function ReplayPanel({
           <Stat size="sm" label="Scale" value={path.scale ? `×${path.scale.toFixed(2)}` : '–'} hint={`${path.side} hand`} />
         </div>
       ) : null}
-      <div className="flex items-center justify-between gap-3 rounded-md bg-white/[0.025] px-3 py-2 shadow-[inset_0_0_0_1px_var(--color-line)]">
-        <span className="flex items-center gap-2 text-[12.5px] text-fg-muted">
-          <span className="flex -space-x-1" aria-hidden>
-            <span className="size-2.5 rounded-full bg-data-left shadow-[0_0_6px_var(--color-data-left)]" />
-            <span className="size-2.5 rounded-full bg-data-right shadow-[0_0_6px_var(--color-data-right)]" />
+      <div className="flex items-center justify-between gap-3 border-y border-line py-3">
+        <span className="flex items-center gap-2.5 text-[12.5px] text-fg-muted">
+          <span className="flex -space-x-0.5" aria-hidden>
+            <span className="size-2 rounded-full bg-data-left" />
+            <span className="size-2 rounded-full bg-data-right" />
           </span>
           The expert&rsquo;s hands (left, right) and the wrist path
         </span>
@@ -185,7 +185,7 @@ export function TrainPanel({ jobs, status, onPreview }: { jobs: LabJobs; status:
   const trainDone = job?.stages.find((s) => s.name === 'train')?.status === 'done'
   const showJob = Boolean(job) || t.starting
   return (
-    <div className="space-y-4">
+    <div className="space-y-5">
       <Explain>
         The program runs {demos} times in simulation from randomised start poses (inside the dashed region), with noise injected so the policy also sees recoveries. A
         behaviour-cloning network then learns those demonstrations on the CPU.
@@ -249,7 +249,7 @@ export function TrainPanel({ jobs, status, onPreview }: { jobs: LabJobs; status:
             {policy?.status ?? 'untrained'}
           </Badge>
         </div>
-        <button type="button" onClick={onPreview} className="mt-3 text-[12px] font-medium text-ion hover:underline" data-testid="preview-demo">
+        <button type="button" onClick={onPreview} className="mt-3 text-[12px] font-medium text-fg-muted hover:text-fg hover:underline" data-testid="preview-demo">
           Watch one scripted demonstration →
         </button>
       </Section>
@@ -270,7 +270,7 @@ export function EvaluatePanel({ jobs, status, onWatch }: { jobs: LabJobs; status
   const rate = trials.length ? ok / trials.length : (policy?.success_rate ?? null)
   const shownTotal = e.job ? e.config.trials : trials.length || n
   return (
-    <div className="space-y-4">
+    <div className="space-y-5">
       <Explain>
         Each trial is a new randomised scene the policy has never seen (trial seeds are kept apart from training). A trial succeeds when every object ends in its target.
       </Explain>
@@ -293,7 +293,7 @@ export function EvaluatePanel({ jobs, status, onWatch }: { jobs: LabJobs; status
       </div>
       {!trained && <p className="text-[12px] text-fg-subtle">Train a policy first; evaluation runs it on fresh scenes.</p>}
       <div className="flex items-center gap-4">
-        <ScoreRing value={rate} size={84} stroke={7} label="success rate" />
+        <ScoreRing value={rate} size={84} stroke={4} tone={rate != null && rate >= 0.8 ? 'ion' : undefined} label="success rate" />
         <div className="min-w-0 flex-1 space-y-1">
           <div className="telemetry text-2xl font-medium text-fg" data-testid="eval-score">
             {trials.length ? (
@@ -342,7 +342,7 @@ export function PolicyPanel({ status, onRun, onScripted }: { status: RobotStatus
   const [seed, setSeed] = useState(() => 100 + Math.floor(Math.random() * 900))
   const trained = status?.policy.status === 'trained'
   return (
-    <div className="space-y-4">
+    <div className="space-y-5">
       <Explain>
         The trained policy runs closed-loop on a randomised scene: every 33 ms it reads the gripper and object positions and outputs the next motion. The seed fixes the scene, so the
         same seed replays the same start.
@@ -355,7 +355,7 @@ export function PolicyPanel({ status, onRun, onScripted }: { status: RobotStatus
             min={0}
             value={seed}
             onChange={(e) => setSeed(Math.max(0, Math.floor(Number(e.target.value) || 0)))}
-            className="telemetry h-10 w-full rounded-md bg-ink-900 px-3 text-sm text-fg shadow-[inset_0_0_0_1px_var(--color-line-strong)] focus:shadow-[inset_0_0_0_1px_var(--color-ion)] focus:outline-none"
+            className="telemetry h-10 w-full rounded-md bg-transparent px-3 text-sm text-fg shadow-[inset_0_0_0_1px_var(--color-line-strong)] focus:shadow-[inset_0_0_0_1px_var(--color-line-bright)] focus:outline-none"
             data-testid="policy-seed"
           />
         </label>
@@ -366,7 +366,7 @@ export function PolicyPanel({ status, onRun, onScripted }: { status: RobotStatus
       <RunButton mode="policy" label="Run policy" onRun={() => onRun(seed)} disabled={!trained} title={trained ? undefined : 'Train a policy first'} />
       {!trained && <p className="text-[12px] text-fg-subtle">Train a policy first (Train mode).</p>}
       <RunOutcome modes={['policy', 'scripted']} />
-      <button type="button" onClick={() => onScripted(seed)} className="text-[12px] font-medium text-ion hover:underline" data-testid="run-scripted">
+      <button type="button" onClick={() => onScripted(seed)} className="text-[12px] font-medium text-fg-muted hover:text-fg hover:underline" data-testid="run-scripted">
         Run the scripted program on this seed instead →
       </button>
     </div>
@@ -385,9 +385,9 @@ export function Gr00tPanel({ onRun }: { onRun: () => void }) {
   const mode = useRunUi((s) => s.mode)
   const instruction = g.last?.instruction ?? (mode === 'gr00t' ? meta?.instruction : null)
   return (
-    <div className="space-y-4">
-      <div className="flex items-center gap-3 rounded-md bg-white/[0.025] px-3 py-2.5 shadow-[inset_0_0_0_1px_var(--color-line)]">
-        <StatusDot tone={healthy === null ? 'neutral' : healthy ? 'ok' : 'fault'} pulse={Boolean(healthy)} />
+    <div className="space-y-5">
+      <div className="flex items-center gap-3 border-y border-line py-3">
+        <StatusDot tone={healthy === null ? 'neutral' : healthy ? 'ok' : 'fault'} />
         <div className="min-w-0 flex-1">
           <div className="text-[13px] font-medium text-fg">GR00T N1.7 · 3B</div>
           <div className="text-[11.5px] text-fg-subtle">NVIDIA&rsquo;s robot foundation model, served on the box</div>
@@ -402,18 +402,18 @@ export function Gr00tPanel({ onRun }: { onRun: () => void }) {
       <RunButton mode="gr00t" label="Run GR00T on chip 3" onRun={onRun} disabled={healthy === false} title={healthy === false ? 'GR00T is not healthy on its chip' : undefined} />
       <RunOutcome modes={['gr00t']} />
       {instruction && (
-        <div className="rounded-md border-l-2 border-ion bg-ion-soft/40 px-3 py-2" data-testid="gr00t-instruction">
-          <div className="eyebrow mb-0.5">Instruction</div>
-          <div className="text-[13px] text-fg">&ldquo;{instruction}&rdquo;</div>
+        <div className="border-l-2 border-line-bright py-1 pl-3" data-testid="gr00t-instruction">
+          <div className="eyebrow mb-1">Instruction</div>
+          <div className="text-[13px] text-fg italic">&ldquo;{instruction}&rdquo;</div>
         </div>
       )}
       <Section title="Latency per call" aside={g.calls > 0 && <span className="telemetry text-[11px] text-fg-subtle">{g.calls} calls</span>}>
         <div className="grid grid-cols-3 gap-3" data-testid="gr00t-latency">
           <Stat size="sm" label="Last" value={g.last ? fmtMs(g.last.ms) : '–'} />
-          <Stat size="sm" label="p50" value={g.p50 != null ? fmtMs(g.p50) : '–'} tone="ion" />
+          <Stat size="sm" label="p50" value={g.p50 != null ? fmtMs(g.p50) : '–'} />
           <Stat size="sm" label="On chip" value={g.last?.device_ms != null ? fmtMs(g.last.device_ms) : '–'} />
         </div>
-        <div className="mt-3 h-10">{g.recent.length > 1 ? <Sparkline data={g.recent} width={380} height={40} className="h-10 w-full" /> : <div className="h-10 rounded-sm dot-bg" />}</div>
+        <div className="mt-4 h-10">{g.recent.length > 1 ? <Sparkline data={g.recent} width={380} height={40} fill={false} className="h-10 w-full" /> : <div className="h-10 border-b border-dashed border-line-strong" />}</div>
       </Section>
     </div>
   )
@@ -423,22 +423,22 @@ export function Gr00tPanel({ onRun }: { onRun: () => void }) {
 export function Gr00tFeeds() {
   const g = useRunUi((s) => s.gr00t)
   return (
-    <Panel
-      eyebrow="Inputs, 320×180 at 5 Hz"
-      title="What GR00T sees"
-      actions={
-        g.calls > 0 && (
+    <section data-testid="gr00t-feeds">
+      <header className="mb-4 flex items-end justify-between gap-3 border-b border-line pb-3">
+        <div>
+          <div className="eyebrow">Inputs, 320×180 at 5 Hz</div>
+          <h2 className="mt-1.5 text-[15px] font-medium tracking-[-0.01em] text-fg">What GR00T sees</h2>
+        </div>
+        {g.calls > 0 && (
           <span className="telemetry text-[11px] text-fg-subtle">
             {g.calls} calls · p50 {g.p50 != null ? fmtMs(g.p50) : '–'}
           </span>
-        )
-      }
-      data-testid="gr00t-feeds"
-    >
-      <div className="grid gap-3 sm:grid-cols-2">
+        )}
+      </header>
+      <div className="grid gap-4 sm:grid-cols-2">
         <CameraFeed name="exterior" label="exterior_image_1_left" />
         <CameraFeed name="wrist" label="wrist_image_left" />
       </div>
-    </Panel>
+    </section>
   )
 }

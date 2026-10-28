@@ -22,7 +22,7 @@ export function TrialGrid({
   const n = Math.max(total, trials.length)
   const cols = n <= 10 ? n : n <= 20 ? 10 : n <= 50 ? 10 : 12
   return (
-    <div className="grid gap-1.5" style={{ gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))` }} data-testid="trial-grid">
+    <div className="grid gap-1" style={{ gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))` }} data-testid="trial-grid">
       {Array.from({ length: n }, (_, i) => {
         const t = trials[i]
         const next = !t && running && i === trials.length
@@ -41,10 +41,10 @@ export function TrialGrid({
             data-state={t ? (t.success ? 'success' : 'fail') : next ? 'running' : 'pending'}
             className={cn(
               'group relative grid aspect-square place-items-center rounded-sm text-[10px] transition-[background-color,box-shadow,transform] duration-300',
-              !t && !next && 'bg-white/[0.02] text-fg-faint shadow-[inset_0_0_0_1px_var(--color-line)]',
-              next && 'animate-pulse bg-ion-soft text-ion shadow-[inset_0_0_0_1px_rgb(255_255_255/0.23)]',
-              t?.success && 'bg-ok/15 text-ok shadow-[inset_0_0_0_1px_rgb(143_214_174/0.45)] hover:bg-ok/25',
-              t && !t.success && 'bg-fault/15 text-fault shadow-[inset_0_0_0_1px_rgb(236_138_138/0.5)] hover:bg-fault/25',
+              !t && !next && 'bg-white/[0.03] text-fg-faint',
+              next && 'animate-pulse bg-white/[0.1] text-fg',
+              t?.success && 'bg-ok/[0.14] text-ok hover:bg-ok/25',
+              t && !t.success && 'bg-fault/[0.16] text-fault hover:bg-fault/25',
               t && 'hover:scale-[1.06] disabled:hover:scale-100',
             )}
           >
@@ -71,7 +71,7 @@ export function FailureReasons({ trials }: { trials: EvalTrial[] }) {
         .sort((a, b) => b[1].length - a[1].length)
         .map(([reason, seeds]) => (
           <li key={reason} className="flex items-start gap-2 text-[12px]">
-            <span className="telemetry mt-px rounded-xs bg-fault-soft px-1 text-[10px] text-fault">{seeds.length}×</span>
+            <span className="telemetry mt-px w-6 text-[11px] text-fault">{seeds.length}×</span>
             <span className="min-w-0 flex-1 text-fg-muted">{reason}</span>
             <span className="telemetry shrink-0 text-[10px] text-fg-faint">seed {seeds.slice(0, 4).join(', ')}{seeds.length > 4 ? '…' : ''}</span>
           </li>
