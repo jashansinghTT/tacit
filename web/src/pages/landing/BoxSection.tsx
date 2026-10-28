@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { ArrowRight, Cpu } from 'lucide-react'
+import { ArrowRight } from 'lucide-react'
 import { cn } from '@/lib/cn'
 import { useBox } from '@/lib/api/queries'
 import { fmtInt, fmtMs } from '@/lib/format'
@@ -25,80 +25,78 @@ export function BoxSection() {
   const box = useBox()
   const data = box.data
   const calls = data?.chips.flatMap((c) => c.models).reduce((s, m) => s + m.calls, 0) ?? 0
+  const stats = [
+    { label: 'Models healthy', value: data ? `${data.totals.healthy}/${data.totals.models}` : null },
+    { label: 'Chips', value: data ? String(data.totals.chips) : null },
+    { label: 'Model calls', value: data ? calls : null },
+    { label: 'Video sent out', value: '0 B' },
+  ]
   return (
-    <section className="relative px-4 py-16 lg:px-6" data-testid="landing-box">
-      <div className="mx-auto max-w-[1680px]">
-        <div className="grid gap-12 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:items-end">
+    <section className="relative border-t border-line" data-testid="landing-box">
+      <div className="mx-auto max-w-[1440px] px-6 py-28 lg:px-10 lg:py-40">
+        <div className="grid gap-12 lg:grid-cols-[minmax(0,6fr)_minmax(0,5fr)] lg:items-end">
           <div>
             <div className="eyebrow">The box</div>
-            <h2 className="mt-4 text-[clamp(2.2rem,4vw,3.5rem)] leading-[1.02] font-medium tracking-[-0.035em] text-fg">
-              Nine models, four chips,
-              <br />
-              <span className="text-fg-subtle">one box.</span>
+            <h2 className="mt-6 text-[clamp(2.5rem,5.2vw,4.75rem)] leading-[1] font-medium tracking-[-0.045em] text-fg">
+              <span className="block">Nine models, four chips,</span>
+              <span className="block text-fg-subtle">one box.</span>
             </h2>
-            <p className="mt-5 max-w-md text-[15px] text-fg-muted">
+          </div>
+          <div>
+            <p className="max-w-md text-[17px] leading-relaxed text-fg-muted">
               Everything runs on a Tenstorrent Blackhole box inside the plant. Raw video never leaves it; only motion, gaze and text do. These numbers are live.
             </p>
-            <Link to="/box" className="mt-6 inline-flex items-center gap-1.5 text-sm font-medium text-ion hover:underline">
+            <Link to="/box" className="mt-6 inline-flex items-center gap-1.5 text-sm font-medium text-fg hover:text-white hover:underline">
               Open the box <ArrowRight className="size-4" />
             </Link>
           </div>
-          <div className="grid grid-cols-2 gap-px overflow-hidden rounded-xl bg-line sm:grid-cols-4">
-            {[
-              { label: 'Models healthy', value: data ? `${data.totals.healthy}/${data.totals.models}` : null },
-              { label: 'Chips', value: data ? String(data.totals.chips) : null },
-              { label: 'Model calls', value: data ? calls : null },
-              { label: 'Video sent out', value: '0 B' },
-            ].map((s) => (
-              <div key={s.label} className="bg-ink-900 p-5">
-                <div className="eyebrow">{s.label}</div>
-                <div className="telemetry mt-3 text-3xl font-medium tracking-tight text-fg">
-                  {s.value === null ? <Skeleton className="h-8 w-16" /> : typeof s.value === 'number' ? <Ticker value={s.value} format={fmtInt} /> : s.value}
-                </div>
-              </div>
-            ))}
-          </div>
         </div>
 
-        <div className="mt-10 grid gap-3 md:grid-cols-2 xl:grid-cols-4">
+        <dl className="mt-20 grid grid-cols-2 gap-x-6 gap-y-12 lg:grid-cols-4 lg:gap-x-8">
+          {stats.map((s) => (
+            <div key={s.label} className="border-l border-line pl-6">
+              <dt className="eyebrow">{s.label}</dt>
+              <dd className="telemetry mt-4 text-[clamp(2.25rem,3.6vw,3.25rem)] leading-none font-medium tracking-[-0.03em] text-fg">
+                {s.value === null ? <Skeleton className="h-11 w-24" /> : typeof s.value === 'number' ? <Ticker value={s.value} format={fmtInt} /> : s.value}
+              </dd>
+            </div>
+          ))}
+        </dl>
+
+        <div className="mt-20 grid gap-x-6 gap-y-14 md:grid-cols-2 lg:gap-x-8 xl:grid-cols-4">
           {(data?.chips ?? Array.from({ length: 4 }, () => null)).map((chip, i) => (
-            <div key={chip?.id ?? i} className="panel relative overflow-hidden p-5">
+            <div key={chip?.id ?? i} className="border-l border-line pl-6">
               {chip ? (
                 <>
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-2.5">
-                      <div className="grid size-9 place-items-center rounded-md bg-ion-soft text-ion shadow-[inset_0_0_0_1px_rgb(255_255_255/0.14)]">
-                        <Cpu className="size-4.5" />
+                  <div className="flex items-start justify-between gap-3">
+                    <div>
+                      <div className="telemetry text-[11px] text-fg-faint">
+                        CHIP {chip.id} · {chip.board}
                       </div>
-                      <div>
-                        <div className="telemetry text-[11px] text-fg-subtle">
-                          CHIP {chip.id} · {chip.board}
-                        </div>
-                        <div className="text-sm font-medium text-fg">{groupLabel(chip.group)}</div>
-                      </div>
+                      <div className="mt-2 text-lg font-medium tracking-[-0.02em] text-fg">{groupLabel(chip.group)}</div>
                     </div>
-                    <StatusDot tone={chip.status === 'ok' ? 'ok' : chip.status === 'degraded' ? 'warn' : 'fault'} pulse={chip.status === 'ok'} />
+                    <StatusDot tone={chip.status === 'ok' ? 'ok' : chip.status === 'degraded' ? 'warn' : 'fault'} className="mt-1" />
                   </div>
-                  <ul className="mt-5 space-y-2.5">
+                  <ul className="mt-6 space-y-2.5">
                     {chip.models.map((m) => (
                       <li key={m.name} className="flex items-center justify-between gap-2 text-[13px]">
                         <span className="flex min-w-0 items-center gap-2">
-                          <span className={cn('size-1.5 shrink-0 rounded-full', m.healthy ? 'bg-ok' : 'bg-fault')} />
+                          <span className={cn('size-1 shrink-0 rounded-full', m.healthy ? 'bg-ok' : 'bg-fault')} />
                           <span className="truncate text-fg-muted">{m.name}</span>
                         </span>
-                        <span className="telemetry text-fg">{fmtMs(m.p50_ms)}</span>
+                        <span className="telemetry text-fg-subtle">{fmtMs(m.p50_ms)}</span>
                       </li>
                     ))}
                   </ul>
                   {chip.memory && (
-                    <div className="mt-5 border-t border-line pt-4">
-                      <div className="mb-1.5 flex justify-between text-[11px] text-fg-subtle">
+                    <div className="mt-6">
+                      <div className="mb-2 flex justify-between text-[11px] text-fg-faint">
                         <span>Device memory</span>
                         <span className="telemetry">
                           {chip.memory.dram_gib.toFixed(1)} / {chip.memory.dram_total_gib.toFixed(0)} GiB
                         </span>
                       </div>
-                      <Meter value={chip.memory.dram_gib / chip.memory.dram_total_gib} label={`Chip ${chip.id} memory`} />
+                      <Meter value={chip.memory.dram_gib / chip.memory.dram_total_gib} height={2} label={`Chip ${chip.id} memory`} />
                     </div>
                   )}
                 </>
