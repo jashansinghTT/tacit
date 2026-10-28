@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { Award, Bot, Check, ExternalLink, GraduationCap, Minus } from 'lucide-react'
 import { cn } from '@/lib/cn'
@@ -6,6 +7,18 @@ import type { ProgressEntry, RobotReadiness } from '@/lib/api/learn'
 import { fmtAgo, fmtDuration } from '@/lib/format'
 import { Avatar, Badge, ButtonLink, Meter, SkillStatusBadge, Skeleton, VerifiedBadge } from '@/components/ui'
 import { StepSegments } from './LessonCard'
+
+/** A section title with a muted caption, over an open (unboxed) table or list. */
+export function SectionHead({ title, caption, id }: { title: ReactNode; caption?: ReactNode; id?: string }) {
+  return (
+    <div className="mb-5">
+      <h2 id={id} className="text-lg font-medium tracking-[-0.02em] text-fg">
+        {title}
+      </h2>
+      {caption && <p className="mt-1 text-[13px] text-fg-subtle">{caption}</p>}
+    </div>
+  )
+}
 
 export interface Trainee {
   id: string
@@ -28,15 +41,15 @@ function Cell({ row }: { row: ProgressEntry | undefined }) {
     )
   return (
     <div className="flex min-w-[136px] flex-col gap-1.5">
-      <div className="flex items-center gap-2 text-[11.5px]">
+      <div className="flex items-center gap-2.5 text-[11.5px]">
         {row.passed ? (
           <Badge tone="ok" icon={<GraduationCap className="size-3" />}>
             Certified
           </Badge>
         ) : (
-          <Badge tone="ion">
+          <span className="telemetry text-fg-muted">
             {row.steps_done}/{row.steps_total} steps
-          </Badge>
+          </span>
         )}
         <span className={cn('telemetry', scoreClass(row.best_score))} title="Best practice match">
           {row.best_score ? Math.round(row.best_score * 100) : '–'}
@@ -62,14 +75,14 @@ export function ProgressMatrix({ trainees, skills, rows }: { trainees: Trainee[]
   const at = (t: string, s: string) => rows.find((r) => r.trainee.id === t && r.skill_id === s)
   return (
     <div className="relative overflow-x-auto" data-testid="progress-matrix">
-      <table className="w-full border-separate border-spacing-0 bg-ink-800 text-left">
+      <table className="w-full border-separate border-spacing-0 text-left">
         <thead>
           <tr>
-            <th scope="col" className="eyebrow sticky left-0 z-10 min-w-[190px] border-b border-line bg-ink-800 px-4 py-2.5 font-normal">
+            <th scope="col" className="eyebrow sticky left-0 z-10 min-w-[200px] border-y border-line bg-ink-900 py-3 pr-4 align-bottom font-normal">
               Trainee
             </th>
             {skills.map((s) => (
-              <th key={s.id} scope="col" className="min-w-[160px] border-b border-line px-4 py-2.5 align-bottom font-normal">
+              <th key={s.id} scope="col" className="min-w-[160px] border-y border-line px-4 py-3 align-bottom font-normal">
                 <Link to={`/learn/${s.id}`} className="line-clamp-2 text-[12.5px] font-medium text-fg-muted hover:text-fg">
                   {s.title}
                 </Link>
@@ -84,7 +97,7 @@ export function ProgressMatrix({ trainees, skills, rows }: { trainees: Trainee[]
             const certified = mine.filter((r) => r.passed).length
             return (
               <tr key={t.id} data-testid={`matrix-row-${t.id}`}>
-                <th scope="row" className="sticky left-0 z-10 border-b border-line bg-ink-800 px-4 py-3 font-normal">
+                <th scope="row" className="sticky left-0 z-10 border-b border-line bg-ink-900 py-4 pr-4 font-normal">
                   <div className="flex items-center gap-2.5">
                     <Avatar name={t.name} src={t.avatar} size={30} />
                     <div className="min-w-0">
@@ -96,7 +109,7 @@ export function ProgressMatrix({ trainees, skills, rows }: { trainees: Trainee[]
                   </div>
                 </th>
                 {skills.map((s) => (
-                  <td key={s.id} className="border-b border-line px-4 py-3 align-middle">
+                  <td key={s.id} className="border-b border-line px-4 py-4 align-middle">
                     <Cell row={at(t.id, s.id)} />
                   </td>
                 ))}
@@ -110,11 +123,11 @@ export function ProgressMatrix({ trainees, skills, rows }: { trainees: Trainee[]
 }
 
 export function Activity({ rows }: { rows: ProgressEntry[] }) {
-  if (!rows.length) return <p className="px-4 py-6 text-[13px] text-fg-subtle">Nothing yet. Activity shows up as soon as a trainee practises a step.</p>
+  if (!rows.length) return <p className="border-t border-line py-6 text-[13px] text-fg-subtle">Nothing yet. Activity shows up as soon as a trainee practises a step.</p>
   return (
-    <ol className="divide-y divide-line" data-testid="team-activity">
+    <ol className="divide-y divide-line border-y border-line" data-testid="team-activity">
       {rows.slice(0, 8).map((r) => (
-        <li key={`${r.trainee.id}-${r.skill_id}`} className="flex items-start gap-3 px-4 py-3">
+        <li key={`${r.trainee.id}-${r.skill_id}`} className="flex items-start gap-3 py-4">
           <Avatar name={r.trainee.name} size={26} className="mt-0.5" />
           <div className="min-w-0 flex-1 text-[12.5px] leading-snug">
             <p className="text-fg-muted">
@@ -143,6 +156,9 @@ const POLICY: Record<string, { tone: 'neutral' | 'ion' | 'ok' | 'fault'; label: 
   failed: { tone: 'fault', label: 'Training failed' },
 }
 
+const POLICY_TEXT = { neutral: 'text-fg-subtle', ion: 'text-fg', ok: 'text-ok', fault: 'text-fault' } as const
+const POLICY_DOT = { neutral: 'bg-fg-faint', ion: 'bg-fg', ok: 'bg-ok', fault: 'bg-fault' } as const
+
 export const ROBOT_TARGET = 0.8
 
 export function isRobotReady(r: RobotReadiness | undefined) {
@@ -157,9 +173,10 @@ function RobotCell({ data, loading }: { data: RobotReadiness | undefined; loadin
   return (
     <div className="flex min-w-[190px] flex-col gap-1.5" data-testid="robot-cell">
       <div className="flex items-center gap-2">
-        <Badge tone={p.tone} dot={data.policy.status === 'training'} pulse={data.policy.status === 'training'}>
+        <span className={cn('inline-flex items-center gap-1.5 text-[11.5px]', POLICY_TEXT[p.tone])}>
+          <span className={cn('size-1.5 rounded-full', POLICY_DOT[p.tone], data.policy.status === 'training' && 'animate-pulse-dot')} aria-hidden />
           {p.label}
-        </Badge>
+        </span>
         {isRobotReady(data) && (
           <Badge tone="ok" icon={<Bot className="size-3" />}>
             Robot-ready
@@ -168,7 +185,7 @@ function RobotCell({ data, loading }: { data: RobotReadiness | undefined; loadin
         <span className="telemetry ml-auto text-[11px] text-fg-muted">{rate == null ? '–' : `${Math.round(rate * 100)}%`}</span>
       </div>
       <div className="relative" title={`Success rate in sim; the target is ${ROBOT_TARGET * 100}%`}>
-        <Meter value={rate ?? 0} tone={rate == null ? 'neutral' : rate >= ROBOT_TARGET ? 'ok' : 'warn'} height={4} label="Sim success rate" />
+        <Meter value={rate ?? 0} tone={rate == null ? 'neutral' : rate >= ROBOT_TARGET ? 'ok' : 'warn'} height={3} label="Sim success rate" />
         <span className="absolute -top-0.5 h-2 w-px bg-fg-subtle" style={{ left: `${ROBOT_TARGET * 100}%` }} aria-hidden />
       </div>
       <span className="telemetry text-[10.5px] text-fg-subtle">
@@ -194,27 +211,27 @@ export function SkillsTable({
     <div className="relative overflow-x-auto" data-testid="skills-table">
       <table className="w-full min-w-[980px] text-left">
         <thead>
-          <tr className="eyebrow border-b border-line">
-            <th scope="col" className="px-4 py-2.5 font-normal">Skill</th>
-            <th scope="col" className="px-4 py-2.5 font-normal">Status</th>
-            <th scope="col" className="px-4 py-2.5 font-normal">Provenance</th>
-            <th scope="col" className="px-4 py-2.5 font-normal">Trainees</th>
-            <th scope="col" className="px-4 py-2.5 font-normal">Robot readiness</th>
-            <th scope="col" className="px-4 py-2.5 font-normal">
+          <tr className="eyebrow border-y border-line">
+            <th scope="col" className="py-3 pr-4 font-normal">Skill</th>
+            <th scope="col" className="px-4 py-3 font-normal">Status</th>
+            <th scope="col" className="px-4 py-3 font-normal">Provenance</th>
+            <th scope="col" className="px-4 py-3 font-normal">Trainees</th>
+            <th scope="col" className="px-4 py-3 font-normal">Robot readiness</th>
+            <th scope="col" className="py-3 pl-4 font-normal">
               <span className="sr-only">Open</span>
             </th>
           </tr>
         </thead>
-        <tbody className="divide-y divide-line">
+        <tbody className="divide-y divide-line border-b border-line">
           {skills.map((s) => {
             const mine = rows.filter((r) => r.skill_id === s.id)
             const certified = mine.filter((r) => r.passed).length
             const r = robot.get(s.id)
             return (
               <tr key={s.id} className="align-middle transition-colors hover:bg-white/[0.015]" data-testid={`skill-row-${s.id}`}>
-                <td className="px-4 py-3">
-                  <div className="flex items-center gap-3">
-                    <span className="h-10 w-16 shrink-0 overflow-hidden rounded-sm bg-ink-700 shadow-[inset_0_0_0_1px_var(--color-line)]">
+                <td className="py-4 pr-4">
+                  <div className="flex items-center gap-3.5">
+                    <span className="h-10 w-16 shrink-0 overflow-hidden rounded-sm bg-ink-700 ring-1 ring-line">
                       {s.thumb && <img src={s.thumb} alt="" className="size-full object-cover" loading="lazy" />}
                     </span>
                     <div className="min-w-0">
@@ -227,13 +244,13 @@ export function SkillsTable({
                     </div>
                   </div>
                 </td>
-                <td className="px-4 py-3">
+                <td className="px-4 py-4">
                   <SkillStatusBadge status={s.status} />
                 </td>
-                <td className="px-4 py-3">
+                <td className="px-4 py-4">
                   <VerifiedBadge status={s.verification_status} />
                 </td>
-                <td className="px-4 py-3">
+                <td className="px-4 py-4">
                   {s.status === 'ready' ? (
                     <div className="text-[12px] text-fg-muted">
                       <span className="telemetry text-fg">{certified}</span> certified
@@ -244,8 +261,8 @@ export function SkillsTable({
                     <span className="text-[11.5px] text-fg-faint">after processing</span>
                   )}
                 </td>
-                <td className="px-4 py-3">{s.status === 'ready' ? <RobotCell data={r?.data} loading={Boolean(r?.loading)} /> : <span className="text-[11.5px] text-fg-faint">after processing</span>}</td>
-                <td className="px-4 py-3 text-right">
+                <td className="px-4 py-4">{s.status === 'ready' ? <RobotCell data={r?.data} loading={Boolean(r?.loading)} /> : <span className="text-[11.5px] text-fg-faint">after processing</span>}</td>
+                <td className="py-4 pl-4 text-right">
                   <div className="flex justify-end gap-1">
                     {s.status === 'ready' && (
                       <ButtonLink to={`/learn/${s.id}`} size="xs" variant="ghost">
