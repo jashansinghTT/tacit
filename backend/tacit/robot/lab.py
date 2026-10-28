@@ -46,7 +46,8 @@ def clean_name(name: str) -> str:
 
 def normalize_program(prog: list[dict], default_target: str = "tray", max_pairs: int = 4) -> list[dict]:
     """Pick-and-place pairs only: a pick without a place goes to the last target used (or the tray);
-    a place without a pick is dropped. Names lose their location words."""
+    a place without a pick is dropped; a pair repeated back to back is kept once. Names lose their
+    location words."""
     prog = [{**op, **({"object": clean_name(op["object"])} if op.get("object") else {}),
              **({"target": clean_name(op["target"])} if op.get("target") else {})} for op in prog or []]
     out, held, last_target = [], None, default_target
@@ -61,7 +62,9 @@ def normalize_program(prog: list[dict], default_target: str = "tray", max_pairs:
             held = None
     if held:
         out += [{"op": "pick", "object": held}, {"op": "place", "target": last_target}]
-    return out[: 2 * max_pairs]
+    pairs = [(out[i], out[i + 1]) for i in range(0, len(out), 2)]
+    pairs = [pr for k, pr in enumerate(pairs) if k == 0 or pr != pairs[k - 1]]  # five "stem into vase" steps are one motion
+    return [op for pr in pairs for op in pr][: 2 * max_pairs]
 
 
 def program_for(skill: dict) -> list[dict]:
