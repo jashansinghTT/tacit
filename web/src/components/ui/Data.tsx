@@ -23,11 +23,11 @@ const toneBg: Record<Tone, string> = {
   violet: 'bg-data-right',
 }
 export const toneHex: Record<Tone, string> = {
-  neutral: '#a3a9b2',
+  neutral: '#a3a3a3',
   ion: '#f4f4f5',
-  ok: '#3ddc97',
-  warn: '#ffb547',
-  fault: '#ff5d5d',
+  ok: '#8fd6ae',
+  warn: '#e6c27e',
+  fault: '#ec8a8a',
   violet: '#b6b6c9',
 }
 
@@ -130,7 +130,7 @@ export function ScoreRing({ value, size = 120, stroke = 8, tone, label, sub, cla
           strokeLinecap="round"
           strokeDasharray={c}
           strokeDashoffset={c * (1 - v)}
-          style={{ transition: 'stroke-dashoffset 400ms cubic-bezier(0.16,1,0.3,1), stroke 300ms', filter: `drop-shadow(0 0 6px ${toneHex[t]}80)` }}
+          style={{ transition: 'stroke-dashoffset 400ms cubic-bezier(0.16,1,0.3,1), stroke 300ms' }}
         />
       </svg>
       <div className="absolute inset-0 grid place-items-center text-center">
