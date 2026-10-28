@@ -37,20 +37,18 @@ async function downloadPng(url: string, name: string) {
 function Certificate({ url, title }: { url: string; title: string }) {
   const slug = `tacit-certificate-${title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')}`
   return (
-    <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }} className="mt-5" data-testid="certificate">
-      <div className="relative overflow-hidden rounded-xl p-px [background:linear-gradient(135deg,rgb(255_255_255/0.27),rgb(167_139_250/0.25)_40%,rgb(255_255_255/0.06)_70%,rgb(255_255_255/0.18))]">
-        <img src={url} alt={`Certificate for ${title}`} className="block w-full rounded-[11px] bg-ink-950" data-testid="certificate-image" />
-      </div>
-      <div className="mt-3 flex flex-wrap items-center gap-2">
+    <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }} className="mt-8" data-testid="certificate">
+      <img src={url} alt={`Certificate for ${title}`} className="block w-full rounded-lg bg-ink-950 ring-1 ring-line-strong" data-testid="certificate-image" />
+      <div className="mt-4 flex flex-wrap items-center gap-2">
         <a
           href={url}
           download={`${slug}.svg`}
-          className="inline-flex h-9 items-center gap-2 rounded-md bg-ion px-3.5 text-[13px] font-medium text-ion-ink shadow-[0_0_0_1px_rgb(255_255_255/0.27),0_8px_24px_-8px_rgb(255_255_255/0.27)] hover:bg-[#ffffff]"
+          className="inline-flex h-9 items-center gap-2 rounded-md bg-ion px-3.5 text-[13px] font-medium text-ion-ink transition-colors hover:bg-white"
           data-testid="certificate-download"
         >
           <Download className="size-4" /> Download certificate
         </a>
-        <Button size="sm" variant="secondary" onClick={() => void downloadPng(url, slug).catch(() => toast.error('Could not render the PNG'))}>
+        <Button size="sm" variant="outline" onClick={() => void downloadPng(url, slug).catch(() => toast.error('Could not render the PNG'))}>
           Save as PNG
         </Button>
         <a href={url} target="_blank" rel="noreferrer" className="inline-flex h-8 items-center gap-1.5 rounded-md px-3 text-[13px] text-fg-muted hover:bg-white/5 hover:text-fg">
@@ -105,35 +103,35 @@ export function QuizPanel({ onPassed }: { onPassed?: () => void }) {
   }
 
   return (
-    <section className="panel p-5 lg:p-6" data-testid="quiz" aria-labelledby="quiz-title">
-      <div className="flex flex-wrap items-start justify-between gap-4">
+    <section data-testid="quiz" aria-labelledby="quiz-title">
+      <div className="flex flex-wrap items-end justify-between gap-4 border-b border-line pb-6">
         <div>
           <div className="eyebrow">Last step</div>
-          <h2 id="quiz-title" className="mt-1.5 text-[22px] font-medium tracking-[-0.02em] text-fg">
+          <h2 id="quiz-title" className="mt-2 text-[26px] leading-tight font-medium tracking-[-0.025em] text-fg">
             Check what you learned
           </h2>
-          <p className="mt-1 max-w-xl text-[13px] text-fg-muted">
+          <p className="mt-2 max-w-xl text-[13.5px] text-fg-muted">
             {quiz.length ? `${quiz.length} questions from ${lesson.expert.name}'s lesson. Two out of three right earns the certificate.` : 'This lesson has no quiz. Finish it to get the certificate.'}
           </p>
         </div>
         {!result && quiz.length > 0 && (
-          <span className="telemetry rounded-full bg-white/[0.04] px-2.5 py-1 text-xs text-fg-muted shadow-[inset_0_0_0_1px_var(--color-line)]">
+          <span className="telemetry text-xs text-fg-subtle">
             {answered}/{quiz.length} answered
           </span>
         )}
       </div>
 
-      <ol className="mt-5 space-y-4">
+      <ol className="divide-y divide-line">
         {quiz.map((q, qi) => {
           const pick = answers[qi]
           return (
-            <li key={qi} className="rounded-lg bg-white/[0.02] p-4 shadow-[inset_0_0_0_1px_var(--color-line)]" data-testid={`quiz-q-${qi}`}>
+            <li key={qi} className="py-7" data-testid={`quiz-q-${qi}`}>
               <fieldset disabled={Boolean(result) || busy}>
-                <legend className="flex gap-2.5 text-[15px] leading-snug font-medium text-fg">
-                  <span className="telemetry text-ion">{String(qi + 1).padStart(2, '0')}</span>
+                <legend className="flex gap-3 text-[16px] leading-snug font-medium text-fg">
+                  <span className="telemetry pt-px text-[13px] text-fg-faint">{String(qi + 1).padStart(2, '0')}</span>
                   {q.q}
                 </legend>
-                <div className="mt-3 grid gap-1.5">
+                <div className="mt-4 grid gap-1 pl-8">
                   {q.choices.map((c, ci) => {
                     const chosen = pick === ci
                     const right = result && ci === q.answer
@@ -142,8 +140,8 @@ export function QuizPanel({ onPassed }: { onPassed?: () => void }) {
                       <label
                         key={ci}
                         className={cn(
-                          'flex cursor-pointer items-center gap-3 rounded-md px-3 py-2.5 text-[13.5px] transition-colors',
-                          right ? 'bg-ok/[0.1] text-fg shadow-[inset_0_0_0_1px_rgb(143_214_174/0.45)]' : wrong ? 'bg-fault/[0.08] text-fg shadow-[inset_0_0_0_1px_rgb(236_138_138/0.4)]' : chosen ? 'bg-ion/[0.08] text-fg shadow-[inset_0_0_0_1px_rgb(255_255_255/0.2)]' : 'text-fg-muted shadow-[inset_0_0_0_1px_var(--color-line)] hover:bg-white/[0.03] hover:text-fg',
+                          '-ml-3 flex cursor-pointer items-center gap-3 rounded-md px-3 py-2.5 text-[14px] transition-colors',
+                          right ? 'bg-ok-soft text-fg ring-1 ring-ok/40' : wrong ? 'bg-fault-soft text-fg ring-1 ring-fault/40' : chosen ? 'bg-white/[0.06] text-fg ring-1 ring-line-strong' : 'text-fg-muted hover:bg-white/[0.03] hover:text-fg',
                           result && 'cursor-default',
                         )}
                         data-testid={`quiz-q-${qi}-c-${ci}`}
@@ -164,7 +162,7 @@ export function QuizPanel({ onPassed }: { onPassed?: () => void }) {
                   })}
                 </div>
                 {result && q.explain && (
-                  <p className="mt-3 border-l-2 border-line-strong pl-3 text-[13px] leading-relaxed text-fg-subtle">{q.explain}</p>
+                  <p className="mt-4 ml-8 border-l border-line-strong pl-3 text-[13px] leading-relaxed text-fg-subtle">{q.explain}</p>
                 )}
               </fieldset>
             </li>
@@ -173,17 +171,17 @@ export function QuizPanel({ onPassed }: { onPassed?: () => void }) {
       </ol>
 
       {!result ? (
-        <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line pt-6">
           <Button variant="ghost" size="sm" onClick={() => goStep(lesson.steps.length)}>
             Back to the steps
           </Button>
-          <Button variant="primary" size="lg" icon={<Award className="size-4" />} disabled={!ready} loading={busy} onClick={submit} data-testid="quiz-submit">
+          <Button variant="primary" size="md" icon={<Award className="size-4" />} disabled={!ready} loading={busy} onClick={submit} data-testid="quiz-submit">
             {quiz.length ? 'Submit answers' : 'Finish the lesson'}
           </Button>
         </div>
       ) : (
-        <div className="mt-6 border-t border-line pt-5" data-testid="quiz-result" data-passed={result.passed}>
-          <div className="flex flex-wrap items-center gap-5">
+        <div className="border-t border-line pt-8" data-testid="quiz-result" data-passed={result.passed}>
+          <div className="flex flex-wrap items-center gap-6">
             <ScoreRing value={result.score} size={96} stroke={7} sub="quiz" label="Quiz score" />
             <div className="min-w-0 flex-1">
               <div className="flex items-center gap-2">
@@ -197,7 +195,7 @@ export function QuizPanel({ onPassed }: { onPassed?: () => void }) {
               </p>
             </div>
             {!result.passed && (
-              <Button variant="secondary" icon={<RotateCcw className="size-4" />} onClick={retry} data-testid="quiz-retry">
+              <Button variant="outline" icon={<RotateCcw className="size-4" />} onClick={retry} data-testid="quiz-retry">
                 Try again
               </Button>
             )}

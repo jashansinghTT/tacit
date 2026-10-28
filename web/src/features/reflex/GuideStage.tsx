@@ -34,11 +34,11 @@ function FingerBars({ track, timeRef }: { track: FingerTrack | undefined; timeRe
       {FINGER_LABELS.map((l, i) => (
         <div key={l} className="grid grid-cols-[40px_minmax(0,1fr)_22px] items-center gap-2">
           <span className="text-[10.5px] text-fg-subtle">{l}</span>
-          <span className="relative h-1.5 overflow-hidden rounded-full bg-white/[0.07]">
+          <span className="relative h-1 overflow-hidden rounded-full bg-white/[0.08]">
             <span
               ref={(r) => void (bars.current[i] = r)}
               className="absolute inset-0 origin-left rounded-full"
-              style={{ background: FINGER_COLORS[i], boxShadow: `0 0 8px ${FINGER_COLORS[i]}`, transform: 'scaleX(0.03)' }}
+              style={{ background: FINGER_COLORS[i], transform: 'scaleX(0.03)' }}
             />
           </span>
           <span ref={(r) => void (nums.current[i] = r)} className="telemetry text-right text-[10px] text-fg-muted">
@@ -87,12 +87,12 @@ function FingerChart({ track, t0, t1, timeRef, onSeek }: { track: FingerTrack | 
       aria-label="Finger curl over this step"
     >
       {[0.25, 0.5, 0.75].map((g) => (
-        <line key={g} x1={0} x2={W} y1={H - 6 - g * (H - 12)} y2={H - 6 - g * (H - 12)} stroke="rgb(255 255 255 / 0.05)" vectorEffect="non-scaling-stroke" />
+        <line key={g} x1={0} x2={W} y1={H - 6 - g * (H - 12)} y2={H - 6 - g * (H - 12)} stroke="rgb(255 255 255 / 0.06)" strokeDasharray="2 4" vectorEffect="non-scaling-stroke" />
       ))}
       {paths.map((d, i) => (
-        <path key={i} d={d} fill="none" stroke={FINGER_COLORS[i]} strokeWidth={1.75} strokeLinejoin="round" vectorEffect="non-scaling-stroke" opacity={0.9} />
+        <path key={i} d={d} fill="none" stroke={FINGER_COLORS[i]} strokeWidth={1.5} strokeLinejoin="round" vectorEffect="non-scaling-stroke" opacity={0.85} />
       ))}
-      <line ref={head} y1={0} y2={H} stroke="#fff" strokeWidth={1.25} vectorEffect="non-scaling-stroke" opacity={0.85} />
+      <line ref={head} y1={0} y2={H} stroke="#fff" strokeWidth={1} vectorEffect="non-scaling-stroke" opacity={0.7} />
     </svg>
   )
 }
@@ -152,17 +152,17 @@ export function GuideStage() {
   return (
     <div className="flex flex-col gap-3" data-testid="guide-stage">
       <div className="grid gap-3 md:grid-cols-2">
-        <div className="relative aspect-[4/3] overflow-hidden rounded-lg shadow-[inset_0_0_0_1px_var(--color-line)]">
+        <div className="relative aspect-[4/3] overflow-hidden rounded-lg ring-1 ring-line">
           <StepVideo fit="fill" testId="guide-video" />
-          <span className="pointer-events-none absolute top-3 left-3 rounded-sm bg-ink-950/75 px-2 py-1 text-[11px] text-fg backdrop-blur">
+          <span className="pointer-events-none absolute top-3 left-3 rounded-sm bg-ink-950/70 px-2 py-1 text-[11px] text-fg-muted backdrop-blur">
             {name}'s {side} hand
           </span>
         </div>
-        <div className="flex aspect-[4/3] overflow-hidden rounded-lg bg-ink-950 shadow-[inset_0_0_0_1px_var(--color-line)]">
+        <div className="flex aspect-[4/3] overflow-hidden rounded-lg bg-ink-950 ring-1 ring-line">
           <div className="relative min-w-0 flex-1">
             {track.isLoading ? <Skeleton className="absolute inset-0 rounded-none" /> : <VirtualGlove track={track.data} timeRef={pb.timeRef} side={side} className="absolute inset-0" />}
             <div className="pointer-events-none absolute top-3 left-3 flex items-center gap-2">
-              <span className="rounded-sm bg-ink-950/75 px-2 py-1 text-[11px] text-fg backdrop-blur">Virtual glove · {side} hand</span>
+              <span className="rounded-sm bg-ink-950/70 px-2 py-1 text-[11px] text-fg-muted backdrop-blur">Virtual glove · {side} hand</span>
               {gloveUntil && (
                 <Badge tone="ok" dot pulse>
                   on your hand too
@@ -176,7 +176,7 @@ export function GuideStage() {
               </div>
             )}
           </div>
-          <div className="flex w-[132px] shrink-0 flex-col justify-center gap-3 border-l border-line bg-ink-900/70 px-3">
+          <div className="flex w-[132px] shrink-0 flex-col justify-center gap-3 border-l border-line px-3.5">
             <span className="eyebrow">Curl</span>
             <FingerBars track={track.data} timeRef={pb.timeRef} />
             <span className="telemetry text-[9.5px] text-fg-faint">0 open · 100 closed</span>
@@ -204,14 +204,11 @@ export function GuideStage() {
         <span className="ml-auto text-[11px] text-fg-subtle">Slow it down to feel each finger.</span>
       </div>
 
-      <section className="panel p-5" data-testid="reflex-panel">
-        <div className="flex flex-wrap items-start justify-between gap-4">
-          <div className="flex min-w-0 gap-3.5">
-            <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-ion-soft text-ion shadow-[inset_0_0_0_1px_rgb(255_255_255/0.16)]">
-              <Hand className="size-5" />
-            </span>
+      <section className="mt-6 border-t border-line pt-8" data-testid="reflex-panel">
+        <div className="flex flex-wrap items-start justify-between gap-x-8 gap-y-5">
+          <div className="flex min-w-0 flex-1 basis-[420px]">
             <div className="min-w-0">
-              <h3 className="flex flex-wrap items-center gap-2 text-[15px] font-medium text-fg">
+              <h3 className="flex flex-wrap items-center gap-2.5 text-[20px] font-medium tracking-[-0.02em] text-fg">
                 Guide my hand
                 {status.isLoading ? (
                   <Badge tone="neutral">checking for a glove…</Badge>
@@ -225,10 +222,10 @@ export function GuideStage() {
                   </Badge>
                 )}
               </h3>
-              <p className="mt-1 max-w-2xl text-[13px] leading-relaxed text-fg-muted" data-testid="reflex-explainer">
+              <p className="mt-2 max-w-2xl text-[13.5px] leading-relaxed text-fg-muted" data-testid="reflex-explainer">
                 Feel the expert's grip: Reflex is a five-finger exoskeleton glove that moves your fingers through {name}'s motion for this step.
               </p>
-              <p className="mt-1 text-xs text-fg-subtle">
+              <p className="mt-1.5 text-xs text-fg-subtle">
                 {connected
                   ? `Reflex backend at ${status.data?.url}. Put the glove on, then start.`
                   : `No Reflex backend answered at ${status.data?.url ?? 'its address'}, so the virtual glove plays the same motion in sync with the video.`}
@@ -248,7 +245,7 @@ export function GuideStage() {
             <a
               href={learnApi.reflexFileUrl(lesson.skill_id, step.index)}
               download
-              className="inline-flex h-10 items-center gap-2 rounded-md bg-ink-700 px-4 text-sm font-medium text-fg shadow-[0_0_0_1px_var(--color-line-strong),inset_0_1px_0_rgb(255_255_255/0.06)] hover:bg-ink-600"
+              className="inline-flex h-10 items-center gap-2 rounded-md px-4 text-sm font-medium text-fg ring-1 ring-line-strong transition-colors hover:bg-white/[0.04] hover:ring-line-bright"
               data-testid="reflex-download"
               title="A Reflex movement file (Python) with this step's poses"
             >
@@ -257,29 +254,29 @@ export function GuideStage() {
           </div>
         </div>
 
-        <div className="mt-5 grid gap-4 border-t border-line pt-4 lg:grid-cols-[minmax(0,1fr)_220px]">
+        <div className="mt-8 grid gap-x-10 gap-y-6 lg:grid-cols-[minmax(0,1fr)_220px]">
           <div className="min-w-0">
-            <div className="mb-1.5 flex flex-wrap items-center justify-between gap-2">
+            <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
               <span className="eyebrow">Finger curl, this step</span>
               <span className="flex flex-wrap items-center gap-3">
                 {FINGER_LABELS.map((l, i) => (
                   <span key={l} className="inline-flex items-center gap-1.5 text-[10.5px] text-fg-subtle">
-                    <span className="h-0.5 w-3 rounded-full" style={{ background: FINGER_COLORS[i] }} />
+                    <span className="h-px w-3" style={{ background: FINGER_COLORS[i] }} />
                     {l}
                   </span>
                 ))}
               </span>
             </div>
-            <div className="rounded-md bg-ink-900/60 px-1 shadow-[inset_0_0_0_1px_var(--color-line)]">
+            <div className="border-y border-line">
               {track.isLoading ? <Skeleton className="h-[120px]" /> : <FingerChart track={track.data} t0={step.t_start} t1={step.t_end} timeRef={pb.timeRef} onSeek={pb.seek} />}
             </div>
-            <div className="telemetry mt-1 flex justify-between text-[10px] text-fg-faint">
+            <div className="telemetry mt-1.5 flex justify-between text-[10px] text-fg-faint">
               <span>{fmtClock(step.t_start)}</span>
               <span>open 0 · closed 100</span>
               <span>{fmtClock(step.t_end)}</span>
             </div>
           </div>
-          <dl className="grid content-start gap-3 text-[13px]">
+          <dl className="grid content-start gap-5 text-[13px]">
             <div>
               <dt className="eyebrow">The grip</dt>
               <dd className="mt-1 text-fg-muted" data-testid="grip-summary">
