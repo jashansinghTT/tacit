@@ -59,10 +59,10 @@ function RobotSkillRow({ s, st, loading }: { s: SkillSummary; st: RobotStatus | 
     <li>
       <Link
         to={`/robot/${s.id}`}
-        className="group -mx-4 grid items-center gap-x-6 gap-y-3 rounded-lg px-4 py-5 transition-colors hover:bg-white/[0.025] focus-visible:bg-white/[0.03] lg:grid-cols-[128px_minmax(0,1.5fr)_minmax(0,1.2fr)_184px_150px_84px_16px]"
+        className="group -mx-4 grid items-center gap-x-6 gap-y-3 rounded-lg px-4 py-5 transition-colors hover:bg-white/[0.025] focus-visible:bg-white/[0.03] lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1.2fr)_150px_140px_72px_16px] xl:grid-cols-[128px_minmax(0,1.5fr)_minmax(0,1.2fr)_184px_150px_84px_16px]"
         data-testid={`robot-skill-${s.id}`}
       >
-        <div className="relative hidden aspect-video overflow-hidden rounded-md bg-ink-850 lg:block">
+        <div className="relative hidden aspect-video overflow-hidden rounded-md bg-ink-850 xl:block">
           {s.thumb ? <img src={s.thumb} alt="" loading="lazy" className="size-full object-cover opacity-80 transition-opacity group-hover:opacity-100" /> : null}
           {processing && (
             <div className="absolute inset-0 grid place-items-center bg-ink-950/50">
@@ -139,12 +139,20 @@ export default function RobotIndexPage() {
         <div className="border-l border-line pl-6">
           <Stat size="lg" label="Robot-ready" value={ready} unit={rates.length ? `of ${rates.length} evaluated` : undefined} hint="at least 80% over randomised trials" />
         </div>
-        <div className="flex items-start justify-between gap-3 border-l border-line pl-6">
-          <Stat size="lg" label="GR00T N1.7" value={<span className="font-sans tracking-[-0.03em]">{gr00t ? (gr00t.healthy ? 'Healthy' : 'Down') : '–'}</span>} tone={gr00t?.healthy ? 'neutral' : gr00t ? 'fault' : 'neutral'} hint="foundation-model baseline" />
-          <div className="flex items-center gap-2">
-            <StatusDot tone={gr00t?.healthy ? 'ok' : 'neutral'} />
-            <ChipTag chip={gr00tChip?.id ?? 3} />
-          </div>
+        <div className="border-l border-line pl-6">
+          <Stat
+            size="lg"
+            label="GR00T N1.7"
+            value={<span className="font-sans tracking-[-0.03em]">{gr00t ? (gr00t.healthy ? 'Healthy' : 'Down') : '–'}</span>}
+            tone={gr00t && !gr00t.healthy ? 'fault' : 'neutral'}
+            hint={
+              <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                <StatusDot tone={gr00t?.healthy ? 'ok' : 'neutral'} />
+                <ChipTag chip={gr00tChip?.id ?? 3} />
+                foundation-model baseline
+              </span>
+            }
+          />
         </div>
       </div>
       {skills.isError ? (
@@ -165,9 +173,9 @@ export default function RobotIndexPage() {
         </Panel>
       ) : (
         <div>
-          <div className="hidden grid-cols-[128px_minmax(0,1.5fr)_minmax(0,1.2fr)_184px_150px_84px_16px] gap-x-6 border-b border-line pb-3 lg:grid">
+          <div className="hidden grid-cols-[minmax(0,1.5fr)_minmax(0,1.2fr)_150px_140px_72px_16px] gap-x-6 border-b border-line pb-3 lg:grid xl:grid-cols-[128px_minmax(0,1.5fr)_minmax(0,1.2fr)_184px_150px_84px_16px]">
             {['', 'Skill', 'Program', 'Readiness', 'Success rate', 'Runs', ''].map((h, i) => (
-              <span key={i} className={cn('eyebrow', i === 5 && 'text-right')}>
+              <span key={i} className={cn('eyebrow', i === 0 && 'hidden xl:block', i === 5 && 'text-right')}>
                 {h}
               </span>
             ))}
