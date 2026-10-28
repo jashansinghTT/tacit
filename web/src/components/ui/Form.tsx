@@ -49,7 +49,7 @@ export function CheckRow({ checked, onChange, title, description, locked, tone =
       <span
         className={cn(
           'mt-0.5 grid size-[18px] shrink-0 place-items-center rounded-[4px] transition-colors peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-ion',
-          locked ? 'bg-fault-soft text-fault shadow-[inset_0_0_0_1px_rgb(236_138_138/0.4)]' : checked ? (tone === 'ion' ? 'bg-ion text-ion-ink' : 'bg-fault text-white') : 'shadow-[inset_0_0_0_1.5px_var(--color-line-bright)]',
+          locked ? 'bg-white/[0.04] text-fg-subtle shadow-[inset_0_0_0_1px_var(--color-line-strong)]' : checked ? (tone === 'ion' ? 'bg-ion text-ion-ink' : 'bg-fault text-white') : 'shadow-[inset_0_0_0_1.5px_var(--color-line-bright)]',
         )}
         aria-hidden
       >
