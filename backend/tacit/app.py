@@ -624,13 +624,13 @@ def _certificate(name: str, sk: dict, score: float) -> str:
     d.mkdir(parents=True, exist_ok=True)
     slug = new_id("cert")
     svg = f"""<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="800" viewBox="0 0 1200 800">
-<rect width="1200" height="800" fill="#07080b"/><rect x="24" y="24" width="1152" height="752" rx="20" fill="none" stroke="#2b3240"/>
-<text x="80" y="140" fill="#7cf5d4" font-family="Inter,Arial" font-size="22" letter-spacing="6">TACIT · SKILL CERTIFICATE</text>
-<text x="80" y="300" fill="#f2f4f8" font-family="Inter,Arial" font-size="64" font-weight="600">{_x(name)}</text>
-<text x="80" y="380" fill="#aab3c2" font-family="Inter,Arial" font-size="30">has learned</text>
-<text x="80" y="450" fill="#f2f4f8" font-family="Inter,Arial" font-size="44">{_x(sk.get('title', 'a skill'))}</text>
-<text x="80" y="520" fill="#aab3c2" font-family="Inter,Arial" font-size="26">taught by {_x((sk.get('expert') or {}).get('name', 'an expert'))} · quiz {round(score * 100)}%</text>
-<text x="80" y="700" fill="#6b7586" font-family="JetBrains Mono,monospace" font-size="20">{now()} · {slug}</text></svg>"""
+<rect width="1200" height="800" fill="#050505"/><rect x="24" y="24" width="1152" height="752" rx="20" fill="none" stroke="#2a2a2a"/>
+<text x="80" y="140" fill="#8c8c8c" font-family="Inter,Arial" font-size="22" letter-spacing="6">TACIT · SKILL CERTIFICATE</text>
+<text x="80" y="300" fill="#ededed" font-family="Inter,Arial" font-size="64" font-weight="600">{_x(name)}</text>
+<text x="80" y="380" fill="#a3a3a3" font-family="Inter,Arial" font-size="30">has learned</text>
+<text x="80" y="450" fill="#ededed" font-family="Inter,Arial" font-size="44">{_x(sk.get('title', 'a skill'))}</text>
+<text x="80" y="520" fill="#a3a3a3" font-family="Inter,Arial" font-size="26">taught by {_x((sk.get('expert') or {}).get('name', 'an expert'))} · quiz {round(score * 100)}%</text>
+<text x="80" y="700" fill="#737373" font-family="JetBrains Mono,monospace" font-size="20">{now()} · {slug}</text></svg>"""
     p = d / f"{slug}.svg"
     p.write_text(svg)
     return media_url(p)

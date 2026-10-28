@@ -116,7 +116,7 @@ export function Segmented<K extends string>({ items, value, onChange, label, cla
             {active && (
               <motion.span
                 layoutId={`${id}-seg`}
-                className="absolute inset-0 rounded-[5px] bg-ink-600 shadow-[inset_0_1px_0_rgb(255_255_255/0.06),0_0_0_1px_var(--color-line-strong)]"
+                className="absolute inset-0 rounded-[5px] bg-white/[0.08]"
                 transition={{ type: 'spring', stiffness: 500, damping: 40 }}
               />
             )}
