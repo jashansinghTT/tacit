@@ -2,7 +2,7 @@ import type { FingerTrack } from '@/lib/api/learn'
 
 export const FINGER_LABELS = ['Thumb', 'Index', 'Middle', 'Ring', 'Pinky'] as const
 /** One colour per finger, shared by the glove, the bars and the chart. */
-export const FINGER_COLORS = ['#f4f4f5', '#b6b6c9', '#a7d7c2', '#e7d3a1', '#ff7ab6'] as const
+export const FINGER_COLORS = ['#f4f4f5', '#b6b6c9', '#a7d7c2', '#e7d3a1', '#e3b3c4'] as const
 
 /** The five curls (0 open .. 1 closed) at time t, linearly interpolated between track rows. */
 export function curlsAt(track: FingerTrack | undefined, t: number, out: number[] = [0, 0, 0, 0, 0]): number[] {

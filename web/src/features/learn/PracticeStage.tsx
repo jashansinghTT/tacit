@@ -67,18 +67,18 @@ export function PracticeStage() {
 
   return (
     <div className="flex flex-col gap-3" data-testid="practice-stage" data-state={p.state}>
-      <div className="relative aspect-video overflow-hidden rounded-lg bg-ink-950 shadow-[inset_0_0_0_1px_var(--color-line)]">
+      <div className="relative aspect-video overflow-hidden rounded-lg bg-ink-950 ring-1 ring-line">
         <video ref={video} muted playsInline autoPlay className={cn('absolute inset-0 size-full -scale-x-100 object-cover transition-opacity duration-500', p.stream ? 'opacity-100' : 'opacity-0')} data-testid="practice-camera" />
         {p.stream && <HandsCanvas hands={p.hands} />}
 
         {!p.stream && (
-          <div className="absolute inset-0 grid place-items-center dot-bg">
+          <div className="absolute inset-0 grid place-items-center">
             <div className="max-w-md px-6 text-center">
-              <div className="mx-auto mb-4 grid size-14 place-items-center rounded-2xl bg-ion-soft text-ion shadow-[inset_0_0_0_1px_rgb(255_255_255/0.16),0_0_40px_-8px_rgb(255_255_255/0.27)]">
-                {p.state === 'error' ? <CameraOff className="size-6" /> : <Camera className="size-6" />}
+              <div className="mx-auto mb-5 grid size-12 place-items-center rounded-full text-fg-muted ring-1 ring-line-strong">
+                {p.state === 'error' ? <CameraOff className="size-5" /> : <Camera className="size-5" />}
               </div>
-              <h3 className="text-lg font-medium text-fg">Practise step {step.index} on camera</h3>
-              <p className="mt-2 text-[13px] leading-relaxed text-fg-muted">
+              <h3 className="text-xl font-medium tracking-[-0.02em] text-fg">Practise step {step.index} on camera</h3>
+              <p className="mt-2 text-[13.5px] leading-relaxed text-fg-muted">
                 Do the step in front of your camera. Tacit tracks your hands, lines your motion up with {name}'s, and gives you one thing to fix at a time.
               </p>
               {p.error && (
@@ -86,10 +86,10 @@ export function PracticeStage() {
                   {p.error}
                 </p>
               )}
-              <Button variant="primary" size="lg" className="mt-5" icon={<Camera className="size-4" />} loading={p.state === 'starting'} onClick={p.start} data-testid="practice-start">
+              <Button variant="primary" size="md" className="mt-6" icon={<Camera className="size-4" />} loading={p.state === 'starting'} onClick={p.start} data-testid="practice-start">
                 Start camera
               </Button>
-              <p className="mt-3 flex items-center justify-center gap-1.5 text-[11px] text-fg-subtle">
+              <p className="mt-4 flex items-center justify-center gap-1.5 text-[11px] text-fg-faint">
                 <Lock className="size-3" /> Frames are analysed on this box and not stored.
               </p>
             </div>
@@ -99,14 +99,14 @@ export function PracticeStage() {
         {p.stream && (
           <>
             <div className="pointer-events-none absolute top-3 left-3 flex items-center gap-2">
-              <Badge tone={live ? 'fault' : 'neutral'} dot pulse={live} className="bg-ink-950/75 backdrop-blur">
+              <Badge tone={live ? 'fault' : 'neutral'} dot pulse={live} className="bg-ink-950/70 backdrop-blur">
                 {live ? 'Live' : 'Connecting'}
               </Badge>
-              {p.latency != null && <span className="telemetry rounded-sm bg-ink-950/75 px-1.5 py-0.5 text-[10px] text-fg-muted">{fmtMs(p.latency)} per frame</span>}
+              {p.latency != null && <span className="telemetry rounded-sm bg-ink-950/70 px-1.5 py-0.5 text-[10px] text-fg-muted backdrop-blur">{fmtMs(p.latency)} per frame</span>}
             </div>
-            <div className="absolute top-3 right-3 w-[30%] min-w-[180px] overflow-hidden rounded-md shadow-[0_0_0_1px_var(--color-line-strong),0_16px_32px_-12px_rgb(0_0_0/0.8)]">
+            <div className="absolute top-3 right-3 w-[30%] min-w-[180px] overflow-hidden rounded-md ring-1 ring-line-strong">
               <StepVideo testId="practice-expert" className="w-full" />
-              <span className="pointer-events-none absolute bottom-1.5 left-1.5 rounded-sm bg-ink-950/80 px-1.5 py-0.5 text-[10px] text-fg-muted">
+              <span className="pointer-events-none absolute bottom-1.5 left-1.5 rounded-sm bg-ink-950/70 px-1.5 py-0.5 text-[10px] text-fg-muted backdrop-blur">
                 {name} · step {step.index}
               </span>
             </div>
@@ -120,7 +120,7 @@ export function PracticeStage() {
                   transition={{ duration: 0.25 }}
                   className="absolute inset-x-0 bottom-0 flex justify-center p-4"
                 >
-                  <div className="flex max-w-xl items-center gap-3 rounded-xl bg-ink-950/85 px-4 py-3 shadow-[0_0_0_1px_rgb(230_194_126/0.35)] backdrop-blur-md" role="status" aria-live="polite" data-testid="practice-hint">
+                  <div className="flex max-w-xl items-center gap-3 rounded-lg bg-ink-950/80 px-4 py-3 ring-1 ring-line-strong backdrop-blur-md" role="status" aria-live="polite" data-testid="practice-hint">
                     <Lightbulb className="size-5 shrink-0 text-warn" />
                     <span className="text-[15px] leading-snug text-fg">{p.hint}</span>
                   </div>
@@ -134,10 +134,10 @@ export function PracticeStage() {
                   initial={{ opacity: 0, scale: 0.96 }}
                   animate={{ opacity: 1, scale: 1 }}
                   exit={{ opacity: 0 }}
-                  className="absolute inset-0 grid place-items-center bg-ok/[0.08]"
+                  className="absolute inset-0 grid place-items-center bg-ink-950/30"
                   data-testid="step-done-banner"
                 >
-                  <div className="flex items-center gap-3 rounded-2xl bg-ink-950/85 px-5 py-4 shadow-[0_0_0_1px_rgb(143_214_174/0.5),0_0_60px_-10px_rgb(143_214_174/0.6)] backdrop-blur">
+                  <div className="flex items-center gap-3 rounded-xl bg-ink-950/85 px-5 py-4 ring-1 ring-ok/40 backdrop-blur">
                     <span className="grid size-10 place-items-center rounded-full bg-ok text-ink-950">
                       <Check className="size-5" strokeWidth={3} />
                     </span>
@@ -153,7 +153,7 @@ export function PracticeStage() {
         )}
       </div>
 
-      <div className="panel grid gap-5 p-4 md:grid-cols-[auto_minmax(0,1fr)]" data-testid="practice-hud">
+      <div className="mt-2 grid gap-x-8 gap-y-6 md:grid-cols-[auto_minmax(0,1fr)]" data-testid="practice-hud">
         <div className="flex items-center justify-center" data-testid="score-ring">
           <ScoreRing value={score} size={112} stroke={8} sub="match" label="Live match score" />
         </div>
@@ -164,7 +164,7 @@ export function PracticeStage() {
               <span className="telemetry text-fg-subtle">{Math.round(phase * 100)}%</span>
             </div>
             <div className="relative" data-testid="phase-bar">
-              <Meter value={phase} tone="ion" height={6} label="Phase through the step" />
+              <Meter value={phase} tone="ion" height={4} label="Phase through the step" />
               <span className="absolute top-1/2 h-3 w-px -translate-y-1/2 bg-fg-subtle" style={{ left: '85%' }} title="The step counts as done past here with a good match" />
             </div>
           </div>
@@ -224,8 +224,8 @@ function ScoreHistory() {
   const goStep = useLesson((s) => s.goStep)
   const tried = lesson.steps.filter((s) => practice[s.index]?.scores.length)
   return (
-    <div className="border-t border-line pt-4 md:col-span-2" data-testid="score-history">
-      <div className="eyebrow mb-2.5">Score history</div>
+    <div className="border-t border-line pt-5 md:col-span-2" data-testid="score-history">
+      <div className="eyebrow mb-3">Score history</div>
       {tried.length === 0 ? (
         <p className="text-xs text-fg-subtle">Scores for each step you practise show up here.</p>
       ) : (
@@ -237,7 +237,7 @@ function ScoreHistory() {
               <li key={s.id}>
                 <button
                   onClick={() => goStep(s.index)}
-                  className={cn('flex w-full items-center gap-3 rounded-md px-2 py-1.5 text-left transition-colors hover:bg-white/[0.04]', s.index === step.index && 'bg-white/[0.03]')}
+                  className={cn('-mx-2 flex w-[calc(100%+1rem)] items-center gap-3 rounded-md px-2 py-1.5 text-left transition-colors hover:bg-white/[0.04]', s.index === step.index && 'bg-white/[0.04]')}
                   data-testid={`history-step-${s.index}`}
                 >
                   <span className={cn('telemetry grid size-5 shrink-0 place-items-center rounded-[4px] text-[10px]', r.done != null ? 'bg-ok text-ink-950' : 'bg-white/[0.06] text-fg-muted')}>

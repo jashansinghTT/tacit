@@ -165,7 +165,7 @@ export function WatchStage() {
 
   return (
     <div className="flex flex-col gap-3" data-testid="watch-stage">
-      <div className="relative overflow-hidden rounded-lg shadow-[inset_0_0_0_1px_var(--color-line)]">
+      <div className="relative overflow-hidden rounded-lg ring-1 ring-line">
         {view === 'video' ? (
           <StepVideoWithChrome layers={layers} />
         ) : (
@@ -175,7 +175,7 @@ export function WatchStage() {
             ) : (
               <Skeleton className="absolute inset-0 rounded-none" />
             )}
-            <span className="telemetry pointer-events-none absolute top-3 left-3 rounded-sm bg-ink-950/75 px-2 py-1 text-[10px] text-fg-muted">digital twin · drag to orbit</span>
+            <span className="telemetry pointer-events-none absolute top-3 left-3 rounded-sm bg-ink-950/70 px-2 py-1 text-[10px] text-fg-muted backdrop-blur">digital twin · drag to orbit</span>
             <MusicCredit className="absolute top-3 right-3" />
             <Captions />
           </div>
@@ -187,7 +187,7 @@ export function WatchStage() {
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0 }}
               onClick={() => narration.resume()}
-              className="absolute top-3 left-1/2 z-10 inline-flex -translate-x-1/2 items-center gap-2 rounded-full bg-ion px-3.5 py-1.5 text-xs font-medium text-ion-ink shadow-[0_8px_24px_-8px_rgb(255_255_255/0.32)]"
+              className="absolute top-3 left-1/2 z-10 inline-flex -translate-x-1/2 items-center gap-2 rounded-full bg-ion px-3.5 py-1.5 text-xs font-medium text-ion-ink"
               data-testid="narration-unblock"
             >
               <Volume2 className="size-3.5" /> Play the narration
@@ -198,7 +198,7 @@ export function WatchStage() {
               initial={{ opacity: 0, y: 8 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: 4 }}
-              className="absolute right-3 bottom-3 z-10 flex items-center gap-1 rounded-full bg-ink-950/85 p-1 pl-3 text-xs text-fg-muted shadow-[0_0_0_1px_var(--color-line-strong)] backdrop-blur"
+              className="absolute right-3 bottom-3 z-10 flex items-center gap-1 rounded-full bg-ink-950/80 p-1 pl-3 text-xs text-fg-muted ring-1 ring-line-strong backdrop-blur"
               data-testid="auto-advance"
             >
               <span>
@@ -229,10 +229,10 @@ export function WatchStage() {
               pb.seek(t0 + ((e.clientX - r.left) / r.width) * (t1 - t0))
             }}
           >
-            <span className="absolute inset-x-0 top-1/2 h-1 -translate-y-1/2 rounded-full bg-white/[0.08]" />
-            <span className="absolute top-1/2 left-0 h-1 -translate-y-1/2 rounded-full bg-ion" style={{ width: `${(local / Math.max(0.01, t1 - t0)) * 100}%` }} />
+            <span className="absolute inset-x-0 top-1/2 h-[3px] -translate-y-1/2 rounded-full bg-white/[0.09]" />
+            <span className="absolute top-1/2 left-0 h-[3px] -translate-y-1/2 rounded-full bg-fg" style={{ width: `${(local / Math.max(0.01, t1 - t0)) * 100}%` }} />
             <span
-              className="absolute top-1/2 size-3 -translate-x-1/2 -translate-y-1/2 rounded-full bg-white shadow-[0_0_0_3px_rgb(255_255_255/0.14)] transition-transform group-hover:scale-110"
+              className="absolute top-1/2 size-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-white transition-transform group-hover:scale-125"
               style={{ left: `${(local / Math.max(0.01, t1 - t0)) * 100}%` }}
             />
           </button>
@@ -261,10 +261,10 @@ export function WatchStage() {
         />
       </div>
 
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-line pt-3">
+      <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
         <div className="flex items-center gap-1">
           <IconButton label={narrate ? 'Mute narration' : 'Turn narration on'} onClick={() => setNarrate(!narrate)} size="xs" data-testid="narration-toggle">
-            {narrate ? <Volume2 className={cn('size-4', speaking && 'text-ion')} /> : <VolumeX className="size-4" />}
+            {narrate ? <Volume2 className={cn('size-4', speaking && 'text-fg')} /> : <VolumeX className="size-4" />}
           </IconButton>
           <IconButton
             label="Replay narration"
@@ -302,8 +302,8 @@ function StepVideoWithChrome({ layers }: { layers: OverlayLayers }) {
     <StepVideo layers={layers}>
       <MusicCredit className="absolute top-3 right-3" />
       <div className="pointer-events-none absolute top-3 left-3 flex items-center gap-2">
-        <span className="rounded-sm bg-ink-950/75 px-2 py-1 text-[11px] text-fg backdrop-blur">
-          <span className="telemetry mr-1.5 text-ion">
+        <span className="rounded-sm bg-ink-950/70 px-2 py-1 text-[11px] text-fg-muted backdrop-blur">
+          <span className="telemetry mr-1.5 text-fg">
             {String(step.index).padStart(2, '0')}/{String(stepCount).padStart(2, '0')}
           </span>
           {lesson.expert.name.split(' ')[0]}, looping this step

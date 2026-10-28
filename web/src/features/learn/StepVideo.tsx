@@ -55,11 +55,11 @@ export function StepVideo({
           aria-label={`${lesson.expert.name} performing step ${step.index}: ${step.title}`}
         />
       ) : (
-        <div className="absolute inset-0 grid place-items-center grid-bg">
+        <div className="absolute inset-0 grid place-items-center">
           {step.keyframe ? (
             <img src={step.keyframe} alt="" className="absolute inset-0 size-full object-contain opacity-80" />
           ) : null}
-          <span className="relative flex items-center gap-1.5 rounded-sm bg-ink-900/85 px-2 py-1 text-[11px] text-fg-subtle">
+          <span className="relative flex items-center gap-1.5 rounded-sm bg-ink-950/80 px-2 py-1 text-[11px] text-fg-subtle backdrop-blur">
             <VideoOff className="size-3.5" /> Video unavailable; motion overlay only
           </span>
         </div>

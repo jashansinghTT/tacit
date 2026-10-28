@@ -47,17 +47,17 @@ function Answer({ turn, onReplay, onRetry, onSource }: { turn: Turn; onReplay: (
         <div className="mb-1 flex items-center gap-2 text-[11px] text-fg-subtle">
           <span className="font-medium text-fg-muted">Tutor</span>
           <span>from {first}'s skill</span>
-          <Badge tone="violet" className="h-4 px-1.5 text-[9.5px]">
+          <Badge tone="neutral" className="h-4 px-1.5 text-[9.5px]">
             AI
           </Badge>
           {turn.speaking !== null && (
-            <span className="ml-auto inline-flex items-center gap-1 text-ion" data-testid="tutor-speaking">
+            <span className="ml-auto inline-flex items-center gap-1 text-fg" data-testid="tutor-speaking">
               <Volume2 className="size-3 animate-pulse" /> speaking
             </span>
           )}
         </div>
         {turn.status === 'error' ? (
-          <div className="flex items-start gap-2 rounded-lg bg-fault-soft px-3 py-2 text-[13px] text-fault" role="alert" data-testid="tutor-error">
+          <div className="flex items-start gap-2 rounded-md bg-fault-soft px-3 py-2 text-[13px] text-fault" role="alert" data-testid="tutor-error">
             <AlertTriangle className="mt-0.5 size-3.5 shrink-0" />
             <span className="min-w-0 flex-1">{turn.error ?? 'The tutor did not answer.'}</span>
             {turn.question && (
@@ -69,11 +69,11 @@ function Answer({ turn, onReplay, onRetry, onSource }: { turn: Turn; onReplay: (
         ) : (
           <p className="text-[14px] leading-relaxed text-fg-muted" data-testid="tutor-answer-text">
             {sentences.map((s, i) => (
-              <span key={i} className={cn('transition-colors', turn.speaking === i ? 'text-fg underline decoration-ion/60 decoration-2 underline-offset-4' : turn.speaking !== null ? 'text-fg-subtle' : 'text-fg')}>
+              <span key={i} className={cn('transition-colors', turn.speaking === i ? 'text-fg underline decoration-white/40 decoration-1 underline-offset-4' : turn.speaking !== null ? 'text-fg-subtle' : 'text-fg')}>
                 {s}
               </span>
             ))}
-            {turn.status === 'streaming' && <span className="ml-0.5 inline-block h-4 w-1.5 translate-y-0.5 animate-pulse rounded-[1px] bg-ion" aria-hidden />}
+            {turn.status === 'streaming' && <span className="ml-0.5 inline-block h-4 w-1 translate-y-0.5 animate-pulse rounded-[1px] bg-fg" aria-hidden />}
             {turn.status === 'streaming' && !turn.answer && <span className="text-fg-subtle">{turn.transcribing ? 'Listening to your question…' : 'Thinking…'}</span>}
           </p>
         )}
@@ -87,7 +87,7 @@ function Answer({ turn, onReplay, onRetry, onSource }: { turn: Turn; onReplay: (
             {turn.sources.map((s) => {
               const n = Number(s.replace(/\D/g, ''))
               return (
-                <button key={s} onClick={() => onSource(n)} className="telemetry rounded-sm bg-ion-soft px-1.5 py-0.5 text-[10px] text-ion hover:bg-ion/20">
+                <button key={s} onClick={() => onSource(n)} className="telemetry rounded-sm px-1.5 py-0.5 text-[10px] text-fg-muted ring-1 ring-line-strong hover:text-fg hover:ring-line-bright">
                   step {n}
                 </button>
               )
@@ -122,7 +122,7 @@ function Question({ turn }: { turn: Turn }) {
   const waiting = (useSpeechQueue().listen ?? 0) > 0
   return (
     <div className="flex justify-end" data-testid="tutor-question">
-      <div className="max-w-[85%] rounded-xl rounded-br-sm bg-ink-600 px-3 py-2 text-[13.5px] leading-snug text-fg shadow-[inset_0_0_0_1px_var(--color-line-strong)]">
+      <div className="max-w-[85%] rounded-xl rounded-br-sm bg-white/[0.07] px-3.5 py-2 text-[13.5px] leading-snug text-fg">
         {turn.voice && (
           <span className="mb-0.5 flex items-center gap-1 text-[10.5px] text-fg-subtle">
             <Mic className="size-3" /> {turn.transcribing ? (waiting ? 'waiting for the voice chip…' : 'transcribing on chip 1…') : 'you said'}
@@ -186,13 +186,13 @@ export function AskExpert({ className }: { className?: string }) {
   }
 
   return (
-    <section className={cn('panel flex min-h-0 flex-col', className)} aria-labelledby="ask-title" data-testid="ask-expert">
-      <header className="flex items-start justify-between gap-3 border-b border-line px-4 py-3">
+    <section className={cn('flex min-h-0 flex-col', className)} aria-labelledby="ask-title" data-testid="ask-expert">
+      <header className="flex items-start justify-between gap-3 border-b border-line pb-4">
         <div className="min-w-0">
-          <h2 id="ask-title" className="text-[14px] font-medium text-fg">
+          <h2 id="ask-title" className="text-[15px] font-medium tracking-[-0.01em] text-fg">
             Ask the expert
           </h2>
-          <p className="mt-0.5 text-[11.5px] leading-snug text-fg-subtle">Answers come from {first}'s recording and answers, written by gpt-oss-20b on chip 2 and spoken by S2 Pro.</p>
+          <p className="mt-1 text-[11.5px] leading-snug text-fg-subtle">Answers come from {first}'s recording and answers, written by gpt-oss-20b on chip 2 and spoken by S2 Pro.</p>
         </div>
         <label className="flex shrink-0 items-center gap-1.5" title="Answer language">
           <Languages className="size-3.5 text-fg-subtle" aria-hidden />
@@ -207,11 +207,11 @@ export function AskExpert({ className }: { className?: string }) {
         </label>
       </header>
 
-      <div ref={scroller} className="min-h-[220px] flex-1 space-y-4 overflow-y-auto px-4 py-4" aria-live="polite" data-testid="tutor-log">
+      <div ref={scroller} className="min-h-[220px] flex-1 space-y-5 overflow-y-auto py-5" aria-live="polite" data-testid="tutor-log">
         {tutor.turns.length === 0 ? (
-          <div className="flex h-full flex-col justify-end gap-3">
-            <div className="flex items-center gap-2.5">
-              <Avatar name={lesson.expert.name} size={32} />
+          <div className="flex h-full flex-col justify-end gap-4">
+            <div className="flex items-center gap-3">
+              <Avatar name={lesson.expert.name} size={28} />
               <p className="text-[13px] leading-snug text-fg-muted">
                 Stuck on a step? Ask why {first} does it this way, by voice or by typing.
               </p>
@@ -222,7 +222,7 @@ export function AskExpert({ className }: { className?: string }) {
                   key={s}
                   disabled={tutor.busy}
                   onClick={() => void tutor.ask({ question: s }, lang)}
-                  className="rounded-full bg-white/[0.03] px-3 py-1.5 text-left text-[12.5px] text-fg-muted shadow-[inset_0_0_0_1px_var(--color-line-strong)] transition-colors hover:bg-white/[0.06] hover:text-fg"
+                  className="rounded-full px-3 py-1.5 text-left text-[12.5px] text-fg-muted ring-1 ring-line-strong transition-colors hover:bg-white/[0.04] hover:text-fg hover:ring-line-bright"
                   data-testid="tutor-suggestion"
                 >
                   {s}
@@ -240,7 +240,7 @@ export function AskExpert({ className }: { className?: string }) {
         )}
       </div>
 
-      <div className="border-t border-line p-3">
+      <div className="pt-1">
         <AnimatePresence>
           {recording && (
             <motion.div
@@ -249,7 +249,7 @@ export function AskExpert({ className }: { className?: string }) {
               exit={{ height: 0, opacity: 0 }}
               className="overflow-hidden"
             >
-              <div className="mb-2 flex items-center gap-3 rounded-lg bg-fault/[0.08] px-3 py-2 shadow-[inset_0_0_0_1px_rgb(236_138_138/0.25)]" data-testid="tutor-recording">
+              <div className="mb-2 flex items-center gap-3 rounded-md bg-fault-soft px-3 py-2" data-testid="tutor-recording">
                 <span className="size-2 animate-pulse rounded-full bg-fault" aria-hidden />
                 <span className="text-xs text-fg">Listening. Stop when you are done, or just pause.</span>
                 <LevelMeter level={mic.level} active className="ml-auto h-5" bars={14} />
@@ -269,7 +269,7 @@ export function AskExpert({ className }: { className?: string }) {
             data-testid="tutor-mic"
             className={cn(
               'relative grid size-10 shrink-0 place-items-center rounded-full transition-all disabled:opacity-40',
-              recording ? 'bg-fault text-white shadow-[0_0_0_4px_rgb(236_138_138/0.2),0_0_20px_rgb(236_138_138/0.45)]' : 'bg-ion-soft text-ion shadow-[inset_0_0_0_1px_rgb(255_255_255/0.16)] hover:bg-ion/20',
+              recording ? 'bg-fault text-white ring-4 ring-fault/20' : 'text-fg-muted ring-1 ring-line-strong hover:bg-white/[0.05] hover:text-fg hover:ring-line-bright',
             )}
           >
             {recording ? <Square className="size-3.5 fill-current" /> : <Mic className="size-4" />}
@@ -288,7 +288,7 @@ export function AskExpert({ className }: { className?: string }) {
               placeholder={`Ask ${first} a question…`}
               aria-label="Your question"
               data-testid="tutor-input"
-              className="block max-h-28 min-h-10 w-full resize-none rounded-xl bg-ink-900 py-2.5 pr-11 pl-3.5 text-[13.5px] text-fg placeholder:text-fg-faint shadow-[inset_0_0_0_1px_var(--color-line-strong)] outline-none focus:shadow-[inset_0_0_0_1px_var(--color-ion),0_0_0_3px_rgb(255_255_255/0.07)]"
+              className="block max-h-28 min-h-10 w-full resize-none rounded-xl bg-transparent py-2.5 pr-11 pl-3.5 text-[13.5px] text-fg ring-1 ring-line-strong outline-none placeholder:text-fg-faint focus:ring-line-bright"
             />
             <span className="absolute right-1.5 bottom-1.5">
               {tutor.busy ? (
