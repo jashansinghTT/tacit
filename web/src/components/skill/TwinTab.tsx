@@ -99,7 +99,7 @@ export function TwinTab({ skill, twin, tracks, pb, loading }: { skill: Skill; tw
                   >
                     <span className={cn('telemetry text-xs', on ? 'text-fg' : 'text-fg-faint')}>{String(s.index).padStart(2, '0')}</span>
                     <span className={cn('line-clamp-2 flex-1', on ? 'text-fg' : 'text-fg-muted')}>{s.title}</span>
-                    <span className="h-px w-14 overflow-hidden bg-line-strong">
+                    <span className="h-px w-14 overflow-hidden bg-line">
                       <span className="block h-full bg-fg" style={{ width: `${Math.max(0, Math.min(1, (pb.time - s.t_start) / (s.t_end - s.t_start))) * 100}%` }} />
                     </span>
                   </button>
