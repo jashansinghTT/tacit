@@ -37,8 +37,12 @@ const COLORS = {
   right: '#b6b6c9',
   gaze: '#e7d3a1',
   object: '#a7d7c2',
-  pose: 'rgba(236,238,241,0.45)',
+  pose: 'rgba(237,237,237,0.45)',
 }
+
+// A soft dark shadow (not a glow) keeps thin strokes legible on bright footage.
+const SHADOW = 'rgba(0,0,0,0.55)'
+const LABEL_BG = 'rgba(0,0,0,0.72)'
 
 function roundRect(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number) {
   ctx.beginPath()
@@ -78,7 +82,6 @@ export function drawOverlay(
   const X = (x: number) => fit.ox + x * fit.scale
   const Y = (y: number) => fit.oy + y * fit.scale
   const s = Math.max(0.6, Math.min(1.6, fit.scale * 1.4))
-  const t = opts.time ?? performance.now() / 1000
   ctx.save()
   ctx.lineJoin = 'round'
   ctx.lineCap = 'round'
@@ -116,14 +119,14 @@ export function drawOverlay(
       ctx.strokeStyle = color
       ctx.globalAlpha = hl ? 1 : 0.85
       ctx.lineWidth = (hl ? 2 : 1.25) * s
-      ctx.fillStyle = hl ? 'rgba(255,255,255,0.06)' : 'rgba(124,245,196,0.05)'
+      ctx.fillStyle = hl ? 'rgba(255,255,255,0.06)' : 'rgba(167,215,194,0.04)'
       ctx.fillRect(X(x1), Y(y1), X(x2) - X(x1), Y(y2) - Y(y1))
       corners(ctx, X(x1), Y(y1), X(x2), Y(y2), Math.min(12 * s, (X(x2) - X(x1)) / 3))
       const label = `${o.label} ${Math.round(o.score * 100)}`
       const w = ctx.measureText(label).width + 10 * s
       const h = 16 * s
       ctx.globalAlpha = 1
-      ctx.fillStyle = 'rgba(4,5,6,0.78)'
+      ctx.fillStyle = LABEL_BG
       roundRect(ctx, X(x1), Y(y1) - h - 3 * s, w, h, 3 * s)
       ctx.fill()
       ctx.fillStyle = color
@@ -132,7 +135,7 @@ export function drawOverlay(
     ctx.globalAlpha = 1
   }
 
-  // Gaze: head box, then a ray to the target with a pulsing reticle.
+  // Gaze: head box, then a ray to the target with a reticle.
   if (layers.gaze && f.gaze && f.head?.bbox) {
     const [hx1, hy1, hx2, hy2] = f.head.bbox
     const cx = X((hx1 + hx2) / 2)
@@ -145,23 +148,22 @@ export function drawOverlay(
     corners(ctx, X(hx1), Y(hy1), X(hx2), Y(hy2), 8 * s)
     ctx.globalAlpha = 1
     const grad = ctx.createLinearGradient(cx, cy, gx, gy)
-    grad.addColorStop(0, 'rgba(255,200,87,0.05)')
-    grad.addColorStop(1, 'rgba(255,200,87,0.95)')
+    grad.addColorStop(0, 'rgba(231,211,161,0.05)')
+    grad.addColorStop(1, 'rgba(231,211,161,0.95)')
     ctx.strokeStyle = grad
-    ctx.lineWidth = 2 * s
-    ctx.shadowColor = COLORS.gaze
-    ctx.shadowBlur = 10 * s
+    ctx.lineWidth = 1.75 * s
+    ctx.shadowColor = SHADOW
+    ctx.shadowBlur = 4 * s
     ctx.beginPath()
     ctx.moveTo(cx, cy)
     ctx.lineTo(gx, gy)
     ctx.stroke()
-    ctx.shadowBlur = 0
-    const pulse = 1 + 0.25 * Math.sin(t * 5)
     ctx.strokeStyle = COLORS.gaze
     ctx.lineWidth = 1.5 * s
     ctx.beginPath()
-    ctx.arc(gx, gy, 9 * s * pulse, 0, Math.PI * 2)
+    ctx.arc(gx, gy, 9 * s, 0, Math.PI * 2)
     ctx.stroke()
+    ctx.shadowBlur = 0
     ctx.fillStyle = COLORS.gaze
     ctx.beginPath()
     ctx.arc(gx, gy, 2.5 * s, 0, Math.PI * 2)
@@ -170,7 +172,7 @@ export function drawOverlay(
       ctx.font = `500 ${Math.round(11 * s)}px "Geist Mono Variable", ui-monospace, monospace`
       const label = `looking at ${f.gaze.target}`
       const w = ctx.measureText(label).width + 10 * s
-      ctx.fillStyle = 'rgba(4,5,6,0.78)'
+      ctx.fillStyle = LABEL_BG
       roundRect(ctx, gx + 12 * s, gy - 8 * s, w, 16 * s, 3 * s)
       ctx.fill()
       ctx.fillStyle = COLORS.gaze
@@ -178,16 +180,16 @@ export function drawOverlay(
     }
   }
 
-  // Hands: glowing skeletons, left cyan and right violet.
+  // Hands: skeletons, left white and right pale lavender.
   if (layers.hands && f.hands?.length) {
     for (const h of f.hands) {
       if (!h.lm2d || h.lm2d.length < 21) continue
       const color = h.side === 'left' ? COLORS.left : COLORS.right
       const pts = h.lm2d.map(([x, y]) => [X(x), Y(y)] as const)
       ctx.strokeStyle = color
-      ctx.shadowColor = color
-      ctx.shadowBlur = 12 * s
-      ctx.lineWidth = 2.5 * s
+      ctx.shadowColor = SHADOW
+      ctx.shadowBlur = 4 * s
+      ctx.lineWidth = 2 * s
       ctx.beginPath()
       for (const [a, b] of HAND_CONNECTIONS) {
         ctx.moveTo(pts[a][0], pts[a][1])
