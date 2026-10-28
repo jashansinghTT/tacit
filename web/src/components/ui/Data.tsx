@@ -233,7 +233,7 @@ export function Avatar({ name, src, size = 28, className }: { name: string; src?
       style={{ width: size, height: size, fontSize: size * 0.38, background: hue }}
       aria-hidden
     >
-      {src && !broken ? <img src={src} alt="" className="size-full object-cover" onError={() => setBroken(true)} /> : initials(name)}
+      {src && !broken ? <img src={src} alt="" className="size-full object-cover grayscale" onError={() => setBroken(true)} /> : initials(name)}
     </span>
   )
 }
