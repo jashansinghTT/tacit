@@ -79,9 +79,9 @@ export function JointTelemetry({ robot, pose }: { robot: SimRobot; pose: Mutable
                 0°
               </span>
             </div>
-            <div className="relative mt-1 h-1 overflow-hidden rounded-full bg-white/[0.06]">
+            <div className="relative mt-1.5 h-1 overflow-hidden rounded-full bg-white/[0.06]">
               <div className="absolute inset-y-0 left-1/2 w-px bg-white/15" />
-              <div ref={(e) => void (bars.current[i] = e)} className="absolute inset-y-0 left-1/2 w-1.5 -ml-[3px] rounded-full bg-ion shadow-[0_0_8px_rgb(255_255_255/0.32)]" />
+              <div ref={(e) => void (bars.current[i] = e)} className="absolute inset-y-0 left-1/2 w-1.5 -ml-[3px] rounded-full bg-fg" />
             </div>
           </div>
         ))}
@@ -94,8 +94,8 @@ export function JointTelemetry({ robot, pose }: { robot: SimRobot; pose: Mutable
               80 mm
             </span>
           </div>
-          <div className="mt-1 h-1 overflow-hidden rounded-full bg-white/[0.06]">
-            <div ref={grip} className="h-full rounded-full bg-data-right" style={{ width: '100%' }} />
+          <div className="mt-1.5 h-1 overflow-hidden rounded-full bg-white/[0.06]">
+            <div ref={grip} className="h-full rounded-full bg-fg-muted" style={{ width: '100%' }} />
           </div>
         </div>
         <div className="min-w-[150px]">
@@ -143,12 +143,12 @@ export function CameraFeed({ name, label, className }: { name: string; label: st
     })
   }, [name])
   return (
-    <figure ref={fig} className={cn('relative aspect-video overflow-hidden rounded-md bg-ink-950 shadow-[inset_0_0_0_1px_var(--color-line)]', className)} data-testid={`camera-${name}`} data-frames="0">
+    <figure ref={fig} className={cn('relative aspect-video overflow-hidden rounded-lg bg-ink-950 shadow-[0_0_0_1px_var(--color-line)]', className)} data-testid={`camera-${name}`} data-frames="0">
       <img ref={img} alt={`${label} camera`} className="absolute inset-0 size-full object-cover opacity-0 transition-opacity" />
-      <div ref={empty} className="absolute inset-0 grid place-items-center dot-bg text-[11px] text-fg-faint transition-opacity">
+      <div ref={empty} className="absolute inset-0 grid place-items-center text-[11px] text-fg-faint transition-opacity">
         no frames yet
       </div>
-      <figcaption className="absolute top-1.5 left-1.5 flex items-center gap-1.5 rounded-xs bg-ink-950/70 px-1.5 py-0.5 text-[10px] text-fg-muted backdrop-blur">
+      <figcaption className="telemetry absolute top-2 left-2 flex items-center gap-1.5 rounded-sm bg-ink-950/80 px-1.5 py-0.5 text-[10px] text-fg-muted backdrop-blur">
         <span className="size-1.5 rounded-full bg-data-gaze" aria-hidden />
         {label}
         <span ref={stamp} className="telemetry text-fg-faint" />
@@ -200,8 +200,8 @@ export function PlaybackBar({ pose }: { pose: MutableRefObject<Pose> }) {
         <RotateCcw className="size-3.5" />
       </button>
       <div className="relative h-7 flex-1">
-        <div className="absolute inset-x-0 top-1/2 h-1 -translate-y-1/2 overflow-hidden rounded-full bg-white/[0.07]">
-          <div ref={fill} className={cn('h-full rounded-full', live ? 'bg-ion/70' : 'bg-fg-muted')} style={{ width: '0%' }} />
+        <div className="absolute inset-x-0 top-1/2 h-0.5 -translate-y-1/2 overflow-hidden rounded-full bg-white/[0.08]">
+          <div ref={fill} className={cn('h-full rounded-full', live ? 'bg-fg' : 'bg-fg-muted')} style={{ width: '0%' }} />
         </div>
         <input
           ref={range}
@@ -221,8 +221,8 @@ export function PlaybackBar({ pose }: { pose: MutableRefObject<Pose> }) {
         />
       </div>
       {live ? (
-        <span className="flex items-center gap-1.5 text-[11px] font-medium text-ion">
-          <span className="size-1.5 animate-pulse-dot rounded-full bg-ion" aria-hidden />
+        <span className="telemetry flex items-center gap-1.5 text-[11px] font-medium text-fg">
+          <span className="size-1.5 animate-pulse-dot rounded-full bg-fg" aria-hidden />
           LIVE
         </span>
       ) : (
