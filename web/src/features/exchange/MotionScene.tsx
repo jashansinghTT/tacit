@@ -46,7 +46,7 @@ function Body({ cursor }: { cursor: MutableRefObject<Cursor> }) {
     g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(POSE_CONNECTIONS.length * 6), 3))
     return g
   }, [])
-  const lines = useMemo(() => new THREE.LineSegments(geo, new THREE.LineBasicMaterial({ color: '#d5dde6', transparent: true, opacity: 0.6 })), [geo])
+  const lines = useMemo(() => new THREE.LineSegments(geo, new THREE.LineBasicMaterial({ color: '#e5e5e5', transparent: true, opacity: 0.6 })), [geo])
   useFrame(() => {
     const b = cursor.current.body
     lines.visible = Boolean(b)
@@ -66,7 +66,7 @@ function Body({ cursor }: { cursor: MutableRefObject<Cursor> }) {
       <primitive object={lines} />
       <mesh ref={head}>
         <sphereGeometry args={[0.08, 28, 20]} />
-        <meshStandardMaterial color="#9aa6b2" transparent opacity={0.16} roughness={0.5} />
+        <meshStandardMaterial color="#a3a3a3" transparent opacity={0.16} roughness={0.5} />
       </mesh>
     </group>
   )
@@ -235,12 +235,12 @@ function Scene({ twin, timeRef }: { twin: Twin; timeRef: MutableRefObject<number
   const [cx, , cz] = stats.center
   return (
     <>
-      <color attach="background" args={['#07080a']} />
-      <fog attach="fog" args={['#07080a', 2.5, 6]} />
+      <color attach="background" args={['#000000']} />
+      <fog attach="fog" args={['#000000', 2.5, 6]} />
       <ambientLight intensity={0.6} />
       <directionalLight position={[1, 2, 1]} intensity={1.1} />
       <Rig stats={stats} controls={controls} />
-      <gridHelper args={[4, 40, '#1d3038', '#11191d']} position={[cx, stats.floorY, cz]} />
+      <gridHelper args={[4, 40, '#262626', '#141414']} position={[cx, stats.floorY, cz]} />
       <mesh position={[cx, stats.floorY + 0.001, cz]} rotation={[-Math.PI / 2, 0, 0]}>
         <circleGeometry args={[stats.width * 2.2, 48]} />
         <meshBasicMaterial color="#f4f4f5" transparent opacity={0.05} depthWrite={false} />

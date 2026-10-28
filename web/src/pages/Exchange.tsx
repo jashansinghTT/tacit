@@ -44,15 +44,15 @@ const PATH = [
 
 function HowSkillsGetHere() {
   return (
-    <ol className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4" data-testid="exchange-how">
+    <ol className="grid gap-x-8 gap-y-8 sm:grid-cols-2 lg:grid-cols-4" data-testid="exchange-how">
       {PATH.map((p, i) => (
-        <li key={p.title} className="relative rounded-lg bg-white/[0.02] p-4 text-left shadow-[inset_0_0_0_1px_var(--color-line)]">
-          <div className="flex items-center gap-2">
-            <span className="telemetry text-[11px] text-ion">{String(i + 1).padStart(2, '0')}</span>
-            <p.icon className="size-4 text-fg-muted" aria-hidden />
+        <li key={p.title} className="border-t border-line pt-5 text-left">
+          <div className="flex items-center justify-between">
+            <span className="telemetry text-[11px] text-fg-faint">{String(i + 1).padStart(2, '0')}</span>
+            <p.icon className="size-4 text-fg-subtle" strokeWidth={1.5} aria-hidden />
           </div>
-          <div className="mt-3 text-[13px] font-medium text-fg">{p.title}</div>
-          <p className="mt-1 text-xs text-fg-subtle">{p.body}</p>
+          <div className="mt-6 text-sm font-medium text-fg">{p.title}</div>
+          <p className="mt-1.5 text-[13px] leading-relaxed text-fg-subtle">{p.body}</p>
         </li>
       ))}
     </ol>
@@ -61,16 +61,16 @@ function HowSkillsGetHere() {
 
 function ProvenanceStrip() {
   const items = [
-    { icon: FileSignature, text: 'Consent signed by the expert', tone: 'text-ion' },
-    { icon: ShieldCheck, text: 'Verified real camera (VGGT 3D rebuild)', tone: 'text-ok' },
-    { icon: Upload, text: 'Motion, gaze and text only. Never video or faces', tone: 'text-data-right' },
-    { icon: Coins, text: 'The expert earns a royalty on every license', tone: 'text-warn' },
+    { icon: FileSignature, text: 'Consent signed by the expert' },
+    { icon: ShieldCheck, text: 'Verified real camera (VGGT 3D rebuild)' },
+    { icon: Upload, text: 'Motion, gaze and text only. Never video or faces' },
+    { icon: Coins, text: 'The expert earns a royalty on every license' },
   ]
   return (
-    <ul className="flex flex-wrap gap-x-5 gap-y-2 text-xs text-fg-muted" aria-label="What every listing carries">
+    <ul className="flex flex-wrap gap-x-6 gap-y-2 text-xs text-fg-subtle" aria-label="What every listing carries">
       {items.map((it) => (
         <li key={it.text} className="flex items-center gap-1.5">
-          <it.icon className={`size-3.5 ${it.tone}`} aria-hidden />
+          <it.icon className="size-3.5 text-fg-faint" strokeWidth={1.5} aria-hidden />
           {it.text}
         </li>
       ))}
@@ -81,18 +81,16 @@ function ProvenanceStrip() {
 /** Fills a sparse grid honestly: no made-up listings, just where the next ones come from. */
 function NextListing({ role, onList, className }: { role: string; onList: () => void; className?: string }) {
   return (
-    <div className={`${className ?? 'flex'} min-h-[320px] flex-col items-center justify-center rounded-xl border border-dashed border-line-strong p-6 text-center`} data-testid="exchange-next">
-      <div className="grid size-11 place-items-center rounded-lg bg-white/[0.03] text-fg-subtle shadow-[inset_0_0_0_1px_var(--color-line)]">
-        <Plus className="size-5" />
-      </div>
-      <div className="mt-3 text-[13px] font-medium text-fg">{role === 'buyer' ? 'More skills on the way' : 'Your skill could be next'}</div>
-      <p className="mt-1 max-w-64 text-xs leading-relaxed text-fg-subtle">
+    <div className={`${className ?? 'flex'} min-h-[320px] flex-col items-center justify-center rounded-xl border border-dashed border-line-strong p-8 text-center`} data-testid="exchange-next">
+      <Plus className="size-5 text-fg-faint" strokeWidth={1.5} aria-hidden />
+      <div className="mt-4 text-sm font-medium text-fg">{role === 'buyer' ? 'More skills on the way' : 'Your skill could be next'}</div>
+      <p className="mt-1.5 max-w-64 text-[13px] leading-relaxed text-fg-subtle">
         {role === 'buyer'
           ? 'New skills appear here as plants record them, verify them and their experts sign off.'
           : 'Any ready skill that passed the real-camera check can be listed in a couple of minutes.'}
       </p>
       {role !== 'buyer' && (
-        <Button variant="secondary" size="sm" className="mt-4" icon={<Plus className="size-4" />} onClick={onList}>
+        <Button variant="outline" size="sm" className="mt-5" icon={<Plus className="size-4" />} onClick={onList}>
           List a skill
         </Button>
       )}
@@ -186,19 +184,19 @@ export default function ExchangePage() {
 
       {!empty && (
         <>
-          <Panel className="mb-5" bodyClassName="grid grid-cols-2 gap-x-6 gap-y-4 md:grid-cols-5">
+          <div className="grid grid-cols-2 gap-x-8 gap-y-6 border-y border-line py-7 md:grid-cols-5">
             <Stat label="Skills listed" value={all.isLoading ? '–' : fmtInt(stats.listed)} />
             <Stat label="Verified real" value={all.isLoading ? '–' : `${stats.verified}/${stats.listed}`} tone={stats.verified && stats.verified === stats.listed ? 'ok' : 'neutral'} />
             <Stat label="Licenses sold" value={all.isLoading ? '–' : fmtInt(stats.sold)} />
             <Stat label="Plants" value={all.isLoading ? '–' : fmtInt(stats.plants)} />
-            <Stat label="Expert share" value={fmtPct(stats.share)} tone="ion" hint="of every license fee" />
-          </Panel>
+            <Stat label="Expert share" value={fmtPct(stats.share)} hint="of every license fee" />
+          </div>
 
-          <div className="mb-5">
+          <div className="mt-5">
             <ProvenanceStrip />
           </div>
 
-          <div className="mb-5 flex flex-col gap-3 lg:flex-row lg:items-center" role="search">
+          <div className="mt-14 mb-8 flex flex-col gap-3 lg:flex-row lg:items-center" role="search">
             <TextInput
               placeholder="Search skills, tasks, parts"
               value={q}
@@ -225,7 +223,7 @@ export default function ExchangePage() {
                   </option>
                 ))}
               </Select>
-              <label className="flex h-9 items-center gap-2 rounded-md px-2.5 text-[13px] text-fg-muted shadow-[inset_0_0_0_1px_var(--color-line-strong)]">
+              <label className="flex h-9 items-center gap-2.5 px-2 text-[13px] text-fg-muted">
                 <Switch checked={verified} onChange={(v) => set('verified', v ? '1' : '')} label="Verified only" />
                 Verified only
               </label>
@@ -254,20 +252,20 @@ export default function ExchangePage() {
           <ErrorState error={filtered.error} onRetry={() => filtered.refetch()} />
         </Panel>
       ) : filtered.isLoading ? (
-        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+        <div className="grid gap-x-6 gap-y-12 sm:grid-cols-2 xl:grid-cols-3">
           {Array.from({ length: 6 }, (_, i) => (
-            <Skeleton key={i} className="h-[360px] rounded-xl" />
+            <Skeleton key={i} className="aspect-[16/10] rounded-xl" />
           ))}
         </div>
       ) : list.length === 0 && !filtering ? (
-        <Panel data-testid="exchange-empty">
+        <div className="border-t border-line" data-testid="exchange-empty">
           <EmptyState
             icon={<ShieldCheck className="size-5" />}
             title="No skills are listed yet"
             action={
               role === 'buyer' ? undefined : (
                 <div className="flex gap-2">
-                  <ButtonLink to="/studio" variant="secondary" size="sm" icon={<Camera className="size-4" />}>
+                  <ButtonLink to="/studio" variant="outline" size="sm" icon={<Camera className="size-4" />}>
                     Capture a skill
                   </ButtonLink>
                   <Button variant="primary" size="sm" onClick={() => setPicker(true)}>
@@ -280,30 +278,30 @@ export default function ExchangePage() {
             Skills arrive here from the plants that record them. Only ready skills that passed the real-camera check can be listed, and only
             after their expert signs off.
           </EmptyState>
-          <div className="px-4 pb-6">
+          <div className="mt-6">
             <HowSkillsGetHere />
           </div>
-        </Panel>
+        </div>
       ) : list.length === 0 ? (
-        <Panel>
+        <div className="border-t border-line">
           <EmptyState
             title="No skills match these filters"
             action={
-              <Button variant="secondary" size="sm" onClick={clear}>
+              <Button variant="outline" size="sm" onClick={clear}>
                 Clear filters
               </Button>
             }
           >
             Try another industry or robot, or turn off “verified only”.
           </EmptyState>
-        </Panel>
+        </div>
       ) : (
         <>
-          <div className="mb-3 text-xs text-fg-subtle" aria-live="polite" data-testid="exchange-count">
+          <div className="telemetry mb-4 text-[11px] text-fg-faint" aria-live="polite" data-testid="exchange-count">
             {list.length} {list.length === 1 ? 'skill' : 'skills'}
             {filtering && ` of ${stats.listed}`}
           </div>
-          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3" data-testid="exchange-grid">
+          <div className="grid gap-x-6 gap-y-12 sm:grid-cols-2 xl:grid-cols-3" data-testid="exchange-grid">
             {list.map((l) => (
               <ListingCard key={l.id} l={l} />
             ))}
@@ -313,9 +311,11 @@ export default function ExchangePage() {
       )}
 
       {list.length > 0 && list.length < 4 && !filtering && (
-        <Panel className="mt-8" eyebrow="How skills get here" title="From a plant's bench to a robot maker's library">
+        <section className="mt-24">
+          <div className="eyebrow">How skills get here</div>
+          <h2 className="mt-3 mb-10 text-2xl font-medium tracking-[-0.02em] text-fg">From a plant’s bench to a robot maker’s library</h2>
           <HowSkillsGetHere />
-        </Panel>
+        </section>
       )}
 
       <SellPicker open={picker} onClose={() => setPicker(false)} />
