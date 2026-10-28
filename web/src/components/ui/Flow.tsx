@@ -16,19 +16,19 @@ function parseModel(m: string): { name: string; chip: number | null } {
 function StageIcon({ status }: { status: JobStage['status'] }) {
   if (status === 'done')
     return (
-      <span className="grid size-6 place-items-center rounded-full bg-ok/15 text-ok shadow-[inset_0_0_0_1px_rgb(61_220_151/0.4)]">
+      <span className="grid size-6 place-items-center rounded-full bg-ok/15 text-ok shadow-[inset_0_0_0_1px_rgb(143_214_174/0.4)]">
         <Check className="size-3.5" strokeWidth={2.5} />
       </span>
     )
   if (status === 'running')
     return (
-      <span className="relative grid size-6 place-items-center rounded-full bg-ion-soft text-ion shadow-[inset_0_0_0_1px_rgb(60_215_255/0.5),0_0_16px_rgb(60_215_255/0.4)]">
+      <span className="relative grid size-6 place-items-center rounded-full bg-ion-soft text-ion shadow-[inset_0_0_0_1px_rgb(255_255_255/0.23),0_0_16px_rgb(255_255_255/0.18)]">
         <Loader2 className="size-3.5 animate-spin" strokeWidth={2.5} />
       </span>
     )
   if (status === 'failed')
     return (
-      <span className="grid size-6 place-items-center rounded-full bg-fault-soft text-fault shadow-[inset_0_0_0_1px_rgb(255_93_93/0.4)]">
+      <span className="grid size-6 place-items-center rounded-full bg-fault-soft text-fault shadow-[inset_0_0_0_1px_rgb(236_138_138/0.4)]">
         <X className="size-3.5" strokeWidth={2.5} />
       </span>
     )
@@ -168,7 +168,7 @@ export function Timeline({
               className={cn(
                 'absolute inset-y-0 overflow-hidden rounded-sm transition-colors',
                 s.done ? 'bg-ion/[0.14]' : 'bg-white/[0.05]',
-                active && 'bg-ion/[0.22] shadow-[inset_0_0_0_1px_rgb(60_215_255/0.6)]',
+                active && 'bg-ion/[0.22] shadow-[inset_0_0_0_1px_rgb(255_255_255/0.27)]',
               )}
               style={{ left: `calc(${(s.t0 / d) * 100}% + 1px)`, width: `calc(${((s.t1 - s.t0) / d) * 100}% - 2px)` }}
               title={`${i + 1}. ${s.label}`}

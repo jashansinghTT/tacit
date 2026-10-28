@@ -59,7 +59,7 @@ export function ModeTabs({ value, onChange, states }: { value: LabMode; onChange
             tabIndex={active ? 0 : -1}
             className={cn(
               'group relative flex flex-col items-center gap-1 rounded-md px-1 pt-2 pb-1.5 transition-colors',
-              active ? 'bg-ion-soft shadow-[inset_0_0_0_1px_rgb(60_215_255/0.4)]' : 'hover:bg-white/[0.04]',
+              active ? 'bg-ion-soft shadow-[inset_0_0_0_1px_rgb(255_255_255/0.18)]' : 'hover:bg-white/[0.04]',
             )}
           >
             <span className="relative">
@@ -68,7 +68,7 @@ export function ModeTabs({ value, onChange, states }: { value: LabMode; onChange
             </span>
             <span className={cn('text-[12px] font-medium', active ? 'text-fg' : 'text-fg-muted group-hover:text-fg')}>{meta.short}</span>
             <span className={cn('telemetry max-w-full truncate text-[10px]', st.disabled ? 'text-fg-faint' : active ? 'text-ion' : 'text-fg-subtle')}>{st.label}</span>
-            {active && <span className="absolute inset-x-3 -bottom-px h-0.5 rounded-full bg-ion shadow-[0_0_10px_rgb(60_215_255/0.8)]" aria-hidden />}
+            {active && <span className="absolute inset-x-3 -bottom-px h-0.5 rounded-full bg-ion shadow-[0_0_10px_rgb(255_255_255/0.36)]" aria-hidden />}
           </button>
         )
       })}

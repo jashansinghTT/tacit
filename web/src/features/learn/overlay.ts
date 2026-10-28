@@ -17,7 +17,7 @@ export function coverFit(srcW: number, srcH: number, w: number, h: number, mirro
   return { scale, ox: (w - srcW * scale) / 2, oy: (h - srcH * scale) / 2, w, mirror }
 }
 
-export const HAND_COLOR = { left: '#3cd7ff', right: '#a78bfa' } as const
+export const HAND_COLOR = { left: '#f4f4f5', right: '#b6b6c9' } as const
 
 export function drawHands(ctx: CanvasRenderingContext2D, hands: HandFrame[] | undefined, fit: Fit, glow = 1) {
   if (!hands?.length) return

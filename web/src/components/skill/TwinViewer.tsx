@@ -74,7 +74,7 @@ function Gaze({ frame }: { frame: MutableRefObject<TwinFrame | undefined> }) {
     g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(6), 3))
     return g
   }, [])
-  const lineObj = useMemo(() => new THREE.Line(geo, new THREE.LineBasicMaterial({ color: '#ffc857', transparent: true, opacity: 0.9, toneMapped: false })), [geo])
+  const lineObj = useMemo(() => new THREE.Line(geo, new THREE.LineBasicMaterial({ color: '#e7d3a1', transparent: true, opacity: 0.9, toneMapped: false })), [geo])
   useFrame(({ clock }) => {
     const g = frame.current?.gaze
     const vis = Boolean(g)
@@ -98,11 +98,11 @@ function Gaze({ frame }: { frame: MutableRefObject<TwinFrame | undefined> }) {
       <primitive object={lineObj} ref={line} />
       <mesh ref={dot}>
         <sphereGeometry args={[0.008, 12, 10]} />
-        <meshBasicMaterial color="#ffc857" toneMapped={false} />
+        <meshBasicMaterial color="#e7d3a1" toneMapped={false} />
       </mesh>
       <mesh ref={ring} rotation={[-Math.PI / 2, 0, 0]}>
         <ringGeometry args={[0.025, 0.031, 40]} />
-        <meshBasicMaterial color="#ffc857" transparent opacity={0.8} side={THREE.DoubleSide} toneMapped={false} />
+        <meshBasicMaterial color="#e7d3a1" transparent opacity={0.8} side={THREE.DoubleSide} toneMapped={false} />
       </mesh>
     </group>
   )
@@ -159,7 +159,7 @@ function Objects({ twin, frame, highlight }: { twin: Twin; frame: MutableRefObje
           <group key={key} visible={false}>
             <mesh>
               <octahedronGeometry args={[0.012]} />
-              <meshBasicMaterial color={hl ? '#ffffff' : '#7cf5c4'} toneMapped={false} />
+              <meshBasicMaterial color={hl ? '#ffffff' : '#a7d7c2'} toneMapped={false} />
             </mesh>
             <Html
               ref={(el) => {
@@ -200,8 +200,8 @@ function TwinScene({ twin, timeRef, layers, cloud, highlight }: { twin: Twin; ti
       {layers.body && <Body frame={frame} />}
       {layers.hands && (
         <>
-          <GhostHand points={left} color="#3cd7ff" jointScale={1.1} />
-          <GhostHand points={right} color="#a78bfa" jointScale={1.1} />
+          <GhostHand points={left} color="#f4f4f5" jointScale={1.1} />
+          <GhostHand points={right} color="#b6b6c9" jointScale={1.1} />
         </>
       )}
       {layers.gaze && <Gaze frame={frame} />}

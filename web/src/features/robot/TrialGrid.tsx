@@ -42,9 +42,9 @@ export function TrialGrid({
             className={cn(
               'group relative grid aspect-square place-items-center rounded-sm text-[10px] transition-[background-color,box-shadow,transform] duration-300',
               !t && !next && 'bg-white/[0.02] text-fg-faint shadow-[inset_0_0_0_1px_var(--color-line)]',
-              next && 'animate-pulse bg-ion-soft text-ion shadow-[inset_0_0_0_1px_rgb(60_215_255/0.5)]',
-              t?.success && 'bg-ok/15 text-ok shadow-[inset_0_0_0_1px_rgb(61_220_151/0.45)] hover:bg-ok/25',
-              t && !t.success && 'bg-fault/15 text-fault shadow-[inset_0_0_0_1px_rgb(255_93_93/0.5)] hover:bg-fault/25',
+              next && 'animate-pulse bg-ion-soft text-ion shadow-[inset_0_0_0_1px_rgb(255_255_255/0.23)]',
+              t?.success && 'bg-ok/15 text-ok shadow-[inset_0_0_0_1px_rgb(143_214_174/0.45)] hover:bg-ok/25',
+              t && !t.success && 'bg-fault/15 text-fault shadow-[inset_0_0_0_1px_rgb(236_138_138/0.5)] hover:bg-fault/25',
               t && 'hover:scale-[1.06] disabled:hover:scale-100',
             )}
           >

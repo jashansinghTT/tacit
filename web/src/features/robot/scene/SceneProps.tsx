@@ -78,7 +78,7 @@ export function SpawnRegion({ spawn, z = 0.0016, emphasis = 0 }: { spawn: NonNul
     ])
     return g
   }, [x0, x1, y0, y1, z])
-  const mat = useMemo(() => new THREE.LineDashedMaterial({ color: '#3cd7ff', dashSize: 0.012, gapSize: 0.008, transparent: true, opacity: 0.35 }), [])
+  const mat = useMemo(() => new THREE.LineDashedMaterial({ color: '#f4f4f5', dashSize: 0.012, gapSize: 0.008, transparent: true, opacity: 0.35 }), [])
   const obj = useMemo(() => new THREE.Line(line, mat).computeLineDistances(), [line, mat])
   mat.opacity = 0.28 + 0.4 * emphasis
   return (
@@ -86,7 +86,7 @@ export function SpawnRegion({ spawn, z = 0.0016, emphasis = 0 }: { spawn: NonNul
       <primitive object={obj} />
       <mesh position={[(x0 + x1) / 2, (y0 + y1) / 2, z - 0.0002]}>
         <planeGeometry args={[x1 - x0, y1 - y0]} />
-        <meshBasicMaterial color="#3cd7ff" transparent opacity={0.025 + 0.05 * emphasis} depthWrite={false} />
+        <meshBasicMaterial color="#f4f4f5" transparent opacity={0.025 + 0.05 * emphasis} depthWrite={false} />
       </mesh>
     </group>
   )

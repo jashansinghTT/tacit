@@ -71,7 +71,7 @@ export function CoachPanel({ chat, live, speaking, mic, handsFree, onHandsFree, 
               <div className={cn('grid size-6 shrink-0 place-items-center rounded-full text-[10px] font-semibold', l.who === 'coach' ? 'bg-ion-soft text-ion' : 'bg-white/[0.08] text-fg-muted')}>
                 {l.who === 'coach' ? <Bot className="size-3.5" /> : expertName.slice(0, 1)}
               </div>
-              <div className={cn('max-w-[85%] rounded-lg px-3 py-2 text-[13px]', l.who === 'coach' ? 'rounded-tl-sm bg-ion/[0.07] text-fg shadow-[inset_0_0_0_1px_rgb(60_215_255/0.2)]' : 'rounded-tr-sm bg-white/[0.05] text-fg')}>
+              <div className={cn('max-w-[85%] rounded-lg px-3 py-2 text-[13px]', l.who === 'coach' ? 'rounded-tl-sm bg-ion/[0.07] text-fg shadow-[inset_0_0_0_1px_rgb(255_255_255/0.09)]' : 'rounded-tr-sm bg-white/[0.05] text-fg')}>
                 {l.text || (
                   <span className="flex items-center gap-1.5 text-fg-subtle">
                     <Loader2 className="size-3 animate-spin" /> Transcribing with Whisper…

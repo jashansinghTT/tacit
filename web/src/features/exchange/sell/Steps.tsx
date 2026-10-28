@@ -146,7 +146,7 @@ export function ConsentStep({ draft, set, expertName, isExpert }: StepProps) {
           description="I am paid my share of every license fee. The recording itself stays on the box."
         />
         {draft.confirmed && (
-          <motion.div initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} className="mt-3 flex items-baseline justify-between rounded-lg bg-ion/[0.05] px-4 py-3 shadow-[inset_0_0_0_1px_rgb(60_215_255/0.25)]">
+          <motion.div initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} className="mt-3 flex items-baseline justify-between rounded-lg bg-ion/[0.05] px-4 py-3 shadow-[inset_0_0_0_1px_rgb(255_255_255/0.11)]">
             <span className="font-serif text-2xl text-fg italic">{expertName}</span>
             <span className="telemetry text-[11px] text-fg-subtle">signed {fmtDate(new Date().toISOString(), true)}</span>
           </motion.div>
@@ -198,7 +198,7 @@ export function PricesStep({ draft, set, skill }: StepProps) {
                   value={draft.price[t] || ''}
                   onChange={(e) => setPrice(t, e.target.value)}
                   data-testid={`price-${t}`}
-                  className="telemetry h-10 w-full rounded-md bg-ink-900 pr-3 pl-7 text-right text-sm text-fg shadow-[inset_0_0_0_1px_var(--color-line-strong)] outline-none focus:shadow-[inset_0_0_0_1px_var(--color-ion),0_0_0_3px_rgb(60_215_255/0.15)]"
+                  className="telemetry h-10 w-full rounded-md bg-ink-900 pr-3 pl-7 text-right text-sm text-fg shadow-[inset_0_0_0_1px_var(--color-line-strong)] outline-none focus:shadow-[inset_0_0_0_1px_var(--color-ion),0_0_0_3px_rgb(255_255_255/0.07)]"
                 />
               </label>
             </div>
@@ -270,7 +270,7 @@ export function SplitStep({ draft, set, skill }: StepProps) {
           <span>90%</span>
         </div>
       </div>
-      <div className="mt-4 rounded-xl bg-ion/[0.04] p-5 shadow-[inset_0_0_0_1px_rgb(60_215_255/0.2)]" data-testid="split-example">
+      <div className="mt-4 rounded-xl bg-ion/[0.04] p-5 shadow-[inset_0_0_0_1px_rgb(255_255_255/0.09)]" data-testid="split-example">
         <div className="eyebrow mb-2">Worked example</div>
         <p className="text-[14px] leading-relaxed text-fg">
           Atlas Robotics licenses this skill to deploy on its robots for <span className="telemetry">{fmtMoney(deploy)}</span>.{' '}
@@ -323,7 +323,7 @@ export function MarketStep({ draft, set }: StepProps) {
               data-testid={`industry-${i}`}
               className={cn(
                 'h-8 rounded-full px-3.5 text-[13px] font-medium transition-colors',
-                on ? 'bg-ion text-ion-ink shadow-[0_0_16px_-4px_rgb(60_215_255/0.7)]' : 'bg-white/[0.03] text-fg-muted shadow-[inset_0_0_0_1px_var(--color-line-strong)] hover:text-fg',
+                on ? 'bg-ion text-ion-ink shadow-[0_0_16px_-4px_rgb(255_255_255/0.32)]' : 'bg-white/[0.03] text-fg-muted shadow-[inset_0_0_0_1px_var(--color-line-strong)] hover:text-fg',
               )}
             >
               {i}
@@ -344,7 +344,7 @@ export function MarketStep({ draft, set }: StepProps) {
               data-testid={`robot-${r.key}`}
               className={cn(
                 'flex items-center gap-3 rounded-lg p-3 text-left transition-colors',
-                on ? 'bg-ion/[0.07] shadow-[inset_0_0_0_1px_rgb(60_215_255/0.5)]' : 'bg-white/[0.02] shadow-[inset_0_0_0_1px_var(--color-line)] hover:bg-white/[0.04]',
+                on ? 'bg-ion/[0.07] shadow-[inset_0_0_0_1px_rgb(255_255_255/0.23)]' : 'bg-white/[0.02] shadow-[inset_0_0_0_1px_var(--color-line)] hover:bg-white/[0.04]',
               )}
             >
               <span className={cn('grid size-[18px] shrink-0 place-items-center rounded-[4px]', on ? 'bg-ion text-ion-ink' : 'shadow-[inset_0_0_0_1.5px_var(--color-line-bright)]')}>

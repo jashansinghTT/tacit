@@ -74,7 +74,7 @@ export function PracticeStage() {
         {!p.stream && (
           <div className="absolute inset-0 grid place-items-center dot-bg">
             <div className="max-w-md px-6 text-center">
-              <div className="mx-auto mb-4 grid size-14 place-items-center rounded-2xl bg-ion-soft text-ion shadow-[inset_0_0_0_1px_rgb(60_215_255/0.35),0_0_40px_-8px_rgb(60_215_255/0.6)]">
+              <div className="mx-auto mb-4 grid size-14 place-items-center rounded-2xl bg-ion-soft text-ion shadow-[inset_0_0_0_1px_rgb(255_255_255/0.16),0_0_40px_-8px_rgb(255_255_255/0.27)]">
                 {p.state === 'error' ? <CameraOff className="size-6" /> : <Camera className="size-6" />}
               </div>
               <h3 className="text-lg font-medium text-fg">Practise step {step.index} on camera</h3>
@@ -120,7 +120,7 @@ export function PracticeStage() {
                   transition={{ duration: 0.25 }}
                   className="absolute inset-x-0 bottom-0 flex justify-center p-4"
                 >
-                  <div className="flex max-w-xl items-center gap-3 rounded-xl bg-ink-950/85 px-4 py-3 shadow-[0_0_0_1px_rgb(255_181_71/0.35)] backdrop-blur-md" role="status" aria-live="polite" data-testid="practice-hint">
+                  <div className="flex max-w-xl items-center gap-3 rounded-xl bg-ink-950/85 px-4 py-3 shadow-[0_0_0_1px_rgb(230_194_126/0.35)] backdrop-blur-md" role="status" aria-live="polite" data-testid="practice-hint">
                     <Lightbulb className="size-5 shrink-0 text-warn" />
                     <span className="text-[15px] leading-snug text-fg">{p.hint}</span>
                   </div>
@@ -137,7 +137,7 @@ export function PracticeStage() {
                   className="absolute inset-0 grid place-items-center bg-ok/[0.08]"
                   data-testid="step-done-banner"
                 >
-                  <div className="flex items-center gap-3 rounded-2xl bg-ink-950/85 px-5 py-4 shadow-[0_0_0_1px_rgb(61_220_151/0.5),0_0_60px_-10px_rgb(61_220_151/0.6)] backdrop-blur">
+                  <div className="flex items-center gap-3 rounded-2xl bg-ink-950/85 px-5 py-4 shadow-[0_0_0_1px_rgb(143_214_174/0.5),0_0_60px_-10px_rgb(143_214_174/0.6)] backdrop-blur">
                     <span className="grid size-10 place-items-center rounded-full bg-ok text-ink-950">
                       <Check className="size-5" strokeWidth={3} />
                     </span>

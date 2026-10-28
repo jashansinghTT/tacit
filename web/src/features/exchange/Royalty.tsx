@@ -26,7 +26,7 @@ export function RoyaltyBar({
   return (
     <div className={cn('min-w-0', className)} data-testid="royalty-bar">
       <div className="flex h-2 overflow-hidden rounded-full bg-white/[0.06]" role="img" aria-label={`${fmtPct(split.expert)} to ${expertName}, ${fmtPct(split.plant)} to ${plantName}`}>
-        <motion.div className="h-full bg-ion shadow-[0_0_12px_rgb(60_215_255/0.6)]" initial={false} animate={{ width: `${split.expert * 100}%` }} transition={{ type: 'spring', stiffness: 260, damping: 30 }} />
+        <motion.div className="h-full bg-ion shadow-[0_0_12px_rgb(255_255_255/0.27)]" initial={false} animate={{ width: `${split.expert * 100}%` }} transition={{ type: 'spring', stiffness: 260, damping: 30 }} />
         <motion.div className="h-full bg-data-right/70" initial={false} animate={{ width: `${split.plant * 100}%` }} transition={{ type: 'spring', stiffness: 260, damping: 30 }} />
       </div>
       <div className={cn('mt-2 grid grid-cols-2 gap-3', compact ? 'text-[11px]' : 'text-xs')}>

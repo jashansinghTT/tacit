@@ -38,14 +38,14 @@ function Certificate({ url, title }: { url: string; title: string }) {
   const slug = `tacit-certificate-${title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')}`
   return (
     <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }} className="mt-5" data-testid="certificate">
-      <div className="relative overflow-hidden rounded-xl p-px [background:linear-gradient(135deg,rgb(60_215_255/0.6),rgb(167_139_250/0.25)_40%,rgb(255_255_255/0.06)_70%,rgb(60_215_255/0.4))]">
+      <div className="relative overflow-hidden rounded-xl p-px [background:linear-gradient(135deg,rgb(255_255_255/0.27),rgb(167_139_250/0.25)_40%,rgb(255_255_255/0.06)_70%,rgb(255_255_255/0.18))]">
         <img src={url} alt={`Certificate for ${title}`} className="block w-full rounded-[11px] bg-ink-950" data-testid="certificate-image" />
       </div>
       <div className="mt-3 flex flex-wrap items-center gap-2">
         <a
           href={url}
           download={`${slug}.svg`}
-          className="inline-flex h-9 items-center gap-2 rounded-md bg-ion px-3.5 text-[13px] font-medium text-ion-ink shadow-[0_0_0_1px_rgb(60_215_255/0.6),0_8px_24px_-8px_rgb(60_215_255/0.6)] hover:bg-[#6ee2ff]"
+          className="inline-flex h-9 items-center gap-2 rounded-md bg-ion px-3.5 text-[13px] font-medium text-ion-ink shadow-[0_0_0_1px_rgb(255_255_255/0.27),0_8px_24px_-8px_rgb(255_255_255/0.27)] hover:bg-[#ffffff]"
           data-testid="certificate-download"
         >
           <Download className="size-4" /> Download certificate
@@ -143,7 +143,7 @@ export function QuizPanel({ onPassed }: { onPassed?: () => void }) {
                         key={ci}
                         className={cn(
                           'flex cursor-pointer items-center gap-3 rounded-md px-3 py-2.5 text-[13.5px] transition-colors',
-                          right ? 'bg-ok/[0.1] text-fg shadow-[inset_0_0_0_1px_rgb(61_220_151/0.45)]' : wrong ? 'bg-fault/[0.08] text-fg shadow-[inset_0_0_0_1px_rgb(255_93_93/0.4)]' : chosen ? 'bg-ion/[0.08] text-fg shadow-[inset_0_0_0_1px_rgb(60_215_255/0.45)]' : 'text-fg-muted shadow-[inset_0_0_0_1px_var(--color-line)] hover:bg-white/[0.03] hover:text-fg',
+                          right ? 'bg-ok/[0.1] text-fg shadow-[inset_0_0_0_1px_rgb(143_214_174/0.45)]' : wrong ? 'bg-fault/[0.08] text-fg shadow-[inset_0_0_0_1px_rgb(236_138_138/0.4)]' : chosen ? 'bg-ion/[0.08] text-fg shadow-[inset_0_0_0_1px_rgb(255_255_255/0.2)]' : 'text-fg-muted shadow-[inset_0_0_0_1px_var(--color-line)] hover:bg-white/[0.03] hover:text-fg',
                           result && 'cursor-default',
                         )}
                         data-testid={`quiz-q-${qi}-c-${ci}`}

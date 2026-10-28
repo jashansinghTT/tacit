@@ -133,13 +133,13 @@ function Figure({ p, i }: { p: Projected; i: number }) {
       )}
       {hands.map((h, k) =>
         h.pts ? (
-          <g key={k} stroke={h.color} strokeWidth={1.1} strokeLinecap="round" style={{ filter: `drop-shadow(0 0 3px ${k ? '#a78bfa' : '#3cd7ff'})` }}>
+          <g key={k} stroke={h.color} strokeWidth={1.1} strokeLinecap="round" style={{ filter: `drop-shadow(0 0 3px ${k ? '#b6b6c9' : '#f4f4f5'})` }}>
             {HAND_CONNECTIONS.map(([a, c]) => (
               <line key={`${a}-${c}`} x1={h.pts![a][0]} y1={h.pts![a][1]} x2={h.pts![c][0]} y2={h.pts![c][1]} />
             ))}
           </g>
         ) : b ? (
-          <circle key={k} cx={b[k ? R_WRIST : L_WRIST]?.[0]} cy={b[k ? R_WRIST : L_WRIST]?.[1]} r={2.6} fill={h.color} style={{ filter: `drop-shadow(0 0 4px ${k ? '#a78bfa' : '#3cd7ff'})` }} />
+          <circle key={k} cx={b[k ? R_WRIST : L_WRIST]?.[0]} cy={b[k ? R_WRIST : L_WRIST]?.[1]} r={2.6} fill={h.color} style={{ filter: `drop-shadow(0 0 4px ${k ? '#b6b6c9' : '#f4f4f5'})` }} />
         ) : null,
       )}
     </g>
@@ -174,8 +174,8 @@ export function MotionGlyph({ twin, playing, className }: { twin: Twin; playing?
     <svg viewBox={`0 0 ${W} ${H}`} className={cn('size-full', className)} role="img" aria-label="Motion preview: the expert's body and hand paths">
       <defs>
         <radialGradient id={`${id}-floor`} cx="50%" cy="85%" r="60%">
-          <stop offset="0" stopColor="#3cd7ff" stopOpacity="0.10" />
-          <stop offset="1" stopColor="#3cd7ff" stopOpacity="0" />
+          <stop offset="0" stopColor="#f4f4f5" stopOpacity="0.10" />
+          <stop offset="1" stopColor="#f4f4f5" stopOpacity="0" />
         </radialGradient>
       </defs>
       <rect width={W} height={H} fill={`url(#${id}-floor)`} />

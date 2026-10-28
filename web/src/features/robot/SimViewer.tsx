@@ -115,7 +115,7 @@ function CameraRig({ view, nonce, scene }: { view: ViewPreset; nonce: number; sc
 function PhaseMarker({ scene, pose }: { scene: SimScene; pose: MutableRefObject<Pose> }) {
   const phase = useRunUi((s) => s.phase)
   const ref = useRef<THREE.Group>(null)
-  const mat = useMemo(() => new THREE.MeshBasicMaterial({ color: '#3cd7ff', transparent: true, opacity: 0.5, depthWrite: false, toneMapped: false, side: THREE.DoubleSide }), [])
+  const mat = useMemo(() => new THREE.MeshBasicMaterial({ color: '#f4f4f5', transparent: true, opacity: 0.5, depthWrite: false, toneMapped: false, side: THREE.DoubleSide }), [])
   const focus = useMemo(() => {
     if (!phase) return null
     const obj = scene.objects.find((o) => phase === `pick ${o.name}` || phase === `put down ${o.name}`)
@@ -214,7 +214,7 @@ export function SimViewer({ scene, pose, layers, view, viewNonce = 0, ghost, hum
           shadow-bias={-0.0004}
           shadow-normalBias={0.02}
         />
-        <pointLight position={[-0.7, 0.7, -0.9]} intensity={1.6} distance={3.5} color="#3cd7ff" />
+        <pointLight position={[-0.7, 0.7, -0.9]} intensity={1.6} distance={3.5} color="#f4f4f5" />
         <Environment resolution={128}>
           <Lightformer form="rect" intensity={2.2} position={[0, 3, 0]} rotation-x={Math.PI / 2} scale={[5, 5, 1]} />
           <Lightformer form="rect" intensity={1.2} position={[3, 1, 2]} rotation-y={-Math.PI / 3} scale={[3, 1.5, 1]} />

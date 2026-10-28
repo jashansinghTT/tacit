@@ -13,7 +13,7 @@ export function FrankaArm({
   glow = 0.6,
   ghost = false,
   color = '#e7eaee',
-  accent = '#3cd7ff',
+  accent = '#f4f4f5',
 }: {
   q: MutableRefObject<number[]>
   glow?: number | MutableRefObject<number>

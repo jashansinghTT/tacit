@@ -21,7 +21,7 @@ export function OverviewTab({ skill, tracks, pb }: { skill: Skill; tracks: Track
             return (
               <article
                 key={s.id}
-                className={cn('panel grid cursor-pointer gap-4 p-3 transition-shadow md:grid-cols-[220px_minmax(0,1fr)]', on && 'shadow-[0_0_0_1px_rgb(60_215_255/0.5),0_0_30px_-10px_rgb(60_215_255/0.5)]')}
+                className={cn('panel grid cursor-pointer gap-4 p-3 transition-shadow md:grid-cols-[220px_minmax(0,1fr)]', on && 'shadow-[0_0_0_1px_rgb(255_255_255/0.23),0_0_30px_-10px_rgb(255_255_255/0.23)]')}
                 onClick={() => pb.seek(s.t_start + 0.01)}
                 onKeyDown={(e) => {
                   if (e.key === 'Enter' || e.key === ' ') {

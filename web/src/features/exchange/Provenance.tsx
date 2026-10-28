@@ -97,7 +97,7 @@ export function ConsentRecord({ consent, expertName, className }: { consent: ExC
   const signed = Boolean(c.signed_at || c.expert_confirmed)
   return (
     <Panel className={className} eyebrow="Provenance" title="Consent record" data-testid="consent-record">
-      <div className={cn('flex items-center gap-3 rounded-lg p-3', signed ? 'bg-ion/[0.06] shadow-[inset_0_0_0_1px_rgb(60_215_255/0.25)]' : 'bg-white/[0.03]')}>
+      <div className={cn('flex items-center gap-3 rounded-lg p-3', signed ? 'bg-ion/[0.06] shadow-[inset_0_0_0_1px_rgb(255_255_255/0.11)]' : 'bg-white/[0.03]')}>
         <div className="font-serif text-2xl leading-none text-fg italic">{signed ? expertName : 'Unsigned'}</div>
         <div className="ml-auto text-right text-[11px] text-fg-subtle">
           <div>{signed ? 'Signed by the expert' : 'No signature on file'}</div>
@@ -127,7 +127,7 @@ export function ConsentRecord({ consent, expertName, className }: { consent: ExC
         <div className="eyebrow mb-2">Never shared</div>
         <ul className="grid grid-cols-2 gap-2">
           {NEVER.map((n) => (
-            <li key={n.key} className="flex items-center gap-2 rounded-md bg-fault-soft/60 px-2.5 py-2 text-[13px] text-fg-muted shadow-[inset_0_0_0_1px_rgb(255_93_93/0.22)]" data-testid={`never-${n.key}`}>
+            <li key={n.key} className="flex items-center gap-2 rounded-md bg-fault-soft/60 px-2.5 py-2 text-[13px] text-fg-muted shadow-[inset_0_0_0_1px_rgb(236_138_138/0.22)]" data-testid={`never-${n.key}`}>
               <Lock className="size-3.5 text-fault" aria-hidden />
               {n.title}
             </li>

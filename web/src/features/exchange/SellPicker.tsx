@@ -76,7 +76,7 @@ export function SellPicker({ open, onClose }: { open: boolean; onClose: () => vo
                     to={`/exchange/sell/${s.id}`}
                     onClick={onClose}
                     data-testid={`sell-pick-${s.id}`}
-                    className="flex items-center gap-3 rounded-lg bg-white/[0.02] p-3 shadow-[inset_0_0_0_1px_var(--color-line)] transition-colors hover:bg-ion/[0.05] hover:shadow-[inset_0_0_0_1px_rgb(60_215_255/0.35)]"
+                    className="flex items-center gap-3 rounded-lg bg-white/[0.02] p-3 shadow-[inset_0_0_0_1px_var(--color-line)] transition-colors hover:bg-ion/[0.05] hover:shadow-[inset_0_0_0_1px_rgb(255_255_255/0.16)]"
                   >
                     {body}
                   </Link>

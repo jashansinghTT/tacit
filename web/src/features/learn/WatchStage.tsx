@@ -187,7 +187,7 @@ export function WatchStage() {
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0 }}
               onClick={() => narration.resume()}
-              className="absolute top-3 left-1/2 z-10 inline-flex -translate-x-1/2 items-center gap-2 rounded-full bg-ion px-3.5 py-1.5 text-xs font-medium text-ion-ink shadow-[0_8px_24px_-8px_rgb(60_215_255/0.7)]"
+              className="absolute top-3 left-1/2 z-10 inline-flex -translate-x-1/2 items-center gap-2 rounded-full bg-ion px-3.5 py-1.5 text-xs font-medium text-ion-ink shadow-[0_8px_24px_-8px_rgb(255_255_255/0.32)]"
               data-testid="narration-unblock"
             >
               <Volume2 className="size-3.5" /> Play the narration
@@ -232,7 +232,7 @@ export function WatchStage() {
             <span className="absolute inset-x-0 top-1/2 h-1 -translate-y-1/2 rounded-full bg-white/[0.08]" />
             <span className="absolute top-1/2 left-0 h-1 -translate-y-1/2 rounded-full bg-ion" style={{ width: `${(local / Math.max(0.01, t1 - t0)) * 100}%` }} />
             <span
-              className="absolute top-1/2 size-3 -translate-x-1/2 -translate-y-1/2 rounded-full bg-white shadow-[0_0_0_3px_rgb(60_215_255/0.3)] transition-transform group-hover:scale-110"
+              className="absolute top-1/2 size-3 -translate-x-1/2 -translate-y-1/2 rounded-full bg-white shadow-[0_0_0_3px_rgb(255_255_255/0.14)] transition-transform group-hover:scale-110"
               style={{ left: `${(local / Math.max(0.01, t1 - t0)) * 100}%` }}
             />
           </button>

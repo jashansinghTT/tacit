@@ -104,7 +104,7 @@ export function MotionPreview({ skillId, steps, duration, className }: { skillId
             aria-pressed={looping}
             className={cn(
               'ml-auto inline-flex h-8 items-center gap-1.5 rounded-md px-2.5 text-xs font-medium transition-colors disabled:opacity-40',
-              looping ? 'bg-ion-soft text-ion shadow-[inset_0_0_0_1px_rgb(60_215_255/0.4)]' : 'text-fg-subtle hover:bg-white/[0.05] hover:text-fg',
+              looping ? 'bg-ion-soft text-ion shadow-[inset_0_0_0_1px_rgb(255_255_255/0.18)]' : 'text-fg-subtle hover:bg-white/[0.05] hover:text-fg',
             )}
           >
             <Repeat className="size-3.5" />
@@ -144,7 +144,7 @@ function StepTrack({ steps, duration, time, onSeek, activeId }: { steps: PublicS
             }}
             className={cn(
               'absolute inset-y-0 overflow-hidden rounded-sm text-left transition-colors',
-              active ? 'bg-ion/[0.22] shadow-[inset_0_0_0_1px_rgb(60_215_255/0.6)]' : done ? 'bg-ion/[0.12]' : 'bg-white/[0.06] hover:bg-white/[0.09]',
+              active ? 'bg-ion/[0.22] shadow-[inset_0_0_0_1px_rgb(255_255_255/0.27)]' : done ? 'bg-ion/[0.12]' : 'bg-white/[0.06] hover:bg-white/[0.09]',
             )}
             style={{ left: pct(s.t_start), width: `calc(${pct(s.t_end - s.t_start)} - 2px)` }}
           >

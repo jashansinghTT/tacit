@@ -110,7 +110,7 @@ function PackRow({ item }: { item: ExLibraryItem }) {
               download
               data-testid="library-download"
               onClick={() => toast.ok('Skill pack downloading', l?.title)}
-              className="inline-flex h-8 items-center gap-2 rounded-md bg-ion px-3 text-[13px] font-medium text-ion-ink shadow-[0_0_0_1px_rgb(60_215_255/0.6),0_8px_24px_-8px_rgb(60_215_255/0.6)] hover:bg-[#6ee2ff]"
+              className="inline-flex h-8 items-center gap-2 rounded-md bg-ion px-3 text-[13px] font-medium text-ion-ink shadow-[0_0_0_1px_rgb(255_255_255/0.27),0_8px_24px_-8px_rgb(255_255_255/0.27)] hover:bg-[#ffffff]"
             >
               <Download className="size-3.5" /> Download
             </a>

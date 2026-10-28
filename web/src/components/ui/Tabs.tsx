@@ -73,7 +73,7 @@ export function Tabs<K extends string>({ items, value, onChange, className, size
             {active && (
               <motion.span
                 layoutId={`${id}-underline`}
-                className="absolute inset-x-2 -bottom-px h-0.5 rounded-full bg-ion shadow-[0_0_12px_rgb(60_215_255/0.8)]"
+                className="absolute inset-x-2 -bottom-px h-px bg-fg"
                 transition={{ type: 'spring', stiffness: 500, damping: 38 }}
               />
             )}

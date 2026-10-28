@@ -63,7 +63,7 @@ function ChipMap({ box, selected, onSelect }: { box: BoxStatus; selected: number
       <div className="pointer-events-none absolute inset-0 dot-bg opacity-60" />
       <div className="relative grid gap-6 md:grid-cols-2 [transform:rotateX(16deg)] [transform-origin:50%_100%] [transform-style:preserve-3d]">
         {boards.map(([board, chips]) => (
-          <div key={board} className="relative rounded-xl bg-gradient-to-br from-[#0f1a17] to-[#0b1210] p-5 shadow-[0_0_0_1px_rgb(61_220_151/0.15),0_30px_60px_-20px_rgb(0_0_0/0.9)]">
+          <div key={board} className="relative rounded-xl bg-gradient-to-br from-[#0f1a17] to-[#0b1210] p-5 shadow-[0_0_0_1px_rgb(143_214_174/0.15),0_30px_60px_-20px_rgb(0_0_0/0.9)]">
             <svg className="pointer-events-none absolute inset-0 size-full opacity-40" aria-hidden>
               {Array.from({ length: 12 }, (_, i) => (
                 <path key={i} d={`M0 ${20 + i * 22} H${60 + (i % 3) * 30} l14 14 H1000`} stroke="#3ddc97" strokeOpacity="0.12" fill="none" />
@@ -86,7 +86,7 @@ function ChipMap({ box, selected, onSelect }: { box: BoxStatus; selected: number
                     data-testid={`chip-${c.id}`}
                     className={cn(
                       'group relative flex min-h-44 flex-col rounded-lg bg-gradient-to-b from-ink-700 to-ink-800 p-4 text-left transition-shadow',
-                      active ? 'shadow-[0_0_0_1.5px_var(--color-ion),0_0_40px_-6px_rgb(60_215_255/0.6)]' : 'shadow-[0_0_0_1px_var(--color-line-strong),0_10px_20px_-6px_rgb(0_0_0/0.8)]',
+                      active ? 'shadow-[0_0_0_1.5px_var(--color-ion),0_0_40px_-6px_rgb(255_255_255/0.27)]' : 'shadow-[0_0_0_1px_var(--color-line-strong),0_10px_20px_-6px_rgb(0_0_0/0.8)]',
                     )}
                     aria-pressed={active}
                     aria-label={`Chip ${c.id}, ${groupInfo(c.group)?.label ?? c.group}`}

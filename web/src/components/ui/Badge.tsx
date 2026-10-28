@@ -8,11 +8,11 @@ export type Tone = 'neutral' | 'ion' | 'ok' | 'warn' | 'fault' | 'violet'
 
 const tones: Record<Tone, string> = {
   neutral: 'bg-white/[0.04] text-fg-muted shadow-[inset_0_0_0_1px_var(--color-line-strong)]',
-  ion: 'bg-ion-soft text-ion shadow-[inset_0_0_0_1px_rgb(60_215_255/0.28)]',
-  ok: 'bg-ok-soft text-ok shadow-[inset_0_0_0_1px_rgb(61_220_151/0.28)]',
-  warn: 'bg-warn-soft text-warn shadow-[inset_0_0_0_1px_rgb(255_181_71/0.3)]',
-  fault: 'bg-fault-soft text-fault shadow-[inset_0_0_0_1px_rgb(255_93_93/0.3)]',
-  violet: 'bg-[rgb(167_139_250/0.12)] text-data-right shadow-[inset_0_0_0_1px_rgb(167_139_250/0.3)]',
+  ion: 'bg-ion-soft text-ion shadow-[inset_0_0_0_1px_rgb(255_255_255/0.13)]',
+  ok: 'bg-ok-soft text-ok shadow-[inset_0_0_0_1px_rgb(143_214_174/0.28)]',
+  warn: 'bg-warn-soft text-warn shadow-[inset_0_0_0_1px_rgb(230_194_126/0.3)]',
+  fault: 'bg-fault-soft text-fault shadow-[inset_0_0_0_1px_rgb(236_138_138/0.3)]',
+  violet: 'bg-white/[0.04] text-data-right shadow-[inset_0_0_0_1px_rgb(182_182_201/0.3)]',
 }
 
 const dots: Record<Tone, string> = {

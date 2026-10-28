@@ -161,27 +161,27 @@ export function TopBar() {
     <header
       className={cn(
         'sticky top-0 z-40 h-[var(--header-h)] transition-[background-color,box-shadow,backdrop-filter] duration-300',
-        landing && !scrolled ? 'bg-transparent' : 'bg-ink-900/80 shadow-[0_1px_0_var(--color-line)] backdrop-blur-xl',
+        landing && !scrolled ? 'bg-transparent' : 'bg-ink-900/85 shadow-[0_1px_0_var(--color-line)] backdrop-blur-xl',
       )}
     >
-      <div className="mx-auto flex h-full max-w-[1680px] items-center gap-4 px-4 lg:px-6">
+      <div className="mx-auto flex h-full max-w-[1440px] items-center gap-4 px-5 lg:px-10">
         <Link to="/" className="shrink-0 rounded-md" aria-label="Tacit home" data-testid="nav-home">
           <Logo />
         </Link>
-        <nav aria-label="Main" className="ml-4 hidden items-center gap-0.5 lg:flex">
+        <nav aria-label="Main" className="ml-8 hidden items-center gap-1 lg:flex">
           {NAV.map((n) => (
             <NavLink
               key={n.to}
               to={n.to}
               data-testid={`nav-${n.to.slice(1)}`}
               className={({ isActive }) =>
-                cn('relative rounded-md px-3 py-1.5 text-[13px] font-medium transition-colors', isActive ? 'text-fg' : 'text-fg-subtle hover:text-fg')
+                cn('relative px-2.5 py-1.5 text-[13.5px] transition-colors', isActive ? 'text-fg' : 'text-fg-subtle hover:text-fg')
               }
             >
               {({ isActive }) => (
                 <>
                   {n.label}
-                  {isActive && <motion.span layoutId="nav-active" className="absolute inset-0 -z-10 rounded-md bg-white/[0.06] shadow-[inset_0_0_0_1px_var(--color-line)]" transition={{ type: 'spring', stiffness: 500, damping: 40 }} />}
+                  {isActive && <motion.span layoutId="nav-active" className="absolute inset-x-2.5 -bottom-[13px] h-px bg-fg" transition={{ type: 'spring', stiffness: 500, damping: 40 }} />}
                 </>
               )}
             </NavLink>
@@ -197,7 +197,7 @@ export function TopBar() {
           <button
             onClick={() => openTour(0)}
             data-testid="tour-start"
-            className="hidden h-8 items-center gap-1.5 rounded-full bg-ion-soft px-3 text-xs font-medium text-ion shadow-[inset_0_0_0_1px_rgb(60_215_255/0.3)] transition-colors hover:bg-ion/20 sm:inline-flex"
+            className="hidden h-8 items-center gap-1.5 rounded-full px-3 text-xs font-medium text-fg-muted shadow-[inset_0_0_0_1px_var(--color-line-strong)] transition-colors hover:text-fg hover:shadow-[inset_0_0_0_1px_var(--color-line-bright)] sm:inline-flex"
           >
             <Play className="size-3 fill-current" />
             Show me

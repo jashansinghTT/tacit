@@ -20,12 +20,12 @@ export function WhyQuote() {
     <figure
       className={cn(
         'relative overflow-hidden rounded-lg p-5 pl-6',
-        own ? 'bg-ion/[0.05] shadow-[inset_0_0_0_1px_rgb(60_215_255/0.22)]' : 'bg-white/[0.02] shadow-[inset_0_0_0_1px_var(--color-line-strong)]',
+        own ? 'bg-ion/[0.05] shadow-[inset_0_0_0_1px_rgb(255_255_255/0.1)]' : 'bg-white/[0.02] shadow-[inset_0_0_0_1px_var(--color-line-strong)]',
       )}
       data-testid="why-quote"
       data-source={step.why_source}
     >
-      <span className={cn('absolute inset-y-4 left-0 w-[3px] rounded-r-full', own ? 'bg-ion shadow-[0_0_12px_rgb(60_215_255/0.6)]' : 'bg-[repeating-linear-gradient(to_bottom,var(--color-fg-faint)_0_6px,transparent_6px_10px)]')} aria-hidden />
+      <span className={cn('absolute inset-y-4 left-0 w-[3px] rounded-r-full', own ? 'bg-ion shadow-[0_0_12px_rgb(255_255_255/0.27)]' : 'bg-[repeating-linear-gradient(to_bottom,var(--color-fg-faint)_0_6px,transparent_6px_10px)]')} aria-hidden />
       <div className="eyebrow mb-2 flex items-center gap-2">Why it matters</div>
       {asked && own && (
         <p className="mb-2 flex items-start gap-1.5 text-xs text-fg-subtle">

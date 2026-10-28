@@ -51,8 +51,8 @@ function MonthChart({ data }: { data: ExEarnings }) {
         <BarChart data={rows} margin={{ top: 8, right: 4, bottom: 0, left: 0 }}>
           <defs>
             <linearGradient id="earn-bar" x1="0" x2="0" y1="0" y2="1">
-              <stop offset="0" stopColor="#3cd7ff" stopOpacity={1} />
-              <stop offset="1" stopColor="#3cd7ff" stopOpacity={0.35} />
+              <stop offset="0" stopColor="#f4f4f5" stopOpacity={1} />
+              <stop offset="1" stopColor="#f4f4f5" stopOpacity={0.35} />
             </linearGradient>
           </defs>
           <CartesianGrid vertical={false} stroke="rgb(255 255 255 / 0.06)" />
@@ -91,7 +91,7 @@ function BySkill({ data, listings }: { data: ExEarnings; listings: ExListing[] }
               <span className="telemetry shrink-0 text-fg">{fmtMoney(r.amount, 'USD', 2)}</span>
             </div>
             <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-white/[0.05]">
-              <div className="h-full rounded-full bg-ion shadow-[0_0_10px_rgb(60_215_255/0.5)]" style={{ width: `${(r.amount / max) * 100}%` }} />
+              <div className="h-full rounded-full bg-ion shadow-[0_0_10px_rgb(255_255_255/0.23)]" style={{ width: `${(r.amount / max) * 100}%` }} />
             </div>
             <div className="mt-1 text-[11px] text-fg-subtle">
               {r.count} {r.count === 1 ? 'license' : 'licenses'}

@@ -33,10 +33,10 @@ export function containFit(srcW: number, srcH: number, dstW: number, dstH: numbe
 }
 
 const COLORS = {
-  left: '#3cd7ff',
-  right: '#a78bfa',
-  gaze: '#ffc857',
-  object: '#7cf5c4',
+  left: '#f4f4f5',
+  right: '#b6b6c9',
+  gaze: '#e7d3a1',
+  object: '#a7d7c2',
   pose: 'rgba(236,238,241,0.45)',
 }
 

@@ -10,7 +10,7 @@ import { FINGERTIPS, HAND_CONNECTIONS } from '@/lib/geometry'
  */
 export function GhostHand({
   points,
-  color = '#3cd7ff',
+  color = '#f4f4f5',
   intensity,
   jointScale = 1,
 }: {

@@ -11,7 +11,7 @@ export default function NotFoundPage() {
       <div className="relative mx-auto mt-16 max-w-xl overflow-hidden rounded-2xl panel p-10 text-center">
         <div className="pointer-events-none absolute inset-0 grid-bg opacity-60 fade-mask-b" />
         <div className="relative">
-          <div className="mx-auto grid size-12 place-items-center rounded-xl bg-ion-soft text-ion shadow-[inset_0_0_0_1px_rgb(60_215_255/0.3)]">
+          <div className="mx-auto grid size-12 place-items-center rounded-xl bg-ion-soft text-ion shadow-[inset_0_0_0_1px_rgb(255_255_255/0.14)]">
             <Compass className="size-6" />
           </div>
           <div className="telemetry mt-6 text-sm text-fg-subtle">404 · {pathname}</div>

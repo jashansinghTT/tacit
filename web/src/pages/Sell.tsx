@@ -38,7 +38,7 @@ function StepNav({ current, reached, valid, goto }: { current: number; reached: 
               <span
                 className={cn(
                   'telemetry grid size-6 shrink-0 place-items-center rounded-full text-[11px]',
-                  done ? 'bg-ok/15 text-ok shadow-[inset_0_0_0_1px_rgb(61_220_151/0.4)]' : on ? 'bg-ion text-ion-ink shadow-[0_0_14px_rgb(60_215_255/0.5)]' : 'text-fg-subtle shadow-[inset_0_0_0_1px_var(--color-line-strong)]',
+                  done ? 'bg-ok/15 text-ok shadow-[inset_0_0_0_1px_rgb(143_214_174/0.4)]' : on ? 'bg-ion text-ion-ink shadow-[0_0_14px_rgb(255_255_255/0.23)]' : 'text-fg-subtle shadow-[inset_0_0_0_1px_var(--color-line-strong)]',
                 )}
               >
                 {done ? <Check className="size-3.5" strokeWidth={3} /> : i + 1}
@@ -108,7 +108,7 @@ function Published({ listing, skill }: { listing: ExListing; skill: Skill }) {
           initial={{ scale: 0.5, opacity: 0 }}
           animate={{ scale: 1, opacity: 1 }}
           transition={{ type: 'spring', stiffness: 360, damping: 20 }}
-          className="grid size-16 place-items-center rounded-full bg-ok/15 text-ok shadow-[inset_0_0_0_1px_rgb(61_220_151/0.4),0_0_50px_-8px_rgb(61_220_151/0.7)]"
+          className="grid size-16 place-items-center rounded-full bg-ok/15 text-ok shadow-[inset_0_0_0_1px_rgb(143_214_174/0.4),0_0_50px_-8px_rgb(143_214_174/0.7)]"
         >
           <Rocket className="size-7" />
         </motion.div>
@@ -218,7 +218,7 @@ export default function SellPage() {
           ) : (
             <>
               {!isExpert && (
-                <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-lg bg-warn/[0.06] px-4 py-3 text-[13px] text-fg-muted shadow-[inset_0_0_0_1px_rgb(255_181_71/0.3)]" role="note">
+                <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-lg bg-warn/[0.06] px-4 py-3 text-[13px] text-fg-muted shadow-[inset_0_0_0_1px_rgb(230_194_126/0.3)]" role="note">
                   <span>
                     This is {expertName}’s skill. Only {expertName.split(' ')[0]} can sign the consent and list it.
                   </span>
@@ -246,7 +246,7 @@ export default function SellPage() {
                       </motion.div>
                     </AnimatePresence>
                     {step === 'review' && create.isError && (
-                      <div role="alert" data-testid="sell-error" className="mt-4 rounded-lg bg-fault-soft px-4 py-3 text-[13px] text-fg shadow-[inset_0_0_0_1px_rgb(255_93_93/0.35)]">
+                      <div role="alert" data-testid="sell-error" className="mt-4 rounded-lg bg-fault-soft px-4 py-3 text-[13px] text-fg shadow-[inset_0_0_0_1px_rgb(236_138_138/0.35)]">
                         <div className="font-medium text-fault">The Exchange did not accept this listing</div>
                         <div className="mt-0.5 text-fg-muted">{(create.error as Error).message}</div>
                       </div>

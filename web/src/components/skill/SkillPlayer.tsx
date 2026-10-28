@@ -110,7 +110,7 @@ export function SkillPlayer({ skill, tracks, pb, className, showTimeline = true 
         <button
           aria-pressed={looping}
           onClick={() => (looping || !step ? pb.setLoop(null) : pb.setLoop([step.t_start, step.t_end]))}
-          className={cn('inline-flex h-8 items-center gap-1.5 rounded-md px-2.5 text-xs font-medium transition-colors', looping ? 'bg-ion-soft text-ion shadow-[inset_0_0_0_1px_rgb(60_215_255/0.35)]' : 'text-fg-muted hover:bg-white/5 hover:text-fg')}
+          className={cn('inline-flex h-8 items-center gap-1.5 rounded-md px-2.5 text-xs font-medium transition-colors', looping ? 'bg-ion-soft text-ion shadow-[inset_0_0_0_1px_rgb(255_255_255/0.16)]' : 'text-fg-muted hover:bg-white/5 hover:text-fg')}
           data-testid="loop-step"
         >
           <Repeat className="size-3.5" />

@@ -67,7 +67,7 @@ export function BoxSection() {
                 <>
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-2.5">
-                      <div className="grid size-9 place-items-center rounded-md bg-ion-soft text-ion shadow-[inset_0_0_0_1px_rgb(60_215_255/0.3)]">
+                      <div className="grid size-9 place-items-center rounded-md bg-ion-soft text-ion shadow-[inset_0_0_0_1px_rgb(255_255_255/0.14)]">
                         <Cpu className="size-4.5" />
                       </div>
                       <div>

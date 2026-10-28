@@ -39,7 +39,7 @@ export function StepRail({ lesson, quizPassed, savedDone = 0 }: { lesson: Lesson
                 data-testid={`rail-step-${s.index}`}
                 className={cn(
                   'group flex w-full items-center gap-3 rounded-md p-2 text-left transition-colors',
-                  active ? 'bg-ion/[0.08] shadow-[inset_0_0_0_1px_rgb(60_215_255/0.45)]' : 'hover:bg-white/[0.04]',
+                  active ? 'bg-ion/[0.08] shadow-[inset_0_0_0_1px_rgb(255_255_255/0.2)]' : 'hover:bg-white/[0.04]',
                 )}
               >
                 <span className="relative h-10 w-16 shrink-0 overflow-hidden rounded-sm bg-ink-700 shadow-[inset_0_0_0_1px_var(--color-line)]">
@@ -71,7 +71,7 @@ export function StepRail({ lesson, quizPassed, savedDone = 0 }: { lesson: Lesson
             data-testid="rail-quiz"
             className={cn(
               'group flex w-full items-center gap-3 rounded-md p-2 text-left transition-colors',
-              view === 'quiz' ? 'bg-ion/[0.08] shadow-[inset_0_0_0_1px_rgb(60_215_255/0.45)]' : 'hover:bg-white/[0.04]',
+              view === 'quiz' ? 'bg-ion/[0.08] shadow-[inset_0_0_0_1px_rgb(255_255_255/0.2)]' : 'hover:bg-white/[0.04]',
             )}
           >
             <span className={cn('grid h-10 w-16 shrink-0 place-items-center rounded-sm shadow-[inset_0_0_0_1px_var(--color-line)]', quizPassed ? 'bg-ok/15 text-ok' : 'bg-ink-700 text-fg-subtle')}>

@@ -36,7 +36,7 @@ export function ExchangeNav() {
             >
               <l.icon className="size-4" aria-hidden />
               {l.label}
-              {on && <motion.span layoutId="exnav-underline" className="absolute inset-x-2 -bottom-px h-0.5 rounded-full bg-ion shadow-[0_0_12px_rgb(60_215_255/0.8)]" transition={{ type: 'spring', stiffness: 500, damping: 38 }} />}
+              {on && <motion.span layoutId="exnav-underline" className="absolute inset-x-2 -bottom-px h-0.5 rounded-full bg-ion shadow-[0_0_12px_rgb(255_255_255/0.36)]" transition={{ type: 'spring', stiffness: 500, damping: 38 }} />}
             </NavLink>
           )
         })}

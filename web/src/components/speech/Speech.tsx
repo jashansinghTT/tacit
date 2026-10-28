@@ -31,7 +31,7 @@ export function TalkButton({ state, level, onBegin, onEnd, label = 'Answer by vo
         className={cn(
           'relative inline-flex items-center gap-2 rounded-full font-medium transition-all disabled:opacity-40',
           size === 'sm' ? 'h-8 px-3 text-xs' : 'h-10 px-4 text-[13px]',
-          rec ? 'bg-fault text-white shadow-[0_0_0_4px_rgb(255_93_93/0.2),0_0_24px_rgb(255_93_93/0.5)]' : 'bg-ion-soft text-ion shadow-[inset_0_0_0_1px_rgb(60_215_255/0.35)] hover:bg-ion/20',
+          rec ? 'bg-fault text-white shadow-[0_0_0_4px_rgb(236_138_138/0.2),0_0_24px_rgb(236_138_138/0.5)]' : 'bg-ion-soft text-ion shadow-[inset_0_0_0_1px_rgb(255_255_255/0.16)] hover:bg-ion/20',
         )}
       >
         {rec && <span className="absolute inset-0 animate-ping rounded-full bg-fault/30" aria-hidden />}

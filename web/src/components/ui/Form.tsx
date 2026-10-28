@@ -14,7 +14,7 @@ export function Switch({ checked, onChange, label, disabled, className }: { chec
       onClick={() => onChange(!checked)}
       className={cn(
         'relative inline-flex h-5 w-9 shrink-0 items-center rounded-full transition-colors disabled:opacity-40',
-        checked ? 'bg-ion shadow-[0_0_12px_rgb(60_215_255/0.5)]' : 'bg-ink-600 shadow-[inset_0_0_0_1px_var(--color-line-strong)]',
+        checked ? 'bg-ion shadow-[0_0_12px_rgb(255_255_255/0.23)]' : 'bg-ink-600 shadow-[inset_0_0_0_1px_var(--color-line-strong)]',
         className,
       )}
     >
@@ -42,14 +42,14 @@ export function CheckRow({ checked, onChange, title, description, locked, tone =
       data-testid={testId}
       className={cn(
         'flex cursor-pointer items-start gap-3 rounded-lg p-3.5 transition-colors',
-        locked ? 'cursor-not-allowed bg-white/[0.02] shadow-[inset_0_0_0_1px_var(--color-line)]' : checked ? 'bg-ion/[0.06] shadow-[inset_0_0_0_1px_rgb(60_215_255/0.35)]' : 'bg-white/[0.02] shadow-[inset_0_0_0_1px_var(--color-line)] hover:bg-white/[0.04]',
+        locked ? 'cursor-not-allowed bg-white/[0.02] shadow-[inset_0_0_0_1px_var(--color-line)]' : checked ? 'bg-ion/[0.06] shadow-[inset_0_0_0_1px_rgb(255_255_255/0.16)]' : 'bg-white/[0.02] shadow-[inset_0_0_0_1px_var(--color-line)] hover:bg-white/[0.04]',
       )}
     >
       <input id={id} type="checkbox" className="peer sr-only" checked={checked} disabled={locked} onChange={(e) => onChange?.(e.target.checked)} />
       <span
         className={cn(
           'mt-0.5 grid size-[18px] shrink-0 place-items-center rounded-[4px] transition-colors peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-ion',
-          locked ? 'bg-fault-soft text-fault shadow-[inset_0_0_0_1px_rgb(255_93_93/0.4)]' : checked ? (tone === 'ion' ? 'bg-ion text-ion-ink' : 'bg-fault text-white') : 'shadow-[inset_0_0_0_1.5px_var(--color-line-bright)]',
+          locked ? 'bg-fault-soft text-fault shadow-[inset_0_0_0_1px_rgb(236_138_138/0.4)]' : checked ? (tone === 'ion' ? 'bg-ion text-ion-ink' : 'bg-fault text-white') : 'shadow-[inset_0_0_0_1.5px_var(--color-line-bright)]',
         )}
         aria-hidden
       >
@@ -88,7 +88,7 @@ export const TextInput = forwardRef<HTMLInputElement, InputHTMLAttributes<HTMLIn
       <input
         ref={ref}
         className={cn(
-          'h-10 w-full rounded-md bg-ink-900 text-sm text-fg placeholder:text-fg-faint shadow-[inset_0_0_0_1px_var(--color-line-strong)] transition-shadow outline-none focus:shadow-[inset_0_0_0_1px_var(--color-ion),0_0_0_3px_rgb(60_215_255/0.15)]',
+          'h-10 w-full rounded-md bg-ink-900 text-sm text-fg placeholder:text-fg-faint shadow-[inset_0_0_0_1px_var(--color-line-strong)] transition-shadow outline-none focus:shadow-[inset_0_0_0_1px_var(--color-ion),0_0_0_3px_rgb(255_255_255/0.07)]',
           icon ? 'pr-3 pl-9' : 'px-3',
         )}
         {...rest}

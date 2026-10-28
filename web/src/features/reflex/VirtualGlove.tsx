@@ -125,7 +125,7 @@ function Hand({ track, timeRef, side, curls }: { track: FingerTrack | undefined;
   const group = useRef<THREE.Group>(null)
   const target = useRef([0, 0, 0, 0, 0])
   const reduce = useReducedMotion()
-  const strip = useMemo(() => new THREE.MeshStandardMaterial({ color: '#0b0d10', emissive: new THREE.Color('#3cd7ff'), emissiveIntensity: 1.3, toneMapped: false }), [])
+  const strip = useMemo(() => new THREE.MeshStandardMaterial({ color: '#0b0d10', emissive: new THREE.Color('#f4f4f5'), emissiveIntensity: 1.3, toneMapped: false }), [])
   useFrame(({ clock }, dt) => {
     curlsAt(track, timeRef.current, target.current)
     const k = 1 - Math.exp(-dt * 18)
@@ -164,7 +164,7 @@ export function VirtualGlove({ track, timeRef, side = 'right', className }: { tr
         <hemisphereLight args={['#e6eef8', '#0b0d10', 0.75]} />
         <directionalLight position={[0.4, 0.7, 0.7]} intensity={2.0} />
         <directionalLight position={[0.1, 0.15, 0.9]} intensity={0.55} />
-        <directionalLight position={[-0.6, 0.3, -0.5]} intensity={1.0} color="#3cd7ff" />
+        <directionalLight position={[-0.6, 0.3, -0.5]} intensity={1.0} color="#f4f4f5" />
         <Hand track={track} timeRef={timeRef} side={side} curls={curls} />
         <ContactShadows position={[0, -0.072, 0]} opacity={0.55} scale={0.45} blur={2.6} far={0.25} resolution={512} color="#000000" />
         <OrbitControls target={TARGET.toArray()} enablePan={false} minDistance={0.2} maxDistance={0.8} enableDamping makeDefault />

@@ -28,7 +28,7 @@ function PersonaNote() {
   if (p.role === 'trainee') return null
   const name = users.data?.find((u) => u.id === persona)?.name ?? p.name
   return (
-    <div className="mb-5 flex flex-wrap items-center gap-3 rounded-lg bg-ion/[0.05] px-4 py-3 text-[13px] text-fg-muted shadow-[inset_0_0_0_1px_rgb(60_215_255/0.2)]" data-testid="persona-note">
+    <div className="mb-5 flex flex-wrap items-center gap-3 rounded-lg bg-ion/[0.05] px-4 py-3 text-[13px] text-fg-muted shadow-[inset_0_0_0_1px_rgb(255_255_255/0.09)]" data-testid="persona-note">
       <Sparkles className="size-4 text-ion" />
       <span>
         You are viewing as <span className="text-fg">{name}</span> ({p.roleLabel.toLowerCase()}). Progress and certificates are saved for whoever is learning.

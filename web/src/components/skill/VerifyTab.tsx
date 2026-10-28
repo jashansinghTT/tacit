@@ -167,7 +167,7 @@ export function VerifyTab({ skill }: { skill: Skill }) {
           <ProcessingPanel job={job} title="Verifying" />
         ) : verified ? (
           <Panel title="Verification certificate" actions={<Award className="size-4 text-ok" />} data-testid="certificate">
-            <div className="relative overflow-hidden rounded-lg bg-gradient-to-br from-ink-750 to-ink-850 p-6 shadow-[inset_0_0_0_1px_rgb(61_220_151/0.25)]">
+            <div className="relative overflow-hidden rounded-lg bg-gradient-to-br from-ink-750 to-ink-850 p-6 shadow-[inset_0_0_0_1px_rgb(143_214_174/0.25)]">
               <div className="pointer-events-none absolute inset-0 opacity-[0.07]" style={{ backgroundImage: 'repeating-linear-gradient(45deg, #3ddc97 0 1px, transparent 1px 12px)' }} />
               <div className="relative">
                 <div className="eyebrow text-ok">Tacit provenance certificate</div>

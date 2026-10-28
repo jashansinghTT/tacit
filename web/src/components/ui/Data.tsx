@@ -24,11 +24,11 @@ const toneBg: Record<Tone, string> = {
 }
 export const toneHex: Record<Tone, string> = {
   neutral: '#a3a9b2',
-  ion: '#3cd7ff',
+  ion: '#f4f4f5',
   ok: '#3ddc97',
   warn: '#ffb547',
   fault: '#ff5d5d',
-  violet: '#a78bfa',
+  violet: '#b6b6c9',
 }
 
 /** Counts up to a number once it changes (telemetry ticking). */
@@ -222,7 +222,7 @@ export function ErrorState({ error, onRetry, className, title, action }: { error
   )
 }
 
-const AVATAR_HUES = ['#3cd7ff', '#a78bfa', '#3ddc97', '#ffb547', '#ff7ab6', '#7aa2ff']
+const AVATAR_HUES = ['#e5e5e5', '#c7c7c7', '#a8a8a8', '#d9d9d9', '#b5b5b5']
 
 export function Avatar({ name, src, size = 28, className }: { name: string; src?: string | null; size?: number; className?: string }) {
   const [broken, setBroken] = useState(false)
@@ -230,7 +230,7 @@ export function Avatar({ name, src, size = 28, className }: { name: string; src?
   return (
     <span
       className={cn('relative inline-grid shrink-0 place-items-center overflow-hidden rounded-full font-medium text-ink-950', className)}
-      style={{ width: size, height: size, fontSize: size * 0.38, background: `linear-gradient(135deg, ${hue}, ${hue}99)` }}
+      style={{ width: size, height: size, fontSize: size * 0.38, background: hue }}
       aria-hidden
     >
       {src && !broken ? <img src={src} alt="" className="size-full object-cover" onError={() => setBroken(true)} /> : initials(name)}

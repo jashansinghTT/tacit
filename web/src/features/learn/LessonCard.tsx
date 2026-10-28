@@ -18,7 +18,7 @@ export function StepSegments({ done, total, className }: { done: number; total: 
   return (
     <div className={cn('flex gap-[3px]', className)} role="meter" aria-label="Steps practised" aria-valuemin={0} aria-valuemax={n} aria-valuenow={done}>
       {Array.from({ length: n }, (_, i) => (
-        <span key={i} className={cn('h-1 flex-1 rounded-full', i < done ? 'bg-ion shadow-[0_0_8px_rgb(60_215_255/0.5)]' : 'bg-white/[0.08]')} />
+        <span key={i} className={cn('h-1 flex-1 rounded-full', i < done ? 'bg-ion shadow-[0_0_8px_rgb(255_255_255/0.23)]' : 'bg-white/[0.08]')} />
       ))}
     </div>
   )
@@ -102,7 +102,7 @@ export function ContinueCard({ lesson }: { lesson: LessonItem }) {
       <div className="relative aspect-video overflow-hidden bg-ink-700 md:aspect-auto md:min-h-[260px]">
         {lesson.thumb && <img src={lesson.thumb} alt="" className="absolute inset-0 size-full object-cover transition-transform duration-700 group-hover:scale-[1.02]" />}
         <div className="absolute inset-0 bg-gradient-to-r from-transparent via-transparent to-ink-850 max-md:bg-gradient-to-t" />
-        <span className="absolute top-1/2 left-1/2 grid size-14 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-ion text-ion-ink shadow-[0_0_0_8px_rgb(60_215_255/0.15),0_12px_40px_-8px_rgb(60_215_255/0.8)] transition-transform group-hover:scale-105">
+        <span className="absolute top-1/2 left-1/2 grid size-14 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-ion text-ion-ink shadow-[0_0_0_8px_rgb(255_255_255/0.07),0_12px_40px_-8px_rgb(255_255_255/0.36)] transition-transform group-hover:scale-105">
           <Play className="size-6 translate-x-0.5 fill-current" />
         </span>
       </div>
@@ -129,7 +129,7 @@ export function ContinueCard({ lesson }: { lesson: LessonItem }) {
           </div>
           <StepSegments done={p?.steps_done ?? 0} total={total} />
         </div>
-        <span className="inline-flex w-fit items-center gap-2 rounded-md bg-ion px-4 py-2.5 text-sm font-medium text-ion-ink shadow-[0_0_0_1px_rgb(60_215_255/0.6),0_8px_24px_-8px_rgb(60_215_255/0.6)] transition-colors group-hover:bg-[#6ee2ff]">
+        <span className="inline-flex w-fit items-center gap-2 rounded-md bg-ion px-4 py-2.5 text-sm font-medium text-ion-ink shadow-[0_0_0_1px_rgb(255_255_255/0.27),0_8px_24px_-8px_rgb(255_255_255/0.27)] transition-colors group-hover:bg-[#ffffff]">
           {s === 'progress' ? 'Continue lesson' : 'Start lesson'} <ArrowRight className="size-4" />
         </span>
       </div>

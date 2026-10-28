@@ -75,8 +75,8 @@ function Pipeline() {
       <svg viewBox="0 0 1000 120" className="absolute inset-x-0 top-0 h-[120px] w-full overflow-visible" preserveAspectRatio="none" aria-hidden>
         <defs>
           <linearGradient ref={grad} id="beam-grad" gradientUnits="userSpaceOnUse" x1="-200" y1="0" x2="-100" y2="0">
-            <stop offset="0" stopColor="#3cd7ff" stopOpacity="0" />
-            <stop offset="0.7" stopColor="#3cd7ff" stopOpacity="1" />
+            <stop offset="0" stopColor="#f4f4f5" stopOpacity="0" />
+            <stop offset="0.7" stopColor="#f4f4f5" stopOpacity="1" />
             <stop offset="1" stopColor="#ffffff" stopOpacity="1" />
           </linearGradient>
           <filter id="beam-glow" x="-20%" y="-200%" width="140%" height="500%">
@@ -98,7 +98,7 @@ function Pipeline() {
                 <div
                   className={cn('relative grid place-items-center rounded-full bg-ink-800 transition-[box-shadow,color] duration-300', big ? 'size-16' : 'size-12', lit ? 'text-ion' : 'text-fg-muted')}
                   style={{
-                    boxShadow: `6px 6px 12px rgb(0 0 0 / 0.45), -4px -4px 10px rgb(255 255 255 / 0.03), inset 1px 1px 1px rgb(255 255 255 / 0.05), inset 4px 4px 8px rgb(0 0 0 / 0.4)${lit ? ', 0 0 32px rgb(60 215 255 / 0.45), 0 0 0 1px rgb(60 215 255 / 0.5)' : ''}`,
+                    boxShadow: `6px 6px 12px rgb(0 0 0 / 0.45), -4px -4px 10px rgb(255 255 255 / 0.03), inset 1px 1px 1px rgb(255 255 255 / 0.05), inset 4px 4px 8px rgb(0 0 0 / 0.4)${lit ? ', 0 0 32px rgb(244 244 245 / 0.45), 0 0 0 1px rgb(244 244 245 / 0.5)' : ''}`,
                   }}
                 >
                   <span className="pointer-events-none absolute -inset-[7px] rounded-full border border-dotted border-white/10" aria-hidden />
@@ -107,7 +107,7 @@ function Pipeline() {
                     <span
                       key={`${i}-${Date.now()}`}
                       className="pointer-events-none absolute inset-0 rounded-full"
-                      style={{ background: 'radial-gradient(circle, rgb(60 215 255 / 0.55), transparent 65%)', animation: `splash ${SPLASH_MS}ms ease-out forwards` }}
+                      style={{ background: 'radial-gradient(circle, rgb(244 244 245 / 0.55), transparent 65%)', animation: `splash ${SPLASH_MS}ms ease-out forwards` }}
                       onAnimationEnd={() => setSplash(null)}
                       aria-hidden
                     />
@@ -137,7 +137,7 @@ export function FlowSection() {
     <section className="relative px-4 pt-20 pb-16 lg:px-6" id="how" data-testid="landing-flow">
       <div
         className="relative mx-auto max-w-[1280px] overflow-hidden rounded-[20px] border border-line bg-[#0b0d10] px-6 pt-20 pb-16"
-        style={{ backgroundImage: 'radial-gradient(ellipse 70% 55% at 50% 118%, rgb(60 215 255 / 0.32), rgb(60 215 255 / 0.08) 45%, transparent 70%), radial-gradient(ellipse 50% 40% at 50% -10%, rgb(255 255 255 / 0.05), transparent 70%)' }}
+        style={{ backgroundImage: 'radial-gradient(ellipse 70% 55% at 50% 118%, rgb(244 244 245 / 0.32), rgb(244 244 245 / 0.08) 45%, transparent 70%), radial-gradient(ellipse 50% 40% at 50% -10%, rgb(255 255 255 / 0.05), transparent 70%)' }}
       >
         <div
           className="pointer-events-none absolute inset-0 opacity-50"

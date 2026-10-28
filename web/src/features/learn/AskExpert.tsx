@@ -249,7 +249,7 @@ export function AskExpert({ className }: { className?: string }) {
               exit={{ height: 0, opacity: 0 }}
               className="overflow-hidden"
             >
-              <div className="mb-2 flex items-center gap-3 rounded-lg bg-fault/[0.08] px-3 py-2 shadow-[inset_0_0_0_1px_rgb(255_93_93/0.25)]" data-testid="tutor-recording">
+              <div className="mb-2 flex items-center gap-3 rounded-lg bg-fault/[0.08] px-3 py-2 shadow-[inset_0_0_0_1px_rgb(236_138_138/0.25)]" data-testid="tutor-recording">
                 <span className="size-2 animate-pulse rounded-full bg-fault" aria-hidden />
                 <span className="text-xs text-fg">Listening. Stop when you are done, or just pause.</span>
                 <LevelMeter level={mic.level} active className="ml-auto h-5" bars={14} />
@@ -269,7 +269,7 @@ export function AskExpert({ className }: { className?: string }) {
             data-testid="tutor-mic"
             className={cn(
               'relative grid size-10 shrink-0 place-items-center rounded-full transition-all disabled:opacity-40',
-              recording ? 'bg-fault text-white shadow-[0_0_0_4px_rgb(255_93_93/0.2),0_0_20px_rgb(255_93_93/0.45)]' : 'bg-ion-soft text-ion shadow-[inset_0_0_0_1px_rgb(60_215_255/0.35)] hover:bg-ion/20',
+              recording ? 'bg-fault text-white shadow-[0_0_0_4px_rgb(236_138_138/0.2),0_0_20px_rgb(236_138_138/0.45)]' : 'bg-ion-soft text-ion shadow-[inset_0_0_0_1px_rgb(255_255_255/0.16)] hover:bg-ion/20',
             )}
           >
             {recording ? <Square className="size-3.5 fill-current" /> : <Mic className="size-4" />}
@@ -288,7 +288,7 @@ export function AskExpert({ className }: { className?: string }) {
               placeholder={`Ask ${first} a question…`}
               aria-label="Your question"
               data-testid="tutor-input"
-              className="block max-h-28 min-h-10 w-full resize-none rounded-xl bg-ink-900 py-2.5 pr-11 pl-3.5 text-[13.5px] text-fg placeholder:text-fg-faint shadow-[inset_0_0_0_1px_var(--color-line-strong)] outline-none focus:shadow-[inset_0_0_0_1px_var(--color-ion),0_0_0_3px_rgb(60_215_255/0.15)]"
+              className="block max-h-28 min-h-10 w-full resize-none rounded-xl bg-ink-900 py-2.5 pr-11 pl-3.5 text-[13.5px] text-fg placeholder:text-fg-faint shadow-[inset_0_0_0_1px_var(--color-line-strong)] outline-none focus:shadow-[inset_0_0_0_1px_var(--color-ion),0_0_0_3px_rgb(255_255_255/0.07)]"
             />
             <span className="absolute right-1.5 bottom-1.5">
               {tutor.busy ? (

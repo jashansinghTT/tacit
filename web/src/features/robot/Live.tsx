@@ -81,7 +81,7 @@ export function JointTelemetry({ robot, pose }: { robot: SimRobot; pose: Mutable
             </div>
             <div className="relative mt-1 h-1 overflow-hidden rounded-full bg-white/[0.06]">
               <div className="absolute inset-y-0 left-1/2 w-px bg-white/15" />
-              <div ref={(e) => void (bars.current[i] = e)} className="absolute inset-y-0 left-1/2 w-1.5 -ml-[3px] rounded-full bg-ion shadow-[0_0_8px_rgb(60_215_255/0.7)]" />
+              <div ref={(e) => void (bars.current[i] = e)} className="absolute inset-y-0 left-1/2 w-1.5 -ml-[3px] rounded-full bg-ion shadow-[0_0_8px_rgb(255_255_255/0.32)]" />
             </div>
           </div>
         ))}

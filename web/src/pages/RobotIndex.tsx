@@ -43,7 +43,7 @@ function ReadinessTrack({ stage, training }: { stage: Stage | null; training: bo
             <span
               className={cn(
                 'grid size-6 shrink-0 place-items-center rounded-md',
-                done ? 'bg-ion-soft text-ion shadow-[inset_0_0_0_1px_rgb(60_215_255/0.35)]' : 'bg-white/[0.03] text-fg-faint shadow-[inset_0_0_0_1px_var(--color-line)]',
+                done ? 'bg-ion-soft text-ion shadow-[inset_0_0_0_1px_rgb(255_255_255/0.16)]' : 'bg-white/[0.03] text-fg-faint shadow-[inset_0_0_0_1px_var(--color-line)]',
                 active && 'animate-pulse',
               )}
               title={s.label}

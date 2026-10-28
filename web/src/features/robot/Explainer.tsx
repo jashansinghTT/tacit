@@ -137,7 +137,7 @@ export function ExplainerStrip({
                 <span
                   className={cn(
                     'grid size-6 place-items-center rounded-md',
-                    n.state === 'done' && 'bg-ion-soft text-ion shadow-[inset_0_0_0_1px_rgb(60_215_255/0.35)]',
+                    n.state === 'done' && 'bg-ion-soft text-ion shadow-[inset_0_0_0_1px_rgb(255_255_255/0.16)]',
                     n.state === 'active' && 'bg-ion text-ion-ink shadow-glow',
                     n.state === 'pending' && 'bg-white/[0.03] text-fg-faint shadow-[inset_0_0_0_1px_var(--color-line-strong)]',
                   )}
@@ -162,7 +162,7 @@ export function ExplainerStrip({
                 className={cn(
                   'absolute inset-x-0 bottom-0 h-0.5',
                   n.state === 'done' && 'bg-ion/70',
-                  n.state === 'active' && 'animate-shimmer bg-[linear-gradient(90deg,rgb(60_215_255/0.25),var(--color-ion),rgb(60_215_255/0.25))] bg-[length:200%_100%]',
+                  n.state === 'active' && 'animate-shimmer bg-[linear-gradient(90deg,rgb(255_255_255/0.11),var(--color-ion),rgb(255_255_255/0.11))] bg-[length:200%_100%]',
                   n.state === 'pending' && 'bg-white/[0.06]',
                 )}
                 aria-hidden

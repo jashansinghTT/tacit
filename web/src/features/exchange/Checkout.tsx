@@ -31,14 +31,14 @@ export function LicenseOptions({ listing, value, onChange, dense }: { listing: E
             className={cn(
               'relative flex cursor-pointer items-center gap-3 rounded-lg transition-[background-color,box-shadow]',
               dense ? 'p-2.5' : 'p-3',
-              on ? 'bg-ion/[0.07] shadow-[inset_0_0_0_1px_rgb(60_215_255/0.55),0_0_24px_-12px_rgb(60_215_255/0.6)]' : 'bg-white/[0.02] shadow-[inset_0_0_0_1px_var(--color-line)] hover:bg-white/[0.04]',
+              on ? 'bg-ion/[0.07] shadow-[inset_0_0_0_1px_rgb(255_255_255/0.25),0_0_24px_-12px_rgb(255_255_255/0.27)]' : 'bg-white/[0.02] shadow-[inset_0_0_0_1px_var(--color-line)] hover:bg-white/[0.04]',
             )}
           >
             <input type="radio" name={name} value={t} checked={on} onChange={() => onChange(t)} className="peer sr-only" />
             <span
               className={cn(
                 'grid size-4 shrink-0 place-items-center rounded-full peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-ion',
-                on ? 'bg-ion shadow-[0_0_10px_rgb(60_215_255/0.6)]' : 'shadow-[inset_0_0_0_1.5px_var(--color-line-bright)]',
+                on ? 'bg-ion shadow-[0_0_10px_rgb(255_255_255/0.27)]' : 'shadow-[inset_0_0_0_1.5px_var(--color-line-bright)]',
               )}
               aria-hidden
             >
@@ -83,7 +83,7 @@ export function LicensePanel({ listing, onLicense, type, setType }: { listing: E
         <RoyaltyBar amount={amount} split={listing.royalty_split} expertName={listing.expert.name} plantName={listing.plant} currency={listing.currency} compact />
       </div>
       {own ? (
-        <div className="mt-4 rounded-lg bg-ion/[0.05] p-3 text-xs text-fg-muted shadow-[inset_0_0_0_1px_rgb(60_215_255/0.2)]">
+        <div className="mt-4 rounded-lg bg-ion/[0.05] p-3 text-xs text-fg-muted shadow-[inset_0_0_0_1px_rgb(255_255_255/0.09)]">
           This is your listing. Robot makers license it here; you earn {fmtPct(listing.royalty_split.expert)} of every fee.
           <div className="mt-2 flex flex-wrap gap-2">
             <Button size="xs" variant="secondary" onClick={() => switchTo('u_atlas')} data-testid="view-as-buyer">
@@ -127,7 +127,7 @@ function ReceiptView({ result, listing, buyer }: { result: LicenseResult; listin
           initial={{ scale: 0.6, opacity: 0 }}
           animate={{ scale: 1, opacity: 1 }}
           transition={{ type: 'spring', stiffness: 380, damping: 22 }}
-          className="grid size-14 place-items-center rounded-full bg-ok/15 text-ok shadow-[inset_0_0_0_1px_rgb(61_220_151/0.4),0_0_40px_-6px_rgb(61_220_151/0.6)]"
+          className="grid size-14 place-items-center rounded-full bg-ok/15 text-ok shadow-[inset_0_0_0_1px_rgb(143_214_174/0.4),0_0_40px_-6px_rgb(143_214_174/0.6)]"
         >
           <CircleCheck className="size-7" />
         </motion.div>
@@ -190,7 +190,7 @@ function ReceiptView({ result, listing, buyer }: { result: LicenseResult; listin
           download
           data-testid="download-pack"
           onClick={() => toast.ok('Skill pack downloading', 'Motion, SOP, robot program and certificates. No video.')}
-          className="inline-flex h-11 flex-1 items-center justify-center gap-2 rounded-lg bg-ion px-5 text-[15px] font-medium text-ion-ink shadow-[0_0_0_1px_rgb(60_215_255/0.6),0_8px_24px_-8px_rgb(60_215_255/0.6),inset_0_1px_0_rgb(255_255_255/0.45)] transition-colors hover:bg-[#6ee2ff]"
+          className="inline-flex h-11 flex-1 items-center justify-center gap-2 rounded-lg bg-ion px-5 text-[15px] font-medium text-ion-ink shadow-[0_0_0_1px_rgb(255_255_255/0.27),0_8px_24px_-8px_rgb(255_255_255/0.27),inset_0_1px_0_rgb(255_255_255/0.45)] transition-colors hover:bg-[#ffffff]"
         >
           <Download className="size-4" /> Download skill pack (.zip)
         </a>

@@ -8,7 +8,7 @@ import { useFeatured } from '@/lib/featured'
 
 function Tile({ className, eyebrow, title, body, to, children }: { className?: string; eyebrow: string; title: string; body: string; to: string; children: ReactNode }) {
   return (
-    <Spotlight className={cn('panel group overflow-hidden rounded-2xl has-[:focus-visible]:shadow-[0_0_0_2px_var(--color-ion),0_0_28px_-6px_rgb(60_215_255/0.7)]', className)}>
+    <Spotlight className={cn('panel group overflow-hidden rounded-2xl has-[:focus-visible]:shadow-[0_0_0_2px_var(--color-ion),0_0_28px_-6px_rgb(255_255_255/0.32)]', className)}>
       <Link to={to} className="flex h-full flex-col p-6 outline-none">
         <div className="flex items-start justify-between gap-4">
           <div>
@@ -30,7 +30,7 @@ function LessonMini() {
     <div className="flex h-full gap-4 rounded-xl bg-ink-900/70 p-4 shadow-[inset_0_0_0_1px_var(--color-line)]">
       <ol className="flex-1 space-y-2">
         {steps.map((s, i) => (
-          <li key={s} className={cn('flex items-center gap-2.5 rounded-md px-2.5 py-2 text-[13px]', i === 2 ? 'bg-ion/[0.08] text-fg shadow-[inset_0_0_0_1px_rgb(60_215_255/0.3)]' : 'text-fg-subtle')}>
+          <li key={s} className={cn('flex items-center gap-2.5 rounded-md px-2.5 py-2 text-[13px]', i === 2 ? 'bg-ion/[0.08] text-fg shadow-[inset_0_0_0_1px_rgb(255_255_255/0.14)]' : 'text-fg-subtle')}>
             <span className={cn('grid size-5 shrink-0 place-items-center rounded-full text-[10px]', i < 2 ? 'bg-ok/15 text-ok' : i === 2 ? 'bg-ion text-ion-ink' : 'bg-white/[0.05] text-fg-faint')}>
               {i < 2 ? <Check className="size-3" strokeWidth={3} /> : i + 1}
             </span>
@@ -100,7 +100,7 @@ function GazeMini() {
       </div>
       <div className="relative mt-4 h-8 rounded-md bg-white/[0.03]">
         <div className="absolute inset-y-0 left-[18%] w-[22%] rounded-md bg-data-gaze/25 shadow-[inset_0_0_0_1px_rgb(255_200_87/0.5)]" />
-        <div className="absolute inset-y-0 left-[46%] w-[30%] rounded-md bg-ion/20 shadow-[inset_0_0_0_1px_rgb(60_215_255/0.45)]" />
+        <div className="absolute inset-y-0 left-[46%] w-[30%] rounded-md bg-ion/20 shadow-[inset_0_0_0_1px_rgb(255_255_255/0.2)]" />
         <motion.div
           className="absolute -inset-y-1 w-px bg-fg shadow-[0_0_8px_white]"
           animate={reduce ? undefined : { left: ['10%', '90%'] }}

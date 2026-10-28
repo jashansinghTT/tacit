@@ -103,10 +103,10 @@ function Trails({ twin, stats, cursor }: { twin: Twin; stats: MotionStats; curso
     g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(seg), 3))
     return new THREE.LineSegments(g, new THREE.LineBasicMaterial({ color, transparent: true, opacity, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false }))
   }
-  const ghosts = useMemo(() => [make(tracks.left, '#3cd7ff', 0.16), make(tracks.right, '#a78bfa', 0.16)], [tracks]) // eslint-disable-line react-hooks/exhaustive-deps
+  const ghosts = useMemo(() => [make(tracks.left, '#f4f4f5', 0.16), make(tracks.right, '#b6b6c9', 0.16)], [tracks]) // eslint-disable-line react-hooks/exhaustive-deps
   const comets = useMemo(
     () =>
-      ['#3cd7ff', '#a78bfa'].map((c) => {
+      ['#f4f4f5', '#b6b6c9'].map((c) => {
         const g = new THREE.BufferGeometry()
         g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(64 * 6), 3))
         g.setDrawRange(0, 0)
@@ -154,7 +154,7 @@ function Gaze({ cursor }: { cursor: MutableRefObject<Cursor> }) {
     g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(6), 3))
     return g
   }, [])
-  const line = useMemo(() => new THREE.Line(geo, new THREE.LineBasicMaterial({ color: '#ffc857', transparent: true, opacity: 0.75, toneMapped: false })), [geo])
+  const line = useMemo(() => new THREE.Line(geo, new THREE.LineBasicMaterial({ color: '#e7d3a1', transparent: true, opacity: 0.75, toneMapped: false })), [geo])
   useFrame(({ clock }) => {
     const g = cursor.current.body ? cursor.current.frame?.gaze : null
     line.visible = Boolean(g)
@@ -175,7 +175,7 @@ function Gaze({ cursor }: { cursor: MutableRefObject<Cursor> }) {
       <primitive object={line} />
       <mesh ref={ring} rotation={[-Math.PI / 2, 0, 0]}>
         <ringGeometry args={[0.022, 0.03, 40]} />
-        <meshBasicMaterial color="#ffc857" transparent opacity={0.85} side={THREE.DoubleSide} toneMapped={false} />
+        <meshBasicMaterial color="#e7d3a1" transparent opacity={0.85} side={THREE.DoubleSide} toneMapped={false} />
       </mesh>
     </group>
   )
@@ -204,7 +204,7 @@ function Parts({ cursor }: { cursor: MutableRefObject<Cursor> }) {
         <group key={k} ref={(g) => void (groups.current[k] = g)} visible={false}>
           <mesh>
             <octahedronGeometry args={[0.014]} />
-            <meshBasicMaterial color="#7cf5c4" toneMapped={false} />
+            <meshBasicMaterial color="#a7d7c2" toneMapped={false} />
           </mesh>
           <Html center position={[0, 0.05, 0]} zIndexRange={[10, 0]} style={{ pointerEvents: 'none' }}>
             <span ref={(el) => void (labels.current[k] = el)} className="telemetry rounded-sm bg-ink-950/80 px-1.5 py-0.5 text-[10px] whitespace-nowrap text-data-object" />
@@ -243,12 +243,12 @@ function Scene({ twin, timeRef }: { twin: Twin; timeRef: MutableRefObject<number
       <gridHelper args={[4, 40, '#1d3038', '#11191d']} position={[cx, stats.floorY, cz]} />
       <mesh position={[cx, stats.floorY + 0.001, cz]} rotation={[-Math.PI / 2, 0, 0]}>
         <circleGeometry args={[stats.width * 2.2, 48]} />
-        <meshBasicMaterial color="#3cd7ff" transparent opacity={0.05} depthWrite={false} />
+        <meshBasicMaterial color="#f4f4f5" transparent opacity={0.05} depthWrite={false} />
       </mesh>
       <Trails twin={twin} stats={stats} cursor={cursor} />
       <Body cursor={cursor} />
-      <GhostHand points={left} color="#3cd7ff" jointScale={1.3} />
-      <GhostHand points={right} color="#a78bfa" jointScale={1.3} />
+      <GhostHand points={left} color="#f4f4f5" jointScale={1.3} />
+      <GhostHand points={right} color="#b6b6c9" jointScale={1.3} />
       <Gaze cursor={cursor} />
       <Parts cursor={cursor} />
       <OrbitControls
