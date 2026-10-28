@@ -5,8 +5,8 @@ import type { Vec3 } from '@/lib/api'
 import { FINGERTIPS, HAND_CONNECTIONS } from '@/lib/geometry'
 
 /**
- * A glowing skeleton hand: 21 joints and 21 bones, updated imperatively every frame from
- * `points` (three.js world coordinates, metres). Additive blending gives the "ghost" look.
+ * A pale skeleton hand: 21 joints and 21 bones, updated imperatively every frame from
+ * `points` (three.js world coordinates, metres). A faint additive halo gives the "ghost" look.
  */
 export function GhostHand({
   points,
@@ -26,7 +26,7 @@ export function GhostHand({
   const geo = useMemo(
     () => ({
       joint: new THREE.SphereGeometry(0.0055 * jointScale, 12, 10),
-      halo: new THREE.SphereGeometry(0.011 * jointScale, 12, 10),
+      halo: new THREE.SphereGeometry(0.0095 * jointScale, 12, 10),
       bone: new THREE.CylinderGeometry(0.0026 * jointScale, 0.0026 * jointScale, 1, 6),
     }),
     [jointScale],
@@ -51,7 +51,7 @@ export function GhostHand({
     j.visible = h.visible = b.visible = visible
     if (!pts || !visible) return
     const k = intensity?.current ?? 1
-    mats.halo.opacity = 0.05 + 0.14 * k
+    mats.halo.opacity = 0.03 + 0.07 * k
     mats.bone.opacity = 0.45 + 0.5 * k
     for (let i = 0; i < 21; i++) {
       const tip = FINGERTIPS.includes(i) || i === 0

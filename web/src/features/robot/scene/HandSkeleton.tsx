@@ -27,7 +27,7 @@ export function HandSkeleton({ points, color, dim }: { points: MutableRefObject<
       // drawn over the arm like an overlay: the ghost often sits inside the gripper it guides
       joint: new THREE.MeshBasicMaterial({ color: new THREE.Color('#ffffff').lerp(c, 0.45), toneMapped: false, transparent: true, depthTest: false }),
       bone: new THREE.MeshBasicMaterial({ color: c, toneMapped: false, transparent: true, depthTest: false }),
-      outline: new THREE.MeshBasicMaterial({ color: '#05070a', transparent: true, opacity: 0.55, depthWrite: false, depthTest: false }),
+      outline: new THREE.MeshBasicMaterial({ color: '#050505', transparent: true, opacity: 0.55, depthWrite: false, depthTest: false }),
     }
   }, [color])
   const tmp = useMemo(() => ({ m: new THREE.Matrix4(), a: new THREE.Vector3(), b: new THREE.Vector3(), mid: new THREE.Vector3(), q: new THREE.Quaternion(), s: new THREE.Vector3(), up: new THREE.Vector3(0, 1, 0) }), [])

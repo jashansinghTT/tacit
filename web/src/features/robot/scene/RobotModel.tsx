@@ -90,8 +90,8 @@ function GlbLink({ url }: { url: string }) {
 }
 
 const PRIM = {
-  white: new THREE.MeshStandardMaterial({ color: '#e9ecef', roughness: 0.35, metalness: 0.1 }),
-  dark: new THREE.MeshStandardMaterial({ color: '#30353c', roughness: 0.5, metalness: 0.35 }),
+  white: new THREE.MeshStandardMaterial({ color: '#e8e8e8', roughness: 0.35, metalness: 0.1 }),
+  dark: new THREE.MeshStandardMaterial({ color: '#333333', roughness: 0.5, metalness: 0.3 }),
 }
 
 /** Stand-in geometry until the GLB meshes are served: housings on joints, capsules to children. */

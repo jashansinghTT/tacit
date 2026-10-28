@@ -68,9 +68,9 @@ export function HumanPath({ points, progress }: { points: Vec3[]; progress: Muta
     g1.setAttribute('position', new THREE.BufferAttribute(flat, 3))
     const g2 = new THREE.BufferGeometry()
     g2.setAttribute('position', new THREE.BufferAttribute(flat.slice(), 3))
-    const a = new THREE.Line(g1, new THREE.LineDashedMaterial({ color: '#b9a4ff', dashSize: 0.01, gapSize: 0.006, transparent: true, opacity: 0.7, depthWrite: false }))
+    const a = new THREE.Line(g1, new THREE.LineDashedMaterial({ color: '#a3a3a3', dashSize: 0.01, gapSize: 0.006, transparent: true, opacity: 0.6, depthWrite: false }))
     a.computeLineDistances()
-    const d = new THREE.Line(g2, new THREE.LineBasicMaterial({ color: '#d6c9ff', transparent: true, opacity: 1, depthWrite: false, toneMapped: false }))
+    const d = new THREE.Line(g2, new THREE.LineBasicMaterial({ color: '#f4f4f5', transparent: true, opacity: 1, depthWrite: false, toneMapped: false }))
     a.frustumCulled = d.frustumCulled = false
     return { ahead: a, done: d, doneGeo: g2 }
   }, [points])
