@@ -238,7 +238,7 @@ function LessonPlayer({
             </>
           )}
         </div>
-        <AskExpert className="h-[560px] border-t border-line pt-8 lg:col-span-2 xl:sticky xl:top-[calc(var(--header-h)+24px)] xl:col-span-1 xl:h-[calc(100vh-var(--header-h)-48px)] xl:border-t-0 xl:border-l xl:pt-0 xl:pl-8" />
+        <AskExpert className="h-[500px] border-t border-line pt-8 lg:col-span-2 xl:sticky xl:top-[calc(var(--header-h)+24px)] xl:col-span-1 xl:h-[calc(100vh-var(--header-h)-48px)] xl:border-t-0 xl:border-l xl:pt-0 xl:pl-8" />
       </div>
     </LessonContext.Provider>
   )

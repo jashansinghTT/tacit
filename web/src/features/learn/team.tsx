@@ -209,7 +209,7 @@ export function SkillsTable({
 }) {
   return (
     <div className="relative overflow-x-auto" data-testid="skills-table">
-      <table className="w-full min-w-[980px] text-left">
+      <table className="w-full min-w-[920px] text-left">
         <thead>
           <tr className="eyebrow border-y border-line">
             <th scope="col" className="py-3 pr-4 font-normal">Skill</th>
