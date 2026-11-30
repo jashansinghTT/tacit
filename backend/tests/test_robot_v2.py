@@ -309,6 +309,66 @@ def test_a_demonstration_export_refuses_what_it_cannot_honestly_write(api):
     assert r.status_code == 409 and r.json()["error"]["code"] == "skill_not_ready"
 
 
+def _watch(api, ws_path: str) -> list[dict]:
+    msgs = []
+    with api.websocket_connect(ws_path) as ws:
+        while True:
+            msgs.append(ws.receive_json())
+            if msgs[-1]["type"] in ("done", "error"):
+                return msgs
+
+
+def test_watch_replays_the_evaluated_episode(api, pipeline):
+    """DECISIONS 38: Watch re-runs an eval's episode (split, seed, variation, noise, policy) and says it matches."""
+    import csv
+
+    ev = pipeline["eval_id"]
+    text = api.get(f"/api/v2/robot/artifacts/{ev}/download?file=episodes.csv").text
+    rows = list(csv.DictReader(io.StringIO(text)))
+    assert {r["arm"] for r in rows} == {"target", "baseline"}
+    for row in rows:
+        r = api.post(f"/api/v2/robot/evals/{ev}/watch",
+                     json={"split": row["split"], "seed": int(row["seed"]), "arm": row["arm"], "realtime": False})
+        assert r.status_code == 200, r.text
+        w = r.json()
+        assert w["ws"] == f"/ws/robot/{w['run_id']}" and w["episode"]["seed"] == int(row["seed"])
+        msgs = _watch(api, w["ws"])
+        assert msgs[0]["type"] == "meta" and msgs[0]["episode"] == {"eval_id": ev, "split": row["split"],
+                                                                    "seed": int(row["seed"]), "arm": row["arm"]}
+        done = msgs[-1]
+        assert done["type"] == "done" and done["steps"] == int(row["steps"]), done
+        assert done["trial"]["matches"] and done["trial"]["message"] == "matches the evaluated trial", done["trial"]
+        assert sum(m["type"] == "state" for m in msgs) == done["steps"] + 1
+
+
+def test_watch_refuses_what_it_cannot_replay_faithfully(api, pipeline):
+    from tacit.robot import runs
+
+    ev = pipeline["eval_id"]
+    post = lambda body, e=ev: api.post(f"/api/v2/robot/evals/{e}/watch", json=body)   # noqa: E731
+    assert post({"seed": 3_000_000}, "ev_nothere").status_code == 404
+    assert post({"seed": "first"}).status_code == 400
+    r = post({"split": "test_id", "seed": 7})
+    assert r.status_code == 400 and "no target episode on test_id with seed 7" in r.json()["error"]["message"]
+    # An eval from before task.json was kept replays against the current task only while it is the same task.
+    d = runs.find(ev)[1]
+    kept = (d / "task.json").read_text()
+    (d / "task.json").unlink()
+    try:
+        assert post({"seed": 3_000_000, "realtime": False}).status_code == 200
+        sid = pipeline["skill_id"]
+        spec = api.get(f"/api/v2/robot/{sid}/task").json()
+        changed = {**spec, "horizon_s_per_task": spec["horizon_s_per_task"] + 1}
+        assert api.put(f"/api/v2/robot/{sid}/task", json=changed).status_code == 200
+        try:
+            r = post({"seed": 3_000_000})
+            assert r.status_code == 409 and "the task changed since" in r.json()["error"]["message"]
+        finally:
+            assert api.put(f"/api/v2/robot/{sid}/task", json=spec).status_code == 200
+    finally:
+        (d / "task.json").write_text(kept)
+
+
 def test_queue_runs_cpu_jobs_one_at_a_time(api):
     sid = _skill()
     a = api.post(f"/api/v2/robot/{sid}/datasets", json={"episodes": 3, "workers": 1}).json()

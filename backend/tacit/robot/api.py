@@ -138,6 +138,49 @@ async def get_eval(eval_id: str):
     return _artifact(eval_id, "ev")
 
 
+@router.post("/evals/{eval_id}/watch")
+async def watch_episode(eval_id: str, request: Request):
+    """Re-run one evaluated episode for the arm viewer (DECISIONS 38): the same split, seed, variation,
+    observation noise and policy. Stream it from `ws`; the `done` message's `trial` says whether it matches
+    the episode's row in episodes.csv."""
+    sim()
+    from tacit_sim.evaluate import episode_job, read_episodes
+    from tacit_sim.task import task_hash
+
+    from . import lab
+    body = await _body(request)
+    hit = _find(eval_id, "ev")
+    if hit is None:
+        return _err(404, "not_found", f"no eval {eval_id}")
+    skill_id, d = hit
+    man = read_json(d / "manifest.json") or {}
+    if man.get("status") != "done" or not (d / "episodes.csv").exists():
+        return _err(409, "not_ready", f"{eval_id} is not done")
+    if (refused := _not_ready(skill_id)):
+        return refused
+    split, arm = SPLIT_NAMES.get(str(body.get("split") or "test_id")), str(body.get("arm") or "target")
+    try:
+        seed = int(body.get("seed"))
+    except (TypeError, ValueError):
+        return _err(400, "bad_request", "seed must be the episode's seed (a whole number, from episodes.csv)")
+    row = next((r for r in read_episodes(d) if (r["split"], r["seed"], r["arm"]) == (split, seed, arm)), None)
+    if row is None:
+        return _err(400, "bad_request", f"{eval_id} has no {arm} episode on {split} with seed {seed}")
+    spec = read_json(d / "task.json")
+    if spec is None:          # an eval from before task.json was kept: the current task, if it is the same one
+        spec = stages.get_task(skill_id)
+        if task_hash(spec) != man.get("task_hash"):
+            return _err(409, "not_ready", f"the task changed since {eval_id}, so a replay would not be the evaluated "
+                                          "trial; evaluate again to watch its episodes")
+    try:
+        job = episode_job(spec, stages.target_path(man["target"] if arm == "target" else man.get("baseline")),
+                          split, seed, arm)
+    except ValueError as e:
+        return _err(409, "not_ready", f"cannot replay {eval_id}: {e}")
+    rid = lab.watch(skill_id, eval_id, job, row, realtime=bool(body.get("realtime", True)))
+    return {"run_id": rid, "ws": f"/ws/robot/{rid}", "episode": row}
+
+
 @router.get("/exports/{export_id}")
 async def get_export(export_id: str):
     return _artifact(export_id, "ex")
