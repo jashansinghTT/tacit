@@ -16,19 +16,6 @@ PROGRAM = [{"op": "pick", "object": "bracket"}, {"op": "place", "target": "left 
 runner = CliRunner()
 
 
-class _Shared:
-    """The module's TestClient behind the CLI's `with _client() as c:`."""
-
-    def __init__(self, client):
-        self.client = client
-
-    def __enter__(self):
-        return self.client
-
-    def __exit__(self, *exc):
-        return False
-
-
 @pytest.fixture(scope="module")
 def client():
     from tacit.app import app
@@ -38,8 +25,8 @@ def client():
 
 @pytest.fixture()
 def wired(client, monkeypatch):
-    from tacit.cli import robot
-    monkeypatch.setattr(robot, "_client", lambda: _Shared(client))
+    from tacit.cli import client as cli_client
+    monkeypatch.setattr(cli_client, "SESSION", client)
     return client
 
 
@@ -90,15 +77,15 @@ def test_detach_returns_the_job(wired):
     sid = _skill()
     r = run("dataset", "build", sid, "--episodes", 2, "--workers", 1, "--detach")
     assert r.exit_code == 0, r.output
-    assert "Job      job_" in r.stdout and "logs job_" in r.stdout
+    assert "Job job_" in r.stderr and "logs job_" in r.stderr
 
 
 def test_unsupported_exits_7_with_the_next_step(wired):
     sid = _skill()
     r = run("dataset", "build", sid, "--source", "human")
-    assert r.exit_code == 7 and "Next:" in r.stderr
+    assert r.exit_code == 7 and "Not supported" in r.stderr and "scripted" in r.stderr   # with the next step
     r = run("sim", "serve")
-    assert r.exit_code == 7
+    assert r.exit_code == 7 and "tacit-sim run" in r.stderr
 
 
 def test_errors_exit_1(wired):
@@ -110,7 +97,7 @@ def test_no_app_says_how_to_start_it(monkeypatch, tmp_path):
     monkeypatch.setenv("TACIT_URL", "http://127.0.0.1:9")
     monkeypatch.setattr("tacit.config.RUN_DIR", tmp_path)          # no run/app.json
     r = run("dataset", "inspect", "ds_any")
-    assert r.exit_code == 1 and "not answering" in r.stderr and "tacit up" in r.stderr
+    assert r.exit_code == 1 and "not running" in r.stderr and "tacit up" in r.stderr
 
 
 def test_deploy_status_when_nothing_is_deployed(wired, monkeypatch, tmp_path):

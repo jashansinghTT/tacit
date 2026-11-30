@@ -76,6 +76,20 @@ def _busy(skill_id: str, kind: str):
     return j.id if j else None
 
 
+def _job_cli(skill_id: str, key: str, params: dict, fallback: dict) -> dict:
+    """The job's command, rendered as the step preview renders it (`steps.preview`), so a step run from
+    the UI shows the command the panel showed. `fallback` (a `render` result) when the preview cannot,
+    or when it would drop a param it has no flag for (the job must show what it really does)."""
+    try:
+        from .. import steps
+        out = steps.preview(skill_id, key, {k: v for k, v in params.items() if v is not None})
+    except Exception:  # noqa: BLE001 - a command is shown either way
+        return fallback
+    if not out.get("command") or out.get("unrendered"):
+        return fallback
+    return {"command": out["command"], "argv": out["argv"]}
+
+
 # ------------------------------------------------------------------------------------------ artifacts
 
 @router.get("/datasets/{dataset_id}")
@@ -198,7 +212,8 @@ async def train(dataset_id: str, request: Request):
     run_id, d, _ = runs.create("tr", skill_id, dataset_id=dataset_id, policy=cfg.policy, config=cfg.to_json(),
                                device=cfg.device, seeds=list(cfg.seeds), preset=body.get("preset") or "realistic")
     job = jobs.create("train_v2", skill_id, [{"name": "train", "label": "Train the policy"}],
-                      cli=render("train", dataset_id, steps=cfg.steps, seeds=len(cfg.seeds), preset=body.get("preset")))
+                      cli=_job_cli(skill_id, "train", {**body, "dataset_id": dataset_id},
+                                   render("train", dataset_id, steps=cfg.steps, seeds=len(cfg.seeds))))
     runs.update(d, job_id=job.id)
     jobs.run(job, lambda j: stages.train_run(j, skill_id, ds_dir, run_id, d, cfg), lane=LANE)
     return {"job_id": job.id, "run_id": run_id}
@@ -238,8 +253,9 @@ async def create_eval(request: Request):
     eval_id, d, _ = runs.create("ev", skill_id, target=target, baseline=baseline, splits_requested=splits,
                                 episodes=episodes)
     job = jobs.create("eval", skill_id, [{"name": "evaluate", "label": "Evaluate in simulation"}],
-                      cli=render("eval", target, skill=skill_id, split=[s.replace("_", "-") for s in splits],
-                                 episodes=episodes, baseline=baseline))
+                      cli=_job_cli(skill_id, "eval", body,
+                                   render("eval", target, skill=skill_id, split=[s.replace("_", "-") for s in splits],
+                                          episodes=episodes, baseline=baseline)))
     runs.update(d, job_id=job.id)
     jobs.run(job, lambda j: stages.eval_run(j, skill_id, eval_id, d, target, baseline, splits, episodes, workers),
              lane=LANE)
@@ -271,7 +287,7 @@ async def create_export(request: Request):
         return _err(409, "not_ready", f"dataset {source} is not done")
     export_id, d, _ = runs.create("ex", skill_id, source=source, format=fmt)
     job = jobs.create("export", skill_id, [{"name": "export", "label": f"Export as {fmt}"}],
-                      cli=render("export", source, format=fmt))
+                      cli=_job_cli(skill_id, "export", body, render("export", source, format=fmt)))
     runs.update(d, job_id=job.id)
     jobs.run(job, lambda j: stages.export_run(j, skill_id, export_id, d, source, fmt), lane=LANE)
     return {"job_id": job.id, "export_id": export_id}
@@ -293,7 +309,7 @@ async def deploy_start(request: Request):
         return _err(400, "bad_request", str(e))
     skill_id = runs.find(run_id)[0]
     job = jobs.create("deploy", skill_id, [{"name": "start", "label": "Start the policy server and check it"}],
-                      cli=render("deploy", run_id, port=port if port != deploy.PORT else None))
+                      cli=_job_cli(skill_id, "deploy", body, render("deploy", run_id, port=port if port != deploy.PORT else None)))
     jobs.run(job, lambda j: stages.deploy_run(j, run_id, port))
     return {"job_id": job.id}
 
@@ -321,7 +337,8 @@ async def deploy_soak(request: Request):
     except (TypeError, ValueError) as e:
         return _err(400, "bad_request", str(e))
     job = jobs.create("soak", st["skill_id"], [{"name": "soak", "label": "Closed-loop soak against the server"}],
-                      cli=render("deploy", st["run_id"], soak=f"{minutes:g}m"))
+                      cli=_job_cli(st["skill_id"], "deploy", {"run_id": st["run_id"], "soak": f"{minutes:g}m"},
+                                   render("deploy", st["run_id"], soak=f"{minutes:g}m")))
     jobs.run(job, lambda j: stages.soak_run(j, st, minutes))
     return {"job_id": job.id}
 
@@ -380,7 +397,7 @@ async def task_check(skill_id: str, request: Request):
     if (busy := _busy(skill_id, "task_check")):
         return {"job_id": busy}
     job = jobs.create("task_check", skill_id, [{"name": "check", "label": "Scripted expert per split"}],
-                      cli=render("task check", skill_id, episodes=episodes if episodes != 20 else None))
+                      cli=_job_cli(skill_id, "task", body, render("task check", skill_id, episodes=episodes if episodes != 20 else None)))
     jobs.run(job, lambda j: stages.task_check(j, skill_id, episodes), lane=LANE)
     return {"job_id": job.id}
 
@@ -416,8 +433,9 @@ async def create_dataset(skill_id: str, request: Request):
                               preset=body.get("preset") or "realistic")
     job = jobs.create("dataset", skill_id, [{"name": "generate", "label": "Generate demonstrations"},
                                             {"name": "validate", "label": "Validate the LeRobot dataset"}],
-                      cli=render("dataset build", skill_id, preset=body.get("preset"),
-                                 episodes=episodes if episodes != p["episodes"] else None))
+                      cli=_job_cli(skill_id, "dataset", body,
+                                   render("dataset build", skill_id, preset=body.get("preset"),
+                                          episodes=episodes if episodes != p["episodes"] else None)))
     runs.update(d, job_id=job.id)
     jobs.run(job, lambda j: stages.build_dataset(j, skill_id, ds_id, d, episodes, seed, workers, source), lane=LANE)
     return {"job_id": job.id, "dataset_id": ds_id}

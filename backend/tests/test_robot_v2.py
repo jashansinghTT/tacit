@@ -272,3 +272,24 @@ def test_deploy_serves_checks_and_stops(api, pipeline):
     assert api.post("/api/v2/robot/deploy/soak", json={"minutes": 1}).status_code == 409   # nothing deployed
     bad = api.post("/api/v2/robot/deploy", json={"run_id": pipeline["run_id"], "target": "tt:0"})
     assert bad.status_code == 501 and bad.json()["error"]["detail"]["next_step"]
+
+
+def test_unedited_run_params_preview_the_steps_own_command(api, pipeline):
+    """POST /api/pipeline/preview with a step's own run.params gives that step's command (DECISIONS 25)."""
+    sid = pipeline["skill_id"]
+    steps = {s["key"]: s for s in api.get(f"/api/skills/{sid}/pipeline").json()}
+    for key in ("task", "dataset", "train", "eval", "export", "deploy"):
+        st = steps[key]
+        assert st["run"], key
+        pv = api.post("/api/pipeline/preview", json={"skill_id": sid, "key": key, "params": st["run"]["params"]}).json()
+        assert pv["command"] == st["command"], (key, pv, st["command"])
+        assert pv["unrendered"] == [] and pv["missing"] == [], key
+
+
+def test_a_step_run_from_its_panel_shows_the_previewed_command(api, pipeline):
+    """Running a step with its own params (export: quick): the job's command is the step's command."""
+    sid = pipeline["skill_id"]
+    st = {s["key"]: s for s in api.get(f"/api/skills/{sid}/pipeline").json()}["export"]
+    r = api.post(st["run"]["path"], json=st["run"]["params"]).json()
+    j = _wait(api, r["job_id"])
+    assert j["cli"] == st["command"]
