@@ -31,6 +31,17 @@ members = [
   {name = "vggt", key = "vggt", model = "VGGT-1B", role = "3D rebuild, verification", roles = ["geometry"], port = 21003, health = "/health"},
 ]
 
+# `tacit vision build`: the four member images, pinned (Hub head RF-DETR no longer fits the VGGT base),
+# pulled with `tt-model pull <bundle>@<revision>`; `env` is the variable models/cohost-vision/build.sh reads.
+[groups.build]
+script = "build.sh"
+images = [
+  {name = "vggt", bundle = "changh95/vggt-1b-p150", revision = "5904b641d1452a2b43e60a8824ed02a21e377d92", image = "tt-model/vggt-1b-p150:2c77d478b134", env = "BASE_IMAGE"},
+  {name = "hamer", bundle = "changh95/hamer-p150", revision = "843986ed9b974bdb1325900cdafcc3695df195f3", image = "tt-model/hamer-p150:3076831557f0", env = "HAMER_IMAGE"},
+  {name = "gaze", bundle = "changh95/gaze-lle-p150", revision = "d833eaf333040ee8bfb80cdea5a8f1d0b0c2e5fd", image = "tt-model/gaze-lle-p150:94a42abd6b1a", env = "GAZE_IMAGE"},
+  {name = "rfdetr", bundle = "changh95/rf-detr-p150", revision = "4d1ac7a84b26a7c99523013a01c824f321b6e63e", image = "tt-model/rf-detr-p150:02df248674e8", env = "RFDETR_IMAGE"},
+]
+
 [[groups]]
 name = "speech"
 title = "Speech co-host"
