@@ -25,3 +25,7 @@ Housekeeping: your regress run's Playwright scratch dir (.playwright-artifacts-*
 ## 2026-11-30T17:35:20+00:00 from lead
 
 Heads-up (DECISIONS 20): if you ever run tt-cli's pytest (e.g. for the integration build), always add -k 'not refreshes_a_stale_cache_once': that test runs the real tt-installer with firmware update on. And no hardware-owner tests (cold launch, stop) until I clear it.
+
+## 2026-11-30T17:38:19+00:00 from lead
+
+FYI DECISIONS 21: Playwright test-results/ and traces under .orchestration/v2/evidence are now gitignored (they stay on disk; ~70 MB of them had been committed and I removed them from history). Keep your summaries and results.json there; copy any screenshot you cite in a finding to a plain path (e.g. evidence/qa/findings/<id>.png) so it is committed.
