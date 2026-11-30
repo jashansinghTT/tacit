@@ -19,6 +19,7 @@ STAMP="$(date -u +%Y%m%dT%H%M%SZ)"
 OUT="$EVID/regress/$STAMP"                       # logs only: this folder is committed as evidence
 SCRATCH="$HOME/.cache/tacit-qa/regress/$STAMP"   # build output and Playwright artifacts, never committed
 mkdir -p "$OUT" "$SCRATCH"
+AT="$(git -C "$ROOT" rev-parse --abbrev-ref HEAD)@$(git -C "$ROOT" rev-parse --short HEAD)"   # what is tested
 ROWS=()
 
 count() {  # summarise a log: pytest "N passed, M failed" or Playwright "N passed (…)", else the exit code
@@ -73,7 +74,7 @@ done
 
 {
   echo
-  echo "## Regression $STAMP · $(git -C "$ROOT" rev-parse --abbrev-ref HEAD)@$(git -C "$ROOT" rev-parse --short HEAD)"
+  echo "## Regression $STAMP · $AT"
   echo
   echo "| Suite | Result | Counts | Time | Log |"
   echo "|---|---|---|---|---|"
