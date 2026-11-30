@@ -188,6 +188,13 @@ export function v2Routes(skillOr404: (id: string) => Skill, box: () => BoxStatus
     ['GET', /^\/api\/pipeline$/, () => boxSteps(box())],
     ['POST', /^\/api\/pipeline\/preview$/, ({ body: b }) => {
       const { skill_id, key, params } = body(b) as { skill_id: string | null; key: string; params: Record<string, unknown> }
+      // proposed to the lead: the command New skill is the same as (`tt tacit skill ingest …`)
+      if (key === 'ingest') {
+        const p = params ?? {}
+        const video = p.source === 'sample' ? `~/.tacit/data/samples/${String(p.sample_id ?? 'sample').replace(/^smp_/, '')}.mp4` : p.video ? String(p.video) : null
+        if (!video) return { command: null, argv: null, unrendered: [], missing: ['video'] }
+        return { ...render('skill ingest', [video], { title: (p.title as string) || null, expert: (p.expert as string) || null, consent: Boolean(p.consent) }), unrendered: [], missing: [] }
+      }
       if (!skill_id) throw new MockHttpError(400, 'bad_request', 'box steps take no params')
       return preview(skillOr404(skill_id), key, params ?? {})
     }],

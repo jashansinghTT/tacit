@@ -50,7 +50,7 @@ export async function writableSkillId(page: Page): Promise<string | null> {
   return rows.find((r) => r.title.startsWith('QA ') && r.steps_count > 0)?.id ?? null
 }
 
-/** The Studio URL for a capture; on the real stack the skill is named "QA ..." from the start. */
+/** New skill with the webcam (the live capture); on the real stack the skill is named "QA ..." from the start. */
 export function studioUrl(what: string) {
-  return REAL ? `/studio?title=${encodeURIComponent(`QA e2e ${what}`)}` : '/studio'
+  return REAL ? `/new?source=webcam&title=${encodeURIComponent(`QA e2e ${what}`)}` : '/new?source=webcam'
 }

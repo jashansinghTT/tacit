@@ -104,6 +104,15 @@ function finishProcessing(id: string) {
   s.job_id = null
 }
 
+/** CONTRACT 2b: the expert is a name; a new skill has no consent until it is given. */
+function people(s: Skill, expert: unknown, consent: unknown) {
+  if (typeof expert === 'string' && expert.trim()) s.expert = { id: `x_${expert.trim().toLowerCase().replace(/\W+/g, '-')}`, name: expert.trim() }
+  const on = consent === true || consent === 'true' || consent === '1'
+  const by = on ? s.expert.name : null
+  const at = on ? new Date().toISOString() : null
+  s.consent = { ...s.consent, motion_data: on, motion: on, gaze: on, voice_text: on, raw_video: false, video: false, by, signed_by: by, at, signed_at: at }
+}
+
 function mockAudit(s: Skill, id: string, worker: string, daysAgo = 0) {
   // A plausible run: one step skipped, two swapped, and the final check made without looking.
   const steps = s.steps.map((st, i) => {
@@ -222,19 +231,22 @@ const routes: [string, RegExp, Handler][] = [
       const s = newSkillFromSample('smp_fake', 'upload')
       const title = form.get('title')
       if (typeof title === 'string' && title) s.title = title
+      people(s, form.get('expert'), form.get('consent'))
       return { skill_id: s.id, status: s.status }
     }
-    const b = body as { source: string; sample_id?: string }
+    const b = body as { source: string; sample_id?: string; title?: string; expert?: string; consent?: boolean }
     if (b.source === 'sample') {
       if (!samples.find((x) => x.id === b.sample_id)) throw notFound(`sample ${b.sample_id}`)
       const s = newSkillFromSample(b.sample_id!, 'sample')
       if (b.sample_id === 'smp_fake') s.title = 'Kitting clip (uploaded)'
+      if (b.title) s.title = b.title
+      people(s, b.expert, b.consent)
       return { skill_id: s.id, status: s.status }
     }
     if (b.source === 'live') {
       const s = newSkillFromSample('smp_sort', 'live')
-      const title = (body as { title?: string }).title
-      if (title) s.title = title
+      if (b.title) s.title = b.title
+      people(s, b.expert, b.consent)
       return { skill_id: s.id, status: s.status }
     }
     throw new HttpError(400, 'bad_request', 'source must be sample, live or a file')

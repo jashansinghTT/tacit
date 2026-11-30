@@ -27,12 +27,15 @@ export const api = {
   skills: (filter: { status?: string; expert_id?: string } = {}) =>
     request<T.SkillSummary[]>(`/api/skills${qs(filter)}`).then((l) => l.map(normalizeSummary)),
   skill: (id: string) => request<T.Skill>(`/api/skills/${id}`).then(normalizeSkill),
-  createSkill: (body: { source: 'sample'; sample_id: string; title?: string } | { source: 'live'; title?: string }) =>
+  /** `expert` (a name) and `consent` (truthy) per CONTRACT 2b. */
+  createSkill: (body: ({ source: 'sample'; sample_id: string } | { source: 'live' }) & { title?: string; expert?: string; consent?: boolean }) =>
     request<{ skill_id: string; status: T.SkillStatus }>('/api/skills', { method: 'POST', body }),
-  uploadSkill: (file: File, title?: string) => {
+  uploadSkill: (file: File, title?: string, people: { expert?: string; consent?: boolean } = {}) => {
     const form = new FormData()
     form.append('file', file)
     if (title) form.append('title', title)
+    if (people.expert) form.append('expert', people.expert)
+    if (people.consent) form.append('consent', 'true')
     return request<{ skill_id: string; status: T.SkillStatus }>('/api/skills', { method: 'POST', form })
   },
   patchSkill: (id: string, body: Partial<Pick<T.Skill, 'title' | 'summary' | 'steps' | 'qa'>>) =>
