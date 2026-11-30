@@ -2,7 +2,7 @@
 
 ## v2 (in progress)
 
-Updated: 2026-11-30 21:55 UTC by the lead (tacit-v2-lead)
+Updated: 2026-11-30 22:07 UTC by the lead (tacit-v2-lead)
 
 **State: Phase 3: `tt launch tacit` works on the real box (all hardware steps pass; cli's card is done, its PRs ready to push); skill content passes qa's three findings on the real models; robot M2 (realistic observations and variation), the plant's main pages (ui slice 3) and the trainee's Lessons and player (ui2 slice 1) are merged; the release is being remade from that main; Skill -> Lesson and Audit and Settings (ui2), the accessibility pass (ui), robot M3 and qa's final checks are in progress; GR00T's bundle hangs on this box (yours to raise).** The plan is
 `.orchestration/v2/PLAN.md` (Tacit on tt-cli: `tt launch tacit`, `tt tacit …`, a simple Vesper UI, a
@@ -151,10 +151,12 @@ realistic robot pipeline). Decisions with reasons: `.orchestration/v2/DECISIONS.
   (DECISIONS 38), human-demonstration export with consent, Isaac scripts marked "not run: no GPU", and the GR00T
   baseline reported as not run (DECISIONS 37). The ZeroMQ environment bridge is on main (3bfd8d8: loopback
   episodes equal in-process ones bit for bit; `tt tacit sim serve|check`).
-- `ui`: the demo layer is cut on its branch (landing, exchange, library, team, tour and the v1 skill page are gone;
-  the Robot Lab's parts live in the skill pipeline: the task's program and scene, an eval trial grid, the 3D
-  rebuild). Next: the accessibility pass, tests, checks and docs, qa's H9 findings, a step's results naming the
-  command that produced them, and MCAP and ONNX export.
+- `ui`: slice 4 is done on its branch and nearly merged: the demo layer is cut, the Robot Lab's parts live in the
+  skill pipeline (the task's program and a labelled program preview, one cell per eval episode, the 3D rebuild),
+  each step's results show the command of the run that produced them ("Last run"), MCAP and ONNX export, the
+  deployed server with Stop, qa's H9 findings fixed, docs screenshots light and dark with the README table. The
+  lead's gate passed everything but one flaky browser test (the program preview under load); ui is making it
+  deterministic. Then: the webcam capture on Vesper, and Watch trial N on robot's route (DECISIONS 38).
 - `ui2`: slice 2: Skill -> Lesson, Skill -> Audit (with its command before it runs) and Settings (General, Box,
   Data, About); removes the v1 pieces ui left to it.
 - `qa`: on main 548828f, **Done 3 passes on the real models** (the jars insert now reads "Insert item into jar";
