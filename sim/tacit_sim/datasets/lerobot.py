@@ -63,14 +63,18 @@ class Schema:
 
 # ---------------------------------------------------------------------------------------- helpers
 
-def _fixed(arr: np.ndarray) -> pa.FixedSizeListArray:
+def _fixed(arr: np.ndarray) -> pa.Array:
+    """A feature's column: a fixed-size list per frame, or a plain float for a one-dimensional feature (LeRobot
+    reads shape [1] as a scalar Value, and refuses a list there)."""
     arr = np.ascontiguousarray(arr, dtype=np.float32)
+    if arr.shape[1] == 1:
+        return pa.array(arr[:, 0])
     return pa.FixedSizeListArray.from_arrays(pa.array(arr.ravel()), arr.shape[1])
 
 
 def _hf_metadata(schema: Schema) -> bytes:
     feats = {k: {"feature": {"dtype": "float32", "_type": "Value"}, "length": len(v), "_type": "List"}
-             for k, v in schema.names.items()}
+             if len(v) > 1 else {"dtype": "float32", "_type": "Value"} for k, v in schema.names.items()}
     feats["timestamp"] = {"dtype": "float32", "_type": "Value"}
     for k in ("frame_index", "episode_index", "index", "task_index"):
         feats[k] = {"dtype": "int64", "_type": "Value"}
@@ -300,10 +304,13 @@ def _check_frames(t: pa.Table, vector: dict, fps: float, ep_index: int, length: 
             continue
         typ = t.schema.field(k).type
         want = int(f["shape"][0])
-        if not (pa.types.is_fixed_size_list(typ) and typ.list_size == want) and not pa.types.is_list(typ):
-            errors.append(f"{where}: {k} should be a list of {want}")
+        if want == 1 and pa.types.is_floating(typ):
+            vals = np.asarray(t.column(k).to_numpy())
+        elif (pa.types.is_fixed_size_list(typ) and typ.list_size == want) or pa.types.is_list(typ):
+            vals = np.asarray(t.column(k).combine_chunks().flatten().to_numpy(zero_copy_only=False))
+        else:
+            errors.append(f"{where}: {k} should be {'a float' if want == 1 else f'a list of {want}'}")
             continue
-        vals = np.asarray(t.column(k).combine_chunks().flatten().to_numpy(zero_copy_only=False))
         if vals.size != want * length:
             errors.append(f"{where}: {k} has {vals.size} values, expected {want * length}")
         elif not np.isfinite(vals).all():
