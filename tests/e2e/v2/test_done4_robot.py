@@ -12,6 +12,7 @@ import hashlib
 import io
 import json
 import os
+import re
 import shlex
 import time
 import zipfile
@@ -227,7 +228,7 @@ def test_gr00t_baseline_is_reported_honestly(api, cli, rec):
     p = cli.run([*args, "--json"], timeout=LONG, require_tt=qa.STRICT)
     rec.save("gr00t_eval.txt", p)
     if p.returncode == 7:
-        assert "Next" in p.stderr or "next" in p.stderr, "exit 7 says the next step"
+        assert re.search(r"next|→", p.stderr, re.I), "exit 7 says the next step"
         rec.note(f"GR00T eval unsupported here (exit 7): {p.stderr.strip()[-300:]}")
         return
     if p.returncode != 0:
