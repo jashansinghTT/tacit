@@ -195,9 +195,20 @@ def test_a_failure_stops_only_what_this_run_started_and_did_not_come_up():
     assert e.value.cause == "llm, speech, vision did not come up"
     assert "Stopped what this run started and did not come up: llm." in e.value.consequence
     assert "Left running (it was running before): vision" in e.value.consequence
+    assert e.value.actions[-1] == "Try again: tacit up"
     st = stack.read_state()
     assert "llm" not in st["groups"] and st["groups"]["vision"]["started_by_tacit"] is False
     assert not box.procs   # the app was not started
+
+
+def test_under_tt_the_failure_card_says_tt_launch_tacit(monkeypatch):
+    """cli's H16: under TACIT_FRONTEND=tt the next step is tt's command (CONTRACT 4)."""
+    monkeypatch.setenv("TACIT_FRONTEND", "tt")
+    box = FakeBox()
+    box.behaviour.update(llm="boot")
+    with pytest.raises(Failure) as e:
+        up(box)
+    assert e.value.actions[-1] == "Try again: tt launch tacit"
 
 
 def test_a_container_left_by_a_failed_serve_is_stopped():
@@ -251,6 +262,19 @@ def test_down_stops_the_app_and_what_up_started_and_leaves_reused_groups():
     assert not stack.state_path().exists()
     again = stack.down(box.recipe, quiet_ui(), box=box, tt_model=TT)
     assert again == {"app": None, "stopped": [], "left_running": [], "gone": []}
+
+
+def test_down_names_a_group_served_outside_tacit_after_up_ran():
+    """cli's H17: llm was served with `tt serve` after `tacit up`; tt saw the stack ready and never called up again."""
+    box = FakeBox()
+    up(box)
+    st = stack.read_state()
+    del st["groups"]["llm"]
+    stack.write_state(st)
+    ui = Ui(Console(record=True, width=200, file=open("/dev/null", "w")))
+    out = stack.down(box.recipe, ui, box=box, tt_model=TT)
+    assert out["left_running"] == ["llm"] and "jashansinghTT/gpt-oss-20b-blackhole-fast" not in box.stopped()
+    assert "llm     left running (not started by tacit up)" in ui.console.export_text()
 
 
 def test_down_keep_models_stops_only_the_app():

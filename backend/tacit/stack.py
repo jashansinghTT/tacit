@@ -17,6 +17,7 @@ from pathlib import Path
 from typing import Callable
 
 from . import __version__, board, config, recipes
+from .cli.common import start_hint, stop_hint
 from .cli.ui import Failure, Ui, elapsed, tilde
 
 STATE = "state.json"
@@ -192,7 +193,7 @@ def up(recipe: dict, ui: Ui, *, port: int | None = None, wait: float = 1800.0, b
     st = read_state()
     if st.get("recipe") and st.get("recipe") != recipe["name"] and any(v.get("started_by_tacit") for v in st.get("groups", {}).values()):
         raise Failure(f"Tacit is running recipe {st['recipe']}", consequence="Nothing was started.",
-                      actions=["Stop it first: tacit down", f"Or keep it: tacit up --recipe {st['recipe']}"])
+                      actions=[f"Stop it first: {stop_hint()}", f"Or keep it: {start_hint()} --recipe {st['recipe']}"])
     groups = {n: g for n, g in st.get("groups", {}).items() if n in by_name or g.get("started_by_tacit")}
     st = {"recipe": recipe["name"], "recipe_path": recipe["path"], "groups": groups, "app": st.get("app", {})}
     with ui.step(f"recipe {recipe['name']} · {len(by_name)} groups") as s:
@@ -240,7 +241,7 @@ def up(recipe: dict, ui: Ui, *, port: int | None = None, wait: float = 1800.0, b
             if g.get("source") == "local":
                 if build_vision is None:
                     from .cli import vision
-                    build_vision = vision.build
+                    build_vision = lambda grp, u: vision.build(grp, u, checked_tt_model=tt_model)  # noqa: E731 - shown above
                 build_vision(g, ui)
         log = config.LOGS_DIR / "serve.log"
         rcs: dict[str, int] = {}
@@ -304,7 +305,7 @@ def up(recipe: dict, ui: Ui, *, port: int | None = None, wait: float = 1800.0, b
                       consequence=("Stopped what this run started and did not come up: " + ", ".join(stopped) + ". " if stopped else "")
                       + (f"Left running (it was running before): {', '.join(kept)}. " if kept else "")
                       + "Ready groups stay up; the app was not started.",
-                      actions=[f"See the model: tt model logs {recipes.serve_target(by_name[bad[0]])}", "Try again: tacit up"])
+                      actions=[f"See the model: tt model logs {recipes.serve_target(by_name[bad[0]])}", f"Try again: {start_hint()}"])
 
     optional = [g for g in recipe.get("groups", []) if g.get("optional") and g["name"] not in noted]
     if optional:
@@ -383,6 +384,12 @@ def down(recipe: dict | None, ui: Ui, *, keep_models: bool = False, box: board.B
         live = {c.name for c in box.containers() if c.running}
     except board.DockerUnavailable:
         live = None
+    # A recipe group that runs but is not in the state: served outside Tacit after tacit up ran (tt saw the stack ready
+    # and did not call up), so nobody recorded it as reused. Said only while this stack is up (state.json exists).
+    for name in sorted(set(by_name) - set(st.get("groups", {})) if st else []):
+        if live is not None and by_name[name].get("container") in live:
+            out["left_running"].append(name)
+            ui.row("○", f"{name:<7} left running (not started by tacit up)", "muted")
     for name, g in sorted(st.get("groups", {}).items()):
         if not g.get("started_by_tacit"):
             out["left_running"].append(name)

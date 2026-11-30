@@ -2,7 +2,7 @@
 
 ## v2 (in progress)
 
-Updated: 2026-11-30 20:13 UTC by the lead (tacit-v2-lead)
+Updated: 2026-11-30 20:24 UTC by the lead (tacit-v2-lead)
 
 **State: Phase 3: `tt launch tacit` works on the real box (all hardware steps pass); content, robot M2 and the last UI pages are in progress; GR00T's bundle hangs on this box (yours to raise).** The plan is
 `.orchestration/v2/PLAN.md` (Tacit on tt-cli: `tt launch tacit`, `tt tacit …`, a simple Vesper UI, a
@@ -30,9 +30,10 @@ realistic robot pipeline). Decisions with reasons: `.orchestration/v2/DECISIONS.
 - **Failure cards can be checked on purpose**: `TACIT_FAULT=<job kind>` at app start makes those jobs
   fail through their real failure path (test-only, 89a3e98); a robot-side error shows on the robot steps
   instead of breaking the pipeline page.
-- **tt's install path for Tacit works locally** (DECISIONS 15): local tag `v2.0.0b1` = `bde4172` (main
-  `37c3ff6` plus the built UI: setup, every app and robot verb, `tacit run`, optional GR00T); `uv tool install 'tacit @ git+file:///home/jashan/tacit@bde4172'` gives
-  `tacit 2.0.0b1 (bde4172)` and `tacit serve` serves the UI. The tag is remade as merges land; nothing is
+- **tt's install path for Tacit works locally** (DECISIONS 15): local tag `v2.0.0b1` = `96e6124` (main
+  `c9f4985` plus the built UI: setup, every app and robot verb, `tacit run` and the run job, the writer's content
+  fixes, the box page during co-host loading); `uv tool install 'tacit @ git+file:///home/jashan/tacit@96e6124'` gives
+  `tacit 2.0.0b1 (96e6124)`, and `tacit serve` serves the UI, the run endpoint and the ingest preview. The tag is remade as merges land; nothing is
   pushed. Evidence: `.orchestration/v2/evidence/app/release.md`.
 - **Tacit's side of the tt contract** (app slice 3, 8c61b69): `tacit recipes --json`, `tacit status --json`,
   `tacit up` (reuses running groups by container name, rolls back only what it served, starts the app
@@ -52,7 +53,8 @@ realistic robot pipeline). Decisions with reasons: `.orchestration/v2/DECISIONS.
 - **Better skill content, one run job, New skill's command** (1c483cd, not yet checked on the real models): the writer
   takes the title as the task goal, writes one step per run of repetitions with its own why, names objects from
   context and lists checks for inspections (qa's review); "Run remaining steps" and `tacit run` are one job with
-  one log (DECISIONS 29); New skill previews its `tt tacit skill ingest` command (DECISIONS 32).
+  one log (DECISIONS 29, a CPU run passed: one log, 4 child jobs, 2 min 07 s); New skill previews its
+  `tt tacit skill ingest` command (DECISIONS 32); the Box page answers while a model group is still loading.
 - **Recipe-driven app and a tt-first quick start** (b39e93c): the backend takes every model's URL, chip and port
   from the active recipe (a different chip layout is a recipe change only); failure cards cite the job's own
   log line; `tacit logs` prints to stdout; the installed package includes ONNX and MCAP for robot export and
@@ -102,7 +104,7 @@ realistic robot pipeline). Decisions with reasons: `.orchestration/v2/DECISIONS.
   not good enough yet** (qa's review `.orchestration/v2/evidence/qa/reviews/content-done3.md`): repeated actions
   become identical steps with one copied why, the title does not steer the writer, objects keep the
   detector's names. Priority fix with `app`.
-- Tests on `main`: contract 76 (3 expected failures), backend 186 passed (1 skipped), sim 106 passed (6 skipped: optional extras and GR00T
+- Tests on `main`: contract 78 (3 expected failures), backend 188 passed (1 skipped), sim 106 passed (6 skipped: optional extras and GR00T
   live; 120 in the robot worktree with them); web typecheck, lint, unit 34,
   build clean.
   Independent regression by `qa` on 32dd9a1: backend, sim, web typecheck/lint/build, mock e2e 27 and the

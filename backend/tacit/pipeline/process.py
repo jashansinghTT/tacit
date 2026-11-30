@@ -162,6 +162,7 @@ async def _process_skill(job: jobs.Job, skill_id: str) -> dict:
         struct, sb1 = await writer.write_structure(skill, steps, objects_seen)
         extra_served.append(sb1)
         struct = await writer.distinct_whys(struct)   # a reason copied onto several steps teaches nothing
+        struct = await writer.ensure_checks(struct, writer.task_goal(skill))   # an inspection needs its checks
         job.stage_progress(0.5, "steps, why notes and robot program written")
         docs, sb2 = await writer.write_documents(struct)
         extra_served.append(sb2)

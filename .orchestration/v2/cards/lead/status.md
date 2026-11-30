@@ -1,6 +1,6 @@
 # Status: lead
 State: running
-Updated: 2026-11-30T20:13:39+00:00
+Updated: 2026-11-30T20:25:30+00:00
 
 ## Works
 - Five workers live in tmux `tacit-v2` (cli, app, robot, ui, qa); supervisor up.
@@ -10,10 +10,11 @@ Updated: 2026-11-30T20:13:39+00:00
   app tacit run + degraded mode + robot flags (37c3ff6).
   app recipe-driven endpoints + qa fixes + quick start (b39e93c); v2/app-layout27 held.
   app content fixes + run job + ingest preview (1c483cd); v2/app-layout27 deleted (was 593434d);
-  QA-prefix strip removed (b183cc6). Next release after app's /api/box null-total fix.
-  On main: contract 76, backend 186, sim 106 (+6 optional skips); web typecheck, lint, unit 34, build.
+  QA-prefix strip removed (b183cc6). /api/box null-total fix and cli's
+  findings (c9f4985).
+  On main: contract 78, backend 188, sim 106 (+6 optional skips); web typecheck, lint, unit 34, build.
 - cli slice 1 reviewed: integration branch 2149 passed (2 accepted env failures), scope and PR.md fine.
-- Release v2.0.0b1 = fc51e7e (on a38a649) verified and forwarded to cli.
+- Release v2.0.0b1 = 96e6124 (on c9f4985, only web/dist added) verified and forwarded to cli; STATUS updated.
 - Hardware: all four chips lent to cli (1 and 3 now, 0 and 2 from 19:00 UTC): H0, the GR00T placement test
   (DECISIONS 27), then H6 and H10-H17. cli hands every chip back in board.json when done.
 - Decisions 14-34 (33: commands wrap; 34: robot steps wait for the processed skill; 31: GR00T's bundle hangs on any chip, layout stays; 30: consent gates every export of a skill's data; 29: run-remaining-steps and tacit run are one server-side job; 26: no tt device status/tt-smi on held chips; 27: GR00T placement test, tt-model #181;
@@ -27,7 +28,8 @@ Updated: 2026-11-30T20:13:39+00:00
 - Take every chip back after cli's window; record H-step results in STATUS (Done means 1).
 - Routed qa's real-model findings: Done 3 content (app, priority), logs/traceback (app), onnx deploy
   (app extra + robot fallback), clipped command (ui).
-- Reviews: app (content fixes, release), ui (pages), robot M2, qa merges.
+- Reviews: app (real-model content report: vase, jars), ui (pages), robot M2, qa merges.
+- Next state commit: app content-real, qa content and run evidence, cli gr00t-v1-boot.tsv once their owners report.
 - Enable ui2 when a worker slot frees (cap 5).
 
 ## Blockers

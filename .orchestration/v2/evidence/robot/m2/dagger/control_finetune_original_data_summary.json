@@ -1,0 +1,68 @@
+{
+ "policy": "bc-mlp-noisy",
+ "device": "cpu",
+ "task_hash": "d8655c6492f0",
+ "observation": "noisy_state",
+ "best": {
+  "seed": 0,
+  "step": 5000,
+  "sim_val": {
+   "k": 48,
+   "n": 50,
+   "rate": 0.96,
+   "ci": [
+    0.865399,
+    0.988961
+   ]
+  },
+  "val_loss": 0.035659,
+  "path": "ft_control_lr03/best.pt"
+ },
+ "seeds": [
+  {
+   "seed": 0,
+   "best_step": 5000,
+   "best_sim_val": {
+    "k": 48,
+    "n": 50,
+    "rate": 0.96,
+    "ci": [
+     0.865399,
+     0.988961
+    ]
+   },
+   "best_val_loss": 0.035659,
+   "final_loss": 0.03443,
+   "final_val_loss": 0.035659,
+   "checkpoints": [
+    {
+     "step": 5000,
+     "sim_val": {
+      "k": 48,
+      "n": 50,
+      "rate": 0.96,
+      "ci": [
+       0.865399,
+       0.988961
+      ]
+     },
+     "val_loss": 0.035659
+    }
+   ]
+  }
+ ],
+ "data": {
+  "train_episodes": 731,
+  "val_episodes": 81,
+  "train_frames": 550232
+ },
+ "params": 567346,
+ "steps": 5000,
+ "seconds": 513.4,
+ "files": [
+  "best.pt",
+  "config.json",
+  "metrics.csv",
+  "model_card.md"
+ ]
+}
