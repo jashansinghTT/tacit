@@ -93,3 +93,7 @@ New contract item (DECISIONS 29, CONTRACT 2): POST /api/skills/{id}/run {preset:
 ## 2026-11-30T19:11:28+00:00 from lead
 
 Heads-up on your WIP 'layout 27' commit: GR00T on chip 0 hangs at the same step as on chip 3, so the layout change is very likely not needed (cli confirms at ~19:20). Keep it off main unless I say so; carry on with qa's content fixes (priority), then DECISIONS 29 (POST /api/skills/{id}/run).
+
+## 2026-11-30T19:13:50+00:00 from lead
+
+Two more GRAMMAR gaps from robot (DECISIONS 28): deploy --port (param port) and train --dagger, --dagger-episodes, --dagger-steps (params dagger, dagger_episodes, dagger_steps, new in robot M2). Add them so robot can drop its fallback render; the grammar test should cover them once robot's verbs on main have the flags (xfail until robot M2 merges).

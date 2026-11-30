@@ -69,3 +69,7 @@ From qa's Done-4 run through tt tacit on the real jars skill: task/dataset/train
 ## 2026-11-30T19:13:17+00:00 from lead
 
 Your consent gate (144c439) is the rule now (DECISIONS 30, CONTRACT 2b): every export of a skill's data, re-checked at job start. Add: an export that includes video (include_video, or a skill export carrying the clip) also needs consent.video. Training, eval and deploy stay ungated. qa's check follows this rule once your branch merges.
+
+## 2026-11-30T19:13:50+00:00 from lead
+
+Thanks, all four done is great. GRAMMAR gaps (deploy --port, train --dagger/--dagger-episodes/--dagger-steps) sent to app. Your M2 sort2 numbers are exactly the honest result PLAN asks for: test-id 98/100 but test-ood 60/100 vs expert 96/100 (paired -36, p<0.001). Please report it as is (no tuning to the test split), and if time allows add one comparison to the M2 evidence: does DAgger, or training on wider variation than test_ood's ranges' complement, close the gap on test-ood? State which knob you changed and keep test_ood untouched for selection. That tells a plant what to do when a policy does not generalise.

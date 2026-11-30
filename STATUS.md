@@ -95,8 +95,11 @@ realistic robot pipeline). Decisions with reasons: `.orchestration/v2/DECISIONS.
 - `cli`: tt-cli PRs A, B and C ready to push (lead re-ran the integration branch: 2149 passed, the 2 accepted
   environment failures, the firmware test deselected; each branch has PR.md). H0 passed; from 19:00 UTC the GR00T placement test (DECISIONS 27: its manifest pins device 0,
   tt-model #181) and H6, H10-H17 (`tt launch tacit` cold, warm, partial, refusals, stop).
-- `robot`: M2 (noisy observations by default, physics variation and the held-out split, MCAP and ONNX in the
-  export job, DAgger, SIM_CARD.md, a 30-minute soak).
+- `robot`: M2 in progress. First realistic numbers with noisy perception and physics variation (sort2): test-id
+  98/100 (93.0-99.4), **held-out variation (test-ood) 60/100 (50.2-69.1)** against the scripted expert's 96/100,
+  paired -36 points (p < 0.001): the policy does not yet generalise to unseen variation; a DAgger / wider
+  variation comparison is requested. kit3 and a 30-minute soak are running. Also on the branch: consent on
+  every export, deploy that serves torch when ONNX is missing, MCAP and ONNX exports, DAgger.
 - `ui`: command blocks now show every command whole; Skills rebuilt as TT Studio's table; Skill -> Pipeline
   next, with "Run remaining steps" as one server-side job (DECISIONS 29).
 - `qa`: acceptance suites; real-model runs before the window: Done 3 shape passes, content weak (above);
