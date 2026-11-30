@@ -186,7 +186,14 @@ export function useCommandPreview(skillId: string | null, key: string, params: R
     retry: false,
   })
   const settled = json === (debounced ? JSON.stringify(debounced) : null)
-  return { command: params ? (q.data?.command ?? null) : null, pending: params !== null && (!settled || q.isFetching), error: q.error }
+  const data = params && settled ? q.data : undefined
+  return {
+    command: data?.command ?? null,
+    unrendered: data?.unrendered ?? [],
+    missing: data?.missing ?? [],
+    pending: params !== null && (!settled || q.isFetching),
+    error: q.error,
+  }
 }
 
 /** Runs a pipeline step and refreshes everything that shows it. */

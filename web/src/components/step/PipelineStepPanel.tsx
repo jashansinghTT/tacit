@@ -202,13 +202,16 @@ export function PipelineStepPanel({
         detail={detail}
         command={command}
         commandNote={
-          !step.command
+          !step.command || !edited
             ? undefined
-            : edited
-              ? preview.pending
-                ? 'Updating the command for your settings…'
-                : 'With your settings. The job records the exact command it runs.'
-              : undefined
+            : preview.pending
+              ? 'Updating the command for your settings…'
+              : [
+                  'With your settings. The job records the exact command it runs.',
+                  preview.unrendered.length ? `${preview.unrendered.join(', ')} ${preview.unrendered.length === 1 ? 'goes' : 'go'} to the job but ${preview.unrendered.length === 1 ? 'has' : 'have'} no flag here.` : '',
+                ]
+                  .filter(Boolean)
+                  .join(' ')
         }
         params={step.run ? paramsOf(step, edits) : undefined}
         onParamChange={(name, v) => setEdits((e) => ({ ...e, [name]: v }))}

@@ -13,7 +13,7 @@ import { TextButton } from '@tenstorrent/vesper/text-button'
 import { addToast } from '@tenstorrent/vesper/toast'
 import { Typography } from '@tenstorrent/vesper/typography'
 import type { BoxChip, BoxDevice, BoxModel, PipelineStep } from '@/lib/api/types'
-import { GROUP_STATE_LABEL, groupName, groupState, useBoxStatus, type GroupState } from '@/lib/box'
+import { GROUP_STATE_LABEL, groupName, groupState, serveFor, useBoxStatus, type GroupState } from '@/lib/box'
 import { copyText } from '@/lib/clipboard'
 import { cn } from '@/lib/cn'
 import { usePipeline } from '@/lib/jobs'
@@ -24,14 +24,18 @@ import { MONO_STATUS } from '@/components/step/status'
 
 const DOT: Record<GroupState, { state: StatusIndicatorState; animated?: boolean }> = {
   serving: { state: 'ready' },
+  booting: { state: 'progress', animated: true },
   starting: { state: 'progress', animated: true },
+  blocked: { state: 'error' },
   down: { state: 'error' },
   idle: { state: 'cancelled' },
 }
 
 const TILE: Record<GroupState, string> = {
   serving: 'bg-vesper-teal-500',
+  booting: 'bg-vesper-amber-300 animate-pulse',
   starting: 'bg-vesper-amber-300 animate-pulse',
+  blocked: 'bg-vesper-red-400',
   down: 'bg-vesper-red-400',
   idle: 'bg-vesper-stone-300',
 }
@@ -68,6 +72,12 @@ function Metric({ label, value, percent }: { label: string; value: string | null
   )
 }
 
+/** What a model that does not answer is doing: its group is booting, off (optional) or down. */
+function modelDown(state: GroupState, serve: PipelineStep | undefined): 'booting' | 'off' | 'down' {
+  if (state === 'booting' || state === 'starting') return 'booting'
+  return serve?.optional ? 'off' : 'down'
+}
+
 const pct = (v: number | null | undefined, max: number) => (v == null ? null : Math.max(0, Math.min(100, (v / max) * 100)))
 
 async function copyCommand(command: string, what: string) {
@@ -80,7 +90,7 @@ async function copyCommand(command: string, what: string) {
 }
 
 function DeviceCard({ chip, device, serve }: { chip: BoxChip; device: BoxDevice | undefined; serve: PipelineStep | undefined }) {
-  const state = groupState(chip)
+  const state = groupState(chip, serve)
   const items: MenuItemProps[] = []
   if (chip.serve_command) items.push({ text: 'Copy serve command', onSelect: () => void copyCommand(chip.serve_command!, 'serve command') })
   if (serve?.logs_command) items.push({ text: 'Copy logs command', onSelect: () => void copyCommand(serve.logs_command!, 'logs command') })
@@ -88,10 +98,16 @@ function DeviceCard({ chip, device, serve }: { chip: BoxChip; device: BoxDevice 
     <article
       data-testid={`device-${chip.id}`}
       data-state={state}
-      aria-label={`chip ${chip.id}: ${groupName(chip)}, ${GROUP_STATE_LABEL[state].toLowerCase()}`}
+      aria-label={`chip ${chip.id}: ${groupName(chip)}, ${GROUP_STATE_LABEL[state].toLowerCase()}${serve?.optional ? ' (optional)' : ''}`}
       className={cn(
         'flex w-60 flex-col gap-vesper-5 rounded-vesper-2 border bg-vesper-background-primary p-vesper-5',
-        state === 'serving' ? 'border-vesper-border-accent-base' : state === 'down' ? 'border-vesper-border-error-subtle' : 'border-vesper-border-secondary',
+        state === 'serving'
+          ? 'border-vesper-border-accent-base'
+          : (state === 'down' || state === 'blocked') && !serve?.optional
+            ? 'border-vesper-border-error-subtle'
+            : state === 'booting' || state === 'starting'
+              ? 'border-vesper-border-warning-subtle'
+              : 'border-vesper-border-secondary',
       )}
     >
       <div className="flex items-center justify-between gap-vesper-5">
@@ -105,20 +121,30 @@ function DeviceCard({ chip, device, serve }: { chip: BoxChip; device: BoxDevice 
         <StatusIndicator as="span" state={DOT[state].state} animated={DOT[state].animated} label={GROUP_STATE_LABEL[state]} className={MONO_STATUS} />
       </div>
       <div className="flex flex-col gap-vesper-2">
-        <Typography as="h3" variant="heading-xs">
-          {groupName(chip)}
-        </Typography>
+        <div className="flex items-center gap-vesper-2">
+          <Typography as="h3" variant="heading-xs">
+            {groupName(chip)}
+          </Typography>
+          {serve?.optional && (
+            <Tag size="sm" variant="default">
+              Optional
+            </Tag>
+          )}
+        </div>
         <ul className="flex flex-col gap-vesper-1">
-          {chip.models.map((m) => (
-            <li key={m.name} className="flex items-baseline justify-between gap-vesper-2">
-              <Typography as="span" variant="copy-xs" className={m.healthy ? 'text-vesper-text-secondary' : 'text-vesper-text-error'}>
-                {m.name}
-              </Typography>
-              <Typography as="span" variant="label-xs-mono" className="text-vesper-text-tertiary tabular-nums">
-                {m.healthy ? ms(m.p50_ms) : 'down'}
-              </Typography>
-            </li>
-          ))}
+          {chip.models.map((m) => {
+            const why = modelDown(state, serve)
+            return (
+              <li key={m.name} className="flex items-baseline justify-between gap-vesper-2">
+                <Typography as="span" variant="copy-xs" className={m.healthy || why !== 'down' ? 'text-vesper-text-secondary' : 'text-vesper-text-error'}>
+                  {m.name}
+                </Typography>
+                <Typography as="span" variant="label-xs-mono" className="text-vesper-text-tertiary tabular-nums">
+                  {m.healthy ? ms(m.p50_ms) : why}
+                </Typography>
+              </li>
+            )
+          })}
         </ul>
       </div>
       <div className="flex flex-col gap-vesper-3">
@@ -147,14 +173,21 @@ function CardGroup({ index, board, chips, devices, serves }: { index: number; bo
       </div>
       <div className="flex flex-wrap gap-vesper-4 rounded-vesper-4 border border-vesper-border-primary bg-vesper-background-primary p-vesper-4">
         {chips.map((c) => (
-          <DeviceCard key={c.id} chip={c} device={devices.find((d) => d.index === c.id)} serve={serves.find((s) => s.runs_on === `chip:${c.id}`)} />
+          <DeviceCard key={c.id} chip={c} device={devices.find((d) => d.index === c.id)} serve={serveFor(c, serves)} />
         ))}
       </div>
     </section>
   )
 }
 
-function ModelsTable({ chips, onLogs }: { chips: BoxChip[]; onLogs: (model: BoxModel, chip: BoxChip) => void }) {
+function ModelHealth({ model, why }: { model: BoxModel; why: 'booting' | 'off' | 'down' }) {
+  if (model.healthy) return <StatusIndicator as="span" state={model.busy ? 'progress' : 'ready'} label={model.busy ? 'Busy' : 'Answering'} className={MONO_STATUS} />
+  if (why === 'booting') return <StatusIndicator as="span" state="progress" animated label="Booting" className={MONO_STATUS} />
+  if (why === 'off') return <StatusIndicator as="span" state="cancelled" label="Off" className={MONO_STATUS} />
+  return <StatusIndicator as="span" state="error" label="Down" className={MONO_STATUS} />
+}
+
+function ModelsTable({ chips, serves, onLogs }: { chips: BoxChip[]; serves: PipelineStep[]; onLogs: (model: BoxModel, chip: BoxChip) => void }) {
   return (
     <div className="overflow-x-auto rounded-vesper-4 bg-vesper-background-secondary p-vesper-6">
       <table className="w-full min-w-[56rem] border-separate border-spacing-0" aria-label="Models on this box" data-testid="models-table">
@@ -193,7 +226,7 @@ function ModelsTable({ chips, onLogs }: { chips: BoxChip[]; onLogs: (model: BoxM
                   </Typography>
                 </td>
                 <td className="px-vesper-4 py-vesper-3 whitespace-nowrap">
-                  <StatusIndicator as="span" state={m.healthy ? (m.busy ? 'progress' : 'ready') : 'error'} label={m.healthy ? (m.busy ? 'Busy' : 'Answering') : 'Down'} className={MONO_STATUS} />
+                  <ModelHealth model={m} why={modelDown(groupState(c, serveFor(c, serves)), serveFor(c, serves))} />
                 </td>
                 <td className="px-vesper-4 py-vesper-3 whitespace-nowrap">
                   <Typography as="span" variant="copy-sm-mono" className="tabular-nums">
@@ -224,7 +257,11 @@ function ModelsTable({ chips, onLogs }: { chips: BoxChip[]; onLogs: (model: BoxM
   )
 }
 
-const SERVE_LABELS = { done: 'Serving', running: 'Starting', idle: 'Down', failed: 'Down', cancelled: 'Stopped', waiting: 'Down' } as const
+/** A serve step's state in the board's words: ready, booting, blocked, absent (an optional group is off, not down). */
+function serveLabels(step: PipelineStep) {
+  const off = step.optional ? 'Off' : 'Down'
+  return { done: 'Serving', running: step.state === 'booting' ? 'Booting' : 'Starting', idle: off, failed: step.state === 'blocked' ? 'Blocked' : off, cancelled: 'Stopped', waiting: off } as const
+}
 
 /**
  * The box (design brief 9, TT Studio's Hardware page): two p300c cards with their chips, what each
@@ -239,8 +276,12 @@ export default function BoxPage() {
   const serves = (pipeline.data ?? []).filter((s) => s.key === 'serve')
   const chips = data?.chips ?? []
   const devices = data?.devices ?? []
-  const down = chips.filter((c) => groupState(c) === 'down' || groupState(c) === 'idle')
-  const starting = chips.filter((c) => groupState(c) === 'starting')
+  const stateOf = (c: BoxChip) => groupState(c, serveFor(c, serves))
+  const optional = (c: BoxChip) => Boolean(serveFor(c, serves)?.optional)
+  const down = chips.filter((c) => ['down', 'idle', 'blocked'].includes(stateOf(c)) && !optional(c))
+  const starting = chips.filter((c) => ['starting', 'booting'].includes(stateOf(c)) && !optional(c))
+  const optionalOff = chips.filter((c) => stateOf(c) !== 'serving' && optional(c))
+  const blocked = chips.filter((c) => stateOf(c) === 'blocked')
   const badDevices = devices.filter((d) => d.dram_status && d.dram_status !== 'ok')
   const cards = Array.from({ length: Math.ceil(chips.length / CHIPS_PER_CARD) }, (_, i) => chips.slice(i * CHIPS_PER_CARD, (i + 1) * CHIPS_PER_CARD))
   const logsCommand = logsFor ? serves.find((s) => s.runs_on === `chip:${logsFor.chip.id}`)?.logs_command : null
@@ -281,6 +322,18 @@ export default function BoxPage() {
             Its serve command is below; check the chips with <code className="font-vesper-mono">tt device status</code>, and ask the box owner (or TT Studio) for a reset.
           </Admonition>
         )}
+        {blocked.length > 0 && (
+          <Admonition variant="danger" className="mx-auto w-full max-w-3xl">
+            {blocked.map((c) => `${groupName(c)} on chip ${c.id}: ${serveFor(c, serves)?.summary || 'something else holds the chip'}`).join('. ')}.
+          </Admonition>
+        )}
+        {optionalOff.length > 0 && (
+          <Admonition variant="info" subtle className="mx-auto w-full max-w-3xl" data-testid="box-optional">
+            {optionalOff.map((c) => `${groupName(c)} on chip ${c.id} is ${['booting', 'starting'].includes(stateOf(c)) ? 'booting' : 'not serving'}`).join(', ')}. {optionalOff.length === 1 ? 'It is' : 'They are'} optional:
+            skills, lessons and your own policies work without {optionalOff.length === 1 ? 'it' : 'them'}; only the{' '}
+            {optionalOff.some((c) => groupName(c) === 'GR00T') ? 'GR00T baseline waits' : 'steps that need them wait'}.
+          </Admonition>
+        )}
         {starting.length > 0 && (
           <Admonition variant="warning" subtle className="mx-auto w-full max-w-3xl">
             {starting.map((c) => `${groupName(c)} on chip ${c.id}`).join(', ')} {starting.length === 1 ? 'is' : 'are'} starting: some of its models answer, some not yet.
@@ -304,7 +357,7 @@ export default function BoxPage() {
             <Typography as="h2" id="box-models" variant="heading-xs">
               Models
             </Typography>
-            <ModelsTable chips={chips} onLogs={(model, chip) => setLogsFor({ model, chip })} />
+            <ModelsTable chips={chips} serves={serves} onLogs={(model, chip) => setLogsFor({ model, chip })} />
           </section>
         )}
 
@@ -325,8 +378,8 @@ export default function BoxPage() {
               step={step}
               index={i + 1}
               skillId={null}
-              summary={step.description}
-              statusLabels={step.key === 'serve' ? SERVE_LABELS : undefined}
+              statusLabels={step.key === 'serve' ? serveLabels(step) : undefined}
+              summary={step.optional ? `${step.description} Optional: Tacit runs without it.` : step.description}
               menu={step.cancel_command ? [{ text: 'Copy stop command', onSelect: () => void copyCommand(step.cancel_command!, 'stop command') }] : []}
             />
           ))}

@@ -2,7 +2,7 @@
 import type { CreateListing, LicenseType, Listing, Skill } from '../api/types'
 import { listingDetail, quizSort, samples, seedBox, seedProgress, summarize, users } from './data'
 import { db, evalTrials, rid, startJob } from './state'
-import { MockHttpError, v2Routes } from './pipeline2'
+import { MockHttpError, mockDownGroup, mockGr00tMode, v2Routes } from './pipeline2'
 import { seedRobot } from './robot2'
 import { pointCloud, SCENE_DURATION, trackAt, twinAt } from './scene'
 import { silentWav } from './audio'
@@ -167,22 +167,17 @@ function sse(events: { event: string; data: unknown }[], gapMs = 45): Response {
 
 const served = (model: string, chip: number | null, ms: number) => [{ model, chip, backend: 'mock' as const, ms }]
 
-/** The box, live-ish. `localStorage['tacit.mock.gr00t'] = 'down'` takes GR00T down (what this box saw
- *  while chip 3 booted), for the serve panels' other states. */
+/** The box, live-ish. `localStorage['tacit.mock.gr00t']` = 'booting' or 'down' takes GR00T out (what
+ *  this box saw while chip 3 booted), for the other states of the Box page. */
 function mockBox() {
   const box = seedBox()
   for (const c of box.chips) for (const m of c.models) {
     m.p50_ms = Math.round((m.p50_ms ?? 0) * (0.94 + Math.random() * 0.12) * 10) / 10
     m.calls += Math.floor((performance.now() / 1000) * (m.p50_ms! < 20 ? 10 : 0.2))
   }
-  let down = false
-  try {
-    down = localStorage.getItem('tacit.mock.gr00t') === 'down'
-  } catch {
-    /* storage unavailable */
-  }
-  if (down) {
-    const g = box.chips.find((c) => c.group === 'gr00t')!
+  const downGroup = mockDownGroup() ?? (mockGr00tMode() !== 'up' ? 'gr00t' : null)
+  const g = downGroup ? box.chips.find((c) => c.group === downGroup) : undefined
+  if (g) {
     g.status = 'down'
     for (const m of g.models) Object.assign(m, { healthy: false, p50_ms: null })
     box.totals = { ...box.totals, healthy: box.totals.models - g.models.length }

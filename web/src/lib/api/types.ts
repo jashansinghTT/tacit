@@ -834,11 +834,21 @@ export interface PipelineStep {
   /** Serve steps only. */
   group?: string
   bundle?: string
+  /** An optional group (DECISIONS 22): Tacit works without it; only what needs it waits. */
+  optional?: boolean
+  /** The board's view of a serve step's group: ready, booting, blocked or absent. */
+  state?: 'ready' | 'booting' | 'blocked' | 'absent' | string
 }
 
+/** `POST /api/pipeline/preview` (DECISIONS 25). */
 export interface CommandPreview {
-  command: string
-  argv: string[]
+  /** Null when a positional is not known yet (`missing`). */
+  command: string | null
+  argv: string[] | null
+  /** Edited params the grammar has no flag for: they still reach the job. */
+  unrendered?: string[]
+  /** Positionals nobody knows yet. */
+  missing?: string[]
 }
 
 // ---------------------------------------------------------------------------------------------

@@ -39,6 +39,28 @@ function step(key: string, title: string, description: string, cli: Rendered | n
 }
 
 // ------------------------------------------------------------------------------------- the box
+/** `localStorage['tacit.mock.gr00t']`: 'booting' (what this box showed while chip 3 booted) or 'down'. */
+export function mockGr00tMode(): 'up' | 'booting' | 'down' {
+  try {
+    const v = localStorage.getItem('tacit.mock.gr00t')
+    return v === 'booting' || v === 'down' ? v : 'up'
+  } catch {
+    return 'up'
+  }
+}
+
+/** `localStorage['tacit.mock.down']`: a group to take down (e.g. 'cohost-speech'), for a required group's outage. */
+export function mockDownGroup(): string | null {
+  try {
+    return localStorage.getItem('tacit.mock.down')
+  } catch {
+    return null
+  }
+}
+
+/** The default recipe marks GR00T optional (DECISIONS 22). */
+const OPTIONAL_GROUPS = new Set(['gr00t'])
+
 const SERVE_TITLE: Record<string, string> = { 'tacit-vision': 'vision', 'cohost-speech': 'speech', 'gpt-oss-20b': 'gpt-oss-20b', gr00t: 'GR00T N1.7' }
 
 export function boxSteps(box: BoxStatus): PipelineStep[] {
@@ -51,10 +73,15 @@ export function boxSteps(box: BoxStatus): PipelineStep[] {
     const target = c.served_by?.bundle ?? c.group
     const up = c.models.filter((m) => m.healthy).length
     const argv = (c.serve_command ?? `tt serve ${target} --device-id ${c.id} --detach`).split(' ')
+    // the board's state (main: ready, booting, blocked, absent); booting = our container runs, not ready yet
+    const booting = c.group === 'gr00t' && mockGr00tMode() === 'booting'
+    const state = up === c.models.length ? 'ready' : booting || up ? 'booting' : 'absent'
     return step('serve', `Serve ${SERVE_TITLE[c.group] ?? groupName(c)}`, `${c.models.map((m) => m.name).join(', ')} on chip ${c.id}.`, { command: argv.join(' '), argv }, {
       runs_on: `chip:${c.id}`,
-      status: up === c.models.length ? 'done' : up ? 'running' : 'idle',
-      summary: up ? `${up} of ${c.models.length} answering` : 'Not serving',
+      status: state === 'ready' ? 'done' : state === 'booting' ? 'running' : 'idle',
+      summary: state === 'ready' ? `${up} of ${c.models.length} answering` : state === 'booting' ? `Booting · ${up} of ${c.models.length} answering` : 'Not serving',
+      optional: OPTIONAL_GROUPS.has(c.group),
+      state,
       group: c.group,
       bundle: target,
       logs_command: renderTt(['model', 'logs', target], { follow: true }).command,
@@ -115,10 +142,12 @@ const FLAGS: Record<string, string[]> = {
 }
 
 /** `POST /api/pipeline/preview` (DECISIONS 25): the step's command with the edited params. */
-export function preview(s: Skill, key: string, params: Record<string, unknown>): Rendered {
-  if (key === 'skill') return render('skill process', [s.id])
+export function preview(s: Skill, key: string, params: Record<string, unknown>): Rendered & { unrendered: string[]; missing: string[] } | { command: null; argv: null; unrendered: string[]; missing: string[] } {
+  if (key === 'skill') return { ...render('skill process', [s.id]), unrendered: [], missing: [] }
   const st = robot.pipelineState(s.id)[key]
-  if (!st?.cli) throw new MockHttpError(409, 'needs_input', `${key} needs an earlier step first`)
+  if (!st) throw new MockHttpError(400, 'bad_request', `no step ${key}`)
+  if (!st.cli) return { command: null, argv: null, unrendered: [], missing: [key === 'train' || key === 'export' ? 'dataset' : 'run'] }
+  const unrendered: string[] = []
   const defaults = st.run?.params ?? {}
   const opts: Record<string, string | number | boolean | null | (string | number)[]> = { ...((st.cli.opts ?? {}) as Record<string, string | number>) }
   let args = st.cli.args
@@ -128,8 +157,9 @@ export function preview(s: Skill, key: string, params: Record<string, unknown>):
     else if (key === 'eval' && k === 'splits') opts.split = (v as string[]).map((x) => x.replace('_', '-'))
     else if (key === 'export' && k === 'source') args = [String(v)]
     else if ((FLAGS[key] ?? []).includes(k)) opts[k] = v as string | number | boolean
+    else unrendered.push(k)
   }
-  return render(st.cli.verb, args, opts)
+  return { ...render(st.cli.verb, args, opts), unrendered, missing: [] }
 }
 
 // -------------------------------------------------------------------------------------- routes

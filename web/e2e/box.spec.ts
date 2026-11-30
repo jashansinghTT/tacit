@@ -36,16 +36,48 @@ test('a model row tells how to follow its log', async ({ page }) => {
   await expect(dialog).toBeHidden()
 })
 
-test('a group that is down is called out everywhere', async ({ page }) => {
+test('a required group that is down is called out everywhere', async ({ page }) => {
+  test.skip(REAL, 'mock switch')
+  await page.addInitScript(() => localStorage.setItem('tacit.mock.down', 'cohost-speech'))
+  await page.goto('/box')
+  await expect(page.getByTestId('box-alert')).toContainText('Speech on chip 1 is not serving')
+  await expect(page.getByTestId('device-1')).toHaveAttribute('data-state', 'down')
+  await expect(page.getByTestId('model-Whisper large-v3')).toContainText('Down')
+  await expect(page.getByTestId('serve-steps').locator('section[data-status]').nth(2)).toContainText('Down')
+  await expect(page.getByTestId('box-menu')).toContainText('6/9 models')
+  await expect(page.getByRole('img', { name: 'A model is down' })).toBeVisible()
+})
+
+test('an optional group that is off is a note, not an alarm', async ({ page }) => {
   test.skip(REAL, 'mock switch')
   await page.addInitScript(() => localStorage.setItem('tacit.mock.gr00t', 'down'))
   await page.goto('/box')
-  await expect(page.getByTestId('box-alert')).toContainText('GR00T on chip 3 is not serving')
-  await expect(page.getByTestId('device-3')).toHaveAttribute('data-state', 'down')
-  await expect(page.getByTestId('model-GR00T N1.7')).toContainText('Down')
-  await expect(page.getByTestId('serve-steps').locator('section[data-status]').nth(4)).toContainText('Down')
-  await expect(page.getByTestId('box-menu')).toContainText('8/9 models')
-  await expect(page.getByRole('img', { name: 'A model is down' })).toBeVisible()
+  await expect(page.getByTestId('box-optional')).toContainText('GR00T on chip 3 is not serving')
+  await expect(page.getByTestId('box-alert')).toHaveCount(0)
+  await expect(page.getByTestId('model-GR00T N1.7')).toContainText('Off')
+  await expect(page.getByTestId('serve-steps').locator('section[data-status]').nth(4)).toContainText('Off')
+})
+
+test('an optional group that is booting reads as degraded, not as an error (DECISIONS 22)', async ({ page }) => {
+  test.skip(REAL, 'mock switch')
+  await page.addInitScript(() => localStorage.setItem('tacit.mock.gr00t', 'booting'))
+  await page.goto('/box')
+  await expect(page.getByTestId('box-optional')).toContainText('GR00T on chip 3 is booting')
+  await expect(page.getByTestId('box-optional')).toContainText('only the GR00T baseline waits')
+  await expect(page.getByTestId('box-alert')).toHaveCount(0)
+  await expect(page.getByTestId('device-3')).toHaveAttribute('data-state', 'booting')
+  await expect(page.getByTestId('device-3')).toContainText('Optional')
+  await expect(page.getByTestId('model-GR00T N1.7')).toContainText('Booting')
+  await expect(page.getByTestId('serve-steps').locator('section[data-status]').nth(4)).toContainText('Booting')
+  const menu = page.getByTestId('box-menu')
+  await expect(menu).toContainText('8/9 models')
+  await expect(menu).toHaveAccessibleName(/GR00T booting \(optional\)/)
+  await menu.click()
+  await expect(page.getByRole('menuitem', { name: /GR00T · chip 3 · booting \(optional\)/ })).toBeVisible()
+  await page.keyboard.press('Escape')
+  // amber, not red, on the sidebar
+  await expect(page.getByRole('img', { name: 'GR00T booting (optional)' })).toBeVisible()
+  await expect(page.getByRole('img', { name: 'A model is down' })).toHaveCount(0)
 })
 
 for (const theme of ['light', 'dark'] as const) {
