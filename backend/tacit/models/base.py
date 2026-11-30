@@ -4,6 +4,7 @@ from __future__ import annotations
 import asyncio
 import base64
 import io
+import os
 import statistics
 import time
 from collections import deque
@@ -44,12 +45,24 @@ class Stats:
     checked_at: float = 0.0
     busy: bool = False            # answering a long request, so its health check timed out
     ok_at: float = 0.0            # last time its health check answered
+    down_until: float = 0.0       # monotonic time until which calls are skipped (it refused a connection)
+    down_why: str = ""
+
+    def mark_down(self, why: str) -> None:
+        self.down_until, self.down_why = time.monotonic() + DOWN_FOR_S, why
+
+    def mark_up(self) -> None:
+        self.down_until, self.down_why = 0.0, ""
 
     def p50(self) -> float | None:
         return round(statistics.median(self.latencies), 1) if self.latencies else None
 
 
 STATS: dict[str, Stats] = {}
+
+# A model that refused a connection is skipped for this long instead of being retried on every frame,
+# so processing without the models (degraded mode) runs at CPU speed (tacit-map 11.3).
+DOWN_FOR_S = float(os.environ.get("TACIT_MODEL_DOWN_S", "15"))
 
 
 class PriorityGate:
@@ -114,6 +127,9 @@ async def post_json(key: str, path: str, payload: dict, timeout: float = 30.0, r
             gate.release()
     ep = endpoints()[key]
     st = stats(key)
+    if time.monotonic() < st.down_until:   # refused a connection moments ago: do not wait on it again
+        st.errors += 1
+        raise ModelUnavailable(ep, f"skipped for {st.down_until - time.monotonic():.0f} s more ({st.down_why})")
     last: Exception | None = None
     for attempt in range(retries + 1):
         t0 = time.perf_counter()
@@ -128,7 +144,12 @@ async def post_json(key: str, path: str, payload: dict, timeout: float = 30.0, r
                 raise RuntimeError(f"HTTP {r.status_code}: {r.text[:300]}")
             st.calls += 1
             st.latencies.append(ms)
+            st.mark_up()
             return r.json(), ms
+        except (httpx.ConnectError, httpx.ConnectTimeout) as e:   # nothing listens there: no point retrying now
+            last = e
+            st.mark_down(f"{type(e).__name__}: {e}"[:200])
+            break
         except (httpx.HTTPError, RuntimeError) as e:  # noqa: PERF203
             last = e
             if attempt < retries and not isinstance(e, RuntimeError):
@@ -151,10 +172,15 @@ async def health(key: str, timeout: float = 2.0) -> bool:
     try:
         r = await client().get(ep.url + ep.health, timeout=timeout)
         ok, st.busy = r.status_code < 400, False
+    except (httpx.ConnectError, httpx.ConnectTimeout) as e:
+        ok = st.busy = False
+        st.mark_down(f"{type(e).__name__}: {e}"[:200])
     except httpx.TimeoutException:
         ok = st.busy = time.time() - st.ok_at < BUSY_GRACE_S
     except httpx.HTTPError:
         ok = st.busy = False
+    if ok:
+        st.mark_up()
     if ok and not st.busy:
         st.ok_at = time.time()
     st.healthy, st.checked_at = ok, time.time()
