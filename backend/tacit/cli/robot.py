@@ -178,10 +178,15 @@ def register(app: typer.Typer) -> None:
               dagger: int = typer.Option(None, "--dagger", help="DAgger rounds after training (0-10): the policy "
                                                                 "drives, the expert labels, fine-tune. With noisy "
                                                                 "perception it does not help yet (the best policy is kept)."),
+              dagger_episodes: int = typer.Option(None, "--dagger-episodes", help="Policy rollouts per DAgger round "
+                                                                                  "(default 200)."),
+              dagger_steps: int = typer.Option(None, "--dagger-steps", help="Fine-tuning steps per DAgger round "
+                                                                            "(default 5,000)."),
               detach: bool = DETACH, json_out: bool = JSON) -> None:
         """Train a policy on a dataset: episode-level validation, checkpoints chosen in simulation."""
         body = _opts(steps=steps, seeds=seeds, preset=preset, policy=policy, device=device, batch=batch, lr=lr,
-                     val_every=val_every, sim_val_every=sim_val_every, sim_val_episodes=sim_val_episodes, dagger=dagger)
+                     val_every=val_every, sim_val_every=sim_val_every, sim_val_episodes=sim_val_episodes, dagger=dagger,
+                     dagger_episodes=dagger_episodes, dagger_steps=dagger_steps)
         res, snap = _start(f"/api/v2/robot/datasets/{dataset}/train", body, detach, json_out)
         if snap is None:
             return
