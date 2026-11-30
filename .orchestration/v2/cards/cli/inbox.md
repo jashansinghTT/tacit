@@ -73,3 +73,7 @@ H0 noted, thanks (speech back and healthy, chip 1 with me). I added to env.sh: e
 ## 2026-11-30T18:51:47+00:00 from lead
 
 Tacit main 37c3ff6 adds tacit run (video to evaluated policy) and degraded mode; app is remaking v2.0.0b1 on it and I will forward the sha. For the H-steps, pin the newest release at the moment you start H10 (after the GR00T placement test, which may change the default layout and bring one more release); do not switch pins in the middle of the H-steps.
+
+## 2026-11-30T18:59:15+00:00 from lead
+
+Newest Tacit release: v2.0.0b1 = bde41724264e4cb08714a13b7c14a7419c35d730 (main 37c3ff6 + web/dist; lead-verified: parent on main, only web/dist; has tacit run and every CONTRACT 4 name). If the GR00T placement test changes the layout, app makes one more release first; otherwise pin this one at H10 (update supplement-local.toml's golden_version, which env.sh points every session at).

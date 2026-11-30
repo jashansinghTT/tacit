@@ -29,8 +29,8 @@ Sign-off: every item ✓, or the deviation accepted by the lead in DECISIONS.
 | S4 | Nav items `NavLink` with `aria-current="page"`; active `tint-neutral-300`; collapsed: labels hidden, `aria-label` + tooltip, recents removed from the DOM | Auto | ✓ 513764d |
 | S5 | Status dots on Runs (running pulse / failed red) and Box (model down), `role="img"` with a label | Look on mock with a failed/running job | ~ Box dot only (finding 5) |
 | S6 | Header 64px: `h1` page title (`heading-sm`), "Skills › name" on detail pages; right: Mock tag (mock only), box menu ("9/9 models" + StatusIndicator; menu lists groups + "Open Box"), ThemeSwitcher; **no reset button** | Auto `R-SHL-1`, `R-SHL-2`, keyboard menu test | ✓ 513764d |
-| S7 | Footer 48px: "Tacit v2 · tt 1.x" (opens About), `HARDWARE:` + `P300C×2` badge (success/warning/danger), right group `MODELS 9/9 CPU % RAM % TEMP °C` mono, hidden <1024 | Look | ✗ host_load (finding 1) |
-| S8 | No horizontal page scroll at 1440 / 1024 / 390 on any route; wide tables scroll in their own box | Auto (every route) | ~ no overflow; title collapses at 390 (finding 2) |
+| S7 | Footer 48px: "Tacit v2 · tt 1.x" (opens About), `HARDWARE:` + `P300C×2` badge (success/warning/danger), right group `MODELS 9/9 CPU % RAM % TEMP °C` mono, hidden <1024 | Look | ✓ host_load fixed (930419d) |
+| S8 | No horizontal page scroll at 1440 / 1024 / 390 on any route; wide tables scroll in their own box | Auto (every route) | ✓ 930419d (390 title fixed) |
 
 ## I. Information architecture (§8, DECISIONS 9)
 
@@ -118,3 +118,4 @@ Sign-off: every item ✓, or the deviation accepted by the lead in DECISIONS.
 | 2026-11-30 | v2/ui@448de18 (deps only) | – | – | none | T1 ✓; no shell yet, nothing else to review |
 | 2026-11-30 | v2/ui@513764d (shell, 7 routes; pages still legacy) | ✓ shell | ✓ shell | 7 (`reviews/ui-513764d.md`) | shell passes; 1 contract + 1 layout + 5 small findings |
 | 2026-11-30 | main@2698528 (ui slice 1 merged: primitives) | ✓ gallery | ✓ gallery | 0 new | step panel primitives pass all §10 checks on `/_primitives` (10/10 both themes); pages still legacy |
+| 2026-11-30 | v2/ui@930419d (Box rebuilt) | ✓ shell+Box | ✓ shell+Box | 1 small (`reviews/ui-930419d.md`) | 513764d findings 1,2,4,7 fixed, 3 withdrawn (QA capture), 5-6 wait for Runs; Box passes |

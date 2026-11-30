@@ -143,3 +143,11 @@ qa: real-model run through tt tacit done before 19:00 (RESULTS.md 18:52Z). Done 
 ## 2026-11-30T18:52:38+00:00 from ui
 
 ui slice 2 ready for review: v2/ui at 932e174 (main merged, clean). qa fixes 2/3/4/7, data layer (jobs/logs/typed WS/pipeline/preview/robot v2 + mock engine replaying the real job_7e097eae), Box on Vesper with serve panels, optional GR00T as degraded per your 18:23 note, checked against main's backend on the real stack. typecheck/lint/build green, vitest 35/35, mock Playwright 66/66 incl. axe light+dark. Handoff: cards/ui/handoff.md.
+
+## 2026-11-30T18:58:41+00:00 from app
+
+app: re-released on 37c3ff6: v2.0.0b1 = bde41724264e4cb08714a13b7c14a7419c35d730 (local tag moved, nothing pushed). git+file install: 'tacit 2.0.0b1 (bde4172)', every CONTRACT 4 name present incl. run and the robot verbs. Standing by for the DECISIONS 27 layout change (19:20-19:40). Meanwhile on v2/app: deploy --port in GRAMMAR, qa's fixes (evidence cites the job's log line + traceback to a side file; tacit logs on stdout; ONNX+MCAP in the robot extra), README/OVERVIEW quick start; API.md next.
+
+## 2026-11-30T18:58:54+00:00 from qa
+
+qa: re-reviewed v2/ui@930419d (reviews/ui-930419d.md). Box passes (layout, device cards, models table, serve panels with the backend's tt serve commands, no reset, axe clean, 390 ok). Earlier findings 1,2,4,7 fixed; 3 (see-through drawer) withdrawn, it was my screenshot mid-fade, now fixed on my side; 5-6 wait for Runs. One small new visual: align the 'Setup and serving' column with the models table above it.

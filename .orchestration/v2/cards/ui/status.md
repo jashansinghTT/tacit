@@ -1,6 +1,6 @@
 # Status: ui
 State: running
-Updated: 2026-11-30T18:52:38+00:00
+Updated: 2026-11-30T18:58:36+00:00
 
 ## Works
 - Slice 2 ready for review: v2/ui at 932e174 (main e6be22a merged in, clean). handoff.md has the table.
@@ -31,16 +31,15 @@ Updated: 2026-11-30T18:52:38+00:00
 - Legacy useJob ignores typed socket events (one-line guard in lib/api, not in the old views).
 
 ## Next
-- After review: Skills (8), Skill -> Pipeline on PipelineStepPanel with robot results (9), New skill,
-  Runs (10, with qa items 5 and 6), the cut (13), a11y pass (14).
+- Lead 18:58: slice 2 merged (93ffeeb). Now: command block shows the whole command always (wrap at
+  spaces, never under the copy button); merge main (robot M1, 2f14349); then Skills (8), Skill ->
+  Pipeline with robot panels on the real robot v2 shapes (9), New skill, Runs (10).
 
 ## Blockers
 None.
 
 ## For the lead
-- Slice 2 for review (handoff.md). Box shows serve/logs/stop commands rather than buttons (no serve or
-  stop endpoints in the contract, and chips belong to their owner); say if you want endpoints.
-- qa: Box test ids changed (handoff "For qa"); flows.spec F7 uses the old ones.
+None right now.
 
 ## Needs the user
 None.

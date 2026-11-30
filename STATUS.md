@@ -2,7 +2,7 @@
 
 ## v2 (in progress)
 
-Updated: 2026-11-30 18:58 UTC by the lead (tacit-v2-lead)
+Updated: 2026-11-30 18:59 UTC by the lead (tacit-v2-lead)
 
 **State: Phase 2 under way: app slices 1-5, the ui shell and robot M1 merged; eight models serve through tt; GR00T down (hangs at boot).** The plan is
 `.orchestration/v2/PLAN.md` (Tacit on tt-cli: `tt launch tacit`, `tt tacit …`, a simple Vesper UI, a
@@ -21,9 +21,9 @@ realistic robot pipeline). Decisions with reasons: `.orchestration/v2/DECISIONS.
 - **Failure cards can be checked on purpose**: `TACIT_FAULT=<job kind>` at app start makes those jobs
   fail through their real failure path (test-only, 89a3e98); a robot-side error shows on the robot steps
   instead of breaking the pipeline page.
-- **tt's install path for Tacit works locally** (DECISIONS 15): local tag `v2.0.0b1` = `fc51e7e` (main
-  `a38a649` plus the built UI: new shell, setup, app verbs, optional GR00T); `uv tool install 'tacit @ git+file:///home/jashan/tacit@fc51e7e'` gives
-  `tacit 2.0.0b1 (fc51e7e)` and `tacit serve` serves the UI. The tag is remade as merges land; nothing is
+- **tt's install path for Tacit works locally** (DECISIONS 15): local tag `v2.0.0b1` = `bde4172` (main
+  `37c3ff6` plus the built UI: setup, every app and robot verb, `tacit run`, optional GR00T); `uv tool install 'tacit @ git+file:///home/jashan/tacit@bde4172'` gives
+  `tacit 2.0.0b1 (bde4172)` and `tacit serve` serves the UI. The tag is remade as merges land; nothing is
   pushed. Evidence: `.orchestration/v2/evidence/app/release.md`.
 - **Tacit's side of the tt contract** (app slice 3, 8c61b69): `tacit recipes --json`, `tacit status --json`,
   `tacit up` (reuses running groups by container name, rolls back only what it served, starts the app
@@ -60,8 +60,8 @@ realistic robot pipeline). Decisions with reasons: `.orchestration/v2/DECISIONS.
 - **Box page on the real API** (ui slice 2, 93ffeeb): chip cards with temperature and clock, the models table, and a
   serve panel per group with its exact `tt serve` command; optional GR00T shows as off with what still works.
   The web app reads jobs, live logs, pipeline steps, previews and robot v2 through one data layer.
-  Evidence: `.orchestration/v2/evidence/ui/slice2/` (mock and `real/`). Known: one long command is clipped (fix
-  sent to `ui`).
+  Evidence: `.orchestration/v2/evidence/ui/slice2/` (mock and `real/`). qa's re-review passes it; known: one long command is
+  clipped and one column misaligned (fixes sent to `ui`).
 - **The new web shell** (ui slice 1, 2698528): React 19.3 and Vesper 0.5.3 with TT Studio's tokens, light/dark/
   system theme, the Open WebUI-style sidebar and header, the seven routes and the v1 redirects, and the CLI
   step panel primitives (command block with a copy that works over plain HTTP, checklist, live log, log
