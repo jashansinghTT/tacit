@@ -345,7 +345,22 @@ def test_a_processing_job_says_its_command_and_which_stage_runs_alone(api):  # n
     assert lines[0]["text"].startswith("▸ Decode the video") and lines[-1]["text"] == "Done"
 
 
-def test_the_box_pipeline_has_setup_then_one_serve_step_per_group(api):  # noqa: F811
+@pytest.fixture()
+def board_of(monkeypatch):
+    """Containers for the board (no docker in these tests): every group's own container by default."""
+    from tacit import board, recipes, steps
+    groups = {g["name"]: g for g in recipes.load()["groups"]}
+    holders = {n: (g["container"], g["chip_list"]) for n, g in groups.items()}
+    monkeypatch.setattr(board.Box, "containers", lambda self: [board.Container(c, True, chips) for c, chips in holders.values()])
+    status = {f"http://127.0.0.1:{g['status_port']}/": (200, {"members": {m["name"]: {"ready": True} for m in g["members"]}})
+              for g in groups.values() if g.get("status_port")}   # as the co-hosts' status ports answer
+    real_get = board.Box.get
+    monkeypatch.setattr(board.Box, "get", lambda self, url, timeout=2.0: status.get(url) or real_get(self, url, timeout))
+    monkeypatch.setattr(steps, "_board_cache", {"at": 0.0, "data": None})
+    return holders
+
+
+def test_the_box_pipeline_has_setup_then_one_serve_step_per_group(api, board_of):  # noqa: F811
     steps = api.get("/api/pipeline").json()
     assert [s["key"] for s in steps] == ["setup", "serve", "serve", "serve", "serve"]
     assert steps[0]["command"] == "tt tacit setup" and steps[0]["runs_on"] == "cpu"
@@ -359,7 +374,21 @@ def test_the_box_pipeline_has_setup_then_one_serve_step_per_group(api):  # noqa:
         assert set(s) >= {"key", "title", "description", "command", "argv", "runs_on", "status", "job_id", "summary", "run",
                           "logs_command", "cancel_command"}
         assert s["argv"][0] == "tt"
-    assert all(s["status"] == "done" and s["summary"].endswith("answering") for s in steps[1:])
+    assert [(s["status"], s["state"], s["summary"]) for s in steps[1:]] == [
+        ("done", "ready", "4 of 4 answering"), ("done", "ready", "3 of 3 answering"), ("done", "ready", "1 of 1 answering"),
+        ("done", "ready", "1 of 1 answering · optional")]
+    assert by["gr00t"]["optional"] is True and by["llm"]["optional"] is False
+
+
+def test_serve_steps_show_a_booting_group_as_running_and_a_blocked_one_as_failed(api, board_of, monkeypatch):  # noqa: F811
+    from tacit import board
+    board_of["llm"] = ("tt-inference-server-qwen", [2])          # someone else holds chip 2
+    real_get = board.Box.get
+    monkeypatch.setattr(board.Box, "get", lambda self, url, timeout=2.0: (0, None) if ":21030/" in url or url.endswith(":21020/v1/models")
+                        else real_get(self, url, timeout))
+    by = {s.get("group"): s for s in api.get("/api/pipeline").json()[1:]}
+    assert (by["gr00t"]["status"], by["gr00t"]["summary"]) == ("running", "Booting · 0 of 1 answering · optional")
+    assert (by["llm"]["status"], by["llm"]["summary"]) == ("failed", "Blocked: tt-inference-server-qwen (tt-inference-server-qwen) holds chip 2")
 
 
 def test_a_skill_pipeline_lists_seven_steps_with_the_robot_stub(api):  # noqa: F811
@@ -571,21 +600,90 @@ async def test_cancelling_a_transcode_stops_ffmpeg_and_leaves_no_part_file(tmp_p
     assert out.stdout.strip() == ""
 
 
-def test_the_setup_step_is_done_only_with_the_models_and_the_required_samples(monkeypatch, tmp_path):
+def test_the_setup_step_is_done_only_with_the_models_and_the_required_samples(tmp_path):
     from tacit import steps
-    models, samples = tmp_path / "models", tmp_path / "samples"
-    models.mkdir()
-    samples.mkdir()
-    monkeypatch.setattr(steps, "MODELS_DIR", models)
-    monkeypatch.setattr(steps, "SAMPLES", samples)
-    assert steps.setup_state() == {"done": False, "summary": "MediaPipe models missing (2 of 2) · sample videos not fetched"}
+    lock = {"assets": [{"id": n, "kind": "sample", "cut": {"video": f"samples/{n}.mp4"}, **({"optional": True} if n == "fake" else {})}
+                       for n in ("vase", "jars", "fake")]}
+
+    def state():
+        return steps.setup_state(tmp_path, lock)
+
+    assert state() == {"done": False, "summary": "MediaPipe models missing (2 of 2) · sample videos not fetched"}
+    (tmp_path / "models").mkdir()
     for n in ("hand_landmarker.task", "pose_landmarker_full.task"):
-        (models / n).write_bytes(b"x")
-    assert steps.setup_state() == {"done": False, "summary": "MediaPipe models present · sample videos not fetched"}
-    (samples / "samples.json").write_text(json.dumps([{"id": "smp_vase", "video": "/media/samples/vase.mp4"},
-                                                      {"id": "smp_jars", "video": "/media/samples/jars.mp4"},
-                                                      {"id": "smp_fake", "video": "/media/samples/fake.mp4", "optional": True}]))
-    (samples / "vase.mp4").write_bytes(b"x")
-    assert steps.setup_state() == {"done": False, "summary": "MediaPipe models present · 1 of 3 sample videos (1 optional skipped)"}
-    (samples / "jars.mp4").write_bytes(b"x")
-    assert steps.setup_state() == {"done": True, "summary": "MediaPipe models present · 2 of 3 sample videos (1 optional skipped)"}
+        (tmp_path / "models" / n).write_bytes(b"x")
+    assert state() == {"done": False, "summary": "MediaPipe models present · sample videos not fetched"}
+    (tmp_path / "samples").mkdir()
+    (tmp_path / "samples" / "vase.mp4").write_bytes(b"x")
+    assert state() == {"done": False, "summary": "MediaPipe models present · 1 of 3 sample videos (1 optional skipped)"}
+    (tmp_path / "samples" / "jars.mp4").write_bytes(b"x")
+    assert state() == {"done": True, "summary": "MediaPipe models present · 2 of 3 sample videos (1 optional skipped)"}
+
+
+# ------------------------------------------------------------------------- POST /api/pipeline/preview
+@pytest.fixture()
+def robot_state(monkeypatch):
+    """A robot part shaped like the robot card's pipeline_state: a dataset exists, a policy is trained."""
+    fake = types.ModuleType("tacit.robot.api")
+
+    def pipeline_state(sid):
+        return {
+            "task": {"status": "done", "cli": {"verb": "task check", "args": [sid], "opts": {}},
+                     "run": {"method": "POST", "path": f"/api/v2/robot/{sid}/task/check", "params": {"episodes": 20}}},
+            "dataset": {"status": "done", "cli": {"verb": "dataset build", "args": [sid], "opts": {"preset": "realistic"}},
+                        "run": {"method": "POST", "path": f"/api/v2/robot/{sid}/datasets",
+                                "params": {"preset": "realistic", "episodes": 1000, "source": "scripted", "workers": 6, "seed": 0}}},
+            "train": {"status": "idle", "cli": {"verb": "train", "args": ["ds_8k2m"], "opts": {"steps": 20000, "seeds": 3}},
+                      "run": {"method": "POST", "path": "/api/v2/robot/datasets/ds_8k2m/train",
+                              "params": {"preset": "realistic", "steps": 20000, "seeds": 3, "policy": "bc-mlp", "device": "cpu"}}},
+            "eval": {"status": "idle", "cli": {"verb": "eval", "args": ["tr_9x"], "opts": {"skill": sid, "split": ["test-id", "test-ood"],
+                                                                                          "episodes": 100, "baseline": "scripted"}},
+                     "run": {"method": "POST", "path": "/api/v2/robot/evals",
+                             "params": {"skill_id": sid, "target": "tr_9x", "splits": ["test_id", "test_ood"], "episodes": 100,
+                                        "workers": 6, "baseline": "scripted"}}},
+            "export": {"status": "idle", "cli": None, "run": None},
+            "deploy": {"status": "idle", "cli": None, "run": None},
+        }
+
+    fake.pipeline_state = pipeline_state
+    monkeypatch.setitem(sys.modules, "tacit.robot.api", fake)
+    monkeypatch.setattr("importlib.util.find_spec", lambda name, *a: object() if name == "tacit.robot.api" else None)
+
+
+def _preview(api, **body):  # noqa: F811
+    return api.post("/api/pipeline/preview", json=body)
+
+
+def test_preview_of_unedited_params_is_the_steps_own_command(api, robot_state):  # noqa: F811
+    sid = api.post("/api/skills", json={"source": "sample", "sample_id": "smp_unit"}).json()["skill_id"]
+    for s in api.get(f"/api/skills/{sid}/pipeline").json():
+        if s["run"]:
+            got = _preview(api, skill_id=sid, key=s["key"], params=s["run"]["params"]).json()
+            assert (got["command"], got["argv"]) == (s["command"], s["argv"]), s["key"]
+
+
+def test_preview_renders_edited_params_through_the_grammar(api, robot_state):  # noqa: F811
+    sid = api.post("/api/skills", json={"source": "sample", "sample_id": "smp_unit"}).json()["skill_id"]
+    p = {"preset": "quick", "episodes": 200, "source": "scripted", "workers": 12, "seed": 0}
+    got = _preview(api, skill_id=sid, key="dataset", params=p).json()
+    assert got["command"] == f"tt tacit dataset build {sid} --preset quick --episodes 200"
+    assert got["unrendered"] == ["workers"] and got["missing"] == []
+    got = _preview(api, skill_id=sid, key="eval", params={"skill_id": sid, "target": "tr_9x", "splits": ["test_id"], "episodes": 100,
+                                                          "workers": 6, "baseline": "scripted"}).json()
+    assert got["command"] == f"tt tacit eval tr_9x --skill {sid} --split test-id --episodes 100 --baseline scripted"
+    got = _preview(api, skill_id=sid, key="train", params={"steps": 5000, "seeds": 3}).json()
+    assert got["argv"] == ["tt", "tacit", "train", "ds_8k2m", "--steps", "5000", "--seeds", "3"]
+
+
+def test_preview_says_what_is_missing_and_refuses_unknown_steps(api, robot_state):  # noqa: F811
+    sid = api.post("/api/skills", json={"source": "sample", "sample_id": "smp_unit"}).json()["skill_id"]
+    got = _preview(api, skill_id=sid, key="export", params={"format": "mcap"}).json()
+    assert got["command"] is None and got["missing"] == ["source"]
+    assert _preview(api, skill_id=sid, key="export", params={"source": "ds_8k2m", "format": "mcap"}).json()["command"] == \
+        "tt tacit export ds_8k2m --format mcap"
+    assert _preview(api, skill_id=None, key="setup", params={"no_samples": True}).json()["command"] == "tt tacit setup --no-samples"
+    assert _preview(api, skill_id=sid, key="skill", params={}).json()["command"] == f"tt tacit skill process {sid}"
+    r = _preview(api, skill_id=sid, key="fly", params={})
+    assert r.status_code == 400 and r.json()["error"]["code"] == "bad_request"
+    assert _preview(api, skill_id="sk_nope0000", key="dataset", params={}).status_code == 404
+    assert _preview(api, skill_id=None, key="dataset", params={}).status_code == 400

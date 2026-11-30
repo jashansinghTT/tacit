@@ -54,6 +54,7 @@ WEB_DIST = Path(os.environ["TACIT_WEB_DIST"]) if os.environ.get("TACIT_WEB_DIST"
 WEB_PUBLIC = ROOT / "web" / "public" if ROOT else WEB_DIST
 RECIPES_DIR = _asset("_recipes", "backend/tacit/recipes")
 VISION_DIR = _asset("_vision", "models/cohost-vision")
+ASSETS_LOCK = _asset("_assets.lock.json", "assets.lock.json")
 STACK_FILE = ROOT / "deploy" / "stack.yaml" if ROOT else None   # installed: built-in defaults (recipes in v2)
 
 # The simulator's Franka Panda: vendored in sim/third_party in a checkout, tacit/_menagerie in the wheel.

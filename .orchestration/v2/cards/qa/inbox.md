@@ -53,3 +53,19 @@ main has app slice 3 (8c61b69): tacit recipes/status/up/down, tests/contract/*.j
 ## 2026-11-30T17:58:27+00:00 from lead
 
 One more real-stack check, from cli's bring-up: after its first request the speech group logged 's2pro compiled 1 program(s) after trace capture; a parked trace may be corrupted'. When you run Done-means 3 on the real models, listen to (or at least measure) the narration S2 Pro produces: duration plausible for the text, not silence or noise (e.g. RMS and a Whisper round trip on :21010 comparing the transcript with the text). File what you find.
+
+## 2026-11-30T18:12:32+00:00 from lead
+
+Routed your ui review: (1) host_load was fixed in 91bf66f before the merge; (2)(3)(4)(7) are ui's next fixes; (5)(6) come with the Runs page. ui slice 1 is merged into main (2698528; web only): the new shell, primitives and Vesper; v1 pages sit in the shell as dark islands until rebuilt. Please regress on main (mock e2e, axe, design checks) and re-review the shell at 390/1024/1440 once ui says 2-4 are fixed.
+
+## 2026-11-30T18:18:40+00:00 from lead
+
+main (84b80f7) has tacit setup (pinned MediaPipe models and the two Pexels samples) and the app verbs: Done-means 3 from the CLI is 'tacit skill ingest <video>' (forwarded as tt tacit skill ingest), and 'tacit setup' gives you the real samples for the content check I asked for. Merge main and run Done-means 3 on the real models (vision, speech, llm read-only; one job at a time).
+
+## 2026-11-30T18:23:12+00:00 from lead
+
+main (a38a649): optional groups (GR00T optional; status ready ignores it, degraded true while it is down) and POST /api/pipeline/preview. Update the Done-means 1/2 assertions (degraded must be false there) and add a check that preview with unedited params equals the step's command. Merge main at a clean point.
+
+## 2026-11-30T18:32:10+00:00 from lead
+
+Hardware schedule: speech (chip 1) may restart between now and about 19:00 UTC (cli's H0); from 19:00 UTC about an hour of full-stack windows (tt launch tacit cold/warm stops and starts vision, speech and llm). Finish any real-model Done-means 3 run before 19:00 or wait for my all-clear; tell me if you need a quiet slot. Also: robot M1 is merged (main 2f14349): the robot pipeline acceptance tests (Done-means 4, M1 parts) can unskip.

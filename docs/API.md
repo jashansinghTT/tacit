@@ -277,9 +277,11 @@ Commands come from one renderer, `tacit.commands` (CONTRACT 2c): `render(verb, *
 
 ### Pipeline steps
 - `GET /api/pipeline` → the box: `setup` (`tt tacit setup`), then one `serve` step per model group with
-  its `tt serve <bundle or manifest> --device-id N --port P [--profile p150] --detach` (also `group` and
-  `bundle`; `logs_command` is `tt model logs …`, `cancel_command` `tt model stop …`). A serve step is
-  `done` when every member answers, `running` when some do, `idle` when none.
+  its `tt serve <bundle or manifest> --device-id N --port P [--profile p150] --detach` (also `group`,
+  `bundle`, `optional` and the board `state`; `logs_command` is `tt model logs …`, `cancel_command`
+  `tt model stop …`). The status comes from the board (cached 4 s): `ready` → `done`, `booting` →
+  `running` ("Booting · k of n answering"), `blocked` → `failed` (the summary names the holder), `absent`
+  → `idle`. The setup step is `done` when the MediaPipe models and every required sample are present.
 - `GET /api/skills/{id}/pipeline` → that skill's steps in order: `skill`, `task`, `dataset`, `train`,
   `eval`, `export`, `deploy`.
 - Each step: `{"key", "title", "description", "command", "argv", "runs_on": "cpu|chip:N|chips:A-B|gpu-host",
@@ -287,6 +289,12 @@ Commands come from one renderer, `tacit.commands` (CONTRACT 2c): `render(verb, *
   "run": {"method": "POST", "path": "/api/…", "params": {defaults}}|null, "logs_command", "cancel_command"}`.
   The UI runs a step by sending `run.params` (edited) to `run.path`, and shows `command` exactly as given.
   `command` is null when the step needs something that does not exist yet (a dataset, a policy).
+- `POST /api/pipeline/preview` `{skill_id|null, key, params}` → `{command, argv, unrendered, missing}`: the
+  command the step would run with these (edited) params, rendered by `tacit.commands` through the CONTRACT 4
+  grammar (`commands.GRAMMAR`: which API params are positionals and which are flags). Unedited params give
+  the step's own `command`. `unrendered` names edited params the grammar has no flag for (they still reach
+  the job); `missing` names positionals nobody knows yet (then `command` is null). 400 for an unknown step,
+  404 for an unknown skill.
   The robot steps come from the robot part (`tacit.robot.api.pipeline_state`). If it raises, the page
   still answers: every robot step is `failed` with the summary `Robot state unavailable: <error>`.
 
@@ -300,15 +308,16 @@ stdout holds only the JSON. Exit 0 ok, 1 error.
   profile, chips, container, ports, status_url?, manifest?}], models: [{name, roles, model, bundle, url,
   health, chips, cohosted_with}], ui: true, app_port}`. Recipes are TOML in `tacit/_recipes`
   (`backend/tacit/recipes` in a checkout); `--recipe` takes a name or a path.
-- `tacit status --json` → `{version, home, recipe, ready, docker, app: {running, pid, url, healthy},
-  groups: [{name, title, bundle, state, chips, container, started_by_tacit, members: [{name, key, model,
-  url, ready}], blocked_by?}]}`. Probes time out after 2 s; exit 0 even when nothing runs. A group is
+- `tacit status --json` → `{version, home, recipe, ready, degraded, docker, app: {running, pid, url, healthy},
+  groups: [{name, title, bundle, state, chips, container, optional, started_by_tacit, members: [{name, key,
+  model, url, ready}], blocked_by?}]}`. Probes time out after 2 s; exit 0 even when nothing runs. A group is
   recognised by its container name `tt-model-<manifest_name>-<profile>` on the group's chips, never by
   the manifest path it was served from or the image's `.repo` label. `state`: `ready` (every member
   answers its health URL and, for a co-host, its status port says ready), `booting` (our container runs,
   not ready yet), `absent`, `blocked` (another container holds a chip, the same bundle runs on another
   chip, or a member port answers with no container of ours; `blocked_by` says which). `ready` at the top
-  is every group ready and this home's app healthy.
+  is every required group ready and this home's app healthy; `degraded` is true when an optional group
+  (DECISIONS 22: `optional = true` in the recipe; the default recipe marks `gr00t`) is not ready.
 - `tacit up [--recipe R] [--port N] [--wait 1800]`: refuses before doing anything if a group is blocked;
   says "already running" if every group is ready and the app answers; otherwise reuses the groups that
   run, builds the local vision group if it is absent and not built, serves the absent groups in parallel
@@ -316,6 +325,8 @@ stdout holds only the JSON. Exit 0 ok, 1 error.
   `TACIT_TT_MODEL`), waits for the booting ones, then starts the app detached (8710, or the next free
   port unless `--port`; another Tacit home on the port counts as taken). If a group does not come up it
   stops only the groups this run served that are not ready, keeps the rest, and does not start the app.
+  An optional group is served (or reused) but never waited for; if it is blocked or its serve fails, `up`
+  says so and carries on. A recipe lists `optional` per group in `tacit recipes --json`.
 - `tacit down [--keep-models]`: stops the app (after checking the pid is Tacit's and answers for this
   home) and the groups `up` served; groups that were already running are left running. Idempotent.
 - Provenance is `$TACIT_HOME/run/state.json`: `{recipe, recipe_path, groups: {name: {container,
@@ -324,3 +335,80 @@ stdout holds only the JSON. Exit 0 ok, 1 error.
 - `tacit vision build [--force]`: pulls the four member images the recipe pins (`tt-model pull
   <bundle>@<revision>`, only those docker lacks), builds the co-host image and renders
   `$TACIT_HOME/build/cohost-vision/tt_kernel_manifest.json`; a second run with the same inputs does nothing.
+
+### Robot v2 (simulation)
+The realistic robot pipeline: task, dataset, train, eval, export (deploy comes later). Every number is
+from simulation (MuJoCo Franka Panda on the CPU). The v1 `/api/robot/...` routes above still work.
+
+Each stage is a job (kinds `task_check`, `dataset`, `train_v2`, `eval`, `export`) on the `robot` lane:
+one CPU-heavy robot job runs at a time (v1 train and evaluate included) and the others wait as
+`queued`. Jobs carry their `tt tacit …` command (`cli`, `argv`), log lines, and stop on cancel.
+Artifacts live under `<data>/skills/<skill_id>/robot/`: `task.json`, `task_check.json`, and
+`{datasets/ds_*, runs/tr_*, evals/ev_*, exports/ex_*}/manifest.json`. A manifest exists from the moment
+the job is created (`status`: `queued`, `running`, `done`, `failed`, `cancelled`; also `job_id`,
+`created_at`, `started_at`, `finished_at`, `error`); an app restart marks interrupted ones `failed`.
+
+`Rate` = `{"k": 93, "n": 100, "rate": 0.93, "ci": [0.8626, 0.9657]}` (Wilson 95%).
+
+- `GET /api/v2/robot/{skill_id}` → `{skill_id, program, task: {spec, hash, summary, saved, check}, datasets[],
+  runs[], evals[], exports[], deploy: null, presets}` (manifests, newest first).
+- `GET /api/v2/robot/{skill_id}/task` → the task spec (TaskSpec v1): saved `task.json`, else the defaults
+  for the skill's current program. `PUT` validates and saves it (400 `bad_task` with the reason).
+  ```json
+  {"version": 1, "skill_id": "sk_…", "program": [{"op": "pick", "object": "bracket"}, …],
+   "scene": {"robot": "franka_panda", "objects": [{"name": "bracket", "shape": "box", "size": [0.02, 0.02, 0.02],
+             "mass": 0.06, "friction": 1.2}], "bins": [{"name": "left bin", "pos": [0.64, 0.17]}],
+             "spawn": {"x": [0.32, 0.5], "y": [-0.24, 0.24]}},
+   "randomisation": {"train": {"arm_noise_rad": 0.05}, "ood": null},
+   "observation": {"mode": "privileged"},
+   "splits": {"train": 1000000, "val": [2000000, 50], "test_id": [3000000, 100], "test_ood": [4000000, 100]},
+   "horizon_s_per_task": 15.0, "control_hz": 30}
+  ```
+  Splits are disjoint seed blocks: train seeds `1,000,000 + 10,007 × dataset_seed + i`, `val` (checkpoint
+  selection only), `test_id`, `test_ood`. A task's `hash` (12 hex) covers everything but `skill_id` and is
+  recorded in every dataset, run and evaluation.
+- `POST /api/v2/robot/{skill_id}/task/check` `{"episodes": 20}` → `{"job_id"}`; result
+  `{task_hash, splits: {train, val, test_id: Rate}, ok, reason}`: the scripted expert per split. `ok` is
+  false below 50% on train (a policy cannot learn what its teacher cannot do).
+- `POST /api/v2/robot/{skill_id}/datasets` `{"preset": "quick|realistic", "episodes", "workers": 6, "seed": 0,
+  "source": "scripted"}` → `{"job_id", "dataset_id"}`. Defaults: realistic 1,000 episodes, quick 200.
+- `GET /api/v2/robot/datasets/{id}` → `{id, skill_id, task_hash, source, observation, episodes, kept,
+  generator: Rate, frames, frames_all, robot_hours, episode_length: {min, median, max}, seed, seeds: {first,
+  last}, formats: ["npz", "lerobot-v3"], lerobot_validated, validation: {lerobot: {ok, version, episodes,
+  frames, errors}}, size_bytes, path, created_at, status, …}`. The LeRobot v3.0 dataset (`lerobot/`) has the
+  successful episodes: `observation.state` (13: 7 arm joints, 2 fingers, TCP xyz, gripper yaw),
+  `observation.environment_state` (7 per object: position, quaternion wxyz), `action` (8: 7 joint targets as
+  commanded, gripper close).
+- `POST /api/v2/robot/datasets/{id}/train` `{"preset", "steps", "seeds", "policy": "bc-mlp", "batch": 512,
+  "lr": 0.001, "device": "cpu", "val_every": 1000, "sim_val_every", "sim_val_episodes", "sim_val_workers"}` →
+  `{"job_id", "run_id"}`. Realistic: 20,000 steps × 3 seeds, simulated validation every 5,000 steps on 50
+  `val` episodes; quick: 5,000 × 1, every 2,500 on 20. 409 `not_ready` until the dataset is done.
+- `GET /api/v2/robot/runs/{id}` → `{id, dataset_id, policy, config, device, seeds, best: {seed, step,
+  sim_val: Rate, val_loss, path}, seeds_summary: [{seed, best_step, best_sim_val, best_val_loss, final_loss,
+  final_val_loss, checkpoints}], data: {train_episodes, val_episodes, train_frames}, params, files, status, …}`.
+  The job's `result.metrics` holds the latest metric rows while it runs.
+- `GET /api/v2/robot/runs/{id}/metrics` → `{"rows": [{seed, step, loss, val_loss, lr, sim_val_k, sim_val_n,
+  samples_per_s}]}` (`val_loss` and `sim_val_*` are null on rows without them).
+- `POST /api/v2/robot/evals` `{"skill_id", "target": "<run id>|scripted", "splits": ["test_id"], "episodes": 100,
+  "workers": 6, "baseline": "scripted|<run id>"}` → `{"job_id", "eval_id"}`. Split names take `-` or `_`.
+- `GET /api/v2/robot/evals/{id}` → `{id, target, baseline, task_hash, splits: [{name, n, k, rate, ci,
+  baseline: Rate|null, paired: {diff, ci, mcnemar_p, table: {a, b, c, d}}|null, failures: {category: count},
+  top_reasons: [[reason, count]], failed_seeds, time_to_success_s, tasks_completed}], episodes_url,
+  failure_media: [], seconds, workers, status, …}`. `paired.ci` is Newcombe's interval for the paired
+  difference; `mcnemar_p` is exact. Failure categories: `timeout_pick`, `timeout_place`, `dropped`,
+  `wrong_place`, `incomplete`, `tracking`, `unreachable`, `sim_error`, `stopped`, `other`. `episodes_url`
+  serves `episodes.csv` (split, arm, seed, success, steps, seconds, tasks_done, regrasps, category, reason).
+- `POST /api/v2/robot/exports` `{"source": "<dataset id>", "format": "lerobot|lerobot-v21|npz"}` →
+  `{"job_id", "export_id"}`; `GET /api/v2/robot/exports/{id}` → `{id, source, format, files: [{path, bytes,
+  sha256}], validation: {ok, detail}, status, …}`.
+- `GET /api/v2/robot/artifacts/{id}/download[?file=<relative path>]` → a run's `best.pt`, else a zip (a
+  dataset's `lerobot/`, an export's files), or the one file asked for.
+- Not in this build yet, answered `501` `{"error": {"code": "unsupported", "message", "detail": {"next_step"}}}`:
+  `/deploy`, `test_ood` (400: the task has no held-out variation yet), `gr00t` and `replay` targets,
+  exports `gr00t`, `mcap`, `onnx`, a `tr_`/`sk_` export source, `include_video`, `cameras`, `source: human|mix`,
+  `device: tt:N`, `policy: gr00t|act|diffusion`, `dagger`.
+
+`tacit.robot.api.pipeline_state(skill_id)` gives the robot steps of `GET /api/skills/{id}/pipeline` (status,
+job, summary, the CLI arguments and the run call with its defaults). The `tacit` verbs `task init|check`,
+`dataset build|inspect`, `train`, `eval`, `export` (and `deploy`, `sim`, which exit 7 for now) are clients of
+these routes; `tacit-sim` runs the same pipeline without the app.

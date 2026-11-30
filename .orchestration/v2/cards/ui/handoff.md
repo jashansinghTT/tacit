@@ -1,7 +1,7 @@
 # Handoff: ui, slice 1 (checklist 1-5: baseline, dependencies, styles, shell, primitives)
 
-Branch `v2/ui` in `~/tacit-wt/v2-ui`. Web only (`web/`). Merge with `git merge --no-ff v2/ui`; main
-had no `web/` changes since the branch point, and main is merged into v2/ui at the tip (see below).
+Branch `v2/ui` at **5dd0752** in `~/tacit-wt/v2-ui`. Web only (`web/`). main (fcd3a14) is merged in at
+59375e2 with no conflicts; main has no `web/` changes, so `git merge --no-ff v2/ui` is clean.
 
 ## What is in it
 
@@ -10,7 +10,9 @@ had no `web/` changes since the branch point, and main is merged into v2/ui at t
 | 448de18 | React 19.3.1, r3f 9.8, drei 10.7, `@tenstorrent/vesper@0.5.3` exact, Inter Tight + IBM Plex Mono self-hosted; recharts, Geist, Instrument Serif out (Earnings page cut, `/earnings` redirects home). `three/Html.tsx` replaces drei's `Html` (drei logs a React 19 error on unmount). |
 | 3978427 | Vesper Tailwind entry + `styles/tacit-tokens.css` (brief 3.4: focus halo fix, color-scheme, sizes, data colours), theme script before first paint, Vesper `<Toasts/>` (v1 `toast.*` calls forward to it), no page transitions. v1 tokens scoped to `.tacit-legacy` in `styles/legacy.css`. Vite pre-scans sources (no mid-test reloads). |
 | 513764d | The shell (brief 6): Sidebar (New skill, Skills, Lessons, Runs, Box, recent skills, Settings, collapse remembered, rail 1024-1279, drawer below 1024), Header (title / `Skills › name`, Mock tag, box menu, theme switcher), Footer (version → About, hardware badge, MODELS/CPU/RAM/TEMP), page error boundary per route, skip link, Ctrl/Cmd+Shift+O and +S. The 7 routes and the 8.3 redirects. Box telemetry types (CONTRACT 2b) in types, normaliser and mock. |
-| (slice tip) | Primitives (brief 7, 10): `CommandBlock` + `copyText()` (Clipboard API, textarea fallback for plain-HTTP LAN, select + toast), `formatArgv`/`applyFlags` (match Python `shlex.quote`/`join`), `StepPanel` (states, actions, params locked while running, Checklist, progress only with a total, LogToolbar + LogTail, LogViewer with follow/jump, FailureCard, JobLogModal with level chips), EmptyPill/EmptyState, MatrixLoader, ChipTag, PipelineDots, CopyField, `formatDuration`. vitest for unit tests. Mock-only gallery at `/_primitives` (stripped from the real build). `host_load` per DECISIONS 16. |
+| e1fadb3 | Primitives (brief 7, 10): `CommandBlock` + `copyText()` (Clipboard API, textarea fallback for plain-HTTP LAN, select + toast), `formatArgv`/`applyFlags` (match Python `shlex.quote`/`join`), `StepPanel` (states, actions, params locked while running, Checklist, progress only with a total, LogToolbar + LogTail, LogViewer with follow/jump, FailureCard, JobLogModal with level chips), EmptyPill/EmptyState, MatrixLoader, ChipTag, PipelineDots, CopyField, `formatDuration`. vitest for unit tests. Mock-only gallery at `/_primitives` (stripped from the real build). |
+| 91bf66f | `host_load` per DECISIONS 16 (`host` stays the hostname). |
+| 5dd0752 | Screenshots include the gallery. |
 
 ## How to check it
 
@@ -23,7 +25,11 @@ grep -rl fonts.googleapis dist | wc -l          # 0 (fonts self-hosted)
 npx playwright test --project=smoke             # mock e2e, includes axe on the gallery light+dark
 ```
 
-Results at the slice tip are in `status.md` (Works) and `evidence/ui/slice1/`.
+Results at 5dd0752 (after merging main): typecheck, lint, build green; unit 34/34; mock Playwright
+58/58 (39 smoke incl. 11 primitives tests with axe light+dark, plus 19 screenshots): log
+`evidence/ui/slice1/e2e.txt`; screenshots of every route and the gallery in light and dark in
+`evidence/ui/slice1/*.png` (v1 pages show as dark islands, see deviations). Before: `evidence/ui/before/`.
+Real build: 0 mockFetch, 0 gallery, 0 fonts.googleapis, no dist/mock.
 
 ## Self-review against design.md
 

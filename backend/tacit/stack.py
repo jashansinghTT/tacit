@@ -52,7 +52,8 @@ def recipe_json(r: dict) -> dict:
     for g in r.get("groups", []):
         ports = sorted(m["port"] for m in g["members"]) + ([g["status_port"]] if g.get("status_port") else [])
         row = {"name": g["name"], "bundle": g["bundle"], "source": g.get("source", "hub"), "manifest_name": g["manifest_name"],
-               "profile": g["profile"], "chips": str(g["chips"]), "container": g["container"], "ports": ports}
+               "profile": g["profile"], "chips": str(g["chips"]), "container": g["container"], "ports": ports,
+               "optional": bool(g.get("optional"))}
         if g.get("status_port"):
             row["status_url"] = f"http://{host}:{g['status_port']}/"
         if g.get("source") == "local":
@@ -161,9 +162,11 @@ def status(recipe: dict, box: board.Box | None = None) -> dict:
     st = read_state()
     b = board.read(recipe, box, st)
     app = app_status(box)
-    ready = bool(b["groups"]) and all(g["state"] == "ready" for g in b["groups"]) and app["healthy"]
-    return {"version": __version__, "home": str(config.HOME), "recipe": recipe["name"], "ready": ready, "docker": b["docker"],
-            "app": app, "groups": b["groups"]}
+    required = [g for g in b["groups"] if not g["optional"]]
+    ready = bool(required) and all(g["state"] == "ready" for g in required) and app["healthy"]
+    degraded = any(g["state"] != "ready" for g in b["groups"] if g["optional"])
+    return {"version": __version__, "home": str(config.HOME), "recipe": recipe["name"], "ready": ready, "degraded": degraded,
+            "docker": b["docker"], "app": app, "groups": b["groups"]}
 
 
 # --------------------------------------------------------------------------------------------- up
@@ -179,9 +182,11 @@ def _stop_group(box: board.Box, tt_model: str, group: dict, target: str | None =
 
 
 def up(recipe: dict, ui: Ui, *, port: int | None = None, wait: float = 1800.0, box: board.Box | None = None,
-       tt_model: str | None = None, build_vision: Callable[[dict, Ui], dict] | None = None, poll: float = 5.0) -> dict:
+       tt_model: str | None = None, build_vision: Callable[[dict, Ui], dict] | None = None, poll: float = 5.0,
+       setup: Callable[[Ui], object] | None = None) -> dict:
     """Serve what is absent, wait for what boots, reuse what runs, then start the app (or reuse it).
-    On failure, stop only the groups this run started that did not come up; keep the rest."""
+    On failure, stop only the groups this run started that did not come up; keep the rest. Optional groups
+    (DECISIONS 22) are served or reused but never waited for, and one that cannot run only gets a note."""
     box = box or board.Box()
     by_name = {g["name"]: g for g in recipe.get("groups", [])}
     st = read_state()
@@ -193,7 +198,10 @@ def up(recipe: dict, ui: Ui, *, port: int | None = None, wait: float = 1800.0, b
     with ui.step(f"recipe {recipe['name']} · {len(by_name)} groups") as s:
         b = board.read(recipe, box, st)
         s.detail = ", ".join(f"{g['name']} {g['state']}" for g in b["groups"])
-    blocked = [g for g in b["groups"] if g["state"] == "blocked"]
+    for g in b["groups"]:
+        if g["state"] == "blocked" and g["optional"]:
+            ui.row("○", f"{g['name']:<7} chip {','.join(map(str, g['chips']))}  not served (optional): {g['blocked_by']}", "muted")
+    blocked = [g for g in b["groups"] if g["state"] == "blocked" and not g["optional"]]
     if blocked:
         g = blocked[0]
         raise Failure(f"Chip {g['chips'][0] if g['chips'] else '?'} is not free for the {g['name']} group",
@@ -201,20 +209,26 @@ def up(recipe: dict, ui: Ui, *, port: int | None = None, wait: float = 1800.0, b
                       actions=["See what holds it: tt model ps", "Stop it if it is yours: tt model stop <name>"]
                       + [f"Also blocked: {x['name']} ({x['blocked_by']})" for x in blocked[1:]])
     app = app_status(box)
-    if all(g["state"] == "ready" for g in b["groups"]) and app["healthy"]:
+    if all(g["state"] == "ready" for g in b["groups"] if not g["optional"]) and app["healthy"]:
         for g in b["groups"]:
-            st["groups"].setdefault(g["name"], {"container": g["container"], "started_by_tacit": False})
+            if g["state"] in ("ready", "booting"):
+                st["groups"].setdefault(g["name"], {"container": g["container"], "started_by_tacit": False})
         write_state(st)
+        _note_optional(b["groups"], ui)
         ui.say(f"Tacit is already running: {app['url']}")
         return {"already_running": True, "url": app["url"], "started": [], "reused": [g["name"] for g in b["groups"]]}
 
+    noted: set[str] = set()   # optional groups already reported
     absent = [by_name[g["name"]] for g in b["groups"] if g["state"] == "absent"]
     attempted = [g["name"] for g in absent]   # this run serves these; only these may be stopped on failure
     for g in b["groups"]:
         if g["state"] in ("ready", "booting") and not st["groups"].get(g["name"], {}).get("started_by_tacit"):
             st["groups"][g["name"]] = {"container": g["container"], "started_by_tacit": False}
             ui.row("○", f"{g['name']:<7} chip {','.join(map(str, g['chips']))}  already running, reused", "muted",
-                   detail="" if g["state"] == "ready" else "(still booting)")
+                   detail="" if g["state"] == "ready" else
+                   "(still booting; optional, the app does not wait for it)" if g["optional"] else "(still booting)")
+            if g["optional"]:
+                noted.add(g["name"])
     started: list[str] = []
     if absent:
         if tt_model is None:
@@ -245,7 +259,10 @@ def up(recipe: dict, ui: Ui, *, port: int | None = None, wait: float = 1800.0, b
                 st["groups"][name] = {"container": by_name[name]["container"], "started_by_tacit": True,
                                       "target": recipes.serve_target(by_name[name]), "started_at": time.time()}
             write_state(st)
-            failed = [n for n in rcs if rcs[n] != 0]
+            failed = [n for n in rcs if rcs[n] != 0 and not by_name[n]["optional"]]
+            for n in rcs:
+                if rcs[n] != 0 and by_name[n]["optional"]:
+                    ui.note(f"{n} (optional) did not start: tt-model serve exited {rcs[n]}; see {tilde(log)}")
             if failed:
                 s.detail = f"tt-model serve failed for {', '.join(failed)}"
             else:
@@ -255,7 +272,8 @@ def up(recipe: dict, ui: Ui, *, port: int | None = None, wait: float = 1800.0, b
         write_state(st)
 
     # wait for every group to be ready (or for the ones that fail to settle)
-    waiting = {g["name"] for g in b["groups"] if g["state"] == "booting"} | set(started)
+    waiting = {g["name"] for g in b["groups"] if g["state"] == "booting" and not g["optional"]} | \
+        {n for n in started if not by_name[n]["optional"]}
     t0 = time.monotonic()
     try:
         while waiting and time.monotonic() - t0 < wait:
@@ -288,6 +306,19 @@ def up(recipe: dict, ui: Ui, *, port: int | None = None, wait: float = 1800.0, b
                       + "Ready groups stay up; the app was not started.",
                       actions=[f"See the model: tt model logs {recipes.serve_target(by_name[bad[0]])}", "Try again: tacit up"])
 
+    optional = [g for g in recipe.get("groups", []) if g.get("optional") and g["name"] not in noted]
+    if optional:
+        _note_optional(board.read({**recipe, "groups": optional}, box, st)["groups"], ui)
+    from .steps import setup_state
+    if not setup_state()["done"]:   # the MediaPipe models (required) and the sample videos (best effort)
+        if setup is None:
+            from . import assets
+            setup = lambda u: assets.run(u, strict=False)  # noqa: E731
+        try:
+            setup(ui)
+        except Failure as f:
+            f.consequence = f.consequence or "The models are up; the app was not started."
+            raise
     if app["healthy"]:
         ui.row("○", f"app     {app['url']}  already running, reused", "muted")
         url = app["url"]
@@ -301,6 +332,13 @@ def up(recipe: dict, ui: Ui, *, port: int | None = None, wait: float = 1800.0, b
     ui.say(f"Tacit is running: {url}")
     return {"already_running": False, "url": url, "started": started,
             "reused": [n for n, v in st["groups"].items() if not v.get("started_by_tacit")]}
+
+
+def _note_optional(rows: list[dict], ui: Ui) -> None:
+    for g in rows:
+        if g.get("optional") and g["state"] != "ready":
+            ui.row("○", f"{g['name']:<7} chip {','.join(map(str, g['chips']))}  {g['state']} (optional; the app does not wait for it)",
+                   "warning")
 
 
 def _rollback(box: board.Box, tt_model: str | None, by_name: dict, st: dict, names: list[str], ui: Ui) -> list[str]:

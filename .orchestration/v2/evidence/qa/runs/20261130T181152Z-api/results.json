@@ -1,0 +1,50 @@
+{
+  "run_id": "20261130T181152Z-api",
+  "kind": "api-v2",
+  "base": "http://127.0.0.1:18714",
+  "strict": false,
+  "preset": "quick",
+  "started": "2026-11-30T18:11:52+00:00",
+  "finished": "2026-11-30T18:12:35+00:00",
+  "git": "46c106f",
+  "exit": 0,
+  "tests": [
+    {
+      "test": "test_done3_skill.py::test_s2pro_speech_round_trips_through_whisper[short]",
+      "done": 3,
+      "outcome": "passed",
+      "seconds": 10.51,
+      "reason": null,
+      "timings": [],
+      "notes": [],
+      "flags": [],
+      "offline": false,
+      "evidence": "/home/jashan/tacit/.orchestration/v2/evidence/qa/runs/20261130T181152Z-api/test_s2pro_speech_round_trips_through_whisper[short]"
+    },
+    {
+      "test": "test_done3_skill.py::test_s2pro_speech_round_trips_through_whisper[medium]",
+      "done": 3,
+      "outcome": "passed",
+      "seconds": 15.27,
+      "reason": null,
+      "timings": [],
+      "notes": [],
+      "flags": [],
+      "offline": false,
+      "evidence": "/home/jashan/tacit/.orchestration/v2/evidence/qa/runs/20261130T181152Z-api/test_s2pro_speech_round_trips_through_whisper[medium]"
+    },
+    {
+      "test": "test_done3_skill.py::test_s2pro_speech_round_trips_through_whisper[long]",
+      "done": 3,
+      "outcome": "passed",
+      "seconds": 16.73,
+      "reason": null,
+      "timings": [],
+      "notes": [],
+      "flags": [],
+      "offline": false,
+      "evidence": "/home/jashan/tacit/.orchestration/v2/evidence/qa/runs/20261130T181152Z-api/test_s2pro_speech_round_trips_through_whisper[long]"
+    }
+  ],
+  "cleanup": []
+}

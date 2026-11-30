@@ -12,12 +12,10 @@ from __future__ import annotations
 
 import importlib
 import importlib.util
-import json
 import logging
 from pathlib import Path
 
 from . import commands, jobs, recipes
-from .config import MODELS_DIR, SAMPLES
 from .storage import load_skill
 
 log = logging.getLogger("tacit.steps")
@@ -46,23 +44,24 @@ def step(key: str, title: str, description: str, cli: dict | None, *, runs_on: s
 
 
 # ------------------------------------------------------------------------------------------- box
-def setup_state() -> dict:
-    """What `tacit setup` has fetched: the two MediaPipe models and the sample videos in samples.json.
-    Done means the models and every required sample are present; optional samples may be skipped."""
-    models = [p.exists() for p in (MODELS_DIR / "hand_landmarker.task", MODELS_DIR / "pose_landmarker_full.task")]
+def setup_state(data: Path | None = None, lock: dict | None = None) -> dict:
+    """What `tacit setup` has fetched, against assets.lock.json: the two MediaPipe models and the cut sample
+    videos. Done means the models and every required sample are present; optional samples may be skipped."""
+    from . import assets, config
+    data = data or config.DATA
+    models = [(data / "models" / n).exists() for n in ("hand_landmarker.task", "pose_landmarker_full.task")]
     try:
-        listed = json.loads((SAMPLES / "samples.json").read_text())
-    except (OSError, ValueError):
-        listed = []
-    have = [it for it in listed if (SAMPLES / Path(it.get("video", "")).name).is_file()]
-    required = [it for it in listed if not it.get("optional")]
-    skipped = [it for it in listed if it.get("optional") and it not in have]
-    done = all(models) and bool(listed) and all(it in have for it in required)
+        samples = [a for a in (lock or assets.lock())["assets"] if a["kind"] == "sample"]
+    except (OSError, ValueError, KeyError):
+        samples = []
+    have = [a for a in samples if (data / a["cut"]["video"]).is_file()]
+    skipped = [a for a in samples if a.get("optional") and a not in have]
+    done = all(models) and all(a in have for a in samples if not a.get("optional"))
     parts = ["MediaPipe models present" if all(models) else f"MediaPipe models missing ({models.count(False)} of 2)"]
-    if not listed:
+    if not have:
         parts.append("sample videos not fetched")
     else:
-        parts.append(f"{len(have)} of {len(listed)} sample videos" + (f" ({len(skipped)} optional skipped)" if skipped else ""))
+        parts.append(f"{len(have)} of {len(samples)} sample videos" + (f" ({len(skipped)} optional skipped)" if skipped else ""))
     return {"done": done, "summary": " · ".join(parts)}
 
 
@@ -73,29 +72,50 @@ def _setup_step() -> dict:
                 status="done" if st["done"] else "idle", summary=st["summary"])
 
 
-def _serve_step(group: dict, healthy: dict[str, bool]) -> dict:
+BOARD_STATUS = {"ready": "done", "booting": "running", "blocked": "failed", "absent": "idle"}
+BOARD_TTL = 4.0
+_board_cache: dict = {"at": 0.0, "data": None}
+
+
+def _serve_step(group: dict, row: dict) -> dict:
+    """A group's serve step from its board row (ready, booting, blocked, absent; ttcli.md D9)."""
     target = recipes.serve_target(group)
     profile = group.get("profile")
     cli = commands.render_tt("serve", target, device_id=group["chips"], port=group["port"],
                              profile=profile if profile and profile != "default" else None, detach=True)
-    members = group["members"]
-    up = sum(1 for m in members if healthy.get(m["key"]))
-    status = "done" if up == len(members) else "running" if up else "idle"
-    names = ", ".join(m["model"] for m in members)
-    summary = f"{up} of {len(members)} answering" if up else "Not serving"
+    members = row.get("members") or []
+    up = sum(1 for m in members if m.get("ready"))
+    state = row.get("state", "absent")
+    summary = {"ready": f"{up} of {len(members)} answering", "booting": f"Booting · {up} of {len(members)} answering",
+               "blocked": f"Blocked: {row.get('blocked_by', '')}", "absent": "Not serving"}.get(state, state)
+    if group.get("optional"):
+        summary += " · optional"
+    names = ", ".join(m["model"] for m in group["members"])
     out = step("serve", f"Serve {group.get('title', group['name']).lower()}", f"{names} on chip {group['chips']}.", cli,
                runs_on=f"chip:{group['chips']}" if len(group["chip_list"]) == 1 else f"chips:{group['chips']}",
-               status=status, summary=summary, group=group["name"], bundle=group["bundle"])
+               status=BOARD_STATUS.get(state, "idle"), summary=summary, group=group["name"], bundle=group["bundle"],
+               state=state, optional=bool(group.get("optional")))
     out["logs_command"] = commands.render_tt("model", "logs", target, follow=True)["command"]
     out["cancel_command"] = commands.render_tt("model", "stop", target)["command"]
     return out
 
 
+async def _board(recipe: dict) -> dict:
+    """The board (docker plus the models' health), cached for a few seconds: the UI polls this page."""
+    import asyncio
+    import time
+
+    from . import board
+    if _board_cache["data"] is None or time.monotonic() - _board_cache["at"] > BOARD_TTL:
+        _board_cache["data"] = await asyncio.to_thread(board.read, recipe)
+        _board_cache["at"] = time.monotonic()
+    return _board_cache["data"]
+
+
 async def box_steps() -> list[dict]:
-    from .box import box_status
-    st = await box_status()
-    healthy = {m["key"]: m["healthy"] for chip in st["chips"] for m in chip["models"]}
-    return [_setup_step()] + [_serve_step(g, healthy) for g in recipes.load().get("groups", [])]
+    recipe = recipes.load()
+    rows = {g["name"]: g for g in (await _board(recipe))["groups"]}
+    return [_setup_step()] + [_serve_step(g, rows.get(g["name"], {})) for g in recipe.get("groups", [])]
 
 
 # ------------------------------------------------------------------------------------------ skill
@@ -173,3 +193,36 @@ def skill_steps(skill_id: str) -> list[dict] | None:
         return None
     state = robot_state(skill_id)
     return [_skill_step(skill)] + [_robot_step(k, state.get(k) or {}) for k in ROBOT_KEYS]
+
+
+# ---------------------------------------------------------------------------------------- preview
+STEP_VERBS = {"setup": "setup", "skill": "skill process", "task": "task check", "dataset": "dataset build", "train": "train",
+              "eval": "eval", "export": "export", "deploy": "deploy"}
+
+
+class PreviewError(ValueError):
+    def __init__(self, status: int, code: str, message: str):
+        super().__init__(message)
+        self.status, self.code = status, code
+
+
+def preview(skill_id: str | None, key: str, params: dict) -> dict:
+    """`POST /api/pipeline/preview` (DECISIONS 25): the command a step would run with edited params, rendered
+    by `tacit.commands` like every other command; unedited params give the step's own command."""
+    verb = STEP_VERBS.get(key)
+    if verb is None:
+        raise PreviewError(400, "bad_request", f"no step {key!r}; steps: {', '.join(STEP_VERBS)}")
+    if key == "setup":
+        return commands.from_params(verb, params)
+    if not skill_id:
+        raise PreviewError(400, "bad_request", f"step {key!r} needs a skill_id")
+    if not load_skill(skill_id):
+        raise PreviewError(404, "not_found", f"no skill {skill_id}")
+    if key == "skill":
+        return commands.from_params(verb, {"skill_id": skill_id, **params})
+    st = robot_state(skill_id).get(key) or {}
+    cli, run = st.get("cli") or {}, st.get("run") or {}
+    flags = commands.GRAMMAR[verb]["flags"]
+    keep = {name for name, flag in flags.items() if flag.replace("_", "-") in {k.replace("_", "-") for k in (cli.get("opts") or {})}}
+    return commands.from_params(verb, {"skill_id": skill_id, **params}, args=cli.get("args") or [],
+                                defaults=run.get("params") or {}, keep=keep)

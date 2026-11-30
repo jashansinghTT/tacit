@@ -100,3 +100,47 @@ images (16 GB) are still on disk and unused.
   At 17:41 my harness stopped that pytest (time limit). The installer exited; tt-flash is orphaned, still blocked,
   with SIGKILL pending (`SigPnd 0x100`), so it exits as soon as the open returns, before any chip access. All
   four chips report `tt_fw_bundle_ver` 19.17.1.0 (sysfs, 17:42), the same as before.
+
+## GR00T restart (DECISIONS 23), 18:05Z
+
+Log: `serve/gr00t-restart.log`; the second boot is polled every 15 s in `serve/gr00t-second-boot.tsv`.
+
+- Before: vision 4/4, speech 3/3 and llm all answered; tt-flash 2215352 alive (D state, SIGKILL pending).
+- `tt model stop changh95/GR00T-N1.7-3B-p150` (18:05:20Z): exit 0 after 164 s. tt-model reported
+  `killed — mesh reset ran`: the server ignored SIGTERM (it was spinning), docker killed it, and tt-model
+  reset the mesh with tt-smi in a throwaway container that saw only `/dev/tenstorrent/3`.
+- After (18:08:11Z): **tt-flash 2215352 is gone** (its open returned and the pending SIGKILL ended it), and no
+  tt-flash or tt-installer process is left. Vision, speech and llm still answered on chips 0-2. Every chip
+  reads fw 19.17.1.0. Chip 3's heartbeat restarted from zero (474 against ~57,900 on chips 0-2), which
+  confirms the reset touched chip 3 only.
+- Served again exactly as before at 18:08:21Z: `tt serve changh95/GR00T-N1.7-3B-p150 --device-id 3 --port
+  21030 --detach -y` (container up in 1 s).
+- Docker reports the llm container `unhealthy`: the gpt-oss-20b bundle's own Docker healthcheck probes
+  127.0.0.1:8000 while it serves on 21020, so it never passes, though chat works. `tt model ps` probes the real
+  port (21020) and shows it `healthy`.
+
+### Second boot: the same hang; GR00T stopped, chip 3 left free (18:28Z)
+
+- The second boot logged its last line at 18:08:31 (`convert Qwen3VlVisionModel: done in 1s`, now from the cache),
+  the same last line as the first boot, then went silent. For 20 minutes the server spun at 100% of a core with
+  **zero syscalls**: voluntary context switches stayed at 6112 from minute 1 to minute 20, and `/health` never
+  answered (`serve/gr00t-second-boot.tsv`). The hang is deterministic: same image, same chip, same step, cold
+  and warm caches.
+- Stopped at 18:28:33Z with `tt model stop changh95/GR00T-N1.7-3B-p150`: exit 0 after 164 s, `killed — mesh reset
+  ran` again, scoped to chip 3 (its heartbeat restarted, 404 against ~71,800 on chips 0-2). Vision, speech and llm
+  still answered; all chips fw 19.17.1.0. No tt-flash or tt-installer was alive before the stop.
+- **Chip 3 is free.** GR00T stays down as an optional group (DECISIONS 22).
+
+What it is not: not a missing device (the device opened, and the vision tower's weights converted onto it in 1-23 s),
+not the stray tt-flash (the first hang began 9 minutes before tt-flash started; the second ran with no tt-flash
+alive), and not slow host work (no syscalls, no cache writes, flat memory).
+
+Leads for whoever picks it up (not tried; each needs chip time):
+- The bundle serves with `GR00T_DIT_BACKEND=megakernel` (the "TTPolicy default since 2026-09-18"). The hang sits
+  right where the megakernel's arena is built (`Gr00tTT.from_pretrained` after the vision tower). A boot with the
+  ttnn DiT backend would show whether the megakernel path is the cause.
+- The bundle's tt-metal is v0.79.0-dev20260914; the chips run firmware 19.17.1. A firmware mismatch would fit a
+  device-side busy-wait.
+- research/ttcli.md's fallback: serve GR00T on chip 0 (vision moves to chip 3), to rule out the chip or its host path
+  (tt-model issue #181).
+- Ask the bundle's author (changh95) whether N1.7 p150 has been served on a p300c.

@@ -12,6 +12,7 @@ ASSETS = {
     "backend/tacit/recipes": "tacit/_recipes",
     "models/cohost-vision": "tacit/_vision",
     "sim/third_party/mujoco_menagerie": "tacit/_menagerie",
+    "assets.lock.json": "tacit/_assets.lock.json",
 }
 
 

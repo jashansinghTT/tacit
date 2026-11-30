@@ -18,7 +18,8 @@ def test_the_wheel_contains_the_ui_recipes_vision_context_and_robot_model(tmp_pa
     (wheel,) = tmp_path.glob("tacit-*.whl")
     names = set(zipfile.ZipFile(wheel).namelist())
     for want in ("tacit/_web/index.html", "tacit/_recipes/default.toml", "tacit/_vision/build.sh", "tacit/_vision/tt-model.yaml",
-                 "tacit/_menagerie/franka_emika_panda/panda.xml", "tacit/cli/__init__.py", "tacit/app.py", "tacit_sim/scene.py"):
+                 "tacit/_menagerie/franka_emika_panda/panda.xml", "tacit/_assets.lock.json", "tacit/cli/__init__.py", "tacit/app.py",
+                 "tacit_sim/scene.py"):
         assert want in names, want
     assert not any(n.startswith("tacit/recipes/") for n in names)       # shipped once, as _recipes
     assert not any("__pycache__" in n for n in names)

@@ -1,0 +1,45 @@
+
+Running 64 tests using 2 workers
+
+[1/64] [smoke] › e2e/primitives.spec.ts:12:1 › each step state shows its status, action and body
+[2/64] [smoke] › e2e/box.spec.ts:6:1 › the box shows its cards, chips, models and serve steps
+[3/64] [smoke] › e2e/primitives.spec.ts:39:1 › a running step shows its checklist, a real counter and the live tail
+[4/64] [smoke] › e2e/box.spec.ts:29:1 › a model row tells how to follow its log
+[5/64] [smoke] › e2e/primitives.spec.ts:49:1 › the failure card diagnoses, and the log opens at the first error
+[6/64] [smoke] › e2e/box.spec.ts:39:1 › a group that is down is called out everywhere
+[7/64] [smoke] › e2e/primitives.spec.ts:64:1 › editing a param previews the command; Run queues and locks the params
+[8/64] [smoke] › e2e/box.spec.ts:52:3 › the box page has no axe violations (light)
+[9/64] [smoke] › e2e/box.spec.ts:52:3 › the box page has no axe violations (dark)
+[10/64] [smoke] › e2e/primitives.spec.ts:86:1 › the step title toggles the body
+[11/64] [smoke] › e2e/robot.spec.ts:40:1 › the lab draws the scene, the explainer and the five modes
+[12/64] [smoke] › e2e/primitives.spec.ts:96:1 › copy uses the Clipboard API where it can
+[13/64] [smoke] › e2e/primitives.spec.ts:106:1 › copy falls back on plain HTTP, where there is no Clipboard API
+[14/64] [smoke] › e2e/primitives.spec.ts:126:1 › when nothing can copy, the command is selected and a toast says so
+[15/64] [smoke] › e2e/primitives.spec.ts:139:1 › the full log follows new lines, stops when scrolled up, and jumps back
+[16/64] [smoke] › e2e/robot.spec.ts:56:1 › a link to a skill that is not on this box opens a ready one
+[17/64] [smoke] › e2e/robot.spec.ts:65:1 › replay the human: the arm follows the expert, her hands alongside
+[18/64] [smoke] › e2e/primitives.spec.ts:166:3 › the gallery has no axe violations (light)
+[19/64] [smoke] › e2e/primitives.spec.ts:166:3 › the gallery has no axe violations (dark)
+[20/64] [smoke] › e2e/skills.spec.ts:3:1 › the skills list filters and opens a skill
+[21/64] [smoke] › e2e/skills.spec.ts:10:1 › every skill tab renders
+[22/64] [smoke] › e2e/skills.spec.ts:33:1 › an expert can answer a pending question by typing
+[23/64] [smoke] › e2e/skills.spec.ts:52:1 › a supervisor audits a worker run against the skill
+[24/64] [smoke] › e2e/smoke.spec.ts:5:1 › the sidebar reaches every page and marks the current one
+[25/64] [smoke] › e2e/smoke.spec.ts:26:1 › the skip link is the first stop and lands on the page
+[26/64] [smoke] › e2e/smoke.spec.ts:35:1 › recent skills sit in the sidebar and open the skill
+[27/64] [smoke] › e2e/smoke.spec.ts:45:1 › the box menu counts the models and lists each group with its chip
+[28/64] [smoke] › e2e/smoke.spec.ts:56:1 › the footer shows the hardware and the box figures
+[29/64] [smoke] › e2e/smoke.spec.ts:70:1 › the theme switcher sets and remembers the theme
+[30/64] [smoke] › e2e/smoke.spec.ts:82:1 › the sidebar collapses to a rail and stays collapsed
+[31/64] [smoke] › e2e/smoke.spec.ts:97:1 › below 1024px the sidebar is a drawer
+[32/64] [smoke] › e2e/robot.spec.ts:78:1 › train a policy: demos, then epochs with a live loss curve
+[33/64] [smoke] › e2e/smoke.spec.ts:113:1 › old links redirect to their new homes
+[34/64] [smoke] › e2e/smoke.spec.ts:133:1 › unknown routes show the not-found page inside the shell
+[35/64] [smoke] › e2e/smoke.spec.ts:141:1 › on a phone the header keeps its title; the theme switcher moves into the drawer
+[36/64] [smoke] › e2e/smoke.spec.ts:157:1 › the footer names the v2 app (CONTRACT 1)
+[37/64] [smoke] › e2e/studio.spec.ts:6:1 › live capture with the fake camera reaches the coach and processing
+[38/64] [smoke] › e2e/studio.spec.ts:39:1 › the source picker offers webcam, sample and upload
+[39/64] [smoke] › e2e/studio.spec.ts:52:1 › processing follows a job the box re-ran after a restart
+[40/64] [smoke] › e2e/robot.spec.ts:91:1 › evaluate: the trial grid fills in and gives a success rate
+[41/64] [smoke] › e2e/robot.spec.ts:107:1 › run the trained policy on a seeded scene
+[42/64] [smoke] › e2e/studio.spec.ts:67:1 › hands-free answers a question before its voice arrives

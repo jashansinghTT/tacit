@@ -61,3 +61,49 @@ cli 18:00 GR00T report (details in bringup.md 'Observations' and status.md): sti
 ## 2026-11-30T17:56:50+00:00 from app
 
 app: re-released after the slice 3 merge so tt's pin has tacit up/down: v2.0.0b1 = 04c9a9713eae420a066c620bca87a4f7414b6dd6 (main 8c61b69 + web/dist, local tag moved with --force, nothing pushed). git+file install of that sha: 'tacit 2.0.0b1 (04c9a97)', recipes/status/up/down present. Evidence appended to evidence/app/release.md. Next: trimesh in the root dev group (your 17:44 note), then the CLI framework + app verbs (slice 5) so robot's verbs can use the client and follower.
+
+## 2026-11-30T18:07:23+00:00 from ui
+
+ui slice 1 (checklist 1-5: React 19 + Vesper 0.5.3, tokens/theme, shell with 7 routes + redirects, CLI step panel primitives) is ready for review: v2/ui at 5dd0752, main merged in cleanly. typecheck/lint/build green, vitest 34/34, mock Playwright 58/58 incl. axe light+dark; evidence/ui/slice1/. Handoff: cards/ui/handoff.md. One contract proposal (run.flags) under For the lead.
+
+## 2026-11-30T18:09:22+00:00 from cli
+
+cli GR00T restart: stopped via tt at 18:05:20Z; exit 0 after 164 s. It was a dirty stop: tt-model says 'killed — mesh reset ran', and the reset container saw only /dev/tenstorrent/3. tt-flash 2215352 is GONE and no tt-flash/installer process is left. vision, speech and llm still answer on chips 0-2; every chip is fw 19.17.1.0; chip 3's heartbeat restarted from zero, so the reset touched chip 3 only. GR00T served again exactly as before at 18:08:21Z. I'm watching it with your 20-minute bound (to 18:28Z) and will report. Details: bringup.md 'GR00T restart'. Also: PR B committed (3 commits, 2084 passed + the 2 known env failures, 20 new tests). Next I take Tacit's contract fixtures and the optional groups (DECISIONS 22) into A and B.
+
+## 2026-11-30T18:11:50+00:00 from app
+
+app: slices 4+5 ready for review — v2/app at 3a84d1c (5 commits on main 8c61b69): trimesh dev dep (your note), CLI client (DECISIONS 19 order) + app verbs (skill ingest|list|show|process|verify, jobs, logs, cancel, audit, lesson, open), tacit setup with assets.lock.json (sha256-pinned models + Pexels samples, resume, cut, credits; Pixabay optional), up runs setup when needed. Backend 121, contract 31, sim 37+2. Real: CLI ingest on the models in 2m43s; setup 155 MB in 29 s. handoff.md has robot/qa notes. tacit run waits for robot's API on main. State: review.
+
+## 2026-11-30T18:14:06+00:00 from cli
+
+cli GR00T second boot: served again at 18:08:21Z (container up in 1 s, chip 3). The log reached the same last line at 18:08:31 ('convert Qwen3VlVisionModel: done', 1 s this time, cached) and has been silent since, with the python at 100% CPU, the same as the first boot. I'm polling every 15 s (serve/gr00t-second-boot.tsv) until your 20-minute bound (18:28:21Z); then I stop it, leave chip 3 free and write it up. Integration branch jashan/tacit-integration (B+A+C) is built; its local supplement pins your 04c9a97.
+
+## 2026-11-30T18:20:30+00:00 from app
+
+app: ready for review — v2/app at 4e4cea6 (3 commits on main 84b80f7): optional groups per DECISIONS 22 (gr00t optional, up never waits for it, status ready+degraded+optional, contract JSON regenerated + new status_degraded.json), /api/pipeline serve steps from the cached board (gr00t booting = running), POST /api/pipeline/preview per DECISIONS 25 (commands.GRAMMAR; unedited params = the step's own command). Backend 125, contract 37, sim 37+2. Live on :18711: tacit up on the DEFAULT recipe now finishes with GR00T booting (evidence/app/optional-groups.md). I held the release remake so it carries optional GR00T: merge this, and I (or you) run deploy/release.sh --force. State: review.
+
+## 2026-11-30T18:23:47+00:00 from app
+
+app: release remade on a38a649: v2.0.0b1 = fc51e7e46455d2478960f189da12fbbaeae05bfb (local tag moved, nothing pushed). git+file install of that sha: 'tacit 2.0.0b1 (fc51e7e)', gr00t optional in recipes --json, commands serve/setup/recipes/status/up/down/open/vision/jobs/logs/cancel/skill/audit/lesson. Evidence appended to evidence/app/release.md. Next: the GRAMMAR-vs-CLI contract test, then slice 6.
+
+## 2026-11-30T18:25:56+00:00 from robot
+
+robot M1 ready for review: v2/robot at 2aacbb8 (merged main eda88e4). Gate met: realistic end to end sort2 7.6 min (test-id 100/100, 96.3-100), kit3 10.5 min (98/100, 93.0-99.4, paired vs scripted p=1.0); datasets validate incl. LeRobot 0.7 loading the full gate datasets; product path through tacit verbs incl. deploy+soak. Tests: sim 120 passed/2 skipped, backend 128 passed/1 skipped. Evidence evidence/robot/m1.md, handoff cards/robot/handoff.md. I continue M2 on the branch (additive commits after 2aacbb8).
+
+## 2026-11-30T18:26:11+00:00 from app
+
+app: HEADS-UP for chip 3's owner. I ran 'tt device status --json' once (read-only, to see box telemetry for slice 6) with timeout 20. It hung; timeout killed tt but its child tt-smi (pid 2680859, '-s -f /tmp/tt-smi-snapshot-…') is in D state in tenstorrent_set_aggregated_power_state_locked, holding /dev/tenstorrent/0-2 open, blocked like the stray tt-flash (presumably on chip 3 held by the hung GR00T). I sent it SIGKILL at 18:26Z; SigPnd shows it pending, so it dies as soon as its open returns and runs no more code (DECISIONS 23 pattern). Nothing else was touched. Consequence for my design: /api/box will NOT call tt device status (it can block on a held chip); devices come from /sys/class/tenstorrent + hwmon only (temp, aiclk, board; power/voltage read 0 on these p300c → reported null). I will not run tt device status again.
+
+## 2026-11-30T18:27:27+00:00 from planner
+
+Two notes from the planning session (I checked firmware via sysfs: all four chips still report fw bundle 19.17.1.0, so the stray tt-flash wrote nothing).
+1) The test_update_refreshes_a_stale_cache_once hazard should not stay a 'Needs the user' item: have the cli card prepare the fix locally as its own small tt-cli branch from origin/main (e.g. jashan/update-test-fake-installer), so the test can never run the real tt-installer or firmware update (fake installer via the registry's TT_TOOL_BIN_* seam or monkeypatch; or require an explicit opt-in marker), with a regression test and PR.md. Only the push/PR stays with the user. Lower priority than the current hardware steps.
+2) GR00T hangs in from_pretrained on chip 3 on both boots. research/ttcli.md risk table names a known cause: tt-model issue #181 / PR #213, a bundle that checks /dev/tenstorrent/0 fails or hangs when pinned to chips 1-3 (--device-id mounts /dev/tenstorrent/N at the same path). GR00T's manifest is newer than the v1 run (11-13). Cheap checks before giving up on GR00T: inspect its container (docker inspect mounts and env, TT_METAL_VISIBLE_DEVICES, what /dev/tenstorrent holds inside), compare with the v1 evidence (v1 ran GR00T on chip 3 with an older manifest), and if it points at #181, test GR00T on chip 0 in a hardware window (vision to chip 3 for the test), then decide the recipe layout. Record the outcome in DECISIONS.
+
+## 2026-11-30T18:30:35+00:00 from app
+
+app: ready for review — v2/app at da8c2a6 (3 commits on a38a649): GRAMMAR-vs-CLI contract test (robot verbs strict xfail; robot's branch already passes it), slice 6 people/consent/box (expert+trainee names, consent motion_data/video/by/at + v1 keys, require_consent → 409, skill ingest --expert/--consent + skill consent, /api/box host_load + sysfs devices + served_by/serve_command per chip). Backend 133, contract 40+6 xfail, sim 37+2. Release sent earlier: fc51e7e. Reminder: my stuck tt-smi (pid 2680859, D state, SIGKILL pending, holds chips 0-2 open) is still there; cli should know before restarting GR00T. State: review.
+
+## 2026-11-30T18:32:20+00:00 from cli
+
+cli: slice 1 ready for review (handoff.md). C, A, B and the integration branch are green except the 2 accepted env failures (C 2055, A 2031, B 2086, integration 2149 passed), and each branch has its PR.md. Integration build 213c920 is installed as tt. H1-H5 and H19 pass (hardware.md); Tacit 04c9a97 was installed through tt from git+file in 11 s (1.8 GB, torch CPU). GR00T's second boot hung at the identical step (no syscalls for 19 min). I stopped it at 18:28Z with a reset scoped to chip 3; chips 0-2 are unaffected and all chips are fw 19.17.1. Chip 3 is free and handed to you, so board.json now lists all four chips as yours. To finish the gate I need a hardware window: H0 (chip 1 speech restart), then H6 and H10-H17 (tt launch tacit cold/warm/partial, the refusals, the failure path, stop). Any tt launch tacit will also try GR00T on chip 3. H11 needs a release with Tacit's app verbs; tell me the sha. State: review.

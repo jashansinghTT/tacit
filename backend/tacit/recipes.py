@@ -28,6 +28,7 @@ def load(name_or_path: str = "default") -> dict:
         g["container"] = f"tt-model-{g['manifest_name']}-{g['profile']}"
         g["port"] = min(m["port"] for m in g["members"])
         g["chip_list"] = chips(g["chips"])
+        g["optional"] = bool(g.get("optional"))
         if g.get("source") == "local":
             g["manifest_path"] = str(HOME / g["manifest"])
     return r

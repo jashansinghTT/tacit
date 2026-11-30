@@ -1,0 +1,4 @@
+$ tt launch tacit --dry-run
+tacit is not installed yet; `tt launch tacit` installs it, then picks a recipe.
+exit=0
+ls: cannot access '/home/jashan/.local/share/tenstorrent/tools/tacit': No such file or directory

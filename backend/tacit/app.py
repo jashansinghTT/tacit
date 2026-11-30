@@ -819,7 +819,8 @@ async def robot_train(skill_id: str, body: dict | None = None):
     body = body or {}
     lab.sim()
     job = jobs.run(jobs.create("train", skill_id, ["demos", "train"]),
-                   lambda j: lab.train(j, skill_id, int(body.get("demos", 200)), int(body.get("epochs", 30))))
+                   lambda j: lab.train(j, skill_id, int(body.get("demos", 200)), int(body.get("epochs", 30))),
+                   lane="robot")
     return {"job_id": job.id}
 
 
@@ -828,7 +829,8 @@ async def robot_evaluate(skill_id: str, body: dict | None = None):
     body = body or {}
     lab.sim()
     job = jobs.run(jobs.create("evaluate", skill_id, ["evaluate"]),
-                   lambda j: lab.evaluate(j, skill_id, int(body.get("trials", 20)), int(body.get("seed", 0))))
+                   lambda j: lab.evaluate(j, skill_id, int(body.get("trials", 20)), int(body.get("seed", 0))),
+                   lane="robot")
     return {"job_id": job.id}
 
 
@@ -964,6 +966,15 @@ async def pipeline_skill(skill_id: str):
     """A skill's steps in order: skill, task, dataset, train, eval, export, deploy."""
     out = steps.skill_steps(skill_id)
     return out if out is not None else err(404, "not_found", f"no skill {skill_id}")
+
+
+@app.post("/api/pipeline/preview")
+async def pipeline_preview(body: dict):
+    """The command a step would run with edited params: `{skill_id|null, key, params}` → `{command, argv}`."""
+    try:
+        return steps.preview(body.get("skill_id"), str(body.get("key") or ""), dict(body.get("params") or {}))
+    except steps.PreviewError as e:
+        return err(e.status, e.code, str(e))
 
 
 # The robot card's v2 routes (CONTRACT 3), included here once its module exists.

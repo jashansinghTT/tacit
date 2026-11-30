@@ -1,14 +1,14 @@
 {
   "project": "tacit-v2",
-  "updated_at": "2026-11-30T17:39:17+00:00",
+  "updated_at": "2026-11-30T18:32:10+00:00",
   "hardware": {
     "chips": {
       "0": "lead",
-      "1": "lead",
+      "1": "cli",
       "2": "lead",
       "3": "cli"
     },
-    "note": "Chips 0-2 (vision, speech, llm) handed to the lead by cli on 2026-11-30; chip 3 (GR00T) stays with cli until GR00T answers, then goes to the lead. Only the owner named here serves or stops models; everyone else calls running models read-only.",
+    "note": "Chips 0 and 2 (vision, llm) belong to the lead. Chip 1 (speech) is lent to cli from 18:35 UTC for H0 (restart of the speech group through tt) and comes back to the lead when cli reports it ready. Chip 3 (GR00T) stays with cli. Full-stack window for H5-H17 (tt launch tacit cold and warm, stops and refusals): from 19:00 UTC, when the lead lends chips 0-2 to cli in this file; cli messages the lead before starting and hands every chip back after. Only the owner named here serves or stops models; everyone else calls running models read-only.",
     "disk_floor_gb": 60
   },
   "cards": [

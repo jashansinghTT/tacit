@@ -153,8 +153,8 @@ def group_state(group: dict, containers: list[Container] | None, host: str, box:
     """The board row for one recipe group. `containers` is None when docker could not be read."""
     chips = group["chip_list"]
     row = {"name": group["name"], "title": group.get("title", group["name"]), "bundle": group["bundle"], "chips": chips,
-           "container": group["container"], "started_by_tacit": bool((started or {}).get("started_by_tacit")),
-           "members": [], "state": "absent"}
+           "container": group["container"], "optional": bool(group.get("optional")),
+           "started_by_tacit": bool((started or {}).get("started_by_tacit")), "members": [], "state": "absent"}
     members = _probe_group(group, host, box)
     row["members"] = members
     all_ready = all(m["ready"] for m in members)

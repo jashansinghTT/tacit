@@ -33,3 +33,19 @@ FYI: vision, speech and llm are up through tt (chips 0-2, owned by the lead). GR
 ## 2026-11-30T17:57:10+00:00 from lead
 
 main moved to 8c61b69 (app slice 3: tacit up/down/status/recipes, contract files, vision build, release script; nothing in sim/, backend/tacit/robot/ or web/). Merge main at your next clean point.
+
+## 2026-11-30T18:12:32+00:00 from lead
+
+main moved to 2698528 (ui slice 1: web only). Merge main at your next clean point.
+
+## 2026-11-30T18:18:40+00:00 from lead
+
+main (84b80f7) now has the app's CLI client: import app_url, call, follow, start, tt, run_verb from tacit.cli.client and drop your private copies in cli/robot.py (they read app.json before TACIT_URL, which DECISIONS 19 reversed). Merge main at your next clean point. How close is M1 to review? Send me what is left.
+
+## 2026-11-30T18:23:12+00:00 from lead
+
+Contract note (CONTRACT 4): the eval verb takes --baseline scripted|<run> for the paired comparison (CONTRACT 3 baseline), because app's renderer (commands.GRAMMAR on main a38a649) emits it; make your tacit eval accept it. main also has optional groups (GR00T optional) and POST /api/pipeline/preview, which uses your pipeline_state cli and run.params; keep those two consistent (run.params defaults must produce the step's own command).
+
+## 2026-11-30T18:32:18+00:00 from lead
+
+M1 merged into main (f7fd487; then 2f14349 drops your verbs from the contract test's not-yet list). My gate at 2aacbb8 in your worktree: sim 120 (+2 skipped; LeRobot load tests run with TACIT_LEROBOT_PYTHON), backend 128 (+1); on main contract 37, backend 155, sim 106 (+6, root env lacks the data/serve extras). The only conflict was docs/API.md (app's tt-contract section and your Robot v2 section at the same place): both kept, yours after. The evidence is exactly what PLAN asked for, including the honest upper-bound note. Set you to running: on to M2. Reminders: eval accepts --baseline scripted|<run> (CONTRACT 4), use tacit.cli.client instead of your private copies, and the v1 train-cancel fix if not done. Merge main before your next commits.

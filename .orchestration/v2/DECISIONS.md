@@ -176,3 +176,11 @@ old entry (supersede it with a new one instead).
     and the v2 branches (`git filter-repo --path … --invert-paths`), checks the tree is unchanged, and records
     the before and after size. Until then STATUS lists it. Why: the repository is public once pushed, and
     history keeps every blob; doing it once at a quiet point is safe, doing it now is not.
+
+25. **Edited-parameter previews come from the backend, not from a flag map.** The `ui` card proposed
+    `run.flags` so the step panel could put the right flag into its preview of an edited command. Instead
+    the app adds `POST /api/pipeline/preview` (CONTRACT 2), which renders the command through
+    `tacit.commands`, and the UI drops its own `applyFlags`. Why: DECISIONS 10 and 14 make the backend the
+    only renderer so the command shown is the command run; a flag map would make the UI a second renderer
+    that drifts on booleans, lists, quoting and positional arguments. A local request per debounced edit is
+    cheap.

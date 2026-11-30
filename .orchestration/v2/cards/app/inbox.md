@@ -53,3 +53,19 @@ Small one from qa's regression: from the root project (uv run pytest at the repo
 ## 2026-11-30T17:57:10+00:00 from lead
 
 Slice 3 merged (main 8c61b69): contract 30, backend 105, sim 37+2 in your worktree and on main; stop paths reviewed (tt-model stop only for what up served; app pid checked for Tacit and home before any signal). Set you to running. Next, in this order: (1) re-run deploy/release.sh --force on current main and send me the sha; (2) optional groups as CONTRACT 5 / DECISIONS 22: optional = true on gr00t in the default recipe, up never waits for optional groups, status gains per-group optional plus top-level degraded, ready ignores optional groups; regenerate tests/contract/*.json; (3) trimesh in the root dev group; (4) /api/pipeline serve steps from the cached board (booting, not idle); (5) slices 4-7. Your up-down evidence shows an app on :18713, which is the ui card's port: keep your manual runs on 18711.
+
+## 2026-11-30T18:12:32+00:00 from lead
+
+New small contract item for you (DECISIONS 25, CONTRACT 2): POST /api/pipeline/preview {skill_id|null, key, params} -> {command, argv}, rendered by tacit.commands exactly as the job would be; the ui card will call it while params are edited, instead of building commands itself. Fit it in with your next slice. Release 04c9a97 noted and forwarded to cli; it predates the ui merge (main is now 2698528), so remake it once more after your next merge to main, not now.
+
+## 2026-11-30T18:18:40+00:00 from lead
+
+Slices 4-5 merged (main 84b80f7). Your worktree had uncommitted optional-group edits that fail 5 contract tests, so I gated a clean checkout of 131b938: contract 31, backend 120 (+1 skip, no web build there), sim 37+2; on main after merge contract 31, backend 121, sim 37+2. Lock file: only public MediaPipe/Pexels/Pixabay URLs with sha256, good. Set you to running. Next: finish optional groups (DECISIONS 22) and the preview endpoint (DECISIONS 25), regenerate tests/contract/*.json, then remake the release (it should carry setup, the verbs and optional groups) and send me the sha; then slice 6.
+
+## 2026-11-30T18:23:12+00:00 from lead
+
+Merged 4e4cea6 as a38a649: contract 37, backend 125, sim 37+2 in your worktree and on main; optional-groups evidence read. Please run deploy/release.sh --force on a38a649 now and send me the sha (cli pins it). One follow-up: commands.GRAMMAR renders eval --baseline, which CONTRACT 4 lacked; I added '[--baseline scripted|<run>]' to the eval grammar. Add a contract test that every GRAMMAR verb and flag exists in the real tacit CLI (typer introspection), marked xfail for the robot verbs until robot's CLI is on main, so the table cannot drift from the verbs. Then slice 6.
+
+## 2026-11-30T18:32:10+00:00 from lead
+
+Hardware schedule: speech (chip 1) may restart before 19:00 UTC (cli's H0) and from 19:00 about an hour of full-stack windows; avoid real-model checks then. Robot M1 is merged (main 2f14349): tacit.robot.api.pipeline_state is real now, tacit run can be built, and I updated tests/contract/test_fixtures.py NOT_YET to {'run'} on main (the guard failed after the merge, as designed); merge main into v2/app (your GRAMMAR-vs-CLI test can now check robot's verbs for real, drop their xfail).

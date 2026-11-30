@@ -48,6 +48,10 @@ same thing.
     "logs_command", "cancel_command"}`. `runs_on` is one of `cpu`, `chip:N`, `chips:0-3`,
     `gpu-host`. `status` is `idle|queued|running|done|failed|cancelled|skipped`. The UI runs a
     step by sending `run.params` (edited) to `run.path`, and shows `command` exactly as given.
+  - `POST /api/pipeline/preview` `{skill_id|null, key, params}` → `{command, argv}` (DECISIONS 25): the
+    command a step would run with edited params, rendered by `tacit.commands` like every other command.
+    The UI calls it (debounced) while the user edits a step's params and shows the result; it never
+    assembles a command string itself.
 
 ## 2b. Skills, people, consent and the box (owner: app)
 
@@ -124,7 +128,8 @@ Grammar of the main verbs (the backend's `commands.py` renders exactly these):
 `tt tacit audit run <skill> <video> [--worker NAME]`, `tt tacit task init|check <skill>`,
 `tt tacit dataset build <skill> [--preset quick|realistic] [--episodes N]`,
 `tt tacit train <dataset> [--steps N] [--seeds N] [--preset P]`,
-`tt tacit eval <run|scripted|gr00t|replay> --skill <skill> [--split test-id,test-ood] [--episodes N]`,
+`tt tacit eval <run|scripted|gr00t|replay> --skill <skill> [--split test-id,test-ood] [--episodes N]
+[--baseline scripted|<run>]` (paired comparison, CONTRACT 3 `baseline`),
 `tt tacit export <dataset|run|skill> --format lerobot|lerobot-v21|gr00t|mcap|onnx|npz`,
 `tt tacit deploy <run> [--soak 30m]`, `tt tacit run <video|skill> [--preset P]`,
 `tt tacit jobs`, `tt tacit logs <job> [--follow]`, `tt tacit cancel <job>`, `tt tacit status`,

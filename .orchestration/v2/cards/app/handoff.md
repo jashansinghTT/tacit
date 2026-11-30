@@ -1,60 +1,43 @@
-# Handoff: app, slice 3 (tt contract) with the vision build, release.sh and CLI output
+# Handoff: app, GRAMMAR contract test and slice 6 (people, consent, box)
 
-Branch `v2/app` at `b0e07c4`, 6 commits on main `19b042b` (slices 1, 2 and TACIT_FAULT are already merged):
+Branch `v2/app` at `da8c2a6`, 3 commits on main `a38a649`:
 
 ```
-b0e07c4 Add tacit recipes, status, up and down for the tt contract
-8e30f5f Wrap the text inside failure cards
-0dd143a Call the setup step done only with the models and the samples
-37480f2 Add deploy/release.sh for local release commits with the built UI
-db1e1b2 Add tacit vision build from pinned member images
-fd9a46a Add tt-style terminal output and tt-model resolution for the CLI
+da8c2a6 Report devices, host load and who serves each chip on /api/box
+d8dcecf Name the expert and trainee, and carry the expert's consent
+b9cd603 Check that the preview grammar matches the real tacit CLI
 ```
 
 ## What it gives
-- **tacit recipes --json / status --json / up / down** (CONTRACT 5, ttcli.md D9/D10): backend/tacit/board.py
-  (group states ready/booting/absent/blocked from docker + the models' health and co-host status; a group is
-  ours by container name on its chips, not manifest path or repo label), backend/tacit/stack.py (recipe and
-  status JSON, state.json provenance, up with refusal/reuse/parallel serve/wait/rollback of only what this run
-  served, the app started detached on 8710 or the next free port, down that stops only what up started and
-  checks the pid and home before signalling), backend/tacit/cli/stack.py (the verbs).
-- **Contract files for tt-cli**: tests/contract/recipes.json, status_up.json, status_down.json, written by
-  tests/contract/test_fixtures.py with installed-style paths (home /home/user/.tacit). The cli card copies them.
-- **tacit vision build** with the pinned members (your item 3), **deploy/release.sh** (item 4), tt-style CLI
-  output (cli/ui.py) and tt-model resolution (cli/tt_model.py).
-- Your two notes: the setup step is done only with the models and the required samples (else it says what is
-  missing, "N of M sample videos (k optional skipped)"); the vision group served from ~/tacit/build is
-  recognised by container name from any TACIT_HOME, reported as reused (`not started by tacit` in status,
-  `left running` in down) and never rebuilt.
-- docs/API.md v2 gains "The tt contract" section.
+- **Release** (your 18:23 ask): v2.0.0b1 = `fc51e7e46455d2478960f189da12fbbaeae05bfb` on a38a649 (sent; evidence/app/release.md).
+- **tests/contract/test_grammar.py**: walks the Typer tree; every `commands.GRAMMAR` verb exists with enough
+  positionals and every flag. Robot verbs are strict xfail while tacit.cli.robot is absent; robot's current
+  branch already satisfies the table (checked against its worktree), so they pass the moment it lands.
+- **People and consent** (CONTRACT 2b): expert and trainee are free-text names (person rows `x_<slug>`); skills keep
+  the `expert` object `{id, name, title}` both UIs read (PATCH takes a string). `consent` has the contract keys
+  `{motion_data, video, by, at}` with the v1 keys mirrored; new skills have no consent until given (capture form or
+  PATCH). `tacit.people.require_consent(skill)` → 409 `consent_required` (the robot card calls it in exports of human
+  motion). Lesson sessions take `trainee`. CLI: `skill ingest --expert NAME --consent`, `skill consent <skill> [--by] [--revoke]`.
+- **/api/box**: `host_load {cpu_pct, ram_pct, ram_gb (total), cpus}`, `devices` from sysfs/hwmon, and per chip
+  `served_by {bundle, container, started_by_tacit}`, `serve_command`, `recipe_group`, `optional`.
+- docs/API.md section "People, consent and the box".
+
+## Decisions I made
+- **Contract shape:** `expert` stays an object, not a bare string (both UIs read `expert.name`; a string would break them).
+  Please amend CONTRACT 2b's wording.
+- **No `tt device status` in the app:** devices come from sysfs only. Tried once, `tt device status` hung (20 s) and left
+  a tt-smi child in D state holding /dev/tenstorrent/0-2 open, blocked like the stray tt-flash. I SIGKILLed it at
+  18:26Z; SIGKILL is pending; it was still in D state at 18:31Z. **Chip 3's owner should know before restarting GR00T**
+  (same handling as DECISIONS 23).
+- Sample skills seeded from stock clips keep v1's auto-consent (their licence covers use); uploads and live captures
+  start without consent.
 
 ## Gate evidence
-- `.venv/bin/python -m pytest tests/contract -q` → **30 passed** (board states incl. foreign holder, same bundle
-  on the wrong chip, foreign port, partial co-host, speech's wrong repo label, no docker; up: free board in
-  parallel with exact argv, already running, reuse by name, booting waited for, blocked refusal, rollback of
-  only what this run served, failed serve that left a container, ready groups kept, port next/pinned; down:
-  stops only what up started, --keep-models, never kills a non-Tacit pid or another home's app, idempotent,
-  --json keeps stdout clean; the three fixtures; every CONTRACT 4 name exists or is listed as not yet).
-- `.venv/bin/python -m pytest backend/tests -q` → **105 passed**; `cd sim && ../.venv/bin/python -m pytest tests -q`
-  → **37 passed, 2 skipped**.
-- Real box, reuse only (DECISIONS 20): evidence/app/slice3-up-down.md. status matches reality (8/9, gr00t
-  booting, all "not started by tacit"); `up` with the default recipe reuses all four, GR00T never readies, so it
-  fails without stopping anything and without starting the app; `up --recipe <default minus gr00t>` reuses three
-  groups and starts the app (1.0 s), a second up says "already running", `down` stops only the app, a second
-  down says "Nothing to stop"; the same four containers ran before and after.
-- Vision build on the box: evidence/app/vision-build.md. Release: evidence/app/release.md.
+- backend **133 passed**; tests/contract **40 passed, 6 xfailed** (robot verbs); sim **37 passed, 2 skipped**.
+- Real box (:18711, read-only): evidence/app/slice6-box-people.md. Four devices at 43-48 °C, 1350 MHz; host 249.3 GB,
+  16 CPUs; chips 0-2 `ok` with their containers, chip 3 `down` (optional); a live skill with `expert: "Ana Silva"` has no
+  consent until `tacit skill consent` gives it.
 
-## After merging
-- Re-run `deploy/release.sh --force` so the v2.0.0b1 release commit contains `tacit up`/`down`, and give the cli
-  card the new sha.
-- Run the contract tests on main with `.venv/bin/python -m pytest tests/contract` (root pyproject testpaths).
-
-## Open points (next slice unless you decide otherwise)
-- With GR00T stuck booting, `tacit up` on the default recipe cannot succeed on this box (it waits `--wait`, 30 min
-  by default, then fails). **Proposal:** a recipe group may be `optional = true` (GR00T: only the GR00T baseline
-  needs it); up then waits for it but starts the app anyway and status shows it booting. Needs a CONTRACT 5 /
-  tt-cli decision ("already running" and "ready" would ignore optional groups), so I did not do it.
-- /api/pipeline serve steps still judge by health alone (gr00t shows idle, not booting); switching them to the
-  board (cached) is next.
-- The backend still reads model ports from deploy/stack.yaml or built-in defaults (equal to the default recipe);
-  a recipe with other ports would need the backend to read the active recipe (run/state.json → recipe_path).
+## Next (after review)
+- Slice 7 (degraded mode fast: skip a model whose health failed recently), `tacit run` once robot's API is on main,
+  README/OVERVIEW quick start (slice 9), release after the next merge.
