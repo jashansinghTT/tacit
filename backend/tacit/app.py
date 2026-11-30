@@ -323,7 +323,9 @@ def _expert(name, fallback: dict) -> dict:
 
 def _new_skill(sid: str, expert: dict, source: dict, title: str | None, consented: bool = False) -> dict:
     from .db import now
+    title = title if title and str(title).strip() else None
     skill = {"id": sid, "title": title or "New skill", "title_hint": title, "summary": "", "status": "draft", "created_at": now(),
+             "title_locked": bool(title),   # a title given at the start is kept as typed (the CLI's PATCH does the same)
              "test": bool(title and title.startswith("QA ")),
              "expert": expert, "source": source, "steps": [], "qa": [], "verification": {"status": "pending"}, "robot": {},
              "consent": people.consent(consented, False, expert["name"] if consented else None, now() if consented else None)}
