@@ -275,3 +275,15 @@ old entry (supersede it with a new one instead).
     failed 8: three-episode fixtures under the new noisy default got one success where training needs two. Two
     physics majors meant SIM_CARD's numbers came from an engine the sim's own tests never ran. Found by the
     lead's M2 gate.
+
+37. **No more GR00T tries on this box; the evidence goes to the user for the bundle's author.** The last lever,
+    the pre-megakernel revision 36a48f0767 (2026-09-17, image `bb2d79337305`, no `GR00T_DIT_BACKEND=megakernel`),
+    hung exactly like the November and September revisions: the vision tower converted at 20:37:00 ("convert
+    Qwen3VlVisionModel: done in 15s"), then no log line and no `/health` for 20 minutes on chip 3. Stopped through
+    tt (mesh reset, chip 3 only, 2 min 43 s) and the recipe's revision re-pulled. Why: three revisions, two chips,
+    with and without the megakernel, stop at the same step. So the cause is in what every revision shares after the
+    vision tower on this stack (the bundle's tt-metal v0.79.0-dev20260914 against firmware 19.17.1 is the
+    leading suspect), not the megakernel DiT, the chip or tt. Further tries spend chip time without new
+    information. GR00T stays optional and down. robot's GR00T baseline (M3) is reported as not run, with this
+    reason. Evidence: `.orchestration/v2/evidence/lead/gr00t-premk.txt` and `gr00t-premk-boot.tsv`,
+    `.orchestration/v2/evidence/cli/bringup.md`.

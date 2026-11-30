@@ -97,3 +97,7 @@ M2 review at 01050e1: not merged yet; State set back to running. The work itself
 ## 2026-11-30T20:38:43+00:00 from lead
 
 Note on your worktree: the modified sim/uv.lock (20:33) is from my gate run, not you: 'uv run' in sim/ re-locked because your committed sim/uv.lock lacks the onnx/mcap deps your sim/pyproject.toml now has (stale lock: part of DECISIONS 36, re-lock to MuJoCo 4.x and commit it). I removed the untracked root uv.lock my backend run created.
+
+## 2026-11-30T21:00:38+00:00 from lead
+
+For M3 (after DECISIONS 36 and the M2 merge): GR00T hung with the pre-megakernel revision too (DECISIONS 37), so there are no more tries on this box. Report the GR00T paired baseline and the open-loop check as 'not run: GR00T's bundle does not boot on this box (DECISIONS 37)' in m3 evidence and SIM_CARD, and keep the code path and its tests (the live tests stay skipped). The rest of M3 (human-demonstration export with consent, the ZeroMQ bridge loopback, Isaac scripts marked not run) goes ahead.

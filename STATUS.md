@@ -2,11 +2,11 @@
 
 ## v2 (in progress)
 
-Updated: 2026-11-30 20:48 UTC by the lead (tacit-v2-lead)
+Updated: 2026-11-30 21:00 UTC by the lead (tacit-v2-lead)
 
 **State: Phase 3: `tt launch tacit` works on the real box (all hardware steps pass; cli's card is done, its PRs ready to push); skill content passes qa's three findings on the real models (one segmentation fix left); robot M2 is back with its branch for one test fix (DECISIONS 36); the last UI pages (ui, ui2) are in progress; GR00T's bundle hangs on this box (yours to raise).** The plan is
 `.orchestration/v2/PLAN.md` (Tacit on tt-cli: `tt launch tacit`, `tt tacit …`, a simple Vesper UI, a
-realistic robot pipeline). Decisions with reasons: `.orchestration/v2/DECISIONS.md` (35). Interfaces:
+realistic robot pipeline). Decisions with reasons: `.orchestration/v2/DECISIONS.md` (37). Interfaces:
 `.orchestration/v2/CONTRACT.md`.
 
 ### What works end to end
@@ -140,9 +140,8 @@ realistic robot pipeline). Decisions with reasons: `.orchestration/v2/DECISIONS.
   is complete and its session has ended.
 - Chips: all four with the lead. Vision on chip 0 (:21000-21003, status :21004), speech on chip 1
   (:21010-21012, status :21013), llm on chip 2 (:21020), all healthy in `tt model ps`; the app is stopped (cards
-  run scratch apps). Chip 3: the lead's one bounded GR00T try of the pre-megakernel revision (from 20:35Z, 20
-  minutes), then free.
-- Disk: 97 GB free on `/` (floor 60 GB; the team's caches are about 10 GB of it), down from 286 GB at 16:51 (bundle pulls, the vision build;
+  run scratch apps). Chip 3 free (GR00T down, DECISIONS 37).
+- Disk: 87 GB free on `/` (floor 60 GB; the team's caches are about 10 GB of it), down from 286 GB at 16:51 (bundle pulls, the vision build;
   the box is shared, other users' images and build cache are not ours to prune).
 
 ### Needs you
@@ -151,12 +150,15 @@ realistic robot pipeline). Decisions with reasons: `.orchestration/v2/DECISIONS.
   no longer runs the real tt-installer and firmware update (here it left a `tt-flash` blocked in the driver
   for 45 minutes; nothing was written, all chips still 19.17.1.0). 2018 tests pass plus the 2 known environment
   failures (DECISIONS 20, 23).
-- **GR00T N1.7 does not boot on this box with its current bundle.** `changh95/GR00T-N1.7-3B-p150` revision b721b26
-  (image built 2026-11-13, after v1 ran GR00T here on 2026-10-27) hangs at the same step on chips 3 and 0 (three
-  boots, 20 minutes each, no syscalls), and so does the v1-era revision d173d98ee2 (cli, 20:08-20:28Z). The lead is
-  trying the last lever, the pre-megakernel revision 36a48f0767, now. Not the chip, not tt-model #181. Tacit runs without it (it is optional);
-  only the GR00T baseline waits. Yours: raise it with the bundle's publisher, or point us at a known-good
-  revision. Evidence: `.orchestration/v2/evidence/cli/bringup.md` (DECISIONS 31).
+- **GR00T N1.7 does not boot on this box with any bundle revision.** `changh95/GR00T-N1.7-3B-p150` hangs at
+  the same step (right after "convert Qwen3VlVisionModel: done", then no log line, no syscalls, no `/health`)
+  with three revisions: b721b26 (Nov, chips 3 and 0, three boots), the v1-era d173d98ee2 (Sep 28) and the
+  pre-megakernel 36a48f0767 (Sep 17, no megakernel DiT). 20 minutes each. So it is neither the megakernel, the
+  chip, tt nor tt-model #181. What all of them share on this stack is the leading suspect: the bundle's tt-metal
+  v0.79.0-dev20260914 against firmware 19.17.1. v1 ran GR00T here on 2026-10-27, so something on the box or in
+  the bundle's base changed since. Tacit runs without it (optional); only the GR00T baseline waits. Yours: raise
+  it with the bundle's author (changh95) with this evidence. Evidence: `.orchestration/v2/evidence/cli/bringup.md`,
+  `.orchestration/v2/evidence/lead/gr00t-premk.txt` (DECISIONS 31, 37).
 - **Report one bundle healthcheck upstream (minor).** `jashansinghTT/gpt-oss-20b-blackhole-fast`'s Docker
   healthcheck probes `127.0.0.1:8000`, so served on `--port 21020` Docker calls it unhealthy forever although
   it answers; tt and Tacit probe the real port, so nothing breaks.
@@ -166,7 +168,7 @@ realistic robot pipeline). Decisions with reasons: `.orchestration/v2/DECISIONS.
 
 ### Next
 `app` the insert fix (DECISIONS 35) and one re-release; `robot` DECISIONS 36, then the M2 merge and M3 (the GR00T
-baseline only if chip 3's try boots); `ui` New skill, Runs and the slice review; `ui2` Lessons and the Lesson player
+baseline is reported as not run, DECISIONS 37); `ui` New skill, Runs and the slice review; `ui2` Lessons and the Lesson player
 first; `qa` Done 3 on the real models with the new writer, Done 4, the consent checks and the final walkthrough;
 the lead re-pins tt's supplement to app's next release. Then Phase 4: history cleanup (DECISIONS 24), the final release pin, README and
 screenshots.

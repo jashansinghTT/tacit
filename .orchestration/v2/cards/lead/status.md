@@ -1,6 +1,6 @@
 # Status: lead
 State: running
-Updated: 2026-11-30T20:48:45+00:00
+Updated: 2026-11-30T21:00:38+00:00
 
 ## Works
 - Five workers live in tmux `tacit-v2` (app, robot, ui, qa, ui2; cli's card complete, ui2 enabled 20:33Z); supervisor up.
@@ -17,15 +17,15 @@ Updated: 2026-11-30T20:48:45+00:00
 - Release v2.0.0b1 = 96e6124 (on c9f4985, only web/dist added) verified and forwarded to cli; STATUS updated.
 - Hardware: all four chips lent to cli (1 and 3 now, 0 and 2 from 19:00 UTC): H0, the GR00T placement test
   (DECISIONS 27), then H6 and H10-H17. cli hands every chip back in board.json when done.
-- Decisions 14-36 (36: one MuJoCo for product, sim tests and published numbers, fixtures not luck; 35: an insert never names its container as the thing put in; 33: commands wrap; 34: robot steps wait for the processed skill; 31: GR00T's bundle hangs on any chip, layout stays; 30: consent gates every export of a skill's data; 29: run-remaining-steps and tacit run are one server-side job; 26: no tt device status/tt-smi on held chips; 27: GR00T placement test, tt-model #181;
+- Decisions 14-37 (37: no more GR00T tries, evidence to the user; 36: one MuJoCo for product, sim tests and published numbers, fixtures not luck; 35: an insert never names its container as the thing put in; 33: commands wrap; 34: robot steps wait for the processed skill; 31: GR00T's bundle hangs on any chip, layout stays; 30: consent gates every export of a skill's data; 29: run-remaining-steps and tacit run are one server-side job; 26: no tt device status/tt-smi on held chips; 27: GR00T placement test, tt-model #181;
   28: every run param with a flag is rendered).
 - H0 passed (speech warm boot 3 min 40 s); chip 1 back. env.sh now sets TT_MANIFEST_PATH (local supplement,
   Tacit fc51e7e) so tt tacit works for every session; checked with tt tacit status --help.
 
 ## Next
-- Hardware: all chips with the lead; vision/speech/llm healthy. Chip 3: my bounded try of GR00T's
-  pre-megakernel revision 36a48f0767 (from 20:35Z, 20 min; log evidence/lead/gr00t-premk*), then stop through
-  tt and re-pull the recipe's b721b26 (as cli did).
+- Hardware: all chips with the lead; vision/speech/llm healthy. Chip 3 free: GR00T's pre-megakernel revision
+  hung like the others (20:36-20:56Z), stopped through tt, recipe revision re-pulled, my pulled image removed;
+  DECISIONS 37: no more tries, robot reports the GR00T baseline as not run. Disk 87 GB.
 - Take every chip back after cli's window; record H-step results in STATUS (Done means 1).
 - Routed qa's real-model findings: Done 3 content (app, priority), logs/traceback (app), onnx deploy
   (app extra + robot fallback), clipped command (ui).
@@ -35,7 +35,7 @@ Updated: 2026-11-30T20:48:45+00:00
   supplement-local.toml [tools.tacit] golden_version (now bde4172) to app's next release.
 - app: DECISIONS 35 insert fix + re-release; then consent failure card + next_step on all errors.
 - Reviews: ui (pages), ui2 (first slice), qa merges.
-- Next state commit: qa content/runs/review, ui slice3 screenshots (at its review), my GR00T try log.
+- Next state commit: qa content/runs/review, ui slice3 screenshots (at its review).
 
 ## Blockers
 None.

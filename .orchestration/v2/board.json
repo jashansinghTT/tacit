@@ -1,6 +1,6 @@
 {
   "project": "tacit-v2",
-  "updated_at": "2026-11-30T20:35:25+00:00",
+  "updated_at": "2026-11-30T21:00:15+00:00",
   "hardware": {
     "chips": {
       "0": "lead",
@@ -8,7 +8,7 @@
       "2": "lead",
       "3": "lead"
     },
-    "note": "All four chips are with the lead. Vision chip 0, speech chip 1, llm chip 2 serving. Chip 3: the lead's one bounded GR00T try with the pre-megakernel revision 36a48f0767 (from 20:35Z, 20 minutes, then stopped through tt and the recipe's revision re-pulled). GR00T stays optional. Only the owner named here serves or stops models; everyone else calls running models read-only.",
+    "note": "All four chips are with the lead. Vision chip 0, speech chip 1, llm chip 2 serving and healthy. Chip 3 free: GR00T hung with the pre-megakernel revision too (lead, 20:36-20:56Z, DECISIONS 37); it stays optional and down. Only the owner named here serves or stops models; everyone else calls running models read-only.",
     "disk_floor_gb": 60
   },
   "cards": [
