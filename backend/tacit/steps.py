@@ -106,8 +106,9 @@ async def _board(recipe: dict) -> dict:
     import time
 
     from . import board
+    from . import stack
     if _board_cache["data"] is None or time.monotonic() - _board_cache["at"] > BOARD_TTL:
-        _board_cache["data"] = await asyncio.to_thread(board.read, recipe)
+        _board_cache["data"] = await asyncio.to_thread(board.read, recipe, None, stack.read_state())
         _board_cache["at"] = time.monotonic()
     return _board_cache["data"]
 

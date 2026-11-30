@@ -1,0 +1,132 @@
+"""CONTRACT 2b: the expert and the trainee as names, the expert's consent and the export gate, and the box's
+device and host telemetry with who serves each chip."""
+from __future__ import annotations
+
+import json
+
+import pytest
+from test_api import _video, api  # noqa: F401
+from typer.testing import CliRunner
+
+from tacit import box, people
+from tacit.cli import app as cli_app
+from tacit.cli import client
+
+
+def _skill(api, **extra):  # noqa: F811
+    return api.post("/api/skills", json={"source": "live", **extra}).json()["skill_id"]
+
+
+def test_a_new_skill_has_no_consent_until_it_is_given_and_both_key_sets_agree(api):  # noqa: F811
+    sid = _skill(api)
+    c = api.get(f"/api/skills/{sid}").json()["consent"]
+    assert c["motion_data"] is False and c["video"] is False and c["by"] is None and c["at"] is None
+    assert c["motion"] is False and c["raw_video"] is False   # the v1 keys old clients read
+    c = api.patch(f"/api/skills/{sid}", json={"consent": {"motion_data": True, "by": "Maria Chen"}}).json()["consent"]
+    assert (c["motion_data"], c["by"], c["motion"], c["signed_by"]) == (True, "Maria Chen", True, "Maria Chen") and c["at"]
+    c = api.patch(f"/api/skills/{sid}", json={"consent": {"motion_data": False}}).json()["consent"]
+    assert c["motion_data"] is False and c["motion"] is False
+
+
+def test_the_expert_is_a_free_text_name_shown_in_lists(api):  # noqa: F811
+    sid = _skill(api, expert="Lucía Herrera", consent=True)
+    sk = api.get(f"/api/skills/{sid}").json()
+    assert sk["expert"] == {"id": "x_lucaherrera", "name": "Lucía Herrera", "title": ""}
+    assert sk["consent"]["motion_data"] is True and sk["consent"]["by"] == "Lucía Herrera"
+    assert api.patch(f"/api/skills/{sid}", json={"expert": "Dev Patel"}).json()["expert"]["name"] == "Dev Patel"
+    row = next(s for s in api.get("/api/skills").json() if s["id"] == sid)
+    assert row["expert"] == {"id": "x_devpatel", "name": "Dev Patel"}
+    assert api.patch(f"/api/skills/{sid}", json={"expert": "   "}).status_code == 200   # blank: unchanged
+    assert api.get(f"/api/skills/{sid}").json()["expert"]["name"] == "Dev Patel"
+
+
+def test_an_upload_takes_the_expert_and_consent_from_the_form(api, tmp_path):  # noqa: F811
+    clip = tmp_path / "c.mp4"
+    _video(clip, seconds=1.0)
+    with clip.open("rb") as fh:
+        sid = api.post("/api/skills", files={"file": ("c.mp4", fh, "video/mp4")}, data={"expert": "Ana Silva", "consent": "1"}).json()["skill_id"]
+    sk = api.get(f"/api/skills/{sid}").json()
+    assert sk["expert"]["name"] == "Ana Silva" and sk["consent"]["motion_data"] is True
+
+
+def test_exporting_motion_without_consent_is_refused_with_409(api):  # noqa: F811
+    from tacit.app import app
+    from tacit.storage import load_skill
+
+    async def export_probe(skill_id: str):   # what an export route does first
+        people.require_consent(load_skill(skill_id))
+        return {"ok": True}
+
+    app.add_api_route("/api/_test/export/{skill_id}", export_probe, methods=["POST"])
+    route = app.router.routes.pop()
+    app.router.routes.insert(0, route)   # before the SPA catch-all
+    try:
+        sid = _skill(api)
+        r = api.post(f"/api/_test/export/{sid}")
+        assert r.status_code == 409
+        e = r.json()["error"]
+        assert e["code"] == "consent_required" and e["detail"]["skill_id"] == sid
+        api.patch(f"/api/skills/{sid}", json={"consent": {"motion_data": True}})
+        assert api.post(f"/api/_test/export/{sid}").json() == {"ok": True}
+    finally:
+        app.router.routes.remove(route)
+
+
+def test_a_lesson_session_takes_a_trainee_name_and_progress_shows_it(api):  # noqa: F811
+    sid = _skill(api)
+    r = api.post("/api/learn/sessions", json={"skill_id": sid, "trainee": "Sam Okafor"}).json()
+    assert r["trainee_id"] == "x_samokafor"
+    api.post(f"/api/learn/sessions/{r['session_id']}/complete", json={"quiz_answers": []})
+    rows = [p for p in api.get("/api/learn/progress").json() if p["skill_id"] == sid]
+    assert rows[0]["trainee"]["name"] == "Sam Okafor"
+    old = api.post("/api/learn/sessions", json={"skill_id": sid}, headers={"X-Tacit-User": "u_sam"}).json()
+    assert old["trainee_id"] == "u_sam"   # old clients keep working
+
+
+@pytest.fixture()
+def sysfs(tmp_path, monkeypatch):
+    for i, (temp, power, volt) in enumerate([(44637, 0, 0), (47585, 52_400_000, 840)]):
+        d = tmp_path / f"tenstorrent!{i}"
+        hw = d / "device" / "hwmon" / f"hwmon{i + 2}"
+        hw.mkdir(parents=True)
+        (d / "tt_card_type").write_text("p300c\n")
+        (d / "tt_aiclk").write_text("1350\n")
+        (hw / "temp1_input").write_text(f"{temp}\n")
+        (hw / "power1_input").write_text(f"{power}\n")
+        (hw / "in0_input").write_text(f"{volt}\n")
+    monkeypatch.setattr(box, "SYSFS", tmp_path)
+
+
+def test_devices_come_from_sysfs_and_unreported_values_are_null(sysfs):
+    assert box.devices() == [
+        {"index": 0, "board_type": "p300c", "temperature_c": 44.637, "power_w": None, "aiclk_mhz": 1350, "voltage_v": None, "source": "sysfs"},
+        {"index": 1, "board_type": "p300c", "temperature_c": 47.585, "power_w": 52.4, "aiclk_mhz": 1350, "voltage_v": 0.84, "source": "sysfs"}]
+
+
+def test_the_box_has_host_load_devices_and_who_serves_each_chip(api, sysfs):  # noqa: F811
+    b = api.get("/api/box").json()
+    assert isinstance(b["host"], str)   # the hostname stays a string (DECISIONS 16)
+    assert set(b["host_load"]) >= {"cpu_pct", "ram_pct", "ram_gb"} and 0 <= b["host_load"]["ram_pct"] <= 100
+    assert [d["index"] for d in b["devices"]] == [0, 1]
+    by = {c["id"]: c for c in b["chips"]}
+    assert by[2]["serve_command"] == "tt serve jashansinghTT/gpt-oss-20b-blackhole-fast --device-id 2 --port 21020 --profile p150 --detach"
+    assert by[2]["served_by"]["bundle"] == "jashansinghTT/gpt-oss-20b-blackhole-fast" and by[3]["optional"] is True
+    assert set(by[0]["served_by"]) == {"bundle", "container", "started_by_tacit"}
+
+
+def test_the_cli_gives_expert_and_consent_at_ingest_and_later(api, monkeypatch, tmp_path):  # noqa: F811
+    monkeypatch.setattr(client, "SESSION", api)
+    clip = tmp_path / "jars.mp4"
+    _video(clip, seconds=1.0)
+    res = CliRunner().invoke(cli_app, ["skill", "ingest", str(clip), "--expert", "Ana Silva", "--consent", "--detach", "--json"],
+                             env={"COLUMNS": "200"})
+    assert res.exit_code == 0, res.stderr
+    sid = json.loads(res.stdout)["skill_id"]
+    sk = client.call("GET", f"/api/skills/{sid}")
+    assert sk["expert"]["name"] == "Ana Silva" and sk["consent"]["motion_data"] is True
+    jid = json.loads(res.stdout)["job_id"]
+    CliRunner().invoke(cli_app, ["cancel", jid])
+    res = CliRunner().invoke(cli_app, ["skill", "consent", sid, "--revoke", "--json"])
+    assert res.exit_code == 0 and json.loads(res.stdout)["motion_data"] is False
+    shown = CliRunner().invoke(cli_app, ["skill", "show", sid], env={"COLUMNS": "200"})
+    assert "motion data not given; exports need it: tacit skill consent" in shown.stdout
