@@ -70,7 +70,23 @@ images (16 GB) are still on disk and unused.
 
 - **GR00T (chip 3)**: the container started 17:15:11. Its log stops at 17:16:04 ("convert Qwen3VlVisionModel:
   done"), inside `Gr00tTT.from_pretrained`. Since then one thread has spun at 100% CPU, with no new cache
-  files and no log lines. It looks like a hang, not slow progress. Still being investigated.
+  files and no log lines. Findings (17:44Z):
+  - Where it is: inside `Gr00tTT.from_pretrained` (app.py `lifespan` step 2). After the vision tower converts, that
+    function runs `TTWeights.load` for the rest and then builds the model (the megakernel DiT arena), with no log
+    lines between them.
+  - Process (`/proc`): one thread of 48 is runnable at 100% of a core; the rest wait in futex/epoll. RSS is steady
+    at 2.88 GB, and in 10 s there were ~1,030 CPU ticks but no voluntary context switches (703 over its whole
+    life). That is a user-space loop with no I/O and no syscalls. It fits a busy-wait on device memory (how
+    tt-metal waits on a command queue) better than host work, but it does not prove it.
+  - Caches: weights 2.9 GB (the mixed_dit plan marked `.complete` at 17:15:41) and kernels 93 MB, nothing written
+    since 17:16:04. The model card says a first start writes 3.0 GB of device-ready tensors and 0.5 GB of
+    kernels, so the kernels are not done. It gives no expected cold-start time.
+  - Chip 3 telemetry (sysfs, read-only): heartbeat advancing at the same rate as chips 0-2, fw 19.17.1.0,
+    AICLK 1350 MHz. The ARC firmware is alive. tt-smi was not run, because it opens the devices and could block
+    in `tt_cdev_open` like the stray tt-flash.
+  - No stack: py-spy is not on the host or in the image, and `kernel.yama.ptrace_scope=1` forbids attaching to
+    a non-child process without root (gdb is on the host but cannot attach, and would pause the server anyway).
+  - Not restarted (DECISIONS 20: no model is stopped or started while a stray tt-flash is alive).
 - **Speech runtime warning** at 17:32:01: `cohost: s2pro compiled 1 program(s) after trace capture (1 so far); a
   parked trace may be corrupted`. It happened on the first S2 Pro request after boot. Worth a check that S2 Pro
   output is sane (qa/app).

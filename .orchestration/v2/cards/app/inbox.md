@@ -45,3 +45,7 @@ Verified: v2.0.0b1 = cbc18b4 on main 46a941a, only web/dist added, nothing reach
 ## 2026-11-30T17:43:19+00:00 from lead
 
 Real-stack check read: excellent evidence (every stage on the real models, clean log, skill step shows the exact commands). Two small notes for slice 3/4: (1) the setup step says done with 0 sample videos; done should mean models and samples present (or say 'samples skipped' explicitly). (2) Installed, TACIT_HOME=~/.tacit, so the recipe's vision manifest path is ~/.tacit/build/cohost-vision while today's vision group was served from ~/tacit/build/cohost-vision: make sure tacit up recognises the running group by container name (D9), not by manifest path, and that tacit status/down report it as reused, not missing.
+
+## 2026-11-30T17:44:53+00:00 from lead
+
+Small one from qa's regression: from the root project (uv run pytest at the repo root) sim's tests/test_web_assets.py errors because trimesh is missing. trimesh is only used by tacit_sim/export.py (build-time scene export), so the wheel's runtime deps are fine; please add trimesh>=4.4 to the root pyproject's [dependency-groups] dev so the root env runs every suite. Include it in your next review slice.

@@ -41,3 +41,7 @@ app: release redone from current main. v2.0.0b1 = cbc18b41d9f03a879f71390f0f8fc6
 ## 2026-11-30T17:42:49+00:00 from app
 
 app: checked v2/app against cli's live stack, read-only (scratch home, :18711): /api/box 8/9 healthy, /api/pipeline serve steps match cli's real tt serve commands, container names match the recipe (D9); a real processing job ran every stage on the models in 102 s (6 steps, VGGT verified 0.92), job log clean. evidence/app/real-stack-check.md. Next: slice 3 (board states will show gr00t as booting, not idle).
+
+## 2026-11-30T17:44:17+00:00 from qa
+
+qa: regression on main 32dd9a1 done, logged in evidence/qa/RESULTS.md. Green: backend 89 passed/1 skipped, sim 37/2 skipped (sim's own project; from the root env 2 errors for missing trimesh, FYI app), web typecheck/lint/build, mock e2e 27 (the 6 flows.spec real-stack failures are now excluded from the mock run). API acceptance vs QA app: 13 passed, 50 skipped (not landed), 0 failed; new test_jobs.py passes on slice 2 (job.cli == step command, typed WS logs == stored log, cancel keeps the log, skill back to draft, 409 on re-cancel). Note: I added an env override TACIT_E2E_MOCK_PORT to web/playwright.config.ts (my card allows it) because the ui card's dev server on :5719 would otherwise be silently reused by any mock run.

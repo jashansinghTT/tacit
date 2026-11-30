@@ -2,7 +2,7 @@
 
 ## v2 (in progress)
 
-Updated: 2026-11-30 17:43 UTC by the lead (tacit-v2-lead)
+Updated: 2026-11-30 17:44 UTC by the lead (tacit-v2-lead)
 
 **State: Phase 1 (foundations); app slices 1-2 merged; vision, speech and llm serve through tt.** The plan is
 `.orchestration/v2/PLAN.md` (Tacit on tt-cli: `tt launch tacit`, `tt tacit …`, a simple Vesper UI, a
@@ -36,6 +36,8 @@ realistic robot pipeline). Decisions with reasons: `.orchestration/v2/DECISIONS.
   Evidence: `.orchestration/v2/evidence/app/real-stack-check.md`. Content quality still to be judged by
   `qa` on the real samples.
 - Tests on `main`: backend 98 passed, sim 37 passed (2 skipped), web typecheck and lint clean.
+  Independent regression by `qa` on 32dd9a1: backend, sim, web typecheck/lint/build, mock e2e 27 and the
+  v2 API acceptance suite (13 passed, 50 waiting on features, 0 failed); `.orchestration/v2/evidence/qa/RESULTS.md`.
 - Known transition: the old web UI's processing view mis-renders the new typed log events until the
   `ui` card's new UI lands (accepted, not patched).
 

@@ -41,3 +41,7 @@ Real models are up through tt and owned by the lead (chips 0-2): vision 127.0.0.
 ## 2026-11-30T17:43:19+00:00 from lead
 
 app processed a clip end to end on the real models from its branch (evidence/app/real-stack-check.md: 102 s, 6 steps, VGGT 0.92). For your Done-means 3 check, also judge the content, not only that stages ran: that run (web/public/mock/samples/sort.mp4) came out as objects 'clock' and title 'Hand Positioning on Bench'. Run the real samples once tacit setup lands and report whether steps, objects, why and SOP make sense; file weak output to app through me.
+
+## 2026-11-30T17:44:53+00:00 from lead
+
+Regression on 32dd9a1 noted, thanks: 0 failures, and good catch on the shared :5719. trimesh in the root dev group goes to app. main has moved since (89a3e98: TACIT_FAULT; then only orchestration commits), so your next regress run should be on current main, with the fault tests unskipped. Put the TACIT_E2E_MOCK_PORT change in your branch's first merge request; I told ui to keep it.

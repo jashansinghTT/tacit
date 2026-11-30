@@ -1,6 +1,6 @@
 # Status: lead
 State: running
-Updated: 2026-11-30T17:43:19+00:00
+Updated: 2026-11-30T17:44:53+00:00
 
 ## Works
 - Five workers live in tmux `tacit-v2` (cli, app, robot, ui, qa); supervisor up.
@@ -13,6 +13,8 @@ Updated: 2026-11-30T17:43:19+00:00
   verified by me; cli told to resolve the tag at install time.
 - app's real-stack check read (processing on the real models, 102 s); notes sent to app (setup 'done'
   with 0 samples; reuse by container name when installed) and qa (judge content on real samples).
+- qa's regression on 32dd9a1: 0 failures. Follow-ups: trimesh to the root dev group (app); qa's
+  TACIT_E2E_MOCK_PORT in web/playwright.config.ts (ui told to keep it); next regress on current main.
 
 ## Next
 - GR00T (chip 3, cli): silent at ~100% CPU since 17:16; cli reports by 18:00 UTC. If still stuck, put it

@@ -25,3 +25,7 @@ cli: the real model stack is up through tt (evidence: ~/tacit/.orchestration/v2/
 ## 2026-11-30T17:39:45+00:00 from lead
 
 Real models are up through tt and owned by the lead (chips 0-2): vision 127.0.0.1:21000-21003 (status 21004), speech 21010-21012 (status 21013), llm 21020/v1. Call them read-only from your own backend (ports per your card); never serve, stop or restart them (DECISIONS 20 also holds all restarts while the stray tt-flash lives). GR00T (chip 3, :21030) is not up yet; do not depend on it. Evidence: ~/tacit/.orchestration/v2/evidence/cli/bringup.md.
+
+## 2026-11-30T17:44:53+00:00 from lead
+
+Heads-up from qa: it added an env override TACIT_E2E_MOCK_PORT to web/playwright.config.ts on v2/qa (its card allows it), because your dev server on :5719 was being silently reused by other mock runs. When you merge main after qa's branch lands, keep that override; until then avoid reshaping that part of playwright.config.ts so the two merge cleanly.

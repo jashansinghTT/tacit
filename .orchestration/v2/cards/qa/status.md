@@ -1,8 +1,11 @@
 # Status: qa
 State: running
-Updated: 2026-11-30T17:20:55+00:00
+Updated: 2026-11-30T17:44:17+00:00
 
 ## Works
+- v2/qa @ f025c6b (main 32dd9a1 merged). Regression on app slices 1-2 logged in RESULTS.md: backend 89/1s,
+  sim 37/2s (own project), web static green, mock e2e 27 (+6 real-stack flows excluded), API acceptance
+  13 passed / 50 skipped / 0 failed, jobs contract on a real job (cancel, live log, step parity) passes.
 - v2/qa @ baebeac (main merged at 7fa9c29). Suites, all run so far, results in evidence/qa/RESULTS.md:
   - `tests/e2e/v2/` API/CLI acceptance for Done 1-5 + CONTRACT 1-4. Not-landed features skip with the
     reason; `QA_STRICT=1` fails on them. Hardware tests only with `QA_HARDWARE_OWNER=1`. Self-tests 9/9.
@@ -23,7 +26,6 @@ Updated: 2026-11-30T17:20:55+00:00
   recharts/Geist/Instrument Serif removed, fontsource Inter Tight + Plex Mono).
 
 ## Next
-1. Baseline regression counts (running) → RESULTS.md.
 2. Full ui review (screenshots light/dark 1440/1024/390, rubric) as soon as v2/ui has the shell.
 3. Real-stack runs once the lead says the stack is up (cli is bringing it up now).
 
@@ -31,6 +33,8 @@ Updated: 2026-11-30T17:20:55+00:00
 None.
 
 ## For the lead
+- FYI app: from the root env, `uv run pytest sim/tests` errors 2 tests (no trimesh in the root dev group);
+  sim's own project is green. Either add trimesh to the root dev group or say sim runs in its own project.
 - CONTRACT 4 lookup order: pipeline verbs read `$TACIT_HOME/run/app.json` before `TACIT_URL`, so an
   explicitly exported TACIT_URL is ignored whenever app.json exists (e.g. `TACIT_URL=…:18714 tacit jobs`
   silently talks to :8710). Suggest: explicit `TACIT_URL` > app.json > default. My tests pin
