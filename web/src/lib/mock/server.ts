@@ -198,8 +198,8 @@ seedRobot()
 
 const routes: [string, RegExp, Handler][] = [
   // CONTRACT 1: what the v2 app answers
-  ['GET', /^\/api\/health$/, () => ({ ok: true, version: '2.0.0b1', home: '/home/tacit/.tacit', recipe: 'default', pid: 41233 })],
-  ['GET', /^\/api\/box$/, () => mockBox()],
+  ['GET', /^\/api\/health$/, () => ({ ok: true, version: '2.0.0b1', home: '/home/tacit/.tacit', data: '/home/tacit/.tacit/data', recipe: 'default', pid: 41233 })],
+  ['GET', /^\/api\/box$/, () => ({ ...mockBox(), ps_command: 'tt model ps' })],
   ...v2Routes(skillOr404, mockBox),
   ['GET', /^\/api\/users$/, () => users],
   // `localStorage['tacit.mock.nosamples'] = '1'`: a box whose setup has not fetched the samples yet
