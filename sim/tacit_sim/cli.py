@@ -155,11 +155,26 @@ def cmd_dataset_build(args) -> int:
         ok["n"] += success
         prog.update(done, total, f"{100 * ok['n'] / max(1, done):.0f}% kept")
 
+    human = None
+    if args.source != "scripted":
+        if not args.skill_dir:
+            raise ValueError(f"--source {args.source} needs --skill-dir: a processed skill's directory "
+                             "(skill.json, tracks.json, twin.json)")
+        from .mimic import source_from_skill
+        sk_dir = Path(args.skill_dir)
+        files = {f: json.loads((sk_dir / f"{f}.json").read_text()) if (sk_dir / f"{f}.json").exists() else None
+                 for f in ("skill", "tracks", "twin")}
+        if not files["skill"] or not files["twin"]:
+            raise ValueError(f"{sk_dir} needs skill.json and twin.json (process the video first)")
+        human = source_from_skill(files["skill"], files["tracks"], files["twin"], spec["program"])
     m = build(spec, args.out, episodes=n, seed=args.seed, workers=_workers(args.workers),
-              source=args.source, on_episode=on_episode)
+              source=args.source, on_episode=on_episode, human=human)
     _emit_json(args, m)
     if not args.json:
-        _say(args, f"Dataset  {m['id']} · {m['kept']}/{m['episodes']} episodes kept · generator {_pct(m['generator'])}")
+        by = m.get("by_source") or {}
+        _say(args, f"Dataset  {m['id']} · {m['kept']}/{m['episodes']} episodes kept · generator {_pct(m['generator'])}"
+                   + ("" if len(by) < 2 and args.source == "scripted" else
+                      " (" + ", ".join(f"{g} {_pct(r)}" for g, r in by.items()) + ")"))
         _say(args, f"Frames   {m['frames']:,} ({m['robot_hours']} robot-hours) · {m['size_bytes'] / 1e6:.1f} MB · "
                    f"{', '.join(m['formats'])} · LeRobot {'validated' if m['lerobot_validated'] else 'NOT valid'}")
         _say(args, f"Path     {m['path']}  ({m['seconds']} s)")
@@ -418,6 +433,7 @@ def parser() -> argparse.ArgumentParser:
     add(p, "--seed", type=int, default=0)
     add(p, "--workers", type=int, default=6)
     add(p, "--source", choices=("scripted", "human", "mix"), default="scripted")
+    add(p, "--skill-dir", default=None, help="for --source human|mix: the processed skill's directory")
     common(p)
     p.set_defaults(fn=cmd_dataset_build)
     p = d.add_parser("inspect", help="a dataset's manifest")
