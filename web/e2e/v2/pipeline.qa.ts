@@ -136,7 +136,7 @@ test('Run streams the live log into the panel, and the panel shows the job the A
   test.skip(!REAL, 'the mock replays a fixture; this needs a real job')
   test.setTimeout(15 * 60_000)
   const path = await writableSkill(page)
-  test.skip(!path, 'no QA skill to run steps on (the API suite makes one: QA v2 …)')
+  test.skip(!path, 'set QA_SKILL_ID to a skill this run may run steps on (the API suite makes one)')
   await openPipeline(page, path)
   const panel = page.locator('#step-task')
   await panel.locator('h3 button, h3[role="button"], button[aria-expanded]').first().click().catch(() => undefined)
@@ -204,7 +204,7 @@ test('a live failure (fault instance) is announced as an alert, then is plain co
   await page.goto('/new')
   await page.getByRole('radio', { name: /upload/i }).or(page.getByText(/upload a video/i)).first().click()
   await page.locator('input[type="file"]').setInputFiles(process.env.QA_VIDEO ?? fileURLToPath(new URL('../../public/mock/samples/sort.mp4', import.meta.url)))
-  await page.getByLabel(/^name/i).fill(`QA v2 fault ${Date.now().toString(36)}`)
+  await page.getByLabel(/^name/i).fill(`Failure card check ${Date.now().toString(36)}`)
   await page.getByRole('button', { name: /^start$/i }).click()
   await expect(page).toHaveURL(/\/skills\/sk_[0-9a-z]+/, { timeout: 60_000 })
   const id = page.url().match(/\/skills\/(sk_[0-9a-z]+)/)![1]

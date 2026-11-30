@@ -126,9 +126,9 @@ def ingested(api, cli) -> Ingested:
     qa.models_or_skip(api)
     video = Path(os.environ.get("QA_VIDEO", qa.DEFAULT_VIDEO))
     assert video.is_file(), f"no video to ingest at {video} (set QA_VIDEO)"
-    title = qa.QA_PREFIX + "ingest " + time.strftime("%H%M%S")
+    title = os.environ.get("QA_INGEST_TITLE", "Sort parts into trays")
     t0 = time.perf_counter()
-    p = cli.run(["skill", "ingest", str(video), "--title", title, "--expert", "QA Expert", "--consent", "--json"],
+    p = cli.run(["skill", "ingest", str(video), "--title", title, "--expert", qa.EXPERT, "--consent", "--json"],
                 timeout=float(os.environ.get("QA_INGEST_TIMEOUT", 1800)), require_tt=qa.STRICT)
     seconds = time.perf_counter() - t0
     r = qa.Recorder("ingested", RUN_DIR)

@@ -27,7 +27,9 @@ EVIDENCE = Path(os.environ.get("QA_EVIDENCE", Path.home() / "tacit" / ".orchestr
 STRICT = os.environ.get("QA_STRICT") == "1"
 HARDWARE_OWNER = os.environ.get("QA_HARDWARE_OWNER") == "1"
 PRESET = os.environ.get("QA_PRESET", "quick")          # "realistic" is the Done-means run
-QA_PREFIX = "QA v2 "                                   # skills this suite makes; deleted after a passing run
+# Skills this suite makes get ordinary task names (the writer reads the title as the task goal, and "QA" is a real
+# word in a plant); they are tracked by id and deleted after a passing run.
+EXPERT = "Dana Ruiz"
 DEFAULT_VIDEO = REPO / "web" / "public" / "mock" / "samples" / "sort.mp4"
 
 # The contract's vocabularies (CONTRACT 2, 3, 4).

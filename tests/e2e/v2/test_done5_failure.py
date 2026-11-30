@@ -36,7 +36,7 @@ def failed_job(fault_api):
     video = Path(os.environ.get("QA_VIDEO", qa.DEFAULT_VIDEO))
     with video.open("rb") as f:
         r = fault_api.post("/api/skills", files={"file": (video.name, f, "video/mp4")},
-                           data={"title": qa.QA_PREFIX + "fault " + time.strftime("%H%M%S")})
+                           data={"title": "Failure card check " + time.strftime("%H%M%S")})
     r.raise_for_status()
     sid = r.json()["skill_id"]
     jid = qa.ok_json(fault_api.post(f"/api/skills/{sid}/process"), "POST /api/skills/{id}/process")["job_id"]
@@ -73,7 +73,7 @@ def test_faulted_job_fails_with_a_classified_card(fault_api, failed_job, rec):
 
 def test_cli_prints_the_card_not_a_traceback(fault_api, cli, rec):
     video = Path(os.environ.get("QA_VIDEO", qa.DEFAULT_VIDEO))
-    p = cli.run(["skill", "ingest", str(video), "--title", qa.QA_PREFIX + "fault cli"], timeout=300,
+    p = cli.run(["skill", "ingest", str(video), "--title", "Failure card check (CLI)"], timeout=300,
                 env={"TACIT_URL": FAULT_URL, "TACIT_HOME": str(qa.EMPTY_HOME)})
     rec.save("ingest_fault.txt", p)
     assert p.returncode == 1, f"a failed job exits 1 (got {p.returncode})"

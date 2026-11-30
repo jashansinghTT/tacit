@@ -101,14 +101,11 @@ export async function resolvePath(page: Page, path: string): Promise<string | nu
   return hit ? hit.match(re)![0] : null
 }
 
-/** A skill a test may write to: on the mock the first skill; on the real stack only a "QA " test skill. */
+/** A skill a test may write to: on the mock the first skill; on the real stack only the one QA names (QA_SKILL_ID). */
 export async function writableSkill(page: Page): Promise<string | null> {
   if (!REAL) return resolvePath(page, ':skill')
   if (process.env.QA_SKILL_ID) return `/skills/${process.env.QA_SKILL_ID}`
-  const res = await page.request.get('/api/skills?include_test=1&status=ready')
-  const rows = (await res.json()) as { id: string; title: string }[]
-  const hit = rows.find((r) => r.title.startsWith('QA '))
-  return hit ? `/skills/${hit.id}` : null
+  return null
 }
 
 /** Wait for every running animation and transition on the page to finish (fades, sheets, menus). */

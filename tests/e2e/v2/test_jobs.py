@@ -28,7 +28,7 @@ def upload(api):
     video = Path(os.environ.get("QA_VIDEO", qa.DEFAULT_VIDEO))
     with video.open("rb") as f:
         r = api.post("/api/skills", files={"file": (video.name, f, "video/mp4")},
-                     data={"title": qa.QA_PREFIX + "jobs " + time.strftime("%H%M%S")})
+                     data={"title": "Job and log check " + time.strftime("%H%M%S")})
     r.raise_for_status()
     sid = r.json()["skill_id"]
     yield sid

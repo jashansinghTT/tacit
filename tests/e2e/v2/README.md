@@ -52,11 +52,11 @@ TACIT_URL=http://127.0.0.1:18714 QA_TACIT_HOME=~/.cache/tacit-qa/home-18714 QA_F
 | `QA_STRICT` | off | the merge-gate run: "not landed" and "stack not up" fail |
 | `QA_PRESET` | `quick` | `realistic` = the Done-means sizes |
 | `QA_EVAL_EPISODES`, `QA_GR00T_EPISODES`, `QA_SOAK` | 20 / 10 / 1m (realistic 100 / 50 / 30m) | eval sizes and soak length |
-| `QA_VIDEO` | `web/public/mock/samples/sort.mp4` | the clip ingested for Done 3 |
+| `QA_VIDEO`, `QA_INGEST_TITLE` | `web/public/mock/samples/sort.mp4`, "Sort parts into trays" | the clip ingested for Done 3 and its title (the writer reads the title as the task goal) |
 | `QA_SKILL_ID` | | reuse an ingested skill (iteration only) |
 | `QA_HARDWARE_OWNER` | off | include the `hardware` tests: only the chip owner in `board.json` sets it |
 | `QA_EVIDENCE` | `~/tacit/.orchestration/v2/evidence/qa` | where runs are written |
-| `QA_KEEP` | off | keep the `QA v2 …` skills the run made (otherwise deleted after a passing run) |
+| `QA_KEEP` | off | keep the skills the run made (tracked by id; otherwise deleted after a passing run) |
 
 Each run writes `$QA_EVIDENCE/runs/<UTC>-api/`: `results.json`, `summary.md` and a folder per test with the
 command transcripts and JSON it saw. The suite's self-tests (`-m offline`) write nothing.

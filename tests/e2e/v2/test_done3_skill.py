@@ -71,7 +71,7 @@ def test_ingest_records_expert_and_consent(api, ingested, rec):
     consent = sk.get("consent") or {}
     if "motion_data" not in consent:
         qa.not_landed("skill consent {motion_data, video, by, at} (CONTRACT 2b)")
-    assert _expert_name(sk) == "QA Expert", f"--expert is kept: {sk.get('expert')}"
+    assert _expert_name(sk) == qa.EXPERT, f"--expert is kept: {sk.get('expert')}"
     assert consent["motion_data"] is True, f"--consent grants motion data: {consent}"
     assert consent.get("video") is False, "the video never leaves the box unless asked"
 
@@ -81,8 +81,7 @@ def test_skill_list_and_show_agree(cli, ingested, rec):
     rec.save("skill_list.txt", p)
     rows = qa.json_stdout(p, "skill list --json")
     rows = rows if isinstance(rows, list) else rows.get("skills", [])
-    assert all(not str(r.get("title", "")).startswith("QA ") for r in rows), "test skills stay out of the list"
-    rec.note("'QA …' skills are test skills, hidden from lists by design (v1); the ingested one is checked with show")
+    assert ingested.skill_id in [r.get("id") for r in rows], f"the new skill is listed: {[r.get('id') for r in rows][:20]}"
     p = cli.run(["skill", "show", ingested.skill_id, "--json"], timeout=60)
     rec.save("skill_show.txt", p)
     shown = qa.json_stdout(p, "skill show --json")

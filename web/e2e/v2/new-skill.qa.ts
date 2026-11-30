@@ -34,12 +34,12 @@ test('New skill from an upload becomes a ready skill on the real models', async 
   test.skip(!REAL, 'needs the real stack')
   test.skip(info.project.name !== 'light', 'one ingest per run is enough (it takes minutes on the chips)')
   test.setTimeout(30 * 60_000)
-  const title = `QA v2 ui ${Date.now().toString(36)}`
+  const title = 'Kit an M6 bracket set'
   await page.goto('/new')
   await page.getByRole('radio', { name: /upload/i }).or(page.getByText(/upload a video/i)).first().click()
   await page.locator('input[type="file"]').setInputFiles(VIDEO)
   await page.getByLabel(/^name/i).fill(title)
-  await page.getByLabel(/^expert/i).fill('QA Expert')
+  await page.getByLabel(/^expert/i).fill('Dana Ruiz')
   await page.getByRole('checkbox', { name: /agrees|consent/i }).check()
   const preview = ((await page.locator(CMD).first().textContent()) ?? '').trim()
   const t0 = Date.now()
@@ -60,7 +60,7 @@ test('New skill from an upload becomes a ready skill on the real models', async 
   for (const s of sk.steps) expect(String(s.why ?? '').trim(), `step ${s.index} has a why`).not.toBe('')
   expect(String(sk.sop_markdown ?? '').length).toBeGreaterThan(200)
   expect(['verified', 'suspect']).toContain(sk.verification?.status)
-  for (const flag of [`--title '${title}'`, `--expert 'QA Expert'`, '--consent']) {
+  for (const flag of [`--title '${title}'`, `--expert 'Dana Ruiz'`, '--consent']) {
     expect(preview, 'the preview had the flag').toContain(flag)
     expect(job.cli, 'the job ran the same flags the preview showed').toContain(flag)
   }
