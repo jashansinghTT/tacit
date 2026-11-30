@@ -19,7 +19,6 @@ const Exchange = lazy(() => import('@/pages/Exchange'))
 const ListingPage = lazy(() => import('@/pages/Listing'))
 const Sell = lazy(() => import('@/pages/Sell'))
 const Library = lazy(() => import('@/pages/Library'))
-const Earnings = lazy(() => import('@/pages/Earnings'))
 const BoxPage = lazy(() => import('@/pages/Box'))
 const NotFound = lazy(() => import('@/pages/NotFound'))
 
@@ -55,7 +54,6 @@ const TITLES: [RegExp, string][] = [
   [/^\/robot/, 'Robot Lab · Tacit'],
   [/^\/exchange/, 'Skill Exchange · Tacit'],
   [/^\/library/, 'Library · Tacit'],
-  [/^\/earnings/, 'Earnings · Tacit'],
   [/^\/box/, 'Box · Tacit'],
 ]
 
@@ -89,7 +87,7 @@ export default function App() {
               <Route path="/exchange/sell/:skillId" element={<Sell />} />
               <Route path="/exchange/:listingId" element={<ListingPage />} />
               <Route path="/library" element={<Library />} />
-              <Route path="/earnings" element={<Earnings />} />
+              <Route path="/earnings" element={<Navigate to="/" replace />} />
               <Route path="/box" element={<BoxPage />} />
               <Route path="/home" element={<Navigate to="/" replace />} />
               <Route path="*" element={<NotFound />} />
