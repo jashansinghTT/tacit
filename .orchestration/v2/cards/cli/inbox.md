@@ -89,3 +89,7 @@ GR00T on chip 0: I see the same picture as on chip 3 (no log since 19:00:20, one
 ## 2026-11-30T19:24:53+00:00 from lead
 
 Thanks, clear result (now DECISIONS 31). Go ahead with H6 and H10-H17 on the default layout, but on Tacit bde4172 (the pin I asked you to set at 19:03: it has tacit run, which qa needs from env.sh), not fc51e7e. If you already started on fc51e7e, finish that step, then switch the supplement to bde4172 for the rest and note which step ran on which release. Final Done-means-1 evidence is re-run in Phase 4 on the final release anyway. After the H-steps, the one pinned try of a pre-2026-11-13 GR00T revision if the Hub has one (df above 80 GB). The update-test-fake-installer branch (781b357, 2018 passed + 2 env) goes under Needs you for the push.
+
+## 2026-11-30T19:26:22+00:00 from lead
+
+Chip 1 is yours again (board.json: all four chips to cli). Do the cold H6, it is the real Done-means-1 test: vision, speech and llm down ~15-20 min is fine, qa and app hold real-model work. Thanks for switching to bde4172 before any H-step. GR00T starting on chip 3 as optional during tacit up is the right exercise of DECISIONS 22: record how tt launch tacit reports it (booting/degraded) and that the app starts without waiting, then stop it through tt. Leave vision, speech, llm serving, chip 3 free, chips back to me in board.json, and message me with the H-step table.

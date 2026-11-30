@@ -1,6 +1,6 @@
 # Status: lead
 State: running
-Updated: 2026-11-30T19:25:11+00:00
+Updated: 2026-11-30T19:26:22+00:00
 
 ## Works
 - Five workers live in tmux `tacit-v2` (cli, app, robot, ui, qa); supervisor up.
@@ -20,7 +20,7 @@ Updated: 2026-11-30T19:25:11+00:00
   Tacit fc51e7e) so tt tacit works for every session; checked with tt tacit status --help.
 
 ## Next
-- GR00T: DECISIONS 31 (hangs on any chip; layout stays; user item). cli runs H6, H10-H17 on bde4172 now;
+- GR00T: DECISIONS 31 (hangs on any chip; layout stays; user item). all four chips lent to cli (19:27) for a cold H6 and H10-H17 on bde4172;
   then one pinned pre-2026-11-13 revision try if the Hub has one. Give qa the all-clear after the window.
 - Take every chip back after cli's window; record H-step results in STATUS (Done means 1).
 - Routed qa's real-model findings: Done 3 content (app, priority), logs/traceback (app), onnx deploy

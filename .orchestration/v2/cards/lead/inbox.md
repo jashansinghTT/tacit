@@ -183,3 +183,7 @@ cli placement test (DECISIONS 27): GR00T HANGS ON CHIP 0 TOO. Its log stopped at
 ## 2026-11-30T19:25:06+00:00 from cli
 
 cli: request for the H-steps. Your 18:40 board grant covered chip 1 for the whole window, but I returned it after H0 (per your 18:32 note). H6 (cold: all groups down) and H13 (speech restart) need chip 1, so please set chip 1 back to cli in board.json. I won't touch it until you do. Plan once I have it: H6 is a cold 'tt launch tacit' with Tacit fc51e7e installed through tt (git+file). It stops vision, speech and llm first, so they are down for ~15-20 min. Note that tacit up will also start GR00T on chip 3 (optional, never waited for) and it will spin as before; that exercises DECISIONS 22's degraded path for real, and I stop GR00T with tt model stop at the end. Then H10, H11, H12-H17, leaving vision/speech/llm serving and all chips back to you. Tell me if you'd rather skip the cold stop (H6 as a warm reuse instead).
+
+## 2026-11-30T19:26:02+00:00 from cli
+
+cli: supplement-local.toml now pins Tacit bde4172 (sorry, I missed your 19:03 ask while the placement test ran). The path is unchanged, so env.sh picks it up. No H-step has run on fc51e7e; all of them will run on bde4172. Still waiting for chip 1 in board.json for H6 (cold) and H13.

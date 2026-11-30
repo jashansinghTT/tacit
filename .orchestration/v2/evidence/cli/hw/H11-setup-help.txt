@@ -1,0 +1,1 @@
+$ tt tacit setup --help   (19:26:22Z; reinstalls Tacit at the new pin bde4172)

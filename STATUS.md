@@ -2,7 +2,7 @@
 
 ## v2 (in progress)
 
-Updated: 2026-11-30 19:25 UTC by the lead (tacit-v2-lead)
+Updated: 2026-11-30 19:26 UTC by the lead (tacit-v2-lead)
 
 **State: Phase 3 under way: app slices 1-6, the ui shell and Box, robot M1 merged; eight models serve through tt; the tt launch tacit hardware steps are running; GR00T's bundle hangs on this box (yours to raise).** The plan is
 `.orchestration/v2/PLAN.md` (Tacit on tt-cli: `tt launch tacit`, `tt tacit …`, a simple Vesper UI, a
@@ -115,8 +115,8 @@ realistic robot pipeline). Decisions with reasons: `.orchestration/v2/DECISIONS.
 - tmux session `tacit-v2`: `super` (supervisor), workers `cli`, `app`, `robot`, `ui`, `qa` (5 of 5);
   `ui2`: its trigger (the ui shell) is merged and its worktree is ready; it starts when the first of the five
   worker slots frees (cap of 5).
-- Chips: 0, 2 and 3 lent to `cli` for its hardware window (H6, H10-H17: `tt launch tacit` cold, warm,
-  partial, refusals, stop); chip 1 (speech :21010-21012, status :21013) with the lead. Default layout restored:
+- Chips: all four lent to `cli` for its hardware window (H6 cold `tt launch tacit` with every group down for
+  15-20 minutes, then H10-H17: warm, partial, refusals, stop) on Tacit `bde4172`. Default layout restored:
   vision on chip 0 (:21000-21003, status :21004), llm :21020 on chip 2, chip 3 free (GR00T down, DECISIONS 31).
   Expect restarts until `cli` hands the chips back; no real-model runs by other cards until the lead's all-clear.
 - Disk: 113 GB free on `/` (floor 60 GB), down from 286 GB at 16:51 (bundle pulls, the vision build;

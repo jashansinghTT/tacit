@@ -163,3 +163,17 @@ Log: `hw/placement.txt`; 15-second samples in `hw/placement.tsv`.
 What is left: the bundle itself (megakernel DiT build in `Gr00tTT.from_pretrained`) on this software stack
 (firmware 19.17.1, KMD 2.10.0) is the remaining suspect. That is for the bundle's author or a debug session; it goes to
 the user.
+
+### GR00T's Hub history (read-only, 19:27Z)
+
+`changh95/GR00T-N1.7-3B-p150` has 22 commits. The one served today, b721b26d41 (2026-11-15), and the 2026-11-13
+push use image `fe9b3da76223`. Older revisions:
+
+| Revision | Date | Image | `GR00T_DIT_BACKEND` |
+|---|---|---|---|
+| d173d98ee2 | 2026-09-28 (v1 era; adds the LIBERO demo) | `4cfc5e1ffe29` | megakernel ("Stage-2 release: DiT denoise as one persistent megakernel", 09-17 21:31) |
+| 36a48f0767 | 2026-09-17 13:33 | `bb2d79337305` | not set (before the megakernel release) |
+
+Every revision sets `TT_DEVICE_ID=0`. Plan (lead, DECISIONS 31): after the H-steps, if df > 80 GB (110 GB now), one
+pinned try of the v1-era d173d98ee2 on chip 3 with the 20-minute bound. If that also hangs, 36a48f0767 (pre-megakernel)
+is the next experiment. It would separate the megakernel DiT path from everything else, but it is not in this window.
