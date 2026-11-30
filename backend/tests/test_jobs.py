@@ -13,7 +13,7 @@ import pytest
 from fastapi.testclient import TestClient
 from test_api import api  # noqa: F401  (the app with every model endpoint mocked)
 
-from tacit import commands, failures, jobs
+from tacit import commands, config, failures, jobs
 from tacit.config import Endpoint
 from tacit.models.base import ModelUnavailable
 
@@ -705,3 +705,20 @@ def test_preview_says_what_is_missing_and_refuses_unknown_steps(api, robot_state
     assert r.status_code == 400 and r.json()["error"]["code"] == "bad_request"
     assert _preview(api, skill_id="sk_nope0000", key="dataset", params={}).status_code == 404
     assert _preview(api, skill_id=None, key="dataset", params={}).status_code == 400
+
+
+def test_preview_of_new_skill_is_the_ingest_of_a_recorded_file(api):  # noqa: F811
+    """DECISIONS 32: a sample renders the path `tacit setup` stored it at; live capture has no CLI form."""
+    got = _preview(api, skill_id=None, key="ingest", params={"source": "sample", "sample_id": "smp_unit", "title": "Check candle jars",
+                                                             "expert": "Ana Silva", "consent": True}).json()
+    assert got["argv"] == ["tt", "tacit", "skill", "ingest", str(config.SAMPLES / "unit.mp4"), "--title", "Check candle jars",
+                           "--expert", "Ana Silva", "--consent"]
+    got = _preview(api, skill_id=None, key="ingest", params={"source": "upload", "video": "C:\\fakepath\\vase.mp4", "title": "",
+                                                             "expert": "  ", "consent": False}).json()
+    assert got["command"] == "tt tacit skill ingest vase.mp4"
+    got = _preview(api, skill_id=None, key="ingest", params={"source": "upload"}).json()
+    assert got["command"] is None and got["missing"] == ["video"]   # no file chosen yet: nothing to copy
+    got = _preview(api, skill_id=None, key="ingest", params={"source": "live", "title": "Sort parts"}).json()
+    assert got["command"] is None and got["note"] == "live capture runs in the browser; the CLI ingests a recorded file"
+    assert _preview(api, skill_id=None, key="ingest", params={"source": "sample", "sample_id": "smp_nope"}).status_code == 404
+    assert _preview(api, skill_id=None, key="ingest", params={"source": "fax"}).status_code == 400

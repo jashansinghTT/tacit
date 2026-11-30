@@ -86,6 +86,7 @@ def setup() -> dict:
 # flags (and the flag's name). `preview` uses it so an edited step shows the command it would run.
 GRAMMAR = {
     "setup": {"args": [], "flags": {"no_samples": "no_samples"}},
+    "skill ingest": {"args": ["video"], "flags": {"title": "title", "expert": "expert", "consent": "consent"}},
     "skill process": {"args": ["skill_id"], "flags": {}},
     "task check": {"args": ["skill_id"], "flags": {"episodes": "episodes"}},
     "dataset build": {"args": ["skill_id"], "flags": {"preset": "preset", "episodes": "episodes", "workers": "workers", "seed": "seed",
