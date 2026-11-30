@@ -441,3 +441,130 @@ def test_cancelling_processing_puts_the_skill_back_to_draft(api):  # noqa: F811
     assert api.get(f"/api/skills/{sid}").json()["status"] == "draft"
     step = api.get(f"/api/skills/{sid}/pipeline").json()[0]
     assert step["status"] == "cancelled" and step["summary"].startswith("Cancelled") and step["job_id"] == jid
+
+
+# ------------------------------------------------------------------------------- TACIT_FAULT switch
+def test_the_fault_switch_is_read_from_the_environment_and_off_by_default(monkeypatch):
+    monkeypatch.delenv("TACIT_FAULT", raising=False)
+    assert jobs.read_fault_env() == frozenset()
+    monkeypatch.setenv("TACIT_FAULT", "process, train_v2,")
+    assert jobs.read_fault_env() == {"process", "train_v2"}
+    monkeypatch.delenv("TACIT_FAULT")
+    jobs.read_fault_env()
+
+
+async def test_a_faulted_kind_fails_at_its_first_stage_with_a_classified_card(monkeypatch):
+    monkeypatch.setattr(jobs, "FAULT_KINDS", frozenset({"dataset"}))
+    ran = []
+
+    async def work(job):
+        job.start_stage("generate")
+        ran.append("after the first stage")
+
+    job = jobs.run(jobs.create("dataset", "sk_ab12", ["generate", "write"], cli=commands.render("dataset build", "sk_ab12")), work)
+    other = jobs.run(jobs.create("eval", None, ["evaluate"]), lambda j: _first_stage_then_done(j))
+    await _finish(job)
+    await _finish(other)
+    assert job.status == "failed" and ran == [] and other.status == "done"
+    assert job.error["cause"] == "injected fault (TACIT_FAULT)"
+    assert "TACIT_FAULT=dataset was set when the app started" in job.error["detail"]
+    assert job.stages[0]["status"] == "failed" and job.stages[1]["status"] == "pending"
+    assert job.error["consequence"].startswith("The job stopped at “Generate”")
+    assert [a["kind"] for a in job.error["actions"]][-2:] == ["retry", "log"]
+
+
+async def _first_stage_then_done(job):
+    job.start_stage("evaluate")
+    return {}
+
+
+async def test_the_fault_also_reaches_a_stage_started_in_a_worker_thread(monkeypatch):
+    monkeypatch.setattr(jobs, "FAULT_KINDS", frozenset({"train_v2"}))
+
+    def in_thread(job):
+        job.start_stage("train")
+        return "trained"
+
+    async def work(job):
+        return {"r": await asyncio.to_thread(in_thread, job)}
+
+    job = jobs.run(jobs.create("train_v2", None, ["train"]), work)
+    await _finish(job)
+    assert job.status == "failed" and job.error["cause"] == "injected fault (TACIT_FAULT)"
+    assert job.stages[0]["status"] == "failed"
+
+
+async def test_a_faulted_job_without_stages_fails_before_its_work(monkeypatch):
+    monkeypatch.setattr(jobs, "FAULT_KINDS", frozenset({"soak"}))
+    ran = []
+
+    async def work(job):
+        ran.append(1)
+
+    job = jobs.run(jobs.create("soak", None, []), work)
+    await _finish(job)
+    assert job.status == "failed" and ran == [] and job.error["cause"] == "injected fault (TACIT_FAULT)"
+
+
+def test_a_faulted_processing_job_fails_the_skill_through_its_real_failure_path(api, monkeypatch):  # noqa: F811
+    monkeypatch.setattr(jobs, "FAULT_KINDS", frozenset({"process"}))
+    sid = api.post("/api/skills", json={"source": "sample", "sample_id": "smp_unit"}).json()["skill_id"]
+    jid = api.post(f"/api/skills/{sid}/process").json()["job_id"]
+    j = _wait_status(api, jid, ("failed", "done"))
+    assert j["status"] == "failed" and j["error"]["cause"] == "injected fault (TACIT_FAULT)"
+    assert j["stages"][0] == {**j["stages"][0], "name": "decode", "status": "failed"}
+    assert api.get(f"/api/skills/{sid}").json()["status"] == "failed"
+    step = api.get(f"/api/skills/{sid}/pipeline").json()[0]
+    assert step["status"] == "failed" and step["summary"] == "injected fault (TACIT_FAULT)"
+
+
+def test_a_robot_state_error_marks_the_robot_steps_failed_instead_of_a_500(api, monkeypatch):  # noqa: F811
+    sid = api.post("/api/skills", json={"source": "sample", "sample_id": "smp_unit"}).json()["skill_id"]
+    fake = types.ModuleType("tacit.robot.api")
+
+    def pipeline_state(skill_id):
+        raise KeyError("datasets")
+
+    fake.pipeline_state = pipeline_state
+    monkeypatch.setitem(sys.modules, "tacit.robot.api", fake)
+    monkeypatch.setattr("importlib.util.find_spec", lambda name, *a: object() if name == "tacit.robot.api" else None)
+    r = api.get(f"/api/skills/{sid}/pipeline")
+    assert r.status_code == 200
+    steps = r.json()
+    assert steps[0]["key"] == "skill" and steps[0]["status"] != "failed"
+    for s in steps[1:]:
+        assert s["status"] == "failed" and s["summary"] == "Robot state unavailable: KeyError: 'datasets'" and s["run"] is None
+    assert steps[1]["command"] == f"tt tacit task check {sid}"
+
+
+def test_a_malformed_robot_step_fails_alone(api, monkeypatch):  # noqa: F811
+    sid = api.post("/api/skills", json={"source": "sample", "sample_id": "smp_unit"}).json()["skill_id"]
+    fake = types.ModuleType("tacit.robot.api")
+    fake.pipeline_state = lambda skill_id: {"train": {"status": "idle", "cli": {"args": ["ds_1"]}}}
+    monkeypatch.setitem(sys.modules, "tacit.robot.api", fake)
+    monkeypatch.setattr("importlib.util.find_spec", lambda name, *a: object() if name == "tacit.robot.api" else None)
+    steps = {s["key"]: s for s in api.get(f"/api/skills/{sid}/pipeline").json()}
+    assert steps["train"]["status"] == "failed" and steps["train"]["summary"].startswith("Robot step unavailable: KeyError")
+    assert steps["task"]["status"] == "idle"
+
+
+async def test_cancelling_a_transcode_stops_ffmpeg_and_leaves_no_part_file(tmp_path):
+    import shutil
+    import subprocess
+    if not shutil.which("ffmpeg"):
+        pytest.skip("ffmpeg not installed")
+    from tacit.pipeline import video
+    src = tmp_path / "long.mp4"
+    subprocess.run(["ffmpeg", "-loglevel", "error", "-f", "lavfi", "-i", "testsrc2=size=1920x1080:rate=30", "-t", "20",
+                    "-c:v", "libx264", "-preset", "ultrafast", str(src)], check=True)
+    dst = tmp_path / "out.mp4"
+    task = asyncio.create_task(video.transcode(src, dst))
+    t0 = time.monotonic()
+    while not any(tmp_path.glob("out.part.mp4")) and time.monotonic() - t0 < 10:
+        await asyncio.sleep(0.02)
+    task.cancel()
+    with pytest.raises(asyncio.CancelledError):
+        await task
+    assert not (tmp_path / "out.part.mp4").exists() and not dst.exists()
+    out = subprocess.run(["pgrep", "-f", f"ffmpeg .*{tmp_path}/out.part.mp4"], capture_output=True, text=True)
+    assert out.stdout.strip() == ""

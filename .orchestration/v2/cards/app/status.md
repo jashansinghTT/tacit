@@ -1,37 +1,29 @@
 # Status: app
 State: running
-Updated: 2026-11-30T17:01:59+00:00
+Updated: 2026-11-30T17:29:59+00:00
 
 ## Works
-- Slice 1 (packaging and paths) committed on v2/app at 53efb04 (3 commits). Evidence:
-  .orchestration/v2/evidence/app/slice1-packaging.md.
-  - Root pyproject.toml: distribution `tacit` 2.0.0b1, script `tacit = tacit.cli:app`, packages
-    backend/tacit + sim/tacit_sim, extra `robot` (mujoco, pyarrow, CPU torch 2.14.1 by URL+sha256).
-  - hatch_build.py puts web/dist → tacit/_web, recipes → tacit/_recipes, models/cohost-vision →
-    tacit/_vision, Panda model → tacit/_menagerie into a real wheel; editable installs need no web build.
-  - config.py: assets from the package, checkout fallback; state under TACIT_HOME (checkout: repo root,
-    installed: ~/.tacit; TACIT_DATA still wins); no mkdir at import (app startup calls ensure_dirs()).
-  - /api/health → {ok, version, home, recipe, pid}. `tacit --version` (80 ms, prints git sha),
-    `tacit serve` (foreground uvicorn, refuses a busy port, writes/removes $TACIT_HOME/run/app.json).
-  - backend/tacit/recipes/default.toml: the four groups from deploy/stack.yaml (used by slice 3).
-  - Tests: backend 65 passed (55 + 10 new), sim 37 passed + 2 skipped. Wheel built, installed with
-    `uv tool install` in an isolated tool dir, `tacit serve` served /, /assets, /sim, /api from the package.
+- Slices 1 and 2 merged into main (77a1fb3, 32dd9a1).
+- Lead items 1+2 ready to merge at **19b042b** (2 commits on 32dd9a1):
+  - TACIT_FAULT=<kind>[,...] (DECISIONS 17): read at app start (jobs.read_fault_env), jobs of those kinds fail
+    as they start their first stage (in their own code or thread, so real failure paths run), card cause
+    "injected fault (TACIT_FAULT)"; jobs without stages fail before their work. In jobs.py, so robot jobs get it.
+  - steps.robot_state: pipeline_state raising → every robot step failed, summary "Robot state unavailable: …",
+    HTTP 200; a malformed robot step fails alone.
+  - Found on the way: cancelling during the transcode left ffmpeg running and a .part.mp4; now killed and removed.
+  - docs/API.md v2 updated. Tests: backend 98 passed (+8), sim 37 passed + 2 skipped.
 
 ## Next
-- Slice 2: job log lines (stored, streamed, GET …/log?after=), GET /api/jobs, cancel, tt-style error,
-  cli/argv on jobs and stages, backend/tacit/commands.py (render, render_tt), /api/pipeline and
-  /api/skills/{id}/pipeline (robot steps via tacit.robot.api.pipeline_state, stubbed until it lands).
+3. tacit vision build with pinned member revisions (vggt 5904b641, hamer 843986ed, gaze-lle d833eaf3,
+   rf-detr 4d1ac7a8), output $TACIT_HOME/build/cohost-vision.
+4. deploy/release.sh (DECISIONS 15): web build with Node 24, release commit on top of main with web/dist
+   force-added, local tag v2.0.0b1, never push; report the sha.
+Then slice 3 (recipes/status/up/down, contract fixtures) and the CLI framework (client, follower, jobs/logs/cancel).
 
 ## Blockers
 None.
 
 ## For the lead
-- Slice 1 can merge on its own (no conflict with other cards expected). After merging, the root
-  ~/tacit/.venv needs `uv pip install -e backend[dev]` again (typer, rich are new backend deps) or,
-  better, `uv pip uninstall tacit-backend tacit-sim && uv pip install -e '.[robot]' pytest pytest-asyncio respx`.
-- robot card: its CLI verbs go in backend/tacit/cli/robot.py with `def register(app: typer.Typer)`;
-  cli/__init__.py already imports it when the file exists (no edit to __init__ needed).
-- In the wheel the Panda model is found through TACIT_SIM_PANDA_DIR, set by tacit.config when
-  tacit/_menagerie exists (no change to sim/).
+- Merge 19b042b by sha (qa's fault switch). The branch keeps moving with items 3-4.
 
 ## Needs the user

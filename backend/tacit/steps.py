@@ -12,11 +12,13 @@ from __future__ import annotations
 
 import importlib
 import importlib.util
+import logging
 
 from . import commands, jobs, recipes
 from .config import MODELS_DIR, SAMPLES
 from .storage import load_skill
 
+log = logging.getLogger("tacit.steps")
 ROBOT_KEYS = ("task", "dataset", "train", "eval", "export", "deploy")
 
 ROBOT_TEXT = {
@@ -113,18 +115,36 @@ def _robot_stub(skill_id: str) -> dict[str, dict]:
                 "cli": cli.get(k), "run": None} for k in ROBOT_KEYS}
 
 
+def _robot_failed(skill_id: str, e: Exception) -> dict[str, dict]:
+    """The robot part could not say where this skill stands: show it on every robot step, keep the page."""
+    cause = f"Robot state unavailable: {type(e).__name__}: {str(e).strip().splitlines()[0] if str(e).strip() else ''}".rstrip(": ")
+    out = _robot_stub(skill_id)
+    for st in out.values():
+        st.update(status="failed", summary=cause[:240])
+    return out
+
+
 def robot_state(skill_id: str) -> dict[str, dict]:
-    if importlib.util.find_spec("tacit.robot.api") is None:
-        return _robot_stub(skill_id)
-    api = importlib.import_module("tacit.robot.api")
-    fn = getattr(api, "pipeline_state", None)
-    return fn(skill_id) if fn else _robot_stub(skill_id)
+    try:
+        if importlib.util.find_spec("tacit.robot.api") is None:
+            return _robot_stub(skill_id)
+        api = importlib.import_module("tacit.robot.api")
+        fn = getattr(api, "pipeline_state", None)
+        return fn(skill_id) if fn else _robot_stub(skill_id)
+    except Exception as e:  # noqa: BLE001 - a robot bug must not take the skill's pipeline page down
+        log.exception("robot pipeline_state(%s) failed", skill_id)
+        return _robot_failed(skill_id, e)
 
 
 def _robot_step(key: str, st: dict) -> dict:
     title, description = ROBOT_TEXT[key]
-    cli = st.get("cli")
-    rendered = commands.render(cli["verb"], *cli.get("args", []), **cli.get("opts", {})) if cli else None
+    try:
+        cli = st.get("cli")
+        rendered = commands.render(cli["verb"], *cli.get("args", []), **cli.get("opts", {})) if cli else None
+    except Exception as e:  # noqa: BLE001 - a malformed step from the robot part
+        log.exception("robot step %s: bad cli %r", key, st.get("cli"))
+        return step(key, title, description, None, runs_on=st.get("runs_on") or "cpu", status="failed",
+                    job_id=st.get("job_id"), summary=f"Robot step unavailable: {type(e).__name__}: {e}"[:240])
     return step(key, title, description, rendered, runs_on=st.get("runs_on") or "cpu", status=st.get("status") or "idle",
                 job_id=st.get("job_id"), summary=st.get("summary") or "", run=st.get("run"))
 

@@ -46,8 +46,11 @@ is one loop iteration: do it, then end the turn. Never wait on a worker inside a
    tests in its worktree, look at its evidence and screenshots), then in `~/tacit`:
    `git merge --no-ff v2/<card>`, run backend, sim and web tests, rebuild `web/dist`, and restart
    the running backend if one is up. If the gate is not met, write exactly what is missing to the
-   card (`msg.sh`) and set its State back to `running`. After a merge, tell the other cards to
-   `git merge main` into their branches when they reach a clean point.
+   card (`msg.sh`) and set its State back to `running`. After merging a slice of a card that has
+   more to do, message that card to continue (`msg.sh <card> "merged …; continue with …"`): a card
+   left in `review` is never resumed on its own (the supervisor only resumes it once its branch
+   head is in `main`). After a merge, tell the other cards to `git merge main` into their branches
+   when they reach a clean point.
 3. The `cli` card is in another repository: review its branch in `~/tt-cli-wt/tacit` (run
    `uv run pytest` there, read the diff). Nothing is merged into tt-cli `main`, pushed, or opened
    as a PR: it is done when the branch is ready for the user to push, with `PR.md` written.

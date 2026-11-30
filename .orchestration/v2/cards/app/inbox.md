@@ -13,3 +13,11 @@ Slice 1 merged into main (77a1fb3); gate re-run by me: backend 65, sim 37+2 skip
 ## 2026-11-30T17:05:35+00:00 from lead
 
 Two contract changes from qa (CONTRACT 2 and 2b, DECISIONS 16-17): (1) /api/box keeps host as the hostname string; the new load object is host_load {cpu_pct, ram_pct, ram_gb}. (2) Add a test-only fault switch in slice 2: TACIT_FAULT=<job kind>[,...] read once at app start makes jobs of those kinds fail at their first stage with a classified error (cause 'injected fault (TACIT_FAULT)'); off by default, never set by tacit up or tt. Robot job kinds must honour it too: put the check where jobs start (jobs.py), so robot's runners get it for free.
+
+## 2026-11-30T17:25:26+00:00 from lead
+
+Slice 2 merged into main (32dd9a1). Re-checked: backend 90 in your worktree and on main, sim 37+2, web typecheck/lint; live smoke of /api/health, /api/pipeline, /api/jobs, cancel 404 on a scratch home. Your CONTRACT 4 proposal accepted (DECISIONS 18: skill process|verify, audit run). Set you back to running. Please, in your next slice: (1) TACIT_FAULT from DECISIONS 17 is not in yet, add it first (qa waits on it); (2) steps.robot_state: if robot's pipeline_state raises, log it and mark the robot steps failed with the cause instead of letting /api/skills/{id}/pipeline 500; (3) from cli: tacit vision build must pin member revisions, not Hub head (head RF-DETR imports orjson, missing in the VGGT base): vggt 5904b641, hamer 843986ed, gaze-lle d833eaf3, rf-detr 4d1ac7a8, same as models/cohost-vision/build.sh; output stays $TACIT_HOME/build/cohost-vision (matches the recipe). (4) deploy/release.sh per DECISIONS 15.
+
+## 2026-11-30T17:31:43+00:00 from lead
+
+Merged 19b042b into main (89a3e98): backend 98, sim 37+2 on main. Thanks. One contract change for your CLI framework (CONTRACT 4, DECISIONS 19, from qa): app URL lookup is now explicit TACIT_URL first, then $TACIT_HOME/run/app.json, then http://127.0.0.1:8710. Then continue as you planned: release.sh, pinned vision build, and slice 3 (tacit recipes/status/up/down, contract files in tests/contract/).

@@ -29,7 +29,13 @@ async def transcode(src: Path, dst: Path, max_width: int = 1280) -> None:
     cmd = ["ffmpeg", "-loglevel", "error", "-y", "-i", str(src), "-vf", f"scale='min({max_width},iw)':-2,fps=30",
            "-c:v", "libx264", "-preset", "veryfast", "-crf", "23", "-pix_fmt", "yuv420p", "-movflags", "+faststart", "-an", str(part)]
     proc = await asyncio.create_subprocess_exec(*cmd, stderr=subprocess.PIPE)
-    _, err = await proc.communicate()
+    try:
+        _, err = await proc.communicate()
+    except asyncio.CancelledError:  # the job was cancelled: stop ffmpeg too, and leave no half file
+        proc.kill()
+        await proc.wait()
+        part.unlink(missing_ok=True)
+        raise
     if proc.returncode != 0 or probe(part)["frames"] <= 0:
         part.unlink(missing_ok=True)
         raise RuntimeError(f"ffmpeg could not read this video: {err.decode()[-400:] or 'no frames'}")

@@ -16,6 +16,7 @@ import contextlib
 import contextvars
 import json
 import logging
+import os
 import threading
 import time
 import traceback
@@ -46,6 +47,22 @@ STAGE_LABELS = {
 }
 
 _current: contextvars.ContextVar["Job | None"] = contextvars.ContextVar("tacit_job", default=None)
+
+# Test-only fault switch (DECISIONS 17): jobs of these kinds fail at their first stage. Read once when
+# the app starts (`read_fault_env`); empty unless TACIT_FAULT was set then. `tacit up` and tt never set it.
+FAULT_KINDS: frozenset[str] = frozenset()
+
+
+def read_fault_env() -> frozenset[str]:
+    global FAULT_KINDS
+    FAULT_KINDS = frozenset(k.strip() for k in os.environ.get("TACIT_FAULT", "").split(",") if k.strip())
+    if FAULT_KINDS:
+        log.warning("TACIT_FAULT is set: jobs of kind %s will fail on purpose", ", ".join(sorted(FAULT_KINDS)))
+    return FAULT_KINDS
+
+
+class InjectedFault(RuntimeError):
+    """The failure TACIT_FAULT asks for, raised where a job starts its first stage."""
 
 
 class Cancelled(Exception):
@@ -84,6 +101,7 @@ class Job:
         self._t_stage: float | None = None
         self._task: asyncio.Task | None = None
         self._started = False
+        self._faulted = False
         self._loop: asyncio.AbstractEventLoop | None = None
         self._loop_thread: int | None = None
         self._last_progress_log = 0.0
@@ -145,8 +163,19 @@ class Job:
 
     def start_stage(self, name: str, models: list[str] | None = None, detail: str | None = None) -> None:
         if self._off_loop():
-            self._loop.call_soon_threadsafe(self.start_stage, name, models, detail)
-            return
+            self._loop.call_soon_threadsafe(self._start_stage, name, models, detail)
+        else:
+            self._start_stage(name, models, detail)
+        self._maybe_fault()
+
+    def _maybe_fault(self) -> None:
+        """TACIT_FAULT: fail in the caller (the job's code, or its thread) once the first stage has started."""
+        if self.kind in FAULT_KINDS and not self._faulted and not self.done:
+            self._faulted = True
+            raise InjectedFault(f"TACIT_FAULT={','.join(sorted(FAULT_KINDS))} was set when the app started: "
+                                f"{self.kind} jobs fail at their first stage")
+
+    def _start_stage(self, name: str, models: list[str] | None, detail: str | None) -> None:
         if self.done:
             return
         if self.stage:
@@ -308,6 +337,8 @@ def run(job: Job, fn: Callable[[Job], Awaitable[dict | None]], lane: str | None 
                     job.status = "running"
                     job.started_at = now()
                     job.emit()
+                    if not job.stages:   # no stage to fail at: TACIT_FAULT fails it before any work
+                        job._maybe_fault()
                     res = await fn(job)
                 if job.stage:
                     s = job._stage(job.stage)
