@@ -235,6 +235,10 @@ is where its skills, jobs and datasets live (`TACIT_DATA`, else `$TACIT_HOME/dat
   scene (`{"cup": "candle jar"}`). Steps, the SOP and `robot.program` use the names; tracks keep the labels.
 - `checks` `[str]` (at most 8): what to look for and what passes, written when the goal is a check. The SOP's
   "Check your work" list uses them.
+- `written_without` `[str]` (DECISIONS 40): `["llm"]` when the writer fell back because the language model did not
+  answer: the steps are the timeline's drafts and the title is a placeholder. The skill step's `summary` says so and its
+  command (`tt tacit skill process <skill>`) is the way out; a later run with the model answering clears it. Nothing
+  re-runs the writer by itself (the expert may have edited the steps). `[]` otherwise.
 
 ### Jobs, logs and commands
 Every long action is a job. The snapshot (`GET /api/jobs/{id}`, and every snapshot on `WS /ws/jobs/{id}`):

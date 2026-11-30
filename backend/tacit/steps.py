@@ -120,6 +120,10 @@ async def box_steps() -> list[dict]:
 
 
 # ------------------------------------------------------------------------------------------ skill
+WRITTEN_WITHOUT_LLM = ("Written without the language model (it did not answer): the steps are the timeline's drafts and the "
+                       "title is a placeholder. Run step 01 again when the model answers.")
+
+
 def _skill_step(skill: dict) -> dict:
     sid = skill["id"]
     job = jobs.latest_for(sid, "process")
@@ -129,7 +133,8 @@ def _skill_step(skill: dict) -> dict:
         status = "done" if skill.get("status") == "ready" else "idle"
     if skill.get("status") == "ready":
         ver = (skill.get("verification") or {}).get("status", "pending")
-        summary = f"{len(skill.get('steps', []))} steps · 3D check {ver}"
+        summary = (WRITTEN_WITHOUT_LLM if "llm" in (skill.get("written_without") or [])   # DECISIONS 40
+                   else f"{len(skill.get('steps', []))} steps · 3D check {ver}")
     elif job and job["status"] in jobs.ACTIVE:
         cur = next((s for s in job["stages"] if s["name"] == job.get("stage")), None)
         summary = cur["label"] if cur else "Queued"
