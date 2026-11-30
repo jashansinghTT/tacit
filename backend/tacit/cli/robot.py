@@ -130,7 +130,8 @@ def register(app: typer.Typer) -> None:
                       episodes: int = typer.Option(None, "--episodes"),
                       workers: int = typer.Option(None, "--workers", help="Simulation processes (at most 8)."),
                       seed: int = typer.Option(None, "--seed", help="Dataset seed (0-98): which train seeds."),
-                      source: str = typer.Option(None, "--source", help="scripted (human and mix come later)."),
+                      source: str = typer.Option(None, "--source", help="scripted (the expert in simulation), human "
+                                                 "(generated from the expert's own motion) or mix (half each)."),
                       cameras: str = typer.Option(None, "--cameras", help="none (camera datasets come later)."),
                       detach: bool = DETACH, json_out: bool = JSON) -> None:
         """Generate demonstrations of the task's train split and write a validated LeRobot v3 dataset."""
@@ -143,7 +144,9 @@ def register(app: typer.Typer) -> None:
         if json_out:
             emit_json(m)
             return
-        _say(False, f"Dataset  {m['id']} · {m['kept']}/{m['episodes']} episodes kept · generator {fmt_rate(m['generator'])}")
+        by = m.get("by_source") or {}
+        _say(False, f"Dataset  {m['id']} · {m['kept']}/{m['episodes']} episodes kept · generator {fmt_rate(m['generator'])}"
+                    + (f" · {', '.join(f'{g} {fmt_rate(r)}' for g, r in by.items())}" if m.get("source") != "scripted" else ""))
         _say(False, f"Frames   {m['frames']:,} ({m['robot_hours']} robot-hours) · {m['size_bytes'] / 1e6:.0f} MB · "
                     f"{', '.join(m['formats'])} · LeRobot {'validated' if m['lerobot_validated'] else 'NOT valid'}")
         _say(False, f"Path     {m['path']}")

@@ -121,7 +121,7 @@ async def task_check(job: jobs.Job, skill_id: str, episodes: int = 20, workers: 
 # ------------------------------------------------------------------------------------------ dataset
 
 async def build_dataset(job: jobs.Job, skill_id: str, ds_id: str, d: Path, episodes: int, seed: int,
-                        workers: int, source: str) -> dict:
+                        workers: int, source: str, human: dict | None = None) -> dict:
     sim()
     from tacit_sim import dataset as D
 
@@ -135,17 +135,18 @@ async def build_dataset(job: jobs.Job, skill_id: str, ds_id: str, d: Path, episo
         prog(done / total, f"{done}/{total} episodes, {kept['n']} kept")
 
     async def body():
-        job.start_stage("generate", models=["MuJoCo@cpu"], detail=f"{episodes} episodes on {workers} workers")
+        job.start_stage("generate", models=["MuJoCo@cpu"], detail=f"{episodes} episodes on {workers} workers"
+                        + ("" if source == "scripted" else f", {source}: from the expert's motion"))
         before = read_json(d / "manifest.json") or {}      # the sim writes its own manifest.json here
         m = await in_thread(job, D.build, spec, d, episodes, seed, workers, source, on_episode=on_episode,
-                            dataset_id=ds_id)
+                            dataset_id=ds_id, human=human)
         job.finish_stage("generate", detail=f"{m['kept']}/{m['episodes']} kept")
         job.start_stage("validate", detail="LeRobot v3.0 layout")
         job.finish_stage("validate", detail="valid" if m["lerobot_validated"] else "INVALID",
                          status="done" if m["lerobot_validated"] else "failed")
         runs.save(d, {**before, **m, "skill_id": skill_id, "status": "running", "job_id": job.id})
-        return {"dataset_id": ds_id, **{k: m[k] for k in ("episodes", "kept", "generator", "frames", "robot_hours",
-                                                          "lerobot_validated")}}
+        return {"dataset_id": ds_id, **{k: m[k] for k in ("episodes", "kept", "generator", "by_source", "frames",
+                                                          "robot_hours", "lerobot_validated")}}
 
     return await _guard(job, d, body)
 

@@ -29,9 +29,9 @@ from pathlib import Path
 import numpy as np
 
 from . import stats
-from .control import Unsupported, check, run_pool
+from .control import check, run_pool
 from .datasets import lerobot as lr
-from .demos import FPS, _collect_job, collect_episode, instruction, write_episodes
+from .demos import FPS, collect_episode, instruction, write_episodes
 from .env import DT
 from .program import parse_program
 from .randomize import variation
@@ -48,12 +48,20 @@ def new_id(prefix: str = "ds") -> str:
     return f"{prefix}_{secrets.token_hex(4)}"
 
 
-def schema(layout, observation_mode: str) -> lr.Schema:
+SOURCE_TEXT = {
+    "scripted": "scripted expert with DART noise",
+    "human": "generated from the expert's own recorded motion (MimicGen-style: their reach and carry paths "
+             "re-anchored to each scene)",
+    "mix": "half scripted expert with DART noise, half generated from the expert's own recorded motion",
+}
+
+
+def schema(layout, observation_mode: str, source: str = "scripted") -> lr.Schema:
     env_names = [f"{o.name}.{c}" for o in layout.objects for c in ("x", "y", "z", "qw", "qx", "qy", "qz")]
     return lr.Schema(
         fps=FPS, robot_type="franka_panda",
         names={"observation.state": STATE_NAMES, "observation.environment_state": env_names, "action": ACTION_NAMES},
-        notes={"source": "Tacit simulation (MuJoCo Franka Panda): scripted expert with DART noise on the task's "
+        notes={"source": f"Tacit simulation (MuJoCo Franka Panda): {SOURCE_TEXT[source]} on the task's "
                          "train split; successful episodes only",
                "frame": "robot base, metres and radians, z up",
                "observation": observation_mode,
@@ -80,17 +88,28 @@ def _git_sha() -> str | None:
     return sha()
 
 
+def _episode_job(args):
+    kind, a = args
+    if kind == "human":
+        from .mimic import generate_episode
+        program, s, human, var, limit = a
+        return {**generate_episode(program, s, human, var, limit), "generator": "human"}
+    return {**collect_episode(*a), "generator": "scripted"}
+
+
 def build(spec: dict, out_dir, episodes: int = 1000, seed: int = 0, workers: int = 6, source: str = "scripted",
-          stop=None, on_episode=None, dataset_id: str | None = None, nice: int = 10, dart: bool = True) -> dict:
+          stop=None, on_episode=None, dataset_id: str | None = None, nice: int = 10, dart: bool = True,
+          human: dict | None = None) -> dict:
     """Generate `episodes` demonstrations of the task's train split into `out_dir`. Returns the manifest.
 
-    `dart=False` records the expert's clean behaviour (no noise in the executed commands): no recoveries to
-    learn from, but every episode is the expert's own; small test fixtures use it so they never depend on luck."""
+    `source`: `scripted` (the expert with DART noise), `human` (generated from the expert's own motion, `human` =
+    `mimic.source_from_skill(...)`), `mix` (odd seeds human, even seeds scripted). `dart=False` records the
+    scripted expert's clean behaviour (no noise in the executed commands): no recoveries to learn from, but every
+    episode is the expert's own; small test fixtures use it so they never depend on luck."""
     if source not in SOURCES:
         raise ValueError(f"source must be one of {', '.join(SOURCES)}, got {source!r}")
-    if source != "scripted":
-        raise Unsupported(f"--source {source} (demonstrations generated from the expert's own motion) is not "
-                          "available yet", "build from the scripted expert: --source scripted")
+    if source != "scripted" and not (human or {}).get("cycles"):
+        raise ValueError(f"--source {source} needs the expert's demonstrations (tacit_sim.mimic.source_from_skill)")
     if episodes < 2:
         raise ValueError("a dataset needs at least 2 episodes (training holds whole episodes out)")
     t0 = time.time()
@@ -102,7 +121,9 @@ def build(spec: dict, out_dir, episodes: int = 1000, seed: int = 0, workers: int
     (out / "task.json").write_text(json.dumps(spec, indent=1) + "\n")
     seeds = split_seeds(spec, "train", episodes, dataset_seed=seed)
     limit = round(horizon_seconds(spec) / DT)
-    jobs = [(program, s, dart, variation(spec, "train", s), limit) for s in seeds]
+    jobs = [("human", (program, s, human, variation(spec, "train", s), limit))
+            if source == "human" or (source == "mix" and i % 2) else
+            ("scripted", (program, s, dart, variation(spec, "train", s), limit)) for i, s in enumerate(seeds)]
     progress = {"ok": 0}
 
     def on_result(done: int, total: int, ep: dict) -> None:
@@ -114,17 +135,19 @@ def build(spec: dict, out_dir, episodes: int = 1000, seed: int = 0, workers: int
         eps = []
         for j in jobs:
             check(stop)
-            eps.append(collect_episode(*j))
+            eps.append(_episode_job(j))
             on_result(len(eps), len(jobs), eps[-1])
     else:
-        eps = run_pool(_collect_job, jobs, workers, stop=stop, on_result=on_result, initializer=_nice,
+        eps = run_pool(_episode_job, jobs, workers, stop=stop, on_result=on_result, initializer=_nice,
                        initargs=(nice,))
     lengths, success = write_episodes(out, program, layout, seed, seeds, eps)
+    if human:
+        (out / "human_source.json").write_text(json.dumps(human) + "\n")
     task_text = instruction(layout)
     kept = [to_episode(e, task_text) for e, ok in zip(eps, success) if ok]
     lr_root = out / "lerobot"
     if kept:
-        lr.write_v3(lr_root, schema(layout, spec["observation"]["mode"]), kept)
+        lr.write_v3(lr_root, schema(layout, spec["observation"]["mode"], source), kept)
         val = lr.validate(lr_root)
     else:
         val = {"ok": False, "errors": ["no successful episodes to write"], "version": None}
@@ -135,11 +158,19 @@ def build(spec: dict, out_dir, episodes: int = 1000, seed: int = 0, workers: int
         "skill_id": spec.get("skill_id"),
         "task_hash": task_hash(spec),
         "source": source,
-        "dart": bool(dart),
+        "human": None if not human else {
+            "skill_id": human.get("skill_id"), "side": human.get("side"), "cycles": len(human["cycles"]),
+            "by_cycle": [stats.rate(sum(bool(e["success"]) for e in eps if e.get("cycles") and e["cycles"][0] == i),
+                                    sum(1 for e in eps if e.get("cycles") and e["cycles"][0] == i))
+                         for i in range(len(human["cycles"]))]},
+        "dart": bool(dart) and source != "human",          # DART is the scripted expert's noise
         "observation": spec["observation"]["mode"],
         "episodes": int(episodes),
         "kept": k,
         "generator": stats.rate(k, int(episodes)),
+        "by_source": {g: stats.rate(sum(bool(e["success"]) for e in eps if e["generator"] == g),
+                                    sum(1 for e in eps if e["generator"] == g))
+                      for g in ("scripted", "human") if any(e["generator"] == g for e in eps)},
         "frames": kept_frames,
         "frames_all": int(lengths.sum()),
         "robot_hours": round(kept_frames / FPS / 3600, 3),
@@ -197,4 +228,6 @@ def lerobot_episodes(dataset_dir) -> tuple[lr.Schema, list[lr.Episode]]:
         ep = {k: z[k][s:e] for k in ("obs", "qpos", "tcp", "yaw", "objects", "q_cmd", "grip")}
         ep["seed"] = int(sd)
         eps.append(to_episode(ep, task_text))
-    return schema(layout, spec["observation"]["mode"]), eps
+    source = json.loads((d / "manifest.json").read_text()).get("source", "scripted") if (d / "manifest.json").exists() \
+        else "scripted"
+    return schema(layout, spec["observation"]["mode"], source), eps

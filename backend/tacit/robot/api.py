@@ -543,13 +543,26 @@ async def create_dataset(skill_id: str, request: Request):
         if body.get("cameras"):
             return _unsupported("camera datasets land with M2 (software rendering here is slow)",
                                 "build a state-only dataset (no cameras)")
-        if source != "scripted":
-            return _unsupported(f"source {source} (generated from the expert's motion) lands with M3",
-                                "build from the scripted expert: source scripted")
     except ValueError as e:
         return _err(400, "bad_request", str(e))
     spec = stages.get_task(skill_id)
     from tacit_sim.task import task_hash
+
+    human = None
+    if source != "scripted":          # generated from the expert's own motion: their twin must give a source
+        from tacit_sim.mimic import NoSource, source_from_skill
+
+        from ..storage import tracks_path, twin_path
+        twin = read_json(twin_path(skill_id))
+        if not twin or not twin.get("frames"):
+            cmd = render("skill process", skill_id)["command"]
+            return _err(409, "not_ready", f"{skill_id} has no 3D twin, so there is no motion to learn from; run {cmd}",
+                        {"next_step": cmd})
+        try:
+            human = source_from_skill(load_skill(skill_id), read_json(tracks_path(skill_id)), twin, spec["program"])
+        except NoSource as e:
+            return _err(409, "not_ready", f"cannot generate from the expert's motion: {e}",
+                        {"next_step": render("dataset build", skill_id, source="scripted")["command"]})
 
     ds_id, d, _ = runs.create("ds", skill_id, task_hash=task_hash(spec), episodes=episodes, source=source, seed=seed,
                               preset=body.get("preset") or "realistic")
@@ -557,9 +570,11 @@ async def create_dataset(skill_id: str, request: Request):
                                             {"name": "validate", "label": "Validate the LeRobot dataset"}],
                       cli=_job_cli(skill_id, "dataset", body,
                                    render("dataset build", skill_id, preset=body.get("preset"),
-                                          episodes=episodes if episodes != p["episodes"] else None)))
+                                          episodes=episodes if episodes != p["episodes"] else None,
+                                          source=source if source != "scripted" else None)))
     runs.update(d, job_id=job.id)
-    jobs.run(job, lambda j: stages.build_dataset(j, skill_id, ds_id, d, episodes, seed, workers, source), lane=LANE)
+    jobs.run(job, lambda j: stages.build_dataset(j, skill_id, ds_id, d, episodes, seed, workers, source, human),
+             lane=LANE)
     return {"job_id": job.id, "dataset_id": ds_id}
 
 
