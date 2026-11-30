@@ -4,6 +4,7 @@ from __future__ import annotations
 import base64
 import io
 import json
+import os
 import time
 import wave
 import zipfile
@@ -288,3 +289,9 @@ def test_review_regressions(api):
     assert not any(l["id"] == lst["id"] for l in api.get("/api/exchange/listings?include_test=1").json())
     assert api.delete(f"/api/skills/{sid}").json()["ok"] is True
     assert api.get(f"/api/skills/{sid}").status_code == 404
+
+
+def test_health_says_which_tacit_this_is(api):
+    from tacit import __version__, config
+    h = api.get("/api/health").json()
+    assert h == {"ok": True, "version": __version__, "home": str(config.HOME), "recipe": "default", "pid": os.getpid()}
