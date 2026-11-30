@@ -166,7 +166,8 @@ function sse(events: { event: string; data: unknown }[], gapMs = 45): Response {
 const served = (model: string, chip: number | null, ms: number) => [{ model, chip, backend: 'mock' as const, ms }]
 
 const routes: [string, RegExp, Handler][] = [
-  ['GET', /^\/api\/health$/, () => ({ ok: true, version: '0.1.0-mock' })],
+  // CONTRACT 1: what the v2 app answers
+  ['GET', /^\/api\/health$/, () => ({ ok: true, version: '2.0.0b1', home: '/home/tacit/.tacit', recipe: 'default', pid: 41233 })],
   ['GET', /^\/api\/box$/, () => {
     const box = seedBox()
     for (const c of box.chips) for (const m of c.models) {

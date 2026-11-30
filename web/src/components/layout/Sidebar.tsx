@@ -4,6 +4,7 @@ import { AIVideoGen, CircleAdd, ClockCounterClockwise, Gear, OrgUniversity, Quie
 import { Button } from '@tenstorrent/vesper/button'
 import { IconButton } from '@tenstorrent/vesper/icon-button'
 import { TextButton } from '@tenstorrent/vesper/text-button'
+import { ThemeSwitcher } from '@tenstorrent/vesper/theme-switcher'
 import { Tooltip } from '@tenstorrent/vesper/tooltip'
 import { Typography } from '@tenstorrent/vesper/typography'
 import { useSkills } from '@/lib/api/queries'
@@ -212,6 +213,14 @@ export function Sidebar({
         </div>
         {!collapsed && <RecentSkills onNavigate={onNavigate} />}
         <div className="flex flex-1 flex-col justify-end px-vesper-4 pt-vesper-3">
+          {drawer && (
+            <div className="flex items-center justify-between px-vesper-3 pb-vesper-3 sm:hidden">
+              <Typography as="span" variant="label-md" className="text-vesper-text-secondary">
+                Theme
+              </Typography>
+              <ThemeSwitcher size="sm" data-testid="drawer-theme-switcher" />
+            </div>
+          )}
           <SettingsButton collapsed={collapsed} onClick={onOpenSettings} />
           <div className={cn('flex h-16 items-center', collapsed ? 'justify-center' : 'justify-end')}>
             {onToggle && (

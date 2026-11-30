@@ -24,9 +24,14 @@ export interface ApiErrorBody {
 
 // System
 
+/** `GET /api/health` (CONTRACT 1). Cheap: no model probes. */
 export interface Health {
   ok: boolean
   version: string
+  /** TACIT_HOME of the app that answered. */
+  home?: string
+  recipe?: string
+  pid?: number
 }
 
 export interface BoxModel {
