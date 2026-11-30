@@ -1,0 +1,11 @@
+$ /home/jashan/.local/share/tacit-v2/bin/tt tacit skill ingest /home/jashan/tacit-wt/v2-qa/web/public/mock/samples/sort.mp4 --title 'QA v2 ingest 183500' --expert 'QA Expert' --consent --json
+exit 2
+--- stdout
+
+--- stderr
+Usage: tacit skill ingest [OPTIONS] {video}
+Try 'tacit skill ingest -h' for help.
+╭─ Error ──────────────────────────────────────────────────────────────────────╮
+│ No such option: --expert                                                     │
+╰──────────────────────────────────────────────────────────────────────────────╯
+

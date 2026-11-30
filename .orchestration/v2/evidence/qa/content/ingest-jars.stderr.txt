@@ -1,0 +1,40 @@
+Uploading jars.mp4 (4.8 MB) to http://127.0.0.1:18714
+Processing sk_343b37d5
+▸ Decode the video: transcode for the browser, sample at 10 fps
+✓ Decode the video 6.1s: 1280x720, 38.0 s
+▸ Hands, gaze and parts (MediaPipe@cpu, HaMeR@0, Gaze-LLE@0, RF-DETR@0)
+  10 / 380 frames
+  30 / 380 frames
+  60 / 380 frames
+  80 / 380 frames
+  110 / 380 frames
+  130 / 380 frames
+  160 / 380 frames
+  180 / 380 frames
+  210 / 380 frames
+  230 / 380 frames
+  250 / 380 frames
+  270 / 380 frames
+  300 / 380 frames
+  330 / 380 frames
+  360 / 380 frames
+✓ Hands, gaze and parts 38.3s: 380 frames
+▸ Find the steps: carried objects, hand activity and gaze
+✓ Find the steps 0.2s: 6 steps; objects: bottle, cup, potted plant, remote
+▸ Write steps, why and SOP (gpt-oss-20b@2)
+  steps, why notes and robot program written
+✓ Write steps, why and SOP 25.5s: "QA v2 sample jars"
+▸ 3D check (VGGT-1B@0)
+✓ 3D check 5.0s: score 0.95: verified
+▸ 3D twin: body, hands, gaze and parts in the rebuilt scene
+✓ 3D twin 0.7s: 380 frames, 60000 points
+▸ Narration (S2 Pro@1)
+  TTS unavailable: S2 Pro (chip 1) is unavailable:
+✓ Narration 0.0s: 0 of 7 lines now, the rest in the background
+▸ Ready
+✓ Ready 0.0s: 6 steps, verification verified
+Done
+background narration stopped for sk_343b37d5
+Skill sk_343b37d5 is ready: http://127.0.0.1:18714/skills/sk_343b37d5
+   “QA v2 sample jars” · 6 steps · 3D check verified · 0.95
+Next: tt tacit task init sk_343b37d5

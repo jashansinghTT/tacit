@@ -1,0 +1,113 @@
+$ /home/jashan/.local/share/tacit-v2/bin/tt tacit dataset build sk_f4270fb8 --preset quick --json
+exit 0
+--- stdout
+{
+  "id": "ds_ba7a9e22",
+  "skill_id": "sk_f4270fb8",
+  "status": "done",
+  "created_at": "2026-11-30T18:40:34+0000",
+  "task_hash": "2442d249abc5",
+  "episodes": 200,
+  "source": "scripted",
+  "seed": 0,
+  "preset": "quick",
+  "updated_at": "2026-11-30T18:40:35.217Z",
+  "job_id": "job_2904b178",
+  "started_at": "2026-11-30T18:40:16.750Z",
+  "observation": "privileged",
+  "kept": 191,
+  "generator": {
+    "k": 191,
+    "n": 200,
+    "rate": 0.955,
+    "ci": [
+      0.916703,
+      0.976147
+    ]
+  },
+  "frames": 67939,
+  "frames_all": 72799,
+  "robot_hours": 0.629,
+  "episode_length": {
+    "min": 266,
+    "median": 340.0,
+    "max": 540
+  },
+  "seeds": {
+    "first": 1000000,
+    "last": 1000199
+  },
+  "formats": [
+    "npz",
+    "lerobot-v3"
+  ],
+  "lerobot_validated": true,
+  "validation": {
+    "lerobot": {
+      "ok": true,
+      "version": "v3.0",
+      "episodes": 191,
+      "frames": 67939,
+      "errors": []
+    }
+  },
+  "task": {
+    "task_hash": "2442d249abc5",
+    "tasks": [
+      "part -> tray"
+    ],
+    "objects": [
+      "part (box)"
+    ],
+    "bins": [
+      "tray"
+    ],
+    "spawn": {
+      "x": [
+        0.32,
+        0.5
+      ],
+      "y": [
+        -0.24,
+        0.24
+      ]
+    },
+    "observation": "privileged",
+    "splits": {
+      "train": 1000000,
+      "val": {
+        "first_seed": 2000000,
+        "episodes": 50
+      },
+      "test_id": {
+        "first_seed": 3000000,
+        "episodes": 100
+      },
+      "test_ood": {
+        "first_seed": 4000000,
+        "episodes": 100
+      }
+    },
+    "horizon_s": 18.0
+  },
+  "workers": 6,
+  "seconds": 17.9,
+  "git": "1f9cbe36d9ae",
+  "path": "/home/jashan/.cache/tacit-qa/home-18714/data/skills/sk_f4270fb8/robot/datasets/ds_ba7a9e22",
+  "size_bytes": 21328993,
+  "finished_at": "2026-11-30T18:40:35.216Z"
+}
+
+--- stderr
+▸ Generate demonstrations (MuJoCo@cpu): 200 episodes on 6 workers
+  1/200 episodes, 0 kept
+  27/200 episodes, 26 kept
+  46/200 episodes, 43 kept
+  127/200 episodes, 122 kept
+  165/200 episodes, 156 kept
+  200/200 episodes, 191 kept
+✓ Generate demonstrations 17.9s: 191/200 kept
+▸ Validate the LeRobot dataset: LeRobot v3.0 layout
+✓ Validate the LeRobot dataset 0.1s: valid
+Done
+

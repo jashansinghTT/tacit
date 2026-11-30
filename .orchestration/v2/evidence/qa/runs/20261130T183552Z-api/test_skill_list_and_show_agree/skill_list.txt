@@ -1,0 +1,7 @@
+$ /home/jashan/.local/share/tacit-v2/bin/tt tacit skill list --json
+exit 0
+--- stdout
+[]
+
+--- stderr
+

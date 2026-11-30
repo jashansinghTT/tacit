@@ -664,10 +664,10 @@ def test_preview_of_unedited_params_is_the_steps_own_command(api, robot_state): 
 
 def test_preview_renders_edited_params_through_the_grammar(api, robot_state):  # noqa: F811
     sid = api.post("/api/skills", json={"source": "sample", "sample_id": "smp_unit"}).json()["skill_id"]
-    p = {"preset": "quick", "episodes": 200, "source": "scripted", "workers": 12, "seed": 0}
+    p = {"preset": "quick", "episodes": 200, "source": "scripted", "workers": 12, "seed": 0, "cameras": ["wrist"]}
     got = _preview(api, skill_id=sid, key="dataset", params=p).json()
-    assert got["command"] == f"tt tacit dataset build {sid} --preset quick --episodes 200"
-    assert got["unrendered"] == ["workers"] and got["missing"] == []
+    assert got["command"] == f"tt tacit dataset build {sid} --preset quick --episodes 200 --workers 12"
+    assert got["unrendered"] == ["cameras"] and got["missing"] == []   # edited, but no flag in the grammar
     got = _preview(api, skill_id=sid, key="eval", params={"skill_id": sid, "target": "tr_9x", "splits": ["test_id"], "episodes": 100,
                                                           "workers": 6, "baseline": "scripted"}).json()
     assert got["command"] == f"tt tacit eval tr_9x --skill {sid} --split test-id --episodes 100 --baseline scripted"

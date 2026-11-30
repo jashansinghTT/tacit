@@ -336,6 +336,26 @@ stdout holds only the JSON. Exit 0 ok, 1 error.
   <bundle>@<revision>`, only those docker lacks), builds the co-host image and renders
   `$TACIT_HOME/build/cohost-vision/tt_kernel_manifest.json`; a second run with the same inputs does nothing.
 
+### People, consent and the box (CONTRACT 2b)
+- The expert and the trainee are free-text names (personas leave the UI). A name becomes a person
+  `x_<slug>`, so lists and progress show it; skills keep the `expert` object `{id, name, title}` both web
+  UIs read. `POST /api/skills` takes `expert` (a name) and `consent` (truthy) in the multipart form or the
+  JSON body; `PATCH /api/skills/{id}` takes `{"expert": "Name"}`; `POST /api/learn/sessions` takes
+  `{"trainee": "Name"}` (and returns `trainee_id`); `X-Tacit-User` keeps working for old clients.
+- `consent` on a skill: `{"motion_data": bool, "video": bool, "by": name|null, "at": time|null}`, with
+  the v1 keys (`motion`, `raw_video`, `signed_by`, `signed_at`, `gaze`, `voice_text`) mirrored. A new skill
+  has no consent until it is given (at capture, or `PATCH {"consent": {"motion_data": true, "by"?}}`;
+  `by` defaults to the expert). Exporting a person's motion calls `tacit.people.require_consent(skill)`,
+  which answers 409 `consent_required` (`detail.skill_id`, `detail.fix`) when `motion_data` is false.
+  CLI: `tacit skill ingest <video> --expert NAME --consent`, `tacit skill consent <skill> [--by NAME] [--revoke]`.
+- `GET /api/box` adds `host_load: {cpu_pct, ram_pct, ram_gb (total), cpus}` (`host` stays the hostname,
+  DECISIONS 16), `devices: [{index, board_type, temperature_c, power_w, aiclk_mhz, voltage_v, source}]`
+  and, per chip, `served_by: {bundle, container (when its container runs), started_by_tacit}`,
+  `serve_command` (the `tt serve …` for its group), `recipe_group` and `optional`. Devices are read from
+  `/sys/class/tenstorrent` and hwmon only: `tt device status` opens the devices through tt-smi and can
+  block behind a chip another process holds, so the app never calls it. A value the firmware does not
+  report (0, as power and voltage on these p300c cards) is null.
+
 ### Robot v2 (simulation)
 The realistic robot pipeline: task, dataset, train, eval, export, deploy. Every number is
 from simulation (MuJoCo Franka Panda on the CPU). The v1 `/api/robot/...` routes above still work.

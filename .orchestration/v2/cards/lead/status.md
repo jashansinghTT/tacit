@@ -1,22 +1,30 @@
 # Status: lead
 State: running
-Updated: 2026-11-30T18:24:07+00:00
+Updated: 2026-11-30T18:58:33+00:00
 
 ## Works
 - Five workers live in tmux `tacit-v2` (cli, app, robot, ui, qa); supervisor up.
-- Merged: app slices 1-5, TACIT_FAULT, optional groups + preview (77a1fb3, 32dd9a1, 89a3e98, 8c61b69, 84b80f7, a38a649); ui slice 1 (2698528).
-  On main: contract 37, backend 125, sim 37+2; web typecheck, lint, unit 34, build; web/dist rebuilt.
-  app 4-5 was gated on a clean checkout (its worktree had uncommitted work).
-- Chips 0-2 mine (vision, speech, llm answer). Chip 3 (cli): GR00T hangs at the same point on both boots;
-  stray tt-flash exited. Sent cli the lead that the bundle (b721b26, image 2 weeks old) is newer than v1's.
-- Decisions 14-25. 25: edited-param previews from a backend endpoint, not a UI flag map.
-- Release v2.0.0b1 = fc51e7e (on a38a649) verified and forwarded to cli; ui2 worktree ready (v2/ui2 at 2698528).
+- Merged: app slices 1-5, TACIT_FAULT, optional groups + preview; ui slices 1-2 (2: 93ffeeb); robot M1 (f7fd487, docs/API.md
+  conflict resolved keeping both sections; 2f14349 updated the contract test's not-yet list after it).
+  app slice 6 (4d2b4cf, gated on a clean checkout of 3ecdf72).
+  app tacit run + degraded mode + robot flags (37c3ff6).
+  On main: contract 46, backend 170, sim 106 (+6 optional skips); web typecheck, lint, unit 34, build.
+- cli slice 1 reviewed: integration branch 2149 passed (2 accepted env failures), scope and PR.md fine.
+- Release v2.0.0b1 = fc51e7e (on a38a649) verified and forwarded to cli.
+- Hardware: all four chips lent to cli (1 and 3 now, 0 and 2 from 19:00 UTC): H0, the GR00T placement test
+  (DECISIONS 27), then H6 and H10-H17. cli hands every chip back in board.json when done.
+- Decisions 14-28 (26: no tt device status/tt-smi on held chips; 27: GR00T placement test, tt-model #181;
+  28: every run param with a flag is rendered).
+- H0 passed (speech warm boot 3 min 40 s); chip 1 back. env.sh now sets TT_MANIFEST_PATH (local supplement,
+  Tacit fc51e7e) so tt tacit works for every session; checked with tt tacit status --help.
 
 ## Next
-- cli: GR00T on the v1-era revision (one try) or chip 3 left free; then lend chip 1 for H0.
+- GR00T placement outcome: if layout changes, app updates default.toml + release before the H-steps.
+- Take every chip back after cli's window; record H-step results in STATUS (Done means 1).
+- Routed qa's real-model findings: Done 3 content (app, priority), logs/traceback (app), onnx deploy
+  (app extra + robot fallback), clipped command (ui).
+- Reviews: app (content fixes, release), ui (pages), robot M2, qa merges.
 - Enable ui2 when a worker slot frees (cap 5).
-- app: GRAMMAR-vs-CLI contract test, slice 6.
-- Reviews as cards go to review: robot M1, ui fixes and pages.
 
 ## Blockers
 None.
@@ -24,5 +32,5 @@ None.
 ## For the lead
 
 ## Needs the user
-- Upstream reports (tt-cli test that updates firmware; gpt-oss bundle healthcheck port); no push before the
+- Upstream reports (tt-cli firmware-updating test; gpt-oss bundle healthcheck port); no push before the
   Phase 4 history cleanup (DECISIONS 24). In STATUS "Needs you".

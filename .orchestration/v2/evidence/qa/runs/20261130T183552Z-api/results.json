@@ -1,0 +1,638 @@
+{
+  "run_id": "20261130T183552Z-api",
+  "kind": "api-v2",
+  "base": "http://127.0.0.1:18714",
+  "strict": false,
+  "preset": "quick",
+  "started": "2026-11-30T18:35:52+00:00",
+  "finished": "2026-11-30T18:43:46+00:00",
+  "git": "1f9cbe3",
+  "exit": 1,
+  "tests": [
+    {
+      "test": "test_done3_skill.py::test_cli_ingest_makes_a_ready_skill",
+      "done": 3,
+      "outcome": "passed",
+      "seconds": 0.0,
+      "reason": null,
+      "timings": [
+        {
+          "step": "tt tacit skill ingest",
+          "s": 108.1,
+          "limit_s": 900,
+          "slow": false
+        }
+      ],
+      "notes": [
+        "ingested sk_f4270fb8 through `tt tacit` in 108 s"
+      ],
+      "flags": [],
+      "offline": false,
+      "evidence": "/home/jashan/tacit/.orchestration/v2/evidence/qa/runs/20261130T183552Z-api/test_cli_ingest_makes_a_ready_skill"
+    },
+    {
+      "test": "test_done3_skill.py::test_ingest_records_expert_and_consent",
+      "done": 3,
+      "outcome": "skipped",
+      "seconds": 0.0,
+      "reason": "Skipped: not landed: `skill ingest --expert` (CONTRACT 4 grammar)",
+      "timings": [],
+      "notes": [],
+      "flags": [],
+      "offline": false,
+      "evidence": null
+    },
+    {
+      "test": "test_done3_skill.py::test_skill_list_and_show_agree",
+      "done": 3,
+      "outcome": "failed",
+      "seconds": 0.8,
+      "reason": "AssertionError: the new skill is listed: []\nassert 'sk_f4270fb8' in []\n +  where 'sk_f4270fb8' = <conftest.Ingested object at 0x7159e18f1790>.skill_id",
+      "timings": [],
+      "notes": [],
+      "flags": [],
+      "offline": false,
+      "evidence": "/home/jashan/tacit/.orchestration/v2/evidence/qa/runs/20261130T183552Z-api/test_skill_list_and_show_agree"
+    },
+    {
+      "test": "test_done3_skill.py::test_ingest_prints_the_next_step",
+      "done": 3,
+      "outcome": "passed",
+      "seconds": 0.0,
+      "reason": null,
+      "timings": [],
+      "notes": [],
+      "flags": [],
+      "offline": false,
+      "evidence": null
+    },
+    {
+      "test": "test_done3_skill.py::test_narration_is_speech_that_says_the_text",
+      "done": 3,
+      "outcome": "passed",
+      "seconds": 19.27,
+      "reason": null,
+      "timings": [],
+      "notes": [],
+      "flags": [],
+      "offline": false,
+      "evidence": "/home/jashan/tacit/.orchestration/v2/evidence/qa/runs/20261130T183552Z-api/test_narration_is_speech_that_says_the_text"
+    },
+    {
+      "test": "test_done3_skill.py::test_s2pro_speech_round_trips_through_whisper[short]",
+      "done": 3,
+      "outcome": "passed",
+      "seconds": 6.84,
+      "reason": null,
+      "timings": [],
+      "notes": [],
+      "flags": [],
+      "offline": false,
+      "evidence": "/home/jashan/tacit/.orchestration/v2/evidence/qa/runs/20261130T183552Z-api/test_s2pro_speech_round_trips_through_whisper[short]"
+    },
+    {
+      "test": "test_done3_skill.py::test_s2pro_speech_round_trips_through_whisper[medium]",
+      "done": 3,
+      "outcome": "passed",
+      "seconds": 44.95,
+      "reason": null,
+      "timings": [],
+      "notes": [],
+      "flags": [
+        "slow: S2 Pro took 17.72 s for 5.85 s of speech"
+      ],
+      "offline": false,
+      "evidence": "/home/jashan/tacit/.orchestration/v2/evidence/qa/runs/20261130T183552Z-api/test_s2pro_speech_round_trips_through_whisper[medium]"
+    },
+    {
+      "test": "test_done3_skill.py::test_s2pro_speech_round_trips_through_whisper[long]",
+      "done": 3,
+      "outcome": "failed",
+      "seconds": 64.76,
+      "reason": "AssertionError: tts: 503 {\"error\":{\"code\":\"model_unavailable\",\"message\":\"S2 Pro (chip 1) is unavailable: \",\"detail\":{\"model\":\"S2 Pro\",\"chip\":1}}}\nassert 503 == 200\n +  where 503 = <Response [503 Service Unavailable]>.status_code",
+      "timings": [],
+      "notes": [],
+      "flags": [],
+      "offline": false,
+      "evidence": null
+    },
+    {
+      "test": "test_done4_robot.py::test_task_check_from_cli_matches_the_step_command",
+      "done": 4,
+      "outcome": "failed",
+      "seconds": 9.98,
+      "reason": "KeyError: 'test_ood'",
+      "timings": [],
+      "notes": [],
+      "flags": [],
+      "offline": false,
+      "evidence": "/home/jashan/tacit/.orchestration/v2/evidence/qa/runs/20261130T183552Z-api/test_task_check_from_cli_matches_the_step_command"
+    },
+    {
+      "test": "test_done4_robot.py::test_ui_path_and_cli_path_record_the_same_command",
+      "done": 4,
+      "outcome": "passed",
+      "seconds": 8.12,
+      "reason": null,
+      "timings": [],
+      "notes": [],
+      "flags": [],
+      "offline": false,
+      "evidence": "/home/jashan/tacit/.orchestration/v2/evidence/qa/runs/20261130T183552Z-api/test_ui_path_and_cli_path_record_the_same_command"
+    },
+    {
+      "test": "test_done4_robot.py::test_dataset_build",
+      "done": 4,
+      "outcome": "passed",
+      "seconds": 19.46,
+      "reason": null,
+      "timings": [
+        {
+          "step": "dataset build",
+          "s": 19.452,
+          "limit_s": 600,
+          "slow": false
+        }
+      ],
+      "notes": [],
+      "flags": [],
+      "offline": false,
+      "evidence": "/home/jashan/tacit/.orchestration/v2/evidence/qa/runs/20261130T183552Z-api/test_dataset_build"
+    },
+    {
+      "test": "test_done4_robot.py::test_train",
+      "done": 4,
+      "outcome": "passed",
+      "seconds": 153.31,
+      "reason": null,
+      "timings": [
+        {
+          "step": "train",
+          "s": 153.301,
+          "limit_s": 900,
+          "slow": false
+        }
+      ],
+      "notes": [],
+      "flags": [],
+      "offline": false,
+      "evidence": "/home/jashan/tacit/.orchestration/v2/evidence/qa/runs/20261130T183552Z-api/test_train"
+    },
+    {
+      "test": "test_done4_robot.py::test_eval_policy_with_intervals_paired_against_scripted",
+      "done": 4,
+      "outcome": "failed",
+      "seconds": 0.43,
+      "reason": "AssertionError: tt tacit eval tr_fecc4a45 --skill sk_f4270fb8 --split test-id,test-ood --episodes 20 --baseline scripted --json: exit 1\nstdout: \nstderr: this task has no held-out (test_ood) variation yet; evaluate test_id",
+      "timings": [
+        {
+          "step": "eval",
+          "s": 0.429,
+          "limit_s": 600,
+          "slow": false
+        }
+      ],
+      "notes": [],
+      "flags": [],
+      "offline": false,
+      "evidence": "/home/jashan/tacit/.orchestration/v2/evidence/qa/runs/20261130T183552Z-api/test_eval_policy_with_intervals_paired_against_scripted"
+    },
+    {
+      "test": "test_done4_robot.py::test_gr00t_baseline_is_reported_honestly",
+      "done": 4,
+      "outcome": "passed",
+      "seconds": 0.46,
+      "reason": null,
+      "timings": [],
+      "notes": [
+        "GR00T eval unsupported here (exit 7): Unsupported: gr00t evaluation through v2 lands with M3\n→ Next: evaluate a trained run or scripted; GR00T and replay still run from the v1 Robot Lab"
+      ],
+      "flags": [],
+      "offline": false,
+      "evidence": "/home/jashan/tacit/.orchestration/v2/evidence/qa/runs/20261130T183552Z-api/test_gr00t_baseline_is_reported_honestly"
+    },
+    {
+      "test": "test_done4_robot.py::test_export_refuses_without_consent",
+      "done": 4,
+      "outcome": "skipped",
+      "seconds": 0.0,
+      "reason": "Skipped: not landed: skill consent {motion_data, video, by, at} (CONTRACT 2b)",
+      "timings": [],
+      "notes": [],
+      "flags": [],
+      "offline": false,
+      "evidence": null
+    },
+    {
+      "test": "test_done4_robot.py::test_export_lerobot_v3_validated",
+      "done": 4,
+      "outcome": "failed",
+      "seconds": 9.97,
+      "reason": "AssertionError: data/chunk-000/file-000.parquet\nassert (471208 == 10668480)\n +  where 471208 = len(b'PAR1\\x15\\x04\\x15\\xf0\\x17\\x15\\x92\\x0cL\\x15\\xfe\\x02\\x15\\x00\\x12\\x00\\x00\\xf8\\x0b\\x00\\x00\\r\\x01\\x00\\x01\\r\\x08\\x00\\x02\\r\\x08\\x00\\x03\\r\\x08\\x00\\x04\\r\\x08\\x00\\x05\\r\\x08\\x00\\x06\\r\\x08\\x00\\x07\\r\\x08\\x00\\x08\\r\\x08\\x00\\t\\r\\x08\\x00\\n\\r\\x08\\x00\\x0b\\r\\x08\\x00\\x0c\\r\\x08\\x00\\r\\r\\x08\\x00\\x0e\\r\\x08\\x00\\x0f\\r\\x08\\x00\\x10\\r\\x08\\x00\\x11\\r\\x08\\x00\\x12\\r\\x08\\x00\\x13\\r\\x08\\x00\\x14\\r\\x08\\x00\\x15\\r\\x08\\x00\\x16\\r\\x08\\x00\\x17\\r\\x08\\x00\\x18\\r\\x08\\x00\\x19\\r\\x08\\x00\\x1a\\r\\x08\\x00\\x1b\\r\\x08\\x00\\x1c\\r\\x08\\x00\\x1d\\r\\x08\\x00\\x1e\\r\\x08\\x00\\x1f\\r\\x08\\x00 \\r\\x08\\x00!\\r\\x08\\x00\"\\r\\x08\\x00#\\r\\x08\\x00$\\r\\x08\\x00%\\r\\x08\\x00&\\r\\x08\\x00\\'\\r\\x08\\x00(\\r\\x08\\x00)\\r\\x08\\x00*\\r\\x08\\x00+\\r\\x08\\x00,\\r\\x08\\x00-\\r\\x08\\x00.\\r\\x08\\x00/\\r\\x08\\x000\\r\\x08\\x001\\r\\x08\\x002\\r\\x08\\x003\\r\\x08\\x004\\r\\x08\\x005\\r\\x08\\x006\\r\\x08\\x007\\r\\x08\\x008\\r\\x08\\x009\\r\\x08\\x00:\\r\\x08\\x00;\\r\\x08\\x00<\\r\\x08\\x00=\\r\\x08\\x00>\\r\\x08\\x00?\\r\\x08\\x00@\\r\\x08\\x00A\\r\\x08\\x00B\\r\\x08\\x00C\\r\\x08\\x00D\\r\\x08\\x00E\\r\\x08\\x00F\\r\\x08\\x00G\\r\\x08\\x00H\\r\\x08\\x00I\\r\\x08\\x00J\\r\\x08\\x00K\\r\\x08\\x00L\\r\\x08\\x00M\\r\\x08\\x00N\\r\\x08\\x00O\\r\\x08\\x00P\\r\\x08\\x00Q\\r\\x08\\x00R\\r\\x08\\x00S\\r\\x08\\x00T\\r\\x08\\x00U\\r\\x08\\x00V\\r\\x08\\x00W\\r\\x08\\x00X\\r\\x08\\x00Y\\r\\x08\\x00Z\\r\\x08\\x00[\\r\\x08\\x00\\\\\\r\\x08\\x00...QAAAGVwaXNvZGVfaW5kZXgAAAAIAAwACAAHAAgAAAAAAAABQAAAAAAAAAA=\\x00\\x18 parquet-cpp-arrow version 26.0.1\\x19\\xfcY\\x1c\\x00\\x00\\x1c\\x00\\x00\\x1c\\x00\\x00\\x1c\\x00\\x00\\x1c\\x00\\x00\\x1c\\x00\\x00\\x1c\\x00\\x00\\x1c\\x00\\x00\\x1c\\x00\\x00\\x1c\\x00\\x00\\x1c\\x00\\x00\\x1c\\x00\\x00\\x1c\\x00\\x00\\x1c\\x00\\x00\\x1c\\x00\\x00\\x1c\\x00\\x00\\x1c\\x00\\x00\\x1c\\x00\\x00\\x1c\\x00\\x00\\x1c\\x00\\x00\\x1c\\x00\\x00\\x1c\\x00\\x00\\x1c\\x00\\x00\\x1c\\x00\\x00\\x1c\\x00\\x00\\x1c\\x00\\x00\\x1c\\x00\\x00\\x1c\\x00\\x00\\x1c\\x00\\x00\\x1c\\x00\\x00\\x1c\\x00\\x00\\x1c\\x00\\x00\\x1c\\x00\\x00\\x1c\\x00\\x00\\x1c\\x00\\x00\\x1c\\x00\\x00\\x1c\\x00\\x00\\x1c\\x00\\x00\\x1c\\x00\\x00\\x1c\\x00\\x00\\x1c\\x00\\x00\\x1c\\x00\\x00\\x1c\\x00\\x00\\x1c\\x00\\x00\\x1c\\x00\\x00\\x1c\\x00\\x00\\x1c\\x00\\x00\\x1c\\x00\\x00\\x1c\\x00\\x00\\x1",
+      "timings": [],
+      "notes": [],
+      "flags": [],
+      "offline": false,
+      "evidence": "/home/jashan/tacit/.orchestration/v2/evidence/qa/runs/20261130T183552Z-api/test_export_lerobot_v3_validated"
+    },
+    {
+      "test": "test_done4_robot.py::test_export_mcap_reads_back",
+      "done": 4,
+      "outcome": "failed",
+      "seconds": 0.35,
+      "reason": "AssertionError: tt tacit export ds_ba7a9e22 --format mcap --json: exit 7\nstdout: \nstderr: Unsupported: --format mcap is not available yet (M2 (ROS 2 MCAP))\n→ Next: export lerobot (v3.0), lerobot-v21 or npz",
+      "timings": [],
+      "notes": [],
+      "flags": [],
+      "offline": false,
+      "evidence": "/home/jashan/tacit/.orchestration/v2/evidence/qa/runs/20261130T183552Z-api/test_export_mcap_reads_back"
+    },
+    {
+      "test": "test_done4_robot.py::test_deploy_parity_then_soak",
+      "done": 4,
+      "outcome": "failed",
+      "seconds": 1.91,
+      "reason": "AssertionError: tt tacit deploy tr_fecc4a45 --json: exit 1\nstdout: \nstderr: bot/logs/dp_5492c9d3.log\nTraceback (most recent call last):\n  File \"/home/jashan/tacit-wt/v2-qa/backend/tacit/jobs.py\", line 342, in go\n    res = await fn(job)\n          ^^^^^^^^^^^^^\n  File \"/home/jashan/tacit-wt/v2-qa/backend/tacit/robot/stages.py\", line 297, in deploy_run\n    st = await in_thread(job, DEP.start, run_id, port, log=job.log)\n         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/jashan/tacit-wt/v2-qa/backend/tacit/robot/stages.py\", line 42, in in_thread\n    return await asyncio.shield(fut)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/jashan/.local/share/uv/python/cpython-3.12.14-linux-x86_64-gnu/lib/python3.12/concurrent/futures/thread.py\", line 59, in run\n    result = self.fn(*self.args, **self.kwargs)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/jashan/tacit-wt/v2-qa/backend/tacit/robot/stages.py\", line 40, in <lambda>\n    fut = asyncio.get_running_loop().run_in_executor(_SIM_POOL, lambda: ctx.run(fn, *args, **kwargs))\n                                                                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/jashan/tacit-wt/v2-qa/backend/tacit/robot/deploy.py\", line 102, in start\n    raise RuntimeError(f\"the policy server exited with code {proc.returncode}; see {log_file}\")\nRuntimeError: the policy server exited with code 1; see /home/jashan/.cache/tacit-qa/home-18714/data/robot/logs/dp_5492c9d3.log\n✗ the policy server exited with code 1; see /home/jashan/.cache/tacit-qa/home-18714/data/robot/logs/dp_5492c9d3.log\nthe policy server exited with code 1; see /home/jashan/.cache/tacit-qa/home-18714/data/robot/logs/dp_5492c9d3.log\n  RuntimeError: the policy server exited with code 1; see /home/jashan/.cache/tacit-qa/home-18714/data/robot/logs/dp_5492c9d3.log (deploy.py:102 in start)\n  The job stopped at “Start the policy server and check it”.\n→ tt tacit deploy tr_fecc4a45\n→ tt tacit logs job_b95e91f1\n→ Ful",
+      "timings": [],
+      "notes": [],
+      "flags": [],
+      "offline": false,
+      "evidence": "/home/jashan/tacit/.orchestration/v2/evidence/qa/runs/20261130T183552Z-api/test_deploy_parity_then_soak"
+    },
+    {
+      "test": "test_done4_robot.py::test_live_log_reaches_websocket_and_cli",
+      "done": 5,
+      "outcome": "failed",
+      "seconds": 5.06,
+      "reason": "AssertionError: `logs --follow` printed line 1 ('▸ Scripted expert per split (MuJoCo@cpu): scripted expert, 20 episodes per split') in order\nassert -1 >= 0",
+      "timings": [],
+      "notes": [],
+      "flags": [],
+      "offline": false,
+      "evidence": "/home/jashan/tacit/.orchestration/v2/evidence/qa/runs/20261130T183552Z-api/test_live_log_reaches_websocket_and_cli"
+    },
+    {
+      "test": "test_done4_robot.py::test_cancel_from_cli_keeps_the_log",
+      "done": 5,
+      "outcome": "passed",
+      "seconds": 4.53,
+      "reason": null,
+      "timings": [],
+      "notes": [
+        "states seen after cancel: ['cancelled', 'cancelling']"
+      ],
+      "flags": [],
+      "offline": false,
+      "evidence": "/home/jashan/tacit/.orchestration/v2/evidence/qa/runs/20261130T183552Z-api/test_cancel_from_cli_keeps_the_log"
+    },
+    {
+      "test": "test_jobs.py::test_process_job_streams_cancels_and_keeps_its_log",
+      "done": 5,
+      "outcome": "passed",
+      "seconds": 3.2,
+      "reason": null,
+      "timings": [],
+      "notes": [],
+      "flags": [],
+      "offline": false,
+      "evidence": "/home/jashan/tacit/.orchestration/v2/evidence/qa/runs/20261130T183552Z-api/test_process_job_streams_cancels_and_keeps_its_log"
+    },
+    {
+      "test": "test_jobs.py::test_every_shown_command_can_be_run",
+      "done": 5,
+      "outcome": "passed",
+      "seconds": 2.57,
+      "reason": null,
+      "timings": [],
+      "notes": [],
+      "flags": [],
+      "offline": false,
+      "evidence": "/home/jashan/tacit/.orchestration/v2/evidence/qa/runs/20261130T183552Z-api/test_every_shown_command_can_be_run"
+    },
+    {
+      "test": "test_contract.py::test_health_has_identity",
+      "done": null,
+      "outcome": "passed",
+      "seconds": 0.0,
+      "reason": null,
+      "timings": [],
+      "notes": [],
+      "flags": [],
+      "offline": false,
+      "evidence": "/home/jashan/tacit/.orchestration/v2/evidence/qa/runs/20261130T183552Z-api/test_health_has_identity"
+    },
+    {
+      "test": "test_contract.py::test_box_pipeline_has_setup_and_one_serve_step_per_group",
+      "done": null,
+      "outcome": "passed",
+      "seconds": 0.0,
+      "reason": null,
+      "timings": [],
+      "notes": [],
+      "flags": [],
+      "offline": false,
+      "evidence": "/home/jashan/tacit/.orchestration/v2/evidence/qa/runs/20261130T183552Z-api/test_box_pipeline_has_setup_and_one_serve_step_per_group"
+    },
+    {
+      "test": "test_contract.py::test_skill_pipeline_steps_in_order",
+      "done": null,
+      "outcome": "passed",
+      "seconds": 0.01,
+      "reason": null,
+      "timings": [],
+      "notes": [],
+      "flags": [],
+      "offline": false,
+      "evidence": "/home/jashan/tacit/.orchestration/v2/evidence/qa/runs/20261130T183552Z-api/test_skill_pipeline_steps_in_order"
+    },
+    {
+      "test": "test_contract.py::test_jobs_list_filters_and_is_newest_first",
+      "done": null,
+      "outcome": "passed",
+      "seconds": 0.03,
+      "reason": null,
+      "timings": [],
+      "notes": [],
+      "flags": [],
+      "offline": false,
+      "evidence": "/home/jashan/tacit/.orchestration/v2/evidence/qa/runs/20261130T183552Z-api/test_jobs_list_filters_and_is_newest_first"
+    },
+    {
+      "test": "test_contract.py::test_unknown_job_is_a_contract_404",
+      "done": null,
+      "outcome": "passed",
+      "seconds": 0.01,
+      "reason": null,
+      "timings": [],
+      "notes": [],
+      "flags": [],
+      "offline": false,
+      "evidence": null
+    },
+    {
+      "test": "test_contract.py::test_box_reports_devices_host_and_who_serves",
+      "done": null,
+      "outcome": "skipped",
+      "seconds": 0.12,
+      "reason": "Skipped: not landed: /api/box devices and host_load telemetry (CONTRACT 2b, DECISIONS 16)",
+      "timings": [],
+      "notes": [],
+      "flags": [],
+      "offline": false,
+      "evidence": "/home/jashan/tacit/.orchestration/v2/evidence/qa/runs/20261130T183552Z-api/test_box_reports_devices_host_and_who_serves"
+    },
+    {
+      "test": "test_contract.py::test_every_forwarded_verb_exists[status]",
+      "done": null,
+      "outcome": "passed",
+      "seconds": 0.44,
+      "reason": null,
+      "timings": [],
+      "notes": [],
+      "flags": [],
+      "offline": false,
+      "evidence": null
+    },
+    {
+      "test": "test_contract.py::test_every_forwarded_verb_exists[run]",
+      "done": null,
+      "outcome": "skipped",
+      "seconds": 0.59,
+      "reason": "Skipped: not landed: `tt tacit run` (No such command 'run'.)",
+      "timings": [],
+      "notes": [],
+      "flags": [],
+      "offline": false,
+      "evidence": null
+    },
+    {
+      "test": "test_contract.py::test_every_forwarded_verb_exists[skill]",
+      "done": null,
+      "outcome": "passed",
+      "seconds": 0.67,
+      "reason": null,
+      "timings": [],
+      "notes": [],
+      "flags": [],
+      "offline": false,
+      "evidence": null
+    },
+    {
+      "test": "test_contract.py::test_every_forwarded_verb_exists[task]",
+      "done": null,
+      "outcome": "passed",
+      "seconds": 0.53,
+      "reason": null,
+      "timings": [],
+      "notes": [],
+      "flags": [],
+      "offline": false,
+      "evidence": null
+    },
+    {
+      "test": "test_contract.py::test_every_forwarded_verb_exists[dataset]",
+      "done": null,
+      "outcome": "passed",
+      "seconds": 0.54,
+      "reason": null,
+      "timings": [],
+      "notes": [],
+      "flags": [],
+      "offline": false,
+      "evidence": null
+    },
+    {
+      "test": "test_contract.py::test_every_forwarded_verb_exists[train]",
+      "done": null,
+      "outcome": "passed",
+      "seconds": 0.55,
+      "reason": null,
+      "timings": [],
+      "notes": [],
+      "flags": [],
+      "offline": false,
+      "evidence": null
+    },
+    {
+      "test": "test_contract.py::test_every_forwarded_verb_exists[eval]",
+      "done": null,
+      "outcome": "passed",
+      "seconds": 0.51,
+      "reason": null,
+      "timings": [],
+      "notes": [],
+      "flags": [],
+      "offline": false,
+      "evidence": null
+    },
+    {
+      "test": "test_contract.py::test_every_forwarded_verb_exists[export]",
+      "done": null,
+      "outcome": "passed",
+      "seconds": 0.46,
+      "reason": null,
+      "timings": [],
+      "notes": [],
+      "flags": [],
+      "offline": false,
+      "evidence": null
+    },
+    {
+      "test": "test_contract.py::test_every_forwarded_verb_exists[deploy]",
+      "done": null,
+      "outcome": "passed",
+      "seconds": 0.53,
+      "reason": null,
+      "timings": [],
+      "notes": [],
+      "flags": [],
+      "offline": false,
+      "evidence": null
+    },
+    {
+      "test": "test_contract.py::test_every_forwarded_verb_exists[sim]",
+      "done": null,
+      "outcome": "passed",
+      "seconds": 0.41,
+      "reason": null,
+      "timings": [],
+      "notes": [],
+      "flags": [],
+      "offline": false,
+      "evidence": null
+    },
+    {
+      "test": "test_contract.py::test_every_forwarded_verb_exists[jobs]",
+      "done": null,
+      "outcome": "passed",
+      "seconds": 0.33,
+      "reason": null,
+      "timings": [],
+      "notes": [],
+      "flags": [],
+      "offline": false,
+      "evidence": null
+    },
+    {
+      "test": "test_contract.py::test_every_forwarded_verb_exists[logs]",
+      "done": null,
+      "outcome": "passed",
+      "seconds": 0.37,
+      "reason": null,
+      "timings": [],
+      "notes": [],
+      "flags": [],
+      "offline": false,
+      "evidence": null
+    },
+    {
+      "test": "test_contract.py::test_every_forwarded_verb_exists[cancel]",
+      "done": null,
+      "outcome": "passed",
+      "seconds": 0.39,
+      "reason": null,
+      "timings": [],
+      "notes": [],
+      "flags": [],
+      "offline": false,
+      "evidence": null
+    },
+    {
+      "test": "test_contract.py::test_every_forwarded_verb_exists[lesson]",
+      "done": null,
+      "outcome": "passed",
+      "seconds": 0.33,
+      "reason": null,
+      "timings": [],
+      "notes": [],
+      "flags": [],
+      "offline": false,
+      "evidence": null
+    },
+    {
+      "test": "test_contract.py::test_every_forwarded_verb_exists[audit]",
+      "done": null,
+      "outcome": "passed",
+      "seconds": 0.37,
+      "reason": null,
+      "timings": [],
+      "notes": [],
+      "flags": [],
+      "offline": false,
+      "evidence": null
+    },
+    {
+      "test": "test_contract.py::test_every_forwarded_verb_exists[open]",
+      "done": null,
+      "outcome": "passed",
+      "seconds": 0.35,
+      "reason": null,
+      "timings": [],
+      "notes": [],
+      "flags": [],
+      "offline": false,
+      "evidence": null
+    },
+    {
+      "test": "test_contract.py::test_every_forwarded_verb_exists[setup]",
+      "done": null,
+      "outcome": "passed",
+      "seconds": 0.33,
+      "reason": null,
+      "timings": [],
+      "notes": [],
+      "flags": [],
+      "offline": false,
+      "evidence": null
+    },
+    {
+      "test": "test_contract.py::test_usage_error_exits_2",
+      "done": null,
+      "outcome": "passed",
+      "seconds": 0.32,
+      "reason": null,
+      "timings": [],
+      "notes": [],
+      "flags": [],
+      "offline": false,
+      "evidence": null
+    },
+    {
+      "test": "test_contract.py::test_app_down_says_how_to_start_it",
+      "done": null,
+      "outcome": "passed",
+      "seconds": 0.36,
+      "reason": null,
+      "timings": [],
+      "notes": [],
+      "flags": [],
+      "offline": false,
+      "evidence": "/home/jashan/tacit/.orchestration/v2/evidence/qa/runs/20261130T183552Z-api/test_app_down_says_how_to_start_it"
+    },
+    {
+      "test": "test_contract.py::test_json_output_is_only_json",
+      "done": null,
+      "outcome": "passed",
+      "seconds": 0.77,
+      "reason": null,
+      "timings": [],
+      "notes": [],
+      "flags": [],
+      "offline": false,
+      "evidence": "/home/jashan/tacit/.orchestration/v2/evidence/qa/runs/20261130T183552Z-api/test_json_output_is_only_json"
+    },
+    {
+      "test": "test_contract.py::test_every_failed_job_carries_a_failure_card",
+      "done": null,
+      "outcome": "passed",
+      "seconds": 0.01,
+      "reason": null,
+      "timings": [],
+      "notes": [],
+      "flags": [],
+      "offline": false,
+      "evidence": "/home/jashan/tacit/.orchestration/v2/evidence/qa/runs/20261130T183552Z-api/test_every_failed_job_carries_a_failure_card"
+    }
+  ],
+  "cleanup": []
+}

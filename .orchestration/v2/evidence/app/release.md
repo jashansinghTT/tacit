@@ -81,3 +81,19 @@ commands: serve setup recipes status up down open vision jobs logs cancel skill 
 ```
 
 **Current release: v2.0.0b1 = `fc51e7e46455d2478960f189da12fbbaeae05bfb`** (main a38a649 + web/dist; ui slice 1, setup, the app verbs, optional groups, pipeline preview). Supersedes 04c9a97.
+
+## Release with tacit run (2026-11-30T18:58:41Z)
+```
+$ deploy/release.sh --ref 37c3ff6 --force
+ ✓ base 37c3ff6 37c3ff6, version 2.0.0b1, tag v2.0.0b1
+ ✓ web UI built with Node v24.22.3 (9.4M)
+ ✓ release commit bde41724264e4cb08714a13b7c14a7419c35d730
+ ✓ wheel tacit-2.0.0b1-py3-none-any.whl builds from it with the UI inside
+ ✓ tag v2.0.0b1 -> bde4172 (local; never pushed)
+bde41724264e4cb08714a13b7c14a7419c35d730
+$ uv tool install "tacit @ git+file:///home/jashan/tacit@bde41724264e4cb08714a13b7c14a7419c35d730"; tacit --version
+tacit 2.0.0b1 (bde4172)
+commands: serve setup recipes status up down open vision run skill audit lesson jobs logs cancel train eval export deploy task dataset sim
+```
+
+**Current release: v2.0.0b1 = `bde41724264e4cb08714a13b7c14a7419c35d730`** (main 37c3ff6 + web/dist: tacit run, the robot verbs, degraded mode). Supersedes fc51e7e.

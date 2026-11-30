@@ -1,0 +1,74 @@
+[
+  {
+    "key": "intro",
+    "text": "QA v2 ingest 183552. Align hands on the workbench to prepare for subsequent tasks, ensuring a stable starting position.",
+    "seconds": 10.89,
+    "words": 19,
+    "words_per_s": 1.74,
+    "rms_dbfs": -19.0,
+    "whisper": "QAV2 ingest 18 frulsi-fri-fine-fri-busid. Align hands on the workbench to prepare for subsequent tasks, ensuring a stable starting position.",
+    "similarity": 0.88,
+    "served_by": [
+      {
+        "model": "Whisper large-v3",
+        "chip": 1,
+        "backend": "tt",
+        "ms": 1031.8
+      }
+    ]
+  },
+  {
+    "key": "st1",
+    "text": "Step 1. Move left hand. Move left hand to the middle of the bench",
+    "seconds": 5.23,
+    "words": 14,
+    "words_per_s": 2.68,
+    "rms_dbfs": -15.8,
+    "whisper": "Step 1. Move left hand. Move left hand to the middle of the bench.",
+    "similarity": 1.0,
+    "served_by": [
+      {
+        "model": "Whisper large-v3",
+        "chip": 1,
+        "backend": "tt",
+        "ms": 492.7
+      }
+    ]
+  },
+  {
+    "key": "st2",
+    "text": "Step 2. Move right hand. Move right hand to the middle of the bench",
+    "seconds": 5.74,
+    "words": 14,
+    "words_per_s": 2.44,
+    "rms_dbfs": -16.3,
+    "whisper": "Step 2. Move right hand. Move right hand to the middle of the bench.",
+    "similarity": 1.0,
+    "served_by": [
+      {
+        "model": "Whisper large-v3",
+        "chip": 1,
+        "backend": "tt",
+        "ms": 498.7
+      }
+    ]
+  },
+  {
+    "key": "st3",
+    "text": "Step 3. Move right hand. Move right hand to the middle of the bench",
+    "seconds": 5.6,
+    "words": 14,
+    "words_per_s": 2.5,
+    "rms_dbfs": -16.2,
+    "whisper": "Step 3. Move right hand. Move right hand to the middle of the bench.",
+    "similarity": 1.0,
+    "served_by": [
+      {
+        "model": "Whisper large-v3",
+        "chip": 1,
+        "backend": "tt",
+        "ms": 498.5
+      }
+    ]
+  }
+]

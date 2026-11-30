@@ -7,23 +7,24 @@ import { Tag } from '@tenstorrent/vesper/tag'
 import { ThemeSwitcher } from '@tenstorrent/vesper/theme-switcher'
 import { Typography } from '@tenstorrent/vesper/typography'
 import { MOCK } from '@/lib/api/client'
-import { GROUP_STATE_LABEL, groupName, groupState, summarizeBox, useBoxStatus, type BoxHealth } from '@/lib/box'
+import { groupName, groupStateText, serveFor, summarizeBox, useBoxStatus, type BoxHealth } from '@/lib/box'
+import { usePipeline } from '@/lib/jobs'
 import { routeTitle } from '@/lib/routes'
 import { MONO_STATUS } from '@/components/step/status'
 import { usePageTitle } from './title'
 
-const HEALTH_DOT: Record<BoxHealth, StatusIndicatorState> = { ok: 'ready', partial: 'progress', offline: 'error', loading: 'queued' }
+const HEALTH_DOT: Record<BoxHealth, StatusIndicatorState> = { ok: 'ready', degraded: 'progress', partial: 'progress', offline: 'error', loading: 'queued' }
 
 /** The header's one control (Open WebUI's model-selector slot): how many models answer, and where. */
 function BoxMenu() {
   const navigate = useNavigate()
   const box = useBoxStatus()
-  const s = summarizeBox(box.data, box.isError)
+  const pipeline = usePipeline()
+  const s = summarizeBox(box.data, box.isError, pipeline.data)
   const items = [
     ...(box.data?.chips ?? []).map((c) => {
-      const state = groupState(c)
       return {
-        text: `${groupName(c)} · chip ${c.id} · ${GROUP_STATE_LABEL[state].toLowerCase()}`,
+        text: `${groupName(c)} · chip ${c.id} · ${groupStateText(c, serveFor(c, pipeline.data))}`,
         description: c.models.map((m) => m.name).join(', '),
         onSelect: () => navigate('/box'),
       }
@@ -35,11 +36,18 @@ function BoxMenu() {
       items={items}
       width={320}
       align="end"
-      aria-label={`Box: ${s.label}. Open the box menu`}
+      aria-label={`Box: ${s.label}${s.note ? `, ${s.note}` : ''}. Open the box menu`}
       data-testid="box-menu"
       className="flex h-8 items-center rounded-vesper-1 px-vesper-2 outline-none hover:bg-vesper-state-neutral-hover focus-visible:shadow-vesper-focus-ring"
     >
-      <StatusIndicator as="span" state={HEALTH_DOT[s.health]} animated={s.health === 'partial' || s.health === 'loading'} label={s.label} className={MONO_STATUS} />
+      <StatusIndicator
+        as="span"
+        state={HEALTH_DOT[s.health]}
+        animated={s.health === 'partial' || s.health === 'degraded' || s.health === 'loading'}
+        label={s.label}
+        // below 640px only the dot shows; the count stays in the menu's accessible name
+        className={`${MONO_STATUS} max-sm:[&_.vesper-status-indicator-label]:sr-only`}
+      />
     </Menu>
   )
 }
@@ -58,7 +66,7 @@ export function Header({ onOpenDrawer }: { onOpenDrawer?: () => void }) {
       {onOpenDrawer && (
         <IconButton type="button" variant="ghost" size="sm" icon={<MenuIcon />} aria-label="Open the menu" onClick={onOpenDrawer} data-testid="drawer-open" className="-ml-vesper-2" />
       )}
-      <div className="flex min-w-0 items-baseline gap-vesper-2">
+      <div className="flex min-w-24 flex-1 items-baseline gap-vesper-2">
         {page?.parent && (
           <>
             <Typography as={Link} to={page.parent.to} variant="label-md" className="shrink-0 text-vesper-text-tertiary hover:text-vesper-text-primary">
@@ -73,14 +81,15 @@ export function Header({ onOpenDrawer }: { onOpenDrawer?: () => void }) {
           {title}
         </Typography>
       </div>
-      <div className="ml-auto flex shrink-0 items-center gap-vesper-4 lg:gap-vesper-8">
+      <div className="ml-auto flex shrink-0 items-center gap-vesper-3 sm:gap-vesper-4 lg:gap-vesper-8">
         {MOCK && (
           <Tag variant="warning-subtle" size="sm" data-testid="mock-badge">
             Mock data
           </Tag>
         )}
         <BoxMenu />
-        <ThemeSwitcher size="sm" data-testid="theme-switcher" />
+        {/* Below 640px the theme switcher lives in the drawer (and in Settings), so the title keeps room. */}
+        <ThemeSwitcher size="sm" data-testid="theme-switcher" className="max-sm:hidden" />
       </div>
     </header>
   )

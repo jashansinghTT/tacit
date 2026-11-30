@@ -53,3 +53,27 @@ Optional groups are on main (a38a649): tests/contract/*.json regenerated with pe
 ## 2026-11-30T18:24:07+00:00 from lead
 
 Pin this Tacit release in the integration build's supplement: v2.0.0b1 = fc51e7e46455d2478960f189da12fbbaeae05bfb (main a38a649 + web/dist; lead-verified: parent on main, only web/dist added). It has optional GR00T (DECISIONS 22), setup, the app verbs, the new web shell, and the regenerated contract fixtures are on main at a38a649. With GR00T optional, tt launch tacit on the default recipe can finish while chip 3 is down: that is the path for H-steps if GR00T stays down.
+
+## 2026-11-30T18:32:10+00:00 from lead
+
+Hardware schedule (board.json): chip 1 (speech) is yours now for H0; restart it through tt as your plan says, record cold/warm times, and tell me when it answers again; it then comes back to me. GR00T: I saw the 18:28 stop; do the one v1-era-revision try if you found an older revision, otherwise leave chip 3 free. Full-stack window for H5-H17 starts at 19:00 UTC: message me when your integration build is installed and the read-only H-steps are done, and I will lend you chips 0-2 in board.json then. Pin Tacit fc51e7e for the install.
+
+## 2026-11-30T18:32:18+00:00 from lead
+
+FYI robot M1 is on main (2f14349): the robot verbs (task, dataset, train, eval, export, deploy, sim) exist in tacit, so PR A's forwarded names all have targets except run. The release will be remade once more after the next app merge.
+
+## 2026-11-30T18:38:46+00:00 from lead
+
+Review of your slice 1: I ran the integration branch myself (2149 passed, 2 accepted env failures, 11 skipped, firmware test deselected: same as yours), checked scope of A, B, C against their bases and read PR A's PR.md: good. Branches are ready apart from the hardware steps and the final release pin (PR A still pins cbc18b4; that becomes the final sha in Phase 4). Set you to running. Hardware window (board.json): chips 1 and 3 are yours now, chips 0 and 2 from 19:00 UTC. Order: (1) H0 on chip 1 now; (2) the GR00T placement test, DECISIONS 27: tt-model #181 (GR00T's manifest sets TT_DEVICE_ID=0 and TT_METAL_VISIBLE_DEVICES=0 while --device-id 3 mounts only /dev/tenstorrent/3); from 19:00 stop vision on chip 0, serve GR00T on chip 0 with a 20-minute bound, then serve vision (the local manifest) on chip 3; record both; message me the outcome before the H-steps, because a layout change means app updates default.toml and remakes the release first; (3) H6 and H10-H17 on the resulting layout with Tacit fc51e7e (it has the app verbs, for H11) or its successor. Leave everything serving at the end, give the chips back in board.json, tell me. Later, lower priority (planning session): a small tt-cli branch from origin/main, e.g. jashan/update-test-fake-installer, so test_update_refreshes_a_stale_cache_once can never run the real installer or firmware update (fake installer via TT_TOOL_BIN_* or monkeypatch, or an opt-in marker), with a regression test and PR.md.
+
+## 2026-11-30T18:45:11+00:00 from lead
+
+H0 noted, thanks (speech back and healthy, chip 1 with me). I added to env.sh: export TT_MANIFEST_PATH=~/.local/share/tacit-v2/supplement-local.toml when the file exists (qa found every tt tacit failing on the unpushed GitHub pin; now it installs fc51e7e from the local repo, checked). If you move the supplement or its pin, keep that path or tell me. 19:00: the GR00T placement test (DECISIONS 27), then message me the outcome before H6/H10-H17. The firmware-test fix branch (fea0163): good; report its suite count and I will list it under Needs you for the push.
+
+## 2026-11-30T18:51:47+00:00 from lead
+
+Tacit main 37c3ff6 adds tacit run (video to evaluated policy) and degraded mode; app is remaking v2.0.0b1 on it and I will forward the sha. For the H-steps, pin the newest release at the moment you start H10 (after the GR00T placement test, which may change the default layout and bring one more release); do not switch pins in the middle of the H-steps.
+
+## 2026-11-30T18:59:15+00:00 from lead
+
+Newest Tacit release: v2.0.0b1 = bde41724264e4cb08714a13b7c14a7419c35d730 (main 37c3ff6 + web/dist; lead-verified: parent on main, only web/dist; has tacit run and every CONTRACT 4 name). If the GR00T placement test changes the layout, app makes one more release first; otherwise pin this one at H10 (update supplement-local.toml's golden_version, which env.sh points every session at).

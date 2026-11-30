@@ -1,19 +1,16 @@
 # Status: ui
 State: running
-Updated: 2026-11-30T18:12:43+00:00
+Updated: 2026-11-30T18:58:36+00:00
 
 ## Works
-- Slice 1 = checklist 1-5 (baseline, dependencies, styles, shell, primitives), v2/ui at 5dd0752 with main
-  (fcd3a14) merged in cleanly. See handoff.md.
-- At 5dd0752: `npm run typecheck`, `npm run lint`, `npm run build` green; `npm test` (vitest) 34/34;
-  mock Playwright smoke + screenshots 58/58 (evidence/ui/slice1/e2e.txt): shell tests (sidebar, skip
-  link, recents, box menu, footer, theme persistence, sidebar collapse, drawer, redirects, 404),
-  primitives tests (step states, checklist, failure card, param preview + lock, copy via Clipboard API,
-  copy fallback on plain HTTP, select + toast when nothing copies, log follow/jump/filter) and axe
-  (wcag2a/aa, 21, 22aa) clean on the gallery in light and dark. Screenshots: evidence/ui/slice1/*.png.
-- Real build: 0 mockFetch, gallery stripped, no Google Fonts, no dist/mock.
-- Baseline (before any change): 27 passed, 6 failed (flows.spec F2-F7, real-stack only);
-  evidence/ui/before/ (15 shots), evidence/ui/baseline-smoke.txt.
+- Slice 2 ready for review: v2/ui at 932e174 (main e6be22a merged in, clean). handoff.md has the table.
+  qa fixes (9edad04), data layer (f3d2838), Box (4572311), optional groups (930419d), real-backend
+  fixes (932e174).
+- At 932e174: typecheck, lint, build green; vitest 35/35; mock Playwright 66/66 (47 smoke incl. axe on
+  the gallery and Box in light and dark, + 19 screenshots): evidence/ui/slice2/e2e.txt, *.png.
+- Real stack: main's backend on my scratch home :18713 (models called read-only), the UI pointed at it:
+  evidence/ui/slice2/real/ (box light/dark, api.txt). Servers stopped afterwards.
+- Slice 1 merged by the lead (2698528).
 
 ## Decisions (mine)
 - v1 pages render as scoped dark islands (.tacit-legacy) until each is rebuilt: Vesper themes only from
@@ -25,27 +22,24 @@ Updated: 2026-11-30T18:12:43+00:00
 - Log viewer past 2,000 rows shows the newest 2,000 with a note instead of windowing (rows wrap).
 - No ControlledModal/Sheet: Vesper 0.5.3 Modal/Sheet are already controlled.
 - flows.spec.ts no longer runs in the mock smoke project (it is the real-stack SPEC suite).
+- Box shows each group's tt serve / tt model logs / tt model stop commands, not buttons: no serve or stop
+  endpoints in the contract, and chips belong to their owner.
+- Board state (ready/booting/blocked/absent, optional) comes from /api/pipeline serve steps, combined with
+  /api/box in the header, footer, sidebar and Box.
+- One mock job engine for v1 and v2 kinds, deterministic from elapsed time; switches tacit.mock.fault,
+  tacit.mock.gr00t, tacit.mock.down (none in the real build).
+- Legacy useJob ignores typed socket events (one-line guard in lib/api, not in the old views).
 
 ## Next
-- Lead 18:12: slice 1 merged (2698528). Now: merge main; fix qa review items 2 (390px title), 3 (light
-  drawer see-through), 4 (--device-id wraps in About), 7 (mock /api/health v2 shape); then data layer
-  (with POST /api/pipeline/preview, DECISIONS 25) and Box.
-- Step 6 data layer on main's real shapes (jobs list/log/cancel, typed WS events keyed on "type",
-  /api/pipeline, /api/skills/{id}/pipeline, box telemetry, robot v2), mock handlers replaying the real
-  captured process job (job_7e097eae, 34 lines) and a TACIT_FAULT-shaped failure.
-- FailureCard: use action kinds (retry -> Retry button, log -> View log, command -> block); add the
-  job status "cancelling"; let StepPanel take a null command (step needs an input first).
-- Then Box, Skills, Skill -> Pipeline, New skill, Runs, the cut, a11y pass.
+- Lead 18:58: slice 2 merged (93ffeeb). Now: command block shows the whole command always (wrap at
+  spaces, never under the copy button); merge main (robot M1, 2f14349); then Skills (8), Skill ->
+  Pipeline with robot panels on the real robot v2 shapes (9), New skill, Runs (10).
 
 ## Blockers
 None.
 
 ## For the lead
-- Slice 1 is ready for review (handoff.md). Merge note: qa changes web/playwright.config.ts
-  (TACIT_E2E_MOCK_PORT); mine changes only the smoke project's testIgnore line, so they should merge.
-- Proposal (CONTRACT 2): give each step's run a flag map, e.g. `run.flags: {"steps": "--steps", "policy": null}`,
-  so the panel's preview of edited params can put the right flag in the command (today it can only
-  guess --kebab-case from the param name; the job's own command replaces the preview once it runs).
+None right now.
 
 ## Needs the user
 None.

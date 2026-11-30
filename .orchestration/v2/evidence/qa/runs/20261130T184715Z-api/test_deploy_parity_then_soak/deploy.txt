@@ -1,0 +1,35 @@
+$ /home/jashan/.local/share/tacit-v2/bin/tt tacit deploy tr_46d4551f --json
+exit 1
+--- stdout
+
+--- stderr
+▸ Start the policy server and check it (ONNX Runtime@cpu): tr_46d4551f on port 21031
+Started the policy server (pid 2909642) on http://127.0.0.1:21031; exporting ONNX and loading
+job job_587ffba8 failed: the policy server exited with code 1; see /home/jashan/.cache/tacit-qa/home-18714/data/robot/logs/dp_2fc6b73a.log
+Traceback (most recent call last):
+  File "/home/jashan/tacit-wt/v2-qa/backend/tacit/jobs.py", line 342, in go
+    res = await fn(job)
+          ^^^^^^^^^^^^^
+  File "/home/jashan/tacit-wt/v2-qa/backend/tacit/robot/stages.py", line 297, in deploy_run
+    st = await in_thread(job, DEP.start, run_id, port, log=job.log)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/jashan/tacit-wt/v2-qa/backend/tacit/robot/stages.py", line 42, in in_thread
+    return await asyncio.shield(fut)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/jashan/.local/share/uv/python/cpython-3.12.14-linux-x86_64-gnu/lib/python3.12/concurrent/futures/thread.py", line 59, in run
+    result = self.fn(*self.args, **self.kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/jashan/tacit-wt/v2-qa/backend/tacit/robot/stages.py", line 40, in <lambda>
+    fut = asyncio.get_running_loop().run_in_executor(_SIM_POOL, lambda: ctx.run(fn, *args, **kwargs))
+                                                                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/jashan/tacit-wt/v2-qa/backend/tacit/robot/deploy.py", line 102, in start
+    raise RuntimeError(f"the policy server exited with code {proc.returncode}; see {log_file}")
+RuntimeError: the policy server exited with code 1; see /home/jashan/.cache/tacit-qa/home-18714/data/robot/logs/dp_2fc6b73a.log
+✗ the policy server exited with code 1; see /home/jashan/.cache/tacit-qa/home-18714/data/robot/logs/dp_2fc6b73a.log
+the policy server exited with code 1; see /home/jashan/.cache/tacit-qa/home-18714/data/robot/logs/dp_2fc6b73a.log
+  RuntimeError: the policy server exited with code 1; see /home/jashan/.cache/tacit-qa/home-18714/data/robot/logs/dp_2fc6b73a.log (deploy.py:102 in start)
+  The job stopped at “Start the policy server and check it”.
+→ tt tacit deploy tr_46d4551f
+→ tt tacit logs job_587ffba8
+→ Full log: /home/jashan/.cache/tacit-qa/home-18714/data/jobs/job_587ffba8.jsonl
+

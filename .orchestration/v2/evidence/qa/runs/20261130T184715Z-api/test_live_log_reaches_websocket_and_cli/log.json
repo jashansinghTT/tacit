@@ -1,0 +1,56 @@
+[
+  {
+    "n": 1,
+    "t": 1796064616.176,
+    "level": "info",
+    "text": "▸ Scripted expert per split (MuJoCo@cpu): scripted expert, 20 episodes per split"
+  },
+  {
+    "n": 2,
+    "t": 1796064618.523,
+    "level": "info",
+    "text": "  1/60 episodes"
+  },
+  {
+    "n": 3,
+    "t": 1796064620.612,
+    "level": "info",
+    "text": "  13/60 episodes"
+  },
+  {
+    "n": 4,
+    "t": 1796064622.663,
+    "level": "info",
+    "text": "  25/60 episodes"
+  },
+  {
+    "n": 5,
+    "t": 1796064624.888,
+    "level": "info",
+    "text": "  36/60 episodes"
+  },
+  {
+    "n": 6,
+    "t": 1796064627.295,
+    "level": "info",
+    "text": "  48/60 episodes"
+  },
+  {
+    "n": 7,
+    "t": 1796064629.14,
+    "level": "info",
+    "text": "  60/60 episodes"
+  },
+  {
+    "n": 8,
+    "t": 1796064629.969,
+    "level": "info",
+    "text": "✓ Scripted expert per split 13.8s: train 20/20, val 20/20, test_id 20/20"
+  },
+  {
+    "n": 9,
+    "t": 1796064629.974,
+    "level": "info",
+    "text": "Done"
+  }
+]

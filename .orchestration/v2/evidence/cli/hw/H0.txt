@@ -1,0 +1,65 @@
+$ tt model stop jashansinghTT/cohost-speech-blackhole   (18:39:22Z, H0 part 1)
+Stopping jashansinghTT/cohost-speech-blackhole via tt-model …
+stopping tt-model-cohost-speech-blackhole-p150…
+✓ stopping tt-model-cohost-speech-blackhole-p150  clean shutdown  35.6s
+  ✓ stopped 1 container(s)
+exit=0 after 36s
+tt-model-cohost-vision-p150
+tt-model-gpt-oss-20b-blackhole-fast-p150
+
+$ tt serve jashansinghTT/cohost-speech-blackhole --profile p150 --device-id 1 --port 21010 -y   (18:40:05Z, H0 part 2: watched)
+warning: jashansinghTT/cohost-speech-blackhole is not a verified community bundle.
+  Untested: Tenstorrent hasn't run it on hardware, so it may not work.
+  Unreviewed: Tenstorrent hasn't checked its code for security issues.
+  We recommend a verified bundle instead (`tt model list` shows them).
+  ○ jashansinghTT/cohost-speech-blackhole is not in the model catalog — serving it as a tt-model bundle
+✓ Container runtime  docker
+✓ Resolving tt-model  f4d0ad7
+  ○ Raw output: tt model logs jashansinghTT/cohost-speech-blackhole --follow
+  ✓ weights fishaudio/s2-pro@1de9996b  11.0 GB
+  ✓ weights openai/whisper-large-v3@06f233fe
+  ✓ weights MiniMaxAI/MiniMax-Music3@fbdf52fb
+  ✓ host ready  docker 29.8.0 · tt devices · hugepages
+  ✓ image tt-model/cohost-speech:r3
+  ✓ container started  851ms
+  ✓ Tenstorrent device opened
+  ✓ models loaded  29.0 GiB DRAM per chip
+  ✓ models compiled
+  ✓ traces captured
+  ✓ members serving
+  ✓ endpoint answering
+╭─ jashansinghTT/cohost-speech-blackhole ready ──────────────────────────────╮
+│                                                                            │
+│  whisper  http://127.0.0.1:21010                                           │
+│  s2pro    http://127.0.0.1:21011                                           │
+│  music3   http://127.0.0.1:21012                                           │
+│  status   curl http://127.0.0.1:21013/                                     │
+│                                                                            │
+│  Ready in 3m 40s · via tt-model                                            │
+│  Logs · tt model logs jashansinghTT/cohost-speech-blackhole --follow       │
+│  Stop · tt model stop jashansinghTT/cohost-speech-blackhole                │
+│                                                                            │
+╰────────────────────────────────────────────────────────────────────────────╯
+exit=0 after 221s
+
+$ tt model ps   (18:43:59Z, H0 part 3)
+                                                          Served models                                                           
+┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━┳━━━━━━━━━┳━━━━━━━━┓
+┃ name                                     ┃ backend       ┃ container                                ┃ port  ┃ health  ┃ uptime ┃
+┡━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━╇━━━━━━━━━╇━━━━━━━━┩
+│ tacit/cohost-vision                      │ model-manager │ tt-model-cohost-vision-p150              │ 21000 │ healthy │ 1h 23m │
+│ jashansinghTT/cohost-speech-blackhole    │ model-manager │ tt-model-cohost-speech-blackhole-p150    │ 21010 │ healthy │ 3m     │
+│ jashansinghTT/gpt-oss-20b-blackhole-fast │ model-manager │ tt-model-gpt-oss-20b-blackhole-fast-p150 │ 21020 │ healthy │ 1h 28m │
+└──────────────────────────────────────────┴───────────────┴──────────────────────────────────────────┴───────┴─────────┴────────┘
+   health: healthy answers GET /v1/models (a co-host group: every member ready; a server without the OpenAI API: GET /health);    
+ starting is running but not ready yet (docker logs -f <container>); stopped appears only with --all; unknown means not probed or 
+                                                        no published port.                                                        
+$ tt model ps --json
+  tacit/cohost-vision tt-model-cohost-vision-p150 21000 healthy p150
+  jashansinghTT/cohost-speech-blackhole tt-model-cohost-speech-blackhole-p150 21010 healthy p150
+  jashansinghTT/gpt-oss-20b-blackhole-fast tt-model-gpt-oss-20b-blackhole-fast-p150 21020 healthy p150
+$ tt model ps --names
+tacit/cohost-vision
+jashansinghTT/cohost-speech-blackhole
+jashansinghTT/gpt-oss-20b-blackhole-fast
+ devices=1 ports={"21010/tcp":[{"HostIp":"","HostPort":"21010"}],"21011/tcp":[{"HostIp":"","HostPort":"21011"}],"21012/tcp":[{"HostIp":"","HostPort":"21012"}],"21013/tcp":[{"HostIp":"","HostPort":"210

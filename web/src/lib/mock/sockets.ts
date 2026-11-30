@@ -1,7 +1,8 @@
 // Fake WebSockets for mock mode, speaking the message shapes in docs/API.md.
 import type { SocketLike } from '../api/socket'
 import type { CaptureClientMsg, LearnClientMsg } from '../api/types'
-import { getJob, startJob, db } from './state'
+import { startJob, db } from './state'
+import { jobEvents } from './jobs2'
 import { SCENE_DURATION, STEP_TIMES, stepIndexAt, trackAt } from './scene'
 import { buildTrajectory, cameraJpeg, sampler } from './robot'
 import { silentWav } from './audio'
@@ -40,26 +41,25 @@ class MockSocket implements SocketLike {
 
 const jitter = (base: number, spread: number) => Math.round((base + (Math.random() - 0.5) * spread) * 10) / 10
 
+/** `WS /ws/jobs/{id}` as the v2 app speaks it: typed events (log, step, progress, error) between
+ *  snapshots, a snapshot on every change, and a close after the final one. */
 function jobSocket(id: string) {
   const s = new MockSocket()
-  let last = ''
+  let state: Parameters<typeof jobEvents>[1] = null
   const tick = () => {
-    const j = getJob(id)
-    if (!j) {
-      s.push({ type: 'error', message: `job ${id} not found` })
+    const r = jobEvents(id, state)
+    if (!r) {
       s.close()
       return
     }
-    const key = JSON.stringify([j.status, j.stage, j.progress])
-    if (key !== last) {
-      last = key
-      s.push(j)
-    }
-    if (j.status === 'done' || j.status === 'failed') s.close()
+    state = r.state
+    for (const e of r.events) s.push(e)
+    if (r.snapshot) s.push(r.snapshot)
+    if (r.final) s.close()
   }
+  s.later(60, tick)
   const iv = setInterval(tick, 250)
   s.cleanup = () => clearInterval(iv)
-  setTimeout(tick, 60)
   return s
 }
 

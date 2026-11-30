@@ -9,3 +9,9 @@ if [ -x "$_ttm" ]; then
   export TACIT_TT_MODEL="$_ttm"
 fi
 unset _ttm
+# Until Tacit is pushed, tt installs it from this checkout: the cli card's local copy of tt-cli's supplement
+# pins the local release commit (repo = file:///home/jashan/tacit). Without it `tt tacit` and `tt launch tacit`
+# try the unpushed GitHub commit and fail.
+_sup="$HOME/.local/share/tacit-v2/supplement-local.toml"
+[ -f "$_sup" ] && export TT_MANIFEST_PATH="$_sup"
+unset _sup

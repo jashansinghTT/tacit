@@ -1,0 +1,583 @@
+{
+  "ok": true,
+  "skill_id": "sk_48ba3d2f",
+  "job_id": "job_26aa8f55",
+  "command": "tt tacit skill process sk_48ba3d2f",
+  "skill": {
+    "id": "sk_48ba3d2f",
+    "title": "QA v2 sample vase",
+    "summary": "Teach how to place an item into a vase, ensuring proper alignment and preventing spills.",
+    "status": "ready",
+    "created_at": "2026-11-30T18:39:17Z",
+    "test": true,
+    "expert": {
+      "id": "u_maria",
+      "name": "Maria Chen",
+      "title": "Senior assembler, 22 years"
+    },
+    "source": {
+      "kind": "upload",
+      "video": "/media/skills/sk_48ba3d2f/source.mp4",
+      "fps": 30.0,
+      "duration": 44.5,
+      "width": 1280,
+      "height": 720
+    },
+    "steps": [
+      {
+        "id": "st1",
+        "index": 1,
+        "t_start": 6.8,
+        "t_end": 11.4,
+        "title": "Insert First Item",
+        "instruction": "Insert the item held in the right hand into the vase on your right.",
+        "why": "Ensures the item is securely placed inside the vase.",
+        "why_source": "inferred",
+        "keyframe": "/media/skills/sk_48ba3d2f/kf_01.jpg",
+        "objects": [
+          "vase on your right"
+        ],
+        "hand": "right",
+        "gaze_target": "right hand",
+        "tips": [
+          "Hold the item steady while inserting.",
+          "Check the vase depth before inserting."
+        ]
+      },
+      {
+        "id": "st2",
+        "index": 2,
+        "t_start": 16.0,
+        "t_end": 19.1,
+        "title": "Insert Second Item",
+        "instruction": "Insert the item held in the right hand into the vase on your right.",
+        "why": "Ensures the item is securely placed inside the vase.",
+        "why_source": "inferred",
+        "keyframe": "/media/skills/sk_48ba3d2f/kf_02.jpg",
+        "objects": [
+          "vase on your right"
+        ],
+        "hand": "right",
+        "gaze_target": "right hand",
+        "tips": [
+          "Align the item with the vase opening.",
+          "Avoid overfilling the vase."
+        ]
+      },
+      {
+        "id": "st3",
+        "index": 3,
+        "t_start": 22.2,
+        "t_end": 27.8,
+        "title": "Insert Third Item",
+        "instruction": "Insert the item held in the right hand into the vase on your right.",
+        "why": "Ensures the item is securely placed inside the vase.",
+        "why_source": "inferred",
+        "keyframe": "/media/skills/sk_48ba3d2f/kf_03.jpg",
+        "objects": [
+          "vase on your right"
+        ],
+        "hand": "right",
+        "gaze_target": "right hand",
+        "tips": [
+          "Maintain a steady hand motion.",
+          "Check for any obstructions."
+        ]
+      },
+      {
+        "id": "st4",
+        "index": 4,
+        "t_start": 31.3,
+        "t_end": 36.6,
+        "title": "Insert Fourth Item",
+        "instruction": "Insert the item held in the right hand into the vase on your right.",
+        "why": "Ensures the item is securely placed inside the vase.",
+        "why_source": "inferred",
+        "keyframe": "/media/skills/sk_48ba3d2f/kf_04.jpg",
+        "objects": [
+          "vase on your right"
+        ],
+        "hand": "right",
+        "gaze_target": "workbench",
+        "tips": [
+          "Keep the item centered.",
+          "Avoid touching the vase walls."
+        ]
+      },
+      {
+        "id": "st5",
+        "index": 5,
+        "t_start": 41.6,
+        "t_end": 44.4,
+        "title": "Insert Fifth Item",
+        "instruction": "Insert the item held in the right hand into the vase on your right.",
+        "why": "Ensures the item is securely placed inside the vase.",
+        "why_source": "inferred",
+        "keyframe": "/media/skills/sk_48ba3d2f/kf_05.jpg",
+        "objects": [
+          "vase on your right"
+        ],
+        "hand": "right",
+        "gaze_target": "right hand",
+        "tips": [
+          "Confirm the item fits comfortably.",
+          "Check for any slippage."
+        ]
+      }
+    ],
+    "qa": [
+      {
+        "step_index": 1,
+        "step_id": "st1",
+        "t": 11.4,
+        "question": "Why is it important to insert the item into the vase?",
+        "answer": null,
+        "pending": true
+      }
+    ],
+    "verification": {
+      "status": "verified",
+      "score": 0.9,
+      "method": "VGGT multi-view consistency",
+      "details": {
+        "views": 4,
+        "reproj_rel": 0.015,
+        "depth_stability": 0.9927,
+        "camera_drift": 0.0009,
+        "static_pixels": 60331,
+        "score": 0.9
+      },
+      "checked_at": "2026-11-30T18:40:28Z",
+      "pointcloud": "/api/skills/sk_48ba3d2f/pointcloud"
+    },
+    "robot": {
+      "program": [
+        {
+          "op": "pick",
+          "object": "part"
+        },
+        {
+          "op": "place",
+          "target": "vase"
+        }
+      ]
+    },
+    "consent": {
+      "motion": true,
+      "gaze": true,
+      "voice_text": true,
+      "raw_video": false,
+      "signed_by": "u_maria",
+      "signed_at": "2026-11-30T18:39:17Z"
+    },
+    "updated_at": "2026-11-30T18:40:30Z",
+    "title_locked": true,
+    "thumb": "/media/skills/sk_48ba3d2f/thumb.jpg",
+    "sop_markdown": "# Insert Item into Vase\n\nTeach how to place an item into a vase, ensuring proper alignment and preventing spills.\n\n## Before you start\n- Gather the vase and the items to insert.\n- Ensure the vase is clean and dry.\n- Have a stable surface to work on.\n\n## 1. **Insert First Item**\nInsert the item held in the right hand into the vase on your right.  \n**Why:** Ensures the item is securely placed inside the vase.\n\n## 2. **Insert Second Item**\nInsert the item held in the right hand into the vase on your right.  \n**Why:** Ensures the item is securely placed inside the vase.\n\n## 3. **Insert Third Item**\nInsert the item held in the right hand into the vase on your right.  \n**Why:** Ensures the item is securely placed inside the vase.\n\n## 4. **Insert Fourth Item**\nInsert the item held in the right hand into the vase on your right.  \n**Why:** Ensures the item is securely placed inside the vase.\n\n## 5. **Insert Fifth Item**\nInsert the item held in the right hand into the vase on your right.  \n**Why:** Ensures the item is securely placed inside the vase.\n\n## Check your work\n- Verify each item is fully inside the vase.\n- Ensure no items are touching the vase walls or spilling out.\n- Confirm the vase is stable and not tipped over.",
+    "quiz": [
+      {
+        "q": "Why do we insert the item into the vase carefully?",
+        "choices": [
+          "To ensure the item stays inside",
+          "To make the vase look nice",
+          "To keep the vase clean"
+        ],
+        "answer": 0,
+        "explain": "It prevents the item from falling out."
+      },
+      {
+        "q": "What could happen if we overfill the vase?",
+        "choices": [
+          "The item may spill out",
+          "The vase will break",
+          "The vase will look crowded"
+        ],
+        "answer": 0,
+        "explain": "Overfilling can cause the item to spill."
+      },
+      {
+        "q": "Why should we avoid touching the vase walls while inserting?",
+        "choices": [
+          "To avoid damaging the vase",
+          "To prevent slipping of the item",
+          "To keep the vase spotless"
+        ],
+        "answer": 1,
+        "explain": "Touching walls can shift the item and cause it to slip."
+      }
+    ],
+    "safety": [
+      "Handle the vase gently to avoid breakage.",
+      "Check vase depth before inserting to prevent spills.",
+      "Keep the item centered to avoid tipping the vase."
+    ],
+    "motion_thumb": "/media/skills/sk_48ba3d2f/motion.jpg",
+    "narration": {},
+    "models_used": [
+      {
+        "model": "Gaze-LLE",
+        "chip": 0,
+        "backend": "tt",
+        "calls": 445,
+        "p50_ms": 36.6
+      },
+      {
+        "model": "HaMeR",
+        "chip": 0,
+        "backend": "tt",
+        "calls": 639,
+        "p50_ms": 62.1
+      },
+      {
+        "model": "RF-DETR",
+        "chip": 0,
+        "backend": "tt",
+        "calls": 445,
+        "p50_ms": 45.9
+      },
+      {
+        "model": "VGGT-1B",
+        "chip": 0,
+        "backend": "tt",
+        "calls": 1,
+        "p50_ms": 3819.0
+      },
+      {
+        "model": "gpt-oss-20b",
+        "chip": 2,
+        "backend": "tt",
+        "calls": 2,
+        "p50_ms": 8252.7
+      },
+      {
+        "model": "MediaPipe",
+        "chip": null,
+        "backend": "cpu",
+        "calls": 445,
+        "p50_ms": 40.5
+      }
+    ],
+    "listing_id": null,
+    "job_id": null
+  },
+  "job": {
+    "id": "job_26aa8f55",
+    "kind": "process",
+    "skill_id": "sk_48ba3d2f",
+    "status": "done",
+    "progress": 1.0,
+    "stage": "ready",
+    "stages": [
+      {
+        "name": "decode",
+        "label": "Decode the video",
+        "status": "done",
+        "cli": null,
+        "detail": "1280x720, 44.5 s",
+        "progress": 1.0,
+        "ms": 10408
+      },
+      {
+        "name": "perceive",
+        "label": "Hands, gaze and parts",
+        "status": "done",
+        "cli": null,
+        "models": [
+          "MediaPipe@cpu",
+          "HaMeR@0",
+          "Gaze-LLE@0",
+          "RF-DETR@0"
+        ],
+        "progress": 1.0,
+        "detail": "445 frames",
+        "ms": 37948
+      },
+      {
+        "name": "steps",
+        "label": "Find the steps",
+        "status": "done",
+        "cli": null,
+        "detail": "5 steps; objects: vase",
+        "progress": 1.0,
+        "ms": 91
+      },
+      {
+        "name": "write",
+        "label": "Write steps, why and SOP",
+        "status": "done",
+        "cli": null,
+        "models": [
+          "gpt-oss-20b@2"
+        ],
+        "progress": 1.0,
+        "detail": "\"QA v2 sample vase\"",
+        "ms": 17902
+      },
+      {
+        "name": "verify",
+        "label": "3D check",
+        "status": "done",
+        "cli": "tt tacit skill verify sk_48ba3d2f",
+        "models": [
+          "VGGT-1B@0"
+        ],
+        "progress": 1.0,
+        "ms": 5224,
+        "detail": "score 0.90: verified"
+      },
+      {
+        "name": "twin",
+        "label": "3D twin",
+        "status": "done",
+        "cli": null,
+        "detail": "445 frames, 60000 points",
+        "progress": 1.0,
+        "ms": 559
+      },
+      {
+        "name": "narrate",
+        "label": "Narration",
+        "status": "done",
+        "cli": null,
+        "models": [
+          "S2 Pro@1"
+        ],
+        "progress": 1.0,
+        "detail": "0 of 6 lines now, the rest in the background",
+        "ms": 336
+      },
+      {
+        "name": "ready",
+        "label": "Ready",
+        "status": "done",
+        "cli": null,
+        "progress": 1.0,
+        "ms": 133,
+        "detail": "5 steps, verification verified"
+      }
+    ],
+    "error": null,
+    "result": {
+      "skill_id": "sk_48ba3d2f",
+      "steps": 5,
+      "verification": "verified"
+    },
+    "cli": "tt tacit skill process sk_48ba3d2f",
+    "argv": [
+      "tt",
+      "tacit",
+      "skill",
+      "process",
+      "sk_48ba3d2f"
+    ],
+    "log_tail": [
+      {
+        "n": 1,
+        "t": 1796063957.232,
+        "level": "info",
+        "text": "\u25b8 Decode the video: transcode for the browser, sample at 10 fps"
+      },
+      {
+        "n": 2,
+        "t": 1796063967.64,
+        "level": "info",
+        "text": "\u2713 Decode the video 10.4s: 1280x720, 44.5 s"
+      },
+      {
+        "n": 3,
+        "t": 1796063967.647,
+        "level": "info",
+        "text": "\u25b8 Hands, gaze and parts (MediaPipe@cpu, HaMeR@0, Gaze-LLE@0, RF-DETR@0)"
+      },
+      {
+        "n": 4,
+        "t": 1796063968.912,
+        "level": "info",
+        "text": "  10 / 445 frames"
+      },
+      {
+        "n": 5,
+        "t": 1796063970.948,
+        "level": "info",
+        "text": "  30 / 445 frames"
+      },
+      {
+        "n": 6,
+        "t": 1796063973.57,
+        "level": "info",
+        "text": "  60 / 445 frames"
+      },
+      {
+        "n": 7,
+        "t": 1796063976.055,
+        "level": "info",
+        "text": "  90 / 445 frames"
+      },
+      {
+        "n": 8,
+        "t": 1796063978.48,
+        "level": "info",
+        "text": "  120 / 445 frames"
+      },
+      {
+        "n": 9,
+        "t": 1796063980.906,
+        "level": "info",
+        "text": "  150 / 445 frames"
+      },
+      {
+        "n": 10,
+        "t": 1796063983.342,
+        "level": "info",
+        "text": "  180 / 445 frames"
+      },
+      {
+        "n": 11,
+        "t": 1796063986.043,
+        "level": "info",
+        "text": "  210 / 445 frames"
+      },
+      {
+        "n": 12,
+        "t": 1796063988.555,
+        "level": "info",
+        "text": "  240 / 445 frames"
+      },
+      {
+        "n": 13,
+        "t": 1796063991.118,
+        "level": "info",
+        "text": "  270 / 445 frames"
+      },
+      {
+        "n": 14,
+        "t": 1796063993.787,
+        "level": "info",
+        "text": "  300 / 445 frames"
+      },
+      {
+        "n": 15,
+        "t": 1796063996.042,
+        "level": "info",
+        "text": "  330 / 445 frames"
+      },
+      {
+        "n": 16,
+        "t": 1796063998.105,
+        "level": "info",
+        "text": "  360 / 445 frames"
+      },
+      {
+        "n": 17,
+        "t": 1796064001.014,
+        "level": "info",
+        "text": "  390 / 445 frames"
+      },
+      {
+        "n": 18,
+        "t": 1796064003.693,
+        "level": "info",
+        "text": "  420 / 445 frames"
+      },
+      {
+        "n": 19,
+        "t": 1796064005.595,
+        "level": "info",
+        "text": "\u2713 Hands, gaze and parts 37.9s: 445 frames"
+      },
+      {
+        "n": 20,
+        "t": 1796064005.602,
+        "level": "info",
+        "text": "\u25b8 Find the steps: carried objects, hand activity and gaze"
+      },
+      {
+        "n": 21,
+        "t": 1796064005.693,
+        "level": "info",
+        "text": "\u2713 Find the steps 0.1s: 5 steps; objects: vase"
+      },
+      {
+        "n": 22,
+        "t": 1796064005.709,
+        "level": "info",
+        "text": "\u25b8 Write steps, why and SOP (gpt-oss-20b@2)"
+      },
+      {
+        "n": 23,
+        "t": 1796064013.076,
+        "level": "info",
+        "text": "  steps, why notes and robot program written"
+      },
+      {
+        "n": 24,
+        "t": 1796064023.61,
+        "level": "info",
+        "text": "\u2713 Write steps, why and SOP 17.9s: \"QA v2 sample vase\""
+      },
+      {
+        "n": 25,
+        "t": 1796064023.624,
+        "level": "info",
+        "text": "\u25b8 3D check (VGGT-1B@0)"
+      },
+      {
+        "n": 26,
+        "t": 1796064028.848,
+        "level": "info",
+        "text": "\u2713 3D check 5.2s: score 0.90: verified"
+      },
+      {
+        "n": 27,
+        "t": 1796064028.89,
+        "level": "info",
+        "text": "\u25b8 3D twin: body, hands, gaze and parts in the rebuilt scene"
+      },
+      {
+        "n": 28,
+        "t": 1796064029.448,
+        "level": "info",
+        "text": "\u2713 3D twin 0.6s: 445 frames, 60000 points"
+      },
+      {
+        "n": 29,
+        "t": 1796064029.742,
+        "level": "info",
+        "text": "\u25b8 Narration (S2 Pro@1)"
+      },
+      {
+        "n": 30,
+        "t": 1796064030.079,
+        "level": "info",
+        "text": "  TTS unavailable: S2 Pro (chip 1) is unavailable:"
+      },
+      {
+        "n": 31,
+        "t": 1796064030.079,
+        "level": "info",
+        "text": "\u2713 Narration 0.3s: 0 of 6 lines now, the rest in the background"
+      },
+      {
+        "n": 32,
+        "t": 1796064030.184,
+        "level": "info",
+        "text": "\u25b8 Ready"
+      },
+      {
+        "n": 33,
+        "t": 1796064030.317,
+        "level": "info",
+        "text": "\u2713 Ready 0.1s: 5 steps, verification verified"
+      },
+      {
+        "n": 34,
+        "t": 1796064030.522,
+        "level": "info",
+        "text": "Done"
+      }
+    ],
+    "created_at": "2026-11-30T18:39:17Z",
+    "started_at": "2026-11-30T18:39:17Z",
+    "finished_at": "2026-11-30T18:40:30Z"
+  }
+}

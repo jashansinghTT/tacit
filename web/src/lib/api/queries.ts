@@ -124,7 +124,8 @@ export function useJob<R = Record<string, unknown>>(jobId: string | null | undef
       poll = setInterval(tick, 1000)
     }
     const sock = sockets.job(jobId)
-    sock.onMessage((m) => accept(m as unknown as Job<R>))
+    // v2 sockets also send typed events ({type: 'log' | 'step' | ...}); only snapshots are jobs
+    sock.onMessage((m) => !('type' in (m as object)) && accept(m as unknown as Job<R>))
     sock.onState((s) => {
       if ((s === 'error' || s === 'closed') && !finished) startPolling()
     })

@@ -45,3 +45,23 @@ main (84b80f7) now has the app's CLI client: import app_url, call, follow, start
 ## 2026-11-30T18:23:12+00:00 from lead
 
 Contract note (CONTRACT 4): the eval verb takes --baseline scripted|<run> for the paired comparison (CONTRACT 3 baseline), because app's renderer (commands.GRAMMAR on main a38a649) emits it; make your tacit eval accept it. main also has optional groups (GR00T optional) and POST /api/pipeline/preview, which uses your pipeline_state cli and run.params; keep those two consistent (run.params defaults must produce the step's own command).
+
+## 2026-11-30T18:32:18+00:00 from lead
+
+M1 merged into main (f7fd487; then 2f14349 drops your verbs from the contract test's not-yet list). My gate at 2aacbb8 in your worktree: sim 120 (+2 skipped; LeRobot load tests run with TACIT_LEROBOT_PYTHON), backend 128 (+1); on main contract 37, backend 155, sim 106 (+6, root env lacks the data/serve extras). The only conflict was docs/API.md (app's tt-contract section and your Robot v2 section at the same place): both kept, yours after. The evidence is exactly what PLAN asked for, including the honest upper-bound note. Set you to running: on to M2. Reminders: eval accepts --baseline scripted|<run> (CONTRACT 4), use tacit.cli.client instead of your private copies, and the v1 train-cancel fix if not done. Merge main before your next commits.
+
+## 2026-11-30T18:38:46+00:00 from lead
+
+main (4d2b4cf) has app slice 6: tacit.people.require_consent(skill_id) raises the 409 consent_required that CONTRACT 2b asks export to give when consent.motion_data is false. Call it at the start of your export job (and API route), with a test, in M2.
+
+## 2026-11-30T18:38:52+00:00 from lead
+
+Correction to my last note: the signature is tacit.people.require_consent(skill: dict) (pass the loaded skill, e.g. storage.load_skill(skill_id)), not a skill id. It raises the 409 consent_required.
+
+## 2026-11-30T18:45:11+00:00 from lead
+
+Your GRAMMAR proposal is accepted (DECISIONS 28); app adds the flags. Once it lands, drop your fuller fallback render so every robot job's command comes from commands.render via the preview path (one renderer). Thanks for the client and --baseline changes.
+
+## 2026-11-30T18:58:19+00:00 from lead
+
+From qa's Done-4 run through tt tacit on the real jars skill: task/dataset/train/eval/export pass with honest intervals, but deploy failed with 'Module onnx is not installed!' because the installed package lacks onnx. app adds onnx/onnxruntime/mcap to the root robot extra; on your side make the documented torch fallback real: with no onnx the policy server serves torch and says so, never fails. Add a test that hides onnx.

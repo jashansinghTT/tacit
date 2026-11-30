@@ -13,7 +13,7 @@ while a `tt-flash` or tt-installer without a pending SIGKILL is alive; tt-cli's 
 
 | # | Step | Needs | Status | Result |
 |---|---|---|---|---|
-| H0 | PR C: watched `tt serve jashansinghTT/cohost-speech-blackhole --profile p150 --device-id 1 --port 21010 -y`, `tt model ps`, `tt model stop` | chip 1 (lead) | pending window | |
+| H0 | PR C: watched `tt serve jashansinghTT/cohost-speech-blackhole --profile p150 --device-id 1 --port 21010 -y`, `tt model ps`, `tt model stop` | chip 1 (lead) | **pass** 18:39-18:44Z | `tt model stop`: clean shutdown, 35.6 s. Watched serve: the cohost checklist on hardware (device opened · models loaded 29.0 GiB DRAM per chip · models compiled · traces captured · members serving · endpoint answering), then the ready card with whisper/s2pro/music3 rows and `status curl :21013/`. **Warm boot 3 m 40 s** (cold was 917 s in step 1); exit 0. `tt model ps`: speech `healthy` from its status port, named `jashansinghTT/cohost-speech-blackhole` (the r3 label fix), devices 1, ports 21010-21013; vision and llm `healthy`. Speech left serving (hw/H0.txt) |
 | H1 | install integration `tt`, `tt --version` | nothing | **pass** 18:20Z | `tt 1.3.0b1` from `jashan/tacit-integration` 213c920 at `~/.local/share/tacit-v2/bin/tt` (hw/H1.txt) |
 | H2 | `tt launch list` | nothing | **pass** | `tacit · web service · its own recipe (9 models, 4 chips) · ready · Tacit app`; nothing installed (hw/H2.txt) |
 | H3 | `tt tacit status --json` | nothing | **pass** | Before install: `installed: false`, chips 0-3 held (the stack is up), nothing installed. After H5: Tacit's own status merged. Vision, speech (found by container name despite r3's label) and llm `ready`, gr00t `booting`, app not running (hw/H3.txt) |

@@ -184,3 +184,27 @@ old entry (supersede it with a new one instead).
     only renderer so the command shown is the command run; a flag map would make the UI a second renderer
     that drifts on booleans, lists, quoting and positional arguments. A local request per debounced edit is
     cheap.
+
+26. **Nothing in Tacit, and no team session, runs `tt device status` or tt-smi against chips that models
+    hold; `/api/box` reads sysfs and hwmon.** A read-only `tt device status --json` (by the `app` card, for
+    box telemetry) left a tt-smi blocked in the driver for minutes, holding chips 0-2 open, until GR00T
+    released chip 3. Why: a telemetry read must never be able to hang or touch a chip in use; sysfs gives
+    temperature, clock and board type without opening the device (power and voltage read 0 on these p300c
+    boards and are reported as `null`). CONTRACT 2b changed accordingly.
+
+27. **GR00T's hang is tested against tt-model issue #181 before it is given up.** Its manifest (built
+    2026-11-13, after v1) sets `TT_DEVICE_ID=0` and `TT_METAL_VISIBLE_DEVICES=0`, while `--device-id 3` mounts
+    only `/dev/tenstorrent/3` inside the container; research `ttcli.md` lists exactly this risk (#181, fix
+    #213 approved but not merged) with "GR00T on chip 0, vision on chip 3" as the fallback. In the
+    `cli` card's hardware window, before H6 and H10-H17: stop vision on chip 0, serve GR00T on chip 0 (20-minute
+    bound), then vision on chip 3. If both answer, the default recipe moves to that layout (the `app` card
+    changes `default.toml`, regenerates the contract files and remakes the release) and the H-steps run on it;
+    if GR00T hangs on chip 0 too, vision goes back to chip 0 and GR00T stays optional and down, reported to the
+    user. The outcome is added here. Raised by the planning session.
+
+28. **Every pipeline run param that has a CLI flag is rendered in the step's command.** Added to
+    `commands.GRAMMAR` (app's file), as the `robot` card proposed: `task check --episodes`; `dataset build
+    --workers --seed --source`; `train --policy --device --batch --lr`; `eval --workers`; `deploy --port`. All
+    exist on the robot verbs already. Why: an edited value that the command does not show breaks "the command
+    shown is the command run" (DECISIONS 10); today such a value lands in `unrendered` and the job falls back
+    to another render. CONTRACT 4 notes that verbs take more than the main options it lists.

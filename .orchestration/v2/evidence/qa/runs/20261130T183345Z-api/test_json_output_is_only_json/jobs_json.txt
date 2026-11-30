@@ -1,0 +1,31 @@
+$ /home/jashan/.local/share/tacit-v2/bin/tt tacit jobs --json
+exit 5
+--- stdout
+
+--- stderr
+╭──────────────────────────── error [TOOL_FAILED] ─────────────────────────────╮
+│ uv (installing tacit) exited with status 1.                                  │
+│ Updating https://github.com/jashansinghTT/tacit                              │
+│ (cbc18b41d9f03a879f71390f0f8fc64641d41aca)                                   │
+│ error: Failed to download and build `tacit @                                 │
+│ git+https://github.com/jashansinghTT/tacit@cbc18b41d9f03a879f71390f0f8fc6464 │
+│ 1d41aca`                                                                     │
+│   cause: Git operation failed                                                │
+│   cause: failed to fetch into:                                               │
+│ /home/jashan/.cache/uv/git-v2/db/920d2f0b303a1bc1                            │
+│   cause: failed to fetch commit `cbc18b41d9f03a879f71390f0f8fc64641d41aca`   │
+│   cause: process didn't exit successfully: `/usr/bin/git fetch --force       │
+│ --update-head-ok 'https://github.com/jashansinghTT/tacit'                    │
+│ '+cbc18b41d9f03a879f71390f0f8fc64641d41aca:refs/commit/cbc18b41d9f03a879f713 │
+│ 90f0f8fc64641d41aca'` (exit status: 128)                                     │
+│          --- stderr                                                          │
+│          fatal: remote error: upload-pack: not our ref                       │
+│ cbc18b41d9f03a879f71390f0f8fc64641d41aca                                     │
+│ → Full output:                                                               │
+│ /home/jashan/.local/share/tenstorrent/logs/20261130-183354-uv--installing-ta │
+│ cit.log                                                                      │
+│ Full output:                                                                 │
+│ /home/jashan/.local/share/tenstorrent/logs/20261130-183354-uv--installing-ta │
+│ cit.log                                                                      │
+╰──────────────────────────────────────────────────────────────────────────────╯
+
