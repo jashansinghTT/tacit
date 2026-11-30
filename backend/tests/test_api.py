@@ -312,4 +312,6 @@ def test_review_regressions(api):
 def test_health_says_which_tacit_this_is(api):
     from tacit import __version__, config
     h = api.get("/api/health").json()
-    assert h == {"ok": True, "version": __version__, "home": str(config.HOME), "recipe": "default", "pid": os.getpid()}
+    assert h == {"ok": True, "version": __version__, "home": str(config.HOME), "data": str(config.DATA.absolute()), "recipe": "default",
+                 "pid": os.getpid()}
+    assert os.path.isabs(h["data"])   # ui2 shows where the data lives
