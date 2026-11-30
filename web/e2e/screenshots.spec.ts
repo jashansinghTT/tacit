@@ -54,7 +54,9 @@ test('screenshot a live capture', async ({ page }) => {
   await page.waitForTimeout(2000)
   await page.screenshot({ path: `${out}studio-live.png` })
   await page.getByTestId('capture-stop').click()
-  await expect(page.getByTestId('processing-panel')).toBeVisible({ timeout: 60_000 })
+  // Stop opens the skill's pipeline with step 01 at work
+  await expect(page.getByTestId('page-skill')).toBeVisible({ timeout: 60_000 })
+  await expect(page.getByTestId('step-skill')).toHaveAttribute('data-status', /queued|running|done/)
   await page.waitForTimeout(3000)
   await page.screenshot({ path: `${out}studio-processing.png` })
 })

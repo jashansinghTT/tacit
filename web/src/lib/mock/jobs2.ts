@@ -15,6 +15,8 @@ export interface StagePlan {
   cli?: string | null
   /** A counted stage: progress lines and `progress` events. */
   count?: { total: number; unit: string }
+  /** A stage the job skips (secs 0), with the reason. */
+  skip?: string
 }
 
 export interface ReplayLine {
@@ -170,6 +172,10 @@ function compute(j: MockJob, now = elapsed(j)): Computed {
     const s1 = acc + p.secs
     acc = s1
     const base: JobStageV2 = { name: p.name, label: p.label, status: 'pending', cli: p.cli ?? null, models: p.models }
+    if (p.skip != null) {
+      stages.push({ ...base, status: 'skipped', detail: p.skip })
+      continue
+    }
     if (!started || el < s0 || (el === s0 && status !== 'running' && status !== 'done')) {
       stages.push(base)
       continue
@@ -284,7 +290,9 @@ export function list2(f: { kind?: string; skill_id?: string; status?: string; li
   const kinds = f.kind ? new Set(f.kind.split(',')) : null
   const statuses = f.status ? new Set(f.status.split(',')) : null
   const out: JobV2[] = []
-  for (const id of order) {
+  // newest first by creation, as the app lists them
+  const byCreated = [...order].sort((a, b) => jobs.get(b)!.createdMs - jobs.get(a)!.createdMs)
+  for (const id of byCreated) {
     const s = snapshot2(id, false)
     if (!s) continue
     if (kinds && !kinds.has(s.kind)) continue

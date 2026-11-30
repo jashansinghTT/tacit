@@ -31,6 +31,27 @@
   --tacit-data-halo: rgb(7 22 20 / 0.6); /* 1px outline under every overlay stroke and label */
   --tacit-media-surface: #071614; /* static-black: video, 3D and sim backgrounds in both themes */
 }
+/* Chart series (validated with the dataviz skill's checker: lightness band, chroma, CVD and normal-vision
+   separation, 3:1 on the page and on background-secondary, in each theme). Two slots only: seeds draw as
+   a band, baselines in the neutral, categories as one-hue bars. */
+:root {
+  --tacit-chart-1: #1b8eb1; /* teal-600 */
+  --tacit-chart-2: #6458b6; /* purple-500 */
+  --tacit-chart-neutral: #718e8c; /* stone-600 */
+}
+@media (prefers-color-scheme: dark) {
+  :root:where(:not([data-vesper-theme='light'])) {
+    --tacit-chart-1: #32abd2;
+    --tacit-chart-2: #7e71d0;
+    --tacit-chart-neutral: #5e7d78;
+  }
+}
+html[data-vesper-theme='dark'] {
+  --tacit-chart-1: #32abd2;
+  --tacit-chart-2: #7e71d0;
+  --tacit-chart-neutral: #5e7d78;
+}
+
 html[data-vesper-theme='light'] {
   color-scheme: light;
 }

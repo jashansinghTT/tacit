@@ -39,7 +39,7 @@ export interface StepProgress {
 
 export interface StepPanelProps {
   stepKey: string
-  /** 1-based, shown as 01, 02, … */
+  /** 1-based, shown as 01, 02, …; 0 for a panel outside the numbered steps. */
   index: number
   title: string
   /** One sentence: what the step does and where it runs. */
@@ -201,9 +201,11 @@ export function StepPanel(props: StepPanelProps) {
       )}
     >
       <div className="flex flex-wrap items-center gap-x-vesper-3 gap-y-vesper-2">
-        <Typography as="span" variant="label-sm-mono" className="text-vesper-text-tertiary tabular-nums" aria-hidden>
-          {pad2(index)}
-        </Typography>
+        {index > 0 && (
+          <Typography as="span" variant="label-sm-mono" className="text-vesper-text-tertiary tabular-nums" aria-hidden>
+            {pad2(index)}
+          </Typography>
+        )}
         <h3 id={headingId} className="m-0 min-w-0">
           <button
             type="button"
@@ -214,7 +216,7 @@ export function StepPanel(props: StepPanelProps) {
             className="group flex items-center gap-vesper-1 rounded-vesper-1 text-left outline-none focus-visible:shadow-vesper-focus-ring"
           >
             <Typography as="span" variant="heading-xs" className="text-vesper-text-primary">
-              <span className="sr-only">{pad2(index)} </span>
+              {index > 0 && <span className="sr-only">{pad2(index)} </span>}
               {title}
             </Typography>
             <CaretDown aria-hidden className={cn('h-4 w-4 text-vesper-icon-tertiary transition-transform duration-vesper-fast', !expanded && '-rotate-90')} />

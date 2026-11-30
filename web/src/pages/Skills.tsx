@@ -1,129 +1,232 @@
 import { useMemo, useState } from 'react'
-import { Link } from 'react-router-dom'
-import { Clock, Layers, Loader2, Plus, Search, Store } from 'lucide-react'
+import { Link, useNavigate } from 'react-router-dom'
+import { useQueries } from '@tanstack/react-query'
+import { Button } from '@tenstorrent/vesper/button'
+import { Chip } from '@tenstorrent/vesper/chip'
+import { IconButton } from '@tenstorrent/vesper/icon-button'
+import { CircleAdd, Ellipses, Search } from '@tenstorrent/vesper/icons'
+import { Menu } from '@tenstorrent/vesper/menu'
+import { Skeleton } from '@tenstorrent/vesper/skeleton'
+import { StatusIndicator, type StatusIndicatorState } from '@tenstorrent/vesper/status-indicator'
+import { TextInput } from '@tenstorrent/vesper/text-input'
+import { Typography } from '@tenstorrent/vesper/typography'
 import { useSkills } from '@/lib/api/queries'
-import type { SkillSummary } from '@/lib/api'
-import { fmtAgo, fmtDuration } from '@/lib/format'
-import { cn } from '@/lib/cn'
-import { Page, PageHeader } from '@/components/layout/Page'
-import { Badge, ButtonLink, EmptyState, ErrorState, Panel, Segmented, SkillStatusBadge, Skeleton, Spotlight, TextInput, VerifiedBadge } from '@/components/ui'
+import type { PipelineStep, SkillSummary, VerificationStatus } from '@/lib/api/types'
+import { v2 } from '@/lib/api/v2'
+import { qk2 } from '@/lib/jobs'
+import { CommandBlock } from '@/components/ui/CommandBlock'
+import { EmptyState } from '@/components/ui/EmptyPill'
+import { PipelineDots, type DotState } from '@/components/ui/PipelineDots'
+import { DeleteSkillModal, RenameSkillModal } from '@/components/skill/SkillDialogs'
+import { MONO_STATUS } from '@/components/step/status'
 
-export function SkillCard({ s }: { s: SkillSummary }) {
-  return (
-    <Spotlight className="panel group overflow-hidden rounded-xl has-[:focus-visible]:shadow-[0_0_0_2px_var(--color-ion),0_0_28px_-6px_rgb(60_215_255/0.7)]">
-      <Link to={`/skills/${s.id}`} className="flex h-full flex-col outline-none" data-testid={`skill-card-${s.id}`}>
-        <div className="relative aspect-video overflow-hidden bg-ink-950">
-          {s.thumb ? <img src={s.thumb} alt="" loading="lazy" className="size-full object-cover opacity-85 transition-transform duration-500 group-hover:scale-[1.03]" /> : <div className="size-full grid-bg" />}
-          <div className="absolute inset-0 bg-gradient-to-t from-ink-850 via-ink-850/10 to-transparent" />
-          <div className="absolute top-3 left-3 flex gap-1.5">
-            <SkillStatusBadge status={s.status} className="bg-ink-950/70 backdrop-blur" />
-            {s.listed && (
-              <Badge tone="violet" icon={<Store className="size-3" />} className="backdrop-blur">
-                Listed
-              </Badge>
-            )}
-          </div>
-          {s.status === 'processing' && (
-            <div className="absolute inset-0 grid place-items-center">
-              <Loader2 className="size-6 animate-spin text-ion" />
-            </div>
-          )}
-        </div>
-        <div className="flex flex-1 flex-col p-4">
-          <h3 className="text-[15px] font-medium tracking-[-0.01em] text-fg">{s.title}</h3>
-          <p className="mt-1 line-clamp-2 text-[13px] text-fg-subtle">{s.summary}</p>
-          <div className="mt-auto flex flex-wrap items-center gap-2 pt-4">
-            <VerifiedBadge status={s.verification_status} />
-            <span className="telemetry flex items-center gap-1 text-[11px] text-fg-subtle">
-              <Layers className="size-3" /> {s.steps_count} steps
-            </span>
-            <span className="telemetry flex items-center gap-1 text-[11px] text-fg-subtle">
-              <Clock className="size-3" /> {fmtDuration(s.duration)}
-            </span>
-            <span className="ml-auto text-[11px] text-fg-faint">
-              {s.expert.name} · {fmtAgo(s.created_at)}
-            </span>
-          </div>
-        </div>
-      </Link>
-    </Spotlight>
-  )
+type Filter = 'all' | 'processing' | 'ready' | 'failed'
+const FILTERS: { key: Filter; label: string }[] = [
+  { key: 'all', label: 'All' },
+  { key: 'processing', label: 'Processing' },
+  { key: 'ready', label: 'Ready' },
+  { key: 'failed', label: 'Failed' },
+]
+
+/** Short names for the steps, for the pipeline dots' accessible name. */
+const STEP_NAME: Record<string, string> = { skill: 'Process', task: 'Task', dataset: 'Dataset', train: 'Train', eval: 'Evaluate', export: 'Export', deploy: 'Deploy' }
+
+const VERIFIED: Record<VerificationStatus, { state: StatusIndicatorState; label: string }> = {
+  verified: { state: 'ready', label: 'Verified' },
+  suspect: { state: 'error', label: 'Suspect' },
+  pending: { state: 'cancelled', label: 'Pending' },
 }
 
-type Filter = 'all' | 'ready' | 'processing' | 'draft'
+function dot(status: PipelineStep['status']): DotState {
+  if (status === 'done') return 'done'
+  if (status === 'running' || status === 'queued') return 'running'
+  if (status === 'failed') return 'failed'
+  return 'idle'
+}
 
+/** The robot result in short: the success count of the newest evaluation ("97/100"). */
+function robotResult(steps: PipelineStep[] | undefined): string | null {
+  const ev = steps?.find((s) => s.key === 'eval')
+  if (!ev) return null
+  if (ev.status === 'running' || ev.status === 'queued') return 'running'
+  if (ev.status !== 'done') return null
+  return /(\d+)\/(\d+)/.exec(ev.summary)?.[0] ?? null
+}
+
+const day = (iso: string) => new Date(iso).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })
+
+const cell = 'px-vesper-4 py-vesper-3 whitespace-nowrap'
+
+/**
+ * Skills (`/`): every skill in TT Studio's table, with search and status filters (design brief 9).
+ * The pipeline column shows each skill's steps from its pipeline; Robot is its newest evaluation.
+ */
 export default function SkillsPage() {
+  const navigate = useNavigate()
   const skills = useSkills()
-  const [filter, setFilter] = useState<Filter>('all')
   const [q, setQ] = useState('')
-  const list = useMemo(
-    () =>
-      (skills.data ?? [])
-        .filter((s) => filter === 'all' || s.status === filter)
-        .filter((s) => !q || `${s.title} ${s.summary} ${s.expert.name}`.toLowerCase().includes(q.toLowerCase())),
-    [skills.data, filter, q],
-  )
-  const counts = useMemo(() => {
-    const c = { all: 0, ready: 0, processing: 0, draft: 0 }
-    for (const s of skills.data ?? []) {
-      c.all++
-      if (s.status in c) c[s.status as keyof typeof c]++
-    }
-    return c
-  }, [skills.data])
-  return (
-    <Page testId="page-skills">
-      <PageHeader
-        eyebrow="Skills"
-        title="Captured skills"
-        description="Every capture becomes a skill: steps with the expert's reasons, a 3D twin, standard work, a verification score and a robot program."
-        actions={
-          <ButtonLink to="/studio" variant="primary" icon={<Plus className="size-4" />} data-testid="new-capture">
-            New capture
-          </ButtonLink>
-        }
-      />
-      <div className="mb-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <Segmented
-          label="Filter by status"
-          value={filter}
-          onChange={setFilter}
-          size="md"
-          items={(['all', 'ready', 'processing', 'draft'] as Filter[]).map((k) => ({
-            key: k,
-            label: (
-              <span className="flex items-center gap-1.5">
-                {k[0].toUpperCase() + k.slice(1)}
-                <span className={cn('telemetry text-[10px]', filter === k ? 'text-ion' : 'text-fg-faint')}>{counts[k]}</span>
-              </span>
-            ),
-          }))}
-        />
-        <TextInput placeholder="Search skills" value={q} onChange={(e) => setQ(e.target.value)} icon={<Search className="size-4" />} className="sm:w-72" aria-label="Search skills" />
+  const [filter, setFilter] = useState<Filter>('all')
+  const [renaming, setRenaming] = useState<SkillSummary | null>(null)
+  const [deleting, setDeleting] = useState<SkillSummary | null>(null)
+
+  const all = useMemo(() => [...(skills.data ?? [])].sort((a, b) => Date.parse(b.created_at) - Date.parse(a.created_at)), [skills.data])
+  const rows = all.filter((s) => (filter === 'all' || s.status === filter) && (!q.trim() || s.title.toLowerCase().includes(q.trim().toLowerCase())))
+  const pipes = useQueries({
+    queries: all.map((s) => ({ queryKey: qk2.skillPipeline(s.id), queryFn: () => v2.skillPipeline(s.id), staleTime: 30_000 })),
+  })
+  const pipeOf = (id: string) => pipes[all.findIndex((s) => s.id === id)]?.data
+  const counts = (f: Filter) => (f === 'all' ? all.length : all.filter((s) => s.status === f).length)
+
+  if (skills.isSuccess && all.length === 0) {
+    return (
+      <div data-testid="page-skills" className="px-vesper-6">
+        <EmptyState
+          title="No skills yet"
+          action={
+            <Button as={Link} to="/new" size="sm" iconLeft={<CircleAdd />}>
+              New skill
+            </Button>
+          }
+          command={<CommandBlock command="tt tacit skill ingest <video>" label="Example command" note="Or from a terminal on the box." />}
+        >
+          Record or upload a video of an expert doing the task. Tacit turns it into steps with the reasons behind them, a lesson, and a task a robot can learn.
+        </EmptyState>
       </div>
-      {skills.isError ? (
-        <Panel>
-          <ErrorState error={skills.error} onRetry={() => skills.refetch()} />
-        </Panel>
-      ) : skills.isLoading ? (
-        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
-          {Array.from({ length: 6 }, (_, i) => (
-            <Skeleton key={i} className="h-80 rounded-xl" />
+    )
+  }
+
+  return (
+    <div data-testid="page-skills" className="flex flex-col gap-vesper-6 pb-vesper-16">
+      <div className="flex flex-wrap items-center gap-vesper-4 px-vesper-6 pt-vesper-6 lg:px-vesper-10">
+        <TextInput
+          size="sm"
+          type="search"
+          iconLeft={<Search />}
+          placeholder="Search skills"
+          aria-label="Search skills"
+          value={q}
+          onChange={(e) => setQ(e.currentTarget.value)}
+          className="w-64"
+          data-testid="skills-search"
+        />
+        <div className="flex flex-wrap items-center gap-vesper-2" role="group" aria-label="Show skills that are">
+          {FILTERS.map((f) => (
+            <Chip key={f.key} size="sm" selected={filter === f.key} onChange={() => setFilter(f.key)} data-testid={`skills-filter-${f.key}`}>
+              {f.label} <span className="font-vesper-mono tabular-nums opacity-70">{counts(f.key)}</span>
+            </Chip>
           ))}
         </div>
-      ) : list.length === 0 ? (
-        <Panel>
-          <EmptyState title={q || filter !== 'all' ? 'No skills match' : 'No skills yet'} action={<ButtonLink to="/studio" variant="primary" size="sm">Capture the first one</ButtonLink>}>
-            Record an expert in the Studio, upload a video, or start from the sample.
-          </EmptyState>
-        </Panel>
-      ) : (
-        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
-          {list.map((s) => (
-            <SkillCard key={s.id} s={s} />
-          ))}
+        <Button as={Link} to="/new" variant="subtle" size="sm" iconLeft={<CircleAdd />} className="ml-auto">
+          New skill
+        </Button>
+      </div>
+
+      <div className="px-vesper-6 lg:px-vesper-10">
+        <div className="overflow-x-auto rounded-vesper-4 bg-vesper-background-secondary p-vesper-6">
+          <table className="w-full min-w-[56rem] border-separate border-spacing-0 [&_td_.vesper-typography]:whitespace-nowrap" aria-label="Skills" data-testid="skills-table">
+            <thead>
+              <tr>
+                {['Skill', 'Expert', 'Pipeline', 'Steps', '3D check', 'Robot', 'Made', ''].map((h, i) => (
+                  <th key={h || i} scope="col" className="border-b border-vesper-border-secondary px-vesper-4 pb-vesper-4 text-left font-normal">
+                    <Typography as="span" variant="label-md" className="text-vesper-text-secondary">
+                      {h || <span className="sr-only">Actions</span>}
+                    </Typography>
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody className="[&>tr:first-child>td]:pt-vesper-4">
+              {skills.isLoading &&
+                [0, 1, 2, 3].map((i) => (
+                  <tr key={i}>
+                    <td colSpan={8} className="px-vesper-4 py-vesper-2">
+                      <Skeleton height={40} />
+                    </td>
+                  </tr>
+                ))}
+              {skills.isSuccess && rows.length === 0 && (
+                <tr>
+                  <td colSpan={8} className="h-72 text-center">
+                    <EmptyState title="No skills match" className="py-vesper-8">
+                      Clear the search or pick another filter.
+                    </EmptyState>
+                  </td>
+                </tr>
+              )}
+              {rows.map((s) => {
+                const steps = pipeOf(s.id)
+                const robot = robotResult(steps)
+                const v = VERIFIED[s.verification_status] ?? VERIFIED.pending
+                return (
+                  <tr key={s.id} data-testid={`skill-row-${s.id}`} className="odd:[&>td]:bg-vesper-tint-neutral-200 [&>td:first-child]:rounded-l-vesper-2 [&>td:last-child]:rounded-r-vesper-2">
+                    <td className={cell}>
+                      <Typography
+                        as={Link}
+                        to={`/skills/${s.id}`}
+                        variant="label-md"
+                        className="rounded-vesper-half text-vesper-text-primary outline-none hover:underline focus-visible:shadow-vesper-focus-ring"
+                        data-testid={`skill-link-${s.id}`}
+                      >
+                        {s.title}
+                      </Typography>
+                    </td>
+                    <td className={cell}>
+                      <Typography as="span" variant="copy-sm" className="text-vesper-text-secondary">
+                        {s.expert?.name ?? '---'}
+                      </Typography>
+                    </td>
+                    <td className={cell}>
+                      {steps ? (
+                        <PipelineDots steps={steps.map((st) => ({ title: STEP_NAME[st.key] ?? st.title, state: dot(st.status) }))} />
+                      ) : s.status === 'processing' ? (
+                        <StatusIndicator as="span" state="progress" animated label="Processing" className={MONO_STATUS} />
+                      ) : (
+                        <Skeleton width={160} height={6} />
+                      )}
+                    </td>
+                    <td className={cell}>
+                      <Typography as="span" variant="copy-sm-mono" className="tabular-nums">
+                        {s.steps_count || '---'}
+                      </Typography>
+                    </td>
+                    <td className={cell}>
+                      <StatusIndicator as="span" state={v.state} label={v.label} className={MONO_STATUS} />
+                    </td>
+                    <td className={cell}>
+                      <Typography as="span" variant="copy-sm-mono" className="tabular-nums" data-testid={`skill-robot-${s.id}`}>
+                        {robot ?? '---'}
+                      </Typography>
+                    </td>
+                    <td className={cell}>
+                      <Typography as="span" variant="copy-sm-mono" className="text-vesper-text-secondary">
+                        {day(s.created_at)}
+                      </Typography>
+                    </td>
+                    <td className={`${cell} text-right`}>
+                      <Menu
+                        as={IconButton}
+                        size="xs"
+                        variant="ghost"
+                        icon={<Ellipses />}
+                        align="end"
+                        aria-label={`Actions for ${s.title}`}
+                        data-testid={`skill-menu-${s.id}`}
+                        items={[
+                          { text: 'Open lesson', onSelect: () => navigate(`/lessons/${s.id}`), style: s.status === 'ready' ? 'default' : 'disabled' },
+                          { text: 'Rename', onSelect: () => setRenaming(s) },
+                          { text: 'Delete', onSelect: () => setDeleting(s), style: 'danger' },
+                        ]}
+                      />
+                    </td>
+                  </tr>
+                )
+              })}
+            </tbody>
+          </table>
         </div>
-      )}
-    </Page>
+      </div>
+      <RenameSkillModal skill={renaming} onClose={() => setRenaming(null)} />
+      <DeleteSkillModal skill={deleting} onClose={() => setDeleting(null)} />
+    </div>
   )
 }
