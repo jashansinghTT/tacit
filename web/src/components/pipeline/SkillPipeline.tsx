@@ -1,18 +1,13 @@
-import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
-import { Button } from '@tenstorrent/vesper/button'
 import { Skeleton } from '@tenstorrent/vesper/skeleton'
 import { StatusIndicator } from '@tenstorrent/vesper/status-indicator'
 import { TextButton } from '@tenstorrent/vesper/text-button'
-import { addToast } from '@tenstorrent/vesper/toast'
 import { Typography } from '@tenstorrent/vesper/typography'
 import type { PipelineStep, Skill } from '@/lib/api/types'
-import { ApiError } from '@/lib/api/client'
 import { v2 } from '@/lib/api/v2'
 import { summarizeBox, useBoxStatus } from '@/lib/box'
-import { usePipeline, useRunStep, useSkillPipeline } from '@/lib/jobs'
-import { CommandBlock } from '@/components/ui/CommandBlock'
+import { usePipeline, useSkillPipeline } from '@/lib/jobs'
 import { PipelineStepPanel } from '@/components/step/PipelineStepPanel'
 import { MONO_STATUS } from '@/components/step/status'
 import { DatasetResult, EvalResult, ExportResult, ProcessResult, TaskResult, TrainResult } from './StepResults'
@@ -21,7 +16,7 @@ import { DatasetResult, EvalResult, ExportResult, ProcessResult, TaskResult, Tra
 const NEEDS: Record<string, string> = { task: 'skill', dataset: 'task', train: 'dataset', eval: 'train', export: 'dataset', deploy: 'train' }
 
 const active = (s: PipelineStep) => s.status === 'running' || s.status === 'queued'
-const runnable = (s: PipelineStep) => Boolean(s.run && s.command) && s.status !== 'done' && s.status !== 'skipped' && !active(s)
+const runnable = (s: PipelineStep) => Boolean(s.run && s.command) && s.status !== 'done' && s.status !== 'skipped' && s.status !== 'waiting' && !active(s)
 
 /** The box in one line: are the models this pipeline needs serving? */
 function BoxLine() {
@@ -42,43 +37,6 @@ function BoxLine() {
   )
 }
 
-/**
- * "Run remaining steps": runs the next runnable step, waits for it, and goes on until none is left
- * or one fails (design brief 10.6). It runs in the page, so leaving the page stops it after the
- * current step; the step itself keeps running on the box.
- */
-function useRunRemaining(steps: PipelineStep[] | undefined) {
-  const [on, setOn] = useState(false)
-  const started = useRef<Set<string>>(new Set())
-  const runStep = useRunStep()
-  useEffect(() => {
-    if (!on || !steps || runStep.isPending) return
-    if (steps.some(active)) return
-    if (steps.some((s) => started.current.has(s.key) && (s.status === 'failed' || s.status === 'cancelled'))) {
-      setOn(false)
-      return
-    }
-    const next = steps.find(runnable)
-    if (!next || started.current.has(next.key)) {
-      setOn(false)
-      return
-    }
-    started.current.add(next.key)
-    runStep.mutateAsync({ run: next.run!, params: next.run!.params, step: next }).catch((e) => {
-      setOn(false)
-      addToast({ variant: 'danger', timeout: false, content: `${next.title} did not start: ${e instanceof ApiError ? e.message : String(e)}` })
-    })
-  }, [on, steps, runStep])
-  return {
-    running: on,
-    start: () => {
-      started.current = new Set()
-      setOn(true)
-    },
-    stop: () => setOn(false),
-  }
-}
-
 export function SkillPipeline({ skill }: { skill: Skill }) {
   const pipe = useSkillPipeline(skill.id)
   const steps = pipe.data
@@ -90,46 +48,46 @@ export function SkillPipeline({ skill }: { skill: Skill }) {
     placeholderData: keepPreviousData,
     retry: false,
   })
-  const remaining = useRunRemaining(steps)
 
   if (pipe.isLoading) return <div className="flex flex-col gap-vesper-4">{[0, 1, 2].map((i) => <Skeleton key={i} height={120} className="rounded-vesper-2" />)}</div>
   if (!steps) return null
 
   const o = robot.data
   const nextIndex = steps.findIndex(runnable)
-  const anyRunnable = nextIndex >= 0
   const indexOf = (key: string) => steps.findIndex((s) => s.key === key)
   const needs = (s: PipelineStep) => {
+    // the backend says what a waiting step needs (DECISIONS 34: "Needs 01: process the video")
+    if (/^needs\b/i.test(s.summary)) return s.summary.replace(/^needs:?\s*/i, '').replace(/^(\d+):\s*/, '$1 ')
     const k = NEEDS[s.key]
     const i = k ? indexOf(k) : -1
     return !s.command && i >= 0 ? `${String(i + 1).padStart(2, '0')} ${steps[i].title}` : null
   }
-  const runAll = (steps[0] as PipelineStep & { run_all_command?: string }).run_all_command
+  const runAll = steps.find((s) => s.key === 'skill')?.run_all
 
   return (
     <div className="flex flex-col gap-vesper-4" data-testid="skill-pipeline">
       <BoxLine />
-      <div className="flex flex-wrap items-center gap-vesper-3">
-        {remaining.running ? (
-          <Button type="button" variant="tertiary" size="sm" onClick={remaining.stop} data-testid="run-remaining-stop">
-            Stop after this step
-          </Button>
-        ) : (
-          <Button type="button" variant="subtle" size="sm" disabled={!anyRunnable || steps.some(active)} onClick={remaining.start} data-testid="run-remaining">
-            Run remaining steps
-          </Button>
-        )}
-        <Typography as="span" variant="copy-xs" className="text-vesper-text-tertiary">
-          {remaining.running
-            ? 'Running the steps in order; it stops at the first failure.'
-            : anyRunnable
-              ? `Runs ${steps[nextIndex].title.toLowerCase()} and the steps after it, in order, and stops at the first failure.`
-              : steps.some(active)
-                ? 'A step is running.'
-                : 'Nothing left to run.'}
-        </Typography>
-      </div>
-      {runAll && <CommandBlock command={runAll} label="Run-all command" note="Does the same from a terminal on the box." />}
+      {/* one server-side job for what is left (DECISIONS 29); hidden until the app offers it */}
+      {runAll && (
+        <PipelineStepPanel
+          step={{
+            key: 'run',
+            title: 'Run remaining steps',
+            description: 'Runs the steps that are left, in order, as one job, and stops at the first failure. Each step also shows its own progress below.',
+            command: runAll.command,
+            argv: runAll.argv,
+            runs_on: 'cpu',
+            status: 'idle',
+            job_id: null,
+            summary: '',
+            run: runAll.run,
+            logs_command: null,
+            cancel_command: null,
+          }}
+          index={0}
+          skillId={skill.id}
+        />
+      )}
       {steps.map((s, i) => (
         <PipelineStepPanel
           key={s.key}

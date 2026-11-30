@@ -14,6 +14,17 @@ test('runs list every job, newest first, with its exact command', async ({ page 
   await expect(page.getByTestId('runs-table').locator('tr[data-status="failed"]')).toHaveCount(1)
 })
 
+test("a running job's time ticks", async ({ page }) => {
+  test.skip(REAL, 'mock data')
+  await page.goto('/runs')
+  const running = page.getByTestId('runs-table').locator('tr[data-status="running"]').first()
+  await expect(running).toBeVisible()
+  const took = running.locator('td').nth(5)
+  const first = await took.textContent()
+  await page.waitForTimeout(2200)
+  expect(await took.textContent()).not.toBe(first)
+})
+
 test('filters by step and by status', async ({ page }) => {
   test.skip(REAL, 'mock data')
   await page.goto('/runs')

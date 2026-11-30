@@ -148,10 +148,14 @@ export function PipelineStepPanel({
   const runParams = useMemo(() => ({ ...(defaults ?? {}), ...edits }), [defaults, edits])
   const preview = useCommandPreview(skillId, step.key, edited && skillId ? runParams : null)
 
-  // The panel's state: the live job when there is one, else the step's own.
-  let status: StepStatus = step.status === 'idle' && !step.command ? 'waiting' : (step.status as StepStatus)
+  // The panel's state: the live job when there is one, else the step's own. A step waits when the
+  // backend says so (DECISIONS 34) or has no command yet (its input does not exist).
+  const waits = step.status === 'waiting' || (step.status === 'idle' && (!step.command || (!step.run && /^needs\b/i.test(step.summary))))
+  let status: StepStatus = waits ? 'waiting' : (step.status as StepStatus)
   if (job && !isFinal(job.status)) status = job.status === 'cancelling' ? 'running' : (job.status as StepStatus)
   else if (job && (job.status === 'failed' || job.status === 'cancelled') && step.status !== 'running' && step.status !== 'queued') status = job.status
+  // a job this panel follows finished while the step itself names none (the run-all panel)
+  else if (job && job.status === 'done' && step.status === 'idle' && !step.job_id) status = 'done'
   if (runStep.isPending) status = 'queued'
   const active = status === 'running' || status === 'queued'
   const now = useNow(active)
@@ -208,7 +212,9 @@ export function PipelineStepPanel({
             ? undefined
             : preview.pending
               ? 'Updating the command for your settings…'
-              : [
+              : preview.error || !preview.command
+                ? 'This edit is not shown in the command above; the job records the exact command it runs.'
+                : [
                   'With your settings. The job records the exact command it runs.',
                   preview.unrendered.length ? `${preview.unrendered.join(', ')} ${preview.unrendered.length === 1 ? 'goes' : 'go'} to the job but ${preview.unrendered.length === 1 ? 'has' : 'have'} no flag here.` : '',
                 ]
@@ -222,7 +228,7 @@ export function PipelineStepPanel({
         log={jobId ? feed.lines : undefined}
         error={status === 'failed' ? asFailure(job?.error ?? null) ?? (step.summary ? { cause: step.summary } : null) : null}
         errorLive={feed.failedWhileWatching}
-        resultLine={res.line ?? (step.summary || null)}
+        resultLine={status === 'waiting' ? null : (res.line ?? (step.summary || null))}
         result={status === 'done' ? res.body : undefined}
         duration={took}
         starting={runStep.isPending}

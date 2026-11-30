@@ -44,6 +44,8 @@ test('the source picker offers upload, webcam and sample', async ({ page }) => {
   await page.getByText('Upload a video', { exact: true }).click()
   await expect(page.getByTestId('upload-drop')).toBeVisible()
   await page.getByText('Record with the webcam', { exact: true }).click()
+  // a live capture has no CLI equivalent, and the page says so instead of making one up
+  if (!REAL) await expect(page.getByTestId('new-command-note')).toContainText('live capture runs in the browser')
   await page.getByTestId('camera-preview').click()
   await expect(page.getByTestId('live-stage')).toBeVisible()
 })

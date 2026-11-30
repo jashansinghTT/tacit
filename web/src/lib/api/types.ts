@@ -830,7 +830,8 @@ export interface PipelineStep {
   command: string | null
   argv: string[] | null
   runs_on: string
-  status: 'idle' | 'queued' | 'running' | 'done' | 'failed' | 'cancelled' | 'skipped'
+  /** `waiting` (DECISIONS 34): an earlier step must finish first; `summary` says which ("Needs 01: …"). */
+  status: 'idle' | 'queued' | 'running' | 'done' | 'failed' | 'cancelled' | 'skipped' | 'waiting'
   job_id: string | null
   summary: string
   run: StepRun | null
@@ -843,6 +844,8 @@ export interface PipelineStep {
   optional?: boolean
   /** The board's view of a serve step's group: ready, booting, blocked or absent. */
   state?: 'ready' | 'booting' | 'blocked' | 'absent' | string
+  /** The skill step only (DECISIONS 29): one `run` job for the remaining steps, `tt tacit run <skill>`. */
+  run_all?: { command: string; argv: string[]; run: StepRun } | null
 }
 
 /** `POST /api/pipeline/preview` (DECISIONS 25). */
@@ -854,6 +857,8 @@ export interface CommandPreview {
   unrendered?: string[]
   /** Positionals nobody knows yet. */
   missing?: string[]
+  /** Why there is no command (a live capture has no CLI equivalent, DECISIONS 32). */
+  note?: string | null
 }
 
 // ---------------------------------------------------------------------------------------------

@@ -101,14 +101,30 @@ test('a step that fails shows a failure card with what to try', async ({ page })
   await expect(page.getByTestId('step-export-run')).toHaveText('Retry')
 })
 
-test('Run remaining steps runs what is left in order', async ({ page }) => {
+test('Run remaining steps is one job with its own command, and each step shows its part', async ({ page }) => {
   test.setTimeout(60_000)
   await page.goto('/skills/sk_sort')
-  await page.getByTestId('run-remaining').click()
+  // DECISIONS 29: the skill step carries run_all; the panel shows its command
+  await expect(command(page, 'run')).toHaveText('tt tacit run sk_sort --preset realistic')
+  await page.getByTestId('step-run-run').click()
+  const run = panel(page, 'run')
+  await expect(run).toHaveAttribute('data-status', /queued|running/)
+  await expect(run.getByTestId('checklist')).toContainText('Export')
   await expect(panel(page, 'export')).toHaveAttribute('data-status', /queued|running/)
   await expect(panel(page, 'export')).toHaveAttribute('data-status', 'done', { timeout: 20_000 })
-  // it stays open after running, with its result
+  await expect(run).toHaveAttribute('data-status', 'done', { timeout: 20_000 })
+  // the export panel opened when its job started
+  await expect(page.getByTestId('step-export-toggle')).toHaveAttribute('aria-expanded', 'true')
   await expect(page.getByTestId('export-files').locator('tbody tr')).toHaveCount(5)
+})
+
+test('robot steps wait for the processed skill (DECISIONS 34)', async ({ page }) => {
+  await page.goto('/skills/sk_flange')
+  for (const key of ['task', 'dataset', 'train']) {
+    await expect(panel(page, key)).toHaveAttribute('data-status', 'waiting')
+    await expect(page.getByTestId(`step-${key}-needs`)).toHaveText('Needs: 01 process the video')
+  }
+  await expect(panel(page, 'run')).toHaveCount(0)
 })
 
 test('old tab links land on the new tabs; consent is edited from the menu', async ({ page }) => {

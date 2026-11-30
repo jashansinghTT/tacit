@@ -241,7 +241,12 @@ const PLANS: Record<string, (p: Record<string, unknown>) => StagePlan[]> = {
 }
 
 function start(kind: string, skillId: string, params: Record<string, unknown>, cli: Rendered | null, extra: Partial<Parameters<typeof startJob2>[0]> = {}) {
-  return startJob2({ kind, skillId, plan: PLANS[kind](params), cli, queuedSecs: 0.5, ...extra })
+  return startJob2({ kind, skillId, plan: PLANS[kind](params), cli, queuedSecs: Number(params.__queued ?? 0.5), ...extra })
+}
+
+/** How long a step's job takes in the mock (for a run job to chain them). */
+export function stepSecs(kind: string, params: Record<string, unknown> = {}) {
+  return PLANS[kind](params).reduce((a, p) => a + p.secs, 0)
 }
 
 const INTERRUPTED = {

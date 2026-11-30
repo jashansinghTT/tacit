@@ -118,6 +118,14 @@ export default function RunsPage() {
   const skills = useSkills()
   const [kinds, setKinds] = useState<Set<string>>(new Set())
   const [statuses, setStatuses] = useState<Set<string>>(new Set())
+  // a running job's time ticks (the list only re-renders when its data changes)
+  const [now, setNow] = useState(() => Date.now())
+  const anyRunning = (jobs.data ?? []).some((j) => !j.finished_at && (j.status === 'running' || j.status === 'cancelling'))
+  useEffect(() => {
+    if (!anyRunning) return
+    const t = setInterval(() => setNow(Date.now()), 1000)
+    return () => clearInterval(t)
+  }, [anyRunning])
   const openId = params.get('job')
   const all = useMemo(() => jobs.data ?? [], [jobs.data])
   const listed = all.find((j) => j.id === openId) ?? null
@@ -274,7 +282,7 @@ export default function RunsPage() {
                     </td>
                     <td className={cell}>
                       <Typography as="span" variant="copy-sm-mono" className="tabular-nums">
-                        {started ? (formatDuration((ended ?? Date.now()) - started, { min: 0 }) ?? '---') : '---'}
+                        {started ? (formatDuration(Math.max(0, (ended ?? now) - started), { min: 0 }) ?? '---') : '---'}
                       </Typography>
                     </td>
                     <td className={cell}>

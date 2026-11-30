@@ -76,7 +76,7 @@ export default function NewSkillPage() {
   const ready = source === 'upload' ? Boolean(file) : source === 'sample' ? Boolean(sample) : false
 
   // the equivalent command comes from the backend (DECISIONS 25); none is shown until it gives one
-  const preview = useCommandPreview(null, 'ingest', source === 'webcam' ? null : { source, video: file?.name ?? null, sample_id: sampleId, title, expert, consent })
+  const preview = useCommandPreview(null, 'ingest', { source: source === 'webcam' ? 'live' : source, video: file?.name ?? null, sample_id: sampleId, title, expert, consent })
 
   const pick = (f: File | null | undefined) => {
     if (!f) return
@@ -199,6 +199,12 @@ export default function NewSkillPage() {
           data-testid="new-consent"
         />
 
+        {/* a live capture has no CLI equivalent: the backend says so (DECISIONS 32) */}
+        {!preview.command && preview.note && (
+          <Typography variant="copy-xs" className="text-vesper-text-tertiary" data-testid="new-command-note">
+            No command for this: {preview.note}.
+          </Typography>
+        )}
         {source !== 'webcam' && (
           <>
             {preview.command && <CommandBlock command={preview.command} label="Equivalent command" note="Same as pressing Start, from a terminal on the box." testId="new-command" />}
