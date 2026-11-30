@@ -242,8 +242,16 @@ const routes: [string, RegExp, Handler][] = [
   ['GET', /^\/api\/skills\/([\w-]+)$/, ({ m }) => skillOr404(m[1])],
   ['PATCH', /^\/api\/skills\/([\w-]+)$/, ({ m, body }) => {
     const s = skillOr404(m[1])
-    const b = body as Partial<Skill>
+    const b = body as Partial<Skill> & { expert?: string | Skill['expert']; consent?: { motion_data?: boolean; by?: string | null } }
     if (b.title) s.title = b.title
+    if (typeof b.expert === 'string') s.expert = { ...s.expert, id: `x_${b.expert.toLowerCase().replace(/\W+/g, '-')}`, name: b.expert }
+    if (b.consent && typeof b.consent.motion_data === 'boolean') {
+      // CONTRACT 2b, v1 keys mirrored
+      const on = b.consent.motion_data
+      const by = on ? (b.consent.by ?? s.expert.name) : null
+      const at = on ? new Date().toISOString() : null
+      s.consent = { ...s.consent, motion_data: on, motion: on, gaze: on, voice_text: on, by, signed_by: by, at, signed_at: at }
+    }
     if (b.summary) s.summary = b.summary
     if (b.steps) s.steps = s.steps.map((st) => ({ ...st, ...(b.steps!.find((x) => x.id === st.id) ?? {}) }))
     if (b.qa) {

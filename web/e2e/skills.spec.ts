@@ -38,24 +38,21 @@ test('a skill can be renamed and deleted from its menu', async ({ page }) => {
   await expect(page.getByTestId('skill-row-sk_valve')).toHaveCount(0)
 })
 
-test('every skill tab renders', async ({ page }) => {
+test('the Lesson tab keeps the v1 lesson views until ui2 rebuilds them', async ({ page }) => {
   const id = await openReadySkill(page)
+  await page.getByTestId('skill-tab-lesson').click()
+  await expect(page).toHaveURL(new RegExp(`/skills/${id}\\?tab=lesson`))
   await expect(page.getByTestId('skill-player')).toBeVisible()
   await expect(page.getByTestId('steps-list')).toBeVisible()
   await expect(page.getByTestId('models-used')).toBeVisible()
   await page.getByTestId('player-toggle').click()
 
   await page.getByTestId('tab-twin').click()
-  await expect(page).toHaveURL(new RegExp(`/skills/${id}\\?tab=twin`))
   await expect(page.getByTestId('twin-viewer')).toBeVisible({ timeout: 30_000 })
 
   await page.getByTestId('tab-sop').click()
   await expect(page.getByTestId('sop-panel')).toBeVisible()
   await expect(page.getByTestId('sop-export')).toBeEnabled()
-
-  await page.getByTestId('tab-verify').click()
-  await expect(page.getByTestId('verify-summary')).toBeVisible()
-  await expect(page.getByTestId('verify-compare')).toBeVisible()
 
   await page.getByTestId('tab-answer').click()
   await expect(page.getByTestId('pending-questions')).toBeVisible()
@@ -69,6 +66,7 @@ test('an expert can answer a pending question by typing', async ({ page }) => {
     await page.goto(`/skills/${id}?tab=answer`)
   } else {
     await openReadySkill(page)
+    await page.getByTestId('skill-tab-lesson').click()
     await page.getByTestId('tab-answer').click()
   }
   const card = page.locator('[data-testid^="question-"]').first()
@@ -88,7 +86,7 @@ test('a supervisor audits a worker run against the skill', async ({ page }) => {
     await page.goto(`/skills/${id}?tab=audit`)
   } else {
     await openReadySkill(page)
-    await page.getByTestId('tab-audit').click()
+    await page.getByTestId('skill-tab-audit').click()
   }
   await page.getByTestId('audit-worker').fill('QA e2e worker')
   await page.getByTestId('audit-file').setInputFiles(new URL('../public/mock/samples/sort.mp4', import.meta.url).pathname)

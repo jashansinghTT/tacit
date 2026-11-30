@@ -94,6 +94,7 @@ test('sample clips carry their footage credit', async ({ page }) => {
 
 test('a sample-based skill credits its footage where the video plays', async ({ page }) => {
   test.skip(REAL, 'mock data')
-  await page.goto('/skills/sk_sort')
+  // the video plays in the Lesson tab, so the credit is there
+  await page.goto('/skills/sk_sort?tab=lesson')
   await expect(page.getByTestId('footage-credit')).toContainText('Sample footage:')
 })

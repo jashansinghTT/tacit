@@ -40,6 +40,8 @@ function targetSpec(defaultTarget: unknown): ParamSpec {
 function paramsOf(step: PipelineStep, values: Record<string, unknown>): StepParam[] {
   const out: StepParam[] = []
   for (const [name, def] of Object.entries(step.run?.params ?? {})) {
+    // ids the step chose itself (an export's source dataset) are not edited here
+    if (step.key === 'export' && name === 'source') continue
     const spec = name === 'target' && step.key === 'eval' ? targetSpec(def) : PARAMS[name]
     if (!spec) continue
     const v = values[name] ?? def
@@ -128,7 +130,12 @@ export function PipelineStepPanel({
   const cancel = useCancelJob()
 
   // Follow the job the step names, or the one this panel just started (until the step catches up).
-  const jobId = startedJob && startedJob !== step.job_id && runStep.isSuccess ? startedJob : step.job_id
+  // A step may stop naming a job it ran (a cancelled task check): keep showing the last one seen.
+  const [seenJob, setSeenJob] = useState<string | null>(null)
+  useEffect(() => {
+    if (step.job_id) setSeenJob(step.job_id)
+  }, [step.job_id])
+  const jobId = startedJob && startedJob !== step.job_id && runStep.isSuccess ? startedJob : (step.job_id ?? seenJob)
   useEffect(() => {
     if (startedJob && step.job_id === startedJob) setStartedJob(null)
   }, [step.job_id, startedJob])

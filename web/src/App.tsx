@@ -6,7 +6,7 @@ import { MOCK } from '@/lib/api/client'
 
 const Skills = lazy(() => import('@/pages/Skills'))
 const Studio = lazy(() => import('@/pages/Studio'))
-const SkillDetail = lazy(() => import('@/pages/SkillDetail'))
+const SkillPage = lazy(() => import('@/pages/Skill'))
 const Learn = lazy(() => import('@/pages/Learn'))
 const Lesson = lazy(() => import('@/pages/Lesson'))
 const RobotLab = lazy(() => import('@/pages/RobotLab'))
@@ -40,7 +40,7 @@ export default function App() {
         <Routes>
           <Route path="/" element={<Skills />} />
           <Route path="/new" element={legacy(<Studio />)} />
-          <Route path="/skills/:id" element={legacy(<SkillDetail />)} />
+          <Route path="/skills/:id" element={<SkillPage />} />
           <Route path="/lessons" element={legacy(<Learn />)} />
           <Route path="/lessons/:skillId" element={legacy(<Lesson />)} />
           <Route path="/runs" element={<Runs />} />

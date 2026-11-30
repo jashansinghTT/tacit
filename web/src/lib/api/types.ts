@@ -179,6 +179,11 @@ export interface Consent {
   raw_video: boolean
   signed_by?: string | null
   signed_at?: string | null
+  /** CONTRACT 2b (the v1 keys above are mirrored): export of motion data needs `motion_data`. */
+  motion_data?: boolean
+  video?: boolean
+  by?: string | null
+  at?: string | null
 }
 
 export interface Step {

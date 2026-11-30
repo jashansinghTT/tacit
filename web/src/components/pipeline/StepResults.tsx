@@ -1,0 +1,521 @@
+import type { ReactNode } from 'react'
+import { Link } from 'react-router-dom'
+import { useQuery } from '@tanstack/react-query'
+import { Tag } from '@tenstorrent/vesper/tag'
+import { TextButton } from '@tenstorrent/vesper/text-button'
+import { ArrowRight, Download } from '@tenstorrent/vesper/icons'
+import { Typography } from '@tenstorrent/vesper/typography'
+import type { DatasetManifest, EvalInfo, ExportInfo, Skill, TaskCheck, TrainRunInfo } from '@/lib/api/types'
+import { v2 } from '@/lib/api/v2'
+import { fmtClock } from '@/lib/format'
+import { wilson } from '@/lib/stats'
+import { CopyField } from '@/components/ui/CopyField'
+import { DiffBar, RateBar, rateText } from '@/components/charts/RateBar'
+import { LossChart, SimValChart } from '@/components/charts/TrainCharts'
+
+export function fmtBytes(b: number | null | undefined) {
+  if (b == null) return '---'
+  const units = ['B', 'KB', 'MB', 'GB', 'TB']
+  let v = b
+  let i = 0
+  while (v >= 1000 && i < units.length - 1) {
+    v /= 1000
+    i++
+  }
+  return `${v >= 100 || i === 0 ? v.toFixed(0) : v.toFixed(1)} ${units[i]}`
+}
+
+const num = (v: number | null | undefined, digits = 0) => (v == null ? '---' : v.toLocaleString('en-US', { maximumFractionDigits: digits }))
+
+/** The robot part's split names as people say them. */
+const SPLIT: Record<string, string> = { train: 'train', val: 'validation', test_id: 'test (in distribution)', test_ood: 'test (held out)' }
+
+function Inset({ children, className = '' }: { children: ReactNode; className?: string }) {
+  return <div className={`rounded-vesper-1 bg-vesper-tint-neutral-100 p-vesper-4 ${className}`}>{children}</div>
+}
+
+/** Label-value facts in a grid (the inset of brief 7.3). */
+function Facts({ items }: { items: [string, ReactNode][] }) {
+  return (
+    <Inset>
+      <dl className="grid grid-cols-[repeat(auto-fill,minmax(10rem,1fr))] gap-x-vesper-6 gap-y-vesper-3">
+        {items.map(([k, v]) => (
+          <div key={k} className="flex flex-col gap-vesper-1">
+            <Typography as="dt" variant="label-xs" className="text-vesper-text-tertiary">
+              {k}
+            </Typography>
+            <Typography as="dd" variant="label-sm-mono" className="text-vesper-text-primary tabular-nums">
+              {v}
+            </Typography>
+          </div>
+        ))}
+      </dl>
+    </Inset>
+  )
+}
+
+const th = 'border-b border-vesper-border-tertiary px-vesper-3 pb-vesper-2 text-left font-normal whitespace-nowrap'
+const td = 'px-vesper-3 py-vesper-2 align-middle'
+
+function Th({ children }: { children?: ReactNode }) {
+  return (
+    <th scope="col" className={th}>
+      <Typography as="span" variant="label-xs" className="text-vesper-text-secondary">
+        {children}
+      </Typography>
+    </th>
+  )
+}
+
+// ------------------------------------------------------------------------------------ 01 skill
+export function ProcessResult({ skill }: { skill: Skill }) {
+  const v = skill.verification
+  const d = v.details ?? {}
+  return (
+    <div className="flex flex-col gap-vesper-4" data-testid="result-skill">
+      {skill.steps.length > 0 && (
+        <ol className="flex flex-col divide-y divide-vesper-border-tertiary rounded-vesper-1 border border-vesper-border-tertiary">
+          {skill.steps.map((st) => (
+            <li key={st.id} className="flex items-baseline gap-vesper-3 px-vesper-3 py-vesper-2">
+              <Typography as="span" variant="label-xs-mono" className="text-vesper-text-tertiary tabular-nums">
+                {String(st.index).padStart(2, '0')}
+              </Typography>
+              <Typography as="span" variant="copy-sm" className="min-w-0 flex-1 text-vesper-text-primary">
+                {st.title}
+              </Typography>
+              <Typography as="span" variant="label-xs-mono" className="text-vesper-text-tertiary tabular-nums">
+                {fmtClock(st.t_start)}–{fmtClock(st.t_end)}
+              </Typography>
+            </li>
+          ))}
+        </ol>
+      )}
+      <Facts
+        items={[
+          ['3D check', v.status === 'verified' ? `verified ${v.score?.toFixed(2) ?? ''}` : v.status],
+          ['Views', num(d.views)],
+          ['Reprojection', d.reproj_px != null ? `${d.reproj_px.toFixed(1)} px` : d.reproj_rel != null ? `${(d.reproj_rel * 100).toFixed(1)}%` : '---'],
+          ['Depth stability', d.depth_stability != null ? d.depth_stability.toFixed(3) : '---'],
+          ['Camera drift', d.camera_drift != null ? d.camera_drift.toFixed(4) : '---'],
+          ['Checked with', 'VGGT-1B on chip 0'],
+        ]}
+      />
+      {skill.models_used?.length > 0 && (
+        <table className="w-full border-collapse" aria-label="Models that served this skill">
+          <thead>
+            <tr>
+              <Th>Model</Th>
+              <Th>Where</Th>
+              <Th>Calls</Th>
+              <Th>p50</Th>
+            </tr>
+          </thead>
+          <tbody>
+            {skill.models_used.map((m) => (
+              <tr key={m.model}>
+                <td className={td}>
+                  <Typography as="span" variant="copy-sm">
+                    {m.model}
+                  </Typography>
+                </td>
+                <td className={td}>
+                  <Typography as="span" variant="copy-sm-mono">
+                    {m.chip == null ? 'CPU' : `chip ${m.chip}`}
+                  </Typography>
+                </td>
+                <td className={td}>
+                  <Typography as="span" variant="copy-sm-mono" className="tabular-nums">
+                    {num(m.calls)}
+                  </Typography>
+                </td>
+                <td className={td}>
+                  <Typography as="span" variant="copy-sm-mono" className="tabular-nums">
+                    {m.p50_ms == null ? '---' : `${m.p50_ms.toFixed(1)} ms`}
+                  </Typography>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      )}
+      <TextButton as={Link} to={`/lessons/${skill.id}`} iconRight={<ArrowRight />} size="sm" className="self-start">
+        Open the lesson
+      </TextButton>
+    </div>
+  )
+}
+
+// ------------------------------------------------------------------------------------ 02 task
+export function TaskResult({ check }: { check: TaskCheck | null | undefined }) {
+  if (!check) return null
+  const splits = Object.entries(check.splits)
+  return (
+    <div className="flex flex-col gap-vesper-3" data-testid="result-task">
+      <Typography variant="copy-sm" className="text-vesper-text-secondary">
+        The scripted expert on each split. {check.ok ? 'A policy can learn this task from it.' : (check.reason ?? 'It fails too often for a policy to learn from it.')}
+      </Typography>
+      <table className="w-full border-collapse" aria-label="Scripted expert by split">
+        <thead>
+          <tr>
+            <Th>Split</Th>
+            <Th>Success (95% interval)</Th>
+            <Th />
+          </tr>
+        </thead>
+        <tbody>
+          {splits.map(([name, r]) => (
+            <tr key={name}>
+              <td className={td}>
+                <Typography as="span" variant="copy-sm">
+                  {SPLIT[name] ?? name}
+                </Typography>
+              </td>
+              <td className={`${td} w-1/3`}>
+                <RateBar rate={r} label={SPLIT[name] ?? name} />
+              </td>
+              <td className={td}>
+                <Typography as="span" variant="copy-xs-mono" className="tabular-nums">
+                  {rateText(r)}
+                </Typography>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  )
+}
+
+// --------------------------------------------------------------------------------- 03 dataset
+export function DatasetResult({ ds }: { ds: DatasetManifest | null | undefined }) {
+  if (!ds || ds.status !== 'done') return null
+  const el = ds.episode_length
+  const lr = ds.validation?.lerobot
+  return (
+    <div className="flex flex-col gap-vesper-4" data-testid="result-dataset">
+      <div className="flex flex-wrap items-center gap-vesper-2">
+        {ds.formats.map((f) => (
+          <Tag key={f} size="sm">
+            <span className="font-vesper-mono normal-case">{f}</span>
+          </Tag>
+        ))}
+        {ds.lerobot_validated ? (
+          <Tag size="sm" variant="success-subtle">
+            LeRobot {lr?.version ?? 'v3'} validated
+          </Tag>
+        ) : (
+          <Tag size="sm" variant="warning-subtle">
+            Not validated
+          </Tag>
+        )}
+        {ds.observation && (
+          <Tag size="sm">
+            <span className="normal-case">observation: {ds.observation}</span>
+          </Tag>
+        )}
+      </div>
+      <Facts
+        items={[
+          ['Episodes kept', `${num(ds.kept)} of ${num(ds.episodes)}`],
+          ['Frames', num(ds.frames)],
+          ['Robot-hours', num(ds.robot_hours, 2)],
+          ['Size', fmtBytes(ds.size_bytes)],
+          ['Episode length', el ? `${el.min}–${el.max} (median ${el.median}) steps` : '---'],
+          ['Demonstrations', ds.source ?? '---'],
+        ]}
+      />
+      <div className="flex flex-col gap-vesper-2">
+        <Typography variant="label-xs" className="text-vesper-text-tertiary">
+          Generator success (the scripted expert, every episode it tried)
+        </Typography>
+        <div className="flex items-center gap-vesper-4">
+          <RateBar rate={ds.generator} label="Generator success" className="max-w-sm flex-1" />
+          <Typography as="span" variant="copy-xs-mono" className="tabular-nums">
+            {rateText(ds.generator)}
+          </Typography>
+        </div>
+      </div>
+      <CopyField label="Dataset path" value={ds.path} />
+      <TextButton as="a" href={`/api/v2/robot/artifacts/${ds.id}/download`} iconLeft={<Download />} size="sm" className="self-start">
+        Download the LeRobot dataset
+      </TextButton>
+    </div>
+  )
+}
+
+// ----------------------------------------------------------------------------------- 04 train
+export function TrainResult({ run, live }: { run: TrainRunInfo | null | undefined; live: boolean }) {
+  const metrics = useQuery({
+    queryKey: ['v2', 'metrics', run?.id],
+    queryFn: () => v2.trainMetrics(run!.id),
+    enabled: Boolean(run?.id),
+    refetchInterval: live ? 3000 : false,
+  })
+  if (!run) return null
+  const rows = metrics.data?.rows ?? []
+  const b = run.best
+  return (
+    <div className="flex flex-col gap-vesper-6" data-testid="result-train">
+      {b && (
+        <Typography variant="copy-sm" className="text-vesper-text-secondary">
+          Kept checkpoint: seed {b.seed} at step {b.step.toLocaleString()}
+          {b.sim_val ? `, simulated validation ${rateText(b.sim_val)}` : ''}
+          {b.val_loss != null ? `, validation loss ${b.val_loss.toFixed(4)}` : ''}.
+        </Typography>
+      )}
+      {rows.length > 0 && <LossChart rows={rows} bestStep={b?.step} />}
+      {rows.length > 0 && <SimValChart rows={rows} best={b} wilson={wilson} />}
+      {run.seeds_summary && run.seeds_summary.length > 0 && (
+        <table className="w-full border-collapse" aria-label="Each seed" data-testid="seeds-table">
+          <thead>
+            <tr>
+              <Th>Seed</Th>
+              <Th>Best step</Th>
+              <Th>Simulated validation</Th>
+              <Th>Best val loss</Th>
+              <Th>Final loss</Th>
+            </tr>
+          </thead>
+          <tbody>
+            {run.seeds_summary.map((s) => (
+              <tr key={s.seed}>
+                {[
+                  String(s.seed),
+                  s.best_step != null ? s.best_step.toLocaleString() : '---',
+                  s.best_sim_val ? `${s.best_sim_val.k}/${s.best_sim_val.n}` : '---',
+                  s.best_val_loss != null ? s.best_val_loss.toFixed(4) : '---',
+                  s.final_loss != null ? s.final_loss.toFixed(4) : '---',
+                ].map((v, i) => (
+                  <td key={i} className={td}>
+                    <Typography as="span" variant="copy-sm-mono" className="tabular-nums">
+                      {v}
+                    </Typography>
+                  </td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      )}
+      <Facts
+        items={[
+          ['Policy', run.policy],
+          ['Device', run.device === 'cpu' ? 'CPU' : run.device],
+          ['Seeds', num(run.seeds)],
+          ['Steps', num(Number(run.config?.steps ?? NaN) || null)],
+          ['Episodes (train / val)', run.data ? `${num(run.data.train_episodes)} / ${num(run.data.val_episodes)}` : '---'],
+          ['Train frames', run.data ? num(run.data.train_frames) : '---'],
+        ]}
+      />
+      {b?.path && <CopyField label="Kept checkpoint" value={b.path} />}
+    </div>
+  )
+}
+
+// -------------------------------------------------------------------------------- 05 evaluate
+const CATEGORY: Record<string, string> = {
+  timeout_pick: 'ran out of time picking',
+  timeout_place: 'ran out of time placing',
+  dropped: 'dropped the part',
+  wrong_place: 'put it in the wrong place',
+  incomplete: 'did not finish',
+  tracking: 'lost tracking',
+  unreachable: 'could not reach',
+  sim_error: 'simulator error',
+  stopped: 'stopped',
+  other: 'other',
+}
+
+/** "Robot-ready" means the lower bound of the test_id interval is at least 80% (DECISIONS 7). */
+export function robotReady(ev: EvalInfo | null | undefined) {
+  const t = ev?.splits.find((s) => s.name === 'test_id')
+  return t ? t.ci[0] >= 0.8 : null
+}
+
+export function EvalResult({ ev }: { ev: EvalInfo | null | undefined }) {
+  if (!ev || ev.status !== 'done' || ev.splits.length === 0) return null
+  const ready = robotReady(ev)
+  const tid = ev.splits.find((s) => s.name === 'test_id')
+  return (
+    <div className="flex flex-col gap-vesper-5" data-testid="result-eval">
+      <div className="flex flex-wrap items-center gap-vesper-3">
+        {ready != null &&
+          (ready ? (
+            <Tag size="sm" variant="success-subtle" data-testid="robot-ready">
+              Robot-ready
+            </Tag>
+          ) : (
+            <Tag size="sm" variant="warning-subtle" data-testid="robot-ready">
+              Not robot-ready yet
+            </Tag>
+          ))}
+        {tid && (
+          <Typography as="span" variant="copy-xs" className="text-vesper-text-secondary">
+            Robot-ready needs the lower end of the in-distribution interval at 80% or more; it is {(tid.ci[0] * 100).toFixed(1)}%.
+          </Typography>
+        )}
+      </div>
+      <div className="overflow-x-auto">
+        <table className="w-full min-w-[54rem] border-collapse [&_td]:whitespace-nowrap" aria-label="Evaluation by split" data-testid="eval-table">
+          <thead>
+            <tr>
+              <Th>Split</Th>
+              <Th>{ev.target === 'scripted' ? 'Scripted expert' : `Policy ${ev.target}`}</Th>
+              <Th>{ev.baseline ? `Baseline (${ev.baseline})` : 'Baseline'}</Th>
+              <Th>Difference (paired)</Th>
+              <Th>McNemar p</Th>
+            </tr>
+          </thead>
+          <tbody>
+            {ev.splits.map((s) => (
+              <tr key={s.name} data-testid={`eval-${s.name}`}>
+                <td className={td}>
+                  <Typography as="span" variant="copy-sm">
+                    {SPLIT[s.name] ?? s.name}
+                  </Typography>
+                </td>
+                <td className={`${td} min-w-56`}>
+                  <div className="flex flex-col gap-vesper-1">
+                    <RateBar rate={s} baseline={s.baseline} threshold={s.name === 'test_id' ? 0.8 : undefined} label={`${SPLIT[s.name] ?? s.name}, policy`} />
+                    <Typography as="span" variant="copy-xs-mono" className="tabular-nums">
+                      {rateText(s)}
+                    </Typography>
+                  </div>
+                </td>
+                <td className={td}>
+                  <Typography as="span" variant="copy-xs-mono" className="tabular-nums">
+                    {s.baseline ? rateText(s.baseline) : '---'}
+                  </Typography>
+                </td>
+                <td className={`${td} min-w-44`}>
+                  {s.paired ? (
+                    <div className="flex flex-col gap-vesper-1">
+                      <DiffBar diff={s.paired.diff} ci={s.paired.ci} label={`${SPLIT[s.name] ?? s.name}, policy minus baseline`} />
+                      <Typography as="span" variant="copy-xs-mono" className="tabular-nums">
+                        {s.paired.diff >= 0 ? '+' : '−'}
+                        {Math.abs(s.paired.diff * 100).toFixed(1)} pts ({(s.paired.ci[0] * 100).toFixed(1)} to {(s.paired.ci[1] * 100).toFixed(1)})
+                      </Typography>
+                    </div>
+                  ) : (
+                    '---'
+                  )}
+                </td>
+                <td className={td}>
+                  <Typography as="span" variant="copy-sm-mono" className="tabular-nums">
+                    {s.paired ? s.paired.mcnemar_p.toFixed(3) : '---'}
+                  </Typography>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      {ev.splits.map((s) => {
+        const fails = Object.entries(s.failures).filter(([, n]) => n > 0).sort((a, b) => b[1] - a[1])
+        if (fails.length === 0) return null
+        const max = Math.max(...fails.map(([, n]) => n))
+        const tts = [...s.time_to_success_s].sort((a, b) => a - b)
+        return (
+          <section key={s.name} className="flex flex-col gap-vesper-3" aria-label={`Failures on ${SPLIT[s.name] ?? s.name}`} data-testid={`failures-${s.name}`}>
+            <Typography as="h4" variant="label-sm" className="text-vesper-text-primary">
+              Why episodes failed · {SPLIT[s.name] ?? s.name} ({s.n - s.k} of {s.n})
+            </Typography>
+            <ul className="flex flex-col gap-vesper-2">
+              {fails.map(([cat, n]) => (
+                <li key={cat} className="grid grid-cols-[12rem_minmax(0,1fr)_2.5rem] items-center gap-vesper-3">
+                  <Typography as="span" variant="copy-xs" className="text-vesper-text-secondary">
+                    {CATEGORY[cat] ?? cat}
+                  </Typography>
+                  <span className="h-2 rounded-r-vesper-1" style={{ width: `${(n / max) * 100}%`, background: 'var(--tacit-chart-1)' }} aria-hidden />
+                  <Typography as="span" variant="copy-xs-mono" className="text-right tabular-nums">
+                    {n}
+                  </Typography>
+                </li>
+              ))}
+            </ul>
+            {s.top_reasons && s.top_reasons.length > 0 && (
+              <ul className="flex flex-col gap-vesper-1">
+                {s.top_reasons.map(([why, n]) => (
+                  <Typography as="li" key={why} variant="copy-xs" className="text-vesper-text-secondary">
+                    {n}× {why}
+                  </Typography>
+                ))}
+              </ul>
+            )}
+            <Typography variant="copy-xs-mono" className="text-vesper-text-tertiary">
+              {tts.length > 0 && `Time to success: median ${tts[Math.floor(tts.length / 2)].toFixed(1)} s, slowest ${tts[tts.length - 1].toFixed(1)} s. `}
+              {s.failed_seeds && s.failed_seeds.length > 0 && `Failed seeds: ${s.failed_seeds.join(', ')}.`}
+            </Typography>
+          </section>
+        )
+      })}
+      {ev.episodes_url && (
+        <TextButton as="a" href={ev.episodes_url} iconLeft={<Download />} size="sm" className="self-start">
+          Every episode (CSV)
+        </TextButton>
+      )}
+    </div>
+  )
+}
+
+// ---------------------------------------------------------------------------------- 06 export
+export function ExportResult({ ex }: { ex: ExportInfo | null | undefined }) {
+  if (!ex || ex.status !== 'done') return null
+  const total = ex.files.reduce((a, f) => a + f.bytes, 0)
+  return (
+    <div className="flex flex-col gap-vesper-4" data-testid="result-export">
+      <div className="flex flex-wrap items-center gap-vesper-2">
+        <Tag size="sm">
+          <span className="font-vesper-mono normal-case">{ex.format}</span>
+        </Tag>
+        {ex.validation &&
+          (ex.validation.ok ? (
+            <Tag size="sm" variant="success-subtle">
+              Valid
+            </Tag>
+          ) : (
+            <Tag size="sm" variant="danger-subtle">
+              Not valid
+            </Tag>
+          ))}
+        <Typography as="span" variant="copy-xs" className="text-vesper-text-secondary">
+          {ex.validation?.detail} · {ex.files.length} files, {fmtBytes(total)}
+        </Typography>
+      </div>
+      <table className="w-full border-collapse" aria-label="Exported files" data-testid="export-files">
+        <thead>
+          <tr>
+            <Th>File</Th>
+            <Th>Size</Th>
+            <Th>sha256</Th>
+          </tr>
+        </thead>
+        <tbody>
+          {ex.files.map((f) => (
+            <tr key={f.path}>
+              <td className={td}>
+                <Typography as="span" variant="copy-xs-mono" className="break-all">
+                  {f.path}
+                </Typography>
+              </td>
+              <td className={td}>
+                <Typography as="span" variant="copy-xs-mono" className="whitespace-nowrap tabular-nums">
+                  {fmtBytes(f.bytes)}
+                </Typography>
+              </td>
+              <td className={td}>
+                <Typography as="span" variant="copy-xs-mono" className="text-vesper-text-secondary" title={f.sha256}>
+                  {f.sha256.slice(0, 12)}…
+                </Typography>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <TextButton as="a" href={`/api/v2/robot/artifacts/${ex.id}/download`} iconLeft={<Download />} size="sm" className="self-start">
+        Download the export
+      </TextButton>
+    </div>
+  )
+}
+
