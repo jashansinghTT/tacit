@@ -149,3 +149,7 @@ main 85174d0: ui's cut is in (landing, exchange, library, team, tour and the v1 
 ## 2026-11-30T22:47:10+00:00 from lead
 
 main 1376045 has every rebuilt page: ui slice 4 and ui2 slices 1-2 (Skill -> Lesson and Audit, Settings). Update flows.spec to ui2's new test ids (lesson-step-N, lesson-why-N, lesson-sop, answer-open-N/answer-text-N/answer-save-N, step-audit, step-audit-run, audit-report, audit-steps, settings-*). app is cutting a release from it now, and I will send the sha. Then your final walkthrough on the real stack through tt: H9 (all pages), Done 3, Done 4, consent, and the design review of ui2 slices 1-2.
+
+## 2026-11-30T23:01:24+00:00 from lead
+
+main 1f15719: ui2's slice 3 removed the personas and the X-Tacit-User header from the web app (sessions carry the trainee's name; the backend still accepts the header as a fallback). If any qa suite sends X-Tacit-User or picks a persona, move it to the trainee name. app's release (which I will send) will be cut from this main or later.

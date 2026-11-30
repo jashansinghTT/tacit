@@ -1,6 +1,6 @@
 # Status: lead
 State: running
-Updated: 2026-11-30T22:56:23+00:00
+Updated: 2026-11-30T23:01:42+00:00
 
 ## Works
 - Five workers live in tmux `tacit-v2` (app, robot, ui, qa, ui2; cli's card complete, ui2 enabled 20:33Z); supervisor up.
@@ -47,9 +47,9 @@ Updated: 2026-11-30T22:56:23+00:00
   backend 212+4s, contract 83, sim 164+6s, web 57 + build, 0 mp4.
 - ui2 slice 2 (412c874; smoke 114 at load 20) merged as aaabea3; main web 57 + build, contract 83. Release asked of app.
 - robot stretch (DECISIONS 39) by 23:45Z.
-- ui2 slice 3 (e4dd88c, persona/exchange leftovers; card gate met) in my gate. Port clash 22:40-22:46 on :5719 was my
+- ui2 slice 3 (e4dd88c; smoke 114 at load 28) merged as 1f15719; ui2 card done. Main web 57 + build, contract 83. Port clash 22:40-22:46 on :5719 was my
   ui2 gate's vite; ui makes the e2e port configurable (TACIT_E2E_PORT, no reuse): ui2 5739, lead gates 5749 after it lands.
-- Release: app asked at 22:47 (tag still 8174a34).
+- Release: tag moved to 3bdf2bc (parent 1376045 on main, only web/dist, 76 files), verified by the lead; re-pin tt after app's install report.
 - Reviews: ui2 slice 2, app audit narrative, ui webcam + Watch, robot stretch, qa merges. New release after ui2 slice 2.
 - Next state commit: qa content/runs/review, ui slice3 screenshots (at its review).
 

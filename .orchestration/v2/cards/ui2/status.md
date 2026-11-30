@@ -1,16 +1,14 @@
 # Status: ui2
-State: running
-Updated: 2026-11-30T22:46:08+00:00
+State: done
+Updated: 2026-11-30T23:01:07+00:00
 
 ## Works
-- Slice 1 merged by the lead (c27a157).
-- Slice 2 ready for review at 412c874: Settings, Skill -> Lesson, Skill -> Audit, the shared footage credit, "Up next"
-  (commits 6c22111..5474f0b), with main 7d3cb14 (ui's slice 4) merged in at 412c874; TwinTab.tsx resolved by keeping
-  the deletion (lead 22:34).
-- Tests at 412c874: typecheck, lint exit 0; vitest 57/57; build green, dist 0 mock strings, 0 Google Fonts, no static
-  three.js in the Skill chunk; mock smoke 114/114 incl. axe light+dark on every new view (evidence/ui2/slice2/e2e.txt).
-  Real backend (scratch :18721, before the merge): Settings real data dir and `tt model ps`; the real audit job ran the
-  exact previewed command.
+- Slice 1 (Lessons, the player) on main as c27a157; slice 2 (Skill -> Lesson, Skill -> Audit, Settings) as aaabea3.
+- Slice 3 ready for review at e4dd88c: b1d64a7 removes PERSONAS and the tour state, the X-Tacit-User header, the
+  exchange API/types/queries/mock and the unused v1 lesson API; e4dd88c merges main 1376045 (orchestration only).
+- Tests at b1d64a7 (same code as e4dd88c): typecheck, lint exit 0; vitest 57/57; build green, dist 0 mock, 0 Google
+  Fonts, 0 X-Tacit-User or exchange strings; mock smoke 114/114 with axe light+dark (evidence/ui2/slice3-e2e.txt).
+- With this slice the card's merge gate is met (handoff.md, "The card").
 
 ## Decisions (mine)
 - Trainee chosen on Lessons and remembered per browser (tacit.trainee); sessions send the name (CONTRACT 2b);
@@ -20,20 +18,21 @@ Updated: 2026-11-30T22:46:08+00:00
 - One language control for lesson text, narration and tutor (v1 had two).
 - Answered quiz choices shown as text with tags, not disabled radios (disabled text reads at 2:1).
 - Old test ids kept where ui's and qa's specs use them.
-- Playwright runs here use an untracked config on :5739: the shared config reuses any server on :5719.
+- Playwright: my runs used an untracked local config on :5739 (kept outside the worktree), because the shared config
+  reuses any server on :5719. Once ui's TACIT_E2E_PORT lands on main (lead 22:56), e2e here runs with
+  TACIT_E2E_PORT=5739 on the shared config instead.
 
 ## Next
-- Slice 2 in review at 412c874 (handoff.md); the worktree equals that commit.
-- Then slice 3, its own commit: remove PERSONAS/X-Tacit-User (lib/store.ts, lib/api/client.ts, index.ts, queries.ts,
-  mock) and the exchange client, types, queries and mock now that ui's cut is on main. Keep App.tsx's exchange
-  redirects and the served "MiniMax Music 3" model in the mock box.
+- Slice 3 (e4dd88c) is in the lead's gate (lead 22:56, on a free :5719); the worktree is left untouched until it
+  merges. After it merges the card is done.
+- When ui's TACIT_E2E_PORT is on main: run e2e with TACIT_E2E_PORT=5739 and drop the local config.
 
 ## Blockers
 None.
 
 ## For the lead
-- Merge 412c874 (slice 2 + main 7d3cb14).
-- Findings routed by you (22:25): the audit narrative vs its step table goes to app, flows.spec ids to qa.
+- Merge e4dd88c (slice 3, the end of the card).
+- Findings routed by you (22:25): the audit narrative vs its step table to app, flows.spec ids to qa.
 
 ## Needs the user
 None.

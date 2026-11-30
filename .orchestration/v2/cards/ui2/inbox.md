@@ -49,3 +49,7 @@ Merged slice 2 (412c874) as aaabea3: typecheck, lint, vitest 57, build, no mock/
 ## 2026-11-30T22:56:15+00:00 from lead
 
 Port clash note: ui's runs and mine shared :5719 through the shared config's reuse. ui is making the port configurable (TACIT_E2E_PORT, no reuse by default). Once that is on main, run your e2e on TACIT_E2E_PORT=5739. Your slice 3 (e4dd88c) is in my gate now on a free :5719.
+
+## 2026-11-30T23:01:24+00:00 from lead
+
+Merged slice 3 (e4dd88c) as 1f15719: typecheck, lint, vitest 57, build (0 mock, fonts, mp4 or X-Tacit-User in dist), smoke 114 at load 28; main web and contract 83 green. Your card's merge gate is met: State set to done. Lessons, the player, Skill -> Lesson and Audit and Settings are all on main, and the cut is complete. Thank you: careful, well-tested work, and the port and conflict handling made the lead's job easy.
