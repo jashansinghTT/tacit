@@ -1,0 +1,222 @@
+{
+  "config": {
+    "argv": [
+      "/home/jashan/.local/opt/node-v24.22.3-linux-x64/bin/node",
+      "/home/jashan/tacit-wt/v2-qa/web/node_modules/.bin/playwright",
+      "test",
+      "-c",
+      "e2e/v2/qa.config.ts",
+      "shell.qa.ts",
+      "-g",
+      "shell states",
+      "--project=light"
+    ],
+    "configFile": "/home/jashan/tacit-wt/v2-qa/web/e2e/v2/qa.config.ts",
+    "rootDir": "/home/jashan/tacit-wt/v2-qa/web/e2e/v2",
+    "failOnFlakyTests": false,
+    "forbidOnly": false,
+    "fullyParallel": false,
+    "globalSetup": null,
+    "globalTeardown": null,
+    "globalTimeout": 0,
+    "grep": {},
+    "grepInvert": null,
+    "maxFailures": 0,
+    "metadata": {
+      "actualWorkers": 1
+    },
+    "preserveOutput": "always",
+    "projects": [
+      {
+        "outputDir": "/home/jashan/tacit/.orchestration/v2/evidence/qa/pw/review-932e174-mock/test-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "theme": "light"
+        },
+        "id": "light",
+        "name": "light",
+        "testDir": "/home/jashan/tacit-wt/v2-qa/web/e2e/v2",
+        "testIgnore": [],
+        "testMatch": [
+          "/\\.qa\\.ts$/"
+        ],
+        "timeout": 60000
+      },
+      {
+        "outputDir": "/home/jashan/tacit/.orchestration/v2/evidence/qa/pw/review-932e174-mock/test-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "theme": "dark"
+        },
+        "id": "dark",
+        "name": "dark",
+        "testDir": "/home/jashan/tacit-wt/v2-qa/web/e2e/v2",
+        "testIgnore": [],
+        "testMatch": [
+          "/\\.qa\\.ts$/"
+        ],
+        "timeout": 60000
+      }
+    ],
+    "filteredProjects": [
+      {
+        "grep": {},
+        "grepInvert": null,
+        "outputDir": "/home/jashan/tacit/.orchestration/v2/evidence/qa/pw/review-932e174-mock/test-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "theme": "light"
+        },
+        "name": "light",
+        "testDir": "/home/jashan/tacit-wt/v2-qa/web/e2e/v2",
+        "snapshotDir": "/home/jashan/tacit-wt/v2-qa/web/e2e/v2",
+        "testIgnore": [],
+        "testMatch": {},
+        "timeout": 60000,
+        "use": {
+          "baseURL": "http://127.0.0.1:5729",
+          "trace": "retain-on-failure",
+          "screenshot": "only-on-failure",
+          "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/156.0.8078.4 Safari/537.36",
+          "viewport": {
+            "width": 1440,
+            "height": 900
+          },
+          "screen": {
+            "width": 1920,
+            "height": 1080
+          },
+          "deviceScaleFactor": 1,
+          "isMobile": false,
+          "hasTouch": false,
+          "defaultBrowserType": "chromium",
+          "colorScheme": "light"
+        },
+        "dependencies": [],
+        "ignoreSnapshots": false,
+        "__projectId": "light"
+      }
+    ],
+    "quiet": false,
+    "reporter": [
+      [
+        "list",
+        null
+      ],
+      [
+        "json",
+        {
+          "outputFile": "/home/jashan/tacit/.orchestration/v2/evidence/qa/pw/review-932e174-mock/results.json"
+        }
+      ]
+    ],
+    "reportSlowTests": {
+      "max": 5,
+      "threshold": 300000
+    },
+    "shard": null,
+    "tags": [],
+    "updateSnapshots": "default",
+    "updateSourceMethod": "patch",
+    "version": "1.64.1",
+    "workers": 2,
+    "webServer": {
+      "command": "npx vite --port 5729 --strictPort",
+      "cwd": "/home/jashan/.cache/tacit-qa/review/932e174/web",
+      "env": {
+        "VITE_TACIT_MOCK": "1"
+      },
+      "url": "http://127.0.0.1:5729",
+      "reuseExistingServer": true,
+      "timeout": 90000
+    }
+  },
+  "suites": [
+    {
+      "title": "shell.qa.ts",
+      "file": "shell.qa.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "shell states for the review: drawer, box menu, Settings, collapsed rail",
+          "ok": false,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "light",
+              "projectName": "light",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "timedOut",
+                  "duration": 60260,
+                  "error": {
+                    "message": "\u001b[31mTest timeout of 60000ms exceeded.\u001b[39m",
+                    "stack": "\u001b[31mTest timeout of 60000ms exceeded.\u001b[39m"
+                  },
+                  "errors": [
+                    {
+                      "message": "\u001b[31mTest timeout of 60000ms exceeded.\u001b[39m"
+                    },
+                    {
+                      "location": {
+                        "file": "/home/jashan/tacit-wt/v2-qa/web/e2e/v2/lib.ts",
+                        "column": 14,
+                        "line": 116
+                      },
+                      "message": "Error: page.evaluate: Test timeout of 60000ms exceeded.\n\n   at lib.ts:116\n\n  114 | /** Wait for every running animation and transition on the page to finish (fades, sheets, menus). */\n  115 | export async function settle(page: Page) {\n> 116 |   await page.evaluate(() => Promise.all(document.getAnimations().map((a) => a.finished.catch(() => undefined))))\n      |              ^\n  117 | }\n  118 |\n  119 | /** Full-page screenshot into the run's evidence folder: shots/<theme>/<name>-<width>.png. */\n    at settle (/home/jashan/tacit-wt/v2-qa/web/e2e/v2/lib.ts:116:14)\n    at shot (/home/jashan/tacit-wt/v2-qa/web/e2e/v2/lib.ts:124:9)\n    at /home/jashan/tacit-wt/v2-qa/web/e2e/v2/shell.qa.ts:110:9"
+                    }
+                  ],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-30T18:57:20.272Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "screenshot",
+                      "contentType": "image/png",
+                      "path": "/home/jashan/tacit/.orchestration/v2/evidence/qa/pw/review-932e174-mock/test-results/shell.qa.ts-shell-states-f-01ac5-enu-Settings-collapsed-rail-light/test-failed-1.png"
+                    },
+                    {
+                      "name": "error-context",
+                      "contentType": "text/markdown",
+                      "path": "/home/jashan/tacit/.orchestration/v2/evidence/qa/pw/review-932e174-mock/test-results/shell.qa.ts-shell-states-f-01ac5-enu-Settings-collapsed-rail-light/error-context.md"
+                    },
+                    {
+                      "name": "trace",
+                      "contentType": "application/zip",
+                      "path": "/home/jashan/tacit/.orchestration/v2/evidence/qa/pw/review-932e174-mock/test-results/shell.qa.ts-shell-states-f-01ac5-enu-Settings-collapsed-rail-light/trace.zip"
+                    }
+                  ]
+                }
+              ],
+              "status": "unexpected"
+            }
+          ],
+          "id": "45a9d8ff57fb8348688c-535ffbfca8307b79e465",
+          "file": "shell.qa.ts",
+          "line": 103,
+          "column": 1
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "stats": {
+    "startTime": "2026-11-30T18:57:18.835Z",
+    "duration": 62017.426,
+    "expected": 0,
+    "skipped": 0,
+    "unexpected": 1,
+    "flaky": 0
+  }
+}

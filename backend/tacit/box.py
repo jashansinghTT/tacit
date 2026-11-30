@@ -2,8 +2,10 @@
 from __future__ import annotations
 
 import asyncio
+import os
 import socket
 import time
+from pathlib import Path
 
 from .config import cohost_status_ports, endpoints
 from .db import now
@@ -49,10 +51,97 @@ async def box_status(max_age: float = 4.0) -> dict:
         n_ok = sum(1 for m in models if m["healthy"])
         status = "ok" if models and n_ok == len(models) else "degraded" if n_ok else "down"
         chips.append({"id": chip, "board": BOARDS[chip], "group": group, "status": status, "models": models, "memory": mem})
+    try:
+        by_chip = await served_by()
+    except Exception:  # noqa: BLE001 - the box page must answer even if the board cannot be read
+        by_chip = {}
+    for c in chips:
+        c.update(by_chip.get(c["id"], {"served_by": None, "serve_command": None}))
     data = {"host": socket.gethostname(), "updated_at": now(), "chips": chips,
-            "totals": {"models": len(keys), "healthy": sum(1 for o in oks if o), "chips": 4}}
+            "totals": {"models": len(keys), "healthy": sum(1 for o in oks if o), "chips": 4},
+            "host_load": await asyncio.to_thread(host_load), "devices": await asyncio.to_thread(devices)}
     _cache.update(at=time.time(), data=data)
     return data
+
+
+SYSFS = Path("/sys/class/tenstorrent")
+_cpu_last: dict = {"t": None}
+
+
+def devices() -> list[dict]:
+    """Each Tenstorrent device from sysfs and hwmon: passive reads, no device is opened (`tt device status`
+    opens them through tt-smi and can block behind a chip another process holds). A value the firmware
+    does not report (0) is null."""
+    out = []
+    for d in sorted(SYSFS.glob("tenstorrent!*"), key=lambda p: int(p.name.split("!")[1]) if p.name.split("!")[1].isdigit() else 99):
+        def read(path: Path) -> str | None:
+            try:
+                return path.read_text().strip()
+            except OSError:
+                return None
+
+        hw = next(iter(sorted((d / "device" / "hwmon").glob("hwmon*"))), None)
+
+        def scaled(name: str, div: float) -> float | None:
+            v = read(hw / name) if hw else None
+            try:
+                x = float(v) / div if v is not None else None
+            except ValueError:
+                return None
+            return round(x, 3) if x else None
+
+        aiclk = read(d / "tt_aiclk")
+        out.append({"index": int(d.name.split("!")[1]), "board_type": read(d / "tt_card_type") or "unknown",
+                    "temperature_c": scaled("temp1_input", 1000), "power_w": scaled("power1_input", 1e6),
+                    "aiclk_mhz": int(aiclk) if aiclk and aiclk.isdigit() and int(aiclk) else None,
+                    "voltage_v": scaled("in0_input", 1000), "source": "sysfs"})
+    return out
+
+
+def _cpu_times() -> tuple[int, int]:
+    f = Path("/proc/stat").read_text().splitlines()[0].split()[1:]
+    vals = [int(x) for x in f]
+    idle = vals[3] + (vals[4] if len(vals) > 4 else 0)
+    return sum(vals), idle
+
+
+def host_load() -> dict | None:
+    """CPU (since the last call, or over 0.1 s) and RAM of the host, from /proc."""
+    try:
+        total, idle = _cpu_times()
+        if _cpu_last["t"] is None:
+            time.sleep(0.1)
+            _cpu_last["t"] = (total, idle)
+            total, idle = _cpu_times()
+        t0, i0 = _cpu_last["t"]
+        _cpu_last["t"] = (total, idle)
+        busy = 100.0 * (1 - (idle - i0) / (total - t0)) if total > t0 else 0.0
+        mem = {ln.split(":")[0]: int(ln.split()[1]) for ln in Path("/proc/meminfo").read_text().splitlines() if ln.split()[1:2]}
+        tot, avail = mem["MemTotal"], mem.get("MemAvailable", mem.get("MemFree", 0))
+        return {"cpu_pct": round(busy, 1), "ram_pct": round(100.0 * (tot - avail) / tot, 1), "ram_gb": round(tot / 1024 ** 2, 1),
+                "cpus": os.cpu_count()}
+    except (OSError, KeyError, ValueError, IndexError, ZeroDivisionError):
+        return None
+
+
+async def served_by() -> dict[int, dict]:
+    """Per chip: which recipe group serves it, its container, whether this Tacit started it, and its `tt serve`."""
+    from . import commands, recipes, steps
+    recipe = recipes.load()
+    rows = {g["name"]: g for g in (await steps._board(recipe))["groups"]}
+    out = {}
+    for g in recipe.get("groups", []):
+        row = rows.get(g["name"], {})
+        target = recipes.serve_target(g)
+        profile = g.get("profile")
+        cmd = commands.render_tt("serve", target, device_id=g["chips"], port=g["port"],
+                                 profile=profile if profile and profile != "default" else None, detach=True)["command"]
+        info = {"served_by": {"bundle": g["bundle"], "container": g["container"] if row.get("state") in ("ready", "booting") else None,
+                              "started_by_tacit": bool(row.get("started_by_tacit"))},
+                "serve_command": cmd, "recipe_group": g["name"], "optional": bool(g.get("optional"))}
+        for chip in g["chip_list"]:
+            out[chip] = info
+    return out
 
 
 async def wait_healthy(keys: tuple[str, ...], timeout: float = 3600.0, every: float = 15.0) -> bool:

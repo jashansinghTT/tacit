@@ -2,11 +2,11 @@
 
 ## v2 (in progress)
 
-Updated: 2026-11-30 18:32 UTC by the lead (tacit-v2-lead)
+Updated: 2026-11-30 18:58 UTC by the lead (tacit-v2-lead)
 
 **State: Phase 2 under way: app slices 1-5, the ui shell and robot M1 merged; eight models serve through tt; GR00T down (hangs at boot).** The plan is
 `.orchestration/v2/PLAN.md` (Tacit on tt-cli: `tt launch tacit`, `tt tacit …`, a simple Vesper UI, a
-realistic robot pipeline). Decisions with reasons: `.orchestration/v2/DECISIONS.md` (25). Interfaces:
+realistic robot pipeline). Decisions with reasons: `.orchestration/v2/DECISIONS.md` (28). Interfaces:
 `.orchestration/v2/CONTRACT.md`.
 
 ### What works end to end
@@ -38,6 +38,14 @@ realistic robot pipeline). Decisions with reasons: `.orchestration/v2/DECISIONS.
   show|process|verify`, `jobs`, `logs --follow`, `cancel`, `audit`, `lesson`, `open`. On the real models
   `tacit skill ingest` of a 38 s clip gave a ready skill in 2 min 43 s, followed live. Evidence:
   `.orchestration/v2/evidence/app/slice4-setup.md`, `slice5-verbs.md`.
+- **One command from a video to an evaluated policy** (37c3ff6): `tacit run` (forwarded as `tt tacit run`) chains skill,
+  task check, dataset, train and eval as jobs, showing each stage's command; a quick run on the CPU reached
+  test-id 50/50 (Wilson 92.9-100). **Degraded mode is fast**: a model that refuses a connection is skipped for
+  15 s instead of retried every frame, so processing a 38 s clip with no models takes 22 s instead of 238 s.
+- **People, consent and the box** (app slice 6, 4d2b4cf): skills name their expert and lessons their trainee; the
+  expert's consent (motion data, video, by, at) is stored and export can refuse without it (409); `/api/box`
+  shows host load, per-chip temperature and clock from sysfs (never `tt device status`, DECISIONS 26) and who
+  serves each chip with its `tt serve` command.
 - **Robot Lab with honest numbers** (robot M1, f7fd487): task specs with seeded train/val/test splits, the
   realistic preset end to end on the CPU (1,000 demonstrations, 20k steps x 3 seeds, validation on held-out
   episodes): sort2 in 7.6 min, test-id 100/100 (Wilson 95% 96.3-100); kit3 in 10.5 min, 98/100 (93.0-99.4),
@@ -49,56 +57,65 @@ realistic robot pipeline). Decisions with reasons: `.orchestration/v2/DECISIONS.
   `tacit up` on the real box reuses vision, speech and llm, starts the app and reports GR00T as booting;
   `tacit status` says `degraded` (8 of 9 models). Edited pipeline steps preview their command through the
   one renderer (`POST /api/pipeline/preview`, DECISIONS 25). Evidence: `.orchestration/v2/evidence/app/optional-groups.md`.
+- **Box page on the real API** (ui slice 2, 93ffeeb): chip cards with temperature and clock, the models table, and a
+  serve panel per group with its exact `tt serve` command; optional GR00T shows as off with what still works.
+  The web app reads jobs, live logs, pipeline steps, previews and robot v2 through one data layer.
+  Evidence: `.orchestration/v2/evidence/ui/slice2/` (mock and `real/`). Known: one long command is clipped (fix
+  sent to `ui`).
 - **The new web shell** (ui slice 1, 2698528): React 19.3 and Vesper 0.5.3 with TT Studio's tokens, light/dark/
   system theme, the Open WebUI-style sidebar and header, the seven routes and the v1 redirects, and the CLI
   step panel primitives (command block with a copy that works over plain HTTP, checklist, live log, log
   viewer, failure card). v1 pages sit in the shell as dark islands until each is rebuilt. Lead's gate run:
   typecheck, lint, unit 34, build, mock e2e 39 with axe light and dark. Evidence:
   `.orchestration/v2/evidence/ui/slice1/` (screenshots of every route and the primitives gallery).
+- **Hardware step H0 passed**: the speech group stopped cleanly through `tt model stop` (35.6 s) and came back
+  through `tt serve` with tt's cohost checklist (device, models loaded, compiled, traces, members serving,
+  endpoint) in 3 min 40 s warm (917 s cold); `tt model ps` shows it healthy from its status port.
+  Evidence: `.orchestration/v2/evidence/cli/hardware.md`.
+- **`tt tacit …` works on this box for every session**: `env.sh` points tt at the `cli` card's local supplement,
+  which installs Tacit `fc51e7e` from this checkout until it is pushed.
 - **Eight of the nine models serve through tt** (all but GR00T; cli step 1): `tt serve … --detach` on
   tt-cli branch C with the cohost-capable tt-model; vision (chip 0, local build, 626 s cold), speech
   (chip 1, 917 s), llm (chip 2, 724 s); every member answers and `tt model ps` shows them healthy (lead
   checked 17:40). Evidence: `.orchestration/v2/evidence/cli/bringup.md`.
-- **A video becomes a skill on the real models through the v2 job system** (from the `app` branch, not yet
-  merged; API only, the CLI verb comes in slice 5): a 38 s clip processed in 102 s, every stage on its
-  chip (hands, gaze and parts on chip 0, steps, why and SOP on chip 2, 3D check 0.92 verified on chip 0,
-  narration on chip 1), clean job log, the skill's pipeline step shows `tt tacit skill process …`.
-  Evidence: `.orchestration/v2/evidence/app/real-stack-check.md`. Content quality still to be judged by
-  `qa` on the real samples.
-- Tests on `main`: contract 37, backend 155 passed, sim 106 passed (6 skipped: optional extras and GR00T
+- **A video becomes a skill on the real models, from the CLI** (Done means 3, shape): `tt tacit skill ingest` on
+  both real samples, 1 to 2.5 min per clip, every stage on its chip, 3D check verified (0.90-0.95). **Content is
+  not good enough yet** (qa's review `.orchestration/v2/evidence/qa/reviews/content-done3.md`): repeated actions
+  become identical steps with one copied why, the title does not steer the writer, objects keep the
+  detector's names. Priority fix with `app`.
+- Tests on `main`: contract 46, backend 170 passed, sim 106 passed (6 skipped: optional extras and GR00T
   live; 120 in the robot worktree with them); web typecheck, lint, unit 34,
   build clean.
   Independent regression by `qa` on 32dd9a1: backend, sim, web typecheck/lint/build, mock e2e 27 and the
   v2 API acceptance suite (13 passed, 50 waiting on features, 0 failed); `.orchestration/v2/evidence/qa/RESULTS.md`.
 
 ### In progress (on branches, not merged)
-- `cli`: GR00T hung at the same point on both boots and was stopped at 18:28; chip 3 is free (one try on the
-  v1-era bundle revision if one exists). PRs A, B and C committed with PR.md each (A 2031, B 2086, C 2055 tests
-  pass; 2 accepted environment failures each, the firmware test deselected). Integration build next, then H0
-  (speech restart, chip 1 lent now) and H5-H17 in a full-stack window from 19:00 UTC.
+- `cli`: tt-cli PRs A, B and C ready to push (lead re-ran the integration branch: 2149 passed, the 2 accepted
+  environment failures, the firmware test deselected; each branch has PR.md). H0 passed; from 19:00 UTC the GR00T placement test (DECISIONS 27: its manifest pins device 0,
+  tt-model #181) and H6, H10-H17 (`tt launch tacit` cold, warm, partial, refusals, stop).
 - `robot`: M2 (noisy observations by default, physics variation and the held-out split, MCAP and ONNX in the
   export job, DAgger, SIM_CARD.md, a 30-minute soak).
 - `ui`: fixes from qa's shell review (390 px title, light drawer, About wrap, mock health), then the data
   layer and the Box page.
-- `qa`: API/CLI and browser acceptance suites for "Done means" (skip what has not landed), design
-  rubric (`.orchestration/v2/evidence/qa/design-rubric.md`), regression runner.
+- `qa`: acceptance suites; real-model runs before the window: Done 3 shape passes, content weak (above);
+  Done 4 quick passes with honest intervals (eval 20/20, 83.9-100, paired p 1.0; LeRobot export verified),
+  deploy failed on a missing onnx (fix routed to app and robot).
 
 ### What runs where
 - tmux session `tacit-v2`: `super` (supervisor), workers `cli`, `app`, `robot`, `ui`, `qa` (5 of 5);
   `ui2`: its trigger (the ui shell) is merged and its worktree is ready; it starts when the first of the five
   worker slots frees (cap of 5).
-- Chips: 0 (vision :21000-21003, status :21004) and 2 (llm :21020) owned by the lead; 1 (speech :21010-21012,
-  status :21013) lent to `cli` for H0; 3 free (GR00T stopped). Full-stack window for `cli`'s H5-H17 from
-  19:00 UTC. Everyone else calls the models read-only.
+- Chips: 0, 2 and 3 lent to `cli` for its hardware window (chips 0 and 2 from 19:00 UTC); chip 1 back with the
+  lead after H0. Vision :21000-21003 (status :21004) on 0, speech :21010-21012 (status :21013) on 1, llm :21020 on
+  2 serve now; chip 3 free. Expect restarts from 19:00. Everyone else calls the models read-only.
 - Disk: 113 GB free on `/` (floor 60 GB), down from 286 GB at 16:51 (bundle pulls, the vision build;
   the box is shared, other users' images and build cache are not ours to prune).
 
 ### Needs you
-- **Report one tt-cli test upstream.** `tests/cli/test_self_update_cmd.py::test_update_refreshes_a_stale_cache_once`
-  (also on tt-cli `main`) runs the real `tt update --yes`, so tt-installer runs with firmware update on. Here it
-  left a `tt-flash` blocked in the driver for 45 minutes; nothing was written (ROM 19.17.1 is newer than the
-  bundle's 19.15.0, and all four chips still report 19.17.1.0). It has exited. The team runs that suite with
-  the test deselected (DECISIONS 20, 23).
+- **Push one small tt-cli fix (prepared locally, not pushed).** `tests/cli/test_self_update_cmd.py::test_update_refreshes_a_stale_cache_once`
+  (also on tt-cli `main`) runs the real tt-installer with firmware update on; here it left a `tt-flash` blocked
+  in the driver for 45 minutes (nothing written; all chips still 19.17.1.0). The `cli` card prepares a branch that
+  makes the test use a fake installer; pushing it and opening the PR is yours (DECISIONS 20, 23).
 - **Report one bundle healthcheck upstream (minor).** `jashansinghTT/gpt-oss-20b-blackhole-fast`'s Docker
   healthcheck probes `127.0.0.1:8000`, so served on `--port 21020` Docker calls it unhealthy forever although
   it answers; tt and Tacit probe the real port, so nothing breaks.

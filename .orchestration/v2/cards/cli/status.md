@@ -1,6 +1,6 @@
 # Status: cli
-State: review
-Updated: 2026-11-30T18:32:20+00:00
+State: running
+Updated: 2026-11-30T18:51:40+00:00
 
 ## Works
 - Slice 1 is ready for review: see handoff.md.
@@ -11,10 +11,14 @@ Updated: 2026-11-30T18:32:20+00:00
 - **Step 1**: vision, speech and llm up through tt and handed over. GR00T hung on both boots, is stopped, and chip 3 is free (bringup.md). All four chips are the lead's in board.json.
 - **Hardware**: H1-H5 and H19 pass (hardware.md); H7/H8 were done in step 1. Tacit 2.0.0b1 (04c9a97) is installed through tt from the local repo.
 
-## Next (needs the lead)
-- A hardware window for H0 (chip 1, speech restart) and H6, H10-H17 (`tt launch tacit` cold/warm/partial, refusals, failure path, stop). Any `tt launch tacit` will also try GR00T on chip 3 (optional groups are served without waiting).
-- H11 needs the next release with Tacit's app verbs (04c9a97 has no `skill`).
-- When the app regenerates tests/contract/*.json with optional/degraded: copy them into A and B, rerun the suites.
+## Next
+- Hardware window granted (lead 18:38Z; board.json: chips 1 and 3 now, 0 and 2 from 19:00Z).
+  1. **H0 passed** (18:39-18:44Z, hardware.md): clean stop in 36 s; the watched serve showed the cohost checklist and the per-member ready card; warm boot 3 m 40 s; `tt model ps` healthy and correctly named. Speech serving; chip 1 returned to the lead.
+  2. GR00T placement test (DECISIONS 27) armed for 19:00Z (`scripts/placement-test.sh`, background): stop vision on chip 0, GR00T on chip 0 (20-minute bound), vision on chip 3 right away (keeps vision's downtime short; the chips don't interact). Log: hw/placement.txt and placement.tsv. Report to the lead before the H-steps.
+  3. H6 and H10-H17 with Tacit fc51e7e on the resulting layout. Leave everything serving, give the chips back, tell the lead.
+- **Installer test fix** done: `jashan/update-test-fake-installer` 781b357 (from origin/main e67cf29, `~/tt-cli-wt/update-test`). The test gets `installer_bin`; in fake mode `TT_TOOL_BIN_TT_INSTALLER` defaults to a missing binary (like `TT_UV_BIN`); the installer-backend unit tests opt out explicitly; 2 regression tests. Full suite: 2018 passed, 2 env, 11 skipped, 1 deselected. PR.md written. The fixed test itself is not run on this box (DECISIONS 20).
+- Skipped on purpose: the "v1-era GR00T revision" idea (lead 18:32Z). The 18:38Z order replaced it with the chip-0 placement test, which tests the same #181 suspicion directly.
+- Done since review: A b00ddac and B 57d61c3 take Tacit's regenerated contract fixtures (optional, degraded, status_degraded); tacit tests 22/22 and 17/17. Integration b153d84: 2149 passed, 2 env, 11 skipped, 1 deselected; installed as `tt`. The local supplement pins Tacit fc51e7e.
 
 ## Blockers
 - Hardware steps wait on a window from the lead (all chips are the lead's).

@@ -59,8 +59,9 @@ same thing.
   (`{"motion_data": bool, "video": bool, "by", "at"}`), editable with `PATCH /api/skills/{id}`.
   Export (section 3) refuses with 409 `consent_required` when `consent.motion_data` is false.
   `X-Tacit-User` keeps working for old clients; lesson sessions take a `trainee` name.
-- `/api/box` adds: `devices` (from `tt device status --json` when tt is installed, else from
-  `/sys/class/tenstorrent`: index, board_type, temperature_c, power_w, aiclk_mhz, voltage_v),
+- `/api/box` adds: `devices` (from `/sys/class/tenstorrent` and hwmon only, never `tt device status` or
+  tt-smi, DECISIONS 26: index, board_type, temperature_c, power_w, aiclk_mhz, voltage_v; `null` where the
+  board does not report a value),
   `host_load` (`cpu_pct`, `ram_pct`, `ram_gb`; `host` stays the hostname string, DECISIONS 16), and
   per model group `served_by` (bundle, container, started_by_tacit) and `serve_command`.
 
@@ -137,6 +138,9 @@ Grammar of the main verbs (the backend's `commands.py` renders exactly these):
 `tt serve <bundle> --device-id N --port P [--profile p150] --detach`, `tt model ps`,
 `tt model logs <name> --follow`, `tt model stop <name>`, `tt device status`.
 
+- The grammar above names each verb's main options; a verb may take more (`tacit <verb> --help`). Every run
+  param a pipeline step exposes that has a flag is rendered by `tacit.commands` (DECISIONS 28), and
+  `tests/contract/test_grammar.py` checks each rendered flag exists on the real verb.
 - Pipeline verbs are HTTP clients of the running app (an explicitly set `TACIT_URL`, else
   `$TACIT_HOME/run/app.json`, else `http://127.0.0.1:8710`; DECISIONS 19). Progress goes to stderr; with `--json` stdout holds
   only the JSON result. Exit codes: 0 ok, 1 error, 2 usage, 7 unsupported (with the next step).

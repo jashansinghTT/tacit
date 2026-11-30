@@ -1,43 +1,41 @@
-# Handoff: app, GRAMMAR contract test and slice 6 (people, consent, box)
+# Handoff: app, tacit run, robot grammar, slice 7 (degraded mode fast)
 
-Branch `v2/app` at `da8c2a6`, 3 commits on main `a38a649`:
+Slice 6 is already on main (4d2b4cf); this review is the 5 commits after it.
+
+Branch `v2/app` at `1d2412f` on main `2f14349` (robot M1 merged in; API.md conflict resolved by keeping both v2 sections).
 
 ```
-da8c2a6 Report devices, host load and who serves each chip on /api/box
-d8dcecf Name the expert and trainee, and carry the expert's consent
-b9cd603 Check that the preview grammar matches the real tacit CLI
+1d2412f Leave the task-init hint out of tacit run
+c431dda Skip a model that refused a connection instead of retrying every frame
+202a9d7 Add tacit run: from a video to an evaluated policy in one command
+87ad4ed Render the robot verbs' real flags in step previews
+907cd5f Check the robot verbs in the grammar test for real
 ```
 
 ## What it gives
-- **Release** (your 18:23 ask): v2.0.0b1 = `fc51e7e46455d2478960f189da12fbbaeae05bfb` on a38a649 (sent; evidence/app/release.md).
-- **tests/contract/test_grammar.py**: walks the Typer tree; every `commands.GRAMMAR` verb exists with enough
-  positionals and every flag. Robot verbs are strict xfail while tacit.cli.robot is absent; robot's current
-  branch already satisfies the table (checked against its worktree), so they pass the moment it lands.
-- **People and consent** (CONTRACT 2b): expert and trainee are free-text names (person rows `x_<slug>`); skills keep
-  the `expert` object `{id, name, title}` both UIs read (PATCH takes a string). `consent` has the contract keys
-  `{motion_data, video, by, at}` with the v1 keys mirrored; new skills have no consent until given (capture form or
-  PATCH). `tacit.people.require_consent(skill)` → 409 `consent_required` (the robot card calls it in exports of human
-  motion). Lesson sessions take `trainee`. CLI: `skill ingest --expert NAME --consent`, `skill consent <skill> [--by] [--revoke]`.
-- **/api/box**: `host_load {cpu_pct, ram_pct, ram_gb (total), cpus}`, `devices` from sysfs/hwmon, and per chip
-  `served_by {bundle, container, started_by_tacit}`, `serve_command`, `recipe_group`, `optional`.
-- docs/API.md section "People, consent and the box".
-
-## Decisions I made
-- **Contract shape:** `expert` stays an object, not a bare string (both UIs read `expert.name`; a string would break them).
-  Please amend CONTRACT 2b's wording.
-- **No `tt device status` in the app:** devices come from sysfs only. Tried once, `tt device status` hung (20 s) and left
-  a tt-smi child in D state holding /dev/tenstorrent/0-2 open, blocked like the stray tt-flash. I SIGKILLed it at
-  18:26Z; SIGKILL is pending; it was still in D state at 18:31Z. **Chip 3's owner should know before restarting GR00T**
-  (same handling as DECISIONS 23).
-- Sample skills seeded from stock clips keep v1's auto-consent (their licence covers use); uploads and live captures
-  start without consent.
+- **Slice 6 (CONTRACT 2b), already merged as 4d2b4cf:** expert and trainee as free-text names (person rows `x_<slug>`; `expert` stays `{id, name, title}`,
+  PATCH takes a name); consent `{motion_data, video, by, at}` + v1 keys mirrored, none until given;
+  `tacit.people.require_consent(skill)` → 409 `consent_required` (for robot's human-motion exports); lesson `trainee`;
+  `/api/box` `host_load`, `devices` (sysfs/hwmon only), per chip `served_by`, `serve_command`, `recipe_group`, `optional`.
+  CLI `skill ingest --expert/--consent`, `skill consent <skill> [--by] [--revoke]`.
+- **Robot verbs checked for real** in tests/contract/test_grammar.py (xfail dropped); **GRAMMAR** names the robot CLI's
+  real flags (task check --episodes; dataset build --workers/--seed/--source; train --policy/--device/--batch/--lr/...;
+  eval --workers/--preset), so previews render them instead of listing them as unrendered.
+- **`tacit run <video|skill> [--preset realistic|quick] [--title/--expert/--consent]`**: skill → task check → dataset →
+  train → eval vs scripted, each stage's own command printed, its job followed; stops with a card when the scripted
+  expert fails the task check. CONTRACT 4's NOT_YET is now empty.
+- **Slice 7:** a model that refused a connection is skipped for 15 s (`TACIT_MODEL_DOWN_S`) instead of retried every
+  frame; busy (read timeout) or erroring models are not skipped; a success or healthy check clears it.
 
 ## Gate evidence
-- backend **133 passed**; tests/contract **40 passed, 6 xfailed** (robot verbs); sim **37 passed, 2 skipped**.
-- Real box (:18711, read-only): evidence/app/slice6-box-people.md. Four devices at 43-48 °C, 1350 MHz; host 249.3 GB,
-  16 CPUs; chips 0-2 `ok` with their containers, chip 3 `down` (optional); a live skill with `expert: "Ana Silva"` has no
-  consent until `tacit skill consent` gives it.
+- backend **170 passed, 1 skipped**; tests/contract **46 passed**; sim **106 passed, 6 skipped** (worktree .venv).
+- Real `tacit run sk_440d1459 --preset quick` (CPU only, no model calls): every stage, test-id 50/50 (95% CI 92.9-100.0)
+  paired with scripted; evidence/app/run-and-degraded.md.
+- Degraded: the 38.2 s clip with every model unreachable processes in **22 s** (perceive 12.0 s), v1 took 238 s; the
+  unit test shows 40 frames → 1 call per vision model (40 with the breaker off).
+- Slice 6 live: evidence/app/slice6-box-people.md.
 
-## Next (after review)
-- Slice 7 (degraded mode fast: skip a model whose health failed recently), `tacit run` once robot's API is on main,
-  README/OVERVIEW quick start (slice 9), release after the next merge.
+## Notes
+- The tt-smi I left stuck at 18:26 is gone (18:38).
+- CONTRACT 2b wording: `expert` stays an object; PATCH takes a string.
+- After merge: re-run deploy/release.sh --force (I can do it when resumed) so cli's pin carries run, setup verbs and slice 6.

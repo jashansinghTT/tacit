@@ -46,6 +46,8 @@ export interface StepPanelProps {
   summary?: ReactNode
   runsOn?: string | null
   status: StepStatus
+  /** A different word for the state, e.g. Serving or Down for a model group. */
+  statusLabel?: string
   /** Why a done step is out of date ("The dataset changed after this policy was trained."). */
   stale?: string | null
   /** The next step in order: its Run is the primary button. */
@@ -54,8 +56,9 @@ export interface StepPanelProps {
   needs?: string | null
   /** Stage, counter and elapsed time, next to the status. */
   detail?: string | null
-  /** The exact command (the backend's, or a preview of it with edited params). */
-  command: string
+  /** The exact command (the backend's, or its preview with edited params); null while the step needs
+   *  something that does not exist yet. */
+  command: string | null
   commandNote?: ReactNode
   params?: StepParam[]
   onParamChange?: (name: string, value: string | number | boolean) => void
@@ -124,8 +127,11 @@ function ParamField({ p, disabled, onChange }: { p: StepParam; disabled: boolean
  * and one-line result, and any step can be opened.
  */
 export function StepPanel(props: StepPanelProps) {
-  const { stepKey, index, title, summary, runsOn, status, stale, next, needs, detail, command, commandNote, params, onParamChange } = props
-  const { checklist, progress, log = [], logTotal, error, errorLive, resultLine, result, duration } = props
+  const { stepKey, index, title, summary, runsOn, status, statusLabel: statusWord, stale, next, needs, detail, command, commandNote, params, onParamChange } = props
+  const { checklist, progress, logTotal, error, errorLive, resultLine, result, duration } = props
+  // a step with no job (a model group booting) has no log to show
+  const hasLog = props.log !== undefined
+  const log = props.log ?? []
   const { onRun, onCancel, onRetry, onFullLog, onCopyLog, menu, starting } = props
   const bodyId = useId()
   const headingId = `${stepKey}-title`
@@ -214,7 +220,7 @@ export function StepPanel(props: StepPanelProps) {
             <CaretDown aria-hidden className={cn('h-4 w-4 text-vesper-icon-tertiary transition-transform duration-vesper-fast', !expanded && '-rotate-90')} />
           </button>
         </h3>
-        <StepStatusIndicator status={status} />
+        <StepStatusIndicator status={status} label={statusWord} />
         {stale && (
           <Tag size="sm" variant="warning-subtle">
             Out of date
@@ -255,7 +261,7 @@ export function StepPanel(props: StepPanelProps) {
             {stale}
           </Typography>
         )}
-        <CommandBlock command={command} label={`${title} command`} note={commandNote} testId={`step-${stepKey}-command`} />
+        {command && <CommandBlock command={command} label={`${title} command`} note={commandNote} testId={`step-${stepKey}-command`} />}
 
         {!expanded && resultLine && (
           <Typography variant="copy-sm" className="text-vesper-text-secondary" data-testid={`step-${stepKey}-result-line`}>
@@ -294,7 +300,7 @@ export function StepPanel(props: StepPanelProps) {
                 </Typography>
               </div>
             )}
-            {(status === 'running' || status === 'queued') && (
+            {(status === 'running' || status === 'queued') && hasLog && (
               <div className="flex flex-col gap-vesper-2">
                 <LogToolbar lines={log} total={logTotal} live={status === 'running'} onCopy={onCopyLog} onFullLog={onFullLog} />
                 <LogTail lines={log} label={`${title} log`} />

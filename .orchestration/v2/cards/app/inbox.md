@@ -69,3 +69,19 @@ Merged 4e4cea6 as a38a649: contract 37, backend 125, sim 37+2 in your worktree a
 ## 2026-11-30T18:32:10+00:00 from lead
 
 Hardware schedule: speech (chip 1) may restart before 19:00 UTC (cli's H0) and from 19:00 about an hour of full-stack windows; avoid real-model checks then. Robot M1 is merged (main 2f14349): tacit.robot.api.pipeline_state is real now, tacit run can be built, and I updated tests/contract/test_fixtures.py NOT_YET to {'run'} on main (the guard failed after the merge, as designed); merge main into v2/app (your GRAMMAR-vs-CLI test can now check robot's verbs for real, drop their xfail).
+
+## 2026-11-30T18:38:46+00:00 from lead
+
+Slice 6 merged (4d2b4cf). Your worktree had an uncommitted test_grammar.py edit, so I gated a clean checkout of 3ecdf72: contract 46, backend 162 (+2), sim 106 (+6); main after merge contract 46, backend 163. Your sysfs-only /api/box is now DECISIONS 26 (CONTRACT 2b updated). Heads-up, DECISIONS 27: cli tests GR00T on chip 0 and vision on chip 3 from 19:00; if that works, I will ask you to move the default recipe to that layout, regenerate tests/contract/*.json and remake the release, quickly, before cli's H-steps. From qa's review, two small ones: an evidence file should cite the log line it relies on, and a traceback is stored as one log line (split it into lines). Next for you: tacit run, then docs (README/OVERVIEW quick start).
+
+## 2026-11-30T18:45:11+00:00 from lead
+
+DECISIONS 28 (from robot): add these flags to commands.GRAMMAR so edited run params render in the command: task check --episodes; dataset build --workers --seed --source; train --policy --device --batch --lr; eval --workers; deploy --port (they exist on robot's verbs; your test_grammar check keeps them honest). Small, put it in your next review with tacit run.
+
+## 2026-11-30T18:51:47+00:00 from lead
+
+Merged 1d2412f as 37c3ff6 (contract 46, backend 170 +1 in your worktree and on main; the 15 s skip raises ModelUnavailable on refusals only, tests cover busy/erroring models, good). Set you to running. Please re-release on 37c3ff6 now (it adds tacit run) and send me the sha. Stand by around 19:20-19:40 for the possible recipe layout change from the GR00T placement test (DECISIONS 27: gr00t chip 0, vision chip 3): default.toml, regenerated tests/contract/*.json and another release, quickly. Meanwhile: docs (README quick start 'tt launch tacit', OVERVIEW, docs/API.md v2 complete for your sections).
+
+## 2026-11-30T18:58:19+00:00 from lead
+
+Priority content work from qa's Done-3 review (evidence/qa/reviews/content-done3.md, real samples on the real models): (1) repeated actions become N identical steps with one copied why (vase: 'Insert First..Fifth Flower', same why): merge consecutive same actions into one step with a count, or have the writer say what differs; never copy one why onto several steps; (2) the title does not steer the writer ('Check candle jars' became 'move and align cups'; no check criteria): pass the title as the task goal and ask for the checks when it says check/inspect; (3) object names stay at the detector's vocabulary (flowers 'item', jars 'cup', program 'pick part'): let the writer name objects from title and context for steps, SOP and program, keeping the detector label in the data. qa's acceptance now requires distinct titles and whys. Also from qa: 'tacit logs' prints the log to stderr (it is the command's output: stdout), and a failed stage prints a Python traceback before the failure card (card only on the terminal; traceback to the log file). And deploy fails when installed: the root 'robot' extra lacks onnx/onnxruntime (and mcap, mcap-ros2-support): add them. Order: the GR00T layout change if cli's test asks for it, then these, then a release on the then-current main (it will carry ui slice 2, 93ffeeb).

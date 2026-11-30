@@ -1,0 +1,40 @@
+Uploading vase.mp4 (4.5 MB) to http://127.0.0.1:18714
+Processing sk_48ba3d2f
+▸ Decode the video: transcode for the browser, sample at 10 fps
+✓ Decode the video 10.4s: 1280x720, 44.5 s
+▸ Hands, gaze and parts (MediaPipe@cpu, HaMeR@0, Gaze-LLE@0, RF-DETR@0)
+  10 / 445 frames
+  30 / 445 frames
+  60 / 445 frames
+  90 / 445 frames
+  120 / 445 frames
+  150 / 445 frames
+  180 / 445 frames
+  210 / 445 frames
+  240 / 445 frames
+  270 / 445 frames
+  300 / 445 frames
+  330 / 445 frames
+  360 / 445 frames
+  390 / 445 frames
+  420 / 445 frames
+✓ Hands, gaze and parts 37.9s: 445 frames
+▸ Find the steps: carried objects, hand activity and gaze
+✓ Find the steps 0.1s: 5 steps; objects: vase
+▸ Write steps, why and SOP (gpt-oss-20b@2)
+  steps, why notes and robot program written
+✓ Write steps, why and SOP 17.9s: "QA v2 sample vase"
+▸ 3D check (VGGT-1B@0)
+✓ 3D check 5.2s: score 0.90: verified
+▸ 3D twin: body, hands, gaze and parts in the rebuilt scene
+✓ 3D twin 0.6s: 445 frames, 60000 points
+▸ Narration (S2 Pro@1)
+  TTS unavailable: S2 Pro (chip 1) is unavailable:
+✓ Narration 0.3s: 0 of 6 lines now, the rest in the background
+▸ Ready
+✓ Ready 0.1s: 5 steps, verification verified
+Done
+background narration stopped for sk_48ba3d2f
+Skill sk_48ba3d2f is ready: http://127.0.0.1:18714/skills/sk_48ba3d2f
+   “QA v2 sample vase” · 5 steps · 3D check verified · 0.90
+Next: tt tacit task init sk_48ba3d2f

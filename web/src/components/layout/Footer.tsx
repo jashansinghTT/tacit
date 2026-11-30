@@ -6,6 +6,7 @@ import { Tooltip } from '@tenstorrent/vesper/tooltip'
 import { Typography } from '@tenstorrent/vesper/typography'
 import { useHealth } from '@/lib/api/queries'
 import { summarizeBox, useBoxStatus } from '@/lib/box'
+import { usePipeline } from '@/lib/jobs'
 
 function Pair({ label, value }: { label: string; value: string }) {
   return (
@@ -22,7 +23,8 @@ const pct = (v: number | null | undefined) => (typeof v === 'number' ? `${v.toFi
 export function Footer({ onOpenAbout }: { onOpenAbout: () => void }) {
   const health = useHealth()
   const box = useBoxStatus()
-  const s = summarizeBox(box.data, box.isError)
+  const pipeline = usePipeline()
+  const s = summarizeBox(box.data, box.isError, pipeline.data)
   const host = box.data?.host_load
   const version = health.data?.version ? `Tacit ${health.data.version}` : 'Tacit'
   return (

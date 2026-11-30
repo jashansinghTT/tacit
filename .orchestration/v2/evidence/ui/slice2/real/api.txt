@@ -1,0 +1,7 @@
+{"ok":true,"version":"2.0.0b1","home":"/home/jashan/.cache/tacit-v2-ui/home","recipe":"default","pid":2838856}
+setup None idle None None | MediaPipe models missing (2 of 2) · sample videos not fetched | tt tacit setup
+serve vision done ready False | 4 of 4 answering | tt serve /home/jashan/.cache/tacit-v2-ui/home/build/cohost-vision/tt_kernel_manifest.json --device-id 0 --port 21000 --profile p150 --detach
+serve speech done ready False | 3 of 3 answering | tt serve jashansinghTT/cohost-speech-blackhole --device-id 1 --port 21010 --profile p150 --detach
+serve llm done ready False | 1 of 1 answering | tt serve jashansinghTT/gpt-oss-20b-blackhole-fast --device-id 2 --port 21020 --profile p150 --detach
+serve gr00t idle absent True | Not serving · optional | tt serve changh95/GR00T-N1.7-3B-p150 --device-id 3 --port 21030 --detach
+{"command":"tt tacit setup","argv":["tt","tacit","setup"],"unrendered":[],"missing":[]}

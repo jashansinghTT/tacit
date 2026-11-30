@@ -1,3 +1,4 @@
+import { Code } from '@tenstorrent/vesper/code'
 import { Modal } from '@tenstorrent/vesper/modal'
 import { TabPanel, TabsList, TabsRoot, TabTrigger } from '@tenstorrent/vesper/tabs'
 import { ThemeSwitcher } from '@tenstorrent/vesper/theme-switcher'
@@ -33,8 +34,8 @@ export function SettingsModal({ open, tab, onTabChange, onOpenChange }: { open: 
             hires and a skill a robot can learn. Every model runs on the Tenstorrent chips in this box.
           </Typography>
           <Typography variant="copy-sm" className="text-vesper-text-secondary">
-            Chips are numbered from 0, as in <code className="font-vesper-mono">tt device status</code>: chip N is
-            device #N there and <code className="font-vesper-mono">--device-id N</code> in every command Tacit shows.
+            Chips are numbered from 0, as in <Code className="whitespace-nowrap">tt device status</Code>: chip N is
+            device #N there and <Code className="whitespace-nowrap">--device-id N</Code> in every command Tacit shows.
           </Typography>
           <Typography variant="copy-sm" className="text-vesper-text-secondary">
             Model licences: HaMeR (with MANO) and VGGT are for non-commercial use only; S2 Pro is under its research

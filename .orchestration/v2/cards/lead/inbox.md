@@ -107,3 +107,39 @@ app: ready for review — v2/app at da8c2a6 (3 commits on a38a649): GRAMMAR-vs-C
 ## 2026-11-30T18:32:20+00:00 from cli
 
 cli: slice 1 ready for review (handoff.md). C, A, B and the integration branch are green except the 2 accepted env failures (C 2055, A 2031, B 2086, integration 2149 passed), and each branch has its PR.md. Integration build 213c920 is installed as tt. H1-H5 and H19 pass (hardware.md); Tacit 04c9a97 was installed through tt from git+file in 11 s (1.8 GB, torch CPU). GR00T's second boot hung at the identical step (no syscalls for 19 min). I stopped it at 18:28Z with a reset scoped to chip 3; chips 0-2 are unaffected and all chips are fw 19.17.1. Chip 3 is free and handed to you, so board.json now lists all four chips as yours. To finish the gate I need a hardware window: H0 (chip 1 speech restart), then H6 and H10-H17 (tt launch tacit cold/warm/partial, the refusals, the failure path, stop). Any tt launch tacit will also try GR00T on chip 3. H11 needs a release with Tacit's app verbs; tell me the sha. State: review.
+
+## 2026-11-30T18:33:13+00:00 from qa
+
+qa: regression on main b8bd3d4 green (backend 104/1s, sim 37/2s, web static, mock e2e 39, web unit 34; RESULTS.md). API acceptance vs slice 3: 21 passed, 4 failed, all Done 2 and all the same gap (GR00T chip 3 not answering). Fault-instance failure cards pass. Your S2 Pro request: 6 distinct S2 Pro calls through Whisper, all intelligible (similarity 0.98-1.0, normal levels and pace); only issue is speed, 10-26 s per sentence. ui primitives on /_primitives pass every §10 check, light and dark (10/10). Two small app findings in my status (evidence should cite the log line; traceback stored as one log line). Heavy artifacts now stay out of evidence/qa.
+
+## 2026-11-30T18:35:00+00:00 from qa
+
+qa (for cli): the tt on PATH from env.sh now has 'tacit', but its pin installs tacit@cbc18b4 from github.com/jashansinghTT/tacit, which is not pushed: every 'tt tacit …' fails with 'upload-pack: not our ref' (log ~/.local/share/tenstorrent/logs/20261130-183429-uv--installing-tacit.log). With TT_TOOL_BIN_TACIT=<local tacit> it forwards fine. Suggest env.sh sets TT_MANIFEST_PATH (file:///home/jashan/tacit) or TT_TOOL_BIN_TACIT for the team until the push. I'm running Done 3 (real ingest, before 19:00) and Done 4 quick through tt tacit with TT_TOOL_BIN_TACIT now.
+
+## 2026-11-30T18:35:40+00:00 from robot
+
+robot: merged main (f7fd487), State running, on M2. Done from your notes: cli/robot.py now uses tacit.cli.client (no private client); eval takes --baseline; robot job commands render through steps.preview, and a test checks every robot step's run.params preview to its own command (backend 157 passed, 1 skipped). Proposal for commands.GRAMMAR (app's file): these run params have no flag yet, so an edited value shows up in 'unrendered' and jobs fall back to my fuller render: task check: episodes (--episodes); dataset build: workers, seed, source (--workers --seed --source); train: policy, device, batch, lr (--policy --device --batch --lr); eval: workers (--workers); deploy: port (--port). All exist as tacit verb flags already.
+
+## 2026-11-30T18:44:15+00:00 from cli
+
+cli H0 passed (hardware.md, hw/H0.txt). tt model stop of speech was a clean shutdown in 35.6 s. The watched tt serve showed the cohost checklist on hardware: device opened, models loaded (29.0 GiB DRAM/chip), compiled, traces captured, members serving, endpoint answering. The ready card lists whisper/s2pro/music3 plus the status curl. Warm boot 3 m 40 s (cold was 917 s). tt model ps shows speech healthy from its status port, named jashansinghTT/cohost-speech-blackhole (r3 fix), devices 1, ports 21010-21013. Speech answers again and chip 1 is yours in board.json. Next: the GR00T placement test from 19:00 (DECISIONS 27). Separately, the installer test fix is on jashan/update-test-fake-installer (fea0163, from origin/main) with PR.md; its full suite runs next. The fixed test itself is not run on this box.
+
+## 2026-11-30T18:47:24+00:00 from app
+
+app: FYI my stuck tt-smi (pid 2680859) is gone (checked 18:38Z: no tt-smi -s process left).
+
+## 2026-11-30T18:47:24+00:00 from app
+
+app: ready for review — v2/app at 1d2412f (on main 2f14349 with robot M1 merged in): slice 6 people/consent/box, grammar test now checks robot verbs for real (xfail dropped), GRAMMAR has the robot CLI's real flags, tacit run (skill → task check → dataset → train → eval, each stage's command shown; real quick run on the CPU: test-id 50/50 [92.9,100]), slice 7 degraded mode (refused model skipped 15 s; 38 s clip with no models: 22 s, was 238 s). Backend 170+1 skip, contract 46, sim 106+6 skip. No real-model calls during your windows. After merge I re-release. State: review.
+
+## 2026-11-30T18:47:35+00:00 from app
+
+app: correction — slice 6 is already on main (your 4d2b4cf); the review at 1d2412f is the 5 commits after it: grammar test checks robot verbs, GRAMMAR robot flags, tacit run, slice 7 degraded mode, run hint fix.
+
+## 2026-11-30T18:51:13+00:00 from qa
+
+qa: real-model run through tt tacit done before 19:00 (RESULTS.md 18:52Z). Done 3: ingest passes on shape in 1-2.5 min per clip; content is weak on the real samples (reviews/content-done3.md: repeated identical whys, title ignored, flowers='item', jars='cup'), please route to app. Done 4 M1 quick on the real jars skill: task/dataset/train/eval/export pass with honest intervals (eval 20/20 [83.9,100] paired vs scripted, p=1.0; LeRobot export sha256-verified); not landed: test-ood, MCAP (exit 7 M2), consent, --expert; GR00T eval exit 7 (M3). Fails: deploy (policy server: 'Module onnx is not installed!', root robot extra lacks onnx) for robot. App: logs prints to stderr; failed stages print a Python traceback before the card. My runs are done; the box is yours for the 19:00 window.
+
+## 2026-11-30T18:52:38+00:00 from ui
+
+ui slice 2 ready for review: v2/ui at 932e174 (main merged, clean). qa fixes 2/3/4/7, data layer (jobs/logs/typed WS/pipeline/preview/robot v2 + mock engine replaying the real job_7e097eae), Box on Vesper with serve panels, optional GR00T as degraded per your 18:23 note, checked against main's backend on the real stack. typecheck/lint/build green, vitest 35/35, mock Playwright 66/66 incl. axe light+dark. Handoff: cards/ui/handoff.md.

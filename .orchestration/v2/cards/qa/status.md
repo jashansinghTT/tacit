@@ -1,35 +1,44 @@
 # Status: qa
 State: running
-Updated: 2026-11-30T17:55:14+00:00
+Updated: 2026-11-30T18:51:13+00:00
 
 ## Works
-- v2/qa @ 3b89691 (main 32dd9a1 merged). All results in evidence/qa/RESULTS.md.
-- Suites:
-  - `tests/e2e/v2/` API/CLI acceptance, Done 1-5 + CONTRACT 1-4 (strict mode for the gate, hardware
-    tests owner-only). Vs QA app on main 32dd9a1: 13 passed, 50 skipped (not landed / stack down), 0 failed.
-    `test_jobs.py` (job.cli == step command, typed WS log == stored log, cancel, log kept) passes on slice 2.
-  - `web/e2e/v2/` Playwright (`*.qa.ts`, `e2e/v2/qa.config.ts`): routes light/dark at 1440/1024/390,
-    axe, console + foreign-request guard, design checks R-*, step panels, copy (secure/insecure/LAN),
-    live log, failure card (fault instance), New skill, Runs, Box, keyboard walk, shell-state shots.
-  - `tests/e2e/v2/tools/regress.sh` (Done 6) and `review-ui.sh` (review a branch exactly as committed).
-- Regression on main 32dd9a1: backend 89/1s, sim 37/2s, web static green, mock e2e 27 (real-stack
-  flows excluded), QA self-tests 9.
-- Design review of v2/ui@513764d (shell): passes; 7 findings sent to the lead for ui
-  (evidence/qa/reviews/ui-513764d.md). Rubric updated (design-rubric.md, Reviews table).
+- 18:52Z real-model run through `tt tacit` (RESULTS.md): Done 3 ingest passes on shape (content weak:
+  reviews/content-done3.md); Done 4 M1 quick passes task/dataset/train/eval (Wilson + paired)/LeRobot export;
+  deploy fails (no onnx); OOD, MCAP, consent, --expert not landed; GR00T eval exit 7 (M3).
+- v2/qa @ a5e9d52 (main b8bd3d4 merged: app slices 1-3, TACIT_FAULT, ui slice 1). Results log:
+  evidence/qa/RESULTS.md; rubric: evidence/qa/design-rubric.md; reviews: evidence/qa/reviews/.
+- Regression on main b8bd3d4: backend 104/1s, sim 37/2s, web static green, mock e2e 39, web unit 34.
+- API acceptance vs QA app (slice 3): 21 passed, 46 skipped (not landed), 4 failed = Done 2, all
+  naming the same gap: GR00T on chip 3 not answering (known, DECISIONS 23).
+- Failure cards end to end on the fault instance: pass. S2 Pro → Whisper round trip: 6/6 intelligible
+  (similarity 0.98-1.0), 10-26 s per sentence (slow, flagged).
+- UI: shell review of 513764d (7 findings, sent); step-panel primitives on /_primitives pass all §10
+  checks in light and dark (10/10). Pages are still v1 islands; re-reviewed as each lands.
+- Suites: tests/e2e/v2 (API/CLI, strict mode), web/e2e/v2 (*.qa.ts incl. primitives.qa.ts),
+  tools/regress.sh (logs to evidence, build/traces to ~/.cache/tacit-qa), tools/review-ui.sh.
 - QA app: `TACIT_HOME=~/.cache/tacit-qa/home-18714 TACIT_FAULT=process .venv/bin/tacit serve --port 18714`.
 
 ## Next
-1. Re-review v2/ui on each new commit (primitives, Box, Skills, Pipeline, Runs) with review-ui.sh.
-2. Regression + API suite on every merge to main.
-3. Real-stack runs (Done 2/3/4) once the lead says the stack and app are up.
+1. Re-review each ui page as it lands (Box, Skills, Skill → Pipeline, Runs, New skill), review-ui.sh.
+2. Regression + API suite on every merge.
+3. Real stack: Done 3 ingest (needs `tacit skill ingest`), Done 4 (needs robot v2), Done 1 (needs
+   the cli integration build), the narration check on a real skill.
 
 ## Blockers
 None.
 
 ## For the lead
-- FYI app: from the root env, `uv run pytest sim/tests` errors 2 tests (no trimesh in the root dev
-  group); sim's own project is green.
-- CONTRACT 4 lookup order: an explicit TACIT_URL should win over `$TACIT_HOME/run/app.json`
-  (today app.json would win, so `TACIT_URL=… tacit jobs` can talk to a different app).
+- Findings from the real run (details in RESULTS.md 18:52Z and reviews/content-done3.md):
+  app: (1) `skill ingest` lacks --expert/--consent (CONTRACT 4); (2) `logs` prints the log on stderr, so
+  `tacit logs <job> > f` saves nothing; (3) a failed stage prints the job's Python traceback before its
+  card (deploy); (4) Done 3 content: repeated identical whys, the title does not steer the writer,
+  detector vocabulary (flowers = "item", jars = "cup"). robot: deploy cannot run from the installed
+  distribution: no onnx in the root `robot` extra (policy server exits 1); add it or exit 7 until M2.
+- Small app findings (fault run): the failure card's evidence cites a code location, not its log
+  line (§10.9 "one line of evidence with its log line"); the error log entry is a whole multi-line
+  traceback stored as one log "line".
+- Rule for evidence: my runs keep only logs, summaries, results.json and cited screenshots in
+  evidence/qa; builds and traces go to ~/.cache/tacit-qa (DECISIONS 21).
 
 ## Needs the user

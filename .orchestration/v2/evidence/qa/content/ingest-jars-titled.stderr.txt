@@ -1,0 +1,37 @@
+Uploading jars.mp4 (4.8 MB) to http://127.0.0.1:18714
+Processing sk_ed8808bc
+▸ Decode the video: transcode for the browser, sample at 10 fps
+✓ Decode the video 1.5s: 1280x720, 38.0 s
+▸ Hands, gaze and parts (MediaPipe@cpu, HaMeR@0, Gaze-LLE@0, RF-DETR@0)
+  10 / 380 frames
+  50 / 380 frames
+  90 / 380 frames
+  130 / 380 frames
+  170 / 380 frames
+  210 / 380 frames
+  250 / 380 frames
+  280 / 380 frames
+  320 / 380 frames
+  360 / 380 frames
+✓ Hands, gaze and parts 23.4s: 380 frames
+▸ Find the steps: carried objects, hand activity and gaze
+✓ Find the steps 0.2s: 6 steps; objects: bottle, cup, potted plant, remote
+▸ Write steps, why and SOP (gpt-oss-20b@2)
+  steps, why notes and robot program written
+quiz attempt 1: model did not return JSON: Expecting ',' delimiter: line 1 column 914 (char 913)
+✓ Write steps, why and SOP 28.8s: "QA Check candle jars"
+▸ 3D check (VGGT-1B@0)
+✓ 3D check 3.5s: score 0.95: verified
+▸ 3D twin: body, hands, gaze and parts in the rebuilt scene
+✓ 3D twin 0.1s: 380 frames, 60000 points
+▸ Narration (S2 Pro@1)
+  1 / 7 lines
+  2 / 7 lines
+  3 / 7 lines
+✓ Narration 90.9s: 3 of 7 lines now, the rest in the background
+▸ Ready
+✓ Ready 0.0s: 6 steps, verification verified
+Done
+Skill sk_ed8808bc is ready: http://127.0.0.1:18714/skills/sk_ed8808bc
+   “QA Check candle jars” · 6 steps · 3D check verified · 0.95
+Next: tt tacit task init sk_ed8808bc

@@ -1,0 +1,188 @@
+{
+  "host": "<box>",
+  "updated_at": "2026-11-30T18:43:37Z",
+  "chips": [
+    {
+      "id": 0,
+      "board": "p300c #1",
+      "group": "tacit-vision",
+      "status": "ok",
+      "models": [
+        {
+          "key": "hamer",
+          "name": "HaMeR",
+          "role": "3D hands",
+          "port": 21000,
+          "healthy": true,
+          "p50_ms": 49.8,
+          "calls": 1969,
+          "errors": 0,
+          "busy": false,
+          "backend": "tt"
+        },
+        {
+          "key": "gaze",
+          "name": "Gaze-LLE",
+          "role": "gaze target",
+          "port": 21001,
+          "healthy": true,
+          "p50_ms": 24.2,
+          "calls": 2011,
+          "errors": 0,
+          "busy": false,
+          "backend": "tt"
+        },
+        {
+          "key": "rfdetr",
+          "name": "RF-DETR",
+          "role": "parts and objects",
+          "port": 21002,
+          "healthy": true,
+          "p50_ms": 27.3,
+          "calls": 2015,
+          "errors": 0,
+          "busy": false,
+          "backend": "tt"
+        },
+        {
+          "key": "vggt",
+          "name": "VGGT-1B",
+          "role": "3D rebuild, verification",
+          "port": 21003,
+          "healthy": true,
+          "p50_ms": 3511.9,
+          "calls": 4,
+          "errors": 0,
+          "busy": false,
+          "backend": "tt"
+        }
+      ],
+      "memory": {
+        "dram_gib": 4.82,
+        "dram_total_gib": 32.0,
+        "members": {
+          "hamer": 1.18,
+          "gaze": 0.14,
+          "rfdetr": 0.07,
+          "vggt": 3.43
+        },
+        "device_owner": "gaze"
+      }
+    },
+    {
+      "id": 1,
+      "board": "p300c #1",
+      "group": "cohost-speech",
+      "status": "down",
+      "models": [
+        {
+          "key": "whisper",
+          "name": "Whisper large-v3",
+          "role": "speech to text",
+          "port": 21010,
+          "healthy": false,
+          "p50_ms": 503.3,
+          "calls": 18,
+          "errors": 1,
+          "busy": false,
+          "backend": "tt"
+        },
+        {
+          "key": "tts",
+          "name": "S2 Pro",
+          "role": "text to speech",
+          "port": 21011,
+          "healthy": false,
+          "p50_ms": 9347.6,
+          "calls": 17,
+          "errors": 8,
+          "busy": false,
+          "backend": "tt"
+        },
+        {
+          "key": "music",
+          "name": "MiniMax Music 3",
+          "role": "lesson music",
+          "port": 21012,
+          "healthy": false,
+          "p50_ms": null,
+          "calls": 0,
+          "errors": 0,
+          "busy": false,
+          "backend": "tt"
+        }
+      ],
+      "memory": {
+        "dram_gib": 29.51,
+        "dram_total_gib": 32.0,
+        "members": {
+          "whisper": 3.95,
+          "s2pro": 7.28,
+          "music3": 18.3
+        },
+        "device_owner": "music3"
+      }
+    },
+    {
+      "id": 2,
+      "board": "p300c #2",
+      "group": "gpt-oss-20b-fast",
+      "status": "ok",
+      "models": [
+        {
+          "key": "llm",
+          "name": "gpt-oss-20b",
+          "role": "coach, writer, tutor",
+          "port": 21020,
+          "healthy": true,
+          "p50_ms": 8871.9,
+          "calls": 12,
+          "errors": 0,
+          "busy": false,
+          "backend": "tt"
+        }
+      ],
+      "memory": null
+    },
+    {
+      "id": 3,
+      "board": "p300c #2",
+      "group": "gr00t",
+      "status": "down",
+      "models": [
+        {
+          "key": "gr00t",
+          "name": "GR00T N1.7",
+          "role": "robot foundation policy",
+          "port": 21030,
+          "healthy": false,
+          "p50_ms": null,
+          "calls": 0,
+          "errors": 0,
+          "busy": false,
+          "backend": "tt"
+        }
+      ],
+      "memory": null
+    }
+  ],
+  "totals": {
+    "models": 9,
+    "healthy": 5,
+    "chips": 4
+  },
+  "speech_queue": {
+    "live_sessions": 0,
+    "listen": 0,
+    "interactive": 0,
+    "batch": 0,
+    "busy": false
+  },
+  "vision_queue": {
+    "inflight": 2,
+    "waiting": 4,
+    "live_inflight": 0,
+    "batch_inflight": 2,
+    "batch_cap": 2
+  }
+}

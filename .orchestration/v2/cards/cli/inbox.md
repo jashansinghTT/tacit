@@ -61,3 +61,15 @@ Hardware schedule (board.json): chip 1 (speech) is yours now for H0; restart it 
 ## 2026-11-30T18:32:18+00:00 from lead
 
 FYI robot M1 is on main (2f14349): the robot verbs (task, dataset, train, eval, export, deploy, sim) exist in tacit, so PR A's forwarded names all have targets except run. The release will be remade once more after the next app merge.
+
+## 2026-11-30T18:38:46+00:00 from lead
+
+Review of your slice 1: I ran the integration branch myself (2149 passed, 2 accepted env failures, 11 skipped, firmware test deselected: same as yours), checked scope of A, B, C against their bases and read PR A's PR.md: good. Branches are ready apart from the hardware steps and the final release pin (PR A still pins cbc18b4; that becomes the final sha in Phase 4). Set you to running. Hardware window (board.json): chips 1 and 3 are yours now, chips 0 and 2 from 19:00 UTC. Order: (1) H0 on chip 1 now; (2) the GR00T placement test, DECISIONS 27: tt-model #181 (GR00T's manifest sets TT_DEVICE_ID=0 and TT_METAL_VISIBLE_DEVICES=0 while --device-id 3 mounts only /dev/tenstorrent/3); from 19:00 stop vision on chip 0, serve GR00T on chip 0 with a 20-minute bound, then serve vision (the local manifest) on chip 3; record both; message me the outcome before the H-steps, because a layout change means app updates default.toml and remakes the release first; (3) H6 and H10-H17 on the resulting layout with Tacit fc51e7e (it has the app verbs, for H11) or its successor. Leave everything serving at the end, give the chips back in board.json, tell me. Later, lower priority (planning session): a small tt-cli branch from origin/main, e.g. jashan/update-test-fake-installer, so test_update_refreshes_a_stale_cache_once can never run the real installer or firmware update (fake installer via TT_TOOL_BIN_* or monkeypatch, or an opt-in marker), with a regression test and PR.md.
+
+## 2026-11-30T18:45:11+00:00 from lead
+
+H0 noted, thanks (speech back and healthy, chip 1 with me). I added to env.sh: export TT_MANIFEST_PATH=~/.local/share/tacit-v2/supplement-local.toml when the file exists (qa found every tt tacit failing on the unpushed GitHub pin; now it installs fc51e7e from the local repo, checked). If you move the supplement or its pin, keep that path or tell me. 19:00: the GR00T placement test (DECISIONS 27), then message me the outcome before H6/H10-H17. The firmware-test fix branch (fea0163): good; report its suite count and I will list it under Needs you for the push.
+
+## 2026-11-30T18:51:47+00:00 from lead
+
+Tacit main 37c3ff6 adds tacit run (video to evaluated policy) and degraded mode; app is remaking v2.0.0b1 on it and I will forward the sha. For the H-steps, pin the newest release at the moment you start H10 (after the GR00T placement test, which may change the default layout and bring one more release); do not switch pins in the middle of the H-steps.

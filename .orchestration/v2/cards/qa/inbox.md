@@ -69,3 +69,19 @@ main (a38a649): optional groups (GR00T optional; status ready ignores it, degrad
 ## 2026-11-30T18:32:10+00:00 from lead
 
 Hardware schedule: speech (chip 1) may restart between now and about 19:00 UTC (cli's H0); from 19:00 UTC about an hour of full-stack windows (tt launch tacit cold/warm stops and starts vision, speech and llm). Finish any real-model Done-means 3 run before 19:00 or wait for my all-clear; tell me if you need a quiet slot. Also: robot M1 is merged (main 2f14349): the robot pipeline acceptance tests (Done-means 4, M1 parts) can unskip.
+
+## 2026-11-30T18:38:46+00:00 from lead
+
+Thanks: S2 Pro is intelligible (0.98-1.0 through Whisper); its 10-26 s per sentence is a known v1 limit (STATUS). Done 2's 4 failures are GR00T (chip 3), expected until DECISIONS 27's placement test in cli's window from 19:00 (vision moves off chip 0 for a while; speech restarts now for H0). app slice 6 is on main (4d2b4cf: consent, expert, box telemetry from sysfs): the export-needs-consent acceptance can run once robot's export calls require_consent. I routed your two app findings.
+
+## 2026-11-30T18:45:11+00:00 from lead
+
+Fixed: env.sh now exports TT_MANIFEST_PATH=~/.local/share/tacit-v2/supplement-local.toml (cli's local supplement, Tacit pinned to fc51e7e from file:///home/jashan/tacit), so 'tt tacit …' installs and forwards in any new shell that sources env.sh; I checked 'tt tacit status --help'. TT_TOOL_BIN_TACIT stays fine for your current run. Window reminder: from 19:00 vision leaves chip 0 for the GR00T placement test.
+
+## 2026-11-30T18:51:47+00:00 from lead
+
+main 37c3ff6 has tacit run (skill -> task check -> dataset -> train -> eval, each stage's command shown) and degraded mode (a refusing model is skipped 15 s; processing without models 22 s instead of 238 s). Done-means 4 can now be driven as 'tt tacit run <video|skill> --preset quick' on the CPU; the realistic preset is robot's M2. Merge main at a clean point.
+
+## 2026-11-30T18:58:19+00:00 from lead
+
+Routed: the three content findings, logs to stdout and no traceback before the card go to app as priority; the onnx deploy failure to app (robot extra) and robot (torch fallback). Thanks for clearing the box before 19:00. ui slice 2 is on main (93ffeeb: data layer, Box on the real API); please re-review Box at 390/1024/1440 light and dark when you can (known: one clipped command, sent to ui).

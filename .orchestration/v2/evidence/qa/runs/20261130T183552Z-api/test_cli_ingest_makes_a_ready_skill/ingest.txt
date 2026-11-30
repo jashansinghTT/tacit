@@ -1,0 +1,609 @@
+$ /home/jashan/.local/share/tacit-v2/bin/tt tacit skill ingest /home/jashan/tacit-wt/v2-qa/web/public/mock/samples/sort.mp4 --title 'QA v2 ingest 183552' --json
+exit 0
+--- stdout
+{
+  "ok": true,
+  "skill_id": "sk_f4270fb8",
+  "job_id": "job_5bec758e",
+  "command": "tt tacit skill process sk_f4270fb8",
+  "skill": {
+    "id": "sk_f4270fb8",
+    "title": "QA v2 ingest 183552",
+    "summary": "Align hands on the workbench to prepare for subsequent tasks, ensuring a stable starting position.",
+    "status": "ready",
+    "created_at": "2026-11-30T18:35:53Z",
+    "test": true,
+    "expert": {
+      "id": "u_maria",
+      "name": "Maria Chen",
+      "title": "Senior assembler, 22 years"
+    },
+    "source": {
+      "kind": "upload",
+      "video": "/media/skills/sk_f4270fb8/source.mp4",
+      "fps": 30.0,
+      "duration": 38.2,
+      "width": 1280,
+      "height": 720
+    },
+    "steps": [
+      {
+        "id": "st1",
+        "index": 1,
+        "t_start": 5.5,
+        "t_end": 8.4,
+        "title": "Move left hand",
+        "instruction": "Move left hand to the middle of the bench",
+        "why": "Positioning the hand for future work",
+        "why_source": "inferred",
+        "keyframe": "/media/skills/sk_f4270fb8/kf_01.jpg",
+        "objects": [],
+        "hand": "left",
+        "gaze_target": "workbench",
+        "tips": []
+      },
+      {
+        "id": "st2",
+        "index": 2,
+        "t_start": 9.2,
+        "t_end": 14.3,
+        "title": "Move right hand",
+        "instruction": "Move right hand to the middle of the bench",
+        "why": "Positioning the hand for future work",
+        "why_source": "inferred",
+        "keyframe": "/media/skills/sk_f4270fb8/kf_02.jpg",
+        "objects": [],
+        "hand": "right",
+        "gaze_target": "workbench",
+        "tips": []
+      },
+      {
+        "id": "st3",
+        "index": 3,
+        "t_start": 17.5,
+        "t_end": 20.4,
+        "title": "Move right hand",
+        "instruction": "Move right hand to the middle of the bench",
+        "why": "Positioning the hand for future work",
+        "why_source": "inferred",
+        "keyframe": "/media/skills/sk_f4270fb8/kf_03.jpg",
+        "objects": [],
+        "hand": "right",
+        "gaze_target": "workbench",
+        "tips": []
+      },
+      {
+        "id": "st4",
+        "index": 4,
+        "t_start": 22.0,
+        "t_end": 26.7,
+        "title": "Move left hand",
+        "instruction": "Move left hand to the middle of the bench",
+        "why": "Positioning the hand for future work",
+        "why_source": "inferred",
+        "keyframe": "/media/skills/sk_f4270fb8/kf_04.jpg",
+        "objects": [],
+        "hand": "left",
+        "gaze_target": "workbench",
+        "tips": []
+      },
+      {
+        "id": "st5",
+        "index": 5,
+        "t_start": 27.8,
+        "t_end": 29.6,
+        "title": "Move left hand",
+        "instruction": "Move left hand to the middle of the bench",
+        "why": "Positioning the hand for future work",
+        "why_source": "inferred",
+        "keyframe": "/media/skills/sk_f4270fb8/kf_05.jpg",
+        "objects": [],
+        "hand": "left",
+        "gaze_target": "workbench",
+        "tips": []
+      },
+      {
+        "id": "st6",
+        "index": 6,
+        "t_start": 35.5,
+        "t_end": 37.1,
+        "title": "Move left hand",
+        "instruction": "Move left hand to the middle of the bench",
+        "why": "Positioning the hand for future work",
+        "why_source": "inferred",
+        "keyframe": "/media/skills/sk_f4270fb8/kf_06.jpg",
+        "objects": [],
+        "hand": "left",
+        "gaze_target": "right hand",
+        "tips": []
+      }
+    ],
+    "qa": [],
+    "verification": {
+      "status": "verified",
+      "score": 0.923,
+      "method": "VGGT multi-view consistency",
+      "details": {
+        "views": 4,
+        "reproj_rel": 0.0123,
+        "depth_stability": 0.9952,
+        "camera_drift": 0.0007,
+        "static_pixels": 118700,
+        "score": 0.923
+      },
+      "checked_at": "2026-11-30T18:36:40Z",
+      "pointcloud": "/api/skills/sk_f4270fb8/pointcloud"
+    },
+    "robot": {
+      "program": []
+    },
+    "consent": {
+      "motion": true,
+      "gaze": true,
+      "voice_text": true,
+      "raw_video": false,
+      "signed_by": "u_maria",
+      "signed_at": "2026-11-30T18:35:53Z"
+    },
+    "updated_at": "2026-11-30T18:37:40Z",
+    "title_locked": true,
+    "thumb": "/media/skills/sk_f4270fb8/thumb.jpg",
+    "sop_markdown": "# Bench Hand Positioning\n\nAlign your hands on the workbench to establish a stable starting position for subsequent tasks.\n\n## Before you start\n- Ensure the workbench is clear of obstacles.\n- Stand with feet shoulder\u2011width apart for balance.\n\n1. **Move left hand**  \n   Move left hand to the middle of the bench.  \n   **Why:** Provides a stable base for future work.\n\n2. **Move right hand**  \n   Move right hand to the middle of the bench.  \n   **Why:** Provides a stable base for future work.\n\n3. **Move right hand**  \n   Move right hand to the middle of the bench.  \n   **Why:** Provides a stable base for future work.\n\n4. **Move left hand**  \n   Move left hand to the middle of the bench.  \n   **Why:** Provides a stable base for future work.\n\n5. **Move left hand**  \n   Move left hand to the middle of the bench.  \n   **Why:** Provides a stable base for future work.\n\n6. **Move left hand**  \n   Move left hand to the middle of the bench.  \n   **Why:** Provides a stable base for future work.\n\n## Check your work\n- Both hands should be centered on the bench, evenly spaced.\n- Your posture should feel balanced and ready for the next task.",
+    "quiz": [
+      {
+        "q": "Why should you move your left hand to the middle of the bench before starting work?",
+        "choices": [
+          "To keep the bench clean",
+          "To avoid touching the workpiece",
+          "To have a stable starting position"
+        ],
+        "answer": 2,
+        "explain": "A stable hand position prevents accidental movements during tasks."
+      },
+      {
+        "q": "What is the benefit of positioning both hands in the middle of the bench?",
+        "choices": [
+          "It ensures equal reach to tools",
+          "It looks neat",
+          "It reduces fatigue"
+        ],
+        "answer": 0,
+        "explain": "Equal reach to tools allows efficient and balanced work."
+      },
+      {
+        "q": "Why is it important to keep hands centered on the bench?",
+        "choices": [
+          "It keeps the bench tidy",
+          "It allows better visibility",
+          "It protects the workpiece from accidental contact"
+        ],
+        "answer": 2,
+        "explain": "Centered hands reduce the risk of accidental contact with the workpiece."
+      }
+    ],
+    "safety": [
+      "Keep hands centered to avoid accidental contact with tools.",
+      "Maintain a stable hand position to prevent slips.",
+      "Ensure both hands are on the bench before starting any task."
+    ],
+    "motion_thumb": "/media/skills/sk_f4270fb8/motion.jpg",
+    "narration": {
+      "intro": {
+        "audio": "/media/tts/0a9103e222be71ce2217.wav",
+        "duration": 10.89,
+        "text": "QA v2 ingest 183552. Align hands on the workbench to prepare for subsequent tasks, ensuring a stable starting position."
+      },
+      "st1": {
+        "audio": "/media/tts/9f56fbf9d9317ea18065.wav",
+        "duration": 5.23,
+        "text": "Step 1. Move left hand. Move left hand to the middle of the bench"
+      },
+      "st2": {
+        "audio": "/media/tts/98bfef061c643111be9d.wav",
+        "duration": 5.74,
+        "text": "Step 2. Move right hand. Move right hand to the middle of the bench"
+      }
+    },
+    "models_used": [
+      {
+        "model": "Gaze-LLE",
+        "chip": 0,
+        "backend": "tt",
+        "calls": 380,
+        "p50_ms": 24.5
+      },
+      {
+        "model": "HaMeR",
+        "chip": 0,
+        "backend": "tt",
+        "calls": 725,
+        "p50_ms": 52.6
+      },
+      {
+        "model": "RF-DETR",
+        "chip": 0,
+        "backend": "tt",
+        "calls": 382,
+        "p50_ms": 27.9
+      },
+      {
+        "model": "VGGT-1B",
+        "chip": 0,
+        "backend": "tt",
+        "calls": 1,
+        "p50_ms": 3369.0
+      },
+      {
+        "model": "S2 Pro",
+        "chip": 1,
+        "backend": "tt",
+        "calls": 3,
+        "p50_ms": 15723.5
+      },
+      {
+        "model": "gpt-oss-20b",
+        "chip": 2,
+        "backend": "tt",
+        "calls": 2,
+        "p50_ms": 8265.4
+      },
+      {
+        "model": "MediaPipe",
+        "chip": null,
+        "backend": "cpu",
+        "calls": 382,
+        "p50_ms": 16.2
+      }
+    ],
+    "listing_id": null,
+    "job_id": null
+  },
+  "job": {
+    "id": "job_5bec758e",
+    "kind": "process",
+    "skill_id": "sk_f4270fb8",
+    "status": "done",
+    "progress": 1.0,
+    "stage": "ready",
+    "stages": [
+      {
+        "name": "decode",
+        "label": "Decode the video",
+        "status": "done",
+        "cli": null,
+        "detail": "1280x720, 38.2 s",
+        "progress": 1.0,
+        "ms": 2320
+      },
+      {
+        "name": "perceive",
+        "label": "Hands, gaze and parts",
+        "status": "done",
+        "cli": null,
+        "models": [
+          "MediaPipe@cpu",
+          "HaMeR@0",
+          "Gaze-LLE@0",
+          "RF-DETR@0"
+        ],
+        "progress": 1.0,
+        "detail": "382 frames",
+        "ms": 24277
+      },
+      {
+        "name": "steps",
+        "label": "Find the steps",
+        "status": "done",
+        "cli": null,
+        "detail": "6 steps; objects: clock",
+        "progress": 1.0,
+        "ms": 29
+      },
+      {
+        "name": "write",
+        "label": "Write steps, why and SOP",
+        "status": "done",
+        "cli": null,
+        "models": [
+          "gpt-oss-20b@2"
+        ],
+        "progress": 1.0,
+        "detail": "\"QA v2 ingest 183552\"",
+        "ms": 16884
+      },
+      {
+        "name": "verify",
+        "label": "3D check",
+        "status": "done",
+        "cli": "tt tacit skill verify sk_f4270fb8",
+        "models": [
+          "VGGT-1B@0"
+        ],
+        "progress": 1.0,
+        "ms": 3662,
+        "detail": "score 0.92: verified"
+      },
+      {
+        "name": "twin",
+        "label": "3D twin",
+        "status": "done",
+        "cli": null,
+        "detail": "382 frames, 60000 points",
+        "progress": 1.0,
+        "ms": 103
+      },
+      {
+        "name": "narrate",
+        "label": "Narration",
+        "status": "done",
+        "cli": null,
+        "models": [
+          "S2 Pro@1"
+        ],
+        "progress": 1.0,
+        "detail": "3 of 7 lines now, the rest in the background",
+        "ms": 59890
+      },
+      {
+        "name": "ready",
+        "label": "Ready",
+        "status": "done",
+        "cli": null,
+        "progress": 1.0,
+        "ms": 5,
+        "detail": "6 steps, verification verified"
+      }
+    ],
+    "error": null,
+    "result": {
+      "skill_id": "sk_f4270fb8",
+      "steps": 6,
+      "verification": "verified"
+    },
+    "cli": "tt tacit skill process sk_f4270fb8",
+    "argv": [
+      "tt",
+      "tacit",
+      "skill",
+      "process",
+      "sk_f4270fb8"
+    ],
+    "log_tail": [
+      {
+        "n": 1,
+        "t": 1796063753.631,
+        "level": "info",
+        "text": "\u25b8 Decode the video: transcode for the browser, sample at 10 fps"
+      },
+      {
+        "n": 2,
+        "t": 1796063755.951,
+        "level": "info",
+        "text": "\u2713 Decode the video 2.3s: 1280x720, 38.2 s"
+      },
+      {
+        "n": 3,
+        "t": 1796063755.953,
+        "level": "info",
+        "text": "\u25b8 Hands, gaze and parts (MediaPipe@cpu, HaMeR@0, Gaze-LLE@0, RF-DETR@0)"
+      },
+      {
+        "n": 4,
+        "t": 1796063756.7,
+        "level": "info",
+        "text": "  10 / 382 frames"
+      },
+      {
+        "n": 5,
+        "t": 1796063759.106,
+        "level": "info",
+        "text": "  50 / 382 frames"
+      },
+      {
+        "n": 6,
+        "t": 1796063761.475,
+        "level": "info",
+        "text": "  90 / 382 frames"
+      },
+      {
+        "n": 7,
+        "t": 1796063763.834,
+        "level": "info",
+        "text": "  130 / 382 frames"
+      },
+      {
+        "n": 8,
+        "t": 1796063765.861,
+        "level": "info",
+        "text": "  160 / 382 frames"
+      },
+      {
+        "n": 9,
+        "t": 1796063768.127,
+        "level": "info",
+        "text": "  190 / 382 frames"
+      },
+      {
+        "n": 10,
+        "t": 1796063770.531,
+        "level": "info",
+        "text": "  220 / 382 frames"
+      },
+      {
+        "n": 11,
+        "t": 1796063772.874,
+        "level": "info",
+        "text": "  260 / 382 frames"
+      },
+      {
+        "n": 12,
+        "t": 1796063775.135,
+        "level": "info",
+        "text": "  300 / 382 frames"
+      },
+      {
+        "n": 13,
+        "t": 1796063777.509,
+        "level": "info",
+        "text": "  340 / 382 frames"
+      },
+      {
+        "n": 14,
+        "t": 1796063779.993,
+        "level": "info",
+        "text": "  380 / 382 frames"
+      },
+      {
+        "n": 15,
+        "t": 1796063780.23,
+        "level": "info",
+        "text": "\u2713 Hands, gaze and parts 24.3s: 382 frames"
+      },
+      {
+        "n": 16,
+        "t": 1796063780.233,
+        "level": "info",
+        "text": "\u25b8 Find the steps: carried objects, hand activity and gaze"
+      },
+      {
+        "n": 17,
+        "t": 1796063780.262,
+        "level": "info",
+        "text": "\u2713 Find the steps 0.0s: 6 steps; objects: clock"
+      },
+      {
+        "n": 18,
+        "t": 1796063780.265,
+        "level": "info",
+        "text": "\u25b8 Write steps, why and SOP (gpt-oss-20b@2)"
+      },
+      {
+        "n": 19,
+        "t": 1796063784.297,
+        "level": "info",
+        "text": "  steps, why notes and robot program written"
+      },
+      {
+        "n": 20,
+        "t": 1796063797.149,
+        "level": "info",
+        "text": "\u2713 Write steps, why and SOP 16.9s: \"QA v2 ingest 183552\""
+      },
+      {
+        "n": 21,
+        "t": 1796063797.151,
+        "level": "info",
+        "text": "\u25b8 3D check (VGGT-1B@0)"
+      },
+      {
+        "n": 22,
+        "t": 1796063800.813,
+        "level": "info",
+        "text": "\u2713 3D check 3.7s: score 0.92: verified"
+      },
+      {
+        "n": 23,
+        "t": 1796063800.818,
+        "level": "info",
+        "text": "\u25b8 3D twin: body, hands, gaze and parts in the rebuilt scene"
+      },
+      {
+        "n": 24,
+        "t": 1796063800.92,
+        "level": "info",
+        "text": "\u2713 3D twin 0.1s: 382 frames, 60000 points"
+      },
+      {
+        "n": 25,
+        "t": 1796063800.922,
+        "level": "info",
+        "text": "\u25b8 Narration (S2 Pro@1)"
+      },
+      {
+        "n": 26,
+        "t": 1796063831.187,
+        "level": "info",
+        "text": "  1 / 7 lines"
+      },
+      {
+        "n": 27,
+        "t": 1796063845.081,
+        "level": "info",
+        "text": "  2 / 7 lines"
+      },
+      {
+        "n": 28,
+        "t": 1796063860.81,
+        "level": "info",
+        "text": "  3 / 7 lines"
+      },
+      {
+        "n": 29,
+        "t": 1796063860.813,
+        "level": "info",
+        "text": "\u2713 Narration 59.9s: 3 of 7 lines now, the rest in the background"
+      },
+      {
+        "n": 30,
+        "t": 1796063860.815,
+        "level": "info",
+        "text": "\u25b8 Ready"
+      },
+      {
+        "n": 31,
+        "t": 1796063860.82,
+        "level": "info",
+        "text": "\u2713 Ready 0.0s: 6 steps, verification verified"
+      },
+      {
+        "n": 32,
+        "t": 1796063860.841,
+        "level": "info",
+        "text": "Done"
+      }
+    ],
+    "created_at": "2026-11-30T18:35:53Z",
+    "started_at": "2026-11-30T18:35:53Z",
+    "finished_at": "2026-11-30T18:37:40Z"
+  }
+}
+
+--- stderr
+Uploading sort.mp4 (487.0 KB) to http://127.0.0.1:18714
+Processing sk_f4270fb8
+▸ Decode the video: transcode for the browser, sample at 10 fps
+✓ Decode the video 2.3s: 1280x720, 38.2 s
+▸ Hands, gaze and parts (MediaPipe@cpu, HaMeR@0, Gaze-LLE@0, RF-DETR@0)
+  10 / 382 frames
+  50 / 382 frames
+  90 / 382 frames
+  130 / 382 frames
+  160 / 382 frames
+  190 / 382 frames
+  220 / 382 frames
+  260 / 382 frames
+  300 / 382 frames
+  340 / 382 frames
+  380 / 382 frames
+✓ Hands, gaze and parts 24.3s: 382 frames
+▸ Find the steps: carried objects, hand activity and gaze
+✓ Find the steps 0.0s: 6 steps; objects: clock
+▸ Write steps, why and SOP (gpt-oss-20b@2)
+  steps, why notes and robot program written
+✓ Write steps, why and SOP 16.9s: "QA v2 ingest 183552"
+▸ 3D check (VGGT-1B@0)
+✓ 3D check 3.7s: score 0.92: verified
+▸ 3D twin: body, hands, gaze and parts in the rebuilt scene
+✓ 3D twin 0.1s: 382 frames, 60000 points
+▸ Narration (S2 Pro@1)
+  1 / 7 lines
+  2 / 7 lines
+  3 / 7 lines
+✓ Narration 59.9s: 3 of 7 lines now, the rest in the background
+▸ Ready
+✓ Ready 0.0s: 6 steps, verification verified
+Done
+Skill sk_f4270fb8 is ready: http://127.0.0.1:18714/skills/sk_f4270fb8
+   “QA v2 ingest 183552” · 6 steps · 3D check verified · 0.92
+Next: tt tacit task init sk_f4270fb8
+

@@ -1,9 +1,9 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Button } from '@tenstorrent/vesper/button'
 import { Typography } from '@tenstorrent/vesper/typography'
 import type { JobFailure, LogLine } from '@/lib/api/types'
-import { applyFlags, formatArgv } from '@/lib/argv'
 import { copyText } from '@/lib/clipboard'
+import { useCommandPreview } from '@/lib/jobs'
 import { formatLogLine } from '@/lib/log'
 import { ChipTag } from '@/components/ui/ChipTag'
 import { CommandBlock } from '@/components/ui/CommandBlock'
@@ -53,7 +53,8 @@ const PROCESS_ROWS: ChecklistRow[] = [
   { key: 'narrate', label: 'narrate', state: 'skipped', skipReason: 'no narration language chosen' },
 ]
 
-const TRAIN_ARGV = ['tt', 'tacit', 'train', 'ds_8k2m', '--steps', '20000', '--seeds', '3', '--preset', 'realistic']
+const TRAIN_COMMAND = 'tt tacit train ds_8k2m --steps 20000 --seeds 3'
+const TRAIN_DEFAULTS = { preset: 'realistic', steps: 20000, seeds: 3, policy: 'bc-mlp', device: 'cpu' }
 
 export default function PrimitivesPage() {
   const [streamed, setStreamed] = useState<LogLine[]>(TRAIN_LOG.slice(0, 40))
@@ -69,18 +70,9 @@ export default function PrimitivesPage() {
     return () => clearInterval(t)
   }, [])
 
-  const preview = useMemo(
-    () =>
-      formatArgv(
-        applyFlags(TRAIN_ARGV, [
-          { flag: '--steps', value: steps },
-          { flag: '--seeds', value: seeds },
-          { flag: '--dagger', value: dagger },
-        ]),
-      ),
-    [steps, seeds, dagger],
-  )
-  const edited = preview !== formatArgv(TRAIN_ARGV)
+  // Edited params are previewed by the backend (DECISIONS 25); here the mock's sk_sort train step.
+  const edited = steps !== TRAIN_DEFAULTS.steps || seeds !== TRAIN_DEFAULTS.seeds || dagger
+  const preview = useCommandPreview('sk_sort', 'train', edited ? { ...TRAIN_DEFAULTS, steps, seeds, dagger } : null)
 
   return (
     <div data-testid="page-primitives" className="mx-auto flex max-w-tacit-column flex-col gap-vesper-6 px-vesper-6 py-vesper-10">
@@ -160,8 +152,8 @@ export default function PrimitivesPage() {
           runsOn="cpu"
           status={runState}
           next
-          command={preview}
-          commandNote={edited ? 'Preview with your settings. The job shows the exact command it runs.' : undefined}
+          command={preview.command ?? TRAIN_COMMAND}
+          commandNote={edited ? (preview.pending ? 'Updating the command for your settings…' : 'With your settings. The job records the exact command it runs.') : undefined}
           params={[
             { name: 'steps', label: 'Steps', type: 'int', value: steps, min: 100 },
             { name: 'seeds', label: 'Seeds', type: 'int', value: seeds, min: 1, max: 10 },

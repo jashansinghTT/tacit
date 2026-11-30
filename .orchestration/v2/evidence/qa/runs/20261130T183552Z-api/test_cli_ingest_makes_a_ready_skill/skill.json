@@ -1,0 +1,252 @@
+{
+  "id": "sk_f4270fb8",
+  "title": "QA v2 ingest 183552",
+  "summary": "Align hands on the workbench to prepare for subsequent tasks, ensuring a stable starting position.",
+  "status": "ready",
+  "created_at": "2026-11-30T18:35:53Z",
+  "test": true,
+  "expert": {
+    "id": "u_maria",
+    "name": "Maria Chen",
+    "title": "Senior assembler, 22 years"
+  },
+  "source": {
+    "kind": "upload",
+    "video": "/media/skills/sk_f4270fb8/source.mp4",
+    "fps": 30.0,
+    "duration": 38.2,
+    "width": 1280,
+    "height": 720
+  },
+  "steps": [
+    {
+      "id": "st1",
+      "index": 1,
+      "t_start": 5.5,
+      "t_end": 8.4,
+      "title": "Move left hand",
+      "instruction": "Move left hand to the middle of the bench",
+      "why": "Positioning the hand for future work",
+      "why_source": "inferred",
+      "keyframe": "/media/skills/sk_f4270fb8/kf_01.jpg",
+      "objects": [],
+      "hand": "left",
+      "gaze_target": "workbench",
+      "tips": []
+    },
+    {
+      "id": "st2",
+      "index": 2,
+      "t_start": 9.2,
+      "t_end": 14.3,
+      "title": "Move right hand",
+      "instruction": "Move right hand to the middle of the bench",
+      "why": "Positioning the hand for future work",
+      "why_source": "inferred",
+      "keyframe": "/media/skills/sk_f4270fb8/kf_02.jpg",
+      "objects": [],
+      "hand": "right",
+      "gaze_target": "workbench",
+      "tips": []
+    },
+    {
+      "id": "st3",
+      "index": 3,
+      "t_start": 17.5,
+      "t_end": 20.4,
+      "title": "Move right hand",
+      "instruction": "Move right hand to the middle of the bench",
+      "why": "Positioning the hand for future work",
+      "why_source": "inferred",
+      "keyframe": "/media/skills/sk_f4270fb8/kf_03.jpg",
+      "objects": [],
+      "hand": "right",
+      "gaze_target": "workbench",
+      "tips": []
+    },
+    {
+      "id": "st4",
+      "index": 4,
+      "t_start": 22.0,
+      "t_end": 26.7,
+      "title": "Move left hand",
+      "instruction": "Move left hand to the middle of the bench",
+      "why": "Positioning the hand for future work",
+      "why_source": "inferred",
+      "keyframe": "/media/skills/sk_f4270fb8/kf_04.jpg",
+      "objects": [],
+      "hand": "left",
+      "gaze_target": "workbench",
+      "tips": []
+    },
+    {
+      "id": "st5",
+      "index": 5,
+      "t_start": 27.8,
+      "t_end": 29.6,
+      "title": "Move left hand",
+      "instruction": "Move left hand to the middle of the bench",
+      "why": "Positioning the hand for future work",
+      "why_source": "inferred",
+      "keyframe": "/media/skills/sk_f4270fb8/kf_05.jpg",
+      "objects": [],
+      "hand": "left",
+      "gaze_target": "workbench",
+      "tips": []
+    },
+    {
+      "id": "st6",
+      "index": 6,
+      "t_start": 35.5,
+      "t_end": 37.1,
+      "title": "Move left hand",
+      "instruction": "Move left hand to the middle of the bench",
+      "why": "Positioning the hand for future work",
+      "why_source": "inferred",
+      "keyframe": "/media/skills/sk_f4270fb8/kf_06.jpg",
+      "objects": [],
+      "hand": "left",
+      "gaze_target": "right hand",
+      "tips": []
+    }
+  ],
+  "qa": [],
+  "verification": {
+    "status": "verified",
+    "score": 0.923,
+    "method": "VGGT multi-view consistency",
+    "details": {
+      "views": 4,
+      "reproj_rel": 0.0123,
+      "depth_stability": 0.9952,
+      "camera_drift": 0.0007,
+      "static_pixels": 118700,
+      "score": 0.923
+    },
+    "checked_at": "2026-11-30T18:36:40Z",
+    "pointcloud": "/api/skills/sk_f4270fb8/pointcloud"
+  },
+  "robot": {
+    "program": []
+  },
+  "consent": {
+    "motion": true,
+    "gaze": true,
+    "voice_text": true,
+    "raw_video": false,
+    "signed_by": "u_maria",
+    "signed_at": "2026-11-30T18:35:53Z"
+  },
+  "updated_at": "2026-11-30T18:37:40Z",
+  "title_locked": true,
+  "thumb": "/media/skills/sk_f4270fb8/thumb.jpg",
+  "sop_markdown": "# Bench Hand Positioning\n\nAlign your hands on the workbench to establish a stable starting position for subsequent tasks.\n\n## Before you start\n- Ensure the workbench is clear of obstacles.\n- Stand with feet shoulder‑width apart for balance.\n\n1. **Move left hand**  \n   Move left hand to the middle of the bench.  \n   **Why:** Provides a stable base for future work.\n\n2. **Move right hand**  \n   Move right hand to the middle of the bench.  \n   **Why:** Provides a stable base for future work.\n\n3. **Move right hand**  \n   Move right hand to the middle of the bench.  \n   **Why:** Provides a stable base for future work.\n\n4. **Move left hand**  \n   Move left hand to the middle of the bench.  \n   **Why:** Provides a stable base for future work.\n\n5. **Move left hand**  \n   Move left hand to the middle of the bench.  \n   **Why:** Provides a stable base for future work.\n\n6. **Move left hand**  \n   Move left hand to the middle of the bench.  \n   **Why:** Provides a stable base for future work.\n\n## Check your work\n- Both hands should be centered on the bench, evenly spaced.\n- Your posture should feel balanced and ready for the next task.",
+  "quiz": [
+    {
+      "q": "Why should you move your left hand to the middle of the bench before starting work?",
+      "choices": [
+        "To keep the bench clean",
+        "To avoid touching the workpiece",
+        "To have a stable starting position"
+      ],
+      "answer": 2,
+      "explain": "A stable hand position prevents accidental movements during tasks."
+    },
+    {
+      "q": "What is the benefit of positioning both hands in the middle of the bench?",
+      "choices": [
+        "It ensures equal reach to tools",
+        "It looks neat",
+        "It reduces fatigue"
+      ],
+      "answer": 0,
+      "explain": "Equal reach to tools allows efficient and balanced work."
+    },
+    {
+      "q": "Why is it important to keep hands centered on the bench?",
+      "choices": [
+        "It keeps the bench tidy",
+        "It allows better visibility",
+        "It protects the workpiece from accidental contact"
+      ],
+      "answer": 2,
+      "explain": "Centered hands reduce the risk of accidental contact with the workpiece."
+    }
+  ],
+  "safety": [
+    "Keep hands centered to avoid accidental contact with tools.",
+    "Maintain a stable hand position to prevent slips.",
+    "Ensure both hands are on the bench before starting any task."
+  ],
+  "motion_thumb": "/media/skills/sk_f4270fb8/motion.jpg",
+  "narration": {
+    "intro": {
+      "audio": "/media/tts/0a9103e222be71ce2217.wav",
+      "duration": 10.89,
+      "text": "QA v2 ingest 183552. Align hands on the workbench to prepare for subsequent tasks, ensuring a stable starting position."
+    },
+    "st1": {
+      "audio": "/media/tts/9f56fbf9d9317ea18065.wav",
+      "duration": 5.23,
+      "text": "Step 1. Move left hand. Move left hand to the middle of the bench"
+    },
+    "st2": {
+      "audio": "/media/tts/98bfef061c643111be9d.wav",
+      "duration": 5.74,
+      "text": "Step 2. Move right hand. Move right hand to the middle of the bench"
+    }
+  },
+  "models_used": [
+    {
+      "model": "Gaze-LLE",
+      "chip": 0,
+      "backend": "tt",
+      "calls": 380,
+      "p50_ms": 24.5
+    },
+    {
+      "model": "HaMeR",
+      "chip": 0,
+      "backend": "tt",
+      "calls": 725,
+      "p50_ms": 52.6
+    },
+    {
+      "model": "RF-DETR",
+      "chip": 0,
+      "backend": "tt",
+      "calls": 382,
+      "p50_ms": 27.9
+    },
+    {
+      "model": "VGGT-1B",
+      "chip": 0,
+      "backend": "tt",
+      "calls": 1,
+      "p50_ms": 3369.0
+    },
+    {
+      "model": "S2 Pro",
+      "chip": 1,
+      "backend": "tt",
+      "calls": 3,
+      "p50_ms": 15723.5
+    },
+    {
+      "model": "gpt-oss-20b",
+      "chip": 2,
+      "backend": "tt",
+      "calls": 2,
+      "p50_ms": 8265.4
+    },
+    {
+      "model": "MediaPipe",
+      "chip": null,
+      "backend": "cpu",
+      "calls": 382,
+      "p50_ms": 16.2
+    }
+  ],
+  "listing_id": null,
+  "job_id": null
+}

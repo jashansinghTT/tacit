@@ -1,20 +1,29 @@
 # Status: lead
 State: running
-Updated: 2026-11-30T18:32:39+00:00
+Updated: 2026-11-30T18:58:33+00:00
 
 ## Works
 - Five workers live in tmux `tacit-v2` (cli, app, robot, ui, qa); supervisor up.
-- Merged: app slices 1-5, TACIT_FAULT, optional groups + preview; ui slice 1; robot M1 (f7fd487, docs/API.md
+- Merged: app slices 1-5, TACIT_FAULT, optional groups + preview; ui slices 1-2 (2: 93ffeeb); robot M1 (f7fd487, docs/API.md
   conflict resolved keeping both sections; 2f14349 updated the contract test's not-yet list after it).
-  On main: contract 37, backend 155, sim 106 (+6 optional skips); web typecheck, lint, unit 34, build.
+  app slice 6 (4d2b4cf, gated on a clean checkout of 3ecdf72).
+  app tacit run + degraded mode + robot flags (37c3ff6).
+  On main: contract 46, backend 170, sim 106 (+6 optional skips); web typecheck, lint, unit 34, build.
+- cli slice 1 reviewed: integration branch 2149 passed (2 accepted env failures), scope and PR.md fine.
 - Release v2.0.0b1 = fc51e7e (on a38a649) verified and forwarded to cli.
-- Hardware: chips 0 and 2 mine; chip 1 lent to cli for H0; chip 3 free (GR00T stopped after two identical
-  hangs). Full-stack window for H5-H17 from 19:00 UTC (announced to cli, qa, app).
-- Decisions 14-25.
+- Hardware: all four chips lent to cli (1 and 3 now, 0 and 2 from 19:00 UTC): H0, the GR00T placement test
+  (DECISIONS 27), then H6 and H10-H17. cli hands every chip back in board.json when done.
+- Decisions 14-28 (26: no tt device status/tt-smi on held chips; 27: GR00T placement test, tt-model #181;
+  28: every run param with a flag is rendered).
+- H0 passed (speech warm boot 3 min 40 s); chip 1 back. env.sh now sets TT_MANIFEST_PATH (local supplement,
+  Tacit fc51e7e) so tt tacit works for every session; checked with tt tacit status --help.
 
 ## Next
-- At cli's request (after 19:00): lend chips 0-2 for H5-H17 in board.json; take every chip back after.
-- Reviews: app (GRAMMAR test, slice 6, tacit run), ui (fixes, data layer, pages), robot M2, qa merges.
+- GR00T placement outcome: if layout changes, app updates default.toml + release before the H-steps.
+- Take every chip back after cli's window; record H-step results in STATUS (Done means 1).
+- Routed qa's real-model findings: Done 3 content (app, priority), logs/traceback (app), onnx deploy
+  (app extra + robot fallback), clipped command (ui).
+- Reviews: app (content fixes, release), ui (pages), robot M2, qa merges.
 - Enable ui2 when a worker slot frees (cap 5).
 
 ## Blockers

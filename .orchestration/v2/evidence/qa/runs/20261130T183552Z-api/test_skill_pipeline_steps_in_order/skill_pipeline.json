@@ -1,0 +1,212 @@
+[
+  {
+    "key": "skill",
+    "title": "Turn the video into a skill",
+    "description": "Hands, gaze and parts on chip 0, the steps and the why on chip 2, narration on chip 1.",
+    "command": "tt tacit skill process sk_f4270fb8",
+    "argv": [
+      "tt",
+      "tacit",
+      "skill",
+      "process",
+      "sk_f4270fb8"
+    ],
+    "runs_on": "chips:0-2",
+    "status": "done",
+    "job_id": "job_5bec758e",
+    "summary": "6 steps · 3D check verified",
+    "run": {
+      "method": "POST",
+      "path": "/api/skills/sk_f4270fb8/process",
+      "params": {}
+    },
+    "logs_command": "tt tacit logs job_5bec758e --follow",
+    "cancel_command": "tt tacit cancel job_5bec758e"
+  },
+  {
+    "key": "task",
+    "title": "Check the task",
+    "description": "Turn the skill's robot program into a simulated task and check that the scripted expert can do it.",
+    "command": "tt tacit task check sk_f4270fb8",
+    "argv": [
+      "tt",
+      "tacit",
+      "task",
+      "check",
+      "sk_f4270fb8"
+    ],
+    "runs_on": "cpu",
+    "status": "done",
+    "job_id": "job_1fd470ad",
+    "summary": "expert on train 20/20 = 100% (95% CI 83.9-100.0)",
+    "run": {
+      "method": "POST",
+      "path": "/api/v2/robot/sk_f4270fb8/task/check",
+      "params": {
+        "episodes": 20
+      }
+    },
+    "logs_command": "tt tacit logs job_1fd470ad --follow",
+    "cancel_command": "tt tacit cancel job_1fd470ad"
+  },
+  {
+    "key": "dataset",
+    "title": "Build a dataset",
+    "description": "Generate demonstrations in simulation (MuJoCo, on the CPU) and write them as a LeRobot dataset.",
+    "command": "tt tacit dataset build sk_f4270fb8 --preset realistic",
+    "argv": [
+      "tt",
+      "tacit",
+      "dataset",
+      "build",
+      "sk_f4270fb8",
+      "--preset",
+      "realistic"
+    ],
+    "runs_on": "cpu",
+    "status": "done",
+    "job_id": "job_2904b178",
+    "summary": "191/200 episodes kept, 67,939 frames, LeRobot v3 validated",
+    "run": {
+      "method": "POST",
+      "path": "/api/v2/robot/sk_f4270fb8/datasets",
+      "params": {
+        "preset": "realistic",
+        "episodes": 1000,
+        "source": "scripted",
+        "workers": 6,
+        "seed": 0
+      }
+    },
+    "logs_command": "tt tacit logs job_2904b178 --follow",
+    "cancel_command": "tt tacit cancel job_2904b178"
+  },
+  {
+    "key": "train",
+    "title": "Train a policy",
+    "description": "Train a policy on the dataset on the CPU, several seeds, validated on held-out episodes.",
+    "command": "tt tacit train ds_ba7a9e22 --steps 20000 --seeds 3",
+    "argv": [
+      "tt",
+      "tacit",
+      "train",
+      "ds_ba7a9e22",
+      "--steps",
+      "20000",
+      "--seeds",
+      "3"
+    ],
+    "runs_on": "cpu",
+    "status": "cancelled",
+    "job_id": "job_8578ac88",
+    "summary": "",
+    "run": {
+      "method": "POST",
+      "path": "/api/v2/robot/datasets/ds_ba7a9e22/train",
+      "params": {
+        "preset": "realistic",
+        "steps": 20000,
+        "seeds": 3,
+        "policy": "bc-mlp",
+        "device": "cpu"
+      }
+    },
+    "logs_command": "tt tacit logs job_8578ac88 --follow",
+    "cancel_command": "tt tacit cancel job_8578ac88"
+  },
+  {
+    "key": "eval",
+    "title": "Evaluate",
+    "description": "Run the policy on test episodes, in distribution and held out, with 95% intervals.",
+    "command": "tt tacit eval tr_fecc4a45 --skill sk_f4270fb8 --split test-id --episodes 100 --baseline scripted",
+    "argv": [
+      "tt",
+      "tacit",
+      "eval",
+      "tr_fecc4a45",
+      "--skill",
+      "sk_f4270fb8",
+      "--split",
+      "test-id",
+      "--episodes",
+      "100",
+      "--baseline",
+      "scripted"
+    ],
+    "runs_on": "cpu",
+    "status": "idle",
+    "job_id": null,
+    "summary": "",
+    "run": {
+      "method": "POST",
+      "path": "/api/v2/robot/evals",
+      "params": {
+        "skill_id": "sk_f4270fb8",
+        "target": "tr_fecc4a45",
+        "splits": [
+          "test_id"
+        ],
+        "episodes": 100,
+        "workers": 6,
+        "baseline": "scripted"
+      }
+    },
+    "logs_command": null,
+    "cancel_command": null
+  },
+  {
+    "key": "export",
+    "title": "Export",
+    "description": "Write the dataset or the policy for other tools: LeRobot, GR00T, MCAP or ONNX.",
+    "command": "tt tacit export ds_ba7a9e22 --format lerobot",
+    "argv": [
+      "tt",
+      "tacit",
+      "export",
+      "ds_ba7a9e22",
+      "--format",
+      "lerobot"
+    ],
+    "runs_on": "cpu",
+    "status": "done",
+    "job_id": "job_b35e4f74",
+    "summary": "lerobot: 5 files, valid",
+    "run": {
+      "method": "POST",
+      "path": "/api/v2/robot/exports",
+      "params": {
+        "source": "ds_ba7a9e22",
+        "format": "lerobot"
+      }
+    },
+    "logs_command": "tt tacit logs job_b35e4f74 --follow",
+    "cancel_command": "tt tacit cancel job_b35e4f74"
+  },
+  {
+    "key": "deploy",
+    "title": "Deploy",
+    "description": "Serve the policy, check it answers like it did in training, and soak it.",
+    "command": "tt tacit deploy tr_fecc4a45",
+    "argv": [
+      "tt",
+      "tacit",
+      "deploy",
+      "tr_fecc4a45"
+    ],
+    "runs_on": "cpu",
+    "status": "failed",
+    "job_id": null,
+    "summary": "",
+    "run": {
+      "method": "POST",
+      "path": "/api/v2/robot/deploy",
+      "params": {
+        "run_id": "tr_fecc4a45",
+        "target": "cpu",
+        "port": 21031
+      }
+    },
+    "logs_command": null,
+    "cancel_command": null
+  }
+]

@@ -1,0 +1,107 @@
+{
+  "id": "job_ae6a146b",
+  "kind": "task_check",
+  "skill_id": "sk_f4270fb8",
+  "status": "done",
+  "progress": 1.0,
+  "stage": "check",
+  "stages": [
+    {
+      "name": "check",
+      "label": "Scripted expert per split",
+      "status": "done",
+      "cli": null,
+      "models": [
+        "MuJoCo@cpu"
+      ],
+      "detail": "train 20/20, val 20/20, test_id 20/20",
+      "progress": 1.0,
+      "ms": 7170
+    }
+  ],
+  "error": null,
+  "result": {
+    "task_hash": "2442d249abc5",
+    "splits": {
+      "train": {
+        "k": 20,
+        "n": 20,
+        "rate": 1.0,
+        "ci": [
+          0.838875,
+          1.0
+        ]
+      },
+      "val": {
+        "k": 20,
+        "n": 20,
+        "rate": 1.0,
+        "ci": [
+          0.838875,
+          1.0
+        ]
+      },
+      "test_id": {
+        "k": 20,
+        "n": 20,
+        "rate": 1.0,
+        "ci": [
+          0.838875,
+          1.0
+        ]
+      }
+    },
+    "ok": true,
+    "reason": null,
+    "seconds": 7.15
+  },
+  "cli": "tt tacit task check sk_f4270fb8",
+  "argv": [
+    "tt",
+    "tacit",
+    "task",
+    "check",
+    "sk_f4270fb8"
+  ],
+  "log_tail": [
+    {
+      "n": 1,
+      "t": 1796064008.064,
+      "level": "info",
+      "text": "▸ Scripted expert per split (MuJoCo@cpu): scripted expert, 20 episodes per split"
+    },
+    {
+      "n": 2,
+      "t": 1796064010.396,
+      "level": "info",
+      "text": "  1/60 episodes"
+    },
+    {
+      "n": 3,
+      "t": 1796064012.427,
+      "level": "info",
+      "text": "  31/60 episodes"
+    },
+    {
+      "n": 4,
+      "t": 1796064014.1,
+      "level": "info",
+      "text": "  60/60 episodes"
+    },
+    {
+      "n": 5,
+      "t": 1796064015.234,
+      "level": "info",
+      "text": "✓ Scripted expert per split 7.2s: train 20/20, val 20/20, test_id 20/20"
+    },
+    {
+      "n": 6,
+      "t": 1796064015.338,
+      "level": "info",
+      "text": "Done"
+    }
+  ],
+  "created_at": "2026-11-30T18:40:08Z",
+  "started_at": "2026-11-30T18:40:08Z",
+  "finished_at": "2026-11-30T18:40:15Z"
+}
