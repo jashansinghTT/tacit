@@ -13,6 +13,7 @@ import contextvars
 import json
 import shutil
 import threading
+import time
 from pathlib import Path
 
 from .. import failures, jobs
@@ -284,6 +285,42 @@ def _files(root: Path) -> list[dict]:
                 h.update(chunk)
         out.append({"path": str(p.relative_to(root)), "bytes": p.stat().st_size, "sha256": h.hexdigest()})
     return out
+
+
+# ------------------------------------------------------------------------------------------ deploy
+
+async def deploy_run(job: jobs.Job, run_id: str, port: int) -> dict:
+    sim()
+    from . import deploy as DEP
+
+    job.start_stage("start", models=["ONNX Runtime@cpu"], detail=f"{run_id} on port {port}")
+    st = await in_thread(job, DEP.start, run_id, port, log=job.log)
+    job.finish_stage("start", detail=f"parity {st['parity']['max_abs_err']:.1e}, p50 {st['latency_ms']['p50']:.2f} ms")
+    return DEP.public(DEP.current())
+
+
+async def soak_run(job: jobs.Job, dep: dict, minutes: float) -> dict:
+    sim()
+    from tacit_sim.client import soak
+
+    from . import deploy as DEP
+
+    spec = get_task(dep["skill_id"])
+    seconds = minutes * 60
+    loop = asyncio.get_running_loop()
+    prog = _progress(job, loop)
+
+    def on_episode(n, row, st):
+        prog(min(1.0, (time.time() - t0) / seconds),
+             f"{n} episodes, {st['errors']} errors, {st['timeouts']} timeouts, p99 {st['latency_ms']['p99']:.1f} ms")
+
+    job.start_stage("soak", models=["MuJoCo@cpu", "ONNX Runtime@cpu"], detail=f"{minutes:g} min against {dep['url']}")
+    t0 = time.time()
+    res = await in_thread(job, soak, dep["url"], spec, seconds, on_episode=on_episode)
+    DEP.record_soak({k: res[k] for k in ("seconds", "episodes", "success", "queries", "timeouts", "errors", "late",
+                                        "latency_ms", "fallbacks", "holds", "lost")})
+    job.finish_stage("soak", detail=f"{res['episodes']} episodes, {res['errors']} errors, {res['timeouts']} timeouts")
+    return res
 
 
 # ------------------------------------------------------------------------------------------ failure cards

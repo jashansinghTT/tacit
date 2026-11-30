@@ -317,12 +317,34 @@ def register(app: typer.Typer) -> None:
                     f"{'valid' if (ex.get('validation') or {}).get('ok') else 'NOT valid'}" + (f" · {out}" if out else ""))
 
     @app.command("deploy", rich_help_panel=PANEL)
-    def deploy(run: str = typer.Argument(..., help="Run id (tr_...)."),
-               soak: str = typer.Option(None, "--soak", help="Soak duration, e.g. 30m.")) -> None:
-        """Serve a policy with a parity check and a soak test (not in this build yet)."""
-        _ = soak
-        fail("Unsupported: the policy server is not in this build yet.",
-             f"Next: evaluate the run in simulation: {_tt(f'eval {run} --skill <skill>')}", code=EXIT_UNSUPPORTED)
+    def deploy(run: str = typer.Argument(None, help="Run id (tr_...) to serve."),
+               port: int = typer.Option(None, "--port", help="Port of the policy server (default 21031)."),
+               soak: str = typer.Option(None, "--soak", help="Then run closed-loop episodes against it, e.g. 30m."),
+               status: bool = typer.Option(False, "--status", help="Show what is deployed."),
+               stop: bool = typer.Option(False, "--stop", help="Stop the policy server Tacit started."),
+               json_out: bool = JSON) -> None:
+        """Serve a policy on the CPU: health, parity with training, latency; optionally a soak test."""
+        if status or stop:
+            st = _call("DELETE" if stop else "GET", "/api/v2/robot/deploy")
+            if json_out:
+                emit_json(st)
+            elif not st:
+                _say(False, "Nothing is deployed.")
+            else:
+                _deploy_lines(st, stopped=stop)
+            return
+        if not run:
+            fail("Name the run to deploy (tr_...), or use --status or --stop.", code=2)
+        minutes = _minutes(soak) if soak else None
+        _start("/api/v2/robot/deploy", _opts(run_id=run, port=port), False, json_out)
+        st = _call("GET", "/api/v2/robot/deploy")
+        if minutes:
+            _, sj = _start("/api/v2/robot/deploy/soak", {"minutes": minutes}, False, json_out)
+            st = {**st, "soak": sj["result"]}
+        if json_out:
+            emit_json(st)
+            return
+        _deploy_lines(st)
 
     @sim_app.command("serve")
     def sim_serve() -> None:
@@ -336,6 +358,42 @@ def register(app: typer.Typer) -> None:
         _ = endpoint
         fail("Unsupported: the environment bridge is not in this build yet.",
              "Next: run the pipeline locally with tacit-sim run <program> --out <dir>", code=EXIT_UNSUPPORTED)
+
+
+def _minutes(text: str) -> float:
+    """'30m', '1h', '90s' or a bare number of minutes."""
+    t = text.strip().lower()
+    try:
+        if t.endswith("h"):
+            return float(t[:-1]) * 60
+        if t.endswith("m"):
+            return float(t[:-1])
+        if t.endswith("s"):
+            return float(t[:-1]) / 60
+        return float(t)
+    except ValueError:
+        fail(f"--soak takes a duration like 30m, 1h or 90s, not {text!r}", code=2)
+
+
+def _deploy_lines(st: dict, stopped: bool = False) -> None:
+    par, lat = st.get("parity") or {}, st.get("latency_ms") or {}
+    state = "stopped" if stopped or not st.get("running", True) else ("healthy" if st.get("healthy") else "NOT healthy")
+    _say(False, f"Deploy   {st.get('run_id')} at {st.get('url')} · {state} · CPU (ONNX Runtime)")
+    if par:
+        _say(False, f"Parity   max error {par.get('max_abs_err', 0):.1e} over {par.get('samples')} recorded observations "
+                    f"(tolerance {par.get('tolerance', 0):.0e})")
+    if lat:
+        _say(False, f"Latency  p50 {lat.get('p50', 0):.2f} ms · p99 {lat.get('p99', 0):.2f} ms"
+                    + (f" · ready in {st['ready_s']} s" if st.get("ready_s") else ""))
+    sk = st.get("soak")
+    if sk:
+        sl = sk.get("latency_ms") or {}
+        _say(False, f"Soak     {sk.get('seconds', 0) / 60:.1f} min · {sk.get('episodes')} episodes · success "
+                    f"{fmt_rate(sk.get('success'))} · {sk.get('queries')} queries, {sk.get('errors')} errors, "
+                    f"{sk.get('timeouts')} timeouts, {sk.get('fallbacks')} fallbacks · p50 {sl.get('p50', 0):.2f} ms, "
+                    f"p99 {sl.get('p99', 0):.2f} ms")
+    if not stopped and st.get("healthy"):
+        _say(False, f"Stop: {_tt('deploy --stop')}")
 
 
 def eval_table(ev: dict) -> str:

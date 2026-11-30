@@ -97,8 +97,6 @@ def test_unsupported_exits_7_with_the_next_step(wired):
     sid = _skill()
     r = run("dataset", "build", sid, "--source", "human")
     assert r.exit_code == 7 and "Next:" in r.stderr
-    r = run("deploy", "tr_0000")
-    assert r.exit_code == 7 and "Next:" in r.stderr
     r = run("sim", "serve")
     assert r.exit_code == 7
 
@@ -113,3 +111,13 @@ def test_no_app_says_how_to_start_it(monkeypatch, tmp_path):
     monkeypatch.setattr("tacit.config.RUN_DIR", tmp_path)          # no run/app.json
     r = run("dataset", "inspect", "ds_any")
     assert r.exit_code == 1 and "not answering" in r.stderr and "tacit up" in r.stderr
+
+
+def test_deploy_status_when_nothing_is_deployed(wired, monkeypatch, tmp_path):
+    monkeypatch.setattr("tacit.robot.deploy.state_path", lambda: tmp_path / "deploy.json")
+    r = run("deploy", "--status")
+    assert r.exit_code == 0 and "Nothing is deployed" in r.stdout
+    r = run("deploy")
+    assert r.exit_code == 2 and "Name the run" in r.stderr
+    r = run("deploy", "tr_0000", "--soak", "soon")
+    assert r.exit_code == 2 and "duration" in r.stderr

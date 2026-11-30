@@ -14,7 +14,7 @@ from fastapi.responses import FileResponse, JSONResponse
 from .. import jobs
 from ..commands import render
 from ..storage import BadId, check_id, load_skill, read_json
-from . import runs, stages
+from . import deploy, runs, stages
 from .stages import LANE
 from .lab import program_for, sim
 
@@ -25,7 +25,8 @@ def _recover_on_startup() -> None:
     runs.mark_interrupted()
 
 
-router = APIRouter(prefix="/api/v2/robot", tags=["robot v2"], on_startup=[_recover_on_startup])
+router = APIRouter(prefix="/api/v2/robot", tags=["robot v2"], on_startup=[_recover_on_startup],
+                   on_shutdown=[deploy.stop_on_shutdown])
 
 SPLIT_NAMES = {"val": "val", "test_id": "test_id", "test-id": "test_id", "test_ood": "test_ood",
                "test-ood": "test_ood"}
@@ -276,9 +277,53 @@ async def create_export(request: Request):
     return {"job_id": job.id, "export_id": export_id}
 
 
-@router.api_route("/deploy", methods=["GET", "POST", "DELETE"])
-async def deploy():
-    return _unsupported("the policy server lands with M2", "evaluate the run in simulation: tt tacit eval <run>")
+@router.post("/deploy")
+async def deploy_start(request: Request):
+    body = await _body(request)
+    run_id = str(body.get("run_id") or "")
+    target = body.get("target") or "cpu"
+    if target != "cpu":
+        return _unsupported(f"serving on {target} is not available yet",
+                            "serve on the CPU (target cpu); GR00T already serves on chip 3 through tt")
+    try:
+        port = _int(body, "port", deploy.PORT, 1024, 65535)
+        if _find(run_id, "tr") is None:
+            raise ValueError(f"no training run {run_id}")
+    except ValueError as e:
+        return _err(400, "bad_request", str(e))
+    skill_id = runs.find(run_id)[0]
+    job = jobs.create("deploy", skill_id, [{"name": "start", "label": "Start the policy server and check it"}],
+                      cli=render("deploy", run_id, port=port if port != deploy.PORT else None))
+    jobs.run(job, lambda j: stages.deploy_run(j, run_id, port))
+    return {"job_id": job.id}
+
+
+@router.get("/deploy")
+async def deploy_get():
+    return deploy.public(deploy.current())
+
+
+@router.delete("/deploy")
+async def deploy_stop():
+    return deploy.public(deploy.stop_deployment())
+
+
+@router.post("/deploy/soak")
+async def deploy_soak(request: Request):
+    body = await _body(request)
+    st = deploy.current()
+    if not st or not st.get("healthy"):
+        return _err(409, "not_ready", "nothing healthy is deployed; deploy a run first")
+    try:
+        minutes = float(body.get("minutes", 30))
+        if not 0.05 <= minutes <= 24 * 60:
+            raise ValueError("minutes must be between 0.05 and 1440")
+    except (TypeError, ValueError) as e:
+        return _err(400, "bad_request", str(e))
+    job = jobs.create("soak", st["skill_id"], [{"name": "soak", "label": "Closed-loop soak against the server"}],
+                      cli=render("deploy", st["run_id"], soak=f"{minutes:g}m"))
+    jobs.run(job, lambda j: stages.soak_run(j, st, minutes))
+    return {"job_id": job.id}
 
 
 # ------------------------------------------------------------------------------------------ per skill
@@ -461,9 +506,29 @@ def pipeline_state(skill_id: str) -> dict[str, dict]:
         "run": ({"method": "POST", "path": "/api/v2/robot/exports", "params": {"source": ds_done["id"], "format": "lerobot"}}
                 if ds_done else None),
     }
+    dep = deploy.current()
+    dep_job = jobs.active_for(skill_id, "deploy") or jobs.active_for(skill_id, "soak")
+    mine = dep if dep and dep.get("skill_id") == skill_id else None
+    if dep_job:
+        dep_status = "running"
+    elif mine and mine.get("healthy"):
+        dep_status = "done"
+    elif mine and mine.get("running") is False and not mine.get("stopped_at"):
+        dep_status = "failed"
+    else:
+        dep_status = "idle"
+    soak = (mine or {}).get("soak") or {}
     out["deploy"] = {
-        "status": "idle", "job_id": None, "summary": "The policy server is not in this build yet", "runs_on": "cpu",
-        "cli": {"verb": "deploy", "args": [tr_done["id"]], "opts": {}} if tr_done else None, "run": None,
+        "status": dep_status, "job_id": dep_job.id if dep_job else None,
+        "summary": (f"serving {mine['run_id']} at {mine['url']}: parity {mine['parity']['max_abs_err']:.1e}, "
+                    f"p50 {mine['latency_ms']['p50']:.2f} ms, p99 {mine['latency_ms']['p99']:.2f} ms"
+                    + (f"; soak {soak['seconds'] / 60:.0f} min, {soak['errors']} errors" if soak else "")
+                    if mine and mine.get("healthy") and mine.get("parity") else
+                    "" if tr_done else "Train a policy first"),
+        "runs_on": "cpu",
+        "cli": {"verb": "deploy", "args": [tr_done["id"]], "opts": {}} if tr_done else None,
+        "run": ({"method": "POST", "path": "/api/v2/robot/deploy",
+                 "params": {"run_id": tr_done["id"], "target": "cpu", "port": deploy.PORT}} if tr_done else None),
     }
     return out
 

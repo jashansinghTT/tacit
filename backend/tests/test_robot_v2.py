@@ -239,3 +239,35 @@ def test_v1_robot_routes_unchanged(api):
     sid = _skill()
     r = api.get(f"/api/robot/{sid}").json()
     assert r["program"] == PROGRAM and r["policy"]["status"] == "untrained"
+
+
+def _free_port() -> int:
+    import socket
+    with socket.socket() as s:
+        s.bind(("127.0.0.1", 0))
+        return s.getsockname()[1]
+
+
+def test_deploy_serves_checks_and_stops(api, pipeline):
+    pytest.importorskip("onnxruntime")
+    from tacit.robot import deploy
+    from tacit.robot.api import pipeline_state
+
+    port = _free_port()
+    r = api.post("/api/v2/robot/deploy", json={"run_id": pipeline["run_id"], "port": port}).json()
+    j = _wait(api, r["job_id"], timeout=120)
+    assert j["status"] == "done", j.get("error")
+    assert j["cli"] == f"tt tacit deploy {pipeline['run_id']} --port {port}"
+    d = api.get("/api/v2/robot/deploy").json()
+    assert d["run_id"] == pipeline["run_id"] and d["healthy"] and d["url"] == f"http://127.0.0.1:{port}"
+    assert d["parity"]["ok"] and d["parity"]["max_abs_err"] <= 1e-4
+    assert 0 < d["latency_ms"]["p50"] <= d["latency_ms"]["p99"]
+    st = pipeline_state(pipeline["skill_id"])["deploy"]
+    assert st["status"] == "done" and "parity" in st["summary"]
+    pid = deploy.current()["pid"]
+    stopped = api.delete("/api/v2/robot/deploy").json()
+    assert stopped["healthy"] is False and stopped["stopped_at"]
+    assert not deploy._alive(pid)
+    assert api.post("/api/v2/robot/deploy/soak", json={"minutes": 1}).status_code == 409   # nothing deployed
+    bad = api.post("/api/v2/robot/deploy", json={"run_id": pipeline["run_id"], "target": "tt:0"})
+    assert bad.status_code == 501 and bad.json()["error"]["detail"]["next_step"]
