@@ -7,8 +7,13 @@
 # $QA_EVIDENCE/regress/<UTC>/. Never writes tracked files: the web build goes to a temp outDir, Playwright
 # output to the evidence folder. TT_CLI_WORKTREES (space separated) adds `uv run pytest` per tt-cli branch.
 set -uo pipefail
+# Run from a copy: bash reads a script as it goes, so editing this file mid-run would break the run.
+if [ -z "${REGRESS_COPY:-}" ]; then
+  copy="$(mktemp /tmp/regress.XXXXXX.sh)"; cp "$0" "$copy"
+  REGRESS_COPY=1 REGRESS_ROOT="$(cd "$(dirname "$0")/../../../.." && pwd)" exec bash "$copy" "$@"
+fi
 source "$HOME/tacit/.orchestration/v2/env.sh"
-ROOT="$(cd "${1:-$(dirname "$0")/../../../..}" && pwd)"
+ROOT="$(cd "${1:-$REGRESS_ROOT}" && pwd)"
 EVID="${QA_EVIDENCE:-$HOME/tacit/.orchestration/v2/evidence/qa}"
 STAMP="$(date -u +%Y%m%dT%H%M%SZ)"
 OUT="$EVID/regress/$STAMP"
@@ -50,7 +55,9 @@ if [ ! -d "$ROOT/web/node_modules" ]; then (cd "$ROOT/web" && npm ci --no-audit 
 suite web-typecheck "$ROOT/web" npm run typecheck
 suite web-lint "$ROOT/web" npm run lint
 suite web-build "$ROOT/web" npx vite build --outDir "$OUT/dist" --emptyOutDir
-suite web-mock-e2e "$ROOT/web" npx playwright test --project=smoke --reporter=list --output="$OUT/pw-smoke"
+# QA's mock port (5729, also used by the v2 checks below and review-ui.sh; never run them at once): the
+# default 5719 may be another card's dev server, which Playwright would silently reuse.
+suite web-mock-e2e "$ROOT/web" env TACIT_E2E_MOCK_PORT=5729 npx playwright test --project=smoke --reporter=list --output="$OUT/pw-smoke"
 if [ -f "$ROOT/web/e2e/v2/qa.config.ts" ]; then
   suite web-v2-qa-mock "$ROOT/web" env QA_MOCK=1 npx playwright test -c e2e/v2/qa.config.ts --reporter=list
 fi

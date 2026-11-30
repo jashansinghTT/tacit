@@ -8,7 +8,8 @@ import { fileURLToPath } from 'node:url'
  * same tests against the real backend.
  */
 const real = process.env.TACIT_E2E_BASE
-const base = real ?? 'http://127.0.0.1:5719'
+const mockPort = Number(process.env.TACIT_E2E_MOCK_PORT ?? 5719)
+const base = real ?? `http://127.0.0.1:${mockPort}`
 const media = fileURLToPath(new URL('./e2e/.media/', import.meta.url))
 
 export default defineConfig({
@@ -44,9 +45,9 @@ export default defineConfig({
   webServer: real
     ? undefined
     : {
-        command: 'npx vite --port 5719 --strictPort',
+        command: `npx vite --port ${mockPort} --strictPort`,
         env: { VITE_TACIT_MOCK: '1' },
-        url: 'http://127.0.0.1:5719',
+        url: base,
         reuseExistingServer: true,
         timeout: 60_000,
       },
