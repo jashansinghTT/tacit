@@ -165,13 +165,23 @@ test('R-LAY-1 content is one centred column no wider than 60rem on pipeline and 
   await page.waitForLoadState('networkidle')
   const got = await page.evaluate(() => {
     const main = document.querySelector('main#main') as HTMLElement
-    const kids = Array.from(main.querySelectorAll<HTMLElement>('form, section, [data-column]'))
-    const widest = kids.reduce((m, k) => Math.max(m, k.getBoundingClientRect().width), 0)
     const r = main.getBoundingClientRect()
-    const first = kids[0]?.getBoundingClientRect()
-    return { widest, mainLeft: r.left, mainRight: r.right, colLeft: first?.left ?? 0, colRight: first?.right ?? 0 }
+    // walk down full-width wrappers to the first block narrower than main: that is the content column
+    let el: HTMLElement | null = main
+    for (let depth = 0; el && depth < 6; depth++) {
+      const kids = Array.from(el.children) as HTMLElement[]
+      const narrower = kids.find((k) => k.getBoundingClientRect().width > 0 && k.getBoundingClientRect().width < r.width - 2)
+      if (narrower) {
+        el = narrower
+        break
+      }
+      el = kids.find((k) => k.getBoundingClientRect().width > 0) ?? null
+    }
+    const c = el?.getBoundingClientRect()
+    return { widest: c?.width ?? 0, mainLeft: r.left, mainRight: r.right, colLeft: c?.left ?? 0, colRight: c?.right ?? 0 }
   })
   saveJson(info, 'R-LAY-1', got)
+  expect(got.widest, 'a content column was found').toBeGreaterThan(0)
   expect(got.widest, 'column max 60rem (960px)').toBeLessThanOrEqual(961)
   const leftGap = got.colLeft - got.mainLeft
   const rightGap = got.mainRight - got.colRight

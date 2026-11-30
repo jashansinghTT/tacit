@@ -53,6 +53,10 @@ test('every step panel shows its exact command, and on the real stack it is the 
     for (const s of steps) {
       const panel = page.locator(`#step-${s.key}`)
       await expect(panel, `panel #step-${s.key}`).toHaveCount(1)
+      if (s.command === null) {
+        await expect(panel.locator(CMD), `${s.key}: no command yet, none shown`).toHaveCount(0)
+        continue
+      }
       await expect(panel.locator(CMD).first(), `${s.key}: shown command is the backend's`).toHaveText(s.command)
     }
   }
