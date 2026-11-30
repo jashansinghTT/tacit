@@ -1,56 +1,58 @@
-# Handoff: robot, M1 (honest numbers)
+# Handoff: robot, M2 (realistic observations and variation)
 
-Branch `v2/robot` at `2aacbb8` (merged with main at `eda88e4`; app slices 1-2 included). Worktree
-`~/tacit-wt/v2-robot`. Evidence: `~/tacit/.orchestration/v2/evidence/robot/m1.md` (+ `m1/sort2`,
-`m1/kit3`: run summaries, manifests, metrics, eval tables, logs).
+Branch `v2/robot` at `01050e1` (merged with main at 6bfe983). Evidence: `~/tacit/.orchestration/v2/evidence/robot/m2.md`
+(+ `m2/`: run summaries, manifests, metrics, evals, the soak, exports, DAgger, the held-out breakdown).
+M1's handoff is merged (f7fd487).
 
-## Gate (research robot.md g, milestone 1)
+## Gate (research robot.md g, milestone 2)
 
 | Gate item | Result |
 |---|---|
-| `realistic` state-only end to end on sort2 in under 20 min | **7.6 min**; test-id 100/100 (96.3-100.0), scripted 100/100 |
-| same on kit3 | **10.5 min**; test-id 98/100 (93.0-99.4), scripted 99/100, paired -1 pt (-5.8 to +3.2), McNemar p 1.0 |
-| eval tables with intervals | test-id, 100 episodes, Wilson 95%, paired with the scripted expert (Newcombe interval, exact McNemar) |
-| datasets validate | own validator in every build; LeRobot 0.7 itself loads the v3.0 output and converts + loads v2.1 (tests, and the gate's sort2 dataset) |
-| all tests green | sim 120 passed, 2 skipped (GR00T live); backend 128 passed, 1 skipped |
+| test-ood reported | sort2 59/100 (49.2-68.1) vs expert 97/100, paired -38 pts p<0.001; kit3 76/100 (66.8-83.3) vs 91/100, -15 pts p=0.003. test-id stays near the expert: sort2 98/100 (93.0-99.4), kit3 94/100 (87.5-97.2) |
+| MCAP round trip | tests on every build; the sort2 gate dataset: 812 files, 2,451,948 messages decoded back |
+| 30-minute soak with 0 errors | 1,800.9 s, 1,258 episodes, 888,746 queries: 0 errors, 0 timeouts, 0 fallbacks; p50 0.80 ms, p99 3.94 ms |
+| SIM_CARD.md | `sim/SIM_CARD.md` |
+| tests | sim 141 passed, 2 skipped (GR00T live) with TACIT_LEROBOT_PYTHON; backend 199 passed, 1 skipped (at 01050e1) |
 
-## What to merge and check
+Realistic runs: sort2 10.9 min, kit3 14.5 min end to end (noisy perception, per-episode variation,
+1,000 demonstrations, 20k steps x 3 seeds, 100 + 100 test episodes).
 
-- `git merge --no-ff v2/robot` in `~/tacit`. Files: `sim/tacit_sim/{stats,task,randomize,evaluate,train,dataset,presets,control,cli,observe,serve,client}.py`,
-  `sim/tacit_sim/datasets/{lerobot,ros2}.py`, small changes to `env.py`, `runner.py`, `demos.py`, `policy.py`;
-  `backend/tacit/robot/{api,runs,stages,deploy}.py`, `backend/tacit/cli/robot.py`, two lines in `app.py`
-  (v1 robot train/evaluate on the `robot` lane); tests; `docs/API.md` (Robot v2), `docs/SPEC.md` F5, `sim/README.md`.
-- Tests: `cd sim && ../.venv/bin/python -m pytest tests -q` and `.venv/bin/python -m pytest backend/tests -q`
-  (in the worktree). The two LeRobot load tests need `TACIT_LEROBOT_PYTHON=<python with lerobot[dataset]>`
-  (here `~/tacit-wt/v2-robot/.venv-lerobot/bin/python`), else they skip.
-- New optional deps (sim extras; the root `pyproject.toml` is the app's): `data` = mcap, mcap-ros2-support;
-  `serve` = onnx, onnxruntime. Without them MCAP export and the ONNX server are unavailable (torch serves).
+## What landed (all on the branch)
 
-## Known limits (honest)
+- sim: `randomize.py` (per-episode size/mass/friction/bins/start noise/latency; held-out ring, sizes,
+  friction), `env.py` applies and restores it on the compiled model, `observe.py` wired as the default
+  (`noisy_state`), `task.py` M2 defaults + validation + `v1_spec`, `exports.py` (LeRobot v3/v2.1, npz,
+  MCAP, ONNX, one validated function), `datasets/ros2.py`, `serve.py`/`client.py` (policy server, parity,
+  fallback, soak, torch fallback without onnx), `dagger.py` (lookahead labels), `SIM_CARD.md`.
+- backend: deploy (`deploy.py`, routes, `tt tacit deploy <run> [--soak 30m] | --status | --stop`), soak
+  job, MCAP/ONNX export jobs, DAgger via train, consent on exports (`people.require_consent`),
+  DECISIONS 34 (robot steps wait for the processed skill, 409 skill_not_ready), v1 train cancel fixed,
+  robot verbs on `tacit.cli.client`, every robot job command via the step preview (fallback dropped).
+- docs: `docs/API.md` robot v2 section updated.
 
-- M1 numbers use privileged observations and the nominal scene (no physics variation): they are an upper
-  bound. `test_ood` is refused until the held-out variation lands (M2, next). sort2 and kit3 reach 100% on
-  test-id here; M2's noisy observations and variation are the realistic test.
-- Cameras are off (software EGL); GR00T and replay through v2 are M3.
-- The box was shared and loaded (load average in each stage row); times are wall clock under that load.
+## Decisions taken (robot)
 
-## Already in the branch beyond M1 (additive, tested, defaults unchanged)
-
-observe.py (noisy_state model), ROS 2 MCAP export with read-back, ONNX export + policy server + client
-(parity at connect, fallback, hold, give-up), deploy from the API and `tt tacit deploy`, soak.
-
-## Product path (proved)
-
-An isolated app plus only `tacit` verbs ran task init, task check, dataset build, train, eval, export
-(v2.1, validated), deploy (parity 7.2e-7, p50 0.54 ms) with a 1-minute soak (88/88 episodes, 0 errors,
-0 timeouts) and stop; every step was a job with its `tt tacit` command and live log (`m1.md`).
+- Held-out latency stays in the train range: at 2+ steps the scripted expert itself finishes only part of
+  the held-out episodes in time (sort2 22/40 at 2 steps); recorded in SIM_CARD.md.
+- DAgger is implemented and off by default: with privileged observations a round holds 50/50; with
+  noisy perception every round made the policy worse (35, 26, 12 of 50; round 1 57/100 vs BC 98/100 on
+  test-id); the imitation gap. Selection keeps the better policy.
+- Camera datasets are not in M2 (software EGL; `cameras` answers 501 with the next step).
 
 ## For the lead / other cards
 
-- `ui`: CONTRACT 3 is implemented as documented in `docs/API.md` ("Robot v2"); `pipeline_state` drives the
-  robot steps; steps without an input yet have `command: null` (no placeholders). Rates carry six decimals.
-- `app`: robot jobs use `jobs.run(..., lane="robot")`; I put v1 robot train/evaluate on the same lane (two
-  words in `app.py`). The root `pyproject.toml` (yours) could add `tacit-sim` to `[project.scripts]` and the
-  `data`/`serve` extras' packages to the `robot` extra when M2 lands.
-- Next on this branch: M2 (noisy_state as the default, physics variation and test_ood, MCAP and ONNX in
-  the export job, DAgger, camera datasets if time allows, SIM_CARD.md, 30-minute soak).
+- `app`: I changed one of your tests, backend/tests/test_jobs.py::test_a_skill_pipeline_lists_seven_steps_with_
+  the_robot_stub, to force the stub path it is about (with my module present it exercised the real
+  pipeline_state, whose DECISIONS 34 answer differs). Suggestion for tacit.cli.client.call: show
+  error.detail.next_step as an action for every error code, not only 'unsupported' (skill_not_ready and
+  consent_required carry one).
+- `ui`: robot steps can now be `waiting` (DECISIONS 34); deploy has GET/DELETE and a soak route; exports have
+  mcap (with a topics table) and onnx.
+- Root pyproject (app): the robot extra needs onnx, onnxruntime, mcap, mcap-ros2-support (in progress per
+  the lead's note); without them deploy serves torch and says so, MCAP/ONNX exports answer 501.
+
+## Next (M3, where honest)
+
+GR00T paired 50-episode baseline + open-loop check (waits for chip 3), human-demonstration export (S0,
+LeRobot + MCAP, consent required), the ZeroMQ environment bridge with its loopback equality test, Isaac
+scripts marked "not run: no GPU".

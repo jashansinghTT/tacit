@@ -76,6 +76,9 @@ is one loop iteration: do it, then end the turn. Never wait on a worker inside a
 - Keep at most 5 worker sessions alive at once.
 - Before a state commit, look at what is staged (`git diff --cached --stat`, sizes): runner scratch
   (Playwright `test-results/`, traces) is not evidence (DECISIONS 21).
+- A gate run leaves the card's worktree as it found it: run tests there with the worktree's own interpreter
+  (`.venv/bin/python -m pytest`), not `uv run`, which re-locks a stale lock and writes a root `uv.lock` nobody
+  tracks. A tracked lock that `uv run` would change is a finding for the card.
 
 ## Done
 

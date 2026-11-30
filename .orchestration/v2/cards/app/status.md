@@ -1,28 +1,29 @@
 # Status: app
 State: running
-Updated: 2026-11-30T20:16:19+00:00
+Updated: 2026-11-30T20:38:43+00:00
 
 ## Works
-- Merged into main: everything through f93d5bc (1c483cd).
-- Ready to merge: v2/app at 9a01359 (4 commits on main 9f9532e):
-  - a1945c4 task_goal keeps a leading "QA" (test pins "QA inspection of welds").
-  - 93efab4 GET /api/box answers while a co-host reports total: null (null memory = 0; test).
-  - 7c8bd21 cli's H-step findings: the tt-model row shows once in a cold up (H6); up's cards say tt launch tacit /
-    tt launch stop tacit under TACIT_FRONTEND=tt (H16); down names a running recipe group up did not start (H17).
-  - 9a01359 tacit run prints its next steps once (seen in the real run).
-- Quick CPU run of the run job: pass, 2 m 07 s, exit 0, one log, 4 child jobs (evidence/app/run-job-cpu.md).
-- Tests on 9a01359: backend 189 passed; contract + sim 196 passed, 4 skipped, 3 xfailed; ruff clean.
+- The card: slices 1-9 on main (handoff.md). Release v2.0.0b1 = 96e6124 on c9f4985.
+- 468e00c on v2/app (one commit on main 6bfe983), DECISIONS 35: an insert's `to` is the container, `object` another
+  track seen in that hand else null (draft "the item held"), two instances of one label told apart ("other cup");
+  live draft the same; the writer told what a null object means (never "X into X"). ensure_checks keeps at most 6, as
+  its prompt asks. Tests: unit (same track e2e; held item and same label via _insert_parts), backend 192 passed;
+  contract + sim 196 passed, 4 skipped, 3 xfailed; ruff clean.
 
 ## Next
-1. Running: content check on the real models (vase "Place flowers in a vase", jars "Check candle jars"; scratch app
-   :18711, read-only calls); evidence in evidence/app/.
-2. After the merge: release on main, verify the git install, send the sha.
+1. Running: jars and vase on the real stack with 468e00c (scratch app :18711, read-only); add to content-real.md.
+2. After the merge: one re-release (before 21:45Z; else e146d34 alone), verify, send the sha.
+
+## Known weak spots
+- Checks may go beyond what the clip shows ("lid is secure"); vase does not say what changes per stem (the timeline
+  does not show it). An insert whose held item is in view usually becomes a "handle" of that item instead (the
+  contact goes to the nearer object): perception tuning, not done.
 
 ## Blockers
 None.
 
 ## For the lead
-- ui: run_all and POST /api/skills/{id}/run are on v2/app (shape per CONTRACT 2); the run job's stages carry job_id.
+- An untracked uv.lock appeared in my worktree at 20:26 (not committed; main does not track it).
 
 ## Needs the user
 - Pushing the v2.0.0b1 tag (later, when the release is final).

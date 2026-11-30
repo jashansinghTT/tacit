@@ -2,11 +2,11 @@
 
 ## v2 (in progress)
 
-Updated: 2026-11-30 20:24 UTC by the lead (tacit-v2-lead)
+Updated: 2026-11-30 20:37 UTC by the lead (tacit-v2-lead)
 
-**State: Phase 3: `tt launch tacit` works on the real box (all hardware steps pass); content, robot M2 and the last UI pages are in progress; GR00T's bundle hangs on this box (yours to raise).** The plan is
+**State: Phase 3: `tt launch tacit` works on the real box (all hardware steps pass; cli's card is complete); skill content passes qa's three findings on the real models (one segmentation fix left); robot M2 is back with its branch for one test fix (DECISIONS 36); the last UI pages (ui, ui2) are in progress; GR00T's bundle hangs on this box (yours to raise).** The plan is
 `.orchestration/v2/PLAN.md` (Tacit on tt-cli: `tt launch tacit`, `tt tacit …`, a simple Vesper UI, a
-realistic robot pipeline). Decisions with reasons: `.orchestration/v2/DECISIONS.md` (34). Interfaces:
+realistic robot pipeline). Decisions with reasons: `.orchestration/v2/DECISIONS.md` (35). Interfaces:
 `.orchestration/v2/CONTRACT.md`.
 
 ### What works end to end
@@ -50,7 +50,7 @@ realistic robot pipeline). Decisions with reasons: `.orchestration/v2/DECISIONS.
   `.orchestration/v2/evidence/app/slice4-setup.md`, `slice5-verbs.md`.
 - **`tt tacit run … --preset quick` works end to end through tt** (qa, 178 s, every rate with its Wilson interval,
   eval paired against the scripted expert); now a Done 4 check.
-- **Better skill content, one run job, New skill's command** (1c483cd, not yet checked on the real models): the writer
+- **Better skill content, one run job, New skill's command** (1c483cd, 6bfe983; checked on the real models below): the writer
   takes the title as the task goal, writes one step per run of repetitions with its own why, names objects from
   context and lists checks for inspections (qa's review); "Run remaining steps" and `tacit run` are one job with
   one log (DECISIONS 29, a CPU run passed: one log, 4 child jobs, 2 min 07 s); New skill previews its
@@ -100,41 +100,48 @@ realistic robot pipeline). Decisions with reasons: `.orchestration/v2/DECISIONS.
   (chip 1, 917 s), llm (chip 2, 724 s); every member answers and `tt model ps` shows them healthy (lead
   checked 17:40). Evidence: `.orchestration/v2/evidence/cli/bringup.md`.
 - **A video becomes a skill on the real models, from the CLI** (Done means 3, shape): `tt tacit skill ingest` on
-  both real samples, 1 to 2.5 min per clip, every stage on its chip, 3D check verified (0.90-0.95). **Content is
-  not good enough yet** (qa's review `.orchestration/v2/evidence/qa/reviews/content-done3.md`): repeated actions
-  become identical steps with one copied why, the title does not steer the writer, objects keep the
-  detector's names. Priority fix with `app`.
-- Tests on `main`: contract 78 (3 expected failures), backend 188 passed (1 skipped), sim 106 passed (6 skipped: optional extras and GR00T
+  both real samples, 1 to 2.5 min per clip, every stage on its chip, 3D check verified (0.90-0.95). **Content now
+  passes qa's three findings** (qa's review `.orchestration/v2/evidence/qa/reviews/content-done3.md`; app's re-run
+  `.orchestration/v2/evidence/app/content-real.md`): the vase is one step, "Insert stems into vase", with its own
+  why; "Check candle jars" has six steps with distinct titles and whys, the objects' real names (candle jar, bottle)
+  and six checks with pass criteria in the SOP (6bfe983 asks once more when an inspection has none). Still wrong:
+  jars step 1 "Insert Jar into Jar" (DECISIONS 35, app fixing it in segmentation). Weak spots: an inspection's
+  steps stay handling steps, and some checks go beyond what the clip shows. qa confirms with Done 3 next.
+- Tests on `main`: contract 78 (3 expected failures), backend 189 passed (1 skipped), sim 106 passed (6 skipped: optional extras and GR00T
   live; 120 in the robot worktree with them); web typecheck, lint, unit 34,
   build clean.
   Independent regression by `qa` on 32dd9a1: backend, sim, web typecheck/lint/build, mock e2e 27 and the
   v2 API acceptance suite (13 passed, 50 waiting on features, 0 failed); `.orchestration/v2/evidence/qa/RESULTS.md`.
 
 ### In progress (on branches, not merged)
-- `cli`: tt-cli PRs A, B and C ready to push (lead re-ran the integration branch: 2149 passed, the 2 accepted
-  environment failures, the firmware test deselected; each branch has PR.md). H0-H8, H10-H17 and H19 pass on Tacit
-  `bde4172` (above); PR.md testing tables and handoff next. GR00T placement test done (DECISIONS 31). Firmware-test fix branch
-  ready (`jashan/update-test-fake-installer` 781b357, 2018 passed + 2 known env failures, PR.md).
-- `robot`: M2 in progress. First realistic numbers with noisy perception and physics variation (sort2): test-id
-  98/100 (93.0-99.4), **held-out variation (test-ood) 60/100 (50.2-69.1)** against the scripted expert's 96/100,
-  paired -36 points (p < 0.001): the policy does not yet generalise to unseen variation; a DAgger / wider
-  variation comparison is requested. kit3 and a 30-minute soak are running. Also on the branch: consent on
-  every export, deploy that serves torch when ONNX is missing, MCAP and ONNX exports, DAgger.
+- `cli`: card complete (handoff final). tt-cli PRs A, B and C and the installer-test fix are ready to push, each
+  with PR.md; H0-H8, H10-H17 and H19 pass on Tacit `bde4172` (above). The lead is re-running every branch's tests
+  for the final gate. Phase 4: pin the final Tacit release in the supplement and in A/B.
+- `app`: DECISIONS 35 (an insert never names its container as the thing put in), then one re-release; then the
+  consent failure card ("Nothing was exported.") and next steps on every CLI error.
+- `robot`: M2 gate met on its own environment (`.orchestration/v2/evidence/robot/m2.md`): with noisy perception
+  and per-episode physics variation, test-id stays near the scripted expert (sort2 98/100, kit3 94/100) but
+  **held-out variation (test-ood) does not generalise yet**: sort2 59/100 (49.2-68.1) vs the expert's 97/100,
+  paired -38 points (p < 0.001); kit3 76/100 vs 91/100 (-15, p = 0.003). DAgger was measured and hurts with noisy
+  perception (off by default). MCAP round trip on 2.45M messages; a 30-minute deploy soak with 0 errors (p99
+  3.94 ms); consent gates every export; robot steps wait for step 01 (DECISIONS 34). Not merged yet: in sim's own
+  locked project (MuJoCo 3.17) 8 sim tests fail where the root environment (MuJoCo 4.0.1) passes them; back to
+  robot for DECISIONS 36.
 - `ui`: on its branch, Skills (TT Studio's table), Skill -> Pipeline with the robot results, and Runs (qa's review
   passes them light and dark, axe clean); New skill next, previewing its `tt tacit skill ingest` command (DECISIONS 32).
+- `ui2`: enabled 20:33Z in cli's slot: Lessons, the Lesson player, Skill -> Lesson and Audit, Settings.
 - `qa`: acceptance suites; real-model runs before the window: Done 3 shape passes, content weak (above);
   Done 4 quick passes with honest intervals (eval 20/20, 83.9-100, paired p 1.0; LeRobot export verified),
   deploy failed on a missing onnx (fix routed to app and robot).
 
 ### What runs where
-- tmux session `tacit-v2`: `super` (supervisor), workers `cli`, `app`, `robot`, `ui`, `qa` (5 of 5);
-  `ui2`: its trigger (the ui shell) is merged and its worktree is ready; it starts when the first of the five
-  worker slots frees (cap of 5).
-- Chips: all four lent to `cli` for its hardware window (H6 cold `tt launch tacit` with every group down for
-  15-20 minutes, then H10-H17: warm, partial, refusals, stop) on Tacit `bde4172`. Default layout restored:
-  vision on chip 0 (:21000-21003, status :21004), llm :21020 on chip 2, chip 3 free (GR00T down, DECISIONS 31).
-  Expect restarts until `cli` hands the chips back; no real-model runs by other cards until the lead's all-clear.
-- Disk: 99 GB free on `/` (floor 60 GB; the team's caches are about 10 GB of it), down from 286 GB at 16:51 (bundle pulls, the vision build;
+- tmux session `tacit-v2`: `super` (supervisor), workers `app`, `robot`, `ui`, `qa`, `ui2` (5 of 5); `cli`'s card
+  is complete and its session has ended.
+- Chips: all four with the lead. Vision on chip 0 (:21000-21003, status :21004), speech on chip 1
+  (:21010-21012, status :21013), llm on chip 2 (:21020), all healthy in `tt model ps`; the app is stopped (cards
+  run scratch apps). Chip 3: the lead's one bounded GR00T try of the pre-megakernel revision (from 20:35Z, 20
+  minutes), then free.
+- Disk: 97 GB free on `/` (floor 60 GB; the team's caches are about 10 GB of it), down from 286 GB at 16:51 (bundle pulls, the vision build;
   the box is shared, other users' images and build cache are not ours to prune).
 
 ### Needs you
@@ -145,7 +152,8 @@ realistic robot pipeline). Decisions with reasons: `.orchestration/v2/DECISIONS.
   failures (DECISIONS 20, 23).
 - **GR00T N1.7 does not boot on this box with its current bundle.** `changh95/GR00T-N1.7-3B-p150` revision b721b26
   (image built 2026-11-13, after v1 ran GR00T here on 2026-10-27) hangs at the same step on chips 3 and 0 (three
-  boots, 20 minutes each, no syscalls). Not the chip, not tt-model #181. Tacit runs without it (it is optional);
+  boots, 20 minutes each, no syscalls), and so does the v1-era revision d173d98ee2 (cli, 20:08-20:28Z). The lead is
+  trying the last lever, the pre-megakernel revision 36a48f0767, now. Not the chip, not tt-model #181. Tacit runs without it (it is optional);
   only the GR00T baseline waits. Yours: raise it with the bundle's publisher, or point us at a known-good
   revision. Evidence: `.orchestration/v2/evidence/cli/bringup.md` (DECISIONS 31).
 - **Report one bundle healthcheck upstream (minor).** `jashansinghTT/gpt-oss-20b-blackhole-fast`'s Docker
@@ -156,10 +164,11 @@ realistic robot pipeline). Decisions with reasons: `.orchestration/v2/DECISIONS.
 - The standing list (pushes, PRs, publishing, upstream merges) is in PLAN.md "Needs the user".
 
 ### Next
-`cli` H0 now, then the integration build and H5-H17 from 19:00 UTC (Done means 1); `app` slice 6 (consent,
-expert, box telemetry) and `tacit run`; `robot` M2; `ui` the data layer, Box and Skill -> Pipeline on the real
-robot API; `qa` Done-means 3 on the real models before 19:00 and the robot acceptance tests; `ui2` when a
-worker slot frees.
+`app` the insert fix (DECISIONS 35) and one re-release; `robot` DECISIONS 36, then the M2 merge and M3 (the GR00T
+baseline only if chip 3's try boots); `ui` New skill, Runs and the slice review; `ui2` Lessons and the Lesson player
+first; `qa` Done 3 on the real models with the new writer, Done 4, the consent checks and the final walkthrough;
+the lead closes cli's gate. Then Phase 4: history cleanup (DECISIONS 24), the final release pin, README and
+screenshots.
 
 Watch: `tmux attach -t tacit-v2`, `deploy/team/v2/board.sh`, `python3 deploy/team/v2/peek.py <card> 20`.
 

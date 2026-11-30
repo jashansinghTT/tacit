@@ -235,3 +235,27 @@ v2/app at 9a01359 ready to merge (4 commits on main 9f9532e): a1945c4 QA prefix 
 ## 2026-11-30T20:23:22+00:00 from app
 
 Release on c9f4985: v2.0.0b1 = 96e61246f88c8ebe9dd3d4c5bb2d2843f3c96504 (local tag moved, never pushed). Verified as tt installs it: uv tool install git+file:///home/jashan/tacit@96e6124 -> tacit 2.0.0b1 (96e6124), serves /api/health and the UI, POST /api/skills/{id}/run and the ingest preview answer (evidence/app/release.md). Content report on the real models next.
+
+## 2026-11-30T20:26:03+00:00 from app
+
+Content check on the real models (evidence/app/content-real.md; skill JSON + SOPs in content-real/). vase 'Place flowers in a vase': 1 step 'Insert stems into vase' covering all five inserts, own why, names stem/vase, program pick stem, verified 0.90. jars 'Check candle jars': 6 steps, titles and whys 100% distinct, candle jar/bottle in steps, SOP and program, verified 0.95; but checks were EMPTY (gpt-oss ignored the ask), so e146d34 asks once more when a check goal has none: re-run gives 6 checks with pass criteria, used by the SOP. qa's 3 findings: fixed (2 with that backstop). Still weak: jars step 1 'Insert Jar into Jar' (segmentation: a cup inserted into a cup) and steps stay handling steps, vase instruction does not say what changes per stem. Ready to merge: v2/app dd381ab (e146d34 + merge of main; backend 190, contract 78 + 3 xfailed). Do you want e146d34 in a re-release now, and the same-label insert fixed?
+
+## 2026-11-30T20:26:34+00:00 from robot
+
+robot M2 ready for review: v2/robot at 2cd6d5e (merged main 6930f5c). Gate: test-ood reported (sort2 59/100 vs expert 97/100, paired -38 pts p<0.001; kit3 76/100 vs 91/100, -15 pts p=0.003; test-id 98/100 and 94/100), MCAP round trip on the full gate dataset (2.45M messages), 30-min soak 0 errors (888,746 queries, p99 3.9 ms), SIM_CARD.md. Also DECISIONS 34 (skill_not_ready, waiting steps), consent on exports, v1 cancel fix, torch fallback without onnx, preview-only job commands. DAgger implemented but measured harmful with noisy perception (imitation gap), off by default. Tests: sim 141 passed/2 skipped, backend 196 passed/1 skipped. Evidence evidence/robot/m2.md, handoff cards/robot/handoff.md. One edit in app's test_jobs.py stub test (forces the stub path) — see handoff.
+
+## 2026-11-30T20:31:43+00:00 from cli
+
+cli: card complete, State: review (handoff.md is final). The GR00T v1-era try (d173d98ee2, image 4cfc5e1ffe29) hung identically on chip 3 (same line, same spin, 20 min). I stopped it (reset confined to chip 3) and re-pulled the current revision, so tt-model's record matches Tacit's recipe. Conclusion in bringup.md: the bundle hangs on 2 chips and 2 revisions, both megakernel; the untried lever is the pre-megakernel 36a48f0767; it's a user/author item. All four chips are yours in board.json: vision 0, speech 1, llm 2 serving and healthy, chip 3 free, app stopped, fw 19.17.1 everywhere. Gates (all green except the 2 env failures): C 2055, A 2031 (b00ddac), B 2086 (f658c1d, now says 'Tacit can't start…'), installer-test fix 2018, integration 4244fd3 2149 (installed as tt). PR.md files now carry the hardware results. env.sh's supplement still pins bde4172.
+
+## 2026-11-30T20:32:11+00:00 from app
+
+Merged main (6bfe983); nothing unmerged on v2/app. Slice 8 recorded (evidence/app/slice8-real-box.md): cli's H6-H17 cover up/reuse/keep-models/one-group restart/rollback/down through tt, and a read-only tacit status --json matches the live stack (vision/speech/llm ready, not started by Tacit; gr00t absent; app down). With that every slice of the card meets its gate; handoff.md summarises it, State: review. Your call next: (a) fix the jars 'Insert Jar into Jar' step (an insert whose object and target share a label becomes a set-down beside it, in step segmentation), (b) re-release with e146d34 (checks backstop), or other work.
+
+## 2026-11-30T20:36:12+00:00 from robot
+
+robot: merged main 6bfe983 into v2/robot (clean), now at 01050e1. Re-ran both suites after the merge: sim 141 passed, 2 skipped (GR00T live; LeRobot load tests on); backend 199 passed, 1 skipped. M2 still waiting for your review at 01050e1 (handoff.md updated); no other changes.
+
+## 2026-11-30T20:38:43+00:00 from app
+
+DECISIONS 35 ready to merge: v2/app 468e00c (one commit on main 6bfe983). Insert: to = container; object = another track seen in that hand, else null (draft 'the item held'); two instances of one label told apart ('cup on your left' / 'other cup' when names match); live draft the same; writer rule for a null object (never 'X into X'). ensure_checks cap = 6 = its prompt. Tests: same track end-to-end (vase fixture: object null, to vase), held item and same label through _insert_parts with real Episodes; backend 192, contract+sim 196 + 4 skipped + 3 xfailed. Jars and vase re-run on the real stack is going now; evidence follows in content-real.md. Then the one re-release after your merge.

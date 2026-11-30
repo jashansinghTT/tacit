@@ -1,9 +1,9 @@
 # Status: lead
 State: running
-Updated: 2026-11-30T20:25:30+00:00
+Updated: 2026-11-30T20:39:13+00:00
 
 ## Works
-- Five workers live in tmux `tacit-v2` (cli, app, robot, ui, qa); supervisor up.
+- Five workers live in tmux `tacit-v2` (app, robot, ui, qa, ui2; cli's card complete, ui2 enabled 20:33Z); supervisor up.
 - Merged: app slices 1-5, TACIT_FAULT, optional groups + preview; ui slices 1-2 (2: 93ffeeb); robot M1 (f7fd487, docs/API.md
   conflict resolved keeping both sections; 2f14349 updated the contract test's not-yet list after it).
   app slice 6 (4d2b4cf, gated on a clean checkout of 3ecdf72).
@@ -11,26 +11,30 @@ Updated: 2026-11-30T20:25:30+00:00
   app recipe-driven endpoints + qa fixes + quick start (b39e93c); v2/app-layout27 held.
   app content fixes + run job + ingest preview (1c483cd); v2/app-layout27 deleted (was 593434d);
   QA-prefix strip removed (b183cc6). /api/box null-total fix and cli's
-  findings (c9f4985).
+  findings (c9f4985); checks backstop for inspections (6bfe983, gated on dd381ab: backend 190, contract 78+3xf).
   On main: contract 78, backend 188, sim 106 (+6 optional skips); web typecheck, lint, unit 34, build.
 - cli slice 1 reviewed: integration branch 2149 passed (2 accepted env failures), scope and PR.md fine.
 - Release v2.0.0b1 = 96e6124 (on c9f4985, only web/dist added) verified and forwarded to cli; STATUS updated.
 - Hardware: all four chips lent to cli (1 and 3 now, 0 and 2 from 19:00 UTC): H0, the GR00T placement test
   (DECISIONS 27), then H6 and H10-H17. cli hands every chip back in board.json when done.
-- Decisions 14-34 (33: commands wrap; 34: robot steps wait for the processed skill; 31: GR00T's bundle hangs on any chip, layout stays; 30: consent gates every export of a skill's data; 29: run-remaining-steps and tacit run are one server-side job; 26: no tt device status/tt-smi on held chips; 27: GR00T placement test, tt-model #181;
+- Decisions 14-36 (36: one MuJoCo for product, sim tests and published numbers, fixtures not luck; 35: an insert never names its container as the thing put in; 33: commands wrap; 34: robot steps wait for the processed skill; 31: GR00T's bundle hangs on any chip, layout stays; 30: consent gates every export of a skill's data; 29: run-remaining-steps and tacit run are one server-side job; 26: no tt device status/tt-smi on held chips; 27: GR00T placement test, tt-model #181;
   28: every run param with a flag is rendered).
 - H0 passed (speech warm boot 3 min 40 s); chip 1 back. env.sh now sets TT_MANIFEST_PATH (local supplement,
   Tacit fc51e7e) so tt tacit works for every session; checked with tt tacit status --help.
 
 ## Next
-- Hardware window done: cli's H0-H8, H10-H17, H19 all pass on bde4172 (Done means 1 on the box, GR00T
-  excepted). Chips 0-2 back, checked healthy; all-clear given to qa and app. Chip 3: cli's older-GR00T try.
+- Hardware: all chips with the lead; vision/speech/llm healthy. Chip 3: my bounded try of GR00T's
+  pre-megakernel revision 36a48f0767 (from 20:35Z, 20 min; log evidence/lead/gr00t-premk*), then stop through
+  tt and re-pull the recipe's b721b26 (as cli did).
 - Take every chip back after cli's window; record H-step results in STATUS (Done means 1).
 - Routed qa's real-model findings: Done 3 content (app, priority), logs/traceback (app), onnx deploy
   (app extra + robot fallback), clipped command (ui).
-- Reviews: app (real-model content report: vase, jars), ui (pages), robot M2, qa merges.
-- Next state commit: app content-real, qa content and run evidence, cli gr00t-v1-boot.tsv once their owners report.
-- Enable ui2 when a worker slot frees (cap 5).
+- robot M2 sent back at 01050e1 (DECISIONS 36: 8 sim tests fail in sim's locked MuJoCo 3.17 project; contract
+  train-dagger XPASS strict, dagger flags missing). Re-gate with .venv/bin/python, not uv run.
+- cli final gate: tt-cli suite on all 5 branches running (/tmp/lead-cli-gate/*.log); then close the card.
+- app: DECISIONS 35 insert fix + re-release; then consent failure card + next_step on all errors.
+- Reviews: ui (pages), ui2 (first slice), qa merges.
+- Next state commit: qa content/runs/review, ui slice3 screenshots (at its review), my GR00T try log.
 
 ## Blockers
 None.

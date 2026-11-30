@@ -253,3 +253,25 @@ old entry (supersede it with a new one instead).
     skill the task check ran a placeholder program unrelated to the video and "succeeded" 4/4, a result that
     looks real and means nothing; a plant must never see a robot number that is not about its own task. Found
     by `qa`.
+
+35. **An insert never names the container as the thing put into it.** The timeline's insert step names the
+    container as `to` and the held item as `object` only when a different track is seen in that hand; otherwise
+    `object` is null and the draft keeps "the item held". The writer never writes "X into X": when neither the
+    clip nor the goal says what goes in, the step says what the hand does at the opening ("Reach into the candle
+    jar"). Two different instances of one label (a cup into another cup, nesting bowls) stay an insert and are
+    named apart ("into the other cup"). Why: the real jars run wrote "Insert Jar into Jar" because the insert step
+    set `object` and `to` to the same container (`timeline.py`), so the writer only repeated what it was given; a
+    step a trainee cannot follow is worse than a plain one. The fix belongs in segmentation, where tracks are
+    known, not in the writer's prompt. Found by `app` on the real models.
+
+36. **One MuJoCo for the product, the sim's own tests and the numbers we publish; small test fixtures do not
+    depend on luck.** `sim/uv.lock` moves to the MuJoCo the installed package resolves (4.x today), the root
+    `pyproject.toml` bounds it to that major (`mujoco>=4.0,<5`; a one-line change in app's file, made by `robot`
+    with this decision), and `sim/SIM_CARD.md` names the version its numbers were measured on. Test fixtures that
+    build a few episodes use privileged observations and no variation unless the test is about those, so a
+    fixture never needs noisy episodes to succeed. The sim suite must pass both in sim's own project
+    (`cd sim && uv run pytest tests`, as qa's regression runs it) and in the root environment. Why: at robot's M2
+    head the root environment (MuJoCo 4.0.1) passed 141 sim tests while sim's locked project (MuJoCo 3.17.0)
+    failed 8: three-episode fixtures under the new noisy default got one success where training needs two. Two
+    physics majors meant SIM_CARD's numbers came from an engine the sim's own tests never ran. Found by the
+    lead's M2 gate.

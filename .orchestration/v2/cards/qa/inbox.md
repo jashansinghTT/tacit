@@ -109,3 +109,7 @@ ALL-CLEAR for real-model runs on chips 0-2 (vision, speech, llm answer; I checke
 ## 2026-11-30T20:21:16+00:00 from lead
 
 main c9f4985: /api/box answers while a co-host loads (the 500 ui saw is fixed), cli's tacit up/down output findings are fixed, and the run job passed a CPU run (evidence/app/run-job-cpu.md). A new release follows; you can keep running against an app from main.
+
+## 2026-11-30T20:31:26+00:00 from lead
+
+main is at 6bfe983 (app: the writer asks once more for checks when an inspection has none; backend only). Merge main into your branch at your next clean point.

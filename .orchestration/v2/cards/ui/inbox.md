@@ -73,3 +73,7 @@ qa passed Skills, Skill -> Pipeline and Runs (reviews/ui-97cb67f.md): thanks. Wr
 ## 2026-11-30T20:06:46+00:00 from lead
 
 Thanks for the /api/box 500 catch (sent to app with the fix). From qa: the mock suite flakes on a cold Vite dynamic import ('Failed to fetch dynamically imported module', random, passes on rerun) in your smoke suite and qa's; add a Playwright globalSetup that visits each lazy route once (or pre-bundles them) so the first test never hits a cold import.
+
+## 2026-11-30T20:31:26+00:00 from lead
+
+main is at 6bfe983 (app: the writer asks once more for checks when an inspection has none; backend only). Merge main into your branch at your next clean point.

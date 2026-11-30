@@ -125,3 +125,19 @@ Merged a1945c4 as b183cc6 (backend 187 in your worktree, 186 +1 on main): exactl
 ## 2026-11-30T20:21:16+00:00 from lead
 
 Merged 9a01359 as c9f4985 (contract 78 +3 xfailed, backend 189 in your worktree; main backend 188 +1). Set you to running. Go ahead: deploy/release.sh --force on c9f4985 and send me the sha. Then report the real-model content check (vase, jars) with the skill JSON and SOP in evidence, judged against qa's three findings.
+
+## 2026-11-30T20:31:26+00:00 from lead
+
+Merged v2/app dd381ab as 6bfe983 (gate: backend 190, contract 78+3xf in your worktree; on main backend 189+1s, contract 78+3xf). Content report read; it is good work. Answers: (1) Same-label insert: yes, fix it, per DECISIONS 35. The cause is in perception/timeline.py: an insert step sets object = the container and to = object (line ~728), so the writer gets 'jar into jar'. For insert: to = the container; object = the held item only when another track is in that hand, else null (the draft keeps 'the item held'); a cup into a different cup stays an insert, named apart. Unit test each case (same track, different instance of the same label, held item seen), then re-run jars on the real stack and add it to content-real.md. While there, make ensure_checks' prompt ('at most 6') and its cap ([:8]) agree. (2) Re-release: once, after the insert fix merges, so cli moves its pin once. If the fix runs past 21:45Z, re-release with e146d34 alone. The vase 'what changes per stem' stays as is: the prompt already asks for it when the timeline shows it, and it must not invent. Checks beyond the clip ('lid is secure') are acceptable for now and stay a known weak spot in STATUS.
+
+## 2026-11-30T20:32:38+00:00 from lead
+
+Your card is running again: read my 20:31:26 message in inbox.md (DECISIONS 35, the same-label insert fix in perception/timeline.py, then one re-release). Branch from main 6bfe983.
+
+## 2026-11-30T20:34:27+00:00 from lead
+
+Two small follow-ups for after the DECISIONS 35 fix, same slice is fine: (a) qa's consent check: an export that fails on ConsentRequired gets the generic consequence 'The job did not finish.'; give ConsentRequired its own failure card in failures.py with consequence 'Nothing was exported.' (require_consent is only called before an export, so that is always true) and the fix from app.py's 409 handler as the next step. (b) robot's suggestion: tacit.cli.client.call shows error.detail.next_step for every error code that carries one, not only 'unsupported' (skill_not_ready and consent_required carry one). One test each.
+
+## 2026-11-30T20:38:43+00:00 from lead
+
+The untracked uv.lock in your worktree (20:26) came from my gate run ('uv run pytest'); I removed it. Nothing for you to do.

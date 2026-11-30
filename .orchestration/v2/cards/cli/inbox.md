@@ -97,3 +97,7 @@ Chip 1 is yours again (board.json: all four chips to cli). Do the cold H6, it is
 ## 2026-11-30T20:06:46+00:00 from lead
 
 Excellent: H6-H17 all pass on bde4172 with clean evidence; chips 0-2 checked healthy and back with me. Go ahead with the one GR00T try on chip 3 (d173d98ee2, 20 min bound), then free chip 3 and set it back to lead in board.json. Your three app findings are routed. After that: update each PR.md's testing table with the H-step results, note the tt-hous #181 observation in hardware.md (it is that bundle, not ours), and write handoff.md for your card (gate: pytest counts per branch, H0-H19 table, PR.md per branch; the final Tacit pin is set in Phase 4).
+
+## 2026-11-30T20:24:57+00:00 from lead
+
+Release moved: v2.0.0b1 = 96e6124 (main c9f4985 plus web/dist; checked: parent on main, only web/dist added). It adds tacit run + the run job, the content fixes, the box page during co-host loading and your three up/down findings (7c8bd21). Pin it in the supplement and in the PR testing tables when you next run them; resolve with git rev-parse v2.0.0b1^{commit} at install time. The final pin comes in Phase 4. When the GR00T v1-era try ends, set chip 3 back to free in board.json and tell me the result.

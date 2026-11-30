@@ -177,3 +177,17 @@ push use image `fe9b3da76223`. Older revisions:
 Every revision sets `TT_DEVICE_ID=0`. Plan (lead, DECISIONS 31): after the H-steps, if df > 80 GB (110 GB now), one
 pinned try of the v1-era d173d98ee2 on chip 3 with the 20-minute bound. If that also hangs, 36a48f0767 (pre-megakernel)
 is the next experiment. It would separate the megakernel DiT path from everything else, but it is not in this window.
+
+### v1-era revision on chip 3 (DECISIONS 31, 20:06-20:31Z): the same hang
+
+- Pulled through tt: `tt model pull changh95/GR00T-N1.7-3B-p150@d173d98ee2955422c7d49e9a99dfc3e7732e9df5 --bundle`
+  (82 s; image `4cfc5e1ffe29`, megakernel DiT, 2026-09-28).
+- Served `--device-id 3 --port 21030` at 20:07:56Z. Its log stopped at the same line (20:08:39 `convert
+  Qwen3VlVisionModel: done`), then the same syscall-free spin for 20 minutes; `/health` never answered
+  (`serve/gr00t-v1-boot.tsv`, `hw/gr00t-v1.txt`).
+- Stopped through tt at 20:28Z (`killed — mesh reset ran`, 163 s, chip 3 only). The current revision was re-pulled
+  (12 s) so tt-model's installed record matches Tacit's recipe again (b721b26d41, image `fe9b3da76223`).
+- **Conclusion:** GR00T N1.7 p150 hangs at the same step on two chips and two bundle revisions (Nov and Sep images, both
+  with the megakernel DiT backend). It is the bundle on this stack (firmware 19.17.1, KMD 2.10.0), not tt or the
+  chip. The one untried lever is the pre-megakernel revision 36a48f0767 (2026-09-17, image `bb2d79337305`). GR00T stays
+  optional and down. A user item: ask its author.
