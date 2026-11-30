@@ -22,6 +22,15 @@ if (mode !== '--viewport') {
   }
   await page.evaluate(() => window.scrollTo(0, 0))
   await page.waitForTimeout(600)
+  // The v2 shell is fixed to the viewport and <main> scrolls: grow the viewport to fit it.
+  const tall = await page.evaluate(() => {
+    const main = document.getElementById('main')
+    return main ? main.scrollHeight + (window.innerHeight - main.clientHeight) : 0
+  })
+  if (tall > 900) {
+    await page.setViewportSize({ width: Number(width), height: Math.min(tall, 6000) })
+    await page.waitForTimeout(600)
+  }
 }
 await page.screenshot({ path: out, fullPage: mode !== '--viewport' })
 console.log(errors.length ? 'CONSOLE ERRORS:\n' + errors.join('\n') : 'no console errors')

@@ -9,13 +9,10 @@ import { Typography } from '@tenstorrent/vesper/typography'
 import { MOCK } from '@/lib/api/client'
 import { GROUP_STATE_LABEL, groupName, groupState, summarizeBox, useBoxStatus, type BoxHealth } from '@/lib/box'
 import { routeTitle } from '@/lib/routes'
+import { MONO_STATUS } from '@/components/step/status'
 import { usePageTitle } from './title'
 
 const HEALTH_DOT: Record<BoxHealth, StatusIndicatorState> = { ok: 'ready', partial: 'progress', offline: 'error', loading: 'queued' }
-
-/** Status labels in mono uppercase, like TT Studio's MONO_STATUS. */
-export const MONO_STATUS =
-  '[&_.vesper-status-indicator-label]:font-vesper-mono [&_.vesper-status-indicator-label]:text-xs [&_.vesper-status-indicator-label]:uppercase [&_.vesper-status-indicator-label]:text-vesper-text-secondary'
 
 /** The header's one control (Open WebUI's model-selector slot): how many models answer, and where. */
 function BoxMenu() {

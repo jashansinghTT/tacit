@@ -719,3 +719,35 @@ export interface Audit extends AuditListItem {
   skill_id: string
   steps: AuditStep[]
 }
+
+// ---------------------------------------------------------------------------------------------
+// v2 jobs, logs and failures (CONTRACT 2). Shared by the step panels, Runs and the Box serve panels.
+
+/** One log line of a job (`GET /api/jobs/{id}/log`, and `{"type":"log", ...}` on the job socket). */
+export interface LogLine {
+  n: number
+  /** Unix seconds. */
+  t: number
+  level: 'info' | 'warn' | 'error' | 'debug' | 'trace' | string
+  text: string
+}
+
+/** One thing to try, from the failure card. The backend may send a plain sentence instead. */
+export interface FailureAction {
+  label: string
+  kind?: 'retry' | 'log' | 'command' | 'link'
+  command?: string | null
+  href?: string | null
+}
+
+/** tt-cli's failure card, classified server-side: diagnose, don't dump. */
+export interface JobFailure {
+  cause: string
+  detail?: string | null
+  evidence?: string | null
+  consequence?: string | null
+  actions?: (FailureAction | string)[]
+  log_path?: string | null
+  /** The log line the evidence came from, when the backend knows it. */
+  log_line?: number | null
+}

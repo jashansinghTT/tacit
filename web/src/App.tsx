@@ -2,6 +2,7 @@ import { lazy, Suspense, type ReactNode } from 'react'
 import { Navigate, Route, Routes, useLocation, useParams } from 'react-router-dom'
 import { AppShell } from '@/components/layout/AppShell'
 import { LegacyPage } from '@/components/layout/LegacyPage'
+import { MOCK } from '@/lib/api/client'
 
 const Skills = lazy(() => import('@/pages/Skills'))
 const Studio = lazy(() => import('@/pages/Studio'))
@@ -12,6 +13,8 @@ const RobotLab = lazy(() => import('@/pages/RobotLab'))
 const Runs = lazy(() => import('@/pages/Runs'))
 const BoxPage = lazy(() => import('@/pages/Box'))
 const NotFound = lazy(() => import('@/pages/NotFound'))
+// Mock builds only: the primitives gallery. Vite drops this import from the real build.
+const Primitives = MOCK ? lazy(() => import('@/pages/dev/Primitives')) : null
 
 /** Nothing while a lazy page loads: the shell is already on screen, and a flash would be noise. */
 function PageFallback() {
@@ -55,6 +58,7 @@ export default function App() {
           <Route path="/library" element={<Redirect to="/" />} />
           <Route path="/earnings" element={<Redirect to="/" />} />
           <Route path="/home" element={<Redirect to="/" />} />
+          {Primitives && <Route path="/_primitives" element={<Primitives />} />}
           <Route path="*" element={<NotFound />} />
         </Routes>
       </Suspense>

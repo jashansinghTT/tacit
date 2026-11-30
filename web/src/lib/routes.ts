@@ -10,6 +10,7 @@ export const ROUTE_TITLES: [RegExp, string][] = [
   [/^\/lessons\/?$/, 'Lessons'],
   [/^\/runs\/?$/, 'Runs'],
   [/^\/box\/?$/, 'Box'],
+  [/^\/_primitives$/, 'Primitives'],
 ]
 
 export function routeTitle(pathname: string): string {
