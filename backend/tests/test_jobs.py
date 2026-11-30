@@ -7,6 +7,7 @@ import logging
 import sys
 import time
 import types
+from pathlib import Path
 
 import pytest
 from fastapi.testclient import TestClient
@@ -121,7 +122,9 @@ async def test_a_failed_job_carries_a_failure_card():
     e = job.error
     assert job.status == "failed" and job.stages[0]["status"] == "failed"
     assert e["cause"] == "VGGT-1B on chip 0 is not answering" and e["detail"] == "connection refused"
-    assert e["evidence"].startswith("ModelUnavailable: VGGT-1B (chip 0) is unavailable")
+    cited = next(ln for ln in job.lines if ln["n"] == e["log_line"])   # the evidence is the job's own log line
+    assert e["evidence"] == f"log line {cited['n']}: {cited['text']}" and cited["level"] == "error"
+    assert cited["text"] == "ModelUnavailable: VGGT-1B (chip 0) is unavailable: connection refused"
     assert e["consequence"] == "The job stopped at “3D check”; the 1 stage after it did not run."
     assert e["log_path"].endswith(f"jobs/{job.id}.jsonl")
     kinds = [a["kind"] for a in e["actions"]]
@@ -143,8 +146,20 @@ async def test_an_unknown_error_still_gets_a_card_with_its_evidence():
     job = jobs.run(jobs.create("process", None, ["write"]), work)
     await _finish(job)
     assert job.error["cause"] == "bad structure from the writer"
-    assert "ValueError: bad structure from the writer (test_jobs.py:" in job.error["evidence"]
+    assert job.error["evidence"] == f"log line {job.error['log_line']}: ValueError: bad structure from the writer"
     assert job.error["actions"][-1]["kind"] == "log"
+    tb = Path(job.error["traceback_path"]).read_text()     # the traceback is kept beside the log, not in it
+    assert "test_jobs.py" in tb and "ValueError: bad structure from the writer" in tb
+    assert not any("Traceback" in ln["text"] or 'File "' in ln["text"] for ln in job.lines)
+
+
+async def test_text_with_several_lines_becomes_several_log_lines():
+    async def work(job):
+        job.log("first\nsecond\n\nfourth", "warn")
+
+    job = jobs.run(jobs.create("process", None, []), work)
+    await _finish(job)
+    assert [(ln["text"], ln["level"]) for ln in job.lines[:4]] == [("first", "warn"), ("second", "warn"), ("", "warn"), ("fourth", "warn")]
 
 
 async def test_missing_mediapipe_models_point_at_setup():
