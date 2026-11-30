@@ -57,6 +57,10 @@ same thing.
     command a step would run with edited params, rendered by `tacit.commands` like every other command.
     The UI calls it (debounced) while the user edits a step's params and shows the result; it never
     assembles a command string itself.
+    Key `ingest` with `skill_id: null` (DECISIONS 32) previews New skill: `params {source: upload|sample|live,
+    video, sample_id, title, expert, consent}` → `tt tacit skill ingest <video> [--title T] [--expert NAME]
+    [--consent]` (a sample renders the path `tacit setup` put it at); `source: live` returns `command: null`
+    with `note` ("live capture runs in the browser; the CLI ingests a recorded file").
 
 ## 2b. Skills, people, consent and the box (owner: app)
 

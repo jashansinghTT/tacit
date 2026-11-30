@@ -1,1 +1,16 @@
 $ tt tacit setup --help   (19:26:22Z; reinstalls Tacit at the new pin bde4172)
+  ✓ 71 packages installed
+                                                                                
+ Usage: tacit setup [OPTIONS]                                                   
+                                                                                
+ Fetch the MediaPipe models and the sample videos, checked against their sha256 
+ (resumes).                                                                     
+                                                                                
+╭─ Options ────────────────────────────────────────────────────────────────────╮
+│ --no-samples          <bool>  Only the MediaPipe models.                     │
+│ --json                <bool>  Print the result as JSON on stdout.            │
+│ --help        -h      <bool>  Show this message and exit.                    │
+╰──────────────────────────────────────────────────────────────────────────────╯
+
+exit=0 after 3s
+tacit 2.0.0b1 (bde4172)

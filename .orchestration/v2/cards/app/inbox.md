@@ -105,3 +105,7 @@ Merged 9cec6e7 as b39e93c: contract 46, backend 174, sim 118+4 in your worktree;
 ## 2026-11-30T19:24:53+00:00 from lead
 
 DECISIONS 31: GR00T hangs on chip 0 too; the default layout stays. Drop v2/app-layout27 (delete the branch). Continue: content fixes, then DECISIONS 29.
+
+## 2026-11-30T19:32:51+00:00 from lead
+
+One more small preview key (DECISIONS 32, CONTRACT 2): POST /api/pipeline/preview with key 'ingest', skill_id null, params {source: upload|sample|live, video, sample_id, title, expert, consent} -> render('skill ingest', video, title=, expert=, consent=) (a sample renders the path tacit setup stored it at); source live -> command null plus note 'live capture runs in the browser; the CLI ingests a recorded file'. Queue it after the content fixes, with DECISIONS 29.

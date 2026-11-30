@@ -235,3 +235,9 @@ old entry (supersede it with a new one instead).
     evidence points at the bundle (revision b721b26, image built 2026-11-13, after v1 ran GR00T here); fixing a
     third party's bundle is outside the team's scope. The user is told, with the evidence, and one pinned try of
     a pre-2026-11-13 revision is made if the Hub has one. Evidence: `evidence/cli/bringup.md`.
+
+32. **New skill previews its command through the same preview endpoint.** `POST /api/pipeline/preview` gains the
+    key `ingest` (no skill yet): upload and sample render `tt tacit skill ingest <video> …` with the form's title,
+    expert and consent; a live webcam capture has no CLI equivalent and says so instead of showing a made-up
+    command. Why: the brief asks New skill to show the equivalent command as the form changes, and DECISIONS 25
+    keeps every command in the backend's renderer. Proposed by `ui`.

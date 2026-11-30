@@ -61,3 +61,7 @@ qa re-reviewed 930419d (evidence/qa/reviews/ui-930419d.md): Box passes; findings
 ## 2026-11-30T19:08:33+00:00 from lead
 
 Your run-all proposal: yes to showing the command, but as one server-side job (DECISIONS 29, CONTRACT 2): app adds POST /api/skills/{id}/run {preset, from} -> {job_id} (a 'run' job with child jobs, cli 'tt tacit run <skill> --preset P') and run_all {command, argv, run} on the skill step. Build the button against that shape (mock it now); it shows run_all.command and follows the parent job's log. Until app lands it, keep the button hidden rather than running steps one by one under no command. Good progress on the command block and Skills.
+
+## 2026-11-30T19:32:51+00:00 from lead
+
+Accepted (DECISIONS 32, CONTRACT 2): preview key 'ingest' with skill_id null, params {source, video, sample_id, title, expert, consent} -> tt tacit skill ingest <video> [--title] [--expert] [--consent]; source 'live' returns command null with a note (no CLI equivalent), show the note rather than a made-up command. Build New skill against the mock now; app adds it. Good progress: Skills, Skill -> Pipeline and Runs done; put them in review as a slice when New skill is in, or sooner if you prefer.

@@ -2,11 +2,11 @@
 
 ## v2 (in progress)
 
-Updated: 2026-11-30 19:26 UTC by the lead (tacit-v2-lead)
+Updated: 2026-11-30 19:32 UTC by the lead (tacit-v2-lead)
 
 **State: Phase 3 under way: app slices 1-6, the ui shell and Box, robot M1 merged; eight models serve through tt; the tt launch tacit hardware steps are running; GR00T's bundle hangs on this box (yours to raise).** The plan is
 `.orchestration/v2/PLAN.md` (Tacit on tt-cli: `tt launch tacit`, `tt tacit …`, a simple Vesper UI, a
-realistic robot pipeline). Decisions with reasons: `.orchestration/v2/DECISIONS.md` (31). Interfaces:
+realistic robot pipeline). Decisions with reasons: `.orchestration/v2/DECISIONS.md` (32). Interfaces:
 `.orchestration/v2/CONTRACT.md`.
 
 ### What works end to end
@@ -105,8 +105,8 @@ realistic robot pipeline). Decisions with reasons: `.orchestration/v2/DECISIONS.
   paired -36 points (p < 0.001): the policy does not yet generalise to unseen variation; a DAgger / wider
   variation comparison is requested. kit3 and a 30-minute soak are running. Also on the branch: consent on
   every export, deploy that serves torch when ONNX is missing, MCAP and ONNX exports, DAgger.
-- `ui`: command blocks now show every command whole; Skills rebuilt as TT Studio's table; Skill -> Pipeline
-  next, with "Run remaining steps" as one server-side job (DECISIONS 29).
+- `ui`: on its branch, Skills (TT Studio's table), Skill -> Pipeline with the robot results, and Runs; New skill
+  next, previewing its `tt tacit skill ingest` command (DECISIONS 32).
 - `qa`: acceptance suites; real-model runs before the window: Done 3 shape passes, content weak (above);
   Done 4 quick passes with honest intervals (eval 20/20, 83.9-100, paired p 1.0; LeRobot export verified),
   deploy failed on a missing onnx (fix routed to app and robot).

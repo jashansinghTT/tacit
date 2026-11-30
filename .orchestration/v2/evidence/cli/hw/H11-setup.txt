@@ -1,0 +1,29 @@
+$ tt tacit setup   (19:26:29Z)
+ ✓ hand_landmarker  downloaded 7.8 MB
+ ✓ pose_landmarker_full  downloaded 9.4 MB
+ ✓ smp_vase  downloaded 28.1 MB, cut 44.5 s  3.0s
+ ✓ smp_jars  downloaded 110.3 MB, cut 38.0 s  5.7s
+ ○ smp_fake  skipped (optional): Pixabay answers scripts with a browser check: download it in a browser and save it as data/samples/raw/pixabay_371474.mp4, then run tacit setup again
+Credits
+   hand_landmarker: MediaPipe Hand Landmarker, Google · Apache-2.0 · https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/latest/hand_landmarker.task
+   pose_landmarker_full: MediaPipe Pose Landmarker (full), Google · Apache-2.0 · https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_full/float16/latest/pose_landmarker_full.task
+   smp_vase: Anastasia Shuraeva (https://www.pexels.com/@anastasia-shuraeva/) · Pexels License (https://www.pexels.com/license/) · https://www.pexels.com/video/person-placing-flowers-on-a-vase-6608029/
+   smp_jars: Anna Shvets (https://www.pexels.com/@shvetsa/) · Pexels License (https://www.pexels.com/license/) · https://www.pexels.com/video/a-woman-checking-things-on-the-table-5893752/
+exit=0 after 10s
+/home/jashan/.tacit/data/models:
+total 16824
+drwxrwx--- 2 jashan jashan    4096 Nov 30 19:26 .
+drwxrwx--- 4 jashan jashan    4096 Nov 30 19:26 ..
+-rw-rw---- 1 jashan jashan 7819105 Nov 30 19:26 hand_landmarker.task
+-rw-rw---- 1 jashan jashan 9398198 Nov 30 19:26 pose_landmarker_full.task
+
+/home/jashan/.tacit/data/samples:
+total 9724
+drwxrwx--- 3 jashan jashan    4096 Nov 30 19:26 .
+drwxrwx--- 4 jashan jashan    4096 Nov 30 19:26 ..
+-rw-rw---- 1 jashan jashan  121905 Nov 30 19:26 jars.jpg
+-rw-rw---- 1 jashan jashan 5070803 Nov 30 19:26 jars.mp4
+drwxrwx--- 2 jashan jashan    4096 Nov 30 19:26 raw
+-rw-rw---- 1 jashan jashan    1651 Nov 30 19:26 samples.json
+-rw-rw---- 1 jashan jashan   73009 Nov 30 19:26 vase.jpg
+-rw-rw---- 1 jashan jashan 4673440 Nov 30 19:26 vase.mp4
