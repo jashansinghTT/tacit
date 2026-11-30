@@ -482,6 +482,76 @@ def test_deploy_serves_checks_and_stops(api, pipeline):
     assert bad.status_code == 501 and bad.json()["error"]["detail"]["next_step"]
 
 
+class _Launched(Exception):
+    """start() got past the port check and launched the new server."""
+
+
+def _old_server(port: int, linger_s: float):
+    """A process that passes for our policy server on `port`. On SIGTERM it exits at once, but a forked child keeps
+    its socket for `linger_s`: the port outlives the process check, as it can when the app runs niced under load."""
+    import subprocess
+    import sys
+
+    code = ("import os, signal, socket, time\n"
+            "s = socket.socket(); s.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)\n"
+            f"s.bind(('127.0.0.1', {port})); s.listen()\n"
+            "def bye(*_):\n"
+            "    if os.fork() == 0:\n"
+            f"        time.sleep({linger_s}); os._exit(0)\n"
+            "    os._exit(0)\n"
+            "signal.signal(signal.SIGTERM, bye)\n"
+            "print('ready', flush=True)\n"
+            "while True: time.sleep(1)\n")
+    proc = subprocess.Popen([sys.executable, "-c", code, "tacit_sim.serve"], stdout=subprocess.PIPE)
+    assert proc.stdout.readline().strip() == b"ready"
+    return proc
+
+
+def test_redeploy_waits_for_its_own_server_to_let_go_of_the_port(pipeline, monkeypatch, tmp_path):
+    """qa on 3bdf2bc: deploying a run twice stopped our own server, then called the port foreign because its
+    socket outlived the process check. Now the port of our own deployment gets time to be released."""
+    import subprocess
+
+    from tacit.robot import deploy
+    from tacit.storage import write_json
+
+    monkeypatch.setattr(deploy, "state_path", lambda: tmp_path / "deploy.json")
+    port = _free_port()
+    old = _old_server(port, linger_s=2.0)
+    write_json(tmp_path / "deploy.json", {"id": "dp_old", "run_id": pipeline["run_id"], "port": port, "pid": old.pid,
+                                          "url": f"http://127.0.0.1:{port}"})
+
+    def launched(*a, **k):
+        raise _Launched
+
+    monkeypatch.setattr(subprocess, "Popen", launched)
+    said: list[str] = []
+    t0 = time.monotonic()
+    try:
+        with pytest.raises(_Launched):
+            deploy.start(pipeline["run_id"], port, log=said.append)
+    finally:
+        old.wait(timeout=10)
+    assert said == [f"Stopping the deployment of {pipeline['run_id']} first"]
+    assert time.monotonic() - t0 >= 1.0                    # it waited for the old socket, then went ahead
+
+
+def test_a_port_tacit_never_used_is_still_refused_at_once(pipeline, monkeypatch, tmp_path):
+    import socket
+
+    from tacit.robot import deploy
+
+    monkeypatch.setattr(deploy, "state_path", lambda: tmp_path / "deploy.json")       # nothing deployed
+    with socket.socket() as s:
+        s.bind(("127.0.0.1", 0))
+        s.listen()
+        port = s.getsockname()[1]
+        t0 = time.monotonic()
+        with pytest.raises(RuntimeError, match=f"port {port} is in use by something Tacit did not start"):
+            deploy.start(pipeline["run_id"], port, log=lambda m: None)
+        assert time.monotonic() - t0 < 2.0
+
+
 def test_unedited_run_params_preview_the_steps_own_command(api, pipeline):
     """POST /api/pipeline/preview with a step's own run.params gives that step's command (DECISIONS 25)."""
     sid = pipeline["skill_id"]
