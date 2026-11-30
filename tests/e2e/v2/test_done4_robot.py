@@ -250,17 +250,13 @@ def test_gr00t_baseline_is_reported_honestly(api, cli, rec):
 
 
 # ------------------------------------------------------------------------------------ consent and export
-GATE_COMMIT = "144c439"   # robot's consent gate (DECISIONS 30); on main once robot's next merge lands
-
-
 def _gate_merged() -> bool:
-    """Whether the code under test (this checkout, main merged in) has robot's consent gate. QA_CONSENT_GATE=1
-    says so for an app built from another branch."""
-    import subprocess
+    """Whether the code under test (this checkout, main merged in) calls the consent gate on exports (DECISIONS 30;
+    robot built it as 144c439, it reached main as 520a0cb). QA_CONSENT_GATE=1 says so for another branch's app."""
     if os.environ.get("QA_CONSENT_GATE") == "1":
         return True
-    return subprocess.run(["git", "-C", str(qa.REPO), "merge-base", "--is-ancestor", GATE_COMMIT, "HEAD"],
-                          capture_output=True).returncode == 0
+    api_py = qa.REPO / "backend" / "tacit" / "robot" / "api.py"
+    return api_py.exists() and "require_consent(" in api_py.read_text()
 
 
 def _set_consent(api, sid: str, motion: bool, video: bool | None = None) -> None:
@@ -279,7 +275,7 @@ def _refused(api, body: dict, what: str, rec: qa.Recorder, name: str) -> None:
         return
     if r.status_code < 300 and not _gate_merged():
         qa.not_landed(f"the consent gate on exports (DECISIONS 30): {what} exported without consent; "
-                      f"robot built it in {GATE_COMMIT}, waiting on robot's next merge")
+                      "waiting on robot's merge of the gate")
     assert r.status_code == 409 and r.json()["error"]["code"] == "consent_required", f"{what}: {r.status_code} {r.text}"
 
 
@@ -319,7 +315,7 @@ def test_consent_withdrawn_while_queued_stops_the_export(api, rec):
     robot job, whose consent is withdrawn before it starts, fails with consent_required and exports nothing."""
     sid, ds = _need("sid"), _need("ds")
     if not _gate_merged():
-        qa.not_landed(f"the job-start consent re-check (DECISIONS 30), waiting on robot's next merge ({GATE_COMMIT})")
+        qa.not_landed("the job-start consent re-check (DECISIONS 30), waiting on robot's merge of the gate")
     before = api.get(f"/api/skills/{sid}").json()["consent"]
     blocker = qa.ok_json(api.post(f"/api/v2/robot/datasets/{ds}/train", json={"steps": 500000, "seeds": 1}),
                          "POST /api/v2/robot/datasets/{id}/train")["job_id"]
