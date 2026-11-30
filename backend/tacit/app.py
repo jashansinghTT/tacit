@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import asyncio
+import importlib.util
 import json
 import logging
 import os
@@ -12,7 +13,7 @@ from fastapi.responses import FileResponse, JSONResponse, Response, StreamingRes
 from fastapi.staticfiles import StaticFiles
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
-from . import jobs, reflex, seed
+from . import commands, jobs, reflex, seed, steps
 from .box import box_status
 from .config import HOME, MEDIA, SAMPLES, VERSION, WEB_DIST, WEB_PUBLIC, ensure_dirs, recipe_name
 from .db import LessonProgress, SkillRow, User, init_db, select, session
@@ -22,7 +23,7 @@ from .live import capture
 from .models import llm, speech
 from .models.base import ModelUnavailable
 from .pipeline import writer
-from .pipeline.process import STAGES, process_skill
+from .pipeline.process import start_job
 from .robot import lab
 from .storage import (BadId, check_id, delete_skill, load_skill, media_url, new_id, pointcloud_path, read_json, save_skill, skill_dir,
                       tracks_path, twin_path)
@@ -68,7 +69,7 @@ async def _startup() -> None:
     interrupted = recover_interrupted_jobs()
     if os.environ.get("TACIT_RESUME_JOBS", "1") == "1":
         for skill_id in interrupted:
-            jobs.run(jobs.create("process", skill_id, STAGES), lambda j, sid=skill_id: process_skill(j, sid))
+            start_job(skill_id)
     if os.environ.get("TACIT_SEED", "1") == "1":
         asyncio.create_task(seed.seed_sample_skills())
     asyncio.create_task(backfill_ready_skills())
@@ -109,15 +110,23 @@ async def backfill_ready_skills() -> None:
 
 
 def recover_interrupted_jobs() -> list[str]:
-    """Jobs that were running when the backend stopped are marked failed; their skills go back to draft.
-    Returns the skills whose processing should be started again."""
+    """Jobs that were running when the backend stopped are marked failed (a job being cancelled, cancelled);
+    their skills go back to draft. Returns the skills whose processing should be started again."""
+    from . import failures
     from .db import JobRow, now
     resume = []
     with session() as s:
-        for row in s.exec(select(JobRow).where(JobRow.status.in_(("queued", "running")))).all():
-            row.status, row.error, row.finished_at = "failed", "interrupted by a backend restart", now()
+        for row in s.exec(select(JobRow).where(JobRow.status.in_(jobs.ACTIVE))).all():
             payload = json.loads(row.payload or "{}")
-            payload.update(status="failed", error=row.error)
+            if row.status == "cancelling":
+                row.status, row.finished_at = "cancelled", now()
+                payload.update(status="cancelled", finished_at=row.finished_at)
+                row.payload = json.dumps(payload)
+                s.add(row)
+                continue
+            card = failures.interrupted(row.id, payload.get("cli"), row.stage, str(jobs.log_path(row.id)))
+            row.status, row.error, row.finished_at = "failed", card["cause"], now()
+            payload.update(status="failed", error=card, finished_at=row.finished_at)
             row.payload = json.dumps(payload)
             s.add(row)
             if row.kind == "process" and row.skill_id:
@@ -391,9 +400,9 @@ async def skills_process(skill_id: str):
         return err(404, "not_found", f"no skill {skill_id}")
     running = jobs.active_for(skill_id, "process")
     if running:
-        return {"job_id": running.id}
-    job = jobs.run(jobs.create("process", skill_id, STAGES), lambda j: process_skill(j, skill_id))
-    return {"job_id": job.id}
+        return {"job_id": running.id, "command": running.cli}
+    job = start_job(skill_id)
+    return {"job_id": job.id, "command": job.cli}
 
 
 @app.post("/api/skills/{skill_id}/verify")
@@ -420,8 +429,8 @@ async def skills_verify(skill_id: str):
         job.finish_stage("verify", detail=f"score {m['score']:.2f}")
         return {"verification": s2["verification"]}
 
-    job = jobs.run(jobs.create("verify", skill_id, ["verify"]), go)
-    return {"job_id": job.id}
+    job = jobs.run(jobs.create("verify", skill_id, ["verify"], cli=commands.skill_verify(skill_id)), go)
+    return {"job_id": job.id, "command": job.cli}
 
 
 @app.post("/api/skills/{skill_id}/audit")
@@ -435,8 +444,9 @@ async def skills_audit(skill_id: str, file: UploadFile = File(...), worker: str 
     if ext not in (".mp4", ".mov", ".webm", ".mkv", ".avi", ".m4v"):
         raise HTTPException(400, "upload a video file (mp4, mov, webm, mkv, avi)")
     raw = await save_upload(file, audit.audits_dir(skill_id) / f"{aid}{ext}", MAX_VIDEO_BYTES)
-    job = jobs.run(jobs.create("audit", skill_id, audit.STAGES), lambda j: audit.run_audit(j, skill_id, raw, aid, worker))
-    return {"job_id": job.id, "audit_id": aid}
+    job = jobs.run(jobs.create("audit", skill_id, audit.STAGES, cli=commands.audit_run(skill_id, file.filename or raw.name, worker)),
+                   lambda j: audit.run_audit(j, skill_id, raw, aid, worker))
+    return {"job_id": job.id, "audit_id": aid, "command": job.cli}
 
 
 @app.get("/api/skills/{skill_id}/audits")
@@ -476,6 +486,12 @@ async def skills_answer(skill_id: str, file: UploadFile | None = File(default=No
 
 
 # ------------------------------------------------------------------------------------ jobs
+@app.get("/api/jobs")
+async def jobs_list(kind: str | None = None, skill_id: str | None = None, status: str | None = None, limit: int = 50):
+    """Jobs newest first; `kind` and `status` take comma-separated lists."""
+    return jobs.list_jobs(kind, skill_id, status, limit)
+
+
 @app.get("/api/jobs/{job_id}")
 async def jobs_get(job_id: str):
     j = jobs.get(job_id)
@@ -484,8 +500,29 @@ async def jobs_get(job_id: str):
     return j
 
 
+@app.get("/api/jobs/{job_id}/log")
+async def jobs_log(job_id: str, after: int = 0, limit: int = 1000):
+    got = jobs.read_log(job_id, after, max(1, min(limit, 5000)))
+    if got is None:
+        return err(404, "not_found", f"no job {job_id}")
+    lines, nxt = got
+    return {"lines": lines, "next": nxt}
+
+
+@app.post("/api/jobs/{job_id}/cancel")
+async def jobs_cancel(job_id: str):
+    snap = jobs.cancel(job_id)
+    if snap is not None:
+        return snap
+    j = jobs.get(job_id)
+    if not j:
+        return err(404, "not_found", f"no job {job_id}")
+    return err(409, "not_running", f"job {job_id} is already {j['status']}", {"job": j})
+
+
 @app.websocket("/ws/jobs/{job_id}")
 async def jobs_ws(ws: WebSocket, job_id: str):
+    """Snapshots on every change, plus typed events: `{"type": "log"|"step"|"progress"|"error", ...}`."""
     await ws.accept()
     job = jobs.JOBS.get(job_id)
     if not job:
@@ -496,9 +533,9 @@ async def jobs_ws(ws: WebSocket, job_id: str):
     q = job.subscribe()
     try:
         while True:
-            snap = await q.get()
-            await ws.send_json(snap)
-            if snap["status"] in ("done", "failed"):
+            msg = await q.get()
+            await ws.send_json(msg)
+            if "type" not in msg and msg["status"] in jobs.TERMINAL:
                 break
     except WebSocketDisconnect:
         pass
@@ -912,6 +949,27 @@ async def reflex_stop():
     if (await client.status())["connected"]:
         await client.stop()
     return {"ok": True}
+
+
+# ------------------------------------------------------------------------------------ pipeline steps
+@app.get("/api/pipeline")
+async def pipeline_box():
+    """The box-level steps: setup, then one `tt serve` step per model group."""
+    return await steps.box_steps()
+
+
+@app.get("/api/skills/{skill_id}/pipeline")
+async def pipeline_skill(skill_id: str):
+    """A skill's steps in order: skill, task, dataset, train, eval, export, deploy."""
+    out = steps.skill_steps(skill_id)
+    return out if out is not None else err(404, "not_found", f"no skill {skill_id}")
+
+
+# The robot card's v2 routes (CONTRACT 3), included here once its module exists.
+if importlib.util.find_spec("tacit.robot.api") is not None:
+    from .robot import api as robot_api
+
+    app.include_router(robot_api.router)
 
 
 # ------------------------------------------------------------------------------------ static

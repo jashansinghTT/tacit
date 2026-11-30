@@ -1,0 +1,427 @@
+"""Jobs, logs, commands and pipeline steps (CONTRACT 2 and 2c): what the UI's step panels and the CLI share."""
+from __future__ import annotations
+
+import asyncio
+import logging
+import sys
+import time
+import types
+
+import pytest
+from fastapi.testclient import TestClient
+from test_api import api  # noqa: F401  (the app with every model endpoint mocked)
+
+from tacit import commands, failures, jobs
+from tacit.config import Endpoint
+from tacit.models.base import ModelUnavailable
+
+
+@pytest.fixture(autouse=True, scope="module")
+def _db():
+    from tacit.db import init_db
+    init_db()   # the app does this at startup; these tests also run jobs without it
+
+
+# --------------------------------------------------------------------------------------- commands
+def test_render_builds_the_tt_tacit_command_and_its_argv():
+    out = commands.render("train", "ds_8k2m", steps=20000, seeds=3)
+    assert out == {"command": "tt tacit train ds_8k2m --steps 20000 --seeds 3",
+                   "argv": ["tt", "tacit", "train", "ds_8k2m", "--steps", "20000", "--seeds", "3"]}
+
+
+def test_render_flags_lists_none_and_kebab_case():
+    out = commands.render("eval", "tr_1a", skill="sk_9", split=["test-id", "test-ood"], episodes=100, record_video=True,
+                          baseline=None, dagger=False)
+    assert out["argv"] == ["tt", "tacit", "eval", "tr_1a", "--skill", "sk_9", "--split", "test-id,test-ood",
+                           "--episodes", "100", "--record-video"]
+
+
+def test_render_quotes_what_the_shell_would_split():
+    out = commands.render("skill ingest", "my clip.mp4", title="Check candle jars", expert="Maria Chen", consent=True)
+    assert out["command"] == "tt tacit skill ingest 'my clip.mp4' --title 'Check candle jars' --expert 'Maria Chen' --consent"
+    assert out["argv"][3:5] == ["ingest", "my clip.mp4"]
+
+
+def test_render_tt_for_box_commands():
+    out = commands.render_tt("serve", "jashansinghTT/gpt-oss-20b-blackhole-fast", device_id=2, port=21020, profile="p150", detach=True)
+    assert out["command"] == "tt serve jashansinghTT/gpt-oss-20b-blackhole-fast --device-id 2 --port 21020 --profile p150 --detach"
+    assert commands.render_tt("launch", "tacit")["argv"] == ["tt", "launch", "tacit"]
+
+
+# ------------------------------------------------------------------------------------- job model
+async def _finish(job: jobs.Job, timeout: float = 10.0) -> None:
+    t0 = time.monotonic()
+    while not job.done and time.monotonic() - t0 < timeout:
+        await asyncio.sleep(0.01)
+    assert job.done, job.status
+
+
+async def test_a_job_logs_its_stages_and_progress_as_numbered_lines():
+    async def work(job):
+        job.start_stage("decode", detail="transcode")
+        job.stage_progress(0.5, "half way", done=1, total=2, unit="frames")
+        job.finish_stage("decode", detail="10.0 s")
+        job.log("a note", "warn")
+        return {"ok": True}
+
+    job = jobs.run(jobs.create("process", None, ["decode"], cli=commands.skill_process("sk_ab12")), work)
+    q = job.subscribe()
+    await _finish(job)
+    lines = job.lines
+    assert [ln["n"] for ln in lines] == list(range(1, len(lines) + 1))
+    texts = [ln["text"] for ln in lines]
+    assert texts[0] == "▸ Decode the video: transcode"
+    assert any(t.startswith("✓ Decode the video") and t.endswith(": 10.0 s") for t in texts)
+    assert {"text": "a note", "level": "warn"}.items() <= next(ln for ln in lines if ln["text"] == "a note").items()
+    snap = job.to_dict()
+    assert snap["status"] == "done" and snap["cli"] == "tt tacit skill process sk_ab12"
+    assert snap["argv"] == ["tt", "tacit", "skill", "process", "sk_ab12"]
+    assert snap["log_tail"] == lines[-50:] and snap["started_at"] and snap["finished_at"]
+    events = []
+    while not q.empty():
+        events.append(q.get_nowait())
+    types_seen = [e.get("type") for e in events]
+    assert {"log", "step", "progress", None} <= set(types_seen)
+    assert {"type": "step", "key": "decode", "state": "start", "label": "Decode the video", "detail": "transcode"} in events
+    assert {"type": "progress", "key": "decode", "done": 1, "total": 2, "unit": "frames"} in events
+    assert any(e.get("type") == "step" and e["state"] == "done" for e in events)
+
+
+async def test_records_logged_inside_a_job_and_its_threads_land_in_its_log():
+    logging.getLogger("tacit").setLevel(logging.INFO)
+
+    def in_thread():
+        logging.getLogger("tacit.process").warning("chip 0 is slow")
+
+    async def work(job):
+        logging.getLogger("tacit.process").info("perceiving 382 frames")
+        await asyncio.to_thread(in_thread)
+        await asyncio.sleep(0.05)   # the thread's line arrives through the loop
+
+    outsider = logging.getLogger("tacit.process")
+    job = jobs.run(jobs.create("process", None, []), work)
+    outsider.info("not inside any job")
+    await _finish(job)
+    texts = {ln["text"]: ln["level"] for ln in job.lines}
+    assert texts["perceiving 382 frames"] == "info" and texts["chip 0 is slow"] == "warn"
+    assert "not inside any job" not in texts
+
+
+async def test_a_failed_job_carries_a_failure_card():
+    ep = Endpoint("VGGT-1B", "vggt", "3D", 0, "http://127.0.0.1:21003", "/health", "tacit-vision")
+
+    async def work(job):
+        job.start_stage("verify", models=["VGGT-1B@0"])
+        raise ModelUnavailable(ep, "connection refused")
+
+    job = jobs.run(jobs.create("verify", "sk_ab12", ["verify", "twin"], cli=commands.skill_verify("sk_ab12")), work)
+    q = job.subscribe()
+    await _finish(job)
+    e = job.error
+    assert job.status == "failed" and job.stages[0]["status"] == "failed"
+    assert e["cause"] == "VGGT-1B on chip 0 is not answering" and e["detail"] == "connection refused"
+    assert e["evidence"].startswith("ModelUnavailable: VGGT-1B (chip 0) is unavailable")
+    assert e["consequence"] == "The job stopped at “3D check”; the 1 stage after it did not run."
+    assert e["log_path"].endswith(f"jobs/{job.id}.jsonl")
+    kinds = [a["kind"] for a in e["actions"]]
+    assert kinds[-2:] == ["retry", "log"] and e["actions"][-2]["command"] == "tt tacit skill verify sk_ab12"
+    assert any(a.get("command") == "tt tacit status" for a in e["actions"])
+    assert job.lines[-1] == {**job.lines[-1], "level": "error", "text": "✗ VGGT-1B on chip 0 is not answering"}
+    events = []
+    while not q.empty():
+        events.append(q.get_nowait())
+    assert any(ev.get("type") == "error" and ev["cause"] == e["cause"] for ev in events)
+    assert any(ev.get("type") == "step" and ev["state"] == "fail" for ev in events)
+
+
+async def test_an_unknown_error_still_gets_a_card_with_its_evidence():
+    async def work(job):
+        job.start_stage("write")
+        raise ValueError("bad structure from the writer")
+
+    job = jobs.run(jobs.create("process", None, ["write"]), work)
+    await _finish(job)
+    assert job.error["cause"] == "bad structure from the writer"
+    assert "ValueError: bad structure from the writer (test_jobs.py:" in job.error["evidence"]
+    assert job.error["actions"][-1]["kind"] == "log"
+
+
+async def test_missing_mediapipe_models_point_at_setup():
+    async def work(job):
+        raise FileNotFoundError(2, "No such file", "/x/models/hand_landmarker.task")
+
+    job = jobs.run(jobs.create("process", None, []), work)
+    await _finish(job)
+    assert job.error["cause"] == "The MediaPipe hand and pose models are missing"
+    assert job.error["actions"][0]["command"] == "tt tacit setup"
+
+
+async def test_cancel_stops_a_running_job_and_marks_its_stage():
+    started = asyncio.Event()
+
+    async def work(job):
+        job.start_stage("train")
+        started.set()
+        await asyncio.sleep(30)
+
+    job = jobs.run(jobs.create("train_v2", None, ["train", "report"]), work)
+    await asyncio.wait_for(started.wait(), 5)
+    snap = jobs.cancel(job.id)
+    assert snap["status"] == "cancelling" and job.cancel_event.is_set()
+    await _finish(job)
+    assert job.status == "cancelled" and job.stages[0]["status"] == "cancelled" and job.stages[1]["status"] == "pending"
+    assert [ln["text"] for ln in job.lines][-2:] == ["Cancelling…", "Cancelled"]
+    assert jobs.cancel(job.id) is None   # already over
+
+
+async def test_cancel_reaches_work_in_a_thread_through_check_cancelled():
+    def loop_in_thread(job):
+        for _ in range(500):
+            job.check_cancelled()
+            time.sleep(0.01)
+        return "ran to the end"
+
+    async def work(job):
+        job.start_stage("dataset")
+        return {"r": await asyncio.to_thread(loop_in_thread, job)}
+
+    job = jobs.run(jobs.create("dataset", None, ["dataset"]), work)
+    await asyncio.sleep(0.1)
+    jobs.cancel(job.id)
+    await _finish(job)
+    assert job.status == "cancelled" and job.result == {}
+
+
+async def test_a_lane_runs_one_job_at_a_time_and_a_queued_job_can_be_cancelled():
+    gate = asyncio.Event()
+
+    async def first(job):
+        await gate.wait()
+
+    async def second(job):
+        return {"ran": True}
+
+    a = jobs.run(jobs.create("dataset", None, []), first, lane="robot")
+    b = jobs.run(jobs.create("train_v2", None, []), second, lane="robot")
+    c = jobs.run(jobs.create("eval", None, []), second, lane="robot")
+    await asyncio.sleep(0.05)
+    assert (a.status, b.status, c.status) == ("running", "queued", "queued")
+    assert b.lines[-1]["text"] == "Waiting: another robot job is running"
+    jobs.cancel(c.id)
+    gate.set()
+    await _finish(b)
+    await _finish(c)
+    assert (a.status, b.status, c.status) == ("done", "done", "cancelled") and b.result == {"ran": True}
+
+
+async def test_cancelling_a_job_that_never_started_cancels_it_at_once():
+    async def work(job):
+        return {}
+
+    job = jobs.run(jobs.create("export", None, []), work)
+    snap = jobs.cancel(job.id)   # before the loop ran its first step
+    assert snap["status"] == "cancelled"
+    await asyncio.sleep(0.05)
+    assert job.status == "cancelled"
+
+
+async def test_log_lines_are_read_back_after_the_app_forgets_the_job():
+    async def work(job):
+        for i in range(5):
+            job.log(f"line {i}")
+
+    job = jobs.run(jobs.create("process", None, []), work)
+    await _finish(job)
+    lines, nxt = jobs.read_log(job.id, after=2)
+    assert [ln["n"] for ln in lines] == [3, 4, 5, 6] and nxt == 6   # 5 lines + "Done"
+    jobs.JOBS.pop(job.id)
+    lines2, nxt2 = jobs.read_log(job.id, after=2)
+    assert lines2 == lines and nxt2 == 6
+    assert jobs.read_log(job.id, after=6) == ([], 6)
+    assert jobs.read_log("job_nope00", 0) is None
+
+
+# --------------------------------------------------------------------------------------------- API
+def _start(client: TestClient, kind: str, skill_id: str | None, fn, **kw) -> str:
+    async def go():
+        return jobs.run(jobs.create(kind, skill_id, kw.pop("stages", []), cli=kw.pop("cli", None)), fn, **kw).id
+    return client.portal.call(go)
+
+
+def _wait_status(client, job_id, statuses, timeout=10):
+    t0 = time.time()
+    while time.time() - t0 < timeout:
+        j = client.get(f"/api/jobs/{job_id}").json()
+        if j["status"] in statuses:
+            return j
+        time.sleep(0.02)
+    raise AssertionError(f"{job_id} never reached {statuses}")
+
+
+def test_jobs_are_listed_newest_first_and_filtered(api):  # noqa: F811
+    async def quick(job):
+        return {}
+
+    a = _start(api, "dataset", "sk_list01", quick)
+    b = _start(api, "eval", "sk_list01", quick)
+    c = _start(api, "eval", "sk_list02", quick)
+    for j in (a, b, c):
+        _wait_status(api, j, ("done",))
+    ids = [j["id"] for j in api.get("/api/jobs", params={"limit": 3}).json()]
+    assert ids == [c, b, a]
+    assert [j["id"] for j in api.get("/api/jobs", params={"skill_id": "sk_list01"}).json()][:2] == [b, a]
+    assert [j["id"] for j in api.get("/api/jobs", params={"kind": "eval", "skill_id": "sk_list02"}).json()] == [c]
+    assert {j["status"] for j in api.get("/api/jobs", params={"status": "done,failed"}).json()} <= {"done", "failed"}
+    item = api.get("/api/jobs", params={"limit": 1}).json()[0]
+    assert "log_tail" not in item and {"cli", "argv", "stages", "error", "created_at"} <= item.keys()
+
+
+def test_log_endpoint_pages_with_after_and_next(api):  # noqa: F811
+    async def chatty(job):
+        for i in range(7):
+            job.log(f"step {i}")
+
+    jid = _start(api, "process", None, chatty)
+    _wait_status(api, jid, ("done",))
+    r = api.get(f"/api/jobs/{jid}/log", params={"after": 0, "limit": 3}).json()
+    assert [ln["text"] for ln in r["lines"]] == ["step 0", "step 1", "step 2"] and r["next"] == 3
+    r = api.get(f"/api/jobs/{jid}/log", params={"after": r["next"]}).json()
+    assert [ln["text"] for ln in r["lines"]] == ["step 3", "step 4", "step 5", "step 6", "Done"] and r["next"] == 8
+    assert set(r["lines"][0]) == {"n", "t", "level", "text"}
+    assert api.get("/api/jobs/job_nope00/log").status_code == 404
+
+
+def test_cancel_endpoint(api):  # noqa: F811
+    async def slow(job):
+        job.start_stage("train")
+        await asyncio.sleep(30)
+
+    jid = _start(api, "train_v2", None, slow, stages=["train"], cli=commands.render("train", "ds_1"))
+    _wait_status(api, jid, ("running",))
+    r = api.post(f"/api/jobs/{jid}/cancel")
+    assert r.status_code == 200 and r.json()["status"] == "cancelling"
+    j = _wait_status(api, jid, ("cancelled",))
+    assert j["stages"][0]["status"] == "cancelled" and j["finished_at"]
+    r = api.post(f"/api/jobs/{jid}/cancel")
+    assert r.status_code == 409 and r.json()["error"]["code"] == "not_running"
+    assert api.post("/api/jobs/job_nope00/cancel").status_code == 404
+    assert any(j["id"] == jid for j in api.get("/api/jobs", params={"status": "cancelled"}).json())
+
+
+def test_the_job_socket_sends_snapshots_and_typed_events_then_closes(api):  # noqa: F811
+    async def work(job):
+        await asyncio.sleep(0.2)
+        job.start_stage("decode")
+        job.log("hello")
+        job.finish_stage("decode")
+
+    jid = _start(api, "process", None, work, stages=["decode"])
+    msgs = []
+    with api.websocket_connect(f"/ws/jobs/{jid}") as ws:
+        while True:
+            m = ws.receive_json()
+            msgs.append(m)
+            if "type" not in m and m["status"] in ("done", "failed", "cancelled"):
+                break
+    assert "type" not in msgs[0] and msgs[0]["id"] == jid
+    assert {"type": "log", "text": "hello"}.items() <= next(m for m in msgs if m.get("text") == "hello").items()
+    assert any(m.get("type") == "step" and m["key"] == "decode" and m["state"] == "done" for m in msgs)
+    assert msgs[-1]["status"] == "done"
+
+
+def test_a_processing_job_says_its_command_and_which_stage_runs_alone(api):  # noqa: F811
+    sid = api.post("/api/skills", json={"source": "sample", "sample_id": "smp_unit"}).json()["skill_id"]
+    r = api.post(f"/api/skills/{sid}/process").json()
+    assert r["command"] == f"tt tacit skill process {sid}"
+    j = api.get(f"/api/jobs/{r['job_id']}").json()
+    assert j["cli"] == f"tt tacit skill process {sid}" and j["argv"][:4] == ["tt", "tacit", "skill", "process"]
+    by = {s["name"]: s for s in j["stages"]}
+    assert by["verify"]["cli"] == f"tt tacit skill verify {sid}" and by["decode"]["cli"] is None
+    assert by["perceive"]["label"] == "Hands, gaze and parts"
+    j = _wait_status(api, r["job_id"], ("done", "failed"), timeout=120)
+    assert j["status"] == "done", j["error"]
+    lines = api.get(f"/api/jobs/{r['job_id']}/log").json()["lines"]
+    assert lines[0]["text"].startswith("▸ Decode the video") and lines[-1]["text"] == "Done"
+
+
+def test_the_box_pipeline_has_setup_then_one_serve_step_per_group(api):  # noqa: F811
+    steps = api.get("/api/pipeline").json()
+    assert [s["key"] for s in steps] == ["setup", "serve", "serve", "serve", "serve"]
+    assert steps[0]["command"] == "tt tacit setup" and steps[0]["runs_on"] == "cpu"
+    by = {s.get("group"): s for s in steps[1:]}
+    assert by["llm"]["command"] == "tt serve jashansinghTT/gpt-oss-20b-blackhole-fast --device-id 2 --port 21020 --profile p150 --detach"
+    assert by["gr00t"]["command"] == "tt serve changh95/GR00T-N1.7-3B-p150 --device-id 3 --port 21030 --detach"
+    assert by["vision"]["command"].startswith("tt serve /") and "build/cohost-vision/tt_kernel_manifest.json --device-id 0 --port 21000" in by["vision"]["command"]
+    assert by["speech"]["runs_on"] == "chip:1" and by["speech"]["logs_command"] == "tt model logs jashansinghTT/cohost-speech-blackhole --follow"
+    assert by["speech"]["cancel_command"] == "tt model stop jashansinghTT/cohost-speech-blackhole"
+    for s in steps:   # every model answers in this fixture
+        assert set(s) >= {"key", "title", "description", "command", "argv", "runs_on", "status", "job_id", "summary", "run",
+                          "logs_command", "cancel_command"}
+        assert s["argv"][0] == "tt"
+    assert all(s["status"] == "done" and s["summary"].endswith("answering") for s in steps[1:])
+
+
+def test_a_skill_pipeline_lists_seven_steps_with_the_robot_stub(api):  # noqa: F811
+    sid = api.post("/api/skills", json={"source": "sample", "sample_id": "smp_unit"}).json()["skill_id"]
+    steps = api.get(f"/api/skills/{sid}/pipeline").json()
+    assert [s["key"] for s in steps] == ["skill", "task", "dataset", "train", "eval", "export", "deploy"]
+    sk = steps[0]
+    assert sk["command"] == f"tt tacit skill process {sid}" and sk["status"] == "idle"
+    assert sk["run"] == {"method": "POST", "path": f"/api/skills/{sid}/process", "params": {}}
+    assert steps[1]["command"] == f"tt tacit task check {sid}"
+    assert steps[2]["command"] == f"tt tacit dataset build {sid} --preset realistic"
+    assert steps[3]["command"] is None and steps[3]["run"] is None and steps[3]["status"] == "idle"
+    assert api.get("/api/skills/sk_nope00/pipeline").status_code == 404
+
+
+def test_a_skill_pipeline_uses_the_robot_cards_state_when_it_exists(api, monkeypatch):  # noqa: F811
+    sid = api.post("/api/skills", json={"source": "sample", "sample_id": "smp_unit"}).json()["skill_id"]
+    fake = types.ModuleType("tacit.robot.api")
+
+    def pipeline_state(skill_id):
+        base = {k: {"status": "idle", "job_id": None, "summary": "", "runs_on": "cpu", "cli": None, "run": None}
+                for k in ("task", "dataset", "train", "eval", "export", "deploy")}
+        base["train"] = {"status": "running", "job_id": "job_tr0001", "summary": "seed 2 of 3", "runs_on": "cpu",
+                         "cli": {"verb": "train", "args": ["ds_8k2m"], "opts": {"steps": 20000, "seeds": 3}},
+                         "run": {"method": "POST", "path": "/api/v2/robot/datasets/ds_8k2m/train", "params": {"steps": 20000, "seeds": 3}}}
+        return base
+
+    fake.pipeline_state = pipeline_state
+    monkeypatch.setitem(sys.modules, "tacit.robot.api", fake)
+    monkeypatch.setattr("importlib.util.find_spec", lambda name, *a: object() if name == "tacit.robot.api" else None)
+    train = api.get(f"/api/skills/{sid}/pipeline").json()[3]
+    assert train["command"] == "tt tacit train ds_8k2m --steps 20000 --seeds 3"
+    assert train["status"] == "running" and train["summary"] == "seed 2 of 3" and train["title"] == "Train a policy"
+    assert train["logs_command"] == "tt tacit logs job_tr0001 --follow" and train["cancel_command"] == "tt tacit cancel job_tr0001"
+    assert train["run"]["path"] == "/api/v2/robot/datasets/ds_8k2m/train"
+
+
+def test_restart_turns_running_jobs_into_interrupted_failure_cards(api):  # noqa: F811
+    from tacit.app import recover_interrupted_jobs
+    from tacit.db import JobRow, session
+
+    async def slow(job):
+        job.start_stage("train")
+        await asyncio.sleep(30)
+
+    jid = _start(api, "train_v2", None, slow, stages=["train"], cli=commands.render("train", "ds_1"))
+    _wait_status(api, jid, ("running",))
+    with session() as s:   # the snapshot a crash would leave behind
+        row = s.get(JobRow, jid)
+        row.status = "running"
+        s.add(row)
+        s.commit()
+    jobs.JOBS.pop(jid)
+    recover_interrupted_jobs()
+    j = api.get(f"/api/jobs/{jid}").json()
+    assert j["status"] == "failed" and j["error"]["cause"] == "The app stopped while this job ran"
+    assert j["error"]["actions"][0] == {"label": "Run it again", "kind": "retry", "command": "tt tacit train ds_1"}
+
+
+def test_failure_cards_can_be_extended_by_other_modules():
+    class RobotBroke(RuntimeError):
+        pass
+
+    failures.register(RobotBroke, lambda e, job: {"cause": "The policy diverged", "actions": []})
+    card = failures.classify(RobotBroke("nan loss"))
+    assert card["cause"] == "The policy diverged" and card["evidence"].startswith("RobotBroke: nan loss")
