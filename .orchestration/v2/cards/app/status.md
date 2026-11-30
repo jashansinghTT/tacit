@@ -1,25 +1,28 @@
 # Status: app
 State: running
-Updated: 2026-11-30T18:51:01+00:00
+Updated: 2026-11-30T19:21:01+00:00
 
 ## Works
-- Merged into main: slices 1-6 (slice 6 as 4d2b4cf), optional groups and preview. Release v2.0.0b1 = fc51e7e (on a38a649).
-- **Ready to merge: v2/app at 1d2412f** (5 commits; slice 6 is already merged as 4d2b4cf): grammar test checks robot verbs for real,
-  GRAMMAR has the robot CLI's flags, `tacit run`, slice 7 (degraded mode fast). See handoff.md.
-- Real: `tacit run` end to end on the CPU, test-id 50/50 [92.9, 100]; degraded processing of a 38 s clip 22 s (was 238 s).
-- Tests: backend 170 + 1 skipped, contract 46, sim 106 + 6 skipped.
+- Merged into main: slices 1-7, tacit run (37c3ff6). Release v2.0.0b1 = bde41724264e4cb08714a13b7c14a7419c35d730.
+- **Ready to merge: v2/app at 9cec6e7** (11 commits on 37c3ff6): deploy --port (DECISIONS 28); qa's fixes (evidence
+  cites the job log line, traceback to a side file, multi-line log text split, tacit logs on stdout, ONNX+MCAP in the
+  robot extra); backend reads URLs/chips/ports from the active recipe; stage and step chip labels from the recipe;
+  README/OVERVIEW quick start; API.md CONTRACT 4 section. See handoff.md.
+- **Ready if DECISIONS 27 passes: v2/app-layout27 at 593434d** (one commit on v2/app: GR00T chip 0, vision chip 3,
+  regenerated contract files). After it merges: release again.
+- Tests: backend 174, contract 46, sim 118 + 4 skipped.
 
 ## Next
-- After merge: deploy/release.sh --force and send the sha.
-- Slice 8 on the real box when the lead gives a window (tacit up/down reuse, a cold restart of one group); slice 9
-  docs (README/OVERVIEW quick start: tt launch tacit; tacit up for development).
+- On request: apply the layout, re-release. Then slice 8 on the real box when a window is granted, or qa's Done-3
+  writer quality findings if the lead assigns them.
 
 ## Blockers
 None.
 
 ## For the lead
-- CONTRACT 2b wording: `expert` stays an object {id, name, title}; PATCH takes a name string.
-- The stuck tt-smi from 18:26 is gone (18:38).
+- Merge v2/app first, then v2/app-layout27 if the placement test passes (it only changes the recipe, contract files
+  and overview: the backend follows the recipe since 4865ba1/fc3cb3e).
+- qa's Done-3 content findings are not done; I can take them.
 
 ## Needs the user
 - Pushing the v2.0.0b1 tag (later, when the release is final).

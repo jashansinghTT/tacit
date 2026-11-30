@@ -96,7 +96,7 @@ GRAMMAR = {
     "eval": {"args": ["target"], "flags": {"skill_id": "skill", "splits": "split", "episodes": "episodes", "baseline": "baseline",
                                            "workers": "workers", "preset": "preset"}},
     "export": {"args": ["source"], "flags": {"format": "format"}},
-    "deploy": {"args": ["run_id"], "flags": {"soak": "soak"}},
+    "deploy": {"args": ["run_id"], "flags": {"soak": "soak", "port": "port"}},
 }
 _VALUE = {"split": lambda v: [str(x).replace("_", "-") for x in (v if isinstance(v, (list, tuple)) else str(v).split(","))]}
 

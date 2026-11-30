@@ -1,41 +1,47 @@
-# Handoff: app, tacit run, robot grammar, slice 7 (degraded mode fast)
+# Handoff: app, qa fixes, docs, a recipe-driven backend (ready for DECISIONS 27)
 
-Slice 6 is already on main (4d2b4cf); this review is the 5 commits after it.
-
-Branch `v2/app` at `1d2412f` on main `2f14349` (robot M1 merged in; API.md conflict resolved by keeping both v2 sections).
+Branch `v2/app` at `9cec6e7`, 11 commits on main `37c3ff6`:
 
 ```
-1d2412f Leave the task-init hint out of tacit run
-c431dda Skip a model that refused a connection instead of retrying every frame
-202a9d7 Add tacit run: from a video to an evaluated policy in one command
-87ad4ed Render the robot verbs' real flags in step previews
-907cd5f Check the robot verbs in the grammar test for real
+9cec6e7 Read the vision group's chip from the recipe in the vision build test
+48c2cd9 Read GR00T's and vision's chips from the recipe in the box tests
+fc3cb3e Name each model's chip from the recipe in stages and step texts
+0faf3f6 Let the recipe test hold for any layout of the default recipe
+4865ba1 Take model URLs, chips and ports from the active recipe
+f3d5b34 Document the tacit command line and the failure card's cited log line
+f8bb072 Rewrite the quick start for tt launch tacit and the tacit command
+f7a0729 Add ONNX and MCAP to the robot extra
+3cc48d1 Print tacit logs on stdout so it can be redirected
+f8255f5 Cite the job's own log line as a failure's evidence; keep tracebacks aside
+24c5c22 Render deploy --port in step previews
 ```
+
+Plus, **not on v2/app**: `v2/app-layout27` at `593434d` = v2/app + one commit "Put GR00T on chip 0 and vision on
+chip 3 in the default recipe" (default.toml, regenerated tests/contract/*.json, contract test expectations, overview
+box layout). Merge it after v2/app if the placement test passes (or tell me and I merge it, test, and release).
 
 ## What it gives
-- **Slice 6 (CONTRACT 2b), already merged as 4d2b4cf:** expert and trainee as free-text names (person rows `x_<slug>`; `expert` stays `{id, name, title}`,
-  PATCH takes a name); consent `{motion_data, video, by, at}` + v1 keys mirrored, none until given;
-  `tacit.people.require_consent(skill)` → 409 `consent_required` (for robot's human-motion exports); lesson `trainee`;
-  `/api/box` `host_load`, `devices` (sysfs/hwmon only), per chip `served_by`, `serve_command`, `recipe_group`, `optional`.
-  CLI `skill ingest --expert/--consent`, `skill consent <skill> [--by] [--revoke]`.
-- **Robot verbs checked for real** in tests/contract/test_grammar.py (xfail dropped); **GRAMMAR** names the robot CLI's
-  real flags (task check --episodes; dataset build --workers/--seed/--source; train --policy/--device/--batch/--lr/...;
-  eval --workers/--preset), so previews render them instead of listing them as unrendered.
-- **`tacit run <video|skill> [--preset realistic|quick] [--title/--expert/--consent]`**: skill → task check → dataset →
-  train → eval vs scripted, each stage's own command printed, its job followed; stops with a card when the scripted
-  expert fails the task check. CONTRACT 4's NOT_YET is now empty.
-- **Slice 7:** a model that refused a connection is skipped for 15 s (`TACIT_MODEL_DOWN_S`) instead of retried every
-  frame; busy (read timeout) or erroring models are not skipped; a success or healthy check clears it.
+- **DECISIONS 28:** deploy --port in commands.GRAMMAR (the other robot flags landed in 87ad4ed).
+- **qa's findings:** a failure card's evidence cites the job's own log line (`log line 14: ModelUnavailable: …`,
+  `log_line`), the traceback goes to `data/jobs/<id>.traceback.txt` (`traceback_path`) and the app's log, not the job
+  log (so the CLI no longer prints it before the card); multi-line text becomes several log lines; `tacit logs` writes
+  the log to stdout (`> file` works, --follow too); the root `robot` extra gains onnx, onnxruntime, mcap,
+  mcap-ros2-support (deploy and MCAP export from an installed Tacit; sim in the root env 118 passed, was 106).
+- **Recipe-driven backend:** model URLs, chips, ports, the LLM model id, co-host status ports and the app bind come
+  from the active recipe (run/state.json, else default; cached, ~30 us), not deploy/stack.yaml; stage labels
+  (`HaMeR@0`…), the skill step's text and runs_on, and the music intro's chip come from it too. So a layout change is
+  a recipe change only; tests read chips from the recipe.
+- **Docs:** README and OVERVIEW quick start (tt launch tacit / tt tacit …, and tacit setup / vision build / up /
+  status / down from a checkout, TACIT_HOME, optional GR00T, the dev loop); docs/API.md gains the CONTRACT 4 section
+  (verbs, app lookup, stdout/stderr, exit codes) and the card's log_line/traceback_path.
+- **Release** on 37c3ff6 sent earlier: v2.0.0b1 = bde41724264e4cb08714a13b7c14a7419c35d730.
 
 ## Gate evidence
-- backend **170 passed, 1 skipped**; tests/contract **46 passed**; sim **106 passed, 6 skipped** (worktree .venv).
-- Real `tacit run sk_440d1459 --preset quick` (CPU only, no model calls): every stage, test-id 50/50 (95% CI 92.9-100.0)
-  paired with scripted; evidence/app/run-and-degraded.md.
-- Degraded: the 38.2 s clip with every model unreachable processes in **22 s** (perceive 12.0 s), v1 took 238 s; the
-  unit test shows 40 frames → 1 call per vision model (40 with the breaker off).
-- Slice 6 live: evidence/app/slice6-box-people.md.
+- backend **174 passed**; tests/contract **46 passed**; sim **118 passed, 4 skipped** (worktree .venv with .[robot]).
+- On v2/app-layout27: backend 174, contract 46 (with the layout's expectations and regenerated JSON).
 
-## Notes
-- The tt-smi I left stuck at 18:26 is gone (18:38).
-- CONTRACT 2b wording: `expert` stays an object; PATCH takes a string.
-- After merge: re-run deploy/release.sh --force (I can do it when resumed) so cli's pin carries run, setup verbs and slice 6.
+## Not done (for the lead)
+- qa's Done-3 content findings (repeated identical whys, the title not steering the writer, detector vocabulary
+  "item"/"cup") are writer/perception quality work in backend/pipeline; I can take them next if you want.
+- README intro and OVERVIEW's "What it does" still describe the Skill Exchange (cut in v2); product wording is
+  yours or ui's to decide.

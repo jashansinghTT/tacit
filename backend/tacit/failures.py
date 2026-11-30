@@ -38,11 +38,15 @@ def _first_line(text: str, limit: int = 240) -> str:
     return line[:limit]
 
 
-def _evidence(exc: BaseException) -> str:
+def _evidence(exc: BaseException, log_line: int | None = None) -> str:
+    """One line of evidence: the error as the job's log has it, with that line's number. Without a log line
+    (a classification outside a job), the code location instead."""
+    msg = f"{type(exc).__name__}: {_first_line(str(exc)) or type(exc).__name__}"
+    if log_line is not None:
+        return f"log line {log_line}: {msg}"
     tb = traceback.extract_tb(exc.__traceback__) if exc.__traceback__ else []
     where = f"{tb[-1].filename.rsplit('/', 1)[-1]}:{tb[-1].lineno} in {tb[-1].name}" if tb else ""
-    msg = _first_line(str(exc)) or type(exc).__name__
-    return f"{type(exc).__name__}: {msg}" + (f" ({where})" if where else "")
+    return msg + (f" ({where})" if where else "")
 
 
 def _stage_label(job: Any) -> str:
@@ -94,8 +98,9 @@ def _injected(exc: BaseException, job: Any) -> dict:
             "actions": [action("Restart the app without TACIT_FAULT", "command", "unset TACIT_FAULT")]}
 
 
-def classify(exc: BaseException, job: Any = None, log_path: str | None = None) -> dict:
-    """The failure card for `exc`, raised while `job` ran."""
+def classify(exc: BaseException, job: Any = None, log_path: str | None = None, *, log_line: int | None = None,
+             traceback_path: str | None = None) -> dict:
+    """The failure card for `exc`, raised while `job` ran (its error is line `log_line` of the job's log)."""
     from .models.base import ModelUnavailable
     found: dict | None = None
     builtin = [(ModelUnavailable, _model_unavailable), (FileNotFoundError, _missing_file)]
@@ -110,7 +115,9 @@ def classify(exc: BaseException, job: Any = None, log_path: str | None = None) -
         found = _sim_unavailable(exc, job)
     found = found or {"cause": _first_line(str(exc)) or f"{type(exc).__name__} in {_stage_label(job) or 'the job'}",
                       "detail": str(exc) if len(str(exc)) > 240 or "\n" in str(exc) else ""}
-    return card(job, log_path=log_path, evidence=_evidence(exc), **found)
+    out = card(job, log_path=log_path, evidence=_evidence(exc, log_line), **found)
+    out.update(log_line=log_line, traceback_path=traceback_path)
+    return out
 
 
 def card(job: Any = None, *, cause: str, detail: str = "", evidence: str = "", consequence: str | None = None,

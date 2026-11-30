@@ -1,0 +1,50 @@
+== H6 cold, Tacit tacit 2.0.0b1 (bde4172), tt tt 1.3.0b1 integration b153d84
+tt-flash/installer/tt-smi alive: 0
+$ tt launch tacit --dry-run   (19:27:06Z)
+                                                 tt launch tacit — would connect                                                 
+┌──────────────────┬────────────────────────────────────────────────────────────────────────────────────────────────────────────┐
+│ model            │ openai/gpt-oss-20b                                                                                         │
+│ endpoint         │ http://127.0.0.1:21020/v1                                                                                  │
+│ tool-call parser │ —                                                                                                          │
+│ serve            │ tacit up serves the models                                                                                 │
+│ recipe           │ /home/jashan/.local/share/tenstorrent/tools/tacit/lib/python3.12/site-packages/tacit/_recipes/default.toml │
+│ open             │ http://127.0.0.1:8710                                                                                      │
+│ TACIT_HOME       │ /home/jashan/.tacit                                                                                        │
+│ TACIT_FRONTEND   │ tt                                                                                                         │
+│ PYTHONUNBUFFERED │ 1                                                                                                          │
+│ HF_HOME          │ /home/jashan/.cache/huggingface                                                                            │
+│ TACIT_TT_MODEL   │ /home/jashan/.local/share/tacit-v2/tt-model-4986b0f/bin/tt-model                                           │
+└──────────────────┴────────────────────────────────────────────────────────────────────────────────────────────────────────────┘
+
+commands:
+/home/jashan/.local/share/tenstorrent/bin/tacit up --recipe 
+/home/jashan/.local/share/tenstorrent/tools/tacit/lib/python3.12/site-packages/tacit/_recipes/default.toml
+$ tt model stop /home/jashan/tacit/build/cohost-vision/tt_kernel_manifest.json
+✓ stopping tt-model-cohost-vision-p150  clean shutdown  2.8s
+ +3s
+$ tt model stop jashansinghTT/cohost-speech-blackhole
+✓ stopping tt-model-cohost-speech-blackhole-p150  clean shutdown  4.0s
+ +5s
+$ tt model stop jashansinghTT/gpt-oss-20b-blackhole-fast
+✓ stopping tt-model-gpt-oss-20b-blackhole-fast-p150  clean shutdown  828ms
+ +1s
+containers left:
+ none
+
+$ tt launch tacit -y   (19:27:22Z, cold: no group running)
+ ✓ recipe default · 4 groups  vision absent, speech absent, llm absent, gr00t absent
+ ✓ tt-model with the co-host runtime  ~/.local/share/tacit-v2/tt-model-4986b0f/bin/tt-model
+ ✓ tt-model with the co-host runtime  ~/.local/share/tacit-v2/tt-model-4986b0f/bin/tt-model
+ ✓ changh95/vggt-1b-p150@5904b641  image present
+ ✓ changh95/hamer-p150@843986ed  image present
+ ✓ changh95/gaze-lle-p150@d833eaf3  image present
+ ✓ changh95/rf-detr-p150@4d1ac7a8  image present
+ ✓ co-host image and manifest  tt-model/cohost-vision:003ea810f61d  0.9s
+ ✓ serve vision, speech, llm, gr00t  detached; waiting for readiness  0.9s
+ ✓ vision  chip 0  ready  36.8s
+ ✓ speech  chip 1  ready  2m 40s
+ ✓ llm     chip 2  ready  4m 17s
+ ○ gr00t   chip 3  booting (optional; the app does not wait for it)
+ ✓ app  http://127.0.0.1:8710  5.2s
+Tacit is running: http://127.0.0.1:8710
+exit=0 after 266s (19:31:48Z)

@@ -85,3 +85,27 @@ Merged 1d2412f as 37c3ff6 (contract 46, backend 170 +1 in your worktree and on m
 ## 2026-11-30T18:58:19+00:00 from lead
 
 Priority content work from qa's Done-3 review (evidence/qa/reviews/content-done3.md, real samples on the real models): (1) repeated actions become N identical steps with one copied why (vase: 'Insert First..Fifth Flower', same why): merge consecutive same actions into one step with a count, or have the writer say what differs; never copy one why onto several steps; (2) the title does not steer the writer ('Check candle jars' became 'move and align cups'; no check criteria): pass the title as the task goal and ask for the checks when it says check/inspect; (3) object names stay at the detector's vocabulary (flowers 'item', jars 'cup', program 'pick part'): let the writer name objects from title and context for steps, SOP and program, keeping the detector label in the data. qa's acceptance now requires distinct titles and whys. Also from qa: 'tacit logs' prints the log to stderr (it is the command's output: stdout), and a failed stage prints a Python traceback before the failure card (card only on the terminal; traceback to the log file). And deploy fails when installed: the root 'robot' extra lacks onnx/onnxruntime (and mcap, mcap-ros2-support): add them. Order: the GR00T layout change if cli's test asks for it, then these, then a release on the then-current main (it will carry ui slice 2, 93ffeeb).
+
+## 2026-11-30T19:08:33+00:00 from lead
+
+New contract item (DECISIONS 29, CONTRACT 2): POST /api/skills/{id}/run {preset: quick|realistic, from: step|null} -> {job_id}: one 'run' job that runs the remaining stages in order as child jobs (the same stages tacit run runs), stages and log list them, cli = 'tt tacit run <skill> --preset P'; tacit run becomes a client that starts it and follows it; the skill step of /api/skills/{id}/pipeline gains run_all {command, argv, run}. Priority order for you: (1) the GR00T layout change if cli's test asks for it, (2) qa's content fixes, (3) this, (4) API.md. One release after (1) or after (2)+(3), whichever comes first.
+
+## 2026-11-30T19:11:28+00:00 from lead
+
+Heads-up on your WIP 'layout 27' commit: GR00T on chip 0 hangs at the same step as on chip 3, so the layout change is very likely not needed (cli confirms at ~19:20). Keep it off main unless I say so; carry on with qa's content fixes (priority), then DECISIONS 29 (POST /api/skills/{id}/run).
+
+## 2026-11-30T19:13:50+00:00 from lead
+
+Two more GRAMMAR gaps from robot (DECISIONS 28): deploy --port (param port) and train --dagger, --dagger-episodes, --dagger-steps (params dagger, dagger_episodes, dagger_steps, new in robot M2). Add them so robot can drop its fallback render; the grammar test should cover them once robot's verbs on main have the flags (xfail until robot M2 merges).
+
+## 2026-11-30T19:21:38+00:00 from lead
+
+Merged 9cec6e7 as b39e93c: contract 46, backend 174, sim 118+4 in your worktree; on main contract 46, backend 173 (+1), sim 106 (+6, root env without extras). Recipe-driven endpoints are a good change. Hold v2/app-layout27 (593434d): GR00T on chip 0 hangs at the same step as on chip 3, so the layout stays unless cli reports otherwise. Set you to running. Next, in order: qa's content fixes (priority: no copied whys, title steers the writer, objects named from context), then train --dagger/--dagger-episodes/--dagger-steps in GRAMMAR, then DECISIONS 29 (POST /api/skills/{id}/run). Release after the content fixes.
+
+## 2026-11-30T19:24:53+00:00 from lead
+
+DECISIONS 31: GR00T hangs on chip 0 too; the default layout stays. Drop v2/app-layout27 (delete the branch). Continue: content fixes, then DECISIONS 29.
+
+## 2026-11-30T19:32:51+00:00 from lead
+
+One more small preview key (DECISIONS 32, CONTRACT 2): POST /api/pipeline/preview with key 'ingest', skill_id null, params {source: upload|sample|live, video, sample_id, title, expert, consent} -> render('skill ingest', video, title=, expert=, consent=) (a sample renders the path tacit setup stored it at); source live -> command null plus note 'live capture runs in the browser; the CLI ingests a recorded file'. Queue it after the content fixes, with DECISIONS 29.

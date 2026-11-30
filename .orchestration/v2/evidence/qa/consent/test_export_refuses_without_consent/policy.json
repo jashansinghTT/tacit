@@ -1,0 +1,16 @@
+{
+  "request": {
+    "source": "tr_dc5a103b",
+    "format": "onnx"
+  },
+  "status": 501,
+  "body": {
+    "error": {
+      "code": "unsupported",
+      "message": "--format onnx needs the onnx package, which is not installed here",
+      "detail": {
+        "next_step": "install Tacit's robot extra, or export lerobot (v3.0), lerobot-v21 or npz"
+      }
+    }
+  }
+}

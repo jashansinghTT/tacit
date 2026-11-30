@@ -2,7 +2,7 @@
 
 `tt` is the integration build (`jashan/tacit-integration`: PR B, which contains #129, plus A and C) installed in
 `~/.local/share/tacit-v2/bin`, with the Phase A tt-model (`TT_TOOL_BIN_TT_MODEL`, env.sh). Tacit is installed through
-tt from the local repo at the local release tag (DECISIONS 15):
+tt from the local repo at the local release tag (DECISIONS 15); the H-steps from H6 on run on Tacit **bde4172** (H5 ran on 04c9a97):
 `TT_MANIFEST_PATH=~/.local/share/tacit-v2/supplement-local.toml`, written by
 `~/.local/share/tacit-v2/scripts/local-supplement.sh` with `repo = "file:///home/jashan/tacit"` and
 `golden_version = <v2.0.0b1 commit>`.
@@ -19,11 +19,11 @@ while a `tt-flash` or tt-installer without a pending SIGKILL is alive; tt-cli's 
 | H3 | `tt tacit status --json` | nothing | **pass** | Before install: `installed: false`, chips 0-3 held (the stack is up), nothing installed. After H5: Tacit's own status merged. Vision, speech (found by container name despite r3's label) and llm `ready`, gr00t `booting`, app not running (hw/H3.txt) |
 | H4 | `tt launch tacit --dry-run` (Tacit not installed) | nothing | **pass** | "tacit is not installed yet; `tt launch tacit` installs it, then picks a recipe."; exit 0; no `~/.local/share/tenstorrent/tools/tacit` (hw/H4.txt) |
 | H5 | `tt launch tacit --list-recipes` (installs Tacit) | nothing on chips; the install only | **pass** 18:21Z | Installed `tacit 2.0.0b1 (04c9a97)` from `git+file:///home/jashan/tacit` in 11 s (71 packages, warm uv cache), 1.8 GB, torch `2.14.1+cpu` (no CUDA). The table shows the default recipe; nothing started (hw/H5.txt) |
-| H6 | cold `tt launch tacit` | chips 0-3 free (stack down) | pending window | |
-| H7 | `tt model ps` | nothing | partly done in step 1: bringup.md | |
-| H8 | member health + status ports | nothing | done in step 1: bringup.md | |
+| H6 | cold `tt launch tacit` | chips 0-3 free (stack down) | **pass** 19:27-19:31Z | Tacit bde4172 installed through tt. Vision, speech and llm stopped cleanly through tt (3 s, 5 s, 1 s); no container left. `tt launch tacit -y`: `tacit up` found the pinned vision member images, reused the cohost image (`003ea810f61d`) with its own manifest, and served 4 groups detached. **vision chip 0 ready 36.8 s · speech chip 1 2 m 40 s · llm chip 2 4 m 17 s · gr00t chip 3 `booting (optional; the app does not wait for it)` · app :8710 5.2 s · total 4 m 26 s**, exit 0 (warm kernel caches; first-ever cold boots were 626/917/724 s in step 1). Cosmetic: the `tt-model with the co-host runtime` row prints twice (Tacit). (hw/H6.txt) |
+| H7 | `tt model ps` | nothing | **pass** 19:32Z | 4 rows, devices 0,1,2,3; vision, speech (named `jashansinghTT/cohost-speech-blackhole`) and llm `healthy`; gr00t `starting` (true: it is hung, see bringup.md) (hw/H7-H8.txt) |
+| H8 | member health + status ports | nothing | **pass** 19:32Z | hamer/gaze/rfdetr/vggt/whisper `/health` 200 (S2 Pro and Music 3 have no `/health` route; the status port says ready); `:21004/` and `:21013/` every member ready; `:21020/v1/models` gpt-oss-20b; `:8710/api/health` `home: ~/.tacit` (hw/H7-H8.txt) |
 | H9 | the UI over `ssh -L` (qa card) | app up | qa | |
-| H10 | `tt launch tacit` again: "already running" within 5 s, containers' StartedAt unchanged | stack up | pending | |
+| H10 | `tt launch tacit` again: "already running" within 5 s, containers' StartedAt unchanged | stack up | **pass** 19:32Z | `Tacit is already running at http://127.0.0.1:8710 (optional: gr00t booting).` in **0.61 s**, exit 0; all four containers' `StartedAt` unchanged (hw/H10.txt) |
 | H11 | `tt tacit skill ingest`, `dataset build`, `train`, `eval`, `export` | app up | pending | |
 | H12 | `tt launch stop tacit --keep-models` | app up | pending window | |
 | H13 | stop speech, `tt launch tacit -y` restarts only speech | chip 1 | pending window | |

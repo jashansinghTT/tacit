@@ -208,3 +208,36 @@ old entry (supersede it with a new one instead).
     exist on the robot verbs already. Why: an edited value that the command does not show breaks "the command
     shown is the command run" (DECISIONS 10); today such a value lands in `unrendered` and the job falls back
     to another render. CONTRACT 4 notes that verbs take more than the main options it lists.
+
+29. **"Run remaining steps" in the UI and `tacit run` are one server-side job.** The app adds
+    `POST /api/skills/{id}/run` (CONTRACT 2), which creates a `run` job that runs the remaining stages in
+    order as child jobs, with `cli` = `tt tacit run <skill> --preset P`; `tacit run` becomes a client that starts
+    it and follows it; the skill step carries `run_all` with that command and the call. Why: the `ui` card
+    proposed showing `tt tacit run` on a button that would run the steps one by one from the browser; then the
+    command shown and what runs could drift (stages, presets, order). One job means one implementation, one
+    log in both the UI and the CLI, and a Runs entry for the whole chain. Proposed by `ui`, shaped by the lead.
+
+30. **The consent gate covers every export of a skill's data, not only raw human motion.** Exporting the
+    skill, any of its datasets (scripted, human or mixed) or any policy trained from them needs the expert's
+    `motion_data` consent, re-checked when the export job starts; anything with video also needs `video`
+    consent. Work that stays on the box (training, evaluation, deploy) needs none. Why: every dataset and
+    policy is derived from the expert's demonstration (the program, objects and order come from it), one rule
+    is easy for a plant to explain and audit, and withdrawing consent then reliably stops anything about that
+    person's work from leaving the box. This is what the `robot` card built (144c439); the `qa` card had
+    scoped its check to raw human motion and now tests this rule.
+
+31. **Outcome of DECISIONS 27: GR00T's current bundle hangs on this box on any chip; the layout stays.**
+    Three boots on two chips (3, then 0) on different boards all stopped at the same step (right after
+    `convert Qwen3VlVisionModel: done`) and spun without syscalls for 20 minutes, so it is neither tt-model
+    #181 nor the chip. Vision served on chip 3 (ready in 75 s) and back on chip 0 (35 s), so the layout could
+    move but has no reason to: the default recipe stays (vision 0, speech 1, llm 2, GR00T 3), GR00T stays
+    optional (DECISIONS 22) and down, chip 3 is free, and the `app` card's layout branch is dropped. Why: the
+    evidence points at the bundle (revision b721b26, image built 2026-11-13, after v1 ran GR00T here); fixing a
+    third party's bundle is outside the team's scope. The user is told, with the evidence, and one pinned try of
+    a pre-2026-11-13 revision is made if the Hub has one. Evidence: `evidence/cli/bringup.md`.
+
+32. **New skill previews its command through the same preview endpoint.** `POST /api/pipeline/preview` gains the
+    key `ingest` (no skill yet): upload and sample render `tt tacit skill ingest <video> …` with the form's title,
+    expert and consent; a live webcam capture has no CLI equivalent and says so instead of showing a made-up
+    command. Why: the brief asks New skill to show the equivalent command as the form changes, and DECISIONS 25
+    keeps every command in the backend's renderer. Proposed by `ui`.

@@ -1,0 +1,11 @@
+Uploading vase.mp4 (4.5 MB) to http://127.0.0.1:8710
+Processing sk_7ea1b33d
+▸ Decode the video: transcode for the browser, sample at 10 fps
+✓ Decode the video 2.0s: 1280x720, 44.5 s
+▸ Hands, gaze and parts (MediaPipe@cpu, HaMeR@0, Gaze-LLE@0, RF-DETR@0)
+  10 / 445 frames
+  60 / 445 frames
+  120 / 445 frames
+  170 / 445 frames
+  220 / 445 frames
+  270 / 445 frames

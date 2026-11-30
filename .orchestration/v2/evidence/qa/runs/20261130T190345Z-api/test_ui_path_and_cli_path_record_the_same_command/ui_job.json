@@ -1,0 +1,125 @@
+{
+  "id": "job_6bb47a09",
+  "kind": "task_check",
+  "skill_id": "sk_ed8808bc",
+  "status": "done",
+  "progress": 1.0,
+  "stage": "check",
+  "stages": [
+    {
+      "name": "check",
+      "label": "Scripted expert per split",
+      "status": "done",
+      "cli": null,
+      "models": [
+        "MuJoCo@cpu"
+      ],
+      "detail": "train 20/20, val 20/20, test_id 20/20",
+      "progress": 1.0,
+      "ms": 12330
+    }
+  ],
+  "error": null,
+  "result": {
+    "task_hash": "c0e8d5eb2717",
+    "splits": {
+      "train": {
+        "k": 20,
+        "n": 20,
+        "rate": 1.0,
+        "ci": [
+          0.838875,
+          1.0
+        ]
+      },
+      "val": {
+        "k": 20,
+        "n": 20,
+        "rate": 1.0,
+        "ci": [
+          0.838875,
+          1.0
+        ]
+      },
+      "test_id": {
+        "k": 20,
+        "n": 20,
+        "rate": 1.0,
+        "ci": [
+          0.838875,
+          1.0
+        ]
+      }
+    },
+    "ok": true,
+    "reason": null,
+    "seconds": 12.33
+  },
+  "cli": "tt tacit task check sk_ed8808bc",
+  "argv": [
+    "tt",
+    "tacit",
+    "task",
+    "check",
+    "sk_ed8808bc"
+  ],
+  "log_tail": [
+    {
+      "n": 1,
+      "t": 1796065438.292,
+      "level": "info",
+      "text": "▸ Scripted expert per split (MuJoCo@cpu): scripted expert, 20 episodes per split"
+    },
+    {
+      "n": 2,
+      "t": 1796065440.283,
+      "level": "info",
+      "text": "  1/60 episodes"
+    },
+    {
+      "n": 3,
+      "t": 1796065442.324,
+      "level": "info",
+      "text": "  15/60 episodes"
+    },
+    {
+      "n": 4,
+      "t": 1796065444.639,
+      "level": "info",
+      "text": "  29/60 episodes"
+    },
+    {
+      "n": 5,
+      "t": 1796065447.056,
+      "level": "info",
+      "text": "  44/60 episodes"
+    },
+    {
+      "n": 6,
+      "t": 1796065449.2,
+      "level": "info",
+      "text": "  57/60 episodes"
+    },
+    {
+      "n": 7,
+      "t": 1796065449.68,
+      "level": "info",
+      "text": "  60/60 episodes"
+    },
+    {
+      "n": 8,
+      "t": 1796065450.622,
+      "level": "info",
+      "text": "✓ Scripted expert per split 12.3s: train 20/20, val 20/20, test_id 20/20"
+    },
+    {
+      "n": 9,
+      "t": 1796065450.628,
+      "level": "info",
+      "text": "Done"
+    }
+  ],
+  "created_at": "2026-11-30T19:03:58Z",
+  "started_at": "2026-11-30T19:03:58Z",
+  "finished_at": "2026-11-30T19:04:10Z"
+}

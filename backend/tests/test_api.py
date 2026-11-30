@@ -123,7 +123,7 @@ def test_full_flow_process_list_license_pack(api):
     assert sk["steps"] and sk["steps"][0]["keyframe"].startswith("/media/")
     assert sk["verification"]["status"] == "verified"
     assert sk["robot"]["program"][0] == {"op": "pick", "object": "cup"}
-    assert any(m["model"] == "VGGT-1B" and m["chip"] == 0 for m in sk["models_used"])
+    assert any(m["model"] == "VGGT-1B" and m["chip"] == config.endpoints()["vggt"].chip for m in sk["models_used"])
     assert "raw_path" not in sk["source"]
     assert api.get(f"/api/skills/{sid}/twin").status_code == 200
     pc = api.get(f"/api/skills/{sid}/pointcloud")

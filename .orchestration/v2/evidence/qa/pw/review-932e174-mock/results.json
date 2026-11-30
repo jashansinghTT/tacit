@@ -143,7 +143,7 @@
       "specs": [
         {
           "title": "shell states for the review: drawer, box menu, Settings, collapsed rail",
-          "ok": false,
+          "ok": true,
           "tags": [],
           "tests": [
             {
@@ -156,50 +156,18 @@
                 {
                   "workerIndex": 0,
                   "parallelIndex": 0,
-                  "status": "timedOut",
-                  "duration": 60260,
-                  "error": {
-                    "message": "\u001b[31mTest timeout of 60000ms exceeded.\u001b[39m",
-                    "stack": "\u001b[31mTest timeout of 60000ms exceeded.\u001b[39m"
-                  },
-                  "errors": [
-                    {
-                      "message": "\u001b[31mTest timeout of 60000ms exceeded.\u001b[39m"
-                    },
-                    {
-                      "location": {
-                        "file": "/home/jashan/tacit-wt/v2-qa/web/e2e/v2/lib.ts",
-                        "column": 14,
-                        "line": 116
-                      },
-                      "message": "Error: page.evaluate: Test timeout of 60000ms exceeded.\n\n   at lib.ts:116\n\n  114 | /** Wait for every running animation and transition on the page to finish (fades, sheets, menus). */\n  115 | export async function settle(page: Page) {\n> 116 |   await page.evaluate(() => Promise.all(document.getAnimations().map((a) => a.finished.catch(() => undefined))))\n      |              ^\n  117 | }\n  118 |\n  119 | /** Full-page screenshot into the run's evidence folder: shots/<theme>/<name>-<width>.png. */\n    at settle (/home/jashan/tacit-wt/v2-qa/web/e2e/v2/lib.ts:116:14)\n    at shot (/home/jashan/tacit-wt/v2-qa/web/e2e/v2/lib.ts:124:9)\n    at /home/jashan/tacit-wt/v2-qa/web/e2e/v2/shell.qa.ts:110:9"
-                    }
-                  ],
+                  "status": "passed",
+                  "duration": 2986,
+                  "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-11-30T18:57:20.272Z",
+                  "startTime": "2026-11-30T18:58:32.175Z",
                   "annotations": [],
-                  "attachments": [
-                    {
-                      "name": "screenshot",
-                      "contentType": "image/png",
-                      "path": "/home/jashan/tacit/.orchestration/v2/evidence/qa/pw/review-932e174-mock/test-results/shell.qa.ts-shell-states-f-01ac5-enu-Settings-collapsed-rail-light/test-failed-1.png"
-                    },
-                    {
-                      "name": "error-context",
-                      "contentType": "text/markdown",
-                      "path": "/home/jashan/tacit/.orchestration/v2/evidence/qa/pw/review-932e174-mock/test-results/shell.qa.ts-shell-states-f-01ac5-enu-Settings-collapsed-rail-light/error-context.md"
-                    },
-                    {
-                      "name": "trace",
-                      "contentType": "application/zip",
-                      "path": "/home/jashan/tacit/.orchestration/v2/evidence/qa/pw/review-932e174-mock/test-results/shell.qa.ts-shell-states-f-01ac5-enu-Settings-collapsed-rail-light/trace.zip"
-                    }
-                  ]
+                  "attachments": []
                 }
               ],
-              "status": "unexpected"
+              "status": "expected"
             }
           ],
           "id": "45a9d8ff57fb8348688c-535ffbfca8307b79e465",
@@ -212,11 +180,11 @@
   ],
   "errors": [],
   "stats": {
-    "startTime": "2026-11-30T18:57:18.835Z",
-    "duration": 62017.426,
-    "expected": 0,
+    "startTime": "2026-11-30T18:58:30.847Z",
+    "duration": 4458.874,
+    "expected": 1,
     "skipped": 0,
-    "unexpected": 1,
+    "unexpected": 0,
     "flaky": 0
   }
 }

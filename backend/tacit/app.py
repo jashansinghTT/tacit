@@ -15,7 +15,7 @@ from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 from . import commands, jobs, people, reflex, seed, steps
 from .box import box_status
-from .config import HOME, MEDIA, SAMPLES, VERSION, WEB_DIST, WEB_PUBLIC, ensure_dirs, recipe_name
+from .config import HOME, MEDIA, SAMPLES, VERSION, WEB_DIST, WEB_PUBLIC, endpoints, ensure_dirs, model_label, recipe_name
 from .db import LessonProgress, SkillRow, User, init_db, select, session
 from .exchange import market
 from .learn import audit, i18n, practice
@@ -223,7 +223,7 @@ async def music_intro():
     p = MEDIA / "music" / "lesson-intro.wav"
     if not p.exists():
         return err(404, "not_found", "no intro music yet")
-    return {"audio": media_url(p), "duration": 8.0, "model": "MiniMax Music 3", "chip": 1,
+    return {"audio": media_url(p), "duration": 8.0, "model": "MiniMax Music 3", "chip": endpoints()["music"].chip,
             "credit": "Music generated with MiniMax-Music3"}
 
 
@@ -443,7 +443,7 @@ async def skills_verify(skill_id: str):
 
     async def go(job: jobs.Job):
         from .db import now
-        job.start_stage("verify", models=["VGGT-1B@0"])
+        job.start_stage("verify", models=[model_label("vggt")])
         src = source_video(skill_id)
         dur = (sk.get("source") or {}).get("duration") or 10.0
         times = geometry.pick_times(dur, 4)

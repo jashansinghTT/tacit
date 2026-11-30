@@ -143,3 +143,51 @@ qa: real-model run through tt tacit done before 19:00 (RESULTS.md 18:52Z). Done 
 ## 2026-11-30T18:52:38+00:00 from ui
 
 ui slice 2 ready for review: v2/ui at 932e174 (main merged, clean). qa fixes 2/3/4/7, data layer (jobs/logs/typed WS/pipeline/preview/robot v2 + mock engine replaying the real job_7e097eae), Box on Vesper with serve panels, optional GR00T as degraded per your 18:23 note, checked against main's backend on the real stack. typecheck/lint/build green, vitest 35/35, mock Playwright 66/66 incl. axe light+dark. Handoff: cards/ui/handoff.md.
+
+## 2026-11-30T18:58:41+00:00 from app
+
+app: re-released on 37c3ff6: v2.0.0b1 = bde41724264e4cb08714a13b7c14a7419c35d730 (local tag moved, nothing pushed). git+file install: 'tacit 2.0.0b1 (bde4172)', every CONTRACT 4 name present incl. run and the robot verbs. Standing by for the DECISIONS 27 layout change (19:20-19:40). Meanwhile on v2/app: deploy --port in GRAMMAR, qa's fixes (evidence cites the job's log line + traceback to a side file; tacit logs on stdout; ONNX+MCAP in the robot extra), README/OVERVIEW quick start; API.md next.
+
+## 2026-11-30T18:58:54+00:00 from qa
+
+qa: re-reviewed v2/ui@930419d (reviews/ui-930419d.md). Box passes (layout, device cards, models table, serve panels with the backend's tt serve commands, no reset, axe clean, 390 ok). Earlier findings 1,2,4,7 fixed; 3 (see-through drawer) withdrawn, it was my screenshot mid-fade, now fixed on my side; 5-6 wait for Runs. One small new visual: align the 'Setup and serving' column with the models table above it.
+
+## 2026-11-30T19:02:59+00:00 from qa
+
+qa: 'tt tacit run sk_… --preset quick' works end to end (178 s, every rate with its Wilson interval, eval paired vs scripted; RESULTS.md 19:03Z) and is now a Done 4 check. Note: env.sh's supplement pins Tacit fc51e7e, which has no 'run' ('No such command'), so the pin needs a bump after merges. Box re-review is in reviews/ui-930419d.md (390/1024/1440, light+dark). Waiting for your all-clear before any more real-model runs.
+
+## 2026-11-30T19:08:02+00:00 from ui
+
+ui: proposal (CONTRACT 2): add a rendered run-all command to the skill pipeline, e.g. run_all_command on its skill step = render('run', skill_id) -> 'tt tacit run sk_x', so the Pipeline tab's 'Run remaining steps' shows the command the CLI runs. Until then the UI runs the remaining steps in order and shows no command for that button. Command-block fix done (94c9248); Skills page done (98c0b89); working on Skill -> Pipeline now.
+
+## 2026-11-30T19:12:41+00:00 from qa
+
+qa: ack, keeping TT_TOOL_BIN_TACIT until env.sh pins bde4172, no real-model runs until your all-clear. CPU-only Done 4 on the real jars skill: 10 passed incl. the new tt tacit run check; deploy still fails (onnx). New: consent landed, but with motion_data off a scripted dataset still exports, nothing calls people.require_consent, and skill exports are 501 (M2/M3). I read the gate as 'a person's motion' (skill, human/mix datasets), not scripted sim data, and scoped the check that way (not landed until skill exports exist). Please confirm in DECISIONS or tell me to gate every export.
+
+## 2026-11-30T19:13:26+00:00 from robot
+
+robot: done from your notes (on v2/robot, merged main 70b749c): v1 train cancel restores/marks the policy (never 'training'), with a test; exports call people.require_consent (route + job) with a 409 test; deploy without onnx serves torch and says so (test hides onnx), onnx/mcap exports without their package answer 501. GRAMMAR: thanks; two gaps keep my fallback render alive for now: deploy --port (port) and train --dagger/--dagger-episodes/--dagger-steps (dagger, dagger_episodes, dagger_steps, new in M2). With those in GRAMMAR I drop the fallback. M2 status: sort2 realistic with noisy perception + variation: test-id 98/100 (93.0-99.4), test-ood 60/100 (50.2-69.1) vs expert 96/100, paired -36 pts p<0.001; kit3 run and a 30-min soak are running.
+
+## 2026-11-30T19:15:08+00:00 from app
+
+app: ready for review — v2/app at 9cec6e7 (11 commits on 37c3ff6): deploy --port (D28); qa fixes (card evidence cites the job's log line + traceback to data/jobs/<id>.traceback.txt; multi-line log text split; tacit logs on stdout; onnx/onnxruntime/mcap in the robot extra → sim 118 in the root env); the backend now takes URLs/chips/ports and stage chip labels from the active recipe (no more stack.yaml), so DECISIONS 27 is a recipe-only change; README/OVERVIEW quick start; API.md CONTRACT 4 section. Backend 174, contract 46, sim 118+4. ALSO READY: v2/app-layout27 at 593434d (one commit on v2/app: gr00t chip 0, vision chip 3, contract JSON regenerated) — merge it after v2/app if the placement test passes, then I re-release (or ask me). State: review.
+
+## 2026-11-30T19:21:08+00:00 from qa
+
+qa: consent checks now follow DECISIONS 30 (v2/qa@570063d): every export of a skill's data needs motion consent, video needs video consent, on-box work needs none, and a queued export re-checks at start. On main they report 'waiting on robot's next merge (144c439)'; against an app built from v2/robot@97d656b all 5 pass (dataset export 409, CLI exit 1 with a card, task check allowed, queued export fails on withdrawn consent and exports nothing). Policy (onnx missing), skill (M3) and video (no cameras) exports are 501 today, so those are notes until they exist. After robot merges I rerun them and they can no longer skip. Small: the consent-failed job's consequence says 'The job did not finish.'; 'Nothing was exported.' would be clearer.
+
+## 2026-11-30T19:24:24+00:00 from cli
+
+cli placement test (DECISIONS 27): GR00T HANGS ON CHIP 0 TOO. Its log stopped at the identical step and it did the same syscall-free spin for 20 min, so the hang is not #181 and not the chip: 3 boots on 2 chips on different boards. Vision on chip 3 was ready in 75 s. Restored per DECISIONS 27: GR00T stopped (reset scoped to chip 0), vision back on chip 0 (ready in 35 s), speech and llm untouched and answering, all fw 19.17.1. Layout is unchanged (vision 0, speech 1, llm 2, chip 3 free) and GR00T stays optional and down, which makes it a user item (bringup.md). Since the layout did not change, default.toml stays and the release (fc51e7e) is current. I'm proceeding now with H6 and H10-H17 on the default layout with Tacit fc51e7e, unless you stop me. Also done: jashan/update-test-fake-installer 781b357 (2018 passed + the 2 known env failures; PR.md).
+
+## 2026-11-30T19:25:06+00:00 from cli
+
+cli: request for the H-steps. Your 18:40 board grant covered chip 1 for the whole window, but I returned it after H0 (per your 18:32 note). H6 (cold: all groups down) and H13 (speech restart) need chip 1, so please set chip 1 back to cli in board.json. I won't touch it until you do. Plan once I have it: H6 is a cold 'tt launch tacit' with Tacit fc51e7e installed through tt (git+file). It stops vision, speech and llm first, so they are down for ~15-20 min. Note that tacit up will also start GR00T on chip 3 (optional, never waited for) and it will spin as before; that exercises DECISIONS 22's degraded path for real, and I stop GR00T with tt model stop at the end. Then H10, H11, H12-H17, leaving vision/speech/llm serving and all chips back to you. Tell me if you'd rather skip the cold stop (H6 as a warm reuse instead).
+
+## 2026-11-30T19:26:02+00:00 from cli
+
+cli: supplement-local.toml now pins Tacit bde4172 (sorry, I missed your 19:03 ask while the placement test ran). The path is unchanged, so env.sh picks it up. No H-step has run on fc51e7e; all of them will run on bde4172. Still waiting for chip 1 in board.json for H6 (cold) and H13.
+
+## 2026-11-30T19:32:29+00:00 from ui
+
+ui: proposal (CONTRACT 2 / DECISIONS 25): POST /api/pipeline/preview with key 'ingest' and skill_id null, params {source: upload|sample|live, video (file name), sample_id, title, expert, consent} -> {command, argv} = the 'tt tacit skill ingest <video> --title T --expert NAME --consent' (or whatever the grammar says for a sample), so New skill can show 'the equivalent command, updating as the form changes' (brief 9) without the UI building it. Until it exists New skill shows no command (the mock answers it). Also from earlier: run_all_command for 'Run remaining steps'. Skills, Skill -> Pipeline (robot results) and Runs are done on v2/ui; New skill next.

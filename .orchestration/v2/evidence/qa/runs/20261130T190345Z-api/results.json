@@ -1,0 +1,224 @@
+{
+  "run_id": "20261130T190345Z-api",
+  "kind": "api-v2",
+  "base": "http://127.0.0.1:18714",
+  "strict": false,
+  "preset": "quick",
+  "started": "2026-11-30T19:03:45+00:00",
+  "finished": "2026-11-30T19:11:19+00:00",
+  "git": "d2a4c98",
+  "exit": 1,
+  "tests": [
+    {
+      "test": "test_done4_robot.py::test_task_check_from_cli_matches_the_step_command",
+      "done": 4,
+      "outcome": "passed",
+      "seconds": 12.68,
+      "reason": null,
+      "timings": [],
+      "notes": [
+        "no test_ood split yet (held-out variation is robot M2); checked by test_eval_held_out_split"
+      ],
+      "flags": [],
+      "offline": false,
+      "evidence": "/home/jashan/tacit/.orchestration/v2/evidence/qa/runs/20261130T190345Z-api/test_task_check_from_cli_matches_the_step_command"
+    },
+    {
+      "test": "test_done4_robot.py::test_ui_path_and_cli_path_record_the_same_command",
+      "done": 4,
+      "outcome": "passed",
+      "seconds": 13.06,
+      "reason": null,
+      "timings": [],
+      "notes": [],
+      "flags": [],
+      "offline": false,
+      "evidence": "/home/jashan/tacit/.orchestration/v2/evidence/qa/runs/20261130T190345Z-api/test_ui_path_and_cli_path_record_the_same_command"
+    },
+    {
+      "test": "test_done4_robot.py::test_dataset_build",
+      "done": 4,
+      "outcome": "passed",
+      "seconds": 45.52,
+      "reason": null,
+      "timings": [
+        {
+          "step": "dataset build",
+          "s": 45.515,
+          "limit_s": 600,
+          "slow": false
+        }
+      ],
+      "notes": [],
+      "flags": [],
+      "offline": false,
+      "evidence": "/home/jashan/tacit/.orchestration/v2/evidence/qa/runs/20261130T190345Z-api/test_dataset_build"
+    },
+    {
+      "test": "test_done4_robot.py::test_train",
+      "done": 4,
+      "outcome": "passed",
+      "seconds": 109.49,
+      "reason": null,
+      "timings": [
+        {
+          "step": "train",
+          "s": 109.469,
+          "limit_s": 900,
+          "slow": false
+        }
+      ],
+      "notes": [],
+      "flags": [],
+      "offline": false,
+      "evidence": "/home/jashan/tacit/.orchestration/v2/evidence/qa/runs/20261130T190345Z-api/test_train"
+    },
+    {
+      "test": "test_done4_robot.py::test_eval_policy_with_intervals_paired_against_scripted",
+      "done": 4,
+      "outcome": "passed",
+      "seconds": 11.89,
+      "reason": null,
+      "timings": [
+        {
+          "step": "eval",
+          "s": 11.876,
+          "limit_s": 600,
+          "slow": false
+        }
+      ],
+      "notes": [
+        "test-id 20/20, lower bound 0.838875: robot-ready means lower bound >= 80% (DECISIONS 7)"
+      ],
+      "flags": [],
+      "offline": false,
+      "evidence": "/home/jashan/tacit/.orchestration/v2/evidence/qa/runs/20261130T190345Z-api/test_eval_policy_with_intervals_paired_against_scripted"
+    },
+    {
+      "test": "test_done4_robot.py::test_eval_held_out_split",
+      "done": 4,
+      "outcome": "skipped",
+      "seconds": 0.7,
+      "reason": "Skipped: not landed: the test-ood split (robot M2): this task has no held-out (test_ood) variation yet; evaluate test_id",
+      "timings": [],
+      "notes": [],
+      "flags": [],
+      "offline": false,
+      "evidence": "/home/jashan/tacit/.orchestration/v2/evidence/qa/runs/20261130T190345Z-api/test_eval_held_out_split"
+    },
+    {
+      "test": "test_done4_robot.py::test_gr00t_baseline_is_reported_honestly",
+      "done": 4,
+      "outcome": "passed",
+      "seconds": 0.68,
+      "reason": null,
+      "timings": [],
+      "notes": [
+        "GR00T eval unsupported here (exit 7): Unsupported: gr00t evaluation through v2 lands with M3\n→ Next: evaluate a trained run or scripted; GR00T and replay still run from the v1 Robot Lab"
+      ],
+      "flags": [],
+      "offline": false,
+      "evidence": "/home/jashan/tacit/.orchestration/v2/evidence/qa/runs/20261130T190345Z-api/test_gr00t_baseline_is_reported_honestly"
+    },
+    {
+      "test": "test_done4_robot.py::test_export_refuses_without_consent",
+      "done": 4,
+      "outcome": "failed",
+      "seconds": 0.03,
+      "reason": "AssertionError: {\"job_id\":\"job_0a041e49\",\"export_id\":\"ex_0b6e6dd0\"}\nassert (200 == 409)\n +  where 200 = <Response [200 OK]>.status_code",
+      "timings": [],
+      "notes": [],
+      "flags": [],
+      "offline": false,
+      "evidence": "/home/jashan/tacit/.orchestration/v2/evidence/qa/runs/20261130T190345Z-api/test_export_refuses_without_consent"
+    },
+    {
+      "test": "test_done4_robot.py::test_export_lerobot_v3_validated",
+      "done": 4,
+      "outcome": "passed",
+      "seconds": 52.0,
+      "reason": null,
+      "timings": [],
+      "notes": [
+        "5 of 5 listed files checked against the download by sha256"
+      ],
+      "flags": [],
+      "offline": false,
+      "evidence": "/home/jashan/tacit/.orchestration/v2/evidence/qa/runs/20261130T190345Z-api/test_export_lerobot_v3_validated"
+    },
+    {
+      "test": "test_done4_robot.py::test_export_mcap_reads_back",
+      "done": 4,
+      "outcome": "skipped",
+      "seconds": 0.61,
+      "reason": "Skipped: not landed: `export ds_b616a569 --format mcap`: → Next: export lerobot (v3.0), lerobot-v21 or npz",
+      "timings": [],
+      "notes": [],
+      "flags": [],
+      "offline": false,
+      "evidence": "/home/jashan/tacit/.orchestration/v2/evidence/qa/runs/20261130T190345Z-api/test_export_mcap_reads_back"
+    },
+    {
+      "test": "test_done4_robot.py::test_deploy_parity_then_soak",
+      "done": 4,
+      "outcome": "failed",
+      "seconds": 3.25,
+      "reason": "AssertionError: `deploy tr_4ffce901` dumps a traceback instead of a failure card:\n  d\n      return await asyncio.shield(fut)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^\n    File \"/home/jashan/.local/share/uv/python/cpython-3.12.14-linux-x86_64-gnu/lib/python3.12/concurrent/futures/thread.py\", line 59, in run\n      result = self.fn(*self.args, **self.kwargs)\n               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n    File \"/home/jashan/tacit-wt/v2-qa/backend/tacit/robot/stages.py\", line 40, in <lambda>\n      fut = asyncio.get_running_loop().run_in_executor(_SIM_POOL, lambda: ctx.run(fn, *args, **kwargs))\n                                                                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n    File \"/home/jashan/tacit-wt/v2-qa/backend/tacit/robot/deploy.py\", line 102, in start\n      raise RuntimeError(f\"the policy server exited with code {proc.returncode}; see {log_file}\")\n  RuntimeError: the policy server exited with code 1; see /home/jashan/.cache/tacit-qa/home-18714/data/robot/logs/dp_0ab011f0.log\n  ✗ the policy server exited with code 1; see /home/jashan/.cache/tacit-qa/home-18714/data/robot/logs/dp_0ab011f0.log\n  the policy server exited with code 1; see /home/jashan/.cache/tacit-qa/home-18714/data/robot/logs/dp_0ab011f0.log\n    RuntimeError: the policy server exited with code 1; see /home/jashan/.cache/tacit-qa/home-18714/data/robot/logs/dp_0ab011f0.log (deploy.py:102 in start)\n    The job stopped at “Start the policy server and check it”.\n  → tt tacit deploy tr_4ffce901\n  → tt tacit logs job_bd22c5dc\n  → Full log: /home/jashan/.cache/tacit-qa/home-18714/data/jobs/job_bd22c5dc.jsonl\n  \nassert 'Traceback' not in '▸ Start the...c5dc.jsonl\\n'\n  \n  'Traceback' is contained here:\n    ▸ Start the policy server and check it (ONNX Runtime@cpu): tr_4ffce901 on port 21031\n    Started the policy server (pid 3040527) on http://127.0.0.1:21031; exporting ONNX and loading\n    job job_bd22c5dc failed: the policy server exited with code 1; see /home/jashan/.cache/tacit-qa",
+      "timings": [],
+      "notes": [],
+      "flags": [],
+      "offline": false,
+      "evidence": "/home/jashan/tacit/.orchestration/v2/evidence/qa/runs/20261130T190345Z-api/test_deploy_parity_then_soak"
+    },
+    {
+      "test": "test_done4_robot.py::test_live_log_reaches_websocket_and_cli",
+      "done": 5,
+      "outcome": "passed",
+      "seconds": 13.08,
+      "reason": null,
+      "timings": [],
+      "notes": [],
+      "flags": [
+        "`logs --follow` writes the log to stderr: `tacit logs <job> > job.log` saves nothing"
+      ],
+      "offline": false,
+      "evidence": "/home/jashan/tacit/.orchestration/v2/evidence/qa/runs/20261130T190345Z-api/test_live_log_reaches_websocket_and_cli"
+    },
+    {
+      "test": "test_done4_robot.py::test_cancel_from_cli_keeps_the_log",
+      "done": 5,
+      "outcome": "passed",
+      "seconds": 4.16,
+      "reason": null,
+      "timings": [],
+      "notes": [
+        "states seen after cancel: ['cancelled', 'cancelling']"
+      ],
+      "flags": [],
+      "offline": false,
+      "evidence": "/home/jashan/tacit/.orchestration/v2/evidence/qa/runs/20261130T190345Z-api/test_cancel_from_cli_keeps_the_log"
+    },
+    {
+      "test": "test_done4_robot.py::test_run_drives_every_stage_with_one_command",
+      "done": 4,
+      "outcome": "passed",
+      "seconds": 186.64,
+      "reason": null,
+      "timings": [
+        {
+          "step": "tt tacit run",
+          "s": 186.639,
+          "limit_s": 900,
+          "slow": false
+        }
+      ],
+      "notes": [
+        "run: dataset ds_f6995cbc, run tr_52f27b03, eval test_id 50/50 [0.928652, 1.0]"
+      ],
+      "flags": [],
+      "offline": false,
+      "evidence": "/home/jashan/tacit/.orchestration/v2/evidence/qa/runs/20261130T190345Z-api/test_run_drives_every_stage_with_one_command"
+    }
+  ],
+  "cleanup": []
+}

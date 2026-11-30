@@ -1,0 +1,96 @@
+
+[1/5] Skill
+   tt tacit skill process sk_ed8808bc
+ ○ sk_ed8808bc is ready: QA Check candle jars
+Skill sk_ed8808bc is ready: http://127.0.0.1:18714/skills/sk_ed8808bc
+   “QA Check candle jars” · 6 steps · 3D check verified · 0.95
+
+[2/5] Check the task (scripted expert, every split)
+   tt tacit task check sk_ed8808bc
+▸ Scripted expert per split (MuJoCo@cpu): scripted expert, 20 episodes per split
+  1/60 episodes
+  19/60 episodes
+  36/60 episodes
+  57/60 episodes
+  60/60 episodes
+✓ Scripted expert per split 8.8s: train 20/20, val 20/20, test_id 20/20
+Done
+
+[3/5] Build a dataset
+   tt tacit dataset build sk_ed8808bc --preset quick
+▸ Generate demonstrations (MuJoCo@cpu): 200 episodes on 6 workers
+  1/200 episodes, 1 kept
+  13/200 episodes, 11 kept
+  28/200 episodes, 24 kept
+  40/200 episodes, 33 kept
+  53/200 episodes, 42 kept
+  64/200 episodes, 48 kept
+  79/200 episodes, 60 kept
+  94/200 episodes, 71 kept
+  105/200 episodes, 79 kept
+  117/200 episodes, 87 kept
+  129/200 episodes, 95 kept
+  139/200 episodes, 100 kept
+  152/200 episodes, 109 kept
+  163/200 episodes, 120 kept
+  172/200 episodes, 126 kept
+  181/200 episodes, 129 kept
+  194/200 episodes, 138 kept
+  200/200 episodes, 140 kept
+✓ Generate demonstrations 41.0s: 140/200 kept
+▸ Validate the LeRobot dataset: LeRobot v3.0 layout
+✓ Validate the LeRobot dataset 0.0s: valid
+Done
+
+[4/5] Train a policy
+   tt tacit train ds_eaff3ec7 --preset quick
+▸ Train the policy (PyTorch@cpu, MuJoCo@cpu): 5000 steps x 1 seeds
+  seed 0 100/5000 loss 0.2152
+  seed 0 300/5000 loss 0.0552
+  seed 0 500/5000 loss 0.0476
+  seed 0 700/5000 loss 0.0435
+  seed 0 900/5000 loss 0.0424
+  seed 0 1100/5000 loss 0.0401
+  seed 0 1300/5000 loss 0.0394
+  seed 0 1500/5000 loss 0.0383
+  seed 0 1600/5000 loss 0.0378
+  seed 0 1800/5000 loss 0.0373
+  seed 0 2000/5000 loss 0.0360
+  seed 0 2200/5000 loss 0.0357
+  seed 0 2400/5000 loss 0.0348
+seed 0 step 2500: validation loss 0.0303, simulated validation 20/20 = 100% (95% CI 83.9-100.0)
+  seed 0 2500/5000 loss 0.0353
+  seed 0 2700/5000 loss 0.0342
+  seed 0 2900/5000 loss 0.0339
+  seed 0 3100/5000 loss 0.0333
+  seed 0 3300/5000 loss 0.0333
+  seed 0 3500/5000 loss 0.0326
+  seed 0 3700/5000 loss 0.0322
+  seed 0 3900/5000 loss 0.0320
+  seed 0 4100/5000 loss 0.0316
+  seed 0 4300/5000 loss 0.0307
+  seed 0 4500/5000 loss 0.0309
+  seed 0 4700/5000 loss 0.0305
+  seed 0 4900/5000 loss 0.0300
+seed 0 step 5000: validation loss 0.0302, simulated validation 19/20 = 95% (95% CI 76.4-99.1)
+  seed 0 5000/5000 loss 0.0307
+✓ Train the policy 102.6s: best seed 0 @ step 2500, sim-val 20/20 = 100% (95% CI 83.9-100.0)
+Done
+
+[5/5] Evaluate against the scripted expert
+   tt tacit eval tr_603b4c2f --skill sk_ed8808bc --preset quick --baseline scripted
+▸ Evaluate in simulation (MuJoCo@cpu, Tacit-BC@cpu): test_id: 50 episodes each, paired with scripted
+  1/100 episodes
+  10/100 episodes
+  22/100 episodes
+  31/100 episodes
+  41/100 episodes
+  54/100 episodes
+  66/100 episodes
+  79/100 episodes
+  90/100 episodes
+  100/100 episodes
+✓ Evaluate in simulation 23.4s: test_id 50/50 = 100% (95% CI 92.9-100.0)
+Done
+
+Next: tt tacit export ds_eaff3ec7 --format lerobot · tt tacit deploy tr_603b4c2f
