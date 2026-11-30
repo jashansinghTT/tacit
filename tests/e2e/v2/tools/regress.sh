@@ -57,6 +57,7 @@ suite e2e-v2-self "$ROOT" uv run --project tests/e2e/v2 pytest tests/e2e/v2 -m o
 if [ ! -d "$ROOT/web/node_modules" ]; then (cd "$ROOT/web" && npm ci --no-audit --no-fund) >"$OUT/npm-ci.log" 2>&1; fi
 suite web-typecheck "$ROOT/web" npm run typecheck
 suite web-lint "$ROOT/web" npm run lint
+if grep -q '"test": "vitest run"' "$ROOT/web/package.json"; then suite web-unit "$ROOT/web" npm test; fi
 suite web-build "$ROOT/web" npx vite build --outDir "$SCRATCH/dist" --emptyOutDir
 # QA's mock port (5729, also used by the v2 checks below and review-ui.sh; never run them at once): the
 # default 5719 may be another card's dev server, which Playwright would silently reuse.
