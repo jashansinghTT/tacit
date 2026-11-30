@@ -4,6 +4,7 @@ data/
 .orchestration/v2/research/
 # v2 team runtime files
 .orchestration/v2/cards/*/pid
+.orchestration/v2/cards/*/session_id
 .orchestration/v2/*heartbeat
 logs/
 .tools/

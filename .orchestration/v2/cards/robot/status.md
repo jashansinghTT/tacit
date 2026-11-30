@@ -1,11 +1,13 @@
 # Status: robot
-State: todo
-Updated: 2026-11-30T16:50:54+00:00
+State: running
+Updated: 2026-11-30T16:51:57+00:00
 
 ## Works
+- Read PLAN, DECISIONS, CONTRACT, LEAD, card, research/robot.md and tacit-map sections.
 
 ## Next
-Start the card.
+- M1: set up worktree venv, read the sim code, then task.py, stats.py, evaluate.py, train.py,
+  LeRobot writers + validator, tacit-sim CLI, backend v2 router/runs/queue, robot CLI verbs.
 
 ## Blockers
 

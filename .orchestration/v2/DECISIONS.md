@@ -80,3 +80,11 @@ old entry (supersede it with a new one instead).
 
 13. **Research notes stay out of git.** `.orchestration/v2/research/` is gitignored. Why: the
     repository is public and the notes paraphrase internal sources.
+
+14. **Two named Python seams between `app` and `robot` (CONTRACT 2c).** `tacit.commands.render(verb,
+    *args, **opts)` (app) is the only place a `tt tacit …` string is made; `tacit.robot.api.pipeline_state
+    (skill_id)` (robot) reports each robot step's status, job, summary, CLI arguments and run call, and
+    the app turns that into pipeline steps. Why: the app's pipeline endpoint needs robot state and the
+    robot's jobs need rendered commands; naming both signatures now lets each card stub the other and
+    build in parallel instead of waiting a round trip through the lead. Either card may propose a change
+    through the lead.

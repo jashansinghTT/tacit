@@ -57,6 +57,25 @@ same thing.
   `host` (`cpu_pct`, `ram_pct`, `ram_gb`), and per model group `served_by` (bundle, container,
   started_by_tacit) and `serve_command`.
 
+## 2c. Python seams between app and robot (owner: lead)
+
+So the two cards build in parallel without waiting on each other (DECISIONS 14):
+
+- `tacit.commands.render(verb: str, *args, **opts) -> {"command": str, "argv": list[str]}` (app).
+  `verb` is a CONTRACT 4 verb path with spaces (`"train"`, `"dataset build"`, `"skill ingest"`,
+  `"logs"`); `args` are positionals, `opts` long options (`seeds=3` → `--seeds 3`, `True` → bare flag,
+  `None` dropped, lists joined by commas). `argv` starts `["tt", "tacit", …]` and `command` is
+  `shlex.join(argv)`. Every `job.cli`, `stages[i].cli` and pipeline `command` comes from it; nobody
+  else formats a `tt …` string. The box steps (`tt serve …`, `tt launch tacit`) use
+  `tacit.commands.render_tt(*argv_after_tt)` with the same return shape.
+- `tacit.robot.api.pipeline_state(skill_id: str) -> dict[str, dict]` (robot). Keys `task`,
+  `dataset`, `train`, `eval`, `export`, `deploy`; each value
+  `{"status", "job_id", "summary", "runs_on", "cli": {"verb", "args", "opts"}, "run": {"method", "path", "params"}|null}`
+  where `cli` is what `render` takes and `run` the CONTRACT 3 call with its defaults (for example the
+  newest dataset id for `train`). The app's `GET /api/skills/{id}/pipeline` calls it and adds `key`,
+  `title`, `description`, `command`, `argv`, `logs_command`, `cancel_command`. Until robot lands it,
+  the app imports it lazily and falls back to a stub (`idle`, default params) when it is missing.
+
 ## 3. Robot v2 API (owner: robot)
 
 Routes live in a new router module (`backend/tacit/robot/api.py`) included by `app.py` with one
