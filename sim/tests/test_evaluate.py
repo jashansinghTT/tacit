@@ -26,7 +26,7 @@ def test_failure_taxonomy_covers_runner_reasons(reason, cat):
 
 
 def test_parallel_equals_serial(sort2):
-    spec = task.default_spec(sort2)
+    spec = task.v1_spec(sort2)  # DECISIONS 36: privileged, nominal, no DART: a few episodes never depend on luck
     serial = evaluate(spec, "scripted", splits=["val", "test_id"], episodes=3, workers=1)
     parallel = evaluate(spec, "scripted", splits=["val", "test_id"], episodes=3, workers=3)
     assert serial["episodes"] == parallel["episodes"]

@@ -7,8 +7,8 @@ from tacit_sim.train import TrainConfig, train
 
 
 def test_one_round_grows_the_dataset_and_fine_tunes(tmp_path, sort2):
-    spec = task.default_spec(sort2)
-    ds = build(spec, tmp_path / "ds", episodes=3, workers=1)
+    spec = task.v1_spec(sort2)  # DECISIONS 36: privileged, nominal, no DART: a few episodes never depend on luck
+    ds = build(spec, tmp_path / "ds", episodes=3, workers=1, dart=False)
     cfg = TrainConfig(steps=10, seeds=(0,), batch=64, warmup=2, val_every=5, log_every=5, threads=1,
                       sim_val_every=10, sim_val_episodes=1, sim_val_workers=1,
                       dagger=1, dagger_episodes=2, dagger_steps=6)

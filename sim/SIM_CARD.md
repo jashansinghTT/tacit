@@ -3,6 +3,11 @@
 What the numbers from `tacit_sim` mean and where the simulation departs from a real robot. Every
 success rate Tacit reports comes from this simulation; none is a real-robot result.
 
+**Engine: MuJoCo 4.0.1.** Every number in this card and in the robot evidence (M1, M2) was measured with it.
+The installed package bounds it to the same major (`mujoco>=4.0,<5`) and `sim/uv.lock` pins 4.0.1, so the sim's
+own tests run the engine the numbers came from (DECISIONS 36). Contact behaviour changes between MuJoCo majors;
+re-measure before quoting numbers from another one.
+
 ## The scene
 
 | Part | Model | Source |

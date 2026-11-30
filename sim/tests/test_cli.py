@@ -21,10 +21,13 @@ def test_task_init_and_check(tmp_path, capsys):
 
 
 @pytest.mark.slow
-def test_dataset_train_eval_export_chain(tmp_path, capsys):
-    run(capsys, "task", "init", "sort2", "--out", tmp_path / "task.json")
+def test_dataset_train_eval_export_chain(tmp_path, capsys, sort2):
+    from tacit_sim import task
+
+    # DECISIONS 36: privileged and nominal, and 8 demonstrations (DART keeps about 5) so training's 2 never hang on luck.
+    task.save(task.v1_spec(sort2), tmp_path / "task.json")
     code, out, _ = run(capsys, "dataset", "build", tmp_path / "task.json", "--out", tmp_path / "ds",
-                       "--episodes", 4, "--workers", 2, "--json")
+                       "--episodes", 8, "--workers", 2, "--json")
     assert code == 0 and json.loads(out)["lerobot_validated"]
     code, out, _ = run(capsys, "dataset", "inspect", tmp_path / "ds", "--validate")
     assert code == 0 and "valid" in out

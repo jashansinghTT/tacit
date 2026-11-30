@@ -14,7 +14,7 @@ from tacit_sim.datasets import ros2  # noqa: E402
 @pytest.fixture(scope="module")
 def exported(tmp_path_factory, sort2):
     root = tmp_path_factory.mktemp("mcap")
-    ds = build(task.default_spec(sort2), root / "ds", episodes=3, workers=1)
+    ds = build(task.v1_spec(sort2), root / "ds", episodes=3, workers=1, dart=False)  # DECISIONS 36: privileged, nominal, no DART: a few episodes never depend on luck
     res = ros2.write_dataset(root / "ds", root / "mcap")
     return ds, res, root
 

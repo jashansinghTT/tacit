@@ -54,14 +54,16 @@ def test_the_whole_robot_pipeline_from_the_cli(wired, tmp_path):
     r = run("task", "init", sid, "--json")
     assert r.exit_code == 0, r.output
     assert json.loads(r.stdout)["program"] == PROGRAM
+    from tacit_sim import task as T          # DECISIONS 36: four episodes must not depend on luck
+    assert wired.put(f"/api/v2/robot/{sid}/task", json=T.v1_spec(PROGRAM, sid)).status_code == 200
     r = run("task", "check", sid, "--episodes", 2)
     assert r.exit_code == 0, r.output
     assert "train" in r.stdout and "95% CI" in r.stdout and "OK" in r.stdout
     assert "Scripted expert per split" in r.stderr                  # the job's log, followed on stderr
-    r = run("dataset", "build", sid, "--episodes", 4, "--workers", 2, "--json")
+    r = run("dataset", "build", sid, "--episodes", 8, "--workers", 2, "--json")   # DART keeps about 5 (DECISIONS 36)
     assert r.exit_code == 0, r.output
     ds = json.loads(r.stdout)                                       # --json: stdout is only the result
-    assert ds["lerobot_validated"] and ds["episodes"] == 4
+    assert ds["lerobot_validated"] and ds["episodes"] == 8
     r = run("train", ds["id"], "--steps", 20, "--seeds", 1, "--batch", 64, "--val-every", 10, "--sim-val-every", 10,
             "--sim-val-episodes", 1)
     assert r.exit_code == 0, r.output

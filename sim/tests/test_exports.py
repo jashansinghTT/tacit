@@ -12,7 +12,7 @@ from tacit_sim.train import TrainConfig, train
 @pytest.fixture(scope="module")
 def made(tmp_path_factory, sort2):
     root = tmp_path_factory.mktemp("exports")
-    build(task.default_spec(sort2), root / "ds", episodes=3, workers=1)
+    build(task.v1_spec(sort2), root / "ds", episodes=3, workers=1, dart=False)  # DECISIONS 36: privileged, nominal, no DART: a few episodes never depend on luck
     train(root / "ds", root / "run", TrainConfig(steps=10, seeds=(0,), batch=64, warmup=2, val_every=5, log_every=5,
                                                  threads=1, sim_val_every=0))
     return root
@@ -35,7 +35,7 @@ def test_onnx_from_a_run(made, tmp_path):
     res = export(made / "run", "onnx", tmp_path / "onnx")
     assert res["validation"]["ok"] and res["validation"]["detail"]["max_abs_err"] <= 1e-4
     side = json.loads((tmp_path / "onnx" / "policy.onnx.json").read_text())
-    assert side["observation"]["mode"] == "noisy_state"          # the policy says what it was trained on
+    assert side["observation"]["mode"] == "privileged"           # the policy says what it was trained on
 
 
 def test_wrong_source_kind_and_gr00t(made, tmp_path):

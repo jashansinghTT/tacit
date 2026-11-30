@@ -48,11 +48,16 @@ def _wait(api, job_id, timeout=300):
 @pytest.fixture(scope="module")
 def pipeline(api):
     """task check -> dataset -> train -> eval -> export on one skill, once for the module."""
+    from tacit_sim import task as T
+
     sid = _skill()
     out = {"skill_id": sid}
+    # DECISIONS 36: four episodes must not depend on luck: privileged observations, nominal scene.
+    assert api.put(f"/api/v2/robot/{sid}/task", json=T.v1_spec(PROGRAM, sid)).status_code == 200
     r = api.post(f"/api/v2/robot/{sid}/task/check", json={"episodes": 2}).json()
     out["check"] = _wait(api, r["job_id"])
-    r = api.post(f"/api/v2/robot/{sid}/datasets", json={"episodes": 4, "workers": 2}).json()
+    # 8 demonstrations: DART keeps about 5, so training's 2 never hang on one episode (DECISIONS 36).
+    r = api.post(f"/api/v2/robot/{sid}/datasets", json={"episodes": 8, "workers": 2}).json()
     out["dataset_id"] = r["dataset_id"]
     out["dataset_job"] = _wait(api, r["job_id"])
     r = api.post(f"/api/v2/robot/datasets/{out['dataset_id']}/train", json=TINY_TRAIN).json()
@@ -85,7 +90,7 @@ def test_task_get_put_and_validation(api):
 def test_task_check_job(pipeline):
     j = pipeline["check"]
     assert j["status"] == "done" and j["kind"] == "task_check"
-    assert set(j["result"]["splits"]) == {"train", "val", "test_id", "test_ood"} and j["result"]["ok"]
+    assert set(j["result"]["splits"]) == {"train", "val", "test_id"} and j["result"]["ok"]   # v1 spec: no test_ood
     assert all(r["n"] == 2 and len(r["ci"]) == 2 for r in j["result"]["splits"].values())
 
 
@@ -96,8 +101,8 @@ def test_dataset_job_and_manifest(api, pipeline):
     for k in ("id", "skill_id", "task_hash", "episodes", "kept", "generator", "frames", "robot_hours", "size_bytes",
               "formats", "lerobot_validated", "path", "created_at"):
         assert k in m, k
-    assert m["status"] == "done" and m["episodes"] == 4 and m["lerobot_validated"]
-    assert m["generator"]["n"] == 4 and m["skill_id"] == pipeline["skill_id"]
+    assert m["status"] == "done" and m["episodes"] == 8 and m["lerobot_validated"]
+    assert m["generator"]["n"] == 8 and m["skill_id"] == pipeline["skill_id"]
     d = config.SKILLS / pipeline["skill_id"] / "robot" / "datasets" / pipeline["dataset_id"]
     assert (d / "manifest.json").exists() and (d / "lerobot" / "meta" / "info.json").exists()
 
@@ -175,7 +180,7 @@ def test_pipeline_state_of_a_fresh_skill():
 
 def test_jobs_carry_their_command_and_log(pipeline):
     sid, ds = pipeline["skill_id"], pipeline["dataset_id"]
-    assert pipeline["dataset_job"]["cli"] == f"tt tacit dataset build {sid} --episodes 4 --workers 2"
+    assert pipeline["dataset_job"]["cli"] == f"tt tacit dataset build {sid} --episodes 8 --workers 2"
     assert pipeline["dataset_job"]["argv"][:4] == ["tt", "tacit", "dataset", "build"]
     assert pipeline["train_job"]["cli"] == (f"tt tacit train {ds} --steps 20 --seeds 1 --batch 64 --val-every 10 "
                                             "--sim-val-every 10 --sim-val-episodes 1")
