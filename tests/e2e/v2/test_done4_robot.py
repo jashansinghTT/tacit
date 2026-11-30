@@ -251,24 +251,31 @@ def test_gr00t_baseline_is_reported_honestly(api, cli, rec):
 
 # ------------------------------------------------------------------------------------ consent and export
 def test_export_refuses_without_consent(api, cli, rec):
-    sid, ds = _need("sid"), _need("ds")
+    """A person's motion leaves the box only with consent (CONTRACT 2b, `people.require_consent`): exporting the
+    skill (or human demonstrations) with consent.motion_data false is refused with 409 consent_required, from
+    the API and the CLI. A scripted sim dataset holds no one's motion, so exporting it is not gated (QA's reading
+    of people.py, sent to the lead for DECISIONS)."""
+    sid = _need("sid")
     sk = api.get(f"/api/skills/{sid}").json()
     before = sk.get("consent") or {}
     if "motion_data" not in before:
         qa.not_landed("skill consent {motion_data, video, by, at} (CONTRACT 2b)")
-    off = {**before, "motion_data": False}
-    assert api.patch(f"/api/skills/{sid}", json={"consent": off}).status_code == 200
+    assert api.patch(f"/api/skills/{sid}", json={"consent": {"motion_data": False, "by": "QA"}}).status_code == 200
     try:
-        r = api.post("/api/v2/robot/exports", json={"source": ds, "format": "lerobot"})
+        assert api.get(f"/api/skills/{sid}").json()["consent"]["motion_data"] is False, "the PATCH took"
+        r = api.post("/api/v2/robot/exports", json={"source": sid, "format": "lerobot"})
         qa.need(r, "POST /api/v2/robot/exports")
         rec.save("refused.json", {"status": r.status_code, "body": r.json()})
+        if r.status_code == 501:
+            qa.not_landed(f"exporting a skill's motion (robot M2/M3): {r.json()['error']['message']}; "
+                          "the consent gate has nothing to guard until then")
         assert r.status_code == 409 and r.json()["error"]["code"] == "consent_required", r.text
-        p = cli.run(["export", ds, "--format", "lerobot"], timeout=120)
+        p = cli.run(["export", sid, "--format", "lerobot"], timeout=120)
         rec.save("refused_cli.txt", p)
         assert p.returncode == 1, f"the CLI refuses too (exit {p.returncode})"
         assert "consent" in (p.stdout + p.stderr).lower(), "and says it is about consent"
     finally:
-        api.patch(f"/api/skills/{sid}", json={"consent": before}).raise_for_status()
+        api.patch(f"/api/skills/{sid}", json={"consent": {"motion_data": bool(before.get("motion_data")), "by": "QA"}}).raise_for_status()
 
 
 def _download(api, export_id: str) -> bytes:
