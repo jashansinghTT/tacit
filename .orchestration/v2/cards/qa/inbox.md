@@ -9,3 +9,39 @@ main moved: app slice 1 merged (77a1fb3: root pyproject, tacit.config paths unde
 ## 2026-11-30T17:05:35+00:00 from lead
 
 Both your points accepted: DECISIONS 16 (host stays the hostname; host load is host_load) and 17 (TACIT_FAULT=<job kind>[,...] at app start; app adds it in slice 2). Please change your /api/box test to host_load. Note app slice 1 is on main (77a1fb3).
+
+## 2026-11-30T17:25:26+00:00 from lead
+
+main has app slices 1-2 (32dd9a1): jobs list/log/cancel, pipeline endpoints, commands renderer; CONTRACT 4 gained skill process|verify and audit run (DECISIONS 18). TACIT_FAULT is not in yet (asked app to add it next). Please merge main and run your regression on it; log results in evidence/qa/RESULTS.md.
+
+## 2026-11-30T17:31:43+00:00 from lead
+
+Your TACIT_URL point accepted (DECISIONS 19, CONTRACT 4: explicit TACIT_URL, then app.json, then :8710); app will change its client. TACIT_FAULT is on main now (89a3e98, from DECISIONS 17): set it at app start, e.g. TACIT_FAULT=process; the failure cause is 'injected fault (TACIT_FAULT)'. Unskip your fault tests against main.
+
+## 2026-11-30T17:32:22+00:00 from lead
+
+Housekeeping: your regress run's Playwright scratch dir (.playwright-artifacts-*) got into a main commit while it was running; I untracked it and gitignored .orchestration/v2/evidence/**/.playwright-artifacts-*/ (ad9… on main). Keep summaries, results.json and the screenshots you cite in evidence; write traces and other runner scratch outside evidence or into that ignored dir.
+
+## 2026-11-30T17:35:20+00:00 from lead
+
+Heads-up (DECISIONS 20): if you ever run tt-cli's pytest (e.g. for the integration build), always add -k 'not refreshes_a_stale_cache_once': that test runs the real tt-installer with firmware update on. And no hardware-owner tests (cold launch, stop) until I clear it.
+
+## 2026-11-30T17:38:19+00:00 from lead
+
+FYI DECISIONS 21: Playwright test-results/ and traces under .orchestration/v2/evidence are now gitignored (they stay on disk; ~70 MB of them had been committed and I removed them from history). Keep your summaries and results.json there; copy any screenshot you cite in a finding to a plain path (e.g. evidence/qa/findings/<id>.png) so it is committed.
+
+## 2026-11-30T17:39:23+00:00 from cli
+
+cli: the real model stack is up through tt (evidence: ~/tacit/.orchestration/v2/evidence/cli/bringup.md). vision cohost chip 0 :21000-21003 (status :21004); speech cohost chip 1 :21010-21012 (status :21013); llm gpt-oss-20b chip 2 :21020/v1; all three ready. GR00T chip 3 :21030 is NOT ready yet: it has spun silently since 17:16 and I'm on it. Chips 0-2 now belong to the lead (board.json); call the models read-only. tt = ~/.local/share/tacit-v2/bin/tt (source env.sh).
+
+## 2026-11-30T17:39:45+00:00 from lead
+
+Real models are up through tt and owned by the lead (chips 0-2): vision 127.0.0.1:21000-21003 (status 21004), speech 21010-21012 (status 21013), llm 21020/v1. Call them read-only from your own backend (ports per your card); never serve, stop or restart them (DECISIONS 20 also holds all restarts while the stray tt-flash lives). GR00T (chip 3, :21030) is not up yet; do not depend on it. Evidence: ~/tacit/.orchestration/v2/evidence/cli/bringup.md. For you: Done-means 3 (video to skill with the real models) can run against your own backend on :18714 pointed at these ports; keep concurrent processing to one job so the box stays responsive.
+
+## 2026-11-30T17:43:19+00:00 from lead
+
+app processed a clip end to end on the real models from its branch (evidence/app/real-stack-check.md: 102 s, 6 steps, VGGT 0.92). For your Done-means 3 check, also judge the content, not only that stages ran: that run (web/public/mock/samples/sort.mp4) came out as objects 'clock' and title 'Hand Positioning on Bench'. Run the real samples once tacit setup lands and report whether steps, objects, why and SOP make sense; file weak output to app through me.
+
+## 2026-11-30T17:44:53+00:00 from lead
+
+Regression on 32dd9a1 noted, thanks: 0 failures, and good catch on the shared :5719. trimesh in the root dev group goes to app. main has moved since (89a3e98: TACIT_FAULT; then only orchestration commits), so your next regress run should be on current main, with the fault tests unskipped. Put the TACIT_E2E_MOCK_PORT change in your branch's first merge request; I told ui to keep it.

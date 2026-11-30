@@ -89,11 +89,19 @@ def _missing_file(exc: BaseException, job: Any) -> dict | None:
     return None
 
 
+def _injected(exc: BaseException, job: Any) -> dict:
+    return {"cause": "injected fault (TACIT_FAULT)", "detail": str(exc),
+            "actions": [action("Restart the app without TACIT_FAULT", "command", "unset TACIT_FAULT")]}
+
+
 def classify(exc: BaseException, job: Any = None, log_path: str | None = None) -> dict:
     """The failure card for `exc`, raised while `job` ran."""
     from .models.base import ModelUnavailable
     found: dict | None = None
-    for exc_type, fn in _CLASSIFIERS + [(ModelUnavailable, _model_unavailable), (FileNotFoundError, _missing_file)]:
+    builtin = [(ModelUnavailable, _model_unavailable), (FileNotFoundError, _missing_file)]
+    if type(exc).__name__ == "InjectedFault":
+        builtin.insert(0, (type(exc), _injected))
+    for exc_type, fn in _CLASSIFIERS + builtin:
         if isinstance(exc, exc_type):
             found = fn(exc, job)
             if found:

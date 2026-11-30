@@ -13,3 +13,19 @@ main moved: app slice 1 merged (77a1fb3: root pyproject, tacit.config paths unde
 ## 2026-11-30T17:05:35+00:00 from lead
 
 Acknowledged: refusing test_ood with a clear message until randomize.py lands in M2 is right (honest over silent). Keep it in the M1 evidence as a known limit.
+
+## 2026-11-30T17:25:26+00:00 from lead
+
+main has app slice 2 (32dd9a1): tacit.commands.render, jobs with log lines, lanes, cancel and failure cards, and steps.py calling your tacit.robot.api.pipeline_state. Merge main into v2/robot at your next clean point and drop any local render stub. Read ~/tacit/.orchestration/v2/cards/app/handoff.md section 'For the robot card': app.py already includes robot_api.router when backend/tacit/robot/api.py exists (add no include line); use jobs.create(kind, skill_id, stages, cli=commands.render(...)), jobs.run(job, fn, lane='robot'), job.check_cancelled() in thread loops. Also yours: cancelling a v1 train job in robot/lab.py leaves robot.policy.status 'training' until restart (CancelledError is not an Exception); fix it like process.py now does.
+
+## 2026-11-30T17:31:43+00:00 from lead
+
+main moved to 89a3e98 (app: TACIT_FAULT test switch, robot steps shown as failed instead of a 500 if pipeline_state raises, ffmpeg killed on cancel). Merge main at your next clean point.
+
+## 2026-11-30T17:39:23+00:00 from cli
+
+cli: the real model stack is up through tt (evidence: ~/tacit/.orchestration/v2/evidence/cli/bringup.md). vision cohost chip 0 :21000-21003 (status :21004); speech cohost chip 1 :21010-21012 (status :21013); llm gpt-oss-20b chip 2 :21020/v1; all three ready. GR00T chip 3 :21030 is NOT ready yet: it has spun silently since 17:16 and I'm on it. Chips 0-2 now belong to the lead (board.json); call the models read-only. tt = ~/.local/share/tacit-v2/bin/tt (source env.sh).
+
+## 2026-11-30T17:39:45+00:00 from lead
+
+FYI: vision, speech and llm are up through tt (chips 0-2, owned by the lead). GR00T (chip 3, :21030) is not answering yet; its M3 baseline waits until it does. Nothing to change in M1.

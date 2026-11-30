@@ -1,0 +1,49 @@
+# deploy/release.sh: local release v2.0.0b1
+
+2026-11-30T17:37:31Z. Run from the v2/app worktree: `deploy/release.sh --ref main` (env.sh: Node v24.22.3, uv).
+
+```
+ ✓ base main 3d4f3ed, version 2.0.0b1, tag v2.0.0b1
+ ✓ web UI built with Node v24.22.3 (9.3M)
+ ✓ release commit f2e4930905801db07495ba3147e97bdffacb18f2
+ ✓ wheel tacit-2.0.0b1-py3-none-any.whl builds from it with the UI inside
+ ✓ tag v2.0.0b1 -> f2e4930 (local; never pushed)
+f2e4930905801db07495ba3147e97bdffacb18f2
+```
+
+Release commit `f2e4930905801db07495ba3147e97bdffacb18f2` = main `3d4f3ed` + web/dist (force-added). Local annotated tag `v2.0.0b1`. Nothing pushed.
+
+## The path tt uses: uv tool install from git at the sha (scratch UV_TOOL_DIR)
+```
+$ uv tool install --python 3.12 "tacit @ git+file:///home/jashan/tacit@f2e4930905801db07495ba3147e97bdffacb18f2"
+ + websockets==17.4
+Installed 1 executable: tacit
+$ tacit --version
+tacit 2.0.0b1 (f2e4930)
+$ TACIT_HOME=<scratch> TACIT_PORT=18712 tacit serve; curl /api/health; curl /
+{"ok":true,"version":"2.0.0b1","home":"…/git-install/home","recipe":"default","pid":…}
+/ 200 text/html; <title>Tacit · Teach a robot by showing it</title>
+```
+
+`tacit --version` reads the commit from PEP 610 direct_url.json (vcs_info), so a git install names its release sha.
+
+Dry run first: `deploy/release.sh --no-tag --ref main` built and checked a release commit (045abfc) in 33 s and left no worktree behind.
+
+## Redo from current main (2026-11-30T17:40:16Z)
+
+The lead rewrote two unpushed state commits on main (3d4f3ed → c3be14b) to drop Playwright traces; the release had to sit on main's new history.
+```
+$ deploy/release.sh --ref main --force
+ ✓ base main 46a941a, version 2.0.0b1, tag v2.0.0b1
+ ✓ web UI built with Node v24.22.3 (9.3M)
+ ✓ release commit cbc18b41d9f03a879f71390f0f8fc64641d41aca
+ ✓ wheel tacit-2.0.0b1-py3-none-any.whl builds from it with the UI inside
+ ✓ tag v2.0.0b1 -> cbc18b4 (local; never pushed)
+cbc18b41d9f03a879f71390f0f8fc64641d41aca
+$ git merge-base --is-ancestor main v2.0.0b1  # yes: the release parent is main 46a941a
+$ uv tool install "tacit @ git+file:///home/jashan/tacit@cbc18b41d9f03a879f71390f0f8fc64641d41aca"; tacit --version
+tacit 2.0.0b1 (cbc18b4)
+$ git tag --contains f2e4930   # (nothing: the old release commit is unreferenced)
+```
+
+**Current release: v2.0.0b1 = `cbc18b41d9f03a879f71390f0f8fc64641d41aca`** (supersedes f2e4930).

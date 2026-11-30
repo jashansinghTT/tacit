@@ -110,3 +110,36 @@ old entry (supersede it with a new one instead).
     DECISIONS 10) is a "Done means" item and must be checked end to end in the API and the browser,
     and no real job can be made to fail deterministically without breaking something real. It is off
     unless set when the app starts, and neither `tacit up` nor tt ever sets it. Raised by `qa`.
+
+18. **Three more verbs in the CONTRACT 4 grammar: `skill process`, `skill verify`, `audit run`.** The
+    app's existing jobs (process a skill, the 3D check, a worker audit) now carry these commands in
+    `job.cli`, so they must be real verbs. Why: every job shows the command that does the same thing
+    (DECISIONS 10); a job whose command does not exist would break that promise. They sit under the
+    `skill` and `audit` top-level names tt already forwards, so tt-cli needs no change. Proposed by `app`.
+
+19. **An explicit `TACIT_URL` wins over `app.json` for the CLI's pipeline verbs.** Lookup order: the
+    `TACIT_URL` environment variable when set, else `$TACIT_HOME/run/app.json`, else
+    `http://127.0.0.1:8710`. Why: a setting the user typed must not be silently overridden by a file the
+    app wrote; with the old order `TACIT_URL=…:18714 tacit jobs` talked to :8710 whenever an app was
+    running from the same home. tt never sets `TACIT_URL`, so `tt tacit …` still finds the app through
+    `app.json`. Raised by `qa`.
+
+20. **On this box tt-cli's suite always runs with `-k 'not refreshes_a_stale_cache_once'`, and no model
+    is stopped or restarted while a stray `tt-flash` is alive.** `tests/cli/test_self_update_cmd.py::
+    test_update_refreshes_a_stale_cache_once` (on tt-cli `main` too) runs the real `tt update --yes`,
+    which runs tt-installer with firmware update on. Three earlier runs found ROM 19.17.1 newer than the
+    bundle's 19.15.0 and wrote nothing; the 17:25 run's `tt-flash flash fw_pack-19.15.0.fwbundle` (no
+    `--force`) is blocked in the driver's `tt_cdev_open` on chips the served models hold, and has
+    written nothing. It is left alone: another session asked that it not be killed, and a signal to a
+    process in that state only lands when the open returns. Hardware windows that stop or start a
+    model (H0, `tacit up`/`down` cold restarts) wait until `pgrep -f tt-flash` is empty. Why: a firmware
+    tool must never get a chip in the gap between one model stopping and the next starting. Gate counts
+    for the cli card are reported with that one test deselected. Found by the `cli` card.
+
+21. **Evidence in git is what a reader needs, not what a test runner leaves behind.** Playwright
+    `test-results/`, `.playwright-artifacts-*/` and traces under `.orchestration/v2/evidence/` are
+    ignored; summaries, `results.json`, cited screenshots and logs stay. The lead checks staged sizes
+    before each state commit. Two unpushed state commits (3d4f3ed, 084b36e) that had swept up about
+    70 MB of a qa run's traces were rebuilt without them as c3be14b and 8b497d3 (same final tree; no
+    branch contained them); the local tag `v2.0.0b1` is to be remade on the new history by the `app`
+    card. Why: the repository is public and its history keeps every blob forever.

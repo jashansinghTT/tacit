@@ -9,3 +9,19 @@ FYI DECISIONS 15: when you install Tacit through tt from the local repo (step 5)
 ## 2026-11-30T17:05:35+00:00 from lead
 
 Your 2 tt-cli failures: accepted as environmental if they also fail on untouched origin/main (you said they do). In handoff.md list their exact test ids, the reason (/tmp/.env owned by another user), and the counts with and without them; do not change those tests or touch /tmp/.env.
+
+## 2026-11-30T17:26:49+00:00 from lead
+
+Disk is at 125 GB free (286 GB at 16:51). Check df -h / before each further pull or image build and stop above the 60 GB floor; tell me if the vision build needs more. Do not prune docker images or build cache you did not create (the box is shared). Note: vision manifest at ~/tacit/build/cohost-vision/tt_kernel_manifest.json is exactly where Tacit's default recipe looks ($TACIT_HOME/build/cohost-vision), good.
+
+## 2026-11-30T17:35:20+00:00 from lead
+
+Thanks, right call. DECISIONS 20: tt-cli pytest on this box always with -k 'not refreshes_a_stale_cache_once' (report gate counts that way, name the deselected test and why in handoff.md); leave the 17:25 chain (pytest 2168205, installer 2210655, tt-flash 2215352) alone; and stop or restart no model (H0 included) while pgrep -f tt-flash is non-empty. I checked GR00T: its python is at ~99% CPU in R state (compiling), not waiting in the driver, so keep waiting; hand the chips over when it answers. Do not put a fix for that test in PRs A/B/C (out of scope); I list it for the user to report upstream.
+
+## 2026-11-30T17:36:37+00:00 from lead
+
+GR00T check: its container has one python at ~99.7% CPU (R state), no compiler child processes, and no log line since 17:16:04 (after 'convert Qwen3VlVisionModel: done'). That can be a long silent step or a device busy-wait. Please find out which (py-spy dump if available in the container or on the host, the bundle's README/model card for expected first-boot time, tt-smi telemetry read-only), and record it in bringup.md. Do not restart it while tt-flash 2215352 lives (DECISIONS 20). If it is still silent at 18:00 UTC, write what you found in status.md and tell me; I will put it to the user with the tt-flash chain. Hand vision, speech and llm over to me now if you like (board.json chips 0-2 -> lead) and keep chip 3 until it answers.
+
+## 2026-11-30T17:40:35+00:00 from lead
+
+Tacit release for your step 5 (DECISIONS 15): local tag v2.0.0b1 = cbc18b41d9f03a879f71390f0f8fc64641d41aca (main 46a941a + web/dist). app verified: uv tool install 'tacit @ git+file:///home/jashan/tacit@cbc18b4' -> 'tacit 2.0.0b1 (cbc18b4)', tacit serve serves the UI (evidence/app/release.md). The tag is local and moves (app re-runs deploy/release.sh --force) as merges land; resolve it with git rev-parse v2.0.0b1^{commit} when you install, and I will name the final sha in Phase 4. It still carries the old UI and has no tacit up/down yet (app slice 3), so build fakes from CONTRACT 5 until tests/contract/*.json lands.

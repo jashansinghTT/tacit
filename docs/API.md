@@ -265,6 +265,10 @@ Every long action is a job. The snapshot (`GET /api/jobs/{id}`, and every snapsh
   a job that had not started is `cancelled` at once. 409 `not_running` when it already ended, 404 when unknown.
 - `POST /api/skills/{id}/process`, `/verify` and `/audit` also return `command` (the job's `cli`).
 - New job kinds (robot): `task_check`, `dataset`, `train_v2`, `eval`, `export`, `deploy`, `soak`.
+- Test-only fault switch: `TACIT_FAULT=<kind>[,<kind>…]` in the app's environment when it starts makes
+  every job of those kinds fail when it starts its first stage (a job without stages, before its work),
+  with the card cause `injected fault (TACIT_FAULT)`. The job's own failure handling runs (a faulted
+  `process` job leaves its skill `failed`). Off unless set; `tacit up` and tt never set it.
 
 Commands come from one renderer, `tacit.commands` (CONTRACT 2c): `render(verb, *args, **opts)` gives
 `{"command": "tt tacit train ds_8k2m --steps 20000 --seeds 3", "argv": [...]}` (`seeds=3` → `--seeds 3`,
@@ -283,4 +287,5 @@ Commands come from one renderer, `tacit.commands` (CONTRACT 2c): `render(verb, *
   "run": {"method": "POST", "path": "/api/…", "params": {defaults}}|null, "logs_command", "cancel_command"}`.
   The UI runs a step by sending `run.params` (edited) to `run.path`, and shows `command` exactly as given.
   `command` is null when the step needs something that does not exist yet (a dataset, a policy).
-  The robot steps come from the robot part (`tacit.robot.api.pipeline_state`).
+  The robot steps come from the robot part (`tacit.robot.api.pipeline_state`). If it raises, the page
+  still answers: every robot step is `failed` with the summary `Robot state unavailable: <error>`.
