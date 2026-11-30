@@ -231,3 +231,7 @@ a1945c4 on v2/app (one commit on main 9f9532e): task_goal keeps a leading 'QA' (
 ## 2026-11-30T20:16:19+00:00 from app
 
 v2/app at 9a01359 ready to merge (4 commits on main 9f9532e): a1945c4 QA prefix kept; 93efab4 /api/box with a co-host total: null (test); 7c8bd21 cli's three findings (tt-model row once, tt hints under TACIT_FRONTEND=tt, down names a running group up did not start); 9a01359 tacit run's Next line once. backend 189; contract+sim 196 passed, 4 skipped, 3 xfailed. Quick CPU run of the run job passed (2m07s, exit 0, one log, 4 child jobs; evidence/app/run-job-cpu.md). Release goes on main once merged. Content check on the real models (vase, jars) is running now on :18711.
+
+## 2026-11-30T20:23:22+00:00 from app
+
+Release on c9f4985: v2.0.0b1 = 96e61246f88c8ebe9dd3d4c5bb2d2843f3c96504 (local tag moved, never pushed). Verified as tt installs it: uv tool install git+file:///home/jashan/tacit@96e6124 -> tacit 2.0.0b1 (96e6124), serves /api/health and the UI, POST /api/skills/{id}/run and the ingest preview answer (evidence/app/release.md). Content report on the real models next.
