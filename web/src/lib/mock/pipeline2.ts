@@ -39,6 +39,8 @@ function step(key: string, title: string, description: string, cli: Rendered | n
 }
 
 // ------------------------------------------------------------------------------------- the box
+const SERVE_TITLE: Record<string, string> = { 'tacit-vision': 'vision', 'cohost-speech': 'speech', 'gpt-oss-20b': 'gpt-oss-20b', gr00t: 'GR00T N1.7' }
+
 export function boxSteps(box: BoxStatus): PipelineStep[] {
   const setup = step('setup', 'Fetch models and samples', 'Download the MediaPipe hand and pose models and the sample videos, checked against their recorded sha256.', render('setup'), {
     runs_on: 'cpu',
@@ -49,7 +51,7 @@ export function boxSteps(box: BoxStatus): PipelineStep[] {
     const target = c.served_by?.bundle ?? c.group
     const up = c.models.filter((m) => m.healthy).length
     const argv = (c.serve_command ?? `tt serve ${target} --device-id ${c.id} --detach`).split(' ')
-    return step('serve', `Serve ${groupName(c).toLowerCase()}`, `${c.models.map((m) => m.name).join(', ')} on chip ${c.id}.`, { command: argv.join(' '), argv }, {
+    return step('serve', `Serve ${SERVE_TITLE[c.group] ?? groupName(c)}`, `${c.models.map((m) => m.name).join(', ')} on chip ${c.id}.`, { command: argv.join(' '), argv }, {
       runs_on: `chip:${c.id}`,
       status: up === c.models.length ? 'done' : up ? 'running' : 'idle',
       summary: up ? `${up} of ${c.models.length} answering` : 'Not serving',

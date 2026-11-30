@@ -13,8 +13,10 @@ import { CommandBlock } from '@/components/ui/CommandBlock'
  */
 export function FailureCard({ failure, live, onRetry, onViewLog }: { failure: JobFailure; live?: boolean; onRetry?: () => void; onViewLog?: () => void }) {
   const actions = failureActions(failure)
-  const commands = actions.filter((a) => a.command)
-  const links = actions.filter((a) => !a.command && a.href)
+  // Retry and Read the log become buttons when the panel can do them; their commands show otherwise.
+  const asButton = (a: (typeof actions)[number]) => (a.kind === 'retry' && Boolean(onRetry)) || (a.kind === 'log' && Boolean(onViewLog))
+  const commands = actions.filter((a) => a.command && a.kind !== 'link' && !asButton(a))
+  const links = actions.filter((a) => a.kind === 'link' && a.href)
   const notes = actions.filter((a) => !a.command && !a.href && a.kind !== 'retry' && a.kind !== 'log')
   return (
     <div
