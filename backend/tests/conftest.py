@@ -7,6 +7,7 @@ import tempfile
 from pathlib import Path
 
 _TMP = Path(tempfile.mkdtemp(prefix="tacit-test-"))
+os.environ["TACIT_HOME"] = str(_TMP / "home")
 os.environ["TACIT_DATA"] = str(_TMP)
 os.environ["TACIT_SEED"] = "0"
 # MediaPipe model files are large; reuse the real ones.
@@ -16,6 +17,10 @@ for f in _real_models.glob("*.task"):
     dst = _TMP / "models" / f.name
     if not dst.exists():
         os.symlink(f, dst)
+
+from tacit import config  # noqa: E402  (after the environment above)
+
+config.ensure_dirs()  # the app makes these when it starts; some fixtures write samples before that
 
 FIXTURES = Path(__file__).parent / "fixtures"
 

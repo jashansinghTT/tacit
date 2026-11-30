@@ -1,0 +1,71 @@
+# Tacit's default recipe: nine models on four Blackhole chips, one model group per chip.
+# `tacit recipes --json` reports it, `tacit up` serves it, and the backend reads model URLs from it.
+# A group is served with `tt-model serve <bundle or manifest> --device-id <chip> --port <first port>
+# [--profile <profile>] --detach`; its container is named `tt-model-<manifest_name>-<profile>`.
+# `key` is the backend's name for a member (env override `TACIT_<KEY>_URL`).
+
+name = "default"
+description = "Nine models on four Blackhole chips"
+default = true
+host = "127.0.0.1"
+app_port = 8710
+
+[requires]
+arch = "blackhole"
+chips = 4
+
+[[groups]]
+name = "vision"
+title = "Vision co-host"
+bundle = "tacit/cohost-vision"
+source = "local"                                         # built by `tacit vision build`
+manifest = "build/cohost-vision/tt_kernel_manifest.json"  # under TACIT_HOME
+manifest_name = "cohost-vision"
+profile = "p150"
+chips = "0"
+status_port = 21004
+members = [
+  {name = "hamer", key = "hamer", model = "HaMeR", role = "3D hands", roles = ["hands"], port = 21000, health = "/health"},
+  {name = "gaze", key = "gaze", model = "Gaze-LLE", role = "gaze target", roles = ["gaze"], port = 21001, health = "/health"},
+  {name = "rfdetr", key = "rfdetr", model = "RF-DETR", role = "parts and objects", roles = ["objects"], port = 21002, health = "/health"},
+  {name = "vggt", key = "vggt", model = "VGGT-1B", role = "3D rebuild, verification", roles = ["geometry"], port = 21003, health = "/health"},
+]
+
+[[groups]]
+name = "speech"
+title = "Speech co-host"
+bundle = "jashansinghTT/cohost-speech-blackhole"
+source = "hub"
+manifest_name = "cohost-speech-blackhole"
+profile = "p150"
+chips = "1"
+status_port = 21013
+members = [
+  {name = "whisper", key = "whisper", model = "Whisper large-v3", role = "speech to text", roles = ["stt"], port = 21010, health = "/health"},
+  {name = "s2pro", key = "tts", model = "S2 Pro", role = "text to speech", roles = ["tts"], port = 21011, health = "/v1/models"},
+  {name = "music3", key = "music", model = "MiniMax Music 3", role = "lesson music", roles = ["music"], port = 21012, health = "/v1/models"},
+]
+
+[[groups]]
+name = "llm"
+title = "Language model"
+bundle = "jashansinghTT/gpt-oss-20b-blackhole-fast"
+source = "hub"
+manifest_name = "gpt-oss-20b-blackhole-fast"
+profile = "p150"
+chips = "2"
+members = [
+  {name = "llm", key = "llm", model = "gpt-oss-20b", model_id = "openai/gpt-oss-20b", role = "coach, writer, tutor", roles = ["llm"], port = 21020, health = "/v1/models", api = "/v1"},
+]
+
+[[groups]]
+name = "gr00t"
+title = "Robot foundation model"
+bundle = "changh95/GR00T-N1.7-3B-p150"
+source = "hub"
+manifest_name = "gr00t-n1.7-3b-p150"
+profile = "default"
+chips = "3"
+members = [
+  {name = "gr00t", key = "gr00t", model = "GR00T N1.7", role = "robot foundation policy", roles = ["robot"], port = 21030, health = "/health"},
+]

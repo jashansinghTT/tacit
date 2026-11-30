@@ -14,7 +14,7 @@ from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 from . import jobs, reflex, seed
 from .box import box_status
-from .config import MEDIA, SAMPLES, VERSION, WEB_DIST, WEB_PUBLIC
+from .config import HOME, MEDIA, SAMPLES, VERSION, WEB_DIST, WEB_PUBLIC, ensure_dirs, recipe_name
 from .db import LessonProgress, SkillRow, User, init_db, select, session
 from .exchange import market
 from .learn import audit, i18n, practice
@@ -61,6 +61,7 @@ async def _listing_error(_: Request, e: market.ListingError):
 
 @app.on_event("startup")
 async def _startup() -> None:
+    ensure_dirs()
     init_db()
     seed.seed_users()
     seed.samples()
@@ -177,7 +178,8 @@ def user_id(x_tacit_user: str | None) -> str:
 # ------------------------------------------------------------------------------------ system
 @app.get("/api/health")
 async def health_():
-    return {"ok": True, "version": VERSION}
+    """Identity and liveness, no model probes: tt and `tacit status` tell this app from another one by `home`."""
+    return {"ok": True, "version": VERSION, "home": str(HOME), "recipe": recipe_name(), "pid": os.getpid()}
 
 
 @app.get("/api/box")
@@ -913,7 +915,7 @@ async def reflex_stop():
 
 
 # ------------------------------------------------------------------------------------ static
-app.mount("/media", StaticFiles(directory=str(MEDIA)), name="media")
+app.mount("/media", StaticFiles(directory=str(MEDIA), check_dir=False), name="media")   # created at startup
 _sim_dir = WEB_DIST / "sim" if (WEB_DIST / "sim").exists() else WEB_PUBLIC / "sim"
 if _sim_dir.exists():
     app.mount("/sim", StaticFiles(directory=str(_sim_dir)), name="sim")

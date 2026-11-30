@@ -1,0 +1,237 @@
+
+Running 33 tests using 2 workers
+
+[1/33] [smoke] › e2e/box.spec.ts:5:1 › the box page shows four chips and their models
+[2/33] [smoke] › e2e/flows.spec.ts:157:3 › with the capture camera › F1 landing and navigation render with no console errors
+[3/33] [smoke] › e2e/robot.spec.ts:40:1 › the index lists skills with their robot readiness
+[4/33] [smoke] › e2e/robot.spec.ts:51:1 › the lab draws the scene, the explainer and the five modes
+[5/33] [smoke] › e2e/robot.spec.ts:67:1 › a link to a skill that is not on this box opens a ready one
+[6/33] [smoke] › e2e/robot.spec.ts:76:1 › replay the human: the arm follows the expert, her hands alongside
+[7/33] [smoke] › e2e/flows.spec.ts:204:3 › with the capture camera › F2 sample video is processed into a ready skill with steps, verification and SOP
+[WebServer] 4:52:26 PM [vite] http proxy error: /api/samples
+[WebServer] Error: connect ECONNREFUSED 127.0.0.1:8710
+[WebServer]     at TCPConnectWrap.afterConnect [as oncomplete] (node:net:2083:16)
+
+  1) [smoke] › e2e/flows.spec.ts:204:3 › with the capture camera › F2 sample video is processed into a ready skill with steps, verification and SOP 
+
+    Error: GET /api/samples -> 500
+
+    expect(received).toBeTruthy()
+
+    Received: false
+
+      114 |     return go()
+      115 |   })
+    > 116 |   expect(r.ok(), `${init?.method ?? 'GET'} ${url} -> ${r.status()}`).toBeTruthy()
+          |                                                                      ^
+      117 |   return (await r.json()) as T
+      118 | }
+      119 |
+        at api (/home/jashan/tacit-wt/v2-ui/web/e2e/flows.spec.ts:116:70)
+        at /home/jashan/tacit-wt/v2-ui/web/e2e/flows.spec.ts:208:21
+
+    Error Context: test-results/flows-with-the-capture-cam-d50c9--steps-verification-and-SOP-smoke/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/flows-with-the-capture-cam-d50c9--steps-verification-and-SOP-smoke/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/flows-with-the-capture-cam-d50c9--steps-verification-and-SOP-smoke/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+[8/33] [smoke] › e2e/flows.spec.ts:257:3 › with the capture camera › F3 live capture with the fake camera gets a spoken coach question and a transcribed answer
+  2) [smoke] › e2e/flows.spec.ts:257:3 › with the capture camera › F3 live capture with the fake camera gets a spoken coach question and a transcribed answer 
+
+    Error: ENOENT: no such file or directory, open '/home/jashan/tacit/data/e2e/answer.txt'
+
+      259 |     const run = new Run(page, info)
+      260 |     await persona(page, 'u_maria')
+    > 261 |     const answerText = fs.readFileSync(path.join(MEDIA, 'answer.txt'), 'utf8').trim()
+          |                           ^
+      262 |     await page.goto('/studio?source=webcam')
+      263 |     await page.getByTestId('camera-preview').click()
+      264 |     await run.time('camera preview', 5, async () => {
+        at /home/jashan/tacit-wt/v2-ui/web/e2e/flows.spec.ts:261:27
+
+    Error Context: test-results/flows-with-the-capture-cam-8b163-on-and-a-transcribed-answer-smoke/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/flows-with-the-capture-cam-8b163-on-and-a-transcribed-answer-smoke/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/flows-with-the-capture-cam-8b163-on-and-a-transcribed-answer-smoke/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+[9/33] [smoke] › e2e/flows.spec.ts:345:3 › with the practice camera › F4 learn: narration plays, practice scores with a hint, tutor answers by text and voice
+[WebServer] 4:52:27 PM [vite] http proxy error: /api/skills?status=ready&include_test=1
+[WebServer] Error: connect ECONNREFUSED 127.0.0.1:8710
+[WebServer]     at TCPConnectWrap.afterConnect [as oncomplete] (node:net:2083:16)
+
+  3) [smoke] › e2e/flows.spec.ts:345:3 › with the practice camera › F4 learn: narration plays, practice scores with a hint, tutor answers by text and voice 
+
+    Error: GET /api/skills?status=ready&include_test=1 -> 500
+
+    expect(received).toBeTruthy()
+
+    Received: false
+
+      114 |     return go()
+      115 |   })
+    > 116 |   expect(r.ok(), `${init?.method ?? 'GET'} ${url} -> ${r.status()}`).toBeTruthy()
+          |                                                                      ^
+      117 |   return (await r.json()) as T
+      118 | }
+      119 |
+        at api (/home/jashan/tacit-wt/v2-ui/web/e2e/flows.spec.ts:116:70)
+        at sharedSkill (/home/jashan/tacit-wt/v2-ui/web/e2e/flows.spec.ts:141:16)
+        at learnFlow (/home/jashan/tacit-wt/v2-ui/web/e2e/flows.spec.ts:367:19)
+        at /home/jashan/tacit-wt/v2-ui/web/e2e/flows.spec.ts:352:7
+
+    Error Context: test-results/flows-with-the-practice-ca-73c1c-r-answers-by-text-and-voice-smoke/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/flows-with-the-practice-ca-73c1c-r-answers-by-text-and-voice-smoke/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/flows-with-the-practice-ca-73c1c-r-answers-by-text-and-voice-smoke/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+[10/33] [smoke] › e2e/flows.spec.ts:447:3 › the rest › F5 robot lab: train, evaluate at least 80% over 20 trials, GR00T run streams frames
+[WebServer] 4:52:28 PM [vite] http proxy error: /api/skills?status=ready&include_test=1
+[WebServer] Error: connect ECONNREFUSED 127.0.0.1:8710
+[WebServer]     at TCPConnectWrap.afterConnect [as oncomplete] (node:net:2083:16)
+
+  4) [smoke] › e2e/flows.spec.ts:447:3 › the rest › F5 robot lab: train, evaluate at least 80% over 20 trials, GR00T run streams frames 
+
+    Error: GET /api/skills?status=ready&include_test=1 -> 500
+
+    expect(received).toBeTruthy()
+
+    Received: false
+
+      114 |     return go()
+      115 |   })
+    > 116 |   expect(r.ok(), `${init?.method ?? 'GET'} ${url} -> ${r.status()}`).toBeTruthy()
+          |                                                                      ^
+      117 |   return (await r.json()) as T
+      118 | }
+      119 |
+        at api (/home/jashan/tacit-wt/v2-ui/web/e2e/flows.spec.ts:116:70)
+        at sharedSkill (/home/jashan/tacit-wt/v2-ui/web/e2e/flows.spec.ts:141:16)
+        at /home/jashan/tacit-wt/v2-ui/web/e2e/flows.spec.ts:451:21
+
+    Error Context: test-results/flows-the-rest-F5-robot-la-7f199-ls-GR00T-run-streams-frames-smoke/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/flows-the-rest-F5-robot-la-7f199-ls-GR00T-run-streams-frames-smoke/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/flows-the-rest-F5-robot-la-7f199-ls-GR00T-run-streams-frames-smoke/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+[11/33] [smoke] › e2e/flows.spec.ts:496:3 › the rest › F6 exchange: list, license as buyer, download the pack, earnings show the royalty
+[WebServer] 4:52:29 PM [vite] http proxy error: /api/skills?status=ready&include_test=1
+[WebServer] Error: connect ECONNREFUSED 127.0.0.1:8710
+[WebServer]     at TCPConnectWrap.afterConnect [as oncomplete] (node:net:2083:16)
+
+  5) [smoke] › e2e/flows.spec.ts:496:3 › the rest › F6 exchange: list, license as buyer, download the pack, earnings show the royalty 
+
+    Error: GET /api/skills?status=ready&include_test=1 -> 500
+
+    expect(received).toBeTruthy()
+
+    Received: false
+
+      114 |     return go()
+      115 |   })
+    > 116 |   expect(r.ok(), `${init?.method ?? 'GET'} ${url} -> ${r.status()}`).toBeTruthy()
+          |                                                                      ^
+      117 |   return (await r.json()) as T
+      118 | }
+      119 |
+        at api (/home/jashan/tacit-wt/v2-ui/web/e2e/flows.spec.ts:116:70)
+        at sharedSkill (/home/jashan/tacit-wt/v2-ui/web/e2e/flows.spec.ts:141:16)
+        at /home/jashan/tacit-wt/v2-ui/web/e2e/flows.spec.ts:499:21
+
+    Error Context: test-results/flows-the-rest-F6-exchange-13714-k-earnings-show-the-royalty-smoke/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/flows-the-rest-F6-exchange-13714-k-earnings-show-the-royalty-smoke/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/flows-the-rest-F6-exchange-13714-k-earnings-show-the-royalty-smoke/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+[12/33] [smoke] › e2e/flows.spec.ts:567:3 › the rest › F7 box page shows all nine models healthy on four chips
+[WebServer] 4:52:30 PM [vite] http proxy error: /api/box
+[WebServer] Error: connect ECONNREFUSED 127.0.0.1:8710
+[WebServer]     at TCPConnectWrap.afterConnect [as oncomplete] (node:net:2083:16)
+
+  6) [smoke] › e2e/flows.spec.ts:567:3 › the rest › F7 box page shows all nine models healthy on four chips 
+
+    Error: GET /api/box -> 500
+
+    expect(received).toBeTruthy()
+
+    Received: false
+
+      114 |     return go()
+      115 |   })
+    > 116 |   expect(r.ok(), `${init?.method ?? 'GET'} ${url} -> ${r.status()}`).toBeTruthy()
+          |                                                                      ^
+      117 |   return (await r.json()) as T
+      118 | }
+      119 |
+        at api (/home/jashan/tacit-wt/v2-ui/web/e2e/flows.spec.ts:116:70)
+        at /home/jashan/tacit-wt/v2-ui/web/e2e/flows.spec.ts:580:17
+
+    Error Context: test-results/flows-the-rest-F7-box-page-6c047-odels-healthy-on-four-chips-smoke/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/flows-the-rest-F7-box-page-6c047-odels-healthy-on-four-chips-smoke/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/flows-the-rest-F7-box-page-6c047-odels-healthy-on-four-chips-smoke/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+[13/33] [smoke] › e2e/flows.spec.ts:592:3 › extra › X1 guided tour: every stop lands on its page and highlights its target (SPEC 8)
+[14/33] [smoke] › e2e/skills.spec.ts:3:1 › the skills list filters and opens a skill
+[15/33] [smoke] › e2e/skills.spec.ts:10:1 › every skill tab renders
+[16/33] [smoke] › e2e/skills.spec.ts:33:1 › an expert can answer a pending question by typing
+[17/33] [smoke] › e2e/skills.spec.ts:52:1 › a supervisor audits a worker run against the skill
+[18/33] [smoke] › e2e/robot.spec.ts:89:1 › train a policy: demos, then epochs with a live loss curve
+[19/33] [smoke] › e2e/smoke.spec.ts:5:1 › landing renders the hero, hotspots and every section
+[20/33] [smoke] › e2e/smoke.spec.ts:18:1 › a hero hotspot opens its detail and Escape returns
+[21/33] [smoke] › e2e/smoke.spec.ts:28:1 › the top bar reaches every page
+[22/33] [smoke] › e2e/smoke.spec.ts:47:1 › the persona switcher changes who the app acts as
+[23/33] [smoke] › e2e/smoke.spec.ts:55:1 › the guided tour walks Watch, Check, Teach, Do, Earn
+[24/33] [smoke] › e2e/smoke.spec.ts:68:1 › unknown routes show the 404 page
+[25/33] [smoke] › e2e/studio.spec.ts:6:1 › live capture with the fake camera reaches the coach and processing
+[26/33] [smoke] › e2e/robot.spec.ts:102:1 › evaluate: the trial grid fills in and gives a success rate
+[27/33] [smoke] › e2e/studio.spec.ts:39:1 › the source picker offers webcam, sample and upload
+[28/33] [smoke] › e2e/studio.spec.ts:52:1 › processing follows a job the box re-ran after a restart
+[29/33] [smoke] › e2e/robot.spec.ts:118:1 › run the trained policy on a seeded scene
+[30/33] [smoke] › e2e/studio.spec.ts:67:1 › hands-free answers a question before its voice arrives
+[31/33] [smoke] › e2e/robot.spec.ts:127:1 › run GR00T on chip 3: camera frames, instruction and per-call latency
+[32/33] [smoke] › e2e/studio.spec.ts:79:1 › sample clips carry their footage credit
+[33/33] [smoke] › e2e/studio.spec.ts:95:1 › a sample-based skill credits its footage where the video plays
+  6 failed
+    [smoke] › e2e/flows.spec.ts:204:3 › with the capture camera › F2 sample video is processed into a ready skill with steps, verification and SOP 
+    [smoke] › e2e/flows.spec.ts:257:3 › with the capture camera › F3 live capture with the fake camera gets a spoken coach question and a transcribed answer 
+    [smoke] › e2e/flows.spec.ts:345:3 › with the practice camera › F4 learn: narration plays, practice scores with a hint, tutor answers by text and voice 
+    [smoke] › e2e/flows.spec.ts:447:3 › the rest › F5 robot lab: train, evaluate at least 80% over 20 trials, GR00T run streams frames 
+    [smoke] › e2e/flows.spec.ts:496:3 › the rest › F6 exchange: list, license as buyer, download the pack, earnings show the royalty 
+    [smoke] › e2e/flows.spec.ts:567:3 › the rest › F7 box page shows all nine models healthy on four chips 
+  27 passed (2.2m)

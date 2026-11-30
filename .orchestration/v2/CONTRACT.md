@@ -33,6 +33,9 @@ same thing.
 - `GET /api/jobs?kind=&skill_id=&status=&limit=` lists jobs, newest first.
 - `GET /api/jobs/{id}/log?after=<n>` → `{"lines": [line, ...], "next": <n>}`.
 - `POST /api/jobs/{id}/cancel` → the snapshot with `status: "cancelling"` then `"cancelled"`.
+- Test-only fault injection (DECISIONS 17): `TACIT_FAULT=<kind>[,<kind>…]`, read once at app start,
+  makes every job of those kinds fail at its first stage with a classified `error`
+  (`cause: "injected fault (TACIT_FAULT)"`). Unset by default; never set by `tacit up` or tt.
 - New job kinds: `task_check`, `dataset`, `train_v2`, `eval`, `export`, `deploy`, `soak`.
 - Pipeline steps, rendered by one module (`backend/tacit/commands.py`) for both these endpoints
   and `job.cli`, so the command shown is the command run:
@@ -54,8 +57,27 @@ same thing.
   `X-Tacit-User` keeps working for old clients; lesson sessions take a `trainee` name.
 - `/api/box` adds: `devices` (from `tt device status --json` when tt is installed, else from
   `/sys/class/tenstorrent`: index, board_type, temperature_c, power_w, aiclk_mhz, voltage_v),
-  `host` (`cpu_pct`, `ram_pct`, `ram_gb`), and per model group `served_by` (bundle, container,
-  started_by_tacit) and `serve_command`.
+  `host_load` (`cpu_pct`, `ram_pct`, `ram_gb`; `host` stays the hostname string, DECISIONS 16), and
+  per model group `served_by` (bundle, container, started_by_tacit) and `serve_command`.
+
+## 2c. Python seams between app and robot (owner: lead)
+
+So the two cards build in parallel without waiting on each other (DECISIONS 14):
+
+- `tacit.commands.render(verb: str, *args, **opts) -> {"command": str, "argv": list[str]}` (app).
+  `verb` is a CONTRACT 4 verb path with spaces (`"train"`, `"dataset build"`, `"skill ingest"`,
+  `"logs"`); `args` are positionals, `opts` long options (`seeds=3` → `--seeds 3`, `True` → bare flag,
+  `None` dropped, lists joined by commas). `argv` starts `["tt", "tacit", …]` and `command` is
+  `shlex.join(argv)`. Every `job.cli`, `stages[i].cli` and pipeline `command` comes from it; nobody
+  else formats a `tt …` string. The box steps (`tt serve …`, `tt launch tacit`) use
+  `tacit.commands.render_tt(*argv_after_tt)` with the same return shape.
+- `tacit.robot.api.pipeline_state(skill_id: str) -> dict[str, dict]` (robot). Keys `task`,
+  `dataset`, `train`, `eval`, `export`, `deploy`; each value
+  `{"status", "job_id", "summary", "runs_on", "cli": {"verb", "args", "opts"}, "run": {"method", "path", "params"}|null}`
+  where `cli` is what `render` takes and `run` the CONTRACT 3 call with its defaults (for example the
+  newest dataset id for `train`). The app's `GET /api/skills/{id}/pipeline` calls it and adds `key`,
+  `title`, `description`, `command`, `argv`, `logs_command`, `cancel_command`. Until robot lands it,
+  the app imports it lazily and falls back to a stub (`idle`, default params) when it is missing.
 
 ## 3. Robot v2 API (owner: robot)
 

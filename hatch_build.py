@@ -1,0 +1,27 @@
+"""Put the read-only assets inside the `tacit` wheel: the built web UI, the recipes, the vision build
+context and the simulator's robot model. An editable install leaves them where they are (the checkout
+fallback in `tacit.config` finds them), so developers do not need a web build to install."""
+from __future__ import annotations
+
+from pathlib import Path
+
+from hatchling.builders.hooks.plugin.interface import BuildHookInterface
+
+ASSETS = {
+    "web/dist": "tacit/_web",
+    "backend/tacit/recipes": "tacit/_recipes",
+    "models/cohost-vision": "tacit/_vision",
+    "sim/third_party/mujoco_menagerie": "tacit/_menagerie",
+}
+
+
+class CustomBuildHook(BuildHookInterface):
+    def initialize(self, version: str, build_data: dict) -> None:
+        if self.target_name != "wheel" or version == "editable":
+            return
+        root = Path(self.root)
+        if not (root / "web" / "dist" / "index.html").is_file():
+            raise RuntimeError("web/dist is missing: build the web UI first (cd web && npm ci && npm run build), "
+                               "so the wheel can serve it without Node")
+        for src, dst in ASSETS.items():
+            build_data["force_include"][str(root / src)] = dst
