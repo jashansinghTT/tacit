@@ -81,15 +81,19 @@ def _run(cmd: list[str], log: Path, what: str, env: dict | None = None) -> None:
         raise Failure(f"{what} failed (exit {r.returncode})", evidence=tail[-1][:300] if tail else "", log_path=str(log))
 
 
-def build(group: dict, ui: Ui, force: bool = False) -> dict:
-    """Pull what is missing, build, record. Returns `{built, image, manifest, members}`."""
+def build(group: dict, ui: Ui, force: bool = False, checked_tt_model: str | Path | None = None) -> dict:
+    """Pull what is missing, build, record. Returns `{built, image, manifest, members}`. `checked_tt_model`:
+    a cohost-capable tt-model the caller already checked and showed (`tacit up`), so it is not shown twice."""
     if shutil.which("docker") is None:
         raise Failure("docker is not installed", detail="The vision group runs as a docker image.",
                       consequence="Nothing was built.")
     manifest = Path(group["manifest_path"])
-    with ui.step("tt-model with the co-host runtime") as st:
-        tm = tt_model.require_cohost()
-        st.detail = tilde(tm)
+    if checked_tt_model is not None:
+        tm = Path(checked_tt_model)
+    else:
+        with ui.step("tt-model with the co-host runtime") as st:
+            tm = tt_model.require_cohost()
+            st.detail = tilde(tm)
     images = group["build"]["images"]
     members = []
     if not force:

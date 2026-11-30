@@ -136,3 +136,14 @@ def test_no_tt_model_at_all_says_how_to_get_one(box, monkeypatch):
     monkeypatch.setenv("PATH", str(box["ttm"].parent / "bin"))   # fake docker only
     res = runner.invoke(app, ["vision", "build"])
     assert res.exit_code == 1 and "tt-model is not installed" in res.stderr
+
+
+def test_a_tt_model_up_already_checked_is_used_and_not_shown_again(box):
+    """cli's H6: `tacit up` shows the tt-model row, then the vision build showed it a second time."""
+    from rich.console import Console
+
+    from tacit.cli.ui import Ui
+    ui = Ui(Console(record=True, width=200, file=open(os.devnull, "w")))
+    out = vision_cli.build(vision_cli.vision_group(), ui, checked_tt_model=box["ttm"] / "bin" / "tt-model")
+    assert out["built"] and "tt-model with the co-host runtime" not in ui.console.export_text()
+    assert any(c.startswith("tt-model pull") for c in _calls(box))

@@ -410,8 +410,4 @@ def _run(target: str, preset: str, ui: Ui, *, from_key=None, title=None, expert=
         emit_json(out)
     elif table:
         typer.echo(table)
-    ds, run_id = out.get("dataset_id"), out.get("run_id")
-    nxt = [c for c in (tt(f"export {ds} --format lerobot") if ds else None, tt(f"deploy {run_id}") if run_id else None) if c]
-    if nxt:
-        ui.say("Next: " + " · ".join(nxt))
-    return out
+    return out   # the run's log ended with its next steps (export, deploy)
