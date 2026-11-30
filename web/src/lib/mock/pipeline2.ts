@@ -4,6 +4,7 @@ import type { BoxStatus, PipelineStep, Skill } from '../api/types'
 import { cancelCommand, logsCommand, render, renderTt, type Rendered } from './commands'
 import { cancel2, latest2, list2, log2, snapshot2, startJob2 } from './jobs2'
 import { MockHttpError } from './errors'
+import { samples } from './data'
 import * as robot from './robot2'
 import { groupName } from '../box'
 
@@ -256,7 +257,9 @@ export function v2Routes(skillOr404: (id: string) => Skill, box: () => BoxStatus
       if (key === 'ingest') {
         const p = params ?? {}
         if (p.source === 'live') return { command: null, argv: null, unrendered: [], missing: [], note: 'live capture runs in the browser; the CLI ingests a recorded file' }
-        const video = p.source === 'sample' ? `~/.tacit/data/samples/${String(p.sample_id ?? 'sample').replace(/^smp_/, '')}.mp4` : p.video ? String(p.video) : null
+        // as the backend: an unknown sample is a 404 ("no sample None" when none is given)
+        if (p.source === 'sample' && !samples.some((x) => x.id === p.sample_id)) throw new MockHttpError(404, 'not_found', `no sample ${String(p.sample_id ?? 'None')}`)
+        const video = p.source === 'sample' ? `~/.tacit/data/samples/${String(p.sample_id).replace(/^smp_/, '')}.mp4` : p.video ? String(p.video) : null
         if (!video) return { command: null, argv: null, unrendered: [], missing: ['video'] }
         return { ...render('skill ingest', [video], { title: (p.title as string) || null, expert: (p.expert as string) || null, consent: Boolean(p.consent) }), unrendered: [], missing: [] }
       }

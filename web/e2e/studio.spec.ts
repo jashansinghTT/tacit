@@ -40,9 +40,12 @@ test('live capture with the fake camera reaches the coach and processing', async
 test('the source picker offers upload, webcam and sample', async ({ page }) => {
   await page.goto('/new')
   await page.getByText('Use a sample', { exact: true }).click()
-  await expect(page.locator('[data-testid^="sample-smp_"]').first().or(page.getByText('No sample clips on this box yet'))).toBeVisible()
+  await expect(page.locator('[data-testid^="sample-smp_"]').first().or(page.getByTestId('samples-empty'))).toBeVisible()
   await page.getByText('Upload a video', { exact: true }).click()
   await expect(page.getByTestId('upload-drop')).toBeVisible()
+  // no file yet: no command, and the page says when one appears
+  await expect(page.getByTestId('new-command')).toHaveCount(0)
+  await expect(page.getByTestId('new-command-note')).toHaveText('The equivalent command shows once a video is chosen.')
   await page.getByText('Record with the webcam', { exact: true }).click()
   // a live capture has no CLI equivalent, and the page says so instead of making one up
   if (!REAL) await expect(page.getByTestId('new-command-note')).toContainText('live capture runs in the browser')
@@ -64,6 +67,20 @@ test('Start with a sample records the expert and consent and opens the pipeline'
   await expect(page.getByTestId('skill-meta')).toContainText('Ana Ruiz')
   await expect(page.getByTestId('skill-meta')).toContainText('consent given')
   await expect(page.getByTestId('step-skill')).toHaveAttribute('data-status', /queued|running/)
+})
+
+test('a box without samples says how to fetch them', async ({ page }) => {
+  test.skip(REAL, 'needs a box whose setup has not run')
+  await page.addInitScript(() => localStorage.setItem('tacit.mock.nosamples', '1'))
+  await page.goto('/new?source=sample')
+  const empty = page.getByTestId('samples-empty')
+  await expect(empty).toContainText('No sample videos on this box yet.')
+  await expect(empty.getByTestId('samples-setup-command').getByTestId('command')).toHaveText('tt tacit setup')
+  await expect(page.getByTestId('new-start')).toBeDisabled()
+  // nothing to preview without a sample (the backend 404s an unknown one)
+  await expect(page.getByTestId('new-command')).toHaveCount(0)
+  await empty.getByRole('link', { name: 'Box' }).click()
+  await expect(page.getByTestId('page-box')).toBeVisible()
 })
 
 // QA-8: a backend restart fails the running job and re-runs it under a new id. The Studio must

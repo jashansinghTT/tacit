@@ -202,7 +202,8 @@ const routes: [string, RegExp, Handler][] = [
   ['GET', /^\/api\/box$/, () => mockBox()],
   ...v2Routes(skillOr404, mockBox),
   ['GET', /^\/api\/users$/, () => users],
-  ['GET', /^\/api\/samples$/, () => samples],
+  // `localStorage['tacit.mock.nosamples'] = '1'`: a box whose setup has not fetched the samples yet
+  ['GET', /^\/api\/samples$/, () => (localStorage.getItem('tacit.mock.nosamples') ? [] : samples)],
   ['GET', /^\/api\/samples\/([\w-]+)\/verify$/, ({ m }) => {
     const smp = samples.find((x) => x.id === m[1])
     if (!smp) throw notFound(`sample ${m[1]}`)

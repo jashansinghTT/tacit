@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type DragEvent } from 'react'
-import { useNavigate, useSearchParams } from 'react-router-dom'
+import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { useQueryClient } from '@tanstack/react-query'
 import { Button } from '@tenstorrent/vesper/button'
 import { Checkbox } from '@tenstorrent/vesper/checkbox'
@@ -75,8 +75,14 @@ export default function NewSkillPage() {
   const sample = samplesList.find((s) => s.id === sampleId) ?? null
   const ready = source === 'upload' ? Boolean(file) : source === 'sample' ? Boolean(sample) : false
 
-  // the equivalent command comes from the backend (DECISIONS 25); none is shown until it gives one
-  const preview = useCommandPreview(null, 'ingest', { source: source === 'webcam' ? 'live' : source, video: file?.name ?? null, sample_id: sampleId, title, expert, consent })
+  // the equivalent command comes from the backend (DECISIONS 25, 32); none is shown until it gives one. A
+  // sample is previewed once one is picked (an unknown sample is a 404).
+  const previewable = source !== 'sample' || Boolean(sample)
+  const preview = useCommandPreview(
+    null,
+    'ingest',
+    previewable ? { source: source === 'webcam' ? 'live' : source, video: file?.name ?? null, sample_id: source === 'sample' ? sampleId : null, title, expert, consent } : null,
+  )
 
   const pick = (f: File | null | undefined) => {
     if (!f) return
@@ -152,7 +158,22 @@ export default function NewSkillPage() {
           </div>
         )}
 
-        {source === 'sample' && (
+        {source === 'sample' && samples.isSuccess && samplesList.length === 0 && (
+          <div className="flex flex-col gap-vesper-3 rounded-vesper-2 border border-dashed border-vesper-border-secondary p-vesper-6" data-testid="samples-empty">
+            <Typography variant="copy-sm" className="text-vesper-text-primary">
+              No sample videos on this box yet.
+            </Typography>
+            <Typography variant="copy-xs" className="text-vesper-text-secondary">
+              The first step on{' '}
+              <Link to="/box" className="text-vesper-text-primary underline decoration-vesper-border-primary underline-offset-2 hover:decoration-current">
+                Box
+              </Link>{' '}
+              fetches them, or run this on the box:
+            </Typography>
+            <CommandBlock command="tt tacit setup" label="Fetch models and samples" testId="samples-setup-command" />
+          </div>
+        )}
+        {source === 'sample' && samplesList.length > 0 && (
           <fieldset className="flex flex-col gap-vesper-2" data-testid="sample-list">
             <legend className="sr-only">Sample video</legend>
             {samplesList.map((s) => (
@@ -208,6 +229,11 @@ export default function NewSkillPage() {
         {source !== 'webcam' && (
           <>
             {preview.command && <CommandBlock command={preview.command} label="Equivalent command" note="Same as pressing Start, from a terminal on the box." testId="new-command" />}
+            {!preview.command && preview.missing.includes('video') && (
+              <Typography variant="copy-xs" className="text-vesper-text-tertiary" data-testid="new-command-note">
+                The equivalent command shows once a video is chosen.
+              </Typography>
+            )}
             <Button type="button" size="lg" className="w-full" disabled={!ready || busy} onClick={() => void start()} data-testid="new-start">
               Start
             </Button>
