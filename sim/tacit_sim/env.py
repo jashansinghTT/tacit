@@ -223,13 +223,26 @@ class SimEnv:
         d.qpos[ids.arm_qpos] = q
         d.qpos[ids.finger_qpos] = FINGER_OPEN
         placed: list[np.ndarray] = []
+        # The held-out ring reaches towards the bins: a sample must clear their walls by the part's full
+        # horizontal radius, or contact resolution pushes it back into the train region at reset.
+        bin_edge = min((t.pos[0] - t.inner_half - 0.006 for t in self.layout.targets), default=np.inf)
         for o in self.layout.objects:
+            sp = self._specs[o.name]
+            radius = math.hypot(sp.size[0], sp.size[1]) if sp.kind == "box" else sp.size[0]
+            ring_best, ring_gap = None, -1.0    # held-out ring: never fall back to a sample inside it
             for _ in range(500):
                 xy = np.array([self.rng.uniform(*spawn_x), self.rng.uniform(*spawn_y)])
-                if exclude is not None and exclude[0] <= xy[0] <= exclude[1] and exclude[2] <= xy[1] <= exclude[3]:
+                if exclude is not None and (exclude[0] <= xy[0] <= exclude[1] and exclude[2] <= xy[1] <= exclude[3]
+                                            or xy[0] + radius > bin_edge - 0.008):
                     continue
-                if all(np.linalg.norm(xy - p) > MIN_SEPARATION for p in placed):
+                gap = min((float(np.linalg.norm(xy - p)) for p in placed), default=np.inf)
+                if gap > MIN_SEPARATION:
                     break
+                if exclude is not None and gap > ring_gap:
+                    ring_best, ring_gap = xy, gap
+            else:
+                if ring_best is not None:
+                    xy = ring_best
             placed.append(xy)
             yaw = self.rng.uniform(-math.pi, math.pi)
             a = ids.object_qpos[o.name]

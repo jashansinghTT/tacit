@@ -9,6 +9,13 @@ from tacit_sim.task import TaskError
 
 
 @pytest.fixture(scope="module")
+def kit3_program():
+    import json
+    from pathlib import Path
+    return json.loads((Path(__file__).resolve().parents[1] / "examples" / "kit3.json").read_text())
+
+
+@pytest.fixture(scope="module")
 def spec(sort2):
     return task.default_spec(sort2)
 
@@ -118,3 +125,14 @@ def test_ring_spawn_is_outside_the_train_region(sort2, spec):
 def test_expert_still_succeeds_under_train_variation(sort2, spec):
     ok = [_run_expert(sort2, s, variation(spec, "train", s)) for s in range(1_000_000, 1_000_010)]
     assert sum(ok) >= 9
+
+
+def test_ring_spawn_holds_for_three_parts(kit3_program):
+    spec = task.default_spec(kit3_program)
+    for seed in range(4_000_000, 4_000_100):
+        v = variation(spec, "test_ood", seed)
+        env = SimEnv(kit3_program, seed=seed, variation=v)
+        x0, x1, y0, y1 = v["spawn_exclude"]
+        for o in env.layout.objects:
+            p = env.object_state(o.name).pos
+            assert not (x0 <= p[0] <= x1 and y0 <= p[1] <= y1), (seed, o.name, p)
