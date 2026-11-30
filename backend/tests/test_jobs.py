@@ -416,6 +416,7 @@ def test_a_skill_pipeline_lists_seven_steps_with_the_robot_stub(api, monkeypatch
     sid = api.post("/api/skills", json={"source": "sample", "sample_id": "smp_unit"}).json()["skill_id"]
     steps = api.get(f"/api/skills/{sid}/pipeline").json()
     assert [s["key"] for s in steps] == ["skill", "task", "dataset", "train", "eval", "export", "deploy"]
+    assert steps[5]["description"] == "Write the dataset or the policy for other tools: LeRobot, ROS 2 MCAP or ONNX."   # what works here (DECISIONS 37)
     sk = steps[0]
     assert sk["command"] == f"tt tacit skill process {sid}" and sk["status"] == "idle"
     assert sk["run"] == {"method": "POST", "path": f"/api/skills/{sid}/process", "params": {}}
