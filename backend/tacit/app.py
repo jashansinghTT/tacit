@@ -24,6 +24,7 @@ from .models.base import ModelUnavailable
 from .pipeline import writer
 from .pipeline.process import STAGES, process_skill
 from .robot import lab
+from .robot.api import router as robot_v2_router
 from .storage import (BadId, check_id, delete_skill, load_skill, media_url, new_id, pointcloud_path, read_json, save_skill, skill_dir,
                       tracks_path, twin_path)
 
@@ -809,6 +810,9 @@ async def robot_ws(ws: WebSocket, run_id: str):
         await ws.accept()
         await ws.send_json({"type": "error", "message": str(e)})
         await ws.close()
+
+
+app.include_router(robot_v2_router)
 
 
 # ------------------------------------------------------------------------------------ exchange

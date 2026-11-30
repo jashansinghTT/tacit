@@ -1,0 +1,219 @@
+"""Robot v2 API (CONTRACT 3) with tiny parameters: jobs, artifacts on disk, the queue, pipeline state."""
+from __future__ import annotations
+
+import io
+import time
+import zipfile
+
+import pytest
+from fastapi.testclient import TestClient
+
+from tacit import config
+from tacit.storage import new_id, save_skill
+
+pytest.importorskip("tacit_sim")
+
+PROGRAM = [{"op": "pick", "object": "bracket"}, {"op": "place", "target": "left bin"},
+           {"op": "pick", "object": "bolt"}, {"op": "place", "target": "right bin"}]
+TINY_TRAIN = {"steps": 20, "seeds": 1, "batch": 64, "val_every": 10, "sim_val_every": 10, "sim_val_episodes": 1,
+              "sim_val_workers": 1}
+
+
+def _skill() -> str:
+    sid = new_id("sk")
+    save_skill({"id": sid, "title": "Sort two parts", "status": "ready", "steps": [], "robot": {"program": PROGRAM},
+                "created_at": "2026-11-30T00:00:00Z"}, create=True)
+    return sid
+
+
+@pytest.fixture(scope="module")
+def api():
+    from tacit.app import app
+    with TestClient(app) as client:
+        yield client
+
+
+def _wait(api, job_id, timeout=300):
+    t0 = time.time()
+    while time.time() - t0 < timeout:
+        j = api.get(f"/api/jobs/{job_id}").json()
+        if j["status"] in ("done", "failed", "cancelled"):
+            return j
+        time.sleep(0.2)
+    raise AssertionError(f"job {job_id} did not finish: {j}")
+
+
+@pytest.fixture(scope="module")
+def pipeline(api):
+    """task check -> dataset -> train -> eval -> export on one skill, once for the module."""
+    sid = _skill()
+    out = {"skill_id": sid}
+    r = api.post(f"/api/v2/robot/{sid}/task/check", json={"episodes": 2}).json()
+    out["check"] = _wait(api, r["job_id"])
+    r = api.post(f"/api/v2/robot/{sid}/datasets", json={"episodes": 4, "workers": 2}).json()
+    out["dataset_id"] = r["dataset_id"]
+    out["dataset_job"] = _wait(api, r["job_id"])
+    r = api.post(f"/api/v2/robot/datasets/{out['dataset_id']}/train", json=TINY_TRAIN).json()
+    out["run_id"] = r["run_id"]
+    out["train_job"] = _wait(api, r["job_id"])
+    r = api.post("/api/v2/robot/evals", json={"skill_id": sid, "target": out["run_id"], "splits": ["test-id"],
+                                              "episodes": 2, "workers": 2, "baseline": "scripted"}).json()
+    out["eval_id"] = r["eval_id"]
+    out["eval_job"] = _wait(api, r["job_id"])
+    r = api.post("/api/v2/robot/exports", json={"source": out["dataset_id"], "format": "lerobot-v21"}).json()
+    out["export_id"] = r["export_id"]
+    out["export_job"] = _wait(api, r["job_id"])
+    return out
+
+
+def test_task_get_put_and_validation(api):
+    sid = _skill()
+    spec = api.get(f"/api/v2/robot/{sid}/task").json()
+    assert spec["version"] == 1 and spec["program"] == PROGRAM and spec["skill_id"] == sid
+    spec["scene"]["spawn"]["x"] = [0.33, 0.49]
+    saved = api.put(f"/api/v2/robot/{sid}/task", json=spec).json()
+    assert saved["scene"]["spawn"]["x"] == [0.33, 0.49]
+    assert (config.SKILLS / sid / "robot" / "task.json").exists()
+    assert api.get(f"/api/v2/robot/{sid}/task").json()["scene"]["spawn"]["x"] == [0.33, 0.49]
+    bad = api.put(f"/api/v2/robot/{sid}/task", json={**spec, "version": 7})
+    assert bad.status_code == 400 and bad.json()["error"]["code"] == "bad_task"
+    assert api.get("/api/v2/robot/sk_missing00/task").status_code == 404
+
+
+def test_task_check_job(pipeline):
+    j = pipeline["check"]
+    assert j["status"] == "done" and j["kind"] == "task_check"
+    assert set(j["result"]["splits"]) == {"train", "val", "test_id"} and j["result"]["ok"]
+    assert all(r["n"] == 2 and len(r["ci"]) == 2 for r in j["result"]["splits"].values())
+
+
+def test_dataset_job_and_manifest(api, pipeline):
+    j = pipeline["dataset_job"]
+    assert j["status"] == "done" and [s["name"] for s in j["stages"]] == ["generate", "validate"]
+    m = api.get(f"/api/v2/robot/datasets/{pipeline['dataset_id']}").json()
+    for k in ("id", "skill_id", "task_hash", "episodes", "kept", "generator", "frames", "robot_hours", "size_bytes",
+              "formats", "lerobot_validated", "path", "created_at"):
+        assert k in m, k
+    assert m["status"] == "done" and m["episodes"] == 4 and m["lerobot_validated"]
+    assert m["generator"]["n"] == 4 and m["skill_id"] == pipeline["skill_id"]
+    d = config.SKILLS / pipeline["skill_id"] / "robot" / "datasets" / pipeline["dataset_id"]
+    assert (d / "manifest.json").exists() and (d / "lerobot" / "meta" / "info.json").exists()
+
+
+def test_train_job_run_and_metrics(api, pipeline):
+    assert pipeline["train_job"]["status"] == "done", pipeline["train_job"].get("error")
+    run = api.get(f"/api/v2/robot/runs/{pipeline['run_id']}").json()
+    for k in ("id", "dataset_id", "policy", "config", "device", "seeds", "best", "files", "status", "created_at"):
+        assert k in run, k
+    assert run["status"] == "done" and run["device"] == "cpu" and run["best"]["sim_val"]["n"] == 1
+    rows = api.get(f"/api/v2/robot/runs/{pipeline['run_id']}/metrics").json()["rows"]
+    assert rows[-1]["step"] == 20 and set(rows[0]) == {"seed", "step", "loss", "val_loss", "lr", "sim_val_k",
+                                                      "sim_val_n", "samples_per_s"}
+    assert pipeline["train_job"]["result"]["run_id"] == pipeline["run_id"]
+
+
+def test_eval_job_is_paired_with_intervals(api, pipeline):
+    assert pipeline["eval_job"]["status"] == "done", pipeline["eval_job"].get("error")
+    ev = api.get(f"/api/v2/robot/evals/{pipeline['eval_id']}").json()
+    assert ev["target"] == pipeline["run_id"] and ev["baseline"] == "scripted"
+    s = ev["splits"][0]
+    assert s["name"] == "test_id" and s["n"] == 2 and len(s["ci"]) == 2
+    assert s["baseline"]["n"] == 2 and s["paired"]["mcnemar_p"] <= 1.0
+    assert isinstance(s["failures"], dict) and isinstance(s["time_to_success_s"], list)
+    csv = api.get(ev["episodes_url"])
+    assert csv.status_code == 200 and csv.text.startswith("split,arm,seed,success")
+
+
+def test_export_job_and_download(api, pipeline):
+    assert pipeline["export_job"]["status"] == "done", pipeline["export_job"].get("error")
+    ex = api.get(f"/api/v2/robot/exports/{pipeline['export_id']}").json()
+    assert ex["format"] == "lerobot-v21" and ex["validation"]["ok"]
+    assert all({"path", "bytes", "sha256"} <= set(f) for f in ex["files"])
+    assert any(f["path"] == "meta/episodes_stats.jsonl" for f in ex["files"])
+    z = api.get(f"/api/v2/robot/artifacts/{pipeline['export_id']}/download")
+    assert z.status_code == 200
+    assert "meta/info.json" in zipfile.ZipFile(io.BytesIO(z.content)).namelist()
+    best = api.get(f"/api/v2/robot/artifacts/{pipeline['run_id']}/download")
+    assert best.status_code == 200 and len(best.content) > 100_000
+    assert api.get(f"/api/v2/robot/artifacts/{pipeline['run_id']}/download?file=../../skill.json").status_code == 404
+
+
+def test_overview_and_pipeline_state(api, pipeline):
+    from tacit.robot.api import pipeline_state
+
+    sid = pipeline["skill_id"]
+    ov = api.get(f"/api/v2/robot/{sid}").json()
+    assert ov["program"] == PROGRAM and ov["task"]["check"]["ok"]
+    assert [d["id"] for d in ov["datasets"]] == [pipeline["dataset_id"]]
+    assert ov["runs"][0]["id"] == pipeline["run_id"] and ov["evals"][0]["id"] == pipeline["eval_id"]
+    assert set(ov["presets"]) == {"quick", "realistic"}
+    st = pipeline_state(sid)
+    assert list(st) == ["task", "dataset", "train", "eval", "export", "deploy"]
+    for v in st.values():
+        assert {"status", "job_id", "summary", "runs_on", "cli", "run"} <= set(v)
+        assert set(v["cli"]) == {"verb", "args", "opts"}
+    assert st["dataset"]["status"] == "done" and "kept" in st["dataset"]["summary"]
+    assert st["train"]["cli"] == {"verb": "train", "args": [pipeline["dataset_id"]], "opts": {"steps": 20000, "seeds": 3}}
+    assert st["train"]["run"]["path"] == f"/api/v2/robot/datasets/{pipeline['dataset_id']}/train"
+    assert st["eval"]["run"]["params"]["target"] == pipeline["run_id"]
+    assert st["deploy"]["run"] is None
+
+
+def test_pipeline_state_of_a_fresh_skill():
+    from tacit.robot.api import pipeline_state
+
+    st = pipeline_state(_skill())
+    assert st["task"]["status"] == "idle" and st["train"]["run"] is None and st["train"]["cli"]["args"] == ["<dataset>"]
+
+
+def test_cli_render_stub():
+    from tacit.robot.api import _render_stub
+
+    r = _render_stub("eval", "tr_1a2b", skill="sk_9", split=["test-id", "test-ood"], episodes=100, baseline=None,
+                     dry_run=True)
+    assert r["argv"] == ["tt", "tacit", "eval", "tr_1a2b", "--skill", "sk_9", "--split", "test-id,test-ood",
+                         "--episodes", "100", "--dry-run"]
+    assert r["command"] == "tt tacit eval tr_1a2b --skill sk_9 --split test-id,test-ood --episodes 100 --dry-run"
+
+
+@pytest.mark.parametrize("method, path, body, status", [
+    ("post", "/api/v2/robot/datasets/{ds}/train", {"device": "tt:0"}, 501),
+    ("post", "/api/v2/robot/datasets/{ds}/train", {"policy": "gr00t"}, 501),
+    ("post", "/api/v2/robot/datasets/{ds}/train", {"steps": "many"}, 400),
+    ("post", "/api/v2/robot/exports", {"source": "{ds}", "format": "mcap"}, 501),
+    ("post", "/api/v2/robot/exports", {"source": "{ds}", "format": "tarball"}, 400),
+    ("post", "/api/v2/robot/evals", {"skill_id": "{sk}", "target": "gr00t"}, 501),
+    ("post", "/api/v2/robot/evals", {"skill_id": "{sk}", "target": "scripted", "splits": ["test-ood"]}, 400),
+    ("post", "/api/v2/robot/evals", {"skill_id": "{sk}", "target": "tr_nothere"}, 400),
+    ("post", "/api/v2/robot/{sk}/datasets", {"cameras": ["exterior"]}, 501),
+    ("post", "/api/v2/robot/{sk}/datasets", {"source": "human"}, 501),
+    ("post", "/api/v2/robot/{sk}/datasets", {"episodes": 1}, 400),
+])
+def test_refusals_use_the_error_envelope(api, pipeline, method, path, body, status):
+    fill = {"ds": pipeline["dataset_id"], "sk": pipeline["skill_id"]}
+    path = path.format(**fill)
+    body = {k: (v.format(**fill) if isinstance(v, str) else v) for k, v in body.items()}
+    r = getattr(api, method)(path, json=body)
+    assert r.status_code == status, r.text
+    e = r.json()["error"]
+    assert e["code"] in ("unsupported", "bad_request") and e["message"]
+    if status == 501:
+        assert e["detail"]["next_step"]
+
+
+def test_queue_runs_cpu_jobs_one_at_a_time(api):
+    sid = _skill()
+    a = api.post(f"/api/v2/robot/{sid}/datasets", json={"episodes": 3, "workers": 1}).json()
+    b = api.post(f"/api/v2/robot/{sid}/datasets", json={"episodes": 3, "workers": 1}).json()
+    _wait(api, a["job_id"])
+    _wait(api, b["job_id"])
+    ma = api.get(f"/api/v2/robot/datasets/{a['dataset_id']}").json()
+    mb = api.get(f"/api/v2/robot/datasets/{b['dataset_id']}").json()
+    first, second = sorted((ma, mb), key=lambda m: m["started_at"])
+    assert first["finished_at"] <= second["started_at"]
+
+
+def test_v1_robot_routes_unchanged(api):
+    sid = _skill()
+    r = api.get(f"/api/robot/{sid}").json()
+    assert r["program"] == PROGRAM and r["policy"]["status"] == "untrained"
