@@ -55,7 +55,7 @@ VAL_FRAMES_MAX = 20_000         # validation-loss subset (fixed): enough for a s
 
 @dataclass(frozen=True)
 class TrainConfig:
-    policy: str = "bc-mlp"
+    policy: str | None = None          # None: the one that matches the dataset's observation model
     steps: int = 20_000
     batch: int = 512
     lr: float = 1e-3
@@ -88,7 +88,7 @@ class TrainConfig:
         if self.policy in ("act", "diffusion"):
             raise Unsupported(f"{self.policy} needs camera datasets and the lerobot extra",
                               "train bc-mlp-noisy on the state dataset, or use a GPU host")
-        if self.policy not in POLICIES:
+        if self.policy is not None and self.policy not in POLICIES:
             raise ValueError(f"policy must be one of {', '.join(POLICIES)}, got {self.policy!r}")
         if self.steps < 1 or self.batch < 1 or self.lr <= 0:
             raise ValueError("steps, batch and lr must be positive")
@@ -350,7 +350,9 @@ def _seed_main(dataset_dir, run_dir, cfg_json, seed, spec, q, stop_event, resume
 def train(dataset_dir, out_dir, cfg: TrainConfig | None = None, spec: dict | None = None, on_event=None,
           stop=None, resume: bool = False, parallel: bool = True, nice: int = 10) -> dict:
     """Train every seed of `cfg` on `dataset_dir`; write the run to `out_dir`. Returns the summary."""
-    from .task import default_spec, task_hash, validate
+    from dataclasses import replace
+
+    from .task import task_hash, v1_spec, validate
 
     cfg = (cfg or TrainConfig()).checked()
     t0 = time.time()
@@ -361,12 +363,14 @@ def train(dataset_dir, out_dir, cfg: TrainConfig | None = None, spec: dict | Non
         tp = dataset_dir / "task.json"
         if tp.exists():
             spec = validate(json.loads(tp.read_text()))
-        else:
+        else:                    # a v1 dataset (generate_demos): privileged, nominal scene
             meta = json.loads((dataset_dir / "meta.json").read_text())
-            spec = default_spec(meta["program"])
+            spec = v1_spec(meta["program"])
     spec = {**validate(spec)}
     spec["_hash"] = task_hash({k: v for k, v in spec.items() if k != "_hash"})
     data_obs = spec["observation"]["mode"]
+    if cfg.policy is None:
+        cfg = replace(cfg, policy=next(p for p, o in OBSERVATION_FOR.items() if o == data_obs))
     if OBSERVATION_FOR[cfg.policy] != data_obs:
         raise ValueError(f"{cfg.policy} learns from {OBSERVATION_FOR[cfg.policy]} observations but this "
                          f"dataset records {data_obs}; use --policy "

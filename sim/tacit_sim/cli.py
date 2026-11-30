@@ -331,7 +331,7 @@ def cmd_run(args) -> int:
         return EXIT_ERROR
     ds = stage("dataset", lambda: build(spec, out / "dataset", episodes=p["dataset"]["episodes"],
                                         workers=_workers(args.workers), on_episode=lambda d, n, s: prog.update(d, n)))
-    targs = argparse.Namespace(policy="bc-mlp", steps=None, batch=512, lr=1e-3, seeds=None, device="cpu",
+    targs = argparse.Namespace(policy=None, steps=None, batch=512, lr=1e-3, seeds=None, device="cpu",
                                val_every=1000, sim_val_every=None, sim_val_episodes=None, sim_val_workers=2,
                                threads=2, preset=args.preset)
     tr = stage("train", lambda: _run_train(args, out / "dataset", out / "run", _train_config(targs), quiet=args.json))
@@ -412,7 +412,7 @@ def parser() -> argparse.ArgumentParser:
     add(p, "dataset")
     add(p, "--out", required=True)
     add(p, "--preset", choices=("quick", "realistic"), default="realistic")
-    add(p, "--policy", default="bc-mlp", help="bc-mlp (privileged state) or bc-mlp-noisy")
+    add(p, "--policy", default=None, help="bc-mlp-noisy or bc-mlp (default: the one the dataset's observations fit)")
     add(p, "--steps", type=int, default=None)
     add(p, "--batch", type=int, default=512)
     add(p, "--lr", type=float, default=1e-3)

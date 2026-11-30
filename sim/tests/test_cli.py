@@ -45,8 +45,12 @@ def test_exit_codes(tmp_path, capsys):
     assert code == 7 and "Next:" in err
     code, _, err = run(capsys, "train", tmp_path, "--out", tmp_path / "r", "--device", "tt:0")
     assert code == 7 and "Next:" in err
-    code, _, err = run(capsys, "eval", "scripted", "--task", tmp_path / "task.json", "--split", "test-ood")
-    assert code == 1 and "held-out" in err
+    import json as _json
+
+    from tacit_sim import task as _task
+    v1 = _task.save(_task.v1_spec(_json.loads((tmp_path / "task.json").read_text())["program"]), tmp_path / "v1.json")
+    code, _, err = run(capsys, "eval", "scripted", "--task", v1, "--split", "test-ood")
+    assert code == 1 and "held-out" in err          # a spec without held-out variation has no test_ood
     code, _, err = run(capsys, "task", "init", "no-such-program", "--out", tmp_path / "t.json")
     assert code == 2
     code, _, _ = run(capsys, "frobnicate")

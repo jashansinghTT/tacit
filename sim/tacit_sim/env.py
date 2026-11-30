@@ -10,7 +10,8 @@ internal state.
 from __future__ import annotations
 
 import math
-from dataclasses import dataclass
+from collections import deque
+from dataclasses import dataclass, replace
 
 import mujoco
 import numpy as np
@@ -107,10 +108,14 @@ class TaskMonitor:
                 self.lost_steps = 0
 
 
+PHYSICS_KEYS = ("size_scale", "mass_scale", "friction_scale", "bin_offset")
+
+
 class SimEnv:
     def __init__(self, program, seed: int = 0, variation: dict | None = None):
-        # `variation` (from tacit_sim.randomize) changes the episode, not the scene: the spawn
-        # region and arm noise today. None keeps the defaults, so behaviour is unchanged.
+        # `variation` (from tacit_sim.randomize) changes each episode at reset: spawn region, start
+        # noise, part sizes, masses and friction, bin positions and control latency. None (or {})
+        # keeps the nominal scene, so v1 behaviour is unchanged.
         self.variation = dict(variation or {})
         self.model, self.layout, self.ids = build_model(program)
         self.data = mujoco.MjData(self.model)
@@ -119,6 +124,10 @@ class SimEnv:
         self.rng = np.random.default_rng(seed)
         self.release_xy = self._release_slots()
         self._specs = {o.name: o for o in self.layout.objects}
+        self._nominal = self._snapshot()
+        self._varied = False
+        self.latency_steps = 0
+        self._ctrl_queue: deque = deque()
         self.q_cmd = HOME_QPOS.copy()
         self.grip_cmd = 0.0
         self.t = 0.0
@@ -150,6 +159,54 @@ class SimEnv:
                 slots[t.index] = np.array([tgt.pos[0] + dx, tgt.pos[1] + dy])
         return slots
 
+    def _snapshot(self) -> dict:
+        """Nominal model values that a variation changes, so every reset starts from them."""
+        m = self.model
+        objs = {}
+        for o in self.layout.objects:
+            b = self.ids.object_body[o.name]
+            g = np.array([i for i in range(m.ngeom) if m.geom_bodyid[i] == b])
+            objs[o.name] = {"body": b, "geoms": g, "size": m.geom_size[g].copy(), "rbound": m.geom_rbound[g].copy(),
+                            "aabb": m.geom_aabb[g].copy(), "friction": m.geom_friction[g].copy(),
+                            "mass": float(m.body_mass[b]), "inertia": m.body_inertia[b].copy(), "spec": o}
+        bins = {t.name: {"body": self.ids.target_body[t.name], "pos": m.body_pos[self.ids.target_body[t.name]].copy(),
+                         "xy": tuple(t.pos)} for t in self.layout.targets}
+        return {"objects": objs, "bins": bins}
+
+    def _apply_physics(self) -> None:
+        """Part sizes, masses and friction, and bin positions for this episode (nominal when absent)."""
+        v = self.variation
+        physical = any(k in v for k in PHYSICS_KEYS)
+        if not physical and not self._varied:
+            return
+        m = self.model
+        for name, n in self._nominal["objects"].items():
+            s = float((v.get("size_scale") or {}).get(name, 1.0))
+            ms = float((v.get("mass_scale") or {}).get(name, 1.0))
+            fs = float((v.get("friction_scale") or {}).get(name, 1.0))
+            g = n["geoms"]
+            m.geom_size[g] = n["size"] * s
+            m.geom_rbound[g] = n["rbound"] * s
+            aabb = n["aabb"].copy()
+            aabb[:, :3] *= s
+            aabb[:, 3:] *= s
+            m.geom_aabb[g] = aabb
+            fr = n["friction"].copy()
+            fr[:, 0] *= fs
+            m.geom_friction[g] = fr
+            m.body_mass[n["body"]] = n["mass"] * ms
+            m.body_inertia[n["body"]] = n["inertia"] * ms * s * s
+            o = n["spec"]
+            self._specs[name] = replace(o, size=tuple(float(x) * s for x in o.size), mass=o.mass * ms)
+        for t in self.layout.targets:
+            nb = self._nominal["bins"][t.name]
+            off = (v.get("bin_offset") or {}).get(t.name, (0.0, 0.0))
+            m.body_pos[nb["body"]] = nb["pos"] + np.array([off[0], off[1], 0.0])
+            t.pos = (nb["xy"][0] + float(off[0]), nb["xy"][1] + float(off[1]))
+        self.release_xy = self._release_slots()
+        mujoco.mj_setConst(m, self.data)
+        self._varied = physical
+
     def reset(self, seed: int | None = None, arm_noise: float | None = None) -> None:
         if seed is not None:
             self.rng = np.random.default_rng(seed)
@@ -157,6 +214,9 @@ class SimEnv:
             arm_noise = float(self.variation.get("arm_noise_rad", 0.05))
         spawn_x = tuple(self.variation.get("spawn_x", SPAWN_X))
         spawn_y = tuple(self.variation.get("spawn_y", SPAWN_Y))
+        exclude = self.variation.get("spawn_exclude")        # held-out ring: never inside the train region
+        self._apply_physics()
+        self.latency_steps = int(self.variation.get("latency_steps", 0))
         m, d, ids = self.model, self.data, self.ids
         mujoco.mj_resetData(m, d)
         q = HOME_QPOS + self.rng.uniform(-arm_noise, arm_noise, 7)
@@ -166,16 +226,19 @@ class SimEnv:
         for o in self.layout.objects:
             for _ in range(500):
                 xy = np.array([self.rng.uniform(*spawn_x), self.rng.uniform(*spawn_y)])
+                if exclude is not None and exclude[0] <= xy[0] <= exclude[1] and exclude[2] <= xy[1] <= exclude[3]:
+                    continue
                 if all(np.linalg.norm(xy - p) > MIN_SEPARATION for p in placed):
                     break
             placed.append(xy)
             yaw = self.rng.uniform(-math.pi, math.pi)
             a = ids.object_qpos[o.name]
-            d.qpos[a:a + 3] = [xy[0], xy[1], o.half_height + 0.0005]
+            d.qpos[a:a + 3] = [xy[0], xy[1], self._specs[o.name].half_height + 0.0005]
             d.qpos[a + 3:a + 7] = [math.cos(yaw / 2), 0, 0, math.sin(yaw / 2)]
             self._start_xy[o.name] = xy.copy()
         self.q_cmd = q.copy()
         self.grip_cmd = 0.0
+        self._ctrl_queue = deque([(q.copy(), 0.0)] * self.latency_steps)
         self._apply_ctrl()
         mujoco.mj_forward(m, d)
         # Let contacts settle.
@@ -309,8 +372,13 @@ class SimEnv:
     # ------------------------------------------------------------------ control
 
     def _apply_ctrl(self) -> None:
-        self.data.ctrl[self.ids.arm_act] = self.q_cmd
-        self.data.ctrl[self.ids.grip_act] = 255.0 * (1.0 - float(np.clip(self.grip_cmd, 0.0, 1.0)))
+        q, grip = self.q_cmd, self.grip_cmd
+        if self.latency_steps > 0:
+            # The actuators get the command from `latency_steps` control steps ago.
+            self._ctrl_queue.append((self.q_cmd.copy(), float(self.grip_cmd)))
+            q, grip = self._ctrl_queue.popleft()
+        self.data.ctrl[self.ids.arm_act] = q
+        self.data.ctrl[self.ids.grip_act] = 255.0 * (1.0 - float(np.clip(grip, 0.0, 1.0)))
 
     def _advance(self) -> None:
         self._apply_ctrl()

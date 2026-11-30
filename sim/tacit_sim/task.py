@@ -31,6 +31,20 @@ SPLITS = ("train", "val", "test_id", "test_ood")
 SPLIT_RANGE = 1_000_000          # every split's seeds stay below the next split's base
 TRAIN_STRIDE = 10_007            # train seeds per dataset seed (as in v1's demos.episode_seed)
 OBSERVATION_MODES = ("privileged", "noisy_state")
+# Defaults (research robot.md S1). The train variation is what datasets and the val and test_id splits
+# draw from; the held-out (test_ood) one overrides it. See randomize.py for how each is applied.
+TRAIN_VARIATION = {"size_scale": [0.85, 1.15], "mass_scale": [0.5, 2.0], "friction_scale": [0.7, 1.3],
+                   "bin_jitter_m": 0.02, "arm_noise_rad": 0.1, "latency_steps": [0, 1]}
+# Held out: where the parts are, how big and how slippery. Control latency stays in the train range:
+# at 2+ steps the scripted expert itself finishes only about half its held-out episodes in time
+# (sort2 22/40 at 2 steps, 10/40 at 2-3), so the split would measure the teacher, not the policy.
+OOD_VARIATION = {"spawn_margin": 0.25, "size_scale": [[0.70, 0.85], [1.15, 1.30]], "friction_scale": [0.5, 0.5]}
+NOISE_DEFAULTS = {"pos_sigma_m": 0.005, "yaw_sigma_rad": 0.09, "latency_steps": 2, "dropout": 0.02}
+# Allowed values: wide enough to explore, narrow enough that the scene stays physical and graspable.
+_LIMITS = {"size_scale": (0.5, 1.5), "mass_scale": (0.1, 10.0), "friction_scale": (0.2, 3.0),
+           "latency_steps": (0, 5)}
+_SCALARS = {"bin_jitter_m": (0.0, 0.04), "arm_noise_rad": (0.0, 0.3), "spawn_margin": (0.0, 0.5)}
+_NOISE_LIMITS = {"pos_sigma_m": (0.0, 0.05), "yaw_sigma_rad": (0.0, 0.5), "latency_steps": (0, 10), "dropout": (0.0, 0.5)}
 
 
 class TaskError(ValueError):
@@ -60,15 +74,24 @@ def default_spec(program, skill_id: str | None = None) -> dict:
             "spawn": {"x": list(SPAWN_X), "y": list(SPAWN_Y)},
         },
         "randomisation": {
-            "train": {"arm_noise_rad": 0.05},
-            "ood": None,
+            "train": dict(TRAIN_VARIATION),
+            "ood": dict(OOD_VARIATION),
         },
-        "observation": {"mode": "privileged"},
+        "observation": {"mode": "noisy_state", **NOISE_DEFAULTS},
         "splits": {"train": 1_000_000, "val": [2_000_000, 50], "test_id": [3_000_000, 100],
                    "test_ood": [4_000_000, 100]},
         "horizon_s_per_task": 15.0,
         "control_hz": CONTROL_HZ,
     }
+
+
+def v1_spec(program, skill_id: str | None = None) -> dict:
+    """The spec v1 demonstrations (`generate_demos`) were recorded under: privileged observations,
+    the nominal scene (start noise only), no held-out split. Training on a v1 dataset uses it."""
+    spec = default_spec(program, skill_id)
+    spec["randomisation"] = {"train": {"arm_noise_rad": 0.05}, "ood": None}
+    spec["observation"] = {"mode": "privileged"}
+    return spec
 
 
 def validate(spec: dict) -> dict:
@@ -107,6 +130,19 @@ def validate(spec: dict) -> dict:
     mode = (full.get("observation") or {}).get("mode")
     if mode not in OBSERVATION_MODES:
         raise TaskError(f"observation.mode must be one of {', '.join(OBSERVATION_MODES)}, got {mode!r}")
+    for k, v in (full.get("observation") or {}).items():
+        if k == "mode":
+            continue
+        if k not in _NOISE_LIMITS:
+            raise TaskError(f"observation.{k} is not a known setting ({', '.join(_NOISE_LIMITS)})")
+        lo, hi = _NOISE_LIMITS[k]
+        if not isinstance(v, (int, float)) or not lo <= v <= hi:
+            raise TaskError(f"observation.{k} must be between {lo} and {hi}")
+    rnd = full.get("randomisation") or {}
+    if not isinstance(rnd, dict) or not isinstance(rnd.get("train") or {}, dict):
+        raise TaskError("randomisation must be {train: {...}, ood: {...} or null}")
+    for part in ("train", "ood"):
+        _check_variation(f"randomisation.{part}", rnd.get(part) or {})
     splits = full["splits"]
     bases = []
     for name in SPLITS:
@@ -128,6 +164,31 @@ def validate(spec: dict) -> dict:
     if int(full["control_hz"]) != CONTROL_HZ:
         raise TaskError(f"control_hz is fixed at {CONTROL_HZ} by the simulator")
     return full
+
+
+def _check_range(where: str, r, lo: float, hi: float) -> None:
+    if not (isinstance(r, (list, tuple)) and len(r) == 2 and all(isinstance(x, (int, float)) for x in r)
+            and lo <= r[0] <= r[1] <= hi):
+        raise TaskError(f"{where} must be [low, high] within [{lo}, {hi}]")
+
+
+def _check_variation(where: str, v: dict) -> None:
+    if not isinstance(v, dict):
+        raise TaskError(f"{where} must be an object")
+    for k, r in v.items():
+        if k in _LIMITS:
+            lo, hi = _LIMITS[k]
+            if r and isinstance(r[0], (list, tuple)):          # several intervals: one is picked per episode
+                for i, sub_r in enumerate(r):
+                    _check_range(f"{where}.{k}[{i}]", sub_r, lo, hi)
+            else:
+                _check_range(f"{where}.{k}", r, lo, hi)
+        elif k in _SCALARS:
+            lo, hi = _SCALARS[k]
+            if not isinstance(r, (int, float)) or not lo <= r <= hi:
+                raise TaskError(f"{where}.{k} must be between {lo} and {hi}")
+        else:
+            raise TaskError(f"{where}.{k} is not a known variation ({', '.join([*_LIMITS, *_SCALARS])})")
 
 
 def task_hash(spec: dict) -> str:

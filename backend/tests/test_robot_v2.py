@@ -83,7 +83,7 @@ def test_task_get_put_and_validation(api):
 def test_task_check_job(pipeline):
     j = pipeline["check"]
     assert j["status"] == "done" and j["kind"] == "task_check"
-    assert set(j["result"]["splits"]) == {"train", "val", "test_id"} and j["result"]["ok"]
+    assert set(j["result"]["splits"]) == {"train", "val", "test_id", "test_ood"} and j["result"]["ok"]
     assert all(r["n"] == 2 and len(r["ci"]) == 2 for r in j["result"]["splits"].values())
 
 
@@ -206,7 +206,7 @@ def test_cancel_stops_a_dataset_build(api):
     ("post", "/api/v2/robot/exports", {"source": "{ds}", "format": "mcap"}, 501),
     ("post", "/api/v2/robot/exports", {"source": "{ds}", "format": "tarball"}, 400),
     ("post", "/api/v2/robot/evals", {"skill_id": "{sk}", "target": "gr00t"}, 501),
-    ("post", "/api/v2/robot/evals", {"skill_id": "{sk}", "target": "scripted", "splits": ["test-ood"]}, 400),
+    ("post", "/api/v2/robot/evals", {"skill_id": "{sk}", "target": "scripted", "splits": ["holdout"]}, 400),
     ("post", "/api/v2/robot/evals", {"skill_id": "{sk}", "target": "tr_nothere"}, 400),
     ("post", "/api/v2/robot/{sk}/datasets", {"cameras": ["exterior"]}, 501),
     ("post", "/api/v2/robot/{sk}/datasets", {"source": "human"}, 501),
