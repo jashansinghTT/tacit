@@ -4,7 +4,6 @@
 @import '@tenstorrent/vesper/tailwind.css';
 /* Unlayered, so it wins over Vesper's components layer. */
 @import './tacit-tokens.css';
-@import './legacy.css';
 
 @layer base {
   html,

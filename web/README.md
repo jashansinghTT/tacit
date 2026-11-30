@@ -65,8 +65,6 @@ selects the command and says so).
   surface.
 - Theme: light, dark or system, set by `data-vesper-theme` on `<html>` (an inline script in
   `index.html` applies it before paint; the switcher stores it as `tacit-theme`).
-- `src/styles/legacy.css`: the v1 look, scoped to `.tacit-legacy` islands for pages not rebuilt yet
-  (the lesson player, the webcam capture). A page never mixes the two systems.
 
 ## Mock mode
 
@@ -122,10 +120,14 @@ TACIT_E2E_BASE=http://127.0.0.1:8710 npx playwright test --project=smoke   # the
   menu, theme), Footer (hardware and box figures), page error boundary, Settings modal.
 - `src/lib/box.ts`: model groups from the box status and the serve steps (serving, booting, off, down).
 - `src/lib/api/`: types from `docs/API.md`, the fetch client, sockets, `v2.ts` (CONTRACT 2 and 3) and
-  the v1 hooks still used by the pages not rebuilt yet; `normalize.ts` evens out v1 payloads.
-- `src/lib/playback.ts`, `src/lib/media.ts`, `src/components/overlay/`, `src/components/studio/`: the
-  video clock, camera and microphone, the overlays and the live capture (v1, used by the webcam view).
-- `src/features/robot/`: the simulation viewer and its stream, used by the task step's preview.
+  the hooks for the v1 routes the app still serves (skills, lessons, capture); `normalize.ts` evens out
+  their payloads.
+- `src/lib/playback.ts`, `src/lib/media.ts`, `src/components/overlay/`: the video clock, camera and
+  microphone, and the overlays drawn over video.
+- `src/components/studio/`: the webcam capture with the coach (`LiveCapture`, `useCapture` over
+  `WS /ws/capture/{skill}`).
+- `src/features/robot/`: the simulation viewer and its stream, used by the task step's program preview
+  and by Watch on an evaluated episode.
 - `src/three/`: ghost hands, point cloud, the HTML overlay for the 3D views, and the Franka kinematics
   the mock's robot runs use.
 - `scripts/notices.mjs`: writes `THIRD_PARTY_NOTICES.md`.
