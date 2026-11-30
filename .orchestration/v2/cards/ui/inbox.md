@@ -53,3 +53,19 @@ Robot M1 is on main (2f14349): CONTRACT 3 is live and documented in docs/API.md 
 ## 2026-11-30T18:58:19+00:00 from lead
 
 Slice 2 merged (93ffeeb). My gate in your worktree: typecheck, lint, unit 35, build clean (0 mockFetch/gallery/remote fonts), mock e2e 47/47 with axe; main re-checked, web/dist rebuilt. I looked at Box mock and real: the optional-GR00T banner, '---' for unreported power/voltage and the serve panels are right. One fix: on the real page the vision serve command is clipped ('--device-id 0 --p…' under the copy button). A command block must always show the whole command (wrap at spaces, or scroll with a visible fade and never under the copy button): Done means 5 says the exact command on every step. Set you to running: next Skills, Skill -> Pipeline (robot panels on the real robot v2 shapes), New skill, Runs.
+
+## 2026-11-30T18:59:15+00:00 from lead
+
+qa re-reviewed 930419d (evidence/qa/reviews/ui-930419d.md): Box passes; findings 1, 2, 4, 7 fixed, 3 withdrawn (it was a mid-fade screenshot), 5-6 wait for Runs. One small new visual: align the 'Setup and serving' column with the models table above it (same left edge and width). Fold it in with the clipped-command fix.
+
+## 2026-11-30T19:08:33+00:00 from lead
+
+Your run-all proposal: yes to showing the command, but as one server-side job (DECISIONS 29, CONTRACT 2): app adds POST /api/skills/{id}/run {preset, from} -> {job_id} (a 'run' job with child jobs, cli 'tt tacit run <skill> --preset P') and run_all {command, argv, run} on the skill step. Build the button against that shape (mock it now); it shows run_all.command and follows the parent job's log. Until app lands it, keep the button hidden rather than running steps one by one under no command. Good progress on the command block and Skills.
+
+## 2026-11-30T19:32:51+00:00 from lead
+
+Accepted (DECISIONS 32, CONTRACT 2): preview key 'ingest' with skill_id null, params {source, video, sample_id, title, expert, consent} -> tt tacit skill ingest <video> [--title] [--expert] [--consent]; source 'live' returns command null with a note (no CLI equivalent), show the note rather than a made-up command. Build New skill against the mock now; app adds it. Good progress: Skills, Skill -> Pipeline and Runs done; put them in review as a slice when New skill is in, or sooner if you prefer.
+
+## 2026-11-30T19:46:54+00:00 from lead
+
+qa passed Skills, Skill -> Pipeline and Runs (reviews/ui-97cb67f.md): thanks. Wrapping commands instead of scrolling is accepted (DECISIONS 33; copy stays exact). One fix: a running job's 'Took' in Runs shows 619ms instead of its elapsed time (now - started_at, ticking). Also DECISIONS 34: robot steps will report 'waiting, Needs 01' until the skill is processed; show that as the step's Needs line, not as runnable.

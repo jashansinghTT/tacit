@@ -1,0 +1,15 @@
+▸ Train the policy (PyTorch@cpu, MuJoCo@cpu): 2000 steps x 1 seeds
+  seed 0 100/2000 loss 0.1529
+  seed 0 300/2000 loss 0.0409
+  seed 0 500/2000 loss 0.0364
+  seed 0 700/2000 loss 0.0352
+  seed 0 900/2000 loss 0.0336
+  seed 0 1100/2000 loss 0.0327
+  seed 0 1300/2000 loss 0.0313
+  seed 0 1500/2000 loss 0.0305
+  seed 0 1700/2000 loss 0.0298
+  seed 0 1900/2000 loss 0.0294
+seed 0 step 2000: validation loss 0.0438, simulated validation 50/50 = 100% (95% CI 92.9-100.0)
+  seed 0 2000/2000 loss 0.0292
+✓ Train the policy 48.6s: best seed 0 @ step 2000, sim-val 50/50 = 100% (95% CI 92.9-100.0)
+Done

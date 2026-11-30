@@ -1,0 +1,23 @@
+$ tt model ps   (19:32:00Z, H7)
+┃ name                                     ┃ backend       ┃ container                                ┃ port  ┃ health   ┃ uptime ┃
+│ tacit/cohost-vision                      │ model-manager │ tt-model-cohost-vision-p150              │ 21000 │ healthy  │ 4m     │
+│ jashansinghTT/cohost-speech-blackhole    │ model-manager │ tt-model-cohost-speech-blackhole-p150    │ 21010 │ healthy  │ 4m     │
+│ jashansinghTT/gpt-oss-20b-blackhole-fast │ model-manager │ tt-model-gpt-oss-20b-blackhole-fast-p150 │ 21020 │ healthy  │ 4m     │
+│ changh95/GR00T-N1.7-3B-p150              │ model-manager │ tt-model-gr00t-n1.7-3b-p150-default      │ 21030 │ starting │ 4m     │
+ tt-model-cohost-speech-blackhole-p150 devices=1
+ tt-model-cohost-vision-p150 devices=0
+ tt-model-gpt-oss-20b-blackhole-fast-p150 devices=2
+ tt-model-gr00t-n1.7-3b-p150-default devices=3
+H8 (19:32:01Z):
+ :21000/health 200
+ :21001/health 200
+ :21002/health 200
+ :21003/health 200
+ :21010/health 200
+ :21011/health 404
+ :21012/health 404
+ :21030/health 000
+ :21020/v1/models ['openai/gpt-oss-20b']
+ :21004/ {'hamer': True, 'gaze': True, 'rfdetr': True, 'vggt': True}
+ :21013/ {'whisper': True, 's2pro': True, 'music3': True}
+ app :8710/api/health {"ok":true,"version":"2.0.0b1","home":"/home/jashan/.tacit","recipe":"default","pid":3227977}

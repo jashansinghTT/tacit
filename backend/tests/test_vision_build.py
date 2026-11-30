@@ -107,7 +107,7 @@ def test_a_failed_pull_is_a_card_naming_the_revision_and_the_log(box, monkeypatc
     err = json.loads(res.stdout)["error"]
     assert err["cause"] == "tt-model pull changh95/vggt-1b-p150@5904b641d1452a2b43e60a8824ed02a21e377d92 failed (exit 1)"
     assert err["evidence"] == "Error: 404 revision not found"
-    assert err["consequence"] == "The vision group was not built; chip 0 cannot serve it."
+    assert err["consequence"] == f"The vision group was not built; chip {vision_cli.vision_group()['chips']} cannot serve it."
     assert err["log_path"].endswith("logs/vision-build.log")
     assert "✗ changh95/vggt-1b-p150@5904b641" in res.stderr
     assert not box["manifest"].exists()

@@ -1,0 +1,90 @@
+{
+  "run_id": "20261130T191418Z-api",
+  "kind": "api-v2",
+  "base": "http://127.0.0.1:18714",
+  "strict": false,
+  "preset": "quick",
+  "started": "2026-11-30T19:14:18+00:00",
+  "finished": "2026-11-30T19:16:28+00:00",
+  "git": "647fa34",
+  "exit": 0,
+  "tests": [
+    {
+      "test": "test_done4_robot.py::test_task_check_from_cli_matches_the_step_command",
+      "done": 4,
+      "outcome": "passed",
+      "seconds": 11.09,
+      "reason": null,
+      "timings": [],
+      "notes": [
+        "no test_ood split yet (held-out variation is robot M2); checked by test_eval_held_out_split"
+      ],
+      "flags": [],
+      "offline": false,
+      "evidence": "/home/jashan/tacit/.orchestration/v2/evidence/qa/runs/20261130T191418Z-api/test_task_check_from_cli_matches_the_step_command"
+    },
+    {
+      "test": "test_done4_robot.py::test_dataset_build",
+      "done": 4,
+      "outcome": "passed",
+      "seconds": 40.75,
+      "reason": null,
+      "timings": [
+        {
+          "step": "dataset build",
+          "s": 40.748,
+          "limit_s": 600,
+          "slow": false
+        }
+      ],
+      "notes": [],
+      "flags": [],
+      "offline": false,
+      "evidence": "/home/jashan/tacit/.orchestration/v2/evidence/qa/runs/20261130T191418Z-api/test_dataset_build"
+    },
+    {
+      "test": "test_done4_robot.py::test_train",
+      "done": 4,
+      "outcome": "passed",
+      "seconds": 78.36,
+      "reason": null,
+      "timings": [
+        {
+          "step": "train",
+          "s": 78.352,
+          "limit_s": 900,
+          "slow": false
+        }
+      ],
+      "notes": [],
+      "flags": [],
+      "offline": false,
+      "evidence": "/home/jashan/tacit/.orchestration/v2/evidence/qa/runs/20261130T191418Z-api/test_train"
+    },
+    {
+      "test": "test_done4_robot.py::test_export_refuses_without_consent",
+      "done": 4,
+      "outcome": "skipped",
+      "seconds": 0.02,
+      "reason": "Skipped: not landed: the consent gate on exports (DECISIONS 30): a scripted dataset exported without consent; robot built it in 144c439, waiting on robot's next merge",
+      "timings": [],
+      "notes": [],
+      "flags": [],
+      "offline": false,
+      "evidence": "/home/jashan/tacit/.orchestration/v2/evidence/qa/runs/20261130T191418Z-api/test_export_refuses_without_consent"
+    },
+    {
+      "test": "test_done4_robot.py::test_consent_withdrawn_while_queued_stops_the_export",
+      "done": 4,
+      "outcome": "skipped",
+      "seconds": 0.0,
+      "reason": "Skipped: not landed: the job-start consent re-check (DECISIONS 30), waiting on robot's next merge (144c439)",
+      "timings": [],
+      "notes": [],
+      "flags": [],
+      "offline": false,
+      "evidence": null
+    }
+  ],
+  "cleanup": []
+}

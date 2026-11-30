@@ -10,6 +10,7 @@ from pathlib import Path
 import numpy as np
 
 from .. import commands, jobs
+from ..config import model_label
 from ..db import now
 from ..models.base import ModelUnavailable
 from ..models import speech
@@ -118,7 +119,7 @@ async def _process_skill(job: jobs.Job, skill_id: str) -> dict:
     if frames:
         job.start_stage("perceive", models=["captured live"], detail=f"{len(frames)} frames analysed during capture")
     else:
-        job.start_stage("perceive", models=["MediaPipe@cpu", "HaMeR@0", "Gaze-LLE@0", "RF-DETR@0"])
+        job.start_stage("perceive", models=["MediaPipe@cpu", model_label("hamer"), model_label("gaze"), model_label("rfdetr")])
         runner = MediaPipeRunner(video=True)
         frames = []
         n_total = max(1, int(info["duration"] * ANALYSIS_FPS))
@@ -154,7 +155,7 @@ async def _process_skill(job: jobs.Job, skill_id: str) -> dict:
     job.finish_stage("steps", detail=f"{len(steps)} steps; objects: {', '.join(objects_seen) or 'none'}")
 
     # write ---------------------------------------------------------------------------------
-    job.start_stage("write", models=["gpt-oss-20b@2"])
+    job.start_stage("write", models=[model_label("llm")])
     struct, docs = None, {"sop_markdown": "", "quiz": [], "safety": []}
     try:
         struct, sb1 = await writer.write_structure(skill, steps, objects_seen)
@@ -210,7 +211,7 @@ async def _process_skill(job: jobs.Job, skill_id: str) -> dict:
     job.finish_stage("write", detail=f"\"{skill['title']}\"" + ("" if skill["quiz"] else "; quiz to follow in the background"))
 
     # verify --------------------------------------------------------------------------------
-    job.start_stage("verify", models=["VGGT-1B@0"])
+    job.start_stage("verify", models=[model_label("vggt")])
     times = geometry.pick_times(info["duration"], 4)
     res = imgs = None
     try:
@@ -242,7 +243,7 @@ async def _process_skill(job: jobs.Job, skill_id: str) -> dict:
     # narrate -------------------------------------------------------------------------------
     # S2 Pro speaks at about half real time, so the job voices what a lesson needs to start
     # (intro and the first two steps) and the rest is voiced in the background after "ready".
-    job.start_stage("narrate", models=["S2 Pro@1"])
+    job.start_stage("narrate", models=[model_label("tts")])
     lines = narration_lines(skill)
     first, rest = lines[:3], lines[3:]
     narration = {}

@@ -1,25 +1,32 @@
 # Status: app
 State: running
-Updated: 2026-11-30T18:51:01+00:00
+Updated: 2026-11-30T19:33:54+00:00
 
 ## Works
-- Merged into main: slices 1-6 (slice 6 as 4d2b4cf), optional groups and preview. Release v2.0.0b1 = fc51e7e (on a38a649).
-- **Ready to merge: v2/app at 1d2412f** (5 commits; slice 6 is already merged as 4d2b4cf): grammar test checks robot verbs for real,
-  GRAMMAR has the robot CLI's flags, `tacit run`, slice 7 (degraded mode fast). See handoff.md.
-- Real: `tacit run` end to end on the CPU, test-id 50/50 [92.9, 100]; degraded processing of a 38 s clip 22 s (was 238 s).
-- Tests: backend 170 + 1 skipped, contract 46, sim 106 + 6 skipped.
+- Merged into main: slices 1-7, tacit run, recipe-driven endpoints, qa's fixes (b39e93c). Release v2.0.0b1 =
+  bde41724264e4cb08714a13b7c14a7419c35d730 (re-release due after this slice).
+- On v2/app, not merged yet:
+  - 59476dd train --dagger/--dagger-episodes/--dagger-steps in GRAMMAR (DECISIONS 28); grammar test xfails them
+    (strict) until robot M2's verbs land on main.
+  - cc89ab0 qa's Done-3 content fixes: the user's title is the writer's task goal (placeholders ignored); a run of
+    repetitions is one step with a count; every step its own why (a rewrite backstop, then merge_repeats); objects
+    named from goal and scene (skill.object_names keeps detector label -> name); checks with pass criteria for
+    check/inspect goals (skill.checks, used by the SOP's check list).
+- Tests on cc89ab0: backend 178 passed; contract + sim 190 passed, 4 skipped, 3 xfailed.
 
 ## Next
-- After merge: deploy/release.sh --force and send the sha.
-- Slice 8 on the real box when the lead gives a window (tacit up/down reuse, a cold restart of one group); slice 9
-  docs (README/OVERVIEW quick start: tt launch tacit; tacit up for development).
+1. DECISIONS 29: POST /api/skills/{id}/run {preset, from} -> one 'run' job with child stage jobs; tacit run as its
+   client; run_all on the skill step of /api/skills/{id}/pipeline.
+2. After the 19:00-20:00 hardware window: check the content fixes on the real models (vase, jars) on :18711, read-only;
+   evidence in evidence/app/.
+3. API.md (object_names, checks, run endpoint, DAgger flags); handoff; then release on then-current main.
 
 ## Blockers
 None.
 
 ## For the lead
-- CONTRACT 2b wording: `expert` stays an object {id, name, title}; PATCH takes a name string.
-- The stuck tt-smi from 18:26 is gone (18:38).
+- DECISIONS 31: I could not delete v2/app-layout27 (593434d): the session's permission guard refused the forced
+  branch delete. It stays unmerged and unused; delete it with `git branch -D v2/app-layout27` or I will when allowed.
 
 ## Needs the user
 - Pushing the v2.0.0b1 tag (later, when the release is final).

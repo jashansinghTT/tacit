@@ -1,0 +1,17 @@
+{
+  "request": {
+    "source": "ds_0cf54b7c",
+    "format": "lerobot"
+  },
+  "status": 409,
+  "body": {
+    "error": {
+      "code": "consent_required",
+      "message": "The expert has not consented to the use of their motion data in skill sk_ed8808bc",
+      "detail": {
+        "skill_id": "sk_ed8808bc",
+        "fix": "PATCH /api/skills/sk_ed8808bc {\"consent\": {\"motion_data\": true}}"
+      }
+    }
+  }
+}

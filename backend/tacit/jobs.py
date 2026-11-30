@@ -77,6 +77,10 @@ def log_path(job_id: str) -> Path:
     return jobs_dir() / f"{job_id}.jsonl"
 
 
+def traceback_path(job_id: str) -> Path:
+    return jobs_dir() / f"{job_id}.traceback.txt"
+
+
 class Job:
     def __init__(self, kind: str, skill_id: str | None, stages: list, cli: dict | None = None):
         self.id = new_id("job")
@@ -130,11 +134,13 @@ class Job:
 
     # log -----------------------------------------------------------------------
     def log(self, text: str, level: str = "info") -> None:
-        """One log line (`{n, t, level, text}`), kept, written to the job's file and pushed to subscribers."""
-        if self._off_loop():
-            self._loop.call_soon_threadsafe(self._append, str(text), level)
-        else:
-            self._append(str(text), level)
+        """Log lines (`{n, t, level, text}`), kept, written to the job's file and pushed to subscribers.
+        Text with several lines becomes several log lines."""
+        for part in str(text).rstrip().splitlines() or [""]:
+            if self._off_loop():
+                self._loop.call_soon_threadsafe(self._append, part, level)
+            else:
+                self._append(part, level)
 
     def _append(self, text: str, level: str) -> None:
         self._n += 1
@@ -351,8 +357,18 @@ def run(job: Job, fn: Callable[[Job], Awaitable[dict | None]], lane: str | None 
             except (asyncio.CancelledError, Cancelled):
                 _mark_cancelled(job)
             except Exception as e:  # noqa: BLE001
-                log.error("job %s failed: %s\n%s", job.id, e, traceback.format_exc())
-                job.error = failures.classify(e, job, str(log_path(job.id)))
+                tb = traceback.format_exc()
+                log.error("job %s failed: %s\n%s", job.id, e, tb, extra={"job_log": False})   # the app's log only
+                tb_file = traceback_path(job.id)
+                try:
+                    tb_file.parent.mkdir(parents=True, exist_ok=True)
+                    tb_file.write_text(tb)
+                except OSError:
+                    tb_file = None
+                cited = job._n + 1   # the job's own log gets the error, not the traceback; the card cites this line
+                job.log(f"{type(e).__name__}: {e}", "error")
+                job.error = failures.classify(e, job, str(log_path(job.id)), log_line=cited,
+                                              traceback_path=str(tb_file) if tb_file else None)
                 if job.stage and job._stage(job.stage)["status"] == "running":
                     s = job._stage(job.stage)
                     s["status"] = "failed"
@@ -490,7 +506,7 @@ class _JobLogHandler(logging.Handler):
 
     def emit(self, record: logging.LogRecord) -> None:
         job = _current.get()
-        if job is None:
+        if job is None or getattr(record, "job_log", True) is False:
             return
         try:
             text = record.getMessage()

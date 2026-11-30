@@ -243,15 +243,18 @@ Every long action is a job. The snapshot (`GET /api/jobs/{id}`, and every snapsh
 - `error`, when failed, is a failure card (tt-cli's shape):
   ```json
   {"cause": "VGGT-1B on chip 0 is not answering", "detail": "connection refused",
-   "evidence": "ModelUnavailable: VGGT-1B (chip 0) is unavailable: connection refused (geometry.py:88 in reconstruct)",
+   "evidence": "log line 14: ModelUnavailable: VGGT-1B (chip 0) is unavailable: connection refused",
+   "log_line": 14, "traceback_path": "/home/<user>/.tacit/data/jobs/job_9f2a1c3b.traceback.txt",
    "consequence": "The job stopped at “3D check”; the 1 stage after it did not run.",
    "actions": [{"label": "See what each chip serves", "kind": "command", "command": "tt tacit status"},
                {"label": "Run it again", "kind": "retry", "command": "tt tacit skill verify sk_ab12cd"},
                {"label": "Read the log", "kind": "log", "command": "tt tacit logs job_9f2a1c3b"}],
    "log_path": "/home/<user>/.tacit/data/jobs/job_9f2a1c3b.jsonl"}
   ```
-  `kind` is `command`, `retry`, `log` or `link` (with `href`). A job cut short by a restart fails with
-  the cause "The app stopped while this job ran".
+  `kind` is `command`, `retry`, `log` or `link` (with `href`). `evidence` is one line: the job's own error
+  log line and its number (`log_line`); the Python traceback is not in the job log but in
+  `traceback_path` (and the app's log). A job cut short by a restart fails with the cause "The app
+  stopped while this job ran". Text logged with several lines becomes several log lines.
 - `WS /ws/jobs/{id}` sends the snapshot on every change and, between snapshots, typed events:
   `{"type": "log", n, t, level, text}`, `{"type": "step", key, state: "start|done|fail|skip", label, detail}`,
   `{"type": "progress", key, done, total, unit}` (`unit` `"fraction"` with `total` 1 when a stage gives
@@ -335,6 +338,24 @@ stdout holds only the JSON. Exit 0 ok, 1 error.
 - `tacit vision build [--force]`: pulls the four member images the recipe pins (`tt-model pull
   <bundle>@<revision>`, only those docker lacks), builds the co-host image and renders
   `$TACIT_HOME/build/cohost-vision/tt_kernel_manifest.json`; a second run with the same inputs does nothing.
+
+### The `tacit` command line (CONTRACT 4)
+`tacit` is the console script of the `tacit` distribution; tt forwards `tt tacit <verb> …` to it.
+- The app: `serve` (foreground), `up`, `down`, `status`, `recipes`, `vision build`, `setup`, `open`.
+- The pipeline (HTTP clients of the running app): `skill ingest|list|show|consent|process|verify`,
+  `run <video|skill> [--preset realistic|quick]`, `jobs`, `logs <job> [--follow]`, `cancel <job>`,
+  `audit run|show`, `lesson list|show`, and the robot verbs `task`, `dataset`, `train`, `eval`, `export`,
+  `deploy`, `sim` (the robot part's, in `cli/robot.py`).
+- The app is found at `TACIT_URL`, else `$TACIT_HOME/run/app.json` (written by `tacit serve`), else
+  http://127.0.0.1:8710 (DECISIONS 19). An app that does not answer is a failure card naming how to start it.
+- Progress and failure cards go to stderr. A command's result goes to stdout: tables, `tacit logs` (so
+  `tacit logs <job> > job.log` keeps it), and with `--json` only the JSON (`{"ok": false, "error": card}`
+  on failure). A verb that starts a job follows its log until it ends (`--detach` returns at once); a failed
+  job ends in its own failure card. Exit codes: 0 ok, 1 error, 2 usage, 7 unsupported (with the next step),
+  130 when you stop following (the job keeps running).
+- With `TACIT_FRONTEND=tt` (set by tt), hints name `tt launch tacit` and `tt tacit …`; otherwise `tacit …`.
+- `tests/contract/test_fixtures.py` checks that every name tt forwards exists; `tests/contract/test_grammar.py`
+  checks `commands.GRAMMAR` (the preview's grammar) against the real verbs and flags.
 
 ### People, consent and the box (CONTRACT 2b)
 - The expert and the trainee are free-text names (personas leave the UI). A name becomes a person

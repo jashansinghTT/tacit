@@ -105,3 +105,39 @@ QA app :18714 (no fault) calling the live models read-only; runs `runs/20261130T
 | 5 | live log: WS typed lines == stored log; `logs --follow` prints every line in order | **pass**, flagged: the log goes to stderr (stdout empty) |
 | 5 | cancel from the CLI: cancelling → cancelled, log kept | **pass** |
 | 2 | (same run) | 3 fail as before: GR00T (chip 3) not answering. S2 Pro returned 503 once at 18:40 during cli's speech window. |
+
+## 2026-11-30T19:03Z · `tt tacit run` on main 37c3ff6 · v2/qa@d2a4c98
+
+`TT_TOOL_BIN_TACIT=<main's tacit> tt tacit run sk_ed8808bc --preset quick --json` (QA app :18714, CPU only):
+exit 0 in 178 s. Task check train/val/test-id 20/20 [83.9, 100]; 200 demos, 140 kept (41 s); LeRobot v3
+valid; train 5,000 steps × 1 seed, best sim-val 20/20 [83.9, 100] (103 s); eval test-id 50/50 [92.9, 100]
+paired with scripted 50/50, McNemar p 1.0 (23 s); stderr rows in tt-cli style and a "Next:" line.
+Transcript: `content/run-quick-jars.{json,stderr.txt}`. New check `test_run_drives_every_stage_with_one_command`.
+
+Note: without the override, `tt tacit run` (env.sh's supplement pins Tacit fc51e7e) says "No such command
+'run'": the pin lags main and needs bumping after merges.
+
+## 2026-11-30T19:12Z · Done 4 (CPU only, during cli's hardware window) · v2/qa@647fa34
+
+`test_done4_robot.py` on the real candle-jar skill (QA app :18714, `TT_TOOL_BIN_TACIT` until the pin moves to
+bde4172): **10 passed**, 2 not landed (test-ood M2, MCAP M2), 2 failed:
+- `tt tacit run <skill> --preset quick` drives every stage: **pass** (new check).
+- deploy: still fails, `Module onnx is not installed!` (already routed to app/robot).
+- consent: consent fields landed; with motion_data off a **scripted dataset** still exports (200). Nothing
+  calls `people.require_consent` yet. A skill export is 501 (M2/M3). QA's reading: the gate is for a person's
+  motion (skill, human demos), so the check now targets a skill export and reports not landed until those
+  exist. Scope sent to the lead to confirm.
+
+## 2026-11-30T19:21Z · consent rule (DECISIONS 30) · v2/qa@570063d
+
+New checks `test_export_refuses_without_consent` and `test_consent_withdrawn_while_queued_stops_the_export`.
+
+| App built from | Result |
+|---|---|
+| main 37c3ff6 (my branch) | both **not landed**: a scripted dataset exports without consent; "waiting on robot's next merge (144c439)" |
+| v2/robot@97d656b (exported, QA_CONSENT_GATE=1) | **5 passed** (with the stages they need). Dataset export without motion consent → 409 `consent_required`; CLI exits 1 with a card naming it; a task check runs without consent; an export queued behind a training job fails with the consent cause after consent is withdrawn and exports nothing |
+
+Not yet exercisable (recorded as notes, not gated because the export itself does not exist yet): policy export
+(ONNX only, and `onnx` is not installed: 501), skill export (M3: 501), dataset with video (no cameras yet: 501).
+Small: the consent-failed job's consequence reads "The job did not finish."; "Nothing was exported." would say
+what stands. Evidence: `consent/`.

@@ -124,7 +124,7 @@ def build(group: dict, ui: Ui, force: bool = False) -> dict:
                 raise Failure("The build wrote no manifest", detail=str(manifest), log_path=str(log))
             st.detail = image
     except Failure as f:
-        f.consequence = f.consequence or "The vision group was not built; chip 0 cannot serve it."
+        f.consequence = f.consequence or f"The vision group was not built; chip {group['chips']} cannot serve it."
         f.actions = f.actions or [f"Read the log: less {log}", "Try again: tacit vision build"]
         f.log_path = f.log_path or str(log)
         raise
@@ -134,7 +134,7 @@ def build(group: dict, ui: Ui, force: bool = False) -> dict:
 
 
 def register(app: typer.Typer) -> None:
-    vision_app = typer.Typer(help="The local vision group on chip 0 (HaMeR, Gaze-LLE, RF-DETR, VGGT-1B).", no_args_is_help=True)
+    vision_app = typer.Typer(help="The local vision group (HaMeR, Gaze-LLE, RF-DETR, VGGT-1B in one co-host).", no_args_is_help=True)
     app.add_typer(vision_app, name="vision", rich_help_panel="The app and its models")
 
     @vision_app.command("build")

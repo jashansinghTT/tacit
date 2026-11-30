@@ -1,0 +1,19 @@
+$ tt model stop jashansinghTT/gpt-oss-20b-blackhole-fast   (19:42:47Z, H14)
+✓ stopping tt-model-gpt-oss-20b-blackhole-fast-p150  clean shutdown  1m 57s
+$ tt serve tt-hous/gpt-oss-20b-p150 --device-id 2 --port 20000 --profile p150 --detach -y
+  ✓ container started
+docker: 'docker inspect' requires at least 1 argument
+
+Usage:  docker inspect [OPTIONS] NAME|ID [NAME|ID...]
+
+See 'docker inspect --help' for more information
+docker: 'docker inspect' requires at least 1 argument
+
+Usage:  docker inspect [OPTIONS] NAME|ID [NAME|ID...]
+
+See 'docker inspect --help' for more information
+ foreign:  devices= started=
+$ tt launch tacit -y
+ ✓ recipe default · 4 groups  vision ready, speech ready, llm absent, gr00t booting
+ ✓ tt-model with the co-host runtime  ~/.local/share/tacit-v2/tt-model-4986b0f/bin/tt-model
+ ✓ serve llm  detached; waiting for readiness  2.2s

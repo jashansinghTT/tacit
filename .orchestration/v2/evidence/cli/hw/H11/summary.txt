@@ -1,0 +1,10 @@
+ingest	19:36:48Z	254s	exit=0	stdout=json-ok	$ tt tacit skill ingest /home/jashan/.tacit/data/samples/vase.mp4 --title Place flowers in a vase --expert Pexels sample --consent
+skill sk_7ea1b33d
+task_init	19:36:49Z	0s	exit=0	stdout=json-ok	$ tt tacit task init sk_7ea1b33d
+dataset	19:37:10Z	21s	exit=0	stdout=json-ok	$ tt tacit dataset build sk_7ea1b33d --preset quick
+dataset ds_f8bad7cc
+train	19:38:00Z	49s	exit=0	stdout=json-ok	$ tt tacit train ds_f8bad7cc --steps 2000 --seeds 1
+run tr_9c700cd0
+eval	19:38:06Z	6s	exit=0	stdout=json-ok	$ tt tacit eval tr_9c700cd0 --skill sk_7ea1b33d --split test-id --episodes 20
+export	19:38:15Z	9s	exit=0	stdout=json-ok	$ tt tacit export ds_f8bad7cc --format lerobot --out /tmp/tacit-h11-export
+done 19:38:15Z

@@ -1,0 +1,48 @@
+{
+ "format": "tacit-bc-chunk-mlp/1",
+ "policy": "bc-mlp-noisy",
+ "observation": {
+  "mode": "noisy_state",
+  "dim": 25,
+  "names": [
+   "tcp_x",
+   "tcp_y",
+   "tcp_z",
+   "finger_width",
+   "yaw_to_goal",
+   "goal_dx",
+   "goal_dy",
+   "goal_dz",
+   "target_dx",
+   "target_dy",
+   "target_dz",
+   "part_half_z",
+   "part_half_width",
+   "gripper_command",
+   "phase_pick",
+   "phase_place",
+   "phase_done",
+   "task_0",
+   "task_1",
+   "task_2",
+   "task_3",
+   "task_4",
+   "task_5",
+   "task_6",
+   "task_7"
+  ]
+ },
+ "onnx": {
+  "path": "policy.onnx",
+  "sha256": "467d5040b644acd1c468feee3ff76b61fac0d44316412a37c0f2e2cf9f2b0d01",
+  "opset": 17,
+  "input": "obs [1, 25]",
+  "output": "chunk [1, 10, 5]"
+ },
+ "sha256": "e69bd96df413af599fd7cfad650fb828a823a75046e06a3df3eee3b815d41aae",
+ "task_hash": "d8655c6492f0",
+ "parity": {
+  "max_abs_err": 5.960464477539062e-07,
+  "tolerance": 0.0001
+ }
+}

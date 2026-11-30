@@ -20,36 +20,60 @@ Back to the [README](../README.md).
 chip 0  tacit-vision co-host: HaMeR :21000, Gaze-LLE :21001, RF-DETR :21002, VGGT-1B :21003 (one process)
 chip 1  cohost-speech:        Whisper :21010, S2 Pro :21011, MiniMax Music 3 :21012 (one process)
 chip 2  gpt-oss-20b-blackhole-fast (p150): OpenAI API :21020
-chip 3  GR00T N1.7 (DROID layout): :21030
-CPU     backend (FastAPI :8710, serves the web app), MediaPipe, MuJoCo sim, policy training
+chip 3  GR00T N1.7 (DROID layout): :21030 (optional: only the GR00T baseline needs it)
+CPU     the app (FastAPI :8710, serves the web app), MediaPipe, MuJoCo sim, policy training
 ```
 
-Co-hosting (several models in one process on one chip) is tt-model-manager's `kind: cohost`
-(branch `feat/cohost-kind`), installed at `.tools/ttm`.
+The layout is the default recipe (`backend/tacit/recipes/default.toml`; `tacit recipes` shows it).
+Co-hosting (several models in one process on one chip) is tt-model's `kind: cohost`; until a released
+tt-model has it, Tacit is given a cohost-capable tt-model through `TACIT_TT_MODEL` (tt passes its own).
 
 ## Run it
 
+With Tenstorrent's `tt` CLI and its Tacit launcher (on tt-cli branches, not released yet):
+
 ```bash
-~/tacit/deploy/stack.sh status          # every model and the backend
-~/tacit/deploy/stack.sh up              # start whatever is not answering
-systemctl --user status tacit-backend   # the backend (systemd user unit, survives logout)
+tt launch tacit                 # installs Tacit, serves the model groups on the four chips, starts the app
+tt tacit status                 # what each chip serves; `ready`, and `degraded` if GR00T is not up
+tt tacit skill ingest clip.mp4 --expert "Maria Chen" --consent   # a video becomes a skill
+tt tacit run sk_1a2b3c4d --preset quick                           # task check, dataset, train, eval
+tt tacit jobs · tt tacit logs <job> --follow · tt tacit cancel <job>
+tt launch stop tacit            # stops what tt launch started, nothing else
 ```
 
-systemd user units in `deploy/systemd/`: `tacit-backend`, `tacit-models`, `tacit-watchdog.timer`
-(restarts what is down, rewrites STATUS.md every 5 minutes) and `tacit-lead-takeover.timer`.
+Without tt, the same from Tacit's own command line (`tacit …`; tt forwards `tt tacit <verb>` to it):
+
+```bash
+tacit setup                     # MediaPipe models and the sample videos, pinned by sha256 (assets.lock.json)
+tacit vision build              # the chip-0 vision co-host image, from pinned member images
+tacit up                        # serves the groups that are not running (reuses the rest), starts the app
+tacit status                    # tacit status --json is what tt reads
+tacit open                      # the app's address (and the ssh -L line to reach it from a laptop)
+tacit down                      # stops the app and the groups `up` started; reused groups keep running
+```
+
+Every step in the web app shows the exact `tt tacit …` command that does the same thing, and every
+job (from the UI or the CLI) has a live log and a failure card. State lives in `TACIT_HOME`
+(`~/.tacit` when installed; the repository root in a checkout, with data in `data/`).
+The v1 `deploy/stack.sh` and systemd units start the same models by hand; stop them before `tacit up`.
 
 ## Develop
 
 ```bash
-cd ~/tacit && .venv/bin/python -m pytest backend/tests      # backend (mocked models)
-cd ~/tacit/sim && ../.venv/bin/python -m pytest tests       # sim
-cd ~/tacit/web && npm run dev -- --port 5710                 # web, proxies to :8710
-cd ~/tacit/web && npm run build                              # served by the backend at /
+uv venv --python 3.12 .venv
+uv pip install --python .venv/bin/python -e '.[robot]' pytest pytest-asyncio respx trimesh
+.venv/bin/python -m pytest backend/tests          # backend (models mocked)
+.venv/bin/python -m pytest tests/contract         # the tt contract (a fake box), writes tests/contract/*.json
+cd sim && ../.venv/bin/python -m pytest tests     # sim
+cd web && npm ci && npm run build                 # the UI the app serves (Node 24)
+.venv/bin/tacit serve --port 18711                # the app alone, in the foreground
+deploy/release.sh --no-tag                        # a release commit with the built UI (what tt installs)
 ```
 
-Layout: `backend/` (API, perception, pipeline, capture, learn, exchange, robot glue), `sim/`
-(`tacit_sim`: MuJoCo scene, IK, demos, BC policy, GR00T loop), `web/` (Vite, React, three.js),
-`models/cohost-vision/` (the vision co-host package), `deploy/`, `.orchestration/` (team board).
+Layout: `backend/tacit/` (API, jobs, commands, pipeline, perception, learn, robot glue, the `tacit` CLI
+in `cli/`, recipes), `sim/` (`tacit_sim`: MuJoCo scene, tasks, datasets, training, evaluation, export,
+policy server), `web/` (Vite, React, Vesper), `models/cohost-vision/` (the vision co-host package),
+`deploy/` (release script, v1 scripts), `tests/contract/` (the tt contract), `.orchestration/` (team board).
 
 ## How it was built
 

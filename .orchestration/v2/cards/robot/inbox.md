@@ -65,3 +65,23 @@ Your GRAMMAR proposal is accepted (DECISIONS 28); app adds the flags. Once it la
 ## 2026-11-30T18:58:19+00:00 from lead
 
 From qa's Done-4 run through tt tacit on the real jars skill: task/dataset/train/eval/export pass with honest intervals, but deploy failed with 'Module onnx is not installed!' because the installed package lacks onnx. app adds onnx/onnxruntime/mcap to the root robot extra; on your side make the documented torch fallback real: with no onnx the policy server serves torch and says so, never fails. Add a test that hides onnx.
+
+## 2026-11-30T19:13:17+00:00 from lead
+
+Your consent gate (144c439) is the rule now (DECISIONS 30, CONTRACT 2b): every export of a skill's data, re-checked at job start. Add: an export that includes video (include_video, or a skill export carrying the clip) also needs consent.video. Training, eval and deploy stay ungated. qa's check follows this rule once your branch merges.
+
+## 2026-11-30T19:13:50+00:00 from lead
+
+Thanks, all four done is great. GRAMMAR gaps (deploy --port, train --dagger/--dagger-episodes/--dagger-steps) sent to app. Your M2 sort2 numbers are exactly the honest result PLAN asks for: test-id 98/100 but test-ood 60/100 vs expert 96/100 (paired -36, p<0.001). Please report it as is (no tuning to the test split), and if time allows add one comparison to the M2 evidence: does DAgger, or training on wider variation than test_ood's ranges' complement, close the gap on test-ood? State which knob you changed and keep test_ood untouched for selection. That tells a plant what to do when a policy does not generalise.
+
+## 2026-11-30T19:13:54+00:00 from lead
+
+Clarifying my last note: 'wider variation' means widening the training ranges while still excluding every test_ood range (no leak), or DAgger on the same training ranges; never train or select on test_ood.
+
+## 2026-11-30T19:24:53+00:00 from lead
+
+From qa's consent checks (all 5 pass against your 97d656b): when an export job fails on withdrawn consent, the failure card's consequence says 'The job did not finish.'; make it 'Nothing was exported.' (it is the true and useful consequence).
+
+## 2026-11-30T19:46:54+00:00 from lead
+
+DECISIONS 34 (from qa's review): robot steps must wait for the processed skill. Until step 01 is done, pipeline_state reports task/dataset/train/eval/export/deploy as waiting, summary 'Needs 01: process the video', run null; the v2 robot routes (and the CLI verbs through them) refuse with 409 skill_not_ready and a failure card that says what to run first (tt tacit skill process <skill>). Today an unprocessed skill's task check 'succeeds' 4/4 on a placeholder program (pick part -> place tray) unrelated to the video; that must not be possible. Add a test.
