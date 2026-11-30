@@ -260,7 +260,7 @@ export function TaskOverview({ skillId, program, summary }: { skillId: string; p
         />
       )}
       <TextButton type="button" size="sm" iconLeft={<Eye />} className="self-start" onClick={() => setPreview(true)} data-testid="task-preview">
-        Preview in simulation
+        Preview the program in simulation
       </TextButton>
       {preview && (
         <Suspense fallback={null}>

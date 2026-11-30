@@ -66,8 +66,11 @@ test('the task step previews the program in simulation, replay then the scripted
   // the arm follows the expert's wrist
   await dlg.getByTestId('sim-play').click()
   await expect(dlg.getByTestId('sim-line')).toContainText('Now:', { timeout: 30_000 })
-  await expect(dlg.getByTestId('sim-status')).toContainText('Done', { timeout: REAL ? 200_000 : 90_000 })
-  await expect(dlg.getByTestId('sim-line')).toContainText('The run finished')
+  await expect(dlg.getByTestId('sim-status')).toContainText('Ended', { timeout: REAL ? 200_000 : 90_000 })
+  // a preview, never a trial or a result
+  await expect(dlg.getByTestId('sim-line')).toContainText('The preview ended')
+  await expect(dlg.getByTestId('sim-line')).not.toContainText(/success|passed|done/i)
+  await expect(dlg.getByTestId('sim-status')).not.toContainText(/done|success/i)
   await dlg.getByTestId('sim-replay').click()
 
   // the scripted expert on a chosen seed
@@ -75,7 +78,7 @@ test('the task step previews the program in simulation, replay then the scripted
   await expect(dlg.getByTestId('sim-status')).toContainText('Not started')
   await dlg.getByTestId('sim-seed').locator('input').fill('7')
   await dlg.getByTestId('sim-play').click()
-  await expect(dlg.getByTestId('sim-status')).toContainText(/Starting|Running/)
+  await expect(dlg.getByTestId('sim-status')).toContainText(/Starting|Playing/)
   await dlg.getByTestId('sim-stop').click()
   await expect(dlg.getByTestId('sim-status')).toContainText('Stopped')
 

@@ -17,25 +17,26 @@ import { MONO_STATUS } from '@/components/step/status'
 type Mode = 'replay' | 'scripted'
 
 const MODES: Record<Mode, { label: string; line: string }> = {
-  replay: { label: "Follow the expert's hand", line: "The arm follows the expert's wrist from the capture; their tracked hands play alongside. It shows whether the arm can reach where the expert worked." },
-  scripted: { label: 'Scripted expert', line: 'The scripted expert does the task on one seed (the scene the seed randomises). It is what the dataset step records, a thousand times over.' },
+  replay: { label: "Follow the expert's hand", line: "The arm follows the expert's wrist from the capture, their tracked hands alongside: can the arm reach where the expert worked?" },
+  scripted: { label: 'Scripted expert', line: "The scripted expert plays the skill's program on the scene one seed lays out. The dataset step records this expert; the preview records and scores nothing." },
 }
 
 const STATE: Record<RunStatus, { state: StatusIndicatorState; label: string }> = {
   idle: { state: 'cancelled', label: 'Not started' },
   starting: { state: 'progress', label: 'Starting' },
-  streaming: { state: 'progress', label: 'Running' },
+  streaming: { state: 'progress', label: 'Playing' },
   stopped: { state: 'cancelled', label: 'Stopped' },
-  done: { state: 'ready', label: 'Done' },
+  done: { state: 'cancelled', label: 'Ended' },
   error: { state: 'error', label: 'Failed' },
 }
 
 const LAYERS = (mode: Mode): ViewerLayers => ({ labels: true, trail: true, ghost: mode === 'replay', cameras: false, spawn: mode === 'scripted' })
 
 /**
- * The task in simulation before a dataset is built (design brief 8.2: the Robot Lab's replay, demoted
- * to the task step). It streams a run of the v1 sim (`POST /api/robot/{id}/run`, `WS /ws/robot/{run}`)
- * into the 3D view; three.js loads only when this opens.
+ * A preview of the skill's robot program in simulation, before a dataset is built (design brief 8.2: the
+ * Robot Lab's replay, demoted to the task step). It is never a trial or a result (the lead's condition on
+ * DECISIONS 38): nothing is scored or kept. It streams a run of the v1 sim (`POST /api/robot/{id}/run`,
+ * `WS /ws/robot/{run}`) into the 3D view; three.js loads only when this opens.
  */
 export default function SimPreview({ skillId, open, onOpenChange }: { skillId: string; open: boolean; onOpenChange: (open: boolean) => void }) {
   const [mode, setMode] = useState<Mode>('replay')
@@ -72,8 +73,8 @@ export default function SimPreview({ skillId, open, onOpenChange }: { skillId: s
     <Modal
       open={open}
       onOpenChange={onOpenChange}
-      title="Preview in simulation"
-      description="The task in MuJoCo on the CPU, streamed to this page. Nothing is saved; there is no command for it."
+      title="Preview the robot program"
+      description="The skill's program played in MuJoCo on the CPU and streamed to this page. A preview, not a trial: nothing is scored or saved, and there is no command for it."
       width={1040}
       closeOnClickOutside
       data-testid="sim-preview"
@@ -121,7 +122,7 @@ export default function SimPreview({ skillId, open, onOpenChange }: { skillId: s
               </Button>
             ) : (
               <Button type="button" size="sm" onClick={play} disabled={!scene.data || noPath} data-testid="sim-play">
-                {status === 'idle' ? 'Play' : 'Run again'}
+                {status === 'idle' ? 'Play' : 'Play again'}
               </Button>
             )}
           </div>
@@ -144,8 +145,8 @@ export default function SimPreview({ skillId, open, onOpenChange }: { skillId: s
               ? error
               : done
                 ? done.success
-                  ? 'The run finished: the task is done.'
-                  : `The run finished without the task done${done.reason ? `: ${done.reason}` : ''}.`
+                  ? 'The preview ended.'
+                  : `The preview ended before the program did${done.reason ? `: ${done.reason}` : ''}.`
                 : phase
                   ? `Now: ${phase}`
                   : ''}
