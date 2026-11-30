@@ -201,3 +201,7 @@ One bounded change before the final release, time-boxed to 30 minutes: DECISIONS
 ## 2026-11-30T23:34:44+00:00 from lead
 
 Add on to DECISIONS 40 only if it is small: qa found a job interrupted by an app restart before your f9416c0 fix still has no error line in its log. If startup can add the 'Interrupted: …' line once to failed 'app stopped' jobs that lack it (idempotent), include it with a test. If not small, leave it and say so.
+
+## 2026-11-30T23:46:17+00:00 from lead
+
+Merged (82f0b59 as 900e5eb). Main 8b11a3b: backend 222+4s without extras, contract 83. Card back to done. Thank you.

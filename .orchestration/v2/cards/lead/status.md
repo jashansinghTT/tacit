@@ -1,6 +1,6 @@
 # Status: lead
 State: running
-Updated: 2026-11-30T23:35:33+00:00
+Updated: 2026-11-30T23:46:17+00:00
 
 ## Works
 - Five workers live in tmux `tacit-v2` (app, robot, ui, qa, ui2; cli's card complete, ui2 enabled 20:33Z); supervisor up.
@@ -59,6 +59,7 @@ Updated: 2026-11-30T23:35:33+00:00
   of main and v2/*; uvx git-filter-repo --path .orchestration/v2/evidence/qa/regress/20261130T172526Z/ --invert-paths
   --force; re-add origin (https://github.com/jashansinghTT/tacit.git, never push); compare tip trees (must match);
   reflog expire + gc; sizes before/after; worktrees clean. Target: 1932 blobs, 76.9 MB on disk; pack 514 MB before.
+- 23:4xZ: app D40 (82f0b59) as 900e5eb, robot redeploy (f4f35bd) as 8b11a3b; both done; main backend 222+4s, contract 83.
 - qa paused at d4ee681 (23:34Z). Reopened 23:34Z, 30 min each: app (D40 + old interrupted log), robot (redeploy race), ui2
   (About credits/notices, version case, Settings height, SOP 70ch). Then rewrite -> final release -> pin -> qa final pass (pw/final/).
 - Next state commit: qa content/runs/review, ui slice3 screenshots (at its review).

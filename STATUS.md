@@ -2,7 +2,7 @@
 
 ## v2 (in progress)
 
-Updated: 2026-11-30 23:35 UTC by the lead (tacit-v2-lead)
+Updated: 2026-11-30 23:46 UTC by the lead (tacit-v2-lead)
 
 **State: Phase 4. Every card's work is on main (e4e9ea8) and every card but qa is done: `tt launch tacit` works on the real box, the content passes qa's checks on the real models, the robot pipeline reports honest numbers, and every page is rebuilt on Vesper. Now: the history cleanup (DECISIONS 24), the final release and tt pin, and qa's final walkthrough on it. GR00T's bundle hangs on this box (yours to raise).** The plan is
 `.orchestration/v2/PLAN.md` (Tacit on tt-cli: `tt launch tacit`, `tt tacit …`, a simple Vesper UI, a
@@ -179,10 +179,11 @@ realistic robot pipeline). Decisions with reasons: `.orchestration/v2/DECISIONS.
   tables include the hardware runs); H0-H8, H10-H17 and H19 pass on Tacit `bde4172` (above). The lead's final gate
   (20:48Z) matched every count: integration 2149, C 2055, A 2031, B 2086, fix 2018 passed, only the 2 accepted
   environment failures, no AI attribution. Phase 4 (lead): pin the final Tacit release in the supplement and in A/B.
-- `app`: reopened for one bounded fix before the final release (DECISIONS 40): a skill processed while the language
-  model did not answer is now "ready" with draft steps and a placeholder title and nothing says so; it will say
-  so on step 01 and offer the re-run. Otherwise done (slices 1-9 and every follow-up on main). Its card is otherwise complete (slices 1-9, handoff.md).
-- `robot`: **done** (M1-M3 and the human-source stretch on main; handoff.md).
+- `app`: **done**. Its last fix (900e5eb, DECISIONS 40): a skill written while the language model did not answer
+  says so on step 01 ("the steps are the timeline's drafts and the title is a placeholder") with the re-run, and
+  a later good run clears it. Jobs interrupted before f9416c0 keep their old log without the reason line. Its card is otherwise complete (slices 1-9, handoff.md).
+- `robot`: **done** (M1-M3 and the human-source stretch on main; the last fix, 8b11a3b: a redeploy waits for its
+  own stopped server to release the port instead of calling it foreign).
 - `ui`: **done** (slices 1-5 on main; handoff.md).
 - `ui2`: **done** (slices 1-3 on main; handoff.md).
 - `qa`: paused for the history rewrite (v2/qa d4ee681). **On release 3bdf2bc**: Done 3 passes; Done 4 with the
@@ -230,8 +231,8 @@ realistic robot pipeline). Decisions with reasons: `.orchestration/v2/DECISIONS.
 - The standing list (pushes, PRs, publishing, upstream merges) is in PLAN.md "Needs the user".
 
 ### Next
-Three bounded fixes first (about 30 minutes each, in parallel): `app` DECISIONS 40, `robot` the redeploy race,
-`ui2` About credits and notices, version casing, Settings height, SOP line length. Then Phase 4 (lead): back up the repository, strip the ~100 MB of test traces from history (DECISIONS 24) across main
+`ui2`'s polish (About credits and notices, version casing, Settings height, SOP line length; app's and robot's
+fixes are merged). Then Phase 4 (lead): back up the repository, strip the ~100 MB of test traces from history (DECISIONS 24) across main
 and the v2 branches, cut the final release and pin tt to it, then qa's final walkthrough on that release (H9
 every page, Done 3, Done 4, consent, the ui2 design review), then README, OVERVIEW and SPEC (the cut Skill
 Exchange), a final STATUS and `.orchestration/v2/DONE`.
