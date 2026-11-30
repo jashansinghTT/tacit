@@ -458,3 +458,24 @@ def test_cancel_from_cli_keeps_the_log(api, cli, rec):
     finally:
         if api.get(f"/api/jobs/{jid}").json().get("status") not in qa.TERMINAL:
             api.post(f"/api/jobs/{jid}/cancel")  # never leave a 500k-step job holding the CPU queue
+
+
+def test_run_drives_every_stage_with_one_command(api, cli, rec):
+    """`tt tacit run <skill> --preset P`: task check, dataset, train and eval in one command, each stage a
+    tt-cli row with its result, intervals on every rate, and the next commands to run."""
+    sid = _need("sid")
+    args = ["run", sid, "--preset", "realistic" if REAL else "quick"]
+    with rec.time("tt tacit run", 3600 if REAL else 900):
+        result = _cli_stage(cli, rec, "run", args, timeout=LONG + 1800)
+    for k in ("task_check", "dataset_id", "run_id", "eval_id"):
+        assert result.get(k), f"run reports {k}: {sorted(result)}"
+    for name, rate in result["task_check"]["splits"].items():
+        qa.check_rate(rate, f"run task check {name}")
+    e = _v2(api, "GET", f"/evals/{result['eval_id']}", "GET /api/v2/robot/evals/{id}")
+    for s in e["splits"]:
+        qa.check_rate(s, f"run eval {s['name']}")
+        assert s["baseline"] and s["paired"], f"run eval {s['name']} is paired against scripted"
+    m = _v2(api, "GET", f"/datasets/{result['dataset_id']}", "GET /api/v2/robot/datasets/{id}")
+    assert m["lerobot_validated"] is True
+    rec.note(f"run: dataset {result['dataset_id']}, run {result['run_id']}, eval "
+             + ", ".join(f"{s['name']} {s['k']}/{s['n']} {s['ci']}" for s in e["splits"]))
