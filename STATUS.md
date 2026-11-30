@@ -135,8 +135,8 @@ realistic robot pipeline). Decisions with reasons: `.orchestration/v2/DECISIONS.
   tables include the hardware runs); H0-H8, H10-H17 and H19 pass on Tacit `bde4172` (above). The lead's final gate
   (20:48Z) matched every count: integration 2149, C 2055, A 2031, B 2086, fix 2018 passed, only the 2 accepted
   environment failures, no AI attribution. Phase 4 (lead): pin the final Tacit release in the supplement and in A/B.
-- `app`: the export step's text (drop GR00T, name MCAP and ONNX), then one re-release from main once robot's fix
-  is in (by 22:15Z). Its card is otherwise complete (slices 1-9, handoff.md).
+- `app`: one re-release from main once robot's fix is in (by 22:15Z); the export step now names only what works
+  here (b7fe34f). Its card is otherwise complete (slices 1-9, handoff.md).
 - `robot`: the export refusal order (above), then M3: "Watch trial N" replays the evaluated episode itself and
   checks it against its recorded outcome (DECISIONS 38), human-demonstration export with consent, the ZeroMQ
   environment bridge with its loopback test (started: cc1ef15), Isaac scripts marked "not run: no GPU", and the

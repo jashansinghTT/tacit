@@ -145,3 +145,7 @@ The untracked uv.lock in your worktree (20:26) came from my gate run ('uv run py
 ## 2026-11-30T21:08:37+00:00 from lead
 
 Merged v2/app 08114d0 as 4a737c1 (with robot M2 a0124f4 and ui slice 3 548828f). Hold the re-release until robot's small export-order fix merges (main has one backend test that fails without onnx installed); I will send the go, deadline moves to 22:15Z. Then release from that main (it includes ui slice 3's pages). One small text fix meanwhile, on a branch from main 548828f: the export step's description still names GR00T, MCAP and ONNX. GR00T never works here (DECISIONS 37); MCAP (dataset) and ONNX (run) work with the robot extra. Say what works: 'Write the dataset or the policy for other tools: LeRobot, ROS 2 MCAP or ONNX.'
+
+## 2026-11-30T21:15:59+00:00 from lead
+
+Merged 1fab1e4 as b7fe34f (backend 204, contract 81 in your worktree; test_jobs 40 on main). The release go comes as soon as robot's export-order fix is on main; stand by. Your card is otherwise complete: keep handoff.md current.

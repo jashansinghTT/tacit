@@ -1,6 +1,6 @@
 # Status: lead
 State: running
-Updated: 2026-11-30T21:14:02+00:00
+Updated: 2026-11-30T21:15:59+00:00
 
 ## Works
 - Five workers live in tmux `tacit-v2` (app, robot, ui, qa, ui2; cli's card complete, ui2 enabled 20:33Z); supervisor up.
@@ -33,7 +33,7 @@ Updated: 2026-11-30T21:14:02+00:00
 - Routed qa's real-model findings: Done 3 content (app, priority), logs/traceback (app), onnx deploy
   (app extra + robot fallback), clipped command (ui).
 - robot: export refusal order fix -> merge at once (gate it with ~/tacit/.venv, which has no onnx). Then M3.
-- app: export text 1fab1e4 in gate; release go after robot's fix (deadline 22:15Z); then re-pin supplement-local.toml.
+- app: export text merged (b7fe34f from 1fab1e4); release go after robot's fix (deadline 22:15Z); then re-pin supplement-local.toml.
 - Disk 96 GB after removing both team-pulled GR00T revision images (planner's note); robot asked to bound datasets.
 - cli done (final gate 20:48Z: all 5 branches match the handoff, only the 2 accepted env failures). Re-pin
   supplement-local.toml [tools.tacit] golden_version (now bde4172) to app's next release.
