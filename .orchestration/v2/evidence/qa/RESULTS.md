@@ -127,3 +127,17 @@ bde4172): **10 passed**, 2 not landed (test-ood M2, MCAP M2), 2 failed:
   calls `people.require_consent` yet. A skill export is 501 (M2/M3). QA's reading: the gate is for a person's
   motion (skill, human demos), so the check now targets a skill export and reports not landed until those
   exist. Scope sent to the lead to confirm.
+
+## 2026-11-30T19:21Z · consent rule (DECISIONS 30) · v2/qa@570063d
+
+New checks `test_export_refuses_without_consent` and `test_consent_withdrawn_while_queued_stops_the_export`.
+
+| App built from | Result |
+|---|---|
+| main 37c3ff6 (my branch) | both **not landed**: a scripted dataset exports without consent; "waiting on robot's next merge (144c439)" |
+| v2/robot@97d656b (exported, QA_CONSENT_GATE=1) | **5 passed** (with the stages they need). Dataset export without motion consent → 409 `consent_required`; CLI exits 1 with a card naming it; a task check runs without consent; an export queued behind a training job fails with the consent cause after consent is withdrawn and exports nothing |
+
+Not yet exercisable (recorded as notes, not gated because the export itself does not exist yet): policy export
+(ONNX only, and `onnx` is not installed: 501), skill export (M3: 501), dataset with video (no cameras yet: 501).
+Small: the consent-failed job's consequence reads "The job did not finish."; "Nothing was exported." would say
+what stands. Evidence: `consent/`.

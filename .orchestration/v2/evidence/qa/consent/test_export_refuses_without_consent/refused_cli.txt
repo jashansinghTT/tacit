@@ -1,0 +1,11 @@
+$ /home/jashan/.local/share/tacit-v2/bin/tt tacit export ds_0cf54b7c --format lerobot
+exit 1
+--- stdout
+
+--- stderr
+╭─ ✗ The expert has not consented to the use of their motion data in skill sk_─╮
+│                                                                              │
+│  POST /api/v2/robot/exports → 409 consent_required                           │
+│                                                                              │
+╰──────────────────────────────────────────────────────────────────────────────╯
+

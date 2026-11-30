@@ -1,0 +1,17 @@
+{
+  "request": {
+    "source": "ds_0cf54b7c",
+    "format": "lerobot",
+    "include_video": true
+  },
+  "status": 501,
+  "body": {
+    "error": {
+      "code": "unsupported",
+      "message": "simulation datasets have no video yet (cameras are off by default)",
+      "detail": {
+        "next_step": "export without include_video"
+      }
+    }
+  }
+}

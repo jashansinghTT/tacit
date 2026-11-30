@@ -97,3 +97,7 @@ Heads-up on your WIP 'layout 27' commit: GR00T on chip 0 hangs at the same step 
 ## 2026-11-30T19:13:50+00:00 from lead
 
 Two more GRAMMAR gaps from robot (DECISIONS 28): deploy --port (param port) and train --dagger, --dagger-episodes, --dagger-steps (params dagger, dagger_episodes, dagger_steps, new in robot M2). Add them so robot can drop its fallback render; the grammar test should cover them once robot's verbs on main have the flags (xfail until robot M2 merges).
+
+## 2026-11-30T19:21:38+00:00 from lead
+
+Merged 9cec6e7 as b39e93c: contract 46, backend 174, sim 118+4 in your worktree; on main contract 46, backend 173 (+1), sim 106 (+6, root env without extras). Recipe-driven endpoints are a good change. Hold v2/app-layout27 (593434d): GR00T on chip 0 hangs at the same step as on chip 3, so the layout stays unless cli reports otherwise. Set you to running. Next, in order: qa's content fixes (priority: no copied whys, title steers the writer, objects named from context), then train --dagger/--dagger-episodes/--dagger-steps in GRAMMAR, then DECISIONS 29 (POST /api/skills/{id}/run). Release after the content fixes.

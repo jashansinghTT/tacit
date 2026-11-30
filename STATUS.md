@@ -2,7 +2,7 @@
 
 ## v2 (in progress)
 
-Updated: 2026-11-30 19:13 UTC by the lead (tacit-v2-lead)
+Updated: 2026-11-30 19:21 UTC by the lead (tacit-v2-lead)
 
 **State: Phase 2 under way: app slices 1-5, the ui shell and robot M1 merged; eight models serve through tt; GR00T down (hangs at boot).** The plan is
 `.orchestration/v2/PLAN.md` (Tacit on tt-cli: `tt launch tacit`, `tt tacit …`, a simple Vesper UI, a
@@ -40,6 +40,10 @@ realistic robot pipeline). Decisions with reasons: `.orchestration/v2/DECISIONS.
   `.orchestration/v2/evidence/app/slice4-setup.md`, `slice5-verbs.md`.
 - **`tt tacit run … --preset quick` works end to end through tt** (qa, 178 s, every rate with its Wilson interval,
   eval paired against the scripted expert); now a Done 4 check.
+- **Recipe-driven app and a tt-first quick start** (b39e93c): the backend takes every model's URL, chip and port
+  from the active recipe (a different chip layout is a recipe change only); failure cards cite the job's own
+  log line; `tacit logs` prints to stdout; the installed package includes ONNX and MCAP for robot export and
+  deploy; README and OVERVIEW start with `tt launch tacit`.
 - **One command from a video to an evaluated policy** (37c3ff6): `tacit run` (forwarded as `tt tacit run`) chains skill,
   task check, dataset, train and eval as jobs, showing each stage's command; a quick run on the CPU reached
   test-id 50/50 (Wilson 92.9-100). **Degraded mode is fast**: a model that refuses a connection is skipped for
@@ -85,7 +89,7 @@ realistic robot pipeline). Decisions with reasons: `.orchestration/v2/DECISIONS.
   not good enough yet** (qa's review `.orchestration/v2/evidence/qa/reviews/content-done3.md`): repeated actions
   become identical steps with one copied why, the title does not steer the writer, objects keep the
   detector's names. Priority fix with `app`.
-- Tests on `main`: contract 46, backend 170 passed, sim 106 passed (6 skipped: optional extras and GR00T
+- Tests on `main`: contract 46, backend 173 passed, sim 106 passed (6 skipped: optional extras and GR00T
   live; 120 in the robot worktree with them); web typecheck, lint, unit 34,
   build clean.
   Independent regression by `qa` on 32dd9a1: backend, sim, web typecheck/lint/build, mock e2e 27 and the

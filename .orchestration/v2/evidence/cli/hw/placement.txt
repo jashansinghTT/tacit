@@ -17,3 +17,7 @@ $ tt serve /home/jashan/tacit/build/cohost-vision/tt_kernel_manifest.json --devi
   → follow the boot:        tt-model logs
   /home/jashan/tacit/build/cohost-vision/tt_kernel_manifest.json -f
 vision ready on chip 3 after 75s
+done: gr00t NOT ready after 1200s on chip 0; vision 75 on chip 3
+
+== restore (19:20:34Z): GR00T hung on chip 0 too; vision back to chip 0 (DECISIONS 27)
+$ tt model stop changh95/GR00T-N1.7-3B-p150
