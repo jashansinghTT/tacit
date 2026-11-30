@@ -337,7 +337,7 @@ stdout holds only the JSON. Exit 0 ok, 1 error.
   `$TACIT_HOME/build/cohost-vision/tt_kernel_manifest.json`; a second run with the same inputs does nothing.
 
 ### Robot v2 (simulation)
-The realistic robot pipeline: task, dataset, train, eval, export (deploy comes later). Every number is
+The realistic robot pipeline: task, dataset, train, eval, export, deploy. Every number is
 from simulation (MuJoCo Franka Panda on the CPU). The v1 `/api/robot/...` routes above still work.
 
 Each stage is a job (kinds `task_check`, `dataset`, `train_v2`, `eval`, `export`) on the `robot` lane:
@@ -359,11 +359,20 @@ the job is created (`status`: `queued`, `running`, `done`, `failed`, `cancelled`
    "scene": {"robot": "franka_panda", "objects": [{"name": "bracket", "shape": "box", "size": [0.02, 0.02, 0.02],
              "mass": 0.06, "friction": 1.2}], "bins": [{"name": "left bin", "pos": [0.64, 0.17]}],
              "spawn": {"x": [0.32, 0.5], "y": [-0.24, 0.24]}},
-   "randomisation": {"train": {"arm_noise_rad": 0.05}, "ood": null},
-   "observation": {"mode": "privileged"},
+   "randomisation": {"train": {"size_scale": [0.85, 1.15], "mass_scale": [0.5, 2.0], "friction_scale": [0.7, 1.3],
+                               "bin_jitter_m": 0.02, "arm_noise_rad": 0.1, "latency_steps": [0, 1]},
+                     "ood": {"spawn_margin": 0.25, "size_scale": [[0.7, 0.85], [1.15, 1.3]], "friction_scale": [0.5, 0.5]}},
+   "observation": {"mode": "noisy_state", "pos_sigma_m": 0.005, "yaw_sigma_rad": 0.09, "latency_steps": 2,
+                   "dropout": 0.02},
    "splits": {"train": 1000000, "val": [2000000, 50], "test_id": [3000000, 100], "test_ood": [4000000, 100]},
    "horizon_s_per_task": 15.0, "control_hz": 30}
   ```
+  `randomisation.train` varies every train, val and test_id episode (part size, mass and friction scales,
+  bin offsets, start noise, command latency in control steps); `randomisation.ood` overrides it for
+  test_ood (a spawn ring outside the train region, part sizes outside the train range, slippery parts);
+  `ood: null` means no test_ood split. `observation.mode` is `noisy_state` (perceived poses with noise,
+  latency and dropouts; phase estimated) or `privileged` (exact, the oracle). What each means and where the
+  simulation departs from a real Panda: `sim/SIM_CARD.md`.
   Splits are disjoint seed blocks: train seeds `1,000,000 + 10,007 × dataset_seed + i`, `val` (checkpoint
   selection only), `test_id`, `test_ood`. A task's `hash` (12 hex) covers everything but `skill_id` and is
   recorded in every dataset, run and evaluation.
@@ -398,17 +407,36 @@ the job is created (`status`: `queued`, `running`, `done`, `failed`, `cancelled`
   difference; `mcnemar_p` is exact. Failure categories: `timeout_pick`, `timeout_place`, `dropped`,
   `wrong_place`, `incomplete`, `tracking`, `unreachable`, `sim_error`, `stopped`, `other`. `episodes_url`
   serves `episodes.csv` (split, arm, seed, success, steps, seconds, tasks_done, regrasps, category, reason).
-- `POST /api/v2/robot/exports` `{"source": "<dataset id>", "format": "lerobot|lerobot-v21|npz"}` →
-  `{"job_id", "export_id"}`; `GET /api/v2/robot/exports/{id}` → `{id, source, format, files: [{path, bytes,
+- `POST /api/v2/robot/exports` `{"source": "<dataset id>|<run id>", "format": "lerobot|lerobot-v21|npz|mcap|onnx"}`
+  → `{"job_id", "export_id"}`. `mcap` (ROS 2: `/joint_states`, `/tf`, `/tf_static`, `/tacit/joint_command`,
+  `/tacit/gripper_command`, `/tacit/phase`, `/tacit/task`, `/tacit/episode`; one file per episode) is validated
+  by decoding every message back, and its manifest has `topics: [{topic, type, messages}]`; `onnx` takes a run
+  (`policy.onnx` with the normalisation inside, plus `policy.onnx.json`) and is validated by ONNX Runtime
+  against torch. `GET /api/v2/robot/exports/{id}` → `{id, source, format, files: [{path, bytes,
   sha256}], validation: {ok, detail}, status, …}`.
 - `GET /api/v2/robot/artifacts/{id}/download[?file=<relative path>]` → a run's `best.pt`, else a zip (a
   dataset's `lerobot/`, an export's files), or the one file asked for.
+- `POST /api/v2/robot/deploy` `{"run_id", "target": "cpu", "port": 21031}` → `{"job_id"}`: starts the policy
+  server for the run (ONNX Runtime, one thread), waits for health, checks parity on 8 recorded observations and
+  measures latency. `GET /api/v2/robot/deploy` → `{id, run_id, skill_id, target, url, port, healthy, running,
+  parity: {ok, max_abs_err, tolerance, samples, backend}, latency_ms: {p50, p99}, ready_s, started_at,
+  stopped_at, log, soak}` or `null`; `DELETE` stops it (only the process the app started). The server answers
+  `POST /predict` `{"obs": [25 floats]}` → `{"actions": {"tcp_delta", "yaw_delta", "gripper"}, "action_horizon":
+  10, "timing_ms"}`, `GET /health`, `GET /info` (schema, program, task hash, parity samples).
+- `POST /api/v2/robot/deploy/soak` `{"minutes": 30}` → `{"job_id"}` (kind `soak`): closed-loop episodes on the
+  task's test_id seeds against the deployed server; the result (and `deploy.soak`): `{seconds, episodes,
+  success: Rate, queries, errors, timeouts, late, latency_ms: {p50, p99, max}, fallbacks, holds, lost}`.
+- Training also takes `dagger` (rounds, 0-10), `dagger_episodes` (200) and `dagger_steps` (5,000): the policy
+  drives fresh train episodes, the scripted expert labels every visited state, and the policy is fine-tuned on
+  everything; the run's manifest gains `dagger: [{round, student_rollouts: Rate, labelled_frames, aggregate,
+  sim_val, val_loss}]`.
 - Not in this build yet, answered `501` `{"error": {"code": "unsupported", "message", "detail": {"next_step"}}}`:
-  `/deploy`, `test_ood` (400: the task has no held-out variation yet), `gr00t` and `replay` targets,
-  exports `gr00t`, `mcap`, `onnx`, a `tr_`/`sk_` export source, `include_video`, `cameras`, `source: human|mix`,
-  `device: tt:N`, `policy: gr00t|act|diffusion`, `dagger`.
+  `gr00t` and `replay` eval targets, `gr00t` exports, a `sk_` (human demonstration) export source,
+  `include_video`, `cameras`, `source: human|mix`, `device: tt:N`, `policy: gr00t|act|diffusion`, deploy targets
+  other than `cpu`. `test_ood` on a task with `randomisation.ood: null` is 400.
 
 `tacit.robot.api.pipeline_state(skill_id)` gives the robot steps of `GET /api/skills/{id}/pipeline` (status,
 job, summary, the CLI arguments and the run call with its defaults). The `tacit` verbs `task init|check`,
-`dataset build|inspect`, `train`, `eval`, `export` (and `deploy`, `sim`, which exit 7 for now) are clients of
+`dataset build|inspect`, `train [--dagger N]`, `eval`, `export`, `deploy <run> [--soak 30m] | --status | --stop` (and
+`sim`, which exits 7 for now) are clients of
 these routes; `tacit-sim` runs the same pipeline without the app.
