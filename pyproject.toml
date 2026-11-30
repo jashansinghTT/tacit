@@ -38,6 +38,7 @@ robot = [
   "mcap-ros2-support>=0.5",
   "onnx>=1.16",               # ONNX export and the policy server (tacit deploy)
   "onnxruntime>=1.18",
+  "pyzmq>=25",                # the ZeroMQ environment bridge (tacit sim serve, tacit sim check)
   "torch @ https://download-r2.pytorch.org/whl/cpu/torch-2.14.1%2Bcpu-cp312-cp312-manylinux_2_28_x86_64.whl#sha256=5a6363570c753812540a05eb82380e329469cbe668643e88111414c12627711f ; sys_platform == 'linux' and platform_machine == 'x86_64'",
   "torch>=2.4 ; sys_platform != 'linux' or platform_machine != 'x86_64'",
 ]
