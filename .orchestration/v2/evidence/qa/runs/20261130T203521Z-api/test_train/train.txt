@@ -1,0 +1,154 @@
+$ /home/jashan/.local/share/tacit-v2/bin/tt tacit train ds_ed70dbe5 --preset quick --json
+exit 0
+--- stdout
+{
+  "id": "tr_ce872a18",
+  "skill_id": "sk_62608870",
+  "status": "done",
+  "created_at": "2026-11-30T20:36:13.890Z",
+  "dataset_id": "ds_ed70dbe5",
+  "policy": "bc-mlp",
+  "config": {
+    "policy": "bc-mlp",
+    "steps": 5000,
+    "batch": 512,
+    "lr": 0.001,
+    "weight_decay": 0.0001,
+    "warmup": 500,
+    "clip": 1.0,
+    "ema": 0.999,
+    "val_frac": 0.1,
+    "val_every": 1000,
+    "sim_val_every": 2500,
+    "sim_val_episodes": 20,
+    "sim_val_workers": 2,
+    "seeds": [
+      0
+    ],
+    "threads": 2,
+    "log_every": 100,
+    "hidden": 512,
+    "layers": 3,
+    "device": "cpu",
+    "extra": {}
+  },
+  "device": "cpu",
+  "seeds": [
+    0
+  ],
+  "preset": "quick",
+  "updated_at": "2026-11-30T20:37:28.034Z",
+  "job_id": "job_1128a393",
+  "started_at": "2026-11-30T20:36:14.149Z",
+  "best": {
+    "seed": 0,
+    "step": 2500,
+    "sim_val": {
+      "k": 20,
+      "n": 20,
+      "rate": 1.0,
+      "ci": [
+        0.838875,
+        1.0
+      ]
+    },
+    "val_loss": 0.041179,
+    "path": "/home/jashan/.cache/tacit-qa/home-18714/data/skills/sk_62608870/robot/runs/tr_ce872a18/best.pt"
+  },
+  "seeds_summary": [
+    {
+      "seed": 0,
+      "best_step": 2500,
+      "best_sim_val": {
+        "k": 20,
+        "n": 20,
+        "rate": 1.0,
+        "ci": [
+          0.838875,
+          1.0
+        ]
+      },
+      "best_val_loss": 0.041179,
+      "final_loss": 0.029502,
+      "final_val_loss": 0.041757,
+      "checkpoints": [
+        {
+          "step": 2500,
+          "sim_val": {
+            "k": 20,
+            "n": 20,
+            "rate": 1.0,
+            "ci": [
+              0.838875,
+              1.0
+            ]
+          },
+          "val_loss": 0.041179
+        },
+        {
+          "step": 5000,
+          "sim_val": {
+            "k": 20,
+            "n": 20,
+            "rate": 1.0,
+            "ci": [
+              0.838875,
+              1.0
+            ]
+          },
+          "val_loss": 0.041757
+        }
+      ]
+    }
+  ],
+  "data": {
+    "train_episodes": 136,
+    "val_episodes": 15,
+    "train_frames": 91625
+  },
+  "params": 567346,
+  "files": [
+    "best.pt",
+    "config.json",
+    "manifest.json",
+    "metrics.csv",
+    "model_card.md"
+  ],
+  "seconds": 73.9,
+  "task_hash": "80011bf53fde",
+  "observation": "privileged",
+  "finished_at": "2026-11-30T20:37:28.034Z"
+}
+
+--- stderr
+▸ Train the policy (PyTorch@cpu, MuJoCo@cpu): 5000 steps x 1 seeds
+  seed 0 100/5000 loss 0.2065
+  seed 0 300/5000 loss 0.0531
+  seed 0 500/5000 loss 0.0464
+  seed 0 700/5000 loss 0.0431
+  seed 0 900/5000 loss 0.0412
+  seed 0 1100/5000 loss 0.0390
+  seed 0 1300/5000 loss 0.0381
+  seed 0 1500/5000 loss 0.0370
+  seed 0 1700/5000 loss 0.0371
+  seed 0 1900/5000 loss 0.0359
+  seed 0 2100/5000 loss 0.0359
+  seed 0 2300/5000 loss 0.0348
+seed 0 step 2500: validation loss 0.0412, simulated validation 20/20 = 100% (95% CI 83.9-100.0)
+  seed 0 2500/5000 loss 0.0343
+  seed 0 2700/5000 loss 0.0334
+  seed 0 2900/5000 loss 0.0332
+  seed 0 3100/5000 loss 0.0329
+  seed 0 3300/5000 loss 0.0323
+  seed 0 3500/5000 loss 0.0319
+  seed 0 3700/5000 loss 0.0315
+  seed 0 3900/5000 loss 0.0312
+  seed 0 4100/5000 loss 0.0305
+  seed 0 4300/5000 loss 0.0299
+  seed 0 4500/5000 loss 0.0302
+  seed 0 4700/5000 loss 0.0299
+seed 0 step 5000: validation loss 0.0418, simulated validation 20/20 = 100% (95% CI 83.9-100.0)
+  seed 0 5000/5000 loss 0.0295
+✓ Train the policy 73.9s: best seed 0 @ step 2500, sim-val 20/20 = 100% (95% CI 83.9-100.0)
+Done
+

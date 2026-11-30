@@ -1,36 +1,24 @@
-# Handoff: ui2, slice 3 (the last of the v1 demo layer) and the card
+# Handoff: ui2 polish from qa's review (ui2-3bdf2bc.md)
 
-Merge **e4dd88c** on branch `v2/ui2` (`~/tacit-wt/v2-ui2`; the worktree is clean and equals that commit). It is
-b1d64a7 plus a merge of main 1376045, which brought only `.orchestration/` and `STATUS.md` (no code: `git diff
-b1d64a7 e4dd88c -- web backend sim` is empty), so `git merge --no-ff v2/ui2` on main is clean. Web only.
+Merge **9d692c3** on branch `v2/ui2` (`~/tacit-wt/v2-ui2`; the worktree is clean and equals that commit). It is one
+commit on main ba46631, so `git merge --no-ff v2/ui2` is clean. Web only.
 
-## What is in it
-
-| Commit | What |
+| qa item | Fix in 9d692c3 |
 |---|---|
-| b1d64a7 | Removes what you left to this card (21:13, 21:21) now that ui's cut is on main: PERSONAS and the tour state (`lib/store.ts` keeps only the lesson language), `setApiUser`/`getApiUser` and the `X-Tacit-User` header (`lib/api/client.ts`), the exchange API, types, queries and the normalizer's `listing_id`/`listed`, the exchange mock routes and seeds (listings, library, earnings), and the v1 lesson API that the rebuilt Lessons do not use. `e2e/learn.setup.ts` stops sending the header. App.tsx keeps the redirects for old exchange links (brief 8.3). |
+| 1. About: no sample credits, no link to the notices | About lists the backend's sample clips (`/api/samples`) with their credits, worded as New skill shows them (`SampleCreditLine`), and links "Third-party notices" to `/notices.txt`. A small Vite plugin emits `notices.txt` from `web/THIRD_PARTY_NOTICES.md` into `dist` at build and serves it in dev; the backend's SPA route already serves root files of `web/dist`. |
+| 2. Version uppercased (2.0.0B1); no tt-cli version | The footer shows the version as the backend reports it (`TACIT 2.0.0b1`: the button's uppercase no longer reaches the version). tt-cli's version is not shown: the backend does not report it, and none is made up. |
+| 3. Settings 31px taller on Box | One height on every tab (`min-h-[33rem]`; measured 658px on General, Box, Data and About, light and dark, at 1440×900). |
+| 4. SOP full column width | The work instruction keeps its heading levels and the card's width; its text is capped at 70ch. |
+| 5. "Open as a trainee" | Left as is, as you said. |
 
-Why dropping the header is safe: the backend's fallback for a missing `X-Tacit-User` is `u_maria`, the persona the
-client sent by default; skill creation keeps that default, and lesson sessions carry the trainee's name (the player
-asks for one before it saves anything). The exchange routes on the backend stay, unused, as CONTRACT 4 says.
+## Gates at 9d692c3
 
-## How to check it
+typecheck and lint exit 0; vitest 57/57; build green with `dist/notices.txt` (169 KB); dist: 0 mock strings, 0 Google
+Fonts, 0 mp4, 0 X-Tacit-User. Mock smoke on the shared config with `TACIT_E2E_PORT=5739`: **119/119** (log
+`evidence/ui2/polish/e2e.txt`), including new tests: About's credits and the notices file served, the version's
+case, one dialog height across tabs, and SOP lines at most 70 characters wide. One earlier full run had ui's
+`primitives.spec` "a command is always whole on screen, also on a phone" fail at load 15.96 (commands measured as
+overflowing); that spec passed 12/12 alone and the whole suite passed 119/119 on the next run; this commit does not
+touch CommandBlock or the primitives gallery.
 
-```
-source ~/tacit/.orchestration/v2/env.sh; cd ~/tacit-wt/v2-ui2/web
-npm run typecheck && npm run lint && npm test && npm run build      # vitest 57/57
-grep -l 'mockFetch\|tacit.mock\|page-primitives' dist/assets/*.js | wc -l; grep -rl fonts.googleapis dist/ | wc -l   # 0, 0
-grep -l 'X-Tacit-User\|exchange/listings' dist/assets/*.js | wc -l   # 0
-npx playwright test --project=smoke                                   # 114
-```
-
-Results at b1d64a7 (same code as e4dd88c): typecheck and lint exit 0; vitest 57/57; build green; dist 0, 0 and 0;
-mock smoke **114/114** with axe light and dark (log `evidence/ui2/slice3-e2e.txt`).
-
-## The card
-
-With slices 1 (c27a157), 2 (aaabea3) and this one, the card's merge gate is met: checklist steps 11 and 12 (Lessons
-with Progress, the Lesson player, Skill → Lesson, Skill → Audit, Settings) on Vesper; typecheck, lint, build, mock
-e2e and axe green in both themes; screenshots and self-reviews in `evidence/ui2/slice1/` and `slice2/` (real-backend
-runs in `real/` and `slice2/real/`); the old Learn, Lesson and Team pages, their v1 tabs, the Reflex glove, intro
-music, certificate art, personas and the exchange client replaced or removed, with the redirects kept.
+Evidence: `evidence/ui2/polish/` (Settings tabs light/dark, SOP at 70ch light/dark, e2e.txt).

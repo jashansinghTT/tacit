@@ -1,0 +1,1001 @@
+{
+  "run_id": "20261130T212020Z-api",
+  "kind": "api-v2",
+  "base": "http://127.0.0.1:18714",
+  "strict": false,
+  "preset": "quick",
+  "started": "2026-11-30T21:20:20+00:00",
+  "finished": "2026-11-30T21:30:54+00:00",
+  "git": "469939e",
+  "exit": 1,
+  "tests": [
+    {
+      "test": "test_contract.py::test_health_has_identity",
+      "done": null,
+      "outcome": "passed",
+      "seconds": 0.01,
+      "reason": null,
+      "timings": [],
+      "notes": [],
+      "flags": [],
+      "offline": false,
+      "evidence": "/home/jashan/tacit/.orchestration/v2/evidence/qa/runs/20261130T212020Z-api/test_health_has_identity"
+    },
+    {
+      "test": "test_contract.py::test_box_pipeline_has_setup_and_one_serve_step_per_group",
+      "done": null,
+      "outcome": "passed",
+      "seconds": 0.23,
+      "reason": null,
+      "timings": [],
+      "notes": [],
+      "flags": [],
+      "offline": false,
+      "evidence": "/home/jashan/tacit/.orchestration/v2/evidence/qa/runs/20261130T212020Z-api/test_box_pipeline_has_setup_and_one_serve_step_per_group"
+    },
+    {
+      "test": "test_contract.py::test_skill_pipeline_steps_in_order",
+      "done": null,
+      "outcome": "passed",
+      "seconds": 0.01,
+      "reason": null,
+      "timings": [],
+      "notes": [],
+      "flags": [],
+      "offline": false,
+      "evidence": "/home/jashan/tacit/.orchestration/v2/evidence/qa/runs/20261130T212020Z-api/test_skill_pipeline_steps_in_order"
+    },
+    {
+      "test": "test_contract.py::test_jobs_list_filters_and_is_newest_first",
+      "done": null,
+      "outcome": "passed",
+      "seconds": 0.02,
+      "reason": null,
+      "timings": [],
+      "notes": [],
+      "flags": [],
+      "offline": false,
+      "evidence": "/home/jashan/tacit/.orchestration/v2/evidence/qa/runs/20261130T212020Z-api/test_jobs_list_filters_and_is_newest_first"
+    },
+    {
+      "test": "test_contract.py::test_unknown_job_is_a_contract_404",
+      "done": null,
+      "outcome": "passed",
+      "seconds": 0.0,
+      "reason": null,
+      "timings": [],
+      "notes": [],
+      "flags": [],
+      "offline": false,
+      "evidence": null
+    },
+    {
+      "test": "test_contract.py::test_box_reports_devices_host_and_who_serves",
+      "done": null,
+      "outcome": "passed",
+      "seconds": 0.11,
+      "reason": null,
+      "timings": [],
+      "notes": [],
+      "flags": [],
+      "offline": false,
+      "evidence": "/home/jashan/tacit/.orchestration/v2/evidence/qa/runs/20261130T212020Z-api/test_box_reports_devices_host_and_who_serves"
+    },
+    {
+      "test": "test_contract.py::test_every_forwarded_verb_exists[status]",
+      "done": null,
+      "outcome": "passed",
+      "seconds": 0.24,
+      "reason": null,
+      "timings": [],
+      "notes": [],
+      "flags": [],
+      "offline": false,
+      "evidence": null
+    },
+    {
+      "test": "test_contract.py::test_every_forwarded_verb_exists[run]",
+      "done": null,
+      "outcome": "passed",
+      "seconds": 0.39,
+      "reason": null,
+      "timings": [],
+      "notes": [],
+      "flags": [],
+      "offline": false,
+      "evidence": null
+    },
+    {
+      "test": "test_contract.py::test_every_forwarded_verb_exists[skill]",
+      "done": null,
+      "outcome": "passed",
+      "seconds": 0.38,
+      "reason": null,
+      "timings": [],
+      "notes": [],
+      "flags": [],
+      "offline": false,
+      "evidence": null
+    },
+    {
+      "test": "test_contract.py::test_every_forwarded_verb_exists[task]",
+      "done": null,
+      "outcome": "passed",
+      "seconds": 0.47,
+      "reason": null,
+      "timings": [],
+      "notes": [],
+      "flags": [],
+      "offline": false,
+      "evidence": null
+    },
+    {
+      "test": "test_contract.py::test_every_forwarded_verb_exists[dataset]",
+      "done": null,
+      "outcome": "passed",
+      "seconds": 0.32,
+      "reason": null,
+      "timings": [],
+      "notes": [],
+      "flags": [],
+      "offline": false,
+      "evidence": null
+    },
+    {
+      "test": "test_contract.py::test_every_forwarded_verb_exists[train]",
+      "done": null,
+      "outcome": "passed",
+      "seconds": 0.34,
+      "reason": null,
+      "timings": [],
+      "notes": [],
+      "flags": [],
+      "offline": false,
+      "evidence": null
+    },
+    {
+      "test": "test_contract.py::test_every_forwarded_verb_exists[eval]",
+      "done": null,
+      "outcome": "passed",
+      "seconds": 0.32,
+      "reason": null,
+      "timings": [],
+      "notes": [],
+      "flags": [],
+      "offline": false,
+      "evidence": null
+    },
+    {
+      "test": "test_contract.py::test_every_forwarded_verb_exists[export]",
+      "done": null,
+      "outcome": "passed",
+      "seconds": 0.33,
+      "reason": null,
+      "timings": [],
+      "notes": [],
+      "flags": [],
+      "offline": false,
+      "evidence": null
+    },
+    {
+      "test": "test_contract.py::test_every_forwarded_verb_exists[deploy]",
+      "done": null,
+      "outcome": "passed",
+      "seconds": 0.35,
+      "reason": null,
+      "timings": [],
+      "notes": [],
+      "flags": [],
+      "offline": false,
+      "evidence": null
+    },
+    {
+      "test": "test_contract.py::test_every_forwarded_verb_exists[sim]",
+      "done": null,
+      "outcome": "passed",
+      "seconds": 0.33,
+      "reason": null,
+      "timings": [],
+      "notes": [],
+      "flags": [],
+      "offline": false,
+      "evidence": null
+    },
+    {
+      "test": "test_contract.py::test_every_forwarded_verb_exists[jobs]",
+      "done": null,
+      "outcome": "passed",
+      "seconds": 0.33,
+      "reason": null,
+      "timings": [],
+      "notes": [],
+      "flags": [],
+      "offline": false,
+      "evidence": null
+    },
+    {
+      "test": "test_contract.py::test_every_forwarded_verb_exists[logs]",
+      "done": null,
+      "outcome": "passed",
+      "seconds": 0.36,
+      "reason": null,
+      "timings": [],
+      "notes": [],
+      "flags": [],
+      "offline": false,
+      "evidence": null
+    },
+    {
+      "test": "test_contract.py::test_every_forwarded_verb_exists[cancel]",
+      "done": null,
+      "outcome": "passed",
+      "seconds": 0.35,
+      "reason": null,
+      "timings": [],
+      "notes": [],
+      "flags": [],
+      "offline": false,
+      "evidence": null
+    },
+    {
+      "test": "test_contract.py::test_every_forwarded_verb_exists[lesson]",
+      "done": null,
+      "outcome": "passed",
+      "seconds": 0.37,
+      "reason": null,
+      "timings": [],
+      "notes": [],
+      "flags": [],
+      "offline": false,
+      "evidence": null
+    },
+    {
+      "test": "test_contract.py::test_every_forwarded_verb_exists[audit]",
+      "done": null,
+      "outcome": "passed",
+      "seconds": 0.32,
+      "reason": null,
+      "timings": [],
+      "notes": [],
+      "flags": [],
+      "offline": false,
+      "evidence": null
+    },
+    {
+      "test": "test_contract.py::test_every_forwarded_verb_exists[open]",
+      "done": null,
+      "outcome": "passed",
+      "seconds": 0.35,
+      "reason": null,
+      "timings": [],
+      "notes": [],
+      "flags": [],
+      "offline": false,
+      "evidence": null
+    },
+    {
+      "test": "test_contract.py::test_every_forwarded_verb_exists[setup]",
+      "done": null,
+      "outcome": "passed",
+      "seconds": 0.45,
+      "reason": null,
+      "timings": [],
+      "notes": [],
+      "flags": [],
+      "offline": false,
+      "evidence": null
+    },
+    {
+      "test": "test_contract.py::test_usage_error_exits_2",
+      "done": null,
+      "outcome": "passed",
+      "seconds": 0.39,
+      "reason": null,
+      "timings": [],
+      "notes": [],
+      "flags": [],
+      "offline": false,
+      "evidence": null
+    },
+    {
+      "test": "test_contract.py::test_app_down_says_how_to_start_it",
+      "done": null,
+      "outcome": "passed",
+      "seconds": 0.47,
+      "reason": null,
+      "timings": [],
+      "notes": [],
+      "flags": [],
+      "offline": false,
+      "evidence": "/home/jashan/tacit/.orchestration/v2/evidence/qa/runs/20261130T212020Z-api/test_app_down_says_how_to_start_it"
+    },
+    {
+      "test": "test_contract.py::test_json_output_is_only_json",
+      "done": null,
+      "outcome": "passed",
+      "seconds": 1.09,
+      "reason": null,
+      "timings": [],
+      "notes": [],
+      "flags": [],
+      "offline": false,
+      "evidence": "/home/jashan/tacit/.orchestration/v2/evidence/qa/runs/20261130T212020Z-api/test_json_output_is_only_json"
+    },
+    {
+      "test": "test_contract.py::test_every_failed_job_carries_a_failure_card",
+      "done": null,
+      "outcome": "failed",
+      "seconds": 0.04,
+      "reason": "AssertionError: job_3fce0016: the log holds the error line\nassert False\n +  where False = any(<generator object test_every_failed_job_carries_a_failure_card.<locals>.<genexpr> at 0x7ef58fe13850>)",
+      "timings": [],
+      "notes": [],
+      "flags": [],
+      "offline": false,
+      "evidence": "/home/jashan/tacit/.orchestration/v2/evidence/qa/runs/20261130T212020Z-api/test_every_failed_job_carries_a_failure_card"
+    },
+    {
+      "test": "test_done1_launch.py::test_dry_run_plans_four_groups_on_four_chips",
+      "done": 1,
+      "outcome": "passed",
+      "seconds": 1.15,
+      "reason": null,
+      "timings": [],
+      "notes": [
+        "dry run while running: already running (optional: gr00t absent)"
+      ],
+      "flags": [],
+      "offline": false,
+      "evidence": "/home/jashan/tacit/.orchestration/v2/evidence/qa/runs/20261130T212020Z-api/test_dry_run_plans_four_groups_on_four_chips"
+    },
+    {
+      "test": "test_done1_launch.py::test_second_launch_says_already_running",
+      "done": 1,
+      "outcome": "skipped",
+      "seconds": 1.03,
+      "reason": "Skipped: the stack is not fully up (QA never starts models; the owner brings it up)",
+      "timings": [],
+      "notes": [],
+      "flags": [],
+      "offline": false,
+      "evidence": "/home/jashan/tacit/.orchestration/v2/evidence/qa/runs/20261130T212020Z-api/test_second_launch_says_already_running"
+    },
+    {
+      "test": "test_done1_launch.py::test_cold_launch_then_stop_only_what_it_started",
+      "done": 1,
+      "outcome": "skipped",
+      "seconds": 0.0,
+      "reason": "Skipped: starts or stops models: only the chip owner runs this (QA_HARDWARE_OWNER=1)",
+      "timings": [],
+      "notes": [],
+      "flags": [],
+      "offline": false,
+      "evidence": null
+    },
+    {
+      "test": "test_done1_launch.py::test_hardware_plan_on_record[done1]",
+      "done": 1,
+      "outcome": "passed",
+      "seconds": 0.0,
+      "reason": null,
+      "timings": [],
+      "notes": [
+        "GR00T is excepted in H6, H10, H12, H13, H16, H17: optional and down, its bundle hangs (DECISIONS 22, 31)"
+      ],
+      "flags": [],
+      "offline": false,
+      "evidence": "/home/jashan/tacit/.orchestration/v2/evidence/qa/runs/20261130T212020Z-api/test_hardware_plan_on_record[done1]"
+    },
+    {
+      "test": "test_done1_launch.py::test_hardware_plan_on_record[done2]",
+      "done": 1,
+      "outcome": "passed",
+      "seconds": 0.0,
+      "reason": null,
+      "timings": [],
+      "notes": [
+        "GR00T is excepted in H3, H7: optional and down, its bundle hangs (DECISIONS 22, 31)"
+      ],
+      "flags": [],
+      "offline": false,
+      "evidence": "/home/jashan/tacit/.orchestration/v2/evidence/qa/runs/20261130T212020Z-api/test_hardware_plan_on_record[done2]"
+    },
+    {
+      "test": "test_done2_status.py::test_tacit_status_every_group_ready",
+      "done": 2,
+      "outcome": "failed",
+      "seconds": 1.4,
+      "reason": "AssertionError: gr00t on chip 3 is absent (blocked_by None)\nassert 'absent' == 'ready'\n  \n  - ready\n  + absent",
+      "timings": [],
+      "notes": [],
+      "flags": [],
+      "offline": false,
+      "evidence": "/home/jashan/tacit/.orchestration/v2/evidence/qa/runs/20261130T212020Z-api/test_tacit_status_every_group_ready"
+    },
+    {
+      "test": "test_done2_status.py::test_tt_tacit_status_text_names_each_chip",
+      "done": 2,
+      "outcome": "failed",
+      "seconds": 1.11,
+      "reason": "AssertionError: chip 3 row says ready:\n                                 tt tacit                                \n  ┌────────────┬────────────────────────────────────────────────────────┐\n  │ tacit      │ 2.0.0b1 at /home/jashan/tacit-wt/v2-qa/.venv/bin/tacit │\n  │ home       │ /home/jashan/.cache/tacit-qa/home-18714                │\n  │ app        │ running at http://127.0.0.1:18714 (pid 4089912)        │\n  │ recipe     │ default · 3 of 4 groups ready · degraded               │\n  │ chip 0     │ vision  ready                                          │\n  │ chip 1     │ speech  ready                                          │\n  │ chip 2     │ llm  ready                                             │\n  │ chip 3     │ gr00t  absent (optional)                               │\n  │ chips free │ 3                                                      │\n  │ chips held │ 0, 1, 2                                                │\n  └────────────┴────────────────────────────────────────────────────────┘\n  \nassert None\n +  where None = <function search at 0x7ef591001940>('chip 3\\\\b.*\\\\bready\\\\b', '                               tt tacit                                \\n┌────────────┬────────────────────────────────────────────────────────┐\\n│ tacit      │ 2.0.0b1 at /home/jashan/tacit-wt/v2-qa/.venv/bin/tacit │\\n│ home       │ /home/jashan/.cache/tacit-qa/home-18714                │\\n│ app        │ running at http://127.0.0.1:18714 (pid 4089912)        │\\n│ recipe     │ default · 3 of 4 groups ready · degraded               │\\n│ chip 0     │ vision  ready                                          │\\n│ chip 1     │ speech  ready                                          │\\n│ chip 2     │ llm  ready                                             │\\n│ chip 3     │ gr00t  absent (optional)                               │\\n│ chips free │ 3                                                      │\\n│ chips held │ 0, 1, 2                                                │\\n└────────────┴──────────────",
+      "timings": [],
+      "notes": [],
+      "flags": [],
+      "offline": false,
+      "evidence": "/home/jashan/tacit/.orchestration/v2/evidence/qa/runs/20261130T212020Z-api/test_tt_tacit_status_text_names_each_chip"
+    },
+    {
+      "test": "test_done2_status.py::test_tt_model_ps_has_no_endless_starting",
+      "done": 2,
+      "outcome": "failed",
+      "seconds": 15.75,
+      "reason": "AssertionError: four groups in tt model ps: [{'name': 'tacit/cohost-vision', 'backend': 'model-manager', 'container': 'tt-model-cohost-vision-p150', 'container_id': '142825c77f22', 'image': 'tt-model/cohost-vision:003ea810f61d', 'port': 21000, 'base_url': 'http://127.0.0.1:21000/v1', 'status': 'running', 'health': 'healthy', 'started_at': '2026-11-30T20:02:18Z', 'uptime_s': 4811, 'profile': 'p150', 'served_id': None}, {'name': 'jashansinghTT/cohost-speech-blackhole', 'backend': 'model-manager', 'container': 'tt-model-cohost-speech-blackhole-p150', 'container_id': '4fd789409507', 'image': 'tt-model/cohost-speech:r3', 'port': 21010, 'base_url': 'http://127.0.0.1:21010/v1', 'status': 'running', 'health': 'healthy', 'started_at': '2026-11-30T20:02:20Z', 'uptime_s': 4809, 'profile': 'p150', 'served_id': None}, {'name': 'jashansinghTT/gpt-oss-20b-blackhole-fast', 'backend': 'model-manager', 'container': 'tt-model-gpt-oss-20b-blackhole-fast-p150', 'container_id': '1f1a9599aca1', 'image': 'tt-model/gpt-oss-20b-fast:1773301189d9-dp', 'port': 21020, 'base_url': 'http://127.0.0.1:21020/v1', 'status': 'running', 'health': 'healthy', 'started_at': '2026-11-30T19:52:39Z', 'uptime_s': 5390, 'profile': 'p150', 'served_id': 'openai/gpt-oss-20b'}]\nassert 3 >= 4\n +  where 3 = len([{'name': 'tacit/cohost-vision', 'backend': 'model-manager', 'container': 'tt-model-cohost-vision-p150', 'container_id': '142825c77f22', ...}, {'name': 'jashansinghTT/cohost-speech-blackhole', 'backend': 'model-manager', 'container': 'tt-model-cohost-speech-blackhole-p150', 'container_id': '4fd789409507', ...}, {'name': 'jashansinghTT/gpt-oss-20b-blackhole-fast', 'backend': 'model-manager', 'container': 'tt-model-gpt-oss-20b-blackhole-fast-p150', 'container_id': '1f1a9599aca1', ...}])",
+      "timings": [],
+      "notes": [],
+      "flags": [],
+      "offline": false,
+      "evidence": "/home/jashan/tacit/.orchestration/v2/evidence/qa/runs/20261130T212020Z-api/test_tt_model_ps_has_no_endless_starting"
+    },
+    {
+      "test": "test_done2_status.py::test_every_member_answers_its_health_url",
+      "done": 2,
+      "outcome": "failed",
+      "seconds": 0.16,
+      "reason": "AssertionError: members not answering: {'gr00t': {'status': None, 'error': '[Errno 111] Connection refused'}}\nassert not {'gr00t': {'status': None, 'error': '[Errno 111] Connection refused'}}",
+      "timings": [],
+      "notes": [],
+      "flags": [],
+      "offline": false,
+      "evidence": "/home/jashan/tacit/.orchestration/v2/evidence/qa/runs/20261130T212020Z-api/test_every_member_answers_its_health_url"
+    },
+    {
+      "test": "test_done2_status.py::test_app_box_agrees",
+      "done": 2,
+      "outcome": "failed",
+      "seconds": 0.06,
+      "reason": "AssertionError: /api/box 8/9 healthy; down: ['GR00T N1.7 (chip 3, port 21030)']\nassert (8, 9) == (9, 9)\n  \n  At index 0 diff: 8 != 9\n  \n  Full diff: (-: missing in left side, +: extra in left side)\n    (\n  -     9,\n  ?     ^...\n  \n  ...Full output truncated, use '-vv' to show",
+      "timings": [],
+      "notes": [],
+      "flags": [],
+      "offline": false,
+      "evidence": "/home/jashan/tacit/.orchestration/v2/evidence/qa/runs/20261130T212020Z-api/test_app_box_agrees"
+    },
+    {
+      "test": "test_done3_skill.py::test_cli_ingest_makes_a_ready_skill",
+      "done": 3,
+      "outcome": "passed",
+      "seconds": 0.0,
+      "reason": null,
+      "timings": [
+        {
+          "step": "tt tacit skill ingest",
+          "s": 114.5,
+          "limit_s": 900,
+          "slow": false
+        }
+      ],
+      "notes": [
+        "ingested sk_5e74e92b through `tt tacit` in 115 s"
+      ],
+      "flags": [],
+      "offline": false,
+      "evidence": "/home/jashan/tacit/.orchestration/v2/evidence/qa/runs/20261130T212020Z-api/test_cli_ingest_makes_a_ready_skill"
+    },
+    {
+      "test": "test_done3_skill.py::test_ingest_records_expert_and_consent",
+      "done": 3,
+      "outcome": "passed",
+      "seconds": 0.0,
+      "reason": null,
+      "timings": [],
+      "notes": [],
+      "flags": [],
+      "offline": false,
+      "evidence": null
+    },
+    {
+      "test": "test_done3_skill.py::test_skill_list_and_show_agree",
+      "done": 3,
+      "outcome": "passed",
+      "seconds": 0.67,
+      "reason": null,
+      "timings": [],
+      "notes": [],
+      "flags": [],
+      "offline": false,
+      "evidence": "/home/jashan/tacit/.orchestration/v2/evidence/qa/runs/20261130T212020Z-api/test_skill_list_and_show_agree"
+    },
+    {
+      "test": "test_done3_skill.py::test_ingest_prints_the_next_step",
+      "done": 3,
+      "outcome": "passed",
+      "seconds": 0.0,
+      "reason": null,
+      "timings": [],
+      "notes": [],
+      "flags": [],
+      "offline": false,
+      "evidence": null
+    },
+    {
+      "test": "test_done3_skill.py::test_narration_is_speech_that_says_the_text",
+      "done": 3,
+      "outcome": "passed",
+      "seconds": 2.88,
+      "reason": null,
+      "timings": [],
+      "notes": [],
+      "flags": [],
+      "offline": false,
+      "evidence": "/home/jashan/tacit/.orchestration/v2/evidence/qa/runs/20261130T212020Z-api/test_narration_is_speech_that_says_the_text"
+    },
+    {
+      "test": "test_done3_skill.py::test_s2pro_speech_round_trips_through_whisper[short]",
+      "done": 3,
+      "outcome": "passed",
+      "seconds": 8.58,
+      "reason": null,
+      "timings": [],
+      "notes": [],
+      "flags": [],
+      "offline": false,
+      "evidence": "/home/jashan/tacit/.orchestration/v2/evidence/qa/runs/20261130T212020Z-api/test_s2pro_speech_round_trips_through_whisper[short]"
+    },
+    {
+      "test": "test_done3_skill.py::test_s2pro_speech_round_trips_through_whisper[medium]",
+      "done": 3,
+      "outcome": "passed",
+      "seconds": 14.43,
+      "reason": null,
+      "timings": [],
+      "notes": [],
+      "flags": [],
+      "offline": false,
+      "evidence": "/home/jashan/tacit/.orchestration/v2/evidence/qa/runs/20261130T212020Z-api/test_s2pro_speech_round_trips_through_whisper[medium]"
+    },
+    {
+      "test": "test_done3_skill.py::test_s2pro_speech_round_trips_through_whisper[long]",
+      "done": 3,
+      "outcome": "passed",
+      "seconds": 16.82,
+      "reason": null,
+      "timings": [],
+      "notes": [],
+      "flags": [],
+      "offline": false,
+      "evidence": "/home/jashan/tacit/.orchestration/v2/evidence/qa/runs/20261130T212020Z-api/test_s2pro_speech_round_trips_through_whisper[long]"
+    },
+    {
+      "test": "test_done4_robot.py::test_task_check_from_cli_matches_the_step_command",
+      "done": 4,
+      "outcome": "passed",
+      "seconds": 8.46,
+      "reason": null,
+      "timings": [],
+      "notes": [],
+      "flags": [],
+      "offline": false,
+      "evidence": "/home/jashan/tacit/.orchestration/v2/evidence/qa/runs/20261130T212020Z-api/test_task_check_from_cli_matches_the_step_command"
+    },
+    {
+      "test": "test_done4_robot.py::test_ui_path_and_cli_path_record_the_same_command",
+      "done": 4,
+      "outcome": "passed",
+      "seconds": 7.05,
+      "reason": null,
+      "timings": [],
+      "notes": [],
+      "flags": [],
+      "offline": false,
+      "evidence": "/home/jashan/tacit/.orchestration/v2/evidence/qa/runs/20261130T212020Z-api/test_ui_path_and_cli_path_record_the_same_command"
+    },
+    {
+      "test": "test_done4_robot.py::test_dataset_build",
+      "done": 4,
+      "outcome": "passed",
+      "seconds": 13.74,
+      "reason": null,
+      "timings": [
+        {
+          "step": "dataset build",
+          "s": 13.734,
+          "limit_s": 600,
+          "slow": false
+        }
+      ],
+      "notes": [],
+      "flags": [],
+      "offline": false,
+      "evidence": "/home/jashan/tacit/.orchestration/v2/evidence/qa/runs/20261130T212020Z-api/test_dataset_build"
+    },
+    {
+      "test": "test_done4_robot.py::test_train",
+      "done": 4,
+      "outcome": "passed",
+      "seconds": 93.03,
+      "reason": null,
+      "timings": [
+        {
+          "step": "train",
+          "s": 93.024,
+          "limit_s": 900,
+          "slow": false
+        }
+      ],
+      "notes": [],
+      "flags": [],
+      "offline": false,
+      "evidence": "/home/jashan/tacit/.orchestration/v2/evidence/qa/runs/20261130T212020Z-api/test_train"
+    },
+    {
+      "test": "test_done4_robot.py::test_eval_policy_with_intervals_paired_against_scripted",
+      "done": 4,
+      "outcome": "passed",
+      "seconds": 9.92,
+      "reason": null,
+      "timings": [
+        {
+          "step": "eval",
+          "s": 9.917,
+          "limit_s": 600,
+          "slow": false
+        }
+      ],
+      "notes": [
+        "test-id 19/20, lower bound 0.763869: robot-ready means lower bound >= 80% (DECISIONS 7)"
+      ],
+      "flags": [],
+      "offline": false,
+      "evidence": "/home/jashan/tacit/.orchestration/v2/evidence/qa/runs/20261130T212020Z-api/test_eval_policy_with_intervals_paired_against_scripted"
+    },
+    {
+      "test": "test_done4_robot.py::test_eval_held_out_split",
+      "done": 4,
+      "outcome": "passed",
+      "seconds": 9.56,
+      "reason": null,
+      "timings": [],
+      "notes": [],
+      "flags": [],
+      "offline": false,
+      "evidence": "/home/jashan/tacit/.orchestration/v2/evidence/qa/runs/20261130T212020Z-api/test_eval_held_out_split"
+    },
+    {
+      "test": "test_done4_robot.py::test_gr00t_baseline_is_reported_honestly",
+      "done": 4,
+      "outcome": "failed",
+      "seconds": 0.54,
+      "reason": "AssertionError: exit 7 says the next step\nassert ('Next' in '╭─ ✗ Not supported: gr00t evaluation through v2 lands with M3 ─────────────────╮\\n│                                                                              │\\n│  → evaluate a trained run or scripted; GR00T and replay still run from the   │\\n│  v1 Robot Lab                                                                │\\n│                                                                              │\\n╰──────────────────────────────────────────────────────────────────────────────╯\\n' or 'next' in '╭─ ✗ Not supported: gr00t evaluation through v2 lands with M3 ─────────────────╮\\n│                                                                              │\\n│  → evaluate a trained run or scripted; GR00T and replay still run from the   │\\n│  v1 Robot Lab                                                                │\\n│                                                                              │\\n╰──────────────────────────────────────────────────────────────────────────────╯\\n')\n +  where '╭─ ✗ Not supported: gr00t evaluation through v2 lands with M3 ─────────────────╮\\n│                                                                              │\\n│  → evaluate a trained run or scripted; GR00T and replay still run from the   │\\n│  v1 Robot Lab                                                                │\\n│                                                                              │\\n╰──────────────────────────────────────────────────────────────────────────────╯\\n' = CompletedProcess(args=['/home/jashan/.local/share/tacit-v2/bin/tt', 'tacit', 'eval', 'gr00t', '--skill', 'sk_5e74e92b', '--split', 'test-id', '--episodes', '10', '--json'], returncode=7, stdout='{\\n  \"ok\": false,\\n  \"error\": {\\n    \"cause\": \"Not supported: gr00t evaluation through v2 lands with M3\",\\n    \"detail\": \"\",\\n    \"evidence\": \"\",\\n    \"consequence\": \"\",\\n    \"actions\": [\\n      {\\n        \"label\": \"evaluate a trained",
+      "timings": [],
+      "notes": [],
+      "flags": [],
+      "offline": false,
+      "evidence": "/home/jashan/tacit/.orchestration/v2/evidence/qa/runs/20261130T212020Z-api/test_gr00t_baseline_is_reported_honestly"
+    },
+    {
+      "test": "test_done4_robot.py::test_export_refuses_without_consent",
+      "done": 4,
+      "outcome": "passed",
+      "seconds": 7.69,
+      "reason": null,
+      "timings": [],
+      "notes": [
+        "the skill: unsupported yet (exporting the expert's own motion (the human demonstration) comes with M3), so not gated yet",
+        "a dataset with video: unsupported yet (simulation datasets have no video yet (cameras are off by default)), so not gated yet"
+      ],
+      "flags": [],
+      "offline": false,
+      "evidence": "/home/jashan/tacit/.orchestration/v2/evidence/qa/runs/20261130T212020Z-api/test_export_refuses_without_consent"
+    },
+    {
+      "test": "test_done4_robot.py::test_consent_withdrawn_while_queued_stops_the_export",
+      "done": 4,
+      "outcome": "passed",
+      "seconds": 1.07,
+      "reason": null,
+      "timings": [],
+      "notes": [],
+      "flags": [],
+      "offline": false,
+      "evidence": "/home/jashan/tacit/.orchestration/v2/evidence/qa/runs/20261130T212020Z-api/test_consent_withdrawn_while_queued_stops_the_export"
+    },
+    {
+      "test": "test_done4_robot.py::test_export_lerobot_v3_validated",
+      "done": 4,
+      "outcome": "passed",
+      "seconds": 21.72,
+      "reason": null,
+      "timings": [],
+      "notes": [
+        "5 of 5 listed files checked against the download by sha256"
+      ],
+      "flags": [],
+      "offline": false,
+      "evidence": "/home/jashan/tacit/.orchestration/v2/evidence/qa/runs/20261130T212020Z-api/test_export_lerobot_v3_validated"
+    },
+    {
+      "test": "test_done4_robot.py::test_export_mcap_reads_back",
+      "done": 4,
+      "outcome": "passed",
+      "seconds": 40.95,
+      "reason": null,
+      "timings": [],
+      "notes": [],
+      "flags": [],
+      "offline": false,
+      "evidence": "/home/jashan/tacit/.orchestration/v2/evidence/qa/runs/20261130T212020Z-api/test_export_mcap_reads_back"
+    },
+    {
+      "test": "test_done4_robot.py::test_deploy_parity_then_soak",
+      "done": 4,
+      "outcome": "passed",
+      "seconds": 69.93,
+      "reason": null,
+      "timings": [
+        {
+          "step": "soak 1m",
+          "s": 64.853,
+          "limit_s": null,
+          "slow": false
+        }
+      ],
+      "notes": [
+        "soak 60.6 s: 40 episodes, 0 errors, p99 13.411 ms"
+      ],
+      "flags": [],
+      "offline": false,
+      "evidence": "/home/jashan/tacit/.orchestration/v2/evidence/qa/runs/20261130T212020Z-api/test_deploy_parity_then_soak"
+    },
+    {
+      "test": "test_done4_robot.py::test_redeploying_the_same_run_restarts_cleanly",
+      "done": 4,
+      "outcome": "passed",
+      "seconds": 4.96,
+      "reason": null,
+      "timings": [],
+      "notes": [],
+      "flags": [],
+      "offline": false,
+      "evidence": "/home/jashan/tacit/.orchestration/v2/evidence/qa/runs/20261130T212020Z-api/test_redeploying_the_same_run_restarts_cleanly"
+    },
+    {
+      "test": "test_done4_robot.py::test_live_log_reaches_websocket_and_cli",
+      "done": 5,
+      "outcome": "passed",
+      "seconds": 12.28,
+      "reason": null,
+      "timings": [],
+      "notes": [],
+      "flags": [],
+      "offline": false,
+      "evidence": "/home/jashan/tacit/.orchestration/v2/evidence/qa/runs/20261130T212020Z-api/test_live_log_reaches_websocket_and_cli"
+    },
+    {
+      "test": "test_done4_robot.py::test_cancel_from_cli_keeps_the_log",
+      "done": 5,
+      "outcome": "passed",
+      "seconds": 4.05,
+      "reason": null,
+      "timings": [],
+      "notes": [
+        "states seen after cancel: ['cancelled', 'cancelling']"
+      ],
+      "flags": [],
+      "offline": false,
+      "evidence": "/home/jashan/tacit/.orchestration/v2/evidence/qa/runs/20261130T212020Z-api/test_cancel_from_cli_keeps_the_log"
+    },
+    {
+      "test": "test_done4_robot.py::test_run_drives_every_stage_with_one_command",
+      "done": 4,
+      "outcome": "passed",
+      "seconds": 136.74,
+      "reason": null,
+      "timings": [
+        {
+          "step": "tt tacit run",
+          "s": 136.741,
+          "limit_s": 900,
+          "slow": false
+        }
+      ],
+      "notes": [
+        "run: dataset ds_3d0e33c7, run tr_118ea229, eval test_id 49/50 [0.895046, 0.996461]"
+      ],
+      "flags": [],
+      "offline": false,
+      "evidence": "/home/jashan/tacit/.orchestration/v2/evidence/qa/runs/20261130T212020Z-api/test_run_drives_every_stage_with_one_command"
+    },
+    {
+      "test": "test_done5_failure.py::test_faulted_job_fails_with_a_classified_card",
+      "done": 5,
+      "outcome": "skipped",
+      "seconds": 0.0,
+      "reason": "Skipped: not landed: a fault instance to test failure cards on (QA_FAULT_URL, an app started with TACIT_FAULT)",
+      "timings": [],
+      "notes": [],
+      "flags": [],
+      "offline": false,
+      "evidence": null
+    },
+    {
+      "test": "test_done5_failure.py::test_cli_prints_the_card_not_a_traceback",
+      "done": 5,
+      "outcome": "skipped",
+      "seconds": 0.0,
+      "reason": "Skipped: not landed: a fault instance to test failure cards on (QA_FAULT_URL, an app started with TACIT_FAULT)",
+      "timings": [],
+      "notes": [],
+      "flags": [],
+      "offline": false,
+      "evidence": null
+    },
+    {
+      "test": "test_done5_failure.py::test_logs_command_shows_the_error",
+      "done": 5,
+      "outcome": "skipped",
+      "seconds": 0.0,
+      "reason": "Skipped: not landed: a fault instance to test failure cards on (QA_FAULT_URL, an app started with TACIT_FAULT)",
+      "timings": [],
+      "notes": [],
+      "flags": [],
+      "offline": false,
+      "evidence": null
+    },
+    {
+      "test": "test_jobs.py::test_process_job_streams_cancels_and_keeps_its_log",
+      "done": 5,
+      "outcome": "passed",
+      "seconds": 2.6,
+      "reason": null,
+      "timings": [],
+      "notes": [],
+      "flags": [],
+      "offline": false,
+      "evidence": "/home/jashan/tacit/.orchestration/v2/evidence/qa/runs/20261130T212020Z-api/test_process_job_streams_cancels_and_keeps_its_log"
+    },
+    {
+      "test": "test_jobs.py::test_every_shown_command_can_be_run",
+      "done": 5,
+      "outcome": "passed",
+      "seconds": 1.92,
+      "reason": null,
+      "timings": [],
+      "notes": [],
+      "flags": [],
+      "offline": false,
+      "evidence": "/home/jashan/tacit/.orchestration/v2/evidence/qa/runs/20261130T212020Z-api/test_every_shown_command_can_be_run"
+    },
+    {
+      "test": "test_offline.py::test_wilson_matches_published_values[11-50-0.128-0.352]",
+      "done": null,
+      "outcome": "passed",
+      "seconds": 0.0,
+      "reason": null,
+      "timings": [],
+      "notes": [],
+      "flags": [],
+      "offline": true,
+      "evidence": null
+    },
+    {
+      "test": "test_offline.py::test_wilson_matches_published_values[20-20-0.839-1.0]",
+      "done": null,
+      "outcome": "passed",
+      "seconds": 0.0,
+      "reason": null,
+      "timings": [],
+      "notes": [],
+      "flags": [],
+      "offline": true,
+      "evidence": null
+    },
+    {
+      "test": "test_offline.py::test_wilson_matches_published_values[90-100-0.826-0.945]",
+      "done": null,
+      "outcome": "passed",
+      "seconds": 0.0,
+      "reason": null,
+      "timings": [],
+      "notes": [],
+      "flags": [],
+      "offline": true,
+      "evidence": null
+    },
+    {
+      "test": "test_offline.py::test_wilson_matches_published_values[0-100-0.0-0.037]",
+      "done": null,
+      "outcome": "passed",
+      "seconds": 0.0,
+      "reason": null,
+      "timings": [],
+      "notes": [],
+      "flags": [],
+      "offline": true,
+      "evidence": null
+    },
+    {
+      "test": "test_offline.py::test_check_rate_accepts_fractions_and_percentages",
+      "done": null,
+      "outcome": "passed",
+      "seconds": 0.0,
+      "reason": null,
+      "timings": [],
+      "notes": [],
+      "flags": [],
+      "offline": true,
+      "evidence": null
+    },
+    {
+      "test": "test_offline.py::test_check_rate_rejects_a_normal_interval_and_wrong_n",
+      "done": null,
+      "outcome": "passed",
+      "seconds": 0.0,
+      "reason": null,
+      "timings": [],
+      "notes": [],
+      "flags": [],
+      "offline": true,
+      "evidence": null
+    },
+    {
+      "test": "test_offline.py::test_route_missing_tells_a_missing_route_from_a_missing_resource",
+      "done": null,
+      "outcome": "passed",
+      "seconds": 0.0,
+      "reason": null,
+      "timings": [],
+      "notes": [],
+      "flags": [],
+      "offline": true,
+      "evidence": null
+    },
+    {
+      "test": "test_offline.py::test_find_id_digs_through_results",
+      "done": null,
+      "outcome": "passed",
+      "seconds": 0.0,
+      "reason": null,
+      "timings": [],
+      "notes": [],
+      "flags": [],
+      "offline": true,
+      "evidence": null
+    },
+    {
+      "test": "test_offline.py::test_error_card_rejects_raw_exceptions",
+      "done": null,
+      "outcome": "passed",
+      "seconds": 0.0,
+      "reason": null,
+      "timings": [],
+      "notes": [],
+      "flags": [],
+      "offline": true,
+      "evidence": null
+    },
+    {
+      "test": "test_offline.py::test_wav_reader_measures_length_and_level[1-16]",
+      "done": null,
+      "outcome": "passed",
+      "seconds": 0.0,
+      "reason": null,
+      "timings": [],
+      "notes": [],
+      "flags": [],
+      "offline": true,
+      "evidence": null
+    },
+    {
+      "test": "test_offline.py::test_wav_reader_measures_length_and_level[3-32]",
+      "done": null,
+      "outcome": "passed",
+      "seconds": 0.0,
+      "reason": null,
+      "timings": [],
+      "notes": [],
+      "flags": [],
+      "offline": true,
+      "evidence": null
+    }
+  ],
+  "cleanup": []
+}

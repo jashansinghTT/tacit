@@ -1,0 +1,254 @@
+{
+  "run_id": "20261130T214401Z-api",
+  "kind": "api-v2",
+  "base": "http://127.0.0.1:18714",
+  "strict": false,
+  "preset": "realistic",
+  "started": "2026-11-30T21:44:01+00:00",
+  "finished": "2026-11-30T22:34:52+00:00",
+  "git": "103b308",
+  "exit": 1,
+  "tests": [
+    {
+      "test": "test_done4_robot.py::test_task_check_from_cli_matches_the_step_command",
+      "done": 4,
+      "outcome": "passed",
+      "seconds": 6.48,
+      "reason": null,
+      "timings": [],
+      "notes": [],
+      "flags": [],
+      "offline": false,
+      "evidence": "/home/jashan/tacit/.orchestration/v2/evidence/qa/runs/20261130T214401Z-api/test_task_check_from_cli_matches_the_step_command"
+    },
+    {
+      "test": "test_done4_robot.py::test_ui_path_and_cli_path_record_the_same_command",
+      "done": 4,
+      "outcome": "passed",
+      "seconds": 6.03,
+      "reason": null,
+      "timings": [],
+      "notes": [],
+      "flags": [],
+      "offline": false,
+      "evidence": "/home/jashan/tacit/.orchestration/v2/evidence/qa/runs/20261130T214401Z-api/test_ui_path_and_cli_path_record_the_same_command"
+    },
+    {
+      "test": "test_done4_robot.py::test_dataset_build",
+      "done": 4,
+      "outcome": "passed",
+      "seconds": 42.09,
+      "reason": null,
+      "timings": [
+        {
+          "step": "dataset build",
+          "s": 42.089,
+          "limit_s": 1800,
+          "slow": false
+        }
+      ],
+      "notes": [],
+      "flags": [],
+      "offline": false,
+      "evidence": "/home/jashan/tacit/.orchestration/v2/evidence/qa/runs/20261130T214401Z-api/test_dataset_build"
+    },
+    {
+      "test": "test_done4_robot.py::test_train",
+      "done": 4,
+      "outcome": "passed",
+      "seconds": 351.05,
+      "reason": null,
+      "timings": [
+        {
+          "step": "train",
+          "s": 351.036,
+          "limit_s": 3600,
+          "slow": false
+        }
+      ],
+      "notes": [],
+      "flags": [],
+      "offline": false,
+      "evidence": "/home/jashan/tacit/.orchestration/v2/evidence/qa/runs/20261130T214401Z-api/test_train"
+    },
+    {
+      "test": "test_done4_robot.py::test_eval_policy_with_intervals_paired_against_scripted",
+      "done": 4,
+      "outcome": "passed",
+      "seconds": 8.51,
+      "reason": null,
+      "timings": [
+        {
+          "step": "eval",
+          "s": 8.498,
+          "limit_s": 1800,
+          "slow": false
+        }
+      ],
+      "notes": [
+        "test-id 100/100, lower bound 0.963007: robot-ready means lower bound >= 80% (DECISIONS 7)"
+      ],
+      "flags": [],
+      "offline": false,
+      "evidence": "/home/jashan/tacit/.orchestration/v2/evidence/qa/runs/20261130T214401Z-api/test_eval_policy_with_intervals_paired_against_scripted"
+    },
+    {
+      "test": "test_done4_robot.py::test_eval_held_out_split",
+      "done": 4,
+      "outcome": "passed",
+      "seconds": 11.21,
+      "reason": null,
+      "timings": [],
+      "notes": [],
+      "flags": [],
+      "offline": false,
+      "evidence": "/home/jashan/tacit/.orchestration/v2/evidence/qa/runs/20261130T214401Z-api/test_eval_held_out_split"
+    },
+    {
+      "test": "test_done4_robot.py::test_gr00t_baseline_is_reported_honestly",
+      "done": 4,
+      "outcome": "passed",
+      "seconds": 0.3,
+      "reason": null,
+      "timings": [],
+      "notes": [
+        "GR00T eval unsupported here (exit 7):  run or scripted; GR00T and replay still run from the   │\n│  v1 Robot Lab                                                                │\n│                                                                              │\n╰──────────────────────────────────────────────────────────────────────────────╯"
+      ],
+      "flags": [],
+      "offline": false,
+      "evidence": "/home/jashan/tacit/.orchestration/v2/evidence/qa/runs/20261130T214401Z-api/test_gr00t_baseline_is_reported_honestly"
+    },
+    {
+      "test": "test_done4_robot.py::test_export_refuses_without_consent",
+      "done": 4,
+      "outcome": "passed",
+      "seconds": 3.31,
+      "reason": null,
+      "timings": [],
+      "notes": [
+        "the skill: unsupported yet (exporting the expert's own motion (the human demonstration) comes with M3), so not gated yet",
+        "a dataset with video: unsupported yet (simulation datasets have no video yet (cameras are off by default)), so not gated yet"
+      ],
+      "flags": [],
+      "offline": false,
+      "evidence": "/home/jashan/tacit/.orchestration/v2/evidence/qa/runs/20261130T214401Z-api/test_export_refuses_without_consent"
+    },
+    {
+      "test": "test_done4_robot.py::test_consent_withdrawn_while_queued_stops_the_export",
+      "done": 4,
+      "outcome": "passed",
+      "seconds": 1.02,
+      "reason": null,
+      "timings": [],
+      "notes": [],
+      "flags": [],
+      "offline": false,
+      "evidence": "/home/jashan/tacit/.orchestration/v2/evidence/qa/runs/20261130T214401Z-api/test_consent_withdrawn_while_queued_stops_the_export"
+    },
+    {
+      "test": "test_done4_robot.py::test_export_lerobot_v3_validated",
+      "done": 4,
+      "outcome": "passed",
+      "seconds": 171.53,
+      "reason": null,
+      "timings": [],
+      "notes": [
+        "6 of 6 listed files checked against the download by sha256"
+      ],
+      "flags": [],
+      "offline": false,
+      "evidence": "/home/jashan/tacit/.orchestration/v2/evidence/qa/runs/20261130T214401Z-api/test_export_lerobot_v3_validated"
+    },
+    {
+      "test": "test_done4_robot.py::test_export_mcap_reads_back",
+      "done": 4,
+      "outcome": "passed",
+      "seconds": 218.74,
+      "reason": null,
+      "timings": [],
+      "notes": [],
+      "flags": [],
+      "offline": false,
+      "evidence": "/home/jashan/tacit/.orchestration/v2/evidence/qa/runs/20261130T214401Z-api/test_export_mcap_reads_back"
+    },
+    {
+      "test": "test_done4_robot.py::test_deploy_parity_then_soak",
+      "done": 4,
+      "outcome": "passed",
+      "seconds": 1809.63,
+      "reason": null,
+      "timings": [
+        {
+          "step": "soak 30m",
+          "s": 1804.337,
+          "limit_s": null,
+          "slow": false
+        }
+      ],
+      "notes": [
+        "soak 1800.1 s: 3287 episodes, 0 errors, p99 3.916 ms"
+      ],
+      "flags": [],
+      "offline": false,
+      "evidence": "/home/jashan/tacit/.orchestration/v2/evidence/qa/runs/20261130T214401Z-api/test_deploy_parity_then_soak"
+    },
+    {
+      "test": "test_done4_robot.py::test_redeploying_the_same_run_restarts_cleanly",
+      "done": 4,
+      "outcome": "passed",
+      "seconds": 4.09,
+      "reason": null,
+      "timings": [],
+      "notes": [],
+      "flags": [],
+      "offline": false,
+      "evidence": "/home/jashan/tacit/.orchestration/v2/evidence/qa/runs/20261130T214401Z-api/test_redeploying_the_same_run_restarts_cleanly"
+    },
+    {
+      "test": "test_done4_robot.py::test_live_log_reaches_websocket_and_cli",
+      "done": 5,
+      "outcome": "passed",
+      "seconds": 5.13,
+      "reason": null,
+      "timings": [],
+      "notes": [],
+      "flags": [],
+      "offline": false,
+      "evidence": "/home/jashan/tacit/.orchestration/v2/evidence/qa/runs/20261130T214401Z-api/test_live_log_reaches_websocket_and_cli"
+    },
+    {
+      "test": "test_done4_robot.py::test_cancel_from_cli_keeps_the_log",
+      "done": 5,
+      "outcome": "passed",
+      "seconds": 3.36,
+      "reason": null,
+      "timings": [],
+      "notes": [
+        "states seen after cancel: ['cancelled']"
+      ],
+      "flags": [],
+      "offline": false,
+      "evidence": "/home/jashan/tacit/.orchestration/v2/evidence/qa/runs/20261130T214401Z-api/test_cancel_from_cli_keeps_the_log"
+    },
+    {
+      "test": "test_done4_robot.py::test_run_drives_every_stage_with_one_command",
+      "done": 4,
+      "outcome": "failed",
+      "seconds": 408.37,
+      "reason": "AssertionError: tt tacit run sk_1ed1facd --preset realistic --json: exit -15\nstdout: \nstderr: 0/20000 loss 0.0261\n    seed 0 16400/20000 loss 0.0264  seed 1 16400/20000 loss 0.0265  seed 2 16500/20000 loss 0.0264\n    seed 0 16500/20000 loss 0.0267  seed 1 16600/20000 loss 0.0267  seed 2 16500/20000 loss 0.0264\n    seed 0 16700/20000 loss 0.0265  seed 1 16600/20000 loss 0.0267  seed 2 16600/20000 loss 0.0265\n    seed 0 16800/20000 loss 0.0261  seed 1 16700/20000 loss 0.0265  seed 2 16700/20000 loss 0.0265\n    seed 0 16800/20000 loss 0.0261  seed 1 16800/20000 loss 0.0261  seed 2 16900/20000 loss 0.0263\n    seed 0 16900/20000 loss 0.0265  seed 1 16900/20000 loss 0.0264  seed 2 17000/20000 loss 0.0263\n    seed 0 17000/20000 loss 0.0263  seed 1 16900/20000 loss 0.0264  seed 2 17000/20000 loss 0.0263\n    seed 0 17100/20000 loss 0.0258  seed 1 17000/20000 loss 0.0261  seed 2 17100/20000 loss 0.0257\n    seed 0 17100/20000 loss 0.0258  seed 1 17200/20000 loss 0.0266  seed 2 17200/20000 loss 0.0259\n    seed 0 17300/20000 loss 0.0262  seed 1 17200/20000 loss 0.0266  seed 2 17300/20000 loss 0.0267\n    seed 0 17400/20000 loss 0.0262  seed 1 17300/20000 loss 0.0267  seed 2 17400/20000 loss 0.0260\n    seed 0 17500/20000 loss 0.0262  seed 1 17400/20000 loss 0.0260  seed 2 17500/20000 loss 0.0263\n    seed 0 17600/20000 loss 0.0261  seed 1 17500/20000 loss 0.0259  seed 2 17600/20000 loss 0.0258\n    seed 0 17600/20000 loss 0.0261  seed 1 17600/20000 loss 0.0260  seed 2 17700/20000 loss 0.0261\n    seed 0 17800/20000 loss 0.0260  seed 1 17700/20000 loss 0.0268  seed 2 17800/20000 loss 0.0261\n    seed 0 18000/20000 loss 0.0266  seed 1 17900/20000 loss 0.0262  seed 2 18000/20000 loss 0.0260\n    seed 0 18200/20000 loss 0.0261  seed 1 18100/20000 loss 0.0257  seed 2 18200/20000 loss 0.0260\n    seed 0 18400/20000 loss 0.0258  seed 1 18300/20000 loss 0.0265  seed 2 18400/20000 loss 0.0258\n    seed 0 18600/20000 loss 0.0258  seed 1 18500/20000 loss 0.0262  seed 2 18600/20000 loss 0.0256\n    s",
+      "timings": [
+        {
+          "step": "tt tacit run",
+          "s": 408.373,
+          "limit_s": 3600,
+          "slow": false
+        }
+      ],
+      "notes": [],
+      "flags": [],
+      "offline": false,
+      "evidence": "/home/jashan/tacit/.orchestration/v2/evidence/qa/runs/20261130T214401Z-api/test_run_drives_every_stage_with_one_command"
+    }
+  ],
+  "cleanup": []
+}

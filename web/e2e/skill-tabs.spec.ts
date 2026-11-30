@@ -34,6 +34,17 @@ test.describe('Skill → Lesson', () => {
     await expect(page.getByTestId('lesson-tab-safety')).toContainText('long edge')
     await expect(page.getByTestId('lesson-sop')).toBeVisible()
     await expect(page.getByTestId('sop-download')).toBeVisible()
+    // The work instruction keeps lines to about 70 characters.
+    const line = page.getByTestId('sop-article').locator('p').first()
+    const ch = await line.evaluate((el) => {
+      const probe = document.createElement('span')
+      probe.textContent = '0'
+      el.appendChild(probe)
+      const w = probe.getBoundingClientRect().width
+      probe.remove()
+      return el.getBoundingClientRect().width / w
+    })
+    expect(ch).toBeLessThanOrEqual(71)
     await expect(page.getByTestId('lesson-quiz-preview')).toContainText('Right answer')
 
     // Playing a step loops the video over it.

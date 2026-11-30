@@ -1,0 +1,28 @@
+$ /home/jashan/.local/share/tacit-v2/bin/tt tacit eval gr00t --skill sk_2a442d96 --split test-id --episodes 50 --json
+exit 7
+--- stdout
+{
+  "ok": false,
+  "error": {
+    "cause": "Not supported: gr00t evaluation through v2 lands with M3",
+    "detail": "",
+    "evidence": "",
+    "consequence": "",
+    "actions": [
+      {
+        "label": "evaluate a trained run or scripted; GR00T and replay still run from the v1 Robot Lab",
+        "kind": "command"
+      }
+    ],
+    "log_path": null
+  }
+}
+
+--- stderr
+╭─ ✗ Not supported: gr00t evaluation through v2 lands with M3 ─────────────────╮
+│                                                                              │
+│  → evaluate a trained run or scripted; GR00T and replay still run from the   │
+│  v1 Robot Lab                                                                │
+│                                                                              │
+╰──────────────────────────────────────────────────────────────────────────────╯
+

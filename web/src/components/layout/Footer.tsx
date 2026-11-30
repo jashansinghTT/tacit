@@ -26,7 +26,14 @@ export function Footer({ onOpenAbout }: { onOpenAbout: () => void }) {
   const pipeline = usePipeline()
   const s = summarizeBox(box.data, box.isError, pipeline.data)
   const host = box.data?.host_load
-  const version = health.data?.version ? `Tacit ${health.data.version}` : 'Tacit'
+  // The version as the backend reports it: the button's uppercase would turn 2.0.0b1 into 2.0.0B1.
+  const version = health.data?.version ? (
+    <>
+      Tacit <span className="normal-case">{health.data.version}</span>
+    </>
+  ) : (
+    'Tacit'
+  )
   return (
     <footer className="flex h-12 shrink-0 items-center justify-between gap-vesper-6 border-t border-t-vesper-border-tertiary bg-vesper-background-primary px-vesper-6 py-vesper-3">
       <div className="flex min-w-0 items-center gap-vesper-10">

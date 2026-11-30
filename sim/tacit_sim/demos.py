@@ -218,7 +218,9 @@ def write_episodes(out: Path, program, layout, seed: int, seeds: list[int], epis
         "fps": FPS,
         "seed": seed,
         "episodes": [{"index": i, "seed": int(seeds[i]), "length": int(lengths[i]),
-                      "success": bool(success[i]), "noise_sigma": float(episodes[i]["sigma"])}
+                      "success": bool(success[i]), "noise_sigma": float(episodes[i]["sigma"]),
+                      **({"source": episodes[i]["generator"]} if "generator" in episodes[i] else {}),
+                      **({"source_cycles": [int(c) for c in episodes[i]["cycles"]]} if "cycles" in episodes[i] else {})}
                      for i in range(n)],
     }
     (out / "meta.json").write_text(json.dumps(meta, indent=1))

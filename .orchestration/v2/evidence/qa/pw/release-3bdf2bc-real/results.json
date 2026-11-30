@@ -1,0 +1,4445 @@
+{
+  "config": {
+    "argv": [
+      "/home/jashan/.local/opt/node-v24.22.3-linux-x64/bin/node",
+      "/home/jashan/tacit-wt/v2-qa/web/node_modules/.bin/playwright",
+      "test",
+      "-c",
+      "e2e/v2/qa.config.ts"
+    ],
+    "configFile": "/home/jashan/tacit-wt/v2-qa/web/e2e/v2/qa.config.ts",
+    "rootDir": "/home/jashan/tacit-wt/v2-qa/web/e2e/v2",
+    "failOnFlakyTests": false,
+    "forbidOnly": false,
+    "fullyParallel": false,
+    "globalSetup": null,
+    "globalTeardown": null,
+    "globalTimeout": 0,
+    "grep": {},
+    "grepInvert": null,
+    "maxFailures": 0,
+    "metadata": {
+      "actualWorkers": 2
+    },
+    "preserveOutput": "always",
+    "projects": [
+      {
+        "outputDir": "/home/jashan/tacit/.orchestration/v2/evidence/qa/pw/release-3bdf2bc-real/test-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "theme": "light"
+        },
+        "id": "light",
+        "name": "light",
+        "testDir": "/home/jashan/tacit-wt/v2-qa/web/e2e/v2",
+        "testIgnore": [],
+        "testMatch": [
+          "/\\.qa\\.ts$/"
+        ],
+        "timeout": 180000
+      },
+      {
+        "outputDir": "/home/jashan/tacit/.orchestration/v2/evidence/qa/pw/release-3bdf2bc-real/test-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "theme": "dark"
+        },
+        "id": "dark",
+        "name": "dark",
+        "testDir": "/home/jashan/tacit-wt/v2-qa/web/e2e/v2",
+        "testIgnore": [],
+        "testMatch": [
+          "/\\.qa\\.ts$/"
+        ],
+        "timeout": 180000
+      }
+    ],
+    "filteredProjects": [
+      {
+        "grep": {},
+        "grepInvert": null,
+        "outputDir": "/home/jashan/tacit/.orchestration/v2/evidence/qa/pw/release-3bdf2bc-real/test-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "theme": "light"
+        },
+        "name": "light",
+        "testDir": "/home/jashan/tacit-wt/v2-qa/web/e2e/v2",
+        "snapshotDir": "/home/jashan/tacit-wt/v2-qa/web/e2e/v2",
+        "testIgnore": [],
+        "testMatch": {},
+        "timeout": 180000,
+        "use": {
+          "baseURL": "http://127.0.0.1:18714",
+          "trace": "retain-on-failure",
+          "screenshot": "only-on-failure",
+          "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/156.0.8078.4 Safari/537.36",
+          "viewport": {
+            "width": 1440,
+            "height": 900
+          },
+          "screen": {
+            "width": 1920,
+            "height": 1080
+          },
+          "deviceScaleFactor": 1,
+          "isMobile": false,
+          "hasTouch": false,
+          "defaultBrowserType": "chromium",
+          "colorScheme": "light"
+        },
+        "dependencies": [],
+        "ignoreSnapshots": false,
+        "__projectId": "light"
+      },
+      {
+        "grep": {},
+        "grepInvert": null,
+        "outputDir": "/home/jashan/tacit/.orchestration/v2/evidence/qa/pw/release-3bdf2bc-real/test-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "theme": "dark"
+        },
+        "name": "dark",
+        "testDir": "/home/jashan/tacit-wt/v2-qa/web/e2e/v2",
+        "snapshotDir": "/home/jashan/tacit-wt/v2-qa/web/e2e/v2",
+        "testIgnore": [],
+        "testMatch": {},
+        "timeout": 180000,
+        "use": {
+          "baseURL": "http://127.0.0.1:18714",
+          "trace": "retain-on-failure",
+          "screenshot": "only-on-failure",
+          "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/156.0.8078.4 Safari/537.36",
+          "viewport": {
+            "width": 1440,
+            "height": 900
+          },
+          "screen": {
+            "width": 1920,
+            "height": 1080
+          },
+          "deviceScaleFactor": 1,
+          "isMobile": false,
+          "hasTouch": false,
+          "defaultBrowserType": "chromium",
+          "colorScheme": "dark"
+        },
+        "dependencies": [],
+        "ignoreSnapshots": false,
+        "__projectId": "dark"
+      }
+    ],
+    "quiet": false,
+    "reporter": [
+      [
+        "list",
+        null
+      ],
+      [
+        "json",
+        {
+          "outputFile": "/home/jashan/tacit/.orchestration/v2/evidence/qa/pw/release-3bdf2bc-real/results.json"
+        }
+      ]
+    ],
+    "reportSlowTests": {
+      "max": 5,
+      "threshold": 300000
+    },
+    "shard": null,
+    "tags": [],
+    "updateSnapshots": "default",
+    "updateSourceMethod": "patch",
+    "version": "1.64.1",
+    "workers": 2,
+    "webServer": null
+  },
+  "suites": [
+    {
+      "title": "design.qa.ts",
+      "file": "design.qa.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "R-TOK-1 canvas colour, dot grid and color-scheme follow the theme",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 180000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "light",
+              "projectName": "light",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 1026,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-30T23:05:09.315Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "bddb977b36d6208748bc-95c414f120e51557285f",
+          "file": "design.qa.ts",
+          "line": 9,
+          "column": 1
+        },
+        {
+          "title": "R-TYP-1 Inter Tight and IBM Plex Mono, self-hosted; no Geist or Instrument Serif",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 180000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "light",
+              "projectName": "light",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 1273,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-30T23:05:10.481Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "bddb977b36d6208748bc-12122550159426d83f6e",
+          "file": "design.qa.ts",
+          "line": 32,
+          "column": 1
+        },
+        {
+          "title": "R-SHL-1 shell metrics: sidebar 240 / rail 76 / drawer, header 64, footer 48",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 180000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "light",
+              "projectName": "light",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 4744,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-30T23:05:11.781Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "bddb977b36d6208748bc-0d49ade8203cc28e4da4",
+          "file": "design.qa.ts",
+          "line": 57,
+          "column": 1
+        },
+        {
+          "title": "R-SHL-2 one box-status control and the theme switcher in the header; Mock tag only on the mock",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 180000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "light",
+              "projectName": "light",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 536,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-30T23:05:16.539Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "bddb977b36d6208748bc-1461105d67890db4eaba",
+          "file": "design.qa.ts",
+          "line": 76,
+          "column": 1
+        },
+        {
+          "title": "R-TYP-2 buttons are uppercase mono by CSS, sentence case in the DOM",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 180000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "light",
+              "projectName": "light",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 5688,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-30T23:05:17.085Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "bddb977b36d6208748bc-d34560e6603a049d21fb",
+          "file": "design.qa.ts",
+          "line": 86,
+          "column": 1
+        },
+        {
+          "title": "R-A11Y-1 the focus ring has at least 3:1 contrast on the page",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 180000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "light",
+              "projectName": "light",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 967,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-30T23:05:22.784Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "bddb977b36d6208748bc-8451d6a5b2fa50a0f843",
+          "file": "design.qa.ts",
+          "line": 108,
+          "column": 1
+        },
+        {
+          "title": "R-THM-1 the theme choice persists across a reload",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 180000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "light",
+              "projectName": "light",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 1228,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-30T23:05:23.765Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "bddb977b36d6208748bc-3abfc8e2abbed6808cc0",
+          "file": "design.qa.ts",
+          "line": 132,
+          "column": 1
+        },
+        {
+          "title": "R-MOT-1 reduced motion stops pulses and spinners",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 180000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "light",
+              "projectName": "light",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 3803,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-30T23:05:25.007Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "bddb977b36d6208748bc-501be60347df9c6b7fb0",
+          "file": "design.qa.ts",
+          "line": 144,
+          "column": 1
+        },
+        {
+          "title": "R-LAY-1 content is one centred column no wider than 60rem on pipeline and forms",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 180000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "light",
+              "projectName": "light",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 1145,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-30T23:05:28.820Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "bddb977b36d6208748bc-a3e28eb8b0c2fe310d2b",
+          "file": "design.qa.ts",
+          "line": 163,
+          "column": 1
+        },
+        {
+          "title": "R-TOK-1 canvas colour, dot grid and color-scheme follow the theme",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 180000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "dark",
+              "projectName": "dark",
+              "results": [
+                {
+                  "workerIndex": 3,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 216,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-30T23:06:43.775Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "bddb977b36d6208748bc-86b73e89518eb40e7511",
+          "file": "design.qa.ts",
+          "line": 9,
+          "column": 1
+        },
+        {
+          "title": "R-TYP-1 Inter Tight and IBM Plex Mono, self-hosted; no Geist or Instrument Serif",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 180000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "dark",
+              "projectName": "dark",
+              "results": [
+                {
+                  "workerIndex": 3,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 191,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-30T23:06:44.031Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "bddb977b36d6208748bc-26e0989ff8f44662c9f5",
+          "file": "design.qa.ts",
+          "line": 32,
+          "column": 1
+        },
+        {
+          "title": "R-SHL-1 shell metrics: sidebar 240 / rail 76 / drawer, header 64, footer 48",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 180000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "dark",
+              "projectName": "dark",
+              "results": [
+                {
+                  "workerIndex": 3,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 2856,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-30T23:06:44.229Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "bddb977b36d6208748bc-0d5cc3bcc5eb1ad81fc6",
+          "file": "design.qa.ts",
+          "line": 57,
+          "column": 1
+        },
+        {
+          "title": "R-SHL-2 one box-status control and the theme switcher in the header; Mock tag only on the mock",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 180000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "dark",
+              "projectName": "dark",
+              "results": [
+                {
+                  "workerIndex": 3,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 186,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-30T23:06:47.089Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "bddb977b36d6208748bc-02f4bd20e33926ae7a43",
+          "file": "design.qa.ts",
+          "line": 76,
+          "column": 1
+        },
+        {
+          "title": "R-TYP-2 buttons are uppercase mono by CSS, sentence case in the DOM",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 180000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "dark",
+              "projectName": "dark",
+              "results": [
+                {
+                  "workerIndex": 3,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 3391,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-30T23:06:47.280Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "bddb977b36d6208748bc-da347d22c146090e2a7d",
+          "file": "design.qa.ts",
+          "line": 86,
+          "column": 1
+        },
+        {
+          "title": "R-A11Y-1 the focus ring has at least 3:1 contrast on the page",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 180000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "dark",
+              "projectName": "dark",
+              "results": [
+                {
+                  "workerIndex": 3,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 247,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-30T23:06:50.675Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "bddb977b36d6208748bc-75f496e3ca02e37e6995",
+          "file": "design.qa.ts",
+          "line": 108,
+          "column": 1
+        },
+        {
+          "title": "R-THM-1 the theme choice persists across a reload",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 180000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "dark",
+              "projectName": "dark",
+              "results": [
+                {
+                  "workerIndex": 3,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 371,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-30T23:06:50.928Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "bddb977b36d6208748bc-4d17e61ec3d334c807ae",
+          "file": "design.qa.ts",
+          "line": 132,
+          "column": 1
+        },
+        {
+          "title": "R-MOT-1 reduced motion stops pulses and spinners",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 180000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "dark",
+              "projectName": "dark",
+              "results": [
+                {
+                  "workerIndex": 3,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 2644,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-30T23:06:51.305Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "bddb977b36d6208748bc-82c9112441e1d4942876",
+          "file": "design.qa.ts",
+          "line": 144,
+          "column": 1
+        },
+        {
+          "title": "R-LAY-1 content is one centred column no wider than 60rem on pipeline and forms",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 180000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "dark",
+              "projectName": "dark",
+              "results": [
+                {
+                  "workerIndex": 3,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 930,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-30T23:06:53.953Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "bddb977b36d6208748bc-59591a59aafcb1cc2d7b",
+          "file": "design.qa.ts",
+          "line": 163,
+          "column": 1
+        }
+      ]
+    },
+    {
+      "title": "keyboard.qa.ts",
+      "file": "keyboard.qa.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "keyboard only: New skill, then a skill pipeline: expand, copy, log",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 180000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "light",
+              "projectName": "light",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 8633,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-30T23:05:09.377Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "82205b1fe104e1a6b0c0-d8e4a37f929211b35ebf",
+          "file": "keyboard.qa.ts",
+          "line": 29,
+          "column": 1
+        },
+        {
+          "title": "menus and modals: Escape closes and focus returns",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 180000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "light",
+              "projectName": "light",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 1320,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-30T23:05:18.113Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "82205b1fe104e1a6b0c0-f11d8b2cf7681d824cc4",
+          "file": "keyboard.qa.ts",
+          "line": 62,
+          "column": 1
+        },
+        {
+          "title": "keyboard only: New skill, then a skill pipeline: expand, copy, log",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 180000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "dark",
+              "projectName": "dark",
+              "results": [
+                {
+                  "workerIndex": 3,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 3439,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-30T23:06:54.892Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "82205b1fe104e1a6b0c0-84c4e15194f7f9a80703",
+          "file": "keyboard.qa.ts",
+          "line": 29,
+          "column": 1
+        },
+        {
+          "title": "menus and modals: Escape closes and focus returns",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 180000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "dark",
+              "projectName": "dark",
+              "results": [
+                {
+                  "workerIndex": 3,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 256,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-30T23:06:58.336Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "82205b1fe104e1a6b0c0-bc5fc572127cf236914c",
+          "file": "keyboard.qa.ts",
+          "line": 62,
+          "column": 1
+        }
+      ]
+    },
+    {
+      "title": "lessons.qa.ts",
+      "file": "lessons.qa.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "Lessons: who is learning first, lesson cards with progress, and a Progress tab",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 180000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "light",
+              "projectName": "light",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 2751,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-30T23:05:19.469Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "37fcbddfea345a69228b-c92117d09f9dc8f52fd0",
+          "file": "lessons.qa.ts",
+          "line": 8,
+          "column": 1
+        },
+        {
+          "title": "lesson player: steps rail, Watch/Practise, language, video, why, controls, Ask the expert",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 180000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "light",
+              "projectName": "light",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 4590,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-30T23:05:22.231Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "37fcbddfea345a69228b-c662cdee3b3553157952",
+          "file": "lessons.qa.ts",
+          "line": 30,
+          "column": 1
+        },
+        {
+          "title": "Lessons: who is learning first, lesson cards with progress, and a Progress tab",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 180000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "dark",
+              "projectName": "dark",
+              "results": [
+                {
+                  "workerIndex": 3,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 1409,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-30T23:06:58.600Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "37fcbddfea345a69228b-10453cc2ccf1d2f10fa7",
+          "file": "lessons.qa.ts",
+          "line": 8,
+          "column": 1
+        },
+        {
+          "title": "lesson player: steps rail, Watch/Practise, language, video, why, controls, Ask the expert",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 180000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "dark",
+              "projectName": "dark",
+              "results": [
+                {
+                  "workerIndex": 3,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 2892,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-30T23:07:00.013Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "37fcbddfea345a69228b-cfaea4fefe1307c3a0db",
+          "file": "lessons.qa.ts",
+          "line": 30,
+          "column": 1
+        }
+      ]
+    },
+    {
+      "title": "new-skill.qa.ts",
+      "file": "new-skill.qa.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "New skill: visible labels, consent, and a command preview that follows the form",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 180000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "light",
+              "projectName": "light",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 3565,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-30T23:05:26.850Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "08d83ee2f357f2f5667e-ee2c3278f0a6921f21c1",
+          "file": "new-skill.qa.ts",
+          "line": 10,
+          "column": 1
+        },
+        {
+          "title": "New skill from an upload becomes a ready skill on the real models",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 1800000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "light",
+              "projectName": "light",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 73060,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-30T23:05:30.433Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "08d83ee2f357f2f5667e-77666bf55db4d968a521",
+          "file": "new-skill.qa.ts",
+          "line": 35,
+          "column": 1
+        },
+        {
+          "title": "New skill: visible labels, consent, and a command preview that follows the form",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 180000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "dark",
+              "projectName": "dark",
+              "results": [
+                {
+                  "workerIndex": 3,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 3374,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-30T23:07:02.915Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "08d83ee2f357f2f5667e-cba3a51412e7e1ef8817",
+          "file": "new-skill.qa.ts",
+          "line": 10,
+          "column": 1
+        },
+        {
+          "title": "New skill from an upload becomes a ready skill on the real models",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 180000,
+              "annotations": [
+                {
+                  "type": "skip",
+                  "description": "one ingest per run is enough (it takes minutes on the chips)",
+                  "location": {
+                    "file": "/home/jashan/tacit-wt/v2-qa/web/e2e/v2/new-skill.qa.ts",
+                    "line": 37,
+                    "column": 8
+                  }
+                }
+              ],
+              "expectedStatus": "skipped",
+              "projectId": "dark",
+              "projectName": "dark",
+              "results": [
+                {
+                  "workerIndex": 3,
+                  "parallelIndex": 1,
+                  "status": "skipped",
+                  "duration": 58,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-30T23:07:06.293Z",
+                  "annotations": [
+                    {
+                      "type": "skip",
+                      "description": "one ingest per run is enough (it takes minutes on the chips)",
+                      "location": {
+                        "file": "/home/jashan/tacit-wt/v2-qa/web/e2e/v2/new-skill.qa.ts",
+                        "line": 37,
+                        "column": 8
+                      }
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "skipped"
+            }
+          ],
+          "id": "08d83ee2f357f2f5667e-8565df18f98d51a991b8",
+          "file": "new-skill.qa.ts",
+          "line": 35,
+          "column": 1
+        }
+      ]
+    },
+    {
+      "title": "pages.qa.ts",
+      "file": "pages.qa.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "Runs: one row per job with its command, and ?job= opens the log modal",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 180000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "light",
+              "projectName": "light",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 5180,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-30T23:05:29.992Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "15808b74029766c629e3-78fc60f1986db96e7c88",
+          "file": "pages.qa.ts",
+          "line": 7,
+          "column": 1
+        },
+        {
+          "title": "Box: four chips, one serve panel per group with its tt serve command, no reset",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 180000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "light",
+              "projectName": "light",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 2083,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-30T23:05:35.191Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "15808b74029766c629e3-2f3d2cf9191f0de4bca4",
+          "file": "pages.qa.ts",
+          "line": 41,
+          "column": 1
+        },
+        {
+          "title": "Skills: table with pipeline dots that have text, and an empty state that names the command",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 180000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "light",
+              "projectName": "light",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 1856,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-30T23:05:37.296Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "15808b74029766c629e3-ed04949bf873620a690d",
+          "file": "pages.qa.ts",
+          "line": 65,
+          "column": 1
+        },
+        {
+          "title": "Runs: one row per job with its command, and ?job= opens the log modal",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 180000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "dark",
+              "projectName": "dark",
+              "results": [
+                {
+                  "workerIndex": 3,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 2314,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-30T23:07:06.360Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "15808b74029766c629e3-7deddcb4d82237aa83e3",
+          "file": "pages.qa.ts",
+          "line": 7,
+          "column": 1
+        },
+        {
+          "title": "Box: four chips, one serve panel per group with its tt serve command, no reset",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 180000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "dark",
+              "projectName": "dark",
+              "results": [
+                {
+                  "workerIndex": 3,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 952,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-30T23:07:08.680Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "15808b74029766c629e3-acf56fe80fecc1123229",
+          "file": "pages.qa.ts",
+          "line": 41,
+          "column": 1
+        },
+        {
+          "title": "Skills: table with pipeline dots that have text, and an empty state that names the command",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 180000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "dark",
+              "projectName": "dark",
+              "results": [
+                {
+                  "workerIndex": 3,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 1090,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-30T23:07:09.640Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "15808b74029766c629e3-c14b5272982de124114e",
+          "file": "pages.qa.ts",
+          "line": 65,
+          "column": 1
+        }
+      ]
+    },
+    {
+      "title": "pipeline.qa.ts",
+      "file": "pipeline.qa.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "every step panel shows its exact command, and on the real stack it is the API command",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 180000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "light",
+              "projectName": "light",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 6457,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-30T23:05:39.181Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "9a540b4dc01036b87246-d4509ed9df8ffc513b16",
+          "file": "pipeline.qa.ts",
+          "line": 21,
+          "column": 1
+        },
+        {
+          "title": "step states read in words, not colour alone, and a waiting step says what it needs",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 180000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "light",
+              "projectName": "light",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 4527,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-30T23:05:45.665Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "9a540b4dc01036b87246-007cc3abc9c9c04a5802",
+          "file": "pipeline.qa.ts",
+          "line": 65,
+          "column": 1
+        },
+        {
+          "title": "copy works on localhost (secure context)",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 180000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "light",
+              "projectName": "light",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 2903,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-30T23:05:50.200Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "9a540b4dc01036b87246-27011a8509226d120077",
+          "file": "pipeline.qa.ts",
+          "line": 87,
+          "column": 1
+        },
+        {
+          "title": "copy works over plain HTTP (no navigator.clipboard): the textarea fallback",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 180000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "light",
+              "projectName": "light",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 3154,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-30T23:05:53.116Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "9a540b4dc01036b87246-eba65b4c360f8ddf9bcb",
+          "file": "pipeline.qa.ts",
+          "line": 96,
+          "column": 1
+        },
+        {
+          "title": "copy on the real LAN address (QA_LAN_URL)",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 180000,
+              "annotations": [
+                {
+                  "type": "skip",
+                  "description": "set QA_LAN_URL=http://<box-ip>:8710 (with TACIT_ALLOWED_HOSTS) to run this on a real insecure origin",
+                  "location": {
+                    "file": "/home/jashan/tacit-wt/v2-qa/web/e2e/v2/pipeline.qa.ts",
+                    "line": 119,
+                    "column": 8
+                  }
+                }
+              ],
+              "expectedStatus": "skipped",
+              "projectId": "light",
+              "projectName": "light",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "skipped",
+                  "duration": 63,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-30T23:05:56.280Z",
+                  "annotations": [
+                    {
+                      "type": "skip",
+                      "description": "set QA_LAN_URL=http://<box-ip>:8710 (with TACIT_ALLOWED_HOSTS) to run this on a real insecure origin",
+                      "location": {
+                        "file": "/home/jashan/tacit-wt/v2-qa/web/e2e/v2/pipeline.qa.ts",
+                        "line": 119,
+                        "column": 8
+                      }
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "skipped"
+            }
+          ],
+          "id": "9a540b4dc01036b87246-c7af11aeae34e4c6820b",
+          "file": "pipeline.qa.ts",
+          "line": 117,
+          "column": 1
+        },
+        {
+          "title": "Run streams the live log into the panel, and the panel shows the job the API ran",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 900000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "light",
+              "projectName": "light",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 11628,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-30T23:05:56.349Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "9a540b4dc01036b87246-cf43bea6711aee4d3033",
+          "file": "pipeline.qa.ts",
+          "line": 139,
+          "column": 1
+        },
+        {
+          "title": "a failed step shows the failure card: cause, evidence, consequence, Retry",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 180000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "light",
+              "projectName": "light",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 1603,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-30T23:06:07.983Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "9a540b4dc01036b87246-31f8e3dd92bd4a8ba6a4",
+          "file": "pipeline.qa.ts",
+          "line": 174,
+          "column": 1
+        },
+        {
+          "title": "a live failure (fault instance) is announced as an alert, then is plain content after a reload",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 180000,
+              "annotations": [
+                {
+                  "type": "skip",
+                  "description": "set QA_FAULT_URL to a QA app started with TACIT_FAULT=process (DECISIONS 17)",
+                  "location": {
+                    "file": "/home/jashan/tacit-wt/v2-qa/web/e2e/v2/pipeline.qa.ts",
+                    "line": 208,
+                    "column": 8
+                  }
+                }
+              ],
+              "expectedStatus": "skipped",
+              "projectId": "light",
+              "projectName": "light",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "skipped",
+                  "duration": 102,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-30T23:06:09.593Z",
+                  "annotations": [
+                    {
+                      "type": "skip",
+                      "description": "set QA_FAULT_URL to a QA app started with TACIT_FAULT=process (DECISIONS 17)",
+                      "location": {
+                        "file": "/home/jashan/tacit-wt/v2-qa/web/e2e/v2/pipeline.qa.ts",
+                        "line": 208,
+                        "column": 8
+                      }
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "skipped"
+            }
+          ],
+          "id": "9a540b4dc01036b87246-86269ae3ff553c9498b2",
+          "file": "pipeline.qa.ts",
+          "line": 206,
+          "column": 1
+        },
+        {
+          "title": "robot results: training curve, simulated validation and evaluation with intervals (§10.10, DECISIONS 7)",
+          "ok": false,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 180000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "light",
+              "projectName": "light",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "failed",
+                  "duration": 22635,
+                  "error": {
+                    "message": "Error: and the robot-ready verdict on the lower bound\n\n\u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoContainText\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed\n\nLocator: locator('#step-eval')\nExpected pattern: \u001b[32m/robot-ready|lower bound/i\u001b[39m\nReceived string:  \u001b[31m\"0505 EvaluateDonein 46.0sCPURe-runRun the policy on test episodes, in distribution and held out, with 95% intervals.$tt tacit eval tr_0b62a218 --skill sk_2a442d96 --split test-id,test-ood --episodes 100 --baseline scriptedEvaluate settingsPolicy to evaluatetr_0b62a218EpisodesBaselinescriptedLast run$tt tacit eval tr_0b62a218 --skill sk_2a442d96 --split test-ood --episodes 100 --baseline scriptedWhat the results below came from.✓Evaluate in simulation  test_ood 52/100 = 52% (95% CI 42.3-61.5) · MuJoCo · Tacit-BC on CPU done45.8stest_ood 52/100 = 52% (95% CI 42.3-61.5)SplitPolicy tr_0b62a218Baseline (scripted)Difference (paired)McNemar ptest (held out)52/100 = 52%95% CI 42.3-61.599/100 = 99%95% CI 94.6-99.8−47.0 pts-56.7 to -36.50.000Every episode (one cell per seed)SucceededFailedPolicy tr_0b62a21852/100Baseline scripted99/100ArmSeedWhyStepsTimepolicy4000001ran out of time placing: timed out during place candle jar99033.0 spolicy4000003ran out of time picking: timed out during pick candle jar99033.0 spolicy4000005ran out of time picking: timed out during pick candle jar99033.0 spolicy4000007ran out of time placing: timed out during place candle jar99033.0 spolicy4000008ran out of time placing: timed out during place candle jar99033.0 spolicy4000011ran out of time placing: timed out during place candle jar99033.0 spolicy4000014ran out of time placing: timed out during place candle jar99033.0 spolicy4000019ran out of time placing: timed out during place candle jar99033.0 spolicy4000021ran out of time placing: timed out during place candle jar99033.0 spolicy4000024ran out of time placing: timed out during place candle jar99033.0 spolicy4000025ran out of time picking: timed out during pick candle jar99033.0 spolicy4000027ran out of time placing: timed out during place candle jar99033.0 spolicy4000031ran out of time placing: timed out during place candle jar99033.0 spolicy4000032ran out of time placing: timed out during place candle jar99033.0 spolicy4000033ran out of time placing: timed out during place candle jar99033.0 spolicy4000035ran out of time picking: timed out during pick candle jar99033.0 spolicy4000037ran out of time placing: timed out during place candle jar99033.0 spolicy4000039ran out of time placing: timed out during place candle jar99033.0 spolicy4000042ran out of time placing: timed out during place candle jar99033.0 spolicy4000043ran out of time picking: timed out during pick candle jar99033.0 s29 more failed episodes are in the CSV.Why episodes failed · test (held out) (48 of 100)ran out of time placing36ran out of time picking1236× timed out during place candle jar12× timed out during pick candle jarTime to success: median 20.3 s, slowest 26.0 s. Failed seeds: 4000001, 4000003, 4000005, 4000007, 4000008, 4000011, 4000014, 4000019, 4000021, 4000024, 4000025, 4000027, 4000031, 4000032, 4000033, 4000035, 4000037, 4000039, 4000042, 4000043, 4000047, 4000050, 4000051, 4000054, 4000058, 4000060, 4000061, 4000062, 4000067, 4000068, 4000073, 4000074, 4000076, 4000079, 4000080, 4000081, 4000082, 4000083, 4000085, 4000086, 4000087, 4000089, 4000090, 4000091, 4000093, 4000094, 4000095, 4000096.Every episode (CSV)Show log (23 lines)\"\u001b[39m\nTimeout: 20000ms\n\nCall log:\n\u001b[2m  - and the robot-ready verdict on the lower bound locator('#step-eval') with timeout 20000ms\u001b[22m\n\u001b[2m  - waiting for locator('#step-eval')\u001b[22m\n\u001b[2m    3 × locator resolved to <section id=\"step-eval\" data-status=\"done\" data-testid=\"step-eval\" data-job=\"job_d224fe9a\" aria-labelledby=\"eval-title\" class=\"flex scroll-mt-vesper-6 flex-col gap-vesper-4 rounded-vesper-2 border p-vesper-4 bg-vesper-background-primary border-vesper-border-secondary\">…</section>\u001b[22m\n\u001b[2m      - unexpected value \"0505 EvaluateDoneCPURe-runRun the policy on test episodes, in distribution and held out, with 95% intervals.$tt tacit eval tr_0b62a218 --skill sk_2a442d96 --split test-id,test-ood --episodes 100 --baseline scriptedEvaluate settingsPolicy to evaluatetr_0b62a218EpisodesBaselinescriptedtest_ood 52/100 = 52% (95% CI 42.3-61.5)\"\u001b[22m\n\u001b[2m    40 × locator resolved to <section id=\"step-eval\" data-status=\"done\" data-testid=\"step-eval\" data-job=\"job_d224fe9a\" aria-labelledby=\"eval-title\" class=\"flex scroll-mt-vesper-6 flex-col gap-vesper-4 rounded-vesper-2 border p-vesper-4 bg-vesper-background-primary border-vesper-border-secondary\">…</section>\u001b[22m\n\u001b[2m       - unexpected value \"0505 EvaluateDonein 46.0sCPURe-runRun the policy on test episodes, in distribution and held out, with 95% intervals.$tt tacit eval tr_0b62a218 --skill sk_2a442d96 --split test-id,test-ood --episodes 100 --baseline scriptedEvaluate settingsPolicy to evaluatetr_0b62a218EpisodesBaselinescriptedLast run$tt tacit eval tr_0b62a218 --skill sk_2a442d96 --split test-ood --episodes 100 --baseline scriptedWhat the results below came from.✓Evaluate in simulation  test_ood 52/100 = 52% (95% CI 42.3-61.5) · MuJoCo · Tacit-BC on CPU done45.8stest_ood 52/100 = 52% (95% CI 42.3-61.5)SplitPolicy tr_0b62a218Baseline (scripted)Difference (paired)McNemar ptest (held out)52/100 = 52%95% CI 42.3-61.599/100 = 99%95% CI 94.6-99.8−47.0 pts-56.7 to -36.50.000Every episode (one cell per seed)SucceededFailedPolicy tr_0b62a21852/100Baseline scripted99/100ArmSeedWhyStepsTimepolicy4000001ran out of time placing: timed out during place candle jar99033.0 spolicy4000003ran out of time picking: timed out during pick candle jar99033.0 spolicy4000005ran out of time picking: timed out during pick candle jar99033.0 spolicy4000007ran out of time placing: timed out during place candle jar99033.0 spolicy4000008ran out of time placing: timed out during place candle jar99033.0 spolicy4000011ran out of time placing: timed out during place candle jar99033.0 spolicy4000014ran out of time placing: timed out during place candle jar99033.0 spolicy4000019ran out of time placing: timed out during place candle jar99033.0 spolicy4000021ran out of time placing: timed out during place candle jar99033.0 spolicy4000024ran out of time placing: timed out during place candle jar99033.0 spolicy4000025ran out of time picking: timed out during pick candle jar99033.0 spolicy4000027ran out of time placing: timed out during place candle jar99033.0 spolicy4000031ran out of time placing: timed out during place candle jar99033.0 spolicy4000032ran out of time placing: timed out during place candle jar99033.0 spolicy4000033ran out of time placing: timed out during place candle jar99033.0 spolicy4000035ran out of time picking: timed out during pick candle jar99033.0 spolicy4000037ran out of time placing: timed out during place candle jar99033.0 spolicy4000039ran out of time placing: timed out during place candle jar99033.0 spolicy4000042ran out of time placing: timed out during place candle jar99033.0 spolicy4000043ran out of time picking: timed out during pick candle jar99033.0 s29 more failed episodes are in the CSV.Why episodes failed · test (held out) (48 of 100)ran out of time placing36ran out of time picking1236× timed out during place candle jar12× timed out during pick candle jarTime to success: median 20.3 s, slowest 26.0 s. Failed seeds: 4000001, 4000003, 4000005, 4000007, 4000008, 4000011, 4000014, 4000019, 4000021, 4000024, 4000025, 4000027, 4000031, 4000032, 4000033, 4000035, 4000037, 4000039, 4000042, 4000043, 4000047, 4000050, 4000051, 4000054, 4000058, 4000060, 4000061, 4000062, 4000067, 4000068, 4000073, 4000074, 4000076, 4000079, 4000080, 4000081, 4000082, 4000083, 4000085, 4000086, 4000087, 4000089, 4000090, 4000091, 4000093, 4000094, 4000095, 4000096.Every episode (CSV)Show log (23 lines)\"\u001b[22m\n",
+                    "stack": "Error: and the robot-ready verdict on the lower bound\n\n\u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoContainText\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed\n\nLocator: locator('#step-eval')\nExpected pattern: \u001b[32m/robot-ready|lower bound/i\u001b[39m\nReceived string:  \u001b[31m\"0505 EvaluateDonein 46.0sCPURe-runRun the policy on test episodes, in distribution and held out, with 95% intervals.$tt tacit eval tr_0b62a218 --skill sk_2a442d96 --split test-id,test-ood --episodes 100 --baseline scriptedEvaluate settingsPolicy to evaluatetr_0b62a218EpisodesBaselinescriptedLast run$tt tacit eval tr_0b62a218 --skill sk_2a442d96 --split test-ood --episodes 100 --baseline scriptedWhat the results below came from.✓Evaluate in simulation  test_ood 52/100 = 52% (95% CI 42.3-61.5) · MuJoCo · Tacit-BC on CPU done45.8stest_ood 52/100 = 52% (95% CI 42.3-61.5)SplitPolicy tr_0b62a218Baseline (scripted)Difference (paired)McNemar ptest (held out)52/100 = 52%95% CI 42.3-61.599/100 = 99%95% CI 94.6-99.8−47.0 pts-56.7 to -36.50.000Every episode (one cell per seed)SucceededFailedPolicy tr_0b62a21852/100Baseline scripted99/100ArmSeedWhyStepsTimepolicy4000001ran out of time placing: timed out during place candle jar99033.0 spolicy4000003ran out of time picking: timed out during pick candle jar99033.0 spolicy4000005ran out of time picking: timed out during pick candle jar99033.0 spolicy4000007ran out of time placing: timed out during place candle jar99033.0 spolicy4000008ran out of time placing: timed out during place candle jar99033.0 spolicy4000011ran out of time placing: timed out during place candle jar99033.0 spolicy4000014ran out of time placing: timed out during place candle jar99033.0 spolicy4000019ran out of time placing: timed out during place candle jar99033.0 spolicy4000021ran out of time placing: timed out during place candle jar99033.0 spolicy4000024ran out of time placing: timed out during place candle jar99033.0 spolicy4000025ran out of time picking: timed out during pick candle jar99033.0 spolicy4000027ran out of time placing: timed out during place candle jar99033.0 spolicy4000031ran out of time placing: timed out during place candle jar99033.0 spolicy4000032ran out of time placing: timed out during place candle jar99033.0 spolicy4000033ran out of time placing: timed out during place candle jar99033.0 spolicy4000035ran out of time picking: timed out during pick candle jar99033.0 spolicy4000037ran out of time placing: timed out during place candle jar99033.0 spolicy4000039ran out of time placing: timed out during place candle jar99033.0 spolicy4000042ran out of time placing: timed out during place candle jar99033.0 spolicy4000043ran out of time picking: timed out during pick candle jar99033.0 s29 more failed episodes are in the CSV.Why episodes failed · test (held out) (48 of 100)ran out of time placing36ran out of time picking1236× timed out during place candle jar12× timed out during pick candle jarTime to success: median 20.3 s, slowest 26.0 s. Failed seeds: 4000001, 4000003, 4000005, 4000007, 4000008, 4000011, 4000014, 4000019, 4000021, 4000024, 4000025, 4000027, 4000031, 4000032, 4000033, 4000035, 4000037, 4000039, 4000042, 4000043, 4000047, 4000050, 4000051, 4000054, 4000058, 4000060, 4000061, 4000062, 4000067, 4000068, 4000073, 4000074, 4000076, 4000079, 4000080, 4000081, 4000082, 4000083, 4000085, 4000086, 4000087, 4000089, 4000090, 4000091, 4000093, 4000094, 4000095, 4000096.Every episode (CSV)Show log (23 lines)\"\u001b[39m\nTimeout: 20000ms\n\nCall log:\n\u001b[2m  - and the robot-ready verdict on the lower bound locator('#step-eval') with timeout 20000ms\u001b[22m\n\u001b[2m  - waiting for locator('#step-eval')\u001b[22m\n\u001b[2m    3 × locator resolved to <section id=\"step-eval\" data-status=\"done\" data-testid=\"step-eval\" data-job=\"job_d224fe9a\" aria-labelledby=\"eval-title\" class=\"flex scroll-mt-vesper-6 flex-col gap-vesper-4 rounded-vesper-2 border p-vesper-4 bg-vesper-background-primary border-vesper-border-secondary\">…</section>\u001b[22m\n\u001b[2m      - unexpected value \"0505 EvaluateDoneCPURe-runRun the policy on test episodes, in distribution and held out, with 95% intervals.$tt tacit eval tr_0b62a218 --skill sk_2a442d96 --split test-id,test-ood --episodes 100 --baseline scriptedEvaluate settingsPolicy to evaluatetr_0b62a218EpisodesBaselinescriptedtest_ood 52/100 = 52% (95% CI 42.3-61.5)\"\u001b[22m\n\u001b[2m    40 × locator resolved to <section id=\"step-eval\" data-status=\"done\" data-testid=\"step-eval\" data-job=\"job_d224fe9a\" aria-labelledby=\"eval-title\" class=\"flex scroll-mt-vesper-6 flex-col gap-vesper-4 rounded-vesper-2 border p-vesper-4 bg-vesper-background-primary border-vesper-border-secondary\">…</section>\u001b[22m\n\u001b[2m       - unexpected value \"0505 EvaluateDonein 46.0sCPURe-runRun the policy on test episodes, in distribution and held out, with 95% intervals.$tt tacit eval tr_0b62a218 --skill sk_2a442d96 --split test-id,test-ood --episodes 100 --baseline scriptedEvaluate settingsPolicy to evaluatetr_0b62a218EpisodesBaselinescriptedLast run$tt tacit eval tr_0b62a218 --skill sk_2a442d96 --split test-ood --episodes 100 --baseline scriptedWhat the results below came from.✓Evaluate in simulation  test_ood 52/100 = 52% (95% CI 42.3-61.5) · MuJoCo · Tacit-BC on CPU done45.8stest_ood 52/100 = 52% (95% CI 42.3-61.5)SplitPolicy tr_0b62a218Baseline (scripted)Difference (paired)McNemar ptest (held out)52/100 = 52%95% CI 42.3-61.599/100 = 99%95% CI 94.6-99.8−47.0 pts-56.7 to -36.50.000Every episode (one cell per seed)SucceededFailedPolicy tr_0b62a21852/100Baseline scripted99/100ArmSeedWhyStepsTimepolicy4000001ran out of time placing: timed out during place candle jar99033.0 spolicy4000003ran out of time picking: timed out during pick candle jar99033.0 spolicy4000005ran out of time picking: timed out during pick candle jar99033.0 spolicy4000007ran out of time placing: timed out during place candle jar99033.0 spolicy4000008ran out of time placing: timed out during place candle jar99033.0 spolicy4000011ran out of time placing: timed out during place candle jar99033.0 spolicy4000014ran out of time placing: timed out during place candle jar99033.0 spolicy4000019ran out of time placing: timed out during place candle jar99033.0 spolicy4000021ran out of time placing: timed out during place candle jar99033.0 spolicy4000024ran out of time placing: timed out during place candle jar99033.0 spolicy4000025ran out of time picking: timed out during pick candle jar99033.0 spolicy4000027ran out of time placing: timed out during place candle jar99033.0 spolicy4000031ran out of time placing: timed out during place candle jar99033.0 spolicy4000032ran out of time placing: timed out during place candle jar99033.0 spolicy4000033ran out of time placing: timed out during place candle jar99033.0 spolicy4000035ran out of time picking: timed out during pick candle jar99033.0 spolicy4000037ran out of time placing: timed out during place candle jar99033.0 spolicy4000039ran out of time placing: timed out during place candle jar99033.0 spolicy4000042ran out of time placing: timed out during place candle jar99033.0 spolicy4000043ran out of time picking: timed out during pick candle jar99033.0 s29 more failed episodes are in the CSV.Why episodes failed · test (held out) (48 of 100)ran out of time placing36ran out of time picking1236× timed out during place candle jar12× timed out during pick candle jarTime to success: median 20.3 s, slowest 26.0 s. Failed seeds: 4000001, 4000003, 4000005, 4000007, 4000008, 4000011, 4000014, 4000019, 4000021, 4000024, 4000025, 4000027, 4000031, 4000032, 4000033, 4000035, 4000037, 4000039, 4000042, 4000043, 4000047, 4000050, 4000051, 4000054, 4000058, 4000060, 4000061, 4000062, 4000067, 4000068, 4000073, 4000074, 4000076, 4000079, 4000080, 4000081, 4000082, 4000083, 4000085, 4000086, 4000087, 4000089, 4000090, 4000091, 4000093, 4000094, 4000095, 4000096.Every episode (CSV)Show log (23 lines)\"\u001b[22m\n\n    at /home/jashan/tacit-wt/v2-qa/web/e2e/v2/pipeline.qa.ts:264:75",
+                    "location": {
+                      "file": "/home/jashan/tacit-wt/v2-qa/web/e2e/v2/pipeline.qa.ts",
+                      "column": 75,
+                      "line": 264
+                    },
+                    "snippet": "  262 |   await expect.soft(ev, 'the evaluation shows k/n').toContainText(/\\d+\\s*\\/\\s*\\d+/)\n  263 |   await expect.soft(ev, 'and its 95% interval').toContainText(/95%|CI|interval/i)\n> 264 |   await expect.soft(ev, 'and the robot-ready verdict on the lower bound').toContainText(/robot-ready|lower bound/i)\n      |                                                                           ^\n  265 |   await expect.soft(page.locator('#step-train svg, #step-train canvas').first(), 'a training chart').toBeVisible()\n  266 |   const charts = await page.locator('#step-train svg, #step-eval svg').evaluateAll((els) =>\n  267 |     els.map((e) => ({ label: e.getAttribute('aria-label') ?? e.querySelector('title')?.textContent ?? '', role: e.getAttribute('role') })),"
+                  },
+                  "errors": [
+                    {
+                      "location": {
+                        "file": "/home/jashan/tacit-wt/v2-qa/web/e2e/v2/pipeline.qa.ts",
+                        "column": 75,
+                        "line": 264
+                      },
+                      "message": "Error: and the robot-ready verdict on the lower bound\n\n\u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoContainText\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed\n\nLocator: locator('#step-eval')\nExpected pattern: \u001b[32m/robot-ready|lower bound/i\u001b[39m\nReceived string:  \u001b[31m\"0505 EvaluateDonein 46.0sCPURe-runRun the policy on test episodes, in distribution and held out, with 95% intervals.$tt tacit eval tr_0b62a218 --skill sk_2a442d96 --split test-id,test-ood --episodes 100 --baseline scriptedEvaluate settingsPolicy to evaluatetr_0b62a218EpisodesBaselinescriptedLast run$tt tacit eval tr_0b62a218 --skill sk_2a442d96 --split test-ood --episodes 100 --baseline scriptedWhat the results below came from.✓Evaluate in simulation  test_ood 52/100 = 52% (95% CI 42.3-61.5) · MuJoCo · Tacit-BC on CPU done45.8stest_ood 52/100 = 52% (95% CI 42.3-61.5)SplitPolicy tr_0b62a218Baseline (scripted)Difference (paired)McNemar ptest (held out)52/100 = 52%95% CI 42.3-61.599/100 = 99%95% CI 94.6-99.8−47.0 pts-56.7 to -36.50.000Every episode (one cell per seed)SucceededFailedPolicy tr_0b62a21852/100Baseline scripted99/100ArmSeedWhyStepsTimepolicy4000001ran out of time placing: timed out during place candle jar99033.0 spolicy4000003ran out of time picking: timed out during pick candle jar99033.0 spolicy4000005ran out of time picking: timed out during pick candle jar99033.0 spolicy4000007ran out of time placing: timed out during place candle jar99033.0 spolicy4000008ran out of time placing: timed out during place candle jar99033.0 spolicy4000011ran out of time placing: timed out during place candle jar99033.0 spolicy4000014ran out of time placing: timed out during place candle jar99033.0 spolicy4000019ran out of time placing: timed out during place candle jar99033.0 spolicy4000021ran out of time placing: timed out during place candle jar99033.0 spolicy4000024ran out of time placing: timed out during place candle jar99033.0 spolicy4000025ran out of time picking: timed out during pick candle jar99033.0 spolicy4000027ran out of time placing: timed out during place candle jar99033.0 spolicy4000031ran out of time placing: timed out during place candle jar99033.0 spolicy4000032ran out of time placing: timed out during place candle jar99033.0 spolicy4000033ran out of time placing: timed out during place candle jar99033.0 spolicy4000035ran out of time picking: timed out during pick candle jar99033.0 spolicy4000037ran out of time placing: timed out during place candle jar99033.0 spolicy4000039ran out of time placing: timed out during place candle jar99033.0 spolicy4000042ran out of time placing: timed out during place candle jar99033.0 spolicy4000043ran out of time picking: timed out during pick candle jar99033.0 s29 more failed episodes are in the CSV.Why episodes failed · test (held out) (48 of 100)ran out of time placing36ran out of time picking1236× timed out during place candle jar12× timed out during pick candle jarTime to success: median 20.3 s, slowest 26.0 s. Failed seeds: 4000001, 4000003, 4000005, 4000007, 4000008, 4000011, 4000014, 4000019, 4000021, 4000024, 4000025, 4000027, 4000031, 4000032, 4000033, 4000035, 4000037, 4000039, 4000042, 4000043, 4000047, 4000050, 4000051, 4000054, 4000058, 4000060, 4000061, 4000062, 4000067, 4000068, 4000073, 4000074, 4000076, 4000079, 4000080, 4000081, 4000082, 4000083, 4000085, 4000086, 4000087, 4000089, 4000090, 4000091, 4000093, 4000094, 4000095, 4000096.Every episode (CSV)Show log (23 lines)\"\u001b[39m\nTimeout: 20000ms\n\nCall log:\n\u001b[2m  - and the robot-ready verdict on the lower bound locator('#step-eval') with timeout 20000ms\u001b[22m\n\u001b[2m  - waiting for locator('#step-eval')\u001b[22m\n\u001b[2m    3 × locator resolved to <section id=\"step-eval\" data-status=\"done\" data-testid=\"step-eval\" data-job=\"job_d224fe9a\" aria-labelledby=\"eval-title\" class=\"flex scroll-mt-vesper-6 flex-col gap-vesper-4 rounded-vesper-2 border p-vesper-4 bg-vesper-background-primary border-vesper-border-secondary\">…</section>\u001b[22m\n\u001b[2m      - unexpected value \"0505 EvaluateDoneCPURe-runRun the policy on test episodes, in distribution and held out, with 95% intervals.$tt tacit eval tr_0b62a218 --skill sk_2a442d96 --split test-id,test-ood --episodes 100 --baseline scriptedEvaluate settingsPolicy to evaluatetr_0b62a218EpisodesBaselinescriptedtest_ood 52/100 = 52% (95% CI 42.3-61.5)\"\u001b[22m\n\u001b[2m    40 × locator resolved to <section id=\"step-eval\" data-status=\"done\" data-testid=\"step-eval\" data-job=\"job_d224fe9a\" aria-labelledby=\"eval-title\" class=\"flex scroll-mt-vesper-6 flex-col gap-vesper-4 rounded-vesper-2 border p-vesper-4 bg-vesper-background-primary border-vesper-border-secondary\">…</section>\u001b[22m\n\u001b[2m       - unexpected value \"0505 EvaluateDonein 46.0sCPURe-runRun the policy on test episodes, in distribution and held out, with 95% intervals.$tt tacit eval tr_0b62a218 --skill sk_2a442d96 --split test-id,test-ood --episodes 100 --baseline scriptedEvaluate settingsPolicy to evaluatetr_0b62a218EpisodesBaselinescriptedLast run$tt tacit eval tr_0b62a218 --skill sk_2a442d96 --split test-ood --episodes 100 --baseline scriptedWhat the results below came from.✓Evaluate in simulation  test_ood 52/100 = 52% (95% CI 42.3-61.5) · MuJoCo · Tacit-BC on CPU done45.8stest_ood 52/100 = 52% (95% CI 42.3-61.5)SplitPolicy tr_0b62a218Baseline (scripted)Difference (paired)McNemar ptest (held out)52/100 = 52%95% CI 42.3-61.599/100 = 99%95% CI 94.6-99.8−47.0 pts-56.7 to -36.50.000Every episode (one cell per seed)SucceededFailedPolicy tr_0b62a21852/100Baseline scripted99/100ArmSeedWhyStepsTimepolicy4000001ran out of time placing: timed out during place candle jar99033.0 spolicy4000003ran out of time picking: timed out during pick candle jar99033.0 spolicy4000005ran out of time picking: timed out during pick candle jar99033.0 spolicy4000007ran out of time placing: timed out during place candle jar99033.0 spolicy4000008ran out of time placing: timed out during place candle jar99033.0 spolicy4000011ran out of time placing: timed out during place candle jar99033.0 spolicy4000014ran out of time placing: timed out during place candle jar99033.0 spolicy4000019ran out of time placing: timed out during place candle jar99033.0 spolicy4000021ran out of time placing: timed out during place candle jar99033.0 spolicy4000024ran out of time placing: timed out during place candle jar99033.0 spolicy4000025ran out of time picking: timed out during pick candle jar99033.0 spolicy4000027ran out of time placing: timed out during place candle jar99033.0 spolicy4000031ran out of time placing: timed out during place candle jar99033.0 spolicy4000032ran out of time placing: timed out during place candle jar99033.0 spolicy4000033ran out of time placing: timed out during place candle jar99033.0 spolicy4000035ran out of time picking: timed out during pick candle jar99033.0 spolicy4000037ran out of time placing: timed out during place candle jar99033.0 spolicy4000039ran out of time placing: timed out during place candle jar99033.0 spolicy4000042ran out of time placing: timed out during place candle jar99033.0 spolicy4000043ran out of time picking: timed out during pick candle jar99033.0 s29 more failed episodes are in the CSV.Why episodes failed · test (held out) (48 of 100)ran out of time placing36ran out of time picking1236× timed out during place candle jar12× timed out during pick candle jarTime to success: median 20.3 s, slowest 26.0 s. Failed seeds: 4000001, 4000003, 4000005, 4000007, 4000008, 4000011, 4000014, 4000019, 4000021, 4000024, 4000025, 4000027, 4000031, 4000032, 4000033, 4000035, 4000037, 4000039, 4000042, 4000043, 4000047, 4000050, 4000051, 4000054, 4000058, 4000060, 4000061, 4000062, 4000067, 4000068, 4000073, 4000074, 4000076, 4000079, 4000080, 4000081, 4000082, 4000083, 4000085, 4000086, 4000087, 4000089, 4000090, 4000091, 4000093, 4000094, 4000095, 4000096.Every episode (CSV)Show log (23 lines)\"\u001b[22m\n\n\n  262 |   await expect.soft(ev, 'the evaluation shows k/n').toContainText(/\\d+\\s*\\/\\s*\\d+/)\n  263 |   await expect.soft(ev, 'and its 95% interval').toContainText(/95%|CI|interval/i)\n> 264 |   await expect.soft(ev, 'and the robot-ready verdict on the lower bound').toContainText(/robot-ready|lower bound/i)\n      |                                                                           ^\n  265 |   await expect.soft(page.locator('#step-train svg, #step-train canvas').first(), 'a training chart').toBeVisible()\n  266 |   const charts = await page.locator('#step-train svg, #step-eval svg').evaluateAll((els) =>\n  267 |     els.map((e) => ({ label: e.getAttribute('aria-label') ?? e.querySelector('title')?.textContent ?? '', role: e.getAttribute('role') })),\n    at /home/jashan/tacit-wt/v2-qa/web/e2e/v2/pipeline.qa.ts:264:75"
+                    }
+                  ],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-30T23:06:09.705Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "screenshot",
+                      "contentType": "image/png",
+                      "path": "/home/jashan/tacit/.orchestration/v2/evidence/qa/pw/release-3bdf2bc-real/test-results/pipeline.qa.ts-robot-resul-d2d76-tervals-§10-10-DECISIONS-7--light/test-failed-1.png"
+                    },
+                    {
+                      "name": "error-context",
+                      "contentType": "text/markdown",
+                      "path": "/home/jashan/tacit/.orchestration/v2/evidence/qa/pw/release-3bdf2bc-real/test-results/pipeline.qa.ts-robot-resul-d2d76-tervals-§10-10-DECISIONS-7--light/error-context.md"
+                    },
+                    {
+                      "name": "trace",
+                      "contentType": "application/zip",
+                      "path": "/home/jashan/tacit/.orchestration/v2/evidence/qa/pw/release-3bdf2bc-real/test-results/pipeline.qa.ts-robot-resul-d2d76-tervals-§10-10-DECISIONS-7--light/trace.zip"
+                    }
+                  ],
+                  "errorLocation": {
+                    "file": "/home/jashan/tacit-wt/v2-qa/web/e2e/v2/pipeline.qa.ts",
+                    "column": 75,
+                    "line": 264
+                  }
+                }
+              ],
+              "status": "unexpected"
+            }
+          ],
+          "id": "9a540b4dc01036b87246-172d71fafdb2ba272a4d",
+          "file": "pipeline.qa.ts",
+          "line": 247,
+          "column": 1
+        },
+        {
+          "title": "every step panel shows its exact command, and on the real stack it is the API command",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 180000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "dark",
+              "projectName": "dark",
+              "results": [
+                {
+                  "workerIndex": 3,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 3774,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-30T23:07:10.740Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "9a540b4dc01036b87246-3d6b7cda43ea82258535",
+          "file": "pipeline.qa.ts",
+          "line": 21,
+          "column": 1
+        },
+        {
+          "title": "step states read in words, not colour alone, and a waiting step says what it needs",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 180000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "dark",
+              "projectName": "dark",
+              "results": [
+                {
+                  "workerIndex": 3,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 1912,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-30T23:07:14.518Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "9a540b4dc01036b87246-52bbd3c7630190667840",
+          "file": "pipeline.qa.ts",
+          "line": 65,
+          "column": 1
+        },
+        {
+          "title": "copy works on localhost (secure context)",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 180000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "dark",
+              "projectName": "dark",
+              "results": [
+                {
+                  "workerIndex": 3,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 2082,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-30T23:07:16.434Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "9a540b4dc01036b87246-0c515dfd22cdd6112d8b",
+          "file": "pipeline.qa.ts",
+          "line": 87,
+          "column": 1
+        },
+        {
+          "title": "copy works over plain HTTP (no navigator.clipboard): the textarea fallback",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 180000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "dark",
+              "projectName": "dark",
+              "results": [
+                {
+                  "workerIndex": 3,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 1925,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-30T23:07:18.520Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "9a540b4dc01036b87246-6ff8324e36e001f050ec",
+          "file": "pipeline.qa.ts",
+          "line": 96,
+          "column": 1
+        },
+        {
+          "title": "copy on the real LAN address (QA_LAN_URL)",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 180000,
+              "annotations": [
+                {
+                  "type": "skip",
+                  "description": "set QA_LAN_URL=http://<box-ip>:8710 (with TACIT_ALLOWED_HOSTS) to run this on a real insecure origin",
+                  "location": {
+                    "file": "/home/jashan/tacit-wt/v2-qa/web/e2e/v2/pipeline.qa.ts",
+                    "line": 119,
+                    "column": 8
+                  }
+                }
+              ],
+              "expectedStatus": "skipped",
+              "projectId": "dark",
+              "projectName": "dark",
+              "results": [
+                {
+                  "workerIndex": 3,
+                  "parallelIndex": 1,
+                  "status": "skipped",
+                  "duration": 33,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-30T23:07:20.449Z",
+                  "annotations": [
+                    {
+                      "type": "skip",
+                      "description": "set QA_LAN_URL=http://<box-ip>:8710 (with TACIT_ALLOWED_HOSTS) to run this on a real insecure origin",
+                      "location": {
+                        "file": "/home/jashan/tacit-wt/v2-qa/web/e2e/v2/pipeline.qa.ts",
+                        "line": 119,
+                        "column": 8
+                      }
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "skipped"
+            }
+          ],
+          "id": "9a540b4dc01036b87246-6dd80e9b3c760dc769bc",
+          "file": "pipeline.qa.ts",
+          "line": 117,
+          "column": 1
+        },
+        {
+          "title": "Run streams the live log into the panel, and the panel shows the job the API ran",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 900000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "dark",
+              "projectName": "dark",
+              "results": [
+                {
+                  "workerIndex": 3,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 8630,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-30T23:07:20.486Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "9a540b4dc01036b87246-fe2d92c7200dc04b0ac9",
+          "file": "pipeline.qa.ts",
+          "line": 139,
+          "column": 1
+        },
+        {
+          "title": "a failed step shows the failure card: cause, evidence, consequence, Retry",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 180000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "dark",
+              "projectName": "dark",
+              "results": [
+                {
+                  "workerIndex": 3,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 1290,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-30T23:07:29.120Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "9a540b4dc01036b87246-843a1f765086e4f8c3a6",
+          "file": "pipeline.qa.ts",
+          "line": 174,
+          "column": 1
+        },
+        {
+          "title": "a live failure (fault instance) is announced as an alert, then is plain content after a reload",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 180000,
+              "annotations": [
+                {
+                  "type": "skip",
+                  "description": "set QA_FAULT_URL to a QA app started with TACIT_FAULT=process (DECISIONS 17)",
+                  "location": {
+                    "file": "/home/jashan/tacit-wt/v2-qa/web/e2e/v2/pipeline.qa.ts",
+                    "line": 208,
+                    "column": 8
+                  }
+                }
+              ],
+              "expectedStatus": "skipped",
+              "projectId": "dark",
+              "projectName": "dark",
+              "results": [
+                {
+                  "workerIndex": 3,
+                  "parallelIndex": 1,
+                  "status": "skipped",
+                  "duration": 34,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-30T23:07:30.416Z",
+                  "annotations": [
+                    {
+                      "type": "skip",
+                      "description": "set QA_FAULT_URL to a QA app started with TACIT_FAULT=process (DECISIONS 17)",
+                      "location": {
+                        "file": "/home/jashan/tacit-wt/v2-qa/web/e2e/v2/pipeline.qa.ts",
+                        "line": 208,
+                        "column": 8
+                      }
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "skipped"
+            }
+          ],
+          "id": "9a540b4dc01036b87246-536263924657ab1d1d60",
+          "file": "pipeline.qa.ts",
+          "line": 206,
+          "column": 1
+        },
+        {
+          "title": "robot results: training curve, simulated validation and evaluation with intervals (§10.10, DECISIONS 7)",
+          "ok": false,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 180000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "dark",
+              "projectName": "dark",
+              "results": [
+                {
+                  "workerIndex": 3,
+                  "parallelIndex": 1,
+                  "status": "failed",
+                  "duration": 22584,
+                  "error": {
+                    "message": "Error: and the robot-ready verdict on the lower bound\n\n\u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoContainText\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed\n\nLocator: locator('#step-eval')\nExpected pattern: \u001b[32m/robot-ready|lower bound/i\u001b[39m\nReceived string:  \u001b[31m\"0505 EvaluateDonein 46.0sCPURe-runRun the policy on test episodes, in distribution and held out, with 95% intervals.$tt tacit eval tr_0b62a218 --skill sk_2a442d96 --split test-id,test-ood --episodes 100 --baseline scriptedEvaluate settingsPolicy to evaluatetr_0b62a218EpisodesBaselinescriptedLast run$tt tacit eval tr_0b62a218 --skill sk_2a442d96 --split test-ood --episodes 100 --baseline scriptedWhat the results below came from.✓Evaluate in simulation  test_ood 52/100 = 52% (95% CI 42.3-61.5) · MuJoCo · Tacit-BC on CPU done45.8stest_ood 52/100 = 52% (95% CI 42.3-61.5)SplitPolicy tr_0b62a218Baseline (scripted)Difference (paired)McNemar ptest (held out)52/100 = 52%95% CI 42.3-61.599/100 = 99%95% CI 94.6-99.8−47.0 pts-56.7 to -36.50.000Every episode (one cell per seed)SucceededFailedPolicy tr_0b62a21852/100Baseline scripted99/100ArmSeedWhyStepsTimepolicy4000001ran out of time placing: timed out during place candle jar99033.0 spolicy4000003ran out of time picking: timed out during pick candle jar99033.0 spolicy4000005ran out of time picking: timed out during pick candle jar99033.0 spolicy4000007ran out of time placing: timed out during place candle jar99033.0 spolicy4000008ran out of time placing: timed out during place candle jar99033.0 spolicy4000011ran out of time placing: timed out during place candle jar99033.0 spolicy4000014ran out of time placing: timed out during place candle jar99033.0 spolicy4000019ran out of time placing: timed out during place candle jar99033.0 spolicy4000021ran out of time placing: timed out during place candle jar99033.0 spolicy4000024ran out of time placing: timed out during place candle jar99033.0 spolicy4000025ran out of time picking: timed out during pick candle jar99033.0 spolicy4000027ran out of time placing: timed out during place candle jar99033.0 spolicy4000031ran out of time placing: timed out during place candle jar99033.0 spolicy4000032ran out of time placing: timed out during place candle jar99033.0 spolicy4000033ran out of time placing: timed out during place candle jar99033.0 spolicy4000035ran out of time picking: timed out during pick candle jar99033.0 spolicy4000037ran out of time placing: timed out during place candle jar99033.0 spolicy4000039ran out of time placing: timed out during place candle jar99033.0 spolicy4000042ran out of time placing: timed out during place candle jar99033.0 spolicy4000043ran out of time picking: timed out during pick candle jar99033.0 s29 more failed episodes are in the CSV.Why episodes failed · test (held out) (48 of 100)ran out of time placing36ran out of time picking1236× timed out during place candle jar12× timed out during pick candle jarTime to success: median 20.3 s, slowest 26.0 s. Failed seeds: 4000001, 4000003, 4000005, 4000007, 4000008, 4000011, 4000014, 4000019, 4000021, 4000024, 4000025, 4000027, 4000031, 4000032, 4000033, 4000035, 4000037, 4000039, 4000042, 4000043, 4000047, 4000050, 4000051, 4000054, 4000058, 4000060, 4000061, 4000062, 4000067, 4000068, 4000073, 4000074, 4000076, 4000079, 4000080, 4000081, 4000082, 4000083, 4000085, 4000086, 4000087, 4000089, 4000090, 4000091, 4000093, 4000094, 4000095, 4000096.Every episode (CSV)Show log (23 lines)\"\u001b[39m\nTimeout: 20000ms\n\nCall log:\n\u001b[2m  - and the robot-ready verdict on the lower bound locator('#step-eval') with timeout 20000ms\u001b[22m\n\u001b[2m  - waiting for locator('#step-eval')\u001b[22m\n\u001b[2m    43 × locator resolved to <section id=\"step-eval\" data-status=\"done\" data-testid=\"step-eval\" data-job=\"job_d224fe9a\" aria-labelledby=\"eval-title\" class=\"flex scroll-mt-vesper-6 flex-col gap-vesper-4 rounded-vesper-2 border p-vesper-4 bg-vesper-background-primary border-vesper-border-secondary\">…</section>\u001b[22m\n\u001b[2m       - unexpected value \"0505 EvaluateDonein 46.0sCPURe-runRun the policy on test episodes, in distribution and held out, with 95% intervals.$tt tacit eval tr_0b62a218 --skill sk_2a442d96 --split test-id,test-ood --episodes 100 --baseline scriptedEvaluate settingsPolicy to evaluatetr_0b62a218EpisodesBaselinescriptedLast run$tt tacit eval tr_0b62a218 --skill sk_2a442d96 --split test-ood --episodes 100 --baseline scriptedWhat the results below came from.✓Evaluate in simulation  test_ood 52/100 = 52% (95% CI 42.3-61.5) · MuJoCo · Tacit-BC on CPU done45.8stest_ood 52/100 = 52% (95% CI 42.3-61.5)SplitPolicy tr_0b62a218Baseline (scripted)Difference (paired)McNemar ptest (held out)52/100 = 52%95% CI 42.3-61.599/100 = 99%95% CI 94.6-99.8−47.0 pts-56.7 to -36.50.000Every episode (one cell per seed)SucceededFailedPolicy tr_0b62a21852/100Baseline scripted99/100ArmSeedWhyStepsTimepolicy4000001ran out of time placing: timed out during place candle jar99033.0 spolicy4000003ran out of time picking: timed out during pick candle jar99033.0 spolicy4000005ran out of time picking: timed out during pick candle jar99033.0 spolicy4000007ran out of time placing: timed out during place candle jar99033.0 spolicy4000008ran out of time placing: timed out during place candle jar99033.0 spolicy4000011ran out of time placing: timed out during place candle jar99033.0 spolicy4000014ran out of time placing: timed out during place candle jar99033.0 spolicy4000019ran out of time placing: timed out during place candle jar99033.0 spolicy4000021ran out of time placing: timed out during place candle jar99033.0 spolicy4000024ran out of time placing: timed out during place candle jar99033.0 spolicy4000025ran out of time picking: timed out during pick candle jar99033.0 spolicy4000027ran out of time placing: timed out during place candle jar99033.0 spolicy4000031ran out of time placing: timed out during place candle jar99033.0 spolicy4000032ran out of time placing: timed out during place candle jar99033.0 spolicy4000033ran out of time placing: timed out during place candle jar99033.0 spolicy4000035ran out of time picking: timed out during pick candle jar99033.0 spolicy4000037ran out of time placing: timed out during place candle jar99033.0 spolicy4000039ran out of time placing: timed out during place candle jar99033.0 spolicy4000042ran out of time placing: timed out during place candle jar99033.0 spolicy4000043ran out of time picking: timed out during pick candle jar99033.0 s29 more failed episodes are in the CSV.Why episodes failed · test (held out) (48 of 100)ran out of time placing36ran out of time picking1236× timed out during place candle jar12× timed out during pick candle jarTime to success: median 20.3 s, slowest 26.0 s. Failed seeds: 4000001, 4000003, 4000005, 4000007, 4000008, 4000011, 4000014, 4000019, 4000021, 4000024, 4000025, 4000027, 4000031, 4000032, 4000033, 4000035, 4000037, 4000039, 4000042, 4000043, 4000047, 4000050, 4000051, 4000054, 4000058, 4000060, 4000061, 4000062, 4000067, 4000068, 4000073, 4000074, 4000076, 4000079, 4000080, 4000081, 4000082, 4000083, 4000085, 4000086, 4000087, 4000089, 4000090, 4000091, 4000093, 4000094, 4000095, 4000096.Every episode (CSV)Show log (23 lines)\"\u001b[22m\n",
+                    "stack": "Error: and the robot-ready verdict on the lower bound\n\n\u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoContainText\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed\n\nLocator: locator('#step-eval')\nExpected pattern: \u001b[32m/robot-ready|lower bound/i\u001b[39m\nReceived string:  \u001b[31m\"0505 EvaluateDonein 46.0sCPURe-runRun the policy on test episodes, in distribution and held out, with 95% intervals.$tt tacit eval tr_0b62a218 --skill sk_2a442d96 --split test-id,test-ood --episodes 100 --baseline scriptedEvaluate settingsPolicy to evaluatetr_0b62a218EpisodesBaselinescriptedLast run$tt tacit eval tr_0b62a218 --skill sk_2a442d96 --split test-ood --episodes 100 --baseline scriptedWhat the results below came from.✓Evaluate in simulation  test_ood 52/100 = 52% (95% CI 42.3-61.5) · MuJoCo · Tacit-BC on CPU done45.8stest_ood 52/100 = 52% (95% CI 42.3-61.5)SplitPolicy tr_0b62a218Baseline (scripted)Difference (paired)McNemar ptest (held out)52/100 = 52%95% CI 42.3-61.599/100 = 99%95% CI 94.6-99.8−47.0 pts-56.7 to -36.50.000Every episode (one cell per seed)SucceededFailedPolicy tr_0b62a21852/100Baseline scripted99/100ArmSeedWhyStepsTimepolicy4000001ran out of time placing: timed out during place candle jar99033.0 spolicy4000003ran out of time picking: timed out during pick candle jar99033.0 spolicy4000005ran out of time picking: timed out during pick candle jar99033.0 spolicy4000007ran out of time placing: timed out during place candle jar99033.0 spolicy4000008ran out of time placing: timed out during place candle jar99033.0 spolicy4000011ran out of time placing: timed out during place candle jar99033.0 spolicy4000014ran out of time placing: timed out during place candle jar99033.0 spolicy4000019ran out of time placing: timed out during place candle jar99033.0 spolicy4000021ran out of time placing: timed out during place candle jar99033.0 spolicy4000024ran out of time placing: timed out during place candle jar99033.0 spolicy4000025ran out of time picking: timed out during pick candle jar99033.0 spolicy4000027ran out of time placing: timed out during place candle jar99033.0 spolicy4000031ran out of time placing: timed out during place candle jar99033.0 spolicy4000032ran out of time placing: timed out during place candle jar99033.0 spolicy4000033ran out of time placing: timed out during place candle jar99033.0 spolicy4000035ran out of time picking: timed out during pick candle jar99033.0 spolicy4000037ran out of time placing: timed out during place candle jar99033.0 spolicy4000039ran out of time placing: timed out during place candle jar99033.0 spolicy4000042ran out of time placing: timed out during place candle jar99033.0 spolicy4000043ran out of time picking: timed out during pick candle jar99033.0 s29 more failed episodes are in the CSV.Why episodes failed · test (held out) (48 of 100)ran out of time placing36ran out of time picking1236× timed out during place candle jar12× timed out during pick candle jarTime to success: median 20.3 s, slowest 26.0 s. Failed seeds: 4000001, 4000003, 4000005, 4000007, 4000008, 4000011, 4000014, 4000019, 4000021, 4000024, 4000025, 4000027, 4000031, 4000032, 4000033, 4000035, 4000037, 4000039, 4000042, 4000043, 4000047, 4000050, 4000051, 4000054, 4000058, 4000060, 4000061, 4000062, 4000067, 4000068, 4000073, 4000074, 4000076, 4000079, 4000080, 4000081, 4000082, 4000083, 4000085, 4000086, 4000087, 4000089, 4000090, 4000091, 4000093, 4000094, 4000095, 4000096.Every episode (CSV)Show log (23 lines)\"\u001b[39m\nTimeout: 20000ms\n\nCall log:\n\u001b[2m  - and the robot-ready verdict on the lower bound locator('#step-eval') with timeout 20000ms\u001b[22m\n\u001b[2m  - waiting for locator('#step-eval')\u001b[22m\n\u001b[2m    43 × locator resolved to <section id=\"step-eval\" data-status=\"done\" data-testid=\"step-eval\" data-job=\"job_d224fe9a\" aria-labelledby=\"eval-title\" class=\"flex scroll-mt-vesper-6 flex-col gap-vesper-4 rounded-vesper-2 border p-vesper-4 bg-vesper-background-primary border-vesper-border-secondary\">…</section>\u001b[22m\n\u001b[2m       - unexpected value \"0505 EvaluateDonein 46.0sCPURe-runRun the policy on test episodes, in distribution and held out, with 95% intervals.$tt tacit eval tr_0b62a218 --skill sk_2a442d96 --split test-id,test-ood --episodes 100 --baseline scriptedEvaluate settingsPolicy to evaluatetr_0b62a218EpisodesBaselinescriptedLast run$tt tacit eval tr_0b62a218 --skill sk_2a442d96 --split test-ood --episodes 100 --baseline scriptedWhat the results below came from.✓Evaluate in simulation  test_ood 52/100 = 52% (95% CI 42.3-61.5) · MuJoCo · Tacit-BC on CPU done45.8stest_ood 52/100 = 52% (95% CI 42.3-61.5)SplitPolicy tr_0b62a218Baseline (scripted)Difference (paired)McNemar ptest (held out)52/100 = 52%95% CI 42.3-61.599/100 = 99%95% CI 94.6-99.8−47.0 pts-56.7 to -36.50.000Every episode (one cell per seed)SucceededFailedPolicy tr_0b62a21852/100Baseline scripted99/100ArmSeedWhyStepsTimepolicy4000001ran out of time placing: timed out during place candle jar99033.0 spolicy4000003ran out of time picking: timed out during pick candle jar99033.0 spolicy4000005ran out of time picking: timed out during pick candle jar99033.0 spolicy4000007ran out of time placing: timed out during place candle jar99033.0 spolicy4000008ran out of time placing: timed out during place candle jar99033.0 spolicy4000011ran out of time placing: timed out during place candle jar99033.0 spolicy4000014ran out of time placing: timed out during place candle jar99033.0 spolicy4000019ran out of time placing: timed out during place candle jar99033.0 spolicy4000021ran out of time placing: timed out during place candle jar99033.0 spolicy4000024ran out of time placing: timed out during place candle jar99033.0 spolicy4000025ran out of time picking: timed out during pick candle jar99033.0 spolicy4000027ran out of time placing: timed out during place candle jar99033.0 spolicy4000031ran out of time placing: timed out during place candle jar99033.0 spolicy4000032ran out of time placing: timed out during place candle jar99033.0 spolicy4000033ran out of time placing: timed out during place candle jar99033.0 spolicy4000035ran out of time picking: timed out during pick candle jar99033.0 spolicy4000037ran out of time placing: timed out during place candle jar99033.0 spolicy4000039ran out of time placing: timed out during place candle jar99033.0 spolicy4000042ran out of time placing: timed out during place candle jar99033.0 spolicy4000043ran out of time picking: timed out during pick candle jar99033.0 s29 more failed episodes are in the CSV.Why episodes failed · test (held out) (48 of 100)ran out of time placing36ran out of time picking1236× timed out during place candle jar12× timed out during pick candle jarTime to success: median 20.3 s, slowest 26.0 s. Failed seeds: 4000001, 4000003, 4000005, 4000007, 4000008, 4000011, 4000014, 4000019, 4000021, 4000024, 4000025, 4000027, 4000031, 4000032, 4000033, 4000035, 4000037, 4000039, 4000042, 4000043, 4000047, 4000050, 4000051, 4000054, 4000058, 4000060, 4000061, 4000062, 4000067, 4000068, 4000073, 4000074, 4000076, 4000079, 4000080, 4000081, 4000082, 4000083, 4000085, 4000086, 4000087, 4000089, 4000090, 4000091, 4000093, 4000094, 4000095, 4000096.Every episode (CSV)Show log (23 lines)\"\u001b[22m\n\n    at /home/jashan/tacit-wt/v2-qa/web/e2e/v2/pipeline.qa.ts:264:75",
+                    "location": {
+                      "file": "/home/jashan/tacit-wt/v2-qa/web/e2e/v2/pipeline.qa.ts",
+                      "column": 75,
+                      "line": 264
+                    },
+                    "snippet": "  262 |   await expect.soft(ev, 'the evaluation shows k/n').toContainText(/\\d+\\s*\\/\\s*\\d+/)\n  263 |   await expect.soft(ev, 'and its 95% interval').toContainText(/95%|CI|interval/i)\n> 264 |   await expect.soft(ev, 'and the robot-ready verdict on the lower bound').toContainText(/robot-ready|lower bound/i)\n      |                                                                           ^\n  265 |   await expect.soft(page.locator('#step-train svg, #step-train canvas').first(), 'a training chart').toBeVisible()\n  266 |   const charts = await page.locator('#step-train svg, #step-eval svg').evaluateAll((els) =>\n  267 |     els.map((e) => ({ label: e.getAttribute('aria-label') ?? e.querySelector('title')?.textContent ?? '', role: e.getAttribute('role') })),"
+                  },
+                  "errors": [
+                    {
+                      "location": {
+                        "file": "/home/jashan/tacit-wt/v2-qa/web/e2e/v2/pipeline.qa.ts",
+                        "column": 75,
+                        "line": 264
+                      },
+                      "message": "Error: and the robot-ready verdict on the lower bound\n\n\u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoContainText\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed\n\nLocator: locator('#step-eval')\nExpected pattern: \u001b[32m/robot-ready|lower bound/i\u001b[39m\nReceived string:  \u001b[31m\"0505 EvaluateDonein 46.0sCPURe-runRun the policy on test episodes, in distribution and held out, with 95% intervals.$tt tacit eval tr_0b62a218 --skill sk_2a442d96 --split test-id,test-ood --episodes 100 --baseline scriptedEvaluate settingsPolicy to evaluatetr_0b62a218EpisodesBaselinescriptedLast run$tt tacit eval tr_0b62a218 --skill sk_2a442d96 --split test-ood --episodes 100 --baseline scriptedWhat the results below came from.✓Evaluate in simulation  test_ood 52/100 = 52% (95% CI 42.3-61.5) · MuJoCo · Tacit-BC on CPU done45.8stest_ood 52/100 = 52% (95% CI 42.3-61.5)SplitPolicy tr_0b62a218Baseline (scripted)Difference (paired)McNemar ptest (held out)52/100 = 52%95% CI 42.3-61.599/100 = 99%95% CI 94.6-99.8−47.0 pts-56.7 to -36.50.000Every episode (one cell per seed)SucceededFailedPolicy tr_0b62a21852/100Baseline scripted99/100ArmSeedWhyStepsTimepolicy4000001ran out of time placing: timed out during place candle jar99033.0 spolicy4000003ran out of time picking: timed out during pick candle jar99033.0 spolicy4000005ran out of time picking: timed out during pick candle jar99033.0 spolicy4000007ran out of time placing: timed out during place candle jar99033.0 spolicy4000008ran out of time placing: timed out during place candle jar99033.0 spolicy4000011ran out of time placing: timed out during place candle jar99033.0 spolicy4000014ran out of time placing: timed out during place candle jar99033.0 spolicy4000019ran out of time placing: timed out during place candle jar99033.0 spolicy4000021ran out of time placing: timed out during place candle jar99033.0 spolicy4000024ran out of time placing: timed out during place candle jar99033.0 spolicy4000025ran out of time picking: timed out during pick candle jar99033.0 spolicy4000027ran out of time placing: timed out during place candle jar99033.0 spolicy4000031ran out of time placing: timed out during place candle jar99033.0 spolicy4000032ran out of time placing: timed out during place candle jar99033.0 spolicy4000033ran out of time placing: timed out during place candle jar99033.0 spolicy4000035ran out of time picking: timed out during pick candle jar99033.0 spolicy4000037ran out of time placing: timed out during place candle jar99033.0 spolicy4000039ran out of time placing: timed out during place candle jar99033.0 spolicy4000042ran out of time placing: timed out during place candle jar99033.0 spolicy4000043ran out of time picking: timed out during pick candle jar99033.0 s29 more failed episodes are in the CSV.Why episodes failed · test (held out) (48 of 100)ran out of time placing36ran out of time picking1236× timed out during place candle jar12× timed out during pick candle jarTime to success: median 20.3 s, slowest 26.0 s. Failed seeds: 4000001, 4000003, 4000005, 4000007, 4000008, 4000011, 4000014, 4000019, 4000021, 4000024, 4000025, 4000027, 4000031, 4000032, 4000033, 4000035, 4000037, 4000039, 4000042, 4000043, 4000047, 4000050, 4000051, 4000054, 4000058, 4000060, 4000061, 4000062, 4000067, 4000068, 4000073, 4000074, 4000076, 4000079, 4000080, 4000081, 4000082, 4000083, 4000085, 4000086, 4000087, 4000089, 4000090, 4000091, 4000093, 4000094, 4000095, 4000096.Every episode (CSV)Show log (23 lines)\"\u001b[39m\nTimeout: 20000ms\n\nCall log:\n\u001b[2m  - and the robot-ready verdict on the lower bound locator('#step-eval') with timeout 20000ms\u001b[22m\n\u001b[2m  - waiting for locator('#step-eval')\u001b[22m\n\u001b[2m    43 × locator resolved to <section id=\"step-eval\" data-status=\"done\" data-testid=\"step-eval\" data-job=\"job_d224fe9a\" aria-labelledby=\"eval-title\" class=\"flex scroll-mt-vesper-6 flex-col gap-vesper-4 rounded-vesper-2 border p-vesper-4 bg-vesper-background-primary border-vesper-border-secondary\">…</section>\u001b[22m\n\u001b[2m       - unexpected value \"0505 EvaluateDonein 46.0sCPURe-runRun the policy on test episodes, in distribution and held out, with 95% intervals.$tt tacit eval tr_0b62a218 --skill sk_2a442d96 --split test-id,test-ood --episodes 100 --baseline scriptedEvaluate settingsPolicy to evaluatetr_0b62a218EpisodesBaselinescriptedLast run$tt tacit eval tr_0b62a218 --skill sk_2a442d96 --split test-ood --episodes 100 --baseline scriptedWhat the results below came from.✓Evaluate in simulation  test_ood 52/100 = 52% (95% CI 42.3-61.5) · MuJoCo · Tacit-BC on CPU done45.8stest_ood 52/100 = 52% (95% CI 42.3-61.5)SplitPolicy tr_0b62a218Baseline (scripted)Difference (paired)McNemar ptest (held out)52/100 = 52%95% CI 42.3-61.599/100 = 99%95% CI 94.6-99.8−47.0 pts-56.7 to -36.50.000Every episode (one cell per seed)SucceededFailedPolicy tr_0b62a21852/100Baseline scripted99/100ArmSeedWhyStepsTimepolicy4000001ran out of time placing: timed out during place candle jar99033.0 spolicy4000003ran out of time picking: timed out during pick candle jar99033.0 spolicy4000005ran out of time picking: timed out during pick candle jar99033.0 spolicy4000007ran out of time placing: timed out during place candle jar99033.0 spolicy4000008ran out of time placing: timed out during place candle jar99033.0 spolicy4000011ran out of time placing: timed out during place candle jar99033.0 spolicy4000014ran out of time placing: timed out during place candle jar99033.0 spolicy4000019ran out of time placing: timed out during place candle jar99033.0 spolicy4000021ran out of time placing: timed out during place candle jar99033.0 spolicy4000024ran out of time placing: timed out during place candle jar99033.0 spolicy4000025ran out of time picking: timed out during pick candle jar99033.0 spolicy4000027ran out of time placing: timed out during place candle jar99033.0 spolicy4000031ran out of time placing: timed out during place candle jar99033.0 spolicy4000032ran out of time placing: timed out during place candle jar99033.0 spolicy4000033ran out of time placing: timed out during place candle jar99033.0 spolicy4000035ran out of time picking: timed out during pick candle jar99033.0 spolicy4000037ran out of time placing: timed out during place candle jar99033.0 spolicy4000039ran out of time placing: timed out during place candle jar99033.0 spolicy4000042ran out of time placing: timed out during place candle jar99033.0 spolicy4000043ran out of time picking: timed out during pick candle jar99033.0 s29 more failed episodes are in the CSV.Why episodes failed · test (held out) (48 of 100)ran out of time placing36ran out of time picking1236× timed out during place candle jar12× timed out during pick candle jarTime to success: median 20.3 s, slowest 26.0 s. Failed seeds: 4000001, 4000003, 4000005, 4000007, 4000008, 4000011, 4000014, 4000019, 4000021, 4000024, 4000025, 4000027, 4000031, 4000032, 4000033, 4000035, 4000037, 4000039, 4000042, 4000043, 4000047, 4000050, 4000051, 4000054, 4000058, 4000060, 4000061, 4000062, 4000067, 4000068, 4000073, 4000074, 4000076, 4000079, 4000080, 4000081, 4000082, 4000083, 4000085, 4000086, 4000087, 4000089, 4000090, 4000091, 4000093, 4000094, 4000095, 4000096.Every episode (CSV)Show log (23 lines)\"\u001b[22m\n\n\n  262 |   await expect.soft(ev, 'the evaluation shows k/n').toContainText(/\\d+\\s*\\/\\s*\\d+/)\n  263 |   await expect.soft(ev, 'and its 95% interval').toContainText(/95%|CI|interval/i)\n> 264 |   await expect.soft(ev, 'and the robot-ready verdict on the lower bound').toContainText(/robot-ready|lower bound/i)\n      |                                                                           ^\n  265 |   await expect.soft(page.locator('#step-train svg, #step-train canvas').first(), 'a training chart').toBeVisible()\n  266 |   const charts = await page.locator('#step-train svg, #step-eval svg').evaluateAll((els) =>\n  267 |     els.map((e) => ({ label: e.getAttribute('aria-label') ?? e.querySelector('title')?.textContent ?? '', role: e.getAttribute('role') })),\n    at /home/jashan/tacit-wt/v2-qa/web/e2e/v2/pipeline.qa.ts:264:75"
+                    }
+                  ],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-30T23:07:30.454Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "screenshot",
+                      "contentType": "image/png",
+                      "path": "/home/jashan/tacit/.orchestration/v2/evidence/qa/pw/release-3bdf2bc-real/test-results/pipeline.qa.ts-robot-resul-d2d76-tervals-§10-10-DECISIONS-7--dark/test-failed-1.png"
+                    },
+                    {
+                      "name": "error-context",
+                      "contentType": "text/markdown",
+                      "path": "/home/jashan/tacit/.orchestration/v2/evidence/qa/pw/release-3bdf2bc-real/test-results/pipeline.qa.ts-robot-resul-d2d76-tervals-§10-10-DECISIONS-7--dark/error-context.md"
+                    },
+                    {
+                      "name": "trace",
+                      "contentType": "application/zip",
+                      "path": "/home/jashan/tacit/.orchestration/v2/evidence/qa/pw/release-3bdf2bc-real/test-results/pipeline.qa.ts-robot-resul-d2d76-tervals-§10-10-DECISIONS-7--dark/trace.zip"
+                    }
+                  ],
+                  "errorLocation": {
+                    "file": "/home/jashan/tacit-wt/v2-qa/web/e2e/v2/pipeline.qa.ts",
+                    "column": 75,
+                    "line": 264
+                  }
+                }
+              ],
+              "status": "unexpected"
+            }
+          ],
+          "id": "9a540b4dc01036b87246-01f40ad2849830c3055d",
+          "file": "pipeline.qa.ts",
+          "line": 247,
+          "column": 1
+        }
+      ]
+    },
+    {
+      "title": "primitives.qa.ts",
+      "file": "primitives.qa.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "step panel anatomy, states and actions (§10.3, §10.4)",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 180000,
+              "annotations": [
+                {
+                  "type": "skip",
+                  "description": "the gallery exists only in mock builds",
+                  "location": {
+                    "file": "/home/jashan/tacit-wt/v2-qa/web/e2e/v2/primitives.qa.ts",
+                    "line": 8,
+                    "column": 6
+                  }
+                }
+              ],
+              "expectedStatus": "skipped",
+              "projectId": "light",
+              "projectName": "light",
+              "results": [
+                {
+                  "workerIndex": -1,
+                  "parallelIndex": -1,
+                  "status": "skipped",
+                  "duration": 0,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-30T23:06:32.620Z",
+                  "annotations": [
+                    {
+                      "type": "skip",
+                      "description": "the gallery exists only in mock builds",
+                      "location": {
+                        "file": "/home/jashan/tacit-wt/v2-qa/web/e2e/v2/primitives.qa.ts",
+                        "line": 8,
+                        "column": 6
+                      }
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "skipped"
+            }
+          ],
+          "id": "f48e72a2adcc9de9ea13-f2c1dd5a629299a9f625",
+          "file": "primitives.qa.ts",
+          "line": 12,
+          "column": 1
+        },
+        {
+          "title": "checklist, progress and log follow tt-cli (§10.7, §10.8)",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 180000,
+              "annotations": [
+                {
+                  "type": "skip",
+                  "description": "the gallery exists only in mock builds",
+                  "location": {
+                    "file": "/home/jashan/tacit-wt/v2-qa/web/e2e/v2/primitives.qa.ts",
+                    "line": 8,
+                    "column": 6
+                  }
+                }
+              ],
+              "expectedStatus": "skipped",
+              "projectId": "light",
+              "projectName": "light",
+              "results": [
+                {
+                  "workerIndex": -1,
+                  "parallelIndex": -1,
+                  "status": "skipped",
+                  "duration": 0,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-30T23:06:32.620Z",
+                  "annotations": [
+                    {
+                      "type": "skip",
+                      "description": "the gallery exists only in mock builds",
+                      "location": {
+                        "file": "/home/jashan/tacit-wt/v2-qa/web/e2e/v2/primitives.qa.ts",
+                        "line": 8,
+                        "column": 6
+                      }
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "skipped"
+            }
+          ],
+          "id": "f48e72a2adcc9de9ea13-aaeba81faf6a8f421fd6",
+          "file": "primitives.qa.ts",
+          "line": 55,
+          "column": 1
+        },
+        {
+          "title": "failure card: cause, evidence, consequence, at most two buttons, no alert on load (§10.9)",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 180000,
+              "annotations": [
+                {
+                  "type": "skip",
+                  "description": "the gallery exists only in mock builds",
+                  "location": {
+                    "file": "/home/jashan/tacit-wt/v2-qa/web/e2e/v2/primitives.qa.ts",
+                    "line": 8,
+                    "column": 6
+                  }
+                }
+              ],
+              "expectedStatus": "skipped",
+              "projectId": "light",
+              "projectName": "light",
+              "results": [
+                {
+                  "workerIndex": -1,
+                  "parallelIndex": -1,
+                  "status": "skipped",
+                  "duration": 0,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-30T23:06:32.620Z",
+                  "annotations": [
+                    {
+                      "type": "skip",
+                      "description": "the gallery exists only in mock builds",
+                      "location": {
+                        "file": "/home/jashan/tacit-wt/v2-qa/web/e2e/v2/primitives.qa.ts",
+                        "line": 8,
+                        "column": 6
+                      }
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "skipped"
+            }
+          ],
+          "id": "f48e72a2adcc9de9ea13-9474b9b51bca049453ce",
+          "file": "primitives.qa.ts",
+          "line": 78,
+          "column": 1
+        },
+        {
+          "title": "editing a parameter previews the command and says the job shows the exact one (§10.2, DECISIONS 25)",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 180000,
+              "annotations": [
+                {
+                  "type": "skip",
+                  "description": "the gallery exists only in mock builds",
+                  "location": {
+                    "file": "/home/jashan/tacit-wt/v2-qa/web/e2e/v2/primitives.qa.ts",
+                    "line": 8,
+                    "column": 6
+                  }
+                }
+              ],
+              "expectedStatus": "skipped",
+              "projectId": "light",
+              "projectName": "light",
+              "results": [
+                {
+                  "workerIndex": -1,
+                  "parallelIndex": -1,
+                  "status": "skipped",
+                  "duration": 0,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-30T23:06:32.620Z",
+                  "annotations": [
+                    {
+                      "type": "skip",
+                      "description": "the gallery exists only in mock builds",
+                      "location": {
+                        "file": "/home/jashan/tacit-wt/v2-qa/web/e2e/v2/primitives.qa.ts",
+                        "line": 8,
+                        "column": 6
+                      }
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "skipped"
+            }
+          ],
+          "id": "f48e72a2adcc9de9ea13-c11ab7b432349d923e5f",
+          "file": "primitives.qa.ts",
+          "line": 91,
+          "column": 1
+        },
+        {
+          "title": "gallery command block copies on localhost and over plain HTTP",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 180000,
+              "annotations": [
+                {
+                  "type": "skip",
+                  "description": "the gallery exists only in mock builds",
+                  "location": {
+                    "file": "/home/jashan/tacit-wt/v2-qa/web/e2e/v2/primitives.qa.ts",
+                    "line": 8,
+                    "column": 6
+                  }
+                }
+              ],
+              "expectedStatus": "skipped",
+              "projectId": "light",
+              "projectName": "light",
+              "results": [
+                {
+                  "workerIndex": -1,
+                  "parallelIndex": -1,
+                  "status": "skipped",
+                  "duration": 0,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-30T23:06:32.620Z",
+                  "annotations": [
+                    {
+                      "type": "skip",
+                      "description": "the gallery exists only in mock builds",
+                      "location": {
+                        "file": "/home/jashan/tacit-wt/v2-qa/web/e2e/v2/primitives.qa.ts",
+                        "line": 8,
+                        "column": 6
+                      }
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "skipped"
+            }
+          ],
+          "id": "f48e72a2adcc9de9ea13-c369e12ec2c88d8cf6a6",
+          "file": "primitives.qa.ts",
+          "line": 109,
+          "column": 1
+        },
+        {
+          "title": "step panel anatomy, states and actions (§10.3, §10.4)",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 180000,
+              "annotations": [
+                {
+                  "type": "skip",
+                  "description": "the gallery exists only in mock builds",
+                  "location": {
+                    "file": "/home/jashan/tacit-wt/v2-qa/web/e2e/v2/primitives.qa.ts",
+                    "line": 8,
+                    "column": 6
+                  }
+                }
+              ],
+              "expectedStatus": "skipped",
+              "projectId": "dark",
+              "projectName": "dark",
+              "results": [
+                {
+                  "workerIndex": -1,
+                  "parallelIndex": -1,
+                  "status": "skipped",
+                  "duration": 0,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-30T23:07:11.673Z",
+                  "annotations": [
+                    {
+                      "type": "skip",
+                      "description": "the gallery exists only in mock builds",
+                      "location": {
+                        "file": "/home/jashan/tacit-wt/v2-qa/web/e2e/v2/primitives.qa.ts",
+                        "line": 8,
+                        "column": 6
+                      }
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "skipped"
+            }
+          ],
+          "id": "f48e72a2adcc9de9ea13-1c013a6668b494c0d533",
+          "file": "primitives.qa.ts",
+          "line": 12,
+          "column": 1
+        },
+        {
+          "title": "checklist, progress and log follow tt-cli (§10.7, §10.8)",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 180000,
+              "annotations": [
+                {
+                  "type": "skip",
+                  "description": "the gallery exists only in mock builds",
+                  "location": {
+                    "file": "/home/jashan/tacit-wt/v2-qa/web/e2e/v2/primitives.qa.ts",
+                    "line": 8,
+                    "column": 6
+                  }
+                }
+              ],
+              "expectedStatus": "skipped",
+              "projectId": "dark",
+              "projectName": "dark",
+              "results": [
+                {
+                  "workerIndex": -1,
+                  "parallelIndex": -1,
+                  "status": "skipped",
+                  "duration": 0,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-30T23:07:11.673Z",
+                  "annotations": [
+                    {
+                      "type": "skip",
+                      "description": "the gallery exists only in mock builds",
+                      "location": {
+                        "file": "/home/jashan/tacit-wt/v2-qa/web/e2e/v2/primitives.qa.ts",
+                        "line": 8,
+                        "column": 6
+                      }
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "skipped"
+            }
+          ],
+          "id": "f48e72a2adcc9de9ea13-4eaf636d4d20b205bbc1",
+          "file": "primitives.qa.ts",
+          "line": 55,
+          "column": 1
+        },
+        {
+          "title": "failure card: cause, evidence, consequence, at most two buttons, no alert on load (§10.9)",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 180000,
+              "annotations": [
+                {
+                  "type": "skip",
+                  "description": "the gallery exists only in mock builds",
+                  "location": {
+                    "file": "/home/jashan/tacit-wt/v2-qa/web/e2e/v2/primitives.qa.ts",
+                    "line": 8,
+                    "column": 6
+                  }
+                }
+              ],
+              "expectedStatus": "skipped",
+              "projectId": "dark",
+              "projectName": "dark",
+              "results": [
+                {
+                  "workerIndex": -1,
+                  "parallelIndex": -1,
+                  "status": "skipped",
+                  "duration": 0,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-30T23:07:11.673Z",
+                  "annotations": [
+                    {
+                      "type": "skip",
+                      "description": "the gallery exists only in mock builds",
+                      "location": {
+                        "file": "/home/jashan/tacit-wt/v2-qa/web/e2e/v2/primitives.qa.ts",
+                        "line": 8,
+                        "column": 6
+                      }
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "skipped"
+            }
+          ],
+          "id": "f48e72a2adcc9de9ea13-68a85c41f5e392cf8698",
+          "file": "primitives.qa.ts",
+          "line": 78,
+          "column": 1
+        },
+        {
+          "title": "editing a parameter previews the command and says the job shows the exact one (§10.2, DECISIONS 25)",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 180000,
+              "annotations": [
+                {
+                  "type": "skip",
+                  "description": "the gallery exists only in mock builds",
+                  "location": {
+                    "file": "/home/jashan/tacit-wt/v2-qa/web/e2e/v2/primitives.qa.ts",
+                    "line": 8,
+                    "column": 6
+                  }
+                }
+              ],
+              "expectedStatus": "skipped",
+              "projectId": "dark",
+              "projectName": "dark",
+              "results": [
+                {
+                  "workerIndex": -1,
+                  "parallelIndex": -1,
+                  "status": "skipped",
+                  "duration": 0,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-30T23:07:11.673Z",
+                  "annotations": [
+                    {
+                      "type": "skip",
+                      "description": "the gallery exists only in mock builds",
+                      "location": {
+                        "file": "/home/jashan/tacit-wt/v2-qa/web/e2e/v2/primitives.qa.ts",
+                        "line": 8,
+                        "column": 6
+                      }
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "skipped"
+            }
+          ],
+          "id": "f48e72a2adcc9de9ea13-3646663ad72d3ba0283b",
+          "file": "primitives.qa.ts",
+          "line": 91,
+          "column": 1
+        },
+        {
+          "title": "gallery command block copies on localhost and over plain HTTP",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 180000,
+              "annotations": [
+                {
+                  "type": "skip",
+                  "description": "the gallery exists only in mock builds",
+                  "location": {
+                    "file": "/home/jashan/tacit-wt/v2-qa/web/e2e/v2/primitives.qa.ts",
+                    "line": 8,
+                    "column": 6
+                  }
+                }
+              ],
+              "expectedStatus": "skipped",
+              "projectId": "dark",
+              "projectName": "dark",
+              "results": [
+                {
+                  "workerIndex": -1,
+                  "parallelIndex": -1,
+                  "status": "skipped",
+                  "duration": 0,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-30T23:07:11.673Z",
+                  "annotations": [
+                    {
+                      "type": "skip",
+                      "description": "the gallery exists only in mock builds",
+                      "location": {
+                        "file": "/home/jashan/tacit-wt/v2-qa/web/e2e/v2/primitives.qa.ts",
+                        "line": 8,
+                        "column": 6
+                      }
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "skipped"
+            }
+          ],
+          "id": "f48e72a2adcc9de9ea13-bfac00c3232b9c273148",
+          "file": "primitives.qa.ts",
+          "line": 109,
+          "column": 1
+        }
+      ]
+    },
+    {
+      "title": "shell.qa.ts",
+      "file": "shell.qa.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "route /: landmarks, title, axe, no overflow",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 180000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "light",
+              "projectName": "light",
+              "results": [
+                {
+                  "workerIndex": 2,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 3380,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-30T23:06:32.914Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "45a9d8ff57fb8348688c-ca40d7746503b4e5776f",
+          "file": "shell.qa.ts",
+          "line": 9,
+          "column": 3
+        },
+        {
+          "title": "route /new: landmarks, title, axe, no overflow",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 180000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "light",
+              "projectName": "light",
+              "results": [
+                {
+                  "workerIndex": 2,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 3145,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-30T23:06:36.337Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "45a9d8ff57fb8348688c-630189bda4b0c06b1239",
+          "file": "shell.qa.ts",
+          "line": 9,
+          "column": 3
+        },
+        {
+          "title": "route :skill: landmarks, title, axe, no overflow",
+          "ok": false,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 180000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "light",
+              "projectName": "light",
+              "results": [
+                {
+                  "workerIndex": 2,
+                  "parallelIndex": 0,
+                  "status": "failed",
+                  "duration": 4889,
+                  "error": {
+                    "message": "Error: console errors\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoEqual\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // deep equality\u001b[22m\n\n\u001b[32m- Expected  - 1\u001b[39m\n\u001b[31m+ Received  + 3\u001b[39m\n\n\u001b[32m- Array []\u001b[39m\n\u001b[31m+ Array [\u001b[39m\n\u001b[31m+   \"http://127.0.0.1:18714/skills/sk_e5c4ee26: Failed to load resource: the server responded with a status of 404 (Not Found)\",\u001b[39m\n\u001b[31m+ ]\u001b[39m",
+                    "stack": "Error: console errors\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoEqual\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // deep equality\u001b[22m\n\n\u001b[32m- Expected  - 1\u001b[39m\n\u001b[31m+ Received  + 3\u001b[39m\n\n\u001b[32m- Array []\u001b[39m\n\u001b[31m+ Array [\u001b[39m\n\u001b[31m+   \"http://127.0.0.1:18714/skills/sk_e5c4ee26: Failed to load resource: the server responded with a status of 404 (Not Found)\",\u001b[39m\n\u001b[31m+ ]\u001b[39m\n    at Object.base.extend.guard.auto (/home/jashan/tacit-wt/v2-qa/web/e2e/v2/lib.ts:84:42)",
+                    "location": {
+                      "file": "/home/jashan/tacit-wt/v2-qa/web/e2e/v2/lib.ts",
+                      "column": 42,
+                      "line": 84
+                    },
+                    "snippet": "\u001b[90m   at \u001b[39mlib.ts:84\n\n  82 |       await use(g)\n  83 |       expect(g.foreign, 'requests that leave the box (fonts and assets must be self-hosted)').toEqual([])\n> 84 |       expect(g.errors, 'console errors').toEqual([])\n     |                                          ^\n  85 |     },\n  86 |     { auto: true },\n  87 |   ],"
+                  },
+                  "errors": [
+                    {
+                      "location": {
+                        "file": "/home/jashan/tacit-wt/v2-qa/web/e2e/v2/lib.ts",
+                        "column": 42,
+                        "line": 84
+                      },
+                      "message": "Error: console errors\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoEqual\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // deep equality\u001b[22m\n\n\u001b[32m- Expected  - 1\u001b[39m\n\u001b[31m+ Received  + 3\u001b[39m\n\n\u001b[32m- Array []\u001b[39m\n\u001b[31m+ Array [\u001b[39m\n\u001b[31m+   \"http://127.0.0.1:18714/skills/sk_e5c4ee26: Failed to load resource: the server responded with a status of 404 (Not Found)\",\u001b[39m\n\u001b[31m+ ]\u001b[39m\n\n   at lib.ts:84\n\n  82 |       await use(g)\n  83 |       expect(g.foreign, 'requests that leave the box (fonts and assets must be self-hosted)').toEqual([])\n> 84 |       expect(g.errors, 'console errors').toEqual([])\n     |                                          ^\n  85 |     },\n  86 |     { auto: true },\n  87 |   ],\n    at Object.base.extend.guard.auto (/home/jashan/tacit-wt/v2-qa/web/e2e/v2/lib.ts:84:42)"
+                    }
+                  ],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-30T23:06:39.487Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "screenshot",
+                      "contentType": "image/png",
+                      "path": "/home/jashan/tacit/.orchestration/v2/evidence/qa/pw/release-3bdf2bc-real/test-results/shell.qa.ts-route-skill-landmarks-title-axe-no-overflow-light/test-failed-1.png"
+                    },
+                    {
+                      "name": "error-context",
+                      "contentType": "text/markdown",
+                      "path": "/home/jashan/tacit/.orchestration/v2/evidence/qa/pw/release-3bdf2bc-real/test-results/shell.qa.ts-route-skill-landmarks-title-axe-no-overflow-light/error-context.md"
+                    },
+                    {
+                      "name": "trace",
+                      "contentType": "application/zip",
+                      "path": "/home/jashan/tacit/.orchestration/v2/evidence/qa/pw/release-3bdf2bc-real/test-results/shell.qa.ts-route-skill-landmarks-title-axe-no-overflow-light/trace.zip"
+                    }
+                  ],
+                  "errorLocation": {
+                    "file": "/home/jashan/tacit-wt/v2-qa/web/e2e/v2/lib.ts",
+                    "column": 42,
+                    "line": 84
+                  }
+                }
+              ],
+              "status": "unexpected"
+            }
+          ],
+          "id": "45a9d8ff57fb8348688c-6744e21b75e6a8def14e",
+          "file": "shell.qa.ts",
+          "line": 9,
+          "column": 3
+        },
+        {
+          "title": "route /lessons: landmarks, title, axe, no overflow",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 180000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "light",
+              "projectName": "light",
+              "results": [
+                {
+                  "workerIndex": 4,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 3532,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-30T23:06:44.783Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "45a9d8ff57fb8348688c-14e7dbae3e4abfe4bc25",
+          "file": "shell.qa.ts",
+          "line": 9,
+          "column": 3
+        },
+        {
+          "title": "route :lesson: landmarks, title, axe, no overflow",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 180000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "light",
+              "projectName": "light",
+              "results": [
+                {
+                  "workerIndex": 4,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 4974,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-30T23:06:48.353Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "45a9d8ff57fb8348688c-fa246633d19aacfd0226",
+          "file": "shell.qa.ts",
+          "line": 9,
+          "column": 3
+        },
+        {
+          "title": "route /runs: landmarks, title, axe, no overflow",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 180000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "light",
+              "projectName": "light",
+              "results": [
+                {
+                  "workerIndex": 4,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 6147,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-30T23:06:53.333Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "45a9d8ff57fb8348688c-32a523835cb056e75250",
+          "file": "shell.qa.ts",
+          "line": 9,
+          "column": 3
+        },
+        {
+          "title": "route /box: landmarks, title, axe, no overflow",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 180000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "light",
+              "projectName": "light",
+              "results": [
+                {
+                  "workerIndex": 4,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 2681,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-30T23:06:59.485Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "45a9d8ff57fb8348688c-246f075d7ca0ddd60c04",
+          "file": "shell.qa.ts",
+          "line": 9,
+          "column": 3
+        },
+        {
+          "title": "skip link is the first focusable element and lands on main",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 180000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "light",
+              "projectName": "light",
+              "results": [
+                {
+                  "workerIndex": 4,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 322,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-30T23:07:02.173Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "45a9d8ff57fb8348688c-abd6902ed5978bb57e1d",
+          "file": "shell.qa.ts",
+          "line": 38,
+          "column": 1
+        },
+        {
+          "title": "sidebar: New skill on top, workspace links with aria-current, Settings at the bottom",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 180000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "light",
+              "projectName": "light",
+              "results": [
+                {
+                  "workerIndex": 4,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 258,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-30T23:07:02.501Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "45a9d8ff57fb8348688c-026859d4a963b8e0717d",
+          "file": "shell.qa.ts",
+          "line": 47,
+          "column": 1
+        },
+        {
+          "title": "sidebar collapses, is persisted, and hides the recents from the DOM",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 180000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "light",
+              "projectName": "light",
+              "results": [
+                {
+                  "workerIndex": 4,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 916,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-30T23:07:02.764Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "45a9d8ff57fb8348688c-4a77569def29d86b1888",
+          "file": "shell.qa.ts",
+          "line": 63,
+          "column": 1
+        },
+        {
+          "title": "Settings is a modal with General, Box, Data and About; Escape closes it",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 180000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "light",
+              "projectName": "light",
+              "results": [
+                {
+                  "workerIndex": 4,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 1095,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-30T23:07:03.685Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "45a9d8ff57fb8348688c-910681b7bdbc1b6e7027",
+          "file": "shell.qa.ts",
+          "line": 78,
+          "column": 1
+        },
+        {
+          "title": "redirect /studio",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 180000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "light",
+              "projectName": "light",
+              "results": [
+                {
+                  "workerIndex": 4,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 187,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-30T23:07:04.786Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "45a9d8ff57fb8348688c-7710c252eaf3c6a97202",
+          "file": "shell.qa.ts",
+          "line": 93,
+          "column": 3
+        },
+        {
+          "title": "redirect /skills",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 180000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "light",
+              "projectName": "light",
+              "results": [
+                {
+                  "workerIndex": 4,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 183,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-30T23:07:04.979Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "45a9d8ff57fb8348688c-b74498c9a2499944cb29",
+          "file": "shell.qa.ts",
+          "line": 93,
+          "column": 3
+        },
+        {
+          "title": "redirect /learn",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 180000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "light",
+              "projectName": "light",
+              "results": [
+                {
+                  "workerIndex": 4,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 173,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-30T23:07:05.167Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "45a9d8ff57fb8348688c-138664705c62bd878ff0",
+          "file": "shell.qa.ts",
+          "line": 93,
+          "column": 3
+        },
+        {
+          "title": "redirect /team",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 180000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "light",
+              "projectName": "light",
+              "results": [
+                {
+                  "workerIndex": 4,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 161,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-30T23:07:05.345Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "45a9d8ff57fb8348688c-db0146e73a1d8472a6d6",
+          "file": "shell.qa.ts",
+          "line": 93,
+          "column": 3
+        },
+        {
+          "title": "redirect /robot",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 180000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "light",
+              "projectName": "light",
+              "results": [
+                {
+                  "workerIndex": 4,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 194,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-30T23:07:05.511Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "45a9d8ff57fb8348688c-013eba5b3a266df328d3",
+          "file": "shell.qa.ts",
+          "line": 93,
+          "column": 3
+        },
+        {
+          "title": "redirect /exchange",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 180000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "light",
+              "projectName": "light",
+              "results": [
+                {
+                  "workerIndex": 4,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 179,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-30T23:07:05.710Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "45a9d8ff57fb8348688c-78d5d1663ac1b7d0d603",
+          "file": "shell.qa.ts",
+          "line": 93,
+          "column": 3
+        },
+        {
+          "title": "redirect /library",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 180000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "light",
+              "projectName": "light",
+              "results": [
+                {
+                  "workerIndex": 4,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 180,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-30T23:07:05.895Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "45a9d8ff57fb8348688c-aafbe7facfcf5806fe10",
+          "file": "shell.qa.ts",
+          "line": 93,
+          "column": 3
+        },
+        {
+          "title": "redirect /earnings",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 180000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "light",
+              "projectName": "light",
+              "results": [
+                {
+                  "workerIndex": 4,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 183,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-30T23:07:06.079Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "45a9d8ff57fb8348688c-ed5b3557bf2b1a55c40d",
+          "file": "shell.qa.ts",
+          "line": 93,
+          "column": 3
+        },
+        {
+          "title": "redirect /home",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 180000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "light",
+              "projectName": "light",
+              "results": [
+                {
+                  "workerIndex": 4,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 190,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-30T23:07:06.269Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "45a9d8ff57fb8348688c-0123662e431e7888cdd2",
+          "file": "shell.qa.ts",
+          "line": 93,
+          "column": 3
+        },
+        {
+          "title": "an unknown route shows Page not found with a way back",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 180000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "light",
+              "projectName": "light",
+              "results": [
+                {
+                  "workerIndex": 4,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 455,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-30T23:07:06.464Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "45a9d8ff57fb8348688c-481a48f72fb8579d42d4",
+          "file": "shell.qa.ts",
+          "line": 99,
+          "column": 1
+        },
+        {
+          "title": "shell states for the review: drawer, box menu, Settings, collapsed rail",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 180000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "light",
+              "projectName": "light",
+              "results": [
+                {
+                  "workerIndex": 4,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 4741,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-30T23:07:06.927Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "45a9d8ff57fb8348688c-535ffbfca8307b79e465",
+          "file": "shell.qa.ts",
+          "line": 105,
+          "column": 1
+        },
+        {
+          "title": "route /: landmarks, title, axe, no overflow",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 180000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "dark",
+              "projectName": "dark",
+              "results": [
+                {
+                  "workerIndex": 5,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 3263,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-30T23:07:11.933Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "45a9d8ff57fb8348688c-bc732c5ed9e7b0a797f1",
+          "file": "shell.qa.ts",
+          "line": 9,
+          "column": 3
+        },
+        {
+          "title": "route /new: landmarks, title, axe, no overflow",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 180000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "dark",
+              "projectName": "dark",
+              "results": [
+                {
+                  "workerIndex": 5,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 3112,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-30T23:07:15.234Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "45a9d8ff57fb8348688c-71a3641ba5a2a3b3578e",
+          "file": "shell.qa.ts",
+          "line": 9,
+          "column": 3
+        },
+        {
+          "title": "route :skill: landmarks, title, axe, no overflow",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 180000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "dark",
+              "projectName": "dark",
+              "results": [
+                {
+                  "workerIndex": 5,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 4615,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-30T23:07:18.350Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "45a9d8ff57fb8348688c-97e670b11c0191849c37",
+          "file": "shell.qa.ts",
+          "line": 9,
+          "column": 3
+        },
+        {
+          "title": "route /lessons: landmarks, title, axe, no overflow",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 180000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "dark",
+              "projectName": "dark",
+              "results": [
+                {
+                  "workerIndex": 5,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 3592,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-30T23:07:22.971Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "45a9d8ff57fb8348688c-27fb15719d798439c405",
+          "file": "shell.qa.ts",
+          "line": 9,
+          "column": 3
+        },
+        {
+          "title": "route :lesson: landmarks, title, axe, no overflow",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 180000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "dark",
+              "projectName": "dark",
+              "results": [
+                {
+                  "workerIndex": 5,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 4970,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-30T23:07:26.568Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "45a9d8ff57fb8348688c-760c3f5e62f95237c87f",
+          "file": "shell.qa.ts",
+          "line": 9,
+          "column": 3
+        },
+        {
+          "title": "route /runs: landmarks, title, axe, no overflow",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 180000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "dark",
+              "projectName": "dark",
+              "results": [
+                {
+                  "workerIndex": 5,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 5689,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-30T23:07:31.542Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "45a9d8ff57fb8348688c-b1c35225682e89c84622",
+          "file": "shell.qa.ts",
+          "line": 9,
+          "column": 3
+        },
+        {
+          "title": "route /box: landmarks, title, axe, no overflow",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 180000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "dark",
+              "projectName": "dark",
+              "results": [
+                {
+                  "workerIndex": 5,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 3042,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-30T23:07:37.238Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "45a9d8ff57fb8348688c-79bcc4978704ffb15f3d",
+          "file": "shell.qa.ts",
+          "line": 9,
+          "column": 3
+        },
+        {
+          "title": "skip link is the first focusable element and lands on main",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 180000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "dark",
+              "projectName": "dark",
+              "results": [
+                {
+                  "workerIndex": 5,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 344,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-30T23:07:40.288Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "45a9d8ff57fb8348688c-570367315eeb71e3f883",
+          "file": "shell.qa.ts",
+          "line": 38,
+          "column": 1
+        },
+        {
+          "title": "sidebar: New skill on top, workspace links with aria-current, Settings at the bottom",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 180000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "dark",
+              "projectName": "dark",
+              "results": [
+                {
+                  "workerIndex": 5,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 288,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-30T23:07:40.639Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "45a9d8ff57fb8348688c-8207fc43deca57b4f196",
+          "file": "shell.qa.ts",
+          "line": 47,
+          "column": 1
+        },
+        {
+          "title": "sidebar collapses, is persisted, and hides the recents from the DOM",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 180000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "dark",
+              "projectName": "dark",
+              "results": [
+                {
+                  "workerIndex": 5,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 1102,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-30T23:07:40.934Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "45a9d8ff57fb8348688c-db1771d67647bde7461d",
+          "file": "shell.qa.ts",
+          "line": 63,
+          "column": 1
+        },
+        {
+          "title": "Settings is a modal with General, Box, Data and About; Escape closes it",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 180000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "dark",
+              "projectName": "dark",
+              "results": [
+                {
+                  "workerIndex": 5,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 1210,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-30T23:07:42.042Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "45a9d8ff57fb8348688c-f75719bb65403e2e35d8",
+          "file": "shell.qa.ts",
+          "line": 78,
+          "column": 1
+        },
+        {
+          "title": "redirect /studio",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 180000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "dark",
+              "projectName": "dark",
+              "results": [
+                {
+                  "workerIndex": 5,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 232,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-30T23:07:43.260Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "45a9d8ff57fb8348688c-7d213d561b4462628579",
+          "file": "shell.qa.ts",
+          "line": 93,
+          "column": 3
+        },
+        {
+          "title": "redirect /skills",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 180000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "dark",
+              "projectName": "dark",
+              "results": [
+                {
+                  "workerIndex": 5,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 264,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-30T23:07:43.498Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "45a9d8ff57fb8348688c-6ca039aacba3c1b2cfa6",
+          "file": "shell.qa.ts",
+          "line": 93,
+          "column": 3
+        },
+        {
+          "title": "redirect /learn",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 180000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "dark",
+              "projectName": "dark",
+              "results": [
+                {
+                  "workerIndex": 5,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 246,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-30T23:07:43.767Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "45a9d8ff57fb8348688c-3338aa69a180ef1006f2",
+          "file": "shell.qa.ts",
+          "line": 93,
+          "column": 3
+        },
+        {
+          "title": "redirect /team",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 180000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "dark",
+              "projectName": "dark",
+              "results": [
+                {
+                  "workerIndex": 5,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 256,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-30T23:07:44.021Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "45a9d8ff57fb8348688c-277cff5cdfc7fe9d9587",
+          "file": "shell.qa.ts",
+          "line": 93,
+          "column": 3
+        },
+        {
+          "title": "redirect /robot",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 180000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "dark",
+              "projectName": "dark",
+              "results": [
+                {
+                  "workerIndex": 5,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 225,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-30T23:07:44.284Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "45a9d8ff57fb8348688c-bccfa2364dc4a90af7d2",
+          "file": "shell.qa.ts",
+          "line": 93,
+          "column": 3
+        },
+        {
+          "title": "redirect /exchange",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 180000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "dark",
+              "projectName": "dark",
+              "results": [
+                {
+                  "workerIndex": 5,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 207,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-30T23:07:44.515Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "45a9d8ff57fb8348688c-4e5430aa613f120e6672",
+          "file": "shell.qa.ts",
+          "line": 93,
+          "column": 3
+        },
+        {
+          "title": "redirect /library",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 180000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "dark",
+              "projectName": "dark",
+              "results": [
+                {
+                  "workerIndex": 5,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 196,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-30T23:07:44.728Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "45a9d8ff57fb8348688c-d3c0f1466bc23578b945",
+          "file": "shell.qa.ts",
+          "line": 93,
+          "column": 3
+        },
+        {
+          "title": "redirect /earnings",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 180000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "dark",
+              "projectName": "dark",
+              "results": [
+                {
+                  "workerIndex": 5,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 251,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-30T23:07:44.930Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "45a9d8ff57fb8348688c-a502c5ff08e64dbe331b",
+          "file": "shell.qa.ts",
+          "line": 93,
+          "column": 3
+        },
+        {
+          "title": "redirect /home",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 180000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "dark",
+              "projectName": "dark",
+              "results": [
+                {
+                  "workerIndex": 5,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 239,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-30T23:07:45.187Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "45a9d8ff57fb8348688c-cc9bb17417fe0af8b202",
+          "file": "shell.qa.ts",
+          "line": 93,
+          "column": 3
+        },
+        {
+          "title": "an unknown route shows Page not found with a way back",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 180000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "dark",
+              "projectName": "dark",
+              "results": [
+                {
+                  "workerIndex": 5,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 527,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-30T23:07:45.434Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "45a9d8ff57fb8348688c-4a940d8940eee0338038",
+          "file": "shell.qa.ts",
+          "line": 99,
+          "column": 1
+        },
+        {
+          "title": "shell states for the review: drawer, box menu, Settings, collapsed rail",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 180000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "dark",
+              "projectName": "dark",
+              "results": [
+                {
+                  "workerIndex": 5,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 5570,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-30T23:07:45.967Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "45a9d8ff57fb8348688c-732e0a7445d882517454",
+          "file": "shell.qa.ts",
+          "line": 105,
+          "column": 1
+        }
+      ]
+    },
+    {
+      "title": "walkthrough.qa.ts",
+      "file": "walkthrough.qa.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "walkthrough: from the skills list to a robot-ready policy, with the command behind every step",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 600000,
+              "annotations": [
+                {
+                  "type": "skip",
+                  "description": "records only with QA_WALKTHROUGH=1",
+                  "location": {
+                    "file": "/home/jashan/tacit-wt/v2-qa/web/e2e/v2/walkthrough.qa.ts",
+                    "line": 14,
+                    "column": 6
+                  }
+                }
+              ],
+              "expectedStatus": "skipped",
+              "projectId": "light",
+              "projectName": "light",
+              "results": [
+                {
+                  "workerIndex": -1,
+                  "parallelIndex": -1,
+                  "status": "skipped",
+                  "duration": 0,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-30T23:06:43.510Z",
+                  "annotations": [
+                    {
+                      "type": "skip",
+                      "description": "records only with QA_WALKTHROUGH=1",
+                      "location": {
+                        "file": "/home/jashan/tacit-wt/v2-qa/web/e2e/v2/walkthrough.qa.ts",
+                        "line": 14,
+                        "column": 6
+                      }
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "skipped"
+            }
+          ],
+          "id": "efc88a06c4206430208a-4854257367c181723e79",
+          "file": "walkthrough.qa.ts",
+          "line": 52,
+          "column": 1
+        },
+        {
+          "title": "walkthrough: from the skills list to a robot-ready policy, with the command behind every step",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 600000,
+              "annotations": [
+                {
+                  "type": "skip",
+                  "description": "records only with QA_WALKTHROUGH=1",
+                  "location": {
+                    "file": "/home/jashan/tacit-wt/v2-qa/web/e2e/v2/walkthrough.qa.ts",
+                    "line": 14,
+                    "column": 6
+                  }
+                }
+              ],
+              "expectedStatus": "skipped",
+              "projectId": "dark",
+              "projectName": "dark",
+              "results": [
+                {
+                  "workerIndex": -1,
+                  "parallelIndex": -1,
+                  "status": "skipped",
+                  "duration": 0,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-30T23:07:51.544Z",
+                  "annotations": [
+                    {
+                      "type": "skip",
+                      "description": "records only with QA_WALKTHROUGH=1",
+                      "location": {
+                        "file": "/home/jashan/tacit-wt/v2-qa/web/e2e/v2/walkthrough.qa.ts",
+                        "line": 14,
+                        "column": 6
+                      }
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "skipped"
+            }
+          ],
+          "id": "efc88a06c4206430208a-1dea01abcb96e0226f5b",
+          "file": "walkthrough.qa.ts",
+          "line": 52,
+          "column": 1
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "stats": {
+    "startTime": "2026-11-30T23:05:08.356Z",
+    "duration": 165025.55,
+    "expected": 90,
+    "skipped": 17,
+    "unexpected": 3,
+    "flaky": 0
+  }
+}

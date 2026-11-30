@@ -36,8 +36,8 @@ Sign-off: every item ✓, or the deviation accepted by the lead in DECISIONS.
 
 | Id | Check | How | Status |
 |---|---|---|---|
-| I1 | Exactly the 7 routes: `/`, `/new`, `/skills/:id` (Pipeline · Lesson · Audit via `?tab=`), `/lessons` (Lessons · Progress), `/lessons/:id`, `/runs`, `/box`; Settings is a modal (General · Box · Data · About) | Auto `route …`, `Settings is a modal…` | ~ 5 of 7 routes rebuilt (New skill, Lessons pending) |
-| I2 | Cut layer gone: landing, personas/persona switcher, tour/"Show me", Exchange/Library/Earnings/Sell, Reflex glove, intro music, real-vs-AI showcase, 3D chip map, page transitions, `public/bg/*.mp4` | Auto (no links); grep `web/src` and `dist/` | |
+| I1 | Exactly the 7 routes: `/`, `/new`, `/skills/:id` (Pipeline · Lesson · Audit via `?tab=`), `/lessons` (Lessons · Progress), `/lessons/:id`, `/runs`, `/box`; Settings is a modal (General · Box · Data · About) | Auto `route …`, `Settings is a modal…` | ✓ 7 of 7 routes and all four Settings tabs on release 3bdf2bc |
+| I2 | Cut layer gone: landing, personas/persona switcher, tour/"Show me", Exchange/Library/Earnings/Sell, Reflex glove, intro music, real-vs-AI showcase, 3D chip map, page transitions, `public/bg/*.mp4` | ✓ 3bdf2bc: no cut pages or links; `dist/` no longer ships `bg/*.mp4` |
 | I3 | Redirects of §8.3 (studio, skills, learn, team, robot, exchange/**, library, earnings, home, old `?tab=` values) | Auto `redirect …` | ✓ 513764d |
 | I4 | Consent is a checkbox on New skill and editable on the skill; Export waits with "The expert has not consented to export" + "Edit consent" | Auto `New skill: …`; Look | |
 | I5 | NotFound: EmptyPill "Page not found" + "Go to Skills" | Auto | ✓ 513764d |
@@ -51,7 +51,7 @@ Sign-off: every item ✓, or the deviation accepted by the lead in DECISIONS.
 | Y2 | Titles only in the header (`main` has no `h1`); modal titles `heading-md`; step titles `heading-xs` `<h3>` | Auto (every route) | |
 | Y3 | Buttons, text buttons, status labels uppercase **by CSS**, mono; sentence case in the DOM | Auto `R-TYP-2` | ✓ 513764d |
 | Y4 | Numbers mono `tabular-nums` with a unit (`68.3 ms`, `20/20`, `312 MB`); missing values `---` | Look on Box, Runs, step results | |
-| Y5 | SOP markdown: h1 `heading-sm`, h2 `heading-xs`, body `copy-sm`, max 70ch | Look on Skill → Lesson | |
+| Y5 | SOP markdown: h1 `heading-sm`, h2 `heading-xs`, body `copy-sm`, max 70ch | ~ 3bdf2bc: SOP renders as headings one size down (keeps the outline under "Work instruction"); runs the 60rem column, not 70ch |
 
 ## P. Spacing, radii, borders, motion, icons (§5)
 
@@ -104,11 +104,11 @@ Sign-off: every item ✓, or the deviation accepted by the lead in DECISIONS.
 
 | Id | Check | How | Status |
 |---|---|---|---|
-| L1 | Third-party notices list Vesper (MIT), Base UI (MIT), `@pierre/highlights` (Apache-2.0), shiki (MIT), Inter Tight and IBM Plex Mono (OFL-1.1, texts shipped), lucide (ISC) | read notices file | |
+| L1 | Third-party notices list Vesper (MIT), Base UI (MIT), `@pierre/highlights` (Apache-2.0), shiki (MIT), Inter Tight and IBM Plex Mono (OFL-1.1, texts shipped), lucide (ISC) | ~ 3bdf2bc: `web/THIRD_PARTY_NOTICES.md` complete, but not shipped in `dist/` or linked from About |
 | L2 | Any copied TT Studio file keeps its SPDX/copyright header and is marked modified; Apache-2.0 text in notices | grep `SPDX` in `web/src` | |
 | L3 | No Open WebUI code, icons or wording | Look | |
-| L4 | About names model licences (HaMeR/MANO, VGGT non-commercial; S2 Pro research licence), sample credits, and "chip N is `tt device status` #N" | Look in Settings → About | |
-| L5 | Built app: no `fonts.googleapis` in `dist/`, `mockFetch` count 0 in `dist/assets/*.js`, `three` loaded only on 3D routes/actions | `grep -r fonts.googleapis dist/`, `grep -c mockFetch dist/assets/*.js`, network log of `/` | |
+| L4 | About names model licences (HaMeR/MANO, VGGT non-commercial; S2 Pro research licence), sample credits, and "chip N is `tt device status` #N" | ~ 3bdf2bc: licences and chip numbering ✓; sample credits only "where it plays"; no notices link |
+| L5 | Built app: no `fonts.googleapis` in `dist/`, `mockFetch` count 0 in `dist/assets/*.js`, `three` loaded only on 3D routes/actions | ✓ 3bdf2bc: no `fonts.googleapis`, `mockFetch` 0 in `dist/` |
 | L6 | No console errors on any route (light, dark) | Auto guard on every test | ✓ shell |
 
 ## Reviews
@@ -120,3 +120,7 @@ Sign-off: every item ✓, or the deviation accepted by the lead in DECISIONS.
 | 2026-11-30 | main@2698528 (ui slice 1 merged: primitives) | ✓ gallery | ✓ gallery | 0 new | step panel primitives pass all §10 checks on `/_primitives` (10/10 both themes); pages still legacy |
 | 2026-11-30 | v2/ui@930419d (Box rebuilt) | ✓ shell+Box | ✓ shell+Box | 1 small (`reviews/ui-930419d.md`) | 513764d findings 1,2,4,7 fixed, 3 withdrawn (QA capture), 5-6 wait for Runs; Box passes |
 | 2026-11-30 | v2/ui@97cb67f (Skills, Skill → Pipeline, Runs) | ✓ | ✓ | 1 small + 1 wording (`reviews/ui-97cb67f.md`) | rebuilt pages pass; findings 5-6 fixed; New skill and Lessons still pending |
+| 2026-11-30 | v2/ui@05c4bcd on the **real stack** (H9) | ✓ | ✓ | 3 (`RESULTS.md` 21:16Z) | rebuilt pages pass on real data; findings: title not kept (app), live failure not an alert (ui), Runs link name (ui); bg/*.mp4 still shipped |
+| 2026-11-30 | main@548828f (ui slice 3 merged) | ✓ | ✓ | 0 new (`reviews/ui-main-548828f.md`) | New skill passes; all slice 3 pages pass on the mock; only ui2's Lessons and Settings tabs remain |
+| 2026-11-30 | main@47d84b4 (ui2 slice 1: Lessons, player) | ✓ | ✓ | 0 (`reviews/ui2-47d84b4.md`) | Lessons and player pass; only Settings' Box/Data tabs remain |
+| 2026-11-30 | release 3bdf2bc (v2.0.0b1: ui2 slices 1-2) on the **real stack** | ✓ | ✓ | 4 small deviations (`reviews/ui2-3bdf2bc.md`) | Skill → Lesson, Skill → Audit and Settings pass (`skilltabs.qa.ts` 6/6); deviations: About credits/notices link, tt version in Box, Settings height jump, SOP line length |

@@ -1,6 +1,6 @@
 # Status: cli
-State: running
-Updated: 2026-11-30T20:31:43+00:00
+State: done
+Updated: 2026-11-30T23:13:03+00:00
 
 ## Works
 - Card complete; see handoff.md (final). Merge gate:
@@ -12,7 +12,7 @@ Updated: 2026-11-30T20:31:43+00:00
 - End state: vision 0, speech 1, llm 2 serving and healthy; app stopped; chip 3 free; all chips the lead's; fw 19.17.1.0 everywhere. `tt` = integration 4244fd3; Tacit bde4172 installed through tt; env.sh's TT_MANIFEST_PATH points at supplement-local.toml (pins bde4172).
 
 ## Next
-- Nothing open. Phase 4: re-pin the final Tacit release in supplement-local.toml (and in A/B's `[tools.tacit]` once the tag is pushed) and re-run Done means 1 if the lead asks.
+- Done (lead 23:03Z, inside the 30 min box): the "first `tt tacit` after a pin bump fails" race was reproduced and fixed. It is two tt processes reinstalling the same tool at once (3/3 concurrent failures; sequential bumps never fail). Fix: `jashan/tool-install-lock` 465c918 (from main): a per-tool flock in `ToolRegistry.ensure` plus a re-check; fake-mode test; 2024 passed + 2 env. Cherry-picked into integration 366c28f (2150 passed + 2 env), installed as `tt`. After the fix, 3/3 concurrent pairs pass with one install each. PR.md written; PR A's PR.md notes it. Evidence: evidence/cli/hw/install-race/.
 
 ## Blockers
 - None.
@@ -24,6 +24,7 @@ Updated: 2026-11-30T20:31:43+00:00
 - `tt serve` shows the pinned tt-model sha in "Resolving tt-model" even when `TT_TOOL_BIN_TT_MODEL` overrides it (existing display quirk, not fixed).
 
 ## Needs the user
+- Also push `jashan/tool-install-lock` (to main): serialises tool reinstalls across tt processes.
 - Push the branches and open the PRs: C (`jashan/cohost-bundles`) and the installer-test fix (`jashan/update-test-fake-installer`) to main; A (`jashan/tacit-command`) to beta/1.3; B (`jashan/launch-tacit`) as a draft on #129. Before A and B: push Tacit and its release tag, then set `[tools.tacit] golden_version` to the pushed commit.
 - tt-model-manager #214 merged, then PR C's tt-model pin bump; speech republished (r4) for #214.
 - GR00T N1.7 p150 hangs on this box on every chip and revision tried (bringup.md). It needs its author (changh95); the untried lever is the pre-megakernel revision 36a48f0767.

@@ -1,0 +1,56 @@
+{
+  "id": "ex_9f687eb1",
+  "skill_id": "sk_62608870",
+  "status": "done",
+  "created_at": "2026-11-30T20:37:33.419Z",
+  "source": "ds_ed70dbe5",
+  "format": "lerobot",
+  "updated_at": "2026-11-30T20:37:59.648Z",
+  "job_id": "job_5cc206a5",
+  "started_at": "2026-11-30T20:37:46.424Z",
+  "files": [
+    {
+      "path": "data/chunk-000/file-000.parquet",
+      "bytes": 17216022,
+      "sha256": "9abaa55f85f31856611aa204d2176dc55eca73f77eda073d27fe38d46c60e316"
+    },
+    {
+      "path": "meta/episodes/chunk-000/file-000.parquet",
+      "bytes": 382650,
+      "sha256": "f7c83a2b0f8c732ae72d529dcbc759759c7649bfe74ae10226f5e33a6150aae4"
+    },
+    {
+      "path": "meta/info.json",
+      "bytes": 2032,
+      "sha256": "59285bccc9d3b093f88e282bdb23401b3f85a893a6a80a14d752263926361382"
+    },
+    {
+      "path": "meta/stats.json",
+      "bytes": 6602,
+      "sha256": "b8753871cb4d632bc6f0f91aab9ae8506ece8f3bdb4f03544cd0409c3ca701f9"
+    },
+    {
+      "path": "meta/tasks.parquet",
+      "bytes": 2516,
+      "sha256": "c6a2f7fd573883b3c9f50d91489611044d0067bdba3dd11112d1c07f7c112707"
+    }
+  ],
+  "validation": {
+    "ok": true,
+    "detail": {
+      "ok": true,
+      "version": "v3.0",
+      "episodes": 151,
+      "frames": 103142,
+      "errors": [],
+      "checks": [
+        "info",
+        "tasks",
+        "episodes",
+        "data",
+        "stats"
+      ]
+    }
+  },
+  "finished_at": "2026-11-30T20:37:59.648Z"
+}

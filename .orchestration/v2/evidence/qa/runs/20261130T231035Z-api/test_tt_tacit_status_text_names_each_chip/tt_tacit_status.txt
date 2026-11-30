@@ -1,0 +1,19 @@
+$ /home/jashan/.local/share/tacit-v2/bin/tt tacit status
+exit 0
+--- stdout
+                                 tt tacit                                  
+┌────────────┬────────────────────────────────────────────────────────────┐
+│ tacit      │ 2.0.0b1 at /home/jashan/.local/share/tenstorrent/bin/tacit │
+│ home       │ /home/jashan/.cache/tacit-qa/home-18714                    │
+│ app        │ running at http://127.0.0.1:18714 (pid 697722)             │
+│ recipe     │ default · 3 of 4 groups ready · degraded                   │
+│ chip 0     │ vision  ready                                              │
+│ chip 1     │ speech  ready                                              │
+│ chip 2     │ llm  ready                                                 │
+│ chip 3     │ gr00t  absent (optional)                                   │
+│ chips free │ 3                                                          │
+│ chips held │ 0, 1, 2                                                    │
+└────────────┴────────────────────────────────────────────────────────────┘
+
+--- stderr
+

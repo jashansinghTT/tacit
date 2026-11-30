@@ -5,6 +5,7 @@ import { startJob, db } from './state'
 import { jobEvents } from './jobs2'
 import { SCENE_DURATION, STEP_TIMES, stepIndexAt, trackAt } from './scene'
 import { buildTrajectory, cameraJpeg, sampler } from './robot'
+import { watchOf } from './robot2'
 import { silentWav } from './audio'
 
 class MockSocket implements SocketLike {
@@ -208,6 +209,8 @@ function robotSocket(runId: string) {
     const r = runs.find((x) => x.id === runId)
     if (r) mode = r.mode
   }
+  // a watched eval episode (DECISIONS 38) ends as its row did, and says the replay matches it
+  const watched = watchOf(runId)
   const traj = buildTrajectory(mode === 'policy' ? 0.01 : 0)
   const { sample, total } = sampler(traj)
   const dt = 1 / 30
@@ -216,7 +219,15 @@ function robotSocket(runId: string) {
   const speed = Math.max(1, Math.floor(Number(localStorage.getItem('tacit.mock.simspeed')) || 1))
   let t = 0
   let frame = 0
-  s.later(60, () => s.push({ type: 'meta', joints: ['panda_joint1', 'panda_joint2', 'panda_joint3', 'panda_joint4', 'panda_joint5', 'panda_joint6', 'panda_joint7', 'panda_finger_joint1', 'panda_finger_joint2'], objects: ['bracket', 'bolt'], dt }))
+  s.later(60, () =>
+    s.push({
+      type: 'meta',
+      joints: ['panda_joint1', 'panda_joint2', 'panda_joint3', 'panda_joint4', 'panda_joint5', 'panda_joint6', 'panda_joint7', 'panda_finger_joint1', 'panda_finger_joint2'],
+      objects: ['bracket', 'bolt'],
+      dt,
+      ...(watched ? { episode: { eval_id: watched.eval_id, split: watched.split, seed: watched.seed, arm: watched.arm } } : {}),
+    }),
+  )
   const iv = setInterval(() => {
     for (let k = 0; k < speed; k++) {
       if (s.closed) return
@@ -237,7 +248,16 @@ function robotSocket(runId: string) {
           const r = runs.find((x) => x.id === runId)
           if (r) r.success = true
         }
-        s.push({ type: 'done', success: true, reason: null })
+        if (watched) {
+          const { eval_id, split, seed, arm, row } = watched
+          s.push({
+            type: 'done',
+            success: row.success,
+            reason: row.reason,
+            steps: row.steps ?? undefined,
+            trial: { eval_id, split, seed, arm, matches: true, message: 'matches the evaluated trial', differences: [], evaluated: row },
+          })
+        } else s.push({ type: 'done', success: true, reason: null })
         s.close()
         return
       }

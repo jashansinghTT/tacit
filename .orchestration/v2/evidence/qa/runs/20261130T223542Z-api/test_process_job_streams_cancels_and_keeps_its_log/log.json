@@ -1,0 +1,32 @@
+[
+  {
+    "n": 1,
+    "t": 1796079819.742,
+    "level": "info",
+    "text": "▸ Decode the video: transcode for the browser, sample at 10 fps"
+  },
+  {
+    "n": 2,
+    "t": 1796079820.992,
+    "level": "info",
+    "text": "✓ Decode the video 1.2s: 1280x720, 38.2 s"
+  },
+  {
+    "n": 3,
+    "t": 1796079820.994,
+    "level": "info",
+    "text": "▸ Hands, gaze and parts (MediaPipe@cpu, HaMeR@0, Gaze-LLE@0, RF-DETR@0)"
+  },
+  {
+    "n": 4,
+    "t": 1796079821.424,
+    "level": "warn",
+    "text": "Cancelling…"
+  },
+  {
+    "n": 5,
+    "t": 1796079821.549,
+    "level": "warn",
+    "text": "Cancelled"
+  }
+]

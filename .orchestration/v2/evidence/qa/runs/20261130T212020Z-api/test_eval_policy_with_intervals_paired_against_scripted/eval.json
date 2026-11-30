@@ -1,0 +1,90 @@
+{
+  "id": "ev_ea8400de",
+  "skill_id": "sk_5e74e92b",
+  "status": "done",
+  "created_at": "2026-11-30T21:25:30.959Z",
+  "target": "tr_a1e25c59",
+  "baseline": "scripted",
+  "splits_requested": [
+    "test_id"
+  ],
+  "episodes": 20,
+  "updated_at": "2026-11-30T21:25:39.276Z",
+  "job_id": "job_0d6a2930",
+  "started_at": "2026-11-30T21:25:30.969Z",
+  "task_hash": "f5a9be3ddaec",
+  "splits": [
+    {
+      "name": "test_id",
+      "k": 19,
+      "n": 20,
+      "rate": 0.95,
+      "ci": [
+        0.763869,
+        0.991119
+      ],
+      "baseline": {
+        "k": 20,
+        "n": 20,
+        "rate": 1.0,
+        "ci": [
+          0.838875,
+          1.0
+        ]
+      },
+      "paired": {
+        "diff": -0.05,
+        "ci": [
+          -0.236131,
+          0.116289
+        ],
+        "mcnemar_p": 1.0,
+        "table": {
+          "a": 19,
+          "b": 0,
+          "c": 1,
+          "d": 0
+        }
+      },
+      "failures": {
+        "timeout_pick": 1
+      },
+      "top_reasons": [
+        [
+          "timed out during pick candle jar",
+          1
+        ]
+      ],
+      "failed_seeds": [
+        3000004
+      ],
+      "time_to_success_s": [
+        15.63,
+        15.83,
+        15.83,
+        16.2,
+        16.3,
+        17.33,
+        17.57,
+        17.93,
+        17.97,
+        18.03,
+        18.17,
+        18.5,
+        19.77,
+        20.47,
+        20.63,
+        21.03,
+        21.5,
+        22.2,
+        23.83
+      ],
+      "tasks_completed": 0.95
+    }
+  ],
+  "seconds": 8.3,
+  "workers": 6,
+  "episodes_url": "/api/v2/robot/artifacts/ev_ea8400de/download?file=episodes.csv",
+  "failure_media": [],
+  "finished_at": "2026-11-30T21:25:39.276Z"
+}

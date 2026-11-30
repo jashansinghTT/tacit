@@ -1,0 +1,43 @@
+{
+  "key": "skill",
+  "title": "Turn the video into a skill",
+  "description": "Hands, gaze and parts on chip 0, the steps and the why on chip 2, narration on chip 1.",
+  "command": "tt tacit skill process sk_d0003530",
+  "argv": [
+    "tt",
+    "tacit",
+    "skill",
+    "process",
+    "sk_d0003530"
+  ],
+  "runs_on": "chips:0-2",
+  "status": "cancelled",
+  "job_id": "job_5f0be7ad",
+  "summary": "Cancelled during “Hands, gaze and parts”",
+  "run": {
+    "method": "POST",
+    "path": "/api/skills/sk_d0003530/process",
+    "params": {}
+  },
+  "logs_command": "tt tacit logs job_5f0be7ad --follow",
+  "cancel_command": "tt tacit cancel job_5f0be7ad",
+  "run_all": {
+    "command": "tt tacit run sk_d0003530 --preset realistic",
+    "argv": [
+      "tt",
+      "tacit",
+      "run",
+      "sk_d0003530",
+      "--preset",
+      "realistic"
+    ],
+    "run": {
+      "method": "POST",
+      "path": "/api/skills/sk_d0003530/run",
+      "params": {
+        "preset": "realistic",
+        "from": null
+      }
+    }
+  }
+}

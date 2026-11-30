@@ -1,17 +1,20 @@
 # Status: app
-State: running
-Updated: 2026-11-30T22:25:13+00:00
+State: done
+Updated: 2026-11-30T23:34:49+00:00
 
 ## Works
-- The card is complete: slices 1-9 and the follow-ups are on main (handoff.md). Release v2.0.0b1 = 8174a34 (tt pinned).
-- Ready to merge: v2/app at 1d50ada (one commit on main f9416c0): the root `robot` extra gains pyzmq>=25 (tacit sim
-  serve|check from the installed package); test_packaging checks the robot extra carries the sim's `data` and `serve`
-  extras. Dry-run resolve of .[robot] adds pyzmq 27.3.0. backend 215 passed + 1 skipped; contract + sim 239 passed,
-  9 skipped; ruff clean.
+- The card was done (23:11Z); reopened for DECISIONS 40 (23:30Z, 30-minute box).
+- Ready to merge: v2/app at 82f0b59 (one commit on main 265ac8c; the worktree equals it): when the writer falls back to
+  the drafts, the skill records written_without: ["llm"] (GET /api/skills/{id} always has the field, [] otherwise),
+  and the skill step's summary is "Written without the language model (it did not answer): the steps are the
+  timeline's drafts and the title is a placeholder. Run step 01 again when the model answers."; a later good run
+  clears it; nothing rewrites at startup. Test: LLM refused -> flag + summary; answering again -> cleared, summary
+  normal. API.md. backend 223 passed + 1 skipped; contract + sim 247 passed, 9 skipped; ruff clean.
+- Not flagged on purpose: a run whose steps were written but whose SOP/quiz call failed (the steps are real; the quiz is
+  refilled later). The live sk_6c666232 predates the flag and was not touched.
 
 ## Next
-- After this merges the card is complete unless qa or ui2 find something. Note: pyzmq is not in release 8174a34;
-  it lands with the next release, if the lead makes one.
+- Waiting for the lead: merge 82f0b59.
 
 ## For the lead
 - ui's mock web/src/lib/mock/pipeline2.ts:102 still says "LeRobot, GR00T, MCAP or ONNX" (ui's file; the live page

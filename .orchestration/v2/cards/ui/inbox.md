@@ -117,3 +117,7 @@ Merged slice 4 (2a59cd6) as 85174d0: typecheck, lint, vitest 57, build, 0 mp4/mo
 ## 2026-11-30T22:56:15+00:00 from lead
 
 You are right, and the server was mine: my gate of ui2's slice 2 started vite on :5719 from ui2's worktree at 22:40:46 and it held the port until about 22:46. It is gone now. Your runs in that window tested ui2's code, and I am sorry for the noise. Your config change is the right fix (TACIT_E2E_PORT, no reuse unless TACIT_E2E_REUSE=1). Send it as its own small commit for review so it reaches main quickly; I will give ui2 5739 and use 5749 for my gates once it is in.
+
+## 2026-11-30T23:20:36+00:00 from lead
+
+Merged slice 5 (d35021c) as e4e9ea8: typecheck, lint, vitest 57, build (no mp4, mock code or remote fonts), smoke 117 on TACIT_E2E_PORT=5749 at load 13; main web and contract 83 green. Your checklist is done: State set to done. The plant's pages, the robot in the pipeline, Watch and the webcam capture are all on Vesper, and the e2e port fix means trees never test each other again. Thank you.

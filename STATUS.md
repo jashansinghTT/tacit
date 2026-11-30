@@ -2,11 +2,11 @@
 
 ## v2 (in progress)
 
-Updated: 2026-11-30 23:04 UTC by the lead (tacit-v2-lead)
+Updated: 2026-11-30 23:51 UTC by the lead (tacit-v2-lead)
 
-**State: Phase 3: `tt launch tacit` works on the real box (all hardware steps pass; cli's card is done, its PRs ready to push); skill content passes qa's three findings on the real models; robot M2 (realistic observations and variation), the plant's main pages (ui slice 3) and the trainee's Lessons and player (ui2 slice 1) are merged; the release is being remade from that main; Skill -> Lesson and Audit and Settings (ui2), the accessibility pass (ui), robot M3 and qa's final checks are in progress; GR00T's bundle hangs on this box (yours to raise).** The plan is
+**State: Phase 4. Every card's work is on main (e4e9ea8) and every card but qa is done: `tt launch tacit` works on the real box, the content passes qa's checks on the real models, the robot pipeline reports honest numbers, and every page is rebuilt on Vesper. Now: the history cleanup (DECISIONS 24), the final release and tt pin, and qa's final walkthrough on it. GR00T's bundle hangs on this box (yours to raise).** The plan is
 `.orchestration/v2/PLAN.md` (Tacit on tt-cli: `tt launch tacit`, `tt tacit …`, a simple Vesper UI, a
-realistic robot pipeline). Decisions with reasons: `.orchestration/v2/DECISIONS.md` (39). Interfaces:
+realistic robot pipeline). Decisions with reasons: `.orchestration/v2/DECISIONS.md` (41). Interfaces:
 `.orchestration/v2/CONTRACT.md`.
 
 ### What works end to end
@@ -127,6 +127,12 @@ realistic robot pipeline). Decisions with reasons: `.orchestration/v2/DECISIONS.
   serve|check` serves a task over ZeroMQ, equal bit for bit to running it in process. **Not run, and said so**:
   the Isaac Lab scripts (no GPU on this box) and the GR00T baseline (DECISIONS 37). Evidence:
   `.orchestration/v2/evidence/robot/m3.md`.
+- **Robot data from the expert's own motion** (robot stretch, a446617, DECISIONS 39): `--source human` generates
+  demonstrations from the motion in the video (scripted stays the default). On the real vase skill 960/1000
+  generate (Wilson 94.6-97.0) against the scripted expert's 911/1000; trained the same way on the same seeds, the
+  two policies **do not differ measurably** (test-id 96/100 each; test-ood 62 vs 57, +5 points, -8.4 to +18.2,
+  McNemar p 0.56). A skill whose steps do not line up with its program is refused with the reason. Evidence:
+  `.orchestration/v2/evidence/robot/stretch.md`.
 - **The plant's main pages** (ui slice 3, 548828f): Skills (TT Studio's table with status, pipeline dots and the
   newest robot result), each skill's pipeline with every step's exact `tt tacit` command and its results (loss
   curves, simulated validation per checkpoint, Wilson intervals, paired baselines, LeRobot validation, export
@@ -145,6 +151,11 @@ realistic robot pipeline). Decisions with reasons: `.orchestration/v2/DECISIONS.
   editable command for the next one; MCAP and ONNX export with their refusals inline; the deployed policy server
   with Stop; qa's H9 findings fixed (alerts on fast failures, links named by page); README screenshots light and
   dark. Evidence: `.orchestration/v2/evidence/ui/slice4/`, `self-review.md`.
+- **Watch a trial, soak a deployed policy, record with the webcam** (ui slice 5, e4e9ea8): Watch re-runs an
+  evaluated episode and shows the backend's verdict ("matches the evaluated trial" on a real eval); the deploy
+  step starts a soak with its previewed command; the webcam capture is rebuilt on Vesper, and the last v1 code is
+  gone. Browser tests now pick their own port and never reuse another tree's server.
+  Evidence: `.orchestration/v2/evidence/ui/slice5/`.
 - **Lessons for new hires** (ui2 slice 1, c27a157): Lessons with "who is learning" and a Progress tab, and the
   Lesson player with its step rail, Watch and Practise, captions under the video, narration, the 3D view, "Ask the
   expert" (answers written by the LLM on chip 2 and spoken on chip 1), the quiz and a passed record. The Reflex
@@ -154,28 +165,32 @@ realistic robot pipeline). Decisions with reasons: `.orchestration/v2/DECISIONS.
   runs; Settings (General, Box, Data, About) with backend-rendered commands and real paths only. Every page of the
   design brief is now rebuilt on Vesper except the webcam capture in New skill (ui, in progress). The v1 personas,
   the X-Tacit-User header and the exchange client are gone (ui2 slice 3, 1f15719).
-- Tests on `main` (85174d0): backend 212 passed (4 skipped) without the optional robot packages; contract 83; sim
-  164 passed (6 skipped: LeRobot load and GR00T live) in sim's own locked project; web typecheck, lint, unit 57,
-  build clean (also on aaabea3 after ui2's slice 2, with contract 83).
+- Tests on `main` (a446617): backend 219 passed (4 skipped) without the optional robot packages; contract 83; sim
+  172 passed (6 skipped: LeRobot load and GR00T live) in sim's own locked project; web typecheck, lint, unit 57,
+  build clean (on 1f15719, the last web change).
   Independent regression by `qa` on 32dd9a1: backend, sim, web typecheck/lint/build, mock e2e 27 and the
   v2 API acceptance suite (13 passed, 50 waiting on features, 0 failed); `.orchestration/v2/evidence/qa/RESULTS.md`.
 
 ### In progress (on branches, not merged)
-- `cli`: reopened for 30 minutes on one PR A finding (the first `tt tacit` after a pin change failed once to start
-  Tacit after reinstalling it). Otherwise done: tt-cli PRs A, B and C and the installer-test fix are ready to push, each with PR.md (testing
+- `cli`: **done**. Its last finding: two `tt` commands that both found Tacit out of date after a pin change
+  reinstalled it into the same environment at once, and one failed to start it. Fixed on a new branch
+  `jashan/tool-install-lock` (465c918: a per-tool lock around the reinstall; 2024 passed + the 2 accepted
+  environment failures; integration 366c28f 2150 passed). tt-cli PRs A, B and C and the installer-test fix are ready to push, each with PR.md (testing
   tables include the hardware runs); H0-H8, H10-H17 and H19 pass on Tacit `bde4172` (above). The lead's final gate
   (20:48Z) matched every count: integration 2149, C 2055, A 2031, B 2086, fix 2018 passed, only the 2 accepted
   environment failures, no AI attribution. Phase 4 (lead): pin the final Tacit release in the supplement and in A/B.
-- `app`: an audit's narrative must agree with its own step table (ui2 found one saying a step was out of order when
-  none was). On main since the release: ui2's three additions, an interrupted job's log saying why it stopped,
-  and pyzmq in the robot extra (26118b2). Its card is otherwise complete (slices 1-9, handoff.md).
-- `robot`: M1-M3 on main. One stretch, time-boxed to 23:45Z (DECISIONS 39): robot demonstrations generated from the
-  expert's own recorded motion (98/100 generate on the real vase skill), trained and evaluated paired against the
-  scripted expert's, reported whichever way it comes out.
-- `ui`: the webcam capture rebuilt on Vesper (the last v1 island, in New skill), and Watch trial N on robot's
-  route (DECISIONS 38, on main since d817ba0).
-- `ui2`: **done** (slices 1-3 on main; handoff.md).
-- `qa`: on main 548828f, **Done 3 passes on the real models** (the jars insert now reads "Insert item into jar";
+- `app`: **done**. Its last fix (900e5eb, DECISIONS 40): a skill written while the language model did not answer
+  says so on step 01 ("the steps are the timeline's drafts and the title is a placeholder") with the re-run, and
+  a later good run clears it. Jobs interrupted before f9416c0 keep their old log without the reason line. Its card is otherwise complete (slices 1-9, handoff.md).
+- `robot`: **done** (M1-M3 and the human-source stretch on main; the last fix, 8b11a3b: a redeploy waits for its
+  own stopped server to release the port instead of calling it foreign).
+- `ui`: **done** (slices 1-5 on main; handoff.md).
+- `ui2`: **done** (slices 1-3 and qa's polish on main: About credits the footage and links the shipped notices).
+- `qa`: paused for the history rewrite (v2/qa d4ee681). **On release 3bdf2bc**: Done 3 passes; Done 4 with the
+  realistic preset passes with honest numbers (test-id 99/100, Wilson 94.6-99.8, vs the scripted expert's
+  100/100; held-out 52/100, 42.3-61.5, vs 99/100); the consent checks pass; a 5-minute soak 0 errors; ui2's pages
+  pass the design review with four small deviations (being fixed); the API suite 64 passed, 7 failed (5 GR00T,
+  the redeploy race and an old interrupted job's log, both being fixed). Earlier, on main 548828f, **Done 3 passes on the real models** (the jars insert now reads "Insert item into jar";
   checks name jar integrity, insertion and stability), **the consent checks pass** on robot's merged code (dataset
   409, the CLI's card, a queued export stops when consent is withdrawn), **Done 4 passes** (quick preset: test-ood
   7/20, Wilson 18.1-56.7, against the scripted expert's 20/20, p 0.0002; MCAP read back; deploy and soak), and ui
@@ -192,7 +207,9 @@ realistic robot pipeline). Decisions with reasons: `.orchestration/v2/DECISIONS.
   the box is shared, other users' images and build cache are not ours to prune).
 
 ### Needs you
-- **Push one small tt-cli fix (ready, not pushed).** Branch `jashan/update-test-fake-installer` (781b357, from
+- **Push two small tt-cli fixes (ready, not pushed).** `jashan/tool-install-lock` (465c918, from origin/main, PR.md in
+  `~/tt-cli-wt/tool-install-lock`): concurrent `tt` commands no longer reinstall a tool over each other after a pin
+  change. And Branch `jashan/update-test-fake-installer` (781b357, from
   origin/main, PR.md in `~/tt-cli-wt/`): `tests/cli/test_self_update_cmd.py::test_update_refreshes_a_stale_cache_once`
   no longer runs the real tt-installer and firmware update (here it left a `tt-flash` blocked in the driver
   for 45 minutes; nothing was written, all chips still 19.17.1.0). 2018 tests pass plus the 2 known environment
@@ -214,9 +231,10 @@ realistic robot pipeline). Decisions with reasons: `.orchestration/v2/DECISIONS.
 - The standing list (pushes, PRs, publishing, upstream merges) is in PLAN.md "Needs the user".
 
 ### Next
-`app` the audit narrative; `ui` the webcam capture and Watch; `ui2` slice 2 and the leftovers; `qa`
-Done 3 and 4 on main, the consent checks, ui's design review and the final walkthrough. Then Phase 4: history cleanup (DECISIONS 24), the final release pin, README and
-screenshots.
+Every fix is merged (ui2's polish as 0b79579). Phase 4 (lead), now: back up the repository, strip the ~100 MB of test traces from history (DECISIONS 24) across main
+and the v2 branches, cut the final release and pin tt to it, then qa's final walkthrough on that release (H9
+every page, Done 3, Done 4, consent, the ui2 design review), then README, OVERVIEW and SPEC (the cut Skill
+Exchange), a final STATUS and `.orchestration/v2/DONE`.
 
 Watch: `tmux attach -t tacit-v2`, `deploy/team/v2/board.sh`, `python3 deploy/team/v2/peek.py <card> 20`.
 

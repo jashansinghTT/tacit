@@ -181,8 +181,8 @@ export function SceneLabel({ position, text, kind }: { position: [number, number
     <Html position={position} center zIndexRange={[20, 0]} style={{ pointerEvents: 'none' }}>
       <span
         className={
-          'telemetry block whitespace-nowrap rounded-xs px-1.5 py-px text-[10px] backdrop-blur-sm ' +
-          (kind === 'object' ? 'bg-ink-900/70 text-fg shadow-[inset_0_0_0_1px_rgb(255_255_255/0.14)]' : 'bg-ink-900/60 text-fg-muted shadow-[inset_0_0_0_1px_rgb(255_255_255/0.08)]')
+          'block whitespace-nowrap rounded-[2px] px-1.5 py-px font-vesper-mono text-[10px] tabular-nums backdrop-blur-sm ' +
+          (kind === 'object' ? 'bg-black/70 text-white shadow-[inset_0_0_0_1px_rgb(255_255_255/0.14)]' : 'bg-black/60 text-white/70 shadow-[inset_0_0_0_1px_rgb(255_255_255/0.08)]')
         }
       >
         {text}

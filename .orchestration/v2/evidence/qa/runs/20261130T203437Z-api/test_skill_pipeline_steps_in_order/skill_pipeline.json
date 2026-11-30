@@ -1,0 +1,231 @@
+[
+  {
+    "key": "skill",
+    "title": "Turn the video into a skill",
+    "description": "Hands, gaze and parts on chip 0, the steps and the why on chip 2, narration on chip 1.",
+    "command": "tt tacit skill process sk_62608870",
+    "argv": [
+      "tt",
+      "tacit",
+      "skill",
+      "process",
+      "sk_62608870"
+    ],
+    "runs_on": "chips:0-2",
+    "status": "done",
+    "job_id": "job_238f9aba",
+    "summary": "6 steps · 3D check verified",
+    "run": {
+      "method": "POST",
+      "path": "/api/skills/sk_62608870/process",
+      "params": {}
+    },
+    "logs_command": "tt tacit logs job_238f9aba --follow",
+    "cancel_command": "tt tacit cancel job_238f9aba",
+    "run_all": {
+      "command": "tt tacit run sk_62608870 --preset realistic",
+      "argv": [
+        "tt",
+        "tacit",
+        "run",
+        "sk_62608870",
+        "--preset",
+        "realistic"
+      ],
+      "run": {
+        "method": "POST",
+        "path": "/api/skills/sk_62608870/run",
+        "params": {
+          "preset": "realistic",
+          "from": null
+        }
+      }
+    }
+  },
+  {
+    "key": "task",
+    "title": "Check the task",
+    "description": "Turn the skill's robot program into a simulated task and check that the scripted expert can do it.",
+    "command": "tt tacit task check sk_62608870",
+    "argv": [
+      "tt",
+      "tacit",
+      "task",
+      "check",
+      "sk_62608870"
+    ],
+    "runs_on": "cpu",
+    "status": "done",
+    "job_id": "job_56a4f42b",
+    "summary": "expert on train 20/20 = 100% (95% CI 83.9-100.0)",
+    "run": {
+      "method": "POST",
+      "path": "/api/v2/robot/sk_62608870/task/check",
+      "params": {
+        "episodes": 20
+      }
+    },
+    "logs_command": "tt tacit logs job_56a4f42b --follow",
+    "cancel_command": "tt tacit cancel job_56a4f42b"
+  },
+  {
+    "key": "dataset",
+    "title": "Build a dataset",
+    "description": "Generate demonstrations in simulation (MuJoCo, on the CPU) and write them as a LeRobot dataset.",
+    "command": "tt tacit dataset build sk_62608870 --preset realistic",
+    "argv": [
+      "tt",
+      "tacit",
+      "dataset",
+      "build",
+      "sk_62608870",
+      "--preset",
+      "realistic"
+    ],
+    "runs_on": "cpu",
+    "status": "done",
+    "job_id": "job_1dd89d4e",
+    "summary": "151/200 episodes kept, 103,142 frames, LeRobot v3 validated",
+    "run": {
+      "method": "POST",
+      "path": "/api/v2/robot/sk_62608870/datasets",
+      "params": {
+        "preset": "realistic",
+        "episodes": 1000,
+        "source": "scripted",
+        "workers": 6,
+        "seed": 0
+      }
+    },
+    "logs_command": "tt tacit logs job_1dd89d4e --follow",
+    "cancel_command": "tt tacit cancel job_1dd89d4e"
+  },
+  {
+    "key": "train",
+    "title": "Train a policy",
+    "description": "Train a policy on the dataset on the CPU, several seeds, validated on held-out episodes.",
+    "command": "tt tacit train ds_e705e4c5 --steps 20000 --seeds 3",
+    "argv": [
+      "tt",
+      "tacit",
+      "train",
+      "ds_e705e4c5",
+      "--steps",
+      "20000",
+      "--seeds",
+      "3"
+    ],
+    "runs_on": "cpu",
+    "status": "done",
+    "job_id": "job_d777d974",
+    "summary": "best seed 0 @ step 2500, sim-val 20/20 = 100% (95% CI 83.9-100.0)",
+    "run": {
+      "method": "POST",
+      "path": "/api/v2/robot/datasets/ds_e705e4c5/train",
+      "params": {
+        "preset": "realistic",
+        "steps": 20000,
+        "seeds": 3,
+        "policy": "bc-mlp",
+        "device": "cpu"
+      }
+    },
+    "logs_command": "tt tacit logs job_d777d974 --follow",
+    "cancel_command": "tt tacit cancel job_d777d974"
+  },
+  {
+    "key": "eval",
+    "title": "Evaluate",
+    "description": "Run the policy on test episodes, in distribution and held out, with 95% intervals.",
+    "command": "tt tacit eval tr_4e47a2de --skill sk_62608870 --split test-id --episodes 100 --baseline scripted",
+    "argv": [
+      "tt",
+      "tacit",
+      "eval",
+      "tr_4e47a2de",
+      "--skill",
+      "sk_62608870",
+      "--split",
+      "test-id",
+      "--episodes",
+      "100",
+      "--baseline",
+      "scripted"
+    ],
+    "runs_on": "cpu",
+    "status": "done",
+    "job_id": "job_58f3e3f6",
+    "summary": "test_id 50/50 = 100% (95% CI 92.9-100.0)",
+    "run": {
+      "method": "POST",
+      "path": "/api/v2/robot/evals",
+      "params": {
+        "skill_id": "sk_62608870",
+        "target": "tr_4e47a2de",
+        "splits": [
+          "test_id"
+        ],
+        "episodes": 100,
+        "workers": 6,
+        "baseline": "scripted"
+      }
+    },
+    "logs_command": "tt tacit logs job_58f3e3f6 --follow",
+    "cancel_command": "tt tacit cancel job_58f3e3f6"
+  },
+  {
+    "key": "export",
+    "title": "Export",
+    "description": "Write the dataset or the policy for other tools: LeRobot, GR00T, MCAP or ONNX.",
+    "command": "tt tacit export ds_e705e4c5 --format lerobot",
+    "argv": [
+      "tt",
+      "tacit",
+      "export",
+      "ds_e705e4c5",
+      "--format",
+      "lerobot"
+    ],
+    "runs_on": "cpu",
+    "status": "done",
+    "job_id": "job_09d4421f",
+    "summary": "lerobot: 5 files, valid",
+    "run": {
+      "method": "POST",
+      "path": "/api/v2/robot/exports",
+      "params": {
+        "source": "ds_e705e4c5",
+        "format": "lerobot"
+      }
+    },
+    "logs_command": "tt tacit logs job_09d4421f --follow",
+    "cancel_command": "tt tacit cancel job_09d4421f"
+  },
+  {
+    "key": "deploy",
+    "title": "Deploy",
+    "description": "Serve the policy, check it answers like it did in training, and soak it.",
+    "command": "tt tacit deploy tr_4e47a2de",
+    "argv": [
+      "tt",
+      "tacit",
+      "deploy",
+      "tr_4e47a2de"
+    ],
+    "runs_on": "cpu",
+    "status": "idle",
+    "job_id": null,
+    "summary": "",
+    "run": {
+      "method": "POST",
+      "path": "/api/v2/robot/deploy",
+      "params": {
+        "run_id": "tr_4e47a2de",
+        "target": "cpu",
+        "port": 21031
+      }
+    },
+    "logs_command": null,
+    "cancel_command": null
+  }
+]

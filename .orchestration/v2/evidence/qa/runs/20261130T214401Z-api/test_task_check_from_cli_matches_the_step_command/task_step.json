@@ -1,0 +1,26 @@
+{
+  "key": "task",
+  "title": "Check the task",
+  "description": "Turn the skill's robot program into a simulated task and check that the scripted expert can do it.",
+  "command": "tt tacit task check sk_1ed1facd",
+  "argv": [
+    "tt",
+    "tacit",
+    "task",
+    "check",
+    "sk_1ed1facd"
+  ],
+  "runs_on": "cpu",
+  "status": "done",
+  "job_id": "job_89191ff2",
+  "summary": "expert on train 20/20 = 100% (95% CI 83.9-100.0)",
+  "run": {
+    "method": "POST",
+    "path": "/api/v2/robot/sk_1ed1facd/task/check",
+    "params": {
+      "episodes": 20
+    }
+  },
+  "logs_command": "tt tacit logs job_89191ff2 --follow",
+  "cancel_command": "tt tacit cancel job_89191ff2"
+}

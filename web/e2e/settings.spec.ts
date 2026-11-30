@@ -58,6 +58,37 @@ test('Data: the data directory, where exports go, and the consent text New skill
   await expect(page.getByTestId('new-consent')).toContainText(consent!)
 })
 
+test('About credits the sample footage, links the third-party notices, and the version keeps its case', async ({ page }) => {
+  await page.goto('/lessons')
+  // The footer button uppercases its label; the version stays as the backend reports it.
+  const footerVersion = page.getByTestId('footer-version').locator('span.normal-case')
+  await expect(footerVersion).toHaveText('2.0.0b1')
+  expect(await footerVersion.evaluate((el) => getComputedStyle(el).textTransform)).toBe('none')
+  await page.getByTestId('footer-version').click()
+  const dialog = page.getByRole('dialog', { name: 'Settings' })
+  const credits = dialog.getByTestId('settings-sample-credits')
+  await expect(credits.locator('li')).toHaveCount(2)
+  await expect(credits).toContainText('Kitting an M6 bracket set')
+  await expect(credits).toContainText('Video: Tacit mock renderer')
+  const notices = dialog.getByTestId('settings-notices')
+  await expect(notices).toHaveAttribute('href', '/notices.txt')
+  const res = await page.request.get('/notices.txt')
+  expect(res.status()).toBe(200)
+  expect(await res.text()).toContain('Third-party notices')
+})
+
+test('the dialog keeps one height across its tabs', async ({ page }) => {
+  const dialog = await openSettings(page)
+  const heights: number[] = []
+  for (const tab of ['General', 'Box', 'Data', 'About']) {
+    await dialog.getByRole('tab', { name: tab }).click()
+    await expect(dialog.getByRole('tab', { name: tab })).toHaveAttribute('aria-selected', 'true')
+    await page.waitForTimeout(300)
+    heights.push(Math.round((await page.getByTestId('settings-modal').boundingBox())!.height))
+  }
+  expect(new Set(heights).size, `heights ${heights.join(', ')}`).toBe(1)
+})
+
 test('About opens from the footer; the tab is kept while the dialog is open', async ({ page }) => {
   await page.goto('/lessons')
   await page.getByTestId('footer-version').click()

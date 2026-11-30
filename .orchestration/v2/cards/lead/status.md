@@ -1,6 +1,6 @@
 # Status: lead
 State: running
-Updated: 2026-11-30T23:04:14+00:00
+Updated: 2026-11-30T23:46:17+00:00
 
 ## Works
 - Five workers live in tmux `tacit-v2` (app, robot, ui, qa, ui2; cli's card complete, ui2 enabled 20:33Z); supervisor up.
@@ -21,7 +21,7 @@ Updated: 2026-11-30T23:04:14+00:00
 - cli slice 1 reviewed: integration branch 2149 passed (2 accepted env failures), scope and PR.md fine.
 - Hardware: all four chips lent to cli (1 and 3 now, 0 and 2 from 19:00 UTC): H0, the GR00T placement test
   (DECISIONS 27), then H6 and H10-H17. cli hands every chip back in board.json when done.
-- Decisions 14-39 (39: robot's human-source stretch, time-boxed 23:45Z; 38: Watch trial N replays the evaluated episode itself, checked against its row; 37: no more GR00T tries, evidence to the user; 36: one MuJoCo for product, sim tests and published numbers, fixtures not luck; 35: an insert never names its container as the thing put in; 33: commands wrap; 34: robot steps wait for the processed skill; 31: GR00T's bundle hangs on any chip, layout stays; 30: consent gates every export of a skill's data; 29: run-remaining-steps and tacit run are one server-side job; 26: no tt device status/tt-smi on held chips; 27: GR00T placement test, tt-model #181;
+- Decisions 14-41 (41: qa screenshots in git once, for the final release; 40: a skill written without the LLM says so, never auto-rewritten; 39: robot's human-source stretch, time-boxed 23:45Z; 38: Watch trial N replays the evaluated episode itself, checked against its row; 37: no more GR00T tries, evidence to the user; 36: one MuJoCo for product, sim tests and published numbers, fixtures not luck; 35: an insert never names its container as the thing put in; 33: commands wrap; 34: robot steps wait for the processed skill; 31: GR00T's bundle hangs on any chip, layout stays; 30: consent gates every export of a skill's data; 29: run-remaining-steps and tacit run are one server-side job; 26: no tt device status/tt-smi on held chips; 27: GR00T placement test, tt-model #181;
   28: every run param with a flag is rendered).
 - H0 passed (speech warm boot 3 min 40 s); chip 1 back. env.sh now sets TT_MANIFEST_PATH (local supplement,
   Tacit fc51e7e) so tt tacit works for every session; checked with tt tacit status --help.
@@ -51,9 +51,17 @@ Updated: 2026-11-30T23:04:14+00:00
   ui2 gate's vite; ui makes the e2e port configurable (TACIT_E2E_PORT, no reuse): ui2 5739, lead gates 5749 after it lands.
 - Release 3bdf2bc verified (app's install check + lead's tag check); tt pin moved (backup .bak-8174a34); first tt tacit
   after the bump failed once to exec (cli reopened, 30 min). qa: final walkthrough on 3bdf2bc.
-- In gate: app 45fa8e7 (audit narrative), robot 77d4d70 (stretch: human 960/1000 vs scripted 911/1000 generated;
-  policies equal, test_id 96 vs 96, test_ood 62 vs 57, p 0.56).
-- Reviews: ui2 slice 2, app audit narrative, ui webcam + Watch, robot stretch, qa merges. New release after ui2 slice 2.
+- 23:1xZ: app 45fa8e7 as 13baa96, robot stretch 77d4d70 as a446617; app and robot cards done. Main a446617: backend
+  219+4s, contract 83, sim 172+6s. Open cards: ui (webcam, Watch, e2e port), cli (30 min), qa (final walkthrough).
+- 23:2xZ: ui slice 5 (d35021c) as e4e9ea8; ui and cli (tool-install-lock 465c918) done. All cards done but qa.
+- Phase 4 now: backup bundle, history cleanup (DECISIONS 24), final release + tt pin, qa final walkthrough, docs, DONE.
+  Rewrite plan (after qa says 'paused at <sha>'): bundle --all to ~/tacit-backup-*.bundle + verify; record tip trees
+  of main and v2/*; uvx git-filter-repo --path .orchestration/v2/evidence/qa/regress/20261130T172526Z/ --invert-paths
+  --force; re-add origin (https://github.com/jashansinghTT/tacit.git, never push); compare tip trees (must match);
+  reflog expire + gc; sizes before/after; worktrees clean. Target: 1932 blobs, 76.9 MB on disk; pack 514 MB before.
+- 23:4xZ: app D40 (82f0b59) as 900e5eb, robot redeploy (f4f35bd) as 8b11a3b; both done; main backend 222+4s, contract 83.
+- qa paused at d4ee681 (23:34Z). Reopened 23:34Z, 30 min each: app (D40 + old interrupted log), robot (redeploy race), ui2
+  (About credits/notices, version case, Settings height, SOP 70ch). Then rewrite -> final release -> pin -> qa final pass (pw/final/).
 - Next state commit: qa content/runs/review, ui slice3 screenshots (at its review).
 
 ## Blockers

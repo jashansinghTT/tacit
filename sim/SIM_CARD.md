@@ -114,6 +114,25 @@ exact McNemar). "Robot-ready" means the lower bound of the test_id interval is a
   row in `episodes.csv` (DECISIONS 38). A batch-1 policy forward is bit-identical at 1, 2, 4 and 8 torch
   threads, so a replay in the app's process matches a worker's episode.
 
+## Demonstrations from the expert's own motion (`--source human`)
+
+`tacit_sim.mimic` (MimicGen-style) cuts the expert's retargeted wrist path at the skill's steps into reach and
+carry cycles, re-anchors one cycle per task onto each new scene's part and bin, keeps the expert's path shape in
+between, and runs it with Tacit's IK; only successes are kept. What comes from the person: the number of source
+cycles and the shape and order of each reach and carry. What the generator adds as robot rules: the grasp yaw
+(from the part), a vertical last 4 cm onto the part, a 2.5 cm clearance over other parts and bin walls, and the
+scripted expert's speeds. Without the clearance the expert's low carries hit the vase's wall (3% generation
+success); without the vertical pre-grasp, 79%.
+
+On "Place flowers in a vase" (5 cycles from one video; realistic defaults: noisy observations, per-episode
+variation, latency), through the app: 960 of 1,000 episodes generated (96.0%, 95% CI 94.6-97.0; the scripted
+expert with DART noise keeps 91.1%), with 29% fewer frames per episode than the scripted expert's. A policy
+trained on them (20k steps x 3 seeds) scores test_id 96/100 (90.2-98.4) and test_ood 62/100 (52.2-70.9); one
+trained on the scripted dataset scores 96/100 and 57/100. Paired on the same seeds, human minus scripted: test_id
++0 points (-6.4 to +6.4), test_ood +5 points (-8.4 to +18.2, McNemar p 0.56): no measurable difference. These
+generated episodes carry no DART noise (no recoveries to learn from). A skill whose steps do not line up with its
+program (one step per pick-and-place task, or one cycle per step for a one-task program) is refused.
+
 ## The expert's own demonstration (research S0)
 
 `tacit_sim.datasets.human` exports a processed skill's hands, gaze, detections and steps as LeRobot

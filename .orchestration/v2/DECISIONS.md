@@ -306,3 +306,22 @@ old entry (supersede it with a new one instead).
     already has the real vase skill generating 98/100 demonstrations. The lead had called the card done at M3 before
     seeing that. If it is not ready for review by 23:45Z, what is done is merged behind the scripted default, and
     the rest is written up as not finished.
+
+40. **A skill written without the language model says so, and is never rewritten behind the user's back.** When the
+    writer falls back (the LLM refused or failed), the skill records which stages fell back (e.g.
+    `written_without: ["llm"]`), and the skill step's summary says it plainly: "Written without the language model
+    (it did not answer): the steps are the timeline's drafts and the title is a placeholder. Run step 01 again when
+    the model answers." The step's existing re-run (`tt tacit skill process <skill>`) is the action. A later
+    successful run clears it. Startup does not re-run the writer by itself, because the expert may have edited the
+    steps since. Why: the planning session found `sk_6c666232` "ready" as "Recorded skill" with template steps,
+    processed while the LLM restarted during the H-steps. Degraded processing is a designed path (DECISIONS 22),
+    so this will happen to real users, and a ready skill must not hide that its content is drafts. qa's final pass
+    includes a skill processed with the LLM refused and then processed again with it answering.
+
+41. **qa's browser screenshots are kept in git once, for the final release.** Every run's text results (JSON,
+    Markdown, logs, RESULTS.md, reviews) are committed. The PNGs of intermediate browser runs stay on the box,
+    ignored by `.orchestration/v2/evidence/qa/pw/**/*.png`. The final release's walkthrough goes in
+    `pw/final/`, one screenshot per page per theme at one width, and is committed. Screenshots already in history
+    stay, because earlier reviews link to them. Why: five intermediate real-stack runs had produced 117 MB of
+    near-identical full-page PNGs, more than the 77 MB DECISIONS 24 removes from history. A public repository
+    should carry the evidence that backs a claim, once.

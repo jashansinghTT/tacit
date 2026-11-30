@@ -1,0 +1,8 @@
+$ /home/jashan/.local/share/tacit-v2/bin/tt tacit export ds_b79e6931 --format mcap --json
+exit 7
+--- stdout
+
+--- stderr
+Unsupported: --format mcap is not available yet (M2 (ROS 2 MCAP))
+→ Next: export lerobot (v3.0), lerobot-v21 or npz
+

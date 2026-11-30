@@ -169,6 +169,7 @@ async def _process_skill(job: jobs.Job, skill_id: str) -> dict:
     except (ModelUnavailable, ValueError) as e:  # keep the steps if they were written; drafts otherwise
         log.warning("writer fallback: %s", e)
         job.stage_progress(1.0, f"LLM unavailable ({e})" + ("; used drafts" if struct is None else ""))
+    drafts = struct is None   # DECISIONS 40: the steps and title are the timeline's drafts, and the skill says so
     struct = struct or _fallback_structure(steps)
     out_steps = []
     groups = merge_repeats(merge_groups(struct.get("steps", []), steps))
@@ -206,6 +207,7 @@ async def _process_skill(job: jobs.Job, skill_id: str) -> dict:
     names = struct.get("object_names") if isinstance(struct.get("object_names"), dict) else {}
     skill["object_names"] = {str(k): str(v) for k, v in names.items() if k and v and str(k) != str(v)}   # detector label -> name
     skill["checks"] = [str(c) for c in struct.get("checks") or [] if str(c).strip()][:8]
+    skill["written_without"] = ["llm"] if drafts else []   # a successful write clears it; nothing rewrites it on its own
     skill.update({"title": title, "summary": struct.get("summary", ""), "steps": out_steps,
                   "sop_markdown": docs.get("sop_markdown", ""), "quiz": docs.get("quiz", [])[:5], "safety": docs.get("safety", [])[:4]})
     robot = skill.setdefault("robot", {})

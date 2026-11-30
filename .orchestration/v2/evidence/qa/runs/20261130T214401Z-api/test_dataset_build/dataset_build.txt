@@ -1,0 +1,124 @@
+$ /home/jashan/.local/share/tacit-v2/bin/tt tacit dataset build sk_1ed1facd --preset realistic --json
+exit 0
+--- stdout
+{
+  "id": "ds_90f2114c",
+  "skill_id": "sk_1ed1facd",
+  "status": "done",
+  "created_at": "2026-11-30T21:44:56+0000",
+  "task_hash": "ba010ff431c9",
+  "episodes": 1000,
+  "source": "scripted",
+  "seed": 0,
+  "preset": "realistic",
+  "updated_at": "2026-11-30T21:44:56.027Z",
+  "job_id": "job_59e58003",
+  "started_at": "2026-11-30T21:44:14.687Z",
+  "dart": true,
+  "observation": "noisy_state",
+  "kept": 880,
+  "generator": {
+    "k": 880,
+    "n": 1000,
+    "rate": 0.88,
+    "ci": [
+      0.858391,
+      0.898701
+    ]
+  },
+  "frames": 329529,
+  "frames_all": 394329,
+  "robot_hours": 3.051,
+  "episode_length": {
+    "min": 206,
+    "median": 364.0,
+    "max": 540
+  },
+  "seeds": {
+    "first": 1000000,
+    "last": 1000999
+  },
+  "formats": [
+    "npz",
+    "lerobot-v3"
+  ],
+  "lerobot_validated": true,
+  "validation": {
+    "lerobot": {
+      "ok": true,
+      "version": "v3.0",
+      "episodes": 880,
+      "frames": 329529,
+      "errors": []
+    }
+  },
+  "task": {
+    "task_hash": "ba010ff431c9",
+    "tasks": [
+      "candle jar -> candle jar"
+    ],
+    "objects": [
+      "candle jar (cylinder)"
+    ],
+    "bins": [
+      "candle jar"
+    ],
+    "spawn": {
+      "x": [
+        0.32,
+        0.5
+      ],
+      "y": [
+        -0.24,
+        0.24
+      ]
+    },
+    "observation": "noisy_state",
+    "splits": {
+      "train": 1000000,
+      "val": {
+        "first_seed": 2000000,
+        "episodes": 50
+      },
+      "test_id": {
+        "first_seed": 3000000,
+        "episodes": 100
+      },
+      "test_ood": {
+        "first_seed": 4000000,
+        "episodes": 100
+      }
+    },
+    "horizon_s": 18.0
+  },
+  "workers": 6,
+  "seconds": 41.3,
+  "git": "17ae6e053277",
+  "path": "/home/jashan/.cache/tacit-qa/home-18714/data/skills/sk_1ed1facd/robot/datasets/ds_90f2114c",
+  "size_bytes": 115297496,
+  "finished_at": "2026-11-30T21:44:56.027Z"
+}
+
+--- stderr
+▸ Generate demonstrations (MuJoCo@cpu): 1000 episodes on 6 workers
+  1/1000 episodes, 1 kept
+  75/1000 episodes, 71 kept
+  144/1000 episodes, 135 kept
+  213/1000 episodes, 194 kept
+  288/1000 episodes, 253 kept
+  359/1000 episodes, 318 kept
+  434/1000 episodes, 384 kept
+  496/1000 episodes, 439 kept
+  563/1000 episodes, 499 kept
+  627/1000 episodes, 553 kept
+  690/1000 episodes, 609 kept
+  766/1000 episodes, 675 kept
+  836/1000 episodes, 737 kept
+  897/1000 episodes, 793 kept
+  957/1000 episodes, 842 kept
+  1000/1000 episodes, 880 kept
+✓ Generate demonstrations 41.3s: 880/1000 kept
+▸ Validate the LeRobot dataset: LeRobot v3.0 layout
+✓ Validate the LeRobot dataset 0.0s: valid
+Done
+

@@ -1,0 +1,42 @@
+{
+  "H6": {
+    "step": "cold `tt launch tacit`",
+    "status": "**pass** 19:27-19:31Z",
+    "result": "Tacit bde4172 installed through tt. Vision, speech and llm stopped cleanly through tt (3 s, 5 s, 1 s); no container left. `tt launch tacit -y`: `tacit up` found the pinned vision member images, reused the cohost image (`003ea810f61d`) with its own manifest, and served 4 groups detached. **vision chip 0 ready 36.8 s · speech chip 1 2 m 40 s · llm chip 2 4 m 17 s · gr00t chip 3 `booting (optional; the app does not wait for it)` · app :8710 5.2 s · total 4 m 26 s**, exit 0 (warm kernel caches; first-ever cold boots were 626/917/724 s in step 1). Cosmetic: the `tt-model with the co-host runtime` row prints twice (Tacit). (hw/H6.txt)"
+  },
+  "H10": {
+    "step": "`tt launch tacit` again: \"already running\" within 5 s, containers' StartedAt unchanged",
+    "status": "**pass** 19:32Z",
+    "result": "`Tacit is already running at http://127.0.0.1:8710 (optional: gr00t booting).` in **0.61 s**, exit 0; all four containers' `StartedAt` unchanged (hw/H10.txt)"
+  },
+  "H12": {
+    "step": "`tt launch stop tacit --keep-models`",
+    "status": "**pass** 19:38Z",
+    "result": "`app stopped`; gr00t, llm, speech, vision `kept (--keep-models)`; 1 s, exit 0; :8710 refused; 4 containers still up (hw/H12.txt)"
+  },
+  "H13": {
+    "step": "stop speech, `tt launch tacit -y` restarts only speech",
+    "status": "**pass** 19:38-19:42Z",
+    "result": "`tt model stop` speech clean 29.8 s; `tt launch tacit -y`: \"vision ready, speech absent, llm ready, gr00t booting\" → served speech only (**ready 2 m 58 s**), gr00t `booting (optional…)`, app started 3.1 s; exit 0 after 184 s; vision/llm/gr00t `StartedAt` unchanged (hw/H13.txt)"
+  },
+  "H14": {
+    "step": "no-clobber, chip: another bundle on a recipe chip",
+    "status": "**pass** 19:51Z",
+    "result": "Attempt 1: `tt serve tt-hous/gpt-oss-20b-p150 --device-id 2` exited at once (\"GPT-OSS 20B: Pass --device /dev/tenstorrent/0 to docker run\", tt-model #181 in that bundle), so the board was free and `tt launch tacit -y` correctly served llm (5 m 50 s) and reused the app. Attempt 2, with llm stopped and a **stand-in holder** (a container I started that has tt-model's labels for `tt-hous/gpt-oss-20b-p150` and `/dev/tenstorrent/2` mounted, running `sleep`; it never opens the device): `tt launch tacit -y` refused in 1 s, exit 1: \"tacit can't start its default recipe: something else holds the board. tt-model is serving tt-hous/gpt-oss-20b-p150, on chips the default recipe needs. → Free the board with `tt model stop tt-hous/gpt-oss-20b-p150`\". Nothing started (5/5 containers); the holder was untouched, then stopped by me (hw/H14.txt)"
+  },
+  "H15": {
+    "step": "no-clobber, port: `python3 -m http.server 21020` with llm stopped",
+    "status": "**pass** 19:51Z",
+    "result": "`:21020/v1/models` 404 from the dummy server; `tt launch tacit -y` refused in 1 s, exit 1: \"Tacit can't start its default recipe: one of its ports is taken. Port 21020 answers, and Tacit's llm group serves there; its ports are fixed.\"; nothing started; dummy server stopped (hw/H15.txt)"
+  },
+  "H16": {
+    "step": "failure path (Tacit has no `TACIT_UP_TIMEOUT`; `tt launch tacit` passes no wait, so through tt's escape hatch: `tt tacit exec up --recipe default --wait 20`, llm absent)",
+    "status": "**pass** 19:51Z",
+    "result": "`✗ llm chip 2 not ready after 20.0s` · `✓ llm stopped (this run started it)` · card \"llm did not come up: Stopped what this run started and did not come up: llm. Ready groups stay up; the app was not started.\" with `tt model logs …` and the log path; exit 1 after 28 s; vision/speech/gr00t `StartedAt` unchanged. Finding for app: the card's next step says `tacit up`, but under `TACIT_FRONTEND=tt` CONTRACT 4 wants `tt launch tacit` (hw/H16.txt)"
+  },
+  "H17": {
+    "step": "`tt launch stop tacit`",
+    "status": "**pass** 19:52-20:02Z",
+    "result": "Setup: llm served **outside Tacit** (`tt serve … --device-id 2`, ready in 372 s), then `tt launch tacit` → \"already running (optional: gr00t booting)\"; status shows llm `started_by_tacit=false`. `tt launch stop tacit`: app stopped; gr00t (2 m 44 s, killed + reset scoped to chip 3), speech (5.8 s) and vision (5.7 s) stopped; **llm left serving**; exit 0 after 177 s. Cosmetic for app: `tacit down` prints no \"left serving\" line for the reused group. End state restored through `tt serve`: vision chip 0, speech chip 1 ready in 201 s, llm chip 2; `tt model ps` all healthy; chip 3 free; fw 19.17.1.0 everywhere (hw/H17.txt)"
+  }
+}

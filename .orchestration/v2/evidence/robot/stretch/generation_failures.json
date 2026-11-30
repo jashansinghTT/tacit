@@ -1,0 +1,256 @@
+{
+ "failed": 40,
+ "of": 1000,
+ "why": {
+  "missed the grasp (never lifted the part)": 30,
+  "lost the part while carrying (back to pick)": 10
+ },
+ "by_cycle": {
+  "5": 15,
+  "4": 15,
+  "1": 9,
+  "2": 1
+ },
+ "rows": [
+  {
+   "seed": 1000017,
+   "cycle": 0,
+   "why": "missed the grasp (never lifted the part)",
+   "steps": 357
+  },
+  {
+   "seed": 1000020,
+   "cycle": 1,
+   "why": "missed the grasp (never lifted the part)",
+   "steps": 322
+  },
+  {
+   "seed": 1000109,
+   "cycle": 4,
+   "why": "missed the grasp (never lifted the part)",
+   "steps": 286
+  },
+  {
+   "seed": 1000114,
+   "cycle": 0,
+   "why": "missed the grasp (never lifted the part)",
+   "steps": 281
+  },
+  {
+   "seed": 1000121,
+   "cycle": 4,
+   "why": "missed the grasp (never lifted the part)",
+   "steps": 353
+  },
+  {
+   "seed": 1000135,
+   "cycle": 0,
+   "why": "missed the grasp (never lifted the part)",
+   "steps": 275
+  },
+  {
+   "seed": 1000143,
+   "cycle": 0,
+   "why": "lost the part while carrying (back to pick)",
+   "steps": 315
+  },
+  {
+   "seed": 1000180,
+   "cycle": 3,
+   "why": "missed the grasp (never lifted the part)",
+   "steps": 297
+  },
+  {
+   "seed": 1000207,
+   "cycle": 3,
+   "why": "missed the grasp (never lifted the part)",
+   "steps": 274
+  },
+  {
+   "seed": 1000231,
+   "cycle": 3,
+   "why": "missed the grasp (never lifted the part)",
+   "steps": 420
+  },
+  {
+   "seed": 1000242,
+   "cycle": 4,
+   "why": "missed the grasp (never lifted the part)",
+   "steps": 320
+  },
+  {
+   "seed": 1000280,
+   "cycle": 4,
+   "why": "missed the grasp (never lifted the part)",
+   "steps": 299
+  },
+  {
+   "seed": 1000286,
+   "cycle": 4,
+   "why": "missed the grasp (never lifted the part)",
+   "steps": 385
+  },
+  {
+   "seed": 1000328,
+   "cycle": 4,
+   "why": "lost the part while carrying (back to pick)",
+   "steps": 366
+  },
+  {
+   "seed": 1000401,
+   "cycle": 4,
+   "why": "missed the grasp (never lifted the part)",
+   "steps": 386
+  },
+  {
+   "seed": 1000443,
+   "cycle": 4,
+   "why": "lost the part while carrying (back to pick)",
+   "steps": 428
+  },
+  {
+   "seed": 1000445,
+   "cycle": 0,
+   "why": "missed the grasp (never lifted the part)",
+   "steps": 308
+  },
+  {
+   "seed": 1000449,
+   "cycle": 0,
+   "why": "lost the part while carrying (back to pick)",
+   "steps": 365
+  },
+  {
+   "seed": 1000460,
+   "cycle": 0,
+   "why": "missed the grasp (never lifted the part)",
+   "steps": 345
+  },
+  {
+   "seed": 1000491,
+   "cycle": 3,
+   "why": "missed the grasp (never lifted the part)",
+   "steps": 368
+  },
+  {
+   "seed": 1000528,
+   "cycle": 3,
+   "why": "missed the grasp (never lifted the part)",
+   "steps": 414
+  },
+  {
+   "seed": 1000547,
+   "cycle": 3,
+   "why": "lost the part while carrying (back to pick)",
+   "steps": 310
+  },
+  {
+   "seed": 1000596,
+   "cycle": 3,
+   "why": "missed the grasp (never lifted the part)",
+   "steps": 255
+  },
+  {
+   "seed": 1000597,
+   "cycle": 4,
+   "why": "lost the part while carrying (back to pick)",
+   "steps": 346
+  },
+  {
+   "seed": 1000641,
+   "cycle": 3,
+   "why": "missed the grasp (never lifted the part)",
+   "steps": 367
+  },
+  {
+   "seed": 1000645,
+   "cycle": 3,
+   "why": "missed the grasp (never lifted the part)",
+   "steps": 323
+  },
+  {
+   "seed": 1000660,
+   "cycle": 4,
+   "why": "lost the part while carrying (back to pick)",
+   "steps": 263
+  },
+  {
+   "seed": 1000770,
+   "cycle": 0,
+   "why": "missed the grasp (never lifted the part)",
+   "steps": 403
+  },
+  {
+   "seed": 1000820,
+   "cycle": 3,
+   "why": "lost the part while carrying (back to pick)",
+   "steps": 321
+  },
+  {
+   "seed": 1000843,
+   "cycle": 3,
+   "why": "missed the grasp (never lifted the part)",
+   "steps": 271
+  },
+  {
+   "seed": 1000856,
+   "cycle": 4,
+   "why": "missed the grasp (never lifted the part)",
+   "steps": 417
+  },
+  {
+   "seed": 1000863,
+   "cycle": 3,
+   "why": "missed the grasp (never lifted the part)",
+   "steps": 297
+  },
+  {
+   "seed": 1000864,
+   "cycle": 4,
+   "why": "missed the grasp (never lifted the part)",
+   "steps": 420
+  },
+  {
+   "seed": 1000871,
+   "cycle": 3,
+   "why": "lost the part while carrying (back to pick)",
+   "steps": 413
+  },
+  {
+   "seed": 1000876,
+   "cycle": 4,
+   "why": "missed the grasp (never lifted the part)",
+   "steps": 257
+  },
+  {
+   "seed": 1000882,
+   "cycle": 4,
+   "why": "missed the grasp (never lifted the part)",
+   "steps": 311
+  },
+  {
+   "seed": 1000902,
+   "cycle": 3,
+   "why": "lost the part while carrying (back to pick)",
+   "steps": 456
+  },
+  {
+   "seed": 1000905,
+   "cycle": 3,
+   "why": "missed the grasp (never lifted the part)",
+   "steps": 339
+  },
+  {
+   "seed": 1000922,
+   "cycle": 4,
+   "why": "missed the grasp (never lifted the part)",
+   "steps": 284
+  },
+  {
+   "seed": 1000963,
+   "cycle": 0,
+   "why": "missed the grasp (never lifted the part)",
+   "steps": 331
+  }
+ ]
+}

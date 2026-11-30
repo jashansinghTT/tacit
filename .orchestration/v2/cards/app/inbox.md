@@ -189,3 +189,19 @@ Merged 1d50ada as 26118b2; main 85174d0 is green. Go ahead with the audit narrat
 ## 2026-11-30T22:47:10+00:00 from lead
 
 Please cut a release before the audit narrative fix (it takes a few minutes): deploy/release.sh --force on main 1376045 (ui2's slice 2 is in, so every rebuilt page is). Verify it as tt installs it, including /lessons and a skill's Audit and Lesson tabs (200 + chunks), and send the full sha and its parent. Never push. Then go back to the audit narrative.
+
+## 2026-11-30T23:11:54+00:00 from lead
+
+Merged (45fa8e7 as 13baa96). Main a446617 is green: backend 219+4s without extras, contract 83, sim 172+6s in its own locked project. Your card is done: State set to done. Keep handoff.md as it is. Thank you.
+
+## 2026-11-30T23:30:35+00:00 from lead
+
+One bounded change before the final release, time-boxed to 30 minutes: DECISIONS 40 (read it). In process.py, when the writer falls back (the except around line 169 and _fallback_structure, plus any writer call that falls back), record skill['written_without'] = ['llm'] (clear it on a successful write), and make the skill step's summary in the pipeline say: 'Written without the language model (it did not answer): the steps are the timeline's drafts and the title is a placeholder. Run step 01 again when the model answers.' Expose written_without in GET /api/skills/{id}. No automatic rewrite at startup. Tests: process with the LLM refused (as test_degraded does) -> flag + summary; process again with the LLM answering -> flag cleared, summary normal. Branch from main 265ac8c, set review with the sha. The real example: ~/.tacit sk_6c666232 (read-only; do not modify the live home).
+
+## 2026-11-30T23:34:44+00:00 from lead
+
+Add on to DECISIONS 40 only if it is small: qa found a job interrupted by an app restart before your f9416c0 fix still has no error line in its log. If startup can add the 'Interrupted: …' line once to failed 'app stopped' jobs that lack it (idempotent), include it with a test. If not small, leave it and say so.
+
+## 2026-11-30T23:46:17+00:00 from lead
+
+Merged (82f0b59 as 900e5eb). Main 8b11a3b: backend 222+4s without extras, contract 83. Card back to done. Thank you.

@@ -9,7 +9,7 @@ import { creditOf, type Credit } from '@/lib/credits'
 function Ext({ href, children }: { href: string | null; children: ReactNode }) {
   if (!href) return <>{children}</>
   return (
-    <a href={href} target="_blank" rel="noopener noreferrer" className="text-fg-muted underline decoration-white/20 underline-offset-2 hover:text-fg hover:decoration-ion" onClick={(e) => e.stopPropagation()}>
+    <a href={href} target="_blank" rel="noopener noreferrer" className="underline decoration-current/40 underline-offset-2 hover:decoration-current" onClick={(e) => e.stopPropagation()}>
       {children}
       <span className="sr-only"> (opens in a new tab)</span>
     </a>
@@ -21,7 +21,7 @@ export function SampleCreditLine({ sample, className }: { sample: Sample; classN
   const c = creditOf(sample)
   if (!c) return null
   return (
-    <p className={cn('text-[11px] text-fg-subtle', className)} data-testid={`sample-credit-${sample.id}`}>
+    <p className={cn('text-[11px] text-vesper-text-tertiary', className)} data-testid={`sample-credit-${sample.id}`}>
       Video: <Ext href={c.sourceUrl}>{c.name}</Ext>
       {c.licenseName && (
         <>
@@ -60,8 +60,9 @@ export function FootageCredit({ skill, sampleId, overlay, className }: { skill?:
   return (
     <p
       className={cn(
-        'flex items-center gap-1.5 text-[11px] text-fg-subtle',
-        overlay && 'pointer-events-auto rounded-sm bg-ink-950/75 px-2 py-1 backdrop-blur',
+        'flex items-center gap-1.5 text-[11px]',
+        // over video the credit sits on a dark scrim in both themes (the media surface is dark)
+        overlay ? 'pointer-events-auto rounded-vesper-1 bg-black/75 px-2 py-1 text-white/80 backdrop-blur' : 'text-vesper-text-tertiary',
         className,
       )}
       data-testid="footage-credit"

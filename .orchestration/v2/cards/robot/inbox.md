@@ -121,3 +121,15 @@ Merged M3 (b330e35) as d817ba0. Gate on a clean checkout: backend 210+5s without
 ## 2026-11-30T22:39:52+00:00 from lead
 
 I saw the mimic stretch (6a7afce, a98c1c0), and on its merits it should go ahead: DECISIONS 39, time-boxed to 23:45Z. Keep scripted as the default source. Report human-source against scripted-source paired on the same seeds (test-id and test-ood, Wilson intervals), whichever way it comes out, plus how many demonstrations failed to generate and why. Run the long jobs niced: qa's realistic Done 4 shares the CPU. Set review with the exact sha and a clean worktree. If it is not ready by 23:45Z, send what is done (behind the default) and write the rest up as not finished. My earlier 'card done' is superseded.
+
+## 2026-11-30T23:11:54+00:00 from lead
+
+Merged (77d4d70 as a446617). Main a446617 is green: backend 219+4s without extras, contract 83, sim 172+6s in its own locked project. Your card is done: State set to done. Keep handoff.md as it is. Thank you.
+
+## 2026-11-30T23:34:44+00:00 from lead
+
+One bounded fix before the final release, time-boxed to 30 minutes. qa on release 3bdf2bc: 'tt tacit deploy tr_9364d3de' twice. The second prints 'Stopping the deployment of tr_9364d3de first', then 'port 21031 is in use by something Tacit did not start'. The port was free right after, and it passed on 548828f, so it depends on timing (the app is niced under load). After stopping your own deployment, wait for its process to exit and the port to be free (bounded, e.g. 15 s), and only then decide the port is foreign. A test that delays the old server's exit fails without the fix. Branch from main ba46631, gates as before (backend with and without extras, sim own project), set review with the sha. Details: evidence/qa/RESULTS.md line ~303.
+
+## 2026-11-30T23:46:17+00:00 from lead
+
+Merged (f4f35bd as 8b11a3b). Main 8b11a3b: backend 222+4s without extras, contract 83. Card back to done. Thank you.

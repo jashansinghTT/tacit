@@ -117,6 +117,32 @@ test('the task step previews the program in simulation, replay then the scripted
   await expect(dlg).toBeHidden()
 })
 
+test('watch an evaluated episode: it replays as it was counted, and says it matches', async ({ page }) => {
+  test.skip(REAL, 'needs a finished eval with a known failure; the mock has one')
+  test.setTimeout(60_000)
+  await page.addInitScript(() => localStorage.setItem('tacit.mock.simspeed', '20'))
+  await page.goto('/skills/sk_sort#step-eval')
+  const grid = page.getByTestId('trial-grid')
+  // from the failed episodes' table
+  await grid.getByTestId('watch-target-3000006').click()
+  const dlg = page.getByTestId('watch-episode')
+  await expect(dlg).toContainText('Watch seed 3000006')
+  await expect(dlg.getByTestId('watch-evaluated')).toContainText('Evaluated: failed (dropped the part: bracket slipped from the gripper on transfer)')
+  await expect(dlg.getByTestId('sim-viewer').locator('canvas')).toBeVisible({ timeout: 20_000 })
+  await expect(dlg.getByTestId('watch-status')).toContainText('Ended', { timeout: 30_000 })
+  await expect(dlg.getByTestId('watch-line')).toContainText('The replay failed: bracket slipped from the gripper on transfer')
+  await expect(dlg.getByTestId('watch-verdict')).toHaveText('The replay matches the evaluated trial: this is the episode that was counted.')
+  await page.keyboard.press('Escape')
+  await expect(dlg).toBeHidden()
+  // from the grid, by keyboard: the first baseline episode
+  await grid.getByTestId('episodes-test_id-baseline').getByRole('group').focus()
+  await page.keyboard.press('Home')
+  await page.keyboard.press('Enter')
+  await expect(page.getByTestId('watch-episode')).toContainText('Watch seed 3000000')
+  await expect(page.getByTestId('watch-episode')).toContainText('the scripted baseline')
+  await expect(page.getByTestId('watch-verdict')).toContainText('matches the evaluated trial', { timeout: 30_000 })
+})
+
 for (const theme of ['light', 'dark'] as const) {
   test(`the simulation preview has no axe violations (${theme})`, async ({ page }) => {
     await page.addInitScript((t) => localStorage.setItem('tacit-theme', t), theme)

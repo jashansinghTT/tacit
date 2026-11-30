@@ -1,0 +1,74 @@
+[
+  {
+    "key": "intro",
+    "text": "Checking candle jars and bottles at a workbench. Verify and arrange candle jars and bottles on the bench, ensuring they are correctly positioned and stable.",
+    "seconds": 9.69,
+    "words": 25,
+    "words_per_s": 2.58,
+    "rms_dbfs": -11.5,
+    "whisper": "Checking candle jars and bottles at a workbench. Verify and arrange candle jars and bottles on the bench, ensuring they are correctly positioned and stable.",
+    "similarity": 1.0,
+    "served_by": [
+      {
+        "model": "Whisper large-v3",
+        "chip": 1,
+        "backend": "tt",
+        "ms": 789.1
+      }
+    ]
+  },
+  {
+    "key": "st1",
+    "text": "Step 1. Insert cup_front into cup_front. Insert cup_front into cup_front with the right hand.",
+    "seconds": 6.81,
+    "words": 18,
+    "words_per_s": 2.64,
+    "rms_dbfs": -18.9,
+    "whisper": "Step 1. Insert cup front into cup front. Insert cup front into cup front with the right hand.",
+    "similarity": 1.0,
+    "served_by": [
+      {
+        "model": "Whisper large-v3",
+        "chip": 1,
+        "backend": "tt",
+        "ms": 609.6
+      }
+    ]
+  },
+  {
+    "key": "st2",
+    "text": "Step 2. Pick cup_front. Pick up cup_front with the right hand and hold it up.",
+    "seconds": 6.85,
+    "words": 17,
+    "words_per_s": 2.48,
+    "rms_dbfs": -20.4,
+    "whisper": "Step 2. Pick cup front. Pick up cup front with the right hand and hold it up.",
+    "similarity": 1.0,
+    "served_by": [
+      {
+        "model": "Whisper large-v3",
+        "chip": 1,
+        "backend": "tt",
+        "ms": 555.8
+      }
+    ]
+  },
+  {
+    "key": "st3",
+    "text": "Step 3. Place cup_front on bottle_front. Place cup_front down beside bottle_front and straighten it.",
+    "seconds": 7.97,
+    "words": 18,
+    "words_per_s": 2.26,
+    "rms_dbfs": -19.3,
+    "whisper": "Step 3. Place cup front on bottle front. Place cup front down beside bottle front and straighten it.",
+    "similarity": 1.0,
+    "served_by": [
+      {
+        "model": "Whisper large-v3",
+        "chip": 1,
+        "backend": "tt",
+        "ms": 658.2
+      }
+    ]
+  }
+]

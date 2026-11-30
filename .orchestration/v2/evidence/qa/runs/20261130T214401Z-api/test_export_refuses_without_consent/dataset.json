@@ -1,0 +1,18 @@
+{
+  "request": {
+    "source": "ds_90f2114c",
+    "format": "lerobot"
+  },
+  "status": 409,
+  "body": {
+    "error": {
+      "code": "consent_required",
+      "message": "The expert has not consented to the use of their motion data in skill sk_1ed1facd",
+      "detail": {
+        "skill_id": "sk_1ed1facd",
+        "fix": "PATCH /api/skills/sk_1ed1facd {\"consent\": {\"motion_data\": true}}",
+        "next_step": "tt tacit skill consent sk_1ed1facd"
+      }
+    }
+  }
+}

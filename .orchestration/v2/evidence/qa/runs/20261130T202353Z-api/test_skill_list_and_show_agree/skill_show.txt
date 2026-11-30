@@ -1,0 +1,339 @@
+$ /home/jashan/.local/share/tacit-v2/bin/tt tacit skill show sk_62608870 --json
+exit 0
+--- stdout
+{
+  "id": "sk_62608870",
+  "title": "Checking candle jars and bottles at a workbench",
+  "summary": "Verify and arrange candle jars and bottles on the bench, ensuring they are correctly positioned and stable.",
+  "status": "ready",
+  "created_at": "2026-11-30T20:23:54Z",
+  "test": false,
+  "expert": {
+    "id": "x_danaruiz",
+    "name": "Dana Ruiz",
+    "title": ""
+  },
+  "source": {
+    "kind": "upload",
+    "video": "/media/skills/sk_62608870/source.mp4",
+    "fps": 30.0,
+    "duration": 38.0,
+    "width": 1280,
+    "height": 720
+  },
+  "steps": [
+    {
+      "id": "st1",
+      "index": 1,
+      "t_start": 2.9,
+      "t_end": 5.4,
+      "title": "Insert cup_front into cup_front",
+      "instruction": "Insert cup_front into cup_front with the right hand.",
+      "why": "Prevent cup from tipping during transfer.",
+      "why_source": "inferred",
+      "keyframe": "/media/skills/sk_62608870/kf_01.jpg",
+      "objects": [
+        "cup in front of you",
+        "bottle in front of you"
+      ],
+      "hand": "right",
+      "gaze_target": "right hand",
+      "tips": [
+        "Keep cup steady while inserting."
+      ]
+    },
+    {
+      "id": "st2",
+      "index": 2,
+      "t_start": 5.8,
+      "t_end": 11.2,
+      "title": "Pick cup_front",
+      "instruction": "Pick up cup_front with the right hand and hold it up.",
+      "why": "Maintain visibility of cup during placement.",
+      "why_source": "inferred",
+      "keyframe": "/media/skills/sk_62608870/kf_02.jpg",
+      "objects": [
+        "cup in front of you",
+        "bottle in front of you"
+      ],
+      "hand": "right",
+      "gaze_target": "right hand",
+      "tips": [
+        "Grip cup firmly to avoid dropping."
+      ]
+    },
+    {
+      "id": "st3",
+      "index": 3,
+      "t_start": 11.3,
+      "t_end": 13.9,
+      "title": "Place cup_front on bottle_front",
+      "instruction": "Place cup_front down beside bottle_front and straighten it.",
+      "why": "Align cup with bottle for stable arrangement.",
+      "why_source": "inferred",
+      "keyframe": "/media/skills/sk_62608870/kf_03.jpg",
+      "objects": [
+        "cup in front of you",
+        "bottle in front of you",
+        "cup on your right"
+      ],
+      "hand": "right",
+      "gaze_target": "bottle",
+      "tips": [
+        "Ensure cup is level before setting."
+      ]
+    },
+    {
+      "id": "st4",
+      "index": 4,
+      "t_start": 17.7,
+      "t_end": 24.0,
+      "title": "Pick cup_front with both hands",
+      "instruction": "Pick up cup_front with both hands and hold it up.",
+      "why": "Provide better control for heavy or awkward cup.",
+      "why_source": "inferred",
+      "keyframe": "/media/skills/sk_62608870/kf_04.jpg",
+      "objects": [
+        "cup in front of you"
+      ],
+      "hand": "both",
+      "gaze_target": "cup",
+      "tips": [
+        "Use both hands to balance the cup."
+      ]
+    },
+    {
+      "id": "st5",
+      "index": 5,
+      "t_start": 24.1,
+      "t_end": 28.8,
+      "title": "Place cup_front on cup_front",
+      "instruction": "Place cup_front down beside cup_front and straighten it.",
+      "why": "Secure cup in place for inspection.",
+      "why_source": "inferred",
+      "keyframe": "/media/skills/sk_62608870/kf_05.jpg",
+      "objects": [
+        "cup in front of you",
+        "bottle on your left"
+      ],
+      "hand": "right",
+      "gaze_target": "cup",
+      "tips": [
+        "Check cup alignment before setting."
+      ]
+    },
+    {
+      "id": "st6",
+      "index": 6,
+      "t_start": 31.5,
+      "t_end": 36.4,
+      "title": "Handle cup_left",
+      "instruction": "Handle cup_left with the left hand.",
+      "why": "Inspect or adjust cup_left as needed.",
+      "why_source": "inferred",
+      "keyframe": "/media/skills/sk_62608870/kf_06.jpg",
+      "objects": [
+        "cup on your left",
+        "cup in front of you"
+      ],
+      "hand": "left",
+      "gaze_target": "cup",
+      "tips": [
+        "Hold cup_left gently to avoid damage."
+      ]
+    }
+  ],
+  "qa": [
+    {
+      "step_index": 6,
+      "step_id": "st6",
+      "t": 36.4,
+      "question": "Why handle cup_left?",
+      "answer": null,
+      "pending": true
+    }
+  ],
+  "verification": {
+    "status": "verified",
+    "score": 0.949,
+    "method": "VGGT multi-view consistency",
+    "details": {
+      "views": 4,
+      "reproj_rel": 0.0053,
+      "depth_stability": 0.9926,
+      "camera_drift": 0.0007,
+      "static_pixels": 47073,
+      "score": 0.949
+    },
+    "checked_at": "2026-11-30T20:24:55Z",
+    "pointcloud": "/api/skills/sk_62608870/pointcloud"
+  },
+  "robot": {
+    "program": [
+      {
+        "op": "pick",
+        "object": "cup_front"
+      },
+      {
+        "op": "place",
+        "target": "bottle_front"
+      },
+      {
+        "op": "pick",
+        "object": "cup_front"
+      },
+      {
+        "op": "place",
+        "target": "cup_front"
+      },
+      {
+        "op": "pick",
+        "object": "cup_front"
+      },
+      {
+        "op": "place",
+        "target": "cup_front"
+      }
+    ]
+  },
+  "consent": {
+    "motion_data": true,
+    "video": false,
+    "by": "Dana Ruiz",
+    "at": "2026-11-30T20:23:54Z",
+    "motion": true,
+    "raw_video": false,
+    "signed_by": "Dana Ruiz",
+    "signed_at": "2026-11-30T20:23:54Z",
+    "gaze": true,
+    "voice_text": true
+  },
+  "updated_at": "2026-11-30T20:26:12Z",
+  "title_locked": true,
+  "thumb": "/media/skills/sk_62608870/thumb.jpg",
+  "object_names": {
+    "cup in front of you": "cup_front",
+    "bottle in front of you": "bottle_front",
+    "cup on your right": "cup_right",
+    "cup on your left": "cup_left",
+    "bottle on your left": "bottle_left"
+  },
+  "checks": [],
+  "sop_markdown": "# Checking candle jars and bottles at a workbench\n\n**Purpose:** Verify and arrange candle jars and bottles on the bench, ensuring they are correctly positioned and stable.\n\n## Before you start\n- Gather all candle jars and bottles.\n- Ensure the workbench is clean and free of obstacles.\n- Wear appropriate safety gear (gloves, eye protection if needed).\n\n## 1. **Insert cup_front into cup_front**\n- Insert cup_front into cup_front with the right hand.\n- **Why:** Prevent cup from tipping during transfer.\n\n## 2. **Pick cup_front**\n- Pick up cup_front with the right hand and hold it up.\n- **Why:** Maintain visibility of cup during placement.\n\n## 3. **Place cup_front on bottle_front**\n- Place cup_front down beside bottle_front and straighten it.\n- **Why:** Align cup with bottle for stable arrangement.\n\n## 4. **Pick cup_front with both hands**\n- Pick up cup_front with both hands and hold it up.\n- **Why:** Provide better control for heavy or awkward cup.\n\n## 5. **Place cup_front on cup_front**\n- Place cup_front down beside cup_front and straighten it.\n- **Why:** Secure cup in place for inspection.\n\n## 6. **Handle cup_left**\n- Handle cup_left with the left hand.\n- **Why:** Inspect or adjust cup_left as needed.\n\n## Check your work\n- Verify that each cup is level and stable on its designated spot.\n- Ensure no cups are tilted or at risk of falling.\n- Confirm that all bottles are positioned correctly next to their corresponding cups.",
+  "quiz": [
+    {
+      "q": "Why did the expert insert cup_front into cup_front with the right hand?",
+      "choices": [
+        "To keep the cup stable during transfer",
+        "To test the cup's fit",
+        "To clean the cup"
+      ],
+      "answer": 0,
+      "explain": "Inserting the cup into itself prevents tipping while moving."
+    },
+    {
+      "q": "Why did the expert pick up cup_front with both hands?",
+      "choices": [
+        "To balance a heavy cup",
+        "To place it on a shelf",
+        "To inspect the cup"
+      ],
+      "answer": 0,
+      "explain": "Using both hands gives better control for a heavy or awkward cup."
+    },
+    {
+      "q": "Why did the expert place cup_front beside bottle_front and straighten it?",
+      "choices": [
+        "To clean the bottle",
+        "To align for stable arrangement",
+        "To test the bottle's height"
+      ],
+      "answer": 1,
+      "explain": "Aligning the cup with the bottle ensures a stable arrangement."
+    }
+  ],
+  "safety": [
+    "Keep cups steady while inserting to avoid spills.",
+    "Use both hands for heavy or awkward cups to prevent dropping.",
+    "Hold cups gently to avoid damage."
+  ],
+  "motion_thumb": "/media/skills/sk_62608870/motion.jpg",
+  "narration": {
+    "intro": {
+      "audio": "/media/tts/9692cf6f7eaab27621ad.wav",
+      "duration": 9.69,
+      "text": "Checking candle jars and bottles at a workbench. Verify and arrange candle jars and bottles on the bench, ensuring they are correctly positioned and stable."
+    },
+    "st1": {
+      "audio": "/media/tts/fb956cdbcfe2eb022b25.wav",
+      "duration": 6.81,
+      "text": "Step 1. Insert cup_front into cup_front. Insert cup_front into cup_front with the right hand."
+    },
+    "st2": {
+      "audio": "/media/tts/4554ee58ae19bd833a82.wav",
+      "duration": 6.85,
+      "text": "Step 2. Pick cup_front. Pick up cup_front with the right hand and hold it up."
+    },
+    "st3": {
+      "audio": "/media/tts/58995decb927c2d2f2fd.wav",
+      "duration": 7.97,
+      "text": "Step 3. Place cup_front on bottle_front. Place cup_front down beside bottle_front and straighten it."
+    }
+  },
+  "models_used": [
+    {
+      "model": "Gaze-LLE",
+      "chip": 0,
+      "backend": "tt",
+      "calls": 380,
+      "p50_ms": 35.6
+    },
+    {
+      "model": "HaMeR",
+      "chip": 0,
+      "backend": "tt",
+      "calls": 643,
+      "p50_ms": 66.9
+    },
+    {
+      "model": "RF-DETR",
+      "chip": 0,
+      "backend": "tt",
+      "calls": 380,
+      "p50_ms": 42.3
+    },
+    {
+      "model": "VGGT-1B",
+      "chip": 0,
+      "backend": "tt",
+      "calls": 1,
+      "p50_ms": 3327.7
+    },
+    {
+      "model": "S2 Pro",
+      "chip": 1,
+      "backend": "tt",
+      "calls": 3,
+      "p50_ms": 15848.6
+    },
+    {
+      "model": "gpt-oss-20b",
+      "chip": 2,
+      "backend": "tt",
+      "calls": 2,
+      "p50_ms": 11668.5
+    },
+    {
+      "model": "MediaPipe",
+      "chip": null,
+      "backend": "cpu",
+      "calls": 380,
+      "p50_ms": 32.7
+    }
+  ],
+  "listing_id": null,
+  "job_id": null
+}
+
+--- stderr
+

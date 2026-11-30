@@ -1,0 +1,2504 @@
+[
+  {
+    "id": "job_48a9861d",
+    "kind": "soak",
+    "skill_id": "sk_62608870",
+    "status": "done",
+    "progress": 1.0,
+    "stage": "soak",
+    "stages": [
+      {
+        "name": "soak",
+        "label": "Closed-loop soak against the server",
+        "status": "done",
+        "cli": null,
+        "models": [
+          "MuJoCo@cpu",
+          "ONNX Runtime@cpu"
+        ],
+        "detail": "53 episodes, 0 errors, 0 timeouts",
+        "progress": 1.0,
+        "ms": 61160
+      }
+    ],
+    "error": null,
+    "result": {
+      "url": "http://127.0.0.1:21031",
+      "seconds": 61.1,
+      "episodes": 53,
+      "success": {
+        "k": 53,
+        "n": 53,
+        "rate": 1.0,
+        "ci": [
+          0.932418,
+          1.0
+        ]
+      },
+      "parity": {
+        "samples": 8,
+        "max_abs_err": 2.384185791015625e-07,
+        "tolerance": 0.0001,
+        "ok": true,
+        "sha256": "051f778dbe9737fd483b5fd989abfaa456c314d40d6cb110cbd7dd180805236b",
+        "backend": "onnxruntime"
+      },
+      "queries": 29227,
+      "timeouts": 0,
+      "errors": 0,
+      "late": 4,
+      "latency_ms": {
+        "p50": 0.886,
+        "p99": 5.386,
+        "max": 83.649
+      },
+      "fallbacks": 0,
+      "holds": 0,
+      "lost": 0,
+      "failed_seeds": []
+    },
+    "cli": "tt tacit deploy tr_384d54fa --soak 1m",
+    "argv": [
+      "tt",
+      "tacit",
+      "deploy",
+      "tr_384d54fa",
+      "--soak",
+      "1m"
+    ],
+    "created_at": "2026-11-30T20:33:01Z",
+    "started_at": "2026-11-30T20:33:01Z",
+    "finished_at": "2026-11-30T20:34:03Z"
+  },
+  {
+    "id": "job_6d02841f",
+    "kind": "deploy",
+    "skill_id": "sk_62608870",
+    "status": "done",
+    "progress": 1.0,
+    "stage": "start",
+    "stages": [
+      {
+        "name": "start",
+        "label": "Start the policy server and check it",
+        "status": "done",
+        "cli": null,
+        "models": [
+          "ONNX Runtime@cpu"
+        ],
+        "detail": "parity 2.4e-07, p50 0.66 ms",
+        "progress": 1.0,
+        "ms": 1403
+      }
+    ],
+    "error": null,
+    "result": {
+      "id": "dp_24ee8dee",
+      "run_id": "tr_384d54fa",
+      "skill_id": "sk_62608870",
+      "target": "cpu",
+      "url": "http://127.0.0.1:21031",
+      "port": 21031,
+      "healthy": true,
+      "running": true,
+      "parity": {
+        "samples": 8,
+        "max_abs_err": 2.384185791015625e-07,
+        "tolerance": 0.0001,
+        "ok": true,
+        "sha256": "051f778dbe9737fd483b5fd989abfaa456c314d40d6cb110cbd7dd180805236b",
+        "backend": "onnxruntime"
+      },
+      "latency_ms": {
+        "p50": 0.658,
+        "p99": 2.253
+      },
+      "ready_s": 1.07,
+      "started_at": "2026-11-30T20:33:00.394Z",
+      "stopped_at": null,
+      "log": "/home/jashan/.cache/tacit-qa/home-18714/data/robot/logs/dp_24ee8dee.log",
+      "soak": null
+    },
+    "cli": "tt tacit deploy tr_384d54fa",
+    "argv": [
+      "tt",
+      "tacit",
+      "deploy",
+      "tr_384d54fa"
+    ],
+    "created_at": "2026-11-30T20:33:00Z",
+    "started_at": "2026-11-30T20:33:00Z",
+    "finished_at": "2026-11-30T20:33:01Z"
+  },
+  {
+    "id": "job_07584f0e",
+    "kind": "process",
+    "skill_id": "sk_1b5620ee",
+    "status": "cancelled",
+    "progress": 0.125,
+    "stage": "perceive",
+    "stages": [
+      {
+        "name": "decode",
+        "label": "Decode the video",
+        "status": "done",
+        "cli": null,
+        "detail": "1280x720, 38.2 s",
+        "progress": 1.0,
+        "ms": 1317
+      },
+      {
+        "name": "perceive",
+        "label": "Hands, gaze and parts",
+        "status": "cancelled",
+        "cli": null,
+        "models": [
+          "MediaPipe@cpu",
+          "HaMeR@0",
+          "Gaze-LLE@0",
+          "RF-DETR@0"
+        ]
+      },
+      {
+        "name": "steps",
+        "label": "Find the steps",
+        "status": "pending",
+        "cli": null
+      },
+      {
+        "name": "write",
+        "label": "Write steps, why and SOP",
+        "status": "pending",
+        "cli": null
+      },
+      {
+        "name": "verify",
+        "label": "3D check",
+        "status": "pending",
+        "cli": "tt tacit skill verify sk_1b5620ee"
+      },
+      {
+        "name": "twin",
+        "label": "3D twin",
+        "status": "pending",
+        "cli": null
+      },
+      {
+        "name": "narrate",
+        "label": "Narration",
+        "status": "pending",
+        "cli": null
+      },
+      {
+        "name": "ready",
+        "label": "Ready",
+        "status": "pending",
+        "cli": null
+      }
+    ],
+    "error": null,
+    "result": {},
+    "cli": "tt tacit skill process sk_1b5620ee",
+    "argv": [
+      "tt",
+      "tacit",
+      "skill",
+      "process",
+      "sk_1b5620ee"
+    ],
+    "created_at": "2026-11-30T20:32:14Z",
+    "started_at": "2026-11-30T20:32:14Z",
+    "finished_at": "2026-11-30T20:32:15Z"
+  },
+  {
+    "id": "job_58f3e3f6",
+    "kind": "eval",
+    "skill_id": "sk_62608870",
+    "status": "done",
+    "progress": 1.0,
+    "stage": "evaluate",
+    "stages": [
+      {
+        "name": "evaluate",
+        "label": "Evaluate in simulation",
+        "status": "done",
+        "cli": null,
+        "models": [
+          "MuJoCo@cpu",
+          "Tacit-BC@cpu"
+        ],
+        "detail": "test_id 50/50 = 100% (95% CI 92.9-100.0)",
+        "progress": 1.0,
+        "ms": 7623
+      }
+    ],
+    "error": null,
+    "result": {
+      "eval_id": "ev_1ce3339a",
+      "splits": [
+        {
+          "name": "test_id",
+          "k": 50,
+          "n": 50,
+          "rate": 1.0,
+          "ci": [
+            0.928652,
+            1.0
+          ],
+          "baseline": {
+            "k": 50,
+            "n": 50,
+            "rate": 1.0,
+            "ci": [
+              0.928652,
+              1.0
+            ]
+          },
+          "paired": {
+            "diff": 0.0,
+            "ci": [
+              -0.071348,
+              0.071348
+            ],
+            "mcnemar_p": 1.0,
+            "table": {
+              "a": 50,
+              "b": 0,
+              "c": 0,
+              "d": 0
+            }
+          },
+          "failures": {},
+          "top_reasons": [],
+          "failed_seeds": [],
+          "time_to_success_s": [
+            17.13,
+            17.17,
+            17.17,
+            17.23,
+            17.23,
+            17.3,
+            17.4,
+            17.4,
+            17.43,
+            17.47,
+            17.5,
+            17.5,
+            17.53,
+            17.57,
+            17.7,
+            17.7,
+            17.77,
+            17.83,
+            17.87,
+            17.9,
+            17.93,
+            18.03,
+            18.07,
+            18.1,
+            18.13,
+            18.13,
+            18.33,
+            18.4,
+            18.43,
+            18.43,
+            18.47,
+            18.47,
+            18.53,
+            18.67,
+            18.7,
+            18.9,
+            18.93,
+            18.97,
+            18.97,
+            19.03,
+            19.37,
+            19.53,
+            19.53,
+            19.57,
+            19.6,
+            19.67,
+            19.67,
+            19.67,
+            20.63,
+            20.87
+          ],
+          "tasks_completed": 1.0
+        }
+      ]
+    },
+    "cli": "tt tacit eval tr_4e47a2de --skill sk_62608870 --split test-id --episodes 50 --baseline scripted",
+    "argv": [
+      "tt",
+      "tacit",
+      "eval",
+      "tr_4e47a2de",
+      "--skill",
+      "sk_62608870",
+      "--split",
+      "test-id",
+      "--episodes",
+      "50",
+      "--baseline",
+      "scripted"
+    ],
+    "created_at": "2026-11-30T20:32:05Z",
+    "started_at": "2026-11-30T20:32:05Z",
+    "finished_at": "2026-11-30T20:32:13Z"
+  },
+  {
+    "id": "job_d777d974",
+    "kind": "train_v2",
+    "skill_id": "sk_62608870",
+    "status": "done",
+    "progress": 1.0,
+    "stage": "train",
+    "stages": [
+      {
+        "name": "train",
+        "label": "Train the policy",
+        "status": "done",
+        "cli": null,
+        "models": [
+          "PyTorch@cpu",
+          "MuJoCo@cpu"
+        ],
+        "detail": "best seed 0 @ step 2500, sim-val 20/20 = 100% (95% CI 83.9-100.0)",
+        "progress": 1.0,
+        "ms": 55732
+      }
+    ],
+    "error": null,
+    "result": {
+      "run_id": "tr_4e47a2de",
+      "best": {
+        "seed": 0,
+        "step": 2500,
+        "sim_val": {
+          "k": 20,
+          "n": 20,
+          "rate": 1.0,
+          "ci": [
+            0.838875,
+            1.0
+          ]
+        },
+        "val_loss": 0.041179,
+        "path": "/home/jashan/.cache/tacit-qa/home-18714/data/skills/sk_62608870/robot/runs/tr_4e47a2de/best.pt"
+      },
+      "metrics": [
+        {
+          "seed": 0,
+          "step": 100,
+          "loss": 0.206529,
+          "val_loss": null,
+          "lr": 0.000202,
+          "sim_val_k": null,
+          "sim_val_n": null,
+          "samples_per_s": 54433.3
+        },
+        {
+          "seed": 0,
+          "step": 200,
+          "loss": 0.065564,
+          "val_loss": null,
+          "lr": 0.000402,
+          "sim_val_k": null,
+          "sim_val_n": null,
+          "samples_per_s": 53955.6
+        },
+        {
+          "seed": 0,
+          "step": 300,
+          "loss": 0.053089,
+          "val_loss": null,
+          "lr": 0.000602,
+          "sim_val_k": null,
+          "sim_val_n": null,
+          "samples_per_s": 56224.9
+        },
+        {
+          "seed": 0,
+          "step": 400,
+          "loss": 0.049891,
+          "val_loss": null,
+          "lr": 0.000802,
+          "sim_val_k": null,
+          "sim_val_n": null,
+          "samples_per_s": 56525.6
+        },
+        {
+          "seed": 0,
+          "step": 500,
+          "loss": 0.046361,
+          "val_loss": null,
+          "lr": 0.001,
+          "sim_val_k": null,
+          "sim_val_n": null,
+          "samples_per_s": 56705.4
+        },
+        {
+          "seed": 0,
+          "step": 600,
+          "loss": 0.044916,
+          "val_loss": null,
+          "lr": 0.00099881,
+          "sim_val_k": null,
+          "sim_val_n": null,
+          "samples_per_s": 56431.5
+        },
+        {
+          "seed": 0,
+          "step": 700,
+          "loss": 0.043107,
+          "val_loss": null,
+          "lr": 0.00099523,
+          "sim_val_k": null,
+          "sim_val_n": null,
+          "samples_per_s": 56957.4
+        },
+        {
+          "seed": 0,
+          "step": 800,
+          "loss": 0.041341,
+          "val_loss": null,
+          "lr": 0.00098929,
+          "sim_val_k": null,
+          "sim_val_n": null,
+          "samples_per_s": 56257.2
+        },
+        {
+          "seed": 0,
+          "step": 900,
+          "loss": 0.041178,
+          "val_loss": null,
+          "lr": 0.00098102,
+          "sim_val_k": null,
+          "sim_val_n": null,
+          "samples_per_s": 56950.8
+        },
+        {
+          "seed": 0,
+          "step": 1000,
+          "loss": 0.040567,
+          "val_loss": 0.043689,
+          "lr": 0.00097045,
+          "sim_val_k": null,
+          "sim_val_n": null,
+          "samples_per_s": 56343.6
+        },
+        {
+          "seed": 0,
+          "step": 1100,
+          "loss": 0.038982,
+          "val_loss": null,
+          "lr": 0.00095764,
+          "sim_val_k": null,
+          "sim_val_n": null,
+          "samples_per_s": 56531.3
+        },
+        {
+          "seed": 0,
+          "step": 1200,
+          "loss": 0.039658,
+          "val_loss": null,
+          "lr": 0.00094264,
+          "sim_val_k": null,
+          "sim_val_n": null,
+          "samples_per_s": 57148.3
+        },
+        {
+          "seed": 0,
+          "step": 1300,
+          "loss": 0.038118,
+          "val_loss": null,
+          "lr": 0.00092554,
+          "sim_val_k": null,
+          "sim_val_n": null,
+          "samples_per_s": 55823.0
+        },
+        {
+          "seed": 0,
+          "step": 1400,
+          "loss": 0.038004,
+          "val_loss": null,
+          "lr": 0.00090642,
+          "sim_val_k": null,
+          "sim_val_n": null,
+          "samples_per_s": 56144.9
+        },
+        {
+          "seed": 0,
+          "step": 1500,
+          "loss": 0.037035,
+          "val_loss": null,
+          "lr": 0.00088536,
+          "sim_val_k": null,
+          "sim_val_n": null,
+          "samples_per_s": 56183.1
+        },
+        {
+          "seed": 0,
+          "step": 1600,
+          "loss": 0.037335,
+          "val_loss": null,
+          "lr": 0.00086248,
+          "sim_val_k": null,
+          "sim_val_n": null,
+          "samples_per_s": 55934.4
+        },
+        {
+          "seed": 0,
+          "step": 1700,
+          "loss": 0.037071,
+          "val_loss": null,
+          "lr": 0.00083787,
+          "sim_val_k": null,
+          "sim_val_n": null,
+          "samples_per_s": 56298.6
+        },
+        {
+          "seed": 0,
+          "step": 1800,
+          "loss": 0.036585,
+          "val_loss": null,
+          "lr": 0.00081167,
+          "sim_val_k": null,
+          "sim_val_n": null,
+          "samples_per_s": 56228.0
+        },
+        {
+          "seed": 0,
+          "step": 1900,
+          "loss": 0.035919,
+          "val_loss": null,
+          "lr": 0.000784,
+          "sim_val_k": null,
+          "sim_val_n": null,
+          "samples_per_s": 50591.8
+        },
+        {
+          "seed": 0,
+          "step": 2000,
+          "loss": 0.03549,
+          "val_loss": 0.04144,
+          "lr": 0.000755,
+          "sim_val_k": null,
+          "sim_val_n": null,
+          "samples_per_s": 54633.3
+        },
+        {
+          "seed": 0,
+          "step": 2100,
+          "loss": 0.035927,
+          "val_loss": null,
+          "lr": 0.0007248,
+          "sim_val_k": null,
+          "sim_val_n": null,
+          "samples_per_s": 56773.7
+        },
+        {
+          "seed": 0,
+          "step": 2200,
+          "loss": 0.034983,
+          "val_loss": null,
+          "lr": 0.00069356,
+          "sim_val_k": null,
+          "sim_val_n": null,
+          "samples_per_s": 55758.9
+        },
+        {
+          "seed": 0,
+          "step": 2300,
+          "loss": 0.034776,
+          "val_loss": null,
+          "lr": 0.00066142,
+          "sim_val_k": null,
+          "sim_val_n": null,
+          "samples_per_s": 55018.8
+        },
+        {
+          "seed": 0,
+          "step": 2400,
+          "loss": 0.034902,
+          "val_loss": null,
+          "lr": 0.00062854,
+          "sim_val_k": null,
+          "sim_val_n": null,
+          "samples_per_s": 56361.4
+        },
+        {
+          "seed": 0,
+          "step": 2500,
+          "loss": 0.034311,
+          "val_loss": 0.041179,
+          "lr": 0.00059509,
+          "sim_val_k": 20,
+          "sim_val_n": 20,
+          "samples_per_s": 56776.8
+        },
+        {
+          "seed": 0,
+          "step": 2600,
+          "loss": 0.034286,
+          "val_loss": null,
+          "lr": 0.00056122,
+          "sim_val_k": null,
+          "sim_val_n": null,
+          "samples_per_s": 55677.6
+        },
+        {
+          "seed": 0,
+          "step": 2700,
+          "loss": 0.033393,
+          "val_loss": null,
+          "lr": 0.0005271,
+          "sim_val_k": null,
+          "sim_val_n": null,
+          "samples_per_s": 56007.4
+        },
+        {
+          "seed": 0,
+          "step": 2800,
+          "loss": 0.033618,
+          "val_loss": null,
+          "lr": 0.0004929,
+          "sim_val_k": null,
+          "sim_val_n": null,
+          "samples_per_s": 56380.7
+        },
+        {
+          "seed": 0,
+          "step": 2900,
+          "loss": 0.033208,
+          "val_loss": null,
+          "lr": 0.00045878,
+          "sim_val_k": null,
+          "sim_val_n": null,
+          "samples_per_s": 56267.5
+        },
+        {
+          "seed": 0,
+          "step": 3000,
+          "loss": 0.032649,
+          "val_loss": 0.040972,
+          "lr": 0.00042491,
+          "sim_val_k": null,
+          "sim_val_n": null,
+          "samples_per_s": 55898.4
+        },
+        {
+          "seed": 0,
+          "step": 3100,
+          "loss": 0.032903,
+          "val_loss": null,
+          "lr": 0.00039146,
+          "sim_val_k": null,
+          "sim_val_n": null,
+          "samples_per_s": 56267.3
+        },
+        {
+          "seed": 0,
+          "step": 3200,
+          "loss": 0.032486,
+          "val_loss": null,
+          "lr": 0.00035858,
+          "sim_val_k": null,
+          "sim_val_n": null,
+          "samples_per_s": 60314.1
+        },
+        {
+          "seed": 0,
+          "step": 3300,
+          "loss": 0.032329,
+          "val_loss": null,
+          "lr": 0.00032644,
+          "sim_val_k": null,
+          "sim_val_n": null,
+          "samples_per_s": 61524.8
+        },
+        {
+          "seed": 0,
+          "step": 3400,
+          "loss": 0.031778,
+          "val_loss": null,
+          "lr": 0.0002952,
+          "sim_val_k": null,
+          "sim_val_n": null,
+          "samples_per_s": 61231.4
+        },
+        {
+          "seed": 0,
+          "step": 3500,
+          "loss": 0.031934,
+          "val_loss": null,
+          "lr": 0.000265,
+          "sim_val_k": null,
+          "sim_val_n": null,
+          "samples_per_s": 61145.4
+        },
+        {
+          "seed": 0,
+          "step": 3600,
+          "loss": 0.031128,
+          "val_loss": null,
+          "lr": 0.000236,
+          "sim_val_k": null,
+          "sim_val_n": null,
+          "samples_per_s": 59824.3
+        },
+        {
+          "seed": 0,
+          "step": 3700,
+          "loss": 0.031515,
+          "val_loss": null,
+          "lr": 0.00020833,
+          "sim_val_k": null,
+          "sim_val_n": null,
+          "samples_per_s": 56649.9
+        },
+        {
+          "seed": 0,
+          "step": 3800,
+          "loss": 0.030762,
+          "val_loss": null,
+          "lr": 0.00018213,
+          "sim_val_k": null,
+          "sim_val_n": null,
+          "samples_per_s": 54418.6
+        },
+        {
+          "seed": 0,
+          "step": 3900,
+          "loss": 0.031205,
+          "val_loss": null,
+          "lr": 0.00015752,
+          "sim_val_k": null,
+          "sim_val_n": null,
+          "samples_per_s": 56912.0
+        },
+        {
+          "seed": 0,
+          "step": 4000,
+          "loss": 0.030592,
+          "val_loss": 0.041252,
+          "lr": 0.00013464,
+          "sim_val_k": null,
+          "sim_val_n": null,
+          "samples_per_s": 55173.6
+        },
+        {
+          "seed": 0,
+          "step": 4100,
+          "loss": 0.030524,
+          "val_loss": null,
+          "lr": 0.00011358,
+          "sim_val_k": null,
+          "sim_val_n": null,
+          "samples_per_s": 53295.9
+        },
+        {
+          "seed": 0,
+          "step": 4200,
+          "loss": 0.030291,
+          "val_loss": null,
+          "lr": 9.446e-05,
+          "sim_val_k": null,
+          "sim_val_n": null,
+          "samples_per_s": 49975.6
+        },
+        {
+          "seed": 0,
+          "step": 4300,
+          "loss": 0.029909,
+          "val_loss": null,
+          "lr": 7.736e-05,
+          "sim_val_k": null,
+          "sim_val_n": null,
+          "samples_per_s": 49331.6
+        },
+        {
+          "seed": 0,
+          "step": 4400,
+          "loss": 0.02994,
+          "val_loss": null,
+          "lr": 6.236e-05,
+          "sim_val_k": null,
+          "sim_val_n": null,
+          "samples_per_s": 49650.7
+        },
+        {
+          "seed": 0,
+          "step": 4500,
+          "loss": 0.030185,
+          "val_loss": null,
+          "lr": 4.955e-05,
+          "sim_val_k": null,
+          "sim_val_n": null,
+          "samples_per_s": 48851.1
+        },
+        {
+          "seed": 0,
+          "step": 4600,
+          "loss": 0.029924,
+          "val_loss": null,
+          "lr": 3.898e-05,
+          "sim_val_k": null,
+          "sim_val_n": null,
+          "samples_per_s": 47911.9
+        },
+        {
+          "seed": 0,
+          "step": 4700,
+          "loss": 0.029895,
+          "val_loss": null,
+          "lr": 3.071e-05,
+          "sim_val_k": null,
+          "sim_val_n": null,
+          "samples_per_s": 50167.5
+        },
+        {
+          "seed": 0,
+          "step": 4800,
+          "loss": 0.029252,
+          "val_loss": null,
+          "lr": 2.477e-05,
+          "sim_val_k": null,
+          "sim_val_n": null,
+          "samples_per_s": 51983.7
+        },
+        {
+          "seed": 0,
+          "step": 4900,
+          "loss": 0.029649,
+          "val_loss": null,
+          "lr": 2.119e-05,
+          "sim_val_k": null,
+          "sim_val_n": null,
+          "samples_per_s": 49777.5
+        },
+        {
+          "seed": 0,
+          "step": 5000,
+          "loss": 0.029502,
+          "val_loss": 0.041757,
+          "lr": 2e-05,
+          "sim_val_k": 20,
+          "sim_val_n": 20,
+          "samples_per_s": 46300.7
+        }
+      ]
+    },
+    "cli": "tt tacit train ds_e705e4c5 --steps 5000 --seeds 1 --preset quick",
+    "argv": [
+      "tt",
+      "tacit",
+      "train",
+      "ds_e705e4c5",
+      "--steps",
+      "5000",
+      "--seeds",
+      "1",
+      "--preset",
+      "quick"
+    ],
+    "created_at": "2026-11-30T20:31:09Z",
+    "started_at": "2026-11-30T20:31:09Z",
+    "finished_at": "2026-11-30T20:32:05Z"
+  },
+  {
+    "id": "job_1dd89d4e",
+    "kind": "dataset",
+    "skill_id": "sk_62608870",
+    "status": "done",
+    "progress": 1.0,
+    "stage": "validate",
+    "stages": [
+      {
+        "name": "generate",
+        "label": "Generate demonstrations",
+        "status": "done",
+        "cli": null,
+        "models": [
+          "MuJoCo@cpu"
+        ],
+        "detail": "151/200 kept",
+        "progress": 1.0,
+        "ms": 14874
+      },
+      {
+        "name": "validate",
+        "label": "Validate the LeRobot dataset",
+        "status": "done",
+        "cli": null,
+        "detail": "valid",
+        "progress": 1.0,
+        "ms": 1
+      }
+    ],
+    "error": null,
+    "result": {
+      "dataset_id": "ds_e705e4c5",
+      "episodes": 200,
+      "kept": 151,
+      "generator": {
+        "k": 151,
+        "n": 200,
+        "rate": 0.755,
+        "ci": [
+          0.690958,
+          0.809431
+        ]
+      },
+      "frames": 103142,
+      "robot_hours": 0.955,
+      "lerobot_validated": true
+    },
+    "cli": "tt tacit dataset build sk_62608870 --preset quick",
+    "argv": [
+      "tt",
+      "tacit",
+      "dataset",
+      "build",
+      "sk_62608870",
+      "--preset",
+      "quick"
+    ],
+    "created_at": "2026-11-30T20:30:54Z",
+    "started_at": "2026-11-30T20:30:54Z",
+    "finished_at": "2026-11-30T20:31:09Z"
+  },
+  {
+    "id": "job_56a4f42b",
+    "kind": "task_check",
+    "skill_id": "sk_62608870",
+    "status": "done",
+    "progress": 1.0,
+    "stage": "check",
+    "stages": [
+      {
+        "name": "check",
+        "label": "Scripted expert per split",
+        "status": "done",
+        "cli": null,
+        "models": [
+          "MuJoCo@cpu"
+        ],
+        "detail": "train 20/20, val 20/20, test_id 20/20",
+        "progress": 1.0,
+        "ms": 4805
+      }
+    ],
+    "error": null,
+    "result": {
+      "task_hash": "80011bf53fde",
+      "splits": {
+        "train": {
+          "k": 20,
+          "n": 20,
+          "rate": 1.0,
+          "ci": [
+            0.838875,
+            1.0
+          ]
+        },
+        "val": {
+          "k": 20,
+          "n": 20,
+          "rate": 1.0,
+          "ci": [
+            0.838875,
+            1.0
+          ]
+        },
+        "test_id": {
+          "k": 20,
+          "n": 20,
+          "rate": 1.0,
+          "ci": [
+            0.838875,
+            1.0
+          ]
+        }
+      },
+      "ok": true,
+      "reason": null,
+      "seconds": 4.8
+    },
+    "cli": "tt tacit task check sk_62608870",
+    "argv": [
+      "tt",
+      "tacit",
+      "task",
+      "check",
+      "sk_62608870"
+    ],
+    "created_at": "2026-11-30T20:30:49Z",
+    "started_at": "2026-11-30T20:30:49Z",
+    "finished_at": "2026-11-30T20:30:54Z"
+  },
+  {
+    "id": "job_d4ee9c11",
+    "kind": "run",
+    "skill_id": "sk_62608870",
+    "status": "done",
+    "progress": 1.0,
+    "stage": "eval",
+    "stages": [
+      {
+        "name": "skill",
+        "label": "Turn the video into a skill",
+        "status": "skipped",
+        "cli": "tt tacit skill process sk_62608870",
+        "job_id": null
+      },
+      {
+        "name": "task",
+        "label": "Check the task",
+        "status": "done",
+        "cli": "tt tacit task check sk_62608870",
+        "job_id": "job_56a4f42b",
+        "progress": 1.0,
+        "ms": 5018,
+        "detail": "job_56a4f42b"
+      },
+      {
+        "name": "dataset",
+        "label": "Build a dataset",
+        "status": "done",
+        "cli": "tt tacit dataset build sk_62608870 --preset quick",
+        "job_id": "job_1dd89d4e",
+        "progress": 1.0,
+        "ms": 15057,
+        "detail": "job_1dd89d4e"
+      },
+      {
+        "name": "train",
+        "label": "Train a policy",
+        "status": "done",
+        "cli": "tt tacit train ds_e705e4c5 --steps 5000 --seeds 1 --preset quick",
+        "job_id": "job_d777d974",
+        "progress": 1.0,
+        "ms": 55957,
+        "detail": "job_d777d974"
+      },
+      {
+        "name": "eval",
+        "label": "Evaluate against the scripted expert",
+        "status": "done",
+        "cli": "tt tacit eval tr_4e47a2de --skill sk_62608870 --split test-id --episodes 50 --baseline scripted",
+        "job_id": "job_58f3e3f6",
+        "progress": 1.0,
+        "ms": 7795,
+        "detail": "job_58f3e3f6"
+      }
+    ],
+    "error": null,
+    "result": {
+      "skill_id": "sk_62608870",
+      "preset": "quick",
+      "from": "task",
+      "jobs": {
+        "task": "job_56a4f42b",
+        "dataset": "job_1dd89d4e",
+        "train": "job_d777d974",
+        "eval": "job_58f3e3f6"
+      },
+      "task_check": {
+        "task_hash": "80011bf53fde",
+        "splits": {
+          "train": {
+            "k": 20,
+            "n": 20,
+            "rate": 1.0,
+            "ci": [
+              0.838875,
+              1.0
+            ]
+          },
+          "val": {
+            "k": 20,
+            "n": 20,
+            "rate": 1.0,
+            "ci": [
+              0.838875,
+              1.0
+            ]
+          },
+          "test_id": {
+            "k": 20,
+            "n": 20,
+            "rate": 1.0,
+            "ci": [
+              0.838875,
+              1.0
+            ]
+          }
+        },
+        "ok": true,
+        "reason": null,
+        "seconds": 4.8
+      },
+      "dataset_id": "ds_e705e4c5",
+      "run_id": "tr_4e47a2de",
+      "eval_id": "ev_1ce3339a"
+    },
+    "cli": "tt tacit run sk_62608870 --preset quick",
+    "argv": [
+      "tt",
+      "tacit",
+      "run",
+      "sk_62608870",
+      "--preset",
+      "quick"
+    ],
+    "created_at": "2026-11-30T20:30:49Z",
+    "started_at": "2026-11-30T20:30:49Z",
+    "finished_at": "2026-11-30T20:32:13Z"
+  },
+  {
+    "id": "job_41f488c1",
+    "kind": "train_v2",
+    "skill_id": "sk_62608870",
+    "status": "cancelled",
+    "progress": 0.001,
+    "stage": "train",
+    "stages": [
+      {
+        "name": "train",
+        "label": "Train the policy",
+        "status": "cancelled",
+        "cli": null,
+        "models": [
+          "PyTorch@cpu",
+          "MuJoCo@cpu"
+        ],
+        "detail": "seed 0 300/500000 loss 0.0531",
+        "progress": 0.001
+      }
+    ],
+    "error": null,
+    "result": {
+      "run_id": "tr_f62c54b4",
+      "metrics": [
+        {
+          "seed": 0,
+          "step": 100,
+          "loss": 0.206529,
+          "val_loss": null,
+          "lr": 0.000202,
+          "sim_val_k": null,
+          "sim_val_n": null,
+          "samples_per_s": 53400.0
+        },
+        {
+          "seed": 0,
+          "step": 200,
+          "loss": 0.065564,
+          "val_loss": null,
+          "lr": 0.000402,
+          "sim_val_k": null,
+          "sim_val_n": null,
+          "samples_per_s": 53780.1
+        },
+        {
+          "seed": 0,
+          "step": 300,
+          "loss": 0.053089,
+          "val_loss": null,
+          "lr": 0.000602,
+          "sim_val_k": null,
+          "sim_val_n": null,
+          "samples_per_s": 53864.6
+        }
+      ]
+    },
+    "cli": "tt tacit train ds_b79e6931 --steps 500000 --seeds 1",
+    "argv": [
+      "tt",
+      "tacit",
+      "train",
+      "ds_b79e6931",
+      "--steps",
+      "500000",
+      "--seeds",
+      "1"
+    ],
+    "created_at": "2026-11-30T20:30:45Z",
+    "started_at": "2026-11-30T20:30:45Z",
+    "finished_at": "2026-11-30T20:30:49Z"
+  },
+  {
+    "id": "job_1299fcf0",
+    "kind": "task_check",
+    "skill_id": "sk_62608870",
+    "status": "done",
+    "progress": 1.0,
+    "stage": "check",
+    "stages": [
+      {
+        "name": "check",
+        "label": "Scripted expert per split",
+        "status": "done",
+        "cli": null,
+        "models": [
+          "MuJoCo@cpu"
+        ],
+        "detail": "train 20/20, val 20/20, test_id 20/20",
+        "progress": 1.0,
+        "ms": 4875
+      }
+    ],
+    "error": null,
+    "result": {
+      "task_hash": "80011bf53fde",
+      "splits": {
+        "train": {
+          "k": 20,
+          "n": 20,
+          "rate": 1.0,
+          "ci": [
+            0.838875,
+            1.0
+          ]
+        },
+        "val": {
+          "k": 20,
+          "n": 20,
+          "rate": 1.0,
+          "ci": [
+            0.838875,
+            1.0
+          ]
+        },
+        "test_id": {
+          "k": 20,
+          "n": 20,
+          "rate": 1.0,
+          "ci": [
+            0.838875,
+            1.0
+          ]
+        }
+      },
+      "ok": true,
+      "reason": null,
+      "seconds": 4.87
+    },
+    "cli": "tt tacit task check sk_62608870",
+    "argv": [
+      "tt",
+      "tacit",
+      "task",
+      "check",
+      "sk_62608870"
+    ],
+    "created_at": "2026-11-30T20:30:40Z",
+    "started_at": "2026-11-30T20:30:40Z",
+    "finished_at": "2026-11-30T20:30:45Z"
+  },
+  {
+    "id": "job_f5e02543",
+    "kind": "deploy",
+    "skill_id": "sk_62608870",
+    "status": "failed",
+    "progress": 0.0,
+    "stage": "start",
+    "stages": [
+      {
+        "name": "start",
+        "label": "Start the policy server and check it",
+        "status": "failed",
+        "cli": null,
+        "models": [
+          "ONNX Runtime@cpu"
+        ],
+        "detail": "tr_384d54fa on port 21031"
+      }
+    ],
+    "error": {
+      "cause": "port 21031 is in use by something Tacit did not start; free it or pass another port",
+      "detail": "",
+      "evidence": "log line 3: RuntimeError: port 21031 is in use by something Tacit did not start; free it or pass another port",
+      "consequence": "The job stopped at “Start the policy server and check it”.",
+      "actions": [
+        {
+          "label": "Run it again",
+          "kind": "retry",
+          "command": "tt tacit deploy tr_384d54fa"
+        },
+        {
+          "label": "Read the log",
+          "kind": "log",
+          "command": "tt tacit logs job_f5e02543"
+        }
+      ],
+      "log_path": "/home/jashan/.cache/tacit-qa/home-18714/data/jobs/job_f5e02543.jsonl",
+      "log_line": 3,
+      "traceback_path": "/home/jashan/.cache/tacit-qa/home-18714/data/jobs/job_f5e02543.traceback.txt"
+    },
+    "result": {},
+    "cli": "tt tacit deploy tr_384d54fa",
+    "argv": [
+      "tt",
+      "tacit",
+      "deploy",
+      "tr_384d54fa"
+    ],
+    "created_at": "2026-11-30T20:30:40Z",
+    "started_at": "2026-11-30T20:30:40Z",
+    "finished_at": "2026-11-30T20:30:40Z"
+  },
+  {
+    "id": "job_cf69659d",
+    "kind": "deploy",
+    "skill_id": "sk_62608870",
+    "status": "done",
+    "progress": 1.0,
+    "stage": "start",
+    "stages": [
+      {
+        "name": "start",
+        "label": "Start the policy server and check it",
+        "status": "done",
+        "cli": null,
+        "models": [
+          "ONNX Runtime@cpu"
+        ],
+        "detail": "parity 2.4e-07, p50 0.30 ms",
+        "progress": 1.0,
+        "ms": 1475
+      }
+    ],
+    "error": null,
+    "result": {
+      "id": "dp_e53ab20f",
+      "run_id": "tr_384d54fa",
+      "skill_id": "sk_62608870",
+      "target": "cpu",
+      "url": "http://127.0.0.1:21031",
+      "port": 21031,
+      "healthy": true,
+      "running": true,
+      "parity": {
+        "samples": 8,
+        "max_abs_err": 2.384185791015625e-07,
+        "tolerance": 0.0001,
+        "ok": true,
+        "sha256": "051f778dbe9737fd483b5fd989abfaa456c314d40d6cb110cbd7dd180805236b",
+        "backend": "onnxruntime"
+      },
+      "latency_ms": {
+        "p50": 0.3,
+        "p99": 1.342
+      },
+      "ready_s": 1.23,
+      "started_at": "2026-11-30T20:30:38.400Z",
+      "stopped_at": null,
+      "log": "/home/jashan/.cache/tacit-qa/home-18714/data/robot/logs/dp_e53ab20f.log",
+      "soak": null
+    },
+    "cli": "tt tacit deploy tr_384d54fa",
+    "argv": [
+      "tt",
+      "tacit",
+      "deploy",
+      "tr_384d54fa"
+    ],
+    "created_at": "2026-11-30T20:30:38Z",
+    "started_at": "2026-11-30T20:30:38Z",
+    "finished_at": "2026-11-30T20:30:39Z"
+  },
+  {
+    "id": "job_09d4421f",
+    "kind": "export",
+    "skill_id": "sk_62608870",
+    "status": "done",
+    "progress": 1.0,
+    "stage": "export",
+    "stages": [
+      {
+        "name": "export",
+        "label": "Export as lerobot",
+        "status": "done",
+        "cli": null,
+        "models": [
+          "cpu"
+        ],
+        "detail": "5 files, valid",
+        "progress": 1.0,
+        "ms": 11858
+      }
+    ],
+    "error": null,
+    "result": {
+      "export_id": "ex_b307ad93",
+      "files": 5,
+      "validation": {
+        "ok": true,
+        "detail": {
+          "ok": true,
+          "version": "v3.0",
+          "episodes": 151,
+          "frames": 103142,
+          "errors": [],
+          "checks": [
+            "info",
+            "tasks",
+            "episodes",
+            "data",
+            "stats"
+          ]
+        }
+      }
+    },
+    "cli": "tt tacit export ds_b79e6931 --format lerobot",
+    "argv": [
+      "tt",
+      "tacit",
+      "export",
+      "ds_b79e6931",
+      "--format",
+      "lerobot"
+    ],
+    "created_at": "2026-11-30T20:30:13Z",
+    "started_at": "2026-11-30T20:30:25Z",
+    "finished_at": "2026-11-30T20:30:37Z"
+  },
+  {
+    "id": "job_e8927f4d",
+    "kind": "export",
+    "skill_id": "sk_62608870",
+    "status": "done",
+    "progress": 1.0,
+    "stage": "export",
+    "stages": [
+      {
+        "name": "export",
+        "label": "Export as lerobot",
+        "status": "done",
+        "cli": null,
+        "models": [
+          "cpu"
+        ],
+        "detail": "5 files, valid",
+        "progress": 1.0,
+        "ms": 12165
+      }
+    ],
+    "error": null,
+    "result": {
+      "export_id": "ex_459791fd",
+      "files": 5,
+      "validation": {
+        "ok": true,
+        "detail": {
+          "ok": true,
+          "version": "v3.0",
+          "episodes": 151,
+          "frames": 103142,
+          "errors": [],
+          "checks": [
+            "info",
+            "tasks",
+            "episodes",
+            "data",
+            "stats"
+          ]
+        }
+      }
+    },
+    "cli": "tt tacit export ds_b79e6931 --format lerobot",
+    "argv": [
+      "tt",
+      "tacit",
+      "export",
+      "ds_b79e6931",
+      "--format",
+      "lerobot"
+    ],
+    "created_at": "2026-11-30T20:30:13Z",
+    "started_at": "2026-11-30T20:30:13Z",
+    "finished_at": "2026-11-30T20:30:25Z"
+  },
+  {
+    "id": "job_f9ef3b2b",
+    "kind": "eval",
+    "skill_id": "sk_62608870",
+    "status": "done",
+    "progress": 1.0,
+    "stage": "evaluate",
+    "stages": [
+      {
+        "name": "evaluate",
+        "label": "Evaluate in simulation",
+        "status": "done",
+        "cli": null,
+        "models": [
+          "MuJoCo@cpu",
+          "Tacit-BC@cpu"
+        ],
+        "detail": "test_id 20/20 = 100% (95% CI 83.9-100.0)",
+        "progress": 1.0,
+        "ms": 4465
+      }
+    ],
+    "error": null,
+    "result": {
+      "eval_id": "ev_33e86318",
+      "splits": [
+        {
+          "name": "test_id",
+          "k": 20,
+          "n": 20,
+          "rate": 1.0,
+          "ci": [
+            0.838875,
+            1.0
+          ],
+          "baseline": {
+            "k": 20,
+            "n": 20,
+            "rate": 1.0,
+            "ci": [
+              0.838875,
+              1.0
+            ]
+          },
+          "paired": {
+            "diff": 0.0,
+            "ci": [
+              -0.161125,
+              0.161125
+            ],
+            "mcnemar_p": 1.0,
+            "table": {
+              "a": 20,
+              "b": 0,
+              "c": 0,
+              "d": 0
+            }
+          },
+          "failures": {},
+          "top_reasons": [],
+          "failed_seeds": [],
+          "time_to_success_s": [
+            17.13,
+            17.17,
+            17.23,
+            17.43,
+            17.47,
+            17.5,
+            17.53,
+            17.7,
+            17.7,
+            17.87,
+            18.07,
+            18.13,
+            18.7,
+            19.03,
+            19.37,
+            19.53,
+            19.57,
+            19.67,
+            19.67,
+            20.63
+          ],
+          "tasks_completed": 1.0
+        }
+      ]
+    },
+    "cli": "tt tacit eval tr_384d54fa --skill sk_62608870 --split test-id --episodes 20 --baseline scripted",
+    "argv": [
+      "tt",
+      "tacit",
+      "eval",
+      "tr_384d54fa",
+      "--skill",
+      "sk_62608870",
+      "--split",
+      "test-id",
+      "--episodes",
+      "20",
+      "--baseline",
+      "scripted"
+    ],
+    "created_at": "2026-11-30T20:30:07Z",
+    "started_at": "2026-11-30T20:30:07Z",
+    "finished_at": "2026-11-30T20:30:12Z"
+  },
+  {
+    "id": "job_8b328d33",
+    "kind": "train_v2",
+    "skill_id": "sk_62608870",
+    "status": "done",
+    "progress": 1.0,
+    "stage": "train",
+    "stages": [
+      {
+        "name": "train",
+        "label": "Train the policy",
+        "status": "done",
+        "cli": null,
+        "models": [
+          "PyTorch@cpu",
+          "MuJoCo@cpu"
+        ],
+        "detail": "best seed 0 @ step 2500, sim-val 20/20 = 100% (95% CI 83.9-100.0)",
+        "progress": 1.0,
+        "ms": 94472
+      }
+    ],
+    "error": null,
+    "result": {
+      "run_id": "tr_384d54fa",
+      "best": {
+        "seed": 0,
+        "step": 2500,
+        "sim_val": {
+          "k": 20,
+          "n": 20,
+          "rate": 1.0,
+          "ci": [
+            0.838875,
+            1.0
+          ]
+        },
+        "val_loss": 0.041179,
+        "path": "/home/jashan/.cache/tacit-qa/home-18714/data/skills/sk_62608870/robot/runs/tr_384d54fa/best.pt"
+      },
+      "metrics": [
+        {
+          "seed": 0,
+          "step": 100,
+          "loss": 0.206529,
+          "val_loss": null,
+          "lr": 0.000202,
+          "sim_val_k": null,
+          "sim_val_n": null,
+          "samples_per_s": 25204.7
+        },
+        {
+          "seed": 0,
+          "step": 200,
+          "loss": 0.065564,
+          "val_loss": null,
+          "lr": 0.000402,
+          "sim_val_k": null,
+          "sim_val_n": null,
+          "samples_per_s": 31391.1
+        },
+        {
+          "seed": 0,
+          "step": 300,
+          "loss": 0.053089,
+          "val_loss": null,
+          "lr": 0.000602,
+          "sim_val_k": null,
+          "sim_val_n": null,
+          "samples_per_s": 37231.9
+        },
+        {
+          "seed": 0,
+          "step": 400,
+          "loss": 0.049891,
+          "val_loss": null,
+          "lr": 0.000802,
+          "sim_val_k": null,
+          "sim_val_n": null,
+          "samples_per_s": 26454.8
+        },
+        {
+          "seed": 0,
+          "step": 500,
+          "loss": 0.046361,
+          "val_loss": null,
+          "lr": 0.001,
+          "sim_val_k": null,
+          "sim_val_n": null,
+          "samples_per_s": 27974.0
+        },
+        {
+          "seed": 0,
+          "step": 600,
+          "loss": 0.044916,
+          "val_loss": null,
+          "lr": 0.00099881,
+          "sim_val_k": null,
+          "sim_val_n": null,
+          "samples_per_s": 27851.9
+        },
+        {
+          "seed": 0,
+          "step": 700,
+          "loss": 0.043107,
+          "val_loss": null,
+          "lr": 0.00099523,
+          "sim_val_k": null,
+          "sim_val_n": null,
+          "samples_per_s": 27240.2
+        },
+        {
+          "seed": 0,
+          "step": 800,
+          "loss": 0.041341,
+          "val_loss": null,
+          "lr": 0.00098929,
+          "sim_val_k": null,
+          "sim_val_n": null,
+          "samples_per_s": 28108.5
+        },
+        {
+          "seed": 0,
+          "step": 900,
+          "loss": 0.041178,
+          "val_loss": null,
+          "lr": 0.00098102,
+          "sim_val_k": null,
+          "sim_val_n": null,
+          "samples_per_s": 27395.5
+        },
+        {
+          "seed": 0,
+          "step": 1000,
+          "loss": 0.040567,
+          "val_loss": 0.043689,
+          "lr": 0.00097045,
+          "sim_val_k": null,
+          "sim_val_n": null,
+          "samples_per_s": 21512.2
+        },
+        {
+          "seed": 0,
+          "step": 1100,
+          "loss": 0.038982,
+          "val_loss": null,
+          "lr": 0.00095764,
+          "sim_val_k": null,
+          "sim_val_n": null,
+          "samples_per_s": 24384.3
+        },
+        {
+          "seed": 0,
+          "step": 1200,
+          "loss": 0.039658,
+          "val_loss": null,
+          "lr": 0.00094264,
+          "sim_val_k": null,
+          "sim_val_n": null,
+          "samples_per_s": 22860.3
+        },
+        {
+          "seed": 0,
+          "step": 1300,
+          "loss": 0.038118,
+          "val_loss": null,
+          "lr": 0.00092554,
+          "sim_val_k": null,
+          "sim_val_n": null,
+          "samples_per_s": 33385.1
+        },
+        {
+          "seed": 0,
+          "step": 1400,
+          "loss": 0.038004,
+          "val_loss": null,
+          "lr": 0.00090642,
+          "sim_val_k": null,
+          "sim_val_n": null,
+          "samples_per_s": 30607.5
+        },
+        {
+          "seed": 0,
+          "step": 1500,
+          "loss": 0.037035,
+          "val_loss": null,
+          "lr": 0.00088536,
+          "sim_val_k": null,
+          "sim_val_n": null,
+          "samples_per_s": 28144.3
+        },
+        {
+          "seed": 0,
+          "step": 1600,
+          "loss": 0.037335,
+          "val_loss": null,
+          "lr": 0.00086248,
+          "sim_val_k": null,
+          "sim_val_n": null,
+          "samples_per_s": 32179.2
+        },
+        {
+          "seed": 0,
+          "step": 1700,
+          "loss": 0.037071,
+          "val_loss": null,
+          "lr": 0.00083787,
+          "sim_val_k": null,
+          "sim_val_n": null,
+          "samples_per_s": 32686.2
+        },
+        {
+          "seed": 0,
+          "step": 1800,
+          "loss": 0.036585,
+          "val_loss": null,
+          "lr": 0.00081167,
+          "sim_val_k": null,
+          "sim_val_n": null,
+          "samples_per_s": 28393.3
+        },
+        {
+          "seed": 0,
+          "step": 1900,
+          "loss": 0.035919,
+          "val_loss": null,
+          "lr": 0.000784,
+          "sim_val_k": null,
+          "sim_val_n": null,
+          "samples_per_s": 29184.1
+        },
+        {
+          "seed": 0,
+          "step": 2000,
+          "loss": 0.03549,
+          "val_loss": 0.04144,
+          "lr": 0.000755,
+          "sim_val_k": null,
+          "sim_val_n": null,
+          "samples_per_s": 27634.8
+        },
+        {
+          "seed": 0,
+          "step": 2100,
+          "loss": 0.035927,
+          "val_loss": null,
+          "lr": 0.0007248,
+          "sim_val_k": null,
+          "sim_val_n": null,
+          "samples_per_s": 29008.9
+        },
+        {
+          "seed": 0,
+          "step": 2200,
+          "loss": 0.034983,
+          "val_loss": null,
+          "lr": 0.00069356,
+          "sim_val_k": null,
+          "sim_val_n": null,
+          "samples_per_s": 33949.8
+        },
+        {
+          "seed": 0,
+          "step": 2300,
+          "loss": 0.034776,
+          "val_loss": null,
+          "lr": 0.00066142,
+          "sim_val_k": null,
+          "sim_val_n": null,
+          "samples_per_s": 32118.9
+        },
+        {
+          "seed": 0,
+          "step": 2400,
+          "loss": 0.034902,
+          "val_loss": null,
+          "lr": 0.00062854,
+          "sim_val_k": null,
+          "sim_val_n": null,
+          "samples_per_s": 33433.5
+        },
+        {
+          "seed": 0,
+          "step": 2500,
+          "loss": 0.034311,
+          "val_loss": 0.041179,
+          "lr": 0.00059509,
+          "sim_val_k": 20,
+          "sim_val_n": 20,
+          "samples_per_s": 35788.5
+        },
+        {
+          "seed": 0,
+          "step": 2600,
+          "loss": 0.034286,
+          "val_loss": null,
+          "lr": 0.00056122,
+          "sim_val_k": null,
+          "sim_val_n": null,
+          "samples_per_s": 36102.1
+        },
+        {
+          "seed": 0,
+          "step": 2700,
+          "loss": 0.033393,
+          "val_loss": null,
+          "lr": 0.0005271,
+          "sim_val_k": null,
+          "sim_val_n": null,
+          "samples_per_s": 35537.0
+        },
+        {
+          "seed": 0,
+          "step": 2800,
+          "loss": 0.033618,
+          "val_loss": null,
+          "lr": 0.0004929,
+          "sim_val_k": null,
+          "sim_val_n": null,
+          "samples_per_s": 31104.4
+        },
+        {
+          "seed": 0,
+          "step": 2900,
+          "loss": 0.033208,
+          "val_loss": null,
+          "lr": 0.00045878,
+          "sim_val_k": null,
+          "sim_val_n": null,
+          "samples_per_s": 32095.2
+        },
+        {
+          "seed": 0,
+          "step": 3000,
+          "loss": 0.032649,
+          "val_loss": 0.040972,
+          "lr": 0.00042491,
+          "sim_val_k": null,
+          "sim_val_n": null,
+          "samples_per_s": 30323.0
+        },
+        {
+          "seed": 0,
+          "step": 3100,
+          "loss": 0.032903,
+          "val_loss": null,
+          "lr": 0.00039146,
+          "sim_val_k": null,
+          "sim_val_n": null,
+          "samples_per_s": 26911.3
+        },
+        {
+          "seed": 0,
+          "step": 3200,
+          "loss": 0.032486,
+          "val_loss": null,
+          "lr": 0.00035858,
+          "sim_val_k": null,
+          "sim_val_n": null,
+          "samples_per_s": 23285.6
+        },
+        {
+          "seed": 0,
+          "step": 3300,
+          "loss": 0.032329,
+          "val_loss": null,
+          "lr": 0.00032644,
+          "sim_val_k": null,
+          "sim_val_n": null,
+          "samples_per_s": 28103.1
+        },
+        {
+          "seed": 0,
+          "step": 3400,
+          "loss": 0.031778,
+          "val_loss": null,
+          "lr": 0.0002952,
+          "sim_val_k": null,
+          "sim_val_n": null,
+          "samples_per_s": 32199.2
+        },
+        {
+          "seed": 0,
+          "step": 3500,
+          "loss": 0.031934,
+          "val_loss": null,
+          "lr": 0.000265,
+          "sim_val_k": null,
+          "sim_val_n": null,
+          "samples_per_s": 29419.2
+        },
+        {
+          "seed": 0,
+          "step": 3600,
+          "loss": 0.031128,
+          "val_loss": null,
+          "lr": 0.000236,
+          "sim_val_k": null,
+          "sim_val_n": null,
+          "samples_per_s": 30209.2
+        },
+        {
+          "seed": 0,
+          "step": 3700,
+          "loss": 0.031515,
+          "val_loss": null,
+          "lr": 0.00020833,
+          "sim_val_k": null,
+          "sim_val_n": null,
+          "samples_per_s": 31001.6
+        },
+        {
+          "seed": 0,
+          "step": 3800,
+          "loss": 0.030762,
+          "val_loss": null,
+          "lr": 0.00018213,
+          "sim_val_k": null,
+          "sim_val_n": null,
+          "samples_per_s": 32175.3
+        },
+        {
+          "seed": 0,
+          "step": 3900,
+          "loss": 0.031205,
+          "val_loss": null,
+          "lr": 0.00015752,
+          "sim_val_k": null,
+          "sim_val_n": null,
+          "samples_per_s": 32527.3
+        },
+        {
+          "seed": 0,
+          "step": 4000,
+          "loss": 0.030592,
+          "val_loss": 0.041252,
+          "lr": 0.00013464,
+          "sim_val_k": null,
+          "sim_val_n": null,
+          "samples_per_s": 35424.3
+        },
+        {
+          "seed": 0,
+          "step": 4100,
+          "loss": 0.030524,
+          "val_loss": null,
+          "lr": 0.00011358,
+          "sim_val_k": null,
+          "sim_val_n": null,
+          "samples_per_s": 29777.8
+        },
+        {
+          "seed": 0,
+          "step": 4200,
+          "loss": 0.030291,
+          "val_loss": null,
+          "lr": 9.446e-05,
+          "sim_val_k": null,
+          "sim_val_n": null,
+          "samples_per_s": 32108.3
+        },
+        {
+          "seed": 0,
+          "step": 4300,
+          "loss": 0.029909,
+          "val_loss": null,
+          "lr": 7.736e-05,
+          "sim_val_k": null,
+          "sim_val_n": null,
+          "samples_per_s": 32096.4
+        },
+        {
+          "seed": 0,
+          "step": 4400,
+          "loss": 0.02994,
+          "val_loss": null,
+          "lr": 6.236e-05,
+          "sim_val_k": null,
+          "sim_val_n": null,
+          "samples_per_s": 31759.2
+        },
+        {
+          "seed": 0,
+          "step": 4500,
+          "loss": 0.030185,
+          "val_loss": null,
+          "lr": 4.955e-05,
+          "sim_val_k": null,
+          "sim_val_n": null,
+          "samples_per_s": 40914.8
+        },
+        {
+          "seed": 0,
+          "step": 4600,
+          "loss": 0.029924,
+          "val_loss": null,
+          "lr": 3.898e-05,
+          "sim_val_k": null,
+          "sim_val_n": null,
+          "samples_per_s": 54069.0
+        },
+        {
+          "seed": 0,
+          "step": 4700,
+          "loss": 0.029895,
+          "val_loss": null,
+          "lr": 3.071e-05,
+          "sim_val_k": null,
+          "sim_val_n": null,
+          "samples_per_s": 47066.6
+        },
+        {
+          "seed": 0,
+          "step": 4800,
+          "loss": 0.029252,
+          "val_loss": null,
+          "lr": 2.477e-05,
+          "sim_val_k": null,
+          "sim_val_n": null,
+          "samples_per_s": 50052.4
+        },
+        {
+          "seed": 0,
+          "step": 4900,
+          "loss": 0.029649,
+          "val_loss": null,
+          "lr": 2.119e-05,
+          "sim_val_k": null,
+          "sim_val_n": null,
+          "samples_per_s": 51361.8
+        },
+        {
+          "seed": 0,
+          "step": 5000,
+          "loss": 0.029502,
+          "val_loss": 0.041757,
+          "lr": 2e-05,
+          "sim_val_k": 20,
+          "sim_val_n": 20,
+          "samples_per_s": 50579.5
+        }
+      ]
+    },
+    "cli": "tt tacit train ds_b79e6931 --steps 5000 --seeds 1 --preset quick",
+    "argv": [
+      "tt",
+      "tacit",
+      "train",
+      "ds_b79e6931",
+      "--steps",
+      "5000",
+      "--seeds",
+      "1",
+      "--preset",
+      "quick"
+    ],
+    "created_at": "2026-11-30T20:28:32Z",
+    "started_at": "2026-11-30T20:28:32Z",
+    "finished_at": "2026-11-30T20:30:07Z"
+  },
+  {
+    "id": "job_90dfcf07",
+    "kind": "dataset",
+    "skill_id": "sk_62608870",
+    "status": "done",
+    "progress": 1.0,
+    "stage": "validate",
+    "stages": [
+      {
+        "name": "generate",
+        "label": "Generate demonstrations",
+        "status": "done",
+        "cli": null,
+        "models": [
+          "MuJoCo@cpu"
+        ],
+        "detail": "151/200 kept",
+        "progress": 1.0,
+        "ms": 28821
+      },
+      {
+        "name": "validate",
+        "label": "Validate the LeRobot dataset",
+        "status": "done",
+        "cli": null,
+        "detail": "valid",
+        "progress": 1.0,
+        "ms": 9
+      }
+    ],
+    "error": null,
+    "result": {
+      "dataset_id": "ds_b79e6931",
+      "episodes": 200,
+      "kept": 151,
+      "generator": {
+        "k": 151,
+        "n": 200,
+        "rate": 0.755,
+        "ci": [
+          0.690958,
+          0.809431
+        ]
+      },
+      "frames": 103142,
+      "robot_hours": 0.955,
+      "lerobot_validated": true
+    },
+    "cli": "tt tacit dataset build sk_62608870 --preset quick",
+    "argv": [
+      "tt",
+      "tacit",
+      "dataset",
+      "build",
+      "sk_62608870",
+      "--preset",
+      "quick"
+    ],
+    "created_at": "2026-11-30T20:28:03Z",
+    "started_at": "2026-11-30T20:28:03Z",
+    "finished_at": "2026-11-30T20:28:32Z"
+  },
+  {
+    "id": "job_663498e3",
+    "kind": "task_check",
+    "skill_id": "sk_62608870",
+    "status": "done",
+    "progress": 1.0,
+    "stage": "check",
+    "stages": [
+      {
+        "name": "check",
+        "label": "Scripted expert per split",
+        "status": "done",
+        "cli": null,
+        "models": [
+          "MuJoCo@cpu"
+        ],
+        "detail": "train 20/20, val 20/20, test_id 20/20",
+        "progress": 1.0,
+        "ms": 9197
+      }
+    ],
+    "error": null,
+    "result": {
+      "task_hash": "80011bf53fde",
+      "splits": {
+        "train": {
+          "k": 20,
+          "n": 20,
+          "rate": 1.0,
+          "ci": [
+            0.838875,
+            1.0
+          ]
+        },
+        "val": {
+          "k": 20,
+          "n": 20,
+          "rate": 1.0,
+          "ci": [
+            0.838875,
+            1.0
+          ]
+        },
+        "test_id": {
+          "k": 20,
+          "n": 20,
+          "rate": 1.0,
+          "ci": [
+            0.838875,
+            1.0
+          ]
+        }
+      },
+      "ok": true,
+      "reason": null,
+      "seconds": 9.19
+    },
+    "cli": "tt tacit task check sk_62608870",
+    "argv": [
+      "tt",
+      "tacit",
+      "task",
+      "check",
+      "sk_62608870"
+    ],
+    "created_at": "2026-11-30T20:27:52Z",
+    "started_at": "2026-11-30T20:27:52Z",
+    "finished_at": "2026-11-30T20:28:01Z"
+  },
+  {
+    "id": "job_f446af52",
+    "kind": "task_check",
+    "skill_id": "sk_62608870",
+    "status": "done",
+    "progress": 1.0,
+    "stage": "check",
+    "stages": [
+      {
+        "name": "check",
+        "label": "Scripted expert per split",
+        "status": "done",
+        "cli": null,
+        "models": [
+          "MuJoCo@cpu"
+        ],
+        "detail": "train 20/20, val 20/20, test_id 20/20",
+        "progress": 1.0,
+        "ms": 9480
+      }
+    ],
+    "error": null,
+    "result": {
+      "task_hash": "80011bf53fde",
+      "splits": {
+        "train": {
+          "k": 20,
+          "n": 20,
+          "rate": 1.0,
+          "ci": [
+            0.838875,
+            1.0
+          ]
+        },
+        "val": {
+          "k": 20,
+          "n": 20,
+          "rate": 1.0,
+          "ci": [
+            0.838875,
+            1.0
+          ]
+        },
+        "test_id": {
+          "k": 20,
+          "n": 20,
+          "rate": 1.0,
+          "ci": [
+            0.838875,
+            1.0
+          ]
+        }
+      },
+      "ok": true,
+      "reason": null,
+      "seconds": 9.47
+    },
+    "cli": "tt tacit task check sk_62608870",
+    "argv": [
+      "tt",
+      "tacit",
+      "task",
+      "check",
+      "sk_62608870"
+    ],
+    "created_at": "2026-11-30T20:27:42Z",
+    "started_at": "2026-11-30T20:27:42Z",
+    "finished_at": "2026-11-30T20:27:52Z"
+  },
+  {
+    "id": "job_238f9aba",
+    "kind": "process",
+    "skill_id": "sk_62608870",
+    "status": "done",
+    "progress": 1.0,
+    "stage": "ready",
+    "stages": [
+      {
+        "name": "decode",
+        "label": "Decode the video",
+        "status": "done",
+        "cli": null,
+        "detail": "1280x720, 38.0 s",
+        "progress": 1.0,
+        "ms": 4039
+      },
+      {
+        "name": "perceive",
+        "label": "Hands, gaze and parts",
+        "status": "done",
+        "cli": null,
+        "models": [
+          "MediaPipe@cpu",
+          "HaMeR@0",
+          "Gaze-LLE@0",
+          "RF-DETR@0"
+        ],
+        "progress": 1.0,
+        "detail": "380 frames",
+        "ms": 28946
+      },
+      {
+        "name": "steps",
+        "label": "Find the steps",
+        "status": "done",
+        "cli": null,
+        "detail": "6 steps; objects: bottle, cup, potted plant, remote",
+        "progress": 1.0,
+        "ms": 207
+      },
+      {
+        "name": "write",
+        "label": "Write steps, why and SOP",
+        "status": "done",
+        "cli": null,
+        "models": [
+          "gpt-oss-20b@2"
+        ],
+        "progress": 1.0,
+        "detail": "\"Checking candle jars and bottles at a workbench\"",
+        "ms": 23811
+      },
+      {
+        "name": "verify",
+        "label": "3D check",
+        "status": "done",
+        "cli": "tt tacit skill verify sk_62608870",
+        "models": [
+          "VGGT-1B@0"
+        ],
+        "progress": 1.0,
+        "ms": 3829,
+        "detail": "score 0.95: verified"
+      },
+      {
+        "name": "twin",
+        "label": "3D twin",
+        "status": "done",
+        "cli": null,
+        "detail": "380 frames, 60000 points",
+        "progress": 1.0,
+        "ms": 172
+      },
+      {
+        "name": "narrate",
+        "label": "Narration",
+        "status": "done",
+        "cli": null,
+        "models": [
+          "S2 Pro@1"
+        ],
+        "progress": 1.0,
+        "detail": "3 of 7 lines now, the rest in the background",
+        "ms": 58101
+      },
+      {
+        "name": "ready",
+        "label": "Ready",
+        "status": "done",
+        "cli": null,
+        "progress": 1.0,
+        "ms": 4,
+        "detail": "6 steps, verification verified"
+      }
+    ],
+    "error": null,
+    "result": {
+      "skill_id": "sk_62608870",
+      "steps": 6,
+      "verification": "verified"
+    },
+    "cli": "tt tacit skill process sk_62608870",
+    "argv": [
+      "tt",
+      "tacit",
+      "skill",
+      "process",
+      "sk_62608870"
+    ],
+    "created_at": "2026-11-30T20:23:54Z",
+    "started_at": "2026-11-30T20:23:54Z",
+    "finished_at": "2026-11-30T20:25:53Z"
+  }
+]

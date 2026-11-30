@@ -1,0 +1,104 @@
+$ /home/jashan/.local/share/tacit-v2/bin/tt tacit deploy tr_a1e25c59 --soak 1m --json
+exit 0
+--- stdout
+{
+  "id": "dp_a8964c37",
+  "run_id": "tr_a1e25c59",
+  "skill_id": "sk_5e74e92b",
+  "target": "cpu",
+  "url": "http://127.0.0.1:21031",
+  "port": 21031,
+  "healthy": true,
+  "running": true,
+  "backend": "onnxruntime",
+  "note": null,
+  "parity": {
+    "samples": 8,
+    "max_abs_err": 4.76837158203125e-07,
+    "tolerance": 0.0001,
+    "ok": true,
+    "sha256": "9ca76f8ecc60301c4bfdb43a99a5ea62a8fbde7d379d0fee45acaad40aa1748f",
+    "backend": "onnxruntime"
+  },
+  "latency_ms": {
+    "p50": 0.887,
+    "p99": 19.819
+  },
+  "ready_s": 1.96,
+  "started_at": "2026-11-30T21:27:07.565Z",
+  "stopped_at": null,
+  "log": "/home/jashan/.cache/tacit-qa/home-18714/data/robot/logs/dp_a8964c37.log",
+  "soak": {
+    "url": "http://127.0.0.1:21031",
+    "seconds": 60.6,
+    "episodes": 40,
+    "success": {
+      "k": 39,
+      "n": 40,
+      "rate": 0.975,
+      "ci": [
+        0.871186,
+        0.995573
+      ]
+    },
+    "parity": {
+      "samples": 8,
+      "max_abs_err": 4.76837158203125e-07,
+      "tolerance": 0.0001,
+      "ok": true,
+      "sha256": "9ca76f8ecc60301c4bfdb43a99a5ea62a8fbde7d379d0fee45acaad40aa1748f",
+      "backend": "onnxruntime"
+    },
+    "queries": 22076,
+    "timeouts": 0,
+    "errors": 0,
+    "late": 36,
+    "latency_ms": {
+      "p50": 0.901,
+      "p99": 13.411,
+      "max": 96.818
+    },
+    "fallbacks": 0,
+    "holds": 0,
+    "lost": 0,
+    "failed_seeds": [
+      3000004
+    ]
+  }
+}
+
+--- stderr
+▸ Start the policy server and check it (ONNX Runtime@cpu): tr_a1e25c59 on port 21031
+Started the policy server (pid 4153952) on http://127.0.0.1:21031; exporting ONNX and loading
+Ready in 1.96 s; checking parity
+Parity: max error 4.8e-07 over 8 observations (tolerance 1e-04) on onnxruntime
+Latency over 96 queries: p50 0.89 ms, p99 19.82 ms
+✓ Start the policy server and check it 3.1s: parity 4.8e-07, p50 0.89 ms
+Done
+▸ Closed-loop soak against the server (MuJoCo@cpu, ONNX Runtime@cpu): 1 min against http://127.0.0.1:21031
+  1 episodes, 0 errors, 0 timeouts, p99 31.7 ms
+  2 episodes, 0 errors, 0 timeouts, p99 29.1 ms
+  3 episodes, 0 errors, 0 timeouts, p99 29.3 ms
+  4 episodes, 0 errors, 0 timeouts, p99 28.8 ms
+  5 episodes, 0 errors, 0 timeouts, p99 26.7 ms
+  6 episodes, 0 errors, 0 timeouts, p99 26.0 ms
+  8 episodes, 0 errors, 0 timeouts, p99 24.2 ms
+  10 episodes, 0 errors, 0 timeouts, p99 21.8 ms
+  11 episodes, 0 errors, 0 timeouts, p99 21.9 ms
+  12 episodes, 0 errors, 0 timeouts, p99 21.4 ms
+  14 episodes, 0 errors, 0 timeouts, p99 20.1 ms
+  16 episodes, 0 errors, 0 timeouts, p99 18.5 ms
+  18 episodes, 0 errors, 0 timeouts, p99 17.6 ms
+  20 episodes, 0 errors, 0 timeouts, p99 16.1 ms
+  22 episodes, 0 errors, 0 timeouts, p99 15.9 ms
+  24 episodes, 0 errors, 0 timeouts, p99 15.5 ms
+  27 episodes, 0 errors, 0 timeouts, p99 15.1 ms
+  29 episodes, 0 errors, 0 timeouts, p99 14.8 ms
+  31 episodes, 0 errors, 0 timeouts, p99 14.6 ms
+  33 episodes, 0 errors, 0 timeouts, p99 14.3 ms
+  36 episodes, 0 errors, 0 timeouts, p99 13.8 ms
+  38 episodes, 0 errors, 0 timeouts, p99 13.6 ms
+  40 episodes, 0 errors, 0 timeouts, p99 13.4 ms
+✓ Closed-loop soak against the server 60.6s: 40 episodes, 0 errors, 0 timeouts
+Done
+

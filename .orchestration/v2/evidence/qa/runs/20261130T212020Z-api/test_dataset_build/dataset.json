@@ -1,0 +1,99 @@
+{
+  "id": "ds_954b8be4",
+  "skill_id": "sk_5e74e92b",
+  "status": "done",
+  "created_at": "2026-11-30T21:23:57+0000",
+  "task_hash": "f5a9be3ddaec",
+  "episodes": 200,
+  "source": "scripted",
+  "seed": 0,
+  "preset": "quick",
+  "updated_at": "2026-11-30T21:23:57.263Z",
+  "job_id": "job_570f5792",
+  "started_at": "2026-11-30T21:23:44.031Z",
+  "dart": true,
+  "observation": "noisy_state",
+  "kept": 170,
+  "generator": {
+    "k": 170,
+    "n": 200,
+    "rate": 0.85,
+    "ci": [
+      0.793944,
+      0.892864
+    ]
+  },
+  "frames": 105759,
+  "frames_all": 135459,
+  "robot_hours": 0.979,
+  "episode_length": {
+    "min": 422,
+    "median": 616.0,
+    "max": 990
+  },
+  "seeds": {
+    "first": 1000000,
+    "last": 1000199
+  },
+  "formats": [
+    "npz",
+    "lerobot-v3"
+  ],
+  "lerobot_validated": true,
+  "validation": {
+    "lerobot": {
+      "ok": true,
+      "version": "v3.0",
+      "episodes": 170,
+      "frames": 105759,
+      "errors": []
+    }
+  },
+  "task": {
+    "task_hash": "f5a9be3ddaec",
+    "tasks": [
+      "candle jar -> bottle",
+      "candle jar -> candle jar"
+    ],
+    "objects": [
+      "candle jar (cylinder)"
+    ],
+    "bins": [
+      "bottle",
+      "candle jar"
+    ],
+    "spawn": {
+      "x": [
+        0.32,
+        0.5
+      ],
+      "y": [
+        -0.24,
+        0.24
+      ]
+    },
+    "observation": "noisy_state",
+    "splits": {
+      "train": 1000000,
+      "val": {
+        "first_seed": 2000000,
+        "episodes": 50
+      },
+      "test_id": {
+        "first_seed": 3000000,
+        "episodes": 100
+      },
+      "test_ood": {
+        "first_seed": 4000000,
+        "episodes": 100
+      }
+    },
+    "horizon_s": 33.0
+  },
+  "workers": 6,
+  "seconds": 13.2,
+  "git": "469939ebaa41",
+  "path": "/home/jashan/.cache/tacit-qa/home-18714/data/skills/sk_5e74e92b/robot/datasets/ds_954b8be4",
+  "size_bytes": 38495824,
+  "finished_at": "2026-11-30T21:23:57.263Z"
+}

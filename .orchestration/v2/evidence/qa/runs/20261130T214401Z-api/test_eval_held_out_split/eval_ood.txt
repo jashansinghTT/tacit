@@ -1,0 +1,185 @@
+$ /home/jashan/.local/share/tacit-v2/bin/tt tacit eval tr_e37852df --skill sk_1ed1facd --split test-ood --episodes 100 --baseline scripted --json
+exit 0
+--- stdout
+{
+  "id": "ev_334fe0aa",
+  "skill_id": "sk_1ed1facd",
+  "status": "done",
+  "created_at": "2026-11-30T21:50:56.315Z",
+  "target": "tr_e37852df",
+  "baseline": "scripted",
+  "splits_requested": [
+    "test_ood"
+  ],
+  "episodes": 100,
+  "updated_at": "2026-11-30T21:51:06.859Z",
+  "job_id": "job_d156ad2b",
+  "started_at": "2026-11-30T21:50:56.320Z",
+  "task_hash": "ba010ff431c9",
+  "splits": [
+    {
+      "name": "test_ood",
+      "k": 95,
+      "n": 100,
+      "rate": 0.95,
+      "ci": [
+        0.88825,
+        0.978456
+      ],
+      "baseline": {
+        "k": 98,
+        "n": 100,
+        "rate": 0.98,
+        "ci": [
+          0.929988,
+          0.994498
+        ]
+      },
+      "paired": {
+        "diff": -0.03,
+        "ci": [
+          -0.09389,
+          0.028346
+        ],
+        "mcnemar_p": 0.453125,
+        "table": {
+          "a": 93,
+          "b": 2,
+          "c": 5,
+          "d": 0
+        }
+      },
+      "failures": {
+        "timeout_pick": 5
+      },
+      "top_reasons": [
+        [
+          "timed out during pick candle jar",
+          5
+        ]
+      ],
+      "failed_seeds": [
+        4000005,
+        4000007,
+        4000022,
+        4000028,
+        4000071
+      ],
+      "time_to_success_s": [
+        9.3,
+        9.43,
+        9.77,
+        9.97,
+        10.03,
+        10.17,
+        10.23,
+        10.47,
+        10.5,
+        10.83,
+        10.9,
+        11.07,
+        11.1,
+        11.27,
+        11.33,
+        11.33,
+        11.5,
+        11.53,
+        11.63,
+        11.7,
+        11.83,
+        12.03,
+        12.03,
+        12.07,
+        12.07,
+        12.23,
+        12.43,
+        12.47,
+        12.63,
+        12.8,
+        12.8,
+        12.87,
+        12.93,
+        12.93,
+        13.03,
+        13.03,
+        13.03,
+        13.07,
+        13.13,
+        13.23,
+        13.33,
+        13.33,
+        13.37,
+        13.4,
+        13.4,
+        13.43,
+        13.43,
+        13.47,
+        13.57,
+        13.57,
+        13.63,
+        13.7,
+        13.73,
+        13.8,
+        13.83,
+        13.87,
+        13.97,
+        13.97,
+        14.0,
+        14.03,
+        14.07,
+        14.13,
+        14.17,
+        14.17,
+        14.2,
+        14.23,
+        14.33,
+        14.63,
+        14.7,
+        14.7,
+        14.7,
+        14.7,
+        14.77,
+        14.87,
+        14.97,
+        14.97,
+        14.97,
+        15.07,
+        15.23,
+        15.37,
+        15.4,
+        15.43,
+        15.47,
+        15.5,
+        15.73,
+        15.73,
+        16.03,
+        16.13,
+        16.27,
+        16.5,
+        16.67,
+        16.83,
+        18.0,
+        18.0,
+        18.0
+      ],
+      "tasks_completed": 0.95
+    }
+  ],
+  "seconds": 10.53,
+  "workers": 6,
+  "episodes_url": "/api/v2/robot/artifacts/ev_334fe0aa/download?file=episodes.csv",
+  "failure_media": [],
+  "finished_at": "2026-11-30T21:51:06.859Z"
+}
+
+--- stderr
+▸ Evaluate in simulation (MuJoCo@cpu, Tacit-BC@cpu): test_ood: 100 episodes each, paired with scripted
+  1/200 episodes
+  49/200 episodes
+  91/200 episodes
+  135/200 episodes
+  182/200 episodes
+  200/200 episodes
+✓ Evaluate in simulation 10.5s: test_ood 95/100 = 95% (95% CI 88.8-97.8)
+Done
+

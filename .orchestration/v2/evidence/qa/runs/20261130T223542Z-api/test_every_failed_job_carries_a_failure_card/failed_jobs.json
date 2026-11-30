@@ -1,0 +1,1663 @@
+[
+  {
+    "id": "job_c8b6ef77",
+    "kind": "export",
+    "skill_id": "sk_1ed1facd",
+    "status": "failed",
+    "progress": 0.0,
+    "stage": "",
+    "stages": [
+      {
+        "name": "export",
+        "label": "Export as npz",
+        "status": "pending",
+        "cli": null
+      }
+    ],
+    "error": {
+      "cause": "The expert has not given consent to export their motion data",
+      "detail": "Skill sk_1ed1facd: consent.motion_data is off. Exports of the skill, its datasets and its policies need it.",
+      "evidence": "log line 2: ConsentRequired: The expert has not consented to the use of their motion data in skill sk_1ed1facd",
+      "consequence": "Nothing was exported.",
+      "actions": [
+        {
+          "label": "Record the expert's consent",
+          "kind": "command",
+          "command": "tt tacit skill consent sk_1ed1facd"
+        },
+        {
+          "label": "Or through the API",
+          "kind": "command",
+          "command": "PATCH /api/skills/sk_1ed1facd {\"consent\": {\"motion_data\": true}}"
+        },
+        {
+          "label": "Run it again",
+          "kind": "retry",
+          "command": "tt tacit export ds_90f2114c --format npz"
+        },
+        {
+          "label": "Read the log",
+          "kind": "log",
+          "command": "tt tacit logs job_c8b6ef77"
+        }
+      ],
+      "log_path": "/home/jashan/.cache/tacit-qa/home-18714/data/jobs/job_c8b6ef77.jsonl",
+      "log_line": 2,
+      "traceback_path": "/home/jashan/.cache/tacit-qa/home-18714/data/jobs/job_c8b6ef77.traceback.txt"
+    },
+    "result": {},
+    "cli": "tt tacit export ds_90f2114c --format npz",
+    "argv": [
+      "tt",
+      "tacit",
+      "export",
+      "ds_90f2114c",
+      "--format",
+      "npz"
+    ],
+    "created_at": "2026-11-30T21:51:10Z",
+    "started_at": "2026-11-30T21:51:11Z",
+    "finished_at": "2026-11-30T21:51:11Z"
+  },
+  {
+    "id": "job_bba5bc55",
+    "kind": "train_v2",
+    "skill_id": "sk_5e74e92b",
+    "status": "failed",
+    "progress": 0.0,
+    "stage": "train",
+    "stages": [
+      {
+        "name": "train",
+        "label": "Train the policy",
+        "status": "running",
+        "cli": null,
+        "models": [
+          "PyTorch@cpu",
+          "MuJoCo@cpu"
+        ],
+        "detail": "seed 0 200/500000 loss 0.0652",
+        "progress": 0.0
+      }
+    ],
+    "error": {
+      "cause": "The app stopped while this job ran",
+      "detail": "Tacit was restarted or stopped mid-job.",
+      "evidence": "last stage: train",
+      "consequence": "The job did not finish; nothing after its last stage ran.",
+      "actions": [
+        {
+          "label": "Run it again",
+          "kind": "retry",
+          "command": "tt tacit train ds_954b8be4 --steps 500000 --seeds 1"
+        },
+        {
+          "label": "Read the log",
+          "kind": "log",
+          "command": "tt tacit logs job_bba5bc55"
+        }
+      ],
+      "log_path": "/home/jashan/.cache/tacit-qa/home-18714/data/jobs/job_bba5bc55.jsonl"
+    },
+    "result": {
+      "run_id": "tr_e16728ab",
+      "metrics": [
+        {
+          "seed": 0,
+          "step": 100,
+          "loss": 0.20165,
+          "val_loss": null,
+          "lr": 0.000202,
+          "sim_val_k": null,
+          "sim_val_n": null,
+          "samples_per_s": 61344.9
+        },
+        {
+          "seed": 0,
+          "step": 200,
+          "loss": 0.065219,
+          "val_loss": null,
+          "lr": 0.000402,
+          "sim_val_k": null,
+          "sim_val_n": null,
+          "samples_per_s": 61551.3
+        }
+      ]
+    },
+    "cli": "tt tacit train ds_954b8be4 --steps 500000 --seeds 1",
+    "argv": [
+      "tt",
+      "tacit",
+      "train",
+      "ds_954b8be4",
+      "--steps",
+      "500000",
+      "--seeds",
+      "1"
+    ],
+    "created_at": "2026-11-30T21:31:27Z",
+    "started_at": "2026-11-30T21:31:27Z",
+    "finished_at": "2026-11-30T21:31:32Z"
+  },
+  {
+    "id": "job_da17102a",
+    "kind": "export",
+    "skill_id": "sk_5e74e92b",
+    "status": "failed",
+    "progress": 0.0,
+    "stage": "",
+    "stages": [
+      {
+        "name": "export",
+        "label": "Export as npz",
+        "status": "pending",
+        "cli": null
+      }
+    ],
+    "error": {
+      "cause": "The expert has not given consent to export their motion data",
+      "detail": "Skill sk_5e74e92b: consent.motion_data is off. Exports of the skill, its datasets and its policies need it.",
+      "evidence": "log line 2: ConsentRequired: The expert has not consented to the use of their motion data in skill sk_5e74e92b",
+      "consequence": "Nothing was exported.",
+      "actions": [
+        {
+          "label": "Record the expert's consent",
+          "kind": "command",
+          "command": "tt tacit skill consent sk_5e74e92b"
+        },
+        {
+          "label": "Or through the API",
+          "kind": "command",
+          "command": "PATCH /api/skills/sk_5e74e92b {\"consent\": {\"motion_data\": true}}"
+        },
+        {
+          "label": "Run it again",
+          "kind": "retry",
+          "command": "tt tacit export ds_954b8be4 --format npz"
+        },
+        {
+          "label": "Read the log",
+          "kind": "log",
+          "command": "tt tacit logs job_da17102a"
+        }
+      ],
+      "log_path": "/home/jashan/.cache/tacit-qa/home-18714/data/jobs/job_da17102a.jsonl",
+      "log_line": 2,
+      "traceback_path": "/home/jashan/.cache/tacit-qa/home-18714/data/jobs/job_da17102a.traceback.txt"
+    },
+    "result": {},
+    "cli": "tt tacit export ds_954b8be4 --format npz",
+    "argv": [
+      "tt",
+      "tacit",
+      "export",
+      "ds_954b8be4",
+      "--format",
+      "npz"
+    ],
+    "created_at": "2026-11-30T21:25:58Z",
+    "started_at": "2026-11-30T21:25:58Z",
+    "finished_at": "2026-11-30T21:25:58Z"
+  },
+  {
+    "id": "job_0543aeef",
+    "kind": "process",
+    "skill_id": "sk_763ccac3",
+    "status": "failed",
+    "progress": 0.0,
+    "stage": "decode",
+    "stages": [
+      {
+        "name": "decode",
+        "label": "Decode the video",
+        "status": "failed",
+        "cli": null,
+        "detail": "transcode for the browser, sample at 10 fps"
+      },
+      {
+        "name": "perceive",
+        "label": "Hands, gaze and parts",
+        "status": "pending",
+        "cli": null
+      },
+      {
+        "name": "steps",
+        "label": "Find the steps",
+        "status": "pending",
+        "cli": null
+      },
+      {
+        "name": "write",
+        "label": "Write steps, why and SOP",
+        "status": "pending",
+        "cli": null
+      },
+      {
+        "name": "verify",
+        "label": "3D check",
+        "status": "pending",
+        "cli": "tt tacit skill verify sk_763ccac3"
+      },
+      {
+        "name": "twin",
+        "label": "3D twin",
+        "status": "pending",
+        "cli": null
+      },
+      {
+        "name": "narrate",
+        "label": "Narration",
+        "status": "pending",
+        "cli": null
+      },
+      {
+        "name": "ready",
+        "label": "Ready",
+        "status": "pending",
+        "cli": null
+      }
+    ],
+    "error": {
+      "cause": "injected fault (TACIT_FAULT)",
+      "detail": "TACIT_FAULT=process was set when the app started: process jobs fail at their first stage",
+      "evidence": "log line 2: InjectedFault: TACIT_FAULT=process was set when the app started: process jobs fail at their first stage",
+      "consequence": "The job stopped at “Decode the video”; the 7 stages after it did not run.",
+      "actions": [
+        {
+          "label": "Restart the app without TACIT_FAULT",
+          "kind": "command",
+          "command": "unset TACIT_FAULT"
+        },
+        {
+          "label": "Run it again",
+          "kind": "retry",
+          "command": "tt tacit skill process sk_763ccac3"
+        },
+        {
+          "label": "Read the log",
+          "kind": "log",
+          "command": "tt tacit logs job_0543aeef"
+        }
+      ],
+      "log_path": "/home/jashan/.cache/tacit-qa/home-18714/data/jobs/job_0543aeef.jsonl",
+      "log_line": 2,
+      "traceback_path": "/home/jashan/.cache/tacit-qa/home-18714/data/jobs/job_0543aeef.traceback.txt"
+    },
+    "result": {},
+    "cli": "tt tacit skill process sk_763ccac3",
+    "argv": [
+      "tt",
+      "tacit",
+      "skill",
+      "process",
+      "sk_763ccac3"
+    ],
+    "created_at": "2026-11-30T21:13:44Z",
+    "started_at": "2026-11-30T21:13:44Z",
+    "finished_at": "2026-11-30T21:13:44Z"
+  },
+  {
+    "id": "job_9738ace3",
+    "kind": "process",
+    "skill_id": "sk_763ccac3",
+    "status": "failed",
+    "progress": 0.0,
+    "stage": "decode",
+    "stages": [
+      {
+        "name": "decode",
+        "label": "Decode the video",
+        "status": "failed",
+        "cli": null,
+        "detail": "transcode for the browser, sample at 10 fps"
+      },
+      {
+        "name": "perceive",
+        "label": "Hands, gaze and parts",
+        "status": "pending",
+        "cli": null
+      },
+      {
+        "name": "steps",
+        "label": "Find the steps",
+        "status": "pending",
+        "cli": null
+      },
+      {
+        "name": "write",
+        "label": "Write steps, why and SOP",
+        "status": "pending",
+        "cli": null
+      },
+      {
+        "name": "verify",
+        "label": "3D check",
+        "status": "pending",
+        "cli": "tt tacit skill verify sk_763ccac3"
+      },
+      {
+        "name": "twin",
+        "label": "3D twin",
+        "status": "pending",
+        "cli": null
+      },
+      {
+        "name": "narrate",
+        "label": "Narration",
+        "status": "pending",
+        "cli": null
+      },
+      {
+        "name": "ready",
+        "label": "Ready",
+        "status": "pending",
+        "cli": null
+      }
+    ],
+    "error": {
+      "cause": "injected fault (TACIT_FAULT)",
+      "detail": "TACIT_FAULT=process was set when the app started: process jobs fail at their first stage",
+      "evidence": "log line 2: InjectedFault: TACIT_FAULT=process was set when the app started: process jobs fail at their first stage",
+      "consequence": "The job stopped at “Decode the video”; the 7 stages after it did not run.",
+      "actions": [
+        {
+          "label": "Restart the app without TACIT_FAULT",
+          "kind": "command",
+          "command": "unset TACIT_FAULT"
+        },
+        {
+          "label": "Run it again",
+          "kind": "retry",
+          "command": "tt tacit skill process sk_763ccac3"
+        },
+        {
+          "label": "Read the log",
+          "kind": "log",
+          "command": "tt tacit logs job_9738ace3"
+        }
+      ],
+      "log_path": "/home/jashan/.cache/tacit-qa/home-18714/data/jobs/job_9738ace3.jsonl",
+      "log_line": 2,
+      "traceback_path": "/home/jashan/.cache/tacit-qa/home-18714/data/jobs/job_9738ace3.traceback.txt"
+    },
+    "result": {},
+    "cli": "tt tacit skill process sk_763ccac3",
+    "argv": [
+      "tt",
+      "tacit",
+      "skill",
+      "process",
+      "sk_763ccac3"
+    ],
+    "created_at": "2026-11-30T21:13:43Z",
+    "started_at": "2026-11-30T21:13:43Z",
+    "finished_at": "2026-11-30T21:13:43Z"
+  },
+  {
+    "id": "job_16ccb69a",
+    "kind": "process",
+    "skill_id": "sk_8fc523f8",
+    "status": "failed",
+    "progress": 0.0,
+    "stage": "decode",
+    "stages": [
+      {
+        "name": "decode",
+        "label": "Decode the video",
+        "status": "failed",
+        "cli": null,
+        "detail": "transcode for the browser, sample at 10 fps"
+      },
+      {
+        "name": "perceive",
+        "label": "Hands, gaze and parts",
+        "status": "pending",
+        "cli": null
+      },
+      {
+        "name": "steps",
+        "label": "Find the steps",
+        "status": "pending",
+        "cli": null
+      },
+      {
+        "name": "write",
+        "label": "Write steps, why and SOP",
+        "status": "pending",
+        "cli": null
+      },
+      {
+        "name": "verify",
+        "label": "3D check",
+        "status": "pending",
+        "cli": "tt tacit skill verify sk_8fc523f8"
+      },
+      {
+        "name": "twin",
+        "label": "3D twin",
+        "status": "pending",
+        "cli": null
+      },
+      {
+        "name": "narrate",
+        "label": "Narration",
+        "status": "pending",
+        "cli": null
+      },
+      {
+        "name": "ready",
+        "label": "Ready",
+        "status": "pending",
+        "cli": null
+      }
+    ],
+    "error": {
+      "cause": "injected fault (TACIT_FAULT)",
+      "detail": "TACIT_FAULT=process was set when the app started: process jobs fail at their first stage",
+      "evidence": "log line 2: InjectedFault: TACIT_FAULT=process was set when the app started: process jobs fail at their first stage",
+      "consequence": "The job stopped at “Decode the video”; the 7 stages after it did not run.",
+      "actions": [
+        {
+          "label": "Restart the app without TACIT_FAULT",
+          "kind": "command",
+          "command": "unset TACIT_FAULT"
+        },
+        {
+          "label": "Run it again",
+          "kind": "retry",
+          "command": "tt tacit skill process sk_8fc523f8"
+        },
+        {
+          "label": "Read the log",
+          "kind": "log",
+          "command": "tt tacit logs job_16ccb69a"
+        }
+      ],
+      "log_path": "/home/jashan/.cache/tacit-qa/home-18714/data/jobs/job_16ccb69a.jsonl",
+      "log_line": 2,
+      "traceback_path": "/home/jashan/.cache/tacit-qa/home-18714/data/jobs/job_16ccb69a.traceback.txt"
+    },
+    "result": {},
+    "cli": "tt tacit skill process sk_8fc523f8",
+    "argv": [
+      "tt",
+      "tacit",
+      "skill",
+      "process",
+      "sk_8fc523f8"
+    ],
+    "created_at": "2026-11-30T21:11:11Z",
+    "started_at": "2026-11-30T21:11:11Z",
+    "finished_at": "2026-11-30T21:11:11Z"
+  },
+  {
+    "id": "job_e0a7b811",
+    "kind": "process",
+    "skill_id": "sk_8fc523f8",
+    "status": "failed",
+    "progress": 0.0,
+    "stage": "decode",
+    "stages": [
+      {
+        "name": "decode",
+        "label": "Decode the video",
+        "status": "failed",
+        "cli": null,
+        "detail": "transcode for the browser, sample at 10 fps"
+      },
+      {
+        "name": "perceive",
+        "label": "Hands, gaze and parts",
+        "status": "pending",
+        "cli": null
+      },
+      {
+        "name": "steps",
+        "label": "Find the steps",
+        "status": "pending",
+        "cli": null
+      },
+      {
+        "name": "write",
+        "label": "Write steps, why and SOP",
+        "status": "pending",
+        "cli": null
+      },
+      {
+        "name": "verify",
+        "label": "3D check",
+        "status": "pending",
+        "cli": "tt tacit skill verify sk_8fc523f8"
+      },
+      {
+        "name": "twin",
+        "label": "3D twin",
+        "status": "pending",
+        "cli": null
+      },
+      {
+        "name": "narrate",
+        "label": "Narration",
+        "status": "pending",
+        "cli": null
+      },
+      {
+        "name": "ready",
+        "label": "Ready",
+        "status": "pending",
+        "cli": null
+      }
+    ],
+    "error": {
+      "cause": "injected fault (TACIT_FAULT)",
+      "detail": "TACIT_FAULT=process was set when the app started: process jobs fail at their first stage",
+      "evidence": "log line 2: InjectedFault: TACIT_FAULT=process was set when the app started: process jobs fail at their first stage",
+      "consequence": "The job stopped at “Decode the video”; the 7 stages after it did not run.",
+      "actions": [
+        {
+          "label": "Restart the app without TACIT_FAULT",
+          "kind": "command",
+          "command": "unset TACIT_FAULT"
+        },
+        {
+          "label": "Run it again",
+          "kind": "retry",
+          "command": "tt tacit skill process sk_8fc523f8"
+        },
+        {
+          "label": "Read the log",
+          "kind": "log",
+          "command": "tt tacit logs job_e0a7b811"
+        }
+      ],
+      "log_path": "/home/jashan/.cache/tacit-qa/home-18714/data/jobs/job_e0a7b811.jsonl",
+      "log_line": 2,
+      "traceback_path": "/home/jashan/.cache/tacit-qa/home-18714/data/jobs/job_e0a7b811.traceback.txt"
+    },
+    "result": {},
+    "cli": "tt tacit skill process sk_8fc523f8",
+    "argv": [
+      "tt",
+      "tacit",
+      "skill",
+      "process",
+      "sk_8fc523f8"
+    ],
+    "created_at": "2026-11-30T21:11:10Z",
+    "started_at": "2026-11-30T21:11:10Z",
+    "finished_at": "2026-11-30T21:11:10Z"
+  },
+  {
+    "id": "job_f1a82946",
+    "kind": "process",
+    "skill_id": "sk_615db1c7",
+    "status": "failed",
+    "progress": 0.0,
+    "stage": "decode",
+    "stages": [
+      {
+        "name": "decode",
+        "label": "Decode the video",
+        "status": "failed",
+        "cli": null,
+        "detail": "transcode for the browser, sample at 10 fps"
+      },
+      {
+        "name": "perceive",
+        "label": "Hands, gaze and parts",
+        "status": "pending",
+        "cli": null
+      },
+      {
+        "name": "steps",
+        "label": "Find the steps",
+        "status": "pending",
+        "cli": null
+      },
+      {
+        "name": "write",
+        "label": "Write steps, why and SOP",
+        "status": "pending",
+        "cli": null
+      },
+      {
+        "name": "verify",
+        "label": "3D check",
+        "status": "pending",
+        "cli": "tt tacit skill verify sk_615db1c7"
+      },
+      {
+        "name": "twin",
+        "label": "3D twin",
+        "status": "pending",
+        "cli": null
+      },
+      {
+        "name": "narrate",
+        "label": "Narration",
+        "status": "pending",
+        "cli": null
+      },
+      {
+        "name": "ready",
+        "label": "Ready",
+        "status": "pending",
+        "cli": null
+      }
+    ],
+    "error": {
+      "cause": "injected fault (TACIT_FAULT)",
+      "detail": "TACIT_FAULT=process was set when the app started: process jobs fail at their first stage",
+      "evidence": "log line 2: InjectedFault: TACIT_FAULT=process was set when the app started: process jobs fail at their first stage",
+      "consequence": "The job stopped at “Decode the video”; the 7 stages after it did not run.",
+      "actions": [
+        {
+          "label": "Restart the app without TACIT_FAULT",
+          "kind": "command",
+          "command": "unset TACIT_FAULT"
+        },
+        {
+          "label": "Run it again",
+          "kind": "retry",
+          "command": "tt tacit skill process sk_615db1c7"
+        },
+        {
+          "label": "Read the log",
+          "kind": "log",
+          "command": "tt tacit logs job_f1a82946"
+        }
+      ],
+      "log_path": "/home/jashan/.cache/tacit-qa/home-18714/data/jobs/job_f1a82946.jsonl",
+      "log_line": 2,
+      "traceback_path": "/home/jashan/.cache/tacit-qa/home-18714/data/jobs/job_f1a82946.traceback.txt"
+    },
+    "result": {},
+    "cli": "tt tacit skill process sk_615db1c7",
+    "argv": [
+      "tt",
+      "tacit",
+      "skill",
+      "process",
+      "sk_615db1c7"
+    ],
+    "created_at": "2026-11-30T21:08:44Z",
+    "started_at": "2026-11-30T21:08:44Z",
+    "finished_at": "2026-11-30T21:08:44Z"
+  },
+  {
+    "id": "job_ee6411a9",
+    "kind": "deploy",
+    "skill_id": "sk_62608870",
+    "status": "failed",
+    "progress": 0.0,
+    "stage": "start",
+    "stages": [
+      {
+        "name": "start",
+        "label": "Start the policy server and check it",
+        "status": "failed",
+        "cli": null,
+        "models": [
+          "ONNX Runtime@cpu"
+        ],
+        "detail": "tr_ce872a18 on port 21031"
+      }
+    ],
+    "error": {
+      "cause": "port 21031 is in use by something Tacit did not start; free it or pass another port",
+      "detail": "",
+      "evidence": "log line 3: RuntimeError: port 21031 is in use by something Tacit did not start; free it or pass another port",
+      "consequence": "The job stopped at “Start the policy server and check it”.",
+      "actions": [
+        {
+          "label": "Run it again",
+          "kind": "retry",
+          "command": "tt tacit deploy tr_ce872a18"
+        },
+        {
+          "label": "Read the log",
+          "kind": "log",
+          "command": "tt tacit logs job_ee6411a9"
+        }
+      ],
+      "log_path": "/home/jashan/.cache/tacit-qa/home-18714/data/jobs/job_ee6411a9.jsonl",
+      "log_line": 3,
+      "traceback_path": "/home/jashan/.cache/tacit-qa/home-18714/data/jobs/job_ee6411a9.traceback.txt"
+    },
+    "result": {},
+    "cli": "tt tacit deploy tr_ce872a18",
+    "argv": [
+      "tt",
+      "tacit",
+      "deploy",
+      "tr_ce872a18"
+    ],
+    "created_at": "2026-11-30T20:39:08Z",
+    "started_at": "2026-11-30T20:39:08Z",
+    "finished_at": "2026-11-30T20:39:08Z"
+  },
+  {
+    "id": "job_f5e02543",
+    "kind": "deploy",
+    "skill_id": "sk_62608870",
+    "status": "failed",
+    "progress": 0.0,
+    "stage": "start",
+    "stages": [
+      {
+        "name": "start",
+        "label": "Start the policy server and check it",
+        "status": "failed",
+        "cli": null,
+        "models": [
+          "ONNX Runtime@cpu"
+        ],
+        "detail": "tr_384d54fa on port 21031"
+      }
+    ],
+    "error": {
+      "cause": "port 21031 is in use by something Tacit did not start; free it or pass another port",
+      "detail": "",
+      "evidence": "log line 3: RuntimeError: port 21031 is in use by something Tacit did not start; free it or pass another port",
+      "consequence": "The job stopped at “Start the policy server and check it”.",
+      "actions": [
+        {
+          "label": "Run it again",
+          "kind": "retry",
+          "command": "tt tacit deploy tr_384d54fa"
+        },
+        {
+          "label": "Read the log",
+          "kind": "log",
+          "command": "tt tacit logs job_f5e02543"
+        }
+      ],
+      "log_path": "/home/jashan/.cache/tacit-qa/home-18714/data/jobs/job_f5e02543.jsonl",
+      "log_line": 3,
+      "traceback_path": "/home/jashan/.cache/tacit-qa/home-18714/data/jobs/job_f5e02543.traceback.txt"
+    },
+    "result": {},
+    "cli": "tt tacit deploy tr_384d54fa",
+    "argv": [
+      "tt",
+      "tacit",
+      "deploy",
+      "tr_384d54fa"
+    ],
+    "created_at": "2026-11-30T20:30:40Z",
+    "started_at": "2026-11-30T20:30:40Z",
+    "finished_at": "2026-11-30T20:30:40Z"
+  },
+  {
+    "id": "job_6b2e6f21",
+    "kind": "deploy",
+    "skill_id": "sk_ed8808bc",
+    "status": "failed",
+    "progress": 0.0,
+    "stage": "start",
+    "stages": [
+      {
+        "name": "start",
+        "label": "Start the policy server and check it",
+        "status": "failed",
+        "cli": null,
+        "models": [
+          "ONNX Runtime@cpu"
+        ],
+        "detail": "tr_cd4310c5 on port 21031"
+      }
+    ],
+    "error": {
+      "cause": "port 21031 is in use by something Tacit did not start; free it or pass another port",
+      "detail": "",
+      "evidence": "log line 3: RuntimeError: port 21031 is in use by something Tacit did not start; free it or pass another port",
+      "consequence": "The job stopped at “Start the policy server and check it”.",
+      "actions": [
+        {
+          "label": "Run it again",
+          "kind": "retry",
+          "command": "tt tacit deploy tr_cd4310c5"
+        },
+        {
+          "label": "Read the log",
+          "kind": "log",
+          "command": "tt tacit logs job_6b2e6f21"
+        }
+      ],
+      "log_path": "/home/jashan/.cache/tacit-qa/home-18714/data/jobs/job_6b2e6f21.jsonl",
+      "log_line": 3,
+      "traceback_path": "/home/jashan/.cache/tacit-qa/home-18714/data/jobs/job_6b2e6f21.traceback.txt"
+    },
+    "result": {},
+    "cli": "tt tacit deploy tr_cd4310c5",
+    "argv": [
+      "tt",
+      "tacit",
+      "deploy",
+      "tr_cd4310c5"
+    ],
+    "created_at": "2026-11-30T20:11:04Z",
+    "started_at": "2026-11-30T20:11:04Z",
+    "finished_at": "2026-11-30T20:11:05Z"
+  },
+  {
+    "id": "job_52d9f836",
+    "kind": "export",
+    "skill_id": "sk_ed8808bc",
+    "status": "failed",
+    "progress": 0.0,
+    "stage": "",
+    "stages": [
+      {
+        "name": "export",
+        "label": "Export as npz",
+        "status": "pending",
+        "cli": null
+      }
+    ],
+    "error": {
+      "cause": "The expert has not consented to the use of their motion data in skill sk_ed8808bc",
+      "detail": "",
+      "evidence": "ConsentRequired: The expert has not consented to the use of their motion data in skill sk_ed8808bc (people.py:76 in require_consent)",
+      "consequence": "The job did not finish.",
+      "actions": [
+        {
+          "label": "Run it again",
+          "kind": "retry",
+          "command": "tt tacit export ds_0cf54b7c --format npz"
+        },
+        {
+          "label": "Read the log",
+          "kind": "log",
+          "command": "tt tacit logs job_52d9f836"
+        }
+      ],
+      "log_path": "/home/jashan/.cache/tacit-qa/home-18714/data/jobs/job_52d9f836.jsonl"
+    },
+    "result": {},
+    "cli": "tt tacit export ds_0cf54b7c --format npz",
+    "argv": [
+      "tt",
+      "tacit",
+      "export",
+      "ds_0cf54b7c",
+      "--format",
+      "npz"
+    ],
+    "created_at": "2026-11-30T19:19:59Z",
+    "started_at": "2026-11-30T19:20:00Z",
+    "finished_at": "2026-11-30T19:20:00Z"
+  },
+  {
+    "id": "job_3fce0016",
+    "kind": "export",
+    "skill_id": "sk_ed8808bc",
+    "status": "failed",
+    "progress": 0.0,
+    "stage": "export",
+    "stages": [
+      {
+        "name": "export",
+        "label": "Export as lerobot",
+        "status": "running",
+        "cli": null,
+        "models": [
+          "cpu"
+        ],
+        "detail": "ds_aacc05a9 as lerobot"
+      }
+    ],
+    "error": {
+      "cause": "The app stopped while this job ran",
+      "detail": "Tacit was restarted or stopped mid-job.",
+      "evidence": "last stage: export",
+      "consequence": "The job did not finish; nothing after its last stage ran.",
+      "actions": [
+        {
+          "label": "Run it again",
+          "kind": "retry",
+          "command": "tt tacit export ds_aacc05a9 --format lerobot"
+        },
+        {
+          "label": "Read the log",
+          "kind": "log",
+          "command": "tt tacit logs job_3fce0016"
+        }
+      ],
+      "log_path": "/home/jashan/.cache/tacit-qa/home-18714/data/jobs/job_3fce0016.jsonl"
+    },
+    "result": {},
+    "cli": "tt tacit export ds_aacc05a9 --format lerobot",
+    "argv": [
+      "tt",
+      "tacit",
+      "export",
+      "ds_aacc05a9",
+      "--format",
+      "lerobot"
+    ],
+    "created_at": "2026-11-30T19:16:28Z",
+    "started_at": "2026-11-30T19:16:28Z",
+    "finished_at": "2026-11-30T19:16:50Z"
+  },
+  {
+    "id": "job_bd22c5dc",
+    "kind": "deploy",
+    "skill_id": "sk_ed8808bc",
+    "status": "failed",
+    "progress": 0.0,
+    "stage": "start",
+    "stages": [
+      {
+        "name": "start",
+        "label": "Start the policy server and check it",
+        "status": "failed",
+        "cli": null,
+        "models": [
+          "ONNX Runtime@cpu"
+        ],
+        "detail": "tr_4ffce901 on port 21031"
+      }
+    ],
+    "error": {
+      "cause": "the policy server exited with code 1; see /home/jashan/.cache/tacit-qa/home-18714/data/robot/logs/dp_0ab011f0.log",
+      "detail": "",
+      "evidence": "RuntimeError: the policy server exited with code 1; see /home/jashan/.cache/tacit-qa/home-18714/data/robot/logs/dp_0ab011f0.log (deploy.py:102 in start)",
+      "consequence": "The job stopped at “Start the policy server and check it”.",
+      "actions": [
+        {
+          "label": "Run it again",
+          "kind": "retry",
+          "command": "tt tacit deploy tr_4ffce901"
+        },
+        {
+          "label": "Read the log",
+          "kind": "log",
+          "command": "tt tacit logs job_bd22c5dc"
+        }
+      ],
+      "log_path": "/home/jashan/.cache/tacit-qa/home-18714/data/jobs/job_bd22c5dc.jsonl"
+    },
+    "result": {},
+    "cli": "tt tacit deploy tr_4ffce901",
+    "argv": [
+      "tt",
+      "tacit",
+      "deploy",
+      "tr_4ffce901"
+    ],
+    "created_at": "2026-11-30T19:07:52Z",
+    "started_at": "2026-11-30T19:07:52Z",
+    "finished_at": "2026-11-30T19:07:54Z"
+  },
+  {
+    "id": "job_587ffba8",
+    "kind": "deploy",
+    "skill_id": "sk_ed8808bc",
+    "status": "failed",
+    "progress": 0.0,
+    "stage": "start",
+    "stages": [
+      {
+        "name": "start",
+        "label": "Start the policy server and check it",
+        "status": "failed",
+        "cli": null,
+        "models": [
+          "ONNX Runtime@cpu"
+        ],
+        "detail": "tr_46d4551f on port 21031"
+      }
+    ],
+    "error": {
+      "cause": "the policy server exited with code 1; see /home/jashan/.cache/tacit-qa/home-18714/data/robot/logs/dp_2fc6b73a.log",
+      "detail": "",
+      "evidence": "RuntimeError: the policy server exited with code 1; see /home/jashan/.cache/tacit-qa/home-18714/data/robot/logs/dp_2fc6b73a.log (deploy.py:102 in start)",
+      "consequence": "The job stopped at “Start the policy server and check it”.",
+      "actions": [
+        {
+          "label": "Run it again",
+          "kind": "retry",
+          "command": "tt tacit deploy tr_46d4551f"
+        },
+        {
+          "label": "Read the log",
+          "kind": "log",
+          "command": "tt tacit logs job_587ffba8"
+        }
+      ],
+      "log_path": "/home/jashan/.cache/tacit-qa/home-18714/data/jobs/job_587ffba8.jsonl"
+    },
+    "result": {},
+    "cli": "tt tacit deploy tr_46d4551f",
+    "argv": [
+      "tt",
+      "tacit",
+      "deploy",
+      "tr_46d4551f"
+    ],
+    "created_at": "2026-11-30T18:50:13Z",
+    "started_at": "2026-11-30T18:50:13Z",
+    "finished_at": "2026-11-30T18:50:15Z"
+  },
+  {
+    "id": "job_b95e91f1",
+    "kind": "deploy",
+    "skill_id": "sk_f4270fb8",
+    "status": "failed",
+    "progress": 0.0,
+    "stage": "start",
+    "stages": [
+      {
+        "name": "start",
+        "label": "Start the policy server and check it",
+        "status": "failed",
+        "cli": null,
+        "models": [
+          "ONNX Runtime@cpu"
+        ],
+        "detail": "tr_fecc4a45 on port 21031"
+      }
+    ],
+    "error": {
+      "cause": "the policy server exited with code 1; see /home/jashan/.cache/tacit-qa/home-18714/data/robot/logs/dp_5492c9d3.log",
+      "detail": "",
+      "evidence": "RuntimeError: the policy server exited with code 1; see /home/jashan/.cache/tacit-qa/home-18714/data/robot/logs/dp_5492c9d3.log (deploy.py:102 in start)",
+      "consequence": "The job stopped at “Start the policy server and check it”.",
+      "actions": [
+        {
+          "label": "Run it again",
+          "kind": "retry",
+          "command": "tt tacit deploy tr_fecc4a45"
+        },
+        {
+          "label": "Read the log",
+          "kind": "log",
+          "command": "tt tacit logs job_b95e91f1"
+        }
+      ],
+      "log_path": "/home/jashan/.cache/tacit-qa/home-18714/data/jobs/job_b95e91f1.jsonl"
+    },
+    "result": {},
+    "cli": "tt tacit deploy tr_fecc4a45",
+    "argv": [
+      "tt",
+      "tacit",
+      "deploy",
+      "tr_fecc4a45"
+    ],
+    "created_at": "2026-11-30T18:43:20Z",
+    "started_at": "2026-11-30T18:43:20Z",
+    "finished_at": "2026-11-30T18:43:21Z"
+  },
+  {
+    "id": "job_67ad615d",
+    "kind": "process",
+    "skill_id": "sk_e8f59460",
+    "status": "failed",
+    "progress": 0.0,
+    "stage": "decode",
+    "stages": [
+      {
+        "name": "decode",
+        "label": "Decode the video",
+        "status": "failed",
+        "cli": null,
+        "detail": "transcode for the browser, sample at 10 fps"
+      },
+      {
+        "name": "perceive",
+        "label": "Hands, gaze and parts",
+        "status": "pending",
+        "cli": null
+      },
+      {
+        "name": "steps",
+        "label": "Find the steps",
+        "status": "pending",
+        "cli": null
+      },
+      {
+        "name": "write",
+        "label": "Write steps, why and SOP",
+        "status": "pending",
+        "cli": null
+      },
+      {
+        "name": "verify",
+        "label": "3D check",
+        "status": "pending",
+        "cli": "tt tacit skill verify sk_e8f59460"
+      },
+      {
+        "name": "twin",
+        "label": "3D twin",
+        "status": "pending",
+        "cli": null
+      },
+      {
+        "name": "narrate",
+        "label": "Narration",
+        "status": "pending",
+        "cli": null
+      },
+      {
+        "name": "ready",
+        "label": "Ready",
+        "status": "pending",
+        "cli": null
+      }
+    ],
+    "error": {
+      "cause": "injected fault (TACIT_FAULT)",
+      "detail": "TACIT_FAULT=process was set when the app started: process jobs fail at their first stage",
+      "evidence": "InjectedFault: TACIT_FAULT=process was set when the app started: process jobs fail at their first stage (jobs.py:175 in _maybe_fault)",
+      "consequence": "The job stopped at “Decode the video”; the 7 stages after it did not run.",
+      "actions": [
+        {
+          "label": "Restart the app without TACIT_FAULT",
+          "kind": "command",
+          "command": "unset TACIT_FAULT"
+        },
+        {
+          "label": "Run it again",
+          "kind": "retry",
+          "command": "tt tacit skill process sk_e8f59460"
+        },
+        {
+          "label": "Read the log",
+          "kind": "log",
+          "command": "tt tacit logs job_67ad615d"
+        }
+      ],
+      "log_path": "/home/jashan/.cache/tacit-qa/home-18714/data/jobs/job_67ad615d.jsonl"
+    },
+    "result": {},
+    "cli": "tt tacit skill process sk_e8f59460",
+    "argv": [
+      "tt",
+      "tacit",
+      "skill",
+      "process",
+      "sk_e8f59460"
+    ],
+    "created_at": "2026-11-30T18:18:02Z",
+    "started_at": "2026-11-30T18:18:02Z",
+    "finished_at": "2026-11-30T18:18:02Z"
+  },
+  {
+    "id": "job_36663176",
+    "kind": "process",
+    "skill_id": "sk_598ca138",
+    "status": "failed",
+    "progress": 0.0,
+    "stage": "decode",
+    "stages": [
+      {
+        "name": "decode",
+        "label": "Decode the video",
+        "status": "failed",
+        "cli": null,
+        "detail": "transcode for the browser, sample at 10 fps"
+      },
+      {
+        "name": "perceive",
+        "label": "Hands, gaze and parts",
+        "status": "pending",
+        "cli": null
+      },
+      {
+        "name": "steps",
+        "label": "Find the steps",
+        "status": "pending",
+        "cli": null
+      },
+      {
+        "name": "write",
+        "label": "Write steps, why and SOP",
+        "status": "pending",
+        "cli": null
+      },
+      {
+        "name": "verify",
+        "label": "3D check",
+        "status": "pending",
+        "cli": "tt tacit skill verify sk_598ca138"
+      },
+      {
+        "name": "twin",
+        "label": "3D twin",
+        "status": "pending",
+        "cli": null
+      },
+      {
+        "name": "narrate",
+        "label": "Narration",
+        "status": "pending",
+        "cli": null
+      },
+      {
+        "name": "ready",
+        "label": "Ready",
+        "status": "pending",
+        "cli": null
+      }
+    ],
+    "error": {
+      "cause": "injected fault (TACIT_FAULT)",
+      "detail": "TACIT_FAULT=process was set when the app started: process jobs fail at their first stage",
+      "evidence": "InjectedFault: TACIT_FAULT=process was set when the app started: process jobs fail at their first stage (jobs.py:175 in _maybe_fault)",
+      "consequence": "The job stopped at “Decode the video”; the 7 stages after it did not run.",
+      "actions": [
+        {
+          "label": "Restart the app without TACIT_FAULT",
+          "kind": "command",
+          "command": "unset TACIT_FAULT"
+        },
+        {
+          "label": "Run it again",
+          "kind": "retry",
+          "command": "tt tacit skill process sk_598ca138"
+        },
+        {
+          "label": "Read the log",
+          "kind": "log",
+          "command": "tt tacit logs job_36663176"
+        }
+      ],
+      "log_path": "/home/jashan/.cache/tacit-qa/home-18714/data/jobs/job_36663176.jsonl"
+    },
+    "result": {},
+    "cli": "tt tacit skill process sk_598ca138",
+    "argv": [
+      "tt",
+      "tacit",
+      "skill",
+      "process",
+      "sk_598ca138"
+    ],
+    "created_at": "2026-11-30T18:18:02Z",
+    "started_at": "2026-11-30T18:18:02Z",
+    "finished_at": "2026-11-30T18:18:02Z"
+  },
+  {
+    "id": "job_ea11fbaf",
+    "kind": "process",
+    "skill_id": "sk_d3704281",
+    "status": "failed",
+    "progress": 0.0,
+    "stage": "decode",
+    "stages": [
+      {
+        "name": "decode",
+        "label": "Decode the video",
+        "status": "failed",
+        "cli": null,
+        "detail": "transcode for the browser, sample at 10 fps"
+      },
+      {
+        "name": "perceive",
+        "label": "Hands, gaze and parts",
+        "status": "pending",
+        "cli": null
+      },
+      {
+        "name": "steps",
+        "label": "Find the steps",
+        "status": "pending",
+        "cli": null
+      },
+      {
+        "name": "write",
+        "label": "Write steps, why and SOP",
+        "status": "pending",
+        "cli": null
+      },
+      {
+        "name": "verify",
+        "label": "3D check",
+        "status": "pending",
+        "cli": "tt tacit skill verify sk_d3704281"
+      },
+      {
+        "name": "twin",
+        "label": "3D twin",
+        "status": "pending",
+        "cli": null
+      },
+      {
+        "name": "narrate",
+        "label": "Narration",
+        "status": "pending",
+        "cli": null
+      },
+      {
+        "name": "ready",
+        "label": "Ready",
+        "status": "pending",
+        "cli": null
+      }
+    ],
+    "error": {
+      "cause": "injected fault (TACIT_FAULT)",
+      "detail": "TACIT_FAULT=process was set when the app started: process jobs fail at their first stage",
+      "evidence": "InjectedFault: TACIT_FAULT=process was set when the app started: process jobs fail at their first stage (jobs.py:175 in _maybe_fault)",
+      "consequence": "The job stopped at “Decode the video”; the 7 stages after it did not run.",
+      "actions": [
+        {
+          "label": "Restart the app without TACIT_FAULT",
+          "kind": "command",
+          "command": "unset TACIT_FAULT"
+        },
+        {
+          "label": "Run it again",
+          "kind": "retry",
+          "command": "tt tacit skill process sk_d3704281"
+        },
+        {
+          "label": "Read the log",
+          "kind": "log",
+          "command": "tt tacit logs job_ea11fbaf"
+        }
+      ],
+      "log_path": "/home/jashan/.cache/tacit-qa/home-18714/data/jobs/job_ea11fbaf.jsonl"
+    },
+    "result": {},
+    "cli": "tt tacit skill process sk_d3704281",
+    "argv": [
+      "tt",
+      "tacit",
+      "skill",
+      "process",
+      "sk_d3704281"
+    ],
+    "created_at": "2026-11-30T17:59:36Z",
+    "started_at": "2026-11-30T17:59:36Z",
+    "finished_at": "2026-11-30T17:59:36Z"
+  },
+  {
+    "id": "job_eb5ae683",
+    "kind": "process",
+    "skill_id": "sk_3d05d898",
+    "status": "failed",
+    "progress": 0.0,
+    "stage": "decode",
+    "stages": [
+      {
+        "name": "decode",
+        "label": "Decode the video",
+        "status": "failed",
+        "cli": null,
+        "detail": "transcode for the browser, sample at 10 fps"
+      },
+      {
+        "name": "perceive",
+        "label": "Hands, gaze and parts",
+        "status": "pending",
+        "cli": null
+      },
+      {
+        "name": "steps",
+        "label": "Find the steps",
+        "status": "pending",
+        "cli": null
+      },
+      {
+        "name": "write",
+        "label": "Write steps, why and SOP",
+        "status": "pending",
+        "cli": null
+      },
+      {
+        "name": "verify",
+        "label": "3D check",
+        "status": "pending",
+        "cli": "tt tacit skill verify sk_3d05d898"
+      },
+      {
+        "name": "twin",
+        "label": "3D twin",
+        "status": "pending",
+        "cli": null
+      },
+      {
+        "name": "narrate",
+        "label": "Narration",
+        "status": "pending",
+        "cli": null
+      },
+      {
+        "name": "ready",
+        "label": "Ready",
+        "status": "pending",
+        "cli": null
+      }
+    ],
+    "error": {
+      "cause": "injected fault (TACIT_FAULT)",
+      "detail": "TACIT_FAULT=process was set when the app started: process jobs fail at their first stage",
+      "evidence": "InjectedFault: TACIT_FAULT=process was set when the app started: process jobs fail at their first stage (jobs.py:175 in _maybe_fault)",
+      "consequence": "The job stopped at “Decode the video”; the 7 stages after it did not run.",
+      "actions": [
+        {
+          "label": "Restart the app without TACIT_FAULT",
+          "kind": "command",
+          "command": "unset TACIT_FAULT"
+        },
+        {
+          "label": "Run it again",
+          "kind": "retry",
+          "command": "tt tacit skill process sk_3d05d898"
+        },
+        {
+          "label": "Read the log",
+          "kind": "log",
+          "command": "tt tacit logs job_eb5ae683"
+        }
+      ],
+      "log_path": "/home/jashan/.cache/tacit-qa/home-18714/data/jobs/job_eb5ae683.jsonl"
+    },
+    "result": {},
+    "cli": "tt tacit skill process sk_3d05d898",
+    "argv": [
+      "tt",
+      "tacit",
+      "skill",
+      "process",
+      "sk_3d05d898"
+    ],
+    "created_at": "2026-11-30T17:56:35Z",
+    "started_at": "2026-11-30T17:56:35Z",
+    "finished_at": "2026-11-30T17:56:35Z"
+  },
+  {
+    "id": "job_cb4d4ef7",
+    "kind": "process",
+    "skill_id": "sk_ef57198e",
+    "status": "failed",
+    "progress": 0.0,
+    "stage": "decode",
+    "stages": [
+      {
+        "name": "decode",
+        "label": "Decode the video",
+        "status": "failed",
+        "cli": null,
+        "detail": "transcode for the browser, sample at 10 fps"
+      },
+      {
+        "name": "perceive",
+        "label": "Hands, gaze and parts",
+        "status": "pending",
+        "cli": null
+      },
+      {
+        "name": "steps",
+        "label": "Find the steps",
+        "status": "pending",
+        "cli": null
+      },
+      {
+        "name": "write",
+        "label": "Write steps, why and SOP",
+        "status": "pending",
+        "cli": null
+      },
+      {
+        "name": "verify",
+        "label": "3D check",
+        "status": "pending",
+        "cli": "tt tacit skill verify sk_ef57198e"
+      },
+      {
+        "name": "twin",
+        "label": "3D twin",
+        "status": "pending",
+        "cli": null
+      },
+      {
+        "name": "narrate",
+        "label": "Narration",
+        "status": "pending",
+        "cli": null
+      },
+      {
+        "name": "ready",
+        "label": "Ready",
+        "status": "pending",
+        "cli": null
+      }
+    ],
+    "error": {
+      "cause": "injected fault (TACIT_FAULT)",
+      "detail": "TACIT_FAULT=process was set when the app started: process jobs fail at their first stage",
+      "evidence": "InjectedFault: TACIT_FAULT=process was set when the app started: process jobs fail at their first stage (jobs.py:175 in _maybe_fault)",
+      "consequence": "The job stopped at “Decode the video”; the 7 stages after it did not run.",
+      "actions": [
+        {
+          "label": "Restart the app without TACIT_FAULT",
+          "kind": "command",
+          "command": "unset TACIT_FAULT"
+        },
+        {
+          "label": "Run it again",
+          "kind": "retry",
+          "command": "tt tacit skill process sk_ef57198e"
+        },
+        {
+          "label": "Read the log",
+          "kind": "log",
+          "command": "tt tacit logs job_cb4d4ef7"
+        }
+      ],
+      "log_path": "/home/jashan/.cache/tacit-qa/home-18714/data/jobs/job_cb4d4ef7.jsonl"
+    },
+    "result": {},
+    "cli": "tt tacit skill process sk_ef57198e",
+    "argv": [
+      "tt",
+      "tacit",
+      "skill",
+      "process",
+      "sk_ef57198e"
+    ],
+    "created_at": "2026-11-30T17:56:35Z",
+    "started_at": "2026-11-30T17:56:35Z",
+    "finished_at": "2026-11-30T17:56:35Z"
+  },
+  {
+    "id": "job_11d2e6e0",
+    "kind": "process",
+    "skill_id": "sk_6ad4f74e",
+    "status": "failed",
+    "progress": 0.0,
+    "stage": "decode",
+    "stages": [
+      {
+        "name": "decode",
+        "label": "Decode the video",
+        "status": "failed",
+        "cli": null,
+        "detail": "transcode for the browser, sample at 10 fps"
+      },
+      {
+        "name": "perceive",
+        "label": "Hands, gaze and parts",
+        "status": "pending",
+        "cli": null
+      },
+      {
+        "name": "steps",
+        "label": "Find the steps",
+        "status": "pending",
+        "cli": null
+      },
+      {
+        "name": "write",
+        "label": "Write steps, why and SOP",
+        "status": "pending",
+        "cli": null
+      },
+      {
+        "name": "verify",
+        "label": "3D check",
+        "status": "pending",
+        "cli": "tt tacit skill verify sk_6ad4f74e"
+      },
+      {
+        "name": "twin",
+        "label": "3D twin",
+        "status": "pending",
+        "cli": null
+      },
+      {
+        "name": "narrate",
+        "label": "Narration",
+        "status": "pending",
+        "cli": null
+      },
+      {
+        "name": "ready",
+        "label": "Ready",
+        "status": "pending",
+        "cli": null
+      }
+    ],
+    "error": {
+      "cause": "injected fault (TACIT_FAULT)",
+      "detail": "TACIT_FAULT=process was set when the app started: process jobs fail at their first stage",
+      "evidence": "InjectedFault: TACIT_FAULT=process was set when the app started: process jobs fail at their first stage (jobs.py:175 in _maybe_fault)",
+      "consequence": "The job stopped at “Decode the video”; the 7 stages after it did not run.",
+      "actions": [
+        {
+          "label": "Restart the app without TACIT_FAULT",
+          "kind": "command",
+          "command": "unset TACIT_FAULT"
+        },
+        {
+          "label": "Run it again",
+          "kind": "retry",
+          "command": "tt tacit skill process sk_6ad4f74e"
+        },
+        {
+          "label": "Read the log",
+          "kind": "log",
+          "command": "tt tacit logs job_11d2e6e0"
+        }
+      ],
+      "log_path": "/home/jashan/.cache/tacit-qa/home-18714/data/jobs/job_11d2e6e0.jsonl"
+    },
+    "result": {},
+    "cli": "tt tacit skill process sk_6ad4f74e",
+    "argv": [
+      "tt",
+      "tacit",
+      "skill",
+      "process",
+      "sk_6ad4f74e"
+    ],
+    "created_at": "2026-11-30T17:55:57Z",
+    "started_at": "2026-11-30T17:55:57Z",
+    "finished_at": "2026-11-30T17:55:57Z"
+  }
+]

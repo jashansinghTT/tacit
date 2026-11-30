@@ -171,3 +171,140 @@ what stands. Evidence: `consent/`.
 | QA v2 UI checks on main's mock | 62 passed, 30 failed, 12 skipped: the failures are pages not on main yet (Skills, Skill → Pipeline, Runs are on v2/ui) and ui2's |
 
 ui@97cb67f review: `reviews/ui-97cb67f.md` (rebuilt pages pass light and dark; 1 small finding).
+
+## 2026-11-30T20:35Z · real models (all-clear 20:06Z), main 6930f5c · v2/qa@1af016e
+
+`runs/20261130T202353Z-api/` (+ reruns after test fixes), app on :18714 calling the live models read-only,
+through `tt tacit` (TT_TOOL_BIN_TACIT = main's tacit).
+
+| Done | Result |
+|---|---|
+| 1 | hardware steps on record: H6, H10, H12-H17 **pass** (cli's `evidence/cli/hardware.md`, bde4172; new check `test_hardware_plan_on_record`); dry run while running says "already running", changes nothing. QA's own second-launch check skips: status is degraded (GR00T) |
+| 2 | H3, H7, H8 **pass** on record. Live: vision, speech, llm ready; **GR00T absent** (bundle hangs, DECISIONS 31), so `tacit status` (degraded), `tt tacit status`, `tt model ps`, member health and `/api/box` (8/9) fail on GR00T alone, as DECISIONS 22 requires |
+| 3 | **pass**: candle jars ingested through `tt tacit skill ingest --title --expert --consent` on the chips; expert and consent kept; distinct steps and whys; SOP with checks; verification; narration Whisper round trip; S2 Pro 3/3. Content re-review: `reviews/content-done3.md` |
+| 4 | on the new real skill (rerun 20:42Z): **11 passed**: task check, CLI == UI command, dataset, train, eval with intervals, LeRobot export, deploy (ONNX parity 2.4e-7, p50 0.3 ms) then soak (60 s, 92 episodes, 0 errors, p99 1.8 ms), `tt tacit run`, live log, cancel. **Fails**: redeploying the same run calls its own port taken (reproduced twice). Not landed: test-ood, MCAP, consent gate |
+| 5 (API) | jobs, logs, cancel pass; one failed job (an export my app restart interrupted) has a card but no error line in its log |
+
+## 2026-11-30T21:16Z · H9: the UI on the real stack · v2/ui@05c4bcd built, served by QA's app (main 6930f5c) on the real models
+
+`pw/real-ui-full-real/` (+ `real-ui-fault-real/`, `real-ui-ns-real/`, `real-ui-full2-real/` for the reruns after QA test fixes).
+**78 passed** in the full run, light and dark; after QA's test fixes the remaining failures are only:
+New skill's title not kept (app finding), and ui2's Lessons route and Settings tabs (not built yet).
+
+| What | Real-stack result |
+|---|---|
+| 7 routes: landmarks, header h1, axe, no overflow at 1440/1024/390, no console errors, no foreign requests | pass for /, /new, /skills/:id, /runs, /box (Lessons: ui2) |
+| Every step panel's command == `GET /api/skills/{id}/pipeline` command (a step with no input shows none) | pass |
+| Run a step from its panel: live log rows appear while running; `job.cli` == the command shown | pass |
+| Copy on localhost and over plain HTTP (no Clipboard API) | pass |
+| New skill: preview follows the form (`tt tacit skill ingest jars.mp4 --title 'Check candle jars' --expert 'Dana Ruiz' --consent`); upload → ready skill on the chips in 46 s, 6 steps, whys, SOP, verified; expert and consent stored | pass, except the title is stored as "Check Candle Jars" (the CLI keeps it as typed) |
+| Failure card on a real failure (fault instance): cause, evidence, consequence, Retry; plain content on load | pass; a failure right after Retry is announced only by the panel's polite status, not `role=alert` |
+| Runs, Box, Skills pages; keyboard walk; design checks R-* | pass |
+| Built UI: no `mockFetch`, no fonts.googleapis | pass; still ships `bg/*.mp4` from the cut landing page |
+
+## 2026-11-30T21:31Z · main 548828f (robot M2, app, ui slice 3) on the real models · v2/qa@17ae6e0
+
+`runs/20261130T212020Z-api/`: **65 passed**, 7 failed, 5 skipped. App on :18714 from main, through `tt tacit`.
+
+| Done | Result |
+|---|---|
+| 3 | **pass**: real jars sample ingested through `tt tacit`; content checks, narration, S2 Pro 3/3. Content on the samples: `reviews/content-done3.md` (jars step 1 is no longer "Insert Jar into Jar") |
+| 4 | **pass** on robot's merged code: task check, CLI == UI command, dataset (200 → 170 kept, generator 85%), train, eval test-id 19/20 [76.4, 99.1] vs scripted 20/20 (not robot-ready on the lower bound, honestly), **test-ood 7/20 [18.1, 56.7] vs scripted 20/20, paired −65 pts, McNemar p 0.0002** (13 pick timeouts), LeRobot export by sha256, **MCAP read back** (/joint_states, /tf, commands: 726 each), deploy + soak (40 eps, 0 errors, p99 13 ms), **redeploy now clean**, `tt tacit run` (test-id 49/50 [89.5, 99.6]), live log, cancel. GR00T eval exits 7 with its next step (check fixed for the card's arrow) |
+| consent (DECISIONS 30) | **pass** on robot's merged gate: dataset export 409 `consent_required`, CLI exit 1 with a card, task check allowed, queued export fails on withdrawn consent and exports nothing. Policy/skill/video exports: not exportable yet (501), so not gated |
+| 2 | fails on GR00T alone (absent): tacit status, tt tacit status, tt model ps, member health, /api/box 8/9 |
+| 5 (API) | jobs/logs/cancel pass. A job interrupted by an app restart (checked again on this main) gets the "app stopped" card but no error line in its log |
+
+## Regression 20261130T213144Z · v2/qa@17ae6e0
+
+| Suite | Result | Counts | Time | Log |
+|---|---|---|---|---|
+| backend | pass | 203 passed,1 skipped | 111 s | `regress/20261130T213144Z/backend.log` |
+| sim | pass | 139 passed,4 skipped | 68 s | `regress/20261130T213144Z/sim.log` |
+| e2e-v2-self | pass | 11 passed | 1 s | `regress/20261130T213144Z/e2e-v2-self.log` |
+| web-typecheck | pass | exit 0 | 4 s | `regress/20261130T213144Z/web-typecheck.log` |
+| web-lint | pass | exit 0 | 3 s | `regress/20261130T213144Z/web-lint.log` |
+| web-unit | pass | 7 passed,40 passed | 0 s | `regress/20261130T213144Z/web-unit.log` |
+| web-build | pass | exit 0 | 5 s | `regress/20261130T213144Z/web-build.log` |
+| web-mock-e2e | pass | 80 passed | 198 s | `regress/20261130T213144Z/web-mock-e2e.log` |
+| web-v2-qa-mock | **FAIL** | 4 failed,14 skipped 88 passed | 112 s | `regress/20261130T213144Z/web-v2-qa-mock.log` |
+
+## 2026-11-30T21:39Z · regression on main 548828f · v2/qa@17ae6e0
+
+`regress/20261130T213144Z/`: backend **203 passed**, 1 skipped · sim **139 passed**, 4 skipped · QA self-tests 11 ·
+web typecheck/lint/build pass · web unit **40 passed** · web mock e2e **80 passed** · QA v2 UI checks on the
+mock **88 passed**, 4 failed (ui2's Lessons route and Settings tabs only), 14 skipped. Design review of ui slice
+3: `reviews/ui-main-548828f.md`.
+
+## 2026-11-30T21:43Z · H9 on main 548828f: main's UI on the real stack · v2/qa@17ae6e0
+
+`pw/real-ui-main548-real/` (main's built UI served by QA's app on the real models, light and dark):
+**83 passed**, 4 failed (ui2's Lessons route and Settings tabs only), 19 skipped (mock-only and opt-in checks).
+New skill upload → ready skill on the chips in 52 s with the title kept as typed (fixed since 05c4bcd); live log
+in a step panel with `job.cli` == the panel's command; every step command == the API's; copy on plain HTTP.
+Still open (ui): the sidebar links carry their dot's label first ("A run failed: open it in Runs Runs",
+"GR00T off (optional) Box"); a failure right after Retry is announced politely, not as an alert (last checked
+on 05c4bcd).
+
+## 2026-11-30T22:35Z · Done 4 at the realistic preset · app from main 548828f (QA's worktree), through tt with TT_TOOL_BIN_TACIT, not niced
+
+`runs/20261130T214401Z-api/` (21:44-22:34Z): **15 passed**, 1 interrupted by QA (the one-command `run` check at the
+realistic preset repeats every stage; it is covered at the quick preset).
+
+| Stage | Result |
+|---|---|
+| dataset (`realistic`) | 1,000 episodes, 880 kept, generator success 88% [85.8, 89.9], 3.05 robot-hours, 115 MB, LeRobot v3 validated (42 s) |
+| train | bc-mlp-noisy, 3 seeds × 20,000 steps; best seed 0 at step 5,000, simulated validation 50/50 [92.9, 100] (351 s) |
+| eval test-id, 100 episodes | **100/100 [96.3, 100]** vs scripted 100/100 [96.3, 100]; paired 0 pts [−3.7, 3.7], McNemar p 1.0; robot-ready (lower bound ≥ 80%) |
+| eval test-ood, 100 episodes | **95/100 [88.8, 97.8]** vs scripted 98/100 [93.0, 99.4]; paired −3 pts [−9.4, 2.8], McNemar p 0.45; failures: 5 pick timeouts |
+| consent, exports, deploy | consent gate and queued re-check pass; LeRobot export sha256-checked; MCAP read back; deploy parity; **30-min soak: 3,287 episodes, 0 errors, p99 3.9 ms**; redeploy clean |
+
+Next: the same on release 8174a34 through tt's own pin, niced (lead, 21:55Z).
+
+## 2026-11-30T23:22Z · Release 8174a34 through tt's own pin, realistic preset (superseded by 3bdf2bc) · v2/qa@e7f8eb0
+
+`runs/20261130T223542Z-api/` (22:35-23:03Z; app served by the installed release on :18714, niced; CLI through
+tt's pin, no override): **63 passed, 8 failed, 2 skipped**.
+
+| Stage | Result |
+|---|---|
+| Done 3 | all pass on the real models (ingest in 56 s; S2 Pro → Whisper round trips) |
+| dataset | 1,000 episodes, 846 kept, generator 84.6% [82.2, 86.7], 4.86 robot-hours, LeRobot v3 validated |
+| train | bc-mlp-noisy, 3 seeds × 20,000 steps in 637 s; best seed 0 at step 10,000, simulated validation 50/50 [92.9, 100] |
+| eval test-id, 100 episodes | **99/100 [94.6, 99.8]** vs scripted 100/100 [96.3, 100]; paired −1 pt [−5.4, 2.8], McNemar p 1.0; robot-ready |
+| eval test-ood, 100 episodes | **52/100 [42.3, 61.5]** vs scripted 99/100 [94.6, 99.8]; paired −47 pts [−56.7, −36.5], McNemar p < 0.001; 36 place timeouts, 12 pick timeouts. Not comparable with 548828f's 95/100: that skill's program was one move (jar → jar, task ba010ff431c9, median episode 364 frames); this ingest gave two moves (jar → bottle, jar → jar, task f5a9be3ddaec, median 601 frames). The two-move policy holds in distribution but not on held-out placements, and the numbers say so |
+| consent | gate pass: dataset and policy exports 409 `consent_required` with the fix and `tt tacit skill consent`; withdrawn while queued fails the job with a card. Skill and video exports are 501 (M3 / no cameras), as declared |
+| exports | LeRobot v3 sha256 by path (313 s); MCAP read back (701 joint states per episode) |
+| deploy | parity 4.8e-07 over 8 samples on onnxruntime; **soak cut short at 23:03Z**: tt reinstalled tacit for the new pin (3bdf2bc) mid-call and the CLI lost its CA file (`ssl.create_default_context` FileNotFoundError). Environmental; the redeploy failure right after it is a consequence (the first server was still on 21031) |
+
+Failures: Done 2 ×5 (GR00T absent, optional; the user's item), the failure-card check (one job cut short at 21:31Z
+under an older build, no error line in its log: app's open finding), deploy soak and redeploy (above).
+
+## 2026-11-30T23:33Z · Release v2.0.0b1 = 3bdf2bc through tt, realistic preset, final walkthrough (lead 23:04Z) · v2/qa@d4ee681
+
+API: `runs/20261130T231035Z-api/` (23:10-23:33Z; app = the installed release `tacit 2.0.0b1` on :18714, niced, own
+home; CLI through tt's pin, no override): **64 passed, 7 failed, 2 skipped** (owner-only launch checks), the one-command
+`run` and the fault instance's module deselected (covered at the quick preset and in earlier runs).
+
+| Stage | Result |
+|---|---|
+| Contract | health, pipelines, jobs, 404s, every forwarded verb, usage exit 2, app-down hint, `--json` pass; failure cards on every failed job pass except the job cut short at 21:31Z under an older build (no error line in its log; app's open finding, recheck on 3bdf2bc pending) |
+| Done 1 | dry run plans four groups on four chips; cli's hardware record (H-steps) checked |
+| Done 2 | fails on GR00T alone (chip 3 absent, optional; the user's item, DECISIONS 31/37): vision, speech, llm ready in `tacit status`, `tt tacit status`, `tt model ps`, member health and `/api/box` (8/9) |
+| Done 3 | **all pass** on the real models: ingest from `tt tacit skill ingest` with expert and consent, steps and whys, inspection SOP with checks, list/show, Next:, narration that Whisper reads back, S2 Pro → Whisper round trips |
+| dataset | 1,000 episodes, 846 kept, generator 84.6% [82.2, 86.7], 4.86 robot-hours, LeRobot v3 validated (54 s) |
+| train | bc-mlp-noisy, 3 seeds × 20,000 steps in 358 s; best seed 0 at step 10,000, simulated validation 50/50 [92.9, 100] |
+| eval test-id, 100 episodes | **99/100 [94.6, 99.8]** vs scripted 100/100 [96.3, 100]; paired −1 pt [−5.4, 2.8], McNemar p 1.0; robot-ready |
+| eval test-ood, 100 episodes | **52/100 [42.3, 61.5]** vs scripted 99/100 [94.6, 99.8]; paired −47 pts [−56.7, −36.5], McNemar p < 0.001; 36 place and 12 pick timeouts |
+| reproducibility | dataset, best checkpoint (val loss 0.035221), test-id and test-ood are identical to the 8174a34 run: same task f5a9be3ddaec, same seeds |
+| GR00T baseline | answered honestly (not served; exit 7 with the next step) |
+| consent (DECISIONS 30) | dataset and policy exports 409 `consent_required` with the fix and `tt tacit skill consent`; consent withdrawn while an export is queued fails it with a card |
+| exports | LeRobot v3 sha256 by path; MCAP read back |
+| deploy + soak | parity 4.8e-07 over 8 samples on onnxruntime; **5-min soak: 616 episodes, 610/616 [97.9, 99.6], 334,078 queries, 0 errors, 0 timeouts, p99 0.60 ms** (2 late, max 1.06 s) |
+| redeploy | **fails** (robot): `tt tacit deploy tr_9364d3de` twice: the second prints "Stopping the deployment of tr_9364d3de first", then "port 21031 is in use by something Tacit did not start". Passed on main 548828f, so the race is back or timing-dependent (this app is niced under load). The port was free again when checked after the run |
+| live logs, cancel | job log on the WebSocket and in `tt tacit logs --follow`; cancel from the CLI keeps the log; every shown command runs |
+
+Browser: H9 on this release (`pw/release-3bdf2bc-real/`, 23:05-23:08Z): 90 passed, 3 failed, all three QA test issues
+(fixed in v2/qa, passing on rerun); Lessons, the player, Settings included. ui2's Skill → Lesson, Skill → Audit and
+Settings: `skilltabs.qa.ts` 6/6 on the release (and on the mock); design review `reviews/ui2-3bdf2bc.md` (passes,
+4 small deviations). v1 flow F2 (`flows.spec.ts`) passes on the release. Still to do after the history rewrite:
+the final H9 into evidence, the walkthrough video on the real app, the interrupted-job recheck.

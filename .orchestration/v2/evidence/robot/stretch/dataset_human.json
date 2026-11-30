@@ -1,0 +1,160 @@
+{
+  "id": "ds_25507446",
+  "skill_id": "sk_7ea1b33d",
+  "status": "done",
+  "created_at": "2026-11-30T22:36:12+0000",
+  "task_hash": "403853430e3e",
+  "episodes": 1000,
+  "source": "human",
+  "seed": 0,
+  "preset": "realistic",
+  "updated_at": "2026-11-30T22:36:12.112Z",
+  "job_id": "job_1ab10c48",
+  "started_at": "2026-11-30T22:35:34.209Z",
+  "human": {
+    "skill_id": "sk_7ea1b33d",
+    "side": "right",
+    "cycles": 5,
+    "by_cycle": [
+      {
+        "k": 180,
+        "n": 189,
+        "rate": 0.952381,
+        "ci": [
+          0.911991,
+          0.974748
+        ]
+      },
+      {
+        "k": 181,
+        "n": 182,
+        "rate": 0.994505,
+        "ci": [
+          0.969538,
+          0.999029
+        ]
+      },
+      {
+        "k": 220,
+        "n": 220,
+        "rate": 1.0,
+        "ci": [
+          0.982838,
+          1.0
+        ]
+      },
+      {
+        "k": 181,
+        "n": 196,
+        "rate": 0.923469,
+        "ci": [
+          0.877583,
+          0.953076
+        ]
+      },
+      {
+        "k": 198,
+        "n": 213,
+        "rate": 0.929577,
+        "ci": [
+          0.887073,
+          0.956862
+        ]
+      }
+    ]
+  },
+  "dart": true,
+  "observation": "noisy_state",
+  "kept": 960,
+  "generator": {
+    "k": 960,
+    "n": 1000,
+    "rate": 0.96,
+    "ci": [
+      0.94599,
+      0.970489
+    ]
+  },
+  "by_source": {
+    "human": {
+      "k": 960,
+      "n": 1000,
+      "rate": 0.96,
+      "ci": [
+        0.94599,
+        0.970489
+      ]
+    }
+  },
+  "frames": 262750,
+  "frames_all": 276298,
+  "robot_hours": 2.433,
+  "episode_length": {
+    "min": 215,
+    "median": 266.0,
+    "max": 451
+  },
+  "seeds": {
+    "first": 1000000,
+    "last": 1000999
+  },
+  "formats": [
+    "npz",
+    "lerobot-v3"
+  ],
+  "lerobot_validated": true,
+  "validation": {
+    "lerobot": {
+      "ok": true,
+      "version": "v3.0",
+      "episodes": 960,
+      "frames": 262750,
+      "errors": []
+    }
+  },
+  "task": {
+    "task_hash": "403853430e3e",
+    "tasks": [
+      "part -> vase"
+    ],
+    "objects": [
+      "part (box)"
+    ],
+    "bins": [
+      "vase"
+    ],
+    "spawn": {
+      "x": [
+        0.32,
+        0.5
+      ],
+      "y": [
+        -0.24,
+        0.24
+      ]
+    },
+    "observation": "noisy_state",
+    "splits": {
+      "train": 1000000,
+      "val": {
+        "first_seed": 2000000,
+        "episodes": 50
+      },
+      "test_id": {
+        "first_seed": 3000000,
+        "episodes": 100
+      },
+      "test_ood": {
+        "first_seed": 4000000,
+        "episodes": 100
+      }
+    },
+    "horizon_s": 18.0
+  },
+  "workers": 6,
+  "seconds": 37.9,
+  "git": "a98c1c01b589",
+  "path": "/home/jashan/tacit-wt/v2-robot/data/m3/e2e-home/data/skills/sk_7ea1b33d/robot/datasets/ds_25507446",
+  "size_bytes": 78697445,
+  "finished_at": "2026-11-30T22:36:12.112Z"
+}

@@ -1,0 +1,18 @@
+{
+  "request": {
+    "source": "tr_0b62a218",
+    "format": "onnx"
+  },
+  "status": 409,
+  "body": {
+    "error": {
+      "code": "consent_required",
+      "message": "The expert has not consented to the use of their motion data in skill sk_2a442d96",
+      "detail": {
+        "skill_id": "sk_2a442d96",
+        "fix": "PATCH /api/skills/sk_2a442d96 {\"consent\": {\"motion_data\": true}}",
+        "next_step": "tt tacit skill consent sk_2a442d96"
+      }
+    }
+  }
+}

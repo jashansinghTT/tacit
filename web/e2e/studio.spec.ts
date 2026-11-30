@@ -9,7 +9,8 @@ test('live capture with the fake camera reaches the coach and processing', async
   await expect(page.getByTestId('page-studio')).toBeVisible()
   await page.getByTestId('capture-start').click()
   await expect(page.getByTestId('capture-stop')).toBeVisible({ timeout: 20_000 })
-  // analysis arrives: the HUD shows a MediaPipe time
+  // analysis arrives: the folded Telemetry shows a MediaPipe time
+  await page.getByTestId('capture-telemetry').getByRole('button').first().click()
   await expect(page.getByTestId('latency-mediapipe')).toContainText('ms', { timeout: 30_000 })
   // the coach asks a why question with a caption. On the real stack a question only comes after
   // the backend closes a step, which depends on motion and load; record it rather than fail.
@@ -104,10 +105,10 @@ test('hands-free answers a question before its voice arrives', async ({ page }) 
   await page.goto(`/new?source=webcam&title=${encodeURIComponent('Slow voice drill [slowtts]')}`)
   await page.getByTestId('capture-start').click()
   await expect(page.getByTestId('coach-question').first()).toBeVisible({ timeout: 30_000 })
-  await expect(page.getByTestId('coach-question').first()).toContainText('voice coming')
+  await expect(page.getByTestId('coach-question').first()).toContainText(/voice coming/i)
   // the fake microphone plays a tone: hands-free picks it up and sends it as the answer
   await expect(page.getByTestId('expert-answer').first()).toBeVisible({ timeout: 20_000 })
-  await expect(page.getByTestId('coach-question').first()).toContainText('voice coming')
+  await expect(page.getByTestId('coach-question').first()).toContainText(/voice coming/i)
 })
 
 // Stock footage is credited where it is picked and where it plays.

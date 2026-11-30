@@ -485,7 +485,8 @@ export function LessonTab({ skill, focus }: { skill: Skill; focus?: 'overview' |
           )
         }
       >
-        <article className="flex flex-col gap-vesper-3 rounded-vesper-2 border border-vesper-border-secondary bg-vesper-background-primary p-vesper-6">
+        {/* Lines of about 70 characters read best; the card keeps the column's width. */}
+        <article className="flex flex-col gap-vesper-3 rounded-vesper-2 border border-vesper-border-secondary bg-vesper-background-primary p-vesper-6 [&>*]:max-w-[70ch]" data-testid="sop-article">
           {skill.sop_markdown ? (
             <ReactMarkdown remarkPlugins={[remarkGfm]} components={MD}>
               {skill.sop_markdown}

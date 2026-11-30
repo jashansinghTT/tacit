@@ -117,7 +117,9 @@ The Check page compares a real sample with an AI-made fake.
    a success rate over 20 trials. Every number is from simulation.
 8. **Watch** a trial: one evaluated episode re-runs exactly (split, seed, variation, noise, policy)
    in the viewer and ends by saying "matches the evaluated trial" or what differs (DECISIONS 38).
-9. **The expert's own demonstration** exports as LeRobot or ROS 2 MCAP (hands, gaze, detections,
+9. **Datasets from the expert's own motion** (`--source human|mix`): the expert's reach and carry, cut at
+   the skill's steps, re-anchored to each simulated scene; the dataset reports its generation success.
+   **The expert's own demonstration** also exports as LeRobot or ROS 2 MCAP (hands, gaze, detections,
    steps; never the video), only with the expert's consent to share motion data.
 10. **Other simulators**: a task's episodes are served over ZeroMQ (`tt tacit sim serve|check`) and can run
    on another physics engine; the Isaac Lab scripts are written but not run (no GPU on the box), and

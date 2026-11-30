@@ -1,6 +1,6 @@
 # Handoff: cli (final: four tt-cli branches, the stack through tt, H0-H19)
 
-Updated 2026-11-30 20:33Z. Nothing is pushed. Evidence: `~/tacit/.orchestration/v2/evidence/cli/`
+Updated 2026-11-30 23:14Z. Nothing is pushed. Evidence: `~/tacit/.orchestration/v2/evidence/cli/`
 (`bringup.md`, `hardware.md`, `hw/`, `pulls/`, `serve/`, `pytest-*.txt`).
 
 ## The branches (tt-cli, local only; each has PR.md in its worktree root)
@@ -11,7 +11,8 @@ Updated 2026-11-30 20:33Z. Nothing is pushed. Evidence: `~/tacit/.orchestration/
 | A: `tt tacit` | `jashan/tacit-command` → `beta/1.3` (88f4981) | `~/tt-cli-wt/tacit-command` | b00ddac (3) | **2031 passed**, 2 failed (env), 11 skipped, 1 deselected; 2045 collected |
 | B: `tt launch tacit` | `jashan/launch-tacit` → `raahem/launch-deep-research` (#129 e84f020) | `~/tt-cli-wt/launch-tacit` | f658c1d (6) | **2086 passed**, 2 failed (env), 11 skipped, 1 deselected; 2100 collected |
 | Fake suite never reaches the real tt-installer | `jashan/update-test-fake-installer` → `main` (e67cf29) | `~/tt-cli-wt/update-test` | 781b357 (1) | **2018 passed**, 2 failed (env), 11 skipped, 1 deselected |
-| integration (B + A + C) | `jashan/tacit-integration` (local) | `~/tt-cli-wt/integration` | 4244fd3 | **2149 passed**, 2 failed (env), 11 skipped, 1 deselected; installed as `tt` in ~/.local/share/tacit-v2/bin (the H-steps ran on b153d84; 4244fd3 adds only the "Tacit" wording fix) |
+| Serialise tool reinstalls across tt processes (found 23:03Z) | `jashan/tool-install-lock` → `main` (bb86edf) | `~/tt-cli-wt/tool-install-lock` | 465c918 (1) | **2024 passed**, 2 failed (env), 11 skipped, 1 deselected |
+| integration (B + A + C) | `jashan/tacit-integration` (local) | `~/tt-cli-wt/integration` | 366c28f (4244fd3 + the reinstall lock, cherry-picked) | **2150 passed**, 2 failed (env), 11 skipped, 1 deselected; installed as `tt` in ~/.local/share/tacit-v2/bin (the H-steps ran on b153d84; 4244fd3 adds only the "Tacit" wording fix) |
 
 The 2 failures (accepted as environmental, lead 17:05Z) fail the same way on untouched `main`:
 `tests/cli/test_serve_cmd.py::test_a_foreground_workflow_skips_start_instead_of_holding_it_open` and
@@ -69,3 +70,13 @@ board.json; every chip firmware 19.17.1.0.
   (A and B still pin cbc18b4; the final sha comes in Phase 4).
 - Get tt-model-manager #214 merged and speech republished (r4); then bump PR C's tt-model pin.
 - GR00T N1.7 p150 hangs on this box on every chip and revision tried. It needs the bundle's author.
+
+## Addendum 23:03-23:14Z: the first `tt tacit` after a pin bump failed once (lead)
+
+- Reproduced in an isolated `TT_DATA_DIR`: sequential pin bumps (8174a34 ↔ 3bdf2bc) never fail. Two `tt tacit exec
+  --version` started together after a bump fail every time (3/3: `ModuleNotFoundError`, uv "failed to remove
+  directory … Directory not empty"). Both find Tacit stale and run `uv tool install --force` into the same venv. The
+  lead's "can't open file …/bin/tacit" is the same race. Not PR A's code: `ToolRegistry.ensure`.
+- Fixed on `jashan/tool-install-lock` (from main): a per-tool flock around the reinstall, re-checked once held. Fake-mode
+  test (fails without the lock). With the fix, 3/3 concurrent pairs pass, with exactly one install per pair.
+- Cherry-picked into integration (366c28f), which is installed as the shared `tt`. Evidence: `hw/install-race/`.

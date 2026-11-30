@@ -1,0 +1,65 @@
+{
+  "served": [
+    {
+      "name": "tacit/cohost-vision",
+      "backend": "model-manager",
+      "container": "tt-model-cohost-vision-p150",
+      "container_id": "142825c77f22",
+      "image": "tt-model/cohost-vision:003ea810f61d",
+      "port": 21000,
+      "base_url": "http://127.0.0.1:21000/v1",
+      "status": "running",
+      "health": "healthy",
+      "started_at": "2026-11-30T20:02:18Z",
+      "uptime_s": 1441,
+      "profile": "p150",
+      "served_id": null
+    },
+    {
+      "name": "jashansinghTT/cohost-speech-blackhole",
+      "backend": "model-manager",
+      "container": "tt-model-cohost-speech-blackhole-p150",
+      "container_id": "4fd789409507",
+      "image": "tt-model/cohost-speech:r3",
+      "port": 21010,
+      "base_url": "http://127.0.0.1:21010/v1",
+      "status": "running",
+      "health": "healthy",
+      "started_at": "2026-11-30T20:02:20Z",
+      "uptime_s": 1439,
+      "profile": "p150",
+      "served_id": null
+    },
+    {
+      "name": "jashansinghTT/gpt-oss-20b-blackhole-fast",
+      "backend": "model-manager",
+      "container": "tt-model-gpt-oss-20b-blackhole-fast-p150",
+      "container_id": "1f1a9599aca1",
+      "image": "tt-model/gpt-oss-20b-fast:1773301189d9-dp",
+      "port": 21020,
+      "base_url": "http://127.0.0.1:21020/v1",
+      "status": "running",
+      "health": "healthy",
+      "started_at": "2026-11-30T19:52:39Z",
+      "uptime_s": 2020,
+      "profile": "p150",
+      "served_id": "openai/gpt-oss-20b"
+    },
+    {
+      "name": "changh95/GR00T-N1.7-3B-p150",
+      "backend": "model-manager",
+      "container": "tt-model-gr00t-n1.7-3b-p150-default",
+      "container_id": "643b459fc03b",
+      "image": "tt-model/gr00t-n1.7-3b-p150:4cfc5e1ffe29",
+      "port": 21030,
+      "base_url": "http://127.0.0.1:21030/v1",
+      "status": "running",
+      "health": "starting",
+      "started_at": "2026-11-30T20:08:10Z",
+      "uptime_s": 1089,
+      "profile": "default",
+      "served_id": null
+    }
+  ],
+  "probed": true
+}

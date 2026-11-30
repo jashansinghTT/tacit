@@ -1,0 +1,17 @@
+{
+  "H3": {
+    "step": "`tt tacit status --json`",
+    "status": "**pass**",
+    "result": "Before install: `installed: false`, chips 0-3 held (the stack is up), nothing installed. After H5: Tacit's own status merged. Vision, speech (found by container name despite r3's label) and llm `ready`, gr00t `booting`, app not running (hw/H3.txt)"
+  },
+  "H7": {
+    "step": "`tt model ps`",
+    "status": "**pass** 19:32Z",
+    "result": "4 rows, devices 0,1,2,3; vision, speech (named `jashansinghTT/cohost-speech-blackhole`) and llm `healthy`; gr00t `starting` (true: it is hung, see bringup.md) (hw/H7-H8.txt)"
+  },
+  "H8": {
+    "step": "member health + status ports",
+    "status": "**pass** 19:32Z",
+    "result": "hamer/gaze/rfdetr/vggt/whisper `/health` 200 (S2 Pro and Music 3 have no `/health` route; the status port says ready); `:21004/` and `:21013/` every member ready; `:21020/v1/models` gpt-oss-20b; `:8710/api/health` `home: ~/.tacit` (hw/H7-H8.txt)"
+  }
+}

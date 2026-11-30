@@ -1,0 +1,109 @@
+{
+  "id": "ds_07d1fc09",
+  "skill_id": "sk_7ea1b33d",
+  "status": "done",
+  "created_at": "2026-11-30T22:44:47+0000",
+  "task_hash": "403853430e3e",
+  "episodes": 1000,
+  "source": "scripted",
+  "seed": 0,
+  "preset": "realistic",
+  "updated_at": "2026-11-30T22:44:47.545Z",
+  "job_id": "job_e757bf74",
+  "started_at": "2026-11-30T22:43:36.649Z",
+  "human": null,
+  "dart": true,
+  "observation": "noisy_state",
+  "kept": 911,
+  "generator": {
+    "k": 911,
+    "n": 1000,
+    "rate": 0.911,
+    "ci": [
+      0.891743,
+      0.927112
+    ]
+  },
+  "by_source": {
+    "scripted": {
+      "k": 911,
+      "n": 1000,
+      "rate": 0.911,
+      "ci": [
+        0.891743,
+        0.927112
+      ]
+    }
+  },
+  "frames": 351061,
+  "frames_all": 399121,
+  "robot_hours": 3.251,
+  "episode_length": {
+    "min": 241,
+    "median": 376.0,
+    "max": 540
+  },
+  "seeds": {
+    "first": 1000000,
+    "last": 1000999
+  },
+  "formats": [
+    "npz",
+    "lerobot-v3"
+  ],
+  "lerobot_validated": true,
+  "validation": {
+    "lerobot": {
+      "ok": true,
+      "version": "v3.0",
+      "episodes": 911,
+      "frames": 351061,
+      "errors": []
+    }
+  },
+  "task": {
+    "task_hash": "403853430e3e",
+    "tasks": [
+      "part -> vase"
+    ],
+    "objects": [
+      "part (box)"
+    ],
+    "bins": [
+      "vase"
+    ],
+    "spawn": {
+      "x": [
+        0.32,
+        0.5
+      ],
+      "y": [
+        -0.24,
+        0.24
+      ]
+    },
+    "observation": "noisy_state",
+    "splits": {
+      "train": 1000000,
+      "val": {
+        "first_seed": 2000000,
+        "episodes": 50
+      },
+      "test_id": {
+        "first_seed": 3000000,
+        "episodes": 100
+      },
+      "test_ood": {
+        "first_seed": 4000000,
+        "episodes": 100
+      }
+    },
+    "horizon_s": 18.0
+  },
+  "workers": 6,
+  "seconds": 70.9,
+  "git": "a98c1c01b589",
+  "path": "/home/jashan/tacit-wt/v2-robot/data/m3/e2e-home/data/skills/sk_7ea1b33d/robot/datasets/ds_07d1fc09",
+  "size_bytes": 114898625,
+  "finished_at": "2026-11-30T22:44:47.545Z"
+}

@@ -5,6 +5,7 @@
 // zustand store below, so the page never re-renders at frame rate.
 import { create } from 'zustand'
 import type { Vec3 } from '@/lib/api'
+import { v2 } from '@/lib/api/v2'
 import { robotApi, type Quat, type RunDone, type RunGr00t, type RunMessage, type RunMeta, type RunMode, type RunState } from '@/lib/api/robot'
 
 /** How far playback trails the newest state, so there is always a pair to interpolate between. */
@@ -293,7 +294,19 @@ function handle(msg: RunMessage) {
 let generation = 0
 
 /** Starts a run on the backend and streams it into the buffer. Resolves with the run id. */
-export async function startRun(skillId: string, mode: RunMode, seed: number): Promise<string> {
+export function startRun(skillId: string, mode: RunMode, seed: number): Promise<string> {
+  return begin(() => robotApi.run(skillId, mode, seed), mode, seed)
+}
+
+/**
+ * Re-runs one episode of a finished eval and streams it (DECISIONS 38): the same split, seed, variation,
+ * noise and policy. Its `done` carries `trial`, whether the replay matches the evaluated row.
+ */
+export function watchEpisode(evalId: string, episode: { split: string; seed: number; arm: string }, mode: RunMode): Promise<string> {
+  return begin(() => v2.watchEpisode(evalId, episode), mode, episode.seed)
+}
+
+async function begin(open: () => Promise<{ run_id: string }>, mode: RunMode, seed: number): Promise<string> {
   stopRun()
   const gen = ++generation
   runBuffer.reset()
@@ -301,7 +314,7 @@ export async function startRun(skillId: string, mode: RunMode, seed: number): Pr
   useRunUi.setState({ ...initialUi, mode, seed, status: 'starting' })
   let runId: string
   try {
-    ;({ run_id: runId } = await robotApi.run(skillId, mode, seed))
+    ;({ run_id: runId } = await open())
   } catch (err) {
     if (gen === generation) useRunUi.setState({ status: 'error', error: (err as Error).message })
     throw err

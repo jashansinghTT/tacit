@@ -8,6 +8,7 @@ const ROUTES: [string, string][] = [
   ['/', 'page-skills'],
   ['/new', 'page-studio'],
   ['/new?source=sample', 'sample-list'],
+  ['/new?source=webcam', 'live-capture'],
   ['/runs', 'page-runs'],
   ['/no-such-page', 'page-notfound'],
 ]
