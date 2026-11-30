@@ -286,9 +286,16 @@ function handle(msg: RunMessage) {
   }
 }
 
+/**
+ * Bumped by every start and stop: a start whose `POST /run` answers after a Stop (or after another
+ * start, or the view closing) must not open its stream.
+ */
+let generation = 0
+
 /** Starts a run on the backend and streams it into the buffer. Resolves with the run id. */
 export async function startRun(skillId: string, mode: RunMode, seed: number): Promise<string> {
   stopRun()
+  const gen = ++generation
   runBuffer.reset()
   allMs.length = 0
   useRunUi.setState({ ...initialUi, mode, seed, status: 'starting' })
@@ -296,9 +303,11 @@ export async function startRun(skillId: string, mode: RunMode, seed: number): Pr
   try {
     ;({ run_id: runId } = await robotApi.run(skillId, mode, seed))
   } catch (err) {
-    useRunUi.setState({ status: 'error', error: (err as Error).message })
+    if (gen === generation) useRunUi.setState({ status: 'error', error: (err as Error).message })
     throw err
   }
+  // stopped (or replaced) while the backend was starting it: leave it unstreamed
+  if (gen !== generation) return runId
   useRunUi.setState({ runId })
   const sock = robotApi.socket(runId)
   socket = sock
@@ -316,14 +325,16 @@ export async function startRun(skillId: string, mode: RunMode, seed: number): Pr
   return runId
 }
 
+/** Stops the stream. A run stopped while it was still starting (no frame yet) is stopped too, not idle. */
 export function stopRun() {
+  generation++
   if (socket) {
     const s = socket
     socket = null
     s.close()
   }
   const st = useRunUi.getState().status
-  if (st === 'starting' || st === 'streaming') useRunUi.setState({ status: runBuffer.states.length ? 'stopped' : 'idle', duration: runBuffer.latestT })
+  if (st === 'starting' || st === 'streaming') useRunUi.setState({ status: 'stopped', duration: runBuffer.latestT })
 }
 
 /** Clears the viewer back to the scene at rest. */

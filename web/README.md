@@ -88,6 +88,7 @@ and seeded history. Switches, set in `localStorage` before the page loads:
 | `tacit.mock.nojobs` = `1` | a box that has run nothing |
 | `tacit.mock.nosamples` = `1` | a box whose setup has not fetched the samples |
 | `tacit.mock.noextra` = `1` | MCAP and ONNX exports answer 501 (no robot extra) |
+| `tacit.mock.simspeed` = `20` | simulation runs stream that many frames per tick instead of real time |
 
 `/_primitives` (mock builds only) shows every step panel state for review and tests.
 

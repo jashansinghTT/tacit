@@ -1,3 +1,4 @@
+import type { Page } from '@playwright/test'
 import AxeBuilder from '@axe-core/playwright'
 import { test, expect, REAL } from './fixtures'
 
@@ -55,32 +56,61 @@ test('the task step shows the robot program and the scene it becomes', async ({ 
   }
 })
 
+/**
+ * Records every text an element shows, in order: the state sequence the component goes through, so the
+ * test checks the sequence and its end rather than catching a state inside a time window.
+ */
+async function recordTexts(page: Page, testId: string) {
+  await page.evaluate((id) => {
+    const el = document.querySelector(`[data-testid="${id}"]`)!
+    const seen = [(el.textContent ?? '').trim()]
+    ;(window as unknown as Record<string, string[]>)[`__seq_${id}`] = seen
+    new MutationObserver(() => {
+      const t = (el.textContent ?? '').trim()
+      if (t !== seen[seen.length - 1]) seen.push(t)
+    }).observe(el, { subtree: true, childList: true, characterData: true })
+  }, testId)
+  return () => page.evaluate((id) => (window as unknown as Record<string, string[]>)[`__seq_${id}`], testId)
+}
+
+/** The labels of `seq` that are in `labels`, in the order they first appeared. */
+const firstSeen = (seq: string[], labels: string[]) => labels.filter((l) => seq.includes(l)).sort((a, b) => seq.indexOf(a) - seq.indexOf(b))
+
 test('the task step previews the program in simulation, replay then the scripted expert', async ({ page }) => {
-  test.setTimeout(REAL ? 300_000 : 120_000)
+  test.setTimeout(REAL ? 300_000 : 60_000)
+  // the mock streams the same frames 20 per tick, so the run's length does not depend on the machine's load
+  if (!REAL) await page.addInitScript(() => localStorage.setItem('tacit.mock.simspeed', '20'))
   await page.goto(`/skills/${skillId}#step-task`)
   await page.getByTestId('task-preview').click()
   const dlg = page.getByTestId('sim-preview')
+  const status = dlg.getByTestId('sim-status')
   await expect(dlg.getByTestId('sim-viewer').locator('canvas')).toBeVisible({ timeout: 20_000 })
-  await expect(dlg.getByTestId('sim-status')).toContainText('Not started')
+  await expect(status).toContainText('Not started')
 
-  // the arm follows the expert's wrist
+  // the arm follows the expert's wrist: Starting, Playing (with the program's phases), Ended
+  const statuses = await recordTexts(page, 'sim-status')
+  const lines = await recordTexts(page, 'sim-line')
   await dlg.getByTestId('sim-play').click()
-  await expect(dlg.getByTestId('sim-line')).toContainText('Now:', { timeout: 30_000 })
-  await expect(dlg.getByTestId('sim-status')).toContainText('Ended', { timeout: REAL ? 200_000 : 90_000 })
+  await expect(status).toContainText('Ended', { timeout: REAL ? 200_000 : 30_000 })
+  expect(firstSeen(await statuses(), ['Not started', 'Starting', 'Playing', 'Ended'])).toEqual(['Not started', 'Starting', 'Playing', 'Ended'])
+  expect((await lines()).some((l) => l.startsWith('Now:'))).toBe(true)
   // a preview, never a trial or a result
   await expect(dlg.getByTestId('sim-line')).toContainText('The preview ended')
   await expect(dlg.getByTestId('sim-line')).not.toContainText(/success|passed|done/i)
-  await expect(dlg.getByTestId('sim-status')).not.toContainText(/done|success/i)
+  await expect(status).not.toContainText(/done|success/i)
   await dlg.getByTestId('sim-replay').click()
 
-  // the scripted expert on a chosen seed
+  // the scripted expert on a chosen seed, stopped: a real-time run, so Stop lands while it starts or
+  // plays, and either way it is Stopped (a Stop while starting used to read "Not started")
+  if (!REAL) await page.evaluate(() => localStorage.setItem('tacit.mock.simspeed', '1'))
   await dlg.getByTestId('sim-mode-scripted').click()
-  await expect(dlg.getByTestId('sim-status')).toContainText('Not started')
+  await expect(status).toContainText('Not started')
   await dlg.getByTestId('sim-seed').locator('input').fill('7')
   await dlg.getByTestId('sim-play').click()
-  await expect(dlg.getByTestId('sim-status')).toContainText(/Starting|Playing/)
+  await expect(status).toContainText(/Starting|Playing/)
   await dlg.getByTestId('sim-stop').click()
-  await expect(dlg.getByTestId('sim-status')).toContainText('Stopped')
+  await expect(status).toContainText('Stopped')
+  await expect(dlg.getByTestId('sim-play')).toHaveText('Play again')
 
   // closing ends the stream (the fixture fails the test on any console error)
   await page.keyboard.press('Escape')

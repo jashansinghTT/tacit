@@ -50,6 +50,7 @@ export default function SimPreview({ skillId, open, onOpenChange }: { skillId: s
   const done = useRunUi((s) => s.done)
   const error = useRunUi((s) => s.error)
   const meta = useRunUi((s) => s.meta)
+  const duration = useRunUi((s) => s.duration)
 
   // closing (or leaving the page) ends the stream
   useEffect(() => {
@@ -62,7 +63,8 @@ export default function SimPreview({ skillId, open, onOpenChange }: { skillId: s
   const humanPath = mode === 'replay' ? (runMode === 'replay' && meta?.human?.points?.length ? meta.human.points : (ghost?.wrist ?? null)) : null
   const noPath = mode === 'replay' && twin.isSuccess && !ghost
   const running = status === 'starting' || status === 'streaming'
-  const recorded = status === 'done' || status === 'stopped'
+  // something to watch again: a run that ended, or was stopped after its first frames
+  const recorded = (status === 'done' || status === 'stopped') && duration > 0
   const st = STATE[status]
 
   const play = () => {
