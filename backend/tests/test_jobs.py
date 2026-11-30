@@ -425,3 +425,19 @@ def test_failure_cards_can_be_extended_by_other_modules():
     failures.register(RobotBroke, lambda e, job: {"cause": "The policy diverged", "actions": []})
     card = failures.classify(RobotBroke("nan loss"))
     assert card["cause"] == "The policy diverged" and card["evidence"].startswith("RobotBroke: nan loss")
+
+
+def test_cancelling_processing_puts_the_skill_back_to_draft(api):  # noqa: F811
+    sid = api.post("/api/skills", json={"source": "sample", "sample_id": "smp_unit"}).json()["skill_id"]
+    jid = api.post(f"/api/skills/{sid}/process").json()["job_id"]
+    _wait_status(api, jid, ("running",))
+    t0 = time.time()
+    while api.get(f"/api/skills/{sid}").json()["status"] != "processing" and time.time() - t0 < 10:
+        time.sleep(0.01)
+    api.post(f"/api/jobs/{jid}/cancel")
+    j = _wait_status(api, jid, ("cancelled", "done"))
+    if j["status"] == "done":
+        pytest.skip("the job finished before the cancel reached it")
+    assert api.get(f"/api/skills/{sid}").json()["status"] == "draft"
+    step = api.get(f"/api/skills/{sid}/pipeline").json()[0]
+    assert step["status"] == "cancelled" and step["summary"].startswith("Cancelled") and step["job_id"] == jid

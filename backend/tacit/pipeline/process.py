@@ -77,6 +77,12 @@ def _fallback_structure(steps: list[dict]) -> dict:
 async def process_skill(job: jobs.Job, skill_id: str) -> dict:
     try:
         return await _process_skill(job, skill_id)
+    except (asyncio.CancelledError, jobs.Cancelled):
+        sk = load_skill(skill_id)
+        if sk and sk.get("status") == "processing":  # cancelled: back to a draft that can be processed again
+            sk["status"] = "draft"
+            save_skill(sk)
+        raise
     except Exception as e:
         sk = load_skill(skill_id)
         if sk:

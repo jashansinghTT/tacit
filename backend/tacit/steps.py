@@ -94,6 +94,9 @@ def _skill_step(skill: dict) -> dict:
         summary = cur["label"] if cur else "Queued"
     elif job and job["status"] == "failed":
         summary = (job.get("error") or {}).get("cause", "Failed")
+    elif job and job["status"] == "cancelled":
+        cur = next((s for s in job["stages"] if s["status"] == "cancelled"), None)
+        summary = f"Cancelled during “{cur['label']}”" if cur else "Cancelled"
     else:
         summary = "Not processed yet"
     return step("skill", "Turn the video into a skill",
