@@ -66,10 +66,21 @@ def test_exporting_motion_without_consent_is_refused_with_409(api):  # noqa: F81
         assert r.status_code == 409
         e = r.json()["error"]
         assert e["code"] == "consent_required" and e["detail"]["skill_id"] == sid
+        assert e["detail"]["next_step"] == f"tt tacit skill consent {sid}"   # the CLI shows it as the next step
         api.patch(f"/api/skills/{sid}", json={"consent": {"motion_data": True}})
         assert api.post(f"/api/_test/export/{sid}").json() == {"ok": True}
     finally:
         app.router.routes.remove(route)
+
+
+def test_an_export_job_refused_by_the_consent_gate_says_nothing_was_exported():
+    """qa: a job failing on ConsentRequired got the generic "The job did not finish."."""
+    from tacit import failures
+    card = failures.classify(people.ConsentRequired("sk_ab12"))
+    assert card["cause"] == "The expert has not given consent to export their motion data"
+    assert card["consequence"] == "Nothing was exported."
+    assert [a["command"] for a in card["actions"]] == ["tt tacit skill consent sk_ab12",
+                                                       'PATCH /api/skills/sk_ab12 {"consent": {"motion_data": true}}']
 
 
 def test_a_lesson_session_takes_a_trainee_name_and_progress_shows_it(api):  # noqa: F811

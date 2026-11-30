@@ -26,7 +26,9 @@ otherwise), in plain words; it never just restates the instruction.
 - Every step is something the trainee DOES with their hands (pick up, place, turn, align, press, hold, hand over, set \
 down). Never write a step that only says to observe or watch.
 - Each timeline step is one observed action. Its "action" says what the hands did: "insert" put the item held in the \
-hand into a container; "pick" picked an object up and held it; "place" set it down and adjusted it; "move" carried it to \
+hand into a container (its "target"; "object" is what went in, null when the clip does not show it: then name it from \
+the task goal if the goal says, else say what the hand does at the opening, "Reach into the candle jar"; never write \
+"X into X"); "pick" picked an object up and held it; "place" set it down and adjusted it; "move" carried it to \
 another place; "lift_return" lifted it, checked it and set it back; "handle" worked with it where it stands. "target" is \
 where it went, "approach" how the hand came to it, and object names say where the object is from the expert ("vase on \
 your right"): keep those words, they tell the trainee where to reach.
@@ -173,7 +175,7 @@ Return JSON: {{"checks": ["..."]}}"""
     except (ValueError, ModelUnavailable) as e:
         log.warning("checks: %s", e)
         return structure
-    checks = [str(c).strip() for c in out.get("checks") or [] if str(c).strip()][:8]
+    checks = [str(c).strip() for c in out.get("checks") or [] if str(c).strip()][:6]   # the prompt asks for at most 6
     return {**structure, "checks": checks} if checks else structure
 
 
