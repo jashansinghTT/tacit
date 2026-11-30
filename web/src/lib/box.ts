@@ -8,7 +8,7 @@ export function useBoxStatus(intervalMs = 10_000) {
   return useQuery({ queryKey: qk.box, queryFn: api.box, refetchInterval: intervalMs, staleTime: 2000, retry: false })
 }
 
-export type GroupState = 'serving' | 'booting' | 'starting' | 'blocked' | 'down' | 'idle'
+export type GroupState = 'serving' | 'booting' | 'starting' | 'blocked' | 'down' | 'off' | 'idle'
 
 /** A model group's display name: the chip's role in the recipe (CONTRACT 6). */
 export function groupName(chip: Pick<BoxChip, 'group'>): string {
@@ -35,7 +35,8 @@ export function groupState(chip: BoxChip, serve?: PipelineStep): GroupState {
     case 'blocked':
       return 'blocked'
     case 'absent':
-      return 'down'
+      // an optional group that is not served is off, not down (DECISIONS 22)
+      return serve.optional ? 'off' : 'down'
   }
   if (chip.status === 'ok') return 'serving'
   if (chip.status === 'down') return 'down'
@@ -43,7 +44,7 @@ export function groupState(chip: BoxChip, serve?: PipelineStep): GroupState {
   return 'starting'
 }
 
-export const GROUP_STATE_LABEL: Record<GroupState, string> = { serving: 'Serving', booting: 'Booting', starting: 'Starting', blocked: 'Blocked', down: 'Down', idle: 'Idle' }
+export const GROUP_STATE_LABEL: Record<GroupState, string> = { serving: 'Serving', booting: 'Booting', starting: 'Starting', blocked: 'Blocked', down: 'Down', off: 'Off', idle: 'Idle' }
 
 /** "booting (optional)", "down" */
 export function groupStateText(chip: BoxChip, serve?: PipelineStep) {
@@ -71,6 +72,26 @@ export interface BoxSummary {
 
 const CHIPS_PER_CARD: Record<string, number> = { p300c: 2, p300: 2 }
 
+/** "p300c #2" → "p300c" */
+export function boardType(board: string) {
+  return board.replace(/\s*#\d+$/, '').toLowerCase()
+}
+
+/** The cards on the box, in order, each with its chips: by board name, else two chips per card. */
+export function cardsOf(chips: BoxChip[]): { name: string; type: string; chips: BoxChip[] }[] {
+  const named = chips.some((c) => c.board !== boardType(c.board))
+  if (named) {
+    const cards = new Map<string, BoxChip[]>()
+    for (const c of chips) cards.set(c.board, [...(cards.get(c.board) ?? []), c])
+    return [...cards.entries()].map(([name, cs]) => ({ name, type: boardType(name), chips: cs }))
+  }
+  const per = CHIPS_PER_CARD[boardType(chips[0]?.board ?? '')] ?? 2
+  return Array.from({ length: Math.ceil(chips.length / per) }, (_, i) => {
+    const cs = chips.slice(i * per, (i + 1) * per)
+    return { name: cs[0]?.board ?? 'card', type: boardType(cs[0]?.board ?? 'card'), chips: cs }
+  })
+}
+
 export function summarizeBox(box: BoxStatus | undefined, failed: boolean, serves?: PipelineStep[]): BoxSummary {
   if (!box) {
     return {
@@ -87,9 +108,17 @@ export function summarizeBox(box: BoxStatus | undefined, failed: boolean, serves
   }
   const total = box.totals.models
   const healthy = box.totals.healthy
-  const boards = new Map<string, number>()
-  for (const c of box.chips) boards.set(c.board, (boards.get(c.board) ?? 0) + 1)
-  const hardware = [...boards.entries()].map(([b, n]) => `${b.toUpperCase()}×${Math.ceil(n / (CHIPS_PER_CARD[b.toLowerCase()] ?? 1))}`).join(' ') || '---'
+  // the app names boards "p300c #1", "p300c #2"; older payloads just "p300c" (two chips per card)
+  const byType = new Map<string, Set<string>>()
+  const chipsOfType = new Map<string, number>()
+  for (const c of box.chips) {
+    const type = boardType(c.board)
+    if (!byType.has(type)) byType.set(type, new Set())
+    if (c.board !== type) byType.get(type)!.add(c.board)
+    chipsOfType.set(type, (chipsOfType.get(type) ?? 0) + 1)
+  }
+  const hardware =
+    [...byType.entries()].map(([type, named]) => `${type.toUpperCase()}×${named.size || Math.ceil((chipsOfType.get(type) ?? 0) / (CHIPS_PER_CARD[type] ?? 1))}`).join(' ') || '---'
   const temps = (box.devices ?? []).map((d) => d.temperature_c).filter((t): t is number => typeof t === 'number')
   const devicesBad = (box.devices ?? []).some((d) => d.dram_status && d.dram_status !== 'ok')
   const notServing = box.chips.filter((c) => groupState(c, serveFor(c, serves)) !== 'serving')

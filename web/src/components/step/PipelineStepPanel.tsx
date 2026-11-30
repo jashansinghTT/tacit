@@ -217,7 +217,7 @@ export function PipelineStepPanel({
         onParamChange={(name, v) => setEdits((e) => ({ ...e, [name]: v }))}
         checklist={job ? checklistOf(job, feed.progress) : undefined}
         progress={count && count.unit !== 'fraction' && status === 'running' ? count : null}
-        log={feed.lines}
+        log={jobId ? feed.lines : undefined}
         error={status === 'failed' ? asFailure(job?.error ?? null) ?? (step.summary ? { cause: step.summary } : null) : null}
         errorLive={feed.failedWhileWatching}
         resultLine={res.line ?? (step.summary || null)}

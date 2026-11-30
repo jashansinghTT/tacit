@@ -80,10 +80,24 @@ export function LogViewer({
   const shown = lines.length > LOG_RENDER_LIMIT ? lines.slice(lines.length - LOG_RENDER_LIMIT) : lines
   const hidden = (total ?? lines.length) - shown.length
 
+  // Where the viewer last scrolled itself to: if the reader has moved up from there since, a new line
+  // must not pull them back down, even before their scroll event has arrived.
+  const autoTop = useRef(0)
+  const follow = useCallback((el: HTMLDivElement) => {
+    if (!stick.current) return
+    if (el.scrollTop + 1 < autoTop.current) {
+      stick.current = false
+      setShowJump(true)
+      return
+    }
+    el.scrollTop = el.scrollHeight
+    autoTop.current = el.scrollTop
+  }, [])
+
   useLayoutEffect(() => {
     const el = scrollRef.current
-    if (el && stick.current) el.scrollTop = el.scrollHeight
-  }, [lines])
+    if (el) follow(el)
+  }, [lines, follow])
 
   // Scroll a marked line into view once it is rendered.
   useLayoutEffect(() => {
@@ -101,18 +115,17 @@ export function LogViewer({
   useEffect(() => {
     const el = scrollRef.current
     if (!el || typeof ResizeObserver === 'undefined') return
-    const ro = new ResizeObserver(() => {
-      if (stick.current) el.scrollTop = el.scrollHeight
-    })
+    const ro = new ResizeObserver(() => follow(el))
     ro.observe(el)
     return () => ro.disconnect()
-  }, [])
+  }, [follow])
 
   const onScroll = useCallback(() => {
     const el = scrollRef.current
     if (!el) return
     const near = isNearBottom(el)
     stick.current = near
+    if (near) autoTop.current = el.scrollTop
     setShowJump(!near)
   }, [])
 
@@ -122,6 +135,7 @@ export function LogViewer({
     stick.current = true
     setShowJump(false)
     el.scrollTo({ top: el.scrollHeight })
+    autoTop.current = el.scrollTop
   }
 
   return (

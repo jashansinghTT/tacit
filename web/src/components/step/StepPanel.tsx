@@ -128,7 +128,10 @@ function ParamField({ p, disabled, onChange }: { p: StepParam; disabled: boolean
  */
 export function StepPanel(props: StepPanelProps) {
   const { stepKey, index, title, summary, runsOn, status, statusLabel: statusWord, stale, next, needs, detail, command, commandNote, params, onParamChange } = props
-  const { checklist, progress, log = [], logTotal, error, errorLive, resultLine, result, duration } = props
+  const { checklist, progress, logTotal, error, errorLive, resultLine, result, duration } = props
+  // a step with no job (a model group booting) has no log to show
+  const hasLog = props.log !== undefined
+  const log = props.log ?? []
   const { onRun, onCancel, onRetry, onFullLog, onCopyLog, menu, starting } = props
   const bodyId = useId()
   const headingId = `${stepKey}-title`
@@ -297,7 +300,7 @@ export function StepPanel(props: StepPanelProps) {
                 </Typography>
               </div>
             )}
-            {(status === 'running' || status === 'queued') && (
+            {(status === 'running' || status === 'queued') && hasLog && (
               <div className="flex flex-col gap-vesper-2">
                 <LogToolbar lines={log} total={logTotal} live={status === 'running'} onCopy={onCopyLog} onFullLog={onFullLog} />
                 <LogTail lines={log} label={`${title} log`} />

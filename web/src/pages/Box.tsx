@@ -13,7 +13,7 @@ import { TextButton } from '@tenstorrent/vesper/text-button'
 import { addToast } from '@tenstorrent/vesper/toast'
 import { Typography } from '@tenstorrent/vesper/typography'
 import type { BoxChip, BoxDevice, BoxModel, PipelineStep } from '@/lib/api/types'
-import { GROUP_STATE_LABEL, groupName, groupState, serveFor, useBoxStatus, type GroupState } from '@/lib/box'
+import { cardsOf, GROUP_STATE_LABEL, groupName, groupState, serveFor, useBoxStatus, type GroupState } from '@/lib/box'
 import { copyText } from '@/lib/clipboard'
 import { cn } from '@/lib/cn'
 import { usePipeline } from '@/lib/jobs'
@@ -28,6 +28,7 @@ const DOT: Record<GroupState, { state: StatusIndicatorState; animated?: boolean 
   starting: { state: 'progress', animated: true },
   blocked: { state: 'error' },
   down: { state: 'error' },
+  off: { state: 'cancelled' },
   idle: { state: 'cancelled' },
 }
 
@@ -37,10 +38,10 @@ const TILE: Record<GroupState, string> = {
   starting: 'bg-vesper-amber-300 animate-pulse',
   blocked: 'bg-vesper-red-400',
   down: 'bg-vesper-red-400',
+  off: 'bg-vesper-stone-300',
   idle: 'bg-vesper-stone-300',
 }
 
-const CHIPS_PER_CARD = 2
 const ms = (v: number | null | undefined) => (v == null ? '---' : v >= 1000 ? `${(v / 1000).toFixed(2)} s` : `${v.toFixed(1)} ms`)
 
 /** TT Studio's 2×2 device glyph, coloured by the group's state. */
@@ -75,7 +76,7 @@ function Metric({ label, value, percent }: { label: string; value: string | null
 /** What a model that does not answer is doing: its group is booting, off (optional) or down. */
 function modelDown(state: GroupState, serve: PipelineStep | undefined): 'booting' | 'off' | 'down' {
   if (state === 'booting' || state === 'starting') return 'booting'
-  return serve?.optional ? 'off' : 'down'
+  return state === 'off' || serve?.optional ? 'off' : 'down'
 }
 
 const pct = (v: number | null | undefined, max: number) => (v == null ? null : Math.max(0, Math.min(100, (v / max) * 100)))
@@ -160,6 +161,7 @@ function DeviceCard({ chip, device, serve }: { chip: BoxChip; device: BoxDevice 
 }
 
 function CardGroup({ index, board, chips, devices, serves }: { index: number; board: string; chips: BoxChip[]; devices: BoxDevice[]; serves: PipelineStep[] }) {
+  // the tag names the board type; the card's number comes from its order
   const label = `Card ${String(index + 1).padStart(2, '0')}`
   return (
     <section className="flex flex-col gap-vesper-2" aria-label={`${board} ${label}`} data-testid={`card-${index}`}>
@@ -279,11 +281,12 @@ export default function BoxPage() {
   const stateOf = (c: BoxChip) => groupState(c, serveFor(c, serves))
   const optional = (c: BoxChip) => Boolean(serveFor(c, serves)?.optional)
   const down = chips.filter((c) => ['down', 'idle', 'blocked'].includes(stateOf(c)) && !optional(c))
-  const starting = chips.filter((c) => ['starting', 'booting'].includes(stateOf(c)) && !optional(c))
+  const booting = chips.filter((c) => stateOf(c) === 'booting' && !optional(c))
+  const starting = chips.filter((c) => stateOf(c) === 'starting' && !optional(c))
   const optionalOff = chips.filter((c) => stateOf(c) !== 'serving' && optional(c))
   const blocked = chips.filter((c) => stateOf(c) === 'blocked')
   const badDevices = devices.filter((d) => d.dram_status && d.dram_status !== 'ok')
-  const cards = Array.from({ length: Math.ceil(chips.length / CHIPS_PER_CARD) }, (_, i) => chips.slice(i * CHIPS_PER_CARD, (i + 1) * CHIPS_PER_CARD))
+  const cards = cardsOf(chips)
   const logsCommand = logsFor ? serves.find((s) => s.runs_on === `chip:${logsFor.chip.id}`)?.logs_command : null
 
   return (
@@ -334,6 +337,12 @@ export default function BoxPage() {
             {optionalOff.some((c) => groupName(c) === 'GR00T') ? 'GR00T baseline waits' : 'steps that need them wait'}.
           </Admonition>
         )}
+        {booting.length > 0 && (
+          <Admonition variant="warning" subtle className="mx-auto w-full max-w-3xl" data-testid="box-booting">
+            {booting.map((c) => `${groupName(c)} on chip ${c.id}`).join(', ')} {booting.length === 1 ? 'is' : 'are'} booting: the container runs, the models do not answer yet.
+            Steps that need {booting.length === 1 ? 'it' : 'them'} wait until {booting.length === 1 ? 'it does' : 'they do'}.
+          </Admonition>
+        )}
         {starting.length > 0 && (
           <Admonition variant="warning" subtle className="mx-auto w-full max-w-3xl">
             {starting.map((c) => `${groupName(c)} on chip ${c.id}`).join(', ')} {starting.length === 1 ? 'is' : 'are'} starting: some of its models answer, some not yet.
@@ -347,8 +356,8 @@ export default function BoxPage() {
 
         <div className="flex flex-wrap justify-center gap-x-vesper-12 gap-y-vesper-12" data-testid="board">
           {!data && !box.isError && [0, 1].map((i) => <Skeleton key={i} width={528} height={420} className="rounded-vesper-4" />)}
-          {cards.map((cs, i) => (
-            <CardGroup key={i} index={i} board={cs[0]?.board ?? 'card'} chips={cs} devices={devices} serves={serves} />
+          {cards.map((card, i) => (
+            <CardGroup key={card.name} index={i} board={card.type} chips={card.chips} devices={devices} serves={serves} />
           ))}
         </div>
 
