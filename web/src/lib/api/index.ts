@@ -1,10 +1,10 @@
-import { request, requestBinary, streamEvents } from './client'
+import { request, requestBinary } from './client'
 import { TacitSocket } from './socket'
 import type * as T from './types'
 import { normalizeAudit, normalizeBox, normalizeSkill, normalizeSummary } from './normalize'
 
 export * from './types'
-export { ApiError, MOCK, mediaUrl, setApiUser, getApiUser } from './client'
+export { ApiError, MOCK, mediaUrl } from './client'
 export { TacitSocket } from './socket'
 
 function qs(params: Record<string, string | number | boolean | undefined | null>) {
@@ -83,26 +83,6 @@ export const api = {
     return request<T.SttResponse>('/api/speech/stt', { method: 'POST', form })
   },
 
-  lessons: () => request<T.LessonSummary[]>('/api/learn/lessons'),
-  lesson: (skillId: string) => request<T.Lesson>(`/api/learn/lessons/${skillId}`),
-  startSession: (skillId: string, lang: string) =>
-    request<{ session_id: string }>('/api/learn/sessions', { method: 'POST', body: { skill_id: skillId, lang } }),
-  completeSession: (sessionId: string, quizAnswers: number[]) =>
-    request<T.CompleteResult>(`/api/learn/sessions/${sessionId}/complete`, {
-      method: 'POST',
-      body: { quiz_answers: quizAnswers },
-    }),
-  progress: () => request<T.ProgressRow[]>('/api/learn/progress'),
-  askTutor: (skillId: string, input: { question: string; lang: string } | { audio: Blob; lang: string }) => {
-    if ('audio' in input) {
-      const form = new FormData()
-      form.append('audio', input.audio, 'question.wav')
-      form.append('lang', input.lang)
-      return streamEvents(`/api/tutor/${skillId}/ask`, { form })
-    }
-    return streamEvents(`/api/tutor/${skillId}/ask`, { body: input })
-  },
-
   robotScene: () => request<T.RobotScene>('/api/robot/scene'),
   robot: (skillId: string) => request<T.RobotInfo>(`/api/robot/${skillId}`),
   train: (skillId: string, demos = 200, epochs = 30) =>
@@ -114,19 +94,6 @@ export const api = {
       method: 'POST',
       body: { mode, seed, realtime: true },
     }),
-
-  listings: (filter: { q?: string; industry?: string; robot?: string; verified?: boolean } = {}) =>
-    request<T.Listing[]>(`/api/exchange/listings${qs(filter)}`),
-  listing: (id: string) => request<T.ListingDetail>(`/api/exchange/listings/${id}`),
-  createListing: (body: T.CreateListing) =>
-    request<T.Listing>('/api/exchange/listings', { method: 'POST', body }),
-  license: (listingId: string, licenseType: T.LicenseType) =>
-    request<T.LicenseResult>(`/api/exchange/listings/${listingId}/license`, {
-      method: 'POST',
-      body: { license_type: licenseType },
-    }),
-  library: () => request<T.LibraryItem[]>('/api/exchange/library'),
-  earnings: () => request<T.Earnings>('/api/earnings'),
 }
 
 export const sockets = {

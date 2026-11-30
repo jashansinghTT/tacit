@@ -1,6 +1,6 @@
 // The in-app fake backend for mock mode: a router over the paths in docs/API.md.
-import type { CreateListing, LicenseType, Listing, Skill } from '../api/types'
-import { listingDetail, quizSort, samples, seedBox, seedProgress, summarize, users } from './data'
+import type { Skill } from '../api/types'
+import { quizSort, samples, seedBox, seedProgress, summarize, users } from './data'
 import { db, evalTrials, rid, startJob } from './state'
 import { MockHttpError, mockDownGroup, mockGr00tMode, v2Routes } from './pipeline2'
 import { seedRobot } from './robot2'
@@ -13,7 +13,6 @@ type Handler = (ctx: {
   url: URL
   body: unknown
   form: FormData | null
-  user: string
 }) => unknown | Promise<unknown>
 
 class HttpError extends Error {
@@ -78,7 +77,6 @@ function newSkillFromSample(sampleId: string, kind: Skill['source']['kind']): Sk
   s.title = fake ? 'Kitting clip (uploaded)' : kind === 'live' ? 'Live capture' : 'Kit an M6 bracket set (sample)'
   s.status = 'draft'
   s.created_at = new Date().toISOString()
-  s.listing_id = null
   s.source = { ...s.source, kind }
   s.verification = { ...s.verification, status: 'pending', score: null, checked_at: null, pointcloud: `/api/skills/${id}/pointcloud` }
   s.robot = { ...s.robot, policy: { status: 'untrained', success_rate: null, trials: null, trained_at: null }, gr00t: { last_run: null } }
@@ -359,19 +357,14 @@ const routes: [string, RegExp, Handler][] = [
   }],
   ['POST', /^\/api\/speech\/stt$/, () => ({ text: 'Because the blue ones are pre-drilled, so they line up with the jig.', served_by: served('Whisper large-v3', 1, 176) })],
 
-  ['GET', /^\/api\/learn\/lessons$/, ({ user }) => {
-    const prog = seedProgress().filter((p) => p.trainee.id === user)
-    return [...db.skills.values()]
+  // Progress per trainee comes from /api/learn/progress (the lessons page joins it by name).
+  ['GET', /^\/api\/learn\/lessons$/, () =>
+    [...db.skills.values()]
       .filter((s) => s.status === 'ready' && s.verification.status === 'verified')
-      .map((s) => {
-        const p = prog.find((x) => x.skill_id === s.id)
-        return {
-          skill_id: s.id, title: s.title, steps_count: s.steps.length, duration: s.source.duration,
-          expert: { id: s.expert.id, name: s.expert.name }, thumb: summarize(s).thumb,
-          progress: p ? p.steps_done / p.steps_total : 0,
-        }
-      })
-  }],
+      .map((s) => ({
+        skill_id: s.id, title: s.title, steps_count: s.steps.length, duration: s.source.duration,
+        expert: { id: s.expert.id, name: s.expert.name }, thumb: summarize(s).thumb, progress: null,
+      }))],
   ['GET', /^\/api\/learn\/lessons\/([\w-]+)$/, ({ m }) => {
     const s = skillOr404(m[1])
     return {
@@ -456,78 +449,11 @@ const routes: [string, RegExp, Handler][] = [
     db.runs.set(s.id, runs)
     return { run_id: id }
   }],
-
-  ['GET', /^\/api\/exchange\/listings$/, ({ url }) => {
-    const q = (url.searchParams.get('q') ?? '').toLowerCase()
-    const industry = url.searchParams.get('industry')
-    const robot = url.searchParams.get('robot')
-    const verified = url.searchParams.get('verified')
-    return [...db.listings.values()]
-      .filter((l) => !q || `${l.title} ${l.summary} ${l.plant} ${l.expert.name}`.toLowerCase().includes(q))
-      .filter((l) => !industry || l.industry === industry)
-      .filter((l) => !robot || l.robot_types.includes(robot))
-      .filter((l) => verified !== 'true' || l.verified)
-      .sort((a, b) => b.created_at.localeCompare(a.created_at))
-  }],
-  ['GET', /^\/api\/exchange\/listings\/([\w-]+)$/, ({ m }) => {
-    const l = db.listings.get(m[1])
-    if (!l) throw notFound(`listing ${m[1]}`)
-    return listingDetail(l, [...db.skills.values()])
-  }],
-  ['POST', /^\/api\/exchange\/listings$/, ({ body }) => {
-    const b = body as CreateListing
-    const s = skillOr404(b.skill_id)
-    if (s.verification.status !== 'verified') throw new HttpError(400, 'bad_request', 'Only verified skills can be listed')
-    if (b.consent.raw_video) throw new HttpError(400, 'bad_request', 'Raw video is never shared')
-    const l: Listing = {
-      id: rid('lst'), skill_id: s.id, title: s.title, summary: s.summary, thumb: summarize(s).thumb,
-      preview_video: s.source.video, expert: { id: s.expert.id, name: s.expert.name }, plant: 'Fremont Assembly',
-      industry: b.industry, robot_types: b.robot_types, verified: true, consent: { ...b.consent, signed_by: s.expert.id, signed_at: new Date().toISOString() },
-      price: b.price, currency: 'USD', royalty_split: b.royalty_split, licenses_sold: 0, rating: null,
-      created_at: new Date().toISOString(), demo: false,
-    }
-    db.listings.set(l.id, l)
-    s.listing_id = l.id
-    return l
-  }],
-  ['POST', /^\/api\/exchange\/listings\/([\w-]+)\/license$/, ({ m, body, user }) => {
-    const l = db.listings.get(m[1])
-    if (!l) throw notFound(`listing ${m[1]}`)
-    const type = (body as { license_type: LicenseType }).license_type
-    const amount = l.price[type]
-    if (amount === undefined) throw new HttpError(400, 'bad_request', 'unknown license type')
-    const id = rid('lic')
-    const royalties = [
-      { to: l.expert.id, amount: Math.round(amount * l.royalty_split.expert * 100) / 100 },
-      { to: 'plant', amount: Math.round(amount * l.royalty_split.plant * 100) / 100 },
-    ]
-    l.licenses_sold += 1
-    const lib = db.library.get(user) ?? []
-    lib.unshift({ license: { id, listing_id: l.id, license_type: type, buyer_id: user, amount, currency: l.currency, created_at: new Date().toISOString(), download: `/api/exchange/licenses/${id}/pack.zip` }, listing: l })
-    db.library.set(user, lib)
-    db.earnings.push({ at: new Date().toISOString(), listing_id: l.id, skill_title: l.title, buyer: users.find((u) => u.id === user)?.name ?? user, license_type: type, amount: royalties[0].amount })
-    return { license_id: id, receipt: { amount, currency: l.currency, royalties }, download: `/api/exchange/licenses/${id}/pack.zip` }
-  }],
-  ['GET', /^\/api\/exchange\/library$/, ({ user }) => db.library.get(user) ?? []],
-  ['GET', /^\/api\/exchange\/licenses\/([\w-]+)\/pack\.zip$/, ({ m }) =>
-    new Response(new Blob([`Tacit skill pack ${m[1]} (mock)`], { type: 'application/zip' }), { headers: { 'Content-Type': 'application/zip' } })],
-  ['GET', /^\/api\/earnings$/, ({ user }) => {
-    const entries = db.earnings
-      .filter(() => user === 'u_maria')
-      .slice()
-      .sort((a, b) => b.at.localeCompare(a.at))
-    const months = new Map<string, number>()
-    for (const e of entries) months.set(e.at.slice(0, 7), (months.get(e.at.slice(0, 7)) ?? 0) + e.amount)
-    const by_month = [...months.entries()].sort((a, b) => a[0].localeCompare(b[0])).map(([k, v]) => [k, Math.round(v * 100) / 100])
-    return { total: Math.round(entries.reduce((s, e) => s + e.amount, 0) * 100) / 100, currency: 'USD', by_month, entries }
-  }],
 ]
 
 export async function mockFetch(path: string, init: RequestInit): Promise<Response> {
   const url = new URL(path, location.origin)
   const method = (init.method ?? 'GET').toUpperCase()
-  const headers = new Headers(init.headers)
-  const user = headers.get('X-Tacit-User') ?? 'u_maria'
   const form = init.body instanceof FormData ? init.body : null
   const body = typeof init.body === 'string' ? JSON.parse(init.body) : undefined
   await new Promise((r) => setTimeout(r, 60 + Math.random() * 140))
@@ -536,7 +462,7 @@ export async function mockFetch(path: string, init: RequestInit): Promise<Respon
     const m = url.pathname.match(re)
     if (!m) continue
     try {
-      const out = await handler({ m, url, body, form, user })
+      const out = await handler({ m, url, body, form })
       if (out instanceof Response) return out
       return new Response(JSON.stringify(out), { status: 200, headers: { 'Content-Type': 'application/json' } })
     } catch (err) {
