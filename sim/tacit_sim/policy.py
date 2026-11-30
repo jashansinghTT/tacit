@@ -205,8 +205,10 @@ def check_program(policy_path: str | os.PathLike, program) -> None:
 class PolicyController:
     """Runs a trained policy in a SimEnv: one query per control step, temporally ensembled."""
 
-    def __init__(self, policy_path: str | os.PathLike, ensemble: float = 0.25):
+    def __init__(self, policy_path: str | os.PathLike, ensemble: float = 0.25, observer=None):
         _set_threads(None)
+        # The observation model (tacit_sim.observe.Observer, reset per episode); None: privileged.
+        self.observer = observer
         ck = torch.load(policy_path, map_location="cpu", weights_only=False)
         if ck.get("format") != FORMAT:
             raise ValueError(f"{policy_path}: not a {FORMAT} checkpoint")
@@ -237,7 +239,7 @@ class PolicyController:
 
     def act(self, env: SimEnv) -> tuple[np.ndarray, float, float]:
         """Return (tcp target, yaw goal, grip) for this step."""
-        chunk = self.predict(observe(env))
+        chunk = self.predict(self.observer(env) if self.observer is not None else observe(env))
         tcp, yaw = env.tcp_pos(), env.gripper_yaw()
         targets = np.concatenate([tcp + chunk[:, :3], (yaw + chunk[:, 3])[:, None]], axis=1)
         if self.ensemble <= 0:

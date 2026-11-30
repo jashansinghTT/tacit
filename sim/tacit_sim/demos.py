@@ -90,6 +90,7 @@ def collect_episode(program, ep_seed: int, noise: bool = True, variation: dict |
     env = _env_for(program)
     env.variation = dict(variation or {})
     env.reset(ep_seed)
+    observer = make_observer(env.variation, env, ep_seed)   # what the policy will see (None: privileged)
     expert = ScriptedExpert(env)
     rng = np.random.default_rng(ep_seed + 7)
     sigma = rng.uniform(0.002, 0.006) if (noise and rng.random() < 0.8) else 0.0
@@ -104,7 +105,7 @@ def collect_episode(program, ep_seed: int, noise: bool = True, variation: dict |
     for _ in range(limit):
         a = expert.act()
         tcp, yaw = env.tcp_pos(), env.gripper_yaw()
-        rec["obs"].append(observe(env))
+        rec["obs"].append(observer(env) if observer is not None else observe(env))
         rec["tcp"].append(tcp)
         rec["yaw"].append(yaw)
         rec["tgt_pos"].append(a.pos)
@@ -140,6 +141,17 @@ def collect_episode(program, ep_seed: int, noise: bool = True, variation: dict |
     out["seed"] = ep_seed
     out["sigma"] = sigma
     return out
+
+
+def make_observer(variation: dict | None, env, seed: int):
+    """The episode's observation model from `variation["observation"]`, reset; None for privileged."""
+    cfg = (variation or {}).get("observation")
+    if not cfg or cfg.get("mode", "privileged") == "privileged":
+        return None
+    from .observe import Observer
+    obs = Observer(cfg["mode"], {k: v for k, v in cfg.items() if k != "mode"})
+    obs.reset(env, seed)
+    return obs
 
 
 def _collect_job(args):

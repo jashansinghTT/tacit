@@ -156,7 +156,8 @@ def test_overview_and_pipeline_state(api, pipeline):
     assert st["train"]["cli"] == {"verb": "train", "args": [pipeline["dataset_id"]], "opts": {"steps": 20000, "seeds": 3}}
     assert st["train"]["run"]["path"] == f"/api/v2/robot/datasets/{pipeline['dataset_id']}/train"
     assert st["eval"]["run"]["params"]["target"] == pipeline["run_id"]
-    assert st["deploy"]["run"] is None
+    assert st["deploy"]["run"] == {"method": "POST", "path": "/api/v2/robot/deploy",
+                                   "params": {"run_id": pipeline["run_id"], "target": "cpu", "port": 21031}}
 
 
 def test_pipeline_state_of_a_fresh_skill():

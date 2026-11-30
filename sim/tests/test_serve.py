@@ -85,3 +85,42 @@ def test_controller_falls_back_then_holds_then_gives_up(server, sort2):
     with pytest.raises(PolicyServerLost):
         ctl.act(env)
     assert ctl.client.timeouts == 13
+
+
+def test_remote_episodes_match_local_ones(server, sort2, tiny_policy):
+    from tacit_sim import task
+    from tacit_sim.evaluate import evaluate
+
+    srv, url = server
+    spec = {**task.default_spec(sort2), "horizon_s_per_task": 3.0}     # short: the tiny policy only times out
+    local = evaluate(spec, tiny_policy["train"]["policy_path"], splits=["test_id"], episodes=2, workers=1)
+    remote = evaluate(spec, url, splits=["test_id"], episodes=2, workers=1)
+    # ONNX Runtime and torch agree to about 1e-6; the closed loop amplifies that only slightly here.
+    assert [r["seed"] for r in remote["episodes"]] == [r["seed"] for r in local["episodes"]]
+    assert [r["success"] for r in remote["episodes"]] == [r["success"] for r in local["episodes"]]
+    assert srv.requests > 0
+
+
+def test_soak_counts_everything(server, sort2):
+    from tacit_sim import task
+    from tacit_sim.client import soak
+
+    srv, url = server
+    seen = []
+    spec = {**task.default_spec(sort2), "horizon_s_per_task": 3.0}
+    res = soak(url, spec, seconds=3, on_episode=lambda n, row, st: seen.append(n))
+    assert res["episodes"] >= 1 and seen[-1] == res["episodes"]
+    assert res["errors"] == 0 and res["timeouts"] == 0 and res["lost"] == 0
+    assert res["parity"]["ok"] and res["queries"] > 50
+    assert res["latency_ms"]["p50"] <= res["latency_ms"]["p99"]
+    assert res["success"]["n"] == res["episodes"]
+
+
+def test_a_dead_server_fails_the_episode_not_the_run(sort2):
+    from tacit_sim.client import PolicyClient
+    from tacit_sim.runner import run_episode
+
+    r = run_episode(sort2, "remote", 3_000_000, remote_client=PolicyClient("http://127.0.0.1:9", timeout_s=0.05),
+                    max_seconds=5)
+    assert not r["success"] and r["reason"] == "policy server unavailable"
+    assert r["remote"]["fallbacks"] >= 30

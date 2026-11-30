@@ -64,6 +64,8 @@ def _target_mode(target) -> tuple[str, str | None]:
     t = str(target)
     if t in TARGETS:
         return t, None
+    if t.startswith(("http://", "https://")):
+        return "remote", t
     if os.path.isfile(t):
         return "policy", t
     raise ValueError(f"target must be a policy file or one of {', '.join(TARGETS)}; {t!r} is neither")
@@ -84,9 +86,11 @@ def _init_worker(threads: int, nice: int) -> None:
 def _episode(job: dict) -> dict:
     from .runner import Runner
 
-    r = Runner(job["program"], job["mode"], job["seed"], policy_path=job.get("policy_path"),
+    remote = job["mode"] == "remote"
+    r = Runner(job["program"], job["mode"], job["seed"], policy_path=None if remote else job.get("policy_path"),
                human_path=job.get("human_path"), gr00t_url=job.get("gr00t_url"),
-               max_seconds=job.get("max_seconds"), variation=job.get("variation")).run_episode()
+               max_seconds=job.get("max_seconds"), variation=job.get("variation"),
+               policy_url=job.get("policy_path") if remote else None).run_episode()
     ok = bool(r["success"])
     return {"split": job["split"], "arm": job["arm"], "seed": int(job["seed"]), "success": ok,
             "steps": int(r["steps"]), "seconds": float(r.get("seconds") or 0.0), "reason": r.get("reason"),
