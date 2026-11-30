@@ -120,4 +120,4 @@ class Ui:
                 body.append("\n")
             body.append(text, style=style)
         self.console.print(Panel(body, title=Text(f"{GLYPH_FAIL} {f.cause}", style="error"), title_align="left", box=ROUNDED,
-                                 border_style="error", padding=(1, 2), expand=False))
+                                 border_style="error", padding=(1, 2), expand=False), soft_wrap=False)   # wrap inside the card
