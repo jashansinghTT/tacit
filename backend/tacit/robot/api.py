@@ -33,6 +33,7 @@ SPLIT_NAMES = {"val": "val", "test_id": "test_id", "test-id": "test_id", "test_o
 EXPORT_FORMATS = ("lerobot", "lerobot-v21", "gr00t", "mcap", "onnx", "npz")
 EXPORTS_LATER = {"gr00t": "GR00T v2.1 + modality.json comes with the GR00T baseline"}
 RUN_FORMATS = ("onnx",)          # exported from a training run; the others from a dataset
+HUMAN_FORMATS = ("lerobot", "lerobot-v21", "mcap")   # a skill: the expert's own demonstration (research S0)
 
 
 # ------------------------------------------------------------------------------------------ errors
@@ -135,6 +136,49 @@ async def get_run_metrics(run_id: str):
 @router.get("/evals/{eval_id}")
 async def get_eval(eval_id: str):
     return _artifact(eval_id, "ev")
+
+
+@router.post("/evals/{eval_id}/watch")
+async def watch_episode(eval_id: str, request: Request):
+    """Re-run one evaluated episode for the arm viewer (DECISIONS 38): the same split, seed, variation,
+    observation noise and policy. Stream it from `ws`; the `done` message's `trial` says whether it matches
+    the episode's row in episodes.csv."""
+    sim()
+    from tacit_sim.evaluate import episode_job, read_episodes
+    from tacit_sim.task import task_hash
+
+    from . import lab
+    body = await _body(request)
+    hit = _find(eval_id, "ev")
+    if hit is None:
+        return _err(404, "not_found", f"no eval {eval_id}")
+    skill_id, d = hit
+    man = read_json(d / "manifest.json") or {}
+    if man.get("status") != "done" or not (d / "episodes.csv").exists():
+        return _err(409, "not_ready", f"{eval_id} is not done")
+    if (refused := _not_ready(skill_id)):
+        return refused
+    split, arm = SPLIT_NAMES.get(str(body.get("split") or "test_id")), str(body.get("arm") or "target")
+    try:
+        seed = int(body.get("seed"))
+    except (TypeError, ValueError):
+        return _err(400, "bad_request", "seed must be the episode's seed (a whole number, from episodes.csv)")
+    row = next((r for r in read_episodes(d) if (r["split"], r["seed"], r["arm"]) == (split, seed, arm)), None)
+    if row is None:
+        return _err(400, "bad_request", f"{eval_id} has no {arm} episode on {split} with seed {seed}")
+    spec = read_json(d / "task.json")
+    if spec is None:          # an eval from before task.json was kept: the current task, if it is the same one
+        spec = stages.get_task(skill_id)
+        if task_hash(spec) != man.get("task_hash"):
+            return _err(409, "not_ready", f"the task changed since {eval_id}, so a replay would not be the evaluated "
+                                          "trial; evaluate again to watch its episodes")
+    try:
+        job = episode_job(spec, stages.target_path(man["target"] if arm == "target" else man.get("baseline")),
+                          split, seed, arm)
+    except ValueError as e:
+        return _err(409, "not_ready", f"cannot replay {eval_id}: {e}")
+    rid = lab.watch(skill_id, eval_id, job, row, realtime=bool(body.get("realtime", True)))
+    return {"run_id": rid, "ws": f"/ws/robot/{rid}", "episode": row}
 
 
 @router.get("/exports/{export_id}")
@@ -294,12 +338,11 @@ async def create_export(request: Request):
     if fmt in EXPORTS_LATER:
         return _unsupported(f"--format {fmt} is not available yet ({EXPORTS_LATER[fmt]})",
                             "export lerobot (v3.0), lerobot-v21, mcap or npz")
+    if source.startswith("sk_"):
+        return _export_demonstration(body, source, fmt)
     if body.get("include_video"):
         return _unsupported("simulation datasets have no video yet (cameras are off by default)",
                             "export without include_video")
-    if source.startswith("sk_"):
-        return _unsupported("exporting the expert's own motion (the human demonstration) comes with M3",
-                            "export a dataset (ds_...) or a run (tr_..., --format onnx)")
     kind = "tr" if fmt in RUN_FORMATS else "ds"
     hit = _find(source, kind)
     if hit is None:
@@ -327,6 +370,38 @@ async def create_export(request: Request):
                       cli=_job_cli(skill_id, "export", body, render("export", source, format=fmt)))
     runs.update(d, job_id=job.id)
     jobs.run(job, lambda j: stages.export_run(j, skill_id, export_id, d, source, fmt), lane=LANE)
+    return {"job_id": job.id, "export_id": export_id}
+
+
+def _export_demonstration(body: dict, skill_id: str, fmt: str) -> JSONResponse | dict:
+    """A skill as the expert's own demonstration: their hands, gaze, the objects and the steps (no video)."""
+    if fmt not in HUMAN_FORMATS:
+        return _err(400, "bad_request", f"a skill (the expert's own demonstration) exports as {', '.join(HUMAN_FORMATS)}, "
+                                        f"not {fmt}")
+    skill = _skill(skill_id)
+    if skill is None:
+        return _err(404, "not_found", f"no skill {skill_id}")
+    import importlib.util
+    if fmt == "mcap" and importlib.util.find_spec("mcap_ros2") is None:
+        return _unsupported("--format mcap needs the mcap_ros2 package, which is not installed here",
+                            "install Tacit's robot extra, or export lerobot (v3.0) or lerobot-v21")
+    if body.get("include_video"):
+        return _unsupported("the demonstration exports without its video for now (the video stays on the box)",
+                            "export without include_video: the hands, gaze, objects and steps")
+    if (refused := _not_ready(skill_id)):
+        return refused
+    from .. import people
+    from ..storage import twin_path
+    people.require_consent(skill)
+    if not twin_path(skill_id).exists():
+        cmd = render("skill process", skill_id)["command"]
+        return _err(409, "not_ready", f"{skill_id} has no 3D twin, so there is no motion to export; run {cmd}",
+                    {"next_step": cmd})
+    export_id, d, _ = runs.create("ex", skill_id, source=skill_id, format=fmt)
+    job = jobs.create("export", skill_id, [{"name": "export", "label": f"Export the demonstration as {fmt}"}],
+                      cli=_job_cli(skill_id, "export", body, render("export", skill_id, format=fmt)))
+    runs.update(d, job_id=job.id)
+    jobs.run(job, lambda j: stages.export_run(j, skill_id, export_id, d, skill_id, fmt), lane=LANE)
     return {"job_id": job.id, "export_id": export_id}
 
 

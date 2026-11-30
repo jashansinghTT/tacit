@@ -97,4 +97,28 @@ exact McNemar). "Robot-ready" means the lower bound of the test_id interval is a
   latency is measured separately, in deploy and soak).
 - Contact and grasp physics are tuned for stability (above), so drops and slips are rarer than on
   hardware. Expect real success to be lower than any number here.
-- Isaac Sim and real hardware are not run on this box (no GPU, no robot).
+- Isaac Sim and real hardware are not run on this box (no GPU, no robot). `sim/scripts/isaac_env_server.py`
+  and `isaac_eval_client.py` put Tacit's task on Isaac Lab physics for a GPU host; they are **not run**.
+  Their Tacit side (`tacit_sim.bridge.external`: scene, IK, latency, task monitor, observation) is tested
+  bit for bit against this sim; the Isaac Lab backend itself has never executed.
+- GR00T N1.7: the paired 50-episode baseline against Tacit's policy and the open-loop action check are
+  **not run: GR00T's bundle does not boot on this box (DECISIONS 37)**. The code path (`gr00t.py`, the `gr00t`
+  runner mode) and its tests stay; the live tests are skipped.
+
+## Other simulators and Watch
+
+- The ZeroMQ bridge (`tacit_sim.bridge`, `tacit sim serve|check`) serves a task's episodes to an outside
+  controller; a remote episode equals the in-process one bit for bit (float32 on both sides).
+- "Watch trial N" re-runs an evaluated episode from its eval's `task.json`, split, seed and policy
+  (`evaluate.episode_job`), the same job the evaluation ran, and compares the outcome with the episode's
+  row in `episodes.csv` (DECISIONS 38). A batch-1 policy forward is bit-identical at 1, 2, 4 and 8 torch
+  threads, so a replay in the app's process matches a worker's episode.
+
+## The expert's own demonstration (research S0)
+
+`tacit_sim.datasets.human` exports a processed skill's hands, gaze, detections and steps as LeRobot
+(v3.0, v2.1) and ROS 2 MCAP, never the video, only with the expert's consent to motion data. It is the
+perception models' output, unsmoothed: on "Place flowers in a vase" (445 frames at 10 fps) the right wrist
+moves a median 1.8 cm between consecutive tracked frames (95th percentile 6.3 cm, max 14.8 cm), much of it
+estimation jitter from one camera. Positions are in the skill's twin frame, whose metres come from a
+single-camera depth estimate.

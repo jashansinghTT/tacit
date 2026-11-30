@@ -115,6 +115,13 @@ The Check page compares a real sample with an AI-made fake.
    Wilson 95% intervals, paired against the scripted expert (Newcombe interval, exact McNemar).
    "Robot-ready" means the lower bound of the test-id interval is at least 80% (DECISIONS 7), not
    a success rate over 20 trials. Every number is from simulation.
+8. **Watch** a trial: one evaluated episode re-runs exactly (split, seed, variation, noise, policy)
+   in the viewer and ends by saying "matches the evaluated trial" or what differs (DECISIONS 38).
+9. **The expert's own demonstration** exports as LeRobot or ROS 2 MCAP (hands, gaze, detections,
+   steps; never the video), only with the expert's consent to share motion data.
+10. **Other simulators**: a task's episodes are served over ZeroMQ (`tt tacit sim serve|check`) and can run
+   on another physics engine; the Isaac Lab scripts are written but not run (no GPU on the box), and
+   the GR00T baseline is not run because its bundle does not boot here (DECISIONS 37).
 
 ### F6 Skill Exchange (selling use case)
 1. From a ready, verified skill: **List skill** wizard: consent (the expert confirms what is

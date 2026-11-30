@@ -83,14 +83,29 @@ def _init_worker(threads: int, nice: int) -> None:
         pass
 
 
-def _episode(job: dict) -> dict:
+def episode_job(spec: dict, target, split: str, seed: int, arm: str = "target", human_path=None,
+                gr00t_url: str | None = None) -> dict:
+    """One episode as `evaluate` runs it: the task's program, the target's mode, this split's variation for
+    `seed` (and with it the observation noise) and the task's horizon. `episode_runner(job)` builds its Runner,
+    so Watch can re-run an evaluated episode exactly (DECISIONS 38)."""
+    mode, path = _target_mode(target)
+    return {"program": spec["program"], "mode": mode, "seed": int(seed), "policy_path": path,
+            "human_path": human_path, "gr00t_url": gr00t_url, "max_seconds": horizon_seconds(spec),
+            "variation": variation(spec, split, int(seed)), "split": split, "arm": arm}
+
+
+def episode_runner(job: dict):
     from .runner import Runner
 
     remote = job["mode"] == "remote"
-    r = Runner(job["program"], job["mode"], job["seed"], policy_path=None if remote else job.get("policy_path"),
-               human_path=job.get("human_path"), gr00t_url=job.get("gr00t_url"),
-               max_seconds=job.get("max_seconds"), variation=job.get("variation"),
-               policy_url=job.get("policy_path") if remote else None).run_episode()
+    return Runner(job["program"], job["mode"], job["seed"], policy_path=None if remote else job.get("policy_path"),
+                  human_path=job.get("human_path"), gr00t_url=job.get("gr00t_url"),
+                  max_seconds=job.get("max_seconds"), variation=job.get("variation"),
+                  policy_url=job.get("policy_path") if remote else None)
+
+
+def _episode(job: dict) -> dict:
+    r = episode_runner(job).run_episode()
     ok = bool(r["success"])
     return {"split": job["split"], "arm": job["arm"], "seed": int(job["seed"]), "success": ok,
             "steps": int(r["steps"]), "seconds": float(r.get("seconds") or 0.0), "reason": r.get("reason"),
@@ -121,23 +136,18 @@ def evaluate(spec_or_program, target, splits=("test_id",), episodes: int | None 
     if any(m == "gr00t" for m, _ in modes.values()):
         workers = 1      # one chip, synchronous queries: never parallel
 
-    max_seconds = horizon_seconds(spec)
     jobs = []
     for split in splits:
         seeds = split_seeds(spec, split, episodes) if split != "train" else split_seeds(spec, split, episodes or 20)
         for seed in seeds:
-            var = variation(spec, split, seed)
-            for arm, _ in arms:
-                mode, path = modes[arm]
-                jobs.append({"program": program, "mode": mode, "seed": seed, "policy_path": path,
-                             "human_path": human_path, "gr00t_url": gr00t_url, "max_seconds": max_seconds,
-                             "variation": var, "split": split, "arm": arm})
+            for arm, t in arms:
+                jobs.append(episode_job(spec, t, split, seed, arm, human_path, gr00t_url))
 
     rows = _run_jobs(jobs, workers, threads, nice, stop, on_episode)
     out = _summarise(spec, target, baseline, splits, rows, n_tasks)
     out.update(seconds=round(time.time() - t0, 2), workers=workers)
     if out_dir is not None:
-        write(out, out_dir)
+        write(out, out_dir, spec)
     return out
 
 
@@ -193,17 +203,44 @@ EPISODE_FIELDS = ("split", "arm", "seed", "success", "steps", "seconds", "tasks_
                   "category", "reason")
 
 
-def write(result: dict, out_dir) -> Path:
+def write(result: dict, out_dir, spec: dict | None = None) -> Path:
+    """eval.json, episodes.csv and the task as evaluated (task.json: what a replay of an episode needs)."""
     out = Path(out_dir)
     out.mkdir(parents=True, exist_ok=True)
     body = {k: v for k, v in result.items() if k != "episodes"}
     (out / "eval.json").write_text(json.dumps(body, indent=1) + "\n")
+    if spec is not None:
+        (out / "task.json").write_text(json.dumps(spec, indent=1) + "\n")
     with (out / "episodes.csv").open("w", newline="") as f:
         w = csv.DictWriter(f, fieldnames=EPISODE_FIELDS, extrasaction="ignore")
         w.writeheader()
         for r in result["episodes"]:
             w.writerow(r)
     return out
+
+
+def read_episodes(out_dir) -> list[dict]:
+    """episodes.csv back as typed rows (success a bool, counts ints, seconds a float, an empty reason None)."""
+    with (Path(out_dir) / "episodes.csv").open(newline="") as f:
+        return [{**r, "seed": int(r["seed"]), "success": r["success"] == "True", "steps": int(r["steps"]),
+                 "seconds": float(r["seconds"]), "tasks_done": int(r["tasks_done"]), "regrasps": int(r["regrasps"]),
+                 "category": r["category"] or None, "reason": r["reason"] or None} for r in csv.DictReader(f)]
+
+
+TRIAL_FIELDS = ("success", "steps", "tasks_done", "regrasps", "reason")
+
+
+def trial_check(row: dict, result: dict) -> dict:
+    """A replayed episode against its row in episodes.csv: {matches, message, differences}."""
+    def norm(k, v):
+        return (v or None) if k == "reason" else v          # the CSV writes no reason as an empty cell
+
+    diffs = [{"field": k, "evaluated": row.get(k), "replayed": result.get(k)} for k in TRIAL_FIELDS
+             if norm(k, row.get(k)) != norm(k, result.get(k))]
+    if not diffs:
+        return {"matches": True, "message": "matches the evaluated trial", "differences": []}
+    said = "; ".join(f"{d['field']} {d['evaluated']} -> {d['replayed']}" for d in diffs)
+    return {"matches": False, "message": f"differs from the evaluated trial: {said}", "differences": diffs}
 
 
 def table(result: dict) -> str:

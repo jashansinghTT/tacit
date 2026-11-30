@@ -44,6 +44,22 @@ _DEFS = {
     "geometry_msgs/TransformStamped": ("std_msgs/Header header\nstring child_frame_id\n"
                                        "geometry_msgs/Transform transform"),
     "tf2_msgs/TFMessage": "geometry_msgs/TransformStamped[] transforms",
+    # The human demonstration (datasets/human.py)
+    "geometry_msgs/Point": "float64 x\nfloat64 y\nfloat64 z",
+    "geometry_msgs/Pose": "geometry_msgs/Point position\ngeometry_msgs/Quaternion orientation",
+    "geometry_msgs/PoseStamped": "std_msgs/Header header\ngeometry_msgs/Pose pose",
+    "geometry_msgs/PoseArray": "std_msgs/Header header\ngeometry_msgs/Pose[] poses",
+    "geometry_msgs/PointStamped": "std_msgs/Header header\ngeometry_msgs/Point point",
+    "geometry_msgs/PoseWithCovariance": "geometry_msgs/Pose pose\nfloat64[36] covariance",
+    "vision_msgs/Point2D": "float64 x\nfloat64 y",
+    "vision_msgs/Pose2D": "vision_msgs/Point2D position\nfloat64 theta",
+    "vision_msgs/BoundingBox2D": "vision_msgs/Pose2D center\nfloat64 size_x\nfloat64 size_y",
+    "vision_msgs/ObjectHypothesis": "string class_id\nfloat64 score",
+    "vision_msgs/ObjectHypothesisWithPose": ("vision_msgs/ObjectHypothesis hypothesis\n"
+                                             "geometry_msgs/PoseWithCovariance pose"),
+    "vision_msgs/Detection2D": ("std_msgs/Header header\nvision_msgs/ObjectHypothesisWithPose[] results\n"
+                                "vision_msgs/BoundingBox2D bbox\nstring id"),
+    "vision_msgs/Detection2DArray": "std_msgs/Header header\nvision_msgs/Detection2D[] detections",
 }
 _DEPS = {
     "std_msgs/Header": ["builtin_interfaces/Time"],
@@ -53,6 +69,16 @@ _DEPS = {
     "geometry_msgs/Transform": ["geometry_msgs/Vector3", "geometry_msgs/Quaternion"],
     "geometry_msgs/TransformStamped": ["std_msgs/Header", "geometry_msgs/Transform"],
     "tf2_msgs/TFMessage": ["geometry_msgs/TransformStamped"],
+    "geometry_msgs/Pose": ["geometry_msgs/Point", "geometry_msgs/Quaternion"],
+    "geometry_msgs/PoseStamped": ["std_msgs/Header", "geometry_msgs/Pose"],
+    "geometry_msgs/PoseArray": ["std_msgs/Header", "geometry_msgs/Pose"],
+    "geometry_msgs/PointStamped": ["std_msgs/Header", "geometry_msgs/Point"],
+    "geometry_msgs/PoseWithCovariance": ["geometry_msgs/Pose"],
+    "vision_msgs/Pose2D": ["vision_msgs/Point2D"],
+    "vision_msgs/BoundingBox2D": ["vision_msgs/Pose2D"],
+    "vision_msgs/ObjectHypothesisWithPose": ["vision_msgs/ObjectHypothesis", "geometry_msgs/PoseWithCovariance"],
+    "vision_msgs/Detection2D": ["std_msgs/Header", "vision_msgs/ObjectHypothesisWithPose", "vision_msgs/BoundingBox2D"],
+    "vision_msgs/Detection2DArray": ["std_msgs/Header", "vision_msgs/Detection2D"],
 }
 TOPICS = {
     "/joint_states": "sensor_msgs/msg/JointState",
@@ -194,7 +220,7 @@ def write_dataset(dataset_dir, out_dir, include_failed: bool = False, limit: int
     return {"files": files, "topics": TOPICS, "episodes": k}
 
 
-def read_back(path) -> dict:
+def read_back(path, topics: dict | None = None) -> dict:
     """Decode every message of an MCAP file. Returns {ok, counts: {topic: n}, monotonic, errors, first: {...}}."""
     from mcap.reader import make_reader
     from mcap_ros2.decoder import DecoderFactory
@@ -218,7 +244,7 @@ def read_back(path) -> dict:
                     first[topic] = ros_msg
     except Exception as e:  # noqa: BLE001 - reported, not raised: this is the validator
         errors.append(f"{type(e).__name__}: {e}")
-    for topic, typ in TOPICS.items():
+    for topic, typ in (topics or TOPICS).items():
         if topic not in counts:
             errors.append(f"{topic} is missing")
         elif schemas[topic] != _short(typ):

@@ -22,10 +22,12 @@ from ..randomize import variation
 from ..task import horizon_seconds, task_hash, validate
 
 
-
 class EpisodeEnv:
-    def __init__(self, spec: dict):
+    def __init__(self, spec: dict, make_env=None):
+        """`make_env(program, seed, variation)` builds each episode's environment: Tacit's MuJoCo `SimEnv` by
+        default, or another simulator through `tacit_sim.bridge.external`."""
         self.spec = validate(spec)
+        self.make_env = make_env or (lambda program, seed, variation: SimEnv(program, seed=seed, variation=variation))
         self.limit = round(horizon_seconds(self.spec) / DT)
         self.env: SimEnv | None = None
         self.observer = None
@@ -53,7 +55,7 @@ class EpisodeEnv:
 
     def reset(self, seed: int, split: str = "test_id") -> tuple[np.ndarray, np.ndarray]:
         var = variation(self.spec, split, int(seed))
-        self.env = SimEnv(self.spec["program"], seed=int(seed), variation=var)
+        self.env = self.make_env(self.spec["program"], int(seed), var)
         self.observer = make_observer(var, self.env, int(seed))
         self.k = 0
         self.done_steps = 0
