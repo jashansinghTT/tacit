@@ -2,9 +2,9 @@
 
 ## v2 (in progress)
 
-Updated: 2026-11-30 18:12 UTC by the lead (tacit-v2-lead)
+Updated: 2026-11-30 18:18 UTC by the lead (tacit-v2-lead)
 
-**State: Phase 1 done, Phase 2 under way: app slices 1-3 and the ui shell merged; eight models serve through tt; GR00T being re-served.** The plan is
+**State: Phase 2 under way: app slices 1-5 and the ui shell merged; eight models serve through tt; GR00T hangs at boot (being investigated).** The plan is
 `.orchestration/v2/PLAN.md` (Tacit on tt-cli: `tt launch tacit`, `tt tacit …`, a simple Vesper UI, a
 realistic robot pipeline). Decisions with reasons: `.orchestration/v2/DECISIONS.md` (25). Interfaces:
 `.orchestration/v2/CONTRACT.md`.
@@ -32,6 +32,12 @@ realistic robot pipeline). Decisions with reasons: `.orchestration/v2/DECISIONS.
   the local release script. On the real box, reuse only: status matched reality, `up` reused three groups
   and started the app, a second `up` said "already running", `down` stopped only the app.
   Evidence: `.orchestration/v2/evidence/app/slice3-up-down.md`.
+- **Setup and the command line** (app slices 4-5, 84b80f7): `tacit setup` fetches the MediaPipe models and the
+  two Pexels samples pinned by sha256 in `assets.lock.json` (155 MB in 29 s, resumable, credits shown);
+  the CLI finds the app, follows jobs live and ends failures in a failure card; app verbs `skill ingest|list|
+  show|process|verify`, `jobs`, `logs --follow`, `cancel`, `audit`, `lesson`, `open`. On the real models
+  `tacit skill ingest` of a 38 s clip gave a ready skill in 2 min 43 s, followed live. Evidence:
+  `.orchestration/v2/evidence/app/slice4-setup.md`, `slice5-verbs.md`.
 - **The new web shell** (ui slice 1, 2698528): React 19.3 and Vesper 0.5.3 with TT Studio's tokens, light/dark/
   system theme, the Open WebUI-style sidebar and header, the seven routes and the v1 redirects, and the CLI
   step panel primitives (command block with a copy that works over plain HTTP, checklist, live log, log
@@ -48,15 +54,17 @@ realistic robot pipeline). Decisions with reasons: `.orchestration/v2/DECISIONS.
   narration on chip 1), clean job log, the skill's pipeline step shows `tt tacit skill process …`.
   Evidence: `.orchestration/v2/evidence/app/real-stack-check.md`. Content quality still to be judged by
   `qa` on the real samples.
-- Tests on `main`: contract 30, backend 105 passed, sim 37 passed (2 skipped); web typecheck, lint, unit 34,
+- Tests on `main`: contract 31, backend 121 passed, sim 37 passed (2 skipped); web typecheck, lint, unit 34,
   build clean.
   Independent regression by `qa` on 32dd9a1: backend, sim, web typecheck/lint/build, mock e2e 27 and the
   v2 API acceptance suite (13 passed, 50 waiting on features, 0 failed); `.orchestration/v2/evidence/qa/RESULTS.md`.
 
 ### In progress (on branches, not merged)
-- `cli`: GR00T (chip 3) hung inside `from_pretrained` from 17:16; stopped through tt, which also let the
-  stray `tt-flash` die (DECISIONS 23); being served once more. PR C done (8 commits, 2055 tests pass with 2
-  accepted environment failures, PR.md); PR A committed; PR B 2 of 3 commits.
+- `cli`: GR00T hangs at the same point on both boots (inside `from_pretrained`, after the vision tower
+  converts); the restart reset only chip 3 and let the stray `tt-flash` exit. Lead: the installed bundle
+  (revision b721b26, image built 2 weeks ago) is newer than the one v1 ran; `cli` tries the v1-era revision
+  once, else chip 3 stays free (GR00T is optional, DECISIONS 22). PRs A, B and C committed (PR C 2055 tests,
+  PR B 2084); integration branch built and pinned to the Tacit release.
 - `robot`: M1 nearly complete on its branch: statistics, TaskSpec v1 with splits, parallel evaluation,
   step-based trainer with episode-level validation, LeRobot v3/v2.1 writers with a validator, `tacit-sim`,
   the robot v2 API on the app's job system, and the robot verbs in `tacit`.
@@ -70,9 +78,9 @@ realistic robot pipeline). Decisions with reasons: `.orchestration/v2/DECISIONS.
   `ui2`: its trigger (the ui shell) is merged and its worktree is ready; it starts when the first of the five
   worker slots frees (cap of 5).
 - Chips 0-2: owned by the lead (handed over by cli at 17:39), serving vision :21000-21003 (status :21004),
-  speech :21010-21012 (status :21013), llm :21020; chip 3: cli, GR00T :21030 stopped, being served again. Containers
+  speech :21010-21012 (status :21013), llm :21020; chip 3: cli, GR00T :21030 not answering (second boot hangs like the first). Containers
   `tt-model-<bundle>-<profile>`; everyone else calls them read-only.
-- Disk: 118 GB free on `/` (floor 60 GB), down from 286 GB at 16:51 (bundle pulls, the vision build;
+- Disk: 117 GB free on `/` (floor 60 GB), down from 286 GB at 16:51 (bundle pulls, the vision build;
   the box is shared, other users' images and build cache are not ours to prune).
 
 ### Needs you

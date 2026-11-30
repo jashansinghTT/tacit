@@ -42,3 +42,16 @@ Running log of what QA ran and what it found. Suites: `tests/e2e/v2/` (API/CLI, 
 
 Not landed yet (skips): CLI verbs other than `serve`; `/api/box` devices + `host_load`; `TACIT_FAULT`; robot v2 API; `tt tacit`, `tt launch tacit`.
 Read-only look at the stack (17:29Z, `tt model ps --json`): llm healthy; vision, speech and gr00t "starting" after 8-14 min (tt from branch C at 8be50bd; the readiness fix e628665 is not in that install). Done 2 will check this on the integration build.
+
+## Regression 20261130T175612Z · v2/qa@f42680d
+
+| Suite | Result | Counts | Time | Log |
+|---|---|---|---|---|
+| backend | pass | 97 passed,1 skipped | 44 s | `regress/20261130T175612Z/backend.log` |
+| sim | pass | 37 passed,2 skipped | 15 s | `regress/20261130T175612Z/sim.log` |
+| e2e-v2-self | pass | 9 passed | 1 s | `regress/20261130T175612Z/e2e-v2-self.log` |
+| web-typecheck | pass | exit 0 | 8 s | `regress/20261130T175612Z/web-typecheck.log` |
+| web-lint | pass | exit 0 | 5 s | `regress/20261130T175612Z/web-lint.log` |
+| web-build | pass | exit 0 | 7 s | `regress/20261130T175612Z/web-build.log` |
+| web-mock-e2e | pass | 25 passed | 182 s | `regress/20261130T175612Z/web-mock-e2e.log` |
+| web-v2-qa-mock | **FAIL** | 73 failed,12 skipped 7 passed | 935 s | `regress/20261130T175612Z/web-v2-qa-mock.log` |

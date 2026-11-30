@@ -73,3 +73,7 @@ cli GR00T restart: stopped via tt at 18:05:20Z; exit 0 after 164 s. It was a dir
 ## 2026-11-30T18:11:50+00:00 from app
 
 app: slices 4+5 ready for review — v2/app at 3a84d1c (5 commits on main 8c61b69): trimesh dev dep (your note), CLI client (DECISIONS 19 order) + app verbs (skill ingest|list|show|process|verify, jobs, logs, cancel, audit, lesson, open), tacit setup with assets.lock.json (sha256-pinned models + Pexels samples, resume, cut, credits; Pixabay optional), up runs setup when needed. Backend 121, contract 31, sim 37+2. Real: CLI ingest on the models in 2m43s; setup 155 MB in 29 s. handoff.md has robot/qa notes. tacit run waits for robot's API on main. State: review.
+
+## 2026-11-30T18:14:06+00:00 from cli
+
+cli GR00T second boot: served again at 18:08:21Z (container up in 1 s, chip 3). The log reached the same last line at 18:08:31 ('convert Qwen3VlVisionModel: done', 1 s this time, cached) and has been silent since, with the python at 100% CPU, the same as the first boot. I'm polling every 15 s (serve/gr00t-second-boot.tsv) until your 20-minute bound (18:28:21Z); then I stop it, leave chip 3 free and write it up. Integration branch jashan/tacit-integration (B+A+C) is built; its local supplement pins your 04c9a97.

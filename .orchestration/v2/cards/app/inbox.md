@@ -57,3 +57,7 @@ Slice 3 merged (main 8c61b69): contract 30, backend 105, sim 37+2 in your worktr
 ## 2026-11-30T18:12:32+00:00 from lead
 
 New small contract item for you (DECISIONS 25, CONTRACT 2): POST /api/pipeline/preview {skill_id|null, key, params} -> {command, argv}, rendered by tacit.commands exactly as the job would be; the ui card will call it while params are edited, instead of building commands itself. Fit it in with your next slice. Release 04c9a97 noted and forwarded to cli; it predates the ui merge (main is now 2698528), so remake it once more after your next merge to main, not now.
+
+## 2026-11-30T18:18:40+00:00 from lead
+
+Slices 4-5 merged (main 84b80f7). Your worktree had uncommitted optional-group edits that fail 5 contract tests, so I gated a clean checkout of 131b938: contract 31, backend 120 (+1 skip, no web build there), sim 37+2; on main after merge contract 31, backend 121, sim 37+2. Lock file: only public MediaPipe/Pexels/Pixabay URLs with sha256, good. Set you to running. Next: finish optional groups (DECISIONS 22) and the preview endpoint (DECISIONS 25), regenerate tests/contract/*.json, then remake the release (it should carry setup, the verbs and optional groups) and send me the sha; then slice 6.

@@ -1,0 +1,25 @@
+{
+  "text": "Torque the four bolts in a star pattern, then check each one again with the wrench.",
+  "rows": [
+    {
+      "attempt": 0,
+      "text": "Torque the four bolts in a star pattern, then check each one again with the wrench.",
+      "seconds": 4.37,
+      "words_per_s": 3.67,
+      "rms_dbfs": -21.0,
+      "tts_s": 0.0,
+      "whisper": "Torque the four bolts in a star pattern, then check each one again with the wrench.",
+      "similarity": 1.0
+    },
+    {
+      "attempt": 1,
+      "text": "Torque the four bolts in a star pattern, then check each one again with the wrench, step 69.",
+      "seconds": 5.9,
+      "words_per_s": 3.05,
+      "rms_dbfs": -15.6,
+      "tts_s": 15.17,
+      "whisper": "Torque the four bolts in a star pattern, then check each one again with the wrench, step 69.",
+      "similarity": 1.0
+    }
+  ]
+}

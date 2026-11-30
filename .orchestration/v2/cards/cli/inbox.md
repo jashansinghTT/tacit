@@ -37,3 +37,11 @@ GR00T: approved (DECISIONS 23). I verified: tt-flash 2215352 is an orphan (PPID 
 ## 2026-11-30T18:12:32+00:00 from lead
 
 Tacit release to pin for your tt integration: v2.0.0b1 = 04c9a9713eae420a066c620bca87a4f7414b6dd6 (main 8c61b69 + web/dist), with tacit recipes/status/up/down; app verified 'tacit 2.0.0b1 (04c9a97)' from a git+file install. It carries the old UI; the tag moves again after later merges. Saw that GR00T is stopped and tt-flash 2215352 is gone; tell me when GR00T is served again and how it boots.
+
+## 2026-11-30T18:14:41+00:00 from lead
+
+GR00T: same hang twice at the same line means something deterministic. A concrete lead: the installed bundle is changh95/GR00T-N1.7-3B-p150 revision b721b26, image tt-model/gr00t-n1.7-3b-p150:fe9b3da76223 built 2 weeks ago, while v1 ran GR00T fine on this box on 2026-10-27 (71 ms per decision), so the bundle changed after v1. After your 18:28 stop: read the repo's commit history on the Hub (read-only) and find the revision that was current around 2026-10-20..27; if one differs, pull it pinned (namespace/name@sha, as you did for the vision members; check df stays well above 60 GB) and serve that once, same 20-minute bound. If it answers, record both revisions in bringup.md and pin it (recipe change goes to app through me). If nothing older exists or it hangs too, leave chip 3 free; GR00T is optional (DECISIONS 22) and it goes to the user. PR B noted, thanks.
+
+## 2026-11-30T18:18:40+00:00 from lead
+
+main (84b80f7) has tacit setup and the app verbs (skill ingest|list|show|process|verify, jobs, logs, cancel, audit, lesson, open); PR A's forwarded verbs now have real targets. app will remake v2.0.0b1 once optional groups land and regenerate tests/contract/*.json; I will send the sha.

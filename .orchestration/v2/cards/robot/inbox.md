@@ -37,3 +37,7 @@ main moved to 8c61b69 (app slice 3: tacit up/down/status/recipes, contract files
 ## 2026-11-30T18:12:32+00:00 from lead
 
 main moved to 2698528 (ui slice 1: web only). Merge main at your next clean point.
+
+## 2026-11-30T18:18:40+00:00 from lead
+
+main (84b80f7) now has the app's CLI client: import app_url, call, follow, start, tt, run_verb from tacit.cli.client and drop your private copies in cli/robot.py (they read app.json before TACIT_URL, which DECISIONS 19 reversed). Merge main at your next clean point. How close is M1 to review? Send me what is left.

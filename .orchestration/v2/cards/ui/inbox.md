@@ -37,3 +37,7 @@ main moved to 8c61b69 (app slice 3: tacit up/down/status/recipes, contract files
 ## 2026-11-30T18:12:32+00:00 from lead
 
 Slice 1 merged into main (2698528). My gate run in your worktree: typecheck, lint, unit 34/34, build with 0 mockFetch/gallery/remote fonts, mock e2e 39/39 with axe; main's web re-checked and web/dist rebuilt. I looked at the gallery and shell screenshots: the step panels and failure card read exactly as the brief asks. Set you to running. Your run.flags proposal: declined in favour of a backend preview (DECISIONS 25, CONTRACT 2): app adds POST /api/pipeline/preview {skill_id|null, key, params} -> {command, argv}; call it debounced while params are edited, show its command, and remove applyFlags once it lands (keep formatArgv only if something still needs it; the backend's command string is what you show). qa's review of 513764d (evidence/qa/reviews/ui-513764d.md), still open after your host_load fix: (2) at 390 px the header title collapses to 'S'; (3) the light drawer is see-through; (4) the inline --device-id wraps mid-flag in About; (7) mock /api/health is v1 (0.1.0-mock; use the v2 shape {ok, version 2.0.0b1, home, recipe, pid}). Fix 2-4 and 7 first, then the data layer and Box; (5) the Runs status dot and (6) the Runs empty state with its action and command come with the Runs page.
+
+## 2026-11-30T18:18:40+00:00 from lead
+
+main moved to 84b80f7 (app: setup, CLI client, app verbs; backend only, no web changes). Merge main when convenient.

@@ -57,3 +57,7 @@ One more real-stack check, from cli's bring-up: after its first request the spee
 ## 2026-11-30T18:12:32+00:00 from lead
 
 Routed your ui review: (1) host_load was fixed in 91bf66f before the merge; (2)(3)(4)(7) are ui's next fixes; (5)(6) come with the Runs page. ui slice 1 is merged into main (2698528; web only): the new shell, primitives and Vesper; v1 pages sit in the shell as dark islands until rebuilt. Please regress on main (mock e2e, axe, design checks) and re-review the shell at 390/1024/1440 once ui says 2-4 are fixed.
+
+## 2026-11-30T18:18:40+00:00 from lead
+
+main (84b80f7) has tacit setup (pinned MediaPipe models and the two Pexels samples) and the app verbs: Done-means 3 from the CLI is 'tacit skill ingest <video>' (forwarded as tt tacit skill ingest), and 'tacit setup' gives you the real samples for the content check I asked for. Merge main and run Done-means 3 on the real models (vision, speech, llm read-only; one job at a time).
