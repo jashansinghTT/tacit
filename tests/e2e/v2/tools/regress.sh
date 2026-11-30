@@ -62,8 +62,8 @@ suite web-build "$ROOT/web" npx vite build --outDir "$SCRATCH/dist" --emptyOutDi
 # flows.spec.ts (and learn/exchange) are real-stack suites: they call /api through page.request, past the mock.
 MOCK_SPECS=$(cd "$ROOT/web" && ls e2e/*.spec.ts | grep -vE '/(flows|screenshots|learn|exchange)\.spec\.ts$' | tr '\n' ' ')
 suite web-mock-e2e "$ROOT/web" env TACIT_E2E_MOCK_PORT=5729 npx playwright test --project=smoke --reporter=list --output="$SCRATCH/pw-smoke" $MOCK_SPECS
-# QA's v2 UI checks: red until the v2 UI is on the branch under test (informational before that).
-if [ -f "$ROOT/web/e2e/v2/qa.config.ts" ]; then
+# QA's v2 UI checks, once the checkout's web app is the v2 (Vesper) UI; on the v1 UI they only time out.
+if [ -f "$ROOT/web/e2e/v2/qa.config.ts" ] && grep -q '"@tenstorrent/vesper"' "$ROOT/web/package.json"; then
   suite web-v2-qa-mock "$ROOT/web" env QA_MOCK=1 QA_EVIDENCE="$SCRATCH" npx playwright test -c e2e/v2/qa.config.ts --reporter=list
 fi
 
