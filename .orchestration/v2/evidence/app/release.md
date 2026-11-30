@@ -116,3 +116,15 @@ Check as tt installs it (scratch UV_TOOL_DIR): `uv tool install --python 3.12 "t
 /api/health ok; `/` and `/lessons` and `/lessons/<id>` 200 text/html; /assets/index-*.js 200 (241 KB), index-*.css 200,
 /assets/Lessons-*.js 200 (7.8 KB) and Lesson-*.js 200 (84 KB, the player); /api/learn/lessons 200 `[]` (empty home),
 /api/learn/progress 200. Check app stopped, scratch dir deleted.
+
+## Re-release on 1376045 (2026-11-30 22:57Z)
+`deploy/release.sh --ref 1376045 --force` (Node v24.22.3): base main 1376045 (adds ui2's slice 2: Skill -> Lesson and
+Audit, Settings; and everything since 47d84b4: audit preview, /api/health data, /api/box ps_command, interrupted-job
+log line, pyzmq in the robot extra), web UI 7.7M, release commit `3bdf2bc5dd8816b09dbe5842cdb48832c4099bc3`, wheel builds
+with the UI inside, local tag v2.0.0b1 -> 3bdf2bc (moved; never pushed).
+Check as tt installs it (scratch UV_TOOL_DIR): `uv tool install --python 3.12 "tacit @ git+file:///home/jashan/tacit@3bdf2bc…"`;
+`tacit --version` → `tacit 2.0.0b1 (3bdf2bc)`; `tacit serve` on :18712 (scratch home), one live skill created:
+/api/health ok (with `data`); `/`, `/lessons`, `/lessons/<id>`, `/skills/<id>`, `/skills/<id>?tab=audit`,
+`/skills/<id>?tab=lesson` 200 text/html; all 61 assets 200 (Skill-*.js 202 KB holds the Audit and Lesson tabs,
+Lesson-*.js 61 KB, Lessons-*.js 8 KB); /api/skills/<id>, /audits, /pipeline, /api/learn/lessons and /lessons/<id> 200.
+Check app stopped, scratch dir deleted.

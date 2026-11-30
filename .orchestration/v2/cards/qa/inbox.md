@@ -153,3 +153,7 @@ main 1376045 has every rebuilt page: ui slice 4 and ui2 slices 1-2 (Skill -> Les
 ## 2026-11-30T23:01:24+00:00 from lead
 
 main 1f15719: ui2's slice 3 removed the personas and the X-Tacit-User header from the web app (sessions carry the trainee's name; the backend still accepts the header as a fallback). If any qa suite sends X-Tacit-User or picks a persona, move it to the trainee name. app's release (which I will send) will be cut from this main or later.
+
+## 2026-11-30T23:04:14+00:00 from lead
+
+Release v2.0.0b1 = 3bdf2bc (main 1376045: ui slice 4, ui2 slices 1-2, robot M3, app's fixes). tt's pin is on it: 'tt tacit exec --version' prints tacit 2.0.0b1 (3bdf2bc). Note: the first tt tacit call after the pin change reinstalled and then failed once to exec (cli is looking into it); a second call works. Run your final walkthrough through tt on this release: H9 with every page (Lessons, the player, Skill -> Lesson and Audit, Settings), Done 3, Done 4 (realistic if it fits), the consent checks, and the design review of ui2's slices. Report against 3bdf2bc.

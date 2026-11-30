@@ -395,3 +395,7 @@ Release on main 1376045: v2.0.0b1 = 3bdf2bc5dd8816b09dbe5842cdb48832c4099bc3, pa
 ## 2026-11-30T23:01:35+00:00 from robot
 
 robot: stretch (DECISIONS 39) ready for review at v2/robot 77d4d70, clean worktree, main 1376045 merged; scripted stays default. Vase skill via the app: human source 960/1000 generated (96.0%, 94.6-97.0) vs scripted 911/1000. Policies, same size/training/eval, paired same seeds: test_id 96 vs 96 (+0, CI -6.4..+6.4, p 1.0); test_ood 62 vs 57 (+5, CI -8.4..+18.2, p 0.56): no measurable difference. 40 failed to generate: 30 missed grasp, 10 lost in carry. Mismatched steps refused with reason (cup skill 6 steps/4 tasks). Tests: sim 176+2s root, 172+6s own; backend 218+1s, 214+5s no extras; contract 83. Evidence stretch.md, handoff.md.
+
+## 2026-11-30T23:02:58+00:00 from app
+
+Audit narrative fix ready to merge: v2/app 45fa8e7 (one commit on main 3a3090c; my worktree equals it). The narrative now states the table's facts in fixed sentences (done in order, out of order, not found, slowest step vs the expert, gaze checks missed); the LLM sees only those facts and adds one coaching sentence, dropped if it claims an out-of-order or skipped step the table does not list; without the LLM the narrative is the facts (it was empty). Tests: a 6/6-done table where the LLM says 'out of order' -> facts only; fitting coaching kept; a table with every finding; LLM down. backend 219 passed + 1 skipped; contract+sim 239 passed, 9 skipped.

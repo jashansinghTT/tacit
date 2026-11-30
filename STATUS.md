@@ -2,7 +2,7 @@
 
 ## v2 (in progress)
 
-Updated: 2026-11-30 23:01 UTC by the lead (tacit-v2-lead)
+Updated: 2026-11-30 23:04 UTC by the lead (tacit-v2-lead)
 
 **State: Phase 3: `tt launch tacit` works on the real box (all hardware steps pass; cli's card is done, its PRs ready to push); skill content passes qa's three findings on the real models; robot M2 (realistic observations and variation), the plant's main pages (ui slice 3) and the trainee's Lessons and player (ui2 slice 1) are merged; the release is being remade from that main; Skill -> Lesson and Audit and Settings (ui2), the accessibility pass (ui), robot M3 and qa's final checks are in progress; GR00T's bundle hangs on this box (yours to raise).** The plan is
 `.orchestration/v2/PLAN.md` (Tacit on tt-cli: `tt launch tacit`, `tt tacit …`, a simple Vesper UI, a
@@ -30,11 +30,12 @@ realistic robot pipeline). Decisions with reasons: `.orchestration/v2/DECISIONS.
 - **Failure cards can be checked on purpose**: `TACIT_FAULT=<job kind>` at app start makes those jobs
   fail through their real failure path (test-only, 89a3e98); a robot-side error shows on the robot steps
   instead of breaking the pipeline page.
-- **tt's install path for Tacit works locally** (DECISIONS 15): local tag `v2.0.0b1` = `8174a34` (main
-  `47d84b4` plus the built UI: robot M2, the content fixes, the plant's main pages, Lessons and the player);
-  `uv tool install 'tacit @ git+file:///home/jashan/tacit@8174a34'` gives `tacit 2.0.0b1 (8174a34)`, and
-  `tacit serve` serves the API, the UI and the Lessons pages. tt's local supplement pins it: `tt tacit exec
-  --version` reinstalled Tacit at the new pin in 3 s. The tag is remade as merges land; nothing is
+- **tt's install path for Tacit works locally** (DECISIONS 15): local tag `v2.0.0b1` = `3bdf2bc` (main
+  `1376045` plus the built UI: robot M3, the content fixes, every rebuilt page including Lessons, the player,
+  Skill -> Lesson and Audit and Settings); `uv tool install 'tacit @ git+file:///home/jashan/tacit@3bdf2bc'`
+  gives `tacit 2.0.0b1 (3bdf2bc)` and serves every page (app's check). tt's local supplement pins it. The first
+  `tt tacit` call after the pin change reinstalled Tacit and then failed once to start it (a second call
+  worked); `cli` is reproducing that in PR A. The tag is remade as merges land; nothing is
   pushed. Evidence: `.orchestration/v2/evidence/app/release.md`.
 - **Tacit's side of the tt contract** (app slice 3, 8c61b69): `tacit recipes --json`, `tacit status --json`,
   `tacit up` (reuses running groups by container name, rolls back only what it served, starts the app
@@ -95,8 +96,8 @@ realistic robot pipeline). Decisions with reasons: `.orchestration/v2/DECISIONS.
   endpoint) in 3 min 40 s warm (917 s cold); `tt model ps` shows it healthy from its status port.
   Evidence: `.orchestration/v2/evidence/cli/hardware.md`.
 - **`tt tacit …` works on this box for every session**: `env.sh` points tt at the local supplement
-  (`~/.local/share/tacit-v2/supplement-local.toml`), which installs Tacit `8174a34` from this checkout until it is
-  pushed (backup of the old pin next to it).
+  (`~/.local/share/tacit-v2/supplement-local.toml`), which installs Tacit `3bdf2bc` from this checkout until it is
+  pushed (backups of the old pins next to it).
 - **Eight of the nine models serve through tt** (all but GR00T; cli step 1): `tt serve … --detach` on
   tt-cli branch C with the cohost-capable tt-model; vision (chip 0, local build, 626 s cold), speech
   (chip 1, 917 s), llm (chip 2, 724 s); every member answers and `tt model ps` shows them healthy (lead
@@ -160,7 +161,8 @@ realistic robot pipeline). Decisions with reasons: `.orchestration/v2/DECISIONS.
   v2 API acceptance suite (13 passed, 50 waiting on features, 0 failed); `.orchestration/v2/evidence/qa/RESULTS.md`.
 
 ### In progress (on branches, not merged)
-- `cli`: **done**. tt-cli PRs A, B and C and the installer-test fix are ready to push, each with PR.md (testing
+- `cli`: reopened for 30 minutes on one PR A finding (the first `tt tacit` after a pin change failed once to start
+  Tacit after reinstalling it). Otherwise done: tt-cli PRs A, B and C and the installer-test fix are ready to push, each with PR.md (testing
   tables include the hardware runs); H0-H8, H10-H17 and H19 pass on Tacit `bde4172` (above). The lead's final gate
   (20:48Z) matched every count: integration 2149, C 2055, A 2031, B 2086, fix 2018 passed, only the 2 accepted
   environment failures, no AI attribution. Phase 4 (lead): pin the final Tacit release in the supplement and in A/B.
