@@ -256,3 +256,13 @@ test('a Run the box refuses says why and what to do instead', async ({ page }) =
   await pick(page, 'export', 'Format', 'LeRobot v3')
   await expect(refusal).toHaveCount(0)
 })
+
+test("a step's results name the command that produced them", async ({ page }) => {
+  await page.goto('/skills/sk_sort#step-train')
+  // the last run ran the command shown
+  await expect(page.getByTestId('step-train-last-run')).toHaveText('The last run used this command.')
+  // edit the settings: the command above is the next run's; the last run's own stays with its results
+  await panel(page, 'train').getByLabel('Steps').fill('5000')
+  await expect(command(page, 'train')).toHaveText('tt tacit train ds_8k2m --steps 5000 --seeds 3')
+  await expect(page.getByTestId('step-train-last-run-command').getByTestId('command')).toHaveText('tt tacit train ds_8k2m --steps 20000 --seeds 3')
+})

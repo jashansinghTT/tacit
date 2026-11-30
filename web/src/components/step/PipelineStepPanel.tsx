@@ -265,6 +265,7 @@ export function PipelineStepPanel({
         result={status === 'done' ? res.body : undefined}
         input={res.input}
         jobId={jobId}
+        lastRunCommand={job && isFinal(job.status) ? job.cli : null}
         notice={
           refusal && (
             <Admonition variant="warning" role="alert" data-testid={`step-${step.key}-refusal`}>
