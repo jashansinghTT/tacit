@@ -53,3 +53,7 @@ main has app slice 3 (8c61b69): tacit recipes/status/up/down, tests/contract/*.j
 ## 2026-11-30T17:58:27+00:00 from lead
 
 One more real-stack check, from cli's bring-up: after its first request the speech group logged 's2pro compiled 1 program(s) after trace capture; a parked trace may be corrupted'. When you run Done-means 3 on the real models, listen to (or at least measure) the narration S2 Pro produces: duration plausible for the text, not silence or noise (e.g. RMS and a Whisper round trip on :21010 comparing the transcript with the text). File what you find.
+
+## 2026-11-30T18:12:32+00:00 from lead
+
+Routed your ui review: (1) host_load was fixed in 91bf66f before the merge; (2)(3)(4)(7) are ui's next fixes; (5)(6) come with the Runs page. ui slice 1 is merged into main (2698528; web only): the new shell, primitives and Vesper; v1 pages sit in the shell as dark islands until rebuilt. Please regress on main (mock e2e, axe, design checks) and re-review the shell at 390/1024/1440 once ui says 2-4 are fixed.

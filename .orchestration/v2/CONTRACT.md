@@ -48,6 +48,10 @@ same thing.
     "logs_command", "cancel_command"}`. `runs_on` is one of `cpu`, `chip:N`, `chips:0-3`,
     `gpu-host`. `status` is `idle|queued|running|done|failed|cancelled|skipped`. The UI runs a
     step by sending `run.params` (edited) to `run.path`, and shows `command` exactly as given.
+  - `POST /api/pipeline/preview` `{skill_id|null, key, params}` → `{command, argv}` (DECISIONS 25): the
+    command a step would run with edited params, rendered by `tacit.commands` like every other command.
+    The UI calls it (debounced) while the user edits a step's params and shows the result; it never
+    assembles a command string itself.
 
 ## 2b. Skills, people, consent and the box (owner: app)
 

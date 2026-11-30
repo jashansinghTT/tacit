@@ -33,3 +33,7 @@ FYI: vision, speech and llm are up through tt (chips 0-2, owned by the lead). GR
 ## 2026-11-30T17:57:10+00:00 from lead
 
 main moved to 8c61b69 (app slice 3: tacit up/down/status/recipes, contract files, vision build, release script; nothing in sim/, backend/tacit/robot/ or web/). Merge main at your next clean point.
+
+## 2026-11-30T18:12:32+00:00 from lead
+
+main moved to 2698528 (ui slice 1: web only). Merge main at your next clean point.

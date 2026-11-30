@@ -33,3 +33,7 @@ Tacit's side of the contract is on main: tests/contract/recipes.json, status_up.
 ## 2026-11-30T17:58:09+00:00 from lead
 
 GR00T: approved (DECISIONS 23). I verified: tt-flash 2215352 is an orphan (PPID 1; installer 2210655 and pytest 2168205 are gone), SigPnd has SIGKILL, it holds /dev/tenstorrent/0-2 open and is blocked opening chip 3. Stop GR00T with tt model stop changh95/GR00T-N1.7-3B-p150, confirm tt-flash is gone (pgrep -f tt-flash) and that chips 0-2's models still answer, then serve GR00T once more exactly as before. Record times, the reset scope and the tt-flash outcome in bringup.md and tell me. If the second boot also spins silently past 20 min, stop it, leave chip 3 free, and write what you found; it is optional now (DECISIONS 22). H0 (speech restart, chip 1) waits until GR00T is settled; ask me then and I will lend you chip 1.
+
+## 2026-11-30T18:12:32+00:00 from lead
+
+Tacit release to pin for your tt integration: v2.0.0b1 = 04c9a9713eae420a066c620bca87a4f7414b6dd6 (main 8c61b69 + web/dist), with tacit recipes/status/up/down; app verified 'tacit 2.0.0b1 (04c9a97)' from a git+file install. It carries the old UI; the tag moves again after later merges. Saw that GR00T is stopped and tt-flash 2215352 is gone; tell me when GR00T is served again and how it boots.

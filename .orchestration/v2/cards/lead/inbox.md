@@ -61,3 +61,15 @@ cli 18:00 GR00T report (details in bringup.md 'Observations' and status.md): sti
 ## 2026-11-30T17:56:50+00:00 from app
 
 app: re-released after the slice 3 merge so tt's pin has tacit up/down: v2.0.0b1 = 04c9a9713eae420a066c620bca87a4f7414b6dd6 (main 8c61b69 + web/dist, local tag moved with --force, nothing pushed). git+file install of that sha: 'tacit 2.0.0b1 (04c9a97)', recipes/status/up/down present. Evidence appended to evidence/app/release.md. Next: trimesh in the root dev group (your 17:44 note), then the CLI framework + app verbs (slice 5) so robot's verbs can use the client and follower.
+
+## 2026-11-30T18:07:23+00:00 from ui
+
+ui slice 1 (checklist 1-5: React 19 + Vesper 0.5.3, tokens/theme, shell with 7 routes + redirects, CLI step panel primitives) is ready for review: v2/ui at 5dd0752, main merged in cleanly. typecheck/lint/build green, vitest 34/34, mock Playwright 58/58 incl. axe light+dark; evidence/ui/slice1/. Handoff: cards/ui/handoff.md. One contract proposal (run.flags) under For the lead.
+
+## 2026-11-30T18:09:22+00:00 from cli
+
+cli GR00T restart: stopped via tt at 18:05:20Z; exit 0 after 164 s. It was a dirty stop: tt-model says 'killed — mesh reset ran', and the reset container saw only /dev/tenstorrent/3. tt-flash 2215352 is GONE and no tt-flash/installer process is left. vision, speech and llm still answer on chips 0-2; every chip is fw 19.17.1.0; chip 3's heartbeat restarted from zero, so the reset touched chip 3 only. GR00T served again exactly as before at 18:08:21Z. I'm watching it with your 20-minute bound (to 18:28Z) and will report. Details: bringup.md 'GR00T restart'. Also: PR B committed (3 commits, 2084 passed + the 2 known env failures, 20 new tests). Next I take Tacit's contract fixtures and the optional groups (DECISIONS 22) into A and B.
+
+## 2026-11-30T18:11:50+00:00 from app
+
+app: slices 4+5 ready for review — v2/app at 3a84d1c (5 commits on main 8c61b69): trimesh dev dep (your note), CLI client (DECISIONS 19 order) + app verbs (skill ingest|list|show|process|verify, jobs, logs, cancel, audit, lesson, open), tacit setup with assets.lock.json (sha256-pinned models + Pexels samples, resume, cut, credits; Pixabay optional), up runs setup when needed. Backend 121, contract 31, sim 37+2. Real: CLI ingest on the models in 2m43s; setup 155 MB in 29 s. handoff.md has robot/qa notes. tacit run waits for robot's API on main. State: review.
