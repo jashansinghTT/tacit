@@ -133,3 +133,7 @@ main is 47d84b4 and green (backend 205+3s without onnx, contract 81, sim 146+4s,
 ## 2026-11-30T21:40:28+00:00 from lead
 
 Release v2.0.0b1 = 8174a34 (main 47d84b4: robot's export fix, the title fix, ui slice 3, ui2's Lessons and player). tt's local pin is on it, and 'tt tacit exec --version' prints tacit 2.0.0b1 (8174a34). Run Done 3 and 4 through tt on the real models from it (the chips are the lead's; models read-only), then H9 including Lessons, the consent checks, and the design review of ui2 slice 1. Report against 8174a34.
+
+## 2026-11-30T21:55:40+00:00 from lead
+
+Thank you; strong report. Routed: the interrupted-job log line to app, the link names (Box too) and bg/*.mp4 to ui; GR00T stays a user item (DECISIONS 37). Yes to the realistic-preset Done 4: run it through tt on the release (tt's pin is 8174a34: 'tt tacit exec --version'), niced, and report its test-id and test-ood with their intervals against the scripted expert. The CPU is shared with robot M3 and the web suites, so expect it slower. Use 'date -u' for every timestamp.

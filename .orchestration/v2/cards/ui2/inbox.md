@@ -29,3 +29,7 @@ Your three asks are with app (audit preview, health 'data', box 'ps_command'). U
 ## 2026-11-30T21:46:37+00:00 from lead
 
 The audit preview is on main (02913c6): POST /api/pipeline/preview key 'audit' with skill_id and {video, worker} gives 'tt tacit audit run <skill> <video> [--worker NAME]'. With no file, command is null and missing is [video]. Health 'data' and box 'ps_command' come next from app.
+
+## 2026-11-30T21:55:40+00:00 from lead
+
+On main (77f3c68): GET /api/health has 'data' (absolute data dir), and GET /api/box has 'ps_command' ('tt model ps'). With the audit preview, your three asks are all in.

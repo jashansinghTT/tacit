@@ -2,7 +2,7 @@
 
 ## v2 (in progress)
 
-Updated: 2026-11-30 21:46 UTC by the lead (tacit-v2-lead)
+Updated: 2026-11-30 21:55 UTC by the lead (tacit-v2-lead)
 
 **State: Phase 3: `tt launch tacit` works on the real box (all hardware steps pass; cli's card is done, its PRs ready to push); skill content passes qa's three findings on the real models; robot M2 (realistic observations and variation), the plant's main pages (ui slice 3) and the trainee's Lessons and player (ui2 slice 1) are merged; the release is being remade from that main; Skill -> Lesson and Audit and Settings (ui2), the accessibility pass (ui), robot M3 and qa's final checks are in progress; GR00T's bundle hangs on this box (yours to raise).** The plan is
 `.orchestration/v2/PLAN.md` (Tacit on tt-cli: `tt launch tacit`, `tt tacit …`, a simple Vesper UI, a
@@ -145,8 +145,8 @@ realistic robot pipeline). Decisions with reasons: `.orchestration/v2/DECISIONS.
   tables include the hardware runs); H0-H8, H10-H17 and H19 pass on Tacit `bde4172` (above). The lead's final gate
   (20:48Z) matched every count: integration 2149, C 2055, A 2031, B 2086, fix 2018 passed, only the 2 accepted
   environment failures, no AI attribution. Phase 4 (lead): pin the final Tacit release in the supplement and in A/B.
-- `app`: two small additions for ui2's Settings (the data path in `/api/health`, the `tt model ps` command in
-  `/api/box`); Skill -> Audit's command preview is on main (02913c6). Its card is otherwise complete (slices 1-9, handoff.md).
+- `app`: an interrupted job's log will say why it stopped (qa). ui2's three additions are on main (02913c6,
+  77f3c68: the Audit command preview, the data path in `/api/health`, `tt model ps` in `/api/box`). Its card is otherwise complete (slices 1-9, handoff.md).
 - `robot`: M3: "Watch trial N" replays the evaluated episode itself and checks it against its recorded outcome
   (DECISIONS 38), human-demonstration export with consent, Isaac scripts marked "not run: no GPU", and the GR00T
   baseline reported as not run (DECISIONS 37). The ZeroMQ environment bridge is on main (3bfd8d8: loopback
@@ -157,9 +157,12 @@ realistic robot pipeline). Decisions with reasons: `.orchestration/v2/DECISIONS.
   command that produced them, and MCAP and ONNX export.
 - `ui2`: slice 2: Skill -> Lesson, Skill -> Audit (with its command before it runs) and Settings (General, Box,
   Data, About); removes the v1 pieces ui left to it.
-- `qa`: Done 3 on the real models with main 548828f (content, the jars insert), the consent checks on robot's
-  merged code, Done 4, a design review of ui slice 3; earlier: Done 4 quick passed with honest intervals (eval
-  20/20, 83.9-100, paired p 1.0; LeRobot export verified).
+- `qa`: on main 548828f, **Done 3 passes on the real models** (the jars insert now reads "Insert item into jar";
+  checks name jar integrity, insertion and stability), **the consent checks pass** on robot's merged code (dataset
+  409, the CLI's card, a queued export stops when consent is withdrawn), **Done 4 passes** (quick preset: test-ood
+  7/20, Wilson 18.1-56.7, against the scripted expert's 20/20, p 0.0002; MCAP read back; deploy and soak), and ui
+  slice 3 passes the design suite (mock 88, real stack 83). Next: the realistic-preset Done 4 through tt on the
+  release.
 
 ### What runs where
 - tmux session `tacit-v2`: `super` (supervisor), workers `app`, `robot`, `ui`, `qa`, `ui2` (5 of 5); `cli`'s card

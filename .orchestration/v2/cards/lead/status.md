@@ -1,6 +1,6 @@
 # Status: lead
 State: running
-Updated: 2026-11-30T21:46:37+00:00
+Updated: 2026-11-30T21:55:40+00:00
 
 ## Works
 - Five workers live in tmux `tacit-v2` (app, robot, ui, qa, ui2; cli's card complete, ui2 enabled 20:33Z); supervisor up.
@@ -36,7 +36,8 @@ Updated: 2026-11-30T21:46:37+00:00
 - robot: export refusal order fix -> merge at once (gate it with ~/tacit/.venv, which has no onnx). Then M3.
 - qa H9 (UI on the real stack) passes 78 light+dark; findings routed: title in POST /api/skills (app, before the release), alert on fast failure, Runs link name, bg mp4 (ui).
 - Release v2.0.0b1 = 8174a34 (main 47d84b4, only web/dist) verified; supplement-local.toml re-pinned (backup .bak-bde4172);
-  tt tacit exec --version -> tacit 2.0.0b1 (8174a34). app: audit preview merged (02913c6 from b929323); next health data, box ps_command.
+  tt tacit exec --version -> tacit 2.0.0b1 (8174a34). app: audit preview (02913c6), health data + box ps_command (77f3c68 from 45916a3) merged; next the interrupted-job log line (qa).
+- qa 21:43: Done 3, consent, Done 4 quick, ui slice 3 design pass on 548828f; realistic Done 4 through tt on 8174a34 next.
 - Disk 96 GB after removing both team-pulled GR00T revision images (planner's note); robot asked to bound datasets.
 - cli done (final gate 20:48Z: all 5 branches match the handoff, only the 2 accepted env failures). Re-pin
   supplement-local.toml [tools.tacit] golden_version (now bde4172) to app's next release.
