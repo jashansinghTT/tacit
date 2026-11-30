@@ -9,7 +9,7 @@ from pathlib import Path
 
 import numpy as np
 
-from .. import jobs
+from .. import commands, jobs
 from ..db import now
 from ..models.base import ModelUnavailable
 from ..models import speech
@@ -26,6 +26,14 @@ log = logging.getLogger("tacit.process")
 
 STAGES = ["decode", "perceive", "steps", "write", "verify", "twin", "narrate", "ready"]
 ANALYSIS_FPS = 10.0
+
+
+def start_job(skill_id: str) -> jobs.Job:
+    """Create and run the processing job for a skill, with its command (`tt tacit skill process <id>`);
+    the 3D check is the one stage that also runs alone (`tt tacit skill verify <id>`)."""
+    stages = [{"name": n, "cli": commands.skill_verify(skill_id) if n == "verify" else None} for n in STAGES]
+    job = jobs.create("process", skill_id, stages, cli=commands.skill_process(skill_id))
+    return jobs.run(job, lambda j: process_skill(j, skill_id))
 
 
 def source_video(skill_id: str) -> Path:
@@ -69,6 +77,12 @@ def _fallback_structure(steps: list[dict]) -> dict:
 async def process_skill(job: jobs.Job, skill_id: str) -> dict:
     try:
         return await _process_skill(job, skill_id)
+    except (asyncio.CancelledError, jobs.Cancelled):
+        sk = load_skill(skill_id)
+        if sk and sk.get("status") == "processing":  # cancelled: back to a draft that can be processed again
+            sk["status"] = "draft"
+            save_skill(sk)
+        raise
     except Exception as e:
         sk = load_skill(skill_id)
         if sk:
