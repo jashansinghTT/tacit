@@ -16,6 +16,8 @@ const ROUTES: [string, string, string][] = [
   ['runs', '/runs', 'page-runs'],
   ['box', '/box', 'page-box'],
   ['notfound', '/no-such-page', 'page-notfound'],
+  // mock builds only: every step panel state
+  ['primitives', '/_primitives', 'page-primitives'],
 ]
 
 /** The shell is fixed to the viewport and <main> scrolls, so grow the viewport to fit the page. */
@@ -31,7 +33,7 @@ async function fullHeight(page: import('@playwright/test').Page) {
 for (const theme of ['light', 'dark'] as const) {
   for (const [name, path, testId] of ROUTES) {
     test(`screenshot ${name} (${theme})`, async ({ page }) => {
-      test.skip(REAL && path.includes('sk_sort'), 'mock skill id')
+      test.skip(REAL && (path.includes('sk_sort') || path === '/_primitives'), 'mock only')
       await page.addInitScript((t) => localStorage.setItem('tacit-theme', t), theme)
       await page.goto(path)
       await expect(page.getByTestId(testId)).toBeVisible()
