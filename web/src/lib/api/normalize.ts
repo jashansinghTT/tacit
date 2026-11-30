@@ -1,6 +1,6 @@
 // The backend fills skills in stage by stage, so a skill that is still processing (or an older
 // record) can miss fields. Normalise once here so every page can rely on the full shape.
-import type { Audit, AuditStep, BoxStatus, Skill, SkillSummary } from './types'
+import type { Audit, AuditStep, BoxStatus, HostStats, Skill, SkillSummary } from './types'
 
 export function normalizeSkill(raw: Partial<Skill> & { id: string }): Skill {
   const v = (raw.verification ?? {}) as Partial<Skill['verification']>
@@ -72,8 +72,15 @@ export function normalizeSummary(raw: Partial<SkillSummary> & { id: string }): S
 }
 
 export function normalizeBox(raw: BoxStatus): BoxStatus {
+  // CONTRACT 2b sends `host` as {cpu_pct, ram_pct, ram_gb} (and maybe a name); v1 sent the host name.
+  const host = raw.host as unknown
+  const stats = host && typeof host === 'object' ? (host as Partial<HostStats> & { name?: string }) : null
   return {
     ...raw,
+    host: stats ? (stats.name ?? '') : String(host ?? ''),
+    host_stats:
+      raw.host_stats ?? (stats && typeof stats.cpu_pct === 'number' ? { cpu_pct: stats.cpu_pct, ram_pct: stats.ram_pct ?? 0, ram_gb: stats.ram_gb ?? 0 } : null),
+    devices: raw.devices ?? [],
     chips: (raw.chips ?? []).map((c) => ({
       ...c,
       models: (c.models ?? []).map((m) => ({

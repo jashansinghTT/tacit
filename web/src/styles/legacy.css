@@ -136,7 +136,7 @@
 @layer base {
   .tacit-legacy {
     color-scheme: dark;
-    --header-h: 56px;
+    --header-h: 0px;
     background: var(--color-ink-900);
     color: var(--color-fg);
     font-family: var(--font-sans);

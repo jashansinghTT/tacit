@@ -47,12 +47,22 @@ export interface BoxModel {
   history_ms?: number[]
 }
 
+/** Who serves a model group (CONTRACT 2b): Tacit stops only what it started. */
+export interface GroupServedBy {
+  bundle: string
+  container: string | null
+  started_by_tacit: boolean
+}
+
 export interface BoxChip {
   id: number
   board: string
   group: string
   status: 'ok' | 'degraded' | 'down' | 'idle' | string
   models: BoxModel[]
+  served_by?: GroupServedBy | null
+  /** The exact `tt serve …` command for this group, rendered by the backend. */
+  serve_command?: string | null
   memory?: {
     dram_gib: number
     dram_total_gib: number
@@ -63,10 +73,30 @@ export interface BoxChip {
   }
 }
 
+/** One Tenstorrent device, from `tt device status --json` (CONTRACT 2b). Numbered from 0. */
+export interface BoxDevice {
+  index: number
+  board_type: string
+  temperature_c: number | null
+  power_w: number | null
+  aiclk_mhz: number | null
+  voltage_v: number | null
+  dram_status?: string | null
+}
+
+export interface HostStats {
+  cpu_pct: number
+  ram_pct: number
+  ram_gb: number
+}
+
 export interface BoxStatus {
   /** The chip-1 voice gate: queued listen / interactive / batch requests. */
   speech_queue?: { listen: number; interactive: number; batch: number; busy: boolean }
+  /** The host name (normalised: CONTRACT 2b sends `host` as an object with the CPU and RAM figures). */
   host: string
+  host_stats?: HostStats | null
+  devices?: BoxDevice[]
   updated_at: string
   chips: BoxChip[]
   totals: { models: number; healthy: number; chips: number }
