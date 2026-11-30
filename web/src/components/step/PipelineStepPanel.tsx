@@ -7,6 +7,7 @@ import { copyText } from '@/lib/clipboard'
 import { formatDuration } from '@/lib/duration'
 import { isFinal, useCancelJob, useCommandPreview, useJobFeed, useRunStep } from '@/lib/jobs'
 import { formatLogLine } from '@/lib/log'
+import { markSeen } from '@/lib/seen'
 import { JobLogModal } from './JobLogModal'
 import { StepPanel, type ChecklistRow, type StepParam, type StepStatus } from './StepPanel'
 
@@ -228,7 +229,14 @@ export function PipelineStepPanel({
         onRun={step.run && step.command ? run : undefined}
         onRetry={step.run && step.command ? run : undefined}
         onCancel={jobId && !isFinal(job?.status) && job?.status !== 'cancelling' ? () => cancel.mutate(jobId) : undefined}
-        onFullLog={jobId ? () => setLogOpen(true) : undefined}
+        onFullLog={
+          jobId
+            ? () => {
+                setLogOpen(true)
+                if (job?.status === 'failed') markSeen(jobId)
+              }
+            : undefined
+        }
         onCopyLog={feed.lines.length ? copyLog : undefined}
         menu={[
           ...extraMenu,

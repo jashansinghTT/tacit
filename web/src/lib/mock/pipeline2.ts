@@ -51,6 +51,14 @@ export function mockDownGroup(): string | null {
   }
 }
 
+function flag(key: string) {
+  try {
+    return localStorage.getItem(key) === '1'
+  } catch {
+    return false
+  }
+}
+
 /** The default recipe marks GR00T optional (DECISIONS 22). */
 const OPTIONAL_GROUPS = new Set(['gr00t'])
 
@@ -159,7 +167,8 @@ export function preview(s: Skill, key: string, params: Record<string, unknown>):
 export function v2Routes(skillOr404: (id: string) => Skill, box: () => BoxStatus): V2Route[] {
   const body = (b: unknown) => (b ?? {}) as Record<string, unknown>
   return [
-    ['GET', /^\/api\/jobs$/, ({ url }) => list2(Object.fromEntries(url.searchParams) as Record<string, string> & { limit?: number })],
+    // `localStorage['tacit.mock.nojobs'] = '1'`: a box that has run nothing yet (the Runs empty state)
+    ['GET', /^\/api\/jobs$/, ({ url }) => (flag('tacit.mock.nojobs') ? [] : list2(Object.fromEntries(url.searchParams) as Record<string, string> & { limit?: number }))],
     ['GET', /^\/api\/jobs\/([\w-]+)\/log$/, ({ m, url }) => {
       const out = log2(m[1], Number(url.searchParams.get('after') ?? 0), Number(url.searchParams.get('limit') ?? 1000))
       if (!out) throw notFound(`job ${m[1]}`)

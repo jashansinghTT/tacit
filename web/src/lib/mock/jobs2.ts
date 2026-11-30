@@ -284,7 +284,9 @@ export function list2(f: { kind?: string; skill_id?: string; status?: string; li
   const kinds = f.kind ? new Set(f.kind.split(',')) : null
   const statuses = f.status ? new Set(f.status.split(',')) : null
   const out: JobV2[] = []
-  for (const id of order) {
+  // newest first by creation, as the app lists them
+  const byCreated = [...order].sort((a, b) => jobs.get(b)!.createdMs - jobs.get(a)!.createdMs)
+  for (const id of byCreated) {
     const s = snapshot2(id, false)
     if (!s) continue
     if (kinds && !kinds.has(s.kind)) continue

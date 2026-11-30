@@ -10,7 +10,8 @@ import { Typography } from '@tenstorrent/vesper/typography'
 import { useSkills } from '@/lib/api/queries'
 import type { SkillSummary } from '@/lib/api/types'
 import { summarizeBox, useBoxStatus } from '@/lib/box'
-import { usePipeline } from '@/lib/jobs'
+import { useJobs, usePipeline } from '@/lib/jobs'
+import { useSeenFailures } from '@/lib/seen'
 import { cn } from '@/lib/cn'
 
 type Icon = ComponentType<SVGProps<SVGSVGElement>>
@@ -172,10 +173,16 @@ export function Sidebar({
       : summary.health === 'degraded'
         ? { tone: 'progress', label: summary.note ?? 'An optional model group is not serving' }
         : null
+  // Runs: amber while a job runs, red after a failure nobody has opened yet (design brief 6)
+  const jobs = useJobs({ limit: 50 })
+  const seen = useSeenFailures()
+  const runningJob = jobs.data?.some((j) => j.status === 'running' || j.status === 'queued' || j.status === 'cancelling')
+  const unseenFailure = jobs.data?.some((j) => j.status === 'failed' && !seen.includes(j.id))
+  const runsDot: Dot | null = unseenFailure ? { tone: 'error', label: 'A run failed: open it in Runs' } : runningJob ? { tone: 'progress', label: 'A job is running' } : null
   const items: NavItem[] = [
     { to: '/', label: 'Skills', icon: AIVideoGen, testId: 'nav-skills', end: true },
     { to: '/lessons', label: 'Lessons', icon: OrgUniversity, testId: 'nav-lessons' },
-    { to: '/runs', label: 'Runs', icon: ClockCounterClockwise, testId: 'nav-runs' },
+    { to: '/runs', label: 'Runs', icon: ClockCounterClockwise, testId: 'nav-runs', dot: runsDot },
     {
       to: '/box',
       label: 'Box',
