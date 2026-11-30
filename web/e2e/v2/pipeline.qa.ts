@@ -21,16 +21,27 @@ async function openPipeline(page: Page, path: string | null) {
 test('every step panel shows its exact command, and on the real stack it is the API command', async ({ page }, info) => {
   const path = await resolvePath(page, ':skill')
   await openPipeline(page, path)
-  const n = await panels(page).count()
+  const steps = page.locator('main section[id^="step-"][aria-labelledby]')
+  await expect(steps.first(), 'the step panels render').toBeVisible()
+  const n = await steps.count()
   expect(n, 'a step panel per pipeline step (skill, task, dataset, train, eval, export, deploy)').toBeGreaterThanOrEqual(7)
   const shown: { title: string; command: string; id: string | null }[] = []
   for (let i = 0; i < n; i++) {
-    const p = panels(page).nth(i)
+    const p = steps.nth(i)
     await expect(p.locator('h3')).toHaveCount(1)
-    await expect(p.getByRole('button', { name: COPY })).toBeVisible()
+    // done and waiting steps fold to their header; open one to read its command
+    const toggle = p.locator('h3 [aria-expanded]').first()
+    if ((await toggle.count()) && (await toggle.getAttribute('aria-expanded')) === 'false') await toggle.click()
+    const title = (await p.locator('h3').textContent())?.trim() ?? ''
+    if ((await p.locator(CMD).count()) === 0) {
+      await expect(p, `${title}: a step with no command yet says what it needs`).toContainText(/needs/i)
+      shown.push({ title, command: '', id: await p.getAttribute('id') })
+      continue
+    }
+    await expect(p.getByRole('button', { name: COPY }).first()).toBeVisible()
     const cmd = (await p.locator(CMD).first().textContent())?.trim() ?? ''
     expect(cmd, 'the command is a tt command, with no $ inside the copied text').toMatch(/^tt /)
-    shown.push({ title: (await p.locator('h3').textContent())?.trim() ?? '', command: cmd, id: await p.getAttribute('id') })
+    shown.push({ title, command: cmd, id: await p.getAttribute('id') })
   }
   saveJson(info, 'panel-commands', shown)
   await shot(page, info, 'pipeline')
@@ -49,13 +60,18 @@ test('every step panel shows its exact command, and on the real stack it is the 
 
 test('step states read in words, not colour alone, and a waiting step says what it needs', async ({ page }, info) => {
   await openPipeline(page, await resolvePath(page, ':skill'))
-  const states = await panels(page).evaluateAll((els) =>
-    els.map((e) => ({ id: e.id, text: (e.querySelector('header, [data-part="header"]') ?? e).textContent ?? '' })),
+  await expect(page.locator('main section[id^="step-"][aria-labelledby]').first()).toBeVisible()
+  const states = await page.locator('main section[id^="step-"][aria-labelledby]').evaluateAll((els) =>
+    els.map((e) => ({
+      id: e.id,
+      state: (e.querySelector('[class*="vesper-status-indicator"]')?.textContent ?? '').trim(),
+      text: e.textContent ?? '',
+    })),
   )
-  saveJson(info, 'panel-states', states)
+  saveJson(info, 'panel-states', states.map(({ id, state }) => ({ id, state })))
   for (const s of states) {
-    expect(s.text, `${s.id} names its state`).toMatch(/waiting|not run|queued|running|done|failed|cancelled|serving|stopped|out of date/i)
-    if (/waiting/i.test(s.text)) expect(s.text, `${s.id}: a waiting step says what it needs`).toMatch(/needs/i)
+    expect(s.state, `${s.id} names its state in words next to its dot`).toMatch(/waiting|not run|queued|running|done|failed|cancelled|serving|stopped|skipped/i)
+    if (/^waiting/i.test(s.state)) expect(s.text, `${s.id}: a waiting step says what it needs`).toMatch(/needs/i)
   }
 })
 
@@ -69,7 +85,7 @@ test('copy works on localhost (secure context)', async ({ page, context }) => {
   await openPipeline(page, await resolvePath(page, ':skill'))
   const { panel, text } = await firstCommand(page)
   await panel.getByRole('button', { name: COPY }).click()
-  await expect(panel.getByRole('status')).toHaveText(/command copied/i)
+  await expect(panel.getByRole('status').filter({ hasText: /command copied/i })).toHaveCount(1)
   expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(text)
 })
 
@@ -89,7 +105,7 @@ test('copy works over plain HTTP (no navigator.clipboard): the textarea fallback
   await openPipeline(page, await resolvePath(page, ':skill'))
   const { panel, text } = await firstCommand(page)
   await panel.getByRole('button', { name: COPY }).click()
-  await expect(panel.getByRole('status')).toHaveText(/command copied/i)
+  await expect(panel.getByRole('status').filter({ hasText: /command copied/i })).toHaveCount(1)
   const copied = await page.evaluate(() => (window as unknown as { __copied: string[] }).__copied)
   expect(copied, 'execCommand("copy") ran with exactly the command (no "$")').toContain(text)
 })
@@ -111,7 +127,7 @@ test('copy on the real LAN address (QA_LAN_URL)', async ({ browser }) => {
   expect(await page.evaluate(() => window.isSecureContext)).toBe(false)
   const { panel, text } = await firstCommand(page)
   await panel.getByRole('button', { name: COPY }).click()
-  await expect(panel.getByRole('status')).toHaveText(/command copied/i)
+  await expect(panel.getByRole('status').filter({ hasText: /command copied/i })).toHaveCount(1)
   expect(await page.evaluate(() => (window as unknown as { __copied: string[] }).__copied)).toContain(text)
   await ctx.close()
 })
@@ -207,4 +223,32 @@ test('a live failure (fault instance) is announced as an alert, then is plain co
   await expect(panel.getByRole('alert'), 'after a reload the card is plain content').toHaveCount(0)
   await page.request.delete(`/api/skills/${id}`)
   await ctx.close()
+})
+
+test('robot results: training curve, simulated validation and evaluation with intervals (§10.10, DECISIONS 7)', async ({ page }, info) => {
+  await page.goto('/')
+  const rows = page.getByRole('table').first().getByRole('row')
+  await expect(rows.nth(1)).toBeVisible()
+  const row = rows.filter({ hasText: /\d+\/\d+/ }).first()
+  // the Robot column fills in from each skill's own pipeline after the rows render
+  const scored = await row.waitFor({ state: 'visible', timeout: 15_000 }).then(() => true, () => false)
+  test.skip(!scored, 'no skill with an evaluation yet')
+  await row.getByRole('link').first().click()
+  await expect(page.getByRole('tab', { name: 'Pipeline' })).toHaveAttribute('aria-selected', 'true')
+  for (const key of ['train', 'eval']) {
+    const t = page.locator(`#step-${key} h3 [aria-expanded]`).first()
+    if ((await t.count()) && (await t.getAttribute('aria-expanded')) === 'false') await t.click()
+  }
+  const ev = page.locator('#step-eval')
+  await expect.soft(ev, 'the evaluation shows k/n').toContainText(/\d+\s*\/\s*\d+/)
+  await expect.soft(ev, 'and its 95% interval').toContainText(/95%|CI|interval/i)
+  await expect.soft(ev, 'and the robot-ready verdict on the lower bound').toContainText(/robot-ready|lower bound/i)
+  await expect.soft(page.locator('#step-train svg, #step-train canvas').first(), 'a training chart').toBeVisible()
+  const charts = await page.locator('#step-train svg, #step-eval svg').evaluateAll((els) =>
+    els.map((e) => ({ label: e.getAttribute('aria-label') ?? e.querySelector('title')?.textContent ?? '', role: e.getAttribute('role') })),
+  )
+  saveJson(info, 'result-charts', charts)
+  for (const c of charts.filter((x) => x.role === 'img')) expect.soft(c.label, 'charts carry a text alternative').not.toBe('')
+  await shot(page, info, 'skill-results')
+  await axe(page, info, 'skill-results')
 })

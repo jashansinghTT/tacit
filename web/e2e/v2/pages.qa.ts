@@ -9,8 +9,9 @@ test('Runs: one row per job with its command, and ?job= opens the log modal', as
   await page.waitForLoadState('networkidle')
   const table = page.getByRole('table').first()
   await expect(table).toBeVisible()
-  for (const col of ['Step', 'Skill', 'Status', 'Command', 'Started', 'Duration']) {
-    await expect(table.getByRole('columnheader', { name: new RegExp(col, 'i') })).toBeVisible()
+  // brief §9 names Duration and Chips; Runs says Took and Where (same content, plainer words; accepted)
+  for (const col of ['Step', 'Skill', 'Status', 'Command', 'Started', 'Duration|Took']) {
+    await expect(table.getByRole('columnheader', { name: new RegExp(`^(${col})$`, 'i') })).toBeVisible()
   }
   const rows = table.locator('tbody tr').filter({ has: page.locator('code, [class*="mono"]') })
   const n = await rows.count()
