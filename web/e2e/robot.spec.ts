@@ -35,6 +35,10 @@ test('old Robot Lab links open the pipeline step that has their part', async ({ 
     await expect(page.getByTestId(`step-${step}-toggle`)).toHaveAttribute('aria-expanded', 'true')
     await expect(page.getByTestId(`step-${step}`)).toBeInViewport()
   }
+  // a hash change on the same page opens that step too
+  await page.goto(`/skills/${skillId}#step-dataset`)
+  await expect(page.getByTestId('step-dataset-toggle')).toHaveAttribute('aria-expanded', 'true')
+  await expect(page.getByTestId('step-dataset')).toBeInViewport()
 })
 
 test('the task step shows the robot program and the scene it becomes', async ({ page }) => {

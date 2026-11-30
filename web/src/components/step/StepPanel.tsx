@@ -143,6 +143,16 @@ export function StepPanel(props: StepPanelProps) {
   useEffect(() => {
     if (targeted) root.current?.scrollIntoView({ block: 'start' })
   }, [targeted])
+  // and so does a later hash change on the same page (a link to another step)
+  useEffect(() => {
+    const onHash = () => {
+      if (window.location.hash !== `#step-${stepKey}`) return
+      setExpanded(true)
+      root.current?.scrollIntoView({ block: 'start' })
+    }
+    window.addEventListener('hashchange', onHash)
+    return () => window.removeEventListener('hashchange', onHash)
+  }, [stepKey])
   const [showLog, setShowLog] = useState(false)
   const [announce, setAnnounce] = useState('')
   const prevStatus = useRef(status)
