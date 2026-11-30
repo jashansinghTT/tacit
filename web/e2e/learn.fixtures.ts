@@ -5,7 +5,8 @@ import { fileURLToPath } from 'node:url'
 export const WEB_DIR = fileURLToPath(new URL('..', import.meta.url))
 export const MEDIA_DIR = fileURLToPath(new URL('../test-results/learn-media', import.meta.url))
 export const FIXTURE_FILE = `${MEDIA_DIR}/fixture.json`
-export const EVIDENCE_DIR = fileURLToPath(new URL('../../.orchestration/evidence/web-learn', import.meta.url))
+/** Screenshots of a run; set LEARN_EVIDENCE to keep them somewhere else. */
+export const EVIDENCE_DIR = process.env.LEARN_EVIDENCE ?? fileURLToPath(new URL('../test-results/learn-evidence', import.meta.url))
 
 export interface LearnFixture {
   skillId: string
