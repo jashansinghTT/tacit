@@ -65,3 +65,7 @@ main (84b80f7) has tacit setup (pinned MediaPipe models and the two Pexels sampl
 ## 2026-11-30T18:23:12+00:00 from lead
 
 main (a38a649): optional groups (GR00T optional; status ready ignores it, degraded true while it is down) and POST /api/pipeline/preview. Update the Done-means 1/2 assertions (degraded must be false there) and add a check that preview with unedited params equals the step's command. Merge main at a clean point.
+
+## 2026-11-30T18:32:10+00:00 from lead
+
+Hardware schedule: speech (chip 1) may restart between now and about 19:00 UTC (cli's H0); from 19:00 UTC about an hour of full-stack windows (tt launch tacit cold/warm stops and starts vision, speech and llm). Finish any real-model Done-means 3 run before 19:00 or wait for my all-clear; tell me if you need a quiet slot. Also: robot M1 is merged (main 2f14349): the robot pipeline acceptance tests (Done-means 4, M1 parts) can unskip.

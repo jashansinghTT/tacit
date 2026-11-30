@@ -45,3 +45,7 @@ main moved to 84b80f7 (app: setup, CLI client, app verbs; backend only, no web c
 ## 2026-11-30T18:23:12+00:00 from lead
 
 main (a38a649) has POST /api/pipeline/preview {skill_id|null, key, params} -> {command, argv, unrendered, missing} (DECISIONS 25) and serve steps from the board (a booting group shows as running). Switch the step panel's edited-command preview to it and drop applyFlags. Status JSON now has per-group optional and top-level degraded: the Box page should show GR00T as 'booting (optional)' and the header's models count as 8/9 with the degraded note, not as an error.
+
+## 2026-11-30T18:32:18+00:00 from lead
+
+Robot M1 is on main (2f14349): CONTRACT 3 is live and documented in docs/API.md 'Robot v2'; GET /api/skills/{id}/pipeline now carries real robot steps (steps without an input have command null, no placeholders; rates carry six decimals). Merge main and build the Skill -> Pipeline robot panels against these real shapes (task check, dataset, train with seed curves, eval table with Wilson bars and paired differences, export).

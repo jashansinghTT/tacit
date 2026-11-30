@@ -1,28 +1,27 @@
 # Status: app
 State: running
-Updated: 2026-11-30T18:23:23+00:00
+Updated: 2026-11-30T18:32:22+00:00
 
 ## Works
-- Merged into main: slices 1-5 (84b80f7). Release v2.0.0b1 = 04c9a97 (predates the ui merge; remake pending).
-- **Ready to merge: v2/app at 4e4cea6** (3 commits on 84b80f7): optional groups (DECISIONS 22) with regenerated
-  contract files + status_degraded.json; /api/pipeline serve steps from the cached board; POST /api/pipeline/preview
-  (DECISIONS 25) via commands.GRAMMAR. See handoff.md.
-- Real box on :18711: tacit up on the default recipe finishes with GR00T booting (optional), status ready+degraded,
-  serve steps from the board, preview renders, down stops only the app (evidence/app/optional-groups.md).
-- Tests: backend 125, contract 37, sim 37 + 2 skipped.
+- Merged into main: slices 1-5, optional groups and preview (a38a649).
+- Release v2.0.0b1 = fc51e7e46455d2478960f189da12fbbaeae05bfb (on a38a649; sent to the lead).
+- **Ready to merge: v2/app at da8c2a6** (3 commits on a38a649): GRAMMAR-vs-CLI contract test (robot verbs strict
+  xfail until cli/robot.py lands); slice 6: expert/trainee names, consent {motion_data, video, by, at} + v1 keys,
+  require_consent → 409, skill ingest --expert/--consent, skill consent; /api/box host_load, devices (sysfs), served_by,
+  serve_command. See handoff.md.
+- Tests: backend 133, contract 40 + 6 xfailed, sim 37 + 2 skipped. Live: evidence/app/slice6-box-people.md.
 
 ## Next
-- After this merge: deploy/release.sh --force, send the sha.
-- Slice 6: expert/consent on skills (PATCH), export gate 409, lesson trainee, /api/box devices + host_load +
-  served_by/serve_command. Slice 7: degraded mode fast. `tacit run` once robot's API is on main.
+- Slice 7 (degraded mode fast), `tacit run` once robot's API is on main, docs quick start (slice 9), release after merges.
 
 ## Blockers
 None.
 
 ## For the lead
-- Merge 4e4cea6, then I remake the release (held back so it carries optional GR00T).
-- status_down.json reads degraded: true (gr00t absent) per the contract's literal rule; say if you want degraded only
-  when the required groups are ready.
+- A tt-smi I started (pid 2680859, from one `tt device status --json` call) is stuck in D state holding
+  /dev/tenstorrent/0-2, SIGKILL pending since 18:26Z (like the stray tt-flash). Chip 3's owner should know before
+  restarting GR00T. The app never calls `tt device status` (devices from sysfs only).
+- CONTRACT 2b wording: `expert` stays an object {id, name, title} (both UIs read expert.name); PATCH takes a name string.
 
 ## Needs the user
 - Pushing the v2.0.0b1 tag (later, when the release is final).

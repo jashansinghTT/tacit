@@ -2,9 +2,9 @@
 
 ## v2 (in progress)
 
-Updated: 2026-11-30 18:24 UTC by the lead (tacit-v2-lead)
+Updated: 2026-11-30 18:32 UTC by the lead (tacit-v2-lead)
 
-**State: Phase 2 under way: app slices 1-5 and the ui shell merged; eight models serve through tt; GR00T hangs at boot (being investigated).** The plan is
+**State: Phase 2 under way: app slices 1-5, the ui shell and robot M1 merged; eight models serve through tt; GR00T down (hangs at boot).** The plan is
 `.orchestration/v2/PLAN.md` (Tacit on tt-cli: `tt launch tacit`, `tt tacit …`, a simple Vesper UI, a
 realistic robot pipeline). Decisions with reasons: `.orchestration/v2/DECISIONS.md` (25). Interfaces:
 `.orchestration/v2/CONTRACT.md`.
@@ -38,6 +38,13 @@ realistic robot pipeline). Decisions with reasons: `.orchestration/v2/DECISIONS.
   show|process|verify`, `jobs`, `logs --follow`, `cancel`, `audit`, `lesson`, `open`. On the real models
   `tacit skill ingest` of a 38 s clip gave a ready skill in 2 min 43 s, followed live. Evidence:
   `.orchestration/v2/evidence/app/slice4-setup.md`, `slice5-verbs.md`.
+- **Robot Lab with honest numbers** (robot M1, f7fd487): task specs with seeded train/val/test splits, the
+  realistic preset end to end on the CPU (1,000 demonstrations, 20k steps x 3 seeds, validation on held-out
+  episodes): sort2 in 7.6 min, test-id 100/100 (Wilson 95% 96.3-100); kit3 in 10.5 min, 98/100 (93.0-99.4),
+  paired against the scripted expert (-1 point, -5.8 to +3.2, McNemar p 1.0). LeRobot v3.0 and v2.1 datasets
+  that LeRobot 0.7 itself loads; the whole pipeline runs through `tacit` verbs as jobs, including a deploy
+  with parity 7.2e-7 and a soak. Upper bound for now: privileged observations, no physics variation; M2
+  adds noise, variation and the held-out split. Evidence: `.orchestration/v2/evidence/robot/m1.md`.
 - **A stuck GR00T no longer keeps the app down** (a38a649, DECISIONS 22): GR00T is optional in the default recipe;
   `tacit up` on the real box reuses vision, speech and llm, starts the app and reports GR00T as booting;
   `tacit status` says `degraded` (8 of 9 models). Edited pipeline steps preview their command through the
@@ -58,20 +65,19 @@ realistic robot pipeline). Decisions with reasons: `.orchestration/v2/DECISIONS.
   narration on chip 1), clean job log, the skill's pipeline step shows `tt tacit skill process …`.
   Evidence: `.orchestration/v2/evidence/app/real-stack-check.md`. Content quality still to be judged by
   `qa` on the real samples.
-- Tests on `main`: contract 37, backend 125 passed, sim 37 passed (2 skipped); web typecheck, lint, unit 34,
+- Tests on `main`: contract 37, backend 155 passed, sim 106 passed (6 skipped: optional extras and GR00T
+  live; 120 in the robot worktree with them); web typecheck, lint, unit 34,
   build clean.
   Independent regression by `qa` on 32dd9a1: backend, sim, web typecheck/lint/build, mock e2e 27 and the
   v2 API acceptance suite (13 passed, 50 waiting on features, 0 failed); `.orchestration/v2/evidence/qa/RESULTS.md`.
 
 ### In progress (on branches, not merged)
-- `cli`: GR00T hangs at the same point on both boots (inside `from_pretrained`, after the vision tower
-  converts); the restart reset only chip 3 and let the stray `tt-flash` exit. Lead: the installed bundle
-  (revision b721b26, image built 2 weeks ago) is newer than the one v1 ran; `cli` tries the v1-era revision
-  once, else chip 3 stays free (GR00T is optional, DECISIONS 22). PRs A, B and C committed (PR C 2055 tests,
-  PR B 2084); integration branch built and pinned to the Tacit release.
-- `robot`: M1 nearly complete on its branch: statistics, TaskSpec v1 with splits, parallel evaluation,
-  step-based trainer with episode-level validation, LeRobot v3/v2.1 writers with a validator, `tacit-sim`,
-  the robot v2 API on the app's job system, and the robot verbs in `tacit`.
+- `cli`: GR00T hung at the same point on both boots and was stopped at 18:28; chip 3 is free (one try on the
+  v1-era bundle revision if one exists). PRs A, B and C committed with PR.md each (A 2031, B 2086, C 2055 tests
+  pass; 2 accepted environment failures each, the firmware test deselected). Integration build next, then H0
+  (speech restart, chip 1 lent now) and H5-H17 in a full-stack window from 19:00 UTC.
+- `robot`: M2 (noisy observations by default, physics variation and the held-out split, MCAP and ONNX in the
+  export job, DAgger, SIM_CARD.md, a 30-minute soak).
 - `ui`: fixes from qa's shell review (390 px title, light drawer, About wrap, mock health), then the data
   layer and the Box page.
 - `qa`: API/CLI and browser acceptance suites for "Done means" (skip what has not landed), design
@@ -81,10 +87,10 @@ realistic robot pipeline). Decisions with reasons: `.orchestration/v2/DECISIONS.
 - tmux session `tacit-v2`: `super` (supervisor), workers `cli`, `app`, `robot`, `ui`, `qa` (5 of 5);
   `ui2`: its trigger (the ui shell) is merged and its worktree is ready; it starts when the first of the five
   worker slots frees (cap of 5).
-- Chips 0-2: owned by the lead (handed over by cli at 17:39), serving vision :21000-21003 (status :21004),
-  speech :21010-21012 (status :21013), llm :21020; chip 3: cli, GR00T :21030 not answering (second boot hangs like the first). Containers
-  `tt-model-<bundle>-<profile>`; everyone else calls them read-only.
-- Disk: 117 GB free on `/` (floor 60 GB), down from 286 GB at 16:51 (bundle pulls, the vision build;
+- Chips: 0 (vision :21000-21003, status :21004) and 2 (llm :21020) owned by the lead; 1 (speech :21010-21012,
+  status :21013) lent to `cli` for H0; 3 free (GR00T stopped). Full-stack window for `cli`'s H5-H17 from
+  19:00 UTC. Everyone else calls the models read-only.
+- Disk: 113 GB free on `/` (floor 60 GB), down from 286 GB at 16:51 (bundle pulls, the vision build;
   the box is shared, other users' images and build cache are not ours to prune).
 
 ### Needs you
@@ -101,9 +107,10 @@ realistic robot pipeline). Decisions with reasons: `.orchestration/v2/DECISIONS.
 - The standing list (pushes, PRs, publishing, upstream merges) is in PLAN.md "Needs the user".
 
 ### Next
-`cli` re-serves GR00T and reports, then H0 (speech restart for PR C) in a window the lead lends, then PR B and
-the integration build; `app` optional groups, the preview endpoint, then setup and the app verbs; `robot`
-hands in M1; `ui` shell fixes, data layer, Box; `ui2` when a slot frees; `qa` regresses each merge.
+`cli` H0 now, then the integration build and H5-H17 from 19:00 UTC (Done means 1); `app` slice 6 (consent,
+expert, box telemetry) and `tacit run`; `robot` M2; `ui` the data layer, Box and Skill -> Pipeline on the real
+robot API; `qa` Done-means 3 on the real models before 19:00 and the robot acceptance tests; `ui2` when a
+worker slot frees.
 
 Watch: `tmux attach -t tacit-v2`, `deploy/team/v2/board.sh`, `python3 deploy/team/v2/peek.py <card> 20`.
 

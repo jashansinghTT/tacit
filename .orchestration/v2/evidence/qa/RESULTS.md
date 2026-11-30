@@ -55,3 +55,16 @@ Read-only look at the stack (17:29Z, `tt model ps --json`): llm healthy; vision,
 | web-build | pass | exit 0 | 7 s | `regress/20261130T175612Z/web-build.log` |
 | web-mock-e2e | pass | 25 passed | 182 s | `regress/20261130T175612Z/web-mock-e2e.log` |
 | web-v2-qa-mock | **FAIL** | 73 failed,12 skipped 7 passed | 935 s | `regress/20261130T175612Z/web-v2-qa-mock.log` |
+
+## Regression 20261130T181656Z · v2/qa@cf7f12a
+
+| Suite | Result | Counts | Time | Log |
+|---|---|---|---|---|
+| backend | pass | 104 passed,1 skipped | 41 s | `regress/20261130T181656Z/backend.log` |
+| sim | pass | 37 passed,2 skipped | 14 s | `regress/20261130T181656Z/sim.log` |
+| e2e-v2-self | pass | 11 passed | 0 s | `regress/20261130T181656Z/e2e-v2-self.log` |
+| web-typecheck | pass | exit 0 | 6 s | `regress/20261130T181656Z/web-typecheck.log` |
+| web-lint | pass | exit 0 | 4 s | `regress/20261130T181656Z/web-lint.log` |
+| web-build | pass | exit 0 | 6 s | `regress/20261130T181656Z/web-build.log` |
+| web-mock-e2e | pass | 39 passed | 170 s | `regress/20261130T181656Z/web-mock-e2e.log` |
+| web-v2-qa-mock | **FAIL** | 32 failed,12 skipped 48 passed | 205 s | `regress/20261130T181656Z/web-v2-qa-mock.log` |

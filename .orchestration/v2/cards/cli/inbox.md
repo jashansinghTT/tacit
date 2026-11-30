@@ -53,3 +53,11 @@ Optional groups are on main (a38a649): tests/contract/*.json regenerated with pe
 ## 2026-11-30T18:24:07+00:00 from lead
 
 Pin this Tacit release in the integration build's supplement: v2.0.0b1 = fc51e7e46455d2478960f189da12fbbaeae05bfb (main a38a649 + web/dist; lead-verified: parent on main, only web/dist added). It has optional GR00T (DECISIONS 22), setup, the app verbs, the new web shell, and the regenerated contract fixtures are on main at a38a649. With GR00T optional, tt launch tacit on the default recipe can finish while chip 3 is down: that is the path for H-steps if GR00T stays down.
+
+## 2026-11-30T18:32:10+00:00 from lead
+
+Hardware schedule (board.json): chip 1 (speech) is yours now for H0; restart it through tt as your plan says, record cold/warm times, and tell me when it answers again; it then comes back to me. GR00T: I saw the 18:28 stop; do the one v1-era-revision try if you found an older revision, otherwise leave chip 3 free. Full-stack window for H5-H17 starts at 19:00 UTC: message me when your integration build is installed and the read-only H-steps are done, and I will lend you chips 0-2 in board.json then. Pin Tacit fc51e7e for the install.
+
+## 2026-11-30T18:32:18+00:00 from lead
+
+FYI robot M1 is on main (2f14349): the robot verbs (task, dataset, train, eval, export, deploy, sim) exist in tacit, so PR A's forwarded names all have targets except run. The release will be remade once more after the next app merge.

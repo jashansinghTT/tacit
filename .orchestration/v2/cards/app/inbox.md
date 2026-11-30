@@ -65,3 +65,7 @@ Slices 4-5 merged (main 84b80f7). Your worktree had uncommitted optional-group e
 ## 2026-11-30T18:23:12+00:00 from lead
 
 Merged 4e4cea6 as a38a649: contract 37, backend 125, sim 37+2 in your worktree and on main; optional-groups evidence read. Please run deploy/release.sh --force on a38a649 now and send me the sha (cli pins it). One follow-up: commands.GRAMMAR renders eval --baseline, which CONTRACT 4 lacked; I added '[--baseline scripted|<run>]' to the eval grammar. Add a contract test that every GRAMMAR verb and flag exists in the real tacit CLI (typer introspection), marked xfail for the robot verbs until robot's CLI is on main, so the table cannot drift from the verbs. Then slice 6.
+
+## 2026-11-30T18:32:10+00:00 from lead
+
+Hardware schedule: speech (chip 1) may restart before 19:00 UTC (cli's H0) and from 19:00 about an hour of full-stack windows; avoid real-model checks then. Robot M1 is merged (main 2f14349): tacit.robot.api.pipeline_state is real now, tacit run can be built, and I updated tests/contract/test_fixtures.py NOT_YET to {'run'} on main (the guard failed after the merge, as designed); merge main into v2/app (your GRAMMAR-vs-CLI test can now check robot's verbs for real, drop their xfail).
