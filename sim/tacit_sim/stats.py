@@ -138,9 +138,10 @@ def sample_size(p: float, half_width: float, z: float = Z95) -> int:
 
 
 def rate(k: int, n: int) -> dict:
-    """The API's Rate: {k, n, rate, ci: [lo, hi]} with a Wilson 95% interval."""
+    """The API's Rate: {k, n, rate, ci: [lo, hi]} with a Wilson 95% interval. Six decimals, so a display
+    that rounds to 0.1 percentage points rounds once (99.447% must not become 99.45%, then 99.5%)."""
     lo, hi = wilson(k, n)
-    return {"k": int(k), "n": int(n), "rate": round(k / n, 4) if n else 0.0, "ci": [round(lo, 4), round(hi, 4)]}
+    return {"k": int(k), "n": int(n), "rate": round(k / n, 6) if n else 0.0, "ci": [round(lo, 6), round(hi, 6)]}
 
 
 def fmt_rate(r: dict) -> str:

@@ -173,7 +173,7 @@ def _summarise(spec, target, baseline, splits, rows, n_tasks) -> dict:
         if base:
             entry["baseline"] = stats.rate(sum(r["success"] for r in base), len(base))
             p = stats.paired_diff([r["success"] for r in tgt], [r["success"] for r in base])
-            entry["paired"] = {"diff": round(p["diff"], 4), "ci": [round(v, 4) for v in p["ci"]],
+            entry["paired"] = {"diff": round(p["diff"], 6), "ci": [round(v, 6) for v in p["ci"]],
                                "mcnemar_p": round(p["mcnemar_p"], 6), "table": p["table"]}
         else:
             entry["baseline"] = None
