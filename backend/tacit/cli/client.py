@@ -69,9 +69,10 @@ def call(method: str, path: str, *, timeout: float = 30.0, ok: tuple[int, ...] =
             e = {"message": r.text[:300]}
     msg = e.get("message") or f"HTTP {r.status_code}"
     detail = e.get("detail") if isinstance(e.get("detail"), dict) else {}
+    nxt = [detail["next_step"]] if detail.get("next_step") else []   # any error that says what to do next shows it
     if r.status_code == 501 or e.get("code") == "unsupported":
-        raise Failure(f"Not supported: {msg}", actions=[detail["next_step"]] if detail.get("next_step") else [], code=7)
-    raise Failure(msg, detail=f"{method} {path} → {r.status_code} {e.get('code', '')}".strip())
+        raise Failure(f"Not supported: {msg}", actions=nxt, code=7)
+    raise Failure(msg, detail=f"{method} {path} → {r.status_code} {e.get('code', '')}".strip(), actions=nxt)
 
 
 def job_failure(snap: dict) -> Failure:

@@ -93,6 +93,21 @@ def _missing_file(exc: BaseException, job: Any) -> dict | None:
     return None
 
 
+def _consent_required(exc: BaseException, job: Any) -> dict:
+    """An export refused at its start (the consent gate, DECISIONS 30): only exports check consent, so nothing left."""
+    sid = getattr(exc, "skill_id", "?")
+    return {"cause": "The expert has not given consent to export their motion data",
+            "detail": f"Skill {sid}: consent.motion_data is off. Exports of the skill, its datasets and its policies need it.",
+            "consequence": "Nothing was exported.",
+            "actions": [action("Record the expert's consent", "command", commands.render("skill consent", sid)["command"]),
+                        action("Or through the API", "command", consent_fix(sid))]}
+
+
+def consent_fix(skill_id: str) -> str:
+    """The API call that records the expert's consent (the 409 `consent_required` and the failure card say it)."""
+    return f'PATCH /api/skills/{skill_id} {{"consent": {{"motion_data": true}}}}'
+
+
 def _injected(exc: BaseException, job: Any) -> dict:
     return {"cause": "injected fault (TACIT_FAULT)", "detail": str(exc),
             "actions": [action("Restart the app without TACIT_FAULT", "command", "unset TACIT_FAULT")]}
@@ -102,8 +117,9 @@ def classify(exc: BaseException, job: Any = None, log_path: str | None = None, *
              traceback_path: str | None = None) -> dict:
     """The failure card for `exc`, raised while `job` ran (its error is line `log_line` of the job's log)."""
     from .models.base import ModelUnavailable
+    from .people import ConsentRequired
     found: dict | None = None
-    builtin = [(ModelUnavailable, _model_unavailable), (FileNotFoundError, _missing_file)]
+    builtin = [(ModelUnavailable, _model_unavailable), (FileNotFoundError, _missing_file), (ConsentRequired, _consent_required)]
     if type(exc).__name__ == "InjectedFault":
         builtin.insert(0, (type(exc), _injected))
     for exc_type, fn in _CLASSIFIERS + builtin:

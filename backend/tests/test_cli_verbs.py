@@ -114,3 +114,21 @@ def test_lessons_audits_and_open(cli):
 def test_an_unknown_job_is_a_card_not_a_traceback(cli):
     res = cli("logs", "job_nope0000")
     assert res.exit_code == 1 and "no job job_nope0000" in res.stderr and "Traceback" not in res.stderr
+
+
+def test_any_api_error_with_a_next_step_shows_it(monkeypatch):
+    """robot: `skill_not_ready` and `consent_required` carry `detail.next_step`; only `unsupported` showed it."""
+    import httpx
+
+    from tacit.cli.ui import Failure
+
+    class Session:
+        def request(self, method, path, **kw):
+            return httpx.Response(409, json={"error": {"code": "skill_not_ready", "message": "skill sk_1 is not processed yet",
+                                                       "detail": {"next_step": "tt tacit skill process sk_1"}}})
+
+    monkeypatch.setattr(client, "SESSION", Session())
+    with pytest.raises(Failure) as e:
+        client.call("POST", "/api/v2/robot/sk_1/task/check")
+    assert e.value.cause == "skill sk_1 is not processed yet" and e.value.actions == ["tt tacit skill process sk_1"]
+    assert e.value.code == 1
