@@ -4,9 +4,12 @@ import { Select } from '@tenstorrent/vesper/select'
 import { StatusIndicator, type StatusIndicatorState } from '@tenstorrent/vesper/status-indicator'
 import { TabPanel, TabsList, TabsRoot, TabTrigger } from '@tenstorrent/vesper/tabs'
 import { ThemeSwitcher } from '@tenstorrent/vesper/theme-switcher'
+import { TextButton } from '@tenstorrent/vesper/text-button'
 import { Typography } from '@tenstorrent/vesper/typography'
 import type { ReactNode } from 'react'
-import { useHealth } from '@/lib/api/queries'
+import { useHealth, useSamples } from '@/lib/api/queries'
+import { creditOf } from '@/lib/credits'
+import { SampleCreditLine } from '@/components/media/Credit'
 import { groupName, groupState, GROUP_STATE_LABEL, serveFor, useBoxStatus, type GroupState } from '@/lib/box'
 import { CONSENT_TEXT } from '@/lib/consent'
 import { TUTOR_LANGS } from '@/lib/langs'
@@ -187,10 +190,33 @@ function AboutTab() {
         Chips are numbered from 0, as in <Code className="whitespace-nowrap">tt device status</Code>: chip N is device #N there and{' '}
         <Code className="whitespace-nowrap">--device-id N</Code> in every command Tacit shows.
       </Copy>
-      <Copy>
-        Model licences: HaMeR (with MANO) and VGGT are for non-commercial use only; S2 Pro is under its research licence. Sample footage is credited where it plays.
-      </Copy>
+      <Copy>Model licences: HaMeR (with MANO) and VGGT are for non-commercial use only; S2 Pro is under its research licence.</Copy>
+      <SampleCredits />
+      <TextButton as="a" href="/notices.txt" target="_blank" rel="noopener noreferrer" size="sm" variant="accent" className="self-start" data-testid="settings-notices">
+        Third-party notices<span className="sr-only"> (opens in a new tab)</span>
+      </TextButton>
     </div>
+  )
+}
+
+/** The sample clips on this box and their credits, from the backend, worded as New skill shows them. */
+function SampleCredits() {
+  const samples = useSamples()
+  const list = (samples.data ?? []).filter((s) => creditOf(s))
+  if (!list.length) return null
+  return (
+    <Section title="Sample footage">
+      <ul className="flex flex-col gap-vesper-2" data-testid="settings-sample-credits">
+        {list.map((s) => (
+          <li key={s.id} className="flex flex-col">
+            <Typography as="span" variant="copy-sm" className="text-vesper-text-secondary">
+              {s.title}
+            </Typography>
+            <SampleCreditLine sample={s} />
+          </li>
+        ))}
+      </ul>
+    </Section>
   )
 }
 
@@ -199,7 +225,7 @@ export function SettingsModal({ open, tab, onTabChange, onOpenChange }: { open: 
   return (
     <Modal open={open} onOpenChange={onOpenChange} title="Settings" description="Changes apply at once." width={640} closeOnClickOutside data-testid="settings-modal">
       {/* One height for every tab, so the dialog does not jump when the tab changes. */}
-      <TabsRoot value={tab} onValueChange={(v) => onTabChange(v as SettingsTab)} className="flex min-h-[30rem] flex-col gap-vesper-6">
+      <TabsRoot value={tab} onValueChange={(v) => onTabChange(v as SettingsTab)} className="flex min-h-[33rem] flex-col gap-vesper-6">
         <TabsList aria-label="Settings sections">
           <TabTrigger value="general" data-testid="settings-tab-general">
             General

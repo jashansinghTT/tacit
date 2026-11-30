@@ -1,4 +1,4 @@
-import { rmSync } from 'node:fs'
+import { readFileSync, rmSync } from 'node:fs'
 import { fileURLToPath, URL } from 'node:url'
 import { defineConfig, type Plugin } from 'vite'
 import react from '@vitejs/plugin-react'
@@ -22,8 +22,25 @@ function stripMockMedia(): Plugin {
   }
 }
 
+/** The third-party notices ship with the app as /notices.txt, linked from Settings → About. */
+function notices(): Plugin {
+  const file = fileURLToPath(new URL('./THIRD_PARTY_NOTICES.md', import.meta.url))
+  return {
+    name: 'tacit-notices',
+    configureServer(server) {
+      server.middlewares.use('/notices.txt', (_req, res) => {
+        res.setHeader('Content-Type', 'text/plain; charset=utf-8')
+        res.end(readFileSync(file, 'utf8'))
+      })
+    },
+    generateBundle() {
+      this.emitFile({ type: 'asset', fileName: 'notices.txt', source: readFileSync(file, 'utf8') })
+    },
+  }
+}
+
 export default defineConfig({
-  plugins: [react(), tailwindcss(), stripMockMedia()],
+  plugins: [react(), tailwindcss(), stripMockMedia(), notices()],
   resolve: {
     alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) },
   },
