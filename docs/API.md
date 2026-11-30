@@ -332,6 +332,8 @@ Commands come from one renderer, `tacit.commands` (CONTRACT 2c): `render(verb, *
   [--consent]`. A sample renders the path `tacit setup` stored it at, an upload the file's name; no file
   yet gives `missing: ["video"]`; `source: live` gives `command: null` and `note` ("live capture runs in the
   browser; the CLI ingests a recorded file"). 404 for an unknown sample.
+  Key `audit` with a skill (Skill → Audit) previews the check of a worker's run: `params {video, worker}` →
+  `tt tacit audit run <skill> <video> [--worker NAME]` (the file's name; no file yet gives `missing: ["video"]`).
   The robot steps come from the robot part (`tacit.robot.api.pipeline_state`). If it raises, the page
   still answers: every robot step is `failed` with the summary `Robot state unavailable: <error>`.
 
