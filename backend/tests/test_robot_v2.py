@@ -220,7 +220,6 @@ def test_cancel_stops_a_dataset_build(api):
     ("post", "/api/v2/robot/evals", {"skill_id": "{sk}", "target": "scripted", "splits": ["holdout"]}, 400),
     ("post", "/api/v2/robot/evals", {"skill_id": "{sk}", "target": "tr_nothere"}, 400),
     ("post", "/api/v2/robot/{sk}/datasets", {"cameras": ["exterior"]}, 501),
-    ("post", "/api/v2/robot/{sk}/datasets", {"source": "human"}, 501),
     ("post", "/api/v2/robot/{sk}/datasets", {"episodes": 1}, 400),
 ])
 def test_refusals_use_the_error_envelope(api, pipeline, method, path, body, status):
@@ -367,6 +366,70 @@ def test_watch_refuses_what_it_cannot_replay_faithfully(api, pipeline):
             assert api.put(f"/api/v2/robot/{sid}/task", json=spec).status_code == 200
     finally:
         (d / "task.json").write_text(kept)
+
+
+def _mimic_skill(program, n_steps: int = 3) -> str:
+    """A processed skill whose twin shows the expert doing the task `n_steps` times: reach, close, carry, release."""
+    import numpy as np
+
+    from tacit.storage import twin_path, write_json
+
+    sid = new_id("sk")
+    frames, steps = [], []
+    rest, release = np.array([0.0, 0.15, -0.3]), np.array([0.2, 0.02, -0.4])
+    for k in range(n_steps):
+        grasp = np.array([-0.2 + 0.05 * k, 0.0, -0.35])
+        for i in range(40):
+            tc = i / 10
+            if tc < 1.5:
+                w, ap = rest + (grasp - rest) * tc / 1.5, 0.06
+            elif tc < 1.8:
+                w, ap = grasp, 0.015
+            elif tc < 3.4:
+                a = (tc - 1.8) / 1.6
+                w, ap = grasp + (release - grasp) * a + [0, 0.12 * np.sin(np.pi * a), 0], 0.015
+            else:
+                w, ap = release + (rest - release) * (tc - 3.4) / 0.6, 0.06
+            lm = np.zeros((21, 3))
+            for j, z in zip((5, 9, 13, 17), (-0.03, -0.01, 0.01, 0.03)):
+                lm[j:j + 4] = [[0.09 + 0.025 * q, 0, z] for q in range(4)]
+            lm[4] = lm[8] + [0.0, 0.0, -ap]
+            frames.append({"t": round(k * 4 + tc, 2), "body": None, "gaze": None, "objects": [],
+                           "hands": {"left": None, "right": (lm + w).tolist()}})
+        steps.append({"index": k + 1, "title": "Put the part in the bin", "t_start": k * 4 + 1.5, "t_end": k * 4 + 3.5})
+    save_skill({"id": sid, "title": "Put the part in the bin", "status": "ready", "steps": steps,
+                "robot": {"program": program}, "consent": consent(True, by="the expert"),
+                "created_at": "2026-11-30T00:00:00Z"}, create=True)
+    write_json(twin_path(sid), {"fps": 10, "frames": frames, "camera": {"position": [0.0, 0.4, 1.0]}})
+    return sid
+
+
+@pytest.mark.parametrize("source", ["human", "mix"])
+def test_a_dataset_from_the_experts_own_motion(api, source):
+    """--source human: demonstrations generated from the expert's recorded reach and carry (research S2)."""
+    from tacit_sim import task as T
+
+    sid = _mimic_skill(PROGRAM[:2])
+    assert api.put(f"/api/v2/robot/{sid}/task", json=T.v1_spec(PROGRAM[:2], sid)).status_code == 200
+    r = api.post(f"/api/v2/robot/{sid}/datasets", json={"episodes": 4, "workers": 2, "source": source})
+    assert r.status_code == 200, r.text
+    j = _wait(api, r.json()["job_id"])
+    assert j["status"] == "done", j.get("error")
+    assert j["cli"] == f"tt tacit dataset build {sid} --episodes 4 --workers 2 --source {source}"
+    m = api.get(f"/api/v2/robot/datasets/{r.json()['dataset_id']}").json()
+    assert m["source"] == source and m["lerobot_validated"] and m["kept"] >= 2
+    assert "human" in m["by_source"] and (("scripted" in m["by_source"]) == (source == "mix"))
+    assert m["human"]["skill_id"] == sid and len(m["human"]["by_cycle"]) == 3
+
+
+def test_a_dataset_from_the_experts_motion_refuses_without_a_usable_demonstration(api):
+    no_twin = _skill()
+    r = api.post(f"/api/v2/robot/{no_twin}/datasets", json={"episodes": 4, "source": "human"})
+    assert r.status_code == 409 and r.json()["error"]["detail"]["next_step"] == f"tt tacit skill process {no_twin}"
+    mismatched = _mimic_skill(PROGRAM)                 # 3 steps, 2 pick-and-place tasks
+    r = api.post(f"/api/v2/robot/{mismatched}/datasets", json={"episodes": 4, "source": "human"})
+    assert r.status_code == 409 and "do not line up" in r.json()["error"]["message"]
+    assert r.json()["error"]["detail"]["next_step"] == f"tt tacit dataset build {mismatched} --source scripted"
 
 
 def test_queue_runs_cpu_jobs_one_at_a_time(api):
