@@ -17,4 +17,4 @@ if [ ! -d "$DIR/web/node_modules" ]; then
   (cd "$DIR/web" && npm ci --no-audit --no-fund >/dev/null)
 fi
 cd "$(dirname "$0")/../../../../web"
-QA_MOCK=1 QA_WEB_DIR="$DIR/web" QA_RUN_STAMP="review-$SHA" npx playwright test -c e2e/v2/qa.config.ts --reporter=list "$@"
+QA_MOCK=1 QA_WEB_DIR="$DIR/web" QA_RUN_STAMP="review-$SHA" npx playwright test -c e2e/v2/qa.config.ts "$@"

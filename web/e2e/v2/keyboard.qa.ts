@@ -6,6 +6,7 @@ import { expect, resolvePath, saveJson, test } from './lib'
  * visible focus indicator on every stop.
  */
 async function tabTo(page: Page, target: Locator, max = 60): Promise<string[]> {
+  await expect(target, 'the element this walk tabs to is on the page').toBeAttached()
   const path: string[] = []
   for (let i = 0; i < max; i++) {
     if (await target.evaluate((el) => el === document.activeElement).catch(() => false)) return path

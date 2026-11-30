@@ -166,6 +166,16 @@ export async function noHorizontalOverflow(page: Page, where: string) {
   expect(o.scroll, `horizontal page scroll on ${where} (${o.scroll} > ${o.client})`).toBeLessThanOrEqual(o.client + 1)
 }
 
+/** Every visible colour in a computed value with several layers (box-shadow lists, outlines). */
+export function parseColors(s: string): [number, number, number, number][] {
+  const out: [number, number, number, number][] = []
+  for (const m of s.matchAll(/rgba?\([^)]*\)|color\(srgb[^)]*\)/g)) {
+    const c = parseColor(m[0])
+    if (c && c[3] > 0) out.push(c)
+  }
+  return out
+}
+
 /** sRGB colour from a computed CSS colour string (rgb/rgba/color(srgb …)), or null. */
 export function parseColor(s: string): [number, number, number, number] | null {
   let m = s.match(/rgba?\(\s*([\d.]+)[ ,]+([\d.]+)[ ,]+([\d.]+)(?:\s*[,/]\s*([\d.]+%?))?\s*\)/)

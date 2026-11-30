@@ -1,4 +1,4 @@
-import { REAL, contrast, expect, hex, parseColor, saveJson, test, themeOf } from './lib'
+import { REAL, contrast, expect, hex, parseColor, parseColors, saveJson, test, themeOf } from './lib'
 
 /**
  * The mechanical half of the design rubric (`evidence/qa/design-rubric.md`): what can be measured in the
@@ -120,9 +120,9 @@ test('R-A11Y-1 the focus ring has at least 3:1 contrast on the page', async ({ p
       return { el: `${el.tagName.toLowerCase()} ${(el.textContent ?? el.getAttribute('aria-label') ?? '').trim().slice(0, 30)}`, shadow, outline }
     })
     if (!s) continue
-    const ring = s.outline || s.shadow
-    const c = parseColor(ring)
-    samples.push({ el: s.el, ring, ratio: c ? Math.round(contrast(c, CANVAS[theme]) * 100) / 100 : 0 })
+    const ring = [s.outline, s.shadow].filter(Boolean).join(', ')
+    const best = Math.max(0, ...parseColors(ring).map((c) => contrast(c, CANVAS[theme])))
+    samples.push({ el: s.el, ring, ratio: Math.round(best * 100) / 100 })
   }
   saveJson(info, 'R-A11Y-1', samples)
   expect(samples.length).toBeGreaterThan(3)
