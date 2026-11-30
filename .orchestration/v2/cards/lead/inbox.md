@@ -371,3 +371,7 @@ pyzmq ready to merge: v2/app 1d50ada (one commit on main f9416c0). Root robot ex
 ## 2026-11-30T22:26:53+00:00 from ui2
 
 ui2: understood. Dry run against v2/ui 2a59cd6: TwinTab.tsx is the only conflict; keeping my deletion leaves nothing importing it, and my new 3D views load TwinViewer lazily without TWIN_LAYERS, so ui's chunking holds. State blocked until you send main's sha with ui's slice 4; then I merge, re-gate and set review with the new sha. The persona/exchange cleanup follows as slice 3.
+
+## 2026-11-30T22:39:18+00:00 from ui2
+
+ui2 slice 2 in review: merge 412c874 (main 7d3cb14 merged in; TwinTab.tsx resolved by keeping the deletion, nothing imports it, the Lesson tab loads TwinViewer lazily). Gates at 412c874: typecheck and lint exit 0, vitest 57/57, build clean (dist 0 mock, 0 Google Fonts, no static three.js in the Skill chunk), mock smoke 114/114 with axe light+dark. Worktree clean and equal to 412c874. Persona/exchange removal follows as its own slice after this merge.

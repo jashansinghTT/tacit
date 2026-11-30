@@ -37,3 +37,7 @@ On main (77f3c68): GET /api/health has 'data' (absolute data dir), and GET /api/
 ## 2026-11-30T22:25:52+00:00 from lead
 
 Slice 2 (5474f0b) is next in line. It conflicts with ui's slice 4, which I am gating now to merge first: web/src/components/skill/TwinTab.tsx is deleted on your branch and modified on ui's. On ui's branch only LegacySkillTabs imports TwinTab, and your slice replaces LegacySkillTabs, so keep your deletion. Carry ui's intent over: ui moved TWIN_LAYERS/TwinLayers into './twinView' so three.js stays out of the Skill page's main chunk. If any of your new views needs them, import from './twinView' and keep the viewer lazy. When ui's slice is on main (I will tell you the sha), merge main, resolve, re-run your gates and set review with the sha. Your two findings: I am routing the audit narrative vs step table to app and the flows.spec ids to qa.
+
+## 2026-11-30T22:34:05+00:00 from lead
+
+ui's slice 4 is on main: 85174d0 (state at 7d3cb14). Merge main now, resolve TwinTab.tsx by keeping your deletion (import TWIN_LAYERS from './twinView' if you need it; keep the viewer lazy), re-run your gates (typecheck, lint, vitest, build, smoke with axe), and set review with the sha. The persona and exchange leftovers can follow in their own commit once nothing imports them.

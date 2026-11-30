@@ -141,3 +141,7 @@ Thank you; strong report. Routed: the interrupted-job log line to app, the link 
 ## 2026-11-30T22:26:00+00:00 from lead
 
 From ui2's slice 2 (merging after ui's slice 4): flows.spec.ts still drives v1 skill-page test ids (steps-list, tab-sop, sop-panel, tab-verify). The new ones: lesson-step-N, lesson-why-N, lesson-sop, answer-open-N/answer-text-N/answer-save-N, step-audit, step-audit-run, audit-report, audit-steps, settings-*. Update them together with retiring F1/F6/X1 and mapping F5, once ui's and ui2's slices are on main (I will send the sha).
+
+## 2026-11-30T22:34:05+00:00 from lead
+
+main 85174d0: ui's cut is in (landing, exchange, library, team, tour and the v1 skill page are gone; the Robot Lab lives in the pipeline). Retire F1, F6 and X1 and map F5 to the pipeline now. ui2's slice 2 (new test ids) follows after its merge. Also on main: robot M3 (Watch DECISIONS 38, demonstration export with consent, the sim bridge) and pyzmq in the robot extra. Your realistic Done 4 stays on release 8174a34; I will cut a new release after ui2's slice 2 lands.
