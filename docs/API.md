@@ -277,9 +277,11 @@ Commands come from one renderer, `tacit.commands` (CONTRACT 2c): `render(verb, *
 
 ### Pipeline steps
 - `GET /api/pipeline` → the box: `setup` (`tt tacit setup`), then one `serve` step per model group with
-  its `tt serve <bundle or manifest> --device-id N --port P [--profile p150] --detach` (also `group` and
-  `bundle`; `logs_command` is `tt model logs …`, `cancel_command` `tt model stop …`). A serve step is
-  `done` when every member answers, `running` when some do, `idle` when none.
+  its `tt serve <bundle or manifest> --device-id N --port P [--profile p150] --detach` (also `group`,
+  `bundle`, `optional` and the board `state`; `logs_command` is `tt model logs …`, `cancel_command`
+  `tt model stop …`). The status comes from the board (cached 4 s): `ready` → `done`, `booting` →
+  `running` ("Booting · k of n answering"), `blocked` → `failed` (the summary names the holder), `absent`
+  → `idle`. The setup step is `done` when the MediaPipe models and every required sample are present.
 - `GET /api/skills/{id}/pipeline` → that skill's steps in order: `skill`, `task`, `dataset`, `train`,
   `eval`, `export`, `deploy`.
 - Each step: `{"key", "title", "description", "command", "argv", "runs_on": "cpu|chip:N|chips:A-B|gpu-host",
@@ -287,6 +289,12 @@ Commands come from one renderer, `tacit.commands` (CONTRACT 2c): `render(verb, *
   "run": {"method": "POST", "path": "/api/…", "params": {defaults}}|null, "logs_command", "cancel_command"}`.
   The UI runs a step by sending `run.params` (edited) to `run.path`, and shows `command` exactly as given.
   `command` is null when the step needs something that does not exist yet (a dataset, a policy).
+- `POST /api/pipeline/preview` `{skill_id|null, key, params}` → `{command, argv, unrendered, missing}`: the
+  command the step would run with these (edited) params, rendered by `tacit.commands` through the CONTRACT 4
+  grammar (`commands.GRAMMAR`: which API params are positionals and which are flags). Unedited params give
+  the step's own `command`. `unrendered` names edited params the grammar has no flag for (they still reach
+  the job); `missing` names positionals nobody knows yet (then `command` is null). 400 for an unknown step,
+  404 for an unknown skill.
   The robot steps come from the robot part (`tacit.robot.api.pipeline_state`). If it raises, the page
   still answers: every robot step is `failed` with the summary `Robot state unavailable: <error>`.
 
@@ -300,15 +308,16 @@ stdout holds only the JSON. Exit 0 ok, 1 error.
   profile, chips, container, ports, status_url?, manifest?}], models: [{name, roles, model, bundle, url,
   health, chips, cohosted_with}], ui: true, app_port}`. Recipes are TOML in `tacit/_recipes`
   (`backend/tacit/recipes` in a checkout); `--recipe` takes a name or a path.
-- `tacit status --json` → `{version, home, recipe, ready, docker, app: {running, pid, url, healthy},
-  groups: [{name, title, bundle, state, chips, container, started_by_tacit, members: [{name, key, model,
-  url, ready}], blocked_by?}]}`. Probes time out after 2 s; exit 0 even when nothing runs. A group is
+- `tacit status --json` → `{version, home, recipe, ready, degraded, docker, app: {running, pid, url, healthy},
+  groups: [{name, title, bundle, state, chips, container, optional, started_by_tacit, members: [{name, key,
+  model, url, ready}], blocked_by?}]}`. Probes time out after 2 s; exit 0 even when nothing runs. A group is
   recognised by its container name `tt-model-<manifest_name>-<profile>` on the group's chips, never by
   the manifest path it was served from or the image's `.repo` label. `state`: `ready` (every member
   answers its health URL and, for a co-host, its status port says ready), `booting` (our container runs,
   not ready yet), `absent`, `blocked` (another container holds a chip, the same bundle runs on another
   chip, or a member port answers with no container of ours; `blocked_by` says which). `ready` at the top
-  is every group ready and this home's app healthy.
+  is every required group ready and this home's app healthy; `degraded` is true when an optional group
+  (DECISIONS 22: `optional = true` in the recipe; the default recipe marks `gr00t`) is not ready.
 - `tacit up [--recipe R] [--port N] [--wait 1800]`: refuses before doing anything if a group is blocked;
   says "already running" if every group is ready and the app answers; otherwise reuses the groups that
   run, builds the local vision group if it is absent and not built, serves the absent groups in parallel
@@ -316,6 +325,8 @@ stdout holds only the JSON. Exit 0 ok, 1 error.
   `TACIT_TT_MODEL`), waits for the booting ones, then starts the app detached (8710, or the next free
   port unless `--port`; another Tacit home on the port counts as taken). If a group does not come up it
   stops only the groups this run served that are not ready, keeps the rest, and does not start the app.
+  An optional group is served (or reused) but never waited for; if it is blocked or its serve fails, `up`
+  says so and carries on. A recipe lists `optional` per group in `tacit recipes --json`.
 - `tacit down [--keep-models]`: stops the app (after checking the pid is Tacit's and answers for this
   home) and the groups `up` served; groups that were already running are left running. Idempotent.
 - Provenance is `$TACIT_HOME/run/state.json`: `{recipe, recipe_path, groups: {name: {container,

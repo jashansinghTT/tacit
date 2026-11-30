@@ -966,6 +966,15 @@ async def pipeline_skill(skill_id: str):
     return out if out is not None else err(404, "not_found", f"no skill {skill_id}")
 
 
+@app.post("/api/pipeline/preview")
+async def pipeline_preview(body: dict):
+    """The command a step would run with edited params: `{skill_id|null, key, params}` → `{command, argv}`."""
+    try:
+        return steps.preview(body.get("skill_id"), str(body.get("key") or ""), dict(body.get("params") or {}))
+    except steps.PreviewError as e:
+        return err(e.status, e.code, str(e))
+
+
 # The robot card's v2 routes (CONTRACT 3), included here once its module exists.
 if importlib.util.find_spec("tacit.robot.api") is not None:
     from .robot import api as robot_api
