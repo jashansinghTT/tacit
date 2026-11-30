@@ -62,7 +62,10 @@ same thing.
 
 - Personas leave the UI. Skills gain `expert` (a name, free text) and `consent`
   (`{"motion_data": bool, "video": bool, "by", "at"}`), editable with `PATCH /api/skills/{id}`.
-  Export (section 3) refuses with 409 `consent_required` when `consent.motion_data` is false.
+  Every export of a skill's data (section 3: the skill, its datasets of any source, its runs) refuses with
+  409 `consent_required` when `consent.motion_data` is false, checked when the export is asked for and again
+  when its job starts; an export that includes video also needs `consent.video` (DECISIONS 30). Training,
+  evaluation and deploy on the box are not exports and need no consent.
   `X-Tacit-User` keeps working for old clients; lesson sessions take a `trainee` name.
 - `/api/box` adds: `devices` (from `/sys/class/tenstorrent` and hwmon only, never `tt device status` or
   tt-smi, DECISIONS 26: index, board_type, temperature_c, power_w, aiclk_mhz, voltage_v; `null` where the

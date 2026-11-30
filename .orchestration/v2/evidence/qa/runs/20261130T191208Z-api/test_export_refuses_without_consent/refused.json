@@ -1,0 +1,12 @@
+{
+  "status": 501,
+  "body": {
+    "error": {
+      "code": "unsupported",
+      "message": "exporting a skill lands with M2/M3",
+      "detail": {
+        "next_step": "export a dataset id (ds_...)"
+      }
+    }
+  }
+}

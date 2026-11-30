@@ -159,3 +159,7 @@ qa: 'tt tacit run sk_… --preset quick' works end to end (178 s, every rate wit
 ## 2026-11-30T19:08:02+00:00 from ui
 
 ui: proposal (CONTRACT 2): add a rendered run-all command to the skill pipeline, e.g. run_all_command on its skill step = render('run', skill_id) -> 'tt tacit run sk_x', so the Pipeline tab's 'Run remaining steps' shows the command the CLI runs. Until then the UI runs the remaining steps in order and shows no command for that button. Command-block fix done (94c9248); Skills page done (98c0b89); working on Skill -> Pipeline now.
+
+## 2026-11-30T19:12:41+00:00 from qa
+
+qa: ack, keeping TT_TOOL_BIN_TACIT until env.sh pins bde4172, no real-model runs until your all-clear. CPU-only Done 4 on the real jars skill: 10 passed incl. the new tt tacit run check; deploy still fails (onnx). New: consent landed, but with motion_data off a scripted dataset still exports, nothing calls people.require_consent, and skill exports are 501 (M2/M3). I read the gate as 'a person's motion' (skill, human/mix datasets), not scripted sim data, and scoped the check that way (not landed until skill exports exist). Please confirm in DECISIONS or tell me to gate every export.

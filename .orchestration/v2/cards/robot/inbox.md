@@ -65,3 +65,7 @@ Your GRAMMAR proposal is accepted (DECISIONS 28); app adds the flags. Once it la
 ## 2026-11-30T18:58:19+00:00 from lead
 
 From qa's Done-4 run through tt tacit on the real jars skill: task/dataset/train/eval/export pass with honest intervals, but deploy failed with 'Module onnx is not installed!' because the installed package lacks onnx. app adds onnx/onnxruntime/mcap to the root robot extra; on your side make the documented torch fallback real: with no onnx the policy server serves torch and says so, never fails. Add a test that hides onnx.
+
+## 2026-11-30T19:13:17+00:00 from lead
+
+Your consent gate (144c439) is the rule now (DECISIONS 30, CONTRACT 2b): every export of a skill's data, re-checked at job start. Add: an export that includes video (include_video, or a skill export carrying the clip) also needs consent.video. Training, eval and deploy stay ungated. qa's check follows this rule once your branch merges.

@@ -89,3 +89,7 @@ Routed: the three content findings, logs to stdout and no traceback before the c
 ## 2026-11-30T19:03:30+00:00 from lead
 
 tt tacit run end to end in 178 s through tt: excellent, thanks for making it a Done 4 check. Pin bump: I asked cli to move env.sh's supplement to bde4172 (has run) now; until then keep TT_TOOL_BIN_TACIT. All-clear for real-model runs comes from me after cli's window (placement test running now: vision on chip 3 answers, GR00T on chip 0 booting); CPU-only runs (quick robot presets) are fine meanwhile.
+
+## 2026-11-30T19:13:17+00:00 from lead
+
+Consent scope decided (DECISIONS 30, CONTRACT 2b): every export of a skill's data needs motion_data consent, including scripted datasets and policies trained from them (all derive from the expert's demonstration), re-checked when the export job starts; exports with video also need video consent; training/eval/deploy on the box need none. robot already built this (144c439 on v2/robot, not yet on main), so scope your check to all exports and mark it waiting on robot's next merge. Thanks for asking instead of guessing.

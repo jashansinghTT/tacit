@@ -116,3 +116,14 @@ Transcript: `content/run-quick-jars.{json,stderr.txt}`. New check `test_run_driv
 
 Note: without the override, `tt tacit run` (env.sh's supplement pins Tacit fc51e7e) says "No such command
 'run'": the pin lags main and needs bumping after merges.
+
+## 2026-11-30T19:12Z · Done 4 (CPU only, during cli's hardware window) · v2/qa@647fa34
+
+`test_done4_robot.py` on the real candle-jar skill (QA app :18714, `TT_TOOL_BIN_TACIT` until the pin moves to
+bde4172): **10 passed**, 2 not landed (test-ood M2, MCAP M2), 2 failed:
+- `tt tacit run <skill> --preset quick` drives every stage: **pass** (new check).
+- deploy: still fails, `Module onnx is not installed!` (already routed to app/robot).
+- consent: consent fields landed; with motion_data off a **scripted dataset** still exports (200). Nothing
+  calls `people.require_consent` yet. A skill export is 501 (M2/M3). QA's reading: the gate is for a person's
+  motion (skill, human demos), so the check now targets a skill export and reports not landed until those
+  exist. Scope sent to the lead to confirm.

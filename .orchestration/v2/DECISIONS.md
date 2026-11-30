@@ -216,3 +216,12 @@ old entry (supersede it with a new one instead).
     proposed showing `tt tacit run` on a button that would run the steps one by one from the browser; then the
     command shown and what runs could drift (stages, presets, order). One job means one implementation, one
     log in both the UI and the CLI, and a Runs entry for the whole chain. Proposed by `ui`, shaped by the lead.
+
+30. **The consent gate covers every export of a skill's data, not only raw human motion.** Exporting the
+    skill, any of its datasets (scripted, human or mixed) or any policy trained from them needs the expert's
+    `motion_data` consent, re-checked when the export job starts; anything with video also needs `video`
+    consent. Work that stays on the box (training, evaluation, deploy) needs none. Why: every dataset and
+    policy is derived from the expert's demonstration (the program, objects and order come from it), one rule
+    is easy for a plant to explain and audit, and withdrawing consent then reliably stops anything about that
+    person's work from leaving the box. This is what the `robot` card built (144c439); the `qa` card had
+    scoped its check to raw human motion and now tests this rule.
