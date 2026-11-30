@@ -203,7 +203,7 @@ def skill_steps(skill_id: str) -> list[dict] | None:
 
 
 # ---------------------------------------------------------------------------------------- preview
-STEP_VERBS = {"setup": "setup", "ingest": "skill ingest", "skill": "skill process", "task": "task check", "dataset": "dataset build", "train": "train",
+STEP_VERBS = {"setup": "setup", "ingest": "skill ingest", "audit": "audit run", "skill": "skill process", "task": "task check", "dataset": "dataset build", "train": "train",
               "eval": "eval", "export": "export", "deploy": "deploy"}
 
 
@@ -214,6 +214,11 @@ class PreviewError(ValueError):
 
 
 LIVE_NOTE = "live capture runs in the browser; the CLI ingests a recorded file"
+
+
+def _file_name(v) -> str | None:
+    r"""A file the browser picked, as the CLI would name it: the file name alone (browsers say C:\fakepath\name)."""
+    return str(v or "").replace("\\", "/").rsplit("/", 1)[-1] or None
 
 
 def _ingest(params: dict) -> dict:
@@ -231,7 +236,7 @@ def _ingest(params: dict) -> dict:
             raise PreviewError(404, "not_found", f"no sample {params.get('sample_id')!r}")
         video = str(SAMPLES / Path(sample.get("video") or "").name)
     elif source == "upload":
-        video = str(params.get("video") or "").replace("\\", "/").rsplit("/", 1)[-1] or None   # browsers say C:\fakepath\name
+        video = _file_name(params.get("video"))
     else:
         raise PreviewError(400, "bad_request", f"source must be upload, sample or live, got {source!r}")
     expert = str(params.get("expert") or "").strip() or None
@@ -255,6 +260,9 @@ def preview(skill_id: str | None, key: str, params: dict) -> dict:
         raise PreviewError(404, "not_found", f"no skill {skill_id}")
     if key == "skill":
         return commands.from_params(verb, {"skill_id": skill_id, **params})
+    if key == "audit":   # Skill -> Audit: the worker's recorded run against this skill (commands.audit_run)
+        return commands.from_params(verb, {"skill_id": skill_id, "video": _file_name(params.get("video")),
+                                           "worker": str(params.get("worker") or "").strip() or None})
     st = robot_state(skill_id).get(key) or {}
     cli, run = st.get("cli") or {}, st.get("run") or {}
     flags = commands.GRAMMAR[verb]["flags"]

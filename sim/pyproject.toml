@@ -18,15 +18,16 @@ dependencies = [
 export = ["trimesh>=4.4"]
 # ROS 2 MCAP export (no ROS installation needed).
 data = ["mcap>=1.2", "mcap-ros2-support>=0.5"]
-# ONNX export and ONNX Runtime serving (without it the policy server runs torch).
-serve = ["onnx>=1.16", "onnxruntime>=1.18"]
+# ONNX export and ONNX Runtime serving (without it the policy server runs torch), and the ZeroMQ environment bridge.
+serve = ["onnx>=1.16", "onnxruntime>=1.18", "pyzmq>=25"]
 
 [project.scripts]
 tacit-sim = "tacit_sim.cli:main"
 
 [dependency-groups]
 # The optional formats are tested too, so the sim's own project runs every test.
-dev = ["pytest>=8", "trimesh>=4.4", "mcap>=1.2", "mcap-ros2-support>=0.5", "onnx>=1.16", "onnxruntime>=1.18"]
+dev = ["pytest>=8", "trimesh>=4.4", "mcap>=1.2", "mcap-ros2-support>=0.5", "onnx>=1.16", "onnxruntime>=1.18",
+       "pyzmq>=25"]
 
 [build-system]
 requires = ["hatchling"]

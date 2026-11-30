@@ -88,8 +88,6 @@ def test_unsupported_exits_7_with_the_next_step(wired):
     sid = _skill()
     r = run("dataset", "build", sid, "--source", "human")
     assert r.exit_code == 7 and "Not supported" in r.stderr and "scripted" in r.stderr   # with the next step
-    r = run("sim", "serve")
-    assert r.exit_code == 7 and "tacit-sim run" in r.stderr
 
 
 def test_errors_exit_1(wired):
@@ -120,3 +118,34 @@ def test_an_unprocessed_skill_says_what_to_run_first(wired):
                 "created_at": "2026-11-30T00:00:00Z"}, create=True)
     r = run("task", "check", sid)
     assert r.exit_code == 1 and "skill process" in r.stderr
+
+
+def test_sim_check_against_a_running_bridge(tmp_path):
+    pytest.importorskip("zmq")
+    import threading
+
+    from tacit_sim import task as T
+    from tacit_sim.bridge.server import BridgeServer
+
+    srv = BridgeServer(T.v1_spec(PROGRAM), "tcp://127.0.0.1:0")
+    th = threading.Thread(target=srv.serve_forever, kwargs={"poll_ms": 50}, daemon=True)
+    th.start()
+    try:
+        r = run("sim", "check", "--endpoint", srv.endpoint, "--steps", 5)
+        assert r.exit_code == 0, r.output
+        assert "obs float32[25]" in r.stdout and "OK" in r.stdout
+        r = run("sim", "check", "--endpoint", srv.endpoint, "--steps", 3, "--json")
+        assert json.loads(r.stdout)["steps"] == 3
+    finally:
+        srv.close()
+        th.join(timeout=5)
+    r = run("sim", "check", "--endpoint", "tcp://127.0.0.1:9", "--timeout", 0.3)
+    assert r.exit_code == 1 and "no reply" in r.stderr
+
+
+def test_sim_verbs_without_pyzmq_exit_7(monkeypatch):
+    import importlib.util
+    real = importlib.util.find_spec
+    monkeypatch.setattr("importlib.util.find_spec", lambda name, *a: None if name == "zmq" else real(name, *a))
+    r = run("sim", "check", "--endpoint", "tcp://127.0.0.1:9")
+    assert r.exit_code == 7 and "pyzmq" in r.stderr

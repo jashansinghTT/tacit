@@ -1,15 +1,22 @@
-import { Check, GraduationCap } from 'lucide-react'
-import { cn } from '@/lib/cn'
+import { Checkmark } from '@tenstorrent/vesper/icons'
+import { Select } from '@tenstorrent/vesper/select'
+import { Typography } from '@tenstorrent/vesper/typography'
 import type { LessonDetail } from '@/lib/api/learn'
+import { cn } from '@/lib/cn'
 import { fmtDuration } from '@/lib/format'
 import { useLesson } from './store'
 
-function scoreTone(v: number) {
-  return v >= 0.8 ? 'text-ok' : v >= 0.6 ? 'text-warn' : 'text-fault'
-}
+const two = (n: number) => String(n).padStart(2, '0')
 
-/** The lesson's steps, top to bottom, then the quiz. Shows practice results per step. */
-/** `savedDone`: steps practised in earlier sessions, from the trainee's saved progress. */
+const ITEM =
+  'group flex w-full items-start gap-vesper-3 rounded-vesper-2 px-vesper-2 py-vesper-2 text-left outline-none transition-colors duration-vesper-fast focus-visible:shadow-vesper-focus-ring'
+const ACTIVE = 'bg-vesper-tint-neutral-300 text-vesper-text-primary'
+const IDLE = 'text-vesper-text-secondary hover:bg-vesper-tint-neutral-200 hover:text-vesper-text-primary'
+
+/**
+ * The lesson's steps, top to bottom, then the quiz (design brief 9: TT Studio's history panel).
+ * `savedDone` is the trainee's saved count from earlier sessions.
+ */
 export function StepRail({ lesson, quizPassed, savedDone = 0 }: { lesson: LessonDetail; quizPassed: boolean; savedDone?: number }) {
   const step = useLesson((s) => s.step)
   const view = useLesson((s) => s.view)
@@ -19,73 +26,92 @@ export function StepRail({ lesson, quizPassed, savedDone = 0 }: { lesson: Lesson
   const doneCount = Math.max(savedDone, lesson.steps.filter((s) => practice[s.index]?.done != null).length)
 
   return (
-    <nav aria-label="Lesson steps" className="panel flex flex-col overflow-hidden" data-testid="step-rail">
-      <div className="flex items-center justify-between border-b border-line px-4 py-3">
-        <span className="eyebrow">Steps</span>
-        <span className="telemetry text-[11px] text-fg-subtle">
+    <nav aria-label="Lesson steps" data-testid="step-rail" lang={lesson.lang} className="flex flex-col gap-vesper-2 px-vesper-2 py-vesper-4">
+      <div className="flex items-baseline justify-between px-vesper-2">
+        <Typography as="h2" variant="label-xs" className="text-vesper-text-tertiary">
+          Steps
+        </Typography>
+        <Typography as="span" variant="label-xs-mono" className="text-vesper-text-tertiary" data-testid="rail-practised">
           {doneCount}/{lesson.steps.length} practised
-        </span>
+        </Typography>
       </div>
-      <ol className="flex gap-1 overflow-x-auto p-2 lg:flex-col lg:overflow-visible">
+      <ol className="flex flex-col gap-vesper-1">
         {lesson.steps.map((s) => {
           const active = view === 'step' && s.index === step
           const p = practice[s.index]
           const done = p?.done != null
           return (
-            <li key={s.id} className="min-w-[220px] lg:min-w-0">
-              <button
-                onClick={() => goStep(s.index)}
-                aria-current={active ? 'step' : undefined}
-                data-testid={`rail-step-${s.index}`}
-                className={cn(
-                  'group flex w-full items-center gap-3 rounded-md p-2 text-left transition-colors',
-                  active ? 'bg-ion/[0.08] shadow-[inset_0_0_0_1px_rgb(60_215_255/0.45)]' : 'hover:bg-white/[0.04]',
-                )}
-              >
-                <span className="relative h-10 w-16 shrink-0 overflow-hidden rounded-sm bg-ink-700 shadow-[inset_0_0_0_1px_var(--color-line)]">
-                  {s.keyframe && <img src={s.keyframe} alt="" className={cn('size-full object-cover transition-opacity', active ? 'opacity-100' : 'opacity-60 group-hover:opacity-85')} loading="lazy" />}
-                  <span
-                    className={cn(
-                      'telemetry absolute top-0.5 left-0.5 grid h-4 min-w-4 place-items-center rounded-[3px] px-0.5 text-[10px] font-medium',
-                      done ? 'bg-ok text-ink-950' : active ? 'bg-ion text-ion-ink' : 'bg-ink-950/80 text-fg-muted',
-                    )}
-                  >
-                    {done ? <Check className="size-2.5" strokeWidth={3.5} /> : s.index}
-                  </span>
+            <li key={s.id}>
+              <button type="button" onClick={() => goStep(s.index)} aria-current={active ? 'step' : undefined} data-testid={`rail-step-${s.index}`} className={cn(ITEM, active ? ACTIVE : IDLE)}>
+                <span className="flex h-5 w-6 shrink-0 items-center">
+                  {done ? (
+                    <>
+                      <Checkmark className="size-4 text-vesper-icon-success" aria-hidden />
+                      <span className="sr-only">Practised:</span>
+                    </>
+                  ) : (
+                    <Typography as="span" variant="label-sm-mono" className={active ? 'text-vesper-text-primary' : 'text-vesper-text-tertiary'}>
+                      {two(s.index)}
+                    </Typography>
+                  )}
                 </span>
-                <span className="min-w-0 flex-1">
-                  <span className={cn('line-clamp-2 text-[13px] leading-snug font-medium', active ? 'text-fg' : 'text-fg-muted group-hover:text-fg')}>{s.title}</span>
-                  <span className="telemetry mt-0.5 flex items-center gap-2 text-[10.5px] text-fg-subtle">
-                    {fmtDuration(s.t_start)}–{fmtDuration(s.t_end)}
-                    {p && p.best > 0 && <span className={cn('ml-auto', scoreTone(p.best))}>{Math.round(p.best * 100)}</span>}
-                  </span>
+                <span className="flex min-w-0 flex-1 flex-col gap-vesper-half">
+                  <Typography as="span" variant="copy-sm" className="line-clamp-2">
+                    {s.title}
+                  </Typography>
+                  <Typography as="span" variant="label-xs-mono" className={cn('flex gap-vesper-2', active ? 'text-vesper-text-secondary' : 'text-vesper-text-tertiary')}>
+                    <span>
+                      {fmtDuration(s.t_start)}–{fmtDuration(s.t_end)}
+                    </span>
+                    {p && p.best > 0 && <span className="ml-auto">match {Math.round(p.best * 100)}%</span>}
+                  </Typography>
                 </span>
               </button>
             </li>
           )
         })}
-        <li className="min-w-[220px] lg:mt-1 lg:min-w-0 lg:border-t lg:border-line lg:pt-1">
-          <button
-            onClick={openQuiz}
-            aria-current={view === 'quiz' ? 'step' : undefined}
-            data-testid="rail-quiz"
-            className={cn(
-              'group flex w-full items-center gap-3 rounded-md p-2 text-left transition-colors',
-              view === 'quiz' ? 'bg-ion/[0.08] shadow-[inset_0_0_0_1px_rgb(60_215_255/0.45)]' : 'hover:bg-white/[0.04]',
-            )}
-          >
-            <span className={cn('grid h-10 w-16 shrink-0 place-items-center rounded-sm shadow-[inset_0_0_0_1px_var(--color-line)]', quizPassed ? 'bg-ok/15 text-ok' : 'bg-ink-700 text-fg-subtle')}>
-              <GraduationCap className="size-4" />
+        <li className="mt-vesper-1 border-t border-vesper-border-tertiary pt-vesper-1">
+          <button type="button" onClick={openQuiz} aria-current={view === 'quiz' ? 'step' : undefined} data-testid="rail-quiz" className={cn(ITEM, view === 'quiz' ? ACTIVE : IDLE)}>
+            <span className="flex h-5 w-6 shrink-0 items-center">
+              {quizPassed ? (
+                <Checkmark className="size-4 text-vesper-icon-success" aria-hidden />
+              ) : (
+                <Typography as="span" variant="label-sm-mono" className={view === 'quiz' ? 'text-vesper-text-primary' : 'text-vesper-text-tertiary'}>
+                  {two(lesson.steps.length + 1)}
+                </Typography>
+              )}
             </span>
-            <span className="min-w-0 flex-1">
-              <span className={cn('block text-[13px] font-medium', view === 'quiz' ? 'text-fg' : 'text-fg-muted group-hover:text-fg')}>Quiz and certificate</span>
-              <span className="telemetry mt-0.5 block text-[10.5px] text-fg-subtle">
-                {quizPassed ? 'passed' : `${lesson.quiz.length} question${lesson.quiz.length === 1 ? '' : 's'}`}
-              </span>
+            <span className="flex min-w-0 flex-1 flex-col gap-vesper-half">
+              <Typography as="span" variant="copy-sm">
+                Quiz
+              </Typography>
+              <Typography as="span" variant="label-xs-mono" className={view === 'quiz' ? 'text-vesper-text-secondary' : 'text-vesper-text-tertiary'}>
+                {quizPassed ? 'passed' : lesson.quiz.length ? `${lesson.quiz.length} question${lesson.quiz.length === 1 ? '' : 's'}` : 'no questions'}
+              </Typography>
             </span>
           </button>
         </li>
       </ol>
     </nav>
+  )
+}
+
+/** Below 1024px the rail becomes a select above the player (design brief 9). */
+export function StepSelect({ lesson }: { lesson: LessonDetail }) {
+  const step = useLesson((s) => s.step)
+  const view = useLesson((s) => s.view)
+  const goStep = useLesson((s) => s.goStep)
+  const openQuiz = useLesson((s) => s.openQuiz)
+  const options = [...lesson.steps.map((s) => ({ value: String(s.index), label: `${two(s.index)} ${s.title}` })), { value: 'quiz', label: `${two(lesson.steps.length + 1)} Quiz` }]
+  return (
+    <Select
+      size="sm"
+      aria-label="Lesson step"
+      options={options}
+      value={view === 'quiz' ? 'quiz' : String(step)}
+      onValueChange={(v) => (v === 'quiz' ? openQuiz() : v && goStep(Number(v)))}
+      className="w-full"
+      data-testid="step-select"
+    />
   )
 }

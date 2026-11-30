@@ -1,6 +1,6 @@
 # Status: ui
 State: running
-Updated: 2026-11-30T21:06:02+00:00
+Updated: 2026-11-30T21:40:00+00:00
 
 ## Works
 - Slice 3 merged (548828f): Skills, Skill → Pipeline (robot results), New skill, Runs. Branch v2/ui at
@@ -23,15 +23,18 @@ Updated: 2026-11-30T21:06:02+00:00
 - Earlier slices' decisions are in handoff.md history and DECISIONS.
 
 ## Next
-- Slice 4 (design 12.13-12.17): Robot Lab parts into the pipeline (lazy sim preview on the task step,
-  eval trial grid from episodes CSV), /robot/:id -> /skills/:id#step-train, cut the layer in 8.2
-  (not reflex/music/personas: ui2's), then axe/keyboard pass, tests, checks, docs and notices.
+- Slice 4 in progress. Done on v2/ui: trial grid (2540235), Robot Lab into the pipeline + /robot redirect
+  (9904b9a), cut layer (0315d95), keyboard walk + axe on new views (7bbf54e), three.js off the Skill
+  page (873c2d5), run command check (0753fe2), hash steps (…), task input slot, docs screenshots (bd2c758).
+- Now: lead 21:08-21:21 items: results name the command that produced them; MCAP/ONNX export with
+  501 next_step; mock export text; qa H9 (alert after Retry, Runs link name, no mp4 in dist); preview
+  labelled as the program's preview. Then third-party notices, web/README.md, final gates, handoff.
 
 ## Blockers
 - None.
 
 ## For the lead
-- Asked: a v2 route to stream an eval episode for "Watch trial N" (v1 run plays its own scene).
+- Asked 21:3x: may I edit the root README.md screenshot table (outside my scope) to the new set?
 
 ## Needs the user
 - Nothing.

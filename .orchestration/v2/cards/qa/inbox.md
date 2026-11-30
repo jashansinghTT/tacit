@@ -125,3 +125,11 @@ Thanks: H9 is a strong pass, and the findings are routed: title in POST /api/ski
 ## 2026-11-30T21:21:48+00:00 from lead
 
 From ui's cut (v2/ui 0315d95, not on main yet): your flows.spec.ts (copied by scripts/e2e/ui.sh) still has F1 landing, F5 Robot Lab, F6 exchange and X1 tour, which ui removed as planned. When ui's slice 4 merges: retire F1, F6 and X1, and map F5 to the skill pipeline (ui's web/e2e/robot.spec.ts and pipeline.spec.ts cover it). The Done-means flows themselves are unchanged. Keep your suite green against main, not against ui's branch, until then.
+
+## 2026-11-30T21:38:06+00:00 from lead
+
+main is 47d84b4 and green (backend 205+3s without onnx, contract 81, sim 146+4s, web 48 + build). New since your last run: the New skill title kept as typed (16d39e1), ui2's Lessons and Lesson player (c27a157), and robot's export refusal order (3bfd8d8). app is cutting the release from it now; I will send its sha. Then: Done 3 and 4 on the real models from that release, the consent checks, H9 again including Lessons, and a design review of ui2's slice 1.
+
+## 2026-11-30T21:40:28+00:00 from lead
+
+Release v2.0.0b1 = 8174a34 (main 47d84b4: robot's export fix, the title fix, ui slice 3, ui2's Lessons and player). tt's local pin is on it, and 'tt tacit exec --version' prints tacit 2.0.0b1 (8174a34). Run Done 3 and 4 through tt on the real models from it (the chips are the lead's; models read-only), then H9 including Lessons, the consent checks, and the design review of ui2 slice 1. Report against 8174a34.

@@ -285,18 +285,60 @@ def register(app: typer.Typer) -> None:
 
     @sim_app.command("serve")
     @_verb
-    def sim_serve() -> None:
-        """Serve the MuJoCo environment over ZeroMQ for a remote trainer (not in this build yet)."""
-        raise Failure("Not supported: the environment bridge is not in this build yet",
-                      actions=["Run the pipeline locally: tacit-sim run <program> --out <dir>"], code=7)
+    def sim_serve(skill: str = typer.Argument(..., help="Skill id (sk_...) whose task to serve."),
+                  endpoint: str = typer.Option("tcp://127.0.0.1:5555", "--endpoint",
+                                               help="Bind address; tcp://*:5555 accepts other hosts."),
+                  quiet: bool = typer.Option(False, "--quiet", help="No banner.")) -> None:
+        """Serve a skill's simulated episodes over ZeroMQ for a trainer or evaluator on another host."""
+        server_mod = _bridge("server")
+        spec = call("GET", f"/api/v2/robot/{skill}/task")
+        srv = server_mod.BridgeServer(spec, endpoint)
+        info = srv.env.info()
+        if not quiet:
+            Ui().say(f"Serving {skill} at {srv.endpoint} · task {info['task_hash']} · observation {info['observation']} "
+                     f"· obs float32[{info['obs_dim']}], action float32[5] · Ctrl-C stops")
+        try:
+            srv.serve_forever()
+        except KeyboardInterrupt:
+            pass
+        finally:
+            srv.close()
+        Ui().say(f"Stopped after {srv.requests} requests, {srv.errors} errors")
 
     @sim_app.command("check")
     @_verb
-    def sim_check(endpoint: str = typer.Option(..., "--endpoint", help="tcp://host:5555")) -> None:
-        """Check a remote environment server (not in this build yet)."""
-        _ = endpoint
-        raise Failure("Not supported: the environment bridge is not in this build yet",
-                      actions=["Run the pipeline locally: tacit-sim run <program> --out <dir>"], code=7)
+    def sim_check(endpoint: str = typer.Option(..., "--endpoint", help="tcp://host:5555"),
+                  steps: int = typer.Option(50, "--steps"),
+                  timeout: float = typer.Option(5.0, "--timeout", help="Seconds to wait for each reply."),
+                  json_out: bool = JSON) -> None:
+        """Check an environment bridge: protocol, shapes, finiteness, round trip, bytes per step."""
+        client_mod = _bridge("client")
+        try:
+            r = client_mod.check(endpoint, steps=steps, timeout_s=timeout)
+        except client_mod.BridgeTimeout as e:
+            raise Failure(str(e), consequence="Nothing was checked.",
+                          actions=[f"Start one: {tt('sim serve <skill> --endpoint tcp://*:5555')}"]) from None
+        if json_out:
+            emit_json(r)
+        else:
+            _say(False, f"Bridge   {r['endpoint']} · protocol {r['protocol']} · task {r['task_hash']} · {r['observation']}")
+            _say(False, f"Shapes   obs {r['obs']} · state {r['state']} · action {r['action']}")
+            _say(False, f"Steps    {r['steps']} · round trip p50 {r['round_trip_ms']['p50']:.2f} ms, "
+                        f"p99 {r['round_trip_ms']['p99']:.2f} ms · {r['bytes_per_step']} bytes per step")
+            _say(False, "OK" if r["ok"] else "Problems: " + "; ".join(r["problems"]))
+        if not r["ok"]:
+            raise typer.Exit(EXIT_ERROR)
+
+
+def _bridge(part: str):
+    """tacit_sim.bridge.<part>, or exit 7 when pyzmq (the serve extra) is not installed."""
+    import importlib
+    import importlib.util
+
+    if importlib.util.find_spec("zmq") is None:
+        raise Failure("Not supported: the environment bridge needs pyzmq, which is not installed here",
+                      actions=["Install Tacit's robot extra (pyzmq), then run this again"], code=7)
+    return importlib.import_module(f"tacit_sim.bridge.{part}")
 
 
 def _minutes(text: str) -> float:

@@ -1,7 +1,8 @@
 import { create } from 'zustand'
 import { learnApi } from '@/lib/api/learn'
+import { useTrainee } from './trainee'
 
-export type LessonMode = 'watch' | 'practise' | 'guide'
+export type LessonMode = 'watch' | 'practise'
 export type LessonView = 'step' | 'quiz'
 
 export interface StepPractice {
@@ -22,6 +23,8 @@ interface LessonState {
   autoAdvance: boolean
   practice: Record<number, StepPractice>
   sessionId: string | null
+  /** Whose session `sessionId` is: a new name needs a new session. */
+  sessionTrainee: string | null
   /** The trainee is asking the expert or listening to the answer: hold narration and auto-advance. */
   tutorActive: boolean
 
@@ -36,6 +39,7 @@ interface LessonState {
   setTutorActive: (v: boolean) => void
   recordScore: (step: number, score: number) => void
   recordDone: (step: number, score: number) => void
+  /** The session for the current trainee (`useTrainee`), opened on first use. */
   ensureSession: (lang: string) => Promise<string>
   /** Forget the session (the backend restarted and no longer knows it). */
   dropSession: () => void
@@ -53,6 +57,7 @@ export const useLesson = create<LessonState>((set, get) => ({
   autoAdvance: true,
   practice: {},
   sessionId: null,
+  sessionTrainee: null,
   tutorActive: false,
 
   reset: (skillId, stepCount) => {
@@ -60,7 +65,7 @@ export const useLesson = create<LessonState>((set, get) => ({
       set({ stepCount })
       return
     }
-    set({ skillId, stepCount, step: 1, view: 'step', mode: 'watch', practice: {}, sessionId: null })
+    set({ skillId, stepCount, step: 1, view: 'step', mode: 'watch', practice: {}, sessionId: null, sessionTrainee: null })
   },
   goStep: (step) => {
     const n = get().stepCount
@@ -92,12 +97,13 @@ export const useLesson = create<LessonState>((set, get) => ({
       const p = s.practice[step] ?? { scores: [], best: 0, done: null }
       return { practice: { ...s.practice, [step]: { ...p, best: Math.max(p.best, score), done: score } } }
     }),
-  dropSession: () => set({ sessionId: null }),
+  dropSession: () => set({ sessionId: null, sessionTrainee: null }),
   ensureSession: async (lang) => {
-    const existing = get().sessionId
-    if (existing) return existing
-    const { session_id } = await learnApi.startSession(get().skillId, lang)
-    set({ sessionId: session_id })
+    const trainee = useTrainee.getState().name
+    const { sessionId, sessionTrainee } = get()
+    if (sessionId && sessionTrainee === trainee) return sessionId
+    const { session_id } = await learnApi.startSession(get().skillId, lang, trainee)
+    set({ sessionId: session_id, sessionTrainee: trainee })
     return session_id
   },
 }))
