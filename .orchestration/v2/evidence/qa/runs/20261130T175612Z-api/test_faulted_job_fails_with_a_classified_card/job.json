@@ -1,0 +1,115 @@
+{
+  "id": "job_cb4d4ef7",
+  "kind": "process",
+  "skill_id": "sk_ef57198e",
+  "status": "failed",
+  "progress": 0.0,
+  "stage": "decode",
+  "stages": [
+    {
+      "name": "decode",
+      "label": "Decode the video",
+      "status": "failed",
+      "cli": null,
+      "detail": "transcode for the browser, sample at 10 fps"
+    },
+    {
+      "name": "perceive",
+      "label": "Hands, gaze and parts",
+      "status": "pending",
+      "cli": null
+    },
+    {
+      "name": "steps",
+      "label": "Find the steps",
+      "status": "pending",
+      "cli": null
+    },
+    {
+      "name": "write",
+      "label": "Write steps, why and SOP",
+      "status": "pending",
+      "cli": null
+    },
+    {
+      "name": "verify",
+      "label": "3D check",
+      "status": "pending",
+      "cli": "tt tacit skill verify sk_ef57198e"
+    },
+    {
+      "name": "twin",
+      "label": "3D twin",
+      "status": "pending",
+      "cli": null
+    },
+    {
+      "name": "narrate",
+      "label": "Narration",
+      "status": "pending",
+      "cli": null
+    },
+    {
+      "name": "ready",
+      "label": "Ready",
+      "status": "pending",
+      "cli": null
+    }
+  ],
+  "error": {
+    "cause": "injected fault (TACIT_FAULT)",
+    "detail": "TACIT_FAULT=process was set when the app started: process jobs fail at their first stage",
+    "evidence": "InjectedFault: TACIT_FAULT=process was set when the app started: process jobs fail at their first stage (jobs.py:175 in _maybe_fault)",
+    "consequence": "The job stopped at “Decode the video”; the 7 stages after it did not run.",
+    "actions": [
+      {
+        "label": "Restart the app without TACIT_FAULT",
+        "kind": "command",
+        "command": "unset TACIT_FAULT"
+      },
+      {
+        "label": "Run it again",
+        "kind": "retry",
+        "command": "tt tacit skill process sk_ef57198e"
+      },
+      {
+        "label": "Read the log",
+        "kind": "log",
+        "command": "tt tacit logs job_cb4d4ef7"
+      }
+    ],
+    "log_path": "/home/jashan/.cache/tacit-qa/home-18714/data/jobs/job_cb4d4ef7.jsonl"
+  },
+  "result": {},
+  "cli": "tt tacit skill process sk_ef57198e",
+  "argv": [
+    "tt",
+    "tacit",
+    "skill",
+    "process",
+    "sk_ef57198e"
+  ],
+  "log_tail": [
+    {
+      "n": 1,
+      "t": 1796061395.145,
+      "level": "info",
+      "text": "▸ Decode the video: transcode for the browser, sample at 10 fps"
+    },
+    {
+      "n": 2,
+      "t": 1796061395.15,
+      "level": "error",
+      "text": "job job_cb4d4ef7 failed: TACIT_FAULT=process was set when the app started: process jobs fail at their first stage\nTraceback (most recent call last):\n  File \"/home/jashan/tacit-wt/v2-qa/backend/tacit/jobs.py\", line 342, in go\n    res = await fn(job)\n          ^^^^^^^^^^^^^\n  File \"/home/jashan/tacit-wt/v2-qa/backend/tacit/pipeline/process.py\", line 79, in process_skill\n    return await _process_skill(job, skill_id)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/jashan/tacit-wt/v2-qa/backend/tacit/pipeline/process.py\", line 104, in _process_skill\n    job.start_stage(\"decode\", detail=\"transcode for the browser, sample at 10 fps\")\n  File \"/home/jashan/tacit-wt/v2-qa/backend/tacit/jobs.py\", line 169, in start_stage\n    self._maybe_fault()\n  File \"/home/jashan/tacit-wt/v2-qa/backend/tacit/jobs.py\", line 175, in _maybe_fault\n    raise InjectedFault(f\"TACIT_FAULT={','.join(sorted(FAULT_KINDS))} was set when the app started: \"\ntacit.jobs.InjectedFault: TACIT_FAULT=process was set when the app started: process jobs fail at their first stage"
+    },
+    {
+      "n": 3,
+      "t": 1796061395.15,
+      "level": "error",
+      "text": "✗ injected fault (TACIT_FAULT)"
+    }
+  ],
+  "created_at": "2026-11-30T17:56:35Z",
+  "started_at": "2026-11-30T17:56:35Z",
+  "finished_at": "2026-11-30T17:56:35Z"
+}

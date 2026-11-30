@@ -75,7 +75,7 @@ test('hands-free answers a question before its voice arrives', async ({ page }) 
   await expect(page.getByTestId('coach-question').first()).toContainText('voice coming')
 })
 
-// Stock footage is credited where it is picked and where it plays; personas are fictional.
+// Stock footage is credited where it is picked and where it plays.
 test('sample clips carry their footage credit', async ({ page }) => {
   await page.goto('/studio')
   await page.getByTestId('seg-sample').click()
@@ -96,7 +96,4 @@ test('a sample-based skill credits its footage where the video plays', async ({ 
   test.skip(REAL, 'mock data')
   await page.goto('/skills/sk_sort')
   await expect(page.getByTestId('footage-credit')).toContainText('Sample footage:')
-  await page.goto('/')
-  await page.getByTestId('footer-disclaimer').scrollIntoViewIfNeeded()
-  await expect(page.getByTestId('footer-disclaimer')).toContainText('Demo personas are fictional')
 })

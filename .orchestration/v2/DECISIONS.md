@@ -143,3 +143,36 @@ old entry (supersede it with a new one instead).
     70 MB of a qa run's traces were rebuilt without them as c3be14b and 8b497d3 (same final tree; no
     branch contained them); the local tag `v2.0.0b1` is to be remade on the new history by the `app`
     card. Why: the repository is public and its history keeps every blob forever.
+
+22. **Optional recipe groups; GR00T is optional in the default recipe.** `tacit up` serves or reuses an
+    optional group but never waits for it; the app starts when the required groups (vision, speech, llm)
+    are ready. Status reports `ready` from the required groups and the app, `degraded` when an optional
+    group is not ready, and each group's own state (GR00T `booting` today). Why: only the GR00T baseline
+    needs GR00T; a stuck or slow robot model must not stop a plant from capturing skills, running lessons
+    or training its own policies (on the CPU), and today it does (GR00T has been booting since 17:16 and
+    `tacit up` on the default recipe cannot finish). "Done means" 1 still requires all nine models to
+    answer; `degraded` makes the gap visible instead of hiding it. Proposed by `app`; refined by the lead
+    (no wait at all for optional groups, rather than waiting and then starting the app).
+
+23. **The hardware hold of DECISIONS 20 is lifted; GR00T gets one restart.** The stray `tt-flash`
+    (pid 2215352) is now an orphan (its installer and pytest parents are gone) with SIGKILL pending, and it
+    holds chips 0-2 open while blocked opening chip 3, which the hung GR00T holds. When chip 3 is released
+    its open returns and the kernel kills it before it runs any code; no script runs after it. GR00T has
+    spun in user space inside `from_pretrained` since 17:16 with no syscalls, so it is hung, not compiling.
+    The `cli` card (chip 3's owner) stops it with `tt model stop` and serves it once more, then reports
+    whether it answers and whether `tt-flash` is gone. Model stops and starts are allowed again for each
+    chip's owner, after checking that no `tt-flash` or tt-installer without a pending SIGKILL is alive. The
+    other half of DECISIONS 20 stays: tt-cli's suite always runs with that test deselected. Why: the risk the
+    hold guarded against (a firmware tool getting a chip between a stop and a start) cannot happen any more,
+    and waiting longer leaves GR00T down for no gain. If the second boot hangs too, GR00T stays down as an
+    optional group (DECISIONS 22) and goes to the user.
+
+24. **About 100 MB of a qa run in history is removed at the end, not now.** The lead's state commit
+    76d9b77 swept up `.orchestration/v2/evidence/qa/regress/20261130T172526Z/` (a copied web build and
+    Playwright traces, 102 MB across main's history); qa has since deleted it from the tree. The commit is
+    already in v2/app, v2/robot and v2/qa, so rewriting main now would force three working branches to
+    rebase and their next merges would bring it back. In Phase 4, once every card is merged and no worker
+    runs, the lead writes a backup bundle of the repository, removes that path from the history of `main`
+    and the v2 branches (`git filter-repo --path … --invert-paths`), checks the tree is unchanged, and records
+    the before and after size. Until then STATUS lists it. Why: the repository is public once pushed, and
+    history keeps every blob; doing it once at a quiet point is safe, doing it now is not.

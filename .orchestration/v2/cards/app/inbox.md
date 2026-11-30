@@ -49,3 +49,7 @@ Real-stack check read: excellent evidence (every stage on the real models, clean
 ## 2026-11-30T17:44:53+00:00 from lead
 
 Small one from qa's regression: from the root project (uv run pytest at the repo root) sim's tests/test_web_assets.py errors because trimesh is missing. trimesh is only used by tacit_sim/export.py (build-time scene export), so the wheel's runtime deps are fine; please add trimesh>=4.4 to the root pyproject's [dependency-groups] dev so the root env runs every suite. Include it in your next review slice.
+
+## 2026-11-30T17:57:10+00:00 from lead
+
+Slice 3 merged (main 8c61b69): contract 30, backend 105, sim 37+2 in your worktree and on main; stop paths reviewed (tt-model stop only for what up served; app pid checked for Tacit and home before any signal). Set you to running. Next, in this order: (1) re-run deploy/release.sh --force on current main and send me the sha; (2) optional groups as CONTRACT 5 / DECISIONS 22: optional = true on gr00t in the default recipe, up never waits for optional groups, status gains per-group optional plus top-level degraded, ready ignores optional groups; regenerate tests/contract/*.json; (3) trimesh in the root dev group; (4) /api/pipeline serve steps from the cached board (booting, not idle); (5) slices 4-7. Your up-down evidence shows an app on :18713, which is the ui card's port: keep your manual runs on 18711.

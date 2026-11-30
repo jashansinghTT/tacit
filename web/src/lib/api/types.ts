@@ -47,12 +47,22 @@ export interface BoxModel {
   history_ms?: number[]
 }
 
+/** Who serves a model group (CONTRACT 2b): Tacit stops only what it started. */
+export interface GroupServedBy {
+  bundle: string
+  container: string | null
+  started_by_tacit: boolean
+}
+
 export interface BoxChip {
   id: number
   board: string
   group: string
   status: 'ok' | 'degraded' | 'down' | 'idle' | string
   models: BoxModel[]
+  served_by?: GroupServedBy | null
+  /** The exact `tt serve …` command for this group, rendered by the backend. */
+  serve_command?: string | null
   memory?: {
     dram_gib: number
     dram_total_gib: number
@@ -63,10 +73,30 @@ export interface BoxChip {
   }
 }
 
+/** One Tenstorrent device, from `tt device status --json` (CONTRACT 2b). Numbered from 0. */
+export interface BoxDevice {
+  index: number
+  board_type: string
+  temperature_c: number | null
+  power_w: number | null
+  aiclk_mhz: number | null
+  voltage_v: number | null
+  dram_status?: string | null
+}
+
+export interface HostStats {
+  cpu_pct: number
+  ram_pct: number
+  ram_gb: number
+}
+
 export interface BoxStatus {
   /** The chip-1 voice gate: queued listen / interactive / batch requests. */
   speech_queue?: { listen: number; interactive: number; batch: number; busy: boolean }
   host: string
+  /** CPU and RAM of the host (CONTRACT 2b, DECISIONS 16). */
+  host_load?: HostStats | null
+  devices?: BoxDevice[]
   updated_at: string
   chips: BoxChip[]
   totals: { models: number; healthy: number; chips: number }
@@ -688,4 +718,36 @@ export interface AuditListItem {
 export interface Audit extends AuditListItem {
   skill_id: string
   steps: AuditStep[]
+}
+
+// ---------------------------------------------------------------------------------------------
+// v2 jobs, logs and failures (CONTRACT 2). Shared by the step panels, Runs and the Box serve panels.
+
+/** One log line of a job (`GET /api/jobs/{id}/log`, and `{"type":"log", ...}` on the job socket). */
+export interface LogLine {
+  n: number
+  /** Unix seconds. */
+  t: number
+  level: 'info' | 'warn' | 'error' | 'debug' | 'trace' | string
+  text: string
+}
+
+/** One thing to try, from the failure card. The backend may send a plain sentence instead. */
+export interface FailureAction {
+  label: string
+  kind?: 'retry' | 'log' | 'command' | 'link'
+  command?: string | null
+  href?: string | null
+}
+
+/** tt-cli's failure card, classified server-side: diagnose, don't dump. */
+export interface JobFailure {
+  cause: string
+  detail?: string | null
+  evidence?: string | null
+  consequence?: string | null
+  actions?: (FailureAction | string)[]
+  log_path?: string | null
+  /** The log line the evidence came from, when the backend knows it. */
+  log_line?: number | null
 }

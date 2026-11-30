@@ -1,6 +1,6 @@
 import { useMemo, useRef, type MutableRefObject } from 'react'
 import { Canvas, useFrame } from '@react-three/fiber'
-import { Html } from '@react-three/drei'
+import { Html } from '@/three/Html'
 import * as THREE from 'three'
 import type { Vec3 } from '@/lib/api'
 import { handLocal, placeHand } from '@/lib/handModel'

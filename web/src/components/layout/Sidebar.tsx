@@ -1,0 +1,260 @@
+import { useMemo, type ComponentType, type SVGProps } from 'react'
+import { Link, NavLink, useMatch } from 'react-router-dom'
+import { AIVideoGen, CircleAdd, ClockCounterClockwise, Gear, OrgUniversity, QuietBox, Sidebar as SidebarIcon, Tenstorrent } from '@tenstorrent/vesper/icons'
+import { Button } from '@tenstorrent/vesper/button'
+import { IconButton } from '@tenstorrent/vesper/icon-button'
+import { TextButton } from '@tenstorrent/vesper/text-button'
+import { Tooltip } from '@tenstorrent/vesper/tooltip'
+import { Typography } from '@tenstorrent/vesper/typography'
+import { useSkills } from '@/lib/api/queries'
+import type { SkillSummary } from '@/lib/api/types'
+import { useBoxStatus } from '@/lib/box'
+import { cn } from '@/lib/cn'
+
+type Icon = ComponentType<SVGProps<SVGSVGElement>>
+type Dot = { tone: 'error' | 'progress'; label: string }
+
+interface NavItem {
+  to: string
+  label: string
+  icon: Icon
+  testId: string
+  end?: boolean
+  dot?: Dot | null
+}
+
+const RECENT_LIMIT = 20
+
+/** Open WebUI's history groups, by when the skill was made. */
+function groupRecent(skills: SkillSummary[], now = Date.now()) {
+  const day = 24 * 3600 * 1000
+  const startOfToday = new Date(now).setHours(0, 0, 0, 0)
+  const groups: { label: string; items: SkillSummary[] }[] = [
+    { label: 'Today', items: [] },
+    { label: 'Previous 7 days', items: [] },
+    { label: 'Older', items: [] },
+  ]
+  const sorted = [...skills].sort((a, b) => Date.parse(b.created_at) - Date.parse(a.created_at)).slice(0, RECENT_LIMIT)
+  for (const s of sorted) {
+    const t = Date.parse(s.created_at)
+    groups[t >= startOfToday ? 0 : t >= startOfToday - 7 * day ? 1 : 2].items.push(s)
+  }
+  return groups.filter((g) => g.items.length > 0)
+}
+
+function DotBadge({ dot }: { dot: Dot }) {
+  return (
+    <span
+      role="img"
+      aria-label={dot.label}
+      className={cn(
+        'absolute -top-1 -right-1 h-1.5 w-1.5 rounded-full',
+        dot.tone === 'error' ? 'bg-vesper-background-error-base' : 'animate-pulse bg-vesper-background-warning-base',
+      )}
+    />
+  )
+}
+
+function SidebarLink({ item, collapsed, onNavigate }: { item: NavItem; collapsed: boolean; onNavigate?: () => void }) {
+  const Icon = item.icon
+  const link = (
+    <NavLink
+      to={item.to}
+      end={item.end}
+      onClick={onNavigate}
+      data-testid={item.testId}
+      aria-label={collapsed ? item.label : undefined}
+      className={({ isActive }) =>
+        cn(
+          'flex h-10 items-center gap-vesper-3 rounded-vesper-2 px-vesper-3 outline-none focus-visible:shadow-vesper-focus-ring',
+          isActive
+            ? 'bg-vesper-tint-neutral-300 text-vesper-text-primary'
+            : 'text-vesper-text-secondary hover:bg-vesper-tint-neutral-200 hover:text-vesper-text-primary',
+        )
+      }
+    >
+      <span className="relative shrink-0">
+        <Icon className="h-5 w-5" aria-hidden />
+        {item.dot && <DotBadge dot={item.dot} />}
+      </span>
+      <Typography
+        as="span"
+        variant="label-md"
+        className={cn('shrink-0 transition-opacity duration-vesper-default ease-out', collapsed && 'pointer-events-none opacity-0')}
+      >
+        {item.label}
+      </Typography>
+    </NavLink>
+  )
+  if (!collapsed) return link
+  return (
+    <Tooltip content={item.label} side="right">
+      {link}
+    </Tooltip>
+  )
+}
+
+function RecentSkills({ onNavigate }: { onNavigate?: () => void }) {
+  const skills = useSkills()
+  const active = useMatch('/skills/:id')?.params.id
+  const groups = useMemo(() => groupRecent(skills.data ?? []), [skills.data])
+  if (!skills.data?.length) return null
+  return (
+    <div className="flex flex-col gap-vesper-4 border-t border-t-vesper-border-tertiary px-vesper-4 py-vesper-6" data-testid="sidebar-recent">
+      {groups.map((g) => (
+        <div key={g.label} className="flex flex-col gap-vesper-1">
+          <Typography as="h2" variant="label-xs" className="px-vesper-2 pb-vesper-1 text-vesper-text-tertiary">
+            {g.label}
+          </Typography>
+          <ul className="flex flex-col gap-vesper-half">
+            {g.items.map((s) => (
+              <li key={s.id}>
+                <Link
+                  to={`/skills/${s.id}`}
+                  onClick={onNavigate}
+                  data-testid={`recent-${s.id}`}
+                  aria-current={active === s.id ? 'page' : undefined}
+                  className={cn(
+                    'flex h-10 items-center gap-vesper-2 rounded-vesper-2 px-vesper-2 outline-none focus-visible:shadow-vesper-focus-ring',
+                    active === s.id
+                      ? 'bg-vesper-tint-neutral-300 text-vesper-text-primary'
+                      : 'text-vesper-text-secondary hover:bg-vesper-tint-neutral-200 hover:text-vesper-text-primary',
+                  )}
+                >
+                  <Typography as="span" variant="copy-sm" className="min-w-0 flex-1 truncate whitespace-nowrap">
+                    {s.title}
+                  </Typography>
+                  {s.status === 'processing' && <span role="img" aria-label="Processing" className="h-1.5 w-1.5 shrink-0 animate-pulse rounded-full bg-vesper-background-warning-base" />}
+                  {s.status === 'failed' && <span role="img" aria-label="Failed" className="h-1.5 w-1.5 shrink-0 rounded-full bg-vesper-background-error-base" />}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))}
+      {skills.data.length > RECENT_LIMIT && (
+        <TextButton as={Link} to="/" variant="subtle" size="sm" onClick={onNavigate} className="self-start px-vesper-2">
+          All skills
+        </TextButton>
+      )}
+    </div>
+  )
+}
+
+/**
+ * The left sidebar: brand, New skill (Open WebUI's one primary action), the four workspace pages,
+ * the recent skills as history, Settings and the collapse toggle. In the drawer (below 1024px) it
+ * is always expanded and closes itself on navigation.
+ */
+export function Sidebar({
+  collapsed,
+  onToggle,
+  onNavigate,
+  onOpenSettings,
+  drawer,
+}: {
+  collapsed: boolean
+  onToggle?: () => void
+  onNavigate?: () => void
+  onOpenSettings: () => void
+  drawer?: boolean
+}) {
+  const box = useBoxStatus()
+  const boxDown = box.isError || (box.data ? box.data.totals.healthy < box.data.totals.models : false)
+  const items: NavItem[] = [
+    { to: '/', label: 'Skills', icon: AIVideoGen, testId: 'nav-skills', end: true },
+    { to: '/lessons', label: 'Lessons', icon: OrgUniversity, testId: 'nav-lessons' },
+    { to: '/runs', label: 'Runs', icon: ClockCounterClockwise, testId: 'nav-runs' },
+    {
+      to: '/box',
+      label: 'Box',
+      icon: QuietBox,
+      testId: 'nav-box',
+      dot: boxDown ? { tone: 'error', label: box.isError ? 'The box is not answering' : 'A model is down' } : null,
+    },
+  ]
+  return (
+    <nav
+      aria-label="Main"
+      data-testid="sidebar"
+      data-collapsed={collapsed || undefined}
+      className={cn(
+        'flex shrink-0 flex-col overflow-hidden text-left',
+        !drawer && 'border-r border-r-vesper-border-tertiary bg-vesper-background-tertiary transition-[width] duration-vesper-default ease-out',
+        drawer ? 'h-full w-full' : collapsed ? 'w-19' : 'w-60',
+      )}
+    >
+      {!drawer && (
+        <Link to="/" onClick={onNavigate} className="flex h-16 shrink-0 items-center gap-vesper-2 border-b border-b-vesper-border-tertiary pl-vesper-6 outline-none focus-visible:shadow-vesper-focus-ring">
+          <Tenstorrent className="ml-vesper-half h-6 w-6 shrink-0 text-vesper-teal-500" aria-hidden />
+          <Typography as="span" variant="heading-sm" className={cn('shrink-0 font-normal text-vesper-text-primary transition-opacity duration-vesper-default ease-out', collapsed && 'pointer-events-none opacity-0')}>
+            Tacit
+          </Typography>
+          {collapsed && <span className="sr-only">Tacit, go to Skills</span>}
+        </Link>
+      )}
+      <div className="flex min-h-0 flex-1 flex-col overflow-x-hidden overflow-y-auto">
+        <div className={cn('pt-vesper-6', collapsed ? 'flex justify-center' : 'px-vesper-4')}>
+          {collapsed ? (
+            <Tooltip content="New skill" side="right">
+              <IconButton as={Link} to="/new" onClick={onNavigate} variant="subtle" size="md" icon={<CircleAdd />} aria-label="New skill" data-testid="nav-new" />
+            </Tooltip>
+          ) : (
+            <Button as={Link} to="/new" onClick={onNavigate} variant="subtle" size="md" iconLeft={<CircleAdd />} className="w-full" data-testid="nav-new">
+              New skill
+            </Button>
+          )}
+        </div>
+        <div className="flex flex-col gap-vesper-3 px-vesper-4 py-vesper-6">
+          {items.map((item) => (
+            <SidebarLink key={item.to} item={item} collapsed={collapsed} onNavigate={onNavigate} />
+          ))}
+        </div>
+        {!collapsed && <RecentSkills onNavigate={onNavigate} />}
+        <div className="flex flex-1 flex-col justify-end px-vesper-4 pt-vesper-3">
+          <SettingsButton collapsed={collapsed} onClick={onOpenSettings} />
+          <div className={cn('flex h-16 items-center', collapsed ? 'justify-center' : 'justify-end')}>
+            {onToggle && (
+              <Tooltip content={collapsed ? 'Expand sidebar' : 'Collapse sidebar'} side="right">
+                <IconButton
+                  type="button"
+                  variant="ghost"
+                  icon={<SidebarIcon />}
+                  onClick={onToggle}
+                  aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+                  aria-expanded={!collapsed}
+                  data-testid="sidebar-toggle"
+                  className="w-11"
+                />
+              </Tooltip>
+            )}
+          </div>
+        </div>
+      </div>
+    </nav>
+  )
+}
+
+function SettingsButton({ collapsed, onClick }: { collapsed: boolean; onClick: () => void }) {
+  const button = (
+    <button
+      type="button"
+      onClick={onClick}
+      data-testid="nav-settings"
+      aria-label={collapsed ? 'Settings' : undefined}
+      aria-haspopup="dialog"
+      className="flex h-10 w-full items-center gap-vesper-3 rounded-vesper-2 px-vesper-3 text-vesper-text-secondary outline-none hover:bg-vesper-tint-neutral-200 hover:text-vesper-text-primary focus-visible:shadow-vesper-focus-ring"
+    >
+      <Gear className="h-5 w-5 shrink-0" aria-hidden />
+      <Typography as="span" variant="label-md" className={cn('shrink-0 transition-opacity duration-vesper-default ease-out', collapsed && 'pointer-events-none opacity-0')}>
+        Settings
+      </Typography>
+    </button>
+  )
+  if (!collapsed) return button
+  return (
+    <Tooltip content="Settings" side="right">
+      {button}
+    </Tooltip>
+  )
+}

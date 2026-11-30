@@ -3,12 +3,12 @@ import { Link } from 'react-router-dom'
 import { ChevronRight } from 'lucide-react'
 import { cn } from '@/lib/cn'
 
-/** Standard app page container (everything except the landing page). */
+/** The v1 page container. The shell owns <main id="main">, so this is a plain block. */
 export function Page({ children, className, wide, testId }: { children: ReactNode; className?: string; wide?: boolean; testId?: string }) {
   return (
-    <main id="main" data-testid={testId} className={cn('mx-auto w-full max-w-[1680px] px-4 pt-6 pb-24 lg:px-6', wide && 'wide', className)}>
+    <div data-testid={testId} className={cn('mx-auto w-full max-w-[1680px] px-4 pt-6 pb-24 lg:px-6', wide && 'wide', className)}>
       {children}
-    </main>
+    </div>
   )
 }
 
