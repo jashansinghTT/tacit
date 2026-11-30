@@ -1,0 +1,38 @@
+{
+  "hamer": {
+    "status": 200,
+    "ms": 7
+  },
+  "gaze": {
+    "status": 200,
+    "ms": 6
+  },
+  "rfdetr": {
+    "status": 200,
+    "ms": 7
+  },
+  "vggt": {
+    "status": 200,
+    "ms": 7
+  },
+  "whisper": {
+    "status": 200,
+    "ms": 6
+  },
+  "s2pro": {
+    "status": 200,
+    "ms": 6
+  },
+  "music3": {
+    "status": 200,
+    "ms": 6
+  },
+  "llm": {
+    "status": 200,
+    "ms": 5
+  },
+  "gr00t": {
+    "status": null,
+    "error": "[Errno 104] Connection reset by peer"
+  }
+}

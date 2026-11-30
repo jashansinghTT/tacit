@@ -32,7 +32,7 @@ from .expert import V_MAX, ScriptedExpert, _step_toward, natural_yaw
 from .program import parse_program
 from .scene import ARM_JOINTS, FINGER_JOINTS
 
-MODES = ("scripted", "policy", "replay", "gr00t")
+MODES = ("scripted", "policy", "replay", "gr00t", "remote")
 CAMERA_HZ = 5
 GR00T_SECONDS_PER_TASK = 20.0
 
@@ -40,7 +40,8 @@ GR00T_SECONDS_PER_TASK = 20.0
 class Runner:
     def __init__(self, program, mode: str = "scripted", seed: int = 0, policy_path=None,
                  human_path=None, gr00t_url: str | None = None, max_seconds: float | None = None,
-                 gr00t_requery: int = 8, camera_hz: int = CAMERA_HZ):
+                 gr00t_requery: int = 8, camera_hz: int = CAMERA_HZ, variation: dict | None = None,
+                 policy_url: str | None = None, remote_client=None):
         if mode not in MODES:
             raise ValueError(f"mode must be one of {MODES}, got {mode!r}")
         if mode == "policy" and not policy_path:
@@ -48,6 +49,8 @@ class Runner:
         if mode == "policy":
             from .policy import check_program
             check_program(policy_path, program)
+        if mode == "remote" and not (policy_url or remote_client):
+            raise ValueError("remote mode needs the policy server's URL (deploy a run first)")
         if mode == "replay" and human_path is None:
             raise ValueError("replay mode needs human_path (the expert's wrist path)")
         self.program = program
@@ -59,6 +62,9 @@ class Runner:
         self.gr00t_url = gr00t_url
         self.max_seconds = max_seconds
         self.gr00t_requery = gr00t_requery
+        self.variation = variation
+        self.policy_url = policy_url
+        self.remote_client = remote_client
         self.camera_every = max(1, round(30 / camera_hz))
         self._stop = threading.Event()
         self.result: dict | None = None
@@ -133,20 +139,29 @@ class Runner:
         return self.result
 
     def _run(self, realtime: bool, stream: bool, on_step=None):
-        env = SimEnv(self.program, seed=self.seed)
+        env = SimEnv(self.program, seed=self.seed, variation=self.variation)
         layout = env.layout
         cams = None
         ctrl = None
         follower = None
         gr = None
         client = None
+        own_remote = None
         limit = max_steps(layout)
         try:
             if self.mode == "scripted":
                 ctrl = ScriptedExpert(env)
             elif self.mode == "policy":
+                from .demos import make_observer
                 from .policy import PolicyController
-                ctrl = PolicyController(self.policy_path)
+                ctrl = PolicyController(self.policy_path, observer=make_observer(self.variation, env, self.seed))
+            elif self.mode == "remote":
+                from .client import PolicyClient, RemoteController
+                from .demos import make_observer
+                rc = self.remote_client
+                if rc is None:
+                    rc = own_remote = PolicyClient(self.policy_url)
+                ctrl = RemoteController(rc, observer=make_observer(self.variation, env, self.seed))
             elif self.mode == "replay":
                 from .retarget import PathFollower, retarget_wrist_path
                 hp = self.human_path
@@ -195,12 +210,19 @@ class Runner:
                 if self._stop.is_set():
                     reason = "stopped"
                     break
-                if self.mode in ("scripted", "policy"):
+                if self.mode in ("scripted", "policy", "remote"):
                     if self.mode == "scripted":
                         a = ctrl.act()
                         env.step_ee(a.pos, a.yaw, a.grip)
                     else:
-                        pos, yaw, grip = ctrl.act(env)
+                        try:
+                            pos, yaw, grip = ctrl.act(env)
+                        except Exception as e:  # noqa: BLE001 - a lost server ends the episode, not the run
+                            from .client import PolicyServerLost
+                            if not isinstance(e, PolicyServerLost):
+                                raise
+                            reason = "policy server unavailable"
+                            break
                         env.step_ee(pos, yaw, grip)
                 elif self.mode == "replay":
                     if follower.t0 is None:
@@ -273,6 +295,8 @@ class Runner:
                 self.result["gr00t"] = {"calls": len(ms),
                                         "p50_ms": round(float(np.median(ms)), 1) if ms else None,
                                         "max_ms": round(float(np.max(ms)), 1) if ms else None}
+            if self.mode == "remote":
+                self.result["remote"] = ctrl.counters()
             if self.mode == "replay":
                 self.result["tracking_error_m"] = round(float(np.mean(follower.errors)), 4) if follower.errors else None
             if stream:
@@ -284,6 +308,8 @@ class Runner:
                 cams.close()
             if client is not None:
                 client.close()
+            if own_remote is not None:
+                own_remote.close()
 
     @staticmethod
     def _phase(env: SimEnv, follower) -> str:
@@ -314,7 +340,8 @@ def evaluate_policy(program, policy_path, trials: int = 20, seed: int = 0, on_tr
     """Run the policy on `trials` randomised scenes (seeds seed .. seed + trials - 1).
 
     `on_trial(i, trials, result)` is called after each trial. Returns
-    {success_rate, trials: [{seed, success, steps, reason}]}. Raises ProgramMismatch if the
+    {success_rate, ci: [lo, hi] (Wilson 95%), trials: [{seed, success, steps, reason}]}. The v2
+    evaluation (`tacit_sim.evaluate`) runs task splits in parallel with paired baselines. Raises ProgramMismatch if the
     policy was trained on a different program.
     """
     from .policy import check_program
@@ -328,5 +355,10 @@ def evaluate_policy(program, policy_path, trials: int = 20, seed: int = 0, on_tr
         out.append(row)
         if on_trial:
             on_trial(i, trials, row)
-    rate = sum(r["success"] for r in out) / max(1, trials)
-    return {"success_rate": round(rate, 4), "trials": out, "seconds": round(time.time() - t0, 2)}
+    from .stats import wilson
+
+    k = sum(r["success"] for r in out)
+    rate = k / max(1, trials)
+    lo, hi = wilson(k, trials)
+    return {"success_rate": round(rate, 4), "ci": [round(lo, 4), round(hi, 4)], "trials": out,
+            "seconds": round(time.time() - t0, 2)}

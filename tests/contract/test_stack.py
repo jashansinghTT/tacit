@@ -26,8 +26,9 @@ def states(box: FakeBox) -> dict:
 
 def up(box: FakeBox, **kw):
     built = kw.pop("built", [])
+    setups = kw.pop("setups", [])
     return stack.up(box.recipe, quiet_ui(), box=box, tt_model=TT, poll=0, build_vision=lambda g, ui: built.append(g["name"]),
-                    wait=kw.pop("wait", 0.2), **kw)
+                    wait=kw.pop("wait", 0.2), setup=lambda ui: setups.append(1), **kw)
 
 
 # --------------------------------------------------------------------------------------- board
@@ -85,7 +86,7 @@ def test_status_json_when_nothing_runs_exits_zero_with_every_group_absent(monkey
     assert s["ready"] is False and s["app"] == {"running": False, "pid": None, "url": None, "healthy": False}
     assert [(g["name"], g["state"], g["chips"]) for g in s["groups"]] == [
         ("vision", "absent", [0]), ("speech", "absent", [1]), ("llm", "absent", [2]), ("gr00t", "absent", [3])]
-    assert set(s) == {"version", "home", "recipe", "ready", "docker", "app", "groups"}
+    assert set(s) == {"version", "home", "recipe", "ready", "degraded", "docker", "app", "groups"}
 
 
 def test_status_human_output_names_every_chip(monkeypatch):
@@ -168,7 +169,7 @@ def test_another_recipe_forgets_groups_it_does_not_have_unless_tacit_started_the
         box.running(g)
     stack.write_state({"recipe": "default", "groups": {"gr00t": {"started_by_tacit": False}}, "app": {}})
     smaller = {**box.recipe, "name": "no-gr00t", "groups": [g for g in box.recipe["groups"] if g["name"] != "gr00t"]}
-    stack.up(smaller, quiet_ui(), box=box, tt_model=TT, poll=0, wait=0.2)
+    stack.up(smaller, quiet_ui(), box=box, tt_model=TT, poll=0, wait=0.2, setup=lambda ui: None)
     assert sorted(stack.read_state()["groups"]) == ["llm", "speech", "vision"]
 
 
@@ -185,15 +186,15 @@ def test_a_blocked_board_runs_nothing_and_names_the_holder():
 
 def test_a_failure_stops_only_what_this_run_started_and_did_not_come_up():
     box = FakeBox()
-    box.running("vision")                     # reused, ready
-    box.running("gr00t", state="boot")        # reused, never gets ready
+    box.running("vision", state="boot")       # reused, never gets ready
+    box.running("gr00t")                      # reused, ready (optional)
     box.behaviour.update(speech="fail", llm="boot")
     with pytest.raises(Failure) as e:
         up(box)
     assert box.stopped() == ["jashansinghTT/gpt-oss-20b-blackhole-fast"]   # started by this run, never ready
-    assert e.value.cause == "gr00t, llm, speech did not come up"
+    assert e.value.cause == "llm, speech, vision did not come up"
     assert "Stopped what this run started and did not come up: llm." in e.value.consequence
-    assert "Left running (it was running before): gr00t" in e.value.consequence
+    assert "Left running (it was running before): vision" in e.value.consequence
     st = stack.read_state()
     assert "llm" not in st["groups"] and st["groups"]["vision"]["started_by_tacit"] is False
     assert not box.procs   # the app was not started
@@ -201,21 +202,21 @@ def test_a_failure_stops_only_what_this_run_started_and_did_not_come_up():
 
 def test_a_container_left_by_a_failed_serve_is_stopped():
     box = FakeBox()
-    for g in ("vision", "speech", "llm"):
+    for g in ("vision", "speech", "gr00t"):
         box.running(g)
-    box.behaviour.update(gr00t="crash")
+    box.behaviour.update(llm="crash")
     with pytest.raises(Failure):
         up(box)
-    assert box.stopped() == ["changh95/GR00T-N1.7-3B-p150"] and "gr00t" not in stack.read_state()["groups"]
+    assert box.stopped() == ["jashansinghTT/gpt-oss-20b-blackhole-fast"] and "llm" not in stack.read_state()["groups"]
 
 
 def test_a_ready_group_this_run_started_is_kept_when_another_fails():
     box = FakeBox()
-    box.behaviour.update(gr00t="fail")
+    box.behaviour.update(llm="fail")
     with pytest.raises(Failure):
         up(box)
     st = stack.read_state()["groups"]
-    assert sorted(st) == ["llm", "speech", "vision"] and all(g["started_by_tacit"] for g in st.values())
+    assert sorted(st) == ["gr00t", "speech", "vision"] and all(g["started_by_tacit"] for g in st.values())
     assert box.stopped() == []
 
 
@@ -302,3 +303,73 @@ def test_up_cli_refusal_is_a_card_on_stderr_and_json_on_stdout(monkeypatch):
 def test_recipe_paths_resolve_to_the_packaged_default():
     r = recipes.load()
     assert r["path"].endswith("default.toml") and recipes.load(r["path"])["name"] == "default"
+
+
+def test_up_runs_setup_when_the_models_or_samples_are_missing_and_not_when_done(monkeypatch):
+    from tacit import steps
+    box = FakeBox()
+    for g in ("vision", "speech", "llm", "gr00t"):
+        box.running(g)
+    setups = []
+    monkeypatch.setattr(steps, "setup_state", lambda: {"done": False, "summary": ""})
+    up(box, setups=setups)
+    assert setups == [1]
+    stack.down(box.recipe, quiet_ui(), box=box, tt_model=TT)
+    monkeypatch.setattr(steps, "setup_state", lambda: {"done": True, "summary": ""})
+    up(box, setups=setups)
+    assert setups == [1]
+
+
+# ------------------------------------------------------------------------- optional groups (DECISIONS 22)
+def test_up_does_not_wait_for_an_optional_group_that_is_booting():
+    box = FakeBox()
+    for g in ("vision", "speech", "llm"):
+        box.running(g)
+    box.running("gr00t", state="boot")
+    out = up(box, wait=30)                    # would time out if it waited for gr00t
+    assert out["url"] == "http://127.0.0.1:8710" and box.served() == []
+    s = stack.status(box.recipe, box)
+    assert s["ready"] is True and s["degraded"] is True
+    assert {g["name"]: (g["state"], g["optional"]) for g in s["groups"]}["gr00t"] == ("booting", True)
+
+
+def test_an_absent_optional_group_is_served_but_not_waited_for_and_down_stops_it():
+    box = FakeBox()
+    for g in ("vision", "speech", "llm"):
+        box.running(g)
+    box.behaviour.update(gr00t="boot")
+    out = up(box, wait=30)
+    assert [a[2] for a in box.served()] == ["changh95/GR00T-N1.7-3B-p150"] and out["started"] == ["gr00t"]
+    assert stack.read_state()["groups"]["gr00t"]["started_by_tacit"] is True
+    stack.down(box.recipe, quiet_ui(), box=box, tt_model=TT)
+    assert box.stopped() == ["changh95/GR00T-N1.7-3B-p150"]
+
+
+def test_a_blocked_optional_group_is_noted_not_refused():
+    box = FakeBox()
+    for g in ("vision", "speech", "llm"):
+        box.running(g)
+    box.container("tt-inference-server-whisper", [3])
+    out = up(box)
+    assert out["url"] and box.served() == []
+    assert stack.status(box.recipe, box)["degraded"] is True
+
+
+def test_an_optional_group_whose_serve_fails_does_not_stop_the_app():
+    box = FakeBox()
+    for g in ("vision", "speech", "llm"):
+        box.running(g)
+    box.behaviour.update(gr00t="fail")
+    out = up(box)
+    assert out["url"] and box.stopped() == [] and "gr00t" not in stack.read_state()["groups"]
+
+
+def test_already_running_ignores_an_optional_group_that_is_not_ready():
+    box = FakeBox()
+    for g in ("vision", "speech", "llm"):
+        box.running(g)
+    box.running("gr00t", state="boot")
+    pid = box.app_up(8710)
+    config.RUN_DIR.mkdir(parents=True, exist_ok=True)
+    (config.RUN_DIR / "app.json").write_text(json.dumps({"pid": pid, "url": "http://127.0.0.1:8710"}))
+    assert up(box)["already_running"] is True and box.runs == []

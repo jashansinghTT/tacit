@@ -1,19 +1,24 @@
 # Status: ui
 State: running
-Updated: 2026-11-30T18:12:43+00:00
+Updated: 2026-11-30T18:24:09+00:00
 
 ## Works
-- Slice 1 = checklist 1-5 (baseline, dependencies, styles, shell, primitives), v2/ui at 5dd0752 with main
-  (fcd3a14) merged in cleanly. See handoff.md.
-- At 5dd0752: `npm run typecheck`, `npm run lint`, `npm run build` green; `npm test` (vitest) 34/34;
-  mock Playwright smoke + screenshots 58/58 (evidence/ui/slice1/e2e.txt): shell tests (sidebar, skip
-  link, recents, box menu, footer, theme persistence, sidebar collapse, drawer, redirects, 404),
-  primitives tests (step states, checklist, failure card, param preview + lock, copy via Clipboard API,
-  copy fallback on plain HTTP, select + toast when nothing copies, log follow/jump/filter) and axe
-  (wcag2a/aa, 21, 22aa) clean on the gallery in light and dark. Screenshots: evidence/ui/slice1/*.png.
-- Real build: 0 mockFetch, gallery stripped, no Google Fonts, no dist/mock.
-- Baseline (before any change): 27 passed, 6 failed (flows.spec F2-F7, real-stack only);
-  evidence/ui/before/ (15 shots), evidence/ui/baseline-smoke.txt.
+- Slice 1 (checklist 1-5) merged to main by the lead (2698528). main merged into v2/ui (fast-forward).
+- qa review of 513764d, fixed in 9edad04: (2) 390px header keeps its title (box menu shows its dot below
+  640px, count kept in its accessible name; theme switcher moves into the drawer; title min 6rem);
+  (4) About uses Vesper Code, no mid-flag wrap; (7) mock /api/health is the v2 shape (2.0.0b1, home,
+  recipe, pid). (3) the "see-through" light drawer: not a defect, qa's shot was taken ~60ms into
+  Vesper's 0.2s fade; settled it is opaque (opacity 1, bg #f8fcfb) over a 0.6 scrim. Measured both
+  with and without reduced motion; the drawer e2e test now checks it. (1) host_load was 91bf66f.
+  Shell e2e 12/12 after the fixes. (5) and (6) come with the Runs page.
+- Step 6 data layer (in progress, uncommitted): v2 types (JobV2, typed JobEvent, PipelineStep, robot v2
+  per CONTRACT 3), lib/api/v2.ts, lib/jobs.ts hooks (useJobs, usePipeline, useSkillPipeline,
+  useJobFeed: log history + socket events keyed on "type" + polling fallback, useCommandPreview for
+  POST /api/pipeline/preview, useRunStep, useCancelJob). Mock: one v2 job engine (lib/mock/jobs2.ts,
+  deterministic from elapsed time, so poll/log/socket agree), process replays the real captured
+  job_7e097eae (34 lines) at 1/8 time, TACIT_FAULT-like switch (localStorage tacit.mock.fault),
+  cancel via cancelling, typed socket events, robot v2 routes with Wilson intervals and seeded
+  history, pipeline + preview routes (renderer ported for the mock only). vitest 41/41.
 
 ## Decisions (mine)
 - v1 pages render as scoped dark islands (.tacit-legacy) until each is rebuilt: Vesper themes only from
@@ -27,9 +32,9 @@ Updated: 2026-11-30T18:12:43+00:00
 - flows.spec.ts no longer runs in the mock smoke project (it is the real-stack SPEC suite).
 
 ## Next
-- Lead 18:12: slice 1 merged (2698528). Now: merge main; fix qa review items 2 (390px title), 3 (light
-  drawer see-through), 4 (--device-id wraps in About), 7 (mock /api/health v2 shape); then data layer
-  (with POST /api/pipeline/preview, DECISIONS 25) and Box.
+- Finish step 6: FailureCard by action kind, 'cancelling', null command; drop applyFlags (DECISIONS 25);
+  a PipelineStepPanel that binds a PipelineStep + its job feed to StepPanel. Commit with the mock e2e green.
+- Then Box (step 7): device cards, models table, serve panels.
 - Step 6 data layer on main's real shapes (jobs list/log/cancel, typed WS events keyed on "type",
   /api/pipeline, /api/skills/{id}/pipeline, box telemetry, robot v2), mock handlers replaying the real
   captured process job (job_7e097eae, 34 lines) and a TACIT_FAULT-shaped failure.

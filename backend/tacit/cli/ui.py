@@ -46,6 +46,7 @@ class Failure(Exception):
     consequence: str = ""
     actions: list[str] = field(default_factory=list)
     log_path: str | None = None
+    code: int = 1          # the exit code (7: unsupported, with the next step)
 
     def __str__(self) -> str:
         return self.cause

@@ -1,0 +1,15 @@
+$ tt launch list   (18:20:59Z)
+                                                             tt launch                                                             
+┏━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓
+┃ client        ┃ kind        ┃ model                              ┃ status         ┃ configures                                  ┃
+┡━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┩
+│ opencode      │ terminal    │ tool calling                       │ needs opencode │ /home/jashan/.config/opencode/opencode.json │
+│ pi            │ terminal    │ tool calling                       │ needs pi       │ /home/jashan/.pi/agent/models.json          │
+│ aider         │ terminal    │ tool calling                       │ needs aider    │ environment (this run only)                 │
+│ qwencode      │ terminal    │ tool calling                       │ needs qwen     │ /home/jashan/.qwen/settings.json            │
+│ hermes        │ terminal    │ tool calling                       │ needs hermes   │ environment (this run only)                 │
+│ openwebui     │ web service │ any chat model                     │ ready          │ container tt-open-webui                     │
+│ anythingllm   │ web service │ any chat model                     │ ready          │ container tt-anythingllm                    │
+│ deep-research │ web service │ a bundle its recipes name          │ ready          │ tt-deep-research app                        │
+│ tacit         │ web service │ its own recipe (9 models, 4 chips) │ ready          │ Tacit app                                   │
+└───────────────┴─────────────┴────────────────────────────────────┴────────────────┴─────────────────────────────────────────────┘

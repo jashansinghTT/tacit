@@ -1,29 +1,27 @@
 # Status: app
 State: running
-Updated: 2026-11-30T18:12:48+00:00
+Updated: 2026-11-30T18:32:22+00:00
 
 ## Works
-- Merged into main: slices 1-3 (8c61b69). Release v2.0.0b1 = 04c9a97 (after slice 3).
-- **Ready to merge: v2/app at 3a84d1c** (5 commits): trimesh dev dep; CLI client (DECISIONS 19 lookup, failure cards,
-  job follower); app verbs skill ingest|list|show|process|verify, jobs, logs, cancel, audit, lesson, open;
-  tacit setup with assets.lock.json (models and samples pinned by sha256, resume, cut, credits); up runs setup when
-  needed. See handoff.md.
-- Real models: CLI ingest → ready skill in 2 m 43 s; real setup 155 MB in 29 s (evidence/app/slice4-setup.md,
-  slice5-verbs.md).
-- Tests: backend 121, contract 31, sim 37 + 2 skipped.
+- Merged into main: slices 1-5, optional groups and preview (a38a649).
+- Release v2.0.0b1 = fc51e7e46455d2478960f189da12fbbaeae05bfb (on a38a649; sent to the lead).
+- **Ready to merge: v2/app at da8c2a6** (3 commits on a38a649): GRAMMAR-vs-CLI contract test (robot verbs strict
+  xfail until cli/robot.py lands); slice 6: expert/trainee names, consent {motion_data, video, by, at} + v1 keys,
+  require_consent → 409, skill ingest --expert/--consent, skill consent; /api/box host_load, devices (sysfs), served_by,
+  serve_command. See handoff.md.
+- Tests: backend 133, contract 40 + 6 xfailed, sim 37 + 2 skipped. Live: evidence/app/slice6-box-people.md.
 
 ## Next
-- Slice 6: expert/consent on skills (PATCH), export gate 409, lesson trainee, /api/box devices + host_load +
-  served_by/serve_command; then slice 7 (degraded mode fast), /api/pipeline serve steps from the board,
-  `tacit run` once robot's API is on main, docs.
+- Slice 7 (degraded mode fast), `tacit run` once robot's API is on main, docs quick start (slice 9), release after merges.
 
 ## Blockers
 None.
 
 ## For the lead
-- Merge v2/app at 3a84d1c; then re-run deploy/release.sh --force if the cli pin should include setup and the verbs.
-- robot can now import its client helpers from tacit.cli.client (handoff.md).
-- Still open from slice 3: optional recipe groups (a stuck GR00T blocks `tacit up` on the default recipe).
+- A tt-smi I started (pid 2680859, from one `tt device status --json` call) is stuck in D state holding
+  /dev/tenstorrent/0-2, SIGKILL pending since 18:26Z (like the stray tt-flash). Chip 3's owner should know before
+  restarting GR00T. The app never calls `tt device status` (devices from sysfs only).
+- CONTRACT 2b wording: `expert` stays an object {id, name, title} (both UIs read expert.name); PATCH takes a name string.
 
 ## Needs the user
 - Pushing the v2.0.0b1 tag (later, when the release is final).

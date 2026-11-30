@@ -1,47 +1,43 @@
-# Handoff: app, slice 4 (setup) and slice 5 (CLI client and app verbs)
+# Handoff: app, GRAMMAR contract test and slice 6 (people, consent, box)
 
-Branch `v2/app` at `3a84d1c`, 5 commits on main `8c61b69`:
+Branch `v2/app` at `da8c2a6`, 3 commits on main `a38a649`:
 
 ```
-3a84d1c Add tacit setup: pinned models and sample videos, fetched and cut
-0574b17 Keep the title given to tacit skill ingest
-db5ffe1 Add the app's verbs: skill, jobs, logs, cancel, audit, lesson, open
-7f629f4 Add the CLI's app client and job follower
-ea968c5 Add trimesh to the root dev group so the root env runs the sim tests
+da8c2a6 Report devices, host load and who serves each chip on /api/box
+d8dcecf Name the expert and trainee, and carry the expert's consent
+b9cd603 Check that the preview grammar matches the real tacit CLI
 ```
 
 ## What it gives
-- **trimesh** in the root dev group (your 17:44 note): the root project env runs sim's web-asset tests.
-- **backend/tacit/cli/client.py**: the app lookup of DECISIONS 19 (TACIT_URL, then run/app.json, then :8710),
-  `call` (API errors and an absent app become failure cards; exit 7 for unsupported), `follow` (prints a job's
-  log on stderr until it ends; a failed job ends in its own card, exit 1; Ctrl-C stops following, exit 130),
-  `start`, `tt`, `run_verb`.
-- **App verbs** (CONTRACT 4, DECISIONS 18): skill ingest|list|show|process|verify, jobs, logs [--follow], cancel,
-  audit run|show, lesson list|show, open. `skill ingest --title` keeps the title (locked with PATCH; found on the
-  real models, where the writer renamed it).
-- **tacit setup** (slice 4): assets.lock.json pins the MediaPipe models and the two Pexels originals by URL, size
-  and sha256, with credit, licence and how each sample is cut; downloads resume with Range, a wrong file is
-  refused and deleted, clips and thumbnails are cut with ffmpeg, samples.json written, credits shown. The Pixabay
-  clip is optional and skipped with a note (or used if saved by hand). `tacit up` runs setup when it is not done
-  (samples only warn there). The setup step counts samples against the lock ("2 of 3 sample videos (1 optional
-  skipped)", your earlier note). The lock ships in the wheel.
+- **Release** (your 18:23 ask): v2.0.0b1 = `fc51e7e46455d2478960f189da12fbbaeae05bfb` on a38a649 (sent; evidence/app/release.md).
+- **tests/contract/test_grammar.py**: walks the Typer tree; every `commands.GRAMMAR` verb exists with enough
+  positionals and every flag. Robot verbs are strict xfail while tacit.cli.robot is absent; robot's current
+  branch already satisfies the table (checked against its worktree), so they pass the moment it lands.
+- **People and consent** (CONTRACT 2b): expert and trainee are free-text names (person rows `x_<slug>`); skills keep
+  the `expert` object `{id, name, title}` both UIs read (PATCH takes a string). `consent` has the contract keys
+  `{motion_data, video, by, at}` with the v1 keys mirrored; new skills have no consent until given (capture form or
+  PATCH). `tacit.people.require_consent(skill)` → 409 `consent_required` (the robot card calls it in exports of human
+  motion). Lesson sessions take `trainee`. CLI: `skill ingest --expert NAME --consent`, `skill consent <skill> [--by] [--revoke]`.
+- **/api/box**: `host_load {cpu_pct, ram_pct, ram_gb (total), cpus}`, `devices` from sysfs/hwmon, and per chip
+  `served_by {bundle, container, started_by_tacit}`, `serve_command`, `recipe_group`, `optional`.
+- docs/API.md section "People, consent and the box".
+
+## Decisions I made
+- **Contract shape:** `expert` stays an object, not a bare string (both UIs read `expert.name`; a string would break them).
+  Please amend CONTRACT 2b's wording.
+- **No `tt device status` in the app:** devices come from sysfs only. Tried once, `tt device status` hung (20 s) and left
+  a tt-smi child in D state holding /dev/tenstorrent/0-2 open, blocked like the stray tt-flash. I SIGKILLed it at
+  18:26Z; SIGKILL is pending; it was still in D state at 18:31Z. **Chip 3's owner should know before restarting GR00T**
+  (same handling as DECISIONS 23).
+- Sample skills seeded from stock clips keep v1's auto-consent (their licence covers use); uploads and live captures
+  start without consent.
 
 ## Gate evidence
-- `.venv/bin/python -m pytest backend/tests -q` → **121 passed**; `.venv/bin/python -m pytest tests/contract -q` →
-  **31 passed**; `cd sim && ../.venv/bin/python -m pytest tests -q` → **37 passed, 2 skipped**.
-- Real models: `tacit up` (reuse) + `tacit skill ingest` of a 38 s clip → ready skill in 2 m 43 s, followed live;
-  jobs, logs, show, open; `tacit down` stopped only the app (evidence/app/slice5-verbs.md).
-- Real `tacit setup` in a fresh home: 155 MB fetched, checked and cut in 29 s; second run fetches nothing; clips
-  1280x720, 44.5 s and 38.0 s (evidence/app/slice4-setup.md).
-- Release after slice 3: v2.0.0b1 = 04c9a97 (evidence/app/release.md). Re-run `deploy/release.sh --force` after
-  this merge if the cli card's pin should carry setup and the verbs.
+- backend **133 passed**; tests/contract **40 passed, 6 xfailed** (robot verbs); sim **37 passed, 2 skipped**.
+- Real box (:18711, read-only): evidence/app/slice6-box-people.md. Four devices at 43-48 °C, 1350 MHz; host 249.3 GB,
+  16 CPUs; chips 0-2 `ok` with their containers, chip 3 `down` (optional); a live skill with `expert: "Ana Silva"` has no
+  consent until `tacit skill consent` gives it.
 
-## For other cards
-- robot: cli/robot.py keeps private copies of app_url/_call/follow (with app.json before TACIT_URL). It can import
-  `app_url, call, follow, start, tt, run_verb` from tacit.cli.client and drop them.
-- qa: `tacit skill ingest <video>` is the Done-means-3 CLI path; `tacit setup` gives the two sample videos.
-
-## Not in this slice
-- `tacit run` (skill then robot steps) waits for robot's v2 API on main; it is listed as not yet in the
-  CONTRACT 4 name test, with the robot verbs.
-- Slice 6 (expert/consent on skills, export gate, lesson trainee, /api/box devices, host_load, served_by) is next.
+## Next (after review)
+- Slice 7 (degraded mode fast: skip a model whose health failed recently), `tacit run` once robot's API is on main,
+  README/OVERVIEW quick start (slice 9), release after the next merge.
