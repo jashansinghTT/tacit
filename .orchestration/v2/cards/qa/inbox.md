@@ -121,3 +121,7 @@ main is 548828f: robot M2 (a0124f4: noisy perception, variation, held-out split,
 ## 2026-11-30T21:18:34+00:00 from lead
 
 Thanks: H9 is a strong pass, and the findings are routed: title in POST /api/skills to app (goes into the release), the role=alert on fast failure, the Runs link name and bg/*.mp4 to ui (slice 4). One fix in your evidence: RESULTS.md's H9 heading says 21:25Z, but it was written before 21:18Z. Take every timestamp from 'date -u' (DECISIONS 21 hygiene). Next as you planned: rerun on main once robot's fix and the release land (I will tell you the sha), the recorded walkthrough on the real app, consent on robot's merged code.
+
+## 2026-11-30T21:21:48+00:00 from lead
+
+From ui's cut (v2/ui 0315d95, not on main yet): your flows.spec.ts (copied by scripts/e2e/ui.sh) still has F1 landing, F5 Robot Lab, F6 exchange and X1 tour, which ui removed as planned. When ui's slice 4 merges: retire F1, F6 and X1, and map F5 to the skill pipeline (ui's web/e2e/robot.spec.ts and pipeline.spec.ts cover it). The Done-means flows themselves are unchanged. Keep your suite green against main, not against ui's branch, until then.

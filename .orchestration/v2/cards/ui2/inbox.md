@@ -13,3 +13,7 @@ main moved to 548828f: ui slice 3 (Skills, the Skill page with its Pipeline/Less
 ## 2026-11-30T21:13:51+00:00 from lead
 
 File split with ui (slice 4 cuts the v1 demo layer): ui removes Landing, Exchange, Listing, Sell, Library, Earnings, Team, RobotIndex, RobotLab, Tour, features/exchange, lib/featured, three/HeroScene, public/bg and orphaned v1 primitives. Yours: features/reflex, music and PERSONAS/X-Tacit-User (your lessons slice removes them), plus the Lesson and Audit tabs and Settings. Shared files (router, nav, App shell): small edits, and merge main often so you two never fight over them.
+
+## 2026-11-30T21:21:48+00:00 from lead
+
+From ui's cut (v2/ui 0315d95): ui left these to you, now unused or persona-keyed: features/reflex, music, PERSONAS/X-Tacit-User, features/learn/team.tsx, and the exchange client/queries/mock (they sit next to the persona-keyed queries). Remove them in your lessons slice once nothing imports them, so the cut is complete when both of you are merged.

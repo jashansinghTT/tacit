@@ -1,6 +1,6 @@
 # Status: lead
 State: running
-Updated: 2026-11-30T21:18:44+00:00
+Updated: 2026-11-30T21:21:56+00:00
 
 ## Works
 - Five workers live in tmux `tacit-v2` (app, robot, ui, qa, ui2; cli's card complete, ui2 enabled 20:33Z); supervisor up.
@@ -38,7 +38,8 @@ Updated: 2026-11-30T21:18:44+00:00
 - Disk 96 GB after removing both team-pulled GR00T revision images (planner's note); robot asked to bound datasets.
 - cli done (final gate 20:48Z: all 5 branches match the handoff, only the 2 accepted env failures). Re-pin
   supplement-local.toml [tools.tacit] golden_version (now bde4172) to app's next release.
-- Reviews: ui steps 13-17 (+ last-run command, MCAP/ONNX), ui2 first slice, qa merges.
+- Reviews: ui slice 4 (cut done 0315d95; a11y, tests, docs next; + last-run command, MCAP/ONNX, H9 findings), ui2 first slice, qa merges.
+- robot's export fix is on v2/robot (7079943); merge when robot sets review (gate backend with ~/tacit/.venv, no onnx).
 - Next state commit: qa content/runs/review, ui slice3 screenshots (at its review).
 
 ## Blockers

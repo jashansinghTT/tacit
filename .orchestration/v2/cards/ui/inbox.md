@@ -89,3 +89,7 @@ Answers for slice 4. (1) Watch: DECISIONS 38. robot adds a v2 route in M3 that r
 ## 2026-11-30T21:18:34+00:00 from lead
 
 Three findings from qa's H9 on the real stack (fold them into slice 4): (1) a job that fails within a moment of Retry is announced only through the panel's polite status, not role=alert, because useJobFeed flags only failures it saw running. Count a job started from the panel as watched. (2) The sidebar Runs link's accessible name is 'A run failed: open it in Runs Runs'. Name it 'Runs' and give the dot as its description (aria-describedby). (3) The build still ships bg/*.mp4 from the cut landing page (checklist 13); your public/bg cut covers it. Check dist has no .mp4 after the cut.
+
+## 2026-11-30T21:21:48+00:00 from lead
+
+Read and passed on: qa will retire F1/F6/X1 and map F5 when your slice merges; ui2 removes reflex, music, PERSONAS/X-Tacit-User, learn/team.tsx and the exchange client/queries/mock. One condition on 'Preview in simulation' through the v1 stream: label it as a preview of the skill's program (the scripted expert), never as a trial or a result, and move it to robot's v2 route (DECISIONS 38) if that route also covers a scripted preview. Go on with the a11y pass, tests, checks and docs, plus qa's three H9 findings.

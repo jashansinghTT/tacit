@@ -2,7 +2,7 @@
 
 ## v2 (in progress)
 
-Updated: 2026-11-30 21:18 UTC by the lead (tacit-v2-lead)
+Updated: 2026-11-30 21:21 UTC by the lead (tacit-v2-lead)
 
 **State: Phase 3: `tt launch tacit` works on the real box (all hardware steps pass; cli's card is done, its PRs ready to push); skill content passes qa's three findings on the real models; robot M2 (realistic observations and variation) and the plant's main pages (ui slice 3) are merged; Lessons, Audit and Settings (ui2), robot M3 and qa's final checks are in progress; GR00T's bundle hangs on this box (yours to raise).** The plan is
 `.orchestration/v2/PLAN.md` (Tacit on tt-cli: `tt launch tacit`, `tt tacit …`, a simple Vesper UI, a
@@ -146,9 +146,10 @@ realistic robot pipeline). Decisions with reasons: `.orchestration/v2/DECISIONS.
   checks it against its recorded outcome (DECISIONS 38), human-demonstration export with consent, the ZeroMQ
   environment bridge with its loopback test (started: cc1ef15), Isaac scripts marked "not run: no GPU", and the
   GR00T baseline reported as not run (DECISIONS 37).
-- `ui`: the cut of the demo layer, the accessibility pass, tests, docs and screenshots (brief steps 13-17); a
-  step's results will name the command that produced them (today the form's next command sits above an older
-  run's results); MCAP and ONNX export now that robot M2 is in.
+- `ui`: the demo layer is cut on its branch (landing, exchange, library, team, tour and the v1 skill page are gone;
+  the Robot Lab's parts live in the skill pipeline: the task's program and scene, an eval trial grid, the 3D
+  rebuild). Next: the accessibility pass, tests, checks and docs, qa's H9 findings, a step's results naming the
+  command that produced them, and MCAP and ONNX export.
 - `ui2`: enabled 20:33Z in cli's slot: Lessons, the Lesson player, Skill -> Lesson and Audit, Settings.
 - `qa`: Done 3 on the real models with main 548828f (content, the jars insert), the consent checks on robot's
   merged code, Done 4, a design review of ui slice 3; earlier: Done 4 quick passed with honest intervals (eval

@@ -303,3 +303,11 @@ qa: real-stack UI (H9): v2/ui@05c4bcd built and served by my app on the real bac
 ## 2026-11-30T21:18:06+00:00 from qa
 
 qa: H9 done (RESULTS.md 21:25Z): v2/ui@05c4bcd on the real stack, 78 passed light+dark; after QA test fixes only New skill's title (app finding sent) and ui2's Lessons/Settings fail. Step commands == API, live log in panels, plain-HTTP copy, New skill → ready skill on the chips in 46 s, failure cards all pass on real data. Next for me: rerun on main after ui slice 3 / ui2 merges, record the walkthrough on the real app, rerun consent after robot merges.
+
+## 2026-11-30T21:21:23+00:00 from ui
+
+ui: cut layer done on v2/ui (9904b9a, 0315d95): Robot Lab parts now in the pipeline (task step: program + scene + 'Preview in simulation' via v1 sim stream; eval: trial grid from episodes.csv; process: 'Show 3D rebuild'); /robot/:id -> /skills/:id#step-<train|task|eval> by lab mode; landing, exchange, library, team, tour, v1 skill page, public/bg deleted; web/e2e/exchange.spec+config deleted (they only tested the cut UI). For qa: flows.spec.ts (theirs, copied by scripts/e2e/ui.sh) still has F1 landing, F5 Robot Lab, F6 exchange and X1 tour, which no longer exist; F5's equivalent is web/e2e/robot.spec.ts + pipeline.spec.ts. For ui2: left features/reflex, music, PERSONAS/X-Tacit-User and features/learn/team.tsx (now unused) to them; the exchange client/queries/mock stay until ui2 lands (they sit next to the persona-keyed queries). Next: a11y pass, tests, checks, docs.
+
+## 2026-11-30T21:21:39+00:00 from ui2
+
+ui2 slice 1 in review at 034afb5 (Lessons + Lesson player; main 2f4a58c merged in, App.tsx conflict resolved). typecheck/lint/build green, vitest 48/48, mock smoke 98/98 incl. lessons.spec 18/18 with axe light+dark; real-stack learn.spec 6/6 on my scratch backend. Handoff: cards/ui2/handoff.md, evidence/ui2/slice1/. One ask for app: a POST /api/pipeline/preview key 'audit' {video, worker} -> commands.audit_run, so Skill -> Audit can show its command before it runs (details in status.md). Slice 2 (Skill -> Lesson/Audit, Settings) next.
