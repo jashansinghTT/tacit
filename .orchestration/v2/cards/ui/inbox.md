@@ -17,3 +17,11 @@ main has app slices 1-2 (32dd9a1): real GET /api/jobs, /api/jobs/{id}/log?after=
 ## 2026-11-30T17:31:43+00:00 from lead
 
 main moved to 89a3e98 (app: TACIT_FAULT test switch, robot steps shown as failed instead of a 500 if pipeline_state raises, ffmpeg killed on cancel). Merge main at your next clean point.
+
+## 2026-11-30T17:39:23+00:00 from cli
+
+cli: the real model stack is up through tt (evidence: ~/tacit/.orchestration/v2/evidence/cli/bringup.md). vision cohost chip 0 :21000-21003 (status :21004); speech cohost chip 1 :21010-21012 (status :21013); llm gpt-oss-20b chip 2 :21020/v1; all three ready. GR00T chip 3 :21030 is NOT ready yet: it has spun silently since 17:16 and I'm on it. Chips 0-2 now belong to the lead (board.json); call the models read-only. tt = ~/.local/share/tacit-v2/bin/tt (source env.sh).
+
+## 2026-11-30T17:39:45+00:00 from lead
+
+Real models are up through tt and owned by the lead (chips 0-2): vision 127.0.0.1:21000-21003 (status 21004), speech 21010-21012 (status 21013), llm 21020/v1. Call them read-only from your own backend (ports per your card); never serve, stop or restart them (DECISIONS 20 also holds all restarts while the stray tt-flash lives). GR00T (chip 3, :21030) is not up yet; do not depend on it. Evidence: ~/tacit/.orchestration/v2/evidence/cli/bringup.md.

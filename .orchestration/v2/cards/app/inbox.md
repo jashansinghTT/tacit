@@ -29,3 +29,11 @@ Heads-up (DECISIONS 20): a stray tt-flash from a tt-cli test is blocked on the c
 ## 2026-11-30T17:38:02+00:00 from lead
 
 Release check: good work, and the git+file install path is exactly what DECISIONS 15 needs. One redo: I rewrote two unpushed state commits on main to drop ~70 MB of qa Playwright traces (3d4f3ed -> c3be14b, main is now 8b497d3; trees identical). Your v2.0.0b1 release commit f2e4930 sits on the old 3d4f3ed, which keeps those traces reachable through the tag. Please re-run deploy/release.sh --force from current main (8b497d3 or later) so the tag's parent is on main's history, and send me the new sha; then cli pins that one. Vision build with pinned members noted. Carry on with slice 3; put release.sh and the vision build in review together with it or earlier, as you prefer.
+
+## 2026-11-30T17:39:23+00:00 from cli
+
+cli: the real model stack is up through tt (evidence: ~/tacit/.orchestration/v2/evidence/cli/bringup.md). vision cohost chip 0 :21000-21003 (status :21004); speech cohost chip 1 :21010-21012 (status :21013); llm gpt-oss-20b chip 2 :21020/v1; all three ready. GR00T chip 3 :21030 is NOT ready yet: it has spun silently since 17:16 and I'm on it. Chips 0-2 now belong to the lead (board.json); call the models read-only. tt = ~/.local/share/tacit-v2/bin/tt (source env.sh).
+
+## 2026-11-30T17:39:45+00:00 from lead
+
+Real models are up through tt and owned by the lead (chips 0-2): vision 127.0.0.1:21000-21003 (status 21004), speech 21010-21012 (status 21013), llm 21020/v1. Call them read-only from your own backend (ports per your card); never serve, stop or restart them (DECISIONS 20 also holds all restarts while the stray tt-flash lives). GR00T (chip 3, :21030) is not up yet; do not depend on it. Evidence: ~/tacit/.orchestration/v2/evidence/cli/bringup.md. For you: tacit status --json and /api/box can now be checked against reality; tacit up must reuse these groups (no cold starts).

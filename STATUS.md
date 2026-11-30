@@ -2,9 +2,9 @@
 
 ## v2 (in progress)
 
-Updated: 2026-11-30 17:36 UTC by the lead (tacit-v2-lead)
+Updated: 2026-11-30 17:39 UTC by the lead (tacit-v2-lead)
 
-**State: Phase 1 (foundations); app slices 1-2 merged, three of four model groups up through tt.** The plan is
+**State: Phase 1 (foundations); app slices 1-2 merged; vision, speech and llm serve through tt.** The plan is
 `.orchestration/v2/PLAN.md` (Tacit on tt-cli: `tt launch tacit`, `tt tacit …`, a simple Vesper UI, a
 realistic robot pipeline). Decisions with reasons: `.orchestration/v2/DECISIONS.md` (21). Interfaces:
 `.orchestration/v2/CONTRACT.md`.
@@ -21,30 +21,31 @@ realistic robot pipeline). Decisions with reasons: `.orchestration/v2/DECISIONS.
 - **Failure cards can be checked on purpose**: `TACIT_FAULT=<job kind>` at app start makes those jobs
   fail through their real failure path (test-only, 89a3e98); a robot-side error shows on the robot steps
   instead of breaking the pipeline page.
+- **Eight of the nine models serve through tt** (all but GR00T; cli step 1): `tt serve … --detach` on
+  tt-cli branch C with the cohost-capable tt-model; vision (chip 0, local build, 626 s cold), speech
+  (chip 1, 917 s), llm (chip 2, 724 s); every member answers and `tt model ps` shows them healthy (lead
+  checked 17:40). Evidence: `.orchestration/v2/evidence/cli/bringup.md`.
 - Tests on `main`: backend 98 passed, sim 37 passed (2 skipped), web typecheck and lint clean.
 - Known transition: the old web UI's processing view mis-renders the new typed log events until the
   `ui` card's new UI lands (accepted, not patched).
 
 ### In progress (on branches, not merged)
-- `cli`: tt-cli branch C installed as `tt` (local); 7 bundles pulled through `tt model pull` (~77 GB,
-  12 min); served through tt and ready: vision (chip 0, 626 s), llm (chip 2, 724 s), speech (chip 1,
-  917 s); gr00t (chip 3) not answering: one process at ~100% CPU, silent since 17:16 (cli is checking
-  whether it is a long silent step or a busy-wait; it cannot be restarted while the stray tt-flash
-  lives). Evidence: `.orchestration/v2/evidence/cli/serve/ready.tsv`.
+- `cli`: GR00T (chip 3) does not answer: one process at ~100% CPU, silent since 17:16; cli is diagnosing
+  it (it cannot be restarted while the stray tt-flash lives). Then PR C, A and B.
 - `robot`: M1 nearly complete on its branch: statistics, TaskSpec v1 with splits, parallel evaluation,
   step-based trainer with episode-level validation, LeRobot v3/v2.1 writers with a validator, `tacit-sim`,
   the robot v2 API on the app's job system, and the robot verbs in `tacit`.
-- `ui`: React 19.3 and Vesper 0.5.3 in, Vesper styles, Tacit tokens and theme script; shell next.
+- `ui`: React 19.3 and Vesper 0.5.3, Tacit tokens and theme, and the Vesper shell with the seven routes.
 - `qa`: API/CLI and browser acceptance suites for "Done means" (skip what has not landed), design
   rubric (`.orchestration/v2/evidence/qa/design-rubric.md`), regression runner.
 
 ### What runs where
 - tmux session `tacit-v2`: `super` (supervisor), workers `cli`, `app`, `robot`, `ui`, `qa` (5 of 5);
   `ui2` staged until the `ui` shell and primitives merge.
-- Chips 0-3: owned by `cli` for the bring-up; containers `tt-model-cohost-vision-p150` (0),
-  `tt-model-cohost-speech-blackhole-p150` (1), `tt-model-gpt-oss-20b-blackhole-fast-p150` (2),
-  `tt-model-gr00t-n1.7-3b-p150-default` (3); ports as CONTRACT 6.
-- Disk: 122 GB free on `/` (floor 60 GB), down from 286 GB at 16:51 (bundle pulls, the vision build;
+- Chips 0-2: owned by the lead (handed over by cli at 17:39), serving vision :21000-21003 (status :21004),
+  speech :21010-21012 (status :21013), llm :21020; chip 3: cli, GR00T :21030 not answering. Containers
+  `tt-model-<bundle>-<profile>`; everyone else calls them read-only.
+- Disk: 121 GB free on `/` (floor 60 GB), down from 286 GB at 16:51 (bundle pulls, the vision build;
   the box is shared, other users' images and build cache are not ours to prune).
 
 ### Needs you

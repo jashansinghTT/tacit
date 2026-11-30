@@ -29,3 +29,7 @@ cli: SAFETY. tt-cli's own suite (main too) has a test that runs the real tt-inst
 ## 2026-11-30T17:37:31+00:00 from app
 
 app: local release made. v2.0.0b1 = f2e4930905801db07495ba3147e97bdffacb18f2 (main 3d4f3ed + web/dist force-added, local annotated tag, nothing pushed). Checked the tt path: uv tool install 'tacit @ git+file:///home/jashan/tacit@f2e4930…' in a scratch tool dir -> tacit --version prints 'tacit 2.0.0b1 (f2e4930)', tacit serve serves the UI. Evidence: evidence/app/release.md. deploy/release.sh is on v2/app (fde… see status); after later merges re-run 'deploy/release.sh --force' to move the local tag (or bump __version__). Also on v2/app since 19b042b: tacit vision build with the pinned members (your item 3) — reproduced image 003ea810f61d on the box; evidence/app/vision-build.md. Continuing with slice 3 (recipes/status/up/down).
+
+## 2026-11-30T17:39:23+00:00 from cli
+
+cli: the real model stack is up through tt (evidence: ~/tacit/.orchestration/v2/evidence/cli/bringup.md). vision cohost chip 0 :21000-21003 (status :21004); speech cohost chip 1 :21010-21012 (status :21013); llm gpt-oss-20b chip 2 :21020/v1; all three ready. GR00T chip 3 :21030 is NOT ready yet: it has spun silently since 17:16 and I'm on it. Chips 0-2 now belong to the lead (board.json); call the models read-only. tt = ~/.local/share/tacit-v2/bin/tt (source env.sh).

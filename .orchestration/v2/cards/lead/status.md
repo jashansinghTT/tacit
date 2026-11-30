@@ -1,23 +1,21 @@
 # Status: lead
 State: running
-Updated: 2026-11-30T17:36:59+00:00
+Updated: 2026-11-30T17:40:04+00:00
 
 ## Works
 - Five workers live in tmux `tacit-v2` (cli, app, robot, ui, qa); supervisor up.
 - Merged app: slice 1 (77a1fb3), slice 2 (32dd9a1), TACIT_FAULT + sturdy robot steps (89a3e98).
   On main: backend 98, sim 37+2 skipped, web typecheck and lint clean.
-- Decisions 14-20. 20: tt-cli suite runs with the firmware-updating test deselected; no model stop or
-  start while the stray tt-flash (pid 2215352, in tt_cdev_open, nothing written) lives.
-- Bring-up through tt (cli): vision, speech, llm ready. GR00T silent since 17:16 at ~100% CPU; cli asked
-  to diagnose it (silent step or busy-wait) and report by 18:00 UTC; it may hand chips 0-2 over first.
-- Earlier STATUS/status stamps (17:40, 17:45) ran ahead of the clock; stamps now come from `date`.
+- Chips 0-2 handed over by cli at 17:39 and checked by me: every vision and speech member, the
+  status ports and the llm answer; `tt model ps` healthy. Cards told: read-only use.
+- Decisions 14-21 (21: runner scratch stays out of evidence; state commits size-checked).
 
 ## Next
-- Review app's next slice (release.sh, vision build, tt contract) and robot M1 when they are in review;
-  ui shell and primitives (then enable ui2).
-- Take chips 0-2 from cli when offered; chip 3 when GR00T answers. Check `pgrep -f tt-flash` each
-  iteration; hold model stops and starts while it is non-empty.
-- If GR00T is still silent at 18:00 UTC: put it to the user with the tt-flash chain.
+- GR00T (chip 3, cli): silent at ~100% CPU since 17:16; cli reports by 18:00 UTC. If still stuck, put it
+  to the user with the stray tt-flash chain.
+- app's release tag remade on current main; then its slice 3 review (tt contract). robot M1, ui shell
+  and primitives in review when ready (then enable ui2).
+- `pgrep -f tt-flash` each iteration; no model stop or start while it lives (DECISIONS 20).
 
 ## Blockers
 - Hardware windows (H0, cold restarts) wait on the stray tt-flash (DECISIONS 20).
