@@ -47,9 +47,11 @@ test('New skill from an upload becomes a ready skill on the real models', async 
   await page.getByRole('button', { name: /^start$/i }).click()
   await expect(page).toHaveURL(/\/skills\/sk_[0-9a-z]+/, { timeout: 120_000 })
   const id = page.url().match(/\/skills\/(sk_[0-9a-z]+)/)![1]
-  const panel = page.locator('#step-skill')
-  await expect(panel.getByText(/queued|running|done/i).first()).toBeVisible()
-  await expect(panel.getByText(/\bdone\b/i).first()).toBeVisible({ timeout: 25 * 60_000 })
+  const state = page.locator('#step-skill [class*="vesper-status-indicator"]').first()
+  await expect(state).toHaveText(/queued|running|done/i)
+  await expect(state, 'the skill step reaches Done').toHaveText(/done/i, { timeout: 25 * 60_000 })
+  await expect.poll(async () => (await (await page.request.get(`/api/skills/${page.url().match(/(sk_[0-9a-z]+)/)![1]}`)).json()).status,
+    { timeout: 120_000 }).toBe('ready')
   const seconds = Math.round((Date.now() - t0) / 1000)
   const sk = await (await page.request.get(`/api/skills/${id}`)).json()
   const pipe = await (await page.request.get(`/api/skills/${id}/pipeline`)).json()
@@ -57,14 +59,17 @@ test('New skill from an upload becomes a ready skill on the real models', async 
   const job = await (await page.request.get(`/api/jobs/${step.job_id}`)).json()
   saveJson(info, 'ui-ingest', { id, seconds, preview, job_cli: job.cli, status: sk.status, steps: sk.steps?.length })
   expect(sk.status).toBe('ready')
-  expect(sk.steps.length).toBeGreaterThanOrEqual(3)
+  expect(sk.steps.length, "repeats merge into one step, so at least one").toBeGreaterThanOrEqual(1)
   for (const s of sk.steps) expect(String(s.why ?? '').trim(), `step ${s.index} has a why`).not.toBe('')
   expect(String(sk.sop_markdown ?? '').length).toBeGreaterThan(200)
   expect(['verified', 'suspect']).toContain(sk.verification?.status)
-  for (const flag of [`--title '${title}'`, `--expert 'Dana Ruiz'`, '--consent']) {
-    expect(preview, 'the preview had the flag').toContain(flag)
-    expect(job.cli, 'the job ran the same flags the preview showed').toContain(flag)
-  }
+  // The preview is the terminal equivalent (upload and process: `skill ingest <video> --title --expert --consent`);
+  // the job the UI starts is the process half, `skill process <id>`. The flags live on the skill.
+  for (const flag of [`--title '${title}'`, `--expert 'Dana Ruiz'`, '--consent']) expect(preview, 'the preview had the flag').toContain(flag)
+  expect(job.cli).toBe(`tt tacit skill process ${id}`)
+  expect(sk.title).toBe(title)
+  expect(typeof sk.expert === 'string' ? sk.expert : sk.expert?.name).toBe('Dana Ruiz')
+  expect(sk.consent?.motion_data, 'consent recorded').toBe(true)
   await page.getByRole('tab', { name: 'Lesson' }).click()
   await expect(page.getByText(sk.steps[0].title).first()).toBeVisible()
   await shot(page, info, 'ui-ingest-lesson')
