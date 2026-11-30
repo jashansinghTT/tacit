@@ -87,10 +87,14 @@ def setup() -> dict:
 GRAMMAR = {
     "setup": {"args": [], "flags": {"no_samples": "no_samples"}},
     "skill process": {"args": ["skill_id"], "flags": {}},
-    "task check": {"args": ["skill_id"], "flags": {}},
-    "dataset build": {"args": ["skill_id"], "flags": {"preset": "preset", "episodes": "episodes"}},
-    "train": {"args": ["dataset_id"], "flags": {"steps": "steps", "seeds": "seeds", "preset": "preset"}},
-    "eval": {"args": ["target"], "flags": {"skill_id": "skill", "splits": "split", "episodes": "episodes", "baseline": "baseline"}},
+    "task check": {"args": ["skill_id"], "flags": {"episodes": "episodes"}},
+    "dataset build": {"args": ["skill_id"], "flags": {"preset": "preset", "episodes": "episodes", "workers": "workers", "seed": "seed",
+                                                      "source": "source"}},
+    "train": {"args": ["dataset_id"], "flags": {"steps": "steps", "seeds": "seeds", "preset": "preset", "policy": "policy",
+                                                "device": "device", "batch": "batch", "lr": "lr", "val_every": "val_every",
+                                                "sim_val_every": "sim_val_every", "sim_val_episodes": "sim_val_episodes"}},
+    "eval": {"args": ["target"], "flags": {"skill_id": "skill", "splits": "split", "episodes": "episodes", "baseline": "baseline",
+                                           "workers": "workers", "preset": "preset"}},
     "export": {"args": ["source"], "flags": {"format": "format"}},
     "deploy": {"args": ["run_id"], "flags": {"soak": "soak"}},
 }
