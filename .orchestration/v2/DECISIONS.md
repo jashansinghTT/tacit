@@ -110,3 +110,9 @@ old entry (supersede it with a new one instead).
     DECISIONS 10) is a "Done means" item and must be checked end to end in the API and the browser,
     and no real job can be made to fail deterministically without breaking something real. It is off
     unless set when the app starts, and neither `tacit up` nor tt ever sets it. Raised by `qa`.
+
+18. **Three more verbs in the CONTRACT 4 grammar: `skill process`, `skill verify`, `audit run`.** The
+    app's existing jobs (process a skill, the 3D check, a worker audit) now carry these commands in
+    `job.cli`, so they must be real verbs. Why: every job shows the command that does the same thing
+    (DECISIONS 10); a job whose command does not exist would break that promise. They sit under the
+    `skill` and `audit` top-level names tt already forwards, so tt-cli needs no change. Proposed by `app`.

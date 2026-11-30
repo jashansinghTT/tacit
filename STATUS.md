@@ -2,39 +2,47 @@
 
 ## v2 (in progress)
 
-Updated: 2026-11-30 17:15 UTC by the lead (tacit-v2-lead)
+Updated: 2026-11-30 17:35 UTC by the lead (tacit-v2-lead)
 
-**State: Phase 1 (foundations), first slice merged.** The plan is `.orchestration/v2/PLAN.md`
-(Tacit on tt-cli: `tt launch tacit`, `tt tacit …`, a simple Vesper UI, a realistic robot pipeline).
-Decisions with reasons: `.orchestration/v2/DECISIONS.md` (17). Interfaces: `.orchestration/v2/CONTRACT.md`.
+**State: Phase 1 (foundations); app slices 1-2 merged, model groups coming up through tt.** The plan is
+`.orchestration/v2/PLAN.md` (Tacit on tt-cli: `tt launch tacit`, `tt tacit …`, a simple Vesper UI, a
+realistic robot pipeline). Decisions with reasons: `.orchestration/v2/DECISIONS.md` (18). Interfaces:
+`.orchestration/v2/CONTRACT.md`.
 
 ### What works end to end
-- **Tacit installs as one package** (app slice 1, merged 77a1fb3): `uv build` gives a `tacit` wheel with
-  the web UI, recipes and vision build inside; `uv tool install` of it gives `tacit --version` and
-  `tacit serve` serving the UI and API from the package; state under `TACIT_HOME`.
+- **Tacit installs as one package** (app slice 1, 77a1fb3): a `tacit` wheel with the web UI, recipes and
+  vision build inside; `tacit --version`, `tacit serve`; state under `TACIT_HOME`.
   Evidence: `.orchestration/v2/evidence/app/slice1-packaging.md`.
-- Tests on `main`: backend 65 passed, sim 37 passed (2 skipped), web typecheck and lint clean.
+- **Jobs, logs, commands and pipeline steps** (app slice 2, 32dd9a1): every job carries the exact
+  `tt tacit …` command from one renderer; log lines stored and streamed; cancel; tt-style failure cards;
+  `GET /api/jobs`, `/api/jobs/{id}/log`, `/api/pipeline` (setup plus one `tt serve` step per group),
+  `/api/skills/{id}/pipeline` (robot steps stubbed until the robot card lands). Evidence:
+  `.orchestration/v2/evidence/app/slice2-jobs-pipeline.md`; lead smoke on a scratch home passed.
+- Tests on `main`: backend 90 passed, sim 37 passed (2 skipped), web typecheck and lint clean.
+- Known transition: the old web UI's processing view mis-renders the new typed log events until the
+  `ui` card's new UI lands (accepted, not patched).
 
 ### In progress (on branches, not merged)
-- `cli`: isolated cohost-capable tt-model (4986b0f) installed; tt-cli PR C's first commit (serve a local
-  manifest path) with tests; next, pulling bundles and serving the four groups through tt.
-- `robot`: exact statistics (Wilson, Clopper-Pearson, McNemar), TaskSpec v1 with splits, parallel
-  evaluation with a failure taxonomy; OneCycleLR crash fixed.
+- `cli`: tt-cli branch C installed as `tt` (local); 7 bundles pulled through `tt model pull` (~77 GB,
+  12 min); speech (chip 1), llm (chip 2), gr00t (chip 3) served through tt at 17:15, waiting for ready;
+  vision (chip 0) rebuilding with pinned member revisions.
+- `robot`: statistics, TaskSpec v1, parallel evaluation, the `tacit-sim` command (M1 in progress).
+- `ui`: React 19.3 and Vesper in; shell and primitives next.
 - `qa`: acceptance suite for "Done means" (skips what has not landed); regression runner.
-- `ui`: design brief read; starting dependencies (React 19, Vesper).
 
 ### What runs where
-- tmux session `tacit-v2`: `super` (supervisor), workers `cli`, `app`, `robot`, `ui`, `qa` (5 of 5
-  allowed); `ui2` staged until the `ui` shell and primitives merge.
-- Chips 0-3: owned by `cli` for the first bring-up through tt; nothing serving yet.
-- Disk: 265 GB free on `/` (floor 60 GB).
+- tmux session `tacit-v2`: `super` (supervisor), workers `cli`, `app`, `robot`, `ui`, `qa` (5 of 5);
+  `ui2` staged until the `ui` shell and primitives merge.
+- Chips 0-3: owned by `cli` for the bring-up; chips 1-3 serving through tt (booting), chip 0 next.
+- Disk: about 200 GB free on `/` (floor 60 GB).
 
 ### Needs you
 Nothing yet. The standing list (pushes, PRs, publishing, upstream merges) is in PLAN.md "Needs the user".
 
 ### Next
-`cli` serves the four groups through tt and hands chips to the lead; `app` slice 2 (jobs, logs,
-commands renderer, pipeline API, fault switch); `robot` M1; `ui` shell and primitives.
+`cli` finishes the four groups and hands the chips to the lead; `app` adds `TACIT_FAULT`, then the tt
+contract (`tacit up`/`down`/`status`/`recipes`, `vision build`, release script); `robot` M1; `ui` shell
+and primitives (then `ui2` starts).
 
 Watch: `tmux attach -t tacit-v2`, `deploy/team/v2/board.sh`, `python3 deploy/team/v2/peek.py <card> 20`.
 

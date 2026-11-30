@@ -120,7 +120,8 @@ stay untouched but unused.
 
 Grammar of the main verbs (the backend's `commands.py` renders exactly these):
 `tt tacit skill ingest <video> [--title T] [--expert NAME] [--consent]`,
-`tt tacit skill list|show <skill>`, `tt tacit task init|check <skill>`,
+`tt tacit skill list|show <skill>`, `tt tacit skill process|verify <skill>`,
+`tt tacit audit run <skill> <video> [--worker NAME]`, `tt tacit task init|check <skill>`,
 `tt tacit dataset build <skill> [--preset quick|realistic] [--episodes N]`,
 `tt tacit train <dataset> [--steps N] [--seeds N] [--preset P]`,
 `tt tacit eval <run|scripted|gr00t|replay> --skill <skill> [--split test-id,test-ood] [--episodes N]`,
