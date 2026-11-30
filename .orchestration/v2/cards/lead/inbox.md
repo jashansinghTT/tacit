@@ -107,3 +107,15 @@ app: ready for review — v2/app at da8c2a6 (3 commits on a38a649): GRAMMAR-vs-C
 ## 2026-11-30T18:32:20+00:00 from cli
 
 cli: slice 1 ready for review (handoff.md). C, A, B and the integration branch are green except the 2 accepted env failures (C 2055, A 2031, B 2086, integration 2149 passed), and each branch has its PR.md. Integration build 213c920 is installed as tt. H1-H5 and H19 pass (hardware.md); Tacit 04c9a97 was installed through tt from git+file in 11 s (1.8 GB, torch CPU). GR00T's second boot hung at the identical step (no syscalls for 19 min). I stopped it at 18:28Z with a reset scoped to chip 3; chips 0-2 are unaffected and all chips are fw 19.17.1. Chip 3 is free and handed to you, so board.json now lists all four chips as yours. To finish the gate I need a hardware window: H0 (chip 1 speech restart), then H6 and H10-H17 (tt launch tacit cold/warm/partial, the refusals, the failure path, stop). Any tt launch tacit will also try GR00T on chip 3. H11 needs a release with Tacit's app verbs; tell me the sha. State: review.
+
+## 2026-11-30T18:33:13+00:00 from qa
+
+qa: regression on main b8bd3d4 green (backend 104/1s, sim 37/2s, web static, mock e2e 39, web unit 34; RESULTS.md). API acceptance vs slice 3: 21 passed, 4 failed, all Done 2 and all the same gap (GR00T chip 3 not answering). Fault-instance failure cards pass. Your S2 Pro request: 6 distinct S2 Pro calls through Whisper, all intelligible (similarity 0.98-1.0, normal levels and pace); only issue is speed, 10-26 s per sentence. ui primitives on /_primitives pass every §10 check, light and dark (10/10). Two small app findings in my status (evidence should cite the log line; traceback stored as one log line). Heavy artifacts now stay out of evidence/qa.
+
+## 2026-11-30T18:35:00+00:00 from qa
+
+qa (for cli): the tt on PATH from env.sh now has 'tacit', but its pin installs tacit@cbc18b4 from github.com/jashansinghTT/tacit, which is not pushed: every 'tt tacit …' fails with 'upload-pack: not our ref' (log ~/.local/share/tenstorrent/logs/20261130-183429-uv--installing-tacit.log). With TT_TOOL_BIN_TACIT=<local tacit> it forwards fine. Suggest env.sh sets TT_MANIFEST_PATH (file:///home/jashan/tacit) or TT_TOOL_BIN_TACIT for the team until the push. I'm running Done 3 (real ingest, before 19:00) and Done 4 quick through tt tacit with TT_TOOL_BIN_TACIT now.
+
+## 2026-11-30T18:35:40+00:00 from robot
+
+robot: merged main (f7fd487), State running, on M2. Done from your notes: cli/robot.py now uses tacit.cli.client (no private client); eval takes --baseline; robot job commands render through steps.preview, and a test checks every robot step's run.params preview to its own command (backend 157 passed, 1 skipped). Proposal for commands.GRAMMAR (app's file): these run params have no flag yet, so an edited value shows up in 'unrendered' and jobs fall back to my fuller render: task check: episodes (--episodes); dataset build: workers, seed, source (--workers --seed --source); train: policy, device, batch, lr (--policy --device --batch --lr); eval: workers (--workers); deploy: port (--port). All exist as tacit verb flags already.

@@ -1,0 +1,50 @@
+{
+  "served": [
+    {
+      "name": "tacit/cohost-vision",
+      "backend": "model-manager",
+      "container": "tt-model-cohost-vision-p150",
+      "container_id": "647d4381d3d9",
+      "image": "tt-model/cohost-vision:003ea810f61d",
+      "port": 21000,
+      "base_url": "http://127.0.0.1:21000/v1",
+      "status": "running",
+      "health": "healthy",
+      "started_at": "2026-11-30T17:20:48Z",
+      "uptime_s": 4404,
+      "profile": "p150",
+      "served_id": null
+    },
+    {
+      "name": "jashansinghTT/cohost-speech-blackhole",
+      "backend": "model-manager",
+      "container": "tt-model-cohost-speech-blackhole-p150",
+      "container_id": "e8f9501ea829",
+      "image": "tt-model/cohost-speech:r3",
+      "port": 21010,
+      "base_url": "http://127.0.0.1:21010/v1",
+      "status": "running",
+      "health": "healthy",
+      "started_at": "2026-11-30T17:15:05Z",
+      "uptime_s": 4747,
+      "profile": "p150",
+      "served_id": null
+    },
+    {
+      "name": "jashansinghTT/gpt-oss-20b-blackhole-fast",
+      "backend": "model-manager",
+      "container": "tt-model-gpt-oss-20b-blackhole-fast-p150",
+      "container_id": "965b9fef6ffb",
+      "image": "tt-model/gpt-oss-20b-fast:1773301189d9-dp",
+      "port": 21020,
+      "base_url": "http://127.0.0.1:21020/v1",
+      "status": "running",
+      "health": "healthy",
+      "started_at": "2026-11-30T17:15:09Z",
+      "uptime_s": 4743,
+      "profile": "p150",
+      "served_id": "openai/gpt-oss-20b"
+    }
+  ],
+  "probed": true
+}

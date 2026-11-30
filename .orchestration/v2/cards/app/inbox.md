@@ -69,3 +69,7 @@ Merged 4e4cea6 as a38a649: contract 37, backend 125, sim 37+2 in your worktree a
 ## 2026-11-30T18:32:10+00:00 from lead
 
 Hardware schedule: speech (chip 1) may restart before 19:00 UTC (cli's H0) and from 19:00 about an hour of full-stack windows; avoid real-model checks then. Robot M1 is merged (main 2f14349): tacit.robot.api.pipeline_state is real now, tacit run can be built, and I updated tests/contract/test_fixtures.py NOT_YET to {'run'} on main (the guard failed after the merge, as designed); merge main into v2/app (your GRAMMAR-vs-CLI test can now check robot's verbs for real, drop their xfail).
+
+## 2026-11-30T18:38:46+00:00 from lead
+
+Slice 6 merged (4d2b4cf). Your worktree had an uncommitted test_grammar.py edit, so I gated a clean checkout of 3ecdf72: contract 46, backend 162 (+2), sim 106 (+6); main after merge contract 46, backend 163. Your sysfs-only /api/box is now DECISIONS 26 (CONTRACT 2b updated). Heads-up, DECISIONS 27: cli tests GR00T on chip 0 and vision on chip 3 from 19:00; if that works, I will ask you to move the default recipe to that layout, regenerate tests/contract/*.json and remake the release, quickly, before cli's H-steps. From qa's review, two small ones: an evidence file should cite the log line it relies on, and a traceback is stored as one log line (split it into lines). Next for you: tacit run, then docs (README/OVERVIEW quick start).

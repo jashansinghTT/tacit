@@ -59,8 +59,9 @@ same thing.
   (`{"motion_data": bool, "video": bool, "by", "at"}`), editable with `PATCH /api/skills/{id}`.
   Export (section 3) refuses with 409 `consent_required` when `consent.motion_data` is false.
   `X-Tacit-User` keeps working for old clients; lesson sessions take a `trainee` name.
-- `/api/box` adds: `devices` (from `tt device status --json` when tt is installed, else from
-  `/sys/class/tenstorrent`: index, board_type, temperature_c, power_w, aiclk_mhz, voltage_v),
+- `/api/box` adds: `devices` (from `/sys/class/tenstorrent` and hwmon only, never `tt device status` or
+  tt-smi, DECISIONS 26: index, board_type, temperature_c, power_w, aiclk_mhz, voltage_v; `null` where the
+  board does not report a value),
   `host_load` (`cpu_pct`, `ram_pct`, `ram_gb`; `host` stays the hostname string, DECISIONS 16), and
   per model group `served_by` (bundle, container, started_by_tacit) and `serve_command`.
 

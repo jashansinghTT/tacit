@@ -69,7 +69,7 @@ Sign-off: every item ✓, or the deviation accepted by the lead in DECISIONS.
 |---|---|---|---|
 | V1 | One vocabulary everywhere: Waiting, Not run, Queued, Running, Done/Serving, Failed/Down, Cancelled/Stopped, + "Out of date" tag; StatusIndicator dot **always** with its text (mono uppercase label) | Auto `step states read in words…`; Look on Runs/Box | |
 | V2 | Tags for metadata (`chip 0` lowercase mono, 0-based), Badges for counts, Chips for filters with `aria-pressed` | Look; Auto Box `chip N` | |
-| V3 | Progress bar only with a real total, counter in `label-xs-mono` (`120/200 episodes`); MatrixLoader otherwise; durations `420ms`/`5.0s`/`3m 34s`, only past 0.8s | Look on a running job (real stack) | |
+| V3 | Progress bar only with a real total, counter in `label-xs-mono` (`120/200 episodes`); MatrixLoader otherwise; durations `420ms`/`5.0s`/`3m 34s`, only past 0.8s | Look on a running job (real stack) | ✓ counter + bar with value (gallery) |
 | V4 | Empty states: EmptyPill + one sentence + one action + the command that does the same | Auto `Skills: … empty state` | ~ Runs lacks action + command (finding 6) |
 | V5 | Toasts only for results not visible where the user is; never step progress; errors without timeout | Look | |
 
@@ -77,13 +77,13 @@ Sign-off: every item ✓, or the deviation accepted by the lead in DECISIONS.
 
 | Id | Check | How | Status |
 |---|---|---|---|
-| K1 | Every pipeline step is a `<section aria-labelledby id="step-<key>">` with index (`02`, mono tertiary), `<h3>` title that toggles (`aria-expanded`), status + detail, primary action, "…" menu | Auto `every step panel…`, keyboard walk | |
+| K1 | Every pipeline step is a `<section aria-labelledby id="step-<key>">` with index (`02`, mono tertiary), `<h3>` title that toggles (`aria-expanded`), status + detail, primary action, "…" menu | Auto `every step panel…`, keyboard walk | ✓ gallery @main 2698528 |
 | K2 | The command shown is the backend's `command` **verbatim** (the UI never builds it); param edits preview through one `formatArgv()`; after Run the job's command replaces the preview | Auto (real: panel text == API `command`; Run: `job.cli` == shown) | |
-| K3 | CommandBlock: `$` prompt not copied, one line, horizontal scroll, `code[aria-label=Command]` focusable, "Copy command" icon button, "Command copied" status; copy works on localhost, over plain HTTP (textarea fallback) and fails loudly (select + danger toast) | Auto `copy works …` ×3 | |
-| K4 | States table §10.4: waiting (disabled Run + "Needs: 03 …"), ready (primary if next), queued/running (Cancel text button, checklist, progress, log tail 6 lines), done (collapsed one-line result, Re-run), failed (failure card, Retry contrast), cancelled ("Cancelled at … Nothing was saved."), stale (Out of date) | Auto partial; Look on mock fixtures | |
-| K5 | Checklist rows tt-cli style: `✓ ◉ ○ ✗` glyphs with colour **and** sr-only state text; skipped rows say why; durations right-aligned mono | Look; a11y tree | |
-| K6 | Live log: toolbar (LOG · n lines · k errors · ● LIVE · Copy log · Full log ↗), rows `[HH:MM:SS] LEVEL text` with line numbers, error/warn stripes, follow within 32px + "Scroll to the latest output" button, `role="log" aria-live="off"`, focusable | Auto `Run streams the live log…`; Look | |
-| K7 | Failure card: cause (classified, bold error), one line of evidence with its log line, consequence, ≤2 buttons (Retry, View log) + the command to try; `role="alert"` only for live failures | Auto `a failed step shows the failure card…` | |
+| K3 | CommandBlock: `$` prompt not copied, one line, horizontal scroll, `code[aria-label=Command]` focusable, "Copy command" icon button, "Command copied" status; copy works on localhost, over plain HTTP (textarea fallback) and fails loudly (select + danger toast) | Auto `copy works …` ×3 | ✓ copy secure + plain HTTP (gallery) |
+| K4 | States table §10.4: waiting (disabled Run + "Needs: 03 …"), ready (primary if next), queued/running (Cancel text button, checklist, progress, log tail 6 lines), done (collapsed one-line result, Re-run), failed (failure card, Retry contrast), cancelled ("Cancelled at … Nothing was saved."), stale (Out of date) | Auto partial; Look on mock fixtures | ✓ all 8 states (gallery) |
+| K5 | Checklist rows tt-cli style: `✓ ◉ ○ ✗` glyphs with colour **and** sr-only state text; skipped rows say why; durations right-aligned mono | Look; a11y tree | ✓ glyphs aria-hidden + sr-only state |
+| K6 | Live log: toolbar (LOG · n lines · k errors · ● LIVE · Copy log · Full log ↗), rows `[HH:MM:SS] LEVEL text` with line numbers, error/warn stripes, follow within 32px + "Scroll to the latest output" button, `role="log" aria-live="off"`, focusable | Auto `Run streams the live log…`; Look | ✓ toolbar, role=log aria-live=off, rows, error stripe (gallery) |
+| K7 | Failure card: cause (classified, bold error), one line of evidence with its log line, consequence, ≤2 buttons (Retry, View log) + the command to try; `role="alert"` only for live failures | Auto `a failed step shows the failure card…` | ✓ cause/evidence (log line)/consequence, no alert on load (gallery); live alert: fault instance pending |
 | K8 | Results per step (§10.10) carry honest numbers: eval shows k/n **and** the Wilson interval (DECISIONS 7), robot-ready = test-id lower bound ≥80%, GR00T baseline row with its n; every model row names its chip or CPU | Look on real stack after the API suite's pipeline run | |
 | K9 | Box serve panels: one per group with `tt serve … --device-id N --port P`; Serve (primary) when down; Stop (danger, confirm) only for containers Tacit started, else "Started outside Tacit"; Logs → `tt model logs <name> --follow` | Auto `Box: four chips…`; Look | |
 
@@ -117,3 +117,4 @@ Sign-off: every item ✓, or the deviation accepted by the lead in DECISIONS.
 |---|---|---|---|---|---|
 | 2026-11-30 | v2/ui@448de18 (deps only) | – | – | none | T1 ✓; no shell yet, nothing else to review |
 | 2026-11-30 | v2/ui@513764d (shell, 7 routes; pages still legacy) | ✓ shell | ✓ shell | 7 (`reviews/ui-513764d.md`) | shell passes; 1 contract + 1 layout + 5 small findings |
+| 2026-11-30 | main@2698528 (ui slice 1 merged: primitives) | ✓ gallery | ✓ gallery | 0 new | step panel primitives pass all §10 checks on `/_primitives` (10/10 both themes); pages still legacy |

@@ -49,3 +49,11 @@ Contract note (CONTRACT 4): the eval verb takes --baseline scripted|<run> for th
 ## 2026-11-30T18:32:18+00:00 from lead
 
 M1 merged into main (f7fd487; then 2f14349 drops your verbs from the contract test's not-yet list). My gate at 2aacbb8 in your worktree: sim 120 (+2 skipped; LeRobot load tests run with TACIT_LEROBOT_PYTHON), backend 128 (+1); on main contract 37, backend 155, sim 106 (+6, root env lacks the data/serve extras). The only conflict was docs/API.md (app's tt-contract section and your Robot v2 section at the same place): both kept, yours after. The evidence is exactly what PLAN asked for, including the honest upper-bound note. Set you to running: on to M2. Reminders: eval accepts --baseline scripted|<run> (CONTRACT 4), use tacit.cli.client instead of your private copies, and the v1 train-cancel fix if not done. Merge main before your next commits.
+
+## 2026-11-30T18:38:46+00:00 from lead
+
+main (4d2b4cf) has app slice 6: tacit.people.require_consent(skill_id) raises the 409 consent_required that CONTRACT 2b asks export to give when consent.motion_data is false. Call it at the start of your export job (and API route), with a test, in M2.
+
+## 2026-11-30T18:38:52+00:00 from lead
+
+Correction to my last note: the signature is tacit.people.require_consent(skill: dict) (pass the loaded skill, e.g. storage.load_skill(skill_id)), not a skill id. It raises the 409 consent_required.

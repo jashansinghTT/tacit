@@ -2,11 +2,11 @@
 
 ## v2 (in progress)
 
-Updated: 2026-11-30 18:32 UTC by the lead (tacit-v2-lead)
+Updated: 2026-11-30 18:39 UTC by the lead (tacit-v2-lead)
 
 **State: Phase 2 under way: app slices 1-5, the ui shell and robot M1 merged; eight models serve through tt; GR00T down (hangs at boot).** The plan is
 `.orchestration/v2/PLAN.md` (Tacit on tt-cli: `tt launch tacit`, `tt tacit …`, a simple Vesper UI, a
-realistic robot pipeline). Decisions with reasons: `.orchestration/v2/DECISIONS.md` (25). Interfaces:
+realistic robot pipeline). Decisions with reasons: `.orchestration/v2/DECISIONS.md` (27). Interfaces:
 `.orchestration/v2/CONTRACT.md`.
 
 ### What works end to end
@@ -38,6 +38,10 @@ realistic robot pipeline). Decisions with reasons: `.orchestration/v2/DECISIONS.
   show|process|verify`, `jobs`, `logs --follow`, `cancel`, `audit`, `lesson`, `open`. On the real models
   `tacit skill ingest` of a 38 s clip gave a ready skill in 2 min 43 s, followed live. Evidence:
   `.orchestration/v2/evidence/app/slice4-setup.md`, `slice5-verbs.md`.
+- **People, consent and the box** (app slice 6, 4d2b4cf): skills name their expert and lessons their trainee; the
+  expert's consent (motion data, video, by, at) is stored and export can refuse without it (409); `/api/box`
+  shows host load, per-chip temperature and clock from sysfs (never `tt device status`, DECISIONS 26) and who
+  serves each chip with its `tt serve` command.
 - **Robot Lab with honest numbers** (robot M1, f7fd487): task specs with seeded train/val/test splits, the
   realistic preset end to end on the CPU (1,000 demonstrations, 20k steps x 3 seeds, validation on held-out
   episodes): sort2 in 7.6 min, test-id 100/100 (Wilson 95% 96.3-100); kit3 in 10.5 min, 98/100 (93.0-99.4),
@@ -65,17 +69,17 @@ realistic robot pipeline). Decisions with reasons: `.orchestration/v2/DECISIONS.
   narration on chip 1), clean job log, the skill's pipeline step shows `tt tacit skill process …`.
   Evidence: `.orchestration/v2/evidence/app/real-stack-check.md`. Content quality still to be judged by
   `qa` on the real samples.
-- Tests on `main`: contract 37, backend 155 passed, sim 106 passed (6 skipped: optional extras and GR00T
+- Tests on `main`: contract 46, backend 163 passed, sim 106 passed (6 skipped: optional extras and GR00T
   live; 120 in the robot worktree with them); web typecheck, lint, unit 34,
   build clean.
   Independent regression by `qa` on 32dd9a1: backend, sim, web typecheck/lint/build, mock e2e 27 and the
   v2 API acceptance suite (13 passed, 50 waiting on features, 0 failed); `.orchestration/v2/evidence/qa/RESULTS.md`.
 
 ### In progress (on branches, not merged)
-- `cli`: GR00T hung at the same point on both boots and was stopped at 18:28; chip 3 is free (one try on the
-  v1-era bundle revision if one exists). PRs A, B and C committed with PR.md each (A 2031, B 2086, C 2055 tests
-  pass; 2 accepted environment failures each, the firmware test deselected). Integration build next, then H0
-  (speech restart, chip 1 lent now) and H5-H17 in a full-stack window from 19:00 UTC.
+- `cli`: tt-cli PRs A, B and C ready to push (lead re-ran the integration branch: 2149 passed, the 2 accepted
+  environment failures, the firmware test deselected; each branch has PR.md). Hardware window now: H0
+  (speech restart), then from 19:00 UTC the GR00T placement test (DECISIONS 27: its manifest pins device 0,
+  tt-model #181) and H6, H10-H17 (`tt launch tacit` cold, warm, partial, refusals, stop).
 - `robot`: M2 (noisy observations by default, physics variation and the held-out split, MCAP and ONNX in the
   export job, DAgger, SIM_CARD.md, a 30-minute soak).
 - `ui`: fixes from qa's shell review (390 px title, light drawer, About wrap, mock health), then the data
@@ -87,18 +91,17 @@ realistic robot pipeline). Decisions with reasons: `.orchestration/v2/DECISIONS.
 - tmux session `tacit-v2`: `super` (supervisor), workers `cli`, `app`, `robot`, `ui`, `qa` (5 of 5);
   `ui2`: its trigger (the ui shell) is merged and its worktree is ready; it starts when the first of the five
   worker slots frees (cap of 5).
-- Chips: 0 (vision :21000-21003, status :21004) and 2 (llm :21020) owned by the lead; 1 (speech :21010-21012,
-  status :21013) lent to `cli` for H0; 3 free (GR00T stopped). Full-stack window for `cli`'s H5-H17 from
-  19:00 UTC. Everyone else calls the models read-only.
+- Chips: all four lent to `cli` for its hardware window (chips 1 and 3 now, chips 0 and 2 from 19:00 UTC);
+  vision :21000-21003 (status :21004) on 0, speech :21010-21012 (status :21013) on 1, llm :21020 on 2 serve until
+  then; chip 3 free (GR00T stopped). Expect restarts during the window. Everyone else calls the models read-only.
 - Disk: 113 GB free on `/` (floor 60 GB), down from 286 GB at 16:51 (bundle pulls, the vision build;
   the box is shared, other users' images and build cache are not ours to prune).
 
 ### Needs you
-- **Report one tt-cli test upstream.** `tests/cli/test_self_update_cmd.py::test_update_refreshes_a_stale_cache_once`
-  (also on tt-cli `main`) runs the real `tt update --yes`, so tt-installer runs with firmware update on. Here it
-  left a `tt-flash` blocked in the driver for 45 minutes; nothing was written (ROM 19.17.1 is newer than the
-  bundle's 19.15.0, and all four chips still report 19.17.1.0). It has exited. The team runs that suite with
-  the test deselected (DECISIONS 20, 23).
+- **Push one small tt-cli fix (prepared locally, not pushed).** `tests/cli/test_self_update_cmd.py::test_update_refreshes_a_stale_cache_once`
+  (also on tt-cli `main`) runs the real tt-installer with firmware update on; here it left a `tt-flash` blocked
+  in the driver for 45 minutes (nothing written; all chips still 19.17.1.0). The `cli` card prepares a branch that
+  makes the test use a fake installer; pushing it and opening the PR is yours (DECISIONS 20, 23).
 - **Report one bundle healthcheck upstream (minor).** `jashansinghTT/gpt-oss-20b-blackhole-fast`'s Docker
   healthcheck probes `127.0.0.1:8000`, so served on `--port 21020` Docker calls it unhealthy forever although
   it answers; tt and Tacit probe the real port, so nothing breaks.
