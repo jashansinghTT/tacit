@@ -89,3 +89,7 @@ Priority content work from qa's Done-3 review (evidence/qa/reviews/content-done3
 ## 2026-11-30T19:08:33+00:00 from lead
 
 New contract item (DECISIONS 29, CONTRACT 2): POST /api/skills/{id}/run {preset: quick|realistic, from: step|null} -> {job_id}: one 'run' job that runs the remaining stages in order as child jobs (the same stages tacit run runs), stages and log list them, cli = 'tt tacit run <skill> --preset P'; tacit run becomes a client that starts it and follows it; the skill step of /api/skills/{id}/pipeline gains run_all {command, argv, run}. Priority order for you: (1) the GR00T layout change if cli's test asks for it, (2) qa's content fixes, (3) this, (4) API.md. One release after (1) or after (2)+(3), whichever comes first.
+
+## 2026-11-30T19:11:28+00:00 from lead
+
+Heads-up on your WIP 'layout 27' commit: GR00T on chip 0 hangs at the same step as on chip 3, so the layout change is very likely not needed (cli confirms at ~19:20). Keep it off main unless I say so; carry on with qa's content fixes (priority), then DECISIONS 29 (POST /api/skills/{id}/run).

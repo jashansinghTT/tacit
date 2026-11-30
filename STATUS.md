@@ -2,7 +2,7 @@
 
 ## v2 (in progress)
 
-Updated: 2026-11-30 19:08 UTC by the lead (tacit-v2-lead)
+Updated: 2026-11-30 19:11 UTC by the lead (tacit-v2-lead)
 
 **State: Phase 2 under way: app slices 1-5, the ui shell and robot M1 merged; eight models serve through tt; GR00T down (hangs at boot).** The plan is
 `.orchestration/v2/PLAN.md` (Tacit on tt-cli: `tt launch tacit`, `tt tacit …`, a simple Vesper UI, a
@@ -109,8 +109,9 @@ realistic robot pipeline). Decisions with reasons: `.orchestration/v2/DECISIONS.
   worker slots frees (cap of 5).
 - Chips: 0, 2 and 3 lent to `cli` for its hardware window (running since 19:00 UTC); chip 1 (speech :21010-21012,
   status :21013) with the lead. GR00T placement test (DECISIONS 27) in progress: vision serves on chip 3 and
-  answers (status :21004); GR00T on chip 0 reached the step where it hung on chip 3 at 19:00:20, 20-minute
-  bound. llm :21020 on chip 2. Everyone else calls the models read-only; no real-model runs until the lead's
+  answers (status :21004); GR00T on chip 0 hangs at the same step as on chip 3 (no log since 19:00:20, one
+  process at ~100% CPU), so the device path (tt-model #181) is very likely not the cause; 20-minute bound at
+  19:20, then vision returns to chip 0 and the H-steps run on the default layout. llm :21020 on chip 2. Everyone else calls the models read-only; no real-model runs until the lead's
   all-clear.
 - Disk: 113 GB free on `/` (floor 60 GB), down from 286 GB at 16:51 (bundle pulls, the vision build;
   the box is shared, other users' images and build cache are not ours to prune).

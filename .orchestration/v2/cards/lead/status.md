@@ -1,6 +1,6 @@
 # Status: lead
 State: running
-Updated: 2026-11-30T19:08:41+00:00
+Updated: 2026-11-30T19:11:28+00:00
 
 ## Works
 - Five workers live in tmux `tacit-v2` (cli, app, robot, ui, qa); supervisor up.
@@ -19,7 +19,9 @@ Updated: 2026-11-30T19:08:41+00:00
   Tacit fc51e7e) so tt tacit works for every session; checked with tt tacit status --help.
 
 ## Next
-- GR00T placement outcome: if layout changes, app updates default.toml + release before the H-steps.
+- GR00T placement: chip 0 hangs like chip 3 (19:11 check) -> likely no layout change; cli confirms at 19:20,
+  restores vision to chip 0, runs H-steps on the default layout; one pinned v1-era revision try at the end if
+  the Hub has one. Then record DECISIONS 27's outcome.
 - Take every chip back after cli's window; record H-step results in STATUS (Done means 1).
 - Routed qa's real-model findings: Done 3 content (app, priority), logs/traceback (app), onnx deploy
   (app extra + robot fallback), clipped command (ui).

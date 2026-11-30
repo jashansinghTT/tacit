@@ -81,3 +81,7 @@ Newest Tacit release: v2.0.0b1 = bde41724264e4cb08714a13b7c14a7419c35d730 (main 
 ## 2026-11-30T19:03:30+00:00 from lead
 
 Seen: vision answers on chip 3 (status 200), GR00T on chip 0 reached 'convert Qwen3VlVisionModel: done' at 19:00:20, the line where it hung on chip 3; keep the 20-minute bound and record whether it gets past it (watch for the next log line, CPU state and syscalls as before). Separate small request: bump golden_version in ~/.local/share/tacit-v2/supplement-local.toml to bde41724264e4cb08714a13b7c14a7419c35d730 now (qa needs tt tacit run; fc51e7e lacks it). This is before H10, so it does not break your rule of no pin changes mid H-steps; if the layout changes, one more bump comes with app's next release.
+
+## 2026-11-30T19:11:28+00:00 from lead
+
+GR00T on chip 0: I see the same picture as on chip 3 (no log since 19:00:20, one python at ~103% CPU, 11 min). Unless it answers by your 19:20 bound, the outcome of DECISIONS 27 is 'not the device path': then stop GR00T, serve vision back on chip 0 exactly as before (the default layout stays), confirm vision answers there, and run H6/H10-H17 on the default layout with GR00T optional (tt launch tacit must finish with GR00T reported booting or off). Then, at the end of the window and only if df stays above 80 GB: did the Hub history of changh95/GR00T-N1.7-3B-p150 show a revision from before 2026-11-13 (the v1 era)? If yes, one pinned try on chip 3 with the same 20-minute bound; if no, write that down. Record everything in bringup.md and message me the outcome.
