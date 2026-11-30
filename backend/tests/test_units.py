@@ -161,9 +161,9 @@ def test_merge_groups_follows_covers_and_falls_back():
     written = [{"index": 1, "covers": [1, 2], "title": "A"}, {"index": 2, "covers": [3], "title": "B"},
                {"index": 3, "covers": [5], "title": "C"}]
     groups = merge_groups(written, obs)
-    # Every observed step stays its own step; a written step covering several is numbered.
-    assert [w["title"] for w, _ in groups] == ["A (1 of 2)", "A (2 of 2)", "B (1 of 2)", "B (2 of 2)", "C"]
-    assert [[s["index"] for s in g] for _, g in groups] == [[1], [2], [3], [4], [5]]   # 4 joined B, then split
+    # A written step covering several observed steps stays one step over all of them (no copied titles or whys).
+    assert [w["title"] for w, _ in groups] == ["A", "B", "C"]
+    assert [[s["index"] for s in g] for _, g in groups] == [[1, 2], [3, 4], [5]]   # 4, unclaimed, joined B
     fallback = merge_groups([{"index": 1, "title": "A"}], obs)
     assert len(fallback) == 5 and fallback[0][0]["title"] == "A" and fallback[1][0] == {}
 
@@ -373,6 +373,52 @@ def test_writer_gets_the_action_target_and_repeat():
     tl = _timeline_summary({"source": {"duration": 16.0}, "qa": [], "title_hint": "Stems in a vase"}, steps, ["vase"])
     s = tl["steps"][1]
     assert s["action"] == "insert" and s["target"] == "vase" and s["repeat"] == "2 of 3" and s["hand"] == "right"
+    assert tl["task_goal"] == "Stems in a vase"
+
+
+def test_the_task_goal_is_the_users_title_unless_it_is_a_placeholder():
+    from tacit.pipeline.writer import task_goal
+    assert task_goal({"title": "QA Check candle jars", "title_locked": True}) == "Check candle jars"
+    assert task_goal({"title": "Hand Positioning", "title_hint": "Arranging dried stems in a vase"}) == "Arranging dried stems in a vase"
+    assert task_goal({"title_hint": "New skill"}) is None and task_goal({"title_hint": "IMG_2041.mp4"}) is None and task_goal({}) is None
+
+
+def test_repeated_steps_that_copied_one_why_become_one_step():
+    from tacit.pipeline.process import merge_groups, merge_repeats
+    obs = [{"index": i, "t_start": float(i), "t_end": i + 0.8, "action": "insert", "object": "item", "to": "vase"} for i in range(1, 6)]
+    obs.append({"index": 6, "t_start": 6.0, "t_end": 6.8, "action": "pick", "object": "vase", "to": None})
+    why = "Ensures the flower is placed inside the vase."
+    written = [{"index": i, "covers": [i], "title": f"Insert {o} Flower", "instruction": "Push the flower into the vase.", "why": why}
+               for i, o in enumerate(["First", "Second", "Third", "Fourth", "Fifth"], 1)]
+    written.append({"index": 6, "covers": [6], "title": "Lift the vase", "why": why})   # same why, other action: kept apart
+    out = merge_repeats(merge_groups(written, obs))
+    assert [(w["title"], [s["index"] for s in g]) for w, g in out] == [("Insert Flower (5×)", [1, 2, 3, 4, 5]), ("Lift the vase", [6])]
+    assert out[0][0]["instruction"] == "Push the flower into the vase. Repeat for each of the 5."
+    good = merge_repeats(merge_groups([{"index": 1, "covers": [1, 2, 3, 4, 5], "title": "Insert each stem into the vase", "why": why}],
+                                      obs[:5]))
+    assert good[0][0]["title"] == "Insert each stem into the vase"   # the writer's own merge keeps its title
+
+
+async def test_shared_whys_are_rewritten_once_and_kept_only_if_distinct(monkeypatch):
+    from tacit.models import llm
+    from tacit.pipeline import writer
+    st = {"title": "Check candle jars", "steps": [{"index": 1, "title": "Lift jar", "why": "Keep it safe."},
+                                                  {"index": 2, "title": "Smell jar", "why": "keep it safe"},
+                                                  {"index": 3, "title": "Set jar down", "why": "So it does not tip."}]}
+    assert writer.shared_whys(st) == [1, 2]
+    calls = []
+
+    async def fake(msgs, max_tokens=0):
+        calls.append(msgs[-1]["content"])
+        return {"whys": [{"index": 1, "why": "Lifting lets you see the label and the wax."},
+                         {"index": 2, "why": "The scent shows whether the fragrance load is right."}]}, {}
+
+    monkeypatch.setattr(llm, "chat_json", fake)
+    out = await writer.distinct_whys(st)
+    assert [s["why"] for s in out["steps"]] == ["Lifting lets you see the label and the wax.",
+                                                "The scent shows whether the fragrance load is right.", "So it does not tip."]
+    assert len(calls) == 1 and "Smell jar" in calls[0] and "Set jar down" not in calls[0]
+    assert await writer.distinct_whys(out) is out and len(calls) == 1   # nothing shared: no call
 
 
 def test_normalize_program_pairs_picks_with_places():
