@@ -1,11 +1,12 @@
 /**
- * The seven E2E flows of SPEC section 9 through the UI, on the real stack (Chromium, fake camera and mic).
+ * The E2E flows of SPEC section 9 through the UI, on the real stack (Chromium, fake camera and mic). v2 cut the
+ * landing page, the Skill Exchange and the tour (DECISIONS 9), so F1, F6 and X1 are retired; F5 runs the skill
+ * pipeline. The v2 acceptance checks are web/e2e/v2.
  *
  * Run with scripts/e2e/ui.sh (builds the merged web branches, serves them proxied to the backend on 8710,
  * and runs scripts/e2e/playwright.config.ts). Each test attaches its timings; report.py puts them in RESULTS.md.
  */
 import { test, expect, type Page, type TestInfo, type ConsoleMessage, type Response } from '@playwright/test'
-import { execFileSync } from 'node:child_process'
 import fs from 'node:fs'
 import path from 'node:path'
 
@@ -144,63 +145,11 @@ async function sharedSkill(page: Page): Promise<string> {
   return qa!.id
 }
 
-function zipNames(file: string): string[] {
-  const out = execFileSync('python3', ['-c', 'import sys, zipfile; print("\\n".join(zipfile.ZipFile(sys.argv[1]).namelist()))', file])
-  return out.toString().trim().split('\n')
-}
-
 // Not serial mode: a failing flow must not skip the others. workers=1 keeps them in file order.
 
-// ------------------------------------------------------------------------------------ F1
+// ------------------------------------------------------------------------------------ F2, F3
 // The config's browser has the capture camera (capture.y4m) and the spoken answer (answer.wav).
 test.describe('with the capture camera', () => {
-  test('F1 landing and navigation render with no console errors', async ({ page }, info) => {
-    const run = new Run(page, info)
-    await persona(page, 'u_maria')
-    await run.time('landing page', 3, async () => {
-      await page.goto('/')
-      await expect(page.getByTestId('landing-hero')).toBeVisible()
-    })
-    await page.waitForLoadState('networkidle').catch(() => {})
-    await run.shot('landing')
-    for (const sec of ['landing-flow', 'landing-box', 'landing-moat', 'landing-exchange']) {
-      await expect(page.getByTestId(sec), `landing section ${sec}`).toBeAttached()
-    }
-    const pages: [string, string][] = [
-      ['studio', '/studio'],
-      ['skills', '/skills'],
-      ['learn', '/learn'],
-      ['robot', '/robot'],
-      ['exchange', '/exchange'],
-      ['team', '/team'],
-      ['box', '/box'],
-    ]
-    let lastHeading = ''
-    for (const [key, url] of pages) {
-      await run.time(`navigate to ${url}`, 2, async () => {
-        await page.getByTestId(`nav-${key}`).first().click()
-        await expect(page).toHaveURL(new RegExp(`${url}(\\?|$)`))
-        // The new page's own heading, not the old page fading out.
-        await expect(page.locator('h1')).toHaveCount(1)
-        await expect(page.locator('h1')).not.toHaveText(lastHeading === '' ? /^$/ : lastHeading)
-        await expect(page.locator('h1')).toBeVisible()
-      })
-      lastHeading = (await page.locator('h1').innerText()).trim()
-      await page.waitForLoadState('networkidle').catch(() => {})
-      await page.waitForTimeout(800)
-      const wide = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)
-      expect(wide, `${url} scrolls horizontally by ${wide}px`).toBeLessThanOrEqual(1)
-      await run.shot(key)
-    }
-    await page.setViewportSize({ width: 1280, height: 800 })
-    await page.goto('/')
-    const wide = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)
-    expect(wide, `landing scrolls horizontally at 1280 px by ${wide}px`).toBeLessThanOrEqual(1)
-    await run.finish()
-    expect(run.consoleErrors, `console errors:\n${run.consoleErrors.join('\n')}`).toEqual([])
-  })
-
-  // ---------------------------------------------------------------------------------- F2
   test('F2 sample video is processed into a ready skill with steps, verification and SOP', async ({ page }, info) => {
     test.setTimeout(40 * 60_000)
     const run = new Run(page, info)
@@ -444,126 +393,31 @@ async function learnFlow(page: Page, run: Run) {
 
 // ------------------------------------------------------------------------------------ F5, F6, F7
 test.describe('the rest', () => {
-  test('F5 robot lab: train, evaluate at least 80% over 20 trials, GR00T run streams frames', async ({ page }, info) => {
-    test.setTimeout(40 * 60_000)
+  test('F5 robot pipeline: check the task, build a dataset, train and evaluate from the skill page, with intervals', async ({ page }, info) => {
+    // v2: the Robot Lab became the skill pipeline (DECISIONS 9-10); GR00T's evaluation lands with robot M3.
+    test.setTimeout(45 * 60_000)
     const run = new Run(page, info)
-    await persona(page, 'u_priya')
     const skillId = await sharedSkill(page)
-    await page.goto(`/robot/${skillId}`)
-    await expect(page.getByTestId('sim-viewer')).toBeVisible({ timeout: 30_000 })
-    await expect(page.getByTestId('robot-program')).toBeVisible()
-    await page.waitForTimeout(1500)
-    await run.shot('robot-lab')
-    await page.getByTestId('mode-train').click()
-    await page.getByTestId('run-train').click()
-    await run.time('train the policy (UI)', 300, async () => {
-      await expect(page.getByTestId('train-progress')).toHaveAttribute('data-status', /done|failed/, { timeout: 30 * 60_000 })
-    })
-    await expect(page.getByTestId('train-progress')).toHaveAttribute('data-status', 'done')
-    await expect(page.getByTestId('loss-chart')).toBeVisible()
-    await run.shot('trained')
-    await page.getByTestId('mode-evaluate').click()
-    await page.getByTestId('run-evaluate').click()
-    // The score reads "17/20" (or a percentage).
-    const score = /(\d+)\s*\/\s*(\d+)|(\d+)\s*%/
-    await run.time('evaluate 20 trials (UI)', 180, async () => {
-      await expect(page.getByTestId('trial-cell')).toHaveCount(20, { timeout: 10 * 60_000 })
-      await expect(page.getByTestId('eval-score')).toContainText(score, { timeout: 10 * 60_000 })
-    })
-    await page.waitForTimeout(2000)
-    const m = (await page.getByTestId('eval-score').innerText()).match(score)
-    const pct = m?.[3] ? Number(m[3]) : m ? (100 * Number(m[1])) / Number(m[2]) : 0
-    run.note(`evaluation shows ${(await page.getByTestId('eval-score').innerText()).trim()} (${pct.toFixed(0)}%)`)
-    await run.shot('evaluated')
-    expect(pct, 'policy success rate shown').toBeGreaterThanOrEqual(80)
-    await page.getByTestId('mode-gr00t').click()
-    await page.getByTestId('run-gr00t').click()
-    await run.time('GR00T camera frames appear', 10, async () => {
-      for (const cam of ['exterior', 'wrist']) {
-        await expect
-          .poll(async () => page.getByTestId(`camera-${cam}`).locator('img').evaluate((i: HTMLImageElement) => i.naturalWidth), { timeout: 60_000 })
-          .toBeGreaterThan(0)
-      }
-    })
-    await expect(page.getByTestId('gr00t-latency')).toContainText(/\d+\s*ms/, { timeout: 30_000 })
-    await page.waitForTimeout(5000)
-    run.note(`GR00T latency panel: ${(await page.getByTestId('gr00t-latency').innerText()).replace(/\s+/g, ' ')}`)
-    await run.shot('gr00t-run')
+    await page.goto(`/skills/${skillId}`)
+    await expect(page.getByRole('tab', { name: 'Pipeline' })).toHaveAttribute('aria-selected', 'true', { timeout: 30_000 })
+    for (const key of ['task', 'dataset', 'train', 'eval']) {
+      const panel = page.locator(`#step-${key}`)
+      const state = panel.locator('[class*="vesper-status-indicator"]').first()
+      await expect(panel).toBeVisible({ timeout: 30_000 })
+      await panel.getByRole('button', { name: /^(run|re-run)\b/i }).first().click()
+      await run.time(`${key} from its step panel (UI)`, 900, async () => {
+        await expect(state).toHaveText(/done|failed/i, { timeout: 40 * 60_000 })
+      })
+      await expect(state, `${key} finished`).toHaveText(/done/i)
+      await run.shot(`pipeline-${key}`)
+    }
+    const ev = page.locator('#step-eval')
+    await expect(ev, 'the evaluation shows k/n').toContainText(/\d+\s*\/\s*\d+/)
+    await expect(ev, 'with its 95% interval').toContainText(/95%/)
+    run.note(`evaluation: ${(await ev.innerText()).split('\n').find((l) => /\d+\s*\/\s*\d+/.test(l))?.trim()}`)
     await run.finish()
     expect(run.consoleErrors, `console errors:\n${run.consoleErrors.join('\n')}`).toEqual([])
   })
-
-  test('F6 exchange: list, license as buyer, download the pack, earnings show the royalty', async ({ page }, info) => {
-    const run = new Run(page, info)
-    await persona(page, 'u_maria')
-    const skillId = await sharedSkill(page)
-    const expert = (await api<{ expert: { id: string } }>(page, `/api/skills/${skillId}`)).expert.id
-    const before = await api<{ total: number }>(page, '/api/earnings', { user: expert })
-    await page.goto('/')
-    await page.evaluate((e) => localStorage.setItem('tacit.persona', e), expert)
-    await page.goto(`/exchange/sell/${skillId}`)
-    await expect(page.getByTestId('sell-steps')).toBeVisible({ timeout: 20_000 })
-    await run.shot('sell-check')
-    // Walk the wizard: check, consent (the expert confirms), prices, split, market, review.
-    for (const step of ['check', 'consent', 'prices', 'split', 'market']) {
-      await expect(page.getByTestId(`sell-step-${step}`)).toBeVisible({ timeout: 15_000 })
-      if (step === 'consent') {
-        await page.getByTestId('consent-confirm').click()
-        await run.shot('sell-consent')
-      }
-      await expect(page.getByTestId('sell-next')).toBeEnabled({ timeout: 15_000 })
-      await page.getByTestId('sell-next').click()
-    }
-    await expect(page.getByTestId('sell-step-review')).toBeVisible({ timeout: 15_000 })
-    await run.shot('sell-review')
-    await run.time('publish the listing', 3, async () => {
-      await page.getByTestId('sell-publish').click()
-      await expect(page.getByTestId('sell-published')).toBeVisible({ timeout: 20_000 })
-    })
-    await page.getByTestId('open-listing').click()
-    await expect(page).toHaveURL(/\/exchange\/lst_/)
-    const listingId = page.url().split('/exchange/')[1].split(/[?#]/)[0]
-    remember('listings', listingId)
-    run.note(`listing ${listingId}`)
-    // The buyer licenses it.
-    await page.evaluate(() => localStorage.setItem('tacit.persona', 'u_atlas'))
-    await page.reload()
-    await expect(page.getByTestId('license-panel')).toBeVisible({ timeout: 20_000 })
-    await expect(page.getByTestId('verification-certificate')).toBeVisible()
-    await run.shot('listing')
-    await page.getByTestId('license-option-robot_deploy').click()
-    await page.getByTestId('license-button').click()
-    await page.getByTestId('agree-terms').click()
-    await run.time('license (UI)', 3, async () => {
-      await page.getByTestId('confirm-license').click()
-      await expect(page.getByTestId('license-receipt')).toBeVisible({ timeout: 20_000 })
-    })
-    await expect(page.getByTestId('receipt-amount')).toContainText('499')
-    await expect(page.getByTestId(`royalty-${expert}`)).toContainText('349.3')
-    await run.shot('receipt')
-    const [dl] = await Promise.all([page.waitForEvent('download', { timeout: 60_000 }), page.getByTestId('download-pack').click()])
-    const file = path.join(RUN_DIR, `pack-${Date.now()}.zip`)
-    await dl.saveAs(file)
-    const names = zipNames(file)
-    fs.unlinkSync(file)
-    run.note(`pack: ${names.length} files`)
-    for (const n of ['skill.json', 'SOP.md', 'motion/tracks.json', 'certificates/verification.json', 'certificates/consent.json', 'LICENSE.txt']) {
-      expect(names.some((x) => x.endsWith(n)), `pack lacks ${n}`).toBeTruthy()
-    }
-    expect(names.filter((n) => /\.(mp4|webm|mov|avi|mkv|m4v|y4m)$/i.test(n)), 'video in the pack').toEqual([])
-    // The expert sees the royalty.
-    await page.evaluate((e) => localStorage.setItem('tacit.persona', e), expert)
-    await page.goto('/earnings')
-    const after = await api<{ total: number }>(page, '/api/earnings', { user: expert })
-    expect(after.total - before.total, 'the royalty reached the expert (others may license meanwhile)').toBeGreaterThanOrEqual(349.29)
-    await expect(page.getByTestId('earnings-total')).toBeVisible({ timeout: 20_000 })
-    await expect(page.getByTestId('earnings-ledger')).toContainText('349.3')
-    await page.waitForTimeout(2500) // the chart animates in
-    await run.shot('earnings')
-    await run.finish()
-    expect(run.consoleErrors, `console errors:\n${run.consoleErrors.join('\n')}`).toEqual([])
-  })
-
   test('F7 box page shows all nine models healthy on four chips', async ({ page }, info) => {
     const run = new Run(page, info)
     await persona(page, 'u_priya')
@@ -588,26 +442,4 @@ test.describe('the rest', () => {
 })
 
 // ------------------------------------------------------------------------------------ extra checks (not SPEC 9 flows)
-test.describe('extra', () => {
-  test('X1 guided tour: every stop lands on its page and highlights its target (SPEC 8)', async ({ page }, info) => {
-    const run = new Run(page, info)
-    await persona(page, 'u_maria')
-    await page.goto('/')
-    await expect(page.getByTestId('landing-hero')).toBeVisible()
-    await page.getByTestId('tour-start').first().click()
-    await expect(page.getByTestId('tour')).toBeVisible()
-    const targets = ['studio-source', 'verify-panel', 'lesson-player', 'robot-modes', 'license-panel', 'chip-map']
-    for (const [i, t] of targets.entries()) {
-      await run.time(`tour stop ${i + 1}: ${t}`, 5, async () => {
-        await expect(page.locator(`[data-tour="${t}"]`).first(), `tour stop ${i + 1} has no ${t} on ${page.url()}`).toBeVisible({ timeout: 20_000 })
-      })
-      await page.waitForTimeout(600)
-      await run.shot(`tour-${i + 1}-${t}`)
-      if (i < targets.length - 1) await page.getByTestId('tour-next').click()
-    }
-    await page.getByTestId('tour-close').click()
-    await expect(page.getByTestId('tour')).toBeHidden()
-    await run.finish()
-    expect(run.consoleErrors, `console errors:\n${run.consoleErrors.join('\n')}`).toEqual([])
-  })
-})
+
