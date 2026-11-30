@@ -14,7 +14,7 @@ from dataclasses import dataclass, field
 import numpy as np
 
 from .interactions import (CONTAINERS, HAND_TO_SCALE, IGNORE, ObjectTracker, body_center, body_scale, box_dist,
-                           center, faces_camera, fix_sides, hand_point, pick_contact)
+                           center, faces_camera, fix_sides, hand_point, iou, pick_contact)
 TIPS = (8, 12, 16, 20)
 
 
@@ -658,12 +658,13 @@ def _approach(step: dict, pts: dict, times: list[float], scale: float, facing: b
 def _insert_parts(container, part: list[Episode], hand: str, names: dict[int, str], weight) -> tuple[str | None, str]:
     """(object, to) of an insert (DECISIONS 35): ``to`` is the container; ``object`` is what went in, only when a
     different track was in that hand during the step, else None (the draft says "the item held"). Never the
-    container itself. A held object that has the container's name (two instances of one label) is told apart:
-    the container becomes "other <label>"."""
+    container itself, and not a second track of it: one whose resting box mostly overlaps the container's is the
+    container seen twice by the tracker (the real jars run). A held object that has the container's name (two
+    instances of one label) is told apart: the container becomes "other <label>"."""
     sides = ("left", "right") if hand == "both" else (hand,)
     held = Counter()
     for e in part:
-        if e.track.id != container.id and e.side in sides:
+        if e.track.id != container.id and e.side in sides and iou(e.track.rest_box(), container.rest_box()) < 0.5:
             held[e.track.id] += weight(e)
     to = names[container.id]
     if not held:

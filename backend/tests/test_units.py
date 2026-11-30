@@ -278,7 +278,11 @@ def test_an_insert_never_names_the_container_as_what_went_in():
     from types import SimpleNamespace
 
     from tacit.perception.timeline import Episode, _insert_parts
-    jar, jar2, flower = (SimpleNamespace(id=1, label="cup"), SimpleNamespace(id=2, label="cup"), SimpleNamespace(id=3, label="item"))
+    def track(tid, label, box):
+        return SimpleNamespace(id=tid, label=label, rest_box=lambda: box)
+
+    jar, jar2, flower = track(1, "cup", [100, 500, 170, 590]), track(2, "cup", [300, 500, 370, 590]), track(3, "item", [120, 380, 150, 500])
+    jar_again = track(4, "cup", [110, 498, 178, 592])   # the same jar, tracked a second time (IoU 0.8)
 
     def ep(track, side, secs):
         return Episode(side, track, 0, 10, 0.0, secs, 10)
@@ -294,6 +298,9 @@ def test_an_insert_never_names_the_container_as_what_went_in():
     assert _insert_parts(jar, [ep(jar, "right", 2.0), ep(jar2, "right", 0.8)], "right", names, weight) == ("cup on your left", "cup in front of you")
     same = {1: "cup", 2: "cup"}
     assert _insert_parts(jar, [ep(jar, "both", 2.0), ep(jar2, "left", 0.8)], "both", same, weight) == ("cup", "other cup")
+    # a second track of the container itself is not what went in
+    names[4] = "cup in front of you"
+    assert _insert_parts(jar, [ep(jar, "right", 2.0), ep(jar_again, "right", 0.8)], "right", names, weight) == (None, "cup in front of you")
 
 
 def test_live_segmenter_closes_the_same_steps():
