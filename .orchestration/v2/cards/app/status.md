@@ -1,23 +1,26 @@
 # Status: app
 State: running
-Updated: 2026-11-30T20:38:43+00:00
+Updated: 2026-11-30T21:12:39+00:00
 
 ## Works
-- The card: slices 1-9 on main (handoff.md). Release v2.0.0b1 = 96e6124 on c9f4985.
-- 468e00c on v2/app (one commit on main 6bfe983), DECISIONS 35: an insert's `to` is the container, `object` another
-  track seen in that hand else null (draft "the item held"), two instances of one label told apart ("other cup");
-  live draft the same; the writer told what a null object means (never "X into X"). ensure_checks keeps at most 6, as
-  its prompt asks. Tests: unit (same track e2e; held item and same label via _insert_parts), backend 192 passed;
-  contract + sim 196 passed, 4 skipped, 3 xfailed; ruff clean.
+- The card: slices 1-9 on main (handoff.md). DECISIONS 35 + consent card + next_step merged (4a737c1).
+- Release v2.0.0b1 = 96e6124 on c9f4985 (the next one waits for the lead's go).
+- Ready to merge: v2/app at 1fab1e4 = main 548828f + one commit: the export step says "LeRobot, ROS 2 MCAP or ONNX"
+  (no GR00T, DECISIONS 37); pinned in test_jobs. backend 204 passed; contract + sim 220 passed, 4 skipped (the DAgger
+  xfails are gone: robot M2 has the flags).
 
 ## Next
-1. Running: jars and vase on the real stack with 468e00c (scratch app :18711, read-only); add to content-real.md.
-2. After the merge: one re-release (before 21:45Z; else e146d34 alone), verify, send the sha.
+- On the lead's go (after robot's export-order fix merges; deadline 22:15Z): deploy/release.sh --force on that main
+  (with ui slice 3), verify the git install, send the sha.
+
+## For the lead
+- ui's mock web/src/lib/mock/pipeline2.ts:102 still says "LeRobot, GR00T, MCAP or ONNX" (ui's file; the live page
+  reads the API's text).
 
 ## Known weak spots
-- Checks may go beyond what the clip shows ("lid is secure"); vase does not say what changes per stem (the timeline
-  does not show it). An insert whose held item is in view usually becomes a "handle" of that item instead (the
-  contact goes to the nearer object): perception tuning, not done.
+- Checks may go beyond the clip ("lid fits snugly"); jars step 3 title says bottle where the instruction says jar; a
+  why may say more than the clip shows. An insert whose held item is in view usually becomes a "handle" of that item
+  (the contact goes to the nearer object): perception tuning, not done.
 
 ## Blockers
 None.

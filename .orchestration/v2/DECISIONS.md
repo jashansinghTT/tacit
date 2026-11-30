@@ -287,3 +287,13 @@ old entry (supersede it with a new one instead).
     information. GR00T stays optional and down. robot's GR00T baseline (M3) is reported as not run, with this
     reason. Evidence: `.orchestration/v2/evidence/lead/gr00t-premk.txt` and `gr00t-premk-boot.tsv`,
     `.orchestration/v2/evidence/cli/bringup.md`.
+
+38. **"Watch trial N" replays the evaluated episode itself, and says so only when it matches.** A v2 route (robot
+    M3; `robot` names it in CONTRACT.md and docs/API.md) streams one episode of a finished eval: the same split,
+    seed, variation, observation noise and policy (the run's kept checkpoint, or the scripted expert), as frames
+    for the existing arm viewer. The sim is deterministic per seed, so it re-runs the episode instead of storing
+    trajectories. When the stream ends, the route compares the replay's outcome with that episode's row in the
+    eval's episodes CSV and says "matches the evaluated trial", or names the difference. The UI shows Watch only
+    when the route exists (no Watch on v1's `/api/robot/{id}/run`, which plays a different scene and policy).
+    Why: the design brief asks to watch a trial (8.2). Seeing a failure is the fastest way for a plant engineer to
+    understand a number, but only if what plays is the trial that was counted. Asked by `ui`.

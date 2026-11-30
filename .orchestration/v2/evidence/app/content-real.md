@@ -37,3 +37,21 @@ Before (qa, 18:45Z): vase 5 × "Insert First…Fifth Flower" with one why; jars 
 - All whys are `inferred` (no expert answered), as expected; the UI shows them as Inferred.
 
 qa's acceptance (distinct titles and whys ≥ 60%): 100% on all three.
+
+## DECISIONS 35: the same-label insert (20:40-21:00Z, same setup, scratch home /tmp/tacit-app-content2)
+
+| Run | Code | Jars step 1 | Other steps |
+|---|---|---|---|
+| jars (sk_81030b6b) | 468e00c | "Insert Jar into Jar": "Insert the candle jar in front of you into the other candle jar." | as before; 6 checks |
+| vase (sk_96261bd7) | 468e00c | (vase) 1 step "Insert stems into vase", "Insert each of the five stems into the vase on your right." | unchanged; program `pick stem` → `vase` |
+| jars (sk_ff8282f3) | c734d1c | **"Insert item into jar": "Insert the item held in your right hand into the candle jar in front of you."** | 6 checks with pass criteria; titles/whys 100% distinct |
+
+Why 468e00c was not enough: segmentation found another "cup" track in the right hand, so it named the step "cup in front
+of you" into "other cup". That track (15) is the same jar as the container (track 13): resting boxes [149,569,222,658]
+and [166,568,232,657], IoU 0.66, in a row of a dozen jars. c734d1c: a track whose resting box overlaps the container's
+(IoU >= 0.5) is the container, not the held item. Recomputed from the stored tracks: step 1 = insert, object null, to
+"cup in front of you", draft "Push the item held in the right hand into the cup in front of you".
+
+Still weak in jars run 3: step 3 is titled "Place jar on bottle" while its instruction says "beside the candle jar" (the
+writer renamed the bottle to a candle jar in object_names, not in that title); step 5's why ("Stack the jar onto the
+other") says more than the clip shows; checks still include things the clip cannot show ("lid fits snugly").

@@ -2,11 +2,11 @@
 
 ## v2 (in progress)
 
-Updated: 2026-11-30 21:00 UTC by the lead (tacit-v2-lead)
+Updated: 2026-11-30 21:14 UTC by the lead (tacit-v2-lead)
 
-**State: Phase 3: `tt launch tacit` works on the real box (all hardware steps pass; cli's card is done, its PRs ready to push); skill content passes qa's three findings on the real models (one segmentation fix left); robot M2 is back with its branch for one test fix (DECISIONS 36); the last UI pages (ui, ui2) are in progress; GR00T's bundle hangs on this box (yours to raise).** The plan is
+**State: Phase 3: `tt launch tacit` works on the real box (all hardware steps pass; cli's card is done, its PRs ready to push); skill content passes qa's three findings on the real models; robot M2 (realistic observations and variation) and the plant's main pages (ui slice 3) are merged; Lessons, Audit and Settings (ui2), robot M3 and qa's final checks are in progress; GR00T's bundle hangs on this box (yours to raise).** The plan is
 `.orchestration/v2/PLAN.md` (Tacit on tt-cli: `tt launch tacit`, `tt tacit …`, a simple Vesper UI, a
-realistic robot pipeline). Decisions with reasons: `.orchestration/v2/DECISIONS.md` (37). Interfaces:
+realistic robot pipeline). Decisions with reasons: `.orchestration/v2/DECISIONS.md` (38). Interfaces:
 `.orchestration/v2/CONTRACT.md`.
 
 ### What works end to end
@@ -104,12 +104,29 @@ realistic robot pipeline). Decisions with reasons: `.orchestration/v2/DECISIONS.
   passes qa's three findings** (qa's review `.orchestration/v2/evidence/qa/reviews/content-done3.md`; app's re-run
   `.orchestration/v2/evidence/app/content-real.md`): the vase is one step, "Insert stems into vase", with its own
   why; "Check candle jars" has six steps with distinct titles and whys, the objects' real names (candle jar, bottle)
-  and six checks with pass criteria in the SOP (6bfe983 asks once more when an inspection has none). Still wrong:
-  jars step 1 "Insert Jar into Jar" (DECISIONS 35, app fixing it in segmentation). Weak spots: an inspection's
-  steps stay handling steps, and some checks go beyond what the clip shows. qa confirms with Done 3 next.
-- Tests on `main`: contract 78 (3 expected failures), backend 189 passed (1 skipped), sim 106 passed (6 skipped: optional extras and GR00T
-  live; 120 in the robot worktree with them); web typecheck, lint, unit 34,
-  build clean.
+  and six checks with pass criteria in the SOP (6bfe983 asks once more when an inspection has none). The jars
+  "Insert Jar into Jar" step now reads "Insert the item held in your right hand into the candle jar" (4a737c1,
+  DECISIONS 35: an insert never names its container as what went in). Weak spots: an inspection's steps stay
+  handling steps, and some checks go beyond what the clip shows. qa confirms with Done 3 on main next.
+- **The robot pipeline under realistic conditions** (robot M2, a0124f4): noisy perception is the default and every
+  episode varies part size, mass, friction, bin position, start pose and latency, with a held-out split the policy
+  never trains or selects on. In distribution the policy stays near the scripted expert (sort2 98/100, kit3 94/100);
+  **on held-out variation it does not generalise yet**: sort2 59/100 (Wilson 49.2-68.1) vs the expert's 97/100,
+  paired -38 points (McNemar p < 0.001); kit3 76/100 vs 91/100 (-15, p = 0.003). DAgger was measured and made it
+  worse with noisy perception (off by default). ROS 2 MCAP (2.45M messages round-tripped) and ONNX exports; a
+  30-minute closed-loop deploy soak with 0 errors (p99 3.94 ms); consent gates every export (DECISIONS 30); robot
+  steps wait for the processed video (DECISIONS 34); MuJoCo 4.0.1 for product, tests and numbers (DECISIONS 36).
+  Evidence: `.orchestration/v2/evidence/robot/m2.md`, `sim/SIM_CARD.md`.
+- **The plant's main pages** (ui slice 3, 548828f): Skills (TT Studio's table with status, pipeline dots and the
+  newest robot result), each skill's pipeline with every step's exact `tt tacit` command and its results (loss
+  curves, simulated validation per checkpoint, Wilson intervals, paired baselines, LeRobot validation, export
+  files), "Run remaining steps" as one job, New skill (upload, webcam, sample, expert, consent, the equivalent
+  command), and Runs (every job with its command and log). Checked against a copy of the box's real data.
+  Evidence: `.orchestration/v2/evidence/ui/slice3/` (every route light and dark, `real/`).
+- Tests on `main` (548828f): contract 81; sim 139 passed (4 skipped: LeRobot load and GR00T live) in sim's own
+  locked project; web typecheck, lint, unit 40, build clean; backend 201 passed (2 skipped) and **1 failure** that
+  appears only without the optional onnx package (an export refusal checks the package before the request; robot
+  is fixing it now, and app's re-release waits for it).
   Independent regression by `qa` on 32dd9a1: backend, sim, web typecheck/lint/build, mock e2e 27 and the
   v2 API acceptance suite (13 passed, 50 waiting on features, 0 failed); `.orchestration/v2/evidence/qa/RESULTS.md`.
 
@@ -118,22 +135,19 @@ realistic robot pipeline). Decisions with reasons: `.orchestration/v2/DECISIONS.
   tables include the hardware runs); H0-H8, H10-H17 and H19 pass on Tacit `bde4172` (above). The lead's final gate
   (20:48Z) matched every count: integration 2149, C 2055, A 2031, B 2086, fix 2018 passed, only the 2 accepted
   environment failures, no AI attribution. Phase 4 (lead): pin the final Tacit release in the supplement and in A/B.
-- `app`: DECISIONS 35 (an insert never names its container as the thing put in), then one re-release; then the
-  consent failure card ("Nothing was exported.") and next steps on every CLI error.
-- `robot`: M2 gate met on its own environment (`.orchestration/v2/evidence/robot/m2.md`): with noisy perception
-  and per-episode physics variation, test-id stays near the scripted expert (sort2 98/100, kit3 94/100) but
-  **held-out variation (test-ood) does not generalise yet**: sort2 59/100 (49.2-68.1) vs the expert's 97/100,
-  paired -38 points (p < 0.001); kit3 76/100 vs 91/100 (-15, p = 0.003). DAgger was measured and hurts with noisy
-  perception (off by default). MCAP round trip on 2.45M messages; a 30-minute deploy soak with 0 errors (p99
-  3.94 ms); consent gates every export; robot steps wait for step 01 (DECISIONS 34). Not merged yet: in sim's own
-  locked project (MuJoCo 3.17) 8 sim tests fail where the root environment (MuJoCo 4.0.1) passes them; back to
-  robot for DECISIONS 36.
-- `ui`: on its branch, Skills (TT Studio's table), Skill -> Pipeline with the robot results, and Runs (qa's review
-  passes them light and dark, axe clean); New skill next, previewing its `tt tacit skill ingest` command (DECISIONS 32).
+- `app`: one re-release from main once robot's fix is in (by 22:15Z); the export step now names only what works
+  here (b7fe34f). Its card is otherwise complete (slices 1-9, handoff.md).
+- `robot`: the export refusal order (above), then M3: "Watch trial N" replays the evaluated episode itself and
+  checks it against its recorded outcome (DECISIONS 38), human-demonstration export with consent, the ZeroMQ
+  environment bridge with its loopback test (started: cc1ef15), Isaac scripts marked "not run: no GPU", and the
+  GR00T baseline reported as not run (DECISIONS 37).
+- `ui`: the cut of the demo layer, the accessibility pass, tests, docs and screenshots (brief steps 13-17); a
+  step's results will name the command that produced them (today the form's next command sits above an older
+  run's results); MCAP and ONNX export now that robot M2 is in.
 - `ui2`: enabled 20:33Z in cli's slot: Lessons, the Lesson player, Skill -> Lesson and Audit, Settings.
-- `qa`: acceptance suites; real-model runs before the window: Done 3 shape passes, content weak (above);
-  Done 4 quick passes with honest intervals (eval 20/20, 83.9-100, paired p 1.0; LeRobot export verified),
-  deploy failed on a missing onnx (fix routed to app and robot).
+- `qa`: Done 3 on the real models with main 548828f (content, the jars insert), the consent checks on robot's
+  merged code, Done 4, a design review of ui slice 3; earlier: Done 4 quick passed with honest intervals (eval
+  20/20, 83.9-100, paired p 1.0; LeRobot export verified).
 
 ### What runs where
 - tmux session `tacit-v2`: `super` (supervisor), workers `app`, `robot`, `ui`, `qa`, `ui2` (5 of 5); `cli`'s card
@@ -141,7 +155,7 @@ realistic robot pipeline). Decisions with reasons: `.orchestration/v2/DECISIONS.
 - Chips: all four with the lead. Vision on chip 0 (:21000-21003, status :21004), speech on chip 1
   (:21010-21012, status :21013), llm on chip 2 (:21020), all healthy in `tt model ps`; the app is stopped (cards
   run scratch apps). Chip 3 free (GR00T down, DECISIONS 37).
-- Disk: 87 GB free on `/` (floor 60 GB; the team's caches are about 10 GB of it), down from 286 GB at 16:51 (bundle pulls, the vision build;
+- Disk: 96 GB free on `/` (the two GR00T images the team pulled for the revision tries are removed) (floor 60 GB; the team's caches are about 10 GB of it), down from 286 GB at 16:51 (bundle pulls, the vision build;
   the box is shared, other users' images and build cache are not ours to prune).
 
 ### Needs you
@@ -167,10 +181,9 @@ realistic robot pipeline). Decisions with reasons: `.orchestration/v2/DECISIONS.
 - The standing list (pushes, PRs, publishing, upstream merges) is in PLAN.md "Needs the user".
 
 ### Next
-`app` the insert fix (DECISIONS 35) and one re-release; `robot` DECISIONS 36, then the M2 merge and M3 (the GR00T
-baseline is reported as not run, DECISIONS 37); `ui` New skill, Runs and the slice review; `ui2` Lessons and the Lesson player
-first; `qa` Done 3 on the real models with the new writer, Done 4, the consent checks and the final walkthrough;
-the lead re-pins tt's supplement to app's next release. Then Phase 4: history cleanup (DECISIONS 24), the final release pin, README and
+`robot` the export refusal order (main green again), then M3; `app` the export text and one re-release from that
+main, then the lead re-pins tt's supplement to it; `ui` steps 13-17; `ui2` Lessons and the Lesson player first; `qa`
+Done 3 and 4 on main, the consent checks, ui's design review and the final walkthrough. Then Phase 4: history cleanup (DECISIONS 24), the final release pin, README and
 screenshots.
 
 Watch: `tmux attach -t tacit-v2`, `deploy/team/v2/board.sh`, `python3 deploy/team/v2/peek.py <card> 20`.
