@@ -1,6 +1,6 @@
 # Status: lead
 State: running
-Updated: 2026-11-30T20:39:13+00:00
+Updated: 2026-11-30T20:48:45+00:00
 
 ## Works
 - Five workers live in tmux `tacit-v2` (app, robot, ui, qa, ui2; cli's card complete, ui2 enabled 20:33Z); supervisor up.
@@ -31,7 +31,8 @@ Updated: 2026-11-30T20:39:13+00:00
   (app extra + robot fallback), clipped command (ui).
 - robot M2 sent back at 01050e1 (DECISIONS 36: 8 sim tests fail in sim's locked MuJoCo 3.17 project; contract
   train-dagger XPASS strict, dagger flags missing). Re-gate with .venv/bin/python, not uv run.
-- cli final gate: tt-cli suite on all 5 branches running (/tmp/lead-cli-gate/*.log); then close the card.
+- cli done (final gate 20:48Z: all 5 branches match the handoff, only the 2 accepted env failures). Re-pin
+  supplement-local.toml [tools.tacit] golden_version (now bde4172) to app's next release.
 - app: DECISIONS 35 insert fix + re-release; then consent failure card + next_step on all errors.
 - Reviews: ui (pages), ui2 (first slice), qa merges.
 - Next state commit: qa content/runs/review, ui slice3 screenshots (at its review), my GR00T try log.

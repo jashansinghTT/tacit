@@ -2,9 +2,9 @@
 
 ## v2 (in progress)
 
-Updated: 2026-11-30 20:37 UTC by the lead (tacit-v2-lead)
+Updated: 2026-11-30 20:48 UTC by the lead (tacit-v2-lead)
 
-**State: Phase 3: `tt launch tacit` works on the real box (all hardware steps pass; cli's card is complete); skill content passes qa's three findings on the real models (one segmentation fix left); robot M2 is back with its branch for one test fix (DECISIONS 36); the last UI pages (ui, ui2) are in progress; GR00T's bundle hangs on this box (yours to raise).** The plan is
+**State: Phase 3: `tt launch tacit` works on the real box (all hardware steps pass; cli's card is done, its PRs ready to push); skill content passes qa's three findings on the real models (one segmentation fix left); robot M2 is back with its branch for one test fix (DECISIONS 36); the last UI pages (ui, ui2) are in progress; GR00T's bundle hangs on this box (yours to raise).** The plan is
 `.orchestration/v2/PLAN.md` (Tacit on tt-cli: `tt launch tacit`, `tt tacit …`, a simple Vesper UI, a
 realistic robot pipeline). Decisions with reasons: `.orchestration/v2/DECISIONS.md` (35). Interfaces:
 `.orchestration/v2/CONTRACT.md`.
@@ -114,9 +114,10 @@ realistic robot pipeline). Decisions with reasons: `.orchestration/v2/DECISIONS.
   v2 API acceptance suite (13 passed, 50 waiting on features, 0 failed); `.orchestration/v2/evidence/qa/RESULTS.md`.
 
 ### In progress (on branches, not merged)
-- `cli`: card complete (handoff final). tt-cli PRs A, B and C and the installer-test fix are ready to push, each
-  with PR.md; H0-H8, H10-H17 and H19 pass on Tacit `bde4172` (above). The lead is re-running every branch's tests
-  for the final gate. Phase 4: pin the final Tacit release in the supplement and in A/B.
+- `cli`: **done**. tt-cli PRs A, B and C and the installer-test fix are ready to push, each with PR.md (testing
+  tables include the hardware runs); H0-H8, H10-H17 and H19 pass on Tacit `bde4172` (above). The lead's final gate
+  (20:48Z) matched every count: integration 2149, C 2055, A 2031, B 2086, fix 2018 passed, only the 2 accepted
+  environment failures, no AI attribution. Phase 4 (lead): pin the final Tacit release in the supplement and in A/B.
 - `app`: DECISIONS 35 (an insert never names its container as the thing put in), then one re-release; then the
   consent failure card ("Nothing was exported.") and next steps on every CLI error.
 - `robot`: M2 gate met on its own environment (`.orchestration/v2/evidence/robot/m2.md`): with noisy perception
@@ -167,7 +168,7 @@ realistic robot pipeline). Decisions with reasons: `.orchestration/v2/DECISIONS.
 `app` the insert fix (DECISIONS 35) and one re-release; `robot` DECISIONS 36, then the M2 merge and M3 (the GR00T
 baseline only if chip 3's try boots); `ui` New skill, Runs and the slice review; `ui2` Lessons and the Lesson player
 first; `qa` Done 3 on the real models with the new writer, Done 4, the consent checks and the final walkthrough;
-the lead closes cli's gate. Then Phase 4: history cleanup (DECISIONS 24), the final release pin, README and
+the lead re-pins tt's supplement to app's next release. Then Phase 4: history cleanup (DECISIONS 24), the final release pin, README and
 screenshots.
 
 Watch: `tmux attach -t tacit-v2`, `deploy/team/v2/board.sh`, `python3 deploy/team/v2/peek.py <card> 20`.

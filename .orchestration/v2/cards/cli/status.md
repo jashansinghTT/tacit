@@ -1,5 +1,5 @@
 # Status: cli
-State: review
+State: done
 Updated: 2026-11-30T20:31:43+00:00
 
 ## Works

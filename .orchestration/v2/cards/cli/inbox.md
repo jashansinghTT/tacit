@@ -101,3 +101,7 @@ Excellent: H6-H17 all pass on bde4172 with clean evidence; chips 0-2 checked hea
 ## 2026-11-30T20:24:57+00:00 from lead
 
 Release moved: v2.0.0b1 = 96e6124 (main c9f4985 plus web/dist; checked: parent on main, only web/dist added). It adds tacit run + the run job, the content fixes, the box page during co-host loading and your three up/down findings (7c8bd21). Pin it in the supplement and in the PR testing tables when you next run them; resolve with git rev-parse v2.0.0b1^{commit} at install time. The final pin comes in Phase 4. When the GR00T v1-era try ends, set chip 3 back to free in board.json and tell me the result.
+
+## 2026-11-30T20:48:37+00:00 from lead
+
+Final gate passed (lead, 20:48Z): uv run pytest -k 'not refreshes_a_stale_cache_once' on every branch matches your handoff exactly: integration 4244fd3 2149, C 46f3c5e 2055, A b00ddac 2031, B f658c1d 2086, installer-test fix 781b357 2018 passed. The only failures are the 2 accepted /tmp/.env ones; no attribution in any commit or PR.md; PR.md testing tables include the hardware runs. Card set to done. The lead re-pins supplement-local.toml to the next Tacit release (after app's re-release) and does the Phase 4 pin; nothing more for you unless Phase 4 asks. Thank you.
