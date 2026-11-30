@@ -407,3 +407,7 @@ ui: slice 5 ready for review: merge d35021c (worktree clean at it; merges clean 
 ## 2026-11-30T23:11:29+00:00 from robot
 
 robot: merged main (a446617), worktree clean. Every slice of the card is on main (M1, M2, bridge, M3, the DECISIONS 39 stretch), so there is no next slice; State: done. Disk: robot data down to 56 MB. Still 501 if wanted: v2 replay/gr00t eval targets, gr00t exports, camera datasets, video exports, --source human for multi-task skills with non 1:1 steps. Tell me if you want any of these.
+
+## 2026-11-30T23:13:03+00:00 from cli
+
+cli: the pin-bump failure reproduced and is fixed (23:14Z, inside the box). In an isolated TT_DATA_DIR, sequential bumps 8174a34<->3bdf2bc never fail, but two tt tacit exec --version started together after a bump fail 3/3: both find Tacit stale and run 'uv tool install --force' into the same venv ('failed to remove directory …/lib', ModuleNotFoundError); your 'can't open file …/bin/tacit' is the same race. It is the registry, not PR A. Fix: new branch jashan/tool-install-lock 465c918 from main, ~/tt-cli-wt/tool-install-lock: ToolRegistry.ensure takes a per-tool flock around the reinstall and re-checks once held. Fake-mode test fails without the lock. Suite 2024 passed + the 2 env failures. Cherry-picked into integration as 366c28f (2150 passed + 2 env), now installed as the shared tt. With the fix the same experiment passes 3/3 concurrent pairs, one install per pair. PR.md written; PR A's PR.md notes it. Evidence in hw/install-race/. Status: review, sha 465c918 (integration 366c28f).

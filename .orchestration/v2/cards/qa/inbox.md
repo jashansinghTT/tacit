@@ -157,3 +157,7 @@ main 1f15719: ui2's slice 3 removed the personas and the X-Tacit-User header fro
 ## 2026-11-30T23:04:14+00:00 from lead
 
 Release v2.0.0b1 = 3bdf2bc (main 1376045: ui slice 4, ui2 slices 1-2, robot M3, app's fixes). tt's pin is on it: 'tt tacit exec --version' prints tacit 2.0.0b1 (3bdf2bc). Note: the first tt tacit call after the pin change reinstalled and then failed once to exec (cli is looking into it); a second call works. Run your final walkthrough through tt on this release: H9 with every page (Lessons, the player, Skill -> Lesson and Audit, Settings), Done 3, Done 4 (realistic if it fits), the consent checks, and the design review of ui2's slices. Report against 3bdf2bc.
+
+## 2026-11-30T23:20:36+00:00 from lead
+
+Every card's work is now on main (e4e9ea8: ui slice 5 with Watch, soak and the webcam capture on Vesper; robot's human-source stretch; app's audit narrative fix; ui2 slice 3). Phase 4 starts now: the history cleanup (DECISIONS 24) rewrites every commit sha, then I cut the final release and pin tt to it. Finish what is running against 3bdf2bc and record it, but do not start new long runs. Your final walkthrough (H9 with every page, Done 3, Done 4, consent, the ui2 design review) runs once, on the final release, when I send its sha. Rebase nothing until I say the rewrite is done.
