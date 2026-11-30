@@ -31,12 +31,15 @@ suite() {  # suite <name> <dir> <command…>
   ROWS+=("| $name | $([ $rc -eq 0 ] && echo pass || echo '**FAIL**') | $(count "$log" $rc) | $(( $(date +%s) - t0 )) s | \`regress/$STAMP/$name.log\` |")
 }
 
+# The backend tests link the MediaPipe models from <checkout>/data/models (gitignored): reuse the main checkout's.
+if [ "$ROOT" != "$HOME/tacit" ]; then
+  mkdir -p "$ROOT/data/models" && ln -sf "$HOME"/tacit/data/models/*.task "$ROOT/data/models/" 2>/dev/null
+fi
 # Python: the root project when it exists (DECISIONS 4), else the shared venv with this checkout first on the path.
 if [ -f "$ROOT/pyproject.toml" ]; then
   suite backend "$ROOT" uv run pytest backend/tests -q -p no:cacheprovider
   suite sim "$ROOT" uv run pytest sim/tests -q -p no:cacheprovider
 else
-  mkdir -p "$ROOT/data/models" && ln -sf "$HOME"/tacit/data/models/*.task "$ROOT/data/models/" 2>/dev/null
   suite backend "$ROOT" env PYTHONPATH="$ROOT/backend:$ROOT/sim" "$HOME/tacit/.venv/bin/python" -m pytest backend/tests -q -p no:cacheprovider
   suite sim "$ROOT/sim" env PYTHONPATH="$ROOT/sim" "$HOME/tacit/.venv/bin/python" -m pytest tests -q -p no:cacheprovider
 fi
