@@ -1,7 +1,9 @@
 # Handoff: ui2, slice 2 (Skill → Lesson, Skill → Audit, Settings)
 
-Merge **5474f0b** on branch `v2/ui2` (`~/tacit-wt/v2-ui2`; the worktree is clean and equals that commit).
-main 713ef76 is merged in at c13292a with no conflicts, so `git merge --no-ff v2/ui2` on main is clean. Web only.
+Merge **412c874** on branch `v2/ui2` (`~/tacit-wt/v2-ui2`; the worktree is clean and equals that commit).
+main 7d3cb14 (ui's slice 4) is merged in at 412c874: the one conflict, `web/src/components/skill/TwinTab.tsx`
+(modified on main, deleted here), is resolved by keeping the deletion, as you asked; nothing imports it, and the
+Lesson tab loads TwinViewer lazily without the layer toggles. `git merge --no-ff v2/ui2` on main is clean. Web only.
 Slice 1 (Lessons, the player) is on main as c27a157. With this slice the card's checklist steps 11 and 12 are
 built; what is left is the persona/exchange removal, which waits for ui's cut to reach main (below).
 
@@ -26,12 +28,13 @@ built; what is left is the persona/exchange removal, which waits for ui's cut to
 
 ```
 source ~/tacit/.orchestration/v2/env.sh; cd ~/tacit-wt/v2-ui2/web
-npm run typecheck && npm run lint && npm test && npm run build      # vitest 48/48
+npm run typecheck && npm run lint && npm test && npm run build      # vitest 57/57
 grep -l 'mockFetch\|tacit.mock\|page-primitives' dist/assets/*.js | wc -l; grep -rl fonts.googleapis dist/ | wc -l   # 0, 0
-npx playwright test --project=smoke                                   # 110, incl. settings 6, skill-tabs 6, lessons 18
+npx playwright test --project=smoke                                   # 114, incl. settings 6, skill-tabs 6, lessons 18
 ```
 
-Results at 5474f0b: typecheck and lint exit 0; vitest 48/48; build green; dist 0 and 0; mock smoke **110/110**
+Results at 412c874 (after merging ui's slice 4): typecheck and lint exit 0; vitest 57/57; build green; dist 0 and
+0, and the Skill page chunk has no static import of three.js; mock smoke **114/114**
 (log `evidence/ui2/slice2/e2e.txt`), with axe light and dark on every Settings tab, the Lesson tab with an answer
 form open and the Audit tab with a file chosen. (I ran Playwright through an untracked config on :5739, since the
 shared config reuses any server on :5719; it is kept outside the worktree now.)

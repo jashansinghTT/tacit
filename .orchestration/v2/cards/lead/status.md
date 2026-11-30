@@ -1,6 +1,6 @@
 # Status: lead
 State: running
-Updated: 2026-11-30T22:40:02+00:00
+Updated: 2026-11-30T22:46:59+00:00
 
 ## Works
 - Five workers live in tmux `tacit-v2` (app, robot, ui, qa, ui2; cli's card complete, ui2 enabled 20:33Z); supervisor up.
@@ -45,7 +45,8 @@ Updated: 2026-11-30T22:40:02+00:00
   backend 211+4s no extras, contract 83, sim 164+6s, web 48 + build. app: pyzmq in robot extra next.
 - 22:3xZ: app pyzmq (1d50ada) as 26118b2, ui slice 4 (2a59cd6; preview test 5/5 at load 18) as 85174d0. Main 85174d0:
   backend 212+4s, contract 83, sim 164+6s, web 57 + build, 0 mp4.
-- ui2 slice 2 at 412c874 in gate (/tmp/lead-gate-ui2-412c874). robot stretch (DECISIONS 39) by 23:45Z.
+- ui2 slice 2 (412c874; smoke 114 at load 20) merged as aaabea3; main web 57 + build, contract 83. Release asked of app.
+- robot stretch (DECISIONS 39) by 23:45Z.
 - Reviews: ui2 slice 2, app audit narrative, ui webcam + Watch, robot stretch, qa merges. New release after ui2 slice 2.
 - Next state commit: qa content/runs/review, ui slice3 screenshots (at its review).
 
