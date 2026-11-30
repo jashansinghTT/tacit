@@ -1,10 +1,41 @@
 import { test, expect, openReadySkill, REAL, writableSkillId } from './fixtures'
 
-test('the skills list filters and opens a skill', async ({ page }) => {
-  await page.goto('/skills')
+test('the skills table searches, filters and opens a skill', async ({ page }) => {
+  await page.goto('/')
   await expect(page.getByTestId('page-skills')).toBeVisible()
-  await expect(page.locator('[data-testid^="skill-card-"]').first()).toBeVisible()
+  const rows = page.getByTestId('skills-table').locator('tbody tr[data-testid^="skill-row-"]')
+  await expect(rows.first()).toBeVisible()
+  const all = await rows.count()
+  await page.getByTestId('skills-filter-processing').click()
+  await expect(page.getByTestId('skills-filter-processing')).toHaveAttribute('aria-pressed', 'true')
+  expect(await rows.count()).toBeLessThan(all)
+  await page.getByTestId('skills-filter-all').click()
+  await expect(rows).toHaveCount(all)
+  if (!REAL) {
+    await page.getByTestId('skills-search').locator('input').fill('bracket')
+    await expect(rows).toHaveCount(1)
+    await expect(rows.first()).toContainText('Kit an M6 bracket set')
+    // the pipeline dots say where it stands, and Robot is its newest evaluation
+    await expect(page.getByTestId('skill-row-sk_sort').getByRole('img', { name: /Pipeline: \d of 7 done/ })).toBeVisible()
+    await expect(page.getByTestId('skill-robot-sk_sort')).toHaveText('97/100')
+    await page.getByTestId('skills-search').locator('input').fill('')
+  }
   await openReadySkill(page)
+})
+
+test('a skill can be renamed and deleted from its menu', async ({ page }) => {
+  test.skip(REAL, 'writes mock data')
+  await page.goto('/')
+  await page.getByTestId('skill-menu-sk_valve').click()
+  await page.getByRole('menuitem', { name: 'Rename' }).click()
+  await page.getByTestId('rename-input').locator('input').fill('Open the coolant valve safely')
+  await page.getByTestId('rename-save').click()
+  await expect(page.getByTestId('skill-row-sk_valve')).toContainText('Open the coolant valve safely')
+  await page.getByTestId('skill-menu-sk_valve').click()
+  await page.getByRole('menuitem', { name: 'Delete' }).click()
+  await expect(page.getByRole('dialog', { name: /Delete “Open the coolant valve safely”/ })).toBeVisible()
+  await page.getByTestId('delete-confirm').click()
+  await expect(page.getByTestId('skill-row-sk_valve')).toHaveCount(0)
 })
 
 test('every skill tab renders', async ({ page }) => {

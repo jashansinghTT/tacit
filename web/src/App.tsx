@@ -38,7 +38,7 @@ export default function App() {
     <AppShell>
       <Suspense fallback={<PageFallback />}>
         <Routes>
-          <Route path="/" element={legacy(<Skills />)} />
+          <Route path="/" element={<Skills />} />
           <Route path="/new" element={legacy(<Studio />)} />
           <Route path="/skills/:id" element={legacy(<SkillDetail />)} />
           <Route path="/lessons" element={legacy(<Learn />)} />
