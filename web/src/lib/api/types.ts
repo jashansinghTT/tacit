@@ -756,3 +756,195 @@ export interface JobFailure {
   /** The log line the evidence came from, when the backend knows it. */
   log_line?: number | null
 }
+
+/** A job as the v2 app sends it (CONTRACT 2, docs/API.md "v2"): a superset of the v1 `Job`. */
+export type JobStatusV2 = 'queued' | 'running' | 'cancelling' | 'done' | 'failed' | 'cancelled'
+
+export interface JobStageV2 {
+  name: string
+  label?: string
+  status: 'pending' | 'queued' | 'running' | 'done' | 'failed' | 'skipped' | 'cancelled'
+  progress?: number | null
+  ms?: number | null
+  detail?: string | null
+  models?: string[]
+  /** The command that runs this stage alone, when it can. */
+  cli?: string | null
+}
+
+export interface JobV2<R = Record<string, unknown>> {
+  id: string
+  kind: string
+  skill_id: string | null
+  status: JobStatusV2
+  progress: number
+  stage: string | null
+  stages: JobStageV2[]
+  /** The exact `tt tacit …` command that does what this job does (null for v1 robot jobs). */
+  cli: string | null
+  argv: string[] | null
+  /** The last 50 lines; list items omit it. */
+  log_tail?: LogLine[]
+  /** A failure card when failed (v1 jobs may still send a plain string). */
+  error: JobFailure | string | null
+  result: R | null
+  created_at?: string | null
+  started_at?: string | null
+  finished_at?: string | null
+}
+
+export const FINAL_JOB_STATUSES: readonly JobStatusV2[] = ['done', 'failed', 'cancelled']
+
+/** Typed events on `WS /ws/jobs/{id}` between snapshots (snapshots have no `type`). */
+export type JobEvent =
+  | ({ type: 'log' } & LogLine)
+  | { type: 'step'; key: string; state: 'start' | 'done' | 'fail' | 'skip'; label: string; detail: string }
+  | { type: 'progress'; key: string; done: number; total: number; unit: string }
+  | ({ type: 'error' } & JobFailure)
+
+export type JobMessage = JobEvent | JobV2
+
+export interface JobLogPage {
+  lines: LogLine[]
+  next: number
+}
+
+/** How a pipeline step runs: send `params` (edited) to `path`. */
+export interface StepRun {
+  method: 'POST' | string
+  path: string
+  params: Record<string, unknown>
+}
+
+/** One step of `GET /api/pipeline` or `GET /api/skills/{id}/pipeline` (CONTRACT 2). */
+export interface PipelineStep {
+  key: string
+  title: string
+  description: string
+  /** Exact, shell-quoted; null when the step needs something that does not exist yet. */
+  command: string | null
+  argv: string[] | null
+  runs_on: string
+  status: 'idle' | 'queued' | 'running' | 'done' | 'failed' | 'cancelled' | 'skipped'
+  job_id: string | null
+  summary: string
+  run: StepRun | null
+  logs_command: string | null
+  cancel_command: string | null
+  /** Serve steps only. */
+  group?: string
+  bundle?: string
+}
+
+export interface CommandPreview {
+  command: string
+  argv: string[]
+}
+
+// ---------------------------------------------------------------------------------------------
+// Robot v2 (CONTRACT 3). Rates carry Wilson 95% intervals.
+
+export interface Rate {
+  k: number
+  n: number
+  rate: number
+  ci: [number, number]
+}
+
+export interface DatasetManifest {
+  id: string
+  skill_id: string
+  task_hash: string
+  episodes: number
+  kept: number
+  generator: Rate
+  frames: number
+  robot_hours: number
+  size_bytes: number
+  formats: string[]
+  lerobot_validated: boolean
+  path: string
+  created_at: string
+  status?: string
+  job_id?: string | null
+}
+
+export interface TrainRunInfo {
+  id: string
+  dataset_id: string
+  policy: string
+  config: Record<string, unknown>
+  device: string
+  seeds: number
+  best: { seed: number; step: number; sim_val: Rate | null } | null
+  files: { path: string; bytes: number; sha256?: string }[]
+  status: string
+  created_at: string
+  job_id?: string | null
+}
+
+export interface TrainMetricRow {
+  seed: number
+  step: number
+  loss: number
+  val_loss: number | null
+  lr: number
+  sim_val_k: number | null
+  sim_val_n: number | null
+  samples_per_s: number | null
+}
+
+export interface EvalSplit extends Rate {
+  name: string
+  baseline: Rate | null
+  paired: { diff: number; ci: [number, number]; mcnemar_p: number } | null
+  failures: Record<string, number>
+  time_to_success_s: number[]
+}
+
+export interface EvalInfo {
+  id: string
+  target: string
+  baseline: string | null
+  splits: EvalSplit[]
+  episodes_url: string | null
+  failure_media: string[]
+  status?: string
+  created_at?: string
+  job_id?: string | null
+}
+
+export interface ExportInfo {
+  id: string
+  source: string
+  format: string
+  files: { path: string; bytes: number; sha256: string }[]
+  validation: { ok: boolean; detail: string } | null
+  topics?: { name: string; type: string; count: number }[]
+  status?: string
+  created_at?: string
+  job_id?: string | null
+}
+
+export interface DeployInfo {
+  id: string
+  run_id: string
+  target: string
+  url: string
+  healthy: boolean
+  parity: { ok: boolean; max_abs_diff: number } | null
+  latency_ms: { p50: number; p99: number } | null
+  started_at: string
+}
+
+export interface RobotOverview {
+  skill_id: string
+  program: unknown
+  task: unknown
+  datasets: DatasetManifest[]
+  runs: TrainRunInfo[]
+  evals: EvalInfo[]
+  exports: ExportInfo[]
+  deploy: DeployInfo | null
+  presets: Record<string, unknown>
+}

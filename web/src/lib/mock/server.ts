@@ -1,7 +1,9 @@
 // The in-app fake backend for mock mode: a router over the paths in docs/API.md.
 import type { CreateListing, LicenseType, Listing, Skill } from '../api/types'
 import { listingDetail, quizSort, samples, seedBox, seedProgress, summarize, users } from './data'
-import { db, evalTrials, getJob, rid, startJob } from './state'
+import { db, evalTrials, rid, startJob } from './state'
+import { MockHttpError, v2Routes } from './pipeline2'
+import { seedRobot } from './robot2'
 import { pointCloud, SCENE_DURATION, trackAt, twinAt } from './scene'
 import { silentWav } from './audio'
 
@@ -165,17 +167,36 @@ function sse(events: { event: string; data: unknown }[], gapMs = 45): Response {
 
 const served = (model: string, chip: number | null, ms: number) => [{ model, chip, backend: 'mock' as const, ms }]
 
+/** The box, live-ish. `localStorage['tacit.mock.gr00t'] = 'down'` takes GR00T down (what this box saw
+ *  while chip 3 booted), for the serve panels' other states. */
+function mockBox() {
+  const box = seedBox()
+  for (const c of box.chips) for (const m of c.models) {
+    m.p50_ms = Math.round((m.p50_ms ?? 0) * (0.94 + Math.random() * 0.12) * 10) / 10
+    m.calls += Math.floor((performance.now() / 1000) * (m.p50_ms! < 20 ? 10 : 0.2))
+  }
+  let down = false
+  try {
+    down = localStorage.getItem('tacit.mock.gr00t') === 'down'
+  } catch {
+    /* storage unavailable */
+  }
+  if (down) {
+    const g = box.chips.find((c) => c.group === 'gr00t')!
+    g.status = 'down'
+    for (const m of g.models) Object.assign(m, { healthy: false, p50_ms: null })
+    box.totals = { ...box.totals, healthy: box.totals.models - g.models.length }
+  }
+  return box
+}
+
+seedRobot()
+
 const routes: [string, RegExp, Handler][] = [
   // CONTRACT 1: what the v2 app answers
   ['GET', /^\/api\/health$/, () => ({ ok: true, version: '2.0.0b1', home: '/home/tacit/.tacit', recipe: 'default', pid: 41233 })],
-  ['GET', /^\/api\/box$/, () => {
-    const box = seedBox()
-    for (const c of box.chips) for (const m of c.models) {
-      m.p50_ms = Math.round((m.p50_ms ?? 0) * (0.94 + Math.random() * 0.12) * 10) / 10
-      m.calls += Math.floor((performance.now() / 1000) * (m.p50_ms! < 20 ? 10 : 0.2))
-    }
-    return box
-  }],
+  ['GET', /^\/api\/box$/, () => mockBox()],
+  ...v2Routes(skillOr404, mockBox),
   ['GET', /^\/api\/users$/, () => users],
   ['GET', /^\/api\/samples$/, () => samples],
   ['GET', /^\/api\/samples\/([\w-]+)\/verify$/, ({ m }) => {
@@ -309,11 +330,6 @@ const routes: [string, RegExp, Handler][] = [
     const a = (db.audits.get(m[1]) ?? []).find((x) => x.id === m[2])
     if (!a) throw notFound(`audit ${m[2]}`)
     return a
-  }],
-  ['GET', /^\/api\/jobs\/([\w-]+)$/, ({ m }) => {
-    const j = getJob(m[1])
-    if (!j) throw notFound(`job ${m[1]}`)
-    return j
   }],
 
   ['POST', /^\/api\/speech\/tts$/, ({ body }) => {
@@ -497,7 +513,7 @@ export async function mockFetch(path: string, init: RequestInit): Promise<Respon
       if (out instanceof Response) return out
       return new Response(JSON.stringify(out), { status: 200, headers: { 'Content-Type': 'application/json' } })
     } catch (err) {
-      const e = err instanceof HttpError ? err : new HttpError(500, 'internal', (err as Error).message)
+      const e = err instanceof HttpError || err instanceof MockHttpError ? err : new HttpError(500, 'internal', (err as Error).message)
       return new Response(JSON.stringify({ error: { code: e.code, message: e.message, detail: {} } }), {
         status: e.status,
         headers: { 'Content-Type': 'application/json' },
