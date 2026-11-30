@@ -41,7 +41,7 @@ def test_dataset_train_eval_export_chain(tmp_path, capsys):
 
 def test_exit_codes(tmp_path, capsys):
     run(capsys, "task", "init", "sort2", "--out", tmp_path / "task.json")
-    code, _, err = run(capsys, "export", tmp_path, "--format", "mcap", "--out", tmp_path / "x")
+    code, _, err = run(capsys, "export", tmp_path, "--format", "gr00t", "--out", tmp_path / "x")
     assert code == 7 and "Next:" in err
     code, _, err = run(capsys, "train", tmp_path, "--out", tmp_path / "r", "--device", "tt:0")
     assert code == 7 and "Next:" in err

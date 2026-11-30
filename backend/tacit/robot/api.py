@@ -31,7 +31,8 @@ router = APIRouter(prefix="/api/v2/robot", tags=["robot v2"], on_startup=[_recov
 SPLIT_NAMES = {"val": "val", "test_id": "test_id", "test-id": "test_id", "test_ood": "test_ood",
                "test-ood": "test_ood"}
 EXPORT_FORMATS = ("lerobot", "lerobot-v21", "gr00t", "mcap", "onnx", "npz")
-EXPORTS_LATER = {"gr00t": "M3 (GR00T v2.1 + modality.json)", "mcap": "M2 (ROS 2 MCAP)", "onnx": "M2 (ONNX policy)"}
+EXPORTS_LATER = {"gr00t": "GR00T v2.1 + modality.json comes with the GR00T baseline"}
+RUN_FORMATS = ("onnx",)          # exported from a training run; the others from a dataset
 
 
 # ------------------------------------------------------------------------------------------ errors
@@ -272,19 +273,22 @@ async def create_export(request: Request):
         return _err(400, "bad_request", f"format must be one of {', '.join(EXPORT_FORMATS)}")
     if fmt in EXPORTS_LATER:
         return _unsupported(f"--format {fmt} is not available yet ({EXPORTS_LATER[fmt]})",
-                            "export lerobot (v3.0), lerobot-v21 or npz")
+                            "export lerobot (v3.0), lerobot-v21, mcap or npz")
     if body.get("include_video"):
         return _unsupported("simulation datasets have no video yet (cameras are off by default)",
                             "export without include_video")
-    hit = _find(source, "ds") if source.startswith("ds_") else None
+    if source.startswith("sk_"):
+        return _unsupported("exporting the expert's own motion (the human demonstration) comes with M3",
+                            "export a dataset (ds_...) or a run (tr_..., --format onnx)")
+    kind = "tr" if fmt in RUN_FORMATS else "ds"
+    hit = _find(source, kind)
     if hit is None:
-        if source.startswith("sk_") or source.startswith("tr_"):
-            return _unsupported(f"exporting a {'skill' if source.startswith('sk_') else 'run'} lands with M2/M3",
-                                "export a dataset id (ds_...)")
-        return _err(404, "not_found", f"no dataset {source}")
-    skill_id, ds_dir = hit
-    if (read_json(ds_dir / "manifest.json") or {}).get("status") != "done":
-        return _err(409, "not_ready", f"dataset {source} is not done")
+        what = "training run" if kind == "tr" else "dataset"
+        return _err(404 if source.startswith(kind + "_") else 400, "not_found" if source.startswith(kind + "_") else "bad_request",
+                    f"no {what} {source}" if source.startswith(kind + "_") else f"--format {fmt} exports a {what} ({kind}_...)")
+    skill_id, src_dir = hit
+    if (read_json(src_dir / "manifest.json") or {}).get("status") != "done":
+        return _err(409, "not_ready", f"{source} is not done")
     export_id, d, _ = runs.create("ex", skill_id, source=source, format=fmt)
     job = jobs.create("export", skill_id, [{"name": "export", "label": f"Export as {fmt}"}],
                       cli=_job_cli(skill_id, "export", body, render("export", source, format=fmt)))

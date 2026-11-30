@@ -22,7 +22,7 @@ import time
 from pathlib import Path
 
 EXIT_OK, EXIT_ERROR, EXIT_USAGE, EXIT_UNSUPPORTED = 0, 1, 2, 7
-EXPORT_FORMATS = ("lerobot", "lerobot-v21", "gr00t", "mcap", "onnx", "npz")
+EXPORT_FORMATS = ("lerobot", "lerobot-v21", "gr00t", "mcap", "onnx", "npz")   # gr00t: exit 7 for now
 
 
 class Usage(Exception):
@@ -80,7 +80,7 @@ def _pct(r: dict) -> str:
 
 def _load_program(path: str):
     p = Path(path)
-    if not p.exists():
+    if not p.is_file():          # a name like `sort2` is an example (a directory named so is not a program)
         ex = Path(__file__).resolve().parents[1] / "examples" / f"{path}.json"
         if ex.exists():
             p = ex
@@ -271,32 +271,15 @@ def cmd_eval(args) -> int:
 
 
 def cmd_export(args) -> int:
-    from .control import Unsupported
-    from .dataset import lerobot_episodes
-    from .datasets import lerobot as lr
+    from .exports import export
 
-    if args.format in ("gr00t", "mcap", "onnx"):
-        raise Unsupported(f"--format {args.format} is not available in this build yet",
-                          "export lerobot (v3.0), lerobot-v21 or npz")
-    src = Path(args.source)
-    out = Path(args.out)
-    if args.format == "npz":
-        out.mkdir(parents=True, exist_ok=True)
-        import shutil
-        for name in ("episodes.npz", "meta.json", "task.json"):
-            shutil.copyfile(src / name, out / name)
-        res = {"format": "npz", "path": str(out), "validation": {"ok": True, "detail": "copied"}}
-    else:
-        schema, eps = lerobot_episodes(src)
-        write = lr.write_v3 if args.format == "lerobot" else lr.write_v21
-        write(out, schema, eps)
-        v = lr.validate(out)
-        res = {"format": args.format, "path": str(out), "validation": {"ok": v["ok"], "detail": v}}
-    res["files"] = sorted(str(p.relative_to(out)) for p in out.rglob("*") if p.is_file())
+    res = export(args.source, args.format, args.out)
     _emit_json(args, res)
     if not args.json:
-        _say(args, f"Export   {args.format} -> {out} ({len(res['files'])} files) · "
+        _say(args, f"Export   {args.format} -> {args.out} ({len(res['files'])} files) · "
                    f"{'valid' if res['validation']['ok'] else 'INVALID'}")
+        for t in res.get("topics") or []:
+            _say(args, f"  {t['topic']:<24} {t['type']:<32} {t['messages']:>9,} messages")
     return EXIT_OK if res["validation"]["ok"] else EXIT_ERROR
 
 
@@ -439,8 +422,8 @@ def parser() -> argparse.ArgumentParser:
     common(p)
     p.set_defaults(fn=cmd_eval)
 
-    p = sub.add_parser("export", help="write a dataset in another format")
-    add(p, "source")
+    p = sub.add_parser("export", help="write a dataset (or, for onnx, a run) in another format")
+    add(p, "source", help="dataset directory, or a run directory for --format onnx")
     add(p, "--format", choices=EXPORT_FORMATS, default="lerobot")
     add(p, "--out", required=True)
     common(p)

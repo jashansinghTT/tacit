@@ -203,7 +203,9 @@ def test_cancel_stops_a_dataset_build(api):
     ("post", "/api/v2/robot/datasets/{ds}/train", {"device": "tt:0"}, 501),
     ("post", "/api/v2/robot/datasets/{ds}/train", {"policy": "gr00t"}, 501),
     ("post", "/api/v2/robot/datasets/{ds}/train", {"steps": "many"}, 400),
-    ("post", "/api/v2/robot/exports", {"source": "{ds}", "format": "mcap"}, 501),
+    ("post", "/api/v2/robot/exports", {"source": "{ds}", "format": "gr00t"}, 501),
+    ("post", "/api/v2/robot/exports", {"source": "{ds}", "format": "onnx"}, 400),          # onnx exports a run
+    ("post", "/api/v2/robot/exports", {"source": "{sk}", "format": "lerobot"}, 501),       # human demo: M3
     ("post", "/api/v2/robot/exports", {"source": "{ds}", "format": "tarball"}, 400),
     ("post", "/api/v2/robot/evals", {"skill_id": "{sk}", "target": "gr00t"}, 501),
     ("post", "/api/v2/robot/evals", {"skill_id": "{sk}", "target": "scripted", "splits": ["holdout"]}, 400),
@@ -293,3 +295,20 @@ def test_a_step_run_from_its_panel_shows_the_previewed_command(api, pipeline):
     r = api.post(st["run"]["path"], json=st["run"]["params"]).json()
     j = _wait(api, r["job_id"])
     assert j["cli"] == st["command"]
+
+
+def test_mcap_and_onnx_exports(api, pipeline):
+    pytest.importorskip("mcap_ros2")
+    pytest.importorskip("onnxruntime")
+    r = api.post("/api/v2/robot/exports", json={"source": pipeline["dataset_id"], "format": "mcap"}).json()
+    assert _wait(api, r["job_id"])["status"] == "done"
+    ex = api.get(f"/api/v2/robot/exports/{r['export_id']}").json()
+    assert ex["validation"]["ok"] and ex["validation"]["detail"]["files_read_back"] == len(ex["files"])
+    assert {t["topic"] for t in ex["topics"]} >= {"/joint_states", "/tf", "/tacit/joint_command"}
+    assert all(t["messages"] > 0 for t in ex["topics"])
+    r = api.post("/api/v2/robot/exports", json={"source": pipeline["run_id"], "format": "onnx"}).json()
+    j = _wait(api, r["job_id"])
+    assert j["status"] == "done" and j["cli"] == f"tt tacit export {pipeline['run_id']} --format onnx"
+    ex = api.get(f"/api/v2/robot/exports/{r['export_id']}").json()
+    assert ex["validation"]["ok"] and ex["validation"]["detail"]["max_abs_err"] <= 1e-4
+    assert {f["path"] for f in ex["files"]} == {"policy.onnx", "policy.onnx.json"}
