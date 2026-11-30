@@ -1,9 +1,12 @@
-# runtime
+# runtime (TACIT_HOME is the repo root in a checkout: run/ holds app.json and state.json)
 data/
+/run/
+/dist/
 # v2 research notes paraphrase internal sources; never commit them (this repo is public)
 .orchestration/v2/research/
 # v2 team runtime files
 .orchestration/v2/cards/*/pid
+.orchestration/v2/cards/*/session_id
 .orchestration/v2/*heartbeat
 logs/
 .tools/

@@ -80,3 +80,33 @@ old entry (supersede it with a new one instead).
 
 13. **Research notes stay out of git.** `.orchestration/v2/research/` is gitignored. Why: the
     repository is public and the notes paraphrase internal sources.
+
+14. **Two named Python seams between `app` and `robot` (CONTRACT 2c).** `tacit.commands.render(verb,
+    *args, **opts)` (app) is the only place a `tt tacit …` string is made; `tacit.robot.api.pipeline_state
+    (skill_id)` (robot) reports each robot step's status, job, summary, CLI arguments and run call, and
+    the app turns that into pipeline steps. Why: the app's pipeline endpoint needs robot state and the
+    robot's jobs need rendered commands; naming both signatures now lets each card stub the other and
+    build in parallel instead of waiting a round trip through the lead. Either card may propose a change
+    through the lead.
+
+15. **The built web UI reaches a git install through release commits, not through `main`.** `main`
+    keeps ignoring `web/dist`. A release script (`deploy/release.sh`, app card) builds the UI with
+    Node 24, makes a release commit on top of the `main` commit it builds from that force-adds
+    `web/dist`, and tags it (`v2.0.0b1`, …); tt-cli pins that tag's commit sha. The local integration
+    runs (`repo = "file:///home/jashan/tacit"`) pin a local release commit the same way; pushing the tag
+    is the user's. Why: tt installs Tacit with `uv tool install git+…@sha`, which builds the wheel from
+    the git tree, and the wheel's build hook rightly refuses to build without the UI (DECISIONS 4: no
+    Node at install). Tracking `web/dist` on `main` would make every UI change a large generated diff
+    and a merge conflict between cards.
+
+16. **`/api/box` keeps `host` as the hostname; host load is a new `host_load` object.** CONTRACT 2b
+    named the new `{cpu_pct, ram_pct, ram_gb}` object `host`, but v1 already returns `host` as the
+    hostname string and the web Box page shows it. Why: an additive field breaks no client during the
+    weeks when the old and new UI coexist on `main`; reusing the name would show `[object Object]`
+    until the `ui` card's Box lands. Raised by `qa`.
+
+17. **A test-only fault switch, `TACIT_FAULT=<job kind>[,…]`, read at app start.** Jobs of those kinds
+    fail at their first stage with a classified error. Why: the failure card (CONTRACT 2 `error`,
+    DECISIONS 10) is a "Done means" item and must be checked end to end in the API and the browser,
+    and no real job can be made to fail deterministically without breaking something real. It is off
+    unless set when the app starts, and neither `tacit up` nor tt ever sets it. Raised by `qa`.
