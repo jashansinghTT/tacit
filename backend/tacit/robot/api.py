@@ -45,6 +45,20 @@ def _unsupported(message: str, next_step: str) -> JSONResponse:
     return _err(501, "unsupported", message, {"next_step": next_step})
 
 
+def processed(skill: dict | None) -> bool:
+    """Step 01 is done: the video is a skill with its own robot program (DECISIONS 34)."""
+    return bool(skill) and skill.get("status") == "ready"
+
+
+def _not_ready(skill_id: str) -> JSONResponse | None:
+    """409 skill_not_ready unless the skill is processed: a robot number must be about the plant's own task,
+    never a placeholder program."""
+    if processed(load_skill(skill_id)):
+        return None
+    cmd = render("skill process", skill_id)["command"]
+    return _err(409, "skill_not_ready", f"Not processed yet; run {cmd}", {"next_step": cmd})
+
+
 def _skill(skill_id: str) -> dict | None:
     try:
         check_id(skill_id)
@@ -78,17 +92,15 @@ def _busy(skill_id: str, kind: str):
 
 
 def _job_cli(skill_id: str, key: str, params: dict, fallback: dict) -> dict:
-    """The job's command, rendered as the step preview renders it (`steps.preview`), so a step run from
-    the UI shows the command the panel showed. `fallback` (a `render` result) when the preview cannot,
-    or when it would drop a param it has no flag for (the job must show what it really does)."""
+    """The job's command, rendered by the step preview (`steps.preview` -> `tacit.commands`), so a step run
+    from its panel shows exactly the command the panel showed. `fallback` only when no command can be
+    rendered at all (the preview raised or a positional is unknown)."""
     try:
         from .. import steps
         out = steps.preview(skill_id, key, {k: v for k, v in params.items() if v is not None})
     except Exception:  # noqa: BLE001 - a command is shown either way
         return fallback
-    if not out.get("command") or out.get("unrendered"):
-        return fallback
-    return {"command": out["command"], "argv": out["argv"]}
+    return {"command": out["command"], "argv": out["argv"]} if out.get("command") else fallback
 
 
 # ------------------------------------------------------------------------------------------ artifacts
@@ -186,6 +198,8 @@ async def train(dataset_id: str, request: Request):
     if hit is None:
         return _err(404, "not_found", f"no dataset {dataset_id}")
     skill_id, ds_dir = hit
+    if (refused := _not_ready(skill_id)):
+        return refused
     ds = read_json(ds_dir / "manifest.json") or {}
     if ds.get("status") != "done":
         return _err(409, "not_ready", f"dataset {dataset_id} is {ds.get('status')}; train when it is done")
@@ -233,6 +247,8 @@ async def create_eval(request: Request):
     skill_id = body.get("skill_id")
     if not skill_id or not _skill(skill_id):
         return _err(404, "not_found", f"no skill {skill_id}")
+    if (refused := _not_ready(skill_id)):
+        return refused
     target = str(body.get("target") or "")
     baseline = body.get("baseline")
     for t in (target, baseline):
@@ -296,6 +312,8 @@ async def create_export(request: Request):
         return _err(404 if source.startswith(kind + "_") else 400, "not_found" if source.startswith(kind + "_") else "bad_request",
                     f"no {what} {source}" if source.startswith(kind + "_") else f"--format {fmt} exports a {what} ({kind}_...)")
     skill_id, src_dir = hit
+    if (refused := _not_ready(skill_id)):
+        return refused
     # Every dataset and policy derives from the expert's demonstration (its program): exporting it needs
     # their consent to share motion data (CONTRACT 2b; 409 consent_required otherwise).
     from .. import people
@@ -325,6 +343,8 @@ async def deploy_start(request: Request):
     except ValueError as e:
         return _err(400, "bad_request", str(e))
     skill_id = runs.find(run_id)[0]
+    if (refused := _not_ready(skill_id)):
+        return refused
     job = jobs.create("deploy", skill_id, [{"name": "start", "label": "Start the policy server and check it"}],
                       cli=_job_cli(skill_id, "deploy", body, render("deploy", run_id, port=port if port != deploy.PORT else None)))
     jobs.run(job, lambda j: stages.deploy_run(j, run_id, port))
@@ -353,6 +373,8 @@ async def deploy_soak(request: Request):
             raise ValueError("minutes must be between 0.05 and 1440")
     except (TypeError, ValueError) as e:
         return _err(400, "bad_request", str(e))
+    if (refused := _not_ready(st["skill_id"])):
+        return refused
     job = jobs.create("soak", st["skill_id"], [{"name": "soak", "label": "Closed-loop soak against the server"}],
                       cli=_job_cli(st["skill_id"], "deploy", {"run_id": st["run_id"], "soak": f"{minutes:g}m"},
                                    render("deploy", st["run_id"], soak=f"{minutes:g}m")))
@@ -392,6 +414,8 @@ async def get_task(skill_id: str):
 async def put_task(skill_id: str, request: Request):
     if not _skill(skill_id):
         return _err(404, "not_found", f"no skill {skill_id}")
+    if (refused := _not_ready(skill_id)):
+        return refused
     sim()
     from tacit_sim.task import TaskError
 
@@ -405,6 +429,8 @@ async def put_task(skill_id: str, request: Request):
 async def task_check(skill_id: str, request: Request):
     if not _skill(skill_id):
         return _err(404, "not_found", f"no skill {skill_id}")
+    if (refused := _not_ready(skill_id)):
+        return refused
     sim()
     body = await _body(request)
     try:
@@ -423,6 +449,8 @@ async def task_check(skill_id: str, request: Request):
 async def create_dataset(skill_id: str, request: Request):
     if not _skill(skill_id):
         return _err(404, "not_found", f"no skill {skill_id}")
+    if (refused := _not_ready(skill_id)):
+        return refused
     sim()
     from tacit_sim.presets import preset
 
@@ -473,6 +501,10 @@ def pipeline_state(skill_id: str) -> dict[str, dict]:
     from tacit_sim.presets import PRESETS
 
     q = PRESETS["realistic"]
+    if not processed(load_skill(skill_id)):
+        # DECISIONS 34: nothing robot-side runs on a placeholder program; the steps wait for step 01.
+        return {k: {"status": "waiting", "job_id": None, "summary": "Needs 01: process the video", "runs_on": "cpu",
+                    "cli": None, "run": None} for k in ("task", "dataset", "train", "eval", "export", "deploy")}
     ds = runs.newest(skill_id, "ds")
     ds_done = runs.newest(skill_id, "ds", "done")
     tr = runs.newest(skill_id, "tr")

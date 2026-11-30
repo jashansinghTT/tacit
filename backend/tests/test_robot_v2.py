@@ -177,7 +177,8 @@ def test_jobs_carry_their_command_and_log(pipeline):
     sid, ds = pipeline["skill_id"], pipeline["dataset_id"]
     assert pipeline["dataset_job"]["cli"] == f"tt tacit dataset build {sid} --episodes 4 --workers 2"
     assert pipeline["dataset_job"]["argv"][:4] == ["tt", "tacit", "dataset", "build"]
-    assert pipeline["train_job"]["cli"] == f"tt tacit train {ds} --steps 20 --seeds 1"
+    assert pipeline["train_job"]["cli"] == (f"tt tacit train {ds} --steps 20 --seeds 1 --batch 64 --val-every 10 "
+                                            "--sim-val-every 10 --sim-val-episodes 1")
     assert pipeline["eval_job"]["cli"] == (f"tt tacit eval {pipeline['run_id']} --skill {sid} --split test-id "
                                            "--episodes 2 --baseline scripted --workers 2")
     assert pipeline["export_job"]["cli"] == f"tt tacit export {ds} --format lerobot-v21"
@@ -349,3 +350,26 @@ def test_export_needs_the_experts_consent(api, pipeline):
         assert r.status_code == 409 and r.json()["error"]["code"] == "consent_required"
     finally:
         save_skill({**load_skill(pipeline["skill_id"]), "consent": consent(True, by="the expert")})
+
+
+def test_robot_steps_wait_for_the_processed_skill(api):
+    """DECISIONS 34: an unprocessed skill gets no robot number, not even from a placeholder program."""
+    from tacit.robot.api import pipeline_state
+
+    sid = new_id("sk")
+    save_skill({"id": sid, "title": "Not processed", "status": "draft", "steps": [], "robot": {},
+                "consent": consent(True, by="the expert"), "created_at": "2026-11-30T00:00:00Z"}, create=True)
+    st = pipeline_state(sid)
+    for key in ("task", "dataset", "train", "eval", "export", "deploy"):
+        assert st[key]["status"] == "waiting" and st[key]["run"] is None and st[key]["cli"] is None, key
+        assert st[key]["summary"] == "Needs 01: process the video"
+    for method, path, body in [("post", f"/api/v2/robot/{sid}/task/check", {"episodes": 2}),
+                               ("post", f"/api/v2/robot/{sid}/datasets", {"episodes": 2}),
+                               ("put", f"/api/v2/robot/{sid}/task", {"version": 1, "program": PROGRAM}),
+                               ("post", "/api/v2/robot/evals", {"skill_id": sid, "target": "scripted"})]:
+        r = getattr(api, method)(path, json=body)
+        assert r.status_code == 409, (path, r.text)
+        e = r.json()["error"]
+        assert e["code"] == "skill_not_ready" and e["detail"]["next_step"] == f"tt tacit skill process {sid}"
+    steps = {s["key"]: s for s in api.get(f"/api/skills/{sid}/pipeline").json()}
+    assert steps["task"]["status"] == "waiting" and steps["task"]["run"] is None

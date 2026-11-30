@@ -110,3 +110,11 @@ def test_deploy_status_when_nothing_is_deployed(wired, monkeypatch, tmp_path):
     assert r.exit_code == 2 and "Name the run" in r.stderr
     r = run("deploy", "tr_0000", "--soak", "soon")
     assert r.exit_code == 2 and "duration" in r.stderr
+
+
+def test_an_unprocessed_skill_says_what_to_run_first(wired):
+    sid = new_id("sk")
+    save_skill({"id": sid, "title": "Not processed", "status": "draft", "steps": [], "robot": {},
+                "created_at": "2026-11-30T00:00:00Z"}, create=True)
+    r = run("task", "check", sid)
+    assert r.exit_code == 1 and "skill process" in r.stderr
