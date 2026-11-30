@@ -1,7 +1,6 @@
-import { lazy, Suspense, type ReactNode } from 'react'
+import { lazy, Suspense } from 'react'
 import { Navigate, Route, Routes, useLocation, useParams } from 'react-router-dom'
 import { AppShell } from '@/components/layout/AppShell'
-import { LegacyPage } from '@/components/layout/LegacyPage'
 import { MOCK } from '@/lib/api/client'
 
 const Skills = lazy(() => import('@/pages/Skills'))
@@ -39,8 +38,6 @@ function RobotLabRedirect() {
   const mode = new URLSearchParams(search).get('mode') ?? 'train'
   return <Navigate to={`/skills/${skillId}#step-${LAB_MODE_STEP[mode] ?? 'train'}`} replace />
 }
-
-const legacy = (page: ReactNode) => <LegacyPage>{page}</LegacyPage>
 
 export default function App() {
   return (
