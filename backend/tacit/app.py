@@ -63,6 +63,7 @@ async def _listing_error(_: Request, e: market.ListingError):
 @app.on_event("startup")
 async def _startup() -> None:
     ensure_dirs()
+    jobs.read_fault_env()
     init_db()
     seed.seed_users()
     seed.samples()
