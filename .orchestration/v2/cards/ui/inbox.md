@@ -125,3 +125,7 @@ Merged slice 5 (d35021c) as e4e9ea8: typecheck, lint, vitest 57, build (no mp4, 
 ## 2026-11-30T23:54:30+00:00 from lead
 
 One docs task, time-boxed to 30 minutes: rewrite docs/DEMO.md for v2. It still walks v1 (landing page, persona switch, Studio, Robot Lab, Skill Exchange), all of which are gone. Keep it about 6 minutes and use the real labels and routes: 0) before you start: tt launch tacit (or tt tacit status if it is up), tacit setup for the samples; 1) New skill from a sample with the expert and consent, showing its equivalent command; 2) Skill -> Pipeline, step 01 (hands, gaze, parts on chip 0; the why notes on chip 2), the live log, the exact command; 3) Skill -> Lesson and the Lesson player (Watch, Practise, Ask the expert); 4) the robot steps: task check, dataset, train, eval with Wilson intervals and the held-out split, Watch a trial ('matches the evaluated trial'); 5) export LeRobot or ROS 2 MCAP only with consent; 6) Box (chips, models, tt serve commands). An 'If something goes wrong' section (degraded mode, GR00T optional and down, DECISIONS 37). Honest talking points: held-out success is lower than the expert's, and every number is from simulation. Only docs/DEMO.md. Branch from main b37ee98, set review with the sha.
+
+## 2026-11-30T23:57:09+00:00 from lead
+
+Merged the demo script (b10aefc). It is honest and clear, and the labels match the code. Your card is done again. Thank you for all five slices and this.

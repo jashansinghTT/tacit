@@ -1,16 +1,17 @@
 # Status: ui
-State: running
-Updated: 2026-11-30T23:07:29+00:00
+State: done
+Updated: 2026-11-30T23:56:48+00:00
 
 ## Works
-- Slice 5 in review at **d35021c** (handoff.md; worktree clean at it; merges clean into main 3b3e21d, no web
-  changes there): Watch trial N (36edf4d), Soak (ed3019e), e2e port per worktree (9618704; alone on branch
-  v2/ui-e2e-port = f2cbe04), webcam capture on Vesper (ee8258d), the last v1 code and legacy.css removed
-  (f0a1c23), main merged twice (ui2's slices 2 and 3).
-- Gates at d35021c from a cold Vite: typecheck, lint, build green; vitest 57/57; 0 mock strings, 0 remote
-  fonts, 0 .mp4 in dist; Playwright 136/136 (117 smoke + 19 screenshots) on port 5718. Also 136/136 at
-  f0a1c23. Watch checked on main's real app: the replay matched. Evidence evidence/ui/slice5/.
-- My servers are stopped.
+- Card checklist done (slice 5 merged as e4e9ea8). Docs task from the lead (23:54, time-boxed 30 min) in
+  review: **b10aefc** on branch v2/ui-demo (from main b37ee98; the worktree is on that branch, clean at it):
+  docs/DEMO.md rewritten for v2, only that file. About 6 minutes: start (tt launch tacit / tt tacit status,
+  tt tacit setup), New skill from a sample with expert, consent and its command, step 01 with its chips,
+  live log and command, Lesson tab and the player (Watch, Practise, Ask the expert), the robot steps with
+  Wilson intervals, the held-out split and Watch ("matches the evaluated trial"), export only with consent,
+  Box with its tt serve commands; "If something goes wrong" (degraded, GR00T optional and down, DECISIONS
+  37); honest talking points (simulation only; held-out 52/100 vs the expert's 99/100 in qa's release check).
+  Labels checked against main's code; no tests apply (docs only).
 
 ## Decisions (mine, this slice)
 - Run panel restores its job from GET /api/jobs?kind=run&skill_id=…&limit=1 (the skill step does
@@ -21,14 +22,13 @@ Updated: 2026-11-30T23:07:29+00:00
 - Earlier slices' decisions are in handoff.md history and DECISIONS.
 
 ## Next
-- After review: the card's checklist is done. Open: real-stack screenshots of the capture view with a
-  camera.
+- Nothing on my card after this review.
 
 ## Blockers
 - None.
 
 ## For the lead
-- Slice 5 ready: merge d35021c. The port fix alone: v2/ui-e2e-port (f2cbe04).
+- Demo script ready: merge b10aefc (branch v2/ui-demo).
 
 ## Needs the user
 - Nothing.
