@@ -114,3 +114,70 @@ def test_lessons_audits_and_open(cli):
 def test_an_unknown_job_is_a_card_not_a_traceback(cli):
     res = cli("logs", "job_nope0000")
     assert res.exit_code == 1 and "no job job_nope0000" in res.stderr and "Traceback" not in res.stderr
+
+
+# ------------------------------------------------------------------------------------------- run
+@pytest.fixture()
+def pipeline(monkeypatch):
+    """A fake app for `tacit run`: records each job it starts, in order."""
+    from tacit.cli import verbs
+    started, check = [], {"ok": True, "splits": {}}
+
+    def fake_start(path, ui, *, detach=False, quiet=False, **kw):
+        started.append((path, kw.get("json")))
+        if path.endswith("/task/check"):
+            return {"job_id": "job_c"}, {"status": "done", "result": check}
+        if path.endswith("/datasets"):
+            return {"job_id": "job_d", "dataset_id": "ds_8k2m"}, {"status": "done"}
+        if path.endswith("/train"):
+            return {"job_id": "job_t", "run_id": "tr_9x"}, {"status": "done"}
+        if path.endswith("/evals"):
+            return {"job_id": "job_e", "eval_id": "ev_1"}, {"status": "done"}
+        return {"job_id": "job_p"}, {"status": "done"}
+
+    def fake_call(method, path, **kw):
+        if path.startswith("/api/skills/"):
+            return {"id": path.rsplit("/", 1)[1], "status": "ready", "title": "Sort parts", "steps": [{}] * 6,
+                    "verification": {"status": "verified", "score": 0.92}}
+        if path == "/api/v2/robot/evals/ev_1":
+            return {"id": "ev_1", "target": "tr_9x", "baseline": "scripted",
+                    "splits": [{"name": "test_id", "n": 100, "k": 97, "rate": 0.97, "ci": [0.915, 0.990], "baseline": None,
+                                "paired": None, "failures": {}}]}
+        raise AssertionError(f"unexpected call {method} {path}")
+
+    monkeypatch.setattr(verbs, "start", fake_start)
+    monkeypatch.setattr(verbs, "call", fake_call)
+    monkeypatch.setattr(verbs, "_upload", lambda video, ui, **kw: "sk_fromvid")
+    return {"started": started, "check": check}
+
+
+def test_run_takes_a_ready_skill_through_every_robot_stage_with_its_commands(pipeline):
+    res = runner.invoke(app, ["run", "sk_ab12", "--preset", "quick", "--json"], env=WIDE)
+    assert res.exit_code == 0, res.stderr
+    assert [p for p, _ in pipeline["started"]] == ["/api/v2/robot/sk_ab12/task/check", "/api/v2/robot/sk_ab12/datasets",
+                                                    "/api/v2/robot/datasets/ds_8k2m/train", "/api/v2/robot/evals"]
+    assert pipeline["started"][3][1] == {"skill_id": "sk_ab12", "target": "tr_9x", "preset": "quick", "baseline": "scripted"}
+    out = json.loads(res.stdout)
+    assert out["ok"] and (out["dataset_id"], out["run_id"], out["eval_id"]) == ("ds_8k2m", "tr_9x", "ev_1")
+    for line in ("[2/5] Check the task", "tt tacit task check sk_ab12", "tt tacit dataset build sk_ab12 --preset quick",
+                 "tt tacit train ds_8k2m --preset quick", "tt tacit eval tr_9x --skill sk_ab12 --preset quick --baseline scripted",
+                 "Next: tacit export ds_8k2m --format lerobot · tacit deploy tr_9x"):
+        assert line in res.stderr, line
+
+
+def test_run_makes_the_skill_from_a_video_first(pipeline, tmp_path):
+    clip = tmp_path / "clip.mp4"
+    clip.write_bytes(b"x")
+    res = runner.invoke(app, ["run", str(clip), "--preset", "quick"], env=WIDE)
+    assert res.exit_code == 0, res.stderr
+    assert pipeline["started"][0][0] == "/api/skills/sk_fromvid/process" and "[1/5] Skill from the video" in res.stderr
+    assert "test-id  100  97 (97%)  91.5-99.0" in res.stdout   # the evaluation table (robot's format)
+
+
+def test_run_stops_before_the_dataset_when_the_scripted_expert_fails(pipeline):
+    pipeline["check"].update(ok=False, reason="train success 31% < 50%")
+    res = runner.invoke(app, ["run", "sk_ab12", "--json"], env=WIDE)
+    assert res.exit_code == 1
+    err = json.loads(res.stdout)["error"]
+    assert err["cause"] == "The scripted expert cannot do this task" and err["detail"] == "train success 31% < 50%"
+    assert [p for p, _ in pipeline["started"]] == ["/api/v2/robot/sk_ab12/task/check"]
