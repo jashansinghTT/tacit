@@ -2,7 +2,7 @@
 
 ## v2 (in progress)
 
-Updated: 2026-11-30 18:59 UTC by the lead (tacit-v2-lead)
+Updated: 2026-11-30 19:03 UTC by the lead (tacit-v2-lead)
 
 **State: Phase 2 under way: app slices 1-5, the ui shell and robot M1 merged; eight models serve through tt; GR00T down (hangs at boot).** The plan is
 `.orchestration/v2/PLAN.md` (Tacit on tt-cli: `tt launch tacit`, `tt tacit …`, a simple Vesper UI, a
@@ -38,6 +38,8 @@ realistic robot pipeline). Decisions with reasons: `.orchestration/v2/DECISIONS.
   show|process|verify`, `jobs`, `logs --follow`, `cancel`, `audit`, `lesson`, `open`. On the real models
   `tacit skill ingest` of a 38 s clip gave a ready skill in 2 min 43 s, followed live. Evidence:
   `.orchestration/v2/evidence/app/slice4-setup.md`, `slice5-verbs.md`.
+- **`tt tacit run … --preset quick` works end to end through tt** (qa, 178 s, every rate with its Wilson interval,
+  eval paired against the scripted expert); now a Done 4 check.
 - **One command from a video to an evaluated policy** (37c3ff6): `tacit run` (forwarded as `tt tacit run`) chains skill,
   task check, dataset, train and eval as jobs, showing each stage's command; a quick run on the CPU reached
   test-id 50/50 (Wilson 92.9-100). **Degraded mode is fast**: a model that refuses a connection is skipped for
@@ -105,9 +107,11 @@ realistic robot pipeline). Decisions with reasons: `.orchestration/v2/DECISIONS.
 - tmux session `tacit-v2`: `super` (supervisor), workers `cli`, `app`, `robot`, `ui`, `qa` (5 of 5);
   `ui2`: its trigger (the ui shell) is merged and its worktree is ready; it starts when the first of the five
   worker slots frees (cap of 5).
-- Chips: 0, 2 and 3 lent to `cli` for its hardware window (chips 0 and 2 from 19:00 UTC); chip 1 back with the
-  lead after H0. Vision :21000-21003 (status :21004) on 0, speech :21010-21012 (status :21013) on 1, llm :21020 on
-  2 serve now; chip 3 free. Expect restarts from 19:00. Everyone else calls the models read-only.
+- Chips: 0, 2 and 3 lent to `cli` for its hardware window (running since 19:00 UTC); chip 1 (speech :21010-21012,
+  status :21013) with the lead. GR00T placement test (DECISIONS 27) in progress: vision serves on chip 3 and
+  answers (status :21004); GR00T on chip 0 reached the step where it hung on chip 3 at 19:00:20, 20-minute
+  bound. llm :21020 on chip 2. Everyone else calls the models read-only; no real-model runs until the lead's
+  all-clear.
 - Disk: 113 GB free on `/` (floor 60 GB), down from 286 GB at 16:51 (bundle pulls, the vision build;
   the box is shared, other users' images and build cache are not ours to prune).
 

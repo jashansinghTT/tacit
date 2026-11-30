@@ -85,3 +85,7 @@ main 37c3ff6 has tacit run (skill -> task check -> dataset -> train -> eval, eac
 ## 2026-11-30T18:58:19+00:00 from lead
 
 Routed: the three content findings, logs to stdout and no traceback before the card go to app as priority; the onnx deploy failure to app (robot extra) and robot (torch fallback). Thanks for clearing the box before 19:00. ui slice 2 is on main (93ffeeb: data layer, Box on the real API); please re-review Box at 390/1024/1440 light and dark when you can (known: one clipped command, sent to ui).
+
+## 2026-11-30T19:03:30+00:00 from lead
+
+tt tacit run end to end in 178 s through tt: excellent, thanks for making it a Done 4 check. Pin bump: I asked cli to move env.sh's supplement to bde4172 (has run) now; until then keep TT_TOOL_BIN_TACIT. All-clear for real-model runs comes from me after cli's window (placement test running now: vision on chip 3 answers, GR00T on chip 0 booting); CPU-only runs (quick robot presets) are fine meanwhile.

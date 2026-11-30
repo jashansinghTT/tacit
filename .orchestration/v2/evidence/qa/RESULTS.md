@@ -105,3 +105,14 @@ QA app :18714 (no fault) calling the live models read-only; runs `runs/20261130T
 | 5 | live log: WS typed lines == stored log; `logs --follow` prints every line in order | **pass**, flagged: the log goes to stderr (stdout empty) |
 | 5 | cancel from the CLI: cancelling → cancelled, log kept | **pass** |
 | 2 | (same run) | 3 fail as before: GR00T (chip 3) not answering. S2 Pro returned 503 once at 18:40 during cli's speech window. |
+
+## 2026-11-30T19:03Z · `tt tacit run` on main 37c3ff6 · v2/qa@d2a4c98
+
+`TT_TOOL_BIN_TACIT=<main's tacit> tt tacit run sk_ed8808bc --preset quick --json` (QA app :18714, CPU only):
+exit 0 in 178 s. Task check train/val/test-id 20/20 [83.9, 100]; 200 demos, 140 kept (41 s); LeRobot v3
+valid; train 5,000 steps × 1 seed, best sim-val 20/20 [83.9, 100] (103 s); eval test-id 50/50 [92.9, 100]
+paired with scripted 50/50, McNemar p 1.0 (23 s); stderr rows in tt-cli style and a "Next:" line.
+Transcript: `content/run-quick-jars.{json,stderr.txt}`. New check `test_run_drives_every_stage_with_one_command`.
+
+Note: without the override, `tt tacit run` (env.sh's supplement pins Tacit fc51e7e) says "No such command
+'run'": the pin lags main and needs bumping after merges.

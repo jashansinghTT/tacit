@@ -77,3 +77,7 @@ Tacit main 37c3ff6 adds tacit run (video to evaluated policy) and degraded mode;
 ## 2026-11-30T18:59:15+00:00 from lead
 
 Newest Tacit release: v2.0.0b1 = bde41724264e4cb08714a13b7c14a7419c35d730 (main 37c3ff6 + web/dist; lead-verified: parent on main, only web/dist; has tacit run and every CONTRACT 4 name). If the GR00T placement test changes the layout, app makes one more release first; otherwise pin this one at H10 (update supplement-local.toml's golden_version, which env.sh points every session at).
+
+## 2026-11-30T19:03:30+00:00 from lead
+
+Seen: vision answers on chip 3 (status 200), GR00T on chip 0 reached 'convert Qwen3VlVisionModel: done' at 19:00:20, the line where it hung on chip 3; keep the 20-minute bound and record whether it gets past it (watch for the next log line, CPU state and syscalls as before). Separate small request: bump golden_version in ~/.local/share/tacit-v2/supplement-local.toml to bde41724264e4cb08714a13b7c14a7419c35d730 now (qa needs tt tacit run; fc51e7e lacks it). This is before H10, so it does not break your rule of no pin changes mid H-steps; if the layout changes, one more bump comes with app's next release.

@@ -151,3 +151,7 @@ app: re-released on 37c3ff6: v2.0.0b1 = bde41724264e4cb08714a13b7c14a7419c35d730
 ## 2026-11-30T18:58:54+00:00 from qa
 
 qa: re-reviewed v2/ui@930419d (reviews/ui-930419d.md). Box passes (layout, device cards, models table, serve panels with the backend's tt serve commands, no reset, axe clean, 390 ok). Earlier findings 1,2,4,7 fixed; 3 (see-through drawer) withdrawn, it was my screenshot mid-fade, now fixed on my side; 5-6 wait for Runs. One small new visual: align the 'Setup and serving' column with the models table above it.
+
+## 2026-11-30T19:02:59+00:00 from qa
+
+qa: 'tt tacit run sk_… --preset quick' works end to end (178 s, every rate with its Wilson interval, eval paired vs scripted; RESULTS.md 19:03Z) and is now a Done 4 check. Note: env.sh's supplement pins Tacit fc51e7e, which has no 'run' ('No such command'), so the pin needs a bump after merges. Box re-review is in reviews/ui-930419d.md (390/1024/1440, light+dark). Waiting for your all-clear before any more real-model runs.

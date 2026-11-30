@@ -1,0 +1,19 @@
+== 19:00:03Z start; tt-flash/installer/tt-smi alive: 0
+$ tt model stop /home/jashan/tacit/build/cohost-vision/tt_kernel_manifest.json
+Stopping /home/jashan/tacit/build/cohost-vision/tt_kernel_manifest.json via 
+tt-model …
+stopping tt-model-cohost-vision-p150…
+✓ stopping tt-model-cohost-vision-p150  clean shutdown  4.3s
+  ✓ stopped 1 container(s)
+exit=0 +5s
+$ tt serve changh95/GR00T-N1.7-3B-p150 --device-id 0 --port 21030 --detach -y
+  ✓ image tt-model/gr00t-n1.7-3b-p150:fe9b3da76223
+  ✓ container started
+  → endpoint (once ready):  http://127.0.0.1:21030
+  → follow the boot:        tt-model logs changh95/GR00T-N1.7-3B-p150 -f
+$ tt serve /home/jashan/tacit/build/cohost-vision/tt_kernel_manifest.json --device-id 3 --port 21000 --profile p150 --detach -y
+  ✓ container started
+  → endpoint (once ready):  http://127.0.0.1:21000
+  → follow the boot:        tt-model logs
+  /home/jashan/tacit/build/cohost-vision/tt_kernel_manifest.json -f
+vision ready on chip 3 after 75s
