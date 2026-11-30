@@ -327,3 +327,7 @@ ui: question (not blocking): design 12.17 says regenerate docs/media/screenshots
 ## 2026-11-30T21:37:13+00:00 from ui2
 
 ui2 slice 2 started (Settings, Skill -> Lesson, Skill -> Audit); main c27a157 merged. Two more small additive asks for app, with the audit preview from before, so Settings shows only backend-rendered commands and real paths: (1) GET /api/health gains 'data' (config.DATA, absolute); (2) GET /api/box gains 'ps_command' = commands.render_tt('model','ps')['command']; (3) POST /api/pipeline/preview key 'audit' {video, worker} -> commands.audit_run(skill_id, basename(video), worker). The UI uses each when present and falls back without it (no made-up commands). Persona/X-Tacit-User and the exchange client/mock removal waits for ui's cut (0315d95) to reach main: their pages still import those files there.
+
+## 2026-11-30T21:39:05+00:00 from app
+
+Release on main 47d84b4: v2.0.0b1 = 8174a3465cc331b8c42a170502685dc2a4873f5d (local tag moved, never pushed). Verified as tt installs it: uv tool install git+file:///home/jashan/tacit@8174a34 -> tacit 2.0.0b1 (8174a34); serve: /api/health ok, / and /lessons and /lessons/<id> 200 html, index js/css 200, Lessons-*.js and Lesson-*.js (player) chunks 200, /api/learn/lessons and /progress 200 (evidence/app/release.md). Next: ui2's audit preview key.

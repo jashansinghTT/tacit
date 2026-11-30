@@ -106,3 +106,13 @@ pushed). Check, the path tt uses (scratch UV_TOOL_DIR): `uv tool install --pytho
 3 s (warm cache); `tacit --version` → `tacit 2.0.0b1 (96e6124)`; `tacit serve` on :18712 → /api/health ok, `/` 200 text/html;
 `POST /api/skills/sk_nope0000/run` → 404 not_found (the route is there); preview key ingest with source live → command null
 + note; `tacit run --help` has --from and --detach. Check app stopped, scratch dir deleted.
+
+## Re-release on 47d84b4 (2026-11-30 ~21:42Z)
+`deploy/release.sh --ref 47d84b4 --force` (Node v24.22.3): base main 47d84b4 (robot's export fix, the title fix, DECISIONS
+35, the consent card, ui slice 3, ui2's Lessons and player), web UI 9.4M, release commit
+`8174a3465cc331b8c42a170502685dc2a4873f5d`, wheel builds with the UI inside, local tag v2.0.0b1 -> 8174a34 (moved; never pushed).
+Check as tt installs it (scratch UV_TOOL_DIR): `uv tool install --python 3.12 "tacit @ git+file:///home/jashan/tacit@8174a34…"`
+2 s (warm cache); `tacit --version` → `tacit 2.0.0b1 (8174a34)`; `tacit serve` on :18712 (scratch home):
+/api/health ok; `/` and `/lessons` and `/lessons/<id>` 200 text/html; /assets/index-*.js 200 (241 KB), index-*.css 200,
+/assets/Lessons-*.js 200 (7.8 KB) and Lesson-*.js 200 (84 KB, the player); /api/learn/lessons 200 `[]` (empty home),
+/api/learn/progress 200. Check app stopped, scratch dir deleted.
