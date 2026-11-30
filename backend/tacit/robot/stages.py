@@ -11,7 +11,6 @@ from __future__ import annotations
 import asyncio
 import contextvars
 import json
-import shutil
 import threading
 import time
 from pathlib import Path
@@ -163,7 +162,22 @@ async def train_run(job: jobs.Job, skill_id: str, ds_dir: Path, run_id: str, d: 
     latest: dict[int, dict] = {}
     curve: list[dict] = []
 
+    in_dagger = {"on": False}       # after training: the fine-tunes' own rows are not this run's progress
+
     def on_event(e):
+        if e["type"] == "dagger":
+            in_dagger["on"] = True
+            if e["stage"] == "rollouts":
+                job.log(f"DAgger round {e['round']}: the policy drives {e['episodes']} train episodes, "
+                        "the expert labels every state")
+            elif e["stage"] == "fine-tune":
+                job.log(f"DAgger round {e['round']}: policy succeeded on {S.fmt_rate(e['student'])}; fine-tuning on "
+                        f"{e['used']} episodes ({e['frames']:,} frames)")
+            else:
+                job.log(f"DAgger round {e['round']}: simulated validation {S.fmt_rate(e['sim_val'])}")
+            return
+        if e["type"] == "dagger_progress" or in_dagger["on"]:
+            return
         if e["type"] == "metrics":
             latest[e["seed"]] = e
             curve.append({k: e[k] for k in ("seed", "step", "loss", "val_loss", "lr", "sim_val_k", "sim_val_n",
@@ -183,7 +197,7 @@ async def train_run(job: jobs.Job, skill_id: str, ds_dir: Path, run_id: str, d: 
         job.finish_stage("train", detail=f"best seed {s['best']['seed']} @ step {s['best']['step']}"
                          + (f", sim-val {S.fmt_rate(s['best']['sim_val'])}" if s["best"]["sim_val"] else ""))
         disk = read_json(d / "manifest.json") or {}
-        runs.save(d, {**disk, "best": s["best"], "seeds_summary": s["seeds"], "data": s["data"],
+        runs.save(d, {**disk, "best": s["best"], "seeds_summary": s["seeds"], "data": s["data"], "dagger": s.get("dagger"),
                       "params": s["params"], "files": s["files"], "seconds": s["seconds"], "task_hash": s["task_hash"],
                       "observation": s["observation"], "status": "running"})
         return {"run_id": run_id, "best": s["best"], "metrics": curve[-300:]}
@@ -238,35 +252,27 @@ async def eval_run(job: jobs.Job, skill_id: str, eval_id: str, d: Path, target: 
 
 async def export_run(job: jobs.Job, skill_id: str, export_id: str, d: Path, source: str, fmt: str) -> dict:
     sim()
-    from tacit_sim.dataset import lerobot_episodes
-    from tacit_sim.datasets import lerobot as LR
+    from tacit_sim.exports import export
 
     hit = runs.find(source)
     if not hit:
         raise ValueError(f"no artifact {source}")
-    src = hit[1]
-    out = d / "files"
-
-    def work(stop=None):
-        _ = stop
-        if fmt == "npz":
-            out.mkdir(parents=True, exist_ok=True)
-            for name in ("episodes.npz", "meta.json", "task.json"):
-                shutil.copyfile(src / name, out / name)
-            return {"ok": True, "detail": "episodes.npz with every episode and the TCP-chunk labels"}
-        schema, eps = lerobot_episodes(src)
-        (LR.write_v3 if fmt == "lerobot" else LR.write_v21)(out, schema, eps)
-        v = LR.validate(out)
-        return {"ok": v["ok"], "detail": v}
+    from .. import people
+    people.require_consent(load_skill(skill_id) or {"id": skill_id})      # it may have been withdrawn since
+    loop = asyncio.get_running_loop()
+    prog = _progress(job, loop)
 
     async def body():
         job.start_stage("export", models=["cpu"], detail=f"{source} as {fmt}")
-        validation = await in_thread(job, work)
-        files = _files(out)
+        res = await in_thread(job, export, hit[1], fmt, d / "files",
+                              on_progress=lambda n, total: prog(n / total, f"{n}/{total} files read back"))
+        validation = res["validation"]
+        files = _files(d / "files")
         job.finish_stage("export", detail=f"{len(files)} files, {'valid' if validation['ok'] else 'INVALID'}",
                          status="done" if validation["ok"] else "failed")
         disk = read_json(d / "manifest.json") or {}
-        runs.save(d, {**disk, "files": files, "validation": validation, "status": "running"})
+        runs.save(d, {**disk, "files": files, "validation": validation, "status": "running",
+                      **({"topics": res["topics"]} if "topics" in res else {})})
         if not validation["ok"]:
             raise ValueError(f"export did not validate: {json.dumps(validation['detail'])[:300]}")
         return {"export_id": export_id, "files": len(files), "validation": validation}

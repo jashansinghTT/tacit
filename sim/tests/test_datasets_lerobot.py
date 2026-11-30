@@ -19,7 +19,7 @@ CHECK = Path(__file__).with_name("lerobot_check.py")
 @pytest.fixture(scope="module")
 def ds(tmp_path_factory, sort2):
     root = tmp_path_factory.mktemp("ds")
-    return build(task.default_spec(sort2, "sk_test"), root / "ds_test", episodes=4, seed=0, workers=2,
+    return build(task.v1_spec(sort2, "sk_test"), root / "ds_test", episodes=4, seed=0, workers=2, dart=False,  # DECISIONS 36
                  dataset_id="ds_test")
 
 

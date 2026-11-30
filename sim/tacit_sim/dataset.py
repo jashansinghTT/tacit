@@ -81,8 +81,11 @@ def _git_sha() -> str | None:
 
 
 def build(spec: dict, out_dir, episodes: int = 1000, seed: int = 0, workers: int = 6, source: str = "scripted",
-          stop=None, on_episode=None, dataset_id: str | None = None, nice: int = 10) -> dict:
-    """Generate `episodes` demonstrations of the task's train split into `out_dir`. Returns the manifest."""
+          stop=None, on_episode=None, dataset_id: str | None = None, nice: int = 10, dart: bool = True) -> dict:
+    """Generate `episodes` demonstrations of the task's train split into `out_dir`. Returns the manifest.
+
+    `dart=False` records the expert's clean behaviour (no noise in the executed commands): no recoveries to
+    learn from, but every episode is the expert's own; small test fixtures use it so they never depend on luck."""
     if source not in SOURCES:
         raise ValueError(f"source must be one of {', '.join(SOURCES)}, got {source!r}")
     if source != "scripted":
@@ -99,7 +102,7 @@ def build(spec: dict, out_dir, episodes: int = 1000, seed: int = 0, workers: int
     (out / "task.json").write_text(json.dumps(spec, indent=1) + "\n")
     seeds = split_seeds(spec, "train", episodes, dataset_seed=seed)
     limit = round(horizon_seconds(spec) / DT)
-    jobs = [(program, s, True, variation(spec, "train", s), limit) for s in seeds]
+    jobs = [(program, s, dart, variation(spec, "train", s), limit) for s in seeds]
     progress = {"ok": 0}
 
     def on_result(done: int, total: int, ep: dict) -> None:
@@ -132,6 +135,7 @@ def build(spec: dict, out_dir, episodes: int = 1000, seed: int = 0, workers: int
         "skill_id": spec.get("skill_id"),
         "task_hash": task_hash(spec),
         "source": source,
+        "dart": bool(dart),
         "observation": spec["observation"]["mode"],
         "episodes": int(episodes),
         "kept": k,

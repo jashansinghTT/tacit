@@ -7,6 +7,7 @@ import importlib
 import re
 import logging
 import threading
+from pathlib import Path
 from typing import Any
 
 from fastapi import WebSocket, WebSocketDisconnect
@@ -146,8 +147,19 @@ def _bridge(job: jobs.Job, loop: asyncio.AbstractEventLoop):
 
 
 async def train(job: jobs.Job, skill_id: str, demos: int, epochs: int) -> dict:
+    before = ((load_skill(skill_id) or {}).get("robot") or {}).get("policy")
     try:
         return await _train(job, skill_id, demos, epochs)
+    except (asyncio.CancelledError, jobs.Cancelled):
+        # Cancelled: the old policy file is only replaced at the very end, so the previous trained policy
+        # (if any) still stands; never leave the skill saying "training".
+        sk = load_skill(skill_id)
+        if sk:
+            kept = (before or {}).get("status") == "trained" and Path((before or {}).get("policy_path") or "").exists()
+            sk.setdefault("robot", {})["policy"] = before if kept else {"status": "untrained",
+                                                                         "note": "the last training was cancelled"}
+            save_skill(sk)
+        raise
     except Exception as e:
         sk = load_skill(skill_id)
         if sk:
@@ -168,6 +180,7 @@ async def _train(job: jobs.Job, skill_id: str, demos: int, epochs: int) -> dict:
     job.start_stage("demos", models=["MuJoCo@cpu"], detail=f"{demos} randomised demonstrations")
     cb = _bridge(job, loop)
     def on_episode(i: int, n: int, ok: bool) -> None:
+        job.check_cancelled()          # stops the simulation thread too, not only the job's task
         loop.call_soon_threadsafe(job.stage_progress, (i + 1) / max(1, n), f"{i + 1}/{n} demonstrations")
 
     ds = await _niced(ts.generate_demos, prog, demos, 0, str(rd / "demos"), True, None, on_episode)
@@ -177,6 +190,7 @@ async def _train(job: jobs.Job, skill_id: str, demos: int, epochs: int) -> dict:
     curve: list[list[float]] = []
 
     def on_epoch(epoch: int, loss: float) -> None:
+        job.check_cancelled()
         curve.append([epoch, round(float(loss), 5)])
         loop.call_soon_threadsafe(job.stage_progress, epoch / max(1, epochs), f"epoch {epoch}/{epochs} loss {loss:.4f}")
         job.result = {"loss_curve": curve}

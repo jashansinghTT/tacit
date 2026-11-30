@@ -13,7 +13,7 @@ from fastapi.responses import FileResponse, JSONResponse, Response, StreamingRes
 from fastapi.staticfiles import StaticFiles
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
-from . import commands, jobs, people, reflex, runall, seed, steps
+from . import commands, failures, jobs, people, reflex, runall, seed, steps
 from .box import box_status
 from .config import HOME, MEDIA, SAMPLES, VERSION, WEB_DIST, WEB_PUBLIC, endpoints, ensure_dirs, model_label, recipe_name
 from .db import LessonProgress, SkillRow, User, init_db, select, session
@@ -57,8 +57,8 @@ async def _bad_id(_: Request, e: BadId):
 
 @app.exception_handler(people.ConsentRequired)
 async def _consent_required(_: Request, e: people.ConsentRequired):
-    return err(409, "consent_required", str(e), {"skill_id": e.skill_id,
-                                                 "fix": f"PATCH /api/skills/{e.skill_id} {{\"consent\": {{\"motion_data\": true}}}}"})
+    return err(409, "consent_required", str(e), {"skill_id": e.skill_id, "fix": failures.consent_fix(e.skill_id),
+                                                 "next_step": commands.render("skill consent", e.skill_id)["command"]})
 
 
 @app.exception_handler(market.ListingError)

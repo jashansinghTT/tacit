@@ -409,10 +409,14 @@ def test_serve_steps_show_a_booting_group_as_running_and_a_blocked_one_as_failed
     assert (by["llm"]["status"], by["llm"]["summary"]) == ("failed", "Blocked: tt-inference-server-qwen (tt-inference-server-qwen) holds chip 2")
 
 
-def test_a_skill_pipeline_lists_seven_steps_with_the_robot_stub(api):  # noqa: F811
+def test_a_skill_pipeline_lists_seven_steps_with_the_robot_stub(api, monkeypatch):  # noqa: F811
+    import importlib.util
+    real = importlib.util.find_spec
+    monkeypatch.setattr("importlib.util.find_spec", lambda name, *a: None if name == "tacit.robot.api" else real(name, *a))
     sid = api.post("/api/skills", json={"source": "sample", "sample_id": "smp_unit"}).json()["skill_id"]
     steps = api.get(f"/api/skills/{sid}/pipeline").json()
     assert [s["key"] for s in steps] == ["skill", "task", "dataset", "train", "eval", "export", "deploy"]
+    assert steps[5]["description"] == "Write the dataset or the policy for other tools: LeRobot, ROS 2 MCAP or ONNX."   # what works here (DECISIONS 37)
     sk = steps[0]
     assert sk["command"] == f"tt tacit skill process {sid}" and sk["status"] == "idle"
     assert sk["run"] == {"method": "POST", "path": f"/api/skills/{sid}/process", "params": {}}

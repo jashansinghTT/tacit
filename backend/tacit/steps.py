@@ -26,7 +26,7 @@ ROBOT_TEXT = {
     "dataset": ("Build a dataset", "Generate demonstrations in simulation (MuJoCo, on the CPU) and write them as a LeRobot dataset."),
     "train": ("Train a policy", "Train a policy on the dataset on the CPU, several seeds, validated on held-out episodes."),
     "eval": ("Evaluate", "Run the policy on test episodes, in distribution and held out, with 95% intervals."),
-    "export": ("Export", "Write the dataset or the policy for other tools: LeRobot, GR00T, MCAP or ONNX."),
+    "export": ("Export", "Write the dataset or the policy for other tools: LeRobot, ROS 2 MCAP or ONNX."),
     "deploy": ("Deploy", "Serve the policy, check it answers like it did in training, and soak it."),
 }
 

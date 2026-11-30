@@ -5,8 +5,8 @@ import { LegacyPage } from '@/components/layout/LegacyPage'
 import { MOCK } from '@/lib/api/client'
 
 const Skills = lazy(() => import('@/pages/Skills'))
-const Studio = lazy(() => import('@/pages/Studio'))
-const SkillDetail = lazy(() => import('@/pages/SkillDetail'))
+const NewSkill = lazy(() => import('@/pages/NewSkill'))
+const SkillPage = lazy(() => import('@/pages/Skill'))
 const Lessons = lazy(() => import('@/pages/Lessons'))
 const Lesson = lazy(() => import('@/pages/Lesson'))
 const RobotLab = lazy(() => import('@/pages/RobotLab'))
@@ -38,9 +38,9 @@ export default function App() {
     <AppShell>
       <Suspense fallback={<PageFallback />}>
         <Routes>
-          <Route path="/" element={legacy(<Skills />)} />
-          <Route path="/new" element={legacy(<Studio />)} />
-          <Route path="/skills/:id" element={legacy(<SkillDetail />)} />
+          <Route path="/" element={<Skills />} />
+          <Route path="/new" element={<NewSkill />} />
+          <Route path="/skills/:id" element={<SkillPage />} />
           <Route path="/lessons" element={<Lessons />} />
           <Route path="/lessons/:skillId" element={<Lesson />} />
           <Route path="/runs" element={<Runs />} />

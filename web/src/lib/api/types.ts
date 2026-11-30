@@ -179,6 +179,11 @@ export interface Consent {
   raw_video: boolean
   signed_by?: string | null
   signed_at?: string | null
+  /** CONTRACT 2b (the v1 keys above are mirrored): export of motion data needs `motion_data`. */
+  motion_data?: boolean
+  video?: boolean
+  by?: string | null
+  at?: string | null
 }
 
 export interface Step {
@@ -825,7 +830,8 @@ export interface PipelineStep {
   command: string | null
   argv: string[] | null
   runs_on: string
-  status: 'idle' | 'queued' | 'running' | 'done' | 'failed' | 'cancelled' | 'skipped'
+  /** `waiting` (DECISIONS 34): an earlier step must finish first; `summary` says which ("Needs 01: …"). */
+  status: 'idle' | 'queued' | 'running' | 'done' | 'failed' | 'cancelled' | 'skipped' | 'waiting'
   job_id: string | null
   summary: string
   run: StepRun | null
@@ -838,6 +844,8 @@ export interface PipelineStep {
   optional?: boolean
   /** The board's view of a serve step's group: ready, booting, blocked or absent. */
   state?: 'ready' | 'booting' | 'blocked' | 'absent' | string
+  /** The skill step only (DECISIONS 29): one `run` job for the remaining steps, `tt tacit run <skill>`. */
+  run_all?: { command: string; argv: string[]; run: StepRun } | null
 }
 
 /** `POST /api/pipeline/preview` (DECISIONS 25). */
@@ -849,6 +857,8 @@ export interface CommandPreview {
   unrendered?: string[]
   /** Positionals nobody knows yet. */
   missing?: string[]
+  /** Why there is no command (a live capture has no CLI equivalent, DECISIONS 32). */
+  note?: string | null
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -861,36 +871,69 @@ export interface Rate {
   ci: [number, number]
 }
 
-export interface DatasetManifest {
+/** Every manifest has these from the moment its job is created (docs/API.md "Robot v2"). */
+interface ManifestBase {
+  status?: 'queued' | 'running' | 'done' | 'failed' | 'cancelled' | string
+  job_id?: string | null
+  created_at?: string
+  started_at?: string | null
+  finished_at?: string | null
+  error?: unknown
+}
+
+export interface DatasetManifest extends ManifestBase {
   id: string
   skill_id: string
   task_hash: string
+  source?: string
+  observation?: string
   episodes: number
   kept: number
   generator: Rate
   frames: number
+  frames_all?: number
   robot_hours: number
+  episode_length?: { min: number; median: number; max: number }
+  seed?: number
   size_bytes: number
   formats: string[]
   lerobot_validated: boolean
+  validation?: { lerobot?: LeRobotValidation }
   path: string
-  created_at: string
-  status?: string
+}
+
+export interface TaskCheck {
+  task_hash?: string
+  splits: Record<string, Rate>
+  ok: boolean
+  reason?: string | null
   job_id?: string | null
 }
 
-export interface TrainRunInfo {
+export interface SeedSummary {
+  seed: number
+  best_step: number | null
+  best_sim_val: Rate | null
+  best_val_loss: number | null
+  final_loss: number | null
+  final_val_loss: number | null
+  /** Every simulated-validation checkpoint of this seed. */
+  checkpoints?: { step: number; sim_val: Rate | null; val_loss: number | null }[]
+}
+
+export interface TrainRunInfo extends ManifestBase {
   id: string
   dataset_id: string
   policy: string
   config: Record<string, unknown>
   device: string
-  seeds: number
-  best: { seed: number; step: number; sim_val: Rate | null } | null
-  files: { path: string; bytes: number; sha256?: string }[]
-  status: string
-  created_at: string
-  job_id?: string | null
+  /** The seed ids trained ([0, 1, 2]). */
+  seeds: number[]
+  best: { seed: number; step: number; sim_val: Rate | null; val_loss?: number | null; path?: string } | null
+  seeds_summary?: SeedSummary[]
+  data?: { train_episodes: number; val_episodes: number; train_frames: number }
+  /** File names in the run's folder ("best.pt", "metrics.csv"). */
+  files: string[]
 }
 
 export interface TrainMetricRow {
@@ -907,33 +950,44 @@ export interface TrainMetricRow {
 export interface EvalSplit extends Rate {
   name: string
   baseline: Rate | null
-  paired: { diff: number; ci: [number, number]; mcnemar_p: number } | null
+  /** Newcombe's interval for the paired difference; McNemar exact; a, b, c, d the 2×2 table. */
+  paired: { diff: number; ci: [number, number]; mcnemar_p: number; table?: { a: number; b: number; c: number; d: number } } | null
+  /** By category: timeout_pick, timeout_place, dropped, wrong_place, incomplete, tracking, unreachable, sim_error, stopped, other. */
   failures: Record<string, number>
+  top_reasons?: [string, number][]
+  failed_seeds?: number[]
   time_to_success_s: number[]
+  tasks_completed?: number
 }
 
-export interface EvalInfo {
+export interface EvalInfo extends ManifestBase {
   id: string
   target: string
   baseline: string | null
+  task_hash?: string
   splits: EvalSplit[]
   episodes_url: string | null
   failure_media: string[]
-  status?: string
-  created_at?: string
-  job_id?: string | null
+  seconds?: number
+  workers?: number
 }
 
-export interface ExportInfo {
+export interface ExportInfo extends ManifestBase {
   id: string
   source: string
   format: string
   files: { path: string; bytes: number; sha256: string }[]
-  validation: { ok: boolean; detail: string } | null
-  topics?: { name: string; type: string; count: number }[]
-  status?: string
-  created_at?: string
-  job_id?: string | null
+  /** `detail` is a sentence (npz) or the LeRobot validator's report (lerobot, lerobot-v21). */
+  validation: { ok: boolean; detail: string | LeRobotValidation } | null
+}
+
+export interface LeRobotValidation {
+  ok: boolean
+  version?: string
+  episodes?: number
+  frames?: number
+  errors?: string[]
+  checks?: string[]
 }
 
 export interface DeployInfo {
@@ -950,7 +1004,7 @@ export interface DeployInfo {
 export interface RobotOverview {
   skill_id: string
   program: unknown
-  task: unknown
+  task: { spec?: unknown; hash?: string; summary?: string; saved?: boolean; check: TaskCheck | null }
   datasets: DatasetManifest[]
   runs: TrainRunInfo[]
   evals: EvalInfo[]

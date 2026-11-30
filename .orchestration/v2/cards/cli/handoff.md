@@ -1,6 +1,6 @@
 # Handoff: cli (final: four tt-cli branches, the stack through tt, H0-H19)
 
-Updated 2026-11-30 20:20Z. Nothing is pushed. Evidence: `~/tacit/.orchestration/v2/evidence/cli/`
+Updated 2026-11-30 20:33Z. Nothing is pushed. Evidence: `~/tacit/.orchestration/v2/evidence/cli/`
 (`bringup.md`, `hardware.md`, `hw/`, `pulls/`, `serve/`, `pytest-*.txt`).
 
 ## The branches (tt-cli, local only; each has PR.md in its worktree root)
@@ -11,7 +11,7 @@ Updated 2026-11-30 20:20Z. Nothing is pushed. Evidence: `~/tacit/.orchestration/
 | A: `tt tacit` | `jashan/tacit-command` → `beta/1.3` (88f4981) | `~/tt-cli-wt/tacit-command` | b00ddac (3) | **2031 passed**, 2 failed (env), 11 skipped, 1 deselected; 2045 collected |
 | B: `tt launch tacit` | `jashan/launch-tacit` → `raahem/launch-deep-research` (#129 e84f020) | `~/tt-cli-wt/launch-tacit` | f658c1d (6) | **2086 passed**, 2 failed (env), 11 skipped, 1 deselected; 2100 collected |
 | Fake suite never reaches the real tt-installer | `jashan/update-test-fake-installer` → `main` (e67cf29) | `~/tt-cli-wt/update-test` | 781b357 (1) | **2018 passed**, 2 failed (env), 11 skipped, 1 deselected |
-| integration (B + A + C) | `jashan/tacit-integration` (local) | `~/tt-cli-wt/integration` | 4244fd3 | **2149 passed**, 2 failed (env), 11 skipped, 1 deselected; installed as `tt` (b153d84 for the H-steps) |
+| integration (B + A + C) | `jashan/tacit-integration` (local) | `~/tt-cli-wt/integration` | 4244fd3 | **2149 passed**, 2 failed (env), 11 skipped, 1 deselected; installed as `tt` in ~/.local/share/tacit-v2/bin (the H-steps ran on b153d84; 4244fd3 adds only the "Tacit" wording fix) |
 
 The 2 failures (accepted as environmental, lead 17:05Z) fail the same way on untouched `main`:
 `tests/cli/test_serve_cmd.py::test_a_foreground_workflow_skips_start_instead_of_holding_it_open` and
@@ -42,7 +42,8 @@ The branch `jashan/update-test-fake-installer` fixes it, but the fixed test is n
 - Hung at the same step, a syscall-free spin in `Gr00tTT.from_pretrained` right after the vision tower converts, on:
   - chip 3, cold and warm;
   - chip 0 (DECISIONS 27/31: not the device path).
-- The v1-era revision d173d98ee2 on chip 3: GR00T_V1_RESULT.
+- The v1-era revision d173d98ee2 (2026-09-28, image `4cfc5e1ffe29`) on chip 3: the same hang, 20 min. The
+  current revision is restored in tt-model's record. The untried lever is the pre-megakernel 36a48f0767.
 - It stays optional and down; it needs its author or a debug session.
 
 ## State left

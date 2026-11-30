@@ -31,7 +31,8 @@ router = APIRouter(prefix="/api/v2/robot", tags=["robot v2"], on_startup=[_recov
 SPLIT_NAMES = {"val": "val", "test_id": "test_id", "test-id": "test_id", "test_ood": "test_ood",
                "test-ood": "test_ood"}
 EXPORT_FORMATS = ("lerobot", "lerobot-v21", "gr00t", "mcap", "onnx", "npz")
-EXPORTS_LATER = {"gr00t": "M3 (GR00T v2.1 + modality.json)", "mcap": "M2 (ROS 2 MCAP)", "onnx": "M2 (ONNX policy)"}
+EXPORTS_LATER = {"gr00t": "GR00T v2.1 + modality.json comes with the GR00T baseline"}
+RUN_FORMATS = ("onnx",)          # exported from a training run; the others from a dataset
 
 
 # ------------------------------------------------------------------------------------------ errors
@@ -42,6 +43,20 @@ def _err(status: int, code: str, message: str, detail: dict | None = None) -> JS
 
 def _unsupported(message: str, next_step: str) -> JSONResponse:
     return _err(501, "unsupported", message, {"next_step": next_step})
+
+
+def processed(skill: dict | None) -> bool:
+    """Step 01 is done: the video is a skill with its own robot program (DECISIONS 34)."""
+    return bool(skill) and skill.get("status") == "ready"
+
+
+def _not_ready(skill_id: str) -> JSONResponse | None:
+    """409 skill_not_ready unless the skill is processed: a robot number must be about the plant's own task,
+    never a placeholder program."""
+    if processed(load_skill(skill_id)):
+        return None
+    cmd = render("skill process", skill_id)["command"]
+    return _err(409, "skill_not_ready", f"Not processed yet; run {cmd}", {"next_step": cmd})
 
 
 def _skill(skill_id: str) -> dict | None:
@@ -74,6 +89,18 @@ def _int(body: dict, key: str, default: int, lo: int, hi: int) -> int:
 def _busy(skill_id: str, kind: str):
     j = jobs.active_for(skill_id, kind)
     return j.id if j else None
+
+
+def _job_cli(skill_id: str, key: str, params: dict, fallback: dict) -> dict:
+    """The job's command, rendered by the step preview (`steps.preview` -> `tacit.commands`), so a step run
+    from its panel shows exactly the command the panel showed. `fallback` only when no command can be
+    rendered at all (the preview raised or a positional is unknown)."""
+    try:
+        from .. import steps
+        out = steps.preview(skill_id, key, {k: v for k, v in params.items() if v is not None})
+    except Exception:  # noqa: BLE001 - a command is shown either way
+        return fallback
+    return {"command": out["command"], "argv": out["argv"]} if out.get("command") else fallback
 
 
 # ------------------------------------------------------------------------------------------ artifacts
@@ -171,6 +198,8 @@ async def train(dataset_id: str, request: Request):
     if hit is None:
         return _err(404, "not_found", f"no dataset {dataset_id}")
     skill_id, ds_dir = hit
+    if (refused := _not_ready(skill_id)):
+        return refused
     ds = read_json(ds_dir / "manifest.json") or {}
     if ds.get("status") != "done":
         return _err(409, "not_ready", f"dataset {dataset_id} is {ds.get('status')}; train when it is done")
@@ -188,8 +217,12 @@ async def train(dataset_id: str, request: Request):
                     cfg_kw[k] = conv(body[k])
                 except (TypeError, ValueError) as e:
                     raise ValueError(f"{k} must be {conv.__name__}") from e
-        if body.get("dagger"):
-            return _unsupported("DAgger is not available yet", "train without --dagger")
+        if body.get("dagger") is not None:
+            cfg_kw["dagger"] = _int(body, "dagger", 0, 0, 10)
+        if body.get("dagger_episodes") is not None:
+            cfg_kw["dagger_episodes"] = _int(body, "dagger_episodes", 200, 2, 5000)
+        if body.get("dagger_steps") is not None:
+            cfg_kw["dagger_steps"] = _int(body, "dagger_steps", 5000, 1, 200_000)
         cfg = TrainConfig(**cfg_kw).checked()
     except Unsupported as e:
         return _unsupported(str(e), e.next_step)
@@ -198,7 +231,8 @@ async def train(dataset_id: str, request: Request):
     run_id, d, _ = runs.create("tr", skill_id, dataset_id=dataset_id, policy=cfg.policy, config=cfg.to_json(),
                                device=cfg.device, seeds=list(cfg.seeds), preset=body.get("preset") or "realistic")
     job = jobs.create("train_v2", skill_id, [{"name": "train", "label": "Train the policy"}],
-                      cli=render("train", dataset_id, steps=cfg.steps, seeds=len(cfg.seeds), preset=body.get("preset")))
+                      cli=_job_cli(skill_id, "train", {**body, "dataset_id": dataset_id},
+                                   render("train", dataset_id, steps=cfg.steps, seeds=len(cfg.seeds))))
     runs.update(d, job_id=job.id)
     jobs.run(job, lambda j: stages.train_run(j, skill_id, ds_dir, run_id, d, cfg), lane=LANE)
     return {"job_id": job.id, "run_id": run_id}
@@ -213,6 +247,8 @@ async def create_eval(request: Request):
     skill_id = body.get("skill_id")
     if not skill_id or not _skill(skill_id):
         return _err(404, "not_found", f"no skill {skill_id}")
+    if (refused := _not_ready(skill_id)):
+        return refused
     target = str(body.get("target") or "")
     baseline = body.get("baseline")
     for t in (target, baseline):
@@ -238,8 +274,9 @@ async def create_eval(request: Request):
     eval_id, d, _ = runs.create("ev", skill_id, target=target, baseline=baseline, splits_requested=splits,
                                 episodes=episodes)
     job = jobs.create("eval", skill_id, [{"name": "evaluate", "label": "Evaluate in simulation"}],
-                      cli=render("eval", target, skill=skill_id, split=[s.replace("_", "-") for s in splits],
-                                 episodes=episodes, baseline=baseline))
+                      cli=_job_cli(skill_id, "eval", body,
+                                   render("eval", target, skill=skill_id, split=[s.replace("_", "-") for s in splits],
+                                          episodes=episodes, baseline=baseline)))
     runs.update(d, job_id=job.id)
     jobs.run(job, lambda j: stages.eval_run(j, skill_id, eval_id, d, target, baseline, splits, episodes, workers),
              lane=LANE)
@@ -256,22 +293,36 @@ async def create_export(request: Request):
         return _err(400, "bad_request", f"format must be one of {', '.join(EXPORT_FORMATS)}")
     if fmt in EXPORTS_LATER:
         return _unsupported(f"--format {fmt} is not available yet ({EXPORTS_LATER[fmt]})",
-                            "export lerobot (v3.0), lerobot-v21 or npz")
+                            "export lerobot (v3.0), lerobot-v21, mcap or npz")
+    import importlib.util
+    need = {"onnx": "onnx", "mcap": "mcap_ros2"}.get(fmt)
+    if need and importlib.util.find_spec(need) is None:
+        return _unsupported(f"--format {fmt} needs the {need} package, which is not installed here",
+                            "install Tacit's robot extra, or export lerobot (v3.0), lerobot-v21 or npz")
     if body.get("include_video"):
         return _unsupported("simulation datasets have no video yet (cameras are off by default)",
                             "export without include_video")
-    hit = _find(source, "ds") if source.startswith("ds_") else None
+    if source.startswith("sk_"):
+        return _unsupported("exporting the expert's own motion (the human demonstration) comes with M3",
+                            "export a dataset (ds_...) or a run (tr_..., --format onnx)")
+    kind = "tr" if fmt in RUN_FORMATS else "ds"
+    hit = _find(source, kind)
     if hit is None:
-        if source.startswith("sk_") or source.startswith("tr_"):
-            return _unsupported(f"exporting a {'skill' if source.startswith('sk_') else 'run'} lands with M2/M3",
-                                "export a dataset id (ds_...)")
-        return _err(404, "not_found", f"no dataset {source}")
-    skill_id, ds_dir = hit
-    if (read_json(ds_dir / "manifest.json") or {}).get("status") != "done":
-        return _err(409, "not_ready", f"dataset {source} is not done")
+        what = "training run" if kind == "tr" else "dataset"
+        return _err(404 if source.startswith(kind + "_") else 400, "not_found" if source.startswith(kind + "_") else "bad_request",
+                    f"no {what} {source}" if source.startswith(kind + "_") else f"--format {fmt} exports a {what} ({kind}_...)")
+    skill_id, src_dir = hit
+    if (refused := _not_ready(skill_id)):
+        return refused
+    # Every dataset and policy derives from the expert's demonstration (its program): exporting it needs
+    # their consent to share motion data (CONTRACT 2b; 409 consent_required otherwise).
+    from .. import people
+    people.require_consent(load_skill(skill_id) or {"id": skill_id})
+    if (read_json(src_dir / "manifest.json") or {}).get("status") != "done":
+        return _err(409, "not_ready", f"{source} is not done")
     export_id, d, _ = runs.create("ex", skill_id, source=source, format=fmt)
     job = jobs.create("export", skill_id, [{"name": "export", "label": f"Export as {fmt}"}],
-                      cli=render("export", source, format=fmt))
+                      cli=_job_cli(skill_id, "export", body, render("export", source, format=fmt)))
     runs.update(d, job_id=job.id)
     jobs.run(job, lambda j: stages.export_run(j, skill_id, export_id, d, source, fmt), lane=LANE)
     return {"job_id": job.id, "export_id": export_id}
@@ -292,8 +343,10 @@ async def deploy_start(request: Request):
     except ValueError as e:
         return _err(400, "bad_request", str(e))
     skill_id = runs.find(run_id)[0]
+    if (refused := _not_ready(skill_id)):
+        return refused
     job = jobs.create("deploy", skill_id, [{"name": "start", "label": "Start the policy server and check it"}],
-                      cli=render("deploy", run_id, port=port if port != deploy.PORT else None))
+                      cli=_job_cli(skill_id, "deploy", body, render("deploy", run_id, port=port if port != deploy.PORT else None)))
     jobs.run(job, lambda j: stages.deploy_run(j, run_id, port))
     return {"job_id": job.id}
 
@@ -320,8 +373,11 @@ async def deploy_soak(request: Request):
             raise ValueError("minutes must be between 0.05 and 1440")
     except (TypeError, ValueError) as e:
         return _err(400, "bad_request", str(e))
+    if (refused := _not_ready(st["skill_id"])):
+        return refused
     job = jobs.create("soak", st["skill_id"], [{"name": "soak", "label": "Closed-loop soak against the server"}],
-                      cli=render("deploy", st["run_id"], soak=f"{minutes:g}m"))
+                      cli=_job_cli(st["skill_id"], "deploy", {"run_id": st["run_id"], "soak": f"{minutes:g}m"},
+                                   render("deploy", st["run_id"], soak=f"{minutes:g}m")))
     jobs.run(job, lambda j: stages.soak_run(j, st, minutes))
     return {"job_id": job.id}
 
@@ -358,6 +414,8 @@ async def get_task(skill_id: str):
 async def put_task(skill_id: str, request: Request):
     if not _skill(skill_id):
         return _err(404, "not_found", f"no skill {skill_id}")
+    if (refused := _not_ready(skill_id)):
+        return refused
     sim()
     from tacit_sim.task import TaskError
 
@@ -371,6 +429,8 @@ async def put_task(skill_id: str, request: Request):
 async def task_check(skill_id: str, request: Request):
     if not _skill(skill_id):
         return _err(404, "not_found", f"no skill {skill_id}")
+    if (refused := _not_ready(skill_id)):
+        return refused
     sim()
     body = await _body(request)
     try:
@@ -380,7 +440,7 @@ async def task_check(skill_id: str, request: Request):
     if (busy := _busy(skill_id, "task_check")):
         return {"job_id": busy}
     job = jobs.create("task_check", skill_id, [{"name": "check", "label": "Scripted expert per split"}],
-                      cli=render("task check", skill_id, episodes=episodes if episodes != 20 else None))
+                      cli=_job_cli(skill_id, "task", body, render("task check", skill_id, episodes=episodes if episodes != 20 else None)))
     jobs.run(job, lambda j: stages.task_check(j, skill_id, episodes), lane=LANE)
     return {"job_id": job.id}
 
@@ -389,6 +449,8 @@ async def task_check(skill_id: str, request: Request):
 async def create_dataset(skill_id: str, request: Request):
     if not _skill(skill_id):
         return _err(404, "not_found", f"no skill {skill_id}")
+    if (refused := _not_ready(skill_id)):
+        return refused
     sim()
     from tacit_sim.presets import preset
 
@@ -416,8 +478,9 @@ async def create_dataset(skill_id: str, request: Request):
                               preset=body.get("preset") or "realistic")
     job = jobs.create("dataset", skill_id, [{"name": "generate", "label": "Generate demonstrations"},
                                             {"name": "validate", "label": "Validate the LeRobot dataset"}],
-                      cli=render("dataset build", skill_id, preset=body.get("preset"),
-                                 episodes=episodes if episodes != p["episodes"] else None))
+                      cli=_job_cli(skill_id, "dataset", body,
+                                   render("dataset build", skill_id, preset=body.get("preset"),
+                                          episodes=episodes if episodes != p["episodes"] else None)))
     runs.update(d, job_id=job.id)
     jobs.run(job, lambda j: stages.build_dataset(j, skill_id, ds_id, d, episodes, seed, workers, source), lane=LANE)
     return {"job_id": job.id, "dataset_id": ds_id}
@@ -438,6 +501,10 @@ def pipeline_state(skill_id: str) -> dict[str, dict]:
     from tacit_sim.presets import PRESETS
 
     q = PRESETS["realistic"]
+    if not processed(load_skill(skill_id)):
+        # DECISIONS 34: nothing robot-side runs on a placeholder program; the steps wait for step 01.
+        return {k: {"status": "waiting", "job_id": None, "summary": "Needs 01: process the video", "runs_on": "cpu",
+                    "cli": None, "run": None} for k in ("task", "dataset", "train", "eval", "export", "deploy")}
     ds = runs.newest(skill_id, "ds")
     ds_done = runs.newest(skill_id, "ds", "done")
     tr = runs.newest(skill_id, "tr")

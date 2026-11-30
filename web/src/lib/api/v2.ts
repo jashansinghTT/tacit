@@ -11,6 +11,7 @@ import type {
   JobV2,
   PipelineStep,
   RobotOverview,
+  Skill,
   StepRun,
   TrainMetricRow,
   TrainRunInfo,
@@ -53,6 +54,10 @@ export const v2 = {
   evaluation: (id: string) => request<EvalInfo>(`/api/v2/robot/evals/${id}`),
   exportInfo: (id: string) => request<ExportInfo>(`/api/v2/robot/exports/${id}`),
   deploy: () => request<DeployInfo | null>('/api/v2/robot/deploy'),
+
+  /** CONTRACT 2b: `{expert: "Name"}` or `{consent: {motion_data, by?}}` (plus the v1 fields). */
+  patchSkill: (id: string, body: { title?: string; expert?: string; consent?: { motion_data: boolean; by?: string | null } }) =>
+    request<Skill>(`/api/skills/${id}`, { method: 'PATCH', body }),
 }
 
 export const jobSocket = (id: string) => new TacitSocket<JobMessage, never>(`/ws/jobs/${id}`)

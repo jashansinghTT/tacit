@@ -8,7 +8,7 @@ policy trained on CPU, a streaming runner for the web viewer, and GR00T N1.7 (ch
 
 ```bash
 uv pip install -e sim                 # into the backend's environment (torch resolves to the CPU wheel)
-uv run --project sim pytest sim/tests # about 100 tests, 1 to 2 min; the 2 GR00T tests need TACIT_LIVE=1
+uv run --project sim pytest sim/tests # about 140 tests (MCAP and ONNX included), 1 to 2 min; the 2 GR00T tests need TACIT_LIVE=1
 uv run --project sim python -m tacit_sim.export        # rewrite web/public/sim (needs trimesh)
 uv run --project sim python sim/scripts/make_evidence.py  # rewrite .orchestration/evidence/sim
 ```

@@ -1,43 +1,27 @@
-# Handoff: app, qa's content fixes, one run job (DECISIONS 29), the ingest preview (DECISIONS 32)
+# Handoff: app, the card (slices 1-9)
 
-Branch `v2/app` at `f93d5bc`, 5 commits on main `b39e93c`:
+Everything is on main (v2/app = main 6bfe983; nothing unmerged). Release v2.0.0b1 = 96e61246f88c8ebe9dd3d4c5bb2d2843f3c96504
+on c9f4985 (local tag, never pushed); e146d34 (checks backstop) is on main after it.
 
-```
-f93d5bc Document the run job, run_all, the ingest preview and skill content
-24faa89 Preview New skill as the ingest of a recorded file (DECISIONS 32)
-d65eb9f Run a skill's remaining steps as one job (DECISIONS 29)
-cc89ab0 Steer the writer by the title, merge repeats and name objects
-59476dd Render train's DAgger flags in step previews
-```
+| Slice | Where | Evidence (evidence/app/) |
+|---|---|---|
+| 1 packaging and paths | pyproject, hatch_build, config/TACIT_HOME, tacit serve | slice1-packaging.md, release.md |
+| 2 jobs, logs, commands, pipeline | jobs.py, failures.py, commands.py, steps.py; preview; run job (DECISIONS 29); ingest preview (32) | slice2-jobs-pipeline.md, content-run-ingest.md, run-job-cpu.md |
+| 3 tt contract | recipes, status, up, down, vision build; tests/contract/*.json | slice3-up-down.md, vision-build.md, optional-groups.md |
+| 4 setup and assets | assets.lock.json, tacit setup | slice4-setup.md |
+| 5 app verbs | skill, jobs, logs, cancel, run (client of the run job), open, lesson, audit | slice5-verbs.md |
+| 6 people, consent, box | expert, consent, export gate, trainee, /api/box devices and served_by | slice6-box-people.md |
+| 7 degraded mode | circuit breaker in models/base.py | run-and-degraded.md |
+| 8 real box | cli's H6-H17 through tt (up, reuse, keep-models, one-group restart, rollback, down) + status matches reality | slice8-real-box.md, real-stack-check.md |
+| 9 docs | API.md v2, README/OVERVIEW quick start | (docs) |
 
-## What it gives
-- **qa's Done-3 content fixes (cc89ab0):** the user's title is the writer's task goal (placeholders and file names
-  ignored); a run of repetitions is written as one step that says how many and what changes; every step has its own
-  why (a one-call rewrite of shared whys, kept only if distinct, then `merge_repeats` merges consecutive repetitions
-  that still share one: "Insert flower (5×)"); objects are named from the goal and the scene for steps, SOP and
-  robot program, with `skill.object_names` {detector label: name}; a check/inspect goal gets `skill.checks` (what to
-  look for, what passes), used by the SOP's "Check your work". merge_groups no longer splits a written step that
-  covers several actions (practice and audit work on time spans).
-- **DECISIONS 29 (d65eb9f):** `POST /api/skills/{id}/run {preset, from}` → `{job_id, command}`: one `run` job
-  (`cli` = `tt tacit run <skill> --preset P [--from S]`) whose stages are skill, task, dataset, train, eval; each
-  step is its own child job started in process through the step's own route; stages carry the child's `job_id` and
-  `cli`; the run's log carries the children's lines. Failure card names the step and resumes with `--from`; cancel
-  propagates to the running child; 409 busy / not_ready. `tacit run` is now a client (upload a video, start, follow;
-  gains `--from`, `--detach`). The skill step of `/api/skills/{id}/pipeline` carries `run_all {command, argv, run}`
-  with `from` = the first step not done.
-- **DECISIONS 32 (24faa89):** preview key `ingest` (sample path from setup, upload file name, live → null + note).
-- **DECISIONS 28 (59476dd):** train --dagger, --dagger-episodes, --dagger-steps in GRAMMAR; the grammar test
-  xfails them strictly, so it fails (and the PENDING set goes) the moment robot M2's verbs land.
-- **Docs (f93d5bc):** API.md: skill content, the run job and run_all, the ingest preview, tacit run's flags.
+Plus qa's Done-3 content fixes, checked on the real models (content-real.md): titles and whys 100% distinct, objects
+named (stem, vase, candle jar), checks with pass criteria for "Check candle jars".
 
-## Gate evidence (evidence/app/content-run-ingest.md)
-- backend **187 passed**; tests/contract + sim **194 passed, 4 skipped, 3 xfailed**; ruff clean on changed modules.
+Gate: backend 190 passed; contract 78 passed + 3 xfailed (train --dagger* until robot M2); sim 118 + 4 skipped; the
+wheel installs with `uv tool install` from git at the release sha and serves the UI.
 
-## Not done yet
-- The content fixes on the **real models** (vase, jars): the cli card holds all four chips and no other card runs
-  real-model work until your all-clear. I run it then (scratch app on :18711, read-only calls) and add the evidence;
-  if the writer needs prompt tuning after it, that is a small follow-up commit.
-- A real CPU run of the run job with the quick preset (MuJoCo): held while the load average is ~50 on 16 cores
-  during cli's window.
-- Release: after this merges (deploy/release.sh on then-current main).
-- `v2/app-layout27` (593434d) still exists: the permission guard refused `git branch -D`; please delete it or allow it.
+Open, for the lead to choose:
+- Jars step 1 "Insert Jar into Jar" (segmentation: an insert of a cup into a cup); jars steps are handling steps, not
+  checks; vase's instruction does not say what changes per stem.
+- Pushing the v2.0.0b1 tag is the user's.
