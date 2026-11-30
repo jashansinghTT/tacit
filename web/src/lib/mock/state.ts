@@ -1,25 +1,12 @@
 // In-memory state for mock mode. Jobs advance with wall-clock time (jobs2.ts), so polling and sockets agree.
-import type { EvalTrial, Job, LibraryItem, Listing, RobotRun, Skill } from '../api/types'
+import type { EvalTrial, Job, RobotRun, Skill } from '../api/types'
 import { render } from './commands'
-import { seedEarnings, seedListings, seedSkills } from './data'
+import { seedSkills } from './data'
 import { PROCESS_LOG, PROCESS_STAGES } from './fixtures/process-job'
 import { snapshot2, startJob2, type StagePlan } from './jobs2'
 
 export const db = {
   skills: new Map<string, Skill>(seedSkills().map((s) => [s.id, s])),
-  listings: new Map<string, Listing>(seedListings().map((l) => [l.id, l])),
-  library: new Map<string, LibraryItem[]>([
-    [
-      'u_atlas',
-      [
-        {
-          license: { id: 'lic_seed1', listing_id: 'lst_valve', license_type: 'robot_deploy', buyer_id: 'u_atlas', amount: 349, currency: 'USD', created_at: '2026-08-01T10:00:00Z', download: '/api/exchange/licenses/lic_seed1/pack.zip' },
-          listing: seedListings().find((l) => l.id === 'lst_valve')!,
-        },
-      ],
-    ],
-  ]),
-  earnings: seedEarnings(),
   runs: new Map<string, RobotRun[]>([
     ['sk_sort', [
       { id: 'rr_seed3', mode: 'gr00t', success: true, at: '2026-10-19T12:20:00Z' },

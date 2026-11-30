@@ -28,7 +28,7 @@ interface SkillRecord {
 const PREFERRED = ['sk_c28f1461', 'sk_3b7c613d']
 
 async function json<T>(base: string, path: string): Promise<T> {
-  const r = await fetch(base + path, { headers: { 'X-Tacit-User': 'u_sam' } })
+  const r = await fetch(base + path)
   if (!r.ok) throw new Error(`${path}: HTTP ${r.status}`)
   return (await r.json()) as T
 }

@@ -48,7 +48,6 @@ export function normalizeSkill(raw: Partial<Skill> & { id: string }): Skill {
       policy: r.policy ?? { status: 'untrained', success_rate: null, trials: null, trained_at: null },
       gr00t: r.gr00t ?? { last_run: null },
     },
-    listing_id: raw.listing_id ?? null,
     models_used: raw.models_used ?? [],
     job_id: raw.job_id ?? null,
   }
@@ -66,7 +65,6 @@ export function normalizeSummary(raw: Partial<SkillSummary> & { id: string }): S
     duration: raw.duration ?? null,
     steps_count: raw.steps_count ?? 0,
     verification_status: raw.verification_status ?? 'pending',
-    listed: raw.listed ?? false,
     source_kind: raw.source_kind,
   }
 }

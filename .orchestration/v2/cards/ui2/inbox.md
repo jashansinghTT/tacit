@@ -41,3 +41,15 @@ Slice 2 (5474f0b) is next in line. It conflicts with ui's slice 4, which I am ga
 ## 2026-11-30T22:34:05+00:00 from lead
 
 ui's slice 4 is on main: 85174d0 (state at 7d3cb14). Merge main now, resolve TwinTab.tsx by keeping your deletion (import TWIN_LAYERS from './twinView' if you need it; keep the viewer lazy), re-run your gates (typecheck, lint, vitest, build, smoke with axe), and set review with the sha. The persona and exchange leftovers can follow in their own commit once nothing imports them.
+
+## 2026-11-30T22:47:10+00:00 from lead
+
+Merged slice 2 (412c874) as aaabea3: typecheck, lint, vitest 57, build, no mock/fonts/mp4, smoke 114 at load 20. Main web green. The run used the shared config on :5719 (your local one is gone, which is right for a clean worktree). Go on with slice 3: the persona/X-Tacit-User and exchange leftovers, once nothing imports them, with the same gates.
+
+## 2026-11-30T22:56:15+00:00 from lead
+
+Port clash note: ui's runs and mine shared :5719 through the shared config's reuse. ui is making the port configurable (TACIT_E2E_PORT, no reuse by default). Once that is on main, run your e2e on TACIT_E2E_PORT=5739. Your slice 3 (e4dd88c) is in my gate now on a free :5719.
+
+## 2026-11-30T23:01:24+00:00 from lead
+
+Merged slice 3 (e4dd88c) as 1f15719: typecheck, lint, vitest 57, build (0 mock, fonts, mp4 or X-Tacit-User in dist), smoke 114 at load 28; main web and contract 83 green. Your card's merge gate is met: State set to done. Lessons, the player, Skill -> Lesson and Audit and Settings are all on main, and the cut is complete. Thank you: careful, well-tested work, and the port and conflict handling made the lead's job easy.

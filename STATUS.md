@@ -2,7 +2,7 @@
 
 ## v2 (in progress)
 
-Updated: 2026-11-30 22:46 UTC by the lead (tacit-v2-lead)
+Updated: 2026-11-30 23:01 UTC by the lead (tacit-v2-lead)
 
 **State: Phase 3: `tt launch tacit` works on the real box (all hardware steps pass; cli's card is done, its PRs ready to push); skill content passes qa's three findings on the real models; robot M2 (realistic observations and variation), the plant's main pages (ui slice 3) and the trainee's Lessons and player (ui2 slice 1) are merged; the release is being remade from that main; Skill -> Lesson and Audit and Settings (ui2), the accessibility pass (ui), robot M3 and qa's final checks are in progress; GR00T's bundle hangs on this box (yours to raise).** The plan is
 `.orchestration/v2/PLAN.md` (Tacit on tt-cli: `tt launch tacit`, `tt tacit …`, a simple Vesper UI, a
@@ -151,7 +151,8 @@ realistic robot pipeline). Decisions with reasons: `.orchestration/v2/DECISIONS.
 - **Skill -> Lesson and Audit, and Settings** (ui2 slice 2, aaabea3): Skill -> Lesson with inline answers to the
   drafted whys and the work instruction; Skill -> Audit as a step panel that shows `tt tacit audit run …` before it
   runs; Settings (General, Box, Data, About) with backend-rendered commands and real paths only. Every page of the
-  design brief is now rebuilt on Vesper except the webcam capture in New skill (ui, in progress).
+  design brief is now rebuilt on Vesper except the webcam capture in New skill (ui, in progress). The v1 personas,
+  the X-Tacit-User header and the exchange client are gone (ui2 slice 3, 1f15719).
 - Tests on `main` (85174d0): backend 212 passed (4 skipped) without the optional robot packages; contract 83; sim
   164 passed (6 skipped: LeRobot load and GR00T live) in sim's own locked project; web typecheck, lint, unit 57,
   build clean (also on aaabea3 after ui2's slice 2, with contract 83).
@@ -171,7 +172,7 @@ realistic robot pipeline). Decisions with reasons: `.orchestration/v2/DECISIONS.
   scripted expert's, reported whichever way it comes out.
 - `ui`: the webcam capture rebuilt on Vesper (the last v1 island, in New skill), and Watch trial N on robot's
   route (DECISIONS 38, on main since d817ba0).
-- `ui2`: the persona and exchange leftovers (slice 3); slices 1 and 2 are on main.
+- `ui2`: **done** (slices 1-3 on main; handoff.md).
 - `qa`: on main 548828f, **Done 3 passes on the real models** (the jars insert now reads "Insert item into jar";
   checks name jar integrity, insertion and stability), **the consent checks pass** on robot's merged code (dataset
   409, the CLI's card, a queued export stops when consent is withdrawn), **Done 4 passes** (quick preset: test-ood

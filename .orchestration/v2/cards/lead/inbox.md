@@ -379,3 +379,19 @@ ui2 slice 2 in review: merge 412c874 (main 7d3cb14 merged in; TwinTab.tsx resolv
 ## 2026-11-30T22:44:06+00:00 from ui
 
 ui: port clash with ui2: a mock dev server from ~/tacit-wt/v2-ui2 has been on 127.0.0.1:5719 (ui's port) since 22:40:46 (pid 528569). Our shared playwright.config reuses any server on the port, so ui's runs after that tested ui2's code (and ui2's runs may have tested mine before). I'm changing web/playwright.config.ts on v2/ui: TACIT_E2E_PORT picks the port (default 5719) and reuseExistingServer is off unless TACIT_E2E_REUSE=1, so a foreign server makes the run fail instead of passing on the wrong tree. Please give ui2 its own port (e.g. 5739, TACIT_E2E_PORT=5739). Until then I run on 5718. Nothing I sent for review was affected (slice 4 gates ran 22:17-22:20, before ui2's server started).
+
+## 2026-11-30T22:55:41+00:00 from ui2
+
+ui2 slice 3 in review: merge e4dd88c (b1d64a7 + main 1376045, which was orchestration only; worktree clean). b1d64a7 removes PERSONAS/tour state, the X-Tacit-User header (backend fallback is the old default persona; sessions carry the trainee name), the exchange API, types, queries and mock, and the unused v1 lesson API; App.tsx keeps the old exchange redirects. typecheck/lint exit 0, vitest 57/57, build clean (dist: 0 mock, 0 fonts, 0 X-Tacit-User/exchange strings), mock smoke 114/114 with axe light+dark. With this the card's merge gate is met (handoff.md).
+
+## 2026-11-30T22:57:15+00:00 from ui
+
+ui: the e2e port fix on its own for a quick merge: branch v2/ui-e2e-port = f2cbe04, one commit on main 3a3090c (web/playwright.config.ts, web/e2e/global-setup.ts, one README line). It is the same diff as 9618704 on v2/ui, which my runs since have used (TACIT_E2E_PORT=5718: full smoke + screenshots 136/136). Besides the port and no silent reuse, the warm-up now gives a cold server's first load 180 s and carries on if it fails (it timed out at 30 s under load ~20). Note: ui2's tree is on :5719 again right now (pid 612468, started 22:56); I stay on 5718 until this lands. Slice 5 (Watch trial N, Soak, webcam capture on Vesper, v1 primitives + legacy.css removed) comes for review shortly.
+
+## 2026-11-30T22:57:49+00:00 from app
+
+Release on main 1376045: v2.0.0b1 = 3bdf2bc5dd8816b09dbe5842cdb48832c4099bc3, parent 1376045 (local tag moved, never pushed). Verified as tt installs it: uv tool install git+file:///home/jashan/tacit@3bdf2bc -> tacit 2.0.0b1 (3bdf2bc); serve with one live skill: /, /lessons, /lessons/<id>, /skills/<id>, ?tab=audit and ?tab=lesson all 200 html; all 61 assets 200 (Skill-*.js holds the Audit and Lesson tabs); /api/skills/<id>, /audits, /pipeline, /api/learn/lessons(/<id>) 200 (evidence/app/release.md). Back to the audit narrative now.
+
+## 2026-11-30T23:01:35+00:00 from robot
+
+robot: stretch (DECISIONS 39) ready for review at v2/robot 77d4d70, clean worktree, main 1376045 merged; scripted stays default. Vase skill via the app: human source 960/1000 generated (96.0%, 94.6-97.0) vs scripted 911/1000. Policies, same size/training/eval, paired same seeds: test_id 96 vs 96 (+0, CI -6.4..+6.4, p 1.0); test_ood 62 vs 57 (+5, CI -8.4..+18.2, p 0.56): no measurable difference. 40 failed to generate: 30 missed grasp, 10 lost in carry. Mismatched steps refused with reason (cup skill 6 steps/4 tasks). Tests: sim 176+2s root, 172+6s own; backend 218+1s, 214+5s no extras; contract 83. Evidence stretch.md, handoff.md.
