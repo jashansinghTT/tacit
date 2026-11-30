@@ -38,27 +38,19 @@ test('a skill can be renamed and deleted from its menu', async ({ page }) => {
   await expect(page.getByTestId('skill-row-sk_valve')).toHaveCount(0)
 })
 
-test('the Lesson tab keeps the v1 lesson views until ui2 rebuilds them', async ({ page }) => {
+test('the Lesson tab shows what trainees get: video, steps with their whys, work instruction and quiz', async ({ page }) => {
   const id = await openReadySkill(page)
   await page.getByTestId('skill-tab-lesson').click()
   await expect(page).toHaveURL(new RegExp(`/skills/${id}\\?tab=lesson`))
-  await expect(page.getByTestId('skill-player')).toBeVisible()
-  await expect(page.getByTestId('steps-list')).toBeVisible()
-  await expect(page.getByTestId('models-used')).toBeVisible()
-  await page.getByTestId('player-toggle').click()
-
-  await page.getByTestId('tab-twin').click()
-  await expect(page.getByTestId('twin-viewer')).toBeVisible({ timeout: 30_000 })
-
-  await page.getByTestId('tab-sop').click()
-  await expect(page.getByTestId('sop-panel')).toBeVisible()
-  await expect(page.getByTestId('sop-export')).toBeEnabled()
-
-  await page.getByTestId('tab-answer').click()
-  await expect(page.getByTestId('pending-questions')).toBeVisible()
+  await expect(page.getByTestId('skill-video')).toBeVisible()
+  await expect(page.locator('[data-testid^="lesson-step-"]').first()).toBeVisible()
+  await expect(page.getByTestId('lesson-sop')).toBeVisible()
+  await expect(page.getByTestId('lesson-quiz-preview')).toBeVisible()
+  await page.getByTestId('skill-video-view').getByText('3D').click()
+  await expect(page.getByTestId('twin-viewer').or(page.getByText('This skill has no 3D twin.'))).toBeVisible({ timeout: 30_000 })
 })
 
-test('an expert can answer a pending question by typing', async ({ page }) => {
+test('an expert can answer a drafted why by typing', async ({ page }) => {
   if (REAL) {
     // never write into demo data on the real stack: use a test ("QA ") skill
     const id = await writableSkillId(page)
@@ -67,14 +59,14 @@ test('an expert can answer a pending question by typing', async ({ page }) => {
   } else {
     await openReadySkill(page)
     await page.getByTestId('skill-tab-lesson').click()
-    await page.getByTestId('tab-answer').click()
   }
-  const card = page.locator('[data-testid^="question-"]').first()
-  test.skip((await card.count()) === 0, 'no pending questions on this skill')
-  await card.getByRole('button', { name: 'Type instead' }).click()
-  await card.getByLabel('Your answer').fill('Two feels different from three when you roll them.')
-  await card.getByTestId('save-answer').click()
-  await expect(page.getByTestId('toast').first()).toContainText(/Answer saved|Could not/)
+  const open = page.locator('[data-testid^="answer-open-"]').first()
+  test.skip((await open.count()) === 0, 'no drafted whys on this skill')
+  const n = ((await open.getAttribute('data-testid')) ?? '').replace('answer-open-', '')
+  await open.click()
+  await page.getByTestId(`answer-text-${n}`).fill('Two feels different from three when you roll them.')
+  await page.getByTestId(`answer-save-${n}`).click()
+  await expect(page.getByTestId(`lesson-why-${n}`)).toHaveAttribute('data-source', 'expert', { timeout: REAL ? 60_000 : 10_000 })
 })
 
 // Use case 5: a supervisor audits a worker's run against the skill.
@@ -88,11 +80,12 @@ test('a supervisor audits a worker run against the skill', async ({ page }) => {
     await openReadySkill(page)
     await page.getByTestId('skill-tab-audit').click()
   }
-  await page.getByTestId('audit-worker').fill('QA e2e worker')
   await page.getByTestId('audit-file').setInputFiles(new URL('../public/mock/samples/sort.mp4', import.meta.url).pathname)
-  await page.getByTestId('audit-start').click()
-  await expect(page.getByTestId('processing-panel')).toBeVisible()
-  await expect(page.getByTestId('audit-report')).toBeVisible({ timeout: REAL ? 540_000 : 30_000 })
+  await page.getByTestId('step-audit').getByRole('textbox', { name: "Worker's name" }).fill('QA e2e worker')
+  await page.getByTestId('step-audit-run').click()
+  await expect(page.getByTestId('step-audit')).toHaveAttribute('data-status', /queued|running/)
+  await expect(page.getByTestId('step-audit')).toHaveAttribute('data-status', 'done', { timeout: REAL ? 540_000 : 30_000 })
+  await expect(page.getByTestId('audit-report')).toContainText('QA e2e worker')
   await expect(page.getByTestId('audit-narrative')).not.toBeEmpty()
   await expect(page.locator('[data-testid^="audit-step-"]').first()).toBeVisible()
 })

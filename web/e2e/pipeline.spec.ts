@@ -154,7 +154,7 @@ test('old tab links land on the new tabs; consent is edited from the menu', asyn
   await expect(page.getByTestId('skill-tab-pipeline')).toHaveAttribute('aria-selected', 'true')
   await page.goto('/skills/sk_sort?tab=sop')
   await expect(page.getByTestId('skill-tab-lesson')).toHaveAttribute('aria-selected', 'true')
-  await expect(page.getByTestId('sop-panel')).toBeVisible()
+  await expect(page.getByTestId('lesson-sop')).toBeVisible()
   await page.goto('/skills/sk_sort')
   await page.getByTestId('skill-actions').click()
   await page.getByRole('menuitem', { name: 'Edit consent' }).click()
