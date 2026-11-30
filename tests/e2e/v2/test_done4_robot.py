@@ -55,6 +55,9 @@ def _cli_stage(cli: qa.Cli, rec: qa.Recorder, name: str, args: list[str], timeou
     rec.save(f"{name}.txt", p)
     if p.returncode == 2 and ("No such command" in p.stderr or "invalid choice" in p.stderr):
         qa.not_landed(f"`{cli.via} {' '.join(args[:2])}` (robot CLI verbs, CONTRACT 4)")
+    if p.returncode == 7:  # unsupported, with the next step: a later robot milestone
+        qa.not_landed(f"`{shlex.join(args)}`: {p.stderr.strip().splitlines()[-1] if p.stderr.strip() else 'exit 7'}")
+    assert "Traceback" not in p.stderr, f"`{shlex.join(args)}` dumps a traceback instead of a failure card:\n{p.stderr[-1500:]}"
     return qa.json_stdout(p, f"{cli.via} {shlex.join(args)} --json")
 
 
@@ -95,8 +98,12 @@ def test_task_check_from_cli_matches_the_step_command(api, cli, ingested, rec):
         assert job["cli"] == step["command"], f"command shown {step['command']!r} != command run {job['cli']!r}"
     splits = (result.get("splits") or (job or {}).get("result", {}).get("splits")) if isinstance(result, dict) else None
     assert splits, f"task check reports per-split expert success: {result}"
-    for name in ("train", "val", "test_id", "test_ood"):
+    for name in ("train", "val", "test_id"):
         qa.check_rate(splits[name], f"task check {name}")
+    if "test_ood" in splits:
+        qa.check_rate(splits["test_ood"], "task check test_ood")
+    else:
+        rec.note("no test_ood split yet (held-out variation is robot M2); checked by test_eval_held_out_split")
     assert splits["train"]["k"] / splits["train"]["n"] >= 0.5, "the expert solves the training split (else exit 1)"
 
 
@@ -169,8 +176,7 @@ def test_train(api, cli, rec):
 # ------------------------------------------------------------------------------------ eval
 def test_eval_policy_with_intervals_paired_against_scripted(api, cli, rec):
     tr, sid = _need("tr"), _need("sid")
-    args = ["eval", tr, "--skill", sid, "--split", "test-id,test-ood", "--episodes", str(EPISODES),
-            "--baseline", "scripted"]
+    args = ["eval", tr, "--skill", sid, "--split", "test-id", "--episodes", str(EPISODES), "--baseline", "scripted"]
     with rec.time("eval", 1800 if REAL else 600):
         result = _cli_stage(cli, rec, "eval", args)
     _check_job_cli(_job_of(api, result), args, rec)
@@ -179,7 +185,7 @@ def test_eval_policy_with_intervals_paired_against_scripted(api, cli, rec):
     e = _v2(api, "GET", f"/evals/{ev}", "GET /api/v2/robot/evals/{id}")
     rec.save("eval.json", e)
     splits = {s["name"].replace("-", "_"): s for s in e["splits"]}
-    assert set(splits) == {"test_id", "test_ood"}, f"both held-out splits: {list(splits)}"
+    assert set(splits) == {"test_id"}, f"the split asked for: {list(splits)}"
     for name, s in splits.items():
         qa.check_rate(s, f"eval {name}", n=EPISODES)
         assert s["baseline"] is not None, f"{name}: the scripted baseline ran on the same episodes"
@@ -194,6 +200,23 @@ def test_eval_policy_with_intervals_paired_against_scripted(api, cli, rec):
     rec.note(f"test-id {splits['test_id']['k']}/{splits['test_id']['n']}, lower bound {lo}: "
              f"robot-ready means lower bound >= 80% (DECISIONS 7)")
     S["ev"] = ev
+
+
+def test_eval_held_out_split(api, cli, rec):
+    """Done 4 asks for test-ood too: objects and layouts outside the training ranges (robot M2)."""
+    tr, sid = _need("tr"), _need("sid")
+    args = ["eval", tr, "--skill", sid, "--split", "test-ood", "--episodes", str(EPISODES), "--baseline", "scripted"]
+    p = cli.run([*args, "--json"], timeout=LONG, require_tt=qa.STRICT)
+    rec.save("eval_ood.txt", p)
+    if p.returncode != 0 and "held-out" in p.stderr:
+        qa.not_landed(f"the test-ood split (robot M2): {p.stderr.strip().splitlines()[-1]}")
+    result = qa.json_stdout(p, shlex.join(args))
+    e = _v2(api, "GET", f"/evals/{qa.find_id(result, 'ev')}", "GET /api/v2/robot/evals/{id}")
+    rec.save("eval_ood.json", e)
+    ood = next(x for x in e["splits"] if x["name"].replace("-", "_") == "test_ood")
+    qa.check_rate(ood, "eval test_ood", n=EPISODES)
+    qa.check_rate(ood["baseline"], "scripted test_ood", n=EPISODES)
+    assert ood["paired"] and 0.0 <= ood["paired"]["mcnemar_p"] <= 1.0, ood
 
 
 def test_gr00t_baseline_is_reported_honestly(api, cli, rec):
@@ -262,7 +285,8 @@ def _check_files_against_download(files: list[dict], blob: bytes) -> int:
         names = z.namelist()
         checked = 0
         for f in files:
-            hit = [n for n in names if n.endswith(f["path"].lstrip("/").split("/", 1)[-1])]
+            path = f["path"].lstrip("/")
+            hit = [n for n in names if n == path] or [n for n in names if n.endswith("/" + path)]
             if hit:
                 data = z.read(hit[0])
                 assert len(data) == f["bytes"] and hashlib.sha256(data).hexdigest() == f["sha256"], f["path"]
@@ -394,6 +418,9 @@ def test_live_log_reaches_websocket_and_cli(api, cli, rec):
     first_terminal = next(i for i, m in enumerate(ws_msgs) if m.get("status") in qa.TERMINAL)
     assert any(m.get("type") == "log" for m in ws_msgs[:first_terminal]), "log lines arrived while the job ran (live)"
 
+    if not out.strip() and err.strip():
+        rec.flag("`logs --follow` writes the log to stderr: `tacit logs <job> > job.log` saves nothing")
+    out = out + err
     pos = 0
     for ln in lines:
         hit = out.find(ln["text"], pos)

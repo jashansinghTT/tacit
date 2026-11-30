@@ -42,6 +42,12 @@ def test_cli_ingest_makes_a_ready_skill(api, cli, ingested, rec):
         assert s.get("why_source") in ("expert", "inferred"), s.get("why_source")
         assert 0 <= s["t_start"] < s["t_end"], f"step {s.get('index')} has a time range"
     assert len((sk.get("sop_markdown") or "").strip()) > 200, "an SOP was written"
+    # Content, not only shape: a plant cannot use six steps called "Move left hand" with one why repeated.
+    titles = [s["title"].strip().lower() for s in steps]
+    whys = [s["why"].strip().lower() for s in steps]
+    rec.save("content.json", {"titles": titles, "whys": whys, "summary": sk.get("summary")})
+    assert len(set(titles)) >= 0.6 * len(titles), f"steps are distinct actions, not repeats: {titles}"
+    assert len(set(whys)) >= 0.6 * len(whys), f"each step has its own why, not one repeated: {sorted(set(whys))}"
 
     v = sk.get("verification") or {}
     assert v.get("status") in ("verified", "suspect"), f"verification ran: {v}"
@@ -59,6 +65,8 @@ def test_cli_ingest_makes_a_ready_skill(api, cli, ingested, rec):
 def test_ingest_records_expert_and_consent(api, ingested, rec):
     if ingested.proc is None:
         pytest.skip("QA_SKILL_ID reuses a skill; the flags were checked when it was ingested")
+    if ingested.missing_flags:
+        qa.not_landed(f"`skill ingest {' '.join(ingested.missing_flags)}` (CONTRACT 4 grammar)")
     sk = api.get(f"/api/skills/{ingested.skill_id}").json()
     consent = sk.get("consent") or {}
     if "motion_data" not in consent:
@@ -73,13 +81,8 @@ def test_skill_list_and_show_agree(cli, ingested, rec):
     rec.save("skill_list.txt", p)
     rows = qa.json_stdout(p, "skill list --json")
     rows = rows if isinstance(rows, list) else rows.get("skills", [])
-    ids = [r.get("id") for r in rows]
-    if ingested.skill_id not in ids:
-        p2 = cli.run(["skill", "list", "--json", "--all"], timeout=60)
-        rows2 = qa.json_stdout(p2, "skill list --json --all") if p2.returncode == 0 else []
-        rows2 = rows2 if isinstance(rows2, list) else rows2.get("skills", [])
-        ids = [r.get("id") for r in rows2]
-    assert ingested.skill_id in ids, f"the new skill is listed: {ids[:20]}"
+    assert all(not str(r.get("title", "")).startswith("QA ") for r in rows), "test skills stay out of the list"
+    rec.note("'QA …' skills are test skills, hidden from lists by design (v1); the ingested one is checked with show")
     p = cli.run(["skill", "show", ingested.skill_id, "--json"], timeout=60)
     rec.save("skill_show.txt", p)
     shown = qa.json_stdout(p, "skill show --json")

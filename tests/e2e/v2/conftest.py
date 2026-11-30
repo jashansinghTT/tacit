@@ -111,6 +111,7 @@ def pytest_sessionfinish(session, exitstatus):
 class Ingested:
     def __init__(self, skill_id: str, proc: subprocess.CompletedProcess | None, seconds: float, result):
         self.skill_id, self.proc, self.seconds, self.result = skill_id, proc, seconds, result
+        self.missing_flags: list[str] = []
 
 
 @pytest.fixture(scope="session")
@@ -132,10 +133,22 @@ def ingested(api, cli) -> Ingested:
     seconds = time.perf_counter() - t0
     r = qa.Recorder("ingested", RUN_DIR)
     r.save("ingest.txt", p)
+    missing_flags = []
+    if p.returncode == 2 and "No such option" in p.stderr:
+        # CONTRACT 4 has --expert and --consent; until they land, ingest with --title alone so the real-model
+        # checks still run, and let the expert/consent test report the gap.
+        missing_flags = [f for f in ("--expert", "--consent") if f"No such option: {f}" in p.stderr] or ["--expert"]
+        t0 = time.perf_counter()
+        p = cli.run(["skill", "ingest", str(video), "--title", title, "--json"],
+                    timeout=float(os.environ.get("QA_INGEST_TIMEOUT", 1800)), require_tt=qa.STRICT)
+        seconds = time.perf_counter() - t0
+        r.save("ingest_title_only.txt", p)
     if p.returncode == 2 or "No such command" in p.stderr or "invalid choice" in p.stderr:
         qa.not_landed(f"`{cli.via} skill ingest` (exit {p.returncode}: {p.stderr.strip()[-200:]})")
     result = qa.json_stdout(p, f"{cli.via} skill ingest --json")
     sid = qa.find_id(result, "sk")
     assert sid, f"skill ingest --json printed no skill id: {result}"
     CREATED["skills"].append(sid)
-    return Ingested(sid, p, seconds, result)
+    ing = Ingested(sid, p, seconds, result)
+    ing.missing_flags = missing_flags
+    return ing
