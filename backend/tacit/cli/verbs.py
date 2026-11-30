@@ -1,0 +1,310 @@
+"""The app's pipeline verbs (CONTRACT 4): `skill`, `jobs`, `logs`, `cancel`, `audit`, `lesson`, `open`.
+
+HTTP clients of the running app (`client.app_url()`). Progress and failure cards go to stderr; a
+command's result goes to stdout (with `--json`, only the JSON). The robot verbs live in cli/robot.py.
+"""
+from __future__ import annotations
+
+from pathlib import Path
+
+import typer
+
+from . import client
+from .client import call, follow, run_verb, start, tt
+from .common import emit_json
+from .ui import Failure, Ui
+
+VIDEO_TYPES = (".mp4", ".mov", ".webm", ".mkv", ".avi", ".m4v")
+PANEL_SKILLS, PANEL_JOBS = "Skills and lessons", "Jobs"
+
+
+def _size(n: int) -> str:
+    for unit in ("B", "KB", "MB", "GB"):
+        if n < 1024 or unit == "GB":
+            return f"{n:.0f} {unit}" if unit == "B" else f"{n:.1f} {unit}"
+        n /= 1024
+    return f"{n} B"
+
+
+def _video(path: Path) -> Path:
+    if not path.is_file():
+        raise Failure(f"No video at {path}", consequence="Nothing was uploaded.")
+    if path.suffix.lower() not in VIDEO_TYPES:
+        raise Failure(f"{path.name} is not a video Tacit reads", detail=f"Use one of {', '.join(VIDEO_TYPES)}.",
+                      consequence="Nothing was uploaded.")
+    return path
+
+
+def _table(rows: list[list[str]], header: list[str]) -> str:
+    widths = [max(len(str(r[i])) for r in [header, *rows]) for i in range(len(header))]
+    fmt = "  ".join(f"{{:<{w}}}" for w in widths)
+    return "\n".join(fmt.format(*[str(c) for c in r]).rstrip() for r in [header, *rows])
+
+
+def _skill_ready(skill_id: str, ui: Ui) -> dict:
+    sk = call("GET", f"/api/skills/{skill_id}")
+    ver = sk.get("verification") or {}
+    score = f" · {ver['score']:.2f}" if isinstance(ver.get("score"), (int, float)) else ""
+    ui.say(f"Skill {skill_id} is {sk.get('status')}: {client.app_url()}/skills/{skill_id}", "success" if sk.get("status") == "ready" else None)
+    ui.note(f"“{sk.get('title')}” · {len(sk.get('steps') or [])} steps · 3D check {ver.get('status', 'pending')}{score}")
+    if sk.get("status") == "ready":
+        ui.say(f"Next: {tt(f'task init {skill_id}')}")
+    return sk
+
+
+def register(app: typer.Typer) -> None:
+    skill_app = typer.Typer(help="Turn a video of an expert into a skill; list, show and process skills.", no_args_is_help=True)
+    app.add_typer(skill_app, name="skill", rich_help_panel=PANEL_SKILLS)
+
+    @skill_app.command("ingest")
+    def skill_ingest(
+        video: Path = typer.Argument(..., help="The video of the expert doing the task."),
+        title: str = typer.Option(None, "--title", help="The skill's name (kept; without it the writer names the skill)."),
+        detach: bool = typer.Option(False, "--detach", help="Start processing and return; follow it with `logs`."),
+        json_out: bool = typer.Option(False, "--json", help="Print the result as JSON on stdout."),
+    ) -> None:
+        """Upload a video and turn it into a skill: hands, gaze and parts, the steps and the why, a 3D check."""
+        ui = Ui()
+
+        def go():
+            v = _video(video)
+            ui.say(f"Uploading {v.name} ({_size(v.stat().st_size)}) to {client.app_url()}")
+            with v.open("rb") as fh:
+                made = call("POST", "/api/skills", files={"file": (v.name, fh, "video/mp4")},
+                            data={"title": title} if title else {}, timeout=900.0)
+            sid = made["skill_id"]
+            if title:   # a title given here is the skill's name, not a placeholder the writer may replace
+                call("PATCH", f"/api/skills/{sid}", json={"title": title})
+            ui.say(f"Processing {sid}")
+            res, snap = start(f"/api/skills/{sid}/process", ui, detach=detach)
+            out = {"ok": True, "skill_id": sid, "job_id": res["job_id"], "command": res.get("command")}
+            if snap is not None:
+                out["skill"] = _skill_ready(sid, ui)
+                out["job"] = snap
+            if json_out:
+                emit_json(out)
+        run_verb(go, json_out)
+
+    @skill_app.command("list")
+    def skill_list(json_out: bool = typer.Option(False, "--json", help="Print the skills as JSON on stdout.")) -> None:
+        """The skills in this Tacit, newest first."""
+        def go():
+            items = call("GET", "/api/skills")
+            if json_out:
+                emit_json(items)
+                return
+            if not items:
+                typer.echo(f"No skills yet. Make one: {tt('skill ingest <video>')}")
+                return
+            typer.echo(_table([[s["id"], s["status"], s["title"], s.get("steps_count", 0), s.get("verification_status", ""),
+                                s.get("created_at", "")] for s in items], ["SKILL", "STATUS", "TITLE", "STEPS", "3D CHECK", "CREATED"]))
+        run_verb(go, json_out)
+
+    @skill_app.command("show")
+    def skill_show(skill: str, json_out: bool = typer.Option(False, "--json", help="Print the skill as JSON on stdout.")) -> None:
+        """One skill: its steps, why, 3D check and where to open it."""
+        def go():
+            sk = call("GET", f"/api/skills/{skill}")
+            if json_out:
+                emit_json(sk)
+                return
+            ver = sk.get("verification") or {}
+            exp = sk.get("expert")
+            typer.echo(f"{sk['id']}  {sk.get('title')}  ({sk.get('status')})")
+            typer.echo(f"expert     {exp.get('name') if isinstance(exp, dict) else exp or '-'}")
+            typer.echo(f"3D check   {ver.get('status', 'pending')}" + (f" {ver['score']:.2f}" if isinstance(ver.get("score"), (int, float)) else ""))
+            typer.echo(f"open       {client.app_url()}/skills/{sk['id']}")
+            for st in sk.get("steps") or []:
+                typer.echo(f"  {st.get('index', '?'):>2}. {st.get('title', '')}")
+                if st.get("why"):
+                    typer.echo(f"      why: {st['why']}")
+        run_verb(go, json_out)
+
+    @skill_app.command("process")
+    def skill_process(
+        skill: str,
+        detach: bool = typer.Option(False, "--detach", help="Start and return; follow it with `logs`."),
+        json_out: bool = typer.Option(False, "--json", help="Print the result as JSON on stdout."),
+    ) -> None:
+        """Process a skill's video again (every stage)."""
+        ui = Ui()
+
+        def go():
+            res, snap = start(f"/api/skills/{skill}/process", ui, detach=detach)
+            sk = _skill_ready(skill, ui) if snap is not None else None
+            if json_out:
+                emit_json({"ok": True, **res, "job": snap, "skill": sk})
+        run_verb(go, json_out)
+
+    @skill_app.command("verify")
+    def skill_verify(
+        skill: str,
+        detach: bool = typer.Option(False, "--detach", help="Start and return; follow it with `logs`."),
+        json_out: bool = typer.Option(False, "--json", help="Print the result as JSON on stdout."),
+    ) -> None:
+        """Run the 3D check (VGGT-1B on chip 0) on a skill's video alone."""
+        ui = Ui()
+
+        def go():
+            res, snap = start(f"/api/skills/{skill}/verify", ui, detach=detach)
+            if snap is not None:
+                ver = (snap.get("result") or {}).get("verification") or {}
+                ui.say(f"3D check: {ver.get('status')}" + (f" · {ver['score']:.2f}" if isinstance(ver.get("score"), (int, float)) else ""))
+            if json_out:
+                emit_json({"ok": True, **res, "job": snap})
+        run_verb(go, json_out)
+
+    # ------------------------------------------------------------------------------------ jobs
+    @app.command("jobs", rich_help_panel=PANEL_JOBS)
+    def jobs_(
+        kind: str = typer.Option(None, "--kind", help="Only these kinds (comma-separated)."),
+        skill: str = typer.Option(None, "--skill", help="Only this skill's jobs."),
+        status: str = typer.Option(None, "--status", help="Only these statuses (comma-separated)."),
+        limit: int = typer.Option(20, "--limit", help="At most this many."),
+        json_out: bool = typer.Option(False, "--json", help="Print the jobs as JSON on stdout."),
+    ) -> None:
+        """Tacit's jobs, newest first: the same jobs the web UI's step panels show."""
+        def go():
+            params = {k: v for k, v in {"kind": kind, "skill_id": skill, "status": status, "limit": limit}.items() if v is not None}
+            items = call("GET", "/api/jobs", params=params)
+            if json_out:
+                emit_json(items)
+                return
+            if not items:
+                typer.echo("No jobs.")
+                return
+            typer.echo(_table([[j["id"], j["kind"], j["status"], f"{round(100 * (j.get('progress') or 0))}%", j.get("skill_id") or "-",
+                                j.get("cli") or ""] for j in items], ["JOB", "KIND", "STATUS", "DONE", "SKILL", "COMMAND"]))
+        run_verb(go, json_out)
+
+    @app.command("logs", rich_help_panel=PANEL_JOBS)
+    def logs_(
+        job: str,
+        follow_: bool = typer.Option(False, "--follow", "-f", help="Keep printing until the job ends."),
+        after: int = typer.Option(0, "--after", help="Only lines after this line number."),
+        json_out: bool = typer.Option(False, "--json", help="Print the lines as JSON on stdout."),
+    ) -> None:
+        """A job's log (its stages, progress and what the models said)."""
+        ui = Ui()
+
+        def go():
+            if follow_ and not json_out:
+                snap = follow(job, ui)
+                ui.say(f"Job {job} {snap['status']}.", "success")
+                return
+            page = call("GET", f"/api/jobs/{job}/log", params={"after": after, "limit": 5000})
+            if json_out:
+                emit_json(page)
+                return
+            for line in page["lines"]:
+                client.print_line(ui, line)
+        run_verb(go, json_out)
+
+    @app.command("cancel", rich_help_panel=PANEL_JOBS)
+    def cancel_(job: str, json_out: bool = typer.Option(False, "--json", help="Print the job as JSON on stdout.")) -> None:
+        """Stop a running job (it ends as cancelled; work in progress is dropped)."""
+        ui = Ui()
+
+        def go():
+            snap = call("POST", f"/api/jobs/{job}/cancel")
+            if json_out:
+                emit_json(snap)
+            ui.say(f"Job {job} is {snap['status']}" + (f" ({snap['cli']})" if snap.get("cli") else ""))
+        run_verb(go, json_out)
+
+    # ----------------------------------------------------------------------------------- audit
+    audit_app = typer.Typer(help="Compare a worker's recorded run with the expert's skill.", no_args_is_help=True)
+    app.add_typer(audit_app, name="audit", rich_help_panel=PANEL_SKILLS)
+
+    @audit_app.command("run")
+    def audit_run(
+        skill: str,
+        video: Path = typer.Argument(..., help="The worker's recorded run."),
+        worker: str = typer.Option(None, "--worker", help="The worker's name."),
+        detach: bool = typer.Option(False, "--detach", help="Start and return; follow it with `logs`."),
+        json_out: bool = typer.Option(False, "--json", help="Print the result as JSON on stdout."),
+    ) -> None:
+        """Check a worker's run against the skill: missing and out-of-order steps, where they looked."""
+        ui = Ui()
+
+        def go():
+            v = _video(video)
+            ui.say(f"Uploading {v.name} ({_size(v.stat().st_size)})")
+            with v.open("rb") as fh:
+                res, snap = start(f"/api/skills/{skill}/audit", ui, detach=detach, files={"file": (v.name, fh, "video/mp4")},
+                                  data={"worker": worker} if worker else {}, timeout=900.0)
+            report = call("GET", f"/api/skills/{skill}/audits/{res['audit_id']}") if snap is not None else None
+            if report:
+                summ = report.get("summary") or {}
+                ui.say(f"Audit {res['audit_id']}: {summ.get('done', '?')} of {summ.get('steps_total', '?')} steps done, "
+                       f"{summ.get('out_of_order', 0)} out of order, {summ.get('missing', 0)} missing")
+            if json_out:
+                emit_json({"ok": True, **res, "job": snap, "report": report})
+        run_verb(go, json_out)
+
+    @audit_app.command("show")
+    def audit_show(skill: str, audit: str = typer.Argument(None, help="One audit (default: list them)."),
+                   json_out: bool = typer.Option(False, "--json", help="Print as JSON on stdout.")) -> None:
+        """The audits of a skill, or one audit's report."""
+        def go():
+            data = call("GET", f"/api/skills/{skill}/audits" + (f"/{audit}" if audit else ""))
+            if json_out:
+                emit_json(data)
+                return
+            if audit:
+                for st in data.get("steps") or []:
+                    typer.echo(f"  {st.get('index'):>2}. {st.get('status', ''):<12} {st.get('title', '')}")
+                return
+            typer.echo(_table([[a["id"], a.get("worker", ""), a.get("created_at", ""), (a.get("summary") or {}).get("score", "")]
+                               for a in data], ["AUDIT", "WORKER", "CREATED", "SCORE"]) if data else "No audits yet.")
+        run_verb(go, json_out)
+
+    # ---------------------------------------------------------------------------------- lesson
+    lesson_app = typer.Typer(help="Lessons made from skills: list them, show one (in another language).", no_args_is_help=True)
+    app.add_typer(lesson_app, name="lesson", rich_help_panel=PANEL_SKILLS)
+
+    @lesson_app.command("list")
+    def lesson_list(json_out: bool = typer.Option(False, "--json", help="Print as JSON on stdout.")) -> None:
+        """The lessons (every ready skill is one)."""
+        def go():
+            items = call("GET", "/api/learn/lessons")
+            if json_out:
+                emit_json(items)
+                return
+            typer.echo(_table([[x["skill_id"], x.get("title", ""), x.get("steps_count", 0)] for x in items],
+                              ["SKILL", "LESSON", "STEPS"]) if items else "No lessons yet: a ready skill is a lesson.")
+        run_verb(go, json_out)
+
+    @lesson_app.command("show")
+    def lesson_show(skill: str, lang: str = typer.Option("en", "--lang", help="Language (en, es, fr, de, zh, ja, ko, pt, hi)."),
+                    json_out: bool = typer.Option(False, "--json", help="Print as JSON on stdout.")) -> None:
+        """A lesson's steps and quiz, translated by gpt-oss-20b when --lang is not en."""
+        def go():
+            ls = call("GET", f"/api/learn/lessons/{skill}", params={"lang": lang}, timeout=300.0)
+            if json_out:
+                emit_json(ls)
+                return
+            typer.echo(f"{ls.get('title')}  ({ls.get('lang')})")
+            for st in ls.get("steps") or []:
+                typer.echo(f"  {st.get('index'):>2}. {st.get('title', '')}: {st.get('instruction', '')}")
+            if ls.get("quiz"):
+                typer.echo(f"quiz: {len(ls['quiz'])} questions")
+        run_verb(go, json_out)
+
+    # ------------------------------------------------------------------------------------ open
+    @app.command("open", rich_help_panel="The app and its models")
+    def open_(browser: bool = typer.Option(False, "--browser", help="Also try to open a browser on this machine.")) -> None:
+        """Print the web app's address (and open it with --browser)."""
+        def go():
+            url = client.app_url()
+            h = call("GET", "/api/health")
+            typer.echo(url)
+            if h.get("home"):
+                Ui().note(f"Tacit {h.get('version')} · home {h['home']}")
+            if url.startswith(("http://127.0.0.1", "http://localhost")):
+                port = url.rsplit(":", 1)[1]
+                Ui().note(f"From another machine: ssh -L {port}:127.0.0.1:{port} <this box>, then open {url}")
+            if browser:
+                import webbrowser
+                webbrowser.open(url)
+        run_verb(go)

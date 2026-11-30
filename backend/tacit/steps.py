@@ -12,12 +12,10 @@ from __future__ import annotations
 
 import importlib
 import importlib.util
-import json
 import logging
 from pathlib import Path
 
 from . import commands, jobs, recipes
-from .config import MODELS_DIR, SAMPLES
 from .storage import load_skill
 
 log = logging.getLogger("tacit.steps")
@@ -46,23 +44,24 @@ def step(key: str, title: str, description: str, cli: dict | None, *, runs_on: s
 
 
 # ------------------------------------------------------------------------------------------- box
-def setup_state() -> dict:
-    """What `tacit setup` has fetched: the two MediaPipe models and the sample videos in samples.json.
-    Done means the models and every required sample are present; optional samples may be skipped."""
-    models = [p.exists() for p in (MODELS_DIR / "hand_landmarker.task", MODELS_DIR / "pose_landmarker_full.task")]
+def setup_state(data: Path | None = None, lock: dict | None = None) -> dict:
+    """What `tacit setup` has fetched, against assets.lock.json: the two MediaPipe models and the cut sample
+    videos. Done means the models and every required sample are present; optional samples may be skipped."""
+    from . import assets, config
+    data = data or config.DATA
+    models = [(data / "models" / n).exists() for n in ("hand_landmarker.task", "pose_landmarker_full.task")]
     try:
-        listed = json.loads((SAMPLES / "samples.json").read_text())
-    except (OSError, ValueError):
-        listed = []
-    have = [it for it in listed if (SAMPLES / Path(it.get("video", "")).name).is_file()]
-    required = [it for it in listed if not it.get("optional")]
-    skipped = [it for it in listed if it.get("optional") and it not in have]
-    done = all(models) and bool(listed) and all(it in have for it in required)
+        samples = [a for a in (lock or assets.lock())["assets"] if a["kind"] == "sample"]
+    except (OSError, ValueError, KeyError):
+        samples = []
+    have = [a for a in samples if (data / a["cut"]["video"]).is_file()]
+    skipped = [a for a in samples if a.get("optional") and a not in have]
+    done = all(models) and all(a in have for a in samples if not a.get("optional"))
     parts = ["MediaPipe models present" if all(models) else f"MediaPipe models missing ({models.count(False)} of 2)"]
-    if not listed:
+    if not have:
         parts.append("sample videos not fetched")
     else:
-        parts.append(f"{len(have)} of {len(listed)} sample videos" + (f" ({len(skipped)} optional skipped)" if skipped else ""))
+        parts.append(f"{len(have)} of {len(samples)} sample videos" + (f" ({len(skipped)} optional skipped)" if skipped else ""))
     return {"done": done, "summary": " · ".join(parts)}
 
 

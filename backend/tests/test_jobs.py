@@ -571,21 +571,21 @@ async def test_cancelling_a_transcode_stops_ffmpeg_and_leaves_no_part_file(tmp_p
     assert out.stdout.strip() == ""
 
 
-def test_the_setup_step_is_done_only_with_the_models_and_the_required_samples(monkeypatch, tmp_path):
+def test_the_setup_step_is_done_only_with_the_models_and_the_required_samples(tmp_path):
     from tacit import steps
-    models, samples = tmp_path / "models", tmp_path / "samples"
-    models.mkdir()
-    samples.mkdir()
-    monkeypatch.setattr(steps, "MODELS_DIR", models)
-    monkeypatch.setattr(steps, "SAMPLES", samples)
-    assert steps.setup_state() == {"done": False, "summary": "MediaPipe models missing (2 of 2) · sample videos not fetched"}
+    lock = {"assets": [{"id": n, "kind": "sample", "cut": {"video": f"samples/{n}.mp4"}, **({"optional": True} if n == "fake" else {})}
+                       for n in ("vase", "jars", "fake")]}
+
+    def state():
+        return steps.setup_state(tmp_path, lock)
+
+    assert state() == {"done": False, "summary": "MediaPipe models missing (2 of 2) · sample videos not fetched"}
+    (tmp_path / "models").mkdir()
     for n in ("hand_landmarker.task", "pose_landmarker_full.task"):
-        (models / n).write_bytes(b"x")
-    assert steps.setup_state() == {"done": False, "summary": "MediaPipe models present · sample videos not fetched"}
-    (samples / "samples.json").write_text(json.dumps([{"id": "smp_vase", "video": "/media/samples/vase.mp4"},
-                                                      {"id": "smp_jars", "video": "/media/samples/jars.mp4"},
-                                                      {"id": "smp_fake", "video": "/media/samples/fake.mp4", "optional": True}]))
-    (samples / "vase.mp4").write_bytes(b"x")
-    assert steps.setup_state() == {"done": False, "summary": "MediaPipe models present · 1 of 3 sample videos (1 optional skipped)"}
-    (samples / "jars.mp4").write_bytes(b"x")
-    assert steps.setup_state() == {"done": True, "summary": "MediaPipe models present · 2 of 3 sample videos (1 optional skipped)"}
+        (tmp_path / "models" / n).write_bytes(b"x")
+    assert state() == {"done": False, "summary": "MediaPipe models present · sample videos not fetched"}
+    (tmp_path / "samples").mkdir()
+    (tmp_path / "samples" / "vase.mp4").write_bytes(b"x")
+    assert state() == {"done": False, "summary": "MediaPipe models present · 1 of 3 sample videos (1 optional skipped)"}
+    (tmp_path / "samples" / "jars.mp4").write_bytes(b"x")
+    assert state() == {"done": True, "summary": "MediaPipe models present · 2 of 3 sample videos (1 optional skipped)"}

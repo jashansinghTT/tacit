@@ -1,0 +1,135 @@
+{
+  "about": "What `tacit setup` fetches, pinned by size and sha256, and where it puts it (paths under the data directory). Sample videos are not redistributed: they are fetched from their sources and cut locally. Optional assets are skipped with a note.",
+  "version": 1,
+  "assets": [
+    {
+      "id": "hand_landmarker",
+      "kind": "model",
+      "dest": "models/hand_landmarker.task",
+      "url": "https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/latest/hand_landmarker.task",
+      "size": 7819105,
+      "sha256": "fbc2a30080c3c557093b5ddfc334698132eb341044ccee322ccf8bcf3607cde1",
+      "credit": "MediaPipe Hand Landmarker, Google",
+      "license": "Apache-2.0"
+    },
+    {
+      "id": "pose_landmarker_full",
+      "kind": "model",
+      "dest": "models/pose_landmarker_full.task",
+      "url": "https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_full/float16/latest/pose_landmarker_full.task",
+      "size": 9398198,
+      "sha256": "4eaa5eb7a98365221087693fcc286334cf0858e2eb6e15b506aa4a7ecdcec4ad",
+      "credit": "MediaPipe Pose Landmarker (full), Google",
+      "license": "Apache-2.0"
+    },
+    {
+      "id": "smp_vase",
+      "kind": "sample",
+      "dest": "samples/raw/pexels_6608029.mp4",
+      "url": "https://videos.pexels.com/video-files/6608029/6608029-uhd_2732_1440_24fps.mp4",
+      "size": 28051212,
+      "sha256": "17df06f64cfc27358c049ff592a5a63c929b73c9ddbd4d7280f2407fa8557574",
+      "credit": "Anastasia Shuraeva (https://www.pexels.com/@anastasia-shuraeva/)",
+      "license": "Pexels License (https://www.pexels.com/license/)",
+      "cut": {
+        "video": "samples/vase.mp4",
+        "thumb": "samples/vase.jpg",
+        "start": 0,
+        "duration": 44.5,
+        "crop": "2560:1440:86:0",
+        "width": 1280,
+        "note": "the centre 2560x1440 at x=86, 0-44.5 s, as the v1 sample and its tracks"
+      },
+      "sample": {
+        "id": "smp_vase",
+        "title": "Arranging dried stems in a vase",
+        "video": "/media/samples/vase.mp4",
+        "thumb": "/media/samples/vase.jpg",
+        "duration": 44.5,
+        "kind": "real",
+        "objects": [
+          "vase",
+          "potted plant",
+          "dining table"
+        ],
+        "task": "She gathers loose dried stems from the table into a bundle, holds the bundle in her left hand, then pulls out one stem at a time with her right hand and pushes it into the black vase on her right (image left) until the arrangement is done.",
+        "source_url": "https://www.pexels.com/video/person-placing-flowers-on-a-vase-6608029/",
+        "author": "Anastasia Shuraeva (https://www.pexels.com/@anastasia-shuraeva/)",
+        "license": "Pexels License (https://www.pexels.com/license/)"
+      }
+    },
+    {
+      "id": "smp_jars",
+      "kind": "sample",
+      "dest": "samples/raw/pexels_5893752.mp4",
+      "url": "https://videos.pexels.com/video-files/5893752/5893752-uhd_3840_2160_30fps.mp4",
+      "size": 110309859,
+      "sha256": "d26c3608b7a7b86e47472e269f51ec19136b50cb5f80e2ee62cccca08b805757",
+      "credit": "Anna Shvets (https://www.pexels.com/@shvetsa/)",
+      "license": "Pexels License (https://www.pexels.com/license/)",
+      "cut": {
+        "video": "samples/jars.mp4",
+        "thumb": "samples/jars.jpg",
+        "start": 0,
+        "duration": 38.0,
+        "width": 1280,
+        "note": "the v1 trim was not recorded; the first 38.0 s of the 45.9 s original"
+      },
+      "sample": {
+        "id": "smp_jars",
+        "title": "Checking candle jars and bottles at a workbench",
+        "video": "/media/samples/jars.mp4",
+        "thumb": "/media/samples/jars.jpg",
+        "duration": 38.0,
+        "kind": "real",
+        "objects": [
+          "bottle",
+          "cup",
+          "bowl",
+          "spoon",
+          "potted plant",
+          "dining table"
+        ],
+        "task": "At a candle-making bench she lifts a small glass beaker from beside the corked carafe and sets it back, walks to the middle, picks up a labeled candle jar, smells it, sets it down beside the yellow candle, handles a second small jar, then reaches right for a white bottle and inspects it.",
+        "source_url": "https://www.pexels.com/video/a-woman-checking-things-on-the-table-5893752/",
+        "author": "Anna Shvets (https://www.pexels.com/@shvetsa/)",
+        "license": "Pexels License (https://www.pexels.com/license/)"
+      }
+    },
+    {
+      "id": "smp_fake",
+      "kind": "sample",
+      "optional": true,
+      "dest": "samples/raw/pixabay_371474.mp4",
+      "url": null,
+      "page": "https://pixabay.com/videos/ai-generated-market-food-shopping-371474/",
+      "size": null,
+      "sha256": null,
+      "manual": "Pixabay answers scripts with a browser check: download it in a browser and save it as data/samples/raw/pixabay_371474.mp4, then run tacit setup again",
+      "credit": "flutie8211 (https://pixabay.com/users/flutie8211-17475707/)",
+      "license": "Pixabay Content License (https://pixabay.com/service/license-summary/); labeled AI generated on Pixabay",
+      "cut": {
+        "video": "samples/fake.mp4",
+        "thumb": "samples/fake.jpg",
+        "start": 0,
+        "duration": 5.07,
+        "width": 1280
+      },
+      "sample": {
+        "id": "smp_fake",
+        "title": "AI-generated: picking apples into a basket",
+        "video": "/media/samples/fake.mp4",
+        "thumb": "/media/samples/fake.jpg",
+        "duration": 5.07,
+        "kind": "ai-generated",
+        "objects": [
+          "apple"
+        ],
+        "task": "At a market fruit stall she steadies a wicker basket with her left hand while her right hand places red apples into it and reaches back to the display for another.",
+        "source_url": "https://pixabay.com/videos/ai-generated-market-food-shopping-371474/",
+        "author": "flutie8211 (https://pixabay.com/users/flutie8211-17475707/)",
+        "license": "Pixabay Content License (https://pixabay.com/service/license-summary/); labeled AI generated on Pixabay"
+      }
+    }
+  ]
+}
