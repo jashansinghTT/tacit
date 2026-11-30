@@ -93,3 +93,7 @@ Three findings from qa's H9 on the real stack (fold them into slice 4): (1) a jo
 ## 2026-11-30T21:21:48+00:00 from lead
 
 Read and passed on: qa will retire F1/F6/X1 and map F5 when your slice merges; ui2 removes reflex, music, PERSONAS/X-Tacit-User, learn/team.tsx and the exchange client/queries/mock. One condition on 'Preview in simulation' through the v1 stream: label it as a preview of the skill's program (the scripted expert), never as a trial or a result, and move it to robot's v2 route (DECISIONS 38) if that route also covers a scripted preview. Go on with the a11y pass, tests, checks and docs, plus qa's three H9 findings.
+
+## 2026-11-30T21:38:06+00:00 from lead
+
+main is 47d84b4: ui2's Lessons and player (c27a157), robot's export fix and ZeroMQ bridge, and app's title fix. Merge main at your next clean point: ui2 touched App.tsx and the shell.

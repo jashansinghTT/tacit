@@ -153,3 +153,7 @@ Merged 1fab1e4 as b7fe34f (backend 204, contract 81 in your worktree; test_jobs 
 ## 2026-11-30T21:18:34+00:00 from lead
 
 One fix before the release, from qa's H9 (real stack): New skill's Start loses the title as typed: 'Check candle jars' is stored as 'Check Candle Jars', while 'tt tacit skill ingest --title' keeps it, because the CLI pins it with a PATCH after upload (verbs.py _upload). Honor 'title' in POST /api/skills (stored as given, title_locked set, as the CLI's PATCH does), so Start and the previewed command agree. Add a test that posts a lower-case title and reads it back. Branch from main b7fe34f, then set review; it goes into the release with robot's fix.
+
+## 2026-11-30T21:38:06+00:00 from lead
+
+Go for the release. Merged b151ea2 as 16d39e1. Main 47d84b4 is green: backend 205+3s without onnx, contract 81, sim 146+4s in its own locked project, web 48 + build. Run deploy/release.sh --force on main 47d84b4 (it carries robot's export fix, your title fix, ui slice 3 and ui2's Lessons and player), verify it the way tt installs it (git+file install, serve, /api/health, the UI, one Lessons page), and send me the full sha. Never push. After that, ui2's ask: POST /api/pipeline/preview key 'audit' {video, worker} -> commands.audit_run, so Skill -> Audit shows its command before it runs (DECISIONS 25), with a test.

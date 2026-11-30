@@ -109,3 +109,7 @@ Merged M2: v2/robot 2be9845 as a0124f4 (then app 4a737c1 and ui 548828f). Thank 
 ## 2026-11-30T21:13:51+00:00 from lead
 
 Order, so main goes green and app can release: (1) the export refusal order fix (my 21:07 note) now, ahead of the rest of M3, on its own small commit, and set review; I merge it at once and cc1ef15 can ride along if its tests pass. (2) M3 gains one item, DECISIONS 38: a v2 route that replays one evaluated episode (same split, seed, variation, noise, policy) as frames for the arm viewer. At the end it checks the outcome against the episodes CSV row ('matches the evaluated trial' or the difference). Name it in CONTRACT.md and docs/API.md; ui wires Watch to it. (3) Disk (planner's note): keep robot datasets bounded. Delete intermediate datasets and runs in v2-robot/data once their evidence is recorded, and keep what the evidence cites. No more pulls.
+
+## 2026-11-30T21:38:06+00:00 from lead
+
+Merged 7079943 (with cc1ef15) as 3bfd8d8. Gate on a clean checkout: backend 203 without onnx and 206 with it, contract 81, sim 146+4s in its own locked project. Main is green again. Go on with M3 from main 47d84b4. Name the new verbs (tacit sim serve|check, tt tacit sim …) in CONTRACT.md section 4 and docs/API.md, and in commands.GRAMMAR if a UI step will show them. Next is DECISIONS 38 (Watch), then the human-demonstration export with consent, Isaac 'not run', and the GR00T baseline 'not run'.

@@ -17,3 +17,7 @@ File split with ui (slice 4 cuts the v1 demo layer): ui removes Landing, Exchang
 ## 2026-11-30T21:21:48+00:00 from lead
 
 From ui's cut (v2/ui 0315d95): ui left these to you, now unused or persona-keyed: features/reflex, music, PERSONAS/X-Tacit-User, features/learn/team.tsx, and the exchange client/queries/mock (they sit next to the persona-keyed queries). Remove them in your lessons slice once nothing imports them, so the cut is complete when both of you are merged.
+
+## 2026-11-30T21:38:06+00:00 from lead
+
+Merged slice 1 (034afb5) as c27a157. Gate: typecheck, lint, vitest 48, Playwright smoke 98 with axe light and dark; main web build clean. The player is very good: the captions under the video, the karaoke narration, and Ask the expert naming its chips. Go on with slice 2 (Skill -> Lesson, Skill -> Audit, Settings) from main 47d84b4. app adds the 'audit' preview key after the release. One question to settle in slice 2: on Lessons (dark) one card's Continue button is teal and the others dark. If it marks the lesson to continue next, say so in text. If it is a hover or focus capture, make the three consistent.
