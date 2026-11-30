@@ -250,32 +250,96 @@ def test_gr00t_baseline_is_reported_honestly(api, cli, rec):
 
 
 # ------------------------------------------------------------------------------------ consent and export
+GATE_COMMIT = "144c439"   # robot's consent gate (DECISIONS 30); on main once robot's next merge lands
+
+
+def _gate_merged() -> bool:
+    """Whether the code under test (this checkout, main merged in) has robot's consent gate. QA_CONSENT_GATE=1
+    says so for an app built from another branch."""
+    import subprocess
+    if os.environ.get("QA_CONSENT_GATE") == "1":
+        return True
+    return subprocess.run(["git", "-C", str(qa.REPO), "merge-base", "--is-ancestor", GATE_COMMIT, "HEAD"],
+                          capture_output=True).returncode == 0
+
+
+def _set_consent(api, sid: str, motion: bool, video: bool | None = None) -> None:
+    change = {"motion_data": motion, "by": "QA"}
+    if video is not None:
+        change["video"] = video
+    api.patch(f"/api/skills/{sid}", json={"consent": change}).raise_for_status()
+
+
+def _refused(api, body: dict, what: str, rec: qa.Recorder, name: str) -> None:
+    r = api.post("/api/v2/robot/exports", json=body)
+    qa.need(r, "POST /api/v2/robot/exports")
+    rec.save(f"{name}.json", {"request": body, "status": r.status_code, "body": r.json()})
+    if r.status_code == 501:
+        rec.note(f"{what}: unsupported yet ({r.json()['error']['message']}), so not gated yet")
+        return
+    if r.status_code < 300 and not _gate_merged():
+        qa.not_landed(f"the consent gate on exports (DECISIONS 30): {what} exported without consent; "
+                      f"robot built it in {GATE_COMMIT}, waiting on robot's next merge")
+    assert r.status_code == 409 and r.json()["error"]["code"] == "consent_required", f"{what}: {r.status_code} {r.text}"
+
+
 def test_export_refuses_without_consent(api, cli, rec):
-    """A person's motion leaves the box only with consent (CONTRACT 2b, `people.require_consent`): exporting the
-    skill (or human demonstrations) with consent.motion_data false is refused with 409 consent_required, from
-    the API and the CLI. A scripted sim dataset holds no one's motion, so exporting it is not gated (QA's reading
-    of people.py, sent to the lead for DECISIONS)."""
-    sid = _need("sid")
-    sk = api.get(f"/api/skills/{sid}").json()
-    before = sk.get("consent") or {}
+    """DECISIONS 30 / CONTRACT 2b: every export of a skill's data (the skill, its datasets of any source, its
+    policies) needs consent.motion_data, from the API and the CLI; video needs consent.video too. Work that
+    stays on the box (task check, training, evaluation) needs none."""
+    sid, ds = _need("sid"), _need("ds")
+    tr = S.get("tr")
+    before = api.get(f"/api/skills/{sid}").json().get("consent") or {}
     if "motion_data" not in before:
         qa.not_landed("skill consent {motion_data, video, by, at} (CONTRACT 2b)")
-    assert api.patch(f"/api/skills/{sid}", json={"consent": {"motion_data": False, "by": "QA"}}).status_code == 200
+    _set_consent(api, sid, motion=False)
     try:
         assert api.get(f"/api/skills/{sid}").json()["consent"]["motion_data"] is False, "the PATCH took"
-        r = api.post("/api/v2/robot/exports", json={"source": sid, "format": "lerobot"})
-        qa.need(r, "POST /api/v2/robot/exports")
-        rec.save("refused.json", {"status": r.status_code, "body": r.json()})
-        if r.status_code == 501:
-            qa.not_landed(f"exporting a skill's motion (robot M2/M3): {r.json()['error']['message']}; "
-                          "the consent gate has nothing to guard until then")
-        assert r.status_code == 409 and r.json()["error"]["code"] == "consent_required", r.text
-        p = cli.run(["export", sid, "--format", "lerobot"], timeout=120)
+        _refused(api, {"source": ds, "format": "lerobot"}, "a scripted dataset", rec, "dataset")
+        if tr:
+            _refused(api, {"source": tr, "format": "onnx"}, "a trained policy", rec, "policy")
+        _refused(api, {"source": sid, "format": "lerobot"}, "the skill", rec, "skill")
+        p = cli.run(["export", ds, "--format", "lerobot"], timeout=120)
         rec.save("refused_cli.txt", p)
         assert p.returncode == 1, f"the CLI refuses too (exit {p.returncode})"
-        assert "consent" in (p.stdout + p.stderr).lower(), "and says it is about consent"
+        assert "consent" in (p.stdout + p.stderr).lower() and "Traceback" not in p.stderr, "and says why, as a card"
+        # staying on the box needs no consent
+        r = api.post(f"/api/v2/robot/{sid}/task/check", json={"episodes": 4})
+        assert r.status_code < 300, f"a task check needs no consent: {r.status_code} {r.text}"
+        qa.wait_job(api, r.json()["job_id"], 300)
+        # video needs its own consent, on top of motion data
+        _set_consent(api, sid, motion=True, video=False)
+        _refused(api, {"source": ds, "format": "lerobot", "include_video": True}, "a dataset with video", rec, "video")
     finally:
-        api.patch(f"/api/skills/{sid}", json={"consent": {"motion_data": bool(before.get("motion_data")), "by": "QA"}}).raise_for_status()
+        _set_consent(api, sid, motion=bool(before.get("motion_data")), video=bool(before.get("video")))
+
+
+def test_consent_withdrawn_while_queued_stops_the_export(api, rec):
+    """The gate is checked again when the export job starts (DECISIONS 30): an export queued behind another
+    robot job, whose consent is withdrawn before it starts, fails with consent_required and exports nothing."""
+    sid, ds = _need("sid"), _need("ds")
+    if not _gate_merged():
+        qa.not_landed(f"the job-start consent re-check (DECISIONS 30), waiting on robot's next merge ({GATE_COMMIT})")
+    before = api.get(f"/api/skills/{sid}").json()["consent"]
+    blocker = qa.ok_json(api.post(f"/api/v2/robot/datasets/{ds}/train", json={"steps": 500000, "seeds": 1}),
+                         "POST /api/v2/robot/datasets/{id}/train")["job_id"]
+    try:
+        body = qa.ok_json(api.post("/api/v2/robot/exports", json={"source": ds, "format": "npz"}), "POST /exports")
+        snap = api.get(f"/api/jobs/{body['job_id']}").json()
+        assert snap["status"] == "queued", f"the export waits behind the training job: {snap['status']}"
+        _set_consent(api, sid, motion=False)
+        api.post(f"/api/jobs/{blocker}/cancel")
+        job = qa.wait_job(api, body["job_id"], 300)
+        rec.save("export_job.json", job)
+        assert job["status"] == "failed", f"the export did not run after consent was withdrawn: {job['status']}"
+        qa.check_error_card(job["error"])
+        assert "consent" in (job["error"]["cause"] + job["error"]["detail"]).lower(), job["error"]
+        e = api.get(f"/api/v2/robot/exports/{body['export_id']}").json()
+        assert not e.get("files"), f"nothing was exported: {e.get('files')}"
+    finally:
+        if api.get(f"/api/jobs/{blocker}").json()["status"] not in qa.TERMINAL:
+            api.post(f"/api/jobs/{blocker}/cancel")
+        _set_consent(api, sid, motion=bool(before.get("motion_data")), video=bool(before.get("video")))
 
 
 def _download(api, export_id: str) -> bytes:
