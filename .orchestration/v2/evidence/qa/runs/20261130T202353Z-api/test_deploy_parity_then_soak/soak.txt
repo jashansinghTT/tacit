@@ -1,0 +1,16 @@
+$ /home/jashan/.local/share/tacit-v2/bin/tt tacit deploy tr_384d54fa --soak 1m --json
+exit 1
+--- stdout
+
+--- stderr
+▸ Start the policy server and check it (ONNX Runtime@cpu): tr_384d54fa on port 21031
+Stopping the deployment of tr_384d54fa first
+RuntimeError: port 21031 is in use by something Tacit did not start; free it or pass another port
+✗ port 21031 is in use by something Tacit did not start; free it or pass another port
+port 21031 is in use by something Tacit did not start; free it or pass another port
+  log line 3: RuntimeError: port 21031 is in use by something Tacit did not start; free it or pass another port
+  The job stopped at “Start the policy server and check it”.
+→ tt tacit deploy tr_384d54fa
+→ tt tacit logs job_f5e02543
+→ Full log: /home/jashan/.cache/tacit-qa/home-18714/data/jobs/job_f5e02543.jsonl
+

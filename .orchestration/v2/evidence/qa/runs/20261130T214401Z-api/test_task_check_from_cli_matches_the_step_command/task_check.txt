@@ -1,0 +1,56 @@
+$ /home/jashan/.local/share/tacit-v2/bin/tt tacit task check sk_1ed1facd --json
+exit 0
+--- stdout
+{
+  "task_hash": "ba010ff431c9",
+  "splits": {
+    "train": {
+      "k": 20,
+      "n": 20,
+      "rate": 1.0,
+      "ci": [
+        0.838875,
+        1.0
+      ]
+    },
+    "val": {
+      "k": 20,
+      "n": 20,
+      "rate": 1.0,
+      "ci": [
+        0.838875,
+        1.0
+      ]
+    },
+    "test_id": {
+      "k": 20,
+      "n": 20,
+      "rate": 1.0,
+      "ci": [
+        0.838875,
+        1.0
+      ]
+    },
+    "test_ood": {
+      "k": 19,
+      "n": 20,
+      "rate": 0.95,
+      "ci": [
+        0.763869,
+        0.991119
+      ]
+    }
+  },
+  "ok": true,
+  "reason": null,
+  "seconds": 5.52
+}
+
+--- stderr
+▸ Scripted expert per split (MuJoCo@cpu): scripted expert, 20 episodes per split
+  1/80 episodes
+  47/80 episodes
+  80/80 episodes
+✓ Scripted expert per split 5.5s: train 20/20, val 20/20, test_id 20/20, test_ood 19/20
+Done
+

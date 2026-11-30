@@ -1,0 +1,293 @@
+{
+  "id": "tr_0b62a218",
+  "skill_id": "sk_2a442d96",
+  "status": "done",
+  "created_at": "2026-11-30T22:40:48.548Z",
+  "dataset_id": "ds_718a74b0",
+  "policy": "bc-mlp-noisy",
+  "config": {
+    "policy": "bc-mlp-noisy",
+    "steps": 20000,
+    "batch": 512,
+    "lr": 0.001,
+    "weight_decay": 0.0001,
+    "warmup": 500,
+    "clip": 1.0,
+    "ema": 0.999,
+    "val_frac": 0.1,
+    "val_every": 1000,
+    "sim_val_every": 5000,
+    "sim_val_episodes": 50,
+    "sim_val_workers": 2,
+    "seeds": [
+      0,
+      1,
+      2
+    ],
+    "threads": 2,
+    "log_every": 100,
+    "hidden": 512,
+    "layers": 3,
+    "device": "cpu",
+    "init": null,
+    "dagger": 0,
+    "dagger_episodes": 200,
+    "dagger_steps": 5000,
+    "extra": {}
+  },
+  "device": "cpu",
+  "seeds": [
+    0,
+    1,
+    2
+  ],
+  "preset": "realistic",
+  "updated_at": "2026-11-30T22:51:24.841Z",
+  "job_id": "job_412bf192",
+  "started_at": "2026-11-30T22:40:48.558Z",
+  "best": {
+    "seed": 0,
+    "step": 10000,
+    "sim_val": {
+      "k": 50,
+      "n": 50,
+      "rate": 1.0,
+      "ci": [
+        0.928652,
+        1.0
+      ]
+    },
+    "val_loss": 0.035221,
+    "path": "/home/jashan/.cache/tacit-qa/home-18714/data/skills/sk_2a442d96/robot/runs/tr_0b62a218/best.pt"
+  },
+  "seeds_summary": [
+    {
+      "seed": 0,
+      "best_step": 10000,
+      "best_sim_val": {
+        "k": 50,
+        "n": 50,
+        "rate": 1.0,
+        "ci": [
+          0.928652,
+          1.0
+        ]
+      },
+      "best_val_loss": 0.035221,
+      "final_loss": 0.033606,
+      "final_val_loss": 0.035882,
+      "checkpoints": [
+        {
+          "step": 5000,
+          "sim_val": {
+            "k": 50,
+            "n": 50,
+            "rate": 1.0,
+            "ci": [
+              0.928652,
+              1.0
+            ]
+          },
+          "val_loss": 0.036067
+        },
+        {
+          "step": 10000,
+          "sim_val": {
+            "k": 50,
+            "n": 50,
+            "rate": 1.0,
+            "ci": [
+              0.928652,
+              1.0
+            ]
+          },
+          "val_loss": 0.035221
+        },
+        {
+          "step": 15000,
+          "sim_val": {
+            "k": 48,
+            "n": 50,
+            "rate": 0.96,
+            "ci": [
+              0.865399,
+              0.988961
+            ]
+          },
+          "val_loss": 0.035419
+        },
+        {
+          "step": 20000,
+          "sim_val": {
+            "k": 49,
+            "n": 50,
+            "rate": 0.98,
+            "ci": [
+              0.895046,
+              0.996461
+            ]
+          },
+          "val_loss": 0.035882
+        }
+      ]
+    },
+    {
+      "seed": 1,
+      "best_step": 10000,
+      "best_sim_val": {
+        "k": 50,
+        "n": 50,
+        "rate": 1.0,
+        "ci": [
+          0.928652,
+          1.0
+        ]
+      },
+      "best_val_loss": 0.035266,
+      "final_loss": 0.033103,
+      "final_val_loss": 0.035724,
+      "checkpoints": [
+        {
+          "step": 5000,
+          "sim_val": {
+            "k": 50,
+            "n": 50,
+            "rate": 1.0,
+            "ci": [
+              0.928652,
+              1.0
+            ]
+          },
+          "val_loss": 0.036123
+        },
+        {
+          "step": 10000,
+          "sim_val": {
+            "k": 50,
+            "n": 50,
+            "rate": 1.0,
+            "ci": [
+              0.928652,
+              1.0
+            ]
+          },
+          "val_loss": 0.035266
+        },
+        {
+          "step": 15000,
+          "sim_val": {
+            "k": 50,
+            "n": 50,
+            "rate": 1.0,
+            "ci": [
+              0.928652,
+              1.0
+            ]
+          },
+          "val_loss": 0.03532
+        },
+        {
+          "step": 20000,
+          "sim_val": {
+            "k": 49,
+            "n": 50,
+            "rate": 0.98,
+            "ci": [
+              0.895046,
+              0.996461
+            ]
+          },
+          "val_loss": 0.035724
+        }
+      ]
+    },
+    {
+      "seed": 2,
+      "best_step": 10000,
+      "best_sim_val": {
+        "k": 50,
+        "n": 50,
+        "rate": 1.0,
+        "ci": [
+          0.928652,
+          1.0
+        ]
+      },
+      "best_val_loss": 0.035237,
+      "final_loss": 0.032693,
+      "final_val_loss": 0.035939,
+      "checkpoints": [
+        {
+          "step": 5000,
+          "sim_val": {
+            "k": 50,
+            "n": 50,
+            "rate": 1.0,
+            "ci": [
+              0.928652,
+              1.0
+            ]
+          },
+          "val_loss": 0.036062
+        },
+        {
+          "step": 10000,
+          "sim_val": {
+            "k": 50,
+            "n": 50,
+            "rate": 1.0,
+            "ci": [
+              0.928652,
+              1.0
+            ]
+          },
+          "val_loss": 0.035237
+        },
+        {
+          "step": 15000,
+          "sim_val": {
+            "k": 49,
+            "n": 50,
+            "rate": 0.98,
+            "ci": [
+              0.895046,
+              0.996461
+            ]
+          },
+          "val_loss": 0.035464
+        },
+        {
+          "step": 20000,
+          "sim_val": {
+            "k": 49,
+            "n": 50,
+            "rate": 0.98,
+            "ci": [
+              0.895046,
+              0.996461
+            ]
+          },
+          "val_loss": 0.035939
+        }
+      ]
+    }
+  ],
+  "data": {
+    "train_episodes": 761,
+    "val_episodes": 85,
+    "train_frames": 472762
+  },
+  "dagger": null,
+  "params": 567346,
+  "files": [
+    "best.pt",
+    "config.json",
+    "manifest.json",
+    "metrics.csv",
+    "model_card.md"
+  ],
+  "seconds": 636.3,
+  "task_hash": "f5a9be3ddaec",
+  "observation": "noisy_state",
+  "finished_at": "2026-11-30T22:51:24.841Z"
+}

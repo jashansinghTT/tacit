@@ -1,0 +1,27 @@
+{
+  "id": "dp_9e2525d0",
+  "run_id": "tr_ce872a18",
+  "skill_id": "sk_62608870",
+  "target": "cpu",
+  "url": "http://127.0.0.1:21031",
+  "port": 21031,
+  "healthy": true,
+  "running": true,
+  "parity": {
+    "samples": 8,
+    "max_abs_err": 2.384185791015625e-07,
+    "tolerance": 0.0001,
+    "ok": true,
+    "sha256": "051f778dbe9737fd483b5fd989abfaa456c314d40d6cb110cbd7dd180805236b",
+    "backend": "onnxruntime"
+  },
+  "latency_ms": {
+    "p50": 0.488,
+    "p99": 1.692
+  },
+  "ready_s": 1.65,
+  "started_at": "2026-11-30T20:38:01.444Z",
+  "stopped_at": null,
+  "log": "/home/jashan/.cache/tacit-qa/home-18714/data/robot/logs/dp_9e2525d0.log",
+  "soak": null
+}

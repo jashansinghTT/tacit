@@ -1,0 +1,13 @@
+$ /home/jashan/.local/share/tacit-v2/bin/tt tacit jobs
+exit 1
+--- stdout
+
+--- stderr
+╭─ ✗ Tacit is not running at http://127.0.0.1:9 ────────────╮
+│                                                           │
+│  Nothing was sent.                                        │
+│  → Start it: tt launch tacit                              │
+│  → Or point at it: TACIT_URL=http://host:port tt tacit …  │
+│                                                           │
+╰───────────────────────────────────────────────────────────╯
+

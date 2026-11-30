@@ -1,0 +1,104 @@
+$ /home/jashan/.local/share/tacit-v2/bin/tt tacit deploy tr_ce872a18 --soak 1m --json
+exit 0
+--- stdout
+{
+  "id": "dp_9ecab632",
+  "run_id": "tr_ce872a18",
+  "skill_id": "sk_62608870",
+  "target": "cpu",
+  "url": "http://127.0.0.1:21031",
+  "port": 21031,
+  "healthy": true,
+  "running": true,
+  "parity": {
+    "samples": 8,
+    "max_abs_err": 2.384185791015625e-07,
+    "tolerance": 0.0001,
+    "ok": true,
+    "sha256": "051f778dbe9737fd483b5fd989abfaa456c314d40d6cb110cbd7dd180805236b",
+    "backend": "onnxruntime"
+  },
+  "latency_ms": {
+    "p50": 0.832,
+    "p99": 14.66
+  },
+  "ready_s": 1.04,
+  "started_at": "2026-11-30T20:38:04.007Z",
+  "stopped_at": null,
+  "log": "/home/jashan/.cache/tacit-qa/home-18714/data/robot/logs/dp_9ecab632.log",
+  "soak": {
+    "url": "http://127.0.0.1:21031",
+    "seconds": 60.4,
+    "episodes": 92,
+    "success": {
+      "k": 92,
+      "n": 92,
+      "rate": 1.0,
+      "ci": [
+        0.959919,
+        1.0
+      ]
+    },
+    "parity": {
+      "samples": 8,
+      "max_abs_err": 2.384185791015625e-07,
+      "tolerance": 0.0001,
+      "ok": true,
+      "sha256": "051f778dbe9737fd483b5fd989abfaa456c314d40d6cb110cbd7dd180805236b",
+      "backend": "onnxruntime"
+    },
+    "queries": 50416,
+    "timeouts": 0,
+    "errors": 0,
+    "late": 1,
+    "latency_ms": {
+      "p50": 0.495,
+      "p99": 1.848,
+      "max": 41.319
+    },
+    "fallbacks": 0,
+    "holds": 0,
+    "lost": 0,
+    "failed_seeds": []
+  }
+}
+
+--- stderr
+▸ Start the policy server and check it (ONNX Runtime@cpu): tr_ce872a18 on port 21031
+Started the policy server (pid 3739957) on http://127.0.0.1:21031; exporting ONNX and loading
+Ready in 1.04 s; checking parity
+Parity: max error 2.4e-07 over 8 observations (tolerance 1e-04) on onnxruntime
+Latency over 96 queries: p50 0.83 ms, p99 14.66 ms
+✓ Start the policy server and check it 1.5s: parity 2.4e-07, p50 0.83 ms
+Done
+▸ Closed-loop soak against the server (MuJoCo@cpu, ONNX Runtime@cpu): 1 min against http://127.0.0.1:21031
+  1 episodes, 0 errors, 0 timeouts, p99 2.3 ms
+  4 episodes, 0 errors, 0 timeouts, p99 2.5 ms
+  8 episodes, 0 errors, 0 timeouts, p99 2.0 ms
+  12 episodes, 0 errors, 0 timeouts, p99 1.8 ms
+  16 episodes, 0 errors, 0 timeouts, p99 1.6 ms
+  20 episodes, 0 errors, 0 timeouts, p99 1.5 ms
+  24 episodes, 0 errors, 0 timeouts, p99 1.4 ms
+  28 episodes, 0 errors, 0 timeouts, p99 1.4 ms
+  32 episodes, 0 errors, 0 timeouts, p99 1.3 ms
+  36 episodes, 0 errors, 0 timeouts, p99 1.3 ms
+  40 episodes, 0 errors, 0 timeouts, p99 1.3 ms
+  44 episodes, 0 errors, 0 timeouts, p99 1.3 ms
+  48 episodes, 0 errors, 0 timeouts, p99 1.2 ms
+  51 episodes, 0 errors, 0 timeouts, p99 1.5 ms
+  54 episodes, 0 errors, 0 timeouts, p99 1.6 ms
+  57 episodes, 0 errors, 0 timeouts, p99 1.6 ms
+  60 episodes, 0 errors, 0 timeouts, p99 1.6 ms
+  63 episodes, 0 errors, 0 timeouts, p99 1.7 ms
+  66 episodes, 0 errors, 0 timeouts, p99 1.8 ms
+  69 episodes, 0 errors, 0 timeouts, p99 1.8 ms
+  72 episodes, 0 errors, 0 timeouts, p99 1.9 ms
+  75 episodes, 0 errors, 0 timeouts, p99 1.9 ms
+  79 episodes, 0 errors, 0 timeouts, p99 1.9 ms
+  83 episodes, 0 errors, 0 timeouts, p99 1.9 ms
+  87 episodes, 0 errors, 0 timeouts, p99 1.9 ms
+  91 episodes, 0 errors, 0 timeouts, p99 1.8 ms
+  92 episodes, 0 errors, 0 timeouts, p99 1.8 ms
+✓ Closed-loop soak against the server 60.4s: 92 episodes, 0 errors, 0 timeouts
+Done
+

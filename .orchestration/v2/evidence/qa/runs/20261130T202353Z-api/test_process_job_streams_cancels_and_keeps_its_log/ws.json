@@ -1,0 +1,536 @@
+[
+  {
+    "id": "job_07584f0e",
+    "kind": "process",
+    "skill_id": "sk_1b5620ee",
+    "status": "running",
+    "progress": 0.0,
+    "stage": "decode",
+    "stages": [
+      {
+        "name": "decode",
+        "label": "Decode the video",
+        "status": "running",
+        "cli": null,
+        "detail": "transcode for the browser, sample at 10 fps"
+      },
+      {
+        "name": "perceive",
+        "label": "Hands, gaze and parts",
+        "status": "pending",
+        "cli": null
+      },
+      {
+        "name": "steps",
+        "label": "Find the steps",
+        "status": "pending",
+        "cli": null
+      },
+      {
+        "name": "write",
+        "label": "Write steps, why and SOP",
+        "status": "pending",
+        "cli": null
+      },
+      {
+        "name": "verify",
+        "label": "3D check",
+        "status": "pending",
+        "cli": "tt tacit skill verify sk_1b5620ee"
+      },
+      {
+        "name": "twin",
+        "label": "3D twin",
+        "status": "pending",
+        "cli": null
+      },
+      {
+        "name": "narrate",
+        "label": "Narration",
+        "status": "pending",
+        "cli": null
+      },
+      {
+        "name": "ready",
+        "label": "Ready",
+        "status": "pending",
+        "cli": null
+      }
+    ],
+    "error": null,
+    "result": {},
+    "cli": "tt tacit skill process sk_1b5620ee",
+    "argv": [
+      "tt",
+      "tacit",
+      "skill",
+      "process",
+      "sk_1b5620ee"
+    ],
+    "log_tail": [
+      {
+        "n": 1,
+        "t": 1796070734.324,
+        "level": "info",
+        "text": "▸ Decode the video: transcode for the browser, sample at 10 fps"
+      }
+    ],
+    "created_at": "2026-11-30T20:32:14Z",
+    "started_at": "2026-11-30T20:32:14Z",
+    "finished_at": null
+  },
+  {
+    "type": "log",
+    "n": 2,
+    "t": 1796070735.641,
+    "level": "info",
+    "text": "✓ Decode the video 1.3s: 1280x720, 38.2 s"
+  },
+  {
+    "type": "step",
+    "key": "decode",
+    "state": "done",
+    "label": "Decode the video",
+    "detail": "1280x720, 38.2 s"
+  },
+  {
+    "id": "job_07584f0e",
+    "kind": "process",
+    "skill_id": "sk_1b5620ee",
+    "status": "running",
+    "progress": 0.125,
+    "stage": "decode",
+    "stages": [
+      {
+        "name": "decode",
+        "label": "Decode the video",
+        "status": "done",
+        "cli": null,
+        "detail": "1280x720, 38.2 s",
+        "progress": 1.0,
+        "ms": 1317
+      },
+      {
+        "name": "perceive",
+        "label": "Hands, gaze and parts",
+        "status": "running",
+        "cli": null,
+        "models": [
+          "MediaPipe@cpu",
+          "HaMeR@0",
+          "Gaze-LLE@0",
+          "RF-DETR@0"
+        ]
+      },
+      {
+        "name": "steps",
+        "label": "Find the steps",
+        "status": "pending",
+        "cli": null
+      },
+      {
+        "name": "write",
+        "label": "Write steps, why and SOP",
+        "status": "pending",
+        "cli": null
+      },
+      {
+        "name": "verify",
+        "label": "3D check",
+        "status": "pending",
+        "cli": "tt tacit skill verify sk_1b5620ee"
+      },
+      {
+        "name": "twin",
+        "label": "3D twin",
+        "status": "pending",
+        "cli": null
+      },
+      {
+        "name": "narrate",
+        "label": "Narration",
+        "status": "pending",
+        "cli": null
+      },
+      {
+        "name": "ready",
+        "label": "Ready",
+        "status": "pending",
+        "cli": null
+      }
+    ],
+    "error": null,
+    "result": {},
+    "cli": "tt tacit skill process sk_1b5620ee",
+    "argv": [
+      "tt",
+      "tacit",
+      "skill",
+      "process",
+      "sk_1b5620ee"
+    ],
+    "log_tail": [
+      {
+        "n": 1,
+        "t": 1796070734.324,
+        "level": "info",
+        "text": "▸ Decode the video: transcode for the browser, sample at 10 fps"
+      },
+      {
+        "n": 2,
+        "t": 1796070735.641,
+        "level": "info",
+        "text": "✓ Decode the video 1.3s: 1280x720, 38.2 s"
+      }
+    ],
+    "created_at": "2026-11-30T20:32:14Z",
+    "started_at": "2026-11-30T20:32:14Z",
+    "finished_at": null
+  },
+  {
+    "type": "log",
+    "n": 3,
+    "t": 1796070735.643,
+    "level": "info",
+    "text": "▸ Hands, gaze and parts (MediaPipe@cpu, HaMeR@0, Gaze-LLE@0, RF-DETR@0)"
+  },
+  {
+    "type": "step",
+    "key": "perceive",
+    "state": "start",
+    "label": "Hands, gaze and parts",
+    "detail": ""
+  },
+  {
+    "id": "job_07584f0e",
+    "kind": "process",
+    "skill_id": "sk_1b5620ee",
+    "status": "running",
+    "progress": 0.125,
+    "stage": "perceive",
+    "stages": [
+      {
+        "name": "decode",
+        "label": "Decode the video",
+        "status": "done",
+        "cli": null,
+        "detail": "1280x720, 38.2 s",
+        "progress": 1.0,
+        "ms": 1317
+      },
+      {
+        "name": "perceive",
+        "label": "Hands, gaze and parts",
+        "status": "running",
+        "cli": null,
+        "models": [
+          "MediaPipe@cpu",
+          "HaMeR@0",
+          "Gaze-LLE@0",
+          "RF-DETR@0"
+        ]
+      },
+      {
+        "name": "steps",
+        "label": "Find the steps",
+        "status": "pending",
+        "cli": null
+      },
+      {
+        "name": "write",
+        "label": "Write steps, why and SOP",
+        "status": "pending",
+        "cli": null
+      },
+      {
+        "name": "verify",
+        "label": "3D check",
+        "status": "pending",
+        "cli": "tt tacit skill verify sk_1b5620ee"
+      },
+      {
+        "name": "twin",
+        "label": "3D twin",
+        "status": "pending",
+        "cli": null
+      },
+      {
+        "name": "narrate",
+        "label": "Narration",
+        "status": "pending",
+        "cli": null
+      },
+      {
+        "name": "ready",
+        "label": "Ready",
+        "status": "pending",
+        "cli": null
+      }
+    ],
+    "error": null,
+    "result": {},
+    "cli": "tt tacit skill process sk_1b5620ee",
+    "argv": [
+      "tt",
+      "tacit",
+      "skill",
+      "process",
+      "sk_1b5620ee"
+    ],
+    "log_tail": [
+      {
+        "n": 1,
+        "t": 1796070734.324,
+        "level": "info",
+        "text": "▸ Decode the video: transcode for the browser, sample at 10 fps"
+      },
+      {
+        "n": 2,
+        "t": 1796070735.641,
+        "level": "info",
+        "text": "✓ Decode the video 1.3s: 1280x720, 38.2 s"
+      },
+      {
+        "n": 3,
+        "t": 1796070735.643,
+        "level": "info",
+        "text": "▸ Hands, gaze and parts (MediaPipe@cpu, HaMeR@0, Gaze-LLE@0, RF-DETR@0)"
+      }
+    ],
+    "created_at": "2026-11-30T20:32:14Z",
+    "started_at": "2026-11-30T20:32:14Z",
+    "finished_at": null
+  },
+  {
+    "type": "log",
+    "n": 4,
+    "t": 1796070735.869,
+    "level": "warn",
+    "text": "Cancelling…"
+  },
+  {
+    "id": "job_07584f0e",
+    "kind": "process",
+    "skill_id": "sk_1b5620ee",
+    "status": "cancelling",
+    "progress": 0.125,
+    "stage": "perceive",
+    "stages": [
+      {
+        "name": "decode",
+        "label": "Decode the video",
+        "status": "done",
+        "cli": null,
+        "detail": "1280x720, 38.2 s",
+        "progress": 1.0,
+        "ms": 1317
+      },
+      {
+        "name": "perceive",
+        "label": "Hands, gaze and parts",
+        "status": "running",
+        "cli": null,
+        "models": [
+          "MediaPipe@cpu",
+          "HaMeR@0",
+          "Gaze-LLE@0",
+          "RF-DETR@0"
+        ]
+      },
+      {
+        "name": "steps",
+        "label": "Find the steps",
+        "status": "pending",
+        "cli": null
+      },
+      {
+        "name": "write",
+        "label": "Write steps, why and SOP",
+        "status": "pending",
+        "cli": null
+      },
+      {
+        "name": "verify",
+        "label": "3D check",
+        "status": "pending",
+        "cli": "tt tacit skill verify sk_1b5620ee"
+      },
+      {
+        "name": "twin",
+        "label": "3D twin",
+        "status": "pending",
+        "cli": null
+      },
+      {
+        "name": "narrate",
+        "label": "Narration",
+        "status": "pending",
+        "cli": null
+      },
+      {
+        "name": "ready",
+        "label": "Ready",
+        "status": "pending",
+        "cli": null
+      }
+    ],
+    "error": null,
+    "result": {},
+    "cli": "tt tacit skill process sk_1b5620ee",
+    "argv": [
+      "tt",
+      "tacit",
+      "skill",
+      "process",
+      "sk_1b5620ee"
+    ],
+    "log_tail": [
+      {
+        "n": 1,
+        "t": 1796070734.324,
+        "level": "info",
+        "text": "▸ Decode the video: transcode for the browser, sample at 10 fps"
+      },
+      {
+        "n": 2,
+        "t": 1796070735.641,
+        "level": "info",
+        "text": "✓ Decode the video 1.3s: 1280x720, 38.2 s"
+      },
+      {
+        "n": 3,
+        "t": 1796070735.643,
+        "level": "info",
+        "text": "▸ Hands, gaze and parts (MediaPipe@cpu, HaMeR@0, Gaze-LLE@0, RF-DETR@0)"
+      },
+      {
+        "n": 4,
+        "t": 1796070735.869,
+        "level": "warn",
+        "text": "Cancelling…"
+      }
+    ],
+    "created_at": "2026-11-30T20:32:14Z",
+    "started_at": "2026-11-30T20:32:14Z",
+    "finished_at": null
+  },
+  {
+    "type": "log",
+    "n": 5,
+    "t": 1796070735.995,
+    "level": "warn",
+    "text": "Cancelled"
+  },
+  {
+    "id": "job_07584f0e",
+    "kind": "process",
+    "skill_id": "sk_1b5620ee",
+    "status": "cancelled",
+    "progress": 0.125,
+    "stage": "perceive",
+    "stages": [
+      {
+        "name": "decode",
+        "label": "Decode the video",
+        "status": "done",
+        "cli": null,
+        "detail": "1280x720, 38.2 s",
+        "progress": 1.0,
+        "ms": 1317
+      },
+      {
+        "name": "perceive",
+        "label": "Hands, gaze and parts",
+        "status": "cancelled",
+        "cli": null,
+        "models": [
+          "MediaPipe@cpu",
+          "HaMeR@0",
+          "Gaze-LLE@0",
+          "RF-DETR@0"
+        ]
+      },
+      {
+        "name": "steps",
+        "label": "Find the steps",
+        "status": "pending",
+        "cli": null
+      },
+      {
+        "name": "write",
+        "label": "Write steps, why and SOP",
+        "status": "pending",
+        "cli": null
+      },
+      {
+        "name": "verify",
+        "label": "3D check",
+        "status": "pending",
+        "cli": "tt tacit skill verify sk_1b5620ee"
+      },
+      {
+        "name": "twin",
+        "label": "3D twin",
+        "status": "pending",
+        "cli": null
+      },
+      {
+        "name": "narrate",
+        "label": "Narration",
+        "status": "pending",
+        "cli": null
+      },
+      {
+        "name": "ready",
+        "label": "Ready",
+        "status": "pending",
+        "cli": null
+      }
+    ],
+    "error": null,
+    "result": {},
+    "cli": "tt tacit skill process sk_1b5620ee",
+    "argv": [
+      "tt",
+      "tacit",
+      "skill",
+      "process",
+      "sk_1b5620ee"
+    ],
+    "log_tail": [
+      {
+        "n": 1,
+        "t": 1796070734.324,
+        "level": "info",
+        "text": "▸ Decode the video: transcode for the browser, sample at 10 fps"
+      },
+      {
+        "n": 2,
+        "t": 1796070735.641,
+        "level": "info",
+        "text": "✓ Decode the video 1.3s: 1280x720, 38.2 s"
+      },
+      {
+        "n": 3,
+        "t": 1796070735.643,
+        "level": "info",
+        "text": "▸ Hands, gaze and parts (MediaPipe@cpu, HaMeR@0, Gaze-LLE@0, RF-DETR@0)"
+      },
+      {
+        "n": 4,
+        "t": 1796070735.869,
+        "level": "warn",
+        "text": "Cancelling…"
+      },
+      {
+        "n": 5,
+        "t": 1796070735.995,
+        "level": "warn",
+        "text": "Cancelled"
+      }
+    ],
+    "created_at": "2026-11-30T20:32:14Z",
+    "started_at": "2026-11-30T20:32:14Z",
+    "finished_at": "2026-11-30T20:32:15Z"
+  }
+]

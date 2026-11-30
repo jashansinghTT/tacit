@@ -1,0 +1,38 @@
+{
+  "hamer": {
+    "status": 200,
+    "ms": 10
+  },
+  "gaze": {
+    "status": 200,
+    "ms": 8
+  },
+  "rfdetr": {
+    "status": 200,
+    "ms": 9
+  },
+  "vggt": {
+    "status": 200,
+    "ms": 9
+  },
+  "whisper": {
+    "status": 200,
+    "ms": 7
+  },
+  "s2pro": {
+    "status": 200,
+    "ms": 7
+  },
+  "music3": {
+    "status": 200,
+    "ms": 9
+  },
+  "llm": {
+    "status": 200,
+    "ms": 8
+  },
+  "gr00t": {
+    "status": null,
+    "error": "[Errno 111] Connection refused"
+  }
+}

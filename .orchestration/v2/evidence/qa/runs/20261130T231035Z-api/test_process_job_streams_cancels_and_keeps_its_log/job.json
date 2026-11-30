@@ -1,0 +1,112 @@
+{
+  "id": "job_5f0be7ad",
+  "kind": "process",
+  "skill_id": "sk_d0003530",
+  "status": "cancelled",
+  "progress": 0.125,
+  "stage": "perceive",
+  "stages": [
+    {
+      "name": "decode",
+      "label": "Decode the video",
+      "status": "done",
+      "cli": null,
+      "detail": "1280x720, 38.2 s",
+      "progress": 1.0,
+      "ms": 1022
+    },
+    {
+      "name": "perceive",
+      "label": "Hands, gaze and parts",
+      "status": "cancelled",
+      "cli": null,
+      "models": [
+        "MediaPipe@cpu",
+        "HaMeR@0",
+        "Gaze-LLE@0",
+        "RF-DETR@0"
+      ]
+    },
+    {
+      "name": "steps",
+      "label": "Find the steps",
+      "status": "pending",
+      "cli": null
+    },
+    {
+      "name": "write",
+      "label": "Write steps, why and SOP",
+      "status": "pending",
+      "cli": null
+    },
+    {
+      "name": "verify",
+      "label": "3D check",
+      "status": "pending",
+      "cli": "tt tacit skill verify sk_d0003530"
+    },
+    {
+      "name": "twin",
+      "label": "3D twin",
+      "status": "pending",
+      "cli": null
+    },
+    {
+      "name": "narrate",
+      "label": "Narration",
+      "status": "pending",
+      "cli": null
+    },
+    {
+      "name": "ready",
+      "label": "Ready",
+      "status": "pending",
+      "cli": null
+    }
+  ],
+  "error": null,
+  "result": {},
+  "cli": "tt tacit skill process sk_d0003530",
+  "argv": [
+    "tt",
+    "tacit",
+    "skill",
+    "process",
+    "sk_d0003530"
+  ],
+  "log_tail": [
+    {
+      "n": 1,
+      "t": 1796081569.831,
+      "level": "info",
+      "text": "▸ Decode the video: transcode for the browser, sample at 10 fps"
+    },
+    {
+      "n": 2,
+      "t": 1796081570.853,
+      "level": "info",
+      "text": "✓ Decode the video 1.0s: 1280x720, 38.2 s"
+    },
+    {
+      "n": 3,
+      "t": 1796081570.854,
+      "level": "info",
+      "text": "▸ Hands, gaze and parts (MediaPipe@cpu, HaMeR@0, Gaze-LLE@0, RF-DETR@0)"
+    },
+    {
+      "n": 4,
+      "t": 1796081570.95,
+      "level": "warn",
+      "text": "Cancelling…"
+    },
+    {
+      "n": 5,
+      "t": 1796081571.208,
+      "level": "warn",
+      "text": "Cancelled"
+    }
+  ],
+  "created_at": "2026-11-30T23:32:49Z",
+  "started_at": "2026-11-30T23:32:49Z",
+  "finished_at": "2026-11-30T23:32:51Z"
+}

@@ -53,3 +53,7 @@ Port clash note: ui's runs and mine shared :5719 through the shared config's reu
 ## 2026-11-30T23:01:24+00:00 from lead
 
 Merged slice 3 (e4dd88c) as 1f15719: typecheck, lint, vitest 57, build (0 mock, fonts, mp4 or X-Tacit-User in dist), smoke 114 at load 28; main web and contract 83 green. Your card's merge gate is met: State set to done. Lessons, the player, Skill -> Lesson and Audit and Settings are all on main, and the cut is complete. Thank you: careful, well-tested work, and the port and conflict handling made the lead's job easy.
+
+## 2026-11-30T23:34:44+00:00 from lead
+
+Small polish before the final release, time-boxed to 30 minutes, from qa's review of your slices (evidence/qa/reviews/ui2-3bdf2bc.md): (1) About: credit the sample footage (the backend's sample credits, as New skill shows them) and link the third-party notices. Ship web/THIRD_PARTY_NOTICES.md in dist (e.g. copied to /notices.txt at build) and link it from About. (2) The footer and About show the version as typed ('2.0.0b1', not uppercased to B1). Add tt-cli's version only if the backend already reports it, and never make one up. (3) Settings keeps one height across tabs (Box is 31px taller and the dialog jumps). (4) The SOP keeps its heading levels but limits line length to about 70ch. Leave 5 as is. Branch from main ba46631. Use TACIT_E2E_PORT=5739 for your e2e. Same gates, then set review with the sha.

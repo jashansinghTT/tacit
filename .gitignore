@@ -44,3 +44,6 @@ web/e2e/.media/
 .orchestration/v2/evidence/**/.playwright-artifacts-*/
 .orchestration/v2/evidence/**/test-results/
 web/qa-run/
+# qa's browser-run screenshots stay out of git except the final release's curated set (DECISIONS 41)
+.orchestration/v2/evidence/qa/pw/**/*.png
+!.orchestration/v2/evidence/qa/pw/final/**

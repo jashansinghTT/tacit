@@ -1,0 +1,56 @@
+$ /home/jashan/.local/share/tacit-v2/bin/tt tacit deploy tr_0b62a218 --soak 5m --json
+exit 1
+--- stdout
+
+--- stderr
+▸ Start the policy server and check it (ONNX Runtime@cpu): tr_0b62a218 on port 21031
+Started the policy server (pid 679937) on http://127.0.0.1:21031; exporting ONNX and loading
+Ready in 0.82 s; checking parity
+Parity: max error 4.8e-07 over 8 observations (tolerance 1e-04) on onnxruntime
+Latency over 96 queries: p50 0.29 ms, p99 0.76 ms
+✓ Start the policy server and check it 1.0s: parity 4.8e-07, p50 0.29 ms
+Done
+▸ Closed-loop soak against the server (MuJoCo@cpu, ONNX Runtime@cpu): 5 min against http://127.0.0.1:21031
+  1 episodes, 0 errors, 0 timeouts, p99 0.9 ms
+  5 episodes, 0 errors, 0 timeouts, p99 1.0 ms
+  9 episodes, 0 errors, 0 timeouts, p99 1.1 ms
+  13 episodes, 0 errors, 0 timeouts, p99 1.0 ms
+  17 episodes, 0 errors, 0 timeouts, p99 1.0 ms
+  21 episodes, 0 errors, 0 timeouts, p99 1.0 ms
+  25 episodes, 0 errors, 0 timeouts, p99 0.9 ms
+  29 episodes, 0 errors, 0 timeouts, p99 0.9 ms
+Error in sys.excepthook:
+Traceback (most recent call last):
+  File "/home/jashan/.local/share/tenstorrent/tools/tacit/lib/python3.12/site-packages/typer/main.py", line 71, in except_hook
+ImportError: cannot import name 'rich_utils' from 'typer' (/home/jashan/.local/share/tenstorrent/tools/tacit/lib/python3.12/site-packages/typer/__init__.py)
+
+Original exception was:
+Traceback (most recent call last):
+  File "/home/jashan/.local/share/tenstorrent/bin/tacit", line 10, in <module>
+  File "/home/jashan/.local/share/tenstorrent/tools/tacit/lib/python3.12/site-packages/typer/main.py", line 1143, in __call__
+  File "/home/jashan/.local/share/tenstorrent/tools/tacit/lib/python3.12/site-packages/typer/main.py", line 1126, in __call__
+  File "/home/jashan/.local/share/tenstorrent/tools/tacit/lib/python3.12/site-packages/typer/_click/core.py", line 809, in __call__
+  File "/home/jashan/.local/share/tenstorrent/tools/tacit/lib/python3.12/site-packages/typer/core.py", line 1305, in main
+  File "/home/jashan/.local/share/tenstorrent/tools/tacit/lib/python3.12/site-packages/typer/core.py", line 332, in _main
+  File "/home/jashan/.local/share/tenstorrent/tools/tacit/lib/python3.12/site-packages/typer/core.py", line 1227, in invoke
+  File "/home/jashan/.local/share/tenstorrent/tools/tacit/lib/python3.12/site-packages/typer/_click/core.py", line 748, in invoke
+  File "/home/jashan/.local/share/tenstorrent/tools/tacit/lib/python3.12/site-packages/typer/_click/core.py", line 490, in invoke
+  File "/home/jashan/.local/share/tenstorrent/tools/tacit/lib/python3.12/site-packages/typer/main.py", line 1445, in wrapper
+  File "/home/jashan/.local/share/tenstorrent/tools/tacit/lib/python3.12/site-packages/tacit/cli/robot.py", line 35, in wrapper
+  File "/home/jashan/.local/share/tenstorrent/tools/tacit/lib/python3.12/site-packages/tacit/cli/client.py", line 148, in run_verb
+  File "/home/jashan/.local/share/tenstorrent/tools/tacit/lib/python3.12/site-packages/tacit/cli/robot.py", line 35, in <lambda>
+  File "/home/jashan/.local/share/tenstorrent/tools/tacit/lib/python3.12/site-packages/tacit/cli/robot.py", line 279, in deploy
+  File "/home/jashan/.local/share/tenstorrent/tools/tacit/lib/python3.12/site-packages/tacit/cli/robot.py", line 41, in _start
+  File "/home/jashan/.local/share/tenstorrent/tools/tacit/lib/python3.12/site-packages/tacit/cli/client.py", line 139, in start
+  File "/home/jashan/.local/share/tenstorrent/tools/tacit/lib/python3.12/site-packages/tacit/cli/client.py", line 111, in follow
+  File "/home/jashan/.local/share/tenstorrent/tools/tacit/lib/python3.12/site-packages/tacit/cli/client.py", line 103, in drain
+  File "/home/jashan/.local/share/tenstorrent/tools/tacit/lib/python3.12/site-packages/tacit/cli/client.py", line 52, in call
+  File "/home/jashan/.local/share/tenstorrent/tools/tacit/lib/python3.12/site-packages/tacit/cli/client.py", line 45, in _request
+  File "/home/jashan/.local/share/tenstorrent/tools/tacit/lib/python3.12/site-packages/httpx/_client.py", line 688, in __init__
+  File "/home/jashan/.local/share/tenstorrent/tools/tacit/lib/python3.12/site-packages/httpx/_client.py", line 731, in _init_transport
+  File "/home/jashan/.local/share/tenstorrent/tools/tacit/lib/python3.12/site-packages/httpx/_transports/default.py", line 153, in __init__
+  File "/home/jashan/.local/share/tenstorrent/tools/tacit/lib/python3.12/site-packages/httpx/_config.py", line 40, in create_ssl_context
+  File "/home/jashan/.local/share/uv/python/cpython-3.12.14-linux-x86_64-gnu/lib/python3.12/ssl.py", line 719, in create_default_context
+    context.load_verify_locations(cafile, capath, cadata)
+FileNotFoundError: [Errno 2] No such file or directory
+

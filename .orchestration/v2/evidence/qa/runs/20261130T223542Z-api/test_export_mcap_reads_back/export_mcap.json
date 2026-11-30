@@ -1,0 +1,4294 @@
+{
+  "id": "ex_20065790",
+  "skill_id": "sk_2a442d96",
+  "status": "done",
+  "created_at": "2026-11-30T22:58:22.589Z",
+  "source": "ds_718a74b0",
+  "format": "mcap",
+  "updated_at": "2026-11-30T23:02:58.244Z",
+  "job_id": "job_8f7f1e2b",
+  "started_at": "2026-11-30T22:58:22.600Z",
+  "files": [
+    {
+      "path": "episode_000000.mcap",
+      "bytes": 221490,
+      "sha256": "55e455281c9fd35b8092e4344cf00281266cd4ca4d4a0784559c324b8f164d5e"
+    },
+    {
+      "path": "episode_000001.mcap",
+      "bytes": 148120,
+      "sha256": "cc473bee945c600c97755e30990ada50728660089fe13569c1082cd4dc44a454"
+    },
+    {
+      "path": "episode_000002.mcap",
+      "bytes": 156662,
+      "sha256": "72dedd05957215868ef53cf1a7953bc997144fcadf845af2cb6e00a99a5f3f10"
+    },
+    {
+      "path": "episode_000003.mcap",
+      "bytes": 104034,
+      "sha256": "b0da4c2370bd26247b60f793446db992fb489bc019f351dd748525e3b658a9be"
+    },
+    {
+      "path": "episode_000004.mcap",
+      "bytes": 143606,
+      "sha256": "81fe5f44c243af6121ff7d730313a8a6c9e4f75b590b1450a9f5de6be1b901b2"
+    },
+    {
+      "path": "episode_000005.mcap",
+      "bytes": 122894,
+      "sha256": "fcd89bc239e5d3d0264988c9130a7b9a5c44985860ed580e7789d6497c15f4b3"
+    },
+    {
+      "path": "episode_000006.mcap",
+      "bytes": 103918,
+      "sha256": "5a2c1892d3a30fe978e43c9611c9a79509572af48e6d407eab901b4e8b2e5091"
+    },
+    {
+      "path": "episode_000007.mcap",
+      "bytes": 209029,
+      "sha256": "3d6a6e510fc5e31be3cb86c5e14c4d8d450b1731089d500b9103cfd73e7e8aa9"
+    },
+    {
+      "path": "episode_000008.mcap",
+      "bytes": 133693,
+      "sha256": "b72a5828529ceb280d0ed0a1404eafc19ba66ca4bf19c73e94ec27d3acd1fd76"
+    },
+    {
+      "path": "episode_000009.mcap",
+      "bytes": 159375,
+      "sha256": "87e1bce38e470748f03ca442d0f0307f1ab0aef7c21993e7c48e1260e1867397"
+    },
+    {
+      "path": "episode_000010.mcap",
+      "bytes": 160015,
+      "sha256": "b3831bc9038668c4ab47e68160f8b439772259da84925811ab3a596cf2fd650b"
+    },
+    {
+      "path": "episode_000011.mcap",
+      "bytes": 112117,
+      "sha256": "c7130a8c401abc943b2269004bc1c76c27648213d7f59157452519afc8213c5a"
+    },
+    {
+      "path": "episode_000012.mcap",
+      "bytes": 131862,
+      "sha256": "2ef86ec79630130a5c9367a983ef10760f7d2bf87bd094e4ebcd43986b029253"
+    },
+    {
+      "path": "episode_000013.mcap",
+      "bytes": 143727,
+      "sha256": "79406b6241e06e9b3c30b2d6c8ade17d366c0a195020f98c1b6f5a2cc33d8f24"
+    },
+    {
+      "path": "episode_000014.mcap",
+      "bytes": 181176,
+      "sha256": "ea6dfaf4c08aaf889fb28afaf9d1d4aa019fad19f3dc44940219b18b55de9a82"
+    },
+    {
+      "path": "episode_000015.mcap",
+      "bytes": 102733,
+      "sha256": "f6b14b72ddc5d30a90e919b0578ae83167e0fc0127b023b65a00f6fa5ea1609a"
+    },
+    {
+      "path": "episode_000016.mcap",
+      "bytes": 206968,
+      "sha256": "ce332815e0d3b65bee37116a689c4c6feec63662c811ba54ad80403c9474bb7e"
+    },
+    {
+      "path": "episode_000017.mcap",
+      "bytes": 106547,
+      "sha256": "fb7b6732a349d17d7db9288fc9c998227924e7498d6dad34ebbab2d12f00d130"
+    },
+    {
+      "path": "episode_000018.mcap",
+      "bytes": 129550,
+      "sha256": "106581196f9ae700ce5bac9ec5f29b6eda0d394b013b9690f406542b75dcb20f"
+    },
+    {
+      "path": "episode_000019.mcap",
+      "bytes": 95204,
+      "sha256": "f238290983c652d86a3ee03ebc5c9f7728177f6538f4ae2dedc612f5f090f9da"
+    },
+    {
+      "path": "episode_000020.mcap",
+      "bytes": 131662,
+      "sha256": "ba06ea8f7d56bca282ffcce57f786ca04fb2208a4bab03afd32051f449c693b2"
+    },
+    {
+      "path": "episode_000021.mcap",
+      "bytes": 159060,
+      "sha256": "ec560b89db74728eac7de71384cb4be7b06a5591312c56a91ee5112f6d83a4e2"
+    },
+    {
+      "path": "episode_000022.mcap",
+      "bytes": 101913,
+      "sha256": "dc1df2c43c308caf1f8028935726005ed4a4b67c3c80b7bf085e734d2d16a5a6"
+    },
+    {
+      "path": "episode_000023.mcap",
+      "bytes": 135087,
+      "sha256": "1a1914dd7a41b1e77d24126d0fbdbd525e367389f35c76361d0d10a54bb531dd"
+    },
+    {
+      "path": "episode_000024.mcap",
+      "bytes": 101515,
+      "sha256": "fbf28f3793dd1c02aa11585747eedf66581b062adf818245b8f942c3b62f53b9"
+    },
+    {
+      "path": "episode_000025.mcap",
+      "bytes": 139332,
+      "sha256": "f6ba14faf77be311d355b76db1806edd8fd95f5f4cd7c4f55a6b43cae614eee9"
+    },
+    {
+      "path": "episode_000026.mcap",
+      "bytes": 123139,
+      "sha256": "ba0ddbcc60a20781fba1bad90335d97e70d3b95ef0b9d57be70b9ccd9ae8b461"
+    },
+    {
+      "path": "episode_000027.mcap",
+      "bytes": 97740,
+      "sha256": "e557416f110047d2bafcd84b65bcd190ad6c94ecf58380f064a49d46607545e8"
+    },
+    {
+      "path": "episode_000028.mcap",
+      "bytes": 151745,
+      "sha256": "238648b20211f1b212cae4dce04796fd6609588af784438f5b28fd635fff97c6"
+    },
+    {
+      "path": "episode_000029.mcap",
+      "bytes": 145287,
+      "sha256": "b9dfd8ac0b56878dce057be9a95ff6976e7488e6ae8ea21d4ed9d0977bf65465"
+    },
+    {
+      "path": "episode_000030.mcap",
+      "bytes": 208124,
+      "sha256": "589d5282e9174bb8dfb35105dc6b5ad835011bd5634a94aa13061a28ce56f9ca"
+    },
+    {
+      "path": "episode_000031.mcap",
+      "bytes": 97963,
+      "sha256": "107122e67570b5db6e57bba2af1f2478fee5a1e8e6b35c53327b833363fac581"
+    },
+    {
+      "path": "episode_000032.mcap",
+      "bytes": 124588,
+      "sha256": "b50a400f073f2852010e218c23e597ae68d5e88a910a49e991796e7315b5cd5d"
+    },
+    {
+      "path": "episode_000033.mcap",
+      "bytes": 96332,
+      "sha256": "ded580b76807c5a116364c89a93c3179e1c39447360a1fb0fb6a548b3a9a9a25"
+    },
+    {
+      "path": "episode_000034.mcap",
+      "bytes": 125331,
+      "sha256": "9d85d095274bda171bee9971babf18a2a126571100956a9cbe3d3b6bf46bfdf9"
+    },
+    {
+      "path": "episode_000035.mcap",
+      "bytes": 177210,
+      "sha256": "219f35a8a2ff40965cd87af31d43abcfd9926dd2c98b2bea810892e0c894ef8c"
+    },
+    {
+      "path": "episode_000036.mcap",
+      "bytes": 109119,
+      "sha256": "3e34ab55eced0e33522e7a1bd6959c8816889fc7feba176bca24296eddc55691"
+    },
+    {
+      "path": "episode_000037.mcap",
+      "bytes": 127467,
+      "sha256": "2f4efa9d9a1c96a6a9f8543b9dce314acecc6d324542cb8c68a61e2ae3853c53"
+    },
+    {
+      "path": "episode_000038.mcap",
+      "bytes": 98224,
+      "sha256": "70b76615070f49dc696f88e77aa02c17b318bdd802b0686d0e4699aef85b99fd"
+    },
+    {
+      "path": "episode_000039.mcap",
+      "bytes": 167557,
+      "sha256": "efab399d9c2b0b76304aa451dd0c3d1bcad8cc480adb3d09e6fecb81153de4e4"
+    },
+    {
+      "path": "episode_000040.mcap",
+      "bytes": 124328,
+      "sha256": "9a266663c0361eb1624b0082ecb784562d8e56fb050c4becce0707bd5b3b0512"
+    },
+    {
+      "path": "episode_000041.mcap",
+      "bytes": 122230,
+      "sha256": "63e7dd33d722dc320bc6fbbcc59e274874e6fc51d2bfbb5484dfc1cc57c89a47"
+    },
+    {
+      "path": "episode_000042.mcap",
+      "bytes": 107045,
+      "sha256": "a5784a432eebb0bff21e24c2fe44270cc32d15e309468677497539346d6e8a0b"
+    },
+    {
+      "path": "episode_000043.mcap",
+      "bytes": 136667,
+      "sha256": "8c0563b9a94585ac7e03a54fe4a2956d5601b644026e787cefc171ae997b26fd"
+    },
+    {
+      "path": "episode_000044.mcap",
+      "bytes": 180282,
+      "sha256": "f52c17edfee3b3f0bd2476daf3c9dfa04d6d48a515bc9cdf2345f49bbcb2ff30"
+    },
+    {
+      "path": "episode_000045.mcap",
+      "bytes": 132933,
+      "sha256": "756cfd1f9ad70f9299b56be811a6376206711cf22829fc62bc1d21c0705ae793"
+    },
+    {
+      "path": "episode_000046.mcap",
+      "bytes": 93371,
+      "sha256": "cf9538aa709b7562c72e9e0feb94b3cd007e7bd652e7ce62dd176bdeee46158b"
+    },
+    {
+      "path": "episode_000047.mcap",
+      "bytes": 156120,
+      "sha256": "d612615001244bbd711fd08d7b1f4128b4ac829f2a2147e53bb09d88bf716975"
+    },
+    {
+      "path": "episode_000048.mcap",
+      "bytes": 133710,
+      "sha256": "f312de320a78ba0f5240692363e1853772dd8545adcda549f64b299dd27afb77"
+    },
+    {
+      "path": "episode_000049.mcap",
+      "bytes": 132365,
+      "sha256": "452d4ab84a4b7d5227d5a37f998de1db934573738a04ae825fcc19ab9c8413c4"
+    },
+    {
+      "path": "episode_000050.mcap",
+      "bytes": 161229,
+      "sha256": "2be73c6cf79b1f4d01d130b5fc7385827fb0248a948f2f20d0531a4a03a07a6a"
+    },
+    {
+      "path": "episode_000051.mcap",
+      "bytes": 106380,
+      "sha256": "ab68276220085df7a81d4f92d2a56bb6f12c77e4a3b78b0ec51083a62a23cedb"
+    },
+    {
+      "path": "episode_000052.mcap",
+      "bytes": 123672,
+      "sha256": "92ef0243f141954070070838974a9246cc36c651c0e5f54c28521902c3fd34b1"
+    },
+    {
+      "path": "episode_000053.mcap",
+      "bytes": 153087,
+      "sha256": "93174c94a182746f77e0a59731d3b16cc5e0929122d278f362ba8a8f3de38a50"
+    },
+    {
+      "path": "episode_000054.mcap",
+      "bytes": 134001,
+      "sha256": "340105620b36ea127176ee0593dbb611f26b5a6fa052428d040cf78bf3a5b478"
+    },
+    {
+      "path": "episode_000055.mcap",
+      "bytes": 135436,
+      "sha256": "4aa327ecad1d94f852788d86414a2f383184c4ff80f9bfd4f01d3bd600dd7646"
+    },
+    {
+      "path": "episode_000056.mcap",
+      "bytes": 131298,
+      "sha256": "6f0d37d958530bd9f8a7bf17f93dbb46d9f16d13b85120ad36c08b86a95b3771"
+    },
+    {
+      "path": "episode_000057.mcap",
+      "bytes": 148827,
+      "sha256": "291123980ac3456958bb2b3e745f61ef5b754bc98b5f094f932d67d039e9171b"
+    },
+    {
+      "path": "episode_000058.mcap",
+      "bytes": 130864,
+      "sha256": "4f4982f29dd1b264ed61fdcb96661db942e9fd3082bdb59c6480e3e67e1b2f6c"
+    },
+    {
+      "path": "episode_000059.mcap",
+      "bytes": 137137,
+      "sha256": "56e0ebb54e714ab4013a8c3b21bcd832e9bec710ab2fac67e8496bf99598a14d"
+    },
+    {
+      "path": "episode_000060.mcap",
+      "bytes": 117193,
+      "sha256": "fa09f0fb7a06854e56c8db5ceb8a98dbc3e9e8014cf5df909ecd7bc4f6f98372"
+    },
+    {
+      "path": "episode_000061.mcap",
+      "bytes": 100342,
+      "sha256": "b72c24c9b642f03c6dc7da58e09e0a6ab537edd1da2df2780f6e1bc30dfe07ad"
+    },
+    {
+      "path": "episode_000062.mcap",
+      "bytes": 124880,
+      "sha256": "eee3221d4b34e5a52a09e423bbc6415bfa7406c8e356f09c4acd2d88901c7d51"
+    },
+    {
+      "path": "episode_000063.mcap",
+      "bytes": 111499,
+      "sha256": "387bda8b6b68f1a6bd05a4262f5c345c317bce5c574a774744db1eca1fa570eb"
+    },
+    {
+      "path": "episode_000064.mcap",
+      "bytes": 120021,
+      "sha256": "a8572409056a3d69464781bf664e453e1ea75b625380be6bec1f0533a8d6c39c"
+    },
+    {
+      "path": "episode_000065.mcap",
+      "bytes": 152177,
+      "sha256": "92bd24e3e56daf0691e935271be9f09e4d29e5849730ec20c2ca852d44b1ef21"
+    },
+    {
+      "path": "episode_000066.mcap",
+      "bytes": 97830,
+      "sha256": "c748229d35c8eef8eb9aa54ffd3116d7584fc0353696556e115a91e58023ea2c"
+    },
+    {
+      "path": "episode_000067.mcap",
+      "bytes": 139235,
+      "sha256": "b7c3b281c08f668b79e9e15230dd0c5eafdf2aa5a9965ed4de46900dc2c6176f"
+    },
+    {
+      "path": "episode_000068.mcap",
+      "bytes": 152043,
+      "sha256": "c5be499079de0f913c9578fdb0fdca81e6a30cb411de77882dd6a912dabd8db4"
+    },
+    {
+      "path": "episode_000069.mcap",
+      "bytes": 102344,
+      "sha256": "f5a0d31531f1c928ae63c4f06b246d9d5a853bebd8255e0caa7a0d21e0a0fd6e"
+    },
+    {
+      "path": "episode_000070.mcap",
+      "bytes": 181591,
+      "sha256": "e8ac1f323721b673a608b225fb9231885a6ea131f6632699345f7614edbcbe5e"
+    },
+    {
+      "path": "episode_000071.mcap",
+      "bytes": 132416,
+      "sha256": "c76c8b073d5ba731ef824f9067c55b2dbbdb7419db46036fd5503f96dcc18a08"
+    },
+    {
+      "path": "episode_000072.mcap",
+      "bytes": 176570,
+      "sha256": "24772c019f90d5a41dd816c8f1748d5d5985626d143dfcbb1806b8645da7d7cf"
+    },
+    {
+      "path": "episode_000073.mcap",
+      "bytes": 140407,
+      "sha256": "dfc0c21f99b5dc210769b1fcbe8668f790dcd10271957a66b3f756c1d3a80997"
+    },
+    {
+      "path": "episode_000074.mcap",
+      "bytes": 139346,
+      "sha256": "9ccbd18efe430111cd9bf58ecc47e76842a8a298e0b3ce0515fc17d0c2b2eecd"
+    },
+    {
+      "path": "episode_000075.mcap",
+      "bytes": 110161,
+      "sha256": "46d1c9667f9101739789b12ba02f4e613646d1f9b06f0dd23340cdf04078fa7d"
+    },
+    {
+      "path": "episode_000076.mcap",
+      "bytes": 130573,
+      "sha256": "e587137236cdc02269c7911047d889cea26fd8f4c6b3921f4a35bc46a93737f7"
+    },
+    {
+      "path": "episode_000077.mcap",
+      "bytes": 122861,
+      "sha256": "24a3e2fb9de4f0b50d189ececb2fdda60aab07a02744f68a4129edc7f45d1110"
+    },
+    {
+      "path": "episode_000078.mcap",
+      "bytes": 140846,
+      "sha256": "872a8ce5b37b3fea11f3bd5bef1f2893fbd479c9be6caf6a4271fcf9f9c572bc"
+    },
+    {
+      "path": "episode_000079.mcap",
+      "bytes": 143526,
+      "sha256": "c0da72b24065f27db58e9423478f1b86d59ceb1730529b5cf41867b78a587d95"
+    },
+    {
+      "path": "episode_000080.mcap",
+      "bytes": 122401,
+      "sha256": "46942c818b4c19d56bdf0435b6753047ccf29cc2c6ac5fdfda646887568d3047"
+    },
+    {
+      "path": "episode_000081.mcap",
+      "bytes": 115038,
+      "sha256": "ddc65494e52d8fb1a695e3ceaa7405b67db5f0c171dd00983af7489c506b2a3f"
+    },
+    {
+      "path": "episode_000082.mcap",
+      "bytes": 99361,
+      "sha256": "1ab0ab9291a0ae6247757a724612e68a6128dbccec12086d28b77425aeb0d453"
+    },
+    {
+      "path": "episode_000083.mcap",
+      "bytes": 143862,
+      "sha256": "5ab8032b1bf3af796dd3b1e026a2d378aa5eda15d24898f286f535d2da64d3c4"
+    },
+    {
+      "path": "episode_000084.mcap",
+      "bytes": 144858,
+      "sha256": "4c00e0b7800633e70a396876d194bad86df1e18644d6f41200867363ce42ca18"
+    },
+    {
+      "path": "episode_000085.mcap",
+      "bytes": 102304,
+      "sha256": "ea2c32e806003c6cd4cb4689b88caa9bfc40690fb8373b4dad74803b435ec3e9"
+    },
+    {
+      "path": "episode_000086.mcap",
+      "bytes": 156669,
+      "sha256": "5f301a26147204f98105eaec0ecb444ba4d41c2e129850970c0201d0a0d9c255"
+    },
+    {
+      "path": "episode_000087.mcap",
+      "bytes": 115430,
+      "sha256": "f1d5ec3793212790f142c4b552f6bb92770b90250dde80979da8a875b9a02ce4"
+    },
+    {
+      "path": "episode_000088.mcap",
+      "bytes": 149162,
+      "sha256": "604ede065728e092b53032b6b05c0b8e77d78cd4611e85f6e33253a1e63afa80"
+    },
+    {
+      "path": "episode_000089.mcap",
+      "bytes": 175333,
+      "sha256": "c6c95a7475fc1a311e2008eb64a6571cd735a16fdd7b8db0403fd324d772b1d4"
+    },
+    {
+      "path": "episode_000090.mcap",
+      "bytes": 134938,
+      "sha256": "df58230aec0f72979ba99645db1658dece0a66b4ecfaf85a24db722c559df720"
+    },
+    {
+      "path": "episode_000091.mcap",
+      "bytes": 152130,
+      "sha256": "2ac307b7698e5cae84cb8c4d30cc81bb0cb603f53d857c0ca9c1e113eabcd290"
+    },
+    {
+      "path": "episode_000092.mcap",
+      "bytes": 148386,
+      "sha256": "45ae46d82beacc3ef264d27f342f347f0e8332f3dea35666c5d9c5eb61ccb652"
+    },
+    {
+      "path": "episode_000093.mcap",
+      "bytes": 134266,
+      "sha256": "3a87933b28e5755bcff04de1422588bc695ce99f89cd54724f3b6e3c602f9b8b"
+    },
+    {
+      "path": "episode_000094.mcap",
+      "bytes": 100779,
+      "sha256": "2a58a0f26752db581035bb6de853fabe9baae515b34280b43d258b3564728267"
+    },
+    {
+      "path": "episode_000095.mcap",
+      "bytes": 218259,
+      "sha256": "bae6f5bb58a965c89417ca65a28c6305b1b947a0ee85ac0702e3396eb2ff6b78"
+    },
+    {
+      "path": "episode_000096.mcap",
+      "bytes": 146303,
+      "sha256": "4a931534326f24ec3c7f69c03059d61c2684914630836ce7a0498f5a9ba53cb4"
+    },
+    {
+      "path": "episode_000097.mcap",
+      "bytes": 123443,
+      "sha256": "ceb9224a783cd1ef003f24723fc93034d6a216736b961d35d88ae4b7d690060c"
+    },
+    {
+      "path": "episode_000098.mcap",
+      "bytes": 173969,
+      "sha256": "f1ab3695a39c4e9e78ef10dc79e6d6e1fe0a4a2f3571927a6c85d827ad615d4d"
+    },
+    {
+      "path": "episode_000099.mcap",
+      "bytes": 146852,
+      "sha256": "cb5659e71ddf6567f17d7e4cd2cb5a7b13c2865e928222b42f171168ea871254"
+    },
+    {
+      "path": "episode_000100.mcap",
+      "bytes": 129669,
+      "sha256": "07ac06849ff28733c6f06d7206a6cc668345a30868c00c43b1b18e1906bee7de"
+    },
+    {
+      "path": "episode_000101.mcap",
+      "bytes": 119708,
+      "sha256": "8f7f090b4e98645443e9bf507859cea4efc6e9de849776bb8e25890eb66899e3"
+    },
+    {
+      "path": "episode_000102.mcap",
+      "bytes": 129008,
+      "sha256": "92d3c706e069181b1db8a569ad8dfcede10ff486509164967a0a5e55f0b3658a"
+    },
+    {
+      "path": "episode_000103.mcap",
+      "bytes": 129867,
+      "sha256": "a884a06aa529427016c7bc08590c75737b84038fee679d4b34b75fd2cb55fa14"
+    },
+    {
+      "path": "episode_000104.mcap",
+      "bytes": 109476,
+      "sha256": "fe002e0dd18208cab886bfac7d45d0b5fe2c0969ec35d07e4458a1d566f18c95"
+    },
+    {
+      "path": "episode_000105.mcap",
+      "bytes": 161322,
+      "sha256": "d71e00df2c27c8e82becc667fd2a908775735244c8b3557af4ea52beb7ac6802"
+    },
+    {
+      "path": "episode_000106.mcap",
+      "bytes": 156782,
+      "sha256": "faaa82c9d3755fd075da8c96002b6873be465bbe4fc4bf0ff32e5a6967985724"
+    },
+    {
+      "path": "episode_000107.mcap",
+      "bytes": 104756,
+      "sha256": "e8e22f4599987b96370a8c202903f46754cc9499b4eea89a6723653b1f07ca2b"
+    },
+    {
+      "path": "episode_000108.mcap",
+      "bytes": 136809,
+      "sha256": "3d757efb411eb6a29e396e5f877dca7edf7803c270970eca76d9b443f8df20ec"
+    },
+    {
+      "path": "episode_000109.mcap",
+      "bytes": 149587,
+      "sha256": "0fe1a4981e9844273df475408c97cedb3411567c8a57d4425cbce64a67cb94da"
+    },
+    {
+      "path": "episode_000110.mcap",
+      "bytes": 169126,
+      "sha256": "127ae61fe8aef6d9a4662a6d3d48c6f8d7d3ac80868ef92c048352dfcb181f49"
+    },
+    {
+      "path": "episode_000111.mcap",
+      "bytes": 137307,
+      "sha256": "518b6a20e42e0bf34154a49a531df34ff2abcce9971dddba55e4c694edf9f38f"
+    },
+    {
+      "path": "episode_000112.mcap",
+      "bytes": 168426,
+      "sha256": "fe9ad6a7bc721cfb3cdfea4fa54741a2bfd526c13b5ae00ff32eb39b208d080c"
+    },
+    {
+      "path": "episode_000113.mcap",
+      "bytes": 217160,
+      "sha256": "9c20cfa71df0a0446a25dd98657ca370d33edda812b7ab98fcb225921ec033b4"
+    },
+    {
+      "path": "episode_000114.mcap",
+      "bytes": 99776,
+      "sha256": "0b07196d3a5d1e9905342a5020fb9823cac13bfe55495d6e4fbb91b4606bbaa5"
+    },
+    {
+      "path": "episode_000115.mcap",
+      "bytes": 111155,
+      "sha256": "a854cfd17affa7c934567a1c92d946dfbfd1a1e35804fff789ded0585120fbf9"
+    },
+    {
+      "path": "episode_000116.mcap",
+      "bytes": 97432,
+      "sha256": "36bfa1bf40adef7f70e86da725c1e2cce54fe02d7993089e78427a638b38c7d0"
+    },
+    {
+      "path": "episode_000117.mcap",
+      "bytes": 117248,
+      "sha256": "38f3fe7be0b7b58a2b1cef0465bae9555348495e8299ed578781986bb1b979ea"
+    },
+    {
+      "path": "episode_000118.mcap",
+      "bytes": 94000,
+      "sha256": "04319215e63c0652c9754b5f818ffb147f36d6c3ef4ed89449460d1a513f4e4d"
+    },
+    {
+      "path": "episode_000119.mcap",
+      "bytes": 138575,
+      "sha256": "818864cdb6d8cad9902904d01510ef32819e0b0e70702625c06958c287603c4d"
+    },
+    {
+      "path": "episode_000120.mcap",
+      "bytes": 190626,
+      "sha256": "73c5bea620468ec27170860bfd47fbd222c845414fb98d07bf2865ba638e82f5"
+    },
+    {
+      "path": "episode_000121.mcap",
+      "bytes": 111853,
+      "sha256": "e433170b63659fa39569ab83f7cabc5d5dbed26fd64d1da44a74693c8f3f611e"
+    },
+    {
+      "path": "episode_000122.mcap",
+      "bytes": 149774,
+      "sha256": "7a6198c69da56c9e7a6f194ad5a4b501448b3c466c6d40afcfce790d43d61b39"
+    },
+    {
+      "path": "episode_000123.mcap",
+      "bytes": 109946,
+      "sha256": "5229b95c5af8d70578bcbb6a5b21cc960a713a7419d44c991d3b67b2870f8f65"
+    },
+    {
+      "path": "episode_000124.mcap",
+      "bytes": 103250,
+      "sha256": "001b7e8fe15b13f5fa76d2cf99b106a851af5bbb623089c81507be5a873f1ffc"
+    },
+    {
+      "path": "episode_000125.mcap",
+      "bytes": 175523,
+      "sha256": "418784321cc5574c8739863ef1f8060456cd86ed6bd417bc86a61a9409d172a1"
+    },
+    {
+      "path": "episode_000126.mcap",
+      "bytes": 142856,
+      "sha256": "6debfebcc410355a11b3caa033e6b8fcb4244797a140c1286ede546d78d57e28"
+    },
+    {
+      "path": "episode_000127.mcap",
+      "bytes": 204743,
+      "sha256": "a0b7b884b7d305114fe6f304fdc534e9d400e210809a913160fb57f322cbc32c"
+    },
+    {
+      "path": "episode_000128.mcap",
+      "bytes": 138256,
+      "sha256": "21c7e7e9c01376c1f7adf4e2c283cccdbb2b25747ae1f9f2b68f9da81f795c13"
+    },
+    {
+      "path": "episode_000129.mcap",
+      "bytes": 110479,
+      "sha256": "77af7f873a64861b6669c61e2042e8a85a7a7d09db02ef34d67bb44eda1caef8"
+    },
+    {
+      "path": "episode_000130.mcap",
+      "bytes": 145787,
+      "sha256": "b528a5f13b7a5fe7079414101a0e714e16df4e6c90b9073874873f8c61c3d8bb"
+    },
+    {
+      "path": "episode_000131.mcap",
+      "bytes": 144735,
+      "sha256": "6e40ec7ea609e43fc1951eee642a7625da2632e9b935998545b6415fd4883346"
+    },
+    {
+      "path": "episode_000132.mcap",
+      "bytes": 107971,
+      "sha256": "33c59ae4d3e8107473c3c2712af12133f0b07ca944c3eb90f5a73e1466180eea"
+    },
+    {
+      "path": "episode_000133.mcap",
+      "bytes": 160107,
+      "sha256": "a3c9c94be8660ebd76ffb198af2c85ed1f0ebba372c650e0a724c6d36911c06e"
+    },
+    {
+      "path": "episode_000134.mcap",
+      "bytes": 190450,
+      "sha256": "61f9368b615109459c771743a17887f5d76f045a521ccf18ab61b9e5b8069a68"
+    },
+    {
+      "path": "episode_000135.mcap",
+      "bytes": 136241,
+      "sha256": "b8a538b2bf6f10c8855c8a21c0b07f93a3c904a9a47ec3df9f40090ef3b27467"
+    },
+    {
+      "path": "episode_000136.mcap",
+      "bytes": 94402,
+      "sha256": "4be8892835acd09a01e75fab5990c62ae3548e57c0b3eaacfe3ab4bb6b59be8e"
+    },
+    {
+      "path": "episode_000137.mcap",
+      "bytes": 156042,
+      "sha256": "0d4b72977477a81235c71fb26e6a39f23a7df507e2899e70dcc8c903bab9a83d"
+    },
+    {
+      "path": "episode_000138.mcap",
+      "bytes": 133608,
+      "sha256": "3f045492c04e5f0f3f42837e1d8c4f85754d34380666f4c159a4d07d676bc624"
+    },
+    {
+      "path": "episode_000139.mcap",
+      "bytes": 169637,
+      "sha256": "ddc6a8f18b54d049841780ff780b5598a42876af51f07e2c1fb6247256b304d1"
+    },
+    {
+      "path": "episode_000140.mcap",
+      "bytes": 172915,
+      "sha256": "87386ed6cb17bca3e948ab031144aeaffc2c6642f52fb89b557625f8321c1a8f"
+    },
+    {
+      "path": "episode_000141.mcap",
+      "bytes": 184056,
+      "sha256": "6f4d1b8f16bedb8cde6a4da034d47987af51723c9aba17bdf467339b6029cd88"
+    },
+    {
+      "path": "episode_000142.mcap",
+      "bytes": 154600,
+      "sha256": "4e1a13712fe10ca6eb8518ed9a09679cdb5c638863b9a0586a5abe26a207d1bb"
+    },
+    {
+      "path": "episode_000143.mcap",
+      "bytes": 119640,
+      "sha256": "6d17b819e291ce603c9c036bf0b307285b64f85f484829ed04b262574928b29e"
+    },
+    {
+      "path": "episode_000144.mcap",
+      "bytes": 145307,
+      "sha256": "28ba31c28140e34ca96169a425039e7b95619fe9e7c4b31115d66e95ec92bf36"
+    },
+    {
+      "path": "episode_000145.mcap",
+      "bytes": 173174,
+      "sha256": "b05ca335b7543d900bc095b226fd2ddf3717b9b4ae7c7bf00fbad2ca4235d4dc"
+    },
+    {
+      "path": "episode_000146.mcap",
+      "bytes": 139206,
+      "sha256": "57b1596653942c75cc5d4f34218203e902c5f7462c434d1c42926a5fd9b49736"
+    },
+    {
+      "path": "episode_000147.mcap",
+      "bytes": 107607,
+      "sha256": "fa26b7938e184818730f73604256d837490716dc19dcb982c1753f354318c8be"
+    },
+    {
+      "path": "episode_000148.mcap",
+      "bytes": 133098,
+      "sha256": "a712a8b7fb2c7ac0228383afd7e59b55576e96278d24972263f219e2751c824e"
+    },
+    {
+      "path": "episode_000149.mcap",
+      "bytes": 155532,
+      "sha256": "6a6433c2ebf26be0cc591db17193def2d254bf4eb051d35d3dec98510567264e"
+    },
+    {
+      "path": "episode_000150.mcap",
+      "bytes": 157168,
+      "sha256": "c793bf5d4abcec7fbf7e4987f3ab3c3d4915b0602c6a26aa9daa217fc9587f4d"
+    },
+    {
+      "path": "episode_000151.mcap",
+      "bytes": 115095,
+      "sha256": "d87086854d4579618d41ce311cb43400b5cf4abe0a3a05c8b18123cc551bcc68"
+    },
+    {
+      "path": "episode_000152.mcap",
+      "bytes": 163489,
+      "sha256": "d68dce80e4ddab94e5792d58eba4b126a1aff0a0032918a22974ec0e8662df7e"
+    },
+    {
+      "path": "episode_000153.mcap",
+      "bytes": 143709,
+      "sha256": "b912d7b36d983885d9f99346400ba21c6c59ae832e2f723999e8af6bd5e3db17"
+    },
+    {
+      "path": "episode_000154.mcap",
+      "bytes": 111034,
+      "sha256": "0dccd618149766bd8dcce4f6b3c8383015491e5ebd95bdfd3f86a4bb47af8f0e"
+    },
+    {
+      "path": "episode_000155.mcap",
+      "bytes": 156679,
+      "sha256": "2b8604a1bbf05fd994668d5d35ec79eb75c86d37f81bd35295071948b663bc68"
+    },
+    {
+      "path": "episode_000156.mcap",
+      "bytes": 217148,
+      "sha256": "e859a4c02f65645b9b7170c1391b72537f760538d0fb0c506754b08956479f3c"
+    },
+    {
+      "path": "episode_000157.mcap",
+      "bytes": 159494,
+      "sha256": "c4ec27824e0d884ce42010c1d4533ea84d55703dd0ce66d98b687cefed55b84f"
+    },
+    {
+      "path": "episode_000158.mcap",
+      "bytes": 175562,
+      "sha256": "ddfff9b4f45a77acc53e055d128a24278dba49aaf78d73999bfddf5dc7c345c7"
+    },
+    {
+      "path": "episode_000159.mcap",
+      "bytes": 141040,
+      "sha256": "0d3a91975dd190a50b3498544fd374958bf8c8d5c39d7047d86aa89dd0a5aa99"
+    },
+    {
+      "path": "episode_000160.mcap",
+      "bytes": 148703,
+      "sha256": "cf6a507de97ed8e61a6a39aafab72e96520bfd82e52a2c065cd17e7701171471"
+    },
+    {
+      "path": "episode_000161.mcap",
+      "bytes": 114689,
+      "sha256": "e46ed47fea8817993333aa4975c7913809ec07427dc35765744a91921a03fbba"
+    },
+    {
+      "path": "episode_000162.mcap",
+      "bytes": 121106,
+      "sha256": "a2cf0b1b807e28ca0566c05e22b9d306f5dd135c9f4a0678237adfd66d7e1e94"
+    },
+    {
+      "path": "episode_000163.mcap",
+      "bytes": 110593,
+      "sha256": "2cc3c11c610c8b6cfd7f1e5d2c607960144982c1f03be2cb7830147f3cde4f81"
+    },
+    {
+      "path": "episode_000164.mcap",
+      "bytes": 100928,
+      "sha256": "9e0bd6e17898c56428cd90558bec1894259cec01d92225a932e4cde74475203a"
+    },
+    {
+      "path": "episode_000165.mcap",
+      "bytes": 117412,
+      "sha256": "2af6f96ed2ab4df0160573dbfca7402e9fc74af04dcc761c36e5c8fff11311e9"
+    },
+    {
+      "path": "episode_000166.mcap",
+      "bytes": 166397,
+      "sha256": "37e86de95e27e38c50fbb984c533d30a7475405e2a5b60b4eab0ca0038a28be0"
+    },
+    {
+      "path": "episode_000167.mcap",
+      "bytes": 121528,
+      "sha256": "d8fa093da11ccec3da6f1f55fb8845bf9377021e64823840428205245492f8ee"
+    },
+    {
+      "path": "episode_000168.mcap",
+      "bytes": 141817,
+      "sha256": "3bf3dc1ac38d8c31f59a0d10cfaf7e811a79c7265fd3f48c747ffda19097f2f9"
+    },
+    {
+      "path": "episode_000169.mcap",
+      "bytes": 131777,
+      "sha256": "fe537f33e7123136bcfe976ef9f25d01105ce5f8d0ae45bb994fe4028b6ba029"
+    },
+    {
+      "path": "episode_000170.mcap",
+      "bytes": 112942,
+      "sha256": "5015727a5108d7f88eb7c841a0b8f28b753d236dfe046c17ee76ca2ef4aba6f3"
+    },
+    {
+      "path": "episode_000171.mcap",
+      "bytes": 163795,
+      "sha256": "d07b381545e0dcd64121ba1b31f97409d15d95f098e28bc863aa073301f67db6"
+    },
+    {
+      "path": "episode_000172.mcap",
+      "bytes": 109864,
+      "sha256": "0537befb57d18fb6706221f6523c9bbc94bf17b481cfbbf882727071d17e2d9d"
+    },
+    {
+      "path": "episode_000173.mcap",
+      "bytes": 97578,
+      "sha256": "73604b114a7e8851c51168dbd0441a3e0949f835f72dfd8ed96e1352cb866f89"
+    },
+    {
+      "path": "episode_000174.mcap",
+      "bytes": 137514,
+      "sha256": "743976b76e43323c9763aab259350e8a25fa81d73a247eba988f82ee1b8999c7"
+    },
+    {
+      "path": "episode_000175.mcap",
+      "bytes": 108709,
+      "sha256": "07208257a8fbe3497313f4df72ec84c1af5f3902ccdc5d6ec0c61842f2489b77"
+    },
+    {
+      "path": "episode_000176.mcap",
+      "bytes": 216823,
+      "sha256": "e3927deaaa2454893f163d09975d455a83f490f2d018e8e736edb0dbd19d9c02"
+    },
+    {
+      "path": "episode_000177.mcap",
+      "bytes": 126087,
+      "sha256": "a54185b77c74951c82d777848628905fe8f7629a1c301a92b69ab4432333d217"
+    },
+    {
+      "path": "episode_000178.mcap",
+      "bytes": 116077,
+      "sha256": "b6d1c1e444b31fef151485299deb66aaf06b7713b592ccf30fabd1858de68c5d"
+    },
+    {
+      "path": "episode_000179.mcap",
+      "bytes": 132885,
+      "sha256": "c082de329c079680350d8cb3ee188a66298bf19f2bd578a0a23ad1ad4757e454"
+    },
+    {
+      "path": "episode_000180.mcap",
+      "bytes": 99248,
+      "sha256": "acca37c1ada2e447183afe50295bdbd34d503b395e64b467a941cf71b4b8f425"
+    },
+    {
+      "path": "episode_000181.mcap",
+      "bytes": 160566,
+      "sha256": "5f6082f2a989691c1d858019d8c16a9bf01897c846fc54cefb918eccd853147f"
+    },
+    {
+      "path": "episode_000182.mcap",
+      "bytes": 126330,
+      "sha256": "e6bee17959141978ae70451d588d6c5a6edec1c602b37bd8a1a30b03f2af98d4"
+    },
+    {
+      "path": "episode_000183.mcap",
+      "bytes": 138685,
+      "sha256": "4487df4f1c98b9fd6c8226fba034726ade68847ebe3ce6283d5d11371641aa81"
+    },
+    {
+      "path": "episode_000184.mcap",
+      "bytes": 145299,
+      "sha256": "fdb2b458d23238319fbde2941c1a5169336fdcb7403520e0fccbd7f23ff03fb9"
+    },
+    {
+      "path": "episode_000185.mcap",
+      "bytes": 212781,
+      "sha256": "b8acf7438e6feb047bc5dde2cc669f8a4da7e1b02248fb5b88ab13dd81571643"
+    },
+    {
+      "path": "episode_000186.mcap",
+      "bytes": 114759,
+      "sha256": "afea6c952678fd3d58a76f372b435f67d535ac78b9c7aa0dba52cac265676e3e"
+    },
+    {
+      "path": "episode_000187.mcap",
+      "bytes": 110145,
+      "sha256": "d4fc3420a5a113d7d5d157dbfbcb0261ba4b107dbae3d749fd67c59ce5158e54"
+    },
+    {
+      "path": "episode_000188.mcap",
+      "bytes": 125665,
+      "sha256": "7fc73f107e9493c7ae902fb4926a0c2dc140c050da06268937cc4d5aa0d9fb15"
+    },
+    {
+      "path": "episode_000189.mcap",
+      "bytes": 111077,
+      "sha256": "4bbf50d5a30b18990ff096e798d0feb09e4b0fb284ad6f33a1f43924147a8ec5"
+    },
+    {
+      "path": "episode_000190.mcap",
+      "bytes": 129434,
+      "sha256": "647efeed510c25ab6805e4416046b83763c82cea25685085d1ff8b3176d2385f"
+    },
+    {
+      "path": "episode_000191.mcap",
+      "bytes": 164747,
+      "sha256": "11e0c3af1986fb5d4403841ec65b8f6ddb20f4e48cda514133d235a765e0d043"
+    },
+    {
+      "path": "episode_000192.mcap",
+      "bytes": 117565,
+      "sha256": "c0c55ef01ca05760b2c4ae7cc14dded3bb028805de10193f0d17a3cad1599783"
+    },
+    {
+      "path": "episode_000193.mcap",
+      "bytes": 218066,
+      "sha256": "5abd715bee8a9c90db1a251c3d99b77ca2632a03b4e745bb0de16030ac9c4e41"
+    },
+    {
+      "path": "episode_000194.mcap",
+      "bytes": 115059,
+      "sha256": "def7322852274a2883f210a6ee2a0911c3dbea152997adb1a6000f2368ccfd12"
+    },
+    {
+      "path": "episode_000195.mcap",
+      "bytes": 141567,
+      "sha256": "e20f3eac05506c981a4b5765f1229339b9a9be387f73e61c6bd711e2b216fa05"
+    },
+    {
+      "path": "episode_000196.mcap",
+      "bytes": 151957,
+      "sha256": "c6ee585a37e1ed94bfe50deb745d2469526a45b9a080a68a7b3bd04d8b0d0987"
+    },
+    {
+      "path": "episode_000197.mcap",
+      "bytes": 107756,
+      "sha256": "6467f1136ab4587fc15d9ee078ee5b6922cb64edfd9edd003687a03e6e2c393f"
+    },
+    {
+      "path": "episode_000198.mcap",
+      "bytes": 99686,
+      "sha256": "8f0c4ea02542387b283e590400eb275c50362e6c4158f0ef094f9c165c2f5676"
+    },
+    {
+      "path": "episode_000199.mcap",
+      "bytes": 144199,
+      "sha256": "57d548c6c318f46a20bfaab6e85e4789ebe1abc19361bb5065ab9c05540c1a98"
+    },
+    {
+      "path": "episode_000200.mcap",
+      "bytes": 127913,
+      "sha256": "8e1a7b3b0a4ab61251cfa75c11edca6465935464f9cb9de28a51c48b364775e3"
+    },
+    {
+      "path": "episode_000201.mcap",
+      "bytes": 182096,
+      "sha256": "6af6ade69a43e4612dc98acefedfe14855725afc661674522009fdadb7641539"
+    },
+    {
+      "path": "episode_000202.mcap",
+      "bytes": 100759,
+      "sha256": "c426c7a51ef2272505a95ff5e2049b6b26a88c16b54247e8397354fc99495a6d"
+    },
+    {
+      "path": "episode_000203.mcap",
+      "bytes": 132891,
+      "sha256": "51d9a9e0280cf7e34a8b4959519385ebda72f95fc75eed76a767470b3410a489"
+    },
+    {
+      "path": "episode_000204.mcap",
+      "bytes": 143902,
+      "sha256": "80382dd41d1061a29a3eec3b1c20eb242f636180988c923fc35705a75321e65e"
+    },
+    {
+      "path": "episode_000205.mcap",
+      "bytes": 142912,
+      "sha256": "9833222217031c5b29f62cfe70eb4f056b65e26e1cc84089adba77c3b286691a"
+    },
+    {
+      "path": "episode_000206.mcap",
+      "bytes": 107866,
+      "sha256": "bcf51c509b8b1abe4482aa6024a8a697adee597705c1178c592602f241071765"
+    },
+    {
+      "path": "episode_000207.mcap",
+      "bytes": 113382,
+      "sha256": "e2c7b2aed0367abbb4816f4d204e3de42d15b627156b6d2fa5ada4e5db276d8c"
+    },
+    {
+      "path": "episode_000208.mcap",
+      "bytes": 137927,
+      "sha256": "3a5f677b38a7e626fdcc349c98531306cfb18c73e4dcb0c7686229bfee6b0246"
+    },
+    {
+      "path": "episode_000209.mcap",
+      "bytes": 211087,
+      "sha256": "3b4d2d9500e8ea521d52335841c01be01574dae1c94893e17822002bf186c53a"
+    },
+    {
+      "path": "episode_000210.mcap",
+      "bytes": 121582,
+      "sha256": "9c21071a4c8972b779d4883352fa0400e5d0f9fe54f24bfe61941bca47d3d955"
+    },
+    {
+      "path": "episode_000211.mcap",
+      "bytes": 134714,
+      "sha256": "647284e0009e25c9e214b9f699a3a078fac7d7503153d20ab10594dd1bff5a8d"
+    },
+    {
+      "path": "episode_000212.mcap",
+      "bytes": 148428,
+      "sha256": "5f8e54daacade949e8b8c242e2203226049d7e2af4ef2b249ddecbe16715e55f"
+    },
+    {
+      "path": "episode_000213.mcap",
+      "bytes": 190652,
+      "sha256": "13e390350372326acaf83885a2bf0ff17391daab1abc292df2a466e36221da5e"
+    },
+    {
+      "path": "episode_000214.mcap",
+      "bytes": 103948,
+      "sha256": "693610662cc5738e99d906f1c1f91f3012e16fa563954f4c5ad06be55d18a7ea"
+    },
+    {
+      "path": "episode_000215.mcap",
+      "bytes": 130602,
+      "sha256": "b373bc62de88d6c3c4067386ba842bfa6a4b52a94cd3644580d9b0868e729c1e"
+    },
+    {
+      "path": "episode_000216.mcap",
+      "bytes": 96254,
+      "sha256": "c996b1d4df83c099b61cc224cd5461d4c76dbe5f4e6c70b93394473f65d2bfc3"
+    },
+    {
+      "path": "episode_000217.mcap",
+      "bytes": 130994,
+      "sha256": "745f4418dd9b246909a897bd9b7d364d79504c7b77ed3f7bee60c89078fbd478"
+    },
+    {
+      "path": "episode_000218.mcap",
+      "bytes": 127071,
+      "sha256": "d1c174f16d8239504c39041caee99020a0985116d2c9ed4e7d8fb750599cb2ba"
+    },
+    {
+      "path": "episode_000219.mcap",
+      "bytes": 109689,
+      "sha256": "593716a8c3168151c0933645b7f94abe5dc57873567bb4da8be0ed661791c945"
+    },
+    {
+      "path": "episode_000220.mcap",
+      "bytes": 136196,
+      "sha256": "f96365322ae57960d7ae1bf2a85758dddd4e9fe258c98eef378b0c16d2a06b4a"
+    },
+    {
+      "path": "episode_000221.mcap",
+      "bytes": 142411,
+      "sha256": "41b2755c16cde2de4f1eafbbe96c3fba2a8bda23a1f628d73c86ed8ab5b9f6ed"
+    },
+    {
+      "path": "episode_000222.mcap",
+      "bytes": 146225,
+      "sha256": "efc7d9433ddb0d3773c413969b85229b75d680d00fe2e4629b39942cc3463f9f"
+    },
+    {
+      "path": "episode_000223.mcap",
+      "bytes": 131667,
+      "sha256": "0cc2e43a30b8c235ba95f0264f3c3331324b8c03cb76eee895884532804334d0"
+    },
+    {
+      "path": "episode_000224.mcap",
+      "bytes": 110470,
+      "sha256": "a2d94bea30b057cb5684c26c5fa3ce448fde5f9251003f34df1fc9313d6dae44"
+    },
+    {
+      "path": "episode_000225.mcap",
+      "bytes": 138281,
+      "sha256": "889fced7f3f0c5a0660b2a2e3587a291d523d830fd156a6838a69c9f77b021b1"
+    },
+    {
+      "path": "episode_000226.mcap",
+      "bytes": 132340,
+      "sha256": "99676ec697ac9f7c9fcaf5bc47ae86bf31d2259e7b4af53221060f2bcb9f3258"
+    },
+    {
+      "path": "episode_000227.mcap",
+      "bytes": 105913,
+      "sha256": "21ab3ebb09c18b8462a9c110c15f9f17a14642385d5133c4e5b814b2ca0b9aad"
+    },
+    {
+      "path": "episode_000228.mcap",
+      "bytes": 110585,
+      "sha256": "a95b49cf9f80566675658892255b8d8557b0d1b5c40e86adfdf3b6648aa9e5c0"
+    },
+    {
+      "path": "episode_000229.mcap",
+      "bytes": 130853,
+      "sha256": "33378abd32c756fa80377ea59b2347834496d1d2ff121852acfe85ce981a2b19"
+    },
+    {
+      "path": "episode_000230.mcap",
+      "bytes": 117836,
+      "sha256": "c0f07316a59908ceb544990c281becb938e343e0d4f1750567d67461d7ee77fd"
+    },
+    {
+      "path": "episode_000231.mcap",
+      "bytes": 198680,
+      "sha256": "f428dd0493c2f608db280516b8c0d8ac044b3bc85eca7a9730aa09f6c0c04588"
+    },
+    {
+      "path": "episode_000232.mcap",
+      "bytes": 171666,
+      "sha256": "1e515e5603832981db0b79561b8f4c827f7e82d19d3cda4a1304eb84855d393d"
+    },
+    {
+      "path": "episode_000233.mcap",
+      "bytes": 212105,
+      "sha256": "ce996e91e01b871da5d883d478b117e44a365daabe7b365e7f016378850236d8"
+    },
+    {
+      "path": "episode_000234.mcap",
+      "bytes": 143312,
+      "sha256": "d58c9a4ef4c890f02ef8b08a7069065f5e08ef2dc40ba286dc314fb7fa97fae6"
+    },
+    {
+      "path": "episode_000235.mcap",
+      "bytes": 175626,
+      "sha256": "d0eadb9803cf8d305c05c004f9582d579fa8f70f420eb252f118ec72193c8ce9"
+    },
+    {
+      "path": "episode_000236.mcap",
+      "bytes": 144376,
+      "sha256": "c70b6bb4a025424e296b13416ea54f8a2dffa8faf6ba3571f62d621c2ca7d6a8"
+    },
+    {
+      "path": "episode_000237.mcap",
+      "bytes": 107926,
+      "sha256": "26d7ca3f8caa5500a9d0785a46d0bb0a912166a97307fddf85c65f9035079842"
+    },
+    {
+      "path": "episode_000238.mcap",
+      "bytes": 124800,
+      "sha256": "1ff4aac016e87fd2b63401e5d9a82c72100fae59c3a9e70f58939d8611165bd4"
+    },
+    {
+      "path": "episode_000239.mcap",
+      "bytes": 122716,
+      "sha256": "87d799d03c725b4a797886d24cc5458755e897e78b660b533809f5dba733d1d9"
+    },
+    {
+      "path": "episode_000240.mcap",
+      "bytes": 107044,
+      "sha256": "749f31faad5554b46c63035091efec7b89f7d620963be86098b062756395e278"
+    },
+    {
+      "path": "episode_000241.mcap",
+      "bytes": 103593,
+      "sha256": "dcd9127eb78ce62934e8b2e1afe37e9eaa3eac1fa926dc9006f06e25cd41e056"
+    },
+    {
+      "path": "episode_000242.mcap",
+      "bytes": 166959,
+      "sha256": "851c847198d360ebb857b38ffe53f63e5e62ae788033c7011c1478d503c1bc03"
+    },
+    {
+      "path": "episode_000243.mcap",
+      "bytes": 141091,
+      "sha256": "fb41613f5db57dc7c7308be7531fbe137caaf5c29d353f163bf242ad60d3bb7e"
+    },
+    {
+      "path": "episode_000244.mcap",
+      "bytes": 179983,
+      "sha256": "cd1f78ea236dd71f419be59d2cafea2baaae0d2a0422031c5a456c04fbf8cfbd"
+    },
+    {
+      "path": "episode_000245.mcap",
+      "bytes": 117400,
+      "sha256": "80010b5864a1f5ead561f3f6cc6528d55a00a030599457936b4ad9385eb97124"
+    },
+    {
+      "path": "episode_000246.mcap",
+      "bytes": 122259,
+      "sha256": "a2aafcc533cfbf77ce7d14ed89cb2402164514c790df113be107fcf91f3ccf1b"
+    },
+    {
+      "path": "episode_000247.mcap",
+      "bytes": 121203,
+      "sha256": "09189afd3cb5b769278832961534c2259a2fd7cc85a81e02e160490a2d9bf6f0"
+    },
+    {
+      "path": "episode_000248.mcap",
+      "bytes": 138217,
+      "sha256": "2da49733f8a000c8810a70402c55458ba2d9349ecc5eca94e80c0e8b7dfc8af9"
+    },
+    {
+      "path": "episode_000249.mcap",
+      "bytes": 132866,
+      "sha256": "843a144f25443a70a6f1517324d0dde273a401fbb21efeff8943da5b71ac675b"
+    },
+    {
+      "path": "episode_000250.mcap",
+      "bytes": 111273,
+      "sha256": "c356d44bfadbabf951e1e972a912839b588a4d1c45a42974306888b3fd0f52fd"
+    },
+    {
+      "path": "episode_000251.mcap",
+      "bytes": 153029,
+      "sha256": "2cdc9369386ca6fc855e6f1bf013be155cacdd0426a3b52252f3e7047df2001c"
+    },
+    {
+      "path": "episode_000252.mcap",
+      "bytes": 135858,
+      "sha256": "69768c2e183866fdb4dd02b6b9445e79bff71a3e8fd11ca2b17676e486d80b11"
+    },
+    {
+      "path": "episode_000253.mcap",
+      "bytes": 116532,
+      "sha256": "7eed62f08e8af724416cfcf04fd394b5514acb6053cf2860f0a1641264846fc4"
+    },
+    {
+      "path": "episode_000254.mcap",
+      "bytes": 156422,
+      "sha256": "860c6ba7cfa821f7782ddc6c148473ecaf99a76ec0003802b8f194adf5fabf48"
+    },
+    {
+      "path": "episode_000255.mcap",
+      "bytes": 128684,
+      "sha256": "aaa7dbe7c15eb665aa7e7e30bd3119629df107069314c318a2fc597d1008f383"
+    },
+    {
+      "path": "episode_000256.mcap",
+      "bytes": 146374,
+      "sha256": "043a969e6e2674d03fecd46dbc669f59ff27783f97680a23d832253d703c449b"
+    },
+    {
+      "path": "episode_000257.mcap",
+      "bytes": 109917,
+      "sha256": "5dc4bae6b3f1ef7a9874112b75147e68ebf9747e4442688664c1ee2af2aae17f"
+    },
+    {
+      "path": "episode_000258.mcap",
+      "bytes": 167714,
+      "sha256": "887488b87d9983efc7f52779de9172db5702fbb93cbddead5c83d1ef9ab36be5"
+    },
+    {
+      "path": "episode_000259.mcap",
+      "bytes": 210435,
+      "sha256": "8a88b287f758e23a5dbe35a6eb764cb0a27f5f91a874292e9470b9c3f63093db"
+    },
+    {
+      "path": "episode_000260.mcap",
+      "bytes": 103317,
+      "sha256": "2d1551b36af5880fa8d687d948b2714f792203f35d8c351661ceddd0d88649b1"
+    },
+    {
+      "path": "episode_000261.mcap",
+      "bytes": 103668,
+      "sha256": "6d05a44578fe0a823ee36b6ce032ab59b83869c180c0040719084138141b6c85"
+    },
+    {
+      "path": "episode_000262.mcap",
+      "bytes": 113947,
+      "sha256": "322a63ebf616956f9a9e438629144fe6ff187fd375e9dbdc5ef4272f0c5326f6"
+    },
+    {
+      "path": "episode_000263.mcap",
+      "bytes": 142831,
+      "sha256": "ddd28d939eb0724d87c3091a7c476575b34055cf5394428708c93832abf148c6"
+    },
+    {
+      "path": "episode_000264.mcap",
+      "bytes": 204428,
+      "sha256": "ab4d295d25ac212f059affa3be03456cffc4ac1c7f5e699f79c27d683b1f149a"
+    },
+    {
+      "path": "episode_000265.mcap",
+      "bytes": 135579,
+      "sha256": "75cc3a400e097246f57b1c3141a37d4425a55e612a32a40ba43629ae203837f3"
+    },
+    {
+      "path": "episode_000266.mcap",
+      "bytes": 189522,
+      "sha256": "22b8f3b9c93f54e79b0969aa6aa46fbedd2df358b7ac47e29a906a25ce823348"
+    },
+    {
+      "path": "episode_000267.mcap",
+      "bytes": 191091,
+      "sha256": "46f674c4d506c576ce6f5ff3432f8c3e8947d52a87e1db0535ab0640e79b5aa2"
+    },
+    {
+      "path": "episode_000268.mcap",
+      "bytes": 112567,
+      "sha256": "a5290dc55459d65e593d582781376b217b90283981da2c30d31829afad12e380"
+    },
+    {
+      "path": "episode_000269.mcap",
+      "bytes": 137176,
+      "sha256": "42ad4f7b0a406ae2205af50b50c1a0af20aafca7421b1ddda8ab64c6cbcc1813"
+    },
+    {
+      "path": "episode_000270.mcap",
+      "bytes": 154605,
+      "sha256": "50c0d8567cc4915c3c8374130a0720f85ffaf641ae97e99ec5079f156b072c39"
+    },
+    {
+      "path": "episode_000271.mcap",
+      "bytes": 140882,
+      "sha256": "1f30ee30d089a833ebf11565185b3b30904ea2576625868841bb1dbcc7dc0c26"
+    },
+    {
+      "path": "episode_000272.mcap",
+      "bytes": 137459,
+      "sha256": "53832c2e9627a9a4d6051e5a764231c1999b93d57179804e933e7d949e0956c4"
+    },
+    {
+      "path": "episode_000273.mcap",
+      "bytes": 184925,
+      "sha256": "2d892b913c759003ca50731fdc368cc585fbf5b73305182179d3fe4edec92a4e"
+    },
+    {
+      "path": "episode_000274.mcap",
+      "bytes": 172867,
+      "sha256": "193f896db4f957fe32c1b9ae276728c3b6fea4b6dc19acbb26ceb00dd3e55dfa"
+    },
+    {
+      "path": "episode_000275.mcap",
+      "bytes": 129642,
+      "sha256": "e3197c4997a4192097a604904ed9269ddea80fa0598dfe20a042ab21b6a1d800"
+    },
+    {
+      "path": "episode_000276.mcap",
+      "bytes": 111383,
+      "sha256": "2cff2712d7061846980fea2d3782d2944becbdad9572c962ccdfd8d1f9a7ca87"
+    },
+    {
+      "path": "episode_000277.mcap",
+      "bytes": 153077,
+      "sha256": "b4f4a73ff72886b7c93ea2ab5b8273fa073d229414d550f2b4c67ad96e2354a5"
+    },
+    {
+      "path": "episode_000278.mcap",
+      "bytes": 174938,
+      "sha256": "1e9fd3b4bb1a0939e2c5b667c5a86ca64b714f8a47892b02ac98f5d1726e0a54"
+    },
+    {
+      "path": "episode_000279.mcap",
+      "bytes": 145393,
+      "sha256": "400dfd0e47bae44e3e5fc27ec1e3f4f6bf5bd26e21fa2318e48073b7d0fcbb61"
+    },
+    {
+      "path": "episode_000280.mcap",
+      "bytes": 100344,
+      "sha256": "a5344ceaef9c1320e14dc2cd70da499a2d1053f9905659887bf0f1ec01261bd8"
+    },
+    {
+      "path": "episode_000281.mcap",
+      "bytes": 130978,
+      "sha256": "8356384e6d9b3e9854b8b47f034db1b7cb9a8778cc44f63736abe513a13dbf8b"
+    },
+    {
+      "path": "episode_000282.mcap",
+      "bytes": 195614,
+      "sha256": "801f9ff6b8a062ef2710a01619af5fc391583a5fd400e8bd567f3a053f7d14ac"
+    },
+    {
+      "path": "episode_000283.mcap",
+      "bytes": 97810,
+      "sha256": "e23277fcae86b78598a6ec1bac444e496ec8885f2513761c01a6cc6ee25c1016"
+    },
+    {
+      "path": "episode_000284.mcap",
+      "bytes": 105481,
+      "sha256": "d04dc255473bcabb8cb98e75e4559a5bced80cec9baab3d3f1ea0bb6530a9499"
+    },
+    {
+      "path": "episode_000285.mcap",
+      "bytes": 195749,
+      "sha256": "aa515e050aa5c58323484bf1656914efe7b69b14dbb58872e7dc14ad71a5123d"
+    },
+    {
+      "path": "episode_000286.mcap",
+      "bytes": 105371,
+      "sha256": "d6808823eabe13be00632ce7fde316d0884c6c02e58f2e0d6d53cec16f20b20a"
+    },
+    {
+      "path": "episode_000287.mcap",
+      "bytes": 98775,
+      "sha256": "f8a52dc8661f95c5adf270da1e999f45e7184805886986398890c86cbfd0de9d"
+    },
+    {
+      "path": "episode_000288.mcap",
+      "bytes": 147088,
+      "sha256": "c5cfbb2f5b049e8ef35354122036b04659c18b607472f4069d2e572111d0f364"
+    },
+    {
+      "path": "episode_000289.mcap",
+      "bytes": 103261,
+      "sha256": "d62b2d64d62a3408aab4dae0d0d5699ce3f349ad755d06f2d84b4ee1145de271"
+    },
+    {
+      "path": "episode_000290.mcap",
+      "bytes": 93901,
+      "sha256": "8563dc194524246605317da6cfdae0c66423462c86a58dd04fef8a7170c9d547"
+    },
+    {
+      "path": "episode_000291.mcap",
+      "bytes": 117887,
+      "sha256": "72771652059ad59289713a6f8c9221bcdf2ca5b15aa882df8850fc59c77af975"
+    },
+    {
+      "path": "episode_000292.mcap",
+      "bytes": 175800,
+      "sha256": "6f177e6810019e446d427586a4fb2d21e812b197e2721d16543004db7b8365d0"
+    },
+    {
+      "path": "episode_000293.mcap",
+      "bytes": 102586,
+      "sha256": "97df9538f8b04b61f936d53863943e623a2de8e5c2eb4ef628f3dbf942f1b4e0"
+    },
+    {
+      "path": "episode_000294.mcap",
+      "bytes": 98729,
+      "sha256": "ecf108969ac1dcddcf61cdfa6cd1fd3db9b29b1ab94c31d374b1f2c090cf829e"
+    },
+    {
+      "path": "episode_000295.mcap",
+      "bytes": 150893,
+      "sha256": "7f8dd68d0be34439ac2f5f179f3463e39afd082ac80f666e07c9d0da65780c1b"
+    },
+    {
+      "path": "episode_000296.mcap",
+      "bytes": 134846,
+      "sha256": "30da3cfb3fd30f4ba50482612ca1f76f54d4035c022d9604947a6faa9dbd5e3e"
+    },
+    {
+      "path": "episode_000297.mcap",
+      "bytes": 107802,
+      "sha256": "4c808551af0040f2afb77ea424b425b4d67a2738f0390bce4746daf2245250fe"
+    },
+    {
+      "path": "episode_000298.mcap",
+      "bytes": 142048,
+      "sha256": "ba6323d185795beaebc68cb3ecf5b9c3c88e61b87959acd66dc515a1d7c3e54b"
+    },
+    {
+      "path": "episode_000299.mcap",
+      "bytes": 177555,
+      "sha256": "b780748eb6f5593c8f96cb53e6c0e981c6328d604fdc228c44370ef8665f35a7"
+    },
+    {
+      "path": "episode_000300.mcap",
+      "bytes": 170758,
+      "sha256": "a2b96462fe10140dfba6c3cb05797c7b5b99296fed621969422abf03962d2d37"
+    },
+    {
+      "path": "episode_000301.mcap",
+      "bytes": 161687,
+      "sha256": "bca93ac41fa5fd4ef29e8478f000dbb871fae35b1150a7da7657764fe4fe1119"
+    },
+    {
+      "path": "episode_000302.mcap",
+      "bytes": 161027,
+      "sha256": "e3a189901e3d2f735094bda860f3ccea7ed97e631a0bf9e7e5b6d61e99305544"
+    },
+    {
+      "path": "episode_000303.mcap",
+      "bytes": 136676,
+      "sha256": "56cea275a35d87ded644d7d963b3fedb19745de86eb36b9af7d4de92989fd7f4"
+    },
+    {
+      "path": "episode_000304.mcap",
+      "bytes": 145041,
+      "sha256": "c3fc2fc8b3eb45c344c8dd1d7a3ead292a1e88907418795c9b38c7143b0ce9ac"
+    },
+    {
+      "path": "episode_000305.mcap",
+      "bytes": 132914,
+      "sha256": "d4489210418de750675519daef07869c90d26fd3df98362ded1e58056e7de185"
+    },
+    {
+      "path": "episode_000306.mcap",
+      "bytes": 122566,
+      "sha256": "7dce5b1ecadfc404ed2dc6d6ab883a53ded1b86bcca8b006e05d5125c9986a4e"
+    },
+    {
+      "path": "episode_000307.mcap",
+      "bytes": 154076,
+      "sha256": "121ebb41184e1ed4a6751f8ca281d5f7939f796817b70e572a64c012c33b469b"
+    },
+    {
+      "path": "episode_000308.mcap",
+      "bytes": 153860,
+      "sha256": "d9b7d60a1c2e2f704ddec0ec3a964eb77541bea67c9cf73dc221cc2b0c555844"
+    },
+    {
+      "path": "episode_000309.mcap",
+      "bytes": 128819,
+      "sha256": "0afc12bb4c2299a748b524abbca759efeade57878c832a7280e552e13e795889"
+    },
+    {
+      "path": "episode_000310.mcap",
+      "bytes": 184513,
+      "sha256": "983535d59b2b328d82ea1144de9829b4492038a436a5a87c3f0879c99f280056"
+    },
+    {
+      "path": "episode_000311.mcap",
+      "bytes": 111419,
+      "sha256": "825b05760206045510f5c06fd2b39911158d859a35087d5bacf411ef7e3d08bd"
+    },
+    {
+      "path": "episode_000312.mcap",
+      "bytes": 184970,
+      "sha256": "c51e4ad39d6ebbfda83c19aeceadf3e0dc03384b03ba770a267833647a190a9f"
+    },
+    {
+      "path": "episode_000313.mcap",
+      "bytes": 130174,
+      "sha256": "f68ff4e82a251ede888dec9ca52131274bab4c354e7d2180b0773fd7dbe942c9"
+    },
+    {
+      "path": "episode_000314.mcap",
+      "bytes": 136003,
+      "sha256": "8c07330ca149940f5f171bd6ea3309268a7eb5830993854a062732718e747904"
+    },
+    {
+      "path": "episode_000315.mcap",
+      "bytes": 118630,
+      "sha256": "e3a522d6f878522771459aaab8e949f939ab2f7149a8328196a5b833942a40ea"
+    },
+    {
+      "path": "episode_000316.mcap",
+      "bytes": 135806,
+      "sha256": "13672674e8e77cb7b68ad21078322c5d0bf19e2ec7a5d384029cdddcbf3f586d"
+    },
+    {
+      "path": "episode_000317.mcap",
+      "bytes": 178831,
+      "sha256": "73fdf8aeb221225fa586cadcc5ef8c2384ddca39b179fc7f0ce9e015bb59fc23"
+    },
+    {
+      "path": "episode_000318.mcap",
+      "bytes": 140065,
+      "sha256": "2f10777847fa017d4a8d075f74b9b67b97852f2942a7775c7ebb394750e782fc"
+    },
+    {
+      "path": "episode_000319.mcap",
+      "bytes": 102685,
+      "sha256": "8b15ca74180271b8e03d7224dbddb4c33209a0396aeaa8a11cf002a3ee018c53"
+    },
+    {
+      "path": "episode_000320.mcap",
+      "bytes": 131763,
+      "sha256": "4c60e883421608112806c8e969ed044893d3670cab5db2a1ee3f32e4ef66c4bd"
+    },
+    {
+      "path": "episode_000321.mcap",
+      "bytes": 139128,
+      "sha256": "81f8ff3122f83029eb26cc7d83c44704108a5c1e4c09399ac43107d9c1c2b7d4"
+    },
+    {
+      "path": "episode_000322.mcap",
+      "bytes": 134239,
+      "sha256": "70822af036b73cea0fa8754715ad9e6a01dad4bd65dc9c99e5a4254f828895a6"
+    },
+    {
+      "path": "episode_000323.mcap",
+      "bytes": 205901,
+      "sha256": "084e39876e2293174210f552af2dc294f8ff4a2f7e20adab00e1b1df51a2f0e4"
+    },
+    {
+      "path": "episode_000324.mcap",
+      "bytes": 128425,
+      "sha256": "a7d913537af93e03ca013991dee9b7d5e16dbbdbb63581a3188acad9580a0f27"
+    },
+    {
+      "path": "episode_000325.mcap",
+      "bytes": 105761,
+      "sha256": "2cc56078e02ec80acd6e2ede3749d1be6723c71a7c7487b16feae8b34af0457f"
+    },
+    {
+      "path": "episode_000326.mcap",
+      "bytes": 137857,
+      "sha256": "20d1ca54a2f239b0eb937f3b86762981397b537deba9419db77b78f471e0be08"
+    },
+    {
+      "path": "episode_000327.mcap",
+      "bytes": 200133,
+      "sha256": "ff623bc0480c9b9e5f4fbef4d590a10e4a5ad701824d2e46aaa5d610bb15f6be"
+    },
+    {
+      "path": "episode_000328.mcap",
+      "bytes": 116971,
+      "sha256": "bc2a85dc05857fa8c9deba535b88d9eed20bb42fae823dcd9686045e79dde95d"
+    },
+    {
+      "path": "episode_000329.mcap",
+      "bytes": 137704,
+      "sha256": "e435270119852cb2687281a10038bb6a553b3320bf69150b5b6b101c66b72420"
+    },
+    {
+      "path": "episode_000330.mcap",
+      "bytes": 127661,
+      "sha256": "580b5aea9508de8a957a66cddfc17ef4fb1e6404621bbde07e9977896f9e8f98"
+    },
+    {
+      "path": "episode_000331.mcap",
+      "bytes": 134836,
+      "sha256": "640ec5db2b5fd7c9704e71ce3d609af87c68c74149d409328d383281c0112f59"
+    },
+    {
+      "path": "episode_000332.mcap",
+      "bytes": 138009,
+      "sha256": "a27f719ece4bc5b7f04fc4edb132ea7ecc9cf9913ea139ce50ccb1f3d5f40e20"
+    },
+    {
+      "path": "episode_000333.mcap",
+      "bytes": 94608,
+      "sha256": "4fb8a1ec8cebb9adc9f43733ff0621347f0a08e19a15db8ca1c5619c9eb4ab89"
+    },
+    {
+      "path": "episode_000334.mcap",
+      "bytes": 121618,
+      "sha256": "3f7c8e7d442e0fa931e15353b61bb48e3bf30239c1fe4466440c42f7e5663031"
+    },
+    {
+      "path": "episode_000335.mcap",
+      "bytes": 119481,
+      "sha256": "82b636fb3ad2d1848495d7a5454cdcfec1a4e0c9645ae7e2070bb11e942c4357"
+    },
+    {
+      "path": "episode_000336.mcap",
+      "bytes": 102664,
+      "sha256": "341b9dd74141def3ea359c40a9d9cd874bd79a38e1fe07784d24d13da50c5842"
+    },
+    {
+      "path": "episode_000337.mcap",
+      "bytes": 208073,
+      "sha256": "df0f10040ebda4240a98fe7f3be614294c76906e31c2b97be2690f57ce5da93a"
+    },
+    {
+      "path": "episode_000338.mcap",
+      "bytes": 101970,
+      "sha256": "40db43ba3ace2d96cfd0653816a78382f492a016ac90d0eed0c7a2b0fef4ba04"
+    },
+    {
+      "path": "episode_000339.mcap",
+      "bytes": 140350,
+      "sha256": "f1626d1332d12ac5b92f6a4503656a01af3e95a63f93bc8dde3682605b82b38d"
+    },
+    {
+      "path": "episode_000340.mcap",
+      "bytes": 138576,
+      "sha256": "ab2be9f058260df62aab87eb7999878373a0ed959e7c92d376eac5f7e6c667cb"
+    },
+    {
+      "path": "episode_000341.mcap",
+      "bytes": 180357,
+      "sha256": "b77443deb393441ec51b20fb80a1f48726ebbfa976a923f8fd013173b56c0a1f"
+    },
+    {
+      "path": "episode_000342.mcap",
+      "bytes": 139185,
+      "sha256": "5cdf9e3463fa75f47e818a95d21856bcdd798def41cefd7c215799de2a042d04"
+    },
+    {
+      "path": "episode_000343.mcap",
+      "bytes": 103048,
+      "sha256": "ab892aeea298fa89684cce532b8de4f9f64eb77c0a1ac87886e1744a01034f11"
+    },
+    {
+      "path": "episode_000344.mcap",
+      "bytes": 116562,
+      "sha256": "584582be1895a1635fbf1fc32e26038f2d82c30839f62fefdbe2b7c663bbd4ec"
+    },
+    {
+      "path": "episode_000345.mcap",
+      "bytes": 142344,
+      "sha256": "df949dfea64c5f7e775e1afc544c5bdd52c0b19f100ef6fe78e75b1eefbc4556"
+    },
+    {
+      "path": "episode_000346.mcap",
+      "bytes": 111213,
+      "sha256": "08d962563d9a0dc0f474244cba42aa6d720808fc6fe6664db3ee58f7b1ce8aa4"
+    },
+    {
+      "path": "episode_000347.mcap",
+      "bytes": 99294,
+      "sha256": "d88f2be9efe56e7d1a8adbf4e420d672246476f9bde7713559ae2c20c025a201"
+    },
+    {
+      "path": "episode_000348.mcap",
+      "bytes": 110482,
+      "sha256": "3940fe47124c50c469603080b7500d217598b036a0efc5acd6c8f2f8ed7be30d"
+    },
+    {
+      "path": "episode_000349.mcap",
+      "bytes": 120450,
+      "sha256": "438ebf0d872854d23f7e39ec14edc86539d094737e3d5818fa31c62bb7e44e02"
+    },
+    {
+      "path": "episode_000350.mcap",
+      "bytes": 110403,
+      "sha256": "a683ba452dd2864834f1a2ff8800edc8e0ea2d828a183a6ee2e7ecd788ca3085"
+    },
+    {
+      "path": "episode_000351.mcap",
+      "bytes": 131238,
+      "sha256": "e137a957ef5bc5e07e777517c4fbe1e9c1d2b6b8ffc52bc6bea0e775c8180a4f"
+    },
+    {
+      "path": "episode_000352.mcap",
+      "bytes": 128695,
+      "sha256": "11a5d20056abf30dd9602e14dc5ac9507039a84ca17258f30ed578f94bc15a7f"
+    },
+    {
+      "path": "episode_000353.mcap",
+      "bytes": 110752,
+      "sha256": "91dda50e64fc2b698f494a7757b57ad9753eee4888c60d9be2102e0ee2120500"
+    },
+    {
+      "path": "episode_000354.mcap",
+      "bytes": 91437,
+      "sha256": "7d834a599aa9bc533ae08e00be6824c79619f7a80ec6fdea7ba376413b260f1e"
+    },
+    {
+      "path": "episode_000355.mcap",
+      "bytes": 129862,
+      "sha256": "c454736f737363181e0879be41729414a1de627de857871add6d0fca76ab1a7b"
+    },
+    {
+      "path": "episode_000356.mcap",
+      "bytes": 100959,
+      "sha256": "e6eb7404a00dfbce4baeafaa8510624fe7155609ea34cc5217fcf9456e0dc880"
+    },
+    {
+      "path": "episode_000357.mcap",
+      "bytes": 141146,
+      "sha256": "84c733c79d4895561e59ccb6e1785b56b839adddfff962a6a0f51bf768dd5177"
+    },
+    {
+      "path": "episode_000358.mcap",
+      "bytes": 139173,
+      "sha256": "c4dc788befff804e898ac714d4e4d0c7c1c9c1c45227c3ac899d7bb466c41359"
+    },
+    {
+      "path": "episode_000359.mcap",
+      "bytes": 123330,
+      "sha256": "3a792be56b1b88a447b862d03f21365d3fba88ff242ac5466f67bc1525002ba3"
+    },
+    {
+      "path": "episode_000360.mcap",
+      "bytes": 199061,
+      "sha256": "145f97531a09a7d599ef29cca133e0a644ab954e2f4add90bfdff9f4d0f975c3"
+    },
+    {
+      "path": "episode_000361.mcap",
+      "bytes": 102525,
+      "sha256": "4afd76d5a4efccffcd6c2f2188cd939d3f0e66a3a6fdef1cc7139db374ea2198"
+    },
+    {
+      "path": "episode_000362.mcap",
+      "bytes": 107677,
+      "sha256": "19b54f371a56c5ef64371ba29ac88c0ea69175e4d6c3474acf500b126f0b0c22"
+    },
+    {
+      "path": "episode_000363.mcap",
+      "bytes": 102518,
+      "sha256": "85035cb93ec0c974e582e962c23fa080d062a9f69cb449f633e626b9efe90bd2"
+    },
+    {
+      "path": "episode_000364.mcap",
+      "bytes": 121972,
+      "sha256": "d63fda75a6695c5fa5f7bfbe5f8ef7a2ad379b29fc37ca8be68491d79fc8a751"
+    },
+    {
+      "path": "episode_000365.mcap",
+      "bytes": 151942,
+      "sha256": "9cc702a9e0fc147817a7f73578dcf7a9d3c79a838028ebdd17ee4a1e5b2b1271"
+    },
+    {
+      "path": "episode_000366.mcap",
+      "bytes": 130706,
+      "sha256": "70c76ef8704eea4181be1ecca79fefa104e07e75f99986adc868afce7f89db38"
+    },
+    {
+      "path": "episode_000367.mcap",
+      "bytes": 146070,
+      "sha256": "0648d47de149e809435205c34a5251e64f48b90544e76f2a18d4249b04eb529e"
+    },
+    {
+      "path": "episode_000368.mcap",
+      "bytes": 101315,
+      "sha256": "64aeb44763e142f68ce41b279c308894b79e60a932461cabba43860cc7407702"
+    },
+    {
+      "path": "episode_000369.mcap",
+      "bytes": 124555,
+      "sha256": "277e8615685e8ded0acbe6d45745b3682e268270f741316019fda248f2d60cae"
+    },
+    {
+      "path": "episode_000370.mcap",
+      "bytes": 144318,
+      "sha256": "b828238c5ce95a5501f6554ddad17fc284095a3b7c109f74d34f6c91bf99df7a"
+    },
+    {
+      "path": "episode_000371.mcap",
+      "bytes": 190895,
+      "sha256": "8eed7e055b45b6e327b03098b8ecb8e7eeb16d59af455c78224c6e5b63c911bc"
+    },
+    {
+      "path": "episode_000372.mcap",
+      "bytes": 106772,
+      "sha256": "d75de51994ec0dfc4fe1435b416bcf453b088de04fe5a50688de9b6367ba8b44"
+    },
+    {
+      "path": "episode_000373.mcap",
+      "bytes": 135301,
+      "sha256": "6efe633368b1b000adff72ecf7d9ebcfb63d45f05eb60655eb681a6fc8bf0533"
+    },
+    {
+      "path": "episode_000374.mcap",
+      "bytes": 119512,
+      "sha256": "69f5e2d51eba612f3ad192bad629f5d298554491e5adf4ffe0ca38e8de42adf6"
+    },
+    {
+      "path": "episode_000375.mcap",
+      "bytes": 137864,
+      "sha256": "f27d100acb983163e615746aaa45d974c561ecfa41bcf87ef109dff414868650"
+    },
+    {
+      "path": "episode_000376.mcap",
+      "bytes": 187794,
+      "sha256": "e4e60b0ccee4765232a25816adc0cabd33fa3feeafd96912d046bce9ccf9da17"
+    },
+    {
+      "path": "episode_000377.mcap",
+      "bytes": 143293,
+      "sha256": "5fbb4cea0226f45228b756f4fb4284d6ee2a9d56159ae2a526789f560950b033"
+    },
+    {
+      "path": "episode_000378.mcap",
+      "bytes": 176638,
+      "sha256": "eb5d00d0e4c71067da07926a12e4836705c83b8d21ff615be3b07f98ace37bd7"
+    },
+    {
+      "path": "episode_000379.mcap",
+      "bytes": 117856,
+      "sha256": "1c3dee892390bb5948843badbc28373db02b2e77f490cf8e931cae85b17f5c59"
+    },
+    {
+      "path": "episode_000380.mcap",
+      "bytes": 116037,
+      "sha256": "aff147d03f1cde152a17d35bf8fae812d84e741196033f038f98cbfca429403c"
+    },
+    {
+      "path": "episode_000381.mcap",
+      "bytes": 115518,
+      "sha256": "c4c3f87a56e2ca24511b71cd930059bd77347ad67c19df03c175843dc7316bb7"
+    },
+    {
+      "path": "episode_000382.mcap",
+      "bytes": 193080,
+      "sha256": "e6c4ee553b67c6cda5e64fedc485a4df52ab324d67d49c7486e423017ca3e7b0"
+    },
+    {
+      "path": "episode_000383.mcap",
+      "bytes": 150630,
+      "sha256": "ea523127c007529f2cf8ac6200af22b9809d9bb2401eb7d59fef31632b22f860"
+    },
+    {
+      "path": "episode_000384.mcap",
+      "bytes": 139841,
+      "sha256": "2a656e109bbfaf5d4285d716b67b77ed18ac8624ff909302ba95bef012935cdb"
+    },
+    {
+      "path": "episode_000385.mcap",
+      "bytes": 136211,
+      "sha256": "d92ae26335d2c5ed975b17c66cc3143e1914c0ac23f5c5cf21437b86b0b9562f"
+    },
+    {
+      "path": "episode_000386.mcap",
+      "bytes": 125544,
+      "sha256": "911a44609ec39a1891f15fd261b24459faa9a106e49e24094e3702d4e7a9b410"
+    },
+    {
+      "path": "episode_000387.mcap",
+      "bytes": 126418,
+      "sha256": "06373f52ad31edff18930d796150b7d44a35253ced570634a434e48e131f363d"
+    },
+    {
+      "path": "episode_000388.mcap",
+      "bytes": 162058,
+      "sha256": "99e04aaa0bcd8dbf4176989578f2b95ca4571e0564a1442d5b8e006c3e93d4eb"
+    },
+    {
+      "path": "episode_000389.mcap",
+      "bytes": 99982,
+      "sha256": "36640a80e17fa1c0e761cf20ca262b8529fbfc6925b15f49eb6cb04adec110f9"
+    },
+    {
+      "path": "episode_000390.mcap",
+      "bytes": 169654,
+      "sha256": "d22151001fba56dc58836569d01857a50fdba5177b0f728480e4933dbce20045"
+    },
+    {
+      "path": "episode_000391.mcap",
+      "bytes": 113848,
+      "sha256": "7ed304b37a80601c3247195121796a1df557789b3aab346268ec4ae44aa4d44c"
+    },
+    {
+      "path": "episode_000392.mcap",
+      "bytes": 130156,
+      "sha256": "cecf91ad3220b43b27194c72609ad24a7f92ded99a1f710ba809f271b74ffe5a"
+    },
+    {
+      "path": "episode_000393.mcap",
+      "bytes": 145220,
+      "sha256": "6aa0d7837f579335933638028d388812fa455f68cae3a5a28eee69b217e9f6bf"
+    },
+    {
+      "path": "episode_000394.mcap",
+      "bytes": 122651,
+      "sha256": "2958cb1aaa4429f610e468570706bc8d2dfa0ecb7eb29063223c4335c82a025a"
+    },
+    {
+      "path": "episode_000395.mcap",
+      "bytes": 109211,
+      "sha256": "ed43e6fb7e9f95eed8583aa4ed71797ee0dbfdd0055eed581ee38e3d4555c35d"
+    },
+    {
+      "path": "episode_000396.mcap",
+      "bytes": 216108,
+      "sha256": "a3632afc8cf679298233a6699a6518236223595ce3e55271b9c9299aba19794a"
+    },
+    {
+      "path": "episode_000397.mcap",
+      "bytes": 138916,
+      "sha256": "12fb33f237c6da441b4ed10a4e1d51d7cb6d951951f78275fe162292c6b75739"
+    },
+    {
+      "path": "episode_000398.mcap",
+      "bytes": 156788,
+      "sha256": "9846404f6c6c20548e503809df13c496f54e764f65f320c708145823d1e537dd"
+    },
+    {
+      "path": "episode_000399.mcap",
+      "bytes": 128512,
+      "sha256": "04d594827b9a5dfe6bab54a6d9408192981c4f8ec4fb952acb13b2833e640b32"
+    },
+    {
+      "path": "episode_000400.mcap",
+      "bytes": 131732,
+      "sha256": "882882b326f85fe32880ce9dcc91ff98ce96a2bb745723e7630c4b7c7eaa5c28"
+    },
+    {
+      "path": "episode_000401.mcap",
+      "bytes": 168400,
+      "sha256": "4f36ea57f14052a5c174f711ba224ff49413cae0808d0c7db27314f48835115f"
+    },
+    {
+      "path": "episode_000402.mcap",
+      "bytes": 135541,
+      "sha256": "1f2ab68ddd742dd2d97fdab4f9002924b5333eeab85bb604287b47347c0e08bd"
+    },
+    {
+      "path": "episode_000403.mcap",
+      "bytes": 105416,
+      "sha256": "b640af57b23f72dd4b8630f4c3757842e23c987f60a9dee49b8a736aaaa03427"
+    },
+    {
+      "path": "episode_000404.mcap",
+      "bytes": 129880,
+      "sha256": "dac5d5e38949b53dd23ccd524b2cb9f0ee38722a970222dd3fb647f063bd13d5"
+    },
+    {
+      "path": "episode_000405.mcap",
+      "bytes": 139474,
+      "sha256": "5ace51585e89439aa268418d127c6862d5a5574776498dab88f2a29e57e83506"
+    },
+    {
+      "path": "episode_000406.mcap",
+      "bytes": 111958,
+      "sha256": "cdd58c2511fd4e3d665d5d4873fe42c6ddacdaa6e50d275340b0a2fd7d5fc56d"
+    },
+    {
+      "path": "episode_000407.mcap",
+      "bytes": 140438,
+      "sha256": "d850f772c19bed40ef4b43e7384c6390b61783eb9184454460c0a9bbfa5b5826"
+    },
+    {
+      "path": "episode_000408.mcap",
+      "bytes": 118946,
+      "sha256": "9fbcd6899208e73e4c33c1673ea9f3be832e4b3707cd73f3da3b94e33aa86992"
+    },
+    {
+      "path": "episode_000409.mcap",
+      "bytes": 129646,
+      "sha256": "012cbbd0bc0d336dd4b3395cf157824ad48b8961fd6a7021d8134345eccb7e6b"
+    },
+    {
+      "path": "episode_000410.mcap",
+      "bytes": 127781,
+      "sha256": "058489387fb33e35aa842ee52428f3a60a8420b1742b62c3158622efbd03e49b"
+    },
+    {
+      "path": "episode_000411.mcap",
+      "bytes": 98223,
+      "sha256": "16d9c0e382cd1bdaeeaef527d2bdfaec2352b3e85f8cb124b892267fcacaf33a"
+    },
+    {
+      "path": "episode_000412.mcap",
+      "bytes": 195748,
+      "sha256": "837580abd4ee5382a5be4a6de8d205d9d88e8bdede0cb94b1407be9a7cb6fbe2"
+    },
+    {
+      "path": "episode_000413.mcap",
+      "bytes": 120519,
+      "sha256": "461b57dd9f2fd77e5ab4e4f10c25549170a60c506fbf09c7994f89ca80c2e2d9"
+    },
+    {
+      "path": "episode_000414.mcap",
+      "bytes": 162577,
+      "sha256": "feda4d7581b71bb4f01b59bfe14d908358dcd0e9938efaf60f8746dc2394975d"
+    },
+    {
+      "path": "episode_000415.mcap",
+      "bytes": 119394,
+      "sha256": "a9fd0db4b8f2c67a6edcd6fa5b171b8a050f4814a822e3589a462651ed08b8ec"
+    },
+    {
+      "path": "episode_000416.mcap",
+      "bytes": 132333,
+      "sha256": "259c17165494e8ec271c9caa4f690b840b801fc2c7d46f025565dda4f2fbd5f2"
+    },
+    {
+      "path": "episode_000417.mcap",
+      "bytes": 136099,
+      "sha256": "1797a36cfd442d4e2a12f3d3bb019cdbff51654bb5b448f686b5b8b036bda41c"
+    },
+    {
+      "path": "episode_000418.mcap",
+      "bytes": 116818,
+      "sha256": "5c5784f7b5b4301520d7c843be867458950b2e13789ab77fb9e593a229db98ce"
+    },
+    {
+      "path": "episode_000419.mcap",
+      "bytes": 152847,
+      "sha256": "dcb078ec9a11f285aca36e845503212dcc5e5aacb2892449c03e41c694aee2fa"
+    },
+    {
+      "path": "episode_000420.mcap",
+      "bytes": 153359,
+      "sha256": "7599c6dc0fe981b945fa53cc94f3ce1bd8a3fc630fd1c59089af412b1e51b008"
+    },
+    {
+      "path": "episode_000421.mcap",
+      "bytes": 117394,
+      "sha256": "de514ba79ab510b725ade98e492b4ace0ff9d7450064b956197c171616bee468"
+    },
+    {
+      "path": "episode_000422.mcap",
+      "bytes": 125392,
+      "sha256": "c8013de9e514b13ed13319c1165ad0ce0d4403f40439da6283ad4bc7c0feb44a"
+    },
+    {
+      "path": "episode_000423.mcap",
+      "bytes": 119583,
+      "sha256": "751102ac7c361d36db1e41f8b9626783b8039a063ea54130adbea65716723c5f"
+    },
+    {
+      "path": "episode_000424.mcap",
+      "bytes": 112502,
+      "sha256": "1dadc1644b6cefb45006d2a4bf3011fcb5b7dfd6b0fe8a8f6ccedfb574eb9934"
+    },
+    {
+      "path": "episode_000425.mcap",
+      "bytes": 165045,
+      "sha256": "4b87df7169db2c7309827e81e75813b05bd2b662848165eaee2447c711393cb1"
+    },
+    {
+      "path": "episode_000426.mcap",
+      "bytes": 113194,
+      "sha256": "a04f8541681d23fcd5f002505b596ffd98da9f2602cfa92ac8aa392c6824e047"
+    },
+    {
+      "path": "episode_000427.mcap",
+      "bytes": 174990,
+      "sha256": "540af0592722c14df950e6ec4be1b8eb97ccb9872df4b0b8b723da6278312b8d"
+    },
+    {
+      "path": "episode_000428.mcap",
+      "bytes": 149363,
+      "sha256": "057f6ae946e9f3063f0e82ba5402b28115098323418a91e645916f5627d94904"
+    },
+    {
+      "path": "episode_000429.mcap",
+      "bytes": 99815,
+      "sha256": "7015fa906e7f17961bd0648037e892d1e4b52649b7b14de69b04202a31423878"
+    },
+    {
+      "path": "episode_000430.mcap",
+      "bytes": 114805,
+      "sha256": "f1d6b2aa5481bc74d2cfb39ccac08514789166c8aa1776e10a4ed78e556b695f"
+    },
+    {
+      "path": "episode_000431.mcap",
+      "bytes": 96531,
+      "sha256": "70b7a172cc971a8bf845efbd646d7ffecdc2f1cd684538e78d18d35a8ca8e450"
+    },
+    {
+      "path": "episode_000432.mcap",
+      "bytes": 135957,
+      "sha256": "323392d49526ae934a1214cdc1c3972c32fe58c8cf1fbf6184509dccbe2cff4c"
+    },
+    {
+      "path": "episode_000433.mcap",
+      "bytes": 130934,
+      "sha256": "e547742a52de8304f7a219125c7abdf39e134c325168133c8fab6306bb208248"
+    },
+    {
+      "path": "episode_000434.mcap",
+      "bytes": 130815,
+      "sha256": "17601fc2e4a3470dae55249bd2b5a8ac38ab89e2d9bf32bac9db242fe521a4cd"
+    },
+    {
+      "path": "episode_000435.mcap",
+      "bytes": 140850,
+      "sha256": "0c8cbda7abb2e8d2d7dcf1abbea7a04625c305ed96188d850d3516592bcdae17"
+    },
+    {
+      "path": "episode_000436.mcap",
+      "bytes": 134198,
+      "sha256": "61ebbd1c249194679ad7e0fac89ef873c8ab5950894437a39059a89fe7b18ab7"
+    },
+    {
+      "path": "episode_000437.mcap",
+      "bytes": 119835,
+      "sha256": "7ec333c9fefa901633ef74a5d8efa3b0e74d84d4977ff4c676aa4e85e61385dd"
+    },
+    {
+      "path": "episode_000438.mcap",
+      "bytes": 139632,
+      "sha256": "aa57b953fdee9324f8d8c41c93aabc3350b4eccd7efea7eff29ddf0ec01fc34d"
+    },
+    {
+      "path": "episode_000439.mcap",
+      "bytes": 116408,
+      "sha256": "786afb43b93bbe988e5ae89fc43118d85e4ef39b01d116e84723632773a2db2e"
+    },
+    {
+      "path": "episode_000440.mcap",
+      "bytes": 100517,
+      "sha256": "3336c409c43d932530782bac9bea4d4d7e4c4f493e3d200f24bf6a1e81c675a6"
+    },
+    {
+      "path": "episode_000441.mcap",
+      "bytes": 138259,
+      "sha256": "e5750b7f72142646a19060314f040d1cebb659689d9ccfc7cfd0335ebb0efb68"
+    },
+    {
+      "path": "episode_000442.mcap",
+      "bytes": 94714,
+      "sha256": "dcc340a5772602cf94181c65a91e4094c920460a0f5a3ec18a0de760f2c781e0"
+    },
+    {
+      "path": "episode_000443.mcap",
+      "bytes": 161415,
+      "sha256": "900da82080f3d2f11c903cb367571976326ed34f3e2df74b9285fe323e3f5294"
+    },
+    {
+      "path": "episode_000444.mcap",
+      "bytes": 192620,
+      "sha256": "b26cf374236d1760d92c3b7647fb4741130eca316084f7e2b7fee09012fd2f2b"
+    },
+    {
+      "path": "episode_000445.mcap",
+      "bytes": 208314,
+      "sha256": "2eecc80b6059e90294412dd468d5396ebd88e174bda191d1b38e2751e571e0e2"
+    },
+    {
+      "path": "episode_000446.mcap",
+      "bytes": 197781,
+      "sha256": "d1704f0477fa695b0463925ff20b0eb32b292cf3ee0024bfdf7611503f2fbdd9"
+    },
+    {
+      "path": "episode_000447.mcap",
+      "bytes": 120621,
+      "sha256": "5778c31ad004f822026500bfbb28932b387adb275bd9b7395e8d3575915abafe"
+    },
+    {
+      "path": "episode_000448.mcap",
+      "bytes": 128524,
+      "sha256": "b8d7c733bce17f88a139a2292438679f03c5b4d982bf10e51119c4e386461a8c"
+    },
+    {
+      "path": "episode_000449.mcap",
+      "bytes": 149261,
+      "sha256": "63b29c448e2d2208cebeb717550715482063d0f065c78c6e7f6a4513cd9e561f"
+    },
+    {
+      "path": "episode_000450.mcap",
+      "bytes": 136635,
+      "sha256": "32afd994aad88cc72e15267991b63fbafa824d1a0c6668fdc53c8570f3ec253b"
+    },
+    {
+      "path": "episode_000451.mcap",
+      "bytes": 129473,
+      "sha256": "ee4f4d2b1c3dea7dd67ee14ee1d2f74bbc628d6a3591cb184db80985d4749d0b"
+    },
+    {
+      "path": "episode_000452.mcap",
+      "bytes": 104340,
+      "sha256": "f655225d93adf9f301b3daad312bb43614cb5ab0196d57c62b1018310bc5ff1e"
+    },
+    {
+      "path": "episode_000453.mcap",
+      "bytes": 111566,
+      "sha256": "1a5fcc79fc284220f90a46883d797b71b531fab4bcaab7b20b22b8b217c18a3d"
+    },
+    {
+      "path": "episode_000454.mcap",
+      "bytes": 160550,
+      "sha256": "a9430a4927946405a3f3497613a4c49f4104ec10521e36d86536d386f450e595"
+    },
+    {
+      "path": "episode_000455.mcap",
+      "bytes": 123876,
+      "sha256": "6e17fa3e4a8458d91d461770f3f3cad5bfc21fec1810249828db9990f9b4d573"
+    },
+    {
+      "path": "episode_000456.mcap",
+      "bytes": 132421,
+      "sha256": "03e51421f0179588169977e94fa3bd1030ae903430cf55805c7903a5cb211b69"
+    },
+    {
+      "path": "episode_000457.mcap",
+      "bytes": 129449,
+      "sha256": "97374efd7d8c71d064bff9895355f6e1f78b608c793c429d872e420f13e0bc47"
+    },
+    {
+      "path": "episode_000458.mcap",
+      "bytes": 99722,
+      "sha256": "076259fbacb333f6758aa9b14b4742f5144909c0176d053dfb5ae7f8df849f3f"
+    },
+    {
+      "path": "episode_000459.mcap",
+      "bytes": 142781,
+      "sha256": "ee4308122e5aeb5b60b8f889d979b92f9c45ca2c3724def373dd8ec15441f80f"
+    },
+    {
+      "path": "episode_000460.mcap",
+      "bytes": 133590,
+      "sha256": "a288d9f1221ca46b97e39ac8661a2781dcb3924b36f1d6ded779ca869ea5f86c"
+    },
+    {
+      "path": "episode_000461.mcap",
+      "bytes": 176237,
+      "sha256": "367b24a36584383e17e67435835e5068d489a381d1b52b4dece009f71d81f424"
+    },
+    {
+      "path": "episode_000462.mcap",
+      "bytes": 118558,
+      "sha256": "2a7afc347b54a8ec21e1e8427a30ede331e7cd14d2b756b34fd1eaf5f4723405"
+    },
+    {
+      "path": "episode_000463.mcap",
+      "bytes": 142627,
+      "sha256": "55dd99b5020e9f656441d12d9e1ca1c5c67fd610d1ad41048572fa8ac8158942"
+    },
+    {
+      "path": "episode_000464.mcap",
+      "bytes": 127108,
+      "sha256": "78c2380ecff11e25294edd53641894641e96cab642e8e3a99383828a56c6e50b"
+    },
+    {
+      "path": "episode_000465.mcap",
+      "bytes": 210616,
+      "sha256": "b23c069b1a57976ecea2dc599175188f1d3ae7094f30376b8083fe1c0c210ace"
+    },
+    {
+      "path": "episode_000466.mcap",
+      "bytes": 169994,
+      "sha256": "87a67bb6d279ea40601c5ce2928c89d882536d9cddd9ee881d253594d812978a"
+    },
+    {
+      "path": "episode_000467.mcap",
+      "bytes": 124553,
+      "sha256": "1c70f5e3a3e5b26a330e50983265dcb1378bc4ba5b6a7e68413799982cf6cc2a"
+    },
+    {
+      "path": "episode_000468.mcap",
+      "bytes": 113665,
+      "sha256": "5308051168f53bcaa5030ed5740d918f97f0ea03161ed12f512f3db8424ac6ce"
+    },
+    {
+      "path": "episode_000469.mcap",
+      "bytes": 172540,
+      "sha256": "803a6d6cf9d0dab10b8b6f0db6646f0fe94630a9318fb48df33fa9c51726d6d2"
+    },
+    {
+      "path": "episode_000470.mcap",
+      "bytes": 164325,
+      "sha256": "1935e7c11237cd4bf14e8eae5713688b1338dfa8f87c29d335efe636c503cf36"
+    },
+    {
+      "path": "episode_000471.mcap",
+      "bytes": 131995,
+      "sha256": "6aed6c1cb70cc20445b1406f9b3a62cda01f5be377d596626510fa95a73ce13f"
+    },
+    {
+      "path": "episode_000472.mcap",
+      "bytes": 121709,
+      "sha256": "0c70e1a6d0984284c187c736b8deaee6254b4fdfd1071f1de4789848bc992cdc"
+    },
+    {
+      "path": "episode_000473.mcap",
+      "bytes": 132527,
+      "sha256": "c7de62efa8b09717ee4e43a5bd8e91041cad51f2c1530248e240d0cd25a0376d"
+    },
+    {
+      "path": "episode_000474.mcap",
+      "bytes": 97125,
+      "sha256": "635b1978532097a1a3c79b5898d837fffdf37dbdf7df0fd81ac87621e5217a24"
+    },
+    {
+      "path": "episode_000475.mcap",
+      "bytes": 141210,
+      "sha256": "4fe73d86669f82ade76d7b4750056f365fbd126c5f8f1049e162d0122ace20bf"
+    },
+    {
+      "path": "episode_000476.mcap",
+      "bytes": 106856,
+      "sha256": "5de18cfa5969b83e51d0b672dcefafaa719845bf4eae957a5483fcfcb5dc258a"
+    },
+    {
+      "path": "episode_000477.mcap",
+      "bytes": 163661,
+      "sha256": "b94e12ca257c915590c867e3bc6e433f1e550ef4243cb5a915f21203df73e419"
+    },
+    {
+      "path": "episode_000478.mcap",
+      "bytes": 213953,
+      "sha256": "09920bd7e93b946cbe2cfaa9333073cc35d5896860277a74d468722120d9e2ad"
+    },
+    {
+      "path": "episode_000479.mcap",
+      "bytes": 141558,
+      "sha256": "021b94329f9030b59491529ba6de9a7b67db348fc1686bc9ac8ffb630c333b9d"
+    },
+    {
+      "path": "episode_000480.mcap",
+      "bytes": 107900,
+      "sha256": "794a6267fbc830ee93eb94e51040b3920a15d792b836782facd8009d7e31b9c9"
+    },
+    {
+      "path": "episode_000481.mcap",
+      "bytes": 105097,
+      "sha256": "cb9a738848f65f055e813cf327d75f550128d45e3dfd57a09e3523beb710723a"
+    },
+    {
+      "path": "episode_000482.mcap",
+      "bytes": 140256,
+      "sha256": "d32ca9649448c167d6aa306a4a91ff71cc8b36893c73646cde9f08ccc9e1cacc"
+    },
+    {
+      "path": "episode_000483.mcap",
+      "bytes": 168385,
+      "sha256": "f9b3351085854ece3311be325fddbd1afb127322efc91a8e5b4288d57708a7d6"
+    },
+    {
+      "path": "episode_000484.mcap",
+      "bytes": 192446,
+      "sha256": "882882f8dc4fd28d5d6f4563c8708ccd5df323278f41b7394d7e3e82a9fe1f35"
+    },
+    {
+      "path": "episode_000485.mcap",
+      "bytes": 134898,
+      "sha256": "4450159b877466444c8807927b1bb01d58c9cd9923f0aab0ba8c90dd570cf9d7"
+    },
+    {
+      "path": "episode_000486.mcap",
+      "bytes": 99032,
+      "sha256": "eb89424f5bd8f549b4ccaf7777652d40c131d23097bfbe77c2c7098c8850d985"
+    },
+    {
+      "path": "episode_000487.mcap",
+      "bytes": 102919,
+      "sha256": "7d44fe51a3d0c6d91d58946a5230c3d888cbe682f68dcfc3383138806ec5589b"
+    },
+    {
+      "path": "episode_000488.mcap",
+      "bytes": 128547,
+      "sha256": "7c6d43741c99294fc9df3b7fff67e8044ebca309230057364bdd471407c1d75e"
+    },
+    {
+      "path": "episode_000489.mcap",
+      "bytes": 120786,
+      "sha256": "958e35649662c1011972ee4524e742d59175bc0b5077d21447823507ac1d4248"
+    },
+    {
+      "path": "episode_000490.mcap",
+      "bytes": 156285,
+      "sha256": "89e35c00912781f5ccbacc85649c3cbcbf7935e9317a2b7f2450b8cd0133ff1f"
+    },
+    {
+      "path": "episode_000491.mcap",
+      "bytes": 115119,
+      "sha256": "c831257c636662bb862e1660038c8ab81c36679653076d34f6897df143b8470d"
+    },
+    {
+      "path": "episode_000492.mcap",
+      "bytes": 165582,
+      "sha256": "bf34a26196306adea9bc99a8d4fc2df0da78ec21c39979b2ccff7f1dc95a7d0e"
+    },
+    {
+      "path": "episode_000493.mcap",
+      "bytes": 130509,
+      "sha256": "7cf9202a3b3f8702925bc599689f6f4ddbd2091b88f28ca457f89d30251ab41f"
+    },
+    {
+      "path": "episode_000494.mcap",
+      "bytes": 135985,
+      "sha256": "fd498dc36ac28cc568dee20967d37c71993ca36f84db501f449f4c3208e8a08a"
+    },
+    {
+      "path": "episode_000495.mcap",
+      "bytes": 123724,
+      "sha256": "5586949ac11cf8db9b484bf3e67147ca7d2765d88b29f2a379a70f46543d4ab6"
+    },
+    {
+      "path": "episode_000496.mcap",
+      "bytes": 107233,
+      "sha256": "25a3ec9d2785c5820224f830f20861687acd170b33d73d4eb76b593e4c1dc8dc"
+    },
+    {
+      "path": "episode_000497.mcap",
+      "bytes": 129122,
+      "sha256": "c159f09462706a534fee7f698b41bb2e7617371a92d355783d23ddde0d73cc33"
+    },
+    {
+      "path": "episode_000498.mcap",
+      "bytes": 130944,
+      "sha256": "4267ff5442630ca28a6e82b9f88fb7da00a45617851e8c940908fba356ecfec1"
+    },
+    {
+      "path": "episode_000499.mcap",
+      "bytes": 187564,
+      "sha256": "dcb6ca91e8bd696ea44325b0d7fd2ff8fadc4ec93a432346c396190be4b86e91"
+    },
+    {
+      "path": "episode_000500.mcap",
+      "bytes": 197045,
+      "sha256": "d2b9be7f65c04d50a8321377e979943daa6498b7547a3ee60c5fbdfd854a2925"
+    },
+    {
+      "path": "episode_000501.mcap",
+      "bytes": 143705,
+      "sha256": "f015970bc6297ba66d79b6bdde96976b7e565cd284350abc3dba4f4a37c123e6"
+    },
+    {
+      "path": "episode_000502.mcap",
+      "bytes": 193399,
+      "sha256": "22886ad74b1f4dba5c0bdfab258b82158b02ead6511de86052c7d4258222bb7d"
+    },
+    {
+      "path": "episode_000503.mcap",
+      "bytes": 176625,
+      "sha256": "3d15ce581efbd6f51783b6a83f5523a521fe33e1a26a9926b1297233d9152e5b"
+    },
+    {
+      "path": "episode_000504.mcap",
+      "bytes": 100584,
+      "sha256": "34e8855da6b6683a30bce1f8db3cf084343921a8d98d21f7ebdca2eec0a118e4"
+    },
+    {
+      "path": "episode_000505.mcap",
+      "bytes": 181962,
+      "sha256": "3d70ddba1a6c1e77752439fe63e42ae0b74525e9f8292454f79c86222001f725"
+    },
+    {
+      "path": "episode_000506.mcap",
+      "bytes": 144134,
+      "sha256": "58909e14be50a73f15bc21d06491d14bee1d64942f38cb58ab8a2014a130215b"
+    },
+    {
+      "path": "episode_000507.mcap",
+      "bytes": 139785,
+      "sha256": "e829f6ad085f0e3c75b539389a5fae0f5cc7cce834c0c7e9d920450eccf3a4bb"
+    },
+    {
+      "path": "episode_000508.mcap",
+      "bytes": 151632,
+      "sha256": "ad853a73353ab89e5eff65b0ba7bc93b03e0915f8765ffbb3697fe0c9a7136fa"
+    },
+    {
+      "path": "episode_000509.mcap",
+      "bytes": 100016,
+      "sha256": "1c14ec2899995bfed96b97532f29a44584a95e12dde336ab8e05a6b844191192"
+    },
+    {
+      "path": "episode_000510.mcap",
+      "bytes": 123106,
+      "sha256": "ac80474a79131d307714e12263f615a5424fdd3b27afeea8937c5c971704ea5d"
+    },
+    {
+      "path": "episode_000511.mcap",
+      "bytes": 139364,
+      "sha256": "371b8b4ad2dd0f0b6dc5e21bd1aa7d4d6531461464d360f45670e3730811e277"
+    },
+    {
+      "path": "episode_000512.mcap",
+      "bytes": 204154,
+      "sha256": "13151b473ac87e14daf80c7b812b8838ba458699b5867872a3e24c7694dc200a"
+    },
+    {
+      "path": "episode_000513.mcap",
+      "bytes": 134087,
+      "sha256": "9b4d87ae16fcba8918bb3381bde0d7ea84a7818f4908ff517eaa7a77247ed328"
+    },
+    {
+      "path": "episode_000514.mcap",
+      "bytes": 114839,
+      "sha256": "17d188a234fe52b73f4305c20121a7773ab0d25b20b76a4b95d96d75fdd54772"
+    },
+    {
+      "path": "episode_000515.mcap",
+      "bytes": 180189,
+      "sha256": "9d7dc1218755a6760ec5819902ad0bca2b483fd5d65a36c1592de1975b19f45e"
+    },
+    {
+      "path": "episode_000516.mcap",
+      "bytes": 127614,
+      "sha256": "81787d5d377c00f5710d6e016dc260ba2af7abd8a2261596b7c573760c2eeca6"
+    },
+    {
+      "path": "episode_000517.mcap",
+      "bytes": 121441,
+      "sha256": "65a9aba8746b983c1b4325c287a4b9bb56ba221f35122612f24bb2033b1c4790"
+    },
+    {
+      "path": "episode_000518.mcap",
+      "bytes": 188972,
+      "sha256": "aed4d64b3c043b530edfed197bcfa7a2b168a94cba3e1f7751d3e310487fd866"
+    },
+    {
+      "path": "episode_000519.mcap",
+      "bytes": 170277,
+      "sha256": "afe6e4be5a3d255a138d25b397c7175c26b49aeaab7e0c2df51276b645b83f33"
+    },
+    {
+      "path": "episode_000520.mcap",
+      "bytes": 165332,
+      "sha256": "959ae2e1d9e41abb8c97815c439c44d846ebd16ca04195b9e67f3beeede790f4"
+    },
+    {
+      "path": "episode_000521.mcap",
+      "bytes": 147783,
+      "sha256": "990fc0753d21d761a46096262676a3c20c4c2ad6b1bfef988f5a1f7cdaf5c372"
+    },
+    {
+      "path": "episode_000522.mcap",
+      "bytes": 146739,
+      "sha256": "6c0391d384cc70dcbbd3edbc175dc4d18dea6b4c05d3daa81dadd8f8b4cf21d8"
+    },
+    {
+      "path": "episode_000523.mcap",
+      "bytes": 157420,
+      "sha256": "7592f3e6333862e8293c4f8fd4200644f736a36dfc0a5c9890a2f8c69396a8c6"
+    },
+    {
+      "path": "episode_000524.mcap",
+      "bytes": 212570,
+      "sha256": "6a255f47cda900511ff02b4fb4233a0d2d65a07616926e385b0cc281fa2d2e2a"
+    },
+    {
+      "path": "episode_000525.mcap",
+      "bytes": 103289,
+      "sha256": "6de132a709c1df68a1cbee1b5272b74c9573b0ebc8321c040c4aba85d684de93"
+    },
+    {
+      "path": "episode_000526.mcap",
+      "bytes": 121477,
+      "sha256": "4c545d98ad8591a495663a51d0a4eb67763b18da7b5d0203b6f37b67525b2d4d"
+    },
+    {
+      "path": "episode_000527.mcap",
+      "bytes": 112188,
+      "sha256": "40cda4e0fdb7789b850a7cf114311591bb2608247aee45340aba95ce71580086"
+    },
+    {
+      "path": "episode_000528.mcap",
+      "bytes": 213427,
+      "sha256": "3cd5d55070b0f0252ab733a9c96e34a1ea91a7c1299a1e1ea6d0e071b221db2e"
+    },
+    {
+      "path": "episode_000529.mcap",
+      "bytes": 89617,
+      "sha256": "751489efb973c94561fb24152013d4a49240cbb76aa5b0f6a4da42bc36c13b9e"
+    },
+    {
+      "path": "episode_000530.mcap",
+      "bytes": 111586,
+      "sha256": "af59a37426409a0465a83e6db88a01160c1a191f55c77762c45a6795bfa68677"
+    },
+    {
+      "path": "episode_000531.mcap",
+      "bytes": 146362,
+      "sha256": "4e74874f02fb2a83deaccd2c25abcb156a9ef85e2a2813302b5a25f0f2aa2705"
+    },
+    {
+      "path": "episode_000532.mcap",
+      "bytes": 118328,
+      "sha256": "e8dd9248495f886ebdb4f9fef8d58ae9aae4af098105e66ea869b9f24c2e1d3d"
+    },
+    {
+      "path": "episode_000533.mcap",
+      "bytes": 188593,
+      "sha256": "aa69832c5b957de21cbe934eaececed1e3a76095c3ccb0f935042b7c423fb5f6"
+    },
+    {
+      "path": "episode_000534.mcap",
+      "bytes": 120977,
+      "sha256": "cc44115031e27dafdb630d6448e86c9a96705763c07f6cd17b9c73ace7124be8"
+    },
+    {
+      "path": "episode_000535.mcap",
+      "bytes": 118211,
+      "sha256": "2584e7c2088f9099c074126b925c4d27389a8d4d5098c840d46ae145ae32b15a"
+    },
+    {
+      "path": "episode_000536.mcap",
+      "bytes": 127178,
+      "sha256": "4aba4bdde38dda096b30f92fba7e7a485b7ea25db46de9eb40c280e44dba5c8c"
+    },
+    {
+      "path": "episode_000537.mcap",
+      "bytes": 189602,
+      "sha256": "5ff92c66f6c8cfc957338aaf23ec9eec90f5d84fd1aa63021bd92c1ce94e9af2"
+    },
+    {
+      "path": "episode_000538.mcap",
+      "bytes": 137916,
+      "sha256": "82b670d9a491bab032853852baa4f0a4a8062830f51311c47cd3cbb1626c5c4f"
+    },
+    {
+      "path": "episode_000539.mcap",
+      "bytes": 202472,
+      "sha256": "4181262906fbab828b834683b2389669deeb6d93f45c5ddfd3382c43c53cc821"
+    },
+    {
+      "path": "episode_000540.mcap",
+      "bytes": 114198,
+      "sha256": "5cf23765a9aa0cd538ad122875082c1e8a6e8c550d644596cebbbce6521d4611"
+    },
+    {
+      "path": "episode_000541.mcap",
+      "bytes": 141253,
+      "sha256": "25f475650dbf3299e85defddf9495d80e22221dfeef4d261f7c7b936e2eb32fb"
+    },
+    {
+      "path": "episode_000542.mcap",
+      "bytes": 125168,
+      "sha256": "b9c91f4f7614d5c9463a80406665c0599847c1ac20a352e91498703356c154d3"
+    },
+    {
+      "path": "episode_000543.mcap",
+      "bytes": 120152,
+      "sha256": "70e7c83b29eb8dade240e322d29ce7d29c9d8ef8becb05d575188ed83b98a92f"
+    },
+    {
+      "path": "episode_000544.mcap",
+      "bytes": 159134,
+      "sha256": "a0b52f84c37966c831b89c719355621c7cabcabf39ce44bca3b9355547feb652"
+    },
+    {
+      "path": "episode_000545.mcap",
+      "bytes": 137628,
+      "sha256": "b3cc971f6f8fc91f7da17727a24bb49625748bf2db837431e552677afad792cf"
+    },
+    {
+      "path": "episode_000546.mcap",
+      "bytes": 150944,
+      "sha256": "cfdad9af58681751a535f29e5c71b5dadaebb530b356772b7a0968c7031aac56"
+    },
+    {
+      "path": "episode_000547.mcap",
+      "bytes": 155246,
+      "sha256": "d64e8c65cdefb861a1b4d96e621828f89b4bfc01a0b7cc6cfde5d040ed01146a"
+    },
+    {
+      "path": "episode_000548.mcap",
+      "bytes": 178083,
+      "sha256": "7fde52125b3bc33cb174711a7d90f19e6ba6c52464d1f04e0ecbab9e0dce42af"
+    },
+    {
+      "path": "episode_000549.mcap",
+      "bytes": 139695,
+      "sha256": "5e8de9fcd8c2634bf05faca7507c15277fa5100623aaf2db012565260806e49d"
+    },
+    {
+      "path": "episode_000550.mcap",
+      "bytes": 118063,
+      "sha256": "6f0b6ba34dce3ae26b68ba20d089b38c62c0f03358f18c691fe43a08642c5fa1"
+    },
+    {
+      "path": "episode_000551.mcap",
+      "bytes": 113600,
+      "sha256": "feefc2cbd243356b6f08b85090a4bc803f587211c5b77b692e7ae8981b7e1e3f"
+    },
+    {
+      "path": "episode_000552.mcap",
+      "bytes": 123020,
+      "sha256": "ce416fd3d99d2c6f8a6bbc0e55a3e80727ba3674ebe3c54c55dd537c5f6573fd"
+    },
+    {
+      "path": "episode_000553.mcap",
+      "bytes": 218881,
+      "sha256": "6031844e8181b79f0dc36d03dbf09311103f4385d8bf11c5dd9f220a4ccdc86a"
+    },
+    {
+      "path": "episode_000554.mcap",
+      "bytes": 121815,
+      "sha256": "677f469b874bf27cbde9a5dbc741f26e8c5f00607ab07137d1a4dc6357adc9a6"
+    },
+    {
+      "path": "episode_000555.mcap",
+      "bytes": 110337,
+      "sha256": "7843589b59721aa8bee969c6b0acc9ca84b52169f143ca2d20d18a96528c2c0e"
+    },
+    {
+      "path": "episode_000556.mcap",
+      "bytes": 142215,
+      "sha256": "ca0967ca763c342f5437b39222fe37d27eb9cbbede29006d27bbf86d20fab337"
+    },
+    {
+      "path": "episode_000557.mcap",
+      "bytes": 143418,
+      "sha256": "6487fe7fb6bcf9aa7b42c791eca5829d4f56e22ce2e9da93631c4f749f1061d3"
+    },
+    {
+      "path": "episode_000558.mcap",
+      "bytes": 218970,
+      "sha256": "043cfdbffc960ae8d066f49796de8421cac5c38ff888b2ae0ea0f705e757ed4f"
+    },
+    {
+      "path": "episode_000559.mcap",
+      "bytes": 147219,
+      "sha256": "a376d3cb36c433042c0b0e5ad524ff9775d926d11dfccdb46c43a37bc87ca356"
+    },
+    {
+      "path": "episode_000560.mcap",
+      "bytes": 153401,
+      "sha256": "0b1640e321960087e88601e6232573fd11b15144c6bf6dfab7e2bb7189cb7929"
+    },
+    {
+      "path": "episode_000561.mcap",
+      "bytes": 113180,
+      "sha256": "255ba582c46aa7c1ef44c1b6dcdd387ea04c1d235b9d3e4831258567bb04d527"
+    },
+    {
+      "path": "episode_000562.mcap",
+      "bytes": 106524,
+      "sha256": "e48925615a323723f6257d79811ba9be8efa28a84455f1971cf80fe38fbc8a82"
+    },
+    {
+      "path": "episode_000563.mcap",
+      "bytes": 145830,
+      "sha256": "908e3e1f4a424179b765ba7ab8886e392a5f3cd7b6d7ae8a39c81cb3383d4b42"
+    },
+    {
+      "path": "episode_000564.mcap",
+      "bytes": 119870,
+      "sha256": "64fc7d3ecddc597ad06089d937315baa0ff14f22c44d80f47cf2f97b6c722d5a"
+    },
+    {
+      "path": "episode_000565.mcap",
+      "bytes": 134923,
+      "sha256": "2efdf5f9ad0f47b2ea143334f4c7d4ea3c5fe5c9c2c89a5b288c47dc0e83ef07"
+    },
+    {
+      "path": "episode_000566.mcap",
+      "bytes": 158091,
+      "sha256": "c68807327c67bd9d400557682d853b35aeeab7a1bd52a055715ca8b72722a614"
+    },
+    {
+      "path": "episode_000567.mcap",
+      "bytes": 101993,
+      "sha256": "29b82b1ca0805d59b23e6533a92c1a6977aeea3f2c357e5cab93e2edee4a2aba"
+    },
+    {
+      "path": "episode_000568.mcap",
+      "bytes": 115396,
+      "sha256": "ae3bf5923272affecee06b29be9cb05485fab6bb100d36fd8fc06524363df167"
+    },
+    {
+      "path": "episode_000569.mcap",
+      "bytes": 146329,
+      "sha256": "47955881a2e5ff8108e7f658b2d17d93dcf35d3e814bf434a4e1450f3de256a6"
+    },
+    {
+      "path": "episode_000570.mcap",
+      "bytes": 92493,
+      "sha256": "48f2c12100b2ec3bf6c718021fb5d064a7dfbcd1866ca8ebf12161a12f9816cf"
+    },
+    {
+      "path": "episode_000571.mcap",
+      "bytes": 122623,
+      "sha256": "e4b57d0e17173e544bc375696a4cbe33f8143ac25dd58da8ee41fb8ce5c84bac"
+    },
+    {
+      "path": "episode_000572.mcap",
+      "bytes": 179928,
+      "sha256": "b7d65bcc81e557c9850d529b321acda5fd09f1e11b482527a9a8a7e18145d425"
+    },
+    {
+      "path": "episode_000573.mcap",
+      "bytes": 97348,
+      "sha256": "6053c07e68b08289992078dde6c6d2efb5447bec381889f21c81f290cb299ae8"
+    },
+    {
+      "path": "episode_000574.mcap",
+      "bytes": 107049,
+      "sha256": "7c44e68ed42de7479ca6dc49c13456e828fc617e78c54ab657469d761f9ba622"
+    },
+    {
+      "path": "episode_000575.mcap",
+      "bytes": 165970,
+      "sha256": "13f3988b53b7df2eea893f4800d5a8cca973a7701bd4721b6ddf4a31907606a0"
+    },
+    {
+      "path": "episode_000576.mcap",
+      "bytes": 155266,
+      "sha256": "dc1ff2b02428ff738aba7cc0ca82d1ebc3fb145b6dcd1875b034a5a05c6f4946"
+    },
+    {
+      "path": "episode_000577.mcap",
+      "bytes": 119832,
+      "sha256": "e0dafe11e9dfb4ed142ac5c660b8dfda083f378ebbab41eba75cdc24fc566d0b"
+    },
+    {
+      "path": "episode_000578.mcap",
+      "bytes": 120770,
+      "sha256": "310017bc36204888f0c75d5e952f4ea24d8261281dbd63c448e3cd6ceb0eb94b"
+    },
+    {
+      "path": "episode_000579.mcap",
+      "bytes": 125177,
+      "sha256": "3078733742330520f31f934ce9b399eaec0941445849f780c881e6b611866608"
+    },
+    {
+      "path": "episode_000580.mcap",
+      "bytes": 101250,
+      "sha256": "4fbe65ac227d83bfce9975761e2135ae50b0d716a83ca60df86ccbf707ddf6b2"
+    },
+    {
+      "path": "episode_000581.mcap",
+      "bytes": 156862,
+      "sha256": "4e008af4a886aff9d60c3209f8ae112bf26003dc1f34aa0492699f4066ab56fd"
+    },
+    {
+      "path": "episode_000582.mcap",
+      "bytes": 103891,
+      "sha256": "9ed22d017010fac70010c704b6ab3ef3a60049a9f3eb02285f8c64c42679f48c"
+    },
+    {
+      "path": "episode_000583.mcap",
+      "bytes": 141399,
+      "sha256": "696970f1fecfd864a126acc408282e747c1fc7257fa4cd5c79847ca3ef58e1f6"
+    },
+    {
+      "path": "episode_000584.mcap",
+      "bytes": 162091,
+      "sha256": "9bb7cc0a7abed6d1a499cf4d087e1e8c883a314ae859c196f551e8880c42873f"
+    },
+    {
+      "path": "episode_000585.mcap",
+      "bytes": 99402,
+      "sha256": "3fcbe673b29b2560289eb8fd3a23b29a56648678e32a13d15ef75981f8f56421"
+    },
+    {
+      "path": "episode_000586.mcap",
+      "bytes": 145876,
+      "sha256": "7fd9491c5ffc1a82c09246fbc9b30467b51ddf13658821fd097a85beda2238d8"
+    },
+    {
+      "path": "episode_000587.mcap",
+      "bytes": 97772,
+      "sha256": "33692d6a115151b40b040654af5aef1d81f8a3e1b87939f9be4b781206ca0b37"
+    },
+    {
+      "path": "episode_000588.mcap",
+      "bytes": 156986,
+      "sha256": "2d79d4bf71fb3328e90bd2bac6184c0f7993bea0eb069080e4d9e5ac63a5b593"
+    },
+    {
+      "path": "episode_000589.mcap",
+      "bytes": 195018,
+      "sha256": "41eadee89c43a395953b8c525b8a475521d8446e16e9fbfd0200d130dee11d25"
+    },
+    {
+      "path": "episode_000590.mcap",
+      "bytes": 130093,
+      "sha256": "537b3327f8e02fe205a5c239e06586d3eb831d6e6bdeccf8b63b48bc13983892"
+    },
+    {
+      "path": "episode_000591.mcap",
+      "bytes": 101691,
+      "sha256": "6e06e2608826b89b4fb7e65f88549bbd6ffc5bafb320ed8897b8fa3b013c22e8"
+    },
+    {
+      "path": "episode_000592.mcap",
+      "bytes": 141140,
+      "sha256": "6d30da659e37bdc40f015b313a40a7367368ebefaaa171ee5d088f687403a629"
+    },
+    {
+      "path": "episode_000593.mcap",
+      "bytes": 142762,
+      "sha256": "bc670fcee6b75e81cf9809220125d28f4ac609758f4ca4ca40edabebe948e5cd"
+    },
+    {
+      "path": "episode_000594.mcap",
+      "bytes": 129477,
+      "sha256": "5f26291d9d8d06620e4fc634622f63de6cc8084b036d6c0ecce854bce277e0c0"
+    },
+    {
+      "path": "episode_000595.mcap",
+      "bytes": 85141,
+      "sha256": "e39983fb68607ecba9df3b38f70f557f24cbe7189608c02d6bf1533c2f002039"
+    },
+    {
+      "path": "episode_000596.mcap",
+      "bytes": 122507,
+      "sha256": "50e0c1c62472189d1f61204b8718f66e8d40c30580c94d2214c309195853dc97"
+    },
+    {
+      "path": "episode_000597.mcap",
+      "bytes": 152427,
+      "sha256": "a11632b74264a8605035b4427bed88b2c6f3e3ad7729c58f43de2d3f3b5b9609"
+    },
+    {
+      "path": "episode_000598.mcap",
+      "bytes": 123089,
+      "sha256": "af4f6c249b88dda259329580769bf6fe230ab912c5b8faca90dd9530215bfe99"
+    },
+    {
+      "path": "episode_000599.mcap",
+      "bytes": 150294,
+      "sha256": "31e315f52333ee3569134b7d982fc62924c33ae60473ca6fe3af4454a8d4379e"
+    },
+    {
+      "path": "episode_000600.mcap",
+      "bytes": 101700,
+      "sha256": "973da548f3f1aaa59243b96524e644dd14705ac85b2e423dd14c26ee9e395179"
+    },
+    {
+      "path": "episode_000601.mcap",
+      "bytes": 125600,
+      "sha256": "d9119382693d5619553a07e4bcbe64b3a3756beea1e2a6277c0d9d6d30bb3532"
+    },
+    {
+      "path": "episode_000602.mcap",
+      "bytes": 128356,
+      "sha256": "30a213146bafec16fa78150db05e40ed43488ddea8ade96c06ebbaadff7ddc8a"
+    },
+    {
+      "path": "episode_000603.mcap",
+      "bytes": 137377,
+      "sha256": "45eae912648114ee71f1fbb8ba45c62e19aa39989a48447c27155816d955c21d"
+    },
+    {
+      "path": "episode_000604.mcap",
+      "bytes": 133328,
+      "sha256": "61e63c7001b4b1ab2b8a5d1cc028d7236c06660fe80697c7b47d7b4fd061deae"
+    },
+    {
+      "path": "episode_000605.mcap",
+      "bytes": 144322,
+      "sha256": "ad83af92cb2bc1a403939b7cc6f70c0a3d5619e06a575b0b3fc7f0b9224304f0"
+    },
+    {
+      "path": "episode_000606.mcap",
+      "bytes": 116930,
+      "sha256": "cd8891c55a50d291d192613cd906b7313824067bce32cd2884fc342cc4318c97"
+    },
+    {
+      "path": "episode_000607.mcap",
+      "bytes": 114116,
+      "sha256": "bfa44029accfb9401b7b51affc9be052f164fb1196134ff96b0c4ca785410e43"
+    },
+    {
+      "path": "episode_000608.mcap",
+      "bytes": 148933,
+      "sha256": "680544774c5420ea9ae442fe5c224db98f31bb3558f26fe5b89c46caff2b1e0e"
+    },
+    {
+      "path": "episode_000609.mcap",
+      "bytes": 129345,
+      "sha256": "077bfcd1d5c31523d9b9ab293ff86fae96d9d76be65a87ddd603b8710be7849c"
+    },
+    {
+      "path": "episode_000610.mcap",
+      "bytes": 195485,
+      "sha256": "556af516f3da52d89ca2d7e4755f6ab7160daeb8259d3ee75ffdad3f32116c3b"
+    },
+    {
+      "path": "episode_000611.mcap",
+      "bytes": 94199,
+      "sha256": "92d8494ea3587f140ebfe550931210d0a85f9656320d98fc6dbc4085ed276548"
+    },
+    {
+      "path": "episode_000612.mcap",
+      "bytes": 119682,
+      "sha256": "3ae471070e072da6353a05c3097cca8e46d7cc8e28937b3b52ab3fba698faac6"
+    },
+    {
+      "path": "episode_000613.mcap",
+      "bytes": 110437,
+      "sha256": "7c7c30f2c2679b91ce8a90cc6f2bc99bd4a7152442678c2fa2ff1f3aadf35d66"
+    },
+    {
+      "path": "episode_000614.mcap",
+      "bytes": 155654,
+      "sha256": "cae83fc8c02521d50e40e81c84ed84d5769bace0d75e29aa48e911af9d566dde"
+    },
+    {
+      "path": "episode_000615.mcap",
+      "bytes": 111617,
+      "sha256": "b5cb6de976d30b0fc0b2b35713b33758be94083dfda5302971867ae270b424f6"
+    },
+    {
+      "path": "episode_000616.mcap",
+      "bytes": 109199,
+      "sha256": "00dd1981b7c75f9778519099dc633390409f3c852f106c727873ece61a8cb408"
+    },
+    {
+      "path": "episode_000617.mcap",
+      "bytes": 133044,
+      "sha256": "0018be96a940f4e3608a93e291170274a641af60e783339c4e02ea16d3591e96"
+    },
+    {
+      "path": "episode_000618.mcap",
+      "bytes": 115987,
+      "sha256": "ac19a3f92eb7dfd6f41ffe91b460ac975a9e6d3e449faaa360b85589f4a1a523"
+    },
+    {
+      "path": "episode_000619.mcap",
+      "bytes": 159854,
+      "sha256": "6143b73a00ca715a9de6dce81fa7de012c19a2baf2014cafa3febd59e2493880"
+    },
+    {
+      "path": "episode_000620.mcap",
+      "bytes": 152824,
+      "sha256": "169dda2f64bd6495efb92076e00c3ee29d6e03cb613bdf43c181ded2bb2b81cf"
+    },
+    {
+      "path": "episode_000621.mcap",
+      "bytes": 199987,
+      "sha256": "06b6266afda8cccd351a56e249b1977ba34fb607323b092c527f78d49bb8b5e1"
+    },
+    {
+      "path": "episode_000622.mcap",
+      "bytes": 118271,
+      "sha256": "48cc6276b969dcac8cd003b811cb7b6b0c49217513e76fb3328d598834a033fd"
+    },
+    {
+      "path": "episode_000623.mcap",
+      "bytes": 103126,
+      "sha256": "79eb6d9252de32a4365a4c09be963d4d69ec2db5f8b96e8366ed8fb66f0e2bec"
+    },
+    {
+      "path": "episode_000624.mcap",
+      "bytes": 129158,
+      "sha256": "dd5dd152d94d24d715d3bf4904f2b22710fa5924c6e112306ea0999577e6a58e"
+    },
+    {
+      "path": "episode_000625.mcap",
+      "bytes": 135952,
+      "sha256": "8eb7d80bc06f2a9194ebae31bbe85fae550abe7c2b9c7db75ff17da6c28427d3"
+    },
+    {
+      "path": "episode_000626.mcap",
+      "bytes": 147594,
+      "sha256": "b02981175fae38b87a27a4328a75a03c2c59a0afc62f9eff3b903090c58adec6"
+    },
+    {
+      "path": "episode_000627.mcap",
+      "bytes": 132105,
+      "sha256": "b49e78c0cf5d8fa6210521b7d8a4f359cd57f6d68343c0817e848f971c917288"
+    },
+    {
+      "path": "episode_000628.mcap",
+      "bytes": 150134,
+      "sha256": "d418881ce5647e97cce8033981d1b017c10f60f45b84c3e5ac642dcf489cc635"
+    },
+    {
+      "path": "episode_000629.mcap",
+      "bytes": 130845,
+      "sha256": "d1ffcc5f7f5404004f1f8e9aa0c05988283adad1e1d72f0fe8f4a1d512b99965"
+    },
+    {
+      "path": "episode_000630.mcap",
+      "bytes": 160553,
+      "sha256": "7371de784674a032c6b6751a3a04045c37b62e82e6d931dc6a81d14cf4ed6266"
+    },
+    {
+      "path": "episode_000631.mcap",
+      "bytes": 189651,
+      "sha256": "c96d904bfd8574b19001c018f7ef32f014f8c4bcbe32168a44742ccb6534a7fe"
+    },
+    {
+      "path": "episode_000632.mcap",
+      "bytes": 214938,
+      "sha256": "b353c8e32d8e3812630a95a4b4ec1575701242356a419507aaecd534b7044ef0"
+    },
+    {
+      "path": "episode_000633.mcap",
+      "bytes": 152733,
+      "sha256": "abb2b3c3a38e31a8f9edadb2435427e0e9ce869812c4fb9858d9ed76ef739183"
+    },
+    {
+      "path": "episode_000634.mcap",
+      "bytes": 112151,
+      "sha256": "58b849146e18eb21fc2ae06dff5a4b6f0005a5cca5cf0be7a4c6dc5cf27f2271"
+    },
+    {
+      "path": "episode_000635.mcap",
+      "bytes": 118258,
+      "sha256": "ae0c2512269f6c44cbab49e7d741c08315f2e960000488bcfc263063f6e8729f"
+    },
+    {
+      "path": "episode_000636.mcap",
+      "bytes": 144610,
+      "sha256": "1153fbc4e570d6fa378aefc1c2d764f8c1f4de28cefe554ea0d1f1013ad799a1"
+    },
+    {
+      "path": "episode_000637.mcap",
+      "bytes": 152144,
+      "sha256": "b9172b61fbef96440f377209dafe80b70a0619aa4600c6e88898293456de766b"
+    },
+    {
+      "path": "episode_000638.mcap",
+      "bytes": 118510,
+      "sha256": "820f5b9d2b44eb43260964039c7ccdc26027ba4b72a829ace8445ea084b80d8f"
+    },
+    {
+      "path": "episode_000639.mcap",
+      "bytes": 129692,
+      "sha256": "f712226756272747f40c44a0bc4b759f59274c5ff9acac3bd46e2a35c9eade05"
+    },
+    {
+      "path": "episode_000640.mcap",
+      "bytes": 115391,
+      "sha256": "29b697a1468c50ea7c655a6e27b8ddb7c422bee5ba8cb251507ee6da0541fcea"
+    },
+    {
+      "path": "episode_000641.mcap",
+      "bytes": 161242,
+      "sha256": "fc7036df3c1cf09858db741933b05028c647361d332a674c22e114685c1d2c33"
+    },
+    {
+      "path": "episode_000642.mcap",
+      "bytes": 128594,
+      "sha256": "50f5df81a25d29deb3fe40e071a0c2e0382e3db75abb4aeca954b368ae60e982"
+    },
+    {
+      "path": "episode_000643.mcap",
+      "bytes": 141673,
+      "sha256": "c6949c6269431d7866c12ec2761edd6bbdcafafb36abbe2c8c7a5edbf57c673c"
+    },
+    {
+      "path": "episode_000644.mcap",
+      "bytes": 102902,
+      "sha256": "8e4c142333dc004bf885025238ffc124b829ce148de46f0863887ac4d63853bb"
+    },
+    {
+      "path": "episode_000645.mcap",
+      "bytes": 142437,
+      "sha256": "db9581a0d26c0059a22a98036a19bb2aa2d1e3791fe49990b4ccf964a70a3cc6"
+    },
+    {
+      "path": "episode_000646.mcap",
+      "bytes": 141917,
+      "sha256": "b6c2831d7e941cd04b50435437b070d1a27ffabc1433d29b5e80cf047b8fc4f8"
+    },
+    {
+      "path": "episode_000647.mcap",
+      "bytes": 101090,
+      "sha256": "56cc11d775fdfd62b5c5b89af95fe758d942b3a37dc639a18b503254c8022b13"
+    },
+    {
+      "path": "episode_000648.mcap",
+      "bytes": 144303,
+      "sha256": "e0bbb82ebca3663b7e9b4aa327b2ef93e1618ddb8a58238b7618cb222646c0a4"
+    },
+    {
+      "path": "episode_000649.mcap",
+      "bytes": 179967,
+      "sha256": "82ab1f9fd7d73d56787eaac76864187b35443c572707fda94bb500d8ba74fb13"
+    },
+    {
+      "path": "episode_000650.mcap",
+      "bytes": 135718,
+      "sha256": "805d5565816c41ceb1602999835c7cbb23d1bed9f032ac1b7c19aecc1348149f"
+    },
+    {
+      "path": "episode_000651.mcap",
+      "bytes": 108498,
+      "sha256": "1109aac2b7bbf4df76f1d86d891da072810f01de0b688158fa771ee36f2f7956"
+    },
+    {
+      "path": "episode_000652.mcap",
+      "bytes": 130909,
+      "sha256": "46820873ec9a3ce2aab7d54a3e36c5d053c737a8dd909c8d339077bab0bce86a"
+    },
+    {
+      "path": "episode_000653.mcap",
+      "bytes": 121308,
+      "sha256": "325663ad2d19bb187a8be86c0b8f56bbfe450f37981e337d9562bde7ad4f9c02"
+    },
+    {
+      "path": "episode_000654.mcap",
+      "bytes": 113824,
+      "sha256": "b99c6e9eee9b653f4e5d18832d2828f80c59cef883f63385408c43c5bfd762d9"
+    },
+    {
+      "path": "episode_000655.mcap",
+      "bytes": 108165,
+      "sha256": "606a40d94988eccce69c0598eb2b5786eb47e7467f811af48d50df98eafb5d07"
+    },
+    {
+      "path": "episode_000656.mcap",
+      "bytes": 157437,
+      "sha256": "c3eab119b9074bd8fc858fb79792b745373498521e72287e054a20f8c9d5891b"
+    },
+    {
+      "path": "episode_000657.mcap",
+      "bytes": 152870,
+      "sha256": "1ab551d30042e72fadad4364b3fa5772439030d2eeb4d61b2300b72f9033a732"
+    },
+    {
+      "path": "episode_000658.mcap",
+      "bytes": 131118,
+      "sha256": "885acd26c9a52733a179916caff4d8aa00b96ba74b5a09a2ad1873f5822bd208"
+    },
+    {
+      "path": "episode_000659.mcap",
+      "bytes": 131776,
+      "sha256": "8a49e2efdf242609490a4571b1ec68c4aa75b3911f6449ffc47b6ca23177dc44"
+    },
+    {
+      "path": "episode_000660.mcap",
+      "bytes": 104811,
+      "sha256": "1e6e7f0a2112cf75f5732d13d0955041e2fe4c05af7dd48d3569595317a6244f"
+    },
+    {
+      "path": "episode_000661.mcap",
+      "bytes": 140945,
+      "sha256": "1af7a5ce6c15edfb9951c3a881e53d56302532cfd43541b5ddf5311ba1690f3b"
+    },
+    {
+      "path": "episode_000662.mcap",
+      "bytes": 132661,
+      "sha256": "5b34d7fb9280f7f2b34ca1a8eefc75fbbb62d4ff9c5e9a8482d27677d610fb40"
+    },
+    {
+      "path": "episode_000663.mcap",
+      "bytes": 135448,
+      "sha256": "f13506f5f7da685ef49e5c7854824cd35acb2d149af47853787e2605b9d38568"
+    },
+    {
+      "path": "episode_000664.mcap",
+      "bytes": 138709,
+      "sha256": "87c68e2848a5a4c3d5a56200807dcf7cbac71b0c16bc68d2def1231c1432dd7c"
+    },
+    {
+      "path": "episode_000665.mcap",
+      "bytes": 157861,
+      "sha256": "0aa3481e60480bca0925fc955baf5ecf56f28e1e4ed3ac4eb5a842feb3ad402a"
+    },
+    {
+      "path": "episode_000666.mcap",
+      "bytes": 148062,
+      "sha256": "931ad02f5ef69fdd5a8391ec71d9e6162686ddbd9d6c62bed2942cfc52e26f52"
+    },
+    {
+      "path": "episode_000667.mcap",
+      "bytes": 121662,
+      "sha256": "82c13abd255f81304046c7f1469ca7d58dd2c7a59f21162d8daf8583f405b908"
+    },
+    {
+      "path": "episode_000668.mcap",
+      "bytes": 125252,
+      "sha256": "1b935c1892cf7e1eb01d0de2d2edf8813ba938c3c46144e6d5e1689e1c7289ef"
+    },
+    {
+      "path": "episode_000669.mcap",
+      "bytes": 108735,
+      "sha256": "fd42b0db39d6fdc73e477a9195c53635b0da8d3bdf0bef3de2825037f19fc7d4"
+    },
+    {
+      "path": "episode_000670.mcap",
+      "bytes": 154104,
+      "sha256": "00e069838d5aba0921ede44baa7ddaa04f35770506ce1d5cc1e2eb7f86316fed"
+    },
+    {
+      "path": "episode_000671.mcap",
+      "bytes": 129222,
+      "sha256": "b5d654f20dc42c3853b63426f0c4295238972adad7b77064b34a1852b2b20c9f"
+    },
+    {
+      "path": "episode_000672.mcap",
+      "bytes": 218196,
+      "sha256": "04494a9126a9752511312aa3ef1526582fea69effbeda0c05635130376580e16"
+    },
+    {
+      "path": "episode_000673.mcap",
+      "bytes": 120772,
+      "sha256": "6cf5d5796414d14d00bd4855dec177200caea7dbd550de60f14f92d2ed8fb6e7"
+    },
+    {
+      "path": "episode_000674.mcap",
+      "bytes": 136707,
+      "sha256": "6d0c1c2dd8569039cbd48526c4d4e1933c42cfe600c85b74e31977f7f382b49e"
+    },
+    {
+      "path": "episode_000675.mcap",
+      "bytes": 142996,
+      "sha256": "139ca9261f11775af2930bcb86b94033d89106d0abe514ea6a16fb6e498fa589"
+    },
+    {
+      "path": "episode_000676.mcap",
+      "bytes": 121940,
+      "sha256": "e2b1595f160f68c20f7dd73523584373f492dda345e643d484b49d9189a81a2d"
+    },
+    {
+      "path": "episode_000677.mcap",
+      "bytes": 179354,
+      "sha256": "532592d61d7b02e705f8acab7ee374ec36187e3531225afcf5f6ea81cae48992"
+    },
+    {
+      "path": "episode_000678.mcap",
+      "bytes": 106534,
+      "sha256": "ec93ea9a10c2c9627c4ebf50194d3d93f015440048f882a485b6388269af1f9c"
+    },
+    {
+      "path": "episode_000679.mcap",
+      "bytes": 116764,
+      "sha256": "84f03a7beeaea256071f9e86abaeade64ba26d011fba3a7785493abf0fa5ebe8"
+    },
+    {
+      "path": "episode_000680.mcap",
+      "bytes": 185849,
+      "sha256": "5b93fe3a4af504bc2353699758904709f724b0ac4378d83505fae99d4596c39b"
+    },
+    {
+      "path": "episode_000681.mcap",
+      "bytes": 137595,
+      "sha256": "c4b5b3090ff0a5e8d1c8026b8ad58018487240b950687b16c75d898801ecc45b"
+    },
+    {
+      "path": "episode_000682.mcap",
+      "bytes": 173600,
+      "sha256": "5d605e882f8cd2c4fec7c7a97690970e93c5b12ad736d042773eb5c6e972ce8c"
+    },
+    {
+      "path": "episode_000683.mcap",
+      "bytes": 209336,
+      "sha256": "f11813806500f5da0e49449c6f0c5679ab9d0f9524808b8a90c0f16f079d6d5f"
+    },
+    {
+      "path": "episode_000684.mcap",
+      "bytes": 111140,
+      "sha256": "a629d8102fbca003b7ac12ac8fe5f750f195a57ffc50ab43f3c6d83f77e6cdd7"
+    },
+    {
+      "path": "episode_000685.mcap",
+      "bytes": 131263,
+      "sha256": "c85496e10c28489fc1d6b12c295ec211f2ffdecef9befb94dd359a2263c14773"
+    },
+    {
+      "path": "episode_000686.mcap",
+      "bytes": 131284,
+      "sha256": "c2daa0fb23927065241486fc1fa8cb93a9a30e39185e36bd055869d1b7a51b3e"
+    },
+    {
+      "path": "episode_000687.mcap",
+      "bytes": 133539,
+      "sha256": "5f7fefa16810ea9815d86f04721a48a4cb0b4837df56a292d1f73b8209040238"
+    },
+    {
+      "path": "episode_000688.mcap",
+      "bytes": 217343,
+      "sha256": "3871f453c32ce30d16202d73e4351d165df43ba8a1ea210f9fbdc2f4cd926966"
+    },
+    {
+      "path": "episode_000689.mcap",
+      "bytes": 159866,
+      "sha256": "de775722e5d390cd78cc2a3399036128b1e3567cee185bcfe827628623d673c4"
+    },
+    {
+      "path": "episode_000690.mcap",
+      "bytes": 113511,
+      "sha256": "c1ffc260f28ab9efaf7deef608aa6afe89f2c266a210aca62932874b565b8526"
+    },
+    {
+      "path": "episode_000691.mcap",
+      "bytes": 138006,
+      "sha256": "f5e0c2382409c26cf7c3357e68fa3b5a98da86ffac593b9f9ec9bc0f7a745e24"
+    },
+    {
+      "path": "episode_000692.mcap",
+      "bytes": 127822,
+      "sha256": "3d6c63babb0d22901e23abdafe3a76a6791561ecf7da8b7c6dca9536970120eb"
+    },
+    {
+      "path": "episode_000693.mcap",
+      "bytes": 152140,
+      "sha256": "3770f7d1550413a2c8f6134526c7153e1ab7030768fbf5a845069869d5102167"
+    },
+    {
+      "path": "episode_000694.mcap",
+      "bytes": 144278,
+      "sha256": "0dffc403a5357a6a3160003c73799e89c096e71ff99a7bdd216215d32f6e7b6b"
+    },
+    {
+      "path": "episode_000695.mcap",
+      "bytes": 105872,
+      "sha256": "76f884aa552e6635363d217ecef970b586a1d0d60dfc567cf7369be22cac07e2"
+    },
+    {
+      "path": "episode_000696.mcap",
+      "bytes": 130617,
+      "sha256": "c95a9cac4ab2e51040cc47e41ac91dbdc46ccb2ee2e5346855caf9b0bbf4a7cd"
+    },
+    {
+      "path": "episode_000697.mcap",
+      "bytes": 121051,
+      "sha256": "eb33ec2340728e41911e750e6affe56c8784dabc84948afd018564497ee785b2"
+    },
+    {
+      "path": "episode_000698.mcap",
+      "bytes": 169452,
+      "sha256": "2937c8a926b015e4472578dcfaa2927d7c36cbc9afc50698f2f69b3e2e6ae1fb"
+    },
+    {
+      "path": "episode_000699.mcap",
+      "bytes": 122108,
+      "sha256": "8fd1f0a3c5b50218e0212df70529355ec6a4837bff852086bd4fbc6d6d883783"
+    },
+    {
+      "path": "episode_000700.mcap",
+      "bytes": 216701,
+      "sha256": "3d047bdf549538b97b3090cdb99c24b5c7730930a546a00edabf3f159f09cf3d"
+    },
+    {
+      "path": "episode_000701.mcap",
+      "bytes": 153898,
+      "sha256": "e4fe52cd48821544162ec79e54e9b934306e84fe9f9f8defbccad638ea27d1b5"
+    },
+    {
+      "path": "episode_000702.mcap",
+      "bytes": 123860,
+      "sha256": "23100dc0024b20a3f2efe5c2b439fd112ca7b3204800ce1f6d9a3636c42f99dc"
+    },
+    {
+      "path": "episode_000703.mcap",
+      "bytes": 132972,
+      "sha256": "1965b0d350af2dc6203ad47b5a4e15ef1437917b2c34867c23586dd87a8ea02f"
+    },
+    {
+      "path": "episode_000704.mcap",
+      "bytes": 138740,
+      "sha256": "2f920307137cd187f0e23003282ec155407822722732c3e4ce0e0095a7895f12"
+    },
+    {
+      "path": "episode_000705.mcap",
+      "bytes": 167654,
+      "sha256": "cbca7e681019b100a20402ca158b7c45686f836099ba46289b1d62131bf19457"
+    },
+    {
+      "path": "episode_000706.mcap",
+      "bytes": 107998,
+      "sha256": "3a9b77b0112d2d4d8561b5555f2961537f15410cc2e9120d56508b40fec78b02"
+    },
+    {
+      "path": "episode_000707.mcap",
+      "bytes": 128680,
+      "sha256": "a963d6ff6d9f27890fc29f390f1d18bda610d8d4b5962f1dd12643a0d7270f0c"
+    },
+    {
+      "path": "episode_000708.mcap",
+      "bytes": 180372,
+      "sha256": "8f056b83b945d8c16863853dd59b2e390ac94c2a5b32c8507e725a436240f6fd"
+    },
+    {
+      "path": "episode_000709.mcap",
+      "bytes": 101854,
+      "sha256": "5830c7fcf77c6474f6c8996e73f5760cc5ca02c032b1048a7c1dbfc062d50765"
+    },
+    {
+      "path": "episode_000710.mcap",
+      "bytes": 102549,
+      "sha256": "11b0b79aed660e359e81137553ad3630e38d1bb3b982d942b67060c86a1f5d14"
+    },
+    {
+      "path": "episode_000711.mcap",
+      "bytes": 104614,
+      "sha256": "3854dd0019074bc21831f68647485f39387743d7cc9958783da2871ea2886390"
+    },
+    {
+      "path": "episode_000712.mcap",
+      "bytes": 192004,
+      "sha256": "bc3a586fd0d48eff664b456bad07708901faaddaad24faeffdd2debe9e2e5f42"
+    },
+    {
+      "path": "episode_000713.mcap",
+      "bytes": 206438,
+      "sha256": "5269293834f9d87f9f6920e58e73e4d69f475eebb24c3782f270379efaf37eff"
+    },
+    {
+      "path": "episode_000714.mcap",
+      "bytes": 105916,
+      "sha256": "856e7bd4f5716f5676c121b98fc03045899bedfa69481944354ded076a35a570"
+    },
+    {
+      "path": "episode_000715.mcap",
+      "bytes": 143820,
+      "sha256": "d59b89eaa26473cab8d5e7faf46a0c01399367957073759529f92aab7fe20257"
+    },
+    {
+      "path": "episode_000716.mcap",
+      "bytes": 133997,
+      "sha256": "70dfeb4cd1565ec3ced6a19606759b3cf6df3aba989561af757e0ff2dc609f1d"
+    },
+    {
+      "path": "episode_000717.mcap",
+      "bytes": 132633,
+      "sha256": "3b1bf69916bff3bc7d71dfb7c920db9919624235daa98e76d1682e4f6197c03e"
+    },
+    {
+      "path": "episode_000718.mcap",
+      "bytes": 124135,
+      "sha256": "8eaa759e4c307008f492e500f21faec23d6e42bb96d0d4cc364e188789720426"
+    },
+    {
+      "path": "episode_000719.mcap",
+      "bytes": 142877,
+      "sha256": "0bcf5582c28ff8dc3f3d98fb5504535d7dece9c9fc79d209bbdb4e0c21cba9ac"
+    },
+    {
+      "path": "episode_000720.mcap",
+      "bytes": 111574,
+      "sha256": "8be0a8a3867b34ee0ece0fd1066d3efd8326c00668ac8a34f6aeb3f8d02197a0"
+    },
+    {
+      "path": "episode_000721.mcap",
+      "bytes": 102658,
+      "sha256": "d2d3fda47b4c7512a34848abfc9587ec1cf8f244514a5853b4331bd770f340a5"
+    },
+    {
+      "path": "episode_000722.mcap",
+      "bytes": 93940,
+      "sha256": "529dacb307058477d67e234894c2e80274447171291d009125a12aad5c2f8cb5"
+    },
+    {
+      "path": "episode_000723.mcap",
+      "bytes": 109965,
+      "sha256": "f68323b67d2ff671e8e1300389ea8e01857730953269f67fc9732e2b4afd96e2"
+    },
+    {
+      "path": "episode_000724.mcap",
+      "bytes": 119927,
+      "sha256": "e20bc6ae1918ef418c1acab23583410d7bda97574f94623867ff068aa2d180c2"
+    },
+    {
+      "path": "episode_000725.mcap",
+      "bytes": 208191,
+      "sha256": "15ce383ff0ded04aa857b179566d6506273f5241540b864f7df729f9fa1bc5a9"
+    },
+    {
+      "path": "episode_000726.mcap",
+      "bytes": 181512,
+      "sha256": "2116c917640aee437304bb49bd353ad616610249b47ba88de93e9a15124a4899"
+    },
+    {
+      "path": "episode_000727.mcap",
+      "bytes": 167744,
+      "sha256": "235c791bfb272ddf2490722970960741ac7822e8940cab44afacaa4f328dbc80"
+    },
+    {
+      "path": "episode_000728.mcap",
+      "bytes": 102961,
+      "sha256": "763e5f51d460735660c891deed9c1e4d27dc6fb32565242f81ea476bbc054ec3"
+    },
+    {
+      "path": "episode_000729.mcap",
+      "bytes": 96125,
+      "sha256": "c30420c28c4548afd9d0b7b0e9939739a9765f900e0c68ab3eae63e292582659"
+    },
+    {
+      "path": "episode_000730.mcap",
+      "bytes": 216236,
+      "sha256": "06309aca22afc4280facb4611f4c3964a4b633fd143f106c30c6e3d66caa741a"
+    },
+    {
+      "path": "episode_000731.mcap",
+      "bytes": 152895,
+      "sha256": "88900ee881850bd38ff7e56c1d91f718b12a5ca0c2b564d325e595561ef79666"
+    },
+    {
+      "path": "episode_000732.mcap",
+      "bytes": 139928,
+      "sha256": "46cae81704d41c6a12b1331ba3694c503c78ce179fc8218be17f4f2a171c4818"
+    },
+    {
+      "path": "episode_000733.mcap",
+      "bytes": 213284,
+      "sha256": "3e5c01730bee6f29debb388e7483244b4208004b62f98cade91673f643b209b6"
+    },
+    {
+      "path": "episode_000734.mcap",
+      "bytes": 131806,
+      "sha256": "4fec5a36592e95fb1eac35a2ea477045df423d71755b14a04673ebd6a0b2dc3a"
+    },
+    {
+      "path": "episode_000735.mcap",
+      "bytes": 100223,
+      "sha256": "ab712b04ee77106859941817ee0e886256a91cfdccf646666767e16a46d68260"
+    },
+    {
+      "path": "episode_000736.mcap",
+      "bytes": 96004,
+      "sha256": "673ffe08da32716db1396ab5ceae90adaa6f86ee6b8473daadf7b483e9a8f5e3"
+    },
+    {
+      "path": "episode_000737.mcap",
+      "bytes": 133053,
+      "sha256": "b497122960cb32d08a70cfdbe8d52a9f7378e1100ed8db32789dab109418879c"
+    },
+    {
+      "path": "episode_000738.mcap",
+      "bytes": 128791,
+      "sha256": "8697a5e3c47bac5e85119d6740f694c08592ce962612a8363d93cf71a72d69cc"
+    },
+    {
+      "path": "episode_000739.mcap",
+      "bytes": 129947,
+      "sha256": "11525776a7ba609e0c6ad96ec8a1b8b81b0e154e932813fa969fab8b1ddbc4e7"
+    },
+    {
+      "path": "episode_000740.mcap",
+      "bytes": 154492,
+      "sha256": "6cf33f0c2b8fdecc18190b5a18f263fab7f940569c5ef45650151e6d64eeb3b1"
+    },
+    {
+      "path": "episode_000741.mcap",
+      "bytes": 109859,
+      "sha256": "8c0383fed84d2170a9764780bb7b7996a34cbce49e636583ae8deb0295c55520"
+    },
+    {
+      "path": "episode_000742.mcap",
+      "bytes": 146659,
+      "sha256": "e8f534c0cf16ec02a16852c02cfee1f73fae6f6ea5534727582319cac13fe738"
+    },
+    {
+      "path": "episode_000743.mcap",
+      "bytes": 99149,
+      "sha256": "9e483ff6645ff4093294497691c89be61db5f4e66d32a656d6495edc3c706f80"
+    },
+    {
+      "path": "episode_000744.mcap",
+      "bytes": 97278,
+      "sha256": "3b7296e739752a283ae012a6dc9610810d1f44d2b44e07d259a457eb79f1c3fa"
+    },
+    {
+      "path": "episode_000745.mcap",
+      "bytes": 165422,
+      "sha256": "151b30773927e3d02f5c1b71bf804bd36b47f54b7aa0c740aceec14c23ed3460"
+    },
+    {
+      "path": "episode_000746.mcap",
+      "bytes": 164033,
+      "sha256": "48cc9d515f95e6c80da513844fed1970273da7caa734da3cd6f83d9609a16fb4"
+    },
+    {
+      "path": "episode_000747.mcap",
+      "bytes": 153752,
+      "sha256": "7980ebf1c54c35e6ed6a337cb016ba9dac9e7dd5d4b8fb8f1bd2a6fa1afaf0e8"
+    },
+    {
+      "path": "episode_000748.mcap",
+      "bytes": 144571,
+      "sha256": "3db727f90e592df0429b32f7116229431f9f43d1e01f5c2b36d8be0e0808f5df"
+    },
+    {
+      "path": "episode_000749.mcap",
+      "bytes": 131659,
+      "sha256": "207358a042a5d1ffe8a6133a1384915fc2b4affb3ec843cfc03d73c45b26ba42"
+    },
+    {
+      "path": "episode_000750.mcap",
+      "bytes": 119275,
+      "sha256": "5f8725625e390f05b3b0e61bca4e36efef01f753e7fbadfa58b1c86766d6041f"
+    },
+    {
+      "path": "episode_000751.mcap",
+      "bytes": 148072,
+      "sha256": "1ab6e9d98c052e4d558874f146b4f96f21d42608e213a8d000581c267097d51d"
+    },
+    {
+      "path": "episode_000752.mcap",
+      "bytes": 120527,
+      "sha256": "d36aa757dad09580d1403f764defbbf5d1bff0adfa99511e25e57b0c43ee400f"
+    },
+    {
+      "path": "episode_000753.mcap",
+      "bytes": 139916,
+      "sha256": "a04b18b427e8b958858ade8fc470aa20a0bf1fac0c33d5f46f6df3a10e79a0db"
+    },
+    {
+      "path": "episode_000754.mcap",
+      "bytes": 104440,
+      "sha256": "e38cb67621fbc65f850fc90d062c0c36ae03d733f3e71338d5758be55a5939da"
+    },
+    {
+      "path": "episode_000755.mcap",
+      "bytes": 124185,
+      "sha256": "d6869ca602ce32d1e746cdd6e6d861ca4ffd2c5b975041c1ac1d0f516abebb56"
+    },
+    {
+      "path": "episode_000756.mcap",
+      "bytes": 144592,
+      "sha256": "152ea80f155aa8888c657b0bef5949579f0824d4863b09af12922dfa43eef28c"
+    },
+    {
+      "path": "episode_000757.mcap",
+      "bytes": 152961,
+      "sha256": "ff8121ac95452d95bf143b7550be513473e547046aa5ab5255038622a5cf9b3f"
+    },
+    {
+      "path": "episode_000758.mcap",
+      "bytes": 160831,
+      "sha256": "e1fde4823da5a9ca9f9072316bd34597fd73ffe0c12da5e62c22c8a11d2ea63f"
+    },
+    {
+      "path": "episode_000759.mcap",
+      "bytes": 142450,
+      "sha256": "a3ef23a0e90a982f526f39282259fdc2de78a0ce3dcdc056f6b58ecbeed2aa7b"
+    },
+    {
+      "path": "episode_000760.mcap",
+      "bytes": 128291,
+      "sha256": "d4b5878798816be9c23558b32f43dcc8c1dd9cd68637c27ecd0e64b057b98a56"
+    },
+    {
+      "path": "episode_000761.mcap",
+      "bytes": 144373,
+      "sha256": "8604a5cdd7dde62cfce1fe9c190046487c9c8584da7b2c5ef06cf75c05d0de03"
+    },
+    {
+      "path": "episode_000762.mcap",
+      "bytes": 103482,
+      "sha256": "26698d0317dc4f2c7007c9430f7b29eca1e754eb71d6d7eadd42c41c454be973"
+    },
+    {
+      "path": "episode_000763.mcap",
+      "bytes": 169001,
+      "sha256": "f587e6e33159acf88b7b8245be8f90c948af89d9eed06ddba61cbe8a00e31857"
+    },
+    {
+      "path": "episode_000764.mcap",
+      "bytes": 121008,
+      "sha256": "f944c56c1183fc5d702ecf0ac209180d0aa3b51edfb2580584821b58d4eba714"
+    },
+    {
+      "path": "episode_000765.mcap",
+      "bytes": 133934,
+      "sha256": "a0808ff75539f21c4364ca3a8742ceb3ab2aa0623a05d915914f2c47d232735e"
+    },
+    {
+      "path": "episode_000766.mcap",
+      "bytes": 109509,
+      "sha256": "91561ffca8c7acc3351a4319a0922a1fc85e2183b00ea93e7e620600f9204cfc"
+    },
+    {
+      "path": "episode_000767.mcap",
+      "bytes": 140507,
+      "sha256": "35a6268cb920d260d57b7591d5c3a1852a7c7770fdfa48177d2364f5e02e8f4c"
+    },
+    {
+      "path": "episode_000768.mcap",
+      "bytes": 149918,
+      "sha256": "cd7a3f3dd1210a8528c9cb90685c566d8e42a4fc2faa034f827026041fceb389"
+    },
+    {
+      "path": "episode_000769.mcap",
+      "bytes": 107616,
+      "sha256": "55a637cdc598d26ca32d27bcfae63b68d8d72ec8b29424db03ce31d0e512df63"
+    },
+    {
+      "path": "episode_000770.mcap",
+      "bytes": 128836,
+      "sha256": "2826cbd4f22d4ff335fd770d7b7cb8660a25cb3e6e3cf3ecf310535e2ed2238b"
+    },
+    {
+      "path": "episode_000771.mcap",
+      "bytes": 197686,
+      "sha256": "12930c1bbfd2134e356a891f0e6ea9ec7d53b5413fcfd3a6fe19fda9035c6ab8"
+    },
+    {
+      "path": "episode_000772.mcap",
+      "bytes": 135449,
+      "sha256": "f3b400a9243b1fc6244c0dce1a67eff0638d7c971257d98c7268fdc7e770daa2"
+    },
+    {
+      "path": "episode_000773.mcap",
+      "bytes": 130207,
+      "sha256": "b10f4039a958eb60d99d19a88ffd40cd06c3a7533d2f17d79517875357a8bf20"
+    },
+    {
+      "path": "episode_000774.mcap",
+      "bytes": 151284,
+      "sha256": "7eba4b9f7259cb50d7436a96ae36adee89c2f02c184e8213a79012cc02a99150"
+    },
+    {
+      "path": "episode_000775.mcap",
+      "bytes": 100852,
+      "sha256": "eef0c4cbca3616708e3850c828d1e244465530295bb4a8d5fc375eaf2c73e9a2"
+    },
+    {
+      "path": "episode_000776.mcap",
+      "bytes": 142113,
+      "sha256": "7171d7e77ac109f2353fb3f63979b5a21301d023cad6337c6a275a034bdfc99b"
+    },
+    {
+      "path": "episode_000777.mcap",
+      "bytes": 103482,
+      "sha256": "97757ff50344404334dfcd250600029e269011ca89158c92d623d6600d5efbd5"
+    },
+    {
+      "path": "episode_000778.mcap",
+      "bytes": 99322,
+      "sha256": "dbb7392bd20de64a2a32ea576088f3977a9a7b6e6d0559b118303a7024169758"
+    },
+    {
+      "path": "episode_000779.mcap",
+      "bytes": 130059,
+      "sha256": "95b9645ce474c4c5466930be7a62718fc0f976dd73e9b67d1a816fad60df3eae"
+    },
+    {
+      "path": "episode_000780.mcap",
+      "bytes": 144630,
+      "sha256": "b6fdb534b58674cbb26b1aaa1af94fc0f017e82d0714e50238a96251725ad912"
+    },
+    {
+      "path": "episode_000781.mcap",
+      "bytes": 200205,
+      "sha256": "31e3026c312c20b56f4cb8ea3d5a230dd5816a791b6e2ebc91059b612cce443c"
+    },
+    {
+      "path": "episode_000782.mcap",
+      "bytes": 136783,
+      "sha256": "7756d66be167efa245eae964b94a846fb8b07b1bf66e7c62dbfebf273c7dd2d9"
+    },
+    {
+      "path": "episode_000783.mcap",
+      "bytes": 164263,
+      "sha256": "868555875e18233a9cdffda4bafbd63f6d6542eadac596c46d7f514e224cfb53"
+    },
+    {
+      "path": "episode_000784.mcap",
+      "bytes": 130987,
+      "sha256": "cf66b4586f21afe55c6bb2c055b6367f908fa435d1083e1c0562cf91aedd6e72"
+    },
+    {
+      "path": "episode_000785.mcap",
+      "bytes": 122149,
+      "sha256": "670bb935511188df6a851cbe64f3dcb1a0a146342b9ea4c469632263a27b2cb9"
+    },
+    {
+      "path": "episode_000786.mcap",
+      "bytes": 126929,
+      "sha256": "fb844d7abda9c124997e8f209eba16557f9c265a64df4e91c5ee3d4df906e852"
+    },
+    {
+      "path": "episode_000787.mcap",
+      "bytes": 130358,
+      "sha256": "5bb021aff653f8fa069b212ad8a54cf4d52a3fdd61b2a5078936fe86b2815b6e"
+    },
+    {
+      "path": "episode_000788.mcap",
+      "bytes": 124876,
+      "sha256": "3a9ca9613342c6777cd4fa2491efa95bd7c03b4461a72533198b181b3e13b81e"
+    },
+    {
+      "path": "episode_000789.mcap",
+      "bytes": 145424,
+      "sha256": "dc3759e1b241dfc6828c21950c810666f46b3a2d5080e55eb69e192914fbb415"
+    },
+    {
+      "path": "episode_000790.mcap",
+      "bytes": 197163,
+      "sha256": "601a983ff6063792069322e2581877f86ccd603d73d2186f0081e592bd85f0e6"
+    },
+    {
+      "path": "episode_000791.mcap",
+      "bytes": 184598,
+      "sha256": "947d2e3a8950a2a099412119cc425789f9634bd43853930f763c898981adf625"
+    },
+    {
+      "path": "episode_000792.mcap",
+      "bytes": 161667,
+      "sha256": "5436c58516700ee76b2d7c1d6fa807ccdfcbb0a4911a4b0575257f6a2fd0d6d0"
+    },
+    {
+      "path": "episode_000793.mcap",
+      "bytes": 144588,
+      "sha256": "d0344f4b09e3143b6bc11b7f1c011a0d604dd04fe0545f62581ff4c9550dba25"
+    },
+    {
+      "path": "episode_000794.mcap",
+      "bytes": 106091,
+      "sha256": "8fd5a7b4a1e6614722a22dbda1956b0c83f8f472c663ef7870d1b5dae227d18c"
+    },
+    {
+      "path": "episode_000795.mcap",
+      "bytes": 112975,
+      "sha256": "ded83f4ec409957ac233451781f91f5468ef308c5bb0acbc5fff62bdf74e48a0"
+    },
+    {
+      "path": "episode_000796.mcap",
+      "bytes": 168464,
+      "sha256": "8e39b0bec96693d523a38b9a951ee52f9408ce6c602dc57dec7dad87cd12bba5"
+    },
+    {
+      "path": "episode_000797.mcap",
+      "bytes": 157923,
+      "sha256": "3d65c32fe00595b04c0a1def91200a8402d1a36a2440117642d72940609e634f"
+    },
+    {
+      "path": "episode_000798.mcap",
+      "bytes": 112240,
+      "sha256": "0b152dc16df1c2382678e3e75b4ce14adebfd9130e5d533d5379fad2068875b7"
+    },
+    {
+      "path": "episode_000799.mcap",
+      "bytes": 171917,
+      "sha256": "e0b33d99d7ded49b7509a985224fe5e89bebbcaf890570db169429a5c5fe112a"
+    },
+    {
+      "path": "episode_000800.mcap",
+      "bytes": 151353,
+      "sha256": "917f8c96ea63c86cee0def5b016905436e7a5a6949f9e1c756fdfa912a003006"
+    },
+    {
+      "path": "episode_000801.mcap",
+      "bytes": 88771,
+      "sha256": "5e787f2c1fa820c1b895c38f19c4151cf6364dec55c636f551b557f45c91217c"
+    },
+    {
+      "path": "episode_000802.mcap",
+      "bytes": 182008,
+      "sha256": "eb2d2452d5e85d67ce92b5a7dcb14f1a5351c8dbe4863d2716a271d534b0fc37"
+    },
+    {
+      "path": "episode_000803.mcap",
+      "bytes": 125778,
+      "sha256": "75ab8cdc373737ce4f203b75cffa0ddb5a9c2b90b3405ca2ea188c7c3523728a"
+    },
+    {
+      "path": "episode_000804.mcap",
+      "bytes": 219106,
+      "sha256": "2dc91a2b1a0fe2d7ccaa0d30b32f2351a0222a5e3a1622ae8fee40cdba693fd6"
+    },
+    {
+      "path": "episode_000805.mcap",
+      "bytes": 114889,
+      "sha256": "f8a14e90d77483bfa72da1cc89dc0c1f0beb09140d8e119da0aa04320932a92a"
+    },
+    {
+      "path": "episode_000806.mcap",
+      "bytes": 132292,
+      "sha256": "cc711de2209307953b8f7520035cddcbe77f6fa160a2dbaf93676aa957f8d833"
+    },
+    {
+      "path": "episode_000807.mcap",
+      "bytes": 102406,
+      "sha256": "839815c50ab1922ff8cb3165b98495b3a3736903379398e19695d5421c4457cb"
+    },
+    {
+      "path": "episode_000808.mcap",
+      "bytes": 125064,
+      "sha256": "08db7fb84bc464dd0e094d6ce1a84112b10ea5b99f996404a2af8e03f03883f2"
+    },
+    {
+      "path": "episode_000809.mcap",
+      "bytes": 120011,
+      "sha256": "5d7f02b185338114e04c804db626c656ac7016105b9a6cf25b912b989ef33830"
+    },
+    {
+      "path": "episode_000810.mcap",
+      "bytes": 142045,
+      "sha256": "9a05fc53e7f4dc6245401433dc48a55258c53451c21c1c5b5a60f2410e0916df"
+    },
+    {
+      "path": "episode_000811.mcap",
+      "bytes": 138876,
+      "sha256": "15e1aa3ce50023e593c25ca48f106444663025bccc2c9a343987be3857790393"
+    },
+    {
+      "path": "episode_000812.mcap",
+      "bytes": 174714,
+      "sha256": "c4bc41c4321534048bb5f85a436ba4c2a2e11f18dabbbc12ce2fc4396bcb5267"
+    },
+    {
+      "path": "episode_000813.mcap",
+      "bytes": 143790,
+      "sha256": "6e836e53e00b3770e4c9a3b4561daefb972bd4ba1a5e03ea28cbcb5b0afbbca8"
+    },
+    {
+      "path": "episode_000814.mcap",
+      "bytes": 136034,
+      "sha256": "d3eaea99e642d729c03fa78d4a3abfb8eb90f042090b9ee92432df16eb4ebea7"
+    },
+    {
+      "path": "episode_000815.mcap",
+      "bytes": 121048,
+      "sha256": "7c332c07954410f002f9a940a4fc75e3c256b7991e3177a48e1eceae80778206"
+    },
+    {
+      "path": "episode_000816.mcap",
+      "bytes": 121240,
+      "sha256": "cb337164ede08d71f35c9680533c4dbd3b5c5819981a62d2f15b47e907950f30"
+    },
+    {
+      "path": "episode_000817.mcap",
+      "bytes": 201435,
+      "sha256": "83ac8a91172f58b7d2e1b2f8b746013f354d5eecdfc37b5fabfc01dbf67dee8c"
+    },
+    {
+      "path": "episode_000818.mcap",
+      "bytes": 146269,
+      "sha256": "30bd1b9c4d598bb7547014512afaf957e2792879c257beb04919a352acdd340a"
+    },
+    {
+      "path": "episode_000819.mcap",
+      "bytes": 123757,
+      "sha256": "e1ad1d375f5f2cdc165f066bc4227145915d2ea2cdd7efa4f78a0947667b9a30"
+    },
+    {
+      "path": "episode_000820.mcap",
+      "bytes": 103353,
+      "sha256": "6750e296d7c4cc3174140f4d0acdae67b8de6eeff61fa458cf4e47f0793e3515"
+    },
+    {
+      "path": "episode_000821.mcap",
+      "bytes": 166269,
+      "sha256": "41e1f7657354d3f3d9d98db7fd8f4b5c593b4e1da3f913f3001fe4970a6d1227"
+    },
+    {
+      "path": "episode_000822.mcap",
+      "bytes": 113147,
+      "sha256": "b7c92b4cbbaf65992d4ec5c92374249331a2a2bd02636e7817e92e8cb530b865"
+    },
+    {
+      "path": "episode_000823.mcap",
+      "bytes": 97075,
+      "sha256": "6f63dae74d8ed1d545dec90b87718f8ff76de48efd2716bc70c44ee5061b3dc5"
+    },
+    {
+      "path": "episode_000824.mcap",
+      "bytes": 138800,
+      "sha256": "f50c64a918224ca6e8f53cb78dc0cce4b700f716a8606fa33a02a3bea14470d5"
+    },
+    {
+      "path": "episode_000825.mcap",
+      "bytes": 148972,
+      "sha256": "4900abdfc5684068fcb6fede95fccf705ab398be6c7da01b30b0285ad178847b"
+    },
+    {
+      "path": "episode_000826.mcap",
+      "bytes": 206376,
+      "sha256": "7de1a90649874986cc1d2a258c1656a4918cc18ae565a34da3ab5bd767a4056d"
+    },
+    {
+      "path": "episode_000827.mcap",
+      "bytes": 123387,
+      "sha256": "95acf37142f19ab7a9358983f4917615ae4e6bc103fa586bd4b6a8040cc2f9a8"
+    },
+    {
+      "path": "episode_000828.mcap",
+      "bytes": 117518,
+      "sha256": "39a96a6fd4794b69d183a80423dec0be4fb092f1229f194d3de459b203482b8f"
+    },
+    {
+      "path": "episode_000829.mcap",
+      "bytes": 149939,
+      "sha256": "70d878bcbbcad763a8fca95d131cf5b595e3620b336abdc29bc0792bf14ef91e"
+    },
+    {
+      "path": "episode_000830.mcap",
+      "bytes": 118786,
+      "sha256": "abaf69211379c7574e450407673c74fe14ac97f2a3cfdf7dbb4555cd9a3de366"
+    },
+    {
+      "path": "episode_000831.mcap",
+      "bytes": 119916,
+      "sha256": "c1190d604419a5fe49341705327d04547150ec50f8a876847e02921114924925"
+    },
+    {
+      "path": "episode_000832.mcap",
+      "bytes": 108333,
+      "sha256": "ef4728353000eb17192ec42f1dc08ceb8e932f687e8a758bcb0a35acb3e79bb4"
+    },
+    {
+      "path": "episode_000833.mcap",
+      "bytes": 165336,
+      "sha256": "1754ff86cadacfd02c6bce4d1e711201efc1eca631a765d91b547f7ebaf67d61"
+    },
+    {
+      "path": "episode_000834.mcap",
+      "bytes": 139486,
+      "sha256": "0c00ef857a231d0e1fc1111fb2bb6b5a7357466f83814d01f8d9f426f19a894d"
+    },
+    {
+      "path": "episode_000835.mcap",
+      "bytes": 101345,
+      "sha256": "c943ee1b498062c300a6a0c9e280ec8b94822733b267584fca9df9da20ab9ce9"
+    },
+    {
+      "path": "episode_000836.mcap",
+      "bytes": 126972,
+      "sha256": "8ad20b1a30661960190959901908fa2c783dd50e85cb2ad2b9eed2db67c88904"
+    },
+    {
+      "path": "episode_000837.mcap",
+      "bytes": 110616,
+      "sha256": "20a311c91f5517b99bf688b342ec4958a4a18bdbb3371b148fbeca81a161cfdc"
+    },
+    {
+      "path": "episode_000838.mcap",
+      "bytes": 160500,
+      "sha256": "c884a970cbfb8955bae31edff9b6d0239bb451952449ad8b4754c6145559dc92"
+    },
+    {
+      "path": "episode_000839.mcap",
+      "bytes": 107763,
+      "sha256": "c98ab81a174c599b62e5d8aa86fb520512736d7c6d021576573a9a5c7c19eccb"
+    },
+    {
+      "path": "episode_000840.mcap",
+      "bytes": 159901,
+      "sha256": "77ad917b7be0d336ce4c6c97c8a07f1626063292611ca1e5a0b7797999611b92"
+    },
+    {
+      "path": "episode_000841.mcap",
+      "bytes": 139354,
+      "sha256": "64bbc466cf0caa2167582ddcbde9f0505a47e021e2b8a1fffb80df28e8980a39"
+    },
+    {
+      "path": "episode_000842.mcap",
+      "bytes": 112824,
+      "sha256": "1d53e5e9e976c83036b57379e5bd791f6139ce970b90dab6c3b0c92d32841a7e"
+    },
+    {
+      "path": "episode_000843.mcap",
+      "bytes": 123937,
+      "sha256": "b7bc8f65055e9e726d94bf9c92757e2159f1c5d5fd51b14470d06839ae70236a"
+    },
+    {
+      "path": "episode_000844.mcap",
+      "bytes": 133786,
+      "sha256": "61c72bf1353cb384777afaa14600af750ffb48fbdf0a00c5936b65484418992b"
+    },
+    {
+      "path": "episode_000845.mcap",
+      "bytes": 108728,
+      "sha256": "76acb37d6c084c7b1f96821a06841a5970369647ba3961ec431087ab28301025"
+    }
+  ],
+  "validation": {
+    "ok": true,
+    "detail": {
+      "episodes": 846,
+      "files_read_back": 846,
+      "failed": []
+    }
+  },
+  "topics": [
+    {
+      "topic": "/joint_states",
+      "type": "sensor_msgs/msg/JointState",
+      "messages": 525307
+    },
+    {
+      "topic": "/tacit/joint_command",
+      "type": "std_msgs/msg/Float64MultiArray",
+      "messages": 525307
+    },
+    {
+      "topic": "/tacit/gripper_command",
+      "type": "std_msgs/msg/Float64",
+      "messages": 525307
+    },
+    {
+      "topic": "/tf",
+      "type": "tf2_msgs/msg/TFMessage",
+      "messages": 525307
+    },
+    {
+      "topic": "/tf_static",
+      "type": "tf2_msgs/msg/TFMessage",
+      "messages": 846
+    },
+    {
+      "topic": "/tacit/phase",
+      "type": "std_msgs/msg/String",
+      "messages": 4352
+    },
+    {
+      "topic": "/tacit/task",
+      "type": "std_msgs/msg/String",
+      "messages": 846
+    },
+    {
+      "topic": "/tacit/episode",
+      "type": "std_msgs/msg/String",
+      "messages": 846
+    }
+  ],
+  "finished_at": "2026-11-30T23:02:58.243Z"
+}

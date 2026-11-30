@@ -1,0 +1,113 @@
+{
+  "id": "job_663498e3",
+  "kind": "task_check",
+  "skill_id": "sk_62608870",
+  "status": "done",
+  "progress": 1.0,
+  "stage": "check",
+  "stages": [
+    {
+      "name": "check",
+      "label": "Scripted expert per split",
+      "status": "done",
+      "cli": null,
+      "models": [
+        "MuJoCo@cpu"
+      ],
+      "detail": "train 20/20, val 20/20, test_id 20/20",
+      "progress": 1.0,
+      "ms": 9197
+    }
+  ],
+  "error": null,
+  "result": {
+    "task_hash": "80011bf53fde",
+    "splits": {
+      "train": {
+        "k": 20,
+        "n": 20,
+        "rate": 1.0,
+        "ci": [
+          0.838875,
+          1.0
+        ]
+      },
+      "val": {
+        "k": 20,
+        "n": 20,
+        "rate": 1.0,
+        "ci": [
+          0.838875,
+          1.0
+        ]
+      },
+      "test_id": {
+        "k": 20,
+        "n": 20,
+        "rate": 1.0,
+        "ci": [
+          0.838875,
+          1.0
+        ]
+      }
+    },
+    "ok": true,
+    "reason": null,
+    "seconds": 9.19
+  },
+  "cli": "tt tacit task check sk_62608870",
+  "argv": [
+    "tt",
+    "tacit",
+    "task",
+    "check",
+    "sk_62608870"
+  ],
+  "log_tail": [
+    {
+      "n": 1,
+      "t": 1796070472.791,
+      "level": "info",
+      "text": "▸ Scripted expert per split (MuJoCo@cpu): scripted expert, 20 episodes per split"
+    },
+    {
+      "n": 2,
+      "t": 1796070474.695,
+      "level": "info",
+      "text": "  1/60 episodes"
+    },
+    {
+      "n": 3,
+      "t": 1796070476.874,
+      "level": "info",
+      "text": "  20/60 episodes"
+    },
+    {
+      "n": 4,
+      "t": 1796070479.075,
+      "level": "info",
+      "text": "  40/60 episodes"
+    },
+    {
+      "n": 5,
+      "t": 1796070481.258,
+      "level": "info",
+      "text": "  60/60 episodes"
+    },
+    {
+      "n": 6,
+      "t": 1796070481.987,
+      "level": "info",
+      "text": "✓ Scripted expert per split 9.2s: train 20/20, val 20/20, test_id 20/20"
+    },
+    {
+      "n": 7,
+      "t": 1796070481.993,
+      "level": "info",
+      "text": "Done"
+    }
+  ],
+  "created_at": "2026-11-30T20:27:52Z",
+  "started_at": "2026-11-30T20:27:52Z",
+  "finished_at": "2026-11-30T20:28:01Z"
+}

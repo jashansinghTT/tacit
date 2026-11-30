@@ -1,14 +1,14 @@
 # Status: ui2
-State: done
-Updated: 2026-11-30T23:01:07+00:00
+State: running
+Updated: 2026-11-30T23:35:18+00:00
 
 ## Works
-- Slice 1 (Lessons, the player) on main as c27a157; slice 2 (Skill -> Lesson, Skill -> Audit, Settings) as aaabea3.
-- Slice 3 ready for review at e4dd88c: b1d64a7 removes PERSONAS and the tour state, the X-Tacit-User header, the
-  exchange API/types/queries/mock and the unused v1 lesson API; e4dd88c merges main 1376045 (orchestration only).
-- Tests at b1d64a7 (same code as e4dd88c): typecheck, lint exit 0; vitest 57/57; build green, dist 0 mock, 0 Google
-  Fonts, 0 X-Tacit-User or exchange strings; mock smoke 114/114 with axe light+dark (evidence/ui2/slice3-e2e.txt).
-- With this slice the card's merge gate is met (handoff.md, "The card").
+- Card done (lead, 23:01): merge gate met. On main: slice 1 Lessons + the Lesson player (c27a157), slice 2 Skill ->
+  Lesson, Skill -> Audit and Settings (aaabea3), slice 3 the personas, X-Tacit-User and exchange client removed
+  (1f15719). v2/ui2 is at 1f15719 (fast-forward), worktree clean.
+- Final gates (lead's, at 1f15719's code): typecheck, lint, vitest 57, build (0 mock, fonts, mp4 or X-Tacit-User in
+  dist), mock smoke 114; main web and contract 83 green.
+- Evidence: evidence/ui2/slice1/, slice2/ (light and dark, self-reviews), real/ and slice2/real/ (real backend runs).
 
 ## Decisions (mine)
 - Trainee chosen on Lessons and remembered per browser (tacit.trainee); sessions send the name (CONTRACT 2b);
@@ -23,16 +23,15 @@ Updated: 2026-11-30T23:01:07+00:00
   TACIT_E2E_PORT=5739 on the shared config instead.
 
 ## Next
-- Slice 3 (e4dd88c) is in the lead's gate (lead 22:56, on a free :5719); the worktree is left untouched until it
-  merges. After it merges the card is done.
-- When ui's TACIT_E2E_PORT is on main: run e2e with TACIT_E2E_PORT=5739 and drop the local config.
+- Polish from qa's review (lead 23:34, time-boxed 30 min, from main ba46631): About credits the sample footage and
+  links the third-party notices (shipped in dist as /notices.txt); version shown as typed (2.0.0b1); Settings one
+  height across tabs; SOP lines about 70ch. e2e with TACIT_E2E_PORT=5739. Then gates and review with the sha.
 
 ## Blockers
 None.
 
 ## For the lead
-- Merge e4dd88c (slice 3, the end of the card).
-- Findings routed by you (22:25): the audit narrative vs its step table to app, flows.spec ids to qa.
+- None. Scratch backend data (~/.cache/tacit-ui2/home, copies of qa's skills) removed; no servers of mine running.
 
 ## Needs the user
 None.

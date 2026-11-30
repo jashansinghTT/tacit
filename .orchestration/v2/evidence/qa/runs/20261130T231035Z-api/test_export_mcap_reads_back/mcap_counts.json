@@ -1,0 +1,10 @@
+{
+  "/tacit/task": 1,
+  "/tacit/episode": 1,
+  "/tf_static": 1,
+  "/joint_states": 701,
+  "/tacit/joint_command": 701,
+  "/tacit/gripper_command": 701,
+  "/tf": 701,
+  "/tacit/phase": 5
+}

@@ -317,3 +317,11 @@ old entry (supersede it with a new one instead).
     processed while the LLM restarted during the H-steps. Degraded processing is a designed path (DECISIONS 22),
     so this will happen to real users, and a ready skill must not hide that its content is drafts. qa's final pass
     includes a skill processed with the LLM refused and then processed again with it answering.
+
+41. **qa's browser screenshots are kept in git once, for the final release.** Every run's text results (JSON,
+    Markdown, logs, RESULTS.md, reviews) are committed. The PNGs of intermediate browser runs stay on the box,
+    ignored by `.orchestration/v2/evidence/qa/pw/**/*.png`. The final release's walkthrough goes in
+    `pw/final/`, one screenshot per page per theme at one width, and is committed. Screenshots already in history
+    stay, because earlier reviews link to them. Why: five intermediate real-stack runs had produced 117 MB of
+    near-identical full-page PNGs, more than the 77 MB DECISIONS 24 removes from history. A public repository
+    should carry the evidence that backs a claim, once.

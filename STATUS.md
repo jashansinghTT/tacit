@@ -2,11 +2,11 @@
 
 ## v2 (in progress)
 
-Updated: 2026-11-30 23:30 UTC by the lead (tacit-v2-lead)
+Updated: 2026-11-30 23:35 UTC by the lead (tacit-v2-lead)
 
 **State: Phase 4. Every card's work is on main (e4e9ea8) and every card but qa is done: `tt launch tacit` works on the real box, the content passes qa's checks on the real models, the robot pipeline reports honest numbers, and every page is rebuilt on Vesper. Now: the history cleanup (DECISIONS 24), the final release and tt pin, and qa's final walkthrough on it. GR00T's bundle hangs on this box (yours to raise).** The plan is
 `.orchestration/v2/PLAN.md` (Tacit on tt-cli: `tt launch tacit`, `tt tacit …`, a simple Vesper UI, a
-realistic robot pipeline). Decisions with reasons: `.orchestration/v2/DECISIONS.md` (40). Interfaces:
+realistic robot pipeline). Decisions with reasons: `.orchestration/v2/DECISIONS.md` (41). Interfaces:
 `.orchestration/v2/CONTRACT.md`.
 
 ### What works end to end
@@ -185,7 +185,11 @@ realistic robot pipeline). Decisions with reasons: `.orchestration/v2/DECISIONS.
 - `robot`: **done** (M1-M3 and the human-source stretch on main; handoff.md).
 - `ui`: **done** (slices 1-5 on main; handoff.md).
 - `ui2`: **done** (slices 1-3 on main; handoff.md).
-- `qa`: on main 548828f, **Done 3 passes on the real models** (the jars insert now reads "Insert item into jar";
+- `qa`: paused for the history rewrite (v2/qa d4ee681). **On release 3bdf2bc**: Done 3 passes; Done 4 with the
+  realistic preset passes with honest numbers (test-id 99/100, Wilson 94.6-99.8, vs the scripted expert's
+  100/100; held-out 52/100, 42.3-61.5, vs 99/100); the consent checks pass; a 5-minute soak 0 errors; ui2's pages
+  pass the design review with four small deviations (being fixed); the API suite 64 passed, 7 failed (5 GR00T,
+  the redeploy race and an old interrupted job's log, both being fixed). Earlier, on main 548828f, **Done 3 passes on the real models** (the jars insert now reads "Insert item into jar";
   checks name jar integrity, insertion and stability), **the consent checks pass** on robot's merged code (dataset
   409, the CLI's card, a queued export stops when consent is withdrawn), **Done 4 passes** (quick preset: test-ood
   7/20, Wilson 18.1-56.7, against the scripted expert's 20/20, p 0.0002; MCAP read back; deploy and soak), and ui
@@ -226,7 +230,8 @@ realistic robot pipeline). Decisions with reasons: `.orchestration/v2/DECISIONS.
 - The standing list (pushes, PRs, publishing, upstream merges) is in PLAN.md "Needs the user".
 
 ### Next
-`app` DECISIONS 40 (about 30 minutes). Then Phase 4 (lead): back up the repository, strip the ~100 MB of test traces from history (DECISIONS 24) across main
+Three bounded fixes first (about 30 minutes each, in parallel): `app` DECISIONS 40, `robot` the redeploy race,
+`ui2` About credits and notices, version casing, Settings height, SOP line length. Then Phase 4 (lead): back up the repository, strip the ~100 MB of test traces from history (DECISIONS 24) across main
 and the v2 branches, cut the final release and pin tt to it, then qa's final walkthrough on that release (H9
 every page, Done 3, Done 4, consent, the ui2 design review), then README, OVERVIEW and SPEC (the cut Skill
 Exchange), a final STATUS and `.orchestration/v2/DONE`.

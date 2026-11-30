@@ -1,0 +1,61 @@
+{
+  "id": "dp_9ecab632",
+  "run_id": "tr_ce872a18",
+  "skill_id": "sk_62608870",
+  "target": "cpu",
+  "url": "http://127.0.0.1:21031",
+  "port": 21031,
+  "healthy": true,
+  "running": true,
+  "parity": {
+    "samples": 8,
+    "max_abs_err": 2.384185791015625e-07,
+    "tolerance": 0.0001,
+    "ok": true,
+    "sha256": "051f778dbe9737fd483b5fd989abfaa456c314d40d6cb110cbd7dd180805236b",
+    "backend": "onnxruntime"
+  },
+  "latency_ms": {
+    "p50": 0.832,
+    "p99": 14.66
+  },
+  "ready_s": 1.04,
+  "started_at": "2026-11-30T20:38:04.007Z",
+  "stopped_at": null,
+  "log": "/home/jashan/.cache/tacit-qa/home-18714/data/robot/logs/dp_9ecab632.log",
+  "soak": {
+    "url": "http://127.0.0.1:21031",
+    "seconds": 60.4,
+    "episodes": 92,
+    "success": {
+      "k": 92,
+      "n": 92,
+      "rate": 1.0,
+      "ci": [
+        0.959919,
+        1.0
+      ]
+    },
+    "parity": {
+      "samples": 8,
+      "max_abs_err": 2.384185791015625e-07,
+      "tolerance": 0.0001,
+      "ok": true,
+      "sha256": "051f778dbe9737fd483b5fd989abfaa456c314d40d6cb110cbd7dd180805236b",
+      "backend": "onnxruntime"
+    },
+    "queries": 50416,
+    "timeouts": 0,
+    "errors": 0,
+    "late": 1,
+    "latency_ms": {
+      "p50": 0.495,
+      "p99": 1.848,
+      "max": 41.319
+    },
+    "fallbacks": 0,
+    "holds": 0,
+    "lost": 0,
+    "failed_seeds": []
+  }
+}

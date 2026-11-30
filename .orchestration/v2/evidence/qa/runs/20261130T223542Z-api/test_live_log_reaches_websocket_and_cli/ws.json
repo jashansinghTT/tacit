@@ -1,0 +1,5131 @@
+[
+  {
+    "id": "job_853ed10b",
+    "kind": "task_check",
+    "skill_id": "sk_2a442d96",
+    "status": "running",
+    "progress": 0.0,
+    "stage": "check",
+    "stages": [
+      {
+        "name": "check",
+        "label": "Scripted expert per split",
+        "status": "running",
+        "cli": null,
+        "models": [
+          "MuJoCo@cpu"
+        ],
+        "detail": "scripted expert, 20 episodes per split"
+      }
+    ],
+    "error": null,
+    "result": {},
+    "cli": "tt tacit task check sk_2a442d96",
+    "argv": [
+      "tt",
+      "tacit",
+      "task",
+      "check",
+      "sk_2a442d96"
+    ],
+    "log_tail": [
+      {
+        "n": 1,
+        "t": 1796079807.793,
+        "level": "info",
+        "text": "▸ Scripted expert per split (MuJoCo@cpu): scripted expert, 20 episodes per split"
+      }
+    ],
+    "created_at": "2026-11-30T23:03:27Z",
+    "started_at": "2026-11-30T23:03:27Z",
+    "finished_at": null
+  },
+  {
+    "type": "log",
+    "n": 2,
+    "t": 1796079809.279,
+    "level": "info",
+    "text": "  1/80 episodes"
+  },
+  {
+    "type": "progress",
+    "key": "check",
+    "done": 0.013,
+    "total": 1,
+    "unit": "fraction"
+  },
+  {
+    "id": "job_853ed10b",
+    "kind": "task_check",
+    "skill_id": "sk_2a442d96",
+    "status": "running",
+    "progress": 0.013,
+    "stage": "check",
+    "stages": [
+      {
+        "name": "check",
+        "label": "Scripted expert per split",
+        "status": "running",
+        "cli": null,
+        "models": [
+          "MuJoCo@cpu"
+        ],
+        "detail": "1/80 episodes",
+        "progress": 0.013
+      }
+    ],
+    "error": null,
+    "result": {},
+    "cli": "tt tacit task check sk_2a442d96",
+    "argv": [
+      "tt",
+      "tacit",
+      "task",
+      "check",
+      "sk_2a442d96"
+    ],
+    "log_tail": [
+      {
+        "n": 1,
+        "t": 1796079807.793,
+        "level": "info",
+        "text": "▸ Scripted expert per split (MuJoCo@cpu): scripted expert, 20 episodes per split"
+      },
+      {
+        "n": 2,
+        "t": 1796079809.279,
+        "level": "info",
+        "text": "  1/80 episodes"
+      }
+    ],
+    "created_at": "2026-11-30T23:03:27Z",
+    "started_at": "2026-11-30T23:03:27Z",
+    "finished_at": null
+  },
+  {
+    "type": "progress",
+    "key": "check",
+    "done": 0.025,
+    "total": 1,
+    "unit": "fraction"
+  },
+  {
+    "id": "job_853ed10b",
+    "kind": "task_check",
+    "skill_id": "sk_2a442d96",
+    "status": "running",
+    "progress": 0.025,
+    "stage": "check",
+    "stages": [
+      {
+        "name": "check",
+        "label": "Scripted expert per split",
+        "status": "running",
+        "cli": null,
+        "models": [
+          "MuJoCo@cpu"
+        ],
+        "detail": "2/80 episodes",
+        "progress": 0.025
+      }
+    ],
+    "error": null,
+    "result": {},
+    "cli": "tt tacit task check sk_2a442d96",
+    "argv": [
+      "tt",
+      "tacit",
+      "task",
+      "check",
+      "sk_2a442d96"
+    ],
+    "log_tail": [
+      {
+        "n": 1,
+        "t": 1796079807.793,
+        "level": "info",
+        "text": "▸ Scripted expert per split (MuJoCo@cpu): scripted expert, 20 episodes per split"
+      },
+      {
+        "n": 2,
+        "t": 1796079809.279,
+        "level": "info",
+        "text": "  1/80 episodes"
+      }
+    ],
+    "created_at": "2026-11-30T23:03:27Z",
+    "started_at": "2026-11-30T23:03:27Z",
+    "finished_at": null
+  },
+  {
+    "type": "progress",
+    "key": "check",
+    "done": 0.037,
+    "total": 1,
+    "unit": "fraction"
+  },
+  {
+    "id": "job_853ed10b",
+    "kind": "task_check",
+    "skill_id": "sk_2a442d96",
+    "status": "running",
+    "progress": 0.037,
+    "stage": "check",
+    "stages": [
+      {
+        "name": "check",
+        "label": "Scripted expert per split",
+        "status": "running",
+        "cli": null,
+        "models": [
+          "MuJoCo@cpu"
+        ],
+        "detail": "3/80 episodes",
+        "progress": 0.037
+      }
+    ],
+    "error": null,
+    "result": {},
+    "cli": "tt tacit task check sk_2a442d96",
+    "argv": [
+      "tt",
+      "tacit",
+      "task",
+      "check",
+      "sk_2a442d96"
+    ],
+    "log_tail": [
+      {
+        "n": 1,
+        "t": 1796079807.793,
+        "level": "info",
+        "text": "▸ Scripted expert per split (MuJoCo@cpu): scripted expert, 20 episodes per split"
+      },
+      {
+        "n": 2,
+        "t": 1796079809.279,
+        "level": "info",
+        "text": "  1/80 episodes"
+      }
+    ],
+    "created_at": "2026-11-30T23:03:27Z",
+    "started_at": "2026-11-30T23:03:27Z",
+    "finished_at": null
+  },
+  {
+    "type": "progress",
+    "key": "check",
+    "done": 0.05,
+    "total": 1,
+    "unit": "fraction"
+  },
+  {
+    "id": "job_853ed10b",
+    "kind": "task_check",
+    "skill_id": "sk_2a442d96",
+    "status": "running",
+    "progress": 0.05,
+    "stage": "check",
+    "stages": [
+      {
+        "name": "check",
+        "label": "Scripted expert per split",
+        "status": "running",
+        "cli": null,
+        "models": [
+          "MuJoCo@cpu"
+        ],
+        "detail": "4/80 episodes",
+        "progress": 0.05
+      }
+    ],
+    "error": null,
+    "result": {},
+    "cli": "tt tacit task check sk_2a442d96",
+    "argv": [
+      "tt",
+      "tacit",
+      "task",
+      "check",
+      "sk_2a442d96"
+    ],
+    "log_tail": [
+      {
+        "n": 1,
+        "t": 1796079807.793,
+        "level": "info",
+        "text": "▸ Scripted expert per split (MuJoCo@cpu): scripted expert, 20 episodes per split"
+      },
+      {
+        "n": 2,
+        "t": 1796079809.279,
+        "level": "info",
+        "text": "  1/80 episodes"
+      }
+    ],
+    "created_at": "2026-11-30T23:03:27Z",
+    "started_at": "2026-11-30T23:03:27Z",
+    "finished_at": null
+  },
+  {
+    "type": "progress",
+    "key": "check",
+    "done": 0.062,
+    "total": 1,
+    "unit": "fraction"
+  },
+  {
+    "id": "job_853ed10b",
+    "kind": "task_check",
+    "skill_id": "sk_2a442d96",
+    "status": "running",
+    "progress": 0.062,
+    "stage": "check",
+    "stages": [
+      {
+        "name": "check",
+        "label": "Scripted expert per split",
+        "status": "running",
+        "cli": null,
+        "models": [
+          "MuJoCo@cpu"
+        ],
+        "detail": "5/80 episodes",
+        "progress": 0.062
+      }
+    ],
+    "error": null,
+    "result": {},
+    "cli": "tt tacit task check sk_2a442d96",
+    "argv": [
+      "tt",
+      "tacit",
+      "task",
+      "check",
+      "sk_2a442d96"
+    ],
+    "log_tail": [
+      {
+        "n": 1,
+        "t": 1796079807.793,
+        "level": "info",
+        "text": "▸ Scripted expert per split (MuJoCo@cpu): scripted expert, 20 episodes per split"
+      },
+      {
+        "n": 2,
+        "t": 1796079809.279,
+        "level": "info",
+        "text": "  1/80 episodes"
+      }
+    ],
+    "created_at": "2026-11-30T23:03:27Z",
+    "started_at": "2026-11-30T23:03:27Z",
+    "finished_at": null
+  },
+  {
+    "type": "progress",
+    "key": "check",
+    "done": 0.075,
+    "total": 1,
+    "unit": "fraction"
+  },
+  {
+    "id": "job_853ed10b",
+    "kind": "task_check",
+    "skill_id": "sk_2a442d96",
+    "status": "running",
+    "progress": 0.075,
+    "stage": "check",
+    "stages": [
+      {
+        "name": "check",
+        "label": "Scripted expert per split",
+        "status": "running",
+        "cli": null,
+        "models": [
+          "MuJoCo@cpu"
+        ],
+        "detail": "6/80 episodes",
+        "progress": 0.075
+      }
+    ],
+    "error": null,
+    "result": {},
+    "cli": "tt tacit task check sk_2a442d96",
+    "argv": [
+      "tt",
+      "tacit",
+      "task",
+      "check",
+      "sk_2a442d96"
+    ],
+    "log_tail": [
+      {
+        "n": 1,
+        "t": 1796079807.793,
+        "level": "info",
+        "text": "▸ Scripted expert per split (MuJoCo@cpu): scripted expert, 20 episodes per split"
+      },
+      {
+        "n": 2,
+        "t": 1796079809.279,
+        "level": "info",
+        "text": "  1/80 episodes"
+      }
+    ],
+    "created_at": "2026-11-30T23:03:27Z",
+    "started_at": "2026-11-30T23:03:27Z",
+    "finished_at": null
+  },
+  {
+    "type": "progress",
+    "key": "check",
+    "done": 0.087,
+    "total": 1,
+    "unit": "fraction"
+  },
+  {
+    "id": "job_853ed10b",
+    "kind": "task_check",
+    "skill_id": "sk_2a442d96",
+    "status": "running",
+    "progress": 0.087,
+    "stage": "check",
+    "stages": [
+      {
+        "name": "check",
+        "label": "Scripted expert per split",
+        "status": "running",
+        "cli": null,
+        "models": [
+          "MuJoCo@cpu"
+        ],
+        "detail": "7/80 episodes",
+        "progress": 0.087
+      }
+    ],
+    "error": null,
+    "result": {},
+    "cli": "tt tacit task check sk_2a442d96",
+    "argv": [
+      "tt",
+      "tacit",
+      "task",
+      "check",
+      "sk_2a442d96"
+    ],
+    "log_tail": [
+      {
+        "n": 1,
+        "t": 1796079807.793,
+        "level": "info",
+        "text": "▸ Scripted expert per split (MuJoCo@cpu): scripted expert, 20 episodes per split"
+      },
+      {
+        "n": 2,
+        "t": 1796079809.279,
+        "level": "info",
+        "text": "  1/80 episodes"
+      }
+    ],
+    "created_at": "2026-11-30T23:03:27Z",
+    "started_at": "2026-11-30T23:03:27Z",
+    "finished_at": null
+  },
+  {
+    "type": "progress",
+    "key": "check",
+    "done": 0.1,
+    "total": 1,
+    "unit": "fraction"
+  },
+  {
+    "id": "job_853ed10b",
+    "kind": "task_check",
+    "skill_id": "sk_2a442d96",
+    "status": "running",
+    "progress": 0.1,
+    "stage": "check",
+    "stages": [
+      {
+        "name": "check",
+        "label": "Scripted expert per split",
+        "status": "running",
+        "cli": null,
+        "models": [
+          "MuJoCo@cpu"
+        ],
+        "detail": "8/80 episodes",
+        "progress": 0.1
+      }
+    ],
+    "error": null,
+    "result": {},
+    "cli": "tt tacit task check sk_2a442d96",
+    "argv": [
+      "tt",
+      "tacit",
+      "task",
+      "check",
+      "sk_2a442d96"
+    ],
+    "log_tail": [
+      {
+        "n": 1,
+        "t": 1796079807.793,
+        "level": "info",
+        "text": "▸ Scripted expert per split (MuJoCo@cpu): scripted expert, 20 episodes per split"
+      },
+      {
+        "n": 2,
+        "t": 1796079809.279,
+        "level": "info",
+        "text": "  1/80 episodes"
+      }
+    ],
+    "created_at": "2026-11-30T23:03:27Z",
+    "started_at": "2026-11-30T23:03:27Z",
+    "finished_at": null
+  },
+  {
+    "type": "progress",
+    "key": "check",
+    "done": 0.113,
+    "total": 1,
+    "unit": "fraction"
+  },
+  {
+    "id": "job_853ed10b",
+    "kind": "task_check",
+    "skill_id": "sk_2a442d96",
+    "status": "running",
+    "progress": 0.113,
+    "stage": "check",
+    "stages": [
+      {
+        "name": "check",
+        "label": "Scripted expert per split",
+        "status": "running",
+        "cli": null,
+        "models": [
+          "MuJoCo@cpu"
+        ],
+        "detail": "9/80 episodes",
+        "progress": 0.113
+      }
+    ],
+    "error": null,
+    "result": {},
+    "cli": "tt tacit task check sk_2a442d96",
+    "argv": [
+      "tt",
+      "tacit",
+      "task",
+      "check",
+      "sk_2a442d96"
+    ],
+    "log_tail": [
+      {
+        "n": 1,
+        "t": 1796079807.793,
+        "level": "info",
+        "text": "▸ Scripted expert per split (MuJoCo@cpu): scripted expert, 20 episodes per split"
+      },
+      {
+        "n": 2,
+        "t": 1796079809.279,
+        "level": "info",
+        "text": "  1/80 episodes"
+      }
+    ],
+    "created_at": "2026-11-30T23:03:27Z",
+    "started_at": "2026-11-30T23:03:27Z",
+    "finished_at": null
+  },
+  {
+    "type": "progress",
+    "key": "check",
+    "done": 0.125,
+    "total": 1,
+    "unit": "fraction"
+  },
+  {
+    "id": "job_853ed10b",
+    "kind": "task_check",
+    "skill_id": "sk_2a442d96",
+    "status": "running",
+    "progress": 0.125,
+    "stage": "check",
+    "stages": [
+      {
+        "name": "check",
+        "label": "Scripted expert per split",
+        "status": "running",
+        "cli": null,
+        "models": [
+          "MuJoCo@cpu"
+        ],
+        "detail": "10/80 episodes",
+        "progress": 0.125
+      }
+    ],
+    "error": null,
+    "result": {},
+    "cli": "tt tacit task check sk_2a442d96",
+    "argv": [
+      "tt",
+      "tacit",
+      "task",
+      "check",
+      "sk_2a442d96"
+    ],
+    "log_tail": [
+      {
+        "n": 1,
+        "t": 1796079807.793,
+        "level": "info",
+        "text": "▸ Scripted expert per split (MuJoCo@cpu): scripted expert, 20 episodes per split"
+      },
+      {
+        "n": 2,
+        "t": 1796079809.279,
+        "level": "info",
+        "text": "  1/80 episodes"
+      }
+    ],
+    "created_at": "2026-11-30T23:03:27Z",
+    "started_at": "2026-11-30T23:03:27Z",
+    "finished_at": null
+  },
+  {
+    "type": "progress",
+    "key": "check",
+    "done": 0.138,
+    "total": 1,
+    "unit": "fraction"
+  },
+  {
+    "id": "job_853ed10b",
+    "kind": "task_check",
+    "skill_id": "sk_2a442d96",
+    "status": "running",
+    "progress": 0.138,
+    "stage": "check",
+    "stages": [
+      {
+        "name": "check",
+        "label": "Scripted expert per split",
+        "status": "running",
+        "cli": null,
+        "models": [
+          "MuJoCo@cpu"
+        ],
+        "detail": "11/80 episodes",
+        "progress": 0.138
+      }
+    ],
+    "error": null,
+    "result": {},
+    "cli": "tt tacit task check sk_2a442d96",
+    "argv": [
+      "tt",
+      "tacit",
+      "task",
+      "check",
+      "sk_2a442d96"
+    ],
+    "log_tail": [
+      {
+        "n": 1,
+        "t": 1796079807.793,
+        "level": "info",
+        "text": "▸ Scripted expert per split (MuJoCo@cpu): scripted expert, 20 episodes per split"
+      },
+      {
+        "n": 2,
+        "t": 1796079809.279,
+        "level": "info",
+        "text": "  1/80 episodes"
+      }
+    ],
+    "created_at": "2026-11-30T23:03:27Z",
+    "started_at": "2026-11-30T23:03:27Z",
+    "finished_at": null
+  },
+  {
+    "type": "progress",
+    "key": "check",
+    "done": 0.15,
+    "total": 1,
+    "unit": "fraction"
+  },
+  {
+    "id": "job_853ed10b",
+    "kind": "task_check",
+    "skill_id": "sk_2a442d96",
+    "status": "running",
+    "progress": 0.15,
+    "stage": "check",
+    "stages": [
+      {
+        "name": "check",
+        "label": "Scripted expert per split",
+        "status": "running",
+        "cli": null,
+        "models": [
+          "MuJoCo@cpu"
+        ],
+        "detail": "12/80 episodes",
+        "progress": 0.15
+      }
+    ],
+    "error": null,
+    "result": {},
+    "cli": "tt tacit task check sk_2a442d96",
+    "argv": [
+      "tt",
+      "tacit",
+      "task",
+      "check",
+      "sk_2a442d96"
+    ],
+    "log_tail": [
+      {
+        "n": 1,
+        "t": 1796079807.793,
+        "level": "info",
+        "text": "▸ Scripted expert per split (MuJoCo@cpu): scripted expert, 20 episodes per split"
+      },
+      {
+        "n": 2,
+        "t": 1796079809.279,
+        "level": "info",
+        "text": "  1/80 episodes"
+      }
+    ],
+    "created_at": "2026-11-30T23:03:27Z",
+    "started_at": "2026-11-30T23:03:27Z",
+    "finished_at": null
+  },
+  {
+    "type": "progress",
+    "key": "check",
+    "done": 0.163,
+    "total": 1,
+    "unit": "fraction"
+  },
+  {
+    "id": "job_853ed10b",
+    "kind": "task_check",
+    "skill_id": "sk_2a442d96",
+    "status": "running",
+    "progress": 0.163,
+    "stage": "check",
+    "stages": [
+      {
+        "name": "check",
+        "label": "Scripted expert per split",
+        "status": "running",
+        "cli": null,
+        "models": [
+          "MuJoCo@cpu"
+        ],
+        "detail": "13/80 episodes",
+        "progress": 0.163
+      }
+    ],
+    "error": null,
+    "result": {},
+    "cli": "tt tacit task check sk_2a442d96",
+    "argv": [
+      "tt",
+      "tacit",
+      "task",
+      "check",
+      "sk_2a442d96"
+    ],
+    "log_tail": [
+      {
+        "n": 1,
+        "t": 1796079807.793,
+        "level": "info",
+        "text": "▸ Scripted expert per split (MuJoCo@cpu): scripted expert, 20 episodes per split"
+      },
+      {
+        "n": 2,
+        "t": 1796079809.279,
+        "level": "info",
+        "text": "  1/80 episodes"
+      }
+    ],
+    "created_at": "2026-11-30T23:03:27Z",
+    "started_at": "2026-11-30T23:03:27Z",
+    "finished_at": null
+  },
+  {
+    "type": "progress",
+    "key": "check",
+    "done": 0.175,
+    "total": 1,
+    "unit": "fraction"
+  },
+  {
+    "id": "job_853ed10b",
+    "kind": "task_check",
+    "skill_id": "sk_2a442d96",
+    "status": "running",
+    "progress": 0.175,
+    "stage": "check",
+    "stages": [
+      {
+        "name": "check",
+        "label": "Scripted expert per split",
+        "status": "running",
+        "cli": null,
+        "models": [
+          "MuJoCo@cpu"
+        ],
+        "detail": "14/80 episodes",
+        "progress": 0.175
+      }
+    ],
+    "error": null,
+    "result": {},
+    "cli": "tt tacit task check sk_2a442d96",
+    "argv": [
+      "tt",
+      "tacit",
+      "task",
+      "check",
+      "sk_2a442d96"
+    ],
+    "log_tail": [
+      {
+        "n": 1,
+        "t": 1796079807.793,
+        "level": "info",
+        "text": "▸ Scripted expert per split (MuJoCo@cpu): scripted expert, 20 episodes per split"
+      },
+      {
+        "n": 2,
+        "t": 1796079809.279,
+        "level": "info",
+        "text": "  1/80 episodes"
+      }
+    ],
+    "created_at": "2026-11-30T23:03:27Z",
+    "started_at": "2026-11-30T23:03:27Z",
+    "finished_at": null
+  },
+  {
+    "type": "progress",
+    "key": "check",
+    "done": 0.188,
+    "total": 1,
+    "unit": "fraction"
+  },
+  {
+    "id": "job_853ed10b",
+    "kind": "task_check",
+    "skill_id": "sk_2a442d96",
+    "status": "running",
+    "progress": 0.188,
+    "stage": "check",
+    "stages": [
+      {
+        "name": "check",
+        "label": "Scripted expert per split",
+        "status": "running",
+        "cli": null,
+        "models": [
+          "MuJoCo@cpu"
+        ],
+        "detail": "15/80 episodes",
+        "progress": 0.188
+      }
+    ],
+    "error": null,
+    "result": {},
+    "cli": "tt tacit task check sk_2a442d96",
+    "argv": [
+      "tt",
+      "tacit",
+      "task",
+      "check",
+      "sk_2a442d96"
+    ],
+    "log_tail": [
+      {
+        "n": 1,
+        "t": 1796079807.793,
+        "level": "info",
+        "text": "▸ Scripted expert per split (MuJoCo@cpu): scripted expert, 20 episodes per split"
+      },
+      {
+        "n": 2,
+        "t": 1796079809.279,
+        "level": "info",
+        "text": "  1/80 episodes"
+      }
+    ],
+    "created_at": "2026-11-30T23:03:27Z",
+    "started_at": "2026-11-30T23:03:27Z",
+    "finished_at": null
+  },
+  {
+    "type": "progress",
+    "key": "check",
+    "done": 0.2,
+    "total": 1,
+    "unit": "fraction"
+  },
+  {
+    "id": "job_853ed10b",
+    "kind": "task_check",
+    "skill_id": "sk_2a442d96",
+    "status": "running",
+    "progress": 0.2,
+    "stage": "check",
+    "stages": [
+      {
+        "name": "check",
+        "label": "Scripted expert per split",
+        "status": "running",
+        "cli": null,
+        "models": [
+          "MuJoCo@cpu"
+        ],
+        "detail": "16/80 episodes",
+        "progress": 0.2
+      }
+    ],
+    "error": null,
+    "result": {},
+    "cli": "tt tacit task check sk_2a442d96",
+    "argv": [
+      "tt",
+      "tacit",
+      "task",
+      "check",
+      "sk_2a442d96"
+    ],
+    "log_tail": [
+      {
+        "n": 1,
+        "t": 1796079807.793,
+        "level": "info",
+        "text": "▸ Scripted expert per split (MuJoCo@cpu): scripted expert, 20 episodes per split"
+      },
+      {
+        "n": 2,
+        "t": 1796079809.279,
+        "level": "info",
+        "text": "  1/80 episodes"
+      }
+    ],
+    "created_at": "2026-11-30T23:03:27Z",
+    "started_at": "2026-11-30T23:03:27Z",
+    "finished_at": null
+  },
+  {
+    "type": "progress",
+    "key": "check",
+    "done": 0.212,
+    "total": 1,
+    "unit": "fraction"
+  },
+  {
+    "id": "job_853ed10b",
+    "kind": "task_check",
+    "skill_id": "sk_2a442d96",
+    "status": "running",
+    "progress": 0.212,
+    "stage": "check",
+    "stages": [
+      {
+        "name": "check",
+        "label": "Scripted expert per split",
+        "status": "running",
+        "cli": null,
+        "models": [
+          "MuJoCo@cpu"
+        ],
+        "detail": "17/80 episodes",
+        "progress": 0.212
+      }
+    ],
+    "error": null,
+    "result": {},
+    "cli": "tt tacit task check sk_2a442d96",
+    "argv": [
+      "tt",
+      "tacit",
+      "task",
+      "check",
+      "sk_2a442d96"
+    ],
+    "log_tail": [
+      {
+        "n": 1,
+        "t": 1796079807.793,
+        "level": "info",
+        "text": "▸ Scripted expert per split (MuJoCo@cpu): scripted expert, 20 episodes per split"
+      },
+      {
+        "n": 2,
+        "t": 1796079809.279,
+        "level": "info",
+        "text": "  1/80 episodes"
+      }
+    ],
+    "created_at": "2026-11-30T23:03:27Z",
+    "started_at": "2026-11-30T23:03:27Z",
+    "finished_at": null
+  },
+  {
+    "type": "progress",
+    "key": "check",
+    "done": 0.225,
+    "total": 1,
+    "unit": "fraction"
+  },
+  {
+    "id": "job_853ed10b",
+    "kind": "task_check",
+    "skill_id": "sk_2a442d96",
+    "status": "running",
+    "progress": 0.225,
+    "stage": "check",
+    "stages": [
+      {
+        "name": "check",
+        "label": "Scripted expert per split",
+        "status": "running",
+        "cli": null,
+        "models": [
+          "MuJoCo@cpu"
+        ],
+        "detail": "18/80 episodes",
+        "progress": 0.225
+      }
+    ],
+    "error": null,
+    "result": {},
+    "cli": "tt tacit task check sk_2a442d96",
+    "argv": [
+      "tt",
+      "tacit",
+      "task",
+      "check",
+      "sk_2a442d96"
+    ],
+    "log_tail": [
+      {
+        "n": 1,
+        "t": 1796079807.793,
+        "level": "info",
+        "text": "▸ Scripted expert per split (MuJoCo@cpu): scripted expert, 20 episodes per split"
+      },
+      {
+        "n": 2,
+        "t": 1796079809.279,
+        "level": "info",
+        "text": "  1/80 episodes"
+      }
+    ],
+    "created_at": "2026-11-30T23:03:27Z",
+    "started_at": "2026-11-30T23:03:27Z",
+    "finished_at": null
+  },
+  {
+    "type": "progress",
+    "key": "check",
+    "done": 0.237,
+    "total": 1,
+    "unit": "fraction"
+  },
+  {
+    "id": "job_853ed10b",
+    "kind": "task_check",
+    "skill_id": "sk_2a442d96",
+    "status": "running",
+    "progress": 0.237,
+    "stage": "check",
+    "stages": [
+      {
+        "name": "check",
+        "label": "Scripted expert per split",
+        "status": "running",
+        "cli": null,
+        "models": [
+          "MuJoCo@cpu"
+        ],
+        "detail": "19/80 episodes",
+        "progress": 0.237
+      }
+    ],
+    "error": null,
+    "result": {},
+    "cli": "tt tacit task check sk_2a442d96",
+    "argv": [
+      "tt",
+      "tacit",
+      "task",
+      "check",
+      "sk_2a442d96"
+    ],
+    "log_tail": [
+      {
+        "n": 1,
+        "t": 1796079807.793,
+        "level": "info",
+        "text": "▸ Scripted expert per split (MuJoCo@cpu): scripted expert, 20 episodes per split"
+      },
+      {
+        "n": 2,
+        "t": 1796079809.279,
+        "level": "info",
+        "text": "  1/80 episodes"
+      }
+    ],
+    "created_at": "2026-11-30T23:03:27Z",
+    "started_at": "2026-11-30T23:03:27Z",
+    "finished_at": null
+  },
+  {
+    "type": "progress",
+    "key": "check",
+    "done": 0.25,
+    "total": 1,
+    "unit": "fraction"
+  },
+  {
+    "id": "job_853ed10b",
+    "kind": "task_check",
+    "skill_id": "sk_2a442d96",
+    "status": "running",
+    "progress": 0.25,
+    "stage": "check",
+    "stages": [
+      {
+        "name": "check",
+        "label": "Scripted expert per split",
+        "status": "running",
+        "cli": null,
+        "models": [
+          "MuJoCo@cpu"
+        ],
+        "detail": "20/80 episodes",
+        "progress": 0.25
+      }
+    ],
+    "error": null,
+    "result": {},
+    "cli": "tt tacit task check sk_2a442d96",
+    "argv": [
+      "tt",
+      "tacit",
+      "task",
+      "check",
+      "sk_2a442d96"
+    ],
+    "log_tail": [
+      {
+        "n": 1,
+        "t": 1796079807.793,
+        "level": "info",
+        "text": "▸ Scripted expert per split (MuJoCo@cpu): scripted expert, 20 episodes per split"
+      },
+      {
+        "n": 2,
+        "t": 1796079809.279,
+        "level": "info",
+        "text": "  1/80 episodes"
+      }
+    ],
+    "created_at": "2026-11-30T23:03:27Z",
+    "started_at": "2026-11-30T23:03:27Z",
+    "finished_at": null
+  },
+  {
+    "type": "progress",
+    "key": "check",
+    "done": 0.263,
+    "total": 1,
+    "unit": "fraction"
+  },
+  {
+    "id": "job_853ed10b",
+    "kind": "task_check",
+    "skill_id": "sk_2a442d96",
+    "status": "running",
+    "progress": 0.263,
+    "stage": "check",
+    "stages": [
+      {
+        "name": "check",
+        "label": "Scripted expert per split",
+        "status": "running",
+        "cli": null,
+        "models": [
+          "MuJoCo@cpu"
+        ],
+        "detail": "21/80 episodes",
+        "progress": 0.263
+      }
+    ],
+    "error": null,
+    "result": {},
+    "cli": "tt tacit task check sk_2a442d96",
+    "argv": [
+      "tt",
+      "tacit",
+      "task",
+      "check",
+      "sk_2a442d96"
+    ],
+    "log_tail": [
+      {
+        "n": 1,
+        "t": 1796079807.793,
+        "level": "info",
+        "text": "▸ Scripted expert per split (MuJoCo@cpu): scripted expert, 20 episodes per split"
+      },
+      {
+        "n": 2,
+        "t": 1796079809.279,
+        "level": "info",
+        "text": "  1/80 episodes"
+      }
+    ],
+    "created_at": "2026-11-30T23:03:27Z",
+    "started_at": "2026-11-30T23:03:27Z",
+    "finished_at": null
+  },
+  {
+    "type": "progress",
+    "key": "check",
+    "done": 0.275,
+    "total": 1,
+    "unit": "fraction"
+  },
+  {
+    "id": "job_853ed10b",
+    "kind": "task_check",
+    "skill_id": "sk_2a442d96",
+    "status": "running",
+    "progress": 0.275,
+    "stage": "check",
+    "stages": [
+      {
+        "name": "check",
+        "label": "Scripted expert per split",
+        "status": "running",
+        "cli": null,
+        "models": [
+          "MuJoCo@cpu"
+        ],
+        "detail": "22/80 episodes",
+        "progress": 0.275
+      }
+    ],
+    "error": null,
+    "result": {},
+    "cli": "tt tacit task check sk_2a442d96",
+    "argv": [
+      "tt",
+      "tacit",
+      "task",
+      "check",
+      "sk_2a442d96"
+    ],
+    "log_tail": [
+      {
+        "n": 1,
+        "t": 1796079807.793,
+        "level": "info",
+        "text": "▸ Scripted expert per split (MuJoCo@cpu): scripted expert, 20 episodes per split"
+      },
+      {
+        "n": 2,
+        "t": 1796079809.279,
+        "level": "info",
+        "text": "  1/80 episodes"
+      }
+    ],
+    "created_at": "2026-11-30T23:03:27Z",
+    "started_at": "2026-11-30T23:03:27Z",
+    "finished_at": null
+  },
+  {
+    "type": "progress",
+    "key": "check",
+    "done": 0.287,
+    "total": 1,
+    "unit": "fraction"
+  },
+  {
+    "id": "job_853ed10b",
+    "kind": "task_check",
+    "skill_id": "sk_2a442d96",
+    "status": "running",
+    "progress": 0.287,
+    "stage": "check",
+    "stages": [
+      {
+        "name": "check",
+        "label": "Scripted expert per split",
+        "status": "running",
+        "cli": null,
+        "models": [
+          "MuJoCo@cpu"
+        ],
+        "detail": "23/80 episodes",
+        "progress": 0.287
+      }
+    ],
+    "error": null,
+    "result": {},
+    "cli": "tt tacit task check sk_2a442d96",
+    "argv": [
+      "tt",
+      "tacit",
+      "task",
+      "check",
+      "sk_2a442d96"
+    ],
+    "log_tail": [
+      {
+        "n": 1,
+        "t": 1796079807.793,
+        "level": "info",
+        "text": "▸ Scripted expert per split (MuJoCo@cpu): scripted expert, 20 episodes per split"
+      },
+      {
+        "n": 2,
+        "t": 1796079809.279,
+        "level": "info",
+        "text": "  1/80 episodes"
+      }
+    ],
+    "created_at": "2026-11-30T23:03:27Z",
+    "started_at": "2026-11-30T23:03:27Z",
+    "finished_at": null
+  },
+  {
+    "type": "progress",
+    "key": "check",
+    "done": 0.3,
+    "total": 1,
+    "unit": "fraction"
+  },
+  {
+    "id": "job_853ed10b",
+    "kind": "task_check",
+    "skill_id": "sk_2a442d96",
+    "status": "running",
+    "progress": 0.3,
+    "stage": "check",
+    "stages": [
+      {
+        "name": "check",
+        "label": "Scripted expert per split",
+        "status": "running",
+        "cli": null,
+        "models": [
+          "MuJoCo@cpu"
+        ],
+        "detail": "24/80 episodes",
+        "progress": 0.3
+      }
+    ],
+    "error": null,
+    "result": {},
+    "cli": "tt tacit task check sk_2a442d96",
+    "argv": [
+      "tt",
+      "tacit",
+      "task",
+      "check",
+      "sk_2a442d96"
+    ],
+    "log_tail": [
+      {
+        "n": 1,
+        "t": 1796079807.793,
+        "level": "info",
+        "text": "▸ Scripted expert per split (MuJoCo@cpu): scripted expert, 20 episodes per split"
+      },
+      {
+        "n": 2,
+        "t": 1796079809.279,
+        "level": "info",
+        "text": "  1/80 episodes"
+      }
+    ],
+    "created_at": "2026-11-30T23:03:27Z",
+    "started_at": "2026-11-30T23:03:27Z",
+    "finished_at": null
+  },
+  {
+    "type": "progress",
+    "key": "check",
+    "done": 0.312,
+    "total": 1,
+    "unit": "fraction"
+  },
+  {
+    "id": "job_853ed10b",
+    "kind": "task_check",
+    "skill_id": "sk_2a442d96",
+    "status": "running",
+    "progress": 0.312,
+    "stage": "check",
+    "stages": [
+      {
+        "name": "check",
+        "label": "Scripted expert per split",
+        "status": "running",
+        "cli": null,
+        "models": [
+          "MuJoCo@cpu"
+        ],
+        "detail": "25/80 episodes",
+        "progress": 0.312
+      }
+    ],
+    "error": null,
+    "result": {},
+    "cli": "tt tacit task check sk_2a442d96",
+    "argv": [
+      "tt",
+      "tacit",
+      "task",
+      "check",
+      "sk_2a442d96"
+    ],
+    "log_tail": [
+      {
+        "n": 1,
+        "t": 1796079807.793,
+        "level": "info",
+        "text": "▸ Scripted expert per split (MuJoCo@cpu): scripted expert, 20 episodes per split"
+      },
+      {
+        "n": 2,
+        "t": 1796079809.279,
+        "level": "info",
+        "text": "  1/80 episodes"
+      }
+    ],
+    "created_at": "2026-11-30T23:03:27Z",
+    "started_at": "2026-11-30T23:03:27Z",
+    "finished_at": null
+  },
+  {
+    "type": "progress",
+    "key": "check",
+    "done": 0.325,
+    "total": 1,
+    "unit": "fraction"
+  },
+  {
+    "id": "job_853ed10b",
+    "kind": "task_check",
+    "skill_id": "sk_2a442d96",
+    "status": "running",
+    "progress": 0.325,
+    "stage": "check",
+    "stages": [
+      {
+        "name": "check",
+        "label": "Scripted expert per split",
+        "status": "running",
+        "cli": null,
+        "models": [
+          "MuJoCo@cpu"
+        ],
+        "detail": "26/80 episodes",
+        "progress": 0.325
+      }
+    ],
+    "error": null,
+    "result": {},
+    "cli": "tt tacit task check sk_2a442d96",
+    "argv": [
+      "tt",
+      "tacit",
+      "task",
+      "check",
+      "sk_2a442d96"
+    ],
+    "log_tail": [
+      {
+        "n": 1,
+        "t": 1796079807.793,
+        "level": "info",
+        "text": "▸ Scripted expert per split (MuJoCo@cpu): scripted expert, 20 episodes per split"
+      },
+      {
+        "n": 2,
+        "t": 1796079809.279,
+        "level": "info",
+        "text": "  1/80 episodes"
+      }
+    ],
+    "created_at": "2026-11-30T23:03:27Z",
+    "started_at": "2026-11-30T23:03:27Z",
+    "finished_at": null
+  },
+  {
+    "type": "progress",
+    "key": "check",
+    "done": 0.338,
+    "total": 1,
+    "unit": "fraction"
+  },
+  {
+    "id": "job_853ed10b",
+    "kind": "task_check",
+    "skill_id": "sk_2a442d96",
+    "status": "running",
+    "progress": 0.338,
+    "stage": "check",
+    "stages": [
+      {
+        "name": "check",
+        "label": "Scripted expert per split",
+        "status": "running",
+        "cli": null,
+        "models": [
+          "MuJoCo@cpu"
+        ],
+        "detail": "27/80 episodes",
+        "progress": 0.338
+      }
+    ],
+    "error": null,
+    "result": {},
+    "cli": "tt tacit task check sk_2a442d96",
+    "argv": [
+      "tt",
+      "tacit",
+      "task",
+      "check",
+      "sk_2a442d96"
+    ],
+    "log_tail": [
+      {
+        "n": 1,
+        "t": 1796079807.793,
+        "level": "info",
+        "text": "▸ Scripted expert per split (MuJoCo@cpu): scripted expert, 20 episodes per split"
+      },
+      {
+        "n": 2,
+        "t": 1796079809.279,
+        "level": "info",
+        "text": "  1/80 episodes"
+      }
+    ],
+    "created_at": "2026-11-30T23:03:27Z",
+    "started_at": "2026-11-30T23:03:27Z",
+    "finished_at": null
+  },
+  {
+    "type": "progress",
+    "key": "check",
+    "done": 0.35,
+    "total": 1,
+    "unit": "fraction"
+  },
+  {
+    "id": "job_853ed10b",
+    "kind": "task_check",
+    "skill_id": "sk_2a442d96",
+    "status": "running",
+    "progress": 0.35,
+    "stage": "check",
+    "stages": [
+      {
+        "name": "check",
+        "label": "Scripted expert per split",
+        "status": "running",
+        "cli": null,
+        "models": [
+          "MuJoCo@cpu"
+        ],
+        "detail": "28/80 episodes",
+        "progress": 0.35
+      }
+    ],
+    "error": null,
+    "result": {},
+    "cli": "tt tacit task check sk_2a442d96",
+    "argv": [
+      "tt",
+      "tacit",
+      "task",
+      "check",
+      "sk_2a442d96"
+    ],
+    "log_tail": [
+      {
+        "n": 1,
+        "t": 1796079807.793,
+        "level": "info",
+        "text": "▸ Scripted expert per split (MuJoCo@cpu): scripted expert, 20 episodes per split"
+      },
+      {
+        "n": 2,
+        "t": 1796079809.279,
+        "level": "info",
+        "text": "  1/80 episodes"
+      }
+    ],
+    "created_at": "2026-11-30T23:03:27Z",
+    "started_at": "2026-11-30T23:03:27Z",
+    "finished_at": null
+  },
+  {
+    "type": "log",
+    "n": 3,
+    "t": 1796079811.305,
+    "level": "info",
+    "text": "  29/80 episodes"
+  },
+  {
+    "type": "progress",
+    "key": "check",
+    "done": 0.362,
+    "total": 1,
+    "unit": "fraction"
+  },
+  {
+    "id": "job_853ed10b",
+    "kind": "task_check",
+    "skill_id": "sk_2a442d96",
+    "status": "running",
+    "progress": 0.362,
+    "stage": "check",
+    "stages": [
+      {
+        "name": "check",
+        "label": "Scripted expert per split",
+        "status": "running",
+        "cli": null,
+        "models": [
+          "MuJoCo@cpu"
+        ],
+        "detail": "29/80 episodes",
+        "progress": 0.362
+      }
+    ],
+    "error": null,
+    "result": {},
+    "cli": "tt tacit task check sk_2a442d96",
+    "argv": [
+      "tt",
+      "tacit",
+      "task",
+      "check",
+      "sk_2a442d96"
+    ],
+    "log_tail": [
+      {
+        "n": 1,
+        "t": 1796079807.793,
+        "level": "info",
+        "text": "▸ Scripted expert per split (MuJoCo@cpu): scripted expert, 20 episodes per split"
+      },
+      {
+        "n": 2,
+        "t": 1796079809.279,
+        "level": "info",
+        "text": "  1/80 episodes"
+      },
+      {
+        "n": 3,
+        "t": 1796079811.305,
+        "level": "info",
+        "text": "  29/80 episodes"
+      }
+    ],
+    "created_at": "2026-11-30T23:03:27Z",
+    "started_at": "2026-11-30T23:03:27Z",
+    "finished_at": null
+  },
+  {
+    "type": "progress",
+    "key": "check",
+    "done": 0.375,
+    "total": 1,
+    "unit": "fraction"
+  },
+  {
+    "id": "job_853ed10b",
+    "kind": "task_check",
+    "skill_id": "sk_2a442d96",
+    "status": "running",
+    "progress": 0.375,
+    "stage": "check",
+    "stages": [
+      {
+        "name": "check",
+        "label": "Scripted expert per split",
+        "status": "running",
+        "cli": null,
+        "models": [
+          "MuJoCo@cpu"
+        ],
+        "detail": "30/80 episodes",
+        "progress": 0.375
+      }
+    ],
+    "error": null,
+    "result": {},
+    "cli": "tt tacit task check sk_2a442d96",
+    "argv": [
+      "tt",
+      "tacit",
+      "task",
+      "check",
+      "sk_2a442d96"
+    ],
+    "log_tail": [
+      {
+        "n": 1,
+        "t": 1796079807.793,
+        "level": "info",
+        "text": "▸ Scripted expert per split (MuJoCo@cpu): scripted expert, 20 episodes per split"
+      },
+      {
+        "n": 2,
+        "t": 1796079809.279,
+        "level": "info",
+        "text": "  1/80 episodes"
+      },
+      {
+        "n": 3,
+        "t": 1796079811.305,
+        "level": "info",
+        "text": "  29/80 episodes"
+      }
+    ],
+    "created_at": "2026-11-30T23:03:27Z",
+    "started_at": "2026-11-30T23:03:27Z",
+    "finished_at": null
+  },
+  {
+    "type": "progress",
+    "key": "check",
+    "done": 0.388,
+    "total": 1,
+    "unit": "fraction"
+  },
+  {
+    "id": "job_853ed10b",
+    "kind": "task_check",
+    "skill_id": "sk_2a442d96",
+    "status": "running",
+    "progress": 0.388,
+    "stage": "check",
+    "stages": [
+      {
+        "name": "check",
+        "label": "Scripted expert per split",
+        "status": "running",
+        "cli": null,
+        "models": [
+          "MuJoCo@cpu"
+        ],
+        "detail": "31/80 episodes",
+        "progress": 0.388
+      }
+    ],
+    "error": null,
+    "result": {},
+    "cli": "tt tacit task check sk_2a442d96",
+    "argv": [
+      "tt",
+      "tacit",
+      "task",
+      "check",
+      "sk_2a442d96"
+    ],
+    "log_tail": [
+      {
+        "n": 1,
+        "t": 1796079807.793,
+        "level": "info",
+        "text": "▸ Scripted expert per split (MuJoCo@cpu): scripted expert, 20 episodes per split"
+      },
+      {
+        "n": 2,
+        "t": 1796079809.279,
+        "level": "info",
+        "text": "  1/80 episodes"
+      },
+      {
+        "n": 3,
+        "t": 1796079811.305,
+        "level": "info",
+        "text": "  29/80 episodes"
+      }
+    ],
+    "created_at": "2026-11-30T23:03:27Z",
+    "started_at": "2026-11-30T23:03:27Z",
+    "finished_at": null
+  },
+  {
+    "type": "progress",
+    "key": "check",
+    "done": 0.4,
+    "total": 1,
+    "unit": "fraction"
+  },
+  {
+    "id": "job_853ed10b",
+    "kind": "task_check",
+    "skill_id": "sk_2a442d96",
+    "status": "running",
+    "progress": 0.4,
+    "stage": "check",
+    "stages": [
+      {
+        "name": "check",
+        "label": "Scripted expert per split",
+        "status": "running",
+        "cli": null,
+        "models": [
+          "MuJoCo@cpu"
+        ],
+        "detail": "32/80 episodes",
+        "progress": 0.4
+      }
+    ],
+    "error": null,
+    "result": {},
+    "cli": "tt tacit task check sk_2a442d96",
+    "argv": [
+      "tt",
+      "tacit",
+      "task",
+      "check",
+      "sk_2a442d96"
+    ],
+    "log_tail": [
+      {
+        "n": 1,
+        "t": 1796079807.793,
+        "level": "info",
+        "text": "▸ Scripted expert per split (MuJoCo@cpu): scripted expert, 20 episodes per split"
+      },
+      {
+        "n": 2,
+        "t": 1796079809.279,
+        "level": "info",
+        "text": "  1/80 episodes"
+      },
+      {
+        "n": 3,
+        "t": 1796079811.305,
+        "level": "info",
+        "text": "  29/80 episodes"
+      }
+    ],
+    "created_at": "2026-11-30T23:03:27Z",
+    "started_at": "2026-11-30T23:03:27Z",
+    "finished_at": null
+  },
+  {
+    "type": "progress",
+    "key": "check",
+    "done": 0.412,
+    "total": 1,
+    "unit": "fraction"
+  },
+  {
+    "id": "job_853ed10b",
+    "kind": "task_check",
+    "skill_id": "sk_2a442d96",
+    "status": "running",
+    "progress": 0.412,
+    "stage": "check",
+    "stages": [
+      {
+        "name": "check",
+        "label": "Scripted expert per split",
+        "status": "running",
+        "cli": null,
+        "models": [
+          "MuJoCo@cpu"
+        ],
+        "detail": "33/80 episodes",
+        "progress": 0.412
+      }
+    ],
+    "error": null,
+    "result": {},
+    "cli": "tt tacit task check sk_2a442d96",
+    "argv": [
+      "tt",
+      "tacit",
+      "task",
+      "check",
+      "sk_2a442d96"
+    ],
+    "log_tail": [
+      {
+        "n": 1,
+        "t": 1796079807.793,
+        "level": "info",
+        "text": "▸ Scripted expert per split (MuJoCo@cpu): scripted expert, 20 episodes per split"
+      },
+      {
+        "n": 2,
+        "t": 1796079809.279,
+        "level": "info",
+        "text": "  1/80 episodes"
+      },
+      {
+        "n": 3,
+        "t": 1796079811.305,
+        "level": "info",
+        "text": "  29/80 episodes"
+      }
+    ],
+    "created_at": "2026-11-30T23:03:27Z",
+    "started_at": "2026-11-30T23:03:27Z",
+    "finished_at": null
+  },
+  {
+    "type": "progress",
+    "key": "check",
+    "done": 0.425,
+    "total": 1,
+    "unit": "fraction"
+  },
+  {
+    "id": "job_853ed10b",
+    "kind": "task_check",
+    "skill_id": "sk_2a442d96",
+    "status": "running",
+    "progress": 0.425,
+    "stage": "check",
+    "stages": [
+      {
+        "name": "check",
+        "label": "Scripted expert per split",
+        "status": "running",
+        "cli": null,
+        "models": [
+          "MuJoCo@cpu"
+        ],
+        "detail": "34/80 episodes",
+        "progress": 0.425
+      }
+    ],
+    "error": null,
+    "result": {},
+    "cli": "tt tacit task check sk_2a442d96",
+    "argv": [
+      "tt",
+      "tacit",
+      "task",
+      "check",
+      "sk_2a442d96"
+    ],
+    "log_tail": [
+      {
+        "n": 1,
+        "t": 1796079807.793,
+        "level": "info",
+        "text": "▸ Scripted expert per split (MuJoCo@cpu): scripted expert, 20 episodes per split"
+      },
+      {
+        "n": 2,
+        "t": 1796079809.279,
+        "level": "info",
+        "text": "  1/80 episodes"
+      },
+      {
+        "n": 3,
+        "t": 1796079811.305,
+        "level": "info",
+        "text": "  29/80 episodes"
+      }
+    ],
+    "created_at": "2026-11-30T23:03:27Z",
+    "started_at": "2026-11-30T23:03:27Z",
+    "finished_at": null
+  },
+  {
+    "type": "progress",
+    "key": "check",
+    "done": 0.438,
+    "total": 1,
+    "unit": "fraction"
+  },
+  {
+    "id": "job_853ed10b",
+    "kind": "task_check",
+    "skill_id": "sk_2a442d96",
+    "status": "running",
+    "progress": 0.438,
+    "stage": "check",
+    "stages": [
+      {
+        "name": "check",
+        "label": "Scripted expert per split",
+        "status": "running",
+        "cli": null,
+        "models": [
+          "MuJoCo@cpu"
+        ],
+        "detail": "35/80 episodes",
+        "progress": 0.438
+      }
+    ],
+    "error": null,
+    "result": {},
+    "cli": "tt tacit task check sk_2a442d96",
+    "argv": [
+      "tt",
+      "tacit",
+      "task",
+      "check",
+      "sk_2a442d96"
+    ],
+    "log_tail": [
+      {
+        "n": 1,
+        "t": 1796079807.793,
+        "level": "info",
+        "text": "▸ Scripted expert per split (MuJoCo@cpu): scripted expert, 20 episodes per split"
+      },
+      {
+        "n": 2,
+        "t": 1796079809.279,
+        "level": "info",
+        "text": "  1/80 episodes"
+      },
+      {
+        "n": 3,
+        "t": 1796079811.305,
+        "level": "info",
+        "text": "  29/80 episodes"
+      }
+    ],
+    "created_at": "2026-11-30T23:03:27Z",
+    "started_at": "2026-11-30T23:03:27Z",
+    "finished_at": null
+  },
+  {
+    "type": "progress",
+    "key": "check",
+    "done": 0.45,
+    "total": 1,
+    "unit": "fraction"
+  },
+  {
+    "id": "job_853ed10b",
+    "kind": "task_check",
+    "skill_id": "sk_2a442d96",
+    "status": "running",
+    "progress": 0.45,
+    "stage": "check",
+    "stages": [
+      {
+        "name": "check",
+        "label": "Scripted expert per split",
+        "status": "running",
+        "cli": null,
+        "models": [
+          "MuJoCo@cpu"
+        ],
+        "detail": "36/80 episodes",
+        "progress": 0.45
+      }
+    ],
+    "error": null,
+    "result": {},
+    "cli": "tt tacit task check sk_2a442d96",
+    "argv": [
+      "tt",
+      "tacit",
+      "task",
+      "check",
+      "sk_2a442d96"
+    ],
+    "log_tail": [
+      {
+        "n": 1,
+        "t": 1796079807.793,
+        "level": "info",
+        "text": "▸ Scripted expert per split (MuJoCo@cpu): scripted expert, 20 episodes per split"
+      },
+      {
+        "n": 2,
+        "t": 1796079809.279,
+        "level": "info",
+        "text": "  1/80 episodes"
+      },
+      {
+        "n": 3,
+        "t": 1796079811.305,
+        "level": "info",
+        "text": "  29/80 episodes"
+      }
+    ],
+    "created_at": "2026-11-30T23:03:27Z",
+    "started_at": "2026-11-30T23:03:27Z",
+    "finished_at": null
+  },
+  {
+    "type": "progress",
+    "key": "check",
+    "done": 0.463,
+    "total": 1,
+    "unit": "fraction"
+  },
+  {
+    "id": "job_853ed10b",
+    "kind": "task_check",
+    "skill_id": "sk_2a442d96",
+    "status": "running",
+    "progress": 0.463,
+    "stage": "check",
+    "stages": [
+      {
+        "name": "check",
+        "label": "Scripted expert per split",
+        "status": "running",
+        "cli": null,
+        "models": [
+          "MuJoCo@cpu"
+        ],
+        "detail": "38/80 episodes",
+        "progress": 0.475
+      }
+    ],
+    "error": null,
+    "result": {},
+    "cli": "tt tacit task check sk_2a442d96",
+    "argv": [
+      "tt",
+      "tacit",
+      "task",
+      "check",
+      "sk_2a442d96"
+    ],
+    "log_tail": [
+      {
+        "n": 1,
+        "t": 1796079807.793,
+        "level": "info",
+        "text": "▸ Scripted expert per split (MuJoCo@cpu): scripted expert, 20 episodes per split"
+      },
+      {
+        "n": 2,
+        "t": 1796079809.279,
+        "level": "info",
+        "text": "  1/80 episodes"
+      },
+      {
+        "n": 3,
+        "t": 1796079811.305,
+        "level": "info",
+        "text": "  29/80 episodes"
+      }
+    ],
+    "created_at": "2026-11-30T23:03:27Z",
+    "started_at": "2026-11-30T23:03:27Z",
+    "finished_at": null
+  },
+  {
+    "type": "progress",
+    "key": "check",
+    "done": 0.475,
+    "total": 1,
+    "unit": "fraction"
+  },
+  {
+    "id": "job_853ed10b",
+    "kind": "task_check",
+    "skill_id": "sk_2a442d96",
+    "status": "running",
+    "progress": 0.475,
+    "stage": "check",
+    "stages": [
+      {
+        "name": "check",
+        "label": "Scripted expert per split",
+        "status": "running",
+        "cli": null,
+        "models": [
+          "MuJoCo@cpu"
+        ],
+        "detail": "38/80 episodes",
+        "progress": 0.475
+      }
+    ],
+    "error": null,
+    "result": {},
+    "cli": "tt tacit task check sk_2a442d96",
+    "argv": [
+      "tt",
+      "tacit",
+      "task",
+      "check",
+      "sk_2a442d96"
+    ],
+    "log_tail": [
+      {
+        "n": 1,
+        "t": 1796079807.793,
+        "level": "info",
+        "text": "▸ Scripted expert per split (MuJoCo@cpu): scripted expert, 20 episodes per split"
+      },
+      {
+        "n": 2,
+        "t": 1796079809.279,
+        "level": "info",
+        "text": "  1/80 episodes"
+      },
+      {
+        "n": 3,
+        "t": 1796079811.305,
+        "level": "info",
+        "text": "  29/80 episodes"
+      }
+    ],
+    "created_at": "2026-11-30T23:03:27Z",
+    "started_at": "2026-11-30T23:03:27Z",
+    "finished_at": null
+  },
+  {
+    "type": "progress",
+    "key": "check",
+    "done": 0.487,
+    "total": 1,
+    "unit": "fraction"
+  },
+  {
+    "id": "job_853ed10b",
+    "kind": "task_check",
+    "skill_id": "sk_2a442d96",
+    "status": "running",
+    "progress": 0.487,
+    "stage": "check",
+    "stages": [
+      {
+        "name": "check",
+        "label": "Scripted expert per split",
+        "status": "running",
+        "cli": null,
+        "models": [
+          "MuJoCo@cpu"
+        ],
+        "detail": "39/80 episodes",
+        "progress": 0.487
+      }
+    ],
+    "error": null,
+    "result": {},
+    "cli": "tt tacit task check sk_2a442d96",
+    "argv": [
+      "tt",
+      "tacit",
+      "task",
+      "check",
+      "sk_2a442d96"
+    ],
+    "log_tail": [
+      {
+        "n": 1,
+        "t": 1796079807.793,
+        "level": "info",
+        "text": "▸ Scripted expert per split (MuJoCo@cpu): scripted expert, 20 episodes per split"
+      },
+      {
+        "n": 2,
+        "t": 1796079809.279,
+        "level": "info",
+        "text": "  1/80 episodes"
+      },
+      {
+        "n": 3,
+        "t": 1796079811.305,
+        "level": "info",
+        "text": "  29/80 episodes"
+      }
+    ],
+    "created_at": "2026-11-30T23:03:27Z",
+    "started_at": "2026-11-30T23:03:27Z",
+    "finished_at": null
+  },
+  {
+    "type": "progress",
+    "key": "check",
+    "done": 0.5,
+    "total": 1,
+    "unit": "fraction"
+  },
+  {
+    "id": "job_853ed10b",
+    "kind": "task_check",
+    "skill_id": "sk_2a442d96",
+    "status": "running",
+    "progress": 0.5,
+    "stage": "check",
+    "stages": [
+      {
+        "name": "check",
+        "label": "Scripted expert per split",
+        "status": "running",
+        "cli": null,
+        "models": [
+          "MuJoCo@cpu"
+        ],
+        "detail": "40/80 episodes",
+        "progress": 0.5
+      }
+    ],
+    "error": null,
+    "result": {},
+    "cli": "tt tacit task check sk_2a442d96",
+    "argv": [
+      "tt",
+      "tacit",
+      "task",
+      "check",
+      "sk_2a442d96"
+    ],
+    "log_tail": [
+      {
+        "n": 1,
+        "t": 1796079807.793,
+        "level": "info",
+        "text": "▸ Scripted expert per split (MuJoCo@cpu): scripted expert, 20 episodes per split"
+      },
+      {
+        "n": 2,
+        "t": 1796079809.279,
+        "level": "info",
+        "text": "  1/80 episodes"
+      },
+      {
+        "n": 3,
+        "t": 1796079811.305,
+        "level": "info",
+        "text": "  29/80 episodes"
+      }
+    ],
+    "created_at": "2026-11-30T23:03:27Z",
+    "started_at": "2026-11-30T23:03:27Z",
+    "finished_at": null
+  },
+  {
+    "type": "progress",
+    "key": "check",
+    "done": 0.512,
+    "total": 1,
+    "unit": "fraction"
+  },
+  {
+    "id": "job_853ed10b",
+    "kind": "task_check",
+    "skill_id": "sk_2a442d96",
+    "status": "running",
+    "progress": 0.512,
+    "stage": "check",
+    "stages": [
+      {
+        "name": "check",
+        "label": "Scripted expert per split",
+        "status": "running",
+        "cli": null,
+        "models": [
+          "MuJoCo@cpu"
+        ],
+        "detail": "41/80 episodes",
+        "progress": 0.512
+      }
+    ],
+    "error": null,
+    "result": {},
+    "cli": "tt tacit task check sk_2a442d96",
+    "argv": [
+      "tt",
+      "tacit",
+      "task",
+      "check",
+      "sk_2a442d96"
+    ],
+    "log_tail": [
+      {
+        "n": 1,
+        "t": 1796079807.793,
+        "level": "info",
+        "text": "▸ Scripted expert per split (MuJoCo@cpu): scripted expert, 20 episodes per split"
+      },
+      {
+        "n": 2,
+        "t": 1796079809.279,
+        "level": "info",
+        "text": "  1/80 episodes"
+      },
+      {
+        "n": 3,
+        "t": 1796079811.305,
+        "level": "info",
+        "text": "  29/80 episodes"
+      }
+    ],
+    "created_at": "2026-11-30T23:03:27Z",
+    "started_at": "2026-11-30T23:03:27Z",
+    "finished_at": null
+  },
+  {
+    "type": "progress",
+    "key": "check",
+    "done": 0.525,
+    "total": 1,
+    "unit": "fraction"
+  },
+  {
+    "id": "job_853ed10b",
+    "kind": "task_check",
+    "skill_id": "sk_2a442d96",
+    "status": "running",
+    "progress": 0.525,
+    "stage": "check",
+    "stages": [
+      {
+        "name": "check",
+        "label": "Scripted expert per split",
+        "status": "running",
+        "cli": null,
+        "models": [
+          "MuJoCo@cpu"
+        ],
+        "detail": "42/80 episodes",
+        "progress": 0.525
+      }
+    ],
+    "error": null,
+    "result": {},
+    "cli": "tt tacit task check sk_2a442d96",
+    "argv": [
+      "tt",
+      "tacit",
+      "task",
+      "check",
+      "sk_2a442d96"
+    ],
+    "log_tail": [
+      {
+        "n": 1,
+        "t": 1796079807.793,
+        "level": "info",
+        "text": "▸ Scripted expert per split (MuJoCo@cpu): scripted expert, 20 episodes per split"
+      },
+      {
+        "n": 2,
+        "t": 1796079809.279,
+        "level": "info",
+        "text": "  1/80 episodes"
+      },
+      {
+        "n": 3,
+        "t": 1796079811.305,
+        "level": "info",
+        "text": "  29/80 episodes"
+      }
+    ],
+    "created_at": "2026-11-30T23:03:27Z",
+    "started_at": "2026-11-30T23:03:27Z",
+    "finished_at": null
+  },
+  {
+    "type": "progress",
+    "key": "check",
+    "done": 0.537,
+    "total": 1,
+    "unit": "fraction"
+  },
+  {
+    "id": "job_853ed10b",
+    "kind": "task_check",
+    "skill_id": "sk_2a442d96",
+    "status": "running",
+    "progress": 0.537,
+    "stage": "check",
+    "stages": [
+      {
+        "name": "check",
+        "label": "Scripted expert per split",
+        "status": "running",
+        "cli": null,
+        "models": [
+          "MuJoCo@cpu"
+        ],
+        "detail": "43/80 episodes",
+        "progress": 0.537
+      }
+    ],
+    "error": null,
+    "result": {},
+    "cli": "tt tacit task check sk_2a442d96",
+    "argv": [
+      "tt",
+      "tacit",
+      "task",
+      "check",
+      "sk_2a442d96"
+    ],
+    "log_tail": [
+      {
+        "n": 1,
+        "t": 1796079807.793,
+        "level": "info",
+        "text": "▸ Scripted expert per split (MuJoCo@cpu): scripted expert, 20 episodes per split"
+      },
+      {
+        "n": 2,
+        "t": 1796079809.279,
+        "level": "info",
+        "text": "  1/80 episodes"
+      },
+      {
+        "n": 3,
+        "t": 1796079811.305,
+        "level": "info",
+        "text": "  29/80 episodes"
+      }
+    ],
+    "created_at": "2026-11-30T23:03:27Z",
+    "started_at": "2026-11-30T23:03:27Z",
+    "finished_at": null
+  },
+  {
+    "type": "progress",
+    "key": "check",
+    "done": 0.55,
+    "total": 1,
+    "unit": "fraction"
+  },
+  {
+    "id": "job_853ed10b",
+    "kind": "task_check",
+    "skill_id": "sk_2a442d96",
+    "status": "running",
+    "progress": 0.55,
+    "stage": "check",
+    "stages": [
+      {
+        "name": "check",
+        "label": "Scripted expert per split",
+        "status": "running",
+        "cli": null,
+        "models": [
+          "MuJoCo@cpu"
+        ],
+        "detail": "44/80 episodes",
+        "progress": 0.55
+      }
+    ],
+    "error": null,
+    "result": {},
+    "cli": "tt tacit task check sk_2a442d96",
+    "argv": [
+      "tt",
+      "tacit",
+      "task",
+      "check",
+      "sk_2a442d96"
+    ],
+    "log_tail": [
+      {
+        "n": 1,
+        "t": 1796079807.793,
+        "level": "info",
+        "text": "▸ Scripted expert per split (MuJoCo@cpu): scripted expert, 20 episodes per split"
+      },
+      {
+        "n": 2,
+        "t": 1796079809.279,
+        "level": "info",
+        "text": "  1/80 episodes"
+      },
+      {
+        "n": 3,
+        "t": 1796079811.305,
+        "level": "info",
+        "text": "  29/80 episodes"
+      }
+    ],
+    "created_at": "2026-11-30T23:03:27Z",
+    "started_at": "2026-11-30T23:03:27Z",
+    "finished_at": null
+  },
+  {
+    "type": "progress",
+    "key": "check",
+    "done": 0.562,
+    "total": 1,
+    "unit": "fraction"
+  },
+  {
+    "id": "job_853ed10b",
+    "kind": "task_check",
+    "skill_id": "sk_2a442d96",
+    "status": "running",
+    "progress": 0.562,
+    "stage": "check",
+    "stages": [
+      {
+        "name": "check",
+        "label": "Scripted expert per split",
+        "status": "running",
+        "cli": null,
+        "models": [
+          "MuJoCo@cpu"
+        ],
+        "detail": "45/80 episodes",
+        "progress": 0.562
+      }
+    ],
+    "error": null,
+    "result": {},
+    "cli": "tt tacit task check sk_2a442d96",
+    "argv": [
+      "tt",
+      "tacit",
+      "task",
+      "check",
+      "sk_2a442d96"
+    ],
+    "log_tail": [
+      {
+        "n": 1,
+        "t": 1796079807.793,
+        "level": "info",
+        "text": "▸ Scripted expert per split (MuJoCo@cpu): scripted expert, 20 episodes per split"
+      },
+      {
+        "n": 2,
+        "t": 1796079809.279,
+        "level": "info",
+        "text": "  1/80 episodes"
+      },
+      {
+        "n": 3,
+        "t": 1796079811.305,
+        "level": "info",
+        "text": "  29/80 episodes"
+      }
+    ],
+    "created_at": "2026-11-30T23:03:27Z",
+    "started_at": "2026-11-30T23:03:27Z",
+    "finished_at": null
+  },
+  {
+    "type": "progress",
+    "key": "check",
+    "done": 0.575,
+    "total": 1,
+    "unit": "fraction"
+  },
+  {
+    "id": "job_853ed10b",
+    "kind": "task_check",
+    "skill_id": "sk_2a442d96",
+    "status": "running",
+    "progress": 0.575,
+    "stage": "check",
+    "stages": [
+      {
+        "name": "check",
+        "label": "Scripted expert per split",
+        "status": "running",
+        "cli": null,
+        "models": [
+          "MuJoCo@cpu"
+        ],
+        "detail": "46/80 episodes",
+        "progress": 0.575
+      }
+    ],
+    "error": null,
+    "result": {},
+    "cli": "tt tacit task check sk_2a442d96",
+    "argv": [
+      "tt",
+      "tacit",
+      "task",
+      "check",
+      "sk_2a442d96"
+    ],
+    "log_tail": [
+      {
+        "n": 1,
+        "t": 1796079807.793,
+        "level": "info",
+        "text": "▸ Scripted expert per split (MuJoCo@cpu): scripted expert, 20 episodes per split"
+      },
+      {
+        "n": 2,
+        "t": 1796079809.279,
+        "level": "info",
+        "text": "  1/80 episodes"
+      },
+      {
+        "n": 3,
+        "t": 1796079811.305,
+        "level": "info",
+        "text": "  29/80 episodes"
+      }
+    ],
+    "created_at": "2026-11-30T23:03:27Z",
+    "started_at": "2026-11-30T23:03:27Z",
+    "finished_at": null
+  },
+  {
+    "type": "progress",
+    "key": "check",
+    "done": 0.588,
+    "total": 1,
+    "unit": "fraction"
+  },
+  {
+    "id": "job_853ed10b",
+    "kind": "task_check",
+    "skill_id": "sk_2a442d96",
+    "status": "running",
+    "progress": 0.588,
+    "stage": "check",
+    "stages": [
+      {
+        "name": "check",
+        "label": "Scripted expert per split",
+        "status": "running",
+        "cli": null,
+        "models": [
+          "MuJoCo@cpu"
+        ],
+        "detail": "47/80 episodes",
+        "progress": 0.588
+      }
+    ],
+    "error": null,
+    "result": {},
+    "cli": "tt tacit task check sk_2a442d96",
+    "argv": [
+      "tt",
+      "tacit",
+      "task",
+      "check",
+      "sk_2a442d96"
+    ],
+    "log_tail": [
+      {
+        "n": 1,
+        "t": 1796079807.793,
+        "level": "info",
+        "text": "▸ Scripted expert per split (MuJoCo@cpu): scripted expert, 20 episodes per split"
+      },
+      {
+        "n": 2,
+        "t": 1796079809.279,
+        "level": "info",
+        "text": "  1/80 episodes"
+      },
+      {
+        "n": 3,
+        "t": 1796079811.305,
+        "level": "info",
+        "text": "  29/80 episodes"
+      }
+    ],
+    "created_at": "2026-11-30T23:03:27Z",
+    "started_at": "2026-11-30T23:03:27Z",
+    "finished_at": null
+  },
+  {
+    "type": "progress",
+    "key": "check",
+    "done": 0.6,
+    "total": 1,
+    "unit": "fraction"
+  },
+  {
+    "id": "job_853ed10b",
+    "kind": "task_check",
+    "skill_id": "sk_2a442d96",
+    "status": "running",
+    "progress": 0.6,
+    "stage": "check",
+    "stages": [
+      {
+        "name": "check",
+        "label": "Scripted expert per split",
+        "status": "running",
+        "cli": null,
+        "models": [
+          "MuJoCo@cpu"
+        ],
+        "detail": "48/80 episodes",
+        "progress": 0.6
+      }
+    ],
+    "error": null,
+    "result": {},
+    "cli": "tt tacit task check sk_2a442d96",
+    "argv": [
+      "tt",
+      "tacit",
+      "task",
+      "check",
+      "sk_2a442d96"
+    ],
+    "log_tail": [
+      {
+        "n": 1,
+        "t": 1796079807.793,
+        "level": "info",
+        "text": "▸ Scripted expert per split (MuJoCo@cpu): scripted expert, 20 episodes per split"
+      },
+      {
+        "n": 2,
+        "t": 1796079809.279,
+        "level": "info",
+        "text": "  1/80 episodes"
+      },
+      {
+        "n": 3,
+        "t": 1796079811.305,
+        "level": "info",
+        "text": "  29/80 episodes"
+      }
+    ],
+    "created_at": "2026-11-30T23:03:27Z",
+    "started_at": "2026-11-30T23:03:27Z",
+    "finished_at": null
+  },
+  {
+    "type": "progress",
+    "key": "check",
+    "done": 0.613,
+    "total": 1,
+    "unit": "fraction"
+  },
+  {
+    "id": "job_853ed10b",
+    "kind": "task_check",
+    "skill_id": "sk_2a442d96",
+    "status": "running",
+    "progress": 0.613,
+    "stage": "check",
+    "stages": [
+      {
+        "name": "check",
+        "label": "Scripted expert per split",
+        "status": "running",
+        "cli": null,
+        "models": [
+          "MuJoCo@cpu"
+        ],
+        "detail": "49/80 episodes",
+        "progress": 0.613
+      }
+    ],
+    "error": null,
+    "result": {},
+    "cli": "tt tacit task check sk_2a442d96",
+    "argv": [
+      "tt",
+      "tacit",
+      "task",
+      "check",
+      "sk_2a442d96"
+    ],
+    "log_tail": [
+      {
+        "n": 1,
+        "t": 1796079807.793,
+        "level": "info",
+        "text": "▸ Scripted expert per split (MuJoCo@cpu): scripted expert, 20 episodes per split"
+      },
+      {
+        "n": 2,
+        "t": 1796079809.279,
+        "level": "info",
+        "text": "  1/80 episodes"
+      },
+      {
+        "n": 3,
+        "t": 1796079811.305,
+        "level": "info",
+        "text": "  29/80 episodes"
+      }
+    ],
+    "created_at": "2026-11-30T23:03:27Z",
+    "started_at": "2026-11-30T23:03:27Z",
+    "finished_at": null
+  },
+  {
+    "type": "progress",
+    "key": "check",
+    "done": 0.625,
+    "total": 1,
+    "unit": "fraction"
+  },
+  {
+    "id": "job_853ed10b",
+    "kind": "task_check",
+    "skill_id": "sk_2a442d96",
+    "status": "running",
+    "progress": 0.625,
+    "stage": "check",
+    "stages": [
+      {
+        "name": "check",
+        "label": "Scripted expert per split",
+        "status": "running",
+        "cli": null,
+        "models": [
+          "MuJoCo@cpu"
+        ],
+        "detail": "50/80 episodes",
+        "progress": 0.625
+      }
+    ],
+    "error": null,
+    "result": {},
+    "cli": "tt tacit task check sk_2a442d96",
+    "argv": [
+      "tt",
+      "tacit",
+      "task",
+      "check",
+      "sk_2a442d96"
+    ],
+    "log_tail": [
+      {
+        "n": 1,
+        "t": 1796079807.793,
+        "level": "info",
+        "text": "▸ Scripted expert per split (MuJoCo@cpu): scripted expert, 20 episodes per split"
+      },
+      {
+        "n": 2,
+        "t": 1796079809.279,
+        "level": "info",
+        "text": "  1/80 episodes"
+      },
+      {
+        "n": 3,
+        "t": 1796079811.305,
+        "level": "info",
+        "text": "  29/80 episodes"
+      }
+    ],
+    "created_at": "2026-11-30T23:03:27Z",
+    "started_at": "2026-11-30T23:03:27Z",
+    "finished_at": null
+  },
+  {
+    "type": "progress",
+    "key": "check",
+    "done": 0.637,
+    "total": 1,
+    "unit": "fraction"
+  },
+  {
+    "id": "job_853ed10b",
+    "kind": "task_check",
+    "skill_id": "sk_2a442d96",
+    "status": "running",
+    "progress": 0.637,
+    "stage": "check",
+    "stages": [
+      {
+        "name": "check",
+        "label": "Scripted expert per split",
+        "status": "running",
+        "cli": null,
+        "models": [
+          "MuJoCo@cpu"
+        ],
+        "detail": "51/80 episodes",
+        "progress": 0.637
+      }
+    ],
+    "error": null,
+    "result": {},
+    "cli": "tt tacit task check sk_2a442d96",
+    "argv": [
+      "tt",
+      "tacit",
+      "task",
+      "check",
+      "sk_2a442d96"
+    ],
+    "log_tail": [
+      {
+        "n": 1,
+        "t": 1796079807.793,
+        "level": "info",
+        "text": "▸ Scripted expert per split (MuJoCo@cpu): scripted expert, 20 episodes per split"
+      },
+      {
+        "n": 2,
+        "t": 1796079809.279,
+        "level": "info",
+        "text": "  1/80 episodes"
+      },
+      {
+        "n": 3,
+        "t": 1796079811.305,
+        "level": "info",
+        "text": "  29/80 episodes"
+      }
+    ],
+    "created_at": "2026-11-30T23:03:27Z",
+    "started_at": "2026-11-30T23:03:27Z",
+    "finished_at": null
+  },
+  {
+    "type": "progress",
+    "key": "check",
+    "done": 0.65,
+    "total": 1,
+    "unit": "fraction"
+  },
+  {
+    "id": "job_853ed10b",
+    "kind": "task_check",
+    "skill_id": "sk_2a442d96",
+    "status": "running",
+    "progress": 0.65,
+    "stage": "check",
+    "stages": [
+      {
+        "name": "check",
+        "label": "Scripted expert per split",
+        "status": "running",
+        "cli": null,
+        "models": [
+          "MuJoCo@cpu"
+        ],
+        "detail": "52/80 episodes",
+        "progress": 0.65
+      }
+    ],
+    "error": null,
+    "result": {},
+    "cli": "tt tacit task check sk_2a442d96",
+    "argv": [
+      "tt",
+      "tacit",
+      "task",
+      "check",
+      "sk_2a442d96"
+    ],
+    "log_tail": [
+      {
+        "n": 1,
+        "t": 1796079807.793,
+        "level": "info",
+        "text": "▸ Scripted expert per split (MuJoCo@cpu): scripted expert, 20 episodes per split"
+      },
+      {
+        "n": 2,
+        "t": 1796079809.279,
+        "level": "info",
+        "text": "  1/80 episodes"
+      },
+      {
+        "n": 3,
+        "t": 1796079811.305,
+        "level": "info",
+        "text": "  29/80 episodes"
+      }
+    ],
+    "created_at": "2026-11-30T23:03:27Z",
+    "started_at": "2026-11-30T23:03:27Z",
+    "finished_at": null
+  },
+  {
+    "type": "progress",
+    "key": "check",
+    "done": 0.662,
+    "total": 1,
+    "unit": "fraction"
+  },
+  {
+    "id": "job_853ed10b",
+    "kind": "task_check",
+    "skill_id": "sk_2a442d96",
+    "status": "running",
+    "progress": 0.662,
+    "stage": "check",
+    "stages": [
+      {
+        "name": "check",
+        "label": "Scripted expert per split",
+        "status": "running",
+        "cli": null,
+        "models": [
+          "MuJoCo@cpu"
+        ],
+        "detail": "53/80 episodes",
+        "progress": 0.662
+      }
+    ],
+    "error": null,
+    "result": {},
+    "cli": "tt tacit task check sk_2a442d96",
+    "argv": [
+      "tt",
+      "tacit",
+      "task",
+      "check",
+      "sk_2a442d96"
+    ],
+    "log_tail": [
+      {
+        "n": 1,
+        "t": 1796079807.793,
+        "level": "info",
+        "text": "▸ Scripted expert per split (MuJoCo@cpu): scripted expert, 20 episodes per split"
+      },
+      {
+        "n": 2,
+        "t": 1796079809.279,
+        "level": "info",
+        "text": "  1/80 episodes"
+      },
+      {
+        "n": 3,
+        "t": 1796079811.305,
+        "level": "info",
+        "text": "  29/80 episodes"
+      }
+    ],
+    "created_at": "2026-11-30T23:03:27Z",
+    "started_at": "2026-11-30T23:03:27Z",
+    "finished_at": null
+  },
+  {
+    "type": "progress",
+    "key": "check",
+    "done": 0.675,
+    "total": 1,
+    "unit": "fraction"
+  },
+  {
+    "id": "job_853ed10b",
+    "kind": "task_check",
+    "skill_id": "sk_2a442d96",
+    "status": "running",
+    "progress": 0.675,
+    "stage": "check",
+    "stages": [
+      {
+        "name": "check",
+        "label": "Scripted expert per split",
+        "status": "running",
+        "cli": null,
+        "models": [
+          "MuJoCo@cpu"
+        ],
+        "detail": "54/80 episodes",
+        "progress": 0.675
+      }
+    ],
+    "error": null,
+    "result": {},
+    "cli": "tt tacit task check sk_2a442d96",
+    "argv": [
+      "tt",
+      "tacit",
+      "task",
+      "check",
+      "sk_2a442d96"
+    ],
+    "log_tail": [
+      {
+        "n": 1,
+        "t": 1796079807.793,
+        "level": "info",
+        "text": "▸ Scripted expert per split (MuJoCo@cpu): scripted expert, 20 episodes per split"
+      },
+      {
+        "n": 2,
+        "t": 1796079809.279,
+        "level": "info",
+        "text": "  1/80 episodes"
+      },
+      {
+        "n": 3,
+        "t": 1796079811.305,
+        "level": "info",
+        "text": "  29/80 episodes"
+      }
+    ],
+    "created_at": "2026-11-30T23:03:27Z",
+    "started_at": "2026-11-30T23:03:27Z",
+    "finished_at": null
+  },
+  {
+    "type": "progress",
+    "key": "check",
+    "done": 0.688,
+    "total": 1,
+    "unit": "fraction"
+  },
+  {
+    "id": "job_853ed10b",
+    "kind": "task_check",
+    "skill_id": "sk_2a442d96",
+    "status": "running",
+    "progress": 0.688,
+    "stage": "check",
+    "stages": [
+      {
+        "name": "check",
+        "label": "Scripted expert per split",
+        "status": "running",
+        "cli": null,
+        "models": [
+          "MuJoCo@cpu"
+        ],
+        "detail": "55/80 episodes",
+        "progress": 0.688
+      }
+    ],
+    "error": null,
+    "result": {},
+    "cli": "tt tacit task check sk_2a442d96",
+    "argv": [
+      "tt",
+      "tacit",
+      "task",
+      "check",
+      "sk_2a442d96"
+    ],
+    "log_tail": [
+      {
+        "n": 1,
+        "t": 1796079807.793,
+        "level": "info",
+        "text": "▸ Scripted expert per split (MuJoCo@cpu): scripted expert, 20 episodes per split"
+      },
+      {
+        "n": 2,
+        "t": 1796079809.279,
+        "level": "info",
+        "text": "  1/80 episodes"
+      },
+      {
+        "n": 3,
+        "t": 1796079811.305,
+        "level": "info",
+        "text": "  29/80 episodes"
+      }
+    ],
+    "created_at": "2026-11-30T23:03:27Z",
+    "started_at": "2026-11-30T23:03:27Z",
+    "finished_at": null
+  },
+  {
+    "type": "progress",
+    "key": "check",
+    "done": 0.7,
+    "total": 1,
+    "unit": "fraction"
+  },
+  {
+    "id": "job_853ed10b",
+    "kind": "task_check",
+    "skill_id": "sk_2a442d96",
+    "status": "running",
+    "progress": 0.7,
+    "stage": "check",
+    "stages": [
+      {
+        "name": "check",
+        "label": "Scripted expert per split",
+        "status": "running",
+        "cli": null,
+        "models": [
+          "MuJoCo@cpu"
+        ],
+        "detail": "56/80 episodes",
+        "progress": 0.7
+      }
+    ],
+    "error": null,
+    "result": {},
+    "cli": "tt tacit task check sk_2a442d96",
+    "argv": [
+      "tt",
+      "tacit",
+      "task",
+      "check",
+      "sk_2a442d96"
+    ],
+    "log_tail": [
+      {
+        "n": 1,
+        "t": 1796079807.793,
+        "level": "info",
+        "text": "▸ Scripted expert per split (MuJoCo@cpu): scripted expert, 20 episodes per split"
+      },
+      {
+        "n": 2,
+        "t": 1796079809.279,
+        "level": "info",
+        "text": "  1/80 episodes"
+      },
+      {
+        "n": 3,
+        "t": 1796079811.305,
+        "level": "info",
+        "text": "  29/80 episodes"
+      }
+    ],
+    "created_at": "2026-11-30T23:03:27Z",
+    "started_at": "2026-11-30T23:03:27Z",
+    "finished_at": null
+  },
+  {
+    "type": "progress",
+    "key": "check",
+    "done": 0.713,
+    "total": 1,
+    "unit": "fraction"
+  },
+  {
+    "id": "job_853ed10b",
+    "kind": "task_check",
+    "skill_id": "sk_2a442d96",
+    "status": "running",
+    "progress": 0.713,
+    "stage": "check",
+    "stages": [
+      {
+        "name": "check",
+        "label": "Scripted expert per split",
+        "status": "running",
+        "cli": null,
+        "models": [
+          "MuJoCo@cpu"
+        ],
+        "detail": "57/80 episodes",
+        "progress": 0.713
+      }
+    ],
+    "error": null,
+    "result": {},
+    "cli": "tt tacit task check sk_2a442d96",
+    "argv": [
+      "tt",
+      "tacit",
+      "task",
+      "check",
+      "sk_2a442d96"
+    ],
+    "log_tail": [
+      {
+        "n": 1,
+        "t": 1796079807.793,
+        "level": "info",
+        "text": "▸ Scripted expert per split (MuJoCo@cpu): scripted expert, 20 episodes per split"
+      },
+      {
+        "n": 2,
+        "t": 1796079809.279,
+        "level": "info",
+        "text": "  1/80 episodes"
+      },
+      {
+        "n": 3,
+        "t": 1796079811.305,
+        "level": "info",
+        "text": "  29/80 episodes"
+      }
+    ],
+    "created_at": "2026-11-30T23:03:27Z",
+    "started_at": "2026-11-30T23:03:27Z",
+    "finished_at": null
+  },
+  {
+    "type": "progress",
+    "key": "check",
+    "done": 0.725,
+    "total": 1,
+    "unit": "fraction"
+  },
+  {
+    "id": "job_853ed10b",
+    "kind": "task_check",
+    "skill_id": "sk_2a442d96",
+    "status": "running",
+    "progress": 0.725,
+    "stage": "check",
+    "stages": [
+      {
+        "name": "check",
+        "label": "Scripted expert per split",
+        "status": "running",
+        "cli": null,
+        "models": [
+          "MuJoCo@cpu"
+        ],
+        "detail": "58/80 episodes",
+        "progress": 0.725
+      }
+    ],
+    "error": null,
+    "result": {},
+    "cli": "tt tacit task check sk_2a442d96",
+    "argv": [
+      "tt",
+      "tacit",
+      "task",
+      "check",
+      "sk_2a442d96"
+    ],
+    "log_tail": [
+      {
+        "n": 1,
+        "t": 1796079807.793,
+        "level": "info",
+        "text": "▸ Scripted expert per split (MuJoCo@cpu): scripted expert, 20 episodes per split"
+      },
+      {
+        "n": 2,
+        "t": 1796079809.279,
+        "level": "info",
+        "text": "  1/80 episodes"
+      },
+      {
+        "n": 3,
+        "t": 1796079811.305,
+        "level": "info",
+        "text": "  29/80 episodes"
+      }
+    ],
+    "created_at": "2026-11-30T23:03:27Z",
+    "started_at": "2026-11-30T23:03:27Z",
+    "finished_at": null
+  },
+  {
+    "type": "progress",
+    "key": "check",
+    "done": 0.738,
+    "total": 1,
+    "unit": "fraction"
+  },
+  {
+    "id": "job_853ed10b",
+    "kind": "task_check",
+    "skill_id": "sk_2a442d96",
+    "status": "running",
+    "progress": 0.738,
+    "stage": "check",
+    "stages": [
+      {
+        "name": "check",
+        "label": "Scripted expert per split",
+        "status": "running",
+        "cli": null,
+        "models": [
+          "MuJoCo@cpu"
+        ],
+        "detail": "59/80 episodes",
+        "progress": 0.738
+      }
+    ],
+    "error": null,
+    "result": {},
+    "cli": "tt tacit task check sk_2a442d96",
+    "argv": [
+      "tt",
+      "tacit",
+      "task",
+      "check",
+      "sk_2a442d96"
+    ],
+    "log_tail": [
+      {
+        "n": 1,
+        "t": 1796079807.793,
+        "level": "info",
+        "text": "▸ Scripted expert per split (MuJoCo@cpu): scripted expert, 20 episodes per split"
+      },
+      {
+        "n": 2,
+        "t": 1796079809.279,
+        "level": "info",
+        "text": "  1/80 episodes"
+      },
+      {
+        "n": 3,
+        "t": 1796079811.305,
+        "level": "info",
+        "text": "  29/80 episodes"
+      }
+    ],
+    "created_at": "2026-11-30T23:03:27Z",
+    "started_at": "2026-11-30T23:03:27Z",
+    "finished_at": null
+  },
+  {
+    "type": "log",
+    "n": 4,
+    "t": 1796079813.306,
+    "level": "info",
+    "text": "  60/80 episodes"
+  },
+  {
+    "type": "progress",
+    "key": "check",
+    "done": 0.75,
+    "total": 1,
+    "unit": "fraction"
+  },
+  {
+    "id": "job_853ed10b",
+    "kind": "task_check",
+    "skill_id": "sk_2a442d96",
+    "status": "running",
+    "progress": 0.75,
+    "stage": "check",
+    "stages": [
+      {
+        "name": "check",
+        "label": "Scripted expert per split",
+        "status": "running",
+        "cli": null,
+        "models": [
+          "MuJoCo@cpu"
+        ],
+        "detail": "60/80 episodes",
+        "progress": 0.75
+      }
+    ],
+    "error": null,
+    "result": {},
+    "cli": "tt tacit task check sk_2a442d96",
+    "argv": [
+      "tt",
+      "tacit",
+      "task",
+      "check",
+      "sk_2a442d96"
+    ],
+    "log_tail": [
+      {
+        "n": 1,
+        "t": 1796079807.793,
+        "level": "info",
+        "text": "▸ Scripted expert per split (MuJoCo@cpu): scripted expert, 20 episodes per split"
+      },
+      {
+        "n": 2,
+        "t": 1796079809.279,
+        "level": "info",
+        "text": "  1/80 episodes"
+      },
+      {
+        "n": 3,
+        "t": 1796079811.305,
+        "level": "info",
+        "text": "  29/80 episodes"
+      },
+      {
+        "n": 4,
+        "t": 1796079813.306,
+        "level": "info",
+        "text": "  60/80 episodes"
+      }
+    ],
+    "created_at": "2026-11-30T23:03:27Z",
+    "started_at": "2026-11-30T23:03:27Z",
+    "finished_at": null
+  },
+  {
+    "type": "progress",
+    "key": "check",
+    "done": 0.762,
+    "total": 1,
+    "unit": "fraction"
+  },
+  {
+    "id": "job_853ed10b",
+    "kind": "task_check",
+    "skill_id": "sk_2a442d96",
+    "status": "running",
+    "progress": 0.762,
+    "stage": "check",
+    "stages": [
+      {
+        "name": "check",
+        "label": "Scripted expert per split",
+        "status": "running",
+        "cli": null,
+        "models": [
+          "MuJoCo@cpu"
+        ],
+        "detail": "61/80 episodes",
+        "progress": 0.762
+      }
+    ],
+    "error": null,
+    "result": {},
+    "cli": "tt tacit task check sk_2a442d96",
+    "argv": [
+      "tt",
+      "tacit",
+      "task",
+      "check",
+      "sk_2a442d96"
+    ],
+    "log_tail": [
+      {
+        "n": 1,
+        "t": 1796079807.793,
+        "level": "info",
+        "text": "▸ Scripted expert per split (MuJoCo@cpu): scripted expert, 20 episodes per split"
+      },
+      {
+        "n": 2,
+        "t": 1796079809.279,
+        "level": "info",
+        "text": "  1/80 episodes"
+      },
+      {
+        "n": 3,
+        "t": 1796079811.305,
+        "level": "info",
+        "text": "  29/80 episodes"
+      },
+      {
+        "n": 4,
+        "t": 1796079813.306,
+        "level": "info",
+        "text": "  60/80 episodes"
+      }
+    ],
+    "created_at": "2026-11-30T23:03:27Z",
+    "started_at": "2026-11-30T23:03:27Z",
+    "finished_at": null
+  },
+  {
+    "type": "progress",
+    "key": "check",
+    "done": 0.775,
+    "total": 1,
+    "unit": "fraction"
+  },
+  {
+    "id": "job_853ed10b",
+    "kind": "task_check",
+    "skill_id": "sk_2a442d96",
+    "status": "running",
+    "progress": 0.775,
+    "stage": "check",
+    "stages": [
+      {
+        "name": "check",
+        "label": "Scripted expert per split",
+        "status": "running",
+        "cli": null,
+        "models": [
+          "MuJoCo@cpu"
+        ],
+        "detail": "62/80 episodes",
+        "progress": 0.775
+      }
+    ],
+    "error": null,
+    "result": {},
+    "cli": "tt tacit task check sk_2a442d96",
+    "argv": [
+      "tt",
+      "tacit",
+      "task",
+      "check",
+      "sk_2a442d96"
+    ],
+    "log_tail": [
+      {
+        "n": 1,
+        "t": 1796079807.793,
+        "level": "info",
+        "text": "▸ Scripted expert per split (MuJoCo@cpu): scripted expert, 20 episodes per split"
+      },
+      {
+        "n": 2,
+        "t": 1796079809.279,
+        "level": "info",
+        "text": "  1/80 episodes"
+      },
+      {
+        "n": 3,
+        "t": 1796079811.305,
+        "level": "info",
+        "text": "  29/80 episodes"
+      },
+      {
+        "n": 4,
+        "t": 1796079813.306,
+        "level": "info",
+        "text": "  60/80 episodes"
+      }
+    ],
+    "created_at": "2026-11-30T23:03:27Z",
+    "started_at": "2026-11-30T23:03:27Z",
+    "finished_at": null
+  },
+  {
+    "type": "progress",
+    "key": "check",
+    "done": 0.787,
+    "total": 1,
+    "unit": "fraction"
+  },
+  {
+    "id": "job_853ed10b",
+    "kind": "task_check",
+    "skill_id": "sk_2a442d96",
+    "status": "running",
+    "progress": 0.787,
+    "stage": "check",
+    "stages": [
+      {
+        "name": "check",
+        "label": "Scripted expert per split",
+        "status": "running",
+        "cli": null,
+        "models": [
+          "MuJoCo@cpu"
+        ],
+        "detail": "63/80 episodes",
+        "progress": 0.787
+      }
+    ],
+    "error": null,
+    "result": {},
+    "cli": "tt tacit task check sk_2a442d96",
+    "argv": [
+      "tt",
+      "tacit",
+      "task",
+      "check",
+      "sk_2a442d96"
+    ],
+    "log_tail": [
+      {
+        "n": 1,
+        "t": 1796079807.793,
+        "level": "info",
+        "text": "▸ Scripted expert per split (MuJoCo@cpu): scripted expert, 20 episodes per split"
+      },
+      {
+        "n": 2,
+        "t": 1796079809.279,
+        "level": "info",
+        "text": "  1/80 episodes"
+      },
+      {
+        "n": 3,
+        "t": 1796079811.305,
+        "level": "info",
+        "text": "  29/80 episodes"
+      },
+      {
+        "n": 4,
+        "t": 1796079813.306,
+        "level": "info",
+        "text": "  60/80 episodes"
+      }
+    ],
+    "created_at": "2026-11-30T23:03:27Z",
+    "started_at": "2026-11-30T23:03:27Z",
+    "finished_at": null
+  },
+  {
+    "type": "progress",
+    "key": "check",
+    "done": 0.8,
+    "total": 1,
+    "unit": "fraction"
+  },
+  {
+    "id": "job_853ed10b",
+    "kind": "task_check",
+    "skill_id": "sk_2a442d96",
+    "status": "running",
+    "progress": 0.8,
+    "stage": "check",
+    "stages": [
+      {
+        "name": "check",
+        "label": "Scripted expert per split",
+        "status": "running",
+        "cli": null,
+        "models": [
+          "MuJoCo@cpu"
+        ],
+        "detail": "64/80 episodes",
+        "progress": 0.8
+      }
+    ],
+    "error": null,
+    "result": {},
+    "cli": "tt tacit task check sk_2a442d96",
+    "argv": [
+      "tt",
+      "tacit",
+      "task",
+      "check",
+      "sk_2a442d96"
+    ],
+    "log_tail": [
+      {
+        "n": 1,
+        "t": 1796079807.793,
+        "level": "info",
+        "text": "▸ Scripted expert per split (MuJoCo@cpu): scripted expert, 20 episodes per split"
+      },
+      {
+        "n": 2,
+        "t": 1796079809.279,
+        "level": "info",
+        "text": "  1/80 episodes"
+      },
+      {
+        "n": 3,
+        "t": 1796079811.305,
+        "level": "info",
+        "text": "  29/80 episodes"
+      },
+      {
+        "n": 4,
+        "t": 1796079813.306,
+        "level": "info",
+        "text": "  60/80 episodes"
+      }
+    ],
+    "created_at": "2026-11-30T23:03:27Z",
+    "started_at": "2026-11-30T23:03:27Z",
+    "finished_at": null
+  },
+  {
+    "type": "progress",
+    "key": "check",
+    "done": 0.812,
+    "total": 1,
+    "unit": "fraction"
+  },
+  {
+    "id": "job_853ed10b",
+    "kind": "task_check",
+    "skill_id": "sk_2a442d96",
+    "status": "running",
+    "progress": 0.812,
+    "stage": "check",
+    "stages": [
+      {
+        "name": "check",
+        "label": "Scripted expert per split",
+        "status": "running",
+        "cli": null,
+        "models": [
+          "MuJoCo@cpu"
+        ],
+        "detail": "65/80 episodes",
+        "progress": 0.812
+      }
+    ],
+    "error": null,
+    "result": {},
+    "cli": "tt tacit task check sk_2a442d96",
+    "argv": [
+      "tt",
+      "tacit",
+      "task",
+      "check",
+      "sk_2a442d96"
+    ],
+    "log_tail": [
+      {
+        "n": 1,
+        "t": 1796079807.793,
+        "level": "info",
+        "text": "▸ Scripted expert per split (MuJoCo@cpu): scripted expert, 20 episodes per split"
+      },
+      {
+        "n": 2,
+        "t": 1796079809.279,
+        "level": "info",
+        "text": "  1/80 episodes"
+      },
+      {
+        "n": 3,
+        "t": 1796079811.305,
+        "level": "info",
+        "text": "  29/80 episodes"
+      },
+      {
+        "n": 4,
+        "t": 1796079813.306,
+        "level": "info",
+        "text": "  60/80 episodes"
+      }
+    ],
+    "created_at": "2026-11-30T23:03:27Z",
+    "started_at": "2026-11-30T23:03:27Z",
+    "finished_at": null
+  },
+  {
+    "type": "progress",
+    "key": "check",
+    "done": 0.825,
+    "total": 1,
+    "unit": "fraction"
+  },
+  {
+    "id": "job_853ed10b",
+    "kind": "task_check",
+    "skill_id": "sk_2a442d96",
+    "status": "running",
+    "progress": 0.825,
+    "stage": "check",
+    "stages": [
+      {
+        "name": "check",
+        "label": "Scripted expert per split",
+        "status": "running",
+        "cli": null,
+        "models": [
+          "MuJoCo@cpu"
+        ],
+        "detail": "66/80 episodes",
+        "progress": 0.825
+      }
+    ],
+    "error": null,
+    "result": {},
+    "cli": "tt tacit task check sk_2a442d96",
+    "argv": [
+      "tt",
+      "tacit",
+      "task",
+      "check",
+      "sk_2a442d96"
+    ],
+    "log_tail": [
+      {
+        "n": 1,
+        "t": 1796079807.793,
+        "level": "info",
+        "text": "▸ Scripted expert per split (MuJoCo@cpu): scripted expert, 20 episodes per split"
+      },
+      {
+        "n": 2,
+        "t": 1796079809.279,
+        "level": "info",
+        "text": "  1/80 episodes"
+      },
+      {
+        "n": 3,
+        "t": 1796079811.305,
+        "level": "info",
+        "text": "  29/80 episodes"
+      },
+      {
+        "n": 4,
+        "t": 1796079813.306,
+        "level": "info",
+        "text": "  60/80 episodes"
+      }
+    ],
+    "created_at": "2026-11-30T23:03:27Z",
+    "started_at": "2026-11-30T23:03:27Z",
+    "finished_at": null
+  },
+  {
+    "type": "progress",
+    "key": "check",
+    "done": 0.838,
+    "total": 1,
+    "unit": "fraction"
+  },
+  {
+    "id": "job_853ed10b",
+    "kind": "task_check",
+    "skill_id": "sk_2a442d96",
+    "status": "running",
+    "progress": 0.838,
+    "stage": "check",
+    "stages": [
+      {
+        "name": "check",
+        "label": "Scripted expert per split",
+        "status": "running",
+        "cli": null,
+        "models": [
+          "MuJoCo@cpu"
+        ],
+        "detail": "67/80 episodes",
+        "progress": 0.838
+      }
+    ],
+    "error": null,
+    "result": {},
+    "cli": "tt tacit task check sk_2a442d96",
+    "argv": [
+      "tt",
+      "tacit",
+      "task",
+      "check",
+      "sk_2a442d96"
+    ],
+    "log_tail": [
+      {
+        "n": 1,
+        "t": 1796079807.793,
+        "level": "info",
+        "text": "▸ Scripted expert per split (MuJoCo@cpu): scripted expert, 20 episodes per split"
+      },
+      {
+        "n": 2,
+        "t": 1796079809.279,
+        "level": "info",
+        "text": "  1/80 episodes"
+      },
+      {
+        "n": 3,
+        "t": 1796079811.305,
+        "level": "info",
+        "text": "  29/80 episodes"
+      },
+      {
+        "n": 4,
+        "t": 1796079813.306,
+        "level": "info",
+        "text": "  60/80 episodes"
+      }
+    ],
+    "created_at": "2026-11-30T23:03:27Z",
+    "started_at": "2026-11-30T23:03:27Z",
+    "finished_at": null
+  },
+  {
+    "type": "progress",
+    "key": "check",
+    "done": 0.85,
+    "total": 1,
+    "unit": "fraction"
+  },
+  {
+    "id": "job_853ed10b",
+    "kind": "task_check",
+    "skill_id": "sk_2a442d96",
+    "status": "running",
+    "progress": 0.85,
+    "stage": "check",
+    "stages": [
+      {
+        "name": "check",
+        "label": "Scripted expert per split",
+        "status": "running",
+        "cli": null,
+        "models": [
+          "MuJoCo@cpu"
+        ],
+        "detail": "68/80 episodes",
+        "progress": 0.85
+      }
+    ],
+    "error": null,
+    "result": {},
+    "cli": "tt tacit task check sk_2a442d96",
+    "argv": [
+      "tt",
+      "tacit",
+      "task",
+      "check",
+      "sk_2a442d96"
+    ],
+    "log_tail": [
+      {
+        "n": 1,
+        "t": 1796079807.793,
+        "level": "info",
+        "text": "▸ Scripted expert per split (MuJoCo@cpu): scripted expert, 20 episodes per split"
+      },
+      {
+        "n": 2,
+        "t": 1796079809.279,
+        "level": "info",
+        "text": "  1/80 episodes"
+      },
+      {
+        "n": 3,
+        "t": 1796079811.305,
+        "level": "info",
+        "text": "  29/80 episodes"
+      },
+      {
+        "n": 4,
+        "t": 1796079813.306,
+        "level": "info",
+        "text": "  60/80 episodes"
+      }
+    ],
+    "created_at": "2026-11-30T23:03:27Z",
+    "started_at": "2026-11-30T23:03:27Z",
+    "finished_at": null
+  },
+  {
+    "type": "progress",
+    "key": "check",
+    "done": 0.863,
+    "total": 1,
+    "unit": "fraction"
+  },
+  {
+    "id": "job_853ed10b",
+    "kind": "task_check",
+    "skill_id": "sk_2a442d96",
+    "status": "running",
+    "progress": 0.863,
+    "stage": "check",
+    "stages": [
+      {
+        "name": "check",
+        "label": "Scripted expert per split",
+        "status": "running",
+        "cli": null,
+        "models": [
+          "MuJoCo@cpu"
+        ],
+        "detail": "69/80 episodes",
+        "progress": 0.863
+      }
+    ],
+    "error": null,
+    "result": {},
+    "cli": "tt tacit task check sk_2a442d96",
+    "argv": [
+      "tt",
+      "tacit",
+      "task",
+      "check",
+      "sk_2a442d96"
+    ],
+    "log_tail": [
+      {
+        "n": 1,
+        "t": 1796079807.793,
+        "level": "info",
+        "text": "▸ Scripted expert per split (MuJoCo@cpu): scripted expert, 20 episodes per split"
+      },
+      {
+        "n": 2,
+        "t": 1796079809.279,
+        "level": "info",
+        "text": "  1/80 episodes"
+      },
+      {
+        "n": 3,
+        "t": 1796079811.305,
+        "level": "info",
+        "text": "  29/80 episodes"
+      },
+      {
+        "n": 4,
+        "t": 1796079813.306,
+        "level": "info",
+        "text": "  60/80 episodes"
+      }
+    ],
+    "created_at": "2026-11-30T23:03:27Z",
+    "started_at": "2026-11-30T23:03:27Z",
+    "finished_at": null
+  },
+  {
+    "type": "progress",
+    "key": "check",
+    "done": 0.875,
+    "total": 1,
+    "unit": "fraction"
+  },
+  {
+    "id": "job_853ed10b",
+    "kind": "task_check",
+    "skill_id": "sk_2a442d96",
+    "status": "running",
+    "progress": 0.875,
+    "stage": "check",
+    "stages": [
+      {
+        "name": "check",
+        "label": "Scripted expert per split",
+        "status": "running",
+        "cli": null,
+        "models": [
+          "MuJoCo@cpu"
+        ],
+        "detail": "70/80 episodes",
+        "progress": 0.875
+      }
+    ],
+    "error": null,
+    "result": {},
+    "cli": "tt tacit task check sk_2a442d96",
+    "argv": [
+      "tt",
+      "tacit",
+      "task",
+      "check",
+      "sk_2a442d96"
+    ],
+    "log_tail": [
+      {
+        "n": 1,
+        "t": 1796079807.793,
+        "level": "info",
+        "text": "▸ Scripted expert per split (MuJoCo@cpu): scripted expert, 20 episodes per split"
+      },
+      {
+        "n": 2,
+        "t": 1796079809.279,
+        "level": "info",
+        "text": "  1/80 episodes"
+      },
+      {
+        "n": 3,
+        "t": 1796079811.305,
+        "level": "info",
+        "text": "  29/80 episodes"
+      },
+      {
+        "n": 4,
+        "t": 1796079813.306,
+        "level": "info",
+        "text": "  60/80 episodes"
+      }
+    ],
+    "created_at": "2026-11-30T23:03:27Z",
+    "started_at": "2026-11-30T23:03:27Z",
+    "finished_at": null
+  },
+  {
+    "type": "progress",
+    "key": "check",
+    "done": 0.887,
+    "total": 1,
+    "unit": "fraction"
+  },
+  {
+    "id": "job_853ed10b",
+    "kind": "task_check",
+    "skill_id": "sk_2a442d96",
+    "status": "running",
+    "progress": 0.887,
+    "stage": "check",
+    "stages": [
+      {
+        "name": "check",
+        "label": "Scripted expert per split",
+        "status": "running",
+        "cli": null,
+        "models": [
+          "MuJoCo@cpu"
+        ],
+        "detail": "71/80 episodes",
+        "progress": 0.887
+      }
+    ],
+    "error": null,
+    "result": {},
+    "cli": "tt tacit task check sk_2a442d96",
+    "argv": [
+      "tt",
+      "tacit",
+      "task",
+      "check",
+      "sk_2a442d96"
+    ],
+    "log_tail": [
+      {
+        "n": 1,
+        "t": 1796079807.793,
+        "level": "info",
+        "text": "▸ Scripted expert per split (MuJoCo@cpu): scripted expert, 20 episodes per split"
+      },
+      {
+        "n": 2,
+        "t": 1796079809.279,
+        "level": "info",
+        "text": "  1/80 episodes"
+      },
+      {
+        "n": 3,
+        "t": 1796079811.305,
+        "level": "info",
+        "text": "  29/80 episodes"
+      },
+      {
+        "n": 4,
+        "t": 1796079813.306,
+        "level": "info",
+        "text": "  60/80 episodes"
+      }
+    ],
+    "created_at": "2026-11-30T23:03:27Z",
+    "started_at": "2026-11-30T23:03:27Z",
+    "finished_at": null
+  },
+  {
+    "type": "progress",
+    "key": "check",
+    "done": 0.9,
+    "total": 1,
+    "unit": "fraction"
+  },
+  {
+    "id": "job_853ed10b",
+    "kind": "task_check",
+    "skill_id": "sk_2a442d96",
+    "status": "running",
+    "progress": 0.9,
+    "stage": "check",
+    "stages": [
+      {
+        "name": "check",
+        "label": "Scripted expert per split",
+        "status": "running",
+        "cli": null,
+        "models": [
+          "MuJoCo@cpu"
+        ],
+        "detail": "72/80 episodes",
+        "progress": 0.9
+      }
+    ],
+    "error": null,
+    "result": {},
+    "cli": "tt tacit task check sk_2a442d96",
+    "argv": [
+      "tt",
+      "tacit",
+      "task",
+      "check",
+      "sk_2a442d96"
+    ],
+    "log_tail": [
+      {
+        "n": 1,
+        "t": 1796079807.793,
+        "level": "info",
+        "text": "▸ Scripted expert per split (MuJoCo@cpu): scripted expert, 20 episodes per split"
+      },
+      {
+        "n": 2,
+        "t": 1796079809.279,
+        "level": "info",
+        "text": "  1/80 episodes"
+      },
+      {
+        "n": 3,
+        "t": 1796079811.305,
+        "level": "info",
+        "text": "  29/80 episodes"
+      },
+      {
+        "n": 4,
+        "t": 1796079813.306,
+        "level": "info",
+        "text": "  60/80 episodes"
+      }
+    ],
+    "created_at": "2026-11-30T23:03:27Z",
+    "started_at": "2026-11-30T23:03:27Z",
+    "finished_at": null
+  },
+  {
+    "type": "progress",
+    "key": "check",
+    "done": 0.912,
+    "total": 1,
+    "unit": "fraction"
+  },
+  {
+    "id": "job_853ed10b",
+    "kind": "task_check",
+    "skill_id": "sk_2a442d96",
+    "status": "running",
+    "progress": 0.912,
+    "stage": "check",
+    "stages": [
+      {
+        "name": "check",
+        "label": "Scripted expert per split",
+        "status": "running",
+        "cli": null,
+        "models": [
+          "MuJoCo@cpu"
+        ],
+        "detail": "73/80 episodes",
+        "progress": 0.912
+      }
+    ],
+    "error": null,
+    "result": {},
+    "cli": "tt tacit task check sk_2a442d96",
+    "argv": [
+      "tt",
+      "tacit",
+      "task",
+      "check",
+      "sk_2a442d96"
+    ],
+    "log_tail": [
+      {
+        "n": 1,
+        "t": 1796079807.793,
+        "level": "info",
+        "text": "▸ Scripted expert per split (MuJoCo@cpu): scripted expert, 20 episodes per split"
+      },
+      {
+        "n": 2,
+        "t": 1796079809.279,
+        "level": "info",
+        "text": "  1/80 episodes"
+      },
+      {
+        "n": 3,
+        "t": 1796079811.305,
+        "level": "info",
+        "text": "  29/80 episodes"
+      },
+      {
+        "n": 4,
+        "t": 1796079813.306,
+        "level": "info",
+        "text": "  60/80 episodes"
+      }
+    ],
+    "created_at": "2026-11-30T23:03:27Z",
+    "started_at": "2026-11-30T23:03:27Z",
+    "finished_at": null
+  },
+  {
+    "type": "progress",
+    "key": "check",
+    "done": 0.925,
+    "total": 1,
+    "unit": "fraction"
+  },
+  {
+    "id": "job_853ed10b",
+    "kind": "task_check",
+    "skill_id": "sk_2a442d96",
+    "status": "running",
+    "progress": 0.925,
+    "stage": "check",
+    "stages": [
+      {
+        "name": "check",
+        "label": "Scripted expert per split",
+        "status": "running",
+        "cli": null,
+        "models": [
+          "MuJoCo@cpu"
+        ],
+        "detail": "74/80 episodes",
+        "progress": 0.925
+      }
+    ],
+    "error": null,
+    "result": {},
+    "cli": "tt tacit task check sk_2a442d96",
+    "argv": [
+      "tt",
+      "tacit",
+      "task",
+      "check",
+      "sk_2a442d96"
+    ],
+    "log_tail": [
+      {
+        "n": 1,
+        "t": 1796079807.793,
+        "level": "info",
+        "text": "▸ Scripted expert per split (MuJoCo@cpu): scripted expert, 20 episodes per split"
+      },
+      {
+        "n": 2,
+        "t": 1796079809.279,
+        "level": "info",
+        "text": "  1/80 episodes"
+      },
+      {
+        "n": 3,
+        "t": 1796079811.305,
+        "level": "info",
+        "text": "  29/80 episodes"
+      },
+      {
+        "n": 4,
+        "t": 1796079813.306,
+        "level": "info",
+        "text": "  60/80 episodes"
+      }
+    ],
+    "created_at": "2026-11-30T23:03:27Z",
+    "started_at": "2026-11-30T23:03:27Z",
+    "finished_at": null
+  },
+  {
+    "type": "progress",
+    "key": "check",
+    "done": 0.938,
+    "total": 1,
+    "unit": "fraction"
+  },
+  {
+    "id": "job_853ed10b",
+    "kind": "task_check",
+    "skill_id": "sk_2a442d96",
+    "status": "running",
+    "progress": 0.938,
+    "stage": "check",
+    "stages": [
+      {
+        "name": "check",
+        "label": "Scripted expert per split",
+        "status": "running",
+        "cli": null,
+        "models": [
+          "MuJoCo@cpu"
+        ],
+        "detail": "75/80 episodes",
+        "progress": 0.938
+      }
+    ],
+    "error": null,
+    "result": {},
+    "cli": "tt tacit task check sk_2a442d96",
+    "argv": [
+      "tt",
+      "tacit",
+      "task",
+      "check",
+      "sk_2a442d96"
+    ],
+    "log_tail": [
+      {
+        "n": 1,
+        "t": 1796079807.793,
+        "level": "info",
+        "text": "▸ Scripted expert per split (MuJoCo@cpu): scripted expert, 20 episodes per split"
+      },
+      {
+        "n": 2,
+        "t": 1796079809.279,
+        "level": "info",
+        "text": "  1/80 episodes"
+      },
+      {
+        "n": 3,
+        "t": 1796079811.305,
+        "level": "info",
+        "text": "  29/80 episodes"
+      },
+      {
+        "n": 4,
+        "t": 1796079813.306,
+        "level": "info",
+        "text": "  60/80 episodes"
+      }
+    ],
+    "created_at": "2026-11-30T23:03:27Z",
+    "started_at": "2026-11-30T23:03:27Z",
+    "finished_at": null
+  },
+  {
+    "type": "progress",
+    "key": "check",
+    "done": 0.95,
+    "total": 1,
+    "unit": "fraction"
+  },
+  {
+    "id": "job_853ed10b",
+    "kind": "task_check",
+    "skill_id": "sk_2a442d96",
+    "status": "running",
+    "progress": 0.95,
+    "stage": "check",
+    "stages": [
+      {
+        "name": "check",
+        "label": "Scripted expert per split",
+        "status": "running",
+        "cli": null,
+        "models": [
+          "MuJoCo@cpu"
+        ],
+        "detail": "76/80 episodes",
+        "progress": 0.95
+      }
+    ],
+    "error": null,
+    "result": {},
+    "cli": "tt tacit task check sk_2a442d96",
+    "argv": [
+      "tt",
+      "tacit",
+      "task",
+      "check",
+      "sk_2a442d96"
+    ],
+    "log_tail": [
+      {
+        "n": 1,
+        "t": 1796079807.793,
+        "level": "info",
+        "text": "▸ Scripted expert per split (MuJoCo@cpu): scripted expert, 20 episodes per split"
+      },
+      {
+        "n": 2,
+        "t": 1796079809.279,
+        "level": "info",
+        "text": "  1/80 episodes"
+      },
+      {
+        "n": 3,
+        "t": 1796079811.305,
+        "level": "info",
+        "text": "  29/80 episodes"
+      },
+      {
+        "n": 4,
+        "t": 1796079813.306,
+        "level": "info",
+        "text": "  60/80 episodes"
+      }
+    ],
+    "created_at": "2026-11-30T23:03:27Z",
+    "started_at": "2026-11-30T23:03:27Z",
+    "finished_at": null
+  },
+  {
+    "type": "progress",
+    "key": "check",
+    "done": 0.963,
+    "total": 1,
+    "unit": "fraction"
+  },
+  {
+    "id": "job_853ed10b",
+    "kind": "task_check",
+    "skill_id": "sk_2a442d96",
+    "status": "running",
+    "progress": 0.963,
+    "stage": "check",
+    "stages": [
+      {
+        "name": "check",
+        "label": "Scripted expert per split",
+        "status": "running",
+        "cli": null,
+        "models": [
+          "MuJoCo@cpu"
+        ],
+        "detail": "77/80 episodes",
+        "progress": 0.963
+      }
+    ],
+    "error": null,
+    "result": {},
+    "cli": "tt tacit task check sk_2a442d96",
+    "argv": [
+      "tt",
+      "tacit",
+      "task",
+      "check",
+      "sk_2a442d96"
+    ],
+    "log_tail": [
+      {
+        "n": 1,
+        "t": 1796079807.793,
+        "level": "info",
+        "text": "▸ Scripted expert per split (MuJoCo@cpu): scripted expert, 20 episodes per split"
+      },
+      {
+        "n": 2,
+        "t": 1796079809.279,
+        "level": "info",
+        "text": "  1/80 episodes"
+      },
+      {
+        "n": 3,
+        "t": 1796079811.305,
+        "level": "info",
+        "text": "  29/80 episodes"
+      },
+      {
+        "n": 4,
+        "t": 1796079813.306,
+        "level": "info",
+        "text": "  60/80 episodes"
+      }
+    ],
+    "created_at": "2026-11-30T23:03:27Z",
+    "started_at": "2026-11-30T23:03:27Z",
+    "finished_at": null
+  },
+  {
+    "type": "progress",
+    "key": "check",
+    "done": 0.975,
+    "total": 1,
+    "unit": "fraction"
+  },
+  {
+    "id": "job_853ed10b",
+    "kind": "task_check",
+    "skill_id": "sk_2a442d96",
+    "status": "running",
+    "progress": 0.975,
+    "stage": "check",
+    "stages": [
+      {
+        "name": "check",
+        "label": "Scripted expert per split",
+        "status": "running",
+        "cli": null,
+        "models": [
+          "MuJoCo@cpu"
+        ],
+        "detail": "78/80 episodes",
+        "progress": 0.975
+      }
+    ],
+    "error": null,
+    "result": {},
+    "cli": "tt tacit task check sk_2a442d96",
+    "argv": [
+      "tt",
+      "tacit",
+      "task",
+      "check",
+      "sk_2a442d96"
+    ],
+    "log_tail": [
+      {
+        "n": 1,
+        "t": 1796079807.793,
+        "level": "info",
+        "text": "▸ Scripted expert per split (MuJoCo@cpu): scripted expert, 20 episodes per split"
+      },
+      {
+        "n": 2,
+        "t": 1796079809.279,
+        "level": "info",
+        "text": "  1/80 episodes"
+      },
+      {
+        "n": 3,
+        "t": 1796079811.305,
+        "level": "info",
+        "text": "  29/80 episodes"
+      },
+      {
+        "n": 4,
+        "t": 1796079813.306,
+        "level": "info",
+        "text": "  60/80 episodes"
+      }
+    ],
+    "created_at": "2026-11-30T23:03:27Z",
+    "started_at": "2026-11-30T23:03:27Z",
+    "finished_at": null
+  },
+  {
+    "type": "progress",
+    "key": "check",
+    "done": 0.988,
+    "total": 1,
+    "unit": "fraction"
+  },
+  {
+    "id": "job_853ed10b",
+    "kind": "task_check",
+    "skill_id": "sk_2a442d96",
+    "status": "running",
+    "progress": 0.988,
+    "stage": "check",
+    "stages": [
+      {
+        "name": "check",
+        "label": "Scripted expert per split",
+        "status": "running",
+        "cli": null,
+        "models": [
+          "MuJoCo@cpu"
+        ],
+        "detail": "79/80 episodes",
+        "progress": 0.988
+      }
+    ],
+    "error": null,
+    "result": {},
+    "cli": "tt tacit task check sk_2a442d96",
+    "argv": [
+      "tt",
+      "tacit",
+      "task",
+      "check",
+      "sk_2a442d96"
+    ],
+    "log_tail": [
+      {
+        "n": 1,
+        "t": 1796079807.793,
+        "level": "info",
+        "text": "▸ Scripted expert per split (MuJoCo@cpu): scripted expert, 20 episodes per split"
+      },
+      {
+        "n": 2,
+        "t": 1796079809.279,
+        "level": "info",
+        "text": "  1/80 episodes"
+      },
+      {
+        "n": 3,
+        "t": 1796079811.305,
+        "level": "info",
+        "text": "  29/80 episodes"
+      },
+      {
+        "n": 4,
+        "t": 1796079813.306,
+        "level": "info",
+        "text": "  60/80 episodes"
+      }
+    ],
+    "created_at": "2026-11-30T23:03:27Z",
+    "started_at": "2026-11-30T23:03:27Z",
+    "finished_at": null
+  },
+  {
+    "type": "log",
+    "n": 5,
+    "t": 1796079814.437,
+    "level": "info",
+    "text": "  80/80 episodes"
+  },
+  {
+    "type": "progress",
+    "key": "check",
+    "done": 1.0,
+    "total": 1,
+    "unit": "fraction"
+  },
+  {
+    "id": "job_853ed10b",
+    "kind": "task_check",
+    "skill_id": "sk_2a442d96",
+    "status": "running",
+    "progress": 1.0,
+    "stage": "check",
+    "stages": [
+      {
+        "name": "check",
+        "label": "Scripted expert per split",
+        "status": "running",
+        "cli": null,
+        "models": [
+          "MuJoCo@cpu"
+        ],
+        "detail": "80/80 episodes",
+        "progress": 1.0
+      }
+    ],
+    "error": null,
+    "result": {},
+    "cli": "tt tacit task check sk_2a442d96",
+    "argv": [
+      "tt",
+      "tacit",
+      "task",
+      "check",
+      "sk_2a442d96"
+    ],
+    "log_tail": [
+      {
+        "n": 1,
+        "t": 1796079807.793,
+        "level": "info",
+        "text": "▸ Scripted expert per split (MuJoCo@cpu): scripted expert, 20 episodes per split"
+      },
+      {
+        "n": 2,
+        "t": 1796079809.279,
+        "level": "info",
+        "text": "  1/80 episodes"
+      },
+      {
+        "n": 3,
+        "t": 1796079811.305,
+        "level": "info",
+        "text": "  29/80 episodes"
+      },
+      {
+        "n": 4,
+        "t": 1796079813.306,
+        "level": "info",
+        "text": "  60/80 episodes"
+      },
+      {
+        "n": 5,
+        "t": 1796079814.437,
+        "level": "info",
+        "text": "  80/80 episodes"
+      }
+    ],
+    "created_at": "2026-11-30T23:03:27Z",
+    "started_at": "2026-11-30T23:03:27Z",
+    "finished_at": null
+  },
+  {
+    "type": "log",
+    "n": 6,
+    "t": 1796079814.966,
+    "level": "info",
+    "text": "✓ Scripted expert per split 7.2s: train 20/20, val 20/20, test_id 20/20, test_ood 20/20"
+  },
+  {
+    "type": "step",
+    "key": "check",
+    "state": "done",
+    "label": "Scripted expert per split",
+    "detail": "train 20/20, val 20/20, test_id 20/20, test_ood 20/20"
+  },
+  {
+    "id": "job_853ed10b",
+    "kind": "task_check",
+    "skill_id": "sk_2a442d96",
+    "status": "running",
+    "progress": 1.0,
+    "stage": "check",
+    "stages": [
+      {
+        "name": "check",
+        "label": "Scripted expert per split",
+        "status": "done",
+        "cli": null,
+        "models": [
+          "MuJoCo@cpu"
+        ],
+        "detail": "train 20/20, val 20/20, test_id 20/20, test_ood 20/20",
+        "progress": 1.0,
+        "ms": 7173
+      }
+    ],
+    "error": null,
+    "result": {},
+    "cli": "tt tacit task check sk_2a442d96",
+    "argv": [
+      "tt",
+      "tacit",
+      "task",
+      "check",
+      "sk_2a442d96"
+    ],
+    "log_tail": [
+      {
+        "n": 1,
+        "t": 1796079807.793,
+        "level": "info",
+        "text": "▸ Scripted expert per split (MuJoCo@cpu): scripted expert, 20 episodes per split"
+      },
+      {
+        "n": 2,
+        "t": 1796079809.279,
+        "level": "info",
+        "text": "  1/80 episodes"
+      },
+      {
+        "n": 3,
+        "t": 1796079811.305,
+        "level": "info",
+        "text": "  29/80 episodes"
+      },
+      {
+        "n": 4,
+        "t": 1796079813.306,
+        "level": "info",
+        "text": "  60/80 episodes"
+      },
+      {
+        "n": 5,
+        "t": 1796079814.437,
+        "level": "info",
+        "text": "  80/80 episodes"
+      },
+      {
+        "n": 6,
+        "t": 1796079814.966,
+        "level": "info",
+        "text": "✓ Scripted expert per split 7.2s: train 20/20, val 20/20, test_id 20/20, test_ood 20/20"
+      }
+    ],
+    "created_at": "2026-11-30T23:03:27Z",
+    "started_at": "2026-11-30T23:03:27Z",
+    "finished_at": null
+  },
+  {
+    "type": "log",
+    "n": 7,
+    "t": 1796079814.969,
+    "level": "info",
+    "text": "Done"
+  },
+  {
+    "id": "job_853ed10b",
+    "kind": "task_check",
+    "skill_id": "sk_2a442d96",
+    "status": "done",
+    "progress": 1.0,
+    "stage": "check",
+    "stages": [
+      {
+        "name": "check",
+        "label": "Scripted expert per split",
+        "status": "done",
+        "cli": null,
+        "models": [
+          "MuJoCo@cpu"
+        ],
+        "detail": "train 20/20, val 20/20, test_id 20/20, test_ood 20/20",
+        "progress": 1.0,
+        "ms": 7173
+      }
+    ],
+    "error": null,
+    "result": {
+      "task_hash": "f5a9be3ddaec",
+      "splits": {
+        "train": {
+          "k": 20,
+          "n": 20,
+          "rate": 1.0,
+          "ci": [
+            0.838875,
+            1.0
+          ]
+        },
+        "val": {
+          "k": 20,
+          "n": 20,
+          "rate": 1.0,
+          "ci": [
+            0.838875,
+            1.0
+          ]
+        },
+        "test_id": {
+          "k": 20,
+          "n": 20,
+          "rate": 1.0,
+          "ci": [
+            0.838875,
+            1.0
+          ]
+        },
+        "test_ood": {
+          "k": 20,
+          "n": 20,
+          "rate": 1.0,
+          "ci": [
+            0.838875,
+            1.0
+          ]
+        }
+      },
+      "ok": true,
+      "reason": null,
+      "seconds": 7.17
+    },
+    "cli": "tt tacit task check sk_2a442d96",
+    "argv": [
+      "tt",
+      "tacit",
+      "task",
+      "check",
+      "sk_2a442d96"
+    ],
+    "log_tail": [
+      {
+        "n": 1,
+        "t": 1796079807.793,
+        "level": "info",
+        "text": "▸ Scripted expert per split (MuJoCo@cpu): scripted expert, 20 episodes per split"
+      },
+      {
+        "n": 2,
+        "t": 1796079809.279,
+        "level": "info",
+        "text": "  1/80 episodes"
+      },
+      {
+        "n": 3,
+        "t": 1796079811.305,
+        "level": "info",
+        "text": "  29/80 episodes"
+      },
+      {
+        "n": 4,
+        "t": 1796079813.306,
+        "level": "info",
+        "text": "  60/80 episodes"
+      },
+      {
+        "n": 5,
+        "t": 1796079814.437,
+        "level": "info",
+        "text": "  80/80 episodes"
+      },
+      {
+        "n": 6,
+        "t": 1796079814.966,
+        "level": "info",
+        "text": "✓ Scripted expert per split 7.2s: train 20/20, val 20/20, test_id 20/20, test_ood 20/20"
+      },
+      {
+        "n": 7,
+        "t": 1796079814.969,
+        "level": "info",
+        "text": "Done"
+      }
+    ],
+    "created_at": "2026-11-30T23:03:27Z",
+    "started_at": "2026-11-30T23:03:27Z",
+    "finished_at": "2026-11-30T23:03:34Z"
+  }
+]

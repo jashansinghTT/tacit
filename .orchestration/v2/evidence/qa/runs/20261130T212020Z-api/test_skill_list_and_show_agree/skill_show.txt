@@ -1,0 +1,358 @@
+$ /home/jashan/.local/share/tacit-v2/bin/tt tacit skill show sk_5e74e92b --json
+exit 0
+--- stdout
+{
+  "id": "sk_5e74e92b",
+  "title": "Checking candle jars and bottles at a workbench",
+  "summary": "Verify proper placement of candle jars and bottles on the workbench to ensure safe and organized storage.",
+  "status": "ready",
+  "created_at": "2026-11-30T21:20:22Z",
+  "test": false,
+  "expert": {
+    "id": "x_danaruiz",
+    "name": "Dana Ruiz",
+    "title": ""
+  },
+  "source": {
+    "kind": "upload",
+    "video": "/media/skills/sk_5e74e92b/source.mp4",
+    "fps": 30.0,
+    "duration": 38.0,
+    "width": 1280,
+    "height": 720
+  },
+  "steps": [
+    {
+      "id": "st1",
+      "index": 1,
+      "t_start": 2.9,
+      "t_end": 5.4,
+      "title": "Insert Item into Jar",
+      "instruction": "Insert the item held in the right hand into the candle jar in front of you.",
+      "why": "Place the item inside the jar to secure it.",
+      "why_source": "inferred",
+      "keyframe": "/media/skills/sk_5e74e92b/kf_01.jpg",
+      "objects": [
+        "cup in front of you",
+        "bottle in front of you"
+      ],
+      "hand": "right",
+      "gaze_target": "right hand",
+      "tips": [
+        "Ensure the item is fully inside before moving."
+      ]
+    },
+    {
+      "id": "st2",
+      "index": 2,
+      "t_start": 5.8,
+      "t_end": 11.2,
+      "title": "Pick Up Jar",
+      "instruction": "Pick up the candle jar in front of you with the right hand and hold it up.",
+      "why": "Lift the jar to reposition it safely.",
+      "why_source": "inferred",
+      "keyframe": "/media/skills/sk_5e74e92b/kf_02.jpg",
+      "objects": [
+        "cup in front of you",
+        "bottle in front of you"
+      ],
+      "hand": "right",
+      "gaze_target": "right hand",
+      "tips": [
+        "Grip the jar firmly to avoid dropping."
+      ]
+    },
+    {
+      "id": "st3",
+      "index": 3,
+      "t_start": 11.3,
+      "t_end": 13.9,
+      "title": "Place Jar on Bottle",
+      "instruction": "Place the candle jar down beside the bottle in front of you and straighten it.",
+      "why": "Align the jar next to the bottle for organized storage.",
+      "why_source": "inferred",
+      "keyframe": "/media/skills/sk_5e74e92b/kf_03.jpg",
+      "objects": [
+        "cup in front of you",
+        "bottle in front of you",
+        "cup on your right"
+      ],
+      "hand": "right",
+      "gaze_target": "bottle",
+      "tips": [
+        "Check the jar is level before setting down."
+      ]
+    },
+    {
+      "id": "st4",
+      "index": 4,
+      "t_start": 17.7,
+      "t_end": 24.0,
+      "title": "Pick Up Jar with Both Hands",
+      "instruction": "Pick up the candle jar in front of you with both hands and hold it up.",
+      "why": "Secure the jar for stable handling.",
+      "why_source": "inferred",
+      "keyframe": "/media/skills/sk_5e74e92b/kf_04.jpg",
+      "objects": [
+        "cup in front of you"
+      ],
+      "hand": "both",
+      "gaze_target": "cup",
+      "tips": [
+        "Use both hands to balance the jar."
+      ]
+    },
+    {
+      "id": "st5",
+      "index": 5,
+      "t_start": 24.1,
+      "t_end": 28.8,
+      "title": "Place Jar on Jar",
+      "instruction": "Set the candle jar down beside the other candle jar and straighten it.",
+      "why": "Stack the jars for efficient use of space.",
+      "why_source": "inferred",
+      "keyframe": "/media/skills/sk_5e74e92b/kf_05.jpg",
+      "objects": [
+        "cup in front of you",
+        "bottle on your left"
+      ],
+      "hand": "right",
+      "gaze_target": "cup",
+      "tips": [
+        "Ensure the jars are aligned before placing."
+      ]
+    },
+    {
+      "id": "st6",
+      "index": 6,
+      "t_start": 31.5,
+      "t_end": 36.4,
+      "title": "Handle Left Jar",
+      "instruction": "Handle the candle jar on your left with the left hand.",
+      "why": "Inspect or adjust the jar as needed.",
+      "why_source": "inferred",
+      "keyframe": "/media/skills/sk_5e74e92b/kf_06.jpg",
+      "objects": [
+        "cup on your left",
+        "cup in front of you"
+      ],
+      "hand": "left",
+      "gaze_target": "cup",
+      "tips": [
+        "Hold the jar gently to avoid damage."
+      ]
+    }
+  ],
+  "qa": [
+    {
+      "step_index": 6,
+      "step_id": "st6",
+      "t": 36.4,
+      "question": "Why handle the left jar with the left hand?",
+      "answer": null,
+      "pending": true
+    }
+  ],
+  "verification": {
+    "status": "verified",
+    "score": 0.949,
+    "method": "VGGT multi-view consistency",
+    "details": {
+      "views": 4,
+      "reproj_rel": 0.0053,
+      "depth_stability": 0.9926,
+      "camera_drift": 0.0007,
+      "static_pixels": 47073,
+      "score": 0.949
+    },
+    "checked_at": "2026-11-30T21:21:26Z",
+    "pointcloud": "/api/skills/sk_5e74e92b/pointcloud"
+  },
+  "robot": {
+    "program": [
+      {
+        "op": "pick",
+        "object": "candle jar"
+      },
+      {
+        "op": "place",
+        "target": "bottle"
+      },
+      {
+        "op": "pick",
+        "object": "candle jar"
+      },
+      {
+        "op": "place",
+        "target": "candle jar"
+      }
+    ]
+  },
+  "consent": {
+    "motion_data": true,
+    "video": false,
+    "by": "Dana Ruiz",
+    "at": "2026-11-30T21:20:22Z",
+    "motion": true,
+    "raw_video": false,
+    "signed_by": "Dana Ruiz",
+    "signed_at": "2026-11-30T21:20:22Z",
+    "gaze": true,
+    "voice_text": true
+  },
+  "updated_at": "2026-11-30T21:22:29Z",
+  "title_locked": true,
+  "thumb": "/media/skills/sk_5e74e92b/thumb.jpg",
+  "object_names": {
+    "cup in front of you": "candle jar",
+    "bottle in front of you": "bottle",
+    "cup on your left": "candle jar"
+  },
+  "checks": [
+    "Check each candle jar for visible cracks or chips; a clean jar passes.",
+    "Check the jar lid is secure and not loose; a tight lid passes.",
+    "Check the bottle label is legible and correctly positioned; a clear label passes.",
+    "Check the jar is properly aligned when placed on the bottle; straight alignment passes.",
+    "Check the jar is stable when placed on another jar; no wobble passes.",
+    "Check the left jar is handled gently to avoid damage; smooth handling passes."
+  ],
+  "sop_markdown": "# Checking Candle Jars and Bottles\n\nVerify proper placement of candle jars and bottles on the workbench to ensure safe and organized storage.\n\n## Before you start\n- Gather all candle jars and bottles to be inspected.\n- Ensure the workbench is clean and free of debris.\n- Have a light source handy for close inspection.\n\n## 1. **Insert Item into Jar**  \nInsert the item held in the right hand into the candle jar in front of you.  \n**Why:** Place the item inside the jar to secure it.  \n\n## 2. **Pick Up Jar**  \nPick up the candle jar in front of you with the right hand and hold it up.  \n**Why:** Lift the jar to reposition it safely.  \n\n## 3. **Place Jar on Bottle**  \nPlace the candle jar down beside the bottle in front of you and straighten it.  \n**Why:** Align the jar next to the bottle for organized storage.  \n\n## 4. **Pick Up Jar with Both Hands**  \nPick up the candle jar in front of you with both hands and hold it up.  \n**Why:** Secure the jar for stable handling.  \n\n## 5. **Place Jar on Jar**  \nSet the candle jar down beside the other candle jar and straighten it.  \n**Why:** Stack the jars for efficient use of space.  \n\n## 6. **Handle Left Jar**  \nHandle the candle jar on your left with the left hand.  \n**Why:** Inspect or adjust the jar as needed.  \n\n## Check your work\n- **Cracks or chips:** Look for visible cracks or chips; a clean jar passes.  \n- **Jar lid:** Ensure the lid is secure and not loose; a tight lid passes.  \n- **Bottle label:** Verify the label is legible and correctly positioned; a clear label passes.  \n- **Jar alignment:** Confirm the jar is properly aligned when placed on the bottle; straight alignment passes.  \n- **Jar stability:** Check the jar is stable when placed on another jar; no wobble passes.  \n- **Handling:** Handle the left jar gently to avoid damage; smooth handling passes.",
+  "quiz": [
+    {
+      "q": "Why does the expert insert the item into the candle jar?",
+      "choices": [
+        "To test the jar's capacity",
+        "To secure the item inside",
+        "To decorate the jar"
+      ],
+      "answer": 1,
+      "explain": "Inserting the item secures it inside the jar."
+    },
+    {
+      "q": "Why does the expert pick up the candle jar with both hands?",
+      "choices": [
+        "To balance the jar for safe handling",
+        "To make a noise",
+        "To show off strength"
+      ],
+      "answer": 0,
+      "explain": "Using both hands balances the jar and prevents dropping."
+    },
+    {
+      "q": "Why does the expert straighten the jar when placing it on the bottle?",
+      "choices": [
+        "To make it look pretty",
+        "To test the bottle's height",
+        "To keep the jar level and stable"
+      ],
+      "answer": 2,
+      "explain": "Straightening the jar ensures it stays level and stable on the bottle."
+    }
+  ],
+  "safety": [
+    "Avoid dropping jars by using both hands when lifting.",
+    "Check jars for cracks before use to prevent breakage.",
+    "Ensure jars are level to prevent wobble and spills."
+  ],
+  "motion_thumb": "/media/skills/sk_5e74e92b/motion.jpg",
+  "narration": {
+    "intro": {
+      "audio": "/media/tts/684f2216a41c7698e58a.wav",
+      "duration": 9.22,
+      "text": "Checking candle jars and bottles at a workbench. Verify proper placement of candle jars and bottles on the workbench to ensure safe and organized storage."
+    },
+    "st1": {
+      "audio": "/media/tts/a1771c7672852bc87fc2.wav",
+      "duration": 6.85,
+      "text": "Step 1. Insert Item into Jar. Insert the item held in the right hand into the candle jar in front of you."
+    },
+    "st2": {
+      "audio": "/media/tts/70d16610671a7e97171b.wav",
+      "duration": 6.11,
+      "text": "Step 2. Pick Up Jar. Pick up the candle jar in front of you with the right hand and hold it up."
+    },
+    "st3": {
+      "audio": "/media/tts/caff9696415e3b83fbfd.wav",
+      "duration": 7.27,
+      "text": "Step 3. Place Jar on Bottle. Place the candle jar down beside the bottle in front of you and straighten it."
+    },
+    "st4": {
+      "audio": "/media/tts/591543b78c64fc52e08d.wav",
+      "duration": 6.99,
+      "text": "Step 4. Pick Up Jar with Both Hands. Pick up the candle jar in front of you with both hands and hold it up."
+    },
+    "st5": {
+      "audio": "/media/tts/72c9ca58764a0b9e4bbd.wav",
+      "duration": 8.01,
+      "text": "Step 5. Place Jar on Jar. Set the candle jar down beside the other candle jar and straighten it."
+    },
+    "st6": {
+      "audio": "/media/tts/083e585dfe9753e6f432.wav",
+      "duration": 5.41,
+      "text": "Step 6. Handle Left Jar. Handle the candle jar on your left with the left hand."
+    }
+  },
+  "models_used": [
+    {
+      "model": "Gaze-LLE",
+      "chip": 0,
+      "backend": "tt",
+      "calls": 380,
+      "p50_ms": 33.6
+    },
+    {
+      "model": "HaMeR",
+      "chip": 0,
+      "backend": "tt",
+      "calls": 643,
+      "p50_ms": 60.4
+    },
+    {
+      "model": "RF-DETR",
+      "chip": 0,
+      "backend": "tt",
+      "calls": 380,
+      "p50_ms": 39.8
+    },
+    {
+      "model": "VGGT-1B",
+      "chip": 0,
+      "backend": "tt",
+      "calls": 1,
+      "p50_ms": 3446.4
+    },
+    {
+      "model": "S2 Pro",
+      "chip": 1,
+      "backend": "tt",
+      "calls": 2,
+      "p50_ms": 24495.3
+    },
+    {
+      "model": "gpt-oss-20b",
+      "chip": 2,
+      "backend": "tt",
+      "calls": 2,
+      "p50_ms": 11516.6
+    },
+    {
+      "model": "MediaPipe",
+      "chip": null,
+      "backend": "cpu",
+      "calls": 380,
+      "p50_ms": 26.4
+    },
+    {
+      "model": "S2 Pro",
+      "chip": null,
+      "backend": "cache",
+      "calls": 1,
+      "p50_ms": 0.0
+    }
+  ],
+  "listing_id": null,
+  "job_id": null
+}
+
+--- stderr
+

@@ -1,0 +1,90 @@
+{
+  "id": "ev_d6dfccd5",
+  "skill_id": "sk_5e74e92b",
+  "status": "done",
+  "created_at": "2026-11-30T21:25:40.788Z",
+  "target": "tr_a1e25c59",
+  "baseline": "scripted",
+  "splits_requested": [
+    "test_ood"
+  ],
+  "episodes": 20,
+  "updated_at": "2026-11-30T21:25:49.551Z",
+  "job_id": "job_212d11d9",
+  "started_at": "2026-11-30T21:25:40.795Z",
+  "task_hash": "f5a9be3ddaec",
+  "splits": [
+    {
+      "name": "test_ood",
+      "k": 7,
+      "n": 20,
+      "rate": 0.35,
+      "ci": [
+        0.181192,
+        0.567146
+      ],
+      "baseline": {
+        "k": 20,
+        "n": 20,
+        "rate": 1.0,
+        "ci": [
+          0.838875,
+          1.0
+        ]
+      },
+      "paired": {
+        "diff": -0.65,
+        "ci": [
+          -0.818808,
+          -0.379605
+        ],
+        "mcnemar_p": 0.000244,
+        "table": {
+          "a": 7,
+          "b": 0,
+          "c": 13,
+          "d": 0
+        }
+      },
+      "failures": {
+        "timeout_pick": 13
+      },
+      "top_reasons": [
+        [
+          "timed out during pick candle jar",
+          13
+        ]
+      ],
+      "failed_seeds": [
+        4000001,
+        4000003,
+        4000004,
+        4000005,
+        4000007,
+        4000008,
+        4000010,
+        4000011,
+        4000013,
+        4000014,
+        4000015,
+        4000016,
+        4000018
+      ],
+      "time_to_success_s": [
+        18.47,
+        20.23,
+        21.5,
+        22.23,
+        24.63,
+        25.8,
+        28.87
+      ],
+      "tasks_completed": 0.4
+    }
+  ],
+  "seconds": 8.74,
+  "workers": 6,
+  "episodes_url": "/api/v2/robot/artifacts/ev_d6dfccd5/download?file=episodes.csv",
+  "failure_media": [],
+  "finished_at": "2026-11-30T21:25:49.551Z"
+}

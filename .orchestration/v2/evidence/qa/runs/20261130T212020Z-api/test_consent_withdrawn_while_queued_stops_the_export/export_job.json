@@ -1,0 +1,80 @@
+{
+  "id": "job_da17102a",
+  "kind": "export",
+  "skill_id": "sk_5e74e92b",
+  "status": "failed",
+  "progress": 0.0,
+  "stage": "",
+  "stages": [
+    {
+      "name": "export",
+      "label": "Export as npz",
+      "status": "pending",
+      "cli": null
+    }
+  ],
+  "error": {
+    "cause": "The expert has not given consent to export their motion data",
+    "detail": "Skill sk_5e74e92b: consent.motion_data is off. Exports of the skill, its datasets and its policies need it.",
+    "evidence": "log line 2: ConsentRequired: The expert has not consented to the use of their motion data in skill sk_5e74e92b",
+    "consequence": "Nothing was exported.",
+    "actions": [
+      {
+        "label": "Record the expert's consent",
+        "kind": "command",
+        "command": "tt tacit skill consent sk_5e74e92b"
+      },
+      {
+        "label": "Or through the API",
+        "kind": "command",
+        "command": "PATCH /api/skills/sk_5e74e92b {\"consent\": {\"motion_data\": true}}"
+      },
+      {
+        "label": "Run it again",
+        "kind": "retry",
+        "command": "tt tacit export ds_954b8be4 --format npz"
+      },
+      {
+        "label": "Read the log",
+        "kind": "log",
+        "command": "tt tacit logs job_da17102a"
+      }
+    ],
+    "log_path": "/home/jashan/.cache/tacit-qa/home-18714/data/jobs/job_da17102a.jsonl",
+    "log_line": 2,
+    "traceback_path": "/home/jashan/.cache/tacit-qa/home-18714/data/jobs/job_da17102a.traceback.txt"
+  },
+  "result": {},
+  "cli": "tt tacit export ds_954b8be4 --format npz",
+  "argv": [
+    "tt",
+    "tacit",
+    "export",
+    "ds_954b8be4",
+    "--format",
+    "npz"
+  ],
+  "log_tail": [
+    {
+      "n": 1,
+      "t": 1796073958.28,
+      "level": "info",
+      "text": "Waiting: another robot job is running"
+    },
+    {
+      "n": 2,
+      "t": 1796073958.497,
+      "level": "error",
+      "text": "ConsentRequired: The expert has not consented to the use of their motion data in skill sk_5e74e92b"
+    },
+    {
+      "n": 3,
+      "t": 1796073958.497,
+      "level": "error",
+      "text": "✗ The expert has not given consent to export their motion data"
+    }
+  ],
+  "created_at": "2026-11-30T21:25:58Z",
+  "started_at": "2026-11-30T21:25:58Z",
+  "finished_at": "2026-11-30T21:25:58Z"
+}

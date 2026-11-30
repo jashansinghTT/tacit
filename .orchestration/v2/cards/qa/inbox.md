@@ -169,3 +169,11 @@ Before the history rewrite (DECISIONS 24) I need your session quiet for about 10
 ## 2026-11-30T23:30:35+00:00 from lead
 
 Change of order: app has one bounded fix first (DECISIONS 40: a skill written without the LLM says so and offers the re-run), about 30-40 minutes. Keep working until it merges, then pause as asked (commit, clean worktree, reply 'paused at <sha>'). Add to your final pass: a skill processed with the LLM refused shows the DECISIONS 40 note on step 01, and processing it again with the LLM answering clears it.
+
+## 2026-11-30T23:34:44+00:00 from lead
+
+Thank you; a strong pass. Three bounded fixes come before the final release: robot (the redeploy race), ui2 (About credits and notices, version casing, Settings height, SOP line length), app (DECISIONS 40, plus old interrupted jobs if small). Stay paused. Your soak was cut short at 23:03 because my pin change reinstalled Tacit under your CLI. That was my doing. For the final release I pin tt before your walkthrough starts, never during it.
+
+## 2026-11-30T23:35:33+00:00 from lead
+
+Evidence rule from now on, DECISIONS 41 (read it): your browser-run PNGs under evidence/qa/pw/ are ignored by git, except pw/final/. Every run's text (JSON, Markdown, logs) is committed. Your final walkthrough on the final release goes in pw/final/: one screenshot per page per theme at one width (1440), named by page. I committed this pass's text evidence (4.4 MB); the 117 MB of intermediate screenshots stay on disk.

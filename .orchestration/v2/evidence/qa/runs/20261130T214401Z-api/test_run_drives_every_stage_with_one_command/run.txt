@@ -1,0 +1,182 @@
+$ /home/jashan/.local/share/tacit-v2/bin/tt tacit run sk_1ed1facd --preset realistic --json
+exit -15
+--- stdout
+
+--- stderr
+Run job_f61b652b: tt tacit run sk_1ed1facd --preset realistic
+▸ Check the task
+  job job_dd88e1b2: tt tacit task check sk_1ed1facd
+  ▸ Scripted expert per split (MuJoCo@cpu): scripted expert, 20 episodes per split
+    1/80 episodes
+    53/80 episodes
+    80/80 episodes
+  ✓ Scripted expert per split 4.9s: train 20/20, val 20/20, test_id 20/20, test_ood 19/20
+  Done
+✓ Check the task 5.0s: job_dd88e1b2
+▸ Build a dataset
+  job job_d79f30a6: tt tacit dataset build sk_1ed1facd --preset realistic
+  ▸ Generate demonstrations (MuJoCo@cpu): 1000 episodes on 6 workers
+    1/1000 episodes, 1 kept
+    80/1000 episodes, 76 kept
+    156/1000 episodes, 146 kept
+    221/1000 episodes, 200 kept
+    295/1000 episodes, 258 kept
+    374/1000 episodes, 331 kept
+    457/1000 episodes, 406 kept
+    532/1000 episodes, 471 kept
+    602/1000 episodes, 533 kept
+    669/1000 episodes, 591 kept
+    733/1000 episodes, 647 kept
+    802/1000 episodes, 710 kept
+    866/1000 episodes, 765 kept
+    928/1000 episodes, 818 kept
+    992/1000 episodes, 872 kept
+    1000/1000 episodes, 880 kept
+  ✓ Generate demonstrations 39.6s: 880/1000 kept
+  ▸ Validate the LeRobot dataset: LeRobot v3.0 layout
+  ✓ Validate the LeRobot dataset 0.0s: valid
+  Done
+✓ Build a dataset 39.7s: job_d79f30a6
+▸ Train a policy
+  job job_ce5c31c8: tt tacit train ds_2ea395f4
+  ▸ Train the policy (PyTorch@cpu, MuJoCo@cpu): 20000 steps x 3 seeds
+    seed 1 100/20000 loss 0.2016
+    seed 0 200/20000 loss 0.0553  seed 1 200/20000 loss 0.0562  seed 2 300/20000 loss 0.0447
+    seed 0 400/20000 loss 0.0430  seed 1 400/20000 loss 0.0432  seed 2 500/20000 loss 0.0405
+    seed 0 600/20000 loss 0.0406  seed 1 600/20000 loss 0.0402  seed 2 700/20000 loss 0.0392
+    seed 0 800/20000 loss 0.0396  seed 1 800/20000 loss 0.0391  seed 2 900/20000 loss 0.0387
+    seed 0 1000/20000 loss 0.0375  seed 1 1000/20000 loss 0.0378  seed 2 1100/20000 loss 0.0373
+    seed 0 1200/20000 loss 0.0366  seed 1 1200/20000 loss 0.0362  seed 2 1300/20000 loss 0.0366
+    seed 0 1500/20000 loss 0.0359  seed 1 1400/20000 loss 0.0356  seed 2 1400/20000 loss 0.0358
+    seed 0 1700/20000 loss 0.0356  seed 1 1600/20000 loss 0.0369  seed 2 1600/20000 loss 0.0356
+    seed 0 1900/20000 loss 0.0349  seed 1 1800/20000 loss 0.0349  seed 2 1800/20000 loss 0.0348
+    seed 0 2100/20000 loss 0.0352  seed 1 2000/20000 loss 0.0352  seed 2 2000/20000 loss 0.0345
+    seed 0 2300/20000 loss 0.0348  seed 1 2200/20000 loss 0.0346  seed 2 2200/20000 loss 0.0347
+    seed 0 2500/20000 loss 0.0346  seed 1 2400/20000 loss 0.0341  seed 2 2400/20000 loss 0.0334
+    seed 0 2700/20000 loss 0.0336  seed 1 2600/20000 loss 0.0345  seed 2 2600/20000 loss 0.0342
+    seed 0 2900/20000 loss 0.0342  seed 1 2800/20000 loss 0.0342  seed 2 2800/20000 loss 0.0344
+    seed 0 3100/20000 loss 0.0333  seed 1 3000/20000 loss 0.0338  seed 2 3000/20000 loss 0.0334
+    seed 0 3300/20000 loss 0.0335  seed 1 3200/20000 loss 0.0345  seed 2 3200/20000 loss 0.0341
+    seed 0 3500/20000 loss 0.0338  seed 1 3400/20000 loss 0.0340  seed 2 3400/20000 loss 0.0333
+    seed 0 3700/20000 loss 0.0328  seed 1 3600/20000 loss 0.0333  seed 2 3600/20000 loss 0.0333
+    seed 0 3800/20000 loss 0.0328  seed 1 3700/20000 loss 0.0333  seed 2 3700/20000 loss 0.0329
+    seed 0 3900/20000 loss 0.0335  seed 1 3800/20000 loss 0.0324  seed 2 3800/20000 loss 0.0328
+    seed 0 4000/20000 loss 0.0333  seed 1 3900/20000 loss 0.0334  seed 2 3900/20000 loss 0.0334
+    seed 0 4100/20000 loss 0.0331  seed 1 4000/20000 loss 0.0335  seed 2 4000/20000 loss 0.0330
+    seed 0 4200/20000 loss 0.0330  seed 1 4100/20000 loss 0.0335  seed 2 4100/20000 loss 0.0327
+    seed 0 4300/20000 loss 0.0332  seed 1 4300/20000 loss 0.0331  seed 2 4200/20000 loss 0.0330
+    seed 0 4500/20000 loss 0.0328  seed 1 4400/20000 loss 0.0329  seed 2 4400/20000 loss 0.0327
+    seed 0 4500/20000 loss 0.0328  seed 1 4500/20000 loss 0.0325  seed 2 4600/20000 loss 0.0329
+    seed 0 4600/20000 loss 0.0323  seed 1 4600/20000 loss 0.0322  seed 2 4700/20000 loss 0.0330
+    seed 0 4700/20000 loss 0.0324  seed 1 4800/20000 loss 0.0329  seed 2 4700/20000 loss 0.0330
+    seed 0 4800/20000 loss 0.0318  seed 1 4900/20000 loss 0.0326  seed 2 4800/20000 loss 0.0324
+  seed 1 step 5000: validation loss 0.0390, simulated validation 50/50 = 100% (95% CI 92.9-100.0)
+    seed 0 4900/20000 loss 0.0318  seed 1 5000/20000 loss 0.0326  seed 2 4900/20000 loss 0.0326
+  seed 0 step 5000: validation loss 0.0390, simulated validation 50/50 = 100% (95% CI 92.9-100.0)
+  seed 2 step 5000: validation loss 0.0389, simulated validation 49/50 = 98% (95% CI 89.5-99.6)
+    seed 0 5100/20000 loss 0.0329  seed 1 5200/20000 loss 0.0320  seed 2 5100/20000 loss 0.0318
+    seed 0 5300/20000 loss 0.0321  seed 1 5400/20000 loss 0.0322  seed 2 5300/20000 loss 0.0315
+    seed 0 5500/20000 loss 0.0323  seed 1 5600/20000 loss 0.0320  seed 2 5500/20000 loss 0.0322
+    seed 0 5700/20000 loss 0.0319  seed 1 5800/20000 loss 0.0319  seed 2 5700/20000 loss 0.0319
+    seed 0 5900/20000 loss 0.0318  seed 1 6000/20000 loss 0.0319  seed 2 5900/20000 loss 0.0320
+    seed 0 6100/20000 loss 0.0314  seed 1 6100/20000 loss 0.0318  seed 2 6100/20000 loss 0.0319
+    seed 0 6200/20000 loss 0.0316  seed 1 6300/20000 loss 0.0309  seed 2 6200/20000 loss 0.0314
+    seed 0 6400/20000 loss 0.0324  seed 1 6500/20000 loss 0.0320  seed 2 6400/20000 loss 0.0317
+    seed 0 6600/20000 loss 0.0318  seed 1 6700/20000 loss 0.0313  seed 2 6600/20000 loss 0.0315
+    seed 0 6800/20000 loss 0.0308  seed 1 6800/20000 loss 0.0313  seed 2 6800/20000 loss 0.0315
+    seed 0 6900/20000 loss 0.0312  seed 1 7000/20000 loss 0.0317  seed 2 6900/20000 loss 0.0321
+    seed 0 7100/20000 loss 0.0313  seed 1 7200/20000 loss 0.0305  seed 2 7100/20000 loss 0.0310
+    seed 0 7300/20000 loss 0.0311  seed 1 7400/20000 loss 0.0313  seed 2 7300/20000 loss 0.0310
+    seed 0 7500/20000 loss 0.0312  seed 1 7500/20000 loss 0.0316  seed 2 7400/20000 loss 0.0308
+    seed 0 7600/20000 loss 0.0304  seed 1 7700/20000 loss 0.0314  seed 2 7600/20000 loss 0.0309
+    seed 0 7800/20000 loss 0.0310  seed 1 7800/20000 loss 0.0314  seed 2 7800/20000 loss 0.0311
+    seed 0 7900/20000 loss 0.0311  seed 1 8000/20000 loss 0.0302  seed 2 7900/20000 loss 0.0305
+    seed 0 8100/20000 loss 0.0305  seed 1 8100/20000 loss 0.0309  seed 2 8000/20000 loss 0.0305
+    seed 0 8200/20000 loss 0.0305  seed 1 8200/20000 loss 0.0308  seed 2 8100/20000 loss 0.0308
+    seed 0 8300/20000 loss 0.0306  seed 1 8300/20000 loss 0.0307  seed 2 8200/20000 loss 0.0308
+    seed 0 8400/20000 loss 0.0304  seed 1 8500/20000 loss 0.0308  seed 2 8400/20000 loss 0.0302
+    seed 0 8600/20000 loss 0.0304  seed 1 8600/20000 loss 0.0305  seed 2 8600/20000 loss 0.0302
+    seed 0 8800/20000 loss 0.0300  seed 1 8800/20000 loss 0.0302  seed 2 8800/20000 loss 0.0300
+    seed 0 9000/20000 loss 0.0303  seed 1 9000/20000 loss 0.0298  seed 2 9000/20000 loss 0.0304
+    seed 0 9100/20000 loss 0.0308  seed 1 9300/20000 loss 0.0301  seed 2 9200/20000 loss 0.0298
+    seed 0 9300/20000 loss 0.0298  seed 1 9400/20000 loss 0.0301  seed 2 9400/20000 loss 0.0302
+    seed 0 9400/20000 loss 0.0301  seed 1 9600/20000 loss 0.0299  seed 2 9500/20000 loss 0.0295
+    seed 0 9600/20000 loss 0.0299  seed 1 9800/20000 loss 0.0298  seed 2 9700/20000 loss 0.0295
+    seed 0 9900/20000 loss 0.0299  seed 1 9900/20000 loss 0.0294  seed 2 9900/20000 loss 0.0291
+  seed 1 step 10000: validation loss 0.0396, simulated validation 50/50 = 100% (95% CI 92.9-100.0)
+    seed 0 9900/20000 loss 0.0299  seed 1 10000/20000 loss 0.0299  seed 2 9900/20000 loss 0.0291
+  seed 2 step 10000: validation loss 0.0392, simulated validation 50/50 = 100% (95% CI 92.9-100.0)
+  seed 0 step 10000: validation loss 0.0394, simulated validation 49/50 = 98% (95% CI 89.5-99.6)
+    seed 0 10000/20000 loss 0.0297  seed 1 10200/20000 loss 0.0295  seed 2 10100/20000 loss 0.0300
+    seed 0 10200/20000 loss 0.0295  seed 1 10400/20000 loss 0.0292  seed 2 10300/20000 loss 0.0292
+    seed 0 10400/20000 loss 0.0294  seed 1 10500/20000 loss 0.0294  seed 2 10500/20000 loss 0.0292
+    seed 0 10500/20000 loss 0.0294  seed 1 10700/20000 loss 0.0296  seed 2 10600/20000 loss 0.0291
+    seed 0 10700/20000 loss 0.0298  seed 1 10800/20000 loss 0.0293  seed 2 10800/20000 loss 0.0290
+    seed 0 10800/20000 loss 0.0286  seed 1 10900/20000 loss 0.0295  seed 2 11000/20000 loss 0.0293
+    seed 0 11000/20000 loss 0.0292  seed 1 11100/20000 loss 0.0290  seed 2 11100/20000 loss 0.0289
+    seed 0 11100/20000 loss 0.0289  seed 1 11200/20000 loss 0.0290  seed 2 11300/20000 loss 0.0284
+    seed 0 11300/20000 loss 0.0292  seed 1 11400/20000 loss 0.0291  seed 2 11400/20000 loss 0.0290
+    seed 0 11400/20000 loss 0.0285  seed 1 11500/20000 loss 0.0289  seed 2 11600/20000 loss 0.0282
+    seed 0 11600/20000 loss 0.0284  seed 1 11700/20000 loss 0.0288  seed 2 11700/20000 loss 0.0282
+    seed 0 11700/20000 loss 0.0292  seed 1 11800/20000 loss 0.0285  seed 2 11900/20000 loss 0.0284
+    seed 0 11800/20000 loss 0.0288  seed 1 12000/20000 loss 0.0283  seed 2 12000/20000 loss 0.0285
+    seed 0 12000/20000 loss 0.0288  seed 1 12100/20000 loss 0.0289  seed 2 12200/20000 loss 0.0282
+    seed 0 12100/20000 loss 0.0284  seed 1 12300/20000 loss 0.0283  seed 2 12300/20000 loss 0.0279
+    seed 0 12300/20000 loss 0.0283  seed 1 12300/20000 loss 0.0283  seed 2 12400/20000 loss 0.0282
+    seed 0 12300/20000 loss 0.0283  seed 1 12500/20000 loss 0.0283  seed 2 12400/20000 loss 0.0282
+    seed 0 12400/20000 loss 0.0283  seed 1 12500/20000 loss 0.0283  seed 2 12500/20000 loss 0.0281
+    seed 0 12400/20000 loss 0.0283  seed 1 12600/20000 loss 0.0284  seed 2 12600/20000 loss 0.0286
+    seed 0 12500/20000 loss 0.0284  seed 1 12600/20000 loss 0.0284  seed 2 12600/20000 loss 0.0286
+    seed 0 12600/20000 loss 0.0282  seed 1 12600/20000 loss 0.0284  seed 2 12600/20000 loss 0.0286
+    seed 0 12700/20000 loss 0.0281  seed 1 12600/20000 loss 0.0284  seed 2 12600/20000 loss 0.0286
+    seed 0 12700/20000 loss 0.0281  seed 1 12700/20000 loss 0.0286  seed 2 12700/20000 loss 0.0276
+    seed 0 12700/20000 loss 0.0281  seed 1 12800/20000 loss 0.0284  seed 2 12700/20000 loss 0.0276
+    seed 0 12800/20000 loss 0.0277  seed 1 12800/20000 loss 0.0284  seed 2 12800/20000 loss 0.0280
+    seed 0 12800/20000 loss 0.0277  seed 1 13000/20000 loss 0.0279  seed 2 12900/20000 loss 0.0275
+    seed 0 12900/20000 loss 0.0282  seed 1 13100/20000 loss 0.0277  seed 2 13000/20000 loss 0.0280
+    seed 0 13100/20000 loss 0.0281  seed 1 13100/20000 loss 0.0277  seed 2 13100/20000 loss 0.0284
+    seed 0 13200/20000 loss 0.0279  seed 1 13300/20000 loss 0.0270  seed 2 13300/20000 loss 0.0282
+    seed 0 13300/20000 loss 0.0280  seed 1 13500/20000 loss 0.0277  seed 2 13400/20000 loss 0.0275
+    seed 0 13600/20000 loss 0.0282  seed 1 13600/20000 loss 0.0280  seed 2 13600/20000 loss 0.0277
+    seed 0 13700/20000 loss 0.0281  seed 1 13700/20000 loss 0.0279  seed 2 13800/20000 loss 0.0275
+    seed 0 13800/20000 loss 0.0275  seed 1 13800/20000 loss 0.0279  seed 2 13900/20000 loss 0.0274
+    seed 0 13900/20000 loss 0.0276  seed 1 14000/20000 loss 0.0273  seed 2 14000/20000 loss 0.0270
+    seed 0 14100/20000 loss 0.0273  seed 1 14100/20000 loss 0.0276  seed 2 14200/20000 loss 0.0277
+    seed 0 14300/20000 loss 0.0272  seed 1 14200/20000 loss 0.0272  seed 2 14300/20000 loss 0.0273
+    seed 0 14400/20000 loss 0.0276  seed 1 14400/20000 loss 0.0278  seed 2 14400/20000 loss 0.0272
+    seed 0 14500/20000 loss 0.0274  seed 1 14500/20000 loss 0.0268  seed 2 14600/20000 loss 0.0269
+    seed 0 14700/20000 loss 0.0273  seed 1 14600/20000 loss 0.0276  seed 2 14700/20000 loss 0.0270
+    seed 0 14800/20000 loss 0.0270  seed 1 14800/20000 loss 0.0272  seed 2 14800/20000 loss 0.0274
+  seed 2 step 15000: validation loss 0.0409, simulated validation 50/50 = 100% (95% CI 92.9-100.0)
+    seed 0 14900/20000 loss 0.0272  seed 1 14900/20000 loss 0.0273  seed 2 15000/20000 loss 0.0267
+  seed 0 step 15000: validation loss 0.0410, simulated validation 48/50 = 96% (95% CI 86.5-98.9)
+  seed 1 step 15000: validation loss 0.0416, simulated validation 50/50 = 100% (95% CI 92.9-100.0)
+    seed 0 15100/20000 loss 0.0269  seed 1 15100/20000 loss 0.0268  seed 2 15200/20000 loss 0.0268
+    seed 0 15300/20000 loss 0.0266  seed 1 15300/20000 loss 0.0270  seed 2 15300/20000 loss 0.0271
+    seed 0 15500/20000 loss 0.0269  seed 1 15400/20000 loss 0.0269  seed 2 15500/20000 loss 0.0272
+    seed 0 15600/20000 loss 0.0269  seed 1 15600/20000 loss 0.0268  seed 2 15700/20000 loss 0.0265
+    seed 0 15800/20000 loss 0.0268  seed 1 15800/20000 loss 0.0266  seed 2 15800/20000 loss 0.0267
+    seed 0 16000/20000 loss 0.0269  seed 1 15900/20000 loss 0.0270  seed 2 16000/20000 loss 0.0264
+    seed 0 16200/20000 loss 0.0262  seed 1 16100/20000 loss 0.0268  seed 2 16100/20000 loss 0.0263
+    seed 0 16400/20000 loss 0.0264  seed 1 16300/20000 loss 0.0269  seed 2 16300/20000 loss 0.0261
+    seed 0 16400/20000 loss 0.0264  seed 1 16400/20000 loss 0.0265  seed 2 16500/20000 loss 0.0264
+    seed 0 16500/20000 loss 0.0267  seed 1 16600/20000 loss 0.0267  seed 2 16500/20000 loss 0.0264
+    seed 0 16700/20000 loss 0.0265  seed 1 16600/20000 loss 0.0267  seed 2 16600/20000 loss 0.0265
+    seed 0 16800/20000 loss 0.0261  seed 1 16700/20000 loss 0.0265  seed 2 16700/20000 loss 0.0265
+    seed 0 16800/20000 loss 0.0261  seed 1 16800/20000 loss 0.0261  seed 2 16900/20000 loss 0.0263
+    seed 0 16900/20000 loss 0.0265  seed 1 16900/20000 loss 0.0264  seed 2 17000/20000 loss 0.0263
+    seed 0 17000/20000 loss 0.0263  seed 1 16900/20000 loss 0.0264  seed 2 17000/20000 loss 0.0263
+    seed 0 17100/20000 loss 0.0258  seed 1 17000/20000 loss 0.0261  seed 2 17100/20000 loss 0.0257
+    seed 0 17100/20000 loss 0.0258  seed 1 17200/20000 loss 0.0266  seed 2 17200/20000 loss 0.0259
+    seed 0 17300/20000 loss 0.0262  seed 1 17200/20000 loss 0.0266  seed 2 17300/20000 loss 0.0267
+    seed 0 17400/20000 loss 0.0262  seed 1 17300/20000 loss 0.0267  seed 2 17400/20000 loss 0.0260
+    seed 0 17500/20000 loss 0.0262  seed 1 17400/20000 loss 0.0260  seed 2 17500/20000 loss 0.0263
+    seed 0 17600/20000 loss 0.0261  seed 1 17500/20000 loss 0.0259  seed 2 17600/20000 loss 0.0258
+    seed 0 17600/20000 loss 0.0261  seed 1 17600/20000 loss 0.0260  seed 2 17700/20000 loss 0.0261
+    seed 0 17800/20000 loss 0.0260  seed 1 17700/20000 loss 0.0268  seed 2 17800/20000 loss 0.0261
+    seed 0 18000/20000 loss 0.0266  seed 1 17900/20000 loss 0.0262  seed 2 18000/20000 loss 0.0260
+    seed 0 18200/20000 loss 0.0261  seed 1 18100/20000 loss 0.0257  seed 2 18200/20000 loss 0.0260
+    seed 0 18400/20000 loss 0.0258  seed 1 18300/20000 loss 0.0265  seed 2 18400/20000 loss 0.0258
+    seed 0 18600/20000 loss 0.0258  seed 1 18500/20000 loss 0.0262  seed 2 18600/20000 loss 0.0256
+    seed 0 18800/20000 loss 0.0257  seed 1 18700/20000 loss 0.0261  seed 2 18800/20000 loss 0.0257
+

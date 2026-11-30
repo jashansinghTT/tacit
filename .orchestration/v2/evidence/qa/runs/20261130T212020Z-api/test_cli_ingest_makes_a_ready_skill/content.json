@@ -1,0 +1,19 @@
+{
+  "titles": [
+    "insert item into jar",
+    "pick up jar",
+    "place jar on bottle",
+    "pick up jar with both hands",
+    "place jar on jar",
+    "handle left jar"
+  ],
+  "whys": [
+    "place the item inside the jar to secure it.",
+    "lift the jar to reposition it safely.",
+    "align the jar next to the bottle for organized storage.",
+    "secure the jar for stable handling.",
+    "stack the jars for efficient use of space.",
+    "inspect or adjust the jar as needed."
+  ],
+  "summary": "Verify proper placement of candle jars and bottles on the workbench to ensure safe and organized storage."
+}

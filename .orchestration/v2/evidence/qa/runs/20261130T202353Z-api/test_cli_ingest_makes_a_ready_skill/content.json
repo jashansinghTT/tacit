@@ -1,0 +1,19 @@
+{
+  "titles": [
+    "insert cup_front into cup_front",
+    "pick cup_front",
+    "place cup_front on bottle_front",
+    "pick cup_front with both hands",
+    "place cup_front on cup_front",
+    "handle cup_left"
+  ],
+  "whys": [
+    "prevent cup from tipping during transfer.",
+    "maintain visibility of cup during placement.",
+    "align cup with bottle for stable arrangement.",
+    "provide better control for heavy or awkward cup.",
+    "secure cup in place for inspection.",
+    "inspect or adjust cup_left as needed."
+  ],
+  "summary": "Verify and arrange candle jars and bottles on the bench, ensuring they are correctly positioned and stable."
+}

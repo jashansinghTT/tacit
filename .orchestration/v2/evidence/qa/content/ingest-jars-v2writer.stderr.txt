@@ -27,3 +27,13 @@ Processing sk_44d07d71
 ▸ 3D twin: body, hands, gaze and parts in the rebuilt scene
 ✓ 3D twin 0.2s: 380 frames, 60000 points
 ▸ Narration (S2 Pro@1)
+  1 / 7 lines
+  2 / 7 lines
+  3 / 7 lines
+✓ Narration 236.1s: 3 of 7 lines now, the rest in the background
+▸ Ready
+✓ Ready 0.0s: 6 steps, verification verified
+Done
+Skill sk_44d07d71 is ready: http://127.0.0.1:18714/skills/sk_44d07d71
+   “Check candle jars” · 6 steps · 3D check verified · 0.95
+Next: tt tacit task init sk_44d07d71

@@ -1,0 +1,70 @@
+$ /home/jashan/.local/share/tacit-v2/bin/tt tacit export ds_90f2114c --format lerobot --json
+exit 0
+--- stdout
+{
+  "id": "ex_060038ac",
+  "skill_id": "sk_1ed1facd",
+  "status": "done",
+  "created_at": "2026-11-30T21:51:12.119Z",
+  "source": "ds_90f2114c",
+  "format": "lerobot",
+  "updated_at": "2026-11-30T21:54:00.867Z",
+  "job_id": "job_20396291",
+  "started_at": "2026-11-30T21:51:12.124Z",
+  "files": [
+    {
+      "path": "data/chunk-000/file-000.parquet",
+      "bytes": 49272443,
+      "sha256": "a088273cc21b36b52728bff1b12101e2b7d89d106988baa291bbb8b687a49d57"
+    },
+    {
+      "path": "data/chunk-000/file-001.parquet",
+      "bytes": 4859975,
+      "sha256": "8605b74d503f7fde90ca4a283206d6e7afd6fe3dfee9662c1def98a57feaf1a2"
+    },
+    {
+      "path": "meta/episodes/chunk-000/file-000.parquet",
+      "bytes": 2047364,
+      "sha256": "67289a3cfa971788713e5a7bf52ff2ca629f5b06e77b45119587bf1b44092837"
+    },
+    {
+      "path": "meta/info.json",
+      "bytes": 2040,
+      "sha256": "693e726ce8c6a5d1ebda157ff938428fb8cdbc838494368d56a82537098ebc49"
+    },
+    {
+      "path": "meta/stats.json",
+      "bytes": 6590,
+      "sha256": "2745be17cffbee220081ba9ecf3c1d0fe39b2f58c501fa97b40ff01bd74bb881"
+    },
+    {
+      "path": "meta/tasks.parquet",
+      "bytes": 2170,
+      "sha256": "0ebc552d515ac3af55fb19b4e0d13a7bf4f1ddc7b1e8a6e6d21fa576112a5a1c"
+    }
+  ],
+  "validation": {
+    "ok": true,
+    "detail": {
+      "ok": true,
+      "version": "v3.0",
+      "episodes": 880,
+      "frames": 329529,
+      "errors": [],
+      "checks": [
+        "info",
+        "tasks",
+        "episodes",
+        "data",
+        "stats"
+      ]
+    }
+  },
+  "finished_at": "2026-11-30T21:54:00.867Z"
+}
+
+--- stderr
+▸ Export as lerobot (cpu): ds_90f2114c as lerobot
+✓ Export as lerobot 168.7s: 6 files, valid
+Done
+
