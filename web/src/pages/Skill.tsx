@@ -15,7 +15,8 @@ import { useHeaderTitle } from '@/components/layout/title'
 import { EmptyState } from '@/components/ui/EmptyPill'
 import { SkillPipeline } from '@/components/pipeline/SkillPipeline'
 import { ConsentModal, DeleteSkillModal, RenameSkillModal } from '@/components/skill/SkillDialogs'
-import { LegacyAuditTab, LegacyLessonTab } from '@/components/skill/LegacySkillTabs'
+import { AuditTab } from '@/components/skill/AuditTab'
+import { LessonTab, pendingWhys } from '@/components/skill/LessonTab'
 
 type Tab = 'pipeline' | 'lesson' | 'audit'
 
@@ -68,7 +69,7 @@ export default function SkillPage() {
     )
   }
 
-  const pending = s.qa.filter((q) => !q.answer).length
+  const pending = pendingWhys(s)
   const consented = s.consent.motion_data ?? s.consent.motion
   const setTab = (t: string) => setParams(t === 'pipeline' ? {} : { tab: t }, { replace: true })
 
@@ -119,13 +120,13 @@ export default function SkillPage() {
         </TabPanel>
         <TabPanel value="lesson" className="mt-vesper-6 flex-1">
           {s.status === 'ready' ? (
-            <LegacyLessonTab skill={s} initial={view} />
+            <LessonTab skill={s} focus={view} />
           ) : (
             <EmptyState title="No lesson yet">The lesson is written when the video has been turned into a skill (step 01 in Pipeline).</EmptyState>
           )}
         </TabPanel>
         <TabPanel value="audit" className="mt-vesper-6 flex-1">
-          {s.status === 'ready' ? <LegacyAuditTab skill={s} /> : <EmptyState title="Nothing to audit against yet">Audits compare a worker's run with the finished skill.</EmptyState>}
+          {s.status === 'ready' ? <AuditTab skill={s} /> : <EmptyState title="Nothing to audit against yet">Audits compare a worker's run with the finished skill.</EmptyState>}
         </TabPanel>
       </TabsRoot>
       <RenameSkillModal skill={dialog === 'rename' ? s : null} onClose={() => setDialog(null)} />

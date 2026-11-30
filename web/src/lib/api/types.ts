@@ -30,6 +30,8 @@ export interface Health {
   version: string
   /** TACIT_HOME of the app that answered. */
   home?: string
+  /** The data directory (TACIT_DATA, else `<home>/data`); proposed addition to CONTRACT 1. */
+  data?: string
   recipe?: string
   pid?: number
 }
@@ -105,6 +107,8 @@ export interface BoxStatus {
   updated_at: string
   chips: BoxChip[]
   totals: { models: number; healthy: number; chips: number }
+  /** `tt model ps`, rendered by the backend; proposed addition to CONTRACT 2b. */
+  ps_command?: string | null
 }
 
 export type Role = 'expert' | 'trainee' | 'manager' | 'buyer'

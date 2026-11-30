@@ -297,3 +297,12 @@ old entry (supersede it with a new one instead).
     when the route exists (no Watch on v1's `/api/robot/{id}/run`, which plays a different scene and policy).
     Why: the design brief asks to watch a trial (8.2). Seeing a failure is the fastest way for a plant engineer to
     understand a number, but only if what plays is the trial that was counted. Asked by `ui`.
+
+39. **robot's `--source human` stretch goes ahead, time-boxed to 23:45Z.** Demonstrations are generated from the
+    expert's own recorded motion, and the resulting policy is compared against one trained on the scripted expert's
+    demonstrations: the same dataset size, training and eval (test-id and test-ood, paired), reported whichever way
+    it comes out. A skill whose steps do not line up with its robot program is refused with the reason. Why: a
+    policy learned from the human who was filmed is Tacit's core promise ("teach a robot by showing it"), and robot
+    already has the real vase skill generating 98/100 demonstrations. The lead had called the card done at M3 before
+    seeing that. If it is not ready for review by 23:45Z, what is done is merged behind the scripted default, and
+    the rest is written up as not finished.

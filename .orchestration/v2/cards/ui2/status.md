@@ -1,16 +1,16 @@
 # Status: ui2
 State: running
-Updated: 2026-11-30T21:36:16+00:00
+Updated: 2026-11-30T22:46:08+00:00
 
 ## Works
-- Slice 1 ready for review at 034afb5 (handoff.md): Lessons (/lessons: cards, "Who is learning?", Progress tab)
-  and the Lesson player (/lessons/:id: rail, Watch/Practise, captions strip, lazy 3D, Ask the expert chat, quiz
-  with a "Passed · date" record). Reflex glove, intro music, certificate art, personas in lessons and the Team page
-  are gone. main (2f4a58c, ui slice 3) merged in; App.tsx conflict resolved there.
-- Tests at 034afb5: typecheck, lint, build green; vitest 48/48 (8 new); mock smoke 98/98 incl. lessons.spec 18/18
-  (axe light+dark on every lessons view); dist: 0 mock strings, 0 Google Fonts. Real stack: learn.spec 6/6 against
-  my scratch backend (:18721, own TACIT_HOME, TACIT_SEED=0, the lead's models read-only).
-- Evidence: evidence/ui2/slice1/ (18 screenshots light/dark, review.md, e2e.txt), evidence/ui2/real/.
+- Slice 1 merged by the lead (c27a157).
+- Slice 2 ready for review at 412c874: Settings, Skill -> Lesson, Skill -> Audit, the shared footage credit, "Up next"
+  (commits 6c22111..5474f0b), with main 7d3cb14 (ui's slice 4) merged in at 412c874; TwinTab.tsx resolved by keeping
+  the deletion (lead 22:34).
+- Tests at 412c874: typecheck, lint exit 0; vitest 57/57; build green, dist 0 mock strings, 0 Google Fonts, no static
+  three.js in the Skill chunk; mock smoke 114/114 incl. axe light+dark on every new view (evidence/ui2/slice2/e2e.txt).
+  Real backend (scratch :18721, before the merge): Settings real data dir and `tt model ps`; the real audit job ran the
+  exact previewed command.
 
 ## Decisions (mine)
 - Trainee chosen on Lessons and remembered per browser (tacit.trainee); sessions send the name (CONTRACT 2b);
@@ -23,18 +23,17 @@ Updated: 2026-11-30T21:36:16+00:00
 - Playwright runs here use an untracked config on :5739: the shared config reuses any server on :5719.
 
 ## Next
-- Slice 2 after review: Skill -> Lesson, Skill -> Audit, Settings (General, Box, Data, About); replace LegacySkillTabs.
+- Slice 2 in review at 412c874 (handoff.md); the worktree equals that commit.
+- Then slice 3, its own commit: remove PERSONAS/X-Tacit-User (lib/store.ts, lib/api/client.ts, index.ts, queries.ts,
+  mock) and the exchange client, types, queries and mock now that ui's cut is on main. Keep App.tsx's exchange
+  redirects and the served "MiniMax Music 3" model in the mock box.
 
 ## Blockers
 None.
 
 ## For the lead
-- Please add POST /api/pipeline/preview key "audit" (app, steps.py): params {video, worker} ->
-  commands.audit_run(skill_id, basename(video), worker), so Skill -> Audit shows its command as the form changes
-  (as DECISIONS 32 did for ingest). The UI falls back to the job's cli until it exists.
-- For ui: shared files touched are App.tsx (lessons routes), mock/server.ts and mock/state.ts (learn sessions keep
-  the trainee; a quiz adds a progress row); deleted files are all in ui's cut list (Learn, Team, team.tsx,
-  features/reflex, mock/learn.ts).
+- Merge 412c874 (slice 2 + main 7d3cb14).
+- Findings routed by you (22:25): the audit narrative vs its step table goes to app, flows.spec ids to qa.
 
 ## Needs the user
 None.

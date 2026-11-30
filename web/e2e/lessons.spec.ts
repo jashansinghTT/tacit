@@ -45,8 +45,10 @@ test.describe('Lessons', () => {
     await expect(page.getByTestId('lesson-card-sk_sort').getByTestId('lesson-card-state')).toHaveText('4 of 6 steps practised')
     await expect(page.getByTestId('lesson-open-sk_sort')).toHaveText('Continue')
     await expect(page.getByTestId('lesson-open-sk_valve')).toHaveText('Start')
-    // Exactly one primary action: the lesson to pick up next.
+    // Exactly one primary action: the lesson to pick up next, and it says so in words.
     await expect(page.locator('[data-testid^="lesson-open-"].vesper-button-primary')).toHaveCount(1)
+    await expect(page.getByTestId('lesson-up-next')).toHaveCount(1)
+    await expect(page.locator('li:has([data-testid="lesson-up-next"]) [data-testid^="lesson-open-"]')).toHaveClass(/vesper-button-primary/)
 
     // A new name, remembered across a reload.
     await page.getByTestId('trainee-select').click()

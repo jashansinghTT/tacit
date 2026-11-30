@@ -2,11 +2,11 @@
 
 ## v2 (in progress)
 
-Updated: 2026-11-30 22:21 UTC by the lead (tacit-v2-lead)
+Updated: 2026-11-30 22:46 UTC by the lead (tacit-v2-lead)
 
 **State: Phase 3: `tt launch tacit` works on the real box (all hardware steps pass; cli's card is done, its PRs ready to push); skill content passes qa's three findings on the real models; robot M2 (realistic observations and variation), the plant's main pages (ui slice 3) and the trainee's Lessons and player (ui2 slice 1) are merged; the release is being remade from that main; Skill -> Lesson and Audit and Settings (ui2), the accessibility pass (ui), robot M3 and qa's final checks are in progress; GR00T's bundle hangs on this box (yours to raise).** The plan is
 `.orchestration/v2/PLAN.md` (Tacit on tt-cli: `tt launch tacit`, `tt tacit …`, a simple Vesper UI, a
-realistic robot pipeline). Decisions with reasons: `.orchestration/v2/DECISIONS.md` (38). Interfaces:
+realistic robot pipeline). Decisions with reasons: `.orchestration/v2/DECISIONS.md` (39). Interfaces:
 `.orchestration/v2/CONTRACT.md`.
 
 ### What works end to end
@@ -137,13 +137,24 @@ realistic robot pipeline). Decisions with reasons: `.orchestration/v2/DECISIONS.
   into a ready skill on the chips in 46 s. Open: New skill keeps the title as typed (app), a fast failure after
   Retry is announced as an alert, the Runs link's name, the cut landing page's videos in the build (ui).
   Evidence: `.orchestration/v2/evidence/qa/RESULTS.md` (H9). New skill now keeps the title as typed (16d39e1).
+- **The demo layer is cut; the robot lives in the pipeline** (ui slice 4, 85174d0): landing, exchange, library,
+  team, tour and the v1 skill page are gone (no `.mp4` in the build); the Robot Lab's parts are pipeline steps
+  (the task's program and a preview of it in simulation, labelled as a preview; one cell per evaluation episode;
+  the 3D rebuild); each step shows the command of the run that produced its results ("Last run") next to the
+  editable command for the next one; MCAP and ONNX export with their refusals inline; the deployed policy server
+  with Stop; qa's H9 findings fixed (alerts on fast failures, links named by page); README screenshots light and
+  dark. Evidence: `.orchestration/v2/evidence/ui/slice4/`, `self-review.md`.
 - **Lessons for new hires** (ui2 slice 1, c27a157): Lessons with "who is learning" and a Progress tab, and the
   Lesson player with its step rail, Watch and Practise, captions under the video, narration, the 3D view, "Ask the
   expert" (answers written by the LLM on chip 2 and spoken on chip 1), the quiz and a passed record. The Reflex
   glove, intro music, certificate art and the Team page are gone. Evidence: `.orchestration/v2/evidence/ui2/slice1/`.
-- Tests on `main` (f9416c0): backend 211 passed (4 skipped) without the optional robot packages; contract 83; sim
-  164 passed (6 skipped: LeRobot load and GR00T live) in sim's own locked project; web typecheck, lint, unit 48,
-  build clean.
+- **Skill -> Lesson and Audit, and Settings** (ui2 slice 2, aaabea3): Skill -> Lesson with inline answers to the
+  drafted whys and the work instruction; Skill -> Audit as a step panel that shows `tt tacit audit run …` before it
+  runs; Settings (General, Box, Data, About) with backend-rendered commands and real paths only. Every page of the
+  design brief is now rebuilt on Vesper except the webcam capture in New skill (ui, in progress).
+- Tests on `main` (85174d0): backend 212 passed (4 skipped) without the optional robot packages; contract 83; sim
+  164 passed (6 skipped: LeRobot load and GR00T live) in sim's own locked project; web typecheck, lint, unit 57,
+  build clean (also on aaabea3 after ui2's slice 2, with contract 83).
   Independent regression by `qa` on 32dd9a1: backend, sim, web typecheck/lint/build, mock e2e 27 and the
   v2 API acceptance suite (13 passed, 50 waiting on features, 0 failed); `.orchestration/v2/evidence/qa/RESULTS.md`.
 
@@ -152,17 +163,15 @@ realistic robot pipeline). Decisions with reasons: `.orchestration/v2/DECISIONS.
   tables include the hardware runs); H0-H8, H10-H17 and H19 pass on Tacit `bde4172` (above). The lead's final gate
   (20:48Z) matched every count: integration 2149, C 2055, A 2031, B 2086, fix 2018 passed, only the 2 accepted
   environment failures, no AI attribution. Phase 4 (lead): pin the final Tacit release in the supplement and in A/B.
-- `app`: pyzmq in the robot extra so `tt tacit sim serve|check` works when installed; then done. On main since the
-  release: ui2's three additions (02913c6, 77f3c68) and an interrupted job's log saying why it stopped (f9416c0). Its card is otherwise complete (slices 1-9, handoff.md).
-- `robot`: **done** (M1, M2, M3 on main; handoff.md).
-- `ui`: slice 4 is done on its branch and nearly merged: the demo layer is cut, the Robot Lab's parts live in the
-  skill pipeline (the task's program and a labelled program preview, one cell per eval episode, the 3D rebuild),
-  each step's results show the command of the run that produced them ("Last run"), MCAP and ONNX export, the
-  deployed server with Stop, qa's H9 findings fixed, docs screenshots light and dark with the README table. The
-  lead's gate passed everything but one flaky browser test (the program preview under load); ui is making it
-  deterministic. Then: the webcam capture on Vesper, and Watch trial N on robot's route (DECISIONS 38).
-- `ui2`: slice 2: Skill -> Lesson, Skill -> Audit (with its command before it runs) and Settings (General, Box,
-  Data, About); removes the v1 pieces ui left to it.
+- `app`: an audit's narrative must agree with its own step table (ui2 found one saying a step was out of order when
+  none was). On main since the release: ui2's three additions, an interrupted job's log saying why it stopped,
+  and pyzmq in the robot extra (26118b2). Its card is otherwise complete (slices 1-9, handoff.md).
+- `robot`: M1-M3 on main. One stretch, time-boxed to 23:45Z (DECISIONS 39): robot demonstrations generated from the
+  expert's own recorded motion (98/100 generate on the real vase skill), trained and evaluated paired against the
+  scripted expert's, reported whichever way it comes out.
+- `ui`: the webcam capture rebuilt on Vesper (the last v1 island, in New skill), and Watch trial N on robot's
+  route (DECISIONS 38, on main since d817ba0).
+- `ui2`: the persona and exchange leftovers (slice 3); slices 1 and 2 are on main.
 - `qa`: on main 548828f, **Done 3 passes on the real models** (the jars insert now reads "Insert item into jar";
   checks name jar integrity, insertion and stability), **the consent checks pass** on robot's merged code (dataset
   409, the CLI's card, a queued export stops when consent is withdrawn), **Done 4 passes** (quick preset: test-ood
@@ -202,7 +211,7 @@ realistic robot pipeline). Decisions with reasons: `.orchestration/v2/DECISIONS.
 - The standing list (pushes, PRs, publishing, upstream merges) is in PLAN.md "Needs the user".
 
 ### Next
-`app` the pyzmq line; `ui` the accessibility pass, tests and docs; `ui2` slice 2; `qa`
+`app` the audit narrative; `ui` the webcam capture and Watch; `ui2` slice 2 and the leftovers; `qa`
 Done 3 and 4 on main, the consent checks, ui's design review and the final walkthrough. Then Phase 4: history cleanup (DECISIONS 24), the final release pin, README and
 screenshots.
 

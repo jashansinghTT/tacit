@@ -265,6 +265,12 @@ export function v2Routes(skillOr404: (id: string) => Skill, box: () => BoxStatus
       }
       if (!skill_id) throw new MockHttpError(400, 'bad_request', 'box steps take no params')
       if (key === 'run') return { ...render('run', [skill_id], { preset: (params?.preset as string) ?? 'realistic' }), unrendered: [], missing: [] }
+      // proposed to the lead (ui2): the command an audit is the same as, `tt tacit audit run <skill> <video> [--worker NAME]`
+      if (key === 'audit') {
+        const video = params?.video ? String(params.video).split(/[\\/]/).pop()! : null
+        if (!video) return { command: null, argv: null, unrendered: [], missing: ['video'] }
+        return { ...render('audit run', [skill_id, video], { worker: (params?.worker as string) || null }), unrendered: [], missing: [] }
+      }
       return preview(skillOr404(skill_id), key, params ?? {})
     }],
     ['GET', /^\/api\/skills\/([\w-]+)\/pipeline$/, ({ m }) => skillSteps(skillOr404(m[1]))],
