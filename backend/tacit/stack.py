@@ -218,13 +218,17 @@ def up(recipe: dict, ui: Ui, *, port: int | None = None, wait: float = 1800.0, b
         ui.say(f"Tacit is already running: {app['url']}")
         return {"already_running": True, "url": app["url"], "started": [], "reused": [g["name"] for g in b["groups"]]}
 
+    noted: set[str] = set()   # optional groups already reported
     absent = [by_name[g["name"]] for g in b["groups"] if g["state"] == "absent"]
     attempted = [g["name"] for g in absent]   # this run serves these; only these may be stopped on failure
     for g in b["groups"]:
         if g["state"] in ("ready", "booting") and not st["groups"].get(g["name"], {}).get("started_by_tacit"):
             st["groups"][g["name"]] = {"container": g["container"], "started_by_tacit": False}
             ui.row("○", f"{g['name']:<7} chip {','.join(map(str, g['chips']))}  already running, reused", "muted",
-                   detail="" if g["state"] == "ready" else "(still booting)")
+                   detail="" if g["state"] == "ready" else
+                   "(still booting; optional, the app does not wait for it)" if g["optional"] else "(still booting)")
+            if g["optional"]:
+                noted.add(g["name"])
     started: list[str] = []
     if absent:
         if tt_model is None:
@@ -302,7 +306,7 @@ def up(recipe: dict, ui: Ui, *, port: int | None = None, wait: float = 1800.0, b
                       + "Ready groups stay up; the app was not started.",
                       actions=[f"See the model: tt model logs {recipes.serve_target(by_name[bad[0]])}", "Try again: tacit up"])
 
-    optional = [g for g in recipe.get("groups", []) if g.get("optional")]
+    optional = [g for g in recipe.get("groups", []) if g.get("optional") and g["name"] not in noted]
     if optional:
         _note_optional(board.read({**recipe, "groups": optional}, box, st)["groups"], ui)
     from .steps import setup_state
