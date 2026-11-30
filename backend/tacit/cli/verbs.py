@@ -172,7 +172,7 @@ def register(app: typer.Typer) -> None:
         detach: bool = typer.Option(False, "--detach", help="Start and return; follow it with `logs`."),
         json_out: bool = typer.Option(False, "--json", help="Print the result as JSON on stdout."),
     ) -> None:
-        """Run the 3D check (VGGT-1B on chip 0) on a skill's video alone."""
+        """Run the 3D check (VGGT-1B) on a skill's video alone."""
         ui = Ui()
 
         def go():

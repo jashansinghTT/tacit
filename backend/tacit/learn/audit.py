@@ -14,6 +14,7 @@ from pathlib import Path
 import numpy as np
 
 from .. import jobs
+from ..config import model_label
 from ..db import now
 from ..models import llm
 from ..models.base import ModelUnavailable
@@ -97,7 +98,7 @@ async def run_audit(job: jobs.Job, skill_id: str, video: Path, audit_id: str, wo
     await transcode(video, dst)
     info = probe(dst)
     job.finish_stage("decode", detail=f"{info['duration']:.1f} s")
-    job.start_stage("perceive", models=["MediaPipe@cpu", "HaMeR@0", "Gaze-LLE@0", "RF-DETR@0"])
+    job.start_stage("perceive", models=["MediaPipe@cpu", model_label("hamer"), model_label("gaze"), model_label("rfdetr")])
     runner = MediaPipeRunner(video=True)
     run_frames, pending = [], []
     try:
@@ -116,7 +117,7 @@ async def run_audit(job: jobs.Job, skill_id: str, video: Path, audit_id: str, wo
     run_steps = segment_steps(run_frames)
     report = compare(skill, expert_frames, run_frames, run_steps)
     job.finish_stage("align", detail=f"{report['summary']['done']}/{report['summary']['steps_total']} steps matched")
-    job.start_stage("report", models=["gpt-oss-20b@2"])
+    job.start_stage("report", models=[model_label("llm")])
     try:
         report["narrative"] = await _narrative(skill, report)
     except ModelUnavailable:

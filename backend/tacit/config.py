@@ -148,6 +148,12 @@ def endpoints() -> dict[str, Endpoint]:
     return out
 
 
+def model_label(key: str) -> str:
+    """`HaMeR@0`: a model and the chip the active recipe puts it on, for stage and job labels."""
+    ep = endpoints()[key]
+    return f"{ep.name}@{ep.chip}"
+
+
 def llm_model_id() -> str:
     r = active_recipe() or {}
     mid = next((m.get("model_id") for g in r.get("groups", []) for m in g["members"] if m.get("key") == "llm" and m.get("model_id")), None)

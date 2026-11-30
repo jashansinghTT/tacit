@@ -140,9 +140,13 @@ def _skill_step(skill: dict) -> dict:
         summary = f"Cancelled during “{cur['label']}”" if cur else "Cancelled"
     else:
         summary = "Not processed yet"
+    from .config import endpoints
+    e = endpoints()
+    used = sorted({e["hamer"].chip, e["llm"].chip, e["tts"].chip})
     return step("skill", "Turn the video into a skill",
-                "Hands, gaze and parts on chip 0, the steps and the why on chip 2, narration on chip 1.",
-                commands.skill_process(sid), runs_on="chips:0-2", status=status, job_id=job["id"] if job else None,
+                f"Hands, gaze and parts on chip {e['hamer'].chip}, the steps and the why on chip {e['llm'].chip}, "
+                f"narration on chip {e['tts'].chip}.",
+                commands.skill_process(sid), runs_on=f"chips:{used[0]}-{used[-1]}", status=status, job_id=job["id"] if job else None,
                 summary=summary, run={"method": "POST", "path": f"/api/skills/{sid}/process", "params": {}})
 
 
