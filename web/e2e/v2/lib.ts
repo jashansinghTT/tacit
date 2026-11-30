@@ -111,11 +111,25 @@ export async function writableSkill(page: Page): Promise<string | null> {
   return hit ? `/skills/${hit.id}` : null
 }
 
+/** Wait for every running animation and transition on the page to finish (fades, sheets, menus). */
+export async function settle(page: Page) {
+  // only finite ones: status dots pulse forever
+  await page.evaluate(() =>
+    Promise.all(
+      document
+        .getAnimations()
+        .filter((a) => Number.isFinite(Number(a.effect?.getComputedTiming().endTime ?? Infinity)))
+        .map((a) => a.finished.catch(() => undefined)),
+    ),
+  )
+}
+
 /** Full-page screenshot into the run's evidence folder: shots/<theme>/<name>-<width>.png. */
 export async function shot(page: Page, info: TestInfo, name: string): Promise<string> {
   const w = page.viewportSize()?.width ?? 0
   const file = `${RUN_DIR}/shots/${themeOf(info)}/${name}-${w}.png`
   mkdirSync(dirname(file), { recursive: true })
+  await settle(page) // never photograph a fade halfway (a review once reported a see-through drawer that way)
   // The shell is fixed and <main> scrolls inside it, so fullPage alone stops at the viewport: grow the viewport
   // to fit main's content for the picture (capped), then put it back.
   const size = page.viewportSize()

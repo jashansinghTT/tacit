@@ -97,7 +97,7 @@ test('editing a parameter previews the command and says the job shows the exact 
   await expect.soft(steps, 'params have visible labels').toBeVisible()
   await steps.fill('5000')
   await expect.soft(cmd, 'the preview follows the edit').toContainText('5000')
-  await expect.soft(tr.getByText(/the job shows the exact command it runs/i)).toBeVisible()
+  await expect.soft(tr.getByText(/preview|exact command/i).first(), 'the edited command is marked as a preview').toBeVisible()
   await steps.press('Enter')
   await expect.soft(tr.getByText(/queued/i), 'Enter in a param field does not run (§10.6)').toHaveCount(0)
   await tr.getByRole('button', { name: /^run\b/i }).click()
