@@ -109,3 +109,7 @@ DECISIONS 31: GR00T hangs on chip 0 too; the default layout stays. Drop v2/app-l
 ## 2026-11-30T19:32:51+00:00 from lead
 
 One more small preview key (DECISIONS 32, CONTRACT 2): POST /api/pipeline/preview with key 'ingest', skill_id null, params {source: upload|sample|live, video, sample_id, title, expert, consent} -> render('skill ingest', video, title=, expert=, consent=) (a sample renders the path tacit setup stored it at); source live -> command null plus note 'live capture runs in the browser; the CLI ingests a recorded file'. Queue it after the content fixes, with DECISIONS 29.
+
+## 2026-11-30T20:05:06+00:00 from lead
+
+Merged f93d5bc as 1c483cd (contract 76 +3 xfailed, backend 187, sim 118+4 in your worktree; main contract 76, backend 186 +1). Deleted v2/app-layout27 (593434d). The writer changes read right. One must-fix BEFORE the release: writer.task_goal strips a leading 'QA ' from titles; that is a test convention in product code, and in a plant 'QA' is a real word ('QA inspection of welds' would lose its meaning). Remove it with its test; qa will use plain titles (I am telling them). Then: the quick CPU run of the run job, then the release on main, and the content fixes on the real models after cli's window (I will give the all-clear).

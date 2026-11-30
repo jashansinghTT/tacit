@@ -1,0 +1,24 @@
+containers before:
+  tt-model-cohost-speech-blackhole-p150 2026-11-30T19:39:13.849009621Z
+  tt-model-cohost-vision-p150 2026-11-30T19:27:25.112021588Z
+  tt-model-gr00t-n1.7-3b-p150-default 2026-11-30T19:27:25.001831259Z
+$ tt tacit exec up --recipe default --wait 20   (19:51:53Z, H16)
+ ✓ recipe default · 4 groups  vision ready, speech ready, llm absent, gr00t booting
+ ✓ tt-model with the co-host runtime  ~/.local/share/tacit-v2/tt-model-4986b0f/bin/tt-model
+ ✓ serve llm  detached; waiting for readiness  2.0s
+ ✗ llm     chip 2  not ready after 20.0s
+ ✓ llm     stopped (this run started it)
+╭─ ✗ llm did not come up ──────────────────────────────────────────────────────────────────────────────────╮
+│                                                                                                          │
+│  Stopped what this run started and did not come up: llm. Ready groups stay up; the app was not started.  │
+│  → See the model: tt model logs jashansinghTT/gpt-oss-20b-blackhole-fast                                 │
+│  → Try again: tacit up                                                                                   │
+│  Log: /home/jashan/.tacit/logs/serve.log                                                                 │
+│                                                                                                          │
+╰──────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+exit=1 after 28s
+containers after:
+  tt-model-cohost-speech-blackhole-p150 2026-11-30T19:39:13.849009621Z
+  tt-model-cohost-vision-p150 2026-11-30T19:27:25.112021588Z
+  tt-model-gr00t-n1.7-3b-p150-default 2026-11-30T19:27:25.001831259Z
+ app :8710 -> 200

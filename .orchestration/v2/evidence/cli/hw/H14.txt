@@ -17,3 +17,41 @@ $ tt launch tacit -y
  ✓ recipe default · 4 groups  vision ready, speech ready, llm absent, gr00t booting
  ✓ tt-model with the co-host runtime  ~/.local/share/tacit-v2/tt-model-4986b0f/bin/tt-model
  ✓ serve llm  detached; waiting for readiness  2.2s
+ ✓ llm     chip 2  ready  5m 50s
+ ○ gr00t   chip 3  booting (optional; the app does not wait for it)
+ ○ app     http://127.0.0.1:8710  already running, reused
+Tacit is running: http://127.0.0.1:8710
+exit=0 after 355s
+docker: 'docker inspect' requires at least 1 argument
+
+Usage:  docker inspect [OPTIONS] NAME|ID [NAME|ID...]
+
+See 'docker inspect --help' for more information
+ containers before/after: 4/5; foreign started=
+tt-model-gpt-oss-20b-blackhole-fast-p150
+tt-model-cohost-speech-blackhole-p150
+tt-model-cohost-vision-p150
+tt-model-gr00t-n1.7-3b-p150-default
+
+== H14 retry (19:51:20Z). First attempt: tt-hous/gpt-oss-20b-p150 exited at once on chip 2: its log says 'GPT-OSS 20B: Pass --device /dev/tenstorrent/0 to docker run' (tt-model #181 in that bundle). The board was free, so tt launch tacit served llm, correctly.
+$ tt model stop tt-hous/gpt-oss-20b-p150   (remove the exited container)
+tt-model-gpt-oss-20b-p150 Exited (2) 6 minutes ago
+$ tt model stop jashansinghTT/gpt-oss-20b-blackhole-fast
+✓ stopping tt-model-gpt-oss-20b-blackhole-fast-p150  clean shutdown  1.4s
+ removed the exited tt-model-gpt-oss-20b-p150 (mine, not running)
+$ docker run -d --rm --init --name tt-model-gpt-oss-20b-p150 --device /dev/tenstorrent/2 --label org.tenstorrent.tt-model=gpt-oss-20b-p150 --label org.tenstorrent.tt-model.repo=tt-hous/gpt-oss-20b-p150 --label org.tenstorrent.tt-model.profile=p150 --label org.tenstorrent.tt-model.devices=2 --entrypoint sleep tt-model/gpt-oss-20b-p150:e0046b6a0e80-hub1 3600   (STAND-IN holder: never opens the device)
+2d4b6cbc78c4
+$ tt launch tacit -y   (19:51:33Z)
+╭────────────────────────────────────────────── error [ERROR] ───────────────────────────────────────────────╮
+│ tacit can't start its default recipe: something else holds the board.                                      │
+│ tt-model is serving tt-hous/gpt-oss-20b-p150, on chips the default recipe needs.                           │
+│ → Free the board with `tt model stop tt-hous/gpt-oss-20b-p150`, then re-run. `tt launch tacit              │
+│ --list-recipes` shows every recipe.                                                                        │
+╰────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+exit=1 after 1s
+ containers before/after: 5/5
+tt-model-gpt-oss-20b-p150
+tt-model-cohost-speech-blackhole-p150
+tt-model-cohost-vision-p150
+tt-model-gr00t-n1.7-3b-p150-default
+ stand-in holder stopped (--rm)

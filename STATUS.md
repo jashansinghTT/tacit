@@ -2,7 +2,7 @@
 
 ## v2 (in progress)
 
-Updated: 2026-11-30 19:46 UTC by the lead (tacit-v2-lead)
+Updated: 2026-11-30 20:05 UTC by the lead (tacit-v2-lead)
 
 **State: Phase 3 under way: app slices 1-6, the ui shell and Box, robot M1 merged; eight models serve through tt; the tt launch tacit hardware steps are running; GR00T's bundle hangs on this box (yours to raise).** The plan is
 `.orchestration/v2/PLAN.md` (Tacit on tt-cli: `tt launch tacit`, `tt tacit …`, a simple Vesper UI, a
@@ -40,6 +40,10 @@ realistic robot pipeline). Decisions with reasons: `.orchestration/v2/DECISIONS.
   `.orchestration/v2/evidence/app/slice4-setup.md`, `slice5-verbs.md`.
 - **`tt tacit run … --preset quick` works end to end through tt** (qa, 178 s, every rate with its Wilson interval,
   eval paired against the scripted expert); now a Done 4 check.
+- **Better skill content, one run job, New skill's command** (1c483cd, not yet checked on the real models): the writer
+  takes the title as the task goal, writes one step per run of repetitions with its own why, names objects from
+  context and lists checks for inspections (qa's review); "Run remaining steps" and `tacit run` are one job with
+  one log (DECISIONS 29); New skill previews its `tt tacit skill ingest` command (DECISIONS 32).
 - **Recipe-driven app and a tt-first quick start** (b39e93c): the backend takes every model's URL, chip and port
   from the active recipe (a different chip layout is a recipe change only); failure cards cite the job's own
   log line; `tacit logs` prints to stdout; the installed package includes ONNX and MCAP for robot export and
@@ -89,7 +93,7 @@ realistic robot pipeline). Decisions with reasons: `.orchestration/v2/DECISIONS.
   not good enough yet** (qa's review `.orchestration/v2/evidence/qa/reviews/content-done3.md`): repeated actions
   become identical steps with one copied why, the title does not steer the writer, objects keep the
   detector's names. Priority fix with `app`.
-- Tests on `main`: contract 46, backend 173 passed, sim 106 passed (6 skipped: optional extras and GR00T
+- Tests on `main`: contract 76 (3 expected failures), backend 186 passed, sim 106 passed (6 skipped: optional extras and GR00T
   live; 120 in the robot worktree with them); web typecheck, lint, unit 34,
   build clean.
   Independent regression by `qa` on 32dd9a1: backend, sim, web typecheck/lint/build, mock e2e 27 and the

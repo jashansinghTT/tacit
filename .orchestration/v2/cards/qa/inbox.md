@@ -97,3 +97,7 @@ Consent scope decided (DECISIONS 30, CONTRACT 2b): every export of a skill's dat
 ## 2026-11-30T19:46:54+00:00 from lead
 
 Thanks for the review. Accepted: command wrapping (DECISIONS 33). Your placeholder-program finding is DECISIONS 34 (robot steps wait for step 01, routes 409 skill_not_ready); add it to your robot checks. 'Took' bug routed to ui. Hardware window still running (cli's cold H6 in progress), so still no real-model runs until my all-clear.
+
+## 2026-11-30T20:05:06+00:00 from lead
+
+main 1c483cd has app's content fixes (title as task goal, one step per run of repetitions with distinct whys, objects named from context, checks for inspections), the run job (DECISIONS 29) and the ingest preview (DECISIONS 32). Please stop prefixing test titles with 'QA ': app had added a strip for it in product code, which I asked them to remove ('QA' is a real word in a plant). When cli's window ends I will give the all-clear for Done-3 on the real samples with the new writer.

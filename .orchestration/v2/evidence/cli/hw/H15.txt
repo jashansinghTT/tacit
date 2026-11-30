@@ -1,0 +1,12 @@
+$ python3 -m http.server 21020 --bind 127.0.0.1   (19:51:43Z, H15; pid 3349207)
+ GET :21020/v1/models -> 404
+$ tt launch tacit -y
+╭────────────────────────────────────────────── error [ERROR] ───────────────────────────────────────────────╮
+│ Tacit can't start its default recipe: one of its ports is taken.                                           │
+│ Port 21020 answers, and Tacit's llm group serves there; its ports are fixed.                               │
+│ → Stop that server, then re-run (`tt model ps` lists the model servers tt knows). `tt launch tacit         │
+│ --list-recipes` shows every recipe.                                                                        │
+╰────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+exit=1 after 1s
+ containers before/after: 4/4
+ dummy server stopped
