@@ -162,7 +162,22 @@ async def train_run(job: jobs.Job, skill_id: str, ds_dir: Path, run_id: str, d: 
     latest: dict[int, dict] = {}
     curve: list[dict] = []
 
+    in_dagger = {"on": False}       # after training: the fine-tunes' own rows are not this run's progress
+
     def on_event(e):
+        if e["type"] == "dagger":
+            in_dagger["on"] = True
+            if e["stage"] == "rollouts":
+                job.log(f"DAgger round {e['round']}: the policy drives {e['episodes']} train episodes, "
+                        "the expert labels every state")
+            elif e["stage"] == "fine-tune":
+                job.log(f"DAgger round {e['round']}: policy succeeded on {S.fmt_rate(e['student'])}; fine-tuning on "
+                        f"{e['used']} episodes ({e['frames']:,} frames)")
+            else:
+                job.log(f"DAgger round {e['round']}: simulated validation {S.fmt_rate(e['sim_val'])}")
+            return
+        if e["type"] == "dagger_progress" or in_dagger["on"]:
+            return
         if e["type"] == "metrics":
             latest[e["seed"]] = e
             curve.append({k: e[k] for k in ("seed", "step", "loss", "val_loss", "lr", "sim_val_k", "sim_val_n",
@@ -182,7 +197,7 @@ async def train_run(job: jobs.Job, skill_id: str, ds_dir: Path, run_id: str, d: 
         job.finish_stage("train", detail=f"best seed {s['best']['seed']} @ step {s['best']['step']}"
                          + (f", sim-val {S.fmt_rate(s['best']['sim_val'])}" if s["best"]["sim_val"] else ""))
         disk = read_json(d / "manifest.json") or {}
-        runs.save(d, {**disk, "best": s["best"], "seeds_summary": s["seeds"], "data": s["data"],
+        runs.save(d, {**disk, "best": s["best"], "seeds_summary": s["seeds"], "data": s["data"], "dagger": s.get("dagger"),
                       "params": s["params"], "files": s["files"], "seconds": s["seconds"], "task_hash": s["task_hash"],
                       "observation": s["observation"], "status": "running"})
         return {"run_id": run_id, "best": s["best"], "metrics": curve[-300:]}

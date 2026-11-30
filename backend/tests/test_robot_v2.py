@@ -312,3 +312,13 @@ def test_mcap_and_onnx_exports(api, pipeline):
     ex = api.get(f"/api/v2/robot/exports/{r['export_id']}").json()
     assert ex["validation"]["ok"] and ex["validation"]["detail"]["max_abs_err"] <= 1e-4
     assert {f["path"] for f in ex["files"]} == {"policy.onnx", "policy.onnx.json"}
+
+
+def test_train_with_dagger(api, pipeline):
+    body = {**TINY_TRAIN, "steps": 10, "dagger": 1, "dagger_episodes": 2, "dagger_steps": 6}
+    r = api.post(f"/api/v2/robot/datasets/{pipeline['dataset_id']}/train", json=body).json()
+    j = _wait(api, r["job_id"])
+    assert j["status"] == "done", j.get("error")
+    run = api.get(f"/api/v2/robot/runs/{r['run_id']}").json()
+    assert len(run["dagger"]) == 1 and run["dagger"][0]["student_rollouts"]["n"] > 0
+    assert any("DAgger round 1" in line["text"] for line in j["log_tail"])

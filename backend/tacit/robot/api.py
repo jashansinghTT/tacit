@@ -203,8 +203,12 @@ async def train(dataset_id: str, request: Request):
                     cfg_kw[k] = conv(body[k])
                 except (TypeError, ValueError) as e:
                     raise ValueError(f"{k} must be {conv.__name__}") from e
-        if body.get("dagger"):
-            return _unsupported("DAgger is not available yet", "train without --dagger")
+        if body.get("dagger") is not None:
+            cfg_kw["dagger"] = _int(body, "dagger", 0, 0, 10)
+        if body.get("dagger_episodes") is not None:
+            cfg_kw["dagger_episodes"] = _int(body, "dagger_episodes", 200, 2, 5000)
+        if body.get("dagger_steps") is not None:
+            cfg_kw["dagger_steps"] = _int(body, "dagger_steps", 5000, 1, 200_000)
         cfg = TrainConfig(**cfg_kw).checked()
     except Unsupported as e:
         return _unsupported(str(e), e.next_step)

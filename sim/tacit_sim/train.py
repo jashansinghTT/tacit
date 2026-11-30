@@ -74,6 +74,10 @@ class TrainConfig:
     hidden: int = 512
     layers: int = 3
     device: str = "cpu"
+    init: str | None = None            # fine-tune from this policy file (its weights and normalisation)
+    dagger: int = 0                    # DAgger rounds after training (dagger.py)
+    dagger_episodes: int = 200
+    dagger_steps: int = 5000
     extra: dict = field(default_factory=dict)
 
     def checked(self) -> "TrainConfig":
@@ -96,6 +100,8 @@ class TrainConfig:
             raise ValueError("val_frac must be in (0, 0.5)")
         if not self.seeds:
             raise ValueError("at least one seed")
+        if not 0 <= self.dagger <= 10 or self.dagger_episodes < 2 or self.dagger_steps < 1:
+            raise ValueError("dagger rounds must be 0-10, with at least 2 episodes and 1 step each")
         return self
 
     def to_json(self) -> dict:
@@ -111,7 +117,8 @@ def load_dataset(dataset_dir) -> dict:
     d = Path(dataset_dir)
     npz = d / "episodes.npz" if d.is_dir() else d
     z = np.load(npz)
-    keep = z["success"].astype(bool)
+    # Which episodes to learn from: successful demonstrations, plus every DAgger rollout (`use`).
+    keep = (z["use"] if "use" in z.files else z["success"]).astype(bool)
     starts, ends = z["starts"][keep], z["ends"][keep]
     if len(starts) < 2:
         raise ValueError(f"{npz}: need at least 2 successful episodes (have {len(starts)})")
@@ -186,12 +193,18 @@ def train_seed(dataset_dir, run_dir, cfg: TrainConfig, seed: int, spec: dict, em
     if len(val_idx) > VAL_FRAMES_MAX:
         val_idx = np.sort(np.random.default_rng(VAL_SPLIT_SEED).choice(val_idx, VAL_FRAMES_MAX, replace=False))
     obs, labels = data["obs"], data["labels"]
-    # Normalisation from training episodes only.
-    obs_mean = obs[tr_idx].mean(0)
-    obs_std = np.maximum(obs[tr_idx].std(0), 1e-3)
     cont = labels[..., :4]
-    act_mean = cont[tr_idx].mean(0)
-    act_std = np.maximum(cont[tr_idx].std(0), 1e-3)
+    init = torch.load(cfg.init, map_location="cpu", weights_only=False) if cfg.init else None
+    if init is not None:
+        # Fine-tuning keeps the normalisation the weights were trained with.
+        obs_mean, obs_std, act_mean, act_std = (np.asarray(init[k], dtype=np.float32)
+                                                for k in ("obs_mean", "obs_std", "act_mean", "act_std"))
+    else:
+        # Normalisation from training episodes only.
+        obs_mean = obs[tr_idx].mean(0)
+        obs_std = np.maximum(obs[tr_idx].std(0), 1e-3)
+        act_mean = cont[tr_idx].mean(0)
+        act_std = np.maximum(cont[tr_idx].std(0), 1e-3)
     x = torch.from_numpy((obs - obs_mean) / obs_std)
     y_cont = torch.from_numpy((cont - act_mean) / act_std)
     y_grip = torch.from_numpy(np.ascontiguousarray(labels[..., 4]))
@@ -200,6 +213,8 @@ def train_seed(dataset_dir, run_dir, cfg: TrainConfig, seed: int, spec: dict, em
 
     torch.manual_seed(seed)
     model = ChunkMLP(OBS_DIM, CHUNK, ACT_DIM, cfg.hidden, cfg.layers)
+    if init is not None:
+        model.load_state_dict(init["state_dict"])
     ema = copy.deepcopy(model)
     for p in ema.parameters():
         p.requires_grad_(False)
@@ -391,6 +406,18 @@ def train(dataset_dir, out_dir, cfg: TrainConfig | None = None, spec: dict | Non
         results = _train_parallel(dataset_dir, out, cfg, spec, emit, stop, resume, nice)
 
     summary = _finish(out, cfg, spec, results, config, time.time() - t0)
+    if cfg.dagger:
+        from .dagger import run_rounds
+
+        d = run_rounds(spec, dataset_dir, out, summary["best"], cfg, cfg.dagger, cfg.dagger_episodes,
+                       cfg.dagger_steps, stop=stop, on_event=emit)
+        if Path(d["best"]["path"]) != out / "best.pt":
+            shutil.copyfile(d["best"]["path"], out / "best.pt")
+        summary["dagger"] = d["rounds"]
+        summary["best"] = {**d["best"], "path": str(out / "best.pt")}
+        summary["seconds"] = round(time.time() - t0, 1)
+        (out / "summary.json").write_text(json.dumps(summary, indent=1) + "\n")
+        (out / "model_card.md").write_text(model_card(summary, config))
     emit({"type": "done", "summary": summary})
     return summary
 
@@ -507,8 +534,12 @@ def model_card(summary: dict, config: dict) -> str:
         f"| Steps | {summary['steps']:,} x {len(summary['seeds'])} seeds, batch {config['config']['batch']}, "
         f"AdamW lr {config['config']['lr']}, warm-up + cosine, EMA {config['config']['ema']} |",
         f"| Device | {summary['device']} (torch {config.get('torch')}) |",
-        f"| Selected | seed {b['seed']} at step {b['step']}: simulated validation {sv} |",
+        f"| Selected | seed {b['seed']} at step {b['step']}"
+        + (f" after DAgger round {b['round']}" if b.get("round") else "") + f": simulated validation {sv} |",
         f"| Code | {config.get('git') or 'unknown'} |",
+    ] + ([f"| DAgger | {len(summary['dagger'])} rounds; student success on its rollouts: "
+          + ", ".join(stats.fmt_rate(r['student_rollouts']) for r in summary["dagger"]) + " |"]
+         if summary.get("dagger") else []) + [
         "",
         "Validation success selects the checkpoint; it is not a test result. Report the test-id and",
         "test-ood evaluation (`tt tacit eval`) instead.",

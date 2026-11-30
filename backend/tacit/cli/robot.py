@@ -175,10 +175,12 @@ def register(app: typer.Typer) -> None:
               val_every: int = typer.Option(None, "--val-every", help="Steps between validation losses."),
               sim_val_every: int = typer.Option(None, "--sim-val-every", help="Steps between checkpoints run in simulation."),
               sim_val_episodes: int = typer.Option(None, "--sim-val-episodes", help="Validation episodes per checkpoint."),
+              dagger: int = typer.Option(None, "--dagger", help="DAgger rounds after training (0-10): the policy "
+                                                                "drives, the expert labels, fine-tune."),
               detach: bool = DETACH, json_out: bool = JSON) -> None:
         """Train a policy on a dataset: episode-level validation, checkpoints chosen in simulation."""
         body = _opts(steps=steps, seeds=seeds, preset=preset, policy=policy, device=device, batch=batch, lr=lr,
-                     val_every=val_every, sim_val_every=sim_val_every, sim_val_episodes=sim_val_episodes)
+                     val_every=val_every, sim_val_every=sim_val_every, sim_val_episodes=sim_val_episodes, dagger=dagger)
         res, snap = _start(f"/api/v2/robot/datasets/{dataset}/train", body, detach, json_out)
         if snap is None:
             return
@@ -193,7 +195,11 @@ def register(app: typer.Typer) -> None:
         for s in run.get("seeds_summary") or []:
             _say(False, f" seed {s['seed']}  loss {s['final_loss']:.4f}  val {s['final_val_loss']:.4f}  "
                         f"best step {s['best_step']}  sim-val {fmt_rate(s['best_sim_val'])}")
-        _say(False, f"Best     seed {b.get('seed')} @ step {b.get('step')} · sim-val {fmt_rate(b.get('sim_val'))}")
+        for r in run.get("dagger") or []:
+            _say(False, f" DAgger round {r['round']}: policy {fmt_rate(r['student_rollouts'])} on its rollouts · "
+                        f"sim-val {fmt_rate(r['sim_val'])}")
+        _say(False, f"Best     seed {b.get('seed')} @ step {b.get('step')}" + (f" (DAgger round {b['round']})" if b.get("round") else "")
+                    + f" · sim-val {fmt_rate(b.get('sim_val'))}")
         _say(False, f"Run      {run['id']} · {', '.join(run.get('files') or [])}")
         _say(False, f"Next: {tt(f'eval {run['id']} --skill {run['skill_id']} --baseline scripted')}")
 

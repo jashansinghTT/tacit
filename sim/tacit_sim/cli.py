@@ -191,7 +191,7 @@ def _train_config(args):
                        seeds=tuple(range(seeds)), device=args.device, val_every=args.val_every,
                        sim_val_every=p["sim_val_every"] if args.sim_val_every is None else args.sim_val_every,
                        sim_val_episodes=p["sim_val_episodes"] if args.sim_val_episodes is None else args.sim_val_episodes,
-                       sim_val_workers=args.sim_val_workers, threads=args.threads)
+                       sim_val_workers=args.sim_val_workers, threads=args.threads, dagger=getattr(args, "dagger", 0) or 0)
 
 
 def _run_train(args, dataset_dir, out_dir, cfg, quiet=False):
@@ -407,6 +407,7 @@ def parser() -> argparse.ArgumentParser:
     add(p, "--sim-val-workers", type=int, default=2)
     add(p, "--threads", type=int, default=2)
     add(p, "--resume", action="store_true")
+    add(p, "--dagger", type=int, default=0, help="DAgger rounds after training (the policy drives, the expert labels)")
     common(p)
     p.set_defaults(fn=cmd_train)
 
