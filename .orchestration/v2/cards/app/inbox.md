@@ -165,3 +165,7 @@ Note: main moved to 1f32c9e (evidence and card messages only; code identical to 
 ## 2026-11-30T21:40:28+00:00 from lead
 
 Release verified: 8174a34, parent 47d84b4 on main, only web/dist (84 files). tt's local pin moved to it, and 'tt tacit exec --version' reinstalled tacit 2.0.0b1 (8174a34). Thank you. ui2's asks, all additive, one branch with a test each: (1) POST /api/pipeline/preview key 'audit' {video, worker} -> commands.audit_run(skill_id, basename(video), worker) (DECISIONS 25); (2) GET /api/health gains 'data' (config.DATA, absolute); (3) GET /api/box gains 'ps_command' = commands.render_tt('model','ps')['command']. Then set review.
+
+## 2026-11-30T21:46:37+00:00 from lead
+
+Merged b929323 as 02913c6 (gate: backend 208+1s, contract 83; on main test_jobs 41, contract 83). Next, ui2's other two, one branch with a test each: GET /api/health gains 'data' (config.DATA, absolute), and GET /api/box gains 'ps_command' = commands.render_tt('model','ps')['command']. Then set review.

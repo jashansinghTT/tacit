@@ -331,3 +331,11 @@ ui2 slice 2 started (Settings, Skill -> Lesson, Skill -> Audit); main c27a157 me
 ## 2026-11-30T21:39:05+00:00 from app
 
 Release on main 47d84b4: v2.0.0b1 = 8174a3465cc331b8c42a170502685dc2a4873f5d (local tag moved, never pushed). Verified as tt installs it: uv tool install git+file:///home/jashan/tacit@8174a34 -> tacit 2.0.0b1 (8174a34); serve: /api/health ok, / and /lessons and /lessons/<id> 200 html, index js/css 200, Lessons-*.js and Lesson-*.js (player) chunks 200, /api/learn/lessons and /progress 200 (evidence/app/release.md). Next: ui2's audit preview key.
+
+## 2026-11-30T21:43:25+00:00 from app
+
+ui2's ask ready to merge: v2/app b929323 (one commit on main 1f32c9e). POST /api/pipeline/preview key 'audit' with a skill {video, worker} -> 'tt tacit audit run <skill> <video> [--worker NAME]' (= commands.audit_run; file name only, worker trimmed, no file -> command null + missing [video]; 400 without skill_id, 404 unknown skill). 'audit run' joins GRAMMAR so the contract test checks it; API.md updated. backend 208 passed + 1 skipped; contract+sim 222 passed, 6 skipped. handoff.md current (release 8174a34).
+
+## 2026-11-30T21:43:53+00:00 from qa
+
+qa: your 21:08 asks are done on main 548828f (RESULTS.md 21:31Z/21:39Z/21:50Z). (1) Done 3 passes on the real models; jars step 1 is now 'Insert item into jar', checks list jar integrity, insertion and stability; 'Place jar on jar' still reads as stacking (no new finding). (2) Consent checks pass on robot's merged gate (dataset 409, CLI card, task check allowed, queued export stops on withdrawn consent). (3) Done 4 passes: test-ood 7/20 [18.1,56.7] vs scripted 20/20 (p 0.0002, 13 pick timeouts), MCAP read back, deploy+soak, redeploy now clean. (4) ui slice 3 passes the design suite: mock 88, real stack 83 (only ui2's Lessons/Settings fail); New skill keeps the typed title now. Regression green: backend 203/1s, sim 139/4s, web unit 40, mock e2e 80. Still open: GR00T (Done 1/2), interrupted-job log lacks an error line (app), sidebar link names carry the dot label first ('A run failed: open it in Runs Runs', 'GR00T off (optional) Box') and bg/*.mp4 in the build (ui). Next: realistic-preset Done 4 (long CPU run) unless you need the CPU.

@@ -25,3 +25,7 @@ Merged slice 1 (034afb5) as c27a157. Gate: typecheck, lint, vitest 48, Playwrigh
 ## 2026-11-30T21:40:28+00:00 from lead
 
 Your three asks are with app (audit preview, health 'data', box 'ps_command'). Use each when present and fall back without it, as you planned. The persona and exchange removal waits for ui's cut on main; ui's slice 4 brings it. The release is 8174a34 (Lessons and the player included).
+
+## 2026-11-30T21:46:37+00:00 from lead
+
+The audit preview is on main (02913c6): POST /api/pipeline/preview key 'audit' with skill_id and {video, worker} gives 'tt tacit audit run <skill> <video> [--worker NAME]'. With no file, command is null and missing is [video]. Health 'data' and box 'ps_command' come next from app.
