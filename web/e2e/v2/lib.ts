@@ -4,6 +4,11 @@ import { createRequire } from 'node:module'
 import { homedir } from 'node:os'
 import { dirname } from 'node:path'
 
+/** A command block's code: labelled "Command", or "<step title> command" inside a step panel. */
+export const CMD = 'code[aria-label$="command" i]'
+/** Its copy button: "Copy command" or "Copy <step title> command". */
+export const COPY = /^copy (.+ )?command$/i
+
 /** True when the suite runs against the real app (anything but the in-app mock). */
 export const REAL = !process.env.QA_MOCK
 export const RUN_DIR = process.env.QA_RUN_DIR ?? '/tmp/tacit-qa'
@@ -111,7 +116,16 @@ export async function shot(page: Page, info: TestInfo, name: string): Promise<st
   const w = page.viewportSize()?.width ?? 0
   const file = `${RUN_DIR}/shots/${themeOf(info)}/${name}-${w}.png`
   mkdirSync(dirname(file), { recursive: true })
+  // The shell is fixed and <main> scrolls inside it, so fullPage alone stops at the viewport: grow the viewport
+  // to fit main's content for the picture (capped), then put it back.
+  const size = page.viewportSize()
+  const extra = await page.evaluate(() => {
+    const m = document.querySelector('main#main') as HTMLElement | null
+    return m ? Math.max(0, m.scrollHeight - m.clientHeight) : 0
+  })
+  if (size && extra > 0) await page.setViewportSize({ width: size.width, height: Math.min(size.height + extra, 8000) })
   await page.screenshot({ path: file, fullPage: true })
+  if (size && extra > 0) await page.setViewportSize(size)
   return file
 }
 

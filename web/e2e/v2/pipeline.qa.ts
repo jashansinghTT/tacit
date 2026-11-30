@@ -1,6 +1,6 @@
 import type { Page } from '@playwright/test'
 import { fileURLToPath } from 'node:url'
-import { REAL, axe, expect, resolvePath, saveJson, shot, test, writableSkill } from './lib'
+import { axe, CMD, COPY, expect, REAL, resolvePath, saveJson, shot, test, writableSkill } from './lib'
 
 /**
  * Done 4 and 5, the step panels: every step shows the exact command the backend renders (the same string
@@ -9,7 +9,7 @@ import { REAL, axe, expect, resolvePath, saveJson, shot, test, writableSkill } f
  */
 type Step = { key: string; command: string; argv: string[]; status: string; job_id: string | null }
 
-const panels = (page: Page) => page.locator('main section[aria-labelledby]').filter({ has: page.locator('code[aria-label="Command"]') })
+const panels = (page: Page) => page.locator('main section[aria-labelledby]').filter({ has: page.locator(CMD) })
 
 async function openPipeline(page: Page, path: string | null) {
   test.skip(!path, 'no skill to open on this stack')
@@ -27,8 +27,8 @@ test('every step panel shows its exact command, and on the real stack it is the 
   for (let i = 0; i < n; i++) {
     const p = panels(page).nth(i)
     await expect(p.locator('h3')).toHaveCount(1)
-    await expect(p.getByRole('button', { name: 'Copy command' })).toBeVisible()
-    const cmd = (await p.locator('code[aria-label="Command"]').first().textContent())?.trim() ?? ''
+    await expect(p.getByRole('button', { name: COPY })).toBeVisible()
+    const cmd = (await p.locator(CMD).first().textContent())?.trim() ?? ''
     expect(cmd, 'the command is a tt command, with no $ inside the copied text').toMatch(/^tt /)
     shown.push({ title: (await p.locator('h3').textContent())?.trim() ?? '', command: cmd, id: await p.getAttribute('id') })
   }
@@ -42,7 +42,7 @@ test('every step panel shows its exact command, and on the real stack it is the 
     for (const s of steps) {
       const panel = page.locator(`#step-${s.key}`)
       await expect(panel, `panel #step-${s.key}`).toHaveCount(1)
-      await expect(panel.locator('code[aria-label="Command"]').first(), `${s.key}: shown command is the backend's`).toHaveText(s.command)
+      await expect(panel.locator(CMD).first(), `${s.key}: shown command is the backend's`).toHaveText(s.command)
     }
   }
 })
@@ -61,14 +61,14 @@ test('step states read in words, not colour alone, and a waiting step says what 
 
 async function firstCommand(page: Page) {
   const p = panels(page).first()
-  return { panel: p, text: ((await p.locator('code[aria-label="Command"]').first().textContent()) ?? '').trim() }
+  return { panel: p, text: ((await p.locator(CMD).first().textContent()) ?? '').trim() }
 }
 
 test('copy works on localhost (secure context)', async ({ page, context }) => {
   await context.grantPermissions(['clipboard-read', 'clipboard-write'])
   await openPipeline(page, await resolvePath(page, ':skill'))
   const { panel, text } = await firstCommand(page)
-  await panel.getByRole('button', { name: 'Copy command' }).click()
+  await panel.getByRole('button', { name: COPY }).click()
   await expect(panel.getByRole('status')).toHaveText(/command copied/i)
   expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(text)
 })
@@ -88,7 +88,7 @@ test('copy works over plain HTTP (no navigator.clipboard): the textarea fallback
   })
   await openPipeline(page, await resolvePath(page, ':skill'))
   const { panel, text } = await firstCommand(page)
-  await panel.getByRole('button', { name: 'Copy command' }).click()
+  await panel.getByRole('button', { name: COPY }).click()
   await expect(panel.getByRole('status')).toHaveText(/command copied/i)
   const copied = await page.evaluate(() => (window as unknown as { __copied: string[] }).__copied)
   expect(copied, 'execCommand("copy") ran with exactly the command (no "$")').toContain(text)
@@ -110,7 +110,7 @@ test('copy on the real LAN address (QA_LAN_URL)', async ({ browser }) => {
   await openPipeline(page, await resolvePath(page, ':skill'))
   expect(await page.evaluate(() => window.isSecureContext)).toBe(false)
   const { panel, text } = await firstCommand(page)
-  await panel.getByRole('button', { name: 'Copy command' }).click()
+  await panel.getByRole('button', { name: COPY }).click()
   await expect(panel.getByRole('status')).toHaveText(/command copied/i)
   expect(await page.evaluate(() => (window as unknown as { __copied: string[] }).__copied)).toContain(text)
   await ctx.close()
@@ -124,8 +124,8 @@ test('Run streams the live log into the panel, and the panel shows the job the A
   await openPipeline(page, path)
   const panel = page.locator('#step-task')
   await panel.locator('h3 button, h3[role="button"], button[aria-expanded]').first().click().catch(() => undefined)
-  const shownCmd = ((await panel.locator('code[aria-label="Command"]').first().textContent()) ?? '').trim()
-  await panel.getByRole('button', { name: /^(run|re-run|retry)$/i }).first().click()
+  const shownCmd = ((await panel.locator(CMD).first().textContent()) ?? '').trim()
+  await panel.getByRole('button', { name: /^(run|re-run|retry)\b/i }).first().click()
   await expect(panel.getByText(/queued|running/i).first()).toBeVisible({ timeout: 30_000 })
   const log = panel.getByRole('log')
   const linesWhileRunning: number[] = []
@@ -172,7 +172,7 @@ test('a failed step shows the failure card: cause, evidence, consequence, Retry'
   test.skip(!REAL && (await failed.count()) === 0, 'the mock has no failed step on its first skill')
   await expect(failed).toBeVisible()
   if (cause) await expect(failed.getByText(cause, { exact: false })).toBeVisible()
-  await expect(failed.getByRole('button', { name: /retry/i })).toBeVisible()
+  await expect(failed.getByRole('button', { name: /^retry\b/i })).toBeVisible()
   await expect(failed.getByRole('button', { name: /view log/i }).or(failed.getByRole('log')).first()).toBeVisible()
   await expect(failed.locator('[role="alert"]'), 'a failure loaded with the page is plain content, not an alert').toHaveCount(0)
   await shot(page, info, 'failure-card')
@@ -200,7 +200,7 @@ test('a live failure (fault instance) is announced as an alert, then is plain co
   const job = await (await page.request.get(`/api/jobs/${step.job_id}`)).json()
   await expect(alert).toContainText(job.error.cause)
   await expect(alert).toContainText(job.error.consequence)
-  await expect(panel.getByRole('button', { name: /retry/i })).toBeVisible()
+  await expect(panel.getByRole('button', { name: /^retry\b/i })).toBeVisible()
   await shot(page, info, 'failure-live')
   await page.reload()
   await expect(panel.getByText(job.error.cause).first()).toBeVisible()

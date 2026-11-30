@@ -1,5 +1,5 @@
 import { fileURLToPath } from 'node:url'
-import { REAL, expect, saveJson, shot, test } from './lib'
+import { CMD, expect, REAL, saveJson, shot, test } from './lib'
 
 /**
  * Done 3 from the UI: New skill turns a video into a skill with the real models (steps, why, SOP,
@@ -17,7 +17,7 @@ test('New skill: visible labels, consent, and a command preview that follows the
   await expect(expert).toBeVisible()
   await expect(consent).toBeVisible()
   await expect(consent, 'consent is opt-in').not.toBeChecked()
-  const cmd = page.locator('code[aria-label="Command"]').first()
+  const cmd = page.locator(CMD).first()
   await expect(cmd).toHaveText(/^tt tacit skill ingest /)
   await name.fill('Kit bracket set')
   await expect(cmd, 'the preview quotes the title').toContainText(`--title 'Kit bracket set'`)
@@ -41,7 +41,7 @@ test('New skill from an upload becomes a ready skill on the real models', async 
   await page.getByLabel(/^name/i).fill(title)
   await page.getByLabel(/^expert/i).fill('QA Expert')
   await page.getByRole('checkbox', { name: /agrees|consent/i }).check()
-  const preview = ((await page.locator('code[aria-label="Command"]').first().textContent()) ?? '').trim()
+  const preview = ((await page.locator(CMD).first().textContent()) ?? '').trim()
   const t0 = Date.now()
   await page.getByRole('button', { name: /^start$/i }).click()
   await expect(page).toHaveURL(/\/skills\/sk_[0-9a-z]+/, { timeout: 120_000 })

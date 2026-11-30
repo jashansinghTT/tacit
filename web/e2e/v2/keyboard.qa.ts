@@ -1,5 +1,5 @@
 import type { Locator, Page } from '@playwright/test'
-import { expect, resolvePath, saveJson, test } from './lib'
+import { COPY, expect, resolvePath, saveJson, test } from './lib'
 
 /**
  * The keyboard-only walk of design brief 11: New skill → Pipeline → expand a step → Copy → Log, with a
@@ -45,7 +45,7 @@ test('keyboard only: New skill, then a skill pipeline: expand, copy, log', async
   await page.keyboard.press('Enter')
   await expect(toggle).toHaveAttribute('aria-expanded', before === 'true' ? 'false' : 'true')
 
-  const copy = page.getByRole('button', { name: 'Copy command' }).first()
+  const copy = page.getByRole('button', { name: COPY }).first()
   await page.context().grantPermissions(['clipboard-read', 'clipboard-write'])
   walk.copy = await tabTo(page, copy, 80)
   await page.keyboard.press('Enter')

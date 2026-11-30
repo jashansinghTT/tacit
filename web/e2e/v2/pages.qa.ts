@@ -1,4 +1,4 @@
-import { REAL, expect, saveJson, shot, test } from './lib'
+import { CMD, expect, REAL, saveJson, shot, test } from './lib'
 
 /**
  * Done 5 on Runs and Box: every job with its command and a live log modal; the box's four chips and one
@@ -41,9 +41,9 @@ test('Box: four chips, one serve panel per group with its tt serve command, no r
   await page.goto('/box')
   await page.waitForLoadState('networkidle')
   for (const chip of [0, 1, 2, 3]) await expect(page.getByText(new RegExp(`^chip ${chip}$`, 'i')).first(), `chip ${chip} tag`).toBeVisible()
-  const serve = page.locator('main section[aria-labelledby]').filter({ has: page.locator('code[aria-label="Command"]') })
+  const serve = page.locator('main section[aria-labelledby]').filter({ has: page.locator(CMD) })
   await expect(serve).toHaveCount(4)
-  const cmds = await serve.locator('code[aria-label="Command"]').allTextContents()
+  const cmds = await serve.locator(CMD).allTextContents()
   saveJson(info, 'box-serve-commands', cmds)
   const chips = cmds.map((c) => Number(c.match(/--device-id (\d)/)?.[1] ?? -1)).sort()
   expect(chips, 'one tt serve per chip, 0-3').toEqual([0, 1, 2, 3])
@@ -69,7 +69,7 @@ test('Skills: table with pipeline dots that have text, and an empty state that n
     if (await dots.count()) await expect(dots).toHaveAttribute('aria-label', /pipeline: \d+ of \d+ done/i)
   } else {
     await expect(page.getByText(/no skills yet/i)).toBeVisible()
-    await expect(page.locator('code[aria-label="Command"]').first()).toHaveText(/^tt tacit /)
+    await expect(page.locator(CMD).first()).toHaveText(/^tt tacit /)
   }
   await shot(page, info, 'skills')
 })
