@@ -488,9 +488,11 @@ def _target_near(point, tracks: list, i: int, exclude_id: int, names: dict, scal
 
 
 def _describe(kind: str, hand: str | None, obj: str | None, target: str | None) -> str:
+    """The observed action in words. For an insert, ``obj`` is what went in (None when the clip does not show it)
+    and ``target`` the container."""
     who = {"left": "the left hand", "right": "the right hand", "both": "both hands"}.get(hand or "", "one hand")
     if kind == "insert":
-        return f"Push the item held in {who} into the {obj}"
+        return f"Push {f'the {obj}' if obj else 'the item held'} in {who} into the {target}"
     if kind == "move":
         return f"Pick up the {obj} with {who} and set it down " + (f"by the {target}" if target else "in a new place")
     if kind == "lift_return":
@@ -653,6 +655,23 @@ def _approach(step: dict, pts: dict, times: list[float], scale: float, facing: b
     return None
 
 
+def _insert_parts(container, part: list[Episode], hand: str, names: dict[int, str], weight) -> tuple[str | None, str]:
+    """(object, to) of an insert (DECISIONS 35): ``to`` is the container; ``object`` is what went in, only when a
+    different track was in that hand during the step, else None (the draft says "the item held"). Never the
+    container itself. A held object that has the container's name (two instances of one label) is told apart:
+    the container becomes "other <label>"."""
+    sides = ("left", "right") if hand == "both" else (hand,)
+    held = Counter()
+    for e in part:
+        if e.track.id != container.id and e.side in sides:
+            held[e.track.id] += weight(e)
+    to = names[container.id]
+    if not held:
+        return None, to
+    obj = names[held.most_common(1)[0][0]]
+    return obj, (f"other {container.label}" if obj == to else to)
+
+
 def _step(part: list[Episode], i0: int, i1: int, phase: str | None, frames: list[dict], ctx: dict,
           scale: float, main=None) -> dict:
     """One step from the episodes that cover frames [i0, i1]: who, with what, and which kind of action
@@ -693,16 +712,19 @@ def _step(part: list[Episode], i0: int, i1: int, phase: str | None, frames: list
         kind = "lift"
     else:
         kind = "handle"
-    target = None
-    if kind in ("move", "place"):
+    target, obj = None, names[main.id]
+    if kind == "insert":   # the container is where it went; what went in is the other object in that hand, if seen
+        obj, target = _insert_parts(main, part, hand, names, lambda e: inside(e) + 4 * dt * sum(1 for i in e.held if i0 <= i <= i1))
+    elif kind in ("move", "place"):
         last = main.box_near(i1, span=10) or main.rest_box()
         target = _target_near(center(last), ctx["tracks"], i1, main.id, names, scale)
     others = [names[t] for t, _ in per_obj.most_common() if t != main.id]
     for tid in [main.id] + [t for t, _ in per_obj.most_common()]:
         ctx["named"].setdefault(tid, names[tid])
-    return {"i_start": i0, "i_end": i1, "hand": hand, "kind": kind, "object": names[main.id], "label": main.label,
+    near = [] if kind == "insert" else [target]
+    return {"i_start": i0, "i_end": i1, "hand": hand, "kind": kind, "object": obj, "label": main.label,
             "track": main.id, "target": target,
-            "objects": [names[main.id]] + [o for o in dict.fromkeys([target] + others) if o and o != names[main.id]]}
+            "objects": [names[main.id]] + [o for o in dict.fromkeys(near + others) if o and o != names[main.id]]}
 
 
 def segment_steps(frames: list[dict], max_steps: int = 12) -> list[dict]:
@@ -725,7 +747,7 @@ def segment_steps(frames: list[dict], max_steps: int = 12) -> list[dict]:
         gaze = _dominant(frames, a, b, lambda f: [f["gaze"]["target"]] if f.get("gaze") else [])
         out.append({"index": k + 1, "t_start": frames[a]["t"], "t_end": frames[b]["t"], "hand": s["hand"],
                     "objects": s["objects"], "gaze_target": gaze, "key_i": key_i, "draft": s["draft"],
-                    "object": s["object"], "to": s.get("target") or (s["object"] if s["kind"] == "insert" else None),
+                    "object": s["object"], "to": s.get("target"),
                     "from": None, "action": s["kind"], "approach": s.get("approach"),
                     "repeat": s["repeat"], "repeats": s["repeats"]})
     return out
@@ -895,7 +917,7 @@ class LiveSegmenter:
         return {"index": self.steps_closed, "t_start": round(s["t0"], 2), "t_end": round(s["t1"], 2), "hand": hand,
                 "objects": [names[main.id]] + [o for o in dict.fromkeys([target] + others) if o and o != names[main.id]],
                 "gaze_target": self.gaze_target, "why_closed": why, "action": kind,
-                "draft": _describe(kind, hand, names[main.id], target)}
+                "draft": _describe(kind, hand, None, names[main.id]) if kind == "insert" else _describe(kind, hand, names[main.id], target)}
 
     def _pause_fallback(self, f: dict, t: float) -> list[dict]:
         """Before any interaction: a pause after a stretch of hand movement closes a step (as the old segmenter did)."""
