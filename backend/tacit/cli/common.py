@@ -50,6 +50,10 @@ def start_hint() -> str:
     return "tt launch tacit" if frontend_tt() else "tacit up"
 
 
+def stop_hint() -> str:
+    return "tt launch stop tacit" if frontend_tt() else "tacit down"
+
+
 def err(message: str, *hints: str) -> None:
     """A failure on stderr: what went wrong, then what to do (`→ ...`)."""
     typer.secho(message, err=True, fg=typer.colors.RED)

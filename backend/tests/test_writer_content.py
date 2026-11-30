@@ -31,7 +31,7 @@ def test_names_and_checks_from_the_writer_are_kept_and_reach_the_sop(api, monkey
 
     monkeypatch.setattr(writer, "write_structure", fake_structure)
     monkeypatch.setattr(writer.llm, "chat", spy_chat)
-    sid = api.post("/api/skills", json={"source": "sample", "sample_id": "smp_unit", "title": "QA Check candle jars"}).json()["skill_id"]
+    sid = api.post("/api/skills", json={"source": "sample", "sample_id": "smp_unit", "title": "Check candle jars"}).json()["skill_id"]
     jid = api.post(f"/api/skills/{sid}/process").json()["job_id"]
     t0 = time.time()
     while api.get(f"/api/jobs/{jid}").json()["status"] not in ("done", "failed") and time.time() - t0 < 120:

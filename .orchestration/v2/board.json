@@ -1,14 +1,14 @@
 {
   "project": "tacit-v2",
-  "updated_at": "2026-11-30T19:26:22+00:00",
+  "updated_at": "2026-11-30T20:06:12+00:00",
   "hardware": {
     "chips": {
-      "0": "cli",
-      "1": "cli",
-      "2": "cli",
+      "0": "lead",
+      "1": "lead",
+      "2": "lead",
       "3": "cli"
     },
-    "note": "Hardware window for the cli card, all four chips (lead's grant, 19:27 UTC): H6 cold tt launch tacit (vision, speech and llm stopped first, down about 15-20 minutes; GR00T on chip 3 starts as optional and is stopped at the end), then H10-H17 on the default layout with Tacit bde4172. All stops and serves through tt. When done, cli leaves vision, speech and llm serving, chip 3 free, sets all four chips back to the lead here and messages the lead. Only the owner named here serves or stops models; everyone else calls running models read-only, and no other card runs real-model work until the lead's all-clear.",
+    "note": "cli's H-steps are done (20:05Z); chips 0-2 are back with the lead: vision chip 0, speech chip 1, llm chip 2, all serving. Chip 3 stays with cli for the one pinned try of GR00T's v1-era revision d173d98ee2 (20-minute bound, DECISIONS 31), then goes back to the lead free. Only the owner named here serves or stops models; everyone else calls running models read-only.",
     "disk_floor_gb": 60
   },
   "cards": [

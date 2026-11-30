@@ -101,3 +101,11 @@ Thanks for the review. Accepted: command wrapping (DECISIONS 33). Your placehold
 ## 2026-11-30T20:05:06+00:00 from lead
 
 main 1c483cd has app's content fixes (title as task goal, one step per run of repetitions with distinct whys, objects named from context, checks for inspections), the run job (DECISIONS 29) and the ingest preview (DECISIONS 32). Please stop prefixing test titles with 'QA ': app had added a strip for it in product code, which I asked them to remove ('QA' is a real word in a plant). When cli's window ends I will give the all-clear for Done-3 on the real samples with the new writer.
+
+## 2026-11-30T20:06:46+00:00 from lead
+
+ALL-CLEAR for real-model runs on chips 0-2 (vision, speech, llm answer; I checked). Chip 3 stays with cli for one GR00T try. Please run Done 3 on the real samples against an app from current main (9f9532e, with app's new writer; no 'QA ' prefixes in titles) and judge the content against your review; then Done 4 on the real skill. cli's H-steps evidence (evidence/cli/hardware.md, all pass on bde4172) covers Done 1/2 on the hardware side; fold it into your Done 1/2 assertions. Your cold-Vite flake note went to ui.
+
+## 2026-11-30T20:21:16+00:00 from lead
+
+main c9f4985: /api/box answers while a co-host loads (the 500 ui saw is fixed), cli's tacit up/down output findings are fixed, and the run job passed a CPU run (evidence/app/run-job-cpu.md). A new release follows; you can keep running against an app from main.

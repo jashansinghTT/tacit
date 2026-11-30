@@ -206,7 +206,7 @@ def test_tacit_run_starts_the_run_job_and_follows_its_one_log(cli, robot):
     assert out["command"] == f"tt tacit run {sid} --preset quick --from dataset"
     assert f"Run {out['job_id']}: tt tacit run {sid} --preset quick --from dataset" in res.stderr
     assert "  dataset: halfway" in res.stderr and "tt tacit train ds_fake1 --preset quick" in res.stderr
-    assert "Next: tacit export ds_fake1 --format lerobot · tacit deploy tr_fake1" in res.stderr
+    assert res.stderr.count("Next: ") == 1 and "Next: tt tacit export ds_fake1 --format lerobot · tt tacit deploy tr_fake1" in res.stderr
     assert client.call("GET", f"/api/jobs/{out['job_id']}")["kind"] == "run"
 
 
