@@ -96,7 +96,7 @@ and seeded history. Switches, set in `localStorage` before the page loads:
 
 ```bash
 npm test                                       # vitest: clipboard, argv, durations, log follow, stats, CSV
-npx playwright test --project=smoke            # mock backend (starts a mock dev server on :5719)
+npx playwright test --project=smoke            # mock backend (starts a mock dev server on :5719, or TACIT_E2E_PORT)
 TACIT_SHOTS_DIR=… npx playwright test --project=screenshots   # every route, light and dark
 TACIT_E2E_BASE=http://127.0.0.1:8710 npx playwright test --project=smoke   # the real stack
 ```
