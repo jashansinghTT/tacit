@@ -41,13 +41,26 @@ def _table(rows: list[list[str]], header: list[str]) -> str:
     return "\n".join(fmt.format(*[str(c) for c in r]).rstrip() for r in [header, *rows])
 
 
-def _skill_ready(skill_id: str, ui: Ui) -> dict:
+def _upload(video: Path, ui: Ui, *, title: str | None = None, expert: str | None = None, consent: bool = False) -> str:
+    """Upload a video as a new skill (with its expert and consent); returns the skill id."""
+    v = _video(video)
+    ui.say(f"Uploading {v.name} ({_size(v.stat().st_size)}) to {client.app_url()}")
+    form = {k: x for k, x in {"title": title, "expert": expert, "consent": "1" if consent else None}.items() if x}
+    with v.open("rb") as fh:
+        made = call("POST", "/api/skills", files={"file": (v.name, fh, "video/mp4")}, data=form, timeout=900.0)
+    sid = made["skill_id"]
+    if title:   # a title given here is the skill's name, not a placeholder the writer may replace
+        call("PATCH", f"/api/skills/{sid}", json={"title": title})
+    return sid
+
+
+def _skill_ready(skill_id: str, ui: Ui, hint: bool = True) -> dict:
     sk = call("GET", f"/api/skills/{skill_id}")
     ver = sk.get("verification") or {}
     score = f" · {ver['score']:.2f}" if isinstance(ver.get("score"), (int, float)) else ""
     ui.say(f"Skill {skill_id} is {sk.get('status')}: {client.app_url()}/skills/{skill_id}", "success" if sk.get("status") == "ready" else None)
     ui.note(f"“{sk.get('title')}” · {len(sk.get('steps') or [])} steps · 3D check {ver.get('status', 'pending')}{score}")
-    if sk.get("status") == "ready":
+    if sk.get("status") == "ready" and hint:
         ui.say(f"Next: {tt(f'task init {skill_id}')}")
     return sk
 
@@ -69,14 +82,7 @@ def register(app: typer.Typer) -> None:
         ui = Ui()
 
         def go():
-            v = _video(video)
-            ui.say(f"Uploading {v.name} ({_size(v.stat().st_size)}) to {client.app_url()}")
-            form = {k: v for k, v in {"title": title, "expert": expert, "consent": "1" if consent else None}.items() if v}
-            with v.open("rb") as fh:
-                made = call("POST", "/api/skills", files={"file": (v.name, fh, "video/mp4")}, data=form, timeout=900.0)
-            sid = made["skill_id"]
-            if title:   # a title given here is the skill's name, not a placeholder the writer may replace
-                call("PATCH", f"/api/skills/{sid}", json={"title": title})
+            sid = _upload(video, ui, title=title, expert=expert, consent=consent)
             ui.say(f"Processing {sid}")
             res, snap = start(f"/api/skills/{sid}/process", ui, detach=detach)
             out = {"ok": True, "skill_id": sid, "job_id": res["job_id"], "command": res.get("command")}
@@ -177,6 +183,20 @@ def register(app: typer.Typer) -> None:
             if json_out:
                 emit_json({"ok": True, **res, "job": snap})
         run_verb(go, json_out)
+
+    # ------------------------------------------------------------------------------------- run
+    @app.command("run", rich_help_panel=PANEL_SKILLS)
+    def run_(
+        target: str = typer.Argument(..., help="A video to make a skill from, or an existing skill id."),
+        preset: str = typer.Option("realistic", "--preset", help="realistic (1,000 episodes, 20k steps x 3 seeds) or quick."),
+        title: str = typer.Option(None, "--title", help="For a video: the skill's name."),
+        expert: str = typer.Option(None, "--expert", help="For a video: the expert in it."),
+        consent: bool = typer.Option(False, "--consent", help="For a video: the expert agrees to their motion data being used."),
+        json_out: bool = typer.Option(False, "--json", help="Print the result as JSON on stdout."),
+    ) -> None:
+        """Run every stage: the skill (from a video), the task check, a dataset, training and evaluation."""
+        ui = Ui()
+        run_verb(lambda: _run(target, preset, ui, title=title, expert=expert, consent=consent, json_out=json_out), json_out)
 
     # ------------------------------------------------------------------------------------ jobs
     @app.command("jobs", rich_help_panel=PANEL_JOBS)
@@ -332,3 +352,64 @@ def register(app: typer.Typer) -> None:
                 import webbrowser
                 webbrowser.open(url)
         run_verb(go)
+
+
+def _stage(ui: Ui, n: int, title: str, cmd: dict) -> None:
+    ui.say("")
+    ui.say(f"[{n}/5] {title}", "accent")
+    ui.note(cmd["command"])
+
+
+def _run(target: str, preset: str, ui: Ui, *, title=None, expert=None, consent=False, json_out=False) -> dict:
+    """`tacit run`: each stage through the API, following its job, with the command that runs it alone."""
+    from .. import commands
+    out: dict = {"ok": False, "preset": preset}
+    path = Path(target)
+    if path.suffix.lower() in VIDEO_TYPES or path.is_file():
+        _stage(ui, 1, "Skill from the video", commands.render("skill ingest", target, title=title, expert=expert, consent=consent))
+        sid = _upload(path, ui, title=title, expert=expert, consent=consent)
+        start(f"/api/skills/{sid}/process", ui)
+    else:
+        sid = target
+        sk = call("GET", f"/api/skills/{sid}")
+        _stage(ui, 1, "Skill", commands.skill_process(sid))
+        if sk.get("status") == "ready":
+            ui.row("○", f"{sid} is ready: {sk.get('title')}", "muted")
+        else:
+            start(f"/api/skills/{sid}/process", ui)
+    out["skill_id"] = sid
+    out["skill"] = _skill_ready(sid, ui, hint=False)   # `run` goes on to the task itself
+
+    _stage(ui, 2, "Check the task (scripted expert, every split)", commands.render("task check", sid))
+    _, snap = start(f"/api/v2/robot/{sid}/task/check", ui, json={"episodes": 20})
+    check = snap.get("result") or {}
+    out["task_check"] = check
+    if not check.get("ok", True):
+        raise Failure("The scripted expert cannot do this task", detail=check.get("reason") or "",
+                      consequence="No dataset was built: a policy cannot learn what its teacher cannot do.",
+                      actions=[f"See the task and its check: {tt(f'task init {sid}')}", f"Edit the skill's steps, then: {tt(f'run {sid}')}"])
+
+    _stage(ui, 3, "Build a dataset", commands.render("dataset build", sid, preset=preset))
+    res, _ = start(f"/api/v2/robot/{sid}/datasets", ui, json={"preset": preset})
+    ds = out["dataset_id"] = res["dataset_id"]
+
+    _stage(ui, 4, "Train a policy", commands.render("train", ds, preset=preset))
+    res, _ = start(f"/api/v2/robot/datasets/{ds}/train", ui, json={"preset": preset})
+    run_id = out["run_id"] = res["run_id"]
+
+    _stage(ui, 5, "Evaluate against the scripted expert", commands.render("eval", run_id, skill=sid, preset=preset, baseline="scripted"))
+    res, _ = start("/api/v2/robot/evals", ui, json={"skill_id": sid, "target": run_id, "preset": preset, "baseline": "scripted"})
+    ev = out["eval"] = call("GET", f"/api/v2/robot/evals/{res['eval_id']}")
+    out["eval_id"], out["ok"] = res["eval_id"], True
+    ui.say("")
+    try:
+        from .robot import eval_table
+        table = eval_table(ev)
+    except (ImportError, KeyError, TypeError):
+        table = "\n".join(f"{s_['name']}: {s_.get('k')}/{s_.get('n')}" for s_ in ev.get("splits") or [])
+    if json_out:
+        emit_json(out)
+    else:
+        typer.echo(table)
+    ui.say(f"Next: {tt(f'export {ds} --format lerobot')} · {tt(f'deploy {run_id}')}")
+    return out
