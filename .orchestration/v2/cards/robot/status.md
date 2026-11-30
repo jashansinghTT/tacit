@@ -1,31 +1,29 @@
 # Status: robot
-State: running
-Updated: 2026-11-30T21:36:10+00:00
+State: done
+Updated: 2026-11-30T22:12:00+00:00
 
 ## Works
-- M1 and M2 merged on main (M2: a0124f4); the export order fix and the ZeroMQ bridge merged (3bfd8d8).
-  main c27a157 merged into v2/robot.
-- The 21:07 fix, on its own commit 7079943: a malformed export is 400 in every environment; only a
-  well-formed request for a missing format package is 501 (test hides onnx and mcap_ros2). Backend green
-  without the optional packages (203 passed, 4 skipped) and with them (206 passed, 1 skipped).
-- cc1ef15 (M3): ZeroMQ bridge with the loopback equality test; sim green in both environments (148+2s root,
-  146+4s own project), contract 81 passed. Details in handoff.md.
+- M1, M2 and the bridge merged on main (3bfd8d8).
+- M3 ready at v2/robot b330e35 (main 713ef76 merged in): human-demonstration export (LeRobot v3/v2.1, ROS 2 MCAP, no
+  video; consent; the real "Place flowers in a vase" skill valid and loaded by LeRobot 0.7), DECISIONS 38 Watch
+  (POST /evals/{id}/watch; 60 of 60 episodes of M2's real sort2 eval replay to their CSV rows), the
+  external-simulator adapter (bit for bit against MuJoCo) and the Isaac scripts (not run: no GPU), GR00T baseline
+  and open-loop check reported not run (DECISIONS 37), docs (API.md, SPEC F5, SIM_CARD, README).
+- Tests: sim 168+2s (root env; own project with LeRobot), 164+6s (own project as qa runs it); backend 214+1s,
+  210+5s without the optional packages; contract 83 (separate pytest calls).
+- Evidence: evidence/robot/m3.md (+ m3/); handoff.md. Disk: data/ 3,235 MB -> 51 MB.
 
 ## Next
-- M3, in this order: human-demonstration export (S0) as LeRobot v3/v2.1 and ROS 2 MCAP from a skill
-  (written and tested, set aside until this merge: both hands per frame only where tracked, gaze, detections,
-  steps, /tf_static twin->camera; LeRobot itself loads the v3 and converted v2.1 datasets; backend
-  `POST /exports {source: sk_...}` with DECISIONS 34, consent and a 409 when there is no twin);
-  DECISIONS 38 (replay one evaluated episode for Watch, named in CONTRACT.md and docs/API.md); Isaac
-  scripts headed "not run: no GPU"; GR00T baseline and open-loop check reported "not run" (DECISIONS 37);
-  SIM_CARD, docs/API.md, evidence/robot/m3.md; disk: delete intermediate datasets/runs in data/ once the
-  evidence cites what it keeps.
+- After the merge: the --source human (mimic) stretch only if asked; otherwise M3 closes the card.
 
 ## Blockers
 None.
 
 ## For the lead
-- The root pyproject `robot` extra needs `"pyzmq>=25"` for `tacit sim serve|check` (exit 7 without it).
+- Please merge v2/robot b330e35 (M3).
+- CONTRACT.md (main checkout, uncommitted): section 3 gains the Watch row and the skill export source; section 4
+  names tt tacit sim serve|check and deploy --status|--stop.
+- Root pyproject robot extra needs "pyzmq>=25" for tacit sim serve|check (exit 7 without it).
 
 ## Needs the user
 None.

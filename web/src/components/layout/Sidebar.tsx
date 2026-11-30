@@ -1,4 +1,4 @@
-import { useMemo, type ComponentType, type SVGProps } from 'react'
+import { useId, useMemo, type ComponentType, type SVGProps } from 'react'
 import { Link, NavLink, useMatch } from 'react-router-dom'
 import { AIVideoGen, CircleAdd, ClockCounterClockwise, Gear, OrgUniversity, QuietBox, Sidebar as SidebarIcon, Tenstorrent } from '@tenstorrent/vesper/icons'
 import { Button } from '@tenstorrent/vesper/button'
@@ -45,11 +45,12 @@ function groupRecent(skills: SkillSummary[], now = Date.now()) {
   return groups.filter((g) => g.items.length > 0)
 }
 
+/** The dot is decoration; its words are the link's description (the link's name stays its label). */
 function DotBadge({ dot }: { dot: Dot }) {
   return (
     <span
-      role="img"
-      aria-label={dot.label}
+      aria-hidden
+      data-label={dot.label}
       className={cn(
         'absolute -top-1 -right-1 h-1.5 w-1.5 rounded-full',
         dot.tone === 'error' ? 'bg-vesper-background-error-base' : 'animate-pulse bg-vesper-background-warning-base',
@@ -60,13 +61,15 @@ function DotBadge({ dot }: { dot: Dot }) {
 
 function SidebarLink({ item, collapsed, onNavigate }: { item: NavItem; collapsed: boolean; onNavigate?: () => void }) {
   const Icon = item.icon
+  const dotId = `${useId()}-dot`
   const link = (
     <NavLink
       to={item.to}
       end={item.end}
       onClick={onNavigate}
       data-testid={item.testId}
-      aria-label={collapsed ? item.label : undefined}
+      aria-label={item.label}
+      aria-describedby={item.dot ? dotId : undefined}
       className={({ isActive }) =>
         cn(
           'flex h-10 items-center gap-vesper-3 rounded-vesper-2 px-vesper-3 outline-none focus-visible:shadow-vesper-focus-ring',
@@ -80,6 +83,11 @@ function SidebarLink({ item, collapsed, onNavigate }: { item: NavItem; collapsed
         <Icon className="h-5 w-5" aria-hidden />
         {item.dot && <DotBadge dot={item.dot} />}
       </span>
+      {item.dot && (
+        <span id={dotId} className="sr-only">
+          {item.dot.label}
+        </span>
+      )}
       <Typography
         as="span"
         variant="label-md"

@@ -1,34 +1,38 @@
-# Handoff: robot, export refusal order (the 21:07 fix), with the ZeroMQ bridge riding along
+# Handoff: robot, M3 (where it is honest)
 
-Branch `v2/robot` at `7079943` (main 2f4a58c merged in). Two commits on top of main:
+Branch `v2/robot` at `b330e35` (main merged in). Evidence: `~/tacit/.orchestration/v2/evidence/robot/m3.md`
+(+ `m3/`: the real human-export summary, the 60-episode Watch replay, the bridge check). M1 and M2 are merged,
+and so is the bridge (3bfd8d8).
 
-- `7079943` Refuse a malformed export with 400 whatever is installed. `create_export` now checks the format,
-  the source kind and that the source exists before it asks whether onnx/mcap_ros2 is installed, so a
-  malformed request is 400 (or 404) in every environment and only a well-formed request for a format that
-  cannot be written here is 501. New test `test_export_without_the_format_package` hides both packages
-  (monkeypatched find_spec): ds as onnx -> 400, tr_nothere -> 404, a real run as onnx -> 501, a real dataset
-  as mcap -> 501.
-- `cc1ef15` (M3, first item) Serve a task's episodes over ZeroMQ, equal bit for bit to running them in
-  process: `tacit_sim.bridge` (protocol, EpisodeEnv, BridgeServer, RemoteEnv, check), `tacit-sim sim
-  serve|check`, `tacit sim serve <skill> | check --endpoint` (exit 7 without pyzmq). Tests: loopback equality
-  with a trained policy, scripted actions, remote errors (server keeps serving), silent-endpoint timeout,
-  the check contract, protocol rejection.
+## Gate
 
-## Tests (at 7079943, run in this worktree)
+| M3 item | Result |
+|---|---|
+| Human demonstration export (S0) with consent | done: `tt tacit export <skill> --format lerobot\|lerobot-v21\|mcap` (route: `POST /exports {source: sk_…}`), no video ever. The real "Place flowers in a vase" skill: 445 frames, valid in all three formats, LeRobot 0.7 loads v3.0 and converted v2.1; withdrawn consent = 409 with the next step |
+| ZeroMQ bridge loopback | merged in 3bfd8d8; re-measured: p50 0.73 ms, p99 3.89 ms per step, 499 B |
+| DECISIONS 38 Watch | `POST /api/v2/robot/evals/{id}/watch` + the existing `/ws/robot/{run_id}`; done carries `trial.matches/message`. 60 of 60 episodes of M2's real sort2 eval replay to their CSV rows (16 failures among them). In CONTRACT.md 3 and docs/API.md |
+| Isaac scripts | `sim/scripts/isaac_env_server.py`, `isaac_eval_client.py`: NOT RUN (no GPU). Their Tacit side (`tacit_sim/bridge/external.py`) is tested bit for bit against MuJoCo |
+| GR00T baseline and open-loop check | not run: GR00T's bundle does not boot on this box (DECISIONS 37); code and tests kept, live tests skipped |
+| `--source human` (stretch) | not done |
+| tests | sim 168+2s (root env and own project with LeRobot), 164+6s (own project, as qa runs it); backend 214+1s, 210+5s without the optional packages; contract 83 (details in m3.md 6) |
 
-| Suite | Command | Result |
-|---|---|---|
-| backend, without onnx/onnxruntime/mcap_ros2/pyzmq | `PYTHONPATH=backend:sim ~/tacit/.venv/bin/python -m pytest backend/tests` | 203 passed, 4 skipped |
-| backend, my env (robot extra) | `.venv/bin/python -m pytest backend/tests` | 206 passed, 1 skipped |
-| sim, root env | `cd sim && TACIT_LEROBOT_PYTHON=../.venv-lerobot/bin/python ../.venv/bin/python -m pytest tests` | 148 passed, 2 skipped (GR00T live) |
-| sim, own locked project (MuJoCo 4.0.1) | `cd sim && uv run --frozen pytest tests` | 146 passed, 4 skipped (2 LeRobot load without TACIT_LEROBOT_PYTHON, 2 GR00T live) |
-| contract | `.venv/bin/python -m pytest tests/contract` | 81 passed |
+## What landed
 
-The sim runs had my uncommitted M3 work in the tree (additive: new ROS 2 message definitions, a scalar
-column for one-dimensional LeRobot features) with its new test file left out; that work is now set aside
-and the worktree is exactly 7079943.
+- sim: `datasets/human.py` (+ ROS 2 geometry_msgs/vision_msgs definitions in `ros2.py`; one-dimensional LeRobot
+  features written as floats, which LeRobot requires), `evaluate.episode_job/episode_runner/read_episodes/
+  trial_check` and `task.json` kept with every eval, `bridge/external.py` (ExternalEnv, scene_of, MujocoBackend;
+  `EpisodeEnv(make_env=)`, `BridgeServer(env=)`), `env.grasp_geometry`, the two Isaac scripts, SIM_CARD/README.
+- backend: the `sk_` export route and job, the Watch route and its stream (`lab.watch`, the `trial` on done),
+  `tacit export` help.
+- docs: API.md (Watch, the demonstration export, the export refusal order, `tacit sim serve|check` and the bridge
+  protocol), SPEC F5 items 8-10. CONTRACT.md (in the main checkout, not committed by me): section 3 gains the Watch
+  row and the skill export source; section 4 names `tt tacit sim serve|check` and `deploy --status|--stop`.
 
 ## For the lead
 
-- The root pyproject's `robot` extra (app's file) has no `pyzmq`, so an install with only that extra
-  gets exit 7 from `tacit sim serve|check` (with the next step). One line: add `"pyzmq>=25"` to it.
+- The root pyproject `robot` extra still lacks `pyzmq>=25` (app's file): without it `tacit sim serve|check` exit 7.
+- CONTRACT.md edits are uncommitted in the main checkout (sections 3 and 4).
+- ui: Watch = POST `/api/v2/robot/evals/{id}/watch {split, seed, arm, realtime}` → `{run_id, ws, episode}`; the
+  viewer reads `ws` as today; `meta.episode` names the trial; `done.trial.message` is the line to show
+  ("matches the evaluated trial" or what differs).
+- Disk: robot data in this worktree 3,235 MB → 51 MB; kept each run's best policy and summaries.

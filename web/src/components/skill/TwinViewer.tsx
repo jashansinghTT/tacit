@@ -6,18 +6,11 @@ import * as THREE from 'three'
 import type { Twin, TwinFrame, Vec3 } from '@/lib/api'
 import { nearestFrame, POSE_CONNECTIONS } from '@/lib/geometry'
 import { GhostHand } from '@/three/GhostHand'
-import { twinView, type View } from './twinView'
+import { TWIN_LAYERS, twinView, type TwinLayers, type View } from './twinView'
 import { PointCloud } from '@/three/PointCloud'
 
-export interface TwinLayers {
-  body: boolean
-  hands: boolean
-  gaze: boolean
-  objects: boolean
-  cloud: boolean
-}
-
-export const TWIN_LAYERS: TwinLayers = { body: true, hands: true, gaze: true, objects: true, cloud: true }
+// the layers live in twinView.ts, which has no three.js, so pages can import them without the 3D chunk
+export { TWIN_LAYERS, type TwinLayers }
 
 function CameraRig({ view }: { view: View }) {
   const { camera } = useThree()

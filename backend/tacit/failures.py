@@ -149,10 +149,22 @@ def card(job: Any = None, *, cause: str, detail: str = "", evidence: str = "", c
             "actions": acts, "log_path": log_path}
 
 
-def interrupted(job_id: str, cli: str | None, stage: str, log_path: str | None) -> dict:
-    """For a job that was running when the app stopped."""
+INTERRUPTED = "Interrupted: the app stopped while this job ran; run its command again"
+
+
+def interrupted(job_id: str, cli: str | None, stage: str, log_path: str | None, *, stages: list[dict] | None = None,
+                log_line: int | None = None) -> dict:
+    """For a job that was running when the app stopped: the stage it was in did not finish and the ones after it
+    did not run. ``log_line`` is the line startup added to its log (the evidence)."""
+    stages = stages or []
+    label = next((s.get("label") or s.get("name") for s in stages if s.get("name") == stage), None) or stage
+    after = [s.get("label") or s.get("name") for s in stages if s.get("status") == "pending"]
+    if label:
+        consequence = f"“{label}” did not finish" + (f"; {', '.join(after)} did not run." if after else ".")
+    else:
+        consequence = "The job did not finish" + (f"; {', '.join(after)} did not run." if after else ".")
     acts = [action("Run it again", "retry", cli)] if cli else []
     acts.append(action("Read the log", "log", commands.logs(job_id, follow=False)["command"]))
     return {"cause": "The app stopped while this job ran", "detail": "Tacit was restarted or stopped mid-job.",
-            "evidence": f"last stage: {stage}" if stage else "", "consequence": "The job did not finish; nothing after its last stage ran.",
-            "actions": acts, "log_path": log_path}
+            "evidence": f"log line {log_line}: {INTERRUPTED}" if log_line else (f"last stage: {label}" if label else ""),
+            "consequence": consequence, "actions": acts, "log_path": log_path, "log_line": log_line}

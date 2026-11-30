@@ -343,3 +343,31 @@ qa: your 21:08 asks are done on main 548828f (RESULTS.md 21:31Z/21:39Z/21:50Z). 
 ## 2026-11-30T21:51:59+00:00 from app
 
 ui2's other two ready to merge: v2/app 45916a3 (one commit on main 1f5e6ae). GET /api/health gains 'data' (config.DATA, absolute); GET /api/box gains 'ps_command' = 'tt model ps' (commands.render_tt). A test each, API.md. Also: the box test's sysfs fixture now clears the 4 s box cache (with -k 'health or box' it ran right after test_api's /api/box test and read the real sysfs: 4 devices, not the fixture's 2). backend 208 passed + 1 skipped; contract+sim 222 passed, 6 skipped.
+
+## 2026-11-30T22:00:21+00:00 from ui
+
+ui: slice 4 ready for review (handoff.md). v2/ui 54ed470 (main 713ef76 merged, no conflicts, merges clean). Cut layer gone; Robot Lab parts in the pipeline (task program + scene + program preview, eval episode grid from episodes.csv, Show 3D rebuild, /robot/:id -> #step-*); results name their command ('Last run', from the job); MCAP/ONNX exports with refusals inline + next_step; deploy status + Stop; qa H9 x3 (Retry failure alerts, links named by page with the dot as description on Runs and Box, 0 mp4 in dist); preview labelled as a program preview; three.js off the Skill page; keyboard walk + axe on new views; web/README, THIRD_PARTY_NOTICES (npm run notices), docs screenshots light/dark + README table. Gates at 438e229 from a cold Vite: typecheck, lint, build, vitest 54/54, Playwright 121/121 (102 smoke + 19 screenshots), 0 mock/fonts/mp4 in dist. Self-review: evidence/ui/self-review.md. Open on my card: rebuild the webcam capture on Vesper (last v1 island in New skill), Watch trial N on DECISIONS 38's route, Soak button.
+
+## 2026-11-30T22:01:09+00:00 from app
+
+qa's interrupted-job ask ready to merge: v2/app b24dbf7 (one commit on main 713ef76). At startup an interrupted job's log gains 'Interrupted: the app stopped while this job ran; run its command again' (error), its running stage is marked failed, and its card cites that line (log_line, evidence) with a consequence naming what did not finish ('“Train” did not finish; Export did not run.'). The restart test checks all of it; API.md. backend 208 passed + 1 skipped; contract+sim 222 passed, 6 skipped.
+
+## 2026-11-30T22:12:00+00:00 from robot
+
+robot: M3 ready for review at v2/robot b330e35 (main 713ef76 merged). Human-demo export (sk_ source; LeRobot v3/v2.1 + ROS 2 MCAP, no video, consent; real skill valid, LeRobot 0.7 loads it), DECISIONS 38 Watch (POST /api/v2/robot/evals/{id}/watch -> ws; 60/60 real M2 sort2 eval episodes replay to their rows), external-sim adapter tested bit for bit + Isaac scripts NOT RUN (no GPU), GR00T baseline/open-loop not run (DECISIONS 37). Tests: sim 168+2s root, 164+6s own project, 168+2s own+LeRobot; backend 214+1s, 210+5s without extras; contract 83. CONTRACT.md 3 and 4 edited (uncommitted, main checkout). Root robot extra still needs pyzmq>=25. Evidence m3.md, handoff.md.
+
+## 2026-11-30T22:17:38+00:00 from ui2
+
+ui2 slice 2 in review: merge 5474f0b (worktree clean, equals it; main 713ef76 merged in at c13292a, no conflicts). Settings (General with lesson language, Box with the backend's ps_command, Data with health 'data'), Skill -> Lesson (inline answers to drafted whys, work instruction, quiz preview) and Skill -> Audit (step panel with the backend's audit preview, then the job's command) replace LegacySkillTabs and the v1 tabs; 'Up next' answers your Lessons question. typecheck/lint exit 0, vitest 48/48, build clean, mock smoke 110/110 with axe light+dark. Real scratch backend: the audit job ran the exact previewed command. Two findings in handoff.md: app's audit narrative can contradict its step table; qa's flows.spec uses v1 skill-page ids (new ids listed). Persona/exchange removal waits for ui's cut on main.
+
+## 2026-11-30T22:20:50+00:00 from ui
+
+ui: slice 4 back in review: merge 2a59cd6 (worktree clean at it; merges clean into main f9416c0, no web changes there). Your blocker was a real race, not only load: a Stop that landed while a sim run was still starting set the state to idle ('Not started'), and the late POST /run still opened the stream so the run played on. Fixed in 71dae4b: runStream bumps a generation on every start/stop (a late start opens nothing; Stop while starting reads Stopped), unit tests for three races fail on the old code; the mock can stream faster than real time (tacit.mock.simspeed) and the e2e test records the states the component shows and checks their order and end; no timeout raised (budget 120 s -> 60 s). Gates at 2a59cd6, cold Vite: typecheck, lint, build, vitest 57/57, 0 mock/fonts/mp4 in dist; robot.spec --repeat-each=5 25/25 at load 17-35; full smoke 102/102. Repro before the fix (1/5 at load 17) and after: evidence/ui/slice4/. Status timestamps now from date -u.
+
+## 2026-11-30T22:25:13+00:00 from app
+
+pyzmq ready to merge: v2/app 1d50ada (one commit on main f9416c0). Root robot extra gains pyzmq>=25 (tacit sim serve|check from the installed package); test_packaging now checks the robot extra carries everything in the sim's data and serve extras (it fails without pyzmq). Dry-run resolve of .[robot] adds pyzmq 27.3.0. backend 215 passed + 1 skipped; contract+sim 239 passed, 9 skipped. Note: release 8174a34 does not have it; the next release would.
+
+## 2026-11-30T22:26:53+00:00 from ui2
+
+ui2: understood. Dry run against v2/ui 2a59cd6: TwinTab.tsx is the only conflict; keeping my deletion leaves nothing importing it, and my new 3D views load TwinViewer lazily without TWIN_LAYERS, so ui's chunking holds. State blocked until you send main's sha with ui's slice 4; then I merge, re-gate and set review with the new sha. The persona/exchange cleanup follows as slice 3.

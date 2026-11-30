@@ -1,17 +1,25 @@
-import type { ReactNode } from 'react'
+import { lazy, Suspense, useState, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
-import { useQuery } from '@tanstack/react-query'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { Button } from '@tenstorrent/vesper/button'
+import { Skeleton } from '@tenstorrent/vesper/skeleton'
+import { StatusIndicator } from '@tenstorrent/vesper/status-indicator'
 import { Tag } from '@tenstorrent/vesper/tag'
 import { TextButton } from '@tenstorrent/vesper/text-button'
-import { ArrowRight, Download } from '@tenstorrent/vesper/icons'
+import { ArrowRight, Download, Eye, EyeSlash } from '@tenstorrent/vesper/icons'
 import { Typography } from '@tenstorrent/vesper/typography'
-import type { DatasetManifest, EvalInfo, ExportInfo, LeRobotValidation, Skill, TaskCheck, TrainRunInfo } from '@/lib/api/types'
+import type { DatasetManifest, EvalInfo, ExportInfo, Rate, RobotAction, Skill, TaskCheck, TaskSummary, TrainRunInfo } from '@/lib/api/types'
+import { usePointcloud } from '@/lib/api/queries'
+import { cloudView } from '@/components/skill/twinView'
 import { v2 } from '@/lib/api/v2'
 import { fmtClock } from '@/lib/format'
 import { wilson } from '@/lib/stats'
 import { CopyField } from '@/components/ui/CopyField'
 import { DiffBar, RateBar, rateText } from '@/components/charts/RateBar'
 import { LossChart, SimValChart } from '@/components/charts/TrainCharts'
+import { TrialGrid } from './TrialGrid'
+import { MONO_STATUS } from '@/components/step/status'
+import { CATEGORY, SPLIT } from './labels'
 
 export function fmtBytes(b: number | null | undefined) {
   if (b == null) return '---'
@@ -28,7 +36,6 @@ export function fmtBytes(b: number | null | undefined) {
 const num = (v: number | null | undefined, digits = 0) => (v == null ? '---' : v.toLocaleString('en-US', { maximumFractionDigits: digits }))
 
 /** The robot part's split names as people say them. */
-const SPLIT: Record<string, string> = { train: 'train', val: 'validation', test_id: 'test (in distribution)', test_ood: 'test (held out)' }
 
 function Inset({ children, className = '' }: { children: ReactNode; className?: string }) {
   return <div className={`rounded-vesper-1 bg-vesper-tint-neutral-100 p-vesper-4 ${className}`}>{children}</div>
@@ -68,6 +75,32 @@ function Th({ children }: { children?: ReactNode }) {
 }
 
 // ------------------------------------------------------------------------------------ 01 skill
+const CloudViewer = lazy(() => import('@/components/skill/TwinViewer').then((m) => ({ default: m.CloudViewer })))
+
+/** VGGT's point cloud of the scene, behind a button (design brief 8.2): three.js loads only when shown. */
+function Rebuild3D({ url }: { url: string }) {
+  const [shown, setShown] = useState(false)
+  const cloud = usePointcloud(shown ? url : null)
+  return (
+    <div className="flex flex-col gap-vesper-2">
+      <TextButton type="button" size="sm" iconLeft={shown ? <EyeSlash /> : <Eye />} className="self-start" aria-expanded={shown} onClick={() => setShown((v) => !v)} data-testid="show-rebuild">
+        {shown ? 'Hide 3D rebuild' : 'Show 3D rebuild'}
+      </TextButton>
+      {shown && (
+        <Suspense fallback={<Skeleton height={320} />}>
+          {cloud.isError ? (
+            <Typography variant="copy-xs" className="text-vesper-text-error">
+              The point cloud did not load: {(cloud.error as Error).message}
+            </Typography>
+          ) : (
+            <CloudViewer data={cloud.data?.points} view={cloudView(cloud.data?.points)} className="aspect-[16/9] w-full overflow-hidden rounded-vesper-1" />
+          )}
+        </Suspense>
+      )}
+    </div>
+  )
+}
+
 export function ProcessResult({ skill }: { skill: Skill }) {
   const v = skill.verification
   const d = v.details ?? {}
@@ -100,6 +133,7 @@ export function ProcessResult({ skill }: { skill: Skill }) {
           ['Checked with', 'VGGT-1B on chip 0'],
         ]}
       />
+      {v.pointcloud && <Rebuild3D url={v.pointcloud} />}
       {skill.models_used?.length > 0 && (
         <table className="w-full border-collapse" aria-label="Models that served this skill">
           <thead>
@@ -182,6 +216,60 @@ export function TaskResult({ check }: { check: TaskCheck | null | undefined }) {
           ))}
         </tbody>
       </table>
+    </div>
+  )
+}
+
+const SimPreview = lazy(() => import('./SimPreview'))
+
+const metres = ([a, b]: [number, number]) => `${a.toFixed(2)} to ${b.toFixed(2)} m`
+
+/**
+ * What the task step turns into a simulated task: the skill's robot program, the scene in short, and
+ * a preview of it in simulation (the Robot Lab's replay, design brief 8.2).
+ */
+export function TaskOverview({ skillId, program, summary }: { skillId: string; program: RobotAction[] | null | undefined; summary: TaskSummary | null | undefined }) {
+  const [preview, setPreview] = useState(false)
+  if (!program?.length && !summary) return null
+  return (
+    <div className="flex flex-col gap-vesper-3" data-testid="task-overview">
+      {program && program.length > 0 && (
+        <div className="flex flex-col gap-vesper-2">
+          <Typography as="h4" variant="label-sm" className="text-vesper-text-primary">
+            Robot program <span className="text-vesper-text-tertiary">(written from the capture)</span>
+          </Typography>
+          <ol className="flex flex-wrap gap-x-vesper-4 gap-y-vesper-1" data-testid="robot-program">
+            {program.map((a, i) => (
+              <li key={i} className="flex items-baseline gap-vesper-2">
+                <Typography as="span" variant="copy-xs-mono" className="text-vesper-text-tertiary tabular-nums">
+                  {String(i + 1).padStart(2, '0')}
+                </Typography>
+                <Typography as="span" variant="copy-sm">
+                  {a.op === 'pick' ? `Pick ${a.object ?? ''}` : a.op === 'place' ? `Place in ${a.target ?? ''}` : [a.op, a.object, a.target].filter(Boolean).join(' ')}
+                </Typography>
+              </li>
+            ))}
+          </ol>
+        </div>
+      )}
+      {summary && (
+        <Facts
+          items={[
+            ['Parts', summary.objects.join(', ') || '---'],
+            ['Into', summary.bins.join(', ') || '---'],
+            ['Parts start', summary.spawn ? `x ${metres(summary.spawn.x)}, y ${metres(summary.spawn.y)}` : '---'],
+            ['Time allowed', summary.horizon_s != null ? `${summary.horizon_s} s` : '---'],
+          ]}
+        />
+      )}
+      <TextButton type="button" size="sm" iconLeft={<Eye />} className="self-start" onClick={() => setPreview(true)} data-testid="task-preview">
+        Preview the program in simulation
+      </TextButton>
+      {preview && (
+        <Suspense fallback={null}>
+          <SimPreview skillId={skillId} open={preview} onOpenChange={setPreview} />
+        </Suspense>
+      )}
     </div>
   )
 }
@@ -313,17 +401,18 @@ export function TrainResult({ run, live }: { run: TrainRunInfo | null | undefine
 }
 
 // -------------------------------------------------------------------------------- 05 evaluate
-const CATEGORY: Record<string, string> = {
-  timeout_pick: 'ran out of time picking',
-  timeout_place: 'ran out of time placing',
-  dropped: 'dropped the part',
-  wrong_place: 'put it in the wrong place',
-  incomplete: 'did not finish',
-  tracking: 'lost tracking',
-  unreachable: 'could not reach',
-  sim_error: 'simulator error',
-  stopped: 'stopped',
-  other: 'other',
+/** A rate in two short lines for a table cell: "97/100 = 97%", then its interval. */
+function RateLines({ rate }: { rate: Rate }) {
+  return (
+    <Typography as="span" variant="copy-xs-mono" className="flex flex-col tabular-nums" title={rateText(rate)}>
+      <span>
+        {rate.k}/{rate.n} = {Math.round(rate.rate * 100)}%
+      </span>
+      <span className="text-vesper-text-secondary">
+        95% CI {(rate.ci[0] * 100).toFixed(1)}-{(rate.ci[1] * 100).toFixed(1)}
+      </span>
+    </Typography>
+  )
 }
 
 /** "Robot-ready" means the lower bound of the test_id interval is at least 80% (DECISIONS 7). */
@@ -358,7 +447,7 @@ export function EvalResult({ ev }: { ev: EvalInfo | null | undefined }) {
         )}
       </div>
       <div className="overflow-x-auto">
-        <table className="w-full min-w-[54rem] border-collapse [&_td]:whitespace-nowrap" aria-label="Evaluation by split" data-testid="eval-table">
+        <table className="w-full min-w-[48rem] border-collapse [&_td]:whitespace-nowrap [&_td_.vesper-typography]:whitespace-nowrap" aria-label="Evaluation by split" data-testid="eval-table">
           <thead>
             <tr>
               <Th>Split</Th>
@@ -379,23 +468,22 @@ export function EvalResult({ ev }: { ev: EvalInfo | null | undefined }) {
                 <td className={`${td} min-w-56`}>
                   <div className="flex flex-col gap-vesper-1">
                     <RateBar rate={s} baseline={s.baseline} threshold={s.name === 'test_id' ? 0.8 : undefined} label={`${SPLIT[s.name] ?? s.name}, policy`} />
-                    <Typography as="span" variant="copy-xs-mono" className="tabular-nums">
-                      {rateText(s)}
-                    </Typography>
+                    <RateLines rate={s} />
                   </div>
                 </td>
-                <td className={td}>
-                  <Typography as="span" variant="copy-xs-mono" className="tabular-nums">
-                    {s.baseline ? rateText(s.baseline) : '---'}
-                  </Typography>
-                </td>
+                <td className={s.baseline ? `${td} !align-bottom` : td}>{s.baseline ? <RateLines rate={s.baseline} /> : '---'}</td>
                 <td className={`${td} min-w-44`}>
                   {s.paired ? (
                     <div className="flex flex-col gap-vesper-1">
                       <DiffBar diff={s.paired.diff} ci={s.paired.ci} label={`${SPLIT[s.name] ?? s.name}, policy minus baseline`} />
-                      <Typography as="span" variant="copy-xs-mono" className="tabular-nums">
-                        {s.paired.diff >= 0 ? '+' : '−'}
-                        {Math.abs(s.paired.diff * 100).toFixed(1)} pts ({(s.paired.ci[0] * 100).toFixed(1)} to {(s.paired.ci[1] * 100).toFixed(1)})
+                      <Typography as="span" variant="copy-xs-mono" className="flex flex-col tabular-nums">
+                        <span>
+                          {s.paired.diff >= 0 ? '+' : '−'}
+                          {Math.abs(s.paired.diff * 100).toFixed(1)} pts
+                        </span>
+                        <span className="text-vesper-text-secondary">
+                          {(s.paired.ci[0] * 100).toFixed(1)} to {(s.paired.ci[1] * 100).toFixed(1)}
+                        </span>
                       </Typography>
                     </div>
                   ) : (
@@ -412,6 +500,7 @@ export function EvalResult({ ev }: { ev: EvalInfo | null | undefined }) {
           </tbody>
         </table>
       </div>
+      <TrialGrid ev={ev} />
       {ev.splits.map((s) => {
         const fails = Object.entries(s.failures).filter(([, n]) => n > 0).sort((a, b) => b[1] - a[1])
         if (fails.length === 0) return null
@@ -461,19 +550,37 @@ export function EvalResult({ ev }: { ev: EvalInfo | null | undefined }) {
 }
 
 // ---------------------------------------------------------------------------------- 06 export
-/** The export's validation in a line: the backend's sentence, or the LeRobot validator's counts. */
-function validationText(detail: string | LeRobotValidation | undefined): string | null {
+type ExportDetail = NonNullable<ExportInfo['validation']>['detail']
+
+/** How the export was checked, in a line: the backend's sentence, or the counts of its check. */
+function validationText(detail: ExportDetail | undefined): string | null {
   if (!detail) return null
   if (typeof detail === 'string') return detail
+  if ('files_read_back' in detail) return `ROS 2 MCAP: ${detail.episodes.toLocaleString()} episodes, ${detail.files_read_back.toLocaleString()} files decoded back`
+  if ('max_abs_err' in detail)
+    return detail.max_abs_err == null
+      ? `ONNX: not checked (${detail.runtime})`
+      : `ONNX Runtime against torch on ${detail.samples} samples: largest difference ${detail.max_abs_err.toExponential(1)} (allowed ${detail.tolerance.toExponential(0)})`
   const counts = [detail.episodes != null ? `${detail.episodes.toLocaleString()} episodes` : null, detail.frames != null ? `${detail.frames.toLocaleString()} frames` : null].filter(Boolean).join(', ')
   return [`LeRobot ${detail.version ?? ''}`.trim(), counts].filter(Boolean).join(': ')
 }
+
+/** What the check found wrong, one line each. */
+function validationErrors(detail: ExportDetail | undefined): string[] {
+  if (!detail || typeof detail === 'string') return []
+  if ('failed' in detail) return detail.failed.map((f) => `${f.file}: ${f.errors.join('; ')}`)
+  if ('errors' in detail) return detail.errors ?? []
+  return []
+}
+
+/** Exported files listed before the rest is left to the download (an MCAP export has one per episode). */
+const MAX_FILES = 20
 
 export function ExportResult({ ex }: { ex: ExportInfo | null | undefined }) {
   if (!ex || ex.status !== 'done') return null
   const total = ex.files.reduce((a, f) => a + f.bytes, 0)
   const detail = ex.validation?.detail
-  const errors = typeof detail === 'object' ? (detail.errors ?? []) : []
+  const errors = validationErrors(detail)
   return (
     <div className="flex flex-col gap-vesper-4" data-testid="result-export">
       <div className="flex flex-wrap items-center gap-vesper-2">
@@ -505,6 +612,38 @@ export function ExportResult({ ex }: { ex: ExportInfo | null | undefined }) {
           ))}
         </ul>
       )}
+      {ex.topics && ex.topics.length > 0 && (
+        <table className="w-full border-collapse" aria-label="Topics in the MCAP files" data-testid="export-topics">
+          <thead>
+            <tr>
+              <Th>Topic</Th>
+              <Th>Type</Th>
+              <Th>Messages</Th>
+            </tr>
+          </thead>
+          <tbody>
+            {ex.topics.map((t) => (
+              <tr key={t.topic}>
+                <td className={td}>
+                  <Typography as="span" variant="copy-xs-mono">
+                    {t.topic}
+                  </Typography>
+                </td>
+                <td className={td}>
+                  <Typography as="span" variant="copy-xs-mono" className="text-vesper-text-secondary">
+                    {t.type}
+                  </Typography>
+                </td>
+                <td className={td}>
+                  <Typography as="span" variant="copy-xs-mono" className="tabular-nums">
+                    {num(t.messages)}
+                  </Typography>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      )}
       <table className="w-full border-collapse" aria-label="Exported files" data-testid="export-files">
         <thead>
           <tr>
@@ -514,7 +653,7 @@ export function ExportResult({ ex }: { ex: ExportInfo | null | undefined }) {
           </tr>
         </thead>
         <tbody>
-          {ex.files.map((f) => (
+          {ex.files.slice(0, MAX_FILES).map((f) => (
             <tr key={f.path}>
               <td className={td}>
                 <Typography as="span" variant="copy-xs-mono" className="break-all">
@@ -535,6 +674,11 @@ export function ExportResult({ ex }: { ex: ExportInfo | null | undefined }) {
           ))}
         </tbody>
       </table>
+      {ex.files.length > MAX_FILES && (
+        <Typography variant="copy-xs" className="text-vesper-text-tertiary">
+          {(ex.files.length - MAX_FILES).toLocaleString()} more files are in the download.
+        </Typography>
+      )}
       <TextButton as="a" href={`/api/v2/robot/artifacts/${ex.id}/download`} iconLeft={<Download />} size="sm" className="self-start">
         Download the export
       </TextButton>
@@ -542,3 +686,58 @@ export function ExportResult({ ex }: { ex: ExportInfo | null | undefined }) {
   )
 }
 
+// --------------------------------------------------------------------------------- 07 deploy
+/**
+ * The box's policy server (`GET /api/v2/robot/deploy`, one per box): where it answers, whether it
+ * matches the trained policy, how fast, and its last soak; Stop is `DELETE` (only the process the app
+ * started). Shown whenever the deploy step is open, so a stopped server still says so.
+ */
+export function DeployStatus({ skillId }: { skillId: string }) {
+  const qc = useQueryClient()
+  const q = useQuery({ queryKey: ['v2', 'deploy'], queryFn: v2.deploy, refetchInterval: 10_000, retry: false })
+  const stop = useMutation({
+    mutationFn: v2.stopDeploy,
+    onSettled: () => {
+      void qc.invalidateQueries({ queryKey: ['v2', 'deploy'] })
+      void qc.invalidateQueries({ queryKey: ['v2', 'pipeline'] })
+    },
+  })
+  const d = q.data
+  if (!d) return null
+  if (d.skill_id && d.skill_id !== skillId) {
+    if (!d.running) return null
+    return (
+      <Typography variant="copy-xs" className="text-vesper-text-secondary" data-testid="deploy-other">
+        The box serves another skill's policy ({d.run_id}) at {d.url}; deploying this one replaces it.
+      </Typography>
+    )
+  }
+  const running = d.running ?? d.healthy
+  const p = d.parity
+  const soak = d.soak
+  return (
+    <div className="flex flex-col gap-vesper-3" data-testid="deploy-status">
+      <div className="flex flex-wrap items-center gap-vesper-3">
+        <StatusIndicator as="span" state={running ? (d.healthy ? 'ready' : 'error') : 'cancelled'} label={running ? (d.healthy ? 'Serving' : 'Not answering') : 'Stopped'} className={MONO_STATUS} />
+        <Typography as="span" variant="copy-sm-mono">
+          {d.run_id} at {d.url}
+        </Typography>
+        {running && (
+          <Button type="button" size="sm" variant="tertiary" className="ml-auto" disabled={stop.isPending} onClick={() => stop.mutate()} data-testid="deploy-stop">
+            Stop the server
+          </Button>
+        )}
+      </div>
+      <Facts
+        items={[
+          ['Matches training', p ? `${p.ok ? 'yes' : 'no'}${p.max_abs_err != null ? `, largest difference ${p.max_abs_err.toExponential(1)}` : ''}${p.tolerance != null ? ` (allowed ${p.tolerance.toExponential(0)})` : ''}` : '---'],
+          ['Checked on', p?.samples != null ? `${p.samples} recorded observations${p.backend ? `, ${p.backend}` : ''}` : '---'],
+          ['Latency', d.latency_ms ? `p50 ${d.latency_ms.p50.toFixed(2)} ms, p99 ${d.latency_ms.p99.toFixed(2)} ms` : '---'],
+          ['Ready in', d.ready_s != null ? `${d.ready_s.toFixed(1)} s` : '---'],
+          [running ? 'Started' : 'Stopped', new Date((running ? d.started_at : d.stopped_at) ?? d.started_at).toLocaleString()],
+          ['Soak', soak ? `${soak.episodes} episodes, ${rateText(soak.success)}; ${soak.errors} errors, ${soak.timeouts} timeouts, p99 ${soak.latency_ms.p99.toFixed(1)} ms` : 'not run'],
+        ]}
+      />
+    </div>
+  )
+}

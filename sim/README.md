@@ -8,7 +8,7 @@ policy trained on CPU, a streaming runner for the web viewer, and GR00T N1.7 (ch
 
 ```bash
 uv pip install -e sim                 # into the backend's environment (torch resolves to the CPU wheel)
-uv run --project sim pytest sim/tests # about 140 tests (MCAP and ONNX included), 1 to 2 min; the 2 GR00T tests need TACIT_LIVE=1
+uv run --project sim pytest sim/tests # about 170 tests (MCAP, ONNX, ZeroMQ included), 2 to 3 min; the 2 GR00T tests need TACIT_LIVE=1
 uv run --project sim python -m tacit_sim.export        # rewrite web/public/sim (needs trimesh)
 uv run --project sim python sim/scripts/make_evidence.py  # rewrite .orchestration/evidence/sim
 ```
@@ -41,6 +41,19 @@ laid out as LeRobot 0.7 writes them, and a validator that needs no LeRobot), `ra
 Tests: `pytest sim/tests` (the LeRobot load tests run when `TACIT_LEROBOT_PYTHON` points at a Python
 with `lerobot[dataset]`: they load v3.0 with `LeRobotDataset` and convert v2.1 with LeRobot's own
 converter).
+
+Beyond the pipeline (M3):
+
+- `datasets/human.py`: a processed skill's own demonstration (hands, gaze, detections, steps; no video)
+  as LeRobot v3.0/v2.1 and ROS 2 MCAP (`tt tacit export <skill> --format lerobot|lerobot-v21|mcap`).
+- `bridge/`: a task's episodes over ZeroMQ (`tacit-sim sim serve TASK`, `tacit-sim sim check --endpoint`),
+  equal bit for bit to running them in process; `bridge/external.py` runs the same task on another
+  simulator's physics (a backend with `load`, `command`, `advance`, `read`; MuJoCo is the tested reference).
+- `scripts/isaac_env_server.py`, `scripts/isaac_eval_client.py`: Isaac Lab backend, server and paired
+  evaluation client for a GPU host. **Not run** (no GPU on the build box).
+- `evaluate.episode_job` / `trial_check`: replay one evaluated episode and say whether it matches (Watch).
+- GR00T's paired baseline and open-loop check are not run: its bundle does not boot on this box
+  (DECISIONS 37); `gr00t.py` and its tests stay, the live tests are skipped.
 
 ## API (v1)
 

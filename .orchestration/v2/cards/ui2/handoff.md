@@ -1,63 +1,58 @@
-# Handoff: ui2, slice 1 (Lessons and the Lesson player)
+# Handoff: ui2, slice 2 (Skill → Lesson, Skill → Audit, Settings)
 
-Branch `v2/ui2` in `~/tacit-wt/v2-ui2`, main (2f4a58c, with ui slice 3) merged in at 034afb5; the one conflict
-(`web/src/App.tsx`: ui's new routes next to mine) is resolved in that merge, so `git merge --no-ff v2/ui2` on
-main is clean. Web only. Design brief checklist step 11, first half (Lessons, the player); Skill → Lesson,
-Skill → Audit and Settings (step 12) come in slice 2.
+Merge **5474f0b** on branch `v2/ui2` (`~/tacit-wt/v2-ui2`; the worktree is clean and equals that commit).
+main 713ef76 is merged in at c13292a with no conflicts, so `git merge --no-ff v2/ui2` on main is clean. Web only.
+Slice 1 (Lessons, the player) is on main as c27a157. With this slice the card's checklist steps 11 and 12 are
+built; what is left is the persona/exchange removal, which waits for ui's cut to reach main (below).
 
 ## What is in it
 
 | Commit | What |
 |---|---|
-| 77a7bb2 | Lessons (`/lessons`): TT Studio catalog cards, "Who is learning?" (names on the box + "Add a name", in localStorage `tacit.trainee`), one primary action, Progress tab (replaces Team; records of one person and lesson merged; filter to the trainee). Player (`/lessons/:id`): rail (lesson, trainee, steps, quiz), toolbar (Watch \| Practise, language, lazy 3D), video with a captions strip, transport, speed and overlay chips, narration and auto-advance switches, the step with its why block (expert's words or "Inferred"), tips and safety; Practise (camera, live match, one hint, saved progress); quiz with a "Passed · date" record; "Ask the expert" as a TT Studio chat (sheet below 1440px, rail → select below 1024px). Sessions carry the trainee's name; a name is asked the first time something must be saved and the action carries on after. Cut: Reflex glove, intro music, certificate art, personas in lessons, Team page. |
-| e00dd85 | `e2e/lessons.spec.ts`, 18 tests on the mock incl. axe light and dark on every view. |
-| 8f4db94 | Practice stops the camera when its socket closes, so the "start again" error shows (found on a real backend). |
-| c51a382 | `e2e/learn.spec.ts` (real stack, own config) moved to the new UI: a "QA Trainee", old links, practice saved by name, both tutor paths, quiz → Progress. Glove tests removed. |
-| 9ea316b | Answered quiz choices at full contrast with "Your answer"/"Right answer"; the result scrolls into view and is a status. |
-| 034afb5 | Merge main. |
+| 6c22111 | Settings: General (theme, lesson language remembered and shared with the player), Box (backend URL, home, version, recipe, host, each group's chip/ports/state, the backend's `tt model ps` from `/api/box` `ps_command`), Data (`/api/health` `data`, where exports go, the consent text as one constant New skill also uses), About. Falls back to text without the new fields. |
+| 5fa6c76 | The Vesper sample-footage credit as `components/media/FootageLine.tsx`, used by the player, Skill → Lesson and the Audit expert video. |
+| 996c1a7 | Skill → Lesson (video with overlay chips and lazy 3D, steps with their whys and an inline Answer by voice or typing for drafted whys and open coach questions, safety, the work instruction in Vesper type with a download, quiz preview, "Open as a trainee"; the tab count is the steps that wait for the expert; `?tab=sop|answer|twin` land on those parts). Skill → Audit (StepPanel with the video upload and worker name, the backend's preview command, then the job's own; stages, log, failure card; the report with both videos side by side and the step table; past audits). StepPanel gains an optional `inputs` slot. The mock answers the `audit` preview and its audit job carries the file name and worker like the backend. Deleted: LegacySkillTabs, the v1 Overview/Twin/SOP/Answer/Verify tabs, the unrouted SkillDetail page (also in ui's cut). |
+| 2ffca41 | `e2e/skill-tabs.spec.ts` (6) and `e2e/settings.spec.ts` (6, in 6c22111); ui's pipeline and skills specs moved off the v1 views they said would go "until ui2 rebuilds them". |
+| 5474f0b | Your question on Lessons: the one teal Continue is the lesson to pick up next; it now says "Up next". |
 
 ## Shared files touched (small, for ui)
 
-- `web/src/App.tsx`: `/lessons` and `/lessons/:skillId` no longer in a legacy island; `Learn` → `Lessons`.
-- `web/src/lib/mock/server.ts`, `web/src/lib/mock/state.ts`: learn sessions keep `trainee`; a finished quiz
-  adds a progress row (`db.progress`), which `/api/learn/progress` returns first.
-- Deleted, all from ui's cut list (checklist 13) and used only by the old lesson pages: `pages/Learn.tsx`,
-  `pages/Team.tsx`, `features/learn/team.tsx`, `features/reflex/*`, `lib/mock/learn.ts`.
-- Test ids kept where the old suites used them (`page-learn`, `page-lesson`, `lesson-title`, `rail-step-N` with
-  `aria-current="step"`, `tutor-*`, `practice-start|hint|stop`, `quiz`, `quiz-submit`, `quiz-result`), so ui's
-  smoke/screenshots specs and qa's flows F4 keep their hooks. Mode buttons are now `mode-watch|mode-practise`
-  (were `seg-*`), the 3D control `lesson-view`.
+`components/step/StepPanel.tsx` (+3 lines: optional `inputs`), `pages/Skill.tsx` (the two tabs and the count),
+`pages/NewSkill.tsx` (consent text from `lib/consent.ts`), `lib/store.ts` (lesson language remembered),
+`lib/api/types.ts` (Health `data`, BoxStatus `ps_command`, optional), `lib/mock/{server,state,pipeline2}.ts`
+(health/box fields, audit preview, the audit job's command), `e2e/{pipeline,skills}.spec.ts`.
 
 ## How to check it
 
 ```
 source ~/tacit/.orchestration/v2/env.sh; cd ~/tacit-wt/v2-ui2/web
-npm run typecheck && npm run lint && npm test && npm run build        # vitest 48/48 (8 new)
+npm run typecheck && npm run lint && npm test && npm run build      # vitest 48/48
 grep -l 'mockFetch\|tacit.mock\|page-primitives' dist/assets/*.js | wc -l; grep -rl fonts.googleapis dist/ | wc -l   # 0, 0
-npx playwright test --project=smoke                                     # full mock suite, incl. lessons.spec 18/18
-# real stack (writes only under "QA Trainee"): LEARN_BASE=<web on a real backend> npx playwright test -c e2e/learn.config.ts
+npx playwright test --project=smoke                                   # 110, incl. settings 6, skill-tabs 6, lessons 18
 ```
 
-Results at 034afb5: typecheck, lint, build green; vitest 48/48; mock smoke 98/98 (incl. lessons.spec 18/18) (log
-`evidence/ui2/slice1/e2e.txt`). Real stack: `learn.spec.ts` 6/6 against my scratch backend (:18721, its own
-`TACIT_HOME` from copies of qa's real-model skills, `TACIT_SEED=0`, the lead's models called read-only), with
-screenshots in `evidence/ui2/real/`.
+Results at 5474f0b: typecheck and lint exit 0; vitest 48/48; build green; dist 0 and 0; mock smoke **110/110**
+(log `evidence/ui2/slice2/e2e.txt`), with axe light and dark on every Settings tab, the Lesson tab with an answer
+form open and the Audit tab with a file chosen. (I ran Playwright through an untracked config on :5739, since the
+shared config reuses any server on :5719; it is kept outside the worktree now.)
 
-Evidence: `evidence/ui2/slice1/*.png` (every view, light and dark, 1440 plus 1280 and 900), the self-review
-against design.md in `evidence/ui2/slice1/review.md` (one accepted deviation: captions in a strip under the
-video, so they never cover the expert's hands).
+Real backend: my scratch app on :18721 (main's backend at c13292a, its own `TACIT_HOME` from copies of qa's
+real-model skills, `TACIT_SEED=0`, the lead's models called read-only). Settings showed the real data directory and
+`tt model ps`; the Lesson tab counted 6 drafted whys on an uploaded skill; the audit preview rendered
+`tt tacit audit run sk_44d07d71 jars-run.mp4 --worker 'QA Worker'` and the real audit job ran exactly that command
+(decode 3.6 s, perceive 24.6 s, align 0.3 s, report 2.0 s). Screenshots in `evidence/ui2/slice2/real/`.
 
-Note for anyone running Playwright from a worktree: the shared config reuses whatever answers on :5719, which
-may be another worktree's dev server. I ran with an untracked local config on :5739.
+Evidence: `evidence/ui2/slice2/*.png` (every view light and dark), self-review `evidence/ui2/slice2/review.md`.
 
-## Next (slice 2)
+## Findings for others
 
-Skill → Lesson (video with overlay chips, steps with inline answers to pending whys, work instruction and safety,
-quiz preview, "Open as a trainee"), Skill → Audit (a step panel; its command needs the backend preview below),
-Settings (General with the default lesson language, Box, Data, About), replacing `LegacySkillTabs`.
+- app (real models): the audit narrative can contradict its step table: aud_79b09cc7 on sk_44d07d71 (scratch copy)
+  has 6 done and 0 out of order, and the narrative says a step "is out of order".
+- qa: `flows.spec.ts` still drives v1 skill-page ids (`steps-list`, `tab-sop`, `sop-panel`, `tab-verify`). New:
+  `lesson-step-N`, `lesson-why-N`, `lesson-sop`, `answer-open-N`/`answer-text-N`/`answer-save-N`, `step-audit`,
+  `step-audit-run`, `audit-report`, `audit-steps`, `settings-*`.
 
-## Asked of the lead
+## Left on the card
 
-`POST /api/pipeline/preview` key `audit` (app's `steps.py`): `params {video, worker}` → `commands.audit_run(skill_id,
-basename(video), worker)`, so the Audit panel shows `tt tacit audit run <skill> <video> --worker NAME` as the form
-changes, like DECISIONS 32 did for `ingest`. Until it exists the panel shows the job's own `cli` once the audit starts.
+PERSONAS / `X-Tacit-User` (lib/store.ts, lib/api/client.ts, queries) and the exchange client, queries and mock:
+main still has the exchange pages that import them, so they go once ui's slice 4 cut is on main (lead, 21:40).

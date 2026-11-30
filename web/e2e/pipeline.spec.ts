@@ -1,3 +1,4 @@
+import type { Page } from '@playwright/test'
 import AxeBuilder from '@axe-core/playwright'
 import { test, expect, REAL } from './fixtures'
 
@@ -51,11 +52,25 @@ test('the results: task splits, dataset, training curves, evaluation with interv
   await expect(page.getByTestId('loss-chart')).toContainText('training')
   await page.getByTestId('step-eval-toggle').click()
   const row = page.getByTestId('eval-test_id')
-  await expect(row).toContainText('97/100 = 97% (95% CI 91.5-99.0)')
+  await expect(row).toContainText('97/100 = 97%')
+  await expect(row).toContainText('95% CI 91.5-99.0')
   await expect(row).toContainText('99/100')
   await expect(row.getByTestId('diff-bar')).toHaveAccessibleName(/−2\.0 points/)
   await expect(page.getByTestId('robot-ready')).toHaveText('Robot-ready')
   await expect(page.getByTestId('failures-test_id')).toContainText('dropped the part')
+  // every episode from the eval's CSV: a cell per seed, the failures listed
+  const grid = page.getByTestId('trial-grid')
+  await expect(grid.getByTestId('episodes-test_id-target').getByTestId('episode-cell')).toHaveCount(100)
+  await expect(grid.getByTestId('episodes-test_id-target').locator('[data-state="failed"]')).toHaveCount(3)
+  await expect(grid.getByTestId('episodes-test_id-baseline').locator('[data-state="failed"]')).toHaveCount(1)
+  await expect(grid.getByTestId('failed-episodes').locator('tbody tr')).toHaveCount(4)
+  await expect(grid.getByTestId('failed-episodes')).toContainText('3000006')
+  // hover and the arrow keys read an episode out
+  await grid.getByTestId('episodes-test_id-target').locator('[data-state="failed"]').first().hover()
+  await expect(grid.getByTestId('episode-tip')).toContainText('Seed 3000006: failed (dropped the part')
+  await grid.getByTestId('episodes-test_id-target').getByRole('group').focus()
+  await page.keyboard.press('End')
+  await expect(grid.getByTestId('episode-tip')).toContainText('Seed 3000099: succeeded')
 })
 
 test('editing a param previews the backend command; Run starts the job with that command', async ({ page }) => {
@@ -99,6 +114,11 @@ test('a step that fails shows a failure card with what to try', async ({ page })
   await expect(card.getByTestId('failure-retry')).toBeVisible()
   await expect(card.getByTestId('failure-command').getByTestId('command')).toHaveText('unset TACIT_FAULT')
   await expect(page.getByTestId('step-export-run')).toHaveText('Retry')
+  // a Retry that fails again at once is announced too (qa H9: it failed before the panel saw it run)
+  const first = await panel(page, 'export').getAttribute('data-job')
+  await card.getByTestId('failure-retry').click()
+  await expect(panel(page, 'export')).not.toHaveAttribute('data-job', first ?? '')
+  await expect(panel(page, 'export').getByTestId('failure-card')).toHaveAttribute('role', 'alert')
 })
 
 test('Run remaining steps is one job with its own command, and each step shows its part', async ({ page }) => {
@@ -106,9 +126,14 @@ test('Run remaining steps is one job with its own command, and each step shows i
   await page.goto('/skills/sk_sort')
   // DECISIONS 29: the skill step carries run_all; the panel shows its command
   await expect(command(page, 'run')).toHaveText(/^tt tacit run sk_sort --preset realistic( --from \w+)?$/)
+  const shown = (await command(page, 'run').textContent()) ?? ''
   await page.getByTestId('step-run-run').click()
   const run = panel(page, 'run')
   await expect(run).toHaveAttribute('data-status', /queued|running/)
+  // the job runs the command that was shown
+  await run.getByTestId('log-full').click()
+  await expect(page.getByTestId('job-log-modal').filter({ visible: true })).toContainText(shown)
+  await page.keyboard.press('Escape')
   // as the app's run job: skill to evaluation, the processed skill skipped
   const checklist = run.getByTestId('checklist')
   await expect(checklist).toContainText('Evaluate')
@@ -169,10 +194,91 @@ for (const theme of ['light', 'dark'] as const) {
   test(`the pipeline has no axe violations (${theme})`, async ({ page }) => {
     await page.addInitScript((t) => localStorage.setItem('tacit-theme', t), theme)
     await page.goto('/skills/sk_sort')
-    for (const key of ['task', 'dataset', 'train', 'eval']) await page.getByTestId(`step-${key}-toggle`).click()
+    for (const key of ['skill', 'task', 'dataset', 'train', 'eval']) await page.getByTestId(`step-${key}-toggle`).click()
     await expect(page.getByTestId('eval-table')).toBeVisible()
     await expect(page.getByTestId('loss-chart')).toBeVisible()
+    await expect(page.getByTestId('trial-grid')).toBeVisible()
+    await expect(page.getByTestId('task-overview')).toBeVisible()
+    await expect(page.getByTestId('show-rebuild')).toBeVisible()
     const results = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze()
     expect(results.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`)).toEqual([])
   })
 }
+
+/** Opens a step's panel if it is folded (the next step starts open). */
+async function openStep(page: Page, key: string) {
+  const toggle = page.getByTestId(`step-${key}-toggle`)
+  if ((await toggle.getAttribute('aria-expanded')) !== 'true') await toggle.click()
+  await expect(toggle).toHaveAttribute('aria-expanded', 'true')
+}
+
+/** Picks an option of a step's enum param (a Vesper Select). */
+async function pick(page: Page, key: string, label: string, option: string) {
+  await panel(page, key).getByRole('combobox', { name: label }).click()
+  await page.getByRole('option', { name: option, exact: true }).click()
+}
+
+test('exports: ROS 2 MCAP from the dataset, ONNX from the newest trained run', async ({ page }) => {
+  test.setTimeout(90_000)
+  await page.goto('/skills/sk_sort')
+  await openStep(page, 'export')
+  // MCAP: the dataset, one file per episode, its topics
+  await pick(page, 'export', 'Format', 'ROS 2 MCAP')
+  await expect(command(page, 'export')).toHaveText('tt tacit export ds_8k2m --format mcap')
+  await page.getByTestId('step-export-run').click()
+  await expect(panel(page, 'export')).toHaveAttribute('data-status', 'done', { timeout: 30_000 })
+  const result = page.getByTestId('result-export')
+  await expect(result).toContainText('ROS 2 MCAP: 869 episodes, 869 files decoded back')
+  await expect(result.getByTestId('export-topics')).toContainText('/joint_states')
+  await expect(result.getByTestId('export-files').locator('tbody tr')).toHaveCount(20)
+  await expect(result).toContainText('849 more files are in the download.')
+  // ONNX: the export's source becomes the newest trained run
+  await pick(page, 'export', 'Format', 'ONNX (the policy)')
+  await expect(command(page, 'export')).toHaveText('tt tacit export tr_5q1x --format onnx')
+  await page.getByTestId('step-export-run').click()
+  await expect(panel(page, 'export')).toHaveAttribute('data-status', /queued|running/)
+  await expect(panel(page, 'export')).toHaveAttribute('data-status', 'done', { timeout: 30_000 })
+  await expect(page.getByTestId('result-export')).toContainText('ONNX Runtime against torch on 8 samples')
+})
+
+test('a Run the box refuses says why and what to do instead', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('tacit.mock.noextra', '1'))
+  await page.goto('/skills/sk_sort')
+  await openStep(page, 'export')
+  await pick(page, 'export', 'Format', 'ROS 2 MCAP')
+  await page.getByTestId('step-export-run').click()
+  const refusal = page.getByTestId('step-export-refusal')
+  await expect(refusal).toHaveAttribute('role', 'alert')
+  await expect(refusal).toContainText('Export did not start: --format mcap needs the mcap_ros2 package, which is not installed here')
+  await expect(page.getByTestId('step-export-next-step')).toHaveText("Instead: install Tacit's robot extra, or export lerobot (v3.0), lerobot-v21 or npz.")
+  await expect(panel(page, 'export')).not.toHaveAttribute('data-status', /queued|running/)
+  // changing a setting clears it
+  await pick(page, 'export', 'Format', 'LeRobot v3')
+  await expect(refusal).toHaveCount(0)
+})
+
+test("a step's results name the command that produced them", async ({ page }) => {
+  await page.goto('/skills/sk_sort#step-train')
+  // the last run ran the command shown
+  await expect(page.getByTestId('step-train-last-run')).toHaveText('The last run used this command.')
+  // edit the settings: the command above is the next run's; the last run's own stays with its results
+  await panel(page, 'train').getByLabel('Steps').fill('5000')
+  await expect(command(page, 'train')).toHaveText('tt tacit train ds_8k2m --steps 5000 --seeds 3')
+  await expect(page.getByTestId('step-train-last-run-command').getByTestId('command')).toHaveText('tt tacit train ds_8k2m --steps 20000 --seeds 3')
+})
+
+test('deploy serves the policy, says how it matches training, and stops', async ({ page }) => {
+  test.setTimeout(60_000)
+  await page.goto('/skills/sk_sort#step-deploy')
+  await expect(command(page, 'deploy')).toHaveText('tt tacit deploy tr_5q1x')
+  await page.getByTestId('step-deploy-run').click()
+  await expect(panel(page, 'deploy')).toHaveAttribute('data-status', 'done', { timeout: 30_000 })
+  const status = page.getByTestId('deploy-status')
+  await expect(status).toContainText('Serving')
+  await expect(status).toContainText('tr_5q1x at http://127.0.0.1:21031')
+  await expect(status).toContainText('largest difference 2.1e-6 (allowed 1e-4)')
+  await expect(status).toContainText('p50 1.80 ms, p99 4.60 ms')
+  await page.getByTestId('deploy-stop').click()
+  await expect(status).toContainText('Stopped')
+  await expect(page.getByTestId('deploy-stop')).toHaveCount(0)
+})

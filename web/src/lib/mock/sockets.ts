@@ -211,30 +211,36 @@ function robotSocket(runId: string) {
   const traj = buildTrajectory(mode === 'policy' ? 0.01 : 0)
   const { sample, total } = sampler(traj)
   const dt = 1 / 30
+  // `localStorage['tacit.mock.simspeed'] = '20'`: the same frames, 20 per tick instead of one (tests use it
+  // so a whole run streams in a second or two whatever the machine's load; the default is real time)
+  const speed = Math.max(1, Math.floor(Number(localStorage.getItem('tacit.mock.simspeed')) || 1))
   let t = 0
   let frame = 0
   s.later(60, () => s.push({ type: 'meta', joints: ['panda_joint1', 'panda_joint2', 'panda_joint3', 'panda_joint4', 'panda_joint5', 'panda_joint6', 'panda_joint7', 'panda_finger_joint1', 'panda_finger_joint2'], objects: ['bracket', 'bolt'], dt }))
   const iv = setInterval(() => {
-    if (s.closed) return
-    const f = sample(t)
-    s.push({ type: 'state', ...f })
-    if (mode === 'gr00t' && frame % 6 === 0) {
-      void cameraJpeg('exterior', f).then((jpeg) => s.push({ type: 'camera', name: 'exterior', jpeg }))
-      void cameraJpeg('wrist', f).then((jpeg) => s.push({ type: 'camera', name: 'wrist', jpeg }))
-    }
-    if (mode === 'gr00t' && frame % 12 === 0) {
-      s.push({ type: 'gr00t', ms: jitter(66, 8), instruction: `${f.phase} and put it in the kit tray` })
-    }
-    frame++
-    t += dt
-    if (t > total) {
-      clearInterval(iv)
-      for (const runs of db.runs.values()) {
-        const r = runs.find((x) => x.id === runId)
-        if (r) r.success = true
+    for (let k = 0; k < speed; k++) {
+      if (s.closed) return
+      const f = sample(t)
+      s.push({ type: 'state', ...f })
+      if (mode === 'gr00t' && frame % 6 === 0) {
+        void cameraJpeg('exterior', f).then((jpeg) => s.push({ type: 'camera', name: 'exterior', jpeg }))
+        void cameraJpeg('wrist', f).then((jpeg) => s.push({ type: 'camera', name: 'wrist', jpeg }))
       }
-      s.push({ type: 'done', success: true, reason: null })
-      s.close()
+      if (mode === 'gr00t' && frame % 12 === 0) {
+        s.push({ type: 'gr00t', ms: jitter(66, 8), instruction: `${f.phase} and put it in the kit tray` })
+      }
+      frame++
+      t += dt
+      if (t > total) {
+        clearInterval(iv)
+        for (const runs of db.runs.values()) {
+          const r = runs.find((x) => x.id === runId)
+          if (r) r.success = true
+        }
+        s.push({ type: 'done', success: true, reason: null })
+        s.close()
+        return
+      }
     }
   }, 1000 / 30)
   s.cleanup = () => clearInterval(iv)

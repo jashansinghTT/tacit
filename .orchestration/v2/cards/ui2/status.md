@@ -1,16 +1,17 @@
 # Status: ui2
-State: running
-Updated: 2026-11-30T21:36:16+00:00
+State: blocked
+Updated: 2026-11-30T22:26:53+00:00
 
 ## Works
-- Slice 1 ready for review at 034afb5 (handoff.md): Lessons (/lessons: cards, "Who is learning?", Progress tab)
-  and the Lesson player (/lessons/:id: rail, Watch/Practise, captions strip, lazy 3D, Ask the expert chat, quiz
-  with a "Passed · date" record). Reflex glove, intro music, certificate art, personas in lessons and the Team page
-  are gone. main (2f4a58c, ui slice 3) merged in; App.tsx conflict resolved there.
-- Tests at 034afb5: typecheck, lint, build green; vitest 48/48 (8 new); mock smoke 98/98 incl. lessons.spec 18/18
-  (axe light+dark on every lessons view); dist: 0 mock strings, 0 Google Fonts. Real stack: learn.spec 6/6 against
-  my scratch backend (:18721, own TACIT_HOME, TACIT_SEED=0, the lead's models read-only).
-- Evidence: evidence/ui2/slice1/ (18 screenshots light/dark, review.md, e2e.txt), evidence/ui2/real/.
+- Slice 1 merged by the lead (c27a157). main (713ef76, with app's audit preview, health `data`, box `ps_command`)
+  merged into v2/ui2 at c13292a.
+- Slice 2 built and committed (head 5474f0b): Settings (6c22111), the footage credit as a shared line (5fa6c76),
+  Skill -> Lesson and Skill -> Audit on Vesper replacing LegacySkillTabs and the v1 tabs (996c1a7), their tests
+  and ui's specs moved off the v1 views (2ffca41), "Up next" on the lesson to pick up next (5474f0b, lead's ask).
+- Tests at 5474f0b: typecheck, lint exit 0; vitest 48/48; build green, dist 0 mock strings, 0 Google Fonts.
+  Mock smoke 110/110 (axe light+dark on every new view). Real backend (my scratch :18721, main's backend code): Settings shows the real data
+  dir and `tt model ps`; the audit preview renders `tt tacit audit run sk_44d07d71 jars-run.mp4 --worker 'QA
+  Worker'` and the real audit job ran that same command (decode 3.6 s, perceive 24.6 s, align 0.3 s, report 2.0 s).
 
 ## Decisions (mine)
 - Trainee chosen on Lessons and remembered per browser (tacit.trainee); sessions send the name (CONTRACT 2b);
@@ -23,18 +24,23 @@ Updated: 2026-11-30T21:36:16+00:00
 - Playwright runs here use an untracked config on :5739: the shared config reuses any server on :5719.
 
 ## Next
-- Slice 2 after review: Skill -> Lesson, Skill -> Audit, Settings (General, Box, Data, About); replace LegacySkillTabs.
+- Lead (22:25): ui's slice 4 merges first; slice 2 (5474f0b) then conflicts on web/src/components/skill/TwinTab.tsx
+  (deleted here, modified by ui). When the lead sends the main sha: merge main, keep the deletion, re-run gates
+  (typecheck, lint, vitest, build, full mock smoke) and set review with the new sha.
+- Dry run against v2/ui 2a59cd6 (git merge-tree): TwinTab.tsx is the only conflict; after deleting it nothing
+  imports it. ui moved TWIN_LAYERS/TwinLayers into ./twinView; my new 3D views (Skill -> Lesson, the player) import
+  TwinViewer lazily and need neither, so three.js stays out of the Skill page's main chunk.
+- Then slice 3: remove PERSONAS/X-Tacit-User (lib/store.ts, lib/api/client.ts, index.ts, queries.ts, mock) and the
+  exchange client, types, queries and mock. Keep App.tsx's exchange redirects (old links) and the served
+  "MiniMax Music 3" model in the mock box (a real model, not the cut intro music).
 
 ## Blockers
-None.
+- Waiting for the lead's sha of main with ui's slice 4 (lead 22:25), then merge and re-gate slice 2.
 
 ## For the lead
-- Please add POST /api/pipeline/preview key "audit" (app, steps.py): params {video, worker} ->
-  commands.audit_run(skill_id, basename(video), worker), so Skill -> Audit shows its command as the form changes
-  (as DECISIONS 32 did for ingest). The UI falls back to the job's cli until it exists.
-- For ui: shared files touched are App.tsx (lessons routes), mock/server.ts and mock/state.ts (learn sessions keep
-  the trainee; a quiz adds a progress row); deleted files are all in ui's cut list (Learn, Team, team.tsx,
-  features/reflex, mock/learn.ts).
+- Ready for your sha: the merge resolves by keeping my TwinTab deletion (only conflict in a dry run against
+  v2/ui 2a59cd6); no view of mine needs TWIN_LAYERS.
+- Findings routed by you (22:25): the audit narrative vs its step table goes to app, flows.spec ids to qa.
 
 ## Needs the user
 None.

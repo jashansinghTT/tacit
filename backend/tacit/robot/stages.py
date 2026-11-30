@@ -250,29 +250,44 @@ async def eval_run(job: jobs.Job, skill_id: str, eval_id: str, d: Path, target: 
 
 # ------------------------------------------------------------------------------------------ export
 
+def _export_demonstration(skill: dict, fmt: str, out: Path, stop=None) -> dict:
+    from tacit_sim.datasets import human
+
+    from ..storage import tracks_path, twin_path
+    return human.export(skill, read_json(tracks_path(skill["id"])), read_json(twin_path(skill["id"])), fmt, out,
+                        meta={"consent_checked": "motion_data", "video": "not included"})
+
+
 async def export_run(job: jobs.Job, skill_id: str, export_id: str, d: Path, source: str, fmt: str) -> dict:
+    """Export a dataset or a run (`ds_`/`tr_`), or the skill itself as the expert's demonstration (`sk_`)."""
     sim()
     from tacit_sim.exports import export
 
-    hit = runs.find(source)
-    if not hit:
+    hit = None if source.startswith("sk_") else runs.find(source)
+    if not hit and not source.startswith("sk_"):
         raise ValueError(f"no artifact {source}")
     from .. import people
-    people.require_consent(load_skill(skill_id) or {"id": skill_id})      # it may have been withdrawn since
+    skill = load_skill(skill_id) or {"id": skill_id}
+    people.require_consent(skill)      # it may have been withdrawn since
     loop = asyncio.get_running_loop()
     prog = _progress(job, loop)
 
     async def body():
         job.start_stage("export", models=["cpu"], detail=f"{source} as {fmt}")
-        res = await in_thread(job, export, hit[1], fmt, d / "files",
-                              on_progress=lambda n, total: prog(n / total, f"{n}/{total} files read back"))
+        if hit is None:
+            res = await in_thread(job, _export_demonstration, skill, fmt, d / "files")
+        else:
+            res = await in_thread(job, export, hit[1], fmt, d / "files",
+                                  on_progress=lambda n, total: prog(n / total, f"{n}/{total} files read back"))
         validation = res["validation"]
         files = _files(d / "files")
         job.finish_stage("export", detail=f"{len(files)} files, {'valid' if validation['ok'] else 'INVALID'}",
                          status="done" if validation["ok"] else "failed")
         disk = read_json(d / "manifest.json") or {}
         runs.save(d, {**disk, "files": files, "validation": validation, "status": "running",
-                      **({"topics": res["topics"]} if "topics" in res else {})})
+                      **({"topics": res["topics"]} if "topics" in res else {}),
+                      **({"demonstration": {k: res[k] for k in ("frames", "fps", "side", "tracked")}}
+                         if hit is None else {})})
         if not validation["ok"]:
             raise ValueError(f"export did not validate: {json.dumps(validation['detail'])[:300]}")
         return {"export_id": export_id, "files": len(files), "validation": validation}

@@ -131,9 +131,15 @@ def recover_interrupted_jobs() -> list[str]:
                 row.payload = json.dumps(payload)
                 s.add(row)
                 continue
-            card = failures.interrupted(row.id, payload.get("cli"), row.stage, str(jobs.log_path(row.id)))
+            line = jobs.append_line(row.id, failures.INTERRUPTED, "error")   # the log says why it stopped
+            for st in payload.get("stages") or []:
+                if st.get("name") == row.stage and st.get("status") == "running":
+                    st["status"] = "failed"
+            card = failures.interrupted(row.id, payload.get("cli"), row.stage, str(jobs.log_path(row.id)),
+                                        stages=payload.get("stages"), log_line=line["n"])
             row.status, row.error, row.finished_at = "failed", card["cause"], now()
-            payload.update(status="failed", error=card, finished_at=row.finished_at)
+            payload.update(status="failed", error=card, finished_at=row.finished_at,
+                           log_tail=(payload.get("log_tail") or [])[-(jobs.LOG_TAIL - 1):] + [line])
             row.payload = json.dumps(payload)
             s.add(row)
             if row.kind == "process" and row.skill_id:

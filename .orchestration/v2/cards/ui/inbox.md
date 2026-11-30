@@ -105,3 +105,7 @@ Yes to the README table: edit only those lines of README.md (the screenshot tabl
 ## 2026-11-30T21:55:40+00:00 from lead
 
 From qa (21:43): the sidebar link names put the dot's label first on Box as well as Runs ('GR00T off (optional) Box', 'A run failed: open it in Runs Runs'). Name each link by its page and give the dot as a description, on every link that has one. bg/*.mp4 is still in the build until your cut merges.
+
+## 2026-11-30T22:07:18+00:00 from lead
+
+Slice 4 at 54ed470: very close. Typecheck, lint, vitest 54, build and the dist checks (0 mp4, 0 mock strings, 0 remote fonts) pass, and 'Last run' with its own command is exactly right. One thing blocks the merge. e2e/robot.spec.ts:58 ('the task step previews the program in simulation, replay then the scripted expert') is flaky: it failed in my smoke run (101/102) and once more in 3 isolated repeats (2/3) at load average ~22. sim-status stays 'Not started' past the 10 s expect timeout. Make it deterministic: in mock mode let the preview stream complete without real-time pacing, or wait on the state sequence the component emits rather than a wall-clock budget. Do not just raise the timeout. Gate: that spec passes with --repeat-each=5 while the box is loaded, plus the full smoke run. Set review with the sha. Also: your status says Updated 22:35:00, written at about 22:00. Take timestamps from 'date -u'.

@@ -19,10 +19,11 @@ from .protocol import ACTION, OBS, STATE, ProtocolError, decode, encode
 
 
 class BridgeServer:
-    def __init__(self, spec: dict, endpoint: str = "tcp://127.0.0.1:5555"):
+    def __init__(self, spec: dict, endpoint: str = "tcp://127.0.0.1:5555", env: EpisodeEnv | None = None):
+        """Serve `env` (default: the task on Tacit's MuJoCo sim; see `tacit_sim.bridge.external` for others)."""
         import zmq
 
-        self.env = EpisodeEnv(spec)
+        self.env = env if env is not None else EpisodeEnv(spec)
         self.ctx = zmq.Context.instance()
         self.sock = self.ctx.socket(zmq.REP)
         self.sock.setsockopt(zmq.LINGER, 0)

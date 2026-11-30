@@ -1,6 +1,6 @@
 # Status: lead
 State: running
-Updated: 2026-11-30T21:55:40+00:00
+Updated: 2026-11-30T22:33:52+00:00
 
 ## Works
 - Five workers live in tmux `tacit-v2` (app, robot, ui, qa, ui2; cli's card complete, ui2 enabled 20:33Z); supervisor up.
@@ -41,7 +41,11 @@ Updated: 2026-11-30T21:55:40+00:00
 - Disk 96 GB after removing both team-pulled GR00T revision images (planner's note); robot asked to bound datasets.
 - cli done (final gate 20:48Z: all 5 branches match the handoff, only the 2 accepted env failures). Re-pin
   supplement-local.toml [tools.tacit] golden_version (now bde4172) to app's next release.
-- Reviews: ui slice 4 (cut done 0315d95; a11y, tests, docs next; + last-run command, MCAP/ONNX, H9 findings), ui2 first slice, qa merges.
+- 22:2xZ: robot M3 (b330e35) as d817ba0, robot card done; app interrupted-job log (b24dbf7) as f9416c0. Main f9416c0:
+  backend 211+4s no extras, contract 83, sim 164+6s, web 48 + build. app: pyzmq in robot extra next.
+- 22:3xZ: app pyzmq (1d50ada) as 26118b2, ui slice 4 (2a59cd6; preview test 5/5 at load 18) as 85174d0. Main 85174d0:
+  backend 212+4s, contract 83, sim 164+6s, web 57 + build, 0 mp4.
+- Reviews: ui2 slice 2 after it merges main (TwinTab modify/delete: keep ui2's deletion), app audit narrative, ui webcam + Watch, qa merges.
 - Next state commit: qa content/runs/review, ui slice3 screenshots (at its review).
 
 ## Blockers
