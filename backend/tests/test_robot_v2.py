@@ -9,6 +9,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from tacit import config
+from tacit.people import consent
 from tacit.storage import new_id, save_skill
 
 pytest.importorskip("tacit_sim")
@@ -22,6 +23,7 @@ TINY_TRAIN = {"steps": 20, "seeds": 1, "batch": 64, "val_every": 10, "sim_val_ev
 def _skill() -> str:
     sid = new_id("sk")
     save_skill({"id": sid, "title": "Sort two parts", "status": "ready", "steps": [], "robot": {"program": PROGRAM},
+                "consent": consent(True, by="the expert"),
                 "created_at": "2026-11-30T00:00:00Z"}, create=True)
     return sid
 
@@ -173,11 +175,11 @@ def test_pipeline_state_of_a_fresh_skill():
 
 def test_jobs_carry_their_command_and_log(pipeline):
     sid, ds = pipeline["skill_id"], pipeline["dataset_id"]
-    assert pipeline["dataset_job"]["cli"] == f"tt tacit dataset build {sid} --episodes 4"
+    assert pipeline["dataset_job"]["cli"] == f"tt tacit dataset build {sid} --episodes 4 --workers 2"
     assert pipeline["dataset_job"]["argv"][:4] == ["tt", "tacit", "dataset", "build"]
     assert pipeline["train_job"]["cli"] == f"tt tacit train {ds} --steps 20 --seeds 1"
     assert pipeline["eval_job"]["cli"] == (f"tt tacit eval {pipeline['run_id']} --skill {sid} --split test-id "
-                                           "--episodes 2 --baseline scripted")
+                                           "--episodes 2 --baseline scripted --workers 2")
     assert pipeline["export_job"]["cli"] == f"tt tacit export {ds} --format lerobot-v21"
     assert pipeline["check"]["cli"] == f"tt tacit task check {sid} --episodes 2"
     texts = [line["text"] for line in pipeline["train_job"]["log_tail"]]
@@ -322,3 +324,28 @@ def test_train_with_dagger(api, pipeline):
     run = api.get(f"/api/v2/robot/runs/{r['run_id']}").json()
     assert len(run["dagger"]) == 1 and run["dagger"][0]["student_rollouts"]["n"] > 0
     assert any("DAgger round 1" in line["text"] for line in j["log_tail"])
+
+
+def test_cancelling_a_v1_training_never_leaves_it_training(api):
+    sid = _skill()
+    r = api.post(f"/api/robot/{sid}/train", json={"demos": 400, "epochs": 30}).json()
+    t0 = time.time()
+    while api.get(f"/api/jobs/{r['job_id']}").json()["status"] != "running" and time.time() - t0 < 120:
+        time.sleep(0.1)
+    time.sleep(1.0)
+    assert api.post(f"/api/jobs/{r['job_id']}/cancel").status_code == 200
+    j = _wait(api, r["job_id"], timeout=120)
+    assert j["status"] == "cancelled"
+    pol = api.get(f"/api/robot/{sid}").json()["policy"]
+    assert pol["status"] == "untrained" and "cancelled" in pol["note"]
+
+
+def test_export_needs_the_experts_consent(api, pipeline):
+    from tacit.storage import load_skill
+    sk = load_skill(pipeline["skill_id"])
+    save_skill({**sk, "consent": consent(False)})
+    try:
+        r = api.post("/api/v2/robot/exports", json={"source": pipeline["dataset_id"], "format": "npz"})
+        assert r.status_code == 409 and r.json()["error"]["code"] == "consent_required"
+    finally:
+        save_skill({**load_skill(pipeline["skill_id"]), "consent": consent(True, by="the expert")})

@@ -8,6 +8,7 @@ from fastapi.testclient import TestClient
 from typer.testing import CliRunner
 
 from tacit.cli import app as cli
+from tacit.people import consent
 from tacit.storage import new_id, save_skill
 
 pytest.importorskip("tacit_sim")
@@ -33,6 +34,7 @@ def wired(client, monkeypatch):
 def _skill() -> str:
     sid = new_id("sk")
     save_skill({"id": sid, "title": "Sort one part", "status": "ready", "steps": [], "robot": {"program": PROGRAM},
+                "consent": consent(True, by="the expert"),
                 "created_at": "2026-11-30T00:00:00Z"}, create=True)
     return sid
 

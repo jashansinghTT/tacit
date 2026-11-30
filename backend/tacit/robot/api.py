@@ -291,6 +291,10 @@ async def create_export(request: Request):
         return _err(404 if source.startswith(kind + "_") else 400, "not_found" if source.startswith(kind + "_") else "bad_request",
                     f"no {what} {source}" if source.startswith(kind + "_") else f"--format {fmt} exports a {what} ({kind}_...)")
     skill_id, src_dir = hit
+    # Every dataset and policy derives from the expert's demonstration (its program): exporting it needs
+    # their consent to share motion data (CONTRACT 2b; 409 consent_required otherwise).
+    from .. import people
+    people.require_consent(load_skill(skill_id) or {"id": skill_id})
     if (read_json(src_dir / "manifest.json") or {}).get("status") != "done":
         return _err(409, "not_ready", f"{source} is not done")
     export_id, d, _ = runs.create("ex", skill_id, source=source, format=fmt)

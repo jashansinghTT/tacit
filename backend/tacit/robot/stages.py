@@ -257,6 +257,8 @@ async def export_run(job: jobs.Job, skill_id: str, export_id: str, d: Path, sour
     hit = runs.find(source)
     if not hit:
         raise ValueError(f"no artifact {source}")
+    from .. import people
+    people.require_consent(load_skill(skill_id) or {"id": skill_id})      # it may have been withdrawn since
     loop = asyncio.get_running_loop()
     prog = _progress(job, loop)
 
