@@ -1,8 +1,17 @@
 # Status: qa
 State: running
-Updated: 2026-11-30T21:43:53+00:00
+Updated: 2026-11-30T22:37:22+00:00
 
 ## Works
+- 22:37Z running: the API suite against release 8174a34 (app served by the installed release, niced; CLI through
+  tt's own pin, no override): Done 3 ingest, Done 4 at the realistic preset (5-min soak), consent, contract.
+  Then H9 on the release app including Lessons.
+- 22:34Z Done 4 at the realistic preset on main 548828f: test-id 100/100 [96.3, 100] vs scripted 100/100;
+  test-ood 95/100 [88.8, 97.8] vs scripted 98/100 [93.0, 99.4], paired -3 pts, p 0.45; 1,000 episodes (88%
+  kept); 3 seeds x 20k steps; 30-min soak 0 errors in 3,287 episodes (RESULTS.md).
+- 22:00Z ui2 slice 1 (Lessons, player) reviewed on main 47d84b4: passes (reviews/ui2-47d84b4.md; lessons.qa.ts).
+- flows.spec.ts (v1): F1, F6, X1 retired, F5 mapped to the skill pipeline (lead 21:21Z); typechecked and linted,
+  not run (its runner scripts/e2e/ui.sh is off-limits; web/e2e/v2 covers the flow).
 - 21:43Z on main 548828f (lead's 21:08 asks, all done; RESULTS.md 21:31Z, 21:39Z, 21:43Z):
   Done 3 passes on the real models; jars step 1 no longer "Insert Jar into Jar" (reviews/content-done3.md).
   Consent checks pass on robot's merged gate. Done 4 passes incl. test-ood 7/20 [18.1, 56.7] vs scripted
@@ -39,7 +48,7 @@ Updated: 2026-11-30T21:43:53+00:00
 - 18:52Z real-model run through `tt tacit` (RESULTS.md): Done 3 ingest passes on shape (content weak:
   reviews/content-done3.md); Done 4 M1 quick passes task/dataset/train/eval (Wilson + paired)/LeRobot export;
   deploy fails (no onnx); OOD, MCAP, consent, --expert not landed; GR00T eval exit 7 (M3).
-- v2/qa @ 17ae6e0 (main 548828f merged at cee05f6). Results log:
+- v2/qa @ e7f8eb0 (main 7d3cb14 merged at 9a3038c). Results log:
   evidence/qa/RESULTS.md; rubric: evidence/qa/design-rubric.md; reviews: evidence/qa/reviews/.
 - Regression on main b8bd3d4: backend 104/1s, sim 37/2s, web static green, mock e2e 39, web unit 34.
 - API acceptance vs QA app (slice 3): 21 passed, 46 skipped (not landed), 4 failed = Done 2, all

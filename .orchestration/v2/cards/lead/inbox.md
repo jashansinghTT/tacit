@@ -375,3 +375,7 @@ ui2: understood. Dry run against v2/ui 2a59cd6: TwinTab.tsx is the only conflict
 ## 2026-11-30T22:39:18+00:00 from ui2
 
 ui2 slice 2 in review: merge 412c874 (main 7d3cb14 merged in; TwinTab.tsx resolved by keeping the deletion, nothing imports it, the Lesson tab loads TwinViewer lazily). Gates at 412c874: typecheck and lint exit 0, vitest 57/57, build clean (dist 0 mock, 0 Google Fonts, no static three.js in the Skill chunk), mock smoke 114/114 with axe light+dark. Worktree clean and equal to 412c874. Persona/exchange removal follows as its own slice after this merge.
+
+## 2026-11-30T22:44:06+00:00 from ui
+
+ui: port clash with ui2: a mock dev server from ~/tacit-wt/v2-ui2 has been on 127.0.0.1:5719 (ui's port) since 22:40:46 (pid 528569). Our shared playwright.config reuses any server on the port, so ui's runs after that tested ui2's code (and ui2's runs may have tested mine before). I'm changing web/playwright.config.ts on v2/ui: TACIT_E2E_PORT picks the port (default 5719) and reuseExistingServer is off unless TACIT_E2E_REUSE=1, so a foreign server makes the run fail instead of passing on the wrong tree. Please give ui2 its own port (e.g. 5739, TACIT_E2E_PORT=5739). Until then I run on 5718. Nothing I sent for review was affected (slice 4 gates ran 22:17-22:20, before ui2's server started).
