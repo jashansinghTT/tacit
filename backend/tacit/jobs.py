@@ -488,6 +488,26 @@ def read_log(job_id: str, after: int = 0, limit: int = 1000) -> tuple[list[dict]
     return lines, (lines[-1]["n"] if lines else after)
 
 
+def append_line(job_id: str, text: str, level: str = "info") -> dict:
+    """One more line in the log file of a job that is not running here (startup marks interrupted jobs with it)."""
+    n = 0
+    try:
+        with log_path(job_id).open() as f:
+            for raw in f:
+                try:
+                    n = max(n, int(json.loads(raw).get("n", 0)))
+                except (ValueError, TypeError, AttributeError):
+                    continue
+    except FileNotFoundError:
+        pass
+    line = {"n": n + 1, "t": round(time.time(), 3), "level": level, "text": text}
+    p = log_path(job_id)
+    p.parent.mkdir(parents=True, exist_ok=True)
+    with p.open("a") as f:
+        f.write(json.dumps(line) + "\n")
+    return line
+
+
 def active_for(skill_id: str, kind: str) -> Job | None:
     for j in JOBS.values():
         if j.skill_id == skill_id and j.kind == kind and j.status in ACTIVE:

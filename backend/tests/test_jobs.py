@@ -456,7 +456,7 @@ def test_restart_turns_running_jobs_into_interrupted_failure_cards(api):  # noqa
         job.start_stage("train")
         await asyncio.sleep(30)
 
-    jid = _start(api, "train_v2", None, slow, stages=["train"], cli=commands.render("train", "ds_1"))
+    jid = _start(api, "train_v2", None, slow, stages=["train", "export"], cli=commands.render("train", "ds_1"))
     _wait_status(api, jid, ("running",))
     with session() as s:   # the snapshot a crash would leave behind
         row = s.get(JobRow, jid)
@@ -468,6 +468,12 @@ def test_restart_turns_running_jobs_into_interrupted_failure_cards(api):  # noqa
     j = api.get(f"/api/jobs/{jid}").json()
     assert j["status"] == "failed" and j["error"]["cause"] == "The app stopped while this job ran"
     assert j["error"]["actions"][0] == {"label": "Run it again", "kind": "retry", "command": "tt tacit train ds_1"}
+    # qa: the log says why it stopped, and the card what did not finish
+    last = api.get(f"/api/jobs/{jid}/log").json()["lines"][-1]
+    assert (last["text"], last["level"]) == ("Interrupted: the app stopped while this job ran; run its command again", "error")
+    assert j["error"]["log_line"] == last["n"] and j["error"]["evidence"] == f"log line {last['n']}: {last['text']}"
+    assert j["error"]["consequence"] == "“Train” did not finish; Export did not run."
+    assert [s["status"] for s in j["stages"]] == ["failed", "pending"] and j["log_tail"][-1] == last
 
 
 def test_failure_cards_can_be_extended_by_other_modules():

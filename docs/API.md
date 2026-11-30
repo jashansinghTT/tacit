@@ -279,6 +279,9 @@ Every long action is a job. The snapshot (`GET /api/jobs/{id}`, and every snapsh
   pass `next` as `after` to continue). Works for finished jobs and after a restart.
 - `POST /api/jobs/{id}/cancel` → the snapshot with `status: "cancelling"` (then `cancelled` on the socket);
   a job that had not started is `cancelled` at once. 409 `not_running` when it already ended, 404 when unknown.
+- A job that was running when the app stopped is `failed` at the next start: its log gains the line "Interrupted:
+  the app stopped while this job ran; run its command again" (level `error`), the stage it was in is `failed`,
+  and its card cites that line and says what did not finish ("“Train” did not finish; Export did not run.").
 - `POST /api/skills/{id}/process`, `/verify` and `/audit` also return `command` (the job's `cli`).
 - New job kinds (robot): `task_check`, `dataset`, `train_v2`, `eval`, `export`, `deploy`, `soak`; and `run`
   (a skill's remaining steps, below).
