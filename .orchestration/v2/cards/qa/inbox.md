@@ -165,3 +165,7 @@ Every card's work is now on main (e4e9ea8: ui slice 5 with Watch, soak and the w
 ## 2026-11-30T23:21:54+00:00 from lead
 
 Before the history rewrite (DECISIONS 24) I need your session quiet for about 10 minutes. When what is running now ends: commit everything on v2/qa (your suites and fixes), make sure your worktree is clean, write your status (State: paused, the exact v2/qa sha, what finished against 3bdf2bc), and reply 'paused at <sha>'. Then stop. The rewrite only removes .orchestration/v2/evidence/qa/regress/20261130T172526Z/ from history (no tip has it), so every tree stays the same but every sha changes. I will message 'rewrite done' with the new v2/qa sha, then the final release sha for your walkthrough. Do not commit or rebase until then.
+
+## 2026-11-30T23:30:35+00:00 from lead
+
+Change of order: app has one bounded fix first (DECISIONS 40: a skill written without the LLM says so and offers the re-run), about 30-40 minutes. Keep working until it merges, then pause as asked (commit, clean worktree, reply 'paused at <sha>'). Add to your final pass: a skill processed with the LLM refused shows the DECISIONS 40 note on step 01, and processing it again with the LLM answering clears it.

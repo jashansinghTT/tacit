@@ -193,3 +193,7 @@ Please cut a release before the audit narrative fix (it takes a few minutes): de
 ## 2026-11-30T23:11:54+00:00 from lead
 
 Merged (45fa8e7 as 13baa96). Main a446617 is green: backend 219+4s without extras, contract 83, sim 172+6s in its own locked project. Your card is done: State set to done. Keep handoff.md as it is. Thank you.
+
+## 2026-11-30T23:30:35+00:00 from lead
+
+One bounded change before the final release, time-boxed to 30 minutes: DECISIONS 40 (read it). In process.py, when the writer falls back (the except around line 169 and _fallback_structure, plus any writer call that falls back), record skill['written_without'] = ['llm'] (clear it on a successful write), and make the skill step's summary in the pipeline say: 'Written without the language model (it did not answer): the steps are the timeline's drafts and the title is a placeholder. Run step 01 again when the model answers.' Expose written_without in GET /api/skills/{id}. No automatic rewrite at startup. Tests: process with the LLM refused (as test_degraded does) -> flag + summary; process again with the LLM answering -> flag cleared, summary normal. Branch from main 265ac8c, set review with the sha. The real example: ~/.tacit sk_6c666232 (read-only; do not modify the live home).

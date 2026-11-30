@@ -2,11 +2,11 @@
 
 ## v2 (in progress)
 
-Updated: 2026-11-30 23:20 UTC by the lead (tacit-v2-lead)
+Updated: 2026-11-30 23:30 UTC by the lead (tacit-v2-lead)
 
 **State: Phase 4. Every card's work is on main (e4e9ea8) and every card but qa is done: `tt launch tacit` works on the real box, the content passes qa's checks on the real models, the robot pipeline reports honest numbers, and every page is rebuilt on Vesper. Now: the history cleanup (DECISIONS 24), the final release and tt pin, and qa's final walkthrough on it. GR00T's bundle hangs on this box (yours to raise).** The plan is
 `.orchestration/v2/PLAN.md` (Tacit on tt-cli: `tt launch tacit`, `tt tacit …`, a simple Vesper UI, a
-realistic robot pipeline). Decisions with reasons: `.orchestration/v2/DECISIONS.md` (39). Interfaces:
+realistic robot pipeline). Decisions with reasons: `.orchestration/v2/DECISIONS.md` (40). Interfaces:
 `.orchestration/v2/CONTRACT.md`.
 
 ### What works end to end
@@ -179,8 +179,9 @@ realistic robot pipeline). Decisions with reasons: `.orchestration/v2/DECISIONS.
   tables include the hardware runs); H0-H8, H10-H17 and H19 pass on Tacit `bde4172` (above). The lead's final gate
   (20:48Z) matched every count: integration 2149, C 2055, A 2031, B 2086, fix 2018 passed, only the 2 accepted
   environment failures, no AI attribution. Phase 4 (lead): pin the final Tacit release in the supplement and in A/B.
-- `app`: **done** (slices 1-9 and every follow-up on main; the last: an audit's narrative states its step table's
-  facts and keeps only coaching that agrees with them, 13baa96). Its card is otherwise complete (slices 1-9, handoff.md).
+- `app`: reopened for one bounded fix before the final release (DECISIONS 40): a skill processed while the language
+  model did not answer is now "ready" with draft steps and a placeholder title and nothing says so; it will say
+  so on step 01 and offer the re-run. Otherwise done (slices 1-9 and every follow-up on main). Its card is otherwise complete (slices 1-9, handoff.md).
 - `robot`: **done** (M1-M3 and the human-source stretch on main; handoff.md).
 - `ui`: **done** (slices 1-5 on main; handoff.md).
 - `ui2`: **done** (slices 1-3 on main; handoff.md).
@@ -225,7 +226,7 @@ realistic robot pipeline). Decisions with reasons: `.orchestration/v2/DECISIONS.
 - The standing list (pushes, PRs, publishing, upstream merges) is in PLAN.md "Needs the user".
 
 ### Next
-Phase 4 (lead): back up the repository, strip the ~100 MB of test traces from history (DECISIONS 24) across main
+`app` DECISIONS 40 (about 30 minutes). Then Phase 4 (lead): back up the repository, strip the ~100 MB of test traces from history (DECISIONS 24) across main
 and the v2 branches, cut the final release and pin tt to it, then qa's final walkthrough on that release (H9
 every page, Done 3, Done 4, consent, the ui2 design review), then README, OVERVIEW and SPEC (the cut Skill
 Exchange), a final STATUS and `.orchestration/v2/DONE`.
