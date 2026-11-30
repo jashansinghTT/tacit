@@ -2,11 +2,11 @@
 
 ## v2 (in progress)
 
-Updated: 2026-11-30 17:44 UTC by the lead (tacit-v2-lead)
+Updated: 2026-11-30 17:58 UTC by the lead (tacit-v2-lead)
 
-**State: Phase 1 (foundations); app slices 1-2 merged; vision, speech and llm serve through tt.** The plan is
+**State: Phase 1 (foundations) nearly done: app slices 1-3 merged; vision, speech and llm serve through tt; GR00T restarting.** The plan is
 `.orchestration/v2/PLAN.md` (Tacit on tt-cli: `tt launch tacit`, `tt tacit …`, a simple Vesper UI, a
-realistic robot pipeline). Decisions with reasons: `.orchestration/v2/DECISIONS.md` (21). Interfaces:
+realistic robot pipeline). Decisions with reasons: `.orchestration/v2/DECISIONS.md` (24). Interfaces:
 `.orchestration/v2/CONTRACT.md`.
 
 ### What works end to end
@@ -25,6 +25,13 @@ realistic robot pipeline). Decisions with reasons: `.orchestration/v2/DECISIONS.
   `46a941a` plus the built UI); `uv tool install 'tacit @ git+file:///home/jashan/tacit@cbc18b4'` gives
   `tacit 2.0.0b1 (cbc18b4)` and `tacit serve` serves the UI. The tag is remade as merges land; nothing is
   pushed. Evidence: `.orchestration/v2/evidence/app/release.md`.
+- **Tacit's side of the tt contract** (app slice 3, 8c61b69): `tacit recipes --json`, `tacit status --json`,
+  `tacit up` (reuses running groups by container name, rolls back only what it served, starts the app
+  detached), `tacit down` (stops only what `up` started; checks the app's pid and home before signalling),
+  contract fixtures in `tests/contract/` for tt-cli's fakes, `tacit vision build` from pinned images, and
+  the local release script. On the real box, reuse only: status matched reality, `up` reused three groups
+  and started the app, a second `up` said "already running", `down` stopped only the app.
+  Evidence: `.orchestration/v2/evidence/app/slice3-up-down.md`.
 - **Eight of the nine models serve through tt** (all but GR00T; cli step 1): `tt serve … --detach` on
   tt-cli branch C with the cohost-capable tt-model; vision (chip 0, local build, 626 s cold), speech
   (chip 1, 917 s), llm (chip 2, 724 s); every member answers and `tt model ps` shows them healthy (lead
@@ -35,15 +42,17 @@ realistic robot pipeline). Decisions with reasons: `.orchestration/v2/DECISIONS.
   narration on chip 1), clean job log, the skill's pipeline step shows `tt tacit skill process …`.
   Evidence: `.orchestration/v2/evidence/app/real-stack-check.md`. Content quality still to be judged by
   `qa` on the real samples.
-- Tests on `main`: backend 98 passed, sim 37 passed (2 skipped), web typecheck and lint clean.
+- Tests on `main`: contract 30, backend 105 passed, sim 37 passed (2 skipped), web typecheck and lint clean.
   Independent regression by `qa` on 32dd9a1: backend, sim, web typecheck/lint/build, mock e2e 27 and the
   v2 API acceptance suite (13 passed, 50 waiting on features, 0 failed); `.orchestration/v2/evidence/qa/RESULTS.md`.
 - Known transition: the old web UI's processing view mis-renders the new typed log events until the
   `ui` card's new UI lands (accepted, not patched).
 
 ### In progress (on branches, not merged)
-- `cli`: GR00T (chip 3) does not answer: one process at ~100% CPU, silent since 17:16; cli is diagnosing
-  it (it cannot be restarted while the stray tt-flash lives). Then PR C, A and B.
+- `cli`: GR00T (chip 3) hung inside `from_pretrained` since 17:16 (one thread spinning, no syscalls); one
+  restart approved (DECISIONS 23). PR C: 8 commits, 2055 tests pass (2 accepted environment failures, the
+  firmware test deselected), PR.md written, hardware check H0 pending. PR A (`tt tacit`) written, 21 tests;
+  PR B (`tt launch tacit`) started.
 - `robot`: M1 nearly complete on its branch: statistics, TaskSpec v1 with splits, parallel evaluation,
   step-based trainer with episode-level validation, LeRobot v3/v2.1 writers with a validator, `tacit-sim`,
   the robot v2 API on the app's job system, and the robot verbs in `tacit`.
@@ -55,28 +64,29 @@ realistic robot pipeline). Decisions with reasons: `.orchestration/v2/DECISIONS.
 - tmux session `tacit-v2`: `super` (supervisor), workers `cli`, `app`, `robot`, `ui`, `qa` (5 of 5);
   `ui2` staged until the `ui` shell and primitives merge.
 - Chips 0-2: owned by the lead (handed over by cli at 17:39), serving vision :21000-21003 (status :21004),
-  speech :21010-21012 (status :21013), llm :21020; chip 3: cli, GR00T :21030 not answering. Containers
+  speech :21010-21012 (status :21013), llm :21020; chip 3: cli, GR00T :21030 hung, one restart approved. Containers
   `tt-model-<bundle>-<profile>`; everyone else calls them read-only.
-- Disk: 120 GB free on `/` (floor 60 GB), down from 286 GB at 16:51 (bundle pulls, the vision build;
+- Disk: 119 GB free on `/` (floor 60 GB), down from 286 GB at 16:51 (bundle pulls, the vision build;
   the box is shared, other users' images and build cache are not ours to prune).
 
 ### Needs you
-- **A stray firmware updater is waiting on the chips (no harm done so far).** tt-cli's own test
-  `tests/cli/test_self_update_cmd.py::test_update_refreshes_a_stale_cache_once` (also on tt-cli `main`)
-  runs the real `tt update --yes`, so tt-installer runs with firmware update on. The 17:25 run left
-  `tt-flash flash fw_pack-19.15.0.fwbundle` (pid 2215352, no `--force`) blocked in the driver's
-  `tt_cdev_open` on chips the served models hold; nothing has been written (earlier runs logged "ROM does
-  not need to be updated": ROM 19.17.1 is newer than 19.15.0). Its parents: installer 2210655, pytest
-  2168205. Another session asked that it not be killed, so it is left alone; the team runs that suite
-  with the test deselected and stops or restarts no model while it lives (DECISIONS 20). Yours: whether
-  to end that chain (`kill 2168205 2210655 2215352`), and reporting the test to tt-cli's maintainers.
+- **Report one tt-cli test upstream.** `tests/cli/test_self_update_cmd.py::test_update_refreshes_a_stale_cache_once`
+  (also on tt-cli `main`) runs the real `tt update --yes`, so tt-installer runs with firmware update on. Here it
+  left a `tt-flash` (pid 2215352) blocked in the driver; nothing was written (ROM 19.17.1 is newer than the
+  bundle's 19.15.0). It is now harmless: its parents are gone and a SIGKILL is pending, so it dies as soon as
+  GR00T releases chip 3 (DECISIONS 20, 23). The team runs that suite with the test deselected.
+- **Report one bundle healthcheck upstream (minor).** `jashansinghTT/gpt-oss-20b-blackhole-fast`'s Docker
+  healthcheck probes `127.0.0.1:8000`, so served on `--port 21020` Docker calls it unhealthy forever although
+  it answers; tt and Tacit probe the real port, so nothing breaks.
+- Before any push: about 100 MB of a qa run sits in local history (lead's commit 76d9b77); the lead removes it
+  in Phase 4 with a backup (DECISIONS 24). Do not push before STATUS says it is done.
 - The standing list (pushes, PRs, publishing, upstream merges) is in PLAN.md "Needs the user".
 
 ### Next
-`cli` hands over the chips (GR00T once it answers); `app` finishes the release script, then the tt contract
-(`tacit up`/`down`/`status`/`recipes`, contract files); `robot` hands in M1 with evidence; `ui` shell and
-primitives (then `ui2` starts); `qa` regresses each merge. No model stop or restart while the stray
-tt-flash lives (DECISIONS 20).
+`cli` restarts GR00T once and reports; then H0 (speech restart for PR C) in a window the lead lends;
+`app` remakes the release, adds optional groups (DECISIONS 22), then setup, app verbs, people and the box;
+`robot` hands in M1 with evidence; `ui` shell and primitives (then `ui2` starts); `qa` regresses each merge
+and judges real-model output.
 
 Watch: `tmux attach -t tacit-v2`, `deploy/team/v2/board.sh`, `python3 deploy/team/v2/peek.py <card> 20`.
 

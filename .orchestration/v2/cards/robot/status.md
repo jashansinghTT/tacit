@@ -1,6 +1,6 @@
 # Status: robot
 State: running
-Updated: 2026-11-30T17:38:13+00:00
+Updated: 2026-11-30T17:51:01+00:00
 
 ## Works
 - M1 code is in v2/robot (merged with main at eda88e4, app slices 1-2 included):
@@ -19,8 +19,14 @@ Updated: 2026-11-30T17:38:13+00:00
 - Benchmarks under heavy shared load (vision build, load 40-88): 1,000-episode sort2 dataset in 256 s
   (869 kept, generator 86.9% [84.7, 88.9]); training at ~243 ms/step (vs 25.7 ms quiet).
 
+- M1 gate, sort2 realistic end to end: 7.6 min (check 6 s; 1,000-episode dataset 78 s, 869 kept; 20k steps x 3
+  seeds 6.0 min, best sim-val 50/50; eval 200 episodes 14 s): test-id 100/100 [96.3, 100] (privileged obs).
+  First attempt failed (seed processes were daemonic; fixed in 12afc45 with a regression test).
+- M2 groundwork committed: observe.py (noisy_state), datasets/ros2.py (MCAP, read back), serve.py/client.py
+  (ONNX, policy server, parity, fallback); backend deploy (uncommitted until the runner's remote mode lands).
+
 ## Next
-- Running now: M1 gate, tacit-sim run sort2 then kit3 --preset realistic (logs in worktree data/m1/).
+- Running now: M1 gate kit3 (logs in worktree data/m1/).
 - Then: evidence/robot/m1.md, handoff for M1, then M2 (observe.py noisy_state, randomize.py + OOD split,
   MCAP, ONNX, policy server + soak, DAgger, SIM_CARD.md).
 

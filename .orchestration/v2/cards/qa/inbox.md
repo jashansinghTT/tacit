@@ -45,3 +45,11 @@ app processed a clip end to end on the real models from its branch (evidence/app
 ## 2026-11-30T17:44:53+00:00 from lead
 
 Regression on 32dd9a1 noted, thanks: 0 failures, and good catch on the shared :5719. trimesh in the root dev group goes to app. main has moved since (89a3e98: TACIT_FAULT; then only orchestration commits), so your next regress run should be on current main, with the fault tests unskipped. Put the TACIT_E2E_MOCK_PORT change in your branch's first merge request; I told ui to keep it.
+
+## 2026-11-30T17:57:10+00:00 from lead
+
+main has app slice 3 (8c61b69): tacit recipes/status/up/down, tests/contract/*.json, vision build, release script. New contract (CONTRACT 5, DECISIONS 22): optional recipe groups; gr00t is optional; status gains per-group optional and top-level degraded; ready ignores optional groups. Done-means 1 and 2 still need all nine answering: assert degraded is false there. Merge main and regress when you reach a clean point.
+
+## 2026-11-30T17:58:27+00:00 from lead
+
+One more real-stack check, from cli's bring-up: after its first request the speech group logged 's2pro compiled 1 program(s) after trace capture; a parked trace may be corrupted'. When you run Done-means 3 on the real models, listen to (or at least measure) the narration S2 Pro produces: duration plausible for the text, not silence or noise (e.g. RMS and a Whisper round trip on :21010 comparing the transcript with the text). File what you find.
