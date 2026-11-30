@@ -101,6 +101,10 @@ test('below 1024px the sidebar is a drawer', async ({ page }) => {
   await page.getByTestId('drawer-open').click()
   const drawer = page.getByRole('dialog', { name: 'Tacit' })
   await expect(drawer).toBeVisible()
+  // after its 0.2s fade the panel is opaque over a scrim: nothing behind it reads through
+  const panel = drawer.locator('.vesper-sheet-content')
+  await expect.poll(() => panel.evaluate((el) => getComputedStyle(el).opacity)).toBe('1')
+  expect(await panel.evaluate((el) => getComputedStyle(el).backgroundColor)).toMatch(/^rgb\(/)
   await drawer.getByTestId('nav-box').click()
   await expect(page.getByTestId('page-box')).toBeVisible()
   await expect(drawer).toBeHidden()
@@ -132,4 +136,26 @@ test('unknown routes show the not-found page inside the shell', async ({ page })
   await expect(page.getByTestId('page-title')).toHaveText('Page not found')
   await page.getByRole('link', { name: 'Go to Skills' }).click()
   await expect(page.getByTestId('page-skills')).toBeVisible()
+})
+
+test('on a phone the header keeps its title; the theme switcher moves into the drawer', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto('/runs')
+  const title = page.getByTestId('page-title')
+  await expect(title).toHaveText('Runs')
+  // the whole word fits, not one letter
+  expect(await title.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true)
+  await expect(page.getByTestId('theme-switcher')).toBeHidden()
+  // the box menu shows its dot; its name still says the count
+  await expect(page.getByTestId('box-menu')).toHaveAccessibleName(/9\/9 models/)
+  await page.getByTestId('drawer-open').click()
+  const drawer = page.getByRole('dialog', { name: 'Tacit' })
+  await drawer.getByTestId('drawer-theme-switcher').getByRole('button', { name: /dark/i }).click()
+  await expect(page.locator('html')).toHaveAttribute('data-vesper-theme', 'dark')
+})
+
+test('the footer names the v2 app (CONTRACT 1)', async ({ page }) => {
+  test.skip(REAL, 'mock data')
+  await page.goto('/runs')
+  await expect(page.getByTestId('footer-version')).toHaveText('Tacit 2.0.0b1')
 })

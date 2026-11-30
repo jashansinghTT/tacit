@@ -1,0 +1,39 @@
+// Mock mode only: a port of the backend's `tacit.commands` (CONTRACT 2c), so the fake backend renders
+// commands with the same rules as the real one. The UI itself never builds a command string.
+import { formatArgv } from '../argv'
+
+export interface Rendered {
+  command: string
+  argv: string[]
+}
+
+type Opt = string | number | boolean | null | undefined | (string | number)[]
+
+const value = (v: string | number) => (typeof v === 'number' && Number.isInteger(v) ? String(v) : String(v))
+
+function argvOf(words: string[], args: (string | number | null | undefined)[], opts: Record<string, Opt>): string[] {
+  const argv = [...words, ...args.filter((a): a is string | number => a != null).map(value)]
+  for (const [name, v] of Object.entries(opts)) {
+    if (v == null || v === false) continue
+    const flag = `--${name.replace(/_/g, '-')}`
+    if (v === true) argv.push(flag)
+    else if (Array.isArray(v)) argv.push(flag, v.map(value).join(','))
+    else argv.push(flag, value(v))
+  }
+  return argv
+}
+
+const out = (argv: string[]): Rendered => ({ command: formatArgv(argv), argv })
+
+/** `tt tacit <verb> <args> <--opts>` */
+export function render(verb: string, args: (string | number | null | undefined)[] = [], opts: Record<string, Opt> = {}): Rendered {
+  return out(argvOf(['tt', 'tacit', ...verb.split(' ')], args, opts))
+}
+
+/** Any other `tt` command (`tt serve …`, `tt model logs …`). */
+export function renderTt(args: (string | number)[], opts: Record<string, Opt> = {}): Rendered {
+  return out(argvOf(['tt'], args, opts))
+}
+
+export const logsCommand = (jobId: string, follow = true) => render('logs', [jobId], { follow }).command
+export const cancelCommand = (jobId: string) => render('cancel', [jobId]).command

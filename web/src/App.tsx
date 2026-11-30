@@ -44,7 +44,7 @@ export default function App() {
           <Route path="/lessons" element={legacy(<Learn />)} />
           <Route path="/lessons/:skillId" element={legacy(<Lesson />)} />
           <Route path="/runs" element={<Runs />} />
-          <Route path="/box" element={legacy(<BoxPage />)} />
+          <Route path="/box" element={<BoxPage />} />
           {/* The Robot Lab stays reachable until its parts live in the skill's pipeline (checklist 9). */}
           <Route path="/robot/:skillId" element={legacy(<RobotLab />)} />
 

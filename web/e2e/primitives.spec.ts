@@ -64,15 +64,16 @@ test('the failure card diagnoses, and the log opens at the first error', async (
 test('editing a param previews the command; Run queues and locks the params', async ({ page }) => {
   const panel = page.getByTestId('step-train')
   const command = panel.getByTestId('step-train-command').getByTestId('command')
-  await expect(command).toHaveText('tt tacit train ds_8k2m --steps 20000 --seeds 3 --preset realistic')
+  await expect(command).toHaveText('tt tacit train ds_8k2m --steps 20000 --seeds 3')
   const steps = panel.getByRole('spinbutton').first()
   await steps.fill('5000')
   await steps.press('Enter') // Enter in a field never runs the step
   await expect(panel).toHaveAttribute('data-status', 'idle')
-  await expect(command).toHaveText('tt tacit train ds_8k2m --steps 5000 --seeds 3 --preset realistic')
+  // the backend renders the edited command (POST /api/pipeline/preview, DECISIONS 25)
+  await expect(command).toHaveText('tt tacit train ds_8k2m --steps 5000 --seeds 3')
   await panel.getByText('DAgger', { exact: true }).click()
-  await expect(command).toHaveText('tt tacit train ds_8k2m --steps 5000 --seeds 3 --preset realistic --dagger')
-  await expect(panel.getByTestId('step-train-command')).toContainText('Preview with your settings')
+  await expect(command).toHaveText('tt tacit train ds_8k2m --steps 5000 --seeds 3 --dagger')
+  await expect(panel.getByTestId('step-train-command')).toContainText('With your settings')
   await page.getByTestId('step-train-run').click()
   await expect(panel).toHaveAttribute('data-status', 'queued')
   await expect(panel.getByRole('spinbutton').first()).toBeDisabled()
@@ -119,7 +120,7 @@ test('copy falls back on plain HTTP, where there is no Clipboard API', async ({ 
   const block = page.getByTestId('step-train-command')
   await block.getByTestId('command-copy').click()
   await expect(block.getByRole('status')).toHaveText('Train a policy command copied')
-  expect(await page.evaluate(() => (window as unknown as { __copied: string[] }).__copied)).toEqual(['tt tacit train ds_8k2m --steps 20000 --seeds 3 --preset realistic'])
+  expect(await page.evaluate(() => (window as unknown as { __copied: string[] }).__copied)).toEqual(['tt tacit train ds_8k2m --steps 20000 --seeds 3'])
 })
 
 test('when nothing can copy, the command is selected and a toast says so', async ({ page }) => {

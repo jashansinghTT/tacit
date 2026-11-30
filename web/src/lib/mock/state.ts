@@ -1,6 +1,9 @@
-// In-memory state for mock mode. Jobs advance with wall-clock time, so polling and sockets agree.
-import type { EvalTrial, Job, JobStage, LibraryItem, Listing, RobotRun, Skill } from '../api/types'
+// In-memory state for mock mode. Jobs advance with wall-clock time (jobs2.ts), so polling and sockets agree.
+import type { EvalTrial, Job, LibraryItem, Listing, RobotRun, Skill } from '../api/types'
+import { render } from './commands'
 import { seedEarnings, seedListings, seedSkills } from './data'
+import { PROCESS_LOG, PROCESS_STAGES } from './fixtures/process-job'
+import { snapshot2, startJob2, type StagePlan } from './jobs2'
 
 export const db = {
   skills: new Map<string, Skill>(seedSkills().map((s) => [s.id, s])),
@@ -32,66 +35,39 @@ export function rid(prefix: string) {
   return `${prefix}_${Math.random().toString(36).slice(2, 8)}`
 }
 
-interface StagePlan {
-  name: string
-  secs: number
-  detail: string
-  models?: string[]
-}
-
+/** Mock jobs run on the v2 engine (jobs2.ts): v2 snapshots, logs and events for every kind. */
 const PLANS: Record<string, StagePlan[]> = {
-  process: [
-    { name: 'decode', secs: 0.9, detail: '382 frames at 10 fps' },
-    { name: 'perceive', secs: 5.5, detail: 'hands, gaze and parts per frame', models: ['MediaPipe@cpu', 'HaMeR@0', 'Gaze-LLE@0', 'RF-DETR@0'] },
-    { name: 'events', secs: 0.7, detail: '14 grasps, releases and gaze shifts' },
-    { name: 'steps', secs: 0.6, detail: '6 steps' },
-    { name: 'write', secs: 4.2, detail: 'titles, why notes, SOP, quiz, robot program', models: ['gpt-oss-20b@2'] },
-    { name: 'verify', secs: 2.4, detail: '4 views, reprojection 1.6 px', models: ['VGGT-1B@0'] },
-    { name: 'twin', secs: 1.3, detail: '3D body, hands and point cloud' },
-    { name: 'narrate', secs: 2.2, detail: '6 narration clips', models: ['S2 Pro@1'] },
-    { name: 'ready', secs: 0.2, detail: 'skill ready' },
-  ],
   verify: [
-    { name: 'sample', secs: 0.6, detail: '4 views across the clip' },
-    { name: 'rebuild', secs: 2.6, detail: 'multi-view reconstruction', models: ['VGGT-1B@0'] },
-    { name: 'score', secs: 0.5, detail: 'reprojection and depth stability' },
+    { name: 'sample', label: 'Sample views', secs: 0.6, detail: '4 views across the clip' },
+    { name: 'rebuild', label: 'Rebuild in 3D', secs: 2.6, detail: 'multi-view reconstruction', models: ['VGGT-1B@0'] },
+    { name: 'score', label: 'Score', secs: 0.5, detail: 'reprojection and depth stability' },
   ],
   train: [
-    { name: 'demos', secs: 3, detail: '200 randomised sim demonstrations', models: ['MuJoCo@cpu'] },
-    { name: 'train', secs: 9, detail: '30 epochs, behaviour cloning', models: ['PyTorch@cpu'] },
-    { name: 'save', secs: 0.5, detail: 'policy stored with the skill' },
+    { name: 'demos', label: 'Simulated demonstrations', secs: 3, detail: '200 randomised sim demonstrations', models: ['MuJoCo@cpu'] },
+    { name: 'train', label: 'Train', secs: 9, detail: '30 epochs, behaviour cloning', models: ['PyTorch@cpu'] },
+    { name: 'save', label: 'Save the policy', secs: 0.5, detail: 'policy stored with the skill' },
   ],
   audit: [
-    { name: 'decode', secs: 0.8, detail: '312 frames at 10 fps' },
-    { name: 'perceive', secs: 3.5, detail: 'hands, gaze and parts per frame', models: ['MediaPipe@cpu', 'HaMeR@0', 'Gaze-LLE@0', 'RF-DETR@0'] },
-    { name: 'align', secs: 1.4, detail: 'dynamic time warping against the expert' },
-    { name: 'report', secs: 2.2, detail: 'step table and narrative', models: ['gpt-oss-20b@2'] },
+    { name: 'decode', label: 'Decode the video', secs: 0.8, detail: '312 frames at 10 fps' },
+    { name: 'perceive', label: 'Hands, gaze and parts', secs: 3.5, detail: 'hands, gaze and parts per frame', models: ['MediaPipe@cpu', 'HaMeR@0', 'Gaze-LLE@0', 'RF-DETR@0'] },
+    { name: 'align', label: 'Align with the expert', secs: 1.4, detail: 'dynamic time warping against the expert' },
+    { name: 'report', label: 'Write the report', secs: 2.2, detail: 'step table and narrative', models: ['gpt-oss-20b@2'] },
   ],
   evaluate: [
-    { name: 'trials', secs: 8, detail: '20 randomised trials', models: ['MuJoCo@cpu'] },
-    { name: 'report', secs: 0.4, detail: 'success rate and failure reasons' },
+    { name: 'trials', label: 'Trials', secs: 8, detail: '20 randomised trials', models: ['MuJoCo@cpu'] },
+    { name: 'report', label: 'Report', secs: 0.4, detail: 'success rate and failure reasons' },
   ],
 }
 
-interface MockJob {
-  id: string
-  kind: string
-  skill_id: string
-  started: number
-  onDone?: () => void
-  doneFired: boolean
-  /** Simulate a backend restart: fail at this stage, then re-run under a new job id. */
-  failAt?: string
-  onFail?: () => void
-}
-
-const jobs = new Map<string, MockJob>()
-
-export function startJob(kind: string, skillId: string, onDone?: () => void, interrupt?: { failAt: string; onFail: () => void }): string {
-  const id = rid('job')
-  jobs.set(id, { id, kind, skill_id: skillId, started: performance.now(), onDone, doneFired: false, failAt: interrupt?.failAt, onFail: interrupt?.onFail })
-  return id
-}
+/** The captured processing run, replayed at this fraction of its real time (102 s becomes 13 s). */
+const PROCESS_SPEED = 1 / 8
+const PROCESS_PLAN: StagePlan[] = PROCESS_STAGES.map((st) => ({
+  name: st.name,
+  label: st.label,
+  secs: (st.ms / 1000) * PROCESS_SPEED,
+  detail: st.detail,
+  models: st.models,
+}))
 
 function lossCurve(epochs: number, upTo: number): [number, number][] {
   const out: [number, number][] = []
@@ -112,65 +88,37 @@ export function evalTrials(n = 20): EvalTrial[] {
 }
 
 export function getJob(id: string): Job | null {
-  const j = jobs.get(id)
-  if (!j) return null
-  const plan = PLANS[j.kind] ?? PLANS.process
-  const total = plan.reduce((s, p) => s + p.secs, 0)
-  let el = (performance.now() - j.started) / 1000
-  const stages: JobStage[] = []
-  let stage: string | null = null
-  let acc = 0
-  for (const p of plan) {
-    if (el >= acc + p.secs) {
-      stages.push({ name: p.name, status: 'done', ms: Math.round(p.secs * 1000 * (0.9 + 0.2 * Math.random())), detail: p.detail, models: p.models })
-    } else if (el >= acc) {
-      stage = p.name
-      stages.push({ name: p.name, status: 'running', progress: Math.round(((el - acc) / p.secs) * 100) / 100, detail: p.detail, models: p.models })
-    } else {
-      stages.push({ name: p.name, status: 'pending', detail: null, models: p.models })
-    }
-    acc += p.secs
+  return snapshot2(id) as unknown as Job | null
+}
+
+export function startJob(kind: string, skillId: string, onDone?: () => void, interrupt?: { failAt: string; onFail: () => void }): string {
+  const isProcess = kind === 'process'
+  const plan = isProcess ? PROCESS_PLAN : (PLANS[kind] ?? PROCESS_PLAN)
+  const cli =
+    kind === 'process' ? render('skill process', [skillId]) : kind === 'verify' ? render('skill verify', [skillId]) : kind === 'audit' ? render('audit run', [skillId, 'run.mp4']) : null
+  return startJob2({
+    kind,
+    skillId,
+    plan,
+    cli,
+    replay: isProcess ? PROCESS_LOG.map((l) => ({ ...l, at: l.at * PROCESS_SPEED })) : undefined,
+    legacyFailAt: interrupt?.failAt,
+    onFail: interrupt?.onFail,
+    onDone,
+    result: (el, done) => legacyResult(kind, skillId, plan, el, done),
+  })
+}
+
+function legacyResult(kind: string, skillId: string, plan: StagePlan[], el: number, done: boolean): Record<string, unknown> | null {
+  if (kind === 'train') {
+    const ep = Math.floor(Math.max(0, el - plan[0].secs) / (plan[1].secs / 30))
+    return { loss_curve: lossCurve(30, done ? 30 : ep), policy_path: done ? `skills/${skillId}/policy.pt` : undefined }
   }
-  // A simulated restart: the job stops at failAt and is marked failed.
-  if (j.failAt) {
-    const at = stages.findIndex((x) => x.name === j.failAt)
-    if (at >= 0 && stages[at].status !== 'pending') {
-      const failedStages = stages.map((x, i) => (i < at ? x : i === at ? { ...x, status: 'failed' as const, progress: null } : { ...x, status: 'pending' as const }))
-      if (!j.doneFired) {
-        j.doneFired = true
-        j.onFail?.()
-      }
-      return { id: j.id, kind: j.kind, skill_id: j.skill_id, status: 'failed', progress: at / plan.length, stage: j.failAt, stages: failedStages, error: 'interrupted by a backend restart', result: null }
-    }
-  }
-  el = Math.min(el, total)
-  const done = el >= total
-  if (done && !j.doneFired) {
-    j.doneFired = true
-    j.onDone?.()
-  }
-  let result: Record<string, unknown> | null = null
-  if (j.kind === 'train') {
-    const trainStart = plan[0].secs
-    const ep = Math.floor(Math.max(0, el - trainStart) / (plan[1].secs / 30))
-    result = { loss_curve: lossCurve(30, done ? 30 : ep), policy_path: done ? `skills/${j.skill_id}/policy.pt` : undefined }
-  } else if (j.kind === 'evaluate') {
+  if (kind === 'evaluate') {
     const all = evalTrials()
     const k = done ? all.length : Math.floor((el / plan[0].secs) * all.length)
-    const tr = all.slice(0, k)
-    result = { success_rate: tr.length ? tr.filter((t) => t.success).length / tr.length : 0, trials: tr }
-  } else if (done) {
-    result = { skill_id: j.skill_id }
+    const tr = all.slice(0, Math.min(k, all.length))
+    return { success_rate: tr.length ? tr.filter((t) => t.success).length / tr.length : 0, trials: tr }
   }
-  return {
-    id: j.id,
-    kind: j.kind,
-    skill_id: j.skill_id,
-    status: done ? 'done' : 'running',
-    progress: Math.round((el / total) * 1000) / 1000,
-    stage: done ? (plan[plan.length - 1]?.name ?? null) : stage,
-    stages,
-    error: null,
-    result,
-  }
+  return done ? { skill_id: skillId } : null
 }
