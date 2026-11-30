@@ -92,6 +92,8 @@ export { expect }
 /** Fill `:skill` / `:lesson` from the first link the app shows; null when there is none. */
 export async function resolvePath(page: Page, path: string): Promise<string | null> {
   if (!path.startsWith(':')) return path
+  // on the real stack, a named skill: the newest one may be a test's own, deleted while another test opens it
+  if (path === ':skill' && REAL && process.env.QA_SKILL_ID) return `/skills/${process.env.QA_SKILL_ID}`
   const from = path === ':skill' ? '/' : '/lessons'
   const re = path === ':skill' ? /^\/skills\/[a-z]{2,5}_[0-9a-z]+/ : /^\/lessons\/[a-z]{2,5}_[0-9a-z]+/
   await page.goto(from)

@@ -261,7 +261,10 @@ test('robot results: training curve, simulated validation and evaluation with in
   const ev = page.locator('#step-eval')
   await expect.soft(ev, 'the evaluation shows k/n').toContainText(/\d+\s*\/\s*\d+/)
   await expect.soft(ev, 'and its 95% interval').toContainText(/95%|CI|interval/i)
-  await expect.soft(ev, 'and the robot-ready verdict on the lower bound').toContainText(/robot-ready|lower bound/i)
+  // the verdict is about the in-distribution split; an evaluation of the held-out split alone has none
+  if (/test \(in distribution\)|test_id \d+\/\d+/i.test((await ev.textContent()) ?? '')) {
+    await expect.soft(ev, 'and the robot-ready verdict on the lower bound').toContainText(/robot-ready|lower bound/i)
+  }
   await expect.soft(page.locator('#step-train svg, #step-train canvas').first(), 'a training chart').toBeVisible()
   const charts = await page.locator('#step-train svg, #step-eval svg').evaluateAll((els) =>
     els.map((e) => ({ label: e.getAttribute('aria-label') ?? e.querySelector('title')?.textContent ?? '', role: e.getAttribute('role') })),

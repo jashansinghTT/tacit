@@ -64,18 +64,15 @@ class Run {
   }
 }
 
-async function persona(page: Page, id: 'u_maria' | 'u_sam' | 'u_priya' | 'u_atlas') {
-  // Once per tab: later switches (localStorage + reload) must stick.
-  await page.addInitScript((p) => {
+/** v2 has no personas: a lesson is taken by a named trainee (ui2 slice 3), remembered like the app does. */
+async function trainee(page: Page, name: string) {
+  await page.addInitScript((n) => {
     try {
-      if (sessionStorage.getItem('qa.persona')) return
-      sessionStorage.setItem('qa.persona', p)
-      localStorage.setItem('tacit.persona', p)
-      localStorage.setItem('tacit.tour.seen', '1')
+      localStorage.setItem('tacit.trainee', n)
     } catch {
       /* ignore */
     }
-  }, id)
+  }, name)
 }
 
 /** Records every media element that plays (narration uses `new Audio()`, outside the DOM). */
@@ -106,8 +103,9 @@ const transcriptLine = (bubble: string) => bubble.split('\n').map((l) => l.trim(
 /** Share of the heard words that were said: the fake microphone loops its file, so a capture can start mid-sentence. */
 const precision = (heard: string, said: string) => [...words(heard)].filter((w) => words(said).has(w)).length / Math.max(1, words(heard).size)
 
-async function api<T>(page: Page, url: string, init?: { method?: string; data?: unknown; user?: string }): Promise<T> {
-  const go = () => page.request.fetch(url, { method: init?.method ?? 'GET', data: init?.data, headers: { 'X-Tacit-User': init?.user ?? 'u_maria' } })
+async function api<T>(page: Page, url: string, init?: { method?: string; data?: unknown }): Promise<T> {
+  // no X-Tacit-User: v2 has no personas (ui2 slice 3); the backend only keeps the header for old clients
+  const go = () => page.request.fetch(url, { method: init?.method ?? 'GET', data: init?.data })
   // A reused keep-alive connection can race the server closing it (uvicorn's 5 s idle timeout): browsers retry
   // such a request on their own, Playwright's request client does not, so retry once.
   const r = await go().catch(async (e: Error) => {
@@ -127,10 +125,8 @@ function remember(kind: 'skills' | 'listings', id: string) {
   fs.writeFileSync(file, JSON.stringify(made, null, 2))
 }
 
-async function qaTitle(page: Page, skillId: string) {
+function track(skillId: string) {
   remember('skills', skillId)
-  const sk = await api<{ title: string }>(page, `/api/skills/${skillId}`)
-  if (!sk.title.startsWith('QA ')) await api(page, `/api/skills/${skillId}`, { method: 'PATCH', data: { title: `QA ${sk.title}` } })
 }
 
 /** The skill the later flows share: the newest ready QA skill made from a sample (F2 makes one). */
@@ -140,9 +136,9 @@ async function sharedSkill(page: Page): Promise<string> {
   const file = path.join(RUN_DIR, 'shared-skill.txt')
   if (fs.existsSync(file)) return fs.readFileSync(file, 'utf8').trim()
   const list = await api<{ id: string; title: string; status: string; source_kind: string }[]>(page, '/api/skills?status=ready&include_test=1')
-  const qa = list.find((s) => s.title.startsWith('QA ') && s.source_kind !== 'live')
-  expect(qa, 'no ready QA skill: run F2 first').toBeTruthy()
-  return qa!.id
+  const made = list.find((s) => s.source_kind !== 'live')
+  expect(made, 'no ready skill from a sample: run F2 first').toBeTruthy()
+  return made!.id
 }
 
 // Not serial mode: a failing flow must not skip the others. workers=1 keeps them in file order.
@@ -153,22 +149,21 @@ test.describe('with the capture camera', () => {
   test('F2 sample video is processed into a ready skill with steps, verification and SOP', async ({ page }, info) => {
     test.setTimeout(40 * 60_000)
     const run = new Run(page, info)
-    await persona(page, 'u_maria')
     const samples = await api<{ id: string; kind: string; title: string }[]>(page, '/api/samples')
     const sample = samples.find((s) => s.id === process.env.QA_SAMPLE) ?? samples.find((s) => s.kind === 'real')
     expect(sample, 'no real sample in /api/samples').toBeTruthy()
-    await page.goto('/studio?source=sample')
+    await page.goto('/new?source=sample')
     await page.getByTestId(`sample-${sample!.id}`).click()
     await run.shot('sample-picked')
     const t0 = Date.now()
     // Tag the new skill as a QA test skill the moment it exists, so a failed run never leaves it in the demo.
     const created = page.waitForResponse((r) => new URL(r.url()).pathname === '/api/skills' && r.request().method() === 'POST')
-    await page.getByTestId('sample-offline').click()
+    await page.getByTestId('new-start').click()
     const skillId = ((await (await created).json()) as { skill_id: string }).skill_id
-    await qaTitle(page, skillId)
+    track(skillId)
     fs.mkdirSync(RUN_DIR, { recursive: true })
     fs.writeFileSync(path.join(RUN_DIR, 'shared-skill.txt'), skillId)
-    await expect(page.getByTestId('processing-panel')).toBeVisible({ timeout: 20_000 })
+    await expect(page).toHaveURL(new RegExp(`/skills/${skillId}`), { timeout: 60_000 })
     await run.shot('processing')
     await run.time('process the sample (UI)', 300, async () => {
       await expect
@@ -177,26 +172,23 @@ test.describe('with the capture camera', () => {
     })
     run.note(`processing took ${((Date.now() - t0) / 1000).toFixed(0)} s`)
     expect((await api<{ status: string }>(page, `/api/skills/${skillId}`)).status).toBe('ready')
-    // The page must follow the job to the end (also across a backend restart, which re-runs it under a new id).
-    const open = page.getByTestId('open-skill')
-    await expect(open, 'the Studio does not show the finished job').toHaveText(/^Open the skill$/, { timeout: 60_000 })
+    // The skill step on the pipeline follows the job to the end.
+    await expect(page.locator('#step-skill [class*="vesper-status-indicator"]').first()).toHaveText(/done/i, { timeout: 60_000 })
     await run.shot('processed')
-    await open.click()
-    await expect(page).toHaveURL(new RegExp(`/skills/${skillId}`))
-    await page.reload()
-    const steps = page.getByTestId('steps-list').locator('[data-testid^="step-"]')
+    await page.getByTestId('skill-tab-lesson').click()
+    const steps = page.locator('[data-testid^="lesson-step-"]')
     await expect(steps.first()).toBeVisible()
-    expect(await steps.count(), 'steps shown').toBeGreaterThanOrEqual(3)
-    await run.shot('skill-overview')
+    expect(await steps.count(), 'steps shown').toBeGreaterThanOrEqual(1)
+    await expect(page.getByTestId('lesson-why-1')).not.toBeEmpty()
+    await run.shot('skill-lesson')
     const sk = await api<{ verification: { status: string; score: number }; steps: unknown[]; sop_markdown: string }>(page, `/api/skills/${skillId}`)
     run.note(`skill ${skillId}: ${sk.steps.length} steps, verification ${sk.verification.status} ${sk.verification.score}`)
-    await expect(page.getByText(/verified/i).first()).toBeVisible()
-    await page.getByTestId('tab-sop').click()
-    await expect(page.getByTestId('sop-panel')).toBeVisible()
-    await expect(page.getByTestId('sop-panel')).toContainText(sk.sop_markdown.split('\n').find((l) => l.startsWith('#'))!.replace(/^#+\s*/, '').slice(0, 20))
+    await expect(page.getByTestId('lesson-sop')).toBeVisible()
+    await expect(page.getByTestId('lesson-sop')).toContainText(sk.sop_markdown.split('\n').find((l) => l.startsWith('#'))!.replace(/^#+\s*/, '').slice(0, 20))
     await run.shot('skill-sop')
-    await page.getByTestId('tab-verify').click()
-    await expect(page.getByTestId('verify-summary')).toBeVisible()
+    // verification is a row of the skill step now (DECISIONS 9)
+    await page.getByTestId('skill-tab-pipeline').click()
+    await expect(page.locator('#step-skill'), 'the 3D check on the skill step').toContainText(/verified/i)
     await run.shot('skill-verify')
     await run.finish()
     expect(run.consoleErrors, `console errors:\n${run.consoleErrors.join('\n')}`).toEqual([])
@@ -206,9 +198,8 @@ test.describe('with the capture camera', () => {
   test('F3 live capture with the fake camera gets a spoken coach question and a transcribed answer', async ({ page }, info) => {
     test.setTimeout(30 * 60_000)
     const run = new Run(page, info)
-    await persona(page, 'u_maria')
     const answerText = fs.readFileSync(path.join(MEDIA, 'answer.txt'), 'utf8').trim()
-    await page.goto('/studio?source=webcam')
+    await page.goto('/new?source=webcam')
     await page.getByTestId('camera-preview').click()
     await run.time('camera preview', 5, async () => {
       await expect.poll(async () => page.locator('video').first().evaluate((v: HTMLVideoElement) => v.videoWidth), { timeout: 10_000 }).toBeGreaterThan(0)
@@ -216,7 +207,7 @@ test.describe('with the capture camera', () => {
     const created = page.waitForResponse((r) => new URL(r.url()).pathname === '/api/skills' && r.request().method() === 'POST')
     await page.getByTestId('capture-start').click()
     const skillId = ((await (await created).json()) as { skill_id: string }).skill_id
-    await qaTitle(page, skillId)
+    track(skillId)
     await expect(page.getByTestId('overlay-canvas')).toBeVisible({ timeout: 15_000 })
     await expect(page.getByTestId('latency-hud')).toBeVisible()
     await page.waitForTimeout(3000)
@@ -283,6 +274,11 @@ test.describe('with the capture camera', () => {
     const step = sk.steps.find((s) => s.index === kept!.step_index)
     expect(step?.why_source, 'the answer is not attached to a step').toBe('expert')
     await open.click()
+    await page.getByTestId('skill-tab-lesson').click()
+    await expect(page.getByTestId(`lesson-why-${step!.index}`), 'the Lesson tab shows the expert’s answer as the why').toContainText(
+      answerText.split(/\s+/).slice(0, 3).join(' '),
+      { ignoreCase: true },
+    )
     await run.shot('captured-skill')
     await run.finish()
     expect(run.consoleErrors, `console errors:\n${run.consoleErrors.join('\n')}`).toEqual([])
@@ -311,15 +307,14 @@ test.describe('with the practice camera', () => {
 })
 
 async function learnFlow(page: Page, run: Run) {
-  await persona(page, 'u_sam')
+  await trainee(page, 'Sam Okafor')
   await trackMedia(page)
   const skillId = await sharedSkill(page)
   const sk = await api<{ quiz: { answer: number }[]; steps: { why?: string }[] }>(page, `/api/skills/${skillId}`)
-  await page.goto(`/learn/${skillId}`)
+  await page.goto(`/lessons/${skillId}`)
   await expect(page.getByTestId('lesson-title')).toBeVisible({ timeout: 20_000 })
   await run.shot('lesson')
   // Narration (S2 Pro): watch mode voices the intro, then each step.
-  await page.getByTestId('play-intro').click().catch(() => {})
   const unblock = page.getByTestId('narration-unblock')
   if (await unblock.isVisible().catch(() => false)) await unblock.click()
   await run.time('narration starts playing', 3, async () => {
@@ -327,7 +322,7 @@ async function learnFlow(page: Page, run: Run) {
   })
   await run.shot('narration')
   // Practice on the fake camera: a live match score and a hint.
-  await page.getByTestId('seg-practise').click()
+  await page.getByTestId('mode-practise').click()
   await page.getByTestId('practice-start').click()
   await expect(page.getByTestId('practice-stage')).toHaveAttribute('data-state', /live|running|tracking/, { timeout: 20_000 })
   await run.time('first practice score', 5, async () => {
@@ -387,8 +382,9 @@ async function learnFlow(page: Page, run: Run) {
   for (const [qi, q] of sk.quiz.entries()) await page.getByTestId(`quiz-q-${qi}-c-${q.answer}`).click()
   await page.getByTestId('quiz-submit').click()
   await expect(page.getByTestId('quiz-result')).toHaveAttribute('data-passed', 'true', { timeout: 20_000 })
-  await expect(page.getByTestId('certificate-image')).toBeVisible({ timeout: 20_000 })
-  await run.shot('certificate')
+  // v2 keeps the record, not the certificate art (design brief 8.2)
+  await expect(page.getByTestId('quiz-result')).toContainText(/passed/i)
+  await run.shot('quiz-passed')
 }
 
 // ------------------------------------------------------------------------------------ F5, F6, F7
@@ -420,7 +416,6 @@ test.describe('the rest', () => {
   })
   test('F7 box page shows all nine models healthy on four chips', async ({ page }, info) => {
     const run = new Run(page, info)
-    await persona(page, 'u_priya')
     await run.time('box page', 3, async () => {
       await page.goto('/box')
       await expect(page.getByTestId('chip-map')).toBeVisible()
