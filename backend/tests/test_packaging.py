@@ -1,8 +1,10 @@
 """The `tacit` wheel carries everything an install needs: the web UI, recipes, vision build context, robot model."""
 from __future__ import annotations
 
+import re
 import shutil
 import subprocess
+import tomllib
 import zipfile
 from pathlib import Path
 
@@ -25,3 +27,18 @@ def test_the_wheel_contains_the_ui_recipes_vision_context_and_robot_model(tmp_pa
     assert not any("__pycache__" in n for n in names)
     entry = next(n for n in names if n.endswith(".dist-info/entry_points.txt"))
     assert "tacit = tacit.cli:app" in zipfile.ZipFile(wheel).read(entry).decode()
+
+
+def _names(reqs: list[str]) -> set[str]:
+    return {re.split(r"[<>=!~;@\[ ]", r, maxsplit=1)[0].strip().lower() for r in reqs}
+
+
+def test_the_robot_extra_carries_what_the_robot_verbs_import():
+    """An installed Tacit gets the sim's optional formats and servers from the root `robot` extra: MCAP export
+    (data), ONNX and the ZeroMQ bridge of `tacit sim serve|check` (serve). Without pyzmq those verbs exit 7."""
+    robot = _names(tomllib.loads((REPO / "pyproject.toml").read_text())["project"]["optional-dependencies"]["robot"])
+    sim = tomllib.loads((REPO / "sim" / "pyproject.toml").read_text())["project"]["optional-dependencies"]
+    need = _names(sim["data"]) | _names(sim["serve"])
+    assert need <= robot, f"missing from the robot extra: {sorted(need - robot)}"
+    assert "pyzmq" in robot
+
