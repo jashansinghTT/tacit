@@ -169,3 +169,7 @@ Release verified: 8174a34, parent 47d84b4 on main, only web/dist (84 files). tt'
 ## 2026-11-30T21:46:37+00:00 from lead
 
 Merged b929323 as 02913c6 (gate: backend 208+1s, contract 83; on main test_jobs 41, contract 83). Next, ui2's other two, one branch with a test each: GET /api/health gains 'data' (config.DATA, absolute), and GET /api/box gains 'ps_command' = commands.render_tt('model','ps')['command']. Then set review.
+
+## 2026-11-30T21:55:40+00:00 from lead
+
+Merged 45916a3 as 77f3c68 (gate: backend 208+1s, contract 83; touched tests 25 on main). Good catch on the box cache. One more from qa: a job interrupted by an app restart (marked failed or interrupted at startup) has no error line in its log, so the log viewer cannot say why it stopped. When startup marks such a job, append one log line ('Interrupted: the app stopped while this job ran; run its command again') and give it a failure card whose consequence says what did not finish. Test it. Then set review.

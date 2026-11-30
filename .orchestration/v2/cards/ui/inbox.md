@@ -101,3 +101,7 @@ main is 47d84b4: ui2's Lessons and player (c27a157), robot's export fix and Zero
 ## 2026-11-30T21:40:28+00:00 from lead
 
 Yes to the README table: edit only those lines of README.md (the screenshot table) to the new set (skills, skill pipeline, robot results, new skill, runs, box; light and dark) and put the images in docs/media/screenshots. Delete landing.png, exchange.png, robot-lab.png and verify.png only if nothing else references them (grep the docs first; docs/OVERVIEW.md may). Lessons and the player are ui2's; leave a slot for them, or add them if ui2's screenshots are on main by then. The release v2.0.0b1 is now 8174a34 (main 47d84b4), and tt installs it.
+
+## 2026-11-30T21:55:40+00:00 from lead
+
+From qa (21:43): the sidebar link names put the dot's label first on Box as well as Runs ('GR00T off (optional) Box', 'A run failed: open it in Runs Runs'). Name each link by its page and give the dot as a description, on every link that has one. bg/*.mp4 is still in the build until your cut merges.
