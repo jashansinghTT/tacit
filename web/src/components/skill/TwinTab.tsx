@@ -5,7 +5,7 @@ import type { Skill, Tracks, Twin } from '@/lib/api'
 import { usePointcloud } from '@/lib/api/queries'
 import type { Playback } from '@/lib/playback'
 import { EmptyState, Panel, Skeleton, Timeline } from '@/components/ui'
-import { TWIN_LAYERS, type TwinLayers } from './TwinViewer'
+import { TWIN_LAYERS, type TwinLayers } from './twinView'
 import { SkillPlayer, stepAt } from './SkillPlayer'
 
 const TwinViewer = lazy(() => import('./TwinViewer').then((m) => ({ default: m.TwinViewer })))
