@@ -118,6 +118,8 @@ test('old links redirect to their new homes', async ({ page }) => {
     ['/learn/sk_sort', /\/lessons\/sk_sort$/],
     ['/team', /\/lessons\?tab=progress$/],
     ['/robot', /\/$/],
+    ['/robot/sk_sort', /\/skills\/sk_sort#step-train$/],
+    ['/robot/sk_sort?mode=replay', /\/skills\/sk_sort#step-task$/],
     ['/exchange', /\/$/],
     ['/exchange/lst_harness', /\/$/],
     ['/library', /\/$/],
@@ -158,4 +160,29 @@ test('the footer names the v2 app (CONTRACT 1)', async ({ page }) => {
   test.skip(REAL, 'mock data')
   await page.goto('/runs')
   await expect(page.getByTestId('footer-version')).toHaveText('Tacit 2.0.0b1')
+})
+
+// design brief 12.16: three.js loads only on routes and actions that need 3D
+test('three.js loads only when a 3D view opens', async ({ page }) => {
+  const three: string[] = []
+  // the dev server serves it as pre-bundled deps, the build as its own chunk
+  page.on('request', (r) => {
+    if (/\.vite\/deps\/(three|@react-three)|\/assets\/three-/.test(r.url())) three.push(r.url())
+  })
+  for (const [path, testId] of [
+    ['/', 'page-skills'],
+    ['/new', 'page-studio'],
+    ['/runs', 'page-runs'],
+    ['/box', 'page-box'],
+    ['/skills/sk_sort', 'skill-pipeline'],
+  ]) {
+    await page.goto(path)
+    await expect(page.getByTestId(testId)).toBeVisible()
+    await page.waitForTimeout(800)
+  }
+  expect(three, 'three.js requested before any 3D view').toEqual([])
+  await page.getByTestId('step-skill-toggle').click()
+  await page.getByTestId('show-rebuild').click()
+  await expect(page.getByTestId('cloud-viewer')).toBeVisible()
+  expect(three.length).toBeGreaterThan(0)
 })

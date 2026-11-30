@@ -1,16 +1,17 @@
 # Status: app
 State: running
-Updated: 2026-11-30T21:51:59+00:00
+Updated: 2026-11-30T22:25:13+00:00
 
 ## Works
 - The card is complete: slices 1-9 and the follow-ups are on main (handoff.md). Release v2.0.0b1 = 8174a34 (tt pinned).
-- Ready to merge: v2/app at 45916a3 (one commit on main 1f5e6ae): GET /api/health gains `data` (config.DATA,
-  absolute); GET /api/box gains `ps_command` (`tt model ps` via commands.render_tt); a test each; API.md. Also the box
-  test's sysfs fixture clears the 4 s box cache (it read the real sysfs when run right after test_api's /api/box test).
-  backend 208 passed + 1 skipped; contract + sim 222 passed, 6 skipped; ruff clean.
+- Ready to merge: v2/app at 1d50ada (one commit on main f9416c0): the root `robot` extra gains pyzmq>=25 (tacit sim
+  serve|check from the installed package); test_packaging checks the robot extra carries the sim's `data` and `serve`
+  extras. Dry-run resolve of .[robot] adds pyzmq 27.3.0. backend 215 passed + 1 skipped; contract + sim 239 passed,
+  9 skipped; ruff clean.
 
 ## Next
-- Waiting for the lead: merge 45916a3; anything else.
+- After this merges the card is complete unless qa or ui2 find something. Note: pyzmq is not in release 8174a34;
+  it lands with the next release, if the lead makes one.
 
 ## For the lead
 - ui's mock web/src/lib/mock/pipeline2.ts:102 still says "LeRobot, GR00T, MCAP or ONNX" (ui's file; the live page

@@ -99,7 +99,7 @@ const ROBOT_TEXT: Record<string, [string, string]> = {
   dataset: ['Build a dataset', 'Generate demonstrations in simulation (MuJoCo, on the CPU) and write them as a LeRobot dataset.'],
   train: ['Train a policy', 'Train a policy on the dataset on the CPU, several seeds, validated on held-out episodes.'],
   eval: ['Evaluate', 'Run the policy on test episodes, in distribution and held out, with 95% intervals.'],
-  export: ['Export', 'Write the dataset or the policy for other tools: LeRobot, GR00T, MCAP or ONNX.'],
+  export: ['Export', 'Write the dataset or the policy for other tools: LeRobot, ROS 2 MCAP or ONNX.'],
   deploy: ['Deploy', 'Serve the policy, check it answers like it did in training, and soak it.'],
 }
 
@@ -265,6 +265,12 @@ export function v2Routes(skillOr404: (id: string) => Skill, box: () => BoxStatus
       }
       if (!skill_id) throw new MockHttpError(400, 'bad_request', 'box steps take no params')
       if (key === 'run') return { ...render('run', [skill_id], { preset: (params?.preset as string) ?? 'realistic' }), unrendered: [], missing: [] }
+      // proposed to the lead (ui2): the command an audit is the same as, `tt tacit audit run <skill> <video> [--worker NAME]`
+      if (key === 'audit') {
+        const video = params?.video ? String(params.video).split(/[\\/]/).pop()! : null
+        if (!video) return { command: null, argv: null, unrendered: [], missing: ['video'] }
+        return { ...render('audit run', [skill_id, video], { worker: (params?.worker as string) || null }), unrendered: [], missing: [] }
+      }
       return preview(skillOr404(skill_id), key, params ?? {})
     }],
     ['GET', /^\/api\/skills\/([\w-]+)\/pipeline$/, ({ m }) => skillSteps(skillOr404(m[1]))],
@@ -284,6 +290,11 @@ export function v2Routes(skillOr404: (id: string) => Skill, box: () => BoxStatus
       return run
     }],
     ['POST', /^\/api\/v2\/robot\/evals$/, ({ body: b }) => robot.startEval(body(b))],
+    ['GET', /^\/api\/v2\/robot\/artifacts\/([\w-]+)\/download$/, ({ m, url }) => {
+      const csv = url.searchParams.get('file') === 'episodes.csv' ? robot.episodesCsv(m[1]) : null
+      if (!csv) throw notFound(`${url.searchParams.get('file') ?? 'artifact'} of ${m[1]}`)
+      return new Response(csv, { headers: { 'Content-Type': 'text/csv; charset=utf-8' } })
+    }],
     ['GET', /^\/api\/v2\/robot\/evals\/([\w-]+)$/, ({ m }) => robot.findEval(m[1]) ?? (() => { throw notFound(`eval ${m[1]}`) })()],
     ['POST', /^\/api\/v2\/robot\/exports$/, ({ body: b }) => robot.startExport(body(b)) ?? (() => { throw notFound('export source') })()],
     ['GET', /^\/api\/v2\/robot\/exports\/([\w-]+)$/, ({ m }) => robot.findExport(m[1]) ?? (() => { throw notFound(`export ${m[1]}`) })()],
@@ -295,6 +306,6 @@ export function v2Routes(skillOr404: (id: string) => Skill, box: () => BoxStatus
     }],
     ['POST', /^\/api\/v2\/robot\/([\w-]+)\/task\/check$/, ({ m, body: b }) => robot.startTaskCheck(processed(skillOr404(m[1])).id, body(b))],
     ['POST', /^\/api\/v2\/robot\/([\w-]+)\/datasets$/, ({ m, body: b }) => robot.startDataset(processed(skillOr404(m[1])).id, body(b))],
-    ['GET', /^\/api\/v2\/robot\/([\w-]+)$/, ({ m }) => robot.overview(skillOr404(m[1]).id)],
+    ['GET', /^\/api\/v2\/robot\/([\w-]+)$/, ({ m }) => robot.overview(skillOr404(m[1]).id, skillOr404(m[1]).robot?.program ?? null)],
   ]
 }

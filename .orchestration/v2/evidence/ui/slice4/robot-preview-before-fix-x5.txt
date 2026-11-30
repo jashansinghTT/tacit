@@ -1,0 +1,49 @@
+warm-up: 12 lazy modules loaded in 1.1 s
+
+Running 5 tests using 2 workers
+
+  ✓  2 [smoke] › e2e/robot.spec.ts:58:1 › the task step previews the program in simulation, replay then the scripted expert (58.2s)
+  ✓  1 [smoke] › e2e/robot.spec.ts:58:1 › the task step previews the program in simulation, replay then the scripted expert (58.5s)
+  ✓  4 [smoke] › e2e/robot.spec.ts:58:1 › the task step previews the program in simulation, replay then the scripted expert (1.2m)
+  ✓  3 [smoke] › e2e/robot.spec.ts:58:1 › the task step previews the program in simulation, replay then the scripted expert (1.2m)
+  ✘  5 [smoke] › e2e/robot.spec.ts:58:1 › the task step previews the program in simulation, replay then the scripted expert (55.2s)
+
+
+  1) [smoke] › e2e/robot.spec.ts:58:1 › the task step previews the program in simulation, replay then the scripted expert 
+
+    Error: expect(locator).toContainText(expected) failed
+
+    Locator: getByTestId('sim-preview').getByTestId('sim-status')
+    Expected substring: "Stopped"
+    Received string:    "Not started"
+    Timeout: 10000ms
+
+    Call log:
+      - Expect "toContainText" getByTestId('sim-preview').getByTestId('sim-status') with timeout 10000ms
+      - waiting for getByTestId('sim-preview').getByTestId('sim-status')
+        23 × locator resolved to <span data-testid="sim-status" class="vesper-status-indicator vesper-status-indicator-default [&_.vesper-status-indicator-label]:font-vesper-mono [&_.vesper-status-indicator-label]:text-xs [&_.vesper-status-indicator-label]:uppercase [&_.vesper-status-indicator-label]:text-vesper-text-secondary">…</span>
+           - unexpected value "Not started"
+
+
+      81 |   await expect(dlg.getByTestId('sim-status')).toContainText(/Starting|Playing/)
+      82 |   await dlg.getByTestId('sim-stop').click()
+    > 83 |   await expect(dlg.getByTestId('sim-status')).toContainText('Stopped')
+         |                                               ^
+      84 |
+      85 |   // closing ends the stream (the fixture fails the test on any console error)
+      86 |   await page.keyboard.press('Escape')
+        at /home/jashan/tacit-wt/v2-ui/web/e2e/robot.spec.ts:83:47
+
+    Error Context: ../../../../../tmp/ui-flaky-results/robot-the-task-step-previe-7b92a-ay-then-the-scripted-expert-smoke-repeat4/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    ../../../../../tmp/ui-flaky-results/robot-the-task-step-previe-7b92a-ay-then-the-scripted-expert-smoke-repeat4/trace.zip
+    Usage:
+
+        npx playwright show-trace ../../../../../tmp/ui-flaky-results/robot-the-task-step-previe-7b92a-ay-then-the-scripted-expert-smoke-repeat4/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  1 failed
+    [smoke] › e2e/robot.spec.ts:58:1 › the task step previews the program in simulation, replay then the scripted expert 
+  4 passed (3.2m)

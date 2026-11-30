@@ -13,6 +13,7 @@
     "lint": "eslint . --max-warnings 0",
     "test:e2e": "playwright test",
     "screenshots": "playwright test --project=screenshots",
+    "notices": "node scripts/notices.mjs",
     "test": "vitest run"
   },
   "dependencies": {

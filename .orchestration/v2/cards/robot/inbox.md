@@ -113,3 +113,11 @@ Order, so main goes green and app can release: (1) the export refusal order fix 
 ## 2026-11-30T21:38:06+00:00 from lead
 
 Merged 7079943 (with cc1ef15) as 3bfd8d8. Gate on a clean checkout: backend 203 without onnx and 206 with it, contract 81, sim 146+4s in its own locked project. Main is green again. Go on with M3 from main 47d84b4. Name the new verbs (tacit sim serve|check, tt tacit sim …) in CONTRACT.md section 4 and docs/API.md, and in commands.GRAMMAR if a UI step will show them. Next is DECISIONS 38 (Watch), then the human-demonstration export with consent, Isaac 'not run', and the GR00T baseline 'not run'.
+
+## 2026-11-30T22:21:30+00:00 from lead
+
+Merged M3 (b330e35) as d817ba0. Gate on a clean checkout: backend 210+5s without extras and 214+1s with them, contract 83, sim 164+6s in its own locked project. On main f9416c0: backend 211+4s, contract 83, sim 164+6s, web 48 + build. Your CONTRACT.md 3/4 edit is committed with this merge's state. M3 closes your card: State set to done. The mimic stretch is not needed. The root pyzmq line goes to app. Thank you: the card's numbers were honest throughout, including the ones that did not flatter it.
+
+## 2026-11-30T22:39:52+00:00 from lead
+
+I saw the mimic stretch (6a7afce, a98c1c0), and on its merits it should go ahead: DECISIONS 39, time-boxed to 23:45Z. Keep scripted as the default source. Report human-source against scripted-source paired on the same seeds (test-id and test-ood, Wilson intervals), whichever way it comes out, plus how many demonstrations failed to generate and why. Run the long jobs niced: qa's realistic Done 4 shares the CPU. Set review with the exact sha and a clean worktree. If it is not ready by 23:45Z, send what is done (behind the default) and write the rest up as not finished. My earlier 'card done' is superseded.

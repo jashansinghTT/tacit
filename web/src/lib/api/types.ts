@@ -30,6 +30,8 @@ export interface Health {
   version: string
   /** TACIT_HOME of the app that answered. */
   home?: string
+  /** The data directory (TACIT_DATA, else `<home>/data`); proposed addition to CONTRACT 1. */
+  data?: string
   recipe?: string
   pid?: number
 }
@@ -105,6 +107,8 @@ export interface BoxStatus {
   updated_at: string
   chips: BoxChip[]
   totals: { models: number; healthy: number; chips: number }
+  /** `tt model ps`, rendered by the backend; proposed addition to CONTRACT 2b. */
+  ps_command?: string | null
 }
 
 export type Role = 'expert' | 'trainee' | 'manager' | 'buyer'
@@ -977,8 +981,26 @@ export interface ExportInfo extends ManifestBase {
   source: string
   format: string
   files: { path: string; bytes: number; sha256: string }[]
-  /** `detail` is a sentence (npz) or the LeRobot validator's report (lerobot, lerobot-v21). */
-  validation: { ok: boolean; detail: string | LeRobotValidation } | null
+  /**
+   * How the export was checked: a sentence (npz), the LeRobot validator's report (lerobot, lerobot-v21),
+   * the MCAP read-back (mcap) or ONNX Runtime against torch (onnx).
+   */
+  validation: { ok: boolean; detail: string | LeRobotValidation | McapValidation | OnnxValidation } | null
+  /** MCAP only: every topic and how many messages it has. */
+  topics?: { topic: string; type: string; messages: number }[]
+}
+
+export interface McapValidation {
+  episodes: number
+  files_read_back: number
+  failed: { file: string; errors: string[] }[]
+}
+
+export interface OnnxValidation {
+  max_abs_err: number | null
+  tolerance: number
+  samples: number
+  runtime: string
 }
 
 export interface LeRobotValidation {
@@ -990,21 +1012,61 @@ export interface LeRobotValidation {
   checks?: string[]
 }
 
+/** The deployed policy server (`GET /api/v2/robot/deploy`); one per box. */
 export interface DeployInfo {
   id: string
   run_id: string
+  skill_id?: string
   target: string
   url: string
+  port?: number
   healthy: boolean
-  parity: { ok: boolean; max_abs_diff: number } | null
+  /** The server process is up (false once stopped). */
+  running?: boolean
+  /** The server's answers against the trained policy's on recorded observations. */
+  parity: { ok: boolean; max_abs_err: number | null; tolerance?: number; samples?: number; backend?: string } | null
   latency_ms: { p50: number; p99: number } | null
+  ready_s?: number
   started_at: string
+  stopped_at?: string | null
+  /** The last soak: closed-loop episodes against the server. */
+  soak?: SoakResult | null
+}
+
+export interface SoakResult {
+  seconds: number
+  episodes: number
+  success: Rate
+  queries: number
+  errors: number
+  timeouts: number
+  late?: number
+  latency_ms: { p50: number; p99: number; max?: number }
+  fallbacks?: number
+  holds?: number
+  lost?: number
+}
+
+/** The simulated task in short (`GET /api/v2/robot/{skill}` → `task.summary`). */
+export interface TaskSummary {
+  task_hash?: string
+  /** "part -> vase" */
+  tasks: string[]
+  /** "part (box)" */
+  objects: string[]
+  bins: string[]
+  /** Where the parts start, metres on the table. */
+  spawn?: { x: [number, number]; y: [number, number] }
+  observation?: string
+  splits?: Record<string, number | { first_seed: number; episodes: number }>
+  horizon_s?: number
 }
 
 export interface RobotOverview {
   skill_id: string
-  program: unknown
-  task: { spec?: unknown; hash?: string; summary?: string; saved?: boolean; check: TaskCheck | null }
+  /** The skill's robot program, from the capture. */
+  program: RobotAction[] | null
+  task: { spec?: unknown; hash?: string; summary?: TaskSummary | null; saved?: boolean; check: TaskCheck | null }
   datasets: DatasetManifest[]
   runs: TrainRunInfo[]
   evals: EvalInfo[]

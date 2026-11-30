@@ -1,31 +1,25 @@
 # Status: robot
 State: running
-Updated: 2026-11-30T21:36:10+00:00
+Updated: 2026-11-30T22:35:51+00:00
 
 ## Works
-- M1 and M2 merged on main (M2: a0124f4); the export order fix and the ZeroMQ bridge merged (3bfd8d8).
-  main c27a157 merged into v2/robot.
-- The 21:07 fix, on its own commit 7079943: a malformed export is 400 in every environment; only a
-  well-formed request for a missing format package is 501 (test hides onnx and mcap_ros2). Backend green
-  without the optional packages (203 passed, 4 skipped) and with them (206 passed, 1 skipped).
-- cc1ef15 (M3): ZeroMQ bridge with the loopback equality test; sim green in both environments (148+2s root,
-  146+4s own project), contract 81 passed. Details in handoff.md.
+- M1, M2, M3 merged on main (M3: d817ba0). main f9416c0 merged into v2/robot.
+- The card's stretch, --source human (mimic), in progress on v2/robot (6a7afce sim, a98c1c0 backend):
+  demonstrations generated from the expert's own motion. On the real "Place flowers in a vase" skill: 98/100
+  generate (95% CI 93.0-99.4) under the realistic defaults, after two robot constraints found on it (bin-wall
+  clearance: 3% without; a vertical pre-grasp: 79% without). A skill whose steps do not line up with its
+  program is refused with the reason (the cup skill: 6 steps, 4 tasks). Tests: sim test_mimic 8, backend 3 new.
 
 ## Next
-- M3, in this order: human-demonstration export (S0) as LeRobot v3/v2.1 and ROS 2 MCAP from a skill
-  (written and tested, set aside until this merge: both hands per frame only where tracked, gaze, detections,
-  steps, /tf_static twin->camera; LeRobot itself loads the v3 and converted v2.1 datasets; backend
-  `POST /exports {source: sk_...}` with DECISIONS 34, consent and a 409 when there is no twin);
-  DECISIONS 38 (replay one evaluated episode for Watch, named in CONTRACT.md and docs/API.md); Isaac
-  scripts headed "not run: no GPU"; GR00T baseline and open-loop check reported "not run" (DECISIONS 37);
-  SIM_CARD, docs/API.md, evidence/robot/m3.md; disk: delete intermediate datasets/runs in data/ once the
-  evidence cites what it keeps.
+- Running now: the real vase pipeline through the app, human-source vs scripted-source (dataset 1,000,
+  train 20k x 3, eval test-id + test-ood 100 each, paired with the scripted expert). Then docs (SIM_CARD,
+  README), evidence evidence/robot/stretch.md, full suites, review.
 
 ## Blockers
 None.
 
 ## For the lead
-- The root pyproject `robot` extra needs `"pyzmq>=25"` for `tacit sim serve|check` (exit 7 without it).
+- Root pyproject robot extra still needs "pyzmq>=25" for tacit sim serve|check (exit 7 without it).
 
 ## Needs the user
 None.

@@ -1,0 +1,82 @@
+import AxeBuilder from '@axe-core/playwright'
+import type { Page } from '@playwright/test'
+import { test, expect, REAL } from './fixtures'
+
+// The Settings modal (design brief 9, checklist 12): General, Box, Data, About, against the mock backend.
+test.skip(REAL, 'mock data: the seeded box and paths')
+
+async function openSettings(page: Page, theme: 'light' | 'dark' = 'light') {
+  await page.addInitScript((t) => {
+    if (sessionStorage.getItem('e2e.seeded')) return
+    sessionStorage.setItem('e2e.seeded', '1')
+    localStorage.setItem('tacit-theme', t)
+    localStorage.removeItem('tacit.lang')
+  }, theme)
+  await page.goto('/lessons')
+  await page.getByRole('button', { name: 'Settings' }).click()
+  const dialog = page.getByRole('dialog', { name: 'Settings' })
+  await expect(dialog).toBeVisible()
+  return dialog
+}
+
+test('General: the lesson language is remembered and lessons open in it', async ({ page }) => {
+  const dialog = await openSettings(page)
+  await expect(dialog.getByRole('tab', { name: 'General' })).toHaveAttribute('aria-selected', 'true')
+  await dialog.getByTestId('settings-lang').click()
+  await page.getByRole('option', { name: 'Español' }).click()
+  await expect(dialog.getByTestId('settings-lang')).toContainText('Español')
+  await page.keyboard.press('Escape')
+  await page.reload()
+  await page.goto('/lessons/sk_sort')
+  await expect(page.getByTestId('lesson-lang')).toContainText('Español')
+  // The player's own switch is the same setting.
+  await page.getByTestId('lesson-lang').click()
+  await page.getByRole('option', { name: 'English' }).click()
+  expect(await page.evaluate(() => localStorage.getItem('tacit.lang'))).toBe('en')
+})
+
+test('Box: where the app answers, each group on its chip and ports, and the backend command', async ({ page }) => {
+  const dialog = await openSettings(page)
+  await dialog.getByRole('tab', { name: 'Box' }).click()
+  await expect(dialog.getByTestId('settings-url').locator('input')).toHaveValue(new URL(page.url()).origin)
+  await expect(dialog.getByTestId('settings-home').locator('input')).toHaveValue('/home/tacit/.tacit')
+  await expect(dialog.getByTestId('settings-version')).toContainText('Tacit 2.0.0b1 · recipe default')
+  await expect(dialog.getByTestId('settings-endpoint-0')).toContainText('Vision')
+  await expect(dialog.getByTestId('settings-endpoint-0')).toContainText('21000, 21001, 21002, 21003')
+  await expect(dialog.getByTestId('settings-endpoint-2')).toContainText('chip 2')
+  await expect(dialog.getByTestId('settings-ps').getByTestId('command')).toHaveText('tt model ps')
+})
+
+test('Data: the data directory, where exports go, and the consent text New skill asks for', async ({ page }) => {
+  const dialog = await openSettings(page)
+  await dialog.getByRole('tab', { name: 'Data' }).click()
+  await expect(dialog.getByTestId('settings-data').locator('input')).toHaveValue('/home/tacit/.tacit/data')
+  await expect(dialog).toContainText('skills/<skill>/robot/exports/')
+  const consent = (await dialog.getByTestId('settings-consent').textContent())?.trim()
+  await page.keyboard.press('Escape')
+  await page.goto('/new')
+  await expect(page.getByTestId('new-consent')).toContainText(consent!)
+})
+
+test('About opens from the footer; the tab is kept while the dialog is open', async ({ page }) => {
+  await page.goto('/lessons')
+  await page.getByTestId('footer-version').click()
+  const dialog = page.getByRole('dialog', { name: 'Settings' })
+  await expect(dialog.getByRole('tab', { name: 'About' })).toHaveAttribute('aria-selected', 'true')
+  await expect(dialog).toContainText('Chips are numbered from 0')
+  await dialog.getByRole('tab', { name: 'Data' }).click()
+  await expect(dialog.getByRole('tab', { name: 'Data' })).toHaveAttribute('aria-selected', 'true')
+})
+
+for (const theme of ['light', 'dark'] as const) {
+  test(`every tab has no axe violations (${theme})`, async ({ page }) => {
+    const dialog = await openSettings(page, theme)
+    for (const tab of ['General', 'Box', 'Data', 'About']) {
+      await dialog.getByRole('tab', { name: tab }).click()
+      await expect(dialog.getByRole('tab', { name: tab })).toHaveAttribute('aria-selected', 'true')
+      await page.waitForTimeout(400)
+      const results = await new AxeBuilder({ page }).include('[data-testid="settings-modal"]').withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze()
+      expect(results.violations.map((v) => `${tab} ${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`)).toEqual([])
+    }
+  })
+}

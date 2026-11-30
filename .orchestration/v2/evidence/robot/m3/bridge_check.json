@@ -1,0 +1,17 @@
+{
+ "ok": true,
+ "endpoint": "tcp://127.0.0.1:25555",
+ "protocol": 1,
+ "task_hash": "d8655c6492f0",
+ "observation": "noisy_state",
+ "obs": "float32[25]",
+ "state": "float32[15]",
+ "action": "float32[5]",
+ "steps": 990,
+ "round_trip_ms": {
+  "p50": 0.732,
+  "p99": 3.894
+ },
+ "bytes_per_step": 499,
+ "problems": []
+}

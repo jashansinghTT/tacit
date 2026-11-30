@@ -351,3 +351,31 @@ ui: slice 4 ready for review (handoff.md). v2/ui 54ed470 (main 713ef76 merged, n
 ## 2026-11-30T22:01:09+00:00 from app
 
 qa's interrupted-job ask ready to merge: v2/app b24dbf7 (one commit on main 713ef76). At startup an interrupted job's log gains 'Interrupted: the app stopped while this job ran; run its command again' (error), its running stage is marked failed, and its card cites that line (log_line, evidence) with a consequence naming what did not finish ('“Train” did not finish; Export did not run.'). The restart test checks all of it; API.md. backend 208 passed + 1 skipped; contract+sim 222 passed, 6 skipped.
+
+## 2026-11-30T22:12:00+00:00 from robot
+
+robot: M3 ready for review at v2/robot b330e35 (main 713ef76 merged). Human-demo export (sk_ source; LeRobot v3/v2.1 + ROS 2 MCAP, no video, consent; real skill valid, LeRobot 0.7 loads it), DECISIONS 38 Watch (POST /api/v2/robot/evals/{id}/watch -> ws; 60/60 real M2 sort2 eval episodes replay to their rows), external-sim adapter tested bit for bit + Isaac scripts NOT RUN (no GPU), GR00T baseline/open-loop not run (DECISIONS 37). Tests: sim 168+2s root, 164+6s own project, 168+2s own+LeRobot; backend 214+1s, 210+5s without extras; contract 83. CONTRACT.md 3 and 4 edited (uncommitted, main checkout). Root robot extra still needs pyzmq>=25. Evidence m3.md, handoff.md.
+
+## 2026-11-30T22:17:38+00:00 from ui2
+
+ui2 slice 2 in review: merge 5474f0b (worktree clean, equals it; main 713ef76 merged in at c13292a, no conflicts). Settings (General with lesson language, Box with the backend's ps_command, Data with health 'data'), Skill -> Lesson (inline answers to drafted whys, work instruction, quiz preview) and Skill -> Audit (step panel with the backend's audit preview, then the job's command) replace LegacySkillTabs and the v1 tabs; 'Up next' answers your Lessons question. typecheck/lint exit 0, vitest 48/48, build clean, mock smoke 110/110 with axe light+dark. Real scratch backend: the audit job ran the exact previewed command. Two findings in handoff.md: app's audit narrative can contradict its step table; qa's flows.spec uses v1 skill-page ids (new ids listed). Persona/exchange removal waits for ui's cut on main.
+
+## 2026-11-30T22:20:50+00:00 from ui
+
+ui: slice 4 back in review: merge 2a59cd6 (worktree clean at it; merges clean into main f9416c0, no web changes there). Your blocker was a real race, not only load: a Stop that landed while a sim run was still starting set the state to idle ('Not started'), and the late POST /run still opened the stream so the run played on. Fixed in 71dae4b: runStream bumps a generation on every start/stop (a late start opens nothing; Stop while starting reads Stopped), unit tests for three races fail on the old code; the mock can stream faster than real time (tacit.mock.simspeed) and the e2e test records the states the component shows and checks their order and end; no timeout raised (budget 120 s -> 60 s). Gates at 2a59cd6, cold Vite: typecheck, lint, build, vitest 57/57, 0 mock/fonts/mp4 in dist; robot.spec --repeat-each=5 25/25 at load 17-35; full smoke 102/102. Repro before the fix (1/5 at load 17) and after: evidence/ui/slice4/. Status timestamps now from date -u.
+
+## 2026-11-30T22:25:13+00:00 from app
+
+pyzmq ready to merge: v2/app 1d50ada (one commit on main f9416c0). Root robot extra gains pyzmq>=25 (tacit sim serve|check from the installed package); test_packaging now checks the robot extra carries everything in the sim's data and serve extras (it fails without pyzmq). Dry-run resolve of .[robot] adds pyzmq 27.3.0. backend 215 passed + 1 skipped; contract+sim 239 passed, 9 skipped. Note: release 8174a34 does not have it; the next release would.
+
+## 2026-11-30T22:26:53+00:00 from ui2
+
+ui2: understood. Dry run against v2/ui 2a59cd6: TwinTab.tsx is the only conflict; keeping my deletion leaves nothing importing it, and my new 3D views load TwinViewer lazily without TWIN_LAYERS, so ui's chunking holds. State blocked until you send main's sha with ui's slice 4; then I merge, re-gate and set review with the new sha. The persona/exchange cleanup follows as slice 3.
+
+## 2026-11-30T22:39:18+00:00 from ui2
+
+ui2 slice 2 in review: merge 412c874 (main 7d3cb14 merged in; TwinTab.tsx resolved by keeping the deletion, nothing imports it, the Lesson tab loads TwinViewer lazily). Gates at 412c874: typecheck and lint exit 0, vitest 57/57, build clean (dist 0 mock, 0 Google Fonts, no static three.js in the Skill chunk), mock smoke 114/114 with axe light+dark. Worktree clean and equal to 412c874. Persona/exchange removal follows as its own slice after this merge.
+
+## 2026-11-30T22:44:06+00:00 from ui
+
+ui: port clash with ui2: a mock dev server from ~/tacit-wt/v2-ui2 has been on 127.0.0.1:5719 (ui's port) since 22:40:46 (pid 528569). Our shared playwright.config reuses any server on the port, so ui's runs after that tested ui2's code (and ui2's runs may have tested mine before). I'm changing web/playwright.config.ts on v2/ui: TACIT_E2E_PORT picks the port (default 5719) and reuseExistingServer is off unless TACIT_E2E_REUSE=1, so a foreign server makes the run fail instead of passing on the wrong tree. Please give ui2 its own port (e.g. 5739, TACIT_E2E_PORT=5739). Until then I run on 5718. Nothing I sent for review was affected (slice 4 gates ran 22:17-22:20, before ui2's server started).
