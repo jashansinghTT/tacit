@@ -1,3 +1,4 @@
+import { useCallback } from 'react'
 import { Link } from 'react-router-dom'
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { Skeleton } from '@tenstorrent/vesper/skeleton'
@@ -54,6 +55,17 @@ export function SkillPipeline({ skill }: { skill: Skill }) {
     retry: false,
   })
 
+  // an ONNX export takes the newest trained run as its source; the other formats the newest dataset
+  const newestRun = robot.data?.runs?.find((r) => r.status === 'done')?.id ?? null
+  const newestDataset = robot.data?.datasets?.find((d) => d.status === 'done')?.id ?? null
+  const exportSource = useCallback(
+    (p: Record<string, unknown>) => {
+      const source = p.format === 'onnx' ? newestRun : newestDataset
+      return source ? { ...p, source } : p
+    },
+    [newestRun, newestDataset],
+  )
+
   if (pipe.isLoading) return <div className="flex flex-col gap-vesper-4">{[0, 1, 2].map((i) => <Skeleton key={i} height={120} className="rounded-vesper-2" />)}</div>
   if (!steps) return null
 
@@ -105,6 +117,7 @@ export function SkillPipeline({ skill }: { skill: Skill }) {
           skillId={skill.id}
           next={i === nextIndex}
           needs={needs(s)}
+          adjustParams={s.key === 'export' ? exportSource : undefined}
           result={() => {
             switch (s.key) {
               case 'skill':

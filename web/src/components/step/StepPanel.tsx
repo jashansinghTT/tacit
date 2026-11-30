@@ -75,6 +75,10 @@ export interface StepPanelProps {
   result?: ReactNode
   /** What the step works on, shown whenever it is expanded and not waiting (the task step's program). */
   input?: ReactNode
+  /** Shown folded or open, under the header: why the last Run did not start. */
+  notice?: ReactNode
+  /** The job the panel shows (a `data-job` attribute for tests and support). */
+  jobId?: string | null
   /** "3m 34s", for the done announcement. */
   duration?: string | null
   onRun?: () => void
@@ -129,7 +133,7 @@ function ParamField({ p, disabled, onChange }: { p: StepParam; disabled: boolean
  * and one-line result, and any step can be opened.
  */
 export function StepPanel(props: StepPanelProps) {
-  const { stepKey, index, title, summary, runsOn, status, statusLabel: statusWord, stale, next, needs, detail, command, commandNote, params, onParamChange, input } = props
+  const { stepKey, index, title, summary, runsOn, status, statusLabel: statusWord, stale, next, needs, detail, command, commandNote, params, onParamChange, input, notice, jobId } = props
   const { checklist, progress, logTotal, error, errorLive, resultLine, result, duration } = props
   // a step with no job (a model group booting) has no log to show
   const hasLog = props.log !== undefined
@@ -213,6 +217,7 @@ export function StepPanel(props: StepPanelProps) {
       aria-labelledby={headingId}
       data-testid={`step-${stepKey}`}
       data-status={status}
+      data-job={jobId ?? undefined}
       className={cn(
         'flex scroll-mt-vesper-6 flex-col gap-vesper-4 rounded-vesper-2 border p-vesper-4',
         status === 'waiting' ? 'bg-vesper-background-secondary' : 'bg-vesper-background-primary',
@@ -284,6 +289,7 @@ export function StepPanel(props: StepPanelProps) {
         )}
         {command && <CommandBlock command={command} label={`${title} command`} note={commandNote} testId={`step-${stepKey}-command`} />}
 
+        {notice}
         {!expanded && resultLine && (
           <Typography variant="copy-sm" className="text-vesper-text-secondary" data-testid={`step-${stepKey}-result-line`}>
             {resultLine}

@@ -6,7 +6,7 @@ import { Tag } from '@tenstorrent/vesper/tag'
 import { TextButton } from '@tenstorrent/vesper/text-button'
 import { ArrowRight, Download, Eye, EyeSlash } from '@tenstorrent/vesper/icons'
 import { Typography } from '@tenstorrent/vesper/typography'
-import type { DatasetManifest, EvalInfo, ExportInfo, LeRobotValidation, Rate, RobotAction, Skill, TaskCheck, TaskSummary, TrainRunInfo } from '@/lib/api/types'
+import type { DatasetManifest, EvalInfo, ExportInfo, Rate, RobotAction, Skill, TaskCheck, TaskSummary, TrainRunInfo } from '@/lib/api/types'
 import { usePointcloud } from '@/lib/api/queries'
 import { cloudView } from '@/components/skill/twinView'
 import { v2 } from '@/lib/api/v2'
@@ -547,19 +547,37 @@ export function EvalResult({ ev }: { ev: EvalInfo | null | undefined }) {
 }
 
 // ---------------------------------------------------------------------------------- 06 export
-/** The export's validation in a line: the backend's sentence, or the LeRobot validator's counts. */
-function validationText(detail: string | LeRobotValidation | undefined): string | null {
+type ExportDetail = NonNullable<ExportInfo['validation']>['detail']
+
+/** How the export was checked, in a line: the backend's sentence, or the counts of its check. */
+function validationText(detail: ExportDetail | undefined): string | null {
   if (!detail) return null
   if (typeof detail === 'string') return detail
+  if ('files_read_back' in detail) return `ROS 2 MCAP: ${detail.episodes.toLocaleString()} episodes, ${detail.files_read_back.toLocaleString()} files decoded back`
+  if ('max_abs_err' in detail)
+    return detail.max_abs_err == null
+      ? `ONNX: not checked (${detail.runtime})`
+      : `ONNX Runtime against torch on ${detail.samples} samples: largest difference ${detail.max_abs_err.toExponential(1)} (allowed ${detail.tolerance.toExponential(0)})`
   const counts = [detail.episodes != null ? `${detail.episodes.toLocaleString()} episodes` : null, detail.frames != null ? `${detail.frames.toLocaleString()} frames` : null].filter(Boolean).join(', ')
   return [`LeRobot ${detail.version ?? ''}`.trim(), counts].filter(Boolean).join(': ')
 }
+
+/** What the check found wrong, one line each. */
+function validationErrors(detail: ExportDetail | undefined): string[] {
+  if (!detail || typeof detail === 'string') return []
+  if ('failed' in detail) return detail.failed.map((f) => `${f.file}: ${f.errors.join('; ')}`)
+  if ('errors' in detail) return detail.errors ?? []
+  return []
+}
+
+/** Exported files listed before the rest is left to the download (an MCAP export has one per episode). */
+const MAX_FILES = 20
 
 export function ExportResult({ ex }: { ex: ExportInfo | null | undefined }) {
   if (!ex || ex.status !== 'done') return null
   const total = ex.files.reduce((a, f) => a + f.bytes, 0)
   const detail = ex.validation?.detail
-  const errors = typeof detail === 'object' ? (detail.errors ?? []) : []
+  const errors = validationErrors(detail)
   return (
     <div className="flex flex-col gap-vesper-4" data-testid="result-export">
       <div className="flex flex-wrap items-center gap-vesper-2">
@@ -591,6 +609,38 @@ export function ExportResult({ ex }: { ex: ExportInfo | null | undefined }) {
           ))}
         </ul>
       )}
+      {ex.topics && ex.topics.length > 0 && (
+        <table className="w-full border-collapse" aria-label="Topics in the MCAP files" data-testid="export-topics">
+          <thead>
+            <tr>
+              <Th>Topic</Th>
+              <Th>Type</Th>
+              <Th>Messages</Th>
+            </tr>
+          </thead>
+          <tbody>
+            {ex.topics.map((t) => (
+              <tr key={t.topic}>
+                <td className={td}>
+                  <Typography as="span" variant="copy-xs-mono">
+                    {t.topic}
+                  </Typography>
+                </td>
+                <td className={td}>
+                  <Typography as="span" variant="copy-xs-mono" className="text-vesper-text-secondary">
+                    {t.type}
+                  </Typography>
+                </td>
+                <td className={td}>
+                  <Typography as="span" variant="copy-xs-mono" className="tabular-nums">
+                    {num(t.messages)}
+                  </Typography>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      )}
       <table className="w-full border-collapse" aria-label="Exported files" data-testid="export-files">
         <thead>
           <tr>
@@ -600,7 +650,7 @@ export function ExportResult({ ex }: { ex: ExportInfo | null | undefined }) {
           </tr>
         </thead>
         <tbody>
-          {ex.files.map((f) => (
+          {ex.files.slice(0, MAX_FILES).map((f) => (
             <tr key={f.path}>
               <td className={td}>
                 <Typography as="span" variant="copy-xs-mono" className="break-all">
@@ -621,6 +671,11 @@ export function ExportResult({ ex }: { ex: ExportInfo | null | undefined }) {
           ))}
         </tbody>
       </table>
+      {ex.files.length > MAX_FILES && (
+        <Typography variant="copy-xs" className="text-vesper-text-tertiary">
+          {(ex.files.length - MAX_FILES).toLocaleString()} more files are in the download.
+        </Typography>
+      )}
       <TextButton as="a" href={`/api/v2/robot/artifacts/${ex.id}/download`} iconLeft={<Download />} size="sm" className="self-start">
         Download the export
       </TextButton>

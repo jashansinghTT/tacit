@@ -977,8 +977,26 @@ export interface ExportInfo extends ManifestBase {
   source: string
   format: string
   files: { path: string; bytes: number; sha256: string }[]
-  /** `detail` is a sentence (npz) or the LeRobot validator's report (lerobot, lerobot-v21). */
-  validation: { ok: boolean; detail: string | LeRobotValidation } | null
+  /**
+   * How the export was checked: a sentence (npz), the LeRobot validator's report (lerobot, lerobot-v21),
+   * the MCAP read-back (mcap) or ONNX Runtime against torch (onnx).
+   */
+  validation: { ok: boolean; detail: string | LeRobotValidation | McapValidation | OnnxValidation } | null
+  /** MCAP only: every topic and how many messages it has. */
+  topics?: { topic: string; type: string; messages: number }[]
+}
+
+export interface McapValidation {
+  episodes: number
+  files_read_back: number
+  failed: { file: string; errors: string[] }[]
+}
+
+export interface OnnxValidation {
+  max_abs_err: number | null
+  tolerance: number
+  samples: number
+  runtime: string
 }
 
 export interface LeRobotValidation {

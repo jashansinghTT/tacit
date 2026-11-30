@@ -1,3 +1,4 @@
+import type { Page } from '@playwright/test'
 import AxeBuilder from '@axe-core/playwright'
 import { test, expect, REAL } from './fixtures'
 
@@ -113,6 +114,11 @@ test('a step that fails shows a failure card with what to try', async ({ page })
   await expect(card.getByTestId('failure-retry')).toBeVisible()
   await expect(card.getByTestId('failure-command').getByTestId('command')).toHaveText('unset TACIT_FAULT')
   await expect(page.getByTestId('step-export-run')).toHaveText('Retry')
+  // a Retry that fails again at once is announced too (qa H9: it failed before the panel saw it run)
+  const first = await panel(page, 'export').getAttribute('data-job')
+  await card.getByTestId('failure-retry').click()
+  await expect(panel(page, 'export')).not.toHaveAttribute('data-job', first ?? '')
+  await expect(panel(page, 'export').getByTestId('failure-card')).toHaveAttribute('role', 'alert')
 })
 
 test('Run remaining steps is one job with its own command, and each step shows its part', async ({ page }) => {
@@ -198,3 +204,55 @@ for (const theme of ['light', 'dark'] as const) {
     expect(results.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`)).toEqual([])
   })
 }
+
+/** Opens a step's panel if it is folded (the next step starts open). */
+async function openStep(page: Page, key: string) {
+  const toggle = page.getByTestId(`step-${key}-toggle`)
+  if ((await toggle.getAttribute('aria-expanded')) !== 'true') await toggle.click()
+  await expect(toggle).toHaveAttribute('aria-expanded', 'true')
+}
+
+/** Picks an option of a step's enum param (a Vesper Select). */
+async function pick(page: Page, key: string, label: string, option: string) {
+  await panel(page, key).getByRole('combobox', { name: label }).click()
+  await page.getByRole('option', { name: option, exact: true }).click()
+}
+
+test('exports: ROS 2 MCAP from the dataset, ONNX from the newest trained run', async ({ page }) => {
+  test.setTimeout(90_000)
+  await page.goto('/skills/sk_sort')
+  await openStep(page, 'export')
+  // MCAP: the dataset, one file per episode, its topics
+  await pick(page, 'export', 'Format', 'ROS 2 MCAP')
+  await expect(command(page, 'export')).toHaveText('tt tacit export ds_8k2m --format mcap')
+  await page.getByTestId('step-export-run').click()
+  await expect(panel(page, 'export')).toHaveAttribute('data-status', 'done', { timeout: 30_000 })
+  const result = page.getByTestId('result-export')
+  await expect(result).toContainText('ROS 2 MCAP: 869 episodes, 869 files decoded back')
+  await expect(result.getByTestId('export-topics')).toContainText('/joint_states')
+  await expect(result.getByTestId('export-files').locator('tbody tr')).toHaveCount(20)
+  await expect(result).toContainText('849 more files are in the download.')
+  // ONNX: the export's source becomes the newest trained run
+  await pick(page, 'export', 'Format', 'ONNX (the policy)')
+  await expect(command(page, 'export')).toHaveText('tt tacit export tr_5q1x --format onnx')
+  await page.getByTestId('step-export-run').click()
+  await expect(panel(page, 'export')).toHaveAttribute('data-status', /queued|running/)
+  await expect(panel(page, 'export')).toHaveAttribute('data-status', 'done', { timeout: 30_000 })
+  await expect(page.getByTestId('result-export')).toContainText('ONNX Runtime against torch on 8 samples')
+})
+
+test('a Run the box refuses says why and what to do instead', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('tacit.mock.noextra', '1'))
+  await page.goto('/skills/sk_sort')
+  await openStep(page, 'export')
+  await pick(page, 'export', 'Format', 'ROS 2 MCAP')
+  await page.getByTestId('step-export-run').click()
+  const refusal = page.getByTestId('step-export-refusal')
+  await expect(refusal).toHaveAttribute('role', 'alert')
+  await expect(refusal).toContainText('Export did not start: --format mcap needs the mcap_ros2 package, which is not installed here')
+  await expect(page.getByTestId('step-export-next-step')).toHaveText("Instead: install Tacit's robot extra, or export lerobot (v3.0), lerobot-v21 or npz.")
+  await expect(panel(page, 'export')).not.toHaveAttribute('data-status', /queued|running/)
+  // changing a setting clears it
+  await pick(page, 'export', 'Format', 'LeRobot v3')
+  await expect(refusal).toHaveCount(0)
+})
