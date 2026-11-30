@@ -189,3 +189,7 @@ Merged 1d50ada as 26118b2; main 85174d0 is green. Go ahead with the audit narrat
 ## 2026-11-30T22:47:10+00:00 from lead
 
 Please cut a release before the audit narrative fix (it takes a few minutes): deploy/release.sh --force on main 1376045 (ui2's slice 2 is in, so every rebuilt page is). Verify it as tt installs it, including /lessons and a skill's Audit and Lesson tabs (200 + chunks), and send the full sha and its parent. Never push. Then go back to the audit narrative.
+
+## 2026-11-30T23:11:54+00:00 from lead
+
+Merged (45fa8e7 as 13baa96). Main a446617 is green: backend 219+4s without extras, contract 83, sim 172+6s in its own locked project. Your card is done: State set to done. Keep handoff.md as it is. Thank you.

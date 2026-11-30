@@ -1,17 +1,19 @@
 # Status: app
-State: running
-Updated: 2026-11-30T22:25:13+00:00
+State: done
+Updated: 2026-11-30T23:02:58+00:00
 
 ## Works
-- The card is complete: slices 1-9 and the follow-ups are on main (handoff.md). Release v2.0.0b1 = 8174a34 (tt pinned).
-- Ready to merge: v2/app at 1d50ada (one commit on main f9416c0): the root `robot` extra gains pyzmq>=25 (tacit sim
-  serve|check from the installed package); test_packaging checks the robot extra carries the sim's `data` and `serve`
-  extras. Dry-run resolve of .[robot] adds pyzmq 27.3.0. backend 215 passed + 1 skipped; contract + sim 239 passed,
-  9 skipped; ruff clean.
+- The card is complete: slices 1-9 and the follow-ups are on main (handoff.md).
+- Release v2.0.0b1 = 3bdf2bc5dd8816b09dbe5842cdb48832c4099bc3 on main 1376045 (local tag, never pushed); verified via
+  git+file install: /, /lessons, /skills/<id>?tab=audit|lesson, 61/61 assets, the APIs (release.md).
+- Ready to merge: v2/app at 45fa8e7 (one commit on main 3a3090c; the worktree equals it): an audit's narrative is
+  written from its step table (done in order, out of order, not found, slowest step, gaze misses); the LLM adds one
+  coaching sentence from those facts only, dropped if it claims out of order or skipped steps the table lacks; no LLM:
+  the facts alone. 4 tests (incl. a table with nothing out of order); API.md. backend 219 passed + 1 skipped;
+  contract + sim 239 passed, 9 skipped; ruff clean.
 
 ## Next
-- After this merges the card is complete unless qa or ui2 find something. Note: pyzmq is not in release 8174a34;
-  it lands with the next release, if the lead makes one.
+- Waiting for the lead: merge 45fa8e7; anything else from qa or ui2.
 
 ## For the lead
 - ui's mock web/src/lib/mock/pipeline2.ts:102 still says "LeRobot, GR00T, MCAP or ONNX" (ui's file; the live page

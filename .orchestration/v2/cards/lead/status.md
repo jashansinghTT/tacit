@@ -1,6 +1,6 @@
 # Status: lead
 State: running
-Updated: 2026-11-30T23:04:14+00:00
+Updated: 2026-11-30T23:11:54+00:00
 
 ## Works
 - Five workers live in tmux `tacit-v2` (app, robot, ui, qa, ui2; cli's card complete, ui2 enabled 20:33Z); supervisor up.
@@ -51,8 +51,8 @@ Updated: 2026-11-30T23:04:14+00:00
   ui2 gate's vite; ui makes the e2e port configurable (TACIT_E2E_PORT, no reuse): ui2 5739, lead gates 5749 after it lands.
 - Release 3bdf2bc verified (app's install check + lead's tag check); tt pin moved (backup .bak-8174a34); first tt tacit
   after the bump failed once to exec (cli reopened, 30 min). qa: final walkthrough on 3bdf2bc.
-- In gate: app 45fa8e7 (audit narrative), robot 77d4d70 (stretch: human 960/1000 vs scripted 911/1000 generated;
-  policies equal, test_id 96 vs 96, test_ood 62 vs 57, p 0.56).
+- 23:1xZ: app 45fa8e7 as 13baa96, robot stretch 77d4d70 as a446617; app and robot cards done. Main a446617: backend
+  219+4s, contract 83, sim 172+6s. Open cards: ui (webcam, Watch, e2e port), cli (30 min), qa (final walkthrough).
 - Reviews: ui2 slice 2, app audit narrative, ui webcam + Watch, robot stretch, qa merges. New release after ui2 slice 2.
 - Next state commit: qa content/runs/review, ui slice3 screenshots (at its review).
 
