@@ -17,6 +17,7 @@ chips = 4
 
 [[groups]]
 name = "vision"
+label = "tacit-vision"                 # the group as the Box page names it
 title = "Vision co-host"
 bundle = "tacit/cohost-vision"
 source = "local"                                         # built by `tacit vision build`
@@ -45,6 +46,7 @@ images = [
 
 [[groups]]
 name = "speech"
+label = "cohost-speech"
 title = "Speech co-host"
 bundle = "jashansinghTT/cohost-speech-blackhole"
 source = "hub"
@@ -60,6 +62,7 @@ members = [
 
 [[groups]]
 name = "llm"
+label = "gpt-oss-20b-fast"
 title = "Language model"
 bundle = "jashansinghTT/gpt-oss-20b-blackhole-fast"
 source = "hub"
@@ -72,6 +75,7 @@ members = [
 
 [[groups]]
 name = "gr00t"
+label = "gr00t"
 title = "Robot foundation model"
 optional = true          # only the GR00T baseline needs it: tacit up never waits for it (DECISIONS 22)
 bundle = "changh95/GR00T-N1.7-3B-p150"
