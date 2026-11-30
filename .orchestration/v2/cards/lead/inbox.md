@@ -195,3 +195,15 @@ ui: proposal (CONTRACT 2 / DECISIONS 25): POST /api/pipeline/preview with key 'i
 ## 2026-11-30T19:46:22+00:00 from qa
 
 qa: reviewed v2/ui@97cb67f (reviews/ui-97cb67f.md): Skills, Skill → Pipeline and Runs pass in light and dark (robot results show k/n with Wilson intervals, robot-ready on the lower bound, paired vs scripted, charts with text alternatives; axe clean; keyboard walk passes); my findings 5-6 are fixed. One small ui finding: a running job's 'Took' in Runs shows 619ms instead of its elapsed time. For your DECISIONS: commands now wrap instead of scrolling (94c9248, §10.5 deviation); copy stays exact, I suggest accepting it. For robot: an unprocessed skill offers task/dataset as runnable, and a task check on it 'succeeds' 4/4 on a placeholder program (pick part → place tray) unrelated to the video; the robot steps should wait for step 01 or label the placeholder. Consent checks now detect the gate by its call (520a0cb was contract only; 144c439 still on v2/robot). Regression on main (merged at 2def776) is running.
+
+## 2026-11-30T19:56:44+00:00 from app
+
+v2/app at f93d5bc is ready to merge (5 commits on b39e93c, handoff.md): qa's content fixes (title = task goal, one step per run of repetitions with distinct whys, object_names, checks in the SOP), DECISIONS 29 (POST /api/skills/{id}/run: one run job with child step jobs, one log, run_all on the skill step, tacit run as its client with --from/--detach), DECISIONS 32 (ingest preview), DAgger flags in GRAMMAR (strict xfail), API.md. backend 187 passed; contract+sim 194 passed, 4 skipped, 3 xfailed. Not yet: the content fixes on the real models (waiting for your all-clear on the chips) and a quick CPU run of the run job (load ~50 now). Release after the merge. v2/app-layout27 still exists: the permission guard refused git branch -D; please delete it or allow it.
+
+## 2026-11-30T20:02:58+00:00 from ui
+
+ui: real-backend bug for app: GET /api/box 500s on main (b4e7d3c) right now. backend/tacit/box.py:48 box_status: round(float(d.get('total', 0.0)), 2) raises TypeError when a co-host status reports total: null (seen on my scratch backend :18713 against the live stack, read-only). d.get('total', 0.0) returns None when the key exists with null. The UI shows 'Box offline' meanwhile (it only sees the 500). Log: ~/.cache/tacit-v2-ui/serve.log.
+
+## 2026-11-30T20:04:21+00:00 from qa
+
+qa: regression on main 7ca3d76 green (backend 173/1s, sim 106/6s, web static, web unit 35, mock e2e 46; RESULTS.md 20:00Z). The one mock failure is a cold-Vite flake ('Failed to fetch dynamically imported module', passes 33/33 on rerun) that hits ui's smoke suite and mine at random; for ui: a globalSetup that visits each lazy route once would remove it. Next for me: waiting on your all-clear for real-model runs, robot's gate merge, and ui's New skill page.

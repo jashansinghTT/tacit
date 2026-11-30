@@ -8,6 +8,7 @@ import logging
 import random
 
 from ..models import llm
+from ..models.base import ModelUnavailable
 
 log = logging.getLogger("tacit.writer")
 
@@ -28,11 +29,21 @@ hand into a container; "pick" picked an object up and held it; "place" set it do
 another place; "lift_return" lifted it, checked it and set it back; "handle" worked with it where it stands. "target" is \
 where it went, "approach" how the hand came to it, and object names say where the object is from the expert ("vase on \
 your right"): keep those words, they tell the trainee where to reach.
-- Write one step per timeline step. A repeated action ("repeat": "2 of 5") stays one step per repetition: say how many \
-times in the first ("the first of five stems"), then "the next" and "the last". Merge timeline steps only when they are \
-plainly pieces of one action on the same object.
-- An item held in the hand that the timeline does not name (it was not recognised) may be named after the recording \
-title when the title names it ("stem" for a title about stems); otherwise call it "the item".
+- A repeated action (the timeline marks it "repeat": "1 of 5" ... "5 of 5": the same action on the same kind of object) \
+is ONE step that covers all its repetitions: the title names the action once, the instruction says how many times \
+("Insert each of the five stems ...") and what changes between them if the timeline shows it (another place, the other \
+hand). Never write a step per repetition. Otherwise write one step per timeline step, and merge timeline steps only when \
+they are plainly pieces of one action on the same object.
+- Every step has its own why. Two steps never share a reason; if they would, they are one step.
+- Object names in the timeline come from a detector with a small, coarse vocabulary (cup, bottle, bowl, item, part ...). \
+Name each object for what it is when the task goal or the scene makes it clear (candle jars detected as "cup" are jars; \
+stems put in a vase and detected as "item" are stems), and use that name everywhere: titles, instructions and the robot \
+program. Keep the position words ("on your right"). If nothing tells you what an object is, keep the detector's word or \
+say "the item". List every renaming in "object_names".
+- The task goal, when given, is what the expert set out to do, in their own words. Write the title, summary and steps \
+toward it. When it is a check or an inspection (check, inspect, verify, test, sort good from bad), the steps are checks: \
+for each object the expert lifts, turns or looks at closely, say what to look for and what passes, as far as the goal and \
+the scene tell you (never invent measurements), and list those checks in "checks".
 - Plain, friendly language. No marketing words.
 - Reply with JSON only, no prose before or after."""
 
@@ -49,8 +60,22 @@ def _timeline_summary(skill: dict, steps: list[dict], objects_seen: list[str]) -
                    "repeat": f"{s['repeat']} of {s['repeats']}" if s.get("repeats", 1) > 1 else None,
                    "observed": s.get("draft"), "moved_from": s.get("from")} for s in steps],
         "expert_answers": qa,
-        "recording_title_from_user_may_be_a_placeholder": skill.get("title_hint"),
+        "task_goal": task_goal(skill),
     }
+
+
+PLACEHOLDER_TITLES = {"", "new skill", "untitled", "untitled skill", "recorded skill", "skill", "test", "video", "clip"}
+
+
+def task_goal(skill: dict) -> str | None:
+    """What the expert set out to do, from the title the user gave (kept or hinted), unless it is a placeholder."""
+    t = skill.get("title") if skill.get("title_locked") else skill.get("title_hint")
+    t = " ".join(str(t or "").split())
+    if t.startswith("QA "):
+        t = t[3:]
+    if t.lower() in PLACEHOLDER_TITLES or t.lower().endswith((".mp4", ".mov", ".webm")):
+        return None
+    return t
 
 
 async def write_structure(skill: dict, steps: list[dict], objects_seen: list[str]) -> tuple[dict, dict]:
@@ -59,16 +84,18 @@ async def write_structure(skill: dict, steps: list[dict], objects_seen: list[str
 {json.dumps(timeline, ensure_ascii=False)}
 
 Return JSON with exactly these keys:
-{{"title": "skill name, at most 7 words",
+{{"title": "skill name, at most 7 words (the task goal's own words when there is one)",
   "summary": "one sentence: what the skill achieves and why it matters",
+  "object_names": {{"<name in the timeline>": "<what the object is>"}},
+  "checks": ["for a check or inspection: what to look for and what passes; else empty"],
   "steps": [{{"index": 1, "covers": [<timeline step indices this step stands for, in order>], "title": "...",
              "instruction": "...", "why": "... (no 'Inferred:' prefix)", "why_source": "expert|inferred",
              "tips": ["at most 2 short tips a new hire would miss"]}}],
   "robot_program": [{{"op": "pick", "object": "<object name>"}}, {{"op": "place", "target": "<object or place name>"}}],
   "pending_questions": [{{"index": <step index>, "question": "one short question to ask the expert about why"}}]}}
-Keep the timeline's order, one step per timeline step unless two are pieces of one action (renumber from 1). The robot \
-program reproduces the actions in order with the object names from the timeline (an insert is a pick of the held item and a \
-place into the container). Ask pending questions only for steps whose why is inferred."""
+Keep the timeline's order (renumber from 1). A run of repetitions is one step whose covers lists all of them. The robot \
+program reproduces the actions in order with the objects' real names (an insert is a pick of the held item and a place \
+into the container). Ask pending questions only for steps whose why is inferred."""
     return await llm.chat_json([{"role": "system", "content": WRITER_SYSTEM}, {"role": "user", "content": user}],
                                max_tokens=1800)
 
@@ -83,7 +110,48 @@ Write exactly 3 quiz questions that test the why, not trivia."""
 
 
 def _skill_json(structure: dict) -> str:
-    return json.dumps({k: structure.get(k) for k in ("title", "summary", "steps")}, ensure_ascii=False)
+    return json.dumps({k: structure.get(k) for k in ("title", "summary", "checks", "steps") if structure.get(k) is not None},
+                      ensure_ascii=False)
+
+
+def _norm(text: str) -> str:
+    return " ".join("".join(c for c in str(text or "").lower() if c.isalnum() or c.isspace()).split())
+
+
+def shared_whys(structure: dict) -> list[int]:
+    """Indices of steps whose why another step also has (copied reasons teach the trainee nothing)."""
+    seen: dict[str, list[int]] = {}
+    for st in structure.get("steps", []):
+        if _norm(st.get("why")):
+            seen.setdefault(_norm(st.get("why")), []).append(st.get("index"))
+    return sorted(i for idx in seen.values() if len(idx) > 1 for i in idx)
+
+
+async def distinct_whys(structure: dict) -> dict:
+    """If steps share a why, ask once for a reason specific to each; keep what comes back only if it is distinct."""
+    dup = shared_whys(structure)
+    if not dup:
+        return structure
+    steps = [st for st in structure.get("steps", []) if st.get("index") in dup]
+    user = f"""Skill: {structure.get("title")}
+These steps share a why, which teaches the trainee nothing about any of them:
+{json.dumps([{k: st.get(k) for k in ("index", "title", "instruction", "why")} for st in steps], ensure_ascii=False)}
+
+Give each step its own reason, specific to what that step does (what it protects, enables or prevents), one sentence.
+Return JSON: {{"whys": [{{"index": <step index>, "why": "..."}}]}}"""
+    try:
+        out, _ = await llm.chat_json([{"role": "system", "content": WRITER_SYSTEM}, {"role": "user", "content": user}], max_tokens=700)
+    except (ValueError, ModelUnavailable) as e:
+        log.warning("distinct whys: %s", e)
+        return structure
+    new = {w.get("index"): str(w.get("why") or "") for w in out.get("whys", []) if isinstance(w, dict)}
+    if len({_norm(v) for v in new.values() if v}) < len([v for v in new.values() if v]):
+        return structure   # still shared: process.py merges repeated steps instead
+    for st in structure.get("steps", []):
+        if new.get(st.get("index")) and st.get("why_source") != "expert":
+            st["why"] = new[st["index"]]
+    return structure
+
 
 
 def shuffled(q: dict) -> dict:
@@ -132,8 +200,8 @@ async def write_documents(structure: dict) -> tuple[dict, dict]:
 {_skill_json(structure)}
 
 Write a standard work instruction in Markdown: '# <title>', a one-line purpose, a 'Before you start' list, numbered
-steps (bold title, then the instruction, then a 'Why:' line), and a short 'Check your work' list. Reply with the
-Markdown only."""
+steps (bold title, then the instruction, then a 'Why:' line), and a 'Check your work' list: the skill's checks when it
+has them (what to look for and what passes), else short checks that follow from the steps. Reply with the Markdown only."""
     sop_sys = WRITER_SYSTEM.replace("Reply with JSON only, no prose before or after.", "Reply with Markdown only.")
     (sop, sb1), (qz, _) = await asyncio.gather(
         llm.chat([{"role": "system", "content": sop_sys}, {"role": "user", "content": sop_user}], max_tokens=1600),
