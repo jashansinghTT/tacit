@@ -7,10 +7,12 @@ marked `hardware` and run only in the chip owner's pass (QA_HARDWARE_OWNER=1, se
 from __future__ import annotations
 
 import json
+import os
 import re
 import shutil
 import subprocess
 import time
+from pathlib import Path
 
 import pytest
 
@@ -132,3 +134,39 @@ def test_cold_launch_then_stop_only_what_it_started(cli, rec):
     for name in reused:
         assert name in after, f"{name} was reused (not started by Tacit) and must be left serving"
         assert "left serving" in (q.stdout + q.stderr), "the stop says which groups it left serving"
+
+
+# ------------------------------------------------------------------------------------ the owner's hardware run
+HARDWARE_MD = Path(os.environ.get("QA_CLI_EVIDENCE", Path.home() / "tacit/.orchestration/v2/evidence/cli/hardware.md"))
+DONE1_STEPS = {"H6": "cold tt launch tacit", "H10": "second run says already running, nothing restarts",
+               "H12": "stop --keep-models", "H13": "restarts only what is missing", "H14": "no-clobber: a chip",
+               "H15": "no-clobber: a port", "H16": "failure path rolls back what it started",
+               "H17": "stop stops only what Tacit started"}
+DONE2_STEPS = {"H3": "tt tacit status", "H7": "tt model ps", "H8": "every member's health and status port"}
+
+
+def _hardware_rows() -> dict[str, dict]:
+    """The cli card's H-step table (research/ttcli.md 7.4): step id -> {status, result}."""
+    if not HARDWARE_MD.exists():
+        qa.not_landed(f"the chip owner's hardware record ({HARDWARE_MD})")
+    rows = {}
+    for line in HARDWARE_MD.read_text().splitlines():
+        cells = [c.strip() for c in line.strip().strip("|").split("|")]
+        if len(cells) >= 5 and re.fullmatch(r"H\d+", cells[0]):
+            rows[cells[0]] = {"step": cells[1], "status": cells[3], "result": cells[4]}
+    return rows
+
+
+@pytest.mark.parametrize("steps,done", [(DONE1_STEPS, 1), (DONE2_STEPS, 2)], ids=["done1", "done2"])
+def test_hardware_plan_on_record(steps, done, rec):
+    """QA never starts or stops models, so the launch and stop flows on the real chips are the chip owner's run.
+    Done 1 and 2 need each of those H-steps recorded as a pass, with its evidence."""
+    rows = _hardware_rows()
+    rec.save("hardware_rows.json", {k: rows.get(k) for k in steps})
+    missing = [f"{k} ({v})" for k, v in steps.items() if k not in rows]
+    assert not missing, f"H-steps with no record in {HARDWARE_MD.name}: {missing}"
+    failed = [f"{k} ({v}): {rows[k]['status']}" for k, v in steps.items() if "pass" not in rows[k]["status"].lower()]
+    assert not failed, f"Done {done} hardware steps not passing: {failed}"
+    gr00t = [k for k in steps if "gr00t" in rows[k]["result"].lower()]
+    if gr00t:
+        rec.note(f"GR00T is excepted in {', '.join(gr00t)}: optional and down, its bundle hangs (DECISIONS 22, 31)")
