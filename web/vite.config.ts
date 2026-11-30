@@ -27,6 +27,9 @@ export default defineConfig({
   resolve: {
     alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) },
   },
+  // Scan every source file at startup. Otherwise Vite finds each Vesper entry point the first time a
+  // lazy route imports it, re-optimises and reloads the page mid-test.
+  optimizeDeps: { entries: ['index.html', 'src/**/*.{ts,tsx}'] },
   server: {
     port: 5710,
     strictPort: true,

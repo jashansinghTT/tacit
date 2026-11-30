@@ -3,10 +3,30 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#08090b" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f8fcfb" />
+    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#050f0e" />
     <meta name="description" content="Tacit watches an expert do a hands-on task and turns it into a lesson for new hires and a skill a robot can run. Nine models on four Tenstorrent chips, in one box inside the plant." />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <title>Tacit · Teach a robot by showing it</title>
+    <title>Tacit</title>
+    <script>
+      // The saved theme, applied before first paint (Vesper's ThemePersistenceScript only runs when
+      // server-rendered). Every later change of data-vesper-theme is saved.
+      ;(function () {
+        var KEY = 'tacit-theme',
+          root = document.documentElement
+        try {
+          var t = localStorage.getItem(KEY)
+          if (t === 'system' || t === 'light' || t === 'dark') root.setAttribute('data-vesper-theme', t)
+        } catch (e) {}
+        new MutationObserver(function () {
+          try {
+            var t = root.getAttribute('data-vesper-theme')
+            t ? localStorage.setItem(KEY, t) : localStorage.removeItem(KEY)
+          } catch (e) {}
+        }).observe(root, { attributeFilter: ['data-vesper-theme'] })
+      })()
+    </script>
   </head>
   <body>
     <div id="root"></div>

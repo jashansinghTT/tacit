@@ -1,80 +1,34 @@
-// Overlay primitives: Toasts and Dialog.
+// Overlay primitives: toasts (shown by Vesper's <Toasts/>) and Dialog.
 import { useEffect, useRef, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { AnimatePresence, motion } from 'framer-motion'
-import { CheckCircle2, Info, TriangleAlert, X, XCircle } from 'lucide-react'
-import { create } from 'zustand'
+import { X } from 'lucide-react'
+import { addToast } from '@tenstorrent/vesper/toast'
 import { cn } from '@/lib/cn'
 
 type ToastTone = 'info' | 'ok' | 'warn' | 'fault'
 
-interface Toast {
-  id: number
-  tone: ToastTone
-  title: string
-  body?: string
+const VARIANT = { info: 'default', ok: 'success', warn: 'warning', fault: 'danger' } as const
+
+/** The v1 toast calls, shown through Vesper's toasts. Errors stay until dismissed (design brief 7.8). */
+function push(tone: ToastTone, title: string, body?: string) {
+  addToast({
+    variant: VARIANT[tone],
+    timeout: tone === 'fault' ? false : 4500,
+    content: (
+      <span data-testid="toast" className="flex flex-col gap-vesper-half">
+        <span>{title}</span>
+        {body && <span className="text-vesper-text-secondary">{body}</span>}
+      </span>
+    ),
+  })
 }
-
-interface ToastState {
-  toasts: Toast[]
-  push: (t: Omit<Toast, 'id'>) => void
-  dismiss: (id: number) => void
-}
-
-let nextId = 1
-
-export const useToasts = create<ToastState>((set, get) => ({
-  toasts: [],
-  push: (t) => {
-    const id = nextId++
-    set({ toasts: [...get().toasts.slice(-3), { ...t, id }] })
-    setTimeout(() => get().dismiss(id), t.tone === 'fault' ? 8000 : 4500)
-  },
-  dismiss: (id) => set({ toasts: get().toasts.filter((x) => x.id !== id) }),
-}))
 
 export const toast = {
-  info: (title: string, body?: string) => useToasts.getState().push({ tone: 'info', title, body }),
-  ok: (title: string, body?: string) => useToasts.getState().push({ tone: 'ok', title, body }),
-  warn: (title: string, body?: string) => useToasts.getState().push({ tone: 'warn', title, body }),
-  error: (title: string, body?: string) => useToasts.getState().push({ tone: 'fault', title, body }),
-}
-
-const TOAST_ICON = { info: Info, ok: CheckCircle2, warn: TriangleAlert, fault: XCircle }
-const TOAST_TONE = { info: 'text-ion', ok: 'text-ok', warn: 'text-warn', fault: 'text-fault' }
-
-export function Toaster() {
-  const { toasts, dismiss } = useToasts()
-  return (
-    <div className="pointer-events-none fixed right-4 bottom-4 z-[80] flex w-[min(380px,calc(100vw-2rem))] flex-col gap-2" aria-live="polite" role="status">
-      <AnimatePresence initial={false}>
-        {toasts.map((t) => {
-          const Icon = TOAST_ICON[t.tone]
-          return (
-            <motion.div
-              key={t.id}
-              layout
-              initial={{ opacity: 0, y: 16, scale: 0.98 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={{ opacity: 0, x: 24 }}
-              transition={{ type: 'spring', stiffness: 420, damping: 34 }}
-              className="pointer-events-auto flex items-start gap-3 rounded-lg bg-ink-750/95 p-3.5 shadow-raised backdrop-blur-xl"
-              data-testid="toast"
-            >
-              <Icon className={cn('mt-0.5 size-4 shrink-0', TOAST_TONE[t.tone])} />
-              <div className="min-w-0 flex-1">
-                <div className="text-[13px] font-medium text-fg">{t.title}</div>
-                {t.body && <div className="mt-0.5 text-xs text-fg-subtle">{t.body}</div>}
-              </div>
-              <button onClick={() => dismiss(t.id)} className="rounded-sm p-0.5 text-fg-faint hover:text-fg" aria-label="Dismiss">
-                <X className="size-3.5" />
-              </button>
-            </motion.div>
-          )
-        })}
-      </AnimatePresence>
-    </div>
-  )
+  info: (title: string, body?: string) => push('info', title, body),
+  ok: (title: string, body?: string) => push('ok', title, body),
+  warn: (title: string, body?: string) => push('warn', title, body),
+  error: (title: string, body?: string) => push('fault', title, body),
 }
 
 const FOCUSABLE = 'a[href], button:not([disabled]), textarea, input:not([disabled]), select, [tabindex]:not([tabindex="-1"])'
@@ -129,7 +83,7 @@ export function Dialog({ open, onClose, title, description, children, footer, si
   return createPortal(
     <AnimatePresence>
       {open && (
-        <div className="fixed inset-0 z-[70] grid place-items-center p-4">
+        <div className="tacit-legacy fixed inset-0 z-[70] grid place-items-center bg-transparent p-4">
           <motion.div className="absolute inset-0 bg-ink-950/75 backdrop-blur-sm" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={onClose} />
           <motion.div
             ref={ref}

@@ -41,13 +41,11 @@ export function Html({ position, center, zIndexRange = [16777271, 0], style, cla
     el.style.cssText = 'position:absolute;top:0;left:0;transform-origin:0 0;'
     target?.appendChild(el)
     return () => {
+      // Leave the page now; let React tear the root down once it has finished rendering.
       root.current = null
-      host.style.display = 'none'
+      host.remove()
       el.remove()
-      setTimeout(() => {
-        r.unmount()
-        host.remove()
-      }, 0)
+      setTimeout(() => r.unmount(), 0)
     }
   }, [el, target])
 
