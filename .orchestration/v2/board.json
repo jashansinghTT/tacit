@@ -1,0 +1,71 @@
+{
+  "project": "tacit-v2",
+  "updated_at": "2026-11-30T17:30:00+00:00",
+  "hardware": {
+    "chips": {"0": "cli", "1": "cli", "2": "cli", "3": "cli"},
+    "note": "cli owns chips 0-3 for the first bring-up through tt and hands them to the lead once the four groups answer. After that only the owner named here serves or stops models; everyone else calls running models read-only.",
+    "disk_floor_gb": 60
+  },
+  "cards": [
+    {
+      "id": "cli",
+      "enabled": true,
+      "title": "Tacit in tt-cli: cohost-aware tt serve (C), tt tacit (A), tt launch tacit (B), hardware bring-up",
+      "repo": "tenstorrent/tt-cli (local only)",
+      "worktree": "~/tt-cli-wt/",
+      "branches": ["jashan/cohost-bundles", "jashan/tacit-command", "jashan/launch-tacit", "jashan/tacit-integration (local)"],
+      "merge_gate": "uv run pytest green on each branch; stack up through tt; hardware steps H0-H19 recorded; PR.md per branch",
+      "handoff": ".orchestration/v2/cards/cli/handoff.md"
+    },
+    {
+      "id": "app",
+      "enabled": true,
+      "title": "Tacit as an installable app: packaging, tacit CLI, up/down/status/recipes/setup, jobs logs, commands renderer, pipeline API, consent, box telemetry",
+      "repo": "tacit",
+      "worktree": "~/tacit-wt/v2-app",
+      "branch": "v2/app",
+      "merge_gate": "backend and contract tests green; wheel installs and serves the UI; tacit up/down verified on the real box",
+      "handoff": ".orchestration/v2/cards/app/handoff.md"
+    },
+    {
+      "id": "robot",
+      "enabled": true,
+      "title": "Realistic Robot Lab: task spec, randomisation, datasets, step-based training, evaluation with intervals, export, deploy, bridge; robot v2 API and CLI verbs",
+      "repo": "tacit",
+      "worktree": "~/tacit-wt/v2-robot",
+      "branch": "v2/robot",
+      "merge_gate": "M1 then M2 gates of research/robot.md (g) with evidence; sim and backend tests green",
+      "handoff": ".orchestration/v2/cards/robot/handoff.md"
+    },
+    {
+      "id": "ui",
+      "enabled": true,
+      "title": "Web UI on Vesper with an Open WebUI-style shell; CLI step panels; Box, Skills, New skill, Skill pipeline, Runs; cut the demo layer",
+      "repo": "tacit",
+      "worktree": "~/tacit-wt/v2-ui",
+      "branch": "v2/ui",
+      "merge_gate": "design brief checklist 1-10 and 13-16; typecheck, lint, build, mock e2e and axe green in light and dark",
+      "handoff": ".orchestration/v2/cards/ui/handoff.md"
+    },
+    {
+      "id": "qa",
+      "enabled": true,
+      "title": "Acceptance tests for Done means, design review against the brief, accessibility, regressions, real-stack runs, final evidence",
+      "repo": "tacit",
+      "worktree": "~/tacit-wt/v2-qa",
+      "branch": "v2/qa",
+      "merge_gate": "every Done-means flow passes on the real stack with evidence; design review signed off",
+      "handoff": ".orchestration/v2/cards/qa/handoff.md"
+    },
+    {
+      "id": "ui2",
+      "enabled": false,
+      "title": "Lessons, Lesson player, Skill Lesson and Audit tabs, Settings modal (starts after the ui foundation merges)",
+      "repo": "tacit",
+      "worktree": "~/tacit-wt/v2-ui2",
+      "branch": "v2/ui2",
+      "merge_gate": "design brief checklist 11-12; mock e2e and axe green",
+      "handoff": ".orchestration/v2/cards/ui2/handoff.md"
+    }
+  ]
+}

@@ -1,5 +1,7 @@
 # runtime
 data/
+# v2 research notes paraphrase internal sources; never commit them (this repo is public)
+.orchestration/v2/research/
 logs/
 .tools/
 build/

@@ -1,0 +1,82 @@
+# v2 decisions
+
+Numbered, newest last. Each says what was decided and why. The lead appends; nobody rewrites an
+old entry (supersede it with a new one instead).
+
+1. **Shape of the integration: `tt launch tacit` plus `tt tacit …`.** `tt launch tacit` installs a
+   pinned Tacit and runs `tacit up`, which serves the model groups and starts the app;
+   `tt launch stop tacit` runs `tacit down`. `tt tacit <verb>` forwards to Tacit's own `tacit` CLI.
+   Why: it is the shape tt-cli's maintainers already accepted for apps (`tt launch deep-research`,
+   PR #129, where the app serves its own models) and for forwarded tools (`tt bio`, PRs #121-123).
+   The UI and the CLI share one job system, so every UI step has a real command behind it.
+
+2. **Three tt-cli branches, no new beta branch.** A `jashan/tacit-command` (`tt tacit`) on
+   `beta/1.3`; B `jashan/launch-tacit` (`tt launch tacit`) stacked on `raahem/launch-deep-research`;
+   C `jashan/cohost-bundles` (cohost-aware `tt serve`/`tt model ps`, manifest paths, catalog
+   engine) on `main`. Why: PR #128 moved betas to one shared `beta/1.3`; B reuses #129's recipe
+   machinery instead of duplicating it; C is a general `tt serve` fix, not a beta feature. A local
+   integration branch merges all three for end-to-end tests. Nothing is pushed.
+
+3. **tt-model for cohost: `feat/cohost-runtime` 4986b0f until #214 merges.** Installed into its own
+   uv tool dir and passed as `TT_TOOL_BIN_TT_MODEL` / `TACIT_TT_MODEL`; the September `tt-model` on
+   PATH is never used or replaced. Why: no tt-model-manager `main` commit supports `kind: cohost`
+   yet; 4986b0f is tt-cli's current pin plus cohost only, serves the published speech bundle (r3)
+   and Tacit's vision build unchanged. It is never written into `supplement.toml`.
+
+4. **Tacit becomes one installable distribution.** A root `pyproject.toml` (distribution `tacit`,
+   console script `tacit`, packages `backend/tacit` and `sim/tacit_sim`), recipes and the built web
+   UI inside the wheel, torch pinned to the CPU wheel. Why: tt-cli installs uv tools from a git
+   commit with no subdirectory support, and users must not need Node to install. `TACIT_HOME`
+   defaults to the repo in a checkout (nothing changes for developers) and to `~/.tacit` when
+   installed.
+
+5. **`tt launch stop tacit` stops only what Tacit started.** Groups that were already serving and
+   were reused are left running, with a note. Why: matches the "never serves over models it did not
+   start" promise; stricter than #129 on purpose.
+
+6. **Vision stays a local build; nothing is published.** `tacit up` builds the chip-0 vision group
+   locally and serves it from its manifest path. Publishing it, republishing speech for #214, pushing
+   Tacit or a tag, and opening PRs are the user's (STATUS "Needs you"). Why: two of its models are
+   non-commercial (HaMeR/MANO, VGGT); uploads are outward-facing.
+
+7. **Realistic robot pipeline, honest numbers.** Stages task, dataset, train, eval, export, deploy;
+   `realistic` preset by default for the CLI (1,000 episodes, 20k steps x 3 seeds, noisy
+   observations, 100 test episodes per split, in-distribution and held-out, Wilson 95% intervals,
+   paired comparison with McNemar); `quick` preset for live demos, still with intervals.
+   "Robot-ready" means the lower bound of the test-id interval is at least 80%. Why: 20 trials
+   cannot tell an 85% policy from a perfect one (20/20 has a 95% interval of 84-100%), and the old
+   validation leaked frames between train and validation.
+
+8. **No GPU here, so Isaac and VLA fine-tuning are honest hooks.** Physics stays on the CPU
+   (MuJoCo); policies run on CPU or the TT-served GR00T; a ZeroMQ environment bridge and Isaac
+   scripts follow the established "simulation on a GPU host, learning and inference on Tenstorrent"
+   pattern and are labelled "not run: no GPU". VLA fine-tuning exports GR00T-format data and prints
+   the exact command for a GPU host. Training on a TT chip is an experiment for later, never claimed
+   without a measured table.
+
+9. **Simple UI: TT Studio's Vesper design, Open WebUI's layout.** Use `@tenstorrent/vesper` 0.5.3
+   (MIT) and move the web app to React 19.3. Routes drop from 16 to 7 (Skills, New skill, Skill with
+   Pipeline/Lesson/Audit tabs, Lessons, Lesson, Runs, Box; Settings as a modal). Cut: landing page,
+   personas, tour, Skill Exchange (browse, sell, library, earnings), Reflex glove, intro music, the
+   real-vs-AI showcase and the 3D chip map. Kept and moved: consent (a field at capture, required by
+   export), verification (a row in processing), lessons and the voice tutor. Why: the product is for
+   daily factory use, it should feel like a sibling of TT Studio, and everything cut was demo layer.
+
+10. **Every pipeline step is a CLI step panel.** The panel shows the exact `tt …` command the backend
+    renders (the UI never builds command strings), a copy button that also works over plain HTTP, Run
+    and Cancel, a tt-cli-style checklist, a live log and a tt-cli-style failure card. Why: the user
+    asked for the CLI features to be visible step by step, and one renderer keeps UI and CLI honest.
+
+11. **Team mechanics: tmux plus headless Claude workers, the dmux pattern without dmux.** One branch
+    and worktree per worker, a supervisor that resumes stalled workers, a lead that is the only
+    integrator. ECC skills are reference material in `.tools/ref/ecc`. Why: it must keep running when
+    the user's laptop disconnects; dmux is an interactive pane manager and adds nothing unattended.
+
+12. **Shared orchestration state lives in the main checkout only.** Workers write their
+    `status.md`, `handoff.md`, inbox replies and evidence to `~/tacit/.orchestration/v2/…` by
+    absolute path, never in their worktree copy, and never commit `.orchestration/` in their
+    branches. The lead commits orchestration state on `main`. Why: one source of truth, no merge
+    conflicts on status files.
+
+13. **Research notes stay out of git.** `.orchestration/v2/research/` is gitignored. Why: the
+    repository is public and the notes paraphrase internal sources.
