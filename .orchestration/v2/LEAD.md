@@ -78,7 +78,8 @@ is one loop iteration: do it, then end the turn. Never wait on a worker inside a
   (Playwright `test-results/`, traces) is not evidence (DECISIONS 21).
 - A gate run leaves the card's worktree as it found it: run tests there with the worktree's own interpreter
   (`.venv/bin/python -m pytest`), not `uv run`, which re-locks a stale lock and writes a root `uv.lock` nobody
-  tracks. A tracked lock that `uv run` would change is a finding for the card.
+  tracks. A tracked lock that `uv run` would change is a finding for the card. Run `backend/tests` and
+  `tests/contract` as separate pytest calls: their two `conftest` modules collide in one.
 
 ## Done
 

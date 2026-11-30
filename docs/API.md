@@ -217,8 +217,9 @@ The contract between the v2 parts is `.orchestration/v2/CONTRACT.md`; this secti
 implemented. Everything above still works.
 
 ### Health and identity
-`GET /api/health` → `{"ok": true, "version": "2.0.0b1", "home": "/home/<user>/.tacit", "recipe": "default", "pid": 41233}`.
-Cheap: no model probes. `home` tells this app from another checkout's.
+`GET /api/health` → `{"ok": true, "version": "2.0.0b1", "home": "/home/<user>/.tacit", "data": "/home/<user>/.tacit/data",
+"recipe": "default", "pid": 41233}`. Cheap: no model probes. `home` tells this app from another checkout's; `data` (absolute)
+is where its skills, jobs and datasets live (`TACIT_DATA`, else `$TACIT_HOME/data`).
 
 ### Skill content
 - The writer's task goal is the user's title (`title` once the user set it, else the title given at ingest);
@@ -332,6 +333,8 @@ Commands come from one renderer, `tacit.commands` (CONTRACT 2c): `render(verb, *
   [--consent]`. A sample renders the path `tacit setup` stored it at, an upload the file's name; no file
   yet gives `missing: ["video"]`; `source: live` gives `command: null` and `note` ("live capture runs in the
   browser; the CLI ingests a recorded file"). 404 for an unknown sample.
+  Key `audit` with a skill (Skill → Audit) previews the check of a worker's run: `params {video, worker}` →
+  `tt tacit audit run <skill> <video> [--worker NAME]` (the file's name; no file yet gives `missing: ["video"]`).
   The robot steps come from the robot part (`tacit.robot.api.pipeline_state`). If it raises, the page
   still answers: every robot step is `failed` with the summary `Robot state unavailable: <error>`.
 
@@ -410,7 +413,8 @@ stdout holds only the JSON. Exit 0 ok, 1 error.
   `serve_command` (the `tt serve …` for its group), `recipe_group` and `optional`. Devices are read from
   `/sys/class/tenstorrent` and hwmon only: `tt device status` opens the devices through tt-smi and can
   block behind a chip another process holds, so the app never calls it. A value the firmware does not
-  report (0, as power and voltage on these p300c cards) is null.
+  report (0, as power and voltage on these p300c cards) is null. `ps_command` is `tt model ps` (what serves
+  each chip, from a terminal), rendered by `tacit.commands`.
 
 ### Robot v2 (simulation)
 The realistic robot pipeline: task, dataset, train, eval, export, deploy. Every number is

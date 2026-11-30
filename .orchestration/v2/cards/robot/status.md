@@ -1,32 +1,31 @@
 # Status: robot
 State: running
-Updated: 2026-11-30T21:06:24+00:00
+Updated: 2026-11-30T21:36:10+00:00
 
 ## Works
-- M1 and M2 merged on main (M2: a0124f4). Branch v2/robot fast-forwarded to main 548828f.
-- M2 results (evidence/robot/m2.md): test-ood sort2 59/100 vs expert 97/100, kit3 76/100 vs 91/100; MCAP round trip
-  on the full gate dataset; 30-minute soak 0 errors; SIM_CARD.md (MuJoCo 4.0.1).
+- M1 and M2 merged on main (M2: a0124f4); the export order fix and the ZeroMQ bridge merged (3bfd8d8).
+  main c27a157 merged into v2/robot.
+- The 21:07 fix, on its own commit 7079943: a malformed export is 400 in every environment; only a
+  well-formed request for a missing format package is 501 (test hides onnx and mcap_ros2). Backend green
+  without the optional packages (203 passed, 4 skipped) and with them (206 passed, 1 skipped).
+- cc1ef15 (M3): ZeroMQ bridge with the loopback equality test; sim green in both environments (148+2s root,
+  146+4s own project), contract 81 passed. Details in handoff.md.
 
 ## Next
-- M3 started 21:0x, in this order: ZeroMQ bridge + loopback test, human-demonstration export, Isaac scripts,
-  GR00T reported not run (DECISIONS 37), evidence/robot/m3.md.
-- M3 plan, scoped by DECISIONS 37:
-  - GR00T paired 50-episode baseline and the open-loop action check: reported in m3 evidence and SIM_CARD.md as
-    "not run: GR00T's bundle does not boot on this box (DECISIONS 37)"; the code path and its tests stay
-    (live tests skipped); no chip time is used.
-  - Human-demonstration export (S0): the expert's own motion (wrist path, hand keypoints, gaze, steps) as LeRobot
-    and ROS 2 MCAP, refused without consent.motion_data (people.require_consent), video only with consent.video.
-  - ZeroMQ environment bridge (JSON header + float32 buffers, reset/step/close) with the loopback equality test
-    (remote episode == in-process, bit for bit), timeout and remote-error tests; tacit sim serve/check verbs.
-  - sim/scripts/isaac_env_server.py and isaac_eval_client.py, headed "not run: no GPU".
-- The 20:38 note (stale sim/uv.lock, root uv.lock) is handled: sim/uv.lock re-locked to MuJoCo 4.0.1 with the
-  onnx/mcap packages and committed in 57878e2; the root uv.lock is gone.
+- M3, in this order: human-demonstration export (S0) as LeRobot v3/v2.1 and ROS 2 MCAP from a skill
+  (written and tested, set aside until this merge: both hands per frame only where tracked, gaze, detections,
+  steps, /tf_static twin->camera; LeRobot itself loads the v3 and converted v2.1 datasets; backend
+  `POST /exports {source: sk_...}` with DECISIONS 34, consent and a 409 when there is no twin);
+  DECISIONS 38 (replay one evaluated episode for Watch, named in CONTRACT.md and docs/API.md); Isaac
+  scripts headed "not run: no GPU"; GR00T baseline and open-loop check reported "not run" (DECISIONS 37);
+  SIM_CARD, docs/API.md, evidence/robot/m3.md; disk: delete intermediate datasets/runs in data/ once the
+  evidence cites what it keeps.
 
 ## Blockers
 None.
 
 ## For the lead
-- Review/merge M2 at 2be9845. The root pyproject.toml change is the one mujoco line under DECISIONS 36.
-  An untracked root uv.lock appeared in my worktree earlier (not mine; not committed).
+- The root pyproject `robot` extra needs `"pyzmq>=25"` for `tacit sim serve|check` (exit 7 without it).
 
 ## Needs the user
+None.

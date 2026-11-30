@@ -726,3 +726,17 @@ def test_preview_of_new_skill_is_the_ingest_of_a_recorded_file(api):  # noqa: F8
     assert got["command"] is None and got["note"] == "live capture runs in the browser; the CLI ingests a recorded file"
     assert _preview(api, skill_id=None, key="ingest", params={"source": "sample", "sample_id": "smp_nope"}).status_code == 404
     assert _preview(api, skill_id=None, key="ingest", params={"source": "fax"}).status_code == 400
+
+
+def test_preview_of_an_audit_is_the_audit_run_of_the_workers_file(api):  # noqa: F811
+    """ui2: Skill -> Audit shows its command before it runs (DECISIONS 25)."""
+    sid = api.post("/api/skills", json={"source": "sample", "sample_id": "smp_unit"}).json()["skill_id"]
+    got = _preview(api, skill_id=sid, key="audit", params={"video": "C:\\fakepath\\run 2.mp4", "worker": " Sam Okafor "}).json()
+    assert got["command"] == commands.audit_run(sid, "run 2.mp4", worker="Sam Okafor")["command"]
+    assert got["argv"] == ["tt", "tacit", "audit", "run", sid, "run 2.mp4", "--worker", "Sam Okafor"]
+    assert _preview(api, skill_id=sid, key="audit", params={"video": "run.mp4"}).json()["command"] == f"tt tacit audit run {sid} run.mp4"
+    got = _preview(api, skill_id=sid, key="audit", params={"worker": "Sam"}).json()
+    assert got["command"] is None and got["missing"] == ["video"]   # no file chosen yet
+    assert _preview(api, skill_id=None, key="audit", params={"video": "run.mp4"}).status_code == 400
+    assert _preview(api, skill_id="sk_nope0000", key="audit", params={"video": "run.mp4"}).status_code == 404
+
