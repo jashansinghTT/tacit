@@ -44,6 +44,9 @@ converter).
 
 Beyond the pipeline (M3):
 
+- `mimic.py`: `--source human|mix` datasets generated from the expert's own motion (MimicGen-style: their reach
+  and carry cycles, cut at the skill's steps, re-anchored to each scene; `tacit-sim dataset build TASK --source
+  human --skill-dir DIR`, `tt tacit dataset build <skill> --source human`).
 - `datasets/human.py`: a processed skill's own demonstration (hands, gaze, detections, steps; no video)
   as LeRobot v3.0/v2.1 and ROS 2 MCAP (`tt tacit export <skill> --format lerobot|lerobot-v21|mcap`).
 - `bridge/`: a task's episodes over ZeroMQ (`tacit-sim sim serve TASK`, `tacit-sim sim check --endpoint`),

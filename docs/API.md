@@ -463,7 +463,14 @@ the job is created (`status`: `queued`, `running`, `done`, `failed`, `cancelled`
   `{task_hash, splits: {train, val, test_id: Rate}, ok, reason}`: the scripted expert per split. `ok` is
   false below 50% on train (a policy cannot learn what its teacher cannot do).
 - `POST /api/v2/robot/{skill_id}/datasets` `{"preset": "quick|realistic", "episodes", "workers": 6, "seed": 0,
-  "source": "scripted"}` → `{"job_id", "dataset_id"}`. Defaults: realistic 1,000 episodes, quick 200.
+  "source": "scripted|human|mix"}` → `{"job_id", "dataset_id"}`. Defaults: realistic 1,000 episodes, quick 200.
+  `human` generates each episode from the expert's own motion (MimicGen-style, `tacit_sim.mimic`): the skill's
+  steps cut the twin's wrist path into reach and carry cycles, each new scene re-anchors one onto its part and
+  bin, and only successes are kept; `mix` alternates scripted and human seeds. 409 `not_ready` (with
+  `detail.next_step`) when the skill has no twin or its steps do not line up with its program (one step per
+  pick-and-place task, or one cycle per step for a one-task program). The manifest adds `by_source: {scripted,
+  human: Rate}` and `human: {skill_id, side, cycles, by_cycle: [Rate]}`, and the dataset keeps the source
+  (`human_source.json`).
 - `GET /api/v2/robot/datasets/{id}` → `{id, skill_id, task_hash, source, observation, episodes, kept,
   generator: Rate, frames, frames_all, robot_hours, episode_length: {min, median, max}, seed, seeds: {first,
   last}, formats: ["npz", "lerobot-v3"], lerobot_validated, validation: {lerobot: {ok, version, episodes,
@@ -538,7 +545,7 @@ the job is created (`status`: `queued`, `running`, `done`, `failed`, `cancelled`
   sim_val, val_loss}]`.
 - Not in this build yet, answered `501` `{"error": {"code": "unsupported", "message", "detail": {"next_step"}}}`:
   `gr00t` and `replay` eval targets, `gr00t` exports,
-  `include_video`, `cameras`, `source: human|mix`, `device: tt:N`, `policy: gr00t|act|diffusion`, deploy targets
+  `include_video`, `cameras`, `device: tt:N`, `policy: gr00t|act|diffusion`, deploy targets
   other than `cpu`. `test_ood` on a task with `randomisation.ood: null` is 400.
 
 Every robot action route needs a processed skill (`status: ready`, DECISIONS 34): otherwise 409
