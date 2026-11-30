@@ -55,7 +55,7 @@ path = "backend/tacit/__init__.py"
 allow-direct-references = true
 
 [tool.hatch.build.targets.sdist]
-only-include = ["pyproject.toml", "hatch_build.py", "README.md", "backend/tacit", "sim/tacit_sim",
+only-include = ["pyproject.toml", "hatch_build.py", "README.md", "assets.lock.json", "backend/tacit", "sim/tacit_sim",
                 "sim/third_party", "models/cohost-vision", "web/dist"]
 
 [tool.hatch.build.targets.wheel]

@@ -26,8 +26,9 @@ def states(box: FakeBox) -> dict:
 
 def up(box: FakeBox, **kw):
     built = kw.pop("built", [])
+    setups = kw.pop("setups", [])
     return stack.up(box.recipe, quiet_ui(), box=box, tt_model=TT, poll=0, build_vision=lambda g, ui: built.append(g["name"]),
-                    wait=kw.pop("wait", 0.2), **kw)
+                    wait=kw.pop("wait", 0.2), setup=lambda ui: setups.append(1), **kw)
 
 
 # --------------------------------------------------------------------------------------- board
@@ -168,7 +169,7 @@ def test_another_recipe_forgets_groups_it_does_not_have_unless_tacit_started_the
         box.running(g)
     stack.write_state({"recipe": "default", "groups": {"gr00t": {"started_by_tacit": False}}, "app": {}})
     smaller = {**box.recipe, "name": "no-gr00t", "groups": [g for g in box.recipe["groups"] if g["name"] != "gr00t"]}
-    stack.up(smaller, quiet_ui(), box=box, tt_model=TT, poll=0, wait=0.2)
+    stack.up(smaller, quiet_ui(), box=box, tt_model=TT, poll=0, wait=0.2, setup=lambda ui: None)
     assert sorted(stack.read_state()["groups"]) == ["llm", "speech", "vision"]
 
 
@@ -302,3 +303,18 @@ def test_up_cli_refusal_is_a_card_on_stderr_and_json_on_stdout(monkeypatch):
 def test_recipe_paths_resolve_to_the_packaged_default():
     r = recipes.load()
     assert r["path"].endswith("default.toml") and recipes.load(r["path"])["name"] == "default"
+
+
+def test_up_runs_setup_when_the_models_or_samples_are_missing_and_not_when_done(monkeypatch):
+    from tacit import steps
+    box = FakeBox()
+    for g in ("vision", "speech", "llm", "gr00t"):
+        box.running(g)
+    setups = []
+    monkeypatch.setattr(steps, "setup_state", lambda: {"done": False, "summary": ""})
+    up(box, setups=setups)
+    assert setups == [1]
+    stack.down(box.recipe, quiet_ui(), box=box, tt_model=TT)
+    monkeypatch.setattr(steps, "setup_state", lambda: {"done": True, "summary": ""})
+    up(box, setups=setups)
+    assert setups == [1]

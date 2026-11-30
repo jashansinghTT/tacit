@@ -85,7 +85,7 @@ def test_status_down_json_is_written_for_tt_cli(monkeypatch):
 # cli/robot.py and the app's pipeline verbs land with the CLI framework; until then they are listed here.
 FORWARDED = ["status", "run", "skill", "task", "dataset", "train", "eval", "export", "deploy", "sim", "jobs", "logs",
              "cancel", "lesson", "audit", "open", "setup"]
-NOT_YET = {"run", "task", "dataset", "train", "eval", "export", "deploy", "sim", "setup"}
+NOT_YET = {"run", "task", "dataset", "train", "eval", "export", "deploy", "sim"}
 NOT_FORWARDED = ["up", "down", "serve", "recipes", "vision"]
 
 

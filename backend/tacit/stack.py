@@ -179,7 +179,8 @@ def _stop_group(box: board.Box, tt_model: str, group: dict, target: str | None =
 
 
 def up(recipe: dict, ui: Ui, *, port: int | None = None, wait: float = 1800.0, box: board.Box | None = None,
-       tt_model: str | None = None, build_vision: Callable[[dict, Ui], dict] | None = None, poll: float = 5.0) -> dict:
+       tt_model: str | None = None, build_vision: Callable[[dict, Ui], dict] | None = None, poll: float = 5.0,
+       setup: Callable[[Ui], object] | None = None) -> dict:
     """Serve what is absent, wait for what boots, reuse what runs, then start the app (or reuse it).
     On failure, stop only the groups this run started that did not come up; keep the rest."""
     box = box or board.Box()
@@ -288,6 +289,16 @@ def up(recipe: dict, ui: Ui, *, port: int | None = None, wait: float = 1800.0, b
                       + "Ready groups stay up; the app was not started.",
                       actions=[f"See the model: tt model logs {recipes.serve_target(by_name[bad[0]])}", "Try again: tacit up"])
 
+    from .steps import setup_state
+    if not setup_state()["done"]:   # the MediaPipe models (required) and the sample videos (best effort)
+        if setup is None:
+            from . import assets
+            setup = lambda u: assets.run(u, strict=False)  # noqa: E731
+        try:
+            setup(ui)
+        except Failure as f:
+            f.consequence = f.consequence or "The models are up; the app was not started."
+            raise
     if app["healthy"]:
         ui.row("○", f"app     {app['url']}  already running, reused", "muted")
         url = app["url"]

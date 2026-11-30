@@ -36,9 +36,10 @@ def _main(
     """Teach a robot by showing it: Tacit's pipeline on this box."""
 
 
-from . import serve, stack, verbs, vision  # noqa: E402
+from . import serve, setup, stack, verbs, vision  # noqa: E402
 
 serve.register(app)
+setup.register(app)
 stack.register(app)
 vision.register(app)
 verbs.register(app)
