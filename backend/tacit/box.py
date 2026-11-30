@@ -23,6 +23,17 @@ async def _cohost(port: int) -> dict | None:
         return None
 
 
+def _gib(v) -> float:
+    """A DRAM figure from a co-host status: a number, or a member's {phase: GiB}. A co-host that is still
+    loading reports null (`total: null`), which counts as nothing loaded yet."""
+    if isinstance(v, dict):
+        return sum(_gib(x) for x in v.values())
+    try:
+        return float(v or 0.0)
+    except (TypeError, ValueError):
+        return 0.0
+
+
 async def box_status(max_age: float = 4.0) -> dict:
     if _cache["data"] and time.time() - _cache["at"] < max_age:
         return _cache["data"]
@@ -45,8 +56,8 @@ async def box_status(max_age: float = 4.0) -> dict:
         mem = None
         if co.get(chip):
             d = co[chip].get("dram_gib_per_chip") or {}
-            mem = {"dram_gib": round(float(d.get("total", 0.0)), 2), "dram_total_gib": 32.0,
-                   "members": {m: round(sum(v.values()), 2) for m, v in (d.get("members") or {}).items()},
+            mem = {"dram_gib": round(_gib(d.get("total")), 2), "dram_total_gib": 32.0,
+                   "members": {m: round(_gib(v), 2) for m, v in (d.get("members") or {}).items()},
                    "device_owner": co[chip].get("device_owner")}
         n_ok = sum(1 for m in models if m["healthy"])
         status = "ok" if models and n_ok == len(models) else "degraded" if n_ok else "down"

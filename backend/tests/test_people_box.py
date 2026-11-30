@@ -115,6 +115,24 @@ def test_the_box_has_host_load_devices_and_who_serves_each_chip(api, sysfs):  # 
     assert set(by[endpoints()["hamer"].chip]["served_by"]) == {"bundle", "container", "started_by_tacit"}
 
 
+def test_a_cohost_that_is_still_loading_reports_null_memory_and_the_box_still_answers(api, monkeypatch):  # noqa: F811
+    """cli's cold start: the vision co-host's status said `total: null` and GET /api/box answered 500."""
+    loading = {"device_owner": None, "dram_gib_per_chip": {"total": None, "members": {"hamer": {"load": 1.178, "warmup-compile": None},
+                                                                                     "vggt": None}}}
+
+    async def cohost(port):
+        return loading
+
+    monkeypatch.setattr(box, "_cohost", cohost)
+    box._cache.update(at=0.0, data=None)
+    r = api.get("/api/box")
+    assert r.status_code == 200
+    from tacit.config import endpoints
+    mem = next(c for c in r.json()["chips"] if c["id"] == endpoints()["hamer"].chip)["memory"]
+    assert mem["dram_gib"] == 0.0 and mem["members"] == {"hamer": 1.18, "vggt": 0.0}
+    box._cache.update(at=0.0, data=None)
+
+
 def test_the_cli_gives_expert_and_consent_at_ingest_and_later(api, monkeypatch, tmp_path):  # noqa: F811
     monkeypatch.setattr(client, "SESSION", api)
     clip = tmp_path / "jars.mp4"
