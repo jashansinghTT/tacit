@@ -9,6 +9,7 @@ description = "Nine models on four Blackhole chips"
 default = true
 host = "127.0.0.1"
 app_port = 8710
+licences = "HaMeR/MANO and VGGT: non-commercial · S2 Pro: Fish Audio Research Licence"
 
 [requires]
 arch = "blackhole"

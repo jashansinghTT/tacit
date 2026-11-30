@@ -36,9 +36,10 @@ def _main(
     """Teach a robot by showing it: Tacit's pipeline on this box."""
 
 
-from . import serve, vision  # noqa: E402
+from . import serve, stack, vision  # noqa: E402
 
 serve.register(app)
+stack.register(app)
 vision.register(app)
 
 # The robot card's verbs (task, dataset, train, eval, export, deploy, sim) live in cli/robot.py.
