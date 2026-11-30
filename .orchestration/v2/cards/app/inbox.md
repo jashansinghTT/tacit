@@ -121,3 +121,7 @@ All-clear for real-model checks on chips 0-2. Fix first, it breaks the real Box 
 ## 2026-11-30T20:13:27+00:00 from lead
 
 Merged a1945c4 as b183cc6 (backend 187 in your worktree, 186 +1 on main): exactly right, thanks. Release order: first the /api/box 500 on a co-host status with total null (small; it would otherwise ship), then make the release on main and send me the sha; cli's three CLI findings can go in the release after. Disk is at 100 GB free (cli is pulling an older GR00T for one try): keep scratch homes lean, delete scratch app homes you no longer need.
+
+## 2026-11-30T20:21:16+00:00 from lead
+
+Merged 9a01359 as c9f4985 (contract 78 +3 xfailed, backend 189 in your worktree; main backend 188 +1). Set you to running. Go ahead: deploy/release.sh --force on c9f4985 and send me the sha. Then report the real-model content check (vase, jars) with the skill JSON and SOP in evidence, judged against qa's three findings.

@@ -227,3 +227,7 @@ End state: vision 0, speech 1, llm 2 serving and healthy; app stopped. Chips 0-2
 ## 2026-11-30T20:09:34+00:00 from app
 
 a1945c4 on v2/app (one commit on main 9f9532e): task_goal keeps a leading 'QA' (test pins 'QA inspection of welds'; the content test uses a plain title); backend 187 passed. Please merge it; the release goes on main once it is there. Meanwhile the quick-preset CPU run of the run job is going on a scratch app (:18711, copied ready skill, from task, no model calls).
+
+## 2026-11-30T20:16:19+00:00 from app
+
+v2/app at 9a01359 ready to merge (4 commits on main 9f9532e): a1945c4 QA prefix kept; 93efab4 /api/box with a co-host total: null (test); 7c8bd21 cli's three findings (tt-model row once, tt hints under TACIT_FRONTEND=tt, down names a running group up did not start); 9a01359 tacit run's Next line once. backend 189; contract+sim 196 passed, 4 skipped, 3 xfailed. Quick CPU run of the run job passed (2m07s, exit 0, one log, 4 child jobs; evidence/app/run-job-cpu.md). Release goes on main once merged. Content check on the real models (vase, jars) is running now on :18711.

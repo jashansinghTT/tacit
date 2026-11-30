@@ -1,6 +1,6 @@
 # Status: lead
 State: running
-Updated: 2026-11-30T20:13:39+00:00
+Updated: 2026-11-30T20:21:16+00:00
 
 ## Works
 - Five workers live in tmux `tacit-v2` (cli, app, robot, ui, qa); supervisor up.
@@ -10,8 +10,9 @@ Updated: 2026-11-30T20:13:39+00:00
   app tacit run + degraded mode + robot flags (37c3ff6).
   app recipe-driven endpoints + qa fixes + quick start (b39e93c); v2/app-layout27 held.
   app content fixes + run job + ingest preview (1c483cd); v2/app-layout27 deleted (was 593434d);
-  QA-prefix strip removed (b183cc6). Next release after app's /api/box null-total fix.
-  On main: contract 76, backend 186, sim 106 (+6 optional skips); web typecheck, lint, unit 34, build.
+  QA-prefix strip removed (b183cc6). /api/box null-total fix and cli's
+  findings (c9f4985); release on it in progress (app).
+  On main: contract 78, backend 188, sim 106 (+6 optional skips); web typecheck, lint, unit 34, build.
 - cli slice 1 reviewed: integration branch 2149 passed (2 accepted env failures), scope and PR.md fine.
 - Release v2.0.0b1 = fc51e7e (on a38a649) verified and forwarded to cli.
 - Hardware: all four chips lent to cli (1 and 3 now, 0 and 2 from 19:00 UTC): H0, the GR00T placement test
