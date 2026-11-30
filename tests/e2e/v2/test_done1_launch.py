@@ -43,7 +43,9 @@ def _containers() -> dict[str, str]:
 def _all_ready(st: dict) -> bool:
     tacit = st.get("tacit", st)  # tt's status may nest Tacit's own status
     groups = tacit.get("groups") or []
-    return bool(tacit.get("ready")) and len(groups) == 4 and all(g.get("state") == "ready" for g in groups)
+    # all nine answering: "ready" ignores optional groups (DECISIONS 22), so also require "not degraded"
+    return (bool(tacit.get("ready")) and tacit.get("degraded") is False and len(groups) == 4
+            and all(g.get("state") == "ready" for g in groups))
 
 
 def test_dry_run_plans_four_groups_on_four_chips(cli, rec):

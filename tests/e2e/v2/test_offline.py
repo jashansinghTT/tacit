@@ -65,3 +65,26 @@ def test_error_card_rejects_raw_exceptions():
         qa.check_error_card({**good, "cause": "Traceback (most recent call last): ..."})
     with pytest.raises(AssertionError, match="object"):
         qa.check_error_card("ZeroDivisionError: division by zero")
+
+
+def _riff(fmt: int, bits: int, rate: int, samples: list[float]) -> bytes:
+    import struct
+    if fmt == 3:
+        pcm = struct.pack(f"<{len(samples)}f", *samples)
+    else:
+        pcm = struct.pack(f"<{len(samples)}h", *(int(x * 32767) for x in samples))
+    fmt_chunk = struct.pack("<HHIIHH", fmt, 1, rate, rate * bits // 8, bits // 8, bits)
+    body = b"WAVE" + b"fmt " + struct.pack("<I", 16) + fmt_chunk + b"data" + struct.pack("<I", len(pcm)) + pcm
+    return b"RIFF" + struct.pack("<I", len(body)) + body
+
+
+@pytest.mark.parametrize("fmt,bits", [(1, 16), (3, 32)])
+def test_wav_reader_measures_length_and_level(fmt, bits):
+    import math
+
+    from test_done3_skill import _wav
+    tone = [0.5 * math.sin(2 * math.pi * 440 * i / 16000) for i in range(16000)]
+    seconds, db = _wav(_riff(fmt, bits, 16000, tone))
+    assert seconds == pytest.approx(1.0) and db == pytest.approx(-9.03, abs=0.1)
+    _, silent = _wav(_riff(fmt, bits, 16000, [0.0] * 1600))
+    assert silent < -100

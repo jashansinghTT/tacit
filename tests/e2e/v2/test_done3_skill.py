@@ -5,6 +5,12 @@ The ingest itself runs once per session in the `ingested` fixture (conftest), sh
 """
 from __future__ import annotations
 
+import difflib
+import math
+import re
+import struct
+import time
+
 import pytest
 
 import qa
@@ -87,3 +93,97 @@ def test_ingest_prints_the_next_step(ingested):
     err = ingested.proc.stderr
     assert ingested.skill_id in err, "stderr names the skill"
     assert "Next:" in err or "next:" in err.lower(), f"stderr says what to run next:\n{err[-600:]}"
+
+
+def _wav(data: bytes) -> tuple[float, float]:
+    """(seconds, RMS in dBFS) of a PCM16 or float32 WAV, read from its RIFF chunks."""
+    assert data[:4] == b"RIFF" and data[8:12] == b"WAVE", "a WAV file"
+    i, fmt, rate, ch, bits, pcm = 12, None, 0, 1, 16, b""
+    while i + 8 <= len(data):
+        cid, size = data[i:i + 4], struct.unpack("<I", data[i + 4:i + 8])[0]
+        body = data[i + 8:i + 8 + size]
+        if cid == b"fmt ":
+            fmt, ch, rate, _, _, bits = struct.unpack("<HHIIHH", body[:16])
+        elif cid == b"data":
+            pcm = body
+        i += 8 + size + (size & 1)
+    width = bits // 8
+    n = len(pcm) // width
+    if fmt == 3 and width == 4:
+        xs = struct.unpack(f"<{n}f", pcm[:n * 4])
+    else:
+        xs = [v / 32768.0 for v in struct.unpack(f"<{n}h", pcm[:n * 2])]
+    rms = math.sqrt(sum(x * x for x in xs) / max(1, len(xs)))
+    return n / ch / rate, 20 * math.log10(rms) if rms > 0 else -120.0
+
+
+def _norm(text: str) -> str:
+    return " ".join(re.findall(r"[a-z0-9']+", text.lower()))
+
+
+def test_narration_is_speech_that_says_the_text(api, ingested, rec):
+    """S2 Pro narration is speech of a plausible length that Whisper reads back as the same words (the lead asked:
+    cli saw 's2pro compiled ... after trace capture; a parked trace may be corrupted')."""
+    sid = ingested.skill_id
+    deadline = time.monotonic() + 300
+    while True:  # the first lines are voiced during processing, the rest in the background
+        sk = api.get(f"/api/skills/{sid}").json()
+        narration = sk.get("narration") or {}
+        if len(narration) >= min(4, len(sk.get("steps") or []) + 1) or time.monotonic() > deadline:
+            break
+        time.sleep(5)
+    assert narration, "the skill has narration"
+    rows = []
+    for key, line in list(narration.items())[:4]:
+        wav = api.get(line["audio"]).content
+        seconds, db = _wav(wav)
+        words = len(_norm(line["text"]).split())
+        heard = api.post("/api/speech/stt", files={"file": (f"{key}.wav", wav, "audio/wav")}).json()
+        said = heard.get("text", "")
+        sim = difflib.SequenceMatcher(None, _norm(line["text"]), _norm(said)).ratio()
+        rows.append({"key": key, "text": line["text"], "seconds": round(seconds, 2), "words": words,
+                     "words_per_s": round(words / seconds, 2) if seconds else None, "rms_dbfs": round(db, 1),
+                     "whisper": said, "similarity": round(sim, 2), "served_by": heard.get("served_by")})
+    rec.save("narration.json", rows)
+    for r in rows:
+        assert r["rms_dbfs"] > -45, f"{r['key']}: near silence ({r['rms_dbfs']} dBFS)"
+        assert 1.0 <= r["words_per_s"] <= 4.5, f"{r['key']}: {r['words']} words in {r['seconds']} s is not speech pace"
+        assert r["similarity"] >= 0.6, f"{r['key']}: Whisper heard {r['whisper']!r} for {r['text']!r} ({r['similarity']})"
+
+
+SENTENCES = [
+    "Pick up the bracket with your left hand.",
+    "Torque the four bolts in a star pattern, then check each one again with the wrench.",
+    "Place the finished part in the blue tray so the next station can find it without looking.",
+]
+
+
+@pytest.mark.parametrize("text", SENTENCES, ids=["short", "medium", "long"])
+def test_s2pro_speech_round_trips_through_whisper(api, rec, text):
+    """S2 Pro (chip 1) speaks the sentence; Whisper (chip 1) hears the same words back. Repeated calls must stay
+    good: cli saw 'a parked trace may be corrupted' after the first request."""
+    qa.models_or_skip(api)
+    rows = []
+    for attempt in range(2):
+        # a new text each time: the app caches speech by text, and the point is two real S2 Pro calls
+        say = text if attempt == 0 else text.replace(".", f", step {int(time.time()) % 90 + 10}.")
+        t0 = time.perf_counter()
+        r = api.post("/api/speech/tts", json={"text": say, "voice": "default", "lang": "en"})
+        assert r.status_code == 200, f"tts: {r.status_code} {r.text[:300]}"
+        meta = r.json()
+        tts_s = time.perf_counter() - t0
+        wav = api.get(meta["audio"]).content
+        seconds, db = _wav(wav)
+        heard = api.post("/api/speech/stt", files={"file": ("say.wav", wav, "audio/wav")}).json().get("text", "")
+        sim = difflib.SequenceMatcher(None, _norm(say), _norm(heard)).ratio()
+        words = len(_norm(say).split())
+        rows.append({"attempt": attempt, "text": say, "seconds": round(seconds, 2), "words_per_s": round(words / seconds, 2) if seconds else None,
+                     "rms_dbfs": round(db, 1), "tts_s": round(tts_s, 2), "whisper": heard, "similarity": round(sim, 2)})
+    rec.save("round_trip.json", {"text": text, "rows": rows})
+    for r in rows:
+        if r["tts_s"] > 3 * r["seconds"]:
+            rec.flag(f"slow: S2 Pro took {r['tts_s']} s for {r['seconds']} s of speech")
+    for r in rows:
+        assert r["rms_dbfs"] > -45, f"attempt {r['attempt']}: near silence ({r['rms_dbfs']} dBFS)"
+        assert 1.0 <= r["words_per_s"] <= 4.5, f"attempt {r['attempt']}: {r['seconds']} s for {r['text']!r}"
+        assert r["similarity"] >= 0.6, f"attempt {r['attempt']}: Whisper heard {r['whisper']!r} ({r['similarity']})"

@@ -42,6 +42,8 @@ def test_tacit_status_every_group_ready(cli, rec):
     members = sum(len(g.get("members") or []) for g in st["groups"])
     assert members == 9, f"9 models in 4 groups, status lists {members}"
     assert st.get("ready") is True and (st.get("app") or {}).get("healthy") is True, st
+    # gr00t is an optional group (DECISIONS 22): "ready" ignores it, so Done 2 also needs "not degraded"
+    assert st.get("degraded") is False, f"status is degraded: {[g['name'] for g in st['groups'] if g.get('state') != 'ready']}"
 
 
 def test_tt_tacit_status_text_names_each_chip(cli, rec):
