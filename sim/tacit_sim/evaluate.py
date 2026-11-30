@@ -21,16 +21,14 @@ from __future__ import annotations
 
 import csv
 import json
-import multiprocessing as mp
 import os
 import re
 import time
 from collections import Counter
-from concurrent.futures import FIRST_COMPLETED, ProcessPoolExecutor, wait
 from pathlib import Path
 
 from . import stats
-from .control import Cancelled, check
+from .control import check, run_pool
 from .program import parse_program
 from .randomize import variation
 from .task import default_spec, horizon_seconds, split_seeds, task_hash, validate
@@ -156,24 +154,8 @@ def _run_jobs(jobs: list[dict], workers: int, threads: int, nice: int, stop, on_
         finally:
             policy.TORCH_THREADS = saved
         return rows
-    ctx = mp.get_context("spawn")     # the caller may be a threaded server
-    pool = ProcessPoolExecutor(max_workers=min(workers, total) or 1, mp_context=ctx,
-                               initializer=_init_worker, initargs=(threads, nice))
-    try:
-        pending = {pool.submit(_episode, j) for j in jobs}
-        while pending:
-            done, pending = wait(pending, timeout=0.5, return_when=FIRST_COMPLETED)
-            for fut in done:
-                rows.append(fut.result())
-                if on_episode:
-                    on_episode(len(rows), total, rows[-1])
-            if stop is not None and stop():
-                for f in pending:
-                    f.cancel()
-                raise Cancelled("evaluation cancelled")
-    finally:
-        pool.shutdown(wait=True, cancel_futures=True)
-    return rows
+    return run_pool(_episode, jobs, workers, stop=stop, on_result=on_episode, initializer=_init_worker,
+                    initargs=(threads, nice))
 
 
 def _summarise(spec, target, baseline, splits, rows, n_tasks) -> dict:
