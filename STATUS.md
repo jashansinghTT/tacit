@@ -2,11 +2,11 @@
 
 ## v2 (in progress)
 
-Updated: 2026-11-30 19:21 UTC by the lead (tacit-v2-lead)
+Updated: 2026-11-30 19:25 UTC by the lead (tacit-v2-lead)
 
-**State: Phase 2 under way: app slices 1-5, the ui shell and robot M1 merged; eight models serve through tt; GR00T down (hangs at boot).** The plan is
+**State: Phase 3 under way: app slices 1-6, the ui shell and Box, robot M1 merged; eight models serve through tt; the tt launch tacit hardware steps are running; GR00T's bundle hangs on this box (yours to raise).** The plan is
 `.orchestration/v2/PLAN.md` (Tacit on tt-cli: `tt launch tacit`, `tt tacit …`, a simple Vesper UI, a
-realistic robot pipeline). Decisions with reasons: `.orchestration/v2/DECISIONS.md` (30). Interfaces:
+realistic robot pipeline). Decisions with reasons: `.orchestration/v2/DECISIONS.md` (31). Interfaces:
 `.orchestration/v2/CONTRACT.md`.
 
 ### What works end to end
@@ -97,8 +97,9 @@ realistic robot pipeline). Decisions with reasons: `.orchestration/v2/DECISIONS.
 
 ### In progress (on branches, not merged)
 - `cli`: tt-cli PRs A, B and C ready to push (lead re-ran the integration branch: 2149 passed, the 2 accepted
-  environment failures, the firmware test deselected; each branch has PR.md). H0 passed; from 19:00 UTC the GR00T placement test (DECISIONS 27: its manifest pins device 0,
-  tt-model #181) and H6, H10-H17 (`tt launch tacit` cold, warm, partial, refusals, stop).
+  environment failures, the firmware test deselected; each branch has PR.md). H0-H5 and H19 passed; H6 and
+  H10-H17 running now on Tacit `bde4172`. GR00T placement test done (DECISIONS 31). Firmware-test fix branch
+  ready (`jashan/update-test-fake-installer` 781b357, 2018 passed + 2 known env failures, PR.md).
 - `robot`: M2 in progress. First realistic numbers with noisy perception and physics variation (sort2): test-id
   98/100 (93.0-99.4), **held-out variation (test-ood) 60/100 (50.2-69.1)** against the scripted expert's 96/100,
   paired -36 points (p < 0.001): the policy does not yet generalise to unseen variation; a DAgger / wider
@@ -114,20 +115,24 @@ realistic robot pipeline). Decisions with reasons: `.orchestration/v2/DECISIONS.
 - tmux session `tacit-v2`: `super` (supervisor), workers `cli`, `app`, `robot`, `ui`, `qa` (5 of 5);
   `ui2`: its trigger (the ui shell) is merged and its worktree is ready; it starts when the first of the five
   worker slots frees (cap of 5).
-- Chips: 0, 2 and 3 lent to `cli` for its hardware window (running since 19:00 UTC); chip 1 (speech :21010-21012,
-  status :21013) with the lead. GR00T placement test (DECISIONS 27) in progress: vision serves on chip 3 and
-  answers (status :21004); GR00T on chip 0 hangs at the same step as on chip 3 (no log since 19:00:20, one
-  process at ~100% CPU), so the device path (tt-model #181) is very likely not the cause; 20-minute bound at
-  19:20, then vision returns to chip 0 and the H-steps run on the default layout. llm :21020 on chip 2. Everyone else calls the models read-only; no real-model runs until the lead's
-  all-clear.
+- Chips: 0, 2 and 3 lent to `cli` for its hardware window (H6, H10-H17: `tt launch tacit` cold, warm,
+  partial, refusals, stop); chip 1 (speech :21010-21012, status :21013) with the lead. Default layout restored:
+  vision on chip 0 (:21000-21003, status :21004), llm :21020 on chip 2, chip 3 free (GR00T down, DECISIONS 31).
+  Expect restarts until `cli` hands the chips back; no real-model runs by other cards until the lead's all-clear.
 - Disk: 113 GB free on `/` (floor 60 GB), down from 286 GB at 16:51 (bundle pulls, the vision build;
   the box is shared, other users' images and build cache are not ours to prune).
 
 ### Needs you
-- **Push one small tt-cli fix (prepared locally, not pushed).** `tests/cli/test_self_update_cmd.py::test_update_refreshes_a_stale_cache_once`
-  (also on tt-cli `main`) runs the real tt-installer with firmware update on; here it left a `tt-flash` blocked
-  in the driver for 45 minutes (nothing written; all chips still 19.17.1.0). The `cli` card prepares a branch that
-  makes the test use a fake installer; pushing it and opening the PR is yours (DECISIONS 20, 23).
+- **Push one small tt-cli fix (ready, not pushed).** Branch `jashan/update-test-fake-installer` (781b357, from
+  origin/main, PR.md in `~/tt-cli-wt/`): `tests/cli/test_self_update_cmd.py::test_update_refreshes_a_stale_cache_once`
+  no longer runs the real tt-installer and firmware update (here it left a `tt-flash` blocked in the driver
+  for 45 minutes; nothing was written, all chips still 19.17.1.0). 2018 tests pass plus the 2 known environment
+  failures (DECISIONS 20, 23).
+- **GR00T N1.7 does not boot on this box with its current bundle.** `changh95/GR00T-N1.7-3B-p150` revision b721b26
+  (image built 2026-11-13, after v1 ran GR00T here on 2026-10-27) hangs at the same step on chips 3 and 0 (three
+  boots, 20 minutes each, no syscalls). Not the chip, not tt-model #181. Tacit runs without it (it is optional);
+  only the GR00T baseline waits. Yours: raise it with the bundle's publisher, or point us at a known-good
+  revision. Evidence: `.orchestration/v2/evidence/cli/bringup.md` (DECISIONS 31).
 - **Report one bundle healthcheck upstream (minor).** `jashansinghTT/gpt-oss-20b-blackhole-fast`'s Docker
   healthcheck probes `127.0.0.1:8000`, so served on `--port 21020` Docker calls it unhealthy forever although
   it answers; tt and Tacit probe the real port, so nothing breaks.

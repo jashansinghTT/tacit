@@ -144,3 +144,22 @@ Leads for whoever picks it up (not tried; each needs chip time):
 - research/ttcli.md's fallback: serve GR00T on chip 0 (vision moves to chip 3), to rule out the chip or its host path
   (tt-model issue #181).
 - Ask the bundle's author (changh95) whether N1.7 p150 has been served on a p300c.
+
+### Placement test, DECISIONS 27 (19:00-19:23Z): GR00T hangs on chip 0 too
+
+Log: `hw/placement.txt`; 15-second samples in `hw/placement.tsv`.
+
+- 19:00:03Z: no tt-flash, installer or tt-smi alive. `tt model stop <vision manifest>`: clean, 4.3 s.
+- GR00T served on **chip 0** (`--device-id 0 --port 21030`), and vision on chip 3 right away.
+- **Vision on chip 3 was ready in 75 s.** **GR00T on chip 0 was NOT ready after 1200 s.** Its log stopped at the same
+  line (`convert Qwen3VlVisionModel: done`), with the same syscall-free spin (4375 voluntary context switches, all in
+  the first minute).
+- So the hang does not depend on the chip and is not tt-model #181: chips 0 and 3 sit on different boards, and chip
+  0 is the one the manifest's `TT_DEVICE_ID=0` names. Three boots on two chips (cold, warm, warm) hung at the same step.
+- Restored per DECISIONS 27: GR00T stopped (`killed — mesh reset ran`, 165 s, scoped to chip 0); vision stopped on
+  chip 3 (clean, 4.7 s) and served again on chip 0 (ready in 35 s). Speech and llm answered throughout. All chips
+  read fw 19.17.1.0. Layout: vision 0, speech 1, llm 2, chip 3 free. GR00T stays optional and down.
+
+What is left: the bundle itself (megakernel DiT build in `Gr00tTT.from_pretrained`) on this software stack
+(firmware 19.17.1, KMD 2.10.0) is the remaining suspect. That is for the bundle's author or a debug session; it goes to
+the user.

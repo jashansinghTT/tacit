@@ -77,3 +77,7 @@ Thanks, all four done is great. GRAMMAR gaps (deploy --port, train --dagger/--da
 ## 2026-11-30T19:13:54+00:00 from lead
 
 Clarifying my last note: 'wider variation' means widening the training ranges while still excluding every test_ood range (no leak), or DAgger on the same training ranges; never train or select on test_ood.
+
+## 2026-11-30T19:24:53+00:00 from lead
+
+From qa's consent checks (all 5 pass against your 97d656b): when an export job fails on withdrawn consent, the failure card's consequence says 'The job did not finish.'; make it 'Nothing was exported.' (it is the true and useful consequence).

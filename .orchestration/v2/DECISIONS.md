@@ -225,3 +225,13 @@ old entry (supersede it with a new one instead).
     is easy for a plant to explain and audit, and withdrawing consent then reliably stops anything about that
     person's work from leaving the box. This is what the `robot` card built (144c439); the `qa` card had
     scoped its check to raw human motion and now tests this rule.
+
+31. **Outcome of DECISIONS 27: GR00T's current bundle hangs on this box on any chip; the layout stays.**
+    Three boots on two chips (3, then 0) on different boards all stopped at the same step (right after
+    `convert Qwen3VlVisionModel: done`) and spun without syscalls for 20 minutes, so it is neither tt-model
+    #181 nor the chip. Vision served on chip 3 (ready in 75 s) and back on chip 0 (35 s), so the layout could
+    move but has no reason to: the default recipe stays (vision 0, speech 1, llm 2, GR00T 3), GR00T stays
+    optional (DECISIONS 22) and down, chip 3 is free, and the `app` card's layout branch is dropped. Why: the
+    evidence points at the bundle (revision b721b26, image built 2026-11-13, after v1 ran GR00T here); fixing a
+    third party's bundle is outside the team's scope. The user is told, with the evidence, and one pinned try of
+    a pre-2026-11-13 revision is made if the Hub has one. Evidence: `evidence/cli/bringup.md`.
