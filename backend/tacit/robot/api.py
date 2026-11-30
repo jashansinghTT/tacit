@@ -294,11 +294,6 @@ async def create_export(request: Request):
     if fmt in EXPORTS_LATER:
         return _unsupported(f"--format {fmt} is not available yet ({EXPORTS_LATER[fmt]})",
                             "export lerobot (v3.0), lerobot-v21, mcap or npz")
-    import importlib.util
-    need = {"onnx": "onnx", "mcap": "mcap_ros2"}.get(fmt)
-    if need and importlib.util.find_spec(need) is None:
-        return _unsupported(f"--format {fmt} needs the {need} package, which is not installed here",
-                            "install Tacit's robot extra, or export lerobot (v3.0), lerobot-v21 or npz")
     if body.get("include_video"):
         return _unsupported("simulation datasets have no video yet (cameras are off by default)",
                             "export without include_video")
@@ -312,6 +307,13 @@ async def create_export(request: Request):
         return _err(404 if source.startswith(kind + "_") else 400, "not_found" if source.startswith(kind + "_") else "bad_request",
                     f"no {what} {source}" if source.startswith(kind + "_") else f"--format {fmt} exports a {what} ({kind}_...)")
     skill_id, src_dir = hit
+    # Only a well-formed request for a real source gets here, so a missing package is the one thing wrong (501);
+    # a malformed request is 400 whatever is installed.
+    import importlib.util
+    need = {"onnx": "onnx", "mcap": "mcap_ros2"}.get(fmt)
+    if need and importlib.util.find_spec(need) is None:
+        return _unsupported(f"--format {fmt} needs the {need} package, which is not installed here",
+                            "install Tacit's robot extra, or export lerobot (v3.0), lerobot-v21 or npz")
     if (refused := _not_ready(skill_id)):
         return refused
     # Every dataset and policy derives from the expert's demonstration (its program): exporting it needs

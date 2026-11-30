@@ -234,6 +234,23 @@ def test_refusals_use_the_error_envelope(api, pipeline, method, path, body, stat
         assert e["detail"]["next_step"]
 
 
+def test_export_without_the_format_package(api, pipeline, monkeypatch):
+    """Without onnx/mcap_ros2 installed, a malformed export is still 400 and only a well-formed one is 501."""
+    import importlib.util
+
+    real = importlib.util.find_spec
+    monkeypatch.setattr(importlib.util, "find_spec",
+                        lambda name, *a, **k: None if name in ("onnx", "mcap_ros2") else real(name, *a, **k))
+    post = lambda body: api.post("/api/v2/robot/exports", json=body)   # noqa: E731
+    assert post({"source": pipeline["dataset_id"], "format": "onnx"}).status_code == 400     # onnx exports a run
+    assert post({"source": "tr_nothere", "format": "onnx"}).status_code == 404
+    for body in ({"source": pipeline["run_id"], "format": "onnx"}, {"source": pipeline["dataset_id"], "format": "mcap"}):
+        r = post(body)
+        assert r.status_code == 501, r.text
+        e = r.json()["error"]
+        assert e["code"] == "unsupported" and "not installed" in e["message"] and e["detail"]["next_step"]
+
+
 def test_queue_runs_cpu_jobs_one_at_a_time(api):
     sid = _skill()
     a = api.post(f"/api/v2/robot/{sid}/datasets", json={"episodes": 3, "workers": 1}).json()

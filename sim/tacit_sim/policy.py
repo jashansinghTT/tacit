@@ -239,8 +239,12 @@ class PolicyController:
 
     def act(self, env: SimEnv) -> tuple[np.ndarray, float, float]:
         """Return (tcp target, yaw goal, grip) for this step."""
-        chunk = self.predict(self.observer(env) if self.observer is not None else observe(env))
-        tcp, yaw = env.tcp_pos(), env.gripper_yaw()
+        obs = self.observer(env) if self.observer is not None else observe(env)
+        return self.act_from(obs, env.tcp_pos(), env.gripper_yaw())
+
+    def act_from(self, obs: np.ndarray, tcp: np.ndarray, yaw: float) -> tuple[np.ndarray, float, float]:
+        """`act` from an observation and the TCP and yaw it was taken at (a remote environment's state)."""
+        chunk = self.predict(obs)
         targets = np.concatenate([tcp + chunk[:, :3], (yaw + chunk[:, 3])[:, None]], axis=1)
         if self.ensemble <= 0:
             pos, ygoal, grip = targets[0, :3], targets[0, 3], chunk[0, 4]

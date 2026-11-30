@@ -283,6 +283,41 @@ def cmd_export(args) -> int:
     return EXIT_OK if res["validation"]["ok"] else EXIT_ERROR
 
 
+def cmd_sim_serve(args) -> int:
+    from .bridge.server import BridgeServer
+
+    srv = BridgeServer(_load_task(args.task), args.endpoint)
+    info = srv.env.info()
+    _say(args, f"Serving  {srv.endpoint} · task {info['task_hash']} · observation {info['observation']} · "
+               f"obs float32[{info['obs_dim']}], action float32[5] · Ctrl-C stops")
+    try:
+        srv.serve_forever()
+    except KeyboardInterrupt:
+        pass
+    finally:
+        srv.close()
+    _say(args, f"Stopped  {srv.requests} requests, {srv.errors} errors")
+    return EXIT_OK
+
+
+def cmd_sim_check(args) -> int:
+    from .bridge.client import BridgeTimeout, check
+
+    try:
+        r = check(args.endpoint, steps=args.steps, timeout_s=args.timeout)
+    except BridgeTimeout as e:
+        print(f"error: {e}", file=sys.stderr)
+        return EXIT_ERROR
+    _emit_json(args, r)
+    if not args.json:
+        _say(args, f"Bridge   {r['endpoint']} · protocol {r['protocol']} · task {r['task_hash']} · {r['observation']}")
+        _say(args, f"Shapes   obs {r['obs']} · state {r['state']} · action {r['action']}")
+        _say(args, f"Steps    {r['steps']} · round trip p50 {r['round_trip_ms']['p50']:.2f} ms, p99 "
+                   f"{r['round_trip_ms']['p99']:.2f} ms · {r['bytes_per_step']} bytes per step")
+        _say(args, "OK" if r["ok"] else "Problems: " + "; ".join(r["problems"]))
+    return EXIT_OK if r["ok"] else EXIT_ERROR
+
+
 def cmd_run(args) -> int:
     """Every stage of the pipeline on one program, timed: the M1 end-to-end check."""
     from .dataset import build
@@ -430,6 +465,20 @@ def parser() -> argparse.ArgumentParser:
     add(p, "--out", required=True)
     common(p)
     p.set_defaults(fn=cmd_export)
+
+    s = sub.add_parser("sim", help="the environment bridge (ZeroMQ) for a remote trainer or evaluator")
+    s = s.add_subparsers(dest="sub", required=True)
+    p = s.add_parser("serve", help="serve a task's episodes over ZeroMQ")
+    add(p, "task", help="task.json or example name")
+    add(p, "--endpoint", default="tcp://127.0.0.1:5555", help="bind address (tcp://*:5555 to accept other hosts)")
+    common(p)
+    p.set_defaults(fn=cmd_sim_serve)
+    p = s.add_parser("check", help="check a bridge server: shapes, finiteness, round trip")
+    add(p, "--endpoint", required=True)
+    add(p, "--steps", type=int, default=50)
+    add(p, "--timeout", type=float, default=5.0)
+    common(p)
+    p.set_defaults(fn=cmd_sim_check)
 
     p = sub.add_parser("run", help="task check, dataset, train and eval in one go")
     add(p, "program")

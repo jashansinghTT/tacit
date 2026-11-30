@@ -58,3 +58,23 @@ def test_exit_codes(tmp_path, capsys):
     assert code == 2
     code, _, _ = run(capsys, "frobnicate")
     assert code == 2
+
+
+def test_sim_check(capsys, sort2):
+    pytest.importorskip("zmq")
+    import threading
+
+    from tacit_sim import task
+    from tacit_sim.bridge.server import BridgeServer
+
+    srv = BridgeServer(task.v1_spec(sort2), "tcp://127.0.0.1:0")
+    th = threading.Thread(target=srv.serve_forever, kwargs={"poll_ms": 50}, daemon=True)
+    th.start()
+    try:
+        code, out, _ = run(capsys, "sim", "check", "--endpoint", srv.endpoint, "--steps", 5)
+        assert code == 0 and "obs float32[25]" in out and "OK" in out
+    finally:
+        srv.close()
+        th.join(timeout=5)
+    code, _, err = run(capsys, "sim", "check", "--endpoint", "tcp://127.0.0.1:9", "--timeout", 0.3)
+    assert code == 1 and "no reply" in err
