@@ -26,3 +26,45 @@ Running 66 tests using 2 workers
 [23/66] [smoke] › e2e/skills.spec.ts:10:1 › every skill tab renders
 [24/66] [smoke] › e2e/skills.spec.ts:33:1 › an expert can answer a pending question by typing
 [25/66] [smoke] › e2e/skills.spec.ts:52:1 › a supervisor audits a worker run against the skill
+[26/66] [smoke] › e2e/smoke.spec.ts:5:1 › the sidebar reaches every page and marks the current one
+[27/66] [smoke] › e2e/smoke.spec.ts:26:1 › the skip link is the first stop and lands on the page
+[28/66] [smoke] › e2e/smoke.spec.ts:35:1 › recent skills sit in the sidebar and open the skill
+[29/66] [smoke] › e2e/smoke.spec.ts:45:1 › the box menu counts the models and lists each group with its chip
+[30/66] [smoke] › e2e/smoke.spec.ts:56:1 › the footer shows the hardware and the box figures
+[31/66] [smoke] › e2e/smoke.spec.ts:70:1 › the theme switcher sets and remembers the theme
+[32/66] [smoke] › e2e/smoke.spec.ts:82:1 › the sidebar collapses to a rail and stays collapsed
+[33/66] [smoke] › e2e/smoke.spec.ts:97:1 › below 1024px the sidebar is a drawer
+[34/66] [smoke] › e2e/smoke.spec.ts:113:1 › old links redirect to their new homes
+[35/66] [smoke] › e2e/smoke.spec.ts:133:1 › unknown routes show the not-found page inside the shell
+[36/66] [smoke] › e2e/smoke.spec.ts:141:1 › on a phone the header keeps its title; the theme switcher moves into the drawer
+[37/66] [smoke] › e2e/smoke.spec.ts:157:1 › the footer names the v2 app (CONTRACT 1)
+[38/66] [smoke] › e2e/studio.spec.ts:6:1 › live capture with the fake camera reaches the coach and processing
+[39/66] [smoke] › e2e/robot.spec.ts:78:1 › train a policy: demos, then epochs with a live loss curve
+[40/66] [smoke] › e2e/studio.spec.ts:39:1 › the source picker offers webcam, sample and upload
+[41/66] [smoke] › e2e/studio.spec.ts:52:1 › processing follows a job the box re-ran after a restart
+[42/66] [smoke] › e2e/robot.spec.ts:91:1 › evaluate: the trial grid fills in and gives a success rate
+[43/66] [smoke] › e2e/studio.spec.ts:67:1 › hands-free answers a question before its voice arrives
+[44/66] [smoke] › e2e/robot.spec.ts:107:1 › run the trained policy on a seeded scene
+[45/66] [smoke] › e2e/studio.spec.ts:79:1 › sample clips carry their footage credit
+[46/66] [smoke] › e2e/studio.spec.ts:95:1 › a sample-based skill credits its footage where the video plays
+[47/66] [screenshots] › e2e/screenshots.spec.ts:35:5 › screenshot skills (light)
+[48/66] [screenshots] › e2e/screenshots.spec.ts:35:5 › screenshot new-skill (light)
+[49/66] [screenshots] › e2e/screenshots.spec.ts:35:5 › screenshot skill (light)
+[50/66] [screenshots] › e2e/screenshots.spec.ts:35:5 › screenshot lessons (light)
+[51/66] [screenshots] › e2e/screenshots.spec.ts:35:5 › screenshot lesson (light)
+[52/66] [screenshots] › e2e/screenshots.spec.ts:35:5 › screenshot runs (light)
+[53/66] [screenshots] › e2e/screenshots.spec.ts:35:5 › screenshot box (light)
+[54/66] [screenshots] › e2e/screenshots.spec.ts:35:5 › screenshot notfound (light)
+[55/66] [screenshots] › e2e/screenshots.spec.ts:35:5 › screenshot primitives (light)
+[56/66] [screenshots] › e2e/screenshots.spec.ts:35:5 › screenshot skills (dark)
+[57/66] [smoke] › e2e/robot.spec.ts:116:1 › run GR00T on chip 3: camera frames, instruction and per-call latency
+[58/66] [screenshots] › e2e/screenshots.spec.ts:35:5 › screenshot new-skill (dark)
+[59/66] [screenshots] › e2e/screenshots.spec.ts:35:5 › screenshot skill (dark)
+[60/66] [screenshots] › e2e/screenshots.spec.ts:35:5 › screenshot lessons (dark)
+[61/66] [screenshots] › e2e/screenshots.spec.ts:35:5 › screenshot lesson (dark)
+[62/66] [screenshots] › e2e/screenshots.spec.ts:35:5 › screenshot runs (dark)
+[63/66] [screenshots] › e2e/screenshots.spec.ts:35:5 › screenshot box (dark)
+[64/66] [screenshots] › e2e/screenshots.spec.ts:35:5 › screenshot notfound (dark)
+[65/66] [screenshots] › e2e/screenshots.spec.ts:35:5 › screenshot primitives (dark)
+[66/66] [screenshots] › e2e/screenshots.spec.ts:47:1 › screenshot a live capture
+  66 passed (3.8m)

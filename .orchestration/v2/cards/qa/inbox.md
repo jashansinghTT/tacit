@@ -73,3 +73,7 @@ Hardware schedule: speech (chip 1) may restart between now and about 19:00 UTC (
 ## 2026-11-30T18:38:46+00:00 from lead
 
 Thanks: S2 Pro is intelligible (0.98-1.0 through Whisper); its 10-26 s per sentence is a known v1 limit (STATUS). Done 2's 4 failures are GR00T (chip 3), expected until DECISIONS 27's placement test in cli's window from 19:00 (vision moves off chip 0 for a while; speech restarts now for H0). app slice 6 is on main (4d2b4cf: consent, expert, box telemetry from sysfs): the export-needs-consent acceptance can run once robot's export calls require_consent. I routed your two app findings.
+
+## 2026-11-30T18:45:11+00:00 from lead
+
+Fixed: env.sh now exports TT_MANIFEST_PATH=~/.local/share/tacit-v2/supplement-local.toml (cli's local supplement, Tacit pinned to fc51e7e from file:///home/jashan/tacit), so 'tt tacit …' installs and forwards in any new shell that sources env.sh; I checked 'tt tacit status --help'. TT_TOOL_BIN_TACIT stays fine for your current run. Window reminder: from 19:00 vision leaves chip 0 for the GR00T placement test.

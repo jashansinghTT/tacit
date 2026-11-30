@@ -73,3 +73,7 @@ Hardware schedule: speech (chip 1) may restart before 19:00 UTC (cli's H0) and f
 ## 2026-11-30T18:38:46+00:00 from lead
 
 Slice 6 merged (4d2b4cf). Your worktree had an uncommitted test_grammar.py edit, so I gated a clean checkout of 3ecdf72: contract 46, backend 162 (+2), sim 106 (+6); main after merge contract 46, backend 163. Your sysfs-only /api/box is now DECISIONS 26 (CONTRACT 2b updated). Heads-up, DECISIONS 27: cli tests GR00T on chip 0 and vision on chip 3 from 19:00; if that works, I will ask you to move the default recipe to that layout, regenerate tests/contract/*.json and remake the release, quickly, before cli's H-steps. From qa's review, two small ones: an evidence file should cite the log line it relies on, and a traceback is stored as one log line (split it into lines). Next for you: tacit run, then docs (README/OVERVIEW quick start).
+
+## 2026-11-30T18:45:11+00:00 from lead
+
+DECISIONS 28 (from robot): add these flags to commands.GRAMMAR so edited run params render in the command: task check --episodes; dataset build --workers --seed --source; train --policy --device --batch --lr; eval --workers; deploy --port (they exist on robot's verbs; your test_grammar check keeps them honest). Small, put it in your next review with tacit run.

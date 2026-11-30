@@ -138,6 +138,9 @@ Grammar of the main verbs (the backend's `commands.py` renders exactly these):
 `tt serve <bundle> --device-id N --port P [--profile p150] --detach`, `tt model ps`,
 `tt model logs <name> --follow`, `tt model stop <name>`, `tt device status`.
 
+- The grammar above names each verb's main options; a verb may take more (`tacit <verb> --help`). Every run
+  param a pipeline step exposes that has a flag is rendered by `tacit.commands` (DECISIONS 28), and
+  `tests/contract/test_grammar.py` checks each rendered flag exists on the real verb.
 - Pipeline verbs are HTTP clients of the running app (an explicitly set `TACIT_URL`, else
   `$TACIT_HOME/run/app.json`, else `http://127.0.0.1:8710`; DECISIONS 19). Progress goes to stderr; with `--json` stdout holds
   only the JSON result. Exit codes: 0 ok, 1 error, 2 usage, 7 unsupported (with the next step).

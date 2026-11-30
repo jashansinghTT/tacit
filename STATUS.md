@@ -2,11 +2,11 @@
 
 ## v2 (in progress)
 
-Updated: 2026-11-30 18:39 UTC by the lead (tacit-v2-lead)
+Updated: 2026-11-30 18:45 UTC by the lead (tacit-v2-lead)
 
 **State: Phase 2 under way: app slices 1-5, the ui shell and robot M1 merged; eight models serve through tt; GR00T down (hangs at boot).** The plan is
 `.orchestration/v2/PLAN.md` (Tacit on tt-cli: `tt launch tacit`, `tt tacit …`, a simple Vesper UI, a
-realistic robot pipeline). Decisions with reasons: `.orchestration/v2/DECISIONS.md` (27). Interfaces:
+realistic robot pipeline). Decisions with reasons: `.orchestration/v2/DECISIONS.md` (28). Interfaces:
 `.orchestration/v2/CONTRACT.md`.
 
 ### What works end to end
@@ -59,6 +59,12 @@ realistic robot pipeline). Decisions with reasons: `.orchestration/v2/DECISIONS.
   viewer, failure card). v1 pages sit in the shell as dark islands until each is rebuilt. Lead's gate run:
   typecheck, lint, unit 34, build, mock e2e 39 with axe light and dark. Evidence:
   `.orchestration/v2/evidence/ui/slice1/` (screenshots of every route and the primitives gallery).
+- **Hardware step H0 passed**: the speech group stopped cleanly through `tt model stop` (35.6 s) and came back
+  through `tt serve` with tt's cohost checklist (device, models loaded, compiled, traces, members serving,
+  endpoint) in 3 min 40 s warm (917 s cold); `tt model ps` shows it healthy from its status port.
+  Evidence: `.orchestration/v2/evidence/cli/hardware.md`.
+- **`tt tacit …` works on this box for every session**: `env.sh` points tt at the `cli` card's local supplement,
+  which installs Tacit `fc51e7e` from this checkout until it is pushed.
 - **Eight of the nine models serve through tt** (all but GR00T; cli step 1): `tt serve … --detach` on
   tt-cli branch C with the cohost-capable tt-model; vision (chip 0, local build, 626 s cold), speech
   (chip 1, 917 s), llm (chip 2, 724 s); every member answers and `tt model ps` shows them healthy (lead
@@ -77,8 +83,7 @@ realistic robot pipeline). Decisions with reasons: `.orchestration/v2/DECISIONS.
 
 ### In progress (on branches, not merged)
 - `cli`: tt-cli PRs A, B and C ready to push (lead re-ran the integration branch: 2149 passed, the 2 accepted
-  environment failures, the firmware test deselected; each branch has PR.md). Hardware window now: H0
-  (speech restart), then from 19:00 UTC the GR00T placement test (DECISIONS 27: its manifest pins device 0,
+  environment failures, the firmware test deselected; each branch has PR.md). H0 passed; from 19:00 UTC the GR00T placement test (DECISIONS 27: its manifest pins device 0,
   tt-model #181) and H6, H10-H17 (`tt launch tacit` cold, warm, partial, refusals, stop).
 - `robot`: M2 (noisy observations by default, physics variation and the held-out split, MCAP and ONNX in the
   export job, DAgger, SIM_CARD.md, a 30-minute soak).
@@ -91,9 +96,9 @@ realistic robot pipeline). Decisions with reasons: `.orchestration/v2/DECISIONS.
 - tmux session `tacit-v2`: `super` (supervisor), workers `cli`, `app`, `robot`, `ui`, `qa` (5 of 5);
   `ui2`: its trigger (the ui shell) is merged and its worktree is ready; it starts when the first of the five
   worker slots frees (cap of 5).
-- Chips: all four lent to `cli` for its hardware window (chips 1 and 3 now, chips 0 and 2 from 19:00 UTC);
-  vision :21000-21003 (status :21004) on 0, speech :21010-21012 (status :21013) on 1, llm :21020 on 2 serve until
-  then; chip 3 free (GR00T stopped). Expect restarts during the window. Everyone else calls the models read-only.
+- Chips: 0, 2 and 3 lent to `cli` for its hardware window (chips 0 and 2 from 19:00 UTC); chip 1 back with the
+  lead after H0. Vision :21000-21003 (status :21004) on 0, speech :21010-21012 (status :21013) on 1, llm :21020 on
+  2 serve now; chip 3 free. Expect restarts from 19:00. Everyone else calls the models read-only.
 - Disk: 113 GB free on `/` (floor 60 GB), down from 286 GB at 16:51 (bundle pulls, the vision build;
   the box is shared, other users' images and build cache are not ours to prune).
 

@@ -57,3 +57,7 @@ main (4d2b4cf) has app slice 6: tacit.people.require_consent(skill_id) raises th
 ## 2026-11-30T18:38:52+00:00 from lead
 
 Correction to my last note: the signature is tacit.people.require_consent(skill: dict) (pass the loaded skill, e.g. storage.load_skill(skill_id)), not a skill id. It raises the 409 consent_required.
+
+## 2026-11-30T18:45:11+00:00 from lead
+
+Your GRAMMAR proposal is accepted (DECISIONS 28); app adds the flags. Once it lands, drop your fuller fallback render so every robot job's command comes from commands.render via the preview path (one renderer). Thanks for the client and --baseline changes.

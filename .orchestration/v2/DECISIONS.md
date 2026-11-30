@@ -201,3 +201,10 @@ old entry (supersede it with a new one instead).
     changes `default.toml`, regenerates the contract files and remakes the release) and the H-steps run on it;
     if GR00T hangs on chip 0 too, vision goes back to chip 0 and GR00T stays optional and down, reported to the
     user. The outcome is added here. Raised by the planning session.
+
+28. **Every pipeline run param that has a CLI flag is rendered in the step's command.** Added to
+    `commands.GRAMMAR` (app's file), as the `robot` card proposed: `task check --episodes`; `dataset build
+    --workers --seed --source`; `train --policy --device --batch --lr`; `eval --workers`; `deploy --port`. All
+    exist on the robot verbs already. Why: an edited value that the command does not show breaks "the command
+    shown is the command run" (DECISIONS 10); today such a value lands in `unrendered` and the job falls back
+    to another render. CONTRACT 4 notes that verbs take more than the main options it lists.
