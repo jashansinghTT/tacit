@@ -228,12 +228,15 @@ def register(app: typer.Typer) -> None:
         after: int = typer.Option(0, "--after", help="Only lines after this line number."),
         json_out: bool = typer.Option(False, "--json", help="Print the lines as JSON on stdout."),
     ) -> None:
-        """A job's log (its stages, progress and what the models said)."""
-        ui = Ui()
+        """A job's log (its stages, progress and what the models said), on stdout: `tacit logs <job> > job.log` keeps it."""
+        from rich.console import Console
+
+        from .ui import THEME
+        ui, out = Ui(), Ui(Console(theme=THEME, highlight=False, soft_wrap=True))   # the log is the result: stdout
 
         def go():
             if follow_ and not json_out:
-                snap = follow(job, ui)
+                snap = follow(job, out)
                 ui.say(f"Job {job} {snap['status']}.", "success")
                 return
             page = call("GET", f"/api/jobs/{job}/log", params={"after": after, "limit": 5000})
@@ -241,7 +244,7 @@ def register(app: typer.Typer) -> None:
                 emit_json(page)
                 return
             for line in page["lines"]:
-                client.print_line(ui, line)
+                client.print_line(out, line)
         run_verb(go, json_out)
 
     @app.command("cancel", rich_help_panel=PANEL_JOBS)
