@@ -1,6 +1,6 @@
 # Status: cli
 State: running
-Updated: 2026-11-30T18:45:17+00:00
+Updated: 2026-11-30T18:51:40+00:00
 
 ## Works
 - Slice 1 is ready for review: see handoff.md.
@@ -16,7 +16,7 @@ Updated: 2026-11-30T18:45:17+00:00
   1. **H0 passed** (18:39-18:44Z, hardware.md): clean stop in 36 s; the watched serve showed the cohost checklist and the per-member ready card; warm boot 3 m 40 s; `tt model ps` healthy and correctly named. Speech serving; chip 1 returned to the lead.
   2. GR00T placement test (DECISIONS 27) armed for 19:00Z (`scripts/placement-test.sh`, background): stop vision on chip 0, GR00T on chip 0 (20-minute bound), vision on chip 3 right away (keeps vision's downtime short; the chips don't interact). Log: hw/placement.txt and placement.tsv. Report to the lead before the H-steps.
   3. H6 and H10-H17 with Tacit fc51e7e on the resulting layout. Leave everything serving, give the chips back, tell the lead.
-- **Installer test fix**: `jashan/update-test-fake-installer` fea0163 (from origin/main e67cf29, `~/tt-cli-wt/update-test`). The test gets `installer_bin`; in fake mode `TT_TOOL_BIN_TT_INSTALLER` defaults to a missing binary (like `TT_UV_BIN`); 2 regression tests. Related suites: 108 passed. Full suite running. PR.md written. The fixed test itself is not run on this box (DECISIONS 20; a run was also refused by the session's safety check).
+- **Installer test fix** done: `jashan/update-test-fake-installer` 781b357 (from origin/main e67cf29, `~/tt-cli-wt/update-test`). The test gets `installer_bin`; in fake mode `TT_TOOL_BIN_TT_INSTALLER` defaults to a missing binary (like `TT_UV_BIN`); the installer-backend unit tests opt out explicitly; 2 regression tests. Full suite: 2018 passed, 2 env, 11 skipped, 1 deselected. PR.md written. The fixed test itself is not run on this box (DECISIONS 20).
 - Skipped on purpose: the "v1-era GR00T revision" idea (lead 18:32Z). The 18:38Z order replaced it with the chip-0 placement test, which tests the same #181 suspicion directly.
 - Done since review: A b00ddac and B 57d61c3 take Tacit's regenerated contract fixtures (optional, degraded, status_degraded); tacit tests 22/22 and 17/17. Integration b153d84: 2149 passed, 2 env, 11 skipped, 1 deselected; installed as `tt`. The local supplement pins Tacit fc51e7e.
 

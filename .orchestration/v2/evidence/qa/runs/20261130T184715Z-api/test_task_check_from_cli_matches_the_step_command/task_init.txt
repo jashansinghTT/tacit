@@ -1,0 +1,122 @@
+$ /home/jashan/.local/share/tacit-v2/bin/tt tacit task init sk_ed8808bc --json
+exit 0
+--- stdout
+{
+  "version": 1,
+  "skill_id": "sk_ed8808bc",
+  "program": [
+    {
+      "op": "pick",
+      "object": "part"
+    },
+    {
+      "op": "place",
+      "target": "cup"
+    },
+    {
+      "op": "pick",
+      "object": "cup"
+    },
+    {
+      "op": "place",
+      "target": "bottle"
+    },
+    {
+      "op": "pick",
+      "object": "cup"
+    },
+    {
+      "op": "place",
+      "target": "cup"
+    },
+    {
+      "op": "pick",
+      "object": "cup"
+    },
+    {
+      "op": "place",
+      "target": "cup"
+    }
+  ],
+  "scene": {
+    "robot": "franka_panda",
+    "objects": [
+      {
+        "name": "part",
+        "shape": "box",
+        "size": [
+          0.02,
+          0.02,
+          0.02
+        ],
+        "mass": 0.06,
+        "friction": 1.2
+      },
+      {
+        "name": "cup",
+        "shape": "cylinder",
+        "size": [
+          0.02,
+          0.032
+        ],
+        "mass": 0.05,
+        "friction": 1.2
+      }
+    ],
+    "bins": [
+      {
+        "name": "cup",
+        "pos": [
+          0.64,
+          0.17
+        ]
+      },
+      {
+        "name": "bottle",
+        "pos": [
+          0.64,
+          -0.17
+        ]
+      }
+    ],
+    "spawn": {
+      "x": [
+        0.32,
+        0.5
+      ],
+      "y": [
+        -0.24,
+        0.24
+      ]
+    }
+  },
+  "randomisation": {
+    "train": {
+      "arm_noise_rad": 0.05
+    },
+    "ood": null
+  },
+  "observation": {
+    "mode": "privileged"
+  },
+  "splits": {
+    "train": 1000000,
+    "val": [
+      2000000,
+      50
+    ],
+    "test_id": [
+      3000000,
+      100
+    ],
+    "test_ood": [
+      4000000,
+      100
+    ]
+  },
+  "horizon_s_per_task": 15.0,
+  "control_hz": 30
+}
+
+--- stderr
+

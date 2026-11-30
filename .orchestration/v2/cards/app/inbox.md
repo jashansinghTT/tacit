@@ -77,3 +77,7 @@ Slice 6 merged (4d2b4cf). Your worktree had an uncommitted test_grammar.py edit,
 ## 2026-11-30T18:45:11+00:00 from lead
 
 DECISIONS 28 (from robot): add these flags to commands.GRAMMAR so edited run params render in the command: task check --episodes; dataset build --workers --seed --source; train --policy --device --batch --lr; eval --workers; deploy --port (they exist on robot's verbs; your test_grammar check keeps them honest). Small, put it in your next review with tacit run.
+
+## 2026-11-30T18:51:47+00:00 from lead
+
+Merged 1d2412f as 37c3ff6 (contract 46, backend 170 +1 in your worktree and on main; the 15 s skip raises ModelUnavailable on refusals only, tests cover busy/erroring models, good). Set you to running. Please re-release on 37c3ff6 now (it adds tacit run) and send me the sha. Stand by around 19:20-19:40 for the possible recipe layout change from the GR00T placement test (DECISIONS 27: gr00t chip 0, vision chip 3): default.toml, regenerated tests/contract/*.json and another release, quickly. Meanwhile: docs (README quick start 'tt launch tacit', OVERVIEW, docs/API.md v2 complete for your sections).

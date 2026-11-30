@@ -1,0 +1,26 @@
+{
+  "key": "task",
+  "title": "Check the task",
+  "description": "Turn the skill's robot program into a simulated task and check that the scripted expert can do it.",
+  "command": "tt tacit task check sk_ed8808bc",
+  "argv": [
+    "tt",
+    "tacit",
+    "task",
+    "check",
+    "sk_ed8808bc"
+  ],
+  "runs_on": "cpu",
+  "status": "idle",
+  "job_id": null,
+  "summary": "",
+  "run": {
+    "method": "POST",
+    "path": "/api/v2/robot/sk_ed8808bc/task/check",
+    "params": {
+      "episodes": 20
+    }
+  },
+  "logs_command": null,
+  "cancel_command": null
+}

@@ -1,14 +1,14 @@
 
 Running 66 tests using 2 workers
 
-[1/66] [smoke] › e2e/primitives.spec.ts:12:1 › each step state shows its status, action and body
-[2/66] [smoke] › e2e/box.spec.ts:6:1 › the box shows its cards, chips, models and serve steps
+[1/66] [smoke] › e2e/box.spec.ts:6:1 › the box shows its cards, chips, models and serve steps
+[2/66] [smoke] › e2e/primitives.spec.ts:12:1 › each step state shows its status, action and body
 [3/66] [smoke] › e2e/box.spec.ts:29:1 › a model row tells how to follow its log
 [4/66] [smoke] › e2e/primitives.spec.ts:39:1 › a running step shows its checklist, a real counter and the live tail
-[5/66] [smoke] › e2e/box.spec.ts:39:1 › a required group that is down is called out everywhere
-[6/66] [smoke] › e2e/primitives.spec.ts:49:1 › the failure card diagnoses, and the log opens at the first error
-[7/66] [smoke] › e2e/box.spec.ts:51:1 › an optional group that is off is a note, not an alarm
-[8/66] [smoke] › e2e/primitives.spec.ts:64:1 › editing a param previews the command; Run queues and locks the params
+[5/66] [smoke] › e2e/primitives.spec.ts:49:1 › the failure card diagnoses, and the log opens at the first error
+[6/66] [smoke] › e2e/box.spec.ts:39:1 › a required group that is down is called out everywhere
+[7/66] [smoke] › e2e/primitives.spec.ts:64:1 › editing a param previews the command; Run queues and locks the params
+[8/66] [smoke] › e2e/box.spec.ts:51:1 › an optional group that is off is a note, not an alarm
 [9/66] [smoke] › e2e/box.spec.ts:61:1 › an optional group that is booting reads as degraded, not as an error (DECISIONS 22)
 [10/66] [smoke] › e2e/box.spec.ts:84:3 › the box page has no axe violations (light)
 [11/66] [smoke] › e2e/primitives.spec.ts:86:1 › the step title toggles the body
@@ -57,8 +57,8 @@ Running 66 tests using 2 workers
 [54/66] [screenshots] › e2e/screenshots.spec.ts:35:5 › screenshot notfound (light)
 [55/66] [screenshots] › e2e/screenshots.spec.ts:35:5 › screenshot primitives (light)
 [56/66] [screenshots] › e2e/screenshots.spec.ts:35:5 › screenshot skills (dark)
-[57/66] [smoke] › e2e/robot.spec.ts:116:1 › run GR00T on chip 3: camera frames, instruction and per-call latency
-[58/66] [screenshots] › e2e/screenshots.spec.ts:35:5 › screenshot new-skill (dark)
+[57/66] [screenshots] › e2e/screenshots.spec.ts:35:5 › screenshot new-skill (dark)
+[58/66] [smoke] › e2e/robot.spec.ts:116:1 › run GR00T on chip 3: camera frames, instruction and per-call latency
 [59/66] [screenshots] › e2e/screenshots.spec.ts:35:5 › screenshot skill (dark)
 [60/66] [screenshots] › e2e/screenshots.spec.ts:35:5 › screenshot lessons (dark)
 [61/66] [screenshots] › e2e/screenshots.spec.ts:35:5 › screenshot lesson (dark)
@@ -67,4 +67,3 @@ Running 66 tests using 2 workers
 [64/66] [screenshots] › e2e/screenshots.spec.ts:35:5 › screenshot notfound (dark)
 [65/66] [screenshots] › e2e/screenshots.spec.ts:35:5 › screenshot primitives (dark)
 [66/66] [screenshots] › e2e/screenshots.spec.ts:47:1 › screenshot a live capture
-  66 passed (3.8m)

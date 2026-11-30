@@ -1,8 +1,11 @@
 # Status: qa
 State: running
-Updated: 2026-11-30T18:33:13+00:00
+Updated: 2026-11-30T18:51:13+00:00
 
 ## Works
+- 18:52Z real-model run through `tt tacit` (RESULTS.md): Done 3 ingest passes on shape (content weak:
+  reviews/content-done3.md); Done 4 M1 quick passes task/dataset/train/eval (Wilson + paired)/LeRobot export;
+  deploy fails (no onnx); OOD, MCAP, consent, --expert not landed; GR00T eval exit 7 (M3).
 - v2/qa @ a5e9d52 (main b8bd3d4 merged: app slices 1-3, TACIT_FAULT, ui slice 1). Results log:
   evidence/qa/RESULTS.md; rubric: evidence/qa/design-rubric.md; reviews: evidence/qa/reviews/.
 - Regression on main b8bd3d4: backend 104/1s, sim 37/2s, web static green, mock e2e 39, web unit 34.
@@ -26,6 +29,12 @@ Updated: 2026-11-30T18:33:13+00:00
 None.
 
 ## For the lead
+- Findings from the real run (details in RESULTS.md 18:52Z and reviews/content-done3.md):
+  app: (1) `skill ingest` lacks --expert/--consent (CONTRACT 4); (2) `logs` prints the log on stderr, so
+  `tacit logs <job> > f` saves nothing; (3) a failed stage prints the job's Python traceback before its
+  card (deploy); (4) Done 3 content: repeated identical whys, the title does not steer the writer,
+  detector vocabulary (flowers = "item", jars = "cup"). robot: deploy cannot run from the installed
+  distribution: no onnx in the root `robot` extra (policy server exits 1); add it or exit 7 until M2.
 - Small app findings (fault run): the failure card's evidence cites a code location, not its log
   line (§10.9 "one line of evidence with its log line"); the error log entry is a whole multi-line
   traceback stored as one log "line".

@@ -82,3 +82,26 @@ Read-only look at the stack (17:29Z, `tt model ps --json`): llm healthy; vision,
 | S2 Pro → Whisper round trip (lead's request) | 6 distinct S2 Pro calls, all intelligible: Whisper similarity 0.98-1.0, −12 to −23 dBFS, 3.2-3.7 words/s. Synthesis takes 9.7-25.9 s per sentence (2-6x real time), flagged slow. No sign of the "parked trace may be corrupted" warning affecting audio. |
 
 App findings (small): the failure card's evidence cites a code location (`jobs.py:175`), not the log line (§10.9); the error log entry holds a whole multi-line traceback as one "line".
+
+## 2026-11-30T18:52Z · real models, main 2f14349 (robot M1) · v2/qa@6affc8c · through `tt tacit` (TT_TOOL_BIN_TACIT=local tacit)
+
+QA app :18714 (no fault) calling the live models read-only; runs `runs/20261130T183552Z-api`, `runs/20261130T184715Z-api`.
+
+| Done | Check | Result |
+|---|---|---|
+| 3 | `tt tacit skill ingest sort.mp4 --title … --json` on the real models | **pass** (shape): ready, 6 steps with whys, SOP, VGGT verified 0.92, HaMeR/Gaze-LLE/RF-DETR/VGGT chip 0, S2 Pro chip 1, gpt-oss chip 2, MediaPipe CPU; "Next:" on stderr, JSON-only stdout |
+| 3 | `--expert`, `--consent` | **not landed** (`No such option: --expert`; CONTRACT 4) |
+| 3 | narration of the skill: Whisper round trip | **pass** |
+| 3 | content on the real samples (vase, jars) | **weak**: `reviews/content-done3.md` (repeated identical whys, title ignored, detector vocabulary); the acceptance check now requires distinct steps and whys |
+| 4 | task check: step argv run by the CLI == job.cli == panel command; UI path records the same command | **pass** |
+| 4 | dataset quick: 200 episodes, 140 kept, generator 70% [63.3, 75.9], LeRobot v3 validated, 66.7 MB, 1.3 robot-h | **pass** (28 s) |
+| 4 | train quick (bc-mlp, 1 seed): best sim-val 20/20 [83.9, 100] | **pass** (86 s) |
+| 4 | eval test-id 20 eps vs scripted: 20/20 [83.9, 100], scripted 20/20, paired diff 0 [−16, 16], McNemar p 1.0 | **pass**: intervals recomputed (Wilson) and match |
+| 4 | eval test-ood | **not landed** (M2: "no held-out variation yet") |
+| 4 | GR00T baseline | **honest**: exit 7 "lands with M3" with the next step |
+| 4 | export LeRobot v3: validated, 5/5 files match the download by sha256 | **pass** |
+| 4 | export MCAP | **not landed** (exit 7, M2) |
+| 4 | deploy (parity, soak) | **fail**: the policy server exits 1, `Module onnx is not installed!` (root `robot` extra has no onnx); the CLI also prints the job's Python traceback before its failure card |
+| 5 | live log: WS typed lines == stored log; `logs --follow` prints every line in order | **pass**, flagged: the log goes to stderr (stdout empty) |
+| 5 | cancel from the CLI: cancelling → cancelled, log kept | **pass** |
+| 2 | (same run) | 3 fail as before: GR00T (chip 3) not answering. S2 Pro returned 503 once at 18:40 during cli's speech window. |

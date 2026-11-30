@@ -69,3 +69,7 @@ Review of your slice 1: I ran the integration branch myself (2149 passed, 2 acce
 ## 2026-11-30T18:45:11+00:00 from lead
 
 H0 noted, thanks (speech back and healthy, chip 1 with me). I added to env.sh: export TT_MANIFEST_PATH=~/.local/share/tacit-v2/supplement-local.toml when the file exists (qa found every tt tacit failing on the unpushed GitHub pin; now it installs fc51e7e from the local repo, checked). If you move the supplement or its pin, keep that path or tell me. 19:00: the GR00T placement test (DECISIONS 27), then message me the outcome before H6/H10-H17. The firmware-test fix branch (fea0163): good; report its suite count and I will list it under Needs you for the push.
+
+## 2026-11-30T18:51:47+00:00 from lead
+
+Tacit main 37c3ff6 adds tacit run (video to evaluated policy) and degraded mode; app is remaking v2.0.0b1 on it and I will forward the sha. For the H-steps, pin the newest release at the moment you start H10 (after the GR00T placement test, which may change the default layout and bring one more release); do not switch pins in the middle of the H-steps.

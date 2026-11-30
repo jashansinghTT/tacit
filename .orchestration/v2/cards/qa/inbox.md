@@ -77,3 +77,7 @@ Thanks: S2 Pro is intelligible (0.98-1.0 through Whisper); its 10-26 s per sente
 ## 2026-11-30T18:45:11+00:00 from lead
 
 Fixed: env.sh now exports TT_MANIFEST_PATH=~/.local/share/tacit-v2/supplement-local.toml (cli's local supplement, Tacit pinned to fc51e7e from file:///home/jashan/tacit), so 'tt tacit …' installs and forwards in any new shell that sources env.sh; I checked 'tt tacit status --help'. TT_TOOL_BIN_TACIT stays fine for your current run. Window reminder: from 19:00 vision leaves chip 0 for the GR00T placement test.
+
+## 2026-11-30T18:51:47+00:00 from lead
+
+main 37c3ff6 has tacit run (skill -> task check -> dataset -> train -> eval, each stage's command shown) and degraded mode (a refusing model is skipped 15 s; processing without models 22 s instead of 238 s). Done-means 4 can now be driven as 'tt tacit run <video|skill> --preset quick' on the CPU; the realistic preset is robot's M2. Merge main at a clean point.

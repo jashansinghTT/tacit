@@ -1,0 +1,96 @@
+$ /home/jashan/.local/share/tacit-v2/bin/tt tacit eval tr_46d4551f --skill sk_ed8808bc --split test-id --episodes 20 --baseline scripted --json
+exit 0
+--- stdout
+{
+  "id": "ev_8d7e0b2c",
+  "skill_id": "sk_ed8808bc",
+  "status": "done",
+  "created_at": "2026-11-30T18:49:32.968Z",
+  "target": "tr_46d4551f",
+  "baseline": "scripted",
+  "splits_requested": [
+    "test_id"
+  ],
+  "episodes": 20,
+  "updated_at": "2026-11-30T18:49:44.183Z",
+  "job_id": "job_85e77627",
+  "started_at": "2026-11-30T18:49:32.978Z",
+  "task_hash": "c0e8d5eb2717",
+  "splits": [
+    {
+      "name": "test_id",
+      "k": 20,
+      "n": 20,
+      "rate": 1.0,
+      "ci": [
+        0.838875,
+        1.0
+      ],
+      "baseline": {
+        "k": 20,
+        "n": 20,
+        "rate": 1.0,
+        "ci": [
+          0.838875,
+          1.0
+        ]
+      },
+      "paired": {
+        "diff": 0.0,
+        "ci": [
+          -0.161125,
+          0.161125
+        ],
+        "mcnemar_p": 1.0,
+        "table": {
+          "a": 20,
+          "b": 0,
+          "c": 0,
+          "d": 0
+        }
+      },
+      "failures": {},
+      "top_reasons": [],
+      "failed_seeds": [],
+      "time_to_success_s": [
+        25.4,
+        25.47,
+        25.9,
+        26.6,
+        26.67,
+        26.77,
+        26.77,
+        26.8,
+        27.03,
+        27.43,
+        28.73,
+        32.27,
+        34.23,
+        34.43,
+        35.27,
+        36.43,
+        37.1,
+        40.27,
+        41.47,
+        42.77
+      ],
+      "tasks_completed": 1.0
+    }
+  ],
+  "seconds": 11.19,
+  "workers": 6,
+  "episodes_url": "/api/v2/robot/artifacts/ev_8d7e0b2c/download?file=episodes.csv",
+  "failure_media": [],
+  "finished_at": "2026-11-30T18:49:44.183Z"
+}
+
+--- stderr
+▸ Evaluate in simulation (MuJoCo@cpu, Tacit-BC@cpu): test_id: 20 episodes each, paired with scripted
+  1/40 episodes
+  13/40 episodes
+  23/40 episodes
+  36/40 episodes
+  40/40 episodes
+✓ Evaluate in simulation 11.2s: test_id 20/20 = 100% (95% CI 83.9-100.0)
+Done
+

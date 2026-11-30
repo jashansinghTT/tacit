@@ -2,7 +2,7 @@
 
 ## v2 (in progress)
 
-Updated: 2026-11-30 18:45 UTC by the lead (tacit-v2-lead)
+Updated: 2026-11-30 18:51 UTC by the lead (tacit-v2-lead)
 
 **State: Phase 2 under way: app slices 1-5, the ui shell and robot M1 merged; eight models serve through tt; GR00T down (hangs at boot).** The plan is
 `.orchestration/v2/PLAN.md` (Tacit on tt-cli: `tt launch tacit`, `tt tacit …`, a simple Vesper UI, a
@@ -38,6 +38,10 @@ realistic robot pipeline). Decisions with reasons: `.orchestration/v2/DECISIONS.
   show|process|verify`, `jobs`, `logs --follow`, `cancel`, `audit`, `lesson`, `open`. On the real models
   `tacit skill ingest` of a 38 s clip gave a ready skill in 2 min 43 s, followed live. Evidence:
   `.orchestration/v2/evidence/app/slice4-setup.md`, `slice5-verbs.md`.
+- **One command from a video to an evaluated policy** (37c3ff6): `tacit run` (forwarded as `tt tacit run`) chains skill,
+  task check, dataset, train and eval as jobs, showing each stage's command; a quick run on the CPU reached
+  test-id 50/50 (Wilson 92.9-100). **Degraded mode is fast**: a model that refuses a connection is skipped for
+  15 s instead of retried every frame, so processing a 38 s clip with no models takes 22 s instead of 238 s.
 - **People, consent and the box** (app slice 6, 4d2b4cf): skills name their expert and lessons their trainee; the
   expert's consent (motion data, video, by, at) is stored and export can refuse without it (409); `/api/box`
   shows host load, per-chip temperature and clock from sysfs (never `tt device status`, DECISIONS 26) and who
@@ -75,7 +79,7 @@ realistic robot pipeline). Decisions with reasons: `.orchestration/v2/DECISIONS.
   narration on chip 1), clean job log, the skill's pipeline step shows `tt tacit skill process …`.
   Evidence: `.orchestration/v2/evidence/app/real-stack-check.md`. Content quality still to be judged by
   `qa` on the real samples.
-- Tests on `main`: contract 46, backend 163 passed, sim 106 passed (6 skipped: optional extras and GR00T
+- Tests on `main`: contract 46, backend 170 passed, sim 106 passed (6 skipped: optional extras and GR00T
   live; 120 in the robot worktree with them); web typecheck, lint, unit 34,
   build clean.
   Independent regression by `qa` on 32dd9a1: backend, sim, web typecheck/lint/build, mock e2e 27 and the
