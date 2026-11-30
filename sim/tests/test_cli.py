@@ -21,10 +21,13 @@ def test_task_init_and_check(tmp_path, capsys):
 
 
 @pytest.mark.slow
-def test_dataset_train_eval_export_chain(tmp_path, capsys):
-    run(capsys, "task", "init", "sort2", "--out", tmp_path / "task.json")
+def test_dataset_train_eval_export_chain(tmp_path, capsys, sort2):
+    from tacit_sim import task
+
+    # DECISIONS 36: privileged and nominal, and 8 demonstrations (DART keeps about 5) so training's 2 never hang on luck.
+    task.save(task.v1_spec(sort2), tmp_path / "task.json")
     code, out, _ = run(capsys, "dataset", "build", tmp_path / "task.json", "--out", tmp_path / "ds",
-                       "--episodes", 4, "--workers", 2, "--json")
+                       "--episodes", 8, "--workers", 2, "--json")
     assert code == 0 and json.loads(out)["lerobot_validated"]
     code, out, _ = run(capsys, "dataset", "inspect", tmp_path / "ds", "--validate")
     assert code == 0 and "valid" in out
@@ -41,12 +44,16 @@ def test_dataset_train_eval_export_chain(tmp_path, capsys):
 
 def test_exit_codes(tmp_path, capsys):
     run(capsys, "task", "init", "sort2", "--out", tmp_path / "task.json")
-    code, _, err = run(capsys, "export", tmp_path, "--format", "mcap", "--out", tmp_path / "x")
+    code, _, err = run(capsys, "export", tmp_path, "--format", "gr00t", "--out", tmp_path / "x")
     assert code == 7 and "Next:" in err
     code, _, err = run(capsys, "train", tmp_path, "--out", tmp_path / "r", "--device", "tt:0")
     assert code == 7 and "Next:" in err
-    code, _, err = run(capsys, "eval", "scripted", "--task", tmp_path / "task.json", "--split", "test-ood")
-    assert code == 1 and "held-out" in err
+    import json as _json
+
+    from tacit_sim import task as _task
+    v1 = _task.save(_task.v1_spec(_json.loads((tmp_path / "task.json").read_text())["program"]), tmp_path / "v1.json")
+    code, _, err = run(capsys, "eval", "scripted", "--task", v1, "--split", "test-ood")
+    assert code == 1 and "held-out" in err          # a spec without held-out variation has no test_ood
     code, _, err = run(capsys, "task", "init", "no-such-program", "--out", tmp_path / "t.json")
     assert code == 2
     code, _, _ = run(capsys, "frobnicate")

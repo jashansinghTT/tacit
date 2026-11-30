@@ -87,8 +87,31 @@ def test_summary(sort2):
 
 def test_check_reports_expert_success_per_split(sort2):
     res = task.check(task.default_spec(sort2), episodes=3, workers=2)
-    assert set(res["splits"]) == {"train", "val", "test_id"}      # no held-out variation yet
+    assert set(res["splits"]) == {"train", "val", "test_id", "test_ood"}
+    # A v1 spec (privileged, nominal scene) has no held-out split to check.
+    assert set(task.check(task.v1_spec(sort2), episodes=1, workers=1)["splits"]) == {"train", "val", "test_id"}
     for r in res["splits"].values():
         assert r["n"] == 3 and 0 <= r["ci"][0] <= r["rate"] <= r["ci"][1] <= 1
     assert res["ok"] and res["reason"] is None
     assert res["splits"]["train"]["k"] == 3
+
+
+def test_m2_defaults_and_their_validation(sort2):
+    spec = task.default_spec(sort2)
+    assert spec["observation"]["mode"] == "noisy_state" and spec["observation"]["latency_steps"] == 2
+    assert spec["randomisation"]["ood"]["spawn_margin"] == 0.25
+    for change, message in [
+        (lambda s: s["randomisation"]["train"].update(size_scale=[0.2, 1.0]), "size_scale"),
+        (lambda s: s["randomisation"]["ood"].update(size_scale=[[0.7, 0.85], [1.2, 9.0]]), r"size_scale\[1\]"),
+        (lambda s: s["randomisation"]["train"].update(bin_jitter_m=0.5), "bin_jitter_m"),
+        (lambda s: s["randomisation"]["train"].update(gravity=2), "not a known variation"),
+        (lambda s: s["observation"].update(dropout=0.9), "observation.dropout"),
+        (lambda s: s["observation"].update(blur=1), "not a known setting"),
+    ]:
+        bad = task.default_spec(sort2)
+        change(bad)
+        with pytest.raises(TaskError, match=message):
+            task.validate(bad)
+    v1 = task.v1_spec(sort2)
+    assert v1["observation"] == {"mode": "privileged"} and v1["randomisation"]["ood"] is None
+    assert task.validate(v1) == v1

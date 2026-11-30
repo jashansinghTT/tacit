@@ -26,7 +26,7 @@ def test_failure_taxonomy_covers_runner_reasons(reason, cat):
 
 
 def test_parallel_equals_serial(sort2):
-    spec = task.default_spec(sort2)
+    spec = task.v1_spec(sort2)  # DECISIONS 36: privileged, nominal, no DART: a few episodes never depend on luck
     serial = evaluate(spec, "scripted", splits=["val", "test_id"], episodes=3, workers=1)
     parallel = evaluate(spec, "scripted", splits=["val", "test_id"], episodes=3, workers=3)
     assert serial["episodes"] == parallel["episodes"]
@@ -61,7 +61,13 @@ def test_policy_against_scripted_baseline_is_paired(tmp_path, sort2, tiny_policy
 
 def test_held_out_split_needs_its_variation(sort2):
     with pytest.raises(TaskError, match="held-out"):
-        evaluate(task.default_spec(sort2), "scripted", splits=["test_ood"], episodes=1, workers=1)
+        evaluate(task.v1_spec(sort2), "scripted", splits=["test_ood"], episodes=1, workers=1)
+
+
+def test_held_out_split_runs_on_its_own_seeds_and_variation(sort2):
+    res = evaluate(task.default_spec(sort2), "scripted", splits=["test_id", "test_ood"], episodes=2, workers=2)
+    assert [s["name"] for s in res["splits"]] == ["test_id", "test_ood"]
+    assert [r["seed"] for r in res["episodes"] if r["split"] == "test_ood"] == [4_000_000, 4_000_001]
 
 
 def test_unknown_target(sort2):

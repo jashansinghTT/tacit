@@ -32,7 +32,7 @@ dependencies = [
 # `tool.uv.sources` when it installs a git dependency as a tool, and plain `torch` from PyPI is the
 # multi-gigabyte CUDA build. Other platforms get torch from their default index.
 robot = [
-  "mujoco>=3.2",
+  "mujoco>=4.0,<5",
   "pyarrow>=16",
   "mcap>=1.2",                # ROS 2 MCAP export (tacit export --format mcap)
   "mcap-ros2-support>=0.5",
