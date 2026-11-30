@@ -118,6 +118,8 @@ test('old links redirect to their new homes', async ({ page }) => {
     ['/learn/sk_sort', /\/lessons\/sk_sort$/],
     ['/team', /\/lessons\?tab=progress$/],
     ['/robot', /\/$/],
+    ['/robot/sk_sort', /\/skills\/sk_sort#step-train$/],
+    ['/robot/sk_sort?mode=replay', /\/skills\/sk_sort#step-task$/],
     ['/exchange', /\/$/],
     ['/exchange/lst_harness', /\/$/],
     ['/library', /\/$/],

@@ -1,11 +1,14 @@
-import type { ReactNode } from 'react'
+import { lazy, Suspense, useState, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
+import { Skeleton } from '@tenstorrent/vesper/skeleton'
 import { Tag } from '@tenstorrent/vesper/tag'
 import { TextButton } from '@tenstorrent/vesper/text-button'
-import { ArrowRight, Download } from '@tenstorrent/vesper/icons'
+import { ArrowRight, Download, Eye, EyeSlash } from '@tenstorrent/vesper/icons'
 import { Typography } from '@tenstorrent/vesper/typography'
-import type { DatasetManifest, EvalInfo, ExportInfo, LeRobotValidation, Rate, Skill, TaskCheck, TrainRunInfo } from '@/lib/api/types'
+import type { DatasetManifest, EvalInfo, ExportInfo, LeRobotValidation, Rate, RobotAction, Skill, TaskCheck, TaskSummary, TrainRunInfo } from '@/lib/api/types'
+import { usePointcloud } from '@/lib/api/queries'
+import { cloudView } from '@/components/skill/twinView'
 import { v2 } from '@/lib/api/v2'
 import { fmtClock } from '@/lib/format'
 import { wilson } from '@/lib/stats'
@@ -69,6 +72,32 @@ function Th({ children }: { children?: ReactNode }) {
 }
 
 // ------------------------------------------------------------------------------------ 01 skill
+const CloudViewer = lazy(() => import('@/components/skill/TwinViewer').then((m) => ({ default: m.CloudViewer })))
+
+/** VGGT's point cloud of the scene, behind a button (design brief 8.2): three.js loads only when shown. */
+function Rebuild3D({ url }: { url: string }) {
+  const [shown, setShown] = useState(false)
+  const cloud = usePointcloud(shown ? url : null)
+  return (
+    <div className="flex flex-col gap-vesper-2">
+      <TextButton type="button" size="sm" iconLeft={shown ? <EyeSlash /> : <Eye />} className="self-start" aria-expanded={shown} onClick={() => setShown((v) => !v)} data-testid="show-rebuild">
+        {shown ? 'Hide 3D rebuild' : 'Show 3D rebuild'}
+      </TextButton>
+      {shown && (
+        <Suspense fallback={<Skeleton height={320} />}>
+          {cloud.isError ? (
+            <Typography variant="copy-xs" className="text-vesper-text-error">
+              The point cloud did not load: {(cloud.error as Error).message}
+            </Typography>
+          ) : (
+            <CloudViewer data={cloud.data?.points} view={cloudView(cloud.data?.points)} className="aspect-[16/9] w-full overflow-hidden rounded-vesper-1" />
+          )}
+        </Suspense>
+      )}
+    </div>
+  )
+}
+
 export function ProcessResult({ skill }: { skill: Skill }) {
   const v = skill.verification
   const d = v.details ?? {}
@@ -101,6 +130,7 @@ export function ProcessResult({ skill }: { skill: Skill }) {
           ['Checked with', 'VGGT-1B on chip 0'],
         ]}
       />
+      {v.pointcloud && <Rebuild3D url={v.pointcloud} />}
       {skill.models_used?.length > 0 && (
         <table className="w-full border-collapse" aria-label="Models that served this skill">
           <thead>
@@ -183,6 +213,60 @@ export function TaskResult({ check }: { check: TaskCheck | null | undefined }) {
           ))}
         </tbody>
       </table>
+    </div>
+  )
+}
+
+const SimPreview = lazy(() => import('./SimPreview'))
+
+const metres = ([a, b]: [number, number]) => `${a.toFixed(2)} to ${b.toFixed(2)} m`
+
+/**
+ * What the task step turns into a simulated task: the skill's robot program, the scene in short, and
+ * a preview of it in simulation (the Robot Lab's replay, design brief 8.2).
+ */
+export function TaskOverview({ skillId, program, summary }: { skillId: string; program: RobotAction[] | null | undefined; summary: TaskSummary | null | undefined }) {
+  const [preview, setPreview] = useState(false)
+  if (!program?.length && !summary) return null
+  return (
+    <div className="flex flex-col gap-vesper-3" data-testid="task-overview">
+      {program && program.length > 0 && (
+        <div className="flex flex-col gap-vesper-2">
+          <Typography as="h4" variant="label-sm" className="text-vesper-text-primary">
+            Robot program <span className="text-vesper-text-tertiary">(written from the capture)</span>
+          </Typography>
+          <ol className="flex flex-wrap gap-x-vesper-4 gap-y-vesper-1" data-testid="robot-program">
+            {program.map((a, i) => (
+              <li key={i} className="flex items-baseline gap-vesper-2">
+                <Typography as="span" variant="copy-xs-mono" className="text-vesper-text-tertiary tabular-nums">
+                  {String(i + 1).padStart(2, '0')}
+                </Typography>
+                <Typography as="span" variant="copy-sm">
+                  {a.op === 'pick' ? `Pick ${a.object ?? ''}` : a.op === 'place' ? `Place in ${a.target ?? ''}` : [a.op, a.object, a.target].filter(Boolean).join(' ')}
+                </Typography>
+              </li>
+            ))}
+          </ol>
+        </div>
+      )}
+      {summary && (
+        <Facts
+          items={[
+            ['Parts', summary.objects.join(', ') || '---'],
+            ['Into', summary.bins.join(', ') || '---'],
+            ['Parts start', summary.spawn ? `x ${metres(summary.spawn.x)}, y ${metres(summary.spawn.y)}` : '---'],
+            ['Time allowed', summary.horizon_s != null ? `${summary.horizon_s} s` : '---'],
+          ]}
+        />
+      )}
+      <TextButton type="button" size="sm" iconLeft={<Eye />} className="self-start" onClick={() => setPreview(true)} data-testid="task-preview">
+        Preview in simulation
+      </TextButton>
+      {preview && (
+        <Suspense fallback={null}>
+          <SimPreview skillId={skillId} open={preview} onOpenChange={setPreview} />
+        </Suspense>
+      )}
     </div>
   )
 }

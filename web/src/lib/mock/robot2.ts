@@ -1,7 +1,7 @@
 // Mock mode: the robot v2 API (CONTRACT 3) and the robot steps of a skill's pipeline (CONTRACT 2c).
 // Every rate carries a Wilson 95% interval, as the real one does. History is seeded so the pipeline,
 // Runs and the result views have something real-looking to show.
-import type { DatasetManifest, DeployInfo, EvalInfo, EvalSplit, ExportInfo, Rate, TrainMetricRow, TrainRunInfo } from '../api/types'
+import type { DatasetManifest, DeployInfo, EvalInfo, EvalSplit, ExportInfo, Rate, RobotAction, TrainMetricRow, TrainRunInfo } from '../api/types'
 import { render, type Rendered } from './commands'
 import { unsupported } from './errors'
 import { latest2, snapshot2, startJob2, type StagePlan } from './jobs2'
@@ -493,12 +493,21 @@ export function pipelineState(skillId: string): Record<string, St> {
   return out
 }
 
-export function overview(skillId: string) {
+export function overview(skillId: string, program: RobotAction[] | null = null) {
   const r = robotOf(skillId)
+  // as the app: the task's objects and bins from the program, the spawn region and horizon of the spec
+  const objects = [...new Set((program ?? []).filter((a) => a.object).map((a) => a.object!))]
+  const bins = [...new Set((program ?? []).filter((a) => a.target).map((a) => a.target!))]
+  const tasks = (program ?? []).flatMap((a, i, all) => (a.op === 'pick' && all[i + 1]?.op === 'place' ? [`${a.object} -> ${all[i + 1].target}`] : []))
   return {
     skill_id: skillId,
-    program: null,
-    task: { check: r.check },
+    program,
+    task: {
+      check: r.check,
+      hash: program ? sha(skillId).slice(0, 12) : undefined,
+      summary: program ? { task_hash: sha(skillId).slice(0, 12), tasks, objects: objects.map((o) => `${o} (box)`), bins, spawn: { x: [0.32, 0.5] as [number, number], y: [-0.24, 0.24] as [number, number] }, observation: 'privileged', horizon_s: 15 * Math.max(1, tasks.length) } : null,
+      saved: Boolean(program),
+    },
     datasets: r.datasets,
     runs: r.runs.map(({ metrics: _m, ...rest }) => rest),
     evals: r.evals,

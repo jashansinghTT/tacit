@@ -136,7 +136,13 @@ export function StepPanel(props: StepPanelProps) {
   const bodyId = useId()
   const headingId = `${stepKey}-title`
   const open = status === 'running' || status === 'queued' || status === 'failed'
-  const [expanded, setExpanded] = useState(open || (Boolean(next) && status !== 'done'))
+  // a link to `#step-<key>` (the old Robot Lab's redirect lands on `#step-train`) opens this step
+  const [targeted] = useState(() => typeof window !== 'undefined' && window.location.hash === `#step-${stepKey}`)
+  const [expanded, setExpanded] = useState(open || targeted || (Boolean(next) && status !== 'done'))
+  const root = useRef<HTMLElement>(null)
+  useEffect(() => {
+    if (targeted) root.current?.scrollIntoView({ block: 'start' })
+  }, [targeted])
   const [showLog, setShowLog] = useState(false)
   const [announce, setAnnounce] = useState('')
   const prevStatus = useRef(status)
@@ -190,6 +196,7 @@ export function StepPanel(props: StepPanelProps) {
 
   return (
     <section
+      ref={root}
       id={`step-${stepKey}`}
       aria-labelledby={headingId}
       data-testid={`step-${stepKey}`}

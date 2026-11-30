@@ -1001,10 +1001,26 @@ export interface DeployInfo {
   started_at: string
 }
 
+/** The simulated task in short (`GET /api/v2/robot/{skill}` → `task.summary`). */
+export interface TaskSummary {
+  task_hash?: string
+  /** "part -> vase" */
+  tasks: string[]
+  /** "part (box)" */
+  objects: string[]
+  bins: string[]
+  /** Where the parts start, metres on the table. */
+  spawn?: { x: [number, number]; y: [number, number] }
+  observation?: string
+  splits?: Record<string, number | { first_seed: number; episodes: number }>
+  horizon_s?: number
+}
+
 export interface RobotOverview {
   skill_id: string
-  program: unknown
-  task: { spec?: unknown; hash?: string; summary?: string; saved?: boolean; check: TaskCheck | null }
+  /** The skill's robot program, from the capture. */
+  program: RobotAction[] | null
+  task: { spec?: unknown; hash?: string; summary?: TaskSummary | null; saved?: boolean; check: TaskCheck | null }
   datasets: DatasetManifest[]
   runs: TrainRunInfo[]
   evals: EvalInfo[]

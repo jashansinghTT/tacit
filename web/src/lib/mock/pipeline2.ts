@@ -300,6 +300,6 @@ export function v2Routes(skillOr404: (id: string) => Skill, box: () => BoxStatus
     }],
     ['POST', /^\/api\/v2\/robot\/([\w-]+)\/task\/check$/, ({ m, body: b }) => robot.startTaskCheck(processed(skillOr404(m[1])).id, body(b))],
     ['POST', /^\/api\/v2\/robot\/([\w-]+)\/datasets$/, ({ m, body: b }) => robot.startDataset(processed(skillOr404(m[1])).id, body(b))],
-    ['GET', /^\/api\/v2\/robot\/([\w-]+)$/, ({ m }) => robot.overview(skillOr404(m[1]).id)],
+    ['GET', /^\/api\/v2\/robot\/([\w-]+)$/, ({ m }) => robot.overview(skillOr404(m[1]).id, skillOr404(m[1]).robot?.program ?? null)],
   ]
 }

@@ -10,7 +10,7 @@ import { summarizeBox, useBoxStatus } from '@/lib/box'
 import { isFinal, useJobs, usePipeline, useSkillPipeline } from '@/lib/jobs'
 import { PipelineStepPanel } from '@/components/step/PipelineStepPanel'
 import { MONO_STATUS } from '@/components/step/status'
-import { DatasetResult, EvalResult, ExportResult, ProcessResult, TaskResult, TrainResult } from './StepResults'
+import { DatasetResult, EvalResult, ExportResult, ProcessResult, TaskOverview, TaskResult, TrainResult } from './StepResults'
 
 /** What a step without a command waits for (CONTRACT 2: `command` is null until its input exists). */
 const NEEDS: Record<string, string> = { task: 'skill', dataset: 'task', train: 'dataset', eval: 'train', export: 'dataset', deploy: 'train' }
@@ -48,7 +48,8 @@ export function SkillPipeline({ skill }: { skill: Skill }) {
   const robot = useQuery({
     queryKey: ['v2', 'robot', skill.id, sig],
     queryFn: () => v2.robot(skill.id),
-    enabled: Boolean(steps?.some((s) => s.key !== 'skill' && s.status !== 'idle')),
+    // the task step shows the robot program once the skill is processed; the rest once a step ran
+    enabled: skill.status === 'ready' || Boolean(steps?.some((s) => s.key !== 'skill' && s.status !== 'idle')),
     placeholderData: keepPreviousData,
     retry: false,
   })
@@ -109,7 +110,14 @@ export function SkillPipeline({ skill }: { skill: Skill }) {
               case 'skill':
                 return { line: s.summary, body: skill.status === 'ready' ? <ProcessResult skill={skill} /> : undefined }
               case 'task':
-                return { body: <TaskResult check={o?.task?.check} /> }
+                return {
+                  body: (
+                    <>
+                      <TaskResult check={o?.task?.check} />
+                      {s.status !== 'waiting' && <TaskOverview skillId={skill.id} program={o?.program} summary={o?.task?.summary} />}
+                    </>
+                  ),
+                }
               case 'dataset':
                 return { body: <DatasetResult ds={o?.datasets?.[0]} /> }
               case 'train':
