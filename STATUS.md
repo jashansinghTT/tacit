@@ -2,7 +2,7 @@
 
 ## v2 (in progress)
 
-Updated: 2026-11-30 18:51 UTC by the lead (tacit-v2-lead)
+Updated: 2026-11-30 18:58 UTC by the lead (tacit-v2-lead)
 
 **State: Phase 2 under way: app slices 1-5, the ui shell and robot M1 merged; eight models serve through tt; GR00T down (hangs at boot).** The plan is
 `.orchestration/v2/PLAN.md` (Tacit on tt-cli: `tt launch tacit`, `tt tacit …`, a simple Vesper UI, a
@@ -57,6 +57,11 @@ realistic robot pipeline). Decisions with reasons: `.orchestration/v2/DECISIONS.
   `tacit up` on the real box reuses vision, speech and llm, starts the app and reports GR00T as booting;
   `tacit status` says `degraded` (8 of 9 models). Edited pipeline steps preview their command through the
   one renderer (`POST /api/pipeline/preview`, DECISIONS 25). Evidence: `.orchestration/v2/evidence/app/optional-groups.md`.
+- **Box page on the real API** (ui slice 2, 93ffeeb): chip cards with temperature and clock, the models table, and a
+  serve panel per group with its exact `tt serve` command; optional GR00T shows as off with what still works.
+  The web app reads jobs, live logs, pipeline steps, previews and robot v2 through one data layer.
+  Evidence: `.orchestration/v2/evidence/ui/slice2/` (mock and `real/`). Known: one long command is clipped (fix
+  sent to `ui`).
 - **The new web shell** (ui slice 1, 2698528): React 19.3 and Vesper 0.5.3 with TT Studio's tokens, light/dark/
   system theme, the Open WebUI-style sidebar and header, the seven routes and the v1 redirects, and the CLI
   step panel primitives (command block with a copy that works over plain HTTP, checklist, live log, log
@@ -73,12 +78,11 @@ realistic robot pipeline). Decisions with reasons: `.orchestration/v2/DECISIONS.
   tt-cli branch C with the cohost-capable tt-model; vision (chip 0, local build, 626 s cold), speech
   (chip 1, 917 s), llm (chip 2, 724 s); every member answers and `tt model ps` shows them healthy (lead
   checked 17:40). Evidence: `.orchestration/v2/evidence/cli/bringup.md`.
-- **A video becomes a skill on the real models through the v2 job system** (from the `app` branch, not yet
-  merged; API only, the CLI verb comes in slice 5): a 38 s clip processed in 102 s, every stage on its
-  chip (hands, gaze and parts on chip 0, steps, why and SOP on chip 2, 3D check 0.92 verified on chip 0,
-  narration on chip 1), clean job log, the skill's pipeline step shows `tt tacit skill process …`.
-  Evidence: `.orchestration/v2/evidence/app/real-stack-check.md`. Content quality still to be judged by
-  `qa` on the real samples.
+- **A video becomes a skill on the real models, from the CLI** (Done means 3, shape): `tt tacit skill ingest` on
+  both real samples, 1 to 2.5 min per clip, every stage on its chip, 3D check verified (0.90-0.95). **Content is
+  not good enough yet** (qa's review `.orchestration/v2/evidence/qa/reviews/content-done3.md`): repeated actions
+  become identical steps with one copied why, the title does not steer the writer, objects keep the
+  detector's names. Priority fix with `app`.
 - Tests on `main`: contract 46, backend 170 passed, sim 106 passed (6 skipped: optional extras and GR00T
   live; 120 in the robot worktree with them); web typecheck, lint, unit 34,
   build clean.
@@ -93,8 +97,9 @@ realistic robot pipeline). Decisions with reasons: `.orchestration/v2/DECISIONS.
   export job, DAgger, SIM_CARD.md, a 30-minute soak).
 - `ui`: fixes from qa's shell review (390 px title, light drawer, About wrap, mock health), then the data
   layer and the Box page.
-- `qa`: API/CLI and browser acceptance suites for "Done means" (skip what has not landed), design
-  rubric (`.orchestration/v2/evidence/qa/design-rubric.md`), regression runner.
+- `qa`: acceptance suites; real-model runs before the window: Done 3 shape passes, content weak (above);
+  Done 4 quick passes with honest intervals (eval 20/20, 83.9-100, paired p 1.0; LeRobot export verified),
+  deploy failed on a missing onnx (fix routed to app and robot).
 
 ### What runs where
 - tmux session `tacit-v2`: `super` (supervisor), workers `cli`, `app`, `robot`, `ui`, `qa` (5 of 5);

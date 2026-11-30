@@ -1,24 +1,16 @@
 # Status: ui
 State: running
-Updated: 2026-11-30T18:24:09+00:00
+Updated: 2026-11-30T18:52:38+00:00
 
 ## Works
-- Slice 1 (checklist 1-5) merged to main by the lead (2698528). main merged into v2/ui (fast-forward).
-- qa review of 513764d, fixed in 9edad04: (2) 390px header keeps its title (box menu shows its dot below
-  640px, count kept in its accessible name; theme switcher moves into the drawer; title min 6rem);
-  (4) About uses Vesper Code, no mid-flag wrap; (7) mock /api/health is the v2 shape (2.0.0b1, home,
-  recipe, pid). (3) the "see-through" light drawer: not a defect, qa's shot was taken ~60ms into
-  Vesper's 0.2s fade; settled it is opaque (opacity 1, bg #f8fcfb) over a 0.6 scrim. Measured both
-  with and without reduced motion; the drawer e2e test now checks it. (1) host_load was 91bf66f.
-  Shell e2e 12/12 after the fixes. (5) and (6) come with the Runs page.
-- Step 6 data layer (in progress, uncommitted): v2 types (JobV2, typed JobEvent, PipelineStep, robot v2
-  per CONTRACT 3), lib/api/v2.ts, lib/jobs.ts hooks (useJobs, usePipeline, useSkillPipeline,
-  useJobFeed: log history + socket events keyed on "type" + polling fallback, useCommandPreview for
-  POST /api/pipeline/preview, useRunStep, useCancelJob). Mock: one v2 job engine (lib/mock/jobs2.ts,
-  deterministic from elapsed time, so poll/log/socket agree), process replays the real captured
-  job_7e097eae (34 lines) at 1/8 time, TACIT_FAULT-like switch (localStorage tacit.mock.fault),
-  cancel via cancelling, typed socket events, robot v2 routes with Wilson intervals and seeded
-  history, pipeline + preview routes (renderer ported for the mock only). vitest 41/41.
+- Slice 2 ready for review: v2/ui at 932e174 (main e6be22a merged in, clean). handoff.md has the table.
+  qa fixes (9edad04), data layer (f3d2838), Box (4572311), optional groups (930419d), real-backend
+  fixes (932e174).
+- At 932e174: typecheck, lint, build green; vitest 35/35; mock Playwright 66/66 (47 smoke incl. axe on
+  the gallery and Box in light and dark, + 19 screenshots): evidence/ui/slice2/e2e.txt, *.png.
+- Real stack: main's backend on my scratch home :18713 (models called read-only), the UI pointed at it:
+  evidence/ui/slice2/real/ (box light/dark, api.txt). Servers stopped afterwards.
+- Slice 1 merged by the lead (2698528).
 
 ## Decisions (mine)
 - v1 pages render as scoped dark islands (.tacit-legacy) until each is rebuilt: Vesper themes only from
@@ -30,27 +22,25 @@ Updated: 2026-11-30T18:24:09+00:00
 - Log viewer past 2,000 rows shows the newest 2,000 with a note instead of windowing (rows wrap).
 - No ControlledModal/Sheet: Vesper 0.5.3 Modal/Sheet are already controlled.
 - flows.spec.ts no longer runs in the mock smoke project (it is the real-stack SPEC suite).
+- Box shows each group's tt serve / tt model logs / tt model stop commands, not buttons: no serve or stop
+  endpoints in the contract, and chips belong to their owner.
+- Board state (ready/booting/blocked/absent, optional) comes from /api/pipeline serve steps, combined with
+  /api/box in the header, footer, sidebar and Box.
+- One mock job engine for v1 and v2 kinds, deterministic from elapsed time; switches tacit.mock.fault,
+  tacit.mock.gr00t, tacit.mock.down (none in the real build).
+- Legacy useJob ignores typed socket events (one-line guard in lib/api, not in the old views).
 
 ## Next
-- Finish step 6: FailureCard by action kind, 'cancelling', null command; drop applyFlags (DECISIONS 25);
-  a PipelineStepPanel that binds a PipelineStep + its job feed to StepPanel. Commit with the mock e2e green.
-- Then Box (step 7): device cards, models table, serve panels.
-- Step 6 data layer on main's real shapes (jobs list/log/cancel, typed WS events keyed on "type",
-  /api/pipeline, /api/skills/{id}/pipeline, box telemetry, robot v2), mock handlers replaying the real
-  captured process job (job_7e097eae, 34 lines) and a TACIT_FAULT-shaped failure.
-- FailureCard: use action kinds (retry -> Retry button, log -> View log, command -> block); add the
-  job status "cancelling"; let StepPanel take a null command (step needs an input first).
-- Then Box, Skills, Skill -> Pipeline, New skill, Runs, the cut, a11y pass.
+- After review: Skills (8), Skill -> Pipeline on PipelineStepPanel with robot results (9), New skill,
+  Runs (10, with qa items 5 and 6), the cut (13), a11y pass (14).
 
 ## Blockers
 None.
 
 ## For the lead
-- Slice 1 is ready for review (handoff.md). Merge note: qa changes web/playwright.config.ts
-  (TACIT_E2E_MOCK_PORT); mine changes only the smoke project's testIgnore line, so they should merge.
-- Proposal (CONTRACT 2): give each step's run a flag map, e.g. `run.flags: {"steps": "--steps", "policy": null}`,
-  so the panel's preview of edited params can put the right flag in the command (today it can only
-  guess --kebab-case from the param name; the job's own command replaces the preview once it runs).
+- Slice 2 for review (handoff.md). Box shows serve/logs/stop commands rather than buttons (no serve or
+  stop endpoints in the contract, and chips belong to their owner); say if you want endpoints.
+- qa: Box test ids changed (handoff "For qa"); flows.spec F7 uses the old ones.
 
 ## Needs the user
 None.

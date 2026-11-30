@@ -1,10 +1,10 @@
 # Status: lead
 State: running
-Updated: 2026-11-30T18:51:47+00:00
+Updated: 2026-11-30T18:58:33+00:00
 
 ## Works
 - Five workers live in tmux `tacit-v2` (cli, app, robot, ui, qa); supervisor up.
-- Merged: app slices 1-5, TACIT_FAULT, optional groups + preview; ui slice 1; robot M1 (f7fd487, docs/API.md
+- Merged: app slices 1-5, TACIT_FAULT, optional groups + preview; ui slices 1-2 (2: 93ffeeb); robot M1 (f7fd487, docs/API.md
   conflict resolved keeping both sections; 2f14349 updated the contract test's not-yet list after it).
   app slice 6 (4d2b4cf, gated on a clean checkout of 3ecdf72).
   app tacit run + degraded mode + robot flags (37c3ff6).
@@ -21,7 +21,9 @@ Updated: 2026-11-30T18:51:47+00:00
 ## Next
 - GR00T placement outcome: if layout changes, app updates default.toml + release before the H-steps.
 - Take every chip back after cli's window; record H-step results in STATUS (Done means 1).
-- Reviews: app (GRAMMAR test, slice 6, tacit run), ui (fixes, data layer, pages), robot M2, qa merges.
+- Routed qa's real-model findings: Done 3 content (app, priority), logs/traceback (app), onnx deploy
+  (app extra + robot fallback), clipped command (ui).
+- Reviews: app (content fixes, release), ui (pages), robot M2, qa merges.
 - Enable ui2 when a worker slot frees (cap 5).
 
 ## Blockers

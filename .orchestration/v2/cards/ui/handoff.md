@@ -1,61 +1,52 @@
-# Handoff: ui, slice 1 (checklist 1-5: baseline, dependencies, styles, shell, primitives)
+# Handoff: ui, slice 2 (qa fixes, checklist 6 data layer, checklist 7 Box)
 
-Branch `v2/ui` at **5dd0752** in `~/tacit-wt/v2-ui`. Web only (`web/`). main (fcd3a14) is merged in at
-59375e2 with no conflicts; main has no `web/` changes, so `git merge --no-ff v2/ui` is clean.
+Branch `v2/ui` at **932e174** in `~/tacit-wt/v2-ui`, main (e6be22a) merged in at a3fc42c with no
+conflicts; main has no `web/` changes since, so `git merge --no-ff v2/ui` is clean. Web only.
+Slice 1 (checklist 1-5) is on main already (2698528).
 
 ## What is in it
 
 | Commit | What |
 |---|---|
-| 448de18 | React 19.3.1, r3f 9.8, drei 10.7, `@tenstorrent/vesper@0.5.3` exact, Inter Tight + IBM Plex Mono self-hosted; recharts, Geist, Instrument Serif out (Earnings page cut, `/earnings` redirects home). `three/Html.tsx` replaces drei's `Html` (drei logs a React 19 error on unmount). |
-| 3978427 | Vesper Tailwind entry + `styles/tacit-tokens.css` (brief 3.4: focus halo fix, color-scheme, sizes, data colours), theme script before first paint, Vesper `<Toasts/>` (v1 `toast.*` calls forward to it), no page transitions. v1 tokens scoped to `.tacit-legacy` in `styles/legacy.css`. Vite pre-scans sources (no mid-test reloads). |
-| 513764d | The shell (brief 6): Sidebar (New skill, Skills, Lessons, Runs, Box, recent skills, Settings, collapse remembered, rail 1024-1279, drawer below 1024), Header (title / `Skills › name`, Mock tag, box menu, theme switcher), Footer (version → About, hardware badge, MODELS/CPU/RAM/TEMP), page error boundary per route, skip link, Ctrl/Cmd+Shift+O and +S. The 7 routes and the 8.3 redirects. Box telemetry types (CONTRACT 2b) in types, normaliser and mock. |
-| e1fadb3 | Primitives (brief 7, 10): `CommandBlock` + `copyText()` (Clipboard API, textarea fallback for plain-HTTP LAN, select + toast), `formatArgv`/`applyFlags` (match Python `shlex.quote`/`join`), `StepPanel` (states, actions, params locked while running, Checklist, progress only with a total, LogToolbar + LogTail, LogViewer with follow/jump, FailureCard, JobLogModal with level chips), EmptyPill/EmptyState, MatrixLoader, ChipTag, PipelineDots, CopyField, `formatDuration`. vitest for unit tests. Mock-only gallery at `/_primitives` (stripped from the real build). |
-| 91bf66f | `host_load` per DECISIONS 16 (`host` stays the hostname). |
-| 5dd0752 | Screenshots include the gallery. |
+| 9edad04 | qa review of 513764d: (2) at 390px the title keeps its room (box menu dot only below 640px, count kept in its accessible name; theme switcher moves into the drawer); (4) About uses Vesper `Code`, no mid-flag wrap; (7) mock `/api/health` is the v2 shape. (3) "see-through light drawer" was a capture 60ms into Vesper's 0.2s fade; settled it is opaque over a 0.6 scrim; the drawer test checks that. (1) was 91bf66f. |
+| f3d2838 | Data layer for CONTRACT 2/3: `JobV2`, typed `JobEvent`, `PipelineStep`, robot v2 types; `lib/api/v2.ts`; `lib/jobs.ts` (`useJobs`, `usePipeline`, `useSkillPipeline`, `useJobFeed` = whole log by line number + socket events keyed on `"type"` + polling fallback, `useCommandPreview` for `POST /api/pipeline/preview`, `useRunStep`, `useCancelJob`). Mock: one v2 job engine (snapshot, log and socket events all computed from elapsed time); processing replays the real captured job_7e097eae (34 lines) at 1/8 time; robot v2 routes with Wilson intervals and seeded history; pipeline + preview routes; a TACIT_FAULT-like switch; cancel via `cancelling`. The v1 `useJob` ignores typed events, so old pages keep working on v2 sockets. |
+| 4572311 | Box rebuilt on Vesper (brief 9): cards and device cards (state glyph, members with p50, TEMP/POWER/VOLTAGE/AICLK), models table, setup + serve steps from `/api/pipeline` as step panels. `PipelineStepPanel` binds any backend step to the panel (backend preview of edited params per DECISIONS 25, `applyFlags` removed; Run with params; the job's stages/progress/log/failure card). FailureCard uses action kinds. |
+| 930419d | Optional groups (DECISIONS 22): booting GR00T = "booting (optional)", amber 8/9 in the header with the reason in its accessible name, info note on Box, amber sidebar dot; red only for a required group down or blocked. Preview `unrendered` named under the edited command. |
+| 932e174 | Checked against the app on the real stack (my scratch backend on :18713, models read-only): board names `p300c #1/#2` (cards group by them; badge P300C×2), optional absent = Off (neutral), booting required group wording, no empty live log for a job-less step. Log viewer: no snap-back when a line lands between a scroll and its event. |
+
+## Decisions (mine)
+
+- **Box shows commands, not serve/stop buttons.** The contract has no serve or stop endpoints, and
+  each chip belongs to whoever started it (board.json). Box shows each group's exact `tt serve`, and
+  copies `tt model logs … --follow` and `tt model stop …` from the menus.
+- **Board state comes from the serve steps.** `/api/box` has no board state; the header, footer,
+  sidebar and Box combine it with `/api/pipeline`'s serve steps (`state`, `optional`).
+- **One mock job engine** for v1 and v2 kinds, deterministic from elapsed time; mock switches
+  `tacit.mock.fault` (kinds), `tacit.mock.gr00t` (booting|down), `tacit.mock.down` (a group). None
+  of it is in the real build (checked: 0 `tacit.mock` strings in dist).
 
 ## How to check it
 
 ```
 source ~/tacit/.orchestration/v2/env.sh; cd ~/tacit-wt/v2-ui/web
-npm run typecheck && npm run lint && npm test && npm run build
-grep -l mockFetch dist/assets/*.js | wc -l      # 0
-grep -l page-primitives dist/assets/*.js | wc -l  # 0 (gallery is mock-only)
-grep -rl fonts.googleapis dist | wc -l          # 0 (fonts self-hosted)
-npx playwright test --project=smoke             # mock e2e, includes axe on the gallery light+dark
+npm run typecheck && npm run lint && npm test && npm run build    # vitest 35/35
+grep -l 'mockFetch\|tacit.mock\|page-primitives' dist/assets/*.js | wc -l   # 0
+npx playwright test --project=smoke                               # 47 (incl. axe on gallery and Box, light+dark)
 ```
 
-Results at 5dd0752 (after merging main): typecheck, lint, build green; unit 34/34; mock Playwright
-58/58 (39 smoke incl. 11 primitives tests with axe light+dark, plus 19 screenshots): log
-`evidence/ui/slice1/e2e.txt`; screenshots of every route and the gallery in light and dark in
-`evidence/ui/slice1/*.png` (v1 pages show as dark islands, see deviations). Before: `evidence/ui/before/`.
-Real build: 0 mockFetch, 0 gallery, 0 fonts.googleapis, no dist/mock.
+At 932e174: typecheck, lint, build green; vitest 35/35; mock Playwright 66/66 (47 smoke + 19
+screenshots), log `evidence/ui/slice2/e2e.txt`; screenshots of every route light/dark in
+`evidence/ui/slice2/*.png`; real-stack Box light/dark and the API it read in
+`evidence/ui/slice2/real/` (Speech was booting then came up; GR00T absent, optional).
 
-## Self-review against design.md
+## For qa
 
-Matches: Vesper tokens and components throughout the new code (no lucide/framer in it); TT Studio
-shell sizes and classes; Open WebUI's one primary action, recents as history, one header control,
-Settings as a modal; StatusIndicator vocabulary of 7.6; state borders of 7.4; step panel anatomy and
-state table of 10.3-10.4; command block rules of 10.5; checklist glyphs and durations of 10.7; log
-viewer rules of 10.8 (follow within 32px, jump button, ResizeObserver, `role=log aria-live=off`,
-focusable, 5,000 lines kept); failure card of 10.9 (alert only when live); focus ring remap; axe
-clean on the gallery in both themes; skip link, landmarks, `aria-current`, labelled icon buttons.
+Box test ids changed: `chip-map`, `chip-{id}`, `chip-panel-{id}` are gone; now `board`, `card-{i}`,
+`device-{id}` (with `data-state`), `models-table`, `model-{name}`, `serve-steps`, `box-alert`
+(required group down), `box-optional`, `box-booting`, `box-recheck`. `flows.spec.ts` F7 uses the old
+ones.
 
-Deviations, and why:
-- **v1 pages are dark islands.** Vesper themes only from `<html>`, so a v1 page cannot follow the
-  theme locally; the brief says never to mix the systems on one page. Each island goes when its
-  page is rebuilt (Box, Skills, Skill, New skill, Runs are mine next; Lessons/Lesson are ui2's).
-- **Log virtualisation** past 2,000 rows shows the newest 2,000 with a note, instead of windowing:
-  rows wrap, so fixed-height windowing would misplace them. The modal offers Download log.
-- **No ControlledModal/Sheet wrappers**: Vesper 0.5.3's Modal and Sheet are already controlled
-  (`open`/`onOpenChange`); TT Studio's wrapper exists for 0.5.1's imperative API.
-- **Old primitives** (Panel, Segmented, Stat, …) stay until the v1 pages that use them are rebuilt.
-- **Recent-skill "…" menu** (Rename, Delete) comes with the Skills page, which builds those dialogs.
-- **Settings** has General and About only; ui2 owns the rest (Box, Data).
-- **Footer** reads `Tacit <version>` from `/api/health`; the tt version is not in any API yet.
-- `flows.spec.ts` (the real-stack SPEC suite) no longer runs in the mock smoke project.
+## Next
 
-## Not in this slice (next)
-
-Data layer for CONTRACT 2/2b/3 on the real shapes in main (jobs, logs over WS, pipeline, box,
-robot v2), then Box, Skills, Skill → Pipeline, New skill, Runs, the cut, accessibility pass.
+Skills (checklist 8), Skill → Pipeline (9) on `PipelineStepPanel` with the robot results, New skill,
+Runs (10, with qa's 5 and 6), the cut (13), accessibility pass (14).

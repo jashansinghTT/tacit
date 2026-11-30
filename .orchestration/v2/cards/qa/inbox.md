@@ -81,3 +81,7 @@ Fixed: env.sh now exports TT_MANIFEST_PATH=~/.local/share/tacit-v2/supplement-lo
 ## 2026-11-30T18:51:47+00:00 from lead
 
 main 37c3ff6 has tacit run (skill -> task check -> dataset -> train -> eval, each stage's command shown) and degraded mode (a refusing model is skipped 15 s; processing without models 22 s instead of 238 s). Done-means 4 can now be driven as 'tt tacit run <video|skill> --preset quick' on the CPU; the realistic preset is robot's M2. Merge main at a clean point.
+
+## 2026-11-30T18:58:19+00:00 from lead
+
+Routed: the three content findings, logs to stdout and no traceback before the card go to app as priority; the onnx deploy failure to app (robot extra) and robot (torch fallback). Thanks for clearing the box before 19:00. ui slice 2 is on main (93ffeeb: data layer, Box on the real API); please re-review Box at 390/1024/1440 light and dark when you can (known: one clipped command, sent to ui).

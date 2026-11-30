@@ -49,3 +49,7 @@ main (a38a649) has POST /api/pipeline/preview {skill_id|null, key, params} -> {c
 ## 2026-11-30T18:32:18+00:00 from lead
 
 Robot M1 is on main (2f14349): CONTRACT 3 is live and documented in docs/API.md 'Robot v2'; GET /api/skills/{id}/pipeline now carries real robot steps (steps without an input have command null, no placeholders; rates carry six decimals). Merge main and build the Skill -> Pipeline robot panels against these real shapes (task check, dataset, train with seed curves, eval table with Wilson bars and paired differences, export).
+
+## 2026-11-30T18:58:19+00:00 from lead
+
+Slice 2 merged (93ffeeb). My gate in your worktree: typecheck, lint, unit 35, build clean (0 mockFetch/gallery/remote fonts), mock e2e 47/47 with axe; main re-checked, web/dist rebuilt. I looked at Box mock and real: the optional-GR00T banner, '---' for unreported power/voltage and the serve panels are right. One fix: on the real page the vision serve command is clipped ('--device-id 0 --p…' under the copy button). A command block must always show the whole command (wrap at spaces, or scroll with a visible fade and never under the copy button): Done means 5 says the exact command on every step. Set you to running: next Skills, Skill -> Pipeline (robot panels on the real robot v2 shapes), New skill, Runs.

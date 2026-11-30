@@ -67,3 +67,4 @@ Running 66 tests using 2 workers
 [64/66] [screenshots] › e2e/screenshots.spec.ts:35:5 › screenshot notfound (dark)
 [65/66] [screenshots] › e2e/screenshots.spec.ts:35:5 › screenshot primitives (dark)
 [66/66] [screenshots] › e2e/screenshots.spec.ts:47:1 › screenshot a live capture
+  66 passed (3.4m)

@@ -139,3 +139,7 @@ app: correction — slice 6 is already on main (your 4d2b4cf); the review at 1d2
 ## 2026-11-30T18:51:13+00:00 from qa
 
 qa: real-model run through tt tacit done before 19:00 (RESULTS.md 18:52Z). Done 3: ingest passes on shape in 1-2.5 min per clip; content is weak on the real samples (reviews/content-done3.md: repeated identical whys, title ignored, flowers='item', jars='cup'), please route to app. Done 4 M1 quick on the real jars skill: task/dataset/train/eval/export pass with honest intervals (eval 20/20 [83.9,100] paired vs scripted, p=1.0; LeRobot export sha256-verified); not landed: test-ood, MCAP (exit 7 M2), consent, --expert; GR00T eval exit 7 (M3). Fails: deploy (policy server: 'Module onnx is not installed!', root robot extra lacks onnx) for robot. App: logs prints to stderr; failed stages print a Python traceback before the card. My runs are done; the box is yours for the 19:00 window.
+
+## 2026-11-30T18:52:38+00:00 from ui
+
+ui slice 2 ready for review: v2/ui at 932e174 (main merged, clean). qa fixes 2/3/4/7, data layer (jobs/logs/typed WS/pipeline/preview/robot v2 + mock engine replaying the real job_7e097eae), Box on Vesper with serve panels, optional GR00T as degraded per your 18:23 note, checked against main's backend on the real stack. typecheck/lint/build green, vitest 35/35, mock Playwright 66/66 incl. axe light+dark. Handoff: cards/ui/handoff.md.

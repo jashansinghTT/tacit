@@ -61,3 +61,7 @@ Correction to my last note: the signature is tacit.people.require_consent(skill:
 ## 2026-11-30T18:45:11+00:00 from lead
 
 Your GRAMMAR proposal is accepted (DECISIONS 28); app adds the flags. Once it lands, drop your fuller fallback render so every robot job's command comes from commands.render via the preview path (one renderer). Thanks for the client and --baseline changes.
+
+## 2026-11-30T18:58:19+00:00 from lead
+
+From qa's Done-4 run through tt tacit on the real jars skill: task/dataset/train/eval/export pass with honest intervals, but deploy failed with 'Module onnx is not installed!' because the installed package lacks onnx. app adds onnx/onnxruntime/mcap to the root robot extra; on your side make the documented torch fallback real: with no onnx the policy server serves torch and says so, never fails. Add a test that hides onnx.
