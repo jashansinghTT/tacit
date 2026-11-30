@@ -40,7 +40,8 @@ def _print_status(s: dict, recipe: dict) -> None:
         ("home", Text(tilde(s["home"]))),
         ("app", Text(f"running at {app['url']} (pid {app['pid']})" if app["healthy"] else
                      f"not answering at {app['url']}" if app["running"] else "not running")),
-        ("recipe", Text(f"{s['recipe']} · {ok} of {n} models answering" + ("" if s["docker"] else " (docker not readable)"))),
+        ("recipe", Text(f"{s['recipe']} · {ok} of {n} models answering" + ("" if s["docker"] else " (docker not readable)")
+                        + (" · degraded: an optional group is not ready" if s.get("degraded") else ""))),
     ]
     style = {"ready": "green", "booting": "yellow", "absent": "dim", "blocked": "bold red"}
     width = max(len(", ".join(m["model"] for m in g["members"])) for g in s["groups"]) if s["groups"] else 0
@@ -49,6 +50,8 @@ def _print_status(s: dict, recipe: dict) -> None:
         line.append(g["state"], style=style.get(g["state"], ""))
         if g.get("blocked_by"):
             line.append(f": {g['blocked_by']}")
+        if g.get("optional"):
+            line.append("  (optional)", style="dim")
         if not g["started_by_tacit"] and g["state"] != "absent":
             line.append("  (not started by tacit)", style="dim")
         rows.append((f"chip {','.join(map(str, g['chips']))}", line))

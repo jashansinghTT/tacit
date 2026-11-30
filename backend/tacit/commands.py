@@ -79,3 +79,40 @@ def status() -> dict:
 
 def setup() -> dict:
     return render("setup")
+
+
+# ------------------------------------------------------------------- run params → the CONTRACT 4 grammar
+# For each verb a step runs: which of its API params (CONTRACT 3 names) are positionals, and which are
+# flags (and the flag's name). `preview` uses it so an edited step shows the command it would run.
+GRAMMAR = {
+    "setup": {"args": [], "flags": {"no_samples": "no_samples"}},
+    "skill process": {"args": ["skill_id"], "flags": {}},
+    "task check": {"args": ["skill_id"], "flags": {}},
+    "dataset build": {"args": ["skill_id"], "flags": {"preset": "preset", "episodes": "episodes"}},
+    "train": {"args": ["dataset_id"], "flags": {"steps": "steps", "seeds": "seeds", "preset": "preset"}},
+    "eval": {"args": ["target"], "flags": {"skill_id": "skill", "splits": "split", "episodes": "episodes", "baseline": "baseline"}},
+    "export": {"args": ["source"], "flags": {"format": "format"}},
+    "deploy": {"args": ["run_id"], "flags": {"soak": "soak"}},
+}
+_VALUE = {"split": lambda v: [str(x).replace("_", "-") for x in (v if isinstance(v, (list, tuple)) else str(v).split(","))]}
+
+
+def from_params(verb: str, params: dict, *, args: list | tuple = (), defaults: dict | None = None,
+                keep: set | frozenset = frozenset()) -> dict:
+    """The command `verb` runs with these API params. Positionals not in `params` come from `args` (the
+    step's own command); a flag is shown when its param is in `keep` or differs from `defaults` (so the
+    unedited params give the step's own command). `unrendered` names edited params the grammar has no
+    flag for; `missing` names positionals nobody knows yet."""
+    g = GRAMMAR[verb]
+    defaults = defaults or {}
+    pos = [params.get(n) if params.get(n) is not None else (args[i] if i < len(args) else None) for i, n in enumerate(g["args"])]
+    opts = {}
+    for name, flag in g["flags"].items():
+        if params.get(name) is not None and (name in keep or name not in defaults or params[name] != defaults[name]):
+            opts[flag] = _VALUE.get(flag, lambda v: v)(params[name])
+    known = set(g["args"]) | set(g["flags"]) | {"skill_id"}
+    missing = [n for n, v in zip(g["args"], pos) if v is None]
+    out = render(verb, *pos, **opts) if not missing else {"command": None, "argv": None}
+    out["unrendered"] = sorted(k for k in params if k not in known and params[k] != defaults.get(k))
+    out["missing"] = missing
+    return out

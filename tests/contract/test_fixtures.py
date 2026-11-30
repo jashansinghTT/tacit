@@ -44,9 +44,9 @@ def test_recipes_json_is_the_shape_tt_reads_and_is_written_for_tt_cli():
     vision = r["groups"][0]
     assert vision == {"name": "vision", "bundle": "tacit/cohost-vision", "source": "local", "manifest_name": "cohost-vision",
                       "profile": "p150", "chips": "0", "container": "tt-model-cohost-vision-p150",
-                      "ports": [21000, 21001, 21002, 21003, 21004], "status_url": "http://127.0.0.1:21004/",
+                      "ports": [21000, 21001, 21002, 21003, 21004], "optional": False, "status_url": "http://127.0.0.1:21004/",
                       "manifest": f"{HOME}/build/cohost-vision/tt_kernel_manifest.json"}
-    assert r["groups"][3]["container"] == "tt-model-gr00t-n1.7-3b-p150-default"
+    assert r["groups"][3]["container"] == "tt-model-gr00t-n1.7-3b-p150-default" and r["groups"][3]["optional"] is True
     assert len(r["models"]) == 9
     llm = next(m for m in r["models"] if m["name"] == "llm")
     assert llm == {"name": "llm", "roles": ["llm"], "model": "openai/gpt-oss-20b", "bundle": "jashansinghTT/gpt-oss-20b-blackhole-fast",
@@ -101,3 +101,19 @@ def test_every_forwarded_name_exists_or_is_listed_as_not_yet():
     assert missing == NOT_YET & missing, f"missing and not listed: {missing - NOT_YET}"
     assert not (NOT_YET & names), f"exists now, drop from NOT_YET: {NOT_YET & names}"
     assert set(NOT_FORWARDED) <= names
+
+
+def test_status_degraded_json_is_written_for_tt_cli(monkeypatch):
+    """The required groups and the app are ready; the optional GR00T group is still booting (DECISIONS 22)."""
+    box = FakeBox()
+    for g in ("vision", "speech", "llm"):
+        box.running(g)
+    box.running("gr00t", state="boot")
+    pid = box.app_up(8710, pid=41233)
+    config.RUN_DIR.mkdir(parents=True, exist_ok=True)
+    (config.RUN_DIR / "app.json").write_text(json.dumps({"pid": pid, "url": "http://127.0.0.1:8710"}))
+    monkeypatch.setattr(board, "Box", lambda: box)
+    s = _write("status_degraded.json", json.loads(_invoke("status", "--json")))
+    assert s["ready"] is True and s["degraded"] is True
+    assert [(g["name"], g["state"], g["optional"]) for g in s["groups"]] == [
+        ("vision", "ready", False), ("speech", "ready", False), ("llm", "ready", False), ("gr00t", "booting", True)]

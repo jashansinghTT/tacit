@@ -73,6 +73,7 @@ members = [
 [[groups]]
 name = "gr00t"
 title = "Robot foundation model"
+optional = true          # only the GR00T baseline needs it: tacit up never waits for it (DECISIONS 22)
 bundle = "changh95/GR00T-N1.7-3B-p150"
 source = "hub"
 manifest_name = "gr00t-n1.7-3b-p150"
