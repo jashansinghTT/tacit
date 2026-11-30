@@ -511,6 +511,11 @@ the job is created (`status`: `queued`, `running`, `done`, `failed`, `cancelled`
   `include_video`, `cameras`, `source: human|mix`, `device: tt:N`, `policy: gr00t|act|diffusion`, deploy targets
   other than `cpu`. `test_ood` on a task with `randomisation.ood: null` is 400.
 
+Every robot action route needs a processed skill (`status: ready`, DECISIONS 34): otherwise 409
+`skill_not_ready` with `detail.next_step` = `tt tacit skill process <skill>`, and the pipeline's robot steps
+are `waiting` ("Needs 01: process the video", no command, no run call). Exports also need the expert's
+consent to motion data (409 `consent_required`).
+
 `tacit.robot.api.pipeline_state(skill_id)` gives the robot steps of `GET /api/skills/{id}/pipeline` (status,
 job, summary, the CLI arguments and the run call with its defaults). The `tacit` verbs `task init|check`,
 `dataset build|inspect`, `train [--dagger N]`, `eval`, `export`, `deploy <run> [--soak 30m] | --status | --stop` (and
