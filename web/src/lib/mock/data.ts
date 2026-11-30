@@ -407,8 +407,8 @@ export function seedBox(): BoxStatus {
   })
   return {
     speech_queue: { listen: 0, interactive: 1, batch: 2, busy: true },
-    // CONTRACT 2b shape: the host figures ride in `host`; normalizeBox splits the name out
-    host: { name: 'tt-blackhole-01', cpu_pct: 4.7, ram_pct: 12.5, ram_gb: 249.3 } as unknown as string,
+    host: 'tt-blackhole-01',
+    host_load: { cpu_pct: 4.7, ram_pct: 12.5, ram_gb: 249.3 },
     devices: [0, 1, 2, 3].map((i) => ({
       index: i,
       board_type: 'p300c',

@@ -93,9 +93,9 @@ export interface HostStats {
 export interface BoxStatus {
   /** The chip-1 voice gate: queued listen / interactive / batch requests. */
   speech_queue?: { listen: number; interactive: number; batch: number; busy: boolean }
-  /** The host name (normalised: CONTRACT 2b sends `host` as an object with the CPU and RAM figures). */
   host: string
-  host_stats?: HostStats | null
+  /** CPU and RAM of the host (CONTRACT 2b, DECISIONS 16). */
+  host_load?: HostStats | null
   devices?: BoxDevice[]
   updated_at: string
   chips: BoxChip[]

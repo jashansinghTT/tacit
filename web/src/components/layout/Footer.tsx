@@ -23,7 +23,7 @@ export function Footer({ onOpenAbout }: { onOpenAbout: () => void }) {
   const health = useHealth()
   const box = useBoxStatus()
   const s = summarizeBox(box.data, box.isError)
-  const host = box.data?.host_stats
+  const host = box.data?.host_load
   const version = health.data?.version ? `Tacit ${health.data.version}` : 'Tacit'
   return (
     <footer className="flex h-12 shrink-0 items-center justify-between gap-vesper-6 border-t border-t-vesper-border-tertiary bg-vesper-background-primary px-vesper-6 py-vesper-3">
