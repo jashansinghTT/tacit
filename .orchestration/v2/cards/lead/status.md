@@ -1,6 +1,6 @@
 # Status: lead
 State: running
-Updated: 2026-11-30T22:33:52+00:00
+Updated: 2026-11-30T23:04:14+00:00
 
 ## Works
 - Five workers live in tmux `tacit-v2` (app, robot, ui, qa, ui2; cli's card complete, ui2 enabled 20:33Z); supervisor up.
@@ -21,7 +21,7 @@ Updated: 2026-11-30T22:33:52+00:00
 - cli slice 1 reviewed: integration branch 2149 passed (2 accepted env failures), scope and PR.md fine.
 - Hardware: all four chips lent to cli (1 and 3 now, 0 and 2 from 19:00 UTC): H0, the GR00T placement test
   (DECISIONS 27), then H6 and H10-H17. cli hands every chip back in board.json when done.
-- Decisions 14-38 (38: Watch trial N replays the evaluated episode itself, checked against its row; 37: no more GR00T tries, evidence to the user; 36: one MuJoCo for product, sim tests and published numbers, fixtures not luck; 35: an insert never names its container as the thing put in; 33: commands wrap; 34: robot steps wait for the processed skill; 31: GR00T's bundle hangs on any chip, layout stays; 30: consent gates every export of a skill's data; 29: run-remaining-steps and tacit run are one server-side job; 26: no tt device status/tt-smi on held chips; 27: GR00T placement test, tt-model #181;
+- Decisions 14-39 (39: robot's human-source stretch, time-boxed 23:45Z; 38: Watch trial N replays the evaluated episode itself, checked against its row; 37: no more GR00T tries, evidence to the user; 36: one MuJoCo for product, sim tests and published numbers, fixtures not luck; 35: an insert never names its container as the thing put in; 33: commands wrap; 34: robot steps wait for the processed skill; 31: GR00T's bundle hangs on any chip, layout stays; 30: consent gates every export of a skill's data; 29: run-remaining-steps and tacit run are one server-side job; 26: no tt device status/tt-smi on held chips; 27: GR00T placement test, tt-model #181;
   28: every run param with a flag is rendered).
 - H0 passed (speech warm boot 3 min 40 s); chip 1 back. env.sh now sets TT_MANIFEST_PATH (local supplement,
   Tacit fc51e7e) so tt tacit works for every session; checked with tt tacit status --help.
@@ -45,7 +45,15 @@ Updated: 2026-11-30T22:33:52+00:00
   backend 211+4s no extras, contract 83, sim 164+6s, web 48 + build. app: pyzmq in robot extra next.
 - 22:3xZ: app pyzmq (1d50ada) as 26118b2, ui slice 4 (2a59cd6; preview test 5/5 at load 18) as 85174d0. Main 85174d0:
   backend 212+4s, contract 83, sim 164+6s, web 57 + build, 0 mp4.
-- Reviews: ui2 slice 2 after it merges main (TwinTab modify/delete: keep ui2's deletion), app audit narrative, ui webcam + Watch, qa merges.
+- ui2 slice 2 (412c874; smoke 114 at load 20) merged as aaabea3; main web 57 + build, contract 83. Release asked of app.
+- robot stretch (DECISIONS 39) by 23:45Z.
+- ui2 slice 3 (e4dd88c; smoke 114 at load 28) merged as 1f15719; ui2 card done. Main web 57 + build, contract 83. Port clash 22:40-22:46 on :5719 was my
+  ui2 gate's vite; ui makes the e2e port configurable (TACIT_E2E_PORT, no reuse): ui2 5739, lead gates 5749 after it lands.
+- Release 3bdf2bc verified (app's install check + lead's tag check); tt pin moved (backup .bak-8174a34); first tt tacit
+  after the bump failed once to exec (cli reopened, 30 min). qa: final walkthrough on 3bdf2bc.
+- In gate: app 45fa8e7 (audit narrative), robot 77d4d70 (stretch: human 960/1000 vs scripted 911/1000 generated;
+  policies equal, test_id 96 vs 96, test_ood 62 vs 57, p 0.56).
+- Reviews: ui2 slice 2, app audit narrative, ui webcam + Watch, robot stretch, qa merges. New release after ui2 slice 2.
 - Next state commit: qa content/runs/review, ui slice3 screenshots (at its review).
 
 ## Blockers

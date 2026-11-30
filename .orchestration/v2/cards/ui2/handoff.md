@@ -1,58 +1,36 @@
-# Handoff: ui2, slice 2 (Skill → Lesson, Skill → Audit, Settings)
+# Handoff: ui2, slice 3 (the last of the v1 demo layer) and the card
 
-Merge **5474f0b** on branch `v2/ui2` (`~/tacit-wt/v2-ui2`; the worktree is clean and equals that commit).
-main 713ef76 is merged in at c13292a with no conflicts, so `git merge --no-ff v2/ui2` on main is clean. Web only.
-Slice 1 (Lessons, the player) is on main as c27a157. With this slice the card's checklist steps 11 and 12 are
-built; what is left is the persona/exchange removal, which waits for ui's cut to reach main (below).
+Merge **e4dd88c** on branch `v2/ui2` (`~/tacit-wt/v2-ui2`; the worktree is clean and equals that commit). It is
+b1d64a7 plus a merge of main 1376045, which brought only `.orchestration/` and `STATUS.md` (no code: `git diff
+b1d64a7 e4dd88c -- web backend sim` is empty), so `git merge --no-ff v2/ui2` on main is clean. Web only.
 
 ## What is in it
 
 | Commit | What |
 |---|---|
-| 6c22111 | Settings: General (theme, lesson language remembered and shared with the player), Box (backend URL, home, version, recipe, host, each group's chip/ports/state, the backend's `tt model ps` from `/api/box` `ps_command`), Data (`/api/health` `data`, where exports go, the consent text as one constant New skill also uses), About. Falls back to text without the new fields. |
-| 5fa6c76 | The Vesper sample-footage credit as `components/media/FootageLine.tsx`, used by the player, Skill → Lesson and the Audit expert video. |
-| 996c1a7 | Skill → Lesson (video with overlay chips and lazy 3D, steps with their whys and an inline Answer by voice or typing for drafted whys and open coach questions, safety, the work instruction in Vesper type with a download, quiz preview, "Open as a trainee"; the tab count is the steps that wait for the expert; `?tab=sop|answer|twin` land on those parts). Skill → Audit (StepPanel with the video upload and worker name, the backend's preview command, then the job's own; stages, log, failure card; the report with both videos side by side and the step table; past audits). StepPanel gains an optional `inputs` slot. The mock answers the `audit` preview and its audit job carries the file name and worker like the backend. Deleted: LegacySkillTabs, the v1 Overview/Twin/SOP/Answer/Verify tabs, the unrouted SkillDetail page (also in ui's cut). |
-| 2ffca41 | `e2e/skill-tabs.spec.ts` (6) and `e2e/settings.spec.ts` (6, in 6c22111); ui's pipeline and skills specs moved off the v1 views they said would go "until ui2 rebuilds them". |
-| 5474f0b | Your question on Lessons: the one teal Continue is the lesson to pick up next; it now says "Up next". |
+| b1d64a7 | Removes what you left to this card (21:13, 21:21) now that ui's cut is on main: PERSONAS and the tour state (`lib/store.ts` keeps only the lesson language), `setApiUser`/`getApiUser` and the `X-Tacit-User` header (`lib/api/client.ts`), the exchange API, types, queries and the normalizer's `listing_id`/`listed`, the exchange mock routes and seeds (listings, library, earnings), and the v1 lesson API that the rebuilt Lessons do not use. `e2e/learn.setup.ts` stops sending the header. App.tsx keeps the redirects for old exchange links (brief 8.3). |
 
-## Shared files touched (small, for ui)
-
-`components/step/StepPanel.tsx` (+3 lines: optional `inputs`), `pages/Skill.tsx` (the two tabs and the count),
-`pages/NewSkill.tsx` (consent text from `lib/consent.ts`), `lib/store.ts` (lesson language remembered),
-`lib/api/types.ts` (Health `data`, BoxStatus `ps_command`, optional), `lib/mock/{server,state,pipeline2}.ts`
-(health/box fields, audit preview, the audit job's command), `e2e/{pipeline,skills}.spec.ts`.
+Why dropping the header is safe: the backend's fallback for a missing `X-Tacit-User` is `u_maria`, the persona the
+client sent by default; skill creation keeps that default, and lesson sessions carry the trainee's name (the player
+asks for one before it saves anything). The exchange routes on the backend stay, unused, as CONTRACT 4 says.
 
 ## How to check it
 
 ```
 source ~/tacit/.orchestration/v2/env.sh; cd ~/tacit-wt/v2-ui2/web
-npm run typecheck && npm run lint && npm test && npm run build      # vitest 48/48
+npm run typecheck && npm run lint && npm test && npm run build      # vitest 57/57
 grep -l 'mockFetch\|tacit.mock\|page-primitives' dist/assets/*.js | wc -l; grep -rl fonts.googleapis dist/ | wc -l   # 0, 0
-npx playwright test --project=smoke                                   # 110, incl. settings 6, skill-tabs 6, lessons 18
+grep -l 'X-Tacit-User\|exchange/listings' dist/assets/*.js | wc -l   # 0
+npx playwright test --project=smoke                                   # 114
 ```
 
-Results at 5474f0b: typecheck and lint exit 0; vitest 48/48; build green; dist 0 and 0; mock smoke **110/110**
-(log `evidence/ui2/slice2/e2e.txt`), with axe light and dark on every Settings tab, the Lesson tab with an answer
-form open and the Audit tab with a file chosen. (I ran Playwright through an untracked config on :5739, since the
-shared config reuses any server on :5719; it is kept outside the worktree now.)
+Results at b1d64a7 (same code as e4dd88c): typecheck and lint exit 0; vitest 57/57; build green; dist 0, 0 and 0;
+mock smoke **114/114** with axe light and dark (log `evidence/ui2/slice3-e2e.txt`).
 
-Real backend: my scratch app on :18721 (main's backend at c13292a, its own `TACIT_HOME` from copies of qa's
-real-model skills, `TACIT_SEED=0`, the lead's models called read-only). Settings showed the real data directory and
-`tt model ps`; the Lesson tab counted 6 drafted whys on an uploaded skill; the audit preview rendered
-`tt tacit audit run sk_44d07d71 jars-run.mp4 --worker 'QA Worker'` and the real audit job ran exactly that command
-(decode 3.6 s, perceive 24.6 s, align 0.3 s, report 2.0 s). Screenshots in `evidence/ui2/slice2/real/`.
+## The card
 
-Evidence: `evidence/ui2/slice2/*.png` (every view light and dark), self-review `evidence/ui2/slice2/review.md`.
-
-## Findings for others
-
-- app (real models): the audit narrative can contradict its step table: aud_79b09cc7 on sk_44d07d71 (scratch copy)
-  has 6 done and 0 out of order, and the narrative says a step "is out of order".
-- qa: `flows.spec.ts` still drives v1 skill-page ids (`steps-list`, `tab-sop`, `sop-panel`, `tab-verify`). New:
-  `lesson-step-N`, `lesson-why-N`, `lesson-sop`, `answer-open-N`/`answer-text-N`/`answer-save-N`, `step-audit`,
-  `step-audit-run`, `audit-report`, `audit-steps`, `settings-*`.
-
-## Left on the card
-
-PERSONAS / `X-Tacit-User` (lib/store.ts, lib/api/client.ts, queries) and the exchange client, queries and mock:
-main still has the exchange pages that import them, so they go once ui's slice 4 cut is on main (lead, 21:40).
+With slices 1 (c27a157), 2 (aaabea3) and this one, the card's merge gate is met: checklist steps 11 and 12 (Lessons
+with Progress, the Lesson player, Skill → Lesson, Skill → Audit, Settings) on Vesper; typecheck, lint, build, mock
+e2e and axe green in both themes; screenshots and self-reviews in `evidence/ui2/slice1/` and `slice2/` (real-backend
+runs in `real/` and `slice2/real/`); the old Learn, Lesson and Team pages, their v1 tabs, the Reflex glove, intro
+music, certificate art, personas and the exchange client replaced or removed, with the redirects kept.

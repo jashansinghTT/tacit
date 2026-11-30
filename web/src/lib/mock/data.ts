@@ -1,10 +1,6 @@
 // Seed data for mock mode. Shapes follow docs/API.md exactly; content mirrors the seeded demo.
 import type {
   BoxStatus,
-  EarningsEntry,
-  LicenseType,
-  Listing,
-  ListingDetail,
   ProgressRow,
   QA,
   Sample,
@@ -168,7 +164,6 @@ function sortSkill(): Skill {
       policy: { status: 'trained', success_rate: 0.9, trials: 20, trained_at: iso(8, 11) },
       gr00t: { last_run: iso(8, 12) },
     },
-    listing_id: 'lst_sort',
     models_used: [
       { model: 'MediaPipe', chip: null, calls: 382, p50_ms: 8.7, backend: 'cpu' },
       { model: 'HaMeR', chip: 0, calls: 764, p50_ms: 4.8, backend: 'tt' },
@@ -194,7 +189,6 @@ interface Brief {
   score: number
   status?: Skill['status']
   verification?: 'verified' | 'suspect' | 'pending'
-  listing?: string | null
   safety?: string[]
   expert?: Skill['expert']
   policy?: Skill['robot']['policy']
@@ -227,13 +221,12 @@ function briefSkill(b: Brief): Skill {
       policy: b.policy ?? { status: 'untrained', success_rate: null, trials: null, trained_at: null },
       gr00t: { last_run: null },
     },
-    listing_id: b.listing ?? null,
     models_used: sortSkill().models_used.map((m) => ({ ...m, calls: Math.round(m.calls * (dur / SCENE_DURATION)) })),
   }
 }
 
 const valve = briefSkill({
-  id: 'sk_valve', title: 'Isolate and open the coolant valve', daysAgo: 21, score: 0.91, listing: 'lst_valve',
+  id: 'sk_valve', title: 'Isolate and open the coolant valve', daysAgo: 21, score: 0.91,
   summary: 'Lock out the pump, confirm zero pressure on the gauge, then open the coolant valve a quarter turn at a time.',
   steps: [
     ['Lock out the pump', 'Turn the pump isolator to OFF and hang your tag on it.', 'A running pump behind a closed valve is the one thing that can hurt you here.'],
@@ -288,88 +281,7 @@ export function summarize(s: Skill): SkillSummary {
     expert: { id: s.expert.id, name: s.expert.name },
     thumb: s.id === 'sk_fake' ? `${M}/samples/fake.jpg` : s.steps[1]?.keyframe ?? s.steps[0]?.keyframe ?? null,
     duration: s.source.duration, steps_count: s.steps.length, verification_status: s.verification.status,
-    listed: Boolean(s.listing_id),
   }
-}
-
-// ---------------------------------------------------------------------------------------------
-// Exchange
-
-interface ListingSeed {
-  id: string
-  skill_id: string
-  title: string
-  summary: string
-  expert: { id: string; name: string }
-  plant: string
-  industry: string
-  robot_types: string[]
-  price: Record<LicenseType, number>
-  sold: number
-  rating: number | null
-  daysAgo: number
-  demo: boolean
-  thumb: number
-}
-
-const listingSeeds: ListingSeed[] = [
-  { id: 'lst_sort', skill_id: 'sk_sort', title: 'Kit an M6 bracket set', summary: 'Two-handed kitting from bins into a slotted tray, with a variant check. 6 steps, 38 s cycle.', expert: maria, plant: 'Fremont Assembly', industry: 'Electronics assembly', robot_types: ['franka', 'ur5'], price: { training: 49, robot_deploy: 499, exclusive: 9900 }, sold: 7, rating: 4.8, daysAgo: 8, demo: false, thumb: 2 },
-  { id: 'lst_valve', skill_id: 'sk_valve', title: 'Isolate and open the coolant valve', summary: 'Lockout, gauge check and a staged valve opening. Safety-critical gaze checks included.', expert: maria, plant: 'Fremont Assembly', industry: 'Maintenance', robot_types: ['franka'], price: { training: 39, robot_deploy: 349, exclusive: 6900 }, sold: 3, rating: 4.6, daysAgo: 19, demo: false, thumb: 1 },
-  { id: 'lst_pcb', skill_id: 'sk_ext_pcb', title: 'Seat a PCB in an edge connector', summary: 'Angle-in, rock-down insertion with a latch check. Fine wrist motion, 4 steps.', expert: { id: 'x_lucia', name: 'Lucía Herrera' }, plant: 'Monterrey Electronics', industry: 'Electronics assembly', robot_types: ['franka', 'ur5', 'kinova'], price: { training: 59, robot_deploy: 649, exclusive: 12900 }, sold: 12, rating: 4.9, daysAgo: 33, demo: true, thumb: 3 },
-  { id: 'lst_harness', skill_id: 'sk_ext_harness', title: 'Route a cable harness through clips', summary: 'Two-handed routing with tension control across six clips on a board.', expert: { id: 'x_bence', name: 'Bence Kovács' }, plant: 'Győr Automotive', industry: 'Automotive', robot_types: ['ur5'], price: { training: 69, robot_deploy: 790, exclusive: 14500 }, sold: 5, rating: 4.7, daysAgo: 41, demo: true, thumb: 4 },
-  { id: 'lst_carton', skill_id: 'sk_ext_carton', title: 'Fold and tape a shipping carton', summary: 'Flap order, square check and a single tape pass. A good first deformable-object skill.', expert: { id: 'x_tanya', name: 'Tanya Brooks' }, plant: 'Memphis Fulfilment', industry: 'Logistics', robot_types: ['franka', 'ur5'], price: { training: 29, robot_deploy: 299, exclusive: 4900 }, sold: 18, rating: 4.5, daysAgo: 55, demo: true, thumb: 5 },
-  { id: 'lst_vials', skill_id: 'sk_ext_vials', title: 'Rack vials without touching the caps', summary: 'Pick-and-place of 2 ml vials into a 50-well rack, grip below the cap. Cleanroom gaze checks.', expert: { id: 'x_mei', name: 'Mei Tanaka' }, plant: 'Basel Fill & Finish', industry: 'Pharma', robot_types: ['franka', 'kinova'], price: { training: 79, robot_deploy: 990, exclusive: 18000 }, sold: 9, rating: 5.0, daysAgo: 12, demo: true, thumb: 6 },
-  { id: 'lst_fixture', skill_id: 'sk_ext_fixture', title: 'Load a part into a CNC vise', summary: 'Clean the jaws, seat on parallels, tap down and torque. Includes the chip-clearing step.', expert: { id: 'x_kenji', name: 'Kenji Mori' }, plant: 'Nagoya Machining', industry: 'Machining', robot_types: ['ur5'], price: { training: 49, robot_deploy: 590, exclusive: 9900 }, sold: 4, rating: 4.4, daysAgo: 27, demo: true, thumb: 1 },
-]
-
-export function seedListings(): Listing[] {
-  return listingSeeds.map((l) => ({
-    id: l.id, skill_id: l.skill_id, title: l.title, summary: l.summary,
-    thumb: `${M}/skills/sk_sort/kf_0${l.thumb}.jpg`, preview_video: `${M}/samples/sort.mp4`,
-    expert: l.expert, plant: l.plant, industry: l.industry, robot_types: l.robot_types, verified: true,
-    consent: { motion: true, gaze: true, voice_text: true, raw_video: false, signed_by: l.expert.id, signed_at: iso(l.daysAgo) },
-    price: l.price, currency: 'USD', royalty_split: { expert: 0.7, plant: 0.3 }, licenses_sold: l.sold,
-    rating: l.rating, created_at: iso(l.daysAgo), demo: l.demo,
-  }))
-}
-
-export function listingDetail(l: Listing, skills: Skill[]): ListingDetail {
-  const own = skills.find((s) => s.id === l.skill_id)
-  const skill: Skill = own ?? {
-    ...briefSkill({
-      id: l.skill_id, title: l.title, summary: l.summary, daysAgo: 30, score: 0.93,
-      expert: { ...l.expert, title: 'Expert' },
-      steps: [
-        ['Prepare', 'Set out the parts as the card shows.', 'A fixed layout means the hands never search.'],
-        ['Main motion', l.summary, 'Recorded from the expert.'],
-        ['Check', 'Check the result against the reference.', 'Catch it here, not downstream.'],
-      ],
-      policy: { status: 'trained', success_rate: 0.88, trials: 20, trained_at: iso(20) },
-    }),
-  }
-  const safeSkill: Skill = { ...skill, source: { ...skill.source, video: null } }
-  return {
-    ...l,
-    skill: safeSkill,
-    contents: { episodes: 200, hours_of_motion: Math.round(skill.source.duration * 200 / 36) / 100, formats: ['tacit-json', 'lerobot'] },
-    terms: `Demo licence. The licensee may use the motion, gaze and text data of "${l.title}" to train and evaluate robot policies and training material, under the licence type purchased. Raw video and face data are not included and never leave the plant. Royalties: ${Math.round(l.royalty_split.expert * 100)}% to the expert, ${Math.round(l.royalty_split.plant * 100)}% to the plant. No payment is taken in this demo.`,
-  }
-}
-
-const buyers = ['Atlas Robotics', 'Halcyon Arms', 'Northwind Automation', 'Kestrel Labs', 'Brightline Robotics']
-
-export function seedEarnings(): EarningsEntry[] {
-  const rows: [number, string, LicenseType, number][] = [
-    [96, 'lst_valve', 'training', 39], [88, 'lst_valve', 'robot_deploy', 349], [71, 'lst_valve', 'training', 39],
-    [64, 'lst_sort', 'training', 49], [52, 'lst_sort', 'training', 49], [44, 'lst_sort', 'robot_deploy', 499],
-    [37, 'lst_sort', 'training', 49], [30, 'lst_sort', 'robot_deploy', 499], [22, 'lst_sort', 'training', 49],
-    [14, 'lst_sort', 'robot_deploy', 499], [6, 'lst_sort', 'training', 49],
-  ]
-  return rows.map(([d, lid, type, price], i) => ({
-    at: iso(d, 9 + (i % 7)), listing_id: lid,
-    skill_title: lid === 'lst_sort' ? 'Kit an M6 bracket set' : 'Isolate and open the coolant valve',
-    buyer: buyers[i % buyers.length], license_type: type, amount: Math.round(price * 0.7 * 100) / 100,
-  }))
 }
 
 // ---------------------------------------------------------------------------------------------

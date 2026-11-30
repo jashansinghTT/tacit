@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
 import { QueryClient, useQuery } from '@tanstack/react-query'
-import { useApp } from '../store'
 import { api, sockets } from './index'
 import type { Job } from './types'
 
@@ -27,15 +26,8 @@ export const qk = {
   tracks: (id: string) => ['tracks', id] as const,
   twin: (id: string) => ['twin', id] as const,
   pointcloud: (url: string) => ['pointcloud', url] as const,
-  lessons: (u: string) => ['lessons', u] as const,
-  lesson: (id: string) => ['lesson', id] as const,
-  progress: ['progress'] as const,
   robotScene: ['robot-scene'] as const,
   robot: (id: string) => ['robot', id] as const,
-  listings: (f: object = {}) => ['listings', f] as const,
-  listing: (id: string) => ['listing', id] as const,
-  library: (u: string) => ['library', u] as const,
-  earnings: (u: string) => ['earnings', u] as const,
 }
 
 export const useHealth = () => useQuery({ queryKey: qk.health, queryFn: api.health, refetchInterval: 15_000, retry: false })
@@ -65,30 +57,9 @@ export const useAudit = (skillId: string | undefined, auditId: string | null) =>
 export const usePointcloud = (url: string | null | undefined) =>
   useQuery({ queryKey: qk.pointcloud(url ?? ''), queryFn: () => api.pointcloud(url!), enabled: Boolean(url), staleTime: Infinity })
 
-export function useLessons() {
-  const persona = useApp((s) => s.persona)
-  return useQuery({ queryKey: qk.lessons(persona), queryFn: api.lessons })
-}
-export const useLesson = (id: string | undefined) =>
-  useQuery({ queryKey: qk.lesson(id ?? ''), queryFn: () => api.lesson(id!), enabled: Boolean(id) })
-export const useProgress = () => useQuery({ queryKey: qk.progress, queryFn: api.progress, refetchInterval: 10_000 })
-
 export const useRobotScene = () => useQuery({ queryKey: qk.robotScene, queryFn: api.robotScene, staleTime: Infinity, retry: 1 })
 export const useRobot = (id: string | undefined) =>
   useQuery({ queryKey: qk.robot(id ?? ''), queryFn: () => api.robot(id!), enabled: Boolean(id) })
-
-export const useListings = (f: { q?: string; industry?: string; robot?: string; verified?: boolean } = {}) =>
-  useQuery({ queryKey: qk.listings(f), queryFn: () => api.listings(f), placeholderData: (prev) => prev })
-export const useListing = (id: string | undefined) =>
-  useQuery({ queryKey: qk.listing(id ?? ''), queryFn: () => api.listing(id!), enabled: Boolean(id) })
-export function useLibrary() {
-  const persona = useApp((s) => s.persona)
-  return useQuery({ queryKey: qk.library(persona), queryFn: api.library })
-}
-export function useEarnings() {
-  const persona = useApp((s) => s.persona)
-  return useQuery({ queryKey: qk.earnings(persona), queryFn: api.earnings })
-}
 
 /**
  * Follows a job: `WS /ws/jobs/{id}` pushes every change; if the socket fails, poll

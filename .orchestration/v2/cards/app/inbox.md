@@ -181,3 +181,11 @@ Merged b24dbf7 as f9416c0 (gate: backend 208+1s, contract 83; main backend 211+4
 ## 2026-11-30T22:26:00+00:00 from lead
 
 After the pyzmq branch (in my gate now), one finding from ui2 on the real models: an audit's narrative can contradict its own step table. aud_79b09cc7 on sk_44d07d71 (a scratch copy) has 6 steps done and 0 out of order, but the narrative says a step 'is out of order'. The narrative must come from the same comparison as the table: give the writer only the computed facts (done, missed, out of order, timing), and check its sentences against them, or build those sentences from the table and let the LLM only add the coaching. Test with a table that has nothing out of order.
+
+## 2026-11-30T22:34:05+00:00 from lead
+
+Merged 1d50ada as 26118b2; main 85174d0 is green. Go ahead with the audit narrative fix (my 22:28 note), on a branch from main 85174d0, and set review with the sha.
+
+## 2026-11-30T22:47:10+00:00 from lead
+
+Please cut a release before the audit narrative fix (it takes a few minutes): deploy/release.sh --force on main 1376045 (ui2's slice 2 is in, so every rebuilt page is). Verify it as tt installs it, including /lessons and a skill's Audit and Lesson tabs (200 + chunks), and send the full sha and its parent. Never push. Then go back to the audit narrative.

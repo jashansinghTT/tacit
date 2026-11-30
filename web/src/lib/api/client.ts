@@ -7,16 +7,6 @@ import type { ApiErrorBody } from './types'
  */
 export const MOCK = import.meta.env.VITE_TACIT_MOCK === '1'
 
-let currentUser = 'u_maria'
-
-export function setApiUser(id: string) {
-  currentUser = id
-}
-
-export function getApiUser() {
-  return currentUser
-}
-
 export class ApiError extends Error {
   status: number
   code: string
@@ -40,7 +30,7 @@ export interface RequestOptions {
 
 /** Low-level fetch: same signature for the real network and the in-app mock. */
 export async function rawFetch(path: string, opts: RequestOptions = {}): Promise<Response> {
-  const headers: Record<string, string> = { 'X-Tacit-User': currentUser, ...opts.headers }
+  const headers: Record<string, string> = { ...opts.headers }
   let body: BodyInit | undefined
   if (opts.form) {
     body = opts.form

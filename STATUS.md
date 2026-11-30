@@ -2,11 +2,11 @@
 
 ## v2 (in progress)
 
-Updated: 2026-11-30 22:33 UTC by the lead (tacit-v2-lead)
+Updated: 2026-11-30 23:04 UTC by the lead (tacit-v2-lead)
 
 **State: Phase 3: `tt launch tacit` works on the real box (all hardware steps pass; cli's card is done, its PRs ready to push); skill content passes qa's three findings on the real models; robot M2 (realistic observations and variation), the plant's main pages (ui slice 3) and the trainee's Lessons and player (ui2 slice 1) are merged; the release is being remade from that main; Skill -> Lesson and Audit and Settings (ui2), the accessibility pass (ui), robot M3 and qa's final checks are in progress; GR00T's bundle hangs on this box (yours to raise).** The plan is
 `.orchestration/v2/PLAN.md` (Tacit on tt-cli: `tt launch tacit`, `tt tacit …`, a simple Vesper UI, a
-realistic robot pipeline). Decisions with reasons: `.orchestration/v2/DECISIONS.md` (38). Interfaces:
+realistic robot pipeline). Decisions with reasons: `.orchestration/v2/DECISIONS.md` (39). Interfaces:
 `.orchestration/v2/CONTRACT.md`.
 
 ### What works end to end
@@ -30,11 +30,12 @@ realistic robot pipeline). Decisions with reasons: `.orchestration/v2/DECISIONS.
 - **Failure cards can be checked on purpose**: `TACIT_FAULT=<job kind>` at app start makes those jobs
   fail through their real failure path (test-only, 89a3e98); a robot-side error shows on the robot steps
   instead of breaking the pipeline page.
-- **tt's install path for Tacit works locally** (DECISIONS 15): local tag `v2.0.0b1` = `8174a34` (main
-  `47d84b4` plus the built UI: robot M2, the content fixes, the plant's main pages, Lessons and the player);
-  `uv tool install 'tacit @ git+file:///home/jashan/tacit@8174a34'` gives `tacit 2.0.0b1 (8174a34)`, and
-  `tacit serve` serves the API, the UI and the Lessons pages. tt's local supplement pins it: `tt tacit exec
-  --version` reinstalled Tacit at the new pin in 3 s. The tag is remade as merges land; nothing is
+- **tt's install path for Tacit works locally** (DECISIONS 15): local tag `v2.0.0b1` = `3bdf2bc` (main
+  `1376045` plus the built UI: robot M3, the content fixes, every rebuilt page including Lessons, the player,
+  Skill -> Lesson and Audit and Settings); `uv tool install 'tacit @ git+file:///home/jashan/tacit@3bdf2bc'`
+  gives `tacit 2.0.0b1 (3bdf2bc)` and serves every page (app's check). tt's local supplement pins it. The first
+  `tt tacit` call after the pin change reinstalled Tacit and then failed once to start it (a second call
+  worked); `cli` is reproducing that in PR A. The tag is remade as merges land; nothing is
   pushed. Evidence: `.orchestration/v2/evidence/app/release.md`.
 - **Tacit's side of the tt contract** (app slice 3, 8c61b69): `tacit recipes --json`, `tacit status --json`,
   `tacit up` (reuses running groups by container name, rolls back only what it served, starts the app
@@ -95,8 +96,8 @@ realistic robot pipeline). Decisions with reasons: `.orchestration/v2/DECISIONS.
   endpoint) in 3 min 40 s warm (917 s cold); `tt model ps` shows it healthy from its status port.
   Evidence: `.orchestration/v2/evidence/cli/hardware.md`.
 - **`tt tacit …` works on this box for every session**: `env.sh` points tt at the local supplement
-  (`~/.local/share/tacit-v2/supplement-local.toml`), which installs Tacit `8174a34` from this checkout until it is
-  pushed (backup of the old pin next to it).
+  (`~/.local/share/tacit-v2/supplement-local.toml`), which installs Tacit `3bdf2bc` from this checkout until it is
+  pushed (backups of the old pins next to it).
 - **Eight of the nine models serve through tt** (all but GR00T; cli step 1): `tt serve … --detach` on
   tt-cli branch C with the cohost-capable tt-model; vision (chip 0, local build, 626 s cold), speech
   (chip 1, 917 s), llm (chip 2, 724 s); every member answers and `tt model ps` shows them healthy (lead
@@ -148,26 +149,32 @@ realistic robot pipeline). Decisions with reasons: `.orchestration/v2/DECISIONS.
   Lesson player with its step rail, Watch and Practise, captions under the video, narration, the 3D view, "Ask the
   expert" (answers written by the LLM on chip 2 and spoken on chip 1), the quiz and a passed record. The Reflex
   glove, intro music, certificate art and the Team page are gone. Evidence: `.orchestration/v2/evidence/ui2/slice1/`.
+- **Skill -> Lesson and Audit, and Settings** (ui2 slice 2, aaabea3): Skill -> Lesson with inline answers to the
+  drafted whys and the work instruction; Skill -> Audit as a step panel that shows `tt tacit audit run …` before it
+  runs; Settings (General, Box, Data, About) with backend-rendered commands and real paths only. Every page of the
+  design brief is now rebuilt on Vesper except the webcam capture in New skill (ui, in progress). The v1 personas,
+  the X-Tacit-User header and the exchange client are gone (ui2 slice 3, 1f15719).
 - Tests on `main` (85174d0): backend 212 passed (4 skipped) without the optional robot packages; contract 83; sim
   164 passed (6 skipped: LeRobot load and GR00T live) in sim's own locked project; web typecheck, lint, unit 57,
-  build clean.
+  build clean (also on aaabea3 after ui2's slice 2, with contract 83).
   Independent regression by `qa` on 32dd9a1: backend, sim, web typecheck/lint/build, mock e2e 27 and the
   v2 API acceptance suite (13 passed, 50 waiting on features, 0 failed); `.orchestration/v2/evidence/qa/RESULTS.md`.
 
 ### In progress (on branches, not merged)
-- `cli`: **done**. tt-cli PRs A, B and C and the installer-test fix are ready to push, each with PR.md (testing
+- `cli`: reopened for 30 minutes on one PR A finding (the first `tt tacit` after a pin change failed once to start
+  Tacit after reinstalling it). Otherwise done: tt-cli PRs A, B and C and the installer-test fix are ready to push, each with PR.md (testing
   tables include the hardware runs); H0-H8, H10-H17 and H19 pass on Tacit `bde4172` (above). The lead's final gate
   (20:48Z) matched every count: integration 2149, C 2055, A 2031, B 2086, fix 2018 passed, only the 2 accepted
   environment failures, no AI attribution. Phase 4 (lead): pin the final Tacit release in the supplement and in A/B.
 - `app`: an audit's narrative must agree with its own step table (ui2 found one saying a step was out of order when
   none was). On main since the release: ui2's three additions, an interrupted job's log saying why it stopped,
   and pyzmq in the robot extra (26118b2). Its card is otherwise complete (slices 1-9, handoff.md).
-- `robot`: **done** (M1, M2, M3 on main; handoff.md).
+- `robot`: M1-M3 on main. One stretch, time-boxed to 23:45Z (DECISIONS 39): robot demonstrations generated from the
+  expert's own recorded motion (98/100 generate on the real vase skill), trained and evaluated paired against the
+  scripted expert's, reported whichever way it comes out.
 - `ui`: the webcam capture rebuilt on Vesper (the last v1 island, in New skill), and Watch trial N on robot's
   route (DECISIONS 38, on main since d817ba0).
-- `ui2`: slice 2 (Skill -> Lesson with inline answers to drafted whys, Skill -> Audit as a step panel with its
-  command, Settings) passed its own gates; it merges main and resolves one conflict with ui's slice 4 (a v1 tab
-  both touched), then the lead gates it. Then the persona and exchange leftovers.
+- `ui2`: **done** (slices 1-3 on main; handoff.md).
 - `qa`: on main 548828f, **Done 3 passes on the real models** (the jars insert now reads "Insert item into jar";
   checks name jar integrity, insertion and stability), **the consent checks pass** on robot's merged code (dataset
   409, the CLI's card, a queued export stops when consent is withdrawn), **Done 4 passes** (quick preset: test-ood
