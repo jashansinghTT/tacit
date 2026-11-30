@@ -407,7 +407,8 @@ def parser() -> argparse.ArgumentParser:
     add(p, "--sim-val-workers", type=int, default=2)
     add(p, "--threads", type=int, default=2)
     add(p, "--resume", action="store_true")
-    add(p, "--dagger", type=int, default=0, help="DAgger rounds after training (the policy drives, the expert labels)")
+    add(p, "--dagger", type=int, default=0, help="DAgger rounds after training (the policy drives, the expert labels); "
+                                                 "with noisy_state it does not help yet, see dagger.py")
     common(p)
     p.set_defaults(fn=cmd_train)
 

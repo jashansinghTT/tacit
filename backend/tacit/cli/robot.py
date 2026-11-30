@@ -176,7 +176,8 @@ def register(app: typer.Typer) -> None:
               sim_val_every: int = typer.Option(None, "--sim-val-every", help="Steps between checkpoints run in simulation."),
               sim_val_episodes: int = typer.Option(None, "--sim-val-episodes", help="Validation episodes per checkpoint."),
               dagger: int = typer.Option(None, "--dagger", help="DAgger rounds after training (0-10): the policy "
-                                                                "drives, the expert labels, fine-tune."),
+                                                                "drives, the expert labels, fine-tune. With noisy "
+                                                                "perception it does not help yet (the best policy is kept)."),
               detach: bool = DETACH, json_out: bool = JSON) -> None:
         """Train a policy on a dataset: episode-level validation, checkpoints chosen in simulation."""
         body = _opts(steps=steps, seeds=seeds, preset=preset, policy=policy, device=device, batch=batch, lr=lr,

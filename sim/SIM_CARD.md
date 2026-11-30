@@ -69,7 +69,11 @@ them.
 | `noisy_state` (default) | position error N(0, 5 mm) per axis, yaw error N(0, 0.09 rad), 2 control steps (67 ms) late, 2% of readings dropped (the last one is held) | estimated from the perceived poses and the gripper: closed on something within 5 cm of the TCP and lifted means carrying; released inside the target bin means the task is done | exact |
 
 The scripted expert that labels demonstrations always reads the true state (a privileged teacher);
-DART noise in the executed commands teaches recoveries.
+DART noise in the executed commands teaches recoveries. That works for demonstrations, but not for
+DAgger with `noisy_state`: there the expert corrects the student's own states by millimetres the
+student cannot perceive, and fine-tuning on those labels made the policy worse every round (sort2:
+50/50 on validation, then 35, 26, 12; with `privileged` observations a round keeps 50/50). DAgger
+therefore keeps the better policy and stays off by default.
 
 ## What success means
 

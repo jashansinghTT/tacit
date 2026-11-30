@@ -17,6 +17,13 @@ where it has never been shown what to do. Each round here:
 
 The final policy is the best of the original and every round by simulated validation (a later round
 wins ties: it has seen more of its own mistakes). Test splits are never used.
+
+Measured (sort2, evidence/robot/m2.md): with `privileged` observations a round keeps the policy at
+50/50 on validation; with `noisy_state` every round makes it worse (50/50 -> 35, 26, 12 of 50; round 1
+scores 57/100 against BC's 98/100 on the same test episodes). The expert corrects from the true pose
+by millimetres the student cannot see through its noisy, late perception (the imitation gap), so
+fine-tuning on those labels teaches dithering. Selection keeps the original, so the result is never
+worse than BC, but DAgger stays off by default until the labels come from what the student observes.
 """
 
 from __future__ import annotations
