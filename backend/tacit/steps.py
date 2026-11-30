@@ -15,7 +15,7 @@ import importlib.util
 import logging
 from pathlib import Path
 
-from . import commands, jobs, recipes
+from . import commands, jobs, recipes, runall
 from .storage import load_skill
 
 log = logging.getLogger("tacit.steps")
@@ -197,7 +197,9 @@ def skill_steps(skill_id: str) -> list[dict] | None:
     if not skill:
         return None
     state = robot_state(skill_id)
-    return [_skill_step(skill)] + [_robot_step(k, state.get(k) or {}) for k in ROBOT_KEYS]
+    out = [_skill_step(skill)] + [_robot_step(k, state.get(k) or {}) for k in ROBOT_KEYS]
+    out[0]["run_all"] = runall.run_all(skill_id, out)   # "Run remaining steps": one job, the command `tacit run` is
+    return out
 
 
 # ---------------------------------------------------------------------------------------- preview
