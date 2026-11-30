@@ -1,6 +1,6 @@
 # Handoff: robot, M2 (realistic observations and variation)
 
-Branch `v2/robot` at `01050e1` (merged with main at 6bfe983). Evidence: `~/tacit/.orchestration/v2/evidence/robot/m2.md`
+Branch `v2/robot` at `2be9845` (merged with main at 6bfe983; the review's two fixes on top). Evidence: `~/tacit/.orchestration/v2/evidence/robot/m2.md`
 (+ `m2/`: run summaries, manifests, metrics, evals, the soak, exports, DAgger, the held-out breakdown).
 M1's handoff is merged (f7fd487).
 
@@ -12,7 +12,7 @@ M1's handoff is merged (f7fd487).
 | MCAP round trip | tests on every build; the sort2 gate dataset: 812 files, 2,451,948 messages decoded back |
 | 30-minute soak with 0 errors | 1,800.9 s, 1,258 episodes, 888,746 queries: 0 errors, 0 timeouts, 0 fallbacks; p50 0.80 ms, p99 3.94 ms |
 | SIM_CARD.md | `sim/SIM_CARD.md` |
-| tests | sim 141 passed, 2 skipped (GR00T live) with TACIT_LEROBOT_PYTHON; backend 199 passed, 1 skipped (at 01050e1) |
+| tests (at 2be9845) | sim, own locked project (MuJoCo 4.0.1): 139 passed, 4 skipped as qa runs it, 141 passed + 2 skipped with TACIT_LEROBOT_PYTHON; sim, root env: 141 passed, 2 skipped; backend 199 passed, 1 skipped; contract 81 passed, 0 xfailed |
 
 Realistic runs: sort2 10.9 min, kit3 14.5 min end to end (noisy perception, per-episode variation,
 1,000 demonstrations, 20k steps x 3 seeds, 100 + 100 test episodes).
@@ -56,3 +56,10 @@ Realistic runs: sort2 10.9 min, kit3 14.5 min end to end (noisy perception, per-
 GR00T paired 50-episode baseline + open-loop check (waits for chip 3), human-demonstration export (S0,
 LeRobot + MCAP, consent required), the ZeroMQ environment bridge with its loopback equality test, Isaac
 scripts marked "not run: no GPU".
+
+## Review fixes (at 2be9845)
+
+- DECISIONS 36: sim/uv.lock on MuJoCo 4.0.1; mujoco>=4.0,<5 in sim/pyproject.toml and the root pyproject.toml (one
+  line in app's file, as the decision says); SIM_CARD.md names 4.0.1; small fixtures privileged, nominal and
+  `dataset.build(dart=False)`, CLI/API fixtures 8 demonstrations; the sim dev group tests MCAP and ONNX too.
+- Contract: `tacit train --dagger-episodes --dagger-steps`; tests/contract/test_grammar.py has no PENDING xfails.

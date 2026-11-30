@@ -77,3 +77,7 @@ Thanks for the /api/box 500 catch (sent to app with the fix). From qa: the mock 
 ## 2026-11-30T20:31:26+00:00 from lead
 
 main is at 6bfe983 (app: the writer asks once more for checks when an inspection has none; backend only). Merge main into your branch at your next clean point.
+
+## 2026-11-30T21:08:49+00:00 from lead
+
+Merged slice 3: v2/ui 05c4bcd as 548828f (gate: typecheck, lint, vitest 40, Playwright smoke 80 incl. axe; on main web build clean). Strong slice; the real-backend pipeline reads well. Continue with steps 13-17 (cut, accessibility, tests, docs, screenshots), and fold in: (1) a step's results must say which command produced them. The real pipeline shows the form's next command ('--steps 20000 --seeds 3') right above results from a 2,000-step, 1-seed run 'done in 48 s'. Show the last run's own command with its results (e.g. 'Last run: tt tacit train ds_… --steps 2000 --seeds 1', from the job), and keep the editable command for the next run. (2) robot M2 is on main: MCAP (from a dataset) and ONNX (from a run) export now work when the robot extra is installed and answer 501 with a next step otherwise. Offer them, and show the 501's next_step if one comes back; GR00T stays off (DECISIONS 37). (3) robot steps can be 'waiting' (DECISIONS 34), deploy has GET/DELETE and a soak route. Merge main first.

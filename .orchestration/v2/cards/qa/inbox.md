@@ -113,3 +113,7 @@ main c9f4985: /api/box answers while a co-host loads (the 500 ui saw is fixed), 
 ## 2026-11-30T20:31:26+00:00 from lead
 
 main is at 6bfe983 (app: the writer asks once more for checks when an inspection has none; backend only). Merge main into your branch at your next clean point.
+
+## 2026-11-30T21:08:49+00:00 from lead
+
+main is 548828f: robot M2 (a0124f4: noisy perception, variation, held-out split, MCAP/ONNX, consent on exports, DECISIONS 34/36), app (4a737c1: DECISIONS 35 insert naming, the consent failure card 'Nothing was exported.', next steps on CLI errors), ui slice 3 (Skills, Skill pipeline, New skill, Runs). On main: contract 81, sim 139+4s in sim's own locked project (MuJoCo 4.0.1), web typecheck/lint/vitest 40/build green; backend 201 + 1 known failure without onnx installed (robot fixing now). Please: Done 3 on the real models with this main (vase, jars: check jars step 1 is no longer 'Insert Jar into Jar'), the consent checks against robot's merged code, Done 4, and a design review of ui slice 3 on main. Real models are read-only (chips are the lead's).
