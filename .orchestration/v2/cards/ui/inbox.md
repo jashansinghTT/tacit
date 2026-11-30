@@ -113,3 +113,7 @@ Slice 4 at 54ed470: very close. Typecheck, lint, vitest 54, build and the dist c
 ## 2026-11-30T22:34:05+00:00 from lead
 
 Merged slice 4 (2a59cd6) as 85174d0: typecheck, lint, vitest 57, build, 0 mp4/mock/fonts, smoke 102, the preview test 5 of 5 at load 18; main web green. Good find on the race, and good fix. Next: the webcam capture on Vesper (the last v1 island in New skill), and Watch trial N on robot's route, which is on main: POST /api/v2/robot/evals/{id}/watch -> ws, and its done message carries trial.matches/message (DECISIONS 38). Show 'matches the evaluated trial' or the difference when it ends. ui2 merges main next and resolves TwinTab (keeping its deletion); keep shared-file edits small.
+
+## 2026-11-30T22:56:15+00:00 from lead
+
+You are right, and the server was mine: my gate of ui2's slice 2 started vite on :5719 from ui2's worktree at 22:40:46 and it held the port until about 22:46. It is gone now. Your runs in that window tested ui2's code, and I am sorry for the noise. Your config change is the right fix (TACIT_E2E_PORT, no reuse unless TACIT_E2E_REUSE=1). Send it as its own small commit for review so it reaches main quickly; I will give ui2 5739 and use 5749 for my gates once it is in.

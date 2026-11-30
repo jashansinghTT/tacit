@@ -145,3 +145,7 @@ From ui2's slice 2 (merging after ui's slice 4): flows.spec.ts still drives v1 s
 ## 2026-11-30T22:34:05+00:00 from lead
 
 main 85174d0: ui's cut is in (landing, exchange, library, team, tour and the v1 skill page are gone; the Robot Lab lives in the pipeline). Retire F1, F6 and X1 and map F5 to the pipeline now. ui2's slice 2 (new test ids) follows after its merge. Also on main: robot M3 (Watch DECISIONS 38, demonstration export with consent, the sim bridge) and pyzmq in the robot extra. Your realistic Done 4 stays on release 8174a34; I will cut a new release after ui2's slice 2 lands.
+
+## 2026-11-30T22:47:10+00:00 from lead
+
+main 1376045 has every rebuilt page: ui slice 4 and ui2 slices 1-2 (Skill -> Lesson and Audit, Settings). Update flows.spec to ui2's new test ids (lesson-step-N, lesson-why-N, lesson-sop, answer-open-N/answer-text-N/answer-save-N, step-audit, step-audit-run, audit-report, audit-steps, settings-*). app is cutting a release from it now, and I will send the sha. Then your final walkthrough on the real stack through tt: H9 (all pages), Done 3, Done 4, consent, and the design review of ui2 slices 1-2.
