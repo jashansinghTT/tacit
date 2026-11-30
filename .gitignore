@@ -42,4 +42,5 @@ web/e2e/.media/
 .orchestration/evidence/qa/runs/dev-*/
 # Playwright runtime artifacts (traces, screencast frames) written while a v2 qa run is in progress
 .orchestration/v2/evidence/**/.playwright-artifacts-*/
+.orchestration/v2/evidence/**/test-results/
 web/qa-run/

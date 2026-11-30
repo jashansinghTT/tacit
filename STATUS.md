@@ -2,7 +2,7 @@
 
 ## v2 (in progress)
 
-Updated: 2026-11-30 17:45 UTC by the lead (tacit-v2-lead)
+Updated: 2026-11-30 17:36 UTC by the lead (tacit-v2-lead)
 
 **State: Phase 1 (foundations); app slices 1-2 merged, three of four model groups up through tt.** The plan is
 `.orchestration/v2/PLAN.md` (Tacit on tt-cli: `tt launch tacit`, `tt tacit …`, a simple Vesper UI, a
@@ -28,9 +28,13 @@ realistic robot pipeline). Decisions with reasons: `.orchestration/v2/DECISIONS.
 ### In progress (on branches, not merged)
 - `cli`: tt-cli branch C installed as `tt` (local); 7 bundles pulled through `tt model pull` (~77 GB,
   12 min); served through tt and ready: vision (chip 0, 626 s), llm (chip 2, 724 s), speech (chip 1,
-  917 s); gr00t (chip 3) still compiling (busy on the CPU, not stuck). Evidence: `.orchestration/v2/evidence/cli/serve/ready.tsv`.
-- `robot`: statistics, TaskSpec v1, parallel evaluation, the `tacit-sim` command (M1 in progress).
-- `ui`: React 19.3 and Vesper in; shell and primitives next.
+  917 s); gr00t (chip 3) not answering: one process at ~100% CPU, silent since 17:16 (cli is checking
+  whether it is a long silent step or a busy-wait; it cannot be restarted while the stray tt-flash
+  lives). Evidence: `.orchestration/v2/evidence/cli/serve/ready.tsv`.
+- `robot`: M1 nearly complete on its branch: statistics, TaskSpec v1 with splits, parallel evaluation,
+  step-based trainer with episode-level validation, LeRobot v3/v2.1 writers with a validator, `tacit-sim`,
+  the robot v2 API on the app's job system, and the robot verbs in `tacit`.
+- `ui`: React 19.3 and Vesper 0.5.3 in, Vesper styles, Tacit tokens and theme script; shell next.
 - `qa`: API/CLI and browser acceptance suites for "Done means" (skip what has not landed), design
   rubric (`.orchestration/v2/evidence/qa/design-rubric.md`), regression runner.
 
@@ -56,9 +60,10 @@ realistic robot pipeline). Decisions with reasons: `.orchestration/v2/DECISIONS.
 - The standing list (pushes, PRs, publishing, upstream merges) is in PLAN.md "Needs the user".
 
 ### Next
-`cli` finishes the four groups and hands the chips to the lead; `app`: release script, pinned vision
-build, then the tt contract (`tacit up`/`down`/`status`/`recipes`, `vision build`, release script); `robot` M1; `ui` shell
-and primitives (then `ui2` starts).
+`cli` hands over the chips (GR00T once it answers); `app` finishes the release script, then the tt contract
+(`tacit up`/`down`/`status`/`recipes`, contract files); `robot` hands in M1 with evidence; `ui` shell and
+primitives (then `ui2` starts); `qa` regresses each merge. No model stop or restart while the stray
+tt-flash lives (DECISIONS 20).
 
 Watch: `tmux attach -t tacit-v2`, `deploy/team/v2/board.sh`, `python3 deploy/team/v2/peek.py <card> 20`.
 
