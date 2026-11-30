@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import asyncio
 import logging
+import re
 import statistics
 from collections import defaultdict
 from pathlib import Path
@@ -160,6 +161,7 @@ async def _process_skill(job: jobs.Job, skill_id: str) -> dict:
     try:
         struct, sb1 = await writer.write_structure(skill, steps, objects_seen)
         extra_served.append(sb1)
+        struct = await writer.distinct_whys(struct)   # a reason copied onto several steps teaches nothing
         job.stage_progress(0.5, "steps, why notes and robot program written")
         docs, sb2 = await writer.write_documents(struct)
         extra_served.append(sb2)
@@ -168,7 +170,7 @@ async def _process_skill(job: jobs.Job, skill_id: str) -> dict:
         job.stage_progress(1.0, f"LLM unavailable ({e})" + ("; used drafts" if struct is None else ""))
     struct = struct or _fallback_structure(steps)
     out_steps = []
-    groups = merge_groups(struct.get("steps", []), steps)
+    groups = merge_repeats(merge_groups(struct.get("steps", []), steps))
     old_to_new: dict[int, int] = {}
     for k, (w, g) in enumerate(groups, 1):
         t_start, t_end = min(s["t_start"] for s in g), max(s["t_end"] for s in g)
@@ -200,6 +202,9 @@ async def _process_skill(job: jobs.Job, skill_id: str) -> dict:
     title = skill["title"] if (load_skill(skill_id) or {}).get("title_locked") else (struct.get("title") or skill.get("title"))
     if skill.get("test") and not title.startswith("QA "):
         title = "QA " + title
+    names = struct.get("object_names") if isinstance(struct.get("object_names"), dict) else {}
+    skill["object_names"] = {str(k): str(v) for k, v in names.items() if k and v and str(k) != str(v)}   # detector label -> name
+    skill["checks"] = [str(c) for c in struct.get("checks") or [] if str(c).strip()][:8]
     skill.update({"title": title, "summary": struct.get("summary", ""), "steps": out_steps,
                   "sop_markdown": docs.get("sop_markdown", ""), "quiz": docs.get("quiz", [])[:5], "safety": docs.get("safety", [])[:4]})
     robot = skill.setdefault("robot", {})
@@ -273,10 +278,11 @@ async def _process_skill(job: jobs.Job, skill_id: str) -> dict:
 
 
 def merge_groups(written: list[dict], observed: list[dict]) -> list[tuple[dict, list[dict]]]:
-    """One step per observed interaction, each paired with the written step that describes it.
+    """Each written step with the observed interactions it stands for.
 
     Uses the writer's `covers` lists when they are consistent (every observed step at most once, in
-    order), numbering a written step that covers several; otherwise matches by index.
+    order): a written step covering several (a run of repetitions, the pieces of one action) stays one
+    step over their whole time span. Otherwise one step per observed interaction, matched by index.
     """
     by_obs = {s["index"]: s for s in observed}
     groups, seen = [], set()
@@ -294,17 +300,40 @@ def merge_groups(written: list[dict], observed: list[dict]) -> list[tuple[dict, 
             prev[1].append(by_obs[i])
         for _, g in groups:
             g.sort(key=lambda s: s["index"])
-        split = []  # a lesson, an audit and practice need one step per action, even when the writer merged them
-        for w, g in groups:
-            if len(g) == 1:
-                split.append((w, g))
-                continue
-            for k, obs in enumerate(g, 1):
-                title = (w.get("title") or obs.get("draft") or "Step")
-                split.append(({**w, "title": f"{title} ({k} of {len(g)})"}, [obs]))
-        return sorted(split, key=lambda wg: wg[1][0]["t_start"])
+        return sorted(groups, key=lambda wg: wg[1][0]["t_start"])
     by_index = {w.get("index"): w for w in written}
     return [(by_index.get(s["index"], {}), [s]) for s in observed]
+
+
+_ORDINALS = re.compile(r"\b(first|second|third|fourth|fifth|sixth|seventh|eighth|ninth|tenth|next|last|another|"
+                       r"\d+(st|nd|rd|th))\b\s*", re.I)
+
+
+def _same_run(a: dict, b: dict) -> bool:
+    """Two observed steps are repetitions of one action on the same kind of object."""
+    return all(a.get(k) == b.get(k) for k in ("action", "object", "to")) and bool(a.get("action"))
+
+
+def merge_repeats(groups: list[tuple[dict, list[dict]]]) -> list[tuple[dict, list[dict]]]:
+    """A backstop for a writer that still wrote one step per repetition with one copied why: consecutive
+    steps of the same repeated action that share a why become one step ("Insert flower (5×)")."""
+    out: list[list] = []   # [written step, observed steps, merged here]
+    for w, g in groups:
+        if out:
+            pw, pg, _ = out[-1]
+            if (writer._norm(w.get("why")) and writer._norm(w.get("why")) == writer._norm(pw.get("why"))
+                    and _same_run(pg[-1], g[0]) and w.get("why_source") != "expert"):
+                out[-1] = [pw, pg + list(g), True]
+                continue
+        out.append([w, list(g), False])
+    result = []
+    for w, g, merged_here in out:
+        if merged_here and w.get("title"):
+            base = " ".join(_ORDINALS.sub("", w["title"]).split()) or w["title"]
+            inst = (w.get("instruction") or "").rstrip(". ")
+            w = {**w, "title": f"{base} ({len(g)}×)", **({"instruction": f"{inst}. Repeat for each of the {len(g)}."} if inst else {})}
+        result.append((w, g))
+    return result
 
 
 def _clean_why(text: str) -> str:

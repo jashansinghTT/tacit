@@ -220,6 +220,18 @@ implemented. Everything above still works.
 `GET /api/health` → `{"ok": true, "version": "2.0.0b1", "home": "/home/<user>/.tacit", "recipe": "default", "pid": 41233}`.
 Cheap: no model probes. `home` tells this app from another checkout's.
 
+### Skill content
+- The writer's task goal is the user's title (`title` once the user set it, else the title given at ingest);
+  placeholders ("New skill", "Untitled", a file name) are not goals. Steps are written toward the goal; when it
+  says check, inspect, verify, test or sort, the steps are checks.
+- A run of repetitions (five flowers into a vase) is one step that says how many and what changes, and no two
+  steps share a why. If the writer still copies a why onto consecutive repetitions, they are merged into one
+  step titled with the count ("Insert flower (5×)").
+- `object_names` `{"<detector label>": "<what it is>"}`: the names the writer gave objects from the goal and the
+  scene (`{"cup": "candle jar"}`). Steps, the SOP and `robot.program` use the names; tracks keep the labels.
+- `checks` `[str]` (at most 8): what to look for and what passes, written when the goal is a check. The SOP's
+  "Check your work" list uses them.
+
 ### Jobs, logs and commands
 Every long action is a job. The snapshot (`GET /api/jobs/{id}`, and every snapshot on `WS /ws/jobs/{id}`):
 ```json
@@ -267,7 +279,8 @@ Every long action is a job. The snapshot (`GET /api/jobs/{id}`, and every snapsh
 - `POST /api/jobs/{id}/cancel` → the snapshot with `status: "cancelling"` (then `cancelled` on the socket);
   a job that had not started is `cancelled` at once. 409 `not_running` when it already ended, 404 when unknown.
 - `POST /api/skills/{id}/process`, `/verify` and `/audit` also return `command` (the job's `cli`).
-- New job kinds (robot): `task_check`, `dataset`, `train_v2`, `eval`, `export`, `deploy`, `soak`.
+- New job kinds (robot): `task_check`, `dataset`, `train_v2`, `eval`, `export`, `deploy`, `soak`; and `run`
+  (a skill's remaining steps, below).
 - Test-only fault switch: `TACIT_FAULT=<kind>[,<kind>…]` in the app's environment when it starts makes
   every job of those kinds fail when it starts its first stage (a job without stages, before its work),
   with the card cause `injected fault (TACIT_FAULT)`. The job's own failure handling runs (a faulted
@@ -286,7 +299,23 @@ Commands come from one renderer, `tacit.commands` (CONTRACT 2c): `render(verb, *
   `running` ("Booting · k of n answering"), `blocked` → `failed` (the summary names the holder), `absent`
   → `idle`. The setup step is `done` when the MediaPipe models and every required sample are present.
 - `GET /api/skills/{id}/pipeline` → that skill's steps in order: `skill`, `task`, `dataset`, `train`,
-  `eval`, `export`, `deploy`.
+  `eval`, `export`, `deploy`. The `skill` step also carries `run_all: {command, argv, run: {method, path,
+  params: {preset: "realistic", from}}}` for "Run remaining steps": `from` is the first of skill, task,
+  dataset, train, eval that is not `done` (null when the skill is unprocessed or every one is done), and
+  `command` is the `tt tacit run …` that starts the same job.
+- `POST /api/skills/{id}/run` `{preset: "quick"|"realistic" (default), from: "skill"|"task"|"dataset"|"train"|"eval"|null}`
+  → `{job_id, command}` (DECISIONS 29): one `run` job, `cli` = `tt tacit run <skill> --preset P [--from S]`.
+  Its stages are `skill, task, dataset, train, eval`; the steps before `from` are `skipped` (with `from`
+  null, the skill step is skipped when the skill is `ready`). Each step runs as its own job, started
+  through the same route as the step's own `run`; the stage gets that child's `job_id` and its `cli` once it
+  starts, and the run's log carries the child's lines indented. `from: train` uses the skill's newest
+  dataset, `from: eval` its newest trained run. The result: `{skill_id, preset, from, jobs: {step: job_id},
+  task_check, dataset_id, run_id, eval_id}`. A step that fails stops the run with a card naming the step
+  (`cause: "Train a policy failed: …"`), that step's log, and `tt tacit run <skill> --from <step>`; a task
+  the scripted expert cannot do stops before the dataset. Cancelling the run cancels the step it is on.
+  400 for a bad preset or step; 404 for an unknown skill; 409 `busy` (`detail.job_id`) while another run
+  of the skill is going, 409 `not_ready` (`detail.next_step`) when `from` needs a dataset or a policy that
+  does not exist yet.
 - Each step: `{"key", "title", "description", "command", "argv", "runs_on": "cpu|chip:N|chips:A-B|gpu-host",
   "status": "idle|queued|running|done|failed|cancelled|skipped", "job_id", "summary",
   "run": {"method": "POST", "path": "/api/…", "params": {defaults}}|null, "logs_command", "cancel_command"}`.
@@ -298,6 +327,11 @@ Commands come from one renderer, `tacit.commands` (CONTRACT 2c): `render(verb, *
   the step's own `command`. `unrendered` names edited params the grammar has no flag for (they still reach
   the job); `missing` names positionals nobody knows yet (then `command` is null). 400 for an unknown step,
   404 for an unknown skill.
+  Key `ingest` with `skill_id: null` (DECISIONS 32) previews New skill: `params {source: upload|sample|live,
+  video, sample_id, title, expert, consent}` → `tt tacit skill ingest <video> [--title T] [--expert NAME]
+  [--consent]`. A sample renders the path `tacit setup` stored it at, an upload the file's name; no file
+  yet gives `missing: ["video"]`; `source: live` gives `command: null` and `note` ("live capture runs in the
+  browser; the CLI ingests a recorded file"). 404 for an unknown sample.
   The robot steps come from the robot part (`tacit.robot.api.pipeline_state`). If it raises, the page
   still answers: every robot step is `failed` with the summary `Robot state unavailable: <error>`.
 
@@ -343,7 +377,8 @@ stdout holds only the JSON. Exit 0 ok, 1 error.
 `tacit` is the console script of the `tacit` distribution; tt forwards `tt tacit <verb> …` to it.
 - The app: `serve` (foreground), `up`, `down`, `status`, `recipes`, `vision build`, `setup`, `open`.
 - The pipeline (HTTP clients of the running app): `skill ingest|list|show|consent|process|verify`,
-  `run <video|skill> [--preset realistic|quick]`, `jobs`, `logs <job> [--follow]`, `cancel <job>`,
+  `run <video|skill> [--preset realistic|quick] [--from STEP] [--detach]` (uploads a video first, then starts
+  the `run` job above and follows its one log), `jobs`, `logs <job> [--follow]`, `cancel <job>`,
   `audit run|show`, `lesson list|show`, and the robot verbs `task`, `dataset`, `train`, `eval`, `export`,
   `deploy`, `sim` (the robot part's, in `cli/robot.py`).
 - The app is found at `TACIT_URL`, else `$TACIT_HOME/run/app.json` (written by `tacit serve`), else

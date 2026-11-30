@@ -13,7 +13,7 @@ from fastapi.responses import FileResponse, JSONResponse, Response, StreamingRes
 from fastapi.staticfiles import StaticFiles
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
-from . import commands, jobs, people, reflex, seed, steps
+from . import commands, jobs, people, reflex, runall, seed, steps
 from .box import box_status
 from .config import HOME, MEDIA, SAMPLES, VERSION, WEB_DIST, WEB_PUBLIC, endpoints, ensure_dirs, model_label, recipe_name
 from .db import LessonProgress, SkillRow, User, init_db, select, session
@@ -430,6 +430,21 @@ async def skills_process(skill_id: str):
     if running:
         return {"job_id": running.id, "command": running.cli}
     job = start_job(skill_id)
+    return {"job_id": job.id, "command": job.cli}
+
+
+@app.post("/api/skills/{skill_id}/run")
+async def skills_run(skill_id: str, request: Request):
+    """Run the skill's remaining steps as one job (DECISIONS 29): `{preset: quick|realistic, from: step|null}`."""
+    try:
+        body = await request.json() if await request.body() else {}
+    except ValueError:
+        return err(400, "bad_request", "the body must be JSON: {preset, from}")
+    body = body if isinstance(body, dict) else {}
+    try:
+        job = runall.start(skill_id, body.get("preset"), body.get("from"))
+    except runall.RunError as e:
+        return err(e.status, e.code, str(e), e.detail)
     return {"job_id": job.id, "command": job.cli}
 
 

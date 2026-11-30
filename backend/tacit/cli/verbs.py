@@ -189,14 +189,20 @@ def register(app: typer.Typer) -> None:
     def run_(
         target: str = typer.Argument(..., help="A video to make a skill from, or an existing skill id."),
         preset: str = typer.Option("realistic", "--preset", help="realistic (1,000 episodes, 20k steps x 3 seeds) or quick."),
+        from_: str = typer.Option(None, "--from", help="Start at this step (skill, task, dataset, train, eval); "
+                                                       "later steps use the newest results of the earlier ones."),
         title: str = typer.Option(None, "--title", help="For a video: the skill's name."),
         expert: str = typer.Option(None, "--expert", help="For a video: the expert in it."),
         consent: bool = typer.Option(False, "--consent", help="For a video: the expert agrees to their motion data being used."),
+        detach: bool = typer.Option(False, "--detach", help="Start the run and return; follow it with `logs`."),
         json_out: bool = typer.Option(False, "--json", help="Print the result as JSON on stdout."),
     ) -> None:
-        """Run every stage: the skill (from a video), the task check, a dataset, training and evaluation."""
+        """Run every stage: the skill (from a video), the task check, a dataset, training and evaluation.
+
+        One job in the app (the web UI's "Run remaining steps" is the same job); this follows its log."""
         ui = Ui()
-        run_verb(lambda: _run(target, preset, ui, title=title, expert=expert, consent=consent, json_out=json_out), json_out)
+        run_verb(lambda: _run(target, preset, ui, from_key=from_, title=title, expert=expert, consent=consent, detach=detach,
+                              json_out=json_out), json_out)
 
     # ------------------------------------------------------------------------------------ jobs
     @app.command("jobs", rich_help_panel=PANEL_JOBS)
@@ -357,62 +363,55 @@ def register(app: typer.Typer) -> None:
         run_verb(go)
 
 
-def _stage(ui: Ui, n: int, title: str, cmd: dict) -> None:
-    ui.say("")
-    ui.say(f"[{n}/5] {title}", "accent")
-    ui.note(cmd["command"])
+def _start_run(skill_id: str, preset: str, from_key: str | None) -> dict:
+    """POST /api/skills/{id}/run; a run already going or a missing input is a card that says what to do."""
+    res = call("POST", f"/api/skills/{skill_id}/run", json={"preset": preset, "from": from_key}, ok=(409,))
+    e = res.get("error") if isinstance(res, dict) else None
+    if not e:
+        return res
+    d = e.get("detail") or {}
+    if e.get("code") == "busy":
+        jid = d.get("job_id")
+        raise Failure(e.get("message", "A run is already going"), consequence="No second run was started.",
+                      actions=[f"Follow it: {tt(f'logs {jid} --follow')}", f"Stop it: {tt(f'cancel {jid}')}"])
+    raise Failure(e.get("message", "The run cannot start"), consequence="Nothing was started.",
+                  actions=[f"First: {d['next_step']}"] if d.get("next_step") else [])
 
 
-def _run(target: str, preset: str, ui: Ui, *, title=None, expert=None, consent=False, json_out=False) -> dict:
-    """`tacit run`: each stage through the API, following its job, with the command that runs it alone."""
-    from .. import commands
-    out: dict = {"ok": False, "preset": preset}
+def _run(target: str, preset: str, ui: Ui, *, from_key=None, title=None, expert=None, consent=False, detach=False,
+         json_out=False) -> dict:
+    """`tacit run`: start the app's run job (DECISIONS 29) and follow its log, which carries every step's."""
     path = Path(target)
     if path.suffix.lower() in VIDEO_TYPES or path.is_file():
-        _stage(ui, 1, "Skill from the video", commands.render("skill ingest", target, title=title, expert=expert, consent=consent))
         sid = _upload(path, ui, title=title, expert=expert, consent=consent)
-        start(f"/api/skills/{sid}/process", ui)
     else:
         sid = target
-        sk = call("GET", f"/api/skills/{sid}")
-        _stage(ui, 1, "Skill", commands.skill_process(sid))
-        if sk.get("status") == "ready":
-            ui.row("○", f"{sid} is ready: {sk.get('title')}", "muted")
-        else:
-            start(f"/api/skills/{sid}/process", ui)
-    out["skill_id"] = sid
-    out["skill"] = _skill_ready(sid, ui, hint=False)   # `run` goes on to the task itself
-
-    _stage(ui, 2, "Check the task (scripted expert, every split)", commands.render("task check", sid))
-    _, snap = start(f"/api/v2/robot/{sid}/task/check", ui, json={"episodes": 20})
-    check = snap.get("result") or {}
-    out["task_check"] = check
-    if not check.get("ok", True):
-        raise Failure("The scripted expert cannot do this task", detail=check.get("reason") or "",
-                      consequence="No dataset was built: a policy cannot learn what its teacher cannot do.",
-                      actions=[f"See the task and its check: {tt(f'task init {sid}')}", f"Edit the skill's steps, then: {tt(f'run {sid}')}"])
-
-    _stage(ui, 3, "Build a dataset", commands.render("dataset build", sid, preset=preset))
-    res, _ = start(f"/api/v2/robot/{sid}/datasets", ui, json={"preset": preset})
-    ds = out["dataset_id"] = res["dataset_id"]
-
-    _stage(ui, 4, "Train a policy", commands.render("train", ds, preset=preset))
-    res, _ = start(f"/api/v2/robot/datasets/{ds}/train", ui, json={"preset": preset})
-    run_id = out["run_id"] = res["run_id"]
-
-    _stage(ui, 5, "Evaluate against the scripted expert", commands.render("eval", run_id, skill=sid, preset=preset, baseline="scripted"))
-    res, _ = start("/api/v2/robot/evals", ui, json={"skill_id": sid, "target": run_id, "preset": preset, "baseline": "scripted"})
-    ev = out["eval"] = call("GET", f"/api/v2/robot/evals/{res['eval_id']}")
-    out["eval_id"], out["ok"] = res["eval_id"], True
+    res = _start_run(sid, preset, from_key)
+    jid = res["job_id"]
+    out: dict = {"ok": True, "skill_id": sid, "preset": preset, "job_id": jid, "command": res.get("command")}
+    ui.say(f"Run {jid}: {res.get('command')}", "accent")
+    if detach:
+        ui.say(f"→ Follow it: {tt(f'logs {jid} --follow')}")
+        if json_out:
+            emit_json(out)
+        return out
+    snap = follow(jid, ui)
+    result = snap.get("result") or {}
+    out.update({k: result.get(k) for k in ("jobs", "task_check", "dataset_id", "run_id", "eval_id")})
     ui.say("")
+    out["skill"] = _skill_ready(sid, ui, hint=False)   # `run` went on to the task itself
+    ev = out["eval"] = call("GET", f"/api/v2/robot/evals/{result['eval_id']}") if result.get("eval_id") else None
     try:
         from .robot import eval_table
-        table = eval_table(ev)
+        table = eval_table(ev) if ev else ""
     except (ImportError, KeyError, TypeError):
-        table = "\n".join(f"{s_['name']}: {s_.get('k')}/{s_.get('n')}" for s_ in ev.get("splits") or [])
+        table = "\n".join(f"{s_['name']}: {s_.get('k')}/{s_.get('n')}" for s_ in (ev or {}).get("splits") or [])
     if json_out:
         emit_json(out)
-    else:
+    elif table:
         typer.echo(table)
-    ui.say(f"Next: {tt(f'export {ds} --format lerobot')} · {tt(f'deploy {run_id}')}")
+    ds, run_id = out.get("dataset_id"), out.get("run_id")
+    nxt = [c for c in (tt(f"export {ds} --format lerobot") if ds else None, tt(f"deploy {run_id}") if run_id else None) if c]
+    if nxt:
+        ui.say("Next: " + " · ".join(nxt))
     return out
