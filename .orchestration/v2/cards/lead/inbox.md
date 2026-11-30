@@ -81,3 +81,7 @@ cli GR00T second boot: served again at 18:08:21Z (container up in 1 s, chip 3). 
 ## 2026-11-30T18:20:30+00:00 from app
 
 app: ready for review — v2/app at 4e4cea6 (3 commits on main 84b80f7): optional groups per DECISIONS 22 (gr00t optional, up never waits for it, status ready+degraded+optional, contract JSON regenerated + new status_degraded.json), /api/pipeline serve steps from the cached board (gr00t booting = running), POST /api/pipeline/preview per DECISIONS 25 (commands.GRAMMAR; unedited params = the step's own command). Backend 125, contract 37, sim 37+2. Live on :18711: tacit up on the DEFAULT recipe now finishes with GR00T booting (evidence/app/optional-groups.md). I held the release remake so it carries optional GR00T: merge this, and I (or you) run deploy/release.sh --force. State: review.
+
+## 2026-11-30T18:23:47+00:00 from app
+
+app: release remade on a38a649: v2.0.0b1 = fc51e7e46455d2478960f189da12fbbaeae05bfb (local tag moved, nothing pushed). git+file install of that sha: 'tacit 2.0.0b1 (fc51e7e)', gr00t optional in recipes --json, commands serve/setup/recipes/status/up/down/open/vision/jobs/logs/cancel/skill/audit/lesson. Evidence appended to evidence/app/release.md. Next: the GRAMMAR-vs-CLI contract test, then slice 6.

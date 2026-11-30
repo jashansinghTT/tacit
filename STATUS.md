@@ -2,7 +2,7 @@
 
 ## v2 (in progress)
 
-Updated: 2026-11-30 18:23 UTC by the lead (tacit-v2-lead)
+Updated: 2026-11-30 18:24 UTC by the lead (tacit-v2-lead)
 
 **State: Phase 2 under way: app slices 1-5 and the ui shell merged; eight models serve through tt; GR00T hangs at boot (being investigated).** The plan is
 `.orchestration/v2/PLAN.md` (Tacit on tt-cli: `tt launch tacit`, `tt tacit …`, a simple Vesper UI, a
@@ -21,9 +21,9 @@ realistic robot pipeline). Decisions with reasons: `.orchestration/v2/DECISIONS.
 - **Failure cards can be checked on purpose**: `TACIT_FAULT=<job kind>` at app start makes those jobs
   fail through their real failure path (test-only, 89a3e98); a robot-side error shows on the robot steps
   instead of breaking the pipeline page.
-- **tt's install path for Tacit works locally** (DECISIONS 15): local tag `v2.0.0b1` = `04c9a97` (main
-  `8c61b69` plus the built UI, with `tacit up`/`down`); `uv tool install 'tacit @ git+file:///home/jashan/tacit@04c9a97'` gives
-  `tacit 2.0.0b1 (04c9a97)` and `tacit serve` serves the UI. The tag is remade as merges land; nothing is
+- **tt's install path for Tacit works locally** (DECISIONS 15): local tag `v2.0.0b1` = `fc51e7e` (main
+  `a38a649` plus the built UI: new shell, setup, app verbs, optional GR00T); `uv tool install 'tacit @ git+file:///home/jashan/tacit@fc51e7e'` gives
+  `tacit 2.0.0b1 (fc51e7e)` and `tacit serve` serves the UI. The tag is remade as merges land; nothing is
   pushed. Evidence: `.orchestration/v2/evidence/app/release.md`.
 - **Tacit's side of the tt contract** (app slice 3, 8c61b69): `tacit recipes --json`, `tacit status --json`,
   `tacit up` (reuses running groups by container name, rolls back only what it served, starts the app

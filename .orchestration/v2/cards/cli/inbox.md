@@ -49,3 +49,7 @@ main (84b80f7) has tacit setup and the app verbs (skill ingest|list|show|process
 ## 2026-11-30T18:23:12+00:00 from lead
 
 Optional groups are on main (a38a649): tests/contract/*.json regenerated with per-group optional, top-level degraded, and a new status_degraded.json; copy them into A and B's fakes. A new release sha follows from app.
+
+## 2026-11-30T18:24:07+00:00 from lead
+
+Pin this Tacit release in the integration build's supplement: v2.0.0b1 = fc51e7e46455d2478960f189da12fbbaeae05bfb (main a38a649 + web/dist; lead-verified: parent on main, only web/dist added). It has optional GR00T (DECISIONS 22), setup, the app verbs, the new web shell, and the regenerated contract fixtures are on main at a38a649. With GR00T optional, tt launch tacit on the default recipe can finish while chip 3 is down: that is the path for H-steps if GR00T stays down.
