@@ -35,7 +35,12 @@ def test_cli_ingest_makes_a_ready_skill(api, cli, ingested, rec):
     assert sk["status"] == "ready", f"skill {sid} is {sk['status']}"
 
     steps = sk.get("steps") or []
-    assert len(steps) >= 3, f"at least 3 steps, got {len(steps)}"
+    assert steps, "the skill has steps"
+    # repeats merge into one step (app's writer), so count coverage, not steps: they span most of the clip
+    duration = float((sk.get("source") or {}).get("duration") or 0)
+    covered = sum(max(0.0, s["t_end"] - s["t_start"]) for s in steps)
+    if duration:
+        assert covered >= 0.5 * duration, f"steps cover {covered:.1f} s of a {duration:.1f} s clip"
     for s in steps:
         assert s.get("title", "").strip() and s.get("instruction", "").strip(), f"step {s.get('index')} has text"
         assert s.get("why", "").strip(), f"step {s.get('index')} has a why"
@@ -48,6 +53,8 @@ def test_cli_ingest_makes_a_ready_skill(api, cli, ingested, rec):
     rec.save("content.json", {"titles": titles, "whys": whys, "summary": sk.get("summary")})
     assert len(set(titles)) >= 0.6 * len(titles), f"steps are distinct actions, not repeats: {titles}"
     assert len(set(whys)) >= 0.6 * len(whys), f"each step has its own why, not one repeated: {sorted(set(whys))}"
+    if re.search(r"\b(check|inspect|verify)", sk.get("title", ""), re.I):
+        assert re.search(r"^#+ .*check", sk.get("sop_markdown", ""), re.I | re.M), "an inspection's SOP says what to check"
 
     v = sk.get("verification") or {}
     assert v.get("status") in ("verified", "suspect"), f"verification ran: {v}"

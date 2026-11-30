@@ -114,6 +114,28 @@ class Ingested:
         self.missing_flags: list[str] = []
 
 
+def _ingest_source(api) -> tuple[Path, str]:
+    """The clip to ingest and its title: QA_VIDEO if set, else a real sample the app serves (`tacit setup`, the
+    candle jars first: an inspection task), else the mock clip. QA_INGEST_TITLE overrides the title."""
+    if os.environ.get("QA_VIDEO"):
+        video = Path(os.environ["QA_VIDEO"])
+        assert video.is_file(), f"no video to ingest at {video}"
+        return video, os.environ.get("QA_INGEST_TITLE", video.stem.replace("_", " ").capitalize())
+    samples = [x for x in api.get("/api/samples").json() if x.get("kind", "real") == "real"]
+    samples.sort(key=lambda x: x["id"] != os.environ.get("QA_SAMPLE", "smp_jars"))
+    if samples:
+        smp = samples[0]
+        dst = Path(os.environ.get("TMPDIR", "/tmp")) / f"tacit-qa-{smp['id']}.mp4"
+        if not dst.exists():
+            with api.stream("GET", smp["video"]) as r:
+                r.raise_for_status()
+                with dst.open("wb") as f:
+                    for chunk in r.iter_bytes():
+                        f.write(chunk)
+        return dst, os.environ.get("QA_INGEST_TITLE", smp["title"])
+    return qa.DEFAULT_VIDEO, os.environ.get("QA_INGEST_TITLE", "Sort parts into trays")
+
+
 @pytest.fixture(scope="session")
 def ingested(api, cli) -> Ingested:
     """Done 3 from the CLI: `tt tacit skill ingest <video>` on the real models, shared by the robot flows.
@@ -124,9 +146,7 @@ def ingested(api, cli) -> Ingested:
     if reuse:
         return Ingested(reuse, None, 0.0, {"reused": True})
     qa.models_or_skip(api)
-    video = Path(os.environ.get("QA_VIDEO", qa.DEFAULT_VIDEO))
-    assert video.is_file(), f"no video to ingest at {video} (set QA_VIDEO)"
-    title = os.environ.get("QA_INGEST_TITLE", "Sort parts into trays")
+    video, title = _ingest_source(api)
     t0 = time.perf_counter()
     p = cli.run(["skill", "ingest", str(video), "--title", title, "--expert", qa.EXPERT, "--consent", "--json"],
                 timeout=float(os.environ.get("QA_INGEST_TIMEOUT", 1800)), require_tt=qa.STRICT)
