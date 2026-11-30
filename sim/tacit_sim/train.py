@@ -127,8 +127,11 @@ def load_dataset(dataset_dir) -> dict:
     new_starts = new_ends - lengths
     idx = np.concatenate([np.arange(s, e) for s, e in zip(starts, ends)])
     take = {k: z[k][idx] for k in ("obs", "tcp", "yaw", "tgt_pos", "tgt_yaw", "grip")}
-    labels = chunk_labels(take["tcp"], take["yaw"], take["tgt_pos"], take["tgt_yaw"], take["grip"],
-                          new_starts, new_ends)
+    if "chunk" in z.files:       # precomputed chunk labels (DAgger: the expert's lookahead from each state)
+        labels = z["chunk"][idx].astype(np.float32)
+    else:
+        labels = chunk_labels(take["tcp"], take["yaw"], take["tgt_pos"], take["tgt_yaw"], take["grip"],
+                              new_starts, new_ends)
     meta_path = (npz.parent / "meta.json")
     meta = json.loads(meta_path.read_text()) if meta_path.exists() else {}
     return {"obs": take["obs"].astype(np.float32), "labels": labels, "starts": new_starts, "ends": new_ends,

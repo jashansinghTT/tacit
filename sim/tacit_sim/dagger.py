@@ -5,8 +5,11 @@ where it has never been shown what to do. Each round here:
 
 1. rolls the current policy out on fresh train-split seeds (dataset seed 50 + round, disjoint from the
    original dataset and the val/test splits), with the episode's variation and observation model;
-2. labels every visited state with the scripted expert's command from that state (the expert is pure
-   state feedback, so it can label any state), and records what the policy observed;
+2. labels every visited state with what the scripted expert would do from there: the simulator's state
+   is saved, the expert drives the next CHUNK steps, and the state is restored exactly (the expert is
+   pure state feedback, so it can start from any state). Labelling a chunk with the expert's later
+   commands along the *student's* path instead answers states the student caused, and fine-tuning on
+   that made the policy worse; the record also keeps what the policy observed;
 3. aggregates those episodes (failed ones too: their labels are still the right corrections) with
    everything so far, and
 4. fine-tunes the policy from its own weights and normalisation for `steps`, then runs simulated
@@ -32,6 +35,54 @@ from .control import check, run_pool
 DAGGER_SEED_BASE = 50          # dataset seeds 50+ for rollouts (datasets use 0-49 by convention)
 
 
+def _save(env) -> dict:
+    """Set the episode aside: the lookahead runs on a copy of MuJoCo's data, so the original (solver warm
+    start and derived quantities included) is never touched; the env's own state is copied too."""
+    import copy
+
+    mon = env.monitor
+    saved = {"data": env.data, "q_cmd": env.q_cmd.copy(), "grip_cmd": env.grip_cmd,
+             "queue": copy.deepcopy(env._ctrl_queue), "t": env.t, "steps": env.steps,
+             "monitor": (mon.index, mon.phase, mon.lost_steps, list(mon.completed), mon.regrasps, mon.dropped)}
+    env.data = copy.copy(env.data)
+    return saved
+
+
+def _restore(env, saved: dict) -> None:
+    import copy
+
+    env.data = saved["data"]
+    env.q_cmd, env.grip_cmd = saved["q_cmd"].copy(), saved["grip_cmd"]
+    env._ctrl_queue = copy.deepcopy(saved["queue"])
+    env.t, env.steps = saved["t"], saved["steps"]
+    mon = env.monitor
+    mon.index, mon.phase, mon.lost_steps, completed, mon.regrasps, mon.dropped = saved["monitor"]
+    mon.completed = list(completed)
+
+
+def expert_chunk(env, expert) -> np.ndarray:
+    """[CHUNK, ACT_DIM]: the expert's next CHUNK commands from this state, relative to the TCP and yaw now
+    (the `features.chunk_labels` layout). The simulation is put back exactly as it was."""
+    from .features import ACT_DIM, CHUNK
+    from .ik import wrap_period
+
+    saved = _save(env)
+    tcp0, yaw0 = env.tcp_pos(), env.gripper_yaw()
+    out = np.zeros((CHUNK, ACT_DIM), dtype=np.float32)
+    try:
+        for k in range(CHUNK):
+            a = expert.act()
+            yaw = env.gripper_yaw()
+            tgt_yaw = yaw + wrap_period(a.yaw - yaw, math.pi)
+            out[k, 0:3] = a.pos - tcp0
+            out[k, 3] = (tgt_yaw - yaw0 + math.pi / 2) % math.pi - math.pi / 2
+            out[k, 4] = a.grip
+            env.step_ee(a.pos, a.yaw, a.grip)
+    finally:
+        _restore(env, saved)
+    return out
+
+
 class _Recording:
     """Wrap an observation function and keep the last observation it produced."""
 
@@ -44,7 +95,8 @@ class _Recording:
 
 
 def student_episode(job: dict) -> dict:
-    """One rollout of the policy with expert labels on every visited state (arrays as `collect_episode`)."""
+    """One rollout of the policy with expert labels on every visited state (arrays as `collect_episode`,
+    plus `chunk`: the expert's lookahead chunk per step; `lookahead=False` skips it, for tests)."""
     from .demos import make_observer
     from .env import HOME_TCP, SimEnv
     from .expert import ScriptedExpert
@@ -57,10 +109,14 @@ def student_episode(job: dict) -> dict:
     obs_fn = _Recording(make_observer(job["variation"], env, seed) or observe)
     ctrl = PolicyController(job["policy_path"], observer=obs_fn)
     expert = ScriptedExpert(env)
-    rec = {k: [] for k in ("obs", "tcp", "yaw", "tgt_pos", "tgt_yaw", "grip", "qpos", "q_cmd", "objects", "phase", "task")}
+    rec = {k: [] for k in ("obs", "tcp", "yaw", "tgt_pos", "tgt_yaw", "grip", "qpos", "q_cmd", "objects", "phase",
+                           "task", "chunk")}
+    lookahead = job.get("lookahead", True)
     done_steps = 0
     for _ in range(int(job["limit"])):
-        a = expert.act()                                   # the label: the expert's command from here
+        if lookahead:
+            rec["chunk"].append(expert_chunk(env, expert))    # the label: what the expert does from here
+        a = expert.act()                                   # its first command, for the per-step arrays
         tcp, yaw = env.tcp_pos(), env.gripper_yaw()
         pos, ygoal, grip = ctrl.act(env)                    # what the policy does (it observes once, here)
         rec["obs"].append(obs_fn.last)
@@ -82,6 +138,8 @@ def student_episode(job: dict) -> dict:
             done_steps += 1
             if np.linalg.norm(env.tcp_pos() - HOME_TCP) < 0.03 or done_steps > 45:
                 break
+    if not lookahead:
+        rec.pop("chunk")
     out = {k: np.asarray(v) for k, v in rec.items()}
     out["success"] = env.success()
     out["seed"] = seed
@@ -92,6 +150,8 @@ def student_episode(job: dict) -> dict:
 def merge(dirs: list[Path], out: Path) -> dict:
     """Concatenate datasets' `episodes.npz` into `out` with a per-episode `use` flag: original
     demonstrations are used when they succeeded, DAgger rollouts always (their labels are valid)."""
+    from .features import chunk_labels
+
     arrays: dict[str, list] = {}
     per_ep: dict[str, list] = {"success": [], "seeds": [], "sigma": [], "use": []}
     lengths = []
@@ -103,6 +163,9 @@ def merge(dirs: list[Path], out: Path) -> dict:
             if k in ("starts", "ends", "success", "seeds", "sigma", "use"):
                 continue
             arrays.setdefault(k, []).append(z[k][:n])
+        if "chunk" not in z.files:       # demonstrations: their own future commands, as training builds them
+            arrays.setdefault("chunk", []).append(chunk_labels(z["tcp"], z["yaw"], z["tgt_pos"], z["tgt_yaw"],
+                                                               z["grip"], z["starts"], z["ends"]))
         lengths.append(z["ends"] - z["starts"])
         per_ep["success"].append(z["success"])
         per_ep["seeds"].append(z["seeds"])
@@ -152,6 +215,9 @@ def run_rounds(spec: dict, dataset_dir, run_dir, best: dict, cfg, rounds: int, e
         roll = rd / "rollouts"
         roll.mkdir(parents=True, exist_ok=True)
         write_episodes(roll, spec["program"], layout, DAGGER_SEED_BASE + r, seeds, eps)
+        with np.load(roll / "episodes.npz") as z:            # add the lookahead labels
+            arrays = {k: z[k] for k in z.files}
+        np.savez_compressed(roll / "episodes.npz", **arrays, chunk=np.concatenate([e["chunk"] for e in eps]))
         (roll / "dagger.json").write_text(json.dumps({"round": r, "policy": current["path"]}))
         shutil.copyfile(Path(dataset_dir) / "task.json", roll / "task.json")
         parts.append(roll)

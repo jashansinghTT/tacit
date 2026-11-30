@@ -31,3 +31,21 @@ def test_one_round_grows_the_dataset_and_fine_tunes(tmp_path, sort2):
     assert np.allclose(a["obs_mean"], b["obs_mean"]) and np.allclose(a["act_std"], b["act_std"])
     assert (tmp_path / "run" / "best.pt").exists() and "DAgger" in (tmp_path / "run" / "model_card.md").read_text()
     assert any(e.get("type") == "dagger" and e.get("stage") == "done" for e in events)
+
+
+def test_lookahead_labels_leave_the_rollout_untouched(sort2, tiny_policy):
+    """The expert's lookahead restores the simulation exactly: the student's rollout is the same with and
+    without it, and each chunk's first command is the expert's immediate command."""
+    from tacit_sim.dagger import student_episode
+    from tacit_sim.randomize import variation
+
+    spec = task.default_spec(sort2)
+    seed = 1_500_000
+    job = {"program": sort2, "seed": seed, "policy_path": tiny_policy["train"]["policy_path"],
+           "variation": variation(spec, "train", seed), "limit": 40}
+    a = student_episode(job)
+    b = student_episode({**job, "lookahead": False})
+    assert np.array_equal(a["tcp"], b["tcp"]) and np.array_equal(a["qpos"], b["qpos"])
+    assert a["chunk"].shape == (40, 10, 5) and "chunk" not in b
+    assert np.allclose(a["chunk"][:, 0, :3], a["tgt_pos"] - a["tcp"], atol=1e-6)
+    assert np.allclose(a["chunk"][:, 0, 4], a["grip"])
