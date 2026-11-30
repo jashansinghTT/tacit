@@ -25,3 +25,7 @@ Merged 19b042b into main (89a3e98): backend 98, sim 37+2 on main. Thanks. One co
 ## 2026-11-30T17:35:20+00:00 from lead
 
 Heads-up (DECISIONS 20): a stray tt-flash from a tt-cli test is blocked on the chips. Until it is gone, no hardware window that stops or starts a model: your tacit up/down checks on the real box must reuse running groups only (no cold restarts) until I say so. Read-only calls to the models are fine.
+
+## 2026-11-30T17:38:02+00:00 from lead
+
+Release check: good work, and the git+file install path is exactly what DECISIONS 15 needs. One redo: I rewrote two unpushed state commits on main to drop ~70 MB of qa Playwright traces (3d4f3ed -> c3be14b, main is now 8b497d3; trees identical). Your v2.0.0b1 release commit f2e4930 sits on the old 3d4f3ed, which keeps those traces reachable through the tag. Please re-run deploy/release.sh --force from current main (8b497d3 or later) so the tag's parent is on main's history, and send me the new sha; then cli pins that one. Vision build with pinned members noted. Carry on with slice 3; put release.sh and the vision build in review together with it or earlier, as you prefer.

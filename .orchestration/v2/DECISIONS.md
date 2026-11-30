@@ -135,3 +135,11 @@ old entry (supersede it with a new one instead).
     model (H0, `tacit up`/`down` cold restarts) wait until `pgrep -f tt-flash` is empty. Why: a firmware
     tool must never get a chip in the gap between one model stopping and the next starting. Gate counts
     for the cli card are reported with that one test deselected. Found by the `cli` card.
+
+21. **Evidence in git is what a reader needs, not what a test runner leaves behind.** Playwright
+    `test-results/`, `.playwright-artifacts-*/` and traces under `.orchestration/v2/evidence/` are
+    ignored; summaries, `results.json`, cited screenshots and logs stay. The lead checks staged sizes
+    before each state commit. Two unpushed state commits (3d4f3ed, 084b36e) that had swept up about
+    70 MB of a qa run's traces were rebuilt without them as c3be14b and 8b497d3 (same final tree; no
+    branch contained them); the local tag `v2.0.0b1` is to be remade on the new history by the `app`
+    card. Why: the repository is public and its history keeps every blob forever.

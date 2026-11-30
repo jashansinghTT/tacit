@@ -74,6 +74,8 @@ is one loop iteration: do it, then end the turn. Never wait on a worker inside a
   stop models with `tt model stop` (or `tt launch stop tacit`).
 - No uploads anywhere (Hub, registries, Slack, GitHub). Anything that needs one is a "Needs you".
 - Keep at most 5 worker sessions alive at once.
+- Before a state commit, look at what is staged (`git diff --cached --stat`, sizes): runner scratch
+  (Playwright `test-results/`, traces) is not evidence (DECISIONS 21).
 
 ## Done
 
