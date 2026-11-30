@@ -17,6 +17,9 @@ dependencies = [
 # Only for exporting the web assets (GLB).
 export = ["trimesh>=4.4"]
 
+[project.scripts]
+tacit-sim = "tacit_sim.cli:main"
+
 [dependency-groups]
 dev = ["pytest>=8", "trimesh>=4.4"]
 
