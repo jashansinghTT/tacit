@@ -1,8 +1,14 @@
 # Status: qa
 State: running
-Updated: 2026-11-30T20:04:21+00:00
+Updated: 2026-11-30T20:42:59+00:00
 
 ## Works
+- 20:42Z real models (lead's all-clear 20:06Z), main 6930f5c, through `tt tacit` (RESULTS.md 20:35Z):
+  Done 3 **passes** with app's new writer on the real candle jars (expert, consent, distinct steps/whys,
+  inspection SOP with checks, narration); content re-review in reviews/content-done3.md. Done 4: 11 passed
+  on the new skill incl. deploy + soak; redeploy fails (robot bug). Done 1/2: cli's H-steps folded in
+  (test_hardware_plan_on_record passes); live Done 2 fails on GR00T alone (DECISIONS 22/31).
+- Test titles no longer use a "QA " prefix (lead); skills tracked by id.
 - 20:00Z regression on main 7ca3d76: backend 173/1s, sim 106/6s, web static green, web unit 35, mock e2e
   46 + 1 cold-Vite flake (passes 33/33 on rerun). RESULTS.md.
 - 19:46Z ui@97cb67f reviewed (reviews/ui-97cb67f.md): Skills, Skill → Pipeline (with robot results:
@@ -24,7 +30,7 @@ Updated: 2026-11-30T20:04:21+00:00
 - 18:52Z real-model run through `tt tacit` (RESULTS.md): Done 3 ingest passes on shape (content weak:
   reviews/content-done3.md); Done 4 M1 quick passes task/dataset/train/eval (Wilson + paired)/LeRobot export;
   deploy fails (no onnx); OOD, MCAP, consent, --expert not landed; GR00T eval exit 7 (M3).
-- v2/qa @ 60d5cdb (main 7ca3d76 merged at 2def776: app recipe-driven + fixes, robot M1/M2 start, ui slice 2, DECISIONS 30-32). Results log:
+- v2/qa @ 1af016e (main 6930f5c merged at af98040). Results log:
   evidence/qa/RESULTS.md; rubric: evidence/qa/design-rubric.md; reviews: evidence/qa/reviews/.
 - Regression on main b8bd3d4: backend 104/1s, sim 37/2s, web static green, mock e2e 39, web unit 34.
 - API acceptance vs QA app (slice 3): 21 passed, 46 skipped (not landed), 4 failed = Done 2, all
@@ -38,6 +44,8 @@ Updated: 2026-11-30T20:04:21+00:00
 - QA app: `TACIT_HOME=~/.cache/tacit-qa/home-18714 TACIT_FAULT=process .venv/bin/tacit serve --port 18714`.
 
 ## Next
+- H9 (the UI on the real app) and the browser suite on the real stack once ui's Skills/Pipeline/Runs reach
+  main; then the walkthrough recording on the real app (walkthrough.qa.ts ready, rehearsed on the mock).
 0. After robot's next merge: merge main, rerun the consent checks (they must pass; no longer skippable).
 1. Re-review each ui page as it lands (Skills, Skill → Pipeline, Runs, New skill) with review-ui.sh.
 2. Regression + API suite on every merge (QA_TACIT_HOME/TT_TOOL_BIN_TACIT as in RESULTS.md).
@@ -49,6 +57,11 @@ Updated: 2026-11-30T20:04:21+00:00
 None.
 
 ## For the lead
+- New findings (20:42Z): robot: redeploying the same run (`tt tacit deploy <run>` twice) stops Tacit's own
+  server and then calls port 21031 "in use by something Tacit did not start" (reproduced twice). app: a job
+  interrupted by an app restart gets its card but no error line in its log, so `tt tacit logs` does not say
+  why it stopped; jars content still has odd verbs ("Insert Jar into Jar") and a program `pick candle jar →
+  place candle jar`.
 - Test infrastructure (for ui): the mock Vite server sometimes fails a lazy page import on a cold start
   ("Failed to fetch dynamically imported module"), failing one test per run at random in both the smoke
   suite and QA's. A warm-up that visits each lazy route once (globalSetup) would remove it.

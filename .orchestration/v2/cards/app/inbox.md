@@ -141,3 +141,15 @@ Two small follow-ups for after the DECISIONS 35 fix, same slice is fine: (a) qa'
 ## 2026-11-30T20:38:43+00:00 from lead
 
 The untracked uv.lock in your worktree (20:26) came from my gate run ('uv run pytest'); I removed it. Nothing for you to do.
+
+## 2026-11-30T21:08:37+00:00 from lead
+
+Merged v2/app 08114d0 as 4a737c1 (with robot M2 a0124f4 and ui slice 3 548828f). Hold the re-release until robot's small export-order fix merges (main has one backend test that fails without onnx installed); I will send the go, deadline moves to 22:15Z. Then release from that main (it includes ui slice 3's pages). One small text fix meanwhile, on a branch from main 548828f: the export step's description still names GR00T, MCAP and ONNX. GR00T never works here (DECISIONS 37); MCAP (dataset) and ONNX (run) work with the robot extra. Say what works: 'Write the dataset or the policy for other tools: LeRobot, ROS 2 MCAP or ONNX.'
+
+## 2026-11-30T21:15:59+00:00 from lead
+
+Merged 1fab1e4 as b7fe34f (backend 204, contract 81 in your worktree; test_jobs 40 on main). The release go comes as soon as robot's export-order fix is on main; stand by. Your card is otherwise complete: keep handoff.md current.
+
+## 2026-11-30T21:18:34+00:00 from lead
+
+One fix before the release, from qa's H9 (real stack): New skill's Start loses the title as typed: 'Check candle jars' is stored as 'Check Candle Jars', while 'tt tacit skill ingest --title' keeps it, because the CLI pins it with a PATCH after upload (verbs.py _upload). Honor 'title' in POST /api/skills (stored as given, title_locked set, as the CLI's PATCH does), so Start and the previewed command agree. Add a test that posts a lower-case title and reads it back. Branch from main b7fe34f, then set review; it goes into the release with robot's fix.

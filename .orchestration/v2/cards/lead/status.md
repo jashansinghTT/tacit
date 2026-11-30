@@ -1,6 +1,6 @@
 # Status: lead
 State: running
-Updated: 2026-11-30T21:00:38+00:00
+Updated: 2026-11-30T21:21:56+00:00
 
 ## Works
 - Five workers live in tmux `tacit-v2` (app, robot, ui, qa, ui2; cli's card complete, ui2 enabled 20:33Z); supervisor up.
@@ -12,12 +12,15 @@ Updated: 2026-11-30T21:00:38+00:00
   app content fixes + run job + ingest preview (1c483cd); v2/app-layout27 deleted (was 593434d);
   QA-prefix strip removed (b183cc6). /api/box null-total fix and cli's
   findings (c9f4985); checks backstop for inspections (6bfe983, gated on dd381ab: backend 190, contract 78+3xf).
+  21:06Z: robot M2 (a0124f4 from 2be9845), app DECISIONS 35 + consent card (4a737c1 from 08114d0), ui slice 3
+  (548828f from 05c4bcd). On main: contract 81, sim 139+4s (own locked project), web green + build; backend 201+2s
+  and 1 failure without onnx (export checks the package before the source kind): robot fixing, app's release waits.
   On main: contract 78, backend 188, sim 106 (+6 optional skips); web typecheck, lint, unit 34, build.
 - cli slice 1 reviewed: integration branch 2149 passed (2 accepted env failures), scope and PR.md fine.
 - Release v2.0.0b1 = 96e6124 (on c9f4985, only web/dist added) verified and forwarded to cli; STATUS updated.
 - Hardware: all four chips lent to cli (1 and 3 now, 0 and 2 from 19:00 UTC): H0, the GR00T placement test
   (DECISIONS 27), then H6 and H10-H17. cli hands every chip back in board.json when done.
-- Decisions 14-37 (37: no more GR00T tries, evidence to the user; 36: one MuJoCo for product, sim tests and published numbers, fixtures not luck; 35: an insert never names its container as the thing put in; 33: commands wrap; 34: robot steps wait for the processed skill; 31: GR00T's bundle hangs on any chip, layout stays; 30: consent gates every export of a skill's data; 29: run-remaining-steps and tacit run are one server-side job; 26: no tt device status/tt-smi on held chips; 27: GR00T placement test, tt-model #181;
+- Decisions 14-38 (38: Watch trial N replays the evaluated episode itself, checked against its row; 37: no more GR00T tries, evidence to the user; 36: one MuJoCo for product, sim tests and published numbers, fixtures not luck; 35: an insert never names its container as the thing put in; 33: commands wrap; 34: robot steps wait for the processed skill; 31: GR00T's bundle hangs on any chip, layout stays; 30: consent gates every export of a skill's data; 29: run-remaining-steps and tacit run are one server-side job; 26: no tt device status/tt-smi on held chips; 27: GR00T placement test, tt-model #181;
   28: every run param with a flag is rendered).
 - H0 passed (speech warm boot 3 min 40 s); chip 1 back. env.sh now sets TT_MANIFEST_PATH (local supplement,
   Tacit fc51e7e) so tt tacit works for every session; checked with tt tacit status --help.
@@ -29,12 +32,14 @@ Updated: 2026-11-30T21:00:38+00:00
 - Take every chip back after cli's window; record H-step results in STATUS (Done means 1).
 - Routed qa's real-model findings: Done 3 content (app, priority), logs/traceback (app), onnx deploy
   (app extra + robot fallback), clipped command (ui).
-- robot M2 sent back at 01050e1 (DECISIONS 36: 8 sim tests fail in sim's locked MuJoCo 3.17 project; contract
-  train-dagger XPASS strict, dagger flags missing). Re-gate with .venv/bin/python, not uv run.
+- robot: export refusal order fix -> merge at once (gate it with ~/tacit/.venv, which has no onnx). Then M3.
+- qa H9 (UI on the real stack) passes 78 light+dark; findings routed: title in POST /api/skills (app, before the release), alert on fast failure, Runs link name, bg mp4 (ui).
+- app: export text merged (b7fe34f from 1fab1e4); title fix, then release go after robot's fix (deadline 22:15Z); then re-pin supplement-local.toml.
+- Disk 96 GB after removing both team-pulled GR00T revision images (planner's note); robot asked to bound datasets.
 - cli done (final gate 20:48Z: all 5 branches match the handoff, only the 2 accepted env failures). Re-pin
   supplement-local.toml [tools.tacit] golden_version (now bde4172) to app's next release.
-- app: DECISIONS 35 insert fix + re-release; then consent failure card + next_step on all errors.
-- Reviews: ui (pages), ui2 (first slice), qa merges.
+- Reviews: ui slice 4 (cut done 0315d95; a11y, tests, docs next; + last-run command, MCAP/ONNX, H9 findings), ui2 first slice, qa merges.
+- robot's export fix is on v2/robot (7079943); merge when robot sets review (gate backend with ~/tacit/.venv, no onnx).
 - Next state commit: qa content/runs/review, ui slice3 screenshots (at its review).
 
 ## Blockers

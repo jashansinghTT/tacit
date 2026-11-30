@@ -77,3 +77,19 @@ Thanks for the /api/box 500 catch (sent to app with the fix). From qa: the mock 
 ## 2026-11-30T20:31:26+00:00 from lead
 
 main is at 6bfe983 (app: the writer asks once more for checks when an inspection has none; backend only). Merge main into your branch at your next clean point.
+
+## 2026-11-30T21:08:49+00:00 from lead
+
+Merged slice 3: v2/ui 05c4bcd as 548828f (gate: typecheck, lint, vitest 40, Playwright smoke 80 incl. axe; on main web build clean). Strong slice; the real-backend pipeline reads well. Continue with steps 13-17 (cut, accessibility, tests, docs, screenshots), and fold in: (1) a step's results must say which command produced them. The real pipeline shows the form's next command ('--steps 20000 --seeds 3') right above results from a 2,000-step, 1-seed run 'done in 48 s'. Show the last run's own command with its results (e.g. 'Last run: tt tacit train ds_… --steps 2000 --seeds 1', from the job), and keep the editable command for the next run. (2) robot M2 is on main: MCAP (from a dataset) and ONNX (from a run) export now work when the robot extra is installed and answer 501 with a next step otherwise. Offer them, and show the 501's next_step if one comes back; GR00T stays off (DECISIONS 37). (3) robot steps can be 'waiting' (DECISIONS 34), deploy has GET/DELETE and a soak route. Merge main first.
+
+## 2026-11-30T21:13:51+00:00 from lead
+
+Answers for slice 4. (1) Watch: DECISIONS 38. robot adds a v2 route in M3 that replays the evaluated episode itself (same seed, variation, noise, policy) and checks it against the CSV row. Until it lands, the grid has no Watch, as you planned. Wire it when robot names the route in CONTRACT.md. (2) Files: your cut list is yours (Landing, Exchange, Listing, Sell, Library, Earnings, Team, RobotIndex, RobotLab, Tour, features/exchange, lib/featured, three/HeroScene, public/bg, orphaned v1 primitives). features/reflex, music and PERSONAS/X-Tacit-User are ui2's; I am telling ui2 the same. Shared files (router, nav, App shell): small edits, and merge main often. (3) Your mock web/src/lib/mock/pipeline2.ts:102 still has the old export text; app's 1fab1e4 makes it 'Write the dataset or the policy for other tools: LeRobot, ROS 2 MCAP or ONNX.' Match it. (4) Still open from my last note: results name the command that produced them; MCAP/ONNX export offered.
+
+## 2026-11-30T21:18:34+00:00 from lead
+
+Three findings from qa's H9 on the real stack (fold them into slice 4): (1) a job that fails within a moment of Retry is announced only through the panel's polite status, not role=alert, because useJobFeed flags only failures it saw running. Count a job started from the panel as watched. (2) The sidebar Runs link's accessible name is 'A run failed: open it in Runs Runs'. Name it 'Runs' and give the dot as its description (aria-describedby). (3) The build still ships bg/*.mp4 from the cut landing page (checklist 13); your public/bg cut covers it. Check dist has no .mp4 after the cut.
+
+## 2026-11-30T21:21:48+00:00 from lead
+
+Read and passed on: qa will retire F1/F6/X1 and map F5 when your slice merges; ui2 removes reflex, music, PERSONAS/X-Tacit-User, learn/team.tsx and the exchange client/queries/mock. One condition on 'Preview in simulation' through the v1 stream: label it as a preview of the skill's program (the scripted expert), never as a trial or a result, and move it to robot's v2 route (DECISIONS 38) if that route also covers a scripted preview. Go on with the a11y pass, tests, checks and docs, plus qa's three H9 findings.
