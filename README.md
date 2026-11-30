@@ -1,12 +1,14 @@
 # Tacit
 
-**Teach a robot by showing it.** Tacit watches an expert do a hands-on task, turns it into a lesson for
-the next hire and a skill a robot can run, and pays the expert when the skill is licensed. Nine AI models
-do it on one Tenstorrent Blackhole box (four chips) inside the plant; the video never leaves.
+**Teach a robot by showing it.** Tacit watches an expert do a hands-on task and turns it into a lesson for the
+next hire and a robot policy trained and evaluated in simulation, with honest intervals. The expert's
+demonstration leaves the box only as data they consented to export (LeRobot or ROS 2 MCAP, never the video).
+Eight AI models do it on one Tenstorrent Blackhole box (four chips) inside the plant, with GR00T N1.7 as an
+optional ninth.
 
 [![Tacit showreel](docs/media/showreel-teaser.gif)](https://github.com/jashansinghTT/tacit/releases/download/v1.0.0/tacit-showreel-1080p.mp4)
 
-**Showreel (74 s, first cut):** [1080p download](https://github.com/jashansinghTT/tacit/releases/download/v1.0.0/tacit-showreel-1080p.mp4)
+**v1 showreel (74 s; the app has since been rebuilt):** [1080p download](https://github.com/jashansinghTT/tacit/releases/download/v1.0.0/tacit-showreel-1080p.mp4)
 · [720p in the repo](docs/media/tacit-showreel-720p.mp4). The music was generated on the box (MiniMax Music 3).
 
 ## Screenshots
@@ -21,7 +23,7 @@ do it on one Tenstorrent Blackhole box (four chips) inside the plant; the video 
 | Program preview | ![The skill's robot program in simulation (light)](docs/media/screenshots/sim-preview-light.png) | ![The skill's robot program in simulation (dark)](docs/media/screenshots/sim-preview-dark.png) |
 | Runs | ![Every job with its command and log (light)](docs/media/screenshots/runs-light.png) | ![Every job with its command and log (dark)](docs/media/screenshots/runs-dark.png) |
 | Box | ![Nine models on four chips (light)](docs/media/screenshots/box-light.png) | ![Nine models on four chips (dark)](docs/media/screenshots/box-dark.png) |
-| Lessons | ![Lesson with practice and voice tutor](docs/media/screenshots/lesson.png) | |
+| Lesson player | ![A lesson step with captions, narration and Ask the expert (light)](docs/media/screenshots/lesson-player-light.png) | ![A lesson step with captions, narration and Ask the expert (dark)](docs/media/screenshots/lesson-player-dark.png) |
 
 ## Docs
 
@@ -32,5 +34,6 @@ do it on one Tenstorrent Blackhole box (four chips) inside the plant; the video 
 Quick start on a Tenstorrent box (four Blackhole chips): `tt launch tacit` with Tenstorrent's `tt` CLI, or from a
 checkout `tacit setup && tacit up`, then open http://127.0.0.1:8710. See [Run it](docs/OVERVIEW.md#run-it).
 
-Personas are fictional; sample videos are Pexels and Pixabay stock footage, credited in the app. Some
+The sample experts and trainees are fictional; sample videos are Pexels and Pixabay stock footage, credited
+in the app (Settings → About, which also links the third-party notices). Some
 models are non-commercial (HaMeR/MANO, VGGT): see [Licences and limits](docs/OVERVIEW.md#licences-and-limits).

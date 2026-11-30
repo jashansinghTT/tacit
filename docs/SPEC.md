@@ -7,6 +7,13 @@ and into a skill a robot can run. Everything runs on one Tenstorrent box inside 
 Verified, consented skill data can be licensed to robot makers, and the expert earns a
 royalty every time it is.
 
+> **v2 (this release).** The app was rebuilt around the command line (`tt launch tacit`, `tt tacit …`) and a
+> simpler UI. Not in the v2 app: the Skill Exchange (F6: listings, licences, earnings), the personas, the landing
+> page and the tour. The exchange API is still in the backend, unused by the app. In v2 an expert's data leaves the
+> box only as an export they consented to (the skill's own demonstration as LeRobot or ROS 2 MCAP, never the
+> video; a robot dataset or policy). What v2 adds and why: `.orchestration/v2/PLAN.md` and `DECISIONS.md`;
+> what runs today: `STATUS.md`.
+
 This document is the contract every workstream builds against. The API shapes are in
 [API.md](API.md). The board is in [`.orchestration/board.json`](../.orchestration/board.json).
 
@@ -125,7 +132,7 @@ The Check page compares a real sample with an AI-made fake.
    on another physics engine; the Isaac Lab scripts are written but not run (no GPU on the box), and
    the GR00T baseline is not run because its bundle does not boot here (DECISIONS 37).
 
-### F6 Skill Exchange (selling use case)
+### F6 Skill Exchange (selling use case; v1 only, not in the v2 app)
 1. From a ready, verified skill: **List skill** wizard: consent (the expert confirms what is
    shared: motion, gaze, text; never raw video or face), license types and prices, royalty split
    (default expert 70%, plant 30%), publish.
