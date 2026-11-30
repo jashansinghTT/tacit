@@ -217,8 +217,9 @@ The contract between the v2 parts is `.orchestration/v2/CONTRACT.md`; this secti
 implemented. Everything above still works.
 
 ### Health and identity
-`GET /api/health` → `{"ok": true, "version": "2.0.0b1", "home": "/home/<user>/.tacit", "recipe": "default", "pid": 41233}`.
-Cheap: no model probes. `home` tells this app from another checkout's.
+`GET /api/health` → `{"ok": true, "version": "2.0.0b1", "home": "/home/<user>/.tacit", "data": "/home/<user>/.tacit/data",
+"recipe": "default", "pid": 41233}`. Cheap: no model probes. `home` tells this app from another checkout's; `data` (absolute)
+is where its skills, jobs and datasets live (`TACIT_DATA`, else `$TACIT_HOME/data`).
 
 ### Skill content
 - The writer's task goal is the user's title (`title` once the user set it, else the title given at ingest);
@@ -412,7 +413,8 @@ stdout holds only the JSON. Exit 0 ok, 1 error.
   `serve_command` (the `tt serve …` for its group), `recipe_group` and `optional`. Devices are read from
   `/sys/class/tenstorrent` and hwmon only: `tt device status` opens the devices through tt-smi and can
   block behind a chip another process holds, so the app never calls it. A value the firmware does not
-  report (0, as power and voltage on these p300c cards) is null.
+  report (0, as power and voltage on these p300c cards) is null. `ps_command` is `tt model ps` (what serves
+  each chip, from a terminal), rendered by `tacit.commands`.
 
 ### Robot v2 (simulation)
 The realistic robot pipeline: task, dataset, train, eval, export, deploy. Every number is
