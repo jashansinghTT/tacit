@@ -381,8 +381,11 @@ def test_the_box_pipeline_has_setup_then_one_serve_step_per_group(api, board_of)
     assert steps[0]["command"] == "tt tacit setup" and steps[0]["runs_on"] == "cpu"
     by = {s.get("group"): s for s in steps[1:]}
     assert by["llm"]["command"] == "tt serve jashansinghTT/gpt-oss-20b-blackhole-fast --device-id 2 --port 21020 --profile p150 --detach"
-    assert by["gr00t"]["command"] == "tt serve changh95/GR00T-N1.7-3B-p150 --device-id 3 --port 21030 --detach"
-    assert by["vision"]["command"].startswith("tt serve /") and "build/cohost-vision/tt_kernel_manifest.json --device-id 0 --port 21000" in by["vision"]["command"]
+    from tacit.config import endpoints
+    g_chip, v_chip = endpoints()["gr00t"].chip, endpoints()["hamer"].chip   # from the recipe's layout
+    assert by["gr00t"]["command"] == f"tt serve changh95/GR00T-N1.7-3B-p150 --device-id {g_chip} --port 21030 --detach"
+    assert by["vision"]["command"].startswith("tt serve /")
+    assert f"build/cohost-vision/tt_kernel_manifest.json --device-id {v_chip} --port 21000" in by["vision"]["command"]
     assert by["speech"]["runs_on"] == "chip:1" and by["speech"]["logs_command"] == "tt model logs jashansinghTT/cohost-speech-blackhole --follow"
     assert by["speech"]["cancel_command"] == "tt model stop jashansinghTT/cohost-speech-blackhole"
     for s in steps:   # every model answers in this fixture
