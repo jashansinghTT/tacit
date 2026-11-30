@@ -23,6 +23,7 @@ from . import runs
 
 PORT = 21031
 READY_TIMEOUT_S = 60.0
+RELEASE_TIMEOUT_S = 15.0      # how long our own stopped server may take to let go of its port
 
 
 def state_path() -> Path:
@@ -80,7 +81,7 @@ def start(run_id: str, port: int = PORT, log=print, stop=None) -> dict:
     if old and old.get("running"):
         log(f"Stopping the deployment of {old.get('run_id')} first")
         stop_deployment()
-    if port_in_use(port):
+    if port_in_use(port) and not (old and old.get("port") == port and _port_released(port)):
         raise RuntimeError(f"port {port} is in use by something Tacit did not start; free it or pass another port")
     logs = DATA / "robot" / "logs"
     logs.mkdir(parents=True, exist_ok=True)
@@ -131,6 +132,17 @@ def start(run_id: str, port: int = PORT, log=print, stop=None) -> dict:
     return st
 
 
+def _port_released(port: int, timeout_s: float = RELEASE_TIMEOUT_S) -> bool:
+    """Wait for our own (stopped or stopping) server's port to be free. An exiting process drops its command line
+    before the kernel closes its sockets, so under load the port can outlive the process check by seconds."""
+    deadline = time.monotonic() + timeout_s
+    while port_in_use(port):
+        if time.monotonic() > deadline:
+            return False
+        time.sleep(0.1)
+    return True
+
+
 def _terminate(pid: int) -> None:
     try:
         os.kill(pid, signal.SIGTERM)
@@ -143,7 +155,11 @@ def _terminate(pid: int) -> None:
     try:
         os.kill(pid, signal.SIGKILL)
     except OSError:
-        pass
+        return
+    for _ in range(20):                  # SIGKILL is asynchronous too: give it a moment to land
+        if not _alive(pid):
+            return
+        time.sleep(0.1)
 
 
 def stop_deployment() -> dict | None:
