@@ -54,6 +54,8 @@ export const v2 = {
   evaluation: (id: string) => request<EvalInfo>(`/api/v2/robot/evals/${id}`),
   exportInfo: (id: string) => request<ExportInfo>(`/api/v2/robot/exports/${id}`),
   deploy: () => request<DeployInfo | null>('/api/v2/robot/deploy'),
+  /** An eval's `episodes_url`: every episode as CSV (parse with `parseEpisodes`). */
+  episodesCsv: (url: string) => request<string>(url),
 
   /** CONTRACT 2b: `{expert: "Name"}` or `{consent: {motion_data, by?}}` (plus the v1 fields). */
   patchSkill: (id: string, body: { title?: string; expert?: string; consent?: { motion_data: boolean; by?: string | null } }) =>

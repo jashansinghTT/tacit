@@ -51,11 +51,25 @@ test('the results: task splits, dataset, training curves, evaluation with interv
   await expect(page.getByTestId('loss-chart')).toContainText('training')
   await page.getByTestId('step-eval-toggle').click()
   const row = page.getByTestId('eval-test_id')
-  await expect(row).toContainText('97/100 = 97% (95% CI 91.5-99.0)')
+  await expect(row).toContainText('97/100 = 97%')
+  await expect(row).toContainText('95% CI 91.5-99.0')
   await expect(row).toContainText('99/100')
   await expect(row.getByTestId('diff-bar')).toHaveAccessibleName(/−2\.0 points/)
   await expect(page.getByTestId('robot-ready')).toHaveText('Robot-ready')
   await expect(page.getByTestId('failures-test_id')).toContainText('dropped the part')
+  // every episode from the eval's CSV: a cell per seed, the failures listed
+  const grid = page.getByTestId('trial-grid')
+  await expect(grid.getByTestId('episodes-test_id-target').getByTestId('episode-cell')).toHaveCount(100)
+  await expect(grid.getByTestId('episodes-test_id-target').locator('[data-state="failed"]')).toHaveCount(3)
+  await expect(grid.getByTestId('episodes-test_id-baseline').locator('[data-state="failed"]')).toHaveCount(1)
+  await expect(grid.getByTestId('failed-episodes').locator('tbody tr')).toHaveCount(4)
+  await expect(grid.getByTestId('failed-episodes')).toContainText('3000006')
+  // hover and the arrow keys read an episode out
+  await grid.getByTestId('episodes-test_id-target').locator('[data-state="failed"]').first().hover()
+  await expect(grid.getByTestId('episode-tip')).toContainText('Seed 3000006: failed (dropped the part')
+  await grid.getByTestId('episodes-test_id-target').getByRole('group').focus()
+  await page.keyboard.press('End')
+  await expect(grid.getByTestId('episode-tip')).toContainText('Seed 3000099: succeeded')
 })
 
 test('editing a param previews the backend command; Run starts the job with that command', async ({ page }) => {

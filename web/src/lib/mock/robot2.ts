@@ -162,7 +162,7 @@ function evalDone(id: string, target: string, jobId: string | null, ageSecs: num
     splits: [split('test_id', 97, 100, 99, { dropped: 2, timeout_place: 1 }, [['bracket slipped from the gripper on transfer', 2], ['ran out of time placing the last bolt', 1]])],
     seconds: 214,
     workers: 6,
-    episodes_url: `/api/v2/robot/artifacts/${id}/download?file=episodes.jsonl`,
+    episodes_url: `/api/v2/robot/artifacts/${id}/download?file=episodes.csv`,
     failure_media: [],
     status: 'done',
     created_at: isoAgo(ageSecs),
@@ -506,6 +506,46 @@ export function overview(skillId: string) {
     deploy: r.deploy,
     presets: { quick: { dataset: { episodes: 200 }, train: { steps: 5000, seeds: 1 } }, realistic: { dataset: { episodes: 1000 }, train: { steps: 20000, seeds: 3 }, eval: { episodes: 100, splits: PRESET.splits } } },
   }
+}
+
+/** First seed of each split (the task spec's `splits`). */
+const SPLIT_SEED: Record<string, number> = { train: 1_000_000, val: 2_000_000, test_id: 3_000_000, test_ood: 4_000_000 }
+
+const csvField = (v: string | number | boolean | null) => {
+  const t = v == null ? '' : typeof v === 'boolean' ? (v ? 'True' : 'False') : String(v)
+  return /[",\n]/.test(t) ? `"${t.replace(/"/g, '""')}"` : t
+}
+
+/**
+ * An eval's `episodes.csv`, as the app writes it, consistent with its splits: the policy fails on
+ * `failed_seeds`, the baseline on the seeds the paired table implies.
+ */
+export function episodesCsv(id: string): string | null {
+  const ev = findEval(id)
+  if (!ev || ev.status !== 'done') return null
+  const rows = ['split,arm,seed,success,steps,seconds,tasks_done,regrasps,category,reason']
+  const row = (split: string, arm: string, seed: number, ok: boolean, category: string | null, reason: string | null) => {
+    const steps = 270 + ((seed * 37) % 120) + (ok ? 0 : 150)
+    rows.push([split, arm, seed, ok, steps, Math.round((steps / 30) * 1000) / 1000, ok ? 1 : 0, ok ? 0 : 1, category, reason].map(csvField).join(','))
+  }
+  for (const s of ev.splits) {
+    const first = SPLIT_SEED[s.name] ?? 3_000_000
+    const seeds = Array.from({ length: s.n }, (_, i) => first + i)
+    const failed = s.failed_seeds?.length === s.n - s.k ? s.failed_seeds : seeds.filter((_, i) => i % Math.max(1, Math.floor(s.n / Math.max(1, s.n - s.k))) === 6).slice(0, s.n - s.k)
+    const cats = Object.entries(s.failures).flatMap(([c, n]) => Array<string>(n).fill(c))
+    const reasons = (s.top_reasons ?? []).flatMap(([r, n]) => Array<string>(n).fill(r))
+    failed.forEach((seed, i) => row(s.name, 'target', seed, false, cats[i] ?? 'other', reasons[i] ?? null))
+    for (const seed of seeds) if (!failed.includes(seed)) row(s.name, 'target', seed, true, null, null)
+    if (!s.baseline) continue
+    // the baseline fails on d seeds the policy also failed and on b seeds where only the policy succeeded
+    const both = s.paired?.table?.d ?? 0
+    const baseFails = [...failed.slice(0, both), ...seeds.filter((x) => !failed.includes(x)).filter((_, i) => i % 37 === 20)].slice(0, s.n - s.baseline.k)
+    for (const seed of seeds) {
+      const ok = !baseFails.includes(seed)
+      row(s.name, 'baseline', seed, ok, ok ? null : 'timeout_pick', ok ? null : 'ran out of time picking the bracket')
+    }
+  }
+  return rows.join('\n') + '\n'
 }
 
 export function findEval(id: string) {

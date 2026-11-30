@@ -5,13 +5,15 @@ import { Tag } from '@tenstorrent/vesper/tag'
 import { TextButton } from '@tenstorrent/vesper/text-button'
 import { ArrowRight, Download } from '@tenstorrent/vesper/icons'
 import { Typography } from '@tenstorrent/vesper/typography'
-import type { DatasetManifest, EvalInfo, ExportInfo, LeRobotValidation, Skill, TaskCheck, TrainRunInfo } from '@/lib/api/types'
+import type { DatasetManifest, EvalInfo, ExportInfo, LeRobotValidation, Rate, Skill, TaskCheck, TrainRunInfo } from '@/lib/api/types'
 import { v2 } from '@/lib/api/v2'
 import { fmtClock } from '@/lib/format'
 import { wilson } from '@/lib/stats'
 import { CopyField } from '@/components/ui/CopyField'
 import { DiffBar, RateBar, rateText } from '@/components/charts/RateBar'
 import { LossChart, SimValChart } from '@/components/charts/TrainCharts'
+import { TrialGrid } from './TrialGrid'
+import { CATEGORY, SPLIT } from './labels'
 
 export function fmtBytes(b: number | null | undefined) {
   if (b == null) return '---'
@@ -28,7 +30,6 @@ export function fmtBytes(b: number | null | undefined) {
 const num = (v: number | null | undefined, digits = 0) => (v == null ? '---' : v.toLocaleString('en-US', { maximumFractionDigits: digits }))
 
 /** The robot part's split names as people say them. */
-const SPLIT: Record<string, string> = { train: 'train', val: 'validation', test_id: 'test (in distribution)', test_ood: 'test (held out)' }
 
 function Inset({ children, className = '' }: { children: ReactNode; className?: string }) {
   return <div className={`rounded-vesper-1 bg-vesper-tint-neutral-100 p-vesper-4 ${className}`}>{children}</div>
@@ -313,17 +314,18 @@ export function TrainResult({ run, live }: { run: TrainRunInfo | null | undefine
 }
 
 // -------------------------------------------------------------------------------- 05 evaluate
-const CATEGORY: Record<string, string> = {
-  timeout_pick: 'ran out of time picking',
-  timeout_place: 'ran out of time placing',
-  dropped: 'dropped the part',
-  wrong_place: 'put it in the wrong place',
-  incomplete: 'did not finish',
-  tracking: 'lost tracking',
-  unreachable: 'could not reach',
-  sim_error: 'simulator error',
-  stopped: 'stopped',
-  other: 'other',
+/** A rate in two short lines for a table cell: "97/100 = 97%", then its interval. */
+function RateLines({ rate }: { rate: Rate }) {
+  return (
+    <Typography as="span" variant="copy-xs-mono" className="flex flex-col tabular-nums" title={rateText(rate)}>
+      <span>
+        {rate.k}/{rate.n} = {Math.round(rate.rate * 100)}%
+      </span>
+      <span className="text-vesper-text-secondary">
+        95% CI {(rate.ci[0] * 100).toFixed(1)}-{(rate.ci[1] * 100).toFixed(1)}
+      </span>
+    </Typography>
+  )
 }
 
 /** "Robot-ready" means the lower bound of the test_id interval is at least 80% (DECISIONS 7). */
@@ -358,7 +360,7 @@ export function EvalResult({ ev }: { ev: EvalInfo | null | undefined }) {
         )}
       </div>
       <div className="overflow-x-auto">
-        <table className="w-full min-w-[54rem] border-collapse [&_td]:whitespace-nowrap" aria-label="Evaluation by split" data-testid="eval-table">
+        <table className="w-full min-w-[48rem] border-collapse [&_td]:whitespace-nowrap [&_td_.vesper-typography]:whitespace-nowrap" aria-label="Evaluation by split" data-testid="eval-table">
           <thead>
             <tr>
               <Th>Split</Th>
@@ -379,23 +381,22 @@ export function EvalResult({ ev }: { ev: EvalInfo | null | undefined }) {
                 <td className={`${td} min-w-56`}>
                   <div className="flex flex-col gap-vesper-1">
                     <RateBar rate={s} baseline={s.baseline} threshold={s.name === 'test_id' ? 0.8 : undefined} label={`${SPLIT[s.name] ?? s.name}, policy`} />
-                    <Typography as="span" variant="copy-xs-mono" className="tabular-nums">
-                      {rateText(s)}
-                    </Typography>
+                    <RateLines rate={s} />
                   </div>
                 </td>
-                <td className={td}>
-                  <Typography as="span" variant="copy-xs-mono" className="tabular-nums">
-                    {s.baseline ? rateText(s.baseline) : '---'}
-                  </Typography>
-                </td>
+                <td className={s.baseline ? `${td} !align-bottom` : td}>{s.baseline ? <RateLines rate={s.baseline} /> : '---'}</td>
                 <td className={`${td} min-w-44`}>
                   {s.paired ? (
                     <div className="flex flex-col gap-vesper-1">
                       <DiffBar diff={s.paired.diff} ci={s.paired.ci} label={`${SPLIT[s.name] ?? s.name}, policy minus baseline`} />
-                      <Typography as="span" variant="copy-xs-mono" className="tabular-nums">
-                        {s.paired.diff >= 0 ? '+' : '−'}
-                        {Math.abs(s.paired.diff * 100).toFixed(1)} pts ({(s.paired.ci[0] * 100).toFixed(1)} to {(s.paired.ci[1] * 100).toFixed(1)})
+                      <Typography as="span" variant="copy-xs-mono" className="flex flex-col tabular-nums">
+                        <span>
+                          {s.paired.diff >= 0 ? '+' : '−'}
+                          {Math.abs(s.paired.diff * 100).toFixed(1)} pts
+                        </span>
+                        <span className="text-vesper-text-secondary">
+                          {(s.paired.ci[0] * 100).toFixed(1)} to {(s.paired.ci[1] * 100).toFixed(1)}
+                        </span>
                       </Typography>
                     </div>
                   ) : (
@@ -412,6 +413,7 @@ export function EvalResult({ ev }: { ev: EvalInfo | null | undefined }) {
           </tbody>
         </table>
       </div>
+      <TrialGrid ev={ev} />
       {ev.splits.map((s) => {
         const fails = Object.entries(s.failures).filter(([, n]) => n > 0).sort((a, b) => b[1] - a[1])
         if (fails.length === 0) return null
