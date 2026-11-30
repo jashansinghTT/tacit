@@ -26,6 +26,10 @@ def test_health_has_identity(api, rec):
 def _check_step(step: dict, where: str) -> None:
     missing = STEP_FIELDS_REQUIRED - set(step)
     assert not missing, f"{where}: step {step.get('key')} lacks {sorted(missing)}"
+    if step["command"] is None:  # its input does not exist yet: no command to show, nothing to run, and it says why
+        assert step["argv"] is None and step["run"] is None, f"{where}: {step['key']} has no command but can run"
+        assert (step.get("summary") or "").strip(), f"{where}: {step['key']} says what it needs"
+        return
     assert isinstance(step["argv"], list) and all(isinstance(a, str) for a in step["argv"]), step
     assert shlex.split(step["command"]) == step["argv"], (
         f"{where}: command and argv disagree for {step['key']}: {step['command']!r} vs {step['argv']}")
@@ -71,7 +75,8 @@ def test_skill_pipeline_steps_in_order(api, rec, ingested):
     assert [s["key"] for s in steps] == qa.SKILL_STEPS
     for s in steps:
         _check_step(s, f"skill {ingested.skill_id}")
-        assert s["argv"][:2] == ["tt", "tacit"], f"skill steps run through tt tacit: {s['command']}"
+        if s["argv"]:
+            assert s["argv"][:2] == ["tt", "tacit"], f"skill steps run through tt tacit: {s['command']}"
     assert ingested.skill_id in steps[0]["command"] or steps[0]["status"] == "done", steps[0]
 
 

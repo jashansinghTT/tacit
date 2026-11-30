@@ -422,16 +422,31 @@ def test_deploy_parity_then_soak(api, cli, rec):
         assert parity is True or (isinstance(parity, dict) and parity.get("ok") is True), f"parity: {parity}"
         lat = d["latency_ms"]
         assert 0 < lat["p50"] <= lat["p99"], lat
+        api.delete("/api/v2/robot/deploy")  # a fresh server for the soak (redeploying in place: next test)
         with rec.time(f"soak {SOAK}", None):
             soak = _cli_stage(cli, rec, "soak", ["deploy", tr, "--soak", SOAK], timeout=LONG + 2400)
         rec.save("soak.json", soak)
-        job = _job_of(api, soak)
-        res = (job or {}).get("result") or soak
-        errors = res.get("errors", res.get("error_count"))
-        assert errors == 0, f"the soak ran with 0 errors: {res}"
+        res = soak.get("soak") or ((_job_of(api, soak) or {}).get("result") or {}).get("soak") or soak
+        assert res.get("errors") == 0 and res.get("timeouts", 0) == 0, f"the soak ran with 0 errors and timeouts: {res}"
+        if "success" in res:
+            qa.check_rate(res["success"], "soak closed-loop success")
+        rec.note(f"soak {res.get('seconds')} s: {res.get('episodes')} episodes, {res.get('errors')} errors, "
+                 f"p99 {(res.get('latency_ms') or {}).get('p99')} ms")
     finally:
         api.delete("/api/v2/robot/deploy")
 
+
+
+def test_redeploying_the_same_run_restarts_cleanly(api, cli, rec):
+    """`tt tacit deploy <run>` twice in a row replaces Tacit's own server; it must not call its own port taken."""
+    tr = _need("tr")
+    try:
+        _cli_stage(cli, rec, "deploy_1", ["deploy", tr], timeout=600)
+        _cli_stage(cli, rec, "deploy_2", ["deploy", tr], timeout=600)
+        d = qa.ok_json(api.get("/api/v2/robot/deploy"), "GET /api/v2/robot/deploy")
+        assert d["healthy"] is True and d["run_id"] == tr, d
+    finally:
+        api.delete("/api/v2/robot/deploy")
 
 # ------------------------------------------------------------------------------------ one job, two viewers
 @pytest.mark.done(5)

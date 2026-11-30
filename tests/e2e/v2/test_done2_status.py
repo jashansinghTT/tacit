@@ -22,7 +22,7 @@ def _status(cli: qa.Cli, rec: qa.Recorder) -> dict:
     p = cli.run(["status", "--json"], timeout=60, require_tt=qa.STRICT)
     rec.save("status.txt", p)
     st = qa.json_stdout(p, f"{cli.via} status --json")
-    return st.get("tacit", st)
+    return st["status"] if isinstance(st.get("status"), dict) else st  # tt nests Tacit's own status
 
 
 def test_tacit_status_every_group_ready(cli, rec):
@@ -113,7 +113,7 @@ def test_tt_model_ps_has_no_endless_starting(cli, rec):
 
 
 def test_every_member_answers_its_health_url(cli, rec):
-    p = cli.run(["recipes", "--json"], timeout=60) if cli.tacit else None
+    p = qa.run([cli.tacit, "recipes", "--json"], timeout=60) if cli.tacit else None  # tt does not forward recipes
     if p is None or p.returncode != 0:
         if not cli.tacit:
             qa.not_landed("`tacit recipes --json` (the tacit command on PATH; set QA_TACIT)")
