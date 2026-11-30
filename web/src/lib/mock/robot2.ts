@@ -70,7 +70,7 @@ function datasetDone(id: string, skillId: string, episodes: number, jobId: strin
     size_bytes: kept * 1_212_000,
     formats: ['npz', 'lerobot-v3'],
     lerobot_validated: true,
-    validation: { lerobot: { ok: true, version: '3.0', episodes: kept, frames: kept * 475, errors: [] } },
+    validation: { lerobot: { ok: true, version: 'v3.0', episodes: kept, frames: kept * 475, errors: [] } },
     path: `~/.tacit/data/skills/${skillId}/robot/datasets/${id}`,
     created_at: isoAgo(ageSecs),
     status: 'done',
@@ -106,26 +106,23 @@ function metricsFor(seeds: number, steps: number): TrainMetricRow[] {
 function trainDone(id: string, ds: DatasetManifest, jobId: string | null, ageSecs: number, steps = PRESET.steps, seeds = PRESET.seeds) {
   const metrics = metricsFor(seeds, steps)
   const best = metrics.filter((m) => m.sim_val_k != null).sort((a, b) => b.sim_val_k! - a.sim_val_k! || a.loss - b.loss)[0]
+  const ids = Array.from({ length: seeds }, (_, i) => i)
   return {
     id,
     dataset_id: ds.id,
     policy: 'bc-mlp',
-    config: { preset: 'realistic', steps, seeds, batch: 256, lr: 3e-4, schedule: 'warmup-cosine', ema: 0.999 },
+    config: { policy: 'bc-mlp', steps, seeds: ids, batch: 512, lr: 0.001, warmup: 500, ema: 0.999, device: 'cpu' },
     device: 'cpu',
-    seeds,
+    seeds: ids,
     best: { seed: best.seed, step: best.step, sim_val: rate(best.sim_val_k!, best.sim_val_n!), val_loss: best.val_loss, path: `runs/${id}/seed${best.seed}/best.pt` },
     seeds_summary: Array.from({ length: seeds }, (_, seed) => {
       const rows = metrics.filter((m) => m.seed === seed)
       const sv = rows.filter((m) => m.sim_val_k != null).sort((a, b) => b.sim_val_k! - a.sim_val_k! || a.loss - b.loss)[0]
       const last = rows[rows.length - 1]
-      return { seed, best_step: sv?.step ?? null, best_sim_val: sv ? rate(sv.sim_val_k!, sv.sim_val_n!) : null, best_val_loss: sv?.val_loss ?? null, final_loss: last?.loss ?? null, final_val_loss: last?.val_loss ?? null, checkpoints: rows.filter((m) => m.sim_val_k != null).length }
+      return { seed, best_step: sv?.step ?? null, best_sim_val: sv ? rate(sv.sim_val_k!, sv.sim_val_n!) : null, best_val_loss: sv?.val_loss ?? null, final_loss: last?.loss ?? null, final_val_loss: last?.val_loss ?? null, checkpoints: rows.filter((m) => m.sim_val_k != null).map((m) => ({ step: m.step, sim_val: rate(m.sim_val_k!, m.sim_val_n!), val_loss: m.val_loss })) }
     }),
     data: { train_episodes: Math.round(ds.kept * 0.9), val_episodes: ds.kept - Math.round(ds.kept * 0.9), train_frames: Math.round(ds.frames * 0.9) },
-    files: [
-      { path: `policy-seed${best.seed}-step${best.step}.pt`, bytes: 4_812_544, sha256: sha(id + 'pt') },
-      { path: 'config.json', bytes: 1_204, sha256: sha(id + 'cfg') },
-      { path: 'metrics.jsonl', bytes: 96_311, sha256: sha(id + 'm') },
-    ],
+    files: ['best.pt', 'config.json', 'manifest.json', 'metrics.csv', 'model_card.md'],
     status: 'done',
     created_at: isoAgo(ageSecs),
     job_id: jobId,
@@ -175,8 +172,12 @@ function evalDone(id: string, target: string, jobId: string | null, ageSecs: num
 
 function exportDone(id: string, source: string, format: string, jobId: string | null, ageSecs: number): ExportInfo {
   const files =
-    format === 'mcap'
-      ? [{ path: `${source}.mcap`, bytes: 812_440_112, sha256: sha(id + 'mcap') }]
+    format === 'npz'
+      ? [
+          { path: 'episodes.npz', bytes: 21_328_993, sha256: sha(id + 'npz') },
+          { path: 'meta.json', bytes: 2_210, sha256: sha(id + 'meta') },
+          { path: 'task.json', bytes: 1_804, sha256: sha(id + 'task') },
+        ]
       : [
           { path: 'meta/info.json', bytes: 3_112, sha256: sha(id + 'info') },
           { path: 'meta/stats.json', bytes: 18_204, sha256: sha(id + 'stats') },
@@ -189,8 +190,11 @@ function exportDone(id: string, source: string, format: string, jobId: string | 
     source,
     format,
     files,
-    validation: { ok: true, detail: format === 'mcap' ? 'MCAP read back: 4 topics' : 'LeRobot v3.0: schema valid, 869 episodes, 412,775 frames' },
-    topics: format === 'mcap' ? [{ name: '/joint_states', type: 'sensor_msgs/JointState', count: 412_775 }, { name: '/tf', type: 'tf2_msgs/TFMessage', count: 412_775 }] : undefined,
+    // as the backend: a sentence for npz, the LeRobot validator's report otherwise
+    validation:
+      format === 'npz'
+        ? { ok: true, detail: 'episodes.npz with every episode and the TCP-chunk labels' }
+        : { ok: true, detail: { ok: true, version: format === 'lerobot-v21' ? 'v2.1' : 'v3.0', episodes: 869, frames: 412_775, errors: [], checks: ['info', 'stats', 'tasks', 'episodes', 'data', 'frames'] } },
     status: 'done',
     created_at: isoAgo(ageSecs),
     job_id: jobId,
@@ -344,6 +348,7 @@ export function startExport(body: Record<string, unknown>) {
   const { skillId, r } = found
   const id = shortId('ex')
   const format = String(body.format ?? 'lerobot')
+  if (format === 'gr00t' || format === 'mcap' || format === 'onnx') throw unsupported(`Exporting ${format} is not in this build yet.`, 'Export lerobot, lerobot-v21 or npz.')
   const job_id = start('export', skillId, body, render('export', [source], { format }), {
     onDone: () => Object.assign(r.exports.find((x) => x.id === id)!, exportDone(id, source, format, job_id, 0)),
     onFail: () => (r.exports.find((x) => x.id === id)!.status = 'failed'),

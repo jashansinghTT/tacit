@@ -37,7 +37,7 @@ test('the results: task splits, dataset, training curves, evaluation with interv
   await page.getByTestId('step-task-toggle').click()
   await expect(page.getByTestId('result-task').getByTestId('rate-bar')).toHaveCount(3)
   await page.getByTestId('step-dataset-toggle').click()
-  await expect(page.getByTestId('result-dataset')).toContainText('LeRobot 3.0 validated')
+  await expect(page.getByTestId('result-dataset')).toContainText('LeRobot v3.0 validated')
   await expect(page.getByTestId('result-dataset')).toContainText('869 of 1,000')
   await page.getByTestId('step-train-toggle').click()
   await expect(page.getByTestId('loss-chart')).toBeVisible()
@@ -102,19 +102,41 @@ test('a step that fails shows a failure card with what to try', async ({ page })
 })
 
 test('Run remaining steps is one job with its own command, and each step shows its part', async ({ page }) => {
-  test.setTimeout(60_000)
+  test.setTimeout(120_000)
   await page.goto('/skills/sk_sort')
   // DECISIONS 29: the skill step carries run_all; the panel shows its command
-  await expect(command(page, 'run')).toHaveText('tt tacit run sk_sort --preset realistic')
+  await expect(command(page, 'run')).toHaveText(/^tt tacit run sk_sort --preset realistic( --from \w+)?$/)
   await page.getByTestId('step-run-run').click()
   const run = panel(page, 'run')
   await expect(run).toHaveAttribute('data-status', /queued|running/)
-  await expect(run.getByTestId('checklist')).toContainText('Export')
-  await expect(panel(page, 'export')).toHaveAttribute('data-status', /queued|running/)
+  // as the app's run job: skill to evaluation, the processed skill skipped
+  const checklist = run.getByTestId('checklist')
+  await expect(checklist).toContainText('Evaluate')
+  await expect(checklist).not.toContainText('Export')
+  await expect(panel(page, 'eval')).toHaveAttribute('data-status', /queued|running/)
+  // leaving and coming back mid-run still shows the run going: the panel finds the skill's newest run
+  // job (the mock backend lives in the page, so this navigates in the app instead of reloading)
+  await page.getByRole('link', { name: 'Skills', exact: true }).first().click()
+  await page.getByTestId('skill-link-sk_sort').click()
+  await expect(panel(page, 'run')).toHaveAttribute('data-status', /queued|running/)
+  // the run re-runs task to evaluation, as the app does (about 40 s in the mock)
+  await expect(panel(page, 'eval')).toHaveAttribute('data-status', 'done', { timeout: 75_000 })
+  await expect(panel(page, 'run')).toHaveAttribute('data-status', 'done', { timeout: 20_000 })
+  await expect(page.getByTestId('step-eval-toggle')).toHaveAttribute('aria-expanded', 'true')
+  await expect(page.getByTestId('eval-table')).toBeVisible()
+})
+
+test('the export result reads the LeRobot validator report', async ({ page }) => {
+  await page.goto('/skills/sk_sort')
+  await page.getByTestId('step-export-run').click()
+  // a run started now would trip over the export: it waits, and says for what
+  await expect(panel(page, 'run')).toHaveAttribute('data-status', 'waiting')
+  await expect(page.getByTestId('step-run-needs')).toHaveText('Needs: 06 Export to finish')
   await expect(panel(page, 'export')).toHaveAttribute('data-status', 'done', { timeout: 20_000 })
-  await expect(run).toHaveAttribute('data-status', 'done', { timeout: 20_000 })
-  // the export panel opened when its job started
-  await expect(page.getByTestId('step-export-toggle')).toHaveAttribute('aria-expanded', 'true')
+  await expect(panel(page, 'run')).not.toHaveAttribute('data-status', 'waiting')
+  const result = page.getByTestId('result-export')
+  await expect(result).toContainText('Valid')
+  await expect(result).toContainText('LeRobot v3.0: 869 episodes, 412,775 frames')
   await expect(page.getByTestId('export-files').locator('tbody tr')).toHaveCount(5)
 })
 

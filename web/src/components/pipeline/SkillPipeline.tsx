@@ -7,7 +7,7 @@ import { Typography } from '@tenstorrent/vesper/typography'
 import type { PipelineStep, Skill } from '@/lib/api/types'
 import { v2 } from '@/lib/api/v2'
 import { summarizeBox, useBoxStatus } from '@/lib/box'
-import { usePipeline, useSkillPipeline } from '@/lib/jobs'
+import { isFinal, useJobs, usePipeline, useSkillPipeline } from '@/lib/jobs'
 import { PipelineStepPanel } from '@/components/step/PipelineStepPanel'
 import { MONO_STATUS } from '@/components/step/status'
 import { DatasetResult, EvalResult, ExportResult, ProcessResult, TaskResult, TrainResult } from './StepResults'
@@ -40,6 +40,10 @@ function BoxLine() {
 export function SkillPipeline({ skill }: { skill: Skill }) {
   const pipe = useSkillPipeline(skill.id)
   const steps = pipe.data
+  const runAll = steps?.find((s) => s.key === 'skill')?.run_all
+  // the newest run job of this skill: after a reload the run panel still follows it (or keeps its result)
+  const runs = useJobs({ kind: 'run', skill_id: skill.id, limit: 1 }, { enabled: Boolean(runAll) })
+  const lastRun = runs.data?.[0] ?? null
   const sig = (steps ?? []).map((s) => `${s.key}:${s.status}:${s.job_id ?? ''}`).join('|')
   const robot = useQuery({
     queryKey: ['v2', 'robot', skill.id, sig],
@@ -62,7 +66,10 @@ export function SkillPipeline({ skill }: { skill: Skill }) {
     const i = k ? indexOf(k) : -1
     return !s.command && i >= 0 ? `${String(i + 1).padStart(2, '0')} ${steps[i].title}` : null
   }
-  const runAll = steps.find((s) => s.key === 'skill')?.run_all
+  // a run started while a step is going would trip over it: the run waits for that step
+  const runGoing = lastRun != null && !isFinal(lastRun.status)
+  const busy = runGoing ? null : steps.find(active)
+  const busyNeeds = busy ? `${String(indexOf(busy.key) + 1).padStart(2, '0')} ${busy.title} to finish` : null
 
   return (
     <div className="flex flex-col gap-vesper-4" data-testid="skill-pipeline">
@@ -77,8 +84,8 @@ export function SkillPipeline({ skill }: { skill: Skill }) {
             command: runAll.command,
             argv: runAll.argv,
             runs_on: 'cpu',
-            status: 'idle',
-            job_id: null,
+            status: busy ? 'waiting' : lastRun ? (lastRun.status === 'cancelling' ? 'running' : lastRun.status) : 'idle',
+            job_id: busy ? null : (lastRun?.id ?? null),
             summary: '',
             run: runAll.run,
             logs_command: null,
@@ -86,6 +93,7 @@ export function SkillPipeline({ skill }: { skill: Skill }) {
           }}
           index={0}
           skillId={skill.id}
+          needs={busyNeeds}
         />
       )}
       {steps.map((s, i) => (

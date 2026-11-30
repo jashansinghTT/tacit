@@ -15,6 +15,8 @@ export interface StagePlan {
   cli?: string | null
   /** A counted stage: progress lines and `progress` events. */
   count?: { total: number; unit: string }
+  /** A stage the job skips (secs 0), with the reason. */
+  skip?: string
 }
 
 export interface ReplayLine {
@@ -170,6 +172,10 @@ function compute(j: MockJob, now = elapsed(j)): Computed {
     const s1 = acc + p.secs
     acc = s1
     const base: JobStageV2 = { name: p.name, label: p.label, status: 'pending', cli: p.cli ?? null, models: p.models }
+    if (p.skip != null) {
+      stages.push({ ...base, status: 'skipped', detail: p.skip })
+      continue
+    }
     if (!started || el < s0 || (el === s0 && status !== 'running' && status !== 'done')) {
       stages.push(base)
       continue

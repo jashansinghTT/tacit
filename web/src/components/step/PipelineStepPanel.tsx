@@ -14,11 +14,13 @@ import { StepPanel, type ChecklistRow, type StepParam, type StepStatus } from '.
 // ------------------------------------------------------------------------------------ params
 type ParamSpec = Omit<StepParam, 'name' | 'value'> & { toApi?: (v: string | number | boolean) => unknown; fromApi?: (v: unknown) => string | number | boolean }
 
-/** How each known run param is edited. Unknown params, and ids the step sets itself, are not shown. */
+/**
+ * How each known run param is edited. Unknown params, and ids the step sets itself, are not shown. A dataset's
+ * `source` is scripted only in this build (human and mix answer 501), so it is not offered either.
+ */
 const PARAMS: Record<string, ParamSpec> = {
   preset: { label: 'Preset', type: 'enum', options: [{ value: 'quick', label: 'quick' }, { value: 'realistic', label: 'realistic' }] },
   episodes: { label: 'Episodes', type: 'int', min: 1, max: 100_000 },
-  source: { label: 'Demonstrations', type: 'enum', options: [{ value: 'scripted', label: 'scripted' }, { value: 'human', label: 'human' }, { value: 'mix', label: 'mix' }] },
   seed: { label: 'Seed', type: 'int', min: 0 },
   steps: { label: 'Steps', type: 'int', min: 100, max: 1_000_000 },
   seeds: { label: 'Seeds', type: 'int', min: 1, max: 10 },
@@ -27,7 +29,8 @@ const PARAMS: Record<string, ParamSpec> = {
   format: {
     label: 'Format',
     type: 'enum',
-    options: ['lerobot', 'lerobot-v21', 'gr00t', 'mcap', 'onnx', 'npz'].map((f) => ({ value: f, label: f })),
+    // gr00t, mcap and onnx exports answer 501 in this build: not offered
+    options: ['lerobot', 'lerobot-v21', 'npz'].map((f) => ({ value: f, label: f })),
   },
   port: { label: 'Port', type: 'int', min: 1024, max: 65535 },
 }
@@ -153,7 +156,9 @@ export function PipelineStepPanel({
   const waits = step.status === 'waiting' || (step.status === 'idle' && (!step.command || (!step.run && /^needs\b/i.test(step.summary))))
   let status: StepStatus = waits ? 'waiting' : (step.status as StepStatus)
   if (job && !isFinal(job.status)) status = job.status === 'cancelling' ? 'running' : (job.status as StepStatus)
-  else if (job && (job.status === 'failed' || job.status === 'cancelled') && step.status !== 'running' && step.status !== 'queued') status = job.status
+  else if (job && (job.status === 'failed' || job.status === 'cancelled') && step.status !== 'running' && step.status !== 'queued' && step.status !== 'waiting') status = job.status
+  // the job's own snapshot is fresher than a step that still says it runs
+  else if (job && job.id === step.job_id && (step.status === 'running' || step.status === 'queued')) status = job.status as StepStatus
   // a job this panel follows finished while the step itself names none (the run-all panel)
   else if (job && job.status === 'done' && step.status === 'idle' && !step.job_id) status = 'done'
   if (runStep.isPending) status = 'queued'

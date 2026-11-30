@@ -94,7 +94,7 @@ export function LossChart({ rows, bestStep }: { rows: TrainMetricRow[]; bestStep
     <figure className="flex flex-col gap-vesper-2" data-testid="loss-chart">
       <div className="flex flex-wrap items-baseline justify-between gap-vesper-2">
         <Typography as="figcaption" variant="label-sm" className="text-vesper-text-primary">
-          Loss by step <span className="text-vesper-text-tertiary">(log scale; median of {seeds} {seeds === 1 ? 'seed' : 'seeds'}, band = their range)</span>
+          Loss by step <span className="text-vesper-text-tertiary">({seeds === 1 ? 'log scale; one seed' : `log scale; median of ${seeds} seeds, band = their range`})</span>
         </Typography>
         <Legend
           items={[
@@ -144,7 +144,8 @@ export function LossChart({ rows, bestStep }: { rows: TrainMetricRow[]; bestStep
           {bestStep != null && (
             <g>
               <line x1={x(bestStep)} x2={x(bestStep)} y1={M.top} y2={H - M.bottom} stroke="var(--vesper-color-border-primary)" strokeWidth={1} />
-              <text x={x(bestStep) + 4} y={M.top + 10} style={axisText}>
+              {/* the label sits on the side of the line with room (the kept step is often the last) */}
+              <text x={x(bestStep) > width - M.right - 52 ? x(bestStep) - 4 : x(bestStep) + 4} y={M.top + 10} textAnchor={x(bestStep) > width - M.right - 52 ? 'end' : 'start'} style={axisText}>
                 chosen
               </text>
             </g>

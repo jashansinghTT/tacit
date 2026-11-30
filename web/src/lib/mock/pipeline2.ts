@@ -133,27 +133,41 @@ export function skillSteps(s: Skill): PipelineStep[] {
     return step(k, title, description, cli, { runs_on: x.runs_on, status: x.status as PipelineStep['status'], job_id: x.job_id, summary: x.summary, run: x.run })
   })
   const first = skillStep(s)
-  // DECISIONS 29: one run job for what is left
-  if (ready) first.run_all = { ...render('run', [s.id], { preset: 'realistic' }), run: { method: 'POST', path: `/api/skills/${s.id}/run`, params: { preset: 'realistic', from: null } } }
+  // DECISIONS 29: one run job for what is left, from the first step that is not done (null: start at the
+  // beginning). The app offers it before processing too, starting with the skill; this mock only once the
+  // skill is processed.
+  if (ready) {
+    const from = RUN_ORDER.find((k) => st[k].status !== 'done') ?? null
+    first.run_all = { ...render('run', [s.id], { preset: 'realistic', from }), run: { method: 'POST', path: `/api/skills/${s.id}/run`, params: { preset: 'realistic', from } } }
+  }
   return [first, ...steps]
 }
 
-const RUN_ORDER = ['task', 'dataset', 'train', 'eval', 'export'] as const
-const KIND_OF: Record<string, string> = { task: 'task_check', dataset: 'dataset', train: 'train_v2', eval: 'eval', export: 'export' }
+/** The run job's steps after the skill (export and deploy are not part of it). */
+const RUN_ORDER = ['task', 'dataset', 'train', 'eval'] as const
+const KIND_OF: Record<string, string> = { task: 'task_check', dataset: 'dataset', train: 'train_v2', eval: 'eval' }
 
 /** `POST /api/skills/{id}/run` (DECISIONS 29): the remaining steps as child jobs, chained, under one run job. */
 export function runRemaining(s: Skill, body: { preset?: string; from?: string | null }) {
   if (s.status !== 'ready') throw new MockHttpError(409, 'skill_not_ready', 'Process the video first (step 01).')
-  const st = robot.pipelineState(s.id)
-  const from = body.from ? RUN_ORDER.indexOf(body.from as (typeof RUN_ORDER)[number]) : 0
-  const todo = RUN_ORDER.slice(Math.max(0, from)).filter((k) => st[k].status !== 'done')
-  if (todo.length === 0) throw new MockHttpError(409, 'nothing_to_run', 'Every step is done.')
-  let t = 0.5
-  const stages: { name: string; label: string; secs: number; detail: string }[] = []
+  const preset = body.preset ?? 'realistic'
+  const from = body.from ?? null
+  if (from !== null && from !== 'skill' && !(RUN_ORDER as readonly string[]).includes(from)) throw new MockHttpError(400, 'bad_request', `from must be one of skill, task, dataset, train, eval or null, got '${from}'`)
+  const busy = list2({ kind: 'run', skill_id: s.id }).find((j) => j.status === 'queued' || j.status === 'running' || j.status === 'cancelling')
+  if (busy) throw new MockHttpError(409, 'busy', `a run is already going for ${s.id}: ${busy.id}`, { job_id: busy.id })
+  // as the app: every step from `from` (the task, for a processed skill) runs again; the earlier ones are skipped
+  const startAt = from === null || from === 'skill' ? 'task' : from
+  const todo = RUN_ORDER.slice(RUN_ORDER.indexOf(startAt as (typeof RUN_ORDER)[number]))
   let dsId: string | null = robot.robotOf(s.id).datasets.find((d) => d.status === 'done')?.id ?? null
   let runId: string | null = robot.robotOf(s.id).runs.find((r) => r.status === 'done')?.id ?? null
+  if (startAt === 'train' && !dsId) throw new MockHttpError(409, 'not_ready', 'cannot start at train: Build a dataset first', { from, next_step: render('run', [s.id], { from: 'dataset' }).command })
+  if (startAt === 'eval' && !runId) throw new MockHttpError(409, 'not_ready', 'cannot start at eval: Train a policy first', { from, next_step: render('run', [s.id], { from: 'train' }).command })
+  const st = robot.pipelineState(s.id)
+  const stages: { name: string; label: string; secs: number; detail?: string; skip?: string }[] = [{ name: 'skill', label: 'Turn the video into a skill', secs: 0, skip: 'the skill is processed' }]
+  for (const k of RUN_ORDER.slice(0, RUN_ORDER.indexOf(startAt as (typeof RUN_ORDER)[number]))) stages.push({ name: k, label: ROBOT_TEXT[k][0], secs: 0, skip: 'done before this run' })
+  let t = 0.5
   for (const k of todo) {
-    const params = { ...(st[k].run?.params ?? {}), __queued: t }
+    const params = { ...(st[k].run?.params ?? {}), ...(k === 'dataset' ? { preset } : {}), __queued: t }
     let detail = ''
     if (k === 'task') detail = robot.startTaskCheck(s.id, params).job_id
     if (k === 'dataset') {
@@ -167,13 +181,13 @@ export function runRemaining(s: Skill, body: { preset?: string; from?: string | 
       detail = r.job_id
     }
     if (k === 'eval' && runId) detail = robot.startEval({ ...params, skill_id: s.id, target: runId }).job_id
-    if (k === 'export' && dsId) detail = robot.startExport({ ...params, source: dsId })!.job_id
-    const secs = robot.stepSecs(KIND_OF[k], params) + (t === 0.5 ? 0.5 : 0.5)
+    const secs = robot.stepSecs(KIND_OF[k], params) + 0.5
     stages.push({ name: k, label: ROBOT_TEXT[k][0], secs, detail: `job ${detail}` })
     t += secs
   }
-  const job_id = startJob2({ kind: 'run', skillId: s.id, plan: stages, cli: render('run', [s.id], { preset: body.preset ?? 'realistic' }), queuedSecs: 0.2 })
-  return { job_id }
+  const cli = render('run', [s.id], { preset, from })
+  const job_id = startJob2({ kind: 'run', skillId: s.id, plan: stages, cli, queuedSecs: 0.2 })
+  return { job_id, command: cli.command }
 }
 
 /** The params a step's CLI takes as options; the rest only go to the API. Mirrors CONTRACT 4. */

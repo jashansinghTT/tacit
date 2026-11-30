@@ -898,7 +898,7 @@ export interface DatasetManifest extends ManifestBase {
   size_bytes: number
   formats: string[]
   lerobot_validated: boolean
-  validation?: { lerobot?: { ok: boolean; version?: string; episodes?: number; frames?: number; errors?: string[] } }
+  validation?: { lerobot?: LeRobotValidation }
   path: string
 }
 
@@ -917,7 +917,8 @@ export interface SeedSummary {
   best_val_loss: number | null
   final_loss: number | null
   final_val_loss: number | null
-  checkpoints?: number
+  /** Every simulated-validation checkpoint of this seed. */
+  checkpoints?: { step: number; sim_val: Rate | null; val_loss: number | null }[]
 }
 
 export interface TrainRunInfo extends ManifestBase {
@@ -926,11 +927,13 @@ export interface TrainRunInfo extends ManifestBase {
   policy: string
   config: Record<string, unknown>
   device: string
-  seeds: number
+  /** The seed ids trained ([0, 1, 2]). */
+  seeds: number[]
   best: { seed: number; step: number; sim_val: Rate | null; val_loss?: number | null; path?: string } | null
   seeds_summary?: SeedSummary[]
   data?: { train_episodes: number; val_episodes: number; train_frames: number }
-  files: { path: string; bytes: number; sha256?: string }[]
+  /** File names in the run's folder ("best.pt", "metrics.csv"). */
+  files: string[]
 }
 
 export interface TrainMetricRow {
@@ -974,8 +977,17 @@ export interface ExportInfo extends ManifestBase {
   source: string
   format: string
   files: { path: string; bytes: number; sha256: string }[]
-  validation: { ok: boolean; detail: string } | null
-  topics?: { name: string; type: string; count: number }[]
+  /** `detail` is a sentence (npz) or the LeRobot validator's report (lerobot, lerobot-v21). */
+  validation: { ok: boolean; detail: string | LeRobotValidation } | null
+}
+
+export interface LeRobotValidation {
+  ok: boolean
+  version?: string
+  episodes?: number
+  frames?: number
+  errors?: string[]
+  checks?: string[]
 }
 
 export interface DeployInfo {

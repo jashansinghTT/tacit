@@ -5,7 +5,7 @@ import { Tag } from '@tenstorrent/vesper/tag'
 import { TextButton } from '@tenstorrent/vesper/text-button'
 import { ArrowRight, Download } from '@tenstorrent/vesper/icons'
 import { Typography } from '@tenstorrent/vesper/typography'
-import type { DatasetManifest, EvalInfo, ExportInfo, Skill, TaskCheck, TrainRunInfo } from '@/lib/api/types'
+import type { DatasetManifest, EvalInfo, ExportInfo, LeRobotValidation, Skill, TaskCheck, TrainRunInfo } from '@/lib/api/types'
 import { v2 } from '@/lib/api/v2'
 import { fmtClock } from '@/lib/format'
 import { wilson } from '@/lib/stats'
@@ -220,7 +220,7 @@ export function DatasetResult({ ds }: { ds: DatasetManifest | null | undefined }
           ['Frames', num(ds.frames)],
           ['Robot-hours', num(ds.robot_hours, 2)],
           ['Size', fmtBytes(ds.size_bytes)],
-          ['Episode length', el ? `${el.min}–${el.max} (median ${el.median}) steps` : '---'],
+          ['Episode length (steps)', el ? `${el.min}–${el.max}, median ${el.median}` : '---'],
           ['Demonstrations', ds.source ?? '---'],
         ]}
       />
@@ -301,7 +301,7 @@ export function TrainResult({ run, live }: { run: TrainRunInfo | null | undefine
         items={[
           ['Policy', run.policy],
           ['Device', run.device === 'cpu' ? 'CPU' : run.device],
-          ['Seeds', num(run.seeds)],
+          ['Seeds', run.seeds.length ? `${run.seeds.length} (${run.seeds.join(', ')})` : '---'],
           ['Steps', num(Number(run.config?.steps ?? NaN) || null)],
           ['Episodes (train / val)', run.data ? `${num(run.data.train_episodes)} / ${num(run.data.val_episodes)}` : '---'],
           ['Train frames', run.data ? num(run.data.train_frames) : '---'],
@@ -351,7 +351,9 @@ export function EvalResult({ ev }: { ev: EvalInfo | null | undefined }) {
           ))}
         {tid && (
           <Typography as="span" variant="copy-xs" className="text-vesper-text-secondary">
-            Robot-ready needs the lower end of the in-distribution interval at 80% or more; it is {(tid.ci[0] * 100).toFixed(1)}%.
+            {ready
+              ? `The lower end of the in-distribution interval is ${(tid.ci[0] * 100).toFixed(1)}%, at or above the 80% bar.`
+              : `Robot-ready needs the lower end of the in-distribution interval at 80% or more; it is ${(tid.ci[0] * 100).toFixed(1)}%.`}
           </Typography>
         )}
       </div>
@@ -459,9 +461,19 @@ export function EvalResult({ ev }: { ev: EvalInfo | null | undefined }) {
 }
 
 // ---------------------------------------------------------------------------------- 06 export
+/** The export's validation in a line: the backend's sentence, or the LeRobot validator's counts. */
+function validationText(detail: string | LeRobotValidation | undefined): string | null {
+  if (!detail) return null
+  if (typeof detail === 'string') return detail
+  const counts = [detail.episodes != null ? `${detail.episodes.toLocaleString()} episodes` : null, detail.frames != null ? `${detail.frames.toLocaleString()} frames` : null].filter(Boolean).join(', ')
+  return [`LeRobot ${detail.version ?? ''}`.trim(), counts].filter(Boolean).join(': ')
+}
+
 export function ExportResult({ ex }: { ex: ExportInfo | null | undefined }) {
   if (!ex || ex.status !== 'done') return null
   const total = ex.files.reduce((a, f) => a + f.bytes, 0)
+  const detail = ex.validation?.detail
+  const errors = typeof detail === 'object' ? (detail.errors ?? []) : []
   return (
     <div className="flex flex-col gap-vesper-4" data-testid="result-export">
       <div className="flex flex-wrap items-center gap-vesper-2">
@@ -479,9 +491,20 @@ export function ExportResult({ ex }: { ex: ExportInfo | null | undefined }) {
             </Tag>
           ))}
         <Typography as="span" variant="copy-xs" className="text-vesper-text-secondary">
-          {ex.validation?.detail} · {ex.files.length} files, {fmtBytes(total)}
+          {[validationText(detail), `${ex.files.length} files, ${fmtBytes(total)}`].filter(Boolean).join(' · ')}
         </Typography>
       </div>
+      {errors.length > 0 && (
+        <ul className="flex list-disc flex-col gap-vesper-1 pl-vesper-6" data-testid="export-errors">
+          {errors.map((e) => (
+            <li key={e}>
+              <Typography as="span" variant="copy-xs" className="text-vesper-text-error">
+                {e}
+              </Typography>
+            </li>
+          ))}
+        </ul>
+      )}
       <table className="w-full border-collapse" aria-label="Exported files" data-testid="export-files">
         <thead>
           <tr>
