@@ -16,9 +16,8 @@ import { fmtDuration } from '@/lib/format'
 import { useCommandPreview } from '@/lib/jobs'
 import { CommandBlock } from '@/components/ui/CommandBlock'
 import { SampleCreditLine } from '@/components/media/Credit'
-import { LegacyPage } from '@/components/layout/LegacyPage'
 import { fmtBytes } from '@/components/pipeline/StepResults'
-import StudioPage from './Studio'
+import { LiveCapture } from '@/components/studio/LiveCapture'
 
 type Source = 'upload' | 'webcam' | 'sample'
 
@@ -49,8 +48,7 @@ function Field({ label, help, children }: { label: string; help?: string; childr
 /**
  * New skill (`/new`, design brief 9): where the video comes from, its name, the expert and their
  * consent, the command that does the same from a terminal, and Start. Start opens the skill's
- * pipeline, where step 01 runs. "Record with the webcam" uses the v1 live capture (with the coach)
- * until it is rebuilt.
+ * pipeline, where step 01 runs. "Record with the webcam" is the live capture with the coach.
  */
 export default function NewSkillPage() {
   const [params] = useSearchParams()
@@ -241,11 +239,7 @@ export default function NewSkillPage() {
         )}
       </div>
 
-      {source === 'webcam' && (
-        <LegacyPage>
-          <StudioPage liveOnly people={{ title, expert, consent }} />
-        </LegacyPage>
-      )}
+      {source === 'webcam' && <LiveCapture title={title} expert={expert} consent={consent} />}
     </div>
   )
 }
