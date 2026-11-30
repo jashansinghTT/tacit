@@ -8,10 +8,11 @@ from tacit import config
 
 def test_endpoints_follow_the_active_recipe_and_fall_back_to_the_default(tmp_path):
     default = config.endpoints()
-    assert (default["hamer"].chip, default["gr00t"].chip, default["hamer"].group) == (0, 3, "tacit-vision")
-    text = (config.RECIPES_DIR / "default.toml").read_text()
-    moved = text.replace('chips = "0"', 'chips = "X"').replace('chips = "3"', 'chips = "0"').replace('chips = "X"', 'chips = "3"')
-    moved = moved.replace("port = 21030", "port = 21130").replace('name = "default"', 'name = "swapped"')
+    vision, gr00t = default["hamer"].chip, default["gr00t"].chip
+    assert default["hamer"].group == "tacit-vision" and default["vggt"].chip == vision
+    text = (config.RECIPES_DIR / "default.toml").read_text()   # the same recipe with vision and GR00T swapped
+    moved = text.replace(f'chips = "{vision}"', 'chips = "X"').replace(f'chips = "{gr00t}"', f'chips = "{vision}"')
+    moved = moved.replace('chips = "X"', f'chips = "{gr00t}"').replace("port = 21030", "port = 21130").replace('name = "default"', 'name = "swapped"')
     recipe = tmp_path / "swapped.toml"
     recipe.write_text(moved)
     state = config.RUN_DIR / "state.json"
@@ -19,13 +20,13 @@ def test_endpoints_follow_the_active_recipe_and_fall_back_to_the_default(tmp_pat
     state.write_text(json.dumps({"recipe": "swapped", "recipe_path": str(recipe), "groups": {}}))
     try:
         e = config.endpoints()
-        assert (e["hamer"].chip, e["vggt"].chip, e["gr00t"].chip) == (3, 3, 0)
+        assert (e["hamer"].chip, e["vggt"].chip, e["gr00t"].chip) == (gr00t, gr00t, vision)
         assert e["gr00t"].url == "http://127.0.0.1:21130" and e["hamer"].url == "http://127.0.0.1:21000"
-        assert config.cohost_status_ports() == {3: 21004, 1: 21013}
+        assert config.cohost_status_ports() == {gr00t: 21004, 1: 21013}
         assert config.recipe_name() == "swapped"
     finally:
         state.unlink()
-    assert config.endpoints()["gr00t"].chip == 3 and config.cohost_status_ports() == {0: 21004, 1: 21013}
+    assert config.endpoints()["gr00t"].chip == gr00t and config.cohost_status_ports() == {vision: 21004, 1: 21013}
 
 
 def test_an_env_url_still_wins(monkeypatch):
