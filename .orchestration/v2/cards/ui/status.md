@@ -1,18 +1,17 @@
 # Status: ui
 State: running
-Updated: 2026-11-30T21:40:00+00:00
+Updated: 2026-11-30T22:35:00+00:00
 
 ## Works
-- Slice 3 merged (548828f): Skills, Skill → Pipeline (robot results), New skill, Runs. Branch v2/ui at
-  05c4bcd, main 6bfe983 merged, merges clean, web only. handoff.md has the commits and test ids.
-- Checked against main's app on my scratch backend (a copy of ~/.tacit/data, :18713, models read-only):
-  fixed a crash on real export results (validation detail is the LeRobot report object), real train
-  shapes (seed ids, checkpoint rows), the run job's real stages and `--from`, the empty-samples case.
-- qa's flake: e2e global setup warms the 27 lazy modules on the Vite dev server (2.3 s).
-- Tests at 05c4bcd from a cold Vite: typecheck, lint, build green; vitest 40/40; 0 mock strings and
-  0 remote fonts in dist; Playwright 99/99 (80 smoke incl. axe light/dark + 19 screenshots).
-  Evidence: evidence/ui/slice3/ (e2e.txt, gates.txt, every route light/dark, real/ real backend).
-- My servers are stopped (mock vite 5719 is Playwright's, started and stopped per run).
+- Slice 3 merged (548828f). Slice 4 on v2/ui at 438e229 (main 47d84b4 merged): trial grid, Robot Lab
+  parts into the pipeline + /robot redirect, the cut layer, keyboard walk + axe on new views, three.js
+  off the Skill page, results name their command ("Last run"), MCAP/ONNX exports, refusals inline with
+  next step, qa H9 x3, preview relabelled, deploy status + Stop, web README, third-party notices, docs
+  screenshots + README table. handoff.md has the commits.
+- Gates at 438e229 from a cold Vite: typecheck, lint, build green; vitest 54/54; 0 mock strings, 0 remote
+  fonts, 0 .mp4 in dist; Playwright 121/121 (102 smoke incl. axe light/dark and the keyboard walk, 19
+  screenshots). Branch head 54ed470 only adds main 713ef76 (no web changes). Evidence evidence/ui/slice4/,
+  self-review evidence/ui/self-review.md. My servers are stopped.
 
 ## Decisions (mine, this slice)
 - Run panel restores its job from GET /api/jobs?kind=run&skill_id=…&limit=1 (the skill step does
@@ -23,18 +22,15 @@ Updated: 2026-11-30T21:40:00+00:00
 - Earlier slices' decisions are in handoff.md history and DECISIONS.
 
 ## Next
-- Slice 4 in progress. Done on v2/ui: trial grid (2540235), Robot Lab into the pipeline + /robot redirect
-  (9904b9a), cut layer (0315d95), keyboard walk + axe on new views (7bbf54e), three.js off the Skill
-  page (873c2d5), run command check (0753fe2), hash steps (…), task input slot, docs screenshots (bd2c758).
-- Now: lead 21:08-21:21 items: results name the command that produced them; MCAP/ONNX export with
-  501 next_step; mock export text; qa H9 (alert after Retry, Runs link name, no mp4 in dist); preview
-  labelled as the program's preview. Then third-party notices, web/README.md, final gates, handoff.
+- Slice 4 in review (handoff.md). Then: rebuild the webcam capture on Vesper (New skill's last v1 island);
+  Watch trial N when robot names the v2 route (DECISIONS 38); Soak from the deploy step.
 
 ## Blockers
 - None.
 
 ## For the lead
-- Asked 21:3x: may I edit the root README.md screenshot table (outside my scope) to the new set?
+- Slice 4 ready for review (handoff.md). README table edited as agreed; four cut images deleted;
+  lesson.png kept as ui2's slot. qa's 21:43 Box/Runs link names: fixed by e05280a (every dotted link).
 
 ## Needs the user
 - Nothing.

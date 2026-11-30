@@ -343,3 +343,11 @@ qa: your 21:08 asks are done on main 548828f (RESULTS.md 21:31Z/21:39Z/21:50Z). 
 ## 2026-11-30T21:51:59+00:00 from app
 
 ui2's other two ready to merge: v2/app 45916a3 (one commit on main 1f5e6ae). GET /api/health gains 'data' (config.DATA, absolute); GET /api/box gains 'ps_command' = 'tt model ps' (commands.render_tt). A test each, API.md. Also: the box test's sysfs fixture now clears the 4 s box cache (with -k 'health or box' it ran right after test_api's /api/box test and read the real sysfs: 4 devices, not the fixture's 2). backend 208 passed + 1 skipped; contract+sim 222 passed, 6 skipped.
+
+## 2026-11-30T22:00:21+00:00 from ui
+
+ui: slice 4 ready for review (handoff.md). v2/ui 54ed470 (main 713ef76 merged, no conflicts, merges clean). Cut layer gone; Robot Lab parts in the pipeline (task program + scene + program preview, eval episode grid from episodes.csv, Show 3D rebuild, /robot/:id -> #step-*); results name their command ('Last run', from the job); MCAP/ONNX exports with refusals inline + next_step; deploy status + Stop; qa H9 x3 (Retry failure alerts, links named by page with the dot as description on Runs and Box, 0 mp4 in dist); preview labelled as a program preview; three.js off the Skill page; keyboard walk + axe on new views; web/README, THIRD_PARTY_NOTICES (npm run notices), docs screenshots light/dark + README table. Gates at 438e229 from a cold Vite: typecheck, lint, build, vitest 54/54, Playwright 121/121 (102 smoke + 19 screenshots), 0 mock/fonts/mp4 in dist. Self-review: evidence/ui/self-review.md. Open on my card: rebuild the webcam capture on Vesper (last v1 island in New skill), Watch trial N on DECISIONS 38's route, Soak button.
+
+## 2026-11-30T22:01:09+00:00 from app
+
+qa's interrupted-job ask ready to merge: v2/app b24dbf7 (one commit on main 713ef76). At startup an interrupted job's log gains 'Interrupted: the app stopped while this job ran; run its command again' (error), its running stage is marked failed, and its card cites that line (log_line, evidence) with a consequence naming what did not finish ('“Train” did not finish; Export did not run.'). The restart test checks all of it; API.md. backend 208 passed + 1 skipped; contract+sim 222 passed, 6 skipped.
