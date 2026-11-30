@@ -13,7 +13,7 @@ from fastapi.responses import FileResponse, JSONResponse, Response, StreamingRes
 from fastapi.staticfiles import StaticFiles
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
-from . import commands, jobs, reflex, seed, steps
+from . import commands, jobs, people, reflex, seed, steps
 from .box import box_status
 from .config import HOME, MEDIA, SAMPLES, VERSION, WEB_DIST, WEB_PUBLIC, ensure_dirs, recipe_name
 from .db import LessonProgress, SkillRow, User, init_db, select, session
@@ -53,6 +53,12 @@ async def _sim_unavailable(_: Request, e: lab.SimUnavailable):
 @app.exception_handler(BadId)
 async def _bad_id(_: Request, e: BadId):
     return err(404, "not_found", str(e))
+
+
+@app.exception_handler(people.ConsentRequired)
+async def _consent_required(_: Request, e: people.ConsentRequired):
+    return err(409, "consent_required", str(e), {"skill_id": e.skill_id,
+                                                 "fix": f"PATCH /api/skills/{e.skill_id} {{\"consent\": {{\"motion_data\": true}}}}"})
 
 
 @app.exception_handler(market.ListingError)
@@ -287,7 +293,8 @@ async def skills_create(request: Request, x_tacit_user: str | None = Header(defa
         if ext.lower() not in (".mp4", ".mov", ".webm", ".mkv", ".avi", ".m4v"):
             raise HTTPException(400, "upload a video file (mp4, mov, webm, mkv, avi)")
         raw = await save_upload(f, skill_dir(sid) / f"upload{ext}", MAX_VIDEO_BYTES)
-        skill = _new_skill(sid, expert, {"kind": "upload", "raw_path": str(raw)}, form.get("title"))
+        skill = _new_skill(sid, _expert(form.get("expert"), expert), {"kind": "upload", "raw_path": str(raw)}, form.get("title"),
+                           _truthy(form.get("consent")))
         return {"skill_id": sid, "status": skill["status"]}
     body = await request.json()
     if body.get("source") == "sample":
@@ -298,17 +305,28 @@ async def skills_create(request: Request, x_tacit_user: str | None = Header(defa
         return {"skill_id": skill["id"], "status": skill["status"]}
     if body.get("source") == "live":
         sid = new_id("sk")
-        skill = _new_skill(sid, expert, {"kind": "live"}, body.get("title"))
+        skill = _new_skill(sid, _expert(body.get("expert"), expert), {"kind": "live"}, body.get("title"), _truthy(body.get("consent")))
         return {"skill_id": sid, "status": skill["status"]}
     raise HTTPException(400, "source must be sample, live, or a multipart upload")
 
 
-def _new_skill(sid: str, expert: dict, source: dict, title: str | None) -> dict:
+def _truthy(v) -> bool:
+    return str(v).strip().lower() in ("1", "true", "yes", "on") if v is not None and not isinstance(v, bool) else bool(v)
+
+
+def _expert(name, fallback: dict) -> dict:
+    """The expert named at capture (free text, CONTRACT 2b); the old persona header otherwise."""
+    if isinstance(name, dict):
+        name = name.get("name")
+    return people.ensure_person(name, "expert") if name and str(name).strip() else fallback
+
+
+def _new_skill(sid: str, expert: dict, source: dict, title: str | None, consented: bool = False) -> dict:
     from .db import now
     skill = {"id": sid, "title": title or "New skill", "title_hint": title, "summary": "", "status": "draft", "created_at": now(),
              "test": bool(title and title.startswith("QA ")),
              "expert": expert, "source": source, "steps": [], "qa": [], "verification": {"status": "pending"}, "robot": {},
-             "consent": {"motion": True, "gaze": True, "voice_text": True, "raw_video": False, "signed_by": expert["id"], "signed_at": now()}}
+             "consent": people.consent(consented, False, expert["name"] if consented else None, now() if consented else None)}
     return save_skill(skill, create=True)
 
 
@@ -323,6 +341,7 @@ async def skills_get(skill_id: str):
     src.pop("raw_path", None)
     sk["source"] = src
     sk["listing_id"] = sk.get("listing_id")
+    sk["consent"] = people.view(sk.get("consent"))
     job = jobs.active_for(skill_id, "process")
     sk["job_id"] = job.id if job else None
     return sk
@@ -336,6 +355,13 @@ async def skills_patch(skill_id: str, body: dict):
     for k in ("title", "summary"):
         if k in body:
             sk[k] = body[k]
+    if body.get("expert"):
+        try:
+            sk["expert"] = _expert(body["expert"], sk.get("expert") or {})
+        except ValueError as e:
+            return err(400, "bad_request", str(e))
+    if isinstance(body.get("consent"), dict):
+        sk["consent"] = people.update(sk.get("consent"), body["consent"], (sk.get("expert") or {}).get("name"))
     if body.get("title"):
         sk["title_locked"] = True  # the writer will not rename it
     if str(body.get("title", "")).startswith("QA "):
@@ -358,7 +384,8 @@ async def skills_patch(skill_id: str, body: dict):
                     st = next((s for s in sk.get("steps", []) if s["index"] == q.get("step_index")), None)
                     if st and upd.get("answer"):
                         st["why"], st["why_source"] = upd["answer"], "expert"
-    return save_skill(sk)
+    out = save_skill(sk)
+    return {**out, "consent": people.view(out.get("consent"))}
 
 
 @app.delete("/api/skills/{skill_id}")
@@ -621,9 +648,10 @@ async def lesson(skill_id: str, lang: str = "en"):
 @app.post("/api/learn/sessions")
 async def learn_session(body: dict, x_tacit_user: str | None = Header(default=None)):
     sid = new_id("ls")
-    practice.SESSIONS[sid] = {"skill_id": body["skill_id"], "trainee_id": user_id(x_tacit_user) if x_tacit_user else "u_sam",
-                              "lang": body.get("lang", "en")}
-    return {"session_id": sid}
+    trainee = people.ensure_person(body["trainee"], "trainee")["id"] if str(body.get("trainee") or "").strip() else \
+        (user_id(x_tacit_user) if x_tacit_user else "u_sam")
+    practice.SESSIONS[sid] = {"skill_id": body["skill_id"], "trainee_id": trainee, "lang": body.get("lang", "en")}
+    return {"session_id": sid, "trainee_id": trainee}
 
 
 @app.websocket("/ws/learn/{session_id}")

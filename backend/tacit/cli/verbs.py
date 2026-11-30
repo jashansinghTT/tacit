@@ -60,6 +60,8 @@ def register(app: typer.Typer) -> None:
     def skill_ingest(
         video: Path = typer.Argument(..., help="The video of the expert doing the task."),
         title: str = typer.Option(None, "--title", help="The skill's name (kept; without it the writer names the skill)."),
+        expert: str = typer.Option(None, "--expert", help="The expert in the video (a name)."),
+        consent: bool = typer.Option(False, "--consent", help="The expert agrees to their motion data being used (needed to export it)."),
         detach: bool = typer.Option(False, "--detach", help="Start processing and return; follow it with `logs`."),
         json_out: bool = typer.Option(False, "--json", help="Print the result as JSON on stdout."),
     ) -> None:
@@ -69,9 +71,9 @@ def register(app: typer.Typer) -> None:
         def go():
             v = _video(video)
             ui.say(f"Uploading {v.name} ({_size(v.stat().st_size)}) to {client.app_url()}")
+            form = {k: v for k, v in {"title": title, "expert": expert, "consent": "1" if consent else None}.items() if v}
             with v.open("rb") as fh:
-                made = call("POST", "/api/skills", files={"file": (v.name, fh, "video/mp4")},
-                            data={"title": title} if title else {}, timeout=900.0)
+                made = call("POST", "/api/skills", files={"file": (v.name, fh, "video/mp4")}, data=form, timeout=900.0)
             sid = made["skill_id"]
             if title:   # a title given here is the skill's name, not a placeholder the writer may replace
                 call("PATCH", f"/api/skills/{sid}", json={"title": title})
@@ -112,12 +114,34 @@ def register(app: typer.Typer) -> None:
             exp = sk.get("expert")
             typer.echo(f"{sk['id']}  {sk.get('title')}  ({sk.get('status')})")
             typer.echo(f"expert     {exp.get('name') if isinstance(exp, dict) else exp or '-'}")
+            c = sk.get("consent") or {}
+            typer.echo("consent    " + (f"motion data yes (by {c.get('by') or '?'}, {c.get('at') or '?'})" if c.get("motion_data")
+                                         else f"motion data not given; exports need it: {tt(f'skill consent {sk['id']}')}"))
             typer.echo(f"3D check   {ver.get('status', 'pending')}" + (f" {ver['score']:.2f}" if isinstance(ver.get("score"), (int, float)) else ""))
             typer.echo(f"open       {client.app_url()}/skills/{sk['id']}")
             for st in sk.get("steps") or []:
                 typer.echo(f"  {st.get('index', '?'):>2}. {st.get('title', '')}")
                 if st.get("why"):
                     typer.echo(f"      why: {st['why']}")
+        run_verb(go, json_out)
+
+    @skill_app.command("consent")
+    def skill_consent(
+        skill: str,
+        by: str = typer.Option(None, "--by", help="Who gives it (default: the skill's expert)."),
+        revoke: bool = typer.Option(False, "--revoke", help="Withdraw consent instead."),
+        json_out: bool = typer.Option(False, "--json", help="Print the consent as JSON on stdout."),
+    ) -> None:
+        """Record the expert's consent to use their motion data (exports need it), or withdraw it."""
+        ui = Ui()
+
+        def go():
+            body = {"consent": {"motion_data": not revoke, **({"by": by} if by else {})}}
+            sk = call("PATCH", f"/api/skills/{skill}", json=body)
+            c = sk.get("consent") or {}
+            if json_out:
+                emit_json(c)
+            ui.say(f"{skill}: motion data consent " + (f"given by {c.get('by')} at {c.get('at')}" if c.get("motion_data") else "withdrawn"))
         run_verb(go, json_out)
 
     @skill_app.command("process")
