@@ -59,7 +59,7 @@ def register(app: typer.Typer) -> None:
     @skill_app.command("ingest")
     def skill_ingest(
         video: Path = typer.Argument(..., help="The video of the expert doing the task."),
-        title: str = typer.Option(None, "--title", help="The skill's name (the writer names it otherwise)."),
+        title: str = typer.Option(None, "--title", help="The skill's name (kept; without it the writer names the skill)."),
         detach: bool = typer.Option(False, "--detach", help="Start processing and return; follow it with `logs`."),
         json_out: bool = typer.Option(False, "--json", help="Print the result as JSON on stdout."),
     ) -> None:
@@ -73,6 +73,8 @@ def register(app: typer.Typer) -> None:
                 made = call("POST", "/api/skills", files={"file": (v.name, fh, "video/mp4")},
                             data={"title": title} if title else {}, timeout=900.0)
             sid = made["skill_id"]
+            if title:   # a title given here is the skill's name, not a placeholder the writer may replace
+                call("PATCH", f"/api/skills/{sid}", json={"title": title})
             ui.say(f"Processing {sid}")
             res, snap = start(f"/api/skills/{sid}/process", ui, detach=detach)
             out = {"ok": True, "skill_id": sid, "job_id": res["job_id"], "command": res.get("command")}

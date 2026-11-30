@@ -52,7 +52,7 @@ def test_skill_ingest_uploads_processes_and_follows_the_job(cli, tmp_path):
     out = json.loads(res.stdout)   # stdout holds only the JSON
     sid = out["skill_id"]
     assert out["ok"] and out["command"] == f"tt tacit skill process {sid}" and out["job"]["status"] == "done"
-    assert out["skill"]["status"] == "ready"
+    assert out["skill"]["status"] == "ready" and out["skill"]["title"] == "Check candle jars"   # --title is kept
     assert "Uploading check candle jars.mp4 (" in res.stderr and f"Processing {sid}" in res.stderr
     assert "▸ Decode the video" in res.stderr and "✓ Ready" in res.stderr
     assert f"Skill {sid} is ready: " in res.stderr and f"Next: tacit task init {sid}" in res.stderr
