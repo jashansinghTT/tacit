@@ -1,15 +1,18 @@
 # Status: app
-State: running
-Updated: 2026-11-30T21:18:42+00:00
+State: review
+Updated: 2026-11-30T21:23:34+00:00
 
 ## Works
-- The card is complete: slices 1-9 and every follow-up are on main (v2/app = main 2f4a58c, nothing unmerged);
-  handoff.md is current (merges 4a737c1, b7fe34f).
+- The card is complete: slices 1-9 and the follow-ups are on main (handoff.md).
+- Ready to merge: v2/app at b151ea2 (one commit on main 2f4a58c, from b7fe34f): POST /api/skills (upload, sample,
+  live) stores a non-blank title as typed and sets title_locked, as the CLI's PATCH does (qa H9: Start gave "Check
+  Candle Jars"). Test posts "check candle jars", processes it and reads it back; also live, upload, and no title.
+  backend 205 passed; contract + sim 220 passed, 4 skipped.
 - Release v2.0.0b1 = 96e6124 on c9f4985; the next one is ready to go.
 
 ## Next
-- Standing by for the lead's release go (after robot's export-order fix is on main; deadline 22:15Z): then
-  deploy/release.sh --force on that main (with ui slice 3), verify the git install, send the sha.
+- On the lead's go (robot's export-order fix and b151ea2 on main; deadline 22:15Z): deploy/release.sh --force on that
+  main, verify the git install, send the sha.
 
 ## For the lead
 - ui's mock web/src/lib/mock/pipeline2.ts:102 still says "LeRobot, GR00T, MCAP or ONNX" (ui's file; the live page

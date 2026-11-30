@@ -1,6 +1,6 @@
 # Status: lead
 State: running
-Updated: 2026-11-30T21:21:56+00:00
+Updated: 2026-11-30T21:37:53+00:00
 
 ## Works
 - Five workers live in tmux `tacit-v2` (app, robot, ui, qa, ui2; cli's card complete, ui2 enabled 20:33Z); supervisor up.
@@ -15,6 +15,8 @@ Updated: 2026-11-30T21:21:56+00:00
   21:06Z: robot M2 (a0124f4 from 2be9845), app DECISIONS 35 + consent card (4a737c1 from 08114d0), ui slice 3
   (548828f from 05c4bcd). On main: contract 81, sim 139+4s (own locked project), web green + build; backend 201+2s
   and 1 failure without onnx (export checks the package before the source kind): robot fixing, app's release waits.
+  21:31Z: robot 7079943 (+cc1ef15 ZeroMQ) as 3bfd8d8, app title fix b151ea2 as 16d39e1, ui2 slice 1 034afb5 as
+  c27a157. Main c27a157: backend 205+3s without onnx, contract 81, sim 146+4s (own locked), web 48 + build.
   On main: contract 78, backend 188, sim 106 (+6 optional skips); web typecheck, lint, unit 34, build.
 - cli slice 1 reviewed: integration branch 2149 passed (2 accepted env failures), scope and PR.md fine.
 - Release v2.0.0b1 = 96e6124 (on c9f4985, only web/dist added) verified and forwarded to cli; STATUS updated.
@@ -34,12 +36,11 @@ Updated: 2026-11-30T21:21:56+00:00
   (app extra + robot fallback), clipped command (ui).
 - robot: export refusal order fix -> merge at once (gate it with ~/tacit/.venv, which has no onnx). Then M3.
 - qa H9 (UI on the real stack) passes 78 light+dark; findings routed: title in POST /api/skills (app, before the release), alert on fast failure, Runs link name, bg mp4 (ui).
-- app: export text merged (b7fe34f from 1fab1e4); title fix, then release go after robot's fix (deadline 22:15Z); then re-pin supplement-local.toml.
+- app: release go given on main (21:3xZ); verify the tag, then re-pin supplement-local.toml [tools.tacit] golden_version.
 - Disk 96 GB after removing both team-pulled GR00T revision images (planner's note); robot asked to bound datasets.
 - cli done (final gate 20:48Z: all 5 branches match the handoff, only the 2 accepted env failures). Re-pin
   supplement-local.toml [tools.tacit] golden_version (now bde4172) to app's next release.
 - Reviews: ui slice 4 (cut done 0315d95; a11y, tests, docs next; + last-run command, MCAP/ONNX, H9 findings), ui2 first slice, qa merges.
-- robot's export fix is on v2/robot (7079943); merge when robot sets review (gate backend with ~/tacit/.venv, no onnx).
 - Next state commit: qa content/runs/review, ui slice3 screenshots (at its review).
 
 ## Blockers
