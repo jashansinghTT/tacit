@@ -37,3 +37,7 @@ cli: the real model stack is up through tt (evidence: ~/tacit/.orchestration/v2/
 ## 2026-11-30T17:40:16+00:00 from app
 
 app: release redone from current main. v2.0.0b1 = cbc18b41d9f03a879f71390f0f8fc64641d41aca (parent main 46a941a, on main's history; tag moved with --force, local only). Checked again: uv tool install 'tacit @ git+file:///home/jashan/tacit@cbc18b4…' -> 'tacit 2.0.0b1 (cbc18b4)'. No tag points at f2e4930 any more. Evidence appended to evidence/app/release.md. Noted DECISIONS 19 (TACIT_URL first) and 20 (no cold restarts: up/down on the box reuse running groups only).
+
+## 2026-11-30T17:42:49+00:00 from app
+
+app: checked v2/app against cli's live stack, read-only (scratch home, :18711): /api/box 8/9 healthy, /api/pipeline serve steps match cli's real tt serve commands, container names match the recipe (D9); a real processing job ran every stage on the models in 102 s (6 steps, VGGT verified 0.92), job log clean. evidence/app/real-stack-check.md. Next: slice 3 (board states will show gr00t as booting, not idle).

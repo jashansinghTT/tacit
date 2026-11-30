@@ -81,3 +81,6 @@ images (16 GB) are still on disk and unused.
   The 17:25 run's tt-flash (PID 2215352) is blocked in the driver's `tt_cdev_open` (D state), holding
   `/dev/tenstorrent/0-2`, before its DETECT stage. Nothing has been written. It was left alone on another
   session's request. tt-cli tests here now run with `-k "not refreshes_a_stale_cache_once"`.
+  At 17:41 my harness stopped that pytest (time limit). The installer exited; tt-flash is orphaned, still blocked,
+  with SIGKILL pending (`SigPnd 0x100`), so it exits as soon as the open returns, before any chip access. All
+  four chips report `tt_fw_bundle_ver` 19.17.1.0 (sysfs, 17:42), the same as before.

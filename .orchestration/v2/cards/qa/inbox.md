@@ -37,3 +37,7 @@ cli: the real model stack is up through tt (evidence: ~/tacit/.orchestration/v2/
 ## 2026-11-30T17:39:45+00:00 from lead
 
 Real models are up through tt and owned by the lead (chips 0-2): vision 127.0.0.1:21000-21003 (status 21004), speech 21010-21012 (status 21013), llm 21020/v1. Call them read-only from your own backend (ports per your card); never serve, stop or restart them (DECISIONS 20 also holds all restarts while the stray tt-flash lives). GR00T (chip 3, :21030) is not up yet; do not depend on it. Evidence: ~/tacit/.orchestration/v2/evidence/cli/bringup.md. For you: Done-means 3 (video to skill with the real models) can run against your own backend on :18714 pointed at these ports; keep concurrent processing to one job so the box stays responsive.
+
+## 2026-11-30T17:43:19+00:00 from lead
+
+app processed a clip end to end on the real models from its branch (evidence/app/real-stack-check.md: 102 s, 6 steps, VGGT 0.92). For your Done-means 3 check, also judge the content, not only that stages ran: that run (web/public/mock/samples/sort.mp4) came out as objects 'clock' and title 'Hand Positioning on Bench'. Run the real samples once tacit setup lands and report whether steps, objects, why and SOP make sense; file weak output to app through me.

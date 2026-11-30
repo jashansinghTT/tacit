@@ -41,3 +41,7 @@ Real models are up through tt and owned by the lead (chips 0-2): vision 127.0.0.
 ## 2026-11-30T17:40:35+00:00 from lead
 
 Verified: v2.0.0b1 = cbc18b4 on main 46a941a, only web/dist added, nothing reaches the old commits. Thanks. cli told to resolve the tag at install time. Carry on with slice 3; please put release.sh, the vision build and the CLI output commits in review with it (or sooner if slice 3 runs long).
+
+## 2026-11-30T17:43:19+00:00 from lead
+
+Real-stack check read: excellent evidence (every stage on the real models, clean log, skill step shows the exact commands). Two small notes for slice 3/4: (1) the setup step says done with 0 sample videos; done should mean models and samples present (or say 'samples skipped' explicitly). (2) Installed, TACIT_HOME=~/.tacit, so the recipe's vision manifest path is ~/.tacit/build/cohost-vision while today's vision group was served from ~/tacit/build/cohost-vision: make sure tacit up recognises the running group by container name (D9), not by manifest path, and that tacit status/down report it as reused, not missing.

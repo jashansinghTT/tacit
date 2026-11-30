@@ -11,3 +11,16 @@ Running log of what QA ran and what it found. Suites: `tests/e2e/v2/` (API/CLI, 
 | API suite vs a v1 backend (:18714, no models) | `TACIT_URL=http://127.0.0.1:18714 uv run --project tests/e2e/v2 pytest tests/e2e/v2` | 9 passed, 51 skipped ("not landed" / needs earlier stage), 0 failed |
 | Browser suite typecheck + lint | `npx tsc -p tsconfig.node.json --noEmit && npx eslint e2e/v2 --max-warnings 0` | clean |
 | Browser suite vs the v1 mock (harness check) | `QA_MOCK=1 npx playwright test -c e2e/v2/qa.config.ts` (design, 3 shell tests) | runs; fails where v1 is not v2 (Geist font, no Vesper buttons, no box menu, no /studio redirect) as intended; skip link, focus contrast, reduced motion pass |
+
+## Regression 20261130T172526Z · v2/qa@267cc72
+
+| Suite | Result | Counts | Time | Log |
+|---|---|---|---|---|
+| backend | pass | 89 passed,1 skipped | 70 s | `regress/20261130T172526Z/backend.log` |
+| sim | **FAIL** | 35 passed,2 skipped 2 errors | 24 s | `regress/20261130T172526Z/sim.log` |
+| e2e-v2-self | pass | 9 passed | 0 s | `regress/20261130T172526Z/e2e-v2-self.log` |
+| web-typecheck | pass | exit 0 | 16 s | `regress/20261130T172526Z/web-typecheck.log` |
+| web-lint | pass | exit 0 | 6 s | `regress/20261130T172526Z/web-lint.log` |
+| web-build | pass | exit 0 | 15 s | `regress/20261130T172526Z/web-build.log` |
+| web-mock-e2e | **FAIL** | 6 failed,27 passed | 270 s | `regress/20261130T172526Z/web-mock-e2e.log` |
+| web-v2-qa-mock | **FAIL** | 71 failed,12 skipped 7 passed | 654 s | `regress/20261130T172526Z/web-v2-qa-mock.log` |

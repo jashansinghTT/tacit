@@ -2,7 +2,7 @@
 
 ## v2 (in progress)
 
-Updated: 2026-11-30 17:40 UTC by the lead (tacit-v2-lead)
+Updated: 2026-11-30 17:43 UTC by the lead (tacit-v2-lead)
 
 **State: Phase 1 (foundations); app slices 1-2 merged; vision, speech and llm serve through tt.** The plan is
 `.orchestration/v2/PLAN.md` (Tacit on tt-cli: `tt launch tacit`, `tt tacit …`, a simple Vesper UI, a
@@ -29,6 +29,12 @@ realistic robot pipeline). Decisions with reasons: `.orchestration/v2/DECISIONS.
   tt-cli branch C with the cohost-capable tt-model; vision (chip 0, local build, 626 s cold), speech
   (chip 1, 917 s), llm (chip 2, 724 s); every member answers and `tt model ps` shows them healthy (lead
   checked 17:40). Evidence: `.orchestration/v2/evidence/cli/bringup.md`.
+- **A video becomes a skill on the real models through the v2 job system** (from the `app` branch, not yet
+  merged; API only, the CLI verb comes in slice 5): a 38 s clip processed in 102 s, every stage on its
+  chip (hands, gaze and parts on chip 0, steps, why and SOP on chip 2, 3D check 0.92 verified on chip 0,
+  narration on chip 1), clean job log, the skill's pipeline step shows `tt tacit skill process …`.
+  Evidence: `.orchestration/v2/evidence/app/real-stack-check.md`. Content quality still to be judged by
+  `qa` on the real samples.
 - Tests on `main`: backend 98 passed, sim 37 passed (2 skipped), web typecheck and lint clean.
 - Known transition: the old web UI's processing view mis-renders the new typed log events until the
   `ui` card's new UI lands (accepted, not patched).
