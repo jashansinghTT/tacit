@@ -108,8 +108,14 @@ def train_policy(demos_path: str | os.PathLike, out_path: str | os.PathLike, epo
     opt = torch.optim.AdamW(model.parameters(), lr=lr, weight_decay=1e-4)
     per_epoch = len(tr_idx) if not epoch_samples else min(len(tr_idx), int(epoch_samples))
     steps_per_epoch = math.ceil(per_epoch / batch_size)
-    sched = torch.optim.lr_scheduler.OneCycleLR(opt, max_lr=lr, total_steps=epochs * steps_per_epoch,
-                                                pct_start=0.1)
+    total_steps = epochs * steps_per_epoch
+    if total_steps >= 3:
+        # OneCycleLR divides by (pct_start * total_steps - 1): keep the warm-up at least 2 steps so
+        # tiny runs (8 demos x 2 epochs of a one-task program is 10 steps) do not divide by zero.
+        sched = torch.optim.lr_scheduler.OneCycleLR(opt, max_lr=lr, total_steps=total_steps,
+                                                    pct_start=max(0.1, 2.0 / total_steps))
+    else:
+        sched = torch.optim.lr_scheduler.LambdaLR(opt, lambda _: 1.0)
     # Near-future steps matter most; later ones regularise.
     w = torch.exp(-0.15 * torch.arange(CHUNK, dtype=torch.float32))[None, :, None]
     bce = nn.BCEWithLogitsLoss(reduction="none")
@@ -199,8 +205,10 @@ def check_program(policy_path: str | os.PathLike, program) -> None:
 class PolicyController:
     """Runs a trained policy in a SimEnv: one query per control step, temporally ensembled."""
 
-    def __init__(self, policy_path: str | os.PathLike, ensemble: float = 0.25):
+    def __init__(self, policy_path: str | os.PathLike, ensemble: float = 0.25, observer=None):
         _set_threads(None)
+        # The observation model (tacit_sim.observe.Observer, reset per episode); None: privileged.
+        self.observer = observer
         ck = torch.load(policy_path, map_location="cpu", weights_only=False)
         if ck.get("format") != FORMAT:
             raise ValueError(f"{policy_path}: not a {FORMAT} checkpoint")
@@ -231,7 +239,7 @@ class PolicyController:
 
     def act(self, env: SimEnv) -> tuple[np.ndarray, float, float]:
         """Return (tcp target, yaw goal, grip) for this step."""
-        chunk = self.predict(observe(env))
+        chunk = self.predict(self.observer(env) if self.observer is not None else observe(env))
         tcp, yaw = env.tcp_pos(), env.gripper_yaw()
         targets = np.concatenate([tcp + chunk[:, :3], (yaw + chunk[:, 3])[:, None]], axis=1)
         if self.ensemble <= 0:

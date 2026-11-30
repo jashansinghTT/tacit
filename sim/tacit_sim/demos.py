@@ -84,9 +84,13 @@ def _env_for(program) -> SimEnv:
     return env
 
 
-def collect_episode(program, ep_seed: int, noise: bool = True) -> dict:
+def collect_episode(program, ep_seed: int, noise: bool = True, variation: dict | None = None,
+                    limit: int | None = None) -> dict:
+    """One noisy expert episode from seed `ep_seed` (`variation` and `limit`: see SimEnv, task.py)."""
     env = _env_for(program)
+    env.variation = dict(variation or {})
     env.reset(ep_seed)
+    observer = make_observer(env.variation, env, ep_seed)   # what the policy will see (None: privileged)
     expert = ScriptedExpert(env)
     rng = np.random.default_rng(ep_seed + 7)
     sigma = rng.uniform(0.002, 0.006) if (noise and rng.random() < 0.8) else 0.0
@@ -96,12 +100,12 @@ def collect_episode(program, ep_seed: int, noise: bool = True) -> dict:
     flip_left = 0
     rec = {k: [] for k in ("obs", "tcp", "yaw", "tgt_pos", "tgt_yaw", "grip", "qpos", "q_cmd",
                            "objects", "phase", "task")}
-    limit = max_steps(env.layout)
+    limit = limit or max_steps(env.layout)
     done_steps = 0
     for _ in range(limit):
         a = expert.act()
         tcp, yaw = env.tcp_pos(), env.gripper_yaw()
-        rec["obs"].append(observe(env))
+        rec["obs"].append(observer(env) if observer is not None else observe(env))
         rec["tcp"].append(tcp)
         rec["yaw"].append(yaw)
         rec["tgt_pos"].append(a.pos)
@@ -139,9 +143,21 @@ def collect_episode(program, ep_seed: int, noise: bool = True) -> dict:
     return out
 
 
+def make_observer(variation: dict | None, env, seed: int):
+    """The episode's observation model from `variation["observation"]`, reset; None for privileged."""
+    cfg = (variation or {}).get("observation")
+    if not cfg or cfg.get("mode", "privileged") == "privileged":
+        return None
+    from .observe import Observer
+    obs = Observer(cfg["mode"], {k: v for k, v in cfg.items() if k != "mode"})
+    obs.reset(env, seed)
+    return obs
+
+
 def _collect_job(args):
-    program, ep_seed, noise = args
-    return collect_episode(program, ep_seed, noise)
+    program, ep_seed, noise, *rest = args
+    variation, limit = rest if rest else (None, None)
+    return collect_episode(program, ep_seed, noise, variation, limit)
 
 
 def generate_demos(program, n: int = 200, seed: int = 0, out_dir: str | os.PathLike = "demos",
@@ -173,6 +189,17 @@ def generate_demos(program, n: int = 200, seed: int = 0, out_dir: str | os.PathL
                 if on_episode:
                     on_episode(done, n, bool(episodes[i]["success"]))
 
+    lengths, success = write_episodes(out, program, layout, seed, seeds, episodes)
+    lerobot = write_lerobot(out / "lerobot", layout, episodes, success)
+    ok = int(success.sum())
+    return DemoSet(path=str(out), n=n, success_rate=ok / max(1, n), episodes_ok=ok,
+                   frames=int(lengths.sum()), lerobot_path=str(lerobot), seconds=round(time.time() - t0, 2))
+
+
+def write_episodes(out: Path, program, layout, seed: int, seeds: list[int], episodes: list[dict]):
+    """Write `episodes.npz` and `meta.json` (every episode, with its success flag): what training
+    reads. Returns (lengths, success)."""
+    n = len(episodes)
     lengths = np.array([len(e["obs"]) for e in episodes])
     ends = np.cumsum(lengths)
     starts = ends - lengths
@@ -195,10 +222,7 @@ def generate_demos(program, n: int = 200, seed: int = 0, out_dir: str | os.PathL
                      for i in range(n)],
     }
     (out / "meta.json").write_text(json.dumps(meta, indent=1))
-    lerobot = write_lerobot(out / "lerobot", layout, episodes, success)
-    ok = int(success.sum())
-    return DemoSet(path=str(out), n=n, success_rate=ok / max(1, n), episodes_ok=ok,
-                   frames=int(lengths.sum()), lerobot_path=str(lerobot), seconds=round(time.time() - t0, 2))
+    return lengths, success
 
 
 def write_lerobot(root: Path, layout, episodes: list[dict], success: np.ndarray) -> Path:

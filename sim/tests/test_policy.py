@@ -1,9 +1,10 @@
 import json
 
 import numpy as np
+import pytest
 import pyarrow.parquet as pq
 
-from tacit_sim import run_episode
+from tacit_sim import run_episode, train_policy
 from tacit_sim.features import ACT_DIM, CHUNK, OBS_DIM
 from tacit_sim.policy import PolicyController
 
@@ -60,3 +61,11 @@ def test_policy_refuses_a_different_program(sort2, tiny_policy):
     # Same tasks written differently is fine.
     Runner([{"op": "PICK", "object": "Bracket"}, {"op": "place", "target": "left bin"},
             {"op": "pick", "object": "bolt"}, {"op": "place", "target": "Right Bin"}], "policy", policy_path=path)
+
+
+@pytest.mark.parametrize("epochs, epoch_samples", [(2, 320), (1, 64), (1, 128)])
+def test_tiny_runs_do_not_crash_the_scheduler(tmp_path, tiny_policy, epochs, epoch_samples):
+    # 10, 1 and 2 optimiser steps: OneCycleLR used to divide by zero at 10 (8 demos x 2 epochs).
+    res = train_policy(tiny_policy["demos"].path, tmp_path / "p.pt", epochs=epochs, batch_size=64,
+                       epoch_samples=epoch_samples)
+    assert len(res["loss_curve"]) == epochs

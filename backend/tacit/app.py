@@ -819,7 +819,8 @@ async def robot_train(skill_id: str, body: dict | None = None):
     body = body or {}
     lab.sim()
     job = jobs.run(jobs.create("train", skill_id, ["demos", "train"]),
-                   lambda j: lab.train(j, skill_id, int(body.get("demos", 200)), int(body.get("epochs", 30))))
+                   lambda j: lab.train(j, skill_id, int(body.get("demos", 200)), int(body.get("epochs", 30))),
+                   lane="robot")
     return {"job_id": job.id}
 
 
@@ -828,7 +829,8 @@ async def robot_evaluate(skill_id: str, body: dict | None = None):
     body = body or {}
     lab.sim()
     job = jobs.run(jobs.create("evaluate", skill_id, ["evaluate"]),
-                   lambda j: lab.evaluate(j, skill_id, int(body.get("trials", 20)), int(body.get("seed", 0))))
+                   lambda j: lab.evaluate(j, skill_id, int(body.get("trials", 20)), int(body.get("seed", 0))),
+                   lane="robot")
     return {"job_id": job.id}
 
 

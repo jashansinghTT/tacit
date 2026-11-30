@@ -108,7 +108,10 @@ class TaskMonitor:
 
 
 class SimEnv:
-    def __init__(self, program, seed: int = 0):
+    def __init__(self, program, seed: int = 0, variation: dict | None = None):
+        # `variation` (from tacit_sim.randomize) changes the episode, not the scene: the spawn
+        # region and arm noise today. None keeps the defaults, so behaviour is unchanged.
+        self.variation = dict(variation or {})
         self.model, self.layout, self.ids = build_model(program)
         self.data = mujoco.MjData(self.model)
         self.ik = IK(self.model, self.ids)
@@ -147,9 +150,13 @@ class SimEnv:
                 slots[t.index] = np.array([tgt.pos[0] + dx, tgt.pos[1] + dy])
         return slots
 
-    def reset(self, seed: int | None = None, arm_noise: float = 0.05) -> None:
+    def reset(self, seed: int | None = None, arm_noise: float | None = None) -> None:
         if seed is not None:
             self.rng = np.random.default_rng(seed)
+        if arm_noise is None:
+            arm_noise = float(self.variation.get("arm_noise_rad", 0.05))
+        spawn_x = tuple(self.variation.get("spawn_x", SPAWN_X))
+        spawn_y = tuple(self.variation.get("spawn_y", SPAWN_Y))
         m, d, ids = self.model, self.data, self.ids
         mujoco.mj_resetData(m, d)
         q = HOME_QPOS + self.rng.uniform(-arm_noise, arm_noise, 7)
@@ -158,7 +165,7 @@ class SimEnv:
         placed: list[np.ndarray] = []
         for o in self.layout.objects:
             for _ in range(500):
-                xy = np.array([self.rng.uniform(*SPAWN_X), self.rng.uniform(*SPAWN_Y)])
+                xy = np.array([self.rng.uniform(*spawn_x), self.rng.uniform(*spawn_y)])
                 if all(np.linalg.norm(xy - p) > MIN_SEPARATION for p in placed):
                     break
             placed.append(xy)
