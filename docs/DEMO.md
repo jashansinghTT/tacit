@@ -1,102 +1,117 @@
 # Tacit demo script (about 6 minutes)
 
-For the Oct 30 dogfooding demo, or any audience. Every number below was measured on this box.
+For any audience. Everything runs on this box: four Blackhole chips, no cloud. Every robot number comes
+from simulation (MuJoCo, Franka Panda, on the CPU); none is a real-robot result.
 
-## Before you start (2 minutes, once)
+## 0. Before you start (once, a few minutes)
 
-1. Open **http://127.0.0.1:8710** (from a laptop: `ssh -L 8710:localhost:8710 <box>` or Cursor's port
-   forward).
-2. Top bar: the pill should read **9/9 models · 4 chips**. If not: `~/tacit/deploy/stack.sh status`, then
-   `~/tacit/deploy/stack.sh up` (a cold model boot takes 4 to 10 minutes, a warm one under a minute).
-3. Persona switcher (top right): start as **Maria Chen, Expert**.
-4. Have a second tab on **/box**.
+1. Start Tacit: `tt launch tacit` serves the model groups on the four chips and starts the app. If it is
+   already up, `tt tacit status` shows what each chip serves and says `ready`, or `degraded` when the
+   optional GR00T group is not up (expected on this box, see below).
+2. Fetch the samples once: `tt tacit setup` (the MediaPipe models and the sample videos, pinned by
+   sha256). Without tt: `tacit setup && tacit up`.
+3. Open **http://127.0.0.1:8710**. From a laptop, `tacit open` prints the `ssh -L` line to reach it.
+4. The header's box menu should read **9/9 models**, or **8/9 models** in amber when GR00T is down (fine
+   for the whole demo). A red dot on **Box** means a required group is down: see "If something goes
+   wrong".
+5. So step 4 has results to show, take one skill through the robot steps beforehand:
+   `tt tacit run <skill> --preset quick` (or **Run remaining steps** on its pipeline; it takes minutes
+   on the CPU).
 
-## 1. The idea (30 s): landing page
+## 1. New skill (60 s)
 
-> "Factories are losing their experts: of 3.8 million US manufacturing jobs to fill by 2033, 2.8
-> million open up because people retire. Robot makers are paying a billion dollars for exactly the
-> data those experts carry in their hands. Tacit captures it once, inside the plant, and turns it into
-> two things: a lesson for the next hire, and a skill a robot can run."
+> "An expert does the task once. Tacit turns the video into the steps, the reasons behind them, a lesson
+> for the next hire and a task a robot can learn. Nothing leaves this box."
 
-Point at the hero: the glowing hands are an expert's motion; the arm is a Franka retargeting it live.
-Click a hotspot (Watch, Check, Teach, Do, Earn) to show the five steps.
+- Sidebar: **New skill** → **Use a sample** → **Arranging dried stems in a vase** (the footage credit
+  shows under the clip).
+- **Expert**: type a name. Tick the consent box: "The expert agrees that motion, gaze and text from this
+  recording can be exported. The video never leaves this box."
+- Point at the command block: `tt tacit skill ingest …/vase.mp4 --expert '…' --consent`, "Same as
+  pressing Start, from a terminal on the box." Every step in Tacit shows its exact command.
+- **Start** opens the skill's **Pipeline**.
+- With a camera, **Record with the webcam** instead: the coach asks why at each step, out loud, and the
+  expert answers by voice or typing.
 
-## 2. Watch (90 s): Studio
+## 2. Skill → Pipeline, step 01 (60 s)
 
-- **Studio → Live** (webcam) or **Use a sample → Arranging dried stems in a vase**.
-- Call out the overlays and the latency strip: hands in 3D (**HaMeR, 15 ms**), where she looks
-  (**Gaze-LLE, 10 ms**), the parts (**RF-DETR, 13 ms**), all on **chip 0**, sharing the chip through
-  co-hosting.
-- Live: when you finish a step, the **coach asks why out loud** (gpt-oss-20b on chip 2 writes the
-  question in about a second; S2 Pro on chip 1 speaks it). Answer out loud; Whisper (chip 1) puts your
-  words on the step.
-- **Stop** → the pipeline stepper: decode, perceive, steps, write, verify, twin, narrate, each stage
-  with the model and chip that ran it.
+- **01 Turn the video into a skill**: "Hands, gaze and parts on chip 0, the steps and the why on chip 2,
+  narration on chip 1." Its command is `tt tacit skill process sk_…`.
+- While it runs: the checklist names each stage with the model and chip that runs it, and the live log
+  follows (**Full log** opens all of it). If a step fails, its failure card says why, what did not run,
+  and what to try.
+- When it is done: the steps with their times, the 3D check (VGGT) and **Show 3D rebuild** (the point
+  cloud). **Runs** in the sidebar lists every job with its command and log.
 
-## 3. Check (30 s): Skill → Verify
+## 3. Lesson (75 s)
 
-> "Robot makers will only pay for data they can trust. Every skill gets a 3D rebuild: a real camera
-> gives one rigid scene; an AI-made video does not."
+> "The next hire learns from the expert's own hands and reasons, in their language."
 
-Show the comparison: **real recording 0.90 (verified)** vs **AI-made clip 0.24 (suspect)** (VGGT-1B,
-chip 0, about 1 to 3 s).
+- The skill's **Lesson** tab: steps, safety, the work instruction and the quiz. A "why" drafted from the
+  video is marked inferred until the expert answers it here.
+- **Lessons** → open the lesson. **Watch**: narration with captions and languages, video or **3D**.
+  **Practise**: do the step on camera; the match score updates live ("close match"). **Ask the expert**:
+  ask by voice or typing; answers come from the expert's recording and answers.
+- The quiz ends the lesson and records "Passed" with the date in **Progress**.
 
-## 4. Teach (75 s): Learn
+## 4. The robot steps (90 s)
 
-- Switch persona to **Sam Okafor, Trainee** → **Learn** → open the lesson.
-- The step demo replays the expert as a 3D twin (body, hands, gaze, parts, the rebuilt scene).
-- **Practise**: Sam's camera, live match score and one hint at a time ("Move your hand to your
-  right, toward the vase").
-- **Ask the expert** by voice: the tutor answers from Maria's own explanations, spoken sentence by
-  sentence. Ask "Why does the first step matter?" or "What should I check before I start?": their
-  answers on the vase lesson are already voiced, so the reply plays in about a second. A new question
-  shows its text in about a second, and the voice follows 8 to 18 s later. S2 Pro speaks at 2 to 4×
-  real time, depending on how busy the box is.
-- Language picker → **Español**: the lesson is translated (about 5 s) and re-narrated.
-- **Reflex glove** (the Hack the North 2026 project): "feel the expert's grip". With a glove connected
-  the expert's finger motion plays on Sam's hand; without one the virtual glove shows it, and the skill
-  downloads as a Reflex movement file.
+> "The same skill becomes a task a robot can learn. Here every number is from simulation, and the page
+> says how sure it is."
 
-## 5. Do (75 s): Robot Lab
+On the skill you prepared:
 
-- **Replay the human**: the Franka follows Maria's wrist path.
-- **Train**: 200 simulated variations of the task, behaviour cloning on CPU, live loss curve (about a
-  minute).
-- **Evaluate**: 20 randomised trials fill the grid (the one-object sample program scores 19 to 20 of 20).
-- **Run GR00T N1.7** on **chip 3**: NVIDIA's foundation policy drives the simulated arm from two
-  rendered cameras at about 70 ms per decision, 58 ms of it on the chip (quiet box; it rises when the
-  box is busy). Say it plainly: GR00T is the baseline; the
-  skill-trained policy is what does the task.
+- **02 Check the task**: the scripted expert on each split. **Preview the program in simulation** plays
+  the skill's robot program (a preview, not a trial).
+- **03 Build a dataset**: demonstrations in MuJoCo, written as a LeRobot dataset and validated.
+- **04 Train a policy**: loss and simulated validation per seed. **Last run** shows the command that
+  produced these results; the command above it is the next run's.
+- **05 Evaluate**: success with Wilson 95% intervals on **test (in distribution)** and **test (held out)**,
+  paired against the scripted expert. **Robot-ready** needs the in-distribution interval's lower end at
+  80% or more.
+- Under it, a cell per episode. Click a failed one (or its **Watch**): **Watch seed N** re-runs that
+  evaluated episode, and at the end says "The replay matches the evaluated trial: this is the episode
+  that was counted."
 
-## 6. Earn (45 s): Skill Exchange
+## 5. Export, only with consent (30 s)
 
-- As **Maria**: open the skill you made in step 2 → **List on Exchange** → consent (motion, gaze and text
-  are shared; raw video and faces never are) → prices → royalty split 70/30 → publish. The two seeded
-  skills are already listed; if you skipped step 2, go straight to Atlas below and license one of those.
-- Switch to **Atlas Robotics, Buyer** → find the listing (the preview is motion only) → **License
-  (robot deploy)** → demo checkout (no payment taken) → download the pack (motion, twin, SOP, robot
-  program and policy, consent and verification certificates; no video).
-- Switch back to **Maria** → **Earnings**: the royalty is there.
+- **06 Export**: **LeRobot v3**, **LeRobot v2.1**, **ROS 2 MCAP** (its topics listed) or **ONNX** (the
+  trained policy), each checked after writing (decoded back, or ONNX Runtime against torch).
+- Every export needs the expert's consent to share motion data. Without it the box refuses and the
+  panel says so; the skill's menu has **Edit consent**. The video itself is never exported.
 
-## 7. The box (15 s)
+## 6. Box (30 s)
 
-> "Nine models, four Blackhole chips, one box, no cloud." Show /box: each chip, its models, live p50
-> latency and device memory.
+- **Box**: the two p300c cards and their four chips (temperature, power), the models with their latency,
+  and the setup and serve steps, each with its exact `tt serve … --device-id N --port P` command; the
+  menus copy `tt model logs` and `tt model stop`.
+
+> "Nine models on four chips, one box: vision on chip 0, speech on chip 1, the language model on chip 2,
+> and chip 3 for GR00T."
 
 ## If something goes wrong
 
-| Symptom | Do this |
+| What you see | What it means, and what to do |
 |---|---|
-| A model shows down on /box | `~/tacit/deploy/stack.sh up` (the watchdog also restarts it within 5 minutes) |
-| The coach is slow to speak | The text appears first; S2 Pro speaks at about half real time. Keep talking. |
-| Webcam not available | Use **Use a sample** in Studio; every flow works from the samples |
-| Backend down | `systemctl --user restart tacit-backend` (5 s) |
+| **8/9 models** in amber, GR00T **booting** or **Off (optional)**, `tt tacit status` says `degraded` | Expected. GR00T stays optional and down on this box (DECISIONS 37: its bundle hangs after the vision tower on this stack). Everything in this script works without it; baselines are the scripted expert. |
+| A red dot on **Box**, "A model is down" | A required group is down. `tt tacit status` names it; `tacit up` serves the groups that are not running and reuses the rest. |
+| A step's failure card | It names the cause, what did not run and what to try (**Retry**, the log at the first error, a command). The same log is in **Runs**. |
+| "… did not start" on a step | The box refused the run (not ready yet, no consent, a format whose package is not installed); the panel shows the next step. |
+| New skill shows "No sample videos on this box yet" | `tt tacit setup`. |
+| No camera | Use **Use a sample**; every flow works from the samples. |
+| The app does not answer | `tt tacit status`; `tacit up` starts what is not running. |
 
 ## Talking points
 
-- **Why local**: the video shows the plant's process and its people (hand geometry and voiceprints
-  are biometric data); robots cannot wait on the internet; many plant networks are offline by design.
-- **Why it is hard to copy**: consented supply from inside plants, royalties that make experts say yes,
-  verification that makes the data licensable, and a library that grows with every plant.
-- **Honest limits**: GPU comparisons are against eager PyTorch; S2 Pro runs at about half real time;
-  HaMeR (MANO) and VGGT are licensed for non-commercial use; the robot runs in simulation.
+- **Every robot number is from simulation.** MuJoCo on the CPU, with noisy perception and per-episode
+  variation; `sim/SIM_CARD.md` says where it departs from a real Panda. Expect a real robot to do worse.
+- **Held-out success is lower than the expert's, and the page shows it.** In qa's check of the release
+  (realistic preset): in distribution the policy got 99/100 (Wilson 94.6-99.8) against the scripted expert's
+  100/100; on the held-out split, variation it never trained on, 52/100 (42.3-61.5) against the expert's
+  99/100. It does not generalise to new variation yet.
+- **Why local**: the video shows the plant's process and its people; it never leaves the box. Only
+  motion, gaze and text are ever exported, and only with the expert's consent.
+- **Nothing hidden behind buttons**: every step shows the `tt tacit …` command that does the same from a
+  terminal, and every job has a live log.
+- **Licences**: HaMeR (with MANO) and VGGT are for non-commercial use; S2 Pro is under its research
+  licence; sample footage is credited where it plays.
