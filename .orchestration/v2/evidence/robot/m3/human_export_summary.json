@@ -1,0 +1,125 @@
+{
+ "lerobot": {
+  "format": "lerobot",
+  "path": "lerobot",
+  "frames": 445,
+  "side": "right",
+  "fps": 10.0,
+  "tracked": {
+   "hand": 0.9483,
+   "gaze": 1.0
+  },
+  "files": [
+   "data/chunk-000/file-000.parquet",
+   "meta/episodes/chunk-000/file-000.parquet",
+   "meta/info.json",
+   "meta/stats.json",
+   "meta/tasks.parquet"
+  ],
+  "seconds": 0.16,
+  "bytes": 202535
+ },
+ "lerobot-v21": {
+  "format": "lerobot-v21",
+  "path": "lerobot-v21",
+  "frames": 445,
+  "side": "right",
+  "fps": 10.0,
+  "tracked": {
+   "hand": 0.9483,
+   "gaze": 1.0
+  },
+  "files": [
+   "data/chunk-000/episode_000000.parquet",
+   "meta/episodes.jsonl",
+   "meta/episodes_stats.jsonl",
+   "meta/info.json",
+   "meta/stats.json",
+   "meta/tasks.jsonl"
+  ],
+  "seconds": 0.05,
+  "bytes": 140196
+ },
+ "mcap": {
+  "format": "mcap",
+  "path": "mcap",
+  "frames": 445,
+  "side": "right",
+  "fps": 10.0,
+  "tracked": {
+   "hand": 0.9483,
+   "gaze": 1.0
+  },
+  "topics": [
+   {
+    "topic": "/tacit/hand/left/keypoints",
+    "type": "geometry_msgs/msg/PoseArray",
+    "messages": 217
+   },
+   {
+    "topic": "/tacit/hand/left/wrist",
+    "type": "geometry_msgs/msg/PoseStamped",
+    "messages": 217
+   },
+   {
+    "topic": "/tacit/hand/right/keypoints",
+    "type": "geometry_msgs/msg/PoseArray",
+    "messages": 422
+   },
+   {
+    "topic": "/tacit/hand/right/wrist",
+    "type": "geometry_msgs/msg/PoseStamped",
+    "messages": 422
+   },
+   {
+    "topic": "/tacit/gaze/target",
+    "type": "geometry_msgs/msg/PointStamped",
+    "messages": 445
+   },
+   {
+    "topic": "/tacit/detections",
+    "type": "vision_msgs/msg/Detection2DArray",
+    "messages": 445
+   },
+   {
+    "topic": "/tacit/step",
+    "type": "std_msgs/msg/String",
+    "messages": 5
+   },
+   {
+    "topic": "/tacit/skill",
+    "type": "std_msgs/msg/String",
+    "messages": 1
+   },
+   {
+    "topic": "/tf_static",
+    "type": "tf2_msgs/msg/TFMessage",
+    "messages": 1
+   }
+  ],
+  "files": [
+   "demonstration.mcap"
+  ],
+  "seconds": 0.43,
+  "bytes": 255179
+ },
+ "summary": {
+  "skill": "sk_7ea1b33d",
+  "title": "Place flowers in a vase",
+  "frames": 445,
+  "side": "right",
+  "hands_seen": {
+   "left": 217,
+   "right": 422
+  },
+  "gaze_seen": 445,
+  "steps": 5,
+  "frames_in_steps": 214,
+  "detections": 1335,
+  "wrist_path_m": 11.01,
+  "aperture_m": {
+   "min": 0.004,
+   "max": 0.086
+  }
+ }
+}

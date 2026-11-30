@@ -113,7 +113,8 @@ line. The v1 robot routes keep working unchanged (they become the `quick` preset
 | `GET /api/v2/robot/runs/{run_id}/metrics` | | `{rows: [{seed, step, loss, val_loss, lr, sim_val_k, sim_val_n, samples_per_s}]}` |
 | `POST /api/v2/robot/evals` | `{skill_id, target: run_id\|"scripted"\|"gr00t"\|"replay", splits: ["test_id","test_ood"], episodes: 100, workers: 6, baseline, record: "failures"}` | `{job_id, eval_id}` |
 | `GET /api/v2/robot/evals/{eval_id}` | | `{id, target, baseline, splits: [{name, n, k, rate, ci: [lo, hi], baseline: Rate\|null, paired: {diff, ci, mcnemar_p}\|null, failures: {reason: count}, time_to_success_s: [..]}], episodes_url, failure_media: [..]}` |
-| `POST /api/v2/robot/exports` | `{source: dataset_id\|run_id\|skill_id, format: "lerobot"\|"lerobot-v21"\|"gr00t"\|"mcap"\|"onnx"\|"npz", include_video: false}` | `{job_id, export_id}` |
+| `POST /api/v2/robot/evals/{eval_id}/watch` | `{split, seed, arm: "target"\|"baseline", realtime: true}` | `{run_id, ws: "/ws/robot/{run_id}", episode}`; the stream re-runs that evaluated episode (same split, seed, variation, noise, policy) and its `done` message has `trial: {matches, message: "matches the evaluated trial"\|the difference, differences, evaluated}` (DECISIONS 38) |
+| `POST /api/v2/robot/exports` | `{source: dataset_id\|run_id\|skill_id, format: "lerobot"\|"lerobot-v21"\|"gr00t"\|"mcap"\|"onnx"\|"npz", include_video: false}` | `{job_id, export_id}`; a skill exports the expert's own demonstration (hands, gaze, detections, steps; lerobot, lerobot-v21 or mcap, no video) |
 | `GET /api/v2/robot/exports/{export_id}` | | `{id, format, files: [{path, bytes, sha256}], validation: {ok, detail}, topics: [..] (mcap)}` |
 | `GET /api/v2/robot/artifacts/{id}/download` | | the file or a zip |
 | `POST`, `GET`, `DELETE /api/v2/robot/deploy` | `{run_id, target: "cpu", port: 21031}` | `{id, run_id, target, url, healthy, parity, latency_ms: {p50, p99}, started_at}` |
@@ -144,7 +145,10 @@ Grammar of the main verbs (the backend's `commands.py` renders exactly these):
 `tt tacit eval <run|scripted|gr00t|replay> --skill <skill> [--split test-id,test-ood] [--episodes N]
 [--baseline scripted|<run>]` (paired comparison, CONTRACT 3 `baseline`),
 `tt tacit export <dataset|run|skill> --format lerobot|lerobot-v21|gr00t|mcap|onnx|npz`,
-`tt tacit deploy <run> [--soak 30m]`, `tt tacit run <video|skill> [--preset P]`,
+`tt tacit deploy <run> [--soak 30m] | --status | --stop`, `tt tacit run <video|skill> [--preset P]`,
+`tt tacit sim serve <skill> [--endpoint tcp://127.0.0.1:5555]` (the skill's task over ZeroMQ for an outside
+controller; runs in the foreground, not an app job), `tt tacit sim check --endpoint E [--steps N] [--json]`
+(both need pyzmq, else exit 7),
 `tt tacit jobs`, `tt tacit logs <job> [--follow]`, `tt tacit cancel <job>`, `tt tacit status`,
 `tt tacit setup`, and for the box: `tt launch tacit`, `tt launch stop tacit`,
 `tt serve <bundle> --device-id N --port P [--profile p150] --detach`, `tt model ps`,

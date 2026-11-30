@@ -2,7 +2,7 @@
 
 ## v2 (in progress)
 
-Updated: 2026-11-30 22:07 UTC by the lead (tacit-v2-lead)
+Updated: 2026-11-30 22:21 UTC by the lead (tacit-v2-lead)
 
 **State: Phase 3: `tt launch tacit` works on the real box (all hardware steps pass; cli's card is done, its PRs ready to push); skill content passes qa's three findings on the real models; robot M2 (realistic observations and variation), the plant's main pages (ui slice 3) and the trainee's Lessons and player (ui2 slice 1) are merged; the release is being remade from that main; Skill -> Lesson and Audit and Settings (ui2), the accessibility pass (ui), robot M3 and qa's final checks are in progress; GR00T's bundle hangs on this box (yours to raise).** The plan is
 `.orchestration/v2/PLAN.md` (Tacit on tt-cli: `tt launch tacit`, `tt tacit …`, a simple Vesper UI, a
@@ -119,6 +119,13 @@ realistic robot pipeline). Decisions with reasons: `.orchestration/v2/DECISIONS.
   30-minute closed-loop deploy soak with 0 errors (p99 3.94 ms); consent gates every export (DECISIONS 30); robot
   steps wait for the processed video (DECISIONS 34); MuJoCo 4.0.1 for product, tests and numbers (DECISIONS 36).
   Evidence: `.orchestration/v2/evidence/robot/m2.md`, `sim/SIM_CARD.md`.
+- **Watch a trial, export the expert's own motion, other simulators** (robot M3, d817ba0): "Watch trial N" re-runs
+  one evaluated episode exactly and says whether it matches its recorded row (DECISIONS 38; 60 of 60 real sort2
+  episodes matched, 16 failures among them); a skill exports as the expert's own demonstration (LeRobot v3.0/v2.1
+  or ROS 2 MCAP, never the video, only with consent; a real skill loads in LeRobot 0.7); `tt tacit sim
+  serve|check` serves a task over ZeroMQ, equal bit for bit to running it in process. **Not run, and said so**:
+  the Isaac Lab scripts (no GPU on this box) and the GR00T baseline (DECISIONS 37). Evidence:
+  `.orchestration/v2/evidence/robot/m3.md`.
 - **The plant's main pages** (ui slice 3, 548828f): Skills (TT Studio's table with status, pipeline dots and the
   newest robot result), each skill's pipeline with every step's exact `tt tacit` command and its results (loss
   curves, simulated validation per checkpoint, Wilson intervals, paired baselines, LeRobot validation, export
@@ -134,9 +141,9 @@ realistic robot pipeline). Decisions with reasons: `.orchestration/v2/DECISIONS.
   Lesson player with its step rail, Watch and Practise, captions under the video, narration, the 3D view, "Ask the
   expert" (answers written by the LLM on chip 2 and spoken on chip 1), the quiz and a passed record. The Reflex
   glove, intro music, certificate art and the Team page are gone. Evidence: `.orchestration/v2/evidence/ui2/slice1/`.
-- Tests on `main` (c27a157): backend 205 passed (3 skipped) without the optional robot packages; contract 81; sim
-  146 passed (4 skipped: LeRobot load and GR00T live) in sim's own locked project; web typecheck, lint, unit 48,
-  build clean. A malformed export is now 400 in every environment (3bfd8d8).
+- Tests on `main` (f9416c0): backend 211 passed (4 skipped) without the optional robot packages; contract 83; sim
+  164 passed (6 skipped: LeRobot load and GR00T live) in sim's own locked project; web typecheck, lint, unit 48,
+  build clean.
   Independent regression by `qa` on 32dd9a1: backend, sim, web typecheck/lint/build, mock e2e 27 and the
   v2 API acceptance suite (13 passed, 50 waiting on features, 0 failed); `.orchestration/v2/evidence/qa/RESULTS.md`.
 
@@ -145,12 +152,9 @@ realistic robot pipeline). Decisions with reasons: `.orchestration/v2/DECISIONS.
   tables include the hardware runs); H0-H8, H10-H17 and H19 pass on Tacit `bde4172` (above). The lead's final gate
   (20:48Z) matched every count: integration 2149, C 2055, A 2031, B 2086, fix 2018 passed, only the 2 accepted
   environment failures, no AI attribution. Phase 4 (lead): pin the final Tacit release in the supplement and in A/B.
-- `app`: an interrupted job's log will say why it stopped (qa). ui2's three additions are on main (02913c6,
-  77f3c68: the Audit command preview, the data path in `/api/health`, `tt model ps` in `/api/box`). Its card is otherwise complete (slices 1-9, handoff.md).
-- `robot`: M3: "Watch trial N" replays the evaluated episode itself and checks it against its recorded outcome
-  (DECISIONS 38), human-demonstration export with consent, Isaac scripts marked "not run: no GPU", and the GR00T
-  baseline reported as not run (DECISIONS 37). The ZeroMQ environment bridge is on main (3bfd8d8: loopback
-  episodes equal in-process ones bit for bit; `tt tacit sim serve|check`).
+- `app`: pyzmq in the robot extra so `tt tacit sim serve|check` works when installed; then done. On main since the
+  release: ui2's three additions (02913c6, 77f3c68) and an interrupted job's log saying why it stopped (f9416c0). Its card is otherwise complete (slices 1-9, handoff.md).
+- `robot`: **done** (M1, M2, M3 on main; handoff.md).
 - `ui`: slice 4 is done on its branch and nearly merged: the demo layer is cut, the Robot Lab's parts live in the
   skill pipeline (the task's program and a labelled program preview, one cell per eval episode, the 3D rebuild),
   each step's results show the command of the run that produced them ("Last run"), MCAP and ONNX export, the
@@ -198,7 +202,7 @@ realistic robot pipeline). Decisions with reasons: `.orchestration/v2/DECISIONS.
 - The standing list (pushes, PRs, publishing, upstream merges) is in PLAN.md "Needs the user".
 
 ### Next
-`robot` M3; `app` ui2's three additions; `ui` the accessibility pass, tests and docs; `ui2` slice 2; `qa`
+`app` the pyzmq line; `ui` the accessibility pass, tests and docs; `ui2` slice 2; `qa`
 Done 3 and 4 on main, the consent checks, ui's design review and the final walkthrough. Then Phase 4: history cleanup (DECISIONS 24), the final release pin, README and
 screenshots.
 
