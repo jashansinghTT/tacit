@@ -43,7 +43,8 @@ fi
 # Python: the root project when it exists (DECISIONS 4), else the shared venv with this checkout first on the path.
 if [ -f "$ROOT/pyproject.toml" ]; then
   suite backend "$ROOT" uv run pytest backend/tests -q -p no:cacheprovider
-  suite sim "$ROOT" uv run pytest sim/tests -q -p no:cacheprovider
+  # sim keeps its own project (its dev group has trimesh for the web-asset export tests)
+  suite sim "$ROOT/sim" uv run pytest tests -q -p no:cacheprovider
 else
   suite backend "$ROOT" env PYTHONPATH="$ROOT/backend:$ROOT/sim" "$HOME/tacit/.venv/bin/python" -m pytest backend/tests -q -p no:cacheprovider
   suite sim "$ROOT/sim" env PYTHONPATH="$ROOT/sim" "$HOME/tacit/.venv/bin/python" -m pytest tests -q -p no:cacheprovider
@@ -57,7 +58,10 @@ suite web-lint "$ROOT/web" npm run lint
 suite web-build "$ROOT/web" npx vite build --outDir "$OUT/dist" --emptyOutDir
 # QA's mock port (5729, also used by the v2 checks below and review-ui.sh; never run them at once): the
 # default 5719 may be another card's dev server, which Playwright would silently reuse.
-suite web-mock-e2e "$ROOT/web" env TACIT_E2E_MOCK_PORT=5729 npx playwright test --project=smoke --reporter=list --output="$OUT/pw-smoke"
+# flows.spec.ts (and learn/exchange) are real-stack suites: they call /api through page.request, past the mock.
+MOCK_SPECS=$(cd "$ROOT/web" && ls e2e/*.spec.ts | grep -vE '/(flows|screenshots|learn|exchange)\.spec\.ts$' | tr '\n' ' ')
+suite web-mock-e2e "$ROOT/web" env TACIT_E2E_MOCK_PORT=5729 npx playwright test --project=smoke --reporter=list --output="$OUT/pw-smoke" $MOCK_SPECS
+# QA's v2 UI checks: red until the v2 UI is on the branch under test (informational before that).
 if [ -f "$ROOT/web/e2e/v2/qa.config.ts" ]; then
   suite web-v2-qa-mock "$ROOT/web" env QA_MOCK=1 npx playwright test -c e2e/v2/qa.config.ts --reporter=list
 fi
