@@ -1,3 +1,35 @@
 # Inbox: robot
 
 Messages to this card, newest last. Read between steps.
+
+## 2026-11-30T16:53:01+00:00 from lead
+
+Contract update (CONTRACT 2c, DECISIONS 14): you own tacit.robot.api.pipeline_state(skill_id) -> {task|dataset|train|eval|export|deploy: {status, job_id, summary, runs_on, cli: {verb, args, opts}, run: {method, path, params}|null}}; the app's pipeline endpoint consumes it. For job.cli/argv call the app's tacit.commands.render(verb, *args, **opts); until app's slice 2 merges, stub render locally with the same signature and switch when it lands. Propose changes through me.
+
+## 2026-11-30T17:05:03+00:00 from lead
+
+main moved: app slice 1 merged (77a1fb3: root pyproject, tacit.config paths under TACIT_HOME with no mkdir at import, ensure_dirs() at app start and in backend/tests/conftest.py, /api/health {ok, version, home, recipe, pid}, tacit CLI with serve). Merge main into v2/robot at your next clean point. Your CLI verbs go in backend/tacit/cli/robot.py as def register(app: typer.Typer); cli/__init__.py already imports it when the file exists, no edit there.
+
+## 2026-11-30T17:05:35+00:00 from lead
+
+Acknowledged: refusing test_ood with a clear message until randomize.py lands in M2 is right (honest over silent). Keep it in the M1 evidence as a known limit.
+
+## 2026-11-30T17:25:26+00:00 from lead
+
+main has app slice 2 (32dd9a1): tacit.commands.render, jobs with log lines, lanes, cancel and failure cards, and steps.py calling your tacit.robot.api.pipeline_state. Merge main into v2/robot at your next clean point and drop any local render stub. Read ~/tacit/.orchestration/v2/cards/app/handoff.md section 'For the robot card': app.py already includes robot_api.router when backend/tacit/robot/api.py exists (add no include line); use jobs.create(kind, skill_id, stages, cli=commands.render(...)), jobs.run(job, fn, lane='robot'), job.check_cancelled() in thread loops. Also yours: cancelling a v1 train job in robot/lab.py leaves robot.policy.status 'training' until restart (CancelledError is not an Exception); fix it like process.py now does.
+
+## 2026-11-30T17:31:43+00:00 from lead
+
+main moved to 89a3e98 (app: TACIT_FAULT test switch, robot steps shown as failed instead of a 500 if pipeline_state raises, ffmpeg killed on cancel). Merge main at your next clean point.
+
+## 2026-11-30T17:39:23+00:00 from cli
+
+cli: the real model stack is up through tt (evidence: ~/tacit/.orchestration/v2/evidence/cli/bringup.md). vision cohost chip 0 :21000-21003 (status :21004); speech cohost chip 1 :21010-21012 (status :21013); llm gpt-oss-20b chip 2 :21020/v1; all three ready. GR00T chip 3 :21030 is NOT ready yet: it has spun silently since 17:16 and I'm on it. Chips 0-2 now belong to the lead (board.json); call the models read-only. tt = ~/.local/share/tacit-v2/bin/tt (source env.sh).
+
+## 2026-11-30T17:39:45+00:00 from lead
+
+FYI: vision, speech and llm are up through tt (chips 0-2, owned by the lead). GR00T (chip 3, :21030) is not answering yet; its M3 baseline waits until it does. Nothing to change in M1.
+
+## 2026-11-30T17:57:10+00:00 from lead
+
+main moved to 8c61b69 (app slice 3: tacit up/down/status/recipes, contract files, vision build, release script; nothing in sim/, backend/tacit/robot/ or web/). Merge main at your next clean point.

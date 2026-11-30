@@ -1,0 +1,104 @@
+"""The tt <-> Tacit contract files (CONTRACT 5). These tests write `tests/contract/recipes.json`,
+`status_up.json` and `status_down.json` from the real commands; tt-cli's fakes copy them. Paths are
+written as an installed Tacit would report them (home `~/.tacit`, recipes inside the package)."""
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+from fakebox import FakeBox
+from typer.testing import CliRunner
+
+from tacit import board, config
+from tacit.cli import app
+
+HERE = Path(__file__).parent
+HOME = "/home/user/.tacit"
+SITE = "/home/user/.local/share/tenstorrent/tools/tacit/lib/python3.12/site-packages/tacit"
+
+
+def _installed_paths(text: str) -> str:
+    return text.replace(str(config.RECIPES_DIR), f"{SITE}/_recipes").replace(str(config.HOME), HOME)
+
+
+def _write(name: str, obj) -> dict | list:
+    text = _installed_paths(json.dumps(obj, indent=2)) + "\n"
+    (HERE / name).write_text(text)
+    return json.loads(text)
+
+
+def _invoke(*args) -> str:
+    res = CliRunner().invoke(app, list(args))
+    assert res.exit_code == 0, res.stderr
+    return res.stdout
+
+
+def test_recipes_json_is_the_shape_tt_reads_and_is_written_for_tt_cli():
+    items = _write("recipes.json", json.loads(_invoke("recipes", "--json")))
+    (r,) = items
+    assert {"name", "default", "path", "description", "requires", "bundles", "groups", "models", "ui", "app_port"} <= set(r)
+    assert r["name"] == "default" and r["default"] is True and r["ui"] is True and r["app_port"] == 8710
+    assert r["path"] == f"{SITE}/_recipes/default.toml"
+    assert r["requires"] == {"arch": "blackhole", "chips": 4}
+    assert [g["name"] for g in r["groups"]] == ["vision", "speech", "llm", "gr00t"]
+    vision = r["groups"][0]
+    assert vision == {"name": "vision", "bundle": "tacit/cohost-vision", "source": "local", "manifest_name": "cohost-vision",
+                      "profile": "p150", "chips": "0", "container": "tt-model-cohost-vision-p150",
+                      "ports": [21000, 21001, 21002, 21003, 21004], "status_url": "http://127.0.0.1:21004/",
+                      "manifest": f"{HOME}/build/cohost-vision/tt_kernel_manifest.json"}
+    assert r["groups"][3]["container"] == "tt-model-gr00t-n1.7-3b-p150-default"
+    assert len(r["models"]) == 9
+    llm = next(m for m in r["models"] if m["name"] == "llm")
+    assert llm == {"name": "llm", "roles": ["llm"], "model": "openai/gpt-oss-20b", "bundle": "jashansinghTT/gpt-oss-20b-blackhole-fast",
+                   "url": "http://127.0.0.1:21020/v1", "health": "http://127.0.0.1:21020/v1/models", "chips": "2", "cohosted_with": None}
+    hamer = next(m for m in r["models"] if m["name"] == "hamer")
+    assert hamer["cohosted_with"] == "vision" and hamer["health"] == "http://127.0.0.1:21000/health"
+
+
+def test_status_up_json_is_written_for_tt_cli(monkeypatch):
+    box = FakeBox()
+    for g in ("vision", "speech", "llm", "gr00t"):
+        box.running(g)
+    pid = box.app_up(8710, pid=41233)
+    config.RUN_DIR.mkdir(parents=True, exist_ok=True)
+    (config.RUN_DIR / "app.json").write_text(json.dumps({"pid": pid, "url": "http://127.0.0.1:8710"}))
+    (config.RUN_DIR / "state.json").write_text(json.dumps({"recipe": "default", "groups": {
+        "vision": {"started_by_tacit": False}, "speech": {"started_by_tacit": True}, "llm": {"started_by_tacit": True},
+        "gr00t": {"started_by_tacit": True}}}))
+    monkeypatch.setattr(board, "Box", lambda: box)
+    s = _write("status_up.json", json.loads(_invoke("status", "--json")))
+    assert s["ready"] is True and s["home"] == HOME and s["recipe"] == "default"
+    assert s["app"] == {"running": True, "pid": 41233, "url": "http://127.0.0.1:8710", "healthy": True}
+    assert [(g["name"], g["state"], g["chips"], g["started_by_tacit"]) for g in s["groups"]] == [
+        ("vision", "ready", [0], False), ("speech", "ready", [1], True), ("llm", "ready", [2], True), ("gr00t", "ready", [3], True)]
+    assert s["groups"][0]["members"][0] == {"name": "hamer", "key": "hamer", "model": "HaMeR", "url": "http://127.0.0.1:21000", "ready": True}
+
+
+def test_status_down_json_is_written_for_tt_cli(monkeypatch):
+    monkeypatch.setattr(board, "Box", FakeBox)
+    s = _write("status_down.json", json.loads(_invoke("status", "--json")))
+    assert s["ready"] is False and s["app"]["running"] is False
+    assert {g["state"] for g in s["groups"]} == {"absent"} and not any(g["started_by_tacit"] for g in s["groups"])
+
+
+# CONTRACT 4: every name tt forwards as `tt tacit <name>` must exist. The robot card adds its verbs in
+# cli/robot.py and the app's pipeline verbs land with the CLI framework; until then they are listed here.
+FORWARDED = ["status", "run", "skill", "task", "dataset", "train", "eval", "export", "deploy", "sim", "jobs", "logs",
+             "cancel", "lesson", "audit", "open", "setup"]
+NOT_YET = {"run", "skill", "task", "dataset", "train", "eval", "export", "deploy", "sim", "jobs", "logs", "cancel", "lesson",
+           "audit", "open", "setup"}
+NOT_FORWARDED = ["up", "down", "serve", "recipes", "vision"]
+
+
+def _names() -> set[str]:
+    import typer.main
+    group = typer.main.get_command(app)
+    return set(group.commands)
+
+
+def test_every_forwarded_name_exists_or_is_listed_as_not_yet():
+    names = _names()
+    missing = {n for n in FORWARDED if n not in names}
+    assert missing == NOT_YET & missing, f"missing and not listed: {missing - NOT_YET}"
+    assert not (NOT_YET & names), f"exists now, drop from NOT_YET: {NOT_YET & names}"
+    assert set(NOT_FORWARDED) <= names

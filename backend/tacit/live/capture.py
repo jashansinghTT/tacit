@@ -12,14 +12,13 @@ import time
 import numpy as np
 from fastapi import WebSocket, WebSocketDisconnect
 
-from .. import jobs
 from ..models import speech, vision
 from ..models.base import ModelUnavailable, decode_image
 from ..perception.frame import LiveAnalyzer
 from ..perception.mediapipe_runner import MediaPipeRunner
 from ..perception.timeline import LiveSegmenter
 from ..pipeline import writer
-from ..pipeline.process import STAGES, process_skill, source_video
+from ..pipeline.process import source_video, start_job
 from ..storage import load_skill, media_url, save_skill, tracks_path, write_json
 
 log = logging.getLogger("tacit.capture")
@@ -214,7 +213,7 @@ class CaptureSession:
                        for q in self.questions]
         skill["source"].update({"kind": "live", "video": media_url(dst), "raw_path": str(dst)})
         save_skill(skill)
-        job = jobs.run(jobs.create("process", self.skill_id, STAGES), lambda j: process_skill(j, self.skill_id))
+        job = start_job(self.skill_id)
         await self.send({"type": "saved", "skill_id": self.skill_id, "job_id": job.id})
 
     def _fps(self) -> float:

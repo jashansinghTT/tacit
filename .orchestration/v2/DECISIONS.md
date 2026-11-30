@@ -80,3 +80,99 @@ old entry (supersede it with a new one instead).
 
 13. **Research notes stay out of git.** `.orchestration/v2/research/` is gitignored. Why: the
     repository is public and the notes paraphrase internal sources.
+
+14. **Two named Python seams between `app` and `robot` (CONTRACT 2c).** `tacit.commands.render(verb,
+    *args, **opts)` (app) is the only place a `tt tacit …` string is made; `tacit.robot.api.pipeline_state
+    (skill_id)` (robot) reports each robot step's status, job, summary, CLI arguments and run call, and
+    the app turns that into pipeline steps. Why: the app's pipeline endpoint needs robot state and the
+    robot's jobs need rendered commands; naming both signatures now lets each card stub the other and
+    build in parallel instead of waiting a round trip through the lead. Either card may propose a change
+    through the lead.
+
+15. **The built web UI reaches a git install through release commits, not through `main`.** `main`
+    keeps ignoring `web/dist`. A release script (`deploy/release.sh`, app card) builds the UI with
+    Node 24, makes a release commit on top of the `main` commit it builds from that force-adds
+    `web/dist`, and tags it (`v2.0.0b1`, …); tt-cli pins that tag's commit sha. The local integration
+    runs (`repo = "file:///home/jashan/tacit"`) pin a local release commit the same way; pushing the tag
+    is the user's. Why: tt installs Tacit with `uv tool install git+…@sha`, which builds the wheel from
+    the git tree, and the wheel's build hook rightly refuses to build without the UI (DECISIONS 4: no
+    Node at install). Tracking `web/dist` on `main` would make every UI change a large generated diff
+    and a merge conflict between cards.
+
+16. **`/api/box` keeps `host` as the hostname; host load is a new `host_load` object.** CONTRACT 2b
+    named the new `{cpu_pct, ram_pct, ram_gb}` object `host`, but v1 already returns `host` as the
+    hostname string and the web Box page shows it. Why: an additive field breaks no client during the
+    weeks when the old and new UI coexist on `main`; reusing the name would show `[object Object]`
+    until the `ui` card's Box lands. Raised by `qa`.
+
+17. **A test-only fault switch, `TACIT_FAULT=<job kind>[,…]`, read at app start.** Jobs of those kinds
+    fail at their first stage with a classified error. Why: the failure card (CONTRACT 2 `error`,
+    DECISIONS 10) is a "Done means" item and must be checked end to end in the API and the browser,
+    and no real job can be made to fail deterministically without breaking something real. It is off
+    unless set when the app starts, and neither `tacit up` nor tt ever sets it. Raised by `qa`.
+
+18. **Three more verbs in the CONTRACT 4 grammar: `skill process`, `skill verify`, `audit run`.** The
+    app's existing jobs (process a skill, the 3D check, a worker audit) now carry these commands in
+    `job.cli`, so they must be real verbs. Why: every job shows the command that does the same thing
+    (DECISIONS 10); a job whose command does not exist would break that promise. They sit under the
+    `skill` and `audit` top-level names tt already forwards, so tt-cli needs no change. Proposed by `app`.
+
+19. **An explicit `TACIT_URL` wins over `app.json` for the CLI's pipeline verbs.** Lookup order: the
+    `TACIT_URL` environment variable when set, else `$TACIT_HOME/run/app.json`, else
+    `http://127.0.0.1:8710`. Why: a setting the user typed must not be silently overridden by a file the
+    app wrote; with the old order `TACIT_URL=…:18714 tacit jobs` talked to :8710 whenever an app was
+    running from the same home. tt never sets `TACIT_URL`, so `tt tacit …` still finds the app through
+    `app.json`. Raised by `qa`.
+
+20. **On this box tt-cli's suite always runs with `-k 'not refreshes_a_stale_cache_once'`, and no model
+    is stopped or restarted while a stray `tt-flash` is alive.** `tests/cli/test_self_update_cmd.py::
+    test_update_refreshes_a_stale_cache_once` (on tt-cli `main` too) runs the real `tt update --yes`,
+    which runs tt-installer with firmware update on. Three earlier runs found ROM 19.17.1 newer than the
+    bundle's 19.15.0 and wrote nothing; the 17:25 run's `tt-flash flash fw_pack-19.15.0.fwbundle` (no
+    `--force`) is blocked in the driver's `tt_cdev_open` on chips the served models hold, and has
+    written nothing. It is left alone: another session asked that it not be killed, and a signal to a
+    process in that state only lands when the open returns. Hardware windows that stop or start a
+    model (H0, `tacit up`/`down` cold restarts) wait until `pgrep -f tt-flash` is empty. Why: a firmware
+    tool must never get a chip in the gap between one model stopping and the next starting. Gate counts
+    for the cli card are reported with that one test deselected. Found by the `cli` card.
+
+21. **Evidence in git is what a reader needs, not what a test runner leaves behind.** Playwright
+    `test-results/`, `.playwright-artifacts-*/` and traces under `.orchestration/v2/evidence/` are
+    ignored; summaries, `results.json`, cited screenshots and logs stay. The lead checks staged sizes
+    before each state commit. Two unpushed state commits (3d4f3ed, 084b36e) that had swept up about
+    70 MB of a qa run's traces were rebuilt without them as c3be14b and 8b497d3 (same final tree; no
+    branch contained them); the local tag `v2.0.0b1` is to be remade on the new history by the `app`
+    card. Why: the repository is public and its history keeps every blob forever.
+
+22. **Optional recipe groups; GR00T is optional in the default recipe.** `tacit up` serves or reuses an
+    optional group but never waits for it; the app starts when the required groups (vision, speech, llm)
+    are ready. Status reports `ready` from the required groups and the app, `degraded` when an optional
+    group is not ready, and each group's own state (GR00T `booting` today). Why: only the GR00T baseline
+    needs GR00T; a stuck or slow robot model must not stop a plant from capturing skills, running lessons
+    or training its own policies (on the CPU), and today it does (GR00T has been booting since 17:16 and
+    `tacit up` on the default recipe cannot finish). "Done means" 1 still requires all nine models to
+    answer; `degraded` makes the gap visible instead of hiding it. Proposed by `app`; refined by the lead
+    (no wait at all for optional groups, rather than waiting and then starting the app).
+
+23. **The hardware hold of DECISIONS 20 is lifted; GR00T gets one restart.** The stray `tt-flash`
+    (pid 2215352) is now an orphan (its installer and pytest parents are gone) with SIGKILL pending, and it
+    holds chips 0-2 open while blocked opening chip 3, which the hung GR00T holds. When chip 3 is released
+    its open returns and the kernel kills it before it runs any code; no script runs after it. GR00T has
+    spun in user space inside `from_pretrained` since 17:16 with no syscalls, so it is hung, not compiling.
+    The `cli` card (chip 3's owner) stops it with `tt model stop` and serves it once more, then reports
+    whether it answers and whether `tt-flash` is gone. Model stops and starts are allowed again for each
+    chip's owner, after checking that no `tt-flash` or tt-installer without a pending SIGKILL is alive. The
+    other half of DECISIONS 20 stays: tt-cli's suite always runs with that test deselected. Why: the risk the
+    hold guarded against (a firmware tool getting a chip between a stop and a start) cannot happen any more,
+    and waiting longer leaves GR00T down for no gain. If the second boot hangs too, GR00T stays down as an
+    optional group (DECISIONS 22) and goes to the user.
+
+24. **About 100 MB of a qa run in history is removed at the end, not now.** The lead's state commit
+    76d9b77 swept up `.orchestration/v2/evidence/qa/regress/20261130T172526Z/` (a copied web build and
+    Playwright traces, 102 MB across main's history); qa has since deleted it from the tree. The commit is
+    already in v2/app, v2/robot and v2/qa, so rewriting main now would force three working branches to
+    rebase and their next merges would bring it back. In Phase 4, once every card is merged and no worker
+    runs, the lead writes a backup bundle of the repository, removes that path from the history of `main`
+    and the v2 branches (`git filter-repo --path … --invert-paths`), checks the tree is unchanged, and records
+    the before and after size. Until then STATUS lists it. Why: the repository is public once pushed, and
+    history keeps every blob; doing it once at a quiet point is safe, doing it now is not.

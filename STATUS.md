@@ -1,5 +1,97 @@
 # Tacit status
 
+## v2 (in progress)
+
+Updated: 2026-11-30 17:58 UTC by the lead (tacit-v2-lead)
+
+**State: Phase 1 (foundations) nearly done: app slices 1-3 merged; vision, speech and llm serve through tt; GR00T restarting.** The plan is
+`.orchestration/v2/PLAN.md` (Tacit on tt-cli: `tt launch tacit`, `tt tacit …`, a simple Vesper UI, a
+realistic robot pipeline). Decisions with reasons: `.orchestration/v2/DECISIONS.md` (24). Interfaces:
+`.orchestration/v2/CONTRACT.md`.
+
+### What works end to end
+- **Tacit installs as one package** (app slice 1, 77a1fb3): a `tacit` wheel with the web UI, recipes and
+  vision build inside; `tacit --version`, `tacit serve`; state under `TACIT_HOME`.
+  Evidence: `.orchestration/v2/evidence/app/slice1-packaging.md`.
+- **Jobs, logs, commands and pipeline steps** (app slice 2, 32dd9a1): every job carries the exact
+  `tt tacit …` command from one renderer; log lines stored and streamed; cancel; tt-style failure cards;
+  `GET /api/jobs`, `/api/jobs/{id}/log`, `/api/pipeline` (setup plus one `tt serve` step per group),
+  `/api/skills/{id}/pipeline` (robot steps stubbed until the robot card lands). Evidence:
+  `.orchestration/v2/evidence/app/slice2-jobs-pipeline.md`; lead smoke on a scratch home passed.
+- **Failure cards can be checked on purpose**: `TACIT_FAULT=<job kind>` at app start makes those jobs
+  fail through their real failure path (test-only, 89a3e98); a robot-side error shows on the robot steps
+  instead of breaking the pipeline page.
+- **tt's install path for Tacit works locally** (DECISIONS 15): local tag `v2.0.0b1` = `cbc18b4` (main
+  `46a941a` plus the built UI); `uv tool install 'tacit @ git+file:///home/jashan/tacit@cbc18b4'` gives
+  `tacit 2.0.0b1 (cbc18b4)` and `tacit serve` serves the UI. The tag is remade as merges land; nothing is
+  pushed. Evidence: `.orchestration/v2/evidence/app/release.md`.
+- **Tacit's side of the tt contract** (app slice 3, 8c61b69): `tacit recipes --json`, `tacit status --json`,
+  `tacit up` (reuses running groups by container name, rolls back only what it served, starts the app
+  detached), `tacit down` (stops only what `up` started; checks the app's pid and home before signalling),
+  contract fixtures in `tests/contract/` for tt-cli's fakes, `tacit vision build` from pinned images, and
+  the local release script. On the real box, reuse only: status matched reality, `up` reused three groups
+  and started the app, a second `up` said "already running", `down` stopped only the app.
+  Evidence: `.orchestration/v2/evidence/app/slice3-up-down.md`.
+- **Eight of the nine models serve through tt** (all but GR00T; cli step 1): `tt serve … --detach` on
+  tt-cli branch C with the cohost-capable tt-model; vision (chip 0, local build, 626 s cold), speech
+  (chip 1, 917 s), llm (chip 2, 724 s); every member answers and `tt model ps` shows them healthy (lead
+  checked 17:40). Evidence: `.orchestration/v2/evidence/cli/bringup.md`.
+- **A video becomes a skill on the real models through the v2 job system** (from the `app` branch, not yet
+  merged; API only, the CLI verb comes in slice 5): a 38 s clip processed in 102 s, every stage on its
+  chip (hands, gaze and parts on chip 0, steps, why and SOP on chip 2, 3D check 0.92 verified on chip 0,
+  narration on chip 1), clean job log, the skill's pipeline step shows `tt tacit skill process …`.
+  Evidence: `.orchestration/v2/evidence/app/real-stack-check.md`. Content quality still to be judged by
+  `qa` on the real samples.
+- Tests on `main`: contract 30, backend 105 passed, sim 37 passed (2 skipped), web typecheck and lint clean.
+  Independent regression by `qa` on 32dd9a1: backend, sim, web typecheck/lint/build, mock e2e 27 and the
+  v2 API acceptance suite (13 passed, 50 waiting on features, 0 failed); `.orchestration/v2/evidence/qa/RESULTS.md`.
+- Known transition: the old web UI's processing view mis-renders the new typed log events until the
+  `ui` card's new UI lands (accepted, not patched).
+
+### In progress (on branches, not merged)
+- `cli`: GR00T (chip 3) hung inside `from_pretrained` since 17:16 (one thread spinning, no syscalls); one
+  restart approved (DECISIONS 23). PR C: 8 commits, 2055 tests pass (2 accepted environment failures, the
+  firmware test deselected), PR.md written, hardware check H0 pending. PR A (`tt tacit`) written, 21 tests;
+  PR B (`tt launch tacit`) started.
+- `robot`: M1 nearly complete on its branch: statistics, TaskSpec v1 with splits, parallel evaluation,
+  step-based trainer with episode-level validation, LeRobot v3/v2.1 writers with a validator, `tacit-sim`,
+  the robot v2 API on the app's job system, and the robot verbs in `tacit`.
+- `ui`: React 19.3 and Vesper 0.5.3, Tacit tokens and theme, and the Vesper shell with the seven routes.
+- `qa`: API/CLI and browser acceptance suites for "Done means" (skip what has not landed), design
+  rubric (`.orchestration/v2/evidence/qa/design-rubric.md`), regression runner.
+
+### What runs where
+- tmux session `tacit-v2`: `super` (supervisor), workers `cli`, `app`, `robot`, `ui`, `qa` (5 of 5);
+  `ui2` staged until the `ui` shell and primitives merge.
+- Chips 0-2: owned by the lead (handed over by cli at 17:39), serving vision :21000-21003 (status :21004),
+  speech :21010-21012 (status :21013), llm :21020; chip 3: cli, GR00T :21030 hung, one restart approved. Containers
+  `tt-model-<bundle>-<profile>`; everyone else calls them read-only.
+- Disk: 119 GB free on `/` (floor 60 GB), down from 286 GB at 16:51 (bundle pulls, the vision build;
+  the box is shared, other users' images and build cache are not ours to prune).
+
+### Needs you
+- **Report one tt-cli test upstream.** `tests/cli/test_self_update_cmd.py::test_update_refreshes_a_stale_cache_once`
+  (also on tt-cli `main`) runs the real `tt update --yes`, so tt-installer runs with firmware update on. Here it
+  left a `tt-flash` (pid 2215352) blocked in the driver; nothing was written (ROM 19.17.1 is newer than the
+  bundle's 19.15.0). It is now harmless: its parents are gone and a SIGKILL is pending, so it dies as soon as
+  GR00T releases chip 3 (DECISIONS 20, 23). The team runs that suite with the test deselected.
+- **Report one bundle healthcheck upstream (minor).** `jashansinghTT/gpt-oss-20b-blackhole-fast`'s Docker
+  healthcheck probes `127.0.0.1:8000`, so served on `--port 21020` Docker calls it unhealthy forever although
+  it answers; tt and Tacit probe the real port, so nothing breaks.
+- Before any push: about 100 MB of a qa run sits in local history (lead's commit 76d9b77); the lead removes it
+  in Phase 4 with a backup (DECISIONS 24). Do not push before STATUS says it is done.
+- The standing list (pushes, PRs, publishing, upstream merges) is in PLAN.md "Needs the user".
+
+### Next
+`cli` restarts GR00T once and reports; then H0 (speech restart for PR C) in a window the lead lends;
+`app` remakes the release, adds optional groups (DECISIONS 22), then setup, app verbs, people and the box;
+`robot` hands in M1 with evidence; `ui` shell and primitives (then `ui2` starts); `qa` regresses each merge
+and judges real-model output.
+
+Watch: `tmux attach -t tacit-v2`, `deploy/team/v2/board.sh`, `python3 deploy/team/v2/peek.py <card> 20`.
+
+## v1 (released 2026-10-27)
+
 Updated: 2026-10-27 23:25 UTC by the lead (session tt-model-manager-4d)
 
 **Open it:** http://127.0.0.1:8710 on this box (from a laptop: `ssh -L 8710:localhost:8710 <box>`).
@@ -11,7 +103,7 @@ suite and the browser suite against the real deployment, 7/7 flows each (SPEC se
 the final build. Services run under systemd; the watchdog keeps them up. A 74 s showreel first cut is ready
 for your review (no final render without you). No agent sessions are running; only the watchdog is.
 
-## What works end to end (real hardware, nine models on four Blackhole chips)
+### What works end to end (real hardware, nine models on four Blackhole chips)
 - **Watch:** record live with a webcam or use a sample. Hands in 3D (HaMeR), gaze (Gaze-LLE) and parts
   (RF-DETR) are analysed at the camera's 10 fps on chip 0. The coach (gpt-oss-20b, chip 2) asks why after
   each step, out loud (S2 Pro, chip 1), and Whisper (chip 1) puts the answer on the step. The video becomes
@@ -27,14 +119,14 @@ for your review (no final render without you). No agent sessions are running; on
   ledger.
 - **Box:** live view of all nine models, the chip each runs on, latency, device memory; busy shows as busy.
 
-## Evidence
+### Evidence
 - QA: [.orchestration/evidence/qa/RESULTS.md](.orchestration/evidence/qa/RESULTS.md) (every run, with timings),
   FINDINGS.md (15 findings: 13 fixed and verified, 2 mitigated).
 - Live speed: .orchestration/evidence/liveperf/ (5.8 → 10 fps, outputs identical).
 - Sim and GR00T: .orchestration/evidence/sim/results.md. UI before/after: .orchestration/evidence/polish/.
 - Tests: backend 55/55, sim 37/37 (+2 live GR00T), web mock suites 25/25, typecheck and lint clean.
 
-## Known limits
+### Known limits
 - **Tutor voice:** S2 Pro speaks at 2 to 4× real time (slower when the box is busy). Text shows in about
   1 s. A new answer's voice starts 8 to 18 s later; questions asked before replay from cache in about 1 s
   (the demo's suggested questions are pre-voiced). Mitigations in place: interactive voice before batch,
@@ -42,7 +134,7 @@ for your review (no final render without you). No agent sessions are running; on
 - Sim views render in software (this user has no GPU render access).
 - Sample videos are Pexels/Pixabay stock footage, credited where they play; personas are fictional.
 
-## How to run it
+### How to run it
 - `~/tacit/deploy/stack.sh status|up|down|restart-backend`; systemd user units `tacit-backend`,
   `tacit-models`, `tacit-watchdog.timer` (every 5 min: restarts what is down, writes the block below).
 - Chips: 0 vision co-host (HaMeR :21000, Gaze-LLE :21001, RF-DETR :21002, VGGT :21003), 1 speech co-host
@@ -50,7 +142,7 @@ for your review (no final render without you). No agent sessions are running; on
 - E2E: `uv run --project tests/e2e pytest tests/e2e` (API) and
   `QA_WEB_URL=http://127.0.0.1:8710 scripts/e2e/ui.sh --no-merge --no-build` (browser).
 
-## Needs you
+### Needs you
 - **Showreel first cut** for review: `data/showreel/first-cut.mp4` (74 s, 1080p, soundtrack made by MiniMax
   Music 3 on chip 1), previews in .orchestration/evidence/showreel/, every on-screen claim sourced in
   showreel/CLAIMS.md. Your two open choices (handoff in .orchestration/cards/showreel/handoff.md): the long
@@ -61,7 +153,7 @@ for your review (no final render without you). No agent sessions are running; on
 - Optional: add user `jashan` to the `render` group for GPU rendering in the sim (system change, not done).
 
 <!-- runtime:start -->
-### Runtime (watchdog, 2026-10-28T03:34:56+00:00)
+#### Runtime (watchdog, 2026-10-28T03:34:56+00:00)
 
 | service | state | check |
 |---|---|---|

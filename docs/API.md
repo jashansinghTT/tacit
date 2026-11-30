@@ -210,3 +210,117 @@ matching HTTP status. `model_unavailable` (503) names the model and chip.
 
 ### Box
 - `GET /api/box` also returns `speech_queue: {listen, interactive, batch, busy}` (the chip-1 voice gate).
+
+## v2
+
+The contract between the v2 parts is `.orchestration/v2/CONTRACT.md`; this section documents what is
+implemented. Everything above still works.
+
+### Health and identity
+`GET /api/health` → `{"ok": true, "version": "2.0.0b1", "home": "/home/<user>/.tacit", "recipe": "default", "pid": 41233}`.
+Cheap: no model probes. `home` tells this app from another checkout's.
+
+### Jobs, logs and commands
+Every long action is a job. The snapshot (`GET /api/jobs/{id}`, and every snapshot on `WS /ws/jobs/{id}`):
+```json
+{"id": "job_9f2a1c3b", "kind": "process", "skill_id": "sk_ab12cd",
+ "status": "queued|running|cancelling|done|failed|cancelled", "progress": 0.42, "stage": "perceive",
+ "stages": [{"name": "decode", "label": "Decode the video", "status": "done", "progress": 1.0, "ms": 812,
+             "detail": "1280x720, 38.0 s", "cli": null},
+            {"name": "verify", "label": "3D check", "status": "pending", "cli": "tt tacit skill verify sk_ab12cd"}],
+ "cli": "tt tacit skill process sk_ab12cd", "argv": ["tt", "tacit", "skill", "process", "sk_ab12cd"],
+ "log_tail": [{"n": 1, "t": 1796058925.55, "level": "info", "text": "▸ Decode the video: transcode for the browser"}],
+ "error": null, "result": {},
+ "created_at": "2026-11-30T17:15:25Z", "started_at": "2026-11-30T17:15:25Z", "finished_at": null}
+```
+- `cli`/`argv`: the exact command that does what the job does (null for v1 robot jobs, which have no
+  single equivalent); `stages[i].cli` when that stage also runs alone. Stage `status` adds `skipped`,
+  `failed` and `cancelled`.
+- `log_tail`: the last 50 log lines. A log line is `{"n", "t" (unix seconds), "level": "info|warn|error", "text"}`;
+  `n` counts from 1. Stage starts and ends, progress details (at most every 2 s) and records of the
+  `tacit`/`tacit_sim` loggers made while the job runs are log lines. The whole log is in
+  `<data>/jobs/<id>.jsonl`.
+- `error`, when failed, is a failure card (tt-cli's shape):
+  ```json
+  {"cause": "VGGT-1B on chip 0 is not answering", "detail": "connection refused",
+   "evidence": "ModelUnavailable: VGGT-1B (chip 0) is unavailable: connection refused (geometry.py:88 in reconstruct)",
+   "consequence": "The job stopped at “3D check”; the 1 stage after it did not run.",
+   "actions": [{"label": "See what each chip serves", "kind": "command", "command": "tt tacit status"},
+               {"label": "Run it again", "kind": "retry", "command": "tt tacit skill verify sk_ab12cd"},
+               {"label": "Read the log", "kind": "log", "command": "tt tacit logs job_9f2a1c3b"}],
+   "log_path": "/home/<user>/.tacit/data/jobs/job_9f2a1c3b.jsonl"}
+  ```
+  `kind` is `command`, `retry`, `log` or `link` (with `href`). A job cut short by a restart fails with
+  the cause "The app stopped while this job ran".
+- `WS /ws/jobs/{id}` sends the snapshot on every change and, between snapshots, typed events:
+  `{"type": "log", n, t, level, text}`, `{"type": "step", key, state: "start|done|fail|skip", label, detail}`,
+  `{"type": "progress", key, done, total, unit}` (`unit` `"fraction"` with `total` 1 when a stage gives
+  no count) and `{"type": "error", ...the failure card}`. Snapshots have no `type`. The socket closes
+  after the snapshot with a final status (`done`, `failed`, `cancelled`).
+- `GET /api/jobs?kind=&skill_id=&status=&limit=50` → snapshots newest first, without `log_tail`;
+  `kind` and `status` take comma-separated lists; `limit` at most 500.
+- `GET /api/jobs/{id}/log?after=<n>&limit=1000` → `{"lines": [line, ...], "next": <n>}` (lines with `n > after`;
+  pass `next` as `after` to continue). Works for finished jobs and after a restart.
+- `POST /api/jobs/{id}/cancel` → the snapshot with `status: "cancelling"` (then `cancelled` on the socket);
+  a job that had not started is `cancelled` at once. 409 `not_running` when it already ended, 404 when unknown.
+- `POST /api/skills/{id}/process`, `/verify` and `/audit` also return `command` (the job's `cli`).
+- New job kinds (robot): `task_check`, `dataset`, `train_v2`, `eval`, `export`, `deploy`, `soak`.
+- Test-only fault switch: `TACIT_FAULT=<kind>[,<kind>…]` in the app's environment when it starts makes
+  every job of those kinds fail when it starts its first stage (a job without stages, before its work),
+  with the card cause `injected fault (TACIT_FAULT)`. The job's own failure handling runs (a faulted
+  `process` job leaves its skill `failed`). Off unless set; `tacit up` and tt never set it.
+
+Commands come from one renderer, `tacit.commands` (CONTRACT 2c): `render(verb, *args, **opts)` gives
+`{"command": "tt tacit train ds_8k2m --steps 20000 --seeds 3", "argv": [...]}` (`seeds=3` → `--seeds 3`,
+`True` → a bare flag, `None`/`False` dropped, lists joined by commas, `snake_case` → `--kebab-case`;
+`command` is `shlex.join(argv)`), and `render_tt(...)` the same for `tt serve …`, `tt model …`.
+
+### Pipeline steps
+- `GET /api/pipeline` → the box: `setup` (`tt tacit setup`), then one `serve` step per model group with
+  its `tt serve <bundle or manifest> --device-id N --port P [--profile p150] --detach` (also `group` and
+  `bundle`; `logs_command` is `tt model logs …`, `cancel_command` `tt model stop …`). A serve step is
+  `done` when every member answers, `running` when some do, `idle` when none.
+- `GET /api/skills/{id}/pipeline` → that skill's steps in order: `skill`, `task`, `dataset`, `train`,
+  `eval`, `export`, `deploy`.
+- Each step: `{"key", "title", "description", "command", "argv", "runs_on": "cpu|chip:N|chips:A-B|gpu-host",
+  "status": "idle|queued|running|done|failed|cancelled|skipped", "job_id", "summary",
+  "run": {"method": "POST", "path": "/api/…", "params": {defaults}}|null, "logs_command", "cancel_command"}`.
+  The UI runs a step by sending `run.params` (edited) to `run.path`, and shows `command` exactly as given.
+  `command` is null when the step needs something that does not exist yet (a dataset, a policy).
+  The robot steps come from the robot part (`tacit.robot.api.pipeline_state`). If it raises, the page
+  still answers: every robot step is `failed` with the summary `Robot state unavailable: <error>`.
+
+### The tt contract (`tacit recipes`, `status`, `up`, `down`, `vision build`)
+tt-cli runs these; their JSON is pinned by `tests/contract/` (which writes `recipes.json`, `status_up.json`
+and `status_down.json` for tt-cli's fakes). Progress and failure cards go to stderr; with `--json`,
+stdout holds only the JSON. Exit 0 ok, 1 error.
+
+- `tacit recipes --json` → `[recipe]`, no network and no probes. A recipe: `{name, default, path,
+  description, requires {arch, chips}, bundles, groups: [{name, bundle, source: local|hub, manifest_name,
+  profile, chips, container, ports, status_url?, manifest?}], models: [{name, roles, model, bundle, url,
+  health, chips, cohosted_with}], ui: true, app_port}`. Recipes are TOML in `tacit/_recipes`
+  (`backend/tacit/recipes` in a checkout); `--recipe` takes a name or a path.
+- `tacit status --json` → `{version, home, recipe, ready, docker, app: {running, pid, url, healthy},
+  groups: [{name, title, bundle, state, chips, container, started_by_tacit, members: [{name, key, model,
+  url, ready}], blocked_by?}]}`. Probes time out after 2 s; exit 0 even when nothing runs. A group is
+  recognised by its container name `tt-model-<manifest_name>-<profile>` on the group's chips, never by
+  the manifest path it was served from or the image's `.repo` label. `state`: `ready` (every member
+  answers its health URL and, for a co-host, its status port says ready), `booting` (our container runs,
+  not ready yet), `absent`, `blocked` (another container holds a chip, the same bundle runs on another
+  chip, or a member port answers with no container of ours; `blocked_by` says which). `ready` at the top
+  is every group ready and this home's app healthy.
+- `tacit up [--recipe R] [--port N] [--wait 1800]`: refuses before doing anything if a group is blocked;
+  says "already running" if every group is ready and the app answers; otherwise reuses the groups that
+  run, builds the local vision group if it is absent and not built, serves the absent groups in parallel
+  (`tt-model serve <bundle or manifest> --device-id N --port P [--profile p150] --detach`, with
+  `TACIT_TT_MODEL`), waits for the booting ones, then starts the app detached (8710, or the next free
+  port unless `--port`; another Tacit home on the port counts as taken). If a group does not come up it
+  stops only the groups this run served that are not ready, keeps the rest, and does not start the app.
+- `tacit down [--keep-models]`: stops the app (after checking the pid is Tacit's and answers for this
+  home) and the groups `up` served; groups that were already running are left running. Idempotent.
+- Provenance is `$TACIT_HOME/run/state.json`: `{recipe, recipe_path, groups: {name: {container,
+  started_by_tacit, target, started_at}}, app: {started_by_tacit, pid, port, url}}`. The app writes
+  `run/app.json` (`{pid, host, port, url, home, version, started_at, log}`) while it runs.
+- `tacit vision build [--force]`: pulls the four member images the recipe pins (`tt-model pull
+  <bundle>@<revision>`, only those docker lacks), builds the co-host image and renders
+  `$TACIT_HOME/build/cohost-vision/tt_kernel_manifest.json`; a second run with the same inputs does nothing.

@@ -37,6 +37,11 @@ for card in board.get("cards", []):
 EOF
 }
 starts_today() { grep -c "^\[$(date +%F).*\(start\|resume\) $1 session" "$EV" 2>/dev/null || true; }
+# A Tacit card whose branch head is already in main has been merged: its review is over.
+merged() {
+  case "$1" in cli|lead) return 1 ;; esac
+  git -C "$ROOT" merge-base --is-ancestor "v2/$1" main 2>/dev/null
+}
 last_exit_age() {
   local t
   t="$(grep " exit $1 rc=" "$EV" 2>/dev/null | tail -1 | sed 's/^\[\([^]]*\)\].*/\1/')"
@@ -55,10 +60,16 @@ while true; do
     s="$(state "$c")"
     [ "$s" = "review" ] && review=1
     alive "$c" && continue
-    case "$s" in done|blocked|review|paused) continue ;; esac
+    nudge=""
+    case "$s" in
+      done|blocked|paused) continue ;;
+      review)
+        merged "$c" || continue
+        nudge="The lead merged your branch into main, so your review is over. Set State: running in status.md, run \`git merge main\` in your worktree, read your inbox, and continue with the next slice of your card." ;;
+    esac
     [ "$(starts_today "$c")" -ge "$MAX_RESUMES" ] && continue
-    [ "$(last_exit_age "$c")" -lt "$BACKOFF" ] && continue
-    "$TEAM/launch.sh" "$c"
+    [ "$(last_exit_age "$c")" -lt "$BACKOFF" ] && [ -z "$nudge" ] && continue
+    "$TEAM/launch.sh" "$c" "$nudge"
   done
   if ! alive lead; then
     now=$(date +%s)

@@ -1,9 +1,12 @@
-# runtime
+# runtime (TACIT_HOME is the repo root in a checkout: run/ holds app.json and state.json)
 data/
+/run/
+/dist/
 # v2 research notes paraphrase internal sources; never commit them (this repo is public)
 .orchestration/v2/research/
 # v2 team runtime files
 .orchestration/v2/cards/*/pid
+.orchestration/v2/cards/*/session_id
 .orchestration/v2/*heartbeat
 logs/
 .tools/
@@ -37,4 +40,7 @@ web/dist-mock/
 web/e2e/.media/
 # qa dev runs (timestamped runs are evidence and are committed)
 .orchestration/evidence/qa/runs/dev-*/
+# Playwright runtime artifacts (traces, screencast frames) written while a v2 qa run is in progress
+.orchestration/v2/evidence/**/.playwright-artifacts-*/
+.orchestration/v2/evidence/**/test-results/
 web/qa-run/

@@ -1,0 +1,304 @@
+"""`tacit status`, `up` and `down` against a fake box: board states (ttcli.md D9), parallel start, reuse,
+failure rollback of only what this run started (D3), provenance, the app's port and stop checks (D10)."""
+from __future__ import annotations
+
+import json
+
+import pytest
+from fakebox import FakeBox
+from rich.console import Console
+from typer.testing import CliRunner
+
+from tacit import board, config, recipes, stack
+from tacit.cli import app
+from tacit.cli.ui import Failure, Ui
+
+TT = "/opt/tt/bin/tt-model"
+
+
+def quiet_ui() -> Ui:
+    return Ui(Console(file=open("/dev/null", "w"), width=200))
+
+
+def states(box: FakeBox) -> dict:
+    return {g["name"]: (g["state"], g.get("blocked_by")) for g in board.read(box.recipe, box)["groups"]}
+
+
+def up(box: FakeBox, **kw):
+    built = kw.pop("built", [])
+    return stack.up(box.recipe, quiet_ui(), box=box, tt_model=TT, poll=0, build_vision=lambda g, ui: built.append(g["name"]),
+                    wait=kw.pop("wait", 0.2), **kw)
+
+
+# --------------------------------------------------------------------------------------- board
+def test_every_state_of_the_board():
+    box = FakeBox()
+    box.running("vision")
+    box.running("speech", state="boot")
+    box.container("tt-model-qwen-72b-p150", [2], {"org.tenstorrent.tt-model": "qwen-72b"})
+    assert states(box) == {"vision": ("ready", None), "speech": ("booting", None),
+                           "llm": ("blocked", "tt-model-qwen-72b-p150 (qwen-72b) holds chip 2"), "gr00t": ("absent", None)}
+
+
+def test_the_same_bundle_on_the_wrong_chip_blocks():
+    box = FakeBox()
+    box.container("tt-model-gpt-oss-20b-blackhole-fast-p150", [3])
+    assert states(box)["llm"] == ("blocked", "tt-model-gpt-oss-20b-blackhole-fast-p150 runs on chip 3, not chip 2")
+    assert states(box)["gr00t"][0] == "blocked"
+
+
+def test_a_foreign_server_on_a_member_port_blocks():
+    box = FakeBox()
+    box.ports.add(21020)
+    assert states(box)["llm"] == ("blocked", "port 21020 answers, but no tt-model-gpt-oss-20b-blackhole-fast-p150 container runs")
+
+
+def test_a_cohost_with_one_member_not_ready_is_booting():
+    box = FakeBox()
+    box.running("speech", state="boot")
+    box.answer("speech", not_ready=("music3",))
+    rows = {g["name"]: g for g in board.read(box.recipe, box)["groups"]}
+    assert rows["speech"]["state"] == "booting"
+    assert [(m["name"], m["ready"]) for m in rows["speech"]["members"]] == [("whisper", True), ("s2pro", True), ("music3", False)]
+
+
+def test_speech_is_recognised_by_its_container_name_despite_its_repo_label():
+    box = FakeBox()
+    box.running("speech", labels={"org.tenstorrent.tt-model.repo": "jashansinghTT/s2-pro-blackhole"})
+    assert states(box)["speech"] == ("ready", None)
+
+
+def test_without_docker_the_board_judges_by_the_models_alone():
+    box = FakeBox()
+    box.answer("llm")
+    box.docker_down = True
+    r = board.read(box.recipe, box)
+    assert r["docker"] is False and {g["name"]: g["state"] for g in r["groups"]}["llm"] == "ready"
+
+
+# --------------------------------------------------------------------------------------- status
+def test_status_json_when_nothing_runs_exits_zero_with_every_group_absent(monkeypatch):
+    monkeypatch.setattr(board, "Box", FakeBox)
+    res = CliRunner().invoke(app, ["status", "--json"])
+    assert res.exit_code == 0
+    s = json.loads(res.stdout)
+    assert s["ready"] is False and s["app"] == {"running": False, "pid": None, "url": None, "healthy": False}
+    assert [(g["name"], g["state"], g["chips"]) for g in s["groups"]] == [
+        ("vision", "absent", [0]), ("speech", "absent", [1]), ("llm", "absent", [2]), ("gr00t", "absent", [3])]
+    assert set(s) == {"version", "home", "recipe", "ready", "docker", "app", "groups"}
+
+
+def test_status_human_output_names_every_chip(monkeypatch):
+    box = FakeBox()
+    box.running("llm")
+    monkeypatch.setattr(board, "Box", lambda: box)
+    res = CliRunner().invoke(app, ["status"], env={"COLUMNS": "200"})
+    assert res.exit_code == 0
+    assert "recipe     default · 1 of 9 models answering" in res.stdout
+    assert "chip 2     llm" in res.stdout and "ready  (not started by tacit)" in res.stdout
+
+
+# ------------------------------------------------------------------------------------------- up
+def test_a_free_board_serves_every_group_in_parallel_then_starts_the_app():
+    box = FakeBox()
+    built = []
+    out = up(box, built=built)
+    assert built == ["vision"]                       # the local vision group is built before it is served
+    home = config.HOME
+    assert sorted(box.served()) == sorted([
+        [TT, "serve", str(home / "build/cohost-vision/tt_kernel_manifest.json"), "--device-id", "0", "--port", "21000", "--profile", "p150", "--detach"],
+        [TT, "serve", "jashansinghTT/cohost-speech-blackhole", "--device-id", "1", "--port", "21010", "--profile", "p150", "--detach"],
+        [TT, "serve", "jashansinghTT/gpt-oss-20b-blackhole-fast", "--device-id", "2", "--port", "21020", "--profile", "p150", "--detach"],
+        [TT, "serve", "changh95/GR00T-N1.7-3B-p150", "--device-id", "3", "--port", "21030", "--detach"]])
+    assert out["url"] == "http://127.0.0.1:8710" and sorted(out["started"]) == ["gr00t", "llm", "speech", "vision"]
+    st = stack.read_state()
+    assert st["recipe"] == "default" and all(g["started_by_tacit"] for g in st["groups"].values())
+    assert st["groups"]["llm"]["target"] == "jashansinghTT/gpt-oss-20b-blackhole-fast"
+    assert st["app"]["started_by_tacit"] is True and st["app"]["port"] == 8710
+    assert stack.status(box.recipe, box)["ready"] is True
+
+
+def test_everything_running_means_already_running_and_nothing_is_started():
+    box = FakeBox()
+    for g in ("vision", "speech", "llm", "gr00t"):
+        box.running(g)
+    pid = box.app_up(8710)
+    config.RUN_DIR.mkdir(parents=True, exist_ok=True)
+    (config.RUN_DIR / "app.json").write_text(json.dumps({"pid": pid, "url": "http://127.0.0.1:8710"}))
+    out = up(box)
+    assert out["already_running"] is True and box.runs == []
+    assert not any(g["started_by_tacit"] for g in stack.read_state()["groups"].values())
+
+
+def test_running_groups_are_reused_by_container_name_and_only_the_absent_one_is_served():
+    """The vision group served from another checkout's manifest path is still ours by name (D9): no build."""
+    box = FakeBox()
+    for g in ("vision", "speech", "llm"):
+        box.running(g)
+    built = []
+    out = up(box, built=built)
+    assert built == [] and [a[2] for a in box.served()] == ["changh95/GR00T-N1.7-3B-p150"]
+    st = stack.read_state()["groups"]
+    assert {n: g["started_by_tacit"] for n, g in st.items()} == {"vision": False, "speech": False, "llm": False, "gr00t": True}
+    assert sorted(out["reused"]) == ["llm", "speech", "vision"]
+
+
+def test_a_booting_group_is_waited_for_not_restarted():
+    box = FakeBox()
+    for g in ("vision", "speech", "llm"):
+        box.running(g)
+    box.running("gr00t", state="boot")
+    real_get, calls = box.get, {"n": 0}
+
+    def get(url, timeout=2.0):   # GR00T answers after a few polls
+        calls["n"] += 1
+        if calls["n"] > 10:
+            box.answer("gr00t")
+        return real_get(url, timeout)
+
+    box.get = get
+    out = up(box, wait=5)
+    assert box.served() == [] and out["started"] == [] and "gr00t" in out["reused"]
+    assert stack.read_state()["groups"]["gr00t"]["started_by_tacit"] is False
+
+
+def test_another_recipe_forgets_groups_it_does_not_have_unless_tacit_started_them():
+    box = FakeBox()
+    for g in ("vision", "speech", "llm", "gr00t"):
+        box.running(g)
+    stack.write_state({"recipe": "default", "groups": {"gr00t": {"started_by_tacit": False}}, "app": {}})
+    smaller = {**box.recipe, "name": "no-gr00t", "groups": [g for g in box.recipe["groups"] if g["name"] != "gr00t"]}
+    stack.up(smaller, quiet_ui(), box=box, tt_model=TT, poll=0, wait=0.2)
+    assert sorted(stack.read_state()["groups"]) == ["llm", "speech", "vision"]
+
+
+def test_a_blocked_board_runs_nothing_and_names_the_holder():
+    box = FakeBox()
+    box.container("tt-inference-server-llama", [2])
+    with pytest.raises(Failure) as e:
+        up(box)
+    assert e.value.cause == "Chip 2 is not free for the llm group"
+    assert e.value.detail == "tt-inference-server-llama (tt-inference-server-llama) holds chip 2"
+    assert e.value.consequence == "Nothing was pulled, built or served."
+    assert box.runs == [] and not stack.state_path().exists()
+
+
+def test_a_failure_stops_only_what_this_run_started_and_did_not_come_up():
+    box = FakeBox()
+    box.running("vision")                     # reused, ready
+    box.running("gr00t", state="boot")        # reused, never gets ready
+    box.behaviour.update(speech="fail", llm="boot")
+    with pytest.raises(Failure) as e:
+        up(box)
+    assert box.stopped() == ["jashansinghTT/gpt-oss-20b-blackhole-fast"]   # started by this run, never ready
+    assert e.value.cause == "gr00t, llm, speech did not come up"
+    assert "Stopped what this run started and did not come up: llm." in e.value.consequence
+    assert "Left running (it was running before): gr00t" in e.value.consequence
+    st = stack.read_state()
+    assert "llm" not in st["groups"] and st["groups"]["vision"]["started_by_tacit"] is False
+    assert not box.procs   # the app was not started
+
+
+def test_a_container_left_by_a_failed_serve_is_stopped():
+    box = FakeBox()
+    for g in ("vision", "speech", "llm"):
+        box.running(g)
+    box.behaviour.update(gr00t="crash")
+    with pytest.raises(Failure):
+        up(box)
+    assert box.stopped() == ["changh95/GR00T-N1.7-3B-p150"] and "gr00t" not in stack.read_state()["groups"]
+
+
+def test_a_ready_group_this_run_started_is_kept_when_another_fails():
+    box = FakeBox()
+    box.behaviour.update(gr00t="fail")
+    with pytest.raises(Failure):
+        up(box)
+    st = stack.read_state()["groups"]
+    assert sorted(st) == ["llm", "speech", "vision"] and all(g["started_by_tacit"] for g in st.values())
+    assert box.stopped() == []
+
+
+def test_the_app_takes_the_next_port_when_8710_is_taken_by_another_tacit():
+    box = FakeBox()
+    for g in ("vision", "speech", "llm", "gr00t"):
+        box.running(g)
+    box.app_up(8710, home="/home/someone/tacit")
+    out = up(box)
+    assert out["url"] == "http://127.0.0.1:8711"
+
+
+def test_a_pinned_busy_port_is_refused():
+    box = FakeBox()
+    for g in ("vision", "speech", "llm", "gr00t"):
+        box.running(g)
+    box.ports.add(9000)
+    with pytest.raises(Failure) as e:
+        up(box, port=9000)
+    assert e.value.cause == "Port 9000 is in use"
+
+
+# ----------------------------------------------------------------------------------------- down
+def test_down_stops_the_app_and_what_up_started_and_leaves_reused_groups():
+    box = FakeBox()
+    box.running("vision")
+    up(box)
+    out = stack.down(box.recipe, quiet_ui(), box=box, tt_model=TT)
+    assert sorted(box.stopped()) == ["changh95/GR00T-N1.7-3B-p150", "jashansinghTT/cohost-speech-blackhole",
+                                     "jashansinghTT/gpt-oss-20b-blackhole-fast"]
+    assert out["left_running"] == ["vision"] and out["app"] == "stopped" and not box.procs
+    assert not stack.state_path().exists()
+    again = stack.down(box.recipe, quiet_ui(), box=box, tt_model=TT)
+    assert again == {"app": None, "stopped": [], "left_running": [], "gone": []}
+
+
+def test_down_keep_models_stops_only_the_app():
+    box = FakeBox()
+    up(box)
+    out = stack.down(box.recipe, quiet_ui(), box=box, tt_model=TT, keep_models=True)
+    assert box.stopped() == [] and out["app"] == "stopped" and sorted(out["left_running"]) == ["gr00t", "llm", "speech", "vision"]
+    assert all(g["started_by_tacit"] for g in stack.read_state()["groups"].values())
+
+
+def test_down_never_kills_a_pid_that_is_not_tacit():
+    box = FakeBox()
+    stack.write_state({"recipe": "default", "groups": {}, "app": {"started_by_tacit": True}})
+    config.RUN_DIR.mkdir(parents=True, exist_ok=True)
+    box.procs[555] = {"cmd": "/usr/bin/postgres -D /var/lib/pg", "url": "http://127.0.0.1:8710"}
+    (config.RUN_DIR / "app.json").write_text(json.dumps({"pid": 555, "url": "http://127.0.0.1:8710"}))
+    out = stack.down(box.recipe, quiet_ui(), box=box, tt_model=TT)
+    assert out["app"] == "left alone: pid 555 is not Tacit" and 555 in box.procs
+
+
+def test_down_leaves_an_app_that_answers_for_another_home():
+    box = FakeBox()
+    stack.write_state({"recipe": "default", "groups": {}, "app": {"started_by_tacit": True}})
+    pid = box.app_up(8710, home="/home/someone/tacit")
+    config.RUN_DIR.mkdir(parents=True, exist_ok=True)
+    (config.RUN_DIR / "app.json").write_text(json.dumps({"pid": pid, "url": "http://127.0.0.1:8710"}))
+    out = stack.down(box.recipe, quiet_ui(), box=box, tt_model=TT)
+    assert out["app"].startswith("left alone: the app at http://127.0.0.1:8710 belongs to /home/someone/tacit")
+    assert pid in box.procs
+
+
+def test_down_cli_is_idempotent_and_json_keeps_stdout_clean(monkeypatch):
+    monkeypatch.setattr(board, "Box", FakeBox)
+    res = CliRunner().invoke(app, ["down", "--json"])
+    assert res.exit_code == 0
+    assert json.loads(res.stdout) == {"ok": True, "app": None, "stopped": [], "left_running": [], "gone": []}
+    assert "Nothing to stop." in res.stderr
+
+
+def test_up_cli_refusal_is_a_card_on_stderr_and_json_on_stdout(monkeypatch):
+    box = FakeBox()
+    box.container("tt-inference-server-llama", [2])
+    monkeypatch.setattr(board, "Box", lambda: box)
+    res = CliRunner().invoke(app, ["up", "--json"], env={"COLUMNS": "200"})
+    assert res.exit_code == 1
+    assert json.loads(res.stdout)["error"]["cause"] == "Chip 2 is not free for the llm group"
+    assert "Chip 2 is not free for the llm group" in res.stderr and "tt model ps" in res.stderr
+
+
+def test_recipe_paths_resolve_to_the_packaged_default():
+    r = recipes.load()
+    assert r["path"].endswith("default.toml") and recipes.load(r["path"])["name"] == "default"
