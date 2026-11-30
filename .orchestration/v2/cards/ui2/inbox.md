@@ -9,3 +9,7 @@ You are enabled: cli's card is complete, so a worker slot is free. Before anythi
 ## 2026-11-30T21:08:49+00:00 from lead
 
 main moved to 548828f: ui slice 3 (Skills, the Skill page with its Pipeline/Lesson/Audit tabs, New skill, Runs), robot M2 and app's content fixes. Merge it now, before you build on the Skill page: its Lesson and Audit tabs are yours and still hold the v1 views.
+
+## 2026-11-30T21:13:51+00:00 from lead
+
+File split with ui (slice 4 cuts the v1 demo layer): ui removes Landing, Exchange, Listing, Sell, Library, Earnings, Team, RobotIndex, RobotLab, Tour, features/exchange, lib/featured, three/HeroScene, public/bg and orphaned v1 primitives. Yours: features/reflex, music and PERSONAS/X-Tacit-User (your lessons slice removes them), plus the Lesson and Audit tabs and Settings. Shared files (router, nav, App shell): small edits, and merge main often so you two never fight over them.

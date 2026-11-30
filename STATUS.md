@@ -2,11 +2,11 @@
 
 ## v2 (in progress)
 
-Updated: 2026-11-30 21:09 UTC by the lead (tacit-v2-lead)
+Updated: 2026-11-30 21:14 UTC by the lead (tacit-v2-lead)
 
 **State: Phase 3: `tt launch tacit` works on the real box (all hardware steps pass; cli's card is done, its PRs ready to push); skill content passes qa's three findings on the real models; robot M2 (realistic observations and variation) and the plant's main pages (ui slice 3) are merged; Lessons, Audit and Settings (ui2), robot M3 and qa's final checks are in progress; GR00T's bundle hangs on this box (yours to raise).** The plan is
 `.orchestration/v2/PLAN.md` (Tacit on tt-cli: `tt launch tacit`, `tt tacit …`, a simple Vesper UI, a
-realistic robot pipeline). Decisions with reasons: `.orchestration/v2/DECISIONS.md` (37). Interfaces:
+realistic robot pipeline). Decisions with reasons: `.orchestration/v2/DECISIONS.md` (38). Interfaces:
 `.orchestration/v2/CONTRACT.md`.
 
 ### What works end to end
@@ -137,9 +137,10 @@ realistic robot pipeline). Decisions with reasons: `.orchestration/v2/DECISIONS.
   environment failures, no AI attribution. Phase 4 (lead): pin the final Tacit release in the supplement and in A/B.
 - `app`: the export step's text (drop GR00T, name MCAP and ONNX), then one re-release from main once robot's fix
   is in (by 22:15Z). Its card is otherwise complete (slices 1-9, handoff.md).
-- `robot`: the export refusal order (above), then M3: human-demonstration export with consent, the ZeroMQ
-  environment bridge with its loopback test, Isaac scripts marked "not run: no GPU", and the GR00T baseline
-  reported as not run (DECISIONS 37).
+- `robot`: the export refusal order (above), then M3: "Watch trial N" replays the evaluated episode itself and
+  checks it against its recorded outcome (DECISIONS 38), human-demonstration export with consent, the ZeroMQ
+  environment bridge with its loopback test (started: cc1ef15), Isaac scripts marked "not run: no GPU", and the
+  GR00T baseline reported as not run (DECISIONS 37).
 - `ui`: the cut of the demo layer, the accessibility pass, tests, docs and screenshots (brief steps 13-17); a
   step's results will name the command that produced them (today the form's next command sits above an older
   run's results); MCAP and ONNX export now that robot M2 is in.
@@ -154,7 +155,7 @@ realistic robot pipeline). Decisions with reasons: `.orchestration/v2/DECISIONS.
 - Chips: all four with the lead. Vision on chip 0 (:21000-21003, status :21004), speech on chip 1
   (:21010-21012, status :21013), llm on chip 2 (:21020), all healthy in `tt model ps`; the app is stopped (cards
   run scratch apps). Chip 3 free (GR00T down, DECISIONS 37).
-- Disk: 87 GB free on `/` (floor 60 GB; the team's caches are about 10 GB of it), down from 286 GB at 16:51 (bundle pulls, the vision build;
+- Disk: 96 GB free on `/` (the two GR00T images the team pulled for the revision tries are removed) (floor 60 GB; the team's caches are about 10 GB of it), down from 286 GB at 16:51 (bundle pulls, the vision build;
   the box is shared, other users' images and build cache are not ours to prune).
 
 ### Needs you

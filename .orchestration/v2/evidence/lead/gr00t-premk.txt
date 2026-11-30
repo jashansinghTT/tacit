@@ -37,3 +37,4 @@ changh95/GR00T-N1.7-3B-p150 installed — serve it with `tt serve
 changh95/GR00T-N1.7-3B-p150`.
 pull rc=0
 $ docker rmi tt-model/gr00t-n1.7-3b-p150:bb2d79337305   (21:00:00Z; the lead's own pull for this try, no container uses it)
+$ docker rmi tt-model/gr00t-n1.7-3b-p150:4cfc5e1ffe29   (21:13:35Z; cli's pull for the v1-era try, tagged 20:07:40Z, no container uses it; DECISIONS 37 ends the tries)
