@@ -1,0 +1,25 @@
+== setup: install at 8174a34
+rc=0 tacit 2.0.0b1 (8174a34)
+== sequential 1: 8174a34 -> 3bdf2bc
+rc=0 tacit 2.0.0b1 (3bdf2bc)
+== sequential 1: 3bdf2bc -> 8174a34
+rc=0 tacit 2.0.0b1 (8174a34)
+== sequential 2: 8174a34 -> 3bdf2bc
+rc=0 tacit 2.0.0b1 (3bdf2bc)
+== sequential 2: 3bdf2bc -> 8174a34
+rc=0 tacit 2.0.0b1 (8174a34)
+== concurrent 1: two processes after the bump to 3bdf2bc
+rc=0 tacit 2.0.0b1 (3bdf2bc)
+rc=0 tacit 2.0.0b1 (3bdf2bc)
+   (back to 8174a34)
+rc=0 tacit 2.0.0b1 (8174a34)
+== concurrent 2: two processes after the bump to 3bdf2bc
+rc=0 tacit 2.0.0b1 (3bdf2bc)
+rc=0 tacit 2.0.0b1 (3bdf2bc)
+   (back to 8174a34)
+rc=0 tacit 2.0.0b1 (8174a34)
+== concurrent 3: two processes after the bump to 3bdf2bc
+rc=0 tacit 2.0.0b1 (3bdf2bc)
+rc=0 tacit 2.0.0b1 (3bdf2bc)
+   (back to 8174a34)
+rc=0 tacit 2.0.0b1 (8174a34)

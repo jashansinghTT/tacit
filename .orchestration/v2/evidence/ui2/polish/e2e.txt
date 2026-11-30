@@ -1,0 +1,125 @@
+warm-up: 12 lazy modules loaded in 0.9 s
+
+Running 119 tests using 2 workers
+
+[1/119] [smoke] › e2e/box.spec.ts:6:1 › the box shows its cards, chips, models and serve steps
+[2/119] [smoke] › e2e/a11y.spec.ts:18:5 › / has no axe violations (light)
+[3/119] [smoke] › e2e/box.spec.ts:29:1 › a model row tells how to follow its log
+[4/119] [smoke] › e2e/box.spec.ts:39:1 › a required group that is down is called out everywhere
+[5/119] [smoke] › e2e/a11y.spec.ts:18:5 › /new has no axe violations (light)
+[6/119] [smoke] › e2e/box.spec.ts:52:1 › an optional group that is off is a note, not an alarm
+[7/119] [smoke] › e2e/box.spec.ts:62:1 › an optional group that is booting reads as degraded, not as an error (DECISIONS 22)
+[8/119] [smoke] › e2e/a11y.spec.ts:18:5 › /new?source=sample has no axe violations (light)
+[9/119] [smoke] › e2e/box.spec.ts:84:3 › the box page has no axe violations (light)
+[10/119] [smoke] › e2e/box.spec.ts:84:3 › the box page has no axe violations (dark)
+[11/119] [smoke] › e2e/a11y.spec.ts:18:5 › /new?source=webcam has no axe violations (light)
+[12/119] [smoke] › e2e/lessons.spec.ts:33:3 › Lessons › a trainee picks their name once; the cards show their progress and one primary action
+[13/119] [smoke] › e2e/a11y.spec.ts:18:5 › /runs has no axe violations (light)
+[14/119] [smoke] › e2e/lessons.spec.ts:64:3 › Lessons › Progress lists everyone, one line per person and lesson, and filters to the trainee
+[15/119] [smoke] › e2e/a11y.spec.ts:18:5 › /no-such-page has no axe violations (light)
+[16/119] [smoke] › e2e/lessons.spec.ts:84:3 › Lesson player › watch: the rail, narration with captions, the step text with its why, and the way through
+[17/119] [smoke] › e2e/a11y.spec.ts:18:5 › / has no axe violations (dark)
+[18/119] [smoke] › e2e/lessons.spec.ts:123:3 › Lesson player › ask the expert: the answer streams in with its sources, and a source opens its step
+[19/119] [smoke] › e2e/a11y.spec.ts:18:5 › /new has no axe violations (dark)
+[20/119] [smoke] › e2e/a11y.spec.ts:18:5 › /new?source=sample has no axe violations (dark)
+[21/119] [smoke] › e2e/lessons.spec.ts:137:3 › Lesson player › practise: the name is asked once, then the camera scores the match with one hint at a time
+[22/119] [smoke] › e2e/a11y.spec.ts:18:5 › /new?source=webcam has no axe violations (dark)
+[23/119] [smoke] › e2e/a11y.spec.ts:18:5 › /runs has no axe violations (dark)
+[24/119] [smoke] › e2e/lessons.spec.ts:158:3 › Lesson player › quiz: a wrong answer is explained; a pass is saved under the trainee and shows in Progress
+[25/119] [smoke] › e2e/a11y.spec.ts:18:5 › /no-such-page has no axe violations (dark)
+[26/119] [smoke] › e2e/a11y.spec.ts:39:1 › keyboard only: New skill, its pipeline, run a step, copy a command, read its log
+[27/119] [smoke] › e2e/lessons.spec.ts:184:3 › Lesson player › a failed quiz says how many were right and offers another try
+[28/119] [smoke] › e2e/lessons.spec.ts:196:3 › Lesson player › narrower screens: Ask moves into a sheet below 1440px, the rail into a select below 1024px
+[29/119] [smoke] › e2e/lessons.spec.ts:217:3 › Lesson player › an unknown lesson says so and points back
+[30/119] [smoke] › e2e/pipeline.spec.ts:11:1 › every step shows the exact command the backend gives
+[31/119] [smoke] › e2e/pipeline.spec.ts:28:1 › a step waiting on an earlier one says what it needs and has no command yet
+[32/119] [smoke] › e2e/lessons.spec.ts:224:3 › Lesson player › old links land on the new pages
+[33/119] [smoke] › e2e/pipeline.spec.ts:36:1 › the results: task splits, dataset, training curves, evaluation with intervals
+[34/119] [smoke] › e2e/lessons.spec.ts:238:7 › axe (light) › lessons has no violations
+[35/119] [smoke] › e2e/lessons.spec.ts:238:7 › axe (light) › progress has no violations
+[36/119] [smoke] › e2e/pipeline.spec.ts:76:1 › editing a param previews the backend command; Run starts the job with that command
+[37/119] [smoke] › e2e/lessons.spec.ts:238:7 › axe (light) › player has no violations
+[38/119] [smoke] › e2e/lessons.spec.ts:247:5 › axe (light) › player: practise, quiz with results and a tutor answer have no violations
+[39/119] [smoke] › e2e/lessons.spec.ts:238:7 › axe (dark) › lessons has no violations
+[40/119] [smoke] › e2e/lessons.spec.ts:238:7 › axe (dark) › progress has no violations
+[41/119] [smoke] › e2e/lessons.spec.ts:238:7 › axe (dark) › player has no violations
+[42/119] [smoke] › e2e/pipeline.spec.ts:96:1 › Cancel stops a running step
+[43/119] [smoke] › e2e/lessons.spec.ts:247:5 › axe (dark) › player: practise, quiz with results and a tutor answer have no violations
+[44/119] [smoke] › e2e/pipeline.spec.ts:104:1 › a step that fails shows a failure card with what to try
+[45/119] [smoke] › e2e/primitives.spec.ts:12:1 › each step state shows its status, action and body
+[46/119] [smoke] › e2e/pipeline.spec.ts:124:1 › Run remaining steps is one job with its own command, and each step shows its part
+[47/119] [smoke] › e2e/primitives.spec.ts:39:1 › a running step shows its checklist, a real counter and the live tail
+[48/119] [smoke] › e2e/primitives.spec.ts:49:1 › the failure card diagnoses, and the log opens at the first error
+[49/119] [smoke] › e2e/primitives.spec.ts:64:1 › editing a param previews the command; Run queues and locks the params
+[50/119] [smoke] › e2e/primitives.spec.ts:86:1 › the step title toggles the body
+[51/119] [smoke] › e2e/primitives.spec.ts:96:1 › copy uses the Clipboard API where it can
+[52/119] [smoke] › e2e/primitives.spec.ts:106:1 › copy falls back on plain HTTP, where there is no Clipboard API
+[53/119] [smoke] › e2e/primitives.spec.ts:126:1 › when nothing can copy, the command is selected and a toast says so
+[54/119] [smoke] › e2e/primitives.spec.ts:139:1 › the full log follows new lines, stops when scrolled up, and jumps back
+[55/119] [smoke] › e2e/primitives.spec.ts:166:3 › the gallery has no axe violations (light)
+[56/119] [smoke] › e2e/primitives.spec.ts:166:3 › the gallery has no axe violations (dark)
+[57/119] [smoke] › e2e/primitives.spec.ts:194:1 › a command is always whole on screen, also on a phone (Done means 5)
+[58/119] [smoke] › e2e/robot.spec.ts:26:1 › old Robot Lab links open the pipeline step that has their part
+[59/119] [smoke] › e2e/robot.spec.ts:45:1 › the task step shows the robot program and the scene it becomes
+[60/119] [smoke] › e2e/robot.spec.ts:79:1 › the task step previews the program in simulation, replay then the scripted expert
+[61/119] [smoke] › e2e/pipeline.spec.ts:154:1 › the export result reads the LeRobot validator report
+[62/119] [smoke] › e2e/robot.spec.ts:120:1 › watch an evaluated episode: it replays as it was counted, and says it matches
+[63/119] [smoke] › e2e/pipeline.spec.ts:168:1 › robot steps wait for the processed skill (DECISIONS 34)
+[64/119] [smoke] › e2e/pipeline.spec.ts:177:1 › old tab links land on the new tabs; consent is edited from the menu
+[65/119] [smoke] › e2e/pipeline.spec.ts:194:3 › the pipeline has no axe violations (light)
+[66/119] [smoke] › e2e/robot.spec.ts:147:3 › the simulation preview has no axe violations (light)
+[67/119] [smoke] › e2e/pipeline.spec.ts:194:3 › the pipeline has no axe violations (dark)
+[68/119] [smoke] › e2e/pipeline.spec.ts:221:1 › exports: ROS 2 MCAP from the dataset, ONNX from the newest trained run
+[69/119] [smoke] › e2e/robot.spec.ts:147:3 › the simulation preview has no axe violations (dark)
+[70/119] [smoke] › e2e/runs.spec.ts:6:1 › runs list every job, newest first, with its exact command
+[71/119] [smoke] › e2e/runs.spec.ts:17:1 › a running job's time ticks
+[72/119] [smoke] › e2e/runs.spec.ts:28:1 › filters by step and by status
+[73/119] [smoke] › e2e/runs.spec.ts:42:1 › a run opens its log in a modal, by link too, and opening a failure clears the red dot
+[74/119] [smoke] › e2e/runs.spec.ts:72:1 › a box with no runs gets the empty state with an action and the command
+[75/119] [smoke] › e2e/runs.spec.ts:82:3 › runs and the log modal have no axe violations (light)
+[76/119] [smoke] › e2e/pipeline.spec.ts:244:1 › a Run the box refuses says why and what to do instead
+[77/119] [smoke] › e2e/runs.spec.ts:82:3 › runs and the log modal have no axe violations (dark)
+[78/119] [smoke] › e2e/pipeline.spec.ts:260:1 › a step's results name the command that produced them
+[79/119] [smoke] › e2e/settings.spec.ts:22:1 › General: the lesson language is remembered and lessons open in it
+[80/119] [smoke] › e2e/pipeline.spec.ts:270:1 › deploy serves the policy, says how it matches training, and stops
+[81/119] [smoke] › e2e/settings.spec.ts:38:1 › Box: where the app answers, each group on its chip and ports, and the backend command
+[82/119] [smoke] › e2e/settings.spec.ts:50:1 › Data: the data directory, where exports go, and the consent text New skill asks for
+[83/119] [smoke] › e2e/settings.spec.ts:61:1 › About credits the sample footage, links the third-party notices, and the version keeps its case
+[84/119] [smoke] › e2e/settings.spec.ts:80:1 › the dialog keeps one height across its tabs
+[85/119] [smoke] › e2e/settings.spec.ts:92:1 › About opens from the footer; the tab is kept while the dialog is open
+[86/119] [smoke] › e2e/settings.spec.ts:103:3 › every tab has no axe violations (light)
+[87/119] [smoke] › e2e/settings.spec.ts:103:3 › every tab has no axe violations (dark)
+[88/119] [smoke] › e2e/skill-tabs.spec.ts:21:3 › Skill → Lesson › what trainees get, with an inline answer that replaces an inferred why
+[89/119] [smoke] › e2e/skill-tabs.spec.ts:70:3 › Skill → Lesson › old tab links land on the part they named
+[90/119] [smoke] › e2e/skill-tabs.spec.ts:82:3 › Skill → Audit › a worker's run audited as a job: the backend's command, the stages, the report and the past audits
+[91/119] [smoke] › e2e/skills.spec.ts:3:1 › the skills table searches, filters and opens a skill
+[92/119] [smoke] › e2e/skills.spec.ts:26:1 › a skill can be renamed and deleted from its menu
+[93/119] [smoke] › e2e/skills.spec.ts:41:1 › the Lesson tab shows what trainees get: video, steps with their whys, work instruction and quiz
+[94/119] [smoke] › e2e/skills.spec.ts:53:1 › an expert can answer a drafted why by typing
+[95/119] [smoke] › e2e/skill-tabs.spec.ts:114:3 › Skill → Audit › a step row plays that step in both videos
+[96/119] [smoke] › e2e/skills.spec.ts:73:1 › a supervisor audits a worker run against the skill
+[97/119] [smoke] › e2e/skill-tabs.spec.ts:123:3 › Lesson and Audit tabs have no axe violations (light)
+[98/119] [smoke] › e2e/skill-tabs.spec.ts:123:3 › Lesson and Audit tabs have no axe violations (dark)
+[99/119] [smoke] › e2e/smoke.spec.ts:5:1 › the sidebar reaches every page and marks the current one
+[100/119] [smoke] › e2e/studio.spec.ts:6:1 › live capture with the fake camera reaches the coach and processing
+[101/119] [smoke] › e2e/smoke.spec.ts:26:1 › the skip link is the first stop and lands on the page
+[102/119] [smoke] › e2e/smoke.spec.ts:35:1 › recent skills sit in the sidebar and open the skill
+[103/119] [smoke] › e2e/smoke.spec.ts:45:1 › the box menu counts the models and lists each group with its chip
+[104/119] [smoke] › e2e/smoke.spec.ts:56:1 › the footer shows the hardware and the box figures
+[105/119] [smoke] › e2e/smoke.spec.ts:70:1 › the theme switcher sets and remembers the theme
+[106/119] [smoke] › e2e/smoke.spec.ts:82:1 › the sidebar collapses to a rail and stays collapsed
+[107/119] [smoke] › e2e/smoke.spec.ts:97:1 › below 1024px the sidebar is a drawer
+[108/119] [smoke] › e2e/smoke.spec.ts:113:1 › old links redirect to their new homes
+[109/119] [smoke] › e2e/studio.spec.ts:41:1 › the source picker offers upload, webcam and sample
+[110/119] [smoke] › e2e/smoke.spec.ts:135:1 › unknown routes show the not-found page inside the shell
+[111/119] [smoke] › e2e/studio.spec.ts:57:1 › Start with a sample records the expert and consent and opens the pipeline
+[112/119] [smoke] › e2e/smoke.spec.ts:143:1 › on a phone the header keeps its title; the theme switcher moves into the drawer
+[113/119] [smoke] › e2e/smoke.spec.ts:159:1 › the footer names the v2 app (CONTRACT 1)
+[114/119] [smoke] › e2e/smoke.spec.ts:166:1 › three.js loads only when a 3D view opens
+[115/119] [smoke] › e2e/studio.spec.ts:73:1 › a box without samples says how to fetch them
+[116/119] [smoke] › e2e/studio.spec.ts:89:1 › processing follows a job the box re-ran after a restart
+[117/119] [smoke] › e2e/studio.spec.ts:103:1 › hands-free answers a question before its voice arrives
+[118/119] [smoke] › e2e/studio.spec.ts:115:1 › sample clips carry their footage credit
+[119/119] [smoke] › e2e/studio.spec.ts:130:1 › a sample-based skill credits its footage where the video plays
+  119 passed (3.5m)
+exit 0

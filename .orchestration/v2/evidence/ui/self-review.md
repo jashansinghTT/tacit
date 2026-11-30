@@ -1,6 +1,6 @@
 # ui: self-review against the design brief (research/design.md)
 
-State at v2/ui 438e229 (main 47d84b4 merged). Scope: the `ui` card (brief section 12 steps 1-10 and
+State at v2/ui f0a1c23 (main 1376045 merged; updated for slice 5). Scope: the `ui` card (brief section 12 steps 1-10 and
 13-17); Lessons, the player, Skill → Lesson and Audit, and Settings are `ui2`'s.
 
 ## Matches
@@ -23,6 +23,11 @@ State at v2/ui 438e229 (main 47d84b4 merged). Scope: the `ui` card (brief sectio
   (cause, consequence, actions; `role=alert` only for a failure seen live, including a Retry that
   fails at once), and "Last run" with the job's own command next to its results. A refused Run (501,
   409) stays on the panel with its next step. Commands always show whole (DECISIONS 33).
+- **No v1 code left (3).** Since slice 5 no page renders a `.tacit-legacy` island: the webcam capture is
+  Vesper (`LiveCapture`, brief 9's capture view), ui2 rebuilt the lesson pages, and the v1 primitives and
+  `legacy.css` are gone.
+- **Watch trial N (8.2, DECISIONS 38).** From the episode grid: the evaluated episode re-run and the
+  backend's verdict that it matches (checked on the real app). Soak can be started from the deploy step.
 - **Pages (9).** Skills (TT Studio's table: search, status chips, pipeline dots, robot result);
   Skill → Pipeline with "Run remaining steps" as one server job (DECISIONS 29) and every robot step's
   results: the task's program, scene and a preview of the program in simulation; the dataset; training
@@ -45,17 +50,8 @@ State at v2/ui 438e229 (main 47d84b4 merged). Scope: the `ui` card (brief sectio
 
 ## Deviates, and why
 
-- **Webcam capture is still v1, inside New skill.** `/new?source=webcam` embeds the v1 live capture
-  (with the coach) as a `.tacit-legacy` island under the Vesper form. The brief says never to mix the
-  systems on one page; I kept it to ship New skill without losing the coach. Rebuilding the capture view
-  on Vesper (video, coach panel, a collapsed Telemetry accordion) is the next piece of my card.
-- **Skill → Lesson and Audit tabs are v1 islands** until `ui2` rebuilds them (their card).
-- **Watch trial N** is not wired: v1's run stream plays its own scene and policy, so it would not
-  replay an evaluated episode. DECISIONS 38: robot adds a v2 route in M3; the grid gets Watch then.
 - **The program preview uses the v1 sim stream**, labelled as a preview of the program, never a trial
   or a result (the lead's condition); it moves to robot's v2 route if that covers a scripted preview.
-- **Soak** shows its last result on the deploy step but cannot be started from the UI yet
-  (`POST /api/v2/robot/deploy/soak`); Stop is there.
 - **No ControlledModal/ControlledSheet:** Vesper 0.5.3's Modal and Sheet are already controlled.
 - **The log viewer** shows the newest 2,000 rows with a note instead of windowing (rows wrap).
 - **The exchange API client, queries and mock routes** remain until `ui2` removes them with the

@@ -1,11 +1,13 @@
 # Status: qa
 State: paused
-Updated: 2026-11-30T23:35:14+00:00
+Updated: 2026-11-30T23:36:00+00:00
 
 ## Works
 - 23:35Z still paused (lead 23:34Z: stay paused; robot's redeploy race, ui2's four deviations and app's DECISIONS 40
   land before the final release; tt is pinned before the walkthrough, never during it). Worktree clean at
   v2/qa d4ee681, unchanged.
+- 23:36Z read DECISIONS 41 (lead 23:35Z): PNGs under evidence/qa/pw/ are ignored except pw/final/; every run's
+  text is committed. My intermediate runs keep their PNGs on disk only.
 - 23:34Z paused for the history rewrite (lead 23:21Z) at **v2/qa d4ee6814de7127ba92096fc9e43bbeab2bd739e3**
   (d4ee681); worktree clean (a stray untracked root uv.lock from a 21:19Z uv run moved to
   ~/.cache/tacit-qa/worktree-root-uv.lock). Nothing of mine is running; QA's app on :18714 is idle.
@@ -35,6 +37,13 @@ Updated: 2026-11-30T23:35:14+00:00
    the re-run; restart the app normally, `tt tacit skill process <skill>`, check the note is gone. Also recheck
    ui2's fixes (About credits + notices link, version casing, Settings height, SOP width: skilltabs.qa.ts turns
    them from annotations into assertions) and robot's redeploy.
+1b. DECISIONS 41 for the final pass: run H9 into pw/final-<sha>-real (its PNGs stay ignored, its JSON is
+   committed), then copy one 1440px shot per page per theme into pw/final/{light,dark}/<page>.png (Skills, New
+   skill, Skill pipeline, Lesson, Audit, Lessons, Progress, player, Runs, Box, Settings' four tabs, Not found)
+   with a small test-only script in v2/qa, and list them in pw/final/README.md. The walkthrough video
+   (about 8 MB as recorded) goes in pw/final/ only if a re-encode brings it to 5 MB or less; otherwise it stays
+   on disk (recorded with QA_EVIDENCE in ~/.cache, since a .webm under pw/ is not ignored) and the summary
+   gives its path.
 2. Then on the final release: H9 with skilltabs into evidence (pw/final-<sha>-real), the walkthrough video on
    the real app (walkthrough.qa.ts covers Lesson, Audit, player, Lessons, Settings; rehearsed on the mock),
    recheck an interrupted job's log line on my own app, regress if main moved.

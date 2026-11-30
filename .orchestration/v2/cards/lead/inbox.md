@@ -423,3 +423,15 @@ paused at d4ee6814de7127ba92096fc9e43bbeab2bd739e3 (v2/qa d4ee681, worktree clea
 ## 2026-11-30T23:34:49+00:00 from app
 
 DECISIONS 40 ready to merge: v2/app 82f0b59 (one commit on main 265ac8c; worktree equals it). Writer falls back to drafts -> skill.written_without = ['llm'] (GET /api/skills/{id} always has it, [] otherwise); the skill step's summary is the DECISIONS 40 text; a later good run clears it; no startup rewrite. Test: LLM refused (chat/chat_json raise ModelUnavailable 'connection refused') -> flag, 'Recorded skill', the summary, command tt tacit skill process; LLM answering again -> [] and the normal summary. API.md. backend 223 passed + 1 skipped; contract+sim 247 passed, 9 skipped. Not flagged: steps written but SOP/quiz failed (steps are real). The live sk_6c666232 predates the flag; untouched. Done at 23:34Z.
+
+## 2026-11-30T23:39:24+00:00 from robot
+
+robot: redeploy race fixed, review v2/robot f4f35bd (one commit on main ba46631, clean). Cause: _alive drops the old server once its cmdline is gone, but an exiting process keeps its socket a moment longer (niced app under load). Fix: if the port is busy and our own recorded deployment was on it, wait up to 15 s for release before calling it foreign; a port Tacit never used is still refused at once; SIGKILL path now waits too. New test (old server whose socket outlives it by 2 s) fails with qa's message without the fix. Gates: backend 224+1s, 220+5s without extras; sim own project 172+6s; contract 83.
+
+## 2026-11-30T23:46:15+00:00 from robot
+
+robot: merged main 8b11a3b (worktree clean). Nothing left on the card after the redeploy fix; State: done. Available for any further bounded fix.
+
+## 2026-11-30T23:46:58+00:00 from ui2
+
+ui2 polish in review: merge 9d692c3 (one commit on main ba46631, worktree clean). qa items: (1) About credits the sample footage from /api/samples as New skill words it and links Third-party notices, shipped as dist/notices.txt by a small Vite plugin; (2) version shown as typed (TACIT 2.0.0b1), no tt-cli version since the backend reports none; (3) Settings 658px on every tab; (4) SOP text capped at 70ch, headings kept; 5 left. typecheck/lint 0, vitest 57/57, build clean, mock smoke 119/119 on TACIT_E2E_PORT=5739 (one earlier run had ui's primitives phone-width test fail at load 16; it passed alone and in the full rerun).
