@@ -120,9 +120,14 @@ test('Run remaining steps is one job with its own command, and each step shows i
   await page.goto('/skills/sk_sort')
   // DECISIONS 29: the skill step carries run_all; the panel shows its command
   await expect(command(page, 'run')).toHaveText(/^tt tacit run sk_sort --preset realistic( --from \w+)?$/)
+  const shown = (await command(page, 'run').textContent()) ?? ''
   await page.getByTestId('step-run-run').click()
   const run = panel(page, 'run')
   await expect(run).toHaveAttribute('data-status', /queued|running/)
+  // the job runs the command that was shown
+  await run.getByTestId('log-full').click()
+  await expect(page.getByTestId('job-log-modal').filter({ visible: true })).toContainText(shown)
+  await page.keyboard.press('Escape')
   // as the app's run job: skill to evaluation, the processed skill skipped
   const checklist = run.getByTestId('checklist')
   await expect(checklist).toContainText('Evaluate')
