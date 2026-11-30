@@ -80,6 +80,21 @@ def test_tt_model_ps_has_no_endless_starting(cli, rec):
     time.sleep(float(os.environ.get("QA_PS_GAP_S", "15")))
     _, text2 = _model_ps(cli)
     rec.save("model_ps_2.txt", text2)
+    if rows is not None:
+        # Diagnose each "starting" row: does the model answer (tt misreads it) or not (the model is not up)?
+        verdicts = []
+        for r in rows:
+            if str(r.get("health")).lower() != "starting":
+                continue
+            port = r.get("port")
+            try:
+                code = httpx.get(f"http://127.0.0.1:{port}/", timeout=3).status_code
+                verdicts.append(f"{r['name']} reads 'starting' but port {port} answers (HTTP {code}): tt misjudges it")
+            except httpx.HTTPError as e:
+                verdicts.append(f"{r['name']} reads 'starting' and port {port} does not answer ({type(e).__name__}): "
+                                f"the model is not up (uptime {r.get('uptime_s')} s)")
+        rec.save("starting.json", verdicts)
+        assert not verdicts, "every group healthy in tt model ps:\n" + "\n".join(verdicts)
     for t in (text, text2):
         table = "\n".join(ln for ln in t.splitlines() if ln.lstrip().startswith(("│", "{", '"')))  # not the legend
         assert not re.search(r"\bstarting\b", table, re.I), f"a group reads 'starting' while serving:\n{t}"
@@ -126,6 +141,8 @@ def test_app_box_agrees(api, rec):
     box = api.get("/api/box").json()
     rec.save("box.json", box)
     t = box.get("totals") or {}
-    assert (t.get("healthy"), t.get("models")) == (9, 9), f"/api/box totals: {t}"
+    down = [f"{m['name']} (chip {c['id']}, port {m.get('port')})" for c in box.get("chips") or [] for m in c.get("models") or []
+            if not m.get("healthy")]
+    assert (t.get("healthy"), t.get("models")) == (9, 9), f"/api/box {t.get('healthy')}/{t.get('models')} healthy; down: {down}"
     bad = [(c.get("id"), c.get("group"), c.get("status")) for c in box.get("chips") or [] if c.get("status") != "ok"]
     assert not bad, f"chips not ok in /api/box: {bad}"
