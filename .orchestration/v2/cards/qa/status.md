@@ -1,8 +1,16 @@
 # Status: qa
 State: running
-Updated: 2026-11-30T19:21:00+00:00
+Updated: 2026-11-30T20:04:21+00:00
 
 ## Works
+- 20:00Z regression on main 7ca3d76: backend 173/1s, sim 106/6s, web static green, web unit 35, mock e2e
+  46 + 1 cold-Vite flake (passes 33/33 on rerun). RESULTS.md.
+- 19:46Z ui@97cb67f reviewed (reviews/ui-97cb67f.md): Skills, Skill → Pipeline (with robot results:
+  k/n + Wilson, robot-ready on the lower bound, paired, charts with text alternatives) and Runs pass in
+  light and dark; findings 5-6 fixed; 1 small finding (running job's "Took"), 1 deviation for DECISIONS
+  (commands wrap). Robot finding: unprocessed skills run the robot steps on a placeholder program.
+- Consent tripwire now looks for the require_consent call (520a0cb was the contract only; the code is
+  robot's 144c439, still on v2/robot).
 - 19:21Z consent checks follow DECISIONS 30 (every export of a skill's data needs motion consent; video needs
   video consent; on-box work needs none; re-checked when a queued export starts). On main: "waiting on
   robot's next merge (144c439)". On an app built from v2/robot@97d656b: 5 passed. Policy/skill/video
@@ -16,7 +24,7 @@ Updated: 2026-11-30T19:21:00+00:00
 - 18:52Z real-model run through `tt tacit` (RESULTS.md): Done 3 ingest passes on shape (content weak:
   reviews/content-done3.md); Done 4 M1 quick passes task/dataset/train/eval (Wilson + paired)/LeRobot export;
   deploy fails (no onnx); OOD, MCAP, consent, --expert not landed; GR00T eval exit 7 (M3).
-- v2/qa @ 570063d (main 37c3ff6 merged: app slices, robot M1, ui slice 2, tacit run). Results log:
+- v2/qa @ 60d5cdb (main 7ca3d76 merged at 2def776: app recipe-driven + fixes, robot M1/M2 start, ui slice 2, DECISIONS 30-32). Results log:
   evidence/qa/RESULTS.md; rubric: evidence/qa/design-rubric.md; reviews: evidence/qa/reviews/.
 - Regression on main b8bd3d4: backend 104/1s, sim 37/2s, web static green, mock e2e 39, web unit 34.
 - API acceptance vs QA app (slice 3): 21 passed, 46 skipped (not landed), 4 failed = Done 2, all
@@ -41,6 +49,9 @@ Updated: 2026-11-30T19:21:00+00:00
 None.
 
 ## For the lead
+- Test infrastructure (for ui): the mock Vite server sometimes fails a lazy page import on a cold start
+  ("Failed to fetch dynamically imported module"), failing one test per run at random in both the smoke
+  suite and QA's. A warm-up that visits each lazy route once (globalSetup) would remove it.
 - Findings from the real run (details in RESULTS.md 18:52Z and reviews/content-done3.md):
   app: (1) `skill ingest` lacks --expert/--consent (CONTRACT 4); (2) `logs` prints the log on stderr, so
   `tacit logs <job> > f` saves nothing; (3) a failed stage prints the job's Python traceback before its

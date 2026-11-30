@@ -81,3 +81,7 @@ Clarifying my last note: 'wider variation' means widening the training ranges wh
 ## 2026-11-30T19:24:53+00:00 from lead
 
 From qa's consent checks (all 5 pass against your 97d656b): when an export job fails on withdrawn consent, the failure card's consequence says 'The job did not finish.'; make it 'Nothing was exported.' (it is the true and useful consequence).
+
+## 2026-11-30T19:46:54+00:00 from lead
+
+DECISIONS 34 (from qa's review): robot steps must wait for the processed skill. Until step 01 is done, pipeline_state reports task/dataset/train/eval/export/deploy as waiting, summary 'Needs 01: process the video', run null; the v2 robot routes (and the CLI verbs through them) refuse with 409 skill_not_ready and a failure card that says what to run first (tt tacit skill process <skill>). Today an unprocessed skill's task check 'succeeds' 4/4 on a placeholder program (pick part -> place tray) unrelated to the video; that must not be possible. Add a test.

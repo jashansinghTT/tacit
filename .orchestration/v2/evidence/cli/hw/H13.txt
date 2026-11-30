@@ -1,0 +1,20 @@
+$ tt model stop jashansinghTT/cohost-speech-blackhole   (19:38:41Z, H13)
+✓ stopping tt-model-cohost-speech-blackhole-p150  clean shutdown  29.8s
+StartedAt before:
+  tt-model-cohost-vision-p150 2026-11-30T19:27:25.112021588Z
+  tt-model-gpt-oss-20b-blackhole-fast-p150 2026-11-30T19:27:25.023510983Z
+  tt-model-gr00t-n1.7-3b-p150-default 2026-11-30T19:27:25.001831259Z
+$ tt launch tacit -y
+ ✓ recipe default · 4 groups  vision ready, speech absent, llm ready, gr00t booting
+ ✓ tt-model with the co-host runtime  ~/.local/share/tacit-v2/tt-model-4986b0f/bin/tt-model
+ ✓ serve speech  detached; waiting for readiness
+ ✓ speech  chip 1  ready  2m 58s
+ ○ gr00t   chip 3  booting (optional; the app does not wait for it)
+ ✓ app  http://127.0.0.1:8710  3.1s
+Tacit is running: http://127.0.0.1:8710
+exit=0 after 184s
+StartedAt after:
+  tt-model-cohost-speech-blackhole-p150 2026-11-30T19:39:13.849009621Z
+  tt-model-cohost-vision-p150 2026-11-30T19:27:25.112021588Z
+  tt-model-gpt-oss-20b-blackhole-fast-p150 2026-11-30T19:27:25.023510983Z
+  tt-model-gr00t-n1.7-3b-p150-default 2026-11-30T19:27:25.001831259Z

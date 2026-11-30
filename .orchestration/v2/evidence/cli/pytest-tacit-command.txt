@@ -1,5 +1,0 @@
-FAILED tests/cli/test_serve_cmd.py::test_a_foreground_workflow_skips_start_instead_of_holding_it_open
-FAILED tests/cli/test_serve_cmd.py::test_launch_releases_the_ui_before_the_child_takes_the_terminal
-2 failed, 2031 passed, 11 skipped, 1 deselected in 164.66s (0:02:44)
-head 1803759
-2044/2045 tests collected (1 deselected) in 0.27s

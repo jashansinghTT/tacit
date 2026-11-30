@@ -21,16 +21,24 @@ def _leaves(cmd, path=()):
 LEAVES = dict(_leaves(typer.main.get_command(app)))
 
 
+# Flags of robot M2's verbs, rendered already; strict, so the test fails the moment they exist and this goes.
+PENDING = {("train", "dagger"), ("train", "dagger_episodes"), ("train", "dagger_steps")}
+
+
 @pytest.mark.parametrize("verb", sorted(commands.GRAMMAR))
-def test_every_grammar_verb_and_flag_exists_in_the_cli(verb):
+def test_every_grammar_verb_exists_with_its_positionals(verb):
     assert verb in LEAVES, f"tacit {verb} does not exist"
-    params = LEAVES[verb]
-    flags = {o for p in params for o in getattr(p, "opts", []) if o.startswith("--")}
-    positionals = [p for p in params if getattr(p, "param_type_name", "") == "argument"]
-    g = commands.GRAMMAR[verb]
-    assert len(positionals) >= len(g["args"]), f"tacit {verb} takes {len(positionals)} positionals, the grammar {len(g['args'])}"
-    for flag in g["flags"].values():
-        assert "--" + flag.replace("_", "-") in flags, f"tacit {verb} has no --{flag.replace('_', '-')}"
+    positionals = [p for p in LEAVES[verb] if getattr(p, "param_type_name", "") == "argument"]
+    n = len(commands.GRAMMAR[verb]["args"])
+    assert len(positionals) >= n, f"tacit {verb} takes {len(positionals)} positionals, the grammar {n}"
+
+
+@pytest.mark.parametrize("verb,flag", sorted((v, f) for v, g in commands.GRAMMAR.items() for f in g["flags"].values()))
+def test_every_grammar_flag_exists_in_the_cli(verb, flag, request):
+    if (verb, flag) in PENDING:
+        request.applymarker(pytest.mark.xfail(reason="robot M2's verbs are not on main yet", strict=True))
+    flags = {o for p in LEAVES.get(verb, []) for o in getattr(p, "opts", []) if o.startswith("--")}
+    assert "--" + flag.replace("_", "-") in flags, f"tacit {verb} has no --{flag.replace('_', '-')}"
 
 
 def test_the_grammar_renders_only_verbs_a_step_runs():

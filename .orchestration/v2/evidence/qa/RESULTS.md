@@ -141,3 +141,33 @@ Not yet exercisable (recorded as notes, not gated because the export itself does
 (ONNX only, and `onnx` is not installed: 501), skill export (M3: 501), dataset with video (no cameras yet: 501).
 Small: the consent-failed job's consequence reads "The job did not finish."; "Nothing was exported." would say
 what stands. Evidence: `consent/`.
+
+## Regression 20261130T194617Z · v2/qa@60d5cdb
+
+| Suite | Result | Counts | Time | Log |
+|---|---|---|---|---|
+| backend | pass | 173 passed,1 skipped | 187 s | `regress/20261130T194617Z/backend.log` |
+| sim | pass | 106 passed,6 skipped | 125 s | `regress/20261130T194617Z/sim.log` |
+| e2e-v2-self | pass | 11 passed | 0 s | `regress/20261130T194617Z/e2e-v2-self.log` |
+| web-typecheck | pass | exit 0 | 16 s | `regress/20261130T194617Z/web-typecheck.log` |
+| web-lint | pass | exit 0 | 8 s | `regress/20261130T194617Z/web-lint.log` |
+| web-unit | pass | 5 passed,35 passed | 2 s | `regress/20261130T194617Z/web-unit.log` |
+| web-build | pass | exit 0 | 14 s | `regress/20261130T194617Z/web-build.log` |
+| web-mock-e2e | **FAIL** | 1 failed,46 passed | 339 s | `regress/20261130T194617Z/web-mock-e2e.log` |
+| web-v2-qa-mock | **FAIL** | 30 failed,12 skipped 62 passed | 295 s | `regress/20261130T194617Z/web-v2-qa-mock.log` |
+
+## 2026-11-30T20:00Z · regression on main 7ca3d76 · v2/qa@60d5cdb · and ui@97cb67f review
+
+`regress/20261130T194617Z/`:
+
+| Suite | Result |
+|---|---|
+| backend | **173 passed**, 1 skipped |
+| sim | **106 passed**, 6 skipped |
+| QA self-tests | 11 passed |
+| web typecheck / lint / build | pass |
+| web unit (vitest) | **35 passed** (5 files) |
+| web mock e2e | 46 passed, 1 failed: `primitives.spec.ts` hit "Failed to fetch dynamically imported module …/Primitives.tsx" on a cold Vite dev server; 33/33 on a rerun (×3). A mock-server flake, not the product; QA's suite hits the same one occasionally |
+| QA v2 UI checks on main's mock | 62 passed, 30 failed, 12 skipped: the failures are pages not on main yet (Skills, Skill → Pipeline, Runs are on v2/ui) and ui2's |
+
+ui@97cb67f review: `reviews/ui-97cb67f.md` (rebuilt pages pass light and dark; 1 small finding).

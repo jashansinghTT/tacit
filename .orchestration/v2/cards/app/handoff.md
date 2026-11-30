@@ -1,47 +1,43 @@
-# Handoff: app, qa fixes, docs, a recipe-driven backend (ready for DECISIONS 27)
+# Handoff: app, qa's content fixes, one run job (DECISIONS 29), the ingest preview (DECISIONS 32)
 
-Branch `v2/app` at `9cec6e7`, 11 commits on main `37c3ff6`:
+Branch `v2/app` at `f93d5bc`, 5 commits on main `b39e93c`:
 
 ```
-9cec6e7 Read the vision group's chip from the recipe in the vision build test
-48c2cd9 Read GR00T's and vision's chips from the recipe in the box tests
-fc3cb3e Name each model's chip from the recipe in stages and step texts
-0faf3f6 Let the recipe test hold for any layout of the default recipe
-4865ba1 Take model URLs, chips and ports from the active recipe
-f3d5b34 Document the tacit command line and the failure card's cited log line
-f8bb072 Rewrite the quick start for tt launch tacit and the tacit command
-f7a0729 Add ONNX and MCAP to the robot extra
-3cc48d1 Print tacit logs on stdout so it can be redirected
-f8255f5 Cite the job's own log line as a failure's evidence; keep tracebacks aside
-24c5c22 Render deploy --port in step previews
+f93d5bc Document the run job, run_all, the ingest preview and skill content
+24faa89 Preview New skill as the ingest of a recorded file (DECISIONS 32)
+d65eb9f Run a skill's remaining steps as one job (DECISIONS 29)
+cc89ab0 Steer the writer by the title, merge repeats and name objects
+59476dd Render train's DAgger flags in step previews
 ```
-
-Plus, **not on v2/app**: `v2/app-layout27` at `593434d` = v2/app + one commit "Put GR00T on chip 0 and vision on
-chip 3 in the default recipe" (default.toml, regenerated tests/contract/*.json, contract test expectations, overview
-box layout). Merge it after v2/app if the placement test passes (or tell me and I merge it, test, and release).
 
 ## What it gives
-- **DECISIONS 28:** deploy --port in commands.GRAMMAR (the other robot flags landed in 87ad4ed).
-- **qa's findings:** a failure card's evidence cites the job's own log line (`log line 14: ModelUnavailable: …`,
-  `log_line`), the traceback goes to `data/jobs/<id>.traceback.txt` (`traceback_path`) and the app's log, not the job
-  log (so the CLI no longer prints it before the card); multi-line text becomes several log lines; `tacit logs` writes
-  the log to stdout (`> file` works, --follow too); the root `robot` extra gains onnx, onnxruntime, mcap,
-  mcap-ros2-support (deploy and MCAP export from an installed Tacit; sim in the root env 118 passed, was 106).
-- **Recipe-driven backend:** model URLs, chips, ports, the LLM model id, co-host status ports and the app bind come
-  from the active recipe (run/state.json, else default; cached, ~30 us), not deploy/stack.yaml; stage labels
-  (`HaMeR@0`…), the skill step's text and runs_on, and the music intro's chip come from it too. So a layout change is
-  a recipe change only; tests read chips from the recipe.
-- **Docs:** README and OVERVIEW quick start (tt launch tacit / tt tacit …, and tacit setup / vision build / up /
-  status / down from a checkout, TACIT_HOME, optional GR00T, the dev loop); docs/API.md gains the CONTRACT 4 section
-  (verbs, app lookup, stdout/stderr, exit codes) and the card's log_line/traceback_path.
-- **Release** on 37c3ff6 sent earlier: v2.0.0b1 = bde41724264e4cb08714a13b7c14a7419c35d730.
+- **qa's Done-3 content fixes (cc89ab0):** the user's title is the writer's task goal (placeholders and file names
+  ignored); a run of repetitions is written as one step that says how many and what changes; every step has its own
+  why (a one-call rewrite of shared whys, kept only if distinct, then `merge_repeats` merges consecutive repetitions
+  that still share one: "Insert flower (5×)"); objects are named from the goal and the scene for steps, SOP and
+  robot program, with `skill.object_names` {detector label: name}; a check/inspect goal gets `skill.checks` (what to
+  look for, what passes), used by the SOP's "Check your work". merge_groups no longer splits a written step that
+  covers several actions (practice and audit work on time spans).
+- **DECISIONS 29 (d65eb9f):** `POST /api/skills/{id}/run {preset, from}` → `{job_id, command}`: one `run` job
+  (`cli` = `tt tacit run <skill> --preset P [--from S]`) whose stages are skill, task, dataset, train, eval; each
+  step is its own child job started in process through the step's own route; stages carry the child's `job_id` and
+  `cli`; the run's log carries the children's lines. Failure card names the step and resumes with `--from`; cancel
+  propagates to the running child; 409 busy / not_ready. `tacit run` is now a client (upload a video, start, follow;
+  gains `--from`, `--detach`). The skill step of `/api/skills/{id}/pipeline` carries `run_all {command, argv, run}`
+  with `from` = the first step not done.
+- **DECISIONS 32 (24faa89):** preview key `ingest` (sample path from setup, upload file name, live → null + note).
+- **DECISIONS 28 (59476dd):** train --dagger, --dagger-episodes, --dagger-steps in GRAMMAR; the grammar test
+  xfails them strictly, so it fails (and the PENDING set goes) the moment robot M2's verbs land.
+- **Docs (f93d5bc):** API.md: skill content, the run job and run_all, the ingest preview, tacit run's flags.
 
-## Gate evidence
-- backend **174 passed**; tests/contract **46 passed**; sim **118 passed, 4 skipped** (worktree .venv with .[robot]).
-- On v2/app-layout27: backend 174, contract 46 (with the layout's expectations and regenerated JSON).
+## Gate evidence (evidence/app/content-run-ingest.md)
+- backend **187 passed**; tests/contract + sim **194 passed, 4 skipped, 3 xfailed**; ruff clean on changed modules.
 
-## Not done (for the lead)
-- qa's Done-3 content findings (repeated identical whys, the title not steering the writer, detector vocabulary
-  "item"/"cup") are writer/perception quality work in backend/pipeline; I can take them next if you want.
-- README intro and OVERVIEW's "What it does" still describe the Skill Exchange (cut in v2); product wording is
-  yours or ui's to decide.
+## Not done yet
+- The content fixes on the **real models** (vase, jars): the cli card holds all four chips and no other card runs
+  real-model work until your all-clear. I run it then (scratch app on :18711, read-only calls) and add the evidence;
+  if the writer needs prompt tuning after it, that is a small follow-up commit.
+- A real CPU run of the run job with the quick preset (MuJoCo): held while the load average is ~50 on 16 cores
+  during cli's window.
+- Release: after this merges (deploy/release.sh on then-current main).
+- `v2/app-layout27` (593434d) still exists: the permission guard refused `git branch -D`; please delete it or allow it.

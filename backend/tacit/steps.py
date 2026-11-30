@@ -15,7 +15,7 @@ import importlib.util
 import logging
 from pathlib import Path
 
-from . import commands, jobs, recipes
+from . import commands, jobs, recipes, runall
 from .storage import load_skill
 
 log = logging.getLogger("tacit.steps")
@@ -197,11 +197,13 @@ def skill_steps(skill_id: str) -> list[dict] | None:
     if not skill:
         return None
     state = robot_state(skill_id)
-    return [_skill_step(skill)] + [_robot_step(k, state.get(k) or {}) for k in ROBOT_KEYS]
+    out = [_skill_step(skill)] + [_robot_step(k, state.get(k) or {}) for k in ROBOT_KEYS]
+    out[0]["run_all"] = runall.run_all(skill_id, out)   # "Run remaining steps": one job, the command `tacit run` is
+    return out
 
 
 # ---------------------------------------------------------------------------------------- preview
-STEP_VERBS = {"setup": "setup", "skill": "skill process", "task": "task check", "dataset": "dataset build", "train": "train",
+STEP_VERBS = {"setup": "setup", "ingest": "skill ingest", "skill": "skill process", "task": "task check", "dataset": "dataset build", "train": "train",
               "eval": "eval", "export": "export", "deploy": "deploy"}
 
 
@@ -209,6 +211,32 @@ class PreviewError(ValueError):
     def __init__(self, status: int, code: str, message: str):
         super().__init__(message)
         self.status, self.code = status, code
+
+
+LIVE_NOTE = "live capture runs in the browser; the CLI ingests a recorded file"
+
+
+def _ingest(params: dict) -> dict:
+    """New skill (DECISIONS 32): the `skill ingest` that makes the same skill from a recorded file. A sample
+    renders the path `tacit setup` stored it at; an upload, the file's name; live capture has no CLI form."""
+    from .config import SAMPLES
+    from .seed import samples
+
+    source = params.get("source") or "upload"
+    if source == "live":
+        return {"command": None, "argv": None, "unrendered": [], "missing": [], "note": LIVE_NOTE}
+    if source == "sample":
+        sample = next((x for x in samples() if x.get("id") == params.get("sample_id")), None)
+        if sample is None:
+            raise PreviewError(404, "not_found", f"no sample {params.get('sample_id')!r}")
+        video = str(SAMPLES / Path(sample.get("video") or "").name)
+    elif source == "upload":
+        video = str(params.get("video") or "").replace("\\", "/").rsplit("/", 1)[-1] or None   # browsers say C:\fakepath\name
+    else:
+        raise PreviewError(400, "bad_request", f"source must be upload, sample or live, got {source!r}")
+    expert = str(params.get("expert") or "").strip() or None
+    return commands.from_params("skill ingest", {"video": video, "title": str(params.get("title") or "").strip() or None,
+                                                 "expert": expert, "consent": bool(params.get("consent"))})
 
 
 def preview(skill_id: str | None, key: str, params: dict) -> dict:
@@ -219,6 +247,8 @@ def preview(skill_id: str | None, key: str, params: dict) -> dict:
         raise PreviewError(400, "bad_request", f"no step {key!r}; steps: {', '.join(STEP_VERBS)}")
     if key == "setup":
         return commands.from_params(verb, params)
+    if key == "ingest":
+        return _ingest(params)
     if not skill_id:
         raise PreviewError(400, "bad_request", f"step {key!r} needs a skill_id")
     if not load_skill(skill_id):

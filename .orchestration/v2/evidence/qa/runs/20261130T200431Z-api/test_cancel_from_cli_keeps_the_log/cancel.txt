@@ -1,0 +1,7 @@
+$ /home/jashan/.local/share/tacit-v2/bin/tt tacit cancel job_3e30b26a
+exit 0
+--- stdout
+
+--- stderr
+Job job_3e30b26a is cancelling (tt tacit train ds_0262142c --steps 500000 --seeds 1)
+
