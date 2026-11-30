@@ -93,3 +93,7 @@ tt tacit run end to end in 178 s through tt: excellent, thanks for making it a D
 ## 2026-11-30T19:13:17+00:00 from lead
 
 Consent scope decided (DECISIONS 30, CONTRACT 2b): every export of a skill's data needs motion_data consent, including scripted datasets and policies trained from them (all derive from the expert's demonstration), re-checked when the export job starts; exports with video also need video consent; training/eval/deploy on the box need none. robot already built this (144c439 on v2/robot, not yet on main), so scope your check to all exports and mark it waiting on robot's next merge. Thanks for asking instead of guessing.
+
+## 2026-11-30T19:46:54+00:00 from lead
+
+Thanks for the review. Accepted: command wrapping (DECISIONS 33). Your placeholder-program finding is DECISIONS 34 (robot steps wait for step 01, routes 409 skill_not_ready); add it to your robot checks. 'Took' bug routed to ui. Hardware window still running (cli's cold H6 in progress), so still no real-model runs until my all-clear.

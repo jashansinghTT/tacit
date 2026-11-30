@@ -1,0 +1,618 @@
+{
+  "ok": true,
+  "skill_id": "sk_7ea1b33d",
+  "job_id": "job_4b5eabd7",
+  "command": "tt tacit skill process sk_7ea1b33d",
+  "skill": {
+    "id": "sk_7ea1b33d",
+    "title": "Place flowers in a vase",
+    "summary": "Place flowers into a vase, ensuring they are fully inserted for a stable arrangement.",
+    "status": "ready",
+    "created_at": "2026-11-30T19:32:35Z",
+    "test": false,
+    "expert": {
+      "id": "x_pexelssample",
+      "name": "Pexels sample",
+      "title": ""
+    },
+    "source": {
+      "kind": "upload",
+      "video": "/media/skills/sk_7ea1b33d/source.mp4",
+      "fps": 30.0,
+      "duration": 44.5,
+      "width": 1280,
+      "height": 720
+    },
+    "steps": [
+      {
+        "id": "st1",
+        "index": 1,
+        "t_start": 6.8,
+        "t_end": 11.4,
+        "title": "Push flower into vase",
+        "instruction": "Push the item held in the right hand into the vase on your right.",
+        "why": "Secure the flower inside the vase to prevent it from falling out.",
+        "why_source": "inferred",
+        "keyframe": "/media/skills/sk_7ea1b33d/kf_01.jpg",
+        "objects": [
+          "vase on your right"
+        ],
+        "hand": "right",
+        "gaze_target": "right hand",
+        "tips": [
+          "Hold the stem firmly",
+          "Check alignment before pushing"
+        ]
+      },
+      {
+        "id": "st2",
+        "index": 2,
+        "t_start": 16.0,
+        "t_end": 19.1,
+        "title": "Push flower into vase",
+        "instruction": "Push the item held in the right hand into the vase on your right.",
+        "why": "Secure the flower inside the vase to prevent it from falling out.",
+        "why_source": "inferred",
+        "keyframe": "/media/skills/sk_7ea1b33d/kf_02.jpg",
+        "objects": [
+          "vase on your right"
+        ],
+        "hand": "right",
+        "gaze_target": "right hand",
+        "tips": [
+          "Hold the stem firmly",
+          "Check alignment before pushing"
+        ]
+      },
+      {
+        "id": "st3",
+        "index": 3,
+        "t_start": 22.2,
+        "t_end": 27.8,
+        "title": "Push flower into vase",
+        "instruction": "Push the item held in the right hand into the vase on your right.",
+        "why": "Secure the flower inside the vase to prevent it from falling out.",
+        "why_source": "inferred",
+        "keyframe": "/media/skills/sk_7ea1b33d/kf_03.jpg",
+        "objects": [
+          "vase on your right"
+        ],
+        "hand": "right",
+        "gaze_target": "right hand",
+        "tips": [
+          "Hold the stem firmly",
+          "Check alignment before pushing"
+        ]
+      },
+      {
+        "id": "st4",
+        "index": 4,
+        "t_start": 31.3,
+        "t_end": 36.6,
+        "title": "Push flower into vase",
+        "instruction": "Push the item held in the right hand into the vase on your right.",
+        "why": "Secure the flower inside the vase to prevent it from falling out.",
+        "why_source": "inferred",
+        "keyframe": "/media/skills/sk_7ea1b33d/kf_04.jpg",
+        "objects": [
+          "vase on your right"
+        ],
+        "hand": "right",
+        "gaze_target": "workbench",
+        "tips": [
+          "Hold the stem firmly",
+          "Check alignment before pushing"
+        ]
+      },
+      {
+        "id": "st5",
+        "index": 5,
+        "t_start": 41.6,
+        "t_end": 44.4,
+        "title": "Push flower into vase",
+        "instruction": "Push the item held in the right hand into the vase on your right.",
+        "why": "Secure the flower inside the vase to prevent it from falling out.",
+        "why_source": "inferred",
+        "keyframe": "/media/skills/sk_7ea1b33d/kf_05.jpg",
+        "objects": [
+          "vase on your right"
+        ],
+        "hand": "right",
+        "gaze_target": "right hand",
+        "tips": [
+          "Hold the stem firmly",
+          "Check alignment before pushing"
+        ]
+      }
+    ],
+    "qa": [
+      {
+        "step_index": 1,
+        "step_id": "st1",
+        "t": 11.4,
+        "question": "Why do we push the item into the vase?",
+        "answer": null,
+        "pending": true
+      },
+      {
+        "step_index": 2,
+        "step_id": "st2",
+        "t": 19.1,
+        "question": "Why do we push the item into the vase?",
+        "answer": null,
+        "pending": true
+      },
+      {
+        "step_index": 3,
+        "step_id": "st3",
+        "t": 27.8,
+        "question": "Why do we push the item into the vase?",
+        "answer": null,
+        "pending": true
+      },
+      {
+        "step_index": 4,
+        "step_id": "st4",
+        "t": 36.6,
+        "question": "Why do we push the item into the vase?",
+        "answer": null,
+        "pending": true
+      },
+      {
+        "step_index": 5,
+        "step_id": "st5",
+        "t": 44.4,
+        "question": "Why do we push the item into the vase?",
+        "answer": null,
+        "pending": true
+      }
+    ],
+    "verification": {
+      "status": "verified",
+      "score": 0.9,
+      "method": "VGGT multi-view consistency",
+      "details": {
+        "views": 4,
+        "reproj_rel": 0.015,
+        "depth_stability": 0.9927,
+        "camera_drift": 0.0009,
+        "static_pixels": 60331,
+        "score": 0.9
+      },
+      "checked_at": "2026-11-30T19:33:21Z",
+      "pointcloud": "/api/skills/sk_7ea1b33d/pointcloud"
+    },
+    "robot": {
+      "program": [
+        {
+          "op": "pick",
+          "object": "part"
+        },
+        {
+          "op": "place",
+          "target": "vase"
+        }
+      ]
+    },
+    "consent": {
+      "motion_data": true,
+      "video": false,
+      "by": "Pexels sample",
+      "at": "2026-11-30T19:32:35Z",
+      "motion": true,
+      "raw_video": false,
+      "signed_by": "Pexels sample",
+      "signed_at": "2026-11-30T19:32:35Z",
+      "gaze": true,
+      "voice_text": true
+    },
+    "updated_at": "2026-11-30T19:36:48Z",
+    "title_locked": true,
+    "thumb": "/media/skills/sk_7ea1b33d/thumb.jpg",
+    "sop_markdown": "# Insert flowers into vase\n\nPlace flowers into a vase, ensuring they are fully inserted for a stable arrangement.\n\n**Before you start**\n- Gather all flowers and a suitable vase.\n- Make sure the vase is clean and dry.\n- Have a water source ready if needed.\n\n**1. Push flower into vase**  \nPush the item held in the right hand into the vase on your right.  \n**Why:** Secure the flower inside the vase to prevent it from falling out.  \n\n**2. Push flower into vase**  \nPush the item held in the right hand into the vase on your right.  \n**Why:** Secure the flower inside the vase to prevent it from falling out.  \n\n**3. Push flower into vase**  \nPush the item held in the right hand into the vase on your right.  \n**Why:** Secure the flower inside the vase to prevent it from falling out.  \n\n**4. Push flower into vase**  \nPush the item held in the right hand into the vase on your right.  \n**Why:** Secure the flower inside the vase to prevent it from falling out.  \n\n**5. Push flower into vase**  \nPush the item held in the right hand into the vase on your right.  \n**Why:** Secure the flower inside the vase to prevent it from falling out.  \n\n**Check your work**\n- Verify each flower is fully inserted and stable.\n- Ensure no flowers are hanging or at risk of falling.\n- Confirm the arrangement looks balanced and neat.",
+    "quiz": [
+      {
+        "q": "Why do we push the flower into the vase?",
+        "choices": [
+          "To make the vase look full",
+          "To secure the flower inside the vase",
+          "To keep the vase from tipping"
+        ],
+        "answer": 1,
+        "explain": "Pushing the flower inside keeps it from falling out."
+      },
+      {
+        "q": "What could happen if the flower is not fully inserted?",
+        "choices": [
+          "It may look uneven",
+          "It may break the vase",
+          "It may fall out"
+        ],
+        "answer": 2,
+        "explain": "An incomplete insertion lets the flower slip out."
+      },
+      {
+        "q": "Why is it important to check alignment before pushing?",
+        "choices": [
+          "To ensure the vase stays upright",
+          "To avoid damaging the flower",
+          "To keep the flower from falling out"
+        ],
+        "answer": 2,
+        "explain": "Proper alignment prevents the flower from falling out after insertion."
+      }
+    ],
+    "safety": [
+      "Do not force the flower; it may break the stem.",
+      "Keep the vase stable to avoid spills.",
+      "Use a gentle push to protect the flower\u2019s integrity."
+    ],
+    "motion_thumb": "/media/skills/sk_7ea1b33d/motion.jpg",
+    "narration": {
+      "intro": {
+        "audio": "/media/tts/b5a8c103a62b563ce8d8.wav",
+        "duration": 7.6,
+        "text": "Place flowers in a vase. Place flowers into a vase, ensuring they are fully inserted for a stable arrangement."
+      },
+      "st1": {
+        "audio": "/media/tts/39709bb103d76fd357bd.wav",
+        "duration": 7.23,
+        "text": "Step 1. Push flower into vase. Push the item held in the right hand into the vase on your right."
+      },
+      "st2": {
+        "audio": "/media/tts/04aeed2db9b375e0c9e4.wav",
+        "duration": 7.55,
+        "text": "Step 2. Push flower into vase. Push the item held in the right hand into the vase on your right."
+      }
+    },
+    "models_used": [
+      {
+        "model": "Gaze-LLE",
+        "chip": 0,
+        "backend": "tt",
+        "calls": 445,
+        "p50_ms": 24.2
+      },
+      {
+        "model": "HaMeR",
+        "chip": 0,
+        "backend": "tt",
+        "calls": 639,
+        "p50_ms": 47.0
+      },
+      {
+        "model": "RF-DETR",
+        "chip": 0,
+        "backend": "tt",
+        "calls": 445,
+        "p50_ms": 23.4
+      },
+      {
+        "model": "VGGT-1B",
+        "chip": 0,
+        "backend": "tt",
+        "calls": 1,
+        "p50_ms": 3359.1
+      },
+      {
+        "model": "S2 Pro",
+        "chip": 1,
+        "backend": "tt",
+        "calls": 3,
+        "p50_ms": 65482.1
+      },
+      {
+        "model": "gpt-oss-20b",
+        "chip": 2,
+        "backend": "tt",
+        "calls": 2,
+        "p50_ms": 9267.1
+      },
+      {
+        "model": "MediaPipe",
+        "chip": null,
+        "backend": "cpu",
+        "calls": 445,
+        "p50_ms": 12.9
+      }
+    ],
+    "listing_id": null,
+    "job_id": null
+  },
+  "job": {
+    "id": "job_4b5eabd7",
+    "kind": "process",
+    "skill_id": "sk_7ea1b33d",
+    "status": "done",
+    "progress": 1.0,
+    "stage": "ready",
+    "stages": [
+      {
+        "name": "decode",
+        "label": "Decode the video",
+        "status": "done",
+        "cli": null,
+        "detail": "1280x720, 44.5 s",
+        "progress": 1.0,
+        "ms": 2010
+      },
+      {
+        "name": "perceive",
+        "label": "Hands, gaze and parts",
+        "status": "done",
+        "cli": null,
+        "models": [
+          "MediaPipe@cpu",
+          "HaMeR@0",
+          "Gaze-LLE@0",
+          "RF-DETR@0"
+        ],
+        "progress": 1.0,
+        "detail": "445 frames",
+        "ms": 20437
+      },
+      {
+        "name": "steps",
+        "label": "Find the steps",
+        "status": "done",
+        "cli": null,
+        "detail": "5 steps; objects: vase",
+        "progress": 1.0,
+        "ms": 31
+      },
+      {
+        "name": "write",
+        "label": "Write steps, why and SOP",
+        "status": "done",
+        "cli": null,
+        "models": [
+          "gpt-oss-20b@2"
+        ],
+        "progress": 1.0,
+        "detail": "\"Place flowers in a vase\"",
+        "ms": 19317
+      },
+      {
+        "name": "verify",
+        "label": "3D check",
+        "status": "done",
+        "cli": "tt tacit skill verify sk_7ea1b33d",
+        "models": [
+          "VGGT-1B@0"
+        ],
+        "progress": 1.0,
+        "ms": 4395,
+        "detail": "score 0.90: verified"
+      },
+      {
+        "name": "twin",
+        "label": "3D twin",
+        "status": "done",
+        "cli": null,
+        "detail": "445 frames, 60000 points",
+        "progress": 1.0,
+        "ms": 469
+      },
+      {
+        "name": "narrate",
+        "label": "Narration",
+        "status": "done",
+        "cli": null,
+        "models": [
+          "S2 Pro@1"
+        ],
+        "progress": 1.0,
+        "detail": "3 of 6 lines now, the rest in the background",
+        "ms": 206782
+      },
+      {
+        "name": "ready",
+        "label": "Ready",
+        "status": "done",
+        "cli": null,
+        "progress": 1.0,
+        "ms": 15,
+        "detail": "5 steps, verification verified"
+      }
+    ],
+    "error": null,
+    "result": {
+      "skill_id": "sk_7ea1b33d",
+      "steps": 5,
+      "verification": "verified"
+    },
+    "cli": "tt tacit skill process sk_7ea1b33d",
+    "argv": [
+      "tt",
+      "tacit",
+      "skill",
+      "process",
+      "sk_7ea1b33d"
+    ],
+    "log_tail": [
+      {
+        "n": 1,
+        "t": 1796067155.098,
+        "level": "info",
+        "text": "\u25b8 Decode the video: transcode for the browser, sample at 10 fps"
+      },
+      {
+        "n": 2,
+        "t": 1796067157.108,
+        "level": "info",
+        "text": "\u2713 Decode the video 2.0s: 1280x720, 44.5 s"
+      },
+      {
+        "n": 3,
+        "t": 1796067157.11,
+        "level": "info",
+        "text": "\u25b8 Hands, gaze and parts (MediaPipe@cpu, HaMeR@0, Gaze-LLE@0, RF-DETR@0)"
+      },
+      {
+        "n": 4,
+        "t": 1796067157.707,
+        "level": "info",
+        "text": "  10 / 445 frames"
+      },
+      {
+        "n": 5,
+        "t": 1796067160.483,
+        "level": "info",
+        "text": "  60 / 445 frames"
+      },
+      {
+        "n": 6,
+        "t": 1796067162.912,
+        "level": "info",
+        "text": "  120 / 445 frames"
+      },
+      {
+        "n": 7,
+        "t": 1796067165.091,
+        "level": "info",
+        "text": "  170 / 445 frames"
+      },
+      {
+        "n": 8,
+        "t": 1796067167.427,
+        "level": "info",
+        "text": "  220 / 445 frames"
+      },
+      {
+        "n": 9,
+        "t": 1796067169.856,
+        "level": "info",
+        "text": "  270 / 445 frames"
+      },
+      {
+        "n": 10,
+        "t": 1796067172.201,
+        "level": "info",
+        "text": "  320 / 445 frames"
+      },
+      {
+        "n": 11,
+        "t": 1796067174.463,
+        "level": "info",
+        "text": "  370 / 445 frames"
+      },
+      {
+        "n": 12,
+        "t": 1796067176.621,
+        "level": "info",
+        "text": "  420 / 445 frames"
+      },
+      {
+        "n": 13,
+        "t": 1796067177.547,
+        "level": "info",
+        "text": "\u2713 Hands, gaze and parts 20.4s: 445 frames"
+      },
+      {
+        "n": 14,
+        "t": 1796067177.549,
+        "level": "info",
+        "text": "\u25b8 Find the steps: carried objects, hand activity and gaze"
+      },
+      {
+        "n": 15,
+        "t": 1796067177.58,
+        "level": "info",
+        "text": "\u2713 Find the steps 0.0s: 5 steps; objects: vase"
+      },
+      {
+        "n": 16,
+        "t": 1796067177.583,
+        "level": "info",
+        "text": "\u25b8 Write steps, why and SOP (gpt-oss-20b@2)"
+      },
+      {
+        "n": 17,
+        "t": 1796067185.59,
+        "level": "info",
+        "text": "  steps, why notes and robot program written"
+      },
+      {
+        "n": 18,
+        "t": 1796067196.899,
+        "level": "info",
+        "text": "\u2713 Write steps, why and SOP 19.3s: \"Place flowers in a vase\""
+      },
+      {
+        "n": 19,
+        "t": 1796067196.905,
+        "level": "info",
+        "text": "\u25b8 3D check (VGGT-1B@0)"
+      },
+      {
+        "n": 20,
+        "t": 1796067201.301,
+        "level": "info",
+        "text": "\u2713 3D check 4.4s: score 0.90: verified"
+      },
+      {
+        "n": 21,
+        "t": 1796067201.323,
+        "level": "info",
+        "text": "\u25b8 3D twin: body, hands, gaze and parts in the rebuilt scene"
+      },
+      {
+        "n": 22,
+        "t": 1796067201.792,
+        "level": "info",
+        "text": "\u2713 3D twin 0.5s: 445 frames, 60000 points"
+      },
+      {
+        "n": 23,
+        "t": 1796067201.812,
+        "level": "info",
+        "text": "\u25b8 Narration (S2 Pro@1)"
+      },
+      {
+        "n": 24,
+        "t": 1796067284.152,
+        "level": "info",
+        "text": "  1 / 6 lines"
+      },
+      {
+        "n": 25,
+        "t": 1796067349.642,
+        "level": "info",
+        "text": "  2 / 6 lines"
+      },
+      {
+        "n": 26,
+        "t": 1796067408.577,
+        "level": "info",
+        "text": "  3 / 6 lines"
+      },
+      {
+        "n": 27,
+        "t": 1796067408.593,
+        "level": "info",
+        "text": "\u2713 Narration 206.8s: 3 of 6 lines now, the rest in the background"
+      },
+      {
+        "n": 28,
+        "t": 1796067408.601,
+        "level": "info",
+        "text": "\u25b8 Ready"
+      },
+      {
+        "n": 29,
+        "t": 1796067408.616,
+        "level": "info",
+        "text": "\u2713 Ready 0.0s: 5 steps, verification verified"
+      },
+      {
+        "n": 30,
+        "t": 1796067408.645,
+        "level": "info",
+        "text": "Done"
+      }
+    ],
+    "created_at": "2026-11-30T19:32:35Z",
+    "started_at": "2026-11-30T19:32:35Z",
+    "finished_at": "2026-11-30T19:36:48Z"
+  }
+}

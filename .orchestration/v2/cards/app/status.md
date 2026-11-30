@@ -1,28 +1,32 @@
 # Status: app
 State: running
-Updated: 2026-11-30T19:21:01+00:00
+Updated: 2026-11-30T19:33:54+00:00
 
 ## Works
-- Merged into main: slices 1-7, tacit run (37c3ff6). Release v2.0.0b1 = bde41724264e4cb08714a13b7c14a7419c35d730.
-- **Ready to merge: v2/app at 9cec6e7** (11 commits on 37c3ff6): deploy --port (DECISIONS 28); qa's fixes (evidence
-  cites the job log line, traceback to a side file, multi-line log text split, tacit logs on stdout, ONNX+MCAP in the
-  robot extra); backend reads URLs/chips/ports from the active recipe; stage and step chip labels from the recipe;
-  README/OVERVIEW quick start; API.md CONTRACT 4 section. See handoff.md.
-- **Ready if DECISIONS 27 passes: v2/app-layout27 at 593434d** (one commit on v2/app: GR00T chip 0, vision chip 3,
-  regenerated contract files). After it merges: release again.
-- Tests: backend 174, contract 46, sim 118 + 4 skipped.
+- Merged into main: slices 1-7, tacit run, recipe-driven endpoints, qa's fixes (b39e93c). Release v2.0.0b1 =
+  bde41724264e4cb08714a13b7c14a7419c35d730 (re-release due after this slice).
+- On v2/app, not merged yet:
+  - 59476dd train --dagger/--dagger-episodes/--dagger-steps in GRAMMAR (DECISIONS 28); grammar test xfails them
+    (strict) until robot M2's verbs land on main.
+  - cc89ab0 qa's Done-3 content fixes: the user's title is the writer's task goal (placeholders ignored); a run of
+    repetitions is one step with a count; every step its own why (a rewrite backstop, then merge_repeats); objects
+    named from goal and scene (skill.object_names keeps detector label -> name); checks with pass criteria for
+    check/inspect goals (skill.checks, used by the SOP's check list).
+- Tests on cc89ab0: backend 178 passed; contract + sim 190 passed, 4 skipped, 3 xfailed.
 
 ## Next
-- On request: apply the layout, re-release. Then slice 8 on the real box when a window is granted, or qa's Done-3
-  writer quality findings if the lead assigns them.
+1. DECISIONS 29: POST /api/skills/{id}/run {preset, from} -> one 'run' job with child stage jobs; tacit run as its
+   client; run_all on the skill step of /api/skills/{id}/pipeline.
+2. After the 19:00-20:00 hardware window: check the content fixes on the real models (vase, jars) on :18711, read-only;
+   evidence in evidence/app/.
+3. API.md (object_names, checks, run endpoint, DAgger flags); handoff; then release on then-current main.
 
 ## Blockers
 None.
 
 ## For the lead
-- Merge v2/app first, then v2/app-layout27 if the placement test passes (it only changes the recipe, contract files
-  and overview: the backend follows the recipe since 4865ba1/fc3cb3e).
-- qa's Done-3 content findings are not done; I can take them.
+- DECISIONS 31: I could not delete v2/app-layout27 (593434d): the session's permission guard refused the forced
+  branch delete. It stays unmerged and unused; delete it with `git branch -D v2/app-layout27` or I will when allowed.
 
 ## Needs the user
 - Pushing the v2.0.0b1 tag (later, when the release is final).

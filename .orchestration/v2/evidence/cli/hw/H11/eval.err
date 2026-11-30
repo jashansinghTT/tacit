@@ -1,0 +1,5 @@
+▸ Evaluate in simulation (MuJoCo@cpu, Tacit-BC@cpu): test_id: 20 episodes each
+  1/20 episodes
+  20/20 episodes
+✓ Evaluate in simulation 5.2s: test_id 20/20 = 100% (95% CI 83.9-100.0)
+Done

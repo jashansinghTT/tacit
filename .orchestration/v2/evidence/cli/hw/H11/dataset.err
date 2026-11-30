@@ -1,0 +1,12 @@
+▸ Generate demonstrations (MuJoCo@cpu): 200 episodes on 6 workers
+  1/200 episodes, 0 kept
+  25/200 episodes, 24 kept
+  70/200 episodes, 67 kept
+  109/200 episodes, 104 kept
+  142/200 episodes, 135 kept
+  176/200 episodes, 167 kept
+  200/200 episodes, 191 kept
+✓ Generate demonstrations 20.2s: 191/200 kept
+▸ Validate the LeRobot dataset: LeRobot v3.0 layout
+✓ Validate the LeRobot dataset 0.0s: valid
+Done

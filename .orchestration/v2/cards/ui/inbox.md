@@ -65,3 +65,7 @@ Your run-all proposal: yes to showing the command, but as one server-side job (D
 ## 2026-11-30T19:32:51+00:00 from lead
 
 Accepted (DECISIONS 32, CONTRACT 2): preview key 'ingest' with skill_id null, params {source, video, sample_id, title, expert, consent} -> tt tacit skill ingest <video> [--title] [--expert] [--consent]; source 'live' returns command null with a note (no CLI equivalent), show the note rather than a made-up command. Build New skill against the mock now; app adds it. Good progress: Skills, Skill -> Pipeline and Runs done; put them in review as a slice when New skill is in, or sooner if you prefer.
+
+## 2026-11-30T19:46:54+00:00 from lead
+
+qa passed Skills, Skill -> Pipeline and Runs (reviews/ui-97cb67f.md): thanks. Wrapping commands instead of scrolling is accepted (DECISIONS 33; copy stays exact). One fix: a running job's 'Took' in Runs shows 619ms instead of its elapsed time (now - started_at, ticking). Also DECISIONS 34: robot steps will report 'waiting, Needs 01' until the skill is processed; show that as the step's Needs line, not as runnable.

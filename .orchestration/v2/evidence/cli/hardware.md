@@ -24,7 +24,7 @@ while a `tt-flash` or tt-installer without a pending SIGKILL is alive; tt-cli's 
 | H8 | member health + status ports | nothing | **pass** 19:32Z | hamer/gaze/rfdetr/vggt/whisper `/health` 200 (S2 Pro and Music 3 have no `/health` route; the status port says ready); `:21004/` and `:21013/` every member ready; `:21020/v1/models` gpt-oss-20b; `:8710/api/health` `home: ~/.tacit` (hw/H7-H8.txt) |
 | H9 | the UI over `ssh -L` (qa card) | app up | qa | |
 | H10 | `tt launch tacit` again: "already running" within 5 s, containers' StartedAt unchanged | stack up | **pass** 19:32Z | `Tacit is already running at http://127.0.0.1:8710 (optional: gr00t booting).` in **0.61 s**, exit 0; all four containers' `StartedAt` unchanged (hw/H10.txt) |
-| H11 | `tt tacit skill ingest`, `dataset build`, `train`, `eval`, `export` | app up | pending | |
+| H11 | `tt tacit skill ingest`, `dataset build`, `train`, `eval`, `export` | app up | **pass** 19:32-19:38Z | All through `tt tacit … --json` on the real stack; every step exit 0 with **stdout pure JSON**. `skill ingest vase.mp4` 254 s → sk_7ea1b33d (5 steps); `task init`; `dataset build --preset quick` 21 s → 200 episodes, 191 kept (generator 95.5%, CI 91.7-97.6%), LeRobot v3 validated; `train --steps 2000 --seeds 1` 49 s → sim-val 50/50 (CI 92.9-100%); `eval --split test-id --episodes 20` → 20/20 (Wilson CI 83.9-100%); `export --format lerobot` → v3.0 validated, 191 episodes / 67,939 frames (hw/H11/) |
 | H12 | `tt launch stop tacit --keep-models` | app up | pending window | |
 | H13 | stop speech, `tt launch tacit -y` restarts only speech | chip 1 | pending window | |
 | H14 | no-clobber, chip: another bundle on chip 3 | chip 3 | pending window | |

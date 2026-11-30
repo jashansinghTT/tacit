@@ -1,0 +1,201 @@
+split,arm,seed,success,steps,seconds,tasks_done,regrasps,category,reason
+test_ood,target,4000000,True,898,29.933,2,0,,
+test_ood,baseline,4000000,True,870,29.0,2,0,,
+test_ood,target,4000001,False,990,33.0,0,0,timeout_place,timed out during place left bin
+test_ood,baseline,4000001,True,807,26.9,2,0,,
+test_ood,target,4000002,True,818,27.267,2,0,,
+test_ood,baseline,4000002,True,768,25.6,2,0,,
+test_ood,target,4000003,False,990,33.0,0,0,timeout_pick,timed out during pick bracket
+test_ood,baseline,4000003,True,663,22.1,2,0,,
+test_ood,target,4000004,True,620,20.667,2,0,,
+test_ood,baseline,4000004,True,563,18.767,2,0,,
+test_ood,target,4000005,True,899,29.967,2,0,,
+test_ood,baseline,4000005,True,855,28.5,2,0,,
+test_ood,target,4000006,False,990,33.0,1,0,timeout_pick,timed out during pick bolt
+test_ood,baseline,4000006,True,815,27.167,2,0,,
+test_ood,target,4000007,False,990,33.0,1,0,timeout_pick,timed out during pick bolt
+test_ood,baseline,4000007,True,801,26.7,2,0,,
+test_ood,target,4000008,False,990,33.0,1,0,timeout_place,timed out during place right bin
+test_ood,baseline,4000008,True,720,24.0,2,0,,
+test_ood,target,4000009,False,990,33.0,1,0,timeout_pick,timed out during pick bolt
+test_ood,baseline,4000009,True,686,22.867,2,0,,
+test_ood,target,4000010,True,744,24.8,2,0,,
+test_ood,baseline,4000010,True,655,21.833,2,0,,
+test_ood,target,4000011,True,775,25.833,2,0,,
+test_ood,baseline,4000011,True,745,24.833,2,0,,
+test_ood,target,4000012,True,765,25.5,2,0,,
+test_ood,baseline,4000012,True,753,25.1,2,0,,
+test_ood,target,4000013,True,850,28.333,2,0,,
+test_ood,baseline,4000013,True,616,20.533,2,0,,
+test_ood,target,4000014,False,990,33.0,1,0,timeout_pick,timed out during pick bolt
+test_ood,baseline,4000014,True,640,21.333,2,0,,
+test_ood,target,4000015,False,990,33.0,1,0,timeout_pick,timed out during pick bolt
+test_ood,baseline,4000015,True,960,32.0,2,0,,
+test_ood,target,4000016,True,755,25.167,2,0,,
+test_ood,baseline,4000016,True,719,23.967,2,0,,
+test_ood,target,4000017,False,990,33.0,1,2,timeout_pick,timed out during pick bolt
+test_ood,baseline,4000017,True,894,29.8,2,0,,
+test_ood,target,4000018,False,990,33.0,1,0,timeout_pick,timed out during pick bolt
+test_ood,baseline,4000018,True,968,32.267,2,0,,
+test_ood,target,4000019,True,719,23.967,2,0,,
+test_ood,baseline,4000019,True,648,21.6,2,0,,
+test_ood,target,4000020,True,957,31.9,2,0,,
+test_ood,baseline,4000020,True,933,31.1,2,0,,
+test_ood,target,4000021,True,956,31.867,2,0,,
+test_ood,baseline,4000021,True,907,30.233,2,0,,
+test_ood,target,4000022,False,990,33.0,1,0,timeout_pick,timed out during pick bolt
+test_ood,baseline,4000022,True,752,25.067,2,0,,
+test_ood,target,4000023,True,849,28.3,2,0,,
+test_ood,baseline,4000023,True,826,27.533,2,0,,
+test_ood,target,4000024,True,901,30.033,2,0,,
+test_ood,baseline,4000024,True,870,29.0,2,0,,
+test_ood,target,4000025,False,990,33.0,1,0,timeout_pick,timed out during pick bolt
+test_ood,baseline,4000025,True,862,28.733,2,0,,
+test_ood,target,4000026,True,786,26.2,2,0,,
+test_ood,baseline,4000026,True,678,22.6,2,0,,
+test_ood,target,4000027,True,699,23.3,2,0,,
+test_ood,baseline,4000027,True,639,21.3,2,0,,
+test_ood,target,4000028,False,990,33.0,1,0,timeout_pick,timed out during pick bolt
+test_ood,baseline,4000028,True,808,26.933,2,0,,
+test_ood,target,4000029,True,699,23.3,2,0,,
+test_ood,baseline,4000029,True,640,21.333,2,0,,
+test_ood,target,4000030,True,539,17.967,2,0,,
+test_ood,baseline,4000030,True,483,16.1,2,0,,
+test_ood,target,4000031,False,990,33.0,1,0,timeout_pick,timed out during pick bolt
+test_ood,baseline,4000031,True,780,26.0,2,0,,
+test_ood,target,4000032,True,907,30.233,2,0,,
+test_ood,baseline,4000032,True,815,27.167,2,0,,
+test_ood,target,4000033,False,990,33.0,0,1,timeout_pick,timed out during pick bracket
+test_ood,baseline,4000033,True,739,24.633,2,0,,
+test_ood,target,4000034,True,786,26.2,2,0,,
+test_ood,baseline,4000034,True,767,25.567,2,0,,
+test_ood,target,4000035,False,990,33.0,1,0,timeout_pick,timed out during pick bolt
+test_ood,baseline,4000035,True,868,28.933,2,0,,
+test_ood,target,4000036,True,747,24.9,2,0,,
+test_ood,baseline,4000036,True,740,24.667,2,0,,
+test_ood,target,4000037,True,954,31.8,2,0,,
+test_ood,baseline,4000037,True,951,31.7,2,0,,
+test_ood,target,4000038,True,939,31.3,2,0,,
+test_ood,baseline,4000038,True,919,30.633,2,0,,
+test_ood,target,4000039,False,990,33.0,1,0,timeout_pick,timed out during pick bolt
+test_ood,baseline,4000039,True,916,30.533,2,0,,
+test_ood,target,4000040,False,990,33.0,0,0,timeout_pick,timed out during pick bracket
+test_ood,baseline,4000040,False,990,33.0,0,0,timeout_pick,timed out during pick bracket
+test_ood,target,4000041,False,990,33.0,0,0,timeout_pick,timed out during pick bracket
+test_ood,baseline,4000041,True,785,26.167,2,0,,
+test_ood,target,4000042,False,990,33.0,1,0,timeout_pick,timed out during pick bolt
+test_ood,baseline,4000042,True,653,21.767,2,0,,
+test_ood,target,4000043,True,769,25.633,2,0,,
+test_ood,baseline,4000043,True,643,21.433,2,0,,
+test_ood,target,4000044,True,927,30.9,2,0,,
+test_ood,baseline,4000044,True,872,29.067,2,0,,
+test_ood,target,4000045,True,831,27.7,2,0,,
+test_ood,baseline,4000045,True,817,27.233,2,0,,
+test_ood,target,4000046,False,990,33.0,1,0,timeout_pick,timed out during pick bolt
+test_ood,baseline,4000046,True,871,29.033,2,0,,
+test_ood,target,4000047,True,776,25.867,2,0,,
+test_ood,baseline,4000047,True,659,21.967,2,0,,
+test_ood,target,4000048,False,990,33.0,0,1,timeout_pick,timed out during pick bracket
+test_ood,baseline,4000048,False,990,33.0,1,0,timeout_pick,timed out during pick bolt
+test_ood,target,4000049,True,808,26.933,2,0,,
+test_ood,baseline,4000049,True,801,26.7,2,0,,
+test_ood,target,4000050,True,727,24.233,2,0,,
+test_ood,baseline,4000050,True,692,23.067,2,0,,
+test_ood,target,4000051,True,972,32.4,2,0,,
+test_ood,baseline,4000051,True,703,23.433,2,0,,
+test_ood,target,4000052,True,743,24.767,2,0,,
+test_ood,baseline,4000052,True,664,22.133,2,0,,
+test_ood,target,4000053,False,990,33.0,1,0,timeout_pick,timed out during pick bolt
+test_ood,baseline,4000053,True,679,22.633,2,0,,
+test_ood,target,4000054,True,714,23.8,2,0,,
+test_ood,baseline,4000054,True,620,20.667,2,0,,
+test_ood,target,4000055,True,820,27.333,2,0,,
+test_ood,baseline,4000055,True,821,27.367,2,0,,
+test_ood,target,4000056,False,990,33.0,1,0,timeout_pick,timed out during pick bolt
+test_ood,baseline,4000056,True,620,20.667,2,0,,
+test_ood,target,4000057,True,831,27.7,2,0,,
+test_ood,baseline,4000057,True,830,27.667,2,0,,
+test_ood,target,4000058,True,739,24.633,2,0,,
+test_ood,baseline,4000058,True,731,24.367,2,0,,
+test_ood,target,4000059,True,816,27.2,2,0,,
+test_ood,baseline,4000059,True,738,24.6,2,0,,
+test_ood,target,4000060,False,990,33.0,1,0,timeout_pick,timed out during pick bolt
+test_ood,baseline,4000060,True,882,29.4,2,0,,
+test_ood,target,4000061,True,897,29.9,2,0,,
+test_ood,baseline,4000061,True,858,28.6,2,0,,
+test_ood,target,4000062,False,990,33.0,0,0,timeout_pick,timed out during pick bracket
+test_ood,baseline,4000062,True,776,25.867,2,0,,
+test_ood,target,4000063,False,990,33.0,0,0,timeout_pick,timed out during pick bracket
+test_ood,baseline,4000063,True,763,25.433,2,0,,
+test_ood,target,4000064,True,667,22.233,2,0,,
+test_ood,baseline,4000064,True,565,18.833,2,0,,
+test_ood,target,4000065,True,890,29.667,2,0,,
+test_ood,baseline,4000065,True,891,29.7,2,0,,
+test_ood,target,4000066,True,781,26.033,2,0,,
+test_ood,baseline,4000066,True,797,26.567,2,0,,
+test_ood,target,4000067,False,990,33.0,1,0,timeout_pick,timed out during pick bolt
+test_ood,baseline,4000067,False,990,33.0,1,0,timeout_pick,timed out during pick bolt
+test_ood,target,4000068,True,794,26.467,2,0,,
+test_ood,baseline,4000068,True,690,23.0,2,0,,
+test_ood,target,4000069,True,923,30.767,2,0,,
+test_ood,baseline,4000069,True,916,30.533,2,0,,
+test_ood,target,4000070,False,990,33.0,1,0,timeout_pick,timed out during pick bolt
+test_ood,baseline,4000070,True,797,26.567,2,0,,
+test_ood,target,4000071,False,990,33.0,1,0,timeout_pick,timed out during pick bolt
+test_ood,baseline,4000071,True,713,23.767,2,0,,
+test_ood,target,4000072,True,898,29.933,2,0,,
+test_ood,baseline,4000072,True,886,29.533,2,0,,
+test_ood,target,4000073,True,704,23.467,2,0,,
+test_ood,baseline,4000073,True,600,20.0,2,0,,
+test_ood,target,4000074,False,990,33.0,1,0,timeout_pick,timed out during pick bolt
+test_ood,baseline,4000074,True,651,21.7,2,0,,
+test_ood,target,4000075,True,960,32.0,2,0,,
+test_ood,baseline,4000075,True,947,31.567,2,0,,
+test_ood,target,4000076,True,789,26.3,2,0,,
+test_ood,baseline,4000076,True,622,20.733,2,0,,
+test_ood,target,4000077,True,901,30.033,2,0,,
+test_ood,baseline,4000077,True,886,29.533,2,0,,
+test_ood,target,4000078,True,766,25.533,2,0,,
+test_ood,baseline,4000078,True,762,25.4,2,0,,
+test_ood,target,4000079,False,990,33.0,0,0,timeout_place,timed out during place left bin
+test_ood,baseline,4000079,True,890,29.667,2,0,,
+test_ood,target,4000080,True,801,26.7,2,0,,
+test_ood,baseline,4000080,True,728,24.267,2,0,,
+test_ood,target,4000081,True,924,30.8,2,0,,
+test_ood,baseline,4000081,True,933,31.1,2,0,,
+test_ood,target,4000082,True,782,26.067,2,0,,
+test_ood,baseline,4000082,True,688,22.933,2,0,,
+test_ood,target,4000083,False,990,33.0,0,0,timeout_pick,timed out during pick bracket
+test_ood,baseline,4000083,True,662,22.067,2,0,,
+test_ood,target,4000084,True,783,26.1,2,0,,
+test_ood,baseline,4000084,True,693,23.1,2,0,,
+test_ood,target,4000085,False,990,33.0,1,0,timeout_pick,timed out during pick bolt
+test_ood,baseline,4000085,True,674,22.467,2,0,,
+test_ood,target,4000086,True,930,31.0,2,0,,
+test_ood,baseline,4000086,True,878,29.267,2,0,,
+test_ood,target,4000087,False,990,33.0,1,0,timeout_pick,timed out during pick bolt
+test_ood,baseline,4000087,True,722,24.067,2,0,,
+test_ood,target,4000088,True,880,29.333,2,0,,
+test_ood,baseline,4000088,True,877,29.233,2,0,,
+test_ood,target,4000089,False,990,33.0,1,0,timeout_pick,timed out during pick bolt
+test_ood,baseline,4000089,True,724,24.133,2,0,,
+test_ood,target,4000090,False,990,33.0,1,0,timeout_pick,timed out during pick bolt
+test_ood,baseline,4000090,True,644,21.467,2,0,,
+test_ood,target,4000091,True,778,25.933,2,0,,
+test_ood,baseline,4000091,True,727,24.233,2,0,,
+test_ood,target,4000092,True,760,25.333,2,0,,
+test_ood,baseline,4000092,True,756,25.2,2,0,,
+test_ood,target,4000093,False,990,33.0,1,0,timeout_pick,timed out during pick bolt
+test_ood,baseline,4000093,True,734,24.467,2,0,,
+test_ood,target,4000094,True,783,26.1,2,0,,
+test_ood,baseline,4000094,True,772,25.733,2,0,,
+test_ood,target,4000095,False,990,33.0,0,0,timeout_pick,timed out during pick bracket
+test_ood,baseline,4000095,True,940,31.333,2,0,,
+test_ood,target,4000096,False,990,33.0,0,0,timeout_place,timed out during place left bin
+test_ood,baseline,4000096,True,809,26.967,2,0,,
+test_ood,target,4000097,True,662,22.067,2,0,,
+test_ood,baseline,4000097,True,590,19.667,2,0,,
+test_ood,target,4000098,False,990,33.0,1,0,timeout_pick,timed out during pick bolt
+test_ood,baseline,4000098,True,658,21.933,2,0,,
+test_ood,target,4000099,True,859,28.633,2,0,,
+test_ood,baseline,4000099,True,786,26.2,2,0,,

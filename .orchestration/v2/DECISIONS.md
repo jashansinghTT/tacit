@@ -241,3 +241,15 @@ old entry (supersede it with a new one instead).
     expert and consent; a live webcam capture has no CLI equivalent and says so instead of showing a made-up
     command. Why: the brief asks New skill to show the equivalent command as the form changes, and DECISIONS 25
     keeps every command in the backend's renderer. Proposed by `ui`.
+
+33. **Command blocks wrap long commands between words instead of scrolling (accepted deviation from the
+    brief's section 10.5).** Copy still copies the exact single-line command. Why: a scrolled command hides its
+    end under the copy button (the clipped `tt serve` the lead found on Box), and Done means 5 asks for the exact
+    command visible on every step; wrapping shows all of it at every width. Raised by `qa`.
+
+34. **Robot steps wait for the skill to be processed.** Until step 01 (turn the video into a skill) is done,
+    `pipeline_state` reports task, dataset, train, eval, export and deploy as waiting ("Needs 01: process the
+    video") with `run: null`, and the robot routes refuse with 409 `skill_not_ready`. Why: on an unprocessed
+    skill the task check ran a placeholder program unrelated to the video and "succeeded" 4/4, a result that
+    looks real and means nothing; a plant must never see a robot number that is not about its own task. Found
+    by `qa`.
