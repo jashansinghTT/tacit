@@ -47,11 +47,13 @@ test('skip link is the first focusable element and lands on main', async ({ page
 test('sidebar: New skill on top, workspace links with aria-current, Settings at the bottom', async ({ page }) => {
   await page.goto('/runs')
   const nav = page.getByRole('navigation', { name: 'Main' })
+  // a status dot inside a link adds its label to the link's name ("A run failed: open it in Runs Runs")
+  const link = (label: string) => nav.getByRole('link', { name: new RegExp(`(^|\\s)${label}$`) })
   for (const label of ['Skills', 'Lessons', 'Runs', 'Box']) {
-    await expect(nav.getByRole('link', { name: label, exact: true })).toBeVisible()
+    await expect(link(label)).toBeVisible()
   }
-  await expect(nav.getByRole('link', { name: 'Runs', exact: true })).toHaveAttribute('aria-current', 'page')
-  await expect(nav.getByRole('link', { name: 'Skills', exact: true })).not.toHaveAttribute('aria-current', 'page')
+  await expect(link('Runs')).toHaveAttribute('aria-current', 'page')
+  await expect(link('Skills')).not.toHaveAttribute('aria-current', 'page')
   await expect(nav.getByRole('link', { name: /new skill/i }).or(nav.getByRole('button', { name: /new skill/i })).first()).toBeVisible()
   await expect(nav.getByRole('button', { name: /settings/i })).toBeVisible()
   const cut = ['Exchange', 'Library', 'Earnings', 'Team', 'Robot Lab', 'Show me']

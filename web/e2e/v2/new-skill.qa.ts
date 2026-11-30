@@ -17,13 +17,15 @@ test('New skill: visible labels, consent, and a command preview that follows the
   await expect(expert).toBeVisible()
   await expect(consent).toBeVisible()
   await expect(consent, 'consent is opt-in').not.toBeChecked()
+  // the command needs a video to name (DECISIONS 32); until then the page says so
+  await page.locator('input[type="file"]').setInputFiles(VIDEO)
   const cmd = page.locator(CMD).first()
   await expect(cmd).toHaveText(/^tt tacit skill ingest /)
   await name.fill('Kit bracket set')
   await expect(cmd, 'the preview quotes the title').toContainText(`--title 'Kit bracket set'`)
   await expert.fill('Maria Chen')
   await expect(cmd).toContainText(`--expert 'Maria Chen'`)
-  await consent.check()
+  await consent.check({ force: true }) // Vesper draws its box over the native input; a user clicks the box
   await expect(cmd).toContainText('--consent')
   await expect(page.getByText(/same as pressing start/i)).toBeVisible()
   saveJson(info, 'new-skill-command', { command: await cmd.textContent() })
@@ -34,13 +36,12 @@ test('New skill from an upload becomes a ready skill on the real models', async 
   test.skip(!REAL, 'needs the real stack')
   test.skip(info.project.name !== 'light', 'one ingest per run is enough (it takes minutes on the chips)')
   test.setTimeout(30 * 60_000)
-  const title = 'Kit an M6 bracket set'
+  const title = process.env.QA_INGEST_TITLE ?? 'Sort parts into trays'
   await page.goto('/new')
-  await page.getByRole('radio', { name: /upload/i }).or(page.getByText(/upload a video/i)).first().click()
-  await page.locator('input[type="file"]').setInputFiles(VIDEO)
+  await page.locator('input[type="file"]').setInputFiles(VIDEO) // upload is the default source
   await page.getByLabel(/^name/i).fill(title)
   await page.getByLabel(/^expert/i).fill('Dana Ruiz')
-  await page.getByRole('checkbox', { name: /agrees|consent/i }).check()
+  await page.getByRole('checkbox', { name: /agrees|consent/i }).check({ force: true })
   const preview = ((await page.locator(CMD).first().textContent()) ?? '').trim()
   const t0 = Date.now()
   await page.getByRole('button', { name: /^start$/i }).click()
