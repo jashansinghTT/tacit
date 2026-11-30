@@ -2,6 +2,9 @@
 data/
 # v2 research notes paraphrase internal sources; never commit them (this repo is public)
 .orchestration/v2/research/
+# v2 team runtime files
+.orchestration/v2/cards/*/pid
+.orchestration/v2/*heartbeat
 logs/
 .tools/
 build/
