@@ -54,13 +54,13 @@ def _upload(video: Path, ui: Ui, *, title: str | None = None, expert: str | None
     return sid
 
 
-def _skill_ready(skill_id: str, ui: Ui) -> dict:
+def _skill_ready(skill_id: str, ui: Ui, hint: bool = True) -> dict:
     sk = call("GET", f"/api/skills/{skill_id}")
     ver = sk.get("verification") or {}
     score = f" · {ver['score']:.2f}" if isinstance(ver.get("score"), (int, float)) else ""
     ui.say(f"Skill {skill_id} is {sk.get('status')}: {client.app_url()}/skills/{skill_id}", "success" if sk.get("status") == "ready" else None)
     ui.note(f"“{sk.get('title')}” · {len(sk.get('steps') or [])} steps · 3D check {ver.get('status', 'pending')}{score}")
-    if sk.get("status") == "ready":
+    if sk.get("status") == "ready" and hint:
         ui.say(f"Next: {tt(f'task init {skill_id}')}")
     return sk
 
@@ -378,7 +378,7 @@ def _run(target: str, preset: str, ui: Ui, *, title=None, expert=None, consent=F
         else:
             start(f"/api/skills/{sid}/process", ui)
     out["skill_id"] = sid
-    out["skill"] = _skill_ready(sid, ui)
+    out["skill"] = _skill_ready(sid, ui, hint=False)   # `run` goes on to the task itself
 
     _stage(ui, 2, "Check the task (scripted expert, every split)", commands.render("task check", sid))
     _, snap = start(f"/api/v2/robot/{sid}/task/check", ui, json={"episodes": 20})

@@ -163,6 +163,7 @@ def test_run_takes_a_ready_skill_through_every_robot_stage_with_its_commands(pip
                  "tt tacit train ds_8k2m --preset quick", "tt tacit eval tr_9x --skill sk_ab12 --preset quick --baseline scripted",
                  "Next: tacit export ds_8k2m --format lerobot · tacit deploy tr_9x"):
         assert line in res.stderr, line
+    assert "Next: tacit task init" not in res.stderr   # run goes on to the task itself
 
 
 def test_run_makes_the_skill_from_a_video_first(pipeline, tmp_path):
