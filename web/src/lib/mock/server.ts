@@ -360,10 +360,10 @@ const routes: [string, RegExp, Handler][] = [
     }
   }],
   ['POST', /^\/api\/learn\/sessions$/, ({ body }) => {
-    const b = body as { skill_id: string; lang: string }
+    const b = body as { skill_id: string; lang: string; trainee?: string }
     skillOr404(b.skill_id)
     const id = rid('ls')
-    db.sessions.set(id, { skill_id: b.skill_id, lang: b.lang })
+    db.sessions.set(id, { skill_id: b.skill_id, lang: b.lang, trainee: b.trainee })
     return { session_id: id }
   }],
   ['POST', /^\/api\/learn\/sessions\/([\w-]+)\/complete$/, ({ m, body }) => {
@@ -374,9 +374,16 @@ const routes: [string, RegExp, Handler][] = [
     const quiz = s.quiz.length ? s.quiz : quizSort
     const right = quiz.filter((q, i) => answers[i] === q.answer).length
     const score = quiz.length ? right / quiz.length : 1
-    return { score, passed: score >= 0.66, certificate: score >= 0.66 ? '/mock/certs/sample.svg' : null }
+    const passed = score >= 0.66
+    // Like the backend, a finished quiz is saved under the session's trainee (CONTRACT 2b).
+    const name = sess.trainee?.trim() || 'Sam Okafor'
+    const row = db.progress.find((p) => p.skill_id === s.id && p.trainee.name === name)
+    const at = new Date().toISOString()
+    if (row) Object.assign(row, { quiz_score: score, passed: row.passed || passed, updated_at: at })
+    else db.progress.push({ trainee: { id: `x_${name.toLowerCase().replace(/[^a-z0-9]/g, '')}`, name }, skill_id: s.id, skill_title: s.title, steps_done: 0, steps_total: s.steps.length, best_score: null, quiz_score: score, passed, updated_at: at })
+    return { score, passed, certificate: null }
   }],
-  ['GET', /^\/api\/learn\/progress$/, () => seedProgress()],
+  ['GET', /^\/api\/learn\/progress$/, () => [...db.progress, ...seedProgress()]],
   ['POST', /^\/api\/tutor\/([\w-]+)\/ask$/, ({ m, body, form }) => {
     skillOr404(m[1])
     const question = form ? 'How do I know which bracket variant to use?' : (body as { question: string }).question
