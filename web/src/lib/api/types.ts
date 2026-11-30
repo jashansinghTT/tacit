@@ -171,7 +171,6 @@ export interface SkillSummary {
   duration: number | null
   steps_count: number
   verification_status: VerificationStatus
-  listed: boolean
   /** live, upload or sample (the seeded demo skills come from samples). */
   source_kind?: string
 }
@@ -284,7 +283,6 @@ export interface Skill {
     policy: PolicyInfo
     gr00t: { last_run: string | null }
   }
-  listing_id: string | null
   models_used: ModelUsage[]
   job_id?: string | null
 }
@@ -488,35 +486,6 @@ export interface SttResponse {
 
 // Learn
 
-export interface LessonSummary {
-  skill_id: string
-  title: string
-  steps_count: number
-  duration: number | null
-  expert: PersonRef
-  thumb: string | null
-  progress: number | null
-}
-
-export interface LessonStep {
-  index: number
-  title: string
-  instruction: string
-  why: string
-  keyframe: string | null
-  t_start: number
-  t_end: number
-  narration_audio: string | null
-}
-
-export interface Lesson {
-  skill_id: string
-  title: string
-  steps: LessonStep[]
-  quiz: QuizItem[]
-  intro_audio: string | null
-}
-
 export type LearnServerMsg =
   | (Omit<AnalysisMsg, 'type'> & { type: 'analysis' })
   | {
@@ -534,12 +503,6 @@ export type LearnClientMsg =
   | { type: 'frame'; t: number; jpeg: string }
   | { type: 'step'; index: number }
   | { type: 'stop' }
-
-export interface CompleteResult {
-  score: number
-  passed: boolean
-  certificate: string | null
-}
 
 export interface ProgressRow {
   trainee: PersonRef & { title?: string; avatar?: string }
@@ -609,89 +572,6 @@ export type RobotServerMsg =
   | { type: 'gr00t'; ms: number; instruction: string }
   | { type: 'done'; success: boolean; reason: string | null }
   | ErrorMsg
-
-// Exchange
-
-export type LicenseType = 'training' | 'robot_deploy' | 'exclusive'
-
-export interface Listing {
-  id: string
-  skill_id: string
-  title: string
-  summary: string
-  thumb: string | null
-  preview_video: string | null
-  expert: PersonRef
-  plant: string
-  industry: string
-  robot_types: string[]
-  verified: boolean
-  consent: Consent
-  price: Record<LicenseType, number>
-  currency: string
-  royalty_split: { expert: number; plant: number }
-  licenses_sold: number
-  rating: number | null
-  created_at: string
-  demo: boolean
-}
-
-export interface ListingDetail extends Listing {
-  skill: Skill
-  contents: { episodes: number; hours_of_motion: number; formats: string[] }
-  terms: string
-}
-
-export interface CreateListing {
-  skill_id: string
-  price: Record<LicenseType, number>
-  royalty_split: { expert: number; plant: number }
-  industry: string
-  robot_types: string[]
-  consent: Consent
-}
-
-export interface LicenseResult {
-  license_id: string
-  receipt: {
-    amount: number
-    currency: string
-    royalties: { to: string; amount: number }[]
-  }
-  download: string
-}
-
-export interface LicenseRecord {
-  id: string
-  listing_id: string
-  license_type: LicenseType
-  buyer_id?: string
-  amount?: number
-  currency?: string
-  created_at?: string
-  download?: string
-}
-
-export interface LibraryItem {
-  license: LicenseRecord
-  listing: Listing
-}
-
-export interface EarningsEntry {
-  at: string
-  listing_id: string
-  skill_title: string
-  buyer: string
-  license_type: LicenseType
-  amount: number
-}
-
-export interface Earnings {
-  total: number
-  currency: string
-  by_month: [string, number][]
-  entries: EarningsEntry[]
-}
 
 // Quality and safety audit (use case 5)
 
