@@ -24,7 +24,8 @@ do it on one Tenstorrent Blackhole box (four chips) inside the plant; the video 
 - [Demo script](docs/DEMO.md) (6 minutes) · [Why it is hard to copy](docs/MOAT.md)
 - [Spec](docs/SPEC.md) · [API](docs/API.md) · [Status and test evidence](STATUS.md)
 
-Quick start on the box: `deploy/stack.sh up`, then open http://127.0.0.1:8710.
+Quick start on a Tenstorrent box (four Blackhole chips): `tt launch tacit` with Tenstorrent's `tt` CLI, or from a
+checkout `tacit setup && tacit up`, then open http://127.0.0.1:8710. See [Run it](docs/OVERVIEW.md#run-it).
 
 Personas are fictional; sample videos are Pexels and Pixabay stock footage, credited in the app. Some
 models are non-commercial (HaMeR/MANO, VGGT): see [Licences and limits](docs/OVERVIEW.md#licences-and-limits).

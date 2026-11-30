@@ -110,8 +110,9 @@ def test_the_box_has_host_load_devices_and_who_serves_each_chip(api, sysfs):  # 
     assert [d["index"] for d in b["devices"]] == [0, 1]
     by = {c["id"]: c for c in b["chips"]}
     assert by[2]["serve_command"] == "tt serve jashansinghTT/gpt-oss-20b-blackhole-fast --device-id 2 --port 21020 --profile p150 --detach"
-    assert by[2]["served_by"]["bundle"] == "jashansinghTT/gpt-oss-20b-blackhole-fast" and by[3]["optional"] is True
-    assert set(by[0]["served_by"]) == {"bundle", "container", "started_by_tacit"}
+    from tacit.config import endpoints
+    assert by[2]["served_by"]["bundle"] == "jashansinghTT/gpt-oss-20b-blackhole-fast" and by[endpoints()["gr00t"].chip]["optional"] is True
+    assert set(by[endpoints()["hamer"].chip]["served_by"]) == {"bundle", "container", "started_by_tacit"}
 
 
 def test_the_cli_gives_expert_and_consent_at_ingest_and_later(api, monkeypatch, tmp_path):  # noqa: F811

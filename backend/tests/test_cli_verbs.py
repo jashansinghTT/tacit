@@ -66,11 +66,11 @@ def test_skill_ingest_uploads_processes_and_follows_the_job(cli, tmp_path):
     assert jl.exit_code == 0 and "JOB" in jl.stdout and f"tt tacit skill process {sid}" in jl.stdout
     jid = out["job_id"]
     logs = cli("logs", jid)
-    assert logs.exit_code == 0 and "▸ Decode the video" in logs.stderr
+    assert logs.exit_code == 0 and "▸ Decode the video" in logs.stdout and logs.stderr == ""   # `> file` keeps it
     page = json.loads(cli("logs", jid, "--json", "--after", "2").stdout)
     assert page["lines"][0]["n"] == 3
     followed = cli("logs", jid, "--follow")
-    assert followed.exit_code == 0 and f"Job {jid} done." in followed.stderr
+    assert followed.exit_code == 0 and f"Job {jid} done." in followed.stderr and "✓ Ready" in followed.stdout
 
     again = cli("cancel", jid, "--json")
     assert again.exit_code == 1 and json.loads(again.stdout)["error"]["cause"] == f"job {jid} is already done"
