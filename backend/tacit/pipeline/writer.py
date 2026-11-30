@@ -71,8 +71,6 @@ def task_goal(skill: dict) -> str | None:
     """What the expert set out to do, from the title the user gave (kept or hinted), unless it is a placeholder."""
     t = skill.get("title") if skill.get("title_locked") else skill.get("title_hint")
     t = " ".join(str(t or "").split())
-    if t.startswith("QA "):
-        t = t[3:]
     if t.lower() in PLACEHOLDER_TITLES or t.lower().endswith((".mp4", ".mov", ".webm")):
         return None
     return t

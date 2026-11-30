@@ -378,7 +378,7 @@ def test_writer_gets_the_action_target_and_repeat():
 
 def test_the_task_goal_is_the_users_title_unless_it_is_a_placeholder():
     from tacit.pipeline.writer import task_goal
-    assert task_goal({"title": "QA Check candle jars", "title_locked": True}) == "Check candle jars"
+    assert task_goal({"title": "QA inspection of welds", "title_locked": True}) == "QA inspection of welds"   # a real word in a plant
     assert task_goal({"title": "Hand Positioning", "title_hint": "Arranging dried stems in a vase"}) == "Arranging dried stems in a vase"
     assert task_goal({"title_hint": "New skill"}) is None and task_goal({"title_hint": "IMG_2041.mp4"}) is None and task_goal({}) is None
 
