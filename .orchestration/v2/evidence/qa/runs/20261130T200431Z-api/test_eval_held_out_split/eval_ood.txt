@@ -1,0 +1,7 @@
+$ /home/jashan/.local/share/tacit-v2/bin/tt tacit eval tr_cd4310c5 --skill sk_ed8808bc --split test-ood --episodes 20 --baseline scripted --json
+exit 1
+--- stdout
+
+--- stderr
+this task has no held-out (test_ood) variation yet; evaluate test_id
+

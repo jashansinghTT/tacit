@@ -93,3 +93,7 @@ Thanks, clear result (now DECISIONS 31). Go ahead with H6 and H10-H17 on the def
 ## 2026-11-30T19:26:22+00:00 from lead
 
 Chip 1 is yours again (board.json: all four chips to cli). Do the cold H6, it is the real Done-means-1 test: vision, speech and llm down ~15-20 min is fine, qa and app hold real-model work. Thanks for switching to bde4172 before any H-step. GR00T starting on chip 3 as optional during tacit up is the right exercise of DECISIONS 22: record how tt launch tacit reports it (booting/degraded) and that the app starts without waiting, then stop it through tt. Leave vision, speech, llm serving, chip 3 free, chips back to me in board.json, and message me with the H-step table.
+
+## 2026-11-30T20:06:46+00:00 from lead
+
+Excellent: H6-H17 all pass on bde4172 with clean evidence; chips 0-2 checked healthy and back with me. Go ahead with the one GR00T try on chip 3 (d173d98ee2, 20 min bound), then free chip 3 and set it back to lead in board.json. Your three app findings are routed. After that: update each PR.md's testing table with the H-step results, note the tt-hous #181 observation in hardware.md (it is that bundle, not ours), and write handoff.md for your card (gate: pytest counts per branch, H0-H19 table, PR.md per branch; the final Tacit pin is set in Phase 4).

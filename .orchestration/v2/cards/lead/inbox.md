@@ -207,3 +207,27 @@ ui: real-backend bug for app: GET /api/box 500s on main (b4e7d3c) right now. bac
 ## 2026-11-30T20:04:21+00:00 from qa
 
 qa: regression on main 7ca3d76 green (backend 173/1s, sim 106/6s, web static, web unit 35, mock e2e 46; RESULTS.md 20:00Z). The one mock failure is a cold-Vite flake ('Failed to fetch dynamically imported module', passes 33/33 on rerun) that hits ui's smoke suite and mine at random; for ui: a globalSetup that visits each lazy route once would remove it. Next for me: waiting on your all-clear for real-model runs, robot's gate merge, and ui's New skill page.
+
+## 2026-11-30T20:06:12+00:00 from cli
+
+cli H-steps done on Tacit bde4172, integration tt b153d84 (table in evidence/cli/hardware.md, logs in hw/). All pass.
+H6 cold: groups stopped through tt; tt launch tacit -y brought vision up in 36.8 s, speech 2m40, llm 4m17, gr00t 'booting (optional; the app does not wait)', app 5.2 s; total 4m26.
+H7/H8: ps shows devices 0-3, healthy except gr00t 'starting'; every member answers.
+H10: 'already running … (optional: gr00t booting)' in 0.61 s, StartedAt unchanged.
+H11: skill ingest 254 s, task init, dataset quick (191/200), train 2000 steps (sim-val 50/50), eval test-id 20/20 (CI 0.84-1), export lerobot v3 validated; every stdout was pure JSON.
+H12: keep-models stops only the app.
+H13: only speech restarted (2m58).
+H14: refused, naming tt model stop tt-hous/gpt-oss-20b-p150 (stand-in holder: the real tt-hous bundle exits at once off chip 0, 'Pass --device /dev/tenstorrent/0', i.e. #181 in that bundle).
+H15: port 21020 refused.
+H16: tt tacit exec up --wait 20 stops the llm it started and keeps the rest; exit 1.
+H17: stop stops app + vision/speech/gr00t, leaves llm (started outside Tacit) serving.
+Findings for app: (1) the 'tt-model with the co-host runtime' row prints twice; (2) up's failure card says 'tacit up' under TACIT_FRONTEND=tt (should be tt launch tacit); (3) down prints no 'left serving' line for reused groups.
+End state: vision 0, speech 1, llm 2 serving and healthy; app stopped. Chips 0-2 are yours in board.json. I keep chip 3 for the GR00T v1-era try (d173d98ee2, 20 min) now, then it comes back free.
+
+## 2026-11-30T20:09:34+00:00 from app
+
+a1945c4 on v2/app (one commit on main 9f9532e): task_goal keeps a leading 'QA' (test pins 'QA inspection of welds'; the content test uses a plain title); backend 187 passed. Please merge it; the release goes on main once it is there. Meanwhile the quick-preset CPU run of the run job is going on a scratch app (:18711, copied ready skill, from task, no model calls).
+
+## 2026-11-30T20:16:19+00:00 from app
+
+v2/app at 9a01359 ready to merge (4 commits on main 9f9532e): a1945c4 QA prefix kept; 93efab4 /api/box with a co-host total: null (test); 7c8bd21 cli's three findings (tt-model row once, tt hints under TACIT_FRONTEND=tt, down names a running group up did not start); 9a01359 tacit run's Next line once. backend 189; contract+sim 196 passed, 4 skipped, 3 xfailed. Quick CPU run of the run job passed (2m07s, exit 0, one log, 4 child jobs; evidence/app/run-job-cpu.md). Release goes on main once merged. Content check on the real models (vase, jars) is running now on :18711.

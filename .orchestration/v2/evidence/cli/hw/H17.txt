@@ -23,3 +23,8 @@ tt-model-gpt-oss-20b-blackhole-fast-p150
 == end state (20:02:17Z): vision and speech back through tt serve; llm kept; chip 3 free
   ✓ container started
   ✓ container started
+ vision+speech ready after 201s
+│ tacit/cohost-vision                      │ model-manager │ tt-model-cohost-vision-p150              │ 21000 │ healthy │ 3m     │
+│ jashansinghTT/cohost-speech-blackhole    │ model-manager │ tt-model-cohost-speech-blackhole-p150    │ 21010 │ healthy │ 3m     │
+│ jashansinghTT/gpt-oss-20b-blackhole-fast │ model-manager │ tt-model-gpt-oss-20b-blackhole-fast-p150 │ 21020 │ healthy │ 13m    │
+ chip0 fw 19.17.1.0 chip1 fw 19.17.1.0 chip2 fw 19.17.1.0 chip3 fw 19.17.1.0

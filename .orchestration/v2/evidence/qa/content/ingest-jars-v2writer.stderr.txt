@@ -1,0 +1,29 @@
+Uploading jars.mp4 (4.8 MB) to http://127.0.0.1:18714
+Processing sk_44d07d71
+▸ Decode the video: transcode for the browser, sample at 10 fps
+✓ Decode the video 5.6s: 1280x720, 38.0 s
+▸ Hands, gaze and parts (MediaPipe@cpu, HaMeR@0, Gaze-LLE@0, RF-DETR@0)
+  10 / 380 frames
+  40 / 380 frames
+  70 / 380 frames
+  100 / 380 frames
+  130 / 380 frames
+  160 / 380 frames
+  190 / 380 frames
+  220 / 380 frames
+  250 / 380 frames
+  280 / 380 frames
+  310 / 380 frames
+  340 / 380 frames
+  370 / 380 frames
+✓ Hands, gaze and parts 31.2s: 380 frames
+▸ Find the steps: carried objects, hand activity and gaze
+✓ Find the steps 0.2s: 6 steps; objects: bottle, cup, potted plant, remote
+▸ Write steps, why and SOP (gpt-oss-20b@2)
+  steps, why notes and robot program written
+✓ Write steps, why and SOP 22.2s: "Check candle jars"
+▸ 3D check (VGGT-1B@0)
+✓ 3D check 4.3s: score 0.95: verified
+▸ 3D twin: body, hands, gaze and parts in the rebuilt scene
+✓ 3D twin 0.2s: 380 frames, 60000 points
+▸ Narration (S2 Pro@1)

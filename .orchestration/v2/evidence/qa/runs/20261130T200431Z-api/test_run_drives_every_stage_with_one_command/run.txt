@@ -1,0 +1,598 @@
+$ /home/jashan/.local/share/tacit-v2/bin/tt tacit run sk_ed8808bc --preset quick --json
+exit 0
+--- stdout
+{
+  "ok": true,
+  "preset": "quick",
+  "skill_id": "sk_ed8808bc",
+  "skill": {
+    "id": "sk_ed8808bc",
+    "title": "QA Check candle jars",
+    "summary": "Learn to move and align cups safely, preventing spills and ensuring proper arrangement.",
+    "status": "ready",
+    "created_at": "2026-11-30T18:43:14Z",
+    "test": true,
+    "expert": {
+      "id": "u_maria",
+      "name": "Maria Chen",
+      "title": "Senior assembler, 22 years"
+    },
+    "source": {
+      "kind": "upload",
+      "video": "/media/skills/sk_ed8808bc/source.mp4",
+      "fps": 30.0,
+      "duration": 38.0,
+      "width": 1280,
+      "height": 720
+    },
+    "steps": [
+      {
+        "id": "st1",
+        "index": 1,
+        "t_start": 2.9,
+        "t_end": 5.4,
+        "title": "Insert item into cup",
+        "instruction": "Push the item held in the right hand into the cup in front of you.",
+        "why": "Prevent the item from falling or spilling.",
+        "why_source": "inferred",
+        "keyframe": "/media/skills/sk_ed8808bc/kf_01.jpg",
+        "objects": [
+          "cup in front of you",
+          "bottle in front of you"
+        ],
+        "hand": "right",
+        "gaze_target": "right hand",
+        "tips": [
+          "Make sure the cup is stable before inserting."
+        ]
+      },
+      {
+        "id": "st2",
+        "index": 2,
+        "t_start": 5.8,
+        "t_end": 11.2,
+        "title": "Pick up cup",
+        "instruction": "Pick up the cup in front of you with the right hand and hold it up.",
+        "why": "Secure the cup for repositioning.",
+        "why_source": "inferred",
+        "keyframe": "/media/skills/sk_ed8808bc/kf_02.jpg",
+        "objects": [
+          "cup in front of you",
+          "bottle in front of you"
+        ],
+        "hand": "right",
+        "gaze_target": "right hand",
+        "tips": [
+          "Grip the cup firmly to avoid dropping."
+        ]
+      },
+      {
+        "id": "st3",
+        "index": 3,
+        "t_start": 11.3,
+        "t_end": 13.9,
+        "title": "Place cup on bottle",
+        "instruction": "Set the cup in front of you down by the bottle in front of you and straighten it.",
+        "why": "Align the cup with the bottle to keep it stable.",
+        "why_source": "inferred",
+        "keyframe": "/media/skills/sk_ed8808bc/kf_03.jpg",
+        "objects": [
+          "cup in front of you",
+          "bottle in front of you",
+          "cup on your right"
+        ],
+        "hand": "right",
+        "gaze_target": "bottle",
+        "tips": [
+          "Check that the cup sits level on the bottle."
+        ]
+      },
+      {
+        "id": "st4",
+        "index": 4,
+        "t_start": 17.7,
+        "t_end": 24.0,
+        "title": "Pick up cup with both hands",
+        "instruction": "Pick up the cup in front of you with both hands and hold it up.",
+        "why": "Provide better control for heavy or large cups.",
+        "why_source": "inferred",
+        "keyframe": "/media/skills/sk_ed8808bc/kf_04.jpg",
+        "objects": [
+          "cup in front of you"
+        ],
+        "hand": "both",
+        "gaze_target": "cup",
+        "tips": [
+          "Use both hands to balance the cup."
+        ]
+      },
+      {
+        "id": "st5",
+        "index": 5,
+        "t_start": 24.1,
+        "t_end": 28.8,
+        "title": "Place cup on cup",
+        "instruction": "Set the cup in front of you down by the cup in front of you and straighten it.",
+        "why": "Stack cups securely to avoid tipping.",
+        "why_source": "inferred",
+        "keyframe": "/media/skills/sk_ed8808bc/kf_05.jpg",
+        "objects": [
+          "cup in front of you",
+          "bottle on your left"
+        ],
+        "hand": "right",
+        "gaze_target": "cup",
+        "tips": [
+          "Ensure the lower cup is stable before placing."
+        ]
+      },
+      {
+        "id": "st6",
+        "index": 6,
+        "t_start": 31.5,
+        "t_end": 36.4,
+        "title": "Handle cup on left",
+        "instruction": "Handle the cup on your left with the left hand.",
+        "why": "Maintain control while adjusting or inspecting the cup.",
+        "why_source": "inferred",
+        "keyframe": "/media/skills/sk_ed8808bc/kf_06.jpg",
+        "objects": [
+          "cup on your left",
+          "cup in front of you"
+        ],
+        "hand": "left",
+        "gaze_target": "cup",
+        "tips": [
+          "Keep the cup centered to avoid slipping."
+        ]
+      }
+    ],
+    "qa": [
+      {
+        "step_index": 6,
+        "step_id": "st6",
+        "t": 36.4,
+        "question": "Why handle the cup on the left?",
+        "answer": null,
+        "pending": true
+      }
+    ],
+    "verification": {
+      "status": "verified",
+      "score": 0.949,
+      "method": "VGGT multi-view consistency",
+      "details": {
+        "views": 4,
+        "reproj_rel": 0.0053,
+        "depth_stability": 0.9926,
+        "camera_drift": 0.0007,
+        "static_pixels": 47073,
+        "score": 0.949
+      },
+      "checked_at": "2026-11-30T18:44:12Z",
+      "pointcloud": "/api/skills/sk_ed8808bc/pointcloud"
+    },
+    "robot": {
+      "program": [
+        {
+          "op": "pick",
+          "object": "part"
+        },
+        {
+          "op": "place",
+          "target": "cup"
+        },
+        {
+          "op": "pick",
+          "object": "cup"
+        },
+        {
+          "op": "place",
+          "target": "bottle"
+        },
+        {
+          "op": "pick",
+          "object": "cup"
+        },
+        {
+          "op": "place",
+          "target": "cup"
+        },
+        {
+          "op": "pick",
+          "object": "cup"
+        },
+        {
+          "op": "place",
+          "target": "cup"
+        }
+      ]
+    },
+    "consent": {
+      "gaze": true,
+      "voice_text": true,
+      "motion_data": true,
+      "video": false,
+      "by": "QA",
+      "at": "2026-11-30T20:10:16Z",
+      "motion": true,
+      "raw_video": false,
+      "signed_by": "QA",
+      "signed_at": "2026-11-30T20:10:16Z"
+    },
+    "updated_at": "2026-11-30T20:10:16Z",
+    "title_locked": true,
+    "thumb": "/media/skills/sk_ed8808bc/thumb.jpg",
+    "sop_markdown": "# Cup Placement Skill\n\nLearn to move and align cups safely, preventing spills and ensuring proper arrangement.\n\n## Before you start\n- Have a stable surface ready.\n- Ensure the cup and bottle are within reach.\n- Keep your hands clean and dry.\n\n## 1. **Insert item into cup**\nPush the item held in the right hand into the cup in front of you.  \n**Why:** Prevent the item from falling or spilling. (inferred)\n\n## 2. **Pick up cup**\nPick up the cup in front of you with the right hand and hold it up.  \n**Why:** Secure the cup for repositioning. (inferred)\n\n## 3. **Place cup on bottle**\nSet the cup in front of you down by the bottle in front of you and straighten it.  \n**Why:** Align the cup with the bottle to keep it stable. (inferred)\n\n## 4. **Pick up cup with both hands**\nPick up the cup in front of you with both hands and hold it up.  \n**Why:** Provide better control for heavy or large cups. (inferred)\n\n## 5. **Place cup on cup**\nSet the cup in front of you down by the cup in front of you and straighten it.  \n**Why:** Stack cups securely to avoid tipping. (inferred)\n\n## 6. **Handle cup on left**\nHandle the cup on your left with the left hand.  \n**Why:** Maintain control while adjusting or inspecting the cup. (inferred)\n\n## Check your work\n- Verify that the cup is level on the bottle or lower cup.  \n- Ensure no items are loose or at risk of falling.  \n- Confirm the cup is stable before moving on.",
+    "quiz": [
+      {
+        "q": "Why do you push the item into the cup before picking it up?",
+        "choices": [
+          "To make the cup look neat",
+          "To keep the cup stable",
+          "To prevent the item from falling"
+        ],
+        "answer": 2,
+        "explain": "Pushing the item in first stops it from falling or spilling."
+      },
+      {
+        "q": "Why do you pick up the cup with both hands when it is heavy?",
+        "choices": [
+          "To avoid using the right hand",
+          "To make it look stronger",
+          "To provide better control"
+        ],
+        "answer": 2,
+        "explain": "Using both hands gives better control for heavy or large cups."
+      },
+      {
+        "q": "Why do you straighten the cup after placing it on the bottle?",
+        "choices": [
+          "To keep it stable",
+          "To make it look tidy",
+          "To avoid touching the bottle"
+        ],
+        "answer": 0,
+        "explain": "Straightening aligns the cup with the bottle, keeping it stable."
+      }
+    ],
+    "safety": [
+      "Avoid dropping cups by gripping firmly.",
+      "Ensure cups are level before stacking to prevent tipping.",
+      "Keep the work area clear to avoid spills."
+    ],
+    "motion_thumb": "/media/skills/sk_ed8808bc/motion.jpg",
+    "narration": {
+      "intro": {
+        "audio": "/media/tts/845d865f8c1d1ebb4d27.wav",
+        "duration": 8.01,
+        "text": "QA Check candle jars. Learn to move and align cups safely, preventing spills and ensuring proper arrangement."
+      },
+      "st1": {
+        "audio": "/media/tts/f906570574048b9a4dce.wav",
+        "duration": 6.85,
+        "text": "Step 1. Insert item into cup. Push the item held in the right hand into the cup in front of you."
+      },
+      "st2": {
+        "audio": "/media/tts/c5d9f748ea5b6d604d94.wav",
+        "duration": 5.55,
+        "text": "Step 2. Pick up cup. Pick up the cup in front of you with the right hand and hold it up."
+      },
+      "st3": {
+        "audio": "/media/tts/05278cad0db150e127cc.wav",
+        "duration": 6.76,
+        "text": "Step 3. Place cup on bottle. Set the cup in front of you down by the bottle in front of you and straighten it."
+      },
+      "st4": {
+        "audio": "/media/tts/c4fe0e093d90b8627853.wav",
+        "duration": 6.99,
+        "text": "Step 4. Pick up cup with both hands. Pick up the cup in front of you with both hands and hold it up."
+      },
+      "st5": {
+        "audio": "/media/tts/572c6924d5e32173b7ac.wav",
+        "duration": 7.88,
+        "text": "Step 5. Place cup on cup. Set the cup in front of you down by the cup in front of you and straighten it."
+      },
+      "st6": {
+        "audio": "/media/tts/19693aa04d03f77e49c3.wav",
+        "duration": 5.14,
+        "text": "Step 6. Handle cup on left. Handle the cup on your left with the left hand."
+      }
+    },
+    "models_used": [
+      {
+        "model": "Gaze-LLE",
+        "chip": 0,
+        "backend": "tt",
+        "calls": 380,
+        "p50_ms": 23.3
+      },
+      {
+        "model": "HaMeR",
+        "chip": 0,
+        "backend": "tt",
+        "calls": 643,
+        "p50_ms": 50.6
+      },
+      {
+        "model": "RF-DETR",
+        "chip": 0,
+        "backend": "tt",
+        "calls": 380,
+        "p50_ms": 25.9
+      },
+      {
+        "model": "VGGT-1B",
+        "chip": 0,
+        "backend": "tt",
+        "calls": 1,
+        "p50_ms": 3247.5
+      },
+      {
+        "model": "S2 Pro",
+        "chip": 1,
+        "backend": "tt",
+        "calls": 3,
+        "p50_ms": 30327.0
+      },
+      {
+        "model": "gpt-oss-20b",
+        "chip": 2,
+        "backend": "tt",
+        "calls": 2,
+        "p50_ms": 12362.7
+      },
+      {
+        "model": "MediaPipe",
+        "chip": null,
+        "backend": "cpu",
+        "calls": 380,
+        "p50_ms": 16.3
+      }
+    ],
+    "listing_id": null,
+    "job_id": null
+  },
+  "task_check": {
+    "task_hash": "c0e8d5eb2717",
+    "splits": {
+      "train": {
+        "k": 20,
+        "n": 20,
+        "rate": 1.0,
+        "ci": [
+          0.838875,
+          1.0
+        ]
+      },
+      "val": {
+        "k": 20,
+        "n": 20,
+        "rate": 1.0,
+        "ci": [
+          0.838875,
+          1.0
+        ]
+      },
+      "test_id": {
+        "k": 20,
+        "n": 20,
+        "rate": 1.0,
+        "ci": [
+          0.838875,
+          1.0
+        ]
+      }
+    },
+    "ok": true,
+    "reason": null,
+    "seconds": 10.83
+  },
+  "dataset_id": "ds_0b07d5b7",
+  "run_id": "tr_008e9f91",
+  "eval": {
+    "id": "ev_a66a21f9",
+    "skill_id": "sk_ed8808bc",
+    "status": "done",
+    "created_at": "2026-11-30T20:13:30.421Z",
+    "target": "tr_008e9f91",
+    "baseline": "scripted",
+    "splits_requested": [
+      "test_id"
+    ],
+    "episodes": 50,
+    "updated_at": "2026-11-30T20:13:53.294Z",
+    "job_id": "job_6fbd48e0",
+    "started_at": "2026-11-30T20:13:30.431Z",
+    "task_hash": "c0e8d5eb2717",
+    "splits": [
+      {
+        "name": "test_id",
+        "k": 50,
+        "n": 50,
+        "rate": 1.0,
+        "ci": [
+          0.928652,
+          1.0
+        ],
+        "baseline": {
+          "k": 50,
+          "n": 50,
+          "rate": 1.0,
+          "ci": [
+            0.928652,
+            1.0
+          ]
+        },
+        "paired": {
+          "diff": 0.0,
+          "ci": [
+            -0.071348,
+            0.071348
+          ],
+          "mcnemar_p": 1.0,
+          "table": {
+            "a": 50,
+            "b": 0,
+            "c": 0,
+            "d": 0
+          }
+        },
+        "failures": {},
+        "top_reasons": [],
+        "failed_seeds": [],
+        "time_to_success_s": [
+          25.4,
+          25.47,
+          25.9,
+          26.17,
+          26.33,
+          26.37,
+          26.37,
+          26.4,
+          26.4,
+          26.43,
+          26.57,
+          26.6,
+          26.6,
+          26.67,
+          26.67,
+          26.7,
+          26.77,
+          26.77,
+          26.8,
+          26.8,
+          26.83,
+          26.83,
+          26.97,
+          27.0,
+          27.03,
+          27.43,
+          27.47,
+          27.5,
+          27.7,
+          27.8,
+          27.93,
+          28.73,
+          32.27,
+          33.03,
+          33.3,
+          33.7,
+          34.23,
+          34.43,
+          35.27,
+          36.43,
+          36.6,
+          37.1,
+          37.17,
+          37.43,
+          40.27,
+          41.47,
+          42.13,
+          42.47,
+          42.77,
+          49.03
+        ],
+        "tasks_completed": 1.0
+      }
+    ],
+    "seconds": 22.85,
+    "workers": 6,
+    "episodes_url": "/api/v2/robot/artifacts/ev_a66a21f9/download?file=episodes.csv",
+    "failure_media": [],
+    "finished_at": "2026-11-30T20:13:53.294Z"
+  },
+  "eval_id": "ev_a66a21f9"
+}
+
+--- stderr
+
+[1/5] Skill
+   tt tacit skill process sk_ed8808bc
+ ○ sk_ed8808bc is ready: QA Check candle jars
+Skill sk_ed8808bc is ready: http://127.0.0.1:18714/skills/sk_ed8808bc
+   “QA Check candle jars” · 6 steps · 3D check verified · 0.95
+
+[2/5] Check the task (scripted expert, every split)
+   tt tacit task check sk_ed8808bc
+▸ Scripted expert per split (MuJoCo@cpu): scripted expert, 20 episodes per split
+  1/60 episodes
+  14/60 episodes
+  28/60 episodes
+  41/60 episodes
+  60/60 episodes
+✓ Scripted expert per split 10.8s: train 20/20, val 20/20, test_id 20/20
+Done
+
+[3/5] Build a dataset
+   tt tacit dataset build sk_ed8808bc --preset quick
+▸ Generate demonstrations (MuJoCo@cpu): 200 episodes on 6 workers
+  1/200 episodes, 1 kept
+  16/200 episodes, 13 kept
+  35/200 episodes, 31 kept
+  49/200 episodes, 40 kept
+  61/200 episodes, 47 kept
+  77/200 episodes, 59 kept
+  96/200 episodes, 73 kept
+  110/200 episodes, 82 kept
+  128/200 episodes, 95 kept
+  144/200 episodes, 103 kept
+  165/200 episodes, 121 kept
+  179/200 episodes, 129 kept
+  197/200 episodes, 139 kept
+  200/200 episodes, 140 kept
+✓ Generate demonstrations 30.9s: 140/200 kept
+▸ Validate the LeRobot dataset: LeRobot v3.0 layout
+✓ Validate the LeRobot dataset 0.0s: valid
+Done
+
+[4/5] Train a policy
+   tt tacit train ds_0b07d5b7 --preset quick
+▸ Train the policy (PyTorch@cpu, MuJoCo@cpu): 5000 steps x 1 seeds
+  seed 0 100/5000 loss 0.2152
+  seed 0 300/5000 loss 0.0552
+  seed 0 500/5000 loss 0.0476
+  seed 0 700/5000 loss 0.0435
+  seed 0 900/5000 loss 0.0424
+  seed 0 1100/5000 loss 0.0401
+  seed 0 1300/5000 loss 0.0394
+  seed 0 1500/5000 loss 0.0383
+  seed 0 1700/5000 loss 0.0374
+  seed 0 1900/5000 loss 0.0374
+  seed 0 2100/5000 loss 0.0366
+  seed 0 2300/5000 loss 0.0359
+seed 0 step 2500: validation loss 0.0303, simulated validation 20/20 = 100% (95% CI 83.9-100.0)
+  seed 0 2500/5000 loss 0.0353
+  seed 0 2700/5000 loss 0.0342
+  seed 0 2900/5000 loss 0.0339
+  seed 0 3100/5000 loss 0.0333
+  seed 0 3300/5000 loss 0.0333
+  seed 0 3500/5000 loss 0.0326
+  seed 0 3700/5000 loss 0.0322
+  seed 0 4000/5000 loss 0.0315
+  seed 0 4300/5000 loss 0.0307
+  seed 0 4600/5000 loss 0.0311
+  seed 0 4800/5000 loss 0.0307
+seed 0 step 5000: validation loss 0.0302, simulated validation 19/20 = 95% (95% CI 76.4-99.1)
+  seed 0 5000/5000 loss 0.0307
+✓ Train the policy 87.3s: best seed 0 @ step 2500, sim-val 20/20 = 100% (95% CI 83.9-100.0)
+Done
+
+[5/5] Evaluate against the scripted expert
+   tt tacit eval tr_008e9f91 --skill sk_ed8808bc --preset quick --baseline scripted
+▸ Evaluate in simulation (MuJoCo@cpu, Tacit-BC@cpu): test_id: 50 episodes each, paired with scripted
+  1/100 episodes
+  10/100 episodes
+  20/100 episodes
+  32/100 episodes
+  43/100 episodes
+  54/100 episodes
+  64/100 episodes
+  75/100 episodes
+  84/100 episodes
+  100/100 episodes
+✓ Evaluate in simulation 22.9s: test_id 50/50 = 100% (95% CI 92.9-100.0)
+Done
+
+Next: tt tacit export ds_0b07d5b7 --format lerobot · tt tacit deploy tr_008e9f91
+

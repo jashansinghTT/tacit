@@ -1,6 +1,6 @@
 # Status: lead
 State: running
-Updated: 2026-11-30T20:05:06+00:00
+Updated: 2026-11-30T20:21:16+00:00
 
 ## Works
 - Five workers live in tmux `tacit-v2` (cli, app, robot, ui, qa); supervisor up.
@@ -9,8 +9,10 @@ Updated: 2026-11-30T20:05:06+00:00
   app slice 6 (4d2b4cf, gated on a clean checkout of 3ecdf72).
   app tacit run + degraded mode + robot flags (37c3ff6).
   app recipe-driven endpoints + qa fixes + quick start (b39e93c); v2/app-layout27 held.
-  app content fixes + run job + ingest preview (1c483cd); v2/app-layout27 deleted (was 593434d).
-  On main: contract 76, backend 186, sim 106 (+6 optional skips); web typecheck, lint, unit 34, build.
+  app content fixes + run job + ingest preview (1c483cd); v2/app-layout27 deleted (was 593434d);
+  QA-prefix strip removed (b183cc6). /api/box null-total fix and cli's
+  findings (c9f4985); release on it in progress (app).
+  On main: contract 78, backend 188, sim 106 (+6 optional skips); web typecheck, lint, unit 34, build.
 - cli slice 1 reviewed: integration branch 2149 passed (2 accepted env failures), scope and PR.md fine.
 - Release v2.0.0b1 = fc51e7e (on a38a649) verified and forwarded to cli.
 - Hardware: all four chips lent to cli (1 and 3 now, 0 and 2 from 19:00 UTC): H0, the GR00T placement test
@@ -21,8 +23,8 @@ Updated: 2026-11-30T20:05:06+00:00
   Tacit fc51e7e) so tt tacit works for every session; checked with tt tacit status --help.
 
 ## Next
-- GR00T: DECISIONS 31 (hangs on any chip; layout stays; user item). all four chips lent to cli (19:27) for a cold H6 and H10-H17 on bde4172;
-  then one pinned pre-2026-11-13 revision try if the Hub has one. Give qa the all-clear after the window.
+- Hardware window done: cli's H0-H8, H10-H17, H19 all pass on bde4172 (Done means 1 on the box, GR00T
+  excepted). Chips 0-2 back, checked healthy; all-clear given to qa and app. Chip 3: cli's older-GR00T try.
 - Take every chip back after cli's window; record H-step results in STATUS (Done means 1).
 - Routed qa's real-model findings: Done 3 content (app, priority), logs/traceback (app), onnx deploy
   (app extra + robot fallback), clipped command (ui).

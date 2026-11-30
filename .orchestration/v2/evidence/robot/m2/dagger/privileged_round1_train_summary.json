@@ -1,0 +1,68 @@
+{
+ "policy": "bc-mlp",
+ "device": "cpu",
+ "task_hash": "8fb7b96b8f4f",
+ "observation": "privileged",
+ "best": {
+  "seed": 0,
+  "step": 5000,
+  "sim_val": {
+   "k": 50,
+   "n": 50,
+   "rate": 1.0,
+   "ci": [
+    0.928652,
+    1.0
+   ]
+  },
+  "val_loss": 0.026896,
+  "path": "dagger_privileged_sort2/dagger/round_1/run/best.pt"
+ },
+ "seeds": [
+  {
+   "seed": 0,
+   "best_step": 5000,
+   "best_sim_val": {
+    "k": 50,
+    "n": 50,
+    "rate": 1.0,
+    "ci": [
+     0.928652,
+     1.0
+    ]
+   },
+   "best_val_loss": 0.026896,
+   "final_loss": 0.02396,
+   "final_val_loss": 0.026896,
+   "checkpoints": [
+    {
+     "step": 5000,
+     "sim_val": {
+      "k": 50,
+      "n": 50,
+      "rate": 1.0,
+      "ci": [
+       0.928652,
+       1.0
+      ]
+     },
+     "val_loss": 0.026896
+    }
+   ]
+  }
+ ],
+ "data": {
+  "train_episodes": 962,
+  "val_episodes": 107,
+  "train_frames": 650150
+ },
+ "params": 567346,
+ "steps": 5000,
+ "seconds": 121.5,
+ "files": [
+  "best.pt",
+  "config.json",
+  "metrics.csv",
+  "model_card.md"
+ ]
+}
