@@ -40,7 +40,7 @@ GR00T_SECONDS_PER_TASK = 20.0
 class Runner:
     def __init__(self, program, mode: str = "scripted", seed: int = 0, policy_path=None,
                  human_path=None, gr00t_url: str | None = None, max_seconds: float | None = None,
-                 gr00t_requery: int = 8, camera_hz: int = CAMERA_HZ):
+                 gr00t_requery: int = 8, camera_hz: int = CAMERA_HZ, variation: dict | None = None):
         if mode not in MODES:
             raise ValueError(f"mode must be one of {MODES}, got {mode!r}")
         if mode == "policy" and not policy_path:
@@ -59,6 +59,7 @@ class Runner:
         self.gr00t_url = gr00t_url
         self.max_seconds = max_seconds
         self.gr00t_requery = gr00t_requery
+        self.variation = variation
         self.camera_every = max(1, round(30 / camera_hz))
         self._stop = threading.Event()
         self.result: dict | None = None
@@ -133,7 +134,7 @@ class Runner:
         return self.result
 
     def _run(self, realtime: bool, stream: bool, on_step=None):
-        env = SimEnv(self.program, seed=self.seed)
+        env = SimEnv(self.program, seed=self.seed, variation=self.variation)
         layout = env.layout
         cams = None
         ctrl = None
@@ -314,7 +315,8 @@ def evaluate_policy(program, policy_path, trials: int = 20, seed: int = 0, on_tr
     """Run the policy on `trials` randomised scenes (seeds seed .. seed + trials - 1).
 
     `on_trial(i, trials, result)` is called after each trial. Returns
-    {success_rate, trials: [{seed, success, steps, reason}]}. Raises ProgramMismatch if the
+    {success_rate, ci: [lo, hi] (Wilson 95%), trials: [{seed, success, steps, reason}]}. The v2
+    evaluation (`tacit_sim.evaluate`) runs task splits in parallel with paired baselines. Raises ProgramMismatch if the
     policy was trained on a different program.
     """
     from .policy import check_program
@@ -328,5 +330,10 @@ def evaluate_policy(program, policy_path, trials: int = 20, seed: int = 0, on_tr
         out.append(row)
         if on_trial:
             on_trial(i, trials, row)
-    rate = sum(r["success"] for r in out) / max(1, trials)
-    return {"success_rate": round(rate, 4), "trials": out, "seconds": round(time.time() - t0, 2)}
+    from .stats import wilson
+
+    k = sum(r["success"] for r in out)
+    rate = k / max(1, trials)
+    lo, hi = wilson(k, trials)
+    return {"success_rate": round(rate, 4), "ci": [round(lo, 4), round(hi, 4)], "trials": out,
+            "seconds": round(time.time() - t0, 2)}

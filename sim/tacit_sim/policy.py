@@ -108,8 +108,14 @@ def train_policy(demos_path: str | os.PathLike, out_path: str | os.PathLike, epo
     opt = torch.optim.AdamW(model.parameters(), lr=lr, weight_decay=1e-4)
     per_epoch = len(tr_idx) if not epoch_samples else min(len(tr_idx), int(epoch_samples))
     steps_per_epoch = math.ceil(per_epoch / batch_size)
-    sched = torch.optim.lr_scheduler.OneCycleLR(opt, max_lr=lr, total_steps=epochs * steps_per_epoch,
-                                                pct_start=0.1)
+    total_steps = epochs * steps_per_epoch
+    if total_steps >= 3:
+        # OneCycleLR divides by (pct_start * total_steps - 1): keep the warm-up at least 2 steps so
+        # tiny runs (8 demos x 2 epochs of a one-task program is 10 steps) do not divide by zero.
+        sched = torch.optim.lr_scheduler.OneCycleLR(opt, max_lr=lr, total_steps=total_steps,
+                                                    pct_start=max(0.1, 2.0 / total_steps))
+    else:
+        sched = torch.optim.lr_scheduler.LambdaLR(opt, lambda _: 1.0)
     # Near-future steps matter most; later ones regularise.
     w = torch.exp(-0.15 * torch.arange(CHUNK, dtype=torch.float32))[None, :, None]
     bce = nn.BCEWithLogitsLoss(reduction="none")
