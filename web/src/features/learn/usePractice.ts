@@ -133,6 +133,8 @@ export function usePractice(video: React.RefObject<HTMLVideoElement | null>) {
         setError('The practice connection closed. Start again to keep going.')
         setState('error')
         teardown()
+        // Without a connection nothing scores the camera: stop it, so the panel shows the error and Start again.
+        camera.stop()
         useLesson.getState().dropSession()
       }
     })
