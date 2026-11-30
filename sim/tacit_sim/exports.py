@@ -68,9 +68,15 @@ def export(source, fmt: str, out, stop=None, on_progress=None) -> dict:
                              "detail": {"episodes": written["episodes"], "files_read_back": len(written["files"]),
                                         "failed": bad}}
     else:  # onnx
-        from .serve import PARITY_TOL, export_onnx
+        from .serve import PARITY_TOL, export_onnx, onnx_unavailable
 
-        side = export_onnx(src / "best.pt", out / "policy.onnx")
+        try:
+            side = export_onnx(src / "best.pt", out / "policy.onnx")
+        except Exception as e:  # noqa: BLE001
+            if onnx_unavailable(e):
+                raise Unsupported(f"ONNX export needs the onnx package ({e})",
+                                  "install the serve extra (onnx, onnxruntime), or export lerobot / mcap") from e
+            raise
         err = side["parity"]["max_abs_err"]
         res["validation"] = {"ok": err is not None and err <= PARITY_TOL,
                              "detail": {"max_abs_err": err, "tolerance": PARITY_TOL, "samples": len(side["parity"]["obs"]),

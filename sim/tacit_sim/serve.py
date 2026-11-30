@@ -273,23 +273,42 @@ class _Handler(BaseHTTPRequestHandler):
                                        "total": round(1000 * (time.perf_counter() - t0), 3)}})
 
 
+def onnx_unavailable(e: BaseException) -> bool:
+    """True when an error only means the ONNX packages are not installed (the `serve` extra)."""
+    return isinstance(e, ImportError) or (isinstance(e, RuntimeError) and "onnx" in str(e).lower()
+                                          and "not installed" in str(e).lower())
+
+
 def make_server(policy_path, host: str = "127.0.0.1", port: int = 21031, onnx: bool = True) -> PolicyServer:
-    """A ready server (not yet serving). Exports ONNX next to the policy if asked and not there yet."""
+    """A ready server (not yet serving). Exports ONNX next to the policy if asked and not there yet; without
+    the ONNX packages it serves torch and says so (`/info` `note`), never fails for that."""
     policy_path = Path(policy_path)
     onnx_path = None
     info = info_for(policy_path)
+    note = None
     if onnx:
         onnx_path = policy_path.with_suffix(".onnx")
         side = Path(str(onnx_path) + ".json")
-        if not (onnx_path.exists() and side.exists()
-                and json.loads(side.read_text()).get("sha256") == info["sha256"]):
-            export_onnx(policy_path, onnx_path)
-        info = json.loads(side.read_text())
-    else:
+        try:
+            if not (onnx_path.exists() and side.exists()
+                    and json.loads(side.read_text()).get("sha256") == info["sha256"]):
+                export_onnx(policy_path, onnx_path)
+            info = json.loads(side.read_text())
+        except Exception as e:  # noqa: BLE001 - only a missing package is tolerated
+            if not onnx_unavailable(e):
+                raise
+            onnx_path = None
+            note = f"ONNX is not available here ({e}); serving with torch. Install the serve extra for ONNX Runtime."
+    if onnx_path is None:
         obs = parity_observations()
         info = info | {"parity": {"obs": obs.tolist(), "reference": reference_outputs(policy_path, obs).tolist(),
                                   "max_abs_err": 0.0, "tolerance": PARITY_TOL}}
-    return PolicyServer((host, port), Backend(policy_path, onnx_path), info)
+    backend = Backend(policy_path, onnx_path)
+    if backend.name != "onnxruntime" and onnx and note is None:
+        note = "ONNX Runtime is not installed; serving the ONNX-exported policy's torch original"
+    if note:
+        info = {**info, "note": note}
+    return PolicyServer((host, port), backend, info)
 
 
 def main(argv=None) -> int:
@@ -301,7 +320,8 @@ def main(argv=None) -> int:
     args = ap.parse_args(argv)
     srv = make_server(args.policy, args.host, args.port, onnx=not args.no_onnx)
     print(json.dumps({"ready": True, "url": f"http://{args.host}:{srv.server_address[1]}",
-                      "backend": srv.backend.name}), flush=True)
+                      "backend": srv.backend.name, **({"note": srv.info["note"]} if srv.info.get("note") else {})}),
+          flush=True)
     try:
         srv.serve_forever(poll_interval=0.2)
     except KeyboardInterrupt:

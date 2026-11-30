@@ -278,6 +278,11 @@ async def create_export(request: Request):
     if fmt in EXPORTS_LATER:
         return _unsupported(f"--format {fmt} is not available yet ({EXPORTS_LATER[fmt]})",
                             "export lerobot (v3.0), lerobot-v21, mcap or npz")
+    import importlib.util
+    need = {"onnx": "onnx", "mcap": "mcap_ros2"}.get(fmt)
+    if need and importlib.util.find_spec(need) is None:
+        return _unsupported(f"--format {fmt} needs the {need} package, which is not installed here",
+                            "install Tacit's robot extra, or export lerobot (v3.0), lerobot-v21 or npz")
     if body.get("include_video"):
         return _unsupported("simulation datasets have no video yet (cameras are off by default)",
                             "export without include_video")

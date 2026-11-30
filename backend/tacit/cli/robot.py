@@ -311,7 +311,10 @@ def _minutes(text: str) -> float:
 def _deploy_lines(st: dict, stopped: bool = False) -> None:
     par, lat = st.get("parity") or {}, st.get("latency_ms") or {}
     state = "stopped" if stopped or not st.get("running", True) else ("healthy" if st.get("healthy") else "NOT healthy")
-    _say(False, f"Deploy   {st.get('run_id')} at {st.get('url')} · {state} · CPU (ONNX Runtime)")
+    backend = {"onnxruntime": "ONNX Runtime", "torch": "torch"}.get(st.get("backend") or "", "ONNX Runtime")
+    _say(False, f"Deploy   {st.get('run_id')} at {st.get('url')} · {state} · CPU ({backend})")
+    if st.get("note"):
+        _say(False, f"Note     {st['note']}")
     if par:
         _say(False, f"Parity   max error {par.get('max_abs_err', 0):.1e} over {par.get('samples')} recorded observations "
                     f"(tolerance {par.get('tolerance', 0):.0e})")

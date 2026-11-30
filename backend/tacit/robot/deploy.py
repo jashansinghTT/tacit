@@ -111,6 +111,9 @@ def start(run_id: str, port: int = PORT, log=print, stop=None) -> dict:
 
     client = PolicyClient(url, timeout_s=2.0)
     try:
+        note = client.info().get("note")
+        if note:
+            log(note)                       # e.g. serving with torch: the ONNX packages are not installed
         parity = client.parity_check()
         log(f"Parity: max error {parity['max_abs_err']:.1e} over {parity['samples']} observations (tolerance "
             f"{parity['tolerance']:.0e}) on {parity['backend']}")
@@ -122,7 +125,8 @@ def start(run_id: str, port: int = PORT, log=print, stop=None) -> dict:
         log(f"Latency over {len(client.latencies_ms)} queries: p50 {lat['p50']:.2f} ms, p99 {lat['p99']:.2f} ms")
     finally:
         client.close()
-    st.update(parity=parity, latency_ms={"p50": lat["p50"], "p99": lat["p99"]}, ready_s=ready_s, healthy=True)
+    st.update(parity=parity, latency_ms={"p50": lat["p50"], "p99": lat["p99"]}, ready_s=ready_s, healthy=True,
+              backend=parity.get("backend"), note=note)
     write_json(state_path(), st)
     return st
 
@@ -165,8 +169,8 @@ def public(st: dict | None) -> dict | None:
     """The CONTRACT 3 shape (plus the details the UI shows)."""
     if not st:
         return None
-    keys = ("id", "run_id", "skill_id", "target", "url", "port", "healthy", "running", "parity", "latency_ms",
-            "ready_s", "started_at", "stopped_at", "log", "soak")
+    keys = ("id", "run_id", "skill_id", "target", "url", "port", "healthy", "running", "backend", "note", "parity",
+            "latency_ms", "ready_s", "started_at", "stopped_at", "log", "soak")
     return {k: st.get(k) for k in keys}
 
 
