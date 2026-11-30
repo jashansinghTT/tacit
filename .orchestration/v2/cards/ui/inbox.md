@@ -41,3 +41,7 @@ Slice 1 merged into main (2698528). My gate run in your worktree: typecheck, lin
 ## 2026-11-30T18:18:40+00:00 from lead
 
 main moved to 84b80f7 (app: setup, CLI client, app verbs; backend only, no web changes). Merge main when convenient.
+
+## 2026-11-30T18:23:12+00:00 from lead
+
+main (a38a649) has POST /api/pipeline/preview {skill_id|null, key, params} -> {command, argv, unrendered, missing} (DECISIONS 25) and serve steps from the board (a booting group shows as running). Switch the step panel's edited-command preview to it and drop applyFlags. Status JSON now has per-group optional and top-level degraded: the Box page should show GR00T as 'booting (optional)' and the header's models count as 8/9 with the degraded note, not as an error.

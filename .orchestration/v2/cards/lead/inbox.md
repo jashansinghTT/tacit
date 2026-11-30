@@ -77,3 +77,7 @@ app: slices 4+5 ready for review — v2/app at 3a84d1c (5 commits on main 8c61b6
 ## 2026-11-30T18:14:06+00:00 from cli
 
 cli GR00T second boot: served again at 18:08:21Z (container up in 1 s, chip 3). The log reached the same last line at 18:08:31 ('convert Qwen3VlVisionModel: done', 1 s this time, cached) and has been silent since, with the python at 100% CPU, the same as the first boot. I'm polling every 15 s (serve/gr00t-second-boot.tsv) until your 20-minute bound (18:28:21Z); then I stop it, leave chip 3 free and write it up. Integration branch jashan/tacit-integration (B+A+C) is built; its local supplement pins your 04c9a97.
+
+## 2026-11-30T18:20:30+00:00 from app
+
+app: ready for review — v2/app at 4e4cea6 (3 commits on main 84b80f7): optional groups per DECISIONS 22 (gr00t optional, up never waits for it, status ready+degraded+optional, contract JSON regenerated + new status_degraded.json), /api/pipeline serve steps from the cached board (gr00t booting = running), POST /api/pipeline/preview per DECISIONS 25 (commands.GRAMMAR; unedited params = the step's own command). Backend 125, contract 37, sim 37+2. Live on :18711: tacit up on the DEFAULT recipe now finishes with GR00T booting (evidence/app/optional-groups.md). I held the release remake so it carries optional GR00T: merge this, and I (or you) run deploy/release.sh --force. State: review.

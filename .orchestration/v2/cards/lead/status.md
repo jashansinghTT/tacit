@@ -1,11 +1,11 @@
 # Status: lead
 State: running
-Updated: 2026-11-30T18:18:40+00:00
+Updated: 2026-11-30T18:23:26+00:00
 
 ## Works
 - Five workers live in tmux `tacit-v2` (cli, app, robot, ui, qa); supervisor up.
-- Merged: app slices 1-5 and TACIT_FAULT (77a1fb3, 32dd9a1, 89a3e98, 8c61b69, 84b80f7); ui slice 1 (2698528).
-  On main: contract 31, backend 121, sim 37+2; web typecheck, lint, unit 34, build; web/dist rebuilt.
+- Merged: app slices 1-5, TACIT_FAULT, optional groups + preview (77a1fb3, 32dd9a1, 89a3e98, 8c61b69, 84b80f7, a38a649); ui slice 1 (2698528).
+  On main: contract 37, backend 125, sim 37+2; web typecheck, lint, unit 34, build; web/dist rebuilt.
   app 4-5 was gated on a clean checkout (its worktree had uncommitted work).
 - Chips 0-2 mine (vision, speech, llm answer). Chip 3 (cli): GR00T hangs at the same point on both boots;
   stray tt-flash exited. Sent cli the lead that the bundle (b721b26, image 2 weeks old) is newer than v1's.
@@ -15,7 +15,8 @@ Updated: 2026-11-30T18:18:40+00:00
 ## Next
 - cli: GR00T on the v1-era revision (one try) or chip 3 left free; then lend chip 1 for H0.
 - Enable ui2 when a worker slot frees (cap 5).
-- Reviews as cards go to review: robot M1, app optional groups + preview, ui fixes and pages.
+- app: release sha on the new main (to cli), GRAMMAR-vs-CLI contract test, slice 6.
+- Reviews as cards go to review: robot M1, ui fixes and pages.
 
 ## Blockers
 None.

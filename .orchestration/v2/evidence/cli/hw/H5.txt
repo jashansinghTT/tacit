@@ -1,0 +1,16 @@
+$ tt launch tacit --list-recipes   (18:21:10Z)
+  ✓ 71 packages installed
+                                                               tacit recipes                                                                
+┏━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓
+┃ recipe  ┃ serves                                                                                   ┃ about                               ┃
+┡━━━━━━━━━╇━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┩
+│ default │ HaMeR (chip 0), Gaze-LLE (chip 0), RF-DETR (chip 0), VGGT-1B (chip 0), Whisper large-v3  │ Nine models on four Blackhole chips │
+│         │ (chip 1), S2 Pro (chip 1), MiniMax Music 3 (chip 1), gpt-oss-20b (chip 2), GR00T N1.7    │                                     │
+│         │ (chip 3)                                                                                 │                                     │
+└─────────┴──────────────────────────────────────────────────────────────────────────────────────────┴─────────────────────────────────────┘
+exit=0 after 11s
+tool dir: /home/jashan/.local/share/tenstorrent/tools/tacit
+1.8G	/home/jashan/.local/share/tenstorrent/tools/tacit
+bin: /home/jashan/.local/share/tenstorrent/tools/tacit/bin/tacit
+tacit 2.0.0b1 (04c9a97)
+torch 2.14.1+cpu cuda None

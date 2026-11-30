@@ -2,7 +2,7 @@
 
 ## v2 (in progress)
 
-Updated: 2026-11-30 18:18 UTC by the lead (tacit-v2-lead)
+Updated: 2026-11-30 18:23 UTC by the lead (tacit-v2-lead)
 
 **State: Phase 2 under way: app slices 1-5 and the ui shell merged; eight models serve through tt; GR00T hangs at boot (being investigated).** The plan is
 `.orchestration/v2/PLAN.md` (Tacit on tt-cli: `tt launch tacit`, `tt tacit …`, a simple Vesper UI, a
@@ -38,6 +38,10 @@ realistic robot pipeline). Decisions with reasons: `.orchestration/v2/DECISIONS.
   show|process|verify`, `jobs`, `logs --follow`, `cancel`, `audit`, `lesson`, `open`. On the real models
   `tacit skill ingest` of a 38 s clip gave a ready skill in 2 min 43 s, followed live. Evidence:
   `.orchestration/v2/evidence/app/slice4-setup.md`, `slice5-verbs.md`.
+- **A stuck GR00T no longer keeps the app down** (a38a649, DECISIONS 22): GR00T is optional in the default recipe;
+  `tacit up` on the real box reuses vision, speech and llm, starts the app and reports GR00T as booting;
+  `tacit status` says `degraded` (8 of 9 models). Edited pipeline steps preview their command through the
+  one renderer (`POST /api/pipeline/preview`, DECISIONS 25). Evidence: `.orchestration/v2/evidence/app/optional-groups.md`.
 - **The new web shell** (ui slice 1, 2698528): React 19.3 and Vesper 0.5.3 with TT Studio's tokens, light/dark/
   system theme, the Open WebUI-style sidebar and header, the seven routes and the v1 redirects, and the CLI
   step panel primitives (command block with a copy that works over plain HTTP, checklist, live log, log
@@ -54,7 +58,7 @@ realistic robot pipeline). Decisions with reasons: `.orchestration/v2/DECISIONS.
   narration on chip 1), clean job log, the skill's pipeline step shows `tt tacit skill process …`.
   Evidence: `.orchestration/v2/evidence/app/real-stack-check.md`. Content quality still to be judged by
   `qa` on the real samples.
-- Tests on `main`: contract 31, backend 121 passed, sim 37 passed (2 skipped); web typecheck, lint, unit 34,
+- Tests on `main`: contract 37, backend 125 passed, sim 37 passed (2 skipped); web typecheck, lint, unit 34,
   build clean.
   Independent regression by `qa` on 32dd9a1: backend, sim, web typecheck/lint/build, mock e2e 27 and the
   v2 API acceptance suite (13 passed, 50 waiting on features, 0 failed); `.orchestration/v2/evidence/qa/RESULTS.md`.
