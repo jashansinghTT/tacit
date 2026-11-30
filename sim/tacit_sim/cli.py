@@ -201,13 +201,20 @@ def _run_train(args, dataset_dir, out_dir, cfg, quiet=False):
     sv: dict[int, str] = {}
     t0 = time.time()
     tty = sys.stderr.isatty() and not quiet
+    every = max(1000, cfg.steps // 10)
+    printed = {"bucket": 0}
 
     def on_event(e):
         if e["type"] == "metrics":
             last[e["seed"]] = e
             if e.get("sim_val_n"):
                 sv[e["seed"]] = f"{e['sim_val_k']}/{e['sim_val_n']}"
-            if not quiet and (tty or e["step"] % max(1000, cfg.steps // 10) == 0 or e["step"] == cfg.steps):
+            # Without a terminal: one line each time the slowest seed passes another tenth.
+            slowest = min(r["step"] for r in last.values()) if len(last) == len(cfg.seeds) else 0
+            due = slowest // every > printed["bucket"] or slowest == cfg.steps
+            if due:
+                printed["bucket"] = slowest // every + (1 if slowest == cfg.steps else 0)
+            if not quiet and (tty or due):
                 line = "  ".join(f"seed {s} {r['step']}/{cfg.steps} loss {r['loss']:.4f}"
                                  + (f" sim-val {sv[s]}" if s in sv else "") for s, r in sorted(last.items()))
                 if tty:

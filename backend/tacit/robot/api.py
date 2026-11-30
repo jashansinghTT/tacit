@@ -5,7 +5,6 @@ Included by `app.py` with one line. The v1 `/api/robot/...` routes are untouched
 """
 from __future__ import annotations
 
-import shlex
 import tempfile
 from pathlib import Path
 
@@ -13,8 +12,10 @@ from fastapi import APIRouter, Request
 from fastapi.responses import FileResponse, JSONResponse
 
 from .. import jobs
+from ..commands import render
 from ..storage import BadId, check_id, load_skill, read_json
 from . import runs, stages
+from .stages import LANE
 from .lab import program_for, sim
 
 
@@ -30,39 +31,6 @@ SPLIT_NAMES = {"val": "val", "test_id": "test_id", "test-id": "test_id", "test_o
                "test-ood": "test_ood"}
 EXPORT_FORMATS = ("lerobot", "lerobot-v21", "gr00t", "mcap", "onnx", "npz")
 EXPORTS_LATER = {"gr00t": "M3 (GR00T v2.1 + modality.json)", "mcap": "M2 (ROS 2 MCAP)", "onnx": "M2 (ONNX policy)"}
-
-
-# ------------------------------------------------------------------------------------------ commands
-
-def render(verb: str, *args, **opts) -> dict:
-    """`tacit.commands.render` (app card) when present, else a local stand-in with the same contract."""
-    try:
-        from ..commands import render as app_render  # type: ignore[attr-defined]
-    except ImportError:
-        return _render_stub(verb, *args, **opts)
-    return app_render(verb, *args, **opts)
-
-
-def _render_stub(verb: str, *args, **opts) -> dict:
-    argv = ["tt", "tacit", *verb.split(), *(str(a) for a in args)]
-    for k, v in opts.items():
-        if v is None or v is False:
-            continue
-        flag = "--" + k.replace("_", "-")
-        if v is True:
-            argv.append(flag)
-        elif isinstance(v, (list, tuple)):
-            argv += [flag, ",".join(str(x) for x in v)]
-        else:
-            argv += [flag, str(v)]
-    return {"command": shlex.join(argv), "argv": argv}
-
-
-def _set_cli(job: jobs.Job, verb: str, *args, **opts) -> None:
-    r = render(verb, *args, **opts)
-    job.cli, job.argv = r["command"], r["argv"]
-    if hasattr(job, "set_cli"):
-        job.set_cli(r["command"], r["argv"])
 
 
 # ------------------------------------------------------------------------------------------ errors
@@ -228,10 +196,10 @@ async def train(dataset_id: str, request: Request):
         return _err(400, "bad_request", str(e))
     run_id, d, _ = runs.create("tr", skill_id, dataset_id=dataset_id, policy=cfg.policy, config=cfg.to_json(),
                                device=cfg.device, seeds=list(cfg.seeds), preset=body.get("preset") or "realistic")
-    job = jobs.create("train_v2", skill_id, ["train"])
-    _set_cli(job, "train", dataset_id, steps=cfg.steps, seeds=len(cfg.seeds), preset=body.get("preset"))
+    job = jobs.create("train_v2", skill_id, [{"name": "train", "label": "Train the policy"}],
+                      cli=render("train", dataset_id, steps=cfg.steps, seeds=len(cfg.seeds), preset=body.get("preset")))
     runs.update(d, job_id=job.id)
-    jobs.run(job, lambda j: stages.train_run(j, skill_id, ds_dir, run_id, d, cfg))
+    jobs.run(job, lambda j: stages.train_run(j, skill_id, ds_dir, run_id, d, cfg), lane=LANE)
     return {"job_id": job.id, "run_id": run_id}
 
 
@@ -268,11 +236,12 @@ async def create_eval(request: Request):
         return _err(400, "bad_request", str(e))
     eval_id, d, _ = runs.create("ev", skill_id, target=target, baseline=baseline, splits_requested=splits,
                                 episodes=episodes)
-    job = jobs.create("eval", skill_id, ["evaluate"])
-    _set_cli(job, "eval", target, skill=skill_id, split=[s.replace("_", "-") for s in splits], episodes=episodes,
-             baseline=baseline)
+    job = jobs.create("eval", skill_id, [{"name": "evaluate", "label": "Evaluate in simulation"}],
+                      cli=render("eval", target, skill=skill_id, split=[s.replace("_", "-") for s in splits],
+                                 episodes=episodes, baseline=baseline))
     runs.update(d, job_id=job.id)
-    jobs.run(job, lambda j: stages.eval_run(j, skill_id, eval_id, d, target, baseline, splits, episodes, workers))
+    jobs.run(job, lambda j: stages.eval_run(j, skill_id, eval_id, d, target, baseline, splits, episodes, workers),
+             lane=LANE)
     return {"job_id": job.id, "eval_id": eval_id}
 
 
@@ -300,10 +269,10 @@ async def create_export(request: Request):
     if (read_json(ds_dir / "manifest.json") or {}).get("status") != "done":
         return _err(409, "not_ready", f"dataset {source} is not done")
     export_id, d, _ = runs.create("ex", skill_id, source=source, format=fmt)
-    job = jobs.create("export", skill_id, ["export"])
-    _set_cli(job, "export", source, format=fmt)
+    job = jobs.create("export", skill_id, [{"name": "export", "label": f"Export as {fmt}"}],
+                      cli=render("export", source, format=fmt))
     runs.update(d, job_id=job.id)
-    jobs.run(job, lambda j: stages.export_run(j, skill_id, export_id, d, source, fmt))
+    jobs.run(job, lambda j: stages.export_run(j, skill_id, export_id, d, source, fmt), lane=LANE)
     return {"job_id": job.id, "export_id": export_id}
 
 
@@ -365,9 +334,9 @@ async def task_check(skill_id: str, request: Request):
         return _err(400, "bad_request", str(e))
     if (busy := _busy(skill_id, "task_check")):
         return {"job_id": busy}
-    job = jobs.create("task_check", skill_id, ["check"])
-    _set_cli(job, "task check", skill_id, episodes=episodes if episodes != 20 else None)
-    jobs.run(job, lambda j: stages.task_check(j, skill_id, episodes))
+    job = jobs.create("task_check", skill_id, [{"name": "check", "label": "Scripted expert per split"}],
+                      cli=render("task check", skill_id, episodes=episodes if episodes != 20 else None))
+    jobs.run(job, lambda j: stages.task_check(j, skill_id, episodes), lane=LANE)
     return {"job_id": job.id}
 
 
@@ -400,11 +369,12 @@ async def create_dataset(skill_id: str, request: Request):
 
     ds_id, d, _ = runs.create("ds", skill_id, task_hash=task_hash(spec), episodes=episodes, source=source, seed=seed,
                               preset=body.get("preset") or "realistic")
-    job = jobs.create("dataset", skill_id, ["generate", "validate"])
-    _set_cli(job, "dataset build", skill_id, preset=body.get("preset"),
-             episodes=episodes if episodes != p["episodes"] else None)
+    job = jobs.create("dataset", skill_id, [{"name": "generate", "label": "Generate demonstrations"},
+                                            {"name": "validate", "label": "Validate the LeRobot dataset"}],
+                      cli=render("dataset build", skill_id, preset=body.get("preset"),
+                                 episodes=episodes if episodes != p["episodes"] else None))
     runs.update(d, job_id=job.id)
-    jobs.run(job, lambda j: stages.build_dataset(j, skill_id, ds_id, d, episodes, seed, workers, source))
+    jobs.run(job, lambda j: stages.build_dataset(j, skill_id, ds_id, d, episodes, seed, workers, source), lane=LANE)
     return {"job_id": job.id, "dataset_id": ds_id}
 
 
@@ -452,29 +422,30 @@ def pipeline_state(skill_id: str) -> dict[str, dict]:
                 "params": {"preset": "realistic", "episodes": q["dataset"]["episodes"], "source": "scripted",
                            "workers": 6, "seed": 0}},
     }
-    ds_arg = ds_done["id"] if ds_done else "<dataset>"
+    # A step whose input does not exist yet has no command (a placeholder cannot be copied and run).
     out["train"] = {
         "status": _status(tr), "job_id": (tr or {}).get("job_id"),
         "summary": (f"best seed {tr['best']['seed']} @ step {tr['best']['step']}"
                     + (f", sim-val {S.fmt_rate(tr['best']['sim_val'])}" if tr["best"].get("sim_val") else "")
-                    if tr and tr.get("best") else ""),
+                    if tr and tr.get("best") else "" if ds_done else "Build a dataset first"),
         "runs_on": "cpu",
-        "cli": {"verb": "train", "args": [ds_arg], "opts": {"steps": q["train"]["steps"], "seeds": q["train"]["seeds"]}},
+        "cli": ({"verb": "train", "args": [ds_done["id"]],
+                 "opts": {"steps": q["train"]["steps"], "seeds": q["train"]["seeds"]}} if ds_done else None),
         "run": ({"method": "POST", "path": f"/api/v2/robot/datasets/{ds_done['id']}/train",
                  "params": {"preset": "realistic", "steps": q["train"]["steps"], "seeds": q["train"]["seeds"],
                             "policy": "bc-mlp" if ds_done.get("observation", "privileged") == "privileged"
                             else "bc-mlp-noisy", "device": "cpu"}}
                 if ds_done else None),
     }
-    run_arg = tr_done["id"] if tr_done else "<run>"
     splits = q["eval"]["splits"]
     out["eval"] = {
         "status": _status(ev), "job_id": (ev or {}).get("job_id"),
-        "summary": ("; ".join(f"{s['name']} {S.fmt_rate(s)}" for s in ev.get("splits", [])) if ev else ""),
+        "summary": ("; ".join(f"{s['name']} {S.fmt_rate(s)}" for s in ev.get("splits", [])) if ev and ev.get("splits")
+                    else "" if tr_done else "Train a policy first"),
         "runs_on": "cpu",
-        "cli": {"verb": "eval", "args": [run_arg],
-                "opts": {"skill": skill_id, "split": [s.replace("_", "-") for s in splits],
-                         "episodes": q["eval"]["episodes"], "baseline": "scripted"}},
+        "cli": ({"verb": "eval", "args": [tr_done["id"]],
+                 "opts": {"skill": skill_id, "split": [s.replace("_", "-") for s in splits],
+                          "episodes": q["eval"]["episodes"], "baseline": "scripted"}} if tr_done else None),
         "run": ({"method": "POST", "path": "/api/v2/robot/evals",
                  "params": {"skill_id": skill_id, "target": tr_done["id"], "splits": splits,
                             "episodes": q["eval"]["episodes"], "workers": 6, "baseline": "scripted"}}
@@ -483,15 +454,16 @@ def pipeline_state(skill_id: str) -> dict[str, dict]:
     out["export"] = {
         "status": _status(ex), "job_id": (ex or {}).get("job_id"),
         "summary": (f"{ex['format']}: {len(ex.get('files') or [])} files, "
-                    f"{'valid' if (ex.get('validation') or {}).get('ok') else 'not validated'}" if ex else ""),
+                    f"{'valid' if (ex.get('validation') or {}).get('ok') else 'not validated'}" if ex
+                    else "" if ds_done else "Build a dataset first"),
         "runs_on": "cpu",
-        "cli": {"verb": "export", "args": [ds_arg], "opts": {"format": "lerobot"}},
+        "cli": {"verb": "export", "args": [ds_done["id"]], "opts": {"format": "lerobot"}} if ds_done else None,
         "run": ({"method": "POST", "path": "/api/v2/robot/exports", "params": {"source": ds_done["id"], "format": "lerobot"}}
                 if ds_done else None),
     }
     out["deploy"] = {
-        "status": "idle", "job_id": None, "summary": "policy server lands with M2", "runs_on": "cpu",
-        "cli": {"verb": "deploy", "args": [run_arg], "opts": {}}, "run": None,
+        "status": "idle", "job_id": None, "summary": "The policy server is not in this build yet", "runs_on": "cpu",
+        "cli": {"verb": "deploy", "args": [tr_done["id"]], "opts": {}} if tr_done else None, "run": None,
     }
     return out
 

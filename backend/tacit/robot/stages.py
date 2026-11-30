@@ -1,36 +1,42 @@
 """Robot v2 job runners: task check, dataset, train, eval and export as jobs in the shared job system.
 
-Every runner holds the CPU slot (`queue.cpu_slot`) while it works, runs the `tacit_sim` call on a
-niced thread, turns its callbacks into job progress, keeps the artifact's manifest current, and
-stops when the job is cancelled (the sim functions poll `stop`).
+The routes start them on the `robot` lane (`jobs.run(..., lane=LANE)`), so one CPU-heavy robot job
+runs at a time and the others wait as `queued`. Each runner runs the `tacit_sim` call on a niced
+thread with the job's context (so `tacit_sim` log records land in the job's log), turns its callbacks
+into progress and log lines, keeps the artifact's manifest current, and stops when the job is
+cancelled (the sim functions poll `stop`).
 """
 from __future__ import annotations
 
 import asyncio
+import contextvars
 import json
 import shutil
 import threading
 from pathlib import Path
 
-from .. import jobs
+from .. import failures, jobs
 from ..storage import load_skill, read_json, write_json
-from . import queue, runs
+from . import runs
 from .lab import _SIM_POOL, program_for, sim
+
+LANE = "robot"
 
 TRAIN_KEYS = ("policy", "steps", "batch", "lr", "device", "val_every", "sim_val_every", "sim_val_episodes",
               "sim_val_workers")
 
 
 def cancelled(job: jobs.Job) -> bool:
-    return bool(getattr(job, "cancel_requested", False)) or job.status in ("cancelling", "cancelled")
+    return job.cancel_event.is_set() or job.status in ("cancelling", "cancelled")
 
 
 async def in_thread(job: jobs.Job, fn, *args, **kwargs):
-    """Run `fn(*args, stop=..., **kwargs)` on the niced sim pool. Cancelling the asyncio task (or the
-    job) sets the stop flag and waits for the sim to wind down before re-raising."""
+    """Run `fn(*args, stop=..., **kwargs)` on the niced sim pool, in the job's context. Cancelling the
+    job (or its task) sets the stop flag and waits for the sim to wind down before re-raising."""
     flag = threading.Event()
     kwargs["stop"] = lambda: flag.is_set() or cancelled(job)
-    fut = asyncio.get_running_loop().run_in_executor(_SIM_POOL, lambda: fn(*args, **kwargs))
+    ctx = contextvars.copy_context()
+    fut = asyncio.get_running_loop().run_in_executor(_SIM_POOL, lambda: ctx.run(fn, *args, **kwargs))
     try:
         return await asyncio.shield(fut)
     except asyncio.CancelledError:
@@ -70,26 +76,25 @@ def put_task(skill_id: str, spec: dict) -> dict:
 
 
 async def _guard(job: jobs.Job, d: Path | None, body):
-    """Run `body()` in the CPU slot; record the outcome in the manifest at `d`."""
-    try:
-        async with queue.cpu_slot(job):
-            if d is not None:
-                runs.update(d, status="running", job_id=job.id, started_at=runs._now())
-            res = await body()
-            if d is not None:
-                runs.update(d, status="done", finished_at=runs._now())
-        return res
-    except BaseException as e:
-        from tacit_sim.control import Cancelled
+    """Run `body()` (the lane is already held); record the outcome in the manifest at `d`."""
+    from tacit_sim.control import Cancelled
 
+    if d is not None:
+        runs.update(d, status="running", job_id=job.id, started_at=runs._now())
+    try:
+        res = await body()
+    except BaseException as e:
         if d is not None:
-            if isinstance(e, (Cancelled, asyncio.CancelledError)) or cancelled(job):
+            if isinstance(e, (Cancelled, jobs.Cancelled, asyncio.CancelledError)) or cancelled(job):
                 runs.update(d, status="cancelled", finished_at=runs._now())
             else:
                 runs.update(d, status="failed", error=str(e)[:500], finished_at=runs._now())
         if isinstance(e, Cancelled):
-            job.status = "cancelled"
+            raise jobs.Cancelled(str(e)) from e      # the job system marks it cancelled, not failed
         raise
+    if d is not None:
+        runs.update(d, status="done", finished_at=runs._now())
+    return res
 
 
 # ------------------------------------------------------------------------------------------ task
@@ -166,9 +171,9 @@ async def train_run(job: jobs.Job, skill_id: str, ds_dir: Path, run_id: str, d: 
             prog(done, "  ".join(f"seed {s} {r['step']}/{cfg.steps} loss {r['loss']:.4f}"
                                  for s, r in sorted(latest.items())))
             job.result = {"run_id": run_id, "metrics": curve[-300:]}
-        elif e["type"] == "checkpoint" and e.get("sim_val"):
-            loop.call_soon_threadsafe(job.stage_progress, job._stage(job.stage).get("progress", 0.0),
-                                      f"seed {e['seed']} step {e['step']}: sim-val {S.fmt_rate(e['sim_val'])}")
+        elif e["type"] == "checkpoint":
+            job.log(f"seed {e['seed']} step {e['step']}: validation loss {e['val_loss']:.4f}"
+                    + (f", simulated validation {S.fmt_rate(e['sim_val'])}" if e.get("sim_val") else ""))
 
     async def body():
         job.start_stage("train", models=["PyTorch@cpu", "MuJoCo@cpu"],
@@ -279,3 +284,31 @@ def _files(root: Path) -> list[dict]:
                 h.update(chunk)
         out.append({"path": str(p.relative_to(root)), "bytes": p.stat().st_size, "sha256": h.hexdigest()})
     return out
+
+
+# ------------------------------------------------------------------------------------------ failure cards
+
+def _register_failures() -> None:
+    """tt-cli failure cards for the sim's own errors (the rest fall through to the generic card)."""
+    try:
+        from tacit_sim.control import Unsupported
+        from tacit_sim.task import TaskError
+    except ImportError:
+        return
+
+    def unsupported(e, job):
+        return {"cause": str(e), "consequence": "Nothing was run.",
+                "actions": [failures.action(e.next_step, "link")]}
+
+    def task_error(e, job):
+        sid = getattr(job, "skill_id", None)
+        return {"cause": f"The task spec is not valid: {e}",
+                "consequence": "The robot step did not start; nothing was written.",
+                "actions": [failures.action("Check the task", "command",
+                                            failures.commands.render("task check", sid)["command"] if sid else None)]}
+
+    failures.register(Unsupported, unsupported)
+    failures.register(TaskError, task_error)
+
+
+_register_failures()

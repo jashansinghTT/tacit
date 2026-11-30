@@ -163,17 +163,39 @@ def test_pipeline_state_of_a_fresh_skill():
     from tacit.robot.api import pipeline_state
 
     st = pipeline_state(_skill())
-    assert st["task"]["status"] == "idle" and st["train"]["run"] is None and st["train"]["cli"]["args"] == ["<dataset>"]
+    assert st["task"]["status"] == "idle" and st["task"]["cli"]["verb"] == "task check"
+    assert st["dataset"]["run"]["params"]["preset"] == "realistic"
+    for key in ("train", "eval", "export", "deploy"):          # nothing to run them on yet
+        assert st[key]["cli"] is None and st[key]["run"] is None, key
+    assert st["train"]["summary"] == "Build a dataset first"
 
 
-def test_cli_render_stub():
-    from tacit.robot.api import _render_stub
+def test_jobs_carry_their_command_and_log(pipeline):
+    sid, ds = pipeline["skill_id"], pipeline["dataset_id"]
+    assert pipeline["dataset_job"]["cli"] == f"tt tacit dataset build {sid} --episodes 4"
+    assert pipeline["dataset_job"]["argv"][:4] == ["tt", "tacit", "dataset", "build"]
+    assert pipeline["train_job"]["cli"] == f"tt tacit train {ds} --steps 20 --seeds 1"
+    assert pipeline["eval_job"]["cli"] == (f"tt tacit eval {pipeline['run_id']} --skill {sid} --split test-id "
+                                           "--episodes 2 --baseline scripted")
+    assert pipeline["export_job"]["cli"] == f"tt tacit export {ds} --format lerobot-v21"
+    assert pipeline["check"]["cli"] == f"tt tacit task check {sid} --episodes 2"
+    texts = [line["text"] for line in pipeline["train_job"]["log_tail"]]
+    assert any("simulated validation" in t for t in texts)
+    assert [s["label"] for s in pipeline["dataset_job"]["stages"]] == ["Generate demonstrations",
+                                                                     "Validate the LeRobot dataset"]
 
-    r = _render_stub("eval", "tr_1a2b", skill="sk_9", split=["test-id", "test-ood"], episodes=100, baseline=None,
-                     dry_run=True)
-    assert r["argv"] == ["tt", "tacit", "eval", "tr_1a2b", "--skill", "sk_9", "--split", "test-id,test-ood",
-                         "--episodes", "100", "--dry-run"]
-    assert r["command"] == "tt tacit eval tr_1a2b --skill sk_9 --split test-id,test-ood --episodes 100 --dry-run"
+
+def test_cancel_stops_a_dataset_build(api):
+    sid = _skill()
+    r = api.post(f"/api/v2/robot/{sid}/datasets", json={"episodes": 400, "workers": 2}).json()
+    t0 = time.time()
+    while api.get(f"/api/jobs/{r['job_id']}").json()["status"] != "running" and time.time() - t0 < 60:
+        time.sleep(0.1)
+    time.sleep(1.0)
+    assert api.post(f"/api/jobs/{r['job_id']}/cancel").status_code == 200
+    j = _wait(api, r["job_id"], timeout=60)
+    assert j["status"] == "cancelled"
+    assert api.get(f"/api/v2/robot/datasets/{r['dataset_id']}").json()["status"] == "cancelled"
 
 
 @pytest.mark.parametrize("method, path, body, status", [
