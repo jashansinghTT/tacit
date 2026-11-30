@@ -396,7 +396,6 @@ export function startExport(body: Record<string, unknown>) {
 }
 
 export function startDeploy(body: Record<string, unknown>): { job_id: string; id: string } | null {
-  if (!localStorageFlag('tacit.mock.deploy')) throw unsupported('Deploy is not in this build yet.', 'Export the policy and serve it yourself for now.')
   const runId = String(body.run_id ?? '')
   const found = findRun(runId)
   if (!found) return null
@@ -405,14 +404,21 @@ export function startDeploy(body: Record<string, unknown>): { job_id: string; id
   const port = Number(body.port ?? 21031)
   const job_id = start('deploy', skillId, body, render('deploy', [runId]), {
     onDone: () => {
-      r.deploy = { id, skill_id: skillId, run_id: runId, target: 'cpu', url: `http://127.0.0.1:${port}`, healthy: true, parity: { ok: true, max_abs_diff: 2.1e-6 }, latency_ms: { p50: 1.8, p99: 4.6 }, started_at: isoAgo(0) }
+      // one server per box, as the app: a new deploy replaces the last
+      for (const other of robots.values()) other.deploy = null
+      r.deploy = {
+        id, skill_id: skillId, run_id: runId, target: 'cpu', url: `http://127.0.0.1:${port}`, port, healthy: true, running: true,
+        parity: { ok: true, max_abs_err: 2.1e-6, tolerance: 1e-4, samples: 8, backend: 'onnxruntime' },
+        latency_ms: { p50: 1.8, p99: 4.6 }, ready_s: 2.4, started_at: isoAgo(0), stopped_at: null, soak: null,
+      }
     },
   })
   return { job_id, id }
 }
 
+/** `DELETE /api/v2/robot/deploy`: the server stops; its record stays, stopped. */
 export function stopDeploy() {
-  for (const r of robots.values()) r.deploy = null
+  for (const r of robots.values()) if (r.deploy) Object.assign(r.deploy, { running: false, healthy: false, stopped_at: isoAgo(0) })
 }
 
 export function currentDeploy() {
@@ -523,7 +529,7 @@ export function pipelineState(skillId: string): Record<string, St> {
   out.deploy = {
     status: depActive ? depJob!.status : dep?.healthy ? 'done' : depJob?.status === 'failed' ? 'failed' : 'idle',
     job_id: depJob?.id ?? null,
-    summary: dep ? `serving ${dep.run_id} at ${dep.url}, parity ok, p50 ${dep.latency_ms?.p50} ms` : trDone ? '' : 'Train a policy first',
+    summary: dep?.running ? `serving ${dep.run_id} at ${dep.url}, parity ok, p50 ${dep.latency_ms?.p50} ms` : dep ? `stopped ${dep.run_id}` : trDone ? '' : 'Train a policy first',
     runs_on: 'cpu',
     cli: trDone ? { verb: 'deploy', args: [trDone.id], opts: {} } : null,
     run: trDone ? { method: 'POST', path: '/api/v2/robot/deploy', params: { run_id: trDone.id, target: 'cpu', port: 21031 } } : null,

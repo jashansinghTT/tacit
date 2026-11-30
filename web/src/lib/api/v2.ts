@@ -54,6 +54,8 @@ export const v2 = {
   evaluation: (id: string) => request<EvalInfo>(`/api/v2/robot/evals/${id}`),
   exportInfo: (id: string) => request<ExportInfo>(`/api/v2/robot/exports/${id}`),
   deploy: () => request<DeployInfo | null>('/api/v2/robot/deploy'),
+  /** Stops the policy server the app started (`tt tacit deploy --stop`). */
+  stopDeploy: () => request<unknown>('/api/v2/robot/deploy', { method: 'DELETE' }),
   /** An eval's `episodes_url`: every episode as CSV (parse with `parseEpisodes`). */
   episodesCsv: (url: string) => request<string>(url),
 

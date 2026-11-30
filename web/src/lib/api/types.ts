@@ -1008,15 +1008,39 @@ export interface LeRobotValidation {
   checks?: string[]
 }
 
+/** The deployed policy server (`GET /api/v2/robot/deploy`); one per box. */
 export interface DeployInfo {
   id: string
   run_id: string
+  skill_id?: string
   target: string
   url: string
+  port?: number
   healthy: boolean
-  parity: { ok: boolean; max_abs_diff: number } | null
+  /** The server process is up (false once stopped). */
+  running?: boolean
+  /** The server's answers against the trained policy's on recorded observations. */
+  parity: { ok: boolean; max_abs_err: number | null; tolerance?: number; samples?: number; backend?: string } | null
   latency_ms: { p50: number; p99: number } | null
+  ready_s?: number
   started_at: string
+  stopped_at?: string | null
+  /** The last soak: closed-loop episodes against the server. */
+  soak?: SoakResult | null
+}
+
+export interface SoakResult {
+  seconds: number
+  episodes: number
+  success: Rate
+  queries: number
+  errors: number
+  timeouts: number
+  late?: number
+  latency_ms: { p50: number; p99: number; max?: number }
+  fallbacks?: number
+  holds?: number
+  lost?: number
 }
 
 /** The simulated task in short (`GET /api/v2/robot/{skill}` → `task.summary`). */

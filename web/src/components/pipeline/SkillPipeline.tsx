@@ -11,7 +11,7 @@ import { summarizeBox, useBoxStatus } from '@/lib/box'
 import { isFinal, useJobs, usePipeline, useSkillPipeline } from '@/lib/jobs'
 import { PipelineStepPanel } from '@/components/step/PipelineStepPanel'
 import { MONO_STATUS } from '@/components/step/status'
-import { DatasetResult, EvalResult, ExportResult, ProcessResult, TaskOverview, TaskResult, TrainResult } from './StepResults'
+import { DatasetResult, DeployStatus, EvalResult, ExportResult, ProcessResult, TaskOverview, TaskResult, TrainResult } from './StepResults'
 
 /** What a step without a command waits for (CONTRACT 2: `command` is null until its input exists). */
 const NEEDS: Record<string, string> = { task: 'skill', dataset: 'task', train: 'dataset', eval: 'train', export: 'dataset', deploy: 'train' }
@@ -136,6 +136,8 @@ export function SkillPipeline({ skill }: { skill: Skill }) {
                 return { body: <EvalResult ev={o?.evals?.find((e) => e.status === 'done')} /> }
               case 'export':
                 return { body: <ExportResult ex={o?.exports?.[0]} /> }
+              case 'deploy':
+                return { input: <DeployStatus skillId={skill.id} /> }
               default:
                 return {}
             }

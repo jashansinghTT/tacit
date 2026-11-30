@@ -1,7 +1,9 @@
 import { lazy, Suspense, useState, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
-import { useQuery } from '@tanstack/react-query'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { Button } from '@tenstorrent/vesper/button'
 import { Skeleton } from '@tenstorrent/vesper/skeleton'
+import { StatusIndicator } from '@tenstorrent/vesper/status-indicator'
 import { Tag } from '@tenstorrent/vesper/tag'
 import { TextButton } from '@tenstorrent/vesper/text-button'
 import { ArrowRight, Download, Eye, EyeSlash } from '@tenstorrent/vesper/icons'
@@ -16,6 +18,7 @@ import { CopyField } from '@/components/ui/CopyField'
 import { DiffBar, RateBar, rateText } from '@/components/charts/RateBar'
 import { LossChart, SimValChart } from '@/components/charts/TrainCharts'
 import { TrialGrid } from './TrialGrid'
+import { MONO_STATUS } from '@/components/step/status'
 import { CATEGORY, SPLIT } from './labels'
 
 export function fmtBytes(b: number | null | undefined) {
@@ -683,3 +686,58 @@ export function ExportResult({ ex }: { ex: ExportInfo | null | undefined }) {
   )
 }
 
+// --------------------------------------------------------------------------------- 07 deploy
+/**
+ * The box's policy server (`GET /api/v2/robot/deploy`, one per box): where it answers, whether it
+ * matches the trained policy, how fast, and its last soak; Stop is `DELETE` (only the process the app
+ * started). Shown whenever the deploy step is open, so a stopped server still says so.
+ */
+export function DeployStatus({ skillId }: { skillId: string }) {
+  const qc = useQueryClient()
+  const q = useQuery({ queryKey: ['v2', 'deploy'], queryFn: v2.deploy, refetchInterval: 10_000, retry: false })
+  const stop = useMutation({
+    mutationFn: v2.stopDeploy,
+    onSettled: () => {
+      void qc.invalidateQueries({ queryKey: ['v2', 'deploy'] })
+      void qc.invalidateQueries({ queryKey: ['v2', 'pipeline'] })
+    },
+  })
+  const d = q.data
+  if (!d) return null
+  if (d.skill_id && d.skill_id !== skillId) {
+    if (!d.running) return null
+    return (
+      <Typography variant="copy-xs" className="text-vesper-text-secondary" data-testid="deploy-other">
+        The box serves another skill's policy ({d.run_id}) at {d.url}; deploying this one replaces it.
+      </Typography>
+    )
+  }
+  const running = d.running ?? d.healthy
+  const p = d.parity
+  const soak = d.soak
+  return (
+    <div className="flex flex-col gap-vesper-3" data-testid="deploy-status">
+      <div className="flex flex-wrap items-center gap-vesper-3">
+        <StatusIndicator as="span" state={running ? (d.healthy ? 'ready' : 'error') : 'cancelled'} label={running ? (d.healthy ? 'Serving' : 'Not answering') : 'Stopped'} className={MONO_STATUS} />
+        <Typography as="span" variant="copy-sm-mono">
+          {d.run_id} at {d.url}
+        </Typography>
+        {running && (
+          <Button type="button" size="sm" variant="tertiary" className="ml-auto" disabled={stop.isPending} onClick={() => stop.mutate()} data-testid="deploy-stop">
+            Stop the server
+          </Button>
+        )}
+      </div>
+      <Facts
+        items={[
+          ['Matches training', p ? `${p.ok ? 'yes' : 'no'}${p.max_abs_err != null ? `, largest difference ${p.max_abs_err.toExponential(1)}` : ''}${p.tolerance != null ? ` (allowed ${p.tolerance.toExponential(0)})` : ''}` : '---'],
+          ['Checked on', p?.samples != null ? `${p.samples} recorded observations${p.backend ? `, ${p.backend}` : ''}` : '---'],
+          ['Latency', d.latency_ms ? `p50 ${d.latency_ms.p50.toFixed(2)} ms, p99 ${d.latency_ms.p99.toFixed(2)} ms` : '---'],
+          ['Ready in', d.ready_s != null ? `${d.ready_s.toFixed(1)} s` : '---'],
+          [running ? 'Started' : 'Stopped', new Date((running ? d.started_at : d.stopped_at) ?? d.started_at).toLocaleString()],
+          ['Soak', soak ? `${soak.episodes} episodes, ${rateText(soak.success)}; ${soak.errors} errors, ${soak.timeouts} timeouts, p99 ${soak.latency_ms.p99.toFixed(1)} ms` : 'not run'],
+        ]}
+      />
+    </div>
+  )
+}
