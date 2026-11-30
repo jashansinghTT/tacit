@@ -351,6 +351,7 @@ async def skills_get(skill_id: str):
     src.pop("raw_path", None)
     sk["source"] = src
     sk["listing_id"] = sk.get("listing_id")
+    sk["written_without"] = sk.get("written_without") or []   # DECISIONS 40: ["llm"] when the steps are drafts
     sk["consent"] = people.view(sk.get("consent"))
     job = jobs.active_for(skill_id, "process")
     sk["job_id"] = job.id if job else None
