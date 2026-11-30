@@ -111,12 +111,9 @@ export function SkillPipeline({ skill }: { skill: Skill }) {
                 return { line: s.summary, body: skill.status === 'ready' ? <ProcessResult skill={skill} /> : undefined }
               case 'task':
                 return {
-                  body: (
-                    <>
-                      <TaskResult check={o?.task?.check} />
-                      {s.status !== 'waiting' && <TaskOverview skillId={skill.id} program={o?.program} summary={o?.task?.summary} />}
-                    </>
-                  ),
+                  body: <TaskResult check={o?.task?.check} />,
+                  // the program and the scene, and their preview, before the first check too
+                  input: <TaskOverview skillId={skill.id} program={o?.program} summary={o?.task?.summary} />,
                 }
               case 'dataset':
                 return { body: <DatasetResult ds={o?.datasets?.[0]} /> }

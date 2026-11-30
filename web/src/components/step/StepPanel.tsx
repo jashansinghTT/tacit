@@ -73,6 +73,8 @@ export interface StepPanelProps {
   resultLine?: ReactNode
   /** Everything else the step produced, shown when expanded. */
   result?: ReactNode
+  /** What the step works on, shown whenever it is expanded and not waiting (the task step's program). */
+  input?: ReactNode
   /** "3m 34s", for the done announcement. */
   duration?: string | null
   onRun?: () => void
@@ -127,7 +129,7 @@ function ParamField({ p, disabled, onChange }: { p: StepParam; disabled: boolean
  * and one-line result, and any step can be opened.
  */
 export function StepPanel(props: StepPanelProps) {
-  const { stepKey, index, title, summary, runsOn, status, statusLabel: statusWord, stale, next, needs, detail, command, commandNote, params, onParamChange } = props
+  const { stepKey, index, title, summary, runsOn, status, statusLabel: statusWord, stale, next, needs, detail, command, commandNote, params, onParamChange, input } = props
   const { checklist, progress, logTotal, error, errorLive, resultLine, result, duration } = props
   // a step with no job (a model group booting) has no log to show
   const hasLog = props.log !== undefined
@@ -303,6 +305,7 @@ export function StepPanel(props: StepPanelProps) {
                 )}
               </fieldset>
             )}
+            {input && status !== 'waiting' && input}
             {checklist && checklist.length > 0 && <Checklist rows={checklist} />}
             {progress && progress.total > 0 && (
               <div className="flex items-center gap-vesper-3" data-testid={`step-${stepKey}-progress`}>

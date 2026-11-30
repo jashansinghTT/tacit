@@ -48,6 +48,10 @@ test('the task step shows the robot program and the scene it becomes', async ({ 
   if (!REAL) {
     await expect(overview.getByTestId('robot-program')).toContainText('Pick bracket')
     await expect(overview).toContainText('Parts start')
+    // before the first check too: it is what the check will run
+    await page.goto('/skills/sk_valve#step-task')
+    await expect(page.getByTestId('step-task')).toHaveAttribute('data-status', 'idle')
+    await expect(page.getByTestId('task-overview').getByTestId('task-preview')).toBeVisible()
   }
 })
 

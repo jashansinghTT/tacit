@@ -95,6 +95,8 @@ export interface StepResult {
   line?: ReactNode
   /** Everything else, shown when the panel is open and the step is done. */
   body?: ReactNode
+  /** What the step works on, shown whenever the panel is open (not only once it ran). */
+  input?: ReactNode
 }
 
 /**
@@ -235,6 +237,7 @@ export function PipelineStepPanel({
         errorLive={feed.failedWhileWatching}
         resultLine={status === 'waiting' ? null : (res.line ?? (step.summary || null))}
         result={status === 'done' ? res.body : undefined}
+        input={res.input}
         duration={took}
         starting={runStep.isPending}
         onRun={step.run && step.command ? run : undefined}
