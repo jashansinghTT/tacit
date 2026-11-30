@@ -1,5 +1,6 @@
 import type { Page } from '@playwright/test'
 import { mkdirSync } from 'node:fs'
+import { fileURLToPath } from 'node:url'
 import { CMD, COPY, RUN_DIR, expect, test } from './lib'
 
 /**
@@ -16,6 +17,7 @@ test.use({ video: { mode: 'on', size: { width: 1440, height: 900 } }, viewport: 
 test.setTimeout(10 * 60_000)
 
 const PACE = Number(process.env.QA_WALKTHROUGH_PACE ?? 1)
+const RUN_VIDEO = fileURLToPath(new URL('../../public/mock/samples/sort.mp4', import.meta.url))
 
 async function caption(page: Page, text: string, ms = 3200) {
   await page.evaluate((t) => {
@@ -49,7 +51,7 @@ async function point(page: Page, selector: ReturnType<Page['locator']>) {
   await page.waitForTimeout(700 * PACE)
 }
 
-test('walkthrough: from the skills list to a robot-ready policy, with the command behind every step', async ({ page, context }, info) => {
+test('walkthrough: from the skills list to a lesson and a robot-ready policy, with the command behind every step', async ({ page, context }, info) => {
   await context.grantPermissions(['clipboard-read', 'clipboard-write'])
 
   await page.goto('/')
@@ -96,6 +98,49 @@ test('walkthrough: from the skills list to a robot-ready policy, with the comman
     )
   }
 
+  // ui2: the editor's Lesson and Audit tabs, then the trainee's player (read-only: nothing is answered or run)
+  const lessonTab = page.getByRole('tab', { name: /^lesson/i })
+  if (await lessonTab.count()) {
+    await lessonTab.click()
+    await expect(page.getByTestId('lesson-tab')).toBeVisible()
+    await caption(page, 'Lesson: what trainees get. The video with hands, gaze, parts and body overlays, then each step with the expert’s why.', 4500)
+    const answer = page.locator('[data-testid^="answer-open-"]').first()
+    if (await answer.count()) {
+      await point(page, answer.locator('xpath=ancestor::*[starts-with(@data-testid,"lesson-why-")]').first())
+      await caption(page, 'A why the models inferred is marked, and the expert answers it in their own words, by voice or text.')
+    }
+    await point(page, page.getByTestId('lesson-sop'))
+    await caption(page, 'The work instruction, written from the video with the checks an inspector makes.')
+    await page.getByRole('tab', { name: /^audit/i }).click()
+    await expect(page.getByTestId('audit-tab')).toBeVisible()
+    await caption(page, 'Audit: a worker’s run against the expert’s steps: done, out of order or missing, and whether they looked where the expert did.', 4500)
+    await page.getByTestId('audit-file').setInputFiles(RUN_VIDEO)
+    const worker = page.getByRole('textbox', { name: /worker/i })
+    if (await worker.count()) await worker.fill('Sam Okafor')
+    const auditCmd = page.getByTestId('audit-tab').locator(CMD).first()
+    if (await auditCmd.waitFor({ timeout: 5000 }).then(() => true, () => false)) {
+      await point(page, auditCmd)
+      await caption(page, 'It is a job like any other, with the command it will run.')
+    }
+    await lessonTab.click()
+    const trainee = page.getByTestId('open-as-trainee')
+    if (await trainee.count()) {
+      await point(page, trainee)
+      await trainee.click()
+      await page.locator('main video').first().waitFor({ timeout: 20_000 })
+      await page.waitForTimeout(1200 * PACE)
+      await caption(page, 'The trainee’s view: the steps on the left, the why under the video, narration in their language.', 4500)
+      const ask = page.getByText(/ask the expert/i).first()
+      if (await ask.count()) {
+        await point(page, ask)
+        await caption(page, 'Ask the expert: questions answered from this skill by the model on chip 2, spoken on chip 1.')
+      }
+    }
+    await page.goto('/lessons')
+    await page.waitForLoadState('networkidle')
+    await caption(page, 'Lessons: choose who is learning, then a lesson; Progress shows each trainee’s quiz results.')
+  }
+
   await page.goto('/runs')
   await page.waitForLoadState('networkidle')
   await caption(page, 'Runs: every job, from the screen or the terminal, with its command and its log.')
@@ -115,6 +160,17 @@ test('walkthrough: from the skills list to a robot-ready policy, with the comman
     await caption(page, 'New skill: upload a video, name the expert, record their consent; the command updates as you type.')
   } else {
     await caption(page, 'New skill: record or upload an expert’s video.')
+  }
+
+  const opener = page.getByRole('navigation', { name: 'Main' }).getByRole('button', { name: /settings/i })
+  if (await opener.count()) {
+    await opener.click()
+    const dialog = page.getByRole('dialog', { name: /settings/i })
+    await dialog.getByRole('tab', { name: 'Box' }).click()
+    await caption(page, 'Settings: the backend, each model group with its chip and ports, and `tt model ps` for everything served on the box.', 4000)
+    await dialog.getByRole('tab', { name: 'Data' }).click()
+    await caption(page, 'Data stays on this box; exporting a skill’s data needs the expert’s consent.')
+    await page.keyboard.press('Escape')
   }
 
   const dark = page.locator('header').first().getByRole('button', { name: /dark/i }).first()
