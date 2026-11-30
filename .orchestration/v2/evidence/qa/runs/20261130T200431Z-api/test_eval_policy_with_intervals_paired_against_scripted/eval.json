@@ -1,0 +1,82 @@
+{
+  "id": "ev_5922d930",
+  "skill_id": "sk_ed8808bc",
+  "status": "done",
+  "created_at": "2026-11-30T20:10:03.803Z",
+  "target": "tr_cd4310c5",
+  "baseline": "scripted",
+  "splits_requested": [
+    "test_id"
+  ],
+  "episodes": 20,
+  "updated_at": "2026-11-30T20:10:14.780Z",
+  "job_id": "job_904fe17c",
+  "started_at": "2026-11-30T20:10:03.821Z",
+  "task_hash": "c0e8d5eb2717",
+  "splits": [
+    {
+      "name": "test_id",
+      "k": 20,
+      "n": 20,
+      "rate": 1.0,
+      "ci": [
+        0.838875,
+        1.0
+      ],
+      "baseline": {
+        "k": 20,
+        "n": 20,
+        "rate": 1.0,
+        "ci": [
+          0.838875,
+          1.0
+        ]
+      },
+      "paired": {
+        "diff": 0.0,
+        "ci": [
+          -0.161125,
+          0.161125
+        ],
+        "mcnemar_p": 1.0,
+        "table": {
+          "a": 20,
+          "b": 0,
+          "c": 0,
+          "d": 0
+        }
+      },
+      "failures": {},
+      "top_reasons": [],
+      "failed_seeds": [],
+      "time_to_success_s": [
+        25.4,
+        25.47,
+        25.9,
+        26.6,
+        26.67,
+        26.77,
+        26.77,
+        26.8,
+        27.03,
+        27.43,
+        28.73,
+        32.27,
+        34.23,
+        34.43,
+        35.27,
+        36.43,
+        37.1,
+        40.27,
+        41.47,
+        42.77
+      ],
+      "tasks_completed": 1.0
+    }
+  ],
+  "seconds": 10.94,
+  "workers": 6,
+  "episodes_url": "/api/v2/robot/artifacts/ev_5922d930/download?file=episodes.csv",
+  "failure_media": [],
+  "finished_at": "2026-11-30T20:10:14.780Z"
+}

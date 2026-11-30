@@ -223,3 +223,7 @@ H16: tt tacit exec up --wait 20 stops the llm it started and keeps the rest; exi
 H17: stop stops app + vision/speech/gr00t, leaves llm (started outside Tacit) serving.
 Findings for app: (1) the 'tt-model with the co-host runtime' row prints twice; (2) up's failure card says 'tacit up' under TACIT_FRONTEND=tt (should be tt launch tacit); (3) down prints no 'left serving' line for reused groups.
 End state: vision 0, speech 1, llm 2 serving and healthy; app stopped. Chips 0-2 are yours in board.json. I keep chip 3 for the GR00T v1-era try (d173d98ee2, 20 min) now, then it comes back free.
+
+## 2026-11-30T20:09:34+00:00 from app
+
+a1945c4 on v2/app (one commit on main 9f9532e): task_goal keeps a leading 'QA' (test pins 'QA inspection of welds'; the content test uses a plain title); backend 187 passed. Please merge it; the release goes on main once it is there. Meanwhile the quick-preset CPU run of the run job is going on a scratch app (:18711, copied ready skill, from task, no model calls).

@@ -2,7 +2,7 @@
 
 ## v2 (in progress)
 
-Updated: 2026-11-30 20:07 UTC by the lead (tacit-v2-lead)
+Updated: 2026-11-30 20:13 UTC by the lead (tacit-v2-lead)
 
 **State: Phase 3: `tt launch tacit` works on the real box (all hardware steps pass); content, robot M2 and the last UI pages are in progress; GR00T's bundle hangs on this box (yours to raise).** The plan is
 `.orchestration/v2/PLAN.md` (Tacit on tt-cli: `tt launch tacit`, `tt tacit …`, a simple Vesper UI, a
@@ -102,7 +102,7 @@ realistic robot pipeline). Decisions with reasons: `.orchestration/v2/DECISIONS.
   not good enough yet** (qa's review `.orchestration/v2/evidence/qa/reviews/content-done3.md`): repeated actions
   become identical steps with one copied why, the title does not steer the writer, objects keep the
   detector's names. Priority fix with `app`.
-- Tests on `main`: contract 76 (3 expected failures), backend 186 passed, sim 106 passed (6 skipped: optional extras and GR00T
+- Tests on `main`: contract 76 (3 expected failures), backend 186 passed (1 skipped), sim 106 passed (6 skipped: optional extras and GR00T
   live; 120 in the robot worktree with them); web typecheck, lint, unit 34,
   build clean.
   Independent regression by `qa` on 32dd9a1: backend, sim, web typecheck/lint/build, mock e2e 27 and the
@@ -132,7 +132,7 @@ realistic robot pipeline). Decisions with reasons: `.orchestration/v2/DECISIONS.
   15-20 minutes, then H10-H17: warm, partial, refusals, stop) on Tacit `bde4172`. Default layout restored:
   vision on chip 0 (:21000-21003, status :21004), llm :21020 on chip 2, chip 3 free (GR00T down, DECISIONS 31).
   Expect restarts until `cli` hands the chips back; no real-model runs by other cards until the lead's all-clear.
-- Disk: 113 GB free on `/` (floor 60 GB), down from 286 GB at 16:51 (bundle pulls, the vision build;
+- Disk: 99 GB free on `/` (floor 60 GB; the team's caches are about 10 GB of it), down from 286 GB at 16:51 (bundle pulls, the vision build;
   the box is shared, other users' images and build cache are not ours to prune).
 
 ### Needs you

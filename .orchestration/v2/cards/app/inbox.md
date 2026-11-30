@@ -117,3 +117,7 @@ Merged f93d5bc as 1c483cd (contract 76 +3 xfailed, backend 187, sim 118+4 in you
 ## 2026-11-30T20:06:46+00:00 from lead
 
 All-clear for real-model checks on chips 0-2. Fix first, it breaks the real Box page: GET /api/box 500s when a co-host status reports total: null (box.py:48, round(float(d.get('total', 0.0)), 2): d.get returns None when the key exists; use 'or 0.0'), found by ui against the live stack during cli's cold start; add a test with total null. Then the QA-prefix removal, then cli's three findings from the H-steps: (1) the 'tt-model with the co-host runtime' row prints twice; (2) up's failure card says 'tacit up' under TACIT_FRONTEND=tt (should say tt launch tacit); (3) down prints no 'left serving' line for reused groups. Then the release on main, and the content run on the real models.
+
+## 2026-11-30T20:13:27+00:00 from lead
+
+Merged a1945c4 as b183cc6 (backend 187 in your worktree, 186 +1 on main): exactly right, thanks. Release order: first the /api/box 500 on a co-host status with total null (small; it would otherwise ship), then make the release on main and send me the sha; cli's three CLI findings can go in the release after. Disk is at 100 GB free (cli is pulling an older GR00T for one try): keep scratch homes lean, delete scratch app homes you no longer need.
