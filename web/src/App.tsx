@@ -7,7 +7,7 @@ import { MOCK } from '@/lib/api/client'
 const Skills = lazy(() => import('@/pages/Skills'))
 const NewSkill = lazy(() => import('@/pages/NewSkill'))
 const SkillPage = lazy(() => import('@/pages/Skill'))
-const Learn = lazy(() => import('@/pages/Learn'))
+const Lessons = lazy(() => import('@/pages/Lessons'))
 const Lesson = lazy(() => import('@/pages/Lesson'))
 const RobotLab = lazy(() => import('@/pages/RobotLab'))
 const Runs = lazy(() => import('@/pages/Runs'))
@@ -41,8 +41,8 @@ export default function App() {
           <Route path="/" element={<Skills />} />
           <Route path="/new" element={<NewSkill />} />
           <Route path="/skills/:id" element={<SkillPage />} />
-          <Route path="/lessons" element={legacy(<Learn />)} />
-          <Route path="/lessons/:skillId" element={legacy(<Lesson />)} />
+          <Route path="/lessons" element={<Lessons />} />
+          <Route path="/lessons/:skillId" element={<Lesson />} />
           <Route path="/runs" element={<Runs />} />
           <Route path="/box" element={<BoxPage />} />
           {/* The Robot Lab stays reachable until its parts live in the skill's pipeline (checklist 9). */}

@@ -9,29 +9,18 @@ export interface NarrationLine {
   lang?: string
 }
 
-export interface MusicBed {
-  audio: string
-  credit: string
-}
-
 export type NarrationStatus = 'idle' | 'loading' | 'playing' | 'paused' | 'ended' | 'blocked'
 
 interface NarrationState {
   line: NarrationLine | null
   status: NarrationStatus
-  /** The intro music playing under the voice, with the credit its licence asks for. */
-  music: MusicBed | null
-  play: (line: NarrationLine, music?: MusicBed | null) => void
+  play: (line: NarrationLine) => void
   pause: () => void
   resume: () => void
   stop: () => void
 }
 
-const MUSIC_VOLUME = 0.16
-
 let el: HTMLAudioElement | null = null
-let bed: HTMLAudioElement | null = null
-let fade: ReturnType<typeof setInterval> | null = null
 let token = 0
 
 /** The one audio element narration plays through; captions read its clock directly. */
@@ -40,10 +29,7 @@ export function narrationAudio(): HTMLAudioElement | null {
   if (!el) {
     el = new Audio()
     el.preload = 'auto'
-    el.addEventListener('ended', () => {
-      useNarration.setState({ status: 'ended' })
-      fadeMusic(0, 1200)
-    })
+    el.addEventListener('ended', () => useNarration.setState({ status: 'ended' }))
     el.addEventListener('pause', () => {
       const s = useNarration.getState().status
       if (s === 'playing' && !el!.ended) useNarration.setState({ status: 'paused' })
@@ -57,56 +43,13 @@ export function narrationAudio(): HTMLAudioElement | null {
   return el
 }
 
-function fadeMusic(to: number, ms: number) {
-  if (!bed) return
-  if (fade) clearInterval(fade)
-  const a = bed
-  const from = a.volume
-  const t0 = performance.now()
-  fade = setInterval(() => {
-    const k = Math.min(1, (performance.now() - t0) / ms)
-    a.volume = from + (to - from) * k
-    if (k >= 1) {
-      if (fade) clearInterval(fade)
-      fade = null
-      if (to === 0) {
-        a.pause()
-        if (bed === a) bed = null
-        useNarration.setState({ music: null })
-      }
-    }
-  }, 50)
-}
-
-function startMusic(m: MusicBed) {
-  if (bed) bed.pause()
-  bed = new Audio(m.audio)
-  bed.volume = 0
-  const a = bed
-  a.onended = () => {
-    if (bed === a) {
-      bed = null
-      useNarration.setState({ music: null })
-    }
-  }
-  a.play()
-    .then(() => {
-      useNarration.setState({ music: m })
-      fadeMusic(MUSIC_VOLUME, 600)
-    })
-    .catch(() => undefined)
-}
-
 export const useNarration = create<NarrationState>((set, get) => ({
   line: null,
   status: 'idle',
-  music: null,
-  play: (line, music) => {
+  play: (line) => {
     const a = narrationAudio()
     if (!a) return
     const mine = ++token
-    if (music) startMusic(music)
-    else if (bed) fadeMusic(0, 400)
     const go = (src: string) => {
       if (mine !== token) return
       if (a.getAttribute('src') !== src) a.src = src
@@ -150,7 +93,6 @@ export const useNarration = create<NarrationState>((set, get) => ({
       a.removeAttribute('src')
       a.load()
     }
-    if (bed) fadeMusic(0, 300)
     set({ line: null, status: 'idle' })
   },
 }))
