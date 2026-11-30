@@ -1,7 +1,13 @@
 # Tacit web app
 
-Vite, React 18, strict TypeScript, Tailwind 4, framer-motion, react-three-fiber (r3f 8, drei 9,
-three 0.172), zustand, react-router 6, TanStack Query 5, recharts, lucide. Node 24, npm.
+React 19, Vite 7, strict TypeScript, Tailwind 4 with Tenstorrent's Vesper design system
+(`@tenstorrent/vesper` 0.5.3, pinned), TanStack Query 5, react-router 6. three.js with
+react-three-fiber 9 and drei 10 for the 3D views, loaded only when one opens. Inter Tight and IBM
+Plex Mono are bundled (fontsource), so the app requests nothing from outside the box. Node 24, npm.
+
+The app looks like a sibling of TT Studio and works like Open WebUI: a sidebar with New skill and
+the recent skills, one centred column, one header control. The design brief is
+`.orchestration/v2/research/design.md`; the API is `docs/API.md`.
 
 ## Run
 
@@ -10,61 +16,116 @@ npm install
 npm run dev          # http://127.0.0.1:5710, proxies /api /ws /media /sim to the backend on :8710
 npm run dev:mock     # same, but every request is answered by the in-app fake backend
 npm run build        # web/dist, which the backend serves at /
-npm run typecheck && npm run lint
+npm run typecheck && npm run lint && npm test
 ```
 
 `TACIT_BACKEND=http://host:port npm run dev` points the proxy at another backend.
+
+## Routes
+
+| Route | Page |
+|---|---|
+| `/` | Skills: every skill in a table, with search and status filters |
+| `/new` | New skill: upload, webcam (with the coach) or a sample; expert, consent, the equivalent command |
+| `/skills/:id` | A skill: Pipeline (default), Lesson and Audit tabs; `#step-<key>` opens a step |
+| `/lessons`, `/lessons/:id` | Lessons and the lesson player (the `ui2` card rebuilds these) |
+| `/runs` | Every job with its command; `?job=<id>` opens its log |
+| `/box` | Boards and chips, the models, and the setup and serve steps |
+
+Old links redirect (`src/App.tsx`): `/studio`, `/skills`, `/learn`, `/team`, `/robot`, `/robot/:id`
+(to the pipeline step that has the old Robot Lab mode's part), `/exchange/*`, `/library`, `/earnings`.
+
+## Step panels: the UI shows the backend's commands
+
+Every pipeline step (`GET /api/pipeline`, `GET /api/skills/{id}/pipeline`) is a step panel: the exact
+`tt …` command from the backend, Run with editable params, Cancel, a checklist, the live log and a
+failure card. **The UI never builds a command string.** Edited params are rendered by the backend
+(`POST /api/pipeline/preview`); a job's own command (`cli`) is shown as "Last run" next to its
+results. Copy works on plain HTTP too (`src/lib/clipboard.ts` falls back to a hidden textarea, then
+selects the command and says so).
+
+- `src/components/step/`: `StepPanel` (the panel), `PipelineStepPanel` (binds a backend step: preview,
+  run, cancel, job feed, refusals with their next step), `FailureCard`, `LogViewer`, `JobLogModal`.
+- `src/components/ui/CommandBlock.tsx`: the whole command, always on screen; it wraps between words.
+- `src/lib/jobs.ts`: `useJobFeed` (the whole log by line number, then the socket's snapshots and
+  typed events, with a polling fallback), `useCommandPreview`, `useRunStep`, `useCancelJob`.
+- `src/components/pipeline/`: the skill's pipeline and each robot step's results (task program and
+  preview, dataset, training curves, evaluation with Wilson intervals and the episode grid, exports,
+  the deployed server).
+- `src/components/charts/`: hand-drawn SVG charts (loss with seed bands, simulated validation with
+  intervals, rate and difference bars). Two series colours only, from the tokens below.
+
+## Tokens and styles
+
+- `src/styles/index.css`: Tailwind, Vesper's Tailwind entry (`bg-vesper-*`, `p-vesper-4`,
+  `rounded-vesper-2`, `vesper-dark:`), the reduced-motion rule and base styles.
+- `src/styles/tacit-tokens.css`: Tacit's few additions: the focus ring raised to 3:1, the layout sizes
+  (header, footer, sidebar, column), the overlay colours for hands, gaze and parts, the chart colours
+  `--tacit-chart-1/-2/-neutral` (light and dark, checked for colour-blind separation) and the media
+  surface.
+- Theme: light, dark or system, set by `data-vesper-theme` on `<html>` (an inline script in
+  `index.html` applies it before paint; the switcher stores it as `tacit-theme`).
+- `src/styles/legacy.css`: the v1 look, scoped to `.tacit-legacy` islands for pages not rebuilt yet
+  (the lesson player, the webcam capture). A page never mixes the two systems.
 
 ## Mock mode
 
 `VITE_TACIT_MOCK=1` is a build-time switch (`src/lib/api/client.ts`). Vite removes every
 `if (MOCK)` branch and the dynamic imports behind them from a normal build, so the shipped app
-only talks to the real backend (check: `grep -c mockFetch dist/assets/*.js` is 0). The real
-build also strips `public/mock/` (the mock media).
+only talks to the real backend (`grep -rl mockFetch dist` is empty). The real build also strips
+`public/mock/` (the mock media).
 
-The fake backend in `src/lib/mock/` answers every route and socket in `docs/API.md` with the
-same shapes. A procedural workbench (`mock/scene.ts`) is the single world model behind the mock
-video, tracks and twin, so overlays line up. `node tools/render-mock-media.mjs` re-renders the
-mock videos, keyframes and thumbnails into `public/mock/`.
+The fake backend in `src/lib/mock/` answers every route and socket in `docs/API.md` with the same
+shapes: `jobs2.ts` is one job engine computed from elapsed time (snapshots, logs and socket events);
+`pipeline2.ts` the pipelines, previews and the run job; `robot2.ts` robot v2 with Wilson intervals
+and seeded history. Switches, set in `localStorage` before the page loads:
 
-## Tests (Playwright, Chromium)
+| Key | Effect |
+|---|---|
+| `tacit.mock.fault` = `export,train,…` | new jobs of those kinds fail at their first stage |
+| `tacit.mock.gr00t` = `booting` or `down` | the optional GR00T group is not serving |
+| `tacit.mock.down` = a group | a required model group is down |
+| `tacit.mock.nojobs` = `1` | a box that has run nothing |
+| `tacit.mock.nosamples` = `1` | a box whose setup has not fetched the samples |
+| `tacit.mock.noextra` = `1` | MCAP and ONNX exports answer 501 (no robot extra) |
+| `tacit.mock.simspeed` = `20` | simulation runs stream that many frames per tick instead of real time |
+
+`/_primitives` (mock builds only) shows every step panel state for review and tests.
+
+## Tests
 
 ```bash
-npx playwright test --project=smoke          # mock backend (starts a mock dev server on :5719)
-npx playwright test --project=screenshots    # full-page screenshots into .orchestration/evidence/web/mock/
+npm test                                       # vitest: clipboard, argv, durations, log follow, stats, CSV
+npx playwright test --project=smoke            # mock backend (starts a mock dev server on :5719)
+TACIT_SHOTS_DIR=… npx playwright test --project=screenshots   # every route, light and dark
 TACIT_E2E_BASE=http://127.0.0.1:8710 npx playwright test --project=smoke   # the real stack
 ```
 
-- `e2e/fixtures.ts`: `test` fails on any console error; `REAL`; `openReadySkill`;
-  `writableSkillId` (a "QA " test skill on the real stack); `studioUrl` (names real-stack
-  captures "QA e2e …" up front so the backend hides them from demo lists).
-- The live-camera path uses Chromium's fake devices fed from `e2e/.media/` (generated by
-  `e2e/global-setup.ts` from the mock clip with ffmpeg).
-- Never write into demo data from a test: on the real stack only touch "QA " skills.
+- `e2e/global-setup.ts` makes the fake camera and microphone inputs and imports every lazy page once
+  on the dev server, so no test is first to hit a cold import.
+- `e2e/fixtures.ts`: `test` fails on any console error; `REAL`; `openReadySkill`; `studioUrl`.
+- axe (WCAG 2.2 AA) runs on every rebuilt route in light and dark (`a11y.spec.ts` and per page), plus
+  a keyboard-only walk from New skill to a step's log.
+- On the real stack only touch "QA " skills; never write into demo data from a test.
 
-## Where things are
+## Checks before a release
 
-- `src/styles/index.css`: design tokens (colour, type, radius, shadows, motion) and base styles.
-- `src/components/ui/`: primitives (Button, Badge, Panel, Spotlight, Tabs, Segmented, Stat, Meter,
-  ScoreRing, Sparkline, Ticker, Timeline, Stepper, Toast, Dialog, form controls, ServedByList,
-  BackendBadge, ChipTag, VerifiedBadge).
-- `src/components/layout/`: top bar (persona switcher sends `X-Tacit-User`), guided tour, page shell.
-- `src/lib/api/`: types from `docs/API.md`, fetch client, typed sockets, TanStack Query hooks
-  (`useJob` follows `WS /ws/jobs` with a polling fallback), and `normalize.ts`. The backend fills
-  skills in stage by stage and some payloads differ from the contract text (verification
-  `reproj_rel`, QA rows with `step_index`, audit `run_t` as `[start, end]`); normalise there,
-  not in pages.
-- `src/lib/featured.ts`: the skill and listing the tour and landing links point at (live ids).
-- `src/lib/playback.ts`: one clock for a skill's video, overlays and 3D twin.
-- `src/lib/media.ts`: camera frames, microphone with voice-activity cut-off, 16 kHz WAV, captions.
-- `src/components/overlay/`: hand skeletons, gaze ray and part boxes drawn over video.
-- `src/components/skill/`: SkillPlayer, TwinViewer (reusable 3D twin + `CloudViewer`),
-  `twinView.ts` (camera framing from `twin.camera`), and the skill tabs.
-- `src/components/studio/`: live capture (`useCapture`), latency HUD, coach panel.
-- `src/three/`: Franka kinematics and procedural arm, ghost hands, point cloud, landing hero.
-- `src/pages/`: one file per route; `pages/landing/` holds the landing sections.
+- `grep -rlE 'fonts.googleapis|fonts.gstatic' dist` and `grep -rl mockFetch dist` are empty.
+- three.js loads only for a 3D view (a smoke test fails if Skills, New skill, Runs, Box or a pipeline
+  request it).
+- `npm run notices` regenerates `THIRD_PARTY_NOTICES.md` (every package the build ships, with its
+  licence text) when dependencies change.
 
-Design sources (MotionSites, 21st.dev) fetched by the lead are in `docs/design/`; the landing hero
-(framed plane with hotspots), the Watch → Earn beam pipeline, the liquid-glass CTA and the
-Spotlight card are adapted from them. Background videos live in `public/bg/` (not `/media`,
-which the backend owns).
+## Where else things are
+
+- `src/components/layout/`: AppShell, Sidebar (recent skills, Runs and Box dots), Header (title, box
+  menu, theme), Footer (hardware and box figures), page error boundary, Settings modal.
+- `src/lib/box.ts`: model groups from the box status and the serve steps (serving, booting, off, down).
+- `src/lib/api/`: types from `docs/API.md`, the fetch client, sockets, `v2.ts` (CONTRACT 2 and 3) and
+  the v1 hooks still used by the pages not rebuilt yet; `normalize.ts` evens out v1 payloads.
+- `src/lib/playback.ts`, `src/lib/media.ts`, `src/components/overlay/`, `src/components/studio/`: the
+  video clock, camera and microphone, the overlays and the live capture (v1, used by the webcam view).
+- `src/features/robot/`: the simulation viewer and its stream, used by the task step's preview.
+- `src/three/`: ghost hands, point cloud, the HTML overlay for the 3D views, and the Franka kinematics
+  the mock's robot runs use.
+- `scripts/notices.mjs`: writes `THIRD_PARTY_NOTICES.md`.

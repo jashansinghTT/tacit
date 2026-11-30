@@ -11,12 +11,17 @@ do it on one Tenstorrent Blackhole box (four chips) inside the plant; the video 
 
 ## Screenshots
 
-| | |
-|---|---|
-| ![Landing](docs/media/screenshots/landing.png) | ![Skill: hands, gaze and parts tracked](docs/media/screenshots/skill.png) |
-| ![3D twin of the expert](docs/media/screenshots/twin.png) | ![Verified real recording (VGGT)](docs/media/screenshots/verify.png) |
-| ![Lesson with practice and voice tutor](docs/media/screenshots/lesson.png) | ![Robot Lab: replay, train, evaluate, GR00T](docs/media/screenshots/robot-lab.png) |
-| ![Skill Exchange](docs/media/screenshots/exchange.png) | ![Nine models, four chips, one box](docs/media/screenshots/box.png) |
+| | Light | Dark |
+|---|---|---|
+| Skills | ![Every skill with its pipeline, 3D check and robot result (light)](docs/media/screenshots/skills-light.png) | ![Every skill with its pipeline, 3D check and robot result (dark)](docs/media/screenshots/skills-dark.png) |
+| New skill | ![A sample, the expert, consent and the equivalent command (light)](docs/media/screenshots/new-skill-light.png) | ![A sample, the expert, consent and the equivalent command (dark)](docs/media/screenshots/new-skill-dark.png) |
+| Skill pipeline | ![Each step as a CLI step panel with its exact command (light)](docs/media/screenshots/pipeline-light.png) | ![Each step as a CLI step panel with its exact command (dark)](docs/media/screenshots/pipeline-dark.png) |
+| Training | ![Loss and simulated validation per seed, and the command the run used (light)](docs/media/screenshots/train-light.png) | ![Loss and simulated validation per seed, and the command the run used (dark)](docs/media/screenshots/train-dark.png) |
+| Evaluation | ![Success with 95% intervals, robot-ready, every episode (light)](docs/media/screenshots/evaluate-light.png) | ![Success with 95% intervals, robot-ready, every episode (dark)](docs/media/screenshots/evaluate-dark.png) |
+| Program preview | ![The skill's robot program in simulation (light)](docs/media/screenshots/sim-preview-light.png) | ![The skill's robot program in simulation (dark)](docs/media/screenshots/sim-preview-dark.png) |
+| Runs | ![Every job with its command and log (light)](docs/media/screenshots/runs-light.png) | ![Every job with its command and log (dark)](docs/media/screenshots/runs-dark.png) |
+| Box | ![Nine models on four chips (light)](docs/media/screenshots/box-light.png) | ![Nine models on four chips (dark)](docs/media/screenshots/box-dark.png) |
+| Lessons | ![Lesson with practice and voice tutor](docs/media/screenshots/lesson.png) | |
 
 ## Docs
 
