@@ -34,7 +34,8 @@ realistic robot pipeline). Decisions with reasons: `.orchestration/v2/DECISIONS.
 - tmux session `tacit-v2`: `super` (supervisor), workers `cli`, `app`, `robot`, `ui`, `qa` (5 of 5);
   `ui2` staged until the `ui` shell and primitives merge.
 - Chips 0-3: owned by `cli` for the bring-up; chips 1-3 serving through tt (booting), chip 0 next.
-- Disk: about 200 GB free on `/` (floor 60 GB).
+- Disk: 125 GB free on `/` (floor 60 GB), down from 286 GB at 16:51 (bundle pulls, the vision build;
+  the box is shared, other users' images and build cache are not ours to prune).
 
 ### Needs you
 Nothing yet. The standing list (pushes, PRs, publishing, upstream merges) is in PLAN.md "Needs the user".
