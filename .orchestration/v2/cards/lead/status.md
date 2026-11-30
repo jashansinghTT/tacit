@@ -1,6 +1,6 @@
 # Status: lead
 State: running
-Updated: 2026-11-30T23:20:52+00:00
+Updated: 2026-11-30T23:21:54+00:00
 
 ## Works
 - Five workers live in tmux `tacit-v2` (app, robot, ui, qa, ui2; cli's card complete, ui2 enabled 20:33Z); supervisor up.
@@ -55,6 +55,10 @@ Updated: 2026-11-30T23:20:52+00:00
   219+4s, contract 83, sim 172+6s. Open cards: ui (webcam, Watch, e2e port), cli (30 min), qa (final walkthrough).
 - 23:2xZ: ui slice 5 (d35021c) as e4e9ea8; ui and cli (tool-install-lock 465c918) done. All cards done but qa.
 - Phase 4 now: backup bundle, history cleanup (DECISIONS 24), final release + tt pin, qa final walkthrough, docs, DONE.
+  Rewrite plan (after qa says 'paused at <sha>'): bundle --all to ~/tacit-backup-*.bundle + verify; record tip trees
+  of main and v2/*; uvx git-filter-repo --path .orchestration/v2/evidence/qa/regress/20261130T172526Z/ --invert-paths
+  --force; re-add origin (https://github.com/jashansinghTT/tacit.git, never push); compare tip trees (must match);
+  reflog expire + gc; sizes before/after; worktrees clean. Target: 1932 blobs, 76.9 MB on disk; pack 514 MB before.
 - Next state commit: qa content/runs/review, ui slice3 screenshots (at its review).
 
 ## Blockers

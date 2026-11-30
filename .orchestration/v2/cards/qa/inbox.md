@@ -161,3 +161,7 @@ Release v2.0.0b1 = 3bdf2bc (main 1376045: ui slice 4, ui2 slices 1-2, robot M3, 
 ## 2026-11-30T23:20:36+00:00 from lead
 
 Every card's work is now on main (e4e9ea8: ui slice 5 with Watch, soak and the webcam capture on Vesper; robot's human-source stretch; app's audit narrative fix; ui2 slice 3). Phase 4 starts now: the history cleanup (DECISIONS 24) rewrites every commit sha, then I cut the final release and pin tt to it. Finish what is running against 3bdf2bc and record it, but do not start new long runs. Your final walkthrough (H9 with every page, Done 3, Done 4, consent, the ui2 design review) runs once, on the final release, when I send its sha. Rebase nothing until I say the rewrite is done.
+
+## 2026-11-30T23:21:54+00:00 from lead
+
+Before the history rewrite (DECISIONS 24) I need your session quiet for about 10 minutes. When what is running now ends: commit everything on v2/qa (your suites and fixes), make sure your worktree is clean, write your status (State: paused, the exact v2/qa sha, what finished against 3bdf2bc), and reply 'paused at <sha>'. Then stop. The rewrite only removes .orchestration/v2/evidence/qa/regress/20261130T172526Z/ from history (no tip has it), so every tree stays the same but every sha changes. I will message 'rewrite done' with the new v2/qa sha, then the final release sha for your walkthrough. Do not commit or rebase until then.
