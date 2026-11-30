@@ -2,9 +2,9 @@
 
 ## v2 (in progress)
 
-Updated: 2026-11-30 23:51 UTC by the lead (tacit-v2-lead)
+Updated: 2026-11-30 23:53 UTC by the lead (tacit-v2-lead)
 
-**State: Phase 4. Every card's work is on main (e4e9ea8) and every card but qa is done: `tt launch tacit` works on the real box, the content passes qa's checks on the real models, the robot pipeline reports honest numbers, and every page is rebuilt on Vesper. Now: the history cleanup (DECISIONS 24), the final release and tt pin, and qa's final walkthrough on it. GR00T's bundle hangs on this box (yours to raise).** The plan is
+**State: Phase 4. Every card's work is on main, history is cleaned (DECISIONS 24), and the final local release `v2.0.0b1` = `39835f2` is pinned in tt; qa runs its final walkthrough on it. `tt launch tacit` works on the real box, the content passes qa's checks on the real models, the robot pipeline reports honest numbers, and every page is rebuilt on Vesper. GR00T's bundle hangs on this box (yours to raise).** The plan is
 `.orchestration/v2/PLAN.md` (Tacit on tt-cli: `tt launch tacit`, `tt tacit …`, a simple Vesper UI, a
 realistic robot pipeline). Decisions with reasons: `.orchestration/v2/DECISIONS.md` (41). Interfaces:
 `.orchestration/v2/CONTRACT.md`.
@@ -30,12 +30,10 @@ realistic robot pipeline). Decisions with reasons: `.orchestration/v2/DECISIONS.
 - **Failure cards can be checked on purpose**: `TACIT_FAULT=<job kind>` at app start makes those jobs
   fail through their real failure path (test-only, 89a3e98); a robot-side error shows on the robot steps
   instead of breaking the pipeline page.
-- **tt's install path for Tacit works locally** (DECISIONS 15): local tag `v2.0.0b1` = `3bdf2bc` (main
-  `1376045` plus the built UI: robot M3, the content fixes, every rebuilt page including Lessons, the player,
-  Skill -> Lesson and Audit and Settings); `uv tool install 'tacit @ git+file:///home/jashan/tacit@3bdf2bc'`
-  gives `tacit 2.0.0b1 (3bdf2bc)` and serves every page (app's check). tt's local supplement pins it. The first
-  `tt tacit` call after the pin change reinstalled Tacit and then failed once to start it (a second call
-  worked); `cli` is reproducing that in PR A. The tag is remade as merges land; nothing is
+- **The final local release installs through tt** (DECISIONS 15): `v2.0.0b1` = `39835f2` (main `fe2ea6d`, every
+  card's work plus the built UI, after the history cleanup). tt's local supplement pins it; `tt tacit exec
+  --version` installed it in one go (the install lock is in) and prints `tacit 2.0.0b1 (39835f2)`; served from a
+  scratch home it answers `/api/health` and every page, and ships `notices.txt`. Never pushed. The tag is remade as merges land; nothing is
   pushed. Evidence: `.orchestration/v2/evidence/app/release.md`.
 - **Tacit's side of the tt contract** (app slice 3, 8c61b69): `tacit recipes --json`, `tacit status --json`,
   `tacit up` (reuses running groups by container name, rolls back only what it served, starts the app
@@ -96,7 +94,7 @@ realistic robot pipeline). Decisions with reasons: `.orchestration/v2/DECISIONS.
   endpoint) in 3 min 40 s warm (917 s cold); `tt model ps` shows it healthy from its status port.
   Evidence: `.orchestration/v2/evidence/cli/hardware.md`.
 - **`tt tacit …` works on this box for every session**: `env.sh` points tt at the local supplement
-  (`~/.local/share/tacit-v2/supplement-local.toml`), which installs Tacit `3bdf2bc` from this checkout until it is
+  (`~/.local/share/tacit-v2/supplement-local.toml`), which installs Tacit `39835f2` from this checkout until it is
   pushed (backups of the old pins next to it).
 - **Eight of the nine models serve through tt** (all but GR00T; cli step 1): `tt serve … --detach` on
   tt-cli branch C with the cohost-capable tt-model; vision (chip 0, local build, 626 s cold), speech
@@ -226,15 +224,17 @@ realistic robot pipeline). Decisions with reasons: `.orchestration/v2/DECISIONS.
 - **Report one bundle healthcheck upstream (minor).** `jashansinghTT/gpt-oss-20b-blackhole-fast`'s Docker
   healthcheck probes `127.0.0.1:8000`, so served on `--port 21020` Docker calls it unhealthy forever although
   it answers; tt and Tacit probe the real port, so nothing breaks.
-- Before any push: about 100 MB of a qa run sits in local history (lead's commit 76d9b77); the lead removes it
-  in Phase 4 with a backup (DECISIONS 24). Do not push before STATUS says it is done.
+- **History is cleaned; pushing is yours.** The qa run that sat in history is gone (DECISIONS 24: pack 514 to 270
+  MiB, every tip tree identical; `.orchestration/v2/evidence/lead/history-cleanup.md`). A verified backup of the old
+  history is `~/tacit-backup-20261130T2351Z.bundle`. `origin/main` (228c2d9) is an ancestor of main, so pushing
+  main is a fast-forward; push the tag `v2.0.0b1` (39835f2) with it, then set `[tools.tacit] golden_version` in
+  tt-cli PRs A and B to that commit. Every sha after 76d9b77 changed; old-to-new: `history-commit-map.txt`.
 - The standing list (pushes, PRs, publishing, upstream merges) is in PLAN.md "Needs the user".
 
 ### Next
-Every fix is merged (ui2's polish as 0b79579). Phase 4 (lead), now: back up the repository, strip the ~100 MB of test traces from history (DECISIONS 24) across main
-and the v2 branches, cut the final release and pin tt to it, then qa's final walkthrough on that release (H9
-every page, Done 3, Done 4, consent, the ui2 design review), then README, OVERVIEW and SPEC (the cut Skill
-Exchange), a final STATUS and `.orchestration/v2/DONE`.
+`qa`'s final walkthrough on the release (H9 on every page, Done 3, Done 4, consent, DECISIONS 40, redeploy, Watch),
+then the lead merges qa's suites, writes README, OVERVIEW and SPEC (the cut Skill Exchange), the final STATUS and
+`.orchestration/v2/DONE`.
 
 Watch: `tmux attach -t tacit-v2`, `deploy/team/v2/board.sh`, `python3 deploy/team/v2/peek.py <card> 20`.
 

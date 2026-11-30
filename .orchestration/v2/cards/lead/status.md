@@ -1,6 +1,6 @@
 # Status: lead
 State: running
-Updated: 2026-11-30T23:46:17+00:00
+Updated: 2026-11-30T23:53:55+00:00
 
 ## Works
 - Five workers live in tmux `tacit-v2` (app, robot, ui, qa, ui2; cli's card complete, ui2 enabled 20:33Z); supervisor up.
@@ -27,6 +27,9 @@ Updated: 2026-11-30T23:46:17+00:00
   Tacit fc51e7e) so tt tacit works for every session; checked with tt tacit status --help.
 
 ## Next
+- 23:5xZ: history cleaned (fe2ea6d; bundle ~/tacit-backup-20261130T2351Z.bundle; pack 514->270 MiB; trees identical).
+  Final release v2.0.0b1 = 39835f2 (main fe2ea6d), tt pinned (backup .bak-3bdf2bc), served OK from a scratch home.
+  qa running its final walkthrough (v2/qa dac223f). Then: merge qa's suites, README/OVERVIEW/SPEC, final STATUS, DONE.
 - Hardware: all chips with the lead; vision/speech/llm healthy. Chip 3 free: GR00T's pre-megakernel revision
   hung like the others (20:36-20:56Z), stopped through tt, recipe revision re-pulled, my pulled image removed;
   DECISIONS 37: no more tries, robot reports the GR00T baseline as not run. Disk 87 GB.
