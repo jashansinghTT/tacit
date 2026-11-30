@@ -183,9 +183,12 @@ for (const theme of ['light', 'dark'] as const) {
   test(`the pipeline has no axe violations (${theme})`, async ({ page }) => {
     await page.addInitScript((t) => localStorage.setItem('tacit-theme', t), theme)
     await page.goto('/skills/sk_sort')
-    for (const key of ['task', 'dataset', 'train', 'eval']) await page.getByTestId(`step-${key}-toggle`).click()
+    for (const key of ['skill', 'task', 'dataset', 'train', 'eval']) await page.getByTestId(`step-${key}-toggle`).click()
     await expect(page.getByTestId('eval-table')).toBeVisible()
     await expect(page.getByTestId('loss-chart')).toBeVisible()
+    await expect(page.getByTestId('trial-grid')).toBeVisible()
+    await expect(page.getByTestId('task-overview')).toBeVisible()
+    await expect(page.getByTestId('show-rebuild')).toBeVisible()
     const results = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze()
     expect(results.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`)).toEqual([])
   })

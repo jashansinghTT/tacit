@@ -1,3 +1,4 @@
+import AxeBuilder from '@axe-core/playwright'
 import { test, expect, REAL } from './fixtures'
 
 // The robot in the skill's pipeline (design brief 8.2). The Robot Lab is gone: its links open the step
@@ -74,3 +75,18 @@ test('the task step previews the program in simulation, replay then the scripted
   await page.keyboard.press('Escape')
   await expect(dlg).toBeHidden()
 })
+
+for (const theme of ['light', 'dark'] as const) {
+  test(`the simulation preview has no axe violations (${theme})`, async ({ page }) => {
+    await page.addInitScript((t) => localStorage.setItem('tacit-theme', t), theme)
+    await page.goto(`/skills/${skillId}#step-task`)
+    await page.getByTestId('task-preview').click()
+    const dlg = page.getByTestId('sim-preview')
+    await expect(dlg.getByTestId('sim-viewer').locator('canvas')).toBeVisible({ timeout: 20_000 })
+    await dlg.getByTestId('sim-mode-scripted').click()
+    await expect(dlg.getByTestId('sim-seed')).toBeVisible()
+    await page.waitForTimeout(500)
+    const results = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze()
+    expect(results.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`)).toEqual([])
+  })
+}
