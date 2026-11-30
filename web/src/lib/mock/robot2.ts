@@ -266,6 +266,7 @@ const PLANS: Record<string, (p: Record<string, unknown>) => StagePlan[]> = {
     { name: 'write', label: 'Write', secs: 1.5, detail: '5 files, 1.05 GB' },
     { name: 'validate', label: 'Validate', secs: 0.8, detail: 'schema valid' },
   ],
+  soak: (p) => [{ name: 'soak', label: 'Closed-loop soak against the server', secs: 3, detail: `${Number(p.minutes ?? 30)} min of test_id episodes`, count: { total: Math.max(1, Math.round(Number(p.minutes ?? 30) * 3)), unit: 'episodes' }, models: ['MuJoCo@cpu', 'ONNX Runtime@cpu'] }],
   deploy: () => [
     { name: 'start', label: 'Start the policy server', secs: 1, detail: 'http://127.0.0.1:21031' },
     { name: 'parity', label: 'Check parity', secs: 1.5, detail: 'max |Δ| 2.1e-6 over 200 observations' },
@@ -417,6 +418,23 @@ export function startDeploy(body: Record<string, unknown>): { job_id: string; id
   return { job_id, id }
 }
 
+/** `POST /api/v2/robot/deploy/soak`: closed-loop episodes against the deployed server, as a `soak` job. */
+export function startSoak(body: Record<string, unknown>) {
+  const found = [...robots.entries()].find(([, r]) => r.deploy?.running && r.deploy.healthy)
+  if (!found) throw new MockHttpError(409, 'not_ready', 'nothing healthy is deployed; deploy a run first')
+  const minutes = Number(body.minutes ?? 30)
+  if (!(minutes >= 0.05 && minutes <= 1440)) throw new MockHttpError(400, 'bad_request', 'minutes must be between 0.05 and 1440')
+  const [skillId, r] = found
+  const dep = r.deploy!
+  const episodes = Math.max(1, Math.round(minutes * 3))
+  const job_id = start('soak', skillId, { minutes }, render('deploy', [dep.run_id], { soak: `${minutes}m` }), {
+    onDone: () => {
+      if (r.deploy) r.deploy.soak = { seconds: minutes * 60, episodes, success: rate(episodes - 1, episodes), queries: episodes * 410, errors: 0, timeouts: 0, late: 2, latency_ms: { p50: 2.1, p99: 5.8, max: 9.4 }, fallbacks: 0, holds: 3, lost: 0 }
+    },
+  })
+  return { job_id }
+}
+
 /** `DELETE /api/v2/robot/deploy`: the server stops; its record stays, stopped. */
 export function stopDeploy() {
   for (const r of robots.values()) if (r.deploy) Object.assign(r.deploy, { running: false, healthy: false, stopped_at: isoAgo(0) })
@@ -525,7 +543,9 @@ export function pipelineState(skillId: string): Record<string, St> {
     run: dsDone ? { method: 'POST', path: '/api/v2/robot/exports', params: { source: dsDone.id, format: 'lerobot' } } : null,
   }
   const dep = r.deploy
-  const depJob = latest2(skillId, 'deploy')
+  // as the app: a running soak is the deploy step's job
+  const soakJob = latest2(skillId, 'soak')
+  const depJob = soakJob && (soakJob.status === 'running' || soakJob.status === 'queued') ? soakJob : latest2(skillId, 'deploy')
   const depActive = depJob && (depJob.status === 'running' || depJob.status === 'queued')
   out.deploy = {
     status: depActive ? depJob!.status : dep?.healthy ? 'done' : depJob?.status === 'failed' ? 'failed' : 'idle',

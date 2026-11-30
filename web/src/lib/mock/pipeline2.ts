@@ -295,6 +295,7 @@ export function v2Routes(skillOr404: (id: string) => Skill, box: () => BoxStatus
     ['GET', /^\/api\/v2\/robot\/exports\/([\w-]+)$/, ({ m }) => robot.findExport(m[1]) ?? (() => { throw notFound(`export ${m[1]}`) })()],
     ['POST', /^\/api\/v2\/robot\/deploy$/, ({ body: b }) => robot.startDeploy(body(b)) ?? (() => { throw notFound('run') })()],
     ['GET', /^\/api\/v2\/robot\/deploy$/, () => robot.currentDeploy()],
+    ['POST', /^\/api\/v2\/robot\/deploy\/soak$/, ({ body: b }) => robot.startSoak(body(b))],
     ['DELETE', /^\/api\/v2\/robot\/deploy$/, () => {
       robot.stopDeploy()
       return { ok: true }

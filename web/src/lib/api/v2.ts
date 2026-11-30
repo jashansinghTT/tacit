@@ -54,6 +54,8 @@ export const v2 = {
   evaluation: (id: string) => request<EvalInfo>(`/api/v2/robot/evals/${id}`),
   exportInfo: (id: string) => request<ExportInfo>(`/api/v2/robot/exports/${id}`),
   deploy: () => request<DeployInfo | null>('/api/v2/robot/deploy'),
+  /** Closed-loop episodes against the deployed server, as a `soak` job (`tt tacit deploy <run> --soak 30m`). */
+  soakDeploy: (minutes: number) => request<{ job_id: string }>('/api/v2/robot/deploy/soak', { method: 'POST', body: { minutes } }),
   /** Stops the policy server the app started (`tt tacit deploy --stop`). */
   stopDeploy: () => request<unknown>('/api/v2/robot/deploy', { method: 'DELETE' }),
   /** Re-runs one evaluated episode for the arm viewer (DECISIONS 38); stream it from `ws`. */

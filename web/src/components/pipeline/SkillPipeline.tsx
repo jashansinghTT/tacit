@@ -137,7 +137,7 @@ export function SkillPipeline({ skill }: { skill: Skill }) {
               case 'export':
                 return { body: <ExportResult ex={o?.exports?.[0]} /> }
               case 'deploy':
-                return { input: <DeployStatus skillId={skill.id} /> }
+                return { input: <DeployStatus skillId={skill.id} busy={active(s)} /> }
               default:
                 return {}
             }
