@@ -18,6 +18,8 @@ dependencies = [
   "soundfile>=0.12",
   "orjson>=3.10",
   "markdown>=3.7",
+  "typer>=0.12",
+  "rich>=13",
 ]
 
 [project.optional-dependencies]
