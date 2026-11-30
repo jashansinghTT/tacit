@@ -12,7 +12,9 @@ from __future__ import annotations
 
 import importlib
 import importlib.util
+import json
 import logging
+from pathlib import Path
 
 from . import commands, jobs, recipes
 from .config import MODELS_DIR, SAMPLES
@@ -44,15 +46,31 @@ def step(key: str, title: str, description: str, cli: dict | None, *, runs_on: s
 
 
 # ------------------------------------------------------------------------------------------- box
+def setup_state() -> dict:
+    """What `tacit setup` has fetched: the two MediaPipe models and the sample videos in samples.json.
+    Done means the models and every required sample are present; optional samples may be skipped."""
+    models = [p.exists() for p in (MODELS_DIR / "hand_landmarker.task", MODELS_DIR / "pose_landmarker_full.task")]
+    try:
+        listed = json.loads((SAMPLES / "samples.json").read_text())
+    except (OSError, ValueError):
+        listed = []
+    have = [it for it in listed if (SAMPLES / Path(it.get("video", "")).name).is_file()]
+    required = [it for it in listed if not it.get("optional")]
+    skipped = [it for it in listed if it.get("optional") and it not in have]
+    done = all(models) and bool(listed) and all(it in have for it in required)
+    parts = ["MediaPipe models present" if all(models) else f"MediaPipe models missing ({models.count(False)} of 2)"]
+    if not listed:
+        parts.append("sample videos not fetched")
+    else:
+        parts.append(f"{len(have)} of {len(listed)} sample videos" + (f" ({len(skipped)} optional skipped)" if skipped else ""))
+    return {"done": done, "summary": " · ".join(parts)}
+
+
 def _setup_step() -> dict:
-    have = [p.name for p in (MODELS_DIR / "hand_landmarker.task", MODELS_DIR / "pose_landmarker_full.task") if p.exists()]
-    samples = list(SAMPLES.glob("*.mp4")) if SAMPLES.exists() else []
-    done = len(have) == 2
-    summary = ("MediaPipe models present" if done else f"MediaPipe models missing ({2 - len(have)} of 2)") + \
-        f" · {len(samples)} sample video{'s' if len(samples) != 1 else ''}"
+    st = setup_state()
     return step("setup", "Fetch models and samples", "Download the MediaPipe hand and pose models and the sample videos, "
                 "checked against their recorded sha256.", commands.setup(), runs_on="cpu",
-                status="done" if done else "idle", summary=summary)
+                status="done" if st["done"] else "idle", summary=st["summary"])
 
 
 def _serve_step(group: dict, healthy: dict[str, bool]) -> dict:

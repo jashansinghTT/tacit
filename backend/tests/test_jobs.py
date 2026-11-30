@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import asyncio
+import json
 import logging
 import sys
 import time
@@ -568,3 +569,23 @@ async def test_cancelling_a_transcode_stops_ffmpeg_and_leaves_no_part_file(tmp_p
     assert not (tmp_path / "out.part.mp4").exists() and not dst.exists()
     out = subprocess.run(["pgrep", "-f", f"ffmpeg .*{tmp_path}/out.part.mp4"], capture_output=True, text=True)
     assert out.stdout.strip() == ""
+
+
+def test_the_setup_step_is_done_only_with_the_models_and_the_required_samples(monkeypatch, tmp_path):
+    from tacit import steps
+    models, samples = tmp_path / "models", tmp_path / "samples"
+    models.mkdir()
+    samples.mkdir()
+    monkeypatch.setattr(steps, "MODELS_DIR", models)
+    monkeypatch.setattr(steps, "SAMPLES", samples)
+    assert steps.setup_state() == {"done": False, "summary": "MediaPipe models missing (2 of 2) · sample videos not fetched"}
+    for n in ("hand_landmarker.task", "pose_landmarker_full.task"):
+        (models / n).write_bytes(b"x")
+    assert steps.setup_state() == {"done": False, "summary": "MediaPipe models present · sample videos not fetched"}
+    (samples / "samples.json").write_text(json.dumps([{"id": "smp_vase", "video": "/media/samples/vase.mp4"},
+                                                      {"id": "smp_jars", "video": "/media/samples/jars.mp4"},
+                                                      {"id": "smp_fake", "video": "/media/samples/fake.mp4", "optional": True}]))
+    (samples / "vase.mp4").write_bytes(b"x")
+    assert steps.setup_state() == {"done": False, "summary": "MediaPipe models present · 1 of 3 sample videos (1 optional skipped)"}
+    (samples / "jars.mp4").write_bytes(b"x")
+    assert steps.setup_state() == {"done": True, "summary": "MediaPipe models present · 2 of 3 sample videos (1 optional skipped)"}
