@@ -1,0 +1,1 @@
+$ tt model pull changh95/GR00T-N1.7-3B-p150@d173d98ee2955422c7d49e9a99dfc3e7732e9df5 --bundle   (20:06:24Z)

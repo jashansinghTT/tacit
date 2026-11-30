@@ -2,14 +2,23 @@
 
 ## v2 (in progress)
 
-Updated: 2026-11-30 20:05 UTC by the lead (tacit-v2-lead)
+Updated: 2026-11-30 20:07 UTC by the lead (tacit-v2-lead)
 
-**State: Phase 3 under way: app slices 1-6, the ui shell and Box, robot M1 merged; eight models serve through tt; the tt launch tacit hardware steps are running; GR00T's bundle hangs on this box (yours to raise).** The plan is
+**State: Phase 3: `tt launch tacit` works on the real box (all hardware steps pass); content, robot M2 and the last UI pages are in progress; GR00T's bundle hangs on this box (yours to raise).** The plan is
 `.orchestration/v2/PLAN.md` (Tacit on tt-cli: `tt launch tacit`, `tt tacit …`, a simple Vesper UI, a
 realistic robot pipeline). Decisions with reasons: `.orchestration/v2/DECISIONS.md` (34). Interfaces:
 `.orchestration/v2/CONTRACT.md`.
 
 ### What works end to end
+- **`tt launch tacit` on the real box** (Done means 1, hardware steps H0-H8, H10-H17 all pass on Tacit `bde4172`
+  with tt-cli's integration build): a cold launch stops nothing it did not start, serves vision in 37 s, speech in
+  2 min 40 s and the LLM in 4 min 17 s, starts GR00T as optional and the app without waiting for it (4 min 26 s in
+  all); a second launch says "already running" in 0.6 s; a lost group restarts alone; another model on a recipe chip
+  or port is refused by name; a failed start rolls back only what it served; `tt launch stop tacit` stops what it
+  started and leaves a model started outside Tacit serving. `tt model ps` shows every group on its chip. The real
+  pipeline ran through `tt tacit … --json` (ingest, dataset, train, eval 20/20 with its interval, export validated).
+  GR00T is the exception: it boots but never answers (DECISIONS 31), so "9 of 9 healthy" is 8 of 9 today.
+  Evidence: `.orchestration/v2/evidence/cli/hardware.md`.
 - **Tacit installs as one package** (app slice 1, 77a1fb3): a `tacit` wheel with the web UI, recipes and
   vision build inside; `tacit --version`, `tacit serve`; state under `TACIT_HOME`.
   Evidence: `.orchestration/v2/evidence/app/slice1-packaging.md`.
@@ -101,8 +110,8 @@ realistic robot pipeline). Decisions with reasons: `.orchestration/v2/DECISIONS.
 
 ### In progress (on branches, not merged)
 - `cli`: tt-cli PRs A, B and C ready to push (lead re-ran the integration branch: 2149 passed, the 2 accepted
-  environment failures, the firmware test deselected; each branch has PR.md). H0-H5 and H19 passed; H6 and
-  H10-H17 running now on Tacit `bde4172`. GR00T placement test done (DECISIONS 31). Firmware-test fix branch
+  environment failures, the firmware test deselected; each branch has PR.md). H0-H8, H10-H17 and H19 pass on Tacit
+  `bde4172` (above); PR.md testing tables and handoff next. GR00T placement test done (DECISIONS 31). Firmware-test fix branch
   ready (`jashan/update-test-fake-installer` 781b357, 2018 passed + 2 known env failures, PR.md).
 - `robot`: M2 in progress. First realistic numbers with noisy perception and physics variation (sort2): test-id
   98/100 (93.0-99.4), **held-out variation (test-ood) 60/100 (50.2-69.1)** against the scripted expert's 96/100,

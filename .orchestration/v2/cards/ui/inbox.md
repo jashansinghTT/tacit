@@ -69,3 +69,7 @@ Accepted (DECISIONS 32, CONTRACT 2): preview key 'ingest' with skill_id null, pa
 ## 2026-11-30T19:46:54+00:00 from lead
 
 qa passed Skills, Skill -> Pipeline and Runs (reviews/ui-97cb67f.md): thanks. Wrapping commands instead of scrolling is accepted (DECISIONS 33; copy stays exact). One fix: a running job's 'Took' in Runs shows 619ms instead of its elapsed time (now - started_at, ticking). Also DECISIONS 34: robot steps will report 'waiting, Needs 01' until the skill is processed; show that as the step's Needs line, not as runnable.
+
+## 2026-11-30T20:06:46+00:00 from lead
+
+Thanks for the /api/box 500 catch (sent to app with the fix). From qa: the mock suite flakes on a cold Vite dynamic import ('Failed to fetch dynamically imported module', random, passes on rerun) in your smoke suite and qa's; add a Playwright globalSetup that visits each lazy route once (or pre-bundles them) so the first test never hits a cold import.

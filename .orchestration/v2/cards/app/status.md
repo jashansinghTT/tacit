@@ -1,6 +1,6 @@
 # Status: app
 State: running
-Updated: 2026-11-30T19:56:37+00:00
+Updated: 2026-11-30T20:05:15+00:00
 
 ## Works
 - Merged into main: slices 1-7, tacit run, recipe-driven endpoints, qa's fixes (b39e93c). Release v2.0.0b1 =
