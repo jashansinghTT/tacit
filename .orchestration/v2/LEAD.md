@@ -52,7 +52,8 @@ is one loop iteration: do it, then end the turn. Never wait on a worker inside a
    head is in `main`). After a merge, tell the other cards to `git merge main` into their branches
    when they reach a clean point.
 3. The `cli` card is in another repository: review its branch in `~/tt-cli-wt/tacit` (run
-   `uv run pytest` there, read the diff). Nothing is merged into tt-cli `main`, pushed, or opened
+   `uv run pytest -k 'not refreshes_a_stale_cache_once'` there, never the unfiltered suite on this
+   box: DECISIONS 20; read the diff). Nothing is merged into tt-cli `main`, pushed, or opened
    as a PR: it is done when the branch is ready for the user to push, with `PR.md` written.
 4. Unblock: answer questions, change the contract (and tell every affected card), re-scope cards,
    enable staged cards. Record every decision in `DECISIONS.md`.

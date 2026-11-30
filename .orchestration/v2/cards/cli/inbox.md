@@ -13,3 +13,7 @@ Your 2 tt-cli failures: accepted as environmental if they also fail on untouched
 ## 2026-11-30T17:26:49+00:00 from lead
 
 Disk is at 125 GB free (286 GB at 16:51). Check df -h / before each further pull or image build and stop above the 60 GB floor; tell me if the vision build needs more. Do not prune docker images or build cache you did not create (the box is shared). Note: vision manifest at ~/tacit/build/cohost-vision/tt_kernel_manifest.json is exactly where Tacit's default recipe looks ($TACIT_HOME/build/cohost-vision), good.
+
+## 2026-11-30T17:35:20+00:00 from lead
+
+Thanks, right call. DECISIONS 20: tt-cli pytest on this box always with -k 'not refreshes_a_stale_cache_once' (report gate counts that way, name the deselected test and why in handoff.md); leave the 17:25 chain (pytest 2168205, installer 2210655, tt-flash 2215352) alone; and stop or restart no model (H0 included) while pgrep -f tt-flash is non-empty. I checked GR00T: its python is at ~99% CPU in R state (compiling), not waiting in the driver, so keep waiting; hand the chips over when it answers. Do not put a fix for that test in PRs A/B/C (out of scope); I list it for the user to report upstream.

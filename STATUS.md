@@ -2,11 +2,11 @@
 
 ## v2 (in progress)
 
-Updated: 2026-11-30 17:40 UTC by the lead (tacit-v2-lead)
+Updated: 2026-11-30 17:45 UTC by the lead (tacit-v2-lead)
 
 **State: Phase 1 (foundations); app slices 1-2 merged, three of four model groups up through tt.** The plan is
 `.orchestration/v2/PLAN.md` (Tacit on tt-cli: `tt launch tacit`, `tt tacit …`, a simple Vesper UI, a
-realistic robot pipeline). Decisions with reasons: `.orchestration/v2/DECISIONS.md` (19). Interfaces:
+realistic robot pipeline). Decisions with reasons: `.orchestration/v2/DECISIONS.md` (20). Interfaces:
 `.orchestration/v2/CONTRACT.md`.
 
 ### What works end to end
@@ -28,7 +28,7 @@ realistic robot pipeline). Decisions with reasons: `.orchestration/v2/DECISIONS.
 ### In progress (on branches, not merged)
 - `cli`: tt-cli branch C installed as `tt` (local); 7 bundles pulled through `tt model pull` (~77 GB,
   12 min); served through tt and ready: vision (chip 0, 626 s), llm (chip 2, 724 s), speech (chip 1,
-  917 s); gr00t (chip 3) not answering yet. Evidence: `.orchestration/v2/evidence/cli/serve/ready.tsv`.
+  917 s); gr00t (chip 3) still compiling (busy on the CPU, not stuck). Evidence: `.orchestration/v2/evidence/cli/serve/ready.tsv`.
 - `robot`: statistics, TaskSpec v1, parallel evaluation, the `tacit-sim` command (M1 in progress).
 - `ui`: React 19.3 and Vesper in; shell and primitives next.
 - `qa`: API/CLI and browser acceptance suites for "Done means" (skip what has not landed), design
@@ -40,11 +40,20 @@ realistic robot pipeline). Decisions with reasons: `.orchestration/v2/DECISIONS.
 - Chips 0-3: owned by `cli` for the bring-up; containers `tt-model-cohost-vision-p150` (0),
   `tt-model-cohost-speech-blackhole-p150` (1), `tt-model-gpt-oss-20b-blackhole-fast-p150` (2),
   `tt-model-gr00t-n1.7-3b-p150-default` (3); ports as CONTRACT 6.
-- Disk: 123 GB free on `/` (floor 60 GB), down from 286 GB at 16:51 (bundle pulls, the vision build;
+- Disk: 122 GB free on `/` (floor 60 GB), down from 286 GB at 16:51 (bundle pulls, the vision build;
   the box is shared, other users' images and build cache are not ours to prune).
 
 ### Needs you
-Nothing yet. The standing list (pushes, PRs, publishing, upstream merges) is in PLAN.md "Needs the user".
+- **A stray firmware updater is waiting on the chips (no harm done so far).** tt-cli's own test
+  `tests/cli/test_self_update_cmd.py::test_update_refreshes_a_stale_cache_once` (also on tt-cli `main`)
+  runs the real `tt update --yes`, so tt-installer runs with firmware update on. The 17:25 run left
+  `tt-flash flash fw_pack-19.15.0.fwbundle` (pid 2215352, no `--force`) blocked in the driver's
+  `tt_cdev_open` on chips the served models hold; nothing has been written (earlier runs logged "ROM does
+  not need to be updated": ROM 19.17.1 is newer than 19.15.0). Its parents: installer 2210655, pytest
+  2168205. Another session asked that it not be killed, so it is left alone; the team runs that suite
+  with the test deselected and stops or restarts no model while it lives (DECISIONS 20). Yours: whether
+  to end that chain (`kill 2168205 2210655 2215352`), and reporting the test to tt-cli's maintainers.
+- The standing list (pushes, PRs, publishing, upstream merges) is in PLAN.md "Needs the user".
 
 ### Next
 `cli` finishes the four groups and hands the chips to the lead; `app`: release script, pinned vision

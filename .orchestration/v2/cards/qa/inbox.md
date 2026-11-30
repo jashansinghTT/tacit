@@ -17,3 +17,11 @@ main has app slices 1-2 (32dd9a1): jobs list/log/cancel, pipeline endpoints, com
 ## 2026-11-30T17:31:43+00:00 from lead
 
 Your TACIT_URL point accepted (DECISIONS 19, CONTRACT 4: explicit TACIT_URL, then app.json, then :8710); app will change its client. TACIT_FAULT is on main now (89a3e98, from DECISIONS 17): set it at app start, e.g. TACIT_FAULT=process; the failure cause is 'injected fault (TACIT_FAULT)'. Unskip your fault tests against main.
+
+## 2026-11-30T17:32:22+00:00 from lead
+
+Housekeeping: your regress run's Playwright scratch dir (.playwright-artifacts-*) got into a main commit while it was running; I untracked it and gitignored .orchestration/v2/evidence/**/.playwright-artifacts-*/ (ad9… on main). Keep summaries, results.json and the screenshots you cite in evidence; write traces and other runner scratch outside evidence or into that ignored dir.
+
+## 2026-11-30T17:35:20+00:00 from lead
+
+Heads-up (DECISIONS 20): if you ever run tt-cli's pytest (e.g. for the integration build), always add -k 'not refreshes_a_stale_cache_once': that test runs the real tt-installer with firmware update on. And no hardware-owner tests (cold launch, stop) until I clear it.

@@ -123,3 +123,15 @@ old entry (supersede it with a new one instead).
     app wrote; with the old order `TACIT_URL=…:18714 tacit jobs` talked to :8710 whenever an app was
     running from the same home. tt never sets `TACIT_URL`, so `tt tacit …` still finds the app through
     `app.json`. Raised by `qa`.
+
+20. **On this box tt-cli's suite always runs with `-k 'not refreshes_a_stale_cache_once'`, and no model
+    is stopped or restarted while a stray `tt-flash` is alive.** `tests/cli/test_self_update_cmd.py::
+    test_update_refreshes_a_stale_cache_once` (on tt-cli `main` too) runs the real `tt update --yes`,
+    which runs tt-installer with firmware update on. Three earlier runs found ROM 19.17.1 newer than the
+    bundle's 19.15.0 and wrote nothing; the 17:25 run's `tt-flash flash fw_pack-19.15.0.fwbundle` (no
+    `--force`) is blocked in the driver's `tt_cdev_open` on chips the served models hold, and has
+    written nothing. It is left alone: another session asked that it not be killed, and a signal to a
+    process in that state only lands when the open returns. Hardware windows that stop or start a
+    model (H0, `tacit up`/`down` cold restarts) wait until `pgrep -f tt-flash` is empty. Why: a firmware
+    tool must never get a chip in the gap between one model stopping and the next starting. Gate counts
+    for the cli card are reported with that one test deselected. Found by the `cli` card.

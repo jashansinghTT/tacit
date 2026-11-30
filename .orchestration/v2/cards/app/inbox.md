@@ -21,3 +21,7 @@ Slice 2 merged into main (32dd9a1). Re-checked: backend 90 in your worktree and 
 ## 2026-11-30T17:31:43+00:00 from lead
 
 Merged 19b042b into main (89a3e98): backend 98, sim 37+2 on main. Thanks. One contract change for your CLI framework (CONTRACT 4, DECISIONS 19, from qa): app URL lookup is now explicit TACIT_URL first, then $TACIT_HOME/run/app.json, then http://127.0.0.1:8710. Then continue as you planned: release.sh, pinned vision build, and slice 3 (tacit recipes/status/up/down, contract files in tests/contract/).
+
+## 2026-11-30T17:35:20+00:00 from lead
+
+Heads-up (DECISIONS 20): a stray tt-flash from a tt-cli test is blocked on the chips. Until it is gone, no hardware window that stops or starts a model: your tacit up/down checks on the real box must reuse running groups only (no cold restarts) until I say so. Read-only calls to the models are fine.
