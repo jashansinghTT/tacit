@@ -107,16 +107,16 @@ def test_unknown_job_is_a_contract_404(api):
 def test_box_reports_devices_host_and_who_serves(api, rec):
     box = api.get("/api/box").json()
     rec.save("box.json", box)
-    if "devices" not in box or not isinstance(box.get("host"), dict):
-        # v1 has host = the hostname string; CONTRACT 2b makes it {cpu_pct, ram_pct, ram_gb}
-        qa.not_landed("/api/box devices and host telemetry (CONTRACT 2b)")
+    if "devices" not in box or "host_load" not in box:
+        qa.not_landed("/api/box devices and host_load telemetry (CONTRACT 2b, DECISIONS 16)")
+    assert isinstance(box.get("host"), str), "host stays the hostname (DECISIONS 16)"
     devs = box["devices"]
     assert [d["index"] for d in devs] == [0, 1, 2, 3], f"four chips, 0-based: {devs}"
     for d in devs:
         for k in ("board_type", "temperature_c", "power_w", "aiclk_mhz", "voltage_v"):
             assert k in d, f"chip {d.get('index')} lacks {k}"
     for k in ("cpu_pct", "ram_pct", "ram_gb"):
-        assert isinstance(box["host"].get(k), (int, float)), f"host.{k}: {box['host']}"
+        assert isinstance(box["host_load"].get(k), (int, float)), f"host_load.{k}: {box['host_load']}"
     groups = box.get("chips") or box.get("groups") or []
     assert groups, f"/api/box lists model groups: {list(box)}"
     for g in groups:

@@ -369,7 +369,7 @@ def test_live_log_reaches_websocket_and_cli(api, cli, rec):
     t = threading.Thread(target=lambda: asyncio.run(watch()), daemon=True)
     t.start()
     follow = subprocess.Popen([*cli.prefix(require_tt=qa.STRICT), "logs", jid, "--follow"], stdout=subprocess.PIPE,
-                              stderr=subprocess.PIPE, text=True, env={**os.environ, "TACIT_URL": qa.BASE, "NO_COLOR": "1"})
+                              stderr=subprocess.PIPE, text=True, env=qa.cli_env())
     job = qa.wait_job(api, jid, 900)
     t.join(timeout=60)
     out, err = follow.communicate(timeout=120)

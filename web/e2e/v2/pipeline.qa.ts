@@ -1,4 +1,5 @@
 import type { Page } from '@playwright/test'
+import { fileURLToPath } from 'node:url'
 import { REAL, axe, expect, resolvePath, saveJson, shot, test, writableSkill } from './lib'
 
 /**
@@ -175,4 +176,35 @@ test('a failed step shows the failure card: cause, evidence, consequence, Retry'
   await expect(failed.getByRole('button', { name: /view log/i }).or(failed.getByRole('log')).first()).toBeVisible()
   await expect(failed.locator('[role="alert"]'), 'a failure loaded with the page is plain content, not an alert').toHaveCount(0)
   await shot(page, info, 'failure-card')
+})
+
+test('a live failure (fault instance) is announced as an alert, then is plain content after a reload', async ({ browser }, info) => {
+  const fault = process.env.QA_FAULT_URL
+  test.skip(!fault, 'set QA_FAULT_URL to a QA app started with TACIT_FAULT=process (DECISIONS 17)')
+  test.skip(info.project.name !== 'light' && !process.env.QA_ALL_THEMES, 'one fault run per suite')
+  test.setTimeout(5 * 60_000)
+  const ctx = await browser.newContext({ baseURL: fault })
+  const page = await ctx.newPage()
+  await page.goto('/new')
+  await page.getByRole('radio', { name: /upload/i }).or(page.getByText(/upload a video/i)).first().click()
+  await page.locator('input[type="file"]').setInputFiles(process.env.QA_VIDEO ?? fileURLToPath(new URL('../../public/mock/samples/sort.mp4', import.meta.url)))
+  await page.getByLabel(/^name/i).fill(`QA v2 fault ${Date.now().toString(36)}`)
+  await page.getByRole('button', { name: /^start$/i }).click()
+  await expect(page).toHaveURL(/\/skills\/sk_[0-9a-z]+/, { timeout: 60_000 })
+  const id = page.url().match(/\/skills\/(sk_[0-9a-z]+)/)![1]
+  const panel = page.locator('#step-skill')
+  const alert = panel.getByRole('alert')
+  await expect(alert, 'a failure that happens while the page is open is announced').toBeVisible({ timeout: 120_000 })
+  const pipe = await (await page.request.get(`/api/skills/${id}/pipeline`)).json()
+  const step = ((Array.isArray(pipe) ? pipe : pipe.steps) as { key: string; job_id: string }[]).find((s) => s.key === 'skill')!
+  const job = await (await page.request.get(`/api/jobs/${step.job_id}`)).json()
+  await expect(alert).toContainText(job.error.cause)
+  await expect(alert).toContainText(job.error.consequence)
+  await expect(panel.getByRole('button', { name: /retry/i })).toBeVisible()
+  await shot(page, info, 'failure-live')
+  await page.reload()
+  await expect(panel.getByText(job.error.cause).first()).toBeVisible()
+  await expect(panel.getByRole('alert'), 'after a reload the card is plain content').toHaveCount(0)
+  await page.request.delete(`/api/skills/${id}`)
+  await ctx.close()
 })

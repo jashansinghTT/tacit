@@ -165,7 +165,12 @@ class Cli:
     def run(self, args: list[str], *, timeout: float = 600, env: dict | None = None, require_tt: bool = False,
             input: str | None = None) -> subprocess.CompletedProcess:
         argv = [*self.prefix(require_tt), *args]
-        return run(argv, timeout=timeout, env=env, input=input)
+        p = run(argv, timeout=timeout, env=env, input=input)
+        if verb_missing(p):
+            words = " ".join(a for a in args[:2] if not a.startswith("-"))
+            why = next((ln.strip(" │╭╮╰╯─") for ln in p.stderr.splitlines() if "No such" in ln or "invalid choice" in ln), "exit 2")
+            not_landed(f"`{self.via} {words}` ({why})")
+        return p
 
     def tt_run(self, args: list[str], *, timeout: float = 600, env: dict | None = None) -> subprocess.CompletedProcess:
         if not self.tt:
@@ -173,9 +178,29 @@ class Cli:
         return run([self.tt, *args], timeout=timeout, env=env)
 
 
+EMPTY_HOME = Path(os.environ.get("TMPDIR", "/tmp")) / f"tacit-qa-empty-home-{os.getuid()}"
+
+
+def cli_env(extra: dict | None = None) -> dict:
+    """The CLI finds the app through $TACIT_HOME/run/app.json before TACIT_URL (CONTRACT 4). QA_TACIT_HOME is the
+    home of the app under test (unset: the CLI's own default, ~/.tacit installed). A caller that targets another
+    app passes TACIT_HOME=EMPTY_HOME with its TACIT_URL, so app.json cannot send it elsewhere."""
+    e = {**os.environ, "TACIT_URL": BASE, "NO_COLOR": "1", "PYTHONUNBUFFERED": "1"}
+    if os.environ.get("QA_TACIT_HOME"):
+        e["TACIT_HOME"] = os.environ["QA_TACIT_HOME"]
+    e.update(extra or {})
+    if e.get("TACIT_HOME") == str(EMPTY_HOME):
+        EMPTY_HOME.mkdir(parents=True, exist_ok=True)
+    return e
+
+
+def verb_missing(p: subprocess.CompletedProcess) -> bool:
+    """A usage error because the command itself does not exist yet (click/typer: "No such command")."""
+    return p.returncode == 2 and ("No such command" in p.stderr or "invalid choice" in p.stderr)
+
+
 def run(argv: list[str], *, timeout: float = 600, env: dict | None = None, input: str | None = None) -> subprocess.CompletedProcess:
-    e = {**os.environ, "TACIT_URL": BASE, "NO_COLOR": "1", "PYTHONUNBUFFERED": "1", **(env or {})}
-    return subprocess.run(argv, capture_output=True, text=True, timeout=timeout, env=e,
+    return subprocess.run(argv, capture_output=True, text=True, timeout=timeout, env=cli_env(env),
                           input=input if input is not None else "", check=False)
 
 
