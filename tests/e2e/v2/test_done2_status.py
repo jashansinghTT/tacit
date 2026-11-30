@@ -60,7 +60,9 @@ def _model_ps(cli: qa.Cli) -> tuple[list[dict] | None, str]:
     if p.returncode == 0:
         try:
             rows = json.loads(p.stdout)
-            return (rows if isinstance(rows, list) else rows.get("models") or rows.get("rows") or []), p.stdout
+            if isinstance(rows, dict):
+                rows = rows.get("served") or rows.get("models") or rows.get("rows") or []
+            return rows, p.stdout
         except json.JSONDecodeError:
             pass
     p = cli.tt_run(["model", "ps"], timeout=60)
@@ -79,12 +81,13 @@ def test_tt_model_ps_has_no_endless_starting(cli, rec):
     _, text2 = _model_ps(cli)
     rec.save("model_ps_2.txt", text2)
     for t in (text, text2):
-        assert not re.search(r"\bstarting\b", t, re.I), f"a group reads 'starting' while serving:\n{t}"
+        table = "\n".join(ln for ln in t.splitlines() if ln.lstrip().startswith(("│", "{", '"')))  # not the legend
+        assert not re.search(r"\bstarting\b", table, re.I), f"a group reads 'starting' while serving:\n{t}"
     if rows is not None:
         assert len(rows) >= 4, f"four groups in tt model ps: {rows}"
         for r in rows:
             state = str(r.get("health") or r.get("status") or r.get("state")).lower()
-            assert state in ("healthy", "ready", "serving", "running"), f"row not healthy: {r}"
+            assert state in ("healthy", "ready", "serving"), f"{r.get('name')} reads {state!r}: {r}"
         devices = sorted(str(r.get("device") or r.get("devices") or r.get("device_id")) for r in rows)
         rec.note(f"devices in tt model ps: {devices}")
     else:
