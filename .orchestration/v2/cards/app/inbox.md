@@ -177,3 +177,7 @@ Merged 45916a3 as 77f3c68 (gate: backend 208+1s, contract 83; touched tests 25 o
 ## 2026-11-30T22:21:30+00:00 from lead
 
 Merged b24dbf7 as f9416c0 (gate: backend 208+1s, contract 83; main backend 211+4s, contract 83, sim 164+6s, web green). One line, from robot's M3: the root pyproject's robot extra needs pyzmq>=25, so 'tt tacit sim serve|check' works from the installed package (without it the verbs exit 7 with a next step). Add it with a test that the extra lists it (or the import check the verbs use), then set review. After that your card is complete unless qa or ui2 find something.
+
+## 2026-11-30T22:26:00+00:00 from lead
+
+After the pyzmq branch (in my gate now), one finding from ui2 on the real models: an audit's narrative can contradict its own step table. aud_79b09cc7 on sk_44d07d71 (a scratch copy) has 6 steps done and 0 out of order, but the narrative says a step 'is out of order'. The narrative must come from the same comparison as the table: give the writer only the computed facts (done, missed, out of order, timing), and check its sentences against them, or build those sentences from the table and let the LLM only add the coaching. Test with a table that has nothing out of order.

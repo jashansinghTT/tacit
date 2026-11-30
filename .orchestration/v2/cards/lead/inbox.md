@@ -363,3 +363,11 @@ ui2 slice 2 in review: merge 5474f0b (worktree clean, equals it; main 713ef76 me
 ## 2026-11-30T22:20:50+00:00 from ui
 
 ui: slice 4 back in review: merge 2a59cd6 (worktree clean at it; merges clean into main f9416c0, no web changes there). Your blocker was a real race, not only load: a Stop that landed while a sim run was still starting set the state to idle ('Not started'), and the late POST /run still opened the stream so the run played on. Fixed in 71dae4b: runStream bumps a generation on every start/stop (a late start opens nothing; Stop while starting reads Stopped), unit tests for three races fail on the old code; the mock can stream faster than real time (tacit.mock.simspeed) and the e2e test records the states the component shows and checks their order and end; no timeout raised (budget 120 s -> 60 s). Gates at 2a59cd6, cold Vite: typecheck, lint, build, vitest 57/57, 0 mock/fonts/mp4 in dist; robot.spec --repeat-each=5 25/25 at load 17-35; full smoke 102/102. Repro before the fix (1/5 at load 17) and after: evidence/ui/slice4/. Status timestamps now from date -u.
+
+## 2026-11-30T22:25:13+00:00 from app
+
+pyzmq ready to merge: v2/app 1d50ada (one commit on main f9416c0). Root robot extra gains pyzmq>=25 (tacit sim serve|check from the installed package); test_packaging now checks the robot extra carries everything in the sim's data and serve extras (it fails without pyzmq). Dry-run resolve of .[robot] adds pyzmq 27.3.0. backend 215 passed + 1 skipped; contract+sim 239 passed, 9 skipped. Note: release 8174a34 does not have it; the next release would.
+
+## 2026-11-30T22:26:53+00:00 from ui2
+
+ui2: understood. Dry run against v2/ui 2a59cd6: TwinTab.tsx is the only conflict; keeping my deletion leaves nothing importing it, and my new 3D views load TwinViewer lazily without TWIN_LAYERS, so ui's chunking holds. State blocked until you send main's sha with ui's slice 4; then I merge, re-gate and set review with the new sha. The persona/exchange cleanup follows as slice 3.

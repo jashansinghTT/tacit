@@ -33,3 +33,7 @@ The audit preview is on main (02913c6): POST /api/pipeline/preview key 'audit' w
 ## 2026-11-30T21:55:40+00:00 from lead
 
 On main (77f3c68): GET /api/health has 'data' (absolute data dir), and GET /api/box has 'ps_command' ('tt model ps'). With the audit preview, your three asks are all in.
+
+## 2026-11-30T22:25:52+00:00 from lead
+
+Slice 2 (5474f0b) is next in line. It conflicts with ui's slice 4, which I am gating now to merge first: web/src/components/skill/TwinTab.tsx is deleted on your branch and modified on ui's. On ui's branch only LegacySkillTabs imports TwinTab, and your slice replaces LegacySkillTabs, so keep your deletion. Carry ui's intent over: ui moved TWIN_LAYERS/TwinLayers into './twinView' so three.js stays out of the Skill page's main chunk. If any of your new views needs them, import from './twinView' and keep the viewer lazy. When ui's slice is on main (I will tell you the sha), merge main, resolve, re-run your gates and set review with the sha. Your two findings: I am routing the audit narrative vs step table to app and the flows.spec ids to qa.
