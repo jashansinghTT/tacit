@@ -6,11 +6,10 @@ import logging
 import os
 import shutil
 
-from . import jobs
 from .box import wait_healthy
 from .config import MEDIA, SAMPLES
 from .db import SkillRow, User, now, select, session
-from .pipeline.process import STAGES, process_skill
+from .pipeline.process import start_job
 from .storage import new_id, read_json, save_skill
 
 log = logging.getLogger("tacit.seed")
@@ -91,7 +90,7 @@ async def seed_sample_skills() -> None:
         return
     for k, it in enumerate(todo):
         skill = create_skill_from_sample(it, expert_id="u_maria" if k % 2 == 0 else "u_dev")
-        job = jobs.run(jobs.create("process", skill["id"], STAGES), lambda j, sid=skill["id"]: process_skill(j, sid))
+        job = start_job(skill["id"])
         while job.status in ("queued", "running"):
             await asyncio.sleep(2)
         log.info("seed: %s -> %s (%s)", it["id"], skill["id"], job.status)
