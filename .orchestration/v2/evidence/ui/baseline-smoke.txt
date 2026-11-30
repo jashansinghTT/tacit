@@ -211,3 +211,27 @@ Running 33 tests using 2 workers
 [15/33] [smoke] › e2e/skills.spec.ts:10:1 › every skill tab renders
 [16/33] [smoke] › e2e/skills.spec.ts:33:1 › an expert can answer a pending question by typing
 [17/33] [smoke] › e2e/skills.spec.ts:52:1 › a supervisor audits a worker run against the skill
+[18/33] [smoke] › e2e/robot.spec.ts:89:1 › train a policy: demos, then epochs with a live loss curve
+[19/33] [smoke] › e2e/smoke.spec.ts:5:1 › landing renders the hero, hotspots and every section
+[20/33] [smoke] › e2e/smoke.spec.ts:18:1 › a hero hotspot opens its detail and Escape returns
+[21/33] [smoke] › e2e/smoke.spec.ts:28:1 › the top bar reaches every page
+[22/33] [smoke] › e2e/smoke.spec.ts:47:1 › the persona switcher changes who the app acts as
+[23/33] [smoke] › e2e/smoke.spec.ts:55:1 › the guided tour walks Watch, Check, Teach, Do, Earn
+[24/33] [smoke] › e2e/smoke.spec.ts:68:1 › unknown routes show the 404 page
+[25/33] [smoke] › e2e/studio.spec.ts:6:1 › live capture with the fake camera reaches the coach and processing
+[26/33] [smoke] › e2e/robot.spec.ts:102:1 › evaluate: the trial grid fills in and gives a success rate
+[27/33] [smoke] › e2e/studio.spec.ts:39:1 › the source picker offers webcam, sample and upload
+[28/33] [smoke] › e2e/studio.spec.ts:52:1 › processing follows a job the box re-ran after a restart
+[29/33] [smoke] › e2e/robot.spec.ts:118:1 › run the trained policy on a seeded scene
+[30/33] [smoke] › e2e/studio.spec.ts:67:1 › hands-free answers a question before its voice arrives
+[31/33] [smoke] › e2e/robot.spec.ts:127:1 › run GR00T on chip 3: camera frames, instruction and per-call latency
+[32/33] [smoke] › e2e/studio.spec.ts:79:1 › sample clips carry their footage credit
+[33/33] [smoke] › e2e/studio.spec.ts:95:1 › a sample-based skill credits its footage where the video plays
+  6 failed
+    [smoke] › e2e/flows.spec.ts:204:3 › with the capture camera › F2 sample video is processed into a ready skill with steps, verification and SOP 
+    [smoke] › e2e/flows.spec.ts:257:3 › with the capture camera › F3 live capture with the fake camera gets a spoken coach question and a transcribed answer 
+    [smoke] › e2e/flows.spec.ts:345:3 › with the practice camera › F4 learn: narration plays, practice scores with a hint, tutor answers by text and voice 
+    [smoke] › e2e/flows.spec.ts:447:3 › the rest › F5 robot lab: train, evaluate at least 80% over 20 trials, GR00T run streams frames 
+    [smoke] › e2e/flows.spec.ts:496:3 › the rest › F6 exchange: list, license as buyer, download the pack, earnings show the royalty 
+    [smoke] › e2e/flows.spec.ts:567:3 › the rest › F7 box page shows all nine models healthy on four chips 
+  27 passed (2.2m)
