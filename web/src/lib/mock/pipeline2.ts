@@ -3,18 +3,11 @@
 import type { BoxStatus, PipelineStep, Skill } from '../api/types'
 import { cancelCommand, logsCommand, render, renderTt, type Rendered } from './commands'
 import { cancel2, latest2, list2, log2, snapshot2 } from './jobs2'
+import { MockHttpError } from './errors'
 import * as robot from './robot2'
 import { groupName } from '../box'
 
-export class MockHttpError extends Error {
-  status: number
-  code: string
-  constructor(status: number, code: string, message: string) {
-    super(message)
-    this.status = status
-    this.code = code
-  }
-}
+export { MockHttpError } from './errors'
 
 const notFound = (what: string) => new MockHttpError(404, 'not_found', `${what} not found`)
 

@@ -509,7 +509,7 @@ export async function mockFetch(path: string, init: RequestInit): Promise<Respon
       return new Response(JSON.stringify(out), { status: 200, headers: { 'Content-Type': 'application/json' } })
     } catch (err) {
       const e = err instanceof HttpError || err instanceof MockHttpError ? err : new HttpError(500, 'internal', (err as Error).message)
-      return new Response(JSON.stringify({ error: { code: e.code, message: e.message, detail: {} } }), {
+      return new Response(JSON.stringify({ error: { code: e.code, message: e.message, detail: 'detail' in e ? e.detail : {} } }), {
         status: e.status,
         headers: { 'Content-Type': 'application/json' },
       })

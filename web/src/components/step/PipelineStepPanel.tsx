@@ -13,12 +13,6 @@ import { StepPanel, type ChecklistRow, type StepParam, type StepStatus } from '.
 // ------------------------------------------------------------------------------------ params
 type ParamSpec = Omit<StepParam, 'name' | 'value'> & { toApi?: (v: string | number | boolean) => unknown; fromApi?: (v: unknown) => string | number | boolean }
 
-const SPLITS = [
-  { value: 'test_id,test_ood', label: 'test-id and test-ood' },
-  { value: 'test_id', label: 'test-id' },
-  { value: 'test_ood', label: 'test-ood' },
-]
-
 /** How each known run param is edited. Unknown params, and ids the step sets itself, are not shown. */
 const PARAMS: Record<string, ParamSpec> = {
   preset: { label: 'Preset', type: 'enum', options: [{ value: 'quick', label: 'quick' }, { value: 'realistic', label: 'realistic' }] },
@@ -28,7 +22,6 @@ const PARAMS: Record<string, ParamSpec> = {
   steps: { label: 'Steps', type: 'int', min: 100, max: 1_000_000 },
   seeds: { label: 'Seeds', type: 'int', min: 1, max: 10 },
   policy: { label: 'Policy', type: 'enum', options: [{ value: 'bc-mlp-noisy', label: 'bc-mlp-noisy' }, { value: 'bc-mlp', label: 'bc-mlp' }] },
-  splits: { label: 'Splits', type: 'enum', options: SPLITS, fromApi: (v) => (Array.isArray(v) ? v.join(',') : String(v)), toApi: (v) => String(v).split(',') },
   baseline: { label: 'Baseline', type: 'enum', options: [{ value: 'scripted', label: 'scripted' }, { value: 'none', label: 'none' }] },
   format: {
     label: 'Format',
@@ -38,9 +31,10 @@ const PARAMS: Record<string, ParamSpec> = {
   port: { label: 'Port', type: 'int', min: 1024, max: 65535 },
 }
 
+/** A trained run or the scripted expert: GR00T and replay targets are not in this build yet (they answer 501). */
 function targetSpec(defaultTarget: unknown): ParamSpec {
-  const opts = [String(defaultTarget), 'scripted', 'gr00t', 'replay'].filter((v, i, a) => a.indexOf(v) === i)
-  return { label: 'Policy to evaluate', type: 'enum', options: opts.map((v) => ({ value: v, label: v === 'gr00t' ? 'GR00T N1.7 (chip 3)' : v })) }
+  const opts = [String(defaultTarget), 'scripted'].filter((v, i, a) => a.indexOf(v) === i)
+  return { label: 'Policy to evaluate', type: 'enum', options: opts.map((v) => ({ value: v, label: v === 'scripted' ? 'scripted expert' : v })) }
 }
 
 function paramsOf(step: PipelineStep, values: Record<string, unknown>): StepParam[] {

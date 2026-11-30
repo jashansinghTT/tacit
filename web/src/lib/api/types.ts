@@ -861,36 +861,66 @@ export interface Rate {
   ci: [number, number]
 }
 
-export interface DatasetManifest {
+/** Every manifest has these from the moment its job is created (docs/API.md "Robot v2"). */
+interface ManifestBase {
+  status?: 'queued' | 'running' | 'done' | 'failed' | 'cancelled' | string
+  job_id?: string | null
+  created_at?: string
+  started_at?: string | null
+  finished_at?: string | null
+  error?: unknown
+}
+
+export interface DatasetManifest extends ManifestBase {
   id: string
   skill_id: string
   task_hash: string
+  source?: string
+  observation?: string
   episodes: number
   kept: number
   generator: Rate
   frames: number
+  frames_all?: number
   robot_hours: number
+  episode_length?: { min: number; median: number; max: number }
+  seed?: number
   size_bytes: number
   formats: string[]
   lerobot_validated: boolean
+  validation?: { lerobot?: { ok: boolean; version?: string; episodes?: number; frames?: number; errors?: string[] } }
   path: string
-  created_at: string
-  status?: string
+}
+
+export interface TaskCheck {
+  task_hash?: string
+  splits: Record<string, Rate>
+  ok: boolean
+  reason?: string | null
   job_id?: string | null
 }
 
-export interface TrainRunInfo {
+export interface SeedSummary {
+  seed: number
+  best_step: number | null
+  best_sim_val: Rate | null
+  best_val_loss: number | null
+  final_loss: number | null
+  final_val_loss: number | null
+  checkpoints?: number
+}
+
+export interface TrainRunInfo extends ManifestBase {
   id: string
   dataset_id: string
   policy: string
   config: Record<string, unknown>
   device: string
   seeds: number
-  best: { seed: number; step: number; sim_val: Rate | null } | null
+  best: { seed: number; step: number; sim_val: Rate | null; val_loss?: number | null; path?: string } | null
+  seeds_summary?: SeedSummary[]
+  data?: { train_episodes: number; val_episodes: number; train_frames: number }
   files: { path: string; bytes: number; sha256?: string }[]
-  status: string
-  created_at: string
-  job_id?: string | null
 }
 
 export interface TrainMetricRow {
@@ -907,33 +937,35 @@ export interface TrainMetricRow {
 export interface EvalSplit extends Rate {
   name: string
   baseline: Rate | null
-  paired: { diff: number; ci: [number, number]; mcnemar_p: number } | null
+  /** Newcombe's interval for the paired difference; McNemar exact; a, b, c, d the 2×2 table. */
+  paired: { diff: number; ci: [number, number]; mcnemar_p: number; table?: { a: number; b: number; c: number; d: number } } | null
+  /** By category: timeout_pick, timeout_place, dropped, wrong_place, incomplete, tracking, unreachable, sim_error, stopped, other. */
   failures: Record<string, number>
+  top_reasons?: [string, number][]
+  failed_seeds?: number[]
   time_to_success_s: number[]
+  tasks_completed?: number
 }
 
-export interface EvalInfo {
+export interface EvalInfo extends ManifestBase {
   id: string
   target: string
   baseline: string | null
+  task_hash?: string
   splits: EvalSplit[]
   episodes_url: string | null
   failure_media: string[]
-  status?: string
-  created_at?: string
-  job_id?: string | null
+  seconds?: number
+  workers?: number
 }
 
-export interface ExportInfo {
+export interface ExportInfo extends ManifestBase {
   id: string
   source: string
   format: string
   files: { path: string; bytes: number; sha256: string }[]
   validation: { ok: boolean; detail: string } | null
   topics?: { name: string; type: string; count: number }[]
-  status?: string
-  created_at?: string
-  job_id?: string | null
 }
 
 export interface DeployInfo {
@@ -950,7 +982,7 @@ export interface DeployInfo {
 export interface RobotOverview {
   skill_id: string
   program: unknown
-  task: unknown
+  task: { spec?: unknown; hash?: string; summary?: string; saved?: boolean; check: TaskCheck | null }
   datasets: DatasetManifest[]
   runs: TrainRunInfo[]
   evals: EvalInfo[]
