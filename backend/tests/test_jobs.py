@@ -7,12 +7,13 @@ import logging
 import sys
 import time
 import types
+from pathlib import Path
 
 import pytest
 from fastapi.testclient import TestClient
 from test_api import api  # noqa: F401  (the app with every model endpoint mocked)
 
-from tacit import commands, failures, jobs
+from tacit import commands, config, failures, jobs
 from tacit.config import Endpoint
 from tacit.models.base import ModelUnavailable
 
@@ -121,7 +122,9 @@ async def test_a_failed_job_carries_a_failure_card():
     e = job.error
     assert job.status == "failed" and job.stages[0]["status"] == "failed"
     assert e["cause"] == "VGGT-1B on chip 0 is not answering" and e["detail"] == "connection refused"
-    assert e["evidence"].startswith("ModelUnavailable: VGGT-1B (chip 0) is unavailable")
+    cited = next(ln for ln in job.lines if ln["n"] == e["log_line"])   # the evidence is the job's own log line
+    assert e["evidence"] == f"log line {cited['n']}: {cited['text']}" and cited["level"] == "error"
+    assert cited["text"] == "ModelUnavailable: VGGT-1B (chip 0) is unavailable: connection refused"
     assert e["consequence"] == "The job stopped at “3D check”; the 1 stage after it did not run."
     assert e["log_path"].endswith(f"jobs/{job.id}.jsonl")
     kinds = [a["kind"] for a in e["actions"]]
@@ -143,8 +146,20 @@ async def test_an_unknown_error_still_gets_a_card_with_its_evidence():
     job = jobs.run(jobs.create("process", None, ["write"]), work)
     await _finish(job)
     assert job.error["cause"] == "bad structure from the writer"
-    assert "ValueError: bad structure from the writer (test_jobs.py:" in job.error["evidence"]
+    assert job.error["evidence"] == f"log line {job.error['log_line']}: ValueError: bad structure from the writer"
     assert job.error["actions"][-1]["kind"] == "log"
+    tb = Path(job.error["traceback_path"]).read_text()     # the traceback is kept beside the log, not in it
+    assert "test_jobs.py" in tb and "ValueError: bad structure from the writer" in tb
+    assert not any("Traceback" in ln["text"] or 'File "' in ln["text"] for ln in job.lines)
+
+
+async def test_text_with_several_lines_becomes_several_log_lines():
+    async def work(job):
+        job.log("first\nsecond\n\nfourth", "warn")
+
+    job = jobs.run(jobs.create("process", None, []), work)
+    await _finish(job)
+    assert [(ln["text"], ln["level"]) for ln in job.lines[:4]] == [("first", "warn"), ("second", "warn"), ("", "warn"), ("fourth", "warn")]
 
 
 async def test_missing_mediapipe_models_point_at_setup():
@@ -366,8 +381,11 @@ def test_the_box_pipeline_has_setup_then_one_serve_step_per_group(api, board_of)
     assert steps[0]["command"] == "tt tacit setup" and steps[0]["runs_on"] == "cpu"
     by = {s.get("group"): s for s in steps[1:]}
     assert by["llm"]["command"] == "tt serve jashansinghTT/gpt-oss-20b-blackhole-fast --device-id 2 --port 21020 --profile p150 --detach"
-    assert by["gr00t"]["command"] == "tt serve changh95/GR00T-N1.7-3B-p150 --device-id 3 --port 21030 --detach"
-    assert by["vision"]["command"].startswith("tt serve /") and "build/cohost-vision/tt_kernel_manifest.json --device-id 0 --port 21000" in by["vision"]["command"]
+    from tacit.config import endpoints
+    g_chip, v_chip = endpoints()["gr00t"].chip, endpoints()["hamer"].chip   # from the recipe's layout
+    assert by["gr00t"]["command"] == f"tt serve changh95/GR00T-N1.7-3B-p150 --device-id {g_chip} --port 21030 --detach"
+    assert by["vision"]["command"].startswith("tt serve /")
+    assert f"build/cohost-vision/tt_kernel_manifest.json --device-id {v_chip} --port 21000" in by["vision"]["command"]
     assert by["speech"]["runs_on"] == "chip:1" and by["speech"]["logs_command"] == "tt model logs jashansinghTT/cohost-speech-blackhole --follow"
     assert by["speech"]["cancel_command"] == "tt model stop jashansinghTT/cohost-speech-blackhole"
     for s in steps:   # every model answers in this fixture
@@ -687,3 +705,20 @@ def test_preview_says_what_is_missing_and_refuses_unknown_steps(api, robot_state
     assert r.status_code == 400 and r.json()["error"]["code"] == "bad_request"
     assert _preview(api, skill_id="sk_nope0000", key="dataset", params={}).status_code == 404
     assert _preview(api, skill_id=None, key="dataset", params={}).status_code == 400
+
+
+def test_preview_of_new_skill_is_the_ingest_of_a_recorded_file(api):  # noqa: F811
+    """DECISIONS 32: a sample renders the path `tacit setup` stored it at; live capture has no CLI form."""
+    got = _preview(api, skill_id=None, key="ingest", params={"source": "sample", "sample_id": "smp_unit", "title": "Check candle jars",
+                                                             "expert": "Ana Silva", "consent": True}).json()
+    assert got["argv"] == ["tt", "tacit", "skill", "ingest", str(config.SAMPLES / "unit.mp4"), "--title", "Check candle jars",
+                           "--expert", "Ana Silva", "--consent"]
+    got = _preview(api, skill_id=None, key="ingest", params={"source": "upload", "video": "C:\\fakepath\\vase.mp4", "title": "",
+                                                             "expert": "  ", "consent": False}).json()
+    assert got["command"] == "tt tacit skill ingest vase.mp4"
+    got = _preview(api, skill_id=None, key="ingest", params={"source": "upload"}).json()
+    assert got["command"] is None and got["missing"] == ["video"]   # no file chosen yet: nothing to copy
+    got = _preview(api, skill_id=None, key="ingest", params={"source": "live", "title": "Sort parts"}).json()
+    assert got["command"] is None and got["note"] == "live capture runs in the browser; the CLI ingests a recorded file"
+    assert _preview(api, skill_id=None, key="ingest", params={"source": "sample", "sample_id": "smp_nope"}).status_code == 404
+    assert _preview(api, skill_id=None, key="ingest", params={"source": "fax"}).status_code == 400

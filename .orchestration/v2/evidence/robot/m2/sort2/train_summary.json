@@ -1,0 +1,247 @@
+{
+ "policy": "bc-mlp-noisy",
+ "device": "cpu",
+ "task_hash": "d8655c6492f0",
+ "observation": "noisy_state",
+ "best": {
+  "seed": 0,
+  "step": 10000,
+  "sim_val": {
+   "k": 50,
+   "n": 50,
+   "rate": 1.0,
+   "ci": [
+    0.928652,
+    1.0
+   ]
+  },
+  "val_loss": 0.03559,
+  "path": "out_sort2/run/best.pt"
+ },
+ "seeds": [
+  {
+   "seed": 0,
+   "best_step": 10000,
+   "best_sim_val": {
+    "k": 50,
+    "n": 50,
+    "rate": 1.0,
+    "ci": [
+     0.928652,
+     1.0
+    ]
+   },
+   "best_val_loss": 0.03559,
+   "final_loss": 0.033486,
+   "final_val_loss": 0.035756,
+   "checkpoints": [
+    {
+     "step": 5000,
+     "sim_val": {
+      "k": 50,
+      "n": 50,
+      "rate": 1.0,
+      "ci": [
+       0.928652,
+       1.0
+      ]
+     },
+     "val_loss": 0.03625
+    },
+    {
+     "step": 10000,
+     "sim_val": {
+      "k": 50,
+      "n": 50,
+      "rate": 1.0,
+      "ci": [
+       0.928652,
+       1.0
+      ]
+     },
+     "val_loss": 0.03559
+    },
+    {
+     "step": 15000,
+     "sim_val": {
+      "k": 49,
+      "n": 50,
+      "rate": 0.98,
+      "ci": [
+       0.895046,
+       0.996461
+      ]
+     },
+     "val_loss": 0.035541
+    },
+    {
+     "step": 20000,
+     "sim_val": {
+      "k": 49,
+      "n": 50,
+      "rate": 0.98,
+      "ci": [
+       0.895046,
+       0.996461
+      ]
+     },
+     "val_loss": 0.035756
+    }
+   ]
+  },
+  {
+   "seed": 1,
+   "best_step": 5000,
+   "best_sim_val": {
+    "k": 50,
+    "n": 50,
+    "rate": 1.0,
+    "ci": [
+     0.928652,
+     1.0
+    ]
+   },
+   "best_val_loss": 0.036356,
+   "final_loss": 0.033606,
+   "final_val_loss": 0.035874,
+   "checkpoints": [
+    {
+     "step": 5000,
+     "sim_val": {
+      "k": 50,
+      "n": 50,
+      "rate": 1.0,
+      "ci": [
+       0.928652,
+       1.0
+      ]
+     },
+     "val_loss": 0.036356
+    },
+    {
+     "step": 10000,
+     "sim_val": {
+      "k": 48,
+      "n": 50,
+      "rate": 0.96,
+      "ci": [
+       0.865399,
+       0.988961
+      ]
+     },
+     "val_loss": 0.035482
+    },
+    {
+     "step": 15000,
+     "sim_val": {
+      "k": 47,
+      "n": 50,
+      "rate": 0.94,
+      "ci": [
+       0.837829,
+       0.979385
+      ]
+     },
+     "val_loss": 0.035582
+    },
+    {
+     "step": 20000,
+     "sim_val": {
+      "k": 43,
+      "n": 50,
+      "rate": 0.86,
+      "ci": [
+       0.738138,
+       0.930492
+      ]
+     },
+     "val_loss": 0.035874
+    }
+   ]
+  },
+  {
+   "seed": 2,
+   "best_step": 10000,
+   "best_sim_val": {
+    "k": 49,
+    "n": 50,
+    "rate": 0.98,
+    "ci": [
+     0.895046,
+     0.996461
+    ]
+   },
+   "best_val_loss": 0.035485,
+   "final_loss": 0.03453,
+   "final_val_loss": 0.036117,
+   "checkpoints": [
+    {
+     "step": 5000,
+     "sim_val": {
+      "k": 49,
+      "n": 50,
+      "rate": 0.98,
+      "ci": [
+       0.895046,
+       0.996461
+      ]
+     },
+     "val_loss": 0.036169
+    },
+    {
+     "step": 10000,
+     "sim_val": {
+      "k": 49,
+      "n": 50,
+      "rate": 0.98,
+      "ci": [
+       0.895046,
+       0.996461
+      ]
+     },
+     "val_loss": 0.035485
+    },
+    {
+     "step": 15000,
+     "sim_val": {
+      "k": 48,
+      "n": 50,
+      "rate": 0.96,
+      "ci": [
+       0.865399,
+       0.988961
+      ]
+     },
+     "val_loss": 0.035798
+    },
+    {
+     "step": 20000,
+     "sim_val": {
+      "k": 42,
+      "n": 50,
+      "rate": 0.84,
+      "ci": [
+       0.714858,
+       0.916626
+      ]
+     },
+     "val_loss": 0.036117
+    }
+   ]
+  }
+ ],
+ "data": {
+  "train_episodes": 731,
+  "val_episodes": 81,
+  "train_frames": 550232
+ },
+ "params": 567346,
+ "steps": 20000,
+ "seconds": 454.5,
+ "files": [
+  "best.pt",
+  "config.json",
+  "metrics.csv",
+  "model_card.md"
+ ]
+}

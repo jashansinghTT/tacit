@@ -1,0 +1,30 @@
+$ tt serve jashansinghTT/gpt-oss-20b-blackhole-fast --device-id 2 --port 21020 --profile p150 --detach -y   (19:52:37Z, H17 setup: llm served outside Tacit)
+  ✓ container started
+ llm answering after 372s
+$ tt launch tacit   (19:58:57Z)
+Tacit is already running at http://127.0.0.1:8710 (optional: gr00t booting).
+exit=0
+$ tt tacit status --json | groups
+ ready True degraded True
+   vision ready started_by_tacit= True
+   speech ready started_by_tacit= True
+   llm ready started_by_tacit= False
+   gr00t booting started_by_tacit= True
+$ tt launch stop tacit   (19:59:00Z, H17)
+ ✓ app  stopped
+ ✓ gr00t   stop  changh95/GR00T-N1.7-3B-p150  2m 44s
+ ✓ speech  stop  jashansinghTT/cohost-speech-blackhole  5.8s
+ ✓ vision  stop  /home/jashan/.tacit/build/cohost-vision/tt_kernel_manifest.json  5.7s
+exit=0 after 177s
+ app :8710 -> 000
+tt-model-gpt-oss-20b-blackhole-fast-p150
+│ jashansinghTT/gpt-oss-20b-blackhole-fast │ model-manager │ tt-model-gpt-oss-20b-blackhole-fast-p150 │ 21020 │ healthy │ 9m     │
+
+== end state (20:02:17Z): vision and speech back through tt serve; llm kept; chip 3 free
+  ✓ container started
+  ✓ container started
+ vision+speech ready after 201s
+│ tacit/cohost-vision                      │ model-manager │ tt-model-cohost-vision-p150              │ 21000 │ healthy │ 3m     │
+│ jashansinghTT/cohost-speech-blackhole    │ model-manager │ tt-model-cohost-speech-blackhole-p150    │ 21010 │ healthy │ 3m     │
+│ jashansinghTT/gpt-oss-20b-blackhole-fast │ model-manager │ tt-model-gpt-oss-20b-blackhole-fast-p150 │ 21020 │ healthy │ 13m    │
+ chip0 fw 19.17.1.0 chip1 fw 19.17.1.0 chip2 fw 19.17.1.0 chip3 fw 19.17.1.0

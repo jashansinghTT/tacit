@@ -105,3 +105,69 @@ QA app :18714 (no fault) calling the live models read-only; runs `runs/20261130T
 | 5 | live log: WS typed lines == stored log; `logs --follow` prints every line in order | **pass**, flagged: the log goes to stderr (stdout empty) |
 | 5 | cancel from the CLI: cancelling → cancelled, log kept | **pass** |
 | 2 | (same run) | 3 fail as before: GR00T (chip 3) not answering. S2 Pro returned 503 once at 18:40 during cli's speech window. |
+
+## 2026-11-30T19:03Z · `tt tacit run` on main 37c3ff6 · v2/qa@d2a4c98
+
+`TT_TOOL_BIN_TACIT=<main's tacit> tt tacit run sk_ed8808bc --preset quick --json` (QA app :18714, CPU only):
+exit 0 in 178 s. Task check train/val/test-id 20/20 [83.9, 100]; 200 demos, 140 kept (41 s); LeRobot v3
+valid; train 5,000 steps × 1 seed, best sim-val 20/20 [83.9, 100] (103 s); eval test-id 50/50 [92.9, 100]
+paired with scripted 50/50, McNemar p 1.0 (23 s); stderr rows in tt-cli style and a "Next:" line.
+Transcript: `content/run-quick-jars.{json,stderr.txt}`. New check `test_run_drives_every_stage_with_one_command`.
+
+Note: without the override, `tt tacit run` (env.sh's supplement pins Tacit fc51e7e) says "No such command
+'run'": the pin lags main and needs bumping after merges.
+
+## 2026-11-30T19:12Z · Done 4 (CPU only, during cli's hardware window) · v2/qa@647fa34
+
+`test_done4_robot.py` on the real candle-jar skill (QA app :18714, `TT_TOOL_BIN_TACIT` until the pin moves to
+bde4172): **10 passed**, 2 not landed (test-ood M2, MCAP M2), 2 failed:
+- `tt tacit run <skill> --preset quick` drives every stage: **pass** (new check).
+- deploy: still fails, `Module onnx is not installed!` (already routed to app/robot).
+- consent: consent fields landed; with motion_data off a **scripted dataset** still exports (200). Nothing
+  calls `people.require_consent` yet. A skill export is 501 (M2/M3). QA's reading: the gate is for a person's
+  motion (skill, human demos), so the check now targets a skill export and reports not landed until those
+  exist. Scope sent to the lead to confirm.
+
+## 2026-11-30T19:21Z · consent rule (DECISIONS 30) · v2/qa@570063d
+
+New checks `test_export_refuses_without_consent` and `test_consent_withdrawn_while_queued_stops_the_export`.
+
+| App built from | Result |
+|---|---|
+| main 37c3ff6 (my branch) | both **not landed**: a scripted dataset exports without consent; "waiting on robot's next merge (144c439)" |
+| v2/robot@97d656b (exported, QA_CONSENT_GATE=1) | **5 passed** (with the stages they need). Dataset export without motion consent → 409 `consent_required`; CLI exits 1 with a card naming it; a task check runs without consent; an export queued behind a training job fails with the consent cause after consent is withdrawn and exports nothing |
+
+Not yet exercisable (recorded as notes, not gated because the export itself does not exist yet): policy export
+(ONNX only, and `onnx` is not installed: 501), skill export (M3: 501), dataset with video (no cameras yet: 501).
+Small: the consent-failed job's consequence reads "The job did not finish."; "Nothing was exported." would say
+what stands. Evidence: `consent/`.
+
+## Regression 20261130T194617Z · v2/qa@60d5cdb
+
+| Suite | Result | Counts | Time | Log |
+|---|---|---|---|---|
+| backend | pass | 173 passed,1 skipped | 187 s | `regress/20261130T194617Z/backend.log` |
+| sim | pass | 106 passed,6 skipped | 125 s | `regress/20261130T194617Z/sim.log` |
+| e2e-v2-self | pass | 11 passed | 0 s | `regress/20261130T194617Z/e2e-v2-self.log` |
+| web-typecheck | pass | exit 0 | 16 s | `regress/20261130T194617Z/web-typecheck.log` |
+| web-lint | pass | exit 0 | 8 s | `regress/20261130T194617Z/web-lint.log` |
+| web-unit | pass | 5 passed,35 passed | 2 s | `regress/20261130T194617Z/web-unit.log` |
+| web-build | pass | exit 0 | 14 s | `regress/20261130T194617Z/web-build.log` |
+| web-mock-e2e | **FAIL** | 1 failed,46 passed | 339 s | `regress/20261130T194617Z/web-mock-e2e.log` |
+| web-v2-qa-mock | **FAIL** | 30 failed,12 skipped 62 passed | 295 s | `regress/20261130T194617Z/web-v2-qa-mock.log` |
+
+## 2026-11-30T20:00Z · regression on main 7ca3d76 · v2/qa@60d5cdb · and ui@97cb67f review
+
+`regress/20261130T194617Z/`:
+
+| Suite | Result |
+|---|---|
+| backend | **173 passed**, 1 skipped |
+| sim | **106 passed**, 6 skipped |
+| QA self-tests | 11 passed |
+| web typecheck / lint / build | pass |
+| web unit (vitest) | **35 passed** (5 files) |
+| web mock e2e | 46 passed, 1 failed: `primitives.spec.ts` hit "Failed to fetch dynamically imported module …/Primitives.tsx" on a cold Vite dev server; 33/33 on a rerun (×3). A mock-server flake, not the product; QA's suite hits the same one occasionally |
+| QA v2 UI checks on main's mock | 62 passed, 30 failed, 12 skipped: the failures are pages not on main yet (Skills, Skill → Pipeline, Runs are on v2/ui) and ui2's |
+
+ui@97cb67f review: `reviews/ui-97cb67f.md` (rebuilt pages pass light and dark; 1 small finding).

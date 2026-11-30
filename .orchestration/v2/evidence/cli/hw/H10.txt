@@ -1,0 +1,13 @@
+StartedAt before:
+  tt-model-cohost-speech-blackhole-p150 2026-11-30T19:27:25.166454749Z
+  tt-model-cohost-vision-p150 2026-11-30T19:27:25.112021588Z
+  tt-model-gpt-oss-20b-blackhole-fast-p150 2026-11-30T19:27:25.023510983Z
+  tt-model-gr00t-n1.7-3b-p150-default 2026-11-30T19:27:25.001831259Z
+$ tt launch tacit   (19:32:07Z, H10)
+Tacit is already running at http://127.0.0.1:8710 (optional: gr00t booting).
+exit=0 after 0.61s
+StartedAt after:
+  tt-model-cohost-speech-blackhole-p150 2026-11-30T19:27:25.166454749Z
+  tt-model-cohost-vision-p150 2026-11-30T19:27:25.112021588Z
+  tt-model-gpt-oss-20b-blackhole-fast-p150 2026-11-30T19:27:25.023510983Z
+  tt-model-gr00t-n1.7-3b-p150-default 2026-11-30T19:27:25.001831259Z

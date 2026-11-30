@@ -2,14 +2,23 @@
 
 ## v2 (in progress)
 
-Updated: 2026-11-30 18:59 UTC by the lead (tacit-v2-lead)
+Updated: 2026-11-30 20:13 UTC by the lead (tacit-v2-lead)
 
-**State: Phase 2 under way: app slices 1-5, the ui shell and robot M1 merged; eight models serve through tt; GR00T down (hangs at boot).** The plan is
+**State: Phase 3: `tt launch tacit` works on the real box (all hardware steps pass); content, robot M2 and the last UI pages are in progress; GR00T's bundle hangs on this box (yours to raise).** The plan is
 `.orchestration/v2/PLAN.md` (Tacit on tt-cli: `tt launch tacit`, `tt tacit …`, a simple Vesper UI, a
-realistic robot pipeline). Decisions with reasons: `.orchestration/v2/DECISIONS.md` (28). Interfaces:
+realistic robot pipeline). Decisions with reasons: `.orchestration/v2/DECISIONS.md` (34). Interfaces:
 `.orchestration/v2/CONTRACT.md`.
 
 ### What works end to end
+- **`tt launch tacit` on the real box** (Done means 1, hardware steps H0-H8, H10-H17 all pass on Tacit `bde4172`
+  with tt-cli's integration build): a cold launch stops nothing it did not start, serves vision in 37 s, speech in
+  2 min 40 s and the LLM in 4 min 17 s, starts GR00T as optional and the app without waiting for it (4 min 26 s in
+  all); a second launch says "already running" in 0.6 s; a lost group restarts alone; another model on a recipe chip
+  or port is refused by name; a failed start rolls back only what it served; `tt launch stop tacit` stops what it
+  started and leaves a model started outside Tacit serving. `tt model ps` shows every group on its chip. The real
+  pipeline ran through `tt tacit … --json` (ingest, dataset, train, eval 20/20 with its interval, export validated).
+  GR00T is the exception: it boots but never answers (DECISIONS 31), so "9 of 9 healthy" is 8 of 9 today.
+  Evidence: `.orchestration/v2/evidence/cli/hardware.md`.
 - **Tacit installs as one package** (app slice 1, 77a1fb3): a `tacit` wheel with the web UI, recipes and
   vision build inside; `tacit --version`, `tacit serve`; state under `TACIT_HOME`.
   Evidence: `.orchestration/v2/evidence/app/slice1-packaging.md`.
@@ -38,6 +47,16 @@ realistic robot pipeline). Decisions with reasons: `.orchestration/v2/DECISIONS.
   show|process|verify`, `jobs`, `logs --follow`, `cancel`, `audit`, `lesson`, `open`. On the real models
   `tacit skill ingest` of a 38 s clip gave a ready skill in 2 min 43 s, followed live. Evidence:
   `.orchestration/v2/evidence/app/slice4-setup.md`, `slice5-verbs.md`.
+- **`tt tacit run … --preset quick` works end to end through tt** (qa, 178 s, every rate with its Wilson interval,
+  eval paired against the scripted expert); now a Done 4 check.
+- **Better skill content, one run job, New skill's command** (1c483cd, not yet checked on the real models): the writer
+  takes the title as the task goal, writes one step per run of repetitions with its own why, names objects from
+  context and lists checks for inspections (qa's review); "Run remaining steps" and `tacit run` are one job with
+  one log (DECISIONS 29); New skill previews its `tt tacit skill ingest` command (DECISIONS 32).
+- **Recipe-driven app and a tt-first quick start** (b39e93c): the backend takes every model's URL, chip and port
+  from the active recipe (a different chip layout is a recipe change only); failure cards cite the job's own
+  log line; `tacit logs` prints to stdout; the installed package includes ONNX and MCAP for robot export and
+  deploy; README and OVERVIEW start with `tt launch tacit`.
 - **One command from a video to an evaluated policy** (37c3ff6): `tacit run` (forwarded as `tt tacit run`) chains skill,
   task check, dataset, train and eval as jobs, showing each stage's command; a quick run on the CPU reached
   test-id 50/50 (Wilson 92.9-100). **Degraded mode is fast**: a model that refuses a connection is skipped for
@@ -83,7 +102,7 @@ realistic robot pipeline). Decisions with reasons: `.orchestration/v2/DECISIONS.
   not good enough yet** (qa's review `.orchestration/v2/evidence/qa/reviews/content-done3.md`): repeated actions
   become identical steps with one copied why, the title does not steer the writer, objects keep the
   detector's names. Priority fix with `app`.
-- Tests on `main`: contract 46, backend 170 passed, sim 106 passed (6 skipped: optional extras and GR00T
+- Tests on `main`: contract 76 (3 expected failures), backend 186 passed (1 skipped), sim 106 passed (6 skipped: optional extras and GR00T
   live; 120 in the robot worktree with them); web typecheck, lint, unit 34,
   build clean.
   Independent regression by `qa` on 32dd9a1: backend, sim, web typecheck/lint/build, mock e2e 27 and the
@@ -91,12 +110,16 @@ realistic robot pipeline). Decisions with reasons: `.orchestration/v2/DECISIONS.
 
 ### In progress (on branches, not merged)
 - `cli`: tt-cli PRs A, B and C ready to push (lead re-ran the integration branch: 2149 passed, the 2 accepted
-  environment failures, the firmware test deselected; each branch has PR.md). H0 passed; from 19:00 UTC the GR00T placement test (DECISIONS 27: its manifest pins device 0,
-  tt-model #181) and H6, H10-H17 (`tt launch tacit` cold, warm, partial, refusals, stop).
-- `robot`: M2 (noisy observations by default, physics variation and the held-out split, MCAP and ONNX in the
-  export job, DAgger, SIM_CARD.md, a 30-minute soak).
-- `ui`: fixes from qa's shell review (390 px title, light drawer, About wrap, mock health), then the data
-  layer and the Box page.
+  environment failures, the firmware test deselected; each branch has PR.md). H0-H8, H10-H17 and H19 pass on Tacit
+  `bde4172` (above); PR.md testing tables and handoff next. GR00T placement test done (DECISIONS 31). Firmware-test fix branch
+  ready (`jashan/update-test-fake-installer` 781b357, 2018 passed + 2 known env failures, PR.md).
+- `robot`: M2 in progress. First realistic numbers with noisy perception and physics variation (sort2): test-id
+  98/100 (93.0-99.4), **held-out variation (test-ood) 60/100 (50.2-69.1)** against the scripted expert's 96/100,
+  paired -36 points (p < 0.001): the policy does not yet generalise to unseen variation; a DAgger / wider
+  variation comparison is requested. kit3 and a 30-minute soak are running. Also on the branch: consent on
+  every export, deploy that serves torch when ONNX is missing, MCAP and ONNX exports, DAgger.
+- `ui`: on its branch, Skills (TT Studio's table), Skill -> Pipeline with the robot results, and Runs (qa's review
+  passes them light and dark, axe clean); New skill next, previewing its `tt tacit skill ingest` command (DECISIONS 32).
 - `qa`: acceptance suites; real-model runs before the window: Done 3 shape passes, content weak (above);
   Done 4 quick passes with honest intervals (eval 20/20, 83.9-100, paired p 1.0; LeRobot export verified),
   deploy failed on a missing onnx (fix routed to app and robot).
@@ -105,17 +128,24 @@ realistic robot pipeline). Decisions with reasons: `.orchestration/v2/DECISIONS.
 - tmux session `tacit-v2`: `super` (supervisor), workers `cli`, `app`, `robot`, `ui`, `qa` (5 of 5);
   `ui2`: its trigger (the ui shell) is merged and its worktree is ready; it starts when the first of the five
   worker slots frees (cap of 5).
-- Chips: 0, 2 and 3 lent to `cli` for its hardware window (chips 0 and 2 from 19:00 UTC); chip 1 back with the
-  lead after H0. Vision :21000-21003 (status :21004) on 0, speech :21010-21012 (status :21013) on 1, llm :21020 on
-  2 serve now; chip 3 free. Expect restarts from 19:00. Everyone else calls the models read-only.
-- Disk: 113 GB free on `/` (floor 60 GB), down from 286 GB at 16:51 (bundle pulls, the vision build;
+- Chips: all four lent to `cli` for its hardware window (H6 cold `tt launch tacit` with every group down for
+  15-20 minutes, then H10-H17: warm, partial, refusals, stop) on Tacit `bde4172`. Default layout restored:
+  vision on chip 0 (:21000-21003, status :21004), llm :21020 on chip 2, chip 3 free (GR00T down, DECISIONS 31).
+  Expect restarts until `cli` hands the chips back; no real-model runs by other cards until the lead's all-clear.
+- Disk: 99 GB free on `/` (floor 60 GB; the team's caches are about 10 GB of it), down from 286 GB at 16:51 (bundle pulls, the vision build;
   the box is shared, other users' images and build cache are not ours to prune).
 
 ### Needs you
-- **Push one small tt-cli fix (prepared locally, not pushed).** `tests/cli/test_self_update_cmd.py::test_update_refreshes_a_stale_cache_once`
-  (also on tt-cli `main`) runs the real tt-installer with firmware update on; here it left a `tt-flash` blocked
-  in the driver for 45 minutes (nothing written; all chips still 19.17.1.0). The `cli` card prepares a branch that
-  makes the test use a fake installer; pushing it and opening the PR is yours (DECISIONS 20, 23).
+- **Push one small tt-cli fix (ready, not pushed).** Branch `jashan/update-test-fake-installer` (781b357, from
+  origin/main, PR.md in `~/tt-cli-wt/`): `tests/cli/test_self_update_cmd.py::test_update_refreshes_a_stale_cache_once`
+  no longer runs the real tt-installer and firmware update (here it left a `tt-flash` blocked in the driver
+  for 45 minutes; nothing was written, all chips still 19.17.1.0). 2018 tests pass plus the 2 known environment
+  failures (DECISIONS 20, 23).
+- **GR00T N1.7 does not boot on this box with its current bundle.** `changh95/GR00T-N1.7-3B-p150` revision b721b26
+  (image built 2026-11-13, after v1 ran GR00T here on 2026-10-27) hangs at the same step on chips 3 and 0 (three
+  boots, 20 minutes each, no syscalls). Not the chip, not tt-model #181. Tacit runs without it (it is optional);
+  only the GR00T baseline waits. Yours: raise it with the bundle's publisher, or point us at a known-good
+  revision. Evidence: `.orchestration/v2/evidence/cli/bringup.md` (DECISIONS 31).
 - **Report one bundle healthcheck upstream (minor).** `jashansinghTT/gpt-oss-20b-blackhole-fast`'s Docker
   healthcheck probes `127.0.0.1:8000`, so served on `--port 21020` Docker calls it unhealthy forever although
   it answers; tt and Tacit probe the real port, so nothing breaks.

@@ -1,12 +1,30 @@
 # Status: qa
 State: running
-Updated: 2026-11-30T18:51:13+00:00
+Updated: 2026-11-30T20:04:21+00:00
 
 ## Works
+- 20:00Z regression on main 7ca3d76: backend 173/1s, sim 106/6s, web static green, web unit 35, mock e2e
+  46 + 1 cold-Vite flake (passes 33/33 on rerun). RESULTS.md.
+- 19:46Z ui@97cb67f reviewed (reviews/ui-97cb67f.md): Skills, Skill → Pipeline (with robot results:
+  k/n + Wilson, robot-ready on the lower bound, paired, charts with text alternatives) and Runs pass in
+  light and dark; findings 5-6 fixed; 1 small finding (running job's "Took"), 1 deviation for DECISIONS
+  (commands wrap). Robot finding: unprocessed skills run the robot steps on a placeholder program.
+- Consent tripwire now looks for the require_consent call (520a0cb was the contract only; the code is
+  robot's 144c439, still on v2/robot).
+- 19:21Z consent checks follow DECISIONS 30 (every export of a skill's data needs motion consent; video needs
+  video consent; on-box work needs none; re-checked when a queued export starts). On main: "waiting on
+  robot's next merge (144c439)". On an app built from v2/robot@97d656b: 5 passed. Policy/skill/video
+  exports are 501 today, so those branches are notes until they exist (RESULTS.md 19:21Z).
+- 19:12Z, CPU only (lead's 19:03 message: no real-model runs until the all-clear; keep TT_TOOL_BIN_TACIT until
+  env.sh's pin moves to bde4172): Done 4 module on the real jars skill 10 passed, incl. the new
+  `tt tacit run` check; deploy still fails (no onnx); consent landed but nothing calls require_consent and
+  skill exports are 501 (superseded by the 19:21Z line).
+- 19:03Z `tt tacit run <skill> --preset quick`: every stage in 178 s with intervals (RESULTS.md). ui@930419d
+  re-reviewed: Box passes; earlier findings 1,2,4,7 fixed, 3 withdrawn (my mid-fade shot), 5-6 wait for Runs.
 - 18:52Z real-model run through `tt tacit` (RESULTS.md): Done 3 ingest passes on shape (content weak:
   reviews/content-done3.md); Done 4 M1 quick passes task/dataset/train/eval (Wilson + paired)/LeRobot export;
   deploy fails (no onnx); OOD, MCAP, consent, --expert not landed; GR00T eval exit 7 (M3).
-- v2/qa @ a5e9d52 (main b8bd3d4 merged: app slices 1-3, TACIT_FAULT, ui slice 1). Results log:
+- v2/qa @ 60d5cdb (main 7ca3d76 merged at 2def776: app recipe-driven + fixes, robot M1/M2 start, ui slice 2, DECISIONS 30-32). Results log:
   evidence/qa/RESULTS.md; rubric: evidence/qa/design-rubric.md; reviews: evidence/qa/reviews/.
 - Regression on main b8bd3d4: backend 104/1s, sim 37/2s, web static green, mock e2e 39, web unit 34.
 - API acceptance vs QA app (slice 3): 21 passed, 46 skipped (not landed), 4 failed = Done 2, all
@@ -20,15 +38,20 @@ Updated: 2026-11-30T18:51:13+00:00
 - QA app: `TACIT_HOME=~/.cache/tacit-qa/home-18714 TACIT_FAULT=process .venv/bin/tacit serve --port 18714`.
 
 ## Next
-1. Re-review each ui page as it lands (Box, Skills, Skill → Pipeline, Runs, New skill), review-ui.sh.
-2. Regression + API suite on every merge.
-3. Real stack: Done 3 ingest (needs `tacit skill ingest`), Done 4 (needs robot v2), Done 1 (needs
-   the cli integration build), the narration check on a real skill.
+0. After robot's next merge: merge main, rerun the consent checks (they must pass; no longer skippable).
+1. Re-review each ui page as it lands (Skills, Skill → Pipeline, Runs, New skill) with review-ui.sh.
+2. Regression + API suite on every merge (QA_TACIT_HOME/TT_TOOL_BIN_TACIT as in RESULTS.md).
+3. Waiting for the lead's all-clear (cli's placement test is on the chips), then real stack: Done 1 with cli's integration build, Done 2 once GR00T answers,
+   Done 4 realistic preset when robot M2 lands, Done 3 content once app fixes the writer.
+4. Final evidence: walkthrough video and one-page summary when the UI pages are in.
 
 ## Blockers
 None.
 
 ## For the lead
+- Test infrastructure (for ui): the mock Vite server sometimes fails a lazy page import on a cold start
+  ("Failed to fetch dynamically imported module"), failing one test per run at random in both the smoke
+  suite and QA's. A warm-up that visits each lazy route once (globalSetup) would remove it.
 - Findings from the real run (details in RESULTS.md 18:52Z and reviews/content-done3.md):
   app: (1) `skill ingest` lacks --expert/--consent (CONTRACT 4); (2) `logs` prints the log on stderr, so
   `tacit logs <job> > f` saves nothing; (3) a failed stage prints the job's Python traceback before its

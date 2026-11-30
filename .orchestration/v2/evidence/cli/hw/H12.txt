@@ -1,0 +1,12 @@
+$ tt launch stop tacit --keep-models   (19:38:35Z, H12)
+ ✓ app  stopped
+ ○ gr00t   kept (--keep-models)
+ ○ llm     kept (--keep-models)
+ ○ speech  kept (--keep-models)
+ ○ vision  kept (--keep-models)
+exit=0 after 1s
+ app :8710 -> 000
+tt-model-cohost-speech-blackhole-p150 Up 11 minutes
+tt-model-cohost-vision-p150 Up 11 minutes
+tt-model-gpt-oss-20b-blackhole-fast-p150 Up 11 minutes (health: starting)
+tt-model-gr00t-n1.7-3b-p150-default Up 11 minutes

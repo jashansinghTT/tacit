@@ -1,0 +1,40 @@
+{
+  "run_id": "20261130T191208Z-api",
+  "kind": "api-v2",
+  "base": "http://127.0.0.1:18714",
+  "strict": false,
+  "preset": "quick",
+  "started": "2026-11-30T19:12:08+00:00",
+  "finished": "2026-11-30T19:12:23+00:00",
+  "git": "d2a4c98",
+  "exit": 0,
+  "tests": [
+    {
+      "test": "test_done4_robot.py::test_task_check_from_cli_matches_the_step_command",
+      "done": 4,
+      "outcome": "passed",
+      "seconds": 13.7,
+      "reason": null,
+      "timings": [],
+      "notes": [
+        "no test_ood split yet (held-out variation is robot M2); checked by test_eval_held_out_split"
+      ],
+      "flags": [],
+      "offline": false,
+      "evidence": "/home/jashan/tacit/.orchestration/v2/evidence/qa/runs/20261130T191208Z-api/test_task_check_from_cli_matches_the_step_command"
+    },
+    {
+      "test": "test_done4_robot.py::test_export_refuses_without_consent",
+      "done": 4,
+      "outcome": "skipped",
+      "seconds": 0.02,
+      "reason": "Skipped: not landed: exporting a skill's motion (robot M2/M3): exporting a skill lands with M2/M3; the consent gate has nothing to guard until then",
+      "timings": [],
+      "notes": [],
+      "flags": [],
+      "offline": false,
+      "evidence": "/home/jashan/tacit/.orchestration/v2/evidence/qa/runs/20261130T191208Z-api/test_export_refuses_without_consent"
+    }
+  ],
+  "cleanup": []
+}

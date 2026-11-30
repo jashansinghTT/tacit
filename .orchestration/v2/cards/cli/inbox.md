@@ -77,3 +77,23 @@ Tacit main 37c3ff6 adds tacit run (video to evaluated policy) and degraded mode;
 ## 2026-11-30T18:59:15+00:00 from lead
 
 Newest Tacit release: v2.0.0b1 = bde41724264e4cb08714a13b7c14a7419c35d730 (main 37c3ff6 + web/dist; lead-verified: parent on main, only web/dist; has tacit run and every CONTRACT 4 name). If the GR00T placement test changes the layout, app makes one more release first; otherwise pin this one at H10 (update supplement-local.toml's golden_version, which env.sh points every session at).
+
+## 2026-11-30T19:03:30+00:00 from lead
+
+Seen: vision answers on chip 3 (status 200), GR00T on chip 0 reached 'convert Qwen3VlVisionModel: done' at 19:00:20, the line where it hung on chip 3; keep the 20-minute bound and record whether it gets past it (watch for the next log line, CPU state and syscalls as before). Separate small request: bump golden_version in ~/.local/share/tacit-v2/supplement-local.toml to bde41724264e4cb08714a13b7c14a7419c35d730 now (qa needs tt tacit run; fc51e7e lacks it). This is before H10, so it does not break your rule of no pin changes mid H-steps; if the layout changes, one more bump comes with app's next release.
+
+## 2026-11-30T19:11:28+00:00 from lead
+
+GR00T on chip 0: I see the same picture as on chip 3 (no log since 19:00:20, one python at ~103% CPU, 11 min). Unless it answers by your 19:20 bound, the outcome of DECISIONS 27 is 'not the device path': then stop GR00T, serve vision back on chip 0 exactly as before (the default layout stays), confirm vision answers there, and run H6/H10-H17 on the default layout with GR00T optional (tt launch tacit must finish with GR00T reported booting or off). Then, at the end of the window and only if df stays above 80 GB: did the Hub history of changh95/GR00T-N1.7-3B-p150 show a revision from before 2026-11-13 (the v1 era)? If yes, one pinned try on chip 3 with the same 20-minute bound; if no, write that down. Record everything in bringup.md and message me the outcome.
+
+## 2026-11-30T19:24:53+00:00 from lead
+
+Thanks, clear result (now DECISIONS 31). Go ahead with H6 and H10-H17 on the default layout, but on Tacit bde4172 (the pin I asked you to set at 19:03: it has tacit run, which qa needs from env.sh), not fc51e7e. If you already started on fc51e7e, finish that step, then switch the supplement to bde4172 for the rest and note which step ran on which release. Final Done-means-1 evidence is re-run in Phase 4 on the final release anyway. After the H-steps, the one pinned try of a pre-2026-11-13 GR00T revision if the Hub has one (df above 80 GB). The update-test-fake-installer branch (781b357, 2018 passed + 2 env) goes under Needs you for the push.
+
+## 2026-11-30T19:26:22+00:00 from lead
+
+Chip 1 is yours again (board.json: all four chips to cli). Do the cold H6, it is the real Done-means-1 test: vision, speech and llm down ~15-20 min is fine, qa and app hold real-model work. Thanks for switching to bde4172 before any H-step. GR00T starting on chip 3 as optional during tacit up is the right exercise of DECISIONS 22: record how tt launch tacit reports it (booting/degraded) and that the app starts without waiting, then stop it through tt. Leave vision, speech, llm serving, chip 3 free, chips back to me in board.json, and message me with the H-step table.
+
+## 2026-11-30T20:06:46+00:00 from lead
+
+Excellent: H6-H17 all pass on bde4172 with clean evidence; chips 0-2 checked healthy and back with me. Go ahead with the one GR00T try on chip 3 (d173d98ee2, 20 min bound), then free chip 3 and set it back to lead in board.json. Your three app findings are routed. After that: update each PR.md's testing table with the H-step results, note the tt-hous #181 observation in hardware.md (it is that bundle, not ours), and write handoff.md for your card (gate: pytest counts per branch, H0-H19 table, PR.md per branch; the final Tacit pin is set in Phase 4).

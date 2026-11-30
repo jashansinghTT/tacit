@@ -1,41 +1,43 @@
-# Handoff: app, tacit run, robot grammar, slice 7 (degraded mode fast)
+# Handoff: app, qa's content fixes, one run job (DECISIONS 29), the ingest preview (DECISIONS 32)
 
-Slice 6 is already on main (4d2b4cf); this review is the 5 commits after it.
-
-Branch `v2/app` at `1d2412f` on main `2f14349` (robot M1 merged in; API.md conflict resolved by keeping both v2 sections).
+Branch `v2/app` at `f93d5bc`, 5 commits on main `b39e93c`:
 
 ```
-1d2412f Leave the task-init hint out of tacit run
-c431dda Skip a model that refused a connection instead of retrying every frame
-202a9d7 Add tacit run: from a video to an evaluated policy in one command
-87ad4ed Render the robot verbs' real flags in step previews
-907cd5f Check the robot verbs in the grammar test for real
+f93d5bc Document the run job, run_all, the ingest preview and skill content
+24faa89 Preview New skill as the ingest of a recorded file (DECISIONS 32)
+d65eb9f Run a skill's remaining steps as one job (DECISIONS 29)
+cc89ab0 Steer the writer by the title, merge repeats and name objects
+59476dd Render train's DAgger flags in step previews
 ```
 
 ## What it gives
-- **Slice 6 (CONTRACT 2b), already merged as 4d2b4cf:** expert and trainee as free-text names (person rows `x_<slug>`; `expert` stays `{id, name, title}`,
-  PATCH takes a name); consent `{motion_data, video, by, at}` + v1 keys mirrored, none until given;
-  `tacit.people.require_consent(skill)` → 409 `consent_required` (for robot's human-motion exports); lesson `trainee`;
-  `/api/box` `host_load`, `devices` (sysfs/hwmon only), per chip `served_by`, `serve_command`, `recipe_group`, `optional`.
-  CLI `skill ingest --expert/--consent`, `skill consent <skill> [--by] [--revoke]`.
-- **Robot verbs checked for real** in tests/contract/test_grammar.py (xfail dropped); **GRAMMAR** names the robot CLI's
-  real flags (task check --episodes; dataset build --workers/--seed/--source; train --policy/--device/--batch/--lr/...;
-  eval --workers/--preset), so previews render them instead of listing them as unrendered.
-- **`tacit run <video|skill> [--preset realistic|quick] [--title/--expert/--consent]`**: skill → task check → dataset →
-  train → eval vs scripted, each stage's own command printed, its job followed; stops with a card when the scripted
-  expert fails the task check. CONTRACT 4's NOT_YET is now empty.
-- **Slice 7:** a model that refused a connection is skipped for 15 s (`TACIT_MODEL_DOWN_S`) instead of retried every
-  frame; busy (read timeout) or erroring models are not skipped; a success or healthy check clears it.
+- **qa's Done-3 content fixes (cc89ab0):** the user's title is the writer's task goal (placeholders and file names
+  ignored); a run of repetitions is written as one step that says how many and what changes; every step has its own
+  why (a one-call rewrite of shared whys, kept only if distinct, then `merge_repeats` merges consecutive repetitions
+  that still share one: "Insert flower (5×)"); objects are named from the goal and the scene for steps, SOP and
+  robot program, with `skill.object_names` {detector label: name}; a check/inspect goal gets `skill.checks` (what to
+  look for, what passes), used by the SOP's "Check your work". merge_groups no longer splits a written step that
+  covers several actions (practice and audit work on time spans).
+- **DECISIONS 29 (d65eb9f):** `POST /api/skills/{id}/run {preset, from}` → `{job_id, command}`: one `run` job
+  (`cli` = `tt tacit run <skill> --preset P [--from S]`) whose stages are skill, task, dataset, train, eval; each
+  step is its own child job started in process through the step's own route; stages carry the child's `job_id` and
+  `cli`; the run's log carries the children's lines. Failure card names the step and resumes with `--from`; cancel
+  propagates to the running child; 409 busy / not_ready. `tacit run` is now a client (upload a video, start, follow;
+  gains `--from`, `--detach`). The skill step of `/api/skills/{id}/pipeline` carries `run_all {command, argv, run}`
+  with `from` = the first step not done.
+- **DECISIONS 32 (24faa89):** preview key `ingest` (sample path from setup, upload file name, live → null + note).
+- **DECISIONS 28 (59476dd):** train --dagger, --dagger-episodes, --dagger-steps in GRAMMAR; the grammar test
+  xfails them strictly, so it fails (and the PENDING set goes) the moment robot M2's verbs land.
+- **Docs (f93d5bc):** API.md: skill content, the run job and run_all, the ingest preview, tacit run's flags.
 
-## Gate evidence
-- backend **170 passed, 1 skipped**; tests/contract **46 passed**; sim **106 passed, 6 skipped** (worktree .venv).
-- Real `tacit run sk_440d1459 --preset quick` (CPU only, no model calls): every stage, test-id 50/50 (95% CI 92.9-100.0)
-  paired with scripted; evidence/app/run-and-degraded.md.
-- Degraded: the 38.2 s clip with every model unreachable processes in **22 s** (perceive 12.0 s), v1 took 238 s; the
-  unit test shows 40 frames → 1 call per vision model (40 with the breaker off).
-- Slice 6 live: evidence/app/slice6-box-people.md.
+## Gate evidence (evidence/app/content-run-ingest.md)
+- backend **187 passed**; tests/contract + sim **194 passed, 4 skipped, 3 xfailed**; ruff clean on changed modules.
 
-## Notes
-- The tt-smi I left stuck at 18:26 is gone (18:38).
-- CONTRACT 2b wording: `expert` stays an object; PATCH takes a string.
-- After merge: re-run deploy/release.sh --force (I can do it when resumed) so cli's pin carries run, setup verbs and slice 6.
+## Not done yet
+- The content fixes on the **real models** (vase, jars): the cli card holds all four chips and no other card runs
+  real-model work until your all-clear. I run it then (scratch app on :18711, read-only calls) and add the evidence;
+  if the writer needs prompt tuning after it, that is a small follow-up commit.
+- A real CPU run of the run job with the quick preset (MuJoCo): held while the load average is ~50 on 16 cores
+  during cli's window.
+- Release: after this merges (deploy/release.sh on then-current main).
+- `v2/app-layout27` (593434d) still exists: the permission guard refused `git branch -D`; please delete it or allow it.

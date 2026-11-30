@@ -1,0 +1,14 @@
+$ tt model pull changh95/GR00T-N1.7-3B-p150@d173d98ee2955422c7d49e9a99dfc3e7732e9df5 --bundle   (20:06:24Z)
+62b973bccdd5d8ce4f67cc63b264d6886495
+  ✓ pulled changh95/GR00T-N1.7-3B-p150
+  → next:  tt-model serve changh95/GR00T-N1.7-3B-p150
+changh95/GR00T-N1.7-3B-p150@d173d98ee2955422c7d49e9a99dfc3e7732e9df5 installed —
+serve it with `tt serve 
+changh95/GR00T-N1.7-3B-p150@d173d98ee2955422c7d49e9a99dfc3e7732e9df5`.
+exit=0 after 82s
+tt-flash/installer/tt-smi alive: 0
+$ tt serve changh95/GR00T-N1.7-3B-p150@d173d98ee2955422c7d49e9a99dfc3e7732e9df5 --device-id 3 --port 21030 --detach -y   (20:07:56Z)
+  ✓ image tt-model/gr00t-n1.7-3b-p150:4cfc5e1ffe29
+  ✓ container started  13.9s
+
+template parsing error: template: :1:127: executing "" at <slice . 0 17>: error calling slice: index out of range: 17

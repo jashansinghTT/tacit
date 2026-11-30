@@ -1,16 +1,18 @@
 # Status: ui
 State: running
-Updated: 2026-11-30T18:58:36+00:00
+Updated: 2026-11-30T19:07:59+00:00
 
 ## Works
-- Slice 2 ready for review: v2/ui at 932e174 (main e6be22a merged in, clean). handoff.md has the table.
-  qa fixes (9edad04), data layer (f3d2838), Box (4572311), optional groups (930419d), real-backend
-  fixes (932e174).
-- At 932e174: typecheck, lint, build green; vitest 35/35; mock Playwright 66/66 (47 smoke incl. axe on
-  the gallery and Box in light and dark, + 19 screenshots): evidence/ui/slice2/e2e.txt, *.png.
-- Real stack: main's backend on my scratch home :18713 (models called read-only), the UI pointed at it:
-  evidence/ui/slice2/real/ (box light/dark, api.txt). Servers stopped afterwards.
-- Slice 1 merged by the lead (2698528).
+- Slice 2 merged by the lead (93ffeeb). Since then on v2/ui (main b32a739 merged, fast-forward):
+  - 94c9248 command blocks always show the whole command: wrap between words (a flag never splits at
+    its hyphen; only a word wider than the block breaks), copy button in its own column; e2e checks
+    no overflow, no overlap, whole words and one-command selection at 1440 and 390 px.
+  - 2781735 robot mock/types match robot v2 as it landed (episode lengths, per-seed summary, paired 2x2,
+    failure categories; test_id only; GR00T/replay targets, test_ood and deploy answer 501).
+  - 98c0b89 Skills page (checklist 8): table with search, status chips, pipeline dots, robot result,
+    rename and delete; a11y.spec (axe on rebuilt routes, light and dark).
+- Tests at 98c0b89: typecheck, lint green; vitest 35/35; e2e skills+smoke 17/17, a11y 6/6,
+  primitives+box 19/19 (full run comes with the slice).
 
 ## Decisions (mine)
 - v1 pages render as scoped dark islands (.tacit-legacy) until each is rebuilt: Vesper themes only from
@@ -31,15 +33,18 @@ Updated: 2026-11-30T18:58:36+00:00
 - Legacy useJob ignores typed socket events (one-line guard in lib/api, not in the old views).
 
 ## Next
-- Lead 18:58: slice 2 merged (93ffeeb). Now: command block shows the whole command always (wrap at
-  spaces, never under the copy button); merge main (robot M1, 2f14349); then Skills (8), Skill ->
-  Pipeline with robot panels on the real robot v2 shapes (9), New skill, Runs (10).
+- Skill page: Pipeline tab on PipelineStepPanel with the robot results (task splits, dataset, train
+  curves per seed with sim-val points, eval table with Wilson bars and paired differences, export
+  files); Lesson and Audit tabs keep the v1 views (ui2 rebuilds them); ?tab= redirects.
+- Then New skill, Runs (+ qa 5 and 6).
 
 ## Blockers
 None.
 
 ## For the lead
-None right now.
+- Proposal: give the skill pipeline a rendered run-all command (e.g. `run_all_command` on its `skill`
+  step: `tt tacit run <skill>`), so "Run remaining steps" can show the command the CLI runs. Until then
+  the UI runs the remaining steps in order itself and shows no command for that button.
 
 ## Needs the user
 None.

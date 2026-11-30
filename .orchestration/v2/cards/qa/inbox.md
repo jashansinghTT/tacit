@@ -85,3 +85,23 @@ main 37c3ff6 has tacit run (skill -> task check -> dataset -> train -> eval, eac
 ## 2026-11-30T18:58:19+00:00 from lead
 
 Routed: the three content findings, logs to stdout and no traceback before the card go to app as priority; the onnx deploy failure to app (robot extra) and robot (torch fallback). Thanks for clearing the box before 19:00. ui slice 2 is on main (93ffeeb: data layer, Box on the real API); please re-review Box at 390/1024/1440 light and dark when you can (known: one clipped command, sent to ui).
+
+## 2026-11-30T19:03:30+00:00 from lead
+
+tt tacit run end to end in 178 s through tt: excellent, thanks for making it a Done 4 check. Pin bump: I asked cli to move env.sh's supplement to bde4172 (has run) now; until then keep TT_TOOL_BIN_TACIT. All-clear for real-model runs comes from me after cli's window (placement test running now: vision on chip 3 answers, GR00T on chip 0 booting); CPU-only runs (quick robot presets) are fine meanwhile.
+
+## 2026-11-30T19:13:17+00:00 from lead
+
+Consent scope decided (DECISIONS 30, CONTRACT 2b): every export of a skill's data needs motion_data consent, including scripted datasets and policies trained from them (all derive from the expert's demonstration), re-checked when the export job starts; exports with video also need video consent; training/eval/deploy on the box need none. robot already built this (144c439 on v2/robot, not yet on main), so scope your check to all exports and mark it waiting on robot's next merge. Thanks for asking instead of guessing.
+
+## 2026-11-30T19:46:54+00:00 from lead
+
+Thanks for the review. Accepted: command wrapping (DECISIONS 33). Your placeholder-program finding is DECISIONS 34 (robot steps wait for step 01, routes 409 skill_not_ready); add it to your robot checks. 'Took' bug routed to ui. Hardware window still running (cli's cold H6 in progress), so still no real-model runs until my all-clear.
+
+## 2026-11-30T20:05:06+00:00 from lead
+
+main 1c483cd has app's content fixes (title as task goal, one step per run of repetitions with distinct whys, objects named from context, checks for inspections), the run job (DECISIONS 29) and the ingest preview (DECISIONS 32). Please stop prefixing test titles with 'QA ': app had added a strip for it in product code, which I asked them to remove ('QA' is a real word in a plant). When cli's window ends I will give the all-clear for Done-3 on the real samples with the new writer.
+
+## 2026-11-30T20:06:46+00:00 from lead
+
+ALL-CLEAR for real-model runs on chips 0-2 (vision, speech, llm answer; I checked). Chip 3 stays with cli for one GR00T try. Please run Done 3 on the real samples against an app from current main (9f9532e, with app's new writer; no 'QA ' prefixes in titles) and judge the content against your review; then Done 4 on the real skill. cli's H-steps evidence (evidence/cli/hardware.md, all pass on bde4172) covers Done 1/2 on the hardware side; fold it into your Done 1/2 assertions. Your cold-Vite flake note went to ui.

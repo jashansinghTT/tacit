@@ -48,16 +48,28 @@ same thing.
     "logs_command", "cancel_command"}`. `runs_on` is one of `cpu`, `chip:N`, `chips:0-3`,
     `gpu-host`. `status` is `idle|queued|running|done|failed|cancelled|skipped`. The UI runs a
     step by sending `run.params` (edited) to `run.path`, and shows `command` exactly as given.
+  - `POST /api/skills/{id}/run` `{preset: "quick"|"realistic", from: <step key>|null}` → `{job_id}` (DECISIONS 29):
+    one `run` job that runs the skill's remaining steps in order (the same stages as `tacit run`), each as its
+    own job listed in the parent's log and stages, with `cli` = `tt tacit run <skill> --preset P`. `tacit run`
+    is a client of this endpoint (it follows the parent job). The skill step of `GET /api/skills/{id}/pipeline`
+    carries `run_all: {command, argv, run: {method, path, params}}` for the UI's "Run remaining steps".
   - `POST /api/pipeline/preview` `{skill_id|null, key, params}` → `{command, argv}` (DECISIONS 25): the
     command a step would run with edited params, rendered by `tacit.commands` like every other command.
     The UI calls it (debounced) while the user edits a step's params and shows the result; it never
     assembles a command string itself.
+    Key `ingest` with `skill_id: null` (DECISIONS 32) previews New skill: `params {source: upload|sample|live,
+    video, sample_id, title, expert, consent}` → `tt tacit skill ingest <video> [--title T] [--expert NAME]
+    [--consent]` (a sample renders the path `tacit setup` put it at); `source: live` returns `command: null`
+    with `note` ("live capture runs in the browser; the CLI ingests a recorded file").
 
 ## 2b. Skills, people, consent and the box (owner: app)
 
 - Personas leave the UI. Skills gain `expert` (a name, free text) and `consent`
   (`{"motion_data": bool, "video": bool, "by", "at"}`), editable with `PATCH /api/skills/{id}`.
-  Export (section 3) refuses with 409 `consent_required` when `consent.motion_data` is false.
+  Every export of a skill's data (section 3: the skill, its datasets of any source, its runs) refuses with
+  409 `consent_required` when `consent.motion_data` is false, checked when the export is asked for and again
+  when its job starts; an export that includes video also needs `consent.video` (DECISIONS 30). Training,
+  evaluation and deploy on the box are not exports and need no consent.
   `X-Tacit-User` keeps working for old clients; lesson sessions take a `trainee` name.
 - `/api/box` adds: `devices` (from `/sys/class/tenstorrent` and hwmon only, never `tt device status` or
   tt-smi, DECISIONS 26: index, board_type, temperature_c, power_w, aiclk_mhz, voltage_v; `null` where the
