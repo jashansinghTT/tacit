@@ -1,0 +1,3 @@
+llm	ready	724s	openai/gpt-oss-20b
+speech	ready	917s	whisper=True,s2pro=True,music3=True
+vision	ready	626s	hamer=True,gaze=True,rfdetr=True,vggt=True

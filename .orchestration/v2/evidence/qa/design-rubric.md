@@ -12,7 +12,7 @@ Sign-off: every item ✓, or the deviation accepted by the lead in DECISIONS.
 
 | Id | Check | How | Status |
 |---|---|---|---|
-| T1 | `@tenstorrent/vesper` pinned **exactly** `0.5.3`; React `~19.3.1`; recharts, Geist, Geist Mono, Instrument Serif removed | `web/package.json` | |
+| T1 | `@tenstorrent/vesper` pinned **exactly** `0.5.3`; React `~19.3.1`; recharts, Geist, Geist Mono, Instrument Serif removed | `web/package.json` | ✓ ui@448de18 |
 | T2 | Canvas `#f8fcfb` light / `#050f0e` dark with the 24px dot grid; `color-scheme` follows the theme | Auto `R-TOK-1` | |
 | T3 | Colours come from Vesper utilities (`bg-vesper-*`, `text-vesper-*`), not raw hex or the old `ink`/`ion` tokens; never two systems on one page | grep `web/src` for `#[0-9a-f]{6}`, `ink-`, `ion` outside `tacit-tokens.css` and media/3D code | |
 | T4 | `tacit-tokens.css` pasted as §3.4: focus remap to `border-accent-base`, layout vars, data colours, `prefers-contrast: more` border override | read the file | |
@@ -115,3 +115,4 @@ Sign-off: every item ✓, or the deviation accepted by the lead in DECISIONS.
 
 | Date | Branch@commit | Light | Dark | Findings filed | Result |
 |---|---|---|---|---|---|
+| 2026-11-30 | v2/ui@448de18 (deps only) | – | – | none | T1 ✓; no shell yet, nothing else to review |

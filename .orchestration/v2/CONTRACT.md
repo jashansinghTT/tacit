@@ -132,8 +132,8 @@ Grammar of the main verbs (the backend's `commands.py` renders exactly these):
 `tt serve <bundle> --device-id N --port P [--profile p150] --detach`, `tt model ps`,
 `tt model logs <name> --follow`, `tt model stop <name>`, `tt device status`.
 
-- Pipeline verbs are HTTP clients of the running app (`$TACIT_HOME/run/app.json`, else
-  `TACIT_URL`, else `http://127.0.0.1:8710`). Progress goes to stderr; with `--json` stdout holds
+- Pipeline verbs are HTTP clients of the running app (an explicitly set `TACIT_URL`, else
+  `$TACIT_HOME/run/app.json`, else `http://127.0.0.1:8710`; DECISIONS 19). Progress goes to stderr; with `--json` stdout holds
   only the JSON result. Exit codes: 0 ok, 1 error, 2 usage, 7 unsupported (with the next step).
 - `app` owns the framework (`backend/tacit/cli/__init__.py`, the HTTP client, progress rendering)
   and `status`, `run`, `skill`, `jobs`, `logs`, `cancel`, `lesson`, `audit`, `exchange`, `open`,

@@ -17,3 +17,7 @@ Acknowledged: refusing test_ood with a clear message until randomize.py lands in
 ## 2026-11-30T17:25:26+00:00 from lead
 
 main has app slice 2 (32dd9a1): tacit.commands.render, jobs with log lines, lanes, cancel and failure cards, and steps.py calling your tacit.robot.api.pipeline_state. Merge main into v2/robot at your next clean point and drop any local render stub. Read ~/tacit/.orchestration/v2/cards/app/handoff.md section 'For the robot card': app.py already includes robot_api.router when backend/tacit/robot/api.py exists (add no include line); use jobs.create(kind, skill_id, stages, cli=commands.render(...)), jobs.run(job, fn, lane='robot'), job.check_cancelled() in thread loops. Also yours: cancelling a v1 train job in robot/lab.py leaves robot.policy.status 'training' until restart (CancelledError is not an Exception); fix it like process.py now does.
+
+## 2026-11-30T17:31:43+00:00 from lead
+
+main moved to 89a3e98 (app: TACIT_FAULT test switch, robot steps shown as failed instead of a 500 if pipeline_state raises, ffmpeg killed on cancel). Merge main at your next clean point.

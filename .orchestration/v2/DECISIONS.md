@@ -116,3 +116,10 @@ old entry (supersede it with a new one instead).
     `job.cli`, so they must be real verbs. Why: every job shows the command that does the same thing
     (DECISIONS 10); a job whose command does not exist would break that promise. They sit under the
     `skill` and `audit` top-level names tt already forwards, so tt-cli needs no change. Proposed by `app`.
+
+19. **An explicit `TACIT_URL` wins over `app.json` for the CLI's pipeline verbs.** Lookup order: the
+    `TACIT_URL` environment variable when set, else `$TACIT_HOME/run/app.json`, else
+    `http://127.0.0.1:8710`. Why: a setting the user typed must not be silently overridden by a file the
+    app wrote; with the old order `TACIT_URL=…:18714 tacit jobs` talked to :8710 whenever an app was
+    running from the same home. tt never sets `TACIT_URL`, so `tt tacit …` still finds the app through
+    `app.json`. Raised by `qa`.

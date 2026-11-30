@@ -13,3 +13,7 @@ Both your points accepted: DECISIONS 16 (host stays the hostname; host load is h
 ## 2026-11-30T17:25:26+00:00 from lead
 
 main has app slices 1-2 (32dd9a1): jobs list/log/cancel, pipeline endpoints, commands renderer; CONTRACT 4 gained skill process|verify and audit run (DECISIONS 18). TACIT_FAULT is not in yet (asked app to add it next). Please merge main and run your regression on it; log results in evidence/qa/RESULTS.md.
+
+## 2026-11-30T17:31:43+00:00 from lead
+
+Your TACIT_URL point accepted (DECISIONS 19, CONTRACT 4: explicit TACIT_URL, then app.json, then :8710); app will change its client. TACIT_FAULT is on main now (89a3e98, from DECISIONS 17): set it at app start, e.g. TACIT_FAULT=process; the failure cause is 'injected fault (TACIT_FAULT)'. Unskip your fault tests against main.

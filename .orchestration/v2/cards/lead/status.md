@@ -1,20 +1,20 @@
 # Status: lead
 State: running
-Updated: 2026-11-30T17:35:00+00:00
+Updated: 2026-11-30T17:40:00+00:00
 
 ## Works
-- Five workers live in tmux `tacit-v2` (cli, app, robot, ui, qa); supervisor up.
-- Merged app slice 1 (77a1fb3) and slice 2 (32dd9a1) after re-running the gates: backend 90, sim 37+2
-  skipped in the app worktree and on main; web typecheck and lint clean; live smoke of health,
-  pipeline, jobs and cancel on a scratch home.
-- Decisions 14-18 (seams, release commits for web/dist, host_load, TACIT_FAULT, three more verbs).
-- Told robot (merge main, implement pipeline_state, fix v1 train cancel), ui (real shapes, key on
-  `type`), qa (regress on main), app (TACIT_FAULT first, robust robot_state, pinned vision members,
-  release script).
+- Five workers live in tmux `tacit-v2` (cli, app, robot, ui, qa); supervisor up (with the planner's
+  fix that resumes a merged card left in review, committed 48dd2da; LEAD.md step 2 in 2fb75f1).
+- Merged app: slice 1 (77a1fb3), slice 2 (32dd9a1), TACIT_FAULT + sturdy robot steps (89a3e98).
+  On main: backend 98, sim 37+2 skipped, web typecheck and lint clean.
+- Decisions 14-19 (seams, release commits for web/dist, host_load, TACIT_FAULT, three more verbs,
+  explicit TACIT_URL first). Cards told after each merge.
+- Bring-up through tt (cli): vision, speech, llm ready; gr00t booting.
 
 ## Next
-- Review app's next slice, robot M1, ui shell and primitives (then enable ui2).
-- Take the chips from `cli` once the four groups answer; grant hardware windows (H0 for cli,
+- Review app's next slice (release.sh, pinned vision build, tt contract), robot M1, ui shell and
+  primitives (then enable ui2).
+- Take the chips from `cli` once all four groups answer; grant hardware windows (H0 for cli,
   `tacit up`/`down` for app).
 
 ## Blockers
