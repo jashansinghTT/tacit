@@ -397,7 +397,7 @@ def _train_parallel(dataset_dir, out, cfg, spec, emit, stop, resume, nice) -> di
     stop_event = ctx.Event()
     procs = {seed: ctx.Process(target=_seed_main, name=f"tacit-train-seed{seed}",
                                args=(str(dataset_dir), str(out), cfg.to_json(), seed, spec, q, stop_event,
-                                     resume, nice), daemon=True)
+                                     resume, nice))       # not daemonic: simulated validation starts its own pool
              for seed in cfg.seeds}
     for p in procs.values():
         p.start()

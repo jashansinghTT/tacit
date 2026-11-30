@@ -456,10 +456,19 @@ def parser() -> argparse.ArgumentParser:
     return ap
 
 
+def _sigterm(signum, frame):  # noqa: ARG001
+    raise KeyboardInterrupt  # unwinds through the pools' shutdown instead of orphaning their workers
+
+
 def main(argv=None) -> int:
+    import signal
+    import threading
+
     from .control import Cancelled, Unsupported
     from .task import TaskError
 
+    if threading.current_thread() is threading.main_thread():
+        signal.signal(signal.SIGTERM, _sigterm)
     ap = parser()
     try:
         args = ap.parse_args(argv)
@@ -482,6 +491,9 @@ def main(argv=None) -> int:
     except KeyboardInterrupt:
         print("interrupted", file=sys.stderr)
         return 130
+    except Exception as e:  # noqa: BLE001 - one line and exit 1, not a traceback
+        print(f"error: {type(e).__name__}: {e}", file=sys.stderr)
+        return EXIT_ERROR
 
 
 if __name__ == "__main__":

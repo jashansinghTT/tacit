@@ -92,15 +92,16 @@ def test_resume_continues_exactly(tmp_path, tiny_policy):
 
 @pytest.mark.slow
 def test_seeds_in_parallel_with_simulated_validation(tmp_path, tiny_policy):
+    # Two sim-val workers: each seed process starts its own pool (it must not be daemonic).
     cfg = TrainConfig(steps=20, seeds=(0, 1), batch=64, warmup=5, val_every=10, log_every=10, threads=1,
-                      sim_val_every=10, sim_val_episodes=1, sim_val_workers=1)
+                      sim_val_every=10, sim_val_episodes=2, sim_val_workers=2)
     events = []
     s = train(tiny_policy["demos"].path, tmp_path / "run", cfg, on_event=events.append)
     cks = [e for e in events if e["type"] == "checkpoint"]
     assert sorted((c["seed"], c["step"]) for c in cks) == [(0, 10), (0, 20), (1, 10), (1, 20)]
-    assert all(c["sim_val"]["n"] == 1 for c in cks)
+    assert all(c["sim_val"]["n"] == 2 for c in cks)
     rows = _rows(tmp_path / "run")
-    assert {r["seed"] for r in rows} == {"0", "1"} and all(r["sim_val_n"] == "1" for r in rows)
+    assert {r["seed"] for r in rows} == {"0", "1"} and all(r["sim_val_n"] == "2" for r in rows)
     assert s["best"]["seed"] in (0, 1) and len(s["seeds"]) == 2
     assert (tmp_path / "run" / "seed_1" / "checkpoints" / "step_000020.pt").exists()
 
