@@ -18,6 +18,8 @@ dependencies = [
 export = ["trimesh>=4.4"]
 # ROS 2 MCAP export (no ROS installation needed).
 data = ["mcap>=1.2", "mcap-ros2-support>=0.5"]
+# ONNX export and ONNX Runtime serving (without it the policy server runs torch).
+serve = ["onnx>=1.16", "onnxruntime>=1.18"]
 
 [project.scripts]
 tacit-sim = "tacit_sim.cli:main"
