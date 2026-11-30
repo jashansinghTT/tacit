@@ -8,7 +8,7 @@ policy trained on CPU, a streaming runner for the web viewer, and GR00T N1.7 (ch
 
 ```bash
 uv pip install -e sim                 # into the backend's environment (torch resolves to the CPU wheel)
-uv run --project sim pytest sim/tests # 39 tests, about 15 s; the 2 GR00T tests need TACIT_LIVE=1
+uv run --project sim pytest sim/tests # about 100 tests, 1 to 2 min; the 2 GR00T tests need TACIT_LIVE=1
 uv run --project sim python -m tacit_sim.export        # rewrite web/public/sim (needs trimesh)
 uv run --project sim python sim/scripts/make_evidence.py  # rewrite .orchestration/evidence/sim
 ```
@@ -16,7 +16,33 @@ uv run --project sim python sim/scripts/make_evidence.py  # rewrite .orchestrati
 Rendering uses EGL (`MUJOCO_GL=egl`, set by the package). On this host it runs in Mesa's
 software renderer because the user is not in the `render` group; 320x180 frames take about 25 ms.
 
-## API
+## The realistic pipeline (v2): `tacit-sim`
+
+What a robotics team would trust, headless (the app runs the same code as jobs; `tt tacit` drives it):
+
+```bash
+tacit-sim task init sort2 --out task.json        # TaskSpec v1: scene, variation, disjoint seed splits
+tacit-sim task check task.json                   # scripted expert per split: the ceiling, with intervals
+tacit-sim dataset build task.json --out ds/      # 1,000 demonstrations -> episodes.npz + LeRobot v3.0, validated
+tacit-sim train ds/ --out run/                   # 20k steps x 3 seeds, episode-level validation, sim-val selection
+tacit-sim eval run/ --task task.json --baseline scripted --out ev/   # 100 test episodes, Wilson 95%, paired
+tacit-sim export ds/ --format lerobot-v21 --out v21/
+tacit-sim run sort2 --out pipe/ --preset realistic # every stage, timed, one table (quick: about 3 min)
+```
+
+Progress goes to stderr, `--json` keeps stdout to the result, exit codes follow tt-cli (7: not
+available here, with the next step). Modules: `task.py` (spec, splits, hash, check), `stats.py`
+(Wilson, Clopper-Pearson, exact McNemar, Newcombe's paired interval, sample size), `evaluate.py`
+(parallel episodes over splits, failure taxonomy, paired baselines), `train.py` (step-based trainer,
+seeds in parallel processes, resume), `dataset.py` and `datasets/lerobot.py` (v3.0 and v2.1 writers
+laid out as LeRobot 0.7 writes them, and a validator that needs no LeRobot), `randomize.py`,
+`presets.py`, `control.py` (cancel, process pools), `cli.py`.
+
+Tests: `pytest sim/tests` (the LeRobot load tests run when `TACIT_LEROBOT_PYTHON` points at a Python
+with `lerobot[dataset]`: they load v3.0 with `LeRobotDataset` and convert v2.1 with LeRobot's own
+converter).
+
+## API (v1)
 
 ```python
 from tacit_sim import (scene_description, generate_demos, train_policy, evaluate_policy,
