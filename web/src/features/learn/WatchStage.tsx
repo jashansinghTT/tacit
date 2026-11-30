@@ -12,8 +12,7 @@ import { usePointcloud, useTwin } from '@/lib/api/queries'
 import type { LessonStep } from '@/lib/api/learn'
 import { fmtDuration } from '@/lib/format'
 import { ALL_LAYERS, type OverlayLayers } from '@/components/overlay/draw'
-import { useSampleCredit } from '@/components/media/Credit'
-import type { Skill } from '@/lib/api'
+import { FootageLine } from '@/components/media/FootageLine'
 import { Captions } from './Captions'
 import { useLessonCtx } from './context'
 import { useNarration, type NarrationLine } from './narration'
@@ -145,26 +144,6 @@ function useAutoAdvance(active: boolean) {
     secondsLeft: deadline ? Math.max(1, Math.ceil((deadline - now) / 1000)) : null,
     cancel: () => setSkipped(step.id),
   }
-}
-
-/** "Sample footage: Name on Pexels" under a sample-based skill's video; nothing for the box's own captures. */
-function FootageLine({ skill }: { skill: Skill | undefined }) {
-  const c = useSampleCredit(skill?.source.kind === 'sample' ? skill.source.sample_id : null)
-  if (!c) return null
-  return (
-    <Typography variant="copy-xs" className="text-vesper-text-tertiary" data-testid="footage-credit">
-      Sample footage:{' '}
-      {c.sourceUrl ? (
-        <a href={c.sourceUrl} target="_blank" rel="noopener noreferrer" className="rounded-vesper-half text-vesper-text-secondary underline underline-offset-2 outline-none hover:text-vesper-text-primary focus-visible:shadow-vesper-focus-ring">
-          {c.name}
-          <span className="sr-only"> (opens in a new tab)</span>
-        </a>
-      ) : (
-        c.name
-      )}
-      {c.site && ` on ${c.site}`}
-    </Typography>
-  )
 }
 
 /** The step's 3D twin, synced to the same clock as the video. */

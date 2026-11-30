@@ -60,6 +60,8 @@ export interface StepPanelProps {
    *  something that does not exist yet. */
   command: string | null
   commandNote?: ReactNode
+  /** Inputs a step needs that are not run params (a video to upload), shown above the params when open. */
+  inputs?: ReactNode
   params?: StepParam[]
   onParamChange?: (name: string, value: string | number | boolean) => void
   checklist?: ChecklistRow[]
@@ -300,6 +302,7 @@ export function StepPanel(props: StepPanelProps) {
 
         {expanded && (
           <>
+            {props.inputs && status !== 'waiting' && props.inputs}
             {params && params.length > 0 && status !== 'waiting' && (
               <fieldset className="flex flex-wrap items-end gap-vesper-4" disabled={locked} data-testid={`step-${stepKey}-params`}>
                 <legend className="sr-only">{title} settings</legend>

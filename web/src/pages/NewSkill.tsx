@@ -18,6 +18,7 @@ import { CommandBlock } from '@/components/ui/CommandBlock'
 import { SampleCreditLine } from '@/components/media/Credit'
 import { LegacyPage } from '@/components/layout/LegacyPage'
 import { fmtBytes } from '@/components/pipeline/StepResults'
+import { CONSENT_TEXT } from '@/lib/consent'
 import StudioPage from './Studio'
 
 type Source = 'upload' | 'webcam' | 'sample'
@@ -216,7 +217,7 @@ export default function NewSkillPage() {
         <Checkbox
           checked={consent}
           onChange={(e) => setConsent(e.currentTarget.checked)}
-          text="The expert agrees that motion, gaze and text from this recording can be exported. The video never leaves this box."
+          text={CONSENT_TEXT}
           data-testid="new-consent"
         />
 

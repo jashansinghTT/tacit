@@ -93,11 +93,12 @@ export function getJob(id: string): Job | null {
   return snapshot2(id) as unknown as Job | null
 }
 
-export function startJob(kind: string, skillId: string, onDone?: () => void, interrupt?: { failAt: string; onFail: () => void }): string {
+export function startJob(kind: string, skillId: string, onDone?: () => void, interrupt?: { failAt: string; onFail: () => void }, command?: ReturnType<typeof render>): string {
   const isProcess = kind === 'process'
   const plan = isProcess ? PROCESS_PLAN : (PLANS[kind] ?? PROCESS_PLAN)
+  // `command`: what the backend renders from the request (an audit's file name and worker)
   const cli =
-    kind === 'process' ? render('skill process', [skillId]) : kind === 'verify' ? render('skill verify', [skillId]) : kind === 'audit' ? render('audit run', [skillId, 'run.mp4']) : null
+    command ?? kind === 'process' ? render('skill process', [skillId]) : kind === 'verify' ? render('skill verify', [skillId]) : kind === 'audit' ? render('audit run', [skillId, 'run.mp4']) : null
   return startJob2({
     kind,
     skillId,

@@ -27,10 +27,17 @@ export function LessonCard({ lesson, progress, primary }: { lesson: LessonItem; 
     <li className="flex flex-col overflow-hidden rounded-vesper-2 border border-vesper-border-secondary bg-vesper-background-primary" data-testid={`lesson-card-${lesson.skill_id}`}>
       <div className="relative aspect-video bg-tacit-media">
         {lesson.thumb && <img src={lesson.thumb} alt="" loading="lazy" className="absolute inset-0 size-full object-cover" />}
-        {progress?.passed && (
+        {progress?.passed ? (
           <Tag size="sm" variant="success-bold" className="absolute top-vesper-3 left-vesper-3">
             Passed
           </Tag>
+        ) : (
+          // the one primary button is the lesson to pick up next: say so, not only in colour
+          primary && (
+            <Tag size="sm" variant="accent-bold" className="absolute top-vesper-3 left-vesper-3" data-testid="lesson-up-next">
+              Up next
+            </Tag>
+          )
         )}
       </div>
       <div className="flex flex-1 flex-col gap-vesper-4 p-vesper-4">

@@ -6,6 +6,7 @@ import { MockHttpError, mockDownGroup, mockGr00tMode, v2Routes } from './pipelin
 import { seedRobot } from './robot2'
 import { pointCloud, SCENE_DURATION, trackAt, twinAt } from './scene'
 import { silentWav } from './audio'
+import { render } from './commands'
 
 type Handler = (ctx: {
   m: RegExpMatchArray
@@ -198,8 +199,8 @@ seedRobot()
 
 const routes: [string, RegExp, Handler][] = [
   // CONTRACT 1: what the v2 app answers
-  ['GET', /^\/api\/health$/, () => ({ ok: true, version: '2.0.0b1', home: '/home/tacit/.tacit', recipe: 'default', pid: 41233 })],
-  ['GET', /^\/api\/box$/, () => mockBox()],
+  ['GET', /^\/api\/health$/, () => ({ ok: true, version: '2.0.0b1', home: '/home/tacit/.tacit', data: '/home/tacit/.tacit/data', recipe: 'default', pid: 41233 })],
+  ['GET', /^\/api\/box$/, () => ({ ...mockBox(), ps_command: 'tt model ps' })],
   ...v2Routes(skillOr404, mockBox),
   ['GET', /^\/api\/users$/, () => users],
   // `localStorage['tacit.mock.nosamples'] = '1'`: a box whose setup has not fetched the samples yet
@@ -329,13 +330,16 @@ const routes: [string, RegExp, Handler][] = [
   ['POST', /^\/api\/skills\/([\w-]+)\/audit$/, ({ m, form }) => {
     const s = skillOr404(m[1])
     const worker = String(form?.get('worker') || 'Unnamed worker')
+    const file = form?.get('file')
     const audit_id = rid('au')
+    // as the backend (commands.audit_run): the uploaded file's name and the worker
+    const cli = render('audit run', [s.id, file instanceof File ? file.name : 'run.mp4'], { worker })
     const job_id = startJob('audit', s.id, () => {
       const list = db.audits.get(s.id) ?? []
       list.unshift(mockAudit(s, audit_id, worker))
       db.audits.set(s.id, list)
-    })
-    return { job_id, audit_id }
+    }, undefined, cli)
+    return { job_id, audit_id, command: cli.command }
   }],
   ['GET', /^\/api\/skills\/([\w-]+)\/audits$/, ({ m }) => {
     const s = skillOr404(m[1])
