@@ -421,6 +421,35 @@ async def test_shared_whys_are_rewritten_once_and_kept_only_if_distinct(monkeypa
     assert await writer.distinct_whys(out) is out and len(calls) == 1   # nothing shared: no call
 
 
+async def test_a_check_goal_without_checks_gets_them_in_one_more_call(monkeypatch):
+    """The real jars run: "Check candle jars" came back with steps but no checks."""
+    from tacit.models import llm
+    from tacit.models.base import ModelUnavailable
+    from tacit.pipeline import writer
+    st = {"title": "Check candle jars", "steps": [{"index": 1, "title": "Pick up jar", "instruction": "Lift the jar and hold it up."}]}
+    calls = []
+
+    async def fake(msgs, max_tokens=0):
+        calls.append(msgs[-1]["content"])
+        return {"checks": ["The wax is level and has no cracks.", " ", "The label is straight and readable."]}, {}
+
+    monkeypatch.setattr(llm, "chat_json", fake)
+    out = await writer.ensure_checks(st, "Check candle jars")
+    assert out["checks"] == ["The wax is level and has no cracks.", "The label is straight and readable."]
+    assert len(calls) == 1 and "Task goal (the expert's own words): Check candle jars" in calls[0] and "Lift the jar" in calls[0]
+    assert await writer.ensure_checks(out, "Check candle jars") is out                     # it has checks: no call
+    assert await writer.ensure_checks(st, "Place flowers in a vase") is st                 # not a check: no call
+    assert await writer.ensure_checks(st, None) is st and len(calls) == 1
+    assert (await writer.ensure_checks(st, "QA inspection of welds"))["checks"] and len(calls) == 2
+
+    async def down(msgs, max_tokens=0):
+        from tacit.config import endpoints
+        raise ModelUnavailable(endpoints()["llm"], "connection refused")
+
+    monkeypatch.setattr(llm, "chat_json", down)
+    assert await writer.ensure_checks(st, "Inspect the welds") is st                       # the model down: unchanged
+
+
 def test_normalize_program_pairs_picks_with_places():
     from tacit.robot.lab import normalize_program
     assert normalize_program([{"op": "pick", "object": "knife"}, {"op": "pick", "object": "cup"}]) == [
