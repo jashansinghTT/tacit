@@ -2,7 +2,7 @@
 
 ## v2 (in progress)
 
-Updated: 2026-11-30 23:53 UTC by the lead (tacit-v2-lead)
+Updated: 2026-11-30 23:55 UTC by the lead (tacit-v2-lead)
 
 **State: Phase 4. Every card's work is on main, history is cleaned (DECISIONS 24), and the final local release `v2.0.0b1` = `39835f2` is pinned in tt; qa runs its final walkthrough on it. `tt launch tacit` works on the real box, the content passes qa's checks on the real models, the robot pipeline reports honest numbers, and every page is rebuilt on Vesper. GR00T's bundle hangs on this box (yours to raise).** The plan is
 `.orchestration/v2/PLAN.md` (Tacit on tt-cli: `tt launch tacit`, `tt tacit …`, a simple Vesper UI, a
@@ -182,7 +182,7 @@ realistic robot pipeline). Decisions with reasons: `.orchestration/v2/DECISIONS.
   a later good run clears it. Jobs interrupted before f9416c0 keep their old log without the reason line. Its card is otherwise complete (slices 1-9, handoff.md).
 - `robot`: **done** (M1-M3 and the human-source stretch on main; the last fix, 8b11a3b: a redeploy waits for its
   own stopped server to release the port instead of calling it foreign).
-- `ui`: **done** (slices 1-5 on main; handoff.md).
+- `ui`: reopened for 30 minutes to rewrite docs/DEMO.md for v2; slices 1-5 on main.
 - `ui2`: **done** (slices 1-3 and qa's polish on main: About credits the footage and links the shipped notices).
 - `qa`: paused for the history rewrite (v2/qa d4ee681). **On release 3bdf2bc**: Done 3 passes; Done 4 with the
   realistic preset passes with honest numbers (test-id 99/100, Wilson 94.6-99.8, vs the scripted expert's
@@ -233,7 +233,8 @@ realistic robot pipeline). Decisions with reasons: `.orchestration/v2/DECISIONS.
 
 ### Next
 `qa`'s final walkthrough on the release (H9 on every page, Done 3, Done 4, consent, DECISIONS 40, redeploy, Watch),
-then the lead merges qa's suites, writes README, OVERVIEW and SPEC (the cut Skill Exchange), the final STATUS and
+and `ui`'s rewrite of docs/DEMO.md for v2 (it still walks v1's landing page, personas, Robot Lab and Exchange).
+README and SPEC already say what v2 is (de3e059). Then the lead merges qa's suites, writes the final STATUS and
 `.orchestration/v2/DONE`.
 
 Watch: `tmux attach -t tacit-v2`, `deploy/team/v2/board.sh`, `python3 deploy/team/v2/peek.py <card> 20`.
