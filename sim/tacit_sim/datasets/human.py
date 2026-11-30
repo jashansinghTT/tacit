@@ -131,7 +131,7 @@ def write_lerobot(demo: dict, out, version: str = "v3.0") -> Path:
     from . import lerobot as lr
 
     schema = lr.Schema(
-        fps=int(round(demo["fps"])), robot_type="human_hand",
+        fps=round(demo["fps"]), robot_type="human_hand",
         names={"observation.state": STATE_NAMES, "observation.hand_keypoints": KEYPOINT_NAMES,
                "observation.gaze_target": ["x", "y", "z"], "observation.tracked": ["hand", "gaze"],
                "annotation.step": ["step_index"], "action": [f"next_{n}" for n in STATE_NAMES]},
@@ -176,7 +176,7 @@ def write_mcap(demo: dict, path, meta: dict | None = None) -> dict:
         steps = list(demo["steps"])
         t0 = float(demo["t"][0]) if len(demo["t"]) else 0.0
         for i, t in enumerate(demo["t"]):
-            ns = int(round((float(t) - t0) * 1e9))
+            ns = round((float(t) - t0) * 1e9)
             hdr = {"stamp": _stamp(ns), "frame_id": FRAME}
 
             def pose(p, q=(0.0, 0.0, 0.0, 1.0)):
