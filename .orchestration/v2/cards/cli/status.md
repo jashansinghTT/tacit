@@ -1,30 +1,33 @@
 # Status: cli
 State: running
-Updated: 2026-11-30T17:34:12+00:00
+Updated: 2026-11-30T17:51:36+00:00
 
 ## Works
-- Phase A tt-model (tt-model-manager 4986b0f) installed isolated: `~/.local/share/tacit-v2/tt-model-4986b0f/bin/tt-model`; cohost launcher resolves. `~/tacit/.tools/ttm` -> its venv (gitignored). `env.sh` verified (no change needed).
-- Branch C `jashan/cohost-bundles` (`~/tt-cli-wt/cohost-bundles`, from origin/main e67cf29):
-  - 8be50bd serve: accept a local package's tt_kernel_manifest.json path (tt serve / model stop / model logs).
-  - e628665 serve, ps: judge cohost and non-OpenAI bundles by their own readiness (new `backends/serving/readiness.py`; watched serve + `tt model ps`).
-  - `uv run pytest`: 2046 passed, 11 skipped, 2 failed. The 2 also fail on untouched main (they hard-code cwd=/tmp; `/tmp/.env` here belongs to another user). Environmental.
-- `tt` from branch C (8be50bd) installed in `~/.local/share/tacit-v2/bin` (nothing in ~/.local/bin).
-- Pulls through `tt model pull --bundle`: 7 bundles OK in 12 min, ~77 GB (evidence/cli/pulls/summary.tsv). 204 GB free.
-- Vision members re-pulled at the pinned revisions; cohost-vision image built in 44 s (tt-model/cohost-vision:003ea810f61d, manifest ~/tacit/build/cohost-vision/tt_kernel_manifest.json).
-- All four groups served through tt, detached and pinned: vision chip 0 :21000-21004 (served by manifest path, commit 1), speech chip 1 :21010-21013, llm chip 2 :21020 (p150), gr00t chip 3 :21030.
-  Ready (cold boot, evidence/cli/serve/ready.tsv): vision 626 s, llm 724 s, speech 917 s. GR00T: still cold-compiling (99% CPU, log quiet since 17:16); waiting.
-
-## Decisions
-- Vision members pinned to the revisions build.sh pins (2026-10-05, namespace/name@sha through `tt model pull`), not Hub head. Why: head RF-DETR (b0fc345d7433) imports `orjson`, which the VGGT base venv lacks, so the cohost image fails its own import check (evidence/cli/vision-build.log, first attempt). Pinned revisions reproduce the v1 image exactly. All four heads are still on tt-metal 8b98410e73, but their venvs diverged.
+- **Step 1, the stack through tt** (evidence/cli/bringup.md): Phase A tt-model 4986b0f isolated; `tt` from branch C in `~/.local/share/tacit-v2/bin`; 7 bundles pulled through `tt model pull` (77 GB) plus the 4 vision members at build.sh's pinned revisions; the cohost-vision image built (44 s).
+  - vision chip 0 :21000-21004 (served by manifest path), speech chip 1 :21010-21013, llm chip 2 :21020: **ready** (cold 626 s / 917 s / 724 s).
+  - Chips 0-2 handed to the lead in board.json (17:40Z); lead and all cards messaged.
+  - **GR00T chip 3 :21030 NOT ready**: see Blockers.
+- **Branch C `jashan/cohost-bundles`** (`~/tt-cli-wt/cohost-bundles`, base main e67cf29), 8 commits, head 46f3c5e:
+  manifest paths for serve/stop/logs; kind-aware readiness (cohost status port, /health for non-OpenAI) in watched serve and `tt model ps`; catalog engines cohost and http-server; --device warning names --device-id; ready card per cohost member; cohost checklist from a captured speech boot; dry run reads local manifests and shows member ports; ps names r3 speech after its installed bundle.
+  - `uv run pytest -k "not refreshes_a_stale_cache_once"`: **2055 passed, 2 failed, 11 skipped, 1 deselected** (2069 collected; main e67cf29 collects 2030, so 39 new). The 2 failures are the accepted env ones: tests/cli/test_serve_cmd.py::test_a_foreground_workflow_skips_start_instead_of_holding_it_open and ::test_launch_releases_the_ui_before_the_child_takes_the_terminal (/tmp/.env owned by another user).
+  - PR.md written in the worktree root; only H0 pending.
+- **Branch A `jashan/tacit-command`** (`~/tt-cli-wt/tacit-command`, base origin/beta/1.3 88f4981): `tt tacit` written (16 forwarded verbs from CONTRACT 4, `exec` escape hatch, `up`/`down` point at `tt launch`, tt-owned `status --json` merging chips with `tacit status --json`, env per CONTRACT 5, `[tools.tacit]` pinned to local v2.0.0b1 cbc18b4). tests/cli/test_tacit_cmd.py 21 passed; full suite running; not committed yet.
 
 ## Next
-- Re-pull pinned vision members + build (running), serve vision on chip 0 through tt by manifest path, health checks, bringup.md, chips -> lead, message lead and cards.
-- Then PR C: catalog engine cohost, serve_details for local manifest + cohost members, cohost progress phases from the captured speech boot log, --device warning names --device-id.
+- Commit PR A once its full suite is green, then PR.md for A.
+- PR B (`tt launch tacit` on #129's branch).
+- H0 for PR C and the H-steps: they need a hardware window, and DECISIONS 20 holds every stop/start while tt-flash 2215352 lives.
 
 ## Blockers
-- INCIDENT 17:25Z: tt-cli's suite (main too) runs the real tt-installer: tests/cli/test_self_update_cmd.py::test_update_refreshes_a_stale_cache_once (`tt update --yes`, --update-firmware=on). My 16:55/17:00/17:12 runs wrote nothing ("ROM does not need to be updated", ROM 19.17.1 > bundle 19.15.0; no models were up then). The 17:25 run's tt-flash (PID 2215352) is blocked in tt_cdev_open (D state) on chips held by the models, before DETECT; nothing written. Not killing it. From now on: `uv run pytest -k "not refreshes_a_stale_cache_once"`. Lead told 17:3xZ.
+- **GR00T (chip 3) has not answered since its 17:15 serve.** Its log stops at 17:16:04 inside `Gr00tTT.from_pretrained`. One thread spins at 100% in user space (no syscalls, RSS flat, no cache writes since 17:16:04). The chip's firmware heartbeat is alive. No stack is possible (no py-spy; ptrace_scope=1). Full findings in bringup.md. Not restarted, per DECISIONS 20.
+- **tt-flash 2215352** (from tt-cli's own test, see DECISIONS 20) is orphaned in D state in tt_cdev_open with **SIGKILL pending** (SigPnd 0x100). It exits the moment its open returns, before running any tt-flash code. All chips read fw 19.17.1.0.
 
 ## For the lead
-- `tacit vision build` (app card) must pin member image revisions (`changh95/<member>@<sha>`), not pull head: head RF-DETR no longer fits the VGGT base (missing orjson). Revisions: vggt 5904b641, hamer 843986ed, gaze-lle d833eaf3, rf-detr 4d1ac7a8.
+- GR00T decision needed (yours or the user's). My recommendation: stop GR00T with `tt model stop changh95/GR00T-N1.7-3B-p150` and serve it again once. The tt-flash process can no longer act (SIGKILL pending), so the risk DECISIONS 20 guards against, a firmware tool grabbing a chip between a stop and a start, does not apply to it any more. A dirty stop resets only chip 3 (tt-model scopes the tt-smi reset container to /dev/tenstorrent/3).
+- `tacit vision build` must pin member revisions (head RF-DETR no longer fits the VGGT base): vggt 5904b641, hamer 843986ed, gaze-lle d833eaf3, rf-detr 4d1ac7a8.
+- Speech logged `s2pro compiled 1 program(s) after trace capture; a parked trace may be corrupted` after its first request. Worth a sanity check of S2 Pro output (qa/app).
 
 ## Needs the user
+- Push the tt-cli branches and open the PRs (C to main, A to beta/1.3, B as a draft on #129) when ready; nothing is pushed.
+- tt-model-manager #214 merged before PR C's tt-model pin bump; speech republished (r4) for #214.
+- A fix for tt-cli's `test_update_refreshes_a_stale_cache_once` (it runs the real tt-installer with firmware update on), as its own upstream PR.

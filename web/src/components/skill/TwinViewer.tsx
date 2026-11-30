@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, type MutableRefObject } from 'react'
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
-import { Html, OrbitControls } from '@react-three/drei'
+import { OrbitControls } from '@react-three/drei'
+import { Html } from '@/three/Html'
 import * as THREE from 'three'
 import type { Twin, TwinFrame, Vec3 } from '@/lib/api'
 import { nearestFrame, POSE_CONNECTIONS } from '@/lib/geometry'

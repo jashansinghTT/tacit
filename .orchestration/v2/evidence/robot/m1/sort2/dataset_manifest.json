@@ -1,0 +1,93 @@
+{
+ "id": "ds_16f5c87b",
+ "skill_id": null,
+ "task_hash": "8fb7b96b8f4f",
+ "source": "scripted",
+ "observation": "privileged",
+ "episodes": 1000,
+ "kept": 869,
+ "generator": {
+  "k": 869,
+  "n": 1000,
+  "rate": 0.869,
+  "ci": [
+   0.8467,
+   0.8885
+  ]
+ },
+ "frames": 605128,
+ "frames_all": 734818,
+ "robot_hours": 5.603,
+ "episode_length": {
+  "min": 484,
+  "median": 662.0,
+  "max": 990
+ },
+ "seed": 0,
+ "seeds": {
+  "first": 1000000,
+  "last": 1000999
+ },
+ "formats": [
+  "npz",
+  "lerobot-v3"
+ ],
+ "lerobot_validated": true,
+ "validation": {
+  "lerobot": {
+   "ok": true,
+   "version": "v3.0",
+   "episodes": 869,
+   "frames": 605128,
+   "errors": []
+  }
+ },
+ "task": {
+  "task_hash": "8fb7b96b8f4f",
+  "tasks": [
+   "bracket -> left bin",
+   "bolt -> right bin"
+  ],
+  "objects": [
+   "bracket (box)",
+   "bolt (cylinder)"
+  ],
+  "bins": [
+   "left bin",
+   "right bin"
+  ],
+  "spawn": {
+   "x": [
+    0.32,
+    0.5
+   ],
+   "y": [
+    -0.24,
+    0.24
+   ]
+  },
+  "observation": "privileged",
+  "splits": {
+   "train": 1000000,
+   "val": {
+    "first_seed": 2000000,
+    "episodes": 50
+   },
+   "test_id": {
+    "first_seed": 3000000,
+    "episodes": 100
+   },
+   "test_ood": {
+    "first_seed": 4000000,
+    "episodes": 100
+   }
+  },
+  "horizon_s": 33.0
+ },
+ "workers": 6,
+ "seconds": 78.0,
+ "git": "eb997caa07cb",
+ "path": "../data/m1/sort2/dataset",
+ "created_at": "2026-11-30T17:43:58+0000",
+ "size_bytes": 228096234
+}

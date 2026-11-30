@@ -289,3 +289,38 @@ Commands come from one renderer, `tacit.commands` (CONTRACT 2c): `render(verb, *
   `command` is null when the step needs something that does not exist yet (a dataset, a policy).
   The robot steps come from the robot part (`tacit.robot.api.pipeline_state`). If it raises, the page
   still answers: every robot step is `failed` with the summary `Robot state unavailable: <error>`.
+
+### The tt contract (`tacit recipes`, `status`, `up`, `down`, `vision build`)
+tt-cli runs these; their JSON is pinned by `tests/contract/` (which writes `recipes.json`, `status_up.json`
+and `status_down.json` for tt-cli's fakes). Progress and failure cards go to stderr; with `--json`,
+stdout holds only the JSON. Exit 0 ok, 1 error.
+
+- `tacit recipes --json` → `[recipe]`, no network and no probes. A recipe: `{name, default, path,
+  description, requires {arch, chips}, bundles, groups: [{name, bundle, source: local|hub, manifest_name,
+  profile, chips, container, ports, status_url?, manifest?}], models: [{name, roles, model, bundle, url,
+  health, chips, cohosted_with}], ui: true, app_port}`. Recipes are TOML in `tacit/_recipes`
+  (`backend/tacit/recipes` in a checkout); `--recipe` takes a name or a path.
+- `tacit status --json` → `{version, home, recipe, ready, docker, app: {running, pid, url, healthy},
+  groups: [{name, title, bundle, state, chips, container, started_by_tacit, members: [{name, key, model,
+  url, ready}], blocked_by?}]}`. Probes time out after 2 s; exit 0 even when nothing runs. A group is
+  recognised by its container name `tt-model-<manifest_name>-<profile>` on the group's chips, never by
+  the manifest path it was served from or the image's `.repo` label. `state`: `ready` (every member
+  answers its health URL and, for a co-host, its status port says ready), `booting` (our container runs,
+  not ready yet), `absent`, `blocked` (another container holds a chip, the same bundle runs on another
+  chip, or a member port answers with no container of ours; `blocked_by` says which). `ready` at the top
+  is every group ready and this home's app healthy.
+- `tacit up [--recipe R] [--port N] [--wait 1800]`: refuses before doing anything if a group is blocked;
+  says "already running" if every group is ready and the app answers; otherwise reuses the groups that
+  run, builds the local vision group if it is absent and not built, serves the absent groups in parallel
+  (`tt-model serve <bundle or manifest> --device-id N --port P [--profile p150] --detach`, with
+  `TACIT_TT_MODEL`), waits for the booting ones, then starts the app detached (8710, or the next free
+  port unless `--port`; another Tacit home on the port counts as taken). If a group does not come up it
+  stops only the groups this run served that are not ready, keeps the rest, and does not start the app.
+- `tacit down [--keep-models]`: stops the app (after checking the pid is Tacit's and answers for this
+  home) and the groups `up` served; groups that were already running are left running. Idempotent.
+- Provenance is `$TACIT_HOME/run/state.json`: `{recipe, recipe_path, groups: {name: {container,
+  started_by_tacit, target, started_at}}, app: {started_by_tacit, pid, port, url}}`. The app writes
+  `run/app.json` (`{pid, host, port, url, home, version, started_at, log}`) while it runs.
+- `tacit vision build [--force]`: pulls the four member images the recipe pins (`tt-model pull
+  <bundle>@<revision>`, only those docker lacks), builds the co-host image and renders
+  `$TACIT_HOME/build/cohost-vision/tt_kernel_manifest.json`; a second run with the same inputs does nothing.

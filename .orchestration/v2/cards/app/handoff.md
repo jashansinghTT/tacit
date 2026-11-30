@@ -1,71 +1,47 @@
-# Handoff: app, slices 1 and 2
+# Handoff: app, slice 4 (setup) and slice 5 (CLI client and app verbs)
 
-Branch `v2/app` at `b3131c7` (8 commits on top of main `3cb7743`). Merge with `git merge --no-ff v2/app`.
+Branch `v2/app` at `3a84d1c`, 5 commits on main `8c61b69`:
+
+```
+3a84d1c Add tacit setup: pinned models and sample videos, fetched and cut
+0574b17 Keep the title given to tacit skill ingest
+db5ffe1 Add the app's verbs: skill, jobs, logs, cancel, audit, lesson, open
+7f629f4 Add the CLI's app client and job follower
+ea968c5 Add trimesh to the root dev group so the root env runs the sim tests
+```
 
 ## What it gives
-
-Slice 1, packaging and paths (CONTRACT 1, DECISIONS 4)
-- Root `pyproject.toml`: distribution `tacit` 2.0.0b1, script `tacit = tacit.cli:app`, packages
-  `backend/tacit` and `sim/tacit_sim`, extra `robot` (mujoco, pyarrow, CPU torch 2.14.1 by URL + sha256).
-- `hatch_build.py` puts `web/dist` → `tacit/_web`, recipes → `tacit/_recipes`, `models/cohost-vision`
-  → `tacit/_vision`, the Panda model → `tacit/_menagerie` into a real wheel (it refuses to build a
-  wheel without `web/dist`); editable installs need no web build.
-- `config.py`: read-only assets from the package with a checkout fallback; writable state under
-  `TACIT_HOME` (checkout: the repo root, so data stays in `data/`; installed: `~/.tacit`;
-  `TACIT_DATA` still wins). No directories are created at import; the app calls `ensure_dirs()`.
-- `GET /api/health` → `{ok, version, home, recipe, pid}`. `tacit --version` (prints the git sha),
-  `tacit serve` (foreground uvicorn, refuses a busy port with the next step, writes and removes
-  `$TACIT_HOME/run/app.json`). `backend/tacit/recipes/default.toml` (the four groups).
-
-Slice 2, jobs, logs, commands, pipeline (CONTRACT 2, 2c)
-- `tacit.commands.render(verb, *args, **opts)` / `render_tt(...)`: the only place a `tt …` string is made.
-- Jobs: log lines `{n,t,level,text}` (stages, throttled progress, `tacit`/`tacit_sim` log records made
-  inside the job, also from its threads) in memory and `data/jobs/<id>.jsonl`; typed WS events
-  (`log`, `step`, `progress`, `error`) between snapshots; `cli`/`argv` on jobs and on stages that run
-  alone; tt-style failure cards in `error`; cancel (`cancelling` → `cancelled`; queued jobs at once;
-  threads stop at `job.check_cancelled()`); lanes (`jobs.run(job, fn, lane="robot")` runs one at a
-  time); `created_at`/`started_at`/`finished_at`; progress persisted on state changes and at most 1/s.
-- Routes: `GET /api/jobs?kind=&skill_id=&status=&limit=`, `GET /api/jobs/{id}/log?after=&limit=`,
-  `POST /api/jobs/{id}/cancel` (409 `not_running`), `GET /api/pipeline`, `GET /api/skills/{id}/pipeline`.
-- `docs/API.md` section "v2" documents all of it.
+- **trimesh** in the root dev group (your 17:44 note): the root project env runs sim's web-asset tests.
+- **backend/tacit/cli/client.py**: the app lookup of DECISIONS 19 (TACIT_URL, then run/app.json, then :8710),
+  `call` (API errors and an absent app become failure cards; exit 7 for unsupported), `follow` (prints a job's
+  log on stderr until it ends; a failed job ends in its own card, exit 1; Ctrl-C stops following, exit 130),
+  `start`, `tt`, `run_verb`.
+- **App verbs** (CONTRACT 4, DECISIONS 18): skill ingest|list|show|process|verify, jobs, logs [--follow], cancel,
+  audit run|show, lesson list|show, open. `skill ingest --title` keeps the title (locked with PATCH; found on the
+  real models, where the writer renamed it).
+- **tacit setup** (slice 4): assets.lock.json pins the MediaPipe models and the two Pexels originals by URL, size
+  and sha256, with credit, licence and how each sample is cut; downloads resume with Range, a wrong file is
+  refused and deleted, clips and thumbnails are cut with ffmpeg, samples.json written, credits shown. The Pixabay
+  clip is optional and skipped with a note (or used if saved by hand). `tacit up` runs setup when it is not done
+  (samples only warn there). The setup step counts samples against the lock ("2 of 3 sample videos (1 optional
+  skipped)", your earlier note). The lock ships in the wheel.
 
 ## Gate evidence
-- `.venv/bin/python -m pytest backend/tests -q` → **90 passed** (55 before + 35 new: test_cli 8,
-  test_packaging 1, test_jobs 25, test_api health 1). `cd sim && ../.venv/bin/python -m pytest tests -q`
-  → **37 passed, 2 skipped**. test_jobs ran 3 times in a row green under load average ~40.
-- Wheel, isolated `uv tool install`, `tacit serve` from the package: `evidence/app/slice1-packaging.md`.
-- Live API (real `tacit serve`, upload, process, cancel, log paging, socket events, pipelines):
-  `evidence/app/slice2-jobs-pipeline.md`.
+- `.venv/bin/python -m pytest backend/tests -q` → **121 passed**; `.venv/bin/python -m pytest tests/contract -q` →
+  **31 passed**; `cd sim && ../.venv/bin/python -m pytest tests -q` → **37 passed, 2 skipped**.
+- Real models: `tacit up` (reuse) + `tacit skill ingest` of a 38 s clip → ready skill in 2 m 43 s, followed live;
+  jobs, logs, show, open; `tacit down` stopped only the app (evidence/app/slice5-verbs.md).
+- Real `tacit setup` in a fresh home: 155 MB fetched, checked and cut in 29 s; second run fetches nothing; clips
+  1280x720, 44.5 s and 38.0 s (evidence/app/slice4-setup.md).
+- Release after slice 3: v2.0.0b1 = 04c9a97 (evidence/app/release.md). Re-run `deploy/release.sh --force` after
+  this merge if the cli card's pin should carry setup and the verbs.
 
-## After merging
-- The root `~/tacit/.venv` needs the new backend deps (typer, rich): `uv pip install -e 'backend[dev]'`
-  again, or switch it to the root package: `uv pip uninstall tacit-backend tacit-sim && uv pip install
-  -e '.[robot]' pytest pytest-asyncio respx`. `deploy/run-backend.sh` is unchanged and still works.
-- To build a wheel: `web/dist` must exist (`cd web && npm run build`), then `uv build --wheel`.
+## For other cards
+- robot: cli/robot.py keeps private copies of app_url/_call/follow (with app.json before TACIT_URL). It can import
+  `app_url, call, follow, start, tt, run_verb` from tacit.cli.client and drop them.
+- qa: `tacit skill ingest <video>` is the Done-means-3 CLI path; `tacit setup` gives the two sample videos.
 
-## For the robot card (no edits to app files needed)
-- `backend/tacit/robot/api.py`: `app.py` already includes `robot_api.router` when the module exists,
-  and `GET /api/skills/{id}/pipeline` calls its `pipeline_state(skill_id)` (CONTRACT 2c shape).
-  Do not add another include line.
-- CLI verbs: `backend/tacit/cli/robot.py` with `def register(app: typer.Typer)`; `cli/__init__.py`
-  imports it when the file exists.
-- Jobs: `jobs.create(kind, skill_id, stages, cli=commands.render("train", ds, steps=…, seeds=…))`,
-  stages may be dicts `{"name", "label", "cli"}`; `jobs.run(job, fn, lane="robot")` for the
-  one-CPU-heavy-job rule; call `job.check_cancelled()` in long thread loops; `job.log(text, level)`;
-  `job.stage_progress(frac, detail, done=, total=, unit="episodes")`; `failures.register(Exc, fn)`.
-- v1 `robot/lab.py`: cancelling a v1 train job leaves `robot.policy.status = "training"` until a
-  restart (CancelledError is not an Exception); worth the same fix as processing got.
-
-## For the ui card
-- Contract additions beyond CONTRACT 2 (all additive): `stages[i].label`; job `created_at`,
-  `started_at`, `finished_at`; step event `state` may be `skip`; progress `unit` is `"fraction"` with
-  `total` 1 when a stage gives no count; serve steps carry `group` and `bundle`; process, verify and
-  audit POSTs also return `command`; list items omit `log_tail`.
-- Transition: the current (old) web UI renders `job.error` as text and treats every socket message as
-  a snapshot, so with this merged its processing view glitches on failures and log events until the
-  new UI lands. The new UI should key on `"type" in msg`.
-
-## Proposed for CONTRACT 4 (lead)
-- Verbs the app renders that the grammar list does not name yet: `tt tacit skill process <skill>`,
-  `tt tacit skill verify <skill>`, `tt tacit audit run <skill> <video> [--worker NAME]`. They will be
-  implemented with the app verbs (slice 5).
+## Not in this slice
+- `tacit run` (skill then robot steps) waits for robot's v2 API on main; it is listed as not yet in the
+  CONTRACT 4 name test, with the robot verbs.
+- Slice 6 (expert/consent on skills, export gate, lesson trainee, /api/box devices, host_load, served_by) is next.

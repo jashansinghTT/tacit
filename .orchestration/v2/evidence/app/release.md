@@ -47,3 +47,20 @@ $ git tag --contains f2e4930   # (nothing: the old release commit is unreference
 ```
 
 **Current release: v2.0.0b1 = `cbc18b41d9f03a879f71390f0f8fc64641d41aca`** (supersedes f2e4930).
+
+## Re-release after slice 3 merged (2026-11-30T17:56:50Z)
+```
+$ deploy/release.sh --ref main --force
+ ✓ base main 8c61b69, version 2.0.0b1, tag v2.0.0b1
+ ✓ web UI built with Node v24.22.3 (9.3M)
+ ✓ release commit 04c9a9713eae420a066c620bca87a4f7414b6dd6
+ ✓ wheel tacit-2.0.0b1-py3-none-any.whl builds from it with the UI inside
+ ✓ tag v2.0.0b1 -> 04c9a97 (local; never pushed)
+04c9a9713eae420a066c620bca87a4f7414b6dd6
+$ uv tool install "tacit @ git+file:///home/jashan/tacit@04c9a9713eae420a066c620bca87a4f7414b6dd6"; tacit --version; tacit recipes --json
+tacit 2.0.0b1 (04c9a97)
+default …/site-packages/tacit/_recipes/default.toml
+(commands: serve recipes status up down vision)
+```
+
+**Current release: v2.0.0b1 = `04c9a9713eae420a066c620bca87a4f7414b6dd6`** (main 8c61b69 + web/dist; contains tacit up/down/status/recipes and vision build). Supersedes cbc18b4.

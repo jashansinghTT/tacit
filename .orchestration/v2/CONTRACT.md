@@ -48,6 +48,10 @@ same thing.
     "logs_command", "cancel_command"}`. `runs_on` is one of `cpu`, `chip:N`, `chips:0-3`,
     `gpu-host`. `status` is `idle|queued|running|done|failed|cancelled|skipped`. The UI runs a
     step by sending `run.params` (edited) to `run.path`, and shows `command` exactly as given.
+  - `POST /api/pipeline/preview` `{skill_id|null, key, params}` → `{command, argv}` (DECISIONS 25): the
+    command a step would run with edited params, rendered by `tacit.commands` like every other command.
+    The UI calls it (debounced) while the user edits a step's params and shows the result; it never
+    assembles a command string itself.
 
 ## 2b. Skills, people, consent and the box (owner: app)
 
@@ -148,6 +152,12 @@ Exactly as `research/ttcli.md` section 4: `tacit recipes --json`, `tacit status 
 (`TACIT_HOME`, `TACIT_TT_MODEL`, `HF_HOME`, `HF_TOKEN`, `TACIT_FRONTEND=tt`, `PYTHONUNBUFFERED`),
 and the recipe and status JSON shapes. Tacit's contract tests write `tests/contract/recipes.json`,
 `status_up.json` and `status_down.json`; tt-cli's fakes copy them.
+
+Optional groups (DECISIONS 22): a recipe group may say `optional = true` (the default recipe marks `gr00t`).
+`tacit up` serves or reuses it like any group but does not wait for it: the app starts once every required
+group is ready. In `tacit status --json` each group carries `"optional": bool`; `ready` is true when every
+required group and the app are ready, and `degraded` is true when an optional group is not. tt-cli's
+`tt launch tacit` treats "already running" the same way and prints the optional group's state.
 
 Paths: `TACIT_HOME` defaults to the repo root in a source checkout (data stays in `data/`) and to
 `~/.tacit` when installed as a package; `TACIT_HOME` or `TACIT_DATA` set explicitly always win.

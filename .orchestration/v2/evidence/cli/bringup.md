@@ -100,3 +100,21 @@ images (16 GB) are still on disk and unused.
   At 17:41 my harness stopped that pytest (time limit). The installer exited; tt-flash is orphaned, still blocked,
   with SIGKILL pending (`SigPnd 0x100`), so it exits as soon as the open returns, before any chip access. All
   four chips report `tt_fw_bundle_ver` 19.17.1.0 (sysfs, 17:42), the same as before.
+
+## GR00T restart (DECISIONS 23), 18:05Z
+
+Log: `serve/gr00t-restart.log`; the second boot is polled every 15 s in `serve/gr00t-second-boot.tsv`.
+
+- Before: vision 4/4, speech 3/3 and llm all answered; tt-flash 2215352 alive (D state, SIGKILL pending).
+- `tt model stop changh95/GR00T-N1.7-3B-p150` (18:05:20Z): exit 0 after 164 s. tt-model reported
+  `killed — mesh reset ran`: the server ignored SIGTERM (it was spinning), docker killed it, and tt-model
+  reset the mesh with tt-smi in a throwaway container that saw only `/dev/tenstorrent/3`.
+- After (18:08:11Z): **tt-flash 2215352 is gone** (its open returned and the pending SIGKILL ended it), and no
+  tt-flash or tt-installer process is left. Vision, speech and llm still answered on chips 0-2. Every chip
+  reads fw 19.17.1.0. Chip 3's heartbeat restarted from zero (474 against ~57,900 on chips 0-2), which
+  confirms the reset touched chip 3 only.
+- Served again exactly as before at 18:08:21Z: `tt serve changh95/GR00T-N1.7-3B-p150 --device-id 3 --port
+  21030 --detach -y` (container up in 1 s).
+- Docker reports the llm container `unhealthy`: the gpt-oss-20b bundle's own Docker healthcheck probes
+  127.0.0.1:8000 while it serves on 21020, so it never passes, though chat works. `tt model ps` probes the real
+  port (21020) and shows it `healthy`.

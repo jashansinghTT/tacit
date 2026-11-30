@@ -1,71 +1,135 @@
-import { test, expect } from './fixtures'
+import { test, expect, REAL } from './fixtures'
 
-// SPEC section 9, test 1: landing and navigation render with no console errors.
+// The shell (design brief 6): sidebar, header, footer, theme, redirects, drawer. No console errors.
 
-test('landing renders the hero, hotspots and every section', async ({ page }) => {
+test('the sidebar reaches every page and marks the current one', async ({ page }) => {
   await page.goto('/')
-  await expect(page.getByTestId('page-landing')).toBeVisible()
-  await expect(page.getByRole('heading', { level: 1 })).toContainText('Teach a robot by')
-  await expect(page.getByTestId('cta-capture')).toBeVisible()
-  await expect(page.getByTestId('cta-exchange')).toBeVisible()
-  await expect(page.getByTestId('hero-canvas')).toBeVisible()
-  for (const id of ['landing-flow', 'landing-box', 'landing-usecases', 'landing-moat', 'landing-exchange', 'landing-cta', 'landing-footer']) {
-    await page.getByTestId(id).scrollIntoViewIfNeeded()
-    await expect(page.getByTestId(id)).toBeVisible()
-  }
-})
-
-test('a hero hotspot opens its detail and Escape returns', async ({ page }) => {
-  await page.goto('/')
-  const hotspot = page.getByTestId('hotspot-do')
-  await expect(hotspot).toBeVisible({ timeout: 20_000 })
-  await hotspot.click()
-  await expect(page.getByTestId('hero-detail')).toContainText('Do')
-  await page.keyboard.press('Escape')
-  await expect(page.getByTestId('hero-detail')).toBeHidden()
-})
-
-test('the top bar reaches every page', async ({ page }) => {
-  await page.goto('/')
-  const pages: [string, string][] = [
-    ['nav-studio', 'page-studio'],
-    ['nav-skills', 'page-skills'],
-    ['nav-box', 'page-box'],
+  await expect(page.getByTestId('page-skills')).toBeVisible()
+  await expect(page.getByTestId('page-title')).toHaveText('Skills')
+  const pages: [string, string, string][] = [
+    ['nav-new', 'page-studio', 'New skill'],
+    ['nav-lessons', 'page-learn', 'Lessons'],
+    ['nav-runs', 'page-runs', 'Runs'],
+    ['nav-box', 'page-box', 'Box'],
+    ['nav-skills', 'page-skills', 'Skills'],
   ]
-  for (const [nav, testId] of pages) {
+  for (const [nav, testId, title] of pages) {
     await page.getByTestId(nav).click()
     await expect(page.getByTestId(testId)).toBeVisible()
+    await expect(page.getByTestId('page-title')).toHaveText(title)
+    await expect(page).toHaveTitle(`${title} · Tacit`)
   }
-  for (const nav of ['nav-learn', 'nav-robot', 'nav-exchange', 'nav-team']) {
-    await page.getByTestId(nav).click()
-    await expect(page.locator('main#main, [data-testid^="page-"]').first()).toBeVisible()
+  await expect(page.getByTestId('nav-skills')).toHaveAttribute('aria-current', 'page')
+  await expect(page.getByTestId('nav-box')).not.toHaveAttribute('aria-current', 'page')
+})
+
+test('the skip link is the first stop and lands on the page', async ({ page }) => {
+  await page.goto('/runs')
+  await page.keyboard.press('Tab')
+  const skip = page.getByRole('link', { name: 'Skip to content' })
+  await expect(skip).toBeFocused()
+  await skip.press('Enter')
+  await expect(page.locator('main#main')).toBeFocused()
+})
+
+test('recent skills sit in the sidebar and open the skill', async ({ page }) => {
+  test.skip(REAL, 'mock data')
+  await page.goto('/runs')
+  const recent = page.getByTestId('recent-sk_sort')
+  await expect(recent).toBeVisible()
+  await recent.click()
+  await expect(page.getByTestId('page-skill')).toBeVisible()
+  await expect(page.getByTestId('recent-sk_sort')).toHaveAttribute('aria-current', 'page')
+})
+
+test('the box menu counts the models and lists each group with its chip', async ({ page }) => {
+  await page.goto('/runs')
+  const menu = page.getByTestId('box-menu')
+  await expect(menu).toContainText(/\d\/\d models/i)
+  await menu.click()
+  await expect(page.getByRole('menuitem', { name: /Vision · chip 0/ })).toBeVisible()
+  await expect(page.getByRole('menuitem', { name: /GR00T · chip 3/ })).toBeVisible()
+  await page.getByRole('menuitem', { name: 'Open Box' }).click()
+  await expect(page.getByTestId('page-box')).toBeVisible()
+})
+
+test('the footer shows the hardware and the box figures', async ({ page }) => {
+  test.skip(REAL, 'mock data')
+  await page.goto('/runs')
+  await expect(page.getByTestId('footer-hardware')).toHaveText('P300C×2')
+  await expect(page.getByTestId('footer-stats')).toContainText('9/9')
+  await expect(page.getByTestId('footer-stats')).toContainText('CPU4.7%')
+  await page.getByTestId('footer-version').click()
+  await expect(page.getByRole('dialog', { name: 'Settings' })).toBeVisible()
+  await expect(page.getByRole('tab', { name: 'About' })).toHaveAttribute('aria-selected', 'true')
+  await expect(page.getByRole('dialog')).toContainText('Chips are numbered from 0')
+  await page.keyboard.press('Escape')
+  await expect(page.getByRole('dialog')).toBeHidden()
+})
+
+test('the theme switcher sets and remembers the theme', async ({ page }) => {
+  await page.goto('/runs')
+  const root = page.locator('html')
+  await page.getByTestId('theme-switcher').getByRole('button', { name: /dark/i }).click()
+  await expect(root).toHaveAttribute('data-vesper-theme', 'dark')
+  expect(await page.evaluate(() => localStorage.getItem('tacit-theme'))).toBe('dark')
+  await page.reload()
+  await expect(root).toHaveAttribute('data-vesper-theme', 'dark')
+  await page.getByTestId('theme-switcher').getByRole('button', { name: /light/i }).click()
+  await expect(root).toHaveAttribute('data-vesper-theme', 'light')
+})
+
+test('the sidebar collapses to a rail and stays collapsed', async ({ page }) => {
+  await page.goto('/runs')
+  const sidebar = page.getByTestId('sidebar')
+  await expect(page.getByTestId('sidebar-recent')).toBeVisible()
+  await page.getByTestId('sidebar-toggle').click()
+  await expect(sidebar).toHaveAttribute('data-collapsed', 'true')
+  // the recent list leaves the DOM rather than turning transparent, so focus never lands on it
+  await expect(page.getByTestId('sidebar-recent')).toHaveCount(0)
+  await expect(page.getByTestId('nav-box')).toHaveAttribute('aria-label', 'Box')
+  await page.reload()
+  await expect(sidebar).toHaveAttribute('data-collapsed', 'true')
+  await page.getByTestId('sidebar-toggle').click()
+  await expect(sidebar).not.toHaveAttribute('data-collapsed', 'true')
+})
+
+test('below 1024px the sidebar is a drawer', async ({ page }) => {
+  await page.setViewportSize({ width: 800, height: 900 })
+  await page.goto('/runs')
+  await expect(page.getByTestId('sidebar')).toBeHidden()
+  await page.getByTestId('drawer-open').click()
+  const drawer = page.getByRole('dialog', { name: 'Tacit' })
+  await expect(drawer).toBeVisible()
+  await drawer.getByTestId('nav-box').click()
+  await expect(page.getByTestId('page-box')).toBeVisible()
+  await expect(drawer).toBeHidden()
+})
+
+test('old links redirect to their new homes', async ({ page }) => {
+  const cases: [string, RegExp][] = [
+    ['/studio?source=sample', /\/new\?source=sample$/],
+    ['/skills', /\/$/],
+    ['/learn', /\/lessons$/],
+    ['/learn/sk_sort', /\/lessons\/sk_sort$/],
+    ['/team', /\/lessons\?tab=progress$/],
+    ['/robot', /\/$/],
+    ['/exchange', /\/$/],
+    ['/exchange/lst_harness', /\/$/],
+    ['/library', /\/$/],
+    ['/earnings', /\/$/],
+    ['/home', /\/$/],
+  ]
+  for (const [from, to] of cases) {
+    await page.goto(from)
+    await expect(page, `${from} redirects`).toHaveURL(to)
   }
-  await page.getByTestId('nav-home').click()
-  await expect(page.getByTestId('page-landing')).toBeVisible()
 })
 
-test('the persona switcher changes who the app acts as', async ({ page }) => {
-  await page.goto('/box')
-  await page.getByTestId('persona-switcher').click()
-  await page.getByTestId('persona-u_atlas').click()
-  await expect(page.getByTestId('persona-switcher')).toContainText('Atlas')
-  expect(await page.evaluate(() => localStorage.getItem('tacit.persona'))).toBe('u_atlas')
-})
-
-test('the guided tour walks Watch, Check, Teach, Do, Earn', async ({ page }) => {
-  await page.goto('/')
-  await page.getByTestId('tour-start').click()
-  await expect(page.getByTestId('tour')).toContainText('Watch')
-  await expect(page).toHaveURL(/\/studio/)
-  await page.getByTestId('tour-next').click()
-  await expect(page).toHaveURL(/\/skills\/.+tab=verify/)
-  await page.getByTestId('tour-next').click()
-  await expect(page).toHaveURL(/\/learn\//)
-  await page.getByTestId('tour-close').click()
-  await expect(page.getByTestId('tour')).toBeHidden()
-})
-
-test('unknown routes show the 404 page', async ({ page }) => {
+test('unknown routes show the not-found page inside the shell', async ({ page }) => {
   await page.goto('/no-such-page')
-  await expect(page.getByTestId('page-notfound')).toContainText('Nothing was captured here')
+  await expect(page.getByTestId('page-notfound')).toContainText('Page not found')
+  await expect(page.getByTestId('page-title')).toHaveText('Page not found')
+  await page.getByRole('link', { name: 'Go to Skills' }).click()
+  await expect(page.getByTestId('page-skills')).toBeVisible()
 })

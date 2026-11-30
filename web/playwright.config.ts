@@ -38,8 +38,9 @@ export default defineConfig({
     permissions: ['camera', 'microphone'],
   },
   projects: [
-    // learn and exchange have their own configs (e2e/*.config.ts) and run against the real stack
-    { name: 'smoke', testIgnore: /(screenshots|learn|exchange)\.spec\.ts/, use: { ...devices['Desktop Chrome'], viewport: { width: 1440, height: 900 } } },
+    // learn and exchange have their own configs (e2e/*.config.ts) and run against the real stack;
+    // flows.spec.ts is the SPEC section 9 suite for the real stack (scripts/e2e/ui.sh), so the mock run skips it
+    { name: 'smoke', testIgnore: real ? /(screenshots|learn|exchange)\.spec\.ts/ : /(screenshots|learn|exchange|flows)\.spec\.ts/, use: { ...devices['Desktop Chrome'], viewport: { width: 1440, height: 900 } } },
     { name: 'screenshots', testMatch: /screenshots\.spec\.ts/, use: { ...devices['Desktop Chrome'], viewport: { width: 1440, height: 900 } } },
   ],
   webServer: real

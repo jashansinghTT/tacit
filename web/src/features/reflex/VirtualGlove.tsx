@@ -103,7 +103,7 @@ function Finger({ index, curls }: { index: number; curls: MutableRefObject<numbe
     })
     led.emissiveIntensity = 0.3 + 1.6 * c
   })
-  const segment = (k: number, ref: React.RefObject<THREE.Group>, child?: ReactNode) => (
+  const segment = (k: number, ref: React.RefObject<THREE.Group | null>, child?: ReactNode) => (
     <group ref={ref}>
       {/* the actuator at the joint: a lit ring around a dark cap */}
       <mesh geometry={geo.ring} material={led} rotation={[Math.PI / 2, 0, 0]} />

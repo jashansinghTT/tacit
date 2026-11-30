@@ -1,0 +1,62 @@
+
+Running 58 tests using 2 workers
+
+[1/58] [smoke] › e2e/box.spec.ts:5:1 › the box page shows four chips and their models
+[2/58] [smoke] › e2e/primitives.spec.ts:12:1 › each step state shows its status, action and body
+[3/58] [smoke] › e2e/robot.spec.ts:40:1 › the lab draws the scene, the explainer and the five modes
+[4/58] [smoke] › e2e/primitives.spec.ts:39:1 › a running step shows its checklist, a real counter and the live tail
+[5/58] [smoke] › e2e/primitives.spec.ts:49:1 › the failure card diagnoses, and the log opens at the first error
+[6/58] [smoke] › e2e/primitives.spec.ts:64:1 › editing a param previews the command; Run queues and locks the params
+[7/58] [smoke] › e2e/primitives.spec.ts:85:1 › the step title toggles the body
+[8/58] [smoke] › e2e/primitives.spec.ts:95:1 › copy uses the Clipboard API where it can
+[9/58] [smoke] › e2e/robot.spec.ts:56:1 › a link to a skill that is not on this box opens a ready one
+[10/58] [smoke] › e2e/primitives.spec.ts:105:1 › copy falls back on plain HTTP, where there is no Clipboard API
+[11/58] [smoke] › e2e/robot.spec.ts:65:1 › replay the human: the arm follows the expert, her hands alongside
+[12/58] [smoke] › e2e/primitives.spec.ts:125:1 › when nothing can copy, the command is selected and a toast says so
+[13/58] [smoke] › e2e/primitives.spec.ts:138:1 › the full log follows new lines, stops when scrolled up, and jumps back
+[14/58] [smoke] › e2e/primitives.spec.ts:165:3 › the gallery has no axe violations (light)
+[15/58] [smoke] › e2e/primitives.spec.ts:165:3 › the gallery has no axe violations (dark)
+[16/58] [smoke] › e2e/skills.spec.ts:3:1 › the skills list filters and opens a skill
+[17/58] [smoke] › e2e/skills.spec.ts:10:1 › every skill tab renders
+[18/58] [smoke] › e2e/skills.spec.ts:33:1 › an expert can answer a pending question by typing
+[19/58] [smoke] › e2e/skills.spec.ts:52:1 › a supervisor audits a worker run against the skill
+[20/58] [smoke] › e2e/smoke.spec.ts:5:1 › the sidebar reaches every page and marks the current one
+[21/58] [smoke] › e2e/smoke.spec.ts:26:1 › the skip link is the first stop and lands on the page
+[22/58] [smoke] › e2e/smoke.spec.ts:35:1 › recent skills sit in the sidebar and open the skill
+[23/58] [smoke] › e2e/smoke.spec.ts:45:1 › the box menu counts the models and lists each group with its chip
+[24/58] [smoke] › e2e/smoke.spec.ts:56:1 › the footer shows the hardware and the box figures
+[25/58] [smoke] › e2e/smoke.spec.ts:70:1 › the theme switcher sets and remembers the theme
+[26/58] [smoke] › e2e/smoke.spec.ts:82:1 › the sidebar collapses to a rail and stays collapsed
+[27/58] [smoke] › e2e/smoke.spec.ts:97:1 › below 1024px the sidebar is a drawer
+[28/58] [smoke] › e2e/smoke.spec.ts:109:1 › old links redirect to their new homes
+[29/58] [smoke] › e2e/smoke.spec.ts:129:1 › unknown routes show the not-found page inside the shell
+[30/58] [smoke] › e2e/studio.spec.ts:6:1 › live capture with the fake camera reaches the coach and processing
+[31/58] [smoke] › e2e/robot.spec.ts:78:1 › train a policy: demos, then epochs with a live loss curve
+[32/58] [smoke] › e2e/studio.spec.ts:39:1 › the source picker offers webcam, sample and upload
+[33/58] [smoke] › e2e/studio.spec.ts:52:1 › processing follows a job the box re-ran after a restart
+[34/58] [smoke] › e2e/robot.spec.ts:91:1 › evaluate: the trial grid fills in and gives a success rate
+[35/58] [smoke] › e2e/robot.spec.ts:107:1 › run the trained policy on a seeded scene
+[36/58] [smoke] › e2e/studio.spec.ts:67:1 › hands-free answers a question before its voice arrives
+[37/58] [smoke] › e2e/studio.spec.ts:79:1 › sample clips carry their footage credit
+[38/58] [smoke] › e2e/studio.spec.ts:95:1 › a sample-based skill credits its footage where the video plays
+[39/58] [screenshots] › e2e/screenshots.spec.ts:35:5 › screenshot skills (light)
+[40/58] [screenshots] › e2e/screenshots.spec.ts:35:5 › screenshot new-skill (light)
+[41/58] [screenshots] › e2e/screenshots.spec.ts:35:5 › screenshot skill (light)
+[42/58] [screenshots] › e2e/screenshots.spec.ts:35:5 › screenshot lessons (light)
+[43/58] [smoke] › e2e/robot.spec.ts:116:1 › run GR00T on chip 3: camera frames, instruction and per-call latency
+[44/58] [screenshots] › e2e/screenshots.spec.ts:35:5 › screenshot lesson (light)
+[45/58] [screenshots] › e2e/screenshots.spec.ts:35:5 › screenshot runs (light)
+[46/58] [screenshots] › e2e/screenshots.spec.ts:35:5 › screenshot box (light)
+[47/58] [screenshots] › e2e/screenshots.spec.ts:35:5 › screenshot notfound (light)
+[48/58] [screenshots] › e2e/screenshots.spec.ts:35:5 › screenshot primitives (light)
+[49/58] [screenshots] › e2e/screenshots.spec.ts:35:5 › screenshot skills (dark)
+[50/58] [screenshots] › e2e/screenshots.spec.ts:35:5 › screenshot new-skill (dark)
+[51/58] [screenshots] › e2e/screenshots.spec.ts:35:5 › screenshot skill (dark)
+[52/58] [screenshots] › e2e/screenshots.spec.ts:35:5 › screenshot lessons (dark)
+[53/58] [screenshots] › e2e/screenshots.spec.ts:35:5 › screenshot lesson (dark)
+[54/58] [screenshots] › e2e/screenshots.spec.ts:35:5 › screenshot runs (dark)
+[55/58] [screenshots] › e2e/screenshots.spec.ts:35:5 › screenshot box (dark)
+[56/58] [screenshots] › e2e/screenshots.spec.ts:35:5 › screenshot notfound (dark)
+[57/58] [screenshots] › e2e/screenshots.spec.ts:35:5 › screenshot primitives (dark)
+[58/58] [screenshots] › e2e/screenshots.spec.ts:47:1 › screenshot a live capture
+  58 passed (3.4m)
