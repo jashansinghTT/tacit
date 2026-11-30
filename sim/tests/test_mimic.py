@@ -113,6 +113,7 @@ def test_a_human_dataset_builds_validates_and_says_where_it_came_from(tmp_path, 
     spec = task.v1_spec(program, "sk_mimic")
     m = build(spec, tmp_path / "ds", episodes=6, workers=2, source=source_kind, human=source)
     assert m["source"] == source_kind and m["lerobot_validated"] and m["kept"] >= 4
+    assert m["dart"] == (source_kind == "mix")                   # DART noise is only ever the scripted half's
     assert set(m["by_source"]) == ({"human"} if source_kind == "human" else {"human", "scripted"})
     assert m["human"]["skill_id"] == "sk_mimic" and len(m["human"]["by_cycle"]) == 3
     assert json.loads((tmp_path / "ds" / "human_source.json").read_text())["cycles"] == source["cycles"]

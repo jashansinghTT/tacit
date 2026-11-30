@@ -163,7 +163,7 @@ def build(spec: dict, out_dir, episodes: int = 1000, seed: int = 0, workers: int
             "by_cycle": [stats.rate(sum(bool(e["success"]) for e in eps if e.get("cycles") and e["cycles"][0] == i),
                                     sum(1 for e in eps if e.get("cycles") and e["cycles"][0] == i))
                          for i in range(len(human["cycles"]))]},
-        "dart": bool(dart),
+        "dart": bool(dart) and source != "human",          # DART is the scripted expert's noise
         "observation": spec["observation"]["mode"],
         "episodes": int(episodes),
         "kept": k,
