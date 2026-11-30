@@ -88,6 +88,7 @@ GRAMMAR = {
     "setup": {"args": [], "flags": {"no_samples": "no_samples"}},
     "skill ingest": {"args": ["video"], "flags": {"title": "title", "expert": "expert", "consent": "consent"}},
     "skill process": {"args": ["skill_id"], "flags": {}},
+    "audit run": {"args": ["skill_id", "video"], "flags": {"worker": "worker"}},
     "task check": {"args": ["skill_id"], "flags": {"episodes": "episodes"}},
     "dataset build": {"args": ["skill_id"], "flags": {"preset": "preset", "episodes": "episodes", "workers": "workers", "seed": "seed",
                                                       "source": "source"}},
