@@ -266,10 +266,41 @@ def test_repeated_insertions_are_one_step_each():
     assert len(steps) == 3
     for k, s in enumerate(steps, 1):
         assert s["action"] == "insert" and s["hand"] == "right"
-        assert s["object"] == "vase" and (s["repeat"], s["repeats"]) == (k, 3)
-        assert "vase" in s["draft"] and "right hand" in s["draft"]
+        assert (s["object"], s["to"]) == (None, "vase") and (s["repeat"], s["repeats"]) == (k, 3)   # DECISIONS 35
+        assert s["draft"].startswith("Push the item held in the right hand into the vase")
     assert all(a["t_end"] < b["t_start"] for a, b in zip(steps, steps[1:]))   # never overlapping
     assert abs(steps[0]["t_start"] - 1.0) <= 0.3 and abs(steps[0]["t_end"] - 2.9) <= 0.3
+
+
+def test_an_insert_never_names_the_container_as_what_went_in():
+    """DECISIONS 35 (the real jars run wrote "Insert Jar into Jar"): `to` is the container; `object` is another track
+    seen in that hand, else None; two instances of one label are told apart."""
+    from types import SimpleNamespace
+
+    from tacit.perception.timeline import Episode, _insert_parts
+    def track(tid, label, box):
+        return SimpleNamespace(id=tid, label=label, rest_box=lambda: box)
+
+    jar, jar2, flower = track(1, "cup", [100, 500, 170, 590]), track(2, "cup", [300, 500, 370, 590]), track(3, "item", [120, 380, 150, 500])
+    jar_again = track(4, "cup", [110, 498, 178, 592])   # the same jar, tracked a second time (IoU 0.8)
+
+    def ep(track, side, secs):
+        return Episode(side, track, 0, 10, 0.0, secs, 10)
+
+    weight = lambda e: e.t1 - e.t0  # noqa: E731
+    names = {1: "cup in front of you", 2: "cup on your left", 3: "item"}
+    # the same track only: nothing else seen in the hand
+    assert _insert_parts(jar, [ep(jar, "right", 2.0)], "right", names, weight) == (None, "cup in front of you")
+    # the held item seen in that hand; one in the other hand does not count
+    assert _insert_parts(jar, [ep(jar, "right", 2.0), ep(flower, "right", 0.7)], "right", names, weight) == ("item", "cup in front of you")
+    assert _insert_parts(jar, [ep(jar, "right", 2.0), ep(flower, "left", 0.7)], "right", names, weight) == (None, "cup in front of you")
+    # another instance of the same label: an insert, named apart (by position, or "other" when the names match)
+    assert _insert_parts(jar, [ep(jar, "right", 2.0), ep(jar2, "right", 0.8)], "right", names, weight) == ("cup on your left", "cup in front of you")
+    same = {1: "cup", 2: "cup"}
+    assert _insert_parts(jar, [ep(jar, "both", 2.0), ep(jar2, "left", 0.8)], "both", same, weight) == ("cup", "other cup")
+    # a second track of the container itself is not what went in
+    names[4] = "cup in front of you"
+    assert _insert_parts(jar, [ep(jar, "right", 2.0), ep(jar_again, "right", 0.8)], "right", names, weight) == (None, "cup in front of you")
 
 
 def test_live_segmenter_closes_the_same_steps():
@@ -419,6 +450,47 @@ async def test_shared_whys_are_rewritten_once_and_kept_only_if_distinct(monkeypa
                                                 "The scent shows whether the fragrance load is right.", "So it does not tip."]
     assert len(calls) == 1 and "Smell jar" in calls[0] and "Set jar down" not in calls[0]
     assert await writer.distinct_whys(out) is out and len(calls) == 1   # nothing shared: no call
+
+
+async def test_a_check_goal_without_checks_gets_them_in_one_more_call(monkeypatch):
+    """The real jars run: "Check candle jars" came back with steps but no checks."""
+    from tacit.models import llm
+    from tacit.models.base import ModelUnavailable
+    from tacit.pipeline import writer
+    st = {"title": "Check candle jars", "steps": [{"index": 1, "title": "Pick up jar", "instruction": "Lift the jar and hold it up."}]}
+    calls = []
+
+    async def fake(msgs, max_tokens=0):
+        calls.append(msgs[-1]["content"])
+        return {"checks": ["The wax is level and has no cracks.", " ", "The label is straight and readable."]}, {}
+
+    monkeypatch.setattr(llm, "chat_json", fake)
+    out = await writer.ensure_checks(st, "Check candle jars")
+    assert out["checks"] == ["The wax is level and has no cracks.", "The label is straight and readable."]
+    assert len(calls) == 1 and "Task goal (the expert's own words): Check candle jars" in calls[0] and "Lift the jar" in calls[0]
+    assert await writer.ensure_checks(out, "Check candle jars") is out                     # it has checks: no call
+    assert await writer.ensure_checks(st, "Place flowers in a vase") is st                 # not a check: no call
+    assert await writer.ensure_checks(st, None) is st and len(calls) == 1
+    assert (await writer.ensure_checks(st, "QA inspection of welds"))["checks"] and len(calls) == 2
+
+    async def down(msgs, max_tokens=0):
+        from tacit.config import endpoints
+        raise ModelUnavailable(endpoints()["llm"], "connection refused")
+
+    monkeypatch.setattr(llm, "chat_json", down)
+    assert await writer.ensure_checks(st, "Inspect the welds") is st                       # the model down: unchanged
+
+
+async def test_the_checks_backstop_keeps_as_many_checks_as_it_asks_for(monkeypatch):
+    from tacit.models import llm
+    from tacit.pipeline import writer
+
+    async def eight(msgs, max_tokens=0):
+        assert "At most 6 checks" in msgs[-1]["content"]
+        return {"checks": [f"Check {k}. Passes if fine." for k in range(8)]}, {}
+
+    monkeypatch.setattr(llm, "chat_json", eight)
+    assert len((await writer.ensure_checks({"title": "Inspect welds", "steps": []}, "Inspect welds"))["checks"]) == 6
 
 
 def test_normalize_program_pairs_picks_with_places():

@@ -97,3 +97,12 @@ commands: serve setup recipes status up down open vision run skill audit lesson 
 ```
 
 **Current release: v2.0.0b1 = `bde41724264e4cb08714a13b7c14a7419c35d730`** (main 37c3ff6 + web/dist: tacit run, the robot verbs, degraded mode). Supersedes fc51e7e.
+
+## Re-release on c9f4985 (2026-11-30 ~20:25Z)
+`deploy/release.sh --ref c9f4985 --force` (Node v24.22.3): base c9f4985 (main: content fixes, the run job, the ingest
+preview, the QA-title fix, the /api/box null fix, cli's three findings), web UI 9.4M, release commit
+`96e61246f88c8ebe9dd3d4c5bb2d2843f3c96504`, wheel builds with the UI inside, local tag v2.0.0b1 -> 96e6124 (moved; never
+pushed). Check, the path tt uses (scratch UV_TOOL_DIR): `uv tool install --python 3.12 "tacit @ git+file:///home/jashan/tacit@96e6124…"`
+3 s (warm cache); `tacit --version` → `tacit 2.0.0b1 (96e6124)`; `tacit serve` on :18712 → /api/health ok, `/` 200 text/html;
+`POST /api/skills/sk_nope0000/run` → 404 not_found (the route is there); preview key ingest with source live → command null
++ note; `tacit run --help` has --from and --detach. Check app stopped, scratch dir deleted.

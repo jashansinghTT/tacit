@@ -29,12 +29,12 @@ export { expect }
 
 /** Opens the first ready skill from the Skills page and returns its id. */
 export async function openReadySkill(page: Page): Promise<string> {
-  await page.goto('/skills')
-  await page.getByTestId('seg-ready').click()
-  const card = page.locator('[data-testid^="skill-card-"]').first()
-  await expect(card).toBeVisible()
-  const id = ((await card.getAttribute('data-testid')) ?? '').replace('skill-card-', '')
-  await card.click()
+  await page.goto('/')
+  await page.getByTestId('skills-filter-ready').click()
+  const link = page.locator('[data-testid^="skill-link-"]').first()
+  await expect(link).toBeVisible()
+  const id = ((await link.getAttribute('data-testid')) ?? '').replace('skill-link-', '')
+  await link.click()
   await expect(page.getByTestId('page-skill')).toBeVisible()
   return id
 }
@@ -50,7 +50,7 @@ export async function writableSkillId(page: Page): Promise<string | null> {
   return rows.find((r) => r.title.startsWith('QA ') && r.steps_count > 0)?.id ?? null
 }
 
-/** The Studio URL for a capture; on the real stack the skill is named "QA ..." from the start. */
+/** New skill with the webcam (the live capture); on the real stack the skill is named "QA ..." from the start. */
 export function studioUrl(what: string) {
-  return REAL ? `/studio?title=${encodeURIComponent(`QA e2e ${what}`)}` : '/studio'
+  return REAL ? `/new?source=webcam&title=${encodeURIComponent(`QA e2e ${what}`)}` : '/new?source=webcam'
 }

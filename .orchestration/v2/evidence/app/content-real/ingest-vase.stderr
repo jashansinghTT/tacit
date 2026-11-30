@@ -1,0 +1,37 @@
+Uploading vase.mp4 (4.5 MB) to http://127.0.0.1:18711
+Processing sk_a640b0b0
+▸ Decode the video: transcode for the browser, sample at 10 fps
+✓ Decode the video 3.0s: 1280x720, 44.5 s
+▸ Hands, gaze and parts (MediaPipe@cpu, HaMeR@0, Gaze-LLE@0, RF-DETR@0)
+  10 / 445 frames
+  40 / 445 frames
+  70 / 445 frames
+  110 / 445 frames
+  140 / 445 frames
+  180 / 445 frames
+  210 / 445 frames
+  240 / 445 frames
+  270 / 445 frames
+  300 / 445 frames
+  340 / 445 frames
+  390 / 445 frames
+✓ Hands, gaze and parts 28.5s: 445 frames
+▸ Find the steps: carried objects, hand activity and gaze
+✓ Find the steps 0.0s: 5 steps; objects: vase
+▸ Write steps, why and SOP (gpt-oss-20b@2)
+  steps, why notes and robot program written
+✓ Write steps, why and SOP 11.9s: "Place flowers in a vase"
+▸ 3D check (VGGT-1B@0)
+✓ 3D check 3.6s: score 0.90: verified
+▸ 3D twin: body, hands, gaze and parts in the rebuilt scene
+✓ 3D twin 0.1s: 445 frames, 60000 points
+▸ Narration (S2 Pro@1)
+  1 / 2 lines
+  2 / 2 lines
+✓ Narration 48.8s: 2 of 2 lines now, the rest in the background
+▸ Ready
+✓ Ready 0.0s: 1 steps, verification verified
+Done
+Skill sk_a640b0b0 is ready: http://127.0.0.1:18711/skills/sk_a640b0b0
+   “Place flowers in a vase” · 1 steps · 3D check verified · 0.90
+Next: tacit task init sk_a640b0b0

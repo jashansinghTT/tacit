@@ -1,0 +1,40 @@
+== 2026-11-30T20:35:19Z pull
+✓ weights nvidia/GR00T-N1.7-3B@2fc962b9  
+/home/jashan/.cache/huggingface/hub/models--nvidia--GR00T-N1.7-3B/snapshots/2fc9
+62b973bccdd5d8ce4f67cc63b264d6886495
+  ✓ pulled changh95/GR00T-N1.7-3B-p150
+  → next:  tt-model serve changh95/GR00T-N1.7-3B-p150
+changh95/GR00T-N1.7-3B-p150@36a48f0767d8c0ccdbda5dfc120d85f00db12f93 installed —
+serve it with `tt serve 
+changh95/GR00T-N1.7-3B-p150@36a48f0767d8c0ccdbda5dfc120d85f00db12f93`.
+pull rc=0
+== 2026-11-30T20:36:19Z serve
+  ○ Start skipped — tt-model was asked not to wait for the boot
+Serving changh95/GR00T-N1.7-3B-p150@36a48f0767d8c0ccdbda5dfc120d85f00db12f93 via
+tt-model …
+weights nvidia/GR00T-N1.7-3B@2fc962b9…
+✓ weights nvidia/GR00T-N1.7-3B@2fc962b9  
+/home/jashan/.cache/huggingface/hub/models--nvidia--GR00T-N1.7-3B/snapshots/2fc9
+62b973bccdd5d8ce4f67cc63b264d6886495
+  ✓ host ready  docker 29.8.0 · tt devices · hugepages
+  ✓ image tt-model/gr00t-n1.7-3b-p150:bb2d79337305
+  ✓ container started  5.6s
+  → endpoint (once ready):  http://127.0.0.1:21030
+  → follow the boot:        tt-model logs changh95/GR00T-N1.7-3B-p150 -f
+serve rc=0
+container=tt-model-gr00t-n1.7-3b-p150-default
+== 2026-11-30T20:56:47Z result: NOT HEALTHY after 1205 s (20-minute bound); log stopped at 20:37:00 'convert Qwen3VlVisionModel: done in 15s' (48 lines)
+$ tt model stop changh95/GR00T-N1.7-3B-p150   (20:56:47Z)
+  ran to reset it. A force-killed teardown can still leave the device unusable
+  until the HOST is rebooted (see issue #107) — if the next boot hangs early
+  (dmesg: 'could only pin N of M pages'), reboot rather than retrying
+  ✓ stopped 1 container(s)
+stop rc=0
+$ tt model pull changh95/GR00T-N1.7-3B-p150 --bundle   (20:59:30Z, back to the recipe's revision)
+  ✓ pulled changh95/GR00T-N1.7-3B-p150
+  → next:  tt-model serve changh95/GR00T-N1.7-3B-p150
+changh95/GR00T-N1.7-3B-p150 installed — serve it with `tt serve 
+changh95/GR00T-N1.7-3B-p150`.
+pull rc=0
+$ docker rmi tt-model/gr00t-n1.7-3b-p150:bb2d79337305   (21:00:00Z; the lead's own pull for this try, no container uses it)
+$ docker rmi tt-model/gr00t-n1.7-3b-p150:4cfc5e1ffe29   (21:13:35Z; cli's pull for the v1-era try, tagged 20:07:40Z, no container uses it; DECISIONS 37 ends the tries)

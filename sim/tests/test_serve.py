@@ -124,3 +124,30 @@ def test_a_dead_server_fails_the_episode_not_the_run(sort2):
                     max_seconds=5)
     assert not r["success"] and r["reason"] == "policy server unavailable"
     assert r["remote"]["fallbacks"] >= 30
+
+
+def test_without_onnx_the_server_serves_torch_and_says_so(monkeypatch, tmp_path, tiny_policy):
+    import shutil
+    import sys
+
+    from tacit_sim.control import Unsupported
+    from tacit_sim.exports import export
+
+    pol = tmp_path / "best.pt"
+    shutil.copyfile(tiny_policy["train"]["policy_path"], pol)
+    monkeypatch.setitem(sys.modules, "onnx", None)               # as in an install without the serve extra
+    srv = make_server(pol, port=0)
+    th = threading.Thread(target=srv.serve_forever, kwargs={"poll_interval": 0.05}, daemon=True)
+    th.start()
+    try:
+        c = PolicyClient(f"http://127.0.0.1:{srv.server_address[1]}")
+        assert c.health()["backend"] == "torch"
+        info = c.info()
+        assert "serving with torch" in info["note"]
+        assert c.parity_check()["ok"]                            # still checked, against torch itself
+        c.close()
+    finally:
+        srv.shutdown()
+        srv.server_close()
+    with pytest.raises(Unsupported, match="onnx package"):
+        export(tmp_path, "onnx", tmp_path / "out")

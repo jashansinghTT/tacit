@@ -2,19 +2,13 @@
 // (CONTRACT 2 and 3), served by the in-app fake backend (server.ts).
 import type { BoxStatus, PipelineStep, Skill } from '../api/types'
 import { cancelCommand, logsCommand, render, renderTt, type Rendered } from './commands'
-import { cancel2, latest2, list2, log2, snapshot2 } from './jobs2'
+import { cancel2, latest2, list2, log2, snapshot2, startJob2 } from './jobs2'
+import { MockHttpError } from './errors'
+import { samples } from './data'
 import * as robot from './robot2'
 import { groupName } from '../box'
 
-export class MockHttpError extends Error {
-  status: number
-  code: string
-  constructor(status: number, code: string, message: string) {
-    super(message)
-    this.status = status
-    this.code = code
-  }
-}
+export { MockHttpError } from './errors'
 
 const notFound = (what: string) => new MockHttpError(404, 'not_found', `${what} not found`)
 
@@ -55,6 +49,14 @@ export function mockDownGroup(): string | null {
     return localStorage.getItem('tacit.mock.down')
   } catch {
     return null
+  }
+}
+
+function flag(key: string) {
+  try {
+    return localStorage.getItem(key) === '1'
+  } catch {
+    return false
   }
 }
 
@@ -122,13 +124,71 @@ function skillStep(s: Skill): PipelineStep {
 
 export function skillSteps(s: Skill): PipelineStep[] {
   const st = robot.pipelineState(s.id)
+  const ready = s.status === 'ready'
   const steps = (['task', 'dataset', 'train', 'eval', 'export', 'deploy'] as const).map((k) => {
     const x = st[k]
     const [title, description] = ROBOT_TEXT[k]
     const cli = x.cli ? render(x.cli.verb, x.cli.args, (x.cli.opts ?? {}) as Record<string, string | number | boolean | null | (string | number)[]>) : null
+    // DECISIONS 34: robot steps wait for the processed skill
+    if (!ready) return step(k, title, description, cli, { runs_on: x.runs_on, status: 'waiting', summary: 'Needs 01: process the video', run: null })
     return step(k, title, description, cli, { runs_on: x.runs_on, status: x.status as PipelineStep['status'], job_id: x.job_id, summary: x.summary, run: x.run })
   })
-  return [skillStep(s), ...steps]
+  const first = skillStep(s)
+  // DECISIONS 29: one run job for what is left, from the first step that is not done (null: start at the
+  // beginning). The app offers it before processing too, starting with the skill; this mock only once the
+  // skill is processed.
+  if (ready) {
+    const from = RUN_ORDER.find((k) => st[k].status !== 'done') ?? null
+    first.run_all = { ...render('run', [s.id], { preset: 'realistic', from }), run: { method: 'POST', path: `/api/skills/${s.id}/run`, params: { preset: 'realistic', from } } }
+  }
+  return [first, ...steps]
+}
+
+/** The run job's steps after the skill (export and deploy are not part of it). */
+const RUN_ORDER = ['task', 'dataset', 'train', 'eval'] as const
+const KIND_OF: Record<string, string> = { task: 'task_check', dataset: 'dataset', train: 'train_v2', eval: 'eval' }
+
+/** `POST /api/skills/{id}/run` (DECISIONS 29): the remaining steps as child jobs, chained, under one run job. */
+export function runRemaining(s: Skill, body: { preset?: string; from?: string | null }) {
+  if (s.status !== 'ready') throw new MockHttpError(409, 'skill_not_ready', 'Process the video first (step 01).')
+  const preset = body.preset ?? 'realistic'
+  const from = body.from ?? null
+  if (from !== null && from !== 'skill' && !(RUN_ORDER as readonly string[]).includes(from)) throw new MockHttpError(400, 'bad_request', `from must be one of skill, task, dataset, train, eval or null, got '${from}'`)
+  const busy = list2({ kind: 'run', skill_id: s.id }).find((j) => j.status === 'queued' || j.status === 'running' || j.status === 'cancelling')
+  if (busy) throw new MockHttpError(409, 'busy', `a run is already going for ${s.id}: ${busy.id}`, { job_id: busy.id })
+  // as the app: every step from `from` (the task, for a processed skill) runs again; the earlier ones are skipped
+  const startAt = from === null || from === 'skill' ? 'task' : from
+  const todo = RUN_ORDER.slice(RUN_ORDER.indexOf(startAt as (typeof RUN_ORDER)[number]))
+  let dsId: string | null = robot.robotOf(s.id).datasets.find((d) => d.status === 'done')?.id ?? null
+  let runId: string | null = robot.robotOf(s.id).runs.find((r) => r.status === 'done')?.id ?? null
+  if (startAt === 'train' && !dsId) throw new MockHttpError(409, 'not_ready', 'cannot start at train: Build a dataset first', { from, next_step: render('run', [s.id], { from: 'dataset' }).command })
+  if (startAt === 'eval' && !runId) throw new MockHttpError(409, 'not_ready', 'cannot start at eval: Train a policy first', { from, next_step: render('run', [s.id], { from: 'train' }).command })
+  const st = robot.pipelineState(s.id)
+  const stages: { name: string; label: string; secs: number; detail?: string; skip?: string }[] = [{ name: 'skill', label: 'Turn the video into a skill', secs: 0, skip: 'the skill is processed' }]
+  for (const k of RUN_ORDER.slice(0, RUN_ORDER.indexOf(startAt as (typeof RUN_ORDER)[number]))) stages.push({ name: k, label: ROBOT_TEXT[k][0], secs: 0, skip: 'done before this run' })
+  let t = 0.5
+  for (const k of todo) {
+    const params = { ...(st[k].run?.params ?? {}), ...(k === 'dataset' ? { preset } : {}), __queued: t }
+    let detail = ''
+    if (k === 'task') detail = robot.startTaskCheck(s.id, params).job_id
+    if (k === 'dataset') {
+      const r = robot.startDataset(s.id, params)
+      dsId = r.dataset_id
+      detail = r.job_id
+    }
+    if (k === 'train' && dsId) {
+      const r = robot.startTrain(dsId, params)!
+      runId = r.run_id
+      detail = r.job_id
+    }
+    if (k === 'eval' && runId) detail = robot.startEval({ ...params, skill_id: s.id, target: runId }).job_id
+    const secs = robot.stepSecs(KIND_OF[k], params) + 0.5
+    stages.push({ name: k, label: ROBOT_TEXT[k][0], secs, detail: `job ${detail}` })
+    t += secs
+  }
+  const cli = render('run', [s.id], { preset, from })
+  const job_id = startJob2({ kind: 'run', skillId: s.id, plan: stages, cli, queuedSecs: 0.2 })
+  return { job_id, command: cli.command }
 }
 
 /** The params a step's CLI takes as options; the rest only go to the API. Mirrors CONTRACT 4. */
@@ -163,10 +223,17 @@ export function preview(s: Skill, key: string, params: Record<string, unknown>):
 }
 
 // -------------------------------------------------------------------------------------- routes
+/** DECISIONS 34: the robot routes refuse a skill whose video has not been processed. */
+function processed(s: Skill): Skill {
+  if (s.status !== 'ready') throw new MockHttpError(409, 'skill_not_ready', 'Process the video first (step 01).')
+  return s
+}
+
 export function v2Routes(skillOr404: (id: string) => Skill, box: () => BoxStatus): V2Route[] {
   const body = (b: unknown) => (b ?? {}) as Record<string, unknown>
   return [
-    ['GET', /^\/api\/jobs$/, ({ url }) => list2(Object.fromEntries(url.searchParams) as Record<string, string> & { limit?: number })],
+    // `localStorage['tacit.mock.nojobs'] = '1'`: a box that has run nothing yet (the Runs empty state)
+    ['GET', /^\/api\/jobs$/, ({ url }) => (flag('tacit.mock.nojobs') ? [] : list2(Object.fromEntries(url.searchParams) as Record<string, string> & { limit?: number }))],
     ['GET', /^\/api\/jobs\/([\w-]+)\/log$/, ({ m, url }) => {
       const out = log2(m[1], Number(url.searchParams.get('after') ?? 0), Number(url.searchParams.get('limit') ?? 1000))
       if (!out) throw notFound(`job ${m[1]}`)
@@ -186,10 +253,22 @@ export function v2Routes(skillOr404: (id: string) => Skill, box: () => BoxStatus
     ['GET', /^\/api\/pipeline$/, () => boxSteps(box())],
     ['POST', /^\/api\/pipeline\/preview$/, ({ body: b }) => {
       const { skill_id, key, params } = body(b) as { skill_id: string | null; key: string; params: Record<string, unknown> }
+      // proposed to the lead: the command New skill is the same as (`tt tacit skill ingest …`)
+      if (key === 'ingest') {
+        const p = params ?? {}
+        if (p.source === 'live') return { command: null, argv: null, unrendered: [], missing: [], note: 'live capture runs in the browser; the CLI ingests a recorded file' }
+        // as the backend: an unknown sample is a 404 ("no sample None" when none is given)
+        if (p.source === 'sample' && !samples.some((x) => x.id === p.sample_id)) throw new MockHttpError(404, 'not_found', `no sample ${String(p.sample_id ?? 'None')}`)
+        const video = p.source === 'sample' ? `~/.tacit/data/samples/${String(p.sample_id).replace(/^smp_/, '')}.mp4` : p.video ? String(p.video) : null
+        if (!video) return { command: null, argv: null, unrendered: [], missing: ['video'] }
+        return { ...render('skill ingest', [video], { title: (p.title as string) || null, expert: (p.expert as string) || null, consent: Boolean(p.consent) }), unrendered: [], missing: [] }
+      }
       if (!skill_id) throw new MockHttpError(400, 'bad_request', 'box steps take no params')
+      if (key === 'run') return { ...render('run', [skill_id], { preset: (params?.preset as string) ?? 'realistic' }), unrendered: [], missing: [] }
       return preview(skillOr404(skill_id), key, params ?? {})
     }],
     ['GET', /^\/api\/skills\/([\w-]+)\/pipeline$/, ({ m }) => skillSteps(skillOr404(m[1]))],
+    ['POST', /^\/api\/skills\/([\w-]+)\/run$/, ({ m, body: b }) => runRemaining(skillOr404(m[1]), body(b) as { preset?: string; from?: string | null })],
 
     ['GET', /^\/api\/v2\/robot\/datasets\/([\w-]+)$/, ({ m }) => robot.findDataset(m[1])?.d ?? (() => { throw notFound(`dataset ${m[1]}`) })()],
     ['POST', /^\/api\/v2\/robot\/datasets\/([\w-]+)\/train$/, ({ m, body: b }) => robot.startTrain(m[1], body(b)) ?? (() => { throw notFound(`dataset ${m[1]}`) })()],
@@ -214,8 +293,8 @@ export function v2Routes(skillOr404: (id: string) => Skill, box: () => BoxStatus
       robot.stopDeploy()
       return { ok: true }
     }],
-    ['POST', /^\/api\/v2\/robot\/([\w-]+)\/task\/check$/, ({ m, body: b }) => robot.startTaskCheck(skillOr404(m[1]).id, body(b))],
-    ['POST', /^\/api\/v2\/robot\/([\w-]+)\/datasets$/, ({ m, body: b }) => robot.startDataset(skillOr404(m[1]).id, body(b))],
+    ['POST', /^\/api\/v2\/robot\/([\w-]+)\/task\/check$/, ({ m, body: b }) => robot.startTaskCheck(processed(skillOr404(m[1])).id, body(b))],
+    ['POST', /^\/api\/v2\/robot\/([\w-]+)\/datasets$/, ({ m, body: b }) => robot.startDataset(processed(skillOr404(m[1])).id, body(b))],
     ['GET', /^\/api\/v2\/robot\/([\w-]+)$/, ({ m }) => robot.overview(skillOr404(m[1]).id)],
   ]
 }

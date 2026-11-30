@@ -9,6 +9,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from tacit import config
+from tacit.people import consent
 from tacit.storage import new_id, save_skill
 
 pytest.importorskip("tacit_sim")
@@ -22,6 +23,7 @@ TINY_TRAIN = {"steps": 20, "seeds": 1, "batch": 64, "val_every": 10, "sim_val_ev
 def _skill() -> str:
     sid = new_id("sk")
     save_skill({"id": sid, "title": "Sort two parts", "status": "ready", "steps": [], "robot": {"program": PROGRAM},
+                "consent": consent(True, by="the expert"),
                 "created_at": "2026-11-30T00:00:00Z"}, create=True)
     return sid
 
@@ -46,11 +48,16 @@ def _wait(api, job_id, timeout=300):
 @pytest.fixture(scope="module")
 def pipeline(api):
     """task check -> dataset -> train -> eval -> export on one skill, once for the module."""
+    from tacit_sim import task as T
+
     sid = _skill()
     out = {"skill_id": sid}
+    # DECISIONS 36: four episodes must not depend on luck: privileged observations, nominal scene.
+    assert api.put(f"/api/v2/robot/{sid}/task", json=T.v1_spec(PROGRAM, sid)).status_code == 200
     r = api.post(f"/api/v2/robot/{sid}/task/check", json={"episodes": 2}).json()
     out["check"] = _wait(api, r["job_id"])
-    r = api.post(f"/api/v2/robot/{sid}/datasets", json={"episodes": 4, "workers": 2}).json()
+    # 8 demonstrations: DART keeps about 5, so training's 2 never hang on one episode (DECISIONS 36).
+    r = api.post(f"/api/v2/robot/{sid}/datasets", json={"episodes": 8, "workers": 2}).json()
     out["dataset_id"] = r["dataset_id"]
     out["dataset_job"] = _wait(api, r["job_id"])
     r = api.post(f"/api/v2/robot/datasets/{out['dataset_id']}/train", json=TINY_TRAIN).json()
@@ -83,7 +90,7 @@ def test_task_get_put_and_validation(api):
 def test_task_check_job(pipeline):
     j = pipeline["check"]
     assert j["status"] == "done" and j["kind"] == "task_check"
-    assert set(j["result"]["splits"]) == {"train", "val", "test_id"} and j["result"]["ok"]
+    assert set(j["result"]["splits"]) == {"train", "val", "test_id"} and j["result"]["ok"]   # v1 spec: no test_ood
     assert all(r["n"] == 2 and len(r["ci"]) == 2 for r in j["result"]["splits"].values())
 
 
@@ -94,8 +101,8 @@ def test_dataset_job_and_manifest(api, pipeline):
     for k in ("id", "skill_id", "task_hash", "episodes", "kept", "generator", "frames", "robot_hours", "size_bytes",
               "formats", "lerobot_validated", "path", "created_at"):
         assert k in m, k
-    assert m["status"] == "done" and m["episodes"] == 4 and m["lerobot_validated"]
-    assert m["generator"]["n"] == 4 and m["skill_id"] == pipeline["skill_id"]
+    assert m["status"] == "done" and m["episodes"] == 8 and m["lerobot_validated"]
+    assert m["generator"]["n"] == 8 and m["skill_id"] == pipeline["skill_id"]
     d = config.SKILLS / pipeline["skill_id"] / "robot" / "datasets" / pipeline["dataset_id"]
     assert (d / "manifest.json").exists() and (d / "lerobot" / "meta" / "info.json").exists()
 
@@ -173,11 +180,12 @@ def test_pipeline_state_of_a_fresh_skill():
 
 def test_jobs_carry_their_command_and_log(pipeline):
     sid, ds = pipeline["skill_id"], pipeline["dataset_id"]
-    assert pipeline["dataset_job"]["cli"] == f"tt tacit dataset build {sid} --episodes 4"
+    assert pipeline["dataset_job"]["cli"] == f"tt tacit dataset build {sid} --episodes 8 --workers 2"
     assert pipeline["dataset_job"]["argv"][:4] == ["tt", "tacit", "dataset", "build"]
-    assert pipeline["train_job"]["cli"] == f"tt tacit train {ds} --steps 20 --seeds 1"
+    assert pipeline["train_job"]["cli"] == (f"tt tacit train {ds} --steps 20 --seeds 1 --batch 64 --val-every 10 "
+                                            "--sim-val-every 10 --sim-val-episodes 1")
     assert pipeline["eval_job"]["cli"] == (f"tt tacit eval {pipeline['run_id']} --skill {sid} --split test-id "
-                                           "--episodes 2 --baseline scripted")
+                                           "--episodes 2 --baseline scripted --workers 2")
     assert pipeline["export_job"]["cli"] == f"tt tacit export {ds} --format lerobot-v21"
     assert pipeline["check"]["cli"] == f"tt tacit task check {sid} --episodes 2"
     texts = [line["text"] for line in pipeline["train_job"]["log_tail"]]
@@ -203,10 +211,12 @@ def test_cancel_stops_a_dataset_build(api):
     ("post", "/api/v2/robot/datasets/{ds}/train", {"device": "tt:0"}, 501),
     ("post", "/api/v2/robot/datasets/{ds}/train", {"policy": "gr00t"}, 501),
     ("post", "/api/v2/robot/datasets/{ds}/train", {"steps": "many"}, 400),
-    ("post", "/api/v2/robot/exports", {"source": "{ds}", "format": "mcap"}, 501),
+    ("post", "/api/v2/robot/exports", {"source": "{ds}", "format": "gr00t"}, 501),
+    ("post", "/api/v2/robot/exports", {"source": "{ds}", "format": "onnx"}, 400),          # onnx exports a run
+    ("post", "/api/v2/robot/exports", {"source": "{sk}", "format": "lerobot"}, 501),       # human demo: M3
     ("post", "/api/v2/robot/exports", {"source": "{ds}", "format": "tarball"}, 400),
     ("post", "/api/v2/robot/evals", {"skill_id": "{sk}", "target": "gr00t"}, 501),
-    ("post", "/api/v2/robot/evals", {"skill_id": "{sk}", "target": "scripted", "splits": ["test-ood"]}, 400),
+    ("post", "/api/v2/robot/evals", {"skill_id": "{sk}", "target": "scripted", "splits": ["holdout"]}, 400),
     ("post", "/api/v2/robot/evals", {"skill_id": "{sk}", "target": "tr_nothere"}, 400),
     ("post", "/api/v2/robot/{sk}/datasets", {"cameras": ["exterior"]}, 501),
     ("post", "/api/v2/robot/{sk}/datasets", {"source": "human"}, 501),
@@ -272,3 +282,99 @@ def test_deploy_serves_checks_and_stops(api, pipeline):
     assert api.post("/api/v2/robot/deploy/soak", json={"minutes": 1}).status_code == 409   # nothing deployed
     bad = api.post("/api/v2/robot/deploy", json={"run_id": pipeline["run_id"], "target": "tt:0"})
     assert bad.status_code == 501 and bad.json()["error"]["detail"]["next_step"]
+
+
+def test_unedited_run_params_preview_the_steps_own_command(api, pipeline):
+    """POST /api/pipeline/preview with a step's own run.params gives that step's command (DECISIONS 25)."""
+    sid = pipeline["skill_id"]
+    steps = {s["key"]: s for s in api.get(f"/api/skills/{sid}/pipeline").json()}
+    for key in ("task", "dataset", "train", "eval", "export", "deploy"):
+        st = steps[key]
+        assert st["run"], key
+        pv = api.post("/api/pipeline/preview", json={"skill_id": sid, "key": key, "params": st["run"]["params"]}).json()
+        assert pv["command"] == st["command"], (key, pv, st["command"])
+        assert pv["unrendered"] == [] and pv["missing"] == [], key
+
+
+def test_a_step_run_from_its_panel_shows_the_previewed_command(api, pipeline):
+    """Running a step with its own params (export: quick): the job's command is the step's command."""
+    sid = pipeline["skill_id"]
+    st = {s["key"]: s for s in api.get(f"/api/skills/{sid}/pipeline").json()}["export"]
+    r = api.post(st["run"]["path"], json=st["run"]["params"]).json()
+    j = _wait(api, r["job_id"])
+    assert j["cli"] == st["command"]
+
+
+def test_mcap_and_onnx_exports(api, pipeline):
+    pytest.importorskip("mcap_ros2")
+    pytest.importorskip("onnxruntime")
+    r = api.post("/api/v2/robot/exports", json={"source": pipeline["dataset_id"], "format": "mcap"}).json()
+    assert _wait(api, r["job_id"])["status"] == "done"
+    ex = api.get(f"/api/v2/robot/exports/{r['export_id']}").json()
+    assert ex["validation"]["ok"] and ex["validation"]["detail"]["files_read_back"] == len(ex["files"])
+    assert {t["topic"] for t in ex["topics"]} >= {"/joint_states", "/tf", "/tacit/joint_command"}
+    assert all(t["messages"] > 0 for t in ex["topics"])
+    r = api.post("/api/v2/robot/exports", json={"source": pipeline["run_id"], "format": "onnx"}).json()
+    j = _wait(api, r["job_id"])
+    assert j["status"] == "done" and j["cli"] == f"tt tacit export {pipeline['run_id']} --format onnx"
+    ex = api.get(f"/api/v2/robot/exports/{r['export_id']}").json()
+    assert ex["validation"]["ok"] and ex["validation"]["detail"]["max_abs_err"] <= 1e-4
+    assert {f["path"] for f in ex["files"]} == {"policy.onnx", "policy.onnx.json"}
+
+
+def test_train_with_dagger(api, pipeline):
+    body = {**TINY_TRAIN, "steps": 10, "dagger": 1, "dagger_episodes": 2, "dagger_steps": 6}
+    r = api.post(f"/api/v2/robot/datasets/{pipeline['dataset_id']}/train", json=body).json()
+    j = _wait(api, r["job_id"])
+    assert j["status"] == "done", j.get("error")
+    run = api.get(f"/api/v2/robot/runs/{r['run_id']}").json()
+    assert len(run["dagger"]) == 1 and run["dagger"][0]["student_rollouts"]["n"] > 0
+    assert any("DAgger round 1" in line["text"] for line in j["log_tail"])
+
+
+def test_cancelling_a_v1_training_never_leaves_it_training(api):
+    sid = _skill()
+    r = api.post(f"/api/robot/{sid}/train", json={"demos": 400, "epochs": 30}).json()
+    t0 = time.time()
+    while api.get(f"/api/jobs/{r['job_id']}").json()["status"] != "running" and time.time() - t0 < 120:
+        time.sleep(0.1)
+    time.sleep(1.0)
+    assert api.post(f"/api/jobs/{r['job_id']}/cancel").status_code == 200
+    j = _wait(api, r["job_id"], timeout=120)
+    assert j["status"] == "cancelled"
+    pol = api.get(f"/api/robot/{sid}").json()["policy"]
+    assert pol["status"] == "untrained" and "cancelled" in pol["note"]
+
+
+def test_export_needs_the_experts_consent(api, pipeline):
+    from tacit.storage import load_skill
+    sk = load_skill(pipeline["skill_id"])
+    save_skill({**sk, "consent": consent(False)})
+    try:
+        r = api.post("/api/v2/robot/exports", json={"source": pipeline["dataset_id"], "format": "npz"})
+        assert r.status_code == 409 and r.json()["error"]["code"] == "consent_required"
+    finally:
+        save_skill({**load_skill(pipeline["skill_id"]), "consent": consent(True, by="the expert")})
+
+
+def test_robot_steps_wait_for_the_processed_skill(api):
+    """DECISIONS 34: an unprocessed skill gets no robot number, not even from a placeholder program."""
+    from tacit.robot.api import pipeline_state
+
+    sid = new_id("sk")
+    save_skill({"id": sid, "title": "Not processed", "status": "draft", "steps": [], "robot": {},
+                "consent": consent(True, by="the expert"), "created_at": "2026-11-30T00:00:00Z"}, create=True)
+    st = pipeline_state(sid)
+    for key in ("task", "dataset", "train", "eval", "export", "deploy"):
+        assert st[key]["status"] == "waiting" and st[key]["run"] is None and st[key]["cli"] is None, key
+        assert st[key]["summary"] == "Needs 01: process the video"
+    for method, path, body in [("post", f"/api/v2/robot/{sid}/task/check", {"episodes": 2}),
+                               ("post", f"/api/v2/robot/{sid}/datasets", {"episodes": 2}),
+                               ("put", f"/api/v2/robot/{sid}/task", {"version": 1, "program": PROGRAM}),
+                               ("post", "/api/v2/robot/evals", {"skill_id": sid, "target": "scripted"})]:
+        r = getattr(api, method)(path, json=body)
+        assert r.status_code == 409, (path, r.text)
+        e = r.json()["error"]
+        assert e["code"] == "skill_not_ready" and e["detail"]["next_step"] == f"tt tacit skill process {sid}"
+    steps = {s["key"]: s for s in api.get(f"/api/skills/{sid}/pipeline").json()}
+    assert steps["task"]["status"] == "waiting" and steps["task"]["run"] is None

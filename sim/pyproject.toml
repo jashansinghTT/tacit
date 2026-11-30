@@ -5,7 +5,7 @@ description = "Tacit Robot Lab: MuJoCo Franka Panda scene, scripted pick and pla
 readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [
-    "mujoco>=3.2",
+    "mujoco>=4.0,<5",
     "numpy>=1.26",
     "torch>=2.4",
     "pyarrow>=16",
@@ -25,7 +25,8 @@ serve = ["onnx>=1.16", "onnxruntime>=1.18"]
 tacit-sim = "tacit_sim.cli:main"
 
 [dependency-groups]
-dev = ["pytest>=8", "trimesh>=4.4"]
+# The optional formats are tested too, so the sim's own project runs every test.
+dev = ["pytest>=8", "trimesh>=4.4", "mcap>=1.2", "mcap-ros2-support>=0.5", "onnx>=1.16", "onnxruntime>=1.18"]
 
 [build-system]
 requires = ["hatchling"]

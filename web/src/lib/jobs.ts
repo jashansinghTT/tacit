@@ -189,6 +189,7 @@ export function useCommandPreview(skillId: string | null, key: string, params: R
   const data = params && settled ? q.data : undefined
   return {
     command: data?.command ?? null,
+    note: data?.note ?? null,
     unrendered: data?.unrendered ?? [],
     missing: data?.missing ?? [],
     pending: params !== null && (!settled || q.isFetching),

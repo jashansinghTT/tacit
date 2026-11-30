@@ -6,6 +6,7 @@ import hashlib
 import json
 import logging
 import random
+import re
 
 from ..models import llm
 from ..models.base import ModelUnavailable
@@ -25,7 +26,9 @@ otherwise), in plain words; it never just restates the instruction.
 - Every step is something the trainee DOES with their hands (pick up, place, turn, align, press, hold, hand over, set \
 down). Never write a step that only says to observe or watch.
 - Each timeline step is one observed action. Its "action" says what the hands did: "insert" put the item held in the \
-hand into a container; "pick" picked an object up and held it; "place" set it down and adjusted it; "move" carried it to \
+hand into a container (its "target"; "object" is what went in, null when the clip does not show it: then name it from \
+the task goal if the goal says, else say what the hand does at the opening, "Reach into the candle jar"; never write \
+"X into X"); "pick" picked an object up and held it; "place" set it down and adjusted it; "move" carried it to \
 another place; "lift_return" lifted it, checked it and set it back; "handle" worked with it where it stands. "target" is \
 where it went, "approach" how the hand came to it, and object names say where the object is from the expert ("vase on \
 your right"): keep those words, they tell the trainee where to reach.
@@ -149,6 +152,31 @@ Return JSON: {{"whys": [{{"index": <step index>, "why": "..."}}]}}"""
         if new.get(st.get("index")) and st.get("why_source") != "expert":
             st["why"] = new[st["index"]]
     return structure
+
+
+CHECK_GOAL = re.compile(r"\b(check|checks|checking|inspect\w*|verif\w*|test|tests|testing|sort|sorting|qa|quality)\b", re.I)
+
+
+async def ensure_checks(structure: dict, goal: str | None) -> dict:
+    """A check or inspection the writer gave no checks: ask once for them. The SOP's "Check your work" and the
+    trainee need what to look for and what passes; the writer's main call does not always list them."""
+    if not goal or not CHECK_GOAL.search(goal) or structure.get("checks"):
+        return structure
+    user = f"""Task goal (the expert's own words): {goal}
+Skill: {structure.get("title")}
+Steps: {json.dumps([{k: st.get(k) for k in ("index", "title", "instruction")} for st in structure.get("steps", [])], ensure_ascii=False)}
+
+This is a check or an inspection. Write the checks a trainee makes: for each thing the expert lifts, turns or looks at
+closely, what to look for and what passes, as far as the goal and the steps tell you. Never invent measurements.
+At most 6 checks, one sentence each.
+Return JSON: {{"checks": ["..."]}}"""
+    try:
+        out, _ = await llm.chat_json([{"role": "system", "content": WRITER_SYSTEM}, {"role": "user", "content": user}], max_tokens=600)
+    except (ValueError, ModelUnavailable) as e:
+        log.warning("checks: %s", e)
+        return structure
+    checks = [str(c).strip() for c in out.get("checks") or [] if str(c).strip()][:6]   # the prompt asks for at most 6
+    return {**structure, "checks": checks} if checks else structure
 
 
 

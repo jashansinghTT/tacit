@@ -61,14 +61,20 @@ function SamplePicker({ samples, value, onChange, loading }: { samples: Sample[]
   )
 }
 
-export default function StudioPage() {
+/**
+ * v1's capture studio. New skill (`/new`) embeds it with `liveOnly` for "Record with the webcam" until
+ * the live capture is rebuilt: the source is the webcam, the name, expert and consent come from New
+ * skill's form, and Stop opens the skill's pipeline with step 01 running.
+ */
+export default function StudioPage({ liveOnly, people }: { liveOnly?: boolean; people?: { title: string; expert: string; consent: boolean } } = {}) {
   const [params] = useSearchParams()
   const navigate = useNavigate()
   const qc = useQueryClient()
   const samples = useSamples()
-  const [source, setSource] = useState<Source>((params.get('source') as Source) || 'webcam')
+  const [source, setSource] = useState<Source>(liveOnly ? 'webcam' : (params.get('source') as Source) || 'webcam')
   const [sampleId, setSampleId] = useState<string | null>(null)
-  const [title, setTitle] = useState(params.get('title') ?? '')
+  const [ownTitle, setTitle] = useState(params.get('title') ?? '')
+  const title = liveOnly ? (people?.title ?? '') : ownTitle
   const [layers, setLayers] = useState<OverlayLayers>(ALL_LAYERS)
   const [handsFree, setHandsFree] = useState(true)
   const [busy, setBusy] = useState(false)
@@ -174,7 +180,12 @@ export default function StudioPage() {
         v.currentTime = 0
         await v.play().catch(() => undefined)
       }
-      const r = await api.createSkill({ source: 'live', ...(title.trim() ? { title: title.trim() } : {}) })
+      const r = await api.createSkill({
+        source: 'live',
+        ...(title.trim() ? { title: title.trim() } : {}),
+        ...(people?.expert.trim() ? { expert: people.expert.trim() } : {}),
+        ...(people?.consent ? { consent: true } : {}),
+      })
       cap.start(r.skill_id, v)
     } catch (e) {
       toast.error('Could not start the capture', (e as Error).message)
@@ -223,6 +234,10 @@ export default function StudioPage() {
     else toast.error('Processing failed', j?.error ?? undefined)
   })
   const ready = jobState === 'done'
+  // embedded in New skill: the skill's pipeline shows the processing, so go there
+  useEffect(() => {
+    if (liveOnly && cap.phase === 'saved' && cap.skillId) navigate(`/skills/${cap.skillId}`)
+  }, [liveOnly, cap.phase, cap.skillId, navigate])
 
   const latest = cap.latest
   const srcW = () => latest.current?.width ?? cap.sentSize.current.w
@@ -232,7 +247,7 @@ export default function StudioPage() {
 
   if (finishedJob && finishedSkill) {
     return (
-      <Page testId="page-studio" wide>
+      <Page testId={liveOnly ? 'live-capture' : 'page-studio'} wide>
         <PageHeader eyebrow="Studio" title={ready ? 'Your skill is ready' : 'Turning the capture into a skill'} description="Every stage runs on the box. Each one says which model and chip did the work." />
         <div className="grid gap-4 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
           <ProcessingPanel job={job} state={jobState} />
@@ -293,7 +308,7 @@ export default function StudioPage() {
   }
 
   return (
-    <Page testId="page-studio" wide>
+    <Page testId={liveOnly ? 'live-capture' : 'page-studio'} wide>
       <PageHeader
         eyebrow="Studio · Watch"
         title="Capture a skill"
@@ -335,8 +350,8 @@ export default function StudioPage() {
       <div className="grid gap-4 xl:grid-cols-[minmax(0,8fr)_minmax(340px,4fr)]">
         <div className="min-w-0 space-y-4">
           {cap.phase === 'idle' && (
-            <Panel data-tour="studio-source" title="Source" actions={<Segmented<Source> label="Capture source" value={source} onChange={setSource} items={[{ key: 'webcam', label: 'Webcam', icon: <Camera className="size-3.5" /> }, { key: 'sample', label: 'Use a sample', icon: <Film className="size-3.5" /> }, { key: 'upload', label: 'Upload', icon: <Upload className="size-3.5" /> }]} />}>
-              <label className="mb-4 flex flex-col gap-1.5">
+            <Panel data-tour="studio-source" title="Source" actions={liveOnly ? undefined : <Segmented<Source> label="Capture source" value={source} onChange={setSource} items={[{ key: 'webcam', label: 'Webcam', icon: <Camera className="size-3.5" /> }, { key: 'sample', label: 'Use a sample', icon: <Film className="size-3.5" /> }, { key: 'upload', label: 'Upload', icon: <Upload className="size-3.5" /> }]} />}>
+              <label className={cn('mb-4 flex flex-col gap-1.5', liveOnly && 'hidden')}>
                 <span className="text-xs font-medium text-fg-muted">Name this skill (optional)</span>
                 <input
                   value={title}

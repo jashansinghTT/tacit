@@ -171,3 +171,54 @@ for (const theme of ['light', 'dark'] as const) {
     expect(results.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`)).toEqual([])
   })
 }
+
+/** Every command on the page shows all of its text and none of it sits under its copy button. */
+async function expectCommandsWhole(page: import('@playwright/test').Page) {
+  const problems = await page.evaluate(() => {
+    const out: string[] = []
+    for (const code of Array.from(document.querySelectorAll('[data-testid="command"]')) as HTMLElement[]) {
+      if (!code.offsetParent) continue // hidden (a folded panel)
+      if (code.scrollWidth > code.clientWidth + 1) out.push(`overflows: ${code.textContent}`)
+      const button = code.parentElement?.querySelector('[data-testid="command-copy"]') as HTMLElement | null | undefined
+      if (button) {
+        const a = code.getBoundingClientRect()
+        const b = button.getBoundingClientRect()
+        if (a.right > b.left && a.left < b.right && a.bottom > b.top && a.top < b.bottom) out.push(`under the copy button: ${code.textContent}`)
+      }
+    }
+    return out
+  })
+  expect(problems).toEqual([])
+}
+
+test('a command is always whole on screen, also on a phone (Done means 5)', async ({ page }) => {
+  await expectCommandsWhole(page)
+  // a long one wraps at spaces instead of hiding its end
+  const long = page.getByTestId('demo-command').getByTestId('command')
+  expect((await long.boundingBox())!.height).toBeGreaterThan(20)
+  await page.setViewportSize({ width: 390, height: 844 })
+  await expectCommandsWhole(page)
+  // no line starts inside a word: every line break falls between words (no "--device-" / "id")
+  const words = await long.evaluate((el) => {
+    const out: { text: string; top: number }[] = []
+    for (const span of Array.from(el.querySelectorAll('span'))) {
+      const rects = span.getClientRects()
+      if (rects.length > 1) out.push({ text: span.textContent ?? '', top: -1 })
+    }
+    return out
+  })
+  expect(words).toEqual([])
+  // selecting the wrapped text by hand still gives the one command
+  const selected = await long.evaluate((el) => {
+    const r = document.createRange()
+    r.selectNodeContents(el)
+    const sel = window.getSelection()!
+    sel.removeAllRanges()
+    sel.addRange(r)
+    return sel.toString()
+  })
+  expect(selected).toBe("tt tacit skill ingest ~/videos/checking-candle-jars.mp4 --title 'Check candle jars' --expert 'Maria Chen' --consent")
+  await page.goto('/box')
+  await expect(page.getByTestId('serve-steps').locator('section[data-status]').first()).toBeVisible()
+  await expectCommandsWhole(page)
+})

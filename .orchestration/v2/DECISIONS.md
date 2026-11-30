@@ -253,3 +253,47 @@ old entry (supersede it with a new one instead).
     skill the task check ran a placeholder program unrelated to the video and "succeeded" 4/4, a result that
     looks real and means nothing; a plant must never see a robot number that is not about its own task. Found
     by `qa`.
+
+35. **An insert never names the container as the thing put into it.** The timeline's insert step names the
+    container as `to` and the held item as `object` only when a different track is seen in that hand; otherwise
+    `object` is null and the draft keeps "the item held". The writer never writes "X into X": when neither the
+    clip nor the goal says what goes in, the step says what the hand does at the opening ("Reach into the candle
+    jar"). Two different instances of one label (a cup into another cup, nesting bowls) stay an insert and are
+    named apart ("into the other cup"). Why: the real jars run wrote "Insert Jar into Jar" because the insert step
+    set `object` and `to` to the same container (`timeline.py`), so the writer only repeated what it was given; a
+    step a trainee cannot follow is worse than a plain one. The fix belongs in segmentation, where tracks are
+    known, not in the writer's prompt. Found by `app` on the real models.
+
+36. **One MuJoCo for the product, the sim's own tests and the numbers we publish; small test fixtures do not
+    depend on luck.** `sim/uv.lock` moves to the MuJoCo the installed package resolves (4.x today), the root
+    `pyproject.toml` bounds it to that major (`mujoco>=4.0,<5`; a one-line change in app's file, made by `robot`
+    with this decision), and `sim/SIM_CARD.md` names the version its numbers were measured on. Test fixtures that
+    build a few episodes use privileged observations and no variation unless the test is about those, so a
+    fixture never needs noisy episodes to succeed. The sim suite must pass both in sim's own project
+    (`cd sim && uv run pytest tests`, as qa's regression runs it) and in the root environment. Why: at robot's M2
+    head the root environment (MuJoCo 4.0.1) passed 141 sim tests while sim's locked project (MuJoCo 3.17.0)
+    failed 8: three-episode fixtures under the new noisy default got one success where training needs two. Two
+    physics majors meant SIM_CARD's numbers came from an engine the sim's own tests never ran. Found by the
+    lead's M2 gate.
+
+37. **No more GR00T tries on this box; the evidence goes to the user for the bundle's author.** The last lever,
+    the pre-megakernel revision 36a48f0767 (2026-09-17, image `bb2d79337305`, no `GR00T_DIT_BACKEND=megakernel`),
+    hung exactly like the November and September revisions: the vision tower converted at 20:37:00 ("convert
+    Qwen3VlVisionModel: done in 15s"), then no log line and no `/health` for 20 minutes on chip 3. Stopped through
+    tt (mesh reset, chip 3 only, 2 min 43 s) and the recipe's revision re-pulled. Why: three revisions, two chips,
+    with and without the megakernel, stop at the same step. So the cause is in what every revision shares after the
+    vision tower on this stack (the bundle's tt-metal v0.79.0-dev20260914 against firmware 19.17.1 is the
+    leading suspect), not the megakernel DiT, the chip or tt. Further tries spend chip time without new
+    information. GR00T stays optional and down. robot's GR00T baseline (M3) is reported as not run, with this
+    reason. Evidence: `.orchestration/v2/evidence/lead/gr00t-premk.txt` and `gr00t-premk-boot.tsv`,
+    `.orchestration/v2/evidence/cli/bringup.md`.
+
+38. **"Watch trial N" replays the evaluated episode itself, and says so only when it matches.** A v2 route (robot
+    M3; `robot` names it in CONTRACT.md and docs/API.md) streams one episode of a finished eval: the same split,
+    seed, variation, observation noise and policy (the run's kept checkpoint, or the scripted expert), as frames
+    for the existing arm viewer. The sim is deterministic per seed, so it re-runs the episode instead of storing
+    trajectories. When the stream ends, the route compares the replay's outcome with that episode's row in the
+    eval's episodes CSV and says "matches the evaluated trial", or names the difference. The UI shows Watch only
+    when the route exists (no Watch on v1's `/api/robot/{id}/run`, which plays a different scene and policy).
+    Why: the design brief asks to watch a trial (8.2). Seeing a failure is the fastest way for a plant engineer to
+    understand a number, but only if what plays is the trial that was counted. Asked by `ui`.

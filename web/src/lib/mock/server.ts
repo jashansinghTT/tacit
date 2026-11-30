@@ -104,6 +104,15 @@ function finishProcessing(id: string) {
   s.job_id = null
 }
 
+/** CONTRACT 2b: the expert is a name; a new skill has no consent until it is given. */
+function people(s: Skill, expert: unknown, consent: unknown) {
+  if (typeof expert === 'string' && expert.trim()) s.expert = { id: `x_${expert.trim().toLowerCase().replace(/\W+/g, '-')}`, name: expert.trim() }
+  const on = consent === true || consent === 'true' || consent === '1'
+  const by = on ? s.expert.name : null
+  const at = on ? new Date().toISOString() : null
+  s.consent = { ...s.consent, motion_data: on, motion: on, gaze: on, voice_text: on, raw_video: false, video: false, by, signed_by: by, at, signed_at: at }
+}
+
 function mockAudit(s: Skill, id: string, worker: string, daysAgo = 0) {
   // A plausible run: one step skipped, two swapped, and the final check made without looking.
   const steps = s.steps.map((st, i) => {
@@ -193,7 +202,8 @@ const routes: [string, RegExp, Handler][] = [
   ['GET', /^\/api\/box$/, () => mockBox()],
   ...v2Routes(skillOr404, mockBox),
   ['GET', /^\/api\/users$/, () => users],
-  ['GET', /^\/api\/samples$/, () => samples],
+  // `localStorage['tacit.mock.nosamples'] = '1'`: a box whose setup has not fetched the samples yet
+  ['GET', /^\/api\/samples$/, () => (localStorage.getItem('tacit.mock.nosamples') ? [] : samples)],
   ['GET', /^\/api\/samples\/([\w-]+)\/verify$/, ({ m }) => {
     const smp = samples.find((x) => x.id === m[1])
     if (!smp) throw notFound(`sample ${m[1]}`)
@@ -222,19 +232,22 @@ const routes: [string, RegExp, Handler][] = [
       const s = newSkillFromSample('smp_fake', 'upload')
       const title = form.get('title')
       if (typeof title === 'string' && title) s.title = title
+      people(s, form.get('expert'), form.get('consent'))
       return { skill_id: s.id, status: s.status }
     }
-    const b = body as { source: string; sample_id?: string }
+    const b = body as { source: string; sample_id?: string; title?: string; expert?: string; consent?: boolean }
     if (b.source === 'sample') {
       if (!samples.find((x) => x.id === b.sample_id)) throw notFound(`sample ${b.sample_id}`)
       const s = newSkillFromSample(b.sample_id!, 'sample')
       if (b.sample_id === 'smp_fake') s.title = 'Kitting clip (uploaded)'
+      if (b.title) s.title = b.title
+      people(s, b.expert, b.consent)
       return { skill_id: s.id, status: s.status }
     }
     if (b.source === 'live') {
       const s = newSkillFromSample('smp_sort', 'live')
-      const title = (body as { title?: string }).title
-      if (title) s.title = title
+      if (b.title) s.title = b.title
+      people(s, b.expert, b.consent)
       return { skill_id: s.id, status: s.status }
     }
     throw new HttpError(400, 'bad_request', 'source must be sample, live or a file')
@@ -242,8 +255,16 @@ const routes: [string, RegExp, Handler][] = [
   ['GET', /^\/api\/skills\/([\w-]+)$/, ({ m }) => skillOr404(m[1])],
   ['PATCH', /^\/api\/skills\/([\w-]+)$/, ({ m, body }) => {
     const s = skillOr404(m[1])
-    const b = body as Partial<Skill>
+    const b = body as Partial<Skill> & { expert?: string | Skill['expert']; consent?: { motion_data?: boolean; by?: string | null } }
     if (b.title) s.title = b.title
+    if (typeof b.expert === 'string') s.expert = { ...s.expert, id: `x_${b.expert.toLowerCase().replace(/\W+/g, '-')}`, name: b.expert }
+    if (b.consent && typeof b.consent.motion_data === 'boolean') {
+      // CONTRACT 2b, v1 keys mirrored
+      const on = b.consent.motion_data
+      const by = on ? (b.consent.by ?? s.expert.name) : null
+      const at = on ? new Date().toISOString() : null
+      s.consent = { ...s.consent, motion_data: on, motion: on, gaze: on, voice_text: on, by, signed_by: by, at, signed_at: at }
+    }
     if (b.summary) s.summary = b.summary
     if (b.steps) s.steps = s.steps.map((st) => ({ ...st, ...(b.steps!.find((x) => x.id === st.id) ?? {}) }))
     if (b.qa) {
@@ -509,7 +530,7 @@ export async function mockFetch(path: string, init: RequestInit): Promise<Respon
       return new Response(JSON.stringify(out), { status: 200, headers: { 'Content-Type': 'application/json' } })
     } catch (err) {
       const e = err instanceof HttpError || err instanceof MockHttpError ? err : new HttpError(500, 'internal', (err as Error).message)
-      return new Response(JSON.stringify({ error: { code: e.code, message: e.message, detail: {} } }), {
+      return new Response(JSON.stringify({ error: { code: e.code, message: e.message, detail: 'detail' in e ? e.detail : {} } }), {
         status: e.status,
         headers: { 'Content-Type': 'application/json' },
       })

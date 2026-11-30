@@ -3,6 +3,7 @@
 // Runs and the result views have something real-looking to show.
 import type { DatasetManifest, DeployInfo, EvalInfo, EvalSplit, ExportInfo, Rate, TrainMetricRow, TrainRunInfo } from '../api/types'
 import { render, type Rendered } from './commands'
+import { unsupported } from './errors'
 import { latest2, snapshot2, startJob2, type StagePlan } from './jobs2'
 
 /** Wilson score interval, 95%. */
@@ -17,9 +18,11 @@ export function wilson(k: number, n: number): [number, number] {
 }
 
 export const rate = (k: number, n: number): Rate => ({ k, n, rate: n ? Math.round((k / n) * 1000) / 1000 : 0, ci: wilson(k, n) })
-const fmtRate = (r: Rate) => `${r.k}/${r.n} [${(r.ci[0] * 100).toFixed(1)}, ${(r.ci[1] * 100).toFixed(1)}]`
+/** tacit_sim.stats.fmt_rate: '93/100 = 93% (95% CI 86.3-96.6)' */
+const fmtRate = (r: Rate) => `${r.k}/${r.n} = ${Math.round(r.rate * 100)}% (95% CI ${(r.ci[0] * 100).toFixed(1)}-${(r.ci[1] * 100).toFixed(1)})`
 
-const PRESET = { episodes: 1000, steps: 20000, seeds: 3, evalEpisodes: 100, splits: ['test_id', 'test_ood'] }
+// realistic preset; this build evaluates test_id only (test_ood needs held-out variation, M2)
+const PRESET = { episodes: 1000, steps: 20000, seeds: 3, evalEpisodes: 100, splits: ['test_id'] }
 const isoAgo = (secs: number) => new Date(Date.now() - secs * 1000).toISOString().replace(/\.\d{3}Z$/, 'Z')
 const sha = (seed: string) => {
   let h = 2166136261
@@ -33,7 +36,7 @@ const sha = (seed: string) => {
 const shortId = (p: string) => `${p}_${Math.random().toString(36).slice(2, 6)}`
 
 interface RobotState {
-  check: { ok: boolean; splits: Record<string, Rate>; job_id: string | null } | null
+  check: { ok: boolean; splits: Record<string, Rate>; job_id: string | null; task_hash: string; reason: string | null } | null
   datasets: DatasetManifest[]
   runs: (TrainRunInfo & { metrics: TrainMetricRow[] })[]
   evals: EvalInfo[]
@@ -54,14 +57,20 @@ function datasetDone(id: string, skillId: string, episodes: number, jobId: strin
     id,
     skill_id: skillId,
     task_hash: sha(skillId).slice(0, 12),
+    source: 'scripted',
+    observation: 'privileged',
     episodes,
     kept,
     generator: rate(kept, episodes),
     frames: kept * 475,
+    frames_all: episodes * 468,
     robot_hours: Math.round(((kept * 475) / 30 / 3600) * 100) / 100,
+    episode_length: { min: 301, median: 471, max: 449 + 201 },
+    seed: 0,
     size_bytes: kept * 1_212_000,
-    formats: ['lerobot-v3'],
+    formats: ['npz', 'lerobot-v3'],
     lerobot_validated: true,
+    validation: { lerobot: { ok: true, version: 'v3.0', episodes: kept, frames: kept * 475, errors: [] } },
     path: `~/.tacit/data/skills/${skillId}/robot/datasets/${id}`,
     created_at: isoAgo(ageSecs),
     status: 'done',
@@ -77,7 +86,7 @@ function metricsFor(seeds: number, steps: number): TrainMetricRow[] {
       const loss = 0.028 + 0.62 * Math.exp(-step / 2600) + noise + seed * 0.0015
       const warm = Math.min(1, step / 1000)
       const lr = Math.round(3e-4 * warm * 0.5 * (1 + Math.cos((Math.PI * step) / steps)) * 1e7) / 1e7
-      const val = step % 2500 === 0
+      const val = step % (steps >= 20000 ? 5000 : 2500) === 0
       const simK = val ? Math.min(50, Math.round(50 * (1 - Math.exp(-step / 4200)) + (seed === 1 ? 1 : 0))) : null
       rows.push({
         seed,
@@ -97,19 +106,23 @@ function metricsFor(seeds: number, steps: number): TrainMetricRow[] {
 function trainDone(id: string, ds: DatasetManifest, jobId: string | null, ageSecs: number, steps = PRESET.steps, seeds = PRESET.seeds) {
   const metrics = metricsFor(seeds, steps)
   const best = metrics.filter((m) => m.sim_val_k != null).sort((a, b) => b.sim_val_k! - a.sim_val_k! || a.loss - b.loss)[0]
+  const ids = Array.from({ length: seeds }, (_, i) => i)
   return {
     id,
     dataset_id: ds.id,
     policy: 'bc-mlp',
-    config: { preset: 'realistic', steps, seeds, batch: 256, lr: 3e-4, schedule: 'warmup-cosine', ema: 0.999 },
+    config: { policy: 'bc-mlp', steps, seeds: ids, batch: 512, lr: 0.001, warmup: 500, ema: 0.999, device: 'cpu' },
     device: 'cpu',
-    seeds,
-    best: { seed: best.seed, step: best.step, sim_val: rate(best.sim_val_k!, best.sim_val_n!) },
-    files: [
-      { path: `policy-seed${best.seed}-step${best.step}.pt`, bytes: 4_812_544, sha256: sha(id + 'pt') },
-      { path: 'config.json', bytes: 1_204, sha256: sha(id + 'cfg') },
-      { path: 'metrics.jsonl', bytes: 96_311, sha256: sha(id + 'm') },
-    ],
+    seeds: ids,
+    best: { seed: best.seed, step: best.step, sim_val: rate(best.sim_val_k!, best.sim_val_n!), val_loss: best.val_loss, path: `runs/${id}/seed${best.seed}/best.pt` },
+    seeds_summary: Array.from({ length: seeds }, (_, seed) => {
+      const rows = metrics.filter((m) => m.seed === seed)
+      const sv = rows.filter((m) => m.sim_val_k != null).sort((a, b) => b.sim_val_k! - a.sim_val_k! || a.loss - b.loss)[0]
+      const last = rows[rows.length - 1]
+      return { seed, best_step: sv?.step ?? null, best_sim_val: sv ? rate(sv.sim_val_k!, sv.sim_val_n!) : null, best_val_loss: sv?.val_loss ?? null, final_loss: last?.loss ?? null, final_val_loss: last?.val_loss ?? null, checkpoints: rows.filter((m) => m.sim_val_k != null).map((m) => ({ step: m.step, sim_val: rate(m.sim_val_k!, m.sim_val_n!), val_loss: m.val_loss })) }
+    }),
+    data: { train_episodes: Math.round(ds.kept * 0.9), val_episodes: ds.kept - Math.round(ds.kept * 0.9), train_frames: Math.round(ds.frames * 0.9) },
+    files: ['best.pt', 'config.json', 'manifest.json', 'metrics.csv', 'model_card.md'],
     status: 'done',
     created_at: isoAgo(ageSecs),
     job_id: jobId,
@@ -121,16 +134,22 @@ function tts(n: number, base: number) {
   return Array.from({ length: n }, (_, i) => Math.round((base + 2.4 * Math.sin(i * 1.7) + (i % 5) * 0.3) * 10) / 10)
 }
 
-function split(name: string, k: number, n: number, baseK: number, failures: Record<string, number>): EvalSplit {
+function split(name: string, k: number, n: number, baseK: number, failures: Record<string, number>, reasons: [string, number][]): EvalSplit {
   const r = rate(k, n)
   const diff = (k - baseK) / n
+  // a: both succeed, b: policy only, c: baseline only, d: neither
+  const b = 1
+  const c = baseK - k + b
   return {
     name,
     ...r,
     baseline: rate(baseK, n),
-    paired: { diff: Math.round(diff * 1000) / 1000, ci: [Math.round((diff - 0.07) * 1000) / 1000, Math.round((diff + 0.05) * 1000) / 1000], mcnemar_p: diff === 0 ? 1 : Math.abs(diff) > 0.05 ? 0.031 : 0.45 },
+    paired: { diff: Math.round(diff * 1e6) / 1e6, ci: [Math.round((diff - 0.0566) * 1e6) / 1e6, Math.round((diff + 0.0221) * 1e6) / 1e6], mcnemar_p: 0.375, table: { a: k - b, b, c, d: n - k - c } },
     failures,
-    time_to_success_s: tts(k, name === 'test_id' ? 11.8 : 13.6),
+    top_reasons: reasons,
+    failed_seeds: [3000006, 3000041, 3000077],
+    time_to_success_s: tts(k, 11.8),
+    tasks_completed: k * 6 + 7,
   }
 }
 
@@ -139,7 +158,10 @@ function evalDone(id: string, target: string, jobId: string | null, ageSecs: num
     id,
     target,
     baseline: 'scripted',
-    splits: [split('test_id', 97, 100, 99, { 'dropped the part': 2, timeout: 1 }), split('test_ood', 81, 100, 90, { 'grasp missed the edge': 11, 'dropped the part': 5, timeout: 3 })],
+    task_hash: sha('sk').slice(0, 12),
+    splits: [split('test_id', 97, 100, 99, { dropped: 2, timeout_place: 1 }, [['bracket slipped from the gripper on transfer', 2], ['ran out of time placing the last bolt', 1]])],
+    seconds: 214,
+    workers: 6,
     episodes_url: `/api/v2/robot/artifacts/${id}/download?file=episodes.jsonl`,
     failure_media: [],
     status: 'done',
@@ -150,8 +172,12 @@ function evalDone(id: string, target: string, jobId: string | null, ageSecs: num
 
 function exportDone(id: string, source: string, format: string, jobId: string | null, ageSecs: number): ExportInfo {
   const files =
-    format === 'mcap'
-      ? [{ path: `${source}.mcap`, bytes: 812_440_112, sha256: sha(id + 'mcap') }]
+    format === 'npz'
+      ? [
+          { path: 'episodes.npz', bytes: 21_328_993, sha256: sha(id + 'npz') },
+          { path: 'meta.json', bytes: 2_210, sha256: sha(id + 'meta') },
+          { path: 'task.json', bytes: 1_804, sha256: sha(id + 'task') },
+        ]
       : [
           { path: 'meta/info.json', bytes: 3_112, sha256: sha(id + 'info') },
           { path: 'meta/stats.json', bytes: 18_204, sha256: sha(id + 'stats') },
@@ -164,11 +190,22 @@ function exportDone(id: string, source: string, format: string, jobId: string | 
     source,
     format,
     files,
-    validation: { ok: true, detail: format === 'mcap' ? 'MCAP read back: 4 topics' : 'LeRobot v3.0: schema valid, 869 episodes, 412,775 frames' },
-    topics: format === 'mcap' ? [{ name: '/joint_states', type: 'sensor_msgs/JointState', count: 412_775 }, { name: '/tf', type: 'tf2_msgs/TFMessage', count: 412_775 }] : undefined,
+    // as the backend: a sentence for npz, the LeRobot validator's report otherwise
+    validation:
+      format === 'npz'
+        ? { ok: true, detail: 'episodes.npz with every episode and the TCP-chunk labels' }
+        : { ok: true, detail: { ok: true, version: format === 'lerobot-v21' ? 'v2.1' : 'v3.0', episodes: 869, frames: 412_775, errors: [], checks: ['info', 'stats', 'tasks', 'episodes', 'data', 'frames'] } },
     status: 'done',
     created_at: isoAgo(ageSecs),
     job_id: jobId,
+  }
+}
+
+function localStorageFlag(key: string) {
+  try {
+    return localStorage.getItem(key) === '1'
+  } catch {
+    return false
   }
 }
 
@@ -176,7 +213,7 @@ function exportDone(id: string, source: string, format: string, jobId: string | 
 const PLANS: Record<string, (p: Record<string, unknown>) => StagePlan[]> = {
   task_check: (p) => [
     { name: 'load', label: 'Load the task', secs: 0.5, detail: 'kit 6 parts, 4 splits' },
-    { name: 'check', label: 'Run the scripted expert', secs: 2.5, detail: 'train 20/20, val 20/20, test-id 20/20, test-ood 19/20', count: { total: Number(p.episodes ?? 20) * 4, unit: 'episodes' }, models: ['MuJoCo@cpu'] },
+    { name: 'check', label: 'Run the scripted expert', secs: 2.5, detail: 'train 20/20, val 20/20, test_id 19/20', count: { total: Number(p.episodes ?? 20) * 3, unit: 'episodes' }, models: ['MuJoCo@cpu'] },
   ],
   dataset: (p) => [
     { name: 'program', label: 'Read the robot program', secs: 0.5, detail: '6 picks, 6 places' },
@@ -192,7 +229,7 @@ const PLANS: Record<string, (p: Record<string, unknown>) => StagePlan[]> = {
   ],
   eval: (p) => [
     { name: 'start', label: 'Start the simulator', secs: 0.6, detail: '6 workers' },
-    { name: 'episodes', label: 'Run episodes', secs: 5, detail: 'test-id 97/100, test-ood 81/100', count: { total: Number(p.episodes ?? PRESET.evalEpisodes) * ((p.splits as string[] | undefined)?.length ?? 2), unit: 'episodes' }, models: ['MuJoCo@cpu'] },
+    { name: 'episodes', label: 'Run episodes', secs: 5, detail: 'test_id 97/100 against scripted 99/100', count: { total: Number(p.episodes ?? PRESET.evalEpisodes) * ((p.splits as string[] | undefined)?.length ?? 1) * 2, unit: 'episodes' }, models: ['MuJoCo@cpu'] },
     { name: 'summarise', label: 'Summarise', secs: 0.4, detail: 'Wilson intervals, paired against scripted' },
   ],
   export: () => [
@@ -208,34 +245,30 @@ const PLANS: Record<string, (p: Record<string, unknown>) => StagePlan[]> = {
 }
 
 function start(kind: string, skillId: string, params: Record<string, unknown>, cli: Rendered | null, extra: Partial<Parameters<typeof startJob2>[0]> = {}) {
-  return startJob2({ kind, skillId, plan: PLANS[kind](params), cli, queuedSecs: 0.5, ...extra })
+  return startJob2({ kind, skillId, plan: PLANS[kind](params), cli, queuedSecs: Number(params.__queued ?? 0.5), ...extra })
 }
 
-const GR00T_DOWN = {
+/** How long a step's job takes in the mock (for a run job to chain them). */
+export function stepSecs(kind: string, params: Record<string, unknown> = {}) {
+  return PLANS[kind](params).reduce((a, p) => a + p.secs, 0)
+}
+
+const INTERRUPTED = {
   stage: 'episodes',
-  atFrac: 0.02,
+  atFrac: 0.4,
   card: {
-    cause: 'GR00T N1.7 on chip 3 is not answering',
-    detail: 'connection refused',
-    evidence: 'ModelUnavailable: GR00T N1.7 (chip 3) is unavailable: connection refused (gr00t.py:61 in act)',
-    actions: [
-      { label: 'See what each chip serves', kind: 'command' as const, command: 'tt tacit status' },
-      { label: 'List the running models', kind: 'command' as const, command: 'tt model ps' },
-    ],
+    cause: 'The app stopped while this job ran',
+    detail: 'Tacit was restarted or stopped mid-job.',
+    evidence: 'last stage: Run episodes',
+    consequence: 'The job did not finish; nothing after its last stage ran.',
   },
-  lines: [
-    { level: 'info', text: 'connecting to GR00T N1.7 at 127.0.0.1:21030' },
-    { level: 'warn', text: 'retrying in 2s (1/3)' },
-    { level: 'warn', text: 'retrying in 4s (2/3)' },
-    { level: 'error', text: 'httpx.ConnectError: 127.0.0.1:21030 connection refused' },
-  ],
 }
 
 export function startTaskCheck(skillId: string, body: Record<string, unknown>) {
   const r = robotOf(skillId)
   const job_id = start('task_check', skillId, body, render('task check', [skillId]), {
     onDone: () => {
-      r.check = { ok: true, job_id, splits: { train: rate(20, 20), val: rate(20, 20), test_id: rate(20, 20), test_ood: rate(19, 20) } }
+      r.check = { ok: true, job_id, task_hash: sha(skillId).slice(0, 12), reason: null, splits: { train: rate(20, 20), val: rate(20, 20), test_id: rate(19, 20) } }
     },
   })
   return { job_id }
@@ -290,12 +323,13 @@ export function startEval(body: Record<string, unknown>) {
   const skillId = String(body.skill_id ?? '')
   const r = robotOf(skillId)
   const target = String(body.target ?? '')
+  if (target === 'gr00t' || target === 'replay') throw unsupported(`Evaluating ${target} is not in this build yet.`, 'Evaluate a trained run or the scripted expert.')
+  const splits0 = (body.splits as string[] | undefined) ?? PRESET.splits
+  if (splits0.some((x) => x.replace('-', '_') === 'test_ood')) throw unsupported('test_ood needs held-out variation, which this task does not have yet.', 'Evaluate on test_id.')
   const id = shortId('ev')
   const splits = (body.splits as string[] | undefined) ?? PRESET.splits
   const episodes = Number(body.episodes ?? PRESET.evalEpisodes)
   const job_id = start('eval', skillId, body, render('eval', [target], { skill: skillId, split: splits.map((s) => s.replace('_', '-')), episodes, baseline: (body.baseline as string) ?? null }), {
-    // GR00T is not serving on this box (its chip is booting), so evaluating it fails like the real one
-    fail: target === 'gr00t' ? GR00T_DOWN : undefined,
     onDone: () => Object.assign(r.evals.find((x) => x.id === id)!, evalDone(id, target, job_id, 0)),
     onFail: () => (r.evals.find((x) => x.id === id)!.status = 'failed'),
     onCancel: () => (r.evals.find((x) => x.id === id)!.status = 'cancelled'),
@@ -314,6 +348,7 @@ export function startExport(body: Record<string, unknown>) {
   const { skillId, r } = found
   const id = shortId('ex')
   const format = String(body.format ?? 'lerobot')
+  if (format === 'gr00t' || format === 'mcap' || format === 'onnx') throw unsupported(`Exporting ${format} is not in this build yet.`, 'Export lerobot, lerobot-v21 or npz.')
   const job_id = start('export', skillId, body, render('export', [source], { format }), {
     onDone: () => Object.assign(r.exports.find((x) => x.id === id)!, exportDone(id, source, format, job_id, 0)),
     onFail: () => (r.exports.find((x) => x.id === id)!.status = 'failed'),
@@ -322,7 +357,8 @@ export function startExport(body: Record<string, unknown>) {
   return { job_id, export_id: id }
 }
 
-export function startDeploy(body: Record<string, unknown>) {
+export function startDeploy(body: Record<string, unknown>): { job_id: string; id: string } | null {
+  if (!localStorageFlag('tacit.mock.deploy')) throw unsupported('Deploy is not in this build yet.', 'Export the policy and serve it yourself for now.')
   const runId = String(body.run_id ?? '')
   const found = findRun(runId)
   if (!found) return null
@@ -352,13 +388,13 @@ export function currentDeploy() {
 export function seedRobot() {
   const sort = robotOf('sk_sort')
   const check = startJob2({ kind: 'task_check', skillId: 'sk_sort', plan: PLANS.task_check({}), cli: render('task check', ['sk_sort']), ageSecs: 7200 })
-  sort.check = { ok: true, job_id: check, splits: { train: rate(20, 20), val: rate(20, 20), test_id: rate(20, 20), test_ood: rate(19, 20) } }
+  sort.check = { ok: true, job_id: check, task_hash: sha('sk_sort').slice(0, 12), reason: null, splits: { train: rate(20, 20), val: rate(20, 20), test_id: rate(19, 20) } }
   const dsJob = startJob2({ kind: 'dataset', skillId: 'sk_sort', plan: PLANS.dataset({}), cli: render('dataset build', ['sk_sort'], { preset: 'realistic', episodes: 1000 }), ageSecs: 6900 })
   const ds = datasetDone('ds_8k2m', 'sk_sort', 1000, dsJob, 6900)
   sort.datasets.push(ds)
   const trJob = startJob2({ kind: 'train_v2', skillId: 'sk_sort', plan: PLANS.train_v2({}), cli: render('train', ['ds_8k2m'], { steps: 20000, seeds: 3 }), ageSecs: 6400 })
   sort.runs.push(trainDone('tr_5q1x', ds, trJob, 6400))
-  const evJob = startJob2({ kind: 'eval', skillId: 'sk_sort', plan: PLANS.eval({}), cli: render('eval', ['tr_5q1x'], { skill: 'sk_sort', split: ['test-id', 'test-ood'], episodes: 100, baseline: 'scripted' }), ageSecs: 5200 })
+  const evJob = startJob2({ kind: 'eval', skillId: 'sk_sort', plan: PLANS.eval({}), cli: render('eval', ['tr_5q1x'], { skill: 'sk_sort', split: ['test-id'], episodes: 100, baseline: 'scripted' }), ageSecs: 5200 })
   sort.evals.push(evalDone('ev_3m9c', 'tr_5q1x', evJob, 5200))
 
   const bearing = robotOf('sk_bearing')
@@ -367,17 +403,18 @@ export function seedRobot() {
   bearing.datasets.push(ds2)
   const trJob2 = startJob2({ kind: 'train_v2', skillId: 'sk_bearing', plan: PLANS.train_v2({ steps: 5000, seeds: 1 }), cli: render('train', ['ds_2h7p'], { steps: 5000, seeds: 1, preset: 'quick' }), ageSecs: 2700 })
   bearing.runs.push(trainDone('tr_9b2d', ds2, trJob2, 2700, 5000, 1))
-  const grJob = startJob2({
+  const evJob2 = startJob2({
     kind: 'eval',
     skillId: 'sk_bearing',
     plan: PLANS.eval({}),
-    cli: render('eval', ['gr00t'], { skill: 'sk_bearing', split: ['test-id'], episodes: 100, baseline: 'scripted' }),
-    fail: GR00T_DOWN,
+    cli: render('eval', ['tr_9b2d'], { skill: 'sk_bearing', split: ['test-id'], episodes: 100, baseline: 'scripted' }),
+    // what the app records for a job a restart cut short (failures.interrupted)
+    fail: INTERRUPTED,
     ageSecs: 900,
   })
-  bearing.evals.push({ ...evalDone('ev_7t4k', 'gr00t', grJob, 900), splits: [], status: 'failed' })
+  bearing.evals.push({ ...evalDone('ev_7t4k', 'tr_9b2d', evJob2, 900), splits: [], status: 'failed' })
   // finish the seeded jobs now, so they read as history
-  for (const id of [check, dsJob, trJob, evJob, dsJob2, trJob2, grJob]) snapshot2(id)
+  for (const id of [check, dsJob, trJob, evJob, dsJob2, trJob2, evJob2]) snapshot2(id)
 }
 
 // --------------------------------------------------------------------- the skill's robot steps
@@ -429,9 +466,9 @@ export function pipelineState(skillId: string): Record<string, St> {
   out.eval = {
     status: live(ev?.job_id, statusOf(ev)),
     job_id: ev?.job_id ?? null,
-    summary: ev?.splits.length ? ev.splits.map((s) => `${s.name} ${fmtRate(s)}`).join('; ') : ev?.status === 'failed' ? 'GR00T N1.7 on chip 3 is not answering' : trDone ? '' : 'Train a policy first',
+    summary: ev?.splits.length ? ev.splits.map((s) => `${s.name} ${fmtRate(s)}`).join('; ') : ev?.status === 'failed' ? 'The app stopped while this job ran' : trDone ? '' : 'Train a policy first',
     runs_on: 'cpu',
-    cli: trDone ? { verb: 'eval', args: [trDone.id], opts: { skill: skillId, split: ['test-id', 'test-ood'], episodes: PRESET.evalEpisodes, baseline: 'scripted' } } : null,
+    cli: trDone ? { verb: 'eval', args: [trDone.id], opts: { skill: skillId, split: PRESET.splits.map((x) => x.replace('_', '-')), episodes: PRESET.evalEpisodes, baseline: 'scripted' } } : null,
     run: trDone ? { method: 'POST', path: '/api/v2/robot/evals', params: { skill_id: skillId, target: trDone.id, splits: PRESET.splits, episodes: PRESET.evalEpisodes, workers: 6, baseline: 'scripted' } } : null,
   }
   out.export = {

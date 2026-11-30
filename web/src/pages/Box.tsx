@@ -192,7 +192,7 @@ function ModelHealth({ model, why }: { model: BoxModel; why: 'booting' | 'off' |
 function ModelsTable({ chips, serves, onLogs }: { chips: BoxChip[]; serves: PipelineStep[]; onLogs: (model: BoxModel, chip: BoxChip) => void }) {
   return (
     <div className="overflow-x-auto rounded-vesper-4 bg-vesper-background-secondary p-vesper-6">
-      <table className="w-full min-w-[56rem] border-separate border-spacing-0" aria-label="Models on this box" data-testid="models-table">
+      <table className="w-full min-w-[56rem] border-separate border-spacing-0 [&_td_.vesper-typography]:whitespace-nowrap" aria-label="Models on this box" data-testid="models-table">
         <thead>
           <tr>
             {['Model', 'Chip', 'Port', 'Health', 'p50', 'Calls', 'Device memory', ''].map((h, i) => (

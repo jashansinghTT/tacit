@@ -22,7 +22,7 @@ import time
 from pathlib import Path
 
 EXIT_OK, EXIT_ERROR, EXIT_USAGE, EXIT_UNSUPPORTED = 0, 1, 2, 7
-EXPORT_FORMATS = ("lerobot", "lerobot-v21", "gr00t", "mcap", "onnx", "npz")
+EXPORT_FORMATS = ("lerobot", "lerobot-v21", "gr00t", "mcap", "onnx", "npz")   # gr00t: exit 7 for now
 
 
 class Usage(Exception):
@@ -80,7 +80,7 @@ def _pct(r: dict) -> str:
 
 def _load_program(path: str):
     p = Path(path)
-    if not p.exists():
+    if not p.is_file():          # a name like `sort2` is an example (a directory named so is not a program)
         ex = Path(__file__).resolve().parents[1] / "examples" / f"{path}.json"
         if ex.exists():
             p = ex
@@ -191,7 +191,7 @@ def _train_config(args):
                        seeds=tuple(range(seeds)), device=args.device, val_every=args.val_every,
                        sim_val_every=p["sim_val_every"] if args.sim_val_every is None else args.sim_val_every,
                        sim_val_episodes=p["sim_val_episodes"] if args.sim_val_episodes is None else args.sim_val_episodes,
-                       sim_val_workers=args.sim_val_workers, threads=args.threads)
+                       sim_val_workers=args.sim_val_workers, threads=args.threads, dagger=getattr(args, "dagger", 0) or 0)
 
 
 def _run_train(args, dataset_dir, out_dir, cfg, quiet=False):
@@ -271,32 +271,15 @@ def cmd_eval(args) -> int:
 
 
 def cmd_export(args) -> int:
-    from .control import Unsupported
-    from .dataset import lerobot_episodes
-    from .datasets import lerobot as lr
+    from .exports import export
 
-    if args.format in ("gr00t", "mcap", "onnx"):
-        raise Unsupported(f"--format {args.format} is not available in this build yet",
-                          "export lerobot (v3.0), lerobot-v21 or npz")
-    src = Path(args.source)
-    out = Path(args.out)
-    if args.format == "npz":
-        out.mkdir(parents=True, exist_ok=True)
-        import shutil
-        for name in ("episodes.npz", "meta.json", "task.json"):
-            shutil.copyfile(src / name, out / name)
-        res = {"format": "npz", "path": str(out), "validation": {"ok": True, "detail": "copied"}}
-    else:
-        schema, eps = lerobot_episodes(src)
-        write = lr.write_v3 if args.format == "lerobot" else lr.write_v21
-        write(out, schema, eps)
-        v = lr.validate(out)
-        res = {"format": args.format, "path": str(out), "validation": {"ok": v["ok"], "detail": v}}
-    res["files"] = sorted(str(p.relative_to(out)) for p in out.rglob("*") if p.is_file())
+    res = export(args.source, args.format, args.out)
     _emit_json(args, res)
     if not args.json:
-        _say(args, f"Export   {args.format} -> {out} ({len(res['files'])} files) · "
+        _say(args, f"Export   {args.format} -> {args.out} ({len(res['files'])} files) · "
                    f"{'valid' if res['validation']['ok'] else 'INVALID'}")
+        for t in res.get("topics") or []:
+            _say(args, f"  {t['topic']:<24} {t['type']:<32} {t['messages']:>9,} messages")
     return EXIT_OK if res["validation"]["ok"] else EXIT_ERROR
 
 
@@ -331,7 +314,7 @@ def cmd_run(args) -> int:
         return EXIT_ERROR
     ds = stage("dataset", lambda: build(spec, out / "dataset", episodes=p["dataset"]["episodes"],
                                         workers=_workers(args.workers), on_episode=lambda d, n, s: prog.update(d, n)))
-    targs = argparse.Namespace(policy="bc-mlp", steps=None, batch=512, lr=1e-3, seeds=None, device="cpu",
+    targs = argparse.Namespace(policy=None, steps=None, batch=512, lr=1e-3, seeds=None, device="cpu",
                                val_every=1000, sim_val_every=None, sim_val_episodes=None, sim_val_workers=2,
                                threads=2, preset=args.preset)
     tr = stage("train", lambda: _run_train(args, out / "dataset", out / "run", _train_config(targs), quiet=args.json))
@@ -412,7 +395,7 @@ def parser() -> argparse.ArgumentParser:
     add(p, "dataset")
     add(p, "--out", required=True)
     add(p, "--preset", choices=("quick", "realistic"), default="realistic")
-    add(p, "--policy", default="bc-mlp", help="bc-mlp (privileged state) or bc-mlp-noisy")
+    add(p, "--policy", default=None, help="bc-mlp-noisy or bc-mlp (default: the one the dataset's observations fit)")
     add(p, "--steps", type=int, default=None)
     add(p, "--batch", type=int, default=512)
     add(p, "--lr", type=float, default=1e-3)
@@ -424,6 +407,8 @@ def parser() -> argparse.ArgumentParser:
     add(p, "--sim-val-workers", type=int, default=2)
     add(p, "--threads", type=int, default=2)
     add(p, "--resume", action="store_true")
+    add(p, "--dagger", type=int, default=0, help="DAgger rounds after training (the policy drives, the expert labels); "
+                                                 "with noisy_state it does not help yet, see dagger.py")
     common(p)
     p.set_defaults(fn=cmd_train)
 
@@ -439,8 +424,8 @@ def parser() -> argparse.ArgumentParser:
     common(p)
     p.set_defaults(fn=cmd_eval)
 
-    p = sub.add_parser("export", help="write a dataset in another format")
-    add(p, "source")
+    p = sub.add_parser("export", help="write a dataset (or, for onnx, a run) in another format")
+    add(p, "source", help="dataset directory, or a run directory for --format onnx")
     add(p, "--format", choices=EXPORT_FORMATS, default="lerobot")
     add(p, "--out", required=True)
     common(p)

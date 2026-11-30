@@ -12,3 +12,20 @@ $ tt serve changh95/GR00T-N1.7-3B-p150@d173d98ee2955422c7d49e9a99dfc3e7732e9df5 
   ✓ container started  13.9s
 
 template parsing error: template: :1:127: executing "" at <slice . 0 17>: error calling slice: index out of range: 17
+
+== v1-era result: NOT ready after 1209 s; last log 20:08:39 'convert Qwen3VlVisionModel: done'; spin (2127 voluntary ctx switches, all early)
+$ tt model stop changh95/GR00T-N1.7-3B-p150   (20:28:16Z)
+✓ stopping tt-model-gr00t-n1.7-3b-p150-default  killed — mesh reset ran  2m 42s
+  ⚠ the server did not exit on SIGTERM, so the mesh was left dirty; tt-smi -r
+  ✓ stopped 1 container(s)
++163s
+$ tt model pull changh95/GR00T-N1.7-3B-p150 --bundle   (back to the current revision)
+  ✓ pulled changh95/GR00T-N1.7-3B-p150
+changh95/GR00T-N1.7-3B-p150 installed — serve it with `tt serve 
+exit=0 +12s
+ installed revision b721b26d417d598a69b856d3cf03d64036df0184 tt-model/gr00t-n1.7-3b-p150:fe9b3da76223
+tt-model-cohost-speech-blackhole-p150
+tt-model-cohost-vision-p150
+tt-model-gpt-oss-20b-blackhole-fast-p150
+ chip0 fw 19.17.1.0 chip1 fw 19.17.1.0 chip2 fw 19.17.1.0 chip3 fw 19.17.1.0
+  98G

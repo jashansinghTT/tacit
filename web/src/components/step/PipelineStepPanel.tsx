@@ -7,45 +7,45 @@ import { copyText } from '@/lib/clipboard'
 import { formatDuration } from '@/lib/duration'
 import { isFinal, useCancelJob, useCommandPreview, useJobFeed, useRunStep } from '@/lib/jobs'
 import { formatLogLine } from '@/lib/log'
+import { markSeen } from '@/lib/seen'
 import { JobLogModal } from './JobLogModal'
 import { StepPanel, type ChecklistRow, type StepParam, type StepStatus } from './StepPanel'
 
 // ------------------------------------------------------------------------------------ params
 type ParamSpec = Omit<StepParam, 'name' | 'value'> & { toApi?: (v: string | number | boolean) => unknown; fromApi?: (v: unknown) => string | number | boolean }
 
-const SPLITS = [
-  { value: 'test_id,test_ood', label: 'test-id and test-ood' },
-  { value: 'test_id', label: 'test-id' },
-  { value: 'test_ood', label: 'test-ood' },
-]
-
-/** How each known run param is edited. Unknown params, and ids the step sets itself, are not shown. */
+/**
+ * How each known run param is edited. Unknown params, and ids the step sets itself, are not shown. A dataset's
+ * `source` is scripted only in this build (human and mix answer 501), so it is not offered either.
+ */
 const PARAMS: Record<string, ParamSpec> = {
   preset: { label: 'Preset', type: 'enum', options: [{ value: 'quick', label: 'quick' }, { value: 'realistic', label: 'realistic' }] },
   episodes: { label: 'Episodes', type: 'int', min: 1, max: 100_000 },
-  source: { label: 'Demonstrations', type: 'enum', options: [{ value: 'scripted', label: 'scripted' }, { value: 'human', label: 'human' }, { value: 'mix', label: 'mix' }] },
   seed: { label: 'Seed', type: 'int', min: 0 },
   steps: { label: 'Steps', type: 'int', min: 100, max: 1_000_000 },
   seeds: { label: 'Seeds', type: 'int', min: 1, max: 10 },
   policy: { label: 'Policy', type: 'enum', options: [{ value: 'bc-mlp-noisy', label: 'bc-mlp-noisy' }, { value: 'bc-mlp', label: 'bc-mlp' }] },
-  splits: { label: 'Splits', type: 'enum', options: SPLITS, fromApi: (v) => (Array.isArray(v) ? v.join(',') : String(v)), toApi: (v) => String(v).split(',') },
   baseline: { label: 'Baseline', type: 'enum', options: [{ value: 'scripted', label: 'scripted' }, { value: 'none', label: 'none' }] },
   format: {
     label: 'Format',
     type: 'enum',
-    options: ['lerobot', 'lerobot-v21', 'gr00t', 'mcap', 'onnx', 'npz'].map((f) => ({ value: f, label: f })),
+    // gr00t, mcap and onnx exports answer 501 in this build: not offered
+    options: ['lerobot', 'lerobot-v21', 'npz'].map((f) => ({ value: f, label: f })),
   },
   port: { label: 'Port', type: 'int', min: 1024, max: 65535 },
 }
 
+/** A trained run or the scripted expert: GR00T and replay targets are not in this build yet (they answer 501). */
 function targetSpec(defaultTarget: unknown): ParamSpec {
-  const opts = [String(defaultTarget), 'scripted', 'gr00t', 'replay'].filter((v, i, a) => a.indexOf(v) === i)
-  return { label: 'Policy to evaluate', type: 'enum', options: opts.map((v) => ({ value: v, label: v === 'gr00t' ? 'GR00T N1.7 (chip 3)' : v })) }
+  const opts = [String(defaultTarget), 'scripted'].filter((v, i, a) => a.indexOf(v) === i)
+  return { label: 'Policy to evaluate', type: 'enum', options: opts.map((v) => ({ value: v, label: v === 'scripted' ? 'scripted expert' : v })) }
 }
 
 function paramsOf(step: PipelineStep, values: Record<string, unknown>): StepParam[] {
   const out: StepParam[] = []
   for (const [name, def] of Object.entries(step.run?.params ?? {})) {
+    // ids the step chose itself (an export's source dataset) are not edited here
+    if (step.key === 'export' && name === 'source') continue
     const spec = name === 'target' && step.key === 'eval' ? targetSpec(def) : PARAMS[name]
     if (!spec) continue
     const v = values[name] ?? def
@@ -134,7 +134,12 @@ export function PipelineStepPanel({
   const cancel = useCancelJob()
 
   // Follow the job the step names, or the one this panel just started (until the step catches up).
-  const jobId = startedJob && startedJob !== step.job_id && runStep.isSuccess ? startedJob : step.job_id
+  // A step may stop naming a job it ran (a cancelled task check): keep showing the last one seen.
+  const [seenJob, setSeenJob] = useState<string | null>(null)
+  useEffect(() => {
+    if (step.job_id) setSeenJob(step.job_id)
+  }, [step.job_id])
+  const jobId = startedJob && startedJob !== step.job_id && runStep.isSuccess ? startedJob : (step.job_id ?? seenJob)
   useEffect(() => {
     if (startedJob && step.job_id === startedJob) setStartedJob(null)
   }, [step.job_id, startedJob])
@@ -146,10 +151,16 @@ export function PipelineStepPanel({
   const runParams = useMemo(() => ({ ...(defaults ?? {}), ...edits }), [defaults, edits])
   const preview = useCommandPreview(skillId, step.key, edited && skillId ? runParams : null)
 
-  // The panel's state: the live job when there is one, else the step's own.
-  let status: StepStatus = step.status === 'idle' && !step.command ? 'waiting' : (step.status as StepStatus)
+  // The panel's state: the live job when there is one, else the step's own. A step waits when the
+  // backend says so (DECISIONS 34) or has no command yet (its input does not exist).
+  const waits = step.status === 'waiting' || (step.status === 'idle' && (!step.command || (!step.run && /^needs\b/i.test(step.summary))))
+  let status: StepStatus = waits ? 'waiting' : (step.status as StepStatus)
   if (job && !isFinal(job.status)) status = job.status === 'cancelling' ? 'running' : (job.status as StepStatus)
-  else if (job && (job.status === 'failed' || job.status === 'cancelled') && step.status !== 'running' && step.status !== 'queued') status = job.status
+  else if (job && (job.status === 'failed' || job.status === 'cancelled') && step.status !== 'running' && step.status !== 'queued' && step.status !== 'waiting') status = job.status
+  // the job's own snapshot is fresher than a step that still says it runs
+  else if (job && job.id === step.job_id && (step.status === 'running' || step.status === 'queued')) status = job.status as StepStatus
+  // a job this panel follows finished while the step itself names none (the run-all panel)
+  else if (job && job.status === 'done' && step.status === 'idle' && !step.job_id) status = 'done'
   if (runStep.isPending) status = 'queued'
   const active = status === 'running' || status === 'queued'
   const now = useNow(active)
@@ -206,7 +217,9 @@ export function PipelineStepPanel({
             ? undefined
             : preview.pending
               ? 'Updating the command for your settings…'
-              : [
+              : preview.error || !preview.command
+                ? 'This edit is not shown in the command above; the job records the exact command it runs.'
+                : [
                   'With your settings. The job records the exact command it runs.',
                   preview.unrendered.length ? `${preview.unrendered.join(', ')} ${preview.unrendered.length === 1 ? 'goes' : 'go'} to the job but ${preview.unrendered.length === 1 ? 'has' : 'have'} no flag here.` : '',
                 ]
@@ -220,14 +233,21 @@ export function PipelineStepPanel({
         log={jobId ? feed.lines : undefined}
         error={status === 'failed' ? asFailure(job?.error ?? null) ?? (step.summary ? { cause: step.summary } : null) : null}
         errorLive={feed.failedWhileWatching}
-        resultLine={res.line ?? (step.summary || null)}
+        resultLine={status === 'waiting' ? null : (res.line ?? (step.summary || null))}
         result={status === 'done' ? res.body : undefined}
         duration={took}
         starting={runStep.isPending}
         onRun={step.run && step.command ? run : undefined}
         onRetry={step.run && step.command ? run : undefined}
         onCancel={jobId && !isFinal(job?.status) && job?.status !== 'cancelling' ? () => cancel.mutate(jobId) : undefined}
-        onFullLog={jobId ? () => setLogOpen(true) : undefined}
+        onFullLog={
+          jobId
+            ? () => {
+                setLogOpen(true)
+                if (job?.status === 'failed') markSeen(jobId)
+              }
+            : undefined
+        }
         onCopyLog={feed.lines.length ? copyLog : undefined}
         menu={[
           ...extraMenu,
