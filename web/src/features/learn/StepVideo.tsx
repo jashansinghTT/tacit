@@ -1,5 +1,4 @@
 import { useState, type ReactNode } from 'react'
-import { VideoOff } from 'lucide-react'
 import { cn } from '@/lib/cn'
 import { nearestFrame } from '@/lib/geometry'
 import { OverlayCanvas } from '@/components/overlay/OverlayCanvas'
@@ -31,7 +30,7 @@ export function StepVideo({
   const src = lesson.video
   return (
     <div
-      className={cn(fit === 'fill' ? 'absolute inset-0' : 'relative', 'overflow-hidden bg-ink-950', className)}
+      className={cn(fit === 'fill' ? 'absolute inset-0' : 'relative', 'overflow-hidden bg-tacit-media', className)}
       style={fit === 'aspect' ? { aspectRatio: `${W} / ${H}` } : undefined}
       data-testid={testId}
     >
@@ -55,12 +54,10 @@ export function StepVideo({
           aria-label={`${lesson.expert.name} performing step ${step.index}: ${step.title}`}
         />
       ) : (
-        <div className="absolute inset-0 grid place-items-center grid-bg">
-          {step.keyframe ? (
-            <img src={step.keyframe} alt="" className="absolute inset-0 size-full object-contain opacity-80" />
-          ) : null}
-          <span className="relative flex items-center gap-1.5 rounded-sm bg-ink-900/85 px-2 py-1 text-[11px] text-fg-subtle">
-            <VideoOff className="size-3.5" /> Video unavailable; motion overlay only
+        <div className="absolute inset-0 grid place-items-center">
+          {step.keyframe ? <img src={step.keyframe} alt="" className="absolute inset-0 size-full object-contain opacity-80" /> : null}
+          <span className="relative rounded-vesper-1 bg-vesper-static-black/85 px-vesper-2 py-vesper-1 font-vesper-mono text-[0.6875rem] text-vesper-static-white/80">
+            Video unavailable: motion overlay only
           </span>
         </div>
       )}

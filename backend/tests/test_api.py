@@ -113,6 +113,24 @@ def _wait(client, job_id, timeout=120):
     raise AssertionError("job timed out")
 
 
+def test_a_title_given_at_the_start_is_kept_as_typed(api, tmp_path):
+    """qa H9: New skill's Start stored 'Check Candle Jars' (the writer's casing); the CLI pins it with a PATCH."""
+    sid = api.post("/api/skills", json={"source": "sample", "sample_id": "smp_unit", "title": "check candle jars"}).json()["skill_id"]
+    sk = api.get(f"/api/skills/{sid}").json()
+    assert (sk["title"], sk["title_locked"]) == ("check candle jars", True)
+    assert _wait(api, api.post(f"/api/skills/{sid}/process").json()["job_id"])["status"] == "done"
+    assert api.get(f"/api/skills/{sid}").json()["title"] == "check candle jars"   # the writer named it STRUCTURE's title before
+    live = api.post("/api/skills", json={"source": "live", "title": "inspect welds"}).json()["skill_id"]
+    assert api.get(f"/api/skills/{live}").json()["title"] == "inspect welds"
+    clip = tmp_path / "c.mp4"
+    _video(clip, seconds=1.0)
+    with clip.open("rb") as fh:
+        up = api.post("/api/skills", files={"file": ("c.mp4", fh, "video/mp4")}, data={"title": "place flowers in a vase"}).json()["skill_id"]
+    assert api.get(f"/api/skills/{up}").json()["title_locked"] is True
+    plain = api.post("/api/skills", json={"source": "sample", "sample_id": "smp_unit"}).json()["skill_id"]
+    assert not api.get(f"/api/skills/{plain}").json().get("title_locked")   # no title given: the writer names it
+
+
 def test_full_flow_process_list_license_pack(api):
     sid = api.post("/api/skills", json={"source": "sample", "sample_id": "smp_unit"}, headers=H).json()["skill_id"]
     job = _wait(api, api.post(f"/api/skills/{sid}/process").json()["job_id"])
@@ -294,4 +312,6 @@ def test_review_regressions(api):
 def test_health_says_which_tacit_this_is(api):
     from tacit import __version__, config
     h = api.get("/api/health").json()
-    assert h == {"ok": True, "version": __version__, "home": str(config.HOME), "recipe": "default", "pid": os.getpid()}
+    assert h == {"ok": True, "version": __version__, "home": str(config.HOME), "data": str(config.DATA.absolute()), "recipe": "default",
+                 "pid": os.getpid()}
+    assert os.path.isabs(h["data"])   # ui2 shows where the data lives

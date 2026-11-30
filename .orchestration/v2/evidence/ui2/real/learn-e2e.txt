@@ -1,0 +1,11 @@
+learn e2e: sk_44d07d71 "Check candle jars", 6 steps, voice question: Why do I use my left hand for this step?
+
+Running 6 tests using 1 worker
+
+[1/6] e2e/learn.spec.ts:64:1 › lessons: the trainee sees the lessons with their progress, and the old link still works
+[2/6] e2e/learn.spec.ts:77:1 › lesson: the step demo loops with narration, captions and the expert's why
+[3/6] e2e/learn.spec.ts:103:1 › practice: the camera gets a live score, a hint and saved progress
+[4/6] e2e/learn.spec.ts:123:1 › tutor: answers a typed question and speaks the answer
+[5/6] e2e/learn.spec.ts:134:1 › tutor: answers a spoken question with its transcript
+[6/6] e2e/learn.spec.ts:149:1 › quiz: a passing quiz is recorded under the trainee and shows in Progress
+  6 passed (1.2m)

@@ -246,6 +246,14 @@ def start_run(skill_id: str, mode: str, seed: int, realtime: bool = True) -> str
     return rid
 
 
+def watch(skill_id: str, eval_id: str, job: dict, row: dict, realtime: bool = True) -> str:
+    """Register a replay of one evaluated episode (`tacit_sim.evaluate.episode_job`); stream it like any run."""
+    rid = new_id("rr")
+    RUNS[rid] = {"skill_id": skill_id, "mode": job["mode"], "seed": job["seed"], "realtime": realtime,
+                 "created": now(), "episode": {"eval_id": eval_id, "job": job, "row": row}}
+    return rid
+
+
 def note_gr00t(msg: dict) -> None:
     """The sim queries GR00T itself; count its calls so the Box shows chip 3 at work."""
     if msg.get("type") == "gr00t" and isinstance(msg.get("ms"), (int, float)):
@@ -262,19 +270,25 @@ async def stream(ws: WebSocket, run_id: str) -> None:
         await ws.close()
         return
     ts = sim()
-    skill = load_skill(meta["skill_id"])
-    kwargs: dict[str, Any] = {"seed": meta["seed"]}
-    if meta["mode"] == "policy":
-        kwargs["policy_path"] = skill["robot"]["policy"]["policy_path"]
-    if meta["mode"] == "replay":
-        wp = wrist_path(meta["skill_id"])
-        if not wp:
-            raise ValueError("This skill has no recorded hand path to replay.")
-        kwargs["human_path"] = ts.retarget_wrist_path(wp[0], wp[1], wp[2])
-    if meta["mode"] == "gr00t":
-        kwargs["gr00t_url"] = endpoints()["gr00t"].url
-    prog = policy_program(skill) if meta["mode"] == "policy" else program_for(skill)
-    runner = ts.Runner(prog, meta["mode"], **kwargs)
+    episode = meta.get("episode")
+    if episode:               # a v2 eval's episode, re-run as it was evaluated (DECISIONS 38)
+        from tacit_sim.evaluate import episode_runner, trial_check
+        runner = episode_runner(episode["job"])
+        ident = {"eval_id": episode["eval_id"], **{k: episode["row"][k] for k in ("split", "seed", "arm")}}
+    else:
+        skill = load_skill(meta["skill_id"])
+        kwargs: dict[str, Any] = {"seed": meta["seed"]}
+        if meta["mode"] == "policy":
+            kwargs["policy_path"] = skill["robot"]["policy"]["policy_path"]
+        if meta["mode"] == "replay":
+            wp = wrist_path(meta["skill_id"])
+            if not wp:
+                raise ValueError("This skill has no recorded hand path to replay.")
+            kwargs["human_path"] = ts.retarget_wrist_path(wp[0], wp[1], wp[2])
+        if meta["mode"] == "gr00t":
+            kwargs["gr00t_url"] = endpoints()["gr00t"].url
+        prog = policy_program(skill) if meta["mode"] == "policy" else program_for(skill)
+        runner = ts.Runner(prog, meta["mode"], **kwargs)
     q: asyncio.Queue = asyncio.Queue(maxsize=240)
     loop = asyncio.get_running_loop()
     stop = threading.Event()
@@ -311,8 +325,12 @@ async def stream(ws: WebSocket, run_id: str) -> None:
             if msg is None:
                 break
             note_gr00t(msg)
+            if episode and msg.get("type") == "meta":
+                msg = {**msg, "episode": ident}
+            if episode and msg.get("type") == "done":
+                msg = {**msg, "trial": {**ident, **trial_check(episode["row"], msg), "evaluated": episode["row"]}}
             await ws.send_json(msg)
-            if msg.get("type") == "done":
+            if msg.get("type") == "done" and not episode:
                 skill = load_skill(meta["skill_id"])
                 skill.setdefault("robot", {}).setdefault("runs", []).append(
                     {"id": run_id, "mode": meta["mode"], "success": msg.get("success"), "at": now()})

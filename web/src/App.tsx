@@ -1,15 +1,13 @@
-import { lazy, Suspense, type ReactNode } from 'react'
+import { lazy, Suspense } from 'react'
 import { Navigate, Route, Routes, useLocation, useParams } from 'react-router-dom'
 import { AppShell } from '@/components/layout/AppShell'
-import { LegacyPage } from '@/components/layout/LegacyPage'
 import { MOCK } from '@/lib/api/client'
 
 const Skills = lazy(() => import('@/pages/Skills'))
 const NewSkill = lazy(() => import('@/pages/NewSkill'))
 const SkillPage = lazy(() => import('@/pages/Skill'))
-const Learn = lazy(() => import('@/pages/Learn'))
+const Lessons = lazy(() => import('@/pages/Lessons'))
 const Lesson = lazy(() => import('@/pages/Lesson'))
-const RobotLab = lazy(() => import('@/pages/RobotLab'))
 const Runs = lazy(() => import('@/pages/Runs'))
 const BoxPage = lazy(() => import('@/pages/Box'))
 const NotFound = lazy(() => import('@/pages/NotFound'))
@@ -31,7 +29,15 @@ function Redirect({ to }: { to: string | ((params: Record<string, string | undef
   return <Navigate to={`${p}${query ? `?${query}` : ''}${hash}`} replace />
 }
 
-const legacy = (page: ReactNode) => <LegacyPage>{page}</LegacyPage>
+/** The Robot Lab's parts live in the skill's pipeline now: each lab mode opens its step there. */
+const LAB_MODE_STEP: Record<string, string> = { replay: 'task', train: 'train', evaluate: 'eval', policy: 'eval', gr00t: 'eval' }
+
+function RobotLabRedirect() {
+  const { skillId } = useParams()
+  const { search } = useLocation()
+  const mode = new URLSearchParams(search).get('mode') ?? 'train'
+  return <Navigate to={`/skills/${skillId}#step-${LAB_MODE_STEP[mode] ?? 'train'}`} replace />
+}
 
 export default function App() {
   return (
@@ -41,12 +47,11 @@ export default function App() {
           <Route path="/" element={<Skills />} />
           <Route path="/new" element={<NewSkill />} />
           <Route path="/skills/:id" element={<SkillPage />} />
-          <Route path="/lessons" element={legacy(<Learn />)} />
-          <Route path="/lessons/:skillId" element={legacy(<Lesson />)} />
+          <Route path="/lessons" element={<Lessons />} />
+          <Route path="/lessons/:skillId" element={<Lesson />} />
           <Route path="/runs" element={<Runs />} />
           <Route path="/box" element={<BoxPage />} />
-          {/* The Robot Lab stays reachable until its parts live in the skill's pipeline (checklist 9). */}
-          <Route path="/robot/:skillId" element={legacy(<RobotLab />)} />
+          <Route path="/robot/:skillId" element={<RobotLabRedirect />} />
 
           <Route path="/studio" element={<Redirect to="/new" />} />
           <Route path="/skills" element={<Redirect to="/" />} />

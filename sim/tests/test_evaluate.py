@@ -59,6 +59,32 @@ def test_policy_against_scripted_baseline_is_paired(tmp_path, sort2, tiny_policy
     assert [r for r in res["episodes"] if r["arm"] == "target"] == serial["episodes"]
 
 
+@pytest.mark.slow
+def test_an_evaluated_episode_replays_exactly(tmp_path, sort2, tiny_policy):
+    """DECISIONS 38: Watch re-runs an evaluated episode (split, seed, variation, noise, policy) and checks it."""
+    import json
+
+    from tacit_sim.evaluate import episode_job, episode_runner, read_episodes, trial_check
+
+    spec = task.default_spec(sort2)       # noisy observations and per-episode variation: the hard case
+    path = tiny_policy["train"]["policy_path"]
+    evaluate(spec, path, splits=["test_id"], episodes=2, workers=2, baseline="scripted", out_dir=tmp_path / "ev")
+    assert json.loads((tmp_path / "ev" / "task.json").read_text()) == task.validate(spec)
+    rows = read_episodes(tmp_path / "ev")
+    assert len(rows) == 4 and {r["arm"] for r in rows} == {"target", "baseline"}
+    for row in rows:
+        target = path if row["arm"] == "target" else "scripted"
+        frames = list(episode_runner(episode_job(spec, target, row["split"], row["seed"], row["arm"])).frames(realtime=False))
+        assert frames[0]["type"] == "meta" and frames[0]["seed"] == row["seed"]
+        done = frames[-1]
+        assert done["type"] == "done" and sum(f["type"] == "state" for f in frames) == done["steps"] + 1
+        check = trial_check(row, done)
+        assert check == {"matches": True, "message": "matches the evaluated trial", "differences": []}, (row, done)
+    off = trial_check({**rows[0], "steps": rows[0]["steps"] + 1}, {**rows[0]})
+    assert not off["matches"] and off["message"] == (f"differs from the evaluated trial: steps {rows[0]['steps'] + 1} "
+                                                     f"-> {rows[0]['steps']}")
+
+
 def test_held_out_split_needs_its_variation(sort2):
     with pytest.raises(TaskError, match="held-out"):
         evaluate(task.v1_spec(sort2), "scripted", splits=["test_ood"], episodes=1, workers=1)

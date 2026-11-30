@@ -15,7 +15,7 @@ from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 from . import commands, failures, jobs, people, reflex, runall, seed, steps
 from .box import box_status
-from .config import HOME, MEDIA, SAMPLES, VERSION, WEB_DIST, WEB_PUBLIC, endpoints, ensure_dirs, model_label, recipe_name
+from .config import DATA, HOME, MEDIA, SAMPLES, VERSION, WEB_DIST, WEB_PUBLIC, endpoints, ensure_dirs, model_label, recipe_name
 from .db import LessonProgress, SkillRow, User, init_db, select, session
 from .exchange import market
 from .learn import audit, i18n, practice
@@ -131,9 +131,15 @@ def recover_interrupted_jobs() -> list[str]:
                 row.payload = json.dumps(payload)
                 s.add(row)
                 continue
-            card = failures.interrupted(row.id, payload.get("cli"), row.stage, str(jobs.log_path(row.id)))
+            line = jobs.append_line(row.id, failures.INTERRUPTED, "error")   # the log says why it stopped
+            for st in payload.get("stages") or []:
+                if st.get("name") == row.stage and st.get("status") == "running":
+                    st["status"] = "failed"
+            card = failures.interrupted(row.id, payload.get("cli"), row.stage, str(jobs.log_path(row.id)),
+                                        stages=payload.get("stages"), log_line=line["n"])
             row.status, row.error, row.finished_at = "failed", card["cause"], now()
-            payload.update(status="failed", error=card, finished_at=row.finished_at)
+            payload.update(status="failed", error=card, finished_at=row.finished_at,
+                           log_tail=(payload.get("log_tail") or [])[-(jobs.LOG_TAIL - 1):] + [line])
             row.payload = json.dumps(payload)
             s.add(row)
             if row.kind == "process" and row.skill_id:
@@ -194,15 +200,17 @@ def user_id(x_tacit_user: str | None) -> str:
 # ------------------------------------------------------------------------------------ system
 @app.get("/api/health")
 async def health_():
-    """Identity and liveness, no model probes: tt and `tacit status` tell this app from another one by `home`."""
-    return {"ok": True, "version": VERSION, "home": str(HOME), "recipe": recipe_name(), "pid": os.getpid()}
+    """Identity and liveness, no model probes: tt and `tacit status` tell this app from another one by `home`;
+    `data` is where its skills, jobs and datasets live (absolute)."""
+    return {"ok": True, "version": VERSION, "home": str(HOME), "data": str(DATA.absolute()), "recipe": recipe_name(), "pid": os.getpid()}
 
 
 @app.get("/api/box")
 async def box_():
     from .models import vision
     from .models.speech import GATE
-    return {**(await box_status()), "speech_queue": GATE.waiting(), "vision_queue": vision.GATE.snapshot()}
+    return {**(await box_status()), "speech_queue": GATE.waiting(), "vision_queue": vision.GATE.snapshot(),
+            "ps_command": commands.render_tt("model", "ps")["command"]}   # what serves each chip, from a terminal
 
 
 @app.get("/api/users")
@@ -323,7 +331,9 @@ def _expert(name, fallback: dict) -> dict:
 
 def _new_skill(sid: str, expert: dict, source: dict, title: str | None, consented: bool = False) -> dict:
     from .db import now
+    title = title if title and str(title).strip() else None
     skill = {"id": sid, "title": title or "New skill", "title_hint": title, "summary": "", "status": "draft", "created_at": now(),
+             "title_locked": bool(title),   # a title given at the start is kept as typed (the CLI's PATCH does the same)
              "test": bool(title and title.startswith("QA ")),
              "expert": expert, "source": source, "steps": [], "qa": [], "verification": {"status": "pending"}, "robot": {},
              "consent": people.consent(consented, False, expert["name"] if consented else None, now() if consented else None)}

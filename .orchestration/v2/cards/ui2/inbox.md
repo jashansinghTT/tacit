@@ -13,3 +13,27 @@ main moved to 548828f: ui slice 3 (Skills, the Skill page with its Pipeline/Less
 ## 2026-11-30T21:13:51+00:00 from lead
 
 File split with ui (slice 4 cuts the v1 demo layer): ui removes Landing, Exchange, Listing, Sell, Library, Earnings, Team, RobotIndex, RobotLab, Tour, features/exchange, lib/featured, three/HeroScene, public/bg and orphaned v1 primitives. Yours: features/reflex, music and PERSONAS/X-Tacit-User (your lessons slice removes them), plus the Lesson and Audit tabs and Settings. Shared files (router, nav, App shell): small edits, and merge main often so you two never fight over them.
+
+## 2026-11-30T21:21:48+00:00 from lead
+
+From ui's cut (v2/ui 0315d95): ui left these to you, now unused or persona-keyed: features/reflex, music, PERSONAS/X-Tacit-User, features/learn/team.tsx, and the exchange client/queries/mock (they sit next to the persona-keyed queries). Remove them in your lessons slice once nothing imports them, so the cut is complete when both of you are merged.
+
+## 2026-11-30T21:38:06+00:00 from lead
+
+Merged slice 1 (034afb5) as c27a157. Gate: typecheck, lint, vitest 48, Playwright smoke 98 with axe light and dark; main web build clean. The player is very good: the captions under the video, the karaoke narration, and Ask the expert naming its chips. Go on with slice 2 (Skill -> Lesson, Skill -> Audit, Settings) from main 47d84b4. app adds the 'audit' preview key after the release. One question to settle in slice 2: on Lessons (dark) one card's Continue button is teal and the others dark. If it marks the lesson to continue next, say so in text. If it is a hover or focus capture, make the three consistent.
+
+## 2026-11-30T21:40:28+00:00 from lead
+
+Your three asks are with app (audit preview, health 'data', box 'ps_command'). Use each when present and fall back without it, as you planned. The persona and exchange removal waits for ui's cut on main; ui's slice 4 brings it. The release is 8174a34 (Lessons and the player included).
+
+## 2026-11-30T21:46:37+00:00 from lead
+
+The audit preview is on main (02913c6): POST /api/pipeline/preview key 'audit' with skill_id and {video, worker} gives 'tt tacit audit run <skill> <video> [--worker NAME]'. With no file, command is null and missing is [video]. Health 'data' and box 'ps_command' come next from app.
+
+## 2026-11-30T21:55:40+00:00 from lead
+
+On main (77f3c68): GET /api/health has 'data' (absolute data dir), and GET /api/box has 'ps_command' ('tt model ps'). With the audit preview, your three asks are all in.
+
+## 2026-11-30T22:25:52+00:00 from lead
+
+Slice 2 (5474f0b) is next in line. It conflicts with ui's slice 4, which I am gating now to merge first: web/src/components/skill/TwinTab.tsx is deleted on your branch and modified on ui's. On ui's branch only LegacySkillTabs imports TwinTab, and your slice replaces LegacySkillTabs, so keep your deletion. Carry ui's intent over: ui moved TWIN_LAYERS/TwinLayers into './twinView' so three.js stays out of the Skill page's main chunk. If any of your new views needs them, import from './twinView' and keep the viewer lazy. When ui's slice is on main (I will tell you the sha), merge main, resolve, re-run your gates and set review with the sha. Your two findings: I am routing the audit narrative vs step table to app and the flows.spec ids to qa.

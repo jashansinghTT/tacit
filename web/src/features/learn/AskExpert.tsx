@@ -1,17 +1,23 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react'
-import { AnimatePresence, motion } from 'framer-motion'
-import { AlertTriangle, ArrowUp, Languages, Loader2, Mic, Square, Volume2 } from 'lucide-react'
+import { Admonition } from '@tenstorrent/vesper/admonition'
+import { Chip } from '@tenstorrent/vesper/chip'
+import { IconButton } from '@tenstorrent/vesper/icon-button'
+import { ArrowUp, Microphone, Stop } from '@tenstorrent/vesper/icons'
+import { ProgressBar } from '@tenstorrent/vesper/progress-bar'
+import { StatusIndicator } from '@tenstorrent/vesper/status-indicator'
+import { Tag } from '@tenstorrent/vesper/tag'
+import { TextButton } from '@tenstorrent/vesper/text-button'
+import { Typography } from '@tenstorrent/vesper/typography'
 import { cn } from '@/lib/cn'
-import { useBox } from '@/lib/api/queries'
+import { fmtMs } from '@/lib/format'
 import { useMicrophone } from '@/lib/media'
 import { useApp } from '@/lib/store'
-import { fmtMs } from '@/lib/format'
-import { Avatar, Badge, IconButton, Select } from '@/components/ui'
-import { LevelMeter } from '@/components/speech/Speech'
+import { MONO_STATUS } from '@/components/step/status'
 import { useLessonCtx } from './context'
 import { useNarration } from './narration'
+import { firstName } from './StepDetail'
 import { useLesson } from './store'
-import { splitSentences, TUTOR_LANGS, useTutor, type Turn } from './useTutor'
+import { splitSentences, useTutor, type Turn } from './useTutor'
 
 function lowerFirst(s: string) {
   return s ? s[0].toLowerCase() + s.slice(1) : s
@@ -35,111 +41,101 @@ function suggestionsFor(lang: string, title: string, n: number): string[] {
   return [`Why ${lowerFirst(title)}?`, `What is the most common mistake in step ${n}?`, `How do I know step ${n} is done right?`]
 }
 
-function Answer({ turn, onReplay, onRetry, onSource }: { turn: Turn; onReplay: () => void; onRetry: () => void; onSource: (step: number) => void }) {
-  const { lesson } = useLessonCtx()
-  const voiceQueued = (useSpeechQueue().interactive ?? 0) > 0
-  const sentences = useMemo(() => splitSentences(turn.answer), [turn.answer])
-  const first = lesson.expert.name.split(' ')[0]
+/** A tutor source id as a chip: `st3` is step 3; `qa:…` is one of the expert's own answers. */
+function Sources({ sources, expert, onStep }: { sources: string[]; expert: string; onStep: (n: number) => void }) {
+  const steps = [...new Set(sources.filter((s) => /^st\d+$/.test(s)).map((s) => Number(s.slice(2))))]
+  const answers = sources.filter((s) => s.startsWith('qa:')).length
+  if (!steps.length && !answers) return null
   return (
-    <div className="flex gap-2.5" data-testid="tutor-answer" data-status={turn.status} data-voicing={turn.voicing}>
-      <Avatar name={lesson.expert.name} size={26} className="mt-0.5" />
-      <div className="min-w-0 flex-1">
-        <div className="mb-1 flex items-center gap-2 text-[11px] text-fg-subtle">
-          <span className="font-medium text-fg-muted">Tutor</span>
-          <span>from {first}'s skill</span>
-          <Badge tone="violet" className="h-4 px-1.5 text-[9.5px]">
-            AI
-          </Badge>
-          {turn.speaking !== null && (
-            <span className="ml-auto inline-flex items-center gap-1 text-ion" data-testid="tutor-speaking">
-              <Volume2 className="size-3 animate-pulse" /> speaking
-            </span>
-          )}
-        </div>
-        {turn.status === 'error' ? (
-          <div className="flex items-start gap-2 rounded-lg bg-fault-soft px-3 py-2 text-[13px] text-fault" role="alert" data-testid="tutor-error">
-            <AlertTriangle className="mt-0.5 size-3.5 shrink-0" />
-            <span className="min-w-0 flex-1">{turn.error ?? 'The tutor did not answer.'}</span>
-            {turn.question && (
-              <button onClick={onRetry} className="shrink-0 font-medium text-fg hover:underline" data-testid="tutor-retry">
-                Try again
-              </button>
-            )}
-          </div>
-        ) : (
-          <p className="text-[14px] leading-relaxed text-fg-muted" data-testid="tutor-answer-text">
-            {sentences.map((s, i) => (
-              <span key={i} className={cn('transition-colors', turn.speaking === i ? 'text-fg underline decoration-ion/60 decoration-2 underline-offset-4' : turn.speaking !== null ? 'text-fg-subtle' : 'text-fg')}>
-                {s}
-              </span>
-            ))}
-            {turn.status === 'streaming' && <span className="ml-0.5 inline-block h-4 w-1.5 translate-y-0.5 animate-pulse rounded-[1px] bg-ion" aria-hidden />}
-            {turn.status === 'streaming' && !turn.answer && <span className="text-fg-subtle">{turn.transcribing ? 'Listening to your question…' : 'Thinking…'}</span>}
-          </p>
-        )}
-        {turn.status === 'done' && (
-          <div className="mt-2 flex flex-wrap items-center gap-1.5">
-            {turn.voicing && (
-              <span className="inline-flex items-center gap-1 text-[11px] text-fg-subtle" data-testid="tutor-voicing">
-                <Loader2 className="size-3 animate-spin" /> {voiceQueued ? 'speech queued on chip 1' : 'voicing on chip 1'}
-              </span>
-            )}
-            {turn.sources.map((s) => {
-              const n = Number(s.replace(/\D/g, ''))
-              return (
-                <button key={s} onClick={() => onSource(n)} className="telemetry rounded-sm bg-ion-soft px-1.5 py-0.5 text-[10px] text-ion hover:bg-ion/20">
-                  step {n}
-                </button>
-              )
-            })}
-            {!turn.voicing && turn.audio.length > 0 && (
-              <button onClick={onReplay} className="inline-flex items-center gap-1 rounded-sm px-1.5 py-0.5 text-[11px] text-fg-subtle hover:bg-white/5 hover:text-fg" data-testid="tutor-replay">
-                <Volume2 className="size-3" /> Play again
-              </button>
-            )}
-            {turn.ms != null && <span className="telemetry ml-auto text-[10px] text-fg-faint">{fmtMs(turn.ms)}</span>}
-          </div>
-        )}
-      </div>
+    <div className="flex flex-wrap items-center gap-vesper-1" aria-label="Where the answer comes from" role="group">
+      {steps.map((n) => (
+        <Chip key={n} size="sm" onChange={() => onStep(n)} aria-label={`Go to step ${n}`} data-testid="tutor-source">
+          Step {n}
+        </Chip>
+      ))}
+      {answers > 0 && (
+        <Tag size="sm" variant="accent-subtle">
+          {answers === 1 ? `${expert}'s answer` : `${answers} of ${expert}'s answers`}
+        </Tag>
+      )}
     </div>
   )
 }
 
-interface SpeechQueue {
-  listen?: number
-  interactive?: number
-  batch?: number
-  busy?: boolean
-}
-
-/** The chip-1 voice gate from /api/box: how many transcriptions and spoken replies are waiting. */
-function useSpeechQueue(): SpeechQueue {
-  const box = useBox()
-  return (box.data as { speech_queue?: SpeechQueue } | undefined)?.speech_queue ?? {}
+function Answer({ turn, expert, onReplay, onRetry, onStep }: { turn: Turn; expert: string; onReplay: () => void; onRetry: () => void; onStep: (n: number) => void }) {
+  const sentences = useMemo(() => splitSentences(turn.answer), [turn.answer])
+  return (
+    <div className="flex flex-col gap-vesper-2" data-testid="tutor-answer" data-status={turn.status} data-voicing={turn.voicing} lang={turn.lang}>
+      <Typography as="span" variant="label-xs" className="text-vesper-text-tertiary">
+        Tutor · from {expert}'s record
+      </Typography>
+      {turn.status === 'error' ? (
+        <Admonition variant="danger" size="sm" role="alert" cta={turn.question ? { children: 'Try again', onClick: onRetry } : undefined} data-testid="tutor-error">
+          {turn.error ?? 'The tutor did not answer.'}
+        </Admonition>
+      ) : (
+        <Typography variant="copy-sm" className="text-vesper-text-primary" data-testid="tutor-answer-text">
+          {sentences.map((s, i) => (
+            <span
+              key={i}
+              className={cn(
+                'transition-colors duration-vesper-fast',
+                turn.speaking === i ? 'underline decoration-vesper-border-accent-base decoration-2 underline-offset-4' : turn.speaking !== null && 'text-vesper-text-secondary',
+              )}
+            >
+              {s}
+            </span>
+          ))}
+          {turn.status === 'streaming' && !turn.answer && <span className="text-vesper-text-tertiary">{turn.transcribing ? 'Listening to your question…' : 'Thinking…'}</span>}
+        </Typography>
+      )}
+      {turn.status === 'done' && (
+        <div className="flex flex-wrap items-center gap-x-vesper-3 gap-y-vesper-1">
+          <Sources sources={turn.sources} expert={expert} onStep={onStep} />
+          {turn.voicing && <StatusIndicator as="span" state="progress" animated label="Voicing on chip 1" className={MONO_STATUS} data-testid="tutor-voicing" />}
+          {turn.speaking !== null && !turn.voicing && <StatusIndicator as="span" state="ready" label="Speaking" className={MONO_STATUS} data-testid="tutor-speaking" />}
+          {!turn.voicing && turn.speaking === null && turn.audio.length > 0 && (
+            <TextButton size="sm" variant="subtle" onClick={onReplay} data-testid="tutor-replay">
+              Play again
+            </TextButton>
+          )}
+          {turn.ms != null && (
+            <Typography as="span" variant="label-xs-mono" className="ml-auto text-vesper-text-tertiary">
+              {fmtMs(turn.ms)}
+            </Typography>
+          )}
+        </div>
+      )}
+    </div>
+  )
 }
 
 function Question({ turn }: { turn: Turn }) {
-  const waiting = (useSpeechQueue().listen ?? 0) > 0
   return (
     <div className="flex justify-end" data-testid="tutor-question">
-      <div className="max-w-[85%] rounded-xl rounded-br-sm bg-ink-600 px-3 py-2 text-[13.5px] leading-snug text-fg shadow-[inset_0_0_0_1px_var(--color-line-strong)]">
+      <div className="flex max-w-[85%] flex-col gap-vesper-half rounded-vesper-3 rounded-br-vesper-1 bg-vesper-background-accent-base px-vesper-3 py-vesper-2">
         {turn.voice && (
-          <span className="mb-0.5 flex items-center gap-1 text-[10.5px] text-fg-subtle">
-            <Mic className="size-3" /> {turn.transcribing ? (waiting ? 'waiting for the voice chip…' : 'transcribing on chip 1…') : 'you said'}
-          </span>
+          <Typography as="span" variant="label-xs" className="text-vesper-text-secondary">
+            {turn.transcribing ? 'Transcribing on chip 1' : 'You said'}
+          </Typography>
         )}
-        {turn.transcribing && !turn.question ? <span className="skeleton inline-block h-3.5 w-40 align-middle" /> : turn.question}
+        <Typography as="span" variant="copy-sm" className="text-vesper-text-primary" lang={turn.lang}>
+          {turn.question || (turn.transcribing ? '…' : '')}
+        </Typography>
       </div>
     </div>
   )
 }
 
-/** Ask the expert by voice or text; the answer streams in and is spoken sentence by sentence. */
-export function AskExpert({ className }: { className?: string }) {
+/**
+ * "Ask the expert" (design brief 9), built like TT Studio's chat: the tutor answers from the
+ * expert's recording and answers, by text or voice, and speaks each sentence as it is written.
+ * `header` is false inside the narrow-screen sheet, which has its own title.
+ */
+export function AskExpert({ className, header = true }: { className?: string; header?: boolean }) {
   const { lesson, step } = useLessonCtx()
   const goStep = useLesson((s) => s.goStep)
   const lang = useApp((s) => s.lang)
-  const setLang = useApp((s) => s.setLang)
   const tutor = useTutor(lesson.skill_id)
   const [text, setText] = useState('')
   const scroller = useRef<HTMLDivElement>(null)
@@ -148,7 +144,7 @@ export function AskExpert({ className }: { className?: string }) {
     onUtterance: (wav) => void tutor.ask({ audio: wav, filename: 'question.wav' }, lang),
   })
   const recording = mic.state === 'recording'
-  const first = lesson.expert.name.split(' ')[0]
+  const expert = firstName(lesson.expert.name)
 
   // While the trainee asks or the answer is spoken, the lesson's own voice and auto-advance wait.
   const active = recording || tutor.busy || tutor.turns.some((t) => t.speaking !== null || (t.voicing && t.status !== 'error'))
@@ -176,6 +172,7 @@ export function AskExpert({ className }: { className?: string }) {
   }, [mic.state, stopMic])
 
   const suggestions = useMemo(() => suggestionsFor(lesson.lang, step.title, step.index), [lesson.lang, step.title, step.index])
+  const lastDone = [...tutor.turns].reverse().find((t) => t.status === 'done')
 
   const submit = (e?: FormEvent) => {
     e?.preventDefault()
@@ -186,121 +183,104 @@ export function AskExpert({ className }: { className?: string }) {
   }
 
   return (
-    <section className={cn('panel flex min-h-0 flex-col', className)} aria-labelledby="ask-title" data-testid="ask-expert">
-      <header className="flex items-start justify-between gap-3 border-b border-line px-4 py-3">
-        <div className="min-w-0">
-          <h2 id="ask-title" className="text-[14px] font-medium text-fg">
+    <section className={cn('flex min-h-0 flex-col', className)} aria-labelledby={header ? 'ask-title' : undefined} aria-label={header ? undefined : 'Ask the expert'} data-testid="ask-expert">
+      {header && (
+        <div className="flex flex-col gap-vesper-1 border-b border-vesper-border-tertiary px-vesper-4 py-vesper-4">
+          <Typography as="h2" id="ask-title" variant="heading-xs">
             Ask the expert
-          </h2>
-          <p className="mt-0.5 text-[11.5px] leading-snug text-fg-subtle">Answers come from {first}'s recording and answers, written by gpt-oss-20b on chip 2 and spoken by S2 Pro.</p>
+          </Typography>
+          <Typography variant="copy-xs" className="text-vesper-text-tertiary">
+            Answers come from {expert}'s recording and answers, written by gpt-oss-20b on chip 2 and spoken on chip 1.
+          </Typography>
         </div>
-        <label className="flex shrink-0 items-center gap-1.5" title="Answer language">
-          <Languages className="size-3.5 text-fg-subtle" aria-hidden />
-          <span className="sr-only">Answer language</span>
-          <Select value={lang} onChange={(e) => setLang(e.target.value)} className="w-[104px]" data-testid="tutor-lang">
-            {TUTOR_LANGS.map((l) => (
-              <option key={l.code} value={l.code}>
-                {l.label}
-              </option>
-            ))}
-          </Select>
-        </label>
-      </header>
+      )}
 
-      <div ref={scroller} className="min-h-[220px] flex-1 space-y-4 overflow-y-auto px-4 py-4" aria-live="polite" data-testid="tutor-log">
+      <div ref={scroller} tabIndex={0} aria-label="Conversation" className="flex min-h-56 flex-1 flex-col gap-vesper-5 overflow-y-auto px-vesper-4 py-vesper-4 outline-none focus-visible:shadow-vesper-focus-ring" data-testid="tutor-log">
         {tutor.turns.length === 0 ? (
-          <div className="flex h-full flex-col justify-end gap-3">
-            <div className="flex items-center gap-2.5">
-              <Avatar name={lesson.expert.name} size={32} />
-              <p className="text-[13px] leading-snug text-fg-muted">
-                Stuck on a step? Ask why {first} does it this way, by voice or by typing.
-              </p>
-            </div>
-            <div className="flex flex-col items-start gap-1.5">
+          <div className="mt-auto flex flex-col gap-vesper-3">
+            <Typography variant="copy-sm" className="text-vesper-text-secondary">
+              Stuck on a step? Ask why {expert} does it this way, by voice or by typing.
+            </Typography>
+            <ul className="flex flex-col gap-vesper-2" lang={lesson.lang}>
               {suggestions.map((s) => (
-                <button
-                  key={s}
-                  disabled={tutor.busy}
-                  onClick={() => void tutor.ask({ question: s }, lang)}
-                  className="rounded-full bg-white/[0.03] px-3 py-1.5 text-left text-[12.5px] text-fg-muted shadow-[inset_0_0_0_1px_var(--color-line-strong)] transition-colors hover:bg-white/[0.06] hover:text-fg"
-                  data-testid="tutor-suggestion"
-                >
-                  {s}
-                </button>
+                <li key={s}>
+                  <button
+                    type="button"
+                    disabled={tutor.busy}
+                    onClick={() => void tutor.ask({ question: s }, lang)}
+                    className="w-full rounded-vesper-2 border border-vesper-border-tertiary bg-vesper-background-secondary px-vesper-3 py-vesper-2 text-left font-vesper-sans text-[0.8125rem] leading-vesper-normal text-vesper-text-secondary outline-none transition-colors duration-vesper-fast hover:bg-vesper-tint-neutral-200 hover:text-vesper-text-primary focus-visible:shadow-vesper-focus-ring disabled:opacity-50"
+                    data-testid="tutor-suggestion"
+                  >
+                    {s}
+                  </button>
+                </li>
               ))}
-            </div>
+            </ul>
           </div>
         ) : (
           tutor.turns.map((t) => (
-            <div key={t.id} className="space-y-3">
+            <div key={t.id} className="flex flex-col gap-vesper-3">
               {(t.question || t.voice) && <Question turn={t} />}
-              <Answer turn={t} onReplay={() => tutor.replay(t.id)} onRetry={() => tutor.retry(t.id)} onSource={(n) => n && goStep(n)} />
+              <Answer turn={t} expert={expert} onReplay={() => tutor.replay(t.id)} onRetry={() => tutor.retry(t.id)} onStep={goStep} />
             </div>
           ))
         )}
       </div>
+      <span role="status" className="sr-only">
+        {lastDone ? `The tutor answered: ${lastDone.answer}` : ''}
+      </span>
 
-      <div className="border-t border-line p-3">
-        <AnimatePresence>
-          {recording && (
-            <motion.div
-              initial={{ height: 0, opacity: 0 }}
-              animate={{ height: 'auto', opacity: 1 }}
-              exit={{ height: 0, opacity: 0 }}
-              className="overflow-hidden"
-            >
-              <div className="mb-2 flex items-center gap-3 rounded-lg bg-fault/[0.08] px-3 py-2 shadow-[inset_0_0_0_1px_rgb(255_93_93/0.25)]" data-testid="tutor-recording">
-                <span className="size-2 animate-pulse rounded-full bg-fault" aria-hidden />
-                <span className="text-xs text-fg">Listening. Stop when you are done, or just pause.</span>
-                <LevelMeter level={mic.level} active className="ml-auto h-5" bars={14} />
-              </div>
-            </motion.div>
-          )}
-        </AnimatePresence>
-        {mic.error && <p className="mb-2 text-[11.5px] text-fault">{mic.error}</p>}
-        <form onSubmit={submit} className="flex items-end gap-2">
-          <button
-            type="button"
-            onClick={() => (recording ? mic.end() : void mic.begin())}
-            disabled={tutor.busy && !recording}
-            aria-pressed={recording}
-            aria-label={recording ? 'Stop and send the question' : 'Ask by voice'}
-            title={recording ? 'Stop and send' : 'Ask by voice'}
-            data-testid="tutor-mic"
-            className={cn(
-              'relative grid size-10 shrink-0 place-items-center rounded-full transition-all disabled:opacity-40',
-              recording ? 'bg-fault text-white shadow-[0_0_0_4px_rgb(255_93_93/0.2),0_0_20px_rgb(255_93_93/0.45)]' : 'bg-ion-soft text-ion shadow-[inset_0_0_0_1px_rgb(60_215_255/0.35)] hover:bg-ion/20',
-            )}
-          >
-            {recording ? <Square className="size-3.5 fill-current" /> : <Mic className="size-4" />}
-          </button>
-          <div className="relative flex-1">
-            <textarea
-              value={text}
-              onChange={(e) => setText(e.target.value)}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter' && !e.shiftKey) {
-                  e.preventDefault()
-                  submit()
-                }
-              }}
-              rows={1}
-              placeholder={`Ask ${first} a question…`}
-              aria-label="Your question"
-              data-testid="tutor-input"
-              className="block max-h-28 min-h-10 w-full resize-none rounded-xl bg-ink-900 py-2.5 pr-11 pl-3.5 text-[13.5px] text-fg placeholder:text-fg-faint shadow-[inset_0_0_0_1px_var(--color-line-strong)] outline-none focus:shadow-[inset_0_0_0_1px_var(--color-ion),0_0_0_3px_rgb(60_215_255/0.15)]"
+      <div className="flex flex-col gap-vesper-2 border-t border-vesper-border-tertiary p-vesper-3">
+        {recording && (
+          <div className="flex items-center gap-vesper-3" data-testid="tutor-recording">
+            <StatusIndicator as="span" state="error" animated label="Listening" className={MONO_STATUS} />
+            <Typography as="span" variant="copy-xs" className="text-vesper-text-secondary">
+              Stop when you are done, or just pause.
+            </Typography>
+            <ProgressBar size="sm" value={Math.round(mic.level * 100)} aria-label="Microphone level" className="ml-auto w-16" />
+          </div>
+        )}
+        {mic.error && (
+          <Typography variant="copy-xs" className="text-vesper-text-error" role="alert">
+            {mic.error}
+          </Typography>
+        )}
+        <form
+          onSubmit={submit}
+          className="flex flex-col gap-vesper-1 rounded-vesper-3 border border-vesper-border-secondary bg-vesper-background-primary p-vesper-2 focus-within:border-vesper-border-accent-base"
+        >
+          <textarea
+            value={text}
+            onChange={(e) => setText(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault()
+                submit()
+              }
+            }}
+            rows={2}
+            placeholder={`Ask ${expert} a question`}
+            aria-label="Your question"
+            data-testid="tutor-input"
+            className="block max-h-28 w-full resize-none bg-transparent px-vesper-2 py-vesper-1 font-vesper-sans text-[0.875rem] leading-vesper-normal text-vesper-text-primary outline-none placeholder:text-vesper-text-tertiary"
+          />
+          <div className="flex items-center justify-between">
+            <IconButton
+              type="button"
+              size="sm"
+              variant={recording ? 'danger' : 'ghost'}
+              icon={recording ? <Stop /> : <Microphone />}
+              onClick={() => (recording ? mic.end() : void mic.begin())}
+              disabled={tutor.busy && !recording}
+              aria-pressed={recording}
+              aria-label={recording ? 'Stop and send the question' : 'Ask by voice'}
+              data-testid="tutor-mic"
             />
-            <span className="absolute right-1.5 bottom-1.5">
-              {tutor.busy ? (
-                <IconButton label="Stop the answer" onClick={tutor.cancel} size="xs" data-testid="tutor-cancel">
-                  <Loader2 className="size-3.5 animate-spin" />
-                </IconButton>
-              ) : (
-                <IconButton label="Send" type="submit" variant="primary" size="xs" className="rounded-lg" disabled={!text.trim()} data-testid="tutor-send">
-                  <ArrowUp className="size-3.5" />
-                </IconButton>
-              )}
-            </span>
+            {tutor.busy ? (
+              <IconButton type="button" size="sm" variant="subtle" icon={<Stop />} onClick={tutor.cancel} aria-label="Stop the answer" data-testid="tutor-cancel" />
+            ) : (
+              <IconButton type="submit" size="sm" variant="primary" icon={<ArrowUp />} disabled={!text.trim()} aria-label="Send" data-testid="tutor-send" />
+            )}
           </div>
         </form>
       </div>

@@ -45,7 +45,8 @@ test('a required group that is down is called out everywhere', async ({ page }) 
   await expect(page.getByTestId('model-Whisper large-v3')).toContainText('Down')
   await expect(page.getByTestId('serve-steps').locator('section[data-status]').nth(2)).toContainText('Down')
   await expect(page.getByTestId('box-menu')).toContainText('6/9 models')
-  await expect(page.getByRole('img', { name: 'A model is down' })).toBeVisible()
+  await expect(page.getByTestId('nav-box')).toHaveAccessibleName('Box')
+  await expect(page.getByTestId('nav-box')).toHaveAccessibleDescription('A model is down')
 })
 
 test('an optional group that is off is a note, not an alarm', async ({ page }) => {
@@ -76,8 +77,7 @@ test('an optional group that is booting reads as degraded, not as an error (DECI
   await expect(page.getByRole('menuitem', { name: /GR00T · chip 3 · booting \(optional\)/ })).toBeVisible()
   await page.keyboard.press('Escape')
   // amber, not red, on the sidebar
-  await expect(page.getByRole('img', { name: 'GR00T booting (optional)' })).toBeVisible()
-  await expect(page.getByRole('img', { name: 'A model is down' })).toHaveCount(0)
+  await expect(page.getByTestId('nav-box')).toHaveAccessibleDescription('GR00T booting (optional)')
 })
 
 for (const theme of ['light', 'dark'] as const) {

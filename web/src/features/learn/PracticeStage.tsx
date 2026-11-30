@@ -1,13 +1,18 @@
 import { useEffect, useRef } from 'react'
-import { AnimatePresence, motion } from 'framer-motion'
-import { Camera, CameraOff, Check, Lightbulb, Loader2, Lock, Square } from 'lucide-react'
+import { Button } from '@tenstorrent/vesper/button'
+import { Checkmark, Lock } from '@tenstorrent/vesper/icons'
+import { ProgressBar } from '@tenstorrent/vesper/progress-bar'
+import { StatusIndicator } from '@tenstorrent/vesper/status-indicator'
+import { Typography } from '@tenstorrent/vesper/typography'
 import { cn } from '@/lib/cn'
 import { fmtMs } from '@/lib/format'
-import { Badge, Button, Meter, ScoreRing, ServedByList, Sparkline } from '@/components/ui'
+import { MONO_STATUS } from '@/components/step/status'
 import { useLessonCtx } from './context'
 import { coverFit, drawHands, fitCanvas } from './overlay'
+import { firstName } from './StepDetail'
 import { StepVideo } from './StepVideo'
 import { useLesson } from './store'
+import { withTrainee } from './trainee'
 import { usePractice, type LiveHands } from './usePractice'
 
 /** The trainee's tracked hands over their mirrored camera view, fading out when the data is stale. */
@@ -37,12 +42,14 @@ function HandsCanvas({ hands }: { hands: React.MutableRefObject<LiveHands | null
   return <canvas ref={ref} className="pointer-events-none absolute inset-0 size-full" aria-hidden data-testid="trainee-overlay" />
 }
 
-function scoreTone(v: number) {
-  return v >= 0.8 ? 'ok' : v >= 0.6 ? 'warn' : 'fault'
+/** Words for a match score, so the number is never the only signal. */
+function matchWord(v: number) {
+  return v >= 0.8 ? 'close match' : v >= 0.6 ? 'getting there' : 'keep adjusting'
 }
 
-const TONE_TEXT = { ok: 'text-ok', warn: 'text-warn', fault: 'text-fault' } as const
+const OVER = 'rounded-vesper-1 bg-vesper-static-black/85 font-vesper-mono text-[0.6875rem] text-vesper-static-white'
 
+/** Practise: do the step on camera; the box lines your hands up with the expert's and scores the match live. */
 export function PracticeStage() {
   const { lesson, step } = useLessonCtx()
   const practice = useLesson((s) => s.practice)
@@ -52,7 +59,8 @@ export function PracticeStage() {
   const p = usePractice(video)
   const live = p.state === 'live'
   const mine = practice[step.index]
-  const name = lesson.expert.name.split(' ')[0]
+  const name = firstName(lesson.expert.name)
+  const last = step.index >= lesson.steps.length
 
   useEffect(() => {
     if (video.current && p.stream && video.current.srcObject !== p.stream) {
@@ -63,195 +71,153 @@ export function PracticeStage() {
 
   const score = p.feedback?.score ?? null
   const phase = p.feedback?.phase ?? 0
-  const celebrating = Boolean(p.celebrate)
 
   return (
-    <div className="flex flex-col gap-3" data-testid="practice-stage" data-state={p.state}>
-      <div className="relative aspect-video overflow-hidden rounded-lg bg-ink-950 shadow-[inset_0_0_0_1px_var(--color-line)]">
-        <video ref={video} muted playsInline autoPlay className={cn('absolute inset-0 size-full -scale-x-100 object-cover transition-opacity duration-500', p.stream ? 'opacity-100' : 'opacity-0')} data-testid="practice-camera" />
+    <div className="flex flex-col gap-vesper-4" data-testid="practice-stage" data-state={p.state}>
+      <div className="relative aspect-video overflow-hidden rounded-vesper-2 bg-tacit-media">
+        <video
+          ref={video}
+          muted
+          playsInline
+          autoPlay
+          aria-label="Your camera, mirrored"
+          className={cn('absolute inset-0 size-full -scale-x-100 object-cover transition-opacity duration-vesper-default', p.stream ? 'opacity-100' : 'opacity-0')}
+          data-testid="practice-camera"
+        />
         {p.stream && <HandsCanvas hands={p.hands} />}
 
         {!p.stream && (
-          <div className="absolute inset-0 grid place-items-center dot-bg">
-            <div className="max-w-md px-6 text-center">
-              <div className="mx-auto mb-4 grid size-14 place-items-center rounded-2xl bg-ion-soft text-ion shadow-[inset_0_0_0_1px_rgb(60_215_255/0.35),0_0_40px_-8px_rgb(60_215_255/0.6)]">
-                {p.state === 'error' ? <CameraOff className="size-6" /> : <Camera className="size-6" />}
-              </div>
-              <h3 className="text-lg font-medium text-fg">Practise step {step.index} on camera</h3>
-              <p className="mt-2 text-[13px] leading-relaxed text-fg-muted">
-                Do the step in front of your camera. Tacit tracks your hands, lines your motion up with {name}'s, and gives you one thing to fix at a time.
-              </p>
-              {p.error && (
-                <p className="mt-3 text-[13px] text-fault" role="alert" data-testid="practice-error">
-                  {p.error}
-                </p>
-              )}
-              <Button variant="primary" size="lg" className="mt-5" icon={<Camera className="size-4" />} loading={p.state === 'starting'} onClick={p.start} data-testid="practice-start">
-                Start camera
-              </Button>
-              <p className="mt-3 flex items-center justify-center gap-1.5 text-[11px] text-fg-subtle">
-                <Lock className="size-3" /> Frames are analysed on this box and not stored.
-              </p>
-            </div>
+          <div className="absolute inset-0 flex flex-col items-center justify-center gap-vesper-4 px-vesper-8 text-center">
+            <Typography as="h3" variant="heading-xs" className="text-vesper-static-white">
+              Practise step {step.index} on camera
+            </Typography>
+            <Typography variant="copy-sm" className="max-w-md text-vesper-static-white/80">
+              Do the step in front of your camera. Tacit tracks your hands, lines your motion up with {name}'s and gives you one thing to fix at a time.
+            </Typography>
+            {p.error && (
+              <Typography variant="copy-sm" role="alert" className="rounded-vesper-1 bg-vesper-static-black/85 px-vesper-3 py-vesper-2 text-vesper-static-white" data-testid="practice-error">
+                {p.error}
+              </Typography>
+            )}
+            <Button variant="primary" onClick={() => withTrainee(() => void p.start())} disabled={p.state === 'starting'} data-testid="practice-start">
+              {p.state === 'starting' ? 'Starting the camera' : 'Start camera'}
+            </Button>
+            <Typography variant="copy-xs" className="flex items-center gap-vesper-1 text-vesper-static-white/70">
+              <Lock className="size-3.5" aria-hidden /> Frames are analysed on this box and not stored.
+            </Typography>
           </div>
         )}
 
         {p.stream && (
           <>
-            <div className="pointer-events-none absolute top-3 left-3 flex items-center gap-2">
-              <Badge tone={live ? 'fault' : 'neutral'} dot pulse={live} className="bg-ink-950/75 backdrop-blur">
+            <div className="pointer-events-none absolute top-vesper-3 left-vesper-3 flex items-center gap-vesper-2">
+              <span className={cn(OVER, 'px-vesper-2 py-vesper-1 uppercase')} data-testid="practice-live">
                 {live ? 'Live' : 'Connecting'}
-              </Badge>
-              {p.latency != null && <span className="telemetry rounded-sm bg-ink-950/75 px-1.5 py-0.5 text-[10px] text-fg-muted">{fmtMs(p.latency)} per frame</span>}
+              </span>
+              {p.latency != null && <span className={cn(OVER, 'px-vesper-2 py-vesper-1')}>{fmtMs(p.latency)} a frame</span>}
             </div>
-            <div className="absolute top-3 right-3 w-[30%] min-w-[180px] overflow-hidden rounded-md shadow-[0_0_0_1px_var(--color-line-strong),0_16px_32px_-12px_rgb(0_0_0/0.8)]">
+            <div className="absolute top-vesper-3 right-vesper-3 w-[32%] min-w-44 overflow-hidden rounded-vesper-1 border border-vesper-static-white/30">
               <StepVideo testId="practice-expert" className="w-full" />
-              <span className="pointer-events-none absolute bottom-1.5 left-1.5 rounded-sm bg-ink-950/80 px-1.5 py-0.5 text-[10px] text-fg-muted">
+              <span className={cn(OVER, 'pointer-events-none absolute bottom-vesper-1 left-vesper-1 px-vesper-1')}>
                 {name} · step {step.index}
               </span>
             </div>
-            <AnimatePresence mode="wait">
-              {p.hint && !celebrating && (
-                <motion.div
-                  key={p.hint}
-                  initial={{ opacity: 0, y: 10 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -6 }}
-                  transition={{ duration: 0.25 }}
-                  className="absolute inset-x-0 bottom-0 flex justify-center p-4"
-                >
-                  <div className="flex max-w-xl items-center gap-3 rounded-xl bg-ink-950/85 px-4 py-3 shadow-[0_0_0_1px_rgb(255_181_71/0.35)] backdrop-blur-md" role="status" aria-live="polite" data-testid="practice-hint">
-                    <Lightbulb className="size-5 shrink-0 text-warn" />
-                    <span className="text-[15px] leading-snug text-fg">{p.hint}</span>
-                  </div>
-                </motion.div>
-              )}
-            </AnimatePresence>
-            <AnimatePresence>
-              {celebrating && p.celebrate && (
-                <motion.div
-                  key={p.celebrate.at}
-                  initial={{ opacity: 0, scale: 0.96 }}
-                  animate={{ opacity: 1, scale: 1 }}
-                  exit={{ opacity: 0 }}
-                  className="absolute inset-0 grid place-items-center bg-ok/[0.08]"
-                  data-testid="step-done-banner"
-                >
-                  <div className="flex items-center gap-3 rounded-2xl bg-ink-950/85 px-5 py-4 shadow-[0_0_0_1px_rgb(61_220_151/0.5),0_0_60px_-10px_rgb(61_220_151/0.6)] backdrop-blur">
-                    <span className="grid size-10 place-items-center rounded-full bg-ok text-ink-950">
-                      <Check className="size-5" strokeWidth={3} />
-                    </span>
-                    <div>
-                      <div className="text-[15px] font-medium text-fg">Step {p.celebrate.step} done</div>
-                      <div className="telemetry text-xs text-ok">match {Math.round(p.celebrate.score * 100)}</div>
-                    </div>
-                  </div>
-                </motion.div>
-              )}
-            </AnimatePresence>
+            {p.hint && !p.celebrate && (
+              <div className="absolute inset-x-0 bottom-0 flex justify-center p-vesper-4">
+                <p className="max-w-xl rounded-vesper-2 bg-vesper-static-black/85 px-vesper-4 py-vesper-3 text-[0.9375rem] leading-vesper-normal text-vesper-static-white" data-testid="practice-hint">
+                  {p.hint}
+                </p>
+              </div>
+            )}
+            {p.celebrate && (
+              <div className="absolute inset-0 grid place-items-center" data-testid="step-done-banner">
+                <div className="flex items-center gap-vesper-3 rounded-vesper-2 bg-vesper-static-black/90 px-vesper-5 py-vesper-4">
+                  <Checkmark className="size-6 text-vesper-icon-success" aria-hidden />
+                  <span className="flex flex-col">
+                    <span className="text-[0.9375rem] text-vesper-static-white">Step {p.celebrate.step} done</span>
+                    <span className="font-vesper-mono text-[0.75rem] text-vesper-static-white/80">match {Math.round(p.celebrate.score * 100)}%</span>
+                  </span>
+                </div>
+              </div>
+            )}
           </>
         )}
       </div>
+      {/* One polite announcement for hints and finished steps; the overlay above is for sighted trainees. */}
+      <span role="status" className="sr-only">
+        {p.celebrate ? `Step ${p.celebrate.step} done, match ${Math.round(p.celebrate.score * 100)} percent.` : (p.hint ?? '')}
+      </span>
 
-      <div className="panel grid gap-5 p-4 md:grid-cols-[auto_minmax(0,1fr)]" data-testid="practice-hud">
-        <div className="flex items-center justify-center" data-testid="score-ring">
-          <ScoreRing value={score} size={112} stroke={8} sub="match" label="Live match score" />
-        </div>
-        <div className="flex min-w-0 flex-col justify-center gap-3">
-          <div>
-            <div className="mb-1.5 flex items-baseline justify-between text-xs">
-              <span className="text-fg-muted">Where you are in {name}'s motion</span>
-              <span className="telemetry text-fg-subtle">{Math.round(phase * 100)}%</span>
+      <section className="flex flex-col gap-vesper-4 rounded-vesper-2 border border-vesper-border-secondary bg-vesper-background-primary p-vesper-4" aria-label="Your match" data-testid="practice-hud">
+        <div className="grid gap-vesper-6 sm:grid-cols-2">
+          <div className="flex flex-col gap-vesper-2" data-testid="score-ring">
+            <div className="flex items-baseline justify-between gap-vesper-2">
+              <Typography as="span" variant="label-sm" className="text-vesper-text-secondary">
+                Match with {name}
+              </Typography>
+              <Typography as="span" variant="label-xs-mono" className="text-vesper-text-tertiary">
+                {score === null ? '' : matchWord(score)}
+              </Typography>
             </div>
-            <div className="relative" data-testid="phase-bar">
-              <Meter value={phase} tone="ion" height={6} label="Phase through the step" />
-              <span className="absolute top-1/2 h-3 w-px -translate-y-1/2 bg-fg-subtle" style={{ left: '85%' }} title="The step counts as done past here with a good match" />
-            </div>
+            <Typography as="span" variant="heading-md" className="font-vesper-mono tabular-nums" data-testid="match-score">
+              {score === null ? '---' : `${Math.round(score * 100)}%`}
+            </Typography>
+            <ProgressBar size="sm" value={score === null ? 0 : score * 100} aria-label="Live match score" />
           </div>
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="min-w-0 text-[13px] text-fg-muted">
-              {live ? (
-                score === null ? (
-                  'Waiting for your hands…'
-                ) : (
-                  <>
-                    Best on this step <span className={cn('telemetry font-medium', TONE_TEXT[scoreTone(mine?.best ?? 0)])}>{Math.round((mine?.best ?? 0) * 100)}</span>
-                    <span className="text-fg-faint"> · </span>a step completes past 85% with a match above 55
-                  </>
-                )
-              ) : p.saving ? (
-                <span className="inline-flex items-center gap-1.5" data-testid="practice-saving">
-                  <Loader2 className="size-3.5 animate-spin" /> Saving your progress…
-                </span>
-              ) : p.saved ? (
-                <span data-testid="practice-saved">
-                  Progress saved: {p.saved.steps_done} of {lesson.steps.length} steps practised, best match {Math.round(p.saved.best_score * 100)}.
-                </span>
+          <div className="flex flex-col gap-vesper-2" data-testid="phase-bar">
+            <div className="flex items-baseline justify-between gap-vesper-2">
+              <Typography as="span" variant="label-sm" className="text-vesper-text-secondary">
+                Through the step
+              </Typography>
+              <Typography as="span" variant="label-xs-mono" className="text-vesper-text-tertiary">
+                done past 85%
+              </Typography>
+            </div>
+            <Typography as="span" variant="heading-md" className="font-vesper-mono tabular-nums">
+              {live ? `${Math.round(phase * 100)}%` : '---'}
+            </Typography>
+            <ProgressBar size="sm" value={phase * 100} aria-label="How far through the step you are" />
+          </div>
+        </div>
+        <div className="flex flex-wrap items-center justify-between gap-vesper-3 border-t border-vesper-border-tertiary pt-vesper-4">
+          <Typography as="div" variant="copy-sm" className="min-w-0 text-vesper-text-secondary">
+            {live ? (
+              score === null ? (
+                'Waiting for your hands.'
               ) : (
-                'Start the camera to get a live score.'
-              )}
-            </div>
-            <div className="flex items-center gap-2">
-              {live && step.index < lesson.steps.length && (
-                <Button size="sm" variant="ghost" onClick={() => goStep(step.index + 1)} data-testid="practice-skip">
-                  Skip step
-                </Button>
-              )}
-              {live && step.index >= lesson.steps.length && (
-                <Button size="sm" variant="secondary" onClick={openQuiz}>
-                  Take the quiz
-                </Button>
-              )}
-              {live && (
-                <Button size="sm" variant="danger" icon={<Square className="size-3 fill-current" />} onClick={p.stop} data-testid="practice-stop">
-                  Stop and save
-                </Button>
-              )}
-            </div>
+                <>Best on this step: {Math.round((mine?.best ?? 0) * 100)}%. A step is done past 85% with a match above 55%.</>
+              )
+            ) : p.saving ? (
+              <StatusIndicator as="span" state="progress" animated label="Saving your progress" className={MONO_STATUS} data-testid="practice-saving" />
+            ) : p.finished ? (
+              <span data-testid="practice-finished">Every step practised. Take the quiz to finish the lesson.</span>
+            ) : p.saved ? (
+              <span data-testid="practice-saved">
+                Saved: {p.saved.steps_done} of {lesson.steps.length} steps practised, best match {Math.round(p.saved.best_score * 100)}%.
+              </span>
+            ) : (
+              'Start the camera to get a live score.'
+            )}
+          </Typography>
+          <div className="flex items-center gap-vesper-2">
+            {live && !last && (
+              <Button size="sm" variant="ghost" onClick={() => goStep(step.index + 1)} data-testid="practice-skip">
+                Skip step
+              </Button>
+            )}
+            {(p.finished || (live && last)) && (
+              <Button size="sm" variant="subtle" onClick={openQuiz} data-testid="practice-quiz">
+                Take the quiz
+              </Button>
+            )}
+            {live && (
+              <Button size="sm" variant="tertiary" onClick={p.stop} data-testid="practice-stop">
+                Stop and save
+              </Button>
+            )}
           </div>
-          {p.servedBy.length > 0 && <ServedByList served={p.servedBy} />}
         </div>
-        <ScoreHistory />
-      </div>
-    </div>
-  )
-}
-
-/** Match score over time for each step practised so far. */
-function ScoreHistory() {
-  const { lesson, step } = useLessonCtx()
-  const practice = useLesson((s) => s.practice)
-  const goStep = useLesson((s) => s.goStep)
-  const tried = lesson.steps.filter((s) => practice[s.index]?.scores.length)
-  return (
-    <div className="border-t border-line pt-4 md:col-span-2" data-testid="score-history">
-      <div className="eyebrow mb-2.5">Score history</div>
-      {tried.length === 0 ? (
-        <p className="text-xs text-fg-subtle">Scores for each step you practise show up here.</p>
-      ) : (
-        <ul className="grid gap-x-6 gap-y-1.5 sm:grid-cols-2">
-          {tried.map((s) => {
-            const r = practice[s.index]
-            const tone = scoreTone(r.best)
-            return (
-              <li key={s.id}>
-                <button
-                  onClick={() => goStep(s.index)}
-                  className={cn('flex w-full items-center gap-3 rounded-md px-2 py-1.5 text-left transition-colors hover:bg-white/[0.04]', s.index === step.index && 'bg-white/[0.03]')}
-                  data-testid={`history-step-${s.index}`}
-                >
-                  <span className={cn('telemetry grid size-5 shrink-0 place-items-center rounded-[4px] text-[10px]', r.done != null ? 'bg-ok text-ink-950' : 'bg-white/[0.06] text-fg-muted')}>
-                    {r.done != null ? <Check className="size-3" strokeWidth={3} /> : s.index}
-                  </span>
-                  <span className="min-w-0 flex-1 truncate text-xs text-fg-muted">{s.title}</span>
-                  <Sparkline data={r.scores.length > 1 ? r.scores : [r.scores[0] ?? 0, r.scores[0] ?? 0]} width={96} height={22} tone={tone} />
-                  <span className={cn('telemetry w-7 text-right text-xs', TONE_TEXT[tone])}>{Math.round(r.best * 100)}</span>
-                </button>
-              </li>
-            )
-          })}
-        </ul>
-      )}
+      </section>
     </div>
   )
 }

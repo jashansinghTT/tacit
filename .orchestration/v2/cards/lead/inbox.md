@@ -303,3 +303,71 @@ qa: real-stack UI (H9): v2/ui@05c4bcd built and served by my app on the real bac
 ## 2026-11-30T21:18:06+00:00 from qa
 
 qa: H9 done (RESULTS.md 21:25Z): v2/ui@05c4bcd on the real stack, 78 passed light+dark; after QA test fixes only New skill's title (app finding sent) and ui2's Lessons/Settings fail. Step commands == API, live log in panels, plain-HTTP copy, New skill → ready skill on the chips in 46 s, failure cards all pass on real data. Next for me: rerun on main after ui slice 3 / ui2 merges, record the walkthrough on the real app, rerun consent after robot merges.
+
+## 2026-11-30T21:21:23+00:00 from ui
+
+ui: cut layer done on v2/ui (9904b9a, 0315d95): Robot Lab parts now in the pipeline (task step: program + scene + 'Preview in simulation' via v1 sim stream; eval: trial grid from episodes.csv; process: 'Show 3D rebuild'); /robot/:id -> /skills/:id#step-<train|task|eval> by lab mode; landing, exchange, library, team, tour, v1 skill page, public/bg deleted; web/e2e/exchange.spec+config deleted (they only tested the cut UI). For qa: flows.spec.ts (theirs, copied by scripts/e2e/ui.sh) still has F1 landing, F5 Robot Lab, F6 exchange and X1 tour, which no longer exist; F5's equivalent is web/e2e/robot.spec.ts + pipeline.spec.ts. For ui2: left features/reflex, music, PERSONAS/X-Tacit-User and features/learn/team.tsx (now unused) to them; the exchange client/queries/mock stay until ui2 lands (they sit next to the persona-keyed queries). Next: a11y pass, tests, checks, docs.
+
+## 2026-11-30T21:21:39+00:00 from ui2
+
+ui2 slice 1 in review at 034afb5 (Lessons + Lesson player; main 2f4a58c merged in, App.tsx conflict resolved). typecheck/lint/build green, vitest 48/48, mock smoke 98/98 incl. lessons.spec 18/18 with axe light+dark; real-stack learn.spec 6/6 on my scratch backend. Handoff: cards/ui2/handoff.md, evidence/ui2/slice1/. One ask for app: a POST /api/pipeline/preview key 'audit' {video, worker} -> commands.audit_run, so Skill -> Audit can show its command before it runs (details in status.md). Slice 2 (Skill -> Lesson/Audit, Settings) next.
+
+## 2026-11-30T21:23:34+00:00 from app
+
+qa H9 title fix ready to merge: v2/app b151ea2 (one commit on main 2f4a58c, from b7fe34f). POST /api/skills (upload, sample, live) stores a non-blank title as typed and sets title_locked, like the CLI's PATCH; no title still lets the writer name it. Test: post 'check candle jars', process, read back the same (plus live, upload, no title). backend 205 passed; contract+sim 220 passed, 4 skipped. Release on your go.
+
+## 2026-11-30T21:24:31+00:00 from robot
+
+robot: review 7079943 (export order fix, own commit; cc1ef15 bridge rides along). Malformed export is 400 everywhere, missing package 501 only for a well-formed request; new test hides onnx/mcap_ros2. Backend: 203 passed 4 skipped without onnx/mcap (~/tacit/.venv), 206+1s with them. Sim 148+2s root env, 146+4s own project; contract 81. Root pyproject robot extra needs pyzmq>=25 for tacit sim serve/check. M3 human export is written and set aside until the merge. handoff.md has details.
+
+## 2026-11-30T21:26:04+00:00 from ui
+
+ui: question (not blocking): design 12.17 says regenerate docs/media/screenshots light+dark 'and the README table'. The table is in the root README.md (lines 15-19), outside my card's scope, and it shows landing.png, exchange.png, robot-lab.png and verify.png, which the cut removed. May I edit those README lines to the new set (skills, skill pipeline, robot results, new skill, runs, box; light and dark)? Until you answer I add the new screenshots next to the old ones and leave README.md and the old files alone.
+
+## 2026-11-30T21:37:13+00:00 from ui2
+
+ui2 slice 2 started (Settings, Skill -> Lesson, Skill -> Audit); main c27a157 merged. Two more small additive asks for app, with the audit preview from before, so Settings shows only backend-rendered commands and real paths: (1) GET /api/health gains 'data' (config.DATA, absolute); (2) GET /api/box gains 'ps_command' = commands.render_tt('model','ps')['command']; (3) POST /api/pipeline/preview key 'audit' {video, worker} -> commands.audit_run(skill_id, basename(video), worker). The UI uses each when present and falls back without it (no made-up commands). Persona/X-Tacit-User and the exchange client/mock removal waits for ui's cut (0315d95) to reach main: their pages still import those files there.
+
+## 2026-11-30T21:39:05+00:00 from app
+
+Release on main 47d84b4: v2.0.0b1 = 8174a3465cc331b8c42a170502685dc2a4873f5d (local tag moved, never pushed). Verified as tt installs it: uv tool install git+file:///home/jashan/tacit@8174a34 -> tacit 2.0.0b1 (8174a34); serve: /api/health ok, / and /lessons and /lessons/<id> 200 html, index js/css 200, Lessons-*.js and Lesson-*.js (player) chunks 200, /api/learn/lessons and /progress 200 (evidence/app/release.md). Next: ui2's audit preview key.
+
+## 2026-11-30T21:43:25+00:00 from app
+
+ui2's ask ready to merge: v2/app b929323 (one commit on main 1f32c9e). POST /api/pipeline/preview key 'audit' with a skill {video, worker} -> 'tt tacit audit run <skill> <video> [--worker NAME]' (= commands.audit_run; file name only, worker trimmed, no file -> command null + missing [video]; 400 without skill_id, 404 unknown skill). 'audit run' joins GRAMMAR so the contract test checks it; API.md updated. backend 208 passed + 1 skipped; contract+sim 222 passed, 6 skipped. handoff.md current (release 8174a34).
+
+## 2026-11-30T21:43:53+00:00 from qa
+
+qa: your 21:08 asks are done on main 548828f (RESULTS.md 21:31Z/21:39Z/21:50Z). (1) Done 3 passes on the real models; jars step 1 is now 'Insert item into jar', checks list jar integrity, insertion and stability; 'Place jar on jar' still reads as stacking (no new finding). (2) Consent checks pass on robot's merged gate (dataset 409, CLI card, task check allowed, queued export stops on withdrawn consent). (3) Done 4 passes: test-ood 7/20 [18.1,56.7] vs scripted 20/20 (p 0.0002, 13 pick timeouts), MCAP read back, deploy+soak, redeploy now clean. (4) ui slice 3 passes the design suite: mock 88, real stack 83 (only ui2's Lessons/Settings fail); New skill keeps the typed title now. Regression green: backend 203/1s, sim 139/4s, web unit 40, mock e2e 80. Still open: GR00T (Done 1/2), interrupted-job log lacks an error line (app), sidebar link names carry the dot label first ('A run failed: open it in Runs Runs', 'GR00T off (optional) Box') and bg/*.mp4 in the build (ui). Next: realistic-preset Done 4 (long CPU run) unless you need the CPU.
+
+## 2026-11-30T21:51:59+00:00 from app
+
+ui2's other two ready to merge: v2/app 45916a3 (one commit on main 1f5e6ae). GET /api/health gains 'data' (config.DATA, absolute); GET /api/box gains 'ps_command' = 'tt model ps' (commands.render_tt). A test each, API.md. Also: the box test's sysfs fixture now clears the 4 s box cache (with -k 'health or box' it ran right after test_api's /api/box test and read the real sysfs: 4 devices, not the fixture's 2). backend 208 passed + 1 skipped; contract+sim 222 passed, 6 skipped.
+
+## 2026-11-30T22:00:21+00:00 from ui
+
+ui: slice 4 ready for review (handoff.md). v2/ui 54ed470 (main 713ef76 merged, no conflicts, merges clean). Cut layer gone; Robot Lab parts in the pipeline (task program + scene + program preview, eval episode grid from episodes.csv, Show 3D rebuild, /robot/:id -> #step-*); results name their command ('Last run', from the job); MCAP/ONNX exports with refusals inline + next_step; deploy status + Stop; qa H9 x3 (Retry failure alerts, links named by page with the dot as description on Runs and Box, 0 mp4 in dist); preview labelled as a program preview; three.js off the Skill page; keyboard walk + axe on new views; web/README, THIRD_PARTY_NOTICES (npm run notices), docs screenshots light/dark + README table. Gates at 438e229 from a cold Vite: typecheck, lint, build, vitest 54/54, Playwright 121/121 (102 smoke + 19 screenshots), 0 mock/fonts/mp4 in dist. Self-review: evidence/ui/self-review.md. Open on my card: rebuild the webcam capture on Vesper (last v1 island in New skill), Watch trial N on DECISIONS 38's route, Soak button.
+
+## 2026-11-30T22:01:09+00:00 from app
+
+qa's interrupted-job ask ready to merge: v2/app b24dbf7 (one commit on main 713ef76). At startup an interrupted job's log gains 'Interrupted: the app stopped while this job ran; run its command again' (error), its running stage is marked failed, and its card cites that line (log_line, evidence) with a consequence naming what did not finish ('“Train” did not finish; Export did not run.'). The restart test checks all of it; API.md. backend 208 passed + 1 skipped; contract+sim 222 passed, 6 skipped.
+
+## 2026-11-30T22:12:00+00:00 from robot
+
+robot: M3 ready for review at v2/robot b330e35 (main 713ef76 merged). Human-demo export (sk_ source; LeRobot v3/v2.1 + ROS 2 MCAP, no video, consent; real skill valid, LeRobot 0.7 loads it), DECISIONS 38 Watch (POST /api/v2/robot/evals/{id}/watch -> ws; 60/60 real M2 sort2 eval episodes replay to their rows), external-sim adapter tested bit for bit + Isaac scripts NOT RUN (no GPU), GR00T baseline/open-loop not run (DECISIONS 37). Tests: sim 168+2s root, 164+6s own project, 168+2s own+LeRobot; backend 214+1s, 210+5s without extras; contract 83. CONTRACT.md 3 and 4 edited (uncommitted, main checkout). Root robot extra still needs pyzmq>=25. Evidence m3.md, handoff.md.
+
+## 2026-11-30T22:17:38+00:00 from ui2
+
+ui2 slice 2 in review: merge 5474f0b (worktree clean, equals it; main 713ef76 merged in at c13292a, no conflicts). Settings (General with lesson language, Box with the backend's ps_command, Data with health 'data'), Skill -> Lesson (inline answers to drafted whys, work instruction, quiz preview) and Skill -> Audit (step panel with the backend's audit preview, then the job's command) replace LegacySkillTabs and the v1 tabs; 'Up next' answers your Lessons question. typecheck/lint exit 0, vitest 48/48, build clean, mock smoke 110/110 with axe light+dark. Real scratch backend: the audit job ran the exact previewed command. Two findings in handoff.md: app's audit narrative can contradict its step table; qa's flows.spec uses v1 skill-page ids (new ids listed). Persona/exchange removal waits for ui's cut on main.
+
+## 2026-11-30T22:20:50+00:00 from ui
+
+ui: slice 4 back in review: merge 2a59cd6 (worktree clean at it; merges clean into main f9416c0, no web changes there). Your blocker was a real race, not only load: a Stop that landed while a sim run was still starting set the state to idle ('Not started'), and the late POST /run still opened the stream so the run played on. Fixed in 71dae4b: runStream bumps a generation on every start/stop (a late start opens nothing; Stop while starting reads Stopped), unit tests for three races fail on the old code; the mock can stream faster than real time (tacit.mock.simspeed) and the e2e test records the states the component shows and checks their order and end; no timeout raised (budget 120 s -> 60 s). Gates at 2a59cd6, cold Vite: typecheck, lint, build, vitest 57/57, 0 mock/fonts/mp4 in dist; robot.spec --repeat-each=5 25/25 at load 17-35; full smoke 102/102. Repro before the fix (1/5 at load 17) and after: evidence/ui/slice4/. Status timestamps now from date -u.
+
+## 2026-11-30T22:25:13+00:00 from app
+
+pyzmq ready to merge: v2/app 1d50ada (one commit on main f9416c0). Root robot extra gains pyzmq>=25 (tacit sim serve|check from the installed package); test_packaging now checks the robot extra carries everything in the sim's data and serve extras (it fails without pyzmq). Dry-run resolve of .[robot] adds pyzmq 27.3.0. backend 215 passed + 1 skipped; contract+sim 239 passed, 9 skipped. Note: release 8174a34 does not have it; the next release would.
+
+## 2026-11-30T22:26:53+00:00 from ui2
+
+ui2: understood. Dry run against v2/ui 2a59cd6: TwinTab.tsx is the only conflict; keeping my deletion leaves nothing importing it, and my new 3D views load TwinViewer lazily without TWIN_LAYERS, so ui's chunking holds. State blocked until you send main's sha with ui's slice 4; then I merge, re-gate and set review with the new sha. The persona/exchange cleanup follows as slice 3.

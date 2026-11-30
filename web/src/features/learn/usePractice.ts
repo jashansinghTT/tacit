@@ -4,7 +4,6 @@ import type { HandFrame, LearnServerMsg, ServedBy, TacitSocket } from '@/lib/api
 import { learnApi } from '@/lib/api/learn'
 import { useCamera, useFrameGrabber } from '@/lib/media'
 import { useApp } from '@/lib/store'
-import { toast } from '@/components/ui'
 import { useLesson } from './store'
 
 export type PracticeState = 'idle' | 'starting' | 'live' | 'error'
@@ -49,6 +48,8 @@ export function usePractice(video: React.RefObject<HTMLVideoElement | null>) {
   const [celebrate, setCelebrate] = useState<{ step: number; score: number; at: number } | null>(null)
   const [saved, setSaved] = useState<{ steps_done: number; best_score: number } | null>(null)
   const [saving, setSaving] = useState(false)
+  /** The last step was completed: the panel points to the quiz (progress is shown, never toasted). */
+  const [finished, setFinished] = useState(false)
   const hands = useRef<LiveHands | null>(null)
   const sock = useRef<LearnSocket | null>(null)
   const timer = useRef<ReturnType<typeof setInterval> | null>(null)
@@ -94,7 +95,7 @@ export function usePractice(video: React.RefObject<HTMLVideoElement | null>) {
       hintAt.current = 0
       smooth.current = null
       if (m.step_index >= L.stepCount) {
-        toast.ok('Every step practised', 'Take the quiz to earn the certificate.')
+        setFinished(true)
       } else if (L.autoAdvance) {
         L.goStep(m.step_index + 1)
       }
@@ -132,6 +133,8 @@ export function usePractice(video: React.RefObject<HTMLVideoElement | null>) {
         setError('The practice connection closed. Start again to keep going.')
         setState('error')
         teardown()
+        // Without a connection nothing scores the camera: stop it, so the panel shows the error and Start again.
+        camera.stop()
         useLesson.getState().dropSession()
       }
     })
@@ -191,5 +194,5 @@ export function usePractice(video: React.RefObject<HTMLVideoElement | null>) {
 
   useEffect(() => () => teardown(), [teardown])
 
-  return { state, error: error ?? camera.error, stream: camera.stream, feedback, hint, latency, servedBy, celebrate, saved, saving, hands, start, stop }
+  return { state, error: error ?? camera.error, stream: camera.stream, feedback, hint, latency, servedBy, celebrate, saved, saving, finished, hands, start, stop }
 }

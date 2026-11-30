@@ -1,9 +1,9 @@
 // Mock mode: the robot v2 API (CONTRACT 3) and the robot steps of a skill's pipeline (CONTRACT 2c).
 // Every rate carries a Wilson 95% interval, as the real one does. History is seeded so the pipeline,
 // Runs and the result views have something real-looking to show.
-import type { DatasetManifest, DeployInfo, EvalInfo, EvalSplit, ExportInfo, Rate, TrainMetricRow, TrainRunInfo } from '../api/types'
+import type { DatasetManifest, DeployInfo, EvalInfo, EvalSplit, ExportInfo, Rate, RobotAction, TrainMetricRow, TrainRunInfo } from '../api/types'
 import { render, type Rendered } from './commands'
-import { unsupported } from './errors'
+import { MockHttpError, unsupported } from './errors'
 import { latest2, snapshot2, startJob2, type StagePlan } from './jobs2'
 
 /** Wilson score interval, 95%. */
@@ -162,7 +162,7 @@ function evalDone(id: string, target: string, jobId: string | null, ageSecs: num
     splits: [split('test_id', 97, 100, 99, { dropped: 2, timeout_place: 1 }, [['bracket slipped from the gripper on transfer', 2], ['ran out of time placing the last bolt', 1]])],
     seconds: 214,
     workers: 6,
-    episodes_url: `/api/v2/robot/artifacts/${id}/download?file=episodes.jsonl`,
+    episodes_url: `/api/v2/robot/artifacts/${id}/download?file=episodes.csv`,
     failure_media: [],
     status: 'done',
     created_at: isoAgo(ageSecs),
@@ -170,7 +170,28 @@ function evalDone(id: string, target: string, jobId: string | null, ageSecs: num
   }
 }
 
+/** ROS 2 topics an MCAP export writes (sim/tacit_sim/datasets/ros2.py). */
+const MCAP_TOPICS: [string, string, number][] = [
+  ['/joint_states', 'sensor_msgs/msg/JointState', 30],
+  ['/tf', 'tf2_msgs/msg/TFMessage', 30],
+  ['/tf_static', 'tf2_msgs/msg/TFMessage', 0],
+  ['/tacit/joint_command', 'std_msgs/msg/Float64MultiArray', 30],
+  ['/tacit/gripper_command', 'std_msgs/msg/Float64', 30],
+  ['/tacit/phase', 'std_msgs/msg/String', 0],
+  ['/tacit/task', 'std_msgs/msg/String', 0],
+  ['/tacit/episode', 'std_msgs/msg/String', 0],
+]
+
 function exportDone(id: string, source: string, format: string, jobId: string | null, ageSecs: number): ExportInfo {
+  const episodes = 869
+  const frames = 412_775
+  const lerobot = [
+    { path: 'meta/info.json', bytes: 3_112, sha256: sha(id + 'info') },
+    { path: 'meta/stats.json', bytes: 18_204, sha256: sha(id + 'stats') },
+    { path: 'meta/tasks.jsonl', bytes: 211, sha256: sha(id + 'tasks') },
+    { path: 'data/chunk-000/file-000.parquet', bytes: 1_048_576_000, sha256: sha(id + 'pq') },
+    { path: 'consent.json', bytes: 402, sha256: sha(id + 'consent') },
+  ]
   const files =
     format === 'npz'
       ? [
@@ -178,23 +199,30 @@ function exportDone(id: string, source: string, format: string, jobId: string | 
           { path: 'meta.json', bytes: 2_210, sha256: sha(id + 'meta') },
           { path: 'task.json', bytes: 1_804, sha256: sha(id + 'task') },
         ]
-      : [
-          { path: 'meta/info.json', bytes: 3_112, sha256: sha(id + 'info') },
-          { path: 'meta/stats.json', bytes: 18_204, sha256: sha(id + 'stats') },
-          { path: 'meta/tasks.jsonl', bytes: 211, sha256: sha(id + 'tasks') },
-          { path: 'data/chunk-000/file-000.parquet', bytes: 1_048_576_000, sha256: sha(id + 'pq') },
-          { path: 'consent.json', bytes: 402, sha256: sha(id + 'consent') },
-        ]
+      : format === 'mcap'
+        ? Array.from({ length: episodes }, (_, i) => ({ path: `episode_${String(i).padStart(6, '0')}.mcap`, bytes: 1_180_000 + ((i * 7919) % 90_000), sha256: sha(`${id}mcap${i}`) }))
+        : format === 'onnx'
+          ? [
+              { path: 'policy.onnx', bytes: 2_271_904, sha256: sha(id + 'onnx') },
+              { path: 'policy.onnx.json', bytes: 1_533, sha256: sha(id + 'onnxjson') },
+            ]
+          : lerobot
+  // as the backend: a sentence for npz, the check's report otherwise
+  const validation: ExportInfo['validation'] =
+    format === 'npz'
+      ? { ok: true, detail: 'episodes.npz with every episode and the TCP-chunk labels' }
+      : format === 'mcap'
+        ? { ok: true, detail: { episodes, files_read_back: episodes, failed: [] } }
+        : format === 'onnx'
+          ? { ok: true, detail: { max_abs_err: 2.4e-7, tolerance: 1e-4, samples: 8, runtime: 'onnxruntime' } }
+          : { ok: true, detail: { ok: true, version: format === 'lerobot-v21' ? 'v2.1' : 'v3.0', episodes, frames, errors: [], checks: ['info', 'stats', 'tasks', 'episodes', 'data', 'frames'] } }
   return {
     id,
     source,
     format,
     files,
-    // as the backend: a sentence for npz, the LeRobot validator's report otherwise
-    validation:
-      format === 'npz'
-        ? { ok: true, detail: 'episodes.npz with every episode and the TCP-chunk labels' }
-        : { ok: true, detail: { ok: true, version: format === 'lerobot-v21' ? 'v2.1' : 'v3.0', episodes: 869, frames: 412_775, errors: [], checks: ['info', 'stats', 'tasks', 'episodes', 'data', 'frames'] } },
+    validation,
+    ...(format === 'mcap' ? { topics: MCAP_TOPICS.map(([topic, type, perFrame]) => ({ topic, type, messages: perFrame ? frames : episodes })) } : {}),
     status: 'done',
     created_at: isoAgo(ageSecs),
     job_id: jobId,
@@ -340,15 +368,25 @@ export function startEval(body: Record<string, unknown>) {
 
 export function startExport(body: Record<string, unknown>) {
   const source = String(body.source ?? '')
-  const found = findDataset(source) ?? (() => {
-    const t = findRun(source)
-    return t ? { skillId: t.skillId, r: t.r } : null
-  })()
+  const format = String(body.format ?? 'lerobot')
+  // as the app (robot M2): GR00T is not available; MCAP and ONNX need the robot extra
+  if (format === 'gr00t') throw unsupported('--format gr00t is not available yet (DECISIONS 37)', 'export lerobot (v3.0), lerobot-v21, mcap or npz')
+  if ((format === 'mcap' || format === 'onnx') && localStorageFlag('tacit.mock.noextra')) {
+    const need = format === 'onnx' ? 'onnx' : 'mcap_ros2'
+    throw unsupported(`--format ${format} needs the ${need} package, which is not installed here`, "install Tacit's robot extra, or export lerobot (v3.0), lerobot-v21 or npz")
+  }
+  // onnx exports a training run, the others a dataset
+  const wantRun = format === 'onnx'
+  if (wantRun !== source.startsWith('tr_')) throw new MockHttpError(400, 'bad_request', `--format ${format} exports a ${wantRun ? 'training run (tr_...)' : 'dataset (ds_...)'}`)
+  const found = wantRun
+    ? (() => {
+        const t = findRun(source)
+        return t ? { skillId: t.skillId, r: t.r } : null
+      })()
+    : findDataset(source)
   if (!found) return null
   const { skillId, r } = found
   const id = shortId('ex')
-  const format = String(body.format ?? 'lerobot')
-  if (format === 'gr00t' || format === 'mcap' || format === 'onnx') throw unsupported(`Exporting ${format} is not in this build yet.`, 'Export lerobot, lerobot-v21 or npz.')
   const job_id = start('export', skillId, body, render('export', [source], { format }), {
     onDone: () => Object.assign(r.exports.find((x) => x.id === id)!, exportDone(id, source, format, job_id, 0)),
     onFail: () => (r.exports.find((x) => x.id === id)!.status = 'failed'),
@@ -358,7 +396,6 @@ export function startExport(body: Record<string, unknown>) {
 }
 
 export function startDeploy(body: Record<string, unknown>): { job_id: string; id: string } | null {
-  if (!localStorageFlag('tacit.mock.deploy')) throw unsupported('Deploy is not in this build yet.', 'Export the policy and serve it yourself for now.')
   const runId = String(body.run_id ?? '')
   const found = findRun(runId)
   if (!found) return null
@@ -367,14 +404,21 @@ export function startDeploy(body: Record<string, unknown>): { job_id: string; id
   const port = Number(body.port ?? 21031)
   const job_id = start('deploy', skillId, body, render('deploy', [runId]), {
     onDone: () => {
-      r.deploy = { id, skill_id: skillId, run_id: runId, target: 'cpu', url: `http://127.0.0.1:${port}`, healthy: true, parity: { ok: true, max_abs_diff: 2.1e-6 }, latency_ms: { p50: 1.8, p99: 4.6 }, started_at: isoAgo(0) }
+      // one server per box, as the app: a new deploy replaces the last
+      for (const other of robots.values()) other.deploy = null
+      r.deploy = {
+        id, skill_id: skillId, run_id: runId, target: 'cpu', url: `http://127.0.0.1:${port}`, port, healthy: true, running: true,
+        parity: { ok: true, max_abs_err: 2.1e-6, tolerance: 1e-4, samples: 8, backend: 'onnxruntime' },
+        latency_ms: { p50: 1.8, p99: 4.6 }, ready_s: 2.4, started_at: isoAgo(0), stopped_at: null, soak: null,
+      }
     },
   })
   return { job_id, id }
 }
 
+/** `DELETE /api/v2/robot/deploy`: the server stops; its record stays, stopped. */
 export function stopDeploy() {
-  for (const r of robots.values()) r.deploy = null
+  for (const r of robots.values()) if (r.deploy) Object.assign(r.deploy, { running: false, healthy: false, stopped_at: isoAgo(0) })
 }
 
 export function currentDeploy() {
@@ -485,7 +529,7 @@ export function pipelineState(skillId: string): Record<string, St> {
   out.deploy = {
     status: depActive ? depJob!.status : dep?.healthy ? 'done' : depJob?.status === 'failed' ? 'failed' : 'idle',
     job_id: depJob?.id ?? null,
-    summary: dep ? `serving ${dep.run_id} at ${dep.url}, parity ok, p50 ${dep.latency_ms?.p50} ms` : trDone ? '' : 'Train a policy first',
+    summary: dep?.running ? `serving ${dep.run_id} at ${dep.url}, parity ok, p50 ${dep.latency_ms?.p50} ms` : dep ? `stopped ${dep.run_id}` : trDone ? '' : 'Train a policy first',
     runs_on: 'cpu',
     cli: trDone ? { verb: 'deploy', args: [trDone.id], opts: {} } : null,
     run: trDone ? { method: 'POST', path: '/api/v2/robot/deploy', params: { run_id: trDone.id, target: 'cpu', port: 21031 } } : null,
@@ -493,12 +537,21 @@ export function pipelineState(skillId: string): Record<string, St> {
   return out
 }
 
-export function overview(skillId: string) {
+export function overview(skillId: string, program: RobotAction[] | null = null) {
   const r = robotOf(skillId)
+  // as the app: the task's objects and bins from the program, the spawn region and horizon of the spec
+  const objects = [...new Set((program ?? []).filter((a) => a.object).map((a) => a.object!))]
+  const bins = [...new Set((program ?? []).filter((a) => a.target).map((a) => a.target!))]
+  const tasks = (program ?? []).flatMap((a, i, all) => (a.op === 'pick' && all[i + 1]?.op === 'place' ? [`${a.object} -> ${all[i + 1].target}`] : []))
   return {
     skill_id: skillId,
-    program: null,
-    task: { check: r.check },
+    program,
+    task: {
+      check: r.check,
+      hash: program ? sha(skillId).slice(0, 12) : undefined,
+      summary: program ? { task_hash: sha(skillId).slice(0, 12), tasks, objects: objects.map((o) => `${o} (box)`), bins, spawn: { x: [0.32, 0.5] as [number, number], y: [-0.24, 0.24] as [number, number] }, observation: 'privileged', horizon_s: 15 * Math.max(1, tasks.length) } : null,
+      saved: Boolean(program),
+    },
     datasets: r.datasets,
     runs: r.runs.map(({ metrics: _m, ...rest }) => rest),
     evals: r.evals,
@@ -506,6 +559,46 @@ export function overview(skillId: string) {
     deploy: r.deploy,
     presets: { quick: { dataset: { episodes: 200 }, train: { steps: 5000, seeds: 1 } }, realistic: { dataset: { episodes: 1000 }, train: { steps: 20000, seeds: 3 }, eval: { episodes: 100, splits: PRESET.splits } } },
   }
+}
+
+/** First seed of each split (the task spec's `splits`). */
+const SPLIT_SEED: Record<string, number> = { train: 1_000_000, val: 2_000_000, test_id: 3_000_000, test_ood: 4_000_000 }
+
+const csvField = (v: string | number | boolean | null) => {
+  const t = v == null ? '' : typeof v === 'boolean' ? (v ? 'True' : 'False') : String(v)
+  return /[",\n]/.test(t) ? `"${t.replace(/"/g, '""')}"` : t
+}
+
+/**
+ * An eval's `episodes.csv`, as the app writes it, consistent with its splits: the policy fails on
+ * `failed_seeds`, the baseline on the seeds the paired table implies.
+ */
+export function episodesCsv(id: string): string | null {
+  const ev = findEval(id)
+  if (!ev || ev.status !== 'done') return null
+  const rows = ['split,arm,seed,success,steps,seconds,tasks_done,regrasps,category,reason']
+  const row = (split: string, arm: string, seed: number, ok: boolean, category: string | null, reason: string | null) => {
+    const steps = 270 + ((seed * 37) % 120) + (ok ? 0 : 150)
+    rows.push([split, arm, seed, ok, steps, Math.round((steps / 30) * 1000) / 1000, ok ? 1 : 0, ok ? 0 : 1, category, reason].map(csvField).join(','))
+  }
+  for (const s of ev.splits) {
+    const first = SPLIT_SEED[s.name] ?? 3_000_000
+    const seeds = Array.from({ length: s.n }, (_, i) => first + i)
+    const failed = s.failed_seeds?.length === s.n - s.k ? s.failed_seeds : seeds.filter((_, i) => i % Math.max(1, Math.floor(s.n / Math.max(1, s.n - s.k))) === 6).slice(0, s.n - s.k)
+    const cats = Object.entries(s.failures).flatMap(([c, n]) => Array<string>(n).fill(c))
+    const reasons = (s.top_reasons ?? []).flatMap(([r, n]) => Array<string>(n).fill(r))
+    failed.forEach((seed, i) => row(s.name, 'target', seed, false, cats[i] ?? 'other', reasons[i] ?? null))
+    for (const seed of seeds) if (!failed.includes(seed)) row(s.name, 'target', seed, true, null, null)
+    if (!s.baseline) continue
+    // the baseline fails on d seeds the policy also failed and on b seeds where only the policy succeeded
+    const both = s.paired?.table?.d ?? 0
+    const baseFails = [...failed.slice(0, both), ...seeds.filter((x) => !failed.includes(x)).filter((_, i) => i % 37 === 20)].slice(0, s.n - s.baseline.k)
+    for (const seed of seeds) {
+      const ok = !baseFails.includes(seed)
+      row(s.name, 'baseline', seed, ok, ok ? null : 'timeout_pick', ok ? null : 'ran out of time picking the bracket')
+    }
+  }
+  return rows.join('\n') + '\n'
 }
 
 export function findEval(id: string) {

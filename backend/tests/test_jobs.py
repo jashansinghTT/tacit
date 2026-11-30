@@ -456,7 +456,7 @@ def test_restart_turns_running_jobs_into_interrupted_failure_cards(api):  # noqa
         job.start_stage("train")
         await asyncio.sleep(30)
 
-    jid = _start(api, "train_v2", None, slow, stages=["train"], cli=commands.render("train", "ds_1"))
+    jid = _start(api, "train_v2", None, slow, stages=["train", "export"], cli=commands.render("train", "ds_1"))
     _wait_status(api, jid, ("running",))
     with session() as s:   # the snapshot a crash would leave behind
         row = s.get(JobRow, jid)
@@ -468,6 +468,12 @@ def test_restart_turns_running_jobs_into_interrupted_failure_cards(api):  # noqa
     j = api.get(f"/api/jobs/{jid}").json()
     assert j["status"] == "failed" and j["error"]["cause"] == "The app stopped while this job ran"
     assert j["error"]["actions"][0] == {"label": "Run it again", "kind": "retry", "command": "tt tacit train ds_1"}
+    # qa: the log says why it stopped, and the card what did not finish
+    last = api.get(f"/api/jobs/{jid}/log").json()["lines"][-1]
+    assert (last["text"], last["level"]) == ("Interrupted: the app stopped while this job ran; run its command again", "error")
+    assert j["error"]["log_line"] == last["n"] and j["error"]["evidence"] == f"log line {last['n']}: {last['text']}"
+    assert j["error"]["consequence"] == "“Train” did not finish; Export did not run."
+    assert [s["status"] for s in j["stages"]] == ["failed", "pending"] and j["log_tail"][-1] == last
 
 
 def test_failure_cards_can_be_extended_by_other_modules():
@@ -726,3 +732,17 @@ def test_preview_of_new_skill_is_the_ingest_of_a_recorded_file(api):  # noqa: F8
     assert got["command"] is None and got["note"] == "live capture runs in the browser; the CLI ingests a recorded file"
     assert _preview(api, skill_id=None, key="ingest", params={"source": "sample", "sample_id": "smp_nope"}).status_code == 404
     assert _preview(api, skill_id=None, key="ingest", params={"source": "fax"}).status_code == 400
+
+
+def test_preview_of_an_audit_is_the_audit_run_of_the_workers_file(api):  # noqa: F811
+    """ui2: Skill -> Audit shows its command before it runs (DECISIONS 25)."""
+    sid = api.post("/api/skills", json={"source": "sample", "sample_id": "smp_unit"}).json()["skill_id"]
+    got = _preview(api, skill_id=sid, key="audit", params={"video": "C:\\fakepath\\run 2.mp4", "worker": " Sam Okafor "}).json()
+    assert got["command"] == commands.audit_run(sid, "run 2.mp4", worker="Sam Okafor")["command"]
+    assert got["argv"] == ["tt", "tacit", "audit", "run", sid, "run 2.mp4", "--worker", "Sam Okafor"]
+    assert _preview(api, skill_id=sid, key="audit", params={"video": "run.mp4"}).json()["command"] == f"tt tacit audit run {sid} run.mp4"
+    got = _preview(api, skill_id=sid, key="audit", params={"worker": "Sam"}).json()
+    assert got["command"] is None and got["missing"] == ["video"]   # no file chosen yet
+    assert _preview(api, skill_id=None, key="audit", params={"video": "run.mp4"}).status_code == 400
+    assert _preview(api, skill_id="sk_nope0000", key="audit", params={"video": "run.mp4"}).status_code == 404
+

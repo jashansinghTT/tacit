@@ -65,8 +65,10 @@ def create_skill_from_sample(sample: dict, expert_id: str = "u_maria", title: st
     sid = new_id("sk")
     with session() as s:
         u = s.get(User, expert_id)
+    title = title if title and str(title).strip() else None
     skill = {"id": sid, "title": title or sample.get("title", "Sample skill"), "title_hint": title or sample.get("title"), "summary": "",
              "status": "draft", "created_at": now(), "test": bool(title and title.startswith("QA ")),
+             "title_locked": bool(title),   # a title the user gave is kept as typed; the sample's own is a hint
              "expert": {"id": expert_id, "name": u.name if u else expert_id, "title": u.title if u else ""},
              "source": {"kind": "sample", "sample_id": sample["id"], "raw_path": str(SAMPLES / name)},
              "consent": {"motion": True, "gaze": True, "voice_text": True, "raw_video": False, "signed_by": expert_id, "signed_at": now()},

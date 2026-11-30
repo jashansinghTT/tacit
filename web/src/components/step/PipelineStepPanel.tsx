@@ -1,6 +1,8 @@
-import { useEffect, useMemo, useState, type ReactNode } from 'react'
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { Admonition } from '@tenstorrent/vesper/admonition'
 import { addToast } from '@tenstorrent/vesper/toast'
+import { Typography } from '@tenstorrent/vesper/typography'
 import type { JobFailure, JobV2, PipelineStep } from '@/lib/api/types'
 import { ApiError } from '@/lib/api/client'
 import { copyText } from '@/lib/clipboard'
@@ -8,6 +10,7 @@ import { formatDuration } from '@/lib/duration'
 import { isFinal, useCancelJob, useCommandPreview, useJobFeed, useRunStep } from '@/lib/jobs'
 import { formatLogLine } from '@/lib/log'
 import { markSeen } from '@/lib/seen'
+import { CommandBlock } from '@/components/ui/CommandBlock'
 import { JobLogModal } from './JobLogModal'
 import { StepPanel, type ChecklistRow, type StepParam, type StepStatus } from './StepPanel'
 
@@ -29,8 +32,14 @@ const PARAMS: Record<string, ParamSpec> = {
   format: {
     label: 'Format',
     type: 'enum',
-    // gr00t, mcap and onnx exports answer 501 in this build: not offered
-    options: ['lerobot', 'lerobot-v21', 'npz'].map((f) => ({ value: f, label: f })),
+    // GR00T is not available (DECISIONS 37); MCAP and ONNX need the robot extra (a 501 says so)
+    options: [
+      { value: 'lerobot', label: 'LeRobot v3' },
+      { value: 'lerobot-v21', label: 'LeRobot v2.1' },
+      { value: 'mcap', label: 'ROS 2 MCAP' },
+      { value: 'onnx', label: 'ONNX (the policy)' },
+      { value: 'npz', label: 'npz' },
+    ],
   },
   port: { label: 'Port', type: 'int', min: 1024, max: 65535 },
 }
@@ -95,6 +104,8 @@ export interface StepResult {
   line?: ReactNode
   /** Everything else, shown when the panel is open and the step is done. */
   body?: ReactNode
+  /** What the step works on, shown whenever the panel is open (not only once it ran). */
+  input?: ReactNode
 }
 
 /**
@@ -112,6 +123,7 @@ export function PipelineStepPanel({
   summary,
   statusLabels,
   menu: extraMenu = [],
+  adjustParams,
 }: {
   step: PipelineStep
   index: number
@@ -125,9 +137,15 @@ export function PipelineStepPanel({
   /** Words for the states, e.g. Serving or Down for a model group. */
   statusLabels?: Partial<Record<StepStatus, string>>
   menu?: { text: string; onSelect: () => void }[]
+  /** Params that follow others (an ONNX export takes a training run as its source, the rest a dataset). */
+  adjustParams?: (params: Record<string, unknown>) => Record<string, unknown>
 }) {
   const navigate = useNavigate()
   const [edits, setEdits] = useState<Record<string, unknown>>({})
+  /** Why the last Run did not start, and what the backend says to do instead. */
+  const [refusal, setRefusal] = useState<{ message: string; next: string | null } | null>(null)
+  /** Jobs this panel started: a failure of one is announced even if it failed before we saw it run. */
+  const startedHere = useRef(new Set<string>())
   const [startedJob, setStartedJob] = useState<string | null>(null)
   const [logOpen, setLogOpen] = useState(false)
   const runStep = useRunStep()
@@ -143,12 +161,15 @@ export function PipelineStepPanel({
   useEffect(() => {
     if (startedJob && step.job_id === startedJob) setStartedJob(null)
   }, [step.job_id, startedJob])
-  const feed = useJobFeed(jobId)
+  const feed = useJobFeed(jobId, jobId != null && startedHere.current.has(jobId))
   const job = feed.job && feed.job.id === jobId ? feed.job : null
 
   const defaults = step.run?.params
   const edited = Object.keys(edits).some((k) => JSON.stringify(edits[k]) !== JSON.stringify(defaults?.[k]))
-  const runParams = useMemo(() => ({ ...(defaults ?? {}), ...edits }), [defaults, edits])
+  const runParams = useMemo(() => {
+    const p = { ...(defaults ?? {}), ...edits }
+    return adjustParams ? adjustParams(p) : p
+  }, [defaults, edits, adjustParams])
   const preview = useCommandPreview(skillId, step.key, edited && skillId ? runParams : null)
 
   // The panel's state: the live job when there is one, else the step's own. A step waits when the
@@ -185,12 +206,16 @@ export function PipelineStepPanel({
     if (!step.run) return
     const body: Record<string, unknown> = {}
     for (const [k, v] of Object.entries(runParams)) body[k] = PARAMS[k]?.toApi && typeof v !== 'object' ? PARAMS[k].toApi!(v as string) : v
+    setRefusal(null)
     try {
       const out = await runStep.mutateAsync({ run: step.run, params: body, step })
+      startedHere.current.add(out.job_id)
       setStartedJob(out.job_id)
       setEdits({})
     } catch (e) {
-      addToast({ variant: 'danger', timeout: false, content: `${step.title} did not start: ${e instanceof ApiError ? e.message : String(e)}` })
+      // a refusal (501 not in this build, 409 not ready) says what to do instead: keep it on the panel
+      const next = e instanceof ApiError && typeof e.detail.next_step === 'string' ? e.detail.next_step : null
+      setRefusal({ message: e instanceof ApiError ? e.message : String(e), next })
     }
   }
   const copyLog = async () => {
@@ -227,7 +252,10 @@ export function PipelineStepPanel({
                   .join(' ')
         }
         params={step.run ? paramsOf(step, edits) : undefined}
-        onParamChange={(name, v) => setEdits((e) => ({ ...e, [name]: v }))}
+        onParamChange={(name, v) => {
+          setRefusal(null)
+          setEdits((e) => ({ ...e, [name]: v }))
+        }}
         checklist={job ? checklistOf(job, feed.progress) : undefined}
         progress={count && count.unit !== 'fraction' && status === 'running' ? count : null}
         log={jobId ? feed.lines : undefined}
@@ -235,6 +263,28 @@ export function PipelineStepPanel({
         errorLive={feed.failedWhileWatching}
         resultLine={status === 'waiting' ? null : (res.line ?? (step.summary || null))}
         result={status === 'done' ? res.body : undefined}
+        input={res.input}
+        jobId={jobId}
+        lastRunCommand={job && isFinal(job.status) ? job.cli : null}
+        notice={
+          refusal && (
+            <Admonition variant="warning" role="alert" data-testid={`step-${step.key}-refusal`}>
+              <div className="flex flex-col gap-vesper-2">
+                <Typography as="span" variant="copy-sm">
+                  {step.title} did not start: {refusal.message}
+                </Typography>
+                {refusal.next &&
+                  (/^tt\s/.test(refusal.next) ? (
+                    <CommandBlock command={refusal.next} label="Next step" testId={`step-${step.key}-next-step`} />
+                  ) : (
+                    <Typography as="span" variant="copy-sm" data-testid={`step-${step.key}-next-step`}>
+                      Instead: {refusal.next}.
+                    </Typography>
+                  ))}
+              </div>
+            </Admonition>
+          )
+        }
         duration={took}
         starting={runStep.isPending}
         onRun={step.run && step.command ? run : undefined}

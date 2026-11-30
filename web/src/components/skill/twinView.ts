@@ -47,3 +47,13 @@ export function cloudView(points: Float32Array | undefined): View {
   const ext = Math.max(hi[0] - lo[0], hi[1] - lo[1], 0.2)
   return { position: [c[0] + ext * 0.45, c[1] + ext * 0.3, hi[2] + ext * 1.25], target: c }
 }
+
+export interface TwinLayers {
+  body: boolean
+  hands: boolean
+  gaze: boolean
+  objects: boolean
+  cloud: boolean
+}
+
+export const TWIN_LAYERS: TwinLayers = { body: true, hands: true, gaze: true, objects: true, cloud: true }

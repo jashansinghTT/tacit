@@ -1,7 +1,20 @@
 # Handoff: app, the card (slices 1-9)
 
-Everything is on main (v2/app = main 6bfe983; nothing unmerged). Release v2.0.0b1 = 96e61246f88c8ebe9dd3d4c5bb2d2843f3c96504
-on c9f4985 (local tag, never pushed); e146d34 (checks backstop) is on main after it.
+Release v2.0.0b1 = 8174a3465cc331b8c42a170502685dc2a4873f5d on main 47d84b4 (local tag, never pushed; verified as tt
+installs it, evidence/app/release.md). After the previous release (96e6124 on c9f4985) it added:
+- e146d34 the checks backstop (a check goal with no checks gets one more call; at most 6).
+- 468e00c + c734d1c DECISIONS 35: an insert's `to` is the container, `object` another track in that hand (not a second
+  track of the container) else null; real jars step 1 is now "Insert item into jar" (content-real.md).
+- 08114d0 the consent failure card ("Nothing was exported.", consent command + PATCH); 409 consent_required carries
+  next_step; the CLI shows next_step for every error code.
+- 1fab1e4 the export step names only what works here: LeRobot, ROS 2 MCAP or ONNX (DECISIONS 37).
+- b151ea2 a title given at creation (New skill's Start) is kept as typed and locked, as the CLI's --title (qa H9).
+
+After the release: b929323 preview key `audit` (Skill -> Audit) = `tt tacit audit run <skill> <video> [--worker NAME]`,
+`audit run` in GRAMMAR (merged 02913c6); 45916a3 /api/health `data`, /api/box `ps_command` (merged 77f3c68);
+b24dbf7 an interrupted job's log says why it stopped and its card what did not finish (merged f9416c0);
+1d50ada (to merge) pyzmq>=25 in the robot extra for `tacit sim serve|check`; a test that the extra carries the sim's
+`data` and `serve` extras. Not in release 8174a34.
 
 | Slice | Where | Evidence (evidence/app/) |
 |---|---|---|
@@ -18,10 +31,11 @@ on c9f4985 (local tag, never pushed); e146d34 (checks backstop) is on main after
 Plus qa's Done-3 content fixes, checked on the real models (content-real.md): titles and whys 100% distinct, objects
 named (stem, vase, candle jar), checks with pass criteria for "Check candle jars".
 
-Gate: backend 190 passed; contract 78 passed + 3 xfailed (train --dagger* until robot M2); sim 118 + 4 skipped; the
+Gate (main 548828f + 1fab1e4, robot extra installed): backend 204 passed; contract + sim 220 passed, 4 skipped; the
 wheel installs with `uv tool install` from git at the release sha and serves the UI.
 
-Open, for the lead to choose:
-- Jars step 1 "Insert Jar into Jar" (segmentation: an insert of a cup into a cup); jars steps are handling steps, not
-  checks; vase's instruction does not say what changes per stem.
+Known weak spots (accepted for now): checks may go beyond the clip ("lid fits snugly"); a title can keep a name the
+writer renamed elsewhere (jars step 3 "Place jar on bottle"); a why may say more than the clip shows; an insert whose
+held item is in view usually becomes a "handle" of that item (contact goes to the nearer object; perception tuning).
+ui's mock web/src/lib/mock/pipeline2.ts still has the old export text (ui's file).
 - Pushing the v2.0.0b1 tag is the user's.

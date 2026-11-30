@@ -111,6 +111,26 @@ class TaskMonitor:
 PHYSICS_KEYS = ("size_scale", "mass_scale", "friction_scale", "bin_offset")
 
 
+def grasp_geometry(o, R: np.ndarray) -> GraspInfo:
+    """How to grasp object `o` (an ObjectSpec) lying with rotation `R` (3 x 3, world)."""
+    if o.kind == "box":
+        h = np.asarray(o.size)
+        half_z = float(np.abs(R[2]) @ h)
+        # Of the two most horizontal local axes, close across the shorter one.
+        horiz = sorted(range(3), key=lambda i: abs(R[2, i]))[:2]
+        i = min(horiz, key=lambda k: h[k])
+        other = horiz[1] if horiz[0] == i else horiz[0]
+        period = math.pi / 2 if abs(h[i] - h[other]) < 1e-6 else math.pi
+        return GraspInfo(half_z, float(h[i]), math.atan2(R[1, i], R[0, i]), period)
+    r, hz = o.size
+    c = abs(R[2, 2])
+    half_z = float(c * hz + math.sqrt(max(0.0, 1.0 - c * c)) * r)
+    if c > 0.7:
+        return GraspInfo(half_z, r, None, 0.0)
+    # Lying down: close across the diameter, perpendicular to the axis.
+    return GraspInfo(half_z, r, math.atan2(R[1, 2], R[0, 2]) + math.pi / 2, math.pi)
+
+
 class SimEnv:
     def __init__(self, program, seed: int = 0, variation: dict | None = None):
         # `variation` (from tacit_sim.randomize) changes each episode at reset: spawn region, start
@@ -304,24 +324,7 @@ class SimEnv:
         return self._rest_z.get(name, self.spec(name).half_height)
 
     def grasp_info(self, name: str) -> GraspInfo:
-        o = self.spec(name)
-        R = self.data.xmat[self.ids.object_body[name]].reshape(3, 3)
-        if o.kind == "box":
-            h = np.asarray(o.size)
-            half_z = float(np.abs(R[2]) @ h)
-            # Of the two most horizontal local axes, close across the shorter one.
-            horiz = sorted(range(3), key=lambda i: abs(R[2, i]))[:2]
-            i = min(horiz, key=lambda k: h[k])
-            other = horiz[1] if horiz[0] == i else horiz[0]
-            period = math.pi / 2 if abs(h[i] - h[other]) < 1e-6 else math.pi
-            return GraspInfo(half_z, float(h[i]), math.atan2(R[1, i], R[0, i]), period)
-        r, hz = o.size
-        c = abs(R[2, 2])
-        half_z = float(c * hz + math.sqrt(max(0.0, 1.0 - c * c)) * r)
-        if c > 0.7:
-            return GraspInfo(half_z, r, None, 0.0)
-        # Lying down: close across the diameter, perpendicular to the axis.
-        return GraspInfo(half_z, r, math.atan2(R[1, 2], R[0, 2]) + math.pi / 2, math.pi)
+        return grasp_geometry(self.spec(name), self.data.xmat[self.ids.object_body[name]].reshape(3, 3))
 
     def grasp_yaw(self, name: str, current: float | None = None) -> float:
         """Gripper yaw that closes the fingers across the object's grasp axis, nearest `current`."""

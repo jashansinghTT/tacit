@@ -217,8 +217,9 @@ The contract between the v2 parts is `.orchestration/v2/CONTRACT.md`; this secti
 implemented. Everything above still works.
 
 ### Health and identity
-`GET /api/health` → `{"ok": true, "version": "2.0.0b1", "home": "/home/<user>/.tacit", "recipe": "default", "pid": 41233}`.
-Cheap: no model probes. `home` tells this app from another checkout's.
+`GET /api/health` → `{"ok": true, "version": "2.0.0b1", "home": "/home/<user>/.tacit", "data": "/home/<user>/.tacit/data",
+"recipe": "default", "pid": 41233}`. Cheap: no model probes. `home` tells this app from another checkout's; `data` (absolute)
+is where its skills, jobs and datasets live (`TACIT_DATA`, else `$TACIT_HOME/data`).
 
 ### Skill content
 - The writer's task goal is the user's title (`title` once the user set it, else the title given at ingest);
@@ -278,6 +279,9 @@ Every long action is a job. The snapshot (`GET /api/jobs/{id}`, and every snapsh
   pass `next` as `after` to continue). Works for finished jobs and after a restart.
 - `POST /api/jobs/{id}/cancel` → the snapshot with `status: "cancelling"` (then `cancelled` on the socket);
   a job that had not started is `cancelled` at once. 409 `not_running` when it already ended, 404 when unknown.
+- A job that was running when the app stopped is `failed` at the next start: its log gains the line "Interrupted:
+  the app stopped while this job ran; run its command again" (level `error`), the stage it was in is `failed`,
+  and its card cites that line and says what did not finish ("“Train” did not finish; Export did not run.").
 - `POST /api/skills/{id}/process`, `/verify` and `/audit` also return `command` (the job's `cli`).
 - New job kinds (robot): `task_check`, `dataset`, `train_v2`, `eval`, `export`, `deploy`, `soak`; and `run`
   (a skill's remaining steps, below).
@@ -332,6 +336,8 @@ Commands come from one renderer, `tacit.commands` (CONTRACT 2c): `render(verb, *
   [--consent]`. A sample renders the path `tacit setup` stored it at, an upload the file's name; no file
   yet gives `missing: ["video"]`; `source: live` gives `command: null` and `note` ("live capture runs in the
   browser; the CLI ingests a recorded file"). 404 for an unknown sample.
+  Key `audit` with a skill (Skill → Audit) previews the check of a worker's run: `params {video, worker}` →
+  `tt tacit audit run <skill> <video> [--worker NAME]` (the file's name; no file yet gives `missing: ["video"]`).
   The robot steps come from the robot part (`tacit.robot.api.pipeline_state`). If it raises, the page
   still answers: every robot step is `failed` with the summary `Robot state unavailable: <error>`.
 
@@ -410,7 +416,8 @@ stdout holds only the JSON. Exit 0 ok, 1 error.
   `serve_command` (the `tt serve …` for its group), `recipe_group` and `optional`. Devices are read from
   `/sys/class/tenstorrent` and hwmon only: `tt device status` opens the devices through tt-smi and can
   block behind a chip another process holds, so the app never calls it. A value the firmware does not
-  report (0, as power and voltage on these p300c cards) is null.
+  report (0, as power and voltage on these p300c cards) is null. `ps_command` is `tt model ps` (what serves
+  each chip, from a terminal), rendered by `tacit.commands`.
 
 ### Robot v2 (simulation)
 The realistic robot pipeline: task, dataset, train, eval, export, deploy. Every number is
@@ -483,13 +490,36 @@ the job is created (`status`: `queued`, `running`, `done`, `failed`, `cancelled`
   difference; `mcnemar_p` is exact. Failure categories: `timeout_pick`, `timeout_place`, `dropped`,
   `wrong_place`, `incomplete`, `tracking`, `unreachable`, `sim_error`, `stopped`, `other`. `episodes_url`
   serves `episodes.csv` (split, arm, seed, success, steps, seconds, tasks_done, regrasps, category, reason).
-- `POST /api/v2/robot/exports` `{"source": "<dataset id>|<run id>", "format": "lerobot|lerobot-v21|npz|mcap|onnx"}`
+  The eval also keeps the task it ran on (`task.json`).
+- `POST /api/v2/robot/evals/{id}/watch` `{"split": "test_id", "seed", "arm": "target|baseline", "realtime": true}`
+  → `{"run_id", "ws": "/ws/robot/<run_id>", "episode": <its episodes.csv row>}` (DECISIONS 38): re-runs that
+  episode of a finished eval as it was evaluated (same split, seed, variation, observation noise and policy:
+  the run's `best.pt` or the scripted expert) for the arm viewer. `WS /ws/robot/{run_id}` streams the usual
+  `meta` (plus `episode: {eval_id, split, seed, arm}`), `state` at 30 Hz and `done`, whose `trial` is
+  `{eval_id, split, seed, arm, matches, message, differences: [{field, evaluated, replayed}], evaluated}`;
+  `message` is "matches the evaluated trial" or names what differs (success, steps, tasks_done, regrasps,
+  reason). 404 unknown eval; 409 eval not done, skill not processed, or (an eval from before `task.json`) the
+  task changed since; 400 a seed/arm/split the eval did not run.
+- `POST /api/v2/robot/exports` `{"source": "<dataset id>|<run id>|<skill id>", "format": "lerobot|lerobot-v21|npz|mcap|onnx"}`
   → `{"job_id", "export_id"}`. `mcap` (ROS 2: `/joint_states`, `/tf`, `/tf_static`, `/tacit/joint_command`,
   `/tacit/gripper_command`, `/tacit/phase`, `/tacit/task`, `/tacit/episode`; one file per episode) is validated
   by decoding every message back, and its manifest has `topics: [{topic, type, messages}]`; `onnx` takes a run
   (`policy.onnx` with the normalisation inside, plus `policy.onnx.json`) and is validated by ONNX Runtime
   against torch. `GET /api/v2/robot/exports/{id}` → `{id, source, format, files: [{path, bytes,
-  sha256}], validation: {ok, detail}, status, …}`.
+  sha256}], validation: {ok, detail}, status, …}`. A malformed request is 400 (404 for a missing source)
+  whatever is installed; a well-formed one for a format whose package is missing is 501.
+- A skill source (`sk_…`, research S0) exports the expert's own demonstration, never the video: `lerobot` /
+  `lerobot-v21` (one episode at the capture rate, robot_type `human_hand`: `observation.state` = working hand's
+  wrist x/y/z, orientation quaternion x/y/z/w and thumb-index aperture in metres; `observation.hand_keypoints`
+  21 x 3; `observation.gaze_target`; `observation.tracked` [hand, gaze] = 0 where the last value is held;
+  `annotation.step` = the step's index or -1; `action` = the next frame's state) or `mcap` (one
+  `demonstration.mcap`: `/tacit/hand/{left,right}/keypoints` PoseArray and `/tacit/hand/{left,right}/wrist`
+  PoseStamped, only in frames where that hand was tracked; `/tacit/gaze/target` PointStamped;
+  `/tacit/detections` vision_msgs Detection2DArray in the video's pixels; `/tacit/step` and `/tacit/skill`
+  String JSON; `/tf_static` twin → `camera_optical`). Positions are in the skill's twin frame (the camera's frame
+  turned y up and z towards the camera, metres as estimated from one camera). Its manifest adds
+  `demonstration: {frames, fps, side, tracked: {hand, gaze}}`. 400 for another format, 404 no skill, 501
+  `include_video` or no mcap package, 409 not processed, no consent, or no twin (`detail.next_step`).
 - `GET /api/v2/robot/artifacts/{id}/download[?file=<relative path>]` → a run's `best.pt`, else a zip (a
   dataset's `lerobot/`, an export's files), or the one file asked for.
 - `POST /api/v2/robot/deploy` `{"run_id", "target": "cpu", "port": 21031}` → `{"job_id"}`: starts the policy
@@ -507,7 +537,7 @@ the job is created (`status`: `queued`, `running`, `done`, `failed`, `cancelled`
   everything; the run's manifest gains `dagger: [{round, student_rollouts: Rate, labelled_frames, aggregate,
   sim_val, val_loss}]`.
 - Not in this build yet, answered `501` `{"error": {"code": "unsupported", "message", "detail": {"next_step"}}}`:
-  `gr00t` and `replay` eval targets, `gr00t` exports, a `sk_` (human demonstration) export source,
+  `gr00t` and `replay` eval targets, `gr00t` exports,
   `include_video`, `cameras`, `source: human|mix`, `device: tt:N`, `policy: gr00t|act|diffusion`, deploy targets
   other than `cpu`. `test_ood` on a task with `randomisation.ood: null` is 400.
 
@@ -518,6 +548,13 @@ consent to motion data (409 `consent_required`).
 
 `tacit.robot.api.pipeline_state(skill_id)` gives the robot steps of `GET /api/skills/{id}/pipeline` (status,
 job, summary, the CLI arguments and the run call with its defaults). The `tacit` verbs `task init|check`,
-`dataset build|inspect`, `train [--dagger N]`, `eval`, `export`, `deploy <run> [--soak 30m] | --status | --stop` (and
-`sim`, which exits 7 for now) are clients of
-these routes; `tacit-sim` runs the same pipeline without the app.
+`dataset build|inspect`, `train [--dagger N]`, `eval`, `export`, `deploy <run> [--soak 30m] | --status | --stop` are
+clients of these routes; `tacit-sim` runs the same pipeline without the app.
+
+`tacit sim serve <skill> [--endpoint tcp://127.0.0.1:5555]` serves the skill's task over ZeroMQ for an outside
+controller and `tacit sim check --endpoint …` checks a server (both need `pyzmq`, else exit 7). REQ/REP; each
+message is a JSON header frame (`{"v": 1, "op": "info|reset|step|close", …}`) followed by float32 frames:
+`reset {seed, split}` → `obs` (25) and `state` (15: TCP xyz, yaw, finger width, gripper command, 9 joints);
+`step` with `action` (5: TCP target xyz, yaw goal, grip) → `obs`, `state`, `done`, `info` (`success`, `reason`
+at the end). A failed request gets `{"ok": false, "error"}` and the server keeps serving. A remote episode equals
+the in-process one bit for bit (both sides round to float32).

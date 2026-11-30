@@ -1,11 +1,11 @@
-// The training use case (F4) and the Reflex glove. Shapes follow the live backend
-// (backend/tacit/app.py), which returns a little more than docs/API.md lists; every extra field
-// is optional so the mock layer and older backends still type-check.
-import { useQueries, useQuery } from '@tanstack/react-query'
-import { useApp } from '../store'
-import { MOCK, request, streamEvents, type SseEvent } from './client'
+// The training use case (F4): lessons, the trainee's progress, practice sessions and the tutor.
+// Shapes follow the live backend (backend/tacit/app.py), which returns a little more than
+// docs/API.md lists; every extra field is optional so the mock layer and older backends still
+// type-check.
+import { useQuery } from '@tanstack/react-query'
+import { request, streamEvents, type SseEvent } from './client'
 import { api, sockets } from './index'
-import type { PersonRef, PolicyInfo, QuizItem, RobotAction, RobotRun, SkillSummary, VerificationStatus } from './types'
+import type { PersonRef, QuizItem, VerificationStatus } from './types'
 
 // ---------------------------------------------------------------------------------- lessons
 
@@ -168,13 +168,6 @@ export interface ProgressEntry {
   updated_at: string
 }
 
-export interface RobotReadiness {
-  program: RobotAction[]
-  policy: PolicyInfo
-  runs: RobotRun[]
-  sim_available?: boolean
-}
-
 // ---------------------------------------------------------------------------------- tutor
 
 export interface ChatTurn {
@@ -210,88 +203,30 @@ export function askTutor(skillId: string, input: TutorInput, lang: string, histo
   return streamEvents(path, { body: { question: input.question, lang, history }, signal })
 }
 
-// ---------------------------------------------------------------------------------- reflex glove
-
-export const FINGER_NAMES = ['thumb', 'index', 'middle', 'ring', 'pinky'] as const
-
-export interface ReflexStatus {
-  connected: boolean
-  url: string
-  fingers: string[]
-  mock?: boolean | null
-  ros_connected?: boolean | null
-  state?: string | null
-  movement?: string | null
-}
-
-/** Curls of the expert's working hand: rows of [t, thumb, index, middle, ring, pinky], 0 open .. 1 closed. */
-export interface FingerTrack {
-  fingers: string[]
-  hand: string
-  t_start: number | null
-  frames: number[][]
-  fps: number
-}
-
-export interface ReflexPose {
-  pose: number[]
-  seconds: number
-}
-
-export interface GuideResult {
-  connected: boolean
-  name: string
-  steps: ReflexPose[]
-  seconds: number
-  message?: string
-}
-
-async function mockLearn() {
-  return import('../mock/learn')
-}
-
 export const learnApi = {
   lessons: fetchLessons,
   lesson: fetchLesson,
   progress: () => request<ProgressEntry[]>('/api/learn/progress'),
-  robot: (skillId: string) => request<RobotReadiness>(`/api/robot/${skillId}`),
-  startSession: (skillId: string, lang: string) =>
-    request<{ session_id: string }>('/api/learn/sessions', { method: 'POST', body: { skill_id: skillId, lang } }),
+  /** A practice or quiz session, saved under the trainee's name (CONTRACT 2b: sessions take a `trainee`). */
+  startSession: (skillId: string, lang: string, trainee: string | null) =>
+    request<{ session_id: string }>('/api/learn/sessions', { method: 'POST', body: { skill_id: skillId, lang, ...(trainee ? { trainee } : {}) } }),
   complete: (sessionId: string, quizAnswers: number[]) =>
     request<{ score: number; passed: boolean; certificate: string | null }>(`/api/learn/sessions/${sessionId}/complete`, {
       method: 'POST',
       body: { quiz_answers: quizAnswers },
     }),
   practiceSocket: (sessionId: string) => sockets.learn(sessionId),
-
-  reflexStatus: async (): Promise<ReflexStatus> => (MOCK ? (await mockLearn()).reflexStatus() : request<ReflexStatus>('/api/reflex/status')),
-  fingers: async (skillId: string, step?: number): Promise<FingerTrack> =>
-    MOCK
-      ? (await mockLearn()).fingerTrack(skillId, step)
-      : request<FingerTrack>(`/api/skills/${skillId}/fingers${step ? `?step=${step}` : ''}`),
-  guide: async (skillId: string, stepIndex?: number): Promise<GuideResult> =>
-    MOCK
-      ? (await mockLearn()).guide(skillId, stepIndex)
-      : request<GuideResult>('/api/reflex/guide', { method: 'POST', body: { skill_id: skillId, step_index: stepIndex ?? null } }),
-  stopGlove: async () => (MOCK ? { ok: true } : request<{ ok: boolean }>('/api/reflex/stop', { method: 'POST', body: {} })),
-  reflexFileUrl: (skillId: string, step?: number) => `/api/skills/${skillId}/reflex.py${step ? `?step=${step}` : ''}`,
 }
 
 // ---------------------------------------------------------------------------------- hooks
 
 export const learnKeys = {
-  lessons: (user: string) => ['learn', 'lessons', user] as const,
+  lessons: ['learn', 'lessons'] as const,
   lesson: (id: string, lang = 'en') => ['learn', 'lesson', id, lang] as const,
   progress: ['learn', 'progress'] as const,
-  robot: (id: string) => ['learn', 'robot', id] as const,
-  reflex: ['reflex', 'status'] as const,
-  fingers: (id: string, step: number) => ['reflex', 'fingers', id, step] as const,
 }
 
-export function useLessonList() {
-  const persona = useApp((s) => s.persona)
-  return useQuery({ queryKey: learnKeys.lessons(persona), queryFn: fetchLessons })
-}
+export const useLessonList = () => useQuery({ queryKey: learnKeys.lessons, queryFn: fetchLessons })
 
 /** The lesson in `lang`. Keeps showing the previous language while a translation loads, and polls until its narration is voiced. */
 export const useLessonDetail = (skillId: string | undefined, lang = 'en') =>
@@ -308,41 +243,5 @@ export const useLessonDetail = (skillId: string | undefined, lang = 'en') =>
     },
   })
 
-export interface IntroMusic {
-  audio: string
-  duration: number
-  model: string
-  chip: number
-  credit: string
-}
-
-export const useIntroMusic = () =>
-  useQuery({ queryKey: ['music', 'intro'], queryFn: () => request<IntroMusic>('/api/music/intro'), staleTime: Infinity, retry: false })
-
-export const useTeamProgress = () => useQuery({ queryKey: learnKeys.progress, queryFn: learnApi.progress, refetchInterval: 10_000 })
-
-export const useCapturedSkills = () =>
-  useQuery<SkillSummary[]>({ queryKey: ['skills', {}], queryFn: () => api.skills({}), refetchInterval: 15_000 })
-
-/** Robot readiness for each skill id, fetched in parallel. */
-export function useRobotReadiness(skillIds: string[]) {
-  return useQueries({
-    queries: skillIds.map((id) => ({
-      queryKey: learnKeys.robot(id),
-      queryFn: () => learnApi.robot(id),
-      staleTime: 30_000,
-      retry: 1,
-    })),
-  })
-}
-
-export const useReflexStatus = () =>
-  useQuery({ queryKey: learnKeys.reflex, queryFn: learnApi.reflexStatus, refetchInterval: 10_000, staleTime: 5000, retry: false })
-
-export const useFingerTrack = (skillId: string | undefined, step: number) =>
-  useQuery({
-    queryKey: learnKeys.fingers(skillId ?? '', step),
-    queryFn: () => learnApi.fingers(skillId!, step),
-    enabled: Boolean(skillId) && step > 0,
-    staleTime: Infinity,
-  })
+/** Every trainee's progress on every lesson, newest first. */
+export const useProgress = () => useQuery({ queryKey: learnKeys.progress, queryFn: learnApi.progress, refetchInterval: 15_000 })

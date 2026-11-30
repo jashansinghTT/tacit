@@ -213,7 +213,8 @@ def test_cancel_stops_a_dataset_build(api):
     ("post", "/api/v2/robot/datasets/{ds}/train", {"steps": "many"}, 400),
     ("post", "/api/v2/robot/exports", {"source": "{ds}", "format": "gr00t"}, 501),
     ("post", "/api/v2/robot/exports", {"source": "{ds}", "format": "onnx"}, 400),          # onnx exports a run
-    ("post", "/api/v2/robot/exports", {"source": "{sk}", "format": "lerobot"}, 501),       # human demo: M3
+    ("post", "/api/v2/robot/exports", {"source": "{sk}", "format": "onnx"}, 400),          # a skill: lerobot/mcap
+    ("post", "/api/v2/robot/exports", {"source": "{sk}", "format": "lerobot", "include_video": True}, 501),
     ("post", "/api/v2/robot/exports", {"source": "{ds}", "format": "tarball"}, 400),
     ("post", "/api/v2/robot/evals", {"skill_id": "{sk}", "target": "gr00t"}, 501),
     ("post", "/api/v2/robot/evals", {"skill_id": "{sk}", "target": "scripted", "splits": ["holdout"]}, 400),
@@ -232,6 +233,140 @@ def test_refusals_use_the_error_envelope(api, pipeline, method, path, body, stat
     assert e["code"] in ("unsupported", "bad_request") and e["message"]
     if status == 501:
         assert e["detail"]["next_step"]
+
+
+def test_export_without_the_format_package(api, pipeline, monkeypatch):
+    """Without onnx/mcap_ros2 installed, a malformed export is still 400 and only a well-formed one is 501."""
+    import importlib.util
+
+    real = importlib.util.find_spec
+    monkeypatch.setattr(importlib.util, "find_spec",
+                        lambda name, *a, **k: None if name in ("onnx", "mcap_ros2") else real(name, *a, **k))
+    post = lambda body: api.post("/api/v2/robot/exports", json=body)   # noqa: E731
+    assert post({"source": pipeline["dataset_id"], "format": "onnx"}).status_code == 400     # onnx exports a run
+    assert post({"source": "tr_nothere", "format": "onnx"}).status_code == 404
+    for body in ({"source": pipeline["run_id"], "format": "onnx"}, {"source": pipeline["dataset_id"], "format": "mcap"}):
+        r = post(body)
+        assert r.status_code == 501, r.text
+        e = r.json()["error"]
+        assert e["code"] == "unsupported" and "not installed" in e["message"] and e["detail"]["next_step"]
+
+
+def _demonstrated_skill(twin: bool = True) -> str:
+    """A processed skill with the files perception leaves: tracks.json and twin.json (one hand, 20 frames)."""
+    from tacit.storage import tracks_path, twin_path, write_json
+
+    sid = _skill()
+    hand = [[0.0, 0.0, 0.0]] + [[0.02 * (j % 4 + 1), 0.0, 0.01 * (j // 4) - 0.02] for j in range(20)]
+    frames = [{"t": round(i * 0.1, 1), "body": None, "gaze": {"origin": [0, 0.4, 0.1], "target": [0.1, 0, -0.2], "label": "vase"},
+               "hands": {"left": None, "right": [[x + 0.01 * i, y, z] for x, y, z in hand]}, "objects": []}
+              for i in range(20)]
+    if twin:
+        write_json(twin_path(sid), {"fps": 10, "frames": frames, "up": [0, 1, 0],
+                                    "camera": {"f": 900.0, "cx": 640.0, "cy": 360.0, "position": [0, 0.3, 1.0]}})
+    write_json(tracks_path(sid), {"fps": 10.0, "width": 1280, "height": 720,
+                                  "frames": [{"t": f["t"], "objects": [{"label": "vase", "score": 0.9,
+                                                                        "box": [10.0, 20.0, 50.0, 90.0]}]} for f in frames]})
+    return sid
+
+
+@pytest.mark.parametrize("fmt", ["lerobot", "mcap"])
+def test_export_the_experts_demonstration(api, fmt):
+    """A skill exports as the expert's own demonstration (research S0): hands, gaze, objects, steps; no video."""
+    if fmt == "mcap":
+        pytest.importorskip("mcap_ros2")
+    sid = _demonstrated_skill()
+    r = api.post("/api/v2/robot/exports", json={"source": sid, "format": fmt})
+    assert r.status_code == 200, r.text
+    j = _wait(api, r.json()["job_id"], timeout=120)
+    assert j["status"] == "done", j.get("error")
+    assert j["cli"] == f"tt tacit export {sid} --format {fmt}"
+    ex = api.get(f"/api/v2/robot/exports/{r.json()['export_id']}").json()
+    assert ex["source"] == sid and ex["format"] == fmt and ex["validation"]["ok"]
+    assert ex["demonstration"] == {"frames": 20, "fps": 10.0, "side": "right", "tracked": {"hand": 1.0, "gaze": 1.0}}
+    paths = [f["path"] for f in ex["files"]]
+    assert ("meta/info.json" in paths) if fmt == "lerobot" else (paths == ["demonstration.mcap"])
+    assert not any(p.endswith(".mp4") for p in paths)
+    if fmt == "mcap":
+        assert {t["topic"]: t["messages"] for t in ex["topics"]}["/tacit/hand/right/wrist"] == 20
+
+
+def test_a_demonstration_export_refuses_what_it_cannot_honestly_write(api):
+    from tacit.storage import load_skill
+
+    post = lambda body: api.post("/api/v2/robot/exports", json=body)   # noqa: E731
+    assert post({"source": "sk_nothere", "format": "lerobot"}).status_code == 404
+    no_twin = _demonstrated_skill(twin=False)
+    r = post({"source": no_twin, "format": "lerobot"})
+    assert r.status_code == 409 and r.json()["error"]["code"] == "not_ready"
+    assert r.json()["error"]["detail"]["next_step"] == f"tt tacit skill process {no_twin}"
+    sid = _demonstrated_skill()
+    save_skill({**load_skill(sid), "consent": consent(False)})
+    r = post({"source": sid, "format": "lerobot"})
+    assert r.status_code == 409 and r.json()["error"]["code"] == "consent_required"
+    save_skill({**load_skill(sid), "consent": consent(True, by="the expert"), "status": "draft"})
+    r = post({"source": sid, "format": "lerobot"})
+    assert r.status_code == 409 and r.json()["error"]["code"] == "skill_not_ready"
+
+
+def _watch(api, ws_path: str) -> list[dict]:
+    msgs = []
+    with api.websocket_connect(ws_path) as ws:
+        while True:
+            msgs.append(ws.receive_json())
+            if msgs[-1]["type"] in ("done", "error"):
+                return msgs
+
+
+def test_watch_replays_the_evaluated_episode(api, pipeline):
+    """DECISIONS 38: Watch re-runs an eval's episode (split, seed, variation, noise, policy) and says it matches."""
+    import csv
+
+    ev = pipeline["eval_id"]
+    text = api.get(f"/api/v2/robot/artifacts/{ev}/download?file=episodes.csv").text
+    rows = list(csv.DictReader(io.StringIO(text)))
+    assert {r["arm"] for r in rows} == {"target", "baseline"}
+    for row in rows:
+        r = api.post(f"/api/v2/robot/evals/{ev}/watch",
+                     json={"split": row["split"], "seed": int(row["seed"]), "arm": row["arm"], "realtime": False})
+        assert r.status_code == 200, r.text
+        w = r.json()
+        assert w["ws"] == f"/ws/robot/{w['run_id']}" and w["episode"]["seed"] == int(row["seed"])
+        msgs = _watch(api, w["ws"])
+        assert msgs[0]["type"] == "meta" and msgs[0]["episode"] == {"eval_id": ev, "split": row["split"],
+                                                                    "seed": int(row["seed"]), "arm": row["arm"]}
+        done = msgs[-1]
+        assert done["type"] == "done" and done["steps"] == int(row["steps"]), done
+        assert done["trial"]["matches"] and done["trial"]["message"] == "matches the evaluated trial", done["trial"]
+        assert sum(m["type"] == "state" for m in msgs) == done["steps"] + 1
+
+
+def test_watch_refuses_what_it_cannot_replay_faithfully(api, pipeline):
+    from tacit.robot import runs
+
+    ev = pipeline["eval_id"]
+    post = lambda body, e=ev: api.post(f"/api/v2/robot/evals/{e}/watch", json=body)   # noqa: E731
+    assert post({"seed": 3_000_000}, "ev_nothere").status_code == 404
+    assert post({"seed": "first"}).status_code == 400
+    r = post({"split": "test_id", "seed": 7})
+    assert r.status_code == 400 and "no target episode on test_id with seed 7" in r.json()["error"]["message"]
+    # An eval from before task.json was kept replays against the current task only while it is the same task.
+    d = runs.find(ev)[1]
+    kept = (d / "task.json").read_text()
+    (d / "task.json").unlink()
+    try:
+        assert post({"seed": 3_000_000, "realtime": False}).status_code == 200
+        sid = pipeline["skill_id"]
+        spec = api.get(f"/api/v2/robot/{sid}/task").json()
+        changed = {**spec, "horizon_s_per_task": spec["horizon_s_per_task"] + 1}
+        assert api.put(f"/api/v2/robot/{sid}/task", json=changed).status_code == 200
+        try:
+            r = post({"seed": 3_000_000})
+            assert r.status_code == 409 and "the task changed since" in r.json()["error"]["message"]
+        finally:
+            assert api.put(f"/api/v2/robot/{sid}/task", json=spec).status_code == 200
+    finally:
+        (d / "task.json").write_text(kept)
 
 
 def test_queue_runs_cpu_jobs_one_at_a_time(api):

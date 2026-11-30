@@ -65,10 +65,15 @@ const EMPTY: JobFeed = { job: null, lines: [], progress: {}, live: false, failed
  * Follows one job (CONTRACT 2): the whole log so far from `GET /api/jobs/{id}/log`, then the socket's
  * snapshots and typed events (`log`, `step`, `progress`, `error`; a message without `type` is a
  * snapshot). If the socket drops before the job ends, it polls the job and its log every second.
+ * `watched`: the page started this job, so its failure is news even if it never saw it running.
  */
-export function useJobFeed(jobId: string | null | undefined): JobFeed {
+export function useJobFeed(jobId: string | null | undefined, watched = false): JobFeed {
   const [feed, setFeed] = useState<JobFeed>(EMPTY)
   const lastN = useRef(0)
+  // a job this page started counts as watched from the start, so a failure that lands before the first
+  // snapshot (a Retry that fails at once) is still announced
+  const watchedRef = useRef(watched)
+  watchedRef.current = watched
 
   useEffect(() => {
     setFeed(EMPTY)
@@ -86,7 +91,7 @@ export function useJobFeed(jobId: string | null | undefined): JobFeed {
     const acceptJob = (j: JobV2) => {
       if (stopped) return
       setFeed((f) => {
-        const wasActive = f.job ? !isFinal(f.job.status) : false
+        const wasActive = f.job ? !isFinal(f.job.status) : watchedRef.current
         return {
           ...f,
           job: j,

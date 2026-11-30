@@ -27,7 +27,9 @@ export const db = {
       { id: 'rr_seed1', mode: 'replay', success: true, at: '2026-10-19T11:02:00Z' },
     ]],
   ]),
-  sessions: new Map<string, { skill_id: string; lang: string }>(),
+  sessions: new Map<string, { skill_id: string; lang: string; trainee?: string }>(),
+  /** Quiz results finished in this tab, by trainee name and lesson (the seeded rows stay as they are). */
+  progress: [] as import('../api/learn').ProgressEntry[],
   audits: new Map<string, import('../api/types').Audit[]>(),
 }
 

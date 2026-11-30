@@ -73,6 +73,14 @@ export interface StepPanelProps {
   resultLine?: ReactNode
   /** Everything else the step produced, shown when expanded. */
   result?: ReactNode
+  /** What the step works on, shown whenever it is expanded and not waiting (the task step's program). */
+  input?: ReactNode
+  /** Shown folded or open, under the header: why the last Run did not start. */
+  notice?: ReactNode
+  /** The job the panel shows (a `data-job` attribute for tests and support). */
+  jobId?: string | null
+  /** The command the last run ran, when the step ran: its results come from it, not from the command above. */
+  lastRunCommand?: string | null
   /** "3m 34s", for the done announcement. */
   duration?: string | null
   onRun?: () => void
@@ -127,7 +135,7 @@ function ParamField({ p, disabled, onChange }: { p: StepParam; disabled: boolean
  * and one-line result, and any step can be opened.
  */
 export function StepPanel(props: StepPanelProps) {
-  const { stepKey, index, title, summary, runsOn, status, statusLabel: statusWord, stale, next, needs, detail, command, commandNote, params, onParamChange } = props
+  const { stepKey, index, title, summary, runsOn, status, statusLabel: statusWord, stale, next, needs, detail, command, commandNote, params, onParamChange, input, notice, jobId, lastRunCommand } = props
   const { checklist, progress, logTotal, error, errorLive, resultLine, result, duration } = props
   // a step with no job (a model group booting) has no log to show
   const hasLog = props.log !== undefined
@@ -136,7 +144,23 @@ export function StepPanel(props: StepPanelProps) {
   const bodyId = useId()
   const headingId = `${stepKey}-title`
   const open = status === 'running' || status === 'queued' || status === 'failed'
-  const [expanded, setExpanded] = useState(open || (Boolean(next) && status !== 'done'))
+  // a link to `#step-<key>` (the old Robot Lab's redirect lands on `#step-train`) opens this step
+  const [targeted] = useState(() => typeof window !== 'undefined' && window.location.hash === `#step-${stepKey}`)
+  const [expanded, setExpanded] = useState(open || targeted || (Boolean(next) && status !== 'done'))
+  const root = useRef<HTMLElement>(null)
+  useEffect(() => {
+    if (targeted) root.current?.scrollIntoView({ block: 'start' })
+  }, [targeted])
+  // and so does a later hash change on the same page (a link to another step)
+  useEffect(() => {
+    const onHash = () => {
+      if (window.location.hash !== `#step-${stepKey}`) return
+      setExpanded(true)
+      root.current?.scrollIntoView({ block: 'start' })
+    }
+    window.addEventListener('hashchange', onHash)
+    return () => window.removeEventListener('hashchange', onHash)
+  }, [stepKey])
   const [showLog, setShowLog] = useState(false)
   const [announce, setAnnounce] = useState('')
   const prevStatus = useRef(status)
@@ -190,10 +214,12 @@ export function StepPanel(props: StepPanelProps) {
 
   return (
     <section
+      ref={root}
       id={`step-${stepKey}`}
       aria-labelledby={headingId}
       data-testid={`step-${stepKey}`}
       data-status={status}
+      data-job={jobId ?? undefined}
       className={cn(
         'flex scroll-mt-vesper-6 flex-col gap-vesper-4 rounded-vesper-2 border p-vesper-4',
         status === 'waiting' ? 'bg-vesper-background-secondary' : 'bg-vesper-background-primary',
@@ -265,6 +291,7 @@ export function StepPanel(props: StepPanelProps) {
         )}
         {command && <CommandBlock command={command} label={`${title} command`} note={commandNote} testId={`step-${stepKey}-command`} />}
 
+        {notice}
         {!expanded && resultLine && (
           <Typography variant="copy-sm" className="text-vesper-text-secondary" data-testid={`step-${stepKey}-result-line`}>
             {resultLine}
@@ -286,6 +313,21 @@ export function StepPanel(props: StepPanelProps) {
                 )}
               </fieldset>
             )}
+            {input && status !== 'waiting' && input}
+            {lastRunCommand &&
+              (status === 'done' || status === 'failed' || status === 'cancelled') &&
+              (lastRunCommand === command ? (
+                <Typography variant="copy-xs" className="text-vesper-text-tertiary" data-testid={`step-${stepKey}-last-run`}>
+                  The last run used this command.
+                </Typography>
+              ) : (
+                <div className="flex flex-col gap-vesper-1" data-testid={`step-${stepKey}-last-run`}>
+                  <Typography as="span" variant="label-sm" className="text-vesper-text-secondary">
+                    Last run
+                  </Typography>
+                  <CommandBlock command={lastRunCommand} label={`${title}: the last run's command`} note="What the results below came from." testId={`step-${stepKey}-last-run-command`} />
+                </div>
+              ))}
             {checklist && checklist.length > 0 && <Checklist rows={checklist} />}
             {progress && progress.total > 0 && (
               <div className="flex items-center gap-vesper-3" data-testid={`step-${stepKey}-progress`}>
