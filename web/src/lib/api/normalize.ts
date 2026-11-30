@@ -74,6 +74,8 @@ export function normalizeSummary(raw: Partial<SkillSummary> & { id: string }): S
 export function normalizeBox(raw: BoxStatus): BoxStatus {
   return {
     ...raw,
+    host_load: raw.host_load ?? null,
+    devices: raw.devices ?? [],
     chips: (raw.chips ?? []).map((c) => ({
       ...c,
       models: (c.models ?? []).map((m) => ({

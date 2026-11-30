@@ -1,59 +1,48 @@
 import { mkdirSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
-import { test, expect, REAL, openReadySkill, studioUrl } from './fixtures'
+import { test, expect, REAL, studioUrl } from './fixtures'
 
-// Full-page screenshots of every page this card owns, into .orchestration/evidence/web/<mode>/.
-const out = fileURLToPath(new URL(`../../.orchestration/evidence/web/${REAL ? 'real' : 'mock'}/`, import.meta.url))
+// Screenshots of every route in light and dark, for design review. They go to TACIT_SHOTS_DIR
+// (default test-results/screenshots/<mock|real>/), never into tracked files.
+const out = (process.env.TACIT_SHOTS_DIR ?? fileURLToPath(new URL(`../test-results/screenshots/${REAL ? 'real' : 'mock'}/`, import.meta.url))).replace(/\/?$/, '/')
 mkdirSync(out, { recursive: true })
 
-async function settle(page: import('@playwright/test').Page, ms = 2500) {
-  // scroll through so in-view animations and lazy media run, then back to the top
-  const h = await page.evaluate(() => document.body.scrollHeight)
-  for (let y = 0; y < h; y += 700) {
-    await page.evaluate((yy) => window.scrollTo(0, yy), y)
-    await page.waitForTimeout(100)
-  }
-  await page.evaluate(() => window.scrollTo(0, 0))
-  await page.waitForTimeout(ms)
-}
-
-const STATIC: [string, string, string][] = [
-  ['landing', '/', 'page-landing'],
-  ['studio', '/studio', 'page-studio'],
-  ['skills', '/skills', 'page-skills'],
+const ROUTES: [string, string, string][] = [
+  ['skills', '/', 'page-skills'],
+  ['new-skill', '/new', 'page-studio'],
+  ['skill', '/skills/sk_sort', 'page-skill'],
+  ['lessons', '/lessons', 'page-learn'],
+  ['lesson', '/lessons/sk_sort', 'page-lesson'],
+  ['runs', '/runs', 'page-runs'],
   ['box', '/box', 'page-box'],
   ['notfound', '/no-such-page', 'page-notfound'],
+  // mock builds only: every step panel state
+  ['primitives', '/_primitives', 'page-primitives'],
 ]
 
-for (const [name, path, testId] of STATIC) {
-  test(`screenshot ${name}`, async ({ page }) => {
-    await page.goto(path)
-    await expect(page.getByTestId(testId)).toBeVisible()
-    await settle(page, name === 'landing' ? 5000 : 2500)
-    await page.screenshot({ path: `${out}${name}.png`, fullPage: true })
+/** The shell is fixed to the viewport and <main> scrolls, so grow the viewport to fit the page. */
+async function fullHeight(page: import('@playwright/test').Page) {
+  const h = await page.evaluate(() => {
+    const main = document.getElementById('main')
+    return main ? main.scrollHeight + (window.innerHeight - main.clientHeight) : document.body.scrollHeight
   })
+  await page.setViewportSize({ width: 1440, height: Math.min(Math.max(h, 900), 4000) })
+  await page.waitForTimeout(400)
 }
 
-test('screenshot skill tabs', async ({ page }) => {
-  test.setTimeout(180_000)
-  await openReadySkill(page)
-  for (const tab of ['overview', 'twin', 'sop', 'verify', 'answer', 'audit']) {
-    if (tab !== 'overview') await page.getByTestId(`tab-${tab}`).click()
-    await page.waitForTimeout(tab === 'twin' || tab === 'verify' ? 6000 : 2500)
-    await page.screenshot({ path: `${out}skill-${tab}.png`, fullPage: true })
+for (const theme of ['light', 'dark'] as const) {
+  for (const [name, path, testId] of ROUTES) {
+    test(`screenshot ${name} (${theme})`, async ({ page }) => {
+      test.skip(REAL && (path.includes('sk_sort') || path === '/_primitives'), 'mock only')
+      await page.addInitScript((t) => localStorage.setItem('tacit-theme', t), theme)
+      await page.goto(path)
+      await expect(page.getByTestId(testId)).toBeVisible()
+      await page.waitForTimeout(2000)
+      await fullHeight(page)
+      await page.screenshot({ path: `${out}${name}-${theme}.png` })
+    })
   }
-})
-
-test('screenshot the tour and a hero detail', async ({ page }) => {
-  await page.goto('/')
-  await page.getByTestId('hotspot-check').click({ timeout: 20_000 })
-  await page.waitForTimeout(1200)
-  await page.screenshot({ path: `${out}landing-hero-detail.png` })
-  await page.keyboard.press('Escape')
-  await page.getByTestId('tour-start').click()
-  await page.waitForTimeout(2500)
-  await page.screenshot({ path: `${out}tour-watch.png` })
-})
+}
 
 test('screenshot a live capture', async ({ page }) => {
   test.setTimeout(REAL ? 180_000 : 60_000)
@@ -63,9 +52,9 @@ test('screenshot a live capture', async ({ page }) => {
   if (REAL) await page.getByTestId('coach-question').first().waitFor({ timeout: 90_000 }).catch(() => undefined)
   else await expect(page.getByTestId('coach-question').first()).toBeVisible({ timeout: 30_000 })
   await page.waitForTimeout(2000)
-  await page.screenshot({ path: `${out}studio-live.png`, fullPage: true })
+  await page.screenshot({ path: `${out}studio-live.png` })
   await page.getByTestId('capture-stop').click()
   await expect(page.getByTestId('processing-panel')).toBeVisible({ timeout: 60_000 })
   await page.waitForTimeout(3000)
-  await page.screenshot({ path: `${out}studio-processing.png`, fullPage: true })
+  await page.screenshot({ path: `${out}studio-processing.png` })
 })

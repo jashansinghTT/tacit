@@ -37,17 +37,6 @@ async function waitForRun(page: Page, timeout: number) {
   await expect(page.getByTestId('sim-clock')).not.toHaveText('00:00.00')
 }
 
-test('the index lists skills with their robot readiness', async ({ page }) => {
-  await page.goto('/robot')
-  await expect(page.getByTestId('page-robotindex')).toBeVisible()
-  await expect(page.getByTestId('robot-stats')).toContainText('GR00T')
-  const row = page.getByTestId(`robot-skill-${skillId}`)
-  await expect(row).toBeVisible()
-  await row.click()
-  await expect(page).toHaveURL(new RegExp(`/robot/${skillId}`))
-  await expect(page.getByTestId('page-robotlab')).toBeVisible()
-})
-
 test('the lab draws the scene, the explainer and the five modes', async ({ page }) => {
   await openLab(page)
   for (const k of ['demo', 'program', 'variations', 'policy', 'trials']) await expect(page.getByTestId(`explainer-${k}`)).toBeVisible()

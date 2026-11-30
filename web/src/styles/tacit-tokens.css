@@ -1,0 +1,57 @@
+/* Tacit's tokens and its overrides of Vesper (design brief 3.4). */
+:root {
+  /* @fontsource-variable/inter-tight registers "Inter Tight Variable", not "Inter Tight". */
+  --vesper-font-sans: 'Inter Tight Variable', 'Inter Tight', system-ui, sans-serif;
+
+  /* Focus: Vesper's halo uses teal-200, 1.33:1 (light) and 1.68:1 (dark) on the page, which fails
+     WCAG 1.4.11. teal-600 (border-accent-base) is 3.32-3.66:1 light and 4.48-5.19:1 dark on every
+     surface. It must sit on :root so --vesper-shadow-focus-ring resolves with it. */
+  --vesper-color-border-focus: var(--vesper-color-border-accent-base);
+
+  /* Native controls (scrollbars, <video>, date inputs) follow the theme. */
+  color-scheme: light dark;
+
+  /* Layout: TT Studio's shell plus Open WebUI's column */
+  --tacit-sidebar-width: 15rem; /* 240px, TT Studio sidebar w-60 */
+  --tacit-sidebar-width-collapsed: 4.75rem; /* 76px, TT Studio w-19 */
+  --tacit-header-height: 4rem; /* 64px */
+  --tacit-footer-height: 3rem; /* 48px */
+  --tacit-rail-width: 16.5rem; /* 264px side rail */
+  --tacit-aside-width: 22.5rem; /* 360px "Ask the expert" panel */
+  --tacit-column: 60rem; /* 960px pipeline and forms; Open WebUI's column is 58rem */
+  --tacit-column-wide: 80rem; /* 1280px lesson player and tables */
+
+  /* Data colours drawn over video, in 3D and in the sim. Fixed hex values, because Vesper's
+     primitives flip in dark mode. Contrast against #071614 is 7.0:1 or better. */
+  --tacit-data-left: #32abd2; /* teal-500 (light value) */
+  --tacit-data-right: #a89eea; /* purple-300 (light value) */
+  --tacit-data-gaze: #ffb71b; /* yellow-400 (light value) */
+  --tacit-data-object: #40bfa8; /* mint-400 (light value) */
+  --tacit-data-pose: rgb(241 248 248 / 0.55); /* static-white 55% */
+  --tacit-data-halo: rgb(7 22 20 / 0.6); /* 1px outline under every overlay stroke and label */
+  --tacit-media-surface: #071614; /* static-black: video, 3D and sim backgrounds in both themes */
+}
+html[data-vesper-theme='light'] {
+  color-scheme: light;
+}
+html[data-vesper-theme='dark'] {
+  color-scheme: dark;
+}
+
+@media (prefers-contrast: more) {
+  /* Vesper 0.5.3 raises text and icon contrast here but not borders. stone-600 gives 3.1-4.3:1. */
+  :root {
+    --vesper-color-border-secondary: var(--vesper-color-stone-600);
+  }
+}
+
+/* Tailwind names for the Tacit tokens: max-w-tacit-column, bg-tacit-media, text-tacit-data-left, … */
+@theme inline {
+  --container-tacit-column: var(--tacit-column);
+  --container-tacit-column-wide: var(--tacit-column-wide);
+  --color-tacit-media: var(--tacit-media-surface);
+  --color-tacit-data-left: var(--tacit-data-left);
+  --color-tacit-data-right: var(--tacit-data-right);
+  --color-tacit-data-gaze: var(--tacit-data-gaze);
+  --color-tacit-data-object: var(--tacit-data-object);
+}
