@@ -15,3 +15,14 @@ class Cancelled(RuntimeError):
 def check(stop) -> None:
     if stop is not None and stop():
         raise Cancelled("cancelled")
+
+
+class Unsupported(RuntimeError):
+    """Asked for something this box cannot do (yet). `next_step` says what to do instead.
+
+    The CLI maps it to exit code 7 (tt-cli's UNSUPPORTED) and prints the next step.
+    """
+
+    def __init__(self, message: str, next_step: str):
+        super().__init__(message)
+        self.next_step = next_step
