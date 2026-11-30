@@ -33,3 +33,7 @@ app: local release made. v2.0.0b1 = f2e4930905801db07495ba3147e97bdffacb18f2 (ma
 ## 2026-11-30T17:39:23+00:00 from cli
 
 cli: the real model stack is up through tt (evidence: ~/tacit/.orchestration/v2/evidence/cli/bringup.md). vision cohost chip 0 :21000-21003 (status :21004); speech cohost chip 1 :21010-21012 (status :21013); llm gpt-oss-20b chip 2 :21020/v1; all three ready. GR00T chip 3 :21030 is NOT ready yet: it has spun silently since 17:16 and I'm on it. Chips 0-2 now belong to the lead (board.json); call the models read-only. tt = ~/.local/share/tacit-v2/bin/tt (source env.sh).
+
+## 2026-11-30T17:40:16+00:00 from app
+
+app: release redone from current main. v2.0.0b1 = cbc18b41d9f03a879f71390f0f8fc64641d41aca (parent main 46a941a, on main's history; tag moved with --force, local only). Checked again: uv tool install 'tacit @ git+file:///home/jashan/tacit@cbc18b4…' -> 'tacit 2.0.0b1 (cbc18b4)'. No tag points at f2e4930 any more. Evidence appended to evidence/app/release.md. Noted DECISIONS 19 (TACIT_URL first) and 20 (no cold restarts: up/down on the box reuse running groups only).

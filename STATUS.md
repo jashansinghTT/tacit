@@ -2,7 +2,7 @@
 
 ## v2 (in progress)
 
-Updated: 2026-11-30 17:39 UTC by the lead (tacit-v2-lead)
+Updated: 2026-11-30 17:40 UTC by the lead (tacit-v2-lead)
 
 **State: Phase 1 (foundations); app slices 1-2 merged; vision, speech and llm serve through tt.** The plan is
 `.orchestration/v2/PLAN.md` (Tacit on tt-cli: `tt launch tacit`, `tt tacit …`, a simple Vesper UI, a
@@ -21,6 +21,10 @@ realistic robot pipeline). Decisions with reasons: `.orchestration/v2/DECISIONS.
 - **Failure cards can be checked on purpose**: `TACIT_FAULT=<job kind>` at app start makes those jobs
   fail through their real failure path (test-only, 89a3e98); a robot-side error shows on the robot steps
   instead of breaking the pipeline page.
+- **tt's install path for Tacit works locally** (DECISIONS 15): local tag `v2.0.0b1` = `cbc18b4` (main
+  `46a941a` plus the built UI); `uv tool install 'tacit @ git+file:///home/jashan/tacit@cbc18b4'` gives
+  `tacit 2.0.0b1 (cbc18b4)` and `tacit serve` serves the UI. The tag is remade as merges land; nothing is
+  pushed. Evidence: `.orchestration/v2/evidence/app/release.md`.
 - **Eight of the nine models serve through tt** (all but GR00T; cli step 1): `tt serve … --detach` on
   tt-cli branch C with the cohost-capable tt-model; vision (chip 0, local build, 626 s cold), speech
   (chip 1, 917 s), llm (chip 2, 724 s); every member answers and `tt model ps` shows them healthy (lead
@@ -45,7 +49,7 @@ realistic robot pipeline). Decisions with reasons: `.orchestration/v2/DECISIONS.
 - Chips 0-2: owned by the lead (handed over by cli at 17:39), serving vision :21000-21003 (status :21004),
   speech :21010-21012 (status :21013), llm :21020; chip 3: cli, GR00T :21030 not answering. Containers
   `tt-model-<bundle>-<profile>`; everyone else calls them read-only.
-- Disk: 121 GB free on `/` (floor 60 GB), down from 286 GB at 16:51 (bundle pulls, the vision build;
+- Disk: 120 GB free on `/` (floor 60 GB), down from 286 GB at 16:51 (bundle pulls, the vision build;
   the box is shared, other users' images and build cache are not ours to prune).
 
 ### Needs you
