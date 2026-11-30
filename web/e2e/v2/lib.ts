@@ -154,7 +154,7 @@ export async function axe(page: Page, info: TestInfo, name: string) {
   const summary = res.violations.map((v) => ({ id: v.id, impact: v.impact, help: v.help, wcag: v.tags.some((t) => /^wcag2/.test(t)), nodes: v.nodes.map((n) => n.target.join(' ')).slice(0, 8) }))
   saveJson(info, `axe-${name}`, summary)
   const wcag = summary.filter((v) => v.wcag)
-  expect(wcag, `axe WCAG violations on ${name}`).toEqual([])
+  expect.soft(wcag, `axe WCAG violations on ${name}`).toEqual([])
   return summary.filter((v) => !v.wcag)
 }
 
@@ -163,7 +163,7 @@ export async function noHorizontalOverflow(page: Page, where: string) {
     const el = document.scrollingElement ?? document.documentElement
     return { scroll: el.scrollWidth, client: el.clientWidth }
   })
-  expect(o.scroll, `horizontal page scroll on ${where} (${o.scroll} > ${o.client})`).toBeLessThanOrEqual(o.client + 1)
+  expect.soft(o.scroll, `horizontal page scroll on ${where} (${o.scroll} > ${o.client})`).toBeLessThanOrEqual(o.client + 1)
 }
 
 /** Every visible colour in a computed value with several layers (box-shadow lists, outlines). */

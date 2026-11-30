@@ -15,19 +15,20 @@ for (const route of ROUTES) {
       await page.setViewportSize({ width, height: width === 390 ? 844 : 900 })
       await page.goto(path!)
       await page.waitForLoadState('networkidle')
-      await expect(page.locator('main#main')).toBeVisible()
-      await expect(page.locator('header h1'), 'the page title lives in the header (brief 4)').toHaveCount(1)
-      if (route.title) await expect(page.locator('header h1')).toContainText(route.title)
-      else await expect(page.locator('header h1')).not.toBeEmpty()
-      await expect(page.locator('main h1'), 'no in-page h1 under the header title').toHaveCount(0)
-      await expect(page.locator('footer')).toHaveCount(1)
+      await shot(page, info, name) // evidence first, so a failing check still leaves the picture
+      // soft: one run reports every problem on the route
+      await expect.soft(page.locator('main#main')).toBeVisible()
+      await expect.soft(page.locator('header h1'), 'the page title lives in the header (brief 4)').toHaveCount(1)
+      if (route.title) await expect.soft(page.locator('header h1')).toContainText(route.title)
+      else await expect.soft(page.locator('header h1')).not.toBeEmpty()
+      await expect.soft(page.locator('main h1'), 'no in-page h1 under the header title').toHaveCount(0, { timeout: 1000 })
+      await expect.soft(page.locator('footer')).toHaveCount(1)
       if (width >= 1024) {
-        await expect(page.getByRole('navigation', { name: 'Main' })).toBeVisible()
+        await expect.soft(page.getByRole('navigation', { name: 'Main' })).toBeVisible()
       } else {
-        await expect(page.getByRole('button', { name: /menu|sidebar|navigation/i }).first(), 'below 1024 the sidebar is a drawer behind a menu button').toBeVisible()
+        await expect.soft(page.getByRole('button', { name: /menu|sidebar|navigation/i }).first(), 'below 1024 the sidebar is a drawer behind a menu button').toBeVisible()
       }
       await noHorizontalOverflow(page, `${path} at ${width}`)
-      await shot(page, info, name)
       if (width === 1440) bestPractice[name] = await axe(page, info, name)
     }
     saveJson(info, `best-practice-${name}`, bestPractice)
@@ -97,4 +98,37 @@ test('an unknown route shows Page not found with a way back', async ({ page }) =
   await page.goto('/no-such-page-qa')
   await expect(page.getByText(/page not found/i)).toBeVisible()
   await expect(page.getByRole('link', { name: /go to skills/i }).or(page.getByRole('button', { name: /go to skills/i })).first()).toBeVisible()
+})
+
+test('shell states for the review: drawer, box menu, Settings, collapsed rail', async ({ page }, info) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto('/runs')
+  await page.getByRole('button', { name: /menu|sidebar|navigation/i }).first().click()
+  const drawer = page.getByRole('dialog').first()
+  await expect(drawer).toBeVisible()
+  await expect(drawer.getByRole('navigation', { name: 'Main' })).toBeVisible()
+  await shot(page, info, 'state-drawer')
+  await axe(page, info, 'drawer')
+  await page.keyboard.press('Escape')
+  await expect(drawer).toBeHidden()
+
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await page.goto('/runs')
+  const boxMenu = page.locator('header').first().getByRole('button', { name: /models|box/i }).first()
+  await boxMenu.click()
+  await expect(page.getByRole('menu')).toBeVisible()
+  await shot(page, info, 'state-box-menu')
+  await page.keyboard.press('Escape')
+
+  await page.getByRole('navigation', { name: 'Main' }).getByRole('button', { name: /settings/i }).click()
+  const settings = page.getByRole('dialog', { name: /settings/i })
+  await expect(settings).toBeVisible()
+  await shot(page, info, 'state-settings-general')
+  await settings.getByRole('tab', { name: 'About' }).click()
+  await shot(page, info, 'state-settings-about')
+  await axe(page, info, 'settings')
+  await page.keyboard.press('Escape')
+
+  await page.getByRole('navigation', { name: 'Main' }).getByRole('button', { name: /collapse sidebar/i }).click()
+  await shot(page, info, 'state-collapsed')
 })
