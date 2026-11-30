@@ -1,15 +1,16 @@
 # Status: app
 State: running
-Updated: 2026-11-30T21:18:42+00:00
+Updated: 2026-11-30T21:51:59+00:00
 
 ## Works
-- The card is complete: slices 1-9 and every follow-up are on main (v2/app = main 2f4a58c, nothing unmerged);
-  handoff.md is current (merges 4a737c1, b7fe34f).
-- Release v2.0.0b1 = 96e6124 on c9f4985; the next one is ready to go.
+- The card is complete: slices 1-9 and the follow-ups are on main (handoff.md). Release v2.0.0b1 = 8174a34 (tt pinned).
+- Ready to merge: v2/app at 45916a3 (one commit on main 1f5e6ae): GET /api/health gains `data` (config.DATA,
+  absolute); GET /api/box gains `ps_command` (`tt model ps` via commands.render_tt); a test each; API.md. Also the box
+  test's sysfs fixture clears the 4 s box cache (it read the real sysfs when run right after test_api's /api/box test).
+  backend 208 passed + 1 skipped; contract + sim 222 passed, 6 skipped; ruff clean.
 
 ## Next
-- Standing by for the lead's release go (after robot's export-order fix is on main; deadline 22:15Z): then
-  deploy/release.sh --force on that main (with ui slice 3), verify the git install, send the sha.
+- Waiting for the lead: merge 45916a3; anything else.
 
 ## For the lead
 - ui's mock web/src/lib/mock/pipeline2.ts:102 still says "LeRobot, GR00T, MCAP or ONNX" (ui's file; the live page

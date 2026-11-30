@@ -15,7 +15,7 @@ from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 from . import commands, failures, jobs, people, reflex, runall, seed, steps
 from .box import box_status
-from .config import HOME, MEDIA, SAMPLES, VERSION, WEB_DIST, WEB_PUBLIC, endpoints, ensure_dirs, model_label, recipe_name
+from .config import DATA, HOME, MEDIA, SAMPLES, VERSION, WEB_DIST, WEB_PUBLIC, endpoints, ensure_dirs, model_label, recipe_name
 from .db import LessonProgress, SkillRow, User, init_db, select, session
 from .exchange import market
 from .learn import audit, i18n, practice
@@ -194,15 +194,17 @@ def user_id(x_tacit_user: str | None) -> str:
 # ------------------------------------------------------------------------------------ system
 @app.get("/api/health")
 async def health_():
-    """Identity and liveness, no model probes: tt and `tacit status` tell this app from another one by `home`."""
-    return {"ok": True, "version": VERSION, "home": str(HOME), "recipe": recipe_name(), "pid": os.getpid()}
+    """Identity and liveness, no model probes: tt and `tacit status` tell this app from another one by `home`;
+    `data` is where its skills, jobs and datasets live (absolute)."""
+    return {"ok": True, "version": VERSION, "home": str(HOME), "data": str(DATA.absolute()), "recipe": recipe_name(), "pid": os.getpid()}
 
 
 @app.get("/api/box")
 async def box_():
     from .models import vision
     from .models.speech import GATE
-    return {**(await box_status()), "speech_queue": GATE.waiting(), "vision_queue": vision.GATE.snapshot()}
+    return {**(await box_status()), "speech_queue": GATE.waiting(), "vision_queue": vision.GATE.snapshot(),
+            "ps_command": commands.render_tt("model", "ps")["command"]}   # what serves each chip, from a terminal
 
 
 @app.get("/api/users")

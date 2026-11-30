@@ -106,6 +106,7 @@ def sysfs(tmp_path, monkeypatch):
         (hw / "power1_input").write_text(f"{power}\n")
         (hw / "in0_input").write_text(f"{volt}\n")
     monkeypatch.setattr(box, "SYSFS", tmp_path)
+    box._cache.update(at=0.0, data=None)   # a box read by an earlier test (the real sysfs) is cached for 4 s
 
 
 def test_devices_come_from_sysfs_and_unreported_values_are_null(sysfs):
@@ -117,6 +118,7 @@ def test_devices_come_from_sysfs_and_unreported_values_are_null(sysfs):
 def test_the_box_has_host_load_devices_and_who_serves_each_chip(api, sysfs):  # noqa: F811
     b = api.get("/api/box").json()
     assert isinstance(b["host"], str)   # the hostname stays a string (DECISIONS 16)
+    assert b["ps_command"] == "tt model ps"   # ui2 shows it on the Box page
     assert set(b["host_load"]) >= {"cpu_pct", "ram_pct", "ram_gb"} and 0 <= b["host_load"]["ram_pct"] <= 100
     assert [d["index"] for d in b["devices"]] == [0, 1]
     by = {c["id"]: c for c in b["chips"]}

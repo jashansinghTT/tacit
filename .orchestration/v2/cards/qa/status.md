@@ -1,8 +1,12 @@
 # Status: qa
 State: running
-Updated: 2026-11-30T20:42:59+00:00
+Updated: 2026-11-30T21:18:06+00:00
 
 ## Works
+- 21:16Z H9 done: v2/ui@05c4bcd on the real stack (served by my app on the real models): 78 passed in
+  light+dark; step commands == API, live log in panels, copy (secure + plain HTTP), New skill upload →
+  ready skill on the chips in 46 s, failure cards. Failures left: New skill title recased (app), ui2's
+  Lessons/Settings. Findings sent: title not kept, live failure not an alert, Runs link name, bg/*.mp4.
 - 20:42Z real models (lead's all-clear 20:06Z), main 6930f5c, through `tt tacit` (RESULTS.md 20:35Z):
   Done 3 **passes** with app's new writer on the real candle jars (expert, consent, distinct steps/whys,
   inspection SOP with checks, narration); content re-review in reviews/content-done3.md. Done 4: 11 passed
@@ -30,7 +34,7 @@ Updated: 2026-11-30T20:42:59+00:00
 - 18:52Z real-model run through `tt tacit` (RESULTS.md): Done 3 ingest passes on shape (content weak:
   reviews/content-done3.md); Done 4 M1 quick passes task/dataset/train/eval (Wilson + paired)/LeRobot export;
   deploy fails (no onnx); OOD, MCAP, consent, --expert not landed; GR00T eval exit 7 (M3).
-- v2/qa @ 1af016e (main 6930f5c merged at af98040). Results log:
+- v2/qa @ 1ac1afb (main 6930f5c merged at af98040). Results log:
   evidence/qa/RESULTS.md; rubric: evidence/qa/design-rubric.md; reviews: evidence/qa/reviews/.
 - Regression on main b8bd3d4: backend 104/1s, sim 37/2s, web static green, mock e2e 39, web unit 34.
 - API acceptance vs QA app (slice 3): 21 passed, 46 skipped (not landed), 4 failed = Done 2, all
@@ -44,14 +48,15 @@ Updated: 2026-11-30T20:42:59+00:00
 - QA app: `TACIT_HOME=~/.cache/tacit-qa/home-18714 TACIT_FAULT=process .venv/bin/tacit serve --port 18714`.
 
 ## Next
-- H9 (the UI on the real app) and the browser suite on the real stack once ui's Skills/Pipeline/Runs reach
-  main; then the walkthrough recording on the real app (walkthrough.qa.ts ready, rehearsed on the mock).
-0. After robot's next merge: merge main, rerun the consent checks (they must pass; no longer skippable).
-1. Re-review each ui page as it lands (Skills, Skill → Pipeline, Runs, New skill) with review-ui.sh.
-2. Regression + API suite on every merge (QA_TACIT_HOME/TT_TOOL_BIN_TACIT as in RESULTS.md).
-3. Waiting for the lead's all-clear (cli's placement test is on the chips), then real stack: Done 1 with cli's integration build, Done 2 once GR00T answers,
-   Done 4 realistic preset when robot M2 lands, Done 3 content once app fixes the writer.
-4. Final evidence: walkthrough video and one-page summary when the UI pages are in.
+1. On each merge to main: merge into v2/qa, regress.sh, the API suite on my app (real models allowed since
+   the lead's 20:06Z all-clear on chips 0-2), and a review of new ui commits with review-ui.sh.
+2. After robot merges 144c439 (consent gate), 97d656b (torch fallback) and M2 (test-ood, MCAP): rerun Done 4;
+   the consent checks can then no longer skip. Realistic preset (20k steps x 3 seeds, 100 eps/split) when M2 lands.
+3. After ui slice 3 and ui2 (Lessons, Settings) reach main: the browser suite on the real app from main
+   (H9 on main), then record the walkthrough on the real app (walkthrough.qa.ts ready).
+4. Final: one-page summary for the user, handoff.md, State: review.
+Open gaps outside QA: GR00T down (Done 1/2 need all nine; DECISIONS 22/31, the user's); New skill title
+(app); live failure alert, Runs link name, bg/*.mp4 (ui); redeploy race, placeholder program (robot).
 
 ## Blockers
 None.

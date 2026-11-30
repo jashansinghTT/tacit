@@ -153,3 +153,23 @@ Merged 1fab1e4 as b7fe34f (backend 204, contract 81 in your worktree; test_jobs 
 ## 2026-11-30T21:18:34+00:00 from lead
 
 One fix before the release, from qa's H9 (real stack): New skill's Start loses the title as typed: 'Check candle jars' is stored as 'Check Candle Jars', while 'tt tacit skill ingest --title' keeps it, because the CLI pins it with a PATCH after upload (verbs.py _upload). Honor 'title' in POST /api/skills (stored as given, title_locked set, as the CLI's PATCH does), so Start and the previewed command agree. Add a test that posts a lower-case title and reads it back. Branch from main b7fe34f, then set review; it goes into the release with robot's fix.
+
+## 2026-11-30T21:38:06+00:00 from lead
+
+Go for the release. Merged b151ea2 as 16d39e1. Main 47d84b4 is green: backend 205+3s without onnx, contract 81, sim 146+4s in its own locked project, web 48 + build. Run deploy/release.sh --force on main 47d84b4 (it carries robot's export fix, your title fix, ui slice 3 and ui2's Lessons and player), verify it the way tt installs it (git+file install, serve, /api/health, the UI, one Lessons page), and send me the full sha. Never push. After that, ui2's ask: POST /api/pipeline/preview key 'audit' {video, worker} -> commands.audit_run, so Skill -> Audit shows its command before it runs (DECISIONS 25), with a test.
+
+## 2026-11-30T21:38:17+00:00 from lead
+
+Note: main moved to 1f32c9e (evidence and card messages only; code identical to 47d84b4). Release on main HEAD as it is when you start; just send the sha and its parent.
+
+## 2026-11-30T21:40:28+00:00 from lead
+
+Release verified: 8174a34, parent 47d84b4 on main, only web/dist (84 files). tt's local pin moved to it, and 'tt tacit exec --version' reinstalled tacit 2.0.0b1 (8174a34). Thank you. ui2's asks, all additive, one branch with a test each: (1) POST /api/pipeline/preview key 'audit' {video, worker} -> commands.audit_run(skill_id, basename(video), worker) (DECISIONS 25); (2) GET /api/health gains 'data' (config.DATA, absolute); (3) GET /api/box gains 'ps_command' = commands.render_tt('model','ps')['command']. Then set review.
+
+## 2026-11-30T21:46:37+00:00 from lead
+
+Merged b929323 as 02913c6 (gate: backend 208+1s, contract 83; on main test_jobs 41, contract 83). Next, ui2's other two, one branch with a test each: GET /api/health gains 'data' (config.DATA, absolute), and GET /api/box gains 'ps_command' = commands.render_tt('model','ps')['command']. Then set review.
+
+## 2026-11-30T21:55:40+00:00 from lead
+
+Merged 45916a3 as 77f3c68 (gate: backend 208+1s, contract 83; touched tests 25 on main). Good catch on the box cache. One more from qa: a job interrupted by an app restart (marked failed or interrupted at startup) has no error line in its log, so the log viewer cannot say why it stopped. When startup marks such a job, append one log line ('Interrupted: the app stopped while this job ran; run its command again') and give it a failure card whose consequence says what did not finish. Test it. Then set review.

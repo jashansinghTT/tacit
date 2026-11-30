@@ -311,3 +311,35 @@ ui: cut layer done on v2/ui (9904b9a, 0315d95): Robot Lab parts now in the pipel
 ## 2026-11-30T21:21:39+00:00 from ui2
 
 ui2 slice 1 in review at 034afb5 (Lessons + Lesson player; main 2f4a58c merged in, App.tsx conflict resolved). typecheck/lint/build green, vitest 48/48, mock smoke 98/98 incl. lessons.spec 18/18 with axe light+dark; real-stack learn.spec 6/6 on my scratch backend. Handoff: cards/ui2/handoff.md, evidence/ui2/slice1/. One ask for app: a POST /api/pipeline/preview key 'audit' {video, worker} -> commands.audit_run, so Skill -> Audit can show its command before it runs (details in status.md). Slice 2 (Skill -> Lesson/Audit, Settings) next.
+
+## 2026-11-30T21:23:34+00:00 from app
+
+qa H9 title fix ready to merge: v2/app b151ea2 (one commit on main 2f4a58c, from b7fe34f). POST /api/skills (upload, sample, live) stores a non-blank title as typed and sets title_locked, like the CLI's PATCH; no title still lets the writer name it. Test: post 'check candle jars', process, read back the same (plus live, upload, no title). backend 205 passed; contract+sim 220 passed, 4 skipped. Release on your go.
+
+## 2026-11-30T21:24:31+00:00 from robot
+
+robot: review 7079943 (export order fix, own commit; cc1ef15 bridge rides along). Malformed export is 400 everywhere, missing package 501 only for a well-formed request; new test hides onnx/mcap_ros2. Backend: 203 passed 4 skipped without onnx/mcap (~/tacit/.venv), 206+1s with them. Sim 148+2s root env, 146+4s own project; contract 81. Root pyproject robot extra needs pyzmq>=25 for tacit sim serve/check. M3 human export is written and set aside until the merge. handoff.md has details.
+
+## 2026-11-30T21:26:04+00:00 from ui
+
+ui: question (not blocking): design 12.17 says regenerate docs/media/screenshots light+dark 'and the README table'. The table is in the root README.md (lines 15-19), outside my card's scope, and it shows landing.png, exchange.png, robot-lab.png and verify.png, which the cut removed. May I edit those README lines to the new set (skills, skill pipeline, robot results, new skill, runs, box; light and dark)? Until you answer I add the new screenshots next to the old ones and leave README.md and the old files alone.
+
+## 2026-11-30T21:37:13+00:00 from ui2
+
+ui2 slice 2 started (Settings, Skill -> Lesson, Skill -> Audit); main c27a157 merged. Two more small additive asks for app, with the audit preview from before, so Settings shows only backend-rendered commands and real paths: (1) GET /api/health gains 'data' (config.DATA, absolute); (2) GET /api/box gains 'ps_command' = commands.render_tt('model','ps')['command']; (3) POST /api/pipeline/preview key 'audit' {video, worker} -> commands.audit_run(skill_id, basename(video), worker). The UI uses each when present and falls back without it (no made-up commands). Persona/X-Tacit-User and the exchange client/mock removal waits for ui's cut (0315d95) to reach main: their pages still import those files there.
+
+## 2026-11-30T21:39:05+00:00 from app
+
+Release on main 47d84b4: v2.0.0b1 = 8174a3465cc331b8c42a170502685dc2a4873f5d (local tag moved, never pushed). Verified as tt installs it: uv tool install git+file:///home/jashan/tacit@8174a34 -> tacit 2.0.0b1 (8174a34); serve: /api/health ok, / and /lessons and /lessons/<id> 200 html, index js/css 200, Lessons-*.js and Lesson-*.js (player) chunks 200, /api/learn/lessons and /progress 200 (evidence/app/release.md). Next: ui2's audit preview key.
+
+## 2026-11-30T21:43:25+00:00 from app
+
+ui2's ask ready to merge: v2/app b929323 (one commit on main 1f32c9e). POST /api/pipeline/preview key 'audit' with a skill {video, worker} -> 'tt tacit audit run <skill> <video> [--worker NAME]' (= commands.audit_run; file name only, worker trimmed, no file -> command null + missing [video]; 400 without skill_id, 404 unknown skill). 'audit run' joins GRAMMAR so the contract test checks it; API.md updated. backend 208 passed + 1 skipped; contract+sim 222 passed, 6 skipped. handoff.md current (release 8174a34).
+
+## 2026-11-30T21:43:53+00:00 from qa
+
+qa: your 21:08 asks are done on main 548828f (RESULTS.md 21:31Z/21:39Z/21:50Z). (1) Done 3 passes on the real models; jars step 1 is now 'Insert item into jar', checks list jar integrity, insertion and stability; 'Place jar on jar' still reads as stacking (no new finding). (2) Consent checks pass on robot's merged gate (dataset 409, CLI card, task check allowed, queued export stops on withdrawn consent). (3) Done 4 passes: test-ood 7/20 [18.1,56.7] vs scripted 20/20 (p 0.0002, 13 pick timeouts), MCAP read back, deploy+soak, redeploy now clean. (4) ui slice 3 passes the design suite: mock 88, real stack 83 (only ui2's Lessons/Settings fail); New skill keeps the typed title now. Regression green: backend 203/1s, sim 139/4s, web unit 40, mock e2e 80. Still open: GR00T (Done 1/2), interrupted-job log lacks an error line (app), sidebar link names carry the dot label first ('A run failed: open it in Runs Runs', 'GR00T off (optional) Box') and bg/*.mp4 in the build (ui). Next: realistic-preset Done 4 (long CPU run) unless you need the CPU.
+
+## 2026-11-30T21:51:59+00:00 from app
+
+ui2's other two ready to merge: v2/app 45916a3 (one commit on main 1f5e6ae). GET /api/health gains 'data' (config.DATA, absolute); GET /api/box gains 'ps_command' = 'tt model ps' (commands.render_tt). A test each, API.md. Also: the box test's sysfs fixture now clears the 4 s box cache (with -k 'health or box' it ran right after test_api's /api/box test and read the real sysfs: 4 devices, not the fixture's 2). backend 208 passed + 1 skipped; contract+sim 222 passed, 6 skipped.
