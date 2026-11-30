@@ -44,9 +44,9 @@ if [ "$ROOT" != "$HOME/tacit" ]; then
 fi
 # Python: the root project when it exists (DECISIONS 4), else the shared venv with this checkout first on the path.
 if [ -f "$ROOT/pyproject.toml" ]; then
-  suite backend "$ROOT" uv run pytest backend/tests -q -p no:cacheprovider
+  suite backend "$ROOT" uv run --frozen pytest backend/tests -q -p no:cacheprovider
   # sim keeps its own project (its dev group has trimesh for the web-asset export tests)
-  suite sim "$ROOT/sim" uv run pytest tests -q -p no:cacheprovider
+  suite sim "$ROOT/sim" uv run --frozen pytest tests -q -p no:cacheprovider   # --frozen: never rewrite sim/uv.lock
 else
   suite backend "$ROOT" env PYTHONPATH="$ROOT/backend:$ROOT/sim" "$HOME/tacit/.venv/bin/python" -m pytest backend/tests -q -p no:cacheprovider
   suite sim "$ROOT/sim" env PYTHONPATH="$ROOT/sim" "$HOME/tacit/.venv/bin/python" -m pytest tests -q -p no:cacheprovider
