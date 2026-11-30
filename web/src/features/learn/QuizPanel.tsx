@@ -1,10 +1,11 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useQueryClient } from '@tanstack/react-query'
 import { Admonition } from '@tenstorrent/vesper/admonition'
 import { Button } from '@tenstorrent/vesper/button'
 import { ArrowLeft } from '@tenstorrent/vesper/icons'
 import { RadioGroup } from '@tenstorrent/vesper/radio-group'
+import { Tag } from '@tenstorrent/vesper/tag'
 import { Typography } from '@tenstorrent/vesper/typography'
 import { ApiError } from '@/lib/api'
 import { learnApi } from '@/lib/api/learn'
@@ -37,6 +38,11 @@ export function QuizPanel() {
   const answered = answers.filter((a) => a !== null).length
   const ready = answered === quiz.length
   const right = quiz.filter((q, i) => answers[i] === q.answer).length
+  const resultRef = useRef<HTMLDivElement>(null)
+  // The result sits under the questions: bring it into view when it arrives.
+  useEffect(() => {
+    if (result) resultRef.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' })
+  }, [result])
 
   const save = async () => {
     setBusy(true)
@@ -100,17 +106,40 @@ export function QuizPanel() {
                   <span className="font-vesper-mono text-vesper-text-tertiary">{String(qi + 1).padStart(2, '0')}</span>
                   {q.q}
                 </Typography>
-                <RadioGroup
-                  name={`quiz-${qi}`}
-                  size="sm"
-                  aria-labelledby={`quiz-q-${qi}-text`}
-                  disabled={Boolean(result) || busy}
-                  options={q.choices.map((c, ci) => ({ value: String(ci), label: c, id: `quiz-q-${qi}-c-${ci}` }))}
-                  value={pick === null ? '' : String(pick)}
-                  onChange={(v) => setAnswers((a) => a.map((x, i) => (i === qi ? Number(v) : x)))}
-                  className="pl-vesper-6"
-                  data-testid={`quiz-q-${qi}-choices`}
-                />
+                {result ? (
+                  // Answered: the choices as plain text at full contrast, the trainee's pick and the right one tagged.
+                  <ul className="flex flex-col gap-vesper-2 pl-vesper-6" aria-labelledby={`quiz-q-${qi}-text`} data-testid={`quiz-q-${qi}-choices`}>
+                    {q.choices.map((c, ci) => (
+                      <li key={ci} className="flex flex-wrap items-center gap-vesper-2">
+                        <Typography as="span" variant="copy-sm" className={ci === q.answer || ci === pick ? 'text-vesper-text-primary' : 'text-vesper-text-secondary'}>
+                          {c}
+                        </Typography>
+                        {ci === pick && (
+                          <Tag size="sm" variant={correct ? 'success-subtle' : 'danger-subtle'}>
+                            Your answer
+                          </Tag>
+                        )}
+                        {ci === q.answer && ci !== pick && (
+                          <Tag size="sm" variant="success-subtle">
+                            Right answer
+                          </Tag>
+                        )}
+                      </li>
+                    ))}
+                  </ul>
+                ) : (
+                  <RadioGroup
+                    name={`quiz-${qi}`}
+                    size="sm"
+                    aria-labelledby={`quiz-q-${qi}-text`}
+                    disabled={busy}
+                    options={q.choices.map((c, ci) => ({ value: String(ci), label: c, id: `quiz-q-${qi}-c-${ci}` }))}
+                    value={pick === null ? '' : String(pick)}
+                    onChange={(v) => setAnswers((a) => a.map((x, i) => (i === qi ? Number(v) : x)))}
+                    className="pl-vesper-6"
+                    data-testid={`quiz-q-${qi}-choices`}
+                  />
+                )}
                 {result && (
                   <div className="flex flex-col gap-vesper-1 border-l-2 pl-vesper-4 data-[ok=true]:border-vesper-border-success-base data-[ok=false]:border-vesper-border-error-base" data-ok={correct} data-testid={`quiz-q-${qi}-mark`}>
                     <Typography variant="label-sm" className={correct ? 'text-vesper-text-success' : 'text-vesper-text-error'}>
@@ -136,7 +165,7 @@ export function QuizPanel() {
       )}
 
       {result ? (
-        <div className="flex flex-col gap-vesper-4" data-testid="quiz-result" data-passed={result.passed}>
+        <div ref={resultRef} role="status" className="flex scroll-mt-vesper-6 flex-col gap-vesper-4" data-testid="quiz-result" data-passed={result.passed}>
           {result.passed ? (
             <Admonition variant="success" data-testid="quiz-passed">
               Passed · {day(result.at)} · {quiz.length ? `${right} of ${quiz.length} right` : 'no questions'}. Saved for {trainee}; it shows on the Progress tab.
