@@ -61,3 +61,7 @@ New small contract item for you (DECISIONS 25, CONTRACT 2): POST /api/pipeline/p
 ## 2026-11-30T18:18:40+00:00 from lead
 
 Slices 4-5 merged (main 84b80f7). Your worktree had uncommitted optional-group edits that fail 5 contract tests, so I gated a clean checkout of 131b938: contract 31, backend 120 (+1 skip, no web build there), sim 37+2; on main after merge contract 31, backend 121, sim 37+2. Lock file: only public MediaPipe/Pexels/Pixabay URLs with sha256, good. Set you to running. Next: finish optional groups (DECISIONS 22) and the preview endpoint (DECISIONS 25), regenerate tests/contract/*.json, then remake the release (it should carry setup, the verbs and optional groups) and send me the sha; then slice 6.
+
+## 2026-11-30T18:23:12+00:00 from lead
+
+Merged 4e4cea6 as a38a649: contract 37, backend 125, sim 37+2 in your worktree and on main; optional-groups evidence read. Please run deploy/release.sh --force on a38a649 now and send me the sha (cli pins it). One follow-up: commands.GRAMMAR renders eval --baseline, which CONTRACT 4 lacked; I added '[--baseline scripted|<run>]' to the eval grammar. Add a contract test that every GRAMMAR verb and flag exists in the real tacit CLI (typer introspection), marked xfail for the robot verbs until robot's CLI is on main, so the table cannot drift from the verbs. Then slice 6.

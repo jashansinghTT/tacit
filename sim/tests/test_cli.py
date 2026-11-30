@@ -1,0 +1,53 @@
+import json
+
+import pytest
+
+from tacit_sim.cli import main
+
+
+def run(capsys, *argv):
+    code = main([str(a) for a in argv])
+    out, err = capsys.readouterr()
+    return code, out, err
+
+
+def test_task_init_and_check(tmp_path, capsys):
+    code, out, _ = run(capsys, "task", "init", "sort2", "--out", tmp_path / "task.json", "--json")
+    assert code == 0
+    body = json.loads(out)                       # --json: stdout is only JSON
+    assert body["tasks"] == ["bracket -> left bin", "bolt -> right bin"]
+    code, out, err = run(capsys, "task", "check", tmp_path / "task.json", "--episodes", 2, "--workers", 2)
+    assert code == 0 and "train" in out and "95% CI" in out and "OK" in out
+
+
+@pytest.mark.slow
+def test_dataset_train_eval_export_chain(tmp_path, capsys):
+    run(capsys, "task", "init", "sort2", "--out", tmp_path / "task.json")
+    code, out, _ = run(capsys, "dataset", "build", tmp_path / "task.json", "--out", tmp_path / "ds",
+                       "--episodes", 4, "--workers", 2, "--json")
+    assert code == 0 and json.loads(out)["lerobot_validated"]
+    code, out, _ = run(capsys, "dataset", "inspect", tmp_path / "ds", "--validate")
+    assert code == 0 and "valid" in out
+    code, out, _ = run(capsys, "train", tmp_path / "ds", "--out", tmp_path / "run", "--steps", 20, "--seeds", 1,
+                       "--batch", 64, "--val-every", 10, "--sim-val-every", 10, "--sim-val-episodes", 1,
+                       "--sim-val-workers", 1, "--threads", 1)
+    assert code == 0 and "Best     seed 0 @ step" in out and (tmp_path / "run" / "best.pt").exists()
+    code, out, _ = run(capsys, "eval", tmp_path / "run", "--task", tmp_path / "task.json", "--split", "test-id",
+                       "--episodes", 2, "--workers", 2, "--baseline", "scripted", "--out", tmp_path / "ev")
+    assert code == 0 and "test-id" in out and "McNemar p" in out and (tmp_path / "ev" / "eval.json").exists()
+    code, out, _ = run(capsys, "export", tmp_path / "ds", "--format", "lerobot-v21", "--out", tmp_path / "v21", "--json")
+    assert code == 0 and json.loads(out)["validation"]["ok"]
+
+
+def test_exit_codes(tmp_path, capsys):
+    run(capsys, "task", "init", "sort2", "--out", tmp_path / "task.json")
+    code, _, err = run(capsys, "export", tmp_path, "--format", "mcap", "--out", tmp_path / "x")
+    assert code == 7 and "Next:" in err
+    code, _, err = run(capsys, "train", tmp_path, "--out", tmp_path / "r", "--device", "tt:0")
+    assert code == 7 and "Next:" in err
+    code, _, err = run(capsys, "eval", "scripted", "--task", tmp_path / "task.json", "--split", "test-ood")
+    assert code == 1 and "held-out" in err
+    code, _, err = run(capsys, "task", "init", "no-such-program", "--out", tmp_path / "t.json")
+    assert code == 2
+    code, _, _ = run(capsys, "frobnicate")
+    assert code == 2

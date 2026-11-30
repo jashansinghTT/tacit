@@ -64,3 +64,20 @@ default …/site-packages/tacit/_recipes/default.toml
 ```
 
 **Current release: v2.0.0b1 = `04c9a9713eae420a066c620bca87a4f7414b6dd6`** (main 8c61b69 + web/dist; contains tacit up/down/status/recipes and vision build). Supersedes cbc18b4.
+
+## Release after the optional-groups merge (2026-11-30T18:23:47Z)
+```
+$ deploy/release.sh --ref a38a649 --force
+ ✓ base a38a649 a38a649, version 2.0.0b1, tag v2.0.0b1
+ ✓ web UI built with Node v24.22.3 (9.4M)
+ ✓ release commit fc51e7e46455d2478960f189da12fbbaeae05bfb
+ ✓ wheel tacit-2.0.0b1-py3-none-any.whl builds from it with the UI inside
+ ✓ tag v2.0.0b1 -> fc51e7e (local; never pushed)
+fc51e7e46455d2478960f189da12fbbaeae05bfb
+$ uv tool install "tacit @ git+file:///home/jashan/tacit@fc51e7e46455d2478960f189da12fbbaeae05bfb"; tacit --version
+tacit 2.0.0b1 (fc51e7e)
+recipes: vision, speech, llm required; gr00t optional
+commands: serve setup recipes status up down open vision jobs logs cancel skill audit lesson
+```
+
+**Current release: v2.0.0b1 = `fc51e7e46455d2478960f189da12fbbaeae05bfb`** (main a38a649 + web/dist; ui slice 1, setup, the app verbs, optional groups, pipeline preview). Supersedes 04c9a97.

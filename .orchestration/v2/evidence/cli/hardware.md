@@ -14,11 +14,11 @@ while a `tt-flash` or tt-installer without a pending SIGKILL is alive; tt-cli's 
 | # | Step | Needs | Status | Result |
 |---|---|---|---|---|
 | H0 | PR C: watched `tt serve jashansinghTT/cohost-speech-blackhole --profile p150 --device-id 1 --port 21010 -y`, `tt model ps`, `tt model stop` | chip 1 (lead) | pending window | |
-| H1 | install integration `tt`, `tt --version` | nothing | pending | |
-| H2 | `tt launch list` | nothing | pending | |
-| H3 | `tt tacit status --json` | nothing | pending | |
-| H4 | `tt launch tacit --dry-run` (Tacit not installed) | nothing | pending | |
-| H5 | `tt launch tacit --list-recipes` (installs Tacit) | nothing on chips; the install only | pending | |
+| H1 | install integration `tt`, `tt --version` | nothing | **pass** 18:20Z | `tt 1.3.0b1` from `jashan/tacit-integration` 213c920 at `~/.local/share/tacit-v2/bin/tt` (hw/H1.txt) |
+| H2 | `tt launch list` | nothing | **pass** | `tacit · web service · its own recipe (9 models, 4 chips) · ready · Tacit app`; nothing installed (hw/H2.txt) |
+| H3 | `tt tacit status --json` | nothing | **pass** | Before install: `installed: false`, chips 0-3 held (the stack is up), nothing installed. After H5: Tacit's own status merged. Vision, speech (found by container name despite r3's label) and llm `ready`, gr00t `booting`, app not running (hw/H3.txt) |
+| H4 | `tt launch tacit --dry-run` (Tacit not installed) | nothing | **pass** | "tacit is not installed yet; `tt launch tacit` installs it, then picks a recipe."; exit 0; no `~/.local/share/tenstorrent/tools/tacit` (hw/H4.txt) |
+| H5 | `tt launch tacit --list-recipes` (installs Tacit) | nothing on chips; the install only | **pass** 18:21Z | Installed `tacit 2.0.0b1 (04c9a97)` from `git+file:///home/jashan/tacit` in 11 s (71 packages, warm uv cache), 1.8 GB, torch `2.14.1+cpu` (no CUDA). The table shows the default recipe; nothing started (hw/H5.txt) |
 | H6 | cold `tt launch tacit` | chips 0-3 free (stack down) | pending window | |
 | H7 | `tt model ps` | nothing | partly done in step 1: bringup.md | |
 | H8 | member health + status ports | nothing | done in step 1: bringup.md | |
@@ -32,4 +32,4 @@ while a `tt-flash` or tt-installer without a pending SIGKILL is alive; tt-cli's 
 | H16 | failure path: `TACIT_UP_TIMEOUT=60` on a cold vision group | chip 0 | pending window | |
 | H17 | `tt launch stop tacit` | stack | pending window | |
 | H18 | `uv run pytest` in both repos | nothing | see handoff | |
-| H19 | telemetry: `TT_TELEMETRY_LOG_FILE=… tt tacit skill ingest /tmp/private/clip.mp4` | nothing | pending | |
+| H19 | telemetry: `TT_TELEMETRY_LOG_FILE=… tt tacit skill ingest /tmp/private/clip.mp4` | nothing | **pass** | Event `command: "tt tacit skill"`; the path is in no event (grep: 0). Release 04c9a97 predates Tacit's app verbs, so `tacit` answered "No such command 'skill'". The event records exit 0 because it is written before the hand-off, so tt cannot see the forwarded tool's exit code (same as `tt bio`) (hw/H19.txt) |

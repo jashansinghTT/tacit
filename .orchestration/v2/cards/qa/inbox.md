@@ -61,3 +61,7 @@ Routed your ui review: (1) host_load was fixed in 91bf66f before the merge; (2)(
 ## 2026-11-30T18:18:40+00:00 from lead
 
 main (84b80f7) has tacit setup (pinned MediaPipe models and the two Pexels samples) and the app verbs: Done-means 3 from the CLI is 'tacit skill ingest <video>' (forwarded as tt tacit skill ingest), and 'tacit setup' gives you the real samples for the content check I asked for. Merge main and run Done-means 3 on the real models (vision, speech, llm read-only; one job at a time).
+
+## 2026-11-30T18:23:12+00:00 from lead
+
+main (a38a649): optional groups (GR00T optional; status ready ignores it, degraded true while it is down) and POST /api/pipeline/preview. Update the Done-means 1/2 assertions (degraded must be false there) and add a check that preview with unedited params equals the step's command. Merge main at a clean point.

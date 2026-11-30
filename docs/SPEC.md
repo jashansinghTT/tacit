@@ -108,6 +108,13 @@ The Check page compares a real sample with an AI-made fake.
 5. **GR00T**: GR00T N1.7 (chip 3) drives the sim from rendered exterior and wrist cameras and the
    step's instruction, as the foundation-model baseline.
 6. The browser renders the sim from streamed state (`WS /ws/robot/{run_id}`, 30 Hz).
+7. **v2, realistic pipeline** (`docs/API.md`, "Robot v2"; `tt tacit task|dataset|train|eval|export`):
+   a task spec with disjoint seed splits; datasets of 1,000 demonstrations written as validated
+   LeRobot v3.0; training by steps (20k x 3 seeds) with episode-level validation and checkpoints
+   chosen in simulation on the `val` split; evaluation on 100 fixed test episodes per split with
+   Wilson 95% intervals, paired against the scripted expert (Newcombe interval, exact McNemar).
+   "Robot-ready" means the lower bound of the test-id interval is at least 80% (DECISIONS 7), not
+   a success rate over 20 trials. Every number is from simulation.
 
 ### F6 Skill Exchange (selling use case)
 1. From a ready, verified skill: **List skill** wizard: consent (the expert confirms what is
@@ -255,7 +262,8 @@ Running locally is the entry ticket, not the moat. What is hard to copy:
      transcript attached to a step.
   4. Learn: lesson narration plays; practice gives a score and a hint; tutor answers by text and
      by voice.
-  5. Robot Lab: train → evaluate (success rate at least 80% over 20 trials) → GR00T run streams frames.
+  5. Robot Lab: train → evaluate (robot-ready: the lower bound of the test-id 95% interval is at least
+     80%, over 100 episodes) → GR00T run streams frames.
   6. Exchange: list → license as buyer → download the pack zip → earnings ledger shows the royalty.
   7. Box page shows all models healthy on 4 chips.
 - `scripts/smoke_models.py`: one real request per model, prints latency; run by the watchdog.

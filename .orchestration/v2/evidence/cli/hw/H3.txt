@@ -1,0 +1,194 @@
+$ tt tacit status --json
+{
+  "tacit": {
+    "installed": false,
+    "path": null,
+    "pinned_version": "04c9a9713eae420a066c620bca87a4f7414b6dd6"
+  },
+  "chips": {
+    "present": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "held": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "free": []
+  },
+  "status": null,
+  "status_error": null
+}
+
+$ tt tacit status   (installed, 18:21:36Z)
+                                 tt tacit                                  
+┌────────────┬────────────────────────────────────────────────────────────┐
+│ tacit      │ 2.0.0b1 at /home/jashan/.local/share/tenstorrent/bin/tacit │
+│ home       │ /home/jashan/.tacit                                        │
+│ app        │ not running (`tt launch tacit` starts it)                  │
+│ recipe     │ default · 3 of 4 groups ready                              │
+│ chip 0     │ vision  ready                                              │
+│ chip 1     │ speech  ready                                              │
+│ chip 2     │ llm  ready                                                 │
+│ chip 3     │ gr00t  booting                                             │
+│ chips free │ none                                                       │
+│ chips held │ 0, 1, 2, 3                                                 │
+└────────────┴────────────────────────────────────────────────────────────┘
+$ tt tacit status --json
+{
+  "tacit": {
+    "installed": true,
+    "path": "/home/jashan/.local/share/tenstorrent/bin/tacit",
+    "pinned_version": "04c9a9713eae420a066c620bca87a4f7414b6dd6"
+  },
+  "chips": {
+    "present": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "held": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "free": []
+  },
+  "status": {
+    "version": "2.0.0b1",
+    "home": "/home/jashan/.tacit",
+    "recipe": "default",
+    "ready": false,
+    "docker": true,
+    "app": {
+      "running": false,
+      "pid": null,
+      "url": null,
+      "healthy": false
+    },
+    "groups": [
+      {
+        "name": "vision",
+        "title": "Vision co-host",
+        "bundle": "tacit/cohost-vision",
+        "chips": [
+          0
+        ],
+        "container": "tt-model-cohost-vision-p150",
+        "started_by_tacit": false,
+        "members": [
+          {
+            "name": "hamer",
+            "key": "hamer",
+            "model": "HaMeR",
+            "url": "http://127.0.0.1:21000",
+            "ready": true
+          },
+          {
+            "name": "gaze",
+            "key": "gaze",
+            "model": "Gaze-LLE",
+            "url": "http://127.0.0.1:21001",
+            "ready": true
+          },
+          {
+            "name": "rfdetr",
+            "key": "rfdetr",
+            "model": "RF-DETR",
+            "url": "http://127.0.0.1:21002",
+            "ready": true
+          },
+          {
+            "name": "vggt",
+            "key": "vggt",
+            "model": "VGGT-1B",
+            "url": "http://127.0.0.1:21003",
+            "ready": true
+          }
+        ],
+        "state": "ready"
+      },
+      {
+        "name": "speech",
+        "title": "Speech co-host",
+        "bundle": "jashansinghTT/cohost-speech-blackhole",
+        "chips": [
+          1
+        ],
+        "container": "tt-model-cohost-speech-blackhole-p150",
+        "started_by_tacit": false,
+        "members": [
+          {
+            "name": "whisper",
+            "key": "whisper",
+            "model": "Whisper large-v3",
+            "url": "http://127.0.0.1:21010",
+            "ready": true
+          },
+          {
+            "name": "s2pro",
+            "key": "tts",
+            "model": "S2 Pro",
+            "url": "http://127.0.0.1:21011",
+            "ready": true
+          },
+          {
+            "name": "music3",
+            "key": "music",
+            "model": "MiniMax Music 3",
+            "url": "http://127.0.0.1:21012",
+            "ready": true
+          }
+        ],
+        "state": "ready"
+      },
+      {
+        "name": "llm",
+        "title": "Language model",
+        "bundle": "jashansinghTT/gpt-oss-20b-blackhole-fast",
+        "chips": [
+          2
+        ],
+        "container": "tt-model-gpt-oss-20b-blackhole-fast-p150",
+        "started_by_tacit": false,
+        "members": [
+          {
+            "name": "llm",
+            "key": "llm",
+            "model": "gpt-oss-20b",
+            "url": "http://127.0.0.1:21020/v1",
+            "ready": true
+          }
+        ],
+        "state": "ready"
+      },
+      {
+        "name": "gr00t",
+        "title": "Robot foundation model",
+        "bundle": "changh95/GR00T-N1.7-3B-p150",
+        "chips": [
+          3
+        ],
+        "container": "tt-model-gr00t-n1.7-3b-p150-default",
+        "started_by_tacit": false,
+        "members": [
+          {
+            "name": "gr00t",
+            "key": "gr00t",
+            "model": "GR00T N1.7",
+            "url": "http://127.0.0.1:21030",
+            "ready": false
+          }
+        ],
+        "state": "booting"
+      }
+    ]
+  },
+  "status_error": null
+}

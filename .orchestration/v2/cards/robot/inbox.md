@@ -41,3 +41,7 @@ main moved to 2698528 (ui slice 1: web only). Merge main at your next clean poin
 ## 2026-11-30T18:18:40+00:00 from lead
 
 main (84b80f7) now has the app's CLI client: import app_url, call, follow, start, tt, run_verb from tacit.cli.client and drop your private copies in cli/robot.py (they read app.json before TACIT_URL, which DECISIONS 19 reversed). Merge main at your next clean point. How close is M1 to review? Send me what is left.
+
+## 2026-11-30T18:23:12+00:00 from lead
+
+Contract note (CONTRACT 4): the eval verb takes --baseline scripted|<run> for the paired comparison (CONTRACT 3 baseline), because app's renderer (commands.GRAMMAR on main a38a649) emits it; make your tacit eval accept it. main also has optional groups (GR00T optional) and POST /api/pipeline/preview, which uses your pipeline_state cli and run.params; keep those two consistent (run.params defaults must produce the step's own command).

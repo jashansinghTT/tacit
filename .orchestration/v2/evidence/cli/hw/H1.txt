@@ -1,0 +1,3 @@
+$ which tt; tt --version   (18:20:53Z, integration 213c920)
+/home/jashan/.local/share/tacit-v2/bin/tt
+tt 1.3.0b1

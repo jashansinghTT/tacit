@@ -355,3 +355,80 @@ stdout holds only the JSON. Exit 0 ok, 1 error.
   `/sys/class/tenstorrent` and hwmon only: `tt device status` opens the devices through tt-smi and can
   block behind a chip another process holds, so the app never calls it. A value the firmware does not
   report (0, as power and voltage on these p300c cards) is null.
+
+### Robot v2 (simulation)
+The realistic robot pipeline: task, dataset, train, eval, export (deploy comes later). Every number is
+from simulation (MuJoCo Franka Panda on the CPU). The v1 `/api/robot/...` routes above still work.
+
+Each stage is a job (kinds `task_check`, `dataset`, `train_v2`, `eval`, `export`) on the `robot` lane:
+one CPU-heavy robot job runs at a time (v1 train and evaluate included) and the others wait as
+`queued`. Jobs carry their `tt tacit …` command (`cli`, `argv`), log lines, and stop on cancel.
+Artifacts live under `<data>/skills/<skill_id>/robot/`: `task.json`, `task_check.json`, and
+`{datasets/ds_*, runs/tr_*, evals/ev_*, exports/ex_*}/manifest.json`. A manifest exists from the moment
+the job is created (`status`: `queued`, `running`, `done`, `failed`, `cancelled`; also `job_id`,
+`created_at`, `started_at`, `finished_at`, `error`); an app restart marks interrupted ones `failed`.
+
+`Rate` = `{"k": 93, "n": 100, "rate": 0.93, "ci": [0.8626, 0.9657]}` (Wilson 95%).
+
+- `GET /api/v2/robot/{skill_id}` → `{skill_id, program, task: {spec, hash, summary, saved, check}, datasets[],
+  runs[], evals[], exports[], deploy: null, presets}` (manifests, newest first).
+- `GET /api/v2/robot/{skill_id}/task` → the task spec (TaskSpec v1): saved `task.json`, else the defaults
+  for the skill's current program. `PUT` validates and saves it (400 `bad_task` with the reason).
+  ```json
+  {"version": 1, "skill_id": "sk_…", "program": [{"op": "pick", "object": "bracket"}, …],
+   "scene": {"robot": "franka_panda", "objects": [{"name": "bracket", "shape": "box", "size": [0.02, 0.02, 0.02],
+             "mass": 0.06, "friction": 1.2}], "bins": [{"name": "left bin", "pos": [0.64, 0.17]}],
+             "spawn": {"x": [0.32, 0.5], "y": [-0.24, 0.24]}},
+   "randomisation": {"train": {"arm_noise_rad": 0.05}, "ood": null},
+   "observation": {"mode": "privileged"},
+   "splits": {"train": 1000000, "val": [2000000, 50], "test_id": [3000000, 100], "test_ood": [4000000, 100]},
+   "horizon_s_per_task": 15.0, "control_hz": 30}
+  ```
+  Splits are disjoint seed blocks: train seeds `1,000,000 + 10,007 × dataset_seed + i`, `val` (checkpoint
+  selection only), `test_id`, `test_ood`. A task's `hash` (12 hex) covers everything but `skill_id` and is
+  recorded in every dataset, run and evaluation.
+- `POST /api/v2/robot/{skill_id}/task/check` `{"episodes": 20}` → `{"job_id"}`; result
+  `{task_hash, splits: {train, val, test_id: Rate}, ok, reason}`: the scripted expert per split. `ok` is
+  false below 50% on train (a policy cannot learn what its teacher cannot do).
+- `POST /api/v2/robot/{skill_id}/datasets` `{"preset": "quick|realistic", "episodes", "workers": 6, "seed": 0,
+  "source": "scripted"}` → `{"job_id", "dataset_id"}`. Defaults: realistic 1,000 episodes, quick 200.
+- `GET /api/v2/robot/datasets/{id}` → `{id, skill_id, task_hash, source, observation, episodes, kept,
+  generator: Rate, frames, frames_all, robot_hours, episode_length: {min, median, max}, seed, seeds: {first,
+  last}, formats: ["npz", "lerobot-v3"], lerobot_validated, validation: {lerobot: {ok, version, episodes,
+  frames, errors}}, size_bytes, path, created_at, status, …}`. The LeRobot v3.0 dataset (`lerobot/`) has the
+  successful episodes: `observation.state` (13: 7 arm joints, 2 fingers, TCP xyz, gripper yaw),
+  `observation.environment_state` (7 per object: position, quaternion wxyz), `action` (8: 7 joint targets as
+  commanded, gripper close).
+- `POST /api/v2/robot/datasets/{id}/train` `{"preset", "steps", "seeds", "policy": "bc-mlp", "batch": 512,
+  "lr": 0.001, "device": "cpu", "val_every": 1000, "sim_val_every", "sim_val_episodes", "sim_val_workers"}` →
+  `{"job_id", "run_id"}`. Realistic: 20,000 steps × 3 seeds, simulated validation every 5,000 steps on 50
+  `val` episodes; quick: 5,000 × 1, every 2,500 on 20. 409 `not_ready` until the dataset is done.
+- `GET /api/v2/robot/runs/{id}` → `{id, dataset_id, policy, config, device, seeds, best: {seed, step,
+  sim_val: Rate, val_loss, path}, seeds_summary: [{seed, best_step, best_sim_val, best_val_loss, final_loss,
+  final_val_loss, checkpoints}], data: {train_episodes, val_episodes, train_frames}, params, files, status, …}`.
+  The job's `result.metrics` holds the latest metric rows while it runs.
+- `GET /api/v2/robot/runs/{id}/metrics` → `{"rows": [{seed, step, loss, val_loss, lr, sim_val_k, sim_val_n,
+  samples_per_s}]}` (`val_loss` and `sim_val_*` are null on rows without them).
+- `POST /api/v2/robot/evals` `{"skill_id", "target": "<run id>|scripted", "splits": ["test_id"], "episodes": 100,
+  "workers": 6, "baseline": "scripted|<run id>"}` → `{"job_id", "eval_id"}`. Split names take `-` or `_`.
+- `GET /api/v2/robot/evals/{id}` → `{id, target, baseline, task_hash, splits: [{name, n, k, rate, ci,
+  baseline: Rate|null, paired: {diff, ci, mcnemar_p, table: {a, b, c, d}}|null, failures: {category: count},
+  top_reasons: [[reason, count]], failed_seeds, time_to_success_s, tasks_completed}], episodes_url,
+  failure_media: [], seconds, workers, status, …}`. `paired.ci` is Newcombe's interval for the paired
+  difference; `mcnemar_p` is exact. Failure categories: `timeout_pick`, `timeout_place`, `dropped`,
+  `wrong_place`, `incomplete`, `tracking`, `unreachable`, `sim_error`, `stopped`, `other`. `episodes_url`
+  serves `episodes.csv` (split, arm, seed, success, steps, seconds, tasks_done, regrasps, category, reason).
+- `POST /api/v2/robot/exports` `{"source": "<dataset id>", "format": "lerobot|lerobot-v21|npz"}` →
+  `{"job_id", "export_id"}`; `GET /api/v2/robot/exports/{id}` → `{id, source, format, files: [{path, bytes,
+  sha256}], validation: {ok, detail}, status, …}`.
+- `GET /api/v2/robot/artifacts/{id}/download[?file=<relative path>]` → a run's `best.pt`, else a zip (a
+  dataset's `lerobot/`, an export's files), or the one file asked for.
+- Not in this build yet, answered `501` `{"error": {"code": "unsupported", "message", "detail": {"next_step"}}}`:
+  `/deploy`, `test_ood` (400: the task has no held-out variation yet), `gr00t` and `replay` targets,
+  exports `gr00t`, `mcap`, `onnx`, a `tr_`/`sk_` export source, `include_video`, `cameras`, `source: human|mix`,
+  `device: tt:N`, `policy: gr00t|act|diffusion`, `dagger`.
+
+`tacit.robot.api.pipeline_state(skill_id)` gives the robot steps of `GET /api/skills/{id}/pipeline` (status,
+job, summary, the CLI arguments and the run call with its defaults). The `tacit` verbs `task init|check`,
+`dataset build|inspect`, `train`, `eval`, `export` (and `deploy`, `sim`, which exit 7 for now) are clients of
+these routes; `tacit-sim` runs the same pipeline without the app.

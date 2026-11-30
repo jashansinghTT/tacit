@@ -1,0 +1,126 @@
+import json
+import threading
+
+import numpy as np
+import pytest
+
+pytest.importorskip("onnxruntime")
+
+from tacit_sim.client import ParityError, PolicyClient, PolicyServerLost, RemoteController  # noqa: E402
+from tacit_sim.features import ACT_DIM, CHUNK, OBS_DIM  # noqa: E402
+from tacit_sim.policy import PolicyController  # noqa: E402
+from tacit_sim.serve import export_onnx, make_server, parity_observations  # noqa: E402
+
+
+@pytest.fixture(scope="module")
+def onnx_policy(tmp_path_factory, tiny_policy):
+    out = tmp_path_factory.mktemp("onnx") / "policy.onnx"
+    side = export_onnx(tiny_policy["train"]["policy_path"], out)
+    return out, side
+
+
+@pytest.fixture()
+def server(tiny_policy):
+    srv = make_server(tiny_policy["train"]["policy_path"], port=0)
+    th = threading.Thread(target=srv.serve_forever, kwargs={"poll_interval": 0.05}, daemon=True)
+    th.start()
+    yield srv, f"http://127.0.0.1:{srv.server_address[1]}"
+    srv.shutdown()
+    srv.server_close()
+
+
+def test_onnx_matches_torch(onnx_policy, tiny_policy):
+    path, side = onnx_policy
+    assert path.exists() and side["parity"]["max_abs_err"] < 1e-5
+    assert len(side["parity"]["obs"]) == 8 and side["onnx"]["sha256"]
+    # The exported chunk is what PolicyController computes in torch.
+    ctl = PolicyController(tiny_policy["train"]["policy_path"])
+    obs = np.asarray(side["parity"]["obs"][3], dtype=np.float32)
+    assert np.allclose(ctl.predict(obs), np.asarray(side["parity"]["reference"][3]), atol=1e-5)
+    assert json.loads((path.parent / "policy.onnx.json").read_text())["observation"]["dim"] == OBS_DIM
+
+
+def test_server_endpoints(server):
+    srv, url = server
+    c = PolicyClient(url)
+    h = c.health()
+    assert h["ok"] and h["backend"] == "onnxruntime"
+    info = c.info()
+    assert info["action"]["horizon"] == CHUNK and info["observation"]["dim"] == OBS_DIM and info["program"]
+    out = c.predict(parity_observations(1)[0])
+    assert out.shape == (CHUNK, ACT_DIM) and 0 <= out[:, 4].min() and out[:, 4].max() <= 1
+    import httpx
+    bad = httpx.post(f"{url}/predict", json={"obs": [1, 2, 3]})
+    assert bad.status_code == 400 and "obs must be" in bad.json()["error"]
+    assert c.parity_check()["ok"]
+    c.close()
+
+
+def test_parity_refuses_a_different_model(server, tmp_path, tiny_policy):
+    from tacit_sim import train_policy
+
+    srv, url = server
+    other = train_policy(tiny_policy["demos"].path, tmp_path / "other.pt", epochs=1, seed=7)["policy_path"]
+    from tacit_sim.serve import Backend
+    srv.backend = Backend(other)          # the server now runs another model under the same /info
+    with pytest.raises(ParityError):
+        PolicyClient(url).parity_check()
+
+
+def test_controller_falls_back_then_holds_then_gives_up(server, sort2):
+    from tacit_sim.env import SimEnv
+
+    srv, url = server
+    env = SimEnv(sort2, seed=3)
+    ctl = RemoteController(PolicyClient(url, timeout_s=0.05), max_misses=12)
+    for _ in range(3):
+        pos, yaw, grip = ctl.act(env)
+        env.step_ee(pos, yaw, grip)
+    srv.stall_s = 0.2                     # every query now times out
+    for _ in range(12):
+        pos, yaw, grip = ctl.act(env)
+        env.step_ee(pos, yaw, grip)
+    assert ctl.fallbacks == 12
+    assert ctl.holds >= 12 - (CHUNK - 1)  # once the received chunks run out, the arm holds
+    with pytest.raises(PolicyServerLost):
+        ctl.act(env)
+    assert ctl.client.timeouts == 13
+
+
+def test_remote_episodes_match_local_ones(server, sort2, tiny_policy):
+    from tacit_sim import task
+    from tacit_sim.evaluate import evaluate
+
+    srv, url = server
+    spec = {**task.default_spec(sort2), "horizon_s_per_task": 3.0}     # short: the tiny policy only times out
+    local = evaluate(spec, tiny_policy["train"]["policy_path"], splits=["test_id"], episodes=2, workers=1)
+    remote = evaluate(spec, url, splits=["test_id"], episodes=2, workers=1)
+    # ONNX Runtime and torch agree to about 1e-6; the closed loop amplifies that only slightly here.
+    assert [r["seed"] for r in remote["episodes"]] == [r["seed"] for r in local["episodes"]]
+    assert [r["success"] for r in remote["episodes"]] == [r["success"] for r in local["episodes"]]
+    assert srv.requests > 0
+
+
+def test_soak_counts_everything(server, sort2):
+    from tacit_sim import task
+    from tacit_sim.client import soak
+
+    srv, url = server
+    seen = []
+    spec = {**task.default_spec(sort2), "horizon_s_per_task": 3.0}
+    res = soak(url, spec, seconds=3, on_episode=lambda n, row, st: seen.append(n))
+    assert res["episodes"] >= 1 and seen[-1] == res["episodes"]
+    assert res["errors"] == 0 and res["timeouts"] == 0 and res["lost"] == 0
+    assert res["parity"]["ok"] and res["queries"] > 50
+    assert res["latency_ms"]["p50"] <= res["latency_ms"]["p99"]
+    assert res["success"]["n"] == res["episodes"]
+
+
+def test_a_dead_server_fails_the_episode_not_the_run(sort2):
+    from tacit_sim.client import PolicyClient
+    from tacit_sim.runner import run_episode
+
+    r = run_episode(sort2, "remote", 3_000_000, remote_client=PolicyClient("http://127.0.0.1:9", timeout_s=0.05),
+                    max_seconds=5)
+    assert not r["success"] and r["reason"] == "policy server unavailable"
+    assert r["remote"]["fallbacks"] >= 30

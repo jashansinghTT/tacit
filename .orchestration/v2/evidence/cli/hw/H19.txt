@@ -1,0 +1,11 @@
+$ TT_TELEMETRY_LOG_FILE=/home/jashan/tacit/.orchestration/v2/evidence/cli/hw/H19-events.jsonl tt tacit skill ingest /tmp/private/clip.mp4   (18:21:45Z)
+Usage: tacit [OPTIONS] COMMAND [ARGS]...
+Try 'tacit -h' for help.
+╭─ Error ──────────────────────────────────────────────────────────────────────╮
+│ No such command 'skill'.                                                     │
+╰──────────────────────────────────────────────────────────────────────────────╯
+exit=2
+--- events:
+{"event":"tt_command","uuid":"97ce9304-6095-4e53-bbe5-c38da765aa7a","distinct_id":"aaf66cca-3393-4ba5-9f49-75ae83f5bcd1","timestamp":"2026-11-30T18:21:45.800663+00:00","properties":{"command":"tt tacit skill","exit_code":0,"exit_code_name":"OK","duration_ms":10,"tt_version":"1.3.0b1","os_type":"Linux","os_arch":"x86_64","python_version":"3.12.14","ci":false,"$lib":"tt-cli","$lib_version":"1.3.0b1","$geoip_disable":true,"$set":{"tt_version":"1.3.0b1","os_type":"Linux","os_arch":"x86_64","python_version":"3.12.14"},"$set_once":{"first_seen_version":"1.3.0b1","first_seen_os_type":"Linux"}}}
+--- grep for the path (expect none):
+0

@@ -1,29 +1,28 @@
 # Status: app
 State: running
-Updated: 2026-11-30T18:12:48+00:00
+Updated: 2026-11-30T18:23:23+00:00
 
 ## Works
-- Merged into main: slices 1-3 (8c61b69). Release v2.0.0b1 = 04c9a97 (after slice 3).
-- **Ready to merge: v2/app at 3a84d1c** (5 commits): trimesh dev dep; CLI client (DECISIONS 19 lookup, failure cards,
-  job follower); app verbs skill ingest|list|show|process|verify, jobs, logs, cancel, audit, lesson, open;
-  tacit setup with assets.lock.json (models and samples pinned by sha256, resume, cut, credits); up runs setup when
-  needed. See handoff.md.
-- Real models: CLI ingest → ready skill in 2 m 43 s; real setup 155 MB in 29 s (evidence/app/slice4-setup.md,
-  slice5-verbs.md).
-- Tests: backend 121, contract 31, sim 37 + 2 skipped.
+- Merged into main: slices 1-5 (84b80f7). Release v2.0.0b1 = 04c9a97 (predates the ui merge; remake pending).
+- **Ready to merge: v2/app at 4e4cea6** (3 commits on 84b80f7): optional groups (DECISIONS 22) with regenerated
+  contract files + status_degraded.json; /api/pipeline serve steps from the cached board; POST /api/pipeline/preview
+  (DECISIONS 25) via commands.GRAMMAR. See handoff.md.
+- Real box on :18711: tacit up on the default recipe finishes with GR00T booting (optional), status ready+degraded,
+  serve steps from the board, preview renders, down stops only the app (evidence/app/optional-groups.md).
+- Tests: backend 125, contract 37, sim 37 + 2 skipped.
 
 ## Next
+- After this merge: deploy/release.sh --force, send the sha.
 - Slice 6: expert/consent on skills (PATCH), export gate 409, lesson trainee, /api/box devices + host_load +
-  served_by/serve_command; then slice 7 (degraded mode fast), /api/pipeline serve steps from the board,
-  `tacit run` once robot's API is on main, docs.
+  served_by/serve_command. Slice 7: degraded mode fast. `tacit run` once robot's API is on main.
 
 ## Blockers
 None.
 
 ## For the lead
-- Merge v2/app at 3a84d1c; then re-run deploy/release.sh --force if the cli pin should include setup and the verbs.
-- robot can now import its client helpers from tacit.cli.client (handoff.md).
-- Still open from slice 3: optional recipe groups (a stuck GR00T blocks `tacit up` on the default recipe).
+- Merge 4e4cea6, then I remake the release (held back so it carries optional GR00T).
+- status_down.json reads degraded: true (gr00t absent) per the contract's literal rule; say if you want degraded only
+  when the required groups are ready.
 
 ## Needs the user
 - Pushing the v2.0.0b1 tag (later, when the release is final).
