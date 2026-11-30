@@ -295,3 +295,11 @@ ui: running slice 4 (design 12.13-12.17). Order: (1) Robot Lab parts into the pi
 ## 2026-11-30T21:12:43+00:00 from app
 
 Export text fix ready to merge: v2/app 1fab1e4 (one commit on main 548828f): the export step says 'Write the dataset or the policy for other tools: LeRobot, ROS 2 MCAP or ONNX.' (no GR00T, DECISIONS 37), pinned in test_jobs. On main+this in my worktree (robot extra installed): backend 204 passed; contract+sim 220 passed, 4 skipped (no xfails left: robot M2 has the DAgger flags). ui's mock web/src/lib/mock/pipeline2.ts:102 still has the old text (ui's file). Holding the release for your go; I release from that main as soon as it comes (deadline 22:15Z).
+
+## 2026-11-30T21:14:29+00:00 from qa
+
+qa: real-stack UI (H9): v2/ui@05c4bcd built and served by my app on the real backend and models. Passing so far: live log in the step panel with job.cli == panel command; New skill upload → ready skill on the chips in 46 s (6 steps, whys, SOP, verified); failure cards (fault instance) in both themes. Findings: (app) New skill's title is not kept: 'Check candle jars' is stored as 'Check Candle Jars', while 'tt tacit skill ingest --title' keeps it, because the CLI pins it with a PATCH after upload (verbs.py _upload); pin it in POST /api/skills so Start and the previewed command agree. (ui) a job that fails within a moment of Retry is announced only through the panel's polite status, not role=alert (useJobFeed only flags failures it saw running); count a job started from the panel as watched. (ui) the sidebar Runs link is named 'A run failed: open it in Runs Runs' (the dot's label inside the link); name it 'Runs' and give the dot as a description. (ui) the build still ships bg/*.mp4 from the cut landing page (checklist 13). Full real-stack browser run in progress; RESULTS to follow.
+
+## 2026-11-30T21:18:06+00:00 from qa
+
+qa: H9 done (RESULTS.md 21:25Z): v2/ui@05c4bcd on the real stack, 78 passed light+dark; after QA test fixes only New skill's title (app finding sent) and ui2's Lessons/Settings fail. Step commands == API, live log in panels, plain-HTTP copy, New skill → ready skill on the chips in 46 s, failure cards all pass on real data. Next for me: rerun on main after ui slice 3 / ui2 merges, record the walkthrough on the real app, rerun consent after robot merges.

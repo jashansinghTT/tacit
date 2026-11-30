@@ -2,7 +2,7 @@
 
 ## v2 (in progress)
 
-Updated: 2026-11-30 21:14 UTC by the lead (tacit-v2-lead)
+Updated: 2026-11-30 21:18 UTC by the lead (tacit-v2-lead)
 
 **State: Phase 3: `tt launch tacit` works on the real box (all hardware steps pass; cli's card is done, its PRs ready to push); skill content passes qa's three findings on the real models; robot M2 (realistic observations and variation) and the plant's main pages (ui slice 3) are merged; Lessons, Audit and Settings (ui2), robot M3 and qa's final checks are in progress; GR00T's bundle hangs on this box (yours to raise).** The plan is
 `.orchestration/v2/PLAN.md` (Tacit on tt-cli: `tt launch tacit`, `tt tacit …`, a simple Vesper UI, a
@@ -122,7 +122,12 @@ realistic robot pipeline). Decisions with reasons: `.orchestration/v2/DECISIONS.
   curves, simulated validation per checkpoint, Wilson intervals, paired baselines, LeRobot validation, export
   files), "Run remaining steps" as one job, New skill (upload, webcam, sample, expert, consent, the equivalent
   command), and Runs (every job with its command and log). Checked against a copy of the box's real data.
-  Evidence: `.orchestration/v2/evidence/ui/slice3/` (every route light and dark, `real/`).
+  Evidence: `.orchestration/v2/evidence/ui/slice3/` (every route light and dark, `real/`). **On the real stack
+  (qa's H9)**: 78 browser checks pass light and dark; every step's command equals the API's, the live log streams
+  in the step panel, copy works over plain HTTP, failure cards hold on real data, and New skill turned an upload
+  into a ready skill on the chips in 46 s. Open: New skill keeps the title as typed (app), a fast failure after
+  Retry is announced as an alert, the Runs link's name, the cut landing page's videos in the build (ui).
+  Evidence: `.orchestration/v2/evidence/qa/RESULTS.md` (H9).
 - Tests on `main` (548828f): contract 81; sim 139 passed (4 skipped: LeRobot load and GR00T live) in sim's own
   locked project; web typecheck, lint, unit 40, build clean; backend 201 passed (2 skipped) and **1 failure** that
   appears only without the optional onnx package (an export refusal checks the package before the request; robot
@@ -135,8 +140,8 @@ realistic robot pipeline). Decisions with reasons: `.orchestration/v2/DECISIONS.
   tables include the hardware runs); H0-H8, H10-H17 and H19 pass on Tacit `bde4172` (above). The lead's final gate
   (20:48Z) matched every count: integration 2149, C 2055, A 2031, B 2086, fix 2018 passed, only the 2 accepted
   environment failures, no AI attribution. Phase 4 (lead): pin the final Tacit release in the supplement and in A/B.
-- `app`: one re-release from main once robot's fix is in (by 22:15Z); the export step now names only what works
-  here (b7fe34f). Its card is otherwise complete (slices 1-9, handoff.md).
+- `app`: New skill keeps the title as typed (qa's H9), then one re-release from main once robot's fix is in (by
+  22:15Z); the export step now names only what works here (b7fe34f). Its card is otherwise complete (slices 1-9, handoff.md).
 - `robot`: the export refusal order (above), then M3: "Watch trial N" replays the evaluated episode itself and
   checks it against its recorded outcome (DECISIONS 38), human-demonstration export with consent, the ZeroMQ
   environment bridge with its loopback test (started: cc1ef15), Isaac scripts marked "not run: no GPU", and the

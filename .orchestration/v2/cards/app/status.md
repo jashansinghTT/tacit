@@ -1,17 +1,15 @@
 # Status: app
 State: running
-Updated: 2026-11-30T21:12:39+00:00
+Updated: 2026-11-30T21:18:42+00:00
 
 ## Works
-- The card: slices 1-9 on main (handoff.md). DECISIONS 35 + consent card + next_step merged (4a737c1).
-- Release v2.0.0b1 = 96e6124 on c9f4985 (the next one waits for the lead's go).
-- Ready to merge: v2/app at 1fab1e4 = main 548828f + one commit: the export step says "LeRobot, ROS 2 MCAP or ONNX"
-  (no GR00T, DECISIONS 37); pinned in test_jobs. backend 204 passed; contract + sim 220 passed, 4 skipped (the DAgger
-  xfails are gone: robot M2 has the flags).
+- The card is complete: slices 1-9 and every follow-up are on main (v2/app = main 2f4a58c, nothing unmerged);
+  handoff.md is current (merges 4a737c1, b7fe34f).
+- Release v2.0.0b1 = 96e6124 on c9f4985; the next one is ready to go.
 
 ## Next
-- On the lead's go (after robot's export-order fix merges; deadline 22:15Z): deploy/release.sh --force on that main
-  (with ui slice 3), verify the git install, send the sha.
+- Standing by for the lead's release go (after robot's export-order fix is on main; deadline 22:15Z): then
+  deploy/release.sh --force on that main (with ui slice 3), verify the git install, send the sha.
 
 ## For the lead
 - ui's mock web/src/lib/mock/pipeline2.ts:102 still says "LeRobot, GR00T, MCAP or ONNX" (ui's file; the live page

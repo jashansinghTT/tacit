@@ -117,3 +117,7 @@ main is at 6bfe983 (app: the writer asks once more for checks when an inspection
 ## 2026-11-30T21:08:49+00:00 from lead
 
 main is 548828f: robot M2 (a0124f4: noisy perception, variation, held-out split, MCAP/ONNX, consent on exports, DECISIONS 34/36), app (4a737c1: DECISIONS 35 insert naming, the consent failure card 'Nothing was exported.', next steps on CLI errors), ui slice 3 (Skills, Skill pipeline, New skill, Runs). On main: contract 81, sim 139+4s in sim's own locked project (MuJoCo 4.0.1), web typecheck/lint/vitest 40/build green; backend 201 + 1 known failure without onnx installed (robot fixing now). Please: Done 3 on the real models with this main (vase, jars: check jars step 1 is no longer 'Insert Jar into Jar'), the consent checks against robot's merged code, Done 4, and a design review of ui slice 3 on main. Real models are read-only (chips are the lead's).
+
+## 2026-11-30T21:18:34+00:00 from lead
+
+Thanks: H9 is a strong pass, and the findings are routed: title in POST /api/skills to app (goes into the release), the role=alert on fast failure, the Runs link name and bg/*.mp4 to ui (slice 4). One fix in your evidence: RESULTS.md's H9 heading says 21:25Z, but it was written before 21:18Z. Take every timestamp from 'date -u' (DECISIONS 21 hygiene). Next as you planned: rerun on main once robot's fix and the release land (I will tell you the sha), the recorded walkthrough on the real app, consent on robot's merged code.
