@@ -28,7 +28,7 @@ function makeMedia() {
 }
 
 /** The lazily loaded modules: the pages, and the 3D views they load on demand. */
-const LAZY = ['src/pages/**/*.tsx', 'src/components/skill/TwinViewer.tsx', 'src/components/pipeline/SimPreview.tsx']
+const LAZY = ['src/pages/**/*.tsx', 'src/components/skill/TwinViewer.tsx', 'src/components/pipeline/SimPreview.tsx', 'src/components/pipeline/WatchEpisode.tsx']
 
 /**
  * A cold Vite dev server transforms a lazy page on its first request, and may re-optimize
@@ -53,7 +53,12 @@ async function warmLazyModules(config: FullConfig) {
     const page = await browser.newPage()
     let failed = paths
     for (let attempt = 0; attempt < 4 && failed.length; attempt++) {
-      await page.goto(base)
+      // the first load of a cold server transforms the whole app: allow it time on a busy box
+      const loaded = await page
+        .goto(base, { timeout: 180_000 })
+        .then(() => true)
+        .catch(() => false)
+      if (!loaded) continue
       failed = await page
         .evaluate(async (urls) => {
           const r = await Promise.allSettled(urls.map((u) => import(/* @vite-ignore */ u)))

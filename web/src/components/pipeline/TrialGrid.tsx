@@ -1,12 +1,15 @@
-import { useRef, useState, type KeyboardEvent } from 'react'
+import { lazy, Suspense, useRef, useState, type KeyboardEvent } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { Skeleton } from '@tenstorrent/vesper/skeleton'
+import { TextButton } from '@tenstorrent/vesper/text-button'
 import { Typography } from '@tenstorrent/vesper/typography'
 import type { EvalInfo } from '@/lib/api/types'
 import { v2 } from '@/lib/api/v2'
 import { cn } from '@/lib/cn'
 import { parseEpisodes, type Episode } from '@/lib/episodes'
 import { CATEGORY, SPLIT } from './labels'
+
+const WatchEpisode = lazy(() => import('./WatchEpisode'))
 
 /** Failed episodes listed under the grid before the rest is left to the CSV. */
 const MAX_FAILED_ROWS = 20
@@ -22,7 +25,7 @@ function episodeText(e: Episode) {
  * One arm on one split: a cell per episode in seed order, filled when it succeeded and hollow when it
  * failed (shape, not only colour). Hover or the arrow keys read an episode out.
  */
-function ArmRow({ label, episodes, testId }: { label: string; episodes: Episode[]; testId: string }) {
+function ArmRow({ label, episodes, testId, onWatch }: { label: string; episodes: Episode[]; testId: string; onWatch?: (e: Episode) => void }) {
   const [active, setActive] = useState<number | null>(null)
   const cells = useRef<HTMLDivElement>(null)
   const ok = episodes.filter((e) => e.success).length
@@ -31,6 +34,11 @@ function ArmRow({ label, episodes, testId }: { label: string; episodes: Episode[
 
   const onKey = (e: KeyboardEvent) => {
     const perLine = Math.max(1, Math.round((cells.current?.clientWidth ?? 600) / 12))
+    if ((e.key === 'Enter' || e.key === ' ') && onWatch && active != null) {
+      e.preventDefault()
+      onWatch(episodes[active])
+      return
+    }
     const step = { ArrowRight: 1, ArrowLeft: -1, ArrowDown: perLine, ArrowUp: -perLine, Home: -Infinity, End: Infinity }[e.key]
     if (step === undefined) return
     e.preventDefault()
@@ -50,7 +58,7 @@ function ArmRow({ label, episodes, testId }: { label: string; episodes: Episode[
           ref={cells}
           tabIndex={0}
           role="group"
-          aria-label={`${label}: ${ok} of ${episodes.length} episodes succeeded. Arrow keys read each episode.`}
+          aria-label={`${label}: ${ok} of ${episodes.length} episodes succeeded. Arrow keys read each episode${onWatch ? '; Enter watches it' : ''}.`}
           onKeyDown={onKey}
           onFocus={() => setActive((i) => i ?? 0)}
           onBlur={() => setActive(null)}
@@ -61,10 +69,12 @@ function ArmRow({ label, episodes, testId }: { label: string; episodes: Episode[
             <span
               key={`${e.seed}-${i}`}
               onMouseEnter={() => setActive(i)}
+              onClick={onWatch ? () => onWatch(e) : undefined}
               data-state={e.success ? 'success' : 'failed'}
               data-testid="episode-cell"
               className={cn(
                 'size-2.5 rounded-[2px]',
+                onWatch && 'cursor-pointer',
                 e.success ? 'bg-[var(--tacit-chart-1)]' : 'border-[1.5px] border-vesper-border-error-base bg-transparent',
                 active === i && 'outline-2 outline-offset-1 outline-vesper-border-strong',
               )}
@@ -80,6 +90,7 @@ function ArmRow({ label, episodes, testId }: { label: string; episodes: Episode[
           >
             <Typography as="span" variant="copy-xs" className="text-vesper-text-primary">
               {episodeText(ep)}
+              {onWatch && <span className="text-vesper-text-tertiary"> Click to watch it.</span>}
             </Typography>
           </div>
         )}
@@ -95,8 +106,9 @@ function ArmRow({ label, episodes, testId }: { label: string; episodes: Episode[
  * Every episode of an evaluation (its `episodes.csv`): per split, a row of cells for the policy and one
  * for the baseline, then the failed episodes as a table (the grid's text alternative for what matters).
  */
-export function TrialGrid({ ev }: { ev: EvalInfo }) {
+export function TrialGrid({ ev, skillId }: { ev: EvalInfo; skillId?: string }) {
   const url = ev.episodes_url
+  const [watching, setWatching] = useState<Episode | null>(null)
   const q = useQuery({
     queryKey: ['v2', 'episodes', url],
     queryFn: async () => parseEpisodes(await v2.episodesCsv(url!)),
@@ -111,6 +123,10 @@ export function TrialGrid({ ev }: { ev: EvalInfo }) {
 
   const order = [...ev.splits.map((s) => s.name), ...eps.map((e) => e.split)].filter((v, i, a) => a.indexOf(v) === i)
   const armLabel = (arm: string) => (arm === 'target' ? `Policy ${ev.target}` : `Baseline ${ev.baseline ?? ''}`.trim())
+  // Watch re-runs an evaluated episode (DECISIONS 38): the policy's kept checkpoint, or the scripted expert
+  const onWatch = skillId && ev.status === 'done' ? setWatching : undefined
+  const armWho = (arm: string) => (arm === 'target' ? (ev.target === 'scripted' ? 'the scripted expert' : `the policy ${ev.target}`) : `the ${ev.baseline ?? 'scripted'} baseline`)
+  const armMode = (arm: string) => (arm === 'target' && ev.target !== 'scripted' ? 'policy' : 'scripted')
   const failed = eps.filter((e) => !e.success).sort((a, b) => order.indexOf(a.split) - order.indexOf(b.split) || (a.arm === 'target' ? -1 : 1) - (b.arm === 'target' ? -1 : 1) || a.seed - b.seed)
   const manySplits = order.length > 1
 
@@ -150,6 +166,7 @@ export function TrialGrid({ ev }: { ev: EvalInfo }) {
                 label={armLabel(arm)}
                 episodes={eps.filter((e) => e.split === split && e.arm === arm).sort((a, b) => a.seed - b.seed)}
                 testId={`episodes-${split}-${arm}`}
+                onWatch={onWatch}
               />
             ))}
           </div>
@@ -164,7 +181,7 @@ export function TrialGrid({ ev }: { ev: EvalInfo }) {
           <table className="w-full border-collapse [&_td]:whitespace-nowrap" aria-label="Failed episodes" data-testid="failed-episodes">
             <thead>
               <tr>
-                {[manySplits ? 'Split' : null, 'Arm', 'Seed', 'Why', 'Steps', 'Time'].filter(Boolean).map((h) => (
+                {[manySplits ? 'Split' : null, 'Arm', 'Seed', 'Why', 'Steps', 'Time', onWatch ? 'Watch' : null].filter(Boolean).map((h) => (
                   <th key={h} scope="col" className="border-b border-vesper-border-tertiary px-vesper-3 pb-vesper-2 text-left font-normal">
                     <Typography as="span" variant="label-xs" className="text-vesper-text-secondary">
                       {h}
@@ -208,6 +225,13 @@ export function TrialGrid({ ev }: { ev: EvalInfo }) {
                       {e.seconds != null ? `${e.seconds.toFixed(1)} s` : '---'}
                     </Typography>
                   </td>
+                  {onWatch && (
+                    <td className="px-vesper-3 py-vesper-1">
+                      <TextButton type="button" size="sm" onClick={() => onWatch(e)} aria-label={`Watch seed ${e.seed}, ${e.arm === 'target' ? 'policy' : 'baseline'}`} data-testid={`watch-${e.arm}-${e.seed}`}>
+                        Watch
+                      </TextButton>
+                    </td>
+                  )}
                 </tr>
               ))}
             </tbody>
@@ -218,6 +242,11 @@ export function TrialGrid({ ev }: { ev: EvalInfo }) {
             </Typography>
           )}
         </div>
+      )}
+      {watching && skillId && (
+        <Suspense fallback={null}>
+          <WatchEpisode skillId={skillId} evalId={ev.id} episode={watching} who={armWho(watching.arm)} mode={armMode(watching.arm)} onClose={() => setWatching(null)} />
+        </Suspense>
       )}
     </section>
   )

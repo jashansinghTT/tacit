@@ -164,7 +164,7 @@ function Objects({ twin, frame, highlight }: { twin: Twin; frame: MutableRefObje
               zIndexRange={[10, 0]}
               style={{ pointerEvents: 'none', display: 'none' }}
             >
-              <span className={`telemetry rounded-sm px-1.5 py-0.5 text-[10px] whitespace-nowrap ${hl ? 'bg-white text-ink-950' : 'bg-ink-950/80 text-data-object'}`}>{label}</span>
+              <span className={`rounded-[3px] px-1.5 py-0.5 font-vesper-mono text-[10px] whitespace-nowrap tabular-nums ${hl ? 'bg-white text-black' : 'bg-black/80 text-tacit-data-object'}`}>{label}</span>
             </Html>
           </group>
         )

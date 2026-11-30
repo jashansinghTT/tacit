@@ -5,15 +5,19 @@ import { Button } from '@tenstorrent/vesper/button'
 import { Skeleton } from '@tenstorrent/vesper/skeleton'
 import { StatusIndicator } from '@tenstorrent/vesper/status-indicator'
 import { Tag } from '@tenstorrent/vesper/tag'
+import { TextInput } from '@tenstorrent/vesper/text-input'
 import { TextButton } from '@tenstorrent/vesper/text-button'
 import { ArrowRight, Download, Eye, EyeSlash } from '@tenstorrent/vesper/icons'
 import { Typography } from '@tenstorrent/vesper/typography'
-import type { DatasetManifest, EvalInfo, ExportInfo, Rate, RobotAction, Skill, TaskCheck, TaskSummary, TrainRunInfo } from '@/lib/api/types'
+import type { DatasetManifest, DeployInfo, EvalInfo, ExportInfo, Rate, RobotAction, Skill, TaskCheck, TaskSummary, TrainRunInfo } from '@/lib/api/types'
 import { usePointcloud } from '@/lib/api/queries'
 import { cloudView } from '@/components/skill/twinView'
+import { ApiError } from '@/lib/api/client'
 import { v2 } from '@/lib/api/v2'
+import { useCommandPreview } from '@/lib/jobs'
 import { fmtClock } from '@/lib/format'
 import { wilson } from '@/lib/stats'
+import { CommandBlock } from '@/components/ui/CommandBlock'
 import { CopyField } from '@/components/ui/CopyField'
 import { DiffBar, RateBar, rateText } from '@/components/charts/RateBar'
 import { LossChart, SimValChart } from '@/components/charts/TrainCharts'
@@ -421,7 +425,7 @@ export function robotReady(ev: EvalInfo | null | undefined) {
   return t ? t.ci[0] >= 0.8 : null
 }
 
-export function EvalResult({ ev }: { ev: EvalInfo | null | undefined }) {
+export function EvalResult({ ev, skillId }: { ev: EvalInfo | null | undefined; skillId?: string }) {
   if (!ev || ev.status !== 'done' || ev.splits.length === 0) return null
   const ready = robotReady(ev)
   const tid = ev.splits.find((s) => s.name === 'test_id')
@@ -500,7 +504,7 @@ export function EvalResult({ ev }: { ev: EvalInfo | null | undefined }) {
           </tbody>
         </table>
       </div>
-      <TrialGrid ev={ev} />
+      <TrialGrid ev={ev} skillId={skillId} />
       {ev.splits.map((s) => {
         const fails = Object.entries(s.failures).filter(([, n]) => n > 0).sort((a, b) => b[1] - a[1])
         if (fails.length === 0) return null
@@ -692,7 +696,59 @@ export function ExportResult({ ex }: { ex: ExportInfo | null | undefined }) {
  * matches the trained policy, how fast, and its last soak; Stop is `DELETE` (only the process the app
  * started). Shown whenever the deploy step is open, so a stopped server still says so.
  */
-export function DeployStatus({ skillId }: { skillId: string }) {
+/**
+ * A soak test against the deployed server (`POST /api/v2/robot/deploy/soak`): closed-loop test_id episodes
+ * for N minutes. The command is the backend's preview of `deploy` with `soak`; while it runs, the deploy
+ * step follows the soak job.
+ */
+function SoakControl({ skillId, deploy, busy }: { skillId: string; deploy: DeployInfo; busy: boolean }) {
+  const qc = useQueryClient()
+  const [minutes, setMinutes] = useState(30)
+  const preview = useCommandPreview(skillId, 'deploy', { run_id: deploy.run_id, target: deploy.target, port: deploy.port ?? 21031, soak: `${minutes}m` })
+  const soak = useMutation({
+    mutationFn: () => v2.soakDeploy(minutes),
+    onSettled: () => {
+      void qc.invalidateQueries({ queryKey: ['v2', 'pipeline'] })
+      void qc.invalidateQueries({ queryKey: ['v2', 'jobs'] })
+    },
+  })
+  return (
+    <div className="flex flex-col gap-vesper-3" data-testid="deploy-soak">
+      <div className="flex flex-wrap items-end gap-vesper-4">
+        <label className="flex flex-col gap-vesper-1">
+          <Typography as="span" variant="label-sm" className="text-vesper-text-secondary">
+            Soak for (minutes)
+          </Typography>
+          <TextInput
+            size="sm"
+            type="number"
+            min={1}
+            max={1440}
+            value={String(minutes)}
+            disabled={busy || soak.isPending}
+            onChange={(e) => setMinutes(Math.min(1440, Math.max(1, Math.round(Number(e.currentTarget.value) || 1))))}
+            className="w-32"
+            data-testid="soak-minutes"
+          />
+        </label>
+        <Button type="button" size="sm" variant="tertiary" disabled={busy || soak.isPending} onClick={() => soak.mutate()} data-testid="soak-start">
+          Start the soak
+        </Button>
+        <Typography as="span" variant="copy-xs" className="pb-vesper-2 text-vesper-text-tertiary">
+          Closed-loop test episodes against the server; the deploy step follows the run.
+        </Typography>
+      </div>
+      {preview.command && <CommandBlock command={preview.command} label="Soak command" testId="soak-command" />}
+      {soak.error && (
+        <Typography variant="copy-xs" className="text-vesper-text-error" role="alert" data-testid="soak-refusal">
+          The soak did not start: {soak.error instanceof ApiError ? soak.error.message : String(soak.error)}
+        </Typography>
+      )}
+    </div>
+  )
+}
+
+export function DeployStatus({ skillId, busy = false }: { skillId: string; busy?: boolean }) {
   const qc = useQueryClient()
   const q = useQuery({ queryKey: ['v2', 'deploy'], queryFn: v2.deploy, refetchInterval: 10_000, retry: false })
   const stop = useMutation({
@@ -738,6 +794,7 @@ export function DeployStatus({ skillId }: { skillId: string }) {
           ['Soak', soak ? `${soak.episodes} episodes, ${rateText(soak.success)}; ${soak.errors} errors, ${soak.timeouts} timeouts, p99 ${soak.latency_ms.p99.toFixed(1)} ms` : 'not run'],
         ]}
       />
+      {running && d.healthy && <SoakControl skillId={skillId} deploy={d} busy={busy} />}
     </div>
   )
 }
