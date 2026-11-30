@@ -289,6 +289,7 @@ export function v2Routes(skillOr404: (id: string) => Skill, box: () => BoxStatus
       if (!csv) throw notFound(`${url.searchParams.get('file') ?? 'artifact'} of ${m[1]}`)
       return new Response(csv, { headers: { 'Content-Type': 'text/csv; charset=utf-8' } })
     }],
+    ['POST', /^\/api\/v2\/robot\/evals\/([\w-]+)\/watch$/, ({ m, body: b }) => robot.startWatch(m[1], body(b))],
     ['GET', /^\/api\/v2\/robot\/evals\/([\w-]+)$/, ({ m }) => robot.findEval(m[1]) ?? (() => { throw notFound(`eval ${m[1]}`) })()],
     ['POST', /^\/api\/v2\/robot\/exports$/, ({ body: b }) => robot.startExport(body(b)) ?? (() => { throw notFound('export source') })()],
     ['GET', /^\/api\/v2\/robot\/exports\/([\w-]+)$/, ({ m }) => robot.findExport(m[1]) ?? (() => { throw notFound(`export ${m[1]}`) })()],

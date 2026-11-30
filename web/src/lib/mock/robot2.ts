@@ -4,6 +4,7 @@
 import type { DatasetManifest, DeployInfo, EvalInfo, EvalSplit, ExportInfo, Rate, RobotAction, TrainMetricRow, TrainRunInfo } from '../api/types'
 import { render, type Rendered } from './commands'
 import { MockHttpError, unsupported } from './errors'
+import { parseEpisodes, type Episode } from '../episodes'
 import { latest2, snapshot2, startJob2, type StagePlan } from './jobs2'
 
 /** Wilson score interval, 95%. */
@@ -599,6 +600,30 @@ export function episodesCsv(id: string): string | null {
     }
   }
   return rows.join('\n') + '\n'
+}
+
+/** Watched episodes (DECISIONS 38), by run id: the robot socket replays them and checks the row. */
+const watches = new Map<string, { eval_id: string; split: string; seed: number; arm: string; row: Episode }>()
+
+export function watchOf(runId: string) {
+  return watches.get(runId) ?? null
+}
+
+/** `POST /api/v2/robot/evals/{id}/watch`: one evaluated episode, re-run for the arm viewer. */
+export function startWatch(evalId: string, body: Record<string, unknown>) {
+  const ev = findEval(evalId)
+  if (!ev) throw new MockHttpError(404, 'not_found', `no eval ${evalId}`)
+  const csv = episodesCsv(evalId)
+  if (ev.status !== 'done' || !csv) throw new MockHttpError(409, 'not_ready', `${evalId} is not done`)
+  const split = String(body.split ?? 'test_id').replace('-', '_')
+  const arm = String(body.arm ?? 'target')
+  const seed = Number(body.seed)
+  if (!Number.isInteger(seed)) throw new MockHttpError(400, 'bad_request', 'seed must be the episode\'s seed (a whole number, from episodes.csv)')
+  const row = parseEpisodes(csv).find((e) => e.split === split && e.arm === arm && e.seed === seed)
+  if (!row) throw new MockHttpError(400, 'bad_request', `${evalId} has no ${arm} episode on ${split} with seed ${seed}`)
+  const run_id = shortId('rr')
+  watches.set(run_id, { eval_id: evalId, split, seed, arm, row })
+  return { run_id, ws: `/ws/robot/${run_id}`, episode: row }
 }
 
 export function findEval(id: string) {

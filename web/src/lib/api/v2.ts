@@ -56,6 +56,9 @@ export const v2 = {
   deploy: () => request<DeployInfo | null>('/api/v2/robot/deploy'),
   /** Stops the policy server the app started (`tt tacit deploy --stop`). */
   stopDeploy: () => request<unknown>('/api/v2/robot/deploy', { method: 'DELETE' }),
+  /** Re-runs one evaluated episode for the arm viewer (DECISIONS 38); stream it from `ws`. */
+  watchEpisode: (evalId: string, body: { split: string; seed: number; arm: string; realtime?: boolean }) =>
+    request<{ run_id: string; ws: string; episode: Record<string, unknown> }>(`/api/v2/robot/evals/${evalId}/watch`, { method: 'POST', body: { realtime: true, ...body } }),
   /** An eval's `episodes_url`: every episode as CSV (parse with `parseEpisodes`). */
   episodesCsv: (url: string) => request<string>(url),
 

@@ -28,7 +28,7 @@ function makeMedia() {
 }
 
 /** The lazily loaded modules: the pages, and the 3D views they load on demand. */
-const LAZY = ['src/pages/**/*.tsx', 'src/components/skill/TwinViewer.tsx', 'src/components/pipeline/SimPreview.tsx']
+const LAZY = ['src/pages/**/*.tsx', 'src/components/skill/TwinViewer.tsx', 'src/components/pipeline/SimPreview.tsx', 'src/components/pipeline/WatchEpisode.tsx']
 
 /**
  * A cold Vite dev server transforms a lazy page on its first request, and may re-optimize

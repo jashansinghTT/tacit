@@ -421,7 +421,7 @@ export function robotReady(ev: EvalInfo | null | undefined) {
   return t ? t.ci[0] >= 0.8 : null
 }
 
-export function EvalResult({ ev }: { ev: EvalInfo | null | undefined }) {
+export function EvalResult({ ev, skillId }: { ev: EvalInfo | null | undefined; skillId?: string }) {
   if (!ev || ev.status !== 'done' || ev.splits.length === 0) return null
   const ready = robotReady(ev)
   const tid = ev.splits.find((s) => s.name === 'test_id')
@@ -500,7 +500,7 @@ export function EvalResult({ ev }: { ev: EvalInfo | null | undefined }) {
           </tbody>
         </table>
       </div>
-      <TrialGrid ev={ev} />
+      <TrialGrid ev={ev} skillId={skillId} />
       {ev.splits.map((s) => {
         const fails = Object.entries(s.failures).filter(([, n]) => n > 0).sort((a, b) => b[1] - a[1])
         if (fails.length === 0) return null

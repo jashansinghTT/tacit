@@ -149,6 +149,8 @@ export interface RunMeta {
   dt: number
   instruction?: string
   human?: HumanPath
+  /** A watched eval episode: which one. */
+  episode?: { eval_id: string; split: string; seed: number; arm: string }
 }
 
 export interface RunObjectPose {
@@ -193,6 +195,21 @@ export interface RunDone {
   tasks_done?: number
   gr00t?: { calls: number; p50_ms: number | null; max_ms: number | null }
   tracking_error_m?: number | null
+  /** A watched eval episode (DECISIONS 38): does the replay match the evaluated trial? */
+  trial?: TrialCheck
+}
+
+/** The episode a watch replays, and how its replay compares with the evaluated row. */
+export interface TrialCheck {
+  eval_id: string
+  split: string
+  seed: number
+  arm: string
+  matches: boolean
+  /** "matches the evaluated trial", or what differs. */
+  message: string
+  differences: { field: string; evaluated: unknown; replayed: unknown }[]
+  evaluated: Record<string, unknown>
 }
 
 export type RunMessage = RunMeta | RunState | RunCamera | RunGr00t | RunDone | { type: 'error'; message: string }

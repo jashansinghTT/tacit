@@ -133,7 +133,7 @@ export function SkillPipeline({ skill }: { skill: Skill }) {
               case 'train':
                 return { body: <TrainResult run={o?.runs?.find((r) => r.status === 'done') ?? o?.runs?.[0]} live={active(s)} /> }
               case 'eval':
-                return { body: <EvalResult ev={o?.evals?.find((e) => e.status === 'done')} /> }
+                return { body: <EvalResult ev={o?.evals?.find((e) => e.status === 'done')} skillId={skill.id} /> }
               case 'export':
                 return { body: <ExportResult ex={o?.exports?.[0]} /> }
               case 'deploy':
