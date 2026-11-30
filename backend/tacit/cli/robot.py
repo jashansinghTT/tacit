@@ -234,11 +234,13 @@ def register(app: typer.Typer) -> None:
 
     @app.command("export", rich_help_panel=PANEL)
     @_verb
-    def export(source: str = typer.Argument(..., help="Dataset id (ds_...)."),
-               fmt: str = typer.Option("lerobot", "--format", help="lerobot (v3.0), lerobot-v21 or npz."),
+    def export(source: str = typer.Argument(..., help="Dataset (ds_...), run (tr_..., --format onnx) or skill "
+                                                     "(sk_...: the expert's own demonstration, no video)."),
+               fmt: str = typer.Option("lerobot", "--format", help="lerobot (v3.0), lerobot-v21, mcap (ROS 2), "
+                                                                   "onnx (a run) or npz."),
                out: Path = typer.Option(None, "--out", help="Download and unpack the files here."),
                detach: bool = DETACH, json_out: bool = JSON) -> None:
-        """Write a dataset in a format other tools load, validated."""
+        """Write a dataset, a policy or the expert's demonstration in a format other tools load, validated."""
         res, snap = _start("/api/v2/robot/exports", {"source": source, "format": fmt}, detach, json_out)
         if snap is None:
             return

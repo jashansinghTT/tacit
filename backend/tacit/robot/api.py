@@ -33,6 +33,7 @@ SPLIT_NAMES = {"val": "val", "test_id": "test_id", "test-id": "test_id", "test_o
 EXPORT_FORMATS = ("lerobot", "lerobot-v21", "gr00t", "mcap", "onnx", "npz")
 EXPORTS_LATER = {"gr00t": "GR00T v2.1 + modality.json comes with the GR00T baseline"}
 RUN_FORMATS = ("onnx",)          # exported from a training run; the others from a dataset
+HUMAN_FORMATS = ("lerobot", "lerobot-v21", "mcap")   # a skill: the expert's own demonstration (research S0)
 
 
 # ------------------------------------------------------------------------------------------ errors
@@ -294,12 +295,11 @@ async def create_export(request: Request):
     if fmt in EXPORTS_LATER:
         return _unsupported(f"--format {fmt} is not available yet ({EXPORTS_LATER[fmt]})",
                             "export lerobot (v3.0), lerobot-v21, mcap or npz")
+    if source.startswith("sk_"):
+        return _export_demonstration(body, source, fmt)
     if body.get("include_video"):
         return _unsupported("simulation datasets have no video yet (cameras are off by default)",
                             "export without include_video")
-    if source.startswith("sk_"):
-        return _unsupported("exporting the expert's own motion (the human demonstration) comes with M3",
-                            "export a dataset (ds_...) or a run (tr_..., --format onnx)")
     kind = "tr" if fmt in RUN_FORMATS else "ds"
     hit = _find(source, kind)
     if hit is None:
@@ -327,6 +327,38 @@ async def create_export(request: Request):
                       cli=_job_cli(skill_id, "export", body, render("export", source, format=fmt)))
     runs.update(d, job_id=job.id)
     jobs.run(job, lambda j: stages.export_run(j, skill_id, export_id, d, source, fmt), lane=LANE)
+    return {"job_id": job.id, "export_id": export_id}
+
+
+def _export_demonstration(body: dict, skill_id: str, fmt: str) -> JSONResponse | dict:
+    """A skill as the expert's own demonstration: their hands, gaze, the objects and the steps (no video)."""
+    if fmt not in HUMAN_FORMATS:
+        return _err(400, "bad_request", f"a skill (the expert's own demonstration) exports as {', '.join(HUMAN_FORMATS)}, "
+                                        f"not {fmt}")
+    skill = _skill(skill_id)
+    if skill is None:
+        return _err(404, "not_found", f"no skill {skill_id}")
+    import importlib.util
+    if fmt == "mcap" and importlib.util.find_spec("mcap_ros2") is None:
+        return _unsupported("--format mcap needs the mcap_ros2 package, which is not installed here",
+                            "install Tacit's robot extra, or export lerobot (v3.0) or lerobot-v21")
+    if body.get("include_video"):
+        return _unsupported("the demonstration exports without its video for now (the video stays on the box)",
+                            "export without include_video: the hands, gaze, objects and steps")
+    if (refused := _not_ready(skill_id)):
+        return refused
+    from .. import people
+    from ..storage import twin_path
+    people.require_consent(skill)
+    if not twin_path(skill_id).exists():
+        cmd = render("skill process", skill_id)["command"]
+        return _err(409, "not_ready", f"{skill_id} has no 3D twin, so there is no motion to export; run {cmd}",
+                    {"next_step": cmd})
+    export_id, d, _ = runs.create("ex", skill_id, source=skill_id, format=fmt)
+    job = jobs.create("export", skill_id, [{"name": "export", "label": f"Export the demonstration as {fmt}"}],
+                      cli=_job_cli(skill_id, "export", body, render("export", skill_id, format=fmt)))
+    runs.update(d, job_id=job.id)
+    jobs.run(job, lambda j: stages.export_run(j, skill_id, export_id, d, skill_id, fmt), lane=LANE)
     return {"job_id": job.id, "export_id": export_id}
 
 
