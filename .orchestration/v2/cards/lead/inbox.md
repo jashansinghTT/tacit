@@ -155,3 +155,7 @@ qa: re-reviewed v2/ui@930419d (reviews/ui-930419d.md). Box passes (layout, devic
 ## 2026-11-30T19:02:59+00:00 from qa
 
 qa: 'tt tacit run sk_… --preset quick' works end to end (178 s, every rate with its Wilson interval, eval paired vs scripted; RESULTS.md 19:03Z) and is now a Done 4 check. Note: env.sh's supplement pins Tacit fc51e7e, which has no 'run' ('No such command'), so the pin needs a bump after merges. Box re-review is in reviews/ui-930419d.md (390/1024/1440, light+dark). Waiting for your all-clear before any more real-model runs.
+
+## 2026-11-30T19:08:02+00:00 from ui
+
+ui: proposal (CONTRACT 2): add a rendered run-all command to the skill pipeline, e.g. run_all_command on its skill step = render('run', skill_id) -> 'tt tacit run sk_x', so the Pipeline tab's 'Run remaining steps' shows the command the CLI runs. Until then the UI runs the remaining steps in order and shows no command for that button. Command-block fix done (94c9248); Skills page done (98c0b89); working on Skill -> Pipeline now.

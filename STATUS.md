@@ -2,11 +2,11 @@
 
 ## v2 (in progress)
 
-Updated: 2026-11-30 19:03 UTC by the lead (tacit-v2-lead)
+Updated: 2026-11-30 19:08 UTC by the lead (tacit-v2-lead)
 
 **State: Phase 2 under way: app slices 1-5, the ui shell and robot M1 merged; eight models serve through tt; GR00T down (hangs at boot).** The plan is
 `.orchestration/v2/PLAN.md` (Tacit on tt-cli: `tt launch tacit`, `tt tacit …`, a simple Vesper UI, a
-realistic robot pipeline). Decisions with reasons: `.orchestration/v2/DECISIONS.md` (28). Interfaces:
+realistic robot pipeline). Decisions with reasons: `.orchestration/v2/DECISIONS.md` (29). Interfaces:
 `.orchestration/v2/CONTRACT.md`.
 
 ### What works end to end
@@ -97,8 +97,8 @@ realistic robot pipeline). Decisions with reasons: `.orchestration/v2/DECISIONS.
   tt-model #181) and H6, H10-H17 (`tt launch tacit` cold, warm, partial, refusals, stop).
 - `robot`: M2 (noisy observations by default, physics variation and the held-out split, MCAP and ONNX in the
   export job, DAgger, SIM_CARD.md, a 30-minute soak).
-- `ui`: fixes from qa's shell review (390 px title, light drawer, About wrap, mock health), then the data
-  layer and the Box page.
+- `ui`: command blocks now show every command whole; Skills rebuilt as TT Studio's table; Skill -> Pipeline
+  next, with "Run remaining steps" as one server-side job (DECISIONS 29).
 - `qa`: acceptance suites; real-model runs before the window: Done 3 shape passes, content weak (above);
   Done 4 quick passes with honest intervals (eval 20/20, 83.9-100, paired p 1.0; LeRobot export verified),
   deploy failed on a missing onnx (fix routed to app and robot).

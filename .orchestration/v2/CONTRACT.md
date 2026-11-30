@@ -48,6 +48,11 @@ same thing.
     "logs_command", "cancel_command"}`. `runs_on` is one of `cpu`, `chip:N`, `chips:0-3`,
     `gpu-host`. `status` is `idle|queued|running|done|failed|cancelled|skipped`. The UI runs a
     step by sending `run.params` (edited) to `run.path`, and shows `command` exactly as given.
+  - `POST /api/skills/{id}/run` `{preset: "quick"|"realistic", from: <step key>|null}` → `{job_id}` (DECISIONS 29):
+    one `run` job that runs the skill's remaining steps in order (the same stages as `tacit run`), each as its
+    own job listed in the parent's log and stages, with `cli` = `tt tacit run <skill> --preset P`. `tacit run`
+    is a client of this endpoint (it follows the parent job). The skill step of `GET /api/skills/{id}/pipeline`
+    carries `run_all: {command, argv, run: {method, path, params}}` for the UI's "Run remaining steps".
   - `POST /api/pipeline/preview` `{skill_id|null, key, params}` → `{command, argv}` (DECISIONS 25): the
     command a step would run with edited params, rendered by `tacit.commands` like every other command.
     The UI calls it (debounced) while the user edits a step's params and shows the result; it never

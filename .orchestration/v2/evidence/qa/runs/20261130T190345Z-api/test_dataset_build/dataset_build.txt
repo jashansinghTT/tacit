@@ -1,0 +1,131 @@
+$ /home/jashan/.local/share/tacit-v2/bin/tt tacit dataset build sk_ed8808bc --preset quick --json
+exit 0
+--- stdout
+{
+  "id": "ds_b616a569",
+  "skill_id": "sk_ed8808bc",
+  "status": "done",
+  "created_at": "2026-11-30T19:04:56+0000",
+  "task_hash": "c0e8d5eb2717",
+  "episodes": 200,
+  "source": "scripted",
+  "seed": 0,
+  "preset": "quick",
+  "updated_at": "2026-11-30T19:04:56.489Z",
+  "job_id": "job_74305f22",
+  "started_at": "2026-11-30T19:04:11.920Z",
+  "observation": "privileged",
+  "kept": 140,
+  "generator": {
+    "k": 140,
+    "n": 200,
+    "rate": 0.7,
+    "ci": [
+      0.633209,
+      0.759253
+    ]
+  },
+  "frames": 141134,
+  "frames_all": 254534,
+  "robot_hours": 1.307,
+  "episode_length": {
+    "min": 689,
+    "median": 913.5,
+    "max": 1890
+  },
+  "seeds": {
+    "first": 1000000,
+    "last": 1000199
+  },
+  "formats": [
+    "npz",
+    "lerobot-v3"
+  ],
+  "lerobot_validated": true,
+  "validation": {
+    "lerobot": {
+      "ok": true,
+      "version": "v3.0",
+      "episodes": 140,
+      "frames": 141134,
+      "errors": []
+    }
+  },
+  "task": {
+    "task_hash": "c0e8d5eb2717",
+    "tasks": [
+      "part -> cup",
+      "cup -> bottle",
+      "cup -> cup",
+      "cup -> cup"
+    ],
+    "objects": [
+      "part (box)",
+      "cup (cylinder)"
+    ],
+    "bins": [
+      "cup",
+      "bottle"
+    ],
+    "spawn": {
+      "x": [
+        0.32,
+        0.5
+      ],
+      "y": [
+        -0.24,
+        0.24
+      ]
+    },
+    "observation": "privileged",
+    "splits": {
+      "train": 1000000,
+      "val": {
+        "first_seed": 2000000,
+        "episodes": 50
+      },
+      "test_id": {
+        "first_seed": 3000000,
+        "episodes": 100
+      },
+      "test_ood": {
+        "first_seed": 4000000,
+        "episodes": 100
+      }
+    },
+    "horizon_s": 63.0
+  },
+  "workers": 6,
+  "seconds": 44.5,
+  "git": "d2a4c982f6e7",
+  "path": "/home/jashan/.cache/tacit-qa/home-18714/data/skills/sk_ed8808bc/robot/datasets/ds_b616a569",
+  "size_bytes": 66684595,
+  "finished_at": "2026-11-30T19:04:56.489Z"
+}
+
+--- stderr
+▸ Generate demonstrations (MuJoCo@cpu): 200 episodes on 6 workers
+  1/200 episodes, 1 kept
+  12/200 episodes, 10 kept
+  26/200 episodes, 22 kept
+  38/200 episodes, 32 kept
+  49/200 episodes, 40 kept
+  59/200 episodes, 45 kept
+  71/200 episodes, 54 kept
+  83/200 episodes, 62 kept
+  96/200 episodes, 73 kept
+  105/200 episodes, 79 kept
+  117/200 episodes, 87 kept
+  129/200 episodes, 96 kept
+  138/200 episodes, 101 kept
+  150/200 episodes, 108 kept
+  162/200 episodes, 119 kept
+  172/200 episodes, 126 kept
+  179/200 episodes, 128 kept
+  194/200 episodes, 138 kept
+  200/200 episodes, 140 kept
+✓ Generate demonstrations 44.6s: 140/200 kept
+▸ Validate the LeRobot dataset: LeRobot v3.0 layout
+✓ Validate the LeRobot dataset 0.0s: valid
+Done
+

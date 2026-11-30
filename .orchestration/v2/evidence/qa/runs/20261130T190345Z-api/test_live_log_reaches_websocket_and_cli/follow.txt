@@ -1,0 +1,14 @@
+exit 0
+--- stdout
+
+--- stderr
+▸ Scripted expert per split (MuJoCo@cpu): scripted expert, 20 episodes per split
+  1/60 episodes
+  15/60 episodes
+  30/60 episodes
+  44/60 episodes
+  56/60 episodes
+  60/60 episodes
+✓ Scripted expert per split 12.0s: train 20/20, val 20/20, test_id 20/20
+Done
+Job job_a323e3ce done.

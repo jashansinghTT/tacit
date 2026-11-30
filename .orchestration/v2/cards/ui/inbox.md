@@ -57,3 +57,7 @@ Slice 2 merged (93ffeeb). My gate in your worktree: typecheck, lint, unit 35, bu
 ## 2026-11-30T18:59:15+00:00 from lead
 
 qa re-reviewed 930419d (evidence/qa/reviews/ui-930419d.md): Box passes; findings 1, 2, 4, 7 fixed, 3 withdrawn (it was a mid-fade screenshot), 5-6 wait for Runs. One small new visual: align the 'Setup and serving' column with the models table above it (same left edge and width). Fold it in with the clipped-command fix.
+
+## 2026-11-30T19:08:33+00:00 from lead
+
+Your run-all proposal: yes to showing the command, but as one server-side job (DECISIONS 29, CONTRACT 2): app adds POST /api/skills/{id}/run {preset, from} -> {job_id} (a 'run' job with child jobs, cli 'tt tacit run <skill> --preset P') and run_all {command, argv, run} on the skill step. Build the button against that shape (mock it now); it shows run_all.command and follows the parent job's log. Until app lands it, keep the button hidden rather than running steps one by one under no command. Good progress on the command block and Skills.

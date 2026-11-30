@@ -208,3 +208,11 @@ old entry (supersede it with a new one instead).
     exist on the robot verbs already. Why: an edited value that the command does not show breaks "the command
     shown is the command run" (DECISIONS 10); today such a value lands in `unrendered` and the job falls back
     to another render. CONTRACT 4 notes that verbs take more than the main options it lists.
+
+29. **"Run remaining steps" in the UI and `tacit run` are one server-side job.** The app adds
+    `POST /api/skills/{id}/run` (CONTRACT 2), which creates a `run` job that runs the remaining stages in
+    order as child jobs, with `cli` = `tt tacit run <skill> --preset P`; `tacit run` becomes a client that starts
+    it and follows it; the skill step carries `run_all` with that command and the call. Why: the `ui` card
+    proposed showing `tt tacit run` on a button that would run the steps one by one from the browser; then the
+    command shown and what runs could drift (stages, presets, order). One job means one implementation, one
+    log in both the UI and the CLI, and a Runs entry for the whole chain. Proposed by `ui`, shaped by the lead.
