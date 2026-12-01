@@ -44,7 +44,15 @@ if [ "$ROOT" != "$HOME/tacit" ]; then
 fi
 # Python: the root project when it exists (DECISIONS 4), else the shared venv with this checkout first on the path.
 if [ -f "$ROOT/pyproject.toml" ]; then
-  suite backend "$ROOT" uv run --frozen pytest backend/tests -q -p no:cacheprovider
+  # --frozen needs a lock: main tracks none for the root project, so lock afresh and take the generated file away
+  # again (the checkout stays as it was)
+  if git -C "$ROOT" ls-files --error-unmatch uv.lock >/dev/null 2>&1; then
+    suite backend "$ROOT" uv run --frozen pytest backend/tests -q -p no:cacheprovider
+  else
+    had_lock=$([ -e "$ROOT/uv.lock" ] && echo 1)
+    suite backend "$ROOT" uv run pytest backend/tests -q -p no:cacheprovider
+    [ -n "$had_lock" ] || rm -f "$ROOT/uv.lock"
+  fi
   # sim keeps its own project (its dev group has trimesh for the web-asset export tests)
   suite sim "$ROOT/sim" uv run --frozen pytest tests -q -p no:cacheprovider   # --frozen: never rewrite sim/uv.lock
 else
