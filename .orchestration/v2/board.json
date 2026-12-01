@@ -1,14 +1,14 @@
 {
   "project": "tacit-v2",
-  "updated_at": "2026-11-30T21:00:15+00:00",
+  "updated_at": "2026-12-01T18:30:00+00:00",
   "hardware": {
     "chips": {
-      "0": "lead",
-      "1": "lead",
-      "2": "lead",
-      "3": "lead"
+      "0": "upstream",
+      "1": "upstream",
+      "2": "upstream",
+      "3": "upstream"
     },
-    "note": "All four chips are with the lead. Vision chip 0, speech chip 1, llm chip 2 serving and healthy. Chip 3 free: GR00T hung with the pre-megakernel revision too (lead, 20:36-20:56Z, DECISIONS 37); it stays optional and down. Only the owner named here serves or stops models; everyone else calls running models read-only.",
+    "note": "2026-12-01: the upstream card owns chips 0-3 to move the stack to tt-model main (cohost via tt-cohost). Only the owner serves or stops models.",
     "disk_floor_gb": 60
   },
   "cards": [
@@ -76,6 +76,16 @@
       "branch": "v2/ui2",
       "merge_gate": "design brief checklist 11-12; mock e2e and axe green",
       "handoff": ".orchestration/v2/cards/ui2/handoff.md"
+    },
+    {
+      "id": "upstream",
+      "enabled": true,
+      "title": "Move Tacit and tt-cli to tt-model main: speech r4, vision on tt-cohost, Tacit v2.0.0b2, tt-cli pins, hardware check",
+      "repo": "tacit, tenstorrent/tt-cli, tt-cohost, Hugging Face",
+      "worktree": "~/tacit-wt/v2-upstream",
+      "branch": "v2/upstream",
+      "merge_gate": "steps 1-5 of the card done or explained; suites green; STATUS updated",
+      "handoff": ".orchestration/v2/cards/upstream/handoff.md"
     }
   ]
 }

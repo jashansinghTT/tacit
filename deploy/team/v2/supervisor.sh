@@ -71,7 +71,7 @@ while true; do
     [ "$(last_exit_age "$c")" -lt "$BACKOFF" ] && [ -z "$nudge" ] && continue
     "$TEAM/launch.sh" "$c" "$nudge"
   done
-  if ! alive lead; then
+  if [ -z "${NO_LEAD:-}" ] && ! alive lead; then
     now=$(date +%s)
     due=$(( now - last_lead >= LEAD_EVERY ))
     early=$(( review == 1 && now - last_lead >= 600 ))
