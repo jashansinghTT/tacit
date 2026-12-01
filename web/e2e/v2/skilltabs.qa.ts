@@ -4,9 +4,10 @@ import { CMD, REAL, axe, expect, saveJson, shot, test } from './lib'
 
 /**
  * Design brief §9 for ui2's second slice: Skill → Lesson (the editor's view of what trainees get), Skill → Audit
- * (a worker's run as a step panel) and the Settings modal (General, Box, Data, About). Read-only: nothing here
- * saves an answer, runs an audit or changes a setting. Brief items the build leaves out are recorded as
- * `deviation` annotations for the review, not failures.
+ * (a worker's run as a step panel) and the Settings modal (General, Box, Data, About), with ui2's polish from the
+ * 3bdf2bc review (sample credits, the notices link, the version's case, one Settings height, SOP lines ≤ 70ch).
+ * Read-only: nothing here saves an answer, runs an audit or changes a setting. The one brief item the build leaves
+ * out (tt-cli's version in Box) is a `deviation` annotation for the review, not a failure.
  */
 const RUN_VIDEO = fileURLToPath(new URL('../../public/mock/samples/sort.mp4', import.meta.url))
 
@@ -59,6 +60,8 @@ test('Skill → Lesson: video with overlay chips, steps with their why, work ins
   if (answers) await expect.soft(tab.locator('[data-testid^="answer-open-"]').first(), 'Answer is labelled by its step').toHaveAccessibleName(/answer why for step \d+/i)
   await expect.soft(page.getByTestId('lesson-sop'), 'the work instruction').toBeVisible()
   await expect.soft(page.getByTestId('lesson-sop').getByRole('heading').first(), 'the SOP renders as headings, not raw markdown').toBeVisible()
+  const sopLine = await page.getByTestId('lesson-sop').locator('p').first().evaluate((e) => ({ max: getComputedStyle(e).maxWidth, width: e.getBoundingClientRect().width, font: parseFloat(getComputedStyle(e).fontSize) }))
+  expect.soft(sopLine.width, `SOP lines about 70 characters at most (${JSON.stringify(sopLine)})`).toBeLessThanOrEqual(sopLine.font * 0.62 * 70 + 1)
   await expect.soft(page.getByTestId('lesson-quiz-preview'), 'a quiz preview').toBeVisible()
   await expect.soft(page.getByTestId('open-as-trainee'), 'Open as a trainee').toHaveAttribute('href', /\/lessons\//)
   saveJson(info, 'lesson-tab', { steps: n, whys, inferred, answers, layers, border })
@@ -124,16 +127,30 @@ test('Settings: General, Box, Data and About as the brief lists them', async ({ 
 
   await dialog.getByRole('tab', { name: 'About' }).click()
   await expect.soft(dialog.getByText(/^Tacit \d/).first(), 'About: the version and what it does').toBeVisible()
+  const aboutVersion = ((await dialog.getByText(/^Tacit \d/).first().textContent()) ?? '').match(/^Tacit (\S+)/)?.[1]
   await expect.soft(dialog.getByText(/tt device status/).first(), 'About: chip numbering').toBeVisible()
   await expect.soft(dialog.getByText(/non-commercial/i).first(), 'About: model licences').toBeVisible()
-  const credits = await dialog.getByText(/pexels|pixabay|mixkit|footage by/i).count()
-  if (!credits) deviation(info, 'Settings → About says sample footage "is credited where it plays" rather than listing the credits')
-  const notices = await dialog.getByRole('link', { name: /notice|third.party|licen[cs]es/i }).count()
-  if (!notices) deviation(info, 'Settings → About has no link to the third-party notices (brief §9)')
+  await expect.soft(dialog.getByTestId('settings-sample-credits').locator('li').first(), 'About: the sample footage credits').toBeVisible()
+  const credits = await dialog.getByTestId('settings-sample-credits').locator('li').allTextContents()
+  const notices = dialog.getByRole('link', { name: /third-party notices/i })
+  await expect.soft(notices, 'About: a link to the third-party notices').toHaveAttribute('href', '/notices.txt')
+  const served = await page.request.get('/notices.txt')
+  expect.soft(served.status(), '/notices.txt is served by the app').toBe(200)
+  expect.soft(await served.text(), 'and holds the notices').toContain('Third-party notices')
   heights.about = (await dialog.boundingBox())?.height ?? 0
   await shot(page, info, 'settings-about')
   await axe(page, info, 'settings')
   const spread = Math.max(...Object.values(heights)) - Math.min(...Object.values(heights))
-  if (spread > 2) info.annotations.push({ type: 'finding', description: `Settings changes height by ${Math.round(spread)} px between tabs (${JSON.stringify(heights)}); SettingsModal means it to keep one height` })
-  saveJson(info, 'settings', { width, heights, version, credits, notices, groups })
+  expect.soft(spread, `Settings keeps one height across its tabs (${JSON.stringify(heights)})`).toBeLessThanOrEqual(2)
+  await page.keyboard.press('Escape')
+  // The footer's button is uppercase by CSS; the version inside keeps the backend's case (2.0.0b1, not 2.0.0B1).
+  // the backend's version on the real stack; on the mock (no backend) the one About prints
+  const reported = REAL ? (await (await page.request.get('/api/health')).json()).version : aboutVersion
+  const footerVersion = await page.getByTestId('footer-version').evaluate((b) => {
+    const span = Array.from(b.querySelectorAll('span')).filter((x) => !x.querySelector('span')).find((x) => /\d+\.\d+/.test(x.textContent ?? ''))
+    return span ? { text: span.textContent, transform: getComputedStyle(span).textTransform } : null
+  })
+  expect.soft(footerVersion?.text, 'the footer shows the version as reported').toBe(reported)
+  expect.soft(footerVersion?.transform, 'the version is not uppercased by the button').toBe('none')
+  saveJson(info, 'settings', { width, heights, version, credits, groups, footerVersion })
 })
