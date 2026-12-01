@@ -1,5 +1,6 @@
 """Which tt-model Tacit drives (ttcli.md D2): `TACIT_TT_MODEL` (tt sets it to its own pinned tt-model),
-else `tt-model` on PATH, but only if it carries the co-host runtime the vision and speech groups need."""
+else `tt-model` on PATH, but only if its cohost kind runs on the tt-cohost package, as the vision and speech
+images do (tt-model-manager main d121c50 or newer)."""
 from __future__ import annotations
 
 import os
@@ -24,10 +25,15 @@ def venv(tt_model: Path) -> Path:
     return Path(os.path.realpath(tt_model)).parent.parent
 
 
+# The images launch `python -m tt_cohost.launch`; a tt-model from before tt-cohost (feat/cohost-runtime) runs
+# `tt_kernel.cohost.launch` instead, which they do not contain.
+COHOST_CHECK = 'from tt_kernel.launchers import launcher_for as f; assert f("cohost").LAUNCH_MODULE == "tt_cohost.launch"'
+
+
 def has_cohost(tt_model: Path) -> bool:
     py = venv(tt_model) / "bin" / "python"
     try:
-        r = subprocess.run([str(py), "-I", "-c", "import tt_kernel.cohost"], capture_output=True, timeout=30)
+        r = subprocess.run([str(py), "-I", "-c", COHOST_CHECK], capture_output=True, timeout=30)
     except (OSError, subprocess.TimeoutExpired):
         return False
     return r.returncode == 0
@@ -36,8 +42,9 @@ def has_cohost(tt_model: Path) -> bool:
 def require_cohost() -> Path:
     tm = find()
     if not has_cohost(tm):
-        raise Failure("This tt-model cannot serve co-host groups", detail=f"{tm} has no tt_kernel.cohost.",
+        raise Failure("This tt-model cannot serve co-host groups",
+                      detail=f"{tm} has no cohost kind on the tt-cohost runtime (tt-model-manager main d121c50 or newer).",
                       consequence="The vision and speech groups need it; nothing was built or served.",
                       actions=["Run Tacit through tt (it passes a cohost-capable tt-model): tt launch tacit",
-                               "Or set TACIT_TT_MODEL to tt-model-manager with the cohost kind"])
+                               "Or set TACIT_TT_MODEL to a tt-model from tt-model-manager main"])
     return tm

@@ -33,7 +33,7 @@ def box(tmp_path, monkeypatch):
     pins = {i["bundle"] + "@" + i["revision"]: i["image"] for i in recipes.load()["groups"][0]["build"]["images"]}
     pull_map = "\n".join(f'  "{k}") echo "{v}" >> "{images}";;' for k, v in pins.items())
     ttm = tmp_path / "ttm"
-    _script(ttm / "bin" / "python", 'case "$*" in *"import tt_kernel.cohost"*) exit "${FAKE_NO_COHOST:-0}";; esac; exit 0\n')
+    _script(ttm / "bin" / "python", 'case "$*" in *"tt_cohost.launch"*) exit "${FAKE_NO_COHOST:-0}";; esac; exit 0\n')
     _script(ttm / "bin" / "tt-model", f'echo "tt-model $*" >> "{calls}"\n[ "$1" = pull ] || exit 2\n'
             f'[ -n "$FAKE_PULL_FAILS" ] && {{ echo "Error: 404 revision not found" >&2; exit 1; }}\n'
             f'case "$2" in\n{pull_map}\n  *) exit 3;;\nesac\necho "pulled $2"\n')

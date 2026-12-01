@@ -22,7 +22,7 @@ This document is the contract every workstream builds against. The API shapes ar
 | Decision | Choice | Why |
 |---|---|---|
 | Hardware | This host: 4 Blackhole chips (two p300c boards), ids 0 to 3 | What we have; the demo must run on it |
-| Model serving | `tt-model` from branch `feat/cohost-kind`, installed at `~/tacit/.tools/ttm` | The cohost kind is how several small models share one chip |
+| Model serving | `tt-model` from tt-model-manager `main` (d121c50 or newer), the one tt pins; its cohost kind runs on [tt-cohost](https://github.com/jashansinghTT/tt-cohost) | The cohost kind is how several small models share one chip |
 | Chip plan | chip 0: tacit-vision cohost (HaMeR, Gaze-LLE, RF-DETR, VGGT); chip 1: cohost-speech (Whisper, S2 Pro, Music 3); chip 2: gpt-oss-20b-blackhole-fast `p150`; chip 3: GR00T N1.7 | 4 chips, 9 models |
 | CPU perception | MediaPipe Tasks: hand landmarker, pose landmarker, face detector | HaMeR needs hand boxes and Gaze-LLE needs head boxes; MediaPipe gives both plus 2D/3D landmarks in a few ms on CPU |
 | Backend | Python 3.12, FastAPI, uvicorn, SQLite (SQLModel), httpx; on `127.0.0.1:8710` | One process, local first, easy to host later |

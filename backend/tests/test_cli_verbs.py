@@ -108,7 +108,7 @@ def test_lessons_audits_and_open(cli):
     res = cli("audit", "show", r["skill_id"])
     assert res.exit_code == 0 and "No audits yet." in res.stdout
     res = cli("open")
-    assert res.exit_code == 0 and res.stdout.strip() == client.app_url() and "Tacit 2.0.0b1" in res.stderr
+    assert res.exit_code == 0 and res.stdout.strip() == client.app_url() and "Tacit 2.0.0b2" in res.stderr
 
 
 def test_an_unknown_job_is_a_card_not_a_traceback(cli):
