@@ -1,0 +1,25 @@
+[project]
+name = "tacit-e2e-v2"
+version = "0.1.0"
+description = "Acceptance tests for the v2 'Done means' list, against a running Tacit app and the tt CLI"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+  "pytest>=8",
+  "httpx>=0.27",
+  "websockets>=13",
+  "mcap>=1.2",
+]
+
+[tool.uv]
+package = false
+
+[tool.pytest.ini_options]
+# This file makes tests/e2e/v2 the rootdir, so the v1 suite's conftest one level up is not loaded.
+testpaths = ["."]
+addopts = "-ra -p no:cacheprovider"
+markers = [
+  "done(n): the PLAN.md 'Done means' item this test checks",
+  "hardware: starts or stops models; runs only with QA_HARDWARE_OWNER=1 (the chip owner's run)",
+  "slow: real models or long robot jobs (minutes)",
+  "offline: needs no running app",
+]

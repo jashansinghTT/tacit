@@ -1,0 +1,20 @@
+#!/usr/bin/env bash
+# Review a web branch exactly as committed, on its mock: export web/ at REF from git into a cache dir,
+# install it once per commit, serve it with VITE_TACIT_MOCK=1 on :5729 and run QA's browser suite
+# (web/e2e/v2, light and dark) against it. Never touches the branch's worktree.
+#
+#   tests/e2e/v2/tools/review-ui.sh [REF] [playwright args…]      # REF defaults to v2/ui
+#
+# Screenshots and results: $QA_EVIDENCE/pw/review-<sha>-mock/.
+set -euo pipefail
+source "$HOME/tacit/.orchestration/v2/env.sh"
+REF="${1:-v2/ui}"; shift || true
+SHA="$(git -C "$HOME/tacit" rev-parse --short "$REF")"
+DIR="$HOME/.cache/tacit-qa/review/$SHA"
+if [ ! -d "$DIR/web/node_modules" ]; then
+  rm -rf "$DIR" && mkdir -p "$DIR"
+  git -C "$HOME/tacit" archive "$SHA" web | tar -x -C "$DIR"
+  (cd "$DIR/web" && npm ci --no-audit --no-fund >/dev/null)
+fi
+cd "$(dirname "$0")/../../../../web"
+QA_MOCK=1 QA_WEB_DIR="$DIR/web" QA_RUN_STAMP="review-$SHA" npx playwright test -c e2e/v2/qa.config.ts "$@"
