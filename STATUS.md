@@ -189,12 +189,13 @@ realistic robot pipeline). Decisions with reasons: `.orchestration/v2/DECISIONS.
   screenshots and a walkthrough video: `.orchestration/v2/evidence/qa/pw/final/`.
 
 ### What runs where
-- tmux session `tacit-v2`: `super` (supervisor) only; every card is done and its session has ended.
-- Chips: all four with the lead. Vision on chip 0 (:21000-21003, status :21004), speech on chip 1
-  (:21010-21012, status :21013), llm on chip 2 (:21020), all healthy in `tt model ps` (00:01Z); the app on :8710 is
-  stopped (qa runs its own). Chip 3 free (GR00T down, DECISIONS 37).
-- Disk: 93 GB free on `/` (the two GR00T images the team pulled for the revision tries are removed) (floor 60 GB; the team's caches are about 10 GB of it), down from 286 GB at 16:51 (bundle pulls, the vision build;
-  the box is shared, other users' images and build cache are not ours to prune).
+- Since the upstream card (2026-12-01): every group runs on tt-model-manager `main` d121c50 with the tt-cohost runtime
+  (tt-cohost 394f45d), served through tt-cli's integration build with no tt-model override.
+- Chips (all four with the upstream card): vision on chip 0 (:21000-21003, status :21004, image
+  `tt-model/cohost-vision:47e832b6b3ef`) and speech r4 on chip 1 (:21010-21012, status :21013) are healthy. **Chip 2 is
+  wedged** (the LLM is down; see Needs you 0). GR00T is booting on chip 3 as usual (it never answers, item 4). The app
+  on :8710 is stopped (the last launch stopped at the LLM); qa's app on :18714 is its own.
+- Disk: about 89 GB free on `/` (floor 60 GB).
 
 ### Needs you
 Published on 2026-12-01 by the planning session at the user's request (DECISIONS 42):
@@ -206,9 +207,29 @@ Published on 2026-12-01 by the planning session at the user's request (DECISIONS
   `tt launch tacit` (B), draft on #129. A and B pin `7b40637`. Test-only branch: `jashan/tacit-integration`.
 - Step-by-step testing: `docs/TESTING.md`, and a "How to test" table in every PR.
 
+Done since by the upstream card (2026-12-01, evidence `.orchestration/v2/evidence/upstream/`):
+- tt-cohost PR #1 merged (main 394f45d). Speech **r4** published (Hub main c9c8ebc; r3 stays at d4c8124): built with
+  tt-model main FROM r3's base, outputs byte-identical to r3 alone and interleaved.
+- Vision builds with tt-model main's `package` on tt-cohost (still local only), outputs identical to the old runtime.
+  Tacit **v2.0.0b2** = `19d170e` is tagged and pushed with `main`.
+- tt-cli: #139 pins tt-model to d121c50; #140 and #141 pin Tacit to `19d170e`; `jashan/tacit-integration` re-merged;
+  all pushed fast-forward, the PR "How to test" sections no longer install 4986b0f. The hardware check found and fixed a
+  #141 bug (tt now installs its pinned tt-model before `tacit up` serves, instead of letting Tacit fall back to the
+  `tt-model` on PATH). Cold `tt launch tacit` with no override: vision 36 s, speech 2 m 08 s, llm 3 m 28 s, app up in
+  213 s; re-run "already running" in 0.5 s; `tt model ps` healthy; a skill ingested in 75 s; `tt launch stop tacit` clean.
+
 Still open:
-3. **tt-model-manager #214 is merged (main d121c50): republish the speech bundle for it, then bump PR C's tt-model pin**;
-   decide whether to publish the vision bundle (two non-commercial models: HaMeR/MANO, VGGT).
+0. **Chip 2 needs a host-level reset.** After the step 5 check stopped the LLM, its next boot failed with "Device 0
+   init: failed to initialize FW! Try resetting the board"; `tt device reset 2 -y` (sudo `tt-smi -r 2`) has been in
+   uninterruptible sleep since 17:46Z, `tt device status` hangs too, and chip 2's sysfs entries no longer read
+   (chips 0, 1 and 3 do). Nothing more was tried (no second reset, no reboot: the box is shared). Yours to decide: a
+   power cycle or KMD reload; then `tt launch tacit -y` brings back the LLM and the app, reusing the other groups.
+1. **Anyone who pulled the speech group before 2026-12-01 must re-pull it once**: `tt model pull
+   jashansinghTT/cohost-speech-blackhole --bundle` (TESTING.md B5a). tt-model serves the installed revision and fails
+   on r3's manifest with a traceback. Worth raising upstream: tt-model could say "installed revision is older, re-pull",
+   or Tacit could pin hub revisions in its recipe.
+2. **Merge order for the tt-cli PRs**: #139 first (its tt-model pin is what Tacit 2.0.0b2 needs), then #140/#141.
+3. Decide whether to publish the vision bundle (two non-commercial models: HaMeR/MANO, VGGT); it stays a local build.
 4. **GR00T N1.7 does not boot on this box with any bundle revision.** `changh95/GR00T-N1.7-3B-p150` hangs right
    after "convert Qwen3VlVisionModel: done" (no log line, no syscalls, no `/health`) with b721b26 (Nov, chips 3 and 0),
    the v1-era d173d98ee2 and the pre-megakernel 36a48f0767: so not the megakernel, the chip, tt or tt-model #181.
@@ -226,8 +247,8 @@ Still open:
 - The standing list (pushes, PRs, publishing, upstream merges) is in PLAN.md "Needs the user".
 
 ### Next
-Nothing for the team: every card is done and `.orchestration/v2/DONE` is written. The models keep serving on chips
-0-2 (vision, speech, llm); chip 3 is free. Resume work by talking to a card or the lead (below).
+Nothing for the team: every card, the upstream card included, is done and `.orchestration/v2/DONE` is written. Vision
+and speech keep serving on chips 0-1; chip 2 waits for the reset in Needs you 0. Resume work by talking to a card or the lead (below).
 
 Watch: `tmux attach -t tacit-v2`, `deploy/team/v2/board.sh`, `python3 deploy/team/v2/peek.py <card> 20`.
 
