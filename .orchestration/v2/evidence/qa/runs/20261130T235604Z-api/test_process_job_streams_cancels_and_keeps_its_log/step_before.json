@@ -1,0 +1,43 @@
+{
+  "key": "skill",
+  "title": "Turn the video into a skill",
+  "description": "Hands, gaze and parts on chip 0, the steps and the why on chip 2, narration on chip 1.",
+  "command": "tt tacit skill process sk_8ae02354",
+  "argv": [
+    "tt",
+    "tacit",
+    "skill",
+    "process",
+    "sk_8ae02354"
+  ],
+  "runs_on": "chips:0-2",
+  "status": "idle",
+  "job_id": null,
+  "summary": "Not processed yet",
+  "run": {
+    "method": "POST",
+    "path": "/api/skills/sk_8ae02354/process",
+    "params": {}
+  },
+  "logs_command": null,
+  "cancel_command": null,
+  "run_all": {
+    "command": "tt tacit run sk_8ae02354 --preset realistic",
+    "argv": [
+      "tt",
+      "tacit",
+      "run",
+      "sk_8ae02354",
+      "--preset",
+      "realistic"
+    ],
+    "run": {
+      "method": "POST",
+      "path": "/api/skills/sk_8ae02354/run",
+      "params": {
+        "preset": "realistic",
+        "from": null
+      }
+    }
+  }
+}

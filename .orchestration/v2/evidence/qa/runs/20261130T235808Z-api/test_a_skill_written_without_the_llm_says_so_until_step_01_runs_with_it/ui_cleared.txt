@@ -1,0 +1,6 @@
+
+Running 2 tests using 2 workers
+
+[1/2] [light] › e2e/v2/d40.qa.ts:12:1 › DECISIONS 40: step 01 says the skill was written without the language model until it runs with it
+[2/2] [dark] › e2e/v2/d40.qa.ts:12:1 › DECISIONS 40: step 01 says the skill was written without the language model until it runs with it
+  2 passed (1.3s)

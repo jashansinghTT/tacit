@@ -1,0 +1,20 @@
+[
+  {
+    "n": 1,
+    "t": 1796083374.522,
+    "level": "info",
+    "text": "▸ Decode the video: transcode for the browser, sample at 10 fps"
+  },
+  {
+    "n": 2,
+    "t": 1796083374.528,
+    "level": "error",
+    "text": "InjectedFault: TACIT_FAULT=process was set when the app started: process jobs fail at their first stage"
+  },
+  {
+    "n": 3,
+    "t": 1796083374.528,
+    "level": "error",
+    "text": "✗ injected fault (TACIT_FAULT)"
+  }
+]

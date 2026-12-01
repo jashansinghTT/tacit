@@ -1,0 +1,58 @@
+{
+  "skill": {
+    "id": "sk_bbe16840",
+    "status": "ready",
+    "title": "Recorded skill",
+    "written_without": [
+      "llm"
+    ]
+  },
+  "steps": [
+    "Push the item held in the right hand into the va (5×)"
+  ],
+  "step": {
+    "key": "skill",
+    "title": "Turn the video into a skill",
+    "description": "Hands, gaze and parts on chip 0, the steps and the why on chip 2, narration on chip 1.",
+    "command": "tt tacit skill process sk_bbe16840",
+    "argv": [
+      "tt",
+      "tacit",
+      "skill",
+      "process",
+      "sk_bbe16840"
+    ],
+    "runs_on": "chips:0-2",
+    "status": "done",
+    "job_id": "job_c51c8ffd",
+    "summary": "Written without the language model (it did not answer): the steps are the timeline's drafts and the title is a placeholder. Run step 01 again when the model answers.",
+    "run": {
+      "method": "POST",
+      "path": "/api/skills/sk_bbe16840/process",
+      "params": {}
+    },
+    "logs_command": "tt tacit logs job_c51c8ffd --follow",
+    "cancel_command": "tt tacit cancel job_c51c8ffd",
+    "run_all": {
+      "command": "tt tacit run sk_bbe16840 --preset realistic --from task",
+      "argv": [
+        "tt",
+        "tacit",
+        "run",
+        "sk_bbe16840",
+        "--preset",
+        "realistic",
+        "--from",
+        "task"
+      ],
+      "run": {
+        "method": "POST",
+        "path": "/api/skills/sk_bbe16840/run",
+        "params": {
+          "preset": "realistic",
+          "from": "task"
+        }
+      }
+    }
+  }
+}

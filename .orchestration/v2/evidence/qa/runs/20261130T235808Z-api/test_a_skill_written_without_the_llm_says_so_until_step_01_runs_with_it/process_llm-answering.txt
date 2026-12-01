@@ -1,0 +1,551 @@
+$ tt tacit skill process sk_bbe16840 --json
+exit 0
+--- stdout
+{
+  "ok": true,
+  "job_id": "job_b3b427e8",
+  "command": "tt tacit skill process sk_bbe16840",
+  "job": {
+    "id": "job_b3b427e8",
+    "kind": "process",
+    "skill_id": "sk_bbe16840",
+    "status": "done",
+    "progress": 1.0,
+    "stage": "ready",
+    "stages": [
+      {
+        "name": "decode",
+        "label": "Decode the video",
+        "status": "done",
+        "cli": null,
+        "detail": "1280x720, 44.5 s",
+        "progress": 1.0,
+        "ms": 175
+      },
+      {
+        "name": "perceive",
+        "label": "Hands, gaze and parts",
+        "status": "done",
+        "cli": null,
+        "models": [
+          "MediaPipe@cpu",
+          "HaMeR@0",
+          "Gaze-LLE@0",
+          "RF-DETR@0"
+        ],
+        "progress": 1.0,
+        "detail": "445 frames",
+        "ms": 24722
+      },
+      {
+        "name": "steps",
+        "label": "Find the steps",
+        "status": "done",
+        "cli": null,
+        "detail": "5 steps; objects: vase",
+        "progress": 1.0,
+        "ms": 73
+      },
+      {
+        "name": "write",
+        "label": "Write steps, why and SOP",
+        "status": "done",
+        "cli": null,
+        "models": [
+          "gpt-oss-20b@2"
+        ],
+        "progress": 1.0,
+        "detail": "\"Insert stems into vase\"",
+        "ms": 12157
+      },
+      {
+        "name": "verify",
+        "label": "3D check",
+        "status": "done",
+        "cli": "tt tacit skill verify sk_bbe16840",
+        "models": [
+          "VGGT-1B@0"
+        ],
+        "progress": 1.0,
+        "ms": 4019,
+        "detail": "score 0.90: verified"
+      },
+      {
+        "name": "twin",
+        "label": "3D twin",
+        "status": "done",
+        "cli": null,
+        "detail": "445 frames, 60000 points",
+        "progress": 1.0,
+        "ms": 458
+      },
+      {
+        "name": "narrate",
+        "label": "Narration",
+        "status": "done",
+        "cli": null,
+        "models": [
+          "S2 Pro@1"
+        ],
+        "progress": 1.0,
+        "detail": "2 of 2 lines now, the rest in the background",
+        "ms": 31144
+      },
+      {
+        "name": "ready",
+        "label": "Ready",
+        "status": "done",
+        "cli": null,
+        "progress": 1.0,
+        "ms": 4,
+        "detail": "1 steps, verification verified"
+      }
+    ],
+    "error": null,
+    "result": {
+      "skill_id": "sk_bbe16840",
+      "steps": 1,
+      "verification": "verified"
+    },
+    "cli": "tt tacit skill process sk_bbe16840",
+    "argv": [
+      "tt",
+      "tacit",
+      "skill",
+      "process",
+      "sk_bbe16840"
+    ],
+    "log_tail": [
+      {
+        "n": 1,
+        "t": 1796083192.78,
+        "level": "info",
+        "text": "\u25b8 Decode the video: transcode for the browser, sample at 10 fps"
+      },
+      {
+        "n": 2,
+        "t": 1796083192.955,
+        "level": "info",
+        "text": "\u2713 Decode the video 0.2s: 1280x720, 44.5 s"
+      },
+      {
+        "n": 3,
+        "t": 1796083192.958,
+        "level": "info",
+        "text": "\u25b8 Hands, gaze and parts (MediaPipe@cpu, HaMeR@0, Gaze-LLE@0, RF-DETR@0)"
+      },
+      {
+        "n": 4,
+        "t": 1796083193.762,
+        "level": "info",
+        "text": "  10 / 445 frames"
+      },
+      {
+        "n": 5,
+        "t": 1796083196.009,
+        "level": "info",
+        "text": "  50 / 445 frames"
+      },
+      {
+        "n": 6,
+        "t": 1796083198.605,
+        "level": "info",
+        "text": "  90 / 445 frames"
+      },
+      {
+        "n": 7,
+        "t": 1796083200.921,
+        "level": "info",
+        "text": "  140 / 445 frames"
+      },
+      {
+        "n": 8,
+        "t": 1796083203.411,
+        "level": "info",
+        "text": "  190 / 445 frames"
+      },
+      {
+        "n": 9,
+        "t": 1796083205.698,
+        "level": "info",
+        "text": "  230 / 445 frames"
+      },
+      {
+        "n": 10,
+        "t": 1796083207.82,
+        "level": "info",
+        "text": "  270 / 445 frames"
+      },
+      {
+        "n": 11,
+        "t": 1796083210.256,
+        "level": "info",
+        "text": "  310 / 445 frames"
+      },
+      {
+        "n": 12,
+        "t": 1796083212.344,
+        "level": "info",
+        "text": "  350 / 445 frames"
+      },
+      {
+        "n": 13,
+        "t": 1796083214.525,
+        "level": "info",
+        "text": "  390 / 445 frames"
+      },
+      {
+        "n": 14,
+        "t": 1796083216.762,
+        "level": "info",
+        "text": "  430 / 445 frames"
+      },
+      {
+        "n": 15,
+        "t": 1796083217.68,
+        "level": "info",
+        "text": "\u2713 Hands, gaze and parts 24.7s: 445 frames"
+      },
+      {
+        "n": 16,
+        "t": 1796083217.684,
+        "level": "info",
+        "text": "\u25b8 Find the steps: carried objects, hand activity and gaze"
+      },
+      {
+        "n": 17,
+        "t": 1796083217.757,
+        "level": "info",
+        "text": "\u2713 Find the steps 0.1s: 5 steps; objects: vase"
+      },
+      {
+        "n": 18,
+        "t": 1796083217.767,
+        "level": "info",
+        "text": "\u25b8 Write steps, why and SOP (gpt-oss-20b@2)"
+      },
+      {
+        "n": 19,
+        "t": 1796083223.417,
+        "level": "info",
+        "text": "  steps, why notes and robot program written"
+      },
+      {
+        "n": 20,
+        "t": 1796083229.923,
+        "level": "info",
+        "text": "\u2713 Write steps, why and SOP 12.2s: \"Insert stems into vase\""
+      },
+      {
+        "n": 21,
+        "t": 1796083229.925,
+        "level": "info",
+        "text": "\u25b8 3D check (VGGT-1B@0)"
+      },
+      {
+        "n": 22,
+        "t": 1796083233.944,
+        "level": "info",
+        "text": "\u2713 3D check 4.0s: score 0.90: verified"
+      },
+      {
+        "n": 23,
+        "t": 1796083233.949,
+        "level": "info",
+        "text": "\u25b8 3D twin: body, hands, gaze and parts in the rebuilt scene"
+      },
+      {
+        "n": 24,
+        "t": 1796083234.407,
+        "level": "info",
+        "text": "\u2713 3D twin 0.5s: 445 frames, 60000 points"
+      },
+      {
+        "n": 25,
+        "t": 1796083234.409,
+        "level": "info",
+        "text": "\u25b8 Narration (S2 Pro@1)"
+      },
+      {
+        "n": 26,
+        "t": 1796083249.579,
+        "level": "info",
+        "text": "  1 / 2 lines"
+      },
+      {
+        "n": 27,
+        "t": 1796083265.55,
+        "level": "info",
+        "text": "  2 / 2 lines"
+      },
+      {
+        "n": 28,
+        "t": 1796083265.553,
+        "level": "info",
+        "text": "\u2713 Narration 31.1s: 2 of 2 lines now, the rest in the background"
+      },
+      {
+        "n": 29,
+        "t": 1796083265.555,
+        "level": "info",
+        "text": "\u25b8 Ready"
+      },
+      {
+        "n": 30,
+        "t": 1796083265.559,
+        "level": "info",
+        "text": "\u2713 Ready 0.0s: 1 steps, verification verified"
+      },
+      {
+        "n": 31,
+        "t": 1796083265.575,
+        "level": "info",
+        "text": "Done"
+      }
+    ],
+    "created_at": "2026-11-30T23:59:52Z",
+    "started_at": "2026-11-30T23:59:52Z",
+    "finished_at": "2026-12-01T00:01:05Z"
+  },
+  "skill": {
+    "id": "sk_bbe16840",
+    "title": "Insert stems into vase",
+    "summary": "Arrange dried stems in a vase to create a balanced floral display.",
+    "status": "ready",
+    "created_at": "2026-11-30T23:58:10Z",
+    "test": false,
+    "title_locked": false,
+    "expert": {
+      "id": "u_maria",
+      "name": "Maria Chen",
+      "title": "Senior assembler, 22 years"
+    },
+    "source": {
+      "kind": "sample",
+      "sample_id": "smp_vase",
+      "video": "/media/skills/sk_bbe16840/source.mp4",
+      "fps": 30.0,
+      "duration": 44.5,
+      "width": 1280,
+      "height": 720
+    },
+    "consent": {
+      "motion": true,
+      "gaze": true,
+      "voice_text": true,
+      "raw_video": false,
+      "signed_by": "u_maria",
+      "signed_at": "2026-11-30T23:58:10Z",
+      "motion_data": true,
+      "video": false,
+      "by": "u_maria",
+      "at": "2026-11-30T23:58:10Z"
+    },
+    "steps": [
+      {
+        "id": "st1",
+        "index": 1,
+        "t_start": 6.8,
+        "t_end": 44.4,
+        "title": "Insert stems into vase",
+        "instruction": "Insert each of the five stems into the vase on your right.",
+        "why": "To arrange stems evenly in the vase.",
+        "why_source": "inferred",
+        "keyframe": "/media/skills/sk_bbe16840/kf_01.jpg",
+        "objects": [
+          "vase on your right"
+        ],
+        "hand": "right",
+        "gaze_target": "right hand",
+        "tips": [
+          "Hold each stem upright",
+          "Ensure even spacing"
+        ]
+      }
+    ],
+    "qa": [
+      {
+        "step_index": 1,
+        "step_id": "st1",
+        "t": 44.4,
+        "question": "Why do we need to insert stems evenly?",
+        "answer": null,
+        "pending": true
+      }
+    ],
+    "verification": {
+      "status": "verified",
+      "score": 0.9,
+      "method": "VGGT multi-view consistency",
+      "details": {
+        "views": 4,
+        "reproj_rel": 0.015,
+        "depth_stability": 0.9927,
+        "camera_drift": 0.0009,
+        "static_pixels": 60331,
+        "score": 0.9
+      },
+      "checked_at": "2026-12-01T00:00:33Z",
+      "pointcloud": "/api/skills/sk_bbe16840/pointcloud"
+    },
+    "robot": {
+      "program": [
+        {
+          "op": "pick",
+          "object": "stem"
+        },
+        {
+          "op": "place",
+          "target": "vase"
+        }
+      ]
+    },
+    "updated_at": "2026-12-01T00:01:05Z",
+    "thumb": "/media/skills/sk_bbe16840/thumb.jpg",
+    "object_names": {
+      "vase on your right": "vase"
+    },
+    "checks": [],
+    "written_without": [],
+    "sop_markdown": "# Insert stems into vase\n\nArrange dried stems in a vase to create a balanced floral display.\n\n## Before you start\n- Gather five dried stems.\n- Locate the vase on your right.\n- Ensure the vase is clean and dry.\n\n## 1. **Insert stems into vase**\nInsert each of the five stems into the vase on your right.  \n**Why:** To arrange stems evenly in the vase.\n\n## Check your work\n- Verify that all five stems are inside the vase.  \n- Check that the stems are spaced evenly and upright.",
+    "quiz": [
+      {
+        "q": "Why should you insert each stem into the vase on your right?",
+        "choices": [
+          "To make the stems taller",
+          "To arrange stems evenly in the vase",
+          "To keep the vase clean"
+        ],
+        "answer": 1,
+        "explain": "Even spacing creates a balanced floral display."
+      },
+      {
+        "q": "What is the main purpose of arranging stems evenly?",
+        "choices": [
+          "To make the vase look full",
+          "To create a balanced floral display",
+          "To ensure the stems stay upright"
+        ],
+        "answer": 1,
+        "explain": "Even arrangement gives a balanced, pleasing look."
+      },
+      {
+        "q": "Why is it important to insert stems into the vase?",
+        "choices": [
+          "To keep the stems from drying",
+          "To test the vase's capacity",
+          "To arrange stems evenly in the vase"
+        ],
+        "answer": 2,
+        "explain": "The goal is to arrange stems evenly for a balanced display."
+      }
+    ],
+    "safety": [
+      "Do not overload the vase with too many stems.",
+      "Keep stems upright to avoid breakage.",
+      "Ensure the vase is stable before inserting stems."
+    ],
+    "motion_thumb": "/media/skills/sk_bbe16840/motion.jpg",
+    "narration": {
+      "intro": {
+        "audio": "/media/tts/fc67ad24106a7a4dc830.wav",
+        "duration": 6.48,
+        "text": "Insert stems into vase. Arrange dried stems in a vase to create a balanced floral display."
+      },
+      "st1": {
+        "audio": "/media/tts/9492284243cf8bd6360a.wav",
+        "duration": 6.9,
+        "text": "Step 1. Insert stems into vase. Insert each of the five stems into the vase on your right."
+      }
+    },
+    "models_used": [
+      {
+        "model": "Gaze-LLE",
+        "chip": 0,
+        "backend": "tt",
+        "calls": 445,
+        "p50_ms": 28.6
+      },
+      {
+        "model": "HaMeR",
+        "chip": 0,
+        "backend": "tt",
+        "calls": 639,
+        "p50_ms": 52.4
+      },
+      {
+        "model": "RF-DETR",
+        "chip": 0,
+        "backend": "tt",
+        "calls": 445,
+        "p50_ms": 30.5
+      },
+      {
+        "model": "VGGT-1B",
+        "chip": 0,
+        "backend": "tt",
+        "calls": 1,
+        "p50_ms": 3455.2
+      },
+      {
+        "model": "S2 Pro",
+        "chip": 1,
+        "backend": "tt",
+        "calls": 2,
+        "p50_ms": 15567.5
+      },
+      {
+        "model": "gpt-oss-20b",
+        "chip": 2,
+        "backend": "tt",
+        "calls": 2,
+        "p50_ms": 5660.2
+      },
+      {
+        "model": "MediaPipe",
+        "chip": null,
+        "backend": "cpu",
+        "calls": 445,
+        "p50_ms": 17.7
+      }
+    ],
+    "listing_id": null,
+    "job_id": null
+  }
+}
+
+--- stderr
+▸ Decode the video: transcode for the browser, sample at 10 fps
+✓ Decode the video 0.2s: 1280x720, 44.5 s
+▸ Hands, gaze and parts (MediaPipe@cpu, HaMeR@0, Gaze-LLE@0, RF-DETR@0)
+  10 / 445 frames
+  50 / 445 frames
+  90 / 445 frames
+  140 / 445 frames
+  190 / 445 frames
+  230 / 445 frames
+  270 / 445 frames
+  310 / 445 frames
+  350 / 445 frames
+  390 / 445 frames
+  430 / 445 frames
+✓ Hands, gaze and parts 24.7s: 445 frames
+▸ Find the steps: carried objects, hand activity and gaze
+✓ Find the steps 0.1s: 5 steps; objects: vase
+▸ Write steps, why and SOP (gpt-oss-20b@2)
+  steps, why notes and robot program written
+✓ Write steps, why and SOP 12.2s: "Insert stems into vase"
+▸ 3D check (VGGT-1B@0)
+✓ 3D check 4.0s: score 0.90: verified
+▸ 3D twin: body, hands, gaze and parts in the rebuilt scene
+✓ 3D twin 0.5s: 445 frames, 60000 points
+▸ Narration (S2 Pro@1)
+  1 / 2 lines
+  2 / 2 lines
+✓ Narration 31.1s: 2 of 2 lines now, the rest in the background
+▸ Ready
+✓ Ready 0.0s: 1 steps, verification verified
+Done
+Skill sk_bbe16840 is ready: http://127.0.0.1:18716/skills/sk_bbe16840
+   “Insert stems into vase” · 1 steps · 3D check verified · 0.90
+Next: tt tacit task init sk_bbe16840

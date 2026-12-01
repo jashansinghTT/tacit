@@ -1,0 +1,29 @@
+{
+  "id": "dp_d13e6664",
+  "run_id": "tr_e2b2a544",
+  "skill_id": "sk_cab1bf39",
+  "target": "cpu",
+  "url": "http://127.0.0.1:21031",
+  "port": 21031,
+  "healthy": true,
+  "running": true,
+  "backend": "onnxruntime",
+  "note": null,
+  "parity": {
+    "samples": 8,
+    "max_abs_err": 4.76837158203125e-07,
+    "tolerance": 0.0001,
+    "ok": true,
+    "sha256": "a3b3763920f117c6f5111f6ae45bdc13007dbc2efd4348548009f9b79d2e3edf",
+    "backend": "onnxruntime"
+  },
+  "latency_ms": {
+    "p50": 0.275,
+    "p99": 0.846
+  },
+  "ready_s": 1.23,
+  "started_at": "2026-12-01T00:13:49.684Z",
+  "stopped_at": null,
+  "log": "/home/jashan/.cache/tacit-qa/home-final/data/robot/logs/dp_d13e6664.log",
+  "soak": null
+}

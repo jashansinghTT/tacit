@@ -1,0 +1,41 @@
+{
+  "run_id": "20261130T235808Z-api",
+  "kind": "api-v2",
+  "base": "http://127.0.0.1:18716",
+  "strict": false,
+  "preset": "quick",
+  "started": "2026-11-30T23:58:08+00:00",
+  "finished": "2026-12-01T00:01:07+00:00",
+  "git": "fd089f2",
+  "exit": 0,
+  "tests": [
+    {
+      "test": "test_done3_written_without_llm.py::test_a_skill_written_without_the_llm_says_so_until_step_01_runs_with_it",
+      "done": 3,
+      "outcome": "passed",
+      "seconds": 178.9,
+      "reason": null,
+      "timings": [
+        {
+          "step": "process (llm-refused)",
+          "s": 97.405,
+          "limit_s": 1800,
+          "slow": false
+        },
+        {
+          "step": "process (llm-answering)",
+          "s": 73.451,
+          "limit_s": 1800,
+          "slow": false
+        }
+      ],
+      "notes": [
+        "skill sk_bbe16840 from smp_vase on http://127.0.0.1:18716 (home /home/jashan/.cache/tacit-qa/home-d40-20261130T235808Z)"
+      ],
+      "flags": [],
+      "offline": false,
+      "evidence": "/home/jashan/tacit/.orchestration/v2/evidence/qa/runs/20261130T235808Z-api/test_a_skill_written_without_the_llm_says_so_until_step_01_runs_with_it"
+    }
+  ],
+  "cleanup": []
+}

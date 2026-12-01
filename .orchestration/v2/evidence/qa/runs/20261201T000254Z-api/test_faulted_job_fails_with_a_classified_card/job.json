@@ -1,0 +1,117 @@
+{
+  "id": "job_9690c888",
+  "kind": "process",
+  "skill_id": "sk_38ceacc2",
+  "status": "failed",
+  "progress": 0.0,
+  "stage": "decode",
+  "stages": [
+    {
+      "name": "decode",
+      "label": "Decode the video",
+      "status": "failed",
+      "cli": null,
+      "detail": "transcode for the browser, sample at 10 fps"
+    },
+    {
+      "name": "perceive",
+      "label": "Hands, gaze and parts",
+      "status": "pending",
+      "cli": null
+    },
+    {
+      "name": "steps",
+      "label": "Find the steps",
+      "status": "pending",
+      "cli": null
+    },
+    {
+      "name": "write",
+      "label": "Write steps, why and SOP",
+      "status": "pending",
+      "cli": null
+    },
+    {
+      "name": "verify",
+      "label": "3D check",
+      "status": "pending",
+      "cli": "tt tacit skill verify sk_38ceacc2"
+    },
+    {
+      "name": "twin",
+      "label": "3D twin",
+      "status": "pending",
+      "cli": null
+    },
+    {
+      "name": "narrate",
+      "label": "Narration",
+      "status": "pending",
+      "cli": null
+    },
+    {
+      "name": "ready",
+      "label": "Ready",
+      "status": "pending",
+      "cli": null
+    }
+  ],
+  "error": {
+    "cause": "injected fault (TACIT_FAULT)",
+    "detail": "TACIT_FAULT=process was set when the app started: process jobs fail at their first stage",
+    "evidence": "log line 2: InjectedFault: TACIT_FAULT=process was set when the app started: process jobs fail at their first stage",
+    "consequence": "The job stopped at “Decode the video”; the 7 stages after it did not run.",
+    "actions": [
+      {
+        "label": "Restart the app without TACIT_FAULT",
+        "kind": "command",
+        "command": "unset TACIT_FAULT"
+      },
+      {
+        "label": "Run it again",
+        "kind": "retry",
+        "command": "tt tacit skill process sk_38ceacc2"
+      },
+      {
+        "label": "Read the log",
+        "kind": "log",
+        "command": "tt tacit logs job_9690c888"
+      }
+    ],
+    "log_path": "/home/jashan/.cache/tacit-qa/home-fault-final/data/jobs/job_9690c888.jsonl",
+    "log_line": 2,
+    "traceback_path": "/home/jashan/.cache/tacit-qa/home-fault-final/data/jobs/job_9690c888.traceback.txt"
+  },
+  "result": {},
+  "cli": "tt tacit skill process sk_38ceacc2",
+  "argv": [
+    "tt",
+    "tacit",
+    "skill",
+    "process",
+    "sk_38ceacc2"
+  ],
+  "log_tail": [
+    {
+      "n": 1,
+      "t": 1796083374.522,
+      "level": "info",
+      "text": "▸ Decode the video: transcode for the browser, sample at 10 fps"
+    },
+    {
+      "n": 2,
+      "t": 1796083374.528,
+      "level": "error",
+      "text": "InjectedFault: TACIT_FAULT=process was set when the app started: process jobs fail at their first stage"
+    },
+    {
+      "n": 3,
+      "t": 1796083374.528,
+      "level": "error",
+      "text": "✗ injected fault (TACIT_FAULT)"
+    }
+  ],
+  "created_at": "2026-12-01T00:02:54Z",
+  "started_at": "2026-12-01T00:02:54Z",
+  "finished_at": "2026-12-01T00:02:54Z"
+}

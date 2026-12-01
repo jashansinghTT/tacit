@@ -1,0 +1,116 @@
+[
+  {
+    "id": "job_85397a7d",
+    "kind": "process",
+    "skill_id": "sk_cab1bf39",
+    "status": "done",
+    "progress": 1.0,
+    "stage": "ready",
+    "stages": [
+      {
+        "name": "decode",
+        "label": "Decode the video",
+        "status": "done",
+        "cli": null,
+        "detail": "1280x720, 38.0 s",
+        "progress": 1.0,
+        "ms": 973
+      },
+      {
+        "name": "perceive",
+        "label": "Hands, gaze and parts",
+        "status": "done",
+        "cli": null,
+        "models": [
+          "MediaPipe@cpu",
+          "HaMeR@0",
+          "Gaze-LLE@0",
+          "RF-DETR@0"
+        ],
+        "progress": 1.0,
+        "detail": "380 frames",
+        "ms": 16935
+      },
+      {
+        "name": "steps",
+        "label": "Find the steps",
+        "status": "done",
+        "cli": null,
+        "detail": "6 steps; objects: bottle, cup, potted plant, remote",
+        "progress": 1.0,
+        "ms": 93
+      },
+      {
+        "name": "write",
+        "label": "Write steps, why and SOP",
+        "status": "done",
+        "cli": null,
+        "models": [
+          "gpt-oss-20b@2"
+        ],
+        "progress": 1.0,
+        "detail": "\"Checking candle jars and bottles at a workbench\"",
+        "ms": 25309
+      },
+      {
+        "name": "verify",
+        "label": "3D check",
+        "status": "done",
+        "cli": "tt tacit skill verify sk_cab1bf39",
+        "models": [
+          "VGGT-1B@0"
+        ],
+        "progress": 1.0,
+        "ms": 3436,
+        "detail": "score 0.95: verified"
+      },
+      {
+        "name": "twin",
+        "label": "3D twin",
+        "status": "done",
+        "cli": null,
+        "detail": "380 frames, 60000 points",
+        "progress": 1.0,
+        "ms": 244
+      },
+      {
+        "name": "narrate",
+        "label": "Narration",
+        "status": "done",
+        "cli": null,
+        "models": [
+          "S2 Pro@1"
+        ],
+        "progress": 1.0,
+        "detail": "3 of 7 lines now, the rest in the background",
+        "ms": 43792
+      },
+      {
+        "name": "ready",
+        "label": "Ready",
+        "status": "done",
+        "cli": null,
+        "progress": 1.0,
+        "ms": 4,
+        "detail": "6 steps, verification verified"
+      }
+    ],
+    "error": null,
+    "result": {
+      "skill_id": "sk_cab1bf39",
+      "steps": 6,
+      "verification": "verified"
+    },
+    "cli": "tt tacit skill process sk_cab1bf39",
+    "argv": [
+      "tt",
+      "tacit",
+      "skill",
+      "process",
+      "sk_cab1bf39"
+    ],
+    "created_at": "2026-11-30T23:56:04Z",
+    "started_at": "2026-11-30T23:56:04Z",
+    "finished_at": "2026-11-30T23:57:35Z"
+  }
+]

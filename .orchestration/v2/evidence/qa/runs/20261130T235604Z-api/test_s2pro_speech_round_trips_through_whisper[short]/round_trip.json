@@ -1,0 +1,25 @@
+{
+  "text": "Pick up the bracket with your left hand.",
+  "rows": [
+    {
+      "attempt": 0,
+      "text": "Pick up the bracket with your left hand.",
+      "seconds": 2.14,
+      "words_per_s": 3.74,
+      "rms_dbfs": -11.7,
+      "tts_s": 4.63,
+      "whisper": "Pick up the bracket with your left hand.",
+      "similarity": 1.0
+    },
+    {
+      "attempt": 1,
+      "text": "Pick up the bracket with your left hand, step 82.",
+      "seconds": 3.34,
+      "words_per_s": 2.99,
+      "rms_dbfs": -9.7,
+      "tts_s": 8.34,
+      "whisper": "Pick up the bracket with your left hand, step 82.",
+      "similarity": 1.0
+    }
+  ]
+}

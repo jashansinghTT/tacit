@@ -1,0 +1,25 @@
+{
+  "text": "Place the finished part in the blue tray so the next station can find it without looking.",
+  "rows": [
+    {
+      "attempt": 0,
+      "text": "Place the finished part in the blue tray so the next station can find it without looking.",
+      "seconds": 5.29,
+      "words_per_s": 3.21,
+      "rms_dbfs": -22.9,
+      "tts_s": 13.79,
+      "whisper": "Place the finished pot in the blue tray so the next station can find it without looking.",
+      "similarity": 0.98
+    },
+    {
+      "attempt": 1,
+      "text": "Place the finished part in the blue tray so the next station can find it without looking, step 56.",
+      "seconds": 6.78,
+      "words_per_s": 2.8,
+      "rms_dbfs": -19.8,
+      "tts_s": 26.76,
+      "whisper": "Place the finished part in the blue tray so the next station can find it without looking. Step 56.",
+      "similarity": 1.0
+    }
+  ]
+}

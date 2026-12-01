@@ -1,0 +1,161 @@
+[
+  {
+    "key": "skill",
+    "title": "Turn the video into a skill",
+    "description": "Hands, gaze and parts on chip 0, the steps and the why on chip 2, narration on chip 1.",
+    "command": "tt tacit skill process sk_cab1bf39",
+    "argv": [
+      "tt",
+      "tacit",
+      "skill",
+      "process",
+      "sk_cab1bf39"
+    ],
+    "runs_on": "chips:0-2",
+    "status": "done",
+    "job_id": "job_85397a7d",
+    "summary": "6 steps · 3D check verified",
+    "run": {
+      "method": "POST",
+      "path": "/api/skills/sk_cab1bf39/process",
+      "params": {}
+    },
+    "logs_command": "tt tacit logs job_85397a7d --follow",
+    "cancel_command": "tt tacit cancel job_85397a7d",
+    "run_all": {
+      "command": "tt tacit run sk_cab1bf39 --preset realistic --from task",
+      "argv": [
+        "tt",
+        "tacit",
+        "run",
+        "sk_cab1bf39",
+        "--preset",
+        "realistic",
+        "--from",
+        "task"
+      ],
+      "run": {
+        "method": "POST",
+        "path": "/api/skills/sk_cab1bf39/run",
+        "params": {
+          "preset": "realistic",
+          "from": "task"
+        }
+      }
+    }
+  },
+  {
+    "key": "task",
+    "title": "Check the task",
+    "description": "Turn the skill's robot program into a simulated task and check that the scripted expert can do it.",
+    "command": "tt tacit task check sk_cab1bf39",
+    "argv": [
+      "tt",
+      "tacit",
+      "task",
+      "check",
+      "sk_cab1bf39"
+    ],
+    "runs_on": "cpu",
+    "status": "idle",
+    "job_id": null,
+    "summary": "",
+    "run": {
+      "method": "POST",
+      "path": "/api/v2/robot/sk_cab1bf39/task/check",
+      "params": {
+        "episodes": 20
+      }
+    },
+    "logs_command": null,
+    "cancel_command": null
+  },
+  {
+    "key": "dataset",
+    "title": "Build a dataset",
+    "description": "Generate demonstrations in simulation (MuJoCo, on the CPU) and write them as a LeRobot dataset.",
+    "command": "tt tacit dataset build sk_cab1bf39 --preset realistic",
+    "argv": [
+      "tt",
+      "tacit",
+      "dataset",
+      "build",
+      "sk_cab1bf39",
+      "--preset",
+      "realistic"
+    ],
+    "runs_on": "cpu",
+    "status": "idle",
+    "job_id": null,
+    "summary": "",
+    "run": {
+      "method": "POST",
+      "path": "/api/v2/robot/sk_cab1bf39/datasets",
+      "params": {
+        "preset": "realistic",
+        "episodes": 1000,
+        "source": "scripted",
+        "workers": 6,
+        "seed": 0
+      }
+    },
+    "logs_command": null,
+    "cancel_command": null
+  },
+  {
+    "key": "train",
+    "title": "Train a policy",
+    "description": "Train a policy on the dataset on the CPU, several seeds, validated on held-out episodes.",
+    "command": null,
+    "argv": null,
+    "runs_on": "cpu",
+    "status": "idle",
+    "job_id": null,
+    "summary": "Build a dataset first",
+    "run": null,
+    "logs_command": null,
+    "cancel_command": null
+  },
+  {
+    "key": "eval",
+    "title": "Evaluate",
+    "description": "Run the policy on test episodes, in distribution and held out, with 95% intervals.",
+    "command": null,
+    "argv": null,
+    "runs_on": "cpu",
+    "status": "idle",
+    "job_id": null,
+    "summary": "Train a policy first",
+    "run": null,
+    "logs_command": null,
+    "cancel_command": null
+  },
+  {
+    "key": "export",
+    "title": "Export",
+    "description": "Write the dataset or the policy for other tools: LeRobot, ROS 2 MCAP or ONNX.",
+    "command": null,
+    "argv": null,
+    "runs_on": "cpu",
+    "status": "idle",
+    "job_id": null,
+    "summary": "Build a dataset first",
+    "run": null,
+    "logs_command": null,
+    "cancel_command": null
+  },
+  {
+    "key": "deploy",
+    "title": "Deploy",
+    "description": "Serve the policy, check it answers like it did in training, and soak it.",
+    "command": null,
+    "argv": null,
+    "runs_on": "cpu",
+    "status": "idle",
+    "job_id": null,
+    "summary": "Train a policy first",
+    "run": null,
+    "logs_command": null,
+    "cancel_command": null
+  }
+]

@@ -1,0 +1,56 @@
+{
+  "skill": {
+    "id": "sk_bbe16840",
+    "status": "ready",
+    "title": "Insert stems into vase",
+    "written_without": []
+  },
+  "steps": [
+    "Insert stems into vase"
+  ],
+  "step": {
+    "key": "skill",
+    "title": "Turn the video into a skill",
+    "description": "Hands, gaze and parts on chip 0, the steps and the why on chip 2, narration on chip 1.",
+    "command": "tt tacit skill process sk_bbe16840",
+    "argv": [
+      "tt",
+      "tacit",
+      "skill",
+      "process",
+      "sk_bbe16840"
+    ],
+    "runs_on": "chips:0-2",
+    "status": "done",
+    "job_id": "job_b3b427e8",
+    "summary": "1 steps · 3D check verified",
+    "run": {
+      "method": "POST",
+      "path": "/api/skills/sk_bbe16840/process",
+      "params": {}
+    },
+    "logs_command": "tt tacit logs job_b3b427e8 --follow",
+    "cancel_command": "tt tacit cancel job_b3b427e8",
+    "run_all": {
+      "command": "tt tacit run sk_bbe16840 --preset realistic --from task",
+      "argv": [
+        "tt",
+        "tacit",
+        "run",
+        "sk_bbe16840",
+        "--preset",
+        "realistic",
+        "--from",
+        "task"
+      ],
+      "run": {
+        "method": "POST",
+        "path": "/api/skills/sk_bbe16840/run",
+        "params": {
+          "preset": "realistic",
+          "from": "task"
+        }
+      }
+    }
+  }
+}

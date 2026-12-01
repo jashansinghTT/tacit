@@ -1,0 +1,122 @@
+{
+  "id": "job_3cbba328",
+  "kind": "task_check",
+  "skill_id": "sk_cab1bf39",
+  "status": "done",
+  "progress": 1.0,
+  "stage": "check",
+  "stages": [
+    {
+      "name": "check",
+      "label": "Scripted expert per split",
+      "status": "done",
+      "cli": null,
+      "models": [
+        "MuJoCo@cpu"
+      ],
+      "detail": "train 20/20, val 20/20, test_id 20/20, test_ood 20/20",
+      "progress": 1.0,
+      "ms": 7565
+    }
+  ],
+  "error": null,
+  "result": {
+    "task_hash": "f5a9be3ddaec",
+    "splits": {
+      "train": {
+        "k": 20,
+        "n": 20,
+        "rate": 1.0,
+        "ci": [
+          0.838875,
+          1.0
+        ]
+      },
+      "val": {
+        "k": 20,
+        "n": 20,
+        "rate": 1.0,
+        "ci": [
+          0.838875,
+          1.0
+        ]
+      },
+      "test_id": {
+        "k": 20,
+        "n": 20,
+        "rate": 1.0,
+        "ci": [
+          0.838875,
+          1.0
+        ]
+      },
+      "test_ood": {
+        "k": 20,
+        "n": 20,
+        "rate": 1.0,
+        "ci": [
+          0.838875,
+          1.0
+        ]
+      }
+    },
+    "ok": true,
+    "reason": null,
+    "seconds": 7.56
+  },
+  "cli": "tt tacit task check sk_cab1bf39",
+  "argv": [
+    "tt",
+    "tacit",
+    "task",
+    "check",
+    "sk_cab1bf39"
+  ],
+  "log_tail": [
+    {
+      "n": 1,
+      "t": 1796083207.972,
+      "level": "info",
+      "text": "▸ Scripted expert per split (MuJoCo@cpu): scripted expert, 20 episodes per split"
+    },
+    {
+      "n": 2,
+      "t": 1796083209.281,
+      "level": "info",
+      "text": "  1/80 episodes"
+    },
+    {
+      "n": 3,
+      "t": 1796083211.367,
+      "level": "info",
+      "text": "  33/80 episodes"
+    },
+    {
+      "n": 4,
+      "t": 1796083213.369,
+      "level": "info",
+      "text": "  64/80 episodes"
+    },
+    {
+      "n": 5,
+      "t": 1796083214.531,
+      "level": "info",
+      "text": "  80/80 episodes"
+    },
+    {
+      "n": 6,
+      "t": 1796083215.537,
+      "level": "info",
+      "text": "✓ Scripted expert per split 7.6s: train 20/20, val 20/20, test_id 20/20, test_ood 20/20"
+    },
+    {
+      "n": 7,
+      "t": 1796083215.54,
+      "level": "info",
+      "text": "Done"
+    }
+  ],
+  "created_at": "2026-12-01T00:00:07Z",
+  "started_at": "2026-12-01T00:00:07Z",
+  "finished_at": "2026-12-01T00:00:15Z"
+}

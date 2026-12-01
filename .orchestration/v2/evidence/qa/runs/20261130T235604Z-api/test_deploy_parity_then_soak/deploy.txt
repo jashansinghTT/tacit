@@ -1,0 +1,42 @@
+$ /home/jashan/.local/share/tacit-v2/bin/tt tacit deploy tr_e2b2a544 --json
+exit 0
+--- stdout
+{
+  "id": "dp_d13e6664",
+  "run_id": "tr_e2b2a544",
+  "skill_id": "sk_cab1bf39",
+  "target": "cpu",
+  "url": "http://127.0.0.1:21031",
+  "port": 21031,
+  "healthy": true,
+  "running": true,
+  "backend": "onnxruntime",
+  "note": null,
+  "parity": {
+    "samples": 8,
+    "max_abs_err": 4.76837158203125e-07,
+    "tolerance": 0.0001,
+    "ok": true,
+    "sha256": "a3b3763920f117c6f5111f6ae45bdc13007dbc2efd4348548009f9b79d2e3edf",
+    "backend": "onnxruntime"
+  },
+  "latency_ms": {
+    "p50": 0.275,
+    "p99": 0.846
+  },
+  "ready_s": 1.23,
+  "started_at": "2026-12-01T00:13:49.684Z",
+  "stopped_at": null,
+  "log": "/home/jashan/.cache/tacit-qa/home-final/data/robot/logs/dp_d13e6664.log",
+  "soak": null
+}
+
+--- stderr
+▸ Start the policy server and check it (ONNX Runtime@cpu): tr_e2b2a544 on port 21031
+Started the policy server (pid 1085636) on http://127.0.0.1:21031; exporting ONNX and loading
+Ready in 1.23 s; checking parity
+Parity: max error 4.8e-07 over 8 observations (tolerance 1e-04) on onnxruntime
+Latency over 96 queries: p50 0.28 ms, p99 0.85 ms
+✓ Start the policy server and check it 1.4s: parity 4.8e-07, p50 0.28 ms
+Done
+

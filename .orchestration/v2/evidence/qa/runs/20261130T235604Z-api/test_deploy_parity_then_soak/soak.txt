@@ -1,0 +1,219 @@
+$ /home/jashan/.local/share/tacit-v2/bin/tt tacit deploy tr_e2b2a544 --soak 5m --json
+exit 0
+--- stdout
+{
+  "id": "dp_fc2c844a",
+  "run_id": "tr_e2b2a544",
+  "skill_id": "sk_cab1bf39",
+  "target": "cpu",
+  "url": "http://127.0.0.1:21031",
+  "port": 21031,
+  "healthy": true,
+  "running": true,
+  "backend": "onnxruntime",
+  "note": null,
+  "parity": {
+    "samples": 8,
+    "max_abs_err": 4.76837158203125e-07,
+    "tolerance": 0.0001,
+    "ok": true,
+    "sha256": "a3b3763920f117c6f5111f6ae45bdc13007dbc2efd4348548009f9b79d2e3edf",
+    "backend": "onnxruntime"
+  },
+  "latency_ms": {
+    "p50": 0.306,
+    "p99": 0.7
+  },
+  "ready_s": 0.61,
+  "started_at": "2026-12-01T00:13:51.498Z",
+  "stopped_at": null,
+  "log": "/home/jashan/.cache/tacit-qa/home-final/data/robot/logs/dp_fc2c844a.log",
+  "soak": {
+    "url": "http://127.0.0.1:21031",
+    "seconds": 300.1,
+    "episodes": 619,
+    "success": {
+      "k": 613,
+      "n": 619,
+      "rate": 0.990307,
+      "ci": [
+        0.979016,
+        0.99555
+      ]
+    },
+    "parity": {
+      "samples": 8,
+      "max_abs_err": 4.76837158203125e-07,
+      "tolerance": 0.0001,
+      "ok": true,
+      "sha256": "a3b3763920f117c6f5111f6ae45bdc13007dbc2efd4348548009f9b79d2e3edf",
+      "backend": "onnxruntime"
+    },
+    "queries": 335752,
+    "timeouts": 0,
+    "errors": 0,
+    "late": 1,
+    "latency_ms": {
+      "p50": 0.353,
+      "p99": 0.57,
+      "max": 570.386
+    },
+    "fallbacks": 0,
+    "holds": 0,
+    "lost": 0,
+    "failed_seeds": [
+      3000062,
+      3000062,
+      3000062,
+      3000062,
+      3000062,
+      3000062
+    ]
+  }
+}
+
+--- stderr
+▸ Start the policy server and check it (ONNX Runtime@cpu): tr_e2b2a544 on port 21031
+Started the policy server (pid 1085737) on http://127.0.0.1:21031; exporting ONNX and loading
+Ready in 0.61 s; checking parity
+Parity: max error 4.8e-07 over 8 observations (tolerance 1e-04) on onnxruntime
+Latency over 96 queries: p50 0.31 ms, p99 0.70 ms
+✓ Start the policy server and check it 0.8s: parity 4.8e-07, p50 0.31 ms
+Done
+▸ Closed-loop soak against the server (MuJoCo@cpu, ONNX Runtime@cpu): 5 min against http://127.0.0.1:21031
+  1 episodes, 0 errors, 0 timeouts, p99 0.6 ms
+  6 episodes, 0 errors, 0 timeouts, p99 0.6 ms
+  10 episodes, 0 errors, 0 timeouts, p99 0.6 ms
+  15 episodes, 0 errors, 0 timeouts, p99 0.6 ms
+  20 episodes, 0 errors, 0 timeouts, p99 0.6 ms
+  25 episodes, 0 errors, 0 timeouts, p99 0.6 ms
+  30 episodes, 0 errors, 0 timeouts, p99 0.6 ms
+  35 episodes, 0 errors, 0 timeouts, p99 0.6 ms
+  40 episodes, 0 errors, 0 timeouts, p99 0.6 ms
+  45 episodes, 0 errors, 0 timeouts, p99 0.6 ms
+  49 episodes, 0 errors, 0 timeouts, p99 0.6 ms
+  54 episodes, 0 errors, 0 timeouts, p99 0.6 ms
+  59 episodes, 0 errors, 0 timeouts, p99 0.6 ms
+  63 episodes, 0 errors, 0 timeouts, p99 0.6 ms
+  68 episodes, 0 errors, 0 timeouts, p99 0.6 ms
+  73 episodes, 0 errors, 0 timeouts, p99 0.6 ms
+  78 episodes, 0 errors, 0 timeouts, p99 0.6 ms
+  83 episodes, 0 errors, 0 timeouts, p99 0.6 ms
+  88 episodes, 0 errors, 0 timeouts, p99 0.6 ms
+  93 episodes, 0 errors, 0 timeouts, p99 0.6 ms
+  98 episodes, 0 errors, 0 timeouts, p99 0.6 ms
+  103 episodes, 0 errors, 0 timeouts, p99 0.6 ms
+  108 episodes, 0 errors, 0 timeouts, p99 0.6 ms
+  113 episodes, 0 errors, 0 timeouts, p99 0.6 ms
+  118 episodes, 0 errors, 0 timeouts, p99 0.6 ms
+  123 episodes, 0 errors, 0 timeouts, p99 0.6 ms
+  128 episodes, 0 errors, 0 timeouts, p99 0.6 ms
+  133 episodes, 0 errors, 0 timeouts, p99 0.6 ms
+  138 episodes, 0 errors, 0 timeouts, p99 0.6 ms
+  143 episodes, 0 errors, 0 timeouts, p99 0.6 ms
+  147 episodes, 0 errors, 0 timeouts, p99 0.6 ms
+  151 episodes, 0 errors, 0 timeouts, p99 0.6 ms
+  156 episodes, 0 errors, 0 timeouts, p99 0.6 ms
+  160 episodes, 0 errors, 0 timeouts, p99 0.6 ms
+  164 episodes, 0 errors, 0 timeouts, p99 0.6 ms
+  169 episodes, 0 errors, 0 timeouts, p99 0.6 ms
+  174 episodes, 0 errors, 0 timeouts, p99 0.6 ms
+  179 episodes, 0 errors, 0 timeouts, p99 0.6 ms
+  184 episodes, 0 errors, 0 timeouts, p99 0.6 ms
+  189 episodes, 0 errors, 0 timeouts, p99 0.6 ms
+  194 episodes, 0 errors, 0 timeouts, p99 0.6 ms
+  199 episodes, 0 errors, 0 timeouts, p99 0.6 ms
+  204 episodes, 0 errors, 0 timeouts, p99 0.6 ms
+  209 episodes, 0 errors, 0 timeouts, p99 0.6 ms
+  214 episodes, 0 errors, 0 timeouts, p99 0.6 ms
+  218 episodes, 0 errors, 0 timeouts, p99 0.6 ms
+  223 episodes, 0 errors, 0 timeouts, p99 0.6 ms
+  228 episodes, 0 errors, 0 timeouts, p99 0.6 ms
+  233 episodes, 0 errors, 0 timeouts, p99 0.6 ms
+  238 episodes, 0 errors, 0 timeouts, p99 0.6 ms
+  242 episodes, 0 errors, 0 timeouts, p99 0.6 ms
+  246 episodes, 0 errors, 0 timeouts, p99 0.6 ms
+  250 episodes, 0 errors, 0 timeouts, p99 0.6 ms
+  255 episodes, 0 errors, 0 timeouts, p99 0.6 ms
+  260 episodes, 0 errors, 0 timeouts, p99 0.6 ms
+  264 episodes, 0 errors, 0 timeouts, p99 0.6 ms
+  269 episodes, 0 errors, 0 timeouts, p99 0.6 ms
+  274 episodes, 0 errors, 0 timeouts, p99 0.6 ms
+  279 episodes, 0 errors, 0 timeouts, p99 0.6 ms
+  284 episodes, 0 errors, 0 timeouts, p99 0.6 ms
+  289 episodes, 0 errors, 0 timeouts, p99 0.6 ms
+  294 episodes, 0 errors, 0 timeouts, p99 0.6 ms
+  299 episodes, 0 errors, 0 timeouts, p99 0.6 ms
+  304 episodes, 0 errors, 0 timeouts, p99 0.6 ms
+  309 episodes, 0 errors, 0 timeouts, p99 0.6 ms
+  314 episodes, 0 errors, 0 timeouts, p99 0.6 ms
+  318 episodes, 0 errors, 0 timeouts, p99 0.6 ms
+  323 episodes, 0 errors, 0 timeouts, p99 0.6 ms
+  328 episodes, 0 errors, 0 timeouts, p99 0.6 ms
+  333 episodes, 0 errors, 0 timeouts, p99 0.6 ms
+  338 episodes, 0 errors, 0 timeouts, p99 0.6 ms
+  341 episodes, 0 errors, 0 timeouts, p99 0.6 ms
+  346 episodes, 0 errors, 0 timeouts, p99 0.6 ms
+  350 episodes, 0 errors, 0 timeouts, p99 0.6 ms
+  355 episodes, 0 errors, 0 timeouts, p99 0.6 ms
+  359 episodes, 0 errors, 0 timeouts, p99 0.6 ms
+  363 episodes, 0 errors, 0 timeouts, p99 0.6 ms
+  368 episodes, 0 errors, 0 timeouts, p99 0.6 ms
+  373 episodes, 0 errors, 0 timeouts, p99 0.6 ms
+  378 episodes, 0 errors, 0 timeouts, p99 0.6 ms
+  383 episodes, 0 errors, 0 timeouts, p99 0.6 ms
+  387 episodes, 0 errors, 0 timeouts, p99 0.6 ms
+  392 episodes, 0 errors, 0 timeouts, p99 0.6 ms
+  396 episodes, 0 errors, 0 timeouts, p99 0.6 ms
+  400 episodes, 0 errors, 0 timeouts, p99 0.6 ms
+  405 episodes, 0 errors, 0 timeouts, p99 0.6 ms
+  409 episodes, 0 errors, 0 timeouts, p99 0.6 ms
+  413 episodes, 0 errors, 0 timeouts, p99 0.6 ms
+  418 episodes, 0 errors, 0 timeouts, p99 0.6 ms
+  423 episodes, 0 errors, 0 timeouts, p99 0.6 ms
+  428 episodes, 0 errors, 0 timeouts, p99 0.6 ms
+  433 episodes, 0 errors, 0 timeouts, p99 0.6 ms
+  438 episodes, 0 errors, 0 timeouts, p99 0.6 ms
+  442 episodes, 0 errors, 0 timeouts, p99 0.6 ms
+  447 episodes, 0 errors, 0 timeouts, p99 0.6 ms
+  451 episodes, 0 errors, 0 timeouts, p99 0.6 ms
+  456 episodes, 0 errors, 0 timeouts, p99 0.6 ms
+  461 episodes, 0 errors, 0 timeouts, p99 0.6 ms
+  465 episodes, 0 errors, 0 timeouts, p99 0.6 ms
+  470 episodes, 0 errors, 0 timeouts, p99 0.6 ms
+  475 episodes, 0 errors, 0 timeouts, p99 0.6 ms
+  480 episodes, 0 errors, 0 timeouts, p99 0.6 ms
+  485 episodes, 0 errors, 0 timeouts, p99 0.6 ms
+  489 episodes, 0 errors, 0 timeouts, p99 0.6 ms
+  493 episodes, 0 errors, 0 timeouts, p99 0.6 ms
+  497 episodes, 0 errors, 0 timeouts, p99 0.6 ms
+  501 episodes, 0 errors, 0 timeouts, p99 0.6 ms
+  505 episodes, 0 errors, 0 timeouts, p99 0.6 ms
+  509 episodes, 0 errors, 0 timeouts, p99 0.6 ms
+  514 episodes, 0 errors, 0 timeouts, p99 0.6 ms
+  518 episodes, 0 errors, 0 timeouts, p99 0.6 ms
+  523 episodes, 0 errors, 0 timeouts, p99 0.6 ms
+  528 episodes, 0 errors, 0 timeouts, p99 0.6 ms
+  533 episodes, 0 errors, 0 timeouts, p99 0.6 ms
+  538 episodes, 0 errors, 0 timeouts, p99 0.6 ms
+  542 episodes, 0 errors, 0 timeouts, p99 0.6 ms
+  547 episodes, 0 errors, 0 timeouts, p99 0.6 ms
+  551 episodes, 0 errors, 0 timeouts, p99 0.6 ms
+  555 episodes, 0 errors, 0 timeouts, p99 0.6 ms
+  559 episodes, 0 errors, 0 timeouts, p99 0.6 ms
+  563 episodes, 0 errors, 0 timeouts, p99 0.6 ms
+  568 episodes, 0 errors, 0 timeouts, p99 0.6 ms
+  573 episodes, 0 errors, 0 timeouts, p99 0.6 ms
+  578 episodes, 0 errors, 0 timeouts, p99 0.6 ms
+  583 episodes, 0 errors, 0 timeouts, p99 0.6 ms
+  587 episodes, 0 errors, 0 timeouts, p99 0.6 ms
+  592 episodes, 0 errors, 0 timeouts, p99 0.6 ms
+  597 episodes, 0 errors, 0 timeouts, p99 0.6 ms
+  601 episodes, 0 errors, 0 timeouts, p99 0.6 ms
+  606 episodes, 0 errors, 0 timeouts, p99 0.6 ms
+  610 episodes, 0 errors, 0 timeouts, p99 0.6 ms
+  615 episodes, 0 errors, 0 timeouts, p99 0.6 ms
+  619 episodes, 0 errors, 0 timeouts, p99 0.6 ms
+✓ Closed-loop soak against the server 300.1s: 619 episodes, 0 errors, 0 timeouts
+Done
+

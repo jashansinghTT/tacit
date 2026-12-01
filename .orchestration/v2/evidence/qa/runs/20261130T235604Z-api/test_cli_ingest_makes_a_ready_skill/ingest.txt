@@ -1,0 +1,662 @@
+$ /home/jashan/.local/share/tacit-v2/bin/tt tacit skill ingest /tmp/tacit-qa-smp_jars.mp4 --title 'Checking candle jars and bottles at a workbench' --expert 'Dana Ruiz' --consent --json
+exit 0
+--- stdout
+{
+  "ok": true,
+  "skill_id": "sk_cab1bf39",
+  "job_id": "job_85397a7d",
+  "command": "tt tacit skill process sk_cab1bf39",
+  "skill": {
+    "id": "sk_cab1bf39",
+    "title": "Checking candle jars and bottles at a workbench",
+    "summary": "Verify proper placement of candle jars and bottles on the workbench to ensure safe and organized storage.",
+    "status": "ready",
+    "created_at": "2026-11-30T23:56:04Z",
+    "title_locked": true,
+    "test": false,
+    "expert": {
+      "id": "x_danaruiz",
+      "name": "Dana Ruiz",
+      "title": ""
+    },
+    "source": {
+      "kind": "upload",
+      "video": "/media/skills/sk_cab1bf39/source.mp4",
+      "fps": 30.0,
+      "duration": 38.0,
+      "width": 1280,
+      "height": 720
+    },
+    "steps": [
+      {
+        "id": "st1",
+        "index": 1,
+        "t_start": 2.9,
+        "t_end": 5.4,
+        "title": "Insert Item into Jar",
+        "instruction": "Insert the item held in the right hand into the candle jar in front of you.",
+        "why": "Place the item inside the jar to secure it.",
+        "why_source": "inferred",
+        "keyframe": "/media/skills/sk_cab1bf39/kf_01.jpg",
+        "objects": [
+          "cup in front of you",
+          "bottle in front of you"
+        ],
+        "hand": "right",
+        "gaze_target": "right hand",
+        "tips": [
+          "Ensure the item is fully inside before moving."
+        ]
+      },
+      {
+        "id": "st2",
+        "index": 2,
+        "t_start": 5.8,
+        "t_end": 11.2,
+        "title": "Pick Up Jar",
+        "instruction": "Pick up the candle jar in front of you with the right hand and hold it up.",
+        "why": "Lift the jar to reposition it safely.",
+        "why_source": "inferred",
+        "keyframe": "/media/skills/sk_cab1bf39/kf_02.jpg",
+        "objects": [
+          "cup in front of you",
+          "bottle in front of you"
+        ],
+        "hand": "right",
+        "gaze_target": "right hand",
+        "tips": [
+          "Grip the jar firmly to avoid dropping."
+        ]
+      },
+      {
+        "id": "st3",
+        "index": 3,
+        "t_start": 11.3,
+        "t_end": 13.9,
+        "title": "Place Jar on Bottle",
+        "instruction": "Place the candle jar down beside the bottle in front of you and straighten it.",
+        "why": "Align the jar next to the bottle for organized storage.",
+        "why_source": "inferred",
+        "keyframe": "/media/skills/sk_cab1bf39/kf_03.jpg",
+        "objects": [
+          "cup in front of you",
+          "bottle in front of you",
+          "cup on your right"
+        ],
+        "hand": "right",
+        "gaze_target": "bottle",
+        "tips": [
+          "Check the jar is level before setting down."
+        ]
+      },
+      {
+        "id": "st4",
+        "index": 4,
+        "t_start": 17.7,
+        "t_end": 24.0,
+        "title": "Pick Up Jar with Both Hands",
+        "instruction": "Pick up the candle jar in front of you with both hands and hold it up.",
+        "why": "Secure the jar for stable handling.",
+        "why_source": "inferred",
+        "keyframe": "/media/skills/sk_cab1bf39/kf_04.jpg",
+        "objects": [
+          "cup in front of you"
+        ],
+        "hand": "both",
+        "gaze_target": "cup",
+        "tips": [
+          "Use both hands to balance the jar."
+        ]
+      },
+      {
+        "id": "st5",
+        "index": 5,
+        "t_start": 24.1,
+        "t_end": 28.8,
+        "title": "Place Jar on Jar",
+        "instruction": "Set the candle jar down beside the other candle jar and straighten it.",
+        "why": "Stack the jars for efficient use of space.",
+        "why_source": "inferred",
+        "keyframe": "/media/skills/sk_cab1bf39/kf_05.jpg",
+        "objects": [
+          "cup in front of you",
+          "bottle on your left"
+        ],
+        "hand": "right",
+        "gaze_target": "cup",
+        "tips": [
+          "Ensure the jars are aligned before placing."
+        ]
+      },
+      {
+        "id": "st6",
+        "index": 6,
+        "t_start": 31.5,
+        "t_end": 36.4,
+        "title": "Handle Left Jar",
+        "instruction": "Handle the candle jar on your left with the left hand.",
+        "why": "Inspect or adjust the jar as needed.",
+        "why_source": "inferred",
+        "keyframe": "/media/skills/sk_cab1bf39/kf_06.jpg",
+        "objects": [
+          "cup on your left",
+          "cup in front of you"
+        ],
+        "hand": "left",
+        "gaze_target": "cup",
+        "tips": [
+          "Hold the jar gently to avoid damage."
+        ]
+      }
+    ],
+    "qa": [
+      {
+        "step_index": 6,
+        "step_id": "st6",
+        "t": 36.4,
+        "question": "Why handle the left jar with the left hand?",
+        "answer": null,
+        "pending": true
+      }
+    ],
+    "verification": {
+      "status": "verified",
+      "score": 0.949,
+      "method": "VGGT multi-view consistency",
+      "details": {
+        "views": 4,
+        "reproj_rel": 0.0053,
+        "depth_stability": 0.9926,
+        "camera_drift": 0.0007,
+        "static_pixels": 47073,
+        "score": 0.949
+      },
+      "checked_at": "2026-11-30T23:56:51Z",
+      "pointcloud": "/api/skills/sk_cab1bf39/pointcloud"
+    },
+    "robot": {
+      "program": [
+        {
+          "op": "pick",
+          "object": "candle jar"
+        },
+        {
+          "op": "place",
+          "target": "bottle"
+        },
+        {
+          "op": "pick",
+          "object": "candle jar"
+        },
+        {
+          "op": "place",
+          "target": "candle jar"
+        }
+      ]
+    },
+    "consent": {
+      "motion_data": true,
+      "video": false,
+      "by": "Dana Ruiz",
+      "at": "2026-11-30T23:56:04Z",
+      "motion": true,
+      "raw_video": false,
+      "signed_by": "Dana Ruiz",
+      "signed_at": "2026-11-30T23:56:04Z",
+      "gaze": true,
+      "voice_text": true
+    },
+    "updated_at": "2026-11-30T23:57:35Z",
+    "thumb": "/media/skills/sk_cab1bf39/thumb.jpg",
+    "object_names": {
+      "cup in front of you": "candle jar",
+      "bottle in front of you": "bottle",
+      "cup on your left": "candle jar"
+    },
+    "checks": [
+      "Check each candle jar for visible cracks or chips; a clean jar passes.",
+      "Check the jar lid is secure and not loose; a tight lid passes.",
+      "Check the bottle label is legible and correctly positioned; a clear label passes.",
+      "Check the jar is properly aligned when placed on the bottle; straight alignment passes.",
+      "Check the jar is stable when placed on another jar; no wobble passes.",
+      "Check the left jar is handled gently to avoid damage; smooth handling passes."
+    ],
+    "written_without": [],
+    "sop_markdown": "# Checking Candle Jars and Bottles\n\nVerify proper placement of candle jars and bottles on the workbench to ensure safe and organized storage.\n\n## Before you start\n- Gather all candle jars and bottles to be inspected.\n- Ensure the workbench is clean and free of debris.\n- Have a light source handy for close inspection.\n\n## 1. **Insert Item into Jar**  \nInsert the item held in the right hand into the candle jar in front of you.  \n**Why:** Place the item inside the jar to secure it.  \n\n## 2. **Pick Up Jar**  \nPick up the candle jar in front of you with the right hand and hold it up.  \n**Why:** Lift the jar to reposition it safely.  \n\n## 3. **Place Jar on Bottle**  \nPlace the candle jar down beside the bottle in front of you and straighten it.  \n**Why:** Align the jar next to the bottle for organized storage.  \n\n## 4. **Pick Up Jar with Both Hands**  \nPick up the candle jar in front of you with both hands and hold it up.  \n**Why:** Secure the jar for stable handling.  \n\n## 5. **Place Jar on Jar**  \nSet the candle jar down beside the other candle jar and straighten it.  \n**Why:** Stack the jars for efficient use of space.  \n\n## 6. **Handle Left Jar**  \nHandle the candle jar on your left with the left hand.  \n**Why:** Inspect or adjust the jar as needed.  \n\n## Check your work\n- **Cracks or chips:** Look for visible cracks or chips; a clean jar passes.  \n- **Jar lid:** Ensure the lid is secure and not loose; a tight lid passes.  \n- **Bottle label:** Verify the label is legible and correctly positioned; a clear label passes.  \n- **Jar alignment:** Confirm the jar is properly aligned when placed on the bottle; straight alignment passes.  \n- **Jar stability:** Check the jar is stable when placed on another jar; no wobble passes.  \n- **Handling:** Handle the left jar gently to avoid damage; smooth handling passes.",
+    "quiz": [
+      {
+        "q": "Why does the expert insert the item into the candle jar?",
+        "choices": [
+          "To test the jar's capacity",
+          "To secure the item inside",
+          "To decorate the jar"
+        ],
+        "answer": 1,
+        "explain": "Inserting the item secures it inside the jar."
+      },
+      {
+        "q": "Why does the expert pick up the candle jar with both hands?",
+        "choices": [
+          "To balance the jar for safe handling",
+          "To make a noise",
+          "To show off strength"
+        ],
+        "answer": 0,
+        "explain": "Using both hands balances the jar and prevents dropping."
+      },
+      {
+        "q": "Why does the expert straighten the jar when placing it on the bottle?",
+        "choices": [
+          "To make it look pretty",
+          "To test the bottle's height",
+          "To keep the jar level and stable"
+        ],
+        "answer": 2,
+        "explain": "Straightening the jar ensures it stays level and stable on the bottle."
+      }
+    ],
+    "safety": [
+      "Avoid dropping jars by using both hands when lifting.",
+      "Check jars for cracks before use to prevent breakage.",
+      "Ensure jars are level to prevent wobble and spills."
+    ],
+    "motion_thumb": "/media/skills/sk_cab1bf39/motion.jpg",
+    "narration": {
+      "intro": {
+        "audio": "/media/tts/684f2216a41c7698e58a.wav",
+        "duration": 9.22,
+        "text": "Checking candle jars and bottles at a workbench. Verify proper placement of candle jars and bottles on the workbench to ensure safe and organized storage."
+      },
+      "st1": {
+        "audio": "/media/tts/a1771c7672852bc87fc2.wav",
+        "duration": 6.85,
+        "text": "Step 1. Insert Item into Jar. Insert the item held in the right hand into the candle jar in front of you."
+      },
+      "st2": {
+        "audio": "/media/tts/70d16610671a7e97171b.wav",
+        "duration": 6.11,
+        "text": "Step 2. Pick Up Jar. Pick up the candle jar in front of you with the right hand and hold it up."
+      }
+    },
+    "models_used": [
+      {
+        "model": "Gaze-LLE",
+        "chip": 0,
+        "backend": "tt",
+        "calls": 380,
+        "p50_ms": 23.9
+      },
+      {
+        "model": "HaMeR",
+        "chip": 0,
+        "backend": "tt",
+        "calls": 643,
+        "p50_ms": 45.4
+      },
+      {
+        "model": "RF-DETR",
+        "chip": 0,
+        "backend": "tt",
+        "calls": 380,
+        "p50_ms": 21.3
+      },
+      {
+        "model": "VGGT-1B",
+        "chip": 0,
+        "backend": "tt",
+        "calls": 1,
+        "p50_ms": 3224.1
+      },
+      {
+        "model": "S2 Pro",
+        "chip": 1,
+        "backend": "tt",
+        "calls": 3,
+        "p50_ms": 13555.6
+      },
+      {
+        "model": "gpt-oss-20b",
+        "chip": 2,
+        "backend": "tt",
+        "calls": 2,
+        "p50_ms": 11117.8
+      },
+      {
+        "model": "MediaPipe",
+        "chip": null,
+        "backend": "cpu",
+        "calls": 380,
+        "p50_ms": 10.8
+      }
+    ],
+    "listing_id": null,
+    "job_id": null
+  },
+  "job": {
+    "id": "job_85397a7d",
+    "kind": "process",
+    "skill_id": "sk_cab1bf39",
+    "status": "done",
+    "progress": 1.0,
+    "stage": "ready",
+    "stages": [
+      {
+        "name": "decode",
+        "label": "Decode the video",
+        "status": "done",
+        "cli": null,
+        "detail": "1280x720, 38.0 s",
+        "progress": 1.0,
+        "ms": 973
+      },
+      {
+        "name": "perceive",
+        "label": "Hands, gaze and parts",
+        "status": "done",
+        "cli": null,
+        "models": [
+          "MediaPipe@cpu",
+          "HaMeR@0",
+          "Gaze-LLE@0",
+          "RF-DETR@0"
+        ],
+        "progress": 1.0,
+        "detail": "380 frames",
+        "ms": 16935
+      },
+      {
+        "name": "steps",
+        "label": "Find the steps",
+        "status": "done",
+        "cli": null,
+        "detail": "6 steps; objects: bottle, cup, potted plant, remote",
+        "progress": 1.0,
+        "ms": 93
+      },
+      {
+        "name": "write",
+        "label": "Write steps, why and SOP",
+        "status": "done",
+        "cli": null,
+        "models": [
+          "gpt-oss-20b@2"
+        ],
+        "progress": 1.0,
+        "detail": "\"Checking candle jars and bottles at a workbench\"",
+        "ms": 25309
+      },
+      {
+        "name": "verify",
+        "label": "3D check",
+        "status": "done",
+        "cli": "tt tacit skill verify sk_cab1bf39",
+        "models": [
+          "VGGT-1B@0"
+        ],
+        "progress": 1.0,
+        "ms": 3436,
+        "detail": "score 0.95: verified"
+      },
+      {
+        "name": "twin",
+        "label": "3D twin",
+        "status": "done",
+        "cli": null,
+        "detail": "380 frames, 60000 points",
+        "progress": 1.0,
+        "ms": 244
+      },
+      {
+        "name": "narrate",
+        "label": "Narration",
+        "status": "done",
+        "cli": null,
+        "models": [
+          "S2 Pro@1"
+        ],
+        "progress": 1.0,
+        "detail": "3 of 7 lines now, the rest in the background",
+        "ms": 43792
+      },
+      {
+        "name": "ready",
+        "label": "Ready",
+        "status": "done",
+        "cli": null,
+        "progress": 1.0,
+        "ms": 4,
+        "detail": "6 steps, verification verified"
+      }
+    ],
+    "error": null,
+    "result": {
+      "skill_id": "sk_cab1bf39",
+      "steps": 6,
+      "verification": "verified"
+    },
+    "cli": "tt tacit skill process sk_cab1bf39",
+    "argv": [
+      "tt",
+      "tacit",
+      "skill",
+      "process",
+      "sk_cab1bf39"
+    ],
+    "log_tail": [
+      {
+        "n": 1,
+        "t": 1796082964.762,
+        "level": "info",
+        "text": "\u25b8 Decode the video: transcode for the browser, sample at 10 fps"
+      },
+      {
+        "n": 2,
+        "t": 1796082965.735,
+        "level": "info",
+        "text": "\u2713 Decode the video 1.0s: 1280x720, 38.0 s"
+      },
+      {
+        "n": 3,
+        "t": 1796082965.736,
+        "level": "info",
+        "text": "\u25b8 Hands, gaze and parts (MediaPipe@cpu, HaMeR@0, Gaze-LLE@0, RF-DETR@0)"
+      },
+      {
+        "n": 4,
+        "t": 1796082966.268,
+        "level": "info",
+        "text": "  10 / 380 frames"
+      },
+      {
+        "n": 5,
+        "t": 1796082968.474,
+        "level": "info",
+        "text": "  60 / 380 frames"
+      },
+      {
+        "n": 6,
+        "t": 1796082970.65,
+        "level": "info",
+        "text": "  110 / 380 frames"
+      },
+      {
+        "n": 7,
+        "t": 1796082972.798,
+        "level": "info",
+        "text": "  160 / 380 frames"
+      },
+      {
+        "n": 8,
+        "t": 1796082974.997,
+        "level": "info",
+        "text": "  210 / 380 frames"
+      },
+      {
+        "n": 9,
+        "t": 1796082977.368,
+        "level": "info",
+        "text": "  260 / 380 frames"
+      },
+      {
+        "n": 10,
+        "t": 1796082979.436,
+        "level": "info",
+        "text": "  310 / 380 frames"
+      },
+      {
+        "n": 11,
+        "t": 1796082981.526,
+        "level": "info",
+        "text": "  360 / 380 frames"
+      },
+      {
+        "n": 12,
+        "t": 1796082982.671,
+        "level": "info",
+        "text": "\u2713 Hands, gaze and parts 16.9s: 380 frames"
+      },
+      {
+        "n": 13,
+        "t": 1796082982.674,
+        "level": "info",
+        "text": "\u25b8 Find the steps: carried objects, hand activity and gaze"
+      },
+      {
+        "n": 14,
+        "t": 1796082982.766,
+        "level": "info",
+        "text": "\u2713 Find the steps 0.1s: 6 steps; objects: bottle, cup, potted plant, remote"
+      },
+      {
+        "n": 15,
+        "t": 1796082982.771,
+        "level": "info",
+        "text": "\u25b8 Write steps, why and SOP (gpt-oss-20b@2)"
+      },
+      {
+        "n": 16,
+        "t": 1796082997.051,
+        "level": "info",
+        "text": "  steps, why notes and robot program written"
+      },
+      {
+        "n": 17,
+        "t": 1796083008.08,
+        "level": "info",
+        "text": "\u2713 Write steps, why and SOP 25.3s: \"Checking candle jars and bottles at a workbench\""
+      },
+      {
+        "n": 18,
+        "t": 1796083008.081,
+        "level": "info",
+        "text": "\u25b8 3D check (VGGT-1B@0)"
+      },
+      {
+        "n": 19,
+        "t": 1796083011.517,
+        "level": "info",
+        "text": "\u2713 3D check 3.4s: score 0.95: verified"
+      },
+      {
+        "n": 20,
+        "t": 1796083011.521,
+        "level": "info",
+        "text": "\u25b8 3D twin: body, hands, gaze and parts in the rebuilt scene"
+      },
+      {
+        "n": 21,
+        "t": 1796083011.765,
+        "level": "info",
+        "text": "\u2713 3D twin 0.2s: 380 frames, 60000 points"
+      },
+      {
+        "n": 22,
+        "t": 1796083011.767,
+        "level": "info",
+        "text": "\u25b8 Narration (S2 Pro@1)"
+      },
+      {
+        "n": 23,
+        "t": 1796083030.116,
+        "level": "info",
+        "text": "  1 / 7 lines"
+      },
+      {
+        "n": 24,
+        "t": 1796083043.674,
+        "level": "info",
+        "text": "  2 / 7 lines"
+      },
+      {
+        "n": 25,
+        "t": 1796083055.555,
+        "level": "info",
+        "text": "  3 / 7 lines"
+      },
+      {
+        "n": 26,
+        "t": 1796083055.559,
+        "level": "info",
+        "text": "\u2713 Narration 43.8s: 3 of 7 lines now, the rest in the background"
+      },
+      {
+        "n": 27,
+        "t": 1796083055.56,
+        "level": "info",
+        "text": "\u25b8 Ready"
+      },
+      {
+        "n": 28,
+        "t": 1796083055.564,
+        "level": "info",
+        "text": "\u2713 Ready 0.0s: 6 steps, verification verified"
+      },
+      {
+        "n": 29,
+        "t": 1796083055.579,
+        "level": "info",
+        "text": "Done"
+      }
+    ],
+    "created_at": "2026-11-30T23:56:04Z",
+    "started_at": "2026-11-30T23:56:04Z",
+    "finished_at": "2026-11-30T23:57:35Z"
+  }
+}
+
+--- stderr
+Uploading tacit-qa-smp_jars.mp4 (4.8 MB) to http://127.0.0.1:18714
+Processing sk_cab1bf39
+▸ Decode the video: transcode for the browser, sample at 10 fps
+✓ Decode the video 1.0s: 1280x720, 38.0 s
+▸ Hands, gaze and parts (MediaPipe@cpu, HaMeR@0, Gaze-LLE@0, RF-DETR@0)
+  10 / 380 frames
+  60 / 380 frames
+  110 / 380 frames
+  160 / 380 frames
+  210 / 380 frames
+  260 / 380 frames
+  310 / 380 frames
+  360 / 380 frames
+✓ Hands, gaze and parts 16.9s: 380 frames
+▸ Find the steps: carried objects, hand activity and gaze
+✓ Find the steps 0.1s: 6 steps; objects: bottle, cup, potted plant, remote
+▸ Write steps, why and SOP (gpt-oss-20b@2)
+  steps, why notes and robot program written
+✓ Write steps, why and SOP 25.3s: "Checking candle jars and bottles at a workbench"
+▸ 3D check (VGGT-1B@0)
+✓ 3D check 3.4s: score 0.95: verified
+▸ 3D twin: body, hands, gaze and parts in the rebuilt scene
+✓ 3D twin 0.2s: 380 frames, 60000 points
+▸ Narration (S2 Pro@1)
+  1 / 7 lines
+  2 / 7 lines
+  3 / 7 lines
+✓ Narration 43.8s: 3 of 7 lines now, the rest in the background
+▸ Ready
+✓ Ready 0.0s: 6 steps, verification verified
+Done
+Skill sk_cab1bf39 is ready: http://127.0.0.1:18714/skills/sk_cab1bf39
+   “Checking candle jars and bottles at a workbench” · 6 steps · 3D check verified · 0.95
+Next: tt tacit task init sk_cab1bf39
+

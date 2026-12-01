@@ -1,0 +1,24 @@
+$ /home/jashan/.local/share/tacit-v2/bin/tt launch tacit --dry-run --json
+exit 0
+--- stdout
+{
+  "tool": "tacit",
+  "model": "openai/gpt-oss-20b",
+  "catalog_name": null,
+  "base_url": "http://127.0.0.1:21020/v1",
+  "tool_call_parser": null,
+  "config_path": null,
+  "config_key": null,
+  "config_block": null,
+  "url": "http://127.0.0.1:18714",
+  "env": {},
+  "steps": [],
+  "applied": false,
+  "serve": "tacit up serves the models",
+  "home": "/home/jashan/.cache/tacit-qa/home-final",
+  "recipe": "/home/jashan/.local/share/tenstorrent/tools/tacit/lib/python3.12/site-packages/tacit/_recipes/default.toml",
+  "app": "already running (optional: gr00t absent)"
+}
+
+--- stderr
+

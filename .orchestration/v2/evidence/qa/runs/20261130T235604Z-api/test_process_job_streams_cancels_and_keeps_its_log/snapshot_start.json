@@ -1,0 +1,80 @@
+{
+  "id": "job_257dc99c",
+  "kind": "process",
+  "skill_id": "sk_8ae02354",
+  "status": "running",
+  "progress": 0.0,
+  "stage": "decode",
+  "stages": [
+    {
+      "name": "decode",
+      "label": "Decode the video",
+      "status": "running",
+      "cli": null,
+      "detail": "transcode for the browser, sample at 10 fps"
+    },
+    {
+      "name": "perceive",
+      "label": "Hands, gaze and parts",
+      "status": "pending",
+      "cli": null
+    },
+    {
+      "name": "steps",
+      "label": "Find the steps",
+      "status": "pending",
+      "cli": null
+    },
+    {
+      "name": "write",
+      "label": "Write steps, why and SOP",
+      "status": "pending",
+      "cli": null
+    },
+    {
+      "name": "verify",
+      "label": "3D check",
+      "status": "pending",
+      "cli": "tt tacit skill verify sk_8ae02354"
+    },
+    {
+      "name": "twin",
+      "label": "3D twin",
+      "status": "pending",
+      "cli": null
+    },
+    {
+      "name": "narrate",
+      "label": "Narration",
+      "status": "pending",
+      "cli": null
+    },
+    {
+      "name": "ready",
+      "label": "Ready",
+      "status": "pending",
+      "cli": null
+    }
+  ],
+  "error": null,
+  "result": {},
+  "cli": "tt tacit skill process sk_8ae02354",
+  "argv": [
+    "tt",
+    "tacit",
+    "skill",
+    "process",
+    "sk_8ae02354"
+  ],
+  "log_tail": [
+    {
+      "n": 1,
+      "t": 1796084345.307,
+      "level": "info",
+      "text": "▸ Decode the video: transcode for the browser, sample at 10 fps"
+    }
+  ],
+  "created_at": "2026-12-01T00:19:05Z",
+  "started_at": "2026-12-01T00:19:05Z",
+  "finished_at": null
+}

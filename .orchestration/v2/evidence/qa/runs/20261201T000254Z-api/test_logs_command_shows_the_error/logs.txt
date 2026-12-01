@@ -1,0 +1,9 @@
+$ /home/jashan/.local/share/tacit-v2/bin/tt tacit logs job_9690c888
+exit 0
+--- stdout
+▸ Decode the video: transcode for the browser, sample at 10 fps
+InjectedFault: TACIT_FAULT=process was set when the app started: process jobs fail at their first stage
+✗ injected fault (TACIT_FAULT)
+
+--- stderr
+

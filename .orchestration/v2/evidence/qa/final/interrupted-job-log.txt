@@ -1,0 +1,5 @@
+$ TACIT_URL=http://127.0.0.1:18714 tt tacit logs job_d3782824   # 2026-11-30T23:55:28Z, release 39835f2
+▸ Train the policy (PyTorch@cpu, MuJoCo@cpu): 500000 steps x 1 seeds
+  seed 0 100/500000 loss 0.2030
+Interrupted: the app stopped while this job ran; run its command again
+exit 0

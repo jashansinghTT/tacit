@@ -308,3 +308,112 @@ Browser: H9 on this release (`pw/release-3bdf2bc-real/`, 23:05-23:08Z): 90 passe
 Settings: `skilltabs.qa.ts` 6/6 on the release (and on the mock); design review `reviews/ui2-3bdf2bc.md` (passes,
 4 small deviations). v1 flow F2 (`flows.spec.ts`) passes on the release. Still to do after the history rewrite:
 the final H9 into evidence, the walkthrough video on the real app, the interrupted-job recheck.
+
+## 2026-12-01T00:20Z · FINAL release v2.0.0b1 = 39835f2 (main fe2ea6d) through tt, realistic preset · v2/qa@9f9e56e
+
+QA's app = the installed release (`tt tacit exec --version`: tacit 2.0.0b1 (39835f2)) on :18714 with a **fresh home**
+(`~/.cache/tacit-qa/home-final`, only the downloaded samples copied), so every record below comes from this build;
+CLI through tt's pin (the lead did not touch it during the run).
+
+API: `runs/20261130T235604Z-api/` (23:56-00:19Z): **65 passed, 5 failed, 3 skipped**; the 5 failures are Done 2 on
+GR00T alone (chip 3 absent, optional: the user's item). Skipped: the two launch checks only the chip owner runs, and
+the failure-card sweep (a fresh home has no failed job yet: run on the fault instance below).
+
+| Stage | Result |
+|---|---|
+| Done 3 | **all pass** on the real models: `tt tacit skill ingest` of the jars sample with `--expert --consent` in 91 s (decode 1 s, steps/why/SOP 25 s on gpt-oss-20b, 3D check 0.95 verified, narration 44 s for the first 3 of 7 lines); 6 steps, SOP with checks, expert Dana Ruiz and consent kept, models_used on chips 0-2; S2 Pro → Whisper round trips |
+| dataset | 1,000 episodes, 846 kept, generator 84.6% [82.2, 86.7], 4.86 robot-hours, LeRobot v3 validated (64 s) |
+| train | bc-mlp-noisy, 3 seeds × 20,000 steps in 277 s; best seed 0 at step 10,000, simulated validation 50/50 [92.9, 100] |
+| eval test-id, 100 episodes | **99/100 [94.6, 99.8]** vs scripted 100/100 [96.3, 100]; paired −1 pt [−5.4, 2.8], McNemar p 1.0; robot-ready |
+| eval test-ood, 100 episodes | **52/100 [42.3, 61.5]** vs scripted 99/100 [94.6, 99.8]; paired −47 pts [−56.7, −36.5], McNemar p < 0.001; 36 place and 12 pick timeouts (the two-move task f5a9be3ddaec) |
+| reproducibility | dataset, best checkpoint (val loss 0.035221) and both evals identical to the 8174a34 and 3bdf2bc runs |
+| consent (DECISIONS 30) | dataset and policy exports 409 `consent_required` with the fix and `tt tacit skill consent`; consent withdrawn while an export is queued fails it with a card |
+| exports | LeRobot v3 sha256 by path; MCAP read back |
+| deploy + soak | parity 4.8e-07 over 8 samples, ready in 1.2 s, p99 0.85 ms; **5-min soak: 619 episodes, 613/619 [97.9, 99.6], 335,752 queries, 0 errors, 0 timeouts, 0 lost, p99 0.57 ms** |
+| **redeploy twice** | **passes** (robot's fix): the second `tt tacit deploy tr_e2b2a544` stops the first, then starts on 21031 and checks parity |
+| live logs, cancel | job log live on the WebSocket and in `tt tacit logs --follow`; cancel keeps the log; every shown command runs |
+
+Also on 39835f2:
+
+- **DECISIONS 40** (`runs/20261130T235808Z-api/`, 179 s; QA's own instance on :18716 with `TACIT_LLM_URL` at a closed
+  port, no model touched): **passes**. `sk_bbe16840` (vase sample) processed by `tt tacit skill process` ends ready
+  as "Recorded skill" with `written_without: ["llm"]`; step 01's summary is the DECISIONS 40 note and its command
+  `tt tacit skill process sk_bbe16840`; the panel shows the note and Re-run (light and dark). Restarted on the same
+  home with the real LLM: nothing rewritten at startup; processed again: "Insert stems into vase", `written_without:
+  []`, "1 steps · 3D check verified". Small (app): the draft step title is cut mid-word ("Push the item held in the
+  right hand into the va (5×)"); "1 steps" is not singular. Small (ui): with the LLM down the pipeline banner reads
+  "7/9 models · GR00T off (optional)" and does not name the LLM.
+- **Done 5 failure cards** on a fault instance (:18715, `TACIT_FAULT=process`, own home): `test_done5_failure.py`
+  3/3 (classified card, the CLI prints the card and no traceback, `logs` shows the error line), and the failed-job
+  sweep passes (`runs/20261201T000254Z-api/`, `runs/20261201T001944Z-api/`).
+- **Interrupted job** (app's fix): a training job cut short by restarting QA's app ends its log with "Interrupted: the
+  app stopped while this job ran; run its command again", and its card cites that line (`final/interrupted-job-log.txt`,
+  through `tt tacit logs`). Jobs interrupted under older builds were not backfilled (seen on the old home).
+
+## 2026-12-01T00:31Z · FINAL browser pass (H9) on release 39835f2, real stack · v2/qa@16c9894
+
+`pw/final-39835f2-real/` (00:19-00:23Z, QA's app on the release, `QA_SKILL_ID=sk_cab1bf39`, fault instance for the live
+failure): **100 passed, 0 failed, 20 skipped** (light and dark). Skipped by design: mock-only primitives (10), the
+opt-in walkthrough and DECISIONS 40 specs (4), New skill's real upload run once (light), LAN copy without a LAN URL
+(2), the live failure once (dark), the loaded failure card (no failed step on a fresh home: run on the fault
+instance, `pw/final-39835f2-fault-real/`, 2/2).
+
+- Every page: Skills, New skill (real upload → ready skill on the chips, flags kept, `job.cli` ==
+  `tt tacit skill process <id>`), Skill → Pipeline (every step's command == the API's, live log in the panel,
+  copy over plain HTTP, robot results with intervals and the verdict), Skill → Lesson, Skill → Audit (exact
+  `tt tacit audit run` command), Lessons, Progress, the lesson player, Runs and its log, Box, Settings' four tabs.
+- ui2's polish asserted: sample credits, `/notices.txt` served and linked, the version's case, one Settings height,
+  SOP lines ≤ 70ch. Fixed since 3bdf2bc as well: sidebar link names, the live failure is an alert.
+- **Watch** (`watch.qa.ts`): seed 4000001 (held-out, the policy's failed episode) replays, fails the same way and the
+  backend says "The replay matches the evaluated trial: this is the episode that was counted."
+- axe: no WCAG 2.2 A/AA violation anywhere (best practice only: heading order on 5 pages, one empty table header).
+- Design rubric: every item ✓ (`design-rubric.md`, `reviews/final-39835f2.md`); two small deviations left for the
+  lead: no tt-cli version in Settings → Box; SOP headings one size down.
+
+Final evidence (DECISIONS 41): `pw/final/`: 18 pages × 2 themes at 1440px (`pw/final/README.md` says what each
+shows) and `pw/final/walkthrough.webm` (104 s, 2.2 MB VP9: Skills → Box → a skill's pipeline with its commands,
+training and evaluation → Lesson → Audit → the trainee's player → Lessons → Runs → New skill → Settings → theme).
+
+## Regression 20261201T002923Z · v2/qa@16c9894
+
+| Suite | Result | Counts | Time | Log |
+|---|---|---|---|---|
+| backend | **FAIL** | exit 2 | 0 s | `regress/20261201T002923Z/backend.log` |
+| sim | pass | 172 passed,6 skipped | 72 s | `regress/20261201T002923Z/sim.log` |
+| e2e-v2-self | pass | 11 passed | 0 s | `regress/20261201T002923Z/e2e-v2-self.log` |
+| web-typecheck | pass | exit 0 | 4 s | `regress/20261201T002923Z/web-typecheck.log` |
+| web-lint | pass | exit 0 | 2 s | `regress/20261201T002923Z/web-lint.log` |
+| web-unit | pass | 10 passed,57 passed | 1 s | `regress/20261201T002923Z/web-unit.log` |
+| web-build | pass | exit 0 | 4 s | `regress/20261201T002923Z/web-build.log` |
+| web-mock-e2e | pass | 119 passed | 202 s | `regress/20261201T002923Z/web-mock-e2e.log` |
+| web-v2-qa-mock | pass | 16 skipped,104 passed | 92 s | `regress/20261201T002923Z/web-v2-qa-mock.log` |
+
+The backend row did not start: `uv run --frozen` found no root `uv.lock` (main tracks none; the untracked one that
+earlier runs used had been moved out of the worktree for the history rewrite). Fixed in regress.sh at v2/qa 3cece74;
+the full rerun follows.
+
+## Regression 20261201T003552Z · v2/qa@3cece74
+
+| Suite | Result | Counts | Time | Log |
+|---|---|---|---|---|
+| backend | pass | 224 passed,2 skipped | 120 s | `regress/20261201T003552Z/backend.log` |
+| sim | pass | 172 passed,6 skipped | 84 s | `regress/20261201T003552Z/sim.log` |
+| e2e-v2-self | pass | 11 passed | 1 s | `regress/20261201T003552Z/e2e-v2-self.log` |
+| web-typecheck | pass | exit 0 | 7 s | `regress/20261201T003552Z/web-typecheck.log` |
+| web-lint | pass | exit 0 | 4 s | `regress/20261201T003552Z/web-lint.log` |
+| web-unit | pass | 10 passed,57 passed | 1 s | `regress/20261201T003552Z/web-unit.log` |
+| web-build | pass | exit 0 | 8 s | `regress/20261201T003552Z/web-build.log` |
+| web-mock-e2e | pass | 119 passed | 247 s | `regress/20261201T003552Z/web-mock-e2e.log` |
+| web-v2-qa-mock | pass | 16 skipped,104 passed | 128 s | `regress/20261201T003552Z/web-v2-qa-mock.log` |
+
+## 2026-12-01T00:46Z · v1 browser flows (`web/e2e/flows.spec.ts`) on release 39835f2 · v2/qa@32686ed
+
+Against QA's app on the release (`--project=smoke`, output in `~/.cache/tacit-qa/flows-39835f2`, 9.2 min): **F2 pass**
+(sample → ready skill with steps, verification and SOP), **F5 pass** (task, dataset, train and eval from the skill
+page with intervals). **F3 and F4 cannot run from QA**: they need the capture and practice media that
+`scripts/e2e/ui.sh` prepares in `~/tacit/data/e2e/` (answer.txt, the .y4m cameras, the spoken .wav), and that script is
+off-limits to this card; without them F3 stops at the missing answer.txt and F4's practice camera reports "error".
+**F7** waited for the cut 3D chip map; ported to the v2 Box page (32686ed), it now fails only on GR00T, the Done 2 user
+item. The v2 checks cover the same ground on this release (New skill upload, the pipeline, Lessons and the player,
+Box). The regression table above (20261201T003552Z, all green) ran at 3cece74; 32686ed changes only F7 (eslint and
+typecheck clean).

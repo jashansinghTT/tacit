@@ -1,0 +1,18 @@
+{
+  "request": {
+    "source": "sk_cab1bf39",
+    "format": "lerobot"
+  },
+  "status": 409,
+  "body": {
+    "error": {
+      "code": "consent_required",
+      "message": "The expert has not consented to the use of their motion data in skill sk_cab1bf39",
+      "detail": {
+        "skill_id": "sk_cab1bf39",
+        "fix": "PATCH /api/skills/sk_cab1bf39 {\"consent\": {\"motion_data\": true}}",
+        "next_step": "tt tacit skill consent sk_cab1bf39"
+      }
+    }
+  }
+}

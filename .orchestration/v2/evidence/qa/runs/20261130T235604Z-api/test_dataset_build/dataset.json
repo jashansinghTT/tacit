@@ -1,0 +1,111 @@
+{
+  "id": "ds_dd9c9975",
+  "skill_id": "sk_cab1bf39",
+  "status": "done",
+  "created_at": "2026-12-01T00:01:19+0000",
+  "task_hash": "f5a9be3ddaec",
+  "episodes": 1000,
+  "source": "scripted",
+  "seed": 0,
+  "preset": "realistic",
+  "updated_at": "2026-12-01T00:01:19.839Z",
+  "job_id": "job_8d3302f5",
+  "started_at": "2026-12-01T00:00:16.594Z",
+  "human": null,
+  "dart": true,
+  "observation": "noisy_state",
+  "kept": 846,
+  "generator": {
+    "k": 846,
+    "n": 1000,
+    "rate": 0.846,
+    "ci": [
+      0.822308,
+      0.867044
+    ]
+  },
+  "by_source": {
+    "scripted": {
+      "k": 846,
+      "n": 1000,
+      "rate": 0.846,
+      "ci": [
+        0.822308,
+        0.867044
+      ]
+    }
+  },
+  "frames": 525307,
+  "frames_all": 677767,
+  "robot_hours": 4.864,
+  "episode_length": {
+    "min": 367,
+    "median": 601.0,
+    "max": 990
+  },
+  "seeds": {
+    "first": 1000000,
+    "last": 1000999
+  },
+  "formats": [
+    "npz",
+    "lerobot-v3"
+  ],
+  "lerobot_validated": true,
+  "validation": {
+    "lerobot": {
+      "ok": true,
+      "version": "v3.0",
+      "episodes": 846,
+      "frames": 525307,
+      "errors": []
+    }
+  },
+  "task": {
+    "task_hash": "f5a9be3ddaec",
+    "tasks": [
+      "candle jar -> bottle",
+      "candle jar -> candle jar"
+    ],
+    "objects": [
+      "candle jar (cylinder)"
+    ],
+    "bins": [
+      "bottle",
+      "candle jar"
+    ],
+    "spawn": {
+      "x": [
+        0.32,
+        0.5
+      ],
+      "y": [
+        -0.24,
+        0.24
+      ]
+    },
+    "observation": "noisy_state",
+    "splits": {
+      "train": 1000000,
+      "val": {
+        "first_seed": 2000000,
+        "episodes": 50
+      },
+      "test_id": {
+        "first_seed": 3000000,
+        "episodes": 100
+      },
+      "test_ood": {
+        "first_seed": 4000000,
+        "episodes": 100
+      }
+    },
+    "horizon_s": 33.0
+  },
+  "workers": 6,
+  "seconds": 63.2,
+  "git": null,
+  "path": "/home/jashan/.cache/tacit-qa/home-final/data/skills/sk_cab1bf39/robot/datasets/ds_dd9c9975",
+  "size_bytes": 192107141,
+  "finished_at": "2026-12-01T00:01:19.839Z"
+}
