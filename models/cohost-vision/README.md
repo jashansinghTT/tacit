@@ -2,7 +2,8 @@
 
 HaMeR, Gaze-LLE, RF-DETR and VGGT-1B served from **one process on chip 0**, each on its own port
 with the HTTP API of its standalone package, so the backend does not care which layout runs.
-This is tt-model's co-host kind (`kind: cohost`, branch `feat/cohost-kind`), applied to vision.
+This is tt-model's co-host kind (`kind: cohost`, run by the [tt-cohost](https://github.com/jashansinghTT/tt-cohost)
+runtime; tt-model-manager `main` d121c50 or newer), applied to vision.
 
 | member | port | standalone package | API |
 |---|---|---|---|
@@ -22,19 +23,19 @@ deploy/vision-down.sh      # tt-model stop (clean SIGTERM; the host closes the m
 ```
 
 `vision-up.sh` builds only when the staged manifest or its image is missing; after changing an
-adapter, the manifest or the Dockerfile, run `build.sh` yourself, then `vision-down.sh` and
+adapter or the manifest, run `build.sh` yourself, then `vision-down.sh` and
 `vision-up.sh`. `vision-up.sh` exits 0 once all four `/health` say ok (also when the group was
 already up), so a watchdog can call it to restart a group that went down.
 
-By hand:
+By hand, with a `tt-model` from tt-model-manager `main` on PATH:
 
 ```bash
-models/cohost-vision/build.sh
-~/tacit/.tools/ttm/bin/tt-model serve ~/tacit/build/cohost-vision/tt_kernel_manifest.json --device-id 0 --port 21000 --detach
-~/tacit/.tools/ttm/bin/tt-model logs  ~/tacit/build/cohost-vision/tt_kernel_manifest.json -f   # until "cohost: all members ready"
+TTM="$(dirname "$(dirname "$(realpath "$(command -v tt-model)")")")" models/cohost-vision/build.sh
+tt-model serve ~/tacit/build/cohost-vision/tt_kernel_manifest.json --device-id 0 --port 21000 --detach
+tt-model logs  ~/tacit/build/cohost-vision/tt_kernel_manifest.json -f   # until "cohost: all members ready"
 curl -s localhost:21000/predict -H 'Content-Type: application/json' -d @backend/tests/fixtures/hamer/request.json
 curl -s localhost:21004/
-~/tacit/.tools/ttm/bin/tt-model stop  ~/tacit/build/cohost-vision/tt_kernel_manifest.json
+tt-model stop  ~/tacit/build/cohost-vision/tt_kernel_manifest.json
 ```
 
 ## Measured (chip 0 of this QuietBox 2, Blackhole p300c, 2026-10-27)
@@ -147,25 +148,25 @@ caches), one chip each.
 
 ## How it is built (and how to rebuild it)
 
-`tt-model package --container` builds no image for kind `cohost` (its launcher refuses: "kind
-cohost images are built FROM an existing package image plus the co-host runtime"), which is how
-the speech group was made too. So `build.sh` does what `package` would:
+`tacit vision build` (or `build.sh` by hand, with `TTM` set to a tt-model venv from tt-model-manager
+`main`) stages the package's inputs and runs `tt-model package --container`:
 
-1. Stages a build context in `~/tacit/build/cohost-vision-ctx/`: the adapters
-   (`adapters/cohost_vision/`) and tt-model's co-host runtime (`tt_kernel/__init__.py` +
-   `tt_kernel/cohost/*.py`, stdlib only) copied from the tt-model install at `~/tacit/.tools/ttm`
-   (identical to `feat/cohost-kind` at `beaa4a8`; hashes in `runtime.sha256` next to the manifest).
-2. `docker build` with `Dockerfile`: FROM the VGGT image (`tt-model/vggt-1b-p150:2c77d478b134`),
-   with `hamer/`, `gaze_lle/` and `rf_detr/` copied byte for byte from their own published
-   images, plus `scipy` from HaMeR's image (HaMeR reads `MANO_RIGHT.pkl` with it). No network.
-3. Tags the image `tt-model/cohost-vision:<first 12 of its id>` (as `package` names images) and
-   renders `~/tacit/build/cohost-vision/tt_kernel_manifest.json` from `tt-model.yaml` with
-   tt-model's own `ContainerManifest.to_wire` (`render_manifest.py`). `cohost-config.json` there
-   is the exact group config the container receives.
+1. Stages `runtime.code` in `~/tacit/build/cohost-vision-ctx/code/`: the adapters
+   (`adapters/cohost_vision/` → `models/cohost_vision`) and `hamer/`, `gaze_lle/` and `rf_detr/`
+   copied byte for byte from their own published images (`docker create` + `docker cp`; nothing runs).
+2. Writes the manifest package reads: `tt-model.yaml` with `runtime.base_image` set to the pinned VGGT
+   image (`tt-model/vggt-1b-p150:2c77d478b134`) and the staged code root.
+3. `tt-model package --container`: FROM the VGGT image, tt-cohost at the commit `tt-model.yaml` pins
+   (`394f45d`), `scipy==1.17.1` (`--no-deps`; HaMeR reads `MANO_RIGHT.pkl` with it, and its files are
+   the ones in HaMeR's image), the code on `/opt/tt-metal`; the build imports `tt_cohost.launch`, every
+   member factory and the member apps. The image is `tt-model/cohost-vision:<first 12 of its digest>`;
+   the staged package is `~/tacit/build/cohost-vision/` (the OCI export `package` writes for `push`
+   is deleted: this group is never pushed).
 
-It needs the four member images in docker (`tt-model pull changh95/{hamer,gaze-lle,rf-detr,vggt-1b}-p150`).
-To change a member's settings, edit its `env` in `tt-model.yaml`; to change code, edit an adapter;
-then rerun `build.sh` and restart the group. Nothing is pushed to Hugging Face.
+It needs the four member images in docker (`tt-model pull changh95/<member>-p150@<rev>`; the recipe
+pins the revisions). To change a member's settings, edit its `env` in `tt-model.yaml`; to change code,
+edit an adapter; then rerun the build and restart the group. Nothing is pushed to Hugging Face: MANO's
+licence forbids redistributing its model files.
 
 Why one image can hold all four: the four published images are built from the same tt-metal tree
 (main `8b98410e730` + `tt-metal-eth-dispatch.patch`, ttnn `0.75.0rc10.dev657+g8b98410e730`) and the
@@ -179,7 +180,7 @@ outputs can be compared one to one.
 
 ## How the members share the chip
 
-- **One process, one mesh.** `tt_kernel.cohost` opens chip 0 once and owns every device call:
+- **One process, one mesh.** tt-cohost opens chip 0 once and owns every device call:
   a request's device work runs as one step on the device thread (`host.step`), first come, first
   served. A member's own FastAPI app serves its port in the same process; the adapter replaces
   the app's lifespan (which would open a chip) and puts a step-wrapped model in the app's `STATE`.
@@ -203,7 +204,7 @@ outputs can be compared one to one.
 | file | what |
 |---|---|
 | `tt-model.yaml` | the authored manifest: members, ports, per-member env, device config |
-| `Dockerfile`, `build.sh`, `render_manifest.py` | image build and staged package (see above) |
+| `build.sh` | stages the code and runs `tt-model package` (see above) |
 | `adapters/cohost_vision/{hamer,gaze,rfdetr,vggt}.py` | one `AppMember` per model; `common.py` shared pieces |
 | `tools/vision_probe.py` | fixtures, latency, output comparison against standalone, all-four-at-once test |
 | `../../deploy/vision-{up,down}.sh` | start (from cold) and stop |
