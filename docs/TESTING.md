@@ -9,7 +9,7 @@ What is under test:
 | Piece | Version |
 |---|---|
 | Tacit | `v2.0.0b1`, release commit `7b406375ae895951b1532ce2d6ab2d1e4d09c6dc` (tag `v2.0.0b1`) |
-| tt-cli | branch `jashan/tacit-integration`: `tt tacit` (PR A), `tt launch tacit` (PR B, on PR #129), cohost-aware `tt serve` / `tt model ps` (PR C) and the tool install lock, merged together for testing only |
+| tt-cli | branch `jashan/tacit-integration`: `tt tacit` ([#140](https://github.com/tenstorrent/tt-cli/pull/140)), `tt launch tacit` ([#141](https://github.com/tenstorrent/tt-cli/pull/141), on #129), cohost-aware `tt serve` / `tt model ps` ([#139](https://github.com/tenstorrent/tt-cli/pull/139)), the tool install lock ([#138](https://github.com/tenstorrent/tt-cli/pull/138)) and the installer-test fix ([#137](https://github.com/tenstorrent/tt-cli/pull/137)), merged together for testing only |
 | tt-model | `feat/cohost-runtime` 4986b0f of tt-model-manager, until tt-model-manager #214 is on `main` |
 
 Mark each step pass or fail. A step's "Expect" line is the pass condition.
@@ -21,7 +21,7 @@ Mark each step pass or fail. A step's "Expect" line is the pass condition.
 - About **150 GB free disk** for a first launch (model images, weights and caches; `df -h /`).
 - A Hugging Face token: `hf auth login` once (or `HF_TOKEN` exported).
 - **Do not run tt-cli's `test_update_refreshes_a_stale_cache_once` on a box with chips.** On `main` it runs the
-  real tt-installer with firmware update on. The fix is the `jashan/update-test-fake-installer` PR; until it
+  real tt-installer with firmware update on. The fix is [#137](https://github.com/tenstorrent/tt-cli/pull/137); until it
   merges, always add `-k "not refreshes_a_stale_cache_once"` to `uv run pytest` in tt-cli.
 
 ## Part A: automated suites (no hardware)

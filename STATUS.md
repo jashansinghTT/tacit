@@ -197,17 +197,17 @@ realistic robot pipeline). Decisions with reasons: `.orchestration/v2/DECISIONS.
   the box is shared, other users' images and build cache are not ours to prune).
 
 ### Needs you
-In this order (nothing has been pushed):
-1. **Check the public repo for internal details, then push Tacit**: `main` (a fast-forward of `origin/main` 228c2d9:
-   the history is cleaned, DECISIONS 24, with a verified backup at `~/tacit-backup-20261130T2351Z.bundle`) and the
-   tag `v2.0.0b1` (7b40637, the release commit with the built UI). Every sha after 76d9b77 changed in the cleanup;
-   old-to-new: `.orchestration/v2/evidence/lead/history-commit-map.txt`.
-2. **Push the tt-cli branches and open the PRs** (each has PR.md in its worktree under `~/tt-cli-wt/`): C
-   `jashan/cohost-bundles`, the installer-test fix `jashan/update-test-fake-installer` (781b357) and the install
-   lock `jashan/tool-install-lock` (465c918) to main; A `jashan/tacit-command` to beta/1.3; B `jashan/launch-tacit` as
-   a draft on #129. Before A and B: set `[tools.tacit] golden_version` to `7b40637…` (the pushed release commit).
-   Every branch passes its suite with only the 2 accepted environment failures (DECISIONS 20, 23).
-3. **tt-model-manager #214 merged, then PR C's tt-model pin bump; republish the speech bundle (r4) for #214**;
+Published on 2026-12-01 by the planning session at the user's request (DECISIONS 42):
+- Tacit `main` and tag `v2.0.0b1` (release commit `7b40637`) are on github.com/jashansinghTT/tacit; installing that
+  commit from GitHub (`uv tool install`, and through tt) gives `tacit 2.0.0b1 (7b40637)`.
+- tt-cli PRs: [#137](https://github.com/tenstorrent/tt-cli/pull/137) installer-test fix, [#138](https://github.com/tenstorrent/tt-cli/pull/138)
+  install lock, [#139](https://github.com/tenstorrent/tt-cli/pull/139) cohost bundles (C), all to `main`;
+  [#140](https://github.com/tenstorrent/tt-cli/pull/140) `tt tacit` (A) to `beta/1.3`; [#141](https://github.com/tenstorrent/tt-cli/pull/141)
+  `tt launch tacit` (B), draft on #129. A and B pin `7b40637`. Test-only branch: `jashan/tacit-integration`.
+- Step-by-step testing: `docs/TESTING.md`, and a "How to test" table in every PR.
+
+Still open:
+3. **tt-model-manager #214 is merged (main d121c50): republish the speech bundle for it, then bump PR C's tt-model pin**;
    decide whether to publish the vision bundle (two non-commercial models: HaMeR/MANO, VGGT).
 4. **GR00T N1.7 does not boot on this box with any bundle revision.** `changh95/GR00T-N1.7-3B-p150` hangs right
    after "convert Qwen3VlVisionModel: done" (no log line, no syscalls, no `/health`) with b721b26 (Nov, chips 3 and 0),
