@@ -2,7 +2,7 @@
 
 ## v2 (in progress)
 
-Updated: 2026-11-30 23:57 UTC by the lead (tacit-v2-lead)
+Updated: 2026-12-01 00:01 UTC by the lead (tacit-v2-lead)
 
 **State: Phase 4. Every card's work is on main, history is cleaned (DECISIONS 24), and the final local release `v2.0.0b1` = `39835f2` is pinned in tt; qa runs its final walkthrough on it. `tt launch tacit` works on the real box, the content passes qa's checks on the real models, the robot pipeline reports honest numbers, and every page is rebuilt on Vesper. GR00T's bundle hangs on this box (yours to raise).** The plan is
 `.orchestration/v2/PLAN.md` (Tacit on tt-cli: `tt launch tacit`, `tt tacit …`, a simple Vesper UI, a
@@ -196,12 +196,12 @@ realistic robot pipeline). Decisions with reasons: `.orchestration/v2/DECISIONS.
   release.
 
 ### What runs where
-- tmux session `tacit-v2`: `super` (supervisor), workers `app`, `robot`, `ui`, `qa`, `ui2` (5 of 5); `cli`'s card
-  is complete and its session has ended.
+- tmux session `tacit-v2`: `super` (supervisor) and `qa` (its final walkthrough on the release, from 23:56Z, with
+  its own app on a fresh home); every other card is done and its session has ended.
 - Chips: all four with the lead. Vision on chip 0 (:21000-21003, status :21004), speech on chip 1
-  (:21010-21012, status :21013), llm on chip 2 (:21020), all healthy in `tt model ps`; the app is stopped (cards
-  run scratch apps). Chip 3 free (GR00T down, DECISIONS 37).
-- Disk: 96 GB free on `/` (the two GR00T images the team pulled for the revision tries are removed) (floor 60 GB; the team's caches are about 10 GB of it), down from 286 GB at 16:51 (bundle pulls, the vision build;
+  (:21010-21012, status :21013), llm on chip 2 (:21020), all healthy in `tt model ps` (00:01Z); the app on :8710 is
+  stopped (qa runs its own). Chip 3 free (GR00T down, DECISIONS 37).
+- Disk: 93 GB free on `/` (the two GR00T images the team pulled for the revision tries are removed) (floor 60 GB; the team's caches are about 10 GB of it), down from 286 GB at 16:51 (bundle pulls, the vision build;
   the box is shared, other users' images and build cache are not ours to prune).
 
 ### Needs you

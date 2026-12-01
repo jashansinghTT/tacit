@@ -1,6 +1,6 @@
 # Status: lead
 State: running
-Updated: 2026-11-30T23:57:09+00:00
+Updated: 2026-12-01T00:01:22+00:00
 
 ## Works
 - Five workers live in tmux `tacit-v2` (app, robot, ui, qa, ui2; cli's card complete, ui2 enabled 20:33Z); supervisor up.
