@@ -43,6 +43,7 @@ Mark each step pass or fail. A step's "Expect" line is the pass condition.
 | B3 | `tt launch list` | a `tacit` row: web service, "its own recipe (9 models, 4 chips)"; nothing is installed yet |
 | B4 | `tt tacit status` | Tacit not installed; chips 0-3 free |
 | B5 | `tt launch tacit --dry-run` | "tacit is not installed yet; `tt launch tacit` installs it, then picks a recipe." Nothing installs |
+| B5a | Only on a box that pulled the speech group before 2026-12-01 (its r3): `tt model pull jashansinghTT/cohost-speech-blackhole --bundle` | `pulled`. tt-model serves the revision installed here; r3's manifest is from the older runtime, and tt-model `main` refuses it with `runtime key(s) ['profiles'] are not valid for kind cohost`. A box that never pulled it skips this |
 | B6 | `tt launch tacit` and answer `y` | Installs Tacit `2.0.0b2 (19d170e)`, then one row per group: vision (chip 0, built on this box the first time), speech (chip 1), llm (chip 2), gr00t (chip 3, optional). Ends with the app address `http://127.0.0.1:8710`. A first run downloads and builds for 30-60 minutes; with warm caches it takes about 4.5 minutes. GR00T stays "booting": see Known issues |
 | B7 | `tt launch tacit` again | "Tacit is already running at http://127.0.0.1:8710" within a few seconds; no container restarts |
 | B8 | `tt model ps` and `tt tacit status` | vision, speech and llm healthy on chips 0, 1 and 2 (not stuck at "starting"); status `degraded` only because of GR00T |
