@@ -2,9 +2,9 @@
 
 ## v2 (in progress)
 
-Updated: 2026-12-01 00:46 UTC by the lead (tacit-v2-lead)
+Updated: 2026-12-01 00:54 UTC by the lead (tacit-v2-lead)
 
-**State: Phase 4. Every card's work is on main, history is cleaned (DECISIONS 24), and the final local release `v2.0.0b1` = `39835f2` is pinned in tt; qa runs its final walkthrough on it. `tt launch tacit` works on the real box, the content passes qa's checks on the real models, the robot pipeline reports honest numbers, and every page is rebuilt on Vesper. GR00T's bundle hangs on this box (yours to raise).** The plan is
+**State: done, except GR00T.** Every card's work is on main (9244dba), the history is cleaned (DECISIONS 24), and the final local release `v2.0.0b1` = `39835f2` installs through tt. qa's final pass on that release meets every "Done means" item except GR00T's (Done 1-2): `tt launch tacit` works on the real box, a video becomes a skill on the real models, the robot pipeline runs from the CLI and the UI with honest numbers, and every page is rebuilt on Vesper and passes 100 browser checks on the real stack. GR00T's bundle hangs on this box (yours to raise). Nothing is pushed: that, and the order to do it in, is under "Needs you".** The plan is
 `.orchestration/v2/PLAN.md` (Tacit on tt-cli: `tt launch tacit`, `tt tacit …`, a simple Vesper UI, a
 realistic robot pipeline). Decisions with reasons: `.orchestration/v2/DECISIONS.md` (41). Interfaces:
 `.orchestration/v2/CONTRACT.md`.
@@ -163,48 +163,33 @@ realistic robot pipeline). Decisions with reasons: `.orchestration/v2/DECISIONS.
   runs; Settings (General, Box, Data, About) with backend-rendered commands and real paths only. Every page of the
   design brief is now rebuilt on Vesper except the webcam capture in New skill (ui, in progress). The v1 personas,
   the X-Tacit-User header and the exchange client are gone (ui2 slice 3, 1f15719).
-- Tests on `main` (a446617): backend 219 passed (4 skipped) without the optional robot packages; contract 83; sim
-  172 passed (6 skipped: LeRobot load and GR00T live) in sim's own locked project; web typecheck, lint, unit 57,
-  build clean (on 1f15719, the last web change).
+- Tests on the final `main` (b0e0da4, 00:52Z): backend 222 passed (4 skipped) without the optional robot packages;
+  contract 83; sim 172 passed (6 skipped: LeRobot load and GR00T live) in sim's own locked project; web typecheck,
+  lint, unit 57, build clean; qa's offline self-tests 11. The full gate on the release is qa's (above).
   Independent regression by `qa` on 32dd9a1: backend, sim, web typecheck/lint/build, mock e2e 27 and the
   v2 API acceptance suite (13 passed, 50 waiting on features, 0 failed); `.orchestration/v2/evidence/qa/RESULTS.md`.
 
-### In progress (on branches, not merged)
-- `cli`: **done**. Its last finding: two `tt` commands that both found Tacit out of date after a pin change
-  reinstalled it into the same environment at once, and one failed to start it. Fixed on a new branch
-  `jashan/tool-install-lock` (465c918: a per-tool lock around the reinstall; 2024 passed + the 2 accepted
-  environment failures; integration 366c28f 2150 passed). tt-cli PRs A, B and C and the installer-test fix are ready to push, each with PR.md (testing
-  tables include the hardware runs); H0-H8, H10-H17 and H19 pass on Tacit `bde4172` (above). The lead's final gate
-  (20:48Z) matched every count: integration 2149, C 2055, A 2031, B 2086, fix 2018 passed, only the 2 accepted
-  environment failures, no AI attribution. Phase 4 (lead): pin the final Tacit release in the supplement and in A/B.
-- `app`: **done**. Its last fix (900e5eb, DECISIONS 40): a skill written while the language model did not answer
-  says so on step 01 ("the steps are the timeline's drafts and the title is a placeholder") with the re-run, and
-  a later good run clears it. Jobs interrupted before f9416c0 keep their old log without the reason line. Its card is otherwise complete (slices 1-9, handoff.md).
-- `robot`: **done** (M1-M3 and the human-source stretch on main; the last fix, 8b11a3b: a redeploy waits for its
-  own stopped server to release the port instead of calling it foreign).
-- `ui`: **done** (slices 1-5 and the v2 demo script on main).
-- `ui2`: **done** (slices 1-3 and qa's polish on main: About credits the footage and links the shipped notices).
-- `qa`: **final pass on the final release 39835f2** (00:37Z; `.orchestration/v2/evidence/qa/SUMMARY.md`,
-  `reviews/final-39835f2.md`): API 65 passed, 5 failed (all GR00T, Done 2), 3 skipped; Done 3 passes on the real
-  models; Done 4 with the realistic preset: test-id 99/100 (Wilson 94.6-99.8) vs the scripted expert's 100/100,
-  held-out 52/100 (42.3-61.5) vs 99/100; consent, LeRobot and MCAP exports, deploy, a 5-minute soak (619 episodes,
-  0 errors) and a redeploy twice pass; DECISIONS 40 passes end to end; the browser walkthrough on the real stack
-  100 passed, 0 failed (Watch on a real eval matches); the design rubric passes. Its regression rerun and suites
-  merge next. Known small issues for a patch release (degraded mode only): a draft step title cut mid-word, "1
-  steps", and the 7/9 banner naming only GR00T when the LLM is also down. Earlier, **on release 3bdf2bc**: Done 3 passes; Done 4 with the
-  realistic preset passes with honest numbers (test-id 99/100, Wilson 94.6-99.8, vs the scripted expert's
-  100/100; held-out 52/100, 42.3-61.5, vs 99/100); the consent checks pass; a 5-minute soak 0 errors; ui2's pages
-  pass the design review with four small deviations (being fixed); the API suite 64 passed, 7 failed (5 GR00T,
-  the redeploy race and an old interrupted job's log, both being fixed). Earlier, on main 548828f, **Done 3 passes on the real models** (the jars insert now reads "Insert item into jar";
-  checks name jar integrity, insertion and stability), **the consent checks pass** on robot's merged code (dataset
-  409, the CLI's card, a queued export stops when consent is withdrawn), **Done 4 passes** (quick preset: test-ood
-  7/20, Wilson 18.1-56.7, against the scripted expert's 20/20, p 0.0002; MCAP read back; deploy and soak), and ui
-  slice 3 passes the design suite (mock 88, real stack 83). Next: the realistic-preset Done 4 through tt on the
-  release.
+### Cards (all done)
+- `cli`: tt-cli PRs A (`tt tacit`), B (`tt launch tacit`) and C (co-host bundles), the installer-test fix and the
+  install lock, each with PR.md; H0-H8, H10-H17 and H19 pass on the real box. The lead's final gate matched every
+  count (integration 2150, C 2055, A 2031, B 2086, fix 2018, lock 2024 passed; only the 2 accepted environment
+  failures; no AI attribution).
+- `app`: the package, the `tacit` CLI, up/down/status, jobs and logs, the one command renderer, the pipeline API,
+  consent, box telemetry, the content writer (its last fix, DECISIONS 40, 900e5eb), the release script.
+- `robot`: M1-M3 and the human-source stretch: realistic variation with a held-out split, MCAP/ONNX, deploy and
+  soak, Watch, the expert's demonstration export with consent, the ZeroMQ bridge; numbers in `sim/SIM_CARD.md`.
+- `ui`: the shell, Skills, the skill pipeline with the robot in it, New skill, Runs, Box, Watch, the webcam capture,
+  the cut of the demo layer, the v2 demo script.
+- `ui2`: Lessons, the Lesson player, Skill -> Lesson and Audit, Settings, the persona and exchange removal.
+- `qa`: the acceptance suites (`tests/e2e/v2`, `web/e2e`, on main since 9244dba) and the final pass on release
+  39835f2: API 65 passed and 5 failed (all GR00T, Done 2); Done 3 on the real models; Done 4 at the realistic preset
+  (test-id 99/100, Wilson 94.6-99.8, vs the scripted expert's 100/100; held-out 52/100, 42.3-61.5, vs 99/100);
+  consent, exports, deploy, a 5-minute soak with 0 errors, a redeploy twice; DECISIONS 40; 100 browser checks on the
+  real stack in light and dark, 0 failed; the design rubric. Summary: `.orchestration/v2/evidence/qa/SUMMARY.md`;
+  screenshots and a walkthrough video: `.orchestration/v2/evidence/qa/pw/final/`.
 
 ### What runs where
-- tmux session `tacit-v2`: `super` (supervisor) and `qa` (its final walkthrough on the release, from 23:56Z, with
-  its own app on a fresh home); every other card is done and its session has ended.
+- tmux session `tacit-v2`: `super` (supervisor) only; every card is done and its session has ended.
 - Chips: all four with the lead. Vision on chip 0 (:21000-21003, status :21004), speech on chip 1
   (:21010-21012, status :21013), llm on chip 2 (:21020), all healthy in `tt model ps` (00:01Z); the app on :8710 is
   stopped (qa runs its own). Chip 3 free (GR00T down, DECISIONS 37).
@@ -212,36 +197,37 @@ realistic robot pipeline). Decisions with reasons: `.orchestration/v2/DECISIONS.
   the box is shared, other users' images and build cache are not ours to prune).
 
 ### Needs you
-- **Push two small tt-cli fixes (ready, not pushed).** `jashan/tool-install-lock` (465c918, from origin/main, PR.md in
-  `~/tt-cli-wt/tool-install-lock`): concurrent `tt` commands no longer reinstall a tool over each other after a pin
-  change. And Branch `jashan/update-test-fake-installer` (781b357, from
-  origin/main, PR.md in `~/tt-cli-wt/`): `tests/cli/test_self_update_cmd.py::test_update_refreshes_a_stale_cache_once`
-  no longer runs the real tt-installer and firmware update (here it left a `tt-flash` blocked in the driver
-  for 45 minutes; nothing was written, all chips still 19.17.1.0). 2018 tests pass plus the 2 known environment
-  failures (DECISIONS 20, 23).
-- **GR00T N1.7 does not boot on this box with any bundle revision.** `changh95/GR00T-N1.7-3B-p150` hangs at
-  the same step (right after "convert Qwen3VlVisionModel: done", then no log line, no syscalls, no `/health`)
-  with three revisions: b721b26 (Nov, chips 3 and 0, three boots), the v1-era d173d98ee2 (Sep 28) and the
-  pre-megakernel 36a48f0767 (Sep 17, no megakernel DiT). 20 minutes each. So it is neither the megakernel, the
-  chip, tt nor tt-model #181. What all of them share on this stack is the leading suspect: the bundle's tt-metal
-  v0.79.0-dev20260914 against firmware 19.17.1. v1 ran GR00T here on 2026-10-27, so something on the box or in
-  the bundle's base changed since. Tacit runs without it (optional); only the GR00T baseline waits. Yours: raise
-  it with the bundle's author (changh95) with this evidence. Evidence: `.orchestration/v2/evidence/cli/bringup.md`,
-  `.orchestration/v2/evidence/lead/gr00t-premk.txt` (DECISIONS 31, 37).
-- **Report one bundle healthcheck upstream (minor).** `jashansinghTT/gpt-oss-20b-blackhole-fast`'s Docker
-  healthcheck probes `127.0.0.1:8000`, so served on `--port 21020` Docker calls it unhealthy forever although
-  it answers; tt and Tacit probe the real port, so nothing breaks.
-- **History is cleaned; pushing is yours.** The qa run that sat in history is gone (DECISIONS 24: pack 514 to 270
-  MiB, every tip tree identical; `.orchestration/v2/evidence/lead/history-cleanup.md`). A verified backup of the old
-  history is `~/tacit-backup-20261130T2351Z.bundle`. `origin/main` (228c2d9) is an ancestor of main, so pushing
-  main is a fast-forward; push the tag `v2.0.0b1` (39835f2) with it, then set `[tools.tacit] golden_version` in
-  tt-cli PRs A and B to that commit. Every sha after 76d9b77 changed; old-to-new: `history-commit-map.txt`.
+In this order (nothing has been pushed):
+1. **Check the public repo for internal details, then push Tacit**: `main` (a fast-forward of `origin/main` 228c2d9:
+   the history is cleaned, DECISIONS 24, with a verified backup at `~/tacit-backup-20261130T2351Z.bundle`) and the
+   tag `v2.0.0b1` (39835f2, the release commit with the built UI). Every sha after 76d9b77 changed in the cleanup;
+   old-to-new: `.orchestration/v2/evidence/lead/history-commit-map.txt`.
+2. **Push the tt-cli branches and open the PRs** (each has PR.md in its worktree under `~/tt-cli-wt/`): C
+   `jashan/cohost-bundles`, the installer-test fix `jashan/update-test-fake-installer` (781b357) and the install
+   lock `jashan/tool-install-lock` (465c918) to main; A `jashan/tacit-command` to beta/1.3; B `jashan/launch-tacit` as
+   a draft on #129. Before A and B: set `[tools.tacit] golden_version` to `39835f2…` (the pushed release commit).
+   Every branch passes its suite with only the 2 accepted environment failures (DECISIONS 20, 23).
+3. **tt-model-manager #214 merged, then PR C's tt-model pin bump; republish the speech bundle (r4) for #214**;
+   decide whether to publish the vision bundle (two non-commercial models: HaMeR/MANO, VGGT).
+4. **GR00T N1.7 does not boot on this box with any bundle revision.** `changh95/GR00T-N1.7-3B-p150` hangs right
+   after "convert Qwen3VlVisionModel: done" (no log line, no syscalls, no `/health`) with b721b26 (Nov, chips 3 and 0),
+   the v1-era d173d98ee2 and the pre-megakernel 36a48f0767: so not the megakernel, the chip, tt or tt-model #181.
+   The leading suspect is the bundle's tt-metal v0.79.0-dev20260914 against firmware 19.17.1. Tacit runs without it
+   (optional); only the GR00T baseline waits. Raise it with the bundle's author. Evidence:
+   `.orchestration/v2/evidence/cli/bringup.md`, `.orchestration/v2/evidence/lead/gr00t-premk.txt` (DECISIONS 31, 37).
+5. **Minor, upstream**: `jashansinghTT/gpt-oss-20b-blackhole-fast`'s Docker healthcheck probes `127.0.0.1:8000`, so
+   on `--port 21020` Docker calls it unhealthy although it answers (tt and Tacit probe the real port).
+6. **Known small issues for a patch release** (none blocks; qa's final review): with the language model down, a
+   draft step title is cut mid-word, a summary reads "1 steps", and the pipeline banner names only GR00T; the
+   Deploy step reads "Not run" once a deployment is stopped; Settings -> Box shows no tt-cli version (the backend
+   reports none); the work instruction's headings are one size down (accepted: it keeps the page outline right).
+   Held-out generalisation of the robot policy (52/100 vs the expert's 99/100) is the next robot lever (more
+   data or DAgger with better perception).
 - The standing list (pushes, PRs, publishing, upstream merges) is in PLAN.md "Needs the user".
 
 ### Next
-`qa`'s final walkthrough on the release (H9 on every page, Done 3, Done 4, consent, DECISIONS 40, redeploy, Watch),
-Docs are current: README, SPEC's v2 note and the v2 demo script (docs/DEMO.md). Then the lead merges qa's suites,
-writes the final STATUS and `.orchestration/v2/DONE`.
+Nothing for the team: every card is done and `.orchestration/v2/DONE` is written. The models keep serving on chips
+0-2 (vision, speech, llm); chip 3 is free. Resume work by talking to a card or the lead (below).
 
 Watch: `tmux attach -t tacit-v2`, `deploy/team/v2/board.sh`, `python3 deploy/team/v2/peek.py <card> 20`.
 

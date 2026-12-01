@@ -1,6 +1,6 @@
 # Status: lead
-State: running
-Updated: 2026-12-01T00:46:30+00:00
+State: done
+Updated: 2026-12-01T00:54:07+00:00
 
 ## Works
 - Five workers live in tmux `tacit-v2` (app, robot, ui, qa, ui2; cli's card complete, ui2 enabled 20:33Z); supervisor up.
@@ -27,6 +27,8 @@ Updated: 2026-12-01T00:46:30+00:00
   Tacit fc51e7e) so tt tacit works for every session; checked with tt tacit status --help.
 
 ## Next
+- 00:5xZ: qa's suites merged (9244dba) and its final evidence committed (b0e0da4); every suite green on b0e0da4;
+  STATUS final; .orchestration/v2/DONE written. Every card done. What is left is the user's (STATUS: Needs you).
 - 23:5xZ: history cleaned (fe2ea6d; bundle ~/tacit-backup-20261130T2351Z.bundle; pack 514->270 MiB; trees identical).
   Final release v2.0.0b1 = 39835f2 (main fe2ea6d), tt pinned (backup .bak-3bdf2bc), served OK from a scratch home.
   qa running its final walkthrough (v2/qa dac223f). README + SPEC v2 note done (de3e059); OVERVIEW current.
