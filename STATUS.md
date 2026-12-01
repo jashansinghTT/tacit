@@ -2,7 +2,7 @@
 
 ## v2 (in progress)
 
-Updated: 2026-12-01 00:01 UTC by the lead (tacit-v2-lead)
+Updated: 2026-12-01 00:46 UTC by the lead (tacit-v2-lead)
 
 **State: Phase 4. Every card's work is on main, history is cleaned (DECISIONS 24), and the final local release `v2.0.0b1` = `39835f2` is pinned in tt; qa runs its final walkthrough on it. `tt launch tacit` works on the real box, the content passes qa's checks on the real models, the robot pipeline reports honest numbers, and every page is rebuilt on Vesper. GR00T's bundle hangs on this box (yours to raise).** The plan is
 `.orchestration/v2/PLAN.md` (Tacit on tt-cli: `tt launch tacit`, `tt tacit …`, a simple Vesper UI, a
@@ -184,7 +184,14 @@ realistic robot pipeline). Decisions with reasons: `.orchestration/v2/DECISIONS.
   own stopped server to release the port instead of calling it foreign).
 - `ui`: **done** (slices 1-5 and the v2 demo script on main).
 - `ui2`: **done** (slices 1-3 and qa's polish on main: About credits the footage and links the shipped notices).
-- `qa`: paused for the history rewrite (v2/qa d4ee681). **On release 3bdf2bc**: Done 3 passes; Done 4 with the
+- `qa`: **final pass on the final release 39835f2** (00:37Z; `.orchestration/v2/evidence/qa/SUMMARY.md`,
+  `reviews/final-39835f2.md`): API 65 passed, 5 failed (all GR00T, Done 2), 3 skipped; Done 3 passes on the real
+  models; Done 4 with the realistic preset: test-id 99/100 (Wilson 94.6-99.8) vs the scripted expert's 100/100,
+  held-out 52/100 (42.3-61.5) vs 99/100; consent, LeRobot and MCAP exports, deploy, a 5-minute soak (619 episodes,
+  0 errors) and a redeploy twice pass; DECISIONS 40 passes end to end; the browser walkthrough on the real stack
+  100 passed, 0 failed (Watch on a real eval matches); the design rubric passes. Its regression rerun and suites
+  merge next. Known small issues for a patch release (degraded mode only): a draft step title cut mid-word, "1
+  steps", and the 7/9 banner naming only GR00T when the LLM is also down. Earlier, **on release 3bdf2bc**: Done 3 passes; Done 4 with the
   realistic preset passes with honest numbers (test-id 99/100, Wilson 94.6-99.8, vs the scripted expert's
   100/100; held-out 52/100, 42.3-61.5, vs 99/100); the consent checks pass; a 5-minute soak 0 errors; ui2's pages
   pass the design review with four small deviations (being fixed); the API suite 64 passed, 7 failed (5 GR00T,

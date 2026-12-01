@@ -1,6 +1,6 @@
 # Status: lead
 State: running
-Updated: 2026-12-01T00:01:22+00:00
+Updated: 2026-12-01T00:46:30+00:00
 
 ## Works
 - Five workers live in tmux `tacit-v2` (app, robot, ui, qa, ui2; cli's card complete, ui2 enabled 20:33Z); supervisor up.
@@ -30,7 +30,8 @@ Updated: 2026-12-01T00:01:22+00:00
 - 23:5xZ: history cleaned (fe2ea6d; bundle ~/tacit-backup-20261130T2351Z.bundle; pack 514->270 MiB; trees identical).
   Final release v2.0.0b1 = 39835f2 (main fe2ea6d), tt pinned (backup .bak-3bdf2bc), served OK from a scratch home.
   qa running its final walkthrough (v2/qa dac223f). README + SPEC v2 note done (de3e059); OVERVIEW current.
-  DEMO.md merged (b10aefc); ui done. Waiting only on qa's final walkthrough; then merge its suites, final STATUS, DONE.
+  DEMO.md merged (b10aefc); ui done. qa FINAL on 39835f2 at 00:37Z (API 65/5 GR00T, Done 3/4, H9 100/0); regression
+  rerun and suites to merge next; then final STATUS, DONE. Small degraded-mode issues listed for a patch release.
 - Hardware: all chips with the lead; vision/speech/llm healthy. Chip 3 free: GR00T's pre-megakernel revision
   hung like the others (20:36-20:56Z), stopped through tt, recipe revision re-pulled, my pulled image removed;
   DECISIONS 37: no more tries, robot reports the GR00T baseline as not run. Disk 87 GB.
