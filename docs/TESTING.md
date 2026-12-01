@@ -8,9 +8,9 @@ What is under test:
 
 | Piece | Version |
 |---|---|
-| Tacit | `v2.0.0b1`, release commit `7b406375ae895951b1532ce2d6ab2d1e4d09c6dc` (tag `v2.0.0b1`) |
+| Tacit | `v2.0.0b2`, release commit `19d170e4e088d4170c7a650181e5c1cef5e4a7b1` (tag `v2.0.0b2`) |
 | tt-cli | branch `jashan/tacit-integration`: `tt tacit` ([#140](https://github.com/tenstorrent/tt-cli/pull/140)), `tt launch tacit` ([#141](https://github.com/tenstorrent/tt-cli/pull/141), on #129), cohost-aware `tt serve` / `tt model ps` ([#139](https://github.com/tenstorrent/tt-cli/pull/139)), the tool install lock ([#138](https://github.com/tenstorrent/tt-cli/pull/138)) and the installer-test fix ([#137](https://github.com/tenstorrent/tt-cli/pull/137)), merged together for testing only |
-| tt-model | `feat/cohost-runtime` 4986b0f of tt-model-manager, until tt-model-manager #214 is on `main` |
+| tt-model | tt-model-manager `main` d121c50 (cohost on [tt-cohost](https://github.com/jashansinghTT/tt-cohost)), the one #139 pins; tt installs it itself. Speech serves `jashansinghTT/cohost-speech-blackhole` r4 (Hub revision c9c8ebc) |
 
 Mark each step pass or fail. A step's "Expect" line is the pass condition.
 
@@ -39,11 +39,11 @@ Mark each step pass or fail. A step's "Expect" line is the pass condition.
 | # | Run | Expect |
 |---|---|---|
 | B1 | `uv tool install --force "git+https://github.com/tenstorrent/tt-cli@jashan/tacit-integration"` then `tt --version` | `tt 1.3.0b1` |
-| B2 | Install the cohost-capable tt-model beside the one on your PATH:<br>`UV_TOOL_DIR=~/.local/share/tt-cohost/tools UV_TOOL_BIN_DIR=~/.local/share/tt-cohost/bin uv tool install --python 3.10 "tt-model @ git+https://github.com/tenstorrent/tt-model-manager@4986b0f"`<br>`export TT_TOOL_BIN_TT_MODEL=~/.local/share/tt-cohost/bin/tt-model` | `$TT_TOOL_BIN_TT_MODEL --version` prints a version. Keep the export in every shell you test from (without it the speech group fails with `unsupported kind 'cohost'`) |
+| B2 | `echo ${TT_TOOL_BIN_TT_MODEL:-unset}` | `unset`: tt installs the tt-model it pins (tt-model-manager `main` d121c50) on first use. If an earlier version of this plan had you export it for 4986b0f, `unset TT_TOOL_BIN_TT_MODEL`: Tacit 2.0.0b2 refuses that tt-model ("This tt-model cannot serve co-host groups") and the speech r4 image does not run on it |
 | B3 | `tt launch list` | a `tacit` row: web service, "its own recipe (9 models, 4 chips)"; nothing is installed yet |
 | B4 | `tt tacit status` | Tacit not installed; chips 0-3 free |
 | B5 | `tt launch tacit --dry-run` | "tacit is not installed yet; `tt launch tacit` installs it, then picks a recipe." Nothing installs |
-| B6 | `tt launch tacit` and answer `y` | Installs Tacit `2.0.0b1 (7b40637)`, then one row per group: vision (chip 0, built on this box the first time), speech (chip 1), llm (chip 2), gr00t (chip 3, optional). Ends with the app address `http://127.0.0.1:8710`. A first run downloads and builds for 30-60 minutes; with warm caches it takes about 4.5 minutes. GR00T stays "booting": see Known issues |
+| B6 | `tt launch tacit` and answer `y` | Installs Tacit `2.0.0b2 (19d170e)`, then one row per group: vision (chip 0, built on this box the first time), speech (chip 1), llm (chip 2), gr00t (chip 3, optional). Ends with the app address `http://127.0.0.1:8710`. A first run downloads and builds for 30-60 minutes; with warm caches it takes about 4.5 minutes. GR00T stays "booting": see Known issues |
 | B7 | `tt launch tacit` again | "Tacit is already running at http://127.0.0.1:8710" within a few seconds; no container restarts |
 | B8 | `tt model ps` and `tt tacit status` | vision, speech and llm healthy on chips 0, 1 and 2 (not stuck at "starting"); status `degraded` only because of GR00T |
 
