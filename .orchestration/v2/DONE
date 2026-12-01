@@ -1,5 +1,5 @@
 Tacit v2 is done, except GR00T (2026-12-01T00:54:07Z, the lead).
 
-Final main: the commit that adds this file. Final local release: v2.0.0b1 = 39835f2bc45a3da3780ec1e54e6f2011cb394124 (main fe2ea6d plus the built UI), pinned in tt's local supplement.
+Final main: the commit that adds this file. Final local release: v2.0.0b1 = 7b406375ae895951b1532ce2d6ab2d1e4d09c6dc (main fe2ea6d plus the built UI), pinned in tt's local supplement.
 qa's final pass on that release meets every "Done means" item except GR00T's (Done 1-2): .orchestration/v2/evidence/qa/SUMMARY.md.
 Every card is done. Nothing was pushed. What is left is the user's: STATUS.md, "Needs you" (push Tacit and the tag, push the tt-cli branches and open the PRs, the tt-model-manager and bundle items, GR00T's bundle).

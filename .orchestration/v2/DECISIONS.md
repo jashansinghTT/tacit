@@ -325,3 +325,14 @@ old entry (supersede it with a new one instead).
     stay, because earlier reviews link to them. Why: five intermediate real-stack runs had produced 117 MB of
     near-identical full-page PNGs, more than the 77 MB DECISIONS 24 removes from history. A public repository
     should carry the evidence that backs a claim, once.
+
+42. **Before the first push, the box's host name is scrubbed from the unpushed history, and the release is pushed.**
+    The user asked the planning session to publish: push Tacit `main` and the `v2.0.0b1` tag, pin tt-cli to it, push
+    the tt-cli branches and open their PRs, with step-by-step testing for each. A scan of everything not yet on
+    `origin/main` found no secrets, Slack or document links, e-mail addresses or customer details, but it found the
+    internal host name in 31 files (box.json evidence, prompts, notes) and a colleague's user name. v1 never
+    published host names (it wrote `<box>`). A partial `git filter-repo --replace-text` over `origin/main..main` and
+    the tag replaced them with `<box>` and dropped the user name; `origin/main` is untouched, so the push is still a
+    fast-forward. Every sha after 228c2d9 changed again: the release `39835f2` is now `7b40637`
+    (old-to-new map `evidence/lead/history-commit-map-2.txt`; backup `~/tacit-backup-20261201T1641Z-prescrub.bundle`).
+    `docs/TESTING.md` is the step-by-step test plan for the release and the tt-cli PRs.

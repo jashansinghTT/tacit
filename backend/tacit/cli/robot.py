@@ -216,7 +216,7 @@ def register(app: typer.Typer) -> None:
     @_verb
     def evaluate(target: str = typer.Argument(..., help="Run id (tr_...) or scripted."),
                  skill: str = typer.Option(..., "--skill", help="Skill id whose task to evaluate on."),
-                 split: str = typer.Option(None, "--split", help="Comma-separated: val, test-id (test-ood comes later)."),
+                 split: str = typer.Option(None, "--split", help="Comma-separated: val, test-id, test-ood."),
                  episodes: int = typer.Option(None, "--episodes", help="Episodes per split (realistic: 100)."),
                  baseline: str = typer.Option(None, "--baseline", help="scripted or a run id, on the same seeds."),
                  workers: int = typer.Option(None, "--workers"),

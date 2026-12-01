@@ -30,6 +30,7 @@ optional ninth.
 - [Overview](docs/OVERVIEW.md): what it does, the models on each chip, how to run and develop it
 - [Demo script](docs/DEMO.md) (6 minutes) · [Why it is hard to copy](docs/MOAT.md)
 - [Spec](docs/SPEC.md) · [API](docs/API.md) · [Status and test evidence](STATUS.md)
+- [Testing](docs/TESTING.md): a step-by-step plan, with what to expect at each step
 
 Quick start on a Tenstorrent box (four Blackhole chips): `tt launch tacit` with Tenstorrent's `tt` CLI, or from a
 checkout `tacit setup && tacit up`, then open http://127.0.0.1:8710. See [Run it](docs/OVERVIEW.md#run-it).

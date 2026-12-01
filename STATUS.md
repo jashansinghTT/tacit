@@ -4,7 +4,7 @@
 
 Updated: 2026-12-01 00:54 UTC by the lead (tacit-v2-lead)
 
-**State: done, except GR00T.** Every card's work is on main (9244dba), the history is cleaned (DECISIONS 24), and the final local release `v2.0.0b1` = `39835f2` installs through tt. qa's final pass on that release meets every "Done means" item except GR00T's (Done 1-2): `tt launch tacit` works on the real box, a video becomes a skill on the real models, the robot pipeline runs from the CLI and the UI with honest numbers, and every page is rebuilt on Vesper and passes 100 browser checks on the real stack. GR00T's bundle hangs on this box (yours to raise). Nothing is pushed: that, and the order to do it in, is under "Needs you".** The plan is
+**State: done, except GR00T.** Every card's work is on main (9244dba), the history is cleaned (DECISIONS 24), and the final local release `v2.0.0b1` = `7b40637` installs through tt. qa's final pass on that release meets every "Done means" item except GR00T's (Done 1-2): `tt launch tacit` works on the real box, a video becomes a skill on the real models, the robot pipeline runs from the CLI and the UI with honest numbers, and every page is rebuilt on Vesper and passes 100 browser checks on the real stack. GR00T's bundle hangs on this box (yours to raise). Nothing is pushed: that, and the order to do it in, is under "Needs you".** The plan is
 `.orchestration/v2/PLAN.md` (Tacit on tt-cli: `tt launch tacit`, `tt tacit …`, a simple Vesper UI, a
 realistic robot pipeline). Decisions with reasons: `.orchestration/v2/DECISIONS.md` (41). Interfaces:
 `.orchestration/v2/CONTRACT.md`.
@@ -30,9 +30,9 @@ realistic robot pipeline). Decisions with reasons: `.orchestration/v2/DECISIONS.
 - **Failure cards can be checked on purpose**: `TACIT_FAULT=<job kind>` at app start makes those jobs
   fail through their real failure path (test-only, 89a3e98); a robot-side error shows on the robot steps
   instead of breaking the pipeline page.
-- **The final local release installs through tt** (DECISIONS 15): `v2.0.0b1` = `39835f2` (main `fe2ea6d`, every
+- **The final local release installs through tt** (DECISIONS 15): `v2.0.0b1` = `7b40637` (main `fe2ea6d`, every
   card's work plus the built UI, after the history cleanup). tt's local supplement pins it; `tt tacit exec
-  --version` installed it in one go (the install lock is in) and prints `tacit 2.0.0b1 (39835f2)`; served from a
+  --version` installed it in one go (the install lock is in) and prints `tacit 2.0.0b1 (7b40637)`; served from a
   scratch home it answers `/api/health` and every page, and ships `notices.txt`. Never pushed. The tag is remade as merges land; nothing is
   pushed. Evidence: `.orchestration/v2/evidence/app/release.md`.
 - **Tacit's side of the tt contract** (app slice 3, 8c61b69): `tacit recipes --json`, `tacit status --json`,
@@ -94,7 +94,7 @@ realistic robot pipeline). Decisions with reasons: `.orchestration/v2/DECISIONS.
   endpoint) in 3 min 40 s warm (917 s cold); `tt model ps` shows it healthy from its status port.
   Evidence: `.orchestration/v2/evidence/cli/hardware.md`.
 - **`tt tacit …` works on this box for every session**: `env.sh` points tt at the local supplement
-  (`~/.local/share/tacit-v2/supplement-local.toml`), which installs Tacit `39835f2` from this checkout until it is
+  (`~/.local/share/tacit-v2/supplement-local.toml`), which installs Tacit `7b40637` from this checkout until it is
   pushed (backups of the old pins next to it).
 - **Eight of the nine models serve through tt** (all but GR00T; cli step 1): `tt serve … --detach` on
   tt-cli branch C with the cohost-capable tt-model; vision (chip 0, local build, 626 s cold), speech
@@ -182,7 +182,7 @@ realistic robot pipeline). Decisions with reasons: `.orchestration/v2/DECISIONS.
   the cut of the demo layer, the v2 demo script.
 - `ui2`: Lessons, the Lesson player, Skill -> Lesson and Audit, Settings, the persona and exchange removal.
 - `qa`: the acceptance suites (`tests/e2e/v2`, `web/e2e`, on main since 9244dba) and the final pass on release
-  39835f2: API 65 passed and 5 failed (all GR00T, Done 2); Done 3 on the real models; Done 4 at the realistic preset
+  7b40637: API 65 passed and 5 failed (all GR00T, Done 2); Done 3 on the real models; Done 4 at the realistic preset
   (test-id 99/100, Wilson 94.6-99.8, vs the scripted expert's 100/100; held-out 52/100, 42.3-61.5, vs 99/100);
   consent, exports, deploy, a 5-minute soak with 0 errors, a redeploy twice; DECISIONS 40; 100 browser checks on the
   real stack in light and dark, 0 failed; the design rubric. Summary: `.orchestration/v2/evidence/qa/SUMMARY.md`;
@@ -200,12 +200,12 @@ realistic robot pipeline). Decisions with reasons: `.orchestration/v2/DECISIONS.
 In this order (nothing has been pushed):
 1. **Check the public repo for internal details, then push Tacit**: `main` (a fast-forward of `origin/main` 228c2d9:
    the history is cleaned, DECISIONS 24, with a verified backup at `~/tacit-backup-20261130T2351Z.bundle`) and the
-   tag `v2.0.0b1` (39835f2, the release commit with the built UI). Every sha after 76d9b77 changed in the cleanup;
+   tag `v2.0.0b1` (7b40637, the release commit with the built UI). Every sha after 76d9b77 changed in the cleanup;
    old-to-new: `.orchestration/v2/evidence/lead/history-commit-map.txt`.
 2. **Push the tt-cli branches and open the PRs** (each has PR.md in its worktree under `~/tt-cli-wt/`): C
    `jashan/cohost-bundles`, the installer-test fix `jashan/update-test-fake-installer` (781b357) and the install
    lock `jashan/tool-install-lock` (465c918) to main; A `jashan/tacit-command` to beta/1.3; B `jashan/launch-tacit` as
-   a draft on #129. Before A and B: set `[tools.tacit] golden_version` to `39835f2…` (the pushed release commit).
+   a draft on #129. Before A and B: set `[tools.tacit] golden_version` to `7b40637…` (the pushed release commit).
    Every branch passes its suite with only the 2 accepted environment failures (DECISIONS 20, 23).
 3. **tt-model-manager #214 merged, then PR C's tt-model pin bump; republish the speech bundle (r4) for #214**;
    decide whether to publish the vision bundle (two non-commercial models: HaMeR/MANO, VGGT).
