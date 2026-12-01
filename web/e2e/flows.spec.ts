@@ -418,12 +418,9 @@ test.describe('the rest', () => {
     const run = new Run(page, info)
     await run.time('box page', 3, async () => {
       await page.goto('/box')
-      await expect(page.getByTestId('chip-map')).toBeVisible()
+      await expect(page.getByTestId('board')).toBeVisible()   // v2 Box: the two cards with their chips (the 3D chip map is cut)
     })
-    for (const id of [0, 1, 2, 3]) {
-      await expect(page.getByTestId(`chip-panel-${id}`)).toBeVisible()
-      await expect(page.getByTestId(`chip-panel-${id}`).getByText(/^ok$/i).first(), `chip ${id} status badge`).toBeVisible()
-    }
+    for (const id of [0, 1, 2, 3]) await expect(page.getByTestId(`device-${id}`), `chip ${id}`).toBeVisible()
     const rows = page.locator('[data-testid^="model-"]')
     await expect(rows).toHaveCount(9)
     const box = await api<{ chips: { models: { name: string; healthy: boolean }[] }[] }>(page, '/api/box')
