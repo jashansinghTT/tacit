@@ -33,11 +33,14 @@ async function caption(page: Page, text: string, ms = 3200) {
       document.body.appendChild(el)
     }
     el.textContent = t
+    el.style.visibility = 'visible'
   }, text)
   await page.waitForTimeout(ms * PACE)
 }
 
 async function point(page: Page, selector: ReturnType<Page['locator']>) {
+  // the last caption belongs to the last scene: hide it until this one's caption comes
+  await page.evaluate(() => document.getElementById('qa-caption')?.style.setProperty('visibility', 'hidden'))
   await selector.scrollIntoViewIfNeeded()
   await selector.evaluate((el) => {
     const h = el as HTMLElement
