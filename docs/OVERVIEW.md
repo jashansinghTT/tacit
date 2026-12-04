@@ -52,6 +52,9 @@ tt-robotics open                      # the app's address (and the ssh -L line t
 tt-robotics down                      # stops the app and the groups `up` started; reused groups keep running
 ```
 
+`up`, `down` and `status` are the contract tt-cli calls; [Start, stop and check](LIFECYCLE.md) documents them, their JSON and the
+records they keep.
+
 Every step in the web app shows the exact `tt tacit …` command that does the same thing, and every
 job (from the UI or the CLI) has a live log and a failure card. State lives in `TT_ROBOTICS_HOME`
 (`~/.tt-robotics` when installed; the repository root in a checkout, with data in `data/`).
