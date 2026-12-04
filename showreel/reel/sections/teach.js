@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: 2025-2026 Tenstorrent USA, Inc.
+
 // 6. Teach. The lesson's 3D twin, rendered from the skill's own data (its VGGT cloud and the twin's
 // 3D hands, GET /api/skills/sk_c28f1461/pointcloud and /twin, one processing run) rather than a screen
 // capture, turning slowly; the nine languages the lesson can be taught in flash over it on the

@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: Apache-2.0
+# SPDX-FileCopyrightText: 2025-2026 Tenstorrent USA, Inc.
+
 """Done 2: `tt tacit status` and `tt model ps` show every group healthy, with no endless "starting".
 
 "Healthy" is checked three ways that must agree: TT-Robotics' status, tt's `model ps`, and each member's own

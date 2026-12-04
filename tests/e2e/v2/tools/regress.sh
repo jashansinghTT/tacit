@@ -1,4 +1,7 @@
 #!/usr/bin/env bash
+# SPDX-License-Identifier: Apache-2.0
+# SPDX-FileCopyrightText: 2025-2026 Tenstorrent USA, Inc.
+
 # Regression on a merge (Done 6): every suite in a TT-Robotics checkout and the tt-cli branches, with counts.
 #
 #   tests/e2e/v2/tools/regress.sh [TT_ROBOTICS_CHECKOUT]      # default: this worktree (main merged into v2/qa)

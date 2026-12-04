@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: 2025-2026 Tenstorrent USA, Inc.
+
 // VGGT point clouds (the backend's format: float32 x, y, z, r, g, b per point; y up, z toward the
 // viewer) drawn by a small CPU rasteriser with a z-buffer straight into device pixels.
 import { R } from '../main.js'

@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: Apache-2.0
+# SPDX-FileCopyrightText: 2025-2026 Tenstorrent USA, Inc.
+
 """DECISIONS 40: a skill written without the language model says so (its steps are the timeline's drafts, its title a
 placeholder), and a later run with the model answering clears it. Nothing rewrites it by itself."""
 from __future__ import annotations

@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: Apache-2.0
+# SPDX-FileCopyrightText: 2025-2026 Tenstorrent USA, Inc.
+
 """CONTRACT sections 1, 2, 2b and 4 at the API and CLI level: the pieces every 'Done means' flow stands on."""
 from __future__ import annotations
 

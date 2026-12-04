@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: Apache-2.0
+# SPDX-FileCopyrightText: 2025-2026 Tenstorrent USA, Inc.
+
 """F4 practice: align the trainee's hands to the expert's for the current step and give one concrete hint.
 
 Features are camera-independent: hand positions relative to the shoulders (in shoulder widths), grip

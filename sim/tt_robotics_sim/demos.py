@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: Apache-2.0
+# SPDX-FileCopyrightText: 2025-2026 Tenstorrent USA, Inc.
+
 """Demonstrations: the scripted expert under randomised starts, with noise injection (DART).
 
 Noise goes into the executed command, never into the recorded label: the label at every step is

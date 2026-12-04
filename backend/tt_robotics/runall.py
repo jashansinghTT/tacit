@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: Apache-2.0
+# SPDX-FileCopyrightText: 2025-2026 Tenstorrent USA, Inc.
+
 """`POST /api/skills/{id}/run` (DECISIONS 29): one `run` job that takes a skill through its remaining
 steps (the skill from its video, the task check, a dataset, training, evaluation), each as its own child
 job started through the same endpoint its step's button and its CLI verb use.

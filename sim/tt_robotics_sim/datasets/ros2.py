@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: Apache-2.0
+# SPDX-FileCopyrightText: 2025-2026 Tenstorrent USA, Inc.
+
 """ROS 2 MCAP export (rosbag2's default storage since Iron): one file per episode, standard types.
 
 Written with `mcap-ros2-support` (no ROS installation needed); `ros2 bag play`, Foxglove and

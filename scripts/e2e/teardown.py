@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: Apache-2.0
+# SPDX-FileCopyrightText: 2025-2026 Tenstorrent USA, Inc.
+
 """Remove what a browser run made (listed in <run>/created.json by flows.spec.ts).
 
   teardown.py <run_dir> <playwright_exit_status>

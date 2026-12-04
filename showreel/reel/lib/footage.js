@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: 2025-2026 Tenstorrent USA, Inc.
+
 // The vase footage as a camera-moved plate. Coordinates are the app's sample pixels (1280×720,
 // the space the tracks are in); plates are 2560×1440 (2 plate px per sample px), so overlays drawn
 // with toStage() line up with the picture exactly.

@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: Apache-2.0
+# SPDX-FileCopyrightText: 2025-2026 Tenstorrent USA, Inc.
+
 """Rewrite .orchestration/evidence/qa/RESULTS.md from the run folders under .orchestration/evidence/qa/runs/.
 
 API runs (pytest, tests/e2e) write `<UTC>-api/results.json`; browser runs (Playwright, web/e2e) write

@@ -32,6 +32,7 @@ optional ninth.
 - [Spec](docs/SPEC.md) · [API](docs/API.md) · [Status and test evidence](STATUS.md)
 - [Testing](docs/TESTING.md): a step-by-step plan, with what to expect at each step
 - [Start, stop and check](docs/LIFECYCLE.md): `tt-robotics up | down | status`, their JSON and the records they keep
+- [Open-source readiness](docs/OSS-READINESS.md): licence, notices, the history scan and what is left before publication
 
 Quick start on a Tenstorrent box (four Blackhole chips): `tt launch tacit` with Tenstorrent's `tt` CLI, or from a
 checkout `tt-robotics setup && tt-robotics up`, then open http://127.0.0.1:8710. See [Run it](docs/OVERVIEW.md#run-it).
@@ -39,3 +40,10 @@ checkout `tt-robotics setup && tt-robotics up`, then open http://127.0.0.1:8710.
 The sample experts and trainees are fictional; sample videos are Pexels and Pixabay stock footage, credited
 in the app (Settings → About, which also links the third-party notices). Some
 models are non-commercial (HaMeR/MANO, VGGT): see [Licences and limits](docs/OVERVIEW.md#licences-and-limits).
+
+## Contributing and licence
+
+TT-Robotics is licensed under the [Apache License 2.0](LICENSE); [NOTICE](NOTICE) and
+[web/THIRD_PARTY_NOTICES.md](web/THIRD_PARTY_NOTICES.md) list the third-party material it bundles or fetches.
+Bug reports and pull requests are welcome: see [CONTRIBUTING.md](CONTRIBUTING.md) and the
+[Code of Conduct](CODE_OF_CONDUCT.md). Report vulnerabilities as described in [SECURITY.md](SECURITY.md), not in a public issue.

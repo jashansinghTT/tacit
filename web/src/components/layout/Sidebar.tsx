@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: 2025-2026 Tenstorrent USA, Inc.
+
 import { useId, useMemo, type ComponentType, type SVGProps } from 'react'
 import { Link, NavLink, useMatch } from 'react-router-dom'
 import { AIVideoGen, CircleAdd, ClockCounterClockwise, Gear, OrgUniversity, QuietBox, Sidebar as SidebarIcon, Tenstorrent } from '@tenstorrent/vesper/icons'

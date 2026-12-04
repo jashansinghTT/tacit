@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: 2025-2026 Tenstorrent USA, Inc.
+
 // 2. "Their hands know things." The cold open freezes; both of her hands light up as the skeletons
 // TT-Robotics tracked on exactly those hands, then the left one lifts into 3D (its MediaPipe world
 // landmarks, playing her real motion in slow motion) while the type lands. On the riser the hand

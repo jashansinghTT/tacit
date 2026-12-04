@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: Apache-2.0
+# SPDX-FileCopyrightText: 2025-2026 Tenstorrent USA, Inc.
+
 """`tt-robotics status`, `up` and `down` against a fake box: board states (ttcli.md D9), parallel start, reuse,
 failure rollback of only what this run started (D3), provenance, the app's port and stop checks (D10)."""
 from __future__ import annotations

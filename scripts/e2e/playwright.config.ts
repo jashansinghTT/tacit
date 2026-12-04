@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: 2025-2026 Tenstorrent USA, Inc.
+
 /**
  * Playwright config for the browser E2E flows (web/e2e/flows.spec.ts) on the real stack.
  *

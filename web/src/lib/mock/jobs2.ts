@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: 2025-2026 Tenstorrent USA, Inc.
+
 // Mock mode: v2 jobs (CONTRACT 2). A job is a plan of stages on a timeline; its snapshot, its log
 // and its socket events are all computed from the time elapsed, so polling, `GET /log` and the
 // socket always agree. Faults mirror the backend's failure cards; cancel goes through `cancelling`.

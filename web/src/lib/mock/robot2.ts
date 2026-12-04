@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: 2025-2026 Tenstorrent USA, Inc.
+
 // Mock mode: the robot v2 API (CONTRACT 3) and the robot steps of a skill's pipeline (CONTRACT 2c).
 // Every rate carries a Wilson 95% interval, as the real one does. History is seeded so the pipeline,
 // Runs and the result views have something real-looking to show.

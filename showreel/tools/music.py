@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: Apache-2.0
+# SPDX-FileCopyrightText: 2025-2026 Tenstorrent USA, Inc.
+
 """Soundtrack takes from MiniMax Music 3 on chip 1 (speech co-host, port 21012).
 
 A take holds chip 1 for its whole generation (about 3 s per second of music), so the coach's voice

@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: 2025-2026 Tenstorrent USA, Inc.
+
 // The reel as a pure function of time. render.mjs calls window.reel.seek(t) for every frame and
 // screenshots the stage; nothing here reads the wall clock.
 import { buildTimeline } from './timeline.js'

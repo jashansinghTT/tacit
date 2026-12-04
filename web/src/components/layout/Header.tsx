@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: 2025-2026 Tenstorrent USA, Inc.
+
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { Menu as MenuIcon } from '@tenstorrent/vesper/icons'
 import { IconButton } from '@tenstorrent/vesper/icon-button'

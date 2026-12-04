@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: Apache-2.0
+# SPDX-FileCopyrightText: 2025-2026 Tenstorrent USA, Inc.
+
 """Robot v2 API (CONTRACT section 3) and the robot side of the pipeline steps (CONTRACT 2c).
 
 Included by `app.py` with one line. The v1 `/api/robot/...` routes are untouched; they are the

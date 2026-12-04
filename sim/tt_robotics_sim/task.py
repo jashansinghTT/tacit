@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: Apache-2.0
+# SPDX-FileCopyrightText: 2025-2026 Tenstorrent USA, Inc.
+
 """Task spec (`task.json`, schema v1): what the robot must do and how it is judged.
 
 A task spec pins everything a number depends on: the program, the scene, the variation per split,

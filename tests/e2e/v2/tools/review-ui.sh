@@ -1,4 +1,7 @@
 #!/usr/bin/env bash
+# SPDX-License-Identifier: Apache-2.0
+# SPDX-FileCopyrightText: 2025-2026 Tenstorrent USA, Inc.
+
 # Review a web branch exactly as committed, on its mock: export web/ at REF from git into a cache dir,
 # install it once per commit, serve it with VITE_TT_ROBOTICS_MOCK=1 on :5729 and run QA's browser suite
 # (web/e2e/v2, light and dark) against it. Never touches the branch's worktree.

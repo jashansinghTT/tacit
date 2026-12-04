@@ -1,3 +1,6 @@
+/* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-FileCopyrightText: 2025-2026 Tenstorrent USA, Inc. */
+
 @import 'tailwindcss';
 /* After tailwindcss, or the layer order breaks (Vesper README). Vesper's components land in the
    components layer, so Tailwind utilities override them. */

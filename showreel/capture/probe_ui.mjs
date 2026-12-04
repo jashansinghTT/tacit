@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: 2025-2026 Tenstorrent USA, Inc.
+
 // Probe: list a page's buttons, tabs and test ids, and save a screenshot.
 import { launch, capturePage } from '../lib/browser.mjs'
 const [url, out, persona] = process.argv.slice(2)

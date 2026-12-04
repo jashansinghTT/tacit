@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: Apache-2.0
+# SPDX-FileCopyrightText: 2025-2026 Tenstorrent USA, Inc.
+
 """Shared HTTP plumbing for the model clients: one pooled client, timing, health and stats."""
 from __future__ import annotations
 

@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: 2025-2026 Tenstorrent USA, Inc.
+
 // One streamed robot run (`WS /ws/robot/{run_id}`).
 //
 // States arrive at 30 Hz. They go into a plain buffer that the 3D view samples every frame with

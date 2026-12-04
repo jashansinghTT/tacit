@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: Apache-2.0
+# SPDX-FileCopyrightText: 2025-2026 Tenstorrent USA, Inc.
+
 """The whole backend flow against mocked model endpoints (real response shapes from fixtures)."""
 from __future__ import annotations
 

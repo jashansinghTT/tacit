@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: Apache-2.0
+# SPDX-FileCopyrightText: 2025-2026 Tenstorrent USA, Inc.
+
 """The `tt-robotics` command line: version, `serve`, and where it keeps its files."""
 from __future__ import annotations
 

@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: Apache-2.0
+# SPDX-FileCopyrightText: 2025-2026 Tenstorrent USA, Inc.
+
 """A task's episodes on another simulator: TT-Robotics' scene, controller, task monitor and observation, someone else's physics.
 
 `ExternalEnv` is what `SimEnv` is to the task code (the task monitor, the observation and its noise model, the

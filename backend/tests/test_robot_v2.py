@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: Apache-2.0
+# SPDX-FileCopyrightText: 2025-2026 Tenstorrent USA, Inc.
+
 """Robot v2 API (CONTRACT 3) with tiny parameters: jobs, artifacts on disk, the queue, pipeline state."""
 from __future__ import annotations
 

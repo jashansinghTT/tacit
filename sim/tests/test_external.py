@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: Apache-2.0
+# SPDX-FileCopyrightText: 2025-2026 Tenstorrent USA, Inc.
+
 """A task's episodes over another simulator's physics (tt_robotics_sim.bridge.external), proved on the MuJoCo reference."""
 
 import threading

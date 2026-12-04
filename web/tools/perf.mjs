@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: 2025-2026 Tenstorrent USA, Inc.
+
 // First-load metrics for a page: FCP, LCP, CLS, JS transferred, and when the hero canvas appears.
 //   node tools/perf.mjs <base> [path]
 import { chromium } from '@playwright/test'

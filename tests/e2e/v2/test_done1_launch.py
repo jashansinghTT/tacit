@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: Apache-2.0
+# SPDX-FileCopyrightText: 2025-2026 Tenstorrent USA, Inc.
+
 """Done 1: `tt launch tacit` brings up 9 models on 4 chips and the app, prints the URL; a second run says
 "already running"; `tt launch stop tacit` stops what it started and nothing else.
 

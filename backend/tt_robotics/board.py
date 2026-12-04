@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: Apache-2.0
+# SPDX-FileCopyrightText: 2025-2026 Tenstorrent USA, Inc.
+
 """What each recipe group is doing on this box (ttcli.md D9), from docker and the models themselves.
 
 A group is ours and running when a container named `tt-model-<manifest_name>-<profile>` holds exactly

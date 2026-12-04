@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: 2025-2026 Tenstorrent USA, Inc.
+
 // The backend fills skills in stage by stage, so a skill that is still processing (or an older
 // record) can miss fields. Normalise once here so every page can rely on the full shape.
 import type { Audit, AuditStep, BoxStatus, Skill, SkillSummary } from './types'

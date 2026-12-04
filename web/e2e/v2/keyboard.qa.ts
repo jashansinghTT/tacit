@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: 2025-2026 Tenstorrent USA, Inc.
+
 import type { Locator, Page } from '@playwright/test'
 import { COPY, expect, resolvePath, saveJson, test } from './lib'
 

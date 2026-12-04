@@ -1,4 +1,7 @@
 #!/usr/bin/env bash
+# SPDX-License-Identifier: Apache-2.0
+# SPDX-FileCopyrightText: 2025-2026 Tenstorrent USA, Inc.
+
 # Pull every TT-Robotics model package (image + weights) so serving never waits on the Hub.
 set -uo pipefail
 TTM="${TTM:-$HOME/tt-robotics/.tools/ttm/bin/tt-model}"

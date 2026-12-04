@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: Apache-2.0
+# SPDX-FileCopyrightText: 2025-2026 Tenstorrent USA, Inc.
+
 """Jobs, logs, commands and pipeline steps (CONTRACT 2 and 2c): what the UI's step panels and the CLI share."""
 from __future__ import annotations
 

@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: Apache-2.0
+# SPDX-FileCopyrightText: 2025-2026 Tenstorrent USA, Inc.
+
 """Shared pieces of the command line: version, hints, output streams and exit codes."""
 from __future__ import annotations
 

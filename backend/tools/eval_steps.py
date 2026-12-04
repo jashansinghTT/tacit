@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: Apache-2.0
+# SPDX-FileCopyrightText: 2025-2026 Tenstorrent USA, Inc.
+
 """Score step segmentation against the sample clips' ground truth.
 
     python backend/tools/eval_steps.py                    # every clip in ground_truth.json, steps from segment_steps()

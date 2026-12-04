@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: Apache-2.0
+# SPDX-FileCopyrightText: 2025-2026 Tenstorrent USA, Inc.
+
 """Statistics for honest robot numbers: intervals, paired tests and sample sizes.
 
 Everything here is exact or closed-form and dependency-free (no scipy):

@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: Apache-2.0
+# SPDX-FileCopyrightText: 2025-2026 Tenstorrent USA, Inc.
+
 """The `tt-robotics` command line. tt-cli forwards `tt tacit <verb> ...` here (CONTRACT 4).
 
 Each module adds its commands with `register(app)`. Nothing heavy (FastAPI, OpenCV, torch) is

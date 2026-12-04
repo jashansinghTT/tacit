@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: Apache-2.0
+# SPDX-FileCopyrightText: 2025-2026 Tenstorrent USA, Inc.
+
 """F6 Skill Exchange: listings, demo licensing with a royalty ledger, and the downloadable skill pack.
 
 No payments: a license is a record and a receipt. The pack never contains video, keyframes or faces:

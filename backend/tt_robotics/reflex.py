@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: Apache-2.0
+# SPDX-FileCopyrightText: 2025-2026 Tenstorrent USA, Inc.
+
 """Reflex (Hack the North 2026): a 5-finger exoskeleton glove that moves a person's fingers.
 
 TT-Robotics turns the expert's recorded hand into the glove's language, so a trainee can feel the skill:

@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: 2025-2026 Tenstorrent USA, Inc.
+
 import { Checkmark } from '@tenstorrent/vesper/icons'
 import { Select } from '@tenstorrent/vesper/select'
 import { Typography } from '@tenstorrent/vesper/typography'

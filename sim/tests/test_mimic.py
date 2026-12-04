@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: Apache-2.0
+# SPDX-FileCopyrightText: 2025-2026 Tenstorrent USA, Inc.
+
 """Demonstrations generated from the expert's own motion (tt_robotics_sim.mimic), from a synthetic processed skill."""
 
 import json

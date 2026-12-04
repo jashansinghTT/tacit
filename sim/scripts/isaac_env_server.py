@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: Apache-2.0
+# SPDX-FileCopyrightText: 2025-2026 Tenstorrent USA, Inc.
+
 """Serve a TT-Robotics task's episodes from Isaac Lab over TT-Robotics' ZeroMQ bridge.
 
 NOT RUN: there is no GPU on the box this was written on (Tenstorrent Blackhole chips only), so the Isaac Lab

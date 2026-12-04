@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: 2025-2026 Tenstorrent USA, Inc.
+
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { blobToBase64, useFrameGrabber } from '@/lib/media'
 import { api, sockets, type AnalysisMsg, type CaptureEventMsg, type CaptureServerMsg, type ServedBy, type Step, type TTRoboticsSocket, type CaptureClientMsg } from '@/lib/api'

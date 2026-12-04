@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: 2025-2026 Tenstorrent USA, Inc.
+
 // Types for the TT-Robotics backend API. Source of truth: docs/API.md (v1 contract).
 // Times are seconds unless a field ends in `_ms`. Pixel coordinates are source-video pixels.
 

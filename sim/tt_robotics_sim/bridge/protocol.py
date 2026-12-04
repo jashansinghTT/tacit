@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: Apache-2.0
+# SPDX-FileCopyrightText: 2025-2026 Tenstorrent USA, Inc.
+
 """The bridge's wire format (the `tt_rsl_rl` pattern): ZeroMQ REQ/REP, one multipart message per call.
 
     part 0     JSON header: {"v": 1, "op" | "ok", ..., "arrays": [{"name", "dtype", "shape"}, ...]}

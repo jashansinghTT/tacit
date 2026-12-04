@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: 2025-2026 Tenstorrent USA, Inc.
+
 // The in-app fake backend for mock mode: a router over the paths in docs/API.md.
 import type { Skill } from '../api/types'
 import { quizSort, samples, seedBox, seedProgress, summarize, users } from './data'

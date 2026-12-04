@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: Apache-2.0
+# SPDX-FileCopyrightText: 2025-2026 Tenstorrent USA, Inc.
+
 """Step-based behaviour-cloning trainer with real validation.
 
     train(dataset_dir, out_dir, TrainConfig(steps=20000, seeds=3), on_event=cb, stop=fn)

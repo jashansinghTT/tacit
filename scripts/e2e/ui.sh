@@ -1,4 +1,7 @@
 #!/usr/bin/env bash
+# SPDX-License-Identifier: Apache-2.0
+# SPDX-FileCopyrightText: 2025-2026 Tenstorrent USA, Inc.
+
 # Browser E2E run: merge the web branches into a throwaway branch, build, serve, and run the Playwright flows.
 #
 #   scripts/e2e/ui.sh [--no-merge] [--no-build] [playwright args...]     e.g. scripts/e2e/ui.sh -g F7

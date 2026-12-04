@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: Apache-2.0
+# SPDX-FileCopyrightText: 2025-2026 Tenstorrent USA, Inc.
+
 """F1 live capture: analyse webcam frames, mark steps, ask the expert why out loud, transcribe the answer."""
 from __future__ import annotations
 

@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: Apache-2.0
+# SPDX-FileCopyrightText: 2025-2026 Tenstorrent USA, Inc.
+
 """Map an expert's wrist path from the camera frame into the robot's workspace.
 
 Input: wrist positions in metres in the camera frame (OpenCV: x right, y down, z forward), as

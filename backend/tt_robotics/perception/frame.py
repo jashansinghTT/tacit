@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: Apache-2.0
+# SPDX-FileCopyrightText: 2025-2026 Tenstorrent USA, Inc.
+
 """One analysed frame: MediaPipe on CPU, then HaMeR, Gaze-LLE and RF-DETR on chip 0, concurrently."""
 from __future__ import annotations
 

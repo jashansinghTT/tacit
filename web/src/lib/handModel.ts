@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: 2025-2026 Tenstorrent USA, Inc.
+
 // A simple articulated hand: 21 MediaPipe-ordered landmarks from a finger curl amount.
 // Used by the landing hero's ghost hands and by the mock-mode scene.
 import type { Vec3 } from './api/types'

@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: Apache-2.0
+# SPDX-FileCopyrightText: 2025-2026 Tenstorrent USA, Inc.
+
 """The one place a `tt ...` command string is made (CONTRACT 2c).
 
 Every `job.cli`, `stages[i].cli` and pipeline step `command` comes from `render` or `render_tt`, so

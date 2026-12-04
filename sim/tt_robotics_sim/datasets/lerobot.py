@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: Apache-2.0
+# SPDX-FileCopyrightText: 2025-2026 Tenstorrent USA, Inc.
+
 """LeRobot datasets: v3.0 (LeRobot >= 0.4, the default) and v2.1 (GR00T, older tools), plus a validator.
 
 Layouts follow what LeRobot itself writes (checked against `LeRobotDataset.create` in LeRobot 0.7):

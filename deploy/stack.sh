@@ -1,4 +1,7 @@
 #!/usr/bin/env bash
+# SPDX-License-Identifier: Apache-2.0
+# SPDX-FileCopyrightText: 2025-2026 Tenstorrent USA, Inc.
+
 # TT-Robotics stack control.
 #   stack.sh up            start every model group that is not answering, then the backend
 #   stack.sh up-models     model groups only

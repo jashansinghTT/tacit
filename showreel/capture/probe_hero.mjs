@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: 2025-2026 Tenstorrent USA, Inc.
+
 // Probe: is the landing hero deterministic and smooth on the fake clock, and how fast is a 2x frame?
 import { launch, capturePage, recordFrames, APP, DATA } from '../lib/browser.mjs'
 const browser = await launch()

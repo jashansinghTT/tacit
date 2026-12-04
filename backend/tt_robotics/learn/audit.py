@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: Apache-2.0
+# SPDX-FileCopyrightText: 2025-2026 Tenstorrent USA, Inc.
+
 """Quality and safety use case: compare a worker's recorded run with the expert's skill, step by step.
 
 Each expert step is looked for in the run (in order), matched on the objects handled and the hand's

@@ -1,4 +1,7 @@
 #!/usr/bin/env bash
+# SPDX-License-Identifier: Apache-2.0
+# SPDX-FileCopyrightText: 2025-2026 Tenstorrent USA, Inc.
+
 # Run the TT-Robotics backend (serves the API and the built web app on 127.0.0.1:8710).
 set -euo pipefail
 cd "$HOME/tt-robotics"

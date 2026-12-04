@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: Apache-2.0
+# SPDX-FileCopyrightText: 2025-2026 Tenstorrent USA, Inc.
+
 """A fake box for `tt_robotics.board.Box`: containers, health URLs, open ports, processes, and what
 `tt-model serve` / `tt-model stop` do to them. Nothing touches docker, the network or a chip."""
 from __future__ import annotations

@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: Apache-2.0
+# SPDX-FileCopyrightText: 2025-2026 Tenstorrent USA, Inc.
+
 """gpt-oss-20b turns an observed timeline into a lesson: steps, the why, an SOP, a quiz and a robot program."""
 from __future__ import annotations
 

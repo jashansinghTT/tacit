@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: Apache-2.0
+# SPDX-FileCopyrightText: 2025-2026 Tenstorrent USA, Inc.
+
 """VGGT-based verification (is this a real, rigid scene?) and the 3D digital twin of the expert."""
 from __future__ import annotations
 

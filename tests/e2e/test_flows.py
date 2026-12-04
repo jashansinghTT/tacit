@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: Apache-2.0
+# SPDX-FileCopyrightText: 2025-2026 Tenstorrent USA, Inc.
+
 """The seven E2E flows of SPEC section 9, at the API level, on the real stack (backend 8710, models on 4 chips).
 
 Run: `uv run --project tests/e2e pytest tests/e2e` (see tests/e2e/README.md). Each test records its timings

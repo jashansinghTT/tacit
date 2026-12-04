@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: Apache-2.0
+# SPDX-FileCopyrightText: 2025-2026 Tenstorrent USA, Inc.
+
 """Evaluation over a task's splits: parallel episodes, intervals, paired baselines, failure taxonomy.
 
     evaluate(spec, target, splits=("test_id",), episodes=None, workers=6, baseline=None, ...)

@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: 2025-2026 Tenstorrent USA, Inc.
+
 // 11. End card, its own composition (the title is a horizontal lockup; this one is stacked): on the
 // downbeat the mark's box springs in and its chain draws on joint by joint, as the hand did in the
 // opening; the wordmark rises under it, then the box line. The music's last hit sends a specular sweep

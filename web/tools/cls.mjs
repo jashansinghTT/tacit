@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: 2025-2026 Tenstorrent USA, Inc.
+
 // Lists layout shifts on a page load with the elements that moved.
 import { chromium } from '@playwright/test'
 const [base = 'http://127.0.0.1:5718', path = '/'] = process.argv.slice(2)

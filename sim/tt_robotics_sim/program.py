@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: Apache-2.0
+# SPDX-FileCopyrightText: 2025-2026 Tenstorrent USA, Inc.
+
 """Robot programs: parse `[{"op": "pick", ...}, {"op": "place", ...}]` into a scene layout.
 
 A program comes from the skill's `robot.program` (written by the LLM from the expert's capture),

@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: 2025-2026 Tenstorrent USA, Inc.
+
 /**
  * A procedural workbench used only in mock mode. One world model (metres, y up, table at y = 0,
  * the expert behind the table facing -z) drives the synthetic video frames, the 2D tracks and the

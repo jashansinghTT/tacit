@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: 2025-2026 Tenstorrent USA, Inc.
+
 // Number, time and money formatting used across the app. Telemetry uses tabular figures.
 
 export function fmtMs(ms: number | null | undefined) {

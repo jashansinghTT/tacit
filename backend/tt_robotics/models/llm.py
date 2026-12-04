@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: Apache-2.0
+# SPDX-FileCopyrightText: 2025-2026 Tenstorrent USA, Inc.
+
 """gpt-oss-20b on chip 2 through its OpenAI-compatible API: chat, streaming, and JSON answers.
 
 Greedy decoding (temperature 0) runs about 85 tokens/s on the fused decode path; any sampling

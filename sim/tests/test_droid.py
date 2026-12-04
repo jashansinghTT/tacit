@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: Apache-2.0
+# SPDX-FileCopyrightText: 2025-2026 Tenstorrent USA, Inc.
+
 """GR00T's DROID state conventions, checked against the model's shipped demo request."""
 
 import mujoco

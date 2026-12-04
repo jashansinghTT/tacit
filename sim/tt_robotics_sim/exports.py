@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: Apache-2.0
+# SPDX-FileCopyrightText: 2025-2026 Tenstorrent USA, Inc.
+
 """Every export format, validated, behind one call (used by `tt-robotics-sim export` and the app's export job).
 
     export(source_dir, fmt, out_dir) -> {format, path, files, validation: {ok, detail}, topics?}

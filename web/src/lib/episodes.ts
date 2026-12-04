@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: 2025-2026 Tenstorrent USA, Inc.
+
 /** One evaluation episode, a row of the eval's `episodes.csv` (docs/API.md "Robot v2"). */
 export interface Episode {
   split: string

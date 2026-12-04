@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: 2025-2026 Tenstorrent USA, Inc.
+
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 // The backend calls, held by the test: `run` answers when the test resolves it, `socket` records opens.

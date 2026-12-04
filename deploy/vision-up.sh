@@ -1,4 +1,7 @@
 #!/usr/bin/env bash
+# SPDX-License-Identifier: Apache-2.0
+# SPDX-FileCopyrightText: 2025-2026 Tenstorrent USA, Inc.
+
 # Start the tt-robotics-vision cohost group (HaMeR, Gaze-LLE, RF-DETR, VGGT-1B) on chip 0 and wait
 # until every member answers: ports 21000-21003, cohost status on 21004.
 #

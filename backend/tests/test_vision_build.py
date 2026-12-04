@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: Apache-2.0
+# SPDX-FileCopyrightText: 2025-2026 Tenstorrent USA, Inc.
+
 """`tt-robotics vision build` against a fake tt-model and a fake docker: pinned pulls, the build script's
 inputs, the record that makes a second run a no-op, and failure cards."""
 from __future__ import annotations

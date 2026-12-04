@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: Apache-2.0
+# SPDX-FileCopyrightText: 2025-2026 Tenstorrent USA, Inc.
+
 """qa's Done-3 content findings: the title steers the writer, objects get their real names (the detector's
 label stays in the data), checks reach the SOP, and no two steps share a why."""
 from __future__ import annotations

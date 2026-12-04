@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: Apache-2.0
+# SPDX-FileCopyrightText: 2025-2026 Tenstorrent USA, Inc.
+
 """Damped least squares IK for the Panda TCP (the point between the fingertip pads)."""
 
 from __future__ import annotations

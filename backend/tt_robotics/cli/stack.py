@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: Apache-2.0
+# SPDX-FileCopyrightText: 2025-2026 Tenstorrent USA, Inc.
+
 """`tt-robotics recipes`, `tt-robotics status`, `tt-robotics up`, `tt-robotics down`: TT-Robotics' side of the tt contract (CONTRACT 5).
 
 tt calls `recipes --json` and `status --json` (fast, no side effects; status probes with 2 s timeouts and

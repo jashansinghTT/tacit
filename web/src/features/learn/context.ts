@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: 2025-2026 Tenstorrent USA, Inc.
+
 import { createContext, useContext } from 'react'
 import type { Skill, Tracks } from '@/lib/api'
 import type { LessonDetail, LessonStep } from '@/lib/api/learn'

@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: Apache-2.0
+# SPDX-FileCopyrightText: 2025-2026 Tenstorrent USA, Inc.
+
 """Terminal output in tt-cli's style, always on stderr (stdout is for `--json` results only).
 
 One operation is one line: a spinner while it runs on a terminal, then `✓ label  12.3s` (or `✗`, or

@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: Apache-2.0
+# SPDX-FileCopyrightText: 2025-2026 Tenstorrent USA, Inc.
+
 """Robot artifacts on disk: the task, datasets, training runs, evaluations and exports of a skill.
 
     <data>/skills/<skill_id>/robot/task.json

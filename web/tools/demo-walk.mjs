@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: 2025-2026 Tenstorrent USA, Inc.
+
 // Walks docs/DEMO.md as each persona and screenshots every beat, flagging console errors.
 // Light on the box: one ~10 s sample capture (named "QA …" so it stays out of demo lists), no
 // training, licensing or robot runs (their e2e suites cover those).

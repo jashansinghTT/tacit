@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: 2025-2026 Tenstorrent USA, Inc.
+
 // One easing family for the whole reel: expo/quint out for entrances (0.5 to 0.7 s), quint/cubic
 // in for exits (0.3 to 0.4 s), a lightly damped spring (about 6% overshoot) for slams and stamps.
 

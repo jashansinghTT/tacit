@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: 2025-2026 Tenstorrent USA, Inc.
+
 import { useQuery } from '@tanstack/react-query'
 import { api } from '@/lib/api'
 import { qk } from '@/lib/api/queries'

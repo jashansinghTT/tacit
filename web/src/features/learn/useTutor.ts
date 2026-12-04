@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: 2025-2026 Tenstorrent USA, Inc.
+
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { askTutor, type ChatTurn, type TutorAudioPart, type TutorDoneEvent, type TutorInput } from '@/lib/api/learn'
 import { AudioQueue } from './audioQueue'

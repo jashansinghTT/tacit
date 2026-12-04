@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: Apache-2.0
+# SPDX-FileCopyrightText: 2025-2026 Tenstorrent USA, Inc.
+
 """Motion-only previews: the expert's skeleton, hands and parts drawn on a dark canvas, no video pixels.
 
 Listings use these instead of video frames, so a buyer never sees the expert's face.

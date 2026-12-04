@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: Apache-2.0
+# SPDX-FileCopyrightText: 2025-2026 Tenstorrent USA, Inc.
+
 """Rewrite stored tracks with each hand's side taken from the pose (the fix the MediaPipe runner now applies).
 
     python backend/tools/fix_track_sides.py                 # report, for every skill, how many hands change side

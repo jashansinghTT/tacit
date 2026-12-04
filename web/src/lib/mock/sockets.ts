@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: 2025-2026 Tenstorrent USA, Inc.
+
 // Fake WebSockets for mock mode, speaking the message shapes in docs/API.md.
 import type { SocketLike } from '../api/socket'
 import type { CaptureClientMsg, LearnClientMsg } from '../api/types'

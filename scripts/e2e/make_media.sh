@@ -1,4 +1,7 @@
 #!/usr/bin/env bash
+# SPDX-License-Identifier: Apache-2.0
+# SPDX-FileCopyrightText: 2025-2026 Tenstorrent USA, Inc.
+
 # Rebuild the fake camera and microphone media for the browser E2E tests (Chromium fake capture devices).
 #
 #   scripts/e2e/make_media.sh [capture_video] [practice_video]

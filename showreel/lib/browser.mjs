@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: 2025-2026 Tenstorrent USA, Inc.
+
 // Headless Chromium for capture and rendering. Playwright comes from the web app's node_modules
 // (the showreel adds no npm dependencies of its own).
 import { createRequire } from 'node:module'

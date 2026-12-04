@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: Apache-2.0
+# SPDX-FileCopyrightText: 2025-2026 Tenstorrent USA, Inc.
+
 """DAgger: let the policy drive, have the expert label where it went, and train on that too.
 
 Behaviour cloning only sees the states the expert visits; a policy's small errors take it elsewhere,

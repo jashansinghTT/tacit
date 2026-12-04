@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: Apache-2.0
+# SPDX-FileCopyrightText: 2025-2026 Tenstorrent USA, Inc.
+
 """commands.GRAMMAR (the CONTRACT 4 grammar the pipeline preview renders) must match the real `tt-robotics` CLI:
 every verb exists, takes that many positionals, and has every flag (the robot verbs come from the robot
 card's cli/robot.py)."""

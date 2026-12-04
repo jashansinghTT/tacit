@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: Apache-2.0
+# SPDX-FileCopyrightText: 2025-2026 Tenstorrent USA, Inc.
+
 """The tt <-> TT-Robotics contract files (CONTRACT 5). These tests write `tests/contract/recipes.json`,
 `status_up.json` and `status_down.json` from the real commands; tt-cli's fakes copy them. Paths are
 written as an installed TT-Robotics would report them (home `~/.tt-robotics`, recipes inside the package)."""

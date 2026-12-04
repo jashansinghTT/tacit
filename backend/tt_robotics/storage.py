@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: Apache-2.0
+# SPDX-FileCopyrightText: 2025-2026 Tenstorrent USA, Inc.
+
 """Skill records on disk: data/skills/<id>/ holds skill.json, tracks.json, twin.json and media."""
 from __future__ import annotations
 

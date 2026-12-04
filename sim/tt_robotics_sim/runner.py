@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: Apache-2.0
+# SPDX-FileCopyrightText: 2025-2026 Tenstorrent USA, Inc.
+
 """Streaming runner for the Robot Lab (`WS /ws/robot/{run_id}` in docs/API.md).
 
     Runner(program, mode, seed, policy_path=None, human_path=None, gr00t_url=None).frames(realtime=True)

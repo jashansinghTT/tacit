@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: Apache-2.0
+# SPDX-FileCopyrightText: 2025-2026 Tenstorrent USA, Inc.
+
 """`RemoteEnv`: an `EpisodeEnv` on the other end of the bridge, and `check(endpoint)`.
 
 A call that gets no reply within `timeout_s` raises `BridgeTimeout` (and the socket is rebuilt, since a

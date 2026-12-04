@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: 2025-2026 Tenstorrent USA, Inc.
+
 // Landmark topology shared by the overlays and the 3D twin (MediaPipe conventions).
 
 export const HAND_CONNECTIONS: [number, number][] = [

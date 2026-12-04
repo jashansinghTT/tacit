@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: 2025-2026 Tenstorrent USA, Inc.
+
 // Playwright config for the training use case (Learn, Lesson, Team) against the real stack.
 //   npx playwright test -c e2e/learn.config.ts
 // LEARN_BASE: the web app (default: the web-learn dev server on 5711, started if not running).

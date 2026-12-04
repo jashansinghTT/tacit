@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: 2025-2026 Tenstorrent USA, Inc.
+
 // Dev-only page used by render-mock-media.mjs to draw frames of the procedural mock scene.
 import { drawFrame } from '../src/lib/mock/scene'
 

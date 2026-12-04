@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: 2025-2026 Tenstorrent USA, Inc.
+
 import { create } from 'zustand'
 
 /** The lesson language (text, narration and the tutor), set in Settings or the player; remembered here. */

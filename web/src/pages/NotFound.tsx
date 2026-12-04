@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: 2025-2026 Tenstorrent USA, Inc.
+
 import { Link, useLocation } from 'react-router-dom'
 import { Button } from '@tenstorrent/vesper/button'
 import { EmptyState } from '@/components/ui/EmptyPill'

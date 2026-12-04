@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: 2025-2026 Tenstorrent USA, Inc.
+
 import { chromium } from '@playwright/test'
 const S = process.argv[2], base = process.argv[3] ?? 'http://127.0.0.1:5719'
 const browser = await chromium.launch({ args: ['--enable-unsafe-swiftshader', '--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream', `--use-file-for-fake-video-capture=${process.cwd()}/e2e/.media/capture.mjpeg`, `--use-file-for-fake-audio-capture=${process.cwd()}/e2e/.media/answer.wav`, '--autoplay-policy=no-user-gesture-required'] })

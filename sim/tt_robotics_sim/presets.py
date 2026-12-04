@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: Apache-2.0
+# SPDX-FileCopyrightText: 2025-2026 Tenstorrent USA, Inc.
+
 """Pipeline presets, shared by `tt-robotics-sim`, the backend jobs and the `tt tacit` verbs.
 
 - `quick`: the live demo (about 3 minutes); still reports intervals.

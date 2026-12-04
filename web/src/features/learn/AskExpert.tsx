@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: 2025-2026 Tenstorrent USA, Inc.
+
 import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react'
 import { Admonition } from '@tenstorrent/vesper/admonition'
 import { Chip } from '@tenstorrent/vesper/chip'

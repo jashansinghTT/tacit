@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: Apache-2.0
+# SPDX-FileCopyrightText: 2025-2026 Tenstorrent USA, Inc.
+
 """Paths, ports and model endpoints (from the active recipe, overridable by env).
 
 Read-only assets (the built web UI, the recipes, the vision build context) come from the installed

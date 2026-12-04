@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: Apache-2.0
+# SPDX-FileCopyrightText: 2025-2026 Tenstorrent USA, Inc.
+
 """The pipeline verbs' HTTP client of the running app (CONTRACT 4, DECISIONS 19), and the job follower.
 
 Where the app is: `TT_ROBOTICS_URL` if set, else `$TT_ROBOTICS_HOME/run/app.json` (written by `tt-robotics serve`), else

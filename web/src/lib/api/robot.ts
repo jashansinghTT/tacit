@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: 2025-2026 Tenstorrent USA, Inc.
+
 // Robot Lab API (F5): the sim scene, robot readiness, train/evaluate jobs and streamed runs.
 // Shapes follow docs/API.md plus the fields the backend and tt_robotics_sim actually send
 // (`tt-robotics-sim-scene/1` scenes, `sim_available`, the policy's stored loss curve, richer run messages).

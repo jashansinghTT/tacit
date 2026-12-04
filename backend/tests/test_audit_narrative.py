@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: Apache-2.0
+# SPDX-FileCopyrightText: 2025-2026 Tenstorrent USA, Inc.
+
 """An audit's narrative comes from the same comparison as its step table (ui2 on the real models: 6 of 6 steps done,
 0 out of order, and the narrative said a step "is out of order"). The facts are written from the table; the LLM only
 adds one coaching sentence, which is dropped when it claims what the table does not show."""

@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: 2025-2026 Tenstorrent USA, Inc.
+
 // 3. Title on the drop: the mark's box springs in around the chain, the chain settles into the
 // lockup, the wordmark wipes out from behind it and a specular sweep crosses the letters.
 // Technique: spring settle plus light sweep; a fast push-out into the cut.

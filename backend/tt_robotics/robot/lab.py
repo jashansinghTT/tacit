@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: Apache-2.0
+# SPDX-FileCopyrightText: 2025-2026 Tenstorrent USA, Inc.
+
 """F5 Robot Lab glue: runs the `tt_robotics_sim` package (owned by the sim card) as jobs and streams runs."""
 from __future__ import annotations
 

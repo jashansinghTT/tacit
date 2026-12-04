@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: 2025-2026 Tenstorrent USA, Inc.
+
 // 9. The box. Four Blackhole chips light up one per beat with the models each one serves (from
 // the Box page's /api/box snapshot); the counts climb with them. On the breakdown a single outline
 // closes around all four: one box.

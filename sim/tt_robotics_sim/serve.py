@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: Apache-2.0
+# SPDX-FileCopyrightText: 2025-2026 Tenstorrent USA, Inc.
+
 """Policy export and serving: ONNX with the normalisation inside, and a small HTTP policy server.
 
     export_onnx("run/best.pt", "run/policy.onnx")        # + policy.onnx.json (schema, parity samples)

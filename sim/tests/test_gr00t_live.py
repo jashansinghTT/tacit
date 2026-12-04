@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: Apache-2.0
+# SPDX-FileCopyrightText: 2025-2026 Tenstorrent USA, Inc.
+
 """GR00T N1.7 in the loop on chip 3. Runs only with TT_ROBOTICS_LIVE=1 and the model serving."""
 
 import os

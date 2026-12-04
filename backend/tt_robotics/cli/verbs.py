@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: Apache-2.0
+# SPDX-FileCopyrightText: 2025-2026 Tenstorrent USA, Inc.
+
 """The app's pipeline verbs (CONTRACT 4): `skill`, `jobs`, `logs`, `cancel`, `audit`, `lesson`, `open`.
 
 HTTP clients of the running app (`client.app_url()`). Progress and failure cards go to stderr; a

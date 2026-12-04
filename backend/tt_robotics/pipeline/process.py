@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: Apache-2.0
+# SPDX-FileCopyrightText: 2025-2026 Tenstorrent USA, Inc.
+
 """F2: turn a recorded or uploaded video into a ready skill (lesson, twin, verification, robot program)."""
 from __future__ import annotations
 

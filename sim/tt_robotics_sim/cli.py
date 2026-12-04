@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: Apache-2.0
+# SPDX-FileCopyrightText: 2025-2026 Tenstorrent USA, Inc.
+
 """`tt-robotics-sim`: the robot pipeline without the TT-Robotics app (headless runs, CI, `tt tacit … --local`).
 
     tt-robotics-sim task init sort2.json --out task.json

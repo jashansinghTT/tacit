@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: Apache-2.0
+# SPDX-FileCopyrightText: 2025-2026 Tenstorrent USA, Inc.
+
 """The expert's own demonstration, from a processed skill, as LeRobot and ROS 2 MCAP (research S0).
 
 This is the auto-labelled human data TT-Robotics produces before any robot is involved: the working hand's

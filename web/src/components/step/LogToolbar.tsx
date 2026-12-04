@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: 2025-2026 Tenstorrent USA, Inc.
+
 import { ArrowUpRight } from '@tenstorrent/vesper/icons'
 import { StatusIndicator } from '@tenstorrent/vesper/status-indicator'
 import { TextButton } from '@tenstorrent/vesper/text-button'

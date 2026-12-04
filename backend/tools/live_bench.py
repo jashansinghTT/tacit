@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: Apache-2.0
+# SPDX-FileCopyrightText: 2025-2026 Tenstorrent USA, Inc.
+
 """Live analysis speed: stream a clip through perception.frame.analyze as live capture does, and time it.
 
     python backend/tools/live_bench.py                          # vase clip, 10 fps camera, 60 s, idle

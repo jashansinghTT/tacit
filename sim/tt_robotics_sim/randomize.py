@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: Apache-2.0
+# SPDX-FileCopyrightText: 2025-2026 Tenstorrent USA, Inc.
+
 """Per-episode variation from a task spec and a seed.
 
 `variation(spec, split, seed)` returns the dict `SimEnv(variation=...)` applies at reset. It is drawn

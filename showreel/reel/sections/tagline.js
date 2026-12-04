@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: 2025-2026 Tenstorrent USA, Inc.
+
 // 10. Tagline on the final lift, over the landing page's 3D hero: the Franka mirroring an expert's
 // ghost hands. Words land one per beat; focus racks from the type to the scene. Then, on the last bar
 // before the lockup, a recap: eight flash-cuts on the half-beat, each a real frame of an earlier

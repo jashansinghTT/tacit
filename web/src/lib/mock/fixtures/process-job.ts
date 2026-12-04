@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: 2025-2026 Tenstorrent USA, Inc.
+
 // A real processing job, captured on the box on 2026-11-30 (job_7e097eae: a 38.2 s clip through the
 // four model groups in 102 s; evidence/app/real-stack-check.md). Mock mode replays it, time-compressed,
 // so the step panel and the log are built against what the backend really says.

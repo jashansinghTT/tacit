@@ -1,4 +1,7 @@
 #!/usr/bin/env bash
+# SPDX-License-Identifier: Apache-2.0
+# SPDX-FileCopyrightText: 2025-2026 Tenstorrent USA, Inc.
+
 # Stop the tt-robotics-vision cohost group on chip 0 (clean SIGTERM through tt-model, which closes the
 # mesh; never docker kill). Exits 0 when it is stopped or was not running.
 set -euo pipefail

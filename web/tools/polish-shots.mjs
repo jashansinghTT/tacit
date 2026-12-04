@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: 2025-2026 Tenstorrent USA, Inc.
+
 // Full-page screenshots of every page as the persona who uses it, at several widths, plus an
 // audit line per page: console errors, horizontal overflow, and slow loads.
 //   node tools/polish-shots.mjs <phase> [base] [widths]

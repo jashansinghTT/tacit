@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: Apache-2.0
+# SPDX-FileCopyrightText: 2025-2026 Tenstorrent USA, Inc.
+
 """Demo personas, sample videos, and sample skills processed through the real pipeline at first start."""
 from __future__ import annotations
 
