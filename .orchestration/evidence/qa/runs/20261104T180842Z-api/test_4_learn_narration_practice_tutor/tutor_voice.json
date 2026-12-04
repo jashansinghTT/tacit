@@ -1,0 +1,73 @@
+{
+  "delta": [
+    "Before",
+    " you",
+    " begin",
+    ",",
+    " make",
+    " sure",
+    " the",
+    " vase",
+    " is",
+    " stable",
+    " on",
+    " a",
+    " flat",
+    " surface",
+    " and",
+    " that",
+    " you",
+    " won",
+    "’t",
+    " over",
+    "fill",
+    " it",
+    ".",
+    " This",
+    " keeps",
+    " the",
+    " stems",
+    " secure",
+    " and",
+    " prevents",
+    " spills",
+    ".",
+    " If",
+    " anything",
+    " is",
+    " unclear",
+    ",",
+    " ask",
+    " a",
+    " supervisor",
+    "."
+  ],
+  "audio": [
+    {
+      "index": 0,
+      "audio": "/media/tts/34dfad82c1c4032ae0e9.wav",
+      "duration": 5.57
+    },
+    {
+      "index": 1,
+      "audio": "/media/tts/8e40e7351bbd7dea04ad.wav",
+      "duration": 2.93
+    },
+    {
+      "index": 2,
+      "audio": "/media/tts/08ce5b20095fc6a279c2.wav",
+      "duration": 3.25
+    }
+  ],
+  "done": {
+    "text": "Before you begin, make sure the vase is stable on a flat surface and that you won’t overfill it. This keeps the stems secure and prevents spills. If anything is unclear, ask a supervisor.",
+    "audio_parts": 3,
+    "sources": [],
+    "question": "What should I check before I start this task?"
+  },
+  "end": true,
+  "transcript": {
+    "text": "What should I check before I start this task?"
+  },
+  "error": null
+}

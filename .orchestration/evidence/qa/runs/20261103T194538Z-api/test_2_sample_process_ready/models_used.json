@@ -1,0 +1,51 @@
+[
+  {
+    "model": "Gaze-LLE",
+    "chip": 0,
+    "backend": "tt",
+    "calls": 445,
+    "p50_ms": 19.9
+  },
+  {
+    "model": "HaMeR",
+    "chip": 0,
+    "backend": "tt",
+    "calls": 654,
+    "p50_ms": 48.8
+  },
+  {
+    "model": "RF-DETR",
+    "chip": 0,
+    "backend": "tt",
+    "calls": 445,
+    "p50_ms": 22.4
+  },
+  {
+    "model": "VGGT-1B",
+    "chip": 0,
+    "backend": "tt",
+    "calls": 1,
+    "p50_ms": 3181.5
+  },
+  {
+    "model": "S2 Pro",
+    "chip": 1,
+    "backend": "tt",
+    "calls": 3,
+    "p50_ms": 7750.1
+  },
+  {
+    "model": "gpt-oss-20b",
+    "chip": 2,
+    "backend": "tt",
+    "calls": 2,
+    "p50_ms": 8646.4
+  },
+  {
+    "model": "MediaPipe",
+    "chip": null,
+    "backend": "cpu",
+    "calls": 445,
+    "p50_ms": 11.1
+  }
+]

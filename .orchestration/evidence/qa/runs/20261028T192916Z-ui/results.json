@@ -1,0 +1,221 @@
+{
+  "config": {
+    "argv": [
+      "/home/jashan/.nvm/versions/node/v24.16.0/bin/node",
+      "/home/jashan/tacit-wt/qa-ui/web/node_modules/.bin/playwright",
+      "test",
+      "-c",
+      "e2e/qa.config.ts",
+      "-g",
+      "F5"
+    ],
+    "configFile": "/home/jashan/tacit-wt/qa-ui/web/e2e/qa.config.ts",
+    "rootDir": "/home/jashan/tacit-wt/qa-ui/web/e2e",
+    "failOnFlakyTests": false,
+    "forbidOnly": false,
+    "fullyParallel": false,
+    "globalSetup": null,
+    "globalTeardown": null,
+    "globalTimeout": 0,
+    "grep": {},
+    "grepInvert": null,
+    "maxFailures": 0,
+    "metadata": {
+      "actualWorkers": 1
+    },
+    "preserveOutput": "always",
+    "projects": [
+      {
+        "outputDir": "/home/jashan/tacit/.orchestration/evidence/qa/runs/20261028T192916Z-ui/artifacts",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "chromium",
+        "name": "chromium",
+        "testDir": "/home/jashan/tacit-wt/qa-ui/web/e2e",
+        "testIgnore": [],
+        "testMatch": [
+          "flows.spec.ts"
+        ],
+        "timeout": 1200000
+      }
+    ],
+    "filteredProjects": [
+      {
+        "grep": {},
+        "grepInvert": null,
+        "outputDir": "/home/jashan/tacit/.orchestration/evidence/qa/runs/20261028T192916Z-ui/artifacts",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "name": "chromium",
+        "testDir": "/home/jashan/tacit-wt/qa-ui/web/e2e",
+        "snapshotDir": "/home/jashan/tacit-wt/qa-ui/web/e2e",
+        "testIgnore": [],
+        "testMatch": "flows.spec.ts",
+        "timeout": 1200000,
+        "use": {
+          "baseURL": "http://127.0.0.1:8710",
+          "viewport": {
+            "width": 1440,
+            "height": 900
+          },
+          "screenshot": "only-on-failure",
+          "trace": "off",
+          "video": "off",
+          "actionTimeout": 20000,
+          "navigationTimeout": 30000,
+          "permissions": [
+            "camera",
+            "microphone"
+          ],
+          "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/156.0.8078.4 Safari/537.36",
+          "screen": {
+            "width": 1920,
+            "height": 1080
+          },
+          "deviceScaleFactor": 1,
+          "isMobile": false,
+          "hasTouch": false,
+          "defaultBrowserType": "chromium",
+          "launchOptions": {
+            "args": [
+              "--use-fake-device-for-media-stream",
+              "--use-fake-ui-for-media-stream",
+              "--use-file-for-fake-video-capture=/home/jashan/tacit/data/e2e/capture.y4m",
+              "--use-file-for-fake-audio-capture=/home/jashan/tacit/data/e2e/answer.wav",
+              "--autoplay-policy=no-user-gesture-required"
+            ]
+          }
+        },
+        "dependencies": [],
+        "ignoreSnapshots": false,
+        "__projectId": "chromium"
+      }
+    ],
+    "quiet": false,
+    "reporter": [
+      [
+        "list",
+        null
+      ],
+      [
+        "json",
+        {
+          "outputFile": "/home/jashan/tacit/.orchestration/evidence/qa/runs/20261028T192916Z-ui/results.json"
+        }
+      ]
+    ],
+    "reportSlowTests": {
+      "max": 5,
+      "threshold": 300000
+    },
+    "shard": null,
+    "tags": [],
+    "updateSnapshots": "default",
+    "updateSourceMethod": "patch",
+    "version": "1.64.1",
+    "workers": 1,
+    "webServer": null
+  },
+  "suites": [
+    {
+      "title": "flows.spec.ts",
+      "file": "flows.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [],
+      "suites": [
+        {
+          "title": "the rest",
+          "file": "flows.spec.ts",
+          "line": 446,
+          "column": 6,
+          "specs": [
+            {
+              "title": "F5 robot lab: train, evaluate at least 80% over 20 trials, GR00T run streams frames",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 2400000,
+                  "annotations": [
+                    {
+                      "type": "note",
+                      "description": "evaluation shows 9/9 (100%)"
+                    },
+                    {
+                      "type": "note",
+                      "description": "GR00T latency panel: LAST 87.4 ms P50 88.4 ms ON CHIP 59.5 ms"
+                    }
+                  ],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 70362,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-10-28T19:29:16.746Z",
+                      "annotations": [
+                        {
+                          "type": "note",
+                          "description": "evaluation shows 9/9 (100%)"
+                        },
+                        {
+                          "type": "note",
+                          "description": "GR00T latency panel: LAST 87.4 ms P50 88.4 ms ON CHIP 59.5 ms"
+                        }
+                      ],
+                      "attachments": [
+                        {
+                          "name": "note",
+                          "contentType": "text/plain",
+                          "body": "ZXZhbHVhdGlvbiBzaG93cyA5LzkgKDEwMCUp"
+                        },
+                        {
+                          "name": "note",
+                          "contentType": "text/plain",
+                          "body": "R1IwMFQgbGF0ZW5jeSBwYW5lbDogTEFTVCA4Ny40IG1zIFA1MCA4OC40IG1zIE9OIENISVAgNTkuNSBtcw=="
+                        },
+                        {
+                          "name": "timings",
+                          "contentType": "application/json",
+                          "body": "W3sic3RlcCI6InRyYWluIHRoZSBwb2xpY3kgKFVJKSIsInMiOjUyLjUsImxpbWl0X3MiOjMwMCwic2xvdyI6ZmFsc2V9LHsic3RlcCI6ImV2YWx1YXRlIDIwIHRyaWFscyAoVUkpIiwicyI6MC4yNzMsImxpbWl0X3MiOjE4MCwic2xvdyI6ZmFsc2V9LHsic3RlcCI6IkdSMDBUIGNhbWVyYSBmcmFtZXMgYXBwZWFyIiwicyI6MS4yMzQsImxpbWl0X3MiOjEwLCJzbG93IjpmYWxzZX1d"
+                        }
+                      ]
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "86d6a544053f1eb9f224-81d01ef80dd5a85d32d0",
+              "file": "flows.spec.ts",
+              "line": 447,
+              "column": 3
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "stats": {
+    "startTime": "2026-10-28T19:29:16.545Z",
+    "duration": 70650.437,
+    "expected": 1,
+    "skipped": 0,
+    "unexpected": 0,
+    "flaky": 0
+  }
+}

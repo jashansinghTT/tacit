@@ -1,0 +1,55 @@
+{
+  "delta": [
+    "The",
+    " first",
+    " step",
+    " sec",
+    "ures",
+    " the",
+    " stem",
+    " inside",
+    " the",
+    " vase",
+    ",",
+    " preventing",
+    " it",
+    " from",
+    " falling",
+    " out",
+    ".",
+    " This",
+    " keeps",
+    " the",
+    " arrangement",
+    " stable",
+    " and",
+    " safe",
+    "."
+  ],
+  "audio": [
+    {
+      "index": 0,
+      "audio": "/media/tts/9db5d3ba705841eb13e7.wav",
+      "duration": 3.25
+    },
+    {
+      "index": 1,
+      "audio": "/media/tts/88fb2340d0d8509242b0.wav",
+      "duration": 1.86
+    },
+    {
+      "index": 2,
+      "audio": "/media/tts/d32325dfa3cd077516f7.wav",
+      "duration": 2.83
+    }
+  ],
+  "done": {
+    "text": "The first step secures the stem inside the vase, preventing it from falling out. This keeps the arrangement stable and safe.",
+    "audio_parts": 3,
+    "sources": [],
+    "question": "Why does the first step matter?"
+  },
+  "end": true,
+  "transcript": null,
+  "error": null
+}

@@ -47,7 +47,17 @@ start_group() {
   echo "  start   $name on chip $chip, port $port"
   local args=(serve "$pkg" --device-id "$chip" --port "$port" --detach)
   [ -n "$profile" ] && args+=(--profile "$profile")
+  if [ "$name" = "gr00t" ]; then start_gr00t_patched "${args[@]}"; return; fi
   "$TTM" "${args[@]}" >>"$LOG/serve-$name.log" 2>&1 || echo "  FAILED  $name (see $LOG/serve-$name.log)"
+}
+
+# GR00T livelocks pinning its mmapped embedding table on kernel 7.0.0-38+; mount a tracer.py that uploads a copy.
+start_gr00t_patched() {
+  local cmd; cmd=$("$TTM" "$@" --print --local-only --no-update-check 2>>"$LOG/serve-gr00t.log" | grep '^docker run ')
+  [ -n "$cmd" ] || { echo "  FAILED  gr00t (no launch command; see $LOG/serve-gr00t.log)"; return; }
+  docker rm tt-model-gr00t-n1.7-3b-p150-default >/dev/null 2>&1
+  local mnt="--mount type=bind,src=$ROOT/deploy/patches/gr00t/tracer.py,dst=/opt/tt-metal/models/experimental/gr00t/tt/tracer.py,readonly"
+  eval "${cmd/docker run /docker run -d $mnt }" >>"$LOG/serve-gr00t.log" 2>&1 || echo "  FAILED  gr00t (see $LOG/serve-gr00t.log)"
 }
 
 up_models() {

@@ -1,0 +1,41 @@
+{
+  "meta": {
+    "type": "meta",
+    "mode": "gr00t",
+    "seed": 3,
+    "joints": [
+      "panda_joint1",
+      "panda_joint2",
+      "panda_joint3",
+      "panda_joint4",
+      "panda_joint5",
+      "panda_joint6",
+      "panda_joint7",
+      "panda_finger_joint1",
+      "panda_finger_joint2"
+    ],
+    "objects": [
+      "part"
+    ],
+    "targets": [
+      "vase"
+    ],
+    "dt": 0.033333,
+    "instruction": "Put the part in the vase"
+  },
+  "states": 1,
+  "cameras": {},
+  "gr00t": [],
+  "done": {
+    "type": "done",
+    "success": false,
+    "reason": "sim error: Gr00tError: GR00T at http://127.0.0.1:21030 failed: RemoteProtocolError: Server disconnected without sending a response."
+  },
+  "errors": [],
+  "phases": [
+    "pick part"
+  ],
+  "first_msg_s": 0.12,
+  "seconds": 0.2,
+  "state_hz": null
+}

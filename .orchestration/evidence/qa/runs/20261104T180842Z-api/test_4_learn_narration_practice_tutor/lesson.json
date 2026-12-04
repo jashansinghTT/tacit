@@ -1,0 +1,200 @@
+{
+  "skill_id": "sk_f4e1bc45",
+  "title": "QA Arranging dried stems in a vase",
+  "summary": "Arrange dried stems in a vase, ensuring even distribution and secure placement.",
+  "expert": {
+    "id": "u_maria",
+    "name": "Maria Chen",
+    "title": "Senior assembler, 22 years"
+  },
+  "video": "/media/skills/sk_f4e1bc45/source.mp4",
+  "intro_audio": "/media/tts/d8bddd5e4ca60a5d15f9.wav",
+  "steps": [
+    {
+      "id": "st1",
+      "index": 1,
+      "title": "Insert fifth stem (1 of 5)",
+      "instruction": "Push the item held in the right hand into the vase on your right.",
+      "why": "Secure the stem inside the vase to prevent it from falling out.",
+      "why_source": "inferred",
+      "keyframe": "/media/skills/sk_f4e1bc45/kf_01.jpg",
+      "t_start": 6.8,
+      "t_end": 11.4,
+      "tips": [
+        "Hold the stem steady while inserting",
+        "Avoid overfilling the vase"
+      ],
+      "objects": [
+        "vase on your right"
+      ],
+      "hand": "right",
+      "gaze_target": "right hand",
+      "narration_audio": "/media/tts/5c0cb4f3446c8c349986.wav",
+      "narration_text": "Step 1. Insert fifth stem (1 of 5). Push the item held in the right hand into the vase on your right."
+    },
+    {
+      "id": "st2",
+      "index": 2,
+      "title": "Insert fifth stem (2 of 5)",
+      "instruction": "Push the item held in the right hand into the vase on your right.",
+      "why": "Secure the stem inside the vase to prevent it from falling out.",
+      "why_source": "inferred",
+      "keyframe": "/media/skills/sk_f4e1bc45/kf_02.jpg",
+      "t_start": 16.0,
+      "t_end": 19.1,
+      "tips": [
+        "Hold the stem steady while inserting",
+        "Avoid overfilling the vase"
+      ],
+      "objects": [
+        "vase on your right"
+      ],
+      "hand": "right",
+      "gaze_target": "right hand",
+      "narration_audio": "/media/tts/61828ed9e17f2abfeb45.wav",
+      "narration_text": "Step 2. Insert fifth stem (2 of 5). Push the item held in the right hand into the vase on your right."
+    },
+    {
+      "id": "st3",
+      "index": 3,
+      "title": "Insert fifth stem (3 of 5)",
+      "instruction": "Push the item held in the right hand into the vase on your right.",
+      "why": "Secure the stem inside the vase to prevent it from falling out.",
+      "why_source": "inferred",
+      "keyframe": "/media/skills/sk_f4e1bc45/kf_03.jpg",
+      "t_start": 22.1,
+      "t_end": 27.8,
+      "tips": [
+        "Hold the stem steady while inserting",
+        "Avoid overfilling the vase"
+      ],
+      "objects": [
+        "vase on your right"
+      ],
+      "hand": "right",
+      "gaze_target": "right hand",
+      "narration_audio": "/media/tts/8d130c07ae4c40ca9f6d.wav",
+      "narration_text": "Step 3. Insert fifth stem (3 of 5). Push the item held in the right hand into the vase on your right."
+    },
+    {
+      "id": "st4",
+      "index": 4,
+      "title": "Insert fifth stem (4 of 5)",
+      "instruction": "Push the item held in the right hand into the vase on your right.",
+      "why": "Secure the stem inside the vase to prevent it from falling out.",
+      "why_source": "inferred",
+      "keyframe": "/media/skills/sk_f4e1bc45/kf_04.jpg",
+      "t_start": 31.3,
+      "t_end": 36.6,
+      "tips": [
+        "Hold the stem steady while inserting",
+        "Avoid overfilling the vase"
+      ],
+      "objects": [
+        "vase on your right"
+      ],
+      "hand": "right",
+      "gaze_target": "right hand",
+      "narration_audio": "/media/tts/b6a2696a31897c1617ba.wav",
+      "narration_text": "Step 4. Insert fifth stem (4 of 5). Push the item held in the right hand into the vase on your right."
+    },
+    {
+      "id": "st5",
+      "index": 5,
+      "title": "Insert fifth stem (5 of 5)",
+      "instruction": "Push the item held in the right hand into the vase on your right.",
+      "why": "Secure the stem inside the vase to prevent it from falling out.",
+      "why_source": "inferred",
+      "keyframe": "/media/skills/sk_f4e1bc45/kf_05.jpg",
+      "t_start": 41.6,
+      "t_end": 44.4,
+      "tips": [
+        "Hold the stem steady while inserting",
+        "Avoid overfilling the vase"
+      ],
+      "objects": [
+        "vase on your right"
+      ],
+      "hand": "right",
+      "gaze_target": "right hand",
+      "narration_audio": "/media/tts/d5ff424213a2c3def9d2.wav",
+      "narration_text": "Step 5. Insert fifth stem (5 of 5). Push the item held in the right hand into the vase on your right."
+    }
+  ],
+  "quiz": [
+    {
+      "q": "Why should you secure the stem inside the vase?",
+      "choices": [
+        "To keep the vase from tipping",
+        "To make the vase look fuller",
+        "To prevent the stem from falling out"
+      ],
+      "answer": 2,
+      "explain": "Securing the stem stops it from falling out."
+    },
+    {
+      "q": "What could happen if the stem is not inserted properly?",
+      "choices": [
+        "The stem may fall out",
+        "The vase may break",
+        "The vase may become heavier"
+      ],
+      "answer": 0,
+      "explain": "A poorly inserted stem can fall out."
+    },
+    {
+      "q": "Which action protects the stem during insertion?",
+      "choices": [
+        "Holding the stem steady",
+        "Overfilling the vase",
+        "Pushing the vase away"
+      ],
+      "answer": 0,
+      "explain": "Holding the stem steady keeps it from dropping."
+    }
+  ],
+  "safety": [
+    "Do not overfill the vase to avoid spills.",
+    "Hold the stem steady to prevent it from falling out.",
+    "Ensure the vase is stable before inserting stems."
+  ],
+  "lang": "en",
+  "languages": [
+    {
+      "code": "en",
+      "name": "English"
+    },
+    {
+      "code": "es",
+      "name": "Spanish"
+    },
+    {
+      "code": "fr",
+      "name": "French"
+    },
+    {
+      "code": "de",
+      "name": "German"
+    },
+    {
+      "code": "zh",
+      "name": "Chinese"
+    },
+    {
+      "code": "ja",
+      "name": "Japanese"
+    },
+    {
+      "code": "ko",
+      "name": "Korean"
+    },
+    {
+      "code": "pt",
+      "name": "Portuguese"
+    },
+    {
+      "code": "hi",
+      "name": "Hindi"
+    }
+  ]
+}

@@ -1,0 +1,313 @@
+{
+  "id": "sk_c95a6558",
+  "title": "QA Arranging dried stems in a vase",
+  "summary": "Arrange dried stems into a vase, ensuring even distribution and a balanced appearance.",
+  "status": "ready",
+  "created_at": "2026-11-03T19:45:39Z",
+  "test": true,
+  "expert": {
+    "id": "u_maria",
+    "name": "Maria Chen",
+    "title": "Senior assembler, 22 years"
+  },
+  "source": {
+    "kind": "sample",
+    "sample_id": "smp_vase",
+    "video": "/media/skills/sk_c95a6558/source.mp4",
+    "fps": 30.0,
+    "duration": 44.5,
+    "width": 1280,
+    "height": 720
+  },
+  "consent": {
+    "motion": true,
+    "gaze": true,
+    "voice_text": true,
+    "raw_video": false,
+    "signed_by": "u_maria",
+    "signed_at": "2026-11-03T19:45:39Z"
+  },
+  "steps": [
+    {
+      "id": "st1",
+      "index": 1,
+      "t_start": 6.8,
+      "t_end": 11.4,
+      "title": "Insert stem into vase",
+      "instruction": "Insert the item held in the right hand into the vase on your right.",
+      "why": "To place stems into the vase",
+      "why_source": "inferred",
+      "keyframe": "/media/skills/sk_c95a6558/kf_01.jpg",
+      "objects": [
+        "vase on your right"
+      ],
+      "hand": "right",
+      "gaze_target": "right hand",
+      "tips": [
+        "Hold stems steady while inserting",
+        "Check alignment with vase rim"
+      ]
+    },
+    {
+      "id": "st2",
+      "index": 2,
+      "t_start": 16.0,
+      "t_end": 19.1,
+      "title": "Insert stem into vase",
+      "instruction": "Insert the item held in the right hand into the vase on your right.",
+      "why": "To place stems into the vase",
+      "why_source": "inferred",
+      "keyframe": "/media/skills/sk_c95a6558/kf_02.jpg",
+      "objects": [
+        "vase on your right"
+      ],
+      "hand": "right",
+      "gaze_target": "right hand",
+      "tips": [
+        "Hold stems steady while inserting",
+        "Check alignment with vase rim"
+      ]
+    },
+    {
+      "id": "st3",
+      "index": 3,
+      "t_start": 22.1,
+      "t_end": 27.8,
+      "title": "Insert stem into vase",
+      "instruction": "Insert the item held in the right hand into the vase on your right.",
+      "why": "To place stems into the vase",
+      "why_source": "inferred",
+      "keyframe": "/media/skills/sk_c95a6558/kf_03.jpg",
+      "objects": [
+        "vase on your right"
+      ],
+      "hand": "right",
+      "gaze_target": "right hand",
+      "tips": [
+        "Hold stems steady while inserting",
+        "Check alignment with vase rim"
+      ]
+    },
+    {
+      "id": "st4",
+      "index": 4,
+      "t_start": 31.3,
+      "t_end": 36.6,
+      "title": "Insert stem into vase",
+      "instruction": "Insert the item held in the right hand into the vase on your right.",
+      "why": "To place stems into the vase",
+      "why_source": "inferred",
+      "keyframe": "/media/skills/sk_c95a6558/kf_04.jpg",
+      "objects": [
+        "vase on your right"
+      ],
+      "hand": "right",
+      "gaze_target": "right hand",
+      "tips": [
+        "Hold stems steady while inserting",
+        "Check alignment with vase rim"
+      ]
+    },
+    {
+      "id": "st5",
+      "index": 5,
+      "t_start": 41.6,
+      "t_end": 44.4,
+      "title": "Insert stem into vase",
+      "instruction": "Insert the item held in the right hand into the vase on your right.",
+      "why": "To place stems into the vase",
+      "why_source": "inferred",
+      "keyframe": "/media/skills/sk_c95a6558/kf_05.jpg",
+      "objects": [
+        "vase on your right"
+      ],
+      "hand": "right",
+      "gaze_target": "right hand",
+      "tips": [
+        "Hold stems steady while inserting",
+        "Check alignment with vase rim"
+      ]
+    }
+  ],
+  "qa": [
+    {
+      "step_index": 1,
+      "step_id": "st1",
+      "t": 11.4,
+      "question": "Why do you push the item into the vase?",
+      "answer": null,
+      "pending": true
+    },
+    {
+      "step_index": 2,
+      "step_id": "st2",
+      "t": 19.1,
+      "question": "Why do you push the item into the vase?",
+      "answer": null,
+      "pending": true
+    },
+    {
+      "step_index": 3,
+      "step_id": "st3",
+      "t": 27.8,
+      "question": "Why do you push the item into the vase?",
+      "answer": null,
+      "pending": true
+    },
+    {
+      "step_index": 4,
+      "step_id": "st4",
+      "t": 36.6,
+      "question": "Why do you push the item into the vase?",
+      "answer": null,
+      "pending": true
+    },
+    {
+      "step_index": 5,
+      "step_id": "st5",
+      "t": 44.4,
+      "question": "Why do you push the item into the vase?",
+      "answer": null,
+      "pending": true
+    }
+  ],
+  "verification": {
+    "status": "verified",
+    "score": 0.901,
+    "method": "VGGT multi-view consistency",
+    "details": {
+      "views": 4,
+      "reproj_rel": 0.0162,
+      "depth_stability": 0.9946,
+      "camera_drift": 0.0014,
+      "static_pixels": 59125,
+      "score": 0.901
+    },
+    "checked_at": "2026-11-03T19:46:32Z",
+    "pointcloud": "/api/skills/sk_c95a6558/pointcloud"
+  },
+  "robot": {
+    "program": [
+      {
+        "op": "pick",
+        "object": "part"
+      },
+      {
+        "op": "place",
+        "target": "vase"
+      }
+    ]
+  },
+  "updated_at": "2026-11-03T19:46:58Z",
+  "title_locked": true,
+  "thumb": "/media/skills/sk_c95a6558/thumb.jpg",
+  "sop_markdown": "# Arrange stems in vase\n\nArrange dried stems into a vase, ensuring even distribution and a balanced appearance.\n\n## Before you start\n- Gather all stems and the vase.\n- Place the vase on a stable surface.\n- Have a clean workspace ready.\n\n1. **Insert first stem**  \n   Insert the item held in the right hand into the vase on your right.  \n   **Why:** To begin placing stems into the vase.\n\n2. **Insert second stem**  \n   Insert the item held in the right hand into the vase on your right.  \n   **Why:** To continue adding stems evenly.\n\n3. **Insert third stem**  \n   Insert the item held in the right hand into the vase on your right.  \n   **Why:** To maintain even distribution.\n\n4. **Insert fourth stem**  \n   Insert the item held in the right hand into the vase on your right.  \n   **Why:** To keep the arrangement balanced.\n\n5. **Insert fifth stem**  \n   Insert the item held in the right hand into the vase on your right.  \n   **Why:** To complete the stem arrangement.\n\n## Check your work\n- Verify stems are evenly spaced.\n- Ensure the vase is balanced.\n- Confirm no stems are protruding unevenly.",
+  "quiz": [
+    {
+      "q": "Why do we insert each stem into the vase one at a time?",
+      "choices": [
+        "To ensure even distribution",
+        "To keep stems from getting tangled",
+        "To avoid damaging the vase"
+      ],
+      "answer": 0,
+      "explain": "Placing stems individually allows you to control spacing and maintain balance."
+    },
+    {
+      "q": "What is the main reason for checking alignment with the vase rim before inserting?",
+      "choices": [
+        "To ensure stems sit flush",
+        "To keep stems from falling out",
+        "To avoid splashing water"
+      ],
+      "answer": 0,
+      "explain": "Checking alignment keeps stems from tilting and ensures a stable arrangement."
+    },
+    {
+      "q": "Why is it important to hold stems steady while inserting?",
+      "choices": [
+        "To prevent the vase from tipping",
+        "To avoid splintering stems",
+        "To maintain a neat appearance"
+      ],
+      "answer": 2,
+      "explain": "A steady hand keeps stems from bending or breaking during insertion."
+    }
+  ],
+  "safety": [
+    "Handle stems gently to avoid breakage.",
+    "Keep the vase stable to prevent tipping.",
+    "Avoid inserting stems too forcefully to protect the vase rim."
+  ],
+  "motion_thumb": "/media/skills/sk_c95a6558/motion.jpg",
+  "narration": {
+    "intro": {
+      "audio": "/media/tts/43e16d0c5037c2e7696e.wav",
+      "duration": 8.29,
+      "text": "QA Arranging dried stems in a vase. Arrange dried stems into a vase, ensuring even distribution and a balanced appearance."
+    },
+    "st1": {
+      "audio": "/media/tts/1ef934f4af74f06f0942.wav",
+      "duration": 7.5,
+      "text": "Step 1. Insert stem into vase. Insert the item held in the right hand into the vase on your right."
+    },
+    "st2": {
+      "audio": "/media/tts/3b92ae8cbc179d30e979.wav",
+      "duration": 7.04,
+      "text": "Step 2. Insert stem into vase. Insert the item held in the right hand into the vase on your right."
+    }
+  },
+  "models_used": [
+    {
+      "model": "Gaze-LLE",
+      "chip": 0,
+      "backend": "tt",
+      "calls": 445,
+      "p50_ms": 19.9
+    },
+    {
+      "model": "HaMeR",
+      "chip": 0,
+      "backend": "tt",
+      "calls": 654,
+      "p50_ms": 48.8
+    },
+    {
+      "model": "RF-DETR",
+      "chip": 0,
+      "backend": "tt",
+      "calls": 445,
+      "p50_ms": 22.4
+    },
+    {
+      "model": "VGGT-1B",
+      "chip": 0,
+      "backend": "tt",
+      "calls": 1,
+      "p50_ms": 3181.5
+    },
+    {
+      "model": "S2 Pro",
+      "chip": 1,
+      "backend": "tt",
+      "calls": 3,
+      "p50_ms": 7750.1
+    },
+    {
+      "model": "gpt-oss-20b",
+      "chip": 2,
+      "backend": "tt",
+      "calls": 2,
+      "p50_ms": 8646.4
+    },
+    {
+      "model": "MediaPipe",
+      "chip": null,
+      "backend": "cpu",
+      "calls": 445,
+      "p50_ms": 11.1
+    }
+  ],
+  "listing_id": null,
+  "job_id": null
+}

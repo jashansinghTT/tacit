@@ -1,0 +1,84 @@
+{
+  "delta": [
+    "Before",
+    " you",
+    " begin",
+    ",",
+    " make",
+    " sure",
+    " the",
+    " vase",
+    " is",
+    " stable",
+    " on",
+    " a",
+    " flat",
+    " surface",
+    " and",
+    " that",
+    " you",
+    " have",
+    " a",
+    " clean",
+    ",",
+    " dry",
+    " area",
+    " to",
+    " work",
+    ".",
+    " Check",
+    " that",
+    " the",
+    " stems",
+    " are",
+    " dry",
+    " and",
+    " free",
+    " of",
+    " damage",
+    ",",
+    " and",
+    " keep",
+    " the",
+    " vase",
+    " rim",
+    " clear",
+    " so",
+    " you",
+    " can",
+    " insert",
+    " stems",
+    " without",
+    " forcing",
+    " them",
+    "."
+  ],
+  "audio": [
+    {
+      "index": 0,
+      "audio": "/media/tts/a02015de84b85c8a37ee.wav",
+      "duration": 5.43
+    },
+    {
+      "index": 1,
+      "audio": "/media/tts/7a07af875b62a59292a7.wav",
+      "duration": 2.0
+    },
+    {
+      "index": 2,
+      "audio": "/media/tts/9754e5919dab73cd3685.wav",
+      "duration": 6.78
+    }
+  ],
+  "done": {
+    "text": "Before you begin, make sure the vase is stable on a flat surface and that you have a clean, dry area to work. Check that the stems are dry and free of damage, and keep the vase rim clear so you can insert stems without forcing them.",
+    "audio_parts": 3,
+    "sources": [],
+    "question": "What should I check before I start this task?"
+  },
+  "end": true,
+  "transcript": {
+    "text": "What should I check before I start this task?"
+  },
+  "error": null
+}

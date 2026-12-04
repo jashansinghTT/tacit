@@ -1,0 +1,21 @@
+{
+  "license_id": "lic_94acd3c4",
+  "receipt": {
+    "amount": 499.0,
+    "currency": "USD",
+    "license_type": "robot_deploy",
+    "royalties": [
+      {
+        "to": "u_maria",
+        "amount": 349.3
+      },
+      {
+        "to": "plant",
+        "amount": 149.7
+      }
+    ],
+    "demo": true,
+    "issued_at": "2026-11-03T19:50:44Z"
+  },
+  "download": "/api/exchange/licenses/lic_94acd3c4/pack.zip"
+}

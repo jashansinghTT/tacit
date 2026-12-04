@@ -1,0 +1,313 @@
+{
+  "id": "sk_f4e1bc45",
+  "title": "QA Arranging dried stems in a vase",
+  "summary": "Arrange dried stems in a vase, ensuring even distribution and secure placement.",
+  "status": "ready",
+  "created_at": "2026-11-04T18:08:42Z",
+  "test": true,
+  "expert": {
+    "id": "u_maria",
+    "name": "Maria Chen",
+    "title": "Senior assembler, 22 years"
+  },
+  "source": {
+    "kind": "sample",
+    "sample_id": "smp_vase",
+    "video": "/media/skills/sk_f4e1bc45/source.mp4",
+    "fps": 30.0,
+    "duration": 44.5,
+    "width": 1280,
+    "height": 720
+  },
+  "consent": {
+    "motion": true,
+    "gaze": true,
+    "voice_text": true,
+    "raw_video": false,
+    "signed_by": "u_maria",
+    "signed_at": "2026-11-04T18:08:42Z"
+  },
+  "steps": [
+    {
+      "id": "st1",
+      "index": 1,
+      "t_start": 6.8,
+      "t_end": 11.4,
+      "title": "Insert fifth stem (1 of 5)",
+      "instruction": "Push the item held in the right hand into the vase on your right.",
+      "why": "Secure the stem inside the vase to prevent it from falling out.",
+      "why_source": "inferred",
+      "keyframe": "/media/skills/sk_f4e1bc45/kf_01.jpg",
+      "objects": [
+        "vase on your right"
+      ],
+      "hand": "right",
+      "gaze_target": "right hand",
+      "tips": [
+        "Hold the stem steady while inserting",
+        "Avoid overfilling the vase"
+      ]
+    },
+    {
+      "id": "st2",
+      "index": 2,
+      "t_start": 16.0,
+      "t_end": 19.1,
+      "title": "Insert fifth stem (2 of 5)",
+      "instruction": "Push the item held in the right hand into the vase on your right.",
+      "why": "Secure the stem inside the vase to prevent it from falling out.",
+      "why_source": "inferred",
+      "keyframe": "/media/skills/sk_f4e1bc45/kf_02.jpg",
+      "objects": [
+        "vase on your right"
+      ],
+      "hand": "right",
+      "gaze_target": "right hand",
+      "tips": [
+        "Hold the stem steady while inserting",
+        "Avoid overfilling the vase"
+      ]
+    },
+    {
+      "id": "st3",
+      "index": 3,
+      "t_start": 22.1,
+      "t_end": 27.8,
+      "title": "Insert fifth stem (3 of 5)",
+      "instruction": "Push the item held in the right hand into the vase on your right.",
+      "why": "Secure the stem inside the vase to prevent it from falling out.",
+      "why_source": "inferred",
+      "keyframe": "/media/skills/sk_f4e1bc45/kf_03.jpg",
+      "objects": [
+        "vase on your right"
+      ],
+      "hand": "right",
+      "gaze_target": "right hand",
+      "tips": [
+        "Hold the stem steady while inserting",
+        "Avoid overfilling the vase"
+      ]
+    },
+    {
+      "id": "st4",
+      "index": 4,
+      "t_start": 31.3,
+      "t_end": 36.6,
+      "title": "Insert fifth stem (4 of 5)",
+      "instruction": "Push the item held in the right hand into the vase on your right.",
+      "why": "Secure the stem inside the vase to prevent it from falling out.",
+      "why_source": "inferred",
+      "keyframe": "/media/skills/sk_f4e1bc45/kf_04.jpg",
+      "objects": [
+        "vase on your right"
+      ],
+      "hand": "right",
+      "gaze_target": "right hand",
+      "tips": [
+        "Hold the stem steady while inserting",
+        "Avoid overfilling the vase"
+      ]
+    },
+    {
+      "id": "st5",
+      "index": 5,
+      "t_start": 41.6,
+      "t_end": 44.4,
+      "title": "Insert fifth stem (5 of 5)",
+      "instruction": "Push the item held in the right hand into the vase on your right.",
+      "why": "Secure the stem inside the vase to prevent it from falling out.",
+      "why_source": "inferred",
+      "keyframe": "/media/skills/sk_f4e1bc45/kf_05.jpg",
+      "objects": [
+        "vase on your right"
+      ],
+      "hand": "right",
+      "gaze_target": "right hand",
+      "tips": [
+        "Hold the stem steady while inserting",
+        "Avoid overfilling the vase"
+      ]
+    }
+  ],
+  "qa": [
+    {
+      "step_index": 1,
+      "step_id": "st1",
+      "t": 11.4,
+      "question": "Why push the item into the vase this way?",
+      "answer": null,
+      "pending": true
+    },
+    {
+      "step_index": 2,
+      "step_id": "st2",
+      "t": 19.1,
+      "question": "Why push the item into the vase this way?",
+      "answer": null,
+      "pending": true
+    },
+    {
+      "step_index": 3,
+      "step_id": "st3",
+      "t": 27.8,
+      "question": "Why push the item into the vase this way?",
+      "answer": null,
+      "pending": true
+    },
+    {
+      "step_index": 4,
+      "step_id": "st4",
+      "t": 36.6,
+      "question": "Why push the item into the vase this way?",
+      "answer": null,
+      "pending": true
+    },
+    {
+      "step_index": 5,
+      "step_id": "st5",
+      "t": 44.4,
+      "question": "Why push the item into the vase this way?",
+      "answer": null,
+      "pending": true
+    }
+  ],
+  "verification": {
+    "status": "verified",
+    "score": 0.901,
+    "method": "VGGT multi-view consistency",
+    "details": {
+      "views": 4,
+      "reproj_rel": 0.0162,
+      "depth_stability": 0.9946,
+      "camera_drift": 0.0014,
+      "static_pixels": 59125,
+      "score": 0.901
+    },
+    "checked_at": "2026-11-04T18:09:35Z",
+    "pointcloud": "/api/skills/sk_f4e1bc45/pointcloud"
+  },
+  "robot": {
+    "program": [
+      {
+        "op": "pick",
+        "object": "part"
+      },
+      {
+        "op": "place",
+        "target": "vase"
+      }
+    ]
+  },
+  "updated_at": "2026-11-04T18:10:03Z",
+  "title_locked": true,
+  "thumb": "/media/skills/sk_f4e1bc45/thumb.jpg",
+  "sop_markdown": "# Insert stems into vase\n\nArrange dried stems in a vase, ensuring even distribution and secure placement.\n\n**Before you start**\n- Gather all stems and the vase.\n- Ensure the vase is clean and dry.\n- Have a stable surface to work on.\n\n**1. Insert fifth stem**  \nPush the item held in the right hand into the vase on your right.  \n**Why:** Secure the stem inside the vase to prevent it from falling out.  \n\n**Check your work**\n- Verify the stem is fully inserted and stable.  \n- Ensure the vase is not overfilled.",
+  "quiz": [
+    {
+      "q": "Why should you secure the stem inside the vase?",
+      "choices": [
+        "To keep the vase from tipping",
+        "To make the vase look fuller",
+        "To prevent the stem from falling out"
+      ],
+      "answer": 2,
+      "explain": "Securing the stem stops it from falling out."
+    },
+    {
+      "q": "What could happen if the stem is not inserted properly?",
+      "choices": [
+        "The stem may fall out",
+        "The vase may break",
+        "The vase may become heavier"
+      ],
+      "answer": 0,
+      "explain": "A poorly inserted stem can fall out."
+    },
+    {
+      "q": "Which action protects the stem during insertion?",
+      "choices": [
+        "Holding the stem steady",
+        "Overfilling the vase",
+        "Pushing the vase away"
+      ],
+      "answer": 0,
+      "explain": "Holding the stem steady keeps it from dropping."
+    }
+  ],
+  "safety": [
+    "Do not overfill the vase to avoid spills.",
+    "Hold the stem steady to prevent it from falling out.",
+    "Ensure the vase is stable before inserting stems."
+  ],
+  "motion_thumb": "/media/skills/sk_f4e1bc45/motion.jpg",
+  "narration": {
+    "intro": {
+      "audio": "/media/tts/d8bddd5e4ca60a5d15f9.wav",
+      "duration": 7.88,
+      "text": "QA Arranging dried stems in a vase. Arrange dried stems in a vase, ensuring even distribution and secure placement."
+    },
+    "st1": {
+      "audio": "/media/tts/5c0cb4f3446c8c349986.wav",
+      "duration": 8.34,
+      "text": "Step 1. Insert fifth stem (1 of 5). Push the item held in the right hand into the vase on your right."
+    },
+    "st2": {
+      "audio": "/media/tts/61828ed9e17f2abfeb45.wav",
+      "duration": 8.66,
+      "text": "Step 2. Insert fifth stem (2 of 5). Push the item held in the right hand into the vase on your right."
+    }
+  },
+  "models_used": [
+    {
+      "model": "Gaze-LLE",
+      "chip": 0,
+      "backend": "tt",
+      "calls": 445,
+      "p50_ms": 19.3
+    },
+    {
+      "model": "HaMeR",
+      "chip": 0,
+      "backend": "tt",
+      "calls": 654,
+      "p50_ms": 49.0
+    },
+    {
+      "model": "RF-DETR",
+      "chip": 0,
+      "backend": "tt",
+      "calls": 445,
+      "p50_ms": 22.6
+    },
+    {
+      "model": "VGGT-1B",
+      "chip": 0,
+      "backend": "tt",
+      "calls": 1,
+      "p50_ms": 3179.7
+    },
+    {
+      "model": "S2 Pro",
+      "chip": 1,
+      "backend": "tt",
+      "calls": 3,
+      "p50_ms": 9388.8
+    },
+    {
+      "model": "gpt-oss-20b",
+      "chip": 2,
+      "backend": "tt",
+      "calls": 2,
+      "p50_ms": 7534.0
+    },
+    {
+      "model": "MediaPipe",
+      "chip": null,
+      "backend": "cpu",
+      "calls": 445,
+      "p50_ms": 10.9
+    }
+  ],
+  "listing_id": null,
+  "job_id": null
+}

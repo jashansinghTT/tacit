@@ -1,0 +1,107 @@
+{
+  "run_id": "20261104T181413Z-api",
+  "kind": "api",
+  "base": "http://127.0.0.1:8710",
+  "started": "2026-11-04T18:14:13+00:00",
+  "finished": "2026-11-04T18:16:15+00:00",
+  "git": "a442257",
+  "tests": [
+    {
+      "test": "test_5_robot_lab_train_evaluate_run",
+      "flow": 5,
+      "outcome": "passed",
+      "seconds": 121.99,
+      "error": null,
+      "timings": [
+        {
+          "step": "GET robot",
+          "s": 0.78,
+          "limit_s": 2,
+          "slow": false
+        },
+        {
+          "step": "GET robot scene",
+          "s": 0.079,
+          "limit_s": 3,
+          "slow": false
+        },
+        {
+          "step": "train (200 demos, 30 epochs)",
+          "s": 35.057,
+          "limit_s": 300,
+          "slow": false
+        },
+        {
+          "step": "evaluate (20 trials)",
+          "s": 4.012,
+          "limit_s": 180,
+          "slow": false
+        },
+        {
+          "step": "start policy run",
+          "s": 0.001,
+          "limit_s": 2,
+          "slow": false
+        },
+        {
+          "step": "policy run: first message",
+          "s": 0.03,
+          "limit_s": 3,
+          "slow": false
+        },
+        {
+          "step": "start GR00T run",
+          "s": 0.002,
+          "limit_s": 2,
+          "slow": false
+        },
+        {
+          "step": "GR00T inference p50 (ms -> s)",
+          "s": 0.068,
+          "limit_s": 0.5,
+          "slow": false
+        },
+        {
+          "step": "GR00T run: first camera frame",
+          "s": 0.23,
+          "limit_s": 10,
+          "slow": false
+        }
+      ],
+      "flags": [],
+      "notes": [
+        "program: [{'op': 'pick', 'object': 'part'}, {'op': 'place', 'target': 'vase'}]",
+        "evaluation: 100% over 20 trials; failures []",
+        "policy run: 322 states at 30.1 Hz, success True",
+        "GR00T run: 601 states, cameras {'exterior': {'n': 100, 'bytes': 8284}, 'wrist': {'n': 100, 'bytes': 8632}}, 38 queries, p50 68 ms, done {'type': 'done', 'success': False, 'steps': 600, 'reason': 'timed out during pick part', 'seconds': 20.0, 'regrasps': 0, 'tasks_done': 0, 'gr00t': {'calls': 38, 'p50_ms': 68.1, 'max_ms': 83.0}}, timeout False"
+      ],
+      "evidence": ".orchestration/evidence/qa/runs/20261104T181413Z-api/test_5_robot_lab_train_evaluate_run"
+    },
+    {
+      "test": "test_7_box_nine_models_four_chips",
+      "flow": 7,
+      "outcome": "passed",
+      "seconds": 0.04,
+      "error": null,
+      "timings": [
+        {
+          "step": "GET /api/box",
+          "s": 0.036,
+          "limit_s": 1.0,
+          "slow": false
+        }
+      ],
+      "flags": [],
+      "notes": [
+        "box: {'models': 9, 'healthy': 9, 'chips': 4}; {0: ('tacit-vision', 'ok', {'HaMeR': True, 'Gaze-LLE': True, 'RF-DETR': True, 'VGGT-1B': True}), 1: ('cohost-speech', 'ok', {'Whisper large-v3': True, 'S2 Pro': True, 'MiniMax Music 3': True}), 2: ('gpt-oss-20b-fast', 'ok', {'gpt-oss-20b': True}), 3: ('gr00t', 'ok', {'GR00T N1.7': True})}",
+        "speech queue: {'live_sessions': 0, 'listen': 0, 'interactive': 0, 'batch': 0, 'busy': False}",
+        "GR00T on the Box: 38 calls, p50 68.1 ms",
+        "no latency yet (no calls since start): ['MiniMax Music 3']"
+      ],
+      "evidence": ".orchestration/evidence/qa/runs/20261104T181413Z-api/test_7_box_nine_models_four_chips"
+    }
+  ],
+  "cleanup": [
+    "skill sk_593832cb: 200"
+  ]
+}

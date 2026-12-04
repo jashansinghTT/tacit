@@ -1,0 +1,200 @@
+{
+  "skill_id": "sk_c95a6558",
+  "title": "QA Arranging dried stems in a vase",
+  "summary": "Arrange dried stems into a vase, ensuring even distribution and a balanced appearance.",
+  "expert": {
+    "id": "u_maria",
+    "name": "Maria Chen",
+    "title": "Senior assembler, 22 years"
+  },
+  "video": "/media/skills/sk_c95a6558/source.mp4",
+  "intro_audio": "/media/tts/43e16d0c5037c2e7696e.wav",
+  "steps": [
+    {
+      "id": "st1",
+      "index": 1,
+      "title": "Insert stem into vase",
+      "instruction": "Insert the item held in the right hand into the vase on your right.",
+      "why": "To place stems into the vase",
+      "why_source": "inferred",
+      "keyframe": "/media/skills/sk_c95a6558/kf_01.jpg",
+      "t_start": 6.8,
+      "t_end": 11.4,
+      "tips": [
+        "Hold stems steady while inserting",
+        "Check alignment with vase rim"
+      ],
+      "objects": [
+        "vase on your right"
+      ],
+      "hand": "right",
+      "gaze_target": "right hand",
+      "narration_audio": "/media/tts/1ef934f4af74f06f0942.wav",
+      "narration_text": "Step 1. Insert stem into vase. Insert the item held in the right hand into the vase on your right."
+    },
+    {
+      "id": "st2",
+      "index": 2,
+      "title": "Insert stem into vase",
+      "instruction": "Insert the item held in the right hand into the vase on your right.",
+      "why": "To place stems into the vase",
+      "why_source": "inferred",
+      "keyframe": "/media/skills/sk_c95a6558/kf_02.jpg",
+      "t_start": 16.0,
+      "t_end": 19.1,
+      "tips": [
+        "Hold stems steady while inserting",
+        "Check alignment with vase rim"
+      ],
+      "objects": [
+        "vase on your right"
+      ],
+      "hand": "right",
+      "gaze_target": "right hand",
+      "narration_audio": "/media/tts/3b92ae8cbc179d30e979.wav",
+      "narration_text": "Step 2. Insert stem into vase. Insert the item held in the right hand into the vase on your right."
+    },
+    {
+      "id": "st3",
+      "index": 3,
+      "title": "Insert stem into vase",
+      "instruction": "Insert the item held in the right hand into the vase on your right.",
+      "why": "To place stems into the vase",
+      "why_source": "inferred",
+      "keyframe": "/media/skills/sk_c95a6558/kf_03.jpg",
+      "t_start": 22.1,
+      "t_end": 27.8,
+      "tips": [
+        "Hold stems steady while inserting",
+        "Check alignment with vase rim"
+      ],
+      "objects": [
+        "vase on your right"
+      ],
+      "hand": "right",
+      "gaze_target": "right hand",
+      "narration_audio": "/media/tts/781bda7828741bababf5.wav",
+      "narration_text": "Step 3. Insert stem into vase. Insert the item held in the right hand into the vase on your right."
+    },
+    {
+      "id": "st4",
+      "index": 4,
+      "title": "Insert stem into vase",
+      "instruction": "Insert the item held in the right hand into the vase on your right.",
+      "why": "To place stems into the vase",
+      "why_source": "inferred",
+      "keyframe": "/media/skills/sk_c95a6558/kf_04.jpg",
+      "t_start": 31.3,
+      "t_end": 36.6,
+      "tips": [
+        "Hold stems steady while inserting",
+        "Check alignment with vase rim"
+      ],
+      "objects": [
+        "vase on your right"
+      ],
+      "hand": "right",
+      "gaze_target": "right hand",
+      "narration_audio": "/media/tts/6286e2b6c0e529c20bee.wav",
+      "narration_text": "Step 4. Insert stem into vase. Insert the item held in the right hand into the vase on your right."
+    },
+    {
+      "id": "st5",
+      "index": 5,
+      "title": "Insert stem into vase",
+      "instruction": "Insert the item held in the right hand into the vase on your right.",
+      "why": "To place stems into the vase",
+      "why_source": "inferred",
+      "keyframe": "/media/skills/sk_c95a6558/kf_05.jpg",
+      "t_start": 41.6,
+      "t_end": 44.4,
+      "tips": [
+        "Hold stems steady while inserting",
+        "Check alignment with vase rim"
+      ],
+      "objects": [
+        "vase on your right"
+      ],
+      "hand": "right",
+      "gaze_target": "right hand",
+      "narration_audio": "/media/tts/64f60c7ebe24d94122e2.wav",
+      "narration_text": "Step 5. Insert stem into vase. Insert the item held in the right hand into the vase on your right."
+    }
+  ],
+  "quiz": [
+    {
+      "q": "Why do we insert each stem into the vase one at a time?",
+      "choices": [
+        "To ensure even distribution",
+        "To keep stems from getting tangled",
+        "To avoid damaging the vase"
+      ],
+      "answer": 0,
+      "explain": "Placing stems individually allows you to control spacing and maintain balance."
+    },
+    {
+      "q": "What is the main reason for checking alignment with the vase rim before inserting?",
+      "choices": [
+        "To ensure stems sit flush",
+        "To keep stems from falling out",
+        "To avoid splashing water"
+      ],
+      "answer": 0,
+      "explain": "Checking alignment keeps stems from tilting and ensures a stable arrangement."
+    },
+    {
+      "q": "Why is it important to hold stems steady while inserting?",
+      "choices": [
+        "To prevent the vase from tipping",
+        "To avoid splintering stems",
+        "To maintain a neat appearance"
+      ],
+      "answer": 2,
+      "explain": "A steady hand keeps stems from bending or breaking during insertion."
+    }
+  ],
+  "safety": [
+    "Handle stems gently to avoid breakage.",
+    "Keep the vase stable to prevent tipping.",
+    "Avoid inserting stems too forcefully to protect the vase rim."
+  ],
+  "lang": "en",
+  "languages": [
+    {
+      "code": "en",
+      "name": "English"
+    },
+    {
+      "code": "es",
+      "name": "Spanish"
+    },
+    {
+      "code": "fr",
+      "name": "French"
+    },
+    {
+      "code": "de",
+      "name": "German"
+    },
+    {
+      "code": "zh",
+      "name": "Chinese"
+    },
+    {
+      "code": "ja",
+      "name": "Japanese"
+    },
+    {
+      "code": "ko",
+      "name": "Korean"
+    },
+    {
+      "code": "pt",
+      "name": "Portuguese"
+    },
+    {
+      "code": "hi",
+      "name": "Hindi"
+    }
+  ]
+}

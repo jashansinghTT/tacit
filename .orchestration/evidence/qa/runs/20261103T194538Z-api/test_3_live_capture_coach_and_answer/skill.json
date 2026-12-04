@@ -1,0 +1,214 @@
+{
+  "id": "sk_e5c071c3",
+  "title": "QA Hand Positioning",
+  "summary": "Moves the right hand to specified bench positions to prepare for subsequent tasks.",
+  "status": "ready",
+  "created_at": "2026-11-03T19:47:20Z",
+  "test": true,
+  "expert": {
+    "id": "u_maria",
+    "name": "Maria Chen",
+    "title": "Senior assembler, 22 years"
+  },
+  "source": {
+    "kind": "live",
+    "video": "/media/skills/sk_e5c071c3/source.mp4",
+    "fps": 10.0,
+    "duration": 15.0,
+    "width": 960,
+    "height": 540
+  },
+  "steps": [
+    {
+      "id": "st1",
+      "index": 1,
+      "t_start": 3.1,
+      "t_end": 7.3,
+      "title": "Move Hand Left",
+      "instruction": "Move right hand to left of bench.",
+      "why": "Positions hand for upcoming action.",
+      "why_source": "inferred",
+      "keyframe": "/media/skills/sk_e5c071c3/kf_01.jpg",
+      "objects": [],
+      "hand": "right",
+      "gaze_target": "right hand",
+      "tips": [
+        "Keep hand steady while moving",
+        "Check bench surface for obstacles"
+      ]
+    },
+    {
+      "id": "st2",
+      "index": 2,
+      "t_start": 10.5,
+      "t_end": 12.3,
+      "title": "Move Hand Middle",
+      "instruction": "Move right hand to middle of bench.",
+      "why": "Because the parts on the left are already sorted, so I check them before I place them in the tray.",
+      "why_source": "expert",
+      "keyframe": "/media/skills/sk_e5c071c3/kf_02.jpg",
+      "objects": [],
+      "hand": "right",
+      "gaze_target": "right hand",
+      "tips": [
+        "Maintain a smooth motion",
+        "Avoid sudden jerks"
+      ]
+    }
+  ],
+  "qa": [
+    {
+      "t": 11.3,
+      "question": "Why did you choose the right hand to pick up the vase?",
+      "question_audio": "/media/tts/e7f00fd43ec0417b4e17.wav",
+      "answer": "because the parts on the left are already sorted, so I check them before I place them in the tray.",
+      "step_index": 2,
+      "step_id": "st2"
+    },
+    {
+      "step_index": 1,
+      "step_id": "st1",
+      "t": 7.3,
+      "question": "Why is the right hand moved to the left of the bench?",
+      "answer": null,
+      "pending": true
+    }
+  ],
+  "verification": {
+    "status": "verified",
+    "score": 0.913,
+    "method": "VGGT multi-view consistency",
+    "details": {
+      "views": 4,
+      "reproj_rel": 0.0164,
+      "depth_stability": 0.9985,
+      "camera_drift": 0.0008,
+      "static_pixels": 48984,
+      "score": 0.913
+    },
+    "checked_at": "2026-11-03T19:47:50Z",
+    "pointcloud": "/api/skills/sk_e5c071c3/pointcloud"
+  },
+  "robot": {
+    "program": []
+  },
+  "consent": {
+    "motion": true,
+    "gaze": true,
+    "voice_text": true,
+    "raw_video": false,
+    "signed_by": "u_maria",
+    "signed_at": "2026-11-03T19:47:20Z"
+  },
+  "updated_at": "2026-11-03T19:48:24Z",
+  "thumb": "/media/skills/sk_e5c071c3/thumb.jpg",
+  "sop_markdown": "# Hand Positioning\n\nPrepare your right hand for upcoming bench tasks by moving it to the specified positions.\n\n## Before you start\n- Ensure the bench is clear of obstacles.\n- Stand with your feet shoulder‑width apart.\n- Keep your right hand relaxed.\n\n## 1. **Move Hand Left**  \nMove your right hand to the left side of the bench.  \n**Why:** Positions hand for upcoming action.\n\n## 2. **Move Hand Middle**  \nMove your right hand to the middle of the bench.  \n**Why:** Reposition hand for next task.\n\n## Check your work\n- Verify your right hand is centered on the bench.\n- Confirm no obstacles are in the path.\n- Ensure your hand is steady and ready for the next step.",
+  "quiz": [
+    {
+      "q": "Why does the expert move the right hand to the left of the bench first?",
+      "choices": [
+        "To avoid hitting the bench",
+        "To keep the hand warm",
+        "To position for the next action"
+      ],
+      "answer": 2,
+      "explain": "The hand is moved left to set up for the following task."
+    },
+    {
+      "q": "What is the purpose of moving the right hand to the middle of the bench?",
+      "choices": [
+        "To clean the bench",
+        "To rest the hand",
+        "To prepare for the next task"
+      ],
+      "answer": 2,
+      "explain": "The hand is repositioned to be ready for the upcoming action."
+    },
+    {
+      "q": "Why is it important to keep the hand steady while moving?",
+      "choices": [
+        "To maintain a smooth motion",
+        "To keep the bench clean",
+        "To avoid dropping items"
+      ],
+      "answer": 0,
+      "explain": "A steady hand ensures smooth motion and prevents errors."
+    }
+  ],
+  "safety": [
+    "Keep hands away from sharp edges.",
+    "Avoid sudden jerks to prevent injury.",
+    "Check bench surface for obstacles before moving."
+  ],
+  "motion_thumb": "/media/skills/sk_e5c071c3/motion.jpg",
+  "narration": {
+    "intro": {
+      "audio": "/media/tts/1edcf28f140dafe2a253.wav",
+      "duration": 7.32,
+      "text": "QA Hand Positioning. Moves the right hand to specified bench positions to prepare for subsequent tasks."
+    },
+    "st1": {
+      "audio": "/media/tts/1252c05d40dc8f6dfa08.wav",
+      "duration": 5.48,
+      "text": "Step 1. Move Hand Left. Move right hand to left of bench."
+    },
+    "st2": {
+      "audio": "/media/tts/52441fd36913d801c037.wav",
+      "duration": 4.95,
+      "text": "Step 2. Move Hand Middle. Move right hand to middle of bench."
+    }
+  },
+  "models_used": [
+    {
+      "model": "Gaze-LLE",
+      "chip": 0,
+      "backend": "tt",
+      "calls": 150,
+      "p50_ms": 27.7
+    },
+    {
+      "model": "HaMeR",
+      "chip": 0,
+      "backend": "tt",
+      "calls": 201,
+      "p50_ms": 38.1
+    },
+    {
+      "model": "RF-DETR",
+      "chip": 0,
+      "backend": "tt",
+      "calls": 150,
+      "p50_ms": 17.4
+    },
+    {
+      "model": "VGGT-1B",
+      "chip": 0,
+      "backend": "tt",
+      "calls": 1,
+      "p50_ms": 3163.3
+    },
+    {
+      "model": "S2 Pro",
+      "chip": 1,
+      "backend": "tt",
+      "calls": 3,
+      "p50_ms": 11218.1
+    },
+    {
+      "model": "gpt-oss-20b",
+      "chip": 2,
+      "backend": "tt",
+      "calls": 2,
+      "p50_ms": 5280.9
+    },
+    {
+      "model": "MediaPipe",
+      "chip": null,
+      "backend": "cpu",
+      "calls": 150,
+      "p50_ms": 12.8
+    }
+  ],
+  "listing_id": null,
+  "job_id": null
+}

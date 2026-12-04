@@ -1,0 +1,67 @@
+{
+  "delta": [
+    "Maria",
+    " says",
+    " the",
+    " first",
+    " step",
+    " is",
+    " crucial",
+    " because",
+    " it",
+    " gets",
+    " the",
+    " stems",
+    " into",
+    " the",
+    " vase",
+    ",",
+    " which",
+    " is",
+    " the",
+    " foundation",
+    " for",
+    " the",
+    " whole",
+    " arrangement",
+    ".",
+    " It",
+    " ensures",
+    " the",
+    " stems",
+    " are",
+    " positioned",
+    " correctly",
+    " before",
+    " you",
+    " balance",
+    " them",
+    "."
+  ],
+  "audio": [
+    {
+      "index": 0,
+      "audio": "/media/tts/b5be0fe14c0f6a1f11da.wav",
+      "duration": 4.5
+    },
+    {
+      "index": 1,
+      "audio": "/media/tts/e0967d37f90a7be420bf.wav",
+      "duration": 2.46
+    },
+    {
+      "index": 2,
+      "audio": "/media/tts/ecddf5765ec9046cde11.wav",
+      "duration": 4.04
+    }
+  ],
+  "done": {
+    "text": "Maria says the first step is crucial because it gets the stems into the vase, which is the foundation for the whole arrangement. It ensures the stems are positioned correctly before you balance them.",
+    "audio_parts": 3,
+    "sources": [],
+    "question": "Why does the first step matter?"
+  },
+  "end": true,
+  "transcript": null,
+  "error": null
+}

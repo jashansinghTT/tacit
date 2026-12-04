@@ -1,0 +1,668 @@
+{
+  "config": {
+    "argv": [
+      "/home/jashan/.nvm/versions/node/v24.16.0/bin/node",
+      "/home/jashan/tacit-wt/qa-ui/web/node_modules/.bin/playwright",
+      "test",
+      "-c",
+      "e2e/qa.config.ts"
+    ],
+    "configFile": "/home/jashan/tacit-wt/qa-ui/web/e2e/qa.config.ts",
+    "rootDir": "/home/jashan/tacit-wt/qa-ui/web/e2e",
+    "failOnFlakyTests": false,
+    "forbidOnly": false,
+    "fullyParallel": false,
+    "globalSetup": null,
+    "globalTeardown": null,
+    "globalTimeout": 0,
+    "grep": {},
+    "grepInvert": null,
+    "maxFailures": 0,
+    "metadata": {
+      "actualWorkers": 1
+    },
+    "preserveOutput": "always",
+    "projects": [
+      {
+        "outputDir": "/home/jashan/tacit/.orchestration/evidence/qa/runs/20261028T192137Z-ui/artifacts",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "chromium",
+        "name": "chromium",
+        "testDir": "/home/jashan/tacit-wt/qa-ui/web/e2e",
+        "testIgnore": [],
+        "testMatch": [
+          "flows.spec.ts"
+        ],
+        "timeout": 1200000
+      }
+    ],
+    "filteredProjects": [
+      {
+        "grep": {},
+        "grepInvert": null,
+        "outputDir": "/home/jashan/tacit/.orchestration/evidence/qa/runs/20261028T192137Z-ui/artifacts",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "name": "chromium",
+        "testDir": "/home/jashan/tacit-wt/qa-ui/web/e2e",
+        "snapshotDir": "/home/jashan/tacit-wt/qa-ui/web/e2e",
+        "testIgnore": [],
+        "testMatch": "flows.spec.ts",
+        "timeout": 1200000,
+        "use": {
+          "baseURL": "http://127.0.0.1:8710",
+          "viewport": {
+            "width": 1440,
+            "height": 900
+          },
+          "screenshot": "only-on-failure",
+          "trace": "off",
+          "video": "off",
+          "actionTimeout": 20000,
+          "navigationTimeout": 30000,
+          "permissions": [
+            "camera",
+            "microphone"
+          ],
+          "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/156.0.8078.4 Safari/537.36",
+          "screen": {
+            "width": 1920,
+            "height": 1080
+          },
+          "deviceScaleFactor": 1,
+          "isMobile": false,
+          "hasTouch": false,
+          "defaultBrowserType": "chromium",
+          "launchOptions": {
+            "args": [
+              "--use-fake-device-for-media-stream",
+              "--use-fake-ui-for-media-stream",
+              "--use-file-for-fake-video-capture=/home/jashan/tacit/data/e2e/capture.y4m",
+              "--use-file-for-fake-audio-capture=/home/jashan/tacit/data/e2e/answer.wav",
+              "--autoplay-policy=no-user-gesture-required"
+            ]
+          }
+        },
+        "dependencies": [],
+        "ignoreSnapshots": false,
+        "__projectId": "chromium"
+      }
+    ],
+    "quiet": false,
+    "reporter": [
+      [
+        "list",
+        null
+      ],
+      [
+        "json",
+        {
+          "outputFile": "/home/jashan/tacit/.orchestration/evidence/qa/runs/20261028T192137Z-ui/results.json"
+        }
+      ]
+    ],
+    "reportSlowTests": {
+      "max": 5,
+      "threshold": 300000
+    },
+    "shard": null,
+    "tags": [],
+    "updateSnapshots": "default",
+    "updateSourceMethod": "patch",
+    "version": "1.64.1",
+    "workers": 1,
+    "webServer": null
+  },
+  "suites": [
+    {
+      "title": "flows.spec.ts",
+      "file": "flows.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [],
+      "suites": [
+        {
+          "title": "with the capture camera",
+          "file": "flows.spec.ts",
+          "line": 156,
+          "column": 6,
+          "specs": [
+            {
+              "title": "F1 landing and navigation render with no console errors",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 1200000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 7072,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-10-28T19:21:37.756Z",
+                      "annotations": [],
+                      "attachments": [
+                        {
+                          "name": "timings",
+                          "contentType": "application/json",
+                          "body": "W3sic3RlcCI6ImxhbmRpbmcgcGFnZSIsInMiOjAuMTg3LCJsaW1pdF9zIjozLCJzbG93IjpmYWxzZX0seyJzdGVwIjoibmF2aWdhdGUgdG8gL3N0dWRpbyIsInMiOjAuMDc2LCJsaW1pdF9zIjoyLCJzbG93IjpmYWxzZX0seyJzdGVwIjoibmF2aWdhdGUgdG8gL3NraWxscyIsInMiOjAuMDU1LCJsaW1pdF9zIjoyLCJzbG93IjpmYWxzZX0seyJzdGVwIjoibmF2aWdhdGUgdG8gL2xlYXJuIiwicyI6MC4wNTYsImxpbWl0X3MiOjIsInNsb3ciOmZhbHNlfSx7InN0ZXAiOiJuYXZpZ2F0ZSB0byAvcm9ib3QiLCJzIjowLjA1NSwibGltaXRfcyI6Miwic2xvdyI6ZmFsc2V9LHsic3RlcCI6Im5hdmlnYXRlIHRvIC9leGNoYW5nZSIsInMiOjAuMDU3LCJsaW1pdF9zIjoyLCJzbG93IjpmYWxzZX0seyJzdGVwIjoibmF2aWdhdGUgdG8gL3RlYW0iLCJzIjowLjA3MywibGltaXRfcyI6Miwic2xvdyI6ZmFsc2V9LHsic3RlcCI6Im5hdmlnYXRlIHRvIC9ib3giLCJzIjowLjA1NiwibGltaXRfcyI6Miwic2xvdyI6ZmFsc2V9XQ=="
+                        }
+                      ]
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "86d6a544053f1eb9f224-064883f660eedba3ed4a",
+              "file": "flows.spec.ts",
+              "line": 157,
+              "column": 3
+            },
+            {
+              "title": "F2 sample video is processed into a ready skill with steps, verification and SOP",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 2400000,
+                  "annotations": [
+                    {
+                      "type": "note",
+                      "description": "processing took 78 s"
+                    },
+                    {
+                      "type": "note",
+                      "description": "skill sk_2cb426f5: 5 steps, verification verified 0.901"
+                    }
+                  ],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 79532,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-10-28T19:21:44.866Z",
+                      "annotations": [
+                        {
+                          "type": "note",
+                          "description": "processing took 78 s"
+                        },
+                        {
+                          "type": "note",
+                          "description": "skill sk_2cb426f5: 5 steps, verification verified 0.901"
+                        }
+                      ],
+                      "attachments": [
+                        {
+                          "name": "note",
+                          "contentType": "text/plain",
+                          "body": "cHJvY2Vzc2luZyB0b29rIDc4IHM="
+                        },
+                        {
+                          "name": "note",
+                          "contentType": "text/plain",
+                          "body": "c2tpbGwgc2tfMmNiNDI2ZjU6IDUgc3RlcHMsIHZlcmlmaWNhdGlvbiB2ZXJpZmllZCAwLjkwMQ=="
+                        },
+                        {
+                          "name": "timings",
+                          "contentType": "application/json",
+                          "body": "W3sic3RlcCI6InByb2Nlc3MgdGhlIHNhbXBsZSAoVUkpIiwicyI6NzguMzY4LCJsaW1pdF9zIjozMDAsInNsb3ciOmZhbHNlfV0="
+                        }
+                      ]
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "86d6a544053f1eb9f224-b0d473b82205d8da716d",
+              "file": "flows.spec.ts",
+              "line": 204,
+              "column": 3
+            },
+            {
+              "title": "F3 live capture with the fake camera gets a spoken coach question and a transcribed answer",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 1800000,
+                  "annotations": [
+                    {
+                      "type": "note",
+                      "description": "coach asked: Why did you choose the right hand to pick up the vase?\n11.3 s\nreplay"
+                    },
+                    {
+                      "type": "note",
+                      "description": "capture timeline:\n0.5s q=0 voice_coming=0 answers=0 mic=-\n9.5s q=1 voice_coming=0 answers=0 mic=REC\n12.0s q=1 voice_coming=0 answers=1 mic=-"
+                    },
+                    {
+                      "type": "note",
+                      "description": "transcript: check them before I place them in the tray. (50% of the answer; the fake mic loops)"
+                    }
+                  ],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 67726,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-10-28T19:23:04.403Z",
+                      "annotations": [
+                        {
+                          "type": "note",
+                          "description": "coach asked: Why did you choose the right hand to pick up the vase?\n11.3 s\nreplay"
+                        },
+                        {
+                          "type": "note",
+                          "description": "capture timeline:\n0.5s q=0 voice_coming=0 answers=0 mic=-\n9.5s q=1 voice_coming=0 answers=0 mic=REC\n12.0s q=1 voice_coming=0 answers=1 mic=-"
+                        },
+                        {
+                          "type": "note",
+                          "description": "transcript: check them before I place them in the tray. (50% of the answer; the fake mic loops)"
+                        }
+                      ],
+                      "attachments": [
+                        {
+                          "name": "note",
+                          "contentType": "text/plain",
+                          "body": "Y29hY2ggYXNrZWQ6IFdoeSBkaWQgeW91IGNob29zZSB0aGUgcmlnaHQgaGFuZCB0byBwaWNrIHVwIHRoZSB2YXNlPwoxMS4zIHMKcmVwbGF5"
+                        },
+                        {
+                          "name": "note",
+                          "contentType": "text/plain",
+                          "body": "Y2FwdHVyZSB0aW1lbGluZToKMC41cyBxPTAgdm9pY2VfY29taW5nPTAgYW5zd2Vycz0wIG1pYz0tCjkuNXMgcT0xIHZvaWNlX2NvbWluZz0wIGFuc3dlcnM9MCBtaWM9UkVDCjEyLjBzIHE9MSB2b2ljZV9jb21pbmc9MCBhbnN3ZXJzPTEgbWljPS0="
+                        },
+                        {
+                          "name": "note",
+                          "contentType": "text/plain",
+                          "body": "dHJhbnNjcmlwdDogY2hlY2sgdGhlbSBiZWZvcmUgSSBwbGFjZSB0aGVtIGluIHRoZSB0cmF5LiAoNTAlIG9mIHRoZSBhbnN3ZXI7IHRoZSBmYWtlIG1pYyBsb29wcyk="
+                        },
+                        {
+                          "name": "timings",
+                          "contentType": "application/json",
+                          "body": "W3sic3RlcCI6ImNhbWVyYSBwcmV2aWV3IiwicyI6MC4xMjIsImxpbWl0X3MiOjUsInNsb3ciOmZhbHNlfSx7InN0ZXAiOiJmaXJzdCBjb2FjaCBxdWVzdGlvbiAoZnJvbSBzdGFydCkiLCJzIjo5LjQyNCwibGltaXRfcyI6NjAsInNsb3ciOmZhbHNlfSx7InN0ZXAiOiJtaWMgcGlja3MgdXAgdGhlIHNwb2tlbiBhbnN3ZXIgKGZyb20gcXVlc3Rpb24pIiwicyI6Mi44MTYsImxpbWl0X3MiOjMwLCJzbG93IjpmYWxzZX0seyJzdGVwIjoiYW5zd2VyIHRyYW5zY3JpYmVkIChmcm9tIGVuZCBvZiBzcGVlY2gpIiwicyI6MC4xMDYsImxpbWl0X3MiOjUsInNsb3ciOmZhbHNlfSx7InN0ZXAiOiJwcm9jZXNzIHRoZSBjYXB0dXJlIChVSSkiLCJzIjo1MS4xMjcsImxpbWl0X3MiOjE4MCwic2xvdyI6ZmFsc2V9XQ=="
+                        }
+                      ]
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "86d6a544053f1eb9f224-32510bb71fdaf1addbfb",
+              "file": "flows.spec.ts",
+              "line": 257,
+              "column": 3
+            }
+          ]
+        },
+        {
+          "title": "with the practice camera",
+          "file": "flows.spec.ts",
+          "line": 344,
+          "column": 6,
+          "specs": [
+            {
+              "title": "F4 learn: narration plays, practice scores with a hint, tutor answers by text and voice",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 1200000,
+                  "annotations": [
+                    {
+                      "type": "note",
+                      "description": "practice: score 2 MATCH; hint \"Bring your hand up to where the part sits.\""
+                    },
+                    {
+                      "type": "note",
+                      "description": "voice question heard as: What should I check before I start this task?"
+                    }
+                  ],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 29348,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-10-28T19:24:12.134Z",
+                      "annotations": [
+                        {
+                          "type": "note",
+                          "description": "practice: score 2 MATCH; hint \"Bring your hand up to where the part sits.\""
+                        },
+                        {
+                          "type": "note",
+                          "description": "voice question heard as: What should I check before I start this task?"
+                        }
+                      ],
+                      "attachments": [
+                        {
+                          "name": "note",
+                          "contentType": "text/plain",
+                          "body": "cHJhY3RpY2U6IHNjb3JlIDIgTUFUQ0g7IGhpbnQgIkJyaW5nIHlvdXIgaGFuZCB1cCB0byB3aGVyZSB0aGUgcGFydCBzaXRzLiI="
+                        },
+                        {
+                          "name": "note",
+                          "contentType": "text/plain",
+                          "body": "dm9pY2UgcXVlc3Rpb24gaGVhcmQgYXM6IFdoYXQgc2hvdWxkIEkgY2hlY2sgYmVmb3JlIEkgc3RhcnQgdGhpcyB0YXNrPw=="
+                        },
+                        {
+                          "name": "timings",
+                          "contentType": "application/json",
+                          "body": "W3sic3RlcCI6Im5hcnJhdGlvbiBzdGFydHMgcGxheWluZyIsInMiOjAuMzU1LCJsaW1pdF9zIjozLCJzbG93IjpmYWxzZX0seyJzdGVwIjoiZmlyc3QgcHJhY3RpY2Ugc2NvcmUiLCJzIjowLjI4NCwibGltaXRfcyI6NSwic2xvdyI6ZmFsc2V9LHsic3RlcCI6InByYWN0aWNlIGhpbnQgc2hvd24iLCJzIjoxLjgxLCJsaW1pdF9zIjoxMCwic2xvdyI6ZmFsc2V9LHsic3RlcCI6InR1dG9yIHRleHQ6IGZpcnN0IHdvcmRzIiwicyI6MC4wMDIsImxpbWl0X3MiOjMsInNsb3ciOmZhbHNlfSx7InN0ZXAiOiJ0dXRvciB0ZXh0OiBhbnN3ZXIgY29tcGxldGUiLCJzIjoxLjI4LCJsaW1pdF9zIjozMCwic2xvdyI6ZmFsc2V9LHsic3RlcCI6InR1dG9yIHRleHQ6IGFuc3dlciBzcG9rZW4iLCJzIjo3Ljg3MSwibGltaXRfcyI6MTUsInNsb3ciOmZhbHNlfSx7InN0ZXAiOiJ0dXRvciB2b2ljZTogcXVlc3Rpb24gdHJhbnNjcmliZWQiLCJzIjo1Ljg4MSwibGltaXRfcyI6NSwic2xvdyI6dHJ1ZX0seyJzdGVwIjoidHV0b3Igdm9pY2U6IGFuc3dlciBjb21wbGV0ZSIsInMiOjAuNzgyLCJsaW1pdF9zIjozMCwic2xvdyI6ZmFsc2V9XQ=="
+                        }
+                      ]
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "86d6a544053f1eb9f224-14fc95d79a7ae8bfb3ed",
+              "file": "flows.spec.ts",
+              "line": 345,
+              "column": 3
+            }
+          ]
+        },
+        {
+          "title": "the rest",
+          "file": "flows.spec.ts",
+          "line": 446,
+          "column": 6,
+          "specs": [
+            {
+              "title": "F5 robot lab: train, evaluate at least 80% over 20 trials, GR00T run streams frames",
+              "ok": false,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 2400000,
+                  "annotations": [
+                    {
+                      "type": "note",
+                      "description": "evaluation shows 0/2 (0%)"
+                    }
+                  ],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "failed",
+                      "duration": 84841,
+                      "error": {
+                        "message": "Error: policy success rate shown\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBeGreaterThanOrEqual\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m\n\nExpected: >= \u001b[32m80\u001b[39m\nReceived:    \u001b[31m0\u001b[39m",
+                        "stack": "Error: policy success rate shown\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBeGreaterThanOrEqual\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m\n\nExpected: >= \u001b[32m80\u001b[39m\nReceived:    \u001b[31m0\u001b[39m\n    at /home/jashan/tacit-wt/qa-ui/web/e2e/flows.spec.ts:478:46",
+                        "location": {
+                          "file": "/home/jashan/tacit-wt/qa-ui/web/e2e/flows.spec.ts",
+                          "column": 46,
+                          "line": 478
+                        },
+                        "snippet": "  476 |     run.note(`evaluation shows ${(await page.getByTestId('eval-score').innerText()).trim()} (${pct.toFixed(0)}%)`)\n  477 |     await run.shot('evaluated')\n> 478 |     expect(pct, 'policy success rate shown').toBeGreaterThanOrEqual(80)\n      |                                              ^\n  479 |     await page.getByTestId('mode-gr00t').click()\n  480 |     await page.getByTestId('run-gr00t').click()\n  481 |     await run.time('GR00T camera frames appear', 10, async () => {"
+                      },
+                      "errors": [
+                        {
+                          "location": {
+                            "file": "/home/jashan/tacit-wt/qa-ui/web/e2e/flows.spec.ts",
+                            "column": 46,
+                            "line": 478
+                          },
+                          "message": "Error: policy success rate shown\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBeGreaterThanOrEqual\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m\n\nExpected: >= \u001b[32m80\u001b[39m\nReceived:    \u001b[31m0\u001b[39m\n\n  476 |     run.note(`evaluation shows ${(await page.getByTestId('eval-score').innerText()).trim()} (${pct.toFixed(0)}%)`)\n  477 |     await run.shot('evaluated')\n> 478 |     expect(pct, 'policy success rate shown').toBeGreaterThanOrEqual(80)\n      |                                              ^\n  479 |     await page.getByTestId('mode-gr00t').click()\n  480 |     await page.getByTestId('run-gr00t').click()\n  481 |     await run.time('GR00T camera frames appear', 10, async () => {\n    at /home/jashan/tacit-wt/qa-ui/web/e2e/flows.spec.ts:478:46"
+                        }
+                      ],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-10-28T19:24:41.486Z",
+                      "annotations": [
+                        {
+                          "type": "note",
+                          "description": "evaluation shows 0/2 (0%)"
+                        }
+                      ],
+                      "attachments": [
+                        {
+                          "name": "note",
+                          "contentType": "text/plain",
+                          "body": "ZXZhbHVhdGlvbiBzaG93cyAwLzIgKDAlKQ=="
+                        },
+                        {
+                          "name": "screenshot",
+                          "contentType": "image/png",
+                          "path": "/home/jashan/tacit/.orchestration/evidence/qa/runs/20261028T192137Z-ui/artifacts/flows-the-rest-F5-robot-la-7f199-ls-GR00T-run-streams-frames-chromium/test-failed-1.png"
+                        },
+                        {
+                          "name": "error-context",
+                          "contentType": "text/markdown",
+                          "path": "/home/jashan/tacit/.orchestration/evidence/qa/runs/20261028T192137Z-ui/artifacts/flows-the-rest-F5-robot-la-7f199-ls-GR00T-run-streams-frames-chromium/error-context.md"
+                        }
+                      ],
+                      "errorLocation": {
+                        "file": "/home/jashan/tacit-wt/qa-ui/web/e2e/flows.spec.ts",
+                        "column": 46,
+                        "line": 478
+                      }
+                    }
+                  ],
+                  "status": "unexpected"
+                }
+              ],
+              "id": "86d6a544053f1eb9f224-81d01ef80dd5a85d32d0",
+              "file": "flows.spec.ts",
+              "line": 447,
+              "column": 3
+            },
+            {
+              "title": "F6 exchange: list, license as buyer, download the pack, earnings show the royalty",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 1200000,
+                  "annotations": [
+                    {
+                      "type": "note",
+                      "description": "listing lst_61ba0a63"
+                    },
+                    {
+                      "type": "note",
+                      "description": "pack: 51 files"
+                    }
+                  ],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 7442,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [
+                        {
+                          "buffer": ""
+                        }
+                      ],
+                      "retry": 0,
+                      "startTime": "2026-10-28T19:26:06.568Z",
+                      "annotations": [
+                        {
+                          "type": "note",
+                          "description": "listing lst_61ba0a63"
+                        },
+                        {
+                          "type": "note",
+                          "description": "pack: 51 files"
+                        }
+                      ],
+                      "attachments": [
+                        {
+                          "name": "note",
+                          "contentType": "text/plain",
+                          "body": "bGlzdGluZyBsc3RfNjFiYTBhNjM="
+                        },
+                        {
+                          "name": "note",
+                          "contentType": "text/plain",
+                          "body": "cGFjazogNTEgZmlsZXM="
+                        },
+                        {
+                          "name": "timings",
+                          "contentType": "application/json",
+                          "body": "W3sic3RlcCI6InB1Ymxpc2ggdGhlIGxpc3RpbmciLCJzIjowLjA1LCJsaW1pdF9zIjozLCJzbG93IjpmYWxzZX0seyJzdGVwIjoibGljZW5zZSAoVUkpIiwicyI6MC4wODksImxpbWl0X3MiOjMsInNsb3ciOmZhbHNlfV0="
+                        }
+                      ]
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "86d6a544053f1eb9f224-410ee93b017279020b8a",
+              "file": "flows.spec.ts",
+              "line": 496,
+              "column": 3
+            },
+            {
+              "title": "F7 box page shows all nine models healthy on four chips",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 1200000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 2708,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-10-28T19:26:14.048Z",
+                      "annotations": [],
+                      "attachments": [
+                        {
+                          "name": "timings",
+                          "contentType": "application/json",
+                          "body": "W3sic3RlcCI6ImJveCBwYWdlIiwicyI6MC4xMDYsImxpbWl0X3MiOjMsInNsb3ciOmZhbHNlfV0="
+                        }
+                      ]
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "86d6a544053f1eb9f224-9c0be0a668728c09b9a1",
+              "file": "flows.spec.ts",
+              "line": 567,
+              "column": 3
+            }
+          ]
+        },
+        {
+          "title": "extra",
+          "file": "flows.spec.ts",
+          "line": 591,
+          "column": 6,
+          "specs": [
+            {
+              "title": "X1 guided tour: every stop lands on its page and highlights its target (SPEC 8)",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 1200000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 7046,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-10-28T19:26:16.760Z",
+                      "annotations": [],
+                      "attachments": [
+                        {
+                          "name": "timings",
+                          "contentType": "application/json",
+                          "body": "W3sic3RlcCI6InRvdXIgc3RvcCAxOiBzdHVkaW8tc291cmNlIiwicyI6MC4wMzksImxpbWl0X3MiOjUsInNsb3ciOmZhbHNlfSx7InN0ZXAiOiJ0b3VyIHN0b3AgMjogdmVyaWZ5LXBhbmVsIiwicyI6MC4wNDMsImxpbWl0X3MiOjUsInNsb3ciOmZhbHNlfSx7InN0ZXAiOiJ0b3VyIHN0b3AgMzogbGVzc29uLXBsYXllciIsInMiOjAuMDY5LCJsaW1pdF9zIjo1LCJzbG93IjpmYWxzZX0seyJzdGVwIjoidG91ciBzdG9wIDQ6IHJvYm90LW1vZGVzIiwicyI6MC4wNDMsImxpbWl0X3MiOjUsInNsb3ciOmZhbHNlfSx7InN0ZXAiOiJ0b3VyIHN0b3AgNTogbGljZW5zZS1wYW5lbCIsInMiOjAuMDI5LCJsaW1pdF9zIjo1LCJzbG93IjpmYWxzZX0seyJzdGVwIjoidG91ciBzdG9wIDY6IGNoaXAtbWFwIiwicyI6MC4wNjEsImxpbWl0X3MiOjUsInNsb3ciOmZhbHNlfV0="
+                        }
+                      ]
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "86d6a544053f1eb9f224-57d6fa4a5fbc3e0dc783",
+              "file": "flows.spec.ts",
+              "line": 592,
+              "column": 3
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "stats": {
+    "startTime": "2026-10-28T19:21:37.481Z",
+    "duration": 286365.489,
+    "expected": 7,
+    "skipped": 0,
+    "unexpected": 1,
+    "flaky": 0
+  }
+}

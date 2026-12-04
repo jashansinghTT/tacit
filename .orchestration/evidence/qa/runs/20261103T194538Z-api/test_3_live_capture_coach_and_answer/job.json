@@ -1,0 +1,84 @@
+{
+  "id": "job_25aea9ef",
+  "kind": "process",
+  "skill_id": "sk_e5c071c3",
+  "status": "done",
+  "progress": 1.0,
+  "stage": "ready",
+  "stages": [
+    {
+      "name": "decode",
+      "status": "done",
+      "detail": "960x540, 15.0 s",
+      "progress": 1.0,
+      "ms": 33
+    },
+    {
+      "name": "perceive",
+      "status": "done",
+      "models": [
+        "captured live"
+      ],
+      "detail": "150 frames",
+      "progress": 1.0,
+      "ms": 1
+    },
+    {
+      "name": "steps",
+      "status": "done",
+      "detail": "2 steps; objects: vase",
+      "progress": 1.0,
+      "ms": 9
+    },
+    {
+      "name": "write",
+      "status": "done",
+      "models": [
+        "gpt-oss-20b@2"
+      ],
+      "progress": 1.0,
+      "detail": "\"QA Hand Positioning\"",
+      "ms": 11127
+    },
+    {
+      "name": "verify",
+      "status": "done",
+      "models": [
+        "VGGT-1B@0"
+      ],
+      "progress": 1.0,
+      "ms": 3297,
+      "detail": "score 0.91: verified"
+    },
+    {
+      "name": "twin",
+      "status": "done",
+      "detail": "150 frames, 60000 points",
+      "progress": 1.0,
+      "ms": 160
+    },
+    {
+      "name": "narrate",
+      "status": "done",
+      "models": [
+        "S2 Pro@1"
+      ],
+      "progress": 1.0,
+      "detail": "3 of 3 lines now, the rest in the background",
+      "ms": 34303
+    },
+    {
+      "name": "ready",
+      "status": "done",
+      "progress": 1.0,
+      "ms": 3,
+      "detail": "2 steps, verification verified"
+    }
+  ],
+  "error": null,
+  "result": {
+    "skill_id": "sk_e5c071c3",
+    "steps": 2,
+    "verification": "verified"
+  }
+}
