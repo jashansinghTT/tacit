@@ -51,7 +51,7 @@ for (const width of widths) {
   mkdirSync(`${out}${width}`, { recursive: true })
   for (const [name, path, persona, wait] of PAGES) {
     const ctx = await browser.newContext({ viewport: { width, height: 900 } })
-    await ctx.addInitScript((p) => localStorage.setItem('tacit.persona', p), persona)
+    await ctx.addInitScript((p) => localStorage.setItem('tt-robotics.persona', p), persona)
     const page = await ctx.newPage()
     const errors = []
     page.on('console', (m) => m.type() === 'error' && errors.push(m.text().slice(0, 160)))

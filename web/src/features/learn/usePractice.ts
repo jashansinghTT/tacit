@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
-import type { HandFrame, LearnServerMsg, ServedBy, TacitSocket } from '@/lib/api'
+import type { HandFrame, LearnServerMsg, ServedBy, TTRoboticsSocket } from '@/lib/api'
 import { learnApi } from '@/lib/api/learn'
 import { useCamera, useFrameGrabber } from '@/lib/media'
 import { useApp } from '@/lib/store'
@@ -26,7 +26,7 @@ const HINT_HOLD_MS = 2600 // one hint at a time: keep each on screen long enough
 const MAX_BUFFERED = 512 * 1024
 const SAVE_WAIT_MS = 20_000
 
-type LearnSocket = TacitSocket<LearnServerMsg, { type: 'frame'; t: number; jpeg: string } | { type: 'step'; index: number } | { type: 'stop' }>
+type LearnSocket = TTRoboticsSocket<LearnServerMsg, { type: 'frame'; t: number; jpeg: string } | { type: 'step'; index: number } | { type: 'stop' }>
 
 /**
  * Practice on camera: opens a learn session and its socket, streams JPEG frames, and turns the

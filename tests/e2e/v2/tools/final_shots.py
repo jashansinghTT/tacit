@@ -41,7 +41,7 @@ WIDTH = 1440
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("--release", required=True, help="the release the shots are of (short sha)")
-    ap.add_argument("--out", type=Path, default=Path.home() / "tacit/.orchestration/v2/evidence/qa/pw/final")
+    ap.add_argument("--out", type=Path, default=Path.home() / "tt-robotics/.orchestration/v2/evidence/qa/pw/final")
     ap.add_argument("runs", nargs="+", type=Path)
     a = ap.parse_args()
 

@@ -7,9 +7,9 @@ import mujoco
 import numpy as np
 import pytest
 
-from tacit_sim import scene_description
-from tacit_sim.describe import robot_model
-from tacit_sim.export import export_web_assets
+from tt_robotics_sim import scene_description
+from tt_robotics_sim.describe import robot_model
+from tt_robotics_sim.export import export_web_assets
 
 WEB_SIM = Path(__file__).resolve().parents[2] / "web" / "public" / "sim"
 
@@ -55,7 +55,7 @@ def test_export_is_small_and_complete(exported):
 
 def test_committed_assets_match_a_fresh_export(exported):
     out = Path(exported["out_dir"])
-    assert (WEB_SIM / "scene.json").exists(), "run python -m tacit_sim.export"
+    assert (WEB_SIM / "scene.json").exists(), "run python -m tt_robotics_sim.export"
     fresh = json.loads((out / "scene.json").read_text())
     committed = json.loads((WEB_SIM / "scene.json").read_text())
     assert fresh["robot"] == committed["robot"]

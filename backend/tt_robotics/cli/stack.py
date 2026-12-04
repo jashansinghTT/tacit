@@ -1,0 +1,131 @@
+"""`tt-robotics recipes`, `tt-robotics status`, `tt-robotics up`, `tt-robotics down`: TT-Robotics' side of the tt contract (CONTRACT 5).
+
+tt calls `recipes --json` and `status --json` (fast, no side effects; status probes with 2 s timeouts and
+exits 0 even when nothing runs), `up --recipe <path> [--port N]` (progress on stderr, exit 0 only when
+every member and the app answer) and `down [--keep-models]` (idempotent; stops only what `up` started).
+"""
+from __future__ import annotations
+
+import typer
+
+from .common import emit_json, version_line
+from .ui import Failure, Ui, tilde
+
+
+def _recipe(name: str | None) -> dict:
+    from .. import recipes, stack
+    try:
+        return recipes.load(name or stack.read_state().get("recipe_path") or "default")
+    except (OSError, KeyError, ValueError) as e:
+        raise Failure(f"Cannot read recipe {name or 'default'}", detail=str(e)) from e
+
+
+def _fail(ui: Ui, f: Failure, json_out: bool) -> None:
+    ui.card(f)
+    if json_out:
+        emit_json({"ok": False, "error": f.to_dict()})
+    raise typer.Exit(1)
+
+
+def _print_status(s: dict, recipe: dict) -> None:
+    """The status as fixed-width lines (tt's style); lines never hard-wrap."""
+    from rich.console import Console
+    from rich.text import Text
+    con = Console(highlight=False, soft_wrap=True)
+    app = s["app"]
+    n = sum(len(g["members"]) for g in s["groups"])
+    ok = sum(1 for g in s["groups"] for m in g["members"] if m["ready"])
+    rows: list[tuple[str, Text]] = [
+        ("tt-robotics", Text(version_line().removeprefix("tt-robotics "))),
+        ("home", Text(tilde(s["home"]))),
+        ("app", Text(f"running at {app['url']} (pid {app['pid']})" if app["healthy"] else
+                     f"not answering at {app['url']}" if app["running"] else "not running")),
+        ("recipe", Text(f"{s['recipe']} · {ok} of {n} models answering" + ("" if s["docker"] else " (docker not readable)")
+                        + (" · degraded: an optional group is not ready" if s.get("degraded") else ""))),
+    ]
+    style = {"ready": "green", "booting": "yellow", "absent": "dim", "blocked": "bold red"}
+    width = max(len(", ".join(m["model"] for m in g["members"])) for g in s["groups"]) if s["groups"] else 0
+    for g in s["groups"]:
+        line = Text(f"{g['name']:<8} {', '.join(m['model'] for m in g['members']):<{width}}  ")
+        line.append(g["state"], style=style.get(g["state"], ""))
+        if g.get("blocked_by"):
+            line.append(f": {g['blocked_by']}")
+        if g.get("optional"):
+            line.append("  (optional)", style="dim")
+        if not g["started_by_tt_robotics"] and g["state"] != "absent":
+            line.append("  (not started by tt-robotics)", style="dim")
+        rows.append((f"chip {','.join(map(str, g['chips']))}", line))
+    if recipe.get("licences"):
+        rows.append(("licences", Text(recipe["licences"])))
+    for label, text in rows:
+        con.print(Text(f" {label:<10} ", style="dim") + text)
+
+
+def register(app: typer.Typer) -> None:
+    @app.command(rich_help_panel="The app and its models")
+    def recipes(json_out: bool = typer.Option(False, "--json", help="Print the recipes as JSON on stdout.")) -> None:
+        """The model recipes this TT-Robotics can run (which group on which chip). No network, no probes."""
+        from .. import stack
+        items = stack.all_recipes()
+        if json_out:
+            emit_json(items)
+            return
+        for r in items:
+            typer.echo(f"{r['name']}{' (default)' if r['default'] else ''}: {r['description']}")
+            for g in r["groups"]:
+                typer.echo(f"  chip {g['chips']}  {g['name']:<7} {g['bundle']}")
+
+    @app.command(rich_help_panel="The app and its models")
+    def status(
+        json_out: bool = typer.Option(False, "--json", help="Print the status as JSON on stdout."),
+        recipe: str = typer.Option(None, "--recipe", help="Recipe name or path (default: the one tt-robotics up runs, else default)."),
+    ) -> None:
+        """Is TT-Robotics running, and what each chip is serving. Exits 0 even when nothing runs."""
+        from .. import stack
+        ui = Ui()
+        try:
+            r = _recipe(recipe)
+        except Failure as f:
+            _fail(ui, f, json_out)
+        s = stack.status(r)
+        if json_out:
+            emit_json(s)
+        else:
+            _print_status(s, r)
+
+    @app.command(rich_help_panel="The app and its models")
+    def up(
+        recipe: str = typer.Option("default", "--recipe", help="Recipe name or path."),
+        port: int = typer.Option(None, "--port", help="Pin the app's port (default: 8710, or the next free one)."),
+        wait: float = typer.Option(1800.0, "--wait", help="Seconds to wait for the models to be ready."),
+        json_out: bool = typer.Option(False, "--json", help="Print the result as JSON on stdout."),
+    ) -> None:
+        """Serve the recipe's model groups (reusing any already running) and start the app."""
+        from .. import stack
+        ui = Ui()
+        try:
+            out = stack.up(_recipe(recipe), ui, port=port, wait=wait)
+        except Failure as f:
+            _fail(ui, f, json_out)
+        if json_out:
+            emit_json({"ok": True, **out})
+
+    @app.command(rich_help_panel="The app and its models")
+    def down(
+        keep_models: bool = typer.Option(False, "--keep-models", help="Stop only the app; leave the models serving."),
+        json_out: bool = typer.Option(False, "--json", help="Print the result as JSON on stdout."),
+    ) -> None:
+        """Stop what tt-robotics up started (the app, and the model groups it served). Reused groups keep running."""
+        from .. import recipes as rec, stack
+        ui = Ui()
+        st = stack.read_state()
+        try:
+            r = rec.load(st["recipe_path"]) if st.get("recipe_path") else None
+        except (OSError, ValueError):
+            r = None
+        try:
+            out = stack.down(r, ui, keep_models=keep_models)
+        except Failure as f:
+            _fail(ui, f, json_out)
+        if json_out:
+            emit_json({"ok": True, **out})

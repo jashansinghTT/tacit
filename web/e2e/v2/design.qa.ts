@@ -80,7 +80,7 @@ test('R-SHL-2 one box-status control and the theme switcher in the header; Mock 
   await expect(header.getByRole('button', { name: /dark/i }).or(header.getByRole('radio', { name: /dark/i })).first(), 'ThemeSwitcher').toBeVisible()
   if (REAL) await expect(header.getByText(/mock data/i)).toHaveCount(0)
   else await expect(header.getByText(/mock data/i)).toBeVisible()
-  await expect(header.getByRole('button', { name: /reset/i }), 'no hardware reset in Tacit (brief 6)').toHaveCount(0)
+  await expect(header.getByRole('button', { name: /reset/i }), 'no hardware reset in TT-Robotics (brief 6)').toHaveCount(0)
 })
 
 test('R-TYP-2 buttons are uppercase mono by CSS, sentence case in the DOM', async ({ page }, info) => {
@@ -136,7 +136,7 @@ test('R-THM-1 the theme choice persists across a reload', async ({ page }, info)
   await expect(sw, 'ThemeSwitcher in the header').toBeVisible()
   await sw.click()
   await expect(page.locator('html')).toHaveAttribute('data-vesper-theme', other)
-  expect(await page.evaluate(() => localStorage.getItem('tacit-theme'))).toBe(other)
+  expect(await page.evaluate(() => localStorage.getItem('tt-robotics-theme'))).toBe(other)
   await page.reload()
   await expect(page.locator('html'), 'set before first paint by the theme script').toHaveAttribute('data-vesper-theme', other)
 })

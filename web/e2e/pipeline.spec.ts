@@ -102,17 +102,17 @@ test('Cancel stops a running step', async ({ page }) => {
 })
 
 test('a step that fails shows a failure card with what to try', async ({ page }) => {
-  await page.addInitScript(() => localStorage.setItem('tacit.mock.fault', 'export'))
+  await page.addInitScript(() => localStorage.setItem('tt-robotics.mock.fault', 'export'))
   await page.goto('/skills/sk_sort')
   await page.getByTestId('step-export-run').click()
   const card = panel(page, 'export').getByTestId('failure-card')
   await expect(card).toBeVisible({ timeout: 10_000 })
   // it happened while the page was open, so it is announced
   await expect(card).toHaveAttribute('role', 'alert')
-  await expect(card.getByTestId('failure-cause')).toHaveText('injected fault (TACIT_FAULT)')
+  await expect(card.getByTestId('failure-cause')).toHaveText('injected fault (TT_ROBOTICS_FAULT)')
   await expect(card.getByTestId('failure-consequence')).toContainText('did not run')
   await expect(card.getByTestId('failure-retry')).toBeVisible()
-  await expect(card.getByTestId('failure-command').getByTestId('command')).toHaveText('unset TACIT_FAULT')
+  await expect(card.getByTestId('failure-command').getByTestId('command')).toHaveText('unset TT_ROBOTICS_FAULT')
   await expect(page.getByTestId('step-export-run')).toHaveText('Retry')
   // a Retry that fails again at once is announced too (qa H9: it failed before the panel saw it run)
   const first = await panel(page, 'export').getAttribute('data-job')
@@ -192,7 +192,7 @@ test('old tab links land on the new tabs; consent is edited from the menu', asyn
 
 for (const theme of ['light', 'dark'] as const) {
   test(`the pipeline has no axe violations (${theme})`, async ({ page }) => {
-    await page.addInitScript((t) => localStorage.setItem('tacit-theme', t), theme)
+    await page.addInitScript((t) => localStorage.setItem('tt-robotics-theme', t), theme)
     await page.goto('/skills/sk_sort')
     for (const key of ['skill', 'task', 'dataset', 'train', 'eval']) await page.getByTestId(`step-${key}-toggle`).click()
     await expect(page.getByTestId('eval-table')).toBeVisible()
@@ -242,7 +242,7 @@ test('exports: ROS 2 MCAP from the dataset, ONNX from the newest trained run', a
 })
 
 test('a Run the box refuses says why and what to do instead', async ({ page }) => {
-  await page.addInitScript(() => localStorage.setItem('tacit.mock.noextra', '1'))
+  await page.addInitScript(() => localStorage.setItem('tt-robotics.mock.noextra', '1'))
   await page.goto('/skills/sk_sort')
   await openStep(page, 'export')
   await pick(page, 'export', 'Format', 'ROS 2 MCAP')
@@ -250,7 +250,7 @@ test('a Run the box refuses says why and what to do instead', async ({ page }) =
   const refusal = page.getByTestId('step-export-refusal')
   await expect(refusal).toHaveAttribute('role', 'alert')
   await expect(refusal).toContainText('Export did not start: --format mcap needs the mcap_ros2 package, which is not installed here')
-  await expect(page.getByTestId('step-export-next-step')).toHaveText("Instead: install Tacit's robot extra, or export lerobot (v3.0), lerobot-v21 or npz.")
+  await expect(page.getByTestId('step-export-next-step')).toHaveText("Instead: install TT-Robotics' robot extra, or export lerobot (v3.0), lerobot-v21 or npz.")
   await expect(panel(page, 'export')).not.toHaveAttribute('data-status', /queued|running/)
   // changing a setting clears it
   await pick(page, 'export', 'Format', 'LeRobot v3')

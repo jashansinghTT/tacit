@@ -1,7 +1,7 @@
-# Sim card: the Tacit Robot Lab simulation
+# Sim card: the TT-Robotics Robot Lab simulation
 
-What the numbers from `tacit_sim` mean and where the simulation departs from a real robot. Every
-success rate Tacit reports comes from this simulation; none is a real-robot result.
+What the numbers from `tt_robotics_sim` mean and where the simulation departs from a real robot. Every
+success rate TT-Robotics reports comes from this simulation; none is a real-robot result.
 
 **Engine: MuJoCo 4.0.1.** Every number in this card and in the robot evidence (M1, M2) was measured with it.
 The installed package bounds it to the same major (`mujoco>=4.0,<5`) and `sim/uv.lock` pins 4.0.1, so the sim's
@@ -98,16 +98,16 @@ exact McNemar). "Robot-ready" means the lower bound of the test_id interval is a
 - Contact and grasp physics are tuned for stability (above), so drops and slips are rarer than on
   hardware. Expect real success to be lower than any number here.
 - Isaac Sim and real hardware are not run on this box (no GPU, no robot). `sim/scripts/isaac_env_server.py`
-  and `isaac_eval_client.py` put Tacit's task on Isaac Lab physics for a GPU host; they are **not run**.
-  Their Tacit side (`tacit_sim.bridge.external`: scene, IK, latency, task monitor, observation) is tested
+  and `isaac_eval_client.py` put TT-Robotics' task on Isaac Lab physics for a GPU host; they are **not run**.
+  Their TT-Robotics side (`tt_robotics_sim.bridge.external`: scene, IK, latency, task monitor, observation) is tested
   bit for bit against this sim; the Isaac Lab backend itself has never executed.
-- GR00T N1.7: the paired 50-episode baseline against Tacit's policy and the open-loop action check are
+- GR00T N1.7: the paired 50-episode baseline against TT-Robotics' policy and the open-loop action check are
   **not run: GR00T's bundle does not boot on this box (DECISIONS 37)**. The code path (`gr00t.py`, the `gr00t`
   runner mode) and its tests stay; the live tests are skipped.
 
 ## Other simulators and Watch
 
-- The ZeroMQ bridge (`tacit_sim.bridge`, `tacit sim serve|check`) serves a task's episodes to an outside
+- The ZeroMQ bridge (`tt_robotics_sim.bridge`, `tt-robotics sim serve|check`) serves a task's episodes to an outside
   controller; a remote episode equals the in-process one bit for bit (float32 on both sides).
 - "Watch trial N" re-runs an evaluated episode from its eval's `task.json`, split, seed and policy
   (`evaluate.episode_job`), the same job the evaluation ran, and compares the outcome with the episode's
@@ -116,9 +116,9 @@ exact McNemar). "Robot-ready" means the lower bound of the test_id interval is a
 
 ## Demonstrations from the expert's own motion (`--source human`)
 
-`tacit_sim.mimic` (MimicGen-style) cuts the expert's retargeted wrist path at the skill's steps into reach and
+`tt_robotics_sim.mimic` (MimicGen-style) cuts the expert's retargeted wrist path at the skill's steps into reach and
 carry cycles, re-anchors one cycle per task onto each new scene's part and bin, keeps the expert's path shape in
-between, and runs it with Tacit's IK; only successes are kept. What comes from the person: the number of source
+between, and runs it with TT-Robotics' IK; only successes are kept. What comes from the person: the number of source
 cycles and the shape and order of each reach and carry. What the generator adds as robot rules: the grasp yaw
 (from the part), a vertical last 4 cm onto the part, a 2.5 cm clearance over other parts and bin walls, and the
 scripted expert's speeds. Without the clearance the expert's low carries hit the vase's wall (3% generation
@@ -135,7 +135,7 @@ program (one step per pick-and-place task, or one cycle per step for a one-task 
 
 ## The expert's own demonstration (research S0)
 
-`tacit_sim.datasets.human` exports a processed skill's hands, gaze, detections and steps as LeRobot
+`tt_robotics_sim.datasets.human` exports a processed skill's hands, gaze, detections and steps as LeRobot
 (v3.0, v2.1) and ROS 2 MCAP, never the video, only with the expert's consent to motion data. It is the
 perception models' output, unsmoothed: on "Place flowers in a vase" (445 frames at 10 fps) the right wrist
 moves a median 1.8 cm between consecutive tracked frames (95th percentile 6.3 cm, max 14.8 cm), much of it

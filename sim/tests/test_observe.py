@@ -1,10 +1,10 @@
 import numpy as np
 import pytest
 
-from tacit_sim.env import SimEnv
-from tacit_sim.expert import ScriptedExpert
-from tacit_sim.features import PHASES, observe
-from tacit_sim.observe import Observer
+from tt_robotics_sim.env import SimEnv
+from tt_robotics_sim.expert import ScriptedExpert
+from tt_robotics_sim.features import PHASES, observe
+from tt_robotics_sim.observe import Observer
 
 EXACT = {"pos_sigma_m": 0.0, "yaw_sigma_rad": 0.0, "latency_steps": 0, "dropout": 0.0}
 PHASE = slice(14, 14 + len(PHASES))

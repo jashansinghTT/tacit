@@ -4,10 +4,10 @@ import { createRequire } from 'node:module'
 import { mkdirSync } from 'node:fs'
 
 const require = createRequire(import.meta.url)
-const PW = process.env.TACIT_PLAYWRIGHT || '/home/jashan/tacit/web/node_modules/playwright'
+const PW = process.env.TT_ROBOTICS_PLAYWRIGHT || '/home/jashan/tacit/web/node_modules/playwright'
 export const { chromium } = require(PW)
 
-export const APP = process.env.TACIT_APP || 'http://127.0.0.1:8710'
+export const APP = process.env.TT_ROBOTICS_APP || 'http://127.0.0.1:8710'
 export const DATA = process.env.SHOWREEL_DATA || '/home/jashan/tacit/data/showreel'
 
 // No GPU access on this box for the user (not in the render group): WebGL runs on SwiftShader,
@@ -36,7 +36,7 @@ export async function capturePage(browser, { width = 1920, height = 1080, dpr = 
   })
   if (persona) {
     await ctx.addInitScript((p) => {
-      try { localStorage.setItem('tacit.persona', p) } catch { /* storage may be unavailable */ }
+      try { localStorage.setItem('tt-robotics.persona', p) } catch { /* storage may be unavailable */ }
     }, persona)
   }
   const page = await ctx.newPage()

@@ -1,11 +1,11 @@
-# Tacit showreel: storyboard (first cut)
+# TT-Robotics showreel: storyboard (first cut)
 
 A 60 to 75 second showreel, not a demo: spectacle and rhythm, cut on the music, huge sparse type
 (at most about six words on screen at once), one motion-design technique per section, and the
 product's truth as iconic flashes. Every claim on screen is in [CLAIMS.md](CLAIMS.md).
 
 Spine: *Experts retire. Their hands know things.* → Watch → Check → Teach → Do → Earn →
-*Teach a robot by showing it.* → tacit · nine models · four Tenstorrent chips · one box.
+*Teach a robot by showing it.* → tt-robotics · nine models · four Tenstorrent chips · one box.
 
 ## Format and craft rules
 
@@ -36,7 +36,7 @@ its bars; times below are in the first cut.
 |---|---|---|---|---|---|
 | 1 | Cold open | 0.0–8.0 (0–3) | **Experts retire.** | Masked word rise; "retire." comes apart letter by letter, defocusing | Her real hands at the bench, slowing into a freeze, graded low |
 | 2 | Hands | 8.0–22.4 (3–9) | **Their hands *know* things.** | Light draw-on of the tracked skeletons on the frozen frame; lift into 3D and orbit; dissolve to the index finger, which becomes the mark in the silence | The skill's own tracks; the 3D hand is her left hand's world landmarks |
-| 3 | Title | 22.4–24.8 (9–10) | **tacit** | On the drop: camera kick, spring settle, fingertip shockwave, wordmark wipe, specular sweep; push-out into the cut | The app's mark, large |
+| 3 | Title | 22.4–24.8 (9–10) | **tt-robotics** | On the drop: camera kick, spring settle, fingertip shockwave, wordmark wipe, specular sweep; push-out into the cut | The app's mark, large |
 | 4 | Watch | 24.8–32.1 (10–13) | **Watch.** · `HaMeR 16 ms` `Gaze-LLE 10 ms` `RF-DETR 12 ms` | Scan beam reveal, slow push-in, chips on the beats with their subjects flaring | Original footage: she sets a stem in the vase, eyes on it; skeletons, gaze ray, vase boxes from the tracks |
 | 5 | Check | 32.1–39.3 (13–16) | **Check.** · `VERIFIED 0.90` / `SUSPECT 0.24` | Particle dissolve into VGGT's rebuild, orbit; split screen, stamp slams, RGB-split glitch on the fake | VGGT clouds of the real and the AI-made clip |
 | 6 | Teach | 39.3–44.1 (16–18) | **Teach.** · the nine language names, one per half-beat · *in nine languages.* | Beat-cut word flash over a slow orbit; zoom-through into the twin's hand | The lesson's 3D twin, drawn from the skill's own cloud and 3D hand |
@@ -44,7 +44,7 @@ its bars; times below are in the first cut.
 | 8 | Earn | 51.3–56.1 (21–23) | **Earn.** **70%** *to the expert.* · `expert 70` `plant 30` | Whip pan with motion blur, counter roll, a bar splitting on the beat | The Skill Exchange, blurred to texture |
 | 9 | Box | 56.1–60.9 (23–25) | **9** models · **4** Tenstorrent chips · **1** box | One chip per beat with its models, counters stepping; one outline closes around all four on the breakdown | Drawn from `/api/box` |
 | 10 | Tagline | 60.9–68.1 (25–28) | **Teach a robot by *showing* it.**, then a recap | Words on the beats, rack focus to the scene, slow push; on bar 27 eight flash-cuts of earlier sections on the half-beat | The landing page's 3D hero; frames of sections 2 to 9 |
-| 11 | End card | 68.1–74.3 (28–end) | tacit · Nine models · four Tenstorrent chips · one box | Stacked lockup built on the downbeat (the chain draws on joint by joint), tracking-in line, a sweep on the last hit, credits, fade with the tail | Credits incl. MiniMax-Music3, machine-generated |
+| 11 | End card | 68.1–74.3 (28–end) | tt-robotics · Nine models · four Tenstorrent chips · one box | Stacked lockup built on the downbeat (the chain draws on joint by joint), tracking-in line, a sweep on the last hit, credits, fade with the tail | Credits incl. MiniMax-Music3, machine-generated |
 
 Changed from the plan: Teach no longer says "In her own words": both showcase skills' "why" notes are
 still inferred from the video, not answered by the expert, so the line would not be true. GR00T is not
@@ -73,5 +73,5 @@ around that; Do now shows the task actually done; the end card got its own compo
 ## Review gates (this card)
 
 1. Preview clips: title (sections 1 to 3), transition 4→5, transition 6→7, outro (10 to 11).
-2. Full first cut, 1080p H.264, in `~/tacit/data/showreel/`. No final render: the user reviews the
+2. Full first cut, 1080p H.264, in `~/tt-robotics/data/showreel/`. No final render: the user reviews the
    first cut.

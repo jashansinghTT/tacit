@@ -1,7 +1,7 @@
 [project]
-name = "tacit-sim"
+name = "tt-robotics-sim"
 version = "0.1.0"
-description = "Tacit Robot Lab: MuJoCo Franka Panda scene, scripted pick and place, behaviour cloning, GR00T N1.7 closed loop"
+description = "TT-Robotics Robot Lab: MuJoCo Franka Panda scene, scripted pick and place, behaviour cloning, GR00T N1.7 closed loop"
 readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [
@@ -22,7 +22,7 @@ data = ["mcap>=1.2", "mcap-ros2-support>=0.5"]
 serve = ["onnx>=1.16", "onnxruntime>=1.18", "pyzmq>=25"]
 
 [project.scripts]
-tacit-sim = "tacit_sim.cli:main"
+tt-robotics-sim = "tt_robotics_sim.cli:main"
 
 [dependency-groups]
 # The optional formats are tested too, so the sim's own project runs every test.
@@ -34,7 +34,7 @@ requires = ["hatchling"]
 build-backend = "hatchling.build"
 
 [tool.hatch.build.targets.wheel]
-packages = ["tacit_sim"]
+packages = ["tt_robotics_sim"]
 
 [tool.uv.sources]
 torch = [{ index = "pytorch-cpu" }]
@@ -48,5 +48,5 @@ explicit = true
 testpaths = ["tests"]
 markers = [
     "slow: trains or evaluates a policy (tens of seconds)",
-    "gr00t: needs GR00T N1.7 serving on chip 3 (set TACIT_LIVE=1)",
+    "gr00t: needs GR00T N1.7 serving on chip 3 (set TT_ROBOTICS_LIVE=1)",
 ]

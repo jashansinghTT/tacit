@@ -57,7 +57,7 @@ test('Box: four chips, one serve panel per group with its tt serve command, no r
     const want = steps.filter((s) => s.key.startsWith('serve')).map((s) => s.command).sort()
     expect([...cmds].map((c) => c.trim()).sort(), 'the panels show the backend’s serve commands').toEqual(want)
   }
-  await expect(page.getByRole('button', { name: /reset/i }), 'Tacit has no chip reset (brief 9, Box)').toHaveCount(0)
+  await expect(page.getByRole('button', { name: /reset/i }), 'TT-Robotics has no chip reset (brief 9, Box)').toHaveCount(0)
   for (const k of ['TEMP', 'POWER']) await expect(page.getByText(new RegExp(k, 'i')).first()).toBeVisible()
   await shot(page, info, 'box')
 })

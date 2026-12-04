@@ -7,7 +7,7 @@ import { CMD, COPY, RUN_DIR, expect, test } from './lib'
  * The walkthrough video for the user (card step 5): the UI's main path with captions, recorded by
  * Playwright. Runs only with QA_WALKTHROUGH=1 (light project), so regressions never record:
  *
- *   QA_WALKTHROUGH=1 TACIT_E2E_BASE=http://127.0.0.1:8710 npx playwright test -c e2e/v2/qa.config.ts walkthrough --project=light
+ *   QA_WALKTHROUGH=1 TT_ROBOTICS_E2E_BASE=http://127.0.0.1:8710 npx playwright test -c e2e/v2/qa.config.ts walkthrough --project=light
  *
  * The video lands in $QA_RUN_DIR/walkthrough-<project>.webm (rehearse with QA_EVIDENCE pointing at a scratch dir:
  * a video is megabytes and only the final one belongs in the evidence). Scenes skip pages not built yet.
@@ -59,7 +59,7 @@ test('walkthrough: from the skills list to a lesson and a robot-ready policy, wi
 
   await page.goto('/')
   await expect(page.getByRole('table').first().getByRole('row').nth(1)).toBeVisible()
-  await caption(page, 'Tacit: watch an expert once, turn it into a lesson and a robot skill. Every model runs on this box’s four Blackhole chips.', 4500)
+  await caption(page, 'TT-Robotics: watch an expert once, turn it into a lesson and a robot skill. Every model runs on this box’s four Blackhole chips.', 4500)
   await caption(page, 'Skills: each skill with its expert, its pipeline, the 3D check and how well a robot does it.')
 
   await page.goto('/box')

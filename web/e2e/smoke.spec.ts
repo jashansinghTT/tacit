@@ -17,7 +17,7 @@ test('the sidebar reaches every page and marks the current one', async ({ page }
     await page.getByTestId(nav).click()
     await expect(page.getByTestId(testId)).toBeVisible()
     await expect(page.getByTestId('page-title')).toHaveText(title)
-    await expect(page).toHaveTitle(`${title} · Tacit`)
+    await expect(page).toHaveTitle(`${title} · TT-Robotics`)
   }
   await expect(page.getByTestId('nav-skills')).toHaveAttribute('aria-current', 'page')
   await expect(page.getByTestId('nav-box')).not.toHaveAttribute('aria-current', 'page')
@@ -72,7 +72,7 @@ test('the theme switcher sets and remembers the theme', async ({ page }) => {
   const root = page.locator('html')
   await page.getByTestId('theme-switcher').getByRole('button', { name: /dark/i }).click()
   await expect(root).toHaveAttribute('data-vesper-theme', 'dark')
-  expect(await page.evaluate(() => localStorage.getItem('tacit-theme'))).toBe('dark')
+  expect(await page.evaluate(() => localStorage.getItem('tt-robotics-theme'))).toBe('dark')
   await page.reload()
   await expect(root).toHaveAttribute('data-vesper-theme', 'dark')
   await page.getByTestId('theme-switcher').getByRole('button', { name: /light/i }).click()
@@ -99,7 +99,7 @@ test('below 1024px the sidebar is a drawer', async ({ page }) => {
   await page.goto('/runs')
   await expect(page.getByTestId('sidebar')).toBeHidden()
   await page.getByTestId('drawer-open').click()
-  const drawer = page.getByRole('dialog', { name: 'Tacit' })
+  const drawer = page.getByRole('dialog', { name: 'TT-Robotics' })
   await expect(drawer).toBeVisible()
   // after its 0.2s fade the panel is opaque over a scrim: nothing behind it reads through
   const panel = drawer.locator('.vesper-sheet-content')
@@ -151,7 +151,7 @@ test('on a phone the header keeps its title; the theme switcher moves into the d
   // the box menu shows its dot; its name still says the count
   await expect(page.getByTestId('box-menu')).toHaveAccessibleName(/9\/9 models/)
   await page.getByTestId('drawer-open').click()
-  const drawer = page.getByRole('dialog', { name: 'Tacit' })
+  const drawer = page.getByRole('dialog', { name: 'TT-Robotics' })
   await drawer.getByTestId('drawer-theme-switcher').getByRole('button', { name: /dark/i }).click()
   await expect(page.locator('html')).toHaveAttribute('data-vesper-theme', 'dark')
 })
@@ -159,7 +159,7 @@ test('on a phone the header keeps its title; the theme switcher moves into the d
 test('the footer names the v2 app (CONTRACT 1)', async ({ page }) => {
   test.skip(REAL, 'mock data')
   await page.goto('/runs')
-  await expect(page.getByTestId('footer-version')).toHaveText('Tacit 2.0.0b1')
+  await expect(page.getByTestId('footer-version')).toHaveText('TT-Robotics 2.0.0b1')
 })
 
 // design brief 12.16: three.js loads only on routes and actions that need 3D

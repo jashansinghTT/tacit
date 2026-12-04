@@ -1,11 +1,11 @@
 import numpy as np
 import pytest
 
-from tacit_sim import task
-from tacit_sim.env import SimEnv
-from tacit_sim.expert import ScriptedExpert
-from tacit_sim.randomize import variation
-from tacit_sim.task import TaskError
+from tt_robotics_sim import task
+from tt_robotics_sim.env import SimEnv
+from tt_robotics_sim.expert import ScriptedExpert
+from tt_robotics_sim.randomize import variation
+from tt_robotics_sim.task import TaskError
 
 
 @pytest.fixture(scope="module")

@@ -2,11 +2,11 @@ import json
 
 import pytest
 
-from tacit_sim import task
-from tacit_sim.control import Unsupported
-from tacit_sim.dataset import build
-from tacit_sim.exports import export
-from tacit_sim.train import TrainConfig, train
+from tt_robotics_sim import task
+from tt_robotics_sim.control import Unsupported
+from tt_robotics_sim.dataset import build
+from tt_robotics_sim.exports import export
+from tt_robotics_sim.train import TrainConfig, train
 
 
 @pytest.fixture(scope="module")

@@ -1,12 +1,12 @@
-# Tacit
+# TT-Robotics
 
-**Teach a robot by showing it.** Tacit watches an expert do a hands-on task and turns it into a lesson for the
+**Teach a robot by showing it.** TT-Robotics watches an expert do a hands-on task and turns it into a lesson for the
 next hire and a robot policy trained and evaluated in simulation, with honest intervals. The expert's
 demonstration leaves the box only as data they consented to export (LeRobot or ROS 2 MCAP, never the video).
 Eight AI models do it on one Tenstorrent Blackhole box (four chips) inside the plant, with GR00T N1.7 as an
 optional ninth.
 
-[![Tacit showreel](docs/media/showreel-teaser.gif)](https://github.com/jashansinghTT/tacit/releases/download/v1.0.0/tacit-showreel-1080p.mp4)
+[![TT-Robotics showreel](docs/media/showreel-teaser.gif)](https://github.com/jashansinghTT/tacit/releases/download/v1.0.0/tacit-showreel-1080p.mp4)
 
 **v1 showreel (74 s; the app has since been rebuilt):** [1080p download](https://github.com/jashansinghTT/tacit/releases/download/v1.0.0/tacit-showreel-1080p.mp4)
 · [720p in the repo](docs/media/tacit-showreel-720p.mp4). The music was generated on the box (MiniMax Music 3).
@@ -33,7 +33,7 @@ optional ninth.
 - [Testing](docs/TESTING.md): a step-by-step plan, with what to expect at each step
 
 Quick start on a Tenstorrent box (four Blackhole chips): `tt launch tacit` with Tenstorrent's `tt` CLI, or from a
-checkout `tacit setup && tacit up`, then open http://127.0.0.1:8710. See [Run it](docs/OVERVIEW.md#run-it).
+checkout `tt-robotics setup && tt-robotics up`, then open http://127.0.0.1:8710. See [Run it](docs/OVERVIEW.md#run-it).
 
 The sample experts and trainees are fictional; sample videos are Pexels and Pixabay stock footage, credited
 in the app (Settings → About, which also links the third-party notices). Some

@@ -4,8 +4,8 @@
 # here at the same time) and conformed to 30 fps with motion-compensated interpolation.
 # Frame n is time n/30 s on the sample's (and the tracks') timeline. Four chunks run in parallel.
 set -euo pipefail
-SRC=${1:-$HOME/tacit/data/samples/raw/pexels_6608029.mp4}
-OUT=${2:-$HOME/tacit/data/showreel/plates/vase}
+SRC=${1:-$HOME/tt-robotics/data/samples/raw/pexels_6608029.mp4}
+OUT=${2:-$HOME/tt-robotics/data/showreel/plates/vase}
 DUR=${3:-44.5}
 CHUNKS=4
 mkdir -p "$OUT"

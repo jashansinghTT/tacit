@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { blobToBase64, useFrameGrabber } from '@/lib/media'
-import { api, sockets, type AnalysisMsg, type CaptureEventMsg, type CaptureServerMsg, type ServedBy, type Step, type TacitSocket, type CaptureClientMsg } from '@/lib/api'
+import { api, sockets, type AnalysisMsg, type CaptureEventMsg, type CaptureServerMsg, type ServedBy, type Step, type TTRoboticsSocket, type CaptureClientMsg } from '@/lib/api'
 
 export type CapturePhase = 'idle' | 'connecting' | 'live' | 'stopping' | 'saved' | 'error'
 
@@ -39,7 +39,7 @@ export function useCapture() {
   const [elapsed, setElapsed] = useState(0)
   const latest = useRef<AnalysisMsg | null>(null)
   const sentSize = useRef({ w: 960, h: 540 })
-  const sock = useRef<TacitSocket<CaptureServerMsg, CaptureClientMsg> | null>(null)
+  const sock = useRef<TTRoboticsSocket<CaptureServerMsg, CaptureClientMsg> | null>(null)
   const inFlight = useRef(new Map<number, number>())
   const started = useRef(0)
   const timer = useRef<ReturnType<typeof setInterval> | null>(null)

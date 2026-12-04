@@ -20,7 +20,7 @@ interface HtmlProps {
 
 /**
  * A screen-space HTML label pinned to a point in the scene: drei's `<Html>` without its transform,
- * occlusion and portal modes, which Tacit does not use. drei unmounts its private React root
+ * occlusion and portal modes, which TT-Robotics does not use. drei unmounts its private React root
  * synchronously inside a layout effect, which React 19 reports as a console error every time a
  * canvas with labels unmounts; this one defers that unmount to the next task.
  */

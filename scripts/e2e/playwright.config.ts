@@ -5,7 +5,7 @@
  * branches, builds and serves that app with `vite preview` (proxied to the backend on 8710), and runs it there.
  * QA_REPO points at the QA worktree, where the evidence goes.
  *
- * Chromium's fake capture devices feed the camera and microphone from ~/tacit/data/e2e (scripts/e2e/make_media.sh).
+ * Chromium's fake capture devices feed the camera and microphone from ~/tt-robotics/data/e2e (scripts/e2e/make_media.sh).
  */
 import { defineConfig, devices } from '@playwright/test'
 import path from 'node:path'
@@ -19,7 +19,7 @@ const stamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d+Z$/, '
 const runId = process.env.QA_RUN_ID ?? `${stamp}-ui`
 export const runDir = path.join(repo, '.orchestration/evidence/qa/runs', runId)
 process.env.QA_UI_RUN_DIR = runDir
-process.env.QA_E2E_MEDIA ??= path.join(os.homedir(), 'tacit/data/e2e')
+process.env.QA_E2E_MEDIA ??= path.join(os.homedir(), 'tt-robotics/data/e2e')
 const media = process.env.QA_E2E_MEDIA
 
 /** Chromium fake camera and microphone; F4 launches its own browser with the practice files. */

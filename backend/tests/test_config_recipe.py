@@ -1,15 +1,15 @@
-"""The backend takes its model URLs, chips and ports from the recipe `tacit up` runs, not from code."""
+"""The backend takes its model URLs, chips and ports from the recipe `tt-robotics up` runs, not from code."""
 from __future__ import annotations
 
 import json
 
-from tacit import config
+from tt_robotics import config
 
 
 def test_endpoints_follow_the_active_recipe_and_fall_back_to_the_default(tmp_path):
     default = config.endpoints()
     vision, gr00t = default["hamer"].chip, default["gr00t"].chip
-    assert default["hamer"].group == "tacit-vision" and default["vggt"].chip == vision
+    assert default["hamer"].group == "tt-robotics-vision" and default["vggt"].chip == vision
     text = (config.RECIPES_DIR / "default.toml").read_text()   # the same recipe with vision and GR00T swapped
     moved = text.replace(f'chips = "{vision}"', 'chips = "X"').replace(f'chips = "{gr00t}"', f'chips = "{vision}"')
     moved = moved.replace('chips = "X"', f'chips = "{gr00t}"').replace("port = 21030", "port = 21130").replace('name = "default"', 'name = "swapped"')
@@ -30,5 +30,5 @@ def test_endpoints_follow_the_active_recipe_and_fall_back_to_the_default(tmp_pat
 
 
 def test_an_env_url_still_wins(monkeypatch):
-    monkeypatch.setenv("TACIT_LLM_URL", "http://10.0.0.9:9000")
+    monkeypatch.setenv("TT_ROBOTICS_LLM_URL", "http://10.0.0.9:9000")
     assert config.endpoints()["llm"].url == "http://10.0.0.9:9000" and config.llm_model_id() == "openai/gpt-oss-20b"

@@ -21,9 +21,9 @@ export default function title(T) {
     group.style.cssText = 'inset:0;transform-origin:50% 50%'
     fx = R.canvas(group)
     const style = `position:absolute;top:0;left:0;font-size:${TEXT_PX}px;font-weight:600;letter-spacing:-0.03em;line-height:1;white-space:nowrap`
-    word = R.el('div', '', group, 'tacit')
+    word = R.el('div', '', group, 'tt-robotics')
     word.style.cssText = style + ';color:#eceef1'
-    sweep = R.el('div', '', group, 'tacit')
+    sweep = R.el('div', '', group, 'tt-robotics')
     sweep.style.cssText = style + ';color:transparent;-webkit-background-clip:text;background-clip:text;' +
       'background-image:linear-gradient(105deg, rgba(255,255,255,0) 40%, rgba(220,250,255,0.95) 50%, rgba(255,255,255,0) 60%);background-size:300% 100%'
     // Lockup geometry from the real text width.

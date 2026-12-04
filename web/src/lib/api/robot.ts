@@ -1,9 +1,9 @@
 // Robot Lab API (F5): the sim scene, robot readiness, train/evaluate jobs and streamed runs.
-// Shapes follow docs/API.md plus the fields the backend and tacit_sim actually send
-// (`tacit-sim-scene/1` scenes, `sim_available`, the policy's stored loss curve, richer run messages).
+// Shapes follow docs/API.md plus the fields the backend and tt_robotics_sim actually send
+// (`tt-robotics-sim-scene/1` scenes, `sim_available`, the policy's stored loss curve, richer run messages).
 import { useQueries, useQuery } from '@tanstack/react-query'
 import { ApiError, rawFetch, request } from './client'
-import { TacitSocket } from './socket'
+import { TTRoboticsSocket } from './socket'
 import type { EvalTrial, RobotAction, RunMode, Vec3 } from './types'
 
 export type { RunMode } from './types'
@@ -220,7 +220,7 @@ async function post<T>(path: string, body: unknown): Promise<T> {
   try {
     res = await rawFetch(path, { method: 'POST', body })
   } catch {
-    throw new ApiError(0, 'network', 'The Tacit box did not answer. Is the backend running on :8710?')
+    throw new ApiError(0, 'network', 'The TT-Robotics box did not answer. Is the backend running on :8710?')
   }
   const data = (await res.json().catch(() => null)) as
     | (T & { error?: { code: string; message: string }; detail?: unknown })
@@ -241,7 +241,7 @@ export const robotApi = {
     post<{ job_id: string }>(`/api/robot/${skillId}/evaluate`, { trials, seed }),
   run: (skillId: string, mode: RunMode, seed: number) =>
     post<{ run_id: string }>(`/api/robot/${skillId}/run`, { mode, seed, realtime: true }),
-  socket: (runId: string) => new TacitSocket<RunMessage, never>(`/ws/robot/${runId}`),
+  socket: (runId: string) => new TTRoboticsSocket<RunMessage, never>(`/ws/robot/${runId}`),
 }
 
 export const robotKeys = {

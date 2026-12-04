@@ -13,14 +13,14 @@ import pytest
 from fastapi.testclient import TestClient
 from test_api import api  # noqa: F401  (the app with every model endpoint mocked)
 
-from tacit import commands, config, failures, jobs
-from tacit.config import Endpoint
-from tacit.models.base import ModelUnavailable
+from tt_robotics import commands, config, failures, jobs
+from tt_robotics.config import Endpoint
+from tt_robotics.models.base import ModelUnavailable
 
 
 @pytest.fixture(autouse=True, scope="module")
 def _db():
-    from tacit.db import init_db
+    from tt_robotics.db import init_db
     init_db()   # the app does this at startup; these tests also run jobs without it
 
 
@@ -90,17 +90,17 @@ async def test_a_job_logs_its_stages_and_progress_as_numbered_lines():
 
 
 async def test_records_logged_inside_a_job_and_its_threads_land_in_its_log():
-    logging.getLogger("tacit").setLevel(logging.INFO)
+    logging.getLogger("tt_robotics").setLevel(logging.INFO)
 
     def in_thread():
-        logging.getLogger("tacit.process").warning("chip 0 is slow")
+        logging.getLogger("tt_robotics.process").warning("chip 0 is slow")
 
     async def work(job):
-        logging.getLogger("tacit.process").info("perceiving 382 frames")
+        logging.getLogger("tt_robotics.process").info("perceiving 382 frames")
         await asyncio.to_thread(in_thread)
         await asyncio.sleep(0.05)   # the thread's line arrives through the loop
 
-    outsider = logging.getLogger("tacit.process")
+    outsider = logging.getLogger("tt_robotics.process")
     job = jobs.run(jobs.create("process", None, []), work)
     outsider.info("not inside any job")
     await _finish(job)
@@ -110,7 +110,7 @@ async def test_records_logged_inside_a_job_and_its_threads_land_in_its_log():
 
 
 async def test_a_failed_job_carries_a_failure_card():
-    ep = Endpoint("VGGT-1B", "vggt", "3D", 0, "http://127.0.0.1:21003", "/health", "tacit-vision")
+    ep = Endpoint("VGGT-1B", "vggt", "3D", 0, "http://127.0.0.1:21003", "/health", "tt-robotics-vision")
 
     async def work(job):
         job.start_stage("verify", models=["VGGT-1B@0"])
@@ -363,7 +363,7 @@ def test_a_processing_job_says_its_command_and_which_stage_runs_alone(api):  # n
 @pytest.fixture()
 def board_of(monkeypatch):
     """Containers for the board (no docker in these tests): every group's own container by default."""
-    from tacit import board, recipes, steps
+    from tt_robotics import board, recipes, steps
     groups = {g["name"]: g for g in recipes.load()["groups"]}
     holders = {n: (g["container"], g["chip_list"]) for n, g in groups.items()}
     monkeypatch.setattr(board.Box, "containers", lambda self: [board.Container(c, True, chips) for c, chips in holders.values()])
@@ -381,7 +381,7 @@ def test_the_box_pipeline_has_setup_then_one_serve_step_per_group(api, board_of)
     assert steps[0]["command"] == "tt tacit setup" and steps[0]["runs_on"] == "cpu"
     by = {s.get("group"): s for s in steps[1:]}
     assert by["llm"]["command"] == "tt serve jashansinghTT/gpt-oss-20b-blackhole-fast --device-id 2 --port 21020 --profile p150 --detach"
-    from tacit.config import endpoints
+    from tt_robotics.config import endpoints
     g_chip, v_chip = endpoints()["gr00t"].chip, endpoints()["hamer"].chip   # from the recipe's layout
     assert by["gr00t"]["command"] == f"tt serve changh95/GR00T-N1.7-3B-p150 --device-id {g_chip} --port 21030 --detach"
     assert by["vision"]["command"].startswith("tt serve /")
@@ -399,7 +399,7 @@ def test_the_box_pipeline_has_setup_then_one_serve_step_per_group(api, board_of)
 
 
 def test_serve_steps_show_a_booting_group_as_running_and_a_blocked_one_as_failed(api, board_of, monkeypatch):  # noqa: F811
-    from tacit import board
+    from tt_robotics import board
     board_of["llm"] = ("tt-inference-server-qwen", [2])          # someone else holds chip 2
     real_get = board.Box.get
     monkeypatch.setattr(board.Box, "get", lambda self, url, timeout=2.0: (0, None) if ":21030/" in url or url.endswith(":21020/v1/models")
@@ -412,7 +412,7 @@ def test_serve_steps_show_a_booting_group_as_running_and_a_blocked_one_as_failed
 def test_a_skill_pipeline_lists_seven_steps_with_the_robot_stub(api, monkeypatch):  # noqa: F811
     import importlib.util
     real = importlib.util.find_spec
-    monkeypatch.setattr("importlib.util.find_spec", lambda name, *a: None if name == "tacit.robot.api" else real(name, *a))
+    monkeypatch.setattr("importlib.util.find_spec", lambda name, *a: None if name == "tt_robotics.robot.api" else real(name, *a))
     sid = api.post("/api/skills", json={"source": "sample", "sample_id": "smp_unit"}).json()["skill_id"]
     steps = api.get(f"/api/skills/{sid}/pipeline").json()
     assert [s["key"] for s in steps] == ["skill", "task", "dataset", "train", "eval", "export", "deploy"]
@@ -428,7 +428,7 @@ def test_a_skill_pipeline_lists_seven_steps_with_the_robot_stub(api, monkeypatch
 
 def test_a_skill_pipeline_uses_the_robot_cards_state_when_it_exists(api, monkeypatch):  # noqa: F811
     sid = api.post("/api/skills", json={"source": "sample", "sample_id": "smp_unit"}).json()["skill_id"]
-    fake = types.ModuleType("tacit.robot.api")
+    fake = types.ModuleType("tt_robotics.robot.api")
 
     def pipeline_state(skill_id):
         base = {k: {"status": "idle", "job_id": None, "summary": "", "runs_on": "cpu", "cli": None, "run": None}
@@ -439,8 +439,8 @@ def test_a_skill_pipeline_uses_the_robot_cards_state_when_it_exists(api, monkeyp
         return base
 
     fake.pipeline_state = pipeline_state
-    monkeypatch.setitem(sys.modules, "tacit.robot.api", fake)
-    monkeypatch.setattr("importlib.util.find_spec", lambda name, *a: object() if name == "tacit.robot.api" else None)
+    monkeypatch.setitem(sys.modules, "tt_robotics.robot.api", fake)
+    monkeypatch.setattr("importlib.util.find_spec", lambda name, *a: object() if name == "tt_robotics.robot.api" else None)
     train = api.get(f"/api/skills/{sid}/pipeline").json()[3]
     assert train["command"] == "tt tacit train ds_8k2m --steps 20000 --seeds 3"
     assert train["status"] == "running" and train["summary"] == "seed 2 of 3" and train["title"] == "Train a policy"
@@ -449,8 +449,8 @@ def test_a_skill_pipeline_uses_the_robot_cards_state_when_it_exists(api, monkeyp
 
 
 def test_restart_turns_running_jobs_into_interrupted_failure_cards(api):  # noqa: F811
-    from tacit.app import recover_interrupted_jobs
-    from tacit.db import JobRow, session
+    from tt_robotics.app import recover_interrupted_jobs
+    from tt_robotics.db import JobRow, session
 
     async def slow(job):
         job.start_stage("train")
@@ -501,13 +501,13 @@ def test_cancelling_processing_puts_the_skill_back_to_draft(api):  # noqa: F811
     assert step["status"] == "cancelled" and step["summary"].startswith("Cancelled") and step["job_id"] == jid
 
 
-# ------------------------------------------------------------------------------- TACIT_FAULT switch
+# ------------------------------------------------------------------------------- TT_ROBOTICS_FAULT switch
 def test_the_fault_switch_is_read_from_the_environment_and_off_by_default(monkeypatch):
-    monkeypatch.delenv("TACIT_FAULT", raising=False)
+    monkeypatch.delenv("TT_ROBOTICS_FAULT", raising=False)
     assert jobs.read_fault_env() == frozenset()
-    monkeypatch.setenv("TACIT_FAULT", "process, train_v2,")
+    monkeypatch.setenv("TT_ROBOTICS_FAULT", "process, train_v2,")
     assert jobs.read_fault_env() == {"process", "train_v2"}
-    monkeypatch.delenv("TACIT_FAULT")
+    monkeypatch.delenv("TT_ROBOTICS_FAULT")
     jobs.read_fault_env()
 
 
@@ -524,8 +524,8 @@ async def test_a_faulted_kind_fails_at_its_first_stage_with_a_classified_card(mo
     await _finish(job)
     await _finish(other)
     assert job.status == "failed" and ran == [] and other.status == "done"
-    assert job.error["cause"] == "injected fault (TACIT_FAULT)"
-    assert "TACIT_FAULT=dataset was set when the app started" in job.error["detail"]
+    assert job.error["cause"] == "injected fault (TT_ROBOTICS_FAULT)"
+    assert "TT_ROBOTICS_FAULT=dataset was set when the app started" in job.error["detail"]
     assert job.stages[0]["status"] == "failed" and job.stages[1]["status"] == "pending"
     assert job.error["consequence"].startswith("The job stopped at “Generate”")
     assert [a["kind"] for a in job.error["actions"]][-2:] == ["retry", "log"]
@@ -548,7 +548,7 @@ async def test_the_fault_also_reaches_a_stage_started_in_a_worker_thread(monkeyp
 
     job = jobs.run(jobs.create("train_v2", None, ["train"]), work)
     await _finish(job)
-    assert job.status == "failed" and job.error["cause"] == "injected fault (TACIT_FAULT)"
+    assert job.status == "failed" and job.error["cause"] == "injected fault (TT_ROBOTICS_FAULT)"
     assert job.stages[0]["status"] == "failed"
 
 
@@ -561,7 +561,7 @@ async def test_a_faulted_job_without_stages_fails_before_its_work(monkeypatch):
 
     job = jobs.run(jobs.create("soak", None, []), work)
     await _finish(job)
-    assert job.status == "failed" and ran == [] and job.error["cause"] == "injected fault (TACIT_FAULT)"
+    assert job.status == "failed" and ran == [] and job.error["cause"] == "injected fault (TT_ROBOTICS_FAULT)"
 
 
 def test_a_faulted_processing_job_fails_the_skill_through_its_real_failure_path(api, monkeypatch):  # noqa: F811
@@ -569,23 +569,23 @@ def test_a_faulted_processing_job_fails_the_skill_through_its_real_failure_path(
     sid = api.post("/api/skills", json={"source": "sample", "sample_id": "smp_unit"}).json()["skill_id"]
     jid = api.post(f"/api/skills/{sid}/process").json()["job_id"]
     j = _wait_status(api, jid, ("failed", "done"))
-    assert j["status"] == "failed" and j["error"]["cause"] == "injected fault (TACIT_FAULT)"
+    assert j["status"] == "failed" and j["error"]["cause"] == "injected fault (TT_ROBOTICS_FAULT)"
     assert j["stages"][0] == {**j["stages"][0], "name": "decode", "status": "failed"}
     assert api.get(f"/api/skills/{sid}").json()["status"] == "failed"
     step = api.get(f"/api/skills/{sid}/pipeline").json()[0]
-    assert step["status"] == "failed" and step["summary"] == "injected fault (TACIT_FAULT)"
+    assert step["status"] == "failed" and step["summary"] == "injected fault (TT_ROBOTICS_FAULT)"
 
 
 def test_a_robot_state_error_marks_the_robot_steps_failed_instead_of_a_500(api, monkeypatch):  # noqa: F811
     sid = api.post("/api/skills", json={"source": "sample", "sample_id": "smp_unit"}).json()["skill_id"]
-    fake = types.ModuleType("tacit.robot.api")
+    fake = types.ModuleType("tt_robotics.robot.api")
 
     def pipeline_state(skill_id):
         raise KeyError("datasets")
 
     fake.pipeline_state = pipeline_state
-    monkeypatch.setitem(sys.modules, "tacit.robot.api", fake)
-    monkeypatch.setattr("importlib.util.find_spec", lambda name, *a: object() if name == "tacit.robot.api" else None)
+    monkeypatch.setitem(sys.modules, "tt_robotics.robot.api", fake)
+    monkeypatch.setattr("importlib.util.find_spec", lambda name, *a: object() if name == "tt_robotics.robot.api" else None)
     r = api.get(f"/api/skills/{sid}/pipeline")
     assert r.status_code == 200
     steps = r.json()
@@ -597,10 +597,10 @@ def test_a_robot_state_error_marks_the_robot_steps_failed_instead_of_a_500(api, 
 
 def test_a_malformed_robot_step_fails_alone(api, monkeypatch):  # noqa: F811
     sid = api.post("/api/skills", json={"source": "sample", "sample_id": "smp_unit"}).json()["skill_id"]
-    fake = types.ModuleType("tacit.robot.api")
+    fake = types.ModuleType("tt_robotics.robot.api")
     fake.pipeline_state = lambda skill_id: {"train": {"status": "idle", "cli": {"args": ["ds_1"]}}}
-    monkeypatch.setitem(sys.modules, "tacit.robot.api", fake)
-    monkeypatch.setattr("importlib.util.find_spec", lambda name, *a: object() if name == "tacit.robot.api" else None)
+    monkeypatch.setitem(sys.modules, "tt_robotics.robot.api", fake)
+    monkeypatch.setattr("importlib.util.find_spec", lambda name, *a: object() if name == "tt_robotics.robot.api" else None)
     steps = {s["key"]: s for s in api.get(f"/api/skills/{sid}/pipeline").json()}
     assert steps["train"]["status"] == "failed" and steps["train"]["summary"].startswith("Robot step unavailable: KeyError")
     assert steps["task"]["status"] == "idle"
@@ -611,7 +611,7 @@ async def test_cancelling_a_transcode_stops_ffmpeg_and_leaves_no_part_file(tmp_p
     import subprocess
     if not shutil.which("ffmpeg"):
         pytest.skip("ffmpeg not installed")
-    from tacit.pipeline import video
+    from tt_robotics.pipeline import video
     src = tmp_path / "long.mp4"
     subprocess.run(["ffmpeg", "-loglevel", "error", "-f", "lavfi", "-i", "testsrc2=size=1920x1080:rate=30", "-t", "20",
                     "-c:v", "libx264", "-preset", "ultrafast", str(src)], check=True)
@@ -629,7 +629,7 @@ async def test_cancelling_a_transcode_stops_ffmpeg_and_leaves_no_part_file(tmp_p
 
 
 def test_the_setup_step_is_done_only_with_the_models_and_the_required_samples(tmp_path):
-    from tacit import steps
+    from tt_robotics import steps
     lock = {"assets": [{"id": n, "kind": "sample", "cut": {"video": f"samples/{n}.mp4"}, **({"optional": True} if n == "fake" else {})}
                        for n in ("vase", "jars", "fake")]}
 
@@ -652,7 +652,7 @@ def test_the_setup_step_is_done_only_with_the_models_and_the_required_samples(tm
 @pytest.fixture()
 def robot_state(monkeypatch):
     """A robot part shaped like the robot card's pipeline_state: a dataset exists, a policy is trained."""
-    fake = types.ModuleType("tacit.robot.api")
+    fake = types.ModuleType("tt_robotics.robot.api")
 
     def pipeline_state(sid):
         return {
@@ -674,8 +674,8 @@ def robot_state(monkeypatch):
         }
 
     fake.pipeline_state = pipeline_state
-    monkeypatch.setitem(sys.modules, "tacit.robot.api", fake)
-    monkeypatch.setattr("importlib.util.find_spec", lambda name, *a: object() if name == "tacit.robot.api" else None)
+    monkeypatch.setitem(sys.modules, "tt_robotics.robot.api", fake)
+    monkeypatch.setattr("importlib.util.find_spec", lambda name, *a: object() if name == "tt_robotics.robot.api" else None)
 
 
 def _preview(api, **body):  # noqa: F811
@@ -718,7 +718,7 @@ def test_preview_says_what_is_missing_and_refuses_unknown_steps(api, robot_state
 
 
 def test_preview_of_new_skill_is_the_ingest_of_a_recorded_file(api):  # noqa: F811
-    """DECISIONS 32: a sample renders the path `tacit setup` stored it at; live capture has no CLI form."""
+    """DECISIONS 32: a sample renders the path `tt-robotics setup` stored it at; live capture has no CLI form."""
     got = _preview(api, skill_id=None, key="ingest", params={"source": "sample", "sample_id": "smp_unit", "title": "Check candle jars",
                                                              "expert": "Ana Silva", "consent": True}).json()
     assert got["argv"] == ["tt", "tacit", "skill", "ingest", str(config.SAMPLES / "unit.mp4"), "--title", "Check candle jars",

@@ -4,9 +4,9 @@ import numpy as np
 import pytest
 import torch
 
-from tacit_sim.control import Cancelled, Unsupported
-from tacit_sim.policy import PolicyController, policy_info
-from tacit_sim.train import TrainConfig, load_dataset, lr_factor, split_episodes, train
+from tt_robotics_sim.control import Cancelled, Unsupported
+from tt_robotics_sim.policy import PolicyController, policy_info
+from tt_robotics_sim.train import TrainConfig, load_dataset, lr_factor, split_episodes, train
 
 FAST = dict(batch=64, warmup=5, val_every=10, log_every=5, threads=1, sim_val_every=0)
 

@@ -187,7 +187,7 @@ function SceneContent({ scene, pose, layers, ghost, humanPath }: Omit<SimViewerP
 /** The Robot Lab's 3D view: the MuJoCo scene drawn from its description and posed from the stream. */
 export function SimViewer({ scene, pose, layers, view, viewNonce = 0, ghost, humanPath, className, children }: SimViewerProps) {
   return (
-    <div className={cn('relative overflow-hidden rounded-vesper-2 bg-tacit-media', className)} data-testid="sim-viewer">
+    <div className={cn('relative overflow-hidden rounded-vesper-2 bg-tt-robotics-media', className)} data-testid="sim-viewer">
       <Canvas
         shadows
         dpr={[1, 2]}

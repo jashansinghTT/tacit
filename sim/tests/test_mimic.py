@@ -1,13 +1,13 @@
-"""Demonstrations generated from the expert's own motion (tacit_sim.mimic), from a synthetic processed skill."""
+"""Demonstrations generated from the expert's own motion (tt_robotics_sim.mimic), from a synthetic processed skill."""
 
 import json
 
 import numpy as np
 import pytest
 
-from tacit_sim import mimic, task
-from tacit_sim.dataset import build
-from tacit_sim.randomize import variation
+from tt_robotics_sim import mimic, task
+from tt_robotics_sim.dataset import build
+from tt_robotics_sim.randomize import variation
 
 FPS = 10
 CYCLE = 4.0          # s per grasp-carry-release cycle
@@ -121,7 +121,7 @@ def test_a_human_dataset_builds_validates_and_says_where_it_came_from(tmp_path, 
     kinds = [e["source"] for e in meta["episodes"]]
     assert kinds == (["human"] * 6 if source_kind == "human" else ["scripted", "human"] * 3)
     info = json.loads((tmp_path / "ds" / "lerobot" / "meta" / "info.json").read_text())
-    assert "expert's own recorded motion" in info["tacit"]["source"]
+    assert "expert's own recorded motion" in info["tt_robotics"]["source"]
 
 
 def test_a_human_dataset_needs_the_demonstrations(tmp_path, program):

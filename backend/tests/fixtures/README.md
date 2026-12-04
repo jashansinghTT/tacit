@@ -1,6 +1,6 @@
 # Model fixtures
 
-Real request and response pairs from the Tacit models, captured on this box. Vision members
+Real request and response pairs from the TT-Robotics models, captured on this box. Vision members
 come from each standalone package on chip 0 (2026-10-27) with
 `models/cohost-vision/tools/vision_probe.py fixtures <member> --port <port>`; the same requests
 replayed against the cohost group give the same outputs (see `models/cohost-vision/README.md`).

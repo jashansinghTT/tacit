@@ -65,7 +65,7 @@ function SkillVideo({ skill, tracks, pb, view, onView }: { skill: Skill; tracks:
   const current = stepAt(skill, pb.time)
   return (
     <div className="flex flex-col gap-vesper-3" data-testid="skill-video">
-      <div className="relative overflow-hidden rounded-vesper-2 bg-tacit-media" style={{ aspectRatio: `${W} / ${H}` }}>
+      <div className="relative overflow-hidden rounded-vesper-2 bg-tt-robotics-media" style={{ aspectRatio: `${W} / ${H}` }}>
         {view === 'video' ? (
           <>
             {skill.source.video && !failed ? (
@@ -252,7 +252,7 @@ function StepCard({ skill, step, active, onPlay }: { skill: Skill; step: Step; a
       data-open={open}
       aria-current={active ? 'step' : undefined}
     >
-      <button type="button" onClick={onPlay} className="relative hidden aspect-video w-36 shrink-0 overflow-hidden rounded-vesper-1 bg-tacit-media outline-none focus-visible:shadow-vesper-focus-ring sm:block" aria-label={`Play step ${step.index}: ${step.title}`}>
+      <button type="button" onClick={onPlay} className="relative hidden aspect-video w-36 shrink-0 overflow-hidden rounded-vesper-1 bg-tt-robotics-media outline-none focus-visible:shadow-vesper-focus-ring sm:block" aria-label={`Play step ${step.index}: ${step.title}`}>
         {step.keyframe && <img src={step.keyframe} alt="" loading="lazy" className="absolute inset-0 size-full object-cover" />}
       </button>
       <div className="flex min-w-0 flex-1 flex-col gap-vesper-3">
@@ -419,7 +419,7 @@ export function LessonTab({ skill, focus }: { skill: Skill; focus?: 'overview' |
   }
 
   return (
-    <div className="mx-auto flex w-full max-w-tacit-column flex-col gap-vesper-10 px-vesper-6 pb-vesper-16" data-testid="lesson-tab">
+    <div className="mx-auto flex w-full max-w-tt-robotics-column flex-col gap-vesper-10 px-vesper-6 pb-vesper-16" data-testid="lesson-tab">
       <div className="flex flex-wrap items-center justify-between gap-vesper-3">
         <Typography variant="copy-sm" className="max-w-xl text-vesper-text-secondary">
           What trainees get from this skill.{' '}

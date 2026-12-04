@@ -3,13 +3,13 @@ import { fileURLToPath } from 'node:url'
 
 /**
  * Smoke and screenshot suites. By default they run against the in-app mock backend
- * (VITE_TACIT_MOCK=1 dev server on 5719, or TACIT_E2E_PORT). Set TACIT_E2E_BASE (for example http://127.0.0.1:8710
+ * (VITE_TT_ROBOTICS_MOCK=1 dev server on 5719, or TT_ROBOTICS_E2E_PORT). Set TT_ROBOTICS_E2E_BASE (for example http://127.0.0.1:8710
  * for the built app on the real stack, or http://127.0.0.1:5710 for the dev server) to run the
  * same tests against the real backend.
  */
-const real = process.env.TACIT_E2E_BASE
-// Each worktree's mock dev server needs its own port (ui 5719, qa 5729, …): TACIT_E2E_PORT picks it.
-const port = Number(process.env.TACIT_E2E_PORT ?? 5719)
+const real = process.env.TT_ROBOTICS_E2E_BASE
+// Each worktree's mock dev server needs its own port (ui 5719, qa 5729, …): TT_ROBOTICS_E2E_PORT picks it.
+const port = Number(process.env.TT_ROBOTICS_E2E_PORT ?? 5719)
 const base = real ?? `http://127.0.0.1:${port}`
 const media = fileURLToPath(new URL('./e2e/.media/', import.meta.url))
 
@@ -48,11 +48,11 @@ export default defineConfig({
     ? undefined
     : {
         command: `npx vite --port ${port} --strictPort`,
-        env: { VITE_TACIT_MOCK: '1' },
+        env: { VITE_TT_ROBOTICS_MOCK: '1' },
         url: base,
         // A server already on the port may be another worktree's, and the run would test its code: by
-        // default the run fails instead. TACIT_E2E_REUSE=1 reuses one you started from this worktree.
-        reuseExistingServer: process.env.TACIT_E2E_REUSE === '1',
+        // default the run fails instead. TT_ROBOTICS_E2E_REUSE=1 reuses one you started from this worktree.
+        reuseExistingServer: process.env.TT_ROBOTICS_E2E_REUSE === '1',
         timeout: 60_000,
       },
 })

@@ -1,4 +1,4 @@
-# tacit-vision: four vision models on one Blackhole chip
+# tt-robotics-vision: four vision models on one Blackhole chip
 
 HaMeR, Gaze-LLE, RF-DETR and VGGT-1B served from **one process on chip 0**, each on its own port
 with the HTTP API of its standalone package, so the backend does not care which layout runs.
@@ -31,11 +31,11 @@ By hand, with a `tt-model` from tt-model-manager `main` on PATH:
 
 ```bash
 TTM="$(dirname "$(dirname "$(realpath "$(command -v tt-model)")")")" models/cohost-vision/build.sh
-tt-model serve ~/tacit/build/cohost-vision/tt_kernel_manifest.json --device-id 0 --port 21000 --detach
-tt-model logs  ~/tacit/build/cohost-vision/tt_kernel_manifest.json -f   # until "cohost: all members ready"
+tt-model serve ~/tt-robotics/build/cohost-vision/tt_kernel_manifest.json --device-id 0 --port 21000 --detach
+tt-model logs  ~/tt-robotics/build/cohost-vision/tt_kernel_manifest.json -f   # until "cohost: all members ready"
 curl -s localhost:21000/predict -H 'Content-Type: application/json' -d @backend/tests/fixtures/hamer/request.json
 curl -s localhost:21004/
-tt-model stop  ~/tacit/build/cohost-vision/tt_kernel_manifest.json
+tt-model stop  ~/tt-robotics/build/cohost-vision/tt_kernel_manifest.json
 ```
 
 ## Measured (chip 0 of this QuietBox 2, Blackhole p300c, 2026-10-27)
@@ -114,7 +114,7 @@ caches), one chip each.
 
 - **VGGT blocks the live path while it runs.** A VGGT request holds the chip for its whole
   forward (0.4 s for 1 view to 2.8 s for 4); HaMeR, Gaze-LLE and RF-DETR requests that arrive
-  meanwhile wait. Run VGGT outside live capture (Tacit uses it only in the offline Check step).
+  meanwhile wait. Run VGGT outside live capture (TT-Robotics uses it only in the offline Check step).
 - **One request at a time per member**, as standalone; requests queue first come, first served.
 - **HaMeR: MANO parameters only.** `MANO_RIGHT.pkl` is licence-bound and not shipped; place your
   own at `~/.cache/tt-model/cohost-vision/weights/MANO_RIGHT.pkl` (mounted as `/weight-cache`)
@@ -148,10 +148,10 @@ caches), one chip each.
 
 ## How it is built (and how to rebuild it)
 
-`tacit vision build` (or `build.sh` by hand, with `TTM` set to a tt-model venv from tt-model-manager
+`tt-robotics vision build` (or `build.sh` by hand, with `TTM` set to a tt-model venv from tt-model-manager
 `main`) stages the package's inputs and runs `tt-model package --container`:
 
-1. Stages `runtime.code` in `~/tacit/build/cohost-vision-ctx/code/`: the adapters
+1. Stages `runtime.code` in `~/tt-robotics/build/cohost-vision-ctx/code/`: the adapters
    (`adapters/cohost_vision/` → `models/cohost_vision`) and `hamer/`, `gaze_lle/` and `rf_detr/`
    copied byte for byte from their own published images (`docker create` + `docker cp`; nothing runs).
 2. Writes the manifest package reads: `tt-model.yaml` with `runtime.base_image` set to the pinned VGGT
@@ -160,7 +160,7 @@ caches), one chip each.
    (`394f45d`), `scipy==1.17.1` (`--no-deps`; HaMeR reads `MANO_RIGHT.pkl` with it, and its files are
    the ones in HaMeR's image), the code on `/opt/tt-metal`; the build imports `tt_cohost.launch`, every
    member factory and the member apps. The image is `tt-model/cohost-vision:<first 12 of its digest>`;
-   the staged package is `~/tacit/build/cohost-vision/` (the OCI export `package` writes for `push`
+   the staged package is `~/tt-robotics/build/cohost-vision/` (the OCI export `package` writes for `push`
    is deleted: this group is never pushed).
 
 It needs the four member images in docker (`tt-model pull changh95/<member>-p150@<rev>`; the recipe

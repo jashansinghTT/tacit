@@ -1,7 +1,7 @@
 [project]
-name = "tacit-e2e-v2"
+name = "tt-robotics-e2e-v2"
 version = "0.1.0"
-description = "Acceptance tests for the v2 'Done means' list, against a running Tacit app and the tt CLI"
+description = "Acceptance tests for the v2 'Done means' list, against a running TT-Robotics app and the tt CLI"
 requires-python = ">=3.12,<3.13"
 dependencies = [
   "pytest>=8",

@@ -65,13 +65,13 @@ describe('mock v2 jobs', () => {
     expect(snapshot2(id)!.status).toBe('failed')
   })
 
-  it('the fault switch fails new jobs of a kind at their first stage, like TACIT_FAULT', () => {
-    localStorage.setItem('tacit.mock.fault', 'dataset')
+  it('the fault switch fails new jobs of a kind at their first stage, like TT_ROBOTICS_FAULT', () => {
+    localStorage.setItem('tt-robotics.mock.fault', 'dataset')
     const id = startJob2({ kind: 'dataset', skillId: 'sk_sort', plan: PLAN, cli: CLI })
     at(1)
     const j = snapshot2(id)!
     expect(j.status).toBe('failed')
-    expect((j.error as JobFailure).cause).toBe('injected fault (TACIT_FAULT)')
+    expect((j.error as JobFailure).cause).toBe('injected fault (TT_ROBOTICS_FAULT)')
     const other = startJob2({ kind: 'train_v2', skillId: 'sk_sort', plan: PLAN, cli: CLI })
     at(9)
     expect(snapshot2(other)!.status).toBe('done')

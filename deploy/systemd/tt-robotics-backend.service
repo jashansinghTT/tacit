@@ -1,0 +1,14 @@
+[Unit]
+Description=TT-Robotics backend (API + web app on 127.0.0.1:8710)
+After=network-online.target docker.service
+
+[Service]
+Type=simple
+ExecStart=%h/tt-robotics/deploy/run-backend.sh
+Restart=always
+RestartSec=5
+StandardOutput=append:%h/tt-robotics/logs/backend.log
+StandardError=append:%h/tt-robotics/logs/backend.log
+
+[Install]
+WantedBy=default.target

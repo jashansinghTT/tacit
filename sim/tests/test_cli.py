@@ -2,7 +2,7 @@ import json
 
 import pytest
 
-from tacit_sim.cli import main
+from tt_robotics_sim.cli import main
 
 
 def run(capsys, *argv):
@@ -22,7 +22,7 @@ def test_task_init_and_check(tmp_path, capsys):
 
 @pytest.mark.slow
 def test_dataset_train_eval_export_chain(tmp_path, capsys, sort2):
-    from tacit_sim import task
+    from tt_robotics_sim import task
 
     # DECISIONS 36: privileged and nominal, and 8 demonstrations (DART keeps about 5) so training's 2 never hang on luck.
     task.save(task.v1_spec(sort2), tmp_path / "task.json")
@@ -50,7 +50,7 @@ def test_exit_codes(tmp_path, capsys):
     assert code == 7 and "Next:" in err
     import json as _json
 
-    from tacit_sim import task as _task
+    from tt_robotics_sim import task as _task
     v1 = _task.save(_task.v1_spec(_json.loads((tmp_path / "task.json").read_text())["program"]), tmp_path / "v1.json")
     code, _, err = run(capsys, "eval", "scripted", "--task", v1, "--split", "test-ood")
     assert code == 1 and "held-out" in err          # a spec without held-out variation has no test_ood
@@ -64,8 +64,8 @@ def test_sim_check(capsys, sort2):
     pytest.importorskip("zmq")
     import threading
 
-    from tacit_sim import task
-    from tacit_sim.bridge.server import BridgeServer
+    from tt_robotics_sim import task
+    from tt_robotics_sim.bridge.server import BridgeServer
 
     srv = BridgeServer(task.v1_spec(sort2), "tcp://127.0.0.1:0")
     th = threading.Thread(target=srv.serve_forever, kwargs={"poll_ms": 50}, daemon=True)

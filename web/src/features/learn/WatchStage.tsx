@@ -152,7 +152,7 @@ function TwinView() {
   const twin = useTwin(lesson.skill_id, true)
   const cloud = usePointcloud(skill?.verification.pointcloud)
   return (
-    <div className="relative aspect-video bg-tacit-media" data-testid="twin-view">
+    <div className="relative aspect-video bg-tt-robotics-media" data-testid="twin-view">
       {twin.isError ? (
         <span className="absolute inset-0 grid place-items-center font-vesper-mono text-[0.75rem] text-vesper-static-white/80" data-testid="twin-missing">
           This skill has no 3D twin.
@@ -196,7 +196,7 @@ export function WatchStage({ view }: { view: 'video' | '3d' }) {
 
   return (
     <div className="flex flex-col gap-vesper-3" data-testid="watch-stage">
-      <div className="relative overflow-hidden rounded-vesper-2 bg-tacit-media">
+      <div className="relative overflow-hidden rounded-vesper-2 bg-tt-robotics-media">
         <div className="relative">
           {view === 'video' ? (
             <StepVideo layers={layers}>

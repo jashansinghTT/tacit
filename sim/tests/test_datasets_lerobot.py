@@ -9,9 +9,9 @@ import numpy as np
 import pyarrow.parquet as pq
 import pytest
 
-from tacit_sim import task
-from tacit_sim.dataset import build, inspect, lerobot_episodes
-from tacit_sim.datasets import lerobot as lr
+from tt_robotics_sim import task
+from tt_robotics_sim.dataset import build, inspect, lerobot_episodes
+from tt_robotics_sim.datasets import lerobot as lr
 
 CHECK = Path(__file__).with_name("lerobot_check.py")
 
@@ -28,7 +28,7 @@ def _lerobot_python() -> str | None:
         import lerobot  # noqa: F401
         return sys.executable
     except ImportError:
-        return os.environ.get("TACIT_LEROBOT_PYTHON")
+        return os.environ.get("TT_ROBOTICS_LEROBOT_PYTHON")
 
 
 def test_manifest(ds):
@@ -111,7 +111,7 @@ def test_validator_catches_broken_datasets(ds, tmp_path, needle, corrupt):
 def _run_check(mode: str, root: Path) -> dict:
     py = _lerobot_python()
     if not py:
-        pytest.skip("LeRobot is not installed (set TACIT_LEROBOT_PYTHON to a Python with lerobot[dataset])")
+        pytest.skip("LeRobot is not installed (set TT_ROBOTICS_LEROBOT_PYTHON to a Python with lerobot[dataset])")
     out = subprocess.run([py, "-I", str(CHECK), mode, str(root)], capture_output=True, text=True, timeout=600,
                          env={**os.environ, "HF_HUB_OFFLINE": "1"})
     assert out.returncode == 0, out.stderr[-2000:]

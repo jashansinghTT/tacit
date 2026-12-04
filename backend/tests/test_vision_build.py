@@ -1,4 +1,4 @@
-"""`tacit vision build` against a fake tt-model and a fake docker: pinned pulls, the build script's
+"""`tt-robotics vision build` against a fake tt-model and a fake docker: pinned pulls, the build script's
 inputs, the record that makes a second run a no-op, and failure cards."""
 from __future__ import annotations
 
@@ -10,9 +10,9 @@ from pathlib import Path
 import pytest
 from typer.testing import CliRunner
 
-from tacit import config, recipes
-from tacit.cli import app
-from tacit.cli import vision as vision_cli
+from tt_robotics import config, recipes
+from tt_robotics.cli import app
+from tt_robotics.cli import vision as vision_cli
 
 runner = CliRunner()
 
@@ -48,7 +48,7 @@ def box(tmp_path, monkeypatch):
             f'mkdir -p "$OUT"; echo "tt-model/cohost-vision:abc123def456" >> "{images}"\n'
             f'echo \'{{"name": "cohost-vision", "container": {{"image": {{"tag": "tt-model/cohost-vision:abc123def456"}}}}}}\' > "$OUT/tt_kernel_manifest.json"\n')
     monkeypatch.setattr(config, "VISION_DIR", ctx)
-    monkeypatch.setenv("TACIT_TT_MODEL", str(ttm / "bin" / "tt-model"))
+    monkeypatch.setenv("TT_ROBOTICS_TT_MODEL", str(ttm / "bin" / "tt-model"))
     monkeypatch.setenv("PATH", f"{bindir}{os.pathsep}{os.environ['PATH']}")
     for k in ("FAKE_NO_COHOST", "FAKE_PULL_FAILS", "FAKE_BUILD_FAILS"):
         monkeypatch.delenv(k, raising=False)
@@ -132,17 +132,17 @@ def test_a_tt_model_without_the_cohost_runtime_is_refused_before_any_pull(box, m
 
 
 def test_no_tt_model_at_all_says_how_to_get_one(box, monkeypatch):
-    monkeypatch.setenv("TACIT_TT_MODEL", str(box["ttm"] / "bin" / "missing"))
+    monkeypatch.setenv("TT_ROBOTICS_TT_MODEL", str(box["ttm"] / "bin" / "missing"))
     monkeypatch.setenv("PATH", str(box["ttm"].parent / "bin"))   # fake docker only
     res = runner.invoke(app, ["vision", "build"])
     assert res.exit_code == 1 and "tt-model is not installed" in res.stderr
 
 
 def test_a_tt_model_up_already_checked_is_used_and_not_shown_again(box):
-    """cli's H6: `tacit up` shows the tt-model row, then the vision build showed it a second time."""
+    """cli's H6: `tt-robotics up` shows the tt-model row, then the vision build showed it a second time."""
     from rich.console import Console
 
-    from tacit.cli.ui import Ui
+    from tt_robotics.cli.ui import Ui
     ui = Ui(Console(record=True, width=200, file=open(os.devnull, "w")))
     out = vision_cli.build(vision_cli.vision_group(), ui, checked_tt_model=box["ttm"] / "bin" / "tt-model")
     assert out["built"] and "tt-model with the co-host runtime" not in ui.console.export_text()

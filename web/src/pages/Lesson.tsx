@@ -164,7 +164,7 @@ function LessonPlayer({ lesson, skill, tracks, passed, savedDone, translating }:
     <LessonContext.Provider value={ctx}>
       <div className="flex h-full min-h-0" data-testid="lesson-player">
         {desktop && (
-          <aside className="flex w-[var(--tacit-rail-width)] shrink-0 flex-col overflow-y-auto border-r border-vesper-border-tertiary bg-vesper-background-primary" aria-label="Lesson">
+          <aside className="flex w-[var(--tt-robotics-rail-width)] shrink-0 flex-col overflow-y-auto border-r border-vesper-border-tertiary bg-vesper-background-primary" aria-label="Lesson">
             <LessonHead lesson={lesson} duration={duration} />
             <TraineeLine />
             <StepRail lesson={lesson} quizPassed={passed} savedDone={savedDone} />
@@ -201,7 +201,7 @@ function LessonPlayer({ lesson, skill, tracks, passed, savedDone, translating }:
           </div>
         </div>
         {wide ? (
-          <aside className="flex w-[var(--tacit-aside-width)] shrink-0 flex-col border-l border-vesper-border-tertiary bg-vesper-background-primary" aria-label="Ask the expert">
+          <aside className="flex w-[var(--tt-robotics-aside-width)] shrink-0 flex-col border-l border-vesper-border-tertiary bg-vesper-background-primary" aria-label="Ask the expert">
             <AskExpert className="h-full" />
           </aside>
         ) : (
@@ -225,7 +225,7 @@ function LessonPlayer({ lesson, skill, tracks, passed, savedDone, translating }:
 function LessonSkeleton() {
   return (
     <div className="flex h-full min-h-0" aria-busy="true" aria-label="Loading the lesson">
-      <div className="hidden w-[var(--tacit-rail-width)] shrink-0 flex-col gap-vesper-2 border-r border-vesper-border-tertiary p-vesper-4 lg:flex">
+      <div className="hidden w-[var(--tt-robotics-rail-width)] shrink-0 flex-col gap-vesper-2 border-r border-vesper-border-tertiary p-vesper-4 lg:flex">
         {[0, 1, 2, 3, 4].map((i) => (
           <Skeleton key={i} height={48} />
         ))}

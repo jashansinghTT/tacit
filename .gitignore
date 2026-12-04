@@ -1,4 +1,4 @@
-# runtime (TACIT_HOME is the repo root in a checkout: run/ holds app.json and state.json)
+# runtime (TT_ROBOTICS_HOME is the repo root in a checkout: run/ holds app.json and state.json)
 data/
 /run/
 /dist/

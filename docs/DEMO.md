@@ -1,16 +1,16 @@
-# Tacit demo script (about 6 minutes)
+# TT-Robotics demo script (about 6 minutes)
 
 For any audience. Everything runs on this box: four Blackhole chips, no cloud. Every robot number comes
 from simulation (MuJoCo, Franka Panda, on the CPU); none is a real-robot result.
 
 ## 0. Before you start (once, a few minutes)
 
-1. Start Tacit: `tt launch tacit` serves the model groups on the four chips and starts the app. If it is
+1. Start TT-Robotics: `tt launch tacit` serves the model groups on the four chips and starts the app. If it is
    already up, `tt tacit status` shows what each chip serves and says `ready`, or `degraded` when the
    optional GR00T group is not up (expected on this box, see below).
 2. Fetch the samples once: `tt tacit setup` (the MediaPipe models and the sample videos, pinned by
-   sha256). Without tt: `tacit setup && tacit up`.
-3. Open **http://127.0.0.1:8710**. From a laptop, `tacit open` prints the `ssh -L` line to reach it.
+   sha256). Without tt: `tt-robotics setup && tt-robotics up`.
+3. Open **http://127.0.0.1:8710**. From a laptop, `tt-robotics open` prints the `ssh -L` line to reach it.
 4. The header's box menu should read **9/9 models**, or **8/9 models** in amber when GR00T is down (fine
    for the whole demo). A red dot on **Box** means a required group is down: see "If something goes
    wrong".
@@ -20,7 +20,7 @@ from simulation (MuJoCo, Franka Panda, on the CPU); none is a real-robot result.
 
 ## 1. New skill (60 s)
 
-> "An expert does the task once. Tacit turns the video into the steps, the reasons behind them, a lesson
+> "An expert does the task once. TT-Robotics turns the video into the steps, the reasons behind them, a lesson
 > for the next hire and a task a robot can learn. Nothing leaves this box."
 
 - Sidebar: **New skill** → **Use a sample** → **Arranging dried stems in a vase** (the footage credit
@@ -28,7 +28,7 @@ from simulation (MuJoCo, Franka Panda, on the CPU); none is a real-robot result.
 - **Expert**: type a name. Tick the consent box: "The expert agrees that motion, gaze and text from this
   recording can be exported. The video never leaves this box."
 - Point at the command block: `tt tacit skill ingest …/vase.mp4 --expert '…' --consent`, "Same as
-  pressing Start, from a terminal on the box." Every step in Tacit shows its exact command.
+  pressing Start, from a terminal on the box." Every step in TT-Robotics shows its exact command.
 - **Start** opens the skill's **Pipeline**.
 - With a camera, **Record with the webcam** instead: the coach asks why at each step, out loud, and the
   expert answers by voice or typing.
@@ -94,12 +94,12 @@ On the skill you prepared:
 | What you see | What it means, and what to do |
 |---|---|
 | **8/9 models** in amber, GR00T **booting** or **Off (optional)**, `tt tacit status` says `degraded` | Expected. GR00T stays optional and down on this box (DECISIONS 37: its bundle hangs after the vision tower on this stack). Everything in this script works without it; baselines are the scripted expert. |
-| A red dot on **Box**, "A model is down" | A required group is down. `tt tacit status` names it; `tacit up` serves the groups that are not running and reuses the rest. |
+| A red dot on **Box**, "A model is down" | A required group is down. `tt tacit status` names it; `tt-robotics up` serves the groups that are not running and reuses the rest. |
 | A step's failure card | It names the cause, what did not run and what to try (**Retry**, the log at the first error, a command). The same log is in **Runs**. |
 | "… did not start" on a step | The box refused the run (not ready yet, no consent, a format whose package is not installed); the panel shows the next step. |
 | New skill shows "No sample videos on this box yet" | `tt tacit setup`. |
 | No camera | Use **Use a sample**; every flow works from the samples. |
-| The app does not answer | `tt tacit status`; `tacit up` starts what is not running. |
+| The app does not answer | `tt tacit status`; `tt-robotics up` starts what is not running. |
 
 ## Talking points
 

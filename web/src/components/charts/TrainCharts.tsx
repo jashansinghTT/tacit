@@ -98,8 +98,8 @@ export function LossChart({ rows, bestStep }: { rows: TrainMetricRow[]; bestStep
         </Typography>
         <Legend
           items={[
-            { label: 'Training loss', color: 'var(--tacit-chart-1)', kind: 'line' },
-            { label: 'Validation loss', color: 'var(--tacit-chart-2)', kind: 'line' },
+            { label: 'Training loss', color: 'var(--tt-robotics-chart-1)', kind: 'line' },
+            { label: 'Validation loss', color: 'var(--tt-robotics-chart-2)', kind: 'line' },
           ]}
         />
       </div>
@@ -137,10 +137,10 @@ export function LossChart({ rows, bestStep }: { rows: TrainMetricRow[]; bestStep
               {fmtTick(t)}
             </text>
           ))}
-          <path d={band(train)} fill="var(--tacit-chart-1)" opacity={0.12} />
-          <path d={band(val)} fill="var(--tacit-chart-2)" opacity={0.12} />
-          <path d={line(train)} fill="none" stroke="var(--tacit-chart-1)" strokeWidth={2} strokeLinejoin="round" strokeLinecap="round" />
-          <path d={line(val)} fill="none" stroke="var(--tacit-chart-2)" strokeWidth={2} strokeLinejoin="round" strokeLinecap="round" />
+          <path d={band(train)} fill="var(--tt-robotics-chart-1)" opacity={0.12} />
+          <path d={band(val)} fill="var(--tt-robotics-chart-2)" opacity={0.12} />
+          <path d={line(train)} fill="none" stroke="var(--tt-robotics-chart-1)" strokeWidth={2} strokeLinejoin="round" strokeLinecap="round" />
+          <path d={line(val)} fill="none" stroke="var(--tt-robotics-chart-2)" strokeWidth={2} strokeLinejoin="round" strokeLinecap="round" />
           {bestStep != null && (
             <g>
               <line x1={x(bestStep)} x2={x(bestStep)} y1={M.top} y2={H - M.bottom} stroke="var(--vesper-color-border-primary)" strokeWidth={1} />
@@ -159,7 +159,7 @@ export function LossChart({ rows, bestStep }: { rows: TrainMetricRow[]; bestStep
             </Typography>
             {at.t && (
               <div className="flex items-center gap-vesper-2">
-                <span className="h-0.5 w-3 rounded-full" style={{ background: 'var(--tacit-chart-1)' }} />
+                <span className="h-0.5 w-3 rounded-full" style={{ background: 'var(--tt-robotics-chart-1)' }} />
                 <Typography as="span" variant="label-sm-mono" className="text-vesper-text-primary tabular-nums">
                   {fmtTick(at.t.mid)}
                 </Typography>
@@ -170,7 +170,7 @@ export function LossChart({ rows, bestStep }: { rows: TrainMetricRow[]; bestStep
             )}
             {at.v && (
               <div className="flex items-center gap-vesper-2">
-                <span className="h-0.5 w-3 rounded-full" style={{ background: 'var(--tacit-chart-2)' }} />
+                <span className="h-0.5 w-3 rounded-full" style={{ background: 'var(--tt-robotics-chart-2)' }} />
                 <Typography as="span" variant="label-sm-mono" className="text-vesper-text-primary tabular-nums">
                   {fmtTick(at.v.mid)}
                 </Typography>
@@ -218,7 +218,7 @@ export function SimValChart({ rows, best, wilson }: { rows: TrainMetricRow[]; be
         <Typography as="figcaption" variant="label-sm" className="text-vesper-text-primary">
           Simulated validation by checkpoint <span className="text-vesper-text-tertiary">(success on held-out val episodes, 95% interval; {seeds.length} {seeds.length === 1 ? 'seed' : 'seeds'})</span>
         </Typography>
-        <Legend items={[{ label: 'Success, each seed', color: 'var(--tacit-chart-1)', kind: 'dot' }]} />
+        <Legend items={[{ label: 'Success, each seed', color: 'var(--tt-robotics-chart-1)', kind: 'dot' }]} />
       </div>
       <div ref={ref} className="relative">
         <svg width={width} height={H} role="img" aria-label={`Simulated validation: ${points.length} checkpoints${bp ? `; the kept one is seed ${bp.seed} at step ${bp.step}, ${bp.r.k} of ${bp.r.n}` : ''}. The table below has every value.`} className="overflow-visible">
@@ -239,8 +239,8 @@ export function SimValChart({ rows, best, wilson }: { rows: TrainMetricRow[]; be
             const cx = x(p.step) + off(p.seed)
             return (
               <g key={`${p.seed}-${p.step}`}>
-                <line x1={cx} x2={cx} y1={y(p.r.ci[0])} y2={y(p.r.ci[1])} stroke="var(--tacit-chart-1)" strokeWidth={2} strokeLinecap="round" opacity={0.45} />
-                <circle cx={cx} cy={y(p.r.rate)} r={isBest(p) ? 6 : 4} fill="var(--tacit-chart-1)" stroke="var(--vesper-color-background-secondary)" strokeWidth={2} />
+                <line x1={cx} x2={cx} y1={y(p.r.ci[0])} y2={y(p.r.ci[1])} stroke="var(--tt-robotics-chart-1)" strokeWidth={2} strokeLinecap="round" opacity={0.45} />
+                <circle cx={cx} cy={y(p.r.rate)} r={isBest(p) ? 6 : 4} fill="var(--tt-robotics-chart-1)" stroke="var(--vesper-color-background-secondary)" strokeWidth={2} />
                 {isBest(p) && <circle cx={cx} cy={y(p.r.rate)} r={9} fill="none" stroke="var(--vesper-color-border-strong)" strokeWidth={1.5} />}
                 {/* the hit area is larger than the mark */}
                 <circle

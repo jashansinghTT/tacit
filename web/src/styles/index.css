@@ -3,7 +3,7 @@
    components layer, so Tailwind utilities override them. */
 @import '@tenstorrent/vesper/tailwind.css';
 /* Unlayered, so it wins over Vesper's components layer. */
-@import './tacit-tokens.css';
+@import './tt-robotics-tokens.css';
 
 @layer base {
   html,

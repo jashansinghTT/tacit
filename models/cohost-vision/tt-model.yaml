@@ -6,14 +6,14 @@
 # image plus the tt-cohost runtime at a pinned commit. build.sh stages the member code trees
 # (`runtime.code`) and points `runtime.base_image` at the pinned VGGT image, then runs package:
 #
-#   models/cohost-vision/build.sh                     # image + ~/tacit/build/cohost-vision/
-#   tt-model serve ~/tacit/build/cohost-vision/tt_kernel_manifest.json --device-id 0 --port 21000
-#   tt-model stop ~/tacit/build/cohost-vision/tt_kernel_manifest.json
+#   models/cohost-vision/build.sh                     # image + ~/tt-robotics/build/cohost-vision/
+#   tt-model serve ~/tt-robotics/build/cohost-vision/tt_kernel_manifest.json --device-id 0 --port 21000
+#   tt-model stop ~/tt-robotics/build/cohost-vision/tt_kernel_manifest.json
 #
 # A local build only: MANO's licence forbids redistributing its model files, so this is never pushed.
 schema: "5.1"
 
-repo: tacit/cohost-vision          # local only; never pushed
+repo: tt-robotics/cohost-vision          # local only; never pushed
 name: cohost-vision
 
 # Pointers, pinned to the revisions the four standalone packages pin. `serve` pre-fetches all of
@@ -149,7 +149,7 @@ card:
     box), Gaze-LLE (gaze target per head box), RF-DETR-base (COCO object detection) and VGGT-1B
     (multi-view 3D reconstruction). A Tenstorrent chip can be opened by one process at a time,
     so models that share a chip share a process (tt-model kind `cohost`). Requests take turns on
-    the chip, first come, first served. Built for Tacit (teach a robot by showing it).
+    the chip, first come, first served. Built for TT-Robotics (teach a robot by showing it).
   attribution: >
     Serves the ports and weights of changh95/hamer-p150, changh95/gaze-lle-p150,
     changh95/rf-detr-p150 and changh95/vggt-1b-p150 unchanged (the model code is copied byte
@@ -160,10 +160,10 @@ card:
   quickstart: |
     ```bash
     models/cohost-vision/build.sh
-    tt-model serve ~/tacit/build/cohost-vision/tt_kernel_manifest.json --device-id 0 --port 21000
+    tt-model serve ~/tt-robotics/build/cohost-vision/tt_kernel_manifest.json --device-id 0 --port 21000
     curl -s localhost:21000/predict -H 'Content-Type: application/json' -d @backend/tests/fixtures/hamer/request.json
     curl -s localhost:21004/        # readiness, device memory and L1 per member
-    tt-model stop ~/tacit/build/cohost-vision/tt_kernel_manifest.json
+    tt-model stop ~/tt-robotics/build/cohost-vision/tt_kernel_manifest.json
     ```
   usage: |
     | member | port | API |
@@ -173,7 +173,7 @@ card:
     | RF-DETR | base + 2 | `POST /predict` `{image, threshold}` |
     | VGGT-1B | base + 3 | `POST /predict` `{images, output_format}` |
     | status | base + 4 | `GET /` |
-  performance: See models/cohost-vision/README.md in the Tacit repo for measured numbers.
+  performance: See models/cohost-vision/README.md in the TT-Robotics repo for measured numbers.
   limitations: >
     The models take turns on the chip: a VGGT request (about 1 s for two views) holds the chip
     for its whole forward, and a HaMeR, Gaze-LLE or RF-DETR request that arrives meanwhile

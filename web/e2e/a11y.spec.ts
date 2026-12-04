@@ -16,7 +16,7 @@ const ROUTES: [string, string][] = [
 for (const theme of ['light', 'dark'] as const) {
   for (const [path, testId] of ROUTES) {
     test(`${path} has no axe violations (${theme})`, async ({ page }) => {
-      await page.addInitScript((t) => localStorage.setItem('tacit-theme', t), theme)
+      await page.addInitScript((t) => localStorage.setItem('tt-robotics-theme', t), theme)
       await page.goto(path)
       await expect(page.getByTestId(testId)).toBeVisible()
       await page.waitForTimeout(500)

@@ -8,11 +8,11 @@ import zipfile
 import pytest
 from fastapi.testclient import TestClient
 
-from tacit import config
-from tacit.people import consent
-from tacit.storage import new_id, save_skill
+from tt_robotics import config
+from tt_robotics.people import consent
+from tt_robotics.storage import new_id, save_skill
 
-pytest.importorskip("tacit_sim")
+pytest.importorskip("tt_robotics_sim")
 
 PROGRAM = [{"op": "pick", "object": "bracket"}, {"op": "place", "target": "left bin"},
            {"op": "pick", "object": "bolt"}, {"op": "place", "target": "right bin"}]
@@ -30,7 +30,7 @@ def _skill() -> str:
 
 @pytest.fixture(scope="module")
 def api():
-    from tacit.app import app
+    from tt_robotics.app import app
     with TestClient(app) as client:
         yield client
 
@@ -48,7 +48,7 @@ def _wait(api, job_id, timeout=300):
 @pytest.fixture(scope="module")
 def pipeline(api):
     """task check -> dataset -> train -> eval -> export on one skill, once for the module."""
-    from tacit_sim import task as T
+    from tt_robotics_sim import task as T
 
     sid = _skill()
     out = {"skill_id": sid}
@@ -146,7 +146,7 @@ def test_export_job_and_download(api, pipeline):
 
 
 def test_overview_and_pipeline_state(api, pipeline):
-    from tacit.robot.api import pipeline_state
+    from tt_robotics.robot.api import pipeline_state
 
     sid = pipeline["skill_id"]
     ov = api.get(f"/api/v2/robot/{sid}").json()
@@ -168,7 +168,7 @@ def test_overview_and_pipeline_state(api, pipeline):
 
 
 def test_pipeline_state_of_a_fresh_skill():
-    from tacit.robot.api import pipeline_state
+    from tt_robotics.robot.api import pipeline_state
 
     st = pipeline_state(_skill())
     assert st["task"]["status"] == "idle" and st["task"]["cli"]["verb"] == "task check"
@@ -253,7 +253,7 @@ def test_export_without_the_format_package(api, pipeline, monkeypatch):
 
 def _demonstrated_skill(twin: bool = True) -> str:
     """A processed skill with the files perception leaves: tracks.json and twin.json (one hand, 20 frames)."""
-    from tacit.storage import tracks_path, twin_path, write_json
+    from tt_robotics.storage import tracks_path, twin_path, write_json
 
     sid = _skill()
     hand = [[0.0, 0.0, 0.0]] + [[0.02 * (j % 4 + 1), 0.0, 0.01 * (j // 4) - 0.02] for j in range(20)]
@@ -287,11 +287,11 @@ def test_export_the_experts_demonstration(api, fmt):
     assert ("meta/info.json" in paths) if fmt == "lerobot" else (paths == ["demonstration.mcap"])
     assert not any(p.endswith(".mp4") for p in paths)
     if fmt == "mcap":
-        assert {t["topic"]: t["messages"] for t in ex["topics"]}["/tacit/hand/right/wrist"] == 20
+        assert {t["topic"]: t["messages"] for t in ex["topics"]}["/tt_robotics/hand/right/wrist"] == 20
 
 
 def test_a_demonstration_export_refuses_what_it_cannot_honestly_write(api):
-    from tacit.storage import load_skill
+    from tt_robotics.storage import load_skill
 
     post = lambda body: api.post("/api/v2/robot/exports", json=body)   # noqa: E731
     assert post({"source": "sk_nothere", "format": "lerobot"}).status_code == 404
@@ -341,7 +341,7 @@ def test_watch_replays_the_evaluated_episode(api, pipeline):
 
 
 def test_watch_refuses_what_it_cannot_replay_faithfully(api, pipeline):
-    from tacit.robot import runs
+    from tt_robotics.robot import runs
 
     ev = pipeline["eval_id"]
     post = lambda body, e=ev: api.post(f"/api/v2/robot/evals/{e}/watch", json=body)   # noqa: E731
@@ -372,7 +372,7 @@ def _mimic_skill(program, n_steps: int = 3) -> str:
     """A processed skill whose twin shows the expert doing the task `n_steps` times: reach, close, carry, release."""
     import numpy as np
 
-    from tacit.storage import twin_path, write_json
+    from tt_robotics.storage import twin_path, write_json
 
     sid = new_id("sk")
     frames, steps = [], []
@@ -407,7 +407,7 @@ def _mimic_skill(program, n_steps: int = 3) -> str:
 @pytest.mark.parametrize("source", ["human", "mix"])
 def test_a_dataset_from_the_experts_own_motion(api, source):
     """--source human: demonstrations generated from the expert's recorded reach and carry (research S2)."""
-    from tacit_sim import task as T
+    from tt_robotics_sim import task as T
 
     sid = _mimic_skill(PROGRAM[:2])
     assert api.put(f"/api/v2/robot/{sid}/task", json=T.v1_spec(PROGRAM[:2], sid)).status_code == 200
@@ -459,8 +459,8 @@ def _free_port() -> int:
 
 def test_deploy_serves_checks_and_stops(api, pipeline):
     pytest.importorskip("onnxruntime")
-    from tacit.robot import deploy
-    from tacit.robot.api import pipeline_state
+    from tt_robotics.robot import deploy
+    from tt_robotics.robot.api import pipeline_state
 
     port = _free_port()
     r = api.post("/api/v2/robot/deploy", json={"run_id": pipeline["run_id"], "port": port}).json()
@@ -502,7 +502,7 @@ def _old_server(port: int, linger_s: float):
             "signal.signal(signal.SIGTERM, bye)\n"
             "print('ready', flush=True)\n"
             "while True: time.sleep(1)\n")
-    proc = subprocess.Popen([sys.executable, "-c", code, "tacit_sim.serve"], stdout=subprocess.PIPE)
+    proc = subprocess.Popen([sys.executable, "-c", code, "tt_robotics_sim.serve"], stdout=subprocess.PIPE)
     assert proc.stdout.readline().strip() == b"ready"
     return proc
 
@@ -512,8 +512,8 @@ def test_redeploy_waits_for_its_own_server_to_let_go_of_the_port(pipeline, monke
     socket outlived the process check. Now the port of our own deployment gets time to be released."""
     import subprocess
 
-    from tacit.robot import deploy
-    from tacit.storage import write_json
+    from tt_robotics.robot import deploy
+    from tt_robotics.storage import write_json
 
     monkeypatch.setattr(deploy, "state_path", lambda: tmp_path / "deploy.json")
     port = _free_port()
@@ -536,10 +536,10 @@ def test_redeploy_waits_for_its_own_server_to_let_go_of_the_port(pipeline, monke
     assert time.monotonic() - t0 >= 1.0                    # it waited for the old socket, then went ahead
 
 
-def test_a_port_tacit_never_used_is_still_refused_at_once(pipeline, monkeypatch, tmp_path):
+def test_a_port_tt_robotics_never_used_is_still_refused_at_once(pipeline, monkeypatch, tmp_path):
     import socket
 
-    from tacit.robot import deploy
+    from tt_robotics.robot import deploy
 
     monkeypatch.setattr(deploy, "state_path", lambda: tmp_path / "deploy.json")       # nothing deployed
     with socket.socket() as s:
@@ -547,7 +547,7 @@ def test_a_port_tacit_never_used_is_still_refused_at_once(pipeline, monkeypatch,
         s.listen()
         port = s.getsockname()[1]
         t0 = time.monotonic()
-        with pytest.raises(RuntimeError, match=f"port {port} is in use by something Tacit did not start"):
+        with pytest.raises(RuntimeError, match=f"port {port} is in use by something TT-Robotics did not start"):
             deploy.start(pipeline["run_id"], port, log=lambda m: None)
         assert time.monotonic() - t0 < 2.0
 
@@ -580,7 +580,7 @@ def test_mcap_and_onnx_exports(api, pipeline):
     assert _wait(api, r["job_id"])["status"] == "done"
     ex = api.get(f"/api/v2/robot/exports/{r['export_id']}").json()
     assert ex["validation"]["ok"] and ex["validation"]["detail"]["files_read_back"] == len(ex["files"])
-    assert {t["topic"] for t in ex["topics"]} >= {"/joint_states", "/tf", "/tacit/joint_command"}
+    assert {t["topic"] for t in ex["topics"]} >= {"/joint_states", "/tf", "/tt_robotics/joint_command"}
     assert all(t["messages"] > 0 for t in ex["topics"])
     r = api.post("/api/v2/robot/exports", json={"source": pipeline["run_id"], "format": "onnx"}).json()
     j = _wait(api, r["job_id"])
@@ -615,7 +615,7 @@ def test_cancelling_a_v1_training_never_leaves_it_training(api):
 
 
 def test_export_needs_the_experts_consent(api, pipeline):
-    from tacit.storage import load_skill
+    from tt_robotics.storage import load_skill
     sk = load_skill(pipeline["skill_id"])
     save_skill({**sk, "consent": consent(False)})
     try:
@@ -627,7 +627,7 @@ def test_export_needs_the_experts_consent(api, pipeline):
 
 def test_robot_steps_wait_for_the_processed_skill(api):
     """DECISIONS 34: an unprocessed skill gets no robot number, not even from a placeholder program."""
-    from tacit.robot.api import pipeline_state
+    from tt_robotics.robot.api import pipeline_state
 
     sid = new_id("sk")
     save_skill({"id": sid, "title": "Not processed", "status": "draft", "steps": [], "robot": {},

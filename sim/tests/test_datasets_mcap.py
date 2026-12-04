@@ -6,9 +6,9 @@ import pytest
 
 pytest.importorskip("mcap_ros2")
 
-from tacit_sim import task  # noqa: E402
-from tacit_sim.dataset import build  # noqa: E402
-from tacit_sim.datasets import ros2  # noqa: E402
+from tt_robotics_sim import task  # noqa: E402
+from tt_robotics_sim.dataset import build  # noqa: E402
+from tt_robotics_sim.datasets import ros2  # noqa: E402
 
 
 @pytest.fixture(scope="module")
@@ -41,8 +41,8 @@ def test_round_trip_decodes_every_message(exported):
     rb = ros2.read_back(res["files"][0]["path"])
     assert rb["ok"], rb["errors"]
     assert rb["counts"]["/joint_states"] == n and rb["counts"]["/tf"] == n
-    assert rb["counts"]["/tacit/joint_command"] == n and rb["counts"]["/tacit/gripper_command"] == n
-    assert rb["counts"]["/tacit/episode"] == rb["counts"]["/tacit/task"] == rb["counts"]["/tf_static"] == 1
+    assert rb["counts"]["/tt_robotics/joint_command"] == n and rb["counts"]["/tt_robotics/gripper_command"] == n
+    assert rb["counts"]["/tt_robotics/episode"] == rb["counts"]["/tt_robotics/task"] == rb["counts"]["/tf_static"] == 1
     assert rb["counts"] == res["files"][0]["messages"]        # everything written is read back
     js = rb["first"]["/joint_states"]
     assert list(js.name)[:2] == ["panda_joint1", "panda_joint2"] and len(js.position) == 9
@@ -52,9 +52,9 @@ def test_round_trip_decodes_every_message(exported):
     assert names == ["panda_tcp", "object/bracket", "object/bolt"]
     q = tf.transforms[0].transform.rotation
     assert abs(q.x ** 2 + q.y ** 2 + q.z ** 2 + q.w ** 2 - 1) < 1e-6
-    meta = json.loads(rb["first"]["/tacit/episode"].data)
+    meta = json.loads(rb["first"]["/tt_robotics/episode"].data)
     assert meta["success"] and meta["seed"] == int(z["seeds"][first]) and meta["simulation_only"]
-    assert rb["first"]["/tacit/task"].data.startswith("Put the bracket")
+    assert rb["first"]["/tt_robotics/task"].data.startswith("Put the bracket")
 
 
 def test_read_back_reports_a_broken_file(exported, tmp_path):
@@ -66,7 +66,7 @@ def test_read_back_reports_a_broken_file(exported, tmp_path):
 
 
 def test_tcp_quaternion_matches_rotation():
-    from tacit_sim.ik import top_down
+    from tt_robotics_sim.ik import top_down
 
     for yaw in (-2.0, 0.0, 0.7, 3.0):
         R = top_down(yaw)

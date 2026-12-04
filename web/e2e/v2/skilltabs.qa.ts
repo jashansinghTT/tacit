@@ -126,8 +126,8 @@ test('Settings: General, Box, Data and About as the brief lists them', async ({ 
   await shot(page, info, 'settings-data')
 
   await dialog.getByRole('tab', { name: 'About' }).click()
-  await expect.soft(dialog.getByText(/^Tacit \d/).first(), 'About: the version and what it does').toBeVisible()
-  const aboutVersion = ((await dialog.getByText(/^Tacit \d/).first().textContent()) ?? '').match(/^Tacit (\S+)/)?.[1]
+  await expect.soft(dialog.getByText(/^TT-Robotics \d/).first(), 'About: the version and what it does').toBeVisible()
+  const aboutVersion = ((await dialog.getByText(/^TT-Robotics \d/).first().textContent()) ?? '').match(/^TT-Robotics (\S+)/)?.[1]
   await expect.soft(dialog.getByText(/tt device status/).first(), 'About: chip numbering').toBeVisible()
   await expect.soft(dialog.getByText(/non-commercial/i).first(), 'About: model licences').toBeVisible()
   await expect.soft(dialog.getByTestId('settings-sample-credits').locator('li').first(), 'About: the sample footage credits').toBeVisible()

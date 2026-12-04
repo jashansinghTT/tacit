@@ -1,4 +1,4 @@
-/** Languages a lesson, its narration and the tutor come in (backend/tacit/pipeline/writer.py LANGS). */
+/** Languages a lesson, its narration and the tutor come in (backend/tt_robotics/pipeline/writer.py LANGS). */
 export const TUTOR_LANGS: { code: string; label: string }[] = [
   { code: 'en', label: 'English' },
   { code: 'es', label: 'Español' },

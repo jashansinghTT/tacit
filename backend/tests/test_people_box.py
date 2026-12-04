@@ -8,9 +8,9 @@ import pytest
 from test_api import _video, api  # noqa: F401
 from typer.testing import CliRunner
 
-from tacit import box, people
-from tacit.cli import app as cli_app
-from tacit.cli import client
+from tt_robotics import box, people
+from tt_robotics.cli import app as cli_app
+from tt_robotics.cli import client
 
 
 def _skill(api, **extra):  # noqa: F811
@@ -50,8 +50,8 @@ def test_an_upload_takes_the_expert_and_consent_from_the_form(api, tmp_path):  #
 
 
 def test_exporting_motion_without_consent_is_refused_with_409(api):  # noqa: F811
-    from tacit.app import app
-    from tacit.storage import load_skill
+    from tt_robotics.app import app
+    from tt_robotics.storage import load_skill
 
     async def export_probe(skill_id: str):   # what an export route does first
         people.require_consent(load_skill(skill_id))
@@ -75,7 +75,7 @@ def test_exporting_motion_without_consent_is_refused_with_409(api):  # noqa: F81
 
 def test_an_export_job_refused_by_the_consent_gate_says_nothing_was_exported():
     """qa: a job failing on ConsentRequired got the generic "The job did not finish."."""
-    from tacit import failures
+    from tt_robotics import failures
     card = failures.classify(people.ConsentRequired("sk_ab12"))
     assert card["cause"] == "The expert has not given consent to export their motion data"
     assert card["consequence"] == "Nothing was exported."
@@ -90,7 +90,7 @@ def test_a_lesson_session_takes_a_trainee_name_and_progress_shows_it(api):  # no
     api.post(f"/api/learn/sessions/{r['session_id']}/complete", json={"quiz_answers": []})
     rows = [p for p in api.get("/api/learn/progress").json() if p["skill_id"] == sid]
     assert rows[0]["trainee"]["name"] == "Sam Okafor"
-    old = api.post("/api/learn/sessions", json={"skill_id": sid}, headers={"X-Tacit-User": "u_sam"}).json()
+    old = api.post("/api/learn/sessions", json={"skill_id": sid}, headers={"X-TT-Robotics-User": "u_sam"}).json()
     assert old["trainee_id"] == "u_sam"   # old clients keep working
 
 
@@ -123,9 +123,9 @@ def test_the_box_has_host_load_devices_and_who_serves_each_chip(api, sysfs):  # 
     assert [d["index"] for d in b["devices"]] == [0, 1]
     by = {c["id"]: c for c in b["chips"]}
     assert by[2]["serve_command"] == "tt serve jashansinghTT/gpt-oss-20b-blackhole-fast --device-id 2 --port 21020 --profile p150 --detach"
-    from tacit.config import endpoints
+    from tt_robotics.config import endpoints
     assert by[2]["served_by"]["bundle"] == "jashansinghTT/gpt-oss-20b-blackhole-fast" and by[endpoints()["gr00t"].chip]["optional"] is True
-    assert set(by[endpoints()["hamer"].chip]["served_by"]) == {"bundle", "container", "started_by_tacit"}
+    assert set(by[endpoints()["hamer"].chip]["served_by"]) == {"bundle", "container", "started_by_tt_robotics"}
 
 
 def test_a_cohost_that_is_still_loading_reports_null_memory_and_the_box_still_answers(api, monkeypatch):  # noqa: F811
@@ -140,7 +140,7 @@ def test_a_cohost_that_is_still_loading_reports_null_memory_and_the_box_still_an
     box._cache.update(at=0.0, data=None)
     r = api.get("/api/box")
     assert r.status_code == 200
-    from tacit.config import endpoints
+    from tt_robotics.config import endpoints
     mem = next(c for c in r.json()["chips"] if c["id"] == endpoints()["hamer"].chip)["memory"]
     assert mem["dram_gib"] == 0.0 and mem["members"] == {"hamer": 1.18, "vggt": 0.0}
     box._cache.update(at=0.0, data=None)
@@ -161,4 +161,4 @@ def test_the_cli_gives_expert_and_consent_at_ingest_and_later(api, monkeypatch, 
     res = CliRunner().invoke(cli_app, ["skill", "consent", sid, "--revoke", "--json"])
     assert res.exit_code == 0 and json.loads(res.stdout)["motion_data"] is False
     shown = CliRunner().invoke(cli_app, ["skill", "show", sid], env={"COLUMNS": "200"})
-    assert "motion data not given; exports need it: tacit skill consent" in shown.stdout
+    assert "motion data not given; exports need it: tt-robotics skill consent" in shown.stdout

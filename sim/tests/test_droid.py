@@ -3,9 +3,9 @@
 import mujoco
 import numpy as np
 
-from tacit_sim.droid import eef_9d, gripper_position
-from tacit_sim.env import SimEnv
-from tacit_sim.gr00t import droid_state, truncate_instruction
+from tt_robotics_sim.droid import eef_9d, gripper_position
+from tt_robotics_sim.env import SimEnv
+from tt_robotics_sim.gr00t import droid_state, truncate_instruction
 
 # GET /demo on changh95/GR00T-N1.7-3B-p150: request.state (DROID sample episode 1, step 40).
 DEMO_JOINTS = [0.005957817658782005, 0.004599574487656355, 0.004506907891482115, -1.9568910598754883,

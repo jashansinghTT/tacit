@@ -1,5 +1,5 @@
 {
- "format": "tacit-sim-scene/1",
+ "format": "tt-robotics-sim-scene/1",
  "frame": {
   "units": "m",
   "up": [

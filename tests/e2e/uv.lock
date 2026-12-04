@@ -132,7 +132,7 @@ wheels = [
 ]
 
 [[package]]
-name = "tacit-e2e"
+name = "tt-robotics-e2e"
 version = "0.1.0"
 source = { virtual = "." }
 dependencies = [

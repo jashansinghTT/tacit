@@ -1,5 +1,5 @@
 """Done 5, failure cards end to end, on a QA app instance started with the test-only fault switch
-(DECISIONS 17): `TACIT_FAULT=process tacit serve --port 18714`, then `QA_FAULT_URL=http://127.0.0.1:18714`.
+(DECISIONS 17): `TT_ROBOTICS_FAULT=process tt-robotics serve --port 18714`, then `QA_FAULT_URL=http://127.0.0.1:18714`.
 
 Jobs of a faulted kind fail at their first stage with a classified error, so no model and nothing real is
 touched. The browser half is `web/e2e/v2/pipeline.qa.ts` ("live failure").
@@ -24,7 +24,7 @@ KIND = os.environ.get("QA_FAULT_KIND", "process")
 @pytest.fixture(scope="module")
 def fault_api():
     if not FAULT_URL:
-        qa.not_landed("a fault instance to test failure cards on (QA_FAULT_URL, an app started with TACIT_FAULT)")
+        qa.not_landed("a fault instance to test failure cards on (QA_FAULT_URL, an app started with TT_ROBOTICS_FAULT)")
     if not qa.app_up(FAULT_URL):
         qa.not_landed(f"the fault instance at {FAULT_URL} is not answering")
     with qa.client(FAULT_URL) as c:
@@ -44,9 +44,9 @@ def failed_job(fault_api):
         try:
             job = qa.wait_job(fault_api, jid, 90)   # a faulted job fails at its first stage, in seconds
         except TimeoutError:
-            qa.not_landed(f"TACIT_FAULT={KIND} (DECISIONS 17): the job is still running after 90 s")
+            qa.not_landed(f"TT_ROBOTICS_FAULT={KIND} (DECISIONS 17): the job is still running after 90 s")
         if job["status"] == "done":
-            qa.not_landed(f"TACIT_FAULT={KIND} (DECISIONS 17): the job finished instead of failing")
+            qa.not_landed(f"TT_ROBOTICS_FAULT={KIND} (DECISIONS 17): the job finished instead of failing")
         if not isinstance(job.get("error"), dict):
             qa.not_landed(f"the failure card (CONTRACT 2 error object); error is still {type(job.get('error')).__name__}")
         yield sid, job
@@ -57,7 +57,7 @@ def failed_job(fault_api):
 def test_faulted_job_fails_with_a_classified_card(fault_api, failed_job, rec):
     sid, job = failed_job
     rec.save("job.json", job)
-    assert job["status"] == "failed", f"TACIT_FAULT={KIND} makes the job fail: {job['status']}"
+    assert job["status"] == "failed", f"TT_ROBOTICS_FAULT={KIND} makes the job fail: {job['status']}"
     qa.check_error_card(job.get("error"))
     err = job["error"]
     assert err["consequence"].strip(), "the card says what still stands"
@@ -74,7 +74,7 @@ def test_faulted_job_fails_with_a_classified_card(fault_api, failed_job, rec):
 def test_cli_prints_the_card_not_a_traceback(fault_api, cli, rec):
     video = Path(os.environ.get("QA_VIDEO", qa.DEFAULT_VIDEO))
     p = cli.run(["skill", "ingest", str(video), "--title", "Failure card check (CLI)"], timeout=300,
-                env={"TACIT_URL": FAULT_URL, "TACIT_HOME": str(qa.EMPTY_HOME)})
+                env={"TT_ROBOTICS_URL": FAULT_URL, "TT_ROBOTICS_HOME": str(qa.EMPTY_HOME)})
     rec.save("ingest_fault.txt", p)
     assert p.returncode == 1, f"a failed job exits 1 (got {p.returncode})"
     out = p.stdout + p.stderr
@@ -91,7 +91,7 @@ def test_cli_prints_the_card_not_a_traceback(fault_api, cli, rec):
 
 def test_logs_command_shows_the_error(fault_api, failed_job, cli, rec):
     _, job = failed_job
-    p = cli.run(["logs", job["id"]], timeout=60, env={"TACIT_URL": FAULT_URL, "TACIT_HOME": str(qa.EMPTY_HOME)})
+    p = cli.run(["logs", job["id"]], timeout=60, env={"TT_ROBOTICS_URL": FAULT_URL, "TT_ROBOTICS_HOME": str(qa.EMPTY_HOME)})
     rec.save("logs.txt", p)
     assert p.returncode == 0, p.stderr[-400:]
     last_error = [ln for ln in qa.job_log(fault_api, job["id"]) if ln["level"] == "error"][-1]

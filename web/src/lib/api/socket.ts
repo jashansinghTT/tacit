@@ -16,7 +16,7 @@ export interface SocketLike {
  * A typed JSON WebSocket. `Out` is what the browser sends, `In` what the server pushes.
  * Messages sent before the socket opens are queued and flushed on open.
  */
-export class TacitSocket<In, Out> {
+export class TTRoboticsSocket<In, Out> {
   state: SocketState = 'connecting'
   private impl: SocketLike | null = null
   private queue: string[] = []

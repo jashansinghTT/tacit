@@ -1,4 +1,4 @@
-"""`tacit setup` against a local HTTP server: pinned downloads, resume with Range, checksum refusal,
+"""`tt-robotics setup` against a local HTTP server: pinned downloads, resume with Range, checksum refusal,
 optional assets, the sample cut and samples.json, and the setup step that reads them."""
 from __future__ import annotations
 
@@ -12,9 +12,9 @@ import pytest
 from test_api import _video
 from typer.testing import CliRunner
 
-from tacit import assets, config, steps
-from tacit.cli import app
-from tacit.cli.ui import Failure, Ui
+from tt_robotics import assets, config, steps
+from tt_robotics.cli import app
+from tt_robotics.cli.ui import Failure, Ui
 
 
 class _Range(http.server.SimpleHTTPRequestHandler):

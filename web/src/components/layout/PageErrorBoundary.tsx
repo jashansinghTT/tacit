@@ -33,7 +33,7 @@ export class PageErrorBoundary extends Component<{ children?: ReactNode }, State
       <div role="alert" data-testid="page-error" className="flex min-h-full flex-col items-center justify-center gap-vesper-4 p-vesper-10 text-center">
         <EmptyPill>Something went wrong on this page</EmptyPill>
         <Typography variant="copy-sm" className="max-w-md text-vesper-text-secondary">
-          The rest of Tacit still works. Try again, or reload the page.
+          The rest of TT-Robotics still works. Try again, or reload the page.
         </Typography>
         <Typography
           as="pre"

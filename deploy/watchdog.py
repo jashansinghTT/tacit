@@ -13,7 +13,7 @@ import time
 import urllib.request
 from pathlib import Path
 
-ROOT = Path.home() / "tacit"
+ROOT = Path.home() / "tt-robotics"
 LOG = ROOT / "logs" / "watchdog.log"
 STATE = ROOT / "logs" / "watchdog-state.json"
 STATUS = ROOT / "STATUS.md"
@@ -54,7 +54,7 @@ def ok(url: str) -> bool:
 
 def backend_settled() -> bool:
     """False while systemd is starting or stopping the unit, or it started under 90 s ago (a deploy)."""
-    show = subprocess.run(["systemctl", "--user", "show", "tacit-backend.service", "-p", "ActiveState",
+    show = subprocess.run(["systemctl", "--user", "show", "tt-robotics-backend.service", "-p", "ActiveState",
                            "-p", "ActiveEnterTimestampMonotonic"], capture_output=True, text=True).stdout
     props = dict(line.split("=", 1) for line in show.splitlines() if "=" in line)
     if props.get("ActiveState") in ("activating", "deactivating", "reloading"):
@@ -100,7 +100,7 @@ def main() -> None:
         health = {k: health[k] or ok(u) for k, u in CHECKS.items()}
     actions = []
     if not health["backend"] and backend_settled() and allowed(state, "backend"):
-        subprocess.run(["systemctl", "--user", "restart", "tacit-backend.service"], check=False)
+        subprocess.run(["systemctl", "--user", "restart", "tt-robotics-backend.service"], check=False)
         state["backend"].append(time.time())
         actions.append("restarted backend")
     if not all(health[k] for k in ("llm", "speech", "gr00t")) and allowed(state, "models"):
@@ -123,7 +123,7 @@ def write_runtime(health: dict, actions: list[str]) -> None:
     block = (f"<!-- runtime:start -->\n### Runtime (watchdog, {now()})\n\n| service | state | check |\n|---|---|---|\n{rows}\n\n"
              f"tmux sessions: {sessions or 'none'}\n"
              + (f"\nLast watchdog action: {'; '.join(actions)}\n" if actions else "") + "<!-- runtime:end -->")
-    text = STATUS.read_text() if STATUS.exists() else "# Tacit status\n"
+    text = STATUS.read_text() if STATUS.exists() else "# TT-Robotics status\n"
     if "<!-- runtime:start -->" in text:
         pre, rest = text.split("<!-- runtime:start -->", 1)
         post = rest.split("<!-- runtime:end -->", 1)[1] if "<!-- runtime:end -->" in rest else ""

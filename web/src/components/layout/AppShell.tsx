@@ -10,7 +10,7 @@ import { SettingsModal, type SettingsTab } from './SettingsModal'
 import { Sidebar } from './Sidebar'
 import { HeaderTitleProvider, usePageTitle } from './title'
 
-const SIDEBAR_KEY = 'tacit.sidebar'
+const SIDEBAR_KEY = 'tt-robotics.sidebar'
 
 function readCollapsed() {
   try {
@@ -36,7 +36,7 @@ function DocumentTitle() {
   const page = usePageTitle()
   const title = page?.title ?? routeTitle(pathname)
   useEffect(() => {
-    document.title = `${title} · Tacit`
+    document.title = `${title} · TT-Robotics`
   }, [title])
   return null
 }
@@ -118,7 +118,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           </div>
         </div>
         {!desktop && (
-          <Sheet open={drawerOpen} onOpenChange={setDrawerOpen} side="left" title="Tacit" description="Skills, lessons, runs and the box." data-testid="drawer">
+          <Sheet open={drawerOpen} onOpenChange={setDrawerOpen} side="left" title="TT-Robotics" description="Skills, lessons, runs and the box." data-testid="drawer">
             <Sidebar
               collapsed={false}
               drawer

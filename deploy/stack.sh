@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Tacit stack control.
+# TT-Robotics stack control.
 #   stack.sh up            start every model group that is not answering, then the backend
 #   stack.sh up-models     model groups only
 #   stack.sh down          stop the backend and every model group (clean tt-model stop)
@@ -7,7 +7,7 @@
 #   stack.sh restart-backend
 #   stack.sh logs <group>  tail a model group's container log
 set -uo pipefail
-ROOT="$HOME/tacit"
+ROOT="$HOME/tt-robotics"
 TTM="$ROOT/.tools/ttm/bin/tt-model"
 LOG="$ROOT/logs"
 mkdir -p "$LOG"
@@ -92,12 +92,12 @@ status() {
 }
 
 case "${1:-status}" in
-  up) up_models; systemctl --user start tacit-backend.service 2>/dev/null || true ;;
+  up) up_models; systemctl --user start tt-robotics-backend.service 2>/dev/null || true ;;
   up-models) up_models ;;
-  down) systemctl --user stop tacit-backend.service 2>/dev/null || true; down_models ;;
+  down) systemctl --user stop tt-robotics-backend.service 2>/dev/null || true; down_models ;;
   down-models) down_models ;;
   status) status ;;
-  restart-backend) systemctl --user restart tacit-backend.service ;;
+  restart-backend) systemctl --user restart tt-robotics-backend.service ;;
   logs) "$TTM" logs "${2:?group package id}" ;;
   *) echo "usage: $0 up|up-models|down|status|restart-backend|logs <pkg>"; exit 2 ;;
 esac

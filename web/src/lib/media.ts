@@ -111,7 +111,7 @@ class Tap extends AudioWorkletProcessor {
     return true
   }
 }
-registerProcessor('tacit-tap', Tap)
+registerProcessor('tt-robotics-tap', Tap)
 `
 
 export type MicState = 'off' | 'starting' | 'listening' | 'recording' | 'denied' | 'error'
@@ -208,7 +208,7 @@ export function useMicrophone(opts: MicOptions = {}) {
       try {
         const url = URL.createObjectURL(new Blob([WORKLET], { type: 'application/javascript' }))
         await ac.audioWorklet.addModule(url)
-        const node = new AudioWorkletNode(ac, 'tacit-tap')
+        const node = new AudioWorkletNode(ac, 'tt-robotics-tap')
         node.port.onmessage = (e) => onSamples(e.data as Float32Array)
         src.connect(node)
       } catch {

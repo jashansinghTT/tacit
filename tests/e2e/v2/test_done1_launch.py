@@ -42,16 +42,16 @@ def _containers() -> dict[str, str]:
     return out
 
 
-def _tacit(st: dict) -> dict:
-    """Tacit's own status: top-level from `tacit status --json`, under "status" from `tt tacit status --json`."""
+def _tt_robotics(st: dict) -> dict:
+    """TT-Robotics' own status: top-level from `tt-robotics status --json`, under "status" from `tt tacit status --json`."""
     return st["status"] if isinstance(st.get("status"), dict) else st
 
 
 def _all_ready(st: dict) -> bool:
-    tacit = _tacit(st)
-    groups = tacit.get("groups") or []
+    status = _tt_robotics(st)
+    groups = status.get("groups") or []
     # all nine answering: "ready" ignores optional groups (DECISIONS 22), so also require "not degraded"
-    return (bool(tacit.get("ready")) and tacit.get("degraded") is False and len(groups) == 4
+    return (bool(status.get("ready")) and status.get("degraded") is False and len(groups) == 4
             and all(g.get("state") == "ready" for g in groups))
 
 
@@ -64,7 +64,7 @@ def test_dry_run_plans_four_groups_on_four_chips(cli, rec):
     plan = qa.json_stdout(p, "tt launch tacit --dry-run --json")
     text = json.dumps(plan)
     if "not installed" in text:
-        pytest.skip("tacit is not installed under tt yet: the dry run has no plan to show")
+        pytest.skip("tt-robotics is not installed under tt yet: the dry run has no plan to show")
     if "already running" in str(plan.get("app", "")):
         assert plan.get("applied") is False and not plan.get("steps"), f"nothing to do while running: {plan}"
         assert _containers() == before, "the dry run changed nothing"
@@ -85,7 +85,7 @@ def test_second_launch_says_already_running(cli, api, rec):
             pytest.fail(msg, pytrace=False)
         pytest.skip(msg)
     before = _containers()
-    pid_before = (_tacit(st).get("app") or {}).get("pid")
+    pid_before = (_tt_robotics(st).get("app") or {}).get("pid")
     t0 = time.perf_counter()
     p = cli.tt_run(["launch", "tacit"], timeout=60)
     seconds = time.perf_counter() - t0
@@ -102,7 +102,7 @@ def test_second_launch_says_already_running(cli, api, rec):
     rec.save("containers.json", {"before": before, "after": after})
     assert after == before, "no container restarted (StartedAt unchanged)"
     st2 = _tt_status(cli)
-    assert (_tacit(st2).get("app") or {}).get("pid") == pid_before, "the app was not restarted"
+    assert (_tt_robotics(st2).get("app") or {}).get("pid") == pid_before, "the app was not restarted"
 
 
 @pytest.mark.hardware
@@ -110,11 +110,11 @@ def test_second_launch_says_already_running(cli, api, rec):
 def test_cold_launch_then_stop_only_what_it_started(cli, rec):
     """The owner's run: cold start (prints the URL, 9 models on 4 chips), then stop (only what it started).
 
-    A container that was serving before the launch (a 'reused' group, or anything outside Tacit) must still be
+    A container that was serving before the launch (a 'reused' group, or anything outside TT-Robotics) must still be
     running, with the same StartedAt, after `tt launch stop tacit`.
     """
     if _all_ready(_tt_status(cli)):
-        pytest.skip("Tacit is already up: a cold run needs `tt launch stop tacit` first")
+        pytest.skip("TT-Robotics is already up: a cold run needs `tt launch stop tacit` first")
     foreign = _containers()
     rec.save("containers_before.json", foreign)
     t0 = time.perf_counter()
@@ -128,30 +128,30 @@ def test_cold_launch_then_stop_only_what_it_started(cli, rec):
     st = _tt_status(cli)
     rec.save("status_up.json", st)
     assert _all_ready(st), f"9 models on 4 chips ready: {st}"
-    members = [m for g in _tacit(st)["groups"] for m in g.get("members", [])]
-    assert len(members) >= 9 or sum(len(g.get("members") or [1]) for g in _tacit(st)["groups"]) >= 9, members
-    started = {g["container"] for g in _tacit(st)["groups"] if g.get("started_by_tacit")}
-    reused = {g["container"] for g in _tacit(st)["groups"] if not g.get("started_by_tacit")}
+    members = [m for g in _tt_robotics(st)["groups"] for m in g.get("members", [])]
+    assert len(members) >= 9 or sum(len(g.get("members") or [1]) for g in _tt_robotics(st)["groups"]) >= 9, members
+    started = {g["container"] for g in _tt_robotics(st)["groups"] if g.get("started_by_tt_robotics")}
+    reused = {g["container"] for g in _tt_robotics(st)["groups"] if not g.get("started_by_tt_robotics")}
     q = cli.tt_run(["launch", "stop", "tacit"], timeout=900)
     rec.save("stop.txt", q)
     assert q.returncode == 0, f"stop exit {q.returncode}: {q.stderr[-800:]}"
     after = _containers()
     rec.save("containers_after.json", after)
     for name in started:
-        assert name not in after, f"{name} was started by Tacit and is still running"
+        assert name not in after, f"{name} was started by TT-Robotics and is still running"
     for name, at in foreign.items():
         assert after.get(name) == at, f"{name} was running before the launch and was stopped or restarted"
     for name in reused:
-        assert name in after, f"{name} was reused (not started by Tacit) and must be left serving"
+        assert name in after, f"{name} was reused (not started by TT-Robotics) and must be left serving"
         assert "left serving" in (q.stdout + q.stderr), "the stop says which groups it left serving"
 
 
 # ------------------------------------------------------------------------------------ the owner's hardware run
-HARDWARE_MD = Path(os.environ.get("QA_CLI_EVIDENCE", Path.home() / "tacit/.orchestration/v2/evidence/cli/hardware.md"))
+HARDWARE_MD = Path(os.environ.get("QA_CLI_EVIDENCE", Path.home() / "tt-robotics/.orchestration/v2/evidence/cli/hardware.md"))
 DONE1_STEPS = {"H6": "cold tt launch tacit", "H10": "second run says already running, nothing restarts",
                "H12": "stop --keep-models", "H13": "restarts only what is missing", "H14": "no-clobber: a chip",
                "H15": "no-clobber: a port", "H16": "failure path rolls back what it started",
-               "H17": "stop stops only what Tacit started"}
+               "H17": "stop stops only what TT-Robotics started"}
 DONE2_STEPS = {"H3": "tt tacit status", "H7": "tt model ps", "H8": "every member's health and status port"}
 
 

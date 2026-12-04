@@ -1,13 +1,13 @@
-"""GR00T N1.7 in the loop on chip 3. Runs only with TACIT_LIVE=1 and the model serving."""
+"""GR00T N1.7 in the loop on chip 3. Runs only with TT_ROBOTICS_LIVE=1 and the model serving."""
 
 import os
 
 import pytest
 
-from tacit_sim import Runner
+from tt_robotics_sim import Runner
 
 pytestmark = pytest.mark.gr00t
-live = pytest.mark.skipif(os.environ.get("TACIT_LIVE") != "1", reason="set TACIT_LIVE=1 with GR00T serving")
+live = pytest.mark.skipif(os.environ.get("TT_ROBOTICS_LIVE") != "1", reason="set TT_ROBOTICS_LIVE=1 with GR00T serving")
 
 
 @live

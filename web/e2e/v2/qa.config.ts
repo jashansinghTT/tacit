@@ -6,19 +6,19 @@ import { fileURLToPath } from 'node:url'
  * QA's v2 browser suite: the "Done means" UI checks and the design rubric's mechanical checks, in light
  * and dark. Files end in `.qa.ts` so the default `smoke` project never collects them.
  *
- *   TACIT_E2E_BASE=http://127.0.0.1:8710 npx playwright test -c e2e/v2/qa.config.ts   # the real stack
+ *   TT_ROBOTICS_E2E_BASE=http://127.0.0.1:8710 npx playwright test -c e2e/v2/qa.config.ts   # the real stack
  *   QA_MOCK=1 npx playwright test -c e2e/v2/qa.config.ts                              # the mock, on :5729
- *   QA_MOCK=1 QA_WEB_DIR=~/tacit-wt/v2-ui/web npx playwright test -c e2e/v2/qa.config.ts   # review a branch
+ *   QA_MOCK=1 QA_WEB_DIR=~/tt-robotics-wt/v2-ui/web npx playwright test -c e2e/v2/qa.config.ts   # review a branch
  *
  * Output (screenshots, traces, the JSON report) goes to $QA_EVIDENCE/pw/<run>/, never into the repo.
  */
 process.env.QA_RUN_STAMP ??= new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d+Z$/, 'Z')
-const evidence = process.env.QA_EVIDENCE ?? `${homedir()}/tacit/.orchestration/v2/evidence/qa`
+const evidence = process.env.QA_EVIDENCE ?? `${homedir()}/tt-robotics/.orchestration/v2/evidence/qa`
 const runDir = `${evidence}/pw/${process.env.QA_RUN_STAMP}-${process.env.QA_MOCK ? 'mock' : 'real'}`
 process.env.QA_RUN_DIR ??= runDir
 
 const mockPort = Number(process.env.QA_PORT ?? 5729)
-const base = process.env.TACIT_E2E_BASE ?? (process.env.QA_MOCK ? `http://127.0.0.1:${mockPort}` : 'http://127.0.0.1:8710')
+const base = process.env.TT_ROBOTICS_E2E_BASE ?? (process.env.QA_MOCK ? `http://127.0.0.1:${mockPort}` : 'http://127.0.0.1:8710')
 const webDir = process.env.QA_WEB_DIR ?? fileURLToPath(new URL('../../', import.meta.url))
 
 const desktop = { ...devices['Desktop Chrome'], viewport: { width: 1440, height: 900 } }
@@ -42,7 +42,7 @@ export default defineConfig({
     ? {
         command: `npx vite --port ${mockPort} --strictPort`,
         cwd: webDir,
-        env: { VITE_TACIT_MOCK: '1' },
+        env: { VITE_TT_ROBOTICS_MOCK: '1' },
         url: base,
         reuseExistingServer: true,
         timeout: 90_000,

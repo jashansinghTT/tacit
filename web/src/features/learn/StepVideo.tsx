@@ -30,7 +30,7 @@ export function StepVideo({
   const src = lesson.video
   return (
     <div
-      className={cn(fit === 'fill' ? 'absolute inset-0' : 'relative', 'overflow-hidden bg-tacit-media', className)}
+      className={cn(fit === 'fill' ? 'absolute inset-0' : 'relative', 'overflow-hidden bg-tt-robotics-media', className)}
       style={fit === 'aspect' ? { aspectRatio: `${W} / ${H}` } : undefined}
       data-testid={testId}
     >

@@ -6,7 +6,7 @@ const page = await browser.newPage({ viewport: { width: 1440, height: 1000 } })
 const errors = []
 page.on('console', (m) => m.type() === 'error' && errors.push(m.text()))
 page.on('pageerror', (e) => errors.push(String(e)))
-await page.goto(base + '/studio?source=sample' + (base.includes('5719') ? '' : '&title=' + encodeURIComponent('QA studio sample stream (tacit-web)')), { waitUntil: 'networkidle' })
+await page.goto(base + '/studio?source=sample' + (base.includes('5719') ? '' : '&title=' + encodeURIComponent('QA studio sample stream (tt-robotics-web)')), { waitUntil: 'networkidle' })
 await page.locator('[data-testid^="sample-"]').first().waitFor()
 await page.screenshot({ path: `${S}/studio-sample-pick.png` })
 await page.getByTestId('capture-start').click()

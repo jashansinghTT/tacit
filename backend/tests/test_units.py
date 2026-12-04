@@ -7,10 +7,10 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-from tacit.learn.practice import hint, subsequence_dtw
-from tacit.models.llm import extract_json
-from tacit.perception.timeline import LiveSegmenter, carried_intervals, segment_steps
-from tacit.pipeline import geometry
+from tt_robotics.learn.practice import hint, subsequence_dtw
+from tt_robotics.models.llm import extract_json
+from tt_robotics.perception.timeline import LiveSegmenter, carried_intervals, segment_steps
+from tt_robotics.pipeline import geometry
 
 
 def test_extract_json_tolerates_fences_and_prose():
@@ -126,7 +126,7 @@ def test_consistency_separates_rigid_from_drifting_scenes():
 
 
 def test_reflex_curls_open_vs_fist_and_movement_file():
-    from tacit import reflex
+    from tt_robotics import reflex
     # A straight hand: every finger's points on a line from the wrist.
     straight = [[0.0, 0.0, 0.0]]
     for k in range(5):
@@ -152,11 +152,11 @@ def test_reflex_curls_open_vs_fist_and_movement_file():
     ns: dict = {}
     exec(compile(src, "movement.py", "exec"), ns)  # the generated module must be valid Reflex input
     assert ns["TITLE"] == "Sort the cup" and len(ns["steps"]()) == len(steps)
-    assert reflex.movement_name("sk_ab12cd", 2) == "tacit_sk_ab12cd_step2"
+    assert reflex.movement_name("sk_ab12cd", 2) == "tt_robotics_sk_ab12cd_step2"
 
 
 def test_merge_groups_follows_covers_and_falls_back():
-    from tacit.pipeline.process import merge_groups
+    from tt_robotics.pipeline.process import merge_groups
     obs = [{"index": i, "t_start": float(i), "t_end": i + 0.8} for i in range(1, 6)]
     written = [{"index": 1, "covers": [1, 2], "title": "A"}, {"index": 2, "covers": [3], "title": "B"},
                {"index": 3, "covers": [5], "title": "C"}]
@@ -170,7 +170,7 @@ def test_merge_groups_follows_covers_and_falls_back():
 
 async def test_tts_gate_serves_interactive_before_batch():
     import asyncio
-    from tacit.models.speech import _Gate
+    from tt_robotics.models.speech import _Gate
     gate, order = _Gate(), []
 
     async def use(name, prio, hold=0.02):
@@ -192,7 +192,7 @@ async def test_tts_gate_serves_interactive_before_batch():
 
 def test_sentence_split_and_wav_concat():
     import io, wave
-    from tacit.models.speech import _concat_wavs, _sentences
+    from tt_robotics.models.speech import _concat_wavs, _sentences
     assert _sentences("Step 1. Pick up the cup. Hold it by the body so it does not slip.") == \
         ["Step 1. Pick up the cup.", "Hold it by the body so it does not slip."]
     def wav(n):
@@ -207,7 +207,7 @@ def test_sentence_split_and_wav_concat():
 
 
 def test_audit_compare_marks_done_missing_and_order():
-    from tacit.learn.audit import compare
+    from tt_robotics.learn.audit import compare
     skill = {"steps": [{"index": 1, "title": "cup", "t_start": 0.0, "t_end": 2.0, "objects": ["cup"], "hand": "right"},
                        {"index": 2, "title": "bowl", "t_start": 2.0, "t_end": 4.0, "objects": ["bowl"], "hand": "right"},
                        {"index": 3, "title": "spoon", "t_start": 4.0, "t_end": 6.0, "objects": ["spoon"], "hand": "right"}]}
@@ -254,7 +254,7 @@ def _frames_insert_three_times():
 
 
 def test_fix_sides_follows_the_pose_wrists():
-    from tacit.perception.interactions import fix_sides
+    from tt_robotics.perception.interactions import fix_sides
     f = _frames_insert_three_times()[15]
     fixed = fix_sides(f)
     assert [h["side"] for h in fixed["hands"]] == ["right", "left"]
@@ -277,7 +277,7 @@ def test_an_insert_never_names_the_container_as_what_went_in():
     seen in that hand, else None; two instances of one label are told apart."""
     from types import SimpleNamespace
 
-    from tacit.perception.timeline import Episode, _insert_parts
+    from tt_robotics.perception.timeline import Episode, _insert_parts
     def track(tid, label, box):
         return SimpleNamespace(id=tid, label=label, rest_box=lambda: box)
 
@@ -325,7 +325,7 @@ def test_the_object_that_moves_is_the_step_object():
         hx, hy = (640, y) if 15 <= i < 55 else (900, 300)
         frames.append({"t": t, "size": [1280, 720], "hands": [_hand("right", hx, hy - 40)],
                        "pose": _pose((900, 300), (hx, hy)), "objects": cups, "gaze": None})
-    from tacit.perception.timeline import interaction_steps
+    from tt_robotics.perception.timeline import interaction_steps
     steps = interaction_steps(frames)
     assert len(steps) >= 1
     s = max(steps, key=lambda s: s["i_end"] - s["i_start"])
@@ -334,7 +334,7 @@ def test_the_object_that_moves_is_the_step_object():
 
 
 def test_tracker_keeps_an_object_that_is_carried_and_put_back():
-    from tacit.perception.interactions import ObjectTracker
+    from tt_robotics.perception.interactions import ObjectTracker
     tr = ObjectTracker(scale=160)
     ids = []
     for i in range(40):
@@ -355,8 +355,8 @@ def test_tracker_keeps_an_object_that_is_carried_and_put_back():
 
 
 def test_walking_contacts_do_not_make_steps():
-    from tacit.perception.interactions import body_scale
-    from tacit.perception.timeline import walking
+    from tt_robotics.perception.interactions import body_scale
+    from tt_robotics.perception.timeline import walking
     frames = [{"t": i / 10, "size": [1280, 720], "hands": [], "objects": [],
                "pose": _pose((0, 0), (0, 0), body_x=300 + 12 * i)} for i in range(30)]   # 120 px/s = 0.75 widths/s
     assert walking(frames, body_scale(frames)).mean() > 0.8
@@ -399,7 +399,7 @@ def test_sample_clips_meet_the_step_quality_bar(clip):
 
 
 def test_writer_gets_the_action_target_and_repeat():
-    from tacit.pipeline.writer import _timeline_summary
+    from tt_robotics.pipeline.writer import _timeline_summary
     steps = segment_steps(_frames_insert_three_times())
     tl = _timeline_summary({"source": {"duration": 16.0}, "qa": [], "title_hint": "Stems in a vase"}, steps, ["vase"])
     s = tl["steps"][1]
@@ -408,14 +408,14 @@ def test_writer_gets_the_action_target_and_repeat():
 
 
 def test_the_task_goal_is_the_users_title_unless_it_is_a_placeholder():
-    from tacit.pipeline.writer import task_goal
+    from tt_robotics.pipeline.writer import task_goal
     assert task_goal({"title": "QA inspection of welds", "title_locked": True}) == "QA inspection of welds"   # a real word in a plant
     assert task_goal({"title": "Hand Positioning", "title_hint": "Arranging dried stems in a vase"}) == "Arranging dried stems in a vase"
     assert task_goal({"title_hint": "New skill"}) is None and task_goal({"title_hint": "IMG_2041.mp4"}) is None and task_goal({}) is None
 
 
 def test_repeated_steps_that_copied_one_why_become_one_step():
-    from tacit.pipeline.process import merge_groups, merge_repeats
+    from tt_robotics.pipeline.process import merge_groups, merge_repeats
     obs = [{"index": i, "t_start": float(i), "t_end": i + 0.8, "action": "insert", "object": "item", "to": "vase"} for i in range(1, 6)]
     obs.append({"index": 6, "t_start": 6.0, "t_end": 6.8, "action": "pick", "object": "vase", "to": None})
     why = "Ensures the flower is placed inside the vase."
@@ -431,8 +431,8 @@ def test_repeated_steps_that_copied_one_why_become_one_step():
 
 
 async def test_shared_whys_are_rewritten_once_and_kept_only_if_distinct(monkeypatch):
-    from tacit.models import llm
-    from tacit.pipeline import writer
+    from tt_robotics.models import llm
+    from tt_robotics.pipeline import writer
     st = {"title": "Check candle jars", "steps": [{"index": 1, "title": "Lift jar", "why": "Keep it safe."},
                                                   {"index": 2, "title": "Smell jar", "why": "keep it safe"},
                                                   {"index": 3, "title": "Set jar down", "why": "So it does not tip."}]}
@@ -454,9 +454,9 @@ async def test_shared_whys_are_rewritten_once_and_kept_only_if_distinct(monkeypa
 
 async def test_a_check_goal_without_checks_gets_them_in_one_more_call(monkeypatch):
     """The real jars run: "Check candle jars" came back with steps but no checks."""
-    from tacit.models import llm
-    from tacit.models.base import ModelUnavailable
-    from tacit.pipeline import writer
+    from tt_robotics.models import llm
+    from tt_robotics.models.base import ModelUnavailable
+    from tt_robotics.pipeline import writer
     st = {"title": "Check candle jars", "steps": [{"index": 1, "title": "Pick up jar", "instruction": "Lift the jar and hold it up."}]}
     calls = []
 
@@ -474,7 +474,7 @@ async def test_a_check_goal_without_checks_gets_them_in_one_more_call(monkeypatc
     assert (await writer.ensure_checks(st, "QA inspection of welds"))["checks"] and len(calls) == 2
 
     async def down(msgs, max_tokens=0):
-        from tacit.config import endpoints
+        from tt_robotics.config import endpoints
         raise ModelUnavailable(endpoints()["llm"], "connection refused")
 
     monkeypatch.setattr(llm, "chat_json", down)
@@ -482,8 +482,8 @@ async def test_a_check_goal_without_checks_gets_them_in_one_more_call(monkeypatc
 
 
 async def test_the_checks_backstop_keeps_as_many_checks_as_it_asks_for(monkeypatch):
-    from tacit.models import llm
-    from tacit.pipeline import writer
+    from tt_robotics.models import llm
+    from tt_robotics.pipeline import writer
 
     async def eight(msgs, max_tokens=0):
         assert "At most 6 checks" in msgs[-1]["content"]
@@ -494,7 +494,7 @@ async def test_the_checks_backstop_keeps_as_many_checks_as_it_asks_for(monkeypat
 
 
 def test_normalize_program_pairs_picks_with_places():
-    from tacit.robot.lab import normalize_program
+    from tt_robotics.robot.lab import normalize_program
     assert normalize_program([{"op": "pick", "object": "knife"}, {"op": "pick", "object": "cup"}]) == [
         {"op": "pick", "object": "knife"}, {"op": "place", "target": "tray"},
         {"op": "pick", "object": "cup"}, {"op": "place", "target": "tray"}]
@@ -506,7 +506,7 @@ def test_normalize_program_pairs_picks_with_places():
 
 async def test_priority_gate_lets_live_frames_jump_offline_work():
     import asyncio
-    from tacit.models.base import PriorityGate
+    from tt_robotics.models.base import PriorityGate
     gate, order = PriorityGate(capacity=1), []
 
     async def call(name, prio):
@@ -526,7 +526,7 @@ async def test_priority_gate_lets_live_frames_jump_offline_work():
 
 
 def test_program_names_lose_location_words():
-    from tacit.robot.lab import clean_name, normalize_program
+    from tt_robotics.robot.lab import clean_name, normalize_program
     assert clean_name("cup in front of you") == "cup" and clean_name("vase on your right") == "vase"
     assert clean_name("the item") == "part" and clean_name("bottle beside the carafe") == "bottle"
     assert normalize_program([{"op": "pick", "object": "the item"}, {"op": "place", "target": "vase on your right"}]) == [
@@ -536,7 +536,7 @@ def test_program_names_lose_location_words():
 
 async def test_narration_waits_while_a_capture_is_open():
     import asyncio
-    from tacit.models.speech import _Gate
+    from tt_robotics.models.speech import _Gate
     gate = _Gate()
     gate.session_opened()
     waiter = asyncio.create_task(gate.wait_quiet(max_wait=5))
@@ -549,7 +549,7 @@ async def test_narration_waits_while_a_capture_is_open():
 async def test_narration_holds_off_while_someone_talks_to_the_tutor():
     import asyncio
     import time
-    from tacit.models.speech import _Gate
+    from tt_robotics.models.speech import _Gate
     gate = _Gate()
     gate.HOLD_S = 0.3
     await gate.wait_quiet(max_wait=5)            # nobody has talked yet: no wait
@@ -569,7 +569,7 @@ async def test_narration_holds_off_while_someone_talks_to_the_tutor():
 
 def test_episode_count_reads_both_meta_formats(tmp_path):
     import json
-    from tacit.exchange.market import _count_episodes
+    from tt_robotics.exchange.market import _count_episodes
     (tmp_path / "meta.json").write_text(json.dumps({"episodes": [{"i": 0}, {"i": 1}, {"i": 2}]}))
     assert _count_episodes(tmp_path) == 3
     (tmp_path / "meta.json").write_text(json.dumps({"episodes": 7}))
@@ -577,8 +577,8 @@ def test_episode_count_reads_both_meta_formats(tmp_path):
 
 
 async def test_quiz_is_retried_and_broken_questions_dropped(monkeypatch):
-    from tacit.models import llm
-    from tacit.pipeline import writer
+    from tt_robotics.models import llm
+    from tt_robotics.pipeline import writer
     answers = [{"quiz": [], "safety": ["Hold the base"]},
                {"quiz": [{"q": "Why?", "choices": ["a", "b"], "answer": 1, "explain": "b"},
                          {"q": "One choice", "choices": ["a"], "answer": 0},
@@ -592,7 +592,7 @@ async def test_quiz_is_retried_and_broken_questions_dropped(monkeypatch):
 
 
 async def test_a_missing_quiz_is_filled_in_the_background(monkeypatch):
-    from tacit.pipeline import process, writer
+    from tt_robotics.pipeline import process, writer
     store = {"sk_q1": {"id": "sk_q1", "title": "T", "steps": [{"index": 1, "title": "A"}], "quiz": [], "safety": []}}
     monkeypatch.setattr(process, "load_skill", lambda sid: json.loads(json.dumps(store[sid])) if sid in store else None)
     monkeypatch.setattr(process, "save_skill", lambda sk: store.__setitem__(sk["id"], sk))
@@ -608,8 +608,8 @@ async def test_a_missing_quiz_is_filled_in_the_background(monkeypatch):
 
 
 def test_gr00t_calls_from_the_sim_count_on_the_box():
-    from tacit.models.base import stats
-    from tacit.robot.lab import note_gr00t
+    from tt_robotics.models.base import stats
+    from tt_robotics.robot.lab import note_gr00t
     before = stats("gr00t").calls
     note_gr00t({"type": "gr00t", "ms": 112.5})
     note_gr00t({"type": "state", "ms": 3})
@@ -617,7 +617,7 @@ def test_gr00t_calls_from_the_sim_count_on_the_box():
 
 
 def test_quiz_choices_are_shuffled_with_the_answer():
-    from tacit.pipeline.writer import valid_quiz
+    from tt_robotics.pipeline.writer import valid_quiz
     qs = valid_quiz([{"q": f"Why {i}?", "choices": ["right", "wrong a", "wrong b"], "answer": 0} for i in range(6)])
     assert all(q["choices"][q["answer"]] == "right" for q in qs)
     assert any(q["answer"] != 0 for q in qs)
@@ -629,7 +629,7 @@ def test_quiz_choices_are_shuffled_with_the_answer():
 # --------------------------------------------------------------------------------------------------------
 async def test_chip_gate_puts_live_first_and_caps_offline_while_live():
     import asyncio
-    from tacit.models.vision import BATCH, LIVE, ChipGate
+    from tt_robotics.models.vision import BATCH, LIVE, ChipGate
     gate, order = ChipGate(batch=2, live=4, batch_live=1, live_window=1.0), []
 
     async def use(name, prio, hold=0.05):
@@ -666,7 +666,7 @@ def test_live_steps_survive_low_fps_and_stalls():
 
 
 def test_a_hand_not_seen_does_not_let_go_but_a_hand_seen_elsewhere_does():
-    from tacit.perception.timeline import _runs
+    from tt_robotics.perception.timeline import _runs
     times = [i / 10 for i in range(60)]
     contact = [("vase", False, False) if t < 2.0 or t >= 3.5 else None for t in times]
     hidden = [not (2.0 <= t < 3.5) for t in times]             # the hand is not detected in the gap
@@ -684,7 +684,7 @@ def _fake_analysis(monkeypatch, fail_begin=(), fail_finish=()):
     """frame.begin / frame.finish stand-ins: random chip delays, so later frames could finish first."""
     import asyncio
     import random
-    from tacit.perception import frame
+    from tt_robotics.perception import frame
     rng, began = random.Random(7), []
 
     async def begin(rgb, t, runner, kinds=frame.KINDS, priority=0):
@@ -705,7 +705,7 @@ def _fake_analysis(monkeypatch, fail_begin=(), fail_finish=()):
 
 
 async def test_live_analyzer_keeps_order_and_flushes_the_last_frame(monkeypatch):
-    from tacit.perception.frame import LiveAnalyzer
+    from tt_robotics.perception.frame import LiveAnalyzer
     _fake_analysis(monkeypatch, fail_begin={0.5}, fail_finish={0.8})
     la, out, errors = LiveAnalyzer(mp_runner=None), [], []
     for k in range(10):
@@ -725,7 +725,7 @@ async def test_live_analyzer_keeps_order_and_flushes_the_last_frame(monkeypatch)
 
 async def test_capture_drains_the_frame_in_flight_before_saving(monkeypatch):
     import asyncio
-    from tacit.live import capture
+    from tt_robotics.live import capture
 
     class Runner:
         def __init__(self, video=True):
@@ -804,8 +804,8 @@ async def test_both_hands_of_a_frame_go_in_one_request_when_hamer_serves_it(monk
     that hand's error only), else one /predict per hand; the same answer per hand either way."""
     import respx
 
-    from tacit.models import vision
-    from tacit.models.base import ModelUnavailable
+    from tt_robotics.models import vision
+    from tt_robotics.models.base import ModelUnavailable
     fx = json.loads((Path(__file__).parent / "fixtures" / "hamer" / "response.json").read_text())
     url = vision.endpoints()["hamer"].url
     hands = [([10.0, 20.0, 110.0, 120.0], True), ([300.0, 20.0, 400.0, 120.0], False)]
@@ -834,8 +834,8 @@ async def test_both_hands_of_a_frame_go_in_one_request_when_hamer_serves_it(monk
 async def test_a_busy_model_is_up_and_a_refused_one_is_down():
     import httpx
     import respx
-    from tacit.config import endpoints
-    from tacit.models import base
+    from tt_robotics.config import endpoints
+    from tt_robotics.models import base
     key = "hamer"
     url = endpoints()[key].url + endpoints()[key].health
     with respx.mock(assert_all_called=False) as mock:
@@ -850,7 +850,7 @@ async def test_a_busy_model_is_up_and_a_refused_one_is_down():
 
 
 def test_the_first_spoken_piece_of_an_answer_is_a_clause():
-    from tacit.app import _sentence_cuts
+    from tt_robotics.app import _sentence_cuts
 
     def pieces(text, clause):
         out = []
@@ -864,7 +864,7 @@ def test_the_first_spoken_piece_of_an_answer_is_a_clause():
 
 
 def test_the_tutor_uses_an_inferred_why_without_crediting_the_expert():
-    from tacit.pipeline.writer import tutor_messages
+    from tt_robotics.pipeline.writer import tutor_messages
     skill = {"title": "Vase", "expert": {"name": "Maria Lopez"},
              "steps": [{"index": 1, "title": "Insert stem", "why": "So it stands upright.", "why_source": "inferred"}]}
     sys = tutor_messages(skill, "Why does the first step matter?")[0]["content"]

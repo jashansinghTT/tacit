@@ -2,9 +2,9 @@ import mujoco
 import numpy as np
 import pytest
 
-from tacit_sim.env import SimEnv
-from tacit_sim.program import object_primitive, parse_program
-from tacit_sim.scene import ARM_JOINTS, FINGER_JOINTS, HOME_QPOS, build_model
+from tt_robotics_sim.env import SimEnv
+from tt_robotics_sim.program import object_primitive, parse_program
+from tt_robotics_sim.scene import ARM_JOINTS, FINGER_JOINTS, HOME_QPOS, build_model
 
 
 def test_sort2_scene_loads(sort2):

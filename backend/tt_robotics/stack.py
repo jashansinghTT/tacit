@@ -1,0 +1,427 @@
+"""TT-Robotics' side of the tt contract (CONTRACT 5, ttcli.md section 4): recipes and status as JSON,
+`up` (serve the model groups, start the app) and `down` (stop what `up` started, nothing else).
+
+Provenance lives in `$TT_ROBOTICS_HOME/run/state.json`: which groups this home started (`started_by_tt_robotics`)
+and which it found running and reused, and whether it started the app. The app itself records where it
+listens in `run/app.json` (`tt-robotics serve`).
+"""
+from __future__ import annotations
+
+import json
+import os
+import signal
+import sys
+import threading
+import time
+from pathlib import Path
+from typing import Callable
+
+from . import __version__, board, config, recipes
+from .cli.common import start_hint, stop_hint
+from .cli.ui import Failure, Ui, elapsed, tilde
+
+STATE = "state.json"
+APP_PORT_TRIES = 20
+
+
+# ----------------------------------------------------------------------------------- state.json
+def state_path() -> Path:
+    return config.RUN_DIR / STATE
+
+
+def read_state() -> dict:
+    try:
+        return json.loads(state_path().read_text())
+    except (OSError, ValueError):
+        return {}
+
+
+def write_state(st: dict) -> None:
+    p = state_path()
+    p.parent.mkdir(parents=True, exist_ok=True)
+    st["updated_at"] = time.time()
+    tmp = p.with_suffix(".json.part")
+    tmp.write_text(json.dumps(st, indent=2))
+    tmp.replace(p)
+
+
+# -------------------------------------------------------------------------------------- recipes
+def recipe_json(r: dict) -> dict:
+    """One recipe in the shape tt reads (a superset of `ttdr recipes --json`)."""
+    host = r.get("host", "127.0.0.1")
+    groups, models = [], []
+    for g in r.get("groups", []):
+        ports = sorted(m["port"] for m in g["members"]) + ([g["status_port"]] if g.get("status_port") else [])
+        row = {"name": g["name"], "bundle": g["bundle"], "source": g.get("source", "hub"), "manifest_name": g["manifest_name"],
+               "profile": g["profile"], "chips": str(g["chips"]), "container": g["container"], "ports": ports,
+               "optional": bool(g.get("optional"))}
+        if g.get("status_port"):
+            row["status_url"] = f"http://{host}:{g['status_port']}/"
+        if g.get("source") == "local":
+            row["manifest"] = g["manifest_path"]
+        groups.append(row)
+        cohost = g["name"] if len(g["members"]) > 1 else None
+        for m in g["members"]:
+            models.append({"name": m["name"], "roles": m.get("roles", []), "model": m.get("model_id") or m.get("model"),
+                           "bundle": g["bundle"], "url": board.member_url(host, m),
+                           "health": f"http://{host}:{m['port']}{m['health']}", "chips": str(g["chips"]), "cohosted_with": cohost})
+    return {"name": r["name"], "default": bool(r.get("default")), "path": r["path"], "description": r.get("description", ""),
+            "requires": r.get("requires", {}), "bundles": [g["bundle"] for g in r.get("groups", [])], "groups": groups,
+            "models": models, "ui": True, "app_port": int(r.get("app_port", 8710))}
+
+
+def all_recipes() -> list[dict]:
+    return [recipe_json(recipes.load(str(p))) for p in recipes.paths()]
+
+
+# ------------------------------------------------------------------------------------------- app
+def app_info() -> dict | None:
+    try:
+        return json.loads((config.RUN_DIR / "app.json").read_text())
+    except (OSError, ValueError):
+        return None
+
+
+def app_status(box: board.Box) -> dict:
+    """Is this home's app running and answering? (Another checkout's app on the port does not count.)"""
+    info = app_info()
+    if not info:
+        return {"running": False, "pid": None, "url": None, "healthy": False}
+    pid, url = info.get("pid"), info.get("url")
+    alive = bool(pid) and box.alive(pid) and "tt_robotics" in box.cmdline(pid)
+    code, body = box.get(f"{url}/api/health") if alive else (0, None)
+    healthy = code == 200 and isinstance(body, dict) and body.get("home") == str(config.HOME)
+    return {"running": alive, "pid": pid if alive else None, "url": url, "healthy": healthy}
+
+
+def _free_port(box: board.Box, host: str, start: int) -> int | None:
+    for port in range(start, start + APP_PORT_TRIES):
+        if not box.port_open(host, port):
+            return port
+    return None
+
+
+def start_app(box: board.Box, host: str, port: int | None, default_port: int, wait: float = 90.0) -> dict:
+    """Start `tt-robotics serve` detached on `port` (pinned) or the first free port from `default_port`."""
+    if port is not None:
+        if box.port_open(host, port):
+            raise Failure(f"Port {port} is in use", detail="--port pins the app's port, and something already answers there.",
+                          consequence="The models are up; the app was not started.",
+                          actions=[f"Pick another: tt-robotics up --port {port + 1}", "Or leave --port out to take the next free port"])
+        chosen = port
+    else:
+        chosen = _free_port(box, host, default_port)
+        if chosen is None:
+            raise Failure(f"No free port from {default_port} to {default_port + APP_PORT_TRIES - 1}",
+                          consequence="The models are up; the app was not started.")
+    log = config.LOGS_DIR / "app.log"
+    env = {**os.environ, "TT_ROBOTICS_HOME": str(config.HOME), "TT_ROBOTICS_HOST": host}
+    env.pop("TT_ROBOTICS_PORT", None)
+    pid = box.spawn([sys.executable, "-m", "tt_robotics.cli", "serve", "--port", str(chosen)], log, env=env)
+    url = f"http://{host}:{chosen}"
+    t0 = time.monotonic()
+    while time.monotonic() - t0 < wait:
+        code, body = box.get(f"{url}/api/health", timeout=1.0)
+        if code == 200 and isinstance(body, dict) and body.get("home") == str(config.HOME):
+            return {"pid": pid, "port": chosen, "url": url}
+        if not box.alive(pid):
+            break
+        time.sleep(0.25)
+    tail = [ln for ln in log.read_text(errors="replace").splitlines() if ln.strip()] if log.exists() else []
+    box.kill(pid)
+    raise Failure("The app did not start", evidence=tail[-1][:300] if tail else "", log_path=str(log),
+                  consequence="The models are up; the app is not.", actions=[f"Read the log: less {tilde(log)}"])
+
+
+def stop_app(box: board.Box, wait: float = 10.0) -> str:
+    """Stop this home's app, only after checking the pid is TT-Robotics' and answers for this home."""
+    info = app_info()
+    if not info or not info.get("pid"):
+        return "not running"
+    pid = info["pid"]
+    if not box.alive(pid):
+        (config.RUN_DIR / "app.json").unlink(missing_ok=True)
+        return "not running (stale app.json removed)"
+    if "tt_robotics" not in box.cmdline(pid):
+        return f"left alone: pid {pid} is not TT-Robotics"
+    code, body = box.get(f"{info.get('url')}/api/health")
+    if code == 200 and isinstance(body, dict) and body.get("home") not in (None, str(config.HOME)):
+        return f"left alone: the app at {info.get('url')} belongs to {body.get('home')}"
+    box.kill(pid, signal.SIGTERM)
+    t0 = time.monotonic()
+    while box.alive(pid) and time.monotonic() - t0 < wait:
+        time.sleep(0.1)
+    if box.alive(pid) and "tt_robotics" in box.cmdline(pid):
+        box.kill(pid, signal.SIGKILL)
+    return "stopped"
+
+
+# ---------------------------------------------------------------------------------------- status
+def status(recipe: dict, box: board.Box | None = None) -> dict:
+    """Probes with timeouts of 2 s or less; never starts or stops anything."""
+    box = box or board.Box()
+    st = read_state()
+    b = board.read(recipe, box, st)
+    app = app_status(box)
+    required = [g for g in b["groups"] if not g["optional"]]
+    ready = bool(required) and all(g["state"] == "ready" for g in required) and app["healthy"]
+    degraded = any(g["state"] != "ready" for g in b["groups"] if g["optional"])
+    return {"version": __version__, "home": str(config.HOME), "recipe": recipe["name"], "ready": ready, "degraded": degraded,
+            "docker": b["docker"], "app": app, "groups": b["groups"]}
+
+
+# --------------------------------------------------------------------------------------------- up
+def serve_argv(tt_model: str, group: dict) -> list[str]:
+    argv = [tt_model, "serve", recipes.serve_target(group), "--device-id", str(group["chips"]), "--port", str(group["port"])]
+    if group.get("profile") and group["profile"] != "default":
+        argv += ["--profile", group["profile"]]
+    return argv + ["--detach"]
+
+
+def _stop_group(box: board.Box, tt_model: str, group: dict, target: str | None = None) -> int:
+    return box.run([tt_model, "stop", target or recipes.serve_target(group)], config.LOGS_DIR / "serve.log")
+
+
+def up(recipe: dict, ui: Ui, *, port: int | None = None, wait: float = 1800.0, box: board.Box | None = None,
+       tt_model: str | None = None, build_vision: Callable[[dict, Ui], dict] | None = None, poll: float = 5.0,
+       setup: Callable[[Ui], object] | None = None) -> dict:
+    """Serve what is absent, wait for what boots, reuse what runs, then start the app (or reuse it).
+    On failure, stop only the groups this run started that did not come up; keep the rest. Optional groups
+    (DECISIONS 22) are served or reused but never waited for, and one that cannot run only gets a note."""
+    box = box or board.Box()
+    by_name = {g["name"]: g for g in recipe.get("groups", [])}
+    st = read_state()
+    if st.get("recipe") and st.get("recipe") != recipe["name"] and any(v.get("started_by_tt_robotics") for v in st.get("groups", {}).values()):
+        raise Failure(f"TT-Robotics is running recipe {st['recipe']}", consequence="Nothing was started.",
+                      actions=[f"Stop it first: {stop_hint()}", f"Or keep it: {start_hint()} --recipe {st['recipe']}"])
+    groups = {n: g for n, g in st.get("groups", {}).items() if n in by_name or g.get("started_by_tt_robotics")}
+    st = {"recipe": recipe["name"], "recipe_path": recipe["path"], "groups": groups, "app": st.get("app", {})}
+    with ui.step(f"recipe {recipe['name']} · {len(by_name)} groups") as s:
+        b = board.read(recipe, box, st)
+        s.detail = ", ".join(f"{g['name']} {g['state']}" for g in b["groups"])
+    for g in b["groups"]:
+        if g["state"] == "blocked" and g["optional"]:
+            ui.row("○", f"{g['name']:<7} chip {','.join(map(str, g['chips']))}  not served (optional): {g['blocked_by']}", "muted")
+    blocked = [g for g in b["groups"] if g["state"] == "blocked" and not g["optional"]]
+    if blocked:
+        g = blocked[0]
+        raise Failure(f"Chip {g['chips'][0] if g['chips'] else '?'} is not free for the {g['name']} group",
+                      detail=g["blocked_by"], consequence="Nothing was pulled, built or served.",
+                      actions=["See what holds it: tt model ps", "Stop it if it is yours: tt model stop <name>"]
+                      + [f"Also blocked: {x['name']} ({x['blocked_by']})" for x in blocked[1:]])
+    app = app_status(box)
+    if all(g["state"] == "ready" for g in b["groups"] if not g["optional"]) and app["healthy"]:
+        for g in b["groups"]:
+            if g["state"] in ("ready", "booting"):
+                st["groups"].setdefault(g["name"], {"container": g["container"], "started_by_tt_robotics": False})
+        write_state(st)
+        _note_optional(b["groups"], ui)
+        ui.say(f"TT-Robotics is already running: {app['url']}")
+        return {"already_running": True, "url": app["url"], "started": [], "reused": [g["name"] for g in b["groups"]]}
+
+    noted: set[str] = set()   # optional groups already reported
+    absent = [by_name[g["name"]] for g in b["groups"] if g["state"] == "absent"]
+    attempted = [g["name"] for g in absent]   # this run serves these; only these may be stopped on failure
+    for g in b["groups"]:
+        if g["state"] in ("ready", "booting") and not st["groups"].get(g["name"], {}).get("started_by_tt_robotics"):
+            st["groups"][g["name"]] = {"container": g["container"], "started_by_tt_robotics": False}
+            ui.row("○", f"{g['name']:<7} chip {','.join(map(str, g['chips']))}  already running, reused", "muted",
+                   detail="" if g["state"] == "ready" else
+                   "(still booting; optional, the app does not wait for it)" if g["optional"] else "(still booting)")
+            if g["optional"]:
+                noted.add(g["name"])
+    started: list[str] = []
+    if absent:
+        if tt_model is None:
+            from .cli import tt_model as ttm
+            with ui.step("tt-model with the co-host runtime") as s:
+                tt_model = str(ttm.require_cohost())
+                s.detail = tilde(tt_model)
+        for g in absent:
+            if g.get("source") == "local":
+                if build_vision is None:
+                    from .cli import vision
+                    build_vision = lambda grp, u: vision.build(grp, u, checked_tt_model=tt_model)  # noqa: E731 - shown above
+                build_vision(g, ui)
+        log = config.LOGS_DIR / "serve.log"
+        rcs: dict[str, int] = {}
+
+        def serve(g: dict) -> None:
+            rcs[g["name"]] = box.run(serve_argv(tt_model, g), log)
+
+        threads = [threading.Thread(target=serve, args=(g,), daemon=True) for g in absent]
+        with ui.step(f"serve {', '.join(g['name'] for g in absent)}") as s:
+            for t in threads:
+                t.start()
+            for t in threads:
+                t.join()
+            started = [g["name"] for g in absent if rcs.get(g["name"]) == 0]
+            for name in started:
+                st["groups"][name] = {"container": by_name[name]["container"], "started_by_tt_robotics": True,
+                                      "target": recipes.serve_target(by_name[name]), "started_at": time.time()}
+            write_state(st)
+            failed = [n for n in rcs if rcs[n] != 0 and not by_name[n]["optional"]]
+            for n in rcs:
+                if rcs[n] != 0 and by_name[n]["optional"]:
+                    ui.note(f"{n} (optional) did not start: tt-model serve exited {rcs[n]}; see {tilde(log)}")
+            if failed:
+                s.detail = f"tt-model serve failed for {', '.join(failed)}"
+            else:
+                s.detail = "detached; waiting for readiness"
+    else:
+        failed = []
+        write_state(st)
+
+    # wait for every group to be ready (or for the ones that fail to settle)
+    waiting = {g["name"] for g in b["groups"] if g["state"] == "booting" and not g["optional"]} | \
+        {n for n in started if not by_name[n]["optional"]}
+    t0 = time.monotonic()
+    try:
+        while waiting and time.monotonic() - t0 < wait:
+            now = board.read({**recipe, "groups": [by_name[n] for n in waiting]}, box, st)
+            for g in now["groups"]:
+                if g["state"] == "ready":
+                    waiting.discard(g["name"])
+                    ui.row("✓", f"{g['name']:<7} chip {','.join(map(str, g['chips']))}  ready", "success", time.monotonic() - t0)
+                elif g["state"] in ("absent", "blocked"):
+                    waiting.discard(g["name"])
+                    failed.append(g["name"])
+                    ui.row("✗", f"{g['name']:<7} chip {','.join(map(str, g['chips']))}  {g['state']}"
+                           + (f": {g['blocked_by']}" if g.get("blocked_by") else " (its container stopped)"), "error")
+            if waiting:
+                time.sleep(poll)
+    except KeyboardInterrupt:
+        _rollback(box, tt_model, by_name, st, [n for n in attempted if n in waiting or n in failed], ui)
+        raise
+    timed_out = sorted(waiting)
+    for n in timed_out:
+        ui.row("✗", f"{n:<7} chip {by_name[n]['chips']}  not ready after {elapsed(wait)}", "error")
+    bad = sorted(set(failed) | set(timed_out))
+    if bad:
+        stopped = _rollback(box, tt_model, by_name, st, [n for n in bad if n in attempted], ui)
+        kept = [n for n in bad if n not in attempted]
+        serve_log = config.LOGS_DIR / "serve.log"
+        raise Failure(f"{', '.join(bad)} did not come up", log_path=str(serve_log) if serve_log.exists() else None,
+                      consequence=("Stopped what this run started and did not come up: " + ", ".join(stopped) + ". " if stopped else "")
+                      + (f"Left running (it was running before): {', '.join(kept)}. " if kept else "")
+                      + "Ready groups stay up; the app was not started.",
+                      actions=[f"See the model: tt model logs {recipes.serve_target(by_name[bad[0]])}", f"Try again: {start_hint()}"])
+
+    optional = [g for g in recipe.get("groups", []) if g.get("optional") and g["name"] not in noted]
+    if optional:
+        _note_optional(board.read({**recipe, "groups": optional}, box, st)["groups"], ui)
+    from .steps import setup_state
+    if not setup_state()["done"]:   # the MediaPipe models (required) and the sample videos (best effort)
+        if setup is None:
+            from . import assets
+            setup = lambda u: assets.run(u, strict=False)  # noqa: E731
+        try:
+            setup(ui)
+        except Failure as f:
+            f.consequence = f.consequence or "The models are up; the app was not started."
+            raise
+    if app["healthy"]:
+        ui.row("○", f"app     {app['url']}  already running, reused", "muted")
+        url = app["url"]
+    else:
+        with ui.step("app") as s:
+            info = start_app(box, recipe.get("host", "127.0.0.1"), port, int(recipe.get("app_port", 8710)))
+            s.detail = info["url"]
+        st["app"] = {"started_by_tt_robotics": True, "pid": info["pid"], "port": info["port"], "url": info["url"]}
+        url = info["url"]
+    write_state(st)
+    ui.say(f"TT-Robotics is running: {url}")
+    return {"already_running": False, "url": url, "started": started,
+            "reused": [n for n, v in st["groups"].items() if not v.get("started_by_tt_robotics")]}
+
+
+def _note_optional(rows: list[dict], ui: Ui) -> None:
+    for g in rows:
+        if g.get("optional") and g["state"] != "ready":
+            ui.row("○", f"{g['name']:<7} chip {','.join(map(str, g['chips']))}  {g['state']} (optional; the app does not wait for it)",
+                   "warning")
+
+
+def _rollback(box: board.Box, tt_model: str | None, by_name: dict, st: dict, names: list[str], ui: Ui) -> list[str]:
+    """Stop the groups this run started (or tried to) that did not come up, if a container of theirs runs."""
+    try:
+        live = {c.name for c in box.containers() if c.running}
+    except board.DockerUnavailable:
+        live = None
+    stopped = []
+    for n in names:
+        if live is not None and by_name[n]["container"] not in live:
+            st["groups"].pop(n, None)
+            continue
+        rc = _stop_group(box, tt_model or "tt-model", by_name[n], st["groups"].get(n, {}).get("target"))
+        ui.row("✓" if rc == 0 else "✗", f"{n:<7} stopped (this run started it)", "muted" if rc == 0 else "error")
+        if rc == 0:
+            stopped.append(n)
+            st["groups"].pop(n, None)
+    write_state(st)
+    return stopped
+
+
+# ------------------------------------------------------------------------------------------- down
+def down(recipe: dict | None, ui: Ui, *, keep_models: bool = False, box: board.Box | None = None,
+         tt_model: str | None = None) -> dict:
+    """Stop the app and the groups `up` started; leave reused groups running. Idempotent."""
+    box = box or board.Box()
+    st = read_state()
+    out = {"app": None, "stopped": [], "left_running": [], "gone": []}
+    if st.get("app", {}).get("started_by_tt_robotics"):
+        with ui.step("app") as s:
+            out["app"] = stop_app(box)
+            s.detail = out["app"]
+        st["app"] = {}
+    else:
+        info = app_info()
+        if info and box.alive(info.get("pid") or 0):
+            ui.row("○", f"app     {info.get('url')}  left running (not started by tt-robotics up)", "muted")
+            out["app"] = "left running"
+    by_name = {g["name"]: g for g in (recipe or {}).get("groups", [])}
+    try:
+        live = {c.name for c in box.containers() if c.running}
+    except board.DockerUnavailable:
+        live = None
+    # A recipe group that runs but is not in the state: served outside TT-Robotics after tt-robotics up ran (tt saw the stack ready
+    # and did not call up), so nobody recorded it as reused. Said only while this stack is up (state.json exists).
+    for name in sorted(set(by_name) - set(st.get("groups", {})) if st else []):
+        if live is not None and by_name[name].get("container") in live:
+            out["left_running"].append(name)
+            ui.row("○", f"{name:<7} left running (not started by tt-robotics up)", "muted")
+    for name, g in sorted(st.get("groups", {}).items()):
+        if not g.get("started_by_tt_robotics"):
+            out["left_running"].append(name)
+            ui.row("○", f"{name:<7} left running (it was running before tt-robotics up)", "muted")
+            continue
+        if keep_models:
+            out["left_running"].append(name)
+            ui.row("○", f"{name:<7} kept (--keep-models)", "muted")
+            continue
+        if live is not None and g.get("container") not in live:
+            out["gone"].append(name)
+            ui.row("○", f"{name:<7} already stopped", "muted")
+            continue
+        if tt_model is None:
+            from .cli import tt_model as ttm
+            tt_model = str(ttm.find())
+        with ui.step(f"{name:<7} stop") as s:
+            target = g.get("target") or (recipes.serve_target(by_name[name]) if name in by_name else None)
+            if target is None:
+                raise Failure(f"Do not know how {name} was served", detail="state.json has no target for it.")
+            rc = box.run([tt_model, "stop", target], config.LOGS_DIR / "serve.log")
+            if rc != 0:
+                raise Failure(f"tt-model stop {target} failed (exit {rc})", log_path=str(config.LOGS_DIR / "serve.log"),
+                              consequence=f"{name} may still be running.", actions=[f"Try: tt model stop {target}"])
+            s.detail = target
+        out["stopped"].append(name)
+    keep = {n: g for n, g in st.get("groups", {}).items() if n not in out["stopped"] and n not in out["gone"]}
+    if keep_models:
+        st["groups"] = keep
+        write_state(st)
+    elif state_path().exists():
+        state_path().unlink()
+    if not out["stopped"] and out["app"] in (None, "not running") and not out["left_running"]:
+        ui.say("Nothing to stop.")
+    return out

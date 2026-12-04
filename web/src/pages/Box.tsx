@@ -267,7 +267,7 @@ function serveLabels(step: PipelineStep) {
 
 /**
  * The box (design brief 9, TT Studio's Hardware page): two p300c cards with their chips, what each
- * chip serves and its telemetry, every model, and the steps that serve them. Tacit only shows the
+ * chip serves and its telemetry, every model, and the steps that serve them. TT-Robotics only shows the
  * commands that serve or stop a model group: the chips belong to whoever started them.
  */
 export default function BoxPage() {
@@ -315,7 +315,7 @@ export default function BoxPage() {
       <div className="flex flex-col gap-vesper-10 px-vesper-6 pb-vesper-16 lg:px-vesper-10">
         {box.isError && !data && (
           <EmptyState title="The box is not answering" command={<CommandBlock command="tt tacit status" />}>
-            Tacit could not read the box. Check that the app is running; this command shows what each chip serves.
+            TT-Robotics could not read the box. Check that the app is running; this command shows what each chip serves.
           </EmptyState>
         )}
         {down.length > 0 && (
@@ -362,7 +362,7 @@ export default function BoxPage() {
         </div>
 
         {chips.length > 0 && (
-          <section className="mx-auto flex w-full max-w-tacit-column-wide flex-col gap-vesper-4" aria-labelledby="box-models">
+          <section className="mx-auto flex w-full max-w-tt-robotics-column-wide flex-col gap-vesper-4" aria-labelledby="box-models">
             <Typography as="h2" id="box-models" variant="heading-xs">
               Models
             </Typography>
@@ -370,7 +370,7 @@ export default function BoxPage() {
           </section>
         )}
 
-        <section className="mx-auto flex w-full max-w-tacit-column flex-col gap-vesper-4" aria-labelledby="box-serve" data-testid="serve-steps">
+        <section className="mx-auto flex w-full max-w-tt-robotics-column flex-col gap-vesper-4" aria-labelledby="box-serve" data-testid="serve-steps">
           <div className="flex flex-col gap-vesper-1">
             <Typography as="h2" id="box-serve" variant="heading-xs">
               Setup and serving
@@ -388,7 +388,7 @@ export default function BoxPage() {
               index={i + 1}
               skillId={null}
               statusLabels={step.key === 'serve' ? serveLabels(step) : undefined}
-              summary={step.optional ? `${step.description} Optional: Tacit runs without it.` : step.description}
+              summary={step.optional ? `${step.description} Optional: TT-Robotics runs without it.` : step.description}
               menu={step.cancel_command ? [{ text: 'Copy stop command', onSelect: () => void copyCommand(step.cancel_command!, 'stop command') }] : []}
             />
           ))}

@@ -9,7 +9,7 @@ test.skip(REAL, 'mock data: the seeded kitting skill and its audit')
 const RUN_VIDEO = fileURLToPath(new URL('../public/mock/samples/sort.mp4', import.meta.url))
 
 async function theme(page: Page, t: 'light' | 'dark') {
-  await page.addInitScript((v) => localStorage.setItem('tacit-theme', v), t)
+  await page.addInitScript((v) => localStorage.setItem('tt-robotics-theme', v), t)
 }
 
 async function axe(page: Page) {

@@ -521,7 +521,7 @@ export function EvalResult({ ev, skillId }: { ev: EvalInfo | null | undefined; s
                   <Typography as="span" variant="copy-xs" className="text-vesper-text-secondary">
                     {CATEGORY[cat] ?? cat}
                   </Typography>
-                  <span className="h-2 rounded-r-vesper-1" style={{ width: `${(n / max) * 100}%`, background: 'var(--tacit-chart-1)' }} aria-hidden />
+                  <span className="h-2 rounded-r-vesper-1" style={{ width: `${(n / max) * 100}%`, background: 'var(--tt-robotics-chart-1)' }} aria-hidden />
                   <Typography as="span" variant="copy-xs-mono" className="text-right tabular-nums">
                     {n}
                   </Typography>

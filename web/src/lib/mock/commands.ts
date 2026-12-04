@@ -1,4 +1,4 @@
-// Mock mode only: a port of the backend's `tacit.commands` (CONTRACT 2c), so the fake backend renders
+// Mock mode only: a port of the backend's `tt-robotics.commands` (CONTRACT 2c), so the fake backend renders
 // commands with the same rules as the real one. The UI itself never builds a command string.
 import { formatArgv } from '../argv'
 

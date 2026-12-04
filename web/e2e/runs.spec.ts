@@ -71,7 +71,7 @@ test('a run opens its log in a modal, by link too, and opening a failure clears 
 
 test('a box with no runs gets the empty state with an action and the command', async ({ page }) => {
   test.skip(REAL, 'mock switch')
-  await page.addInitScript(() => localStorage.setItem('tacit.mock.nojobs', '1'))
+  await page.addInitScript(() => localStorage.setItem('tt-robotics.mock.nojobs', '1'))
   await page.goto('/runs')
   await expect(page.getByTestId('page-runs')).toContainText('No runs yet')
   await expect(page.getByRole('link', { name: 'New skill' }).last()).toBeVisible()
@@ -81,7 +81,7 @@ test('a box with no runs gets the empty state with an action and the command', a
 for (const theme of ['light', 'dark'] as const) {
   test(`runs and the log modal have no axe violations (${theme})`, async ({ page }) => {
     test.skip(REAL, 'mock data')
-    await page.addInitScript((t) => localStorage.setItem('tacit-theme', t), theme)
+    await page.addInitScript((t) => localStorage.setItem('tt-robotics-theme', t), theme)
     await page.goto('/runs')
     await expect(page.getByTestId('runs-table').locator('tbody tr').first()).toBeVisible()
     let results = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze()

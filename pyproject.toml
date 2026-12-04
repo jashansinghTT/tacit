@@ -1,9 +1,9 @@
-# The installable `tacit` distribution: the backend (`backend/tacit`), the Robot Lab simulator
-# (`sim/tacit_sim`), the built web UI, the model recipes and the vision build context, with one
-# console script, `tacit`. tt-cli installs it as a uv tool (`tt launch tacit`, `tt tacit ...`).
+# The installable `tt-robotics` distribution: the backend (`backend/tt_robotics`), the Robot Lab simulator
+# (`sim/tt_robotics_sim`), the built web UI, the model recipes and the vision build context, with one
+# console script, `tt-robotics`. tt-cli installs it as a uv tool (`tt launch tacit`, `tt tacit ...`).
 # `backend/pyproject.toml` and `sim/pyproject.toml` stay for development of each part alone.
 [project]
-name = "tacit"
+name = "tt-robotics"
 dynamic = ["version"]
 description = "Teach a robot by showing it: expert video to skill, lesson and robot policy on Tenstorrent"
 readme = "README.md"
@@ -34,17 +34,17 @@ dependencies = [
 robot = [
   "mujoco>=4.0,<5",
   "pyarrow>=16",
-  "mcap>=1.2",                # ROS 2 MCAP export (tacit export --format mcap)
+  "mcap>=1.2",                # ROS 2 MCAP export (tt-robotics export --format mcap)
   "mcap-ros2-support>=0.5",
-  "onnx>=1.16",               # ONNX export and the policy server (tacit deploy)
+  "onnx>=1.16",               # ONNX export and the policy server (tt-robotics deploy)
   "onnxruntime>=1.18",
-  "pyzmq>=25",                # the ZeroMQ environment bridge (tacit sim serve, tacit sim check)
+  "pyzmq>=25",                # the ZeroMQ environment bridge (tt-robotics sim serve, tt-robotics sim check)
   "torch @ https://download-r2.pytorch.org/whl/cpu/torch-2.14.1%2Bcpu-cp312-cp312-manylinux_2_28_x86_64.whl#sha256=5a6363570c753812540a05eb82380e329469cbe668643e88111414c12627711f ; sys_platform == 'linux' and platform_machine == 'x86_64'",
   "torch>=2.4 ; sys_platform != 'linux' or platform_machine != 'x86_64'",
 ]
 
 [project.scripts]
-tacit = "tacit.cli:app"
+tt-robotics = "tt_robotics.cli:app"
 
 [dependency-groups]
 dev = ["pytest>=8", "pytest-asyncio>=0.24", "respx>=0.21", "trimesh>=4.4"]   # trimesh: sim tests of the web scene export
@@ -54,21 +54,21 @@ requires = ["hatchling>=1.26"]
 build-backend = "hatchling.build"
 
 [tool.hatch.version]
-path = "backend/tacit/__init__.py"
+path = "backend/tt_robotics/__init__.py"
 
 [tool.hatch.metadata]
 allow-direct-references = true
 
 [tool.hatch.build.targets.sdist]
-only-include = ["pyproject.toml", "hatch_build.py", "README.md", "assets.lock.json", "backend/tacit", "sim/tacit_sim",
+only-include = ["pyproject.toml", "hatch_build.py", "README.md", "assets.lock.json", "backend/tt_robotics", "sim/tt_robotics_sim",
                 "sim/third_party", "models/cohost-vision", "web/dist"]
 
 [tool.hatch.build.targets.wheel]
-packages = ["backend/tacit", "sim/tacit_sim"]
-exclude = ["backend/tacit/recipes"]   # shipped as tacit/_recipes
+packages = ["backend/tt_robotics", "sim/tt_robotics_sim"]
+exclude = ["backend/tt_robotics/recipes"]   # shipped as tt_robotics/_recipes
 
-# hatch_build.py adds the read-only assets (tacit/_web, _recipes, _vision, _menagerie) to a real
-# wheel; `tacit.config` finds them there, or in the checkout for an editable install.
+# hatch_build.py adds the read-only assets (tt_robotics/_web, _recipes, _vision, _menagerie) to a real
+# wheel; `tt_robotics.config` finds them there, or in the checkout for an editable install.
 [tool.hatch.build.targets.wheel.hooks.custom]
 
 [tool.pytest.ini_options]

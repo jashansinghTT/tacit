@@ -14,12 +14,12 @@ from pathlib import Path
 import httpx
 import websockets
 
-BASE = os.environ.get("TACIT_URL", "http://127.0.0.1:8710").rstrip("/")
+BASE = os.environ.get("TT_ROBOTICS_URL", "http://127.0.0.1:8710").rstrip("/")
 WS_BASE = BASE.replace("http://", "ws://").replace("https://", "wss://")
 REPO = Path(__file__).resolve().parents[2]
 EVIDENCE = REPO / ".orchestration" / "evidence" / "qa"
-DATA = Path(os.environ.get("TACIT_DATA", Path.home() / "tacit" / "data"))
-MEDIA_DIR = Path(os.environ.get("TACIT_E2E_MEDIA", DATA / "e2e"))
+DATA = Path(os.environ.get("TT_ROBOTICS_DATA", Path.home() / "tt-robotics" / "data"))
+MEDIA_DIR = Path(os.environ.get("TT_ROBOTICS_E2E_MEDIA", DATA / "e2e"))
 QA_PREFIX = "QA "
 # What this run made, removed at the end of the session (conftest.teardown_created).
 CREATED: dict[str, list[str]] = {"skills": [], "listings": []}

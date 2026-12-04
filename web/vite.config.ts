@@ -4,14 +4,14 @@ import { defineConfig, type Plugin } from 'vite'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 
-const backend = process.env.TACIT_BACKEND ?? 'http://127.0.0.1:8710'
-const mock = process.env.VITE_TACIT_MOCK === '1'
+const backend = process.env.TT_ROBOTICS_BACKEND ?? 'http://127.0.0.1:8710'
+const mock = process.env.VITE_TT_ROBOTICS_MOCK === '1'
 
 /** The real build ships without the mock-mode media in public/mock. */
 function stripMockMedia(): Plugin {
   let outDir = 'dist'
   return {
-    name: 'tacit-strip-mock-media',
+    name: 'tt-robotics-strip-mock-media',
     apply: 'build',
     configResolved(c) {
       outDir = c.build.outDir
@@ -26,7 +26,7 @@ function stripMockMedia(): Plugin {
 function notices(): Plugin {
   const file = fileURLToPath(new URL('./THIRD_PARTY_NOTICES.md', import.meta.url))
   return {
-    name: 'tacit-notices',
+    name: 'tt-robotics-notices',
     configureServer(server) {
       server.middlewares.use('/notices.txt', (_req, res) => {
         res.setHeader('Content-Type', 'text/plain; charset=utf-8')

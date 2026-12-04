@@ -3,7 +3,7 @@ import { create } from 'zustand'
 /** The lesson language (text, narration and the tutor), set in Settings or the player; remembered here. */
 function readLang(): string {
   try {
-    return localStorage.getItem('tacit.lang') || 'en'
+    return localStorage.getItem('tt-robotics.lang') || 'en'
   } catch {
     return 'en'
   }
@@ -22,7 +22,7 @@ export const useApp = create<AppState>((set) => ({
   lang: readLang(),
   setLang: (lang) => {
     try {
-      localStorage.setItem('tacit.lang', lang)
+      localStorage.setItem('tt-robotics.lang', lang)
     } catch {
       /* storage unavailable: the choice lasts for this tab */
     }

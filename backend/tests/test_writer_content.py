@@ -6,7 +6,7 @@ import time
 
 from test_api import api  # noqa: F401
 
-from tacit.pipeline import writer
+from tt_robotics.pipeline import writer
 
 
 def test_names_and_checks_from_the_writer_are_kept_and_reach_the_sop(api, monkeypatch):  # noqa: F811

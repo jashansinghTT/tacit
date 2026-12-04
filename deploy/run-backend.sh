@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# Run the Tacit backend (serves the API and the built web app on 127.0.0.1:8710).
+# Run the TT-Robotics backend (serves the API and the built web app on 127.0.0.1:8710).
 set -euo pipefail
-cd "$HOME/tacit"
+cd "$HOME/tt-robotics"
 export MUJOCO_GL="${MUJOCO_GL:-egl}"
-exec "$HOME/tacit/.venv/bin/uvicorn" tacit.app:app --app-dir "$HOME/tacit/backend" \
-  --host "${TACIT_HOST:-127.0.0.1}" --port "${TACIT_PORT:-8710}" --ws-max-size 16777216 --timeout-graceful-shutdown 5 --timeout-keep-alive 30 --log-level info
+exec "$HOME/tt-robotics/.venv/bin/uvicorn" tt_robotics.app:app --app-dir "$HOME/tt-robotics/backend" \
+  --host "${TT_ROBOTICS_HOST:-127.0.0.1}" --port "${TT_ROBOTICS_PORT:-8710}" --ws-max-size 16777216 --timeout-graceful-shutdown 5 --timeout-keep-alive 30 --log-level info

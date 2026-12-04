@@ -175,7 +175,7 @@ function sse(events: { event: string; data: unknown }[], gapMs = 45): Response {
 
 const served = (model: string, chip: number | null, ms: number) => [{ model, chip, backend: 'mock' as const, ms }]
 
-/** The box, live-ish. `localStorage['tacit.mock.gr00t']` = 'booting' or 'down' takes GR00T out (what
+/** The box, live-ish. `localStorage['tt-robotics.mock.gr00t']` = 'booting' or 'down' takes GR00T out (what
  *  this box saw while chip 3 booted), for the other states of the Box page. */
 function mockBox() {
   const box = seedBox()
@@ -197,12 +197,12 @@ seedRobot()
 
 const routes: [string, RegExp, Handler][] = [
   // CONTRACT 1: what the v2 app answers
-  ['GET', /^\/api\/health$/, () => ({ ok: true, version: '2.0.0b1', home: '/home/tacit/.tacit', data: '/home/tacit/.tacit/data', recipe: 'default', pid: 41233 })],
+  ['GET', /^\/api\/health$/, () => ({ ok: true, version: '2.0.0b1', home: '/home/tt-robotics/.tt-robotics', data: '/home/tt-robotics/.tt-robotics/data', recipe: 'default', pid: 41233 })],
   ['GET', /^\/api\/box$/, () => ({ ...mockBox(), ps_command: 'tt model ps' })],
   ...v2Routes(skillOr404, mockBox),
   ['GET', /^\/api\/users$/, () => users],
-  // `localStorage['tacit.mock.nosamples'] = '1'`: a box whose setup has not fetched the samples yet
-  ['GET', /^\/api\/samples$/, () => (localStorage.getItem('tacit.mock.nosamples') ? [] : samples)],
+  // `localStorage['tt-robotics.mock.nosamples'] = '1'`: a box whose setup has not fetched the samples yet
+  ['GET', /^\/api\/samples$/, () => (localStorage.getItem('tt-robotics.mock.nosamples') ? [] : samples)],
   ['GET', /^\/api\/samples\/([\w-]+)\/verify$/, ({ m }) => {
     const smp = samples.find((x) => x.id === m[1])
     if (!smp) throw notFound(`sample ${m[1]}`)

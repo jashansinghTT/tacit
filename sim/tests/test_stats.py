@@ -1,6 +1,6 @@
 import pytest
 
-from tacit_sim import stats
+from tt_robotics_sim import stats
 
 
 def test_wilson_known_values():

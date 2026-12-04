@@ -1,6 +1,6 @@
-"""Put the read-only assets inside the `tacit` wheel: the built web UI, the recipes, the vision build
+"""Put the read-only assets inside the `tt-robotics` wheel: the built web UI, the recipes, the vision build
 context and the simulator's robot model. An editable install leaves them where they are (the checkout
-fallback in `tacit.config` finds them), so developers do not need a web build to install."""
+fallback in `tt_robotics.config` finds them), so developers do not need a web build to install."""
 from __future__ import annotations
 
 from pathlib import Path
@@ -8,11 +8,11 @@ from pathlib import Path
 from hatchling.builders.hooks.plugin.interface import BuildHookInterface
 
 ASSETS = {
-    "web/dist": "tacit/_web",
-    "backend/tacit/recipes": "tacit/_recipes",
-    "models/cohost-vision": "tacit/_vision",
-    "sim/third_party/mujoco_menagerie": "tacit/_menagerie",
-    "assets.lock.json": "tacit/_assets.lock.json",
+    "web/dist": "tt_robotics/_web",
+    "backend/tt_robotics/recipes": "tt_robotics/_recipes",
+    "models/cohost-vision": "tt_robotics/_vision",
+    "sim/third_party/mujoco_menagerie": "tt_robotics/_menagerie",
+    "assets.lock.json": "tt_robotics/_assets.lock.json",
 }
 
 

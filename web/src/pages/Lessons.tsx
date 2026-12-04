@@ -203,7 +203,7 @@ export default function LessonsPage() {
   const tab: Tab = params.get('tab') === 'progress' ? 'progress' : 'lessons'
   const setTab = (t: string) => setParams(t === 'progress' ? { tab: 'progress' } : {}, { replace: true })
   return (
-    <div data-testid="page-learn" className="mx-auto flex w-full max-w-tacit-column-wide flex-col px-vesper-6 pt-vesper-6 pb-vesper-16 lg:px-vesper-10">
+    <div data-testid="page-learn" className="mx-auto flex w-full max-w-tt-robotics-column-wide flex-col px-vesper-6 pt-vesper-6 pb-vesper-16 lg:px-vesper-10">
       <TabsRoot value={tab} onValueChange={setTab} className="flex flex-col gap-vesper-6">
         <TabsList aria-label="Lessons sections">
           <TabTrigger value="lessons" data-testid="lessons-tab-lessons">

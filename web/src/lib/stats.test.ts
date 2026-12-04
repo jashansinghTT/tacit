@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { wilson } from './stats'
 
 describe('wilson', () => {
-  it('matches tacit_sim.stats.wilson (93/100 -> 0.8625, 0.9657; 20/20 -> 0.8389, 1)', () => {
+  it('matches tt_robotics_sim.stats.wilson (93/100 -> 0.8625, 0.9657; 20/20 -> 0.8389, 1)', () => {
     const [lo, hi] = wilson(93, 100)
     expect(lo).toBeCloseTo(0.8625, 4)
     expect(hi).toBeCloseTo(0.9657, 4)
