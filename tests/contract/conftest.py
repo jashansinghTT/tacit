@@ -1,4 +1,4 @@
-"""The tt contract tests run against a throwaway TACIT_HOME, set before anything imports tacit.config."""
+"""The tt contract tests run against a throwaway TT_ROBOTICS_HOME, set before anything imports tt_robotics.config."""
 from __future__ import annotations
 
 import os
@@ -7,16 +7,16 @@ import sys
 import tempfile
 from pathlib import Path
 
-_TMP = Path(tempfile.mkdtemp(prefix="tacit-contract-"))
-os.environ["TACIT_HOME"] = str(_TMP / "home")
-os.environ.pop("TACIT_DATA", None)
-os.environ.pop("TACIT_URL", None)
-os.environ["TACIT_SEED"] = "0"
+_TMP = Path(tempfile.mkdtemp(prefix="tt-robotics-contract-"))
+os.environ["TT_ROBOTICS_HOME"] = str(_TMP / "home")
+os.environ.pop("TT_ROBOTICS_DATA", None)
+os.environ.pop("TT_ROBOTICS_URL", None)
+os.environ["TT_ROBOTICS_SEED"] = "0"
 sys.path.insert(0, str(Path(__file__).parent))
 
 import pytest  # noqa: E402
 
-from tacit import config  # noqa: E402
+from tt_robotics import config  # noqa: E402
 
 
 @pytest.fixture(autouse=True)

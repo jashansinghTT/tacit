@@ -85,7 +85,7 @@ def test_task_check_from_cli_matches_the_step_command(api, cli, ingested, rec):
     p = cli.run(["task", "init", sid, "--json"], timeout=300)
     rec.save("task_init.txt", p)
     if p.returncode == 2 and "No such command" in p.stderr:
-        qa.not_landed("`tacit task init` (robot CLI verbs)")
+        qa.not_landed("`tt-robotics task init` (robot CLI verbs)")
     task = _v2(api, "GET", f"/{sid}/task", "GET /api/v2/robot/{skill}/task (CONTRACT 3)")
     rec.save("task.json", task)
     step = _steps(api, sid)["task"]
@@ -256,7 +256,7 @@ def _gate_merged() -> bool:
     robot built it as 144c439, it reached main as 520a0cb). QA_CONSENT_GATE=1 says so for another branch's app."""
     if os.environ.get("QA_CONSENT_GATE") == "1":
         return True
-    api_py = qa.REPO / "backend" / "tacit" / "robot" / "api.py"
+    api_py = qa.REPO / "backend" / "tt_robotics" / "robot" / "api.py"
     return api_py.exists() and "require_consent(" in api_py.read_text()
 
 
@@ -439,7 +439,7 @@ def test_deploy_parity_then_soak(api, cli, rec):
 
 
 def test_redeploying_the_same_run_restarts_cleanly(api, cli, rec):
-    """`tt tacit deploy <run>` twice in a row replaces Tacit's own server; it must not call its own port taken."""
+    """`tt tacit deploy <run>` twice in a row replaces TT-Robotics' own server; it must not call its own port taken."""
     tr = _need("tr")
     try:
         _cli_stage(cli, rec, "deploy_1", ["deploy", tr], timeout=600)
@@ -502,7 +502,7 @@ def test_live_log_reaches_websocket_and_cli(api, cli, rec):
     assert any(m.get("type") == "log" for m in ws_msgs[:first_terminal]), "log lines arrived while the job ran (live)"
 
     if not out.strip() and err.strip():
-        rec.flag("`logs --follow` writes the log to stderr: `tacit logs <job> > job.log` saves nothing")
+        rec.flag("`logs --follow` writes the log to stderr: `tt-robotics logs <job> > job.log` saves nothing")
     out = out + err
     pos = 0
     for ln in lines:

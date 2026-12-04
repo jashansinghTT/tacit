@@ -1,11 +1,11 @@
 import { request, requestBinary } from './client'
-import { TacitSocket } from './socket'
+import { TTRoboticsSocket } from './socket'
 import type * as T from './types'
 import { normalizeAudit, normalizeBox, normalizeSkill, normalizeSummary } from './normalize'
 
 export * from './types'
 export { ApiError, MOCK, mediaUrl } from './client'
-export { TacitSocket } from './socket'
+export { TTRoboticsSocket } from './socket'
 
 function qs(params: Record<string, string | number | boolean | undefined | null>) {
   const p = new URLSearchParams()
@@ -97,8 +97,8 @@ export const api = {
 }
 
 export const sockets = {
-  job: (id: string) => new TacitSocket<T.Job, never>(`/ws/jobs/${id}`),
-  capture: (skillId: string) => new TacitSocket<T.CaptureServerMsg, T.CaptureClientMsg>(`/ws/capture/${skillId}`),
-  learn: (sessionId: string) => new TacitSocket<T.LearnServerMsg, T.LearnClientMsg>(`/ws/learn/${sessionId}`),
-  robot: (runId: string) => new TacitSocket<T.RobotServerMsg, never>(`/ws/robot/${runId}`),
+  job: (id: string) => new TTRoboticsSocket<T.Job, never>(`/ws/jobs/${id}`),
+  capture: (skillId: string) => new TTRoboticsSocket<T.CaptureServerMsg, T.CaptureClientMsg>(`/ws/capture/${skillId}`),
+  learn: (sessionId: string) => new TTRoboticsSocket<T.LearnServerMsg, T.LearnClientMsg>(`/ws/learn/${sessionId}`),
+  robot: (runId: string) => new TTRoboticsSocket<T.RobotServerMsg, never>(`/ws/robot/${runId}`),
 }

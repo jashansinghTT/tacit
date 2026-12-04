@@ -37,7 +37,7 @@ export function Captions({ className }: { className?: string }) {
   }, [visible, words])
 
   return (
-    <div className={cn('flex min-h-[4.25rem] items-center justify-center border-t border-vesper-static-white/10 bg-tacit-media px-vesper-6 py-vesper-3', className)} data-testid="captions">
+    <div className={cn('flex min-h-[4.25rem] items-center justify-center border-t border-vesper-static-white/10 bg-tt-robotics-media px-vesper-6 py-vesper-3', className)} data-testid="captions">
       {visible && line && (
         <p key={line.key} lang={line.lang} className="max-w-[44rem] text-center font-vesper-sans text-[0.9375rem] leading-vesper-normal text-pretty">
           {status === 'loading' && (

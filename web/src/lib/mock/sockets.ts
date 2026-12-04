@@ -214,9 +214,9 @@ function robotSocket(runId: string) {
   const traj = buildTrajectory(mode === 'policy' ? 0.01 : 0)
   const { sample, total } = sampler(traj)
   const dt = 1 / 30
-  // `localStorage['tacit.mock.simspeed'] = '20'`: the same frames, 20 per tick instead of one (tests use it
+  // `localStorage['tt-robotics.mock.simspeed'] = '20'`: the same frames, 20 per tick instead of one (tests use it
   // so a whole run streams in a second or two whatever the machine's load; the default is real time)
-  const speed = Math.max(1, Math.floor(Number(localStorage.getItem('tacit.mock.simspeed')) || 1))
+  const speed = Math.max(1, Math.floor(Number(localStorage.getItem('tt-robotics.mock.simspeed')) || 1))
   let t = 0
   let frame = 0
   s.later(60, () =>

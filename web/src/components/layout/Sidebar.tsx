@@ -214,9 +214,9 @@ export function Sidebar({
         <Link to="/" onClick={onNavigate} className="flex h-16 shrink-0 items-center gap-vesper-2 border-b border-b-vesper-border-tertiary pl-vesper-6 outline-none focus-visible:shadow-vesper-focus-ring">
           <Tenstorrent className="ml-vesper-half h-6 w-6 shrink-0 text-vesper-teal-500" aria-hidden />
           <Typography as="span" variant="heading-sm" className={cn('shrink-0 font-normal text-vesper-text-primary transition-opacity duration-vesper-default ease-out', collapsed && 'pointer-events-none opacity-0')}>
-            Tacit
+            TT-Robotics
           </Typography>
-          {collapsed && <span className="sr-only">Tacit, go to Skills</span>}
+          {collapsed && <span className="sr-only">TT-Robotics, go to Skills</span>}
         </Link>
       )}
       <div className="flex min-h-0 flex-1 flex-col overflow-x-hidden overflow-y-auto">

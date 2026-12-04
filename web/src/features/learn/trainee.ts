@@ -3,7 +3,7 @@ import { create } from 'zustand'
 import { useProgress, type ProgressEntry } from '@/lib/api/learn'
 import { useUsers } from '@/lib/api/queries'
 
-const KEY = 'tacit.trainee'
+const KEY = 'tt-robotics.trainee'
 
 function read(): string | null {
   try {

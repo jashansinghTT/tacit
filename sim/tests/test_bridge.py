@@ -5,12 +5,12 @@ import pytest
 
 pytest.importorskip("zmq")
 
-from tacit_sim import task  # noqa: E402
-from tacit_sim.bridge.client import BridgeTimeout, RemoteEnv, RemoteError, check  # noqa: E402
-from tacit_sim.bridge.env import EpisodeEnv, run_policy  # noqa: E402
-from tacit_sim.bridge.protocol import ProtocolError, decode, encode  # noqa: E402
-from tacit_sim.bridge.server import BridgeServer  # noqa: E402
-from tacit_sim.policy import PolicyController  # noqa: E402
+from tt_robotics_sim import task  # noqa: E402
+from tt_robotics_sim.bridge.client import BridgeTimeout, RemoteEnv, RemoteError, check  # noqa: E402
+from tt_robotics_sim.bridge.env import EpisodeEnv, run_policy  # noqa: E402
+from tt_robotics_sim.bridge.protocol import ProtocolError, decode, encode  # noqa: E402
+from tt_robotics_sim.bridge.server import BridgeServer  # noqa: E402
+from tt_robotics_sim.policy import PolicyController  # noqa: E402
 
 
 def _spec(program):

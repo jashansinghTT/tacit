@@ -15,7 +15,7 @@ export const TARGETS: Record<string, Vec3> = {
 }
 
 /**
- * The scene in the sim's `tacit-sim-scene/1` shape (as `GET /api/robot/scene` returns it): the
+ * The scene in the sim's `tt-robotics-sim-scene/1` shape (as `GET /api/robot/scene` returns it): the
  * Menagerie Panda's kinematic tree, the table, the program's objects and bins. Meshes are left
  * out so mock mode draws the arm from primitives and never asks the backend for GLBs.
  */
@@ -23,7 +23,7 @@ export function mockScene(): SimScene {
   const hinge = (name: string, i: number, range: [number, number]) => ({ name, type: 'hinge' as const, axis: [0, 0, 1] as Vec3, range, qpos_index: i })
   const h = Math.SQRT1_2
   return {
-    format: 'tacit-sim-scene/1',
+    format: 'tt-robotics-sim-scene/1',
     dt: 1 / 30,
     program: [
       { op: 'pick', object: 'bracket' }, { op: 'place', target: 'slot A' },

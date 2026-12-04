@@ -3,7 +3,7 @@ steps are the timeline's drafts, its title a placeholder), and keeps saying so u
 answering.
 
 Runs only with QA_D40=1, because it starts and stops an app instance of its own (QA's, on QA_D40_PORT with a fresh
-home; it never starts or stops a model). The first start points TACIT_LLM_URL at a closed port, so the LLM refuses
+home; it never starts or stops a model). The first start points TT_ROBOTICS_LLM_URL at a closed port, so the LLM refuses
 while vision and speech answer as usual; the second start is the same home with the real LLM. With QA_D40_UI=1 it also
 runs `web/e2e/v2/d40.qa.ts` against each state (step 01's panel, light and dark).
 """
@@ -42,14 +42,14 @@ def _closed_port() -> int:
 
 
 class Instance:
-    """QA's own `tacit serve` on PORT; only this test starts or stops it."""
+    """QA's own `tt-robotics serve` on PORT; only this test starts or stops it."""
 
     def __init__(self, binary: str, home: Path, log: Path):
         self.binary, self.home, self.log, self.proc = binary, home, log, None
 
     def start(self, extra: dict[str, str]) -> None:
-        env = {**os.environ, "TACIT_HOME": str(self.home), "TACIT_SEED": "0", **extra}
-        env.pop("TACIT_FAULT", None)
+        env = {**os.environ, "TT_ROBOTICS_HOME": str(self.home), "TT_ROBOTICS_SEED": "0", **extra}
+        env.pop("TT_ROBOTICS_FAULT", None)
         with self.log.open("a") as out:
             out.write(f"\n--- {qa.utc_stamp()} start {' '.join(f'{k}={v}' for k, v in extra.items()) or '(real LLM)'}\n")
             out.flush()
@@ -77,14 +77,14 @@ class Instance:
 
 @pytest.fixture(scope="module")
 def instance():
-    binary = os.environ.get("QA_TACIT") or shutil.which("tacit")
+    binary = os.environ.get("QA_TT_ROBOTICS") or shutil.which("tt-robotics")
     if not binary:
-        pytest.skip("no tacit binary to serve the instance (set QA_TACIT)")
+        pytest.skip("no tt-robotics binary to serve the instance (set QA_TT_ROBOTICS)")
     if qa.app_up(URL):
         pytest.fail(f"something already answers on {URL}; pick another QA_D40_PORT")
-    home = Path(os.environ.get("QA_D40_HOME") or Path.home() / ".cache" / "tacit-qa" / f"home-d40-{qa.utc_stamp()}")
+    home = Path(os.environ.get("QA_D40_HOME") or Path.home() / ".cache" / "tt-robotics-qa" / f"home-d40-{qa.utc_stamp()}")
     (home / "data").mkdir(parents=True, exist_ok=True)
-    src = Path(os.environ.get("QA_D40_SAMPLES") or Path(os.environ.get("QA_TACIT_HOME", Path.home() / ".tacit")) / "data")
+    src = Path(os.environ.get("QA_D40_SAMPLES") or Path(os.environ.get("QA_TT_ROBOTICS_HOME", Path.home() / ".tt-robotics")) / "data")
     for part in ("samples", "models"):   # the downloaded samples, read-only: no second download
         if (src / part).exists() and not (home / "data" / part).exists():
             (home / "data" / part).symlink_to(src / part)
@@ -94,7 +94,7 @@ def instance():
 
 
 def _process(cli, sid: str, rec, label: str) -> None:
-    env = qa.cli_env({"TACIT_URL": URL, "TACIT_HOME": str(qa.EMPTY_HOME)})
+    env = qa.cli_env({"TT_ROBOTICS_URL": URL, "TT_ROBOTICS_HOME": str(qa.EMPTY_HOME)})
     with rec.time(f"process ({label})", 1800):
         p = cli.run(["skill", "process", sid, "--json"], timeout=1800, env=env)
     rec.save(f"process_{label}.txt", f"$ {cli.via} skill process {sid} --json\nexit {p.returncode}\n--- stdout\n{p.stdout}\n--- stderr\n{p.stderr}")
@@ -104,7 +104,7 @@ def _process(cli, sid: str, rec, label: str) -> None:
 def _ui(sid: str, expect: str, rec) -> None:
     if os.environ.get("QA_D40_UI") != "1":
         return
-    env = {**os.environ, "TACIT_E2E_BASE": URL, "QA_D40_SKILL": sid, "QA_D40_EXPECT": expect,
+    env = {**os.environ, "TT_ROBOTICS_E2E_BASE": URL, "QA_D40_SKILL": sid, "QA_D40_EXPECT": expect,
            "QA_RUN_STAMP": f"d40-{expect}"}
     env.pop("QA_MOCK", None)
     p = subprocess.run(["npx", "playwright", "test", "-c", "e2e/v2/qa.config.ts", "d40", "--reporter=line"],
@@ -115,9 +115,9 @@ def _ui(sid: str, expect: str, rec) -> None:
 
 def test_a_skill_written_without_the_llm_says_so_until_step_01_runs_with_it(instance, cli, rec):
     if not cli.via:
-        pytest.skip("no tt tacit or tacit to run the step's command")
+        pytest.skip("no tt tacit or tt-robotics to run the step's command")
     # 1. The LLM refuses (a closed port); vision and speech answer as usual.
-    instance.start({"TACIT_LLM_URL": f"http://127.0.0.1:{_closed_port()}"})
+    instance.start({"TT_ROBOTICS_LLM_URL": f"http://127.0.0.1:{_closed_port()}"})
     with httpx.Client(base_url=URL, timeout=60) as api:
         sid = qa.ok_json(api.post("/api/skills", json={"source": "sample", "sample_id": SAMPLE}), "POST /api/skills")["skill_id"]
         rec.note(f"skill {sid} from {SAMPLE} on {URL} (home {instance.home})")

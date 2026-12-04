@@ -20,10 +20,10 @@ from pathlib import Path
 import httpx
 import pytest
 
-BASE = os.environ.get("TACIT_URL", "http://127.0.0.1:8710").rstrip("/")
+BASE = os.environ.get("TT_ROBOTICS_URL", "http://127.0.0.1:8710").rstrip("/")
 WS_BASE = BASE.replace("http://", "ws://", 1).replace("https://", "wss://", 1)
 REPO = Path(__file__).resolve().parents[3]
-EVIDENCE = Path(os.environ.get("QA_EVIDENCE", Path.home() / "tacit" / ".orchestration" / "v2" / "evidence" / "qa"))
+EVIDENCE = Path(os.environ.get("QA_EVIDENCE", Path.home() / "tt-robotics" / ".orchestration" / "v2" / "evidence" / "qa"))
 STRICT = os.environ.get("QA_STRICT") == "1"
 HARDWARE_OWNER = os.environ.get("QA_HARDWARE_OWNER") == "1"
 PRESET = os.environ.get("QA_PRESET", "quick")          # "realistic" is the Done-means run
@@ -120,14 +120,14 @@ def models_or_skip(api: httpx.Client) -> dict:
 
 # ------------------------------------------------------------------------------------ CLIs
 class Cli:
-    """One way to run Tacit's commands: `tt tacit <verb>` (the product) or `tacit <verb>` (before tt has it).
+    """One way to run TT-Robotics' commands: `tt tacit <verb>` (the product) or `tt-robotics <verb>` (before tt has it).
 
-    `QA_TT` / `QA_TACIT` override the binaries. `via` says which one ran, so the evidence is exact.
+    `QA_TT` / `QA_TT_ROBOTICS` override the binaries. `via` says which one ran, so the evidence is exact.
     """
 
     def __init__(self):
         self.tt = os.environ.get("QA_TT") or shutil.which("tt")
-        self.tacit = os.environ.get("QA_TACIT") or shutil.which("tacit")
+        self.tt_robotics = os.environ.get("QA_TT_ROBOTICS") or shutil.which("tt-robotics")
         self.tt_has_tacit = bool(self.tt) and self._ok([self.tt, "tacit", "--help"])
 
     @staticmethod
@@ -141,18 +141,18 @@ class Cli:
     def via(self) -> str | None:
         if self.tt_has_tacit:
             return "tt tacit"
-        if self.tacit:
-            return "tacit"
+        if self.tt_robotics:
+            return "tt-robotics"
         return None
 
     def prefix(self, require_tt: bool = False) -> list[str]:
         if self.tt_has_tacit:
             return [self.tt, "tacit"]
         if require_tt:
-            not_landed("`tt tacit` (tt on PATH with the tacit command; set QA_TT)")
-        if self.tacit:
-            return [self.tacit]
-        not_landed("the `tacit` command (neither `tt tacit` nor `tacit` is installed; set QA_TT or QA_TACIT)")
+            not_landed("`tt tacit` (tt on PATH with the tt-robotics command; set QA_TT)")
+        if self.tt_robotics:
+            return [self.tt_robotics]
+        not_landed("the `tt-robotics` command (neither `tt tacit` nor `tt-robotics` is installed; set QA_TT or QA_TT_ROBOTICS)")
         return []
 
     def argv_for(self, tt_argv: list[str], require_tt: bool = False) -> list[str]:
@@ -180,18 +180,18 @@ class Cli:
         return run([self.tt, *args], timeout=timeout, env=env)
 
 
-EMPTY_HOME = Path(os.environ.get("TMPDIR", "/tmp")) / f"tacit-qa-empty-home-{os.getuid()}"
+EMPTY_HOME = Path(os.environ.get("TMPDIR", "/tmp")) / f"tt-robotics-qa-empty-home-{os.getuid()}"
 
 
 def cli_env(extra: dict | None = None) -> dict:
-    """The CLI finds the app through $TACIT_HOME/run/app.json before TACIT_URL (CONTRACT 4). QA_TACIT_HOME is the
-    home of the app under test (unset: the CLI's own default, ~/.tacit installed). A caller that targets another
-    app passes TACIT_HOME=EMPTY_HOME with its TACIT_URL, so app.json cannot send it elsewhere."""
-    e = {**os.environ, "TACIT_URL": BASE, "NO_COLOR": "1", "PYTHONUNBUFFERED": "1"}
-    if os.environ.get("QA_TACIT_HOME"):
-        e["TACIT_HOME"] = os.environ["QA_TACIT_HOME"]
+    """The CLI finds the app through $TT_ROBOTICS_HOME/run/app.json before TT_ROBOTICS_URL (CONTRACT 4). QA_TT_ROBOTICS_HOME is the
+    home of the app under test (unset: the CLI's own default, ~/.tt-robotics installed). A caller that targets another
+    app passes TT_ROBOTICS_HOME=EMPTY_HOME with its TT_ROBOTICS_URL, so app.json cannot send it elsewhere."""
+    e = {**os.environ, "TT_ROBOTICS_URL": BASE, "NO_COLOR": "1", "PYTHONUNBUFFERED": "1"}
+    if os.environ.get("QA_TT_ROBOTICS_HOME"):
+        e["TT_ROBOTICS_HOME"] = os.environ["QA_TT_ROBOTICS_HOME"]
     e.update(extra or {})
-    if e.get("TACIT_HOME") == str(EMPTY_HOME):
+    if e.get("TT_ROBOTICS_HOME") == str(EMPTY_HOME):
         EMPTY_HOME.mkdir(parents=True, exist_ok=True)
     return e
 

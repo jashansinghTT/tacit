@@ -12,7 +12,7 @@ import sys
 import urllib.request
 from pathlib import Path
 
-BASE = os.environ.get("TACIT_URL", "http://127.0.0.1:8710").rstrip("/")
+BASE = os.environ.get("TT_ROBOTICS_URL", "http://127.0.0.1:8710").rstrip("/")
 
 
 def delete(path: str) -> int:

@@ -1,4 +1,4 @@
-// Types for the Tacit backend API. Source of truth: docs/API.md (v1 contract).
+// Types for the TT-Robotics backend API. Source of truth: docs/API.md (v1 contract).
 // Times are seconds unless a field ends in `_ms`. Pixel coordinates are source-video pixels.
 
 export type Vec2 = [number, number]
@@ -28,9 +28,9 @@ export interface ApiErrorBody {
 export interface Health {
   ok: boolean
   version: string
-  /** TACIT_HOME of the app that answered. */
+  /** TT_ROBOTICS_HOME of the app that answered. */
   home?: string
-  /** The data directory (TACIT_DATA, else `<home>/data`); proposed addition to CONTRACT 1. */
+  /** The data directory (TT_ROBOTICS_DATA, else `<home>/data`); proposed addition to CONTRACT 1. */
   data?: string
   recipe?: string
   pid?: number
@@ -54,11 +54,11 @@ export interface BoxModel {
   history_ms?: number[]
 }
 
-/** Who serves a model group (CONTRACT 2b): Tacit stops only what it started. */
+/** Who serves a model group (CONTRACT 2b): TT-Robotics stops only what it started. */
 export interface GroupServedBy {
   bundle: string
   container: string | null
-  started_by_tacit: boolean
+  started_by_tt_robotics: boolean
 }
 
 export interface BoxChip {
@@ -724,7 +724,7 @@ export interface PipelineStep {
   /** Serve steps only. */
   group?: string
   bundle?: string
-  /** An optional group (DECISIONS 22): Tacit works without it; only what needs it waits. */
+  /** An optional group (DECISIONS 22): TT-Robotics works without it; only what needs it waits. */
   optional?: boolean
   /** The board's view of a serve step's group: ready, booting, blocked or absent. */
   state?: 'ready' | 'booting' | 'blocked' | 'absent' | string

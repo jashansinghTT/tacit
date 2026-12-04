@@ -141,7 +141,7 @@ function SideVideo({ label, src, seekTo, seekKey, testId }: { label: string; src
           {label}
         </Typography>
       </figcaption>
-      <div className="relative aspect-video overflow-hidden rounded-vesper-2 bg-tacit-media">
+      <div className="relative aspect-video overflow-hidden rounded-vesper-2 bg-tt-robotics-media">
         {src ? (
           <video ref={ref} src={src} className="size-full object-contain" controls muted playsInline preload="metadata" aria-label={label} data-testid={testId} />
         ) : (
@@ -317,7 +317,7 @@ export function AuditTab({ skill }: { skill: Skill }) {
   const name = first(skill.expert.name)
 
   return (
-    <div className="mx-auto flex w-full max-w-tacit-column flex-col gap-vesper-10 px-vesper-6 pb-vesper-16" data-testid="audit-tab">
+    <div className="mx-auto flex w-full max-w-tt-robotics-column flex-col gap-vesper-10 px-vesper-6 pb-vesper-16" data-testid="audit-tab">
       <StepPanel
         stepKey="audit"
         index={0}

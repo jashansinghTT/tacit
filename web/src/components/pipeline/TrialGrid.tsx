@@ -75,7 +75,7 @@ function ArmRow({ label, episodes, testId, onWatch }: { label: string; episodes:
               className={cn(
                 'size-2.5 rounded-[2px]',
                 onWatch && 'cursor-pointer',
-                e.success ? 'bg-[var(--tacit-chart-1)]' : 'border-[1.5px] border-vesper-border-error-base bg-transparent',
+                e.success ? 'bg-[var(--tt-robotics-chart-1)]' : 'border-[1.5px] border-vesper-border-error-base bg-transparent',
                 active === i && 'outline-2 outline-offset-1 outline-vesper-border-strong',
               )}
             />
@@ -138,7 +138,7 @@ export function TrialGrid({ ev, skillId }: { ev: EvalInfo; skillId?: string }) {
         </Typography>
         <ul className="flex items-center gap-vesper-4" aria-hidden>
           <li className="flex items-center gap-vesper-2">
-            <span className="size-2.5 rounded-[2px] bg-[var(--tacit-chart-1)]" />
+            <span className="size-2.5 rounded-[2px] bg-[var(--tt-robotics-chart-1)]" />
             <Typography as="span" variant="label-xs" className="text-vesper-text-secondary">
               Succeeded
             </Typography>

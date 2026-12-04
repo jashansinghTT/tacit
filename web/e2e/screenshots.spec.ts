@@ -2,9 +2,9 @@ import { mkdirSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { test, expect, REAL, studioUrl } from './fixtures'
 
-// Screenshots of every route in light and dark, for design review. They go to TACIT_SHOTS_DIR
+// Screenshots of every route in light and dark, for design review. They go to TT_ROBOTICS_SHOTS_DIR
 // (default test-results/screenshots/<mock|real>/), never into tracked files.
-const out = (process.env.TACIT_SHOTS_DIR ?? fileURLToPath(new URL(`../test-results/screenshots/${REAL ? 'real' : 'mock'}/`, import.meta.url))).replace(/\/?$/, '/')
+const out = (process.env.TT_ROBOTICS_SHOTS_DIR ?? fileURLToPath(new URL(`../test-results/screenshots/${REAL ? 'real' : 'mock'}/`, import.meta.url))).replace(/\/?$/, '/')
 mkdirSync(out, { recursive: true })
 
 const ROUTES: [string, string, string][] = [
@@ -34,7 +34,7 @@ for (const theme of ['light', 'dark'] as const) {
   for (const [name, path, testId] of ROUTES) {
     test(`screenshot ${name} (${theme})`, async ({ page }) => {
       test.skip(REAL && (path.includes('sk_sort') || path === '/_primitives'), 'mock only')
-      await page.addInitScript((t) => localStorage.setItem('tacit-theme', t), theme)
+      await page.addInitScript((t) => localStorage.setItem('tt-robotics-theme', t), theme)
       await page.goto(path)
       await expect(page.getByTestId(testId)).toBeVisible()
       await page.waitForTimeout(2000)

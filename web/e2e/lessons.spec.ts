@@ -16,9 +16,9 @@ async function asTrainee(page: Page, name: string | null, theme: 'light' | 'dark
     ([n, t]) => {
       if (sessionStorage.getItem('e2e.seeded')) return
       sessionStorage.setItem('e2e.seeded', '1')
-      localStorage.setItem('tacit-theme', t!)
-      if (n) localStorage.setItem('tacit.trainee', n)
-      else localStorage.removeItem('tacit.trainee')
+      localStorage.setItem('tt-robotics-theme', t!)
+      if (n) localStorage.setItem('tt-robotics.trainee', n)
+      else localStorage.removeItem('tt-robotics.trainee')
     },
     [name, theme],
   )

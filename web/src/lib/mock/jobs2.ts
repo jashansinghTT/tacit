@@ -66,10 +66,10 @@ function fmtSecs(s: number) {
   return `${Math.floor(s / 60)}m ${String(Math.round(s % 60)).padStart(2, '0')}s`
 }
 
-/** The kinds the fault switch fails, like TACIT_FAULT (mock: localStorage `tacit.mock.fault`). */
+/** The kinds the fault switch fails, like TT_ROBOTICS_FAULT (mock: localStorage `tt-robotics.mock.fault`). */
 function faultKinds(): Set<string> {
   try {
-    return new Set((localStorage.getItem('tacit.mock.fault') ?? '').split(',').map((s) => s.trim()).filter(Boolean))
+    return new Set((localStorage.getItem('tt-robotics.mock.fault') ?? '').split(',').map((s) => s.trim()).filter(Boolean))
   } catch {
     return new Set()
   }
@@ -85,10 +85,10 @@ export function startJob2(spec: JobSpec): string {
         stage: spec.plan[0].name,
         atFrac: 0.05,
         card: {
-          cause: 'injected fault (TACIT_FAULT)',
-          detail: `TACIT_FAULT=${[...faultKinds()].sort().join(',')} was set when the app started: ${spec.kind} jobs fail at their first stage`,
-          evidence: `InjectedFault: TACIT_FAULT=${[...faultKinds()].sort().join(',')} was set when the app started (jobs.py:175 in _maybe_fault)`,
-          actions: [{ label: 'Restart the app without TACIT_FAULT', kind: 'command', command: 'unset TACIT_FAULT' }],
+          cause: 'injected fault (TT_ROBOTICS_FAULT)',
+          detail: `TT_ROBOTICS_FAULT=${[...faultKinds()].sort().join(',')} was set when the app started: ${spec.kind} jobs fail at their first stage`,
+          evidence: `InjectedFault: TT_ROBOTICS_FAULT=${[...faultKinds()].sort().join(',')} was set when the app started (jobs.py:175 in _maybe_fault)`,
+          actions: [{ label: 'Restart the app without TT_ROBOTICS_FAULT', kind: 'command', command: 'unset TT_ROBOTICS_FAULT' }],
         },
       },
     }
@@ -222,7 +222,7 @@ function compute(j: MockJob, now = elapsed(j)): Computed {
           ...(spec.cli ? [{ label: 'Run it again', kind: 'retry' as const, command: spec.cli.command }] : []),
           { label: 'Read the log', kind: 'log' as const, command: logsCommand(j.id, false) },
         ],
-        log_path: `/home/tacit/.tacit/data/jobs/${j.id}.jsonl`,
+        log_path: `/home/tt-robotics/.tt-robotics/data/jobs/${j.id}.jsonl`,
         log_line: lines.findIndex((l) => l.level === 'error') + 1 || null,
       }
     } else error = 'interrupted by a backend restart'

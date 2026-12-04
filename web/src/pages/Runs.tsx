@@ -167,7 +167,7 @@ export default function RunsPage() {
           }
           command={<CommandBlock command="tt tacit jobs" label="Jobs command" note="Lists the same jobs in a terminal on the box." />}
         >
-          Every job Tacit runs (turning a video into a skill, building a dataset, training, evaluating, exporting) shows up here with its command and its log.
+          Every job TT-Robotics runs (turning a video into a skill, building a dataset, training, evaluating, exporting) shows up here with its command and its log.
         </EmptyState>
       </div>
     )

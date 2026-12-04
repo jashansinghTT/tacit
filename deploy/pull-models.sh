@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
-# Pull every Tacit model package (image + weights) so serving never waits on the Hub.
+# Pull every TT-Robotics model package (image + weights) so serving never waits on the Hub.
 set -uo pipefail
-TTM="${TTM:-$HOME/tacit/.tools/ttm/bin/tt-model}"
-LOG_DIR="${LOG_DIR:-$HOME/tacit/logs}"
+TTM="${TTM:-$HOME/tt-robotics/.tools/ttm/bin/tt-model}"
+LOG_DIR="${LOG_DIR:-$HOME/tt-robotics/logs}"
 mkdir -p "$LOG_DIR"
 PKGS=(
   changh95/hamer-p150

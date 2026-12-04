@@ -1,8 +1,8 @@
 import numpy as np
 
-from tacit_sim.env import SimEnv
-from tacit_sim.ik import gripper_yaw, top_down, wrap_period
-from tacit_sim.scene import HOME_QPOS
+from tt_robotics_sim.env import SimEnv
+from tt_robotics_sim.ik import gripper_yaw, top_down, wrap_period
+from tt_robotics_sim.scene import HOME_QPOS
 
 
 def test_ik_reaches_top_down_targets(sort2):

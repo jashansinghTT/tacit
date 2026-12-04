@@ -3,7 +3,7 @@
 #
 #   scripts/e2e/ui.sh [--no-merge] [--no-build] [playwright args...]     e.g. scripts/e2e/ui.sh -g F7
 #
-# - Throwaway checkout: $QA_UI_WT (default ~/tacit-wt/qa-ui) on local branch qa/ui-merge = main + work/web +
+# - Throwaway checkout: $QA_UI_WT (default ~/tt-robotics-wt/qa-ui) on local branch qa/ui-merge = main + work/web +
 #   work/web-learn + work/web-exchange + work/web-robot (+ $QA_UI_EXTRA). Never pushed. A branch that does not
 #   merge cleanly is left out and reported.
 # - Served by `vite preview` on $QA_WEB_PORT (default 5790) with the app's own proxy to the backend on 8710.
@@ -12,7 +12,7 @@
 set -euo pipefail
 
 QA="$(cd "$(dirname "$0")/../.." && pwd)"
-UI="${QA_UI_WT:-$HOME/tacit-wt/qa-ui}"
+UI="${QA_UI_WT:-$HOME/tt-robotics-wt/qa-ui}"
 PORT="${QA_WEB_PORT:-5790}"
 BRANCHES=(work/web work/web-learn work/web-exchange work/web-robot ${QA_UI_EXTRA:-})
 merge=1 build=1

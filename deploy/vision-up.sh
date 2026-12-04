@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Start the tacit-vision cohost group (HaMeR, Gaze-LLE, RF-DETR, VGGT-1B) on chip 0 and wait
+# Start the tt-robotics-vision cohost group (HaMeR, Gaze-LLE, RF-DETR, VGGT-1B) on chip 0 and wait
 # until every member answers: ports 21000-21003, cohost status on 21004.
 #
 #   deploy/vision-up.sh [--timeout SECONDS]      # default 2400 (a cold boot compiles ~20 min)
@@ -11,8 +11,8 @@
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-TT_MODEL="${TT_MODEL:-$HOME/tacit/.tools/ttm/bin/tt-model}"
-PKG="${PKG:-$HOME/tacit/build/cohost-vision}"
+TT_MODEL="${TT_MODEL:-$HOME/tt-robotics/.tools/ttm/bin/tt-model}"
+PKG="${PKG:-$HOME/tt-robotics/build/cohost-vision}"
 MANIFEST="$PKG/tt_kernel_manifest.json"
 NAME=tt-model-cohost-vision-p150
 BASE_PORT=21000

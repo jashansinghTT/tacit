@@ -75,7 +75,7 @@ export default function PrimitivesPage() {
   const preview = useCommandPreview('sk_sort', 'train', edited ? { ...TRAIN_DEFAULTS, steps, seeds, dagger } : null)
 
   return (
-    <div data-testid="page-primitives" className="mx-auto flex max-w-tacit-column flex-col gap-vesper-6 px-vesper-6 py-vesper-10">
+    <div data-testid="page-primitives" className="mx-auto flex max-w-tt-robotics-column flex-col gap-vesper-6 px-vesper-6 py-vesper-10">
       <Typography as="h2" variant="heading-xs">
         Command block
       </Typography>
@@ -104,7 +104,7 @@ export default function PrimitivesPage() {
           ]}
         />
       </div>
-      <CopyField label="Dataset path" value="~/.tacit/data/skills/sk_sort/robot/datasets/ds_8k2m" testId="demo-copyfield" />
+      <CopyField label="Dataset path" value="~/.tt-robotics/data/skills/sk_sort/robot/datasets/ds_8k2m" testId="demo-copyfield" />
 
       <Typography as="h2" variant="heading-xs">
         Step panels

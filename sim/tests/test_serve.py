@@ -6,10 +6,10 @@ import pytest
 
 pytest.importorskip("onnxruntime")
 
-from tacit_sim.client import ParityError, PolicyClient, PolicyServerLost, RemoteController  # noqa: E402
-from tacit_sim.features import ACT_DIM, CHUNK, OBS_DIM  # noqa: E402
-from tacit_sim.policy import PolicyController  # noqa: E402
-from tacit_sim.serve import export_onnx, make_server, parity_observations  # noqa: E402
+from tt_robotics_sim.client import ParityError, PolicyClient, PolicyServerLost, RemoteController  # noqa: E402
+from tt_robotics_sim.features import ACT_DIM, CHUNK, OBS_DIM  # noqa: E402
+from tt_robotics_sim.policy import PolicyController  # noqa: E402
+from tt_robotics_sim.serve import export_onnx, make_server, parity_observations  # noqa: E402
 
 
 @pytest.fixture(scope="module")
@@ -57,18 +57,18 @@ def test_server_endpoints(server):
 
 
 def test_parity_refuses_a_different_model(server, tmp_path, tiny_policy):
-    from tacit_sim import train_policy
+    from tt_robotics_sim import train_policy
 
     srv, url = server
     other = train_policy(tiny_policy["demos"].path, tmp_path / "other.pt", epochs=1, seed=7)["policy_path"]
-    from tacit_sim.serve import Backend
+    from tt_robotics_sim.serve import Backend
     srv.backend = Backend(other)          # the server now runs another model under the same /info
     with pytest.raises(ParityError):
         PolicyClient(url).parity_check()
 
 
 def test_controller_falls_back_then_holds_then_gives_up(server, sort2):
-    from tacit_sim.env import SimEnv
+    from tt_robotics_sim.env import SimEnv
 
     srv, url = server
     env = SimEnv(sort2, seed=3)
@@ -88,8 +88,8 @@ def test_controller_falls_back_then_holds_then_gives_up(server, sort2):
 
 
 def test_remote_episodes_match_local_ones(server, sort2, tiny_policy):
-    from tacit_sim import task
-    from tacit_sim.evaluate import evaluate
+    from tt_robotics_sim import task
+    from tt_robotics_sim.evaluate import evaluate
 
     srv, url = server
     spec = {**task.default_spec(sort2), "horizon_s_per_task": 3.0}     # short: the tiny policy only times out
@@ -102,8 +102,8 @@ def test_remote_episodes_match_local_ones(server, sort2, tiny_policy):
 
 
 def test_soak_counts_everything(server, sort2):
-    from tacit_sim import task
-    from tacit_sim.client import soak
+    from tt_robotics_sim import task
+    from tt_robotics_sim.client import soak
 
     srv, url = server
     seen = []
@@ -117,8 +117,8 @@ def test_soak_counts_everything(server, sort2):
 
 
 def test_a_dead_server_fails_the_episode_not_the_run(sort2):
-    from tacit_sim.client import PolicyClient
-    from tacit_sim.runner import run_episode
+    from tt_robotics_sim.client import PolicyClient
+    from tt_robotics_sim.runner import run_episode
 
     r = run_episode(sort2, "remote", 3_000_000, remote_client=PolicyClient("http://127.0.0.1:9", timeout_s=0.05),
                     max_seconds=5)
@@ -130,8 +130,8 @@ def test_without_onnx_the_server_serves_torch_and_says_so(monkeypatch, tmp_path,
     import shutil
     import sys
 
-    from tacit_sim.control import Unsupported
-    from tacit_sim.exports import export
+    from tt_robotics_sim.control import Unsupported
+    from tt_robotics_sim.exports import export
 
     pol = tmp_path / "best.pt"
     shutil.copyfile(tiny_policy["train"]["policy_path"], pol)

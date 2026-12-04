@@ -1,13 +1,13 @@
 {
-  "name": "tacit-web",
+  "name": "tt-robotics-web",
   "private": true,
   "version": "0.1.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "dev:mock": "VITE_TACIT_MOCK=1 vite",
+    "dev:mock": "VITE_TT_ROBOTICS_MOCK=1 vite",
     "build": "tsc -b && vite build",
-    "build:mock": "tsc -b && VITE_TACIT_MOCK=1 vite build --outDir dist-mock",
+    "build:mock": "tsc -b && VITE_TT_ROBOTICS_MOCK=1 vite build --outDir dist-mock",
     "preview": "vite preview",
     "typecheck": "tsc -b --noEmit",
     "lint": "eslint . --max-warnings 0",

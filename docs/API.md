@@ -1,4 +1,4 @@
-# Tacit backend API (v1 contract)
+# TT-Robotics backend API (v1 contract)
 
 Base: `http://127.0.0.1:8710`. JSON unless noted. Times are seconds (floats) unless the field
 ends in `_ms`. Image and audio payloads over WebSockets are base64 strings. Media files are served
@@ -7,7 +7,7 @@ under `/media/...` (URLs in responses are absolute paths on the same origin).
 Every response that used a model includes `served_by`: a list of
 `{model, chip, backend: "tt"|"cpu"|"cache"|"mock", ms}` so the UI can badge non-TT results.
 
-The web client sends `X-Tacit-User: <user_id>` (demo persona). Seeded users:
+The web client sends `X-TT-Robotics-User: <user_id>` (demo persona); `X-Tacit-User`, its name before 2026-12-04, is still read. Seeded users:
 `u_maria` (expert), `u_sam` (trainee), `u_priya` (manager), `u_atlas` (buyer).
 
 ## System
@@ -19,7 +19,7 @@ The web client sends `X-Tacit-User: <user_id>` (demo persona). Seeded users:
 ```json
 {"host": "tt-blackhole-01", "updated_at": "2026-10-27T18:40:00Z",
  "chips": [
-  {"id": 0, "board": "p300c", "group": "tacit-vision", "status": "ok",
+  {"id": 0, "board": "p300c", "group": "tt-robotics-vision", "status": "ok",
    "models": [
      {"name": "HaMeR", "role": "3D hands", "port": 21000, "healthy": true, "p50_ms": 4.9, "calls": 1204, "backend": "tt"},
      {"name": "Gaze-LLE", "role": "gaze", "port": 21001, "healthy": true, "p50_ms": 7.1, "calls": 1204, "backend": "tt"}],
@@ -173,9 +173,9 @@ The sim frame is MuJoCo's: metres, z up. The web viewer converts to three.js y-u
 
 ### `GET /api/exchange/listings?q=&industry=&robot=&verified=true` → `[Listing]`
 `Listing`: `{id, skill_id, title, summary, thumb, preview_video, expert {id, name}, plant, industry, robot_types: ["franka", "ur5"], verified, consent, price: {training: 49, robot_deploy: 499, exclusive: 9900}, currency: "USD", royalty_split: {expert: 0.7, plant: 0.3}, licenses_sold, rating, created_at, demo: false}`
-### `GET /api/exchange/listings/{id}` → `Listing` plus `{"skill": Skill (no raw video), "contents": {"episodes": 200, "hours_of_motion": 0.4, "formats": ["tacit-json", "lerobot"]}, "terms": "..."}`
+### `GET /api/exchange/listings/{id}` → `Listing` plus `{"skill": Skill (no raw video), "contents": {"episodes": 200, "hours_of_motion": 0.4, "formats": ["tt-robotics-json", "lerobot"]}, "terms": "..."}`
 ### `POST /api/exchange/listings` `{"skill_id", "price": {...}, "royalty_split": {...}, "industry", "robot_types", "consent": {...}}` → `Listing`
-### `POST /api/exchange/listings/{id}/license` `{"license_type": "training|robot_deploy|exclusive"}` (buyer from `X-Tacit-User`) → `{"license_id": "lic_...", "receipt": {"amount": 499, "currency": "USD", "royalties": [{"to": "u_maria", "amount": 349.3}, {"to": "plant", "amount": 149.7}]}, "download": "/api/exchange/licenses/lic_.../pack.zip"}`
+### `POST /api/exchange/listings/{id}/license` `{"license_type": "training|robot_deploy|exclusive"}` (buyer from `X-TT-Robotics-User`) → `{"license_id": "lic_...", "receipt": {"amount": 499, "currency": "USD", "royalties": [{"to": "u_maria", "amount": 349.3}, {"to": "plant", "amount": 149.7}]}, "download": "/api/exchange/licenses/lic_.../pack.zip"}`
 ### `GET /api/exchange/library` (buyer) → `[{"license": {...}, "listing": {...}}]`
 ### `GET /api/exchange/licenses/{id}/pack.zip` → `application/zip`
 ### `GET /api/earnings` (expert) → `{"total": 1234.5, "currency": "USD", "by_month": [["2026-10", 349.3]], "entries": [{"at", "listing_id", "skill_title", "buyer", "license_type", "amount"}]}`
@@ -220,9 +220,9 @@ The contract between the v2 parts is `.orchestration/v2/CONTRACT.md`; this secti
 implemented. Everything above still works.
 
 ### Health and identity
-`GET /api/health` → `{"ok": true, "version": "2.0.0b1", "home": "/home/<user>/.tacit", "data": "/home/<user>/.tacit/data",
+`GET /api/health` → `{"ok": true, "version": "2.0.0b1", "home": "/home/<user>/.tt-robotics", "data": "/home/<user>/.tt-robotics/data",
 "recipe": "default", "pid": 41233}`. Cheap: no model probes. `home` tells this app from another checkout's; `data` (absolute)
-is where its skills, jobs and datasets live (`TACIT_DATA`, else `$TACIT_HOME/data`).
+is where its skills, jobs and datasets live (`TT_ROBOTICS_DATA`, else `$TT_ROBOTICS_HOME/data`).
 
 ### Skill content
 - The writer's task goal is the user's title (`title` once the user set it, else the title given at ingest);
@@ -258,18 +258,18 @@ Every long action is a job. The snapshot (`GET /api/jobs/{id}`, and every snapsh
   `failed` and `cancelled`.
 - `log_tail`: the last 50 log lines. A log line is `{"n", "t" (unix seconds), "level": "info|warn|error", "text"}`;
   `n` counts from 1. Stage starts and ends, progress details (at most every 2 s) and records of the
-  `tacit`/`tacit_sim` loggers made while the job runs are log lines. The whole log is in
+  `tt_robotics`/`tt_robotics_sim` loggers made while the job runs are log lines. The whole log is in
   `<data>/jobs/<id>.jsonl`.
 - `error`, when failed, is a failure card (tt-cli's shape):
   ```json
   {"cause": "VGGT-1B on chip 0 is not answering", "detail": "connection refused",
    "evidence": "log line 14: ModelUnavailable: VGGT-1B (chip 0) is unavailable: connection refused",
-   "log_line": 14, "traceback_path": "/home/<user>/.tacit/data/jobs/job_9f2a1c3b.traceback.txt",
+   "log_line": 14, "traceback_path": "/home/<user>/.tt-robotics/data/jobs/job_9f2a1c3b.traceback.txt",
    "consequence": "The job stopped at “3D check”; the 1 stage after it did not run.",
    "actions": [{"label": "See what each chip serves", "kind": "command", "command": "tt tacit status"},
                {"label": "Run it again", "kind": "retry", "command": "tt tacit skill verify sk_ab12cd"},
                {"label": "Read the log", "kind": "log", "command": "tt tacit logs job_9f2a1c3b"}],
-   "log_path": "/home/<user>/.tacit/data/jobs/job_9f2a1c3b.jsonl"}
+   "log_path": "/home/<user>/.tt-robotics/data/jobs/job_9f2a1c3b.jsonl"}
   ```
   `kind` is `command`, `retry`, `log` or `link` (with `href`). `evidence` is one line: the job's own error
   log line and its number (`log_line`); the Python traceback is not in the job log but in
@@ -292,12 +292,12 @@ Every long action is a job. The snapshot (`GET /api/jobs/{id}`, and every snapsh
 - `POST /api/skills/{id}/process`, `/verify` and `/audit` also return `command` (the job's `cli`).
 - New job kinds (robot): `task_check`, `dataset`, `train_v2`, `eval`, `export`, `deploy`, `soak`; and `run`
   (a skill's remaining steps, below).
-- Test-only fault switch: `TACIT_FAULT=<kind>[,<kind>…]` in the app's environment when it starts makes
+- Test-only fault switch: `TT_ROBOTICS_FAULT=<kind>[,<kind>…]` in the app's environment when it starts makes
   every job of those kinds fail when it starts its first stage (a job without stages, before its work),
-  with the card cause `injected fault (TACIT_FAULT)`. The job's own failure handling runs (a faulted
-  `process` job leaves its skill `failed`). Off unless set; `tacit up` and tt never set it.
+  with the card cause `injected fault (TT_ROBOTICS_FAULT)`. The job's own failure handling runs (a faulted
+  `process` job leaves its skill `failed`). Off unless set; `tt-robotics up` and tt never set it.
 
-Commands come from one renderer, `tacit.commands` (CONTRACT 2c): `render(verb, *args, **opts)` gives
+Commands come from one renderer, `tt_robotics.commands` (CONTRACT 2c): `render(verb, *args, **opts)` gives
 `{"command": "tt tacit train ds_8k2m --steps 20000 --seeds 3", "argv": [...]}` (`seeds=3` → `--seeds 3`,
 `True` → a bare flag, `None`/`False` dropped, lists joined by commas, `snake_case` → `--kebab-case`;
 `command` is `shlex.join(argv)`), and `render_tt(...)` the same for `tt serve …`, `tt model …`.
@@ -333,34 +333,35 @@ Commands come from one renderer, `tacit.commands` (CONTRACT 2c): `render(verb, *
   The UI runs a step by sending `run.params` (edited) to `run.path`, and shows `command` exactly as given.
   `command` is null when the step needs something that does not exist yet (a dataset, a policy).
 - `POST /api/pipeline/preview` `{skill_id|null, key, params}` → `{command, argv, unrendered, missing}`: the
-  command the step would run with these (edited) params, rendered by `tacit.commands` through the CONTRACT 4
+  command the step would run with these (edited) params, rendered by `tt_robotics.commands` through the CONTRACT 4
   grammar (`commands.GRAMMAR`: which API params are positionals and which are flags). Unedited params give
   the step's own `command`. `unrendered` names edited params the grammar has no flag for (they still reach
   the job); `missing` names positionals nobody knows yet (then `command` is null). 400 for an unknown step,
   404 for an unknown skill.
   Key `ingest` with `skill_id: null` (DECISIONS 32) previews New skill: `params {source: upload|sample|live,
   video, sample_id, title, expert, consent}` → `tt tacit skill ingest <video> [--title T] [--expert NAME]
-  [--consent]`. A sample renders the path `tacit setup` stored it at, an upload the file's name; no file
+  [--consent]`. A sample renders the path `tt-robotics setup` stored it at, an upload the file's name; no file
   yet gives `missing: ["video"]`; `source: live` gives `command: null` and `note` ("live capture runs in the
   browser; the CLI ingests a recorded file"). 404 for an unknown sample.
   Key `audit` with a skill (Skill → Audit) previews the check of a worker's run: `params {video, worker}` →
   `tt tacit audit run <skill> <video> [--worker NAME]` (the file's name; no file yet gives `missing: ["video"]`).
-  The robot steps come from the robot part (`tacit.robot.api.pipeline_state`). If it raises, the page
+  The robot steps come from the robot part (`tt_robotics.robot.api.pipeline_state`). If it raises, the page
   still answers: every robot step is `failed` with the summary `Robot state unavailable: <error>`.
 
-### The tt contract (`tacit recipes`, `status`, `up`, `down`, `vision build`)
+### The tt contract (`tt-robotics recipes`, `status`, `up`, `down`, `vision build`)
 tt-cli runs these; their JSON is pinned by `tests/contract/` (which writes `recipes.json`, `status_up.json`
 and `status_down.json` for tt-cli's fakes). Progress and failure cards go to stderr; with `--json`,
 stdout holds only the JSON. Exit 0 ok, 1 error.
 
-- `tacit recipes --json` → `[recipe]`, no network and no probes. A recipe: `{name, default, path,
+- `tt-robotics recipes --json` → `[recipe]`, no network and no probes. A recipe: `{name, default, path,
   description, requires {arch, chips}, bundles, groups: [{name, bundle, source: local|hub, manifest_name,
   profile, chips, container, ports, status_url?, manifest?}], models: [{name, roles, model, bundle, url,
-  health, chips, cohosted_with}], ui: true, app_port}`. Recipes are TOML in `tacit/_recipes`
-  (`backend/tacit/recipes` in a checkout); `--recipe` takes a name or a path.
-- `tacit status --json` → `{version, home, recipe, ready, degraded, docker, app: {running, pid, url, healthy},
-  groups: [{name, title, bundle, state, chips, container, optional, started_by_tacit, members: [{name, key,
-  model, url, ready}], blocked_by?}]}`. Probes time out after 2 s; exit 0 even when nothing runs. A group is
+  health, chips, cohosted_with}], ui: true, app_port}`. Recipes are TOML in `tt_robotics/_recipes`
+  (`backend/tt_robotics/recipes` in a checkout); `--recipe` takes a name or a path.
+- `tt-robotics status --json` → `{version, home, recipe, ready, degraded, docker, app: {running, pid, url, healthy},
+  groups: [{name, title, bundle, state, chips, container, optional, started_by_tt_robotics, members: [{name, key,
+  model, url, ready}], blocked_by?}]}`. Probes time out after 2 s; exit 0 even when nothing runs. Each group and `app` also carries `started_by_tacit`, the same flag
+  under its old name, for the tt-cli versions that read it (`backend/tt_robotics/_legacy.py`). A group is
   recognised by its container name `tt-model-<manifest_name>-<profile>` on the group's chips, never by
   the manifest path it was served from or the image's `.repo` label. `state`: `ready` (every member
   answers its health URL and, for a co-host, its status port says ready), `booting` (our container runs,
@@ -368,40 +369,40 @@ stdout holds only the JSON. Exit 0 ok, 1 error.
   chip, or a member port answers with no container of ours; `blocked_by` says which). `ready` at the top
   is every required group ready and this home's app healthy; `degraded` is true when an optional group
   (DECISIONS 22: `optional = true` in the recipe; the default recipe marks `gr00t`) is not ready.
-- `tacit up [--recipe R] [--port N] [--wait 1800]`: refuses before doing anything if a group is blocked;
+- `tt-robotics up [--recipe R] [--port N] [--wait 1800]`: refuses before doing anything if a group is blocked;
   says "already running" if every group is ready and the app answers; otherwise reuses the groups that
   run, builds the local vision group if it is absent and not built, serves the absent groups in parallel
   (`tt-model serve <bundle or manifest> --device-id N --port P [--profile p150] --detach`, with
-  `TACIT_TT_MODEL`), waits for the booting ones, then starts the app detached (8710, or the next free
-  port unless `--port`; another Tacit home on the port counts as taken). If a group does not come up it
+  `TT_ROBOTICS_TT_MODEL`), waits for the booting ones, then starts the app detached (8710, or the next free
+  port unless `--port`; another TT-Robotics home on the port counts as taken). If a group does not come up it
   stops only the groups this run served that are not ready, keeps the rest, and does not start the app.
   An optional group is served (or reused) but never waited for; if it is blocked or its serve fails, `up`
-  says so and carries on. A recipe lists `optional` per group in `tacit recipes --json`.
-- `tacit down [--keep-models]`: stops the app (after checking the pid is Tacit's and answers for this
+  says so and carries on. A recipe lists `optional` per group in `tt-robotics recipes --json`.
+- `tt-robotics down [--keep-models]`: stops the app (after checking the pid is TT-Robotics' and answers for this
   home) and the groups `up` served; groups that were already running are left running. Idempotent.
-- Provenance is `$TACIT_HOME/run/state.json`: `{recipe, recipe_path, groups: {name: {container,
-  started_by_tacit, target, started_at}}, app: {started_by_tacit, pid, port, url}}`. The app writes
+- Provenance is `$TT_ROBOTICS_HOME/run/state.json`: `{recipe, recipe_path, groups: {name: {container,
+  started_by_tt_robotics, target, started_at}}, app: {started_by_tt_robotics, pid, port, url}}`. The app writes
   `run/app.json` (`{pid, host, port, url, home, version, started_at, log}`) while it runs.
-- `tacit vision build [--force]`: pulls the four member images the recipe pins (`tt-model pull
+- `tt-robotics vision build [--force]`: pulls the four member images the recipe pins (`tt-model pull
   <bundle>@<revision>`, only those docker lacks), builds the co-host image and renders
-  `$TACIT_HOME/build/cohost-vision/tt_kernel_manifest.json`; a second run with the same inputs does nothing.
+  `$TT_ROBOTICS_HOME/build/cohost-vision/tt_kernel_manifest.json`; a second run with the same inputs does nothing.
 
-### The `tacit` command line (CONTRACT 4)
-`tacit` is the console script of the `tacit` distribution; tt forwards `tt tacit <verb> …` to it.
+### The `tt-robotics` command line (CONTRACT 4)
+`tt-robotics` is the console script of the `tt-robotics` distribution; tt forwards `tt tacit <verb> …` to it.
 - The app: `serve` (foreground), `up`, `down`, `status`, `recipes`, `vision build`, `setup`, `open`.
 - The pipeline (HTTP clients of the running app): `skill ingest|list|show|consent|process|verify`,
   `run <video|skill> [--preset realistic|quick] [--from STEP] [--detach]` (uploads a video first, then starts
   the `run` job above and follows its one log), `jobs`, `logs <job> [--follow]`, `cancel <job>`,
   `audit run|show`, `lesson list|show`, and the robot verbs `task`, `dataset`, `train`, `eval`, `export`,
   `deploy`, `sim` (the robot part's, in `cli/robot.py`).
-- The app is found at `TACIT_URL`, else `$TACIT_HOME/run/app.json` (written by `tacit serve`), else
+- The app is found at `TT_ROBOTICS_URL`, else `$TT_ROBOTICS_HOME/run/app.json` (written by `tt-robotics serve`), else
   http://127.0.0.1:8710 (DECISIONS 19). An app that does not answer is a failure card naming how to start it.
-- Progress and failure cards go to stderr. A command's result goes to stdout: tables, `tacit logs` (so
-  `tacit logs <job> > job.log` keeps it), and with `--json` only the JSON (`{"ok": false, "error": card}`
+- Progress and failure cards go to stderr. A command's result goes to stdout: tables, `tt-robotics logs` (so
+  `tt-robotics logs <job> > job.log` keeps it), and with `--json` only the JSON (`{"ok": false, "error": card}`
   on failure). A verb that starts a job follows its log until it ends (`--detach` returns at once); a failed
   job ends in its own failure card. Exit codes: 0 ok, 1 error, 2 usage, 7 unsupported (with the next step),
   130 when you stop following (the job keeps running).
-- With `TACIT_FRONTEND=tt` (set by tt), hints name `tt launch tacit` and `tt tacit …`; otherwise `tacit …`.
+- With `TT_ROBOTICS_FRONTEND=tt` (set by tt), hints name `tt launch tacit` and `tt tacit …`; otherwise `tt-robotics …`.
 - `tests/contract/test_fixtures.py` checks that every name tt forwards exists; `tests/contract/test_grammar.py`
   checks `commands.GRAMMAR` (the preview's grammar) against the real verbs and flags.
 
@@ -410,21 +411,21 @@ stdout holds only the JSON. Exit 0 ok, 1 error.
   `x_<slug>`, so lists and progress show it; skills keep the `expert` object `{id, name, title}` both web
   UIs read. `POST /api/skills` takes `expert` (a name) and `consent` (truthy) in the multipart form or the
   JSON body; `PATCH /api/skills/{id}` takes `{"expert": "Name"}`; `POST /api/learn/sessions` takes
-  `{"trainee": "Name"}` (and returns `trainee_id`); `X-Tacit-User` keeps working for old clients.
+  `{"trainee": "Name"}` (and returns `trainee_id`); `X-TT-Robotics-User` keeps working for old clients.
 - `consent` on a skill: `{"motion_data": bool, "video": bool, "by": name|null, "at": time|null}`, with
   the v1 keys (`motion`, `raw_video`, `signed_by`, `signed_at`, `gaze`, `voice_text`) mirrored. A new skill
   has no consent until it is given (at capture, or `PATCH {"consent": {"motion_data": true, "by"?}}`;
-  `by` defaults to the expert). Exporting a person's motion calls `tacit.people.require_consent(skill)`,
+  `by` defaults to the expert). Exporting a person's motion calls `tt_robotics.people.require_consent(skill)`,
   which answers 409 `consent_required` (`detail.skill_id`, `detail.fix`) when `motion_data` is false.
-  CLI: `tacit skill ingest <video> --expert NAME --consent`, `tacit skill consent <skill> [--by NAME] [--revoke]`.
+  CLI: `tt-robotics skill ingest <video> --expert NAME --consent`, `tt-robotics skill consent <skill> [--by NAME] [--revoke]`.
 - `GET /api/box` adds `host_load: {cpu_pct, ram_pct, ram_gb (total), cpus}` (`host` stays the hostname,
   DECISIONS 16), `devices: [{index, board_type, temperature_c, power_w, aiclk_mhz, voltage_v, source}]`
-  and, per chip, `served_by: {bundle, container (when its container runs), started_by_tacit}`,
+  and, per chip, `served_by: {bundle, container (when its container runs), started_by_tt_robotics}`,
   `serve_command` (the `tt serve …` for its group), `recipe_group` and `optional`. Devices are read from
   `/sys/class/tenstorrent` and hwmon only: `tt device status` opens the devices through tt-smi and can
   block behind a chip another process holds, so the app never calls it. A value the firmware does not
   report (0, as power and voltage on these p300c cards) is null. `ps_command` is `tt model ps` (what serves
-  each chip, from a terminal), rendered by `tacit.commands`.
+  each chip, from a terminal), rendered by `tt_robotics.commands`.
 
 ### Robot v2 (simulation)
 The realistic robot pipeline: task, dataset, train, eval, export, deploy. Every number is
@@ -471,7 +472,7 @@ the job is created (`status`: `queued`, `running`, `done`, `failed`, `cancelled`
   false below 50% on train (a policy cannot learn what its teacher cannot do).
 - `POST /api/v2/robot/{skill_id}/datasets` `{"preset": "quick|realistic", "episodes", "workers": 6, "seed": 0,
   "source": "scripted|human|mix"}` → `{"job_id", "dataset_id"}`. Defaults: realistic 1,000 episodes, quick 200.
-  `human` generates each episode from the expert's own motion (MimicGen-style, `tacit_sim.mimic`): the skill's
+  `human` generates each episode from the expert's own motion (MimicGen-style, `tt_robotics_sim.mimic`): the skill's
   steps cut the twin's wrist path into reach and carry cycles, each new scene re-anchors one onto its part and
   bin, and only successes are kept; `mix` alternates scripted and human seeds. 409 `not_ready` (with
   `detail.next_step`) when the skill has no twin or its steps do not line up with its program (one step per
@@ -515,8 +516,8 @@ the job is created (`status`: `queued`, `running`, `done`, `failed`, `cancelled`
   reason). 404 unknown eval; 409 eval not done, skill not processed, or (an eval from before `task.json`) the
   task changed since; 400 a seed/arm/split the eval did not run.
 - `POST /api/v2/robot/exports` `{"source": "<dataset id>|<run id>|<skill id>", "format": "lerobot|lerobot-v21|npz|mcap|onnx"}`
-  → `{"job_id", "export_id"}`. `mcap` (ROS 2: `/joint_states`, `/tf`, `/tf_static`, `/tacit/joint_command`,
-  `/tacit/gripper_command`, `/tacit/phase`, `/tacit/task`, `/tacit/episode`; one file per episode) is validated
+  → `{"job_id", "export_id"}`. `mcap` (ROS 2: `/joint_states`, `/tf`, `/tf_static`, `/tt_robotics/joint_command`,
+  `/tt_robotics/gripper_command`, `/tt_robotics/phase`, `/tt_robotics/task`, `/tt_robotics/episode`; one file per episode) is validated
   by decoding every message back, and its manifest has `topics: [{topic, type, messages}]`; `onnx` takes a run
   (`policy.onnx` with the normalisation inside, plus `policy.onnx.json`) and is validated by ONNX Runtime
   against torch. `GET /api/v2/robot/exports/{id}` → `{id, source, format, files: [{path, bytes,
@@ -527,9 +528,9 @@ the job is created (`status`: `queued`, `running`, `done`, `failed`, `cancelled`
   wrist x/y/z, orientation quaternion x/y/z/w and thumb-index aperture in metres; `observation.hand_keypoints`
   21 x 3; `observation.gaze_target`; `observation.tracked` [hand, gaze] = 0 where the last value is held;
   `annotation.step` = the step's index or -1; `action` = the next frame's state) or `mcap` (one
-  `demonstration.mcap`: `/tacit/hand/{left,right}/keypoints` PoseArray and `/tacit/hand/{left,right}/wrist`
-  PoseStamped, only in frames where that hand was tracked; `/tacit/gaze/target` PointStamped;
-  `/tacit/detections` vision_msgs Detection2DArray in the video's pixels; `/tacit/step` and `/tacit/skill`
+  `demonstration.mcap`: `/tt_robotics/hand/{left,right}/keypoints` PoseArray and `/tt_robotics/hand/{left,right}/wrist`
+  PoseStamped, only in frames where that hand was tracked; `/tt_robotics/gaze/target` PointStamped;
+  `/tt_robotics/detections` vision_msgs Detection2DArray in the video's pixels; `/tt_robotics/step` and `/tt_robotics/skill`
   String JSON; `/tf_static` twin → `camera_optical`). Positions are in the skill's twin frame (the camera's frame
   turned y up and z towards the camera, metres as estimated from one camera). Its manifest adds
   `demonstration: {frames, fps, side, tracked: {hand, gaze}}`. 400 for another format, 404 no skill, 501
@@ -560,13 +561,13 @@ Every robot action route needs a processed skill (`status: ready`, DECISIONS 34)
 are `waiting` ("Needs 01: process the video", no command, no run call). Exports also need the expert's
 consent to motion data (409 `consent_required`).
 
-`tacit.robot.api.pipeline_state(skill_id)` gives the robot steps of `GET /api/skills/{id}/pipeline` (status,
-job, summary, the CLI arguments and the run call with its defaults). The `tacit` verbs `task init|check`,
+`tt_robotics.robot.api.pipeline_state(skill_id)` gives the robot steps of `GET /api/skills/{id}/pipeline` (status,
+job, summary, the CLI arguments and the run call with its defaults). The `tt-robotics` verbs `task init|check`,
 `dataset build|inspect`, `train [--dagger N]`, `eval`, `export`, `deploy <run> [--soak 30m] | --status | --stop` are
-clients of these routes; `tacit-sim` runs the same pipeline without the app.
+clients of these routes; `tt-robotics-sim` runs the same pipeline without the app.
 
-`tacit sim serve <skill> [--endpoint tcp://127.0.0.1:5555]` serves the skill's task over ZeroMQ for an outside
-controller and `tacit sim check --endpoint …` checks a server (both need `pyzmq`, else exit 7). REQ/REP; each
+`tt-robotics sim serve <skill> [--endpoint tcp://127.0.0.1:5555]` serves the skill's task over ZeroMQ for an outside
+controller and `tt-robotics sim check --endpoint …` checks a server (both need `pyzmq`, else exit 7). REQ/REP; each
 message is a JSON header frame (`{"v": 1, "op": "info|reset|step|close", …}`) followed by float32 frames:
 `reset {seed, split}` → `obs` (25) and `state` (15: TCP xyz, yaw, finger width, gripper command, 9 joints);
 `step` with `action` (5: TCP target xyz, yaw goal, grip) → `obs`, `state`, `done`, `info` (`success`, `reason`

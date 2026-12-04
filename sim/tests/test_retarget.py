@@ -1,7 +1,7 @@
 import numpy as np
 import pytest
 
-from tacit_sim.retarget import WORKSPACE_X, WORKSPACE_Y, Z_MAX, Z_MIN, retarget_wrist_path
+from tt_robotics_sim.retarget import WORKSPACE_X, WORKSPACE_Y, Z_MAX, Z_MIN, retarget_wrist_path
 
 
 def _camera_path(tilt_deg=30.0, n=60):

@@ -1,6 +1,6 @@
 // Render the reel (or a time range of it) to 2× JPEG frames.
 //
-//   node render.mjs --from 0 --to 12 --out ~/tacit/data/showreel/frames/title [--fps 30] [--dpr 2]
+//   node render.mjs --from 0 --to 12 --out ~/tt-robotics/data/showreel/frames/title [--fps 30] [--dpr 2]
 //                   [--workers 3] [--shutter 0.5] [--still 12.4]
 //
 // The reel page renders the film as a pure function of time. For each output frame the page is
@@ -13,7 +13,7 @@ import { fileURLToPath } from 'node:url'
 import { launch, DATA } from './lib/browser.mjs'
 
 const HERE = fileURLToPath(new URL('.', import.meta.url))
-const WEB = process.env.TACIT_WEB || '/home/jashan/tacit/web'
+const WEB = process.env.TT_ROBOTICS_WEB || '/home/jashan/tacit/web'
 const ROOTS = {
   reel: join(HERE, 'reel'),
   data: DATA,

@@ -63,8 +63,8 @@ def test_process_job_streams_cancels_and_keeps_its_log(api, upload, rec):
 
     # the snapshot carries the command, its argv and the log tail
     snap = api.get(f"/api/jobs/{jid}").json()
-    if snap.get("status") == "failed" and "TACIT_FAULT" in str(snap.get("error")):
-        pytest.skip("this app faults process jobs (TACIT_FAULT): run this check against an app without it")
+    if snap.get("status") == "failed" and "TT_ROBOTICS_FAULT" in str(snap.get("error")):
+        pytest.skip("this app faults process jobs (TT_ROBOTICS_FAULT): run this check against an app without it")
     rec.save("snapshot_start.json", snap)
     assert snap["cli"] == step["command"], f"job.cli {snap['cli']!r} == the step's command {step['command']!r}"
     assert snap["argv"] == step["argv"] and shlex.split(snap["cli"]) == snap["argv"]

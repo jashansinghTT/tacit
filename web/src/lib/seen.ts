@@ -4,7 +4,7 @@ import { useSyncExternalStore } from 'react'
  * Failed jobs whose log someone has opened. The sidebar's Runs dot turns red after a failure nobody
  * has opened yet (design brief 6), and clears once its log is opened (in Runs or in a step panel).
  */
-const KEY = 'tacit.seen-failures'
+const KEY = 'tt-robotics.seen-failures'
 const listeners = new Set<() => void>()
 
 function read(): string[] {

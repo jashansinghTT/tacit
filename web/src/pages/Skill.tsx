@@ -61,7 +61,7 @@ export default function SkillPage() {
   }
   if (!s) {
     return (
-      <div data-testid="page-skill" className="mx-auto flex w-full max-w-tacit-column flex-col gap-vesper-4 px-vesper-6 py-vesper-6">
+      <div data-testid="page-skill" className="mx-auto flex w-full max-w-tt-robotics-column flex-col gap-vesper-4 px-vesper-6 py-vesper-6">
         <Skeleton height={40} />
         <Skeleton height={160} className="rounded-vesper-2" />
         <Skeleton height={160} className="rounded-vesper-2" />
@@ -76,7 +76,7 @@ export default function SkillPage() {
   return (
     <div data-testid="page-skill" className="flex min-h-full flex-col">
       <TabsRoot value={tab} onValueChange={setTab} className="flex flex-1 flex-col">
-        <div className="mx-auto flex w-full max-w-tacit-column flex-wrap items-center justify-between gap-vesper-3 px-vesper-6 pt-vesper-6">
+        <div className="mx-auto flex w-full max-w-tt-robotics-column flex-wrap items-center justify-between gap-vesper-3 px-vesper-6 pt-vesper-6">
           <TabsList aria-label="Skill sections">
             <TabTrigger value="pipeline" data-testid="skill-tab-pipeline">
               Pipeline
@@ -115,7 +115,7 @@ export default function SkillPage() {
             />
           </div>
         </div>
-        <TabPanel value="pipeline" className="mx-auto w-full max-w-tacit-column px-vesper-6 pt-vesper-6 pb-vesper-16">
+        <TabPanel value="pipeline" className="mx-auto w-full max-w-tt-robotics-column px-vesper-6 pt-vesper-6 pb-vesper-16">
           <SkillPipeline skill={s} />
         </TabPanel>
         <TabPanel value="lesson" className="mt-vesper-6 flex-1">

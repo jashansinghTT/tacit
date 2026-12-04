@@ -1,4 +1,4 @@
-# Tacit web app
+# TT-Robotics web app
 
 React 19, Vite 7, strict TypeScript, Tailwind 4 with Tenstorrent's Vesper design system
 (`@tenstorrent/vesper` 0.5.3, pinned), TanStack Query 5, react-router 6. three.js with
@@ -19,7 +19,7 @@ npm run build        # web/dist, which the backend serves at /
 npm run typecheck && npm run lint && npm test
 ```
 
-`TACIT_BACKEND=http://host:port npm run dev` points the proxy at another backend.
+`TT_ROBOTICS_BACKEND=http://host:port npm run dev` points the proxy at another backend.
 
 ## Routes
 
@@ -59,16 +59,16 @@ selects the command and says so).
 
 - `src/styles/index.css`: Tailwind, Vesper's Tailwind entry (`bg-vesper-*`, `p-vesper-4`,
   `rounded-vesper-2`, `vesper-dark:`), the reduced-motion rule and base styles.
-- `src/styles/tacit-tokens.css`: Tacit's few additions: the focus ring raised to 3:1, the layout sizes
+- `src/styles/tt-robotics-tokens.css`: TT-Robotics' few additions: the focus ring raised to 3:1, the layout sizes
   (header, footer, sidebar, column), the overlay colours for hands, gaze and parts, the chart colours
-  `--tacit-chart-1/-2/-neutral` (light and dark, checked for colour-blind separation) and the media
+  `--tt-robotics-chart-1/-2/-neutral` (light and dark, checked for colour-blind separation) and the media
   surface.
 - Theme: light, dark or system, set by `data-vesper-theme` on `<html>` (an inline script in
-  `index.html` applies it before paint; the switcher stores it as `tacit-theme`).
+  `index.html` applies it before paint; the switcher stores it as `tt-robotics-theme`).
 
 ## Mock mode
 
-`VITE_TACIT_MOCK=1` is a build-time switch (`src/lib/api/client.ts`). Vite removes every
+`VITE_TT_ROBOTICS_MOCK=1` is a build-time switch (`src/lib/api/client.ts`). Vite removes every
 `if (MOCK)` branch and the dynamic imports behind them from a normal build, so the shipped app
 only talks to the real backend (`grep -rl mockFetch dist` is empty). The real build also strips
 `public/mock/` (the mock media).
@@ -80,13 +80,13 @@ and seeded history. Switches, set in `localStorage` before the page loads:
 
 | Key | Effect |
 |---|---|
-| `tacit.mock.fault` = `export,train,…` | new jobs of those kinds fail at their first stage |
-| `tacit.mock.gr00t` = `booting` or `down` | the optional GR00T group is not serving |
-| `tacit.mock.down` = a group | a required model group is down |
-| `tacit.mock.nojobs` = `1` | a box that has run nothing |
-| `tacit.mock.nosamples` = `1` | a box whose setup has not fetched the samples |
-| `tacit.mock.noextra` = `1` | MCAP and ONNX exports answer 501 (no robot extra) |
-| `tacit.mock.simspeed` = `20` | simulation runs stream that many frames per tick instead of real time |
+| `tt-robotics.mock.fault` = `export,train,…` | new jobs of those kinds fail at their first stage |
+| `tt-robotics.mock.gr00t` = `booting` or `down` | the optional GR00T group is not serving |
+| `tt-robotics.mock.down` = a group | a required model group is down |
+| `tt-robotics.mock.nojobs` = `1` | a box that has run nothing |
+| `tt-robotics.mock.nosamples` = `1` | a box whose setup has not fetched the samples |
+| `tt-robotics.mock.noextra` = `1` | MCAP and ONNX exports answer 501 (no robot extra) |
+| `tt-robotics.mock.simspeed` = `20` | simulation runs stream that many frames per tick instead of real time |
 
 `/_primitives` (mock builds only) shows every step panel state for review and tests.
 
@@ -94,9 +94,9 @@ and seeded history. Switches, set in `localStorage` before the page loads:
 
 ```bash
 npm test                                       # vitest: clipboard, argv, durations, log follow, stats, CSV
-npx playwright test --project=smoke            # mock backend (starts a mock dev server on :5719, or TACIT_E2E_PORT)
-TACIT_SHOTS_DIR=… npx playwright test --project=screenshots   # every route, light and dark
-TACIT_E2E_BASE=http://127.0.0.1:8710 npx playwright test --project=smoke   # the real stack
+npx playwright test --project=smoke            # mock backend (starts a mock dev server on :5719, or TT_ROBOTICS_E2E_PORT)
+TT_ROBOTICS_SHOTS_DIR=… npx playwright test --project=screenshots   # every route, light and dark
+TT_ROBOTICS_E2E_BASE=http://127.0.0.1:8710 npx playwright test --project=smoke   # the real stack
 ```
 
 - `e2e/global-setup.ts` makes the fake camera and microphone inputs and imports every lazy page once

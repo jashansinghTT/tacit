@@ -1,9 +1,9 @@
 import numpy as np
 import torch
 
-from tacit_sim import task
-from tacit_sim.dataset import build
-from tacit_sim.train import TrainConfig, train
+from tt_robotics_sim import task
+from tt_robotics_sim.dataset import build
+from tt_robotics_sim.train import TrainConfig, train
 
 
 def test_one_round_grows_the_dataset_and_fine_tunes(tmp_path, sort2):
@@ -36,8 +36,8 @@ def test_one_round_grows_the_dataset_and_fine_tunes(tmp_path, sort2):
 def test_lookahead_labels_leave_the_rollout_untouched(sort2, tiny_policy):
     """The expert's lookahead restores the simulation exactly: the student's rollout is the same with and
     without it, and each chunk's first command is the expert's immediate command."""
-    from tacit_sim.dagger import student_episode
-    from tacit_sim.randomize import variation
+    from tt_robotics_sim.dagger import student_episode
+    from tt_robotics_sim.randomize import variation
 
     spec = task.default_spec(sort2)
     seed = 1_500_000

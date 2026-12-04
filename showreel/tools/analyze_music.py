@@ -3,7 +3,7 @@
 Writes <take>.analysis.json (tempo, beats, downbeat phase, per-bar energy, onsets, section
 boundaries, loudness) and <take>.analysis.png (spectrogram, RMS, onset strength, beats, sections).
 
-    .venv/bin/python tools/analyze_music.py ~/tacit/data/showreel/music/take_11.wav
+    .venv/bin/python tools/analyze_music.py ~/tt-robotics/data/showreel/music/take_11.wav
 """
 
 import json

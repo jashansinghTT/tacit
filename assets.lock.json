@@ -1,5 +1,5 @@
 {
-  "about": "What `tacit setup` fetches, pinned by size and sha256, and where it puts it (paths under the data directory). Sample videos are not redistributed: they are fetched from their sources and cut locally. Optional assets are skipped with a note.",
+  "about": "What `tt-robotics setup` fetches, pinned by size and sha256, and where it puts it (paths under the data directory). Sample videos are not redistributed: they are fetched from their sources and cut locally. Optional assets are skipped with a note.",
   "version": 1,
   "assets": [
     {
@@ -105,7 +105,7 @@
       "page": "https://pixabay.com/videos/ai-generated-market-food-shopping-371474/",
       "size": null,
       "sha256": null,
-      "manual": "Pixabay answers scripts with a browser check: download it in a browser and save it as data/samples/raw/pixabay_371474.mp4, then run tacit setup again",
+      "manual": "Pixabay answers scripts with a browser check: download it in a browser and save it as data/samples/raw/pixabay_371474.mp4, then run tt-robotics setup again",
       "credit": "flutie8211 (https://pixabay.com/users/flutie8211-17475707/)",
       "license": "Pixabay Content License (https://pixabay.com/service/license-summary/); labeled AI generated on Pixabay",
       "cut": {

@@ -1,7 +1,7 @@
 [project]
-name = "tacit-backend"
+name = "tt-robotics-backend"
 version = "0.1.0"
-description = "Tacit backend: capture, lesson, robot and exchange APIs over the Tenstorrent model stack"
+description = "TT-Robotics backend: capture, lesson, robot and exchange APIs over the Tenstorrent model stack"
 requires-python = ">=3.12,<3.13"
 dependencies = [
   "fastapi>=0.115",
@@ -35,4 +35,4 @@ requires = ["setuptools>=69"]
 build-backend = "setuptools.build_meta"
 
 [tool.setuptools.packages.find]
-include = ["tacit*"]
+include = ["tt-robotics*"]

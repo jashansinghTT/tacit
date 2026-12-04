@@ -10,7 +10,7 @@ import { test, expect, type Page, type TestInfo, type ConsoleMessage, type Respo
 import fs from 'node:fs'
 import path from 'node:path'
 
-const MEDIA = process.env.QA_E2E_MEDIA ?? path.join(process.env.HOME ?? '', 'tacit/data/e2e')
+const MEDIA = process.env.QA_E2E_MEDIA ?? path.join(process.env.HOME ?? '', 'tt-robotics/data/e2e')
 const RUN_DIR = process.env.QA_UI_RUN_DIR ?? path.join(process.cwd(), 'qa-run')
 const fakeArgs = (video: string, audio: string) => [
   '--use-fake-device-for-media-stream',
@@ -68,7 +68,7 @@ class Run {
 async function trainee(page: Page, name: string) {
   await page.addInitScript((n) => {
     try {
-      localStorage.setItem('tacit.trainee', n)
+      localStorage.setItem('tt-robotics.trainee', n)
     } catch {
       /* ignore */
     }
@@ -104,7 +104,7 @@ const transcriptLine = (bubble: string) => bubble.split('\n').map((l) => l.trim(
 const precision = (heard: string, said: string) => [...words(heard)].filter((w) => words(said).has(w)).length / Math.max(1, words(heard).size)
 
 async function api<T>(page: Page, url: string, init?: { method?: string; data?: unknown }): Promise<T> {
-  // no X-Tacit-User: v2 has no personas (ui2 slice 3); the backend only keeps the header for old clients
+  // no X-TT-Robotics-User: v2 has no personas (ui2 slice 3); the backend only keeps the header for old clients
   const go = () => page.request.fetch(url, { method: init?.method ?? 'GET', data: init?.data })
   // A reused keep-alive connection can race the server closing it (uvicorn's 5 s idle timeout): browsers retry
   // such a request on their own, Playwright's request client does not, so retry once.

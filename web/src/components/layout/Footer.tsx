@@ -29,10 +29,10 @@ export function Footer({ onOpenAbout }: { onOpenAbout: () => void }) {
   // The version as the backend reports it: the button's uppercase would turn 2.0.0b1 into 2.0.0B1.
   const version = health.data?.version ? (
     <>
-      Tacit <span className="normal-case">{health.data.version}</span>
+      TT-Robotics <span className="normal-case">{health.data.version}</span>
     </>
   ) : (
-    'Tacit'
+    'TT-Robotics'
   )
   return (
     <footer className="flex h-12 shrink-0 items-center justify-between gap-vesper-6 border-t border-t-vesper-border-tertiary bg-vesper-background-primary px-vesper-6 py-vesper-3">

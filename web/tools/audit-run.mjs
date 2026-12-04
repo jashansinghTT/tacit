@@ -8,7 +8,7 @@ const errors = []
 page.on('console', (m) => m.type() === 'error' && errors.push(m.text()))
 page.on('pageerror', (e) => errors.push(String(e)))
 await page.goto(`${base}/skills/${skill}?tab=audit`, { waitUntil: 'networkidle' })
-await page.getByTestId('audit-worker').fill('QA worker (tacit-web test)')
+await page.getByTestId('audit-worker').fill('QA worker (tt-robotics-web test)')
 await page.getByTestId('audit-file').setInputFiles(video)
 await page.getByTestId('audit-start').click()
 await page.getByTestId('processing-panel').waitFor({ timeout: 30000 })

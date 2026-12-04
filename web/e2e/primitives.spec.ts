@@ -164,7 +164,7 @@ test('the full log follows new lines, stops when scrolled up, and jumps back', a
 
 for (const theme of ['light', 'dark'] as const) {
   test(`the gallery has no axe violations (${theme})`, async ({ page }) => {
-    await page.addInitScript((t) => localStorage.setItem('tacit-theme', t), theme)
+    await page.addInitScript((t) => localStorage.setItem('tt-robotics-theme', t), theme)
     await page.goto('/_primitives')
     await expect(page.getByTestId('page-primitives')).toBeVisible()
     const results = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze()

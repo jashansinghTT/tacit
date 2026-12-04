@@ -1,0 +1,7 @@
+[Unit]
+Description=TT-Robotics watchdog: restart what is down, refresh STATUS.md
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 %h/tt-robotics/deploy/watchdog.py
+TimeoutStartSec=900

@@ -5,7 +5,7 @@ import threading
 import numpy as np
 import pytest
 
-from tacit_sim import Runner, retarget_wrist_path
+from tt_robotics_sim import Runner, retarget_wrist_path
 
 
 def _check_state(msg, objects):

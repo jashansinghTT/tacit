@@ -24,8 +24,8 @@ export default function endcard(T) {
     fx = R.canvas(lock)
     const wbox = R.el('div', 'abs', lock)
     wbox.style.cssText = 'left:0;right:0;top:530px;display:flex;justify-content:center'
-    word = line(wbox, ['tacit'], { size: 250, style: 'letter-spacing:-0.035em' })
-    sweep = R.el('div', 'abs', lock, 'tacit')
+    word = line(wbox, ['tt-robotics'], { size: 250, style: 'letter-spacing:-0.035em' })
+    sweep = R.el('div', 'abs', lock, 'tt-robotics')
     sweep.style.cssText = 'left:0;right:0;top:530px;text-align:center;font-size:250px;font-weight:600;letter-spacing:-0.035em;line-height:0.92;' +
       'color:transparent;-webkit-background-clip:text;background-clip:text;' +
       'background-image:linear-gradient(105deg, rgba(255,255,255,0) 42%, rgba(220,250,255,0.95) 50%, rgba(255,255,255,0) 58%);background-size:300% 100%;opacity:0'

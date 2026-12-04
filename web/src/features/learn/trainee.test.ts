@@ -86,7 +86,7 @@ describe('withTrainee', () => {
     useTraineeAsk.getState().picked()
     expect(fn).toHaveBeenCalledOnce()
     expect(useTrainee.getState().name).toBe('Ravi Iyer')
-    expect(localStorage.getItem('tacit.trainee')).toBe('Ravi Iyer')
+    expect(localStorage.getItem('tt-robotics.trainee')).toBe('Ravi Iyer')
   })
 
   it('drops the pending action when the dialog is closed without a name', () => {

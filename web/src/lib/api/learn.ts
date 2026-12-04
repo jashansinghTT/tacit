@@ -1,5 +1,5 @@
 // The training use case (F4): lessons, the trainee's progress, practice sessions and the tutor.
-// Shapes follow the live backend (backend/tacit/app.py), which returns a little more than
+// Shapes follow the live backend (backend/tt_robotics/app.py), which returns a little more than
 // docs/API.md lists; every extra field is optional so the mock layer and older backends still
 // type-check.
 import { useQuery } from '@tanstack/react-query'

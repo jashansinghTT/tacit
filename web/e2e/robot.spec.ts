@@ -6,15 +6,15 @@ import { test, expect, REAL } from './fixtures'
 // that now has each of its parts, and the task step previews the program in simulation (the lab's
 // replay). The robot v2 steps and their results are in pipeline.spec.ts.
 //
-// Mock mode (default) uses the in-app mock. On the real stack (TACIT_E2E_BASE=http://127.0.0.1:8710)
-// it picks the first ready skill, or TACIT_E2E_ROBOT_SKILL, and streams real simulator runs.
+// Mock mode (default) uses the in-app mock. On the real stack (TT_ROBOTICS_E2E_BASE=http://127.0.0.1:8710)
+// it picks the first ready skill, or TT_ROBOTICS_E2E_ROBOT_SKILL, and streams real simulator runs.
 
 let skillId = 'sk_sort'
 
 test.beforeAll(async ({ request }) => {
   if (!REAL) return
-  if (process.env.TACIT_E2E_ROBOT_SKILL) {
-    skillId = process.env.TACIT_E2E_ROBOT_SKILL
+  if (process.env.TT_ROBOTICS_E2E_ROBOT_SKILL) {
+    skillId = process.env.TT_ROBOTICS_E2E_ROBOT_SKILL
     return
   }
   const res = await request.get('/api/skills?status=ready')
@@ -79,7 +79,7 @@ const firstSeen = (seq: string[], labels: string[]) => labels.filter((l) => seq.
 test('the task step previews the program in simulation, replay then the scripted expert', async ({ page }) => {
   test.setTimeout(REAL ? 300_000 : 60_000)
   // the mock streams the same frames 20 per tick, so the run's length does not depend on the machine's load
-  if (!REAL) await page.addInitScript(() => localStorage.setItem('tacit.mock.simspeed', '20'))
+  if (!REAL) await page.addInitScript(() => localStorage.setItem('tt-robotics.mock.simspeed', '20'))
   await page.goto(`/skills/${skillId}#step-task`)
   await page.getByTestId('task-preview').click()
   const dlg = page.getByTestId('sim-preview')
@@ -102,7 +102,7 @@ test('the task step previews the program in simulation, replay then the scripted
 
   // the scripted expert on a chosen seed, stopped: a real-time run, so Stop lands while it starts or
   // plays, and either way it is Stopped (a Stop while starting used to read "Not started")
-  if (!REAL) await page.evaluate(() => localStorage.setItem('tacit.mock.simspeed', '1'))
+  if (!REAL) await page.evaluate(() => localStorage.setItem('tt-robotics.mock.simspeed', '1'))
   await dlg.getByTestId('sim-mode-scripted').click()
   await expect(status).toContainText('Not started')
   await dlg.getByTestId('sim-seed').locator('input').fill('7')
@@ -120,7 +120,7 @@ test('the task step previews the program in simulation, replay then the scripted
 test('watch an evaluated episode: it replays as it was counted, and says it matches', async ({ page }) => {
   test.skip(REAL, 'needs a finished eval with a known failure; the mock has one')
   test.setTimeout(60_000)
-  await page.addInitScript(() => localStorage.setItem('tacit.mock.simspeed', '20'))
+  await page.addInitScript(() => localStorage.setItem('tt-robotics.mock.simspeed', '20'))
   await page.goto('/skills/sk_sort#step-eval')
   const grid = page.getByTestId('trial-grid')
   // from the failed episodes' table
@@ -145,7 +145,7 @@ test('watch an evaluated episode: it replays as it was counted, and says it matc
 
 for (const theme of ['light', 'dark'] as const) {
   test(`the simulation preview has no axe violations (${theme})`, async ({ page }) => {
-    await page.addInitScript((t) => localStorage.setItem('tacit-theme', t), theme)
+    await page.addInitScript((t) => localStorage.setItem('tt-robotics-theme', t), theme)
     await page.goto(`/skills/${skillId}#step-task`)
     await page.getByTestId('task-preview').click()
     const dlg = page.getByTestId('sim-preview')

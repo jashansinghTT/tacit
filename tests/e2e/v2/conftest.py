@@ -36,7 +36,7 @@ def pytest_collection_modifyitems(config, items):
 @pytest.fixture(scope="session")
 def api():
     if not qa.app_up():
-        msg = f"the Tacit app is not answering at {qa.BASE} (set TACIT_URL)"
+        msg = f"the TT-Robotics app is not answering at {qa.BASE} (set TT_ROBOTICS_URL)"
         if qa.STRICT:
             pytest.fail(msg, pytrace=False)
         pytest.skip(msg)
@@ -115,7 +115,7 @@ class Ingested:
 
 
 def _ingest_source(api) -> tuple[Path, str]:
-    """The clip to ingest and its title: QA_VIDEO if set, else a real sample the app serves (`tacit setup`, the
+    """The clip to ingest and its title: QA_VIDEO if set, else a real sample the app serves (`tt-robotics setup`, the
     candle jars first: an inspection task), else the mock clip. QA_INGEST_TITLE overrides the title."""
     if os.environ.get("QA_VIDEO"):
         video = Path(os.environ["QA_VIDEO"])
@@ -125,7 +125,7 @@ def _ingest_source(api) -> tuple[Path, str]:
     samples.sort(key=lambda x: x["id"] != os.environ.get("QA_SAMPLE", "smp_jars"))
     if samples:
         smp = samples[0]
-        dst = Path(os.environ.get("TMPDIR", "/tmp")) / f"tacit-qa-{smp['id']}.mp4"
+        dst = Path(os.environ.get("TMPDIR", "/tmp")) / f"tt-robotics-qa-{smp['id']}.mp4"
         if not dst.exists():
             with api.stream("GET", smp["video"]) as r:
                 r.raise_for_status()

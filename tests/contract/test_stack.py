@@ -1,4 +1,4 @@
-"""`tacit status`, `up` and `down` against a fake box: board states (ttcli.md D9), parallel start, reuse,
+"""`tt-robotics status`, `up` and `down` against a fake box: board states (ttcli.md D9), parallel start, reuse,
 failure rollback of only what this run started (D3), provenance, the app's port and stop checks (D10)."""
 from __future__ import annotations
 
@@ -9,9 +9,9 @@ from fakebox import FakeBox
 from rich.console import Console
 from typer.testing import CliRunner
 
-from tacit import board, config, recipes, stack
-from tacit.cli import app
-from tacit.cli.ui import Failure, Ui
+from tt_robotics import board, config, recipes, stack
+from tt_robotics.cli import app
+from tt_robotics.cli.ui import Failure, Ui
 
 TT = "/opt/tt/bin/tt-model"
 
@@ -96,7 +96,7 @@ def test_status_human_output_names_every_chip(monkeypatch):
     res = CliRunner().invoke(app, ["status"], env={"COLUMNS": "200"})
     assert res.exit_code == 0
     assert "recipe     default · 1 of 9 models answering" in res.stdout
-    assert "chip 2     llm" in res.stdout and "ready  (not started by tacit)" in res.stdout
+    assert "chip 2     llm" in res.stdout and "ready  (not started by tt-robotics)" in res.stdout
 
 
 # ------------------------------------------------------------------------------------------- up
@@ -113,9 +113,9 @@ def test_a_free_board_serves_every_group_in_parallel_then_starts_the_app():
         [TT, "serve", "changh95/GR00T-N1.7-3B-p150", "--device-id", "3", "--port", "21030", "--detach"]])
     assert out["url"] == "http://127.0.0.1:8710" and sorted(out["started"]) == ["gr00t", "llm", "speech", "vision"]
     st = stack.read_state()
-    assert st["recipe"] == "default" and all(g["started_by_tacit"] for g in st["groups"].values())
+    assert st["recipe"] == "default" and all(g["started_by_tt_robotics"] for g in st["groups"].values())
     assert st["groups"]["llm"]["target"] == "jashansinghTT/gpt-oss-20b-blackhole-fast"
-    assert st["app"]["started_by_tacit"] is True and st["app"]["port"] == 8710
+    assert st["app"]["started_by_tt_robotics"] is True and st["app"]["port"] == 8710
     assert stack.status(box.recipe, box)["ready"] is True
 
 
@@ -128,7 +128,7 @@ def test_everything_running_means_already_running_and_nothing_is_started():
     (config.RUN_DIR / "app.json").write_text(json.dumps({"pid": pid, "url": "http://127.0.0.1:8710"}))
     out = up(box)
     assert out["already_running"] is True and box.runs == []
-    assert not any(g["started_by_tacit"] for g in stack.read_state()["groups"].values())
+    assert not any(g["started_by_tt_robotics"] for g in stack.read_state()["groups"].values())
 
 
 def test_running_groups_are_reused_by_container_name_and_only_the_absent_one_is_served():
@@ -140,7 +140,7 @@ def test_running_groups_are_reused_by_container_name_and_only_the_absent_one_is_
     out = up(box, built=built)
     assert built == [] and [a[2] for a in box.served()] == ["changh95/GR00T-N1.7-3B-p150"]
     st = stack.read_state()["groups"]
-    assert {n: g["started_by_tacit"] for n, g in st.items()} == {"vision": False, "speech": False, "llm": False, "gr00t": True}
+    assert {n: g["started_by_tt_robotics"] for n, g in st.items()} == {"vision": False, "speech": False, "llm": False, "gr00t": True}
     assert sorted(out["reused"]) == ["llm", "speech", "vision"]
 
 
@@ -160,14 +160,14 @@ def test_a_booting_group_is_waited_for_not_restarted():
     box.get = get
     out = up(box, wait=5)
     assert box.served() == [] and out["started"] == [] and "gr00t" in out["reused"]
-    assert stack.read_state()["groups"]["gr00t"]["started_by_tacit"] is False
+    assert stack.read_state()["groups"]["gr00t"]["started_by_tt_robotics"] is False
 
 
-def test_another_recipe_forgets_groups_it_does_not_have_unless_tacit_started_them():
+def test_another_recipe_forgets_groups_it_does_not_have_unless_tt_robotics_started_them():
     box = FakeBox()
     for g in ("vision", "speech", "llm", "gr00t"):
         box.running(g)
-    stack.write_state({"recipe": "default", "groups": {"gr00t": {"started_by_tacit": False}}, "app": {}})
+    stack.write_state({"recipe": "default", "groups": {"gr00t": {"started_by_tt_robotics": False}}, "app": {}})
     smaller = {**box.recipe, "name": "no-gr00t", "groups": [g for g in box.recipe["groups"] if g["name"] != "gr00t"]}
     stack.up(smaller, quiet_ui(), box=box, tt_model=TT, poll=0, wait=0.2, setup=lambda ui: None)
     assert sorted(stack.read_state()["groups"]) == ["llm", "speech", "vision"]
@@ -195,15 +195,15 @@ def test_a_failure_stops_only_what_this_run_started_and_did_not_come_up():
     assert e.value.cause == "llm, speech, vision did not come up"
     assert "Stopped what this run started and did not come up: llm." in e.value.consequence
     assert "Left running (it was running before): vision" in e.value.consequence
-    assert e.value.actions[-1] == "Try again: tacit up"
+    assert e.value.actions[-1] == "Try again: tt-robotics up"
     st = stack.read_state()
-    assert "llm" not in st["groups"] and st["groups"]["vision"]["started_by_tacit"] is False
+    assert "llm" not in st["groups"] and st["groups"]["vision"]["started_by_tt_robotics"] is False
     assert not box.procs   # the app was not started
 
 
 def test_under_tt_the_failure_card_says_tt_launch_tacit(monkeypatch):
-    """cli's H16: under TACIT_FRONTEND=tt the next step is tt's command (CONTRACT 4)."""
-    monkeypatch.setenv("TACIT_FRONTEND", "tt")
+    """cli's H16: under TT_ROBOTICS_FRONTEND=tt the next step is tt's command (CONTRACT 4)."""
+    monkeypatch.setenv("TT_ROBOTICS_FRONTEND", "tt")
     box = FakeBox()
     box.behaviour.update(llm="boot")
     with pytest.raises(Failure) as e:
@@ -227,15 +227,15 @@ def test_a_ready_group_this_run_started_is_kept_when_another_fails():
     with pytest.raises(Failure):
         up(box)
     st = stack.read_state()["groups"]
-    assert sorted(st) == ["gr00t", "speech", "vision"] and all(g["started_by_tacit"] for g in st.values())
+    assert sorted(st) == ["gr00t", "speech", "vision"] and all(g["started_by_tt_robotics"] for g in st.values())
     assert box.stopped() == []
 
 
-def test_the_app_takes_the_next_port_when_8710_is_taken_by_another_tacit():
+def test_the_app_takes_the_next_port_when_8710_is_taken_by_another_tt_robotics():
     box = FakeBox()
     for g in ("vision", "speech", "llm", "gr00t"):
         box.running(g)
-    box.app_up(8710, home="/home/someone/tacit")
+    box.app_up(8710, home="/home/someone/tt-robotics")
     out = up(box)
     assert out["url"] == "http://127.0.0.1:8711"
 
@@ -264,8 +264,8 @@ def test_down_stops_the_app_and_what_up_started_and_leaves_reused_groups():
     assert again == {"app": None, "stopped": [], "left_running": [], "gone": []}
 
 
-def test_down_names_a_group_served_outside_tacit_after_up_ran():
-    """cli's H17: llm was served with `tt serve` after `tacit up`; tt saw the stack ready and never called up again."""
+def test_down_names_a_group_served_outside_tt_robotics_after_up_ran():
+    """cli's H17: llm was served with `tt serve` after `tt-robotics up`; tt saw the stack ready and never called up again."""
     box = FakeBox()
     up(box)
     st = stack.read_state()
@@ -274,7 +274,7 @@ def test_down_names_a_group_served_outside_tacit_after_up_ran():
     ui = Ui(Console(record=True, width=200, file=open("/dev/null", "w")))
     out = stack.down(box.recipe, ui, box=box, tt_model=TT)
     assert out["left_running"] == ["llm"] and "jashansinghTT/gpt-oss-20b-blackhole-fast" not in box.stopped()
-    assert "llm     left running (not started by tacit up)" in ui.console.export_text()
+    assert "llm     left running (not started by tt-robotics up)" in ui.console.export_text()
 
 
 def test_down_keep_models_stops_only_the_app():
@@ -282,27 +282,27 @@ def test_down_keep_models_stops_only_the_app():
     up(box)
     out = stack.down(box.recipe, quiet_ui(), box=box, tt_model=TT, keep_models=True)
     assert box.stopped() == [] and out["app"] == "stopped" and sorted(out["left_running"]) == ["gr00t", "llm", "speech", "vision"]
-    assert all(g["started_by_tacit"] for g in stack.read_state()["groups"].values())
+    assert all(g["started_by_tt_robotics"] for g in stack.read_state()["groups"].values())
 
 
-def test_down_never_kills_a_pid_that_is_not_tacit():
+def test_down_never_kills_a_pid_that_is_not_tt_robotics():
     box = FakeBox()
-    stack.write_state({"recipe": "default", "groups": {}, "app": {"started_by_tacit": True}})
+    stack.write_state({"recipe": "default", "groups": {}, "app": {"started_by_tt_robotics": True}})
     config.RUN_DIR.mkdir(parents=True, exist_ok=True)
     box.procs[555] = {"cmd": "/usr/bin/postgres -D /var/lib/pg", "url": "http://127.0.0.1:8710"}
     (config.RUN_DIR / "app.json").write_text(json.dumps({"pid": 555, "url": "http://127.0.0.1:8710"}))
     out = stack.down(box.recipe, quiet_ui(), box=box, tt_model=TT)
-    assert out["app"] == "left alone: pid 555 is not Tacit" and 555 in box.procs
+    assert out["app"] == "left alone: pid 555 is not TT-Robotics" and 555 in box.procs
 
 
 def test_down_leaves_an_app_that_answers_for_another_home():
     box = FakeBox()
-    stack.write_state({"recipe": "default", "groups": {}, "app": {"started_by_tacit": True}})
-    pid = box.app_up(8710, home="/home/someone/tacit")
+    stack.write_state({"recipe": "default", "groups": {}, "app": {"started_by_tt_robotics": True}})
+    pid = box.app_up(8710, home="/home/someone/tt-robotics")
     config.RUN_DIR.mkdir(parents=True, exist_ok=True)
     (config.RUN_DIR / "app.json").write_text(json.dumps({"pid": pid, "url": "http://127.0.0.1:8710"}))
     out = stack.down(box.recipe, quiet_ui(), box=box, tt_model=TT)
-    assert out["app"].startswith("left alone: the app at http://127.0.0.1:8710 belongs to /home/someone/tacit")
+    assert out["app"].startswith("left alone: the app at http://127.0.0.1:8710 belongs to /home/someone/tt-robotics")
     assert pid in box.procs
 
 
@@ -330,7 +330,7 @@ def test_recipe_paths_resolve_to_the_packaged_default():
 
 
 def test_up_runs_setup_when_the_models_or_samples_are_missing_and_not_when_done(monkeypatch):
-    from tacit import steps
+    from tt_robotics import steps
     box = FakeBox()
     for g in ("vision", "speech", "llm", "gr00t"):
         box.running(g)
@@ -364,7 +364,7 @@ def test_an_absent_optional_group_is_served_but_not_waited_for_and_down_stops_it
     box.behaviour.update(gr00t="boot")
     out = up(box, wait=30)
     assert [a[2] for a in box.served()] == ["changh95/GR00T-N1.7-3B-p150"] and out["started"] == ["gr00t"]
-    assert stack.read_state()["groups"]["gr00t"]["started_by_tacit"] is True
+    assert stack.read_state()["groups"]["gr00t"]["started_by_tt_robotics"] is True
     stack.down(box.recipe, quiet_ui(), box=box, tt_model=TT)
     assert box.stopped() == ["changh95/GR00T-N1.7-3B-p150"]
 

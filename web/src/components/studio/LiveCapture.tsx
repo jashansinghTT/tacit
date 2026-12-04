@@ -340,7 +340,7 @@ export function LiveCapture({ title, expert, consent }: { title: string; expert:
   const event = live ? cap.events[0] : undefined
 
   return (
-    <section className="mx-auto grid w-full max-w-[90rem] gap-vesper-6 px-vesper-6 lg:grid-cols-[minmax(0,1fr)_var(--tacit-aside-width)]" aria-label="Webcam capture" data-testid="live-capture">
+    <section className="mx-auto grid w-full max-w-[90rem] gap-vesper-6 px-vesper-6 lg:grid-cols-[minmax(0,1fr)_var(--tt-robotics-aside-width)]" aria-label="Webcam capture" data-testid="live-capture">
       <div className="flex min-w-0 flex-col gap-vesper-4">
         <div className="flex flex-wrap items-center gap-vesper-3">
           <StatusIndicator as="span" state={state.state} animated={live || cap.phase === 'connecting' || cap.phase === 'stopping'} label={state.label} className={MONO_STATUS} data-testid="capture-state" />
@@ -371,7 +371,7 @@ export function LiveCapture({ title, expert, consent }: { title: string; expert:
           </Admonition>
         )}
 
-        <div className="relative aspect-video overflow-hidden rounded-vesper-2 bg-tacit-media" data-testid="live-stage">
+        <div className="relative aspect-video overflow-hidden rounded-vesper-2 bg-tt-robotics-media" data-testid="live-stage">
           <video ref={video} className="absolute inset-0 size-full object-contain" playsInline muted aria-label="Live camera" />
           {!cam.stream && (
             <div className="absolute inset-0 grid place-items-center p-vesper-6 text-center">

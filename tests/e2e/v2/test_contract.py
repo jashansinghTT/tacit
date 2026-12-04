@@ -143,8 +143,8 @@ def test_usage_error_exits_2(cli):
 
 
 def test_app_down_says_how_to_start_it(cli, rec, tmp_path):
-    """With no app at the URL, a pipeline verb exits 1 and points at `tt launch tacit` (TACIT_FRONTEND=tt)."""
-    p = cli.run(["jobs"], env={"TACIT_URL": "http://127.0.0.1:9", "TACIT_FRONTEND": "tt", "TACIT_HOME": str(tmp_path)},
+    """With no app at the URL, a pipeline verb exits 1 and points at `tt launch tacit` (TT_ROBOTICS_FRONTEND=tt)."""
+    p = cli.run(["jobs"], env={"TT_ROBOTICS_URL": "http://127.0.0.1:9", "TT_ROBOTICS_FRONTEND": "tt", "TT_ROBOTICS_HOME": str(tmp_path)},
                 timeout=60)
     rec.save("app_down.txt", p)
     assert p.returncode == 1, f"exit {p.returncode}: {p.stderr[-400:]}"

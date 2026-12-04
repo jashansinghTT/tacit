@@ -1,4 +1,4 @@
-"""Degraded mode is fast (tacit-map 11.3): a model that refused a connection is skipped for a while instead
+"""Degraded mode is fast (tt-robotics-map 11.3): a model that refused a connection is skipped for a while instead
 of being retried on every frame; a busy (timing out) or erroring model is not."""
 from __future__ import annotations
 
@@ -11,8 +11,8 @@ import respx
 from fastapi.testclient import TestClient
 from test_api import _video
 
-from tacit import config
-from tacit.models import base
+from tt_robotics import config
+from tt_robotics.models import base
 
 HAMER = "http://127.0.0.1:21000/predict"
 
@@ -70,7 +70,7 @@ def test_processing_with_every_model_refused_asks_each_vision_model_once(tmp_pat
                   for k, p in (("hamer", 21000), ("gaze", 21001), ("rfdetr", 21002), ("vggt", 21003))}
         m.route(host="127.0.0.1").mock(side_effect=httpx.ConnectError("refused"))   # every other model too
         m.route(host="testserver").pass_through()
-        from tacit.app import app
+        from tt_robotics.app import app
         with TestClient(app) as api:
             sid = api.post("/api/skills", json={"source": "sample", "sample_id": "smp_degraded"}).json()["skill_id"]
             jid = api.post(f"/api/skills/{sid}/process").json()["job_id"]

@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: Apache-2.0
-# Build the tacit-vision cohost image and stage its package for `tt-model serve`.
+# Build the tt-robotics-vision cohost image and stage its package for `tt-model serve`.
 #
 #   models/cohost-vision/build.sh            # -> image tt-model/cohost-vision:<id12>
-#                                            #    + ~/tacit/build/cohost-vision/tt_kernel_manifest.json
+#                                            #    + ~/tt-robotics/build/cohost-vision/tt_kernel_manifest.json
 #
 # Needs the four member images loaded in docker (`tt-model pull changh95/<member>-p150@<rev>`) and a
 # tt-model whose cohost kind runs on the tt-cohost package (tenstorrent/tt-model-manager main d121c50
@@ -13,9 +13,9 @@
 set -euo pipefail
 
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-TTM="${TTM:-$HOME/tacit/.tools/ttm}"
-OUT="${OUT:-$HOME/tacit/build/cohost-vision}"
-CTX="${CTX:-$HOME/tacit/build/cohost-vision-ctx}"
+TTM="${TTM:-$HOME/tt-robotics/.tools/ttm}"
+OUT="${OUT:-$HOME/tt-robotics/build/cohost-vision}"
+CTX="${CTX:-$HOME/tt-robotics/build/cohost-vision-ctx}"
 BASE_IMAGE="${BASE_IMAGE:-tt-model/vggt-1b-p150:2c77d478b134}"
 HAMER_IMAGE="${HAMER_IMAGE:-tt-model/hamer-p150:3076831557f0}"
 GAZE_IMAGE="${GAZE_IMAGE:-tt-model/gaze-lle-p150:94a42abd6b1a}"

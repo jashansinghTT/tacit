@@ -1,17 +1,17 @@
-"""Evaluate a deployed Tacit policy on the task in Isaac Lab, optionally paired with Tacit's own MuJoCo sim.
+"""Evaluate a deployed TT-Robotics policy on the task in Isaac Lab, optionally paired with TT-Robotics' own MuJoCo sim.
 
 NOT RUN: there is no GPU on the box this was written on, so the Isaac half has never executed (see
-`isaac_env_server.py` for what to check on a first run). The episode loop and the statistics are Tacit's: the
-loop is tested on Tacit's MuJoCo sim (sim/tests/test_external.py), the numbers are a Wilson interval per
+`isaac_env_server.py` for what to check on a first run). The episode loop and the statistics are TT-Robotics': the
+loop is tested on TT-Robotics' MuJoCo sim (sim/tests/test_external.py), the numbers are a Wilson interval per
 simulator and, with --paired, the paired difference on the same seeds (Newcombe's interval, exact McNemar p):
 the sim-to-sim gap of the policy.
 
-    tt tacit deploy <run>                                       # on the Tacit box: the policy server, port 21031
-    python sim/scripts/isaac_eval_client.py --task task.json --policy-url http://<tacit-box>:21031 \\
+    tt tacit deploy <run>                                       # on the TT-Robotics box: the policy server, port 21031
+    python sim/scripts/isaac_eval_client.py --task task.json --policy-url http://<tt-robotics-box>:21031 \\
         --split test_id --episodes 50 --paired
 
 The policy server answers `POST /predict` with an action chunk; `RemoteController` ensembles the chunks exactly as
-in Tacit's own evaluation and holds the last command if the server is slow.
+in TT-Robotics' own evaluation and holds the last command if the server is slow.
 """
 
 from __future__ import annotations
@@ -25,8 +25,8 @@ import numpy as np
 
 
 def episode(env, client, seed: int, split: str) -> dict:
-    """One episode of `env` (a `tacit_sim.bridge.env.EpisodeEnv`) driven by the policy server behind `client`."""
-    from tacit_sim.client import RemoteController
+    """One episode of `env` (a `tt_robotics_sim.bridge.env.EpisodeEnv`) driven by the policy server behind `client`."""
+    from tt_robotics_sim.client import RemoteController
 
     obs, _ = env.reset(seed, split)
     last = {"obs": obs}
@@ -41,8 +41,8 @@ def episode(env, client, seed: int, split: str) -> dict:
 def evaluate(spec: dict, client, split: str, episodes: int, envs: dict, on_episode=None) -> dict:
     """Each of `envs` ({name: EpisodeEnv}) on the same seeds: per-simulator Rate, and the paired difference of the
     first against the second when there are two."""
-    from tacit_sim import stats
-    from tacit_sim.task import split_seeds
+    from tt_robotics_sim import stats
+    from tt_robotics_sim.task import split_seeds
 
     rows = {name: [] for name in envs}
     for seed in split_seeds(spec, split, episodes):
@@ -62,13 +62,13 @@ def evaluate(spec: dict, client, split: str, episodes: int, envs: dict, on_episo
 
 
 def main(argv=None) -> int:
-    ap = argparse.ArgumentParser(description="Evaluate a deployed Tacit policy in Isaac Lab (NOT RUN: written "
+    ap = argparse.ArgumentParser(description="Evaluate a deployed TT-Robotics policy in Isaac Lab (NOT RUN: written "
                                              "without a GPU).")
     ap.add_argument("--task", required=True, help="task.json (tt tacit task init <skill> --out task.json)")
-    ap.add_argument("--policy-url", required=True, help="the policy server, e.g. http://tacit-box:21031")
+    ap.add_argument("--policy-url", required=True, help="the policy server, e.g. http://tt-robotics-box:21031")
     ap.add_argument("--split", default="test_id")
     ap.add_argument("--episodes", type=int, default=50)
-    ap.add_argument("--paired", action="store_true", help="also run every seed in Tacit's MuJoCo sim and compare")
+    ap.add_argument("--paired", action="store_true", help="also run every seed in TT-Robotics' MuJoCo sim and compare")
     ap.add_argument("--device", default="cuda:0")
     ap.add_argument("--timeout", type=float, default=0.25, help="seconds per policy query before holding")
     args = ap.parse_args(argv)
@@ -78,10 +78,10 @@ def main(argv=None) -> int:
     app = AppLauncher(headless=True).app
     from isaac_env_server import IsaacLabBackend
 
-    from tacit_sim.bridge.env import EpisodeEnv
-    from tacit_sim.bridge.external import external
-    from tacit_sim.client import PolicyClient
-    from tacit_sim.task import load
+    from tt_robotics_sim.bridge.env import EpisodeEnv
+    from tt_robotics_sim.bridge.external import external
+    from tt_robotics_sim.client import PolicyClient
+    from tt_robotics_sim.task import load
 
     spec = load(args.task)
     backend = IsaacLabBackend(args.device)

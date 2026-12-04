@@ -1,6 +1,6 @@
 {
   "version": "2.0.0b2",
-  "home": "/home/user/.tacit",
+  "home": "/home/user/.tt-robotics",
   "recipe": "default",
   "ready": false,
   "degraded": true,
@@ -15,13 +15,13 @@
     {
       "name": "vision",
       "title": "Vision co-host",
-      "bundle": "tacit/cohost-vision",
+      "bundle": "tt-robotics/cohost-vision",
       "chips": [
         0
       ],
       "container": "tt-model-cohost-vision-p150",
       "optional": false,
-      "started_by_tacit": false,
+      "started_by_tt_robotics": false,
       "members": [
         {
           "name": "hamer",
@@ -52,7 +52,8 @@
           "ready": false
         }
       ],
-      "state": "absent"
+      "state": "absent",
+      "started_by_tacit": false
     },
     {
       "name": "speech",
@@ -63,7 +64,7 @@
       ],
       "container": "tt-model-cohost-speech-blackhole-p150",
       "optional": false,
-      "started_by_tacit": false,
+      "started_by_tt_robotics": false,
       "members": [
         {
           "name": "whisper",
@@ -87,7 +88,8 @@
           "ready": false
         }
       ],
-      "state": "absent"
+      "state": "absent",
+      "started_by_tacit": false
     },
     {
       "name": "llm",
@@ -98,7 +100,7 @@
       ],
       "container": "tt-model-gpt-oss-20b-blackhole-fast-p150",
       "optional": false,
-      "started_by_tacit": false,
+      "started_by_tt_robotics": false,
       "members": [
         {
           "name": "llm",
@@ -108,7 +110,8 @@
           "ready": false
         }
       ],
-      "state": "absent"
+      "state": "absent",
+      "started_by_tacit": false
     },
     {
       "name": "gr00t",
@@ -119,7 +122,7 @@
       ],
       "container": "tt-model-gr00t-n1.7-3b-p150-default",
       "optional": true,
-      "started_by_tacit": false,
+      "started_by_tt_robotics": false,
       "members": [
         {
           "name": "gr00t",
@@ -129,7 +132,8 @@
           "ready": false
         }
       ],
-      "state": "absent"
+      "state": "absent",
+      "started_by_tacit": false
     }
   ]
 }

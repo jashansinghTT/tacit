@@ -1,13 +1,13 @@
-"""Serve a Tacit task's episodes from Isaac Lab over Tacit's ZeroMQ bridge.
+"""Serve a TT-Robotics task's episodes from Isaac Lab over TT-Robotics' ZeroMQ bridge.
 
 NOT RUN: there is no GPU on the box this was written on (Tenstorrent Blackhole chips only), so the Isaac Lab
-calls below have never executed. Everything on the Tacit side (scene, IK and speed limit, latency, task monitor,
-observation and its noise model, the bridge protocol) is `tacit_sim.bridge.external`, tested bit for bit against
-Tacit's MuJoCo sim (sim/tests/test_external.py). What is new here is `IsaacLabBackend`, written against Isaac Lab
+calls below have never executed. Everything on the TT-Robotics side (scene, IK and speed limit, latency, task monitor,
+observation and its noise model, the bridge protocol) is `tt_robotics_sim.bridge.external`, tested bit for bit against
+TT-Robotics' MuJoCo sim (sim/tests/test_external.py). What is new here is `IsaacLabBackend`, written against Isaac Lab
 2.x (`isaaclab`, `isaaclab_assets`); check on a first run:
 
-- the Franka hand frame matches Tacit's (MuJoCo Menagerie) hand: z along the approach, y along the finger travel
-  (`tacit-sim sim check` prints the observation; a wrong yaw sign shows as a growing yaw error, obs[4]);
+- the Franka hand frame matches TT-Robotics' (MuJoCo Menagerie) hand: z along the approach, y along the finger travel
+  (`tt-robotics-sim sim check` prints the observation; a wrong yaw sign shows as a growing yaw error, obs[4]);
 - finger targets of 0.04 m (open) to 0 (closed) per finger close on a part the way MuJoCo's tendon actuator does;
 - there are no contact sensors, so a part counts as held when the gripper is closed on about its width with the
   part's centre near the TCP (ExternalEnv's rule without `fingers_touch`);
@@ -17,10 +17,10 @@ Tacit's MuJoCo sim (sim/tests/test_external.py). What is new here is `IsaacLabBa
 On a GPU host with Isaac Lab installed (and this repository's sim package: `pip install -e sim[serve]`):
 
     python sim/scripts/isaac_env_server.py --task task.json --endpoint tcp://0.0.0.0:5555
-    tacit-sim sim check --endpoint tcp://<gpu-host>:5555          # from anywhere, e.g. the Tacit box
+    tt-robotics-sim sim check --endpoint tcp://<gpu-host>:5555          # from anywhere, e.g. the TT-Robotics box
 
 `task.json` is the skill's task (`tt tacit task init <skill> --out task.json`). The server speaks exactly the
-protocol `tacit sim serve` does, so `RemoteEnv`, `tacit sim check` and `sim/scripts/isaac_eval_client.py` drive it.
+protocol `tt-robotics sim serve` does, so `RemoteEnv`, `tt-robotics sim check` and `sim/scripts/isaac_eval_client.py` drive it.
 """
 
 from __future__ import annotations
@@ -32,11 +32,11 @@ import time
 
 import numpy as np
 
-TABLE_HEIGHT = 0.76      # tacit_sim.scene: the floor is at z = -0.76, the table top at z = 0, the robot base at 0
+TABLE_HEIGHT = 0.76      # tt_robotics_sim.scene: the floor is at z = -0.76, the table top at z = 0, the robot base at 0
 
 
 class IsaacLabBackend:
-    """Isaac Lab physics for `tacit_sim.bridge.external.ExternalEnv` (load / command / advance / read)."""
+    """Isaac Lab physics for `tt_robotics_sim.bridge.external.ExternalEnv` (load / command / advance / read)."""
 
     def __init__(self, device: str = "cuda:0", physics_hz: int = 480):
         import isaaclab.sim as sim_utils
@@ -146,14 +146,14 @@ class IsaacLabBackend:
                              "quat": quat.cpu().numpy().astype(float),
                              "rot": matrix_from_quat(quat[None])[0].cpu().numpy().astype(float),
                              "linvel": p.data.root_lin_vel_w[0].cpu().numpy().astype(float)}
-        from tacit_sim.scene import TCP_OFFSET
+        from tt_robotics_sim.scene import TCP_OFFSET
         return {"qpos9": np.concatenate([q[self.arm_ids].cpu().numpy(), q[self.finger_ids].cpu().numpy()]).astype(float),
                 "tcp_pos": hand_p + hand_R @ np.array([0.0, 0.0, TCP_OFFSET]), "tcp_rot": hand_R,
                 "objects": objects, "fingers_touch": None}
 
 
 def main(argv=None) -> int:
-    ap = argparse.ArgumentParser(description="Serve a Tacit task's episodes from Isaac Lab (NOT RUN: written "
+    ap = argparse.ArgumentParser(description="Serve a TT-Robotics task's episodes from Isaac Lab (NOT RUN: written "
                                              "without a GPU).")
     ap.add_argument("--task", required=True, help="task.json (tt tacit task init <skill> --out task.json)")
     ap.add_argument("--endpoint", default="tcp://0.0.0.0:5555")
@@ -164,10 +164,10 @@ def main(argv=None) -> int:
     from isaaclab.app import AppLauncher  # must start before any other Isaac import
 
     app = AppLauncher(headless=not args.gui).app
-    from tacit_sim.bridge.env import EpisodeEnv
-    from tacit_sim.bridge.external import external
-    from tacit_sim.bridge.server import BridgeServer
-    from tacit_sim.task import load
+    from tt_robotics_sim.bridge.env import EpisodeEnv
+    from tt_robotics_sim.bridge.external import external
+    from tt_robotics_sim.bridge.server import BridgeServer
+    from tt_robotics_sim.task import load
 
     spec = load(args.task)
     backend = IsaacLabBackend(args.device)

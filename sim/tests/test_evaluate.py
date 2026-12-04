@@ -1,9 +1,9 @@
 import pytest
 
-from tacit_sim import task
-from tacit_sim.control import Cancelled
-from tacit_sim.evaluate import FAILURE_CATEGORIES, evaluate, failure_category, table
-from tacit_sim.task import TaskError
+from tt_robotics_sim import task
+from tt_robotics_sim.control import Cancelled
+from tt_robotics_sim.evaluate import FAILURE_CATEGORIES, evaluate, failure_category, table
+from tt_robotics_sim.task import TaskError
 
 
 @pytest.mark.parametrize("reason, cat", [
@@ -64,7 +64,7 @@ def test_an_evaluated_episode_replays_exactly(tmp_path, sort2, tiny_policy):
     """DECISIONS 38: Watch re-runs an evaluated episode (split, seed, variation, noise, policy) and checks it."""
     import json
 
-    from tacit_sim.evaluate import episode_job, episode_runner, read_episodes, trial_check
+    from tt_robotics_sim.evaluate import episode_job, episode_runner, read_episodes, trial_check
 
     spec = task.default_spec(sort2)       # noisy observations and per-episode variation: the hard case
     path = tiny_policy["train"]["policy_path"]

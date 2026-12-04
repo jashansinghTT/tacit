@@ -1,11 +1,11 @@
 import type { ApiErrorBody } from './types'
 
 /**
- * Mock mode is a build-time switch (`VITE_TACIT_MOCK=1`). Vite replaces the constant, so in a
+ * Mock mode is a build-time switch (`VITE_TT_ROBOTICS_MOCK=1`). Vite replaces the constant, so in a
  * normal build every `if (MOCK)` branch, and the dynamic import of the mock layer behind it, is
  * removed: the shipped app only ever talks to the real backend.
  */
-export const MOCK = import.meta.env.VITE_TACIT_MOCK === '1'
+export const MOCK = import.meta.env.VITE_TT_ROBOTICS_MOCK === '1'
 
 export class ApiError extends Error {
   status: number
@@ -66,7 +66,7 @@ export async function request<T>(path: string, opts: RequestOptions = {}): Promi
     res = await rawFetch(path, opts)
   } catch (err) {
     if ((err as Error).name === 'AbortError') throw err
-    throw new ApiError(0, 'network', 'The Tacit box did not answer. Is the backend running on :8710?')
+    throw new ApiError(0, 'network', 'The TT-Robotics box did not answer. Is the backend running on :8710?')
   }
   if (!res.ok) throw await toError(res)
   if (res.status === 204) return undefined as T

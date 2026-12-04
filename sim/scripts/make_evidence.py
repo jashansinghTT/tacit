@@ -22,8 +22,8 @@ os.environ.setdefault("MUJOCO_GL", "egl")
 import numpy as np  # noqa: E402
 from PIL import Image, ImageDraw, ImageFont  # noqa: E402
 
-from tacit_sim import evaluate_policy, generate_demos, run_episode, train_policy  # noqa: E402
-from tacit_sim.render import Cameras  # noqa: E402
+from tt_robotics_sim import evaluate_policy, generate_demos, run_episode, train_policy  # noqa: E402
+from tt_robotics_sim.render import Cameras  # noqa: E402
 
 SIM = Path(__file__).resolve().parents[1]
 REPO = SIM.parent
@@ -202,7 +202,7 @@ def main() -> None:
 
 def run_gr00t_latency(program) -> dict:
     """A full GR00T episode without video, to time the closed loop on its own."""
-    from tacit_sim import Runner
+    from tt_robotics_sim import Runner
 
     runner = Runner(program, "gr00t", seed=1)      # run_episode: synchronous queries
     t0 = time.time()

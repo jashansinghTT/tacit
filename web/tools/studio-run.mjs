@@ -5,7 +5,7 @@ const page = await browser.newPage({ viewport: { width: 1440, height: 1000 } })
 const errors = []
 page.on('console', (m) => m.type() === 'error' && errors.push(m.text()))
 page.on('pageerror', (e) => errors.push(String(e)))
-await page.goto(base + '/studio' + (base.includes('5719') ? '' : '?title=' + encodeURIComponent('QA studio run (tacit-web)')), { waitUntil: 'networkidle' })
+await page.goto(base + '/studio' + (base.includes('5719') ? '' : '?title=' + encodeURIComponent('QA studio run (tt-robotics-web)')), { waitUntil: 'networkidle' })
 await page.getByTestId('capture-start').click()
 await page.waitForTimeout(Number(process.env.LIVE_MS ?? 13000))
 await page.screenshot({ path: `${S}/studio-live.png` })

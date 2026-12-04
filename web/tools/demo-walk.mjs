@@ -29,7 +29,7 @@ const shot = async (name, full = false) => {
   await page.screenshot({ path: `${out}/${String(n).padStart(2, '0')}-${name}.png`, fullPage: full })
 }
 const persona = async (id) => {
-  await page.evaluate((p) => localStorage.setItem('tacit.persona', p), id)
+  await page.evaluate((p) => localStorage.setItem('tt-robotics.persona', p), id)
 }
 const go = async (path, wait = 2500) => {
   await page.goto(base + path, { waitUntil: 'networkidle' }).catch(() => undefined)
@@ -65,7 +65,7 @@ await page.keyboard.press('Escape')
 
 // 2. Watch: Studio, sample "Arranging dried stems in a vase", a short capture, Stop
 beat = '2 watch'
-await go('/studio?source=sample&title=' + encodeURIComponent('QA demo walk (tacit-web)'), 2500)
+await go('/studio?source=sample&title=' + encodeURIComponent('QA demo walk (tt-robotics-web)'), 2500)
 await shot('studio-sample-picker')
 if (process.env.SKIP_CAPTURE) issues.push('2 watch: live capture skipped (SKIP_CAPTURE)')
 else await check('start sample capture', async () => {

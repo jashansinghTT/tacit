@@ -1,6 +1,6 @@
 """Done 2: `tt tacit status` and `tt model ps` show every group healthy, with no endless "starting".
 
-"Healthy" is checked three ways that must agree: Tacit's status, tt's `model ps`, and each member's own
+"Healthy" is checked three ways that must agree: TT-Robotics' status, tt's `model ps`, and each member's own
 health URL (read-only GETs to the running models).
 """
 from __future__ import annotations
@@ -22,10 +22,10 @@ def _status(cli: qa.Cli, rec: qa.Recorder) -> dict:
     p = cli.run(["status", "--json"], timeout=60, require_tt=qa.STRICT)
     rec.save("status.txt", p)
     st = qa.json_stdout(p, f"{cli.via} status --json")
-    return st["status"] if isinstance(st.get("status"), dict) else st  # tt nests Tacit's own status
+    return st["status"] if isinstance(st.get("status"), dict) else st  # tt nests TT-Robotics' own status
 
 
-def test_tacit_status_every_group_ready(cli, rec):
+def test_tt_robotics_status_every_group_ready(cli, rec):
     st = _status(cli, rec)
     if "groups" not in st:
         qa.not_landed("status --json with groups (CONTRACT 5 / ttcli.md 4)")
@@ -113,12 +113,12 @@ def test_tt_model_ps_has_no_endless_starting(cli, rec):
 
 
 def test_every_member_answers_its_health_url(cli, rec):
-    p = qa.run([cli.tacit, "recipes", "--json"], timeout=60) if cli.tacit else None  # tt does not forward recipes
+    p = qa.run([cli.tt_robotics, "recipes", "--json"], timeout=60) if cli.tt_robotics else None  # tt does not forward recipes
     if p is None or p.returncode != 0:
-        if not cli.tacit:
-            qa.not_landed("`tacit recipes --json` (the tacit command on PATH; set QA_TACIT)")
-        qa.not_landed(f"`tacit recipes --json` (exit {p.returncode})")
-    recipes = qa.json_stdout(p, "tacit recipes --json")
+        if not cli.tt_robotics:
+            qa.not_landed("`tt-robotics recipes --json` (the tt-robotics command on PATH; set QA_TT_ROBOTICS)")
+        qa.not_landed(f"`tt-robotics recipes --json` (exit {p.returncode})")
+    recipes = qa.json_stdout(p, "tt-robotics recipes --json")
     rec.save("recipes.json", recipes)
     default = next(r for r in recipes if r.get("default"))
     models = default.get("models") or []

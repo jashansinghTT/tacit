@@ -1,6 +1,6 @@
 import pytest
 
-from tacit_sim import run_episode
+from tt_robotics_sim import run_episode
 
 
 @pytest.mark.parametrize("seed", [0, 1, 2, 3, 4])

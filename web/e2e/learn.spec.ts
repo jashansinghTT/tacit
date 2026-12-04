@@ -25,7 +25,7 @@ test.beforeEach(async ({ page }) => {
     if (/two children with the same key/.test(text) && /TwinViewer/.test(text)) return
     errors.push(`console: ${text.slice(0, 400)}`)
   })
-  await page.addInitScript((name) => localStorage.setItem('tacit.trainee', name), TRAINEE)
+  await page.addInitScript((name) => localStorage.setItem('tt-robotics.trainee', name), TRAINEE)
 })
 
 test.afterEach(() => {

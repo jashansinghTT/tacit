@@ -17,10 +17,10 @@ import respx
 from fastapi.testclient import TestClient
 
 from conftest import FIXTURES
-from tacit import config
+from tt_robotics import config
 from test_units import _fake_vggt
 
-H = {"X-Tacit-User": "u_maria"}
+H = {"X-TT-Robotics-User": "u_maria"}
 
 
 def _wav(seconds=1.0, rate=16000) -> bytes:
@@ -98,7 +98,7 @@ def api(tmp_path):
         mock.post("http://127.0.0.1:21010/v1/audio/transcriptions").respond(json={"text": "Because it is closest."})
         mock.get(url__regex=r"http://127\.0\.0\.1:210\d\d/.*").respond(json={"ok": True})
         mock.route(host="testserver").pass_through()
-        from tacit.app import app
+        from tt_robotics.app import app
         with TestClient(app) as client:
             yield client
 
@@ -156,7 +156,7 @@ def test_full_flow_process_list_license_pack(api):
     lst = api.post("/api/exchange/listings", json={"skill_id": sid, "consent": {"expert_confirmed": True}}, headers=H).json()
     assert lst["verified"] and lst["consent"]["raw_video"] is False
     lic = api.post(f"/api/exchange/listings/{lst['id']}/license", json={"license_type": "robot_deploy"},
-                   headers={"X-Tacit-User": "u_atlas"}).json()
+                   headers={"X-TT-Robotics-User": "u_atlas"}).json()
     assert lic["receipt"]["amount"] == 499 and lic["receipt"]["royalties"][0]["amount"] == pytest.approx(349.3)
     pack = api.get(lic["download"])
     names = zipfile.ZipFile(io.BytesIO(pack.content)).namelist()
@@ -166,7 +166,7 @@ def test_full_flow_process_list_license_pack(api):
     assert all("keyframe" not in s for s in skill_json["steps"]) and "video" not in skill_json["source"]
     earn = api.get("/api/earnings", headers=H).json()
     assert earn["total"] == pytest.approx(349.3)
-    assert api.get("/api/exchange/library", headers={"X-Tacit-User": "u_atlas"}).json()[0]["license"]["license_type"] == "robot_deploy"
+    assert api.get("/api/exchange/library", headers={"X-TT-Robotics-User": "u_atlas"}).json()[0]["license"]["license_type"] == "robot_deploy"
 
 
 def test_tutor_streams_text_and_sentence_audio(api):
@@ -185,13 +185,13 @@ def test_box_and_lessons(api):
     box = api.get("/api/box").json()
     assert [c["id"] for c in box["chips"]] == [0, 1, 2, 3]
     assert box["totals"]["models"] == 9
-    assert isinstance(api.get("/api/learn/lessons", headers={"X-Tacit-User": "u_sam"}).json(), list)
+    assert isinstance(api.get("/api/learn/lessons", headers={"X-TT-Robotics-User": "u_sam"}).json(), list)
 
 
 def test_restart_recovers_interrupted_jobs(api):
-    from tacit import app as appmod
-    from tacit.db import JobRow, session
-    from tacit.storage import load_skill, save_skill
+    from tt_robotics import app as appmod
+    from tt_robotics.db import JobRow, session
+    from tt_robotics.storage import load_skill, save_skill
     sid = api.post("/api/skills", json={"source": "sample", "sample_id": "smp_unit"}, headers=H).json()["skill_id"]
     sk = load_skill(sid)
     sk["status"] = "processing"
@@ -232,7 +232,7 @@ def test_audit_and_translated_lesson(api):
 
 
 def test_rename_during_processing_survives(api):
-    from tacit.storage import load_skill, save_skill
+    from tt_robotics.storage import load_skill, save_skill
     sid = api.post("/api/skills", json={"source": "sample", "sample_id": "smp_unit"}, headers=H).json()["skill_id"]
     stale = load_skill(sid)                       # a job's copy, loaded before the rename
     api.patch(f"/api/skills/{sid}", json={"title": "QA renamed mid-run"})
@@ -246,7 +246,7 @@ def test_test_listings_can_be_cleaned_up(api):
     sid = api.post("/api/skills", json={"source": "sample", "sample_id": "smp_unit", "title": "QA cleanup"}, headers=H).json()["skill_id"]
     _wait(api, api.post(f"/api/skills/{sid}/process").json()["job_id"])
     lst = api.post("/api/exchange/listings", json={"skill_id": sid, "consent": {"expert_confirmed": True}}, headers=H).json()
-    api.post(f"/api/exchange/listings/{lst['id']}/license", json={"license_type": "training"}, headers={"X-Tacit-User": "u_atlas"})
+    api.post(f"/api/exchange/listings/{lst['id']}/license", json={"license_type": "training"}, headers={"X-TT-Robotics-User": "u_atlas"})
     before = api.get("/api/earnings", headers=H).json()["total"]
     r = api.delete(f"/api/exchange/listings/{lst['id']}").json()
     assert r["licenses_removed"] == 1
@@ -262,18 +262,18 @@ def test_ids_are_never_paths(api):
     assert api.delete("/api/skills/%2e%2e").status_code in (404, 405)
     assert api.delete("/api/skills/%2e").status_code in (404, 405)
     assert api.get("/api/skills/..%2f..%2fdb").status_code == 404
-    from tacit import config
+    from tt_robotics import config
     assert (config.DATA).exists() and (config.SAMPLES / "samples.json").exists()
 
 
 def test_spa_route_never_leaves_the_web_folder(api):
     r = api.get("/..%2f..%2f..%2f..%2fetc%2fhostname")
-    assert r.status_code in (200, 404) and "tacit" in r.text.lower() or r.status_code == 404
+    assert r.status_code in (200, 404) and any(n in r.text.lower() for n in ("tt-robotics", "tt_robotics")) or r.status_code == 404
     assert api.get("/x", headers={"host": "evil.example"}).status_code == 400   # trusted hosts only
 
 
 def test_reflex_file_never_runs_the_title():
-    from tacit import reflex
+    from tt_robotics import reflex
     title = 'Sort parts"""\nimport os; os._exit(3)\n"""'
     src = reflex.movement_file(title, "d", [{"pose": [0.1] * 5, "seconds": 0.5}])
     ns: dict = {}
@@ -303,14 +303,14 @@ def test_review_regressions(api):
     assert api.post(f"/api/robot/{sid}/run", json={"mode": "teleop"}).status_code == 400
     lst = api.post("/api/exchange/listings", json={"skill_id": sid, "consent": {"expert_confirmed": True}}, headers=H).json()
     assert any(l["id"] == lst["id"] for l in api.get("/api/exchange/listings?include_test=1").json())
-    api.post(f"/api/exchange/listings/{lst['id']}/license", json={"license_type": "exclusive"}, headers={"X-Tacit-User": "u_atlas"})
+    api.post(f"/api/exchange/listings/{lst['id']}/license", json={"license_type": "exclusive"}, headers={"X-TT-Robotics-User": "u_atlas"})
     assert not any(l["id"] == lst["id"] for l in api.get("/api/exchange/listings?include_test=1").json())
     assert api.delete(f"/api/skills/{sid}").json()["ok"] is True
     assert api.get(f"/api/skills/{sid}").status_code == 404
 
 
-def test_health_says_which_tacit_this_is(api):
-    from tacit import __version__, config
+def test_health_says_which_tt_robotics_this_is(api):
+    from tt_robotics import __version__, config
     h = api.get("/api/health").json()
     assert h == {"ok": True, "version": __version__, "home": str(config.HOME), "data": str(config.DATA.absolute()), "recipe": "default",
                  "pid": os.getpid()}

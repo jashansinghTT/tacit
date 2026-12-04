@@ -1,0 +1,14 @@
+[Unit]
+Description=TT-Robotics model groups on the Tenstorrent chips (start what is not answering)
+After=docker.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=%h/tt-robotics/deploy/stack.sh up-models
+TimeoutStartSec=900
+StandardOutput=append:%h/tt-robotics/logs/stack.log
+StandardError=append:%h/tt-robotics/logs/stack.log
+
+[Install]
+WantedBy=default.target

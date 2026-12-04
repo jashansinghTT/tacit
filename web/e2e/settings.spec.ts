@@ -9,8 +9,8 @@ async function openSettings(page: Page, theme: 'light' | 'dark' = 'light') {
   await page.addInitScript((t) => {
     if (sessionStorage.getItem('e2e.seeded')) return
     sessionStorage.setItem('e2e.seeded', '1')
-    localStorage.setItem('tacit-theme', t)
-    localStorage.removeItem('tacit.lang')
+    localStorage.setItem('tt-robotics-theme', t)
+    localStorage.removeItem('tt-robotics.lang')
   }, theme)
   await page.goto('/lessons')
   await page.getByRole('button', { name: 'Settings' }).click()
@@ -32,15 +32,15 @@ test('General: the lesson language is remembered and lessons open in it', async 
   // The player's own switch is the same setting.
   await page.getByTestId('lesson-lang').click()
   await page.getByRole('option', { name: 'English' }).click()
-  expect(await page.evaluate(() => localStorage.getItem('tacit.lang'))).toBe('en')
+  expect(await page.evaluate(() => localStorage.getItem('tt-robotics.lang'))).toBe('en')
 })
 
 test('Box: where the app answers, each group on its chip and ports, and the backend command', async ({ page }) => {
   const dialog = await openSettings(page)
   await dialog.getByRole('tab', { name: 'Box' }).click()
   await expect(dialog.getByTestId('settings-url').locator('input')).toHaveValue(new URL(page.url()).origin)
-  await expect(dialog.getByTestId('settings-home').locator('input')).toHaveValue('/home/tacit/.tacit')
-  await expect(dialog.getByTestId('settings-version')).toContainText('Tacit 2.0.0b1 · recipe default')
+  await expect(dialog.getByTestId('settings-home').locator('input')).toHaveValue('/home/tt-robotics/.tt-robotics')
+  await expect(dialog.getByTestId('settings-version')).toContainText('TT-Robotics 2.0.0b1 · recipe default')
   await expect(dialog.getByTestId('settings-endpoint-0')).toContainText('Vision')
   await expect(dialog.getByTestId('settings-endpoint-0')).toContainText('21000, 21001, 21002, 21003')
   await expect(dialog.getByTestId('settings-endpoint-2')).toContainText('chip 2')
@@ -50,7 +50,7 @@ test('Box: where the app answers, each group on its chip and ports, and the back
 test('Data: the data directory, where exports go, and the consent text New skill asks for', async ({ page }) => {
   const dialog = await openSettings(page)
   await dialog.getByRole('tab', { name: 'Data' }).click()
-  await expect(dialog.getByTestId('settings-data').locator('input')).toHaveValue('/home/tacit/.tacit/data')
+  await expect(dialog.getByTestId('settings-data').locator('input')).toHaveValue('/home/tt-robotics/.tt-robotics/data')
   await expect(dialog).toContainText('skills/<skill>/robot/exports/')
   const consent = (await dialog.getByTestId('settings-consent').textContent())?.trim()
   await page.keyboard.press('Escape')
@@ -69,7 +69,7 @@ test('About credits the sample footage, links the third-party notices, and the v
   const credits = dialog.getByTestId('settings-sample-credits')
   await expect(credits.locator('li')).toHaveCount(2)
   await expect(credits).toContainText('Kitting an M6 bracket set')
-  await expect(credits).toContainText('Video: Tacit mock renderer')
+  await expect(credits).toContainText('Video: TT-Robotics mock renderer')
   const notices = dialog.getByTestId('settings-notices')
   await expect(notices).toHaveAttribute('href', '/notices.txt')
   const res = await page.request.get('/notices.txt')

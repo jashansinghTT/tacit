@@ -11,7 +11,7 @@ export const COPY = /^copy (.+ )?command$/i
 
 /** True when the suite runs against the real app (anything but the in-app mock). */
 export const REAL = !process.env.QA_MOCK
-export const RUN_DIR = process.env.QA_RUN_DIR ?? '/tmp/tacit-qa'
+export const RUN_DIR = process.env.QA_RUN_DIR ?? '/tmp/tt-robotics-qa'
 
 /** The seven routes of design brief 8.1; `:skill` and `:lesson` are filled from the app's own links. */
 export const ROUTES = [
@@ -57,7 +57,7 @@ export const test = base.extend<{ guard: { errors: string[]; foreign: string[] }
         try {
           // once per tab, so a test can change the theme and see it survive a reload
           if (!sessionStorage.getItem('qa-theme-set')) {
-            localStorage.setItem('tacit-theme', t)
+            localStorage.setItem('tt-robotics-theme', t)
             sessionStorage.setItem('qa-theme-set', '1')
           }
         } catch {
@@ -157,9 +157,9 @@ function axePath(): string {
   } catch {
     /* not a dependency of this web app */
   }
-  candidates.push(`${homedir()}/.cache/tacit-qa/node_modules/axe-core/axe.min.js`)
+  candidates.push(`${homedir()}/.cache/tt-robotics-qa/node_modules/axe-core/axe.min.js`)
   const hit = candidates.find((p) => existsSync(p))
-  if (!hit) throw new Error('axe-core not found: npm install --prefix ~/.cache/tacit-qa axe-core@4, or set QA_AXE_JS')
+  if (!hit) throw new Error('axe-core not found: npm install --prefix ~/.cache/tt-robotics-qa axe-core@4, or set QA_AXE_JS')
   return hit
 }
 

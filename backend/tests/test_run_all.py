@@ -1,5 +1,5 @@
 """DECISIONS 29: `POST /api/skills/{id}/run` is one `run` job over the skill's remaining steps, each its own
-child job; `tacit run` starts it and follows its one log; the skill step carries `run_all`.
+child job; `tt-robotics run` starts it and follows its one log; the skill step carries `run_all`.
 
 The robot steps are quick fake jobs here (the real ones run MuJoCo and training); the skill step is the real
 process route, called in process like the step's own button calls it."""
@@ -13,9 +13,9 @@ import pytest
 from test_api import _video, api  # noqa: F401
 from typer.testing import CliRunner
 
-from tacit import commands, jobs, runall
-from tacit.cli import app as cli_app
-from tacit.cli import client
+from tt_robotics import commands, jobs, runall
+from tt_robotics.cli import app as cli_app
+from tt_robotics.cli import client
 
 WIDE = {"COLUMNS": "200"}
 
@@ -108,7 +108,7 @@ def test_a_run_takes_an_unprocessed_skill_through_every_step_as_child_jobs_in_on
 
 
 def test_a_ready_skill_skips_its_step_and_from_starts_later(api, robot, monkeypatch):  # noqa: F811
-    from tacit.storage import load_skill, save_skill
+    from tt_robotics.storage import load_skill, save_skill
     sid = _sample(api)
     sk = load_skill(sid)
     sk["status"] = "ready"
@@ -117,7 +117,7 @@ def test_a_ready_skill_skips_its_step_and_from_starts_later(api, robot, monkeypa
     assert job["cli"] == f"tt tacit run {sid} --preset realistic" and job["status"] == "done"
     assert [s["status"] for s in job["stages"]] == ["skipped", "done", "done", "done", "done"]
     robot["calls"].clear()
-    monkeypatch.setattr("tacit.steps.robot_state", lambda s: {"eval": {"cli": {"verb": "eval", "args": ["tr_old1"]}}})
+    monkeypatch.setattr("tt_robotics.steps.robot_state", lambda s: {"eval": {"cli": {"verb": "eval", "args": ["tr_old1"]}}})
     r = api.post(f"/api/skills/{sid}/run", json={"preset": "quick", "from": "eval"}).json()
     assert r["command"] == f"tt tacit run {sid} --preset quick --from eval"
     job = _wait(api, r["job_id"])
@@ -196,7 +196,7 @@ def cli(api, monkeypatch):  # noqa: F811
     return lambda *args: CliRunner().invoke(cli_app, list(args), env=WIDE)
 
 
-def test_tacit_run_starts_the_run_job_and_follows_its_one_log(cli, robot):
+def test_tt_robotics_run_starts_the_run_job_and_follows_its_one_log(cli, robot):
     robot["eval_id"] = None   # no real evaluation record to show
     sid = client.call("POST", "/api/skills", json={"source": "sample", "sample_id": "smp_unit"})["skill_id"]
     res = cli("run", sid, "--preset", "quick", "--from", "dataset", "--json")
@@ -210,26 +210,26 @@ def test_tacit_run_starts_the_run_job_and_follows_its_one_log(cli, robot):
     assert client.call("GET", f"/api/jobs/{out['job_id']}")["kind"] == "run"
 
 
-def test_tacit_run_makes_the_skill_from_a_video_first(cli, robot, tmp_path):
+def test_tt_robotics_run_makes_the_skill_from_a_video_first(cli, robot, tmp_path):
     clip = tmp_path / "clip.mp4"
     _video(clip, seconds=1.0)
     robot["eval_id"] = None
     res = cli("run", str(clip), "--preset", "quick", "--detach", "--json")
     assert res.exit_code == 0, res.stderr
     out = json.loads(res.stdout)
-    assert out["command"] == f"tt tacit run {out['skill_id']} --preset quick" and "Follow it: tacit logs" in res.stderr
+    assert out["command"] == f"tt tacit run {out['skill_id']} --preset quick" and "Follow it: tt-robotics logs" in res.stderr
     job = client.call("GET", f"/api/jobs/{out['job_id']}")
     assert job["stages"][0]["status"] in ("pending", "running", "done")   # the video's skill is the first step
     client.call("POST", f"/api/jobs/{out['job_id']}/cancel")
 
 
-def test_tacit_run_while_a_run_is_going_says_how_to_follow_it(cli, robot):
+def test_tt_robotics_run_while_a_run_is_going_says_how_to_follow_it(cli, robot):
     robot["hang"] = "dataset"
     sid = client.call("POST", "/api/skills", json={"source": "sample", "sample_id": "smp_unit"})["skill_id"]
     jid = client.call("POST", f"/api/skills/{sid}/run", json={"from": "dataset"})["job_id"]
     res = cli("run", sid)
     assert res.exit_code == 1 and f"a run is already going for {sid}: {jid}" in res.stderr
-    assert f"tacit logs {jid} --follow" in res.stderr
+    assert f"tt-robotics logs {jid} --follow" in res.stderr
     client.call("POST", f"/api/jobs/{jid}/cancel")
 
 

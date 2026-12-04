@@ -1,4 +1,4 @@
-# Tacit
+# TT-Robotics
 
 Teach a robot by showing it. Product spec: `docs/SPEC.md`. API contract: `docs/API.md`.
 Team process (v2, current): `.orchestration/v2/PLAN.md`, `.orchestration/v2/LEAD.md` and your card

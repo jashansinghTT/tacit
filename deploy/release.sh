@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
-# Make a local Tacit release (DECISIONS 15): a commit on top of a main commit that adds the built web
-# UI (web/dist, force-added; main keeps ignoring it), tagged v<version>. tt-cli installs Tacit with
+# Make a local TT-Robotics release (DECISIONS 15): a commit on top of a main commit that adds the built web
+# UI (web/dist, force-added; main keeps ignoring it), tagged v<version>. tt-cli installs TT-Robotics with
 # `uv tool install git+…@<sha>`, which builds the wheel from the git tree, and the wheel needs the UI
 # inside (no Node at install). This script never pushes: pushing the tag is the user's.
 #
-#   deploy/release.sh                 # release `main` as v<version from backend/tacit/__init__.py>
+#   deploy/release.sh                 # release `main` as v<version from backend/tt_robotics/__init__.py>
 #   deploy/release.sh --ref <commit>  # another base commit
 #   deploy/release.sh --force         # move an existing local tag (only if it was never pushed)
 #   deploy/release.sh --no-tag        # build and check the release commit, print its sha, tag nothing
@@ -30,14 +30,14 @@ fail() { echo "✗ $1" >&2; shift; for h in "$@"; do echo "→ $h" >&2; done; ex
 step() { echo " ✓ $*" >&2; }
 
 for tool in git node npm uv python3; do
-  command -v "$tool" >/dev/null || fail "$tool is not on PATH" "source ~/tacit/.orchestration/v2/env.sh (Node 24, uv)"
+  command -v "$tool" >/dev/null || fail "$tool is not on PATH" "source ~/tt-robotics/.orchestration/v2/env.sh (Node 24, uv)"
 done
 NODE_MAJOR="$(node -p 'process.versions.node.split(".")[0]')"
 [ "$NODE_MAJOR" = 24 ] || fail "Node $(node --version) found; the release UI is built with Node 24" "put Node 24 first on PATH"
 
 BASE="$(git -C "$REPO" rev-parse --verify "$REF^{commit}")" || fail "no commit $REF"
-VERSION="$(git -C "$REPO" show "$BASE:backend/tacit/__init__.py" | sed -n 's/^__version__ = "\(.*\)"$/\1/p')"
-[ -n "$VERSION" ] || fail "no __version__ in backend/tacit/__init__.py at $REF"
+VERSION="$(git -C "$REPO" show "$BASE:backend/tt_robotics/__init__.py" | sed -n 's/^__version__ = "\(.*\)"$/\1/p')"
+[ -n "$VERSION" ] || fail "no __version__ in backend/tt_robotics/__init__.py at $REF"
 TAG="${TAG:-v$VERSION}"
 if [ "$NOTAG" = 0 ] && git -C "$REPO" rev-parse -q --verify "refs/tags/$TAG" >/dev/null; then
   [ "$FORCE" = 1 ] || fail "tag $TAG already exists ($(git -C "$REPO" rev-parse --short "$TAG^{commit}"))" \
@@ -45,7 +45,7 @@ if [ "$NOTAG" = 0 ] && git -C "$REPO" rev-parse -q --verify "refs/tags/$TAG" >/d
 fi
 step "base $REF $(git -C "$REPO" rev-parse --short "$BASE"), version $VERSION, tag $TAG"
 
-SCRATCH="$(mktemp -d "${TMPDIR:-/tmp}/tacit-release.XXXXXX")"
+SCRATCH="$(mktemp -d "${TMPDIR:-/tmp}/tt-robotics-release.XXXXXX")"
 WT="$SCRATCH/tree"
 cleanup() { git -C "$REPO" worktree remove --force "$WT" >/dev/null 2>&1 || true; rm -rf "$SCRATCH"; }
 trap cleanup EXIT
@@ -68,11 +68,11 @@ SHA="$(git -C "$WT" rev-parse HEAD)"
 step "release commit $SHA"
 
 (cd "$WT" && uv build --wheel -q -o "$SCRATCH/wheel") >/dev/null 2>&1 || fail "the wheel does not build from the release commit"
-WHEEL="$(ls "$SCRATCH"/wheel/tacit-*.whl)"
+WHEEL="$(ls "$SCRATCH"/wheel/tt_robotics-*.whl)"
 python3 -I - "$WHEEL" <<'EOF' || fail "the wheel lacks the UI, recipes or vision context"
 import sys, zipfile
 names = set(zipfile.ZipFile(sys.argv[1]).namelist())
-missing = [n for n in ("tacit/_web/index.html", "tacit/_recipes/default.toml", "tacit/_vision/build.sh") if n not in names]
+missing = [n for n in ("tt_robotics/_web/index.html", "tt_robotics/_recipes/default.toml", "tt_robotics/_vision/build.sh") if n not in names]
 sys.exit(f"missing: {missing}" if missing else 0)
 EOF
 step "wheel $(basename "$WHEEL") builds from it with the UI inside"
@@ -80,7 +80,7 @@ step "wheel $(basename "$WHEEL") builds from it with the UI inside"
 if [ "$NOTAG" = 1 ]; then
   echo "release commit $SHA (not tagged; it is kept only while something refers to it)" >&2
 else
-  git -C "$REPO" tag -a $([ "$FORCE" = 1 ] && echo -f) "$TAG" "$SHA" -m "Tacit $VERSION (web UI built from $(git -C "$REPO" rev-parse --short "$BASE"))" >/dev/null
+  git -C "$REPO" tag -a $([ "$FORCE" = 1 ] && echo -f) "$TAG" "$SHA" -m "TT-Robotics $VERSION (web UI built from $(git -C "$REPO" rev-parse --short "$BASE"))" >/dev/null
   step "tag $TAG -> $(git -C "$REPO" rev-parse --short "$TAG^{commit}") (local; never pushed)"
 fi
 echo "$SHA"

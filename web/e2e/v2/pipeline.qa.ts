@@ -116,7 +116,7 @@ test('copy works over plain HTTP (no navigator.clipboard): the textarea fallback
 
 test('copy on the real LAN address (QA_LAN_URL)', async ({ browser }) => {
   const lan = process.env.QA_LAN_URL
-  test.skip(!lan, 'set QA_LAN_URL=http://<box-ip>:8710 (with TACIT_ALLOWED_HOSTS) to run this on a real insecure origin')
+  test.skip(!lan, 'set QA_LAN_URL=http://<box-ip>:8710 (with TT_ROBOTICS_ALLOWED_HOSTS) to run this on a real insecure origin')
   const ctx = await browser.newContext({ baseURL: lan })
   const page = await ctx.newPage()
   await page.addInitScript(() => {
@@ -205,7 +205,7 @@ test('a failed step shows the failure card: cause, evidence, consequence, Retry'
 
 test('a live failure (fault instance) is announced as an alert, then is plain content after a reload', async ({ browser }, info) => {
   const fault = process.env.QA_FAULT_URL
-  test.skip(!fault, 'set QA_FAULT_URL to a QA app started with TACIT_FAULT=process (DECISIONS 17)')
+  test.skip(!fault, 'set QA_FAULT_URL to a QA app started with TT_ROBOTICS_FAULT=process (DECISIONS 17)')
   test.skip(info.project.name !== 'light' && !process.env.QA_ALL_THEMES, 'one fault run per suite')
   test.setTimeout(5 * 60_000)
   const ctx = await browser.newContext({ baseURL: fault })

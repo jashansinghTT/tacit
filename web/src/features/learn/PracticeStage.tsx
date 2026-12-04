@@ -74,7 +74,7 @@ export function PracticeStage() {
 
   return (
     <div className="flex flex-col gap-vesper-4" data-testid="practice-stage" data-state={p.state}>
-      <div className="relative aspect-video overflow-hidden rounded-vesper-2 bg-tacit-media">
+      <div className="relative aspect-video overflow-hidden rounded-vesper-2 bg-tt-robotics-media">
         <video
           ref={video}
           muted
@@ -92,7 +92,7 @@ export function PracticeStage() {
               Practise step {step.index} on camera
             </Typography>
             <Typography variant="copy-sm" className="max-w-md text-vesper-static-white/80">
-              Do the step in front of your camera. Tacit tracks your hands, lines your motion up with {name}'s and gives you one thing to fix at a time.
+              Do the step in front of your camera. TT-Robotics tracks your hands, lines your motion up with {name}'s and gives you one thing to fix at a time.
             </Typography>
             {p.error && (
               <Typography variant="copy-sm" role="alert" className="rounded-vesper-1 bg-vesper-static-black/85 px-vesper-3 py-vesper-2 text-vesper-static-white" data-testid="practice-error">

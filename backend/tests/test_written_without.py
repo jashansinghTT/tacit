@@ -4,10 +4,10 @@ from __future__ import annotations
 
 from test_api import H, STRUCTURE, _wait, api  # noqa: F401
 
-from tacit.config import endpoints
-from tacit.models import llm
-from tacit.models.base import ModelUnavailable
-from tacit.steps import WRITTEN_WITHOUT_LLM
+from tt_robotics.config import endpoints
+from tt_robotics.models import llm
+from tt_robotics.models.base import ModelUnavailable
+from tt_robotics.steps import WRITTEN_WITHOUT_LLM
 
 
 def test_a_skill_written_while_the_llm_refused_says_so_until_a_good_run(api, monkeypatch):  # noqa: F811

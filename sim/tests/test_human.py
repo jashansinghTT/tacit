@@ -5,8 +5,8 @@ import json
 import numpy as np
 import pytest
 
-from tacit_sim.datasets import human
-from tacit_sim.datasets import lerobot as lr
+from tt_robotics_sim.datasets import human
+from tt_robotics_sim.datasets import lerobot as lr
 
 N = 30
 GAP = range(10, 13)          # the right hand is lost here; its last pose is held
@@ -116,7 +116,7 @@ def test_lerobot_export_validates(skill, demo, tmp_path, fmt, version):
     feats = info["features"]
     assert feats["observation.state"]["names"] == human.STATE_NAMES
     assert feats["observation.hand_keypoints"]["shape"] == [63] and feats["observation.tracked"]["shape"] == [2]
-    assert info["tacit"]["skill_id"] == "sk_human" and [s["index"] for s in info["tacit"]["steps"]] == [1, 2]
+    assert info["tt_robotics"]["skill_id"] == "sk_human" and [s["index"] for s in info["tt_robotics"]["steps"]] == [1, 2]
     assert not any(p.endswith(".mp4") for p in res["files"])
 
 
@@ -141,27 +141,27 @@ def test_mcap_export_round_trips(skill, demo, tmp_path):
     assert res["validation"]["ok"], res["validation"]
     counts = {t["topic"]: t["messages"] for t in res["topics"]}
     seen = N - len(GAP)          # a hand is published only in the frames it was tracked
-    assert counts == {"/tacit/hand/right/keypoints": seen, "/tacit/hand/right/wrist": seen,
-                      "/tacit/hand/left/keypoints": 5, "/tacit/hand/left/wrist": 5, "/tacit/gaze/target": N // 2,
-                      "/tacit/detections": N, "/tacit/step": 2, "/tacit/skill": 1, "/tf_static": 1}
+    assert counts == {"/tt_robotics/hand/right/keypoints": seen, "/tt_robotics/hand/right/wrist": seen,
+                      "/tt_robotics/hand/left/keypoints": 5, "/tt_robotics/hand/left/wrist": 5, "/tt_robotics/gaze/target": N // 2,
+                      "/tt_robotics/detections": N, "/tt_robotics/step": 2, "/tt_robotics/skill": 1, "/tf_static": 1}
     first: dict = {}
     with open(tmp_path / "mc" / "demonstration.mcap", "rb") as f:
         for _, channel, message, msg in make_reader(f, decoder_factories=[DecoderFactory()]).iter_decoded_messages():
             first.setdefault(channel.topic, (message.log_time, msg))
-    _, wrist = first["/tacit/hand/right/wrist"]
+    _, wrist = first["/tt_robotics/hand/right/wrist"]
     p, o = wrist.pose.position, wrist.pose.orientation
     assert wrist.header.frame_id == human.FRAME
     assert np.allclose([p.x, p.y, p.z, o.x, o.y, o.z, o.w], demo["state"][0, :7], atol=1e-9)
-    _, kp = first["/tacit/hand/left/keypoints"]
+    _, kp = first["/tt_robotics/hand/left/keypoints"]
     assert len(kp.poses) == 21 and np.isclose(kp.poses[0].position.x, -0.3)
-    t_step, step = first["/tacit/step"]
+    t_step, step = first["/tt_robotics/step"]
     assert json.loads(step.data)["title"] == "Pick up the flowers" and t_step == int(0.5e9)
-    _, det = first["/tacit/detections"]
+    _, det = first["/tt_robotics/detections"]
     assert det.header.frame_id == human.CAMERA_FRAME and det.detections == []
     tf = first["/tf_static"][1].transforms[0]
     assert (tf.header.frame_id, tf.child_frame_id) == (human.FRAME, human.CAMERA_FRAME)
     assert [tf.transform.rotation.x, tf.transform.rotation.w] == [1.0, 0.0]
-    skill_msg = json.loads(first["/tacit/skill"][1].data)
+    skill_msg = json.loads(first["/tt_robotics/skill"][1].data)
     assert skill_msg["skill_id"] == "sk_human" and skill_msg["consent_checked"] == "motion_data"
 
 
@@ -172,5 +172,5 @@ def test_mcap_without_steps_or_a_second_hand(skill, tmp_path):
     res = human.export({**sk, "steps": []}, tracks, one_hand, "mcap", tmp_path / "mc")
     assert res["validation"]["ok"], res["validation"]
     counts = {t["topic"]: t["messages"] for t in res["topics"]}
-    assert counts["/tacit/hand/left/wrist"] == 0 and counts["/tacit/step"] == 0
-    assert counts["/tacit/hand/right/wrist"] == N - len(GAP)
+    assert counts["/tt_robotics/hand/left/wrist"] == 0 and counts["/tt_robotics/step"] == 0
+    assert counts["/tt_robotics/hand/right/wrist"] == N - len(GAP)

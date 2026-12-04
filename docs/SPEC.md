@@ -1,8 +1,8 @@
-# Tacit: system design (SDD v1)
+# TT-Robotics: system design (SDD v1)
 
 > Teach a robot by showing it.
 
-Tacit watches an expert do a hands-on task, turns it into a lesson that teaches new hires,
+TT-Robotics watches an expert do a hands-on task, turns it into a lesson that teaches new hires,
 and into a skill a robot can run. Everything runs on one Tenstorrent box inside the plant.
 Verified, consented skill data can be licensed to robot makers, and the expert earns a
 royalty every time it is.
@@ -23,14 +23,14 @@ This document is the contract every workstream builds against. The API shapes ar
 |---|---|---|
 | Hardware | This host: 4 Blackhole chips (two p300c boards), ids 0 to 3 | What we have; the demo must run on it |
 | Model serving | `tt-model` from tt-model-manager `main` (d121c50 or newer), the one tt pins; its cohost kind runs on [tt-cohost](https://github.com/jashansinghTT/tt-cohost) | The cohost kind is how several small models share one chip |
-| Chip plan | chip 0: tacit-vision cohost (HaMeR, Gaze-LLE, RF-DETR, VGGT); chip 1: cohost-speech (Whisper, S2 Pro, Music 3); chip 2: gpt-oss-20b-blackhole-fast `p150`; chip 3: GR00T N1.7 | 4 chips, 9 models |
+| Chip plan | chip 0: tt-robotics-vision cohost (HaMeR, Gaze-LLE, RF-DETR, VGGT); chip 1: cohost-speech (Whisper, S2 Pro, Music 3); chip 2: gpt-oss-20b-blackhole-fast `p150`; chip 3: GR00T N1.7 | 4 chips, 9 models |
 | CPU perception | MediaPipe Tasks: hand landmarker, pose landmarker, face detector | HaMeR needs hand boxes and Gaze-LLE needs head boxes; MediaPipe gives both plus 2D/3D landmarks in a few ms on CPU |
 | Backend | Python 3.12, FastAPI, uvicorn, SQLite (SQLModel), httpx; on `127.0.0.1:8710` | One process, local first, easy to host later |
 | Frontend | Vite, React 18, TypeScript, Tailwind, framer-motion, react-three-fiber + drei, zustand, react-router | Fast to build, strong 3D |
 | Sim | MuJoCo 3 (Python) with the MuJoCo Menagerie Franka Panda; EGL offscreen rendering on the AMD iGPU | GR00T N1.7 is trained on DROID (Franka); real physics; renders camera frames for GR00T |
 | Training | PyTorch on CPU: behaviour-cloning policy from sim variations of the expert's demo | Trains in minutes, no GPU |
-| Storage | `~/tacit/data/` (gitignored): `tacit.db`, `skills/<id>/…`, `media/…` | Local only for now |
-| Auth | None. Demo personas (expert, trainee, manager, buyer) picked in the UI and sent as `X-Tacit-User` | Local demo |
+| Storage | `~/tt-robotics/data/` (gitignored): `tt_robotics.db`, `skills/<id>/…`, `media/…` | Local only for now |
+| Auth | None. Demo personas (expert, trainee, manager, buyer) picked in the UI and sent as `X-TT-Robotics-User` | Local demo |
 | Payments | None. "License" creates a license record and a receipt; no card form, no payment data | Demo only, and honest about it |
 | Ports | backend 8710, web dev server 5710; models 21000 to 21039 (table in section 4) | Clear of tt-studio (8001) and other services on this box |
 
@@ -153,7 +153,7 @@ cohost status (device memory and L1 per member). This is the "runs on one box" p
 
 | Chip | Package | Member | Port | Use |
 |---|---|---|---|---|
-| 0 | tacit-vision (cohost, built in `models/cohost-vision/`) | HaMeR | 21000 | 3D hand per box |
+| 0 | tt-robotics-vision (cohost, built in `models/cohost-vision/`) | HaMeR | 21000 | 3D hand per box |
 | 0 | | Gaze-LLE | 21001 | gaze target per head box |
 | 0 | | RF-DETR | 21002 | parts and objects |
 | 0 | | VGGT-1B | 21003 | 3D rebuild, verification |
@@ -195,14 +195,14 @@ Tenstorrent chip.
 ## 5. Repository layout
 
 ```
-tacit/
+tt-robotics/
   docs/            SPEC.md (this), API.md, DEMO.md (demo script), MOAT.md
   .orchestration/  board.json, cards/<id>/{task,handoff,status}.md, evidence/, heartbeat
   deploy/          stack.yaml, stack.sh (up|down|status|logs), systemd/, watchdog.py, pull-models.sh
   models/cohost-vision/   tt-model.yaml, adapters, build scripts, fixtures, README.md
-  backend/         pyproject.toml, tacit/ (app.py, api/, pipeline/, models/, perception/, llm/,
+  backend/         pyproject.toml, tt-robotics/ (app.py, api/, pipeline/, models/, perception/, llm/,
                    speech/, verify/, learn/, exchange/, robot/ glue, db.py, jobs.py), tests/
-  sim/             pyproject.toml, tacit_sim/ (scene, assets, ik, program, demos, policy, train,
+  sim/             pyproject.toml, tt_robotics_sim/ (scene, assets, ik, program, demos, policy, train,
                    evaluate, gr00t_loop, stream), tests/
   web/             Vite app (src/pages, src/components, src/three, src/lib/api.ts), e2e/
   data/            runtime data (gitignored)
@@ -266,7 +266,7 @@ Running locally is the entry ticket, not the moat. What is hard to copy:
 ## 9. Testing
 
 - `backend/tests`: unit tests with fixtures of real model responses; integration tests that hit
-  the live model ports when `TACIT_LIVE=1`.
+  the live model ports when `TT_ROBOTICS_LIVE=1`.
 - `sim/tests`: scene loads, IK reaches, program executes, policy trains on a tiny set.
 - `web/e2e` (Playwright, Chromium): runs against the real stack. The live-camera path uses
   Chromium's fake capture devices fed from sample media (`--use-file-for-fake-video-capture`,
@@ -288,8 +288,8 @@ Running locally is the entry ticket, not the moat. What is hard to copy:
 
 - `deploy/stack.sh up` starts the model groups (pinned chips and ports from `stack.yaml`), waits for
   health, then the backend (which serves the built web app at `/`).
-- systemd user units (`deploy/systemd/`): `tacit-models.service`, `tacit-backend.service`,
-  `tacit-watchdog.timer`. Linger is on, so they survive logout.
+- systemd user units (`deploy/systemd/`): `tt-robotics-models.service`, `tt-robotics-backend.service`,
+  `tt-robotics-watchdog.timer`. Linger is on, so they survive logout.
 - The watchdog checks every model and the backend every 5 minutes, restarts what is down (at most
   3 times an hour per service), runs the smoke test, and rewrites `STATUS.md`.
 - Access from a laptop: forward port 8710 (Cursor or `ssh -L 8710:localhost:8710`).

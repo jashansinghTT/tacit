@@ -3,7 +3,7 @@
     python -I lerobot_check.py v3 <root>         -> JSON {episodes, frames, frame0, keys}
     python -I lerobot_check.py v21 <root>        -> converts a copy to v3.0 with LeRobot's converter, then loads it
 
-Used by tests/test_datasets_lerobot.py through TACIT_LEROBOT_PYTHON; not part of the package.
+Used by tests/test_datasets_lerobot.py through TT_ROBOTICS_LEROBOT_PYTHON; not part of the package.
 """
 import json
 import os
@@ -18,7 +18,7 @@ os.environ.setdefault("HF_HUB_OFFLINE", "1")
 def load(root: Path) -> dict:
     from lerobot.datasets.lerobot_dataset import LeRobotDataset
 
-    ds = LeRobotDataset("local/tacit-check", root=root)
+    ds = LeRobotDataset("local/tt-robotics-check", root=root)
     item = ds[0]
     last = ds[len(ds) - 1]
     return {"episodes": ds.num_episodes, "frames": ds.num_frames, "fps": ds.fps,
@@ -34,10 +34,10 @@ def main() -> None:
         return
     from lerobot.scripts.convert_dataset_v21_to_v30 import convert_dataset
 
-    work = Path(tempfile.mkdtemp(prefix="tacit-v21-"))
+    work = Path(tempfile.mkdtemp(prefix="tt-robotics-v21-"))
     copy = work / "ds"
     shutil.copytree(root, copy)
-    convert_dataset("local/tacit-check", root=copy, push_to_hub=False)
+    convert_dataset("local/tt-robotics-check", root=copy, push_to_hub=False)
     print(json.dumps(load(copy)))
 
 

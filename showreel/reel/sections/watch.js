@@ -1,4 +1,4 @@
-// 4. Watch. The real clip with what Tacit sees in it, drawn from the skill's own tracks: both hand
+// 4. Watch. The real clip with what TT-Robotics sees in it, drawn from the skill's own tracks: both hand
 // skeletons (MediaPipe + HaMeR), the gaze ray (Gaze-LLE) and the parts (RF-DETR, with its scores).
 // Technique: scanline reveal (a beam sweeps the frame and lays the overlays on behind it), a slow
 // push-in, latency chips springing in on the beats.

@@ -1,0 +1,78 @@
+/* TT-Robotics' tokens and its overrides of Vesper (design brief 3.4). */
+:root {
+  /* @fontsource-variable/inter-tight registers "Inter Tight Variable", not "Inter Tight". */
+  --vesper-font-sans: 'Inter Tight Variable', 'Inter Tight', system-ui, sans-serif;
+
+  /* Focus: Vesper's halo uses teal-200, 1.33:1 (light) and 1.68:1 (dark) on the page, which fails
+     WCAG 1.4.11. teal-600 (border-accent-base) is 3.32-3.66:1 light and 4.48-5.19:1 dark on every
+     surface. It must sit on :root so --vesper-shadow-focus-ring resolves with it. */
+  --vesper-color-border-focus: var(--vesper-color-border-accent-base);
+
+  /* Native controls (scrollbars, <video>, date inputs) follow the theme. */
+  color-scheme: light dark;
+
+  /* Layout: TT Studio's shell plus Open WebUI's column */
+  --tt-robotics-sidebar-width: 15rem; /* 240px, TT Studio sidebar w-60 */
+  --tt-robotics-sidebar-width-collapsed: 4.75rem; /* 76px, TT Studio w-19 */
+  --tt-robotics-header-height: 4rem; /* 64px */
+  --tt-robotics-footer-height: 3rem; /* 48px */
+  --tt-robotics-rail-width: 16.5rem; /* 264px side rail */
+  --tt-robotics-aside-width: 22.5rem; /* 360px "Ask the expert" panel */
+  --tt-robotics-column: 60rem; /* 960px pipeline and forms; Open WebUI's column is 58rem */
+  --tt-robotics-column-wide: 80rem; /* 1280px lesson player and tables */
+
+  /* Data colours drawn over video, in 3D and in the sim. Fixed hex values, because Vesper's
+     primitives flip in dark mode. Contrast against #071614 is 7.0:1 or better. */
+  --tt-robotics-data-left: #32abd2; /* teal-500 (light value) */
+  --tt-robotics-data-right: #a89eea; /* purple-300 (light value) */
+  --tt-robotics-data-gaze: #ffb71b; /* yellow-400 (light value) */
+  --tt-robotics-data-object: #40bfa8; /* mint-400 (light value) */
+  --tt-robotics-data-pose: rgb(241 248 248 / 0.55); /* static-white 55% */
+  --tt-robotics-data-halo: rgb(7 22 20 / 0.6); /* 1px outline under every overlay stroke and label */
+  --tt-robotics-media-surface: #071614; /* static-black: video, 3D and sim backgrounds in both themes */
+}
+/* Chart series (validated with the dataviz skill's checker: lightness band, chroma, CVD and normal-vision
+   separation, 3:1 on the page and on background-secondary, in each theme). Two slots only: seeds draw as
+   a band, baselines in the neutral, categories as one-hue bars. */
+:root {
+  --tt-robotics-chart-1: #1b8eb1; /* teal-600 */
+  --tt-robotics-chart-2: #6458b6; /* purple-500 */
+  --tt-robotics-chart-neutral: #718e8c; /* stone-600 */
+}
+@media (prefers-color-scheme: dark) {
+  :root:where(:not([data-vesper-theme='light'])) {
+    --tt-robotics-chart-1: #32abd2;
+    --tt-robotics-chart-2: #7e71d0;
+    --tt-robotics-chart-neutral: #5e7d78;
+  }
+}
+html[data-vesper-theme='dark'] {
+  --tt-robotics-chart-1: #32abd2;
+  --tt-robotics-chart-2: #7e71d0;
+  --tt-robotics-chart-neutral: #5e7d78;
+}
+
+html[data-vesper-theme='light'] {
+  color-scheme: light;
+}
+html[data-vesper-theme='dark'] {
+  color-scheme: dark;
+}
+
+@media (prefers-contrast: more) {
+  /* Vesper 0.5.3 raises text and icon contrast here but not borders. stone-600 gives 3.1-4.3:1. */
+  :root {
+    --vesper-color-border-secondary: var(--vesper-color-stone-600);
+  }
+}
+
+/* Tailwind names for the TT-Robotics tokens: max-w-tt-robotics-column, bg-tt-robotics-media, text-tt-robotics-data-left, … */
+@theme inline {
+  --container-tt-robotics-column: var(--tt-robotics-column);
+  --container-tt-robotics-column-wide: var(--tt-robotics-column-wide);
+  --color-tt-robotics-media: var(--tt-robotics-media-surface);
+  --color-tt-robotics-data-left: var(--tt-robotics-data-left);
+  --color-tt-robotics-data-right: var(--tt-robotics-data-right);
+  --color-tt-robotics-data-gaze: var(--tt-robotics-data-gaze);
+  --color-tt-robotics-data-object: var(--tt-robotics-data-object);
+}

@@ -1,4 +1,4 @@
-"""The robot verbs of the `tacit` command line, against the app in-process."""
+"""The robot verbs of the `tt-robotics` command line, against the app in-process."""
 from __future__ import annotations
 
 import json
@@ -7,11 +7,11 @@ import pytest
 from fastapi.testclient import TestClient
 from typer.testing import CliRunner
 
-from tacit.cli import app as cli
-from tacit.people import consent
-from tacit.storage import new_id, save_skill
+from tt_robotics.cli import app as cli
+from tt_robotics.people import consent
+from tt_robotics.storage import new_id, save_skill
 
-pytest.importorskip("tacit_sim")
+pytest.importorskip("tt_robotics_sim")
 
 PROGRAM = [{"op": "pick", "object": "bracket"}, {"op": "place", "target": "left bin"}]
 runner = CliRunner()
@@ -19,14 +19,14 @@ runner = CliRunner()
 
 @pytest.fixture(scope="module")
 def client():
-    from tacit.app import app
+    from tt_robotics.app import app
     with TestClient(app) as c:
         yield c
 
 
 @pytest.fixture()
 def wired(client, monkeypatch):
-    from tacit.cli import client as cli_client
+    from tt_robotics.cli import client as cli_client
     monkeypatch.setattr(cli_client, "SESSION", client)
     return client
 
@@ -54,7 +54,7 @@ def test_the_whole_robot_pipeline_from_the_cli(wired, tmp_path):
     r = run("task", "init", sid, "--json")
     assert r.exit_code == 0, r.output
     assert json.loads(r.stdout)["program"] == PROGRAM
-    from tacit_sim import task as T          # DECISIONS 36: four episodes must not depend on luck
+    from tt_robotics_sim import task as T          # DECISIONS 36: four episodes must not depend on luck
     assert wired.put(f"/api/v2/robot/{sid}/task", json=T.v1_spec(PROGRAM, sid)).status_code == 200
     r = run("task", "check", sid, "--episodes", 2)
     assert r.exit_code == 0, r.output
@@ -102,14 +102,14 @@ def test_errors_exit_1(wired):
 
 
 def test_no_app_says_how_to_start_it(monkeypatch, tmp_path):
-    monkeypatch.setenv("TACIT_URL", "http://127.0.0.1:9")
-    monkeypatch.setattr("tacit.config.RUN_DIR", tmp_path)          # no run/app.json
+    monkeypatch.setenv("TT_ROBOTICS_URL", "http://127.0.0.1:9")
+    monkeypatch.setattr("tt_robotics.config.RUN_DIR", tmp_path)          # no run/app.json
     r = run("dataset", "inspect", "ds_any")
-    assert r.exit_code == 1 and "not running" in r.stderr and "tacit up" in r.stderr
+    assert r.exit_code == 1 and "not running" in r.stderr and "tt-robotics up" in r.stderr
 
 
 def test_deploy_status_when_nothing_is_deployed(wired, monkeypatch, tmp_path):
-    monkeypatch.setattr("tacit.robot.deploy.state_path", lambda: tmp_path / "deploy.json")
+    monkeypatch.setattr("tt_robotics.robot.deploy.state_path", lambda: tmp_path / "deploy.json")
     r = run("deploy", "--status")
     assert r.exit_code == 0 and "Nothing is deployed" in r.stdout
     r = run("deploy")
@@ -130,8 +130,8 @@ def test_sim_check_against_a_running_bridge(tmp_path):
     pytest.importorskip("zmq")
     import threading
 
-    from tacit_sim import task as T
-    from tacit_sim.bridge.server import BridgeServer
+    from tt_robotics_sim import task as T
+    from tt_robotics_sim.bridge.server import BridgeServer
 
     srv = BridgeServer(T.v1_spec(PROGRAM), "tcp://127.0.0.1:0")
     th = threading.Thread(target=srv.serve_forever, kwargs={"poll_ms": 50}, daemon=True)

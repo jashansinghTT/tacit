@@ -38,7 +38,7 @@ test('a model row tells how to follow its log', async ({ page }) => {
 
 test('a required group that is down is called out everywhere', async ({ page }) => {
   test.skip(REAL, 'mock switch')
-  await page.addInitScript(() => localStorage.setItem('tacit.mock.down', 'cohost-speech'))
+  await page.addInitScript(() => localStorage.setItem('tt-robotics.mock.down', 'cohost-speech'))
   await page.goto('/box')
   await expect(page.getByTestId('box-alert')).toContainText('Speech on chip 1 is not serving')
   await expect(page.getByTestId('device-1')).toHaveAttribute('data-state', 'down')
@@ -51,7 +51,7 @@ test('a required group that is down is called out everywhere', async ({ page }) 
 
 test('an optional group that is off is a note, not an alarm', async ({ page }) => {
   test.skip(REAL, 'mock switch')
-  await page.addInitScript(() => localStorage.setItem('tacit.mock.gr00t', 'down'))
+  await page.addInitScript(() => localStorage.setItem('tt-robotics.mock.gr00t', 'down'))
   await page.goto('/box')
   await expect(page.getByTestId('box-optional')).toContainText('GR00T on chip 3 is not serving')
   await expect(page.getByTestId('box-alert')).toHaveCount(0)
@@ -61,7 +61,7 @@ test('an optional group that is off is a note, not an alarm', async ({ page }) =
 
 test('an optional group that is booting reads as degraded, not as an error (DECISIONS 22)', async ({ page }) => {
   test.skip(REAL, 'mock switch')
-  await page.addInitScript(() => localStorage.setItem('tacit.mock.gr00t', 'booting'))
+  await page.addInitScript(() => localStorage.setItem('tt-robotics.mock.gr00t', 'booting'))
   await page.goto('/box')
   await expect(page.getByTestId('box-optional')).toContainText('GR00T on chip 3 is booting')
   await expect(page.getByTestId('box-optional')).toContainText('only the GR00T baseline waits')
@@ -82,7 +82,7 @@ test('an optional group that is booting reads as degraded, not as an error (DECI
 
 for (const theme of ['light', 'dark'] as const) {
   test(`the box page has no axe violations (${theme})`, async ({ page }) => {
-    await page.addInitScript((t) => localStorage.setItem('tacit-theme', t), theme)
+    await page.addInitScript((t) => localStorage.setItem('tt-robotics-theme', t), theme)
     await page.goto('/box')
     await expect(page.getByTestId('models-table')).toBeVisible()
     await expect(page.getByTestId('serve-steps').locator('section[data-status]').first()).toBeVisible()

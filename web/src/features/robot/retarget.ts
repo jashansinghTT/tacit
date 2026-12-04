@@ -1,10 +1,10 @@
 // Places the expert's hands (from the twin) in the robot's workspace for the Replay ghost.
 //
-// Replay drives the robot along the expert's wrist path after tacit_sim's `retarget_wrist_path`
+// Replay drives the robot along the expert's wrist path after tt_robotics_sim's `retarget_wrist_path`
 // maps it from the camera frame into the workspace with one affine transform (table plane fit,
 // uniform scale). The sim sends that transform in the replay `meta` (`human.transform.matrix`);
 // when it is missing (older sim), we compute the same transform here from the same inputs the
-// backend uses (`backend/tacit/robot/lab.py: wrist_path`), so the ghost lands on the robot's path.
+// backend uses (`backend/tt_robotics/robot/lab.py: wrist_path`), so the ghost lands on the robot's path.
 import type { Twin, Vec3 } from '@/lib/api'
 
 /** 3×4 row-major: robot = M · [x, y, z, 1] for a camera-frame point (OpenCV axes, metres). */

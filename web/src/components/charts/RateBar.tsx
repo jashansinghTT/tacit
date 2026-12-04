@@ -18,7 +18,7 @@ export function rateLabel(r: Rate, what = 'success') {
  * threshold (robot-ready: the lower bound at 80%) as a hairline.
  */
 export function RateBar({ rate, baseline, threshold, label, className, tone = 1 }: { rate: Rate; baseline?: Rate | null; threshold?: number; label: string; className?: string; tone?: 1 | 2 }) {
-  const color = tone === 1 ? 'var(--tacit-chart-1)' : 'var(--tacit-chart-2)'
+  const color = tone === 1 ? 'var(--tt-robotics-chart-1)' : 'var(--tt-robotics-chart-2)'
   const x = (v: number) => `${Math.max(0, Math.min(100, v * 100))}%`
   return (
     <div
@@ -32,7 +32,7 @@ export function RateBar({ rate, baseline, threshold, label, className, tone = 1 
       {baseline && (
         <div
           className="absolute top-1/2 h-3 w-0.5 -translate-x-1/2 -translate-y-1/2 rounded-full"
-          style={{ left: x(baseline.rate), background: 'var(--tacit-chart-neutral)' }}
+          style={{ left: x(baseline.rate), background: 'var(--tt-robotics-chart-neutral)' }}
           data-testid="rate-bar-baseline"
         />
       )}
@@ -60,8 +60,8 @@ export function DiffBar({ diff, ci, label, className }: { diff: number; ci: [num
     <div role="img" aria-label={`${label}: ${pts(diff)} points, 95% interval ${pts(ci[0])} to ${pts(ci[1])}`} className={cn('relative h-4 min-w-28', className)} data-testid="diff-bar">
       <div className="absolute inset-x-0 top-1/2 h-px -translate-y-1/2 bg-vesper-border-tertiary" />
       <div className="absolute top-0 bottom-0 w-px bg-vesper-border-strong opacity-50" style={{ left: '50%' }} />
-      <div className="absolute top-1/2 h-1.5 -translate-y-1/2 rounded-full opacity-40" style={{ left: x(ci[0]), width: `${((ci[1] - ci[0]) / span) * 50}%`, background: 'var(--tacit-chart-1)' }} />
-      <div className="absolute top-1/2 size-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full ring-2 ring-vesper-background-secondary" style={{ left: x(diff), background: 'var(--tacit-chart-1)' }} />
+      <div className="absolute top-1/2 h-1.5 -translate-y-1/2 rounded-full opacity-40" style={{ left: x(ci[0]), width: `${((ci[1] - ci[0]) / span) * 50}%`, background: 'var(--tt-robotics-chart-1)' }} />
+      <div className="absolute top-1/2 size-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full ring-2 ring-vesper-background-secondary" style={{ left: x(diff), background: 'var(--tt-robotics-chart-1)' }} />
     </div>
   )
 }

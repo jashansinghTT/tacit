@@ -4,9 +4,9 @@ import numpy as np
 import pytest
 import pyarrow.parquet as pq
 
-from tacit_sim import run_episode, train_policy
-from tacit_sim.features import ACT_DIM, CHUNK, OBS_DIM
-from tacit_sim.policy import PolicyController
+from tt_robotics_sim import run_episode, train_policy
+from tt_robotics_sim.features import ACT_DIM, CHUNK, OBS_DIM
+from tt_robotics_sim.policy import PolicyController
 
 
 def test_demos_are_written(tiny_policy):
@@ -49,7 +49,7 @@ def test_policy_episode_runs(sort2, tiny_policy):
 def test_policy_refuses_a_different_program(sort2, tiny_policy):
     import pytest
 
-    from tacit_sim import ProgramMismatch, Runner, evaluate_policy, policy_info
+    from tt_robotics_sim import ProgramMismatch, Runner, evaluate_policy, policy_info
 
     path = tiny_policy["train"]["policy_path"]
     assert policy_info(path)["program"] == sort2

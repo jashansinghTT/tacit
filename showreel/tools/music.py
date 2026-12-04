@@ -14,7 +14,7 @@ import urllib.request
 from pathlib import Path
 
 BASE = "http://127.0.0.1:21012"
-OUT = Path.home() / "tacit/data/showreel/music"
+OUT = Path.home() / "tt-robotics/data/showreel/music"
 
 STYLES = {
     11: "Instrumental cinematic electronic music for a technology showreel, 120 BPM, D minor. Opens sparse with a "

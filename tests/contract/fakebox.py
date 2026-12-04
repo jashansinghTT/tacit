@@ -1,11 +1,11 @@
-"""A fake box for `tacit.board.Box`: containers, health URLs, open ports, processes, and what
+"""A fake box for `tt_robotics.board.Box`: containers, health URLs, open ports, processes, and what
 `tt-model serve` / `tt-model stop` do to them. Nothing touches docker, the network or a chip."""
 from __future__ import annotations
 
 import signal
 from pathlib import Path
 
-from tacit import board, config, recipes
+from tt_robotics import board, config, recipes
 
 
 class FakeBox(board.Box):
@@ -63,7 +63,7 @@ class FakeBox(board.Box):
         if g.get("status_port"):
             self.health.pop(f"http://{self.host}:{g['status_port']}/", None)
 
-    # what tacit does -------------------------------------------------------------
+    # what tt-robotics does -------------------------------------------------------------
     def run(self, argv, log: Path, env=None):
         self.runs.append(list(argv))
         verb, target = argv[1], argv[2]
@@ -87,7 +87,7 @@ class FakeBox(board.Box):
         pid = pid or self.next_pid
         self.next_pid += 1
         url = f"http://{self.host}:{port}"
-        self.procs[pid] = {"cmd": f"/venv/bin/python -m tacit.cli serve --port {port}", "url": url}
+        self.procs[pid] = {"cmd": f"/venv/bin/python -m tt_robotics.cli serve --port {port}", "url": url}
         self.health[f"{url}/api/health"] = (200, {"ok": True, "home": home or str(config.HOME), "pid": pid})
         self.ports.add(port)
         return pid

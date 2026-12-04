@@ -33,20 +33,20 @@ function step(key: string, title: string, description: string, cli: Rendered | n
 }
 
 // ------------------------------------------------------------------------------------- the box
-/** `localStorage['tacit.mock.gr00t']`: 'booting' (what this box showed while chip 3 booted) or 'down'. */
+/** `localStorage['tt-robotics.mock.gr00t']`: 'booting' (what this box showed while chip 3 booted) or 'down'. */
 export function mockGr00tMode(): 'up' | 'booting' | 'down' {
   try {
-    const v = localStorage.getItem('tacit.mock.gr00t')
+    const v = localStorage.getItem('tt-robotics.mock.gr00t')
     return v === 'booting' || v === 'down' ? v : 'up'
   } catch {
     return 'up'
   }
 }
 
-/** `localStorage['tacit.mock.down']`: a group to take down (e.g. 'cohost-speech'), for a required group's outage. */
+/** `localStorage['tt-robotics.mock.down']`: a group to take down (e.g. 'cohost-speech'), for a required group's outage. */
 export function mockDownGroup(): string | null {
   try {
-    return localStorage.getItem('tacit.mock.down')
+    return localStorage.getItem('tt-robotics.mock.down')
   } catch {
     return null
   }
@@ -63,7 +63,7 @@ function flag(key: string) {
 /** The default recipe marks GR00T optional (DECISIONS 22). */
 const OPTIONAL_GROUPS = new Set(['gr00t'])
 
-const SERVE_TITLE: Record<string, string> = { 'tacit-vision': 'vision', 'cohost-speech': 'speech', 'gpt-oss-20b': 'gpt-oss-20b', gr00t: 'GR00T N1.7' }
+const SERVE_TITLE: Record<string, string> = { 'tt-robotics-vision': 'vision', 'cohost-speech': 'speech', 'gpt-oss-20b': 'gpt-oss-20b', gr00t: 'GR00T N1.7' }
 
 export function boxSteps(box: BoxStatus): PipelineStep[] {
   const setup = step('setup', 'Fetch models and samples', 'Download the MediaPipe hand and pose models and the sample videos, checked against their recorded sha256.', render('setup'), {
@@ -232,8 +232,8 @@ function processed(s: Skill): Skill {
 export function v2Routes(skillOr404: (id: string) => Skill, box: () => BoxStatus): V2Route[] {
   const body = (b: unknown) => (b ?? {}) as Record<string, unknown>
   return [
-    // `localStorage['tacit.mock.nojobs'] = '1'`: a box that has run nothing yet (the Runs empty state)
-    ['GET', /^\/api\/jobs$/, ({ url }) => (flag('tacit.mock.nojobs') ? [] : list2(Object.fromEntries(url.searchParams) as Record<string, string> & { limit?: number }))],
+    // `localStorage['tt-robotics.mock.nojobs'] = '1'`: a box that has run nothing yet (the Runs empty state)
+    ['GET', /^\/api\/jobs$/, ({ url }) => (flag('tt-robotics.mock.nojobs') ? [] : list2(Object.fromEntries(url.searchParams) as Record<string, string> & { limit?: number }))],
     ['GET', /^\/api\/jobs\/([\w-]+)\/log$/, ({ m, url }) => {
       const out = log2(m[1], Number(url.searchParams.get('after') ?? 0), Number(url.searchParams.get('limit') ?? 1000))
       if (!out) throw notFound(`job ${m[1]}`)
@@ -259,7 +259,7 @@ export function v2Routes(skillOr404: (id: string) => Skill, box: () => BoxStatus
         if (p.source === 'live') return { command: null, argv: null, unrendered: [], missing: [], note: 'live capture runs in the browser; the CLI ingests a recorded file' }
         // as the backend: an unknown sample is a 404 ("no sample None" when none is given)
         if (p.source === 'sample' && !samples.some((x) => x.id === p.sample_id)) throw new MockHttpError(404, 'not_found', `no sample ${String(p.sample_id ?? 'None')}`)
-        const video = p.source === 'sample' ? `~/.tacit/data/samples/${String(p.sample_id).replace(/^smp_/, '')}.mp4` : p.video ? String(p.video) : null
+        const video = p.source === 'sample' ? `~/.tt-robotics/data/samples/${String(p.sample_id).replace(/^smp_/, '')}.mp4` : p.video ? String(p.video) : null
         if (!video) return { command: null, argv: null, unrendered: [], missing: ['video'] }
         return { ...render('skill ingest', [video], { title: (p.title as string) || null, expert: (p.expert as string) || null, consent: Boolean(p.consent) }), unrendered: [], missing: [] }
       }

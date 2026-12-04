@@ -19,7 +19,7 @@ export function wilson(k: number, n: number): [number, number] {
 }
 
 export const rate = (k: number, n: number): Rate => ({ k, n, rate: n ? Math.round((k / n) * 1000) / 1000 : 0, ci: wilson(k, n) })
-/** tacit_sim.stats.fmt_rate: '93/100 = 93% (95% CI 86.3-96.6)' */
+/** tt_robotics_sim.stats.fmt_rate: '93/100 = 93% (95% CI 86.3-96.6)' */
 const fmtRate = (r: Rate) => `${r.k}/${r.n} = ${Math.round(r.rate * 100)}% (95% CI ${(r.ci[0] * 100).toFixed(1)}-${(r.ci[1] * 100).toFixed(1)})`
 
 // realistic preset; this build evaluates test_id only (test_ood needs held-out variation, M2)
@@ -72,7 +72,7 @@ function datasetDone(id: string, skillId: string, episodes: number, jobId: strin
     formats: ['npz', 'lerobot-v3'],
     lerobot_validated: true,
     validation: { lerobot: { ok: true, version: 'v3.0', episodes: kept, frames: kept * 475, errors: [] } },
-    path: `~/.tacit/data/skills/${skillId}/robot/datasets/${id}`,
+    path: `~/.tt-robotics/data/skills/${skillId}/robot/datasets/${id}`,
     created_at: isoAgo(ageSecs),
     status: 'done',
     job_id: jobId,
@@ -171,16 +171,16 @@ function evalDone(id: string, target: string, jobId: string | null, ageSecs: num
   }
 }
 
-/** ROS 2 topics an MCAP export writes (sim/tacit_sim/datasets/ros2.py). */
+/** ROS 2 topics an MCAP export writes (sim/tt_robotics_sim/datasets/ros2.py). */
 const MCAP_TOPICS: [string, string, number][] = [
   ['/joint_states', 'sensor_msgs/msg/JointState', 30],
   ['/tf', 'tf2_msgs/msg/TFMessage', 30],
   ['/tf_static', 'tf2_msgs/msg/TFMessage', 0],
-  ['/tacit/joint_command', 'std_msgs/msg/Float64MultiArray', 30],
-  ['/tacit/gripper_command', 'std_msgs/msg/Float64', 30],
-  ['/tacit/phase', 'std_msgs/msg/String', 0],
-  ['/tacit/task', 'std_msgs/msg/String', 0],
-  ['/tacit/episode', 'std_msgs/msg/String', 0],
+  ['/tt_robotics/joint_command', 'std_msgs/msg/Float64MultiArray', 30],
+  ['/tt_robotics/gripper_command', 'std_msgs/msg/Float64', 30],
+  ['/tt_robotics/phase', 'std_msgs/msg/String', 0],
+  ['/tt_robotics/task', 'std_msgs/msg/String', 0],
+  ['/tt_robotics/episode', 'std_msgs/msg/String', 0],
 ]
 
 function exportDone(id: string, source: string, format: string, jobId: string | null, ageSecs: number): ExportInfo {
@@ -288,7 +288,7 @@ const INTERRUPTED = {
   atFrac: 0.4,
   card: {
     cause: 'The app stopped while this job ran',
-    detail: 'Tacit was restarted or stopped mid-job.',
+    detail: 'TT-Robotics was restarted or stopped mid-job.',
     evidence: 'last stage: Run episodes',
     consequence: 'The job did not finish; nothing after its last stage ran.',
   },
@@ -373,9 +373,9 @@ export function startExport(body: Record<string, unknown>) {
   const format = String(body.format ?? 'lerobot')
   // as the app (robot M2): GR00T is not available; MCAP and ONNX need the robot extra
   if (format === 'gr00t') throw unsupported('--format gr00t is not available yet (DECISIONS 37)', 'export lerobot (v3.0), lerobot-v21, mcap or npz')
-  if ((format === 'mcap' || format === 'onnx') && localStorageFlag('tacit.mock.noextra')) {
+  if ((format === 'mcap' || format === 'onnx') && localStorageFlag('tt-robotics.mock.noextra')) {
     const need = format === 'onnx' ? 'onnx' : 'mcap_ros2'
-    throw unsupported(`--format ${format} needs the ${need} package, which is not installed here`, "install Tacit's robot extra, or export lerobot (v3.0), lerobot-v21 or npz")
+    throw unsupported(`--format ${format} needs the ${need} package, which is not installed here`, "install TT-Robotics' robot extra, or export lerobot (v3.0), lerobot-v21 or npz")
   }
   // onnx exports a training run, the others a dataset
   const wantRun = format === 'onnx'
@@ -485,7 +485,7 @@ type St = { status: string; job_id: string | null; summary: string; runs_on: str
 
 const statusOf = (m: { status?: string } | undefined | null) => (m?.status === 'done' ? 'done' : m?.status === 'failed' ? 'failed' : m?.status === 'cancelled' ? 'cancelled' : m?.status === 'running' ? 'running' : 'idle')
 
-/** A port of `tacit.robot.api.pipeline_state` (CONTRACT 2c). */
+/** A port of `tt-robotics.robot.api.pipeline_state` (CONTRACT 2c). */
 export function pipelineState(skillId: string): Record<string, St> {
   const r = robotOf(skillId)
   const ds = r.datasets[0]

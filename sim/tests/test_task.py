@@ -2,8 +2,8 @@ import json
 
 import pytest
 
-from tacit_sim import task
-from tacit_sim.task import TaskError
+from tt_robotics_sim import task
+from tt_robotics_sim.task import TaskError
 
 
 def test_default_spec_round_trip(tmp_path, sort2):
@@ -71,9 +71,9 @@ def test_validate_rejects(sort2, change, message):
 
 
 def test_horizon_matches_v1_budget(sort2):
-    from tacit_sim.demos import max_steps
-    from tacit_sim.env import DT
-    from tacit_sim.program import parse_program
+    from tt_robotics_sim.demos import max_steps
+    from tt_robotics_sim.env import DT
+    from tt_robotics_sim.program import parse_program
 
     spec = task.default_spec(sort2)
     assert round(task.horizon_seconds(spec) / DT) == max_steps(parse_program(sort2))

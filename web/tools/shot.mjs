@@ -8,7 +8,7 @@ const base = process.env.SHOT_BASE ?? 'http://127.0.0.1:5719'
 const browser = await chromium.launch({ args: ['--enable-unsafe-swiftshader', '--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream', '--autoplay-policy=no-user-gesture-required'] })
 const page = await browser.newPage({ viewport: { width: Number(width), height: 900 }, deviceScaleFactor: 1 })
 const errors = []
-if (process.env.SHOT_THEME) await page.addInitScript((t) => localStorage.setItem('tacit-theme', t), process.env.SHOT_THEME)
+if (process.env.SHOT_THEME) await page.addInitScript((t) => localStorage.setItem('tt-robotics-theme', t), process.env.SHOT_THEME)
 page.on('console', (m) => m.type() === 'error' && errors.push(m.text()))
 page.on('pageerror', (e) => errors.push(String(e)))
 await page.goto(base + path, { waitUntil: 'networkidle' })

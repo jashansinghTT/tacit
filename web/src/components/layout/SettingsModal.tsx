@@ -80,10 +80,10 @@ function BoxTab() {
     <div className="flex flex-col gap-vesper-6">
       <div className="grid gap-vesper-4 sm:grid-cols-2">
         <CopyField label="Backend URL" value={window.location.origin} testId="settings-url" />
-        <CopyField label="Tacit home" value={health.data?.home ?? '---'} testId="settings-home" />
+        <CopyField label="TT-Robotics home" value={health.data?.home ?? '---'} testId="settings-home" />
       </div>
       <Typography as="p" variant="copy-xs-mono" className="text-vesper-text-tertiary" data-testid="settings-version">
-        Tacit {health.data?.version ?? '---'} · recipe {health.data?.recipe ?? '---'} · {box.data?.host ?? '---'}
+        TT-Robotics {health.data?.version ?? '---'} · recipe {health.data?.recipe ?? '---'} · {box.data?.host ?? '---'}
       </Typography>
       <Section title="Model endpoints">
         <div className="overflow-x-auto rounded-vesper-2 bg-vesper-background-secondary p-vesper-4">
@@ -138,7 +138,7 @@ function BoxTab() {
           </table>
         </div>
       </Section>
-      {box.data?.ps_command && <CommandBlock command={box.data.ps_command} label="List the running models" note="Every model served on this box, Tacit's and anyone else's." testId="settings-ps" />}
+      {box.data?.ps_command && <CommandBlock command={box.data.ps_command} label="List the running models" note="Every model served on this box, TT-Robotics' and anyone else's." testId="settings-ps" />}
     </div>
   )
 }
@@ -154,7 +154,7 @@ function DataTab() {
       ) : (
         <Section title="Data directory">
           <Copy>
-            Inside the Tacit home (<Code className="whitespace-nowrap">{health.data?.home ?? '…'}</Code>), unless <Code>TACIT_DATA</Code> moves it.
+            Inside the TT-Robotics home (<Code className="whitespace-nowrap">{health.data?.home ?? '…'}</Code>), unless <Code>TT_ROBOTICS_DATA</Code> moves it.
           </Copy>
         </Section>
       )}
@@ -183,12 +183,12 @@ function AboutTab() {
   return (
     <div className="flex flex-col gap-vesper-4">
       <Copy>
-        Tacit {health.data?.version ?? ''} watches an expert do a hands-on task and turns it into a lesson for new hires and a skill a robot can learn.
+        TT-Robotics {health.data?.version ?? ''} watches an expert do a hands-on task and turns it into a lesson for new hires and a skill a robot can learn.
         Every model runs on the Tenstorrent chips in this box.
       </Copy>
       <Copy>
         Chips are numbered from 0, as in <Code className="whitespace-nowrap">tt device status</Code>: chip N is device #N there and{' '}
-        <Code className="whitespace-nowrap">--device-id N</Code> in every command Tacit shows.
+        <Code className="whitespace-nowrap">--device-id N</Code> in every command TT-Robotics shows.
       </Copy>
       <Copy>Model licences: HaMeR (with MANO) and VGGT are for non-commercial use only; S2 Pro is under its research licence.</Copy>
       <SampleCredits />

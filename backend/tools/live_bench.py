@@ -29,11 +29,11 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from tacit.models import vision  # noqa: E402
-from tacit.perception.frame import LiveAnalyzer, analyze  # noqa: E402
-from tacit.perception.mediapipe_runner import MediaPipeRunner  # noqa: E402
+from tt_robotics.models import vision  # noqa: E402
+from tt_robotics.perception.frame import LiveAnalyzer, analyze  # noqa: E402
+from tt_robotics.perception.mediapipe_runner import MediaPipeRunner  # noqa: E402
 
-DATA = Path(os.environ.get("TACIT_DATA", Path.home() / "tacit" / "data"))
+DATA = Path(os.environ.get("TT_ROBOTICS_DATA", Path.home() / "tt-robotics" / "data"))
 
 
 def load_clip(path: Path, fps: float, max_width: int = 960) -> list[np.ndarray]:

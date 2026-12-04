@@ -1,6 +1,6 @@
-"""The tt <-> Tacit contract files (CONTRACT 5). These tests write `tests/contract/recipes.json`,
+"""The tt <-> TT-Robotics contract files (CONTRACT 5). These tests write `tests/contract/recipes.json`,
 `status_up.json` and `status_down.json` from the real commands; tt-cli's fakes copy them. Paths are
-written as an installed Tacit would report them (home `~/.tacit`, recipes inside the package)."""
+written as an installed TT-Robotics would report them (home `~/.tt-robotics`, recipes inside the package)."""
 from __future__ import annotations
 
 import json
@@ -9,12 +9,12 @@ from pathlib import Path
 from fakebox import FakeBox
 from typer.testing import CliRunner
 
-from tacit import board, config
-from tacit.cli import app
+from tt_robotics import board, config
+from tt_robotics.cli import app
 
 HERE = Path(__file__).parent
-HOME = "/home/user/.tacit"
-SITE = "/home/user/.local/share/tenstorrent/tools/tacit/lib/python3.12/site-packages/tacit"
+HOME = "/home/user/.tt-robotics"
+SITE = "/home/user/.local/share/tenstorrent/tools/tt-robotics/lib/python3.12/site-packages/tt_robotics"
 
 
 def _installed_paths(text: str) -> str:
@@ -42,7 +42,7 @@ def test_recipes_json_is_the_shape_tt_reads_and_is_written_for_tt_cli():
     assert r["requires"] == {"arch": "blackhole", "chips": 4}
     assert [g["name"] for g in r["groups"]] == ["vision", "speech", "llm", "gr00t"]
     vision = r["groups"][0]
-    assert vision == {"name": "vision", "bundle": "tacit/cohost-vision", "source": "local", "manifest_name": "cohost-vision",
+    assert vision == {"name": "vision", "bundle": "tt-robotics/cohost-vision", "source": "local", "manifest_name": "cohost-vision",
                       "profile": "p150", "chips": "0", "container": "tt-model-cohost-vision-p150",
                       "ports": [21000, 21001, 21002, 21003, 21004], "optional": False, "status_url": "http://127.0.0.1:21004/",
                       "manifest": f"{HOME}/build/cohost-vision/tt_kernel_manifest.json"}
@@ -63,13 +63,13 @@ def test_status_up_json_is_written_for_tt_cli(monkeypatch):
     config.RUN_DIR.mkdir(parents=True, exist_ok=True)
     (config.RUN_DIR / "app.json").write_text(json.dumps({"pid": pid, "url": "http://127.0.0.1:8710"}))
     (config.RUN_DIR / "state.json").write_text(json.dumps({"recipe": "default", "groups": {
-        "vision": {"started_by_tacit": False}, "speech": {"started_by_tacit": True}, "llm": {"started_by_tacit": True},
-        "gr00t": {"started_by_tacit": True}}}))
+        "vision": {"started_by_tt_robotics": False}, "speech": {"started_by_tt_robotics": True}, "llm": {"started_by_tt_robotics": True},
+        "gr00t": {"started_by_tt_robotics": True}}}))
     monkeypatch.setattr(board, "Box", lambda: box)
     s = _write("status_up.json", json.loads(_invoke("status", "--json")))
     assert s["ready"] is True and s["home"] == HOME and s["recipe"] == "default"
     assert s["app"] == {"running": True, "pid": 41233, "url": "http://127.0.0.1:8710", "healthy": True}
-    assert [(g["name"], g["state"], g["chips"], g["started_by_tacit"]) for g in s["groups"]] == [
+    assert [(g["name"], g["state"], g["chips"], g["started_by_tt_robotics"]) for g in s["groups"]] == [
         ("vision", "ready", [0], False), ("speech", "ready", [1], True), ("llm", "ready", [2], True), ("gr00t", "ready", [3], True)]
     assert s["groups"][0]["members"][0] == {"name": "hamer", "key": "hamer", "model": "HaMeR", "url": "http://127.0.0.1:21000", "ready": True}
 
@@ -78,7 +78,7 @@ def test_status_down_json_is_written_for_tt_cli(monkeypatch):
     monkeypatch.setattr(board, "Box", FakeBox)
     s = _write("status_down.json", json.loads(_invoke("status", "--json")))
     assert s["ready"] is False and s["app"]["running"] is False
-    assert {g["state"] for g in s["groups"]} == {"absent"} and not any(g["started_by_tacit"] for g in s["groups"])
+    assert {g["state"] for g in s["groups"]} == {"absent"} and not any(g["started_by_tt_robotics"] for g in s["groups"])
 
 
 # CONTRACT 4: every name tt forwards as `tt tacit <name>` must exist. The robot card adds its verbs in

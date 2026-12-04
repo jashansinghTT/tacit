@@ -2,14 +2,14 @@
   {
     "name": "default",
     "default": true,
-    "path": "/home/user/.local/share/tenstorrent/tools/tacit/lib/python3.12/site-packages/tacit/_recipes/default.toml",
+    "path": "/home/user/.local/share/tenstorrent/tools/tt-robotics/lib/python3.12/site-packages/tt_robotics/_recipes/default.toml",
     "description": "Nine models on four Blackhole chips",
     "requires": {
       "arch": "blackhole",
       "chips": 4
     },
     "bundles": [
-      "tacit/cohost-vision",
+      "tt-robotics/cohost-vision",
       "jashansinghTT/cohost-speech-blackhole",
       "jashansinghTT/gpt-oss-20b-blackhole-fast",
       "changh95/GR00T-N1.7-3B-p150"
@@ -17,7 +17,7 @@
     "groups": [
       {
         "name": "vision",
-        "bundle": "tacit/cohost-vision",
+        "bundle": "tt-robotics/cohost-vision",
         "source": "local",
         "manifest_name": "cohost-vision",
         "profile": "p150",
@@ -32,7 +32,7 @@
         ],
         "optional": false,
         "status_url": "http://127.0.0.1:21004/",
-        "manifest": "/home/user/.tacit/build/cohost-vision/tt_kernel_manifest.json"
+        "manifest": "/home/user/.tt-robotics/build/cohost-vision/tt_kernel_manifest.json"
       },
       {
         "name": "speech",
@@ -85,7 +85,7 @@
           "hands"
         ],
         "model": "HaMeR",
-        "bundle": "tacit/cohost-vision",
+        "bundle": "tt-robotics/cohost-vision",
         "url": "http://127.0.0.1:21000",
         "health": "http://127.0.0.1:21000/health",
         "chips": "0",
@@ -97,7 +97,7 @@
           "gaze"
         ],
         "model": "Gaze-LLE",
-        "bundle": "tacit/cohost-vision",
+        "bundle": "tt-robotics/cohost-vision",
         "url": "http://127.0.0.1:21001",
         "health": "http://127.0.0.1:21001/health",
         "chips": "0",
@@ -109,7 +109,7 @@
           "objects"
         ],
         "model": "RF-DETR",
-        "bundle": "tacit/cohost-vision",
+        "bundle": "tt-robotics/cohost-vision",
         "url": "http://127.0.0.1:21002",
         "health": "http://127.0.0.1:21002/health",
         "chips": "0",
@@ -121,7 +121,7 @@
           "geometry"
         ],
         "model": "VGGT-1B",
-        "bundle": "tacit/cohost-vision",
+        "bundle": "tt-robotics/cohost-vision",
         "url": "http://127.0.0.1:21003",
         "health": "http://127.0.0.1:21003/health",
         "chips": "0",

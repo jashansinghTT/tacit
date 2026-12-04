@@ -17,7 +17,7 @@ export function coverFit(srcW: number, srcH: number, w: number, h: number, mirro
   return { scale, ox: (w - srcW * scale) / 2, oy: (h - srcH * scale) / 2, w, mirror }
 }
 
-/** The data colours of design brief 3.4 (--tacit-data-left/right); a canvas cannot read CSS variables. */
+/** The data colours of design brief 3.4 (--tt-robotics-data-left/right); a canvas cannot read CSS variables. */
 export const HAND_COLOR = { left: '#32abd2', right: '#a89eea' } as const
 
 export function drawHands(ctx: CanvasRenderingContext2D, hands: HandFrame[] | undefined, fit: Fit, glow = 1) {

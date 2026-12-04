@@ -34,7 +34,7 @@ const LAZY = ['src/pages/**/*.tsx', 'src/components/skill/TwinViewer.tsx', 'src/
  * A cold Vite dev server transforms a lazy page on its first request, and may re-optimize
  * dependencies and reload while it does; a test that is first to open such a page then fails with
  * "Failed to fetch dynamically imported module" (and passes on a rerun). Import every lazy module once
- * in a throwaway page before the tests start. The built app (TACIT_E2E_BASE) has nothing to warm.
+ * in a throwaway page before the tests start. The built app (TT_ROBOTICS_E2E_BASE) has nothing to warm.
  */
 async function warmLazyModules(config: FullConfig) {
   const base = config.projects[0]?.use.baseURL

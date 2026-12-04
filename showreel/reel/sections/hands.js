@@ -1,7 +1,7 @@
 // 2. "Their hands know things." The cold open freezes; both of her hands light up as the skeletons
-// Tacit tracked on exactly those hands, then the left one lifts into 3D (its MediaPipe world
+// TT-Robotics tracked on exactly those hands, then the left one lifts into 3D (its MediaPipe world
 // landmarks, playing her real motion in slow motion) while the type lands. On the riser the hand
-// dissolves down to its index finger, whose four joints become the Tacit mark.
+// dissolves down to its index finger, whose four joints become the TT-Robotics mark.
 // Technique: light draw-on (bone by bone, joints popping), 2D-to-3D lift, orbit.
 import { R } from '../main.js'
 import { footage } from '../lib/footage.js'

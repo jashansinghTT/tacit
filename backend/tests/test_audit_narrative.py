@@ -3,9 +3,9 @@
 adds one coaching sentence, which is dropped when it claims what the table does not show."""
 from __future__ import annotations
 
-from tacit.learn import audit
-from tacit.models import llm
-from tacit.models.base import ModelUnavailable
+from tt_robotics.learn import audit
+from tt_robotics.models import llm
+from tt_robotics.models.base import ModelUnavailable
 
 
 def _row(i, title, status="done", expert=4.0, run=4.5, looked=None, saw=None):
@@ -61,7 +61,7 @@ async def test_every_finding_in_the_table_is_said_and_nothing_else(monkeypatch):
 
 
 async def test_without_the_llm_the_narrative_is_the_facts(monkeypatch):
-    from tacit.config import endpoints
+    from tt_robotics.config import endpoints
     _llm_says(monkeypatch, ModelUnavailable(endpoints()["llm"], "connection refused"))
     assert await audit._narrative({"title": "x"}, ALL_DONE) == "You did all 6 steps in the expert's order."
     assert await audit._narrative({"title": "x"}, {"steps": []}) == "The skill has no steps to compare the run with."

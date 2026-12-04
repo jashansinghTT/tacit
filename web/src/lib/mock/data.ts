@@ -21,14 +21,14 @@ export const users: User[] = [
 ]
 
 export const samples: Sample[] = [
-  // The mock clips are Tacit's own procedural render, credited in the same shape as /api/samples.
+  // The mock clips are TT-Robotics' own procedural render, credited in the same shape as /api/samples.
   {
     id: 'smp_sort', title: 'Kitting an M6 bracket set', video: `${M}/samples/sort.mp4`, thumb: `${M}/samples/sort.jpg`, duration: SCENE_DURATION, kind: 'real',
-    author: 'Tacit mock renderer (https://example.com/tacit/renderer)', license: 'Mock data, not stock footage (https://example.com/tacit/license)', source_url: 'https://example.com/tacit/samples/sort',
+    author: 'TT-Robotics mock renderer (https://example.com/tt-robotics/renderer)', license: 'Mock data, not stock footage (https://example.com/tt-robotics/license)', source_url: 'https://example.com/tt-robotics/samples/sort',
   },
   {
     id: 'smp_fake', title: 'The same task, AI-generated', video: `${M}/samples/fake.mp4`, thumb: `${M}/samples/fake.jpg`, duration: 12.0, kind: 'ai-generated',
-    author: 'Tacit mock renderer (https://example.com/tacit/renderer)', license: 'Mock data, not stock footage (https://example.com/tacit/license); drifts like an AI-made clip', source_url: 'https://example.com/tacit/samples/fake',
+    author: 'TT-Robotics mock renderer (https://example.com/tt-robotics/renderer)', license: 'Mock data, not stock footage (https://example.com/tt-robotics/license); drifts like an AI-made clip', source_url: 'https://example.com/tt-robotics/samples/fake',
   },
 ]
 
@@ -104,7 +104,7 @@ const sortSop = `# Kit an M6 bracket set
 
 **Station** Kitting 2 · **Takt** 38 s · **Expert** Maria Chen · **Verified** VGGT 0.94
 
-Standard work generated from a recorded demonstration on the Tacit box. Raw video stays on the box.
+Standard work generated from a recorded demonstration on the TT-Robotics box. Raw video stays on the box.
 
 ## Before you start
 - Tray is empty and on the left rail.
@@ -332,13 +332,13 @@ export function seedBox(): BoxStatus {
     })),
     updated_at: new Date().toISOString(),
     chips: [
-      { id: 0, board: 'p300c #1', group: 'tacit-vision', status: 'ok', served_by: { bundle: 'tacit/cohost-vision', container: 'tt-model-cohost-vision', started_by_tacit: true }, serve_command: 'tt serve ~/.tacit/bundles/cohost-vision --device-id 0 --port 21000 --profile p150 --detach', memory: { dram_gib: 11.6, dram_total_gib: 32, l1_used_kib: 1180, l1_total_kib: 1464 },
+      { id: 0, board: 'p300c #1', group: 'tt-robotics-vision', status: 'ok', served_by: { bundle: 'tt-robotics/cohost-vision', container: 'tt-model-cohost-vision', started_by_tt_robotics: true }, serve_command: 'tt serve ~/.tt-robotics/bundles/cohost-vision --device-id 0 --port 21000 --profile p150 --detach', memory: { dram_gib: 11.6, dram_total_gib: 32, l1_used_kib: 1180, l1_total_kib: 1464 },
         models: [m('HaMeR', '3D hands', 21000, 4.9, 12046, 1.8), m('Gaze-LLE', 'gaze', 21001, 7.1, 6023, 1.3), m('RF-DETR', 'parts and objects', 21002, 11.8, 6023, 1.1), m('VGGT-1B', '3D rebuild, verification', 21003, 412, 37, 7.4)] },
-      { id: 1, board: 'p300c #1', group: 'cohost-speech', status: 'ok', served_by: { bundle: 'jashansinghTT/cohost-speech-blackhole', container: 'tt-model-cohost-speech', started_by_tacit: true }, serve_command: 'tt serve jashansinghTT/cohost-speech-blackhole --device-id 1 --port 21010 --profile p150 --detach', memory: { dram_gib: 14.2, dram_total_gib: 32, l1_used_kib: 1302, l1_total_kib: 1464 },
+      { id: 1, board: 'p300c #1', group: 'cohost-speech', status: 'ok', served_by: { bundle: 'jashansinghTT/cohost-speech-blackhole', container: 'tt-model-cohost-speech', started_by_tt_robotics: true }, serve_command: 'tt serve jashansinghTT/cohost-speech-blackhole --device-id 1 --port 21010 --profile p150 --detach', memory: { dram_gib: 14.2, dram_total_gib: 32, l1_used_kib: 1302, l1_total_kib: 1464 },
         models: [m('Whisper large-v3', 'speech to text', 21010, 182, 214, 3.4), { ...m('S2 Pro', 'text to speech', 21011, 96, 388, 6.1), busy: true }, m('MiniMax Music 3', 'lesson intro music', 21012, 2890, 6, 4.7)] },
-      { id: 2, board: 'p300c #2', group: 'gpt-oss-20b', status: 'ok', served_by: { bundle: 'jashansinghTT/gpt-oss-20b-blackhole-fast', container: 'tt-model-gpt-oss-20b', started_by_tacit: false }, serve_command: 'tt serve jashansinghTT/gpt-oss-20b-blackhole-fast --device-id 2 --port 21020 --profile p150 --detach', memory: { dram_gib: 24.9, dram_total_gib: 32 },
+      { id: 2, board: 'p300c #2', group: 'gpt-oss-20b', status: 'ok', served_by: { bundle: 'jashansinghTT/gpt-oss-20b-blackhole-fast', container: 'tt-model-gpt-oss-20b', started_by_tt_robotics: false }, serve_command: 'tt serve jashansinghTT/gpt-oss-20b-blackhole-fast --device-id 2 --port 21020 --profile p150 --detach', memory: { dram_gib: 24.9, dram_total_gib: 32 },
         models: [m('gpt-oss-20b', 'coach, writer, tutor', 21020, 38, 1290, 24.9)] },
-      { id: 3, board: 'p300c #2', group: 'gr00t', status: 'ok', served_by: { bundle: 'changh95/GR00T-N1.7-3B-p150', container: 'tt-model-gr00t', started_by_tacit: true }, serve_command: 'tt serve changh95/GR00T-N1.7-3B-p150 --device-id 3 --port 21030 --detach', memory: { dram_gib: 9.3, dram_total_gib: 32 },
+      { id: 3, board: 'p300c #2', group: 'gr00t', status: 'ok', served_by: { bundle: 'changh95/GR00T-N1.7-3B-p150', container: 'tt-model-gr00t', started_by_tt_robotics: true }, serve_command: 'tt serve changh95/GR00T-N1.7-3B-p150 --device-id 3 --port 21030 --detach', memory: { dram_gib: 9.3, dram_total_gib: 32 },
         models: [m('GR00T N1.7', 'robot foundation policy', 21030, 66, 4410, 9.3)] },
     ],
     totals: { models: 9, healthy: 9, chips: 4 },

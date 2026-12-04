@@ -18,9 +18,9 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from tacit.perception.interactions import fix_sides  # noqa: E402
+from tt_robotics.perception.interactions import fix_sides  # noqa: E402
 
-DATA = Path(os.environ.get("TACIT_DATA", Path.home() / "tacit" / "data"))
+DATA = Path(os.environ.get("TT_ROBOTICS_DATA", Path.home() / "tt-robotics" / "data"))
 
 
 def main() -> None:

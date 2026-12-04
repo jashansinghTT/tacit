@@ -1,17 +1,17 @@
-"""A task's episodes over another simulator's physics (tacit_sim.bridge.external), proved on the MuJoCo reference."""
+"""A task's episodes over another simulator's physics (tt_robotics_sim.bridge.external), proved on the MuJoCo reference."""
 
 import threading
 
 import numpy as np
 import pytest
 
-from tacit_sim import task
-from tacit_sim.bridge.env import EpisodeEnv, run_policy
-from tacit_sim.bridge.external import ExternalEnv, MujocoBackend, external, scene_of
-from tacit_sim.env import SimEnv
-from tacit_sim.expert import ScriptedExpert
-from tacit_sim.policy import PolicyController
-from tacit_sim.randomize import variation
+from tt_robotics_sim import task
+from tt_robotics_sim.bridge.env import EpisodeEnv, run_policy
+from tt_robotics_sim.bridge.external import ExternalEnv, MujocoBackend, external, scene_of
+from tt_robotics_sim.env import SimEnv
+from tt_robotics_sim.expert import ScriptedExpert
+from tt_robotics_sim.policy import PolicyController
+from tt_robotics_sim.randomize import variation
 
 
 def _short(spec):
@@ -19,7 +19,7 @@ def _short(spec):
 
 
 @pytest.mark.parametrize("realistic", [False, True])
-def test_an_external_episode_on_the_reference_backend_is_tacits_own(sort2, tiny_policy, realistic):
+def test_an_external_episode_on_the_reference_backend_is_tt_robotics_own(sort2, tiny_policy, realistic):
     """Same scene, controller, monitor, observation (with noise and latency when realistic): bit for bit."""
     spec = _short(task.default_spec(sort2) if realistic else task.v1_spec(sort2))
     path = tiny_policy["train"]["policy_path"]
@@ -82,8 +82,8 @@ def test_the_scene_another_simulator_builds(sort2):
 
 def test_an_external_env_serves_over_the_bridge(sort2):
     pytest.importorskip("zmq")
-    from tacit_sim.bridge.client import RemoteEnv
-    from tacit_sim.bridge.server import BridgeServer
+    from tt_robotics_sim.bridge.client import RemoteEnv
+    from tt_robotics_sim.bridge.server import BridgeServer
 
     spec = _short(task.v1_spec(sort2))
     srv = BridgeServer(spec, "tcp://127.0.0.1:0", env=EpisodeEnv(spec, make_env=external(MujocoBackend)))

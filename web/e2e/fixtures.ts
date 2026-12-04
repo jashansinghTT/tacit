@@ -1,7 +1,7 @@
 import { test as base, expect, type Page } from '@playwright/test'
 
 /** True when the suite runs against the real backend instead of the in-app mock. */
-export const REAL = Boolean(process.env.TACIT_E2E_BASE)
+export const REAL = Boolean(process.env.TT_ROBOTICS_E2E_BASE)
 
 // Console noise that is not an app error (headless GPU and media quirks).
 const IGNORED = [/GPU stall due to ReadPixels/i, /WebGL: INVALID_/i, /Automatic fallback to software WebGL/i, /AudioContext was not allowed to start/i]

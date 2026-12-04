@@ -267,7 +267,7 @@ def test_3_live_capture_coach_and_answer(api, rec, scratch):
     rec.note(f"capture video {video.name}, {len(frames)} frames; answer wav {lib.wav_seconds(wav):.1f} s")
     with rec.time("create live skill", limit_s=2):
         sid = api.post("/api/skills", json={"source": "live", "title": lib.QA_PREFIX + "live capture"},
-                       headers={"X-Tacit-User": "u_maria"}).json()["skill_id"]
+                       headers={"X-TT-Robotics-User": "u_maria"}).json()["skill_id"]
     lib.CREATED["skills"].append(sid)
     log = lib.run(_capture(sid, frames, wav.read_bytes(), rec, max_s=float(os.environ.get("QA_CAPTURE_MAX_S", 150))))
     summary = {k: (v if not isinstance(v, list) else len(v)) for k, v in log.items()}
@@ -389,7 +389,7 @@ def _sse(api, path: str, rec: lib.Recorder, label: str, **kw) -> dict:
 def test_4_learn_narration_practice_tutor(api, rec, scratch, ready_skill):
     """F4: narration plays, practice gives a score and a hint, the tutor answers by text and by voice."""
     sid = ready_skill.skill_id
-    sam = {"X-Tacit-User": "u_sam"}
+    sam = {"X-TT-Robotics-User": "u_sam"}
     with rec.time("GET /api/learn/lessons", limit_s=1):
         lessons = api.get("/api/learn/lessons", params={"include_test": 1}, headers=sam).json()
     offered = {x["skill_id"] for x in lessons}
@@ -461,7 +461,7 @@ def test_4_learn_narration_practice_tutor(api, rec, scratch, ready_skill):
         done = api.post(f"/api/learn/sessions/{ls}/complete", json={"quiz_answers": right}).json()
     assert done["passed"] and done["certificate"], f"quiz not passed with the right answers: {done}"
     assert lib.fetch(api, done["certificate"]).status_code == 200
-    prog = api.get("/api/learn/progress", headers={"X-Tacit-User": "u_priya"}).json()
+    prog = api.get("/api/learn/progress", headers={"X-TT-Robotics-User": "u_priya"}).json()
     mine = [p for p in prog if p["skill_id"] == sid and p["trainee"]["id"] == "u_sam"]
     assert mine and mine[0]["passed"], f"manager does not see Sam's progress: {mine}"
 
@@ -575,15 +575,15 @@ def test_5_robot_lab_train_evaluate_run(api, rec, ready_skill):
 def test_6_exchange_list_license_pack_earnings(api, rec, ready_skill):
     """F6: list the verified skill, license it as a buyer, download the pack (no video), royalty in earnings."""
     sid = ready_skill.skill_id
-    maria, atlas = {"X-Tacit-User": "u_maria"}, {"X-Tacit-User": "u_atlas"}
+    maria, atlas = {"X-TT-Robotics-User": "u_maria"}, {"X-TT-Robotics-User": "u_atlas"}
     sk = api.get(f"/api/skills/{sid}").json()
     expert = sk["expert"]["id"]
-    before = api.get("/api/earnings", headers={"X-Tacit-User": expert}).json()
+    before = api.get("/api/earnings", headers={"X-TT-Robotics-User": expert}).json()
     body = {"skill_id": sid, "price": {"training": 49, "robot_deploy": 499, "exclusive": 9900},
             "royalty_split": {"expert": 0.7, "plant": 0.3}, "industry": "Manufacturing", "robot_types": ["franka"],
             "consent": {"expert_confirmed": True, "motion": True, "gaze": True, "voice_text": True}}
     with rec.time("publish listing", limit_s=2):
-        r = api.post("/api/exchange/listings", json=body, headers={"X-Tacit-User": expert})
+        r = api.post("/api/exchange/listings", json=body, headers={"X-TT-Robotics-User": expert})
     assert r.status_code == 200, f"listing refused: {r.status_code} {r.text[:300]}"
     listing = r.json()
     lib.CREATED["listings"].append(listing["id"])
@@ -629,7 +629,7 @@ def test_6_exchange_list_license_pack_earnings(api, rec, ready_skill):
     if (sk.get("robot") or {}).get("policy", {}).get("status") == "trained":
         assert has_policy and has_demos, "the skill has a trained policy but the pack lacks the policy or the demonstrations"
     with rec.time("earnings", limit_s=1):
-        after = api.get("/api/earnings", headers={"X-Tacit-User": expert}).json()
+        after = api.get("/api/earnings", headers={"X-TT-Robotics-User": expert}).json()
     # Other sessions may license the same expert's skills meanwhile, so the total rises by at least this royalty.
     assert after["total"] - before["total"] >= 349.3 - 0.01, f"earnings {before['total']} -> {after['total']}"
     assert any(e["listing_id"] == listing["id"] and abs(e["amount"] - 349.3) < 0.01 for e in after["entries"]), \

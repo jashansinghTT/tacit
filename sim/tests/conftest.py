@@ -18,7 +18,7 @@ def sort2():
 @pytest.fixture(scope="session")
 def tiny_policy(tmp_path_factory, sort2):
     """A policy trained on a handful of demos: enough to exercise the pipeline, not to succeed."""
-    from tacit_sim import generate_demos, train_policy
+    from tt_robotics_sim import generate_demos, train_policy
 
     root = tmp_path_factory.mktemp("tiny")
     ds = generate_demos(sort2, n=6, seed=0, out_dir=root / "demos", workers=2)

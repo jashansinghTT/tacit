@@ -5,7 +5,7 @@
 > `web/public/bg/`; sources: [MotionSites](https://motionsites.ai) and [21st.dev](https://21st.dev).
 
 Fetched by the lead from MotionSites and 21st.dev (the MCP tools only exist in the lead's session).
-Adapt them to the Tacit design system; do not copy third-party branding or copy text.
+Adapt them to the TT-Robotics design system; do not copy third-party branding or copy text.
 
 Quota spent: MotionSites free plan, 3 of 3 prompt retrievals (nothing more is available without a
 plan: https://motionsites.ai/unlimited). 21st.dev free tier, 2 of 2 component retrievals for
@@ -39,7 +39,7 @@ description, three component points and a Back control (Escape returns); a slim 
 ("Explore beneath the surface. Select a point to begin.") and a four-column footer of short notes.
 States: `overview → entering → detail → returning → overview`, with guards while transitioning.
 
-For Tacit: the framed plane is a rendered still (or live R3F canvas) of the workbench: the
+For TT-Robotics: the framed plane is a rendered still (or live R3F canvas) of the workbench: the
 expert's ghost hands, the parts, the Franka arm. Five hotspots: **Watch** (camera / hands),
 **Check** (point cloud), **Teach** (lesson card), **Do** (robot arm), **Earn** (exchange). Hover
 animates that part of the scene; click enters a detail panel that explains the step and links into
@@ -59,7 +59,7 @@ State machine on `requestAnimationFrame`: segment 1 (800 ms) → splash (800 ms)
 → idle (1000 ms), looping. Large light headline (`font-weight: 300`, clamp 2.4 to 4 rem, -0.02em)
 with a gradient-clipped second line.
 
-For Tacit: five nodes, Watch → Check → Teach → Do → Earn, the beam travelling node to node with
+For TT-Robotics: five nodes, Watch → Check → Teach → Do → Earn, the beam travelling node to node with
 a splash at each, each node labelled with the model and chip that does that step.
 
 ### 3. Liquid Glass CTA (closing section)

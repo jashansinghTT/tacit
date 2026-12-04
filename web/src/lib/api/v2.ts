@@ -1,5 +1,5 @@
 import { request } from './client'
-import { TacitSocket } from './socket'
+import { TTRoboticsSocket } from './socket'
 import type {
   CommandPreview,
   DatasetManifest,
@@ -69,4 +69,4 @@ export const v2 = {
     request<Skill>(`/api/skills/${id}`, { method: 'PATCH', body }),
 }
 
-export const jobSocket = (id: string) => new TacitSocket<JobMessage, never>(`/ws/jobs/${id}`)
+export const jobSocket = (id: string) => new TTRoboticsSocket<JobMessage, never>(`/ws/jobs/${id}`)

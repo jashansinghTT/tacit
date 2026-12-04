@@ -126,7 +126,7 @@ export default function NewSkillPage() {
 
   return (
     <div data-testid="page-studio" className="flex flex-col gap-vesper-6 pb-vesper-16">
-      <div className="mx-auto flex w-full max-w-tacit-column flex-col gap-vesper-6 px-vesper-6 pt-vesper-10">
+      <div className="mx-auto flex w-full max-w-tt-robotics-column flex-col gap-vesper-6 px-vesper-6 pt-vesper-10">
         <Choicebox name="source" options={SOURCES} value={source} onChange={(v) => setSource(v as Source)} aria-label="Where the video comes from" data-testid="new-source" />
 
         {source === 'upload' && (
@@ -186,7 +186,7 @@ export default function NewSkillPage() {
               >
                 <label className="flex cursor-pointer items-center gap-vesper-4">
                   <input type="radio" name="sample" value={s.id} checked={sampleId === s.id} onChange={() => setSampleId(s.id)} className="sr-only" />
-                  <span className="aspect-video w-28 shrink-0 overflow-hidden rounded-vesper-1 bg-tacit-media">{s.thumb && <img src={s.thumb} alt="" className="h-full w-full object-cover" loading="lazy" />}</span>
+                  <span className="aspect-video w-28 shrink-0 overflow-hidden rounded-vesper-1 bg-tt-robotics-media">{s.thumb && <img src={s.thumb} alt="" className="h-full w-full object-cover" loading="lazy" />}</span>
                   <span className="flex min-w-0 flex-col gap-vesper-1">
                     <Typography as="span" variant="label-md" className="text-vesper-text-primary">
                       {s.title}

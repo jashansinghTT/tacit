@@ -25,7 +25,7 @@ export function LessonCard({ lesson, progress, primary }: { lesson: LessonItem; 
   const state = progress?.passed ? 'Passed' : done > 0 ? `${done} of ${total} steps practised` : progress ? 'Started' : 'Not started'
   return (
     <li className="flex flex-col overflow-hidden rounded-vesper-2 border border-vesper-border-secondary bg-vesper-background-primary" data-testid={`lesson-card-${lesson.skill_id}`}>
-      <div className="relative aspect-video bg-tacit-media">
+      <div className="relative aspect-video bg-tt-robotics-media">
         {lesson.thumb && <img src={lesson.thumb} alt="" loading="lazy" className="absolute inset-0 size-full object-cover" />}
         {progress?.passed ? (
           <Tag size="sm" variant="success-bold" className="absolute top-vesper-3 left-vesper-3">

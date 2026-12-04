@@ -6,7 +6,7 @@
     python backend/tools/eval_steps.py --live --fps 5         # the live segmenter, fed frame by frame at 5 fps
 
 For each clip it takes a processed skill of that sample (its cached tracks.json), segments it with the
-current `tacit.perception.timeline.segment_steps` (or reads the stored steps), and matches detected
+current `tt_robotics.perception.timeline.segment_steps` (or reads the stored steps), and matches detected
 steps one to one with ground-truth steps: a pair matches when their time ranges overlap with an IoU of
 at least 0.3 (best pairs first). It prints precision, recall, the boundary error of matched pairs, and
 whether the hand and the objects agree.
@@ -27,9 +27,9 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from tacit.perception.timeline import LiveSegmenter, segment_steps  # noqa: E402
+from tt_robotics.perception.timeline import LiveSegmenter, segment_steps  # noqa: E402
 
-DATA = Path(os.environ.get("TACIT_DATA", Path.home() / "tacit" / "data"))
+DATA = Path(os.environ.get("TT_ROBOTICS_DATA", Path.home() / "tt-robotics" / "data"))
 IOU_MIN = 0.3
 
 

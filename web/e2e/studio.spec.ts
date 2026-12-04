@@ -72,7 +72,7 @@ test('Start with a sample records the expert and consent and opens the pipeline'
 
 test('a box without samples says how to fetch them', async ({ page }) => {
   test.skip(REAL, 'needs a box whose setup has not run')
-  await page.addInitScript(() => localStorage.setItem('tacit.mock.nosamples', '1'))
+  await page.addInitScript(() => localStorage.setItem('tt-robotics.mock.nosamples', '1'))
   await page.goto('/new?source=sample')
   const empty = page.getByTestId('samples-empty')
   await expect(empty).toContainText('No sample videos on this box yet.')

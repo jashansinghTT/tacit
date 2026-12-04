@@ -126,12 +126,12 @@ def processed(api) -> SkillRun:
         sample = {"id": None, "title": Path(upload).stem, "kind": "real"}
         with open(upload, "rb") as f:
             r = api.post("/api/skills", files={"file": (Path(upload).name, f, "video/mp4")}, data={"title": sample["title"]},
-                         headers={"X-Tacit-User": "u_maria"})
+                         headers={"X-TT-Robotics-User": "u_maria"})
     else:
         sample = lib.pick_sample(api)
         # A "QA " title marks the skill as a test skill, hidden from the demo's lists.
         r = api.post("/api/skills", json={"source": "sample", "sample_id": sample["id"], "title": lib.QA_PREFIX + sample["title"]},
-                     headers={"X-Tacit-User": "u_maria"})
+                     headers={"X-TT-Robotics-User": "u_maria"})
     r.raise_for_status()
     sid = r.json()["skill_id"]
     CREATED["skills"].append(sid)
