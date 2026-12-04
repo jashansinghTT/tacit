@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: 2025-2026 Tenstorrent USA, Inc.
+
 // The cut, in bars of the soundtrack. Times come from the chosen take's beat grid
 // (tools/analyze_music.py); `offset` is where in the take the reel starts.
 import coldOpen from './sections/coldopen.js'

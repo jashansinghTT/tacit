@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: Apache-2.0
+# SPDX-FileCopyrightText: 2025-2026 Tenstorrent USA, Inc.
+
 """Client side of the policy server: what a robot (or the simulator standing in for one) runs.
 
 - `PolicyClient(url)`: `predict(obs)` with a timeout, `info()`, `health()`, and `parity_check()`, which

@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: 2025-2026 Tenstorrent USA, Inc.
+
 import { Link } from 'react-router-dom'
 import { Button } from '@tenstorrent/vesper/button'
 import { ProgressBar } from '@tenstorrent/vesper/progress-bar'

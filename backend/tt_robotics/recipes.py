@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: Apache-2.0
+# SPDX-FileCopyrightText: 2025-2026 Tenstorrent USA, Inc.
+
 """Recipes: which model group runs on which chip, served how, and where each member listens.
 
 A recipe is a TOML file in `tt_robotics/_recipes` (or `backend/tt_robotics/recipes` in a checkout). Reading one

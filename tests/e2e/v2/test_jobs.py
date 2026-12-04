@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: Apache-2.0
+# SPDX-FileCopyrightText: 2025-2026 Tenstorrent USA, Inc.
+
 """CONTRACT 2 on a real job, without needing the models: upload a clip, start processing, watch the job's
 typed WebSocket events and stored log, cancel it, and check the pipeline step tells the same story.
 

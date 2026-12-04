@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: Apache-2.0
+# SPDX-FileCopyrightText: 2025-2026 Tenstorrent USA, Inc.
+
 """A failed job as a tt-cli failure card (CONTRACT 2): the cause in one line, the detail, one line of
 evidence, the consequence (what did not happen because of it) and what to try next. Never a log dump:
 the full log stays at `log_path`.

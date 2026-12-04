@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: 2025-2026 Tenstorrent USA, Inc.
+
 // Browser media: camera frames, microphone with voice-activity cut-off, WAV encoding, playback.
 import { useCallback, useEffect, useRef, useState } from 'react'
 

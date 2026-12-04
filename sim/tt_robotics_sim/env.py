@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: Apache-2.0
+# SPDX-FileCopyrightText: 2025-2026 Tenstorrent USA, Inc.
+
 """Simulation environment: reset, 30 Hz control, state accessors and the task monitor.
 
 The task monitor turns the program into phases the way a planner would: `pick <object>` until the

@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: Apache-2.0
+# SPDX-FileCopyrightText: 2025-2026 Tenstorrent USA, Inc.
+
 """CPU landmarks with MediaPipe Tasks: two hands and one body per frame.
 
 Hand boxes feed HaMeR and the head box (from the face landmarks of the pose) feeds Gaze-LLE.

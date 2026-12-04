@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: 2025-2026 Tenstorrent USA, Inc.
+
 // Reports horizontal page overflow per route and width (the design bar: no horizontal scroll).
 import { chromium } from '@playwright/test'
 const base = process.argv[2] ?? 'http://127.0.0.1:5719'

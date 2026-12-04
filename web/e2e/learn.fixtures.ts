@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: 2025-2026 Tenstorrent USA, Inc.
+
 // Shared paths and the fixture the global setup writes for learn.spec.ts.
 import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'

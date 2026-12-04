@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: Apache-2.0
+# SPDX-FileCopyrightText: 2025-2026 Tenstorrent USA, Inc.
+
 """The backend takes its model URLs, chips and ports from the recipe `tt-robotics up` runs, not from code."""
 from __future__ import annotations
 

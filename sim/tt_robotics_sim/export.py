@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: Apache-2.0
+# SPDX-FileCopyrightText: 2025-2026 Tenstorrent USA, Inc.
+
 """Export the Panda and the scene description for the web viewer (`web/public/sim/`).
 
     python -m tt_robotics_sim.export [out_dir]          (default: <repo>/web/public/sim)

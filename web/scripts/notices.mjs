@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: 2025-2026 Tenstorrent USA, Inc.
+
 // Writes THIRD_PARTY_NOTICES.md: every package the production web build ships, with its licence text.
 //
 //   node scripts/notices.mjs          (npm run notices)

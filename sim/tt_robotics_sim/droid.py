@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: Apache-2.0
+# SPDX-FileCopyrightText: 2025-2026 Tenstorrent USA, Inc.
+
 """DROID conventions as GR00T N1.7 (embodiment `oxe_droid_relative_eef_relative_joint`) sees them.
 
 Worked out against the model's shipped demo request (GET /demo on the GR00T server): the

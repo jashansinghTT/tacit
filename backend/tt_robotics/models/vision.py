@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: Apache-2.0
+# SPDX-FileCopyrightText: 2025-2026 Tenstorrent USA, Inc.
+
 """Clients for the vision models on chip 0: HaMeR, Gaze-LLE, RF-DETR and VGGT."""
 from __future__ import annotations
 

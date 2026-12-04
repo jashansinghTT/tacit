@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: 2025-2026 Tenstorrent USA, Inc.
+
 // Draws one analysis frame (Tracks frame or live `analysis` message) over a video.
 // Coordinates arrive in source-video pixels; `fit` maps them into the displayed rect.
 import type { GazeFrame, HandFrame, ObjectDet, PoseFrame, Box } from '@/lib/api'

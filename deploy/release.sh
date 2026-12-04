@@ -1,4 +1,7 @@
 #!/usr/bin/env bash
+# SPDX-License-Identifier: Apache-2.0
+# SPDX-FileCopyrightText: 2025-2026 Tenstorrent USA, Inc.
+
 # Make a local TT-Robotics release (DECISIONS 15): a commit on top of a main commit that adds the built web
 # UI (web/dist, force-added; main keeps ignoring it), tagged v<version>. tt-cli installs TT-Robotics with
 # `uv tool install git+…@<sha>`, which builds the wheel from the git tree, and the wheel needs the UI

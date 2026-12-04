@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: 2025-2026 Tenstorrent USA, Inc.
+
 // Runs a quality audit through the UI: uploads a video as a worker's run and waits for the report.
 //   node tools/audit-run.mjs <outdir> <base> <skill_id> <video>
 import { chromium } from '@playwright/test'

@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: Apache-2.0
+# SPDX-FileCopyrightText: 2025-2026 Tenstorrent USA, Inc.
+
 """Beat grid, energy arc and sections of a soundtrack take, to judge takes and cut the reel on the music.
 
 Writes <take>.analysis.json (tempo, beats, downbeat phase, per-bar energy, onsets, section

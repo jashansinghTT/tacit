@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: 2025-2026 Tenstorrent USA, Inc.
+
 // Stock-footage credits. /api/samples gives author and license as "Name (url)" strings; the seeded
 // skills are made from those clips (source.kind "sample", source.sample_id).
 import type { Sample } from './api/types'

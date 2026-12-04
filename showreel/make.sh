@@ -1,4 +1,7 @@
 #!/usr/bin/env bash
+# SPDX-License-Identifier: Apache-2.0
+# SPDX-FileCopyrightText: 2025-2026 Tenstorrent USA, Inc.
+
 # Render and encode the review gates. Frames go to ~/tt-robotics/data/showreel/frames/<name>/, videos to
 # ~/tt-robotics/data/showreel/<name>.mp4 (1080p H.264, AAC, the mastered soundtrack cut to the same range).
 #

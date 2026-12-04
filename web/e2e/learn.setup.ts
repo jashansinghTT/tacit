@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: 2025-2026 Tenstorrent USA, Inc.
+
 // Picks the lesson to test and builds the fake capture media from the box's own data:
 // the camera plays the expert's recording of step 1 (so practice has real hands to match), and
 // the microphone plays a question voiced by the box's own speech model (S2 Pro).

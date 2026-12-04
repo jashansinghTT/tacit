@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: Apache-2.0
+# SPDX-FileCopyrightText: 2025-2026 Tenstorrent USA, Inc.
+
 """CONTRACT 2b: the expert and the trainee as names, the expert's consent and the export gate, and the box's
 device and host telemetry with who serves each chip."""
 from __future__ import annotations

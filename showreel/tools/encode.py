@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: Apache-2.0
+# SPDX-FileCopyrightText: 2025-2026 Tenstorrent USA, Inc.
+
 """Turn rendered 2x frames into a 1080p H.264 file.
 
 Sub-frames (f_00012_s0.jpg ...) are averaged in linear light (motion blur); every frame is then

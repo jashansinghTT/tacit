@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: Apache-2.0
+# SPDX-FileCopyrightText: 2025-2026 Tenstorrent USA, Inc.
+
 """`tt-robotics vision build`: the local vision group (chip 0) as a tt-model co-host image (ttcli.md D7).
 
 The four member images are pulled at the revisions the recipe pins (`tt-model pull <bundle>@<rev>`,

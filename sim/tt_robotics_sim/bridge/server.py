@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: Apache-2.0
+# SPDX-FileCopyrightText: 2025-2026 Tenstorrent USA, Inc.
+
 """Serve a task's `EpisodeEnv` over ZeroMQ (one client at a time; REQ/REP).
 
     python -m tt_robotics_sim.bridge.server --task task.json --endpoint tcp://*:5555

@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: 2025-2026 Tenstorrent USA, Inc.
+
 // Hand skeletons from the vase skill's real tracks (MediaPipe landmarks, 10 fps), interpolated to
 // any time, projected and drawn as lit bones.
 import { clamp, mix } from './ease.js'

@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: Apache-2.0
+# SPDX-FileCopyrightText: 2025-2026 Tenstorrent USA, Inc.
+
 """GR00T N1.7 (DROID layout) driving the sim, served on chip 3.
 
 Every `requery` GR00T steps (15 Hz, so 2 control steps each) the controller renders the exterior

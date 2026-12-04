@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: 2025-2026 Tenstorrent USA, Inc.
+
 import { useState, type ReactNode } from 'react'
 import { cn } from '@/lib/cn'
 import { nearestFrame } from '@/lib/geometry'

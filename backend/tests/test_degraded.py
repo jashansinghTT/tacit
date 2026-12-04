@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: Apache-2.0
+# SPDX-FileCopyrightText: 2025-2026 Tenstorrent USA, Inc.
+
 """Degraded mode is fast (tt-robotics-map 11.3): a model that refused a connection is skipped for a while instead
 of being retried on every frame; a busy (timing out) or erroring model is not."""
 from __future__ import annotations

@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: Apache-2.0
+# SPDX-FileCopyrightText: 2025-2026 Tenstorrent USA, Inc.
+
 """Offscreen rendering (EGL) of the scene cameras.
 
 MuJoCo's EGL context belongs to the thread that created it: create, use and close a `Cameras`

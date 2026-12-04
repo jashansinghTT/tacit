@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: 2025-2026 Tenstorrent USA, Inc.
+
 import { Component, type ErrorInfo, type ReactNode } from 'react'
 import { Button } from '@tenstorrent/vesper/button'
 import { Typography } from '@tenstorrent/vesper/typography'

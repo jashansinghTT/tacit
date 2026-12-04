@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: Apache-2.0
+# SPDX-FileCopyrightText: 2025-2026 Tenstorrent USA, Inc.
+
 """Helpers for the E2E suite: the stack's URLs, jobs, media, WebSockets and the run recorder."""
 from __future__ import annotations
 

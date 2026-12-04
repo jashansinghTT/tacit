@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: Apache-2.0
+# SPDX-FileCopyrightText: 2025-2026 Tenstorrent USA, Inc.
+
 """Helpers for the v2 acceptance suite: where things are, HTTP, the two CLIs, jobs, statistics, evidence.
 
 Every check here reads the v2 contract (`.orchestration/v2/CONTRACT.md`). A feature the owning card has

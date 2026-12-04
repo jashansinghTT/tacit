@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: Apache-2.0
+# SPDX-FileCopyrightText: 2025-2026 Tenstorrent USA, Inc.
+
 """Lessons in the trainee's language: gpt-oss-20b translates, S2 Pro speaks (in the background)."""
 from __future__ import annotations
 

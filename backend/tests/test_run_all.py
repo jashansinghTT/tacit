@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: Apache-2.0
+# SPDX-FileCopyrightText: 2025-2026 Tenstorrent USA, Inc.
+
 """DECISIONS 29: `POST /api/skills/{id}/run` is one `run` job over the skill's remaining steps, each its own
 child job; `tt-robotics run` starts it and follows its one log; the skill step carries `run_all`.
 

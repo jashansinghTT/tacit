@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: Apache-2.0
+# SPDX-FileCopyrightText: 2025-2026 Tenstorrent USA, Inc.
+
 """`tt-robotics setup`: fetch what `assets.lock.json` pins (the MediaPipe models and the sample videos), check
 each against its size and sha256, cut the sample clips the app shows, and write `samples.json`.
 

@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: Apache-2.0
+# SPDX-FileCopyrightText: 2025-2026 Tenstorrent USA, Inc.
+
 """Scene description for the web viewer (`GET /api/robot/scene`, `web/public/sim/scene.json`).
 
 The viewer poses the robot itself from streamed `qpos` with forward kinematics:

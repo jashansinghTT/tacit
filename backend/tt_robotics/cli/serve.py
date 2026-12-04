@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: Apache-2.0
+# SPDX-FileCopyrightText: 2025-2026 Tenstorrent USA, Inc.
+
 """`tt-robotics serve`: the app (API and web UI) in the foreground.
 
 `tt-robotics up` starts this detached; developers and systemd run it directly. While it runs,

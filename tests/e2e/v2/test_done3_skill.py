@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: Apache-2.0
+# SPDX-FileCopyrightText: 2025-2026 Tenstorrent USA, Inc.
+
 """Done 3: a video becomes a skill from `tt tacit skill ingest`, with the real models: steps, why, SOP,
 verification. (The same from New skill in the UI is `web/e2e/v2/new-skill.qa.ts`.)
 

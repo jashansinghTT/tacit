@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: 2025-2026 Tenstorrent USA, Inc.
+
 /**
  * tt-cli's durations: `420ms`, `5.0s`, `3m 34s`, `1h 02m`. By default they are shown only past
  * 0.8 s (below that the step was instant, and a number is noise); pass `min: 0` to always show.

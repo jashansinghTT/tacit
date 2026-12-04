@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: 2025-2026 Tenstorrent USA, Inc.
+
 // Mock robot runs: a scripted pick-and-place in joint space, solved with the Panda IK.
 import type { Vec3 } from '../api/types'
 import type { SimScene } from '../api/robot'

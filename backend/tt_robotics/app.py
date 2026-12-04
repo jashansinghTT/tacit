@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: Apache-2.0
+# SPDX-FileCopyrightText: 2025-2026 Tenstorrent USA, Inc.
+
 """TT-Robotics backend: every endpoint in docs/API.md."""
 from __future__ import annotations
 

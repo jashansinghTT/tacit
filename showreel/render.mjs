@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: 2025-2026 Tenstorrent USA, Inc.
+
 // Render the reel (or a time range of it) to 2× JPEG frames.
 //
 //   node render.mjs --from 0 --to 12 --out ~/tt-robotics/data/showreel/frames/title [--fps 30] [--dpr 2]

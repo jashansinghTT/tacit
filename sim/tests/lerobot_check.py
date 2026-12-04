@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: Apache-2.0
+# SPDX-FileCopyrightText: 2025-2026 Tenstorrent USA, Inc.
+
 """Load a dataset with LeRobot itself (run with a Python that has `lerobot[dataset]`).
 
     python -I lerobot_check.py v3 <root>         -> JSON {episodes, frames, frame0, keys}

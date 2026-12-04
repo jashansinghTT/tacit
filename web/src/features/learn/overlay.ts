@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: 2025-2026 Tenstorrent USA, Inc.
+
 // The trainee's tracked hands over their own (mirrored) camera view. The step video uses the
 // shared overlay in components/overlay; this one only adds mirroring and a softer style.
 import type { HandFrame } from '@/lib/api'

@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: 2025-2026 Tenstorrent USA, Inc.
+
 /**
  * Franka Emika Panda kinematics (modified DH parameters from the Franka documentation).
  * Frame: robot base at the origin, z up, metres. Pure math so the mock layer can use it.

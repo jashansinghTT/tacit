@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: 2025-2026 Tenstorrent USA, Inc.
+
 import { useMemo } from 'react'
 import { create } from 'zustand'
 import { useProgress, type ProgressEntry } from '@/lib/api/learn'

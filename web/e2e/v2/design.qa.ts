@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: 2025-2026 Tenstorrent USA, Inc.
+
 import { REAL, contrast, expect, hex, parseColor, parseColors, saveJson, test, themeOf } from './lib'
 
 /**

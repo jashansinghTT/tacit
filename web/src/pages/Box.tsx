@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: 2025-2026 Tenstorrent USA, Inc.
+
 import { useState } from 'react'
 import { Admonition } from '@tenstorrent/vesper/admonition'
 import { Button } from '@tenstorrent/vesper/button'

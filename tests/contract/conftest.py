@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: Apache-2.0
+# SPDX-FileCopyrightText: 2025-2026 Tenstorrent USA, Inc.
+
 """The tt contract tests run against a throwaway TT_ROBOTICS_HOME, set before anything imports tt_robotics.config."""
 from __future__ import annotations
 

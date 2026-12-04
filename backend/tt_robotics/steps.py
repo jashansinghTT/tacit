@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: Apache-2.0
+# SPDX-FileCopyrightText: 2025-2026 Tenstorrent USA, Inc.
+
 """Pipeline steps for the UI's step panels and the CLI (CONTRACT 2): `GET /api/pipeline` (the box) and
 `GET /api/skills/{id}/pipeline` (one skill, video to deployed policy).
 

@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: 2025-2026 Tenstorrent USA, Inc.
+
 // Mock mode: the v2 routes for jobs, pipeline steps, the command preview and the robot v2 API
 // (CONTRACT 2 and 3), served by the in-app fake backend (server.ts).
 import type { BoxStatus, PipelineStep, Skill } from '../api/types'

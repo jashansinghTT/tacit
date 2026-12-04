@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: 2025-2026 Tenstorrent USA, Inc.
+
 // The TT-Robotics mark, from web/src/components/layout/Logo.tsx (24-unit box): a finger's joint chain
 // bending toward a point, drawn as a lit skeleton.
 export const CHAIN = [[6, 18.5], [9.6, 12.6], [14.2, 9.4], [18.2, 8.6]]

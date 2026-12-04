@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: Apache-2.0
+# SPDX-FileCopyrightText: 2025-2026 Tenstorrent USA, Inc.
+
 """From per-frame tracks to events and steps.
 
 Offline (`segment_steps`): a pick-and-place step shows up as an object whose box moves while a hand

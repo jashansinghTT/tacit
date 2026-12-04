@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: Apache-2.0
+# SPDX-FileCopyrightText: 2025-2026 Tenstorrent USA, Inc.
+
 """Deploy: serve a trained policy on this box (CPU, ONNX Runtime) and check it before anyone uses it.
 
 One deployment at a time, on the robot policy server's port (CONTRACT 6: 21031). Starting one runs

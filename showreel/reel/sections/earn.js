@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: 2025-2026 Tenstorrent USA, Inc.
+
 // 8. Earn. A whip pan onto the Skill Exchange (kept as blurred texture: no names or prices are
 // legible), then the expert's share rolls up and the license splits on the beat: 70% to the
 // expert, 30% to the plant (the default royalty split).

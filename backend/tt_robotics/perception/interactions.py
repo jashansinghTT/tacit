@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: Apache-2.0
+# SPDX-FileCopyrightText: 2025-2026 Tenstorrent USA, Inc.
+
 """Hands, objects and contacts: what a step is made of.
 
 A step is a hand-object interaction: a hand reaches an object, or the opening of a container, stays

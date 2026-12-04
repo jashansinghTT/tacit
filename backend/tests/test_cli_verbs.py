@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: Apache-2.0
+# SPDX-FileCopyrightText: 2025-2026 Tenstorrent USA, Inc.
+
 """The pipeline verbs against the real app (models mocked): `skill`, `jobs`, `logs`, `cancel`, `audit`,
 `lesson`, `open`, the app lookup order (DECISIONS 19), failure cards and clean `--json` stdout."""
 from __future__ import annotations

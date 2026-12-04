@@ -1,4 +1,7 @@
 #!/usr/bin/env bash
+# SPDX-License-Identifier: Apache-2.0
+# SPDX-FileCopyrightText: 2025-2026 Tenstorrent USA, Inc.
+
 # Every 30 min (systemd timer): if the lead's heartbeat is stale and no lead session is running,
 # start a headless lead session that continues the board. At most 6 starts a day; never if STOP exists.
 set -uo pipefail

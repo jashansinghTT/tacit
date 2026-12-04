@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: 2025-2026 Tenstorrent USA, Inc.
+
 import { test as base, expect, type Page } from '@playwright/test'
 
 /** True when the suite runs against the real backend instead of the in-app mock. */

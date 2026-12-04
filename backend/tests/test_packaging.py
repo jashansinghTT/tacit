@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: Apache-2.0
+# SPDX-FileCopyrightText: 2025-2026 Tenstorrent USA, Inc.
+
 """The `tt-robotics` wheel carries everything an install needs: the web UI, recipes, vision build context, robot model."""
 from __future__ import annotations
 

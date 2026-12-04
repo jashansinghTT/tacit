@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: Apache-2.0
+# SPDX-FileCopyrightText: 2025-2026 Tenstorrent USA, Inc.
+
 """People and consent (CONTRACT 2b): personas leave the UI, so the expert on a skill and the trainee in a
 lesson are free-text names, and a skill carries the expert's consent.
 

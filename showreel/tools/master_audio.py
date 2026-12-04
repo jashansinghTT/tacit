@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: Apache-2.0
+# SPDX-FileCopyrightText: 2025-2026 Tenstorrent USA, Inc.
+
 """Master the chosen soundtrack take for the reel.
 
 The take (MiniMax Music 3, seed 11) runs past the cut and ends mid-phrase, so the master stops it

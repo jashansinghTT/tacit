@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: Apache-2.0
+# SPDX-FileCopyrightText: 2025-2026 Tenstorrent USA, Inc.
+
 """`EpisodeEnv`: a task's episodes step by step, the interface the bridge serves (and runs in-process).
 
     env = EpisodeEnv(spec)

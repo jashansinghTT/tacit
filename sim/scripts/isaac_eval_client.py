@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: Apache-2.0
+# SPDX-FileCopyrightText: 2025-2026 Tenstorrent USA, Inc.
+
 """Evaluate a deployed TT-Robotics policy on the task in Isaac Lab, optionally paired with TT-Robotics' own MuJoCo sim.
 
 NOT RUN: there is no GPU on the box this was written on, so the Isaac half has never executed (see

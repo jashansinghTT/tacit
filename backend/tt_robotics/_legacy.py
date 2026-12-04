@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: Apache-2.0
+# SPDX-FileCopyrightText: 2025-2026 Tenstorrent USA, Inc.
+
 """Everything that still answers to this project's old name, Tacit.
 
 The project was renamed to TT-Robotics on 2026-12-04 (DECISIONS 43). This is the only module that keeps the old

@@ -1,4 +1,7 @@
 #!/usr/bin/env bash
+# SPDX-License-Identifier: Apache-2.0
+# SPDX-FileCopyrightText: 2025-2026 Tenstorrent USA, Inc.
+
 # Contact sheet of a clip for review: frames from FROM to TO (s, clip time) every STEP s, tiled COLSx?,
 # each labelled with its time.   tools/sheet.sh clip.mp4 out.jpg FROM TO STEP [COLS] [WIDTH]
 set -euo pipefail

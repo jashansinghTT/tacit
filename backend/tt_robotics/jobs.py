@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: Apache-2.0
+# SPDX-FileCopyrightText: 2025-2026 Tenstorrent USA, Inc.
+
 """Background jobs (process, verify, train, evaluate, audit, and the robot v2 kinds), shared by the UI
 and the CLI (CONTRACT 2).
 

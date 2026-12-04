@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: 2025-2026 Tenstorrent USA, Inc.
+
 // Mock speech: a near-silent WAV of the right length, served from a blob URL. Captions carry
 // the words; the real backend returns S2 Pro audio instead.
 

@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: 2025-2026 Tenstorrent USA, Inc.
+
 import { describe, expect, it } from 'vitest'
 import type { LogLine } from '@/lib/api/types'
 import { failureActions, formatLogLine, isNearBottom, mergeLines } from './log'

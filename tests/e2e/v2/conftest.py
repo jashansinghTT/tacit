@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: Apache-2.0
+# SPDX-FileCopyrightText: 2025-2026 Tenstorrent USA, Inc.
+
 """Fixtures for the v2 acceptance suite: the app, the CLIs, one evidence folder per run, and the shared QA skill."""
 from __future__ import annotations
 

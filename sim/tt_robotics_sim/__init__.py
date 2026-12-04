@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: Apache-2.0
+# SPDX-FileCopyrightText: 2025-2026 Tenstorrent USA, Inc.
+
 """TT-Robotics Robot Lab simulation.
 
 Public API (the backend codes against this; keep it stable):

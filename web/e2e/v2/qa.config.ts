@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: 2025-2026 Tenstorrent USA, Inc.
+
 import { defineConfig, devices } from '@playwright/test'
 import { homedir } from 'node:os'
 import { fileURLToPath } from 'node:url'

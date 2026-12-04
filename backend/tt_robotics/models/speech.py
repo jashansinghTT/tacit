@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: Apache-2.0
+# SPDX-FileCopyrightText: 2025-2026 Tenstorrent USA, Inc.
+
 """Speech on chip 1: Whisper (speech to text) and S2 Pro (text to speech), with a TTS cache."""
 from __future__ import annotations
 

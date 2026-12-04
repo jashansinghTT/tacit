@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: 2025-2026 Tenstorrent USA, Inc.
+
 // Tabs through a page and reports each focus stop: element, label, and whether a focus indicator
 // is visible (outline or box-shadow change versus unfocused).
 import { chromium } from '@playwright/test'

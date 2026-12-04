@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: 2025-2026 Tenstorrent USA, Inc.
+
 // The training use case end to end on the real stack (SPEC F4, E2E 4): lesson narration plays,
 // practice gives a score and a hint, the tutor answers by text and by voice, the quiz records a
 // pass under the trainee's name, and Progress shows it. Writes go under a "QA " trainee name, so

@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: Apache-2.0
+# SPDX-FileCopyrightText: 2025-2026 Tenstorrent USA, Inc.
+
 """Shared fixtures: one evidence folder per run, a timing recorder per test, and the skill the flows share."""
 from __future__ import annotations
 

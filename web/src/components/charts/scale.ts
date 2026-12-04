@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: 2025-2026 Tenstorrent USA, Inc.
+
 /** Small scale helpers for the SVG charts (no chart library: a few marks, Vesper tokens). */
 
 export interface Scale {

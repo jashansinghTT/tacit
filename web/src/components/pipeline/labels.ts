@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: 2025-2026 Tenstorrent USA, Inc.
+
 /** What the robot results call the evaluation splits. */
 export const SPLIT: Record<string, string> = { train: 'train', val: 'validation', test_id: 'test (in distribution)', test_ood: 'test (held out)' }
 

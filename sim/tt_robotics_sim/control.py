@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: Apache-2.0
+# SPDX-FileCopyrightText: 2025-2026 Tenstorrent USA, Inc.
+
 """Cancellation for long sim work (datasets, training, evaluation).
 
 Long functions take `stop`, a callable that returns True when the caller wants them to end (the

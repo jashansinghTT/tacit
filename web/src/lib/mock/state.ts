@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: 2025-2026 Tenstorrent USA, Inc.
+
 // In-memory state for mock mode. Jobs advance with wall-clock time (jobs2.ts), so polling and sockets agree.
 import type { EvalTrial, Job, RobotRun, Skill } from '../api/types'
 import { render } from './commands'

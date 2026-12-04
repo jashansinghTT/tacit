@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: Apache-2.0
+# SPDX-FileCopyrightText: 2025-2026 Tenstorrent USA, Inc.
+
 """DECISIONS 40 on the real stack: a skill processed while the language model does not answer says so on step 01 (its
 steps are the timeline's drafts, its title a placeholder), and keeps saying so until step 01 runs again with the model
 answering.

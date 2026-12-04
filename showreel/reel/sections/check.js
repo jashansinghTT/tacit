@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: 2025-2026 Tenstorrent USA, Inc.
+
 // 5. Check. A second pass of the beam turns the frame into points (each carries its pixel's colour);
 // they fly into VGGT's 3D rebuild of the same clip, which turns to show one rigid scene. Then a split
 // screen: the real recording's cloud against the AI-made clip's warped one, with the verdicts slammed

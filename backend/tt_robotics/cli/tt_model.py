@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: Apache-2.0
+# SPDX-FileCopyrightText: 2025-2026 Tenstorrent USA, Inc.
+
 """Which tt-model TT-Robotics drives (ttcli.md D2): `TT_ROBOTICS_TT_MODEL` (tt sets it to its own pinned tt-model),
 else `tt-model` on PATH, but only if its cohost kind runs on the tt-cohost package, as the vision and speech
 images do (tt-model-manager main d121c50 or newer)."""

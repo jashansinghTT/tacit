@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: Apache-2.0
+# SPDX-FileCopyrightText: 2025-2026 Tenstorrent USA, Inc.
+
 """Pure-logic tests: JSON extraction, step segmentation, practice alignment and hints, verification math."""
 from __future__ import annotations
 

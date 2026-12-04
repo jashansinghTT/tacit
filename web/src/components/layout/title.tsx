@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: 2025-2026 Tenstorrent USA, Inc.
+
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react'
 
 /** The header's title: the route's own, or what the page sets (a skill's name under "Skills"). */

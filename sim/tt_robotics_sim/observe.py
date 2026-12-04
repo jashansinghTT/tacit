@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: Apache-2.0
+# SPDX-FileCopyrightText: 2025-2026 Tenstorrent USA, Inc.
+
 """Observation models: what the policy sees, as opposed to what the simulator knows.
 
 - `privileged` (v1, the oracle): exact object poses, and the phase and task index read from the

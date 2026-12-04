@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: 2025-2026 Tenstorrent USA, Inc.
+
 // MuJoCo (metres, z up, quaternions [w, x, y, z]) to three.js (y up, quaternions x, y, z, w).
 // Sim content lives under one root group rotated -90° about x, so inside it we use MuJoCo
 // coordinates directly; only things placed outside that group need `toThree`.

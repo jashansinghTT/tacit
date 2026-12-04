@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: 2025-2026 Tenstorrent USA, Inc.
+
 // Mock mode: an error the fake backend answers with its status and the envelope's code.
 export class MockHttpError extends Error {
   status: number

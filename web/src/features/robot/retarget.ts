@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: 2025-2026 Tenstorrent USA, Inc.
+
 // Places the expert's hands (from the twin) in the robot's workspace for the Replay ghost.
 //
 // Replay drives the robot along the expert's wrist path after tt_robotics_sim's `retarget_wrist_path`

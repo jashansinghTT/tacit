@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: 2025-2026 Tenstorrent USA, Inc.
+
 // 7. Do. Out of the twin's hand into the Robot Lab: her ghost hands and the Franka on her wrist path
 // (a "replay the human" run), then the skill-trained policy doing the task on a seeded scene: reach,
 // grasp, carry, place (a recorded policy run, sped up). Then the evaluation: 20 trials on scenes it

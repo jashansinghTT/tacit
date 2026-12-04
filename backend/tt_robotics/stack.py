@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: Apache-2.0
+# SPDX-FileCopyrightText: 2025-2026 Tenstorrent USA, Inc.
+
 """TT-Robotics' side of the tt contract (CONTRACT 5, ttcli.md section 4): recipes and status as JSON,
 `up` (serve the model groups, start the app) and `down` (stop what `up` started, nothing else).
 

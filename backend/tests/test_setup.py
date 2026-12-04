@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: Apache-2.0
+# SPDX-FileCopyrightText: 2025-2026 Tenstorrent USA, Inc.
+
 """`tt-robotics setup` against a local HTTP server: pinned downloads, resume with Range, checksum refusal,
 optional assets, the sample cut and samples.json, and the setup step that reads them."""
 from __future__ import annotations

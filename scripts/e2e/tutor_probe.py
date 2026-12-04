@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: Apache-2.0
+# SPDX-FileCopyrightText: 2025-2026 Tenstorrent USA, Inc.
+
 """Tutor latency on a quiet chip 1 with questions it has not answered before (no TTS cache hits).
 
   uv run --project tests/e2e python scripts/e2e/tutor_probe.py <skill_id> <out.json> <scratch_dir>

@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: Apache-2.0
+# SPDX-FileCopyrightText: 2025-2026 Tenstorrent USA, Inc.
+
 """What still answers to the old name, Tacit (`tt_robotics/_legacy.py`): the TACIT_* variables, the `tacit` command,
 the old state directory and database, the old `started_by_tacit` flag and the old user header.
 

@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: 2025-2026 Tenstorrent USA, Inc.
+
 // An app capture (an image sequence) as a full-stage plate with a 2D camera. Fractional frames
 // cross-fade between neighbours, so a sequence can play slower than it was captured.
 import { R } from '../main.js'

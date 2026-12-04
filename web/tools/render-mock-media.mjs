@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: 2025-2026 Tenstorrent USA, Inc.
+
 // Renders the mock-mode media into public/mock/: the sample videos (frames of the procedural
 // scene via Chromium, encoded with ffmpeg), keyframes, thumbnails and avatars.
 //   node tools/render-mock-media.mjs            (all)

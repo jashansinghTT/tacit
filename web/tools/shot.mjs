@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: 2025-2026 Tenstorrent USA, Inc.
+
 // Quick full-page screenshot for design iteration:
 //   node tools/shot.mjs /path out.png [width] [waitMs] [--viewport]
 // SHOT_THEME=light|dark picks the Vesper theme (default: the browser's, which is light).

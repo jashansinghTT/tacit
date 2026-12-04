@@ -7,6 +7,7 @@ name = "tt-robotics"
 dynamic = ["version"]
 description = "Teach a robot by showing it: expert video to skill, lesson and robot policy on Tenstorrent"
 readme = "README.md"
+license = "Apache-2.0"   # PEP 639; LICENSE, LICENSE_understanding.txt and NOTICE go into the wheel (hatchling globs)
 requires-python = ">=3.12,<3.13"
 dependencies = [
   "fastapi>=0.115",
@@ -51,7 +52,7 @@ tacit = "tt_robotics._legacy:tacit_main"   # deprecated alias, see tt_robotics/_
 dev = ["pytest>=8", "pytest-asyncio>=0.24", "respx>=0.21", "trimesh>=4.4"]   # trimesh: sim tests of the web scene export
 
 [build-system]
-requires = ["hatchling>=1.26"]
+requires = ["hatchling>=1.27"]    # 1.27 reads a PEP 639 licence expression
 build-backend = "hatchling.build"
 
 [tool.hatch.version]

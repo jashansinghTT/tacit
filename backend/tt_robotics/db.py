@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: Apache-2.0
+# SPDX-FileCopyrightText: 2025-2026 Tenstorrent USA, Inc.
+
 """SQLite tables. A skill's full record lives on disk as skill.json; the row is for listing and search."""
 from __future__ import annotations
 

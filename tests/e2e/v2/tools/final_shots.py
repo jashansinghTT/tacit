@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: Apache-2.0
+# SPDX-FileCopyrightText: 2025-2026 Tenstorrent USA, Inc.
+
 """Pick the final release's screenshots for evidence/qa/pw/final/ (DECISIONS 41): one per page per theme at 1440px,
 named by page, plus a README that says what each shows and which run it came from.
 

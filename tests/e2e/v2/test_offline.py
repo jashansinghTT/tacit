@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: Apache-2.0
+# SPDX-FileCopyrightText: 2025-2026 Tenstorrent USA, Inc.
+
 """The suite's own arithmetic and contract detection, checked without an app (so a wrong helper cannot pass a flow)."""
 from __future__ import annotations
 

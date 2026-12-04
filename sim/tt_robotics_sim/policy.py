@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: Apache-2.0
+# SPDX-FileCopyrightText: 2025-2026 Tenstorrent USA, Inc.
+
 """Behaviour-cloning policy: an MLP that maps the observation to a chunk of TCP commands.
 
 Training (`train_policy`) and closed-loop use (`PolicyController`) live here. The file at

@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: 2025-2026 Tenstorrent USA, Inc.
+
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { JobFailure } from '../api/types'
 import { cancel2, jobEvents, log2, snapshot2, startJob2, type StagePlan } from './jobs2'

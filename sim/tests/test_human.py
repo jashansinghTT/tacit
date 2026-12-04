@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: Apache-2.0
+# SPDX-FileCopyrightText: 2025-2026 Tenstorrent USA, Inc.
+
 """The expert's own demonstration (research S0) as LeRobot and ROS 2 MCAP, from a synthetic processed skill."""
 
 import json

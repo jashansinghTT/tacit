@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: Apache-2.0
+# SPDX-FileCopyrightText: 2025-2026 Tenstorrent USA, Inc.
+
 """Done 5, failure cards end to end, on a QA app instance started with the test-only fault switch
 (DECISIONS 17): `TT_ROBOTICS_FAULT=process tt-robotics serve --port 18714`, then `QA_FAULT_URL=http://127.0.0.1:18714`.
 

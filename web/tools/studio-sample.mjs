@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: 2025-2026 Tenstorrent USA, Inc.
+
 // Streams a sample clip through the live capture pipeline and screenshots it (real or mock).
 import { chromium } from '@playwright/test'
 const [S, base = 'http://127.0.0.1:5719', ms = '20000'] = process.argv.slice(2)

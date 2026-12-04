@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: Apache-2.0
+# SPDX-FileCopyrightText: 2025-2026 Tenstorrent USA, Inc.
+
 """Scripted pick and place expert.
 
 It is a pure state-feedback controller: every action is computed from the current state and

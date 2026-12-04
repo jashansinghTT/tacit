@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: Apache-2.0
+# SPDX-FileCopyrightText: 2025-2026 Tenstorrent USA, Inc.
+
 """Every 5 minutes (systemd timer): keep the stack up and rewrite the Runtime section of STATUS.md.
 
 Restarts what is down (at most 3 times an hour per service), never touches a chip some container is

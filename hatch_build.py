@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: Apache-2.0
+# SPDX-FileCopyrightText: 2025-2026 Tenstorrent USA, Inc.
+
 """Put the read-only assets inside the `tt-robotics` wheel: the built web UI, the recipes, the vision build
 context and the simulator's robot model. An editable install leaves them where they are (the checkout
 fallback in `tt_robotics.config` finds them), so developers do not need a web build to install."""

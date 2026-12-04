@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: 2025-2026 Tenstorrent USA, Inc.
+
 import { cn } from '@/lib/cn'
 
 const DELAYS = [0, 300, 150, 450, 0, 300, 150, 450, 600]

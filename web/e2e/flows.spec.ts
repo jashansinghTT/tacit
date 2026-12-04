@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: 2025-2026 Tenstorrent USA, Inc.
+
 /**
  * The E2E flows of SPEC section 9 through the UI, on the real stack (Chromium, fake camera and mic). v2 cut the
  * landing page, the Skill Exchange and the tour (DECISIONS 9), so F1, F6 and X1 are retired; F5 runs the skill

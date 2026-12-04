@@ -1,4 +1,7 @@
 #!/usr/bin/env bash
+# SPDX-License-Identifier: Apache-2.0
+# SPDX-FileCopyrightText: 2025-2026 Tenstorrent USA, Inc.
+
 # Footage plates for the reel: the vase sample's original (Pexels 6608029, 2732x1440, 24 fps),
 # cropped exactly as the app's sample (centre 2560x1440, so sample pixel (x, y) = (86 + 2x, 2y)
 # here at the same time) and conformed to 30 fps with motion-compensated interpolation.

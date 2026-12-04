@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: 2025-2026 Tenstorrent USA, Inc.
+
 // Huge sparse type: words in masks (for rises), optionally split into letters.
 import { R } from '../main.js'
 

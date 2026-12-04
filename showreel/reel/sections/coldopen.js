@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: 2025-2026 Tenstorrent USA, Inc.
+
 // 1. Cold open: "Experts retire." over her real hands at the bench, slow motion, graded low.
 // Technique: masked word rise; "retire." then comes apart letter by letter, defocusing as it drifts.
 import { R } from '../main.js'

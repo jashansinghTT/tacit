@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: Apache-2.0
+# SPDX-FileCopyrightText: 2025-2026 Tenstorrent USA, Inc.
+
 """Produce the sim card's evidence in .orchestration/evidence/sim/.
 
     uv run --project sim python sim/scripts/make_evidence.py [--skip-gr00t] [--program FILE]

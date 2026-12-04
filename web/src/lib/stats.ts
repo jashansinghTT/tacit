@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: 2025-2026 Tenstorrent USA, Inc.
+
 /**
  * Wilson score interval, 95% (as the robot part computes it). Used only to draw intervals for rows
  * the API sends as counts (training's sim-val checkpoints); every summary rate comes from the API.

@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: Apache-2.0
+# SPDX-FileCopyrightText: 2025-2026 Tenstorrent USA, Inc.
+
 """Done 4: the robot pipeline runs from the CLI and from the UI step panels with the same commands: task check,
 dataset, train, eval (test-id and test-ood, Wilson intervals, paired against scripted), export (LeRobot v3
 validated, MCAP read back), deploy (parity and a soak). GR00T's baseline is reported honestly.

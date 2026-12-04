@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: Apache-2.0
+# SPDX-FileCopyrightText: 2025-2026 Tenstorrent USA, Inc.
+
 """Demonstrations generated from the expert's own motion (research S2, source `human`; MimicGen-style).
 
 The expert's video gives one or more examples of the task: each skill step is a grasp-carry-release cycle

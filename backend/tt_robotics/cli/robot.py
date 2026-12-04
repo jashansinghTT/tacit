@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: Apache-2.0
+# SPDX-FileCopyrightText: 2025-2026 Tenstorrent USA, Inc.
+
 """The robot verbs: `task`, `dataset`, `train`, `eval`, `export`, `deploy`, `sim` (CONTRACT 4).
 
 Each verb uses the app's CLI client (`tt_robotics.cli.client`: `TT_ROBOTICS_URL`, else `$TT_ROBOTICS_HOME/run/app.json`,

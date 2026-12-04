@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: 2025-2026 Tenstorrent USA, Inc.
+
 import { Chip as ChipIcon, CloudServer, Monitor } from '@tenstorrent/vesper/icons'
 import { Tag } from '@tenstorrent/vesper/tag'
 

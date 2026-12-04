@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: 2025-2026 Tenstorrent USA, Inc.
+
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import type { ProgressEntry } from '@/lib/api/learn'
 import { progressByLesson, progressLines, sameName, tidy, useTrainee, useTraineeAsk, withTrainee } from './trainee'

@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: Apache-2.0
+# SPDX-FileCopyrightText: 2025-2026 Tenstorrent USA, Inc.
+
 """F7: the box, live: which model runs on which chip, whether it answers, how fast, and device memory."""
 from __future__ import annotations
 

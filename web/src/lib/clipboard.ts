@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: 2025-2026 Tenstorrent USA, Inc.
+
 /** How a copy went: through the Clipboard API, the execCommand fallback, or only selected on screen. */
 export type CopyResult = 'clipboard' | 'fallback' | 'selected' | 'failed'
 

@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: 2025-2026 Tenstorrent USA, Inc.
+
 // App captures for the reel: Playwright at 2x on a virtual clock (rAF, timers and performance.now
 // follow page.clock), cursorless. Shots that need a clean plate pin one element full-screen with
 // injected CSS and hide the UI chrome around it; the product's own rendering is untouched.

@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: Apache-2.0
+# SPDX-FileCopyrightText: 2025-2026 Tenstorrent USA, Inc.
+
 """MuJoCo scene: the Menagerie Franka Panda on a table, with program objects and target bins.
 
 World frame (MuJoCo): metres, z up, the robot base at the origin on the table top (z = 0),
