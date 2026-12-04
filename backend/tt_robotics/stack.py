@@ -16,7 +16,7 @@ import time
 from pathlib import Path
 from typing import Callable
 
-from . import __version__, board, config, recipes
+from . import __version__, _legacy, board, config, recipes
 from .cli.common import start_hint, stop_hint
 from .cli.ui import Failure, Ui, elapsed, tilde
 
@@ -31,7 +31,7 @@ def state_path() -> Path:
 
 def read_state() -> dict:
     try:
-        return json.loads(state_path().read_text())
+        return _legacy.normalize_state(json.loads(state_path().read_text()))
     except (OSError, ValueError):
         return {}
 
@@ -82,13 +82,18 @@ def app_info() -> dict | None:
         return None
 
 
+def _is_ours(cmdline: str) -> bool:
+    """A command line of this package's app (or of an older version's, which was called tacit)."""
+    return "tt_robotics" in cmdline or "tt-robotics" in cmdline or _legacy.is_old_process(cmdline)
+
+
 def app_status(box: board.Box) -> dict:
     """Is this home's app running and answering? (Another checkout's app on the port does not count.)"""
     info = app_info()
     if not info:
         return {"running": False, "pid": None, "url": None, "healthy": False}
     pid, url = info.get("pid"), info.get("url")
-    alive = bool(pid) and box.alive(pid) and "tt_robotics" in box.cmdline(pid)
+    alive = bool(pid) and box.alive(pid) and _is_ours(box.cmdline(pid))
     code, body = box.get(f"{url}/api/health") if alive else (0, None)
     healthy = code == 200 and isinstance(body, dict) and body.get("home") == str(config.HOME)
     return {"running": alive, "pid": pid if alive else None, "url": url, "healthy": healthy}
@@ -142,7 +147,7 @@ def stop_app(box: board.Box, wait: float = 10.0) -> str:
     if not box.alive(pid):
         (config.RUN_DIR / "app.json").unlink(missing_ok=True)
         return "not running (stale app.json removed)"
-    if "tt_robotics" not in box.cmdline(pid):
+    if not _is_ours(box.cmdline(pid)):
         return f"left alone: pid {pid} is not TT-Robotics"
     code, body = box.get(f"{info.get('url')}/api/health")
     if code == 200 and isinstance(body, dict) and body.get("home") not in (None, str(config.HOME)):
@@ -151,7 +156,7 @@ def stop_app(box: board.Box, wait: float = 10.0) -> str:
     t0 = time.monotonic()
     while box.alive(pid) and time.monotonic() - t0 < wait:
         time.sleep(0.1)
-    if box.alive(pid) and "tt_robotics" in box.cmdline(pid):
+    if box.alive(pid) and _is_ours(box.cmdline(pid)):
         box.kill(pid, signal.SIGKILL)
     return "stopped"
 

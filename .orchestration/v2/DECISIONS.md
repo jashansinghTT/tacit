@@ -336,3 +336,18 @@ old entry (supersede it with a new one instead).
     fast-forward. Every sha after 228c2d9 changed again: the release `39835f2` is now `7b40637`
     (old-to-new map `evidence/lead/history-commit-map-2.txt`; backup `~/tacit-backup-20261201T1641Z-prescrub.bundle`).
     `docs/TESTING.md` is the step-by-step test plan for the release and the tt-cli PRs.
+
+43. **Tacit is renamed TT-Robotics (2026-12-04).** The owner decided that everything named Tacit becomes TT-Robotics
+    (`tt-robotics` on the command line, `tt_robotics` as the Python package, `TT_ROBOTICS_*` in the environment,
+    `~/.tt-robotics` as the state directory). The rename is one pull request on top of `da88ece`. This file and the
+    rest of `.orchestration/`, `deploy/team/`, the dated `STATUS.md` and `docs/TESTING.md` records and the v1 showreel
+    files keep the old name on purpose: they say what happened, under the name it happened under. What also keeps it:
+    tt-cli's own command names (`tt tacit`, `tt launch tacit`, `TT_TOOL_BIN_TACIT`, its `[tools.tacit]` entry and the
+    `jashan/tacit-*` branches), which this repository cannot rename, and the GitHub repository URL until the owner
+    renames the repository. The old names that are still read live in one module, `backend/tt_robotics/_legacy.py`:
+    `TACIT_*` variables, a deprecated `tacit` console script (one line on stderr, none for `--json` or `--version`),
+    `~/.tacit` and `tacit.db` read in place when the new ones do not exist, `started_by_tacit` in `run/state.json` and
+    in `status --json`, the `X-Tacit-User` header and processes whose command line says `tacit`. Why a module and
+    not a sweep: tt-cli PRs #140 and #141 run `tacit status --json`, `tacit up --recipe` and `tacit down` with
+    `TACIT_HOME` and read `started_by_tacit`, and a demo that was started with `TACIT_*` must keep working. Delete the
+    module when tt-cli runs `tt-robotics` and sets `TT_ROBOTICS_*`.

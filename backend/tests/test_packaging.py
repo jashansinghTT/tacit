@@ -26,7 +26,9 @@ def test_the_wheel_contains_the_ui_recipes_vision_context_and_robot_model(tmp_pa
     assert not any(n.startswith("tt_robotics/recipes/") for n in names)       # shipped once, as _recipes
     assert not any("__pycache__" in n for n in names)
     entry = next(n for n in names if n.endswith(".dist-info/entry_points.txt"))
-    assert "tt-robotics = tt_robotics.cli:app" in zipfile.ZipFile(wheel).read(entry).decode()
+    scripts = zipfile.ZipFile(wheel).read(entry).decode()
+    assert "tt-robotics = tt_robotics.cli:app" in scripts
+    assert "tacit = tt_robotics._legacy:tacit_main" in scripts      # the deprecated alias tt-cli still runs
 
 
 def _names(reqs: list[str]) -> set[str]:

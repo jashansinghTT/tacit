@@ -18,6 +18,11 @@ raise ProgramMismatch (a ValueError) otherwise.
 
 import os
 
+try:   # installed with the backend: its one legacy module maps the old TACIT_* variables
+    from tt_robotics import _legacy  # noqa: F401
+except ImportError:
+    pass
+
 os.environ.setdefault("MUJOCO_GL", "egl")
 
 from .demos import DemoSet, generate_demos, instruction  # noqa: E402

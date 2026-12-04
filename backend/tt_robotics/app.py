@@ -13,7 +13,7 @@ from fastapi.responses import FileResponse, JSONResponse, Response, StreamingRes
 from fastapi.staticfiles import StaticFiles
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
-from . import commands, failures, jobs, people, reflex, runall, seed, steps
+from . import _legacy, commands, failures, jobs, people, reflex, runall, seed, steps
 from .box import box_status
 from .config import DATA, HOME, MEDIA, SAMPLES, VERSION, WEB_DIST, WEB_PUBLIC, endpoints, ensure_dirs, model_label, recipe_name
 from .db import LessonProgress, SkillRow, User, init_db, select, session
@@ -34,6 +34,7 @@ logging.basicConfig(level=os.environ.get("TT_ROBOTICS_LOG", "INFO"), format="%(a
 app = FastAPI(title="TT-Robotics", version=VERSION)
 _hosts = [h.strip() for h in os.environ.get("TT_ROBOTICS_ALLOWED_HOSTS", "127.0.0.1,localhost,[::1],testserver").split(",") if h.strip()]
 app.add_middleware(TrustedHostMiddleware, allowed_hosts=_hosts)
+app.add_middleware(_legacy.LegacyUserHeader)   # X-Tacit-User, from clients that predate the rename
 
 
 def err(status: int, code: str, message: str, detail: dict | None = None) -> JSONResponse:

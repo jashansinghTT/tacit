@@ -57,6 +57,15 @@ job (from the UI or the CLI) has a live log and a failure card. State lives in `
 (`~/.tt-robotics` when installed; the repository root in a checkout, with data in `data/`).
 The v1 `deploy/stack.sh` and systemd units start the same models by hand; stop them before `tt-robotics up`.
 
+## Renamed from Tacit
+
+TT-Robotics was called Tacit until 2026-12-04. The old names still work, and only `backend/tt_robotics/_legacy.py`
+knows them (it also says when to delete it): the `TACIT_*` variables are read as `TT_ROBOTICS_*` (and say so once on
+stderr), the `tacit` command is a deprecated alias for `tt-robotics`, an existing `~/.tacit` (and the `tacit.db` in it)
+is used in place when `~/.tt-robotics` does not exist, and `status --json` still carries `started_by_tacit` next to
+`started_by_tt_robotics`, which is what tt-cli reads today. tt-cli's own commands are still `tt tacit ...` and
+`tt launch tacit` until it renames them.
+
 ## Develop
 
 ```bash

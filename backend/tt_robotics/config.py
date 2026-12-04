@@ -13,7 +13,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 
-from . import __version__
+from . import __version__, _legacy
 
 PKG = Path(__file__).resolve().parent
 
@@ -30,13 +30,13 @@ def _checkout_root() -> Path | None:
 
 ROOT = _checkout_root()
 INSTALLED = ROOT is None
-HOME = Path(os.environ.get("TT_ROBOTICS_HOME") or ROOT or Path.home() / ".tt-robotics").expanduser()
+HOME = Path(os.environ.get("TT_ROBOTICS_HOME") or ROOT or _legacy.default_home()).expanduser()
 DATA = Path(os.environ.get("TT_ROBOTICS_DATA") or HOME / "data").expanduser()
 MEDIA = DATA / "media"
 SKILLS = DATA / "skills"
 SAMPLES = DATA / "samples"
 MODELS_DIR = DATA / "models"
-DB_PATH = DATA / "tt_robotics.db"
+DB_PATH = DATA / _legacy.db_name(DATA)
 RUN_DIR = HOME / "run"            # app.json, state.json: what `tt-robotics up` started
 LOGS_DIR = HOME / "logs"
 BUILD_DIR = HOME / "build"        # the local vision group's image context and manifest

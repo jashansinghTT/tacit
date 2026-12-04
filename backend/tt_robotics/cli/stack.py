@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import typer
 
+from .. import _legacy
 from .common import emit_json, version_line
 from .ui import Failure, Ui, tilde
 
@@ -89,7 +90,7 @@ def register(app: typer.Typer) -> None:
             _fail(ui, f, json_out)
         s = stack.status(r)
         if json_out:
-            emit_json(s)
+            emit_json(_legacy.with_status_aliases(s))      # tt-cli still reads started_by_tacit
         else:
             _print_status(s, r)
 

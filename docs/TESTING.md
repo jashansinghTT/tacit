@@ -1,5 +1,11 @@
 # Testing Tacit v2 and its tt-cli integration
 
+> This plan was written for release `v2.0.0b2`, when the project was still called Tacit (it is TT-Robotics now:
+> `.orchestration/v2/DECISIONS.md` 43). It stays as written because the tt-cli pull requests it tests still say
+> `tt tacit` and `tt launch tacit`, and the pinned release prints `tacit`. For a checkout of the renamed code, run
+> the commands without tt as `tt-robotics ...` (`tacit ...` still works as a deprecated alias), and read
+> `TACIT_*` as `TT_ROBOTICS_*` and `~/.tacit` as `~/.tt-robotics`.
+
 A step-by-step plan for anyone checking Tacit v2 before the tt-cli pull requests merge: the commands to run,
 in order, and what you should see at each step. Part A needs no hardware. Parts B to F need a Tenstorrent
 box with four free Blackhole chips.

@@ -1,0 +1,140 @@
+"""Everything that still answers to this project's old name, Tacit.
+
+The project was renamed to TT-Robotics on 2026-12-04 (DECISIONS 43). This is the only module that keeps the old
+name, because four things outside this repository could not change in the same step:
+
+1. The `TACIT_*` environment variables: tt-cli sets `TACIT_HOME`, `TACIT_FRONTEND` and `TACIT_TT_MODEL` for every
+   run, and the demo that is already running was started with `TACIT_ALLOWED_HOSTS` and friends.
+   `adopt_env()` copies each one to its `TT_ROBOTICS_*` name unless that is already set.
+2. The `tacit` command: tt-cli runs `tacit status --json`, `tacit up --recipe ...` and `tacit down`
+   (tt-cli PRs #140 and #141, `[tools.tacit]`). `tacit_main` is the console script behind it.
+3. State that older versions wrote: the state directory `~/.tacit`, the database `tacit.db`, the
+   `started_by_tacit` flags in `run/state.json`, app and policy-server processes whose command line says `tacit`,
+   and the `X-Tacit-User` request header.
+4. `tacit status --json` consumers: tt-cli reads `started_by_tacit`, so the status keeps both spellings.
+
+WHEN TO DELETE THIS FILE: when tt-cli runs `tt-robotics` instead of `tacit` and sets `TT_ROBOTICS_*` (its
+`tt tacit` and `tt launch tacit` become `tt robotics ...`), and no box keeps state in `~/.tacit`. Then remove this
+file, the `tacit = ...` line under `[project.scripts]` in pyproject.toml, and the call sites:
+`grep -rn "_legacy" backend sim pyproject.toml`. Nothing else in the repository needs to change.
+"""
+from __future__ import annotations
+
+import os
+import sys
+from pathlib import Path
+
+OLD_PREFIX = "TACIT_"
+NEW_PREFIX = "TT_ROBOTICS_"
+#: Substrings that mark a process older versions started (the app, the policy server).
+PROCESS_MARKERS = ("tacit",)
+
+_adopted: list[str] = []
+_told = False
+
+
+def _machine_readable(argv: list[str]) -> bool:
+    """`--json` and `--version` output is parsed by tt-cli: no notice there, whatever stream it would use."""
+    return any(a in ("--json", "--version", "-V") for a in argv)
+
+
+def _invoked_as_tacit() -> bool:
+    return os.path.basename(sys.argv[0] or "") in ("tacit", "tacit.exe")
+
+
+def notice(message: str, argv: list[str] | None = None) -> None:
+    """One line on stderr, once per process; never for machine-readable output or when silenced."""
+    global _told
+    if _told or os.environ.get("TT_ROBOTICS_NO_LEGACY_NOTICE") or _machine_readable(argv if argv is not None else sys.argv[1:]):
+        return
+    _told = True
+    print(message, file=sys.stderr, flush=True)
+
+
+def adopt_env(environ=None) -> list[str]:
+    """Copy `TACIT_X` to `TT_ROBOTICS_X` when the new name is not set; say so once. Returns the old names adopted.
+
+    Children inherit the copied names, so they find nothing to adopt and stay quiet."""
+    env = os.environ if environ is None else environ
+    adopted = []
+    for key in list(env):
+        if key.startswith(OLD_PREFIX):
+            new = NEW_PREFIX + key[len(OLD_PREFIX):]
+            if new not in env:
+                env[new] = env[key]
+                adopted.append(key)
+    if adopted:
+        _adopted.extend(adopted)
+        if not _invoked_as_tacit():          # the alias says it in its own line
+            notice(f"tt-robotics: {', '.join(sorted(adopted))} {'is' if len(adopted) == 1 else 'are'} deprecated, "
+                   f"use {', '.join(NEW_PREFIX + k[len(OLD_PREFIX):] for k in sorted(adopted))} (read for now)")
+    return adopted
+
+
+def tacit_main() -> None:
+    """The deprecated `tacit` console script: the same command line as `tt-robotics`."""
+    line = "tt-robotics: `tacit` is deprecated, run `tt-robotics` instead"
+    if _adopted:
+        line += f" (and use {NEW_PREFIX}* for {', '.join(sorted(_adopted))})"
+    notice(line)
+    from .cli import app
+    app(prog_name="tt-robotics")
+
+
+# ------------------------------------------------------------------------------------- state written before
+def default_home() -> Path:
+    """The state directory of an installed (non-checkout) run: `~/.tt-robotics`, or `~/.tacit` when only that exists.
+
+    Read in place, never moved: an older version may still be running against it."""
+    new, old = Path.home() / ".tt-robotics", Path.home() / ".tacit"
+    if not new.exists() and old.is_dir():
+        notice(f"tt-robotics: reading the old state directory {old}; move it with `mv {old} {new}` when nothing uses it")
+        return old
+    return new
+
+
+def db_name(data: Path) -> str:
+    """`tt_robotics.db`, or the old `tacit.db` when that is the one that exists."""
+    if (data / "tacit.db").exists() and not (data / "tt_robotics.db").exists():
+        return "tacit.db"
+    return "tt_robotics.db"
+
+
+def normalize_state(state: dict) -> dict:
+    """`run/state.json` from an older version: `started_by_tacit` becomes `started_by_tt_robotics`."""
+    for item in [*(state.get("groups") or {}).values(), state.get("app")]:
+        if isinstance(item, dict) and "started_by_tacit" in item and "started_by_tt_robotics" not in item:
+            item["started_by_tt_robotics"] = item["started_by_tacit"]
+    return state
+
+
+def with_status_aliases(status: dict) -> dict:
+    """`status --json` as tt-cli reads it: every `started_by_tt_robotics` also as `started_by_tacit`."""
+    for item in [*(status.get("groups") or []), status.get("app")]:
+        if isinstance(item, dict) and "started_by_tt_robotics" in item:
+            item.setdefault("started_by_tacit", item["started_by_tt_robotics"])
+    return status
+
+
+def is_old_process(cmdline: str) -> bool:
+    """Whether a command line belongs to a process an older version started."""
+    return any(m in cmdline for m in PROCESS_MARKERS)
+
+
+# ------------------------------------------------------------------------------------------- the old header
+class LegacyUserHeader:
+    """ASGI middleware: a request that sends `X-Tacit-User` and not `X-TT-Robotics-User` is read as the latter."""
+
+    OLD, NEW = b"x-tacit-user", b"x-tt-robotics-user"
+
+    def __init__(self, app):
+        self.app = app
+
+    async def __call__(self, scope, receive, send):
+        if scope["type"] in ("http", "websocket"):
+            headers = list(scope.get("headers") or [])
+            names = {k.lower() for k, _ in headers}
+            if self.OLD in names and self.NEW not in names:
+                value = next(v for k, v in headers if k.lower() == self.OLD)
+                scope = {**scope, "headers": [*headers, (self.NEW, value)]}
+        await self.app(scope, receive, send)

@@ -7,7 +7,7 @@ under `/media/...` (URLs in responses are absolute paths on the same origin).
 Every response that used a model includes `served_by`: a list of
 `{model, chip, backend: "tt"|"cpu"|"cache"|"mock", ms}` so the UI can badge non-TT results.
 
-The web client sends `X-TT-Robotics-User: <user_id>` (demo persona). Seeded users:
+The web client sends `X-TT-Robotics-User: <user_id>` (demo persona); `X-Tacit-User`, its name before 2026-12-04, is still read. Seeded users:
 `u_maria` (expert), `u_sam` (trainee), `u_priya` (manager), `u_atlas` (buyer).
 
 ## System
@@ -360,7 +360,8 @@ stdout holds only the JSON. Exit 0 ok, 1 error.
   (`backend/tt_robotics/recipes` in a checkout); `--recipe` takes a name or a path.
 - `tt-robotics status --json` → `{version, home, recipe, ready, degraded, docker, app: {running, pid, url, healthy},
   groups: [{name, title, bundle, state, chips, container, optional, started_by_tt_robotics, members: [{name, key,
-  model, url, ready}], blocked_by?}]}`. Probes time out after 2 s; exit 0 even when nothing runs. A group is
+  model, url, ready}], blocked_by?}]}`. Probes time out after 2 s; exit 0 even when nothing runs. Each group and `app` also carries `started_by_tacit`, the same flag
+  under its old name, for the tt-cli versions that read it (`backend/tt_robotics/_legacy.py`). A group is
   recognised by its container name `tt-model-<manifest_name>-<profile>` on the group's chips, never by
   the manifest path it was served from or the image's `.repo` label. `state`: `ready` (every member
   answers its health URL and, for a co-host, its status port says ready), `booting` (our container runs,

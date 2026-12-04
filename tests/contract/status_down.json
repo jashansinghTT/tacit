@@ -52,7 +52,8 @@
           "ready": false
         }
       ],
-      "state": "absent"
+      "state": "absent",
+      "started_by_tacit": false
     },
     {
       "name": "speech",
@@ -87,7 +88,8 @@
           "ready": false
         }
       ],
-      "state": "absent"
+      "state": "absent",
+      "started_by_tacit": false
     },
     {
       "name": "llm",
@@ -108,7 +110,8 @@
           "ready": false
         }
       ],
-      "state": "absent"
+      "state": "absent",
+      "started_by_tacit": false
     },
     {
       "name": "gr00t",
@@ -129,7 +132,8 @@
           "ready": false
         }
       ],
-      "state": "absent"
+      "state": "absent",
+      "started_by_tacit": false
     }
   ]
 }

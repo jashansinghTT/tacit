@@ -1,4 +1,8 @@
-# Tacit status
+# TT-Robotics status
+
+> TT-Robotics was called Tacit until 2026-12-04 (`.orchestration/v2/DECISIONS.md` 43). The status below is the record
+> as written on 2026-12-01 and keeps the old name, command (`tacit`), state directory (`~/.tacit`) and variables
+> (`TACIT_*`). The old names still work: `backend/tt_robotics/_legacy.py` lists exactly what is kept and when to remove it.
 
 ## v2 (in progress)
 

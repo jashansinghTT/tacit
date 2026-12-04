@@ -12,6 +12,10 @@ logs/
 .tools/
 build/
 *.log
+# uv writes a lock here when it runs in the repository; main tracks none (the suites run with .venv/bin/python, see
+# .orchestration/v2/LEAD.md). The sub-projects that track theirs (sim, showreel, tests/e2e) are not affected.
+/uv.lock
+/backend/uv.lock
 # python
 __pycache__/
 *.pyc

@@ -41,7 +41,7 @@ def _alive(pid: int | None) -> bool:
         cmd = Path(f"/proc/{pid}/cmdline").read_bytes().replace(b"\0", b" ").decode()
     except OSError:
         return True
-    return "tt_robotics_sim.serve" in cmd
+    return "tt_robotics_sim.serve" in cmd or "tacit_sim.serve" in cmd   # the latter: started by an older version
 
 
 def current() -> dict | None:

@@ -45,6 +45,7 @@ robot = [
 
 [project.scripts]
 tt-robotics = "tt_robotics.cli:app"
+tacit = "tt_robotics._legacy:tacit_main"   # deprecated alias, see tt_robotics/_legacy.py for when to delete it
 
 [dependency-groups]
 dev = ["pytest>=8", "pytest-asyncio>=0.24", "respx>=0.21", "trimesh>=4.4"]   # trimesh: sim tests of the web scene export
