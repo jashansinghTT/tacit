@@ -31,6 +31,7 @@ optional ninth.
 - [Demo script](docs/DEMO.md) (6 minutes) · [Why it is hard to copy](docs/MOAT.md)
 - [Spec](docs/SPEC.md) · [API](docs/API.md) · [Status and test evidence](STATUS.md)
 - [Testing](docs/TESTING.md): a step-by-step plan, with what to expect at each step
+- [Start, stop and check](docs/LIFECYCLE.md): `tt-robotics up | down | status`, their JSON and the records they keep
 - [Open-source readiness](docs/OSS-READINESS.md): licence, notices, the history scan and what is left before publication
 
 Quick start on a Tenstorrent box (four Blackhole chips): `tt launch tacit` with Tenstorrent's `tt` CLI, or from a
