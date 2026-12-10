@@ -1,0 +1,74 @@
+rosbag2_bagfile_information:
+  version: 5
+  storage_identifier: mcap
+  relative_file_paths:
+  - ros2-droid_0.mcap
+  duration:
+    nanoseconds: 1000000000
+  starting_time:
+    nanoseconds_since_epoch: 0
+  message_count: 129
+  topics_with_message_count:
+  - topic_metadata:
+      name: /task
+      type: std_msgs/msg/String
+      serialization_format: cdr
+      offered_qos_profiles: ''
+    message_count: 1
+  - topic_metadata:
+      name: /exterior_image_1_left/image_raw/compressed
+      type: sensor_msgs/msg/CompressedImage
+      serialization_format: cdr
+      offered_qos_profiles: ''
+    message_count: 16
+  - topic_metadata:
+      name: /wrist_image_left/image_raw/compressed
+      type: sensor_msgs/msg/CompressedImage
+      serialization_format: cdr
+      offered_qos_profiles: ''
+    message_count: 16
+  - topic_metadata:
+      name: /observation/state/eef_9d
+      type: std_msgs/msg/Float64MultiArray
+      serialization_format: cdr
+      offered_qos_profiles: ''
+    message_count: 16
+  - topic_metadata:
+      name: /observation/state/gripper_position
+      type: std_msgs/msg/Float64MultiArray
+      serialization_format: cdr
+      offered_qos_profiles: ''
+    message_count: 16
+  - topic_metadata:
+      name: /observation/state/joint_position
+      type: sensor_msgs/msg/JointState
+      serialization_format: cdr
+      offered_qos_profiles: ''
+    message_count: 16
+  - topic_metadata:
+      name: /action/eef_9d
+      type: std_msgs/msg/Float64MultiArray
+      serialization_format: cdr
+      offered_qos_profiles: ''
+    message_count: 16
+  - topic_metadata:
+      name: /action/gripper_position
+      type: std_msgs/msg/Float64
+      serialization_format: cdr
+      offered_qos_profiles: ''
+    message_count: 16
+  - topic_metadata:
+      name: /action/joint_position
+      type: std_msgs/msg/Float64MultiArray
+      serialization_format: cdr
+      offered_qos_profiles: ''
+    message_count: 16
+  compression_format: ''
+  compression_mode: ''
+  files:
+  - path: ros2-droid_0.mcap
+    starting_time:
+      nanoseconds_since_epoch: 0
+    duration:
+      nanoseconds: 1000000000
+    message_count: 129
