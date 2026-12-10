@@ -12,6 +12,7 @@ option, a renamed one or a new command fails here until the docs say it.
 """
 from __future__ import annotations
 
+import importlib
 import re
 from pathlib import Path
 
@@ -33,12 +34,11 @@ DEMO_LIFECYCLE = {"demo up", "demo down", "demo status", "demo open", "demo setu
 HELP_OPTS = {"--help", "-h"}
 
 ROOT_CMD = typer.main.get_command(app)
-_CONTEXT = type(ROOT_CMD).__mro__[2].__module__   # typer's own click (typer._click.core)
+_CLICK = importlib.import_module(type(ROOT_CMD).__mro__[2].__module__)   # typer's own click (typer._click.core)
 
 
 def _ctx(cmd):
-    import importlib
-    return importlib.import_module(_CONTEXT).Context(cmd)
+    return _CLICK.Context(cmd)
 
 
 def _children(group) -> dict:
@@ -51,9 +51,9 @@ def _commands(group=ROOT_CMD, path=()) -> dict[str, object]:
     for name, cmd in _children(group).items():
         if cmd.hidden:
             continue
-        out[" ".join(path + (name,))] = cmd
+        out[" ".join((*path, name))] = cmd
         if hasattr(cmd, "commands"):
-            out.update(_commands(cmd, path + (name,)))
+            out.update(_commands(cmd, (*path, name)))
     return out
 
 
