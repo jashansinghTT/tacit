@@ -107,7 +107,7 @@ def test_a_plan_takes_the_tasks_defaults_and_the_jobs_options():
 
 
 def test_the_g1_task_needs_the_sim_component():
-    assert train.plan(train.job_from_options("g1-walk", backend="cpu")).components == {"base", "sim"}
+    assert train.plan(train.job_from_options("g1-walk", backend="cpu")).components == {"base", "sim", "g1"}
 
 
 def test_a_plans_job_reads_back_into_the_same_plan():
@@ -150,16 +150,16 @@ def test_installed_components_follow_the_pins(home):
     m = tool.read_manifest()
     m["components"]["tt"]["pins"] = "old"
     tool.Tool(tool.tool_dir()).manifest_path.write_text(json.dumps(m))
-    assert tool.installed() == {"base", "sim"}
+    assert tool.installed() == {"base", "sim", "g1"}
     m["commit"] = "0" * 40
     tool.Tool(tool.tool_dir()).manifest_path.write_text(json.dumps(m))
     assert tool.installed() == set()
-    assert tool.status()["components"] == {"base": False, "tt": False, "sim": False}
+    assert tool.status()["components"] == {"base": False, "tt": False, "sim": False, "g1": False}
 
 
 def _record_steps(monkeypatch) -> list[str]:
     calls: list[str] = []
-    for name in ("fetch_source", "make_venv", "install_base", "install_ttnn", "install_sfpi", "pull_image", "install_g1", "fetch_g1"):
+    for name in ("fetch_source", "make_venv", "install_base", "install_ttnn", "install_sfpi", "pull_image", "install_sim", "fetch_g1"):
         monkeypatch.setattr(tool._Installer, name, lambda self, n=name: calls.append(n))
     return calls
 
@@ -482,7 +482,8 @@ def test_the_train_api_lists_tasks_and_runs(home, tmp_path):
     c = TestClient(app)
     tasks = c.get("/api/robotics/train/tasks").json()
     assert [t["name"] for t in tasks["tasks"]] == ["cartpole", "pendulum", "tracking12", "g1-walk", "remote"]
-    assert tasks["tasks"][3]["needs"] == ["base", "sim"] and tasks["tool"]["components"] == {"base": True, "tt": True, "sim": True}
+    assert tasks["tasks"][3]["needs"] == ["base", "sim", "g1"]
+    assert tasks["tool"]["components"] == {"base": True, "tt": True, "sim": True, "g1": True}
     assert c.get("/api/robotics/train/runs").json() == {"runs": []}
     rec = train.run(train.plan(_cpu_job(iterations=2)), Ui())
     runs = c.get("/api/robotics/train/runs").json()["runs"]

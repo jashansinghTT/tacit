@@ -85,7 +85,7 @@ def play(ref: str, ui: Ui, *, task_name: str | None = None, episodes: int | None
     """Play a trained checkpoint in its task's simulator: measure it, film it (SimResult)."""
     ckpt, name, rec = resolve_checkpoint(ref, task_name)
     t = train_task(name)
-    t_tool = tool.ensure({"base", "sim"}, ui)
+    t_tool = tool.ensure({"base", "sim", *t.needs}, ui)
     sid = _new_id(t.name)
     out = Path(out).expanduser().resolve() if out else sims_dir() / sid
     out.mkdir(parents=True, exist_ok=True)

@@ -73,7 +73,7 @@ TASKS: tuple[Task, ...] = (
     Task("g1-walk", "Unitree G1 walks on command", "g1",
          "A Unitree G1 humanoid (MuJoCo Menagerie) learns to follow forward and turning speed commands; MuJoCo runs on "
          "the CPU, the policy update on the chips.",
-         4096, 24, 1500, 100, ("sim",),
+         4096, 24, 1500, 100, ("sim", "g1"),
          "walks at 0.39 and 0.78 m/s when asked for 0.4 and 0.8; 1.35 s per iteration on one chip, 3.9 s with "
          "upstream PPO on the CPU (tt_rsl_rl's run: 28 min on 8 chips)"),
     Task("remote", "An environment served over tt_rsl_rl's bridge", "remote",

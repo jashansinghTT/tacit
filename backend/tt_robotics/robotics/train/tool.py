@@ -11,8 +11,9 @@ must not inherit). What gets installed depends on the run:
     base  the checkout, a Python 3.12 environment, torch (CPU) and rsl_rl      every run (`--backend cpu` needs no more)
     tt    the ttnn wheel, the sfpi toolchain its JIT compiles kernels with,    runs on the chips
           and the container image a chip run executes in (container.py)
-    sim   MuJoCo (gymnasium), the video encoder, the Unitree G1 model and      playback with a video, the g1-walk task,
-          pyzmq (tt_rsl_rl's env bridge)                                       Isaac Lab over the bridge
+    sim   MuJoCo (gymnasium), the video encoder and pyzmq (tt_rsl_rl's       playback with a video, Isaac Lab over
+          env bridge)                                                          the bridge
+    g1    the Unitree G1 model of MuJoCo Menagerie (38 MB, GitHub)             the g1-walk task
 
 Every step is one progress line and is skipped when already done, so an interrupted install continues where it
 stopped. `install.json` records what is installed and from which pins; a change of pin reinstalls."""
@@ -49,12 +50,12 @@ SFPI_URL = f"https://github.com/tenstorrent/sfpi/releases/download/{SFPI_VERSION
 SFPI_SHA256 = "de16ebb14decfa4930a6f1b75c14655330cd62653bb38d90bd108163b610b954"
 # A chip run executes in this image (container.py): python:3.12-slim, Debian 12 (glibc 2.36; the ttnn wheel needs 2.34).
 RUN_IMAGE = "python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016"
-G1_PACKAGES = ("gymnasium[mujoco]==1.4.0", "imageio-ffmpeg==0.8.1", "pyzmq==26.4.0")   # pyzmq: the env bridge to Isaac Lab
+SIM_PACKAGES = ("gymnasium[mujoco]==1.4.0", "imageio-ffmpeg==0.8.1", "pyzmq==26.4.0")   # pyzmq: the env bridge to Isaac Lab
 MENAGERIE_COMMIT = "370c43965323c0944b433b202aac5058b5f907a9"   # what the commit's scripts/fetch_g1_model.sh pins
 
-COMPONENTS = ("base", "tt", "sim")
+COMPONENTS = ("base", "tt", "sim", "g1")
 _PINS = {"commit": COMMIT, "python": PYTHON, "base": BASE_PACKAGES, "tt": [TTNN_PACKAGE, SFPI_SHA256, RUN_IMAGE],
-         "sim": [*G1_PACKAGES, MENAGERIE_COMMIT]}
+         "sim": list(SIM_PACKAGES), "g1": [MENAGERIE_COMMIT]}
 
 
 def tool_dir() -> Path:
@@ -226,9 +227,9 @@ class _Installer:
             return
         self.run(["docker", "pull", RUN_IMAGE], "pull the container image for chip runs")
 
-    # ---- sim
-    def install_g1(self) -> None:
-        self.uv_pip(*G1_PACKAGES, "numpy>=1.24.4,<2", what="install MuJoCo (gymnasium)")
+    # ---- sim, g1
+    def install_sim(self) -> None:
+        self.uv_pip(*SIM_PACKAGES, "numpy>=1.24.4,<2", what="install MuJoCo, the video encoder and pyzmq")
 
     def fetch_g1(self) -> None:
         scene = self.tool.src / ".run" / "assets" / "mujoco_menagerie" / "unitree_g1" / "scene_mjx.xml"
@@ -377,8 +378,8 @@ def ensure(components: set[str] | list[str] | tuple[str, ...], ui: Ui) -> Tool:
             "tt": [("Install ttnn 0.81.1", inst.install_ttnn),
                    (f"Install the sfpi {SFPI_VERSION} toolchain (sha256 checked)", inst.install_sfpi),
                    ("Get the container image for chip runs (python:3.12-slim)", inst.pull_image)],
-            "sim": [("Install MuJoCo and the video encoder", inst.install_g1),
-                   ("Fetch the Unitree G1 model (MuJoCo Menagerie)", inst.fetch_g1)],
+            "sim": [("Install MuJoCo, the video encoder and pyzmq", inst.install_sim)],
+            "g1": [("Fetch the Unitree G1 model (MuJoCo Menagerie)", inst.fetch_g1)],
         }
         for comp in want:
             if comp in have:

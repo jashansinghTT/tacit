@@ -68,7 +68,7 @@ def register(app: typer.Typer) -> None:
         json_out: bool = typer.Option(False, "--json", help="Print the result (SimResult) as JSON on stdout."),
     ) -> None:
         """Run a policy in a simulator: play a trained checkpoint, measure it and film it."""
-        from ..robotics import sim
+        from ..robotics import sim, train
         from ..robotics.train import tool
 
         ui = Ui()
@@ -77,7 +77,8 @@ def register(app: typer.Typer) -> None:
                 raise Failure("Name what to simulate", detail="A checkpoint of `train` (--checkpoint RUN), or an environment "
                               "served over tt_rsl_rl's bridge (--env tcp://HOST:5555).",
                               actions=[f"{_prog()} sim --checkpoint tr_…", f"{_prog()} train --list"], code=2)
-            tool.ensure({"base", "sim"}, ui)          # the first time: one line per install step, before the spinner
+            extra = train.task(sim.resolve_checkpoint(checkpoint, task)[1]).needs if checkpoint else ()
+            tool.ensure({"base", "sim", *extra}, ui)  # the first time: one line per install step, before the spinner
             if env:
                 with ui.step(f"Check the environment at {env}") as st:
                     r = sim.check_env(env, ui, steps=steps, seed=seed, out=out)
