@@ -4,7 +4,7 @@ The event loop scope for asynchronous fixtures will default to the fixture scope
   warnings.warn(PytestDeprecationWarning(_DEFAULT_FIXTURE_LOOP_SCOPE_UNSET))
 ...................ss..........................................ss....... [ 39%]
 .ss..................................................................... [ 78%]
-.......................................                                  [100%]
+........................................                                 [100%]
 =============================== warnings summary ===============================
 tests/test_exports.py::test_onnx_from_a_run
 tests/test_serve.py::test_onnx_matches_torch
@@ -23,5 +23,6 @@ tests/test_serve.py::test_without_onnx_the_server_serves_torch_and_says_so
     setup_onnx_logging(verbose) as log_ctx,
 
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
-177 passed, 6 skipped, 10 warnings in 83.89s (0:01:23)
+178 passed, 6 skipped, 10 warnings in 110.86s (0:01:50)
+exit 0
 exit 0

@@ -1,15 +1,15 @@
 {
   "project": "tt-robotics-v3",
-  "updated_at": "2026-12-10T19:48:03+00:00",
+  "updated_at": "2026-12-10T20:41:47+00:00",
   "epic": "DEVSTACK-673",
   "hardware": {
     "chips": {
       "0": "core",
       "1": "core",
       "2": "core",
-      "3": "policy"
+      "3": "lead"
     },
-    "note": "2026-12-10: the user gave the v3 team all four chips (v3 D2). core owns the demo stack (vision 0, speech 1, gpt-oss 2). policy owns chip 3: GR00T N1.7 and N1.6 stalled at load and were stopped (D19, D22); X-VLA serves since 18:54 UTC. v3 D27: chip 3 lent to train 19:06-19:36 UTC (X-VLA stopped); then policy serves X-VLA again and runs its bounded --load bench. Only the owner serves or stops models on a chip, through tt or tt-model. Never open a chip to probe it (v3 D17).",
+    "note": "2026-12-10: the user gave the v3 team all four chips (v3 D2). core owns the demo stack (vision 0, speech 1, gpt-oss 2). Chip 3: policy is done (20:22 UTC); X-VLA serves there (port 20000 since the browser serve) and the lead holds it for read-only use by train (sim), qa and ui; GR00T N1.5/N1.6/N1.7 stall at load here. v3 D30: core's cold cycle of chips 0-2 from ~20:45 UTC, then train's --take-chips window on chips 0-2. Only the owner serves or stops models on a chip, through tt or tt-model. Never open a chip to probe it (v3 D17).",
     "disk_floor_gb": 60
   },
   "cards": [
@@ -76,7 +76,7 @@
     },
     {
       "id": "qa",
-      "enabled": false,
+      "enabled": true,
       "title": "Acceptance on the real stack as a new user: CLI and browser, automated where possible, regressions",
       "tickets": ["all"],
       "worktree": "~/tacit-wt/v3-qa",

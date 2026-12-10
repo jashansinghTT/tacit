@@ -229,3 +229,15 @@ Numbered, newest last, one paragraph each: what was decided and why. Cite them a
     a held chip is refused by name, rollback and `down` of only what `up` started run in tests and on fakes. The cold
     cycle is scheduled after this evening's chip-3 work, when no card is measuring.
 
+30. **The cold cycle tonight, then train's chip window (lead, 2026-12-10).** Eleven acceptance rows wait for chips 0-2
+    to go down and come back (679.1, 679.2 cold; 674.2, 674.3, 674.5 and 677.3 on the box; 680.1 and 680.3 for train).
+    Order, under D29 (each stop tried once through tt with its reason; a guard refusal stops that card and becomes
+    Needs you): (1) core, from about 20:45 UTC: stop the reference groups through `tt robotics stop`, `demo up` cold
+    (timed, every model healthy, the app at its URL), a fault-injected `serve --stack` (one instance that cannot come
+    up) to show rollback and `--keep-going`, `stop --stack` and `demo down` with `docker ps` and the chip holders
+    after, then `demo up` again so the demo stack is left running. (2) train, after core says the stack is back:
+    `--take-chips` on chips 0-2 for the 2- and 4-chip results and the stop-and-restore check, restoring exactly what it
+    stopped. Every card is told before each starts and after it ends; nobody measures CPU or chips meanwhile. The
+    other teams' clients of the co-hosts (the app on :18714, another session's server) lose them during the cycle,
+    as they did during the vision restart.
+

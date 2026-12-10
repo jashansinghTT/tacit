@@ -1,25 +1,31 @@
 # Status: ui
 
-State: running
-Updated: 2026-12-10 20:09 UTC
+State: review
+Updated: 2026-12-10 20:39 UTC
 
 ## Works
 
-- 20:09 UTC: acting on train's 20:06 message (its built shapes, f1b34a7): the player reads SimResult.video_url,
-  metrics rows count iterations from 1 (episode_length may be null), POST /train and /sim answer {job} only. Small
-  commit on top of 552d0ba, then review again at the new SHA.
-
-- Step 2 ready for review at **`552d0ba`** (handoff.md; main merged: core 1-3, policy 1): the model page (on main
-  since step 1; Spec and Check now real on X-VLA), Train `47309f2` and Datasets `02452e1` on mocks with D21 lines on
-  main. Gate: typecheck, lint clean; vitest 94/94; mock smoke 160/160 (alone); real :8740: Spec + Check on X-VLA
-  (`682-683-ui-real.txt`, the copied curl works), axe `/train` and `/datasets` light+dark 4/4.
-- Step 1 on main (`a729af3`): 675.UI PASS, 676.UI confirmation + command, 677.UI up to Stop's confirmation.
+- **Step 2 ready for review at `362babe`** (handoff.md; main `1af337a` merged: core 1-4, policy 1, train 1; `web/`
+  only). Train and checkpoint playback **real on main's API**: cart-pole trained from the page on the CPU (every chip
+  held), live log, curve from `/train/runs/{id}/metrics`, checkpoint, playback 64/64 with the video from `video_url`
+  (`evidence/ui/680-ui-human.md`). Spec, Check, Bench used on X-VLA through main's API (me 19:59, policy 20:18). Sim's
+  policy loop is 501 on main: one line naming the command. Datasets on the mock with D21 lines on main.
+- Since train's 20:06 message: `893b12b` train's built shapes; `3237df9` mock job commands without `--json` (core's
+  `job.cli`, CONTRACT 3); `afa6973` install note; `18a7e34` a11y label in name (found by axe on the real run page).
+- Gate on `362babe`: typecheck, lint clean; vitest 95/95; build clean; mock smoke 160/160 (alone, 20:34-20:39 UTC);
+  real :8740 (main `1af337a`): models.spec 1/1, axe `/`, `/train`, `/datasets`, `/skills` light+dark 8/8, the real
+  run with playback and X-VLA's Sim tab axe-clean light+dark (`step2-verification.md`).
+- Step 1 on main (`a729af3`): 675.UI PASS, 676.UI command and ready state (live log waits on core), 677.UI up to
+  Stop's confirmation.
+- :8740 = main `1af337a` from main's venv, scratch home `/tmp/ui-main-home.Pf2S`, my build of `362babe`; X-VLA on chip
+  3 at :20000 (policy's serve, 20:17).
 
 ## Next
 
-After review: 676.UI's live log and ready state when policy re-serves X-VLA from :8740 (~20:28Z); each page on the
-real API as train's and data's endpoints merge, with their human passes; optional Chip and Port fields in the Serve
-dialog if policy asks.
+Step 3 after this review (the worktree stays at `362babe` until the lead's gate is done): core slice 4's
+`GET /stacks` per-instance state, holder and why in the Stacks section (it renders core's real stacks on main already)
+and `bundle` on status rows so the catalog marks a running co-host bundle instead of offering Serve; Datasets on the
+real API when data's endpoints merge; a chip run from the Train page when a chip is free.
 
 ## Blockers
 
@@ -27,9 +33,10 @@ None. In review.
 
 ## For the lead
 
-- Review step 2 at `552d0ba` (handoff.md, `evidence/ui/step2-verification.md`).
-- Proposals for data, train and core: `evidence/ui/proposal-apis.md`.
-- A real Bench needs a window on policy's model; :8740 stays up for policy's 676.UI serve at ~20:28Z.
+- Review step 2 at `362babe` (handoff.md, `evidence/ui/step2-verification.md`, `evidence/ui/680-ui-human.md`).
+- For core (from policy's serve, confirmed in the data): the serve result's endpoint is `…:20000/v1` and role null
+  for X-VLA while `/status` says `…:20000`, policy; the serve job's log is only "Done".
+- Data's ValidationReport and ConvertResult shapes are still asked (`evidence/ui/proposal-apis.md`).
 
 ## Needs the user
 

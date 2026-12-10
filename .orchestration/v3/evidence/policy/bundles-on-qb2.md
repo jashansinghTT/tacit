@@ -62,3 +62,18 @@ Times from `date -u`. Raw logs next to this file: `chip3-n17-stop.log`, `serve-n
 
 - 18:30:17Z-18:38:30Z `tt model pull` (bundle + `nvidia/GR00T-N1.5-3B`), no chip. Not served yet: chip 3 goes to X-VLA
   (a policy that serves, for sim, UI and qa) per v3 D27.
+- Tried 2026-12-10 (slice 2): 20:03:16Z `tt robotics serve changh95/GR00T-N1.5-3B-p150 --device-id 3 --port 21030
+  --yes` from a fresh `bash -l` (integration tt). Image tt-model/gr00t-n1.5-3b-p150:32ffd84de31f, weights
+  nvidia/GR00T-N1.5-3B@869830fc (5.4 GB, cached). 20:03:23 config, weights, tokenizer; 20:03:23 "Opening device 0"
+  (chip 3 in the container); 20:03:30 last log line `Loading pipeline: Gr00tTT.from_pretrained(n15, embodiment=gr1,
+  layout=gr1, ...)`; 20:03:38 converted-weight cache (2.5 GB, `weights/gr00t-tt/n15/869830fc749c/...`) `.complete`.
+  Then for 10 minutes: no log line, no file written, IO counters flat (rchar 191.2 MB, wchar 2.71 GB), one thread
+  spinning almost entirely in kernel time (20:04:56 -> 20:05:26: user +0.05 s, kernel +30.7 s; at 20:13:47 user
+  25.9 s, kernel 621.3 s), 47 threads waiting: the same stall as N1.6, at the same step.
+- Decision: stopped at 10 minutes, not 20, because the signature was identical to N1.6's 20-minute stall and every
+  minute kept chip 3 without a policy (within the lead's 20-minute rule). 20:13:47Z `tt model stop
+  changh95/GR00T-N1.5-3B-p150`: exit 0 after 2m 42s; SIGTERM ignored, killed, `tt-smi -r` on chip 3
+  (`chip3-n15-stop.log`, `serve-n15.log`).
+- Verdict: none of the three GR00T versions starts on this box; N1.5 and N1.6 stall right after the weights reach
+  the device (kernel-time spin in the driver before the first program), N1.7 a step later. A finding for the bundles'
+  author (Needs the user: Hyunggi Chang).

@@ -1,0 +1,1206 @@
+# 686 human pass, raw: fresh bash -l, build under test = ~/tacit-wt/v3-data/.venv/bin/tt-robotics (v3/data dd8914c), scratch dir /tmp/claude-1002/hp (copies of the fixtures, and of policy's reference checkpoint and its training data). Thu Dec 10 08:26:16 PM UTC 2026
+/home/jashan/tacit-wt/v3-data/.venv/bin/tt-robotics
+
+$ tt-robotics --help   # 20:26:16Z
+                                                                                
+ Usage: tt-robotics [OPTIONS] COMMAND [ARGS]...                                 
+                                                                                
+ Robot policies on Tenstorrent: serve them on this box's chips, check and       
+ benchmark them, train, simulate.                                               
+                                                                                
+╭─ Options ────────────────────────────────────────────────────────────────────╮
+│ --version  -V      <bool>  Print the version (and git commit) and exit.      │
+│ --help     -h      <bool>  Show this message and exit.                       │
+╰──────────────────────────────────────────────────────────────────────────────╯
+╭─ Run ────────────────────────────────────────────────────────────────────────╮
+│ list      Robotics models you can serve on this box, from tt's catalog.      │
+│ serve     Serve a model on this box's chips: `tt serve MODEL` with the same  │
+│           flags.                                                             │
+│ status    Every model this box serves: one row per model (each co-host       │
+│           member too), its chips, endpoint and health.                       │
+│ stop      Stop a served model: `tt model stop` for its container. A co-host  │
+│           stops with all its members.                                        │
+│ logs      A served model's log (`tt model logs` for its container), or a     │
+│           job's log, on stdout (`> file` keeps it).                          │
+╰──────────────────────────────────────────────────────────────────────────────╯
+╭─ Train ──────────────────────────────────────────────────────────────────────╮
+│ train     Train a task with tt_rsl_rl on this box's chips (or on the CPU)    │
+│           and save a checkpoint.                                             │
+╰──────────────────────────────────────────────────────────────────────────────╯
+╭─ Integrate ──────────────────────────────────────────────────────────────────╮
+│ spec      What a served policy expects and returns: cameras, frames, sizes,  │
+│           state, instruction, actions, horizon.                              │
+│ check     Send one observation and check the answer: action groups, widths,  │
+│           horizon, finite values, timing.                                    │
+│ bench     Latency of a served policy (client round trip, server total,       │
+│           device time: p50, p95, max) and the                                │
+│           control rate it sustains, from its horizon and the measured        │
+│           latency.                                                           │
+╰──────────────────────────────────────────────────────────────────────────────╯
+╭─ Simulate ───────────────────────────────────────────────────────────────────╮
+│ sim       Run a policy in a simulator: play a trained checkpoint, measure it │
+│           and film it.                                                       │
+╰──────────────────────────────────────────────────────────────────────────────╯
+╭─ Adapt ──────────────────────────────────────────────────────────────────────╮
+│ dataset   Robot datasets (LeRobot, ROS 2 bags): check one against a policy's │
+│           spec.                                                              │
+│ finetune  Fine-tune a robot policy on your dataset (dataset in, checkpoint   │
+│           out, on free chips). No framework                                  │
+│           fine-tunes these policies on Tenstorrent hardware yet: it says so, │
+│           what a job would need, and what to do                              │
+│           meanwhile (exit 7).                                                │
+╰──────────────────────────────────────────────────────────────────────────────╯
+╭─ Reference app ──────────────────────────────────────────────────────────────╮
+│ demo      The reference app: teach a robot by showing it. An example of what │
+│           the chips do together, not the product.                            │
+│ ui        The web UI: start the app (in this home) if it is not running,     │
+│           then print its address.                                            │
+╰──────────────────────────────────────────────────────────────────────────────╯
+
+[exit 0]
+
+$ tt-robotics dataset --help   # 20:26:16Z
+                                                                                
+ Usage: tt-robotics dataset [OPTIONS] COMMAND [ARGS]...                         
+                                                                                
+ Robot datasets (LeRobot, ROS 2 bags): check one against a policy's spec.       
+                                                                                
+╭─ Options ────────────────────────────────────────────────────────────────────╮
+│ --help  -h      <bool>  Show this message and exit.                          │
+╰──────────────────────────────────────────────────────────────────────────────╯
+╭─ Commands ───────────────────────────────────────────────────────────────────╮
+│ validate  Check a dataset against a policy's spec: cameras, frame sizes,     │
+│           frames per camera, state and action groups                         │
+│           and widths, frame rate, instruction. Every mismatch is named by    │
+│           field, with what the policy expects and what                       │
+│           the dataset has.                                                   │
+│ convert   Convert between LeRobot and ROS 2 MCAP, keeping cameras, state and │
+│           action groups and the instruction,                                 │
+│           then check what was written. A bag's topics are sampled at its     │
+│           first state topic's messages.                                      │
+╰──────────────────────────────────────────────────────────────────────────────╯
+
+[exit 0]
+
+$ tt-robotics dataset validate --help   # 20:26:16Z
+                                                                                
+ Usage: tt-robotics dataset validate [OPTIONS] {path}                           
+                                                                                
+ Check a dataset against a policy's spec: cameras, frame sizes, frames per      
+ camera, state and action groups and widths, frame rate, instruction. Every     
+ mismatch is named by field, with what the policy expects and what the dataset  
+ has.                                                                           
+                                                                                
+╭─ Arguments ──────────────────────────────────────────────────────────────────╮
+│ *    path      <path>  A LeRobot dataset (its directory) or a ROS 2 bag      │
+│                        (.mcap file, rosbag2 directory, or a directory of     │
+│                        episodes).                                            │
+│                        [required]                                            │
+╰──────────────────────────────────────────────────────────────────────────────╯
+╭─ Options ────────────────────────────────────────────────────────────────────╮
+│ --model  -m      <str>        The served policy to check against: its URL or │
+│                               a name from `tt robotics status`. Default: the │
+│                               one that runs.                                 │
+│ --spec           <path>       A policy's spec on disk instead of a served    │
+│                               policy: a recording directory (`tt robotics    │
+│                               check MODEL --record DIR`), its /info as JSON, │
+│                               or `tt robotics spec --json` output.           │
+│ --map            <list[str]>  Pair a policy field with a dataset key whose   │
+│                               name differs: FIELD=KEY, or                    │
+│                               FIELD=KEY[START:END] for part of a vector.     │
+│                               FIELD is images.CAMERA, state.GROUP or         │
+│                               actions.GROUP; KEY a LeRobot feature or a ROS  │
+│                               topic. Repeat it or separate pairs with        │
+│                               commas.                                        │
+│ --json           <bool>       Print the report as JSON on stdout.            │
+│ --help   -h      <bool>       Show this message and exit.                    │
+╰──────────────────────────────────────────────────────────────────────────────╯
+
+[exit 0]
+
+$ tt-robotics status   # 20:26:16Z
+NAME            MODEL                                     ROLE        CHIPS  HEALTH  ENDPOINT                   UPTIME   GROUP
+xvla-base-p150  changh95/xvla-base-p150                   policy      3      ready   http://127.0.0.1:20000     9m 28s   -
+hamer           HaMeR                                     perception  0      ready   http://127.0.0.1:21000     1h 05m   vision (reference)
+gaze            Gaze-LLE                                  perception  0      ready   http://127.0.0.1:21001     1h 05m   vision (reference)
+rfdetr          RF-DETR                                   perception  0      ready   http://127.0.0.1:21002     1h 05m   vision (reference)
+vggt            VGGT-1B                                   perception  0      ready   http://127.0.0.1:21003     1h 05m   vision (reference)
+whisper         Whisper large-v3                          perception  1      ready   http://127.0.0.1:21010     18h 37m  speech (reference)
+s2pro           S2 Pro                                    -           1      ready   http://127.0.0.1:21011     18h 37m  speech (reference)
+music3          MiniMax Music 3                           -           1      ready   http://127.0.0.1:21012     18h 37m  speech (reference)
+llm             jashansinghTT/gpt-oss-20b-blackhole-fast  -           2      ready   http://127.0.0.1:21020/v1  18h 37m  (reference)
+   Reference app: not running (tt-robotics ui starts it)
+   Free chips: none
+[exit 0]
+
+$ tt-robotics spec xvla-base-p150   # 20:26:17Z
+xvla-base-p150  http://127.0.0.1:20000  (contract: reduced)
+  X-VLA (lerobot/xvla-base): Florence-2 + SoftPromptedTransformer VLA, base checkpoint
+
+Cameras (3)
+  image   1 frame · any size, sides 8-4096 px
+  image2  1 frame · any size, sides 8-4096 px
+  image3  1 frame · any size, sides 8-4096 px
+
+State (8 values)
+  state    8  robot proprio state, 8 values (the server takes 1 to 20)
+
+Instruction
+  free text
+
+Actions (30 per chunk)
+  actions   20  raw model space (ee6d: two slots of xyz 3, rotation 6, gripper 1), not robot units
+
+Notes
+  · Base (non-fine-tuned) checkpoint: no dataset stats ship, so actions are raw model-space ee6d values (xyz, 6-D rotation, gripper, padding) and are not directly usable on a robot.
+  · num_denoising_steps=1 costs <0.05% open-loop PCC vs 10 steps; closed-loop use usually wants 4-10.
+  · X-VLA through TT-Robotics' adapter (reduced contract): its server does not publish structured inputs or a demo.
+  · timing_ms.device is X-VLA's timing_ms.inference: the policy call, including the vision encoder on the host CPU.
+  · The demo request is made by the adapter (a grey frame in every view, zero state); there is no expected output.
+
+→ tt robotics check http://127.0.0.1:20000
+[exit 0]
+
+$ tt-robotics dataset validate fixtures/lerobot-v3-xvla --model xvla-base-p150   # 20:26:47Z
+Dataset  fixtures/lerobot-v3-xvla
+         LeRobot v3.0: 1 episode, 8 frames, 30 fps; names from feature names
+Policy   xvla-base-p150  http://127.0.0.1:20000  (contract reduced)
+         takes 3 cameras (sides 8-4096 px), 1 state group and an instruction; 
+returns 1 action group x 30 steps
+
+   FIELD            DATASET HAS                             
+✓  images.image     observation.images.image: 64x64 image   
+✓  images.image2    observation.images.image2: 64x64 image  
+✓  images.image3    observation.images.image3: 64x64 image  
+✓  state.state      observation.state: 8 values             
+✓  instruction      1 task string, the longest 10 characters
+✓  actions.actions  action: 20 values  (only one)           
+✓ The dataset fits xvla-base-p150: every camera, state group, action group and 
+the instruction.
+   X-VLA through TT-Robotics' adapter (reduced contract): its server does not publish structured inputs or a demo.
+   timing_ms.device is X-VLA's timing_ms.inference: the policy call, including the vision encoder on the host CPU.
+   The demo request is made by the adapter (a grey frame in every view, zero state); there is no expected output.
+[exit 0]
+
+$ tt-robotics dataset convert fixtures/lerobot-v3-xvla xvla-bag --to mcap   # 20:26:49Z
+   episode 1: 8 frames
+ ✓ Converting fixtures/lerobot-v3-xvla to mcap  1 episode, 8 frames  1.1s
+✓ xvla-bag  ROS 2 bag (MCAP): 1 episode, 8 frames, 30 fps
+  observation.state → /observation/state
+  action → /action
+  observation.images.image → /observation/images/image/compressed
+  observation.images.image2 → /observation/images/image2/compressed
+  observation.images.image3 → /observation/images/image3/compressed
+Next: tt-robotics dataset validate xvla-bag --model MODEL
+[exit 0]
+
+$ tt-robotics dataset validate xvla-bag --model xvla-base-p150   # 20:26:51Z
+Dataset  xvla-bag
+         ROS 2 bag (MCAP): 1 episode, 8 frames, 30 fps; names from topic names
+Policy   xvla-base-p150  http://127.0.0.1:20000  (contract reduced)
+         takes 3 cameras (sides 8-4096 px), 1 state group and an instruction; 
+returns 1 action group x 30 steps
+
+   FIELD            DATASET HAS                                                 
+✗  images.image     nothing  missing camera                                     
+✓  images.image2    /observation/images/image2/compressed: 64x64 CompressedImage
+✓  images.image3    /observation/images/image3/compressed: 64x64 CompressedImage
+✓  state.state      /observation/state: 8 values                                
+✓  instruction      1 task string, the longest 10 characters                    
+✓  actions.actions  /action: 20 values  (only one)                              
+Not used: /observation/images/image/compressed
+   X-VLA through TT-Robotics' adapter (reduced contract): its server does not publish structured inputs or a demo.
+   timing_ms.device is X-VLA's timing_ms.inference: the policy call, including the vision encoder on the host CPU.
+   The demo request is made by the adapter (a grey frame in every view, zero state); there is no expected output.
+╭─ ✗ 1 field of the dataset does not fit xvla-base-p150 ───────────────────────╮
+│                                                                              │
+│  images.image: missing camera; expected 1 frame(s); got nothing named image  │
+│  (the dataset's cameras: /observation/images/image/compressed,               │
+│  /observation/images/image2/compressed,                                      │
+│  /observation/images/image3/compressed)                                      │
+│  → A field named differently in the dataset: tt-robotics dataset validate    │
+│  xvla-bag --model xvla-base-p150 --map images.image=KEY                      │
+│  → What the policy takes: tt-robotics spec xvla-base-p150                    │
+│                                                                              │
+╰──────────────────────────────────────────────────────────────────────────────╯
+[exit 1]
+
+$ tt-robotics dataset validate fixtures/lerobot-v3-droid --model xvla-base-p150   # 20:26:52Z
+Dataset  fixtures/lerobot-v3-droid
+         LeRobot v3.0: 2 episodes, 32 frames, 15 fps; names from feature names
+Policy   xvla-base-p150  http://127.0.0.1:20000  (contract reduced)
+         takes 3 cameras (sides 8-4096 px), 1 state group and an instruction; 
+returns 1 action group x 30 steps
+
+   FIELD            DATASET HAS                              
+✗  images.image     nothing  missing camera                  
+✗  images.image2    nothing  missing camera                  
+✗  images.image3    nothing  missing camera                  
+✗  state.state      nothing  missing state group             
+✓  instruction      2 task strings, the longest 25 characters
+✗  actions.actions  nothing  missing action group            
+Not used: observation.state.eef_9d, observation.state.gripper_position, 
+observation.state.joint_position, action.eef_9d, action.gripper_position, 
+action.joint_position, observation.images.exterior_image_1_left, 
+observation.images.wrist_image_left
+   X-VLA through TT-Robotics' adapter (reduced contract): its server does not publish structured inputs or a demo.
+   timing_ms.device is X-VLA's timing_ms.inference: the policy call, including the vision encoder on the host CPU.
+   The demo request is made by the adapter (a grey frame in every view, zero state); there is no expected output.
+╭─ ✗ 5 fields of the dataset do not fit xvla-base-p150 ────────────────────────╮
+│                                                                              │
+│  images.image: missing camera; expected 1 frame(s); got nothing named image  │
+│  (the dataset's cameras: observation.images.exterior_image_1_left,           │
+│  observation.images.wrist_image_left)                                        │
+│  images.image2: missing camera; expected 1 frame(s); got nothing named       │
+│  image2 (the dataset's cameras: observation.images.exterior_image_1_left,    │
+│  observation.images.wrist_image_left)                                        │
+│  images.image3: missing camera; expected 1 frame(s); got nothing named       │
+│  image3 (the dataset's cameras: observation.images.exterior_image_1_left,    │
+│  observation.images.wrist_image_left)                                        │
+│  state.state: missing state group; expected 8 values; got nothing named      │
+│  state (the dataset's state vectors: observation.state.eef_9d (9),           │
+│  observation.state.gripper_position (1), observation.state.joint_position    │
+│  (7))                                                                        │
+│  actions.actions: missing action group; expected 20 values; got nothing      │
+│  named actions (the dataset's action vectors: action.eef_9d (9),             │
+│  action.gripper_position (1), action.joint_position (7))                     │
+│  → A field named differently in the dataset: tt-robotics dataset validate    │
+│  fixtures/lerobot-v3-droid --model xvla-base-p150 --map images.image=KEY     │
+│  → What the policy takes: tt-robotics spec xvla-base-p150                    │
+│                                                                              │
+╰──────────────────────────────────────────────────────────────────────────────╯
+[exit 1]
+
+$ tt-robotics dataset validate fixtures/ros2-mismatch.mcap   # 20:26:54Z
+Dataset  fixtures/ros2-mismatch.mcap
+         ROS 2 bag (MCAP): 1 episode, 16 frames, 15 fps; names from topic names
+Policy   xvla-base-p150  http://127.0.0.1:20000  (contract reduced)
+         takes 3 cameras (sides 8-4096 px), 1 state group and an instruction; 
+returns 1 action group x 30 steps
+
+   FIELD            DATASET HAS                                             
+✗  images.image     nothing  missing camera                                 
+✗  images.image2    nothing  missing camera                                 
+✗  images.image3    nothing  missing camera                                 
+✗  state.state      /joint_states: 9 values  (only one)  wrong state width  
+✗  instruction      no task strings  missing instruction                    
+✗  actions.actions  /joint_command: 7 values  (only one)  wrong action width
+Not used: /camera/color/image_raw
+   X-VLA through TT-Robotics' adapter (reduced contract): its server does not publish structured inputs or a demo.
+   timing_ms.device is X-VLA's timing_ms.inference: the policy call, including the vision encoder on the host CPU.
+   The demo request is made by the adapter (a grey frame in every view, zero state); there is no expected output.
+╭─ ✗ 6 fields of the dataset do not fit xvla-base-p150 ────────────────────────╮
+│                                                                              │
+│  images.image: missing camera; expected 1 frame(s); got nothing named image  │
+│  (the dataset's cameras: /camera/color/image_raw)                            │
+│  images.image2: missing camera; expected 1 frame(s); got nothing named       │
+│  image2 (the dataset's cameras: /camera/color/image_raw)                     │
+│  images.image3: missing camera; expected 1 frame(s); got nothing named       │
+│  image3 (the dataset's cameras: /camera/color/image_raw)                     │
+│  state.state: wrong state width; expected 8; got 9                           │
+│  instruction: missing instruction; expected a sentence                       │
+│  actions.actions: wrong action width; expected 20; got 7                     │
+│  → A field named differently in the dataset: tt-robotics dataset validate    │
+│  fixtures/ros2-mismatch.mcap --map images.image=KEY                          │
+│  → What the policy takes: tt-robotics spec                                   │
+│                                                                              │
+╰──────────────────────────────────────────────────────────────────────────────╯
+[exit 1]
+
+$ tt-robotics dataset validate fixtures/ros2-mismatch.mcap --map state.state=/joint_states[0:8],images.image=/camera/color/image_raw,actions.actions=/joint_command   # 20:26:55Z
+Dataset  fixtures/ros2-mismatch.mcap
+         ROS 2 bag (MCAP): 1 episode, 16 frames, 15 fps; names from topic names
+Policy   xvla-base-p150  http://127.0.0.1:20000  (contract reduced)
+         takes 3 cameras (sides 8-4096 px), 1 state group and an instruction; 
+returns 1 action group x 30 steps
+
+   FIELD            DATASET HAS                                          
+✓  images.image     /camera/color/image_raw: 64x64 Image  (--map)        
+✗  images.image2    nothing  missing camera                              
+✗  images.image3    nothing  missing camera                              
+✓  state.state      /joint_states[0:8]: 8 values  (--map)                
+✗  instruction      no task strings  missing instruction                 
+✗  actions.actions  /joint_command: 7 values  (--map)  wrong action width
+   X-VLA through TT-Robotics' adapter (reduced contract): its server does not publish structured inputs or a demo.
+   timing_ms.device is X-VLA's timing_ms.inference: the policy call, including the vision encoder on the host CPU.
+   The demo request is made by the adapter (a grey frame in every view, zero state); there is no expected output.
+╭─ ✗ 4 fields of the dataset do not fit xvla-base-p150 ────────────────────────╮
+│                                                                              │
+│  images.image2: missing camera; expected 1 frame(s); got nothing named       │
+│  image2 (the dataset's cameras: /camera/color/image_raw)                     │
+│  images.image3: missing camera; expected 1 frame(s); got nothing named       │
+│  image3 (the dataset's cameras: /camera/color/image_raw)                     │
+│  instruction: missing instruction; expected a sentence                       │
+│  actions.actions: wrong action width; expected 20; got 7                     │
+│  → A field named differently in the dataset: tt-robotics dataset validate    │
+│  fixtures/ros2-mismatch.mcap --map                                           │
+│  'state.state=/joint_states[0:8],images.image=/camera/color/image_raw,actio  │
+│  ns.actions=/joint_command,images.image2=KEY'                                │
+│  → What the policy takes: tt-robotics spec                                   │
+│                                                                              │
+╰──────────────────────────────────────────────────────────────────────────────╯
+[exit 1]
+# 20:27Z: found that a camera named image read back as images after convert; fixed _topic_camera (the segment after images), test added; re-run:
+
+$ tt-robotics dataset convert fixtures/lerobot-v3-xvla xvla-bag --to mcap   # 20:27:19Z
+   episode 1: 8 frames
+ ✓ Converting fixtures/lerobot-v3-xvla to mcap  1 episode, 8 frames  0.8s
+✓ xvla-bag  ROS 2 bag (MCAP): 1 episode, 8 frames, 30 fps
+  observation.state → /observation/state
+  action → /action
+  observation.images.image → /observation/images/image/compressed
+  observation.images.image2 → /observation/images/image2/compressed
+  observation.images.image3 → /observation/images/image3/compressed
+Next: tt-robotics dataset validate xvla-bag --model MODEL
+[exit 0]
+
+$ tt-robotics dataset validate xvla-bag --model xvla-base-p150   # 20:27:21Z
+Dataset  xvla-bag
+         ROS 2 bag (MCAP): 1 episode, 8 frames, 30 fps; names from topic names
+Policy   xvla-base-p150  http://127.0.0.1:20000  (contract reduced)
+         takes 3 cameras (sides 8-4096 px), 1 state group and an instruction; 
+returns 1 action group x 30 steps
+
+   FIELD            DATASET HAS                                                 
+✓  images.image     /observation/images/image/compressed: 64x64 CompressedImage 
+✓  images.image2    /observation/images/image2/compressed: 64x64 CompressedImage
+✓  images.image3    /observation/images/image3/compressed: 64x64 CompressedImage
+✓  state.state      /observation/state: 8 values                                
+✓  instruction      1 task string, the longest 10 characters                    
+✓  actions.actions  /action: 20 values  (only one)                              
+✓ The dataset fits xvla-base-p150: every camera, state group, action group and 
+the instruction.
+   X-VLA through TT-Robotics' adapter (reduced contract): its server does not publish structured inputs or a demo.
+   timing_ms.device is X-VLA's timing_ms.inference: the policy call, including the vision encoder on the host CPU.
+   The demo request is made by the adapter (a grey frame in every view, zero state); there is no expected output.
+[exit 0]
+# 20:28Z: the CPU reference policy server (docs/POLICY-SERVER.md: python -m tt_robotics_sim.serve --policy best.pt) on 127.0.0.1:8751, policy's reference checkpoint; robot-lab-demos is the LeRobot dataset it was trained on
+
+$ tt-robotics spec http://127.0.0.1:8751   # 20:27:30Z
+tt-robotics-reference  http://127.0.0.1:8751
+  TT-Robotics reference policy (CPU)
+
+Cameras: none (state only)
+
+State (25 values)
+  obs   25  privileged simulator state in the robot base frame: tcp_x, tcp_y, tcp_z, finger_width, yaw_to_goal, goal_dx, goal_dy, goal_dz, target_dx, target_dy, target_dz, part_half_z, part_half_width, gripper_command, phase_pick, phase_place, phase_done, task_0, task_1, task_2, task_3, task_4, task_5, task_6, task_7
+
+Instruction
+  free text
+
+Actions (10 per chunk, 0.33 s at 30 Hz)
+  tcp_delta    3  metres, target minus current TCP, robot base frame
+  yaw_delta    1  radians, gripper yaw goal minus current yaw
+  gripper      1  probability of closing (close above 0.5)
+
+Notes
+  · CPU reference server of TT-Robotics: a small behaviour-cloning policy for the Robot Lab's simulated arm, run on the host CPU. It is not a Tenstorrent bundle; timing_ms.device is its CPU inference time.
+  · The instruction is accepted and ignored: the task (program) is fixed when the policy is trained.
+  · actions: relative to the TCP and yaw at the time of the query; one row per control step at 30 Hz
+
+→ tt robotics check http://127.0.0.1:8751
+[exit 0]
+
+$ tt-robotics dataset validate robot-lab-demos --model http://127.0.0.1:8751   # 20:27:30Z
+Dataset  robot-lab-demos
+         LeRobot v2.1: 35 episodes, 24,213 frames, 30 fps; names from feature 
+names
+Policy   tt-robotics-reference  http://127.0.0.1:8751
+         takes 1 state group and an instruction; returns 3 action groups x 10 
+steps at 30 fps
+
+   FIELD              DATASET HAS                                               
+✗  state.obs          observation.state: 13 values  (only one)  wrong state     
+                      width                                                     
+✓  instruction        1 task string, the longest 67 characters                  
+✗  actions.tcp_delta  nothing  missing action group                             
+✗  actions.yaw_delta  nothing  missing action group                             
+✗  actions.gripper    nothing  missing action group                             
+✓  fps                30 fps                                                    
+Not used: action, action.ee, observation.environment_state
+✗ dataset: meta/episodes_stats.jsonl is missing
+✗ dataset: meta/episodes_stats.jsonl: episode 0 has no stats
+✗ dataset: data/chunk-000/episode_000000.parquet: next.done should be a float
+✗ dataset: meta/episodes_stats.jsonl: episode 1 has no stats
+✗ dataset: data/chunk-000/episode_000001.parquet: next.done should be a float
+✗ dataset: meta/episodes_stats.jsonl: episode 2 has no stats
+✗ dataset: data/chunk-000/episode_000002.parquet: next.done should be a float
+✗ dataset: meta/episodes_stats.jsonl: episode 3 has no stats
+✗ dataset: data/chunk-000/episode_000003.parquet: next.done should be a float
+✗ dataset: meta/episodes_stats.jsonl: episode 4 has no stats
+✗ dataset: data/chunk-000/episode_000004.parquet: next.done should be a float
+✗ dataset: meta/episodes_stats.jsonl: episode 5 has no stats
+✗ dataset: data/chunk-000/episode_000005.parquet: next.done should be a float
+✗ dataset: meta/episodes_stats.jsonl: episode 6 has no stats
+✗ dataset: data/chunk-000/episode_000006.parquet: next.done should be a float
+✗ dataset: meta/episodes_stats.jsonl: episode 7 has no stats
+✗ dataset: data/chunk-000/episode_000007.parquet: next.done should be a float
+✗ dataset: meta/episodes_stats.jsonl: episode 8 has no stats
+✗ dataset: data/chunk-000/episode_000008.parquet: next.done should be a float
+✗ dataset: meta/episodes_stats.jsonl: episode 9 has no stats
+╭─ ✗ 24 fields of the dataset do not fit tt-robotics-reference ────────────────╮
+│                                                                              │
+│  dataset: meta/episodes_stats.jsonl is missing                               │
+│  dataset: meta/episodes_stats.jsonl: episode 0 has no stats                  │
+│  dataset: data/chunk-000/episode_000000.parquet: next.done should be a       │
+│  float                                                                       │
+│  dataset: meta/episodes_stats.jsonl: episode 1 has no stats                  │
+│  dataset: data/chunk-000/episode_000001.parquet: next.done should be a       │
+│  float                                                                       │
+│  dataset: meta/episodes_stats.jsonl: episode 2 has no stats                  │
+│  dataset: data/chunk-000/episode_000002.parquet: next.done should be a       │
+│  float                                                                       │
+│  dataset: meta/episodes_stats.jsonl: episode 3 has no stats                  │
+│  dataset: data/chunk-000/episode_000003.parquet: next.done should be a       │
+│  float                                                                       │
+│  dataset: meta/episodes_stats.jsonl: episode 4 has no stats                  │
+│  dataset: data/chunk-000/episode_000004.parquet: next.done should be a       │
+│  float                                                                       │
+│  dataset: meta/episodes_stats.jsonl: episode 5 has no stats                  │
+│  dataset: data/chunk-000/episode_000005.parquet: next.done should be a       │
+│  float                                                                       │
+│  dataset: meta/episodes_stats.jsonl: episode 6 has no stats                  │
+│  dataset: data/chunk-000/episode_000006.parquet: next.done should be a       │
+│  float                                                                       │
+│  dataset: meta/episodes_stats.jsonl: episode 7 has no stats                  │
+│  dataset: data/chunk-000/episode_000007.parquet: next.done should be a       │
+│  float                                                                       │
+│  dataset: meta/episodes_stats.jsonl: episode 8 has no stats                  │
+│  dataset: data/chunk-000/episode_000008.parquet: next.done should be a       │
+│  float                                                                       │
+│  dataset: meta/episodes_stats.jsonl: episode 9 has no stats                  │
+│  state.obs: wrong state width; expected 25; got 13                           │
+│  actions.tcp_delta: missing action group; expected 3 values; got nothing     │
+│  named tcp_delta (the dataset's action vectors: action (8), action.ee (5))   │
+│  actions.yaw_delta: missing action group; expected 1 value; got nothing      │
+│  named yaw_delta (the dataset's action vectors: action (8), action.ee (5))   │
+│  actions.gripper: missing action group; expected 1 value; got nothing named  │
+│  gripper (the dataset's action vectors: action (8), action.ee (5))           │
+│  → A field named differently in the dataset: tt-robotics dataset validate    │
+│  robot-lab-demos --model http://127.0.0.1:8751 --map actions.tcp_delta=KEY   │
+│  → What the policy takes: tt-robotics spec http://127.0.0.1:8751             │
+│                                                                              │
+╰──────────────────────────────────────────────────────────────────────────────╯
+[exit 1]
+
+$ tt-robotics dataset validate robot-lab-demos --model http://127.0.0.1:8751 --map actions.tcp_delta=action.ee[0:3],actions.yaw_delta=action.ee[3:4],actions.gripper=action.ee[4:5]   # 20:27:31Z
+Dataset  robot-lab-demos
+         LeRobot v2.1: 35 episodes, 24,213 frames, 30 fps; names from feature 
+names
+Policy   tt-robotics-reference  http://127.0.0.1:8751
+         takes 1 state group and an instruction; returns 3 action groups x 10 
+steps at 30 fps
+
+   FIELD              DATASET HAS                                               
+✗  state.obs          observation.state: 13 values  (only one)  wrong state     
+                      width                                                     
+✓  instruction        1 task string, the longest 67 characters                  
+✓  actions.tcp_delta  action.ee[0:3]: 3 values  (--map)                         
+✓  actions.yaw_delta  action.ee[3:4]: 1 value  (--map)                          
+✓  actions.gripper    action.ee[4:5]: 1 value  (--map)                          
+✓  fps                30 fps                                                    
+Not used: action, observation.environment_state
+✗ dataset: meta/episodes_stats.jsonl is missing
+✗ dataset: meta/episodes_stats.jsonl: episode 0 has no stats
+✗ dataset: data/chunk-000/episode_000000.parquet: next.done should be a float
+✗ dataset: meta/episodes_stats.jsonl: episode 1 has no stats
+✗ dataset: data/chunk-000/episode_000001.parquet: next.done should be a float
+✗ dataset: meta/episodes_stats.jsonl: episode 2 has no stats
+✗ dataset: data/chunk-000/episode_000002.parquet: next.done should be a float
+✗ dataset: meta/episodes_stats.jsonl: episode 3 has no stats
+✗ dataset: data/chunk-000/episode_000003.parquet: next.done should be a float
+✗ dataset: meta/episodes_stats.jsonl: episode 4 has no stats
+✗ dataset: data/chunk-000/episode_000004.parquet: next.done should be a float
+✗ dataset: meta/episodes_stats.jsonl: episode 5 has no stats
+✗ dataset: data/chunk-000/episode_000005.parquet: next.done should be a float
+✗ dataset: meta/episodes_stats.jsonl: episode 6 has no stats
+✗ dataset: data/chunk-000/episode_000006.parquet: next.done should be a float
+✗ dataset: meta/episodes_stats.jsonl: episode 7 has no stats
+✗ dataset: data/chunk-000/episode_000007.parquet: next.done should be a float
+✗ dataset: meta/episodes_stats.jsonl: episode 8 has no stats
+✗ dataset: data/chunk-000/episode_000008.parquet: next.done should be a float
+✗ dataset: meta/episodes_stats.jsonl: episode 9 has no stats
+╭─ ✗ 21 fields of the dataset do not fit tt-robotics-reference ────────────────╮
+│                                                                              │
+│  dataset: meta/episodes_stats.jsonl is missing                               │
+│  dataset: meta/episodes_stats.jsonl: episode 0 has no stats                  │
+│  dataset: data/chunk-000/episode_000000.parquet: next.done should be a       │
+│  float                                                                       │
+│  dataset: meta/episodes_stats.jsonl: episode 1 has no stats                  │
+│  dataset: data/chunk-000/episode_000001.parquet: next.done should be a       │
+│  float                                                                       │
+│  dataset: meta/episodes_stats.jsonl: episode 2 has no stats                  │
+│  dataset: data/chunk-000/episode_000002.parquet: next.done should be a       │
+│  float                                                                       │
+│  dataset: meta/episodes_stats.jsonl: episode 3 has no stats                  │
+│  dataset: data/chunk-000/episode_000003.parquet: next.done should be a       │
+│  float                                                                       │
+│  dataset: meta/episodes_stats.jsonl: episode 4 has no stats                  │
+│  dataset: data/chunk-000/episode_000004.parquet: next.done should be a       │
+│  float                                                                       │
+│  dataset: meta/episodes_stats.jsonl: episode 5 has no stats                  │
+│  dataset: data/chunk-000/episode_000005.parquet: next.done should be a       │
+│  float                                                                       │
+│  dataset: meta/episodes_stats.jsonl: episode 6 has no stats                  │
+│  dataset: data/chunk-000/episode_000006.parquet: next.done should be a       │
+│  float                                                                       │
+│  dataset: meta/episodes_stats.jsonl: episode 7 has no stats                  │
+│  dataset: data/chunk-000/episode_000007.parquet: next.done should be a       │
+│  float                                                                       │
+│  dataset: meta/episodes_stats.jsonl: episode 8 has no stats                  │
+│  dataset: data/chunk-000/episode_000008.parquet: next.done should be a       │
+│  float                                                                       │
+│  dataset: meta/episodes_stats.jsonl: episode 9 has no stats                  │
+│  state.obs: wrong state width; expected 25; got 13                           │
+│  → What the policy takes: tt-robotics spec http://127.0.0.1:8751             │
+│                                                                              │
+╰──────────────────────────────────────────────────────────────────────────────╯
+[exit 1]
+# 20:31Z: the 35-episode dataset buried the fields under one layout line per episode, and a bool feature (next.done) was checked as a float by the simulator's LeRobot validator. Fixed: repeated problems are one line, flags are not checked as numbers. Re-run:
+
+$ tt-robotics dataset validate robot-lab-demos --model http://127.0.0.1:8751 --map actions.tcp_delta=action.ee[0:3],actions.yaw_delta=action.ee[3:4],actions.gripper=action.ee[4:5]   # 20:28:28Z
+Dataset  robot-lab-demos
+         LeRobot v2.1: 35 episodes, 24,213 frames, 30 fps; names from feature 
+names
+Policy   tt-robotics-reference  http://127.0.0.1:8751
+         takes 1 state group and an instruction; returns 3 action groups x 10 
+steps at 30 fps
+
+   FIELD              DATASET HAS                                               
+✗  state.obs          observation.state: 13 values  (only one)  wrong state     
+                      width                                                     
+✓  instruction        1 task string, the longest 67 characters                  
+✓  actions.tcp_delta  action.ee[0:3]: 3 values  (--map)                         
+✓  actions.yaw_delta  action.ee[3:4]: 1 value  (--map)                          
+✓  actions.gripper    action.ee[4:5]: 1 value  (--map)                          
+✓  fps                30 fps                                                    
+Not used: action, observation.environment_state
+✗ dataset: meta/episodes_stats.jsonl is missing
+✗ dataset: meta/episodes_stats.jsonl: episode 0 has no stats (and more like it)
+╭─ ✗ 3 fields of the dataset do not fit tt-robotics-reference ─────────────────╮
+│                                                                              │
+│  dataset: meta/episodes_stats.jsonl is missing                               │
+│  dataset: meta/episodes_stats.jsonl: episode 0 has no stats (and more like   │
+│  it)                                                                         │
+│  state.obs: wrong state width; expected 25; got 13                           │
+│  → What the policy takes: tt-robotics spec http://127.0.0.1:8751             │
+│                                                                              │
+╰──────────────────────────────────────────────────────────────────────────────╯
+[exit 1]
+# 20:33Z: GR00T N1.7 does not start on this box (policy: bundles-on-qb2.md); its recorded /info (a recording, as check --record writes) stands in for the served spec
+
+$ tt-robotics spec --recorded gr00t-n17-recording   # 20:29:00Z
+GR00T-N1.7-3B-p150  recorded:gr00t-n17-recording
+  NVIDIA Isaac GR00T N1.7-3B
+  embodiment oxe_droid_relative_eef_relative_joint
+
+Cameras (2)
+  exterior_image_1_left  2 frames [t-15, t] steps · landscape, width/height 1.686-1.814 (16:9), sides 64-4096 px; validated at 320x180
+  wrist_image_left       2 frames [t-15, t] steps · landscape, width/height 1.686-1.814 (16:9), sides 64-4096 px; validated at 320x180
+
+State (17 values)
+  eef_9d              9
+  gripper_position    1
+  joint_position      7
+
+Instruction
+  up to 2000 characters and 51 tokens
+
+Actions (40 per chunk)
+  eef_9d              9
+  gripper_position    1
+  joint_position      7
+
+Notes
+  · actions: {group: [action_horizon x D] floats} in the physical units of the training data: DROID: `eef_9d` = [x, y, z (m), rot6d (6, the first two rows of the rotation matrix)] ABSOLUTE end-effector pose composed from the request's `eef_9d` state (`T_abs = T_state @ T_rel`, Gram-Schmidt rot6d) exactly as the reference processor does; `joint_position` (7, rad) = relative chunk + the request's joint state; `gripper_position` (1) absolute
+
+→ tt robotics check recorded:gr00t-n17-recording
+[exit 0]
+
+$ tt-robotics dataset validate fixtures/lerobot-v3-droid --spec gr00t-n17-recording   # 20:29:00Z
+Dataset  fixtures/lerobot-v3-droid
+         LeRobot v3.0: 2 episodes, 32 frames, 15 fps; names from feature names
+Policy   GR00T-N1.7-3B-p150  recorded:gr00t-n17-recording
+         takes 2 cameras (2 frames each at steps [-15, 0]; width/height 
+1.686-1.814, sides 64-4096 px), 3 state groups and an instruction; returns 3 
+action groups x 40 steps
+
+   FIELD                         DATASET HAS                                    
+✓  images.exterior_image_1_left  observation.images.exterior_image_1_left:      
+                                 128x72 image                                   
+✓  images.wrist_image_left       observation.images.wrist_image_left: 128x72    
+                                 image                                          
+✓  state.eef_9d                  observation.state.eef_9d: 9 values             
+✓  state.gripper_position        observation.state.gripper_position: 1 value    
+✓  state.joint_position          observation.state.joint_position: 7 values     
+✓  instruction                   2 task strings, the longest 25 characters      
+✓  actions.eef_9d                action.eef_9d: 9 values                        
+✓  actions.gripper_position      action.gripper_position: 1 value               
+✓  actions.joint_position        action.joint_position: 7 values                
+✓ The dataset fits GR00T-N1.7-3B-p150: every camera, state group, action group 
+and the instruction.
+   The policy takes 2 frames per camera: a request at step t carries steps t-15, t (1 s apart at the dataset's 15 fps).
+[exit 0]
+
+$ tt-robotics dataset validate fixtures/ros2-droid --spec gr00t-n17-recording   # 20:29:01Z
+Dataset  fixtures/ros2-droid
+         ROS 2 bag (MCAP): 1 episode, 16 frames, 15 fps; names from topic names
+Policy   GR00T-N1.7-3B-p150  recorded:gr00t-n17-recording
+         takes 2 cameras (2 frames each at steps [-15, 0]; width/height 
+1.686-1.814, sides 64-4096 px), 3 state groups and an instruction; returns 3 
+action groups x 40 steps
+
+   FIELD                         DATASET HAS                                    
+✓  images.exterior_image_1_left  /exterior_image_1_left/image_raw/compressed:   
+                                 128x72 CompressedImage                         
+✓  images.wrist_image_left       /wrist_image_left/image_raw/compressed: 128x72 
+                                 CompressedImage                                
+✓  state.eef_9d                  /observation/state/eef_9d: 9 values            
+✓  state.gripper_position        /observation/state/gripper_position: 1 value   
+✓  state.joint_position          /observation/state/joint_position: 7 values    
+✓  instruction                   1 task string, the longest 25 characters       
+✓  actions.eef_9d                /action/eef_9d: 9 values                       
+✓  actions.gripper_position      /action/gripper_position: 1 value              
+✓  actions.joint_position        /action/joint_position: 7 values               
+✓ The dataset fits GR00T-N1.7-3B-p150: every camera, state group, action group 
+and the instruction.
+   The policy takes 2 frames per camera: a request at step t carries steps t-15, t (1 s apart at the dataset's 15 fps).
+[exit 0]
+
+$ tt-robotics dataset validate fixtures/lerobot-v21-mismatch --spec gr00t-n17-recording --json   # 20:29:02Z
+   The policy takes 2 frames per camera: a request at step t carries steps t-15, t (1 s apart at the dataset's 15 fps).
+╭─ ✗ 6 fields of the dataset do not fit GR00T-N1.7-3B-p150 ────────────────────╮
+│                                                                              │
+│  images.wrist_image_left: missing camera; expected 2 frame(s); got nothing   │
+│  named wrist_image_left (the dataset's cameras:                              │
+│  observation.images.exterior_image_1_left, observation.images.top)           │
+│  images.exterior_image_1_left: wrong frame size; expected width/height in    │
+│  [1.686, 1.814], sides within [64, 4096] px, validated at 320x180; got       │
+│  96x72                                                                       │
+│  state.gripper_position: missing state group; expected 1 values; got         │
+│  nothing named gripper_position (the dataset's state vectors:                │
+│  observation.state.eef_9d (9), observation.state.joint_position (6))         │
+│  state.joint_position: wrong state width; expected 7; got 6                  │
+│  actions.eef_9d: missing action group; expected 9 values; got nothing named  │
+│  eef_9d (the dataset's action vectors: action.gripper_position (1),          │
+│  action.joint_position (6))                                                  │
+│  actions.joint_position: wrong action width; expected 7; got 6               │
+│  → A field named differently in the dataset: tt-robotics dataset validate    │
+│  fixtures/lerobot-v21-mismatch --spec gr00t-n17-recording --map              │
+│  images.wrist_image_left=KEY                                                 │
+│  → What the policy takes: tt-robotics spec --recorded gr00t-n17-recording    │
+│                                                                              │
+╰──────────────────────────────────────────────────────────────────────────────╯
+{
+  "ok": false,
+  "dataset": {
+    "path": "fixtures/lerobot-v21-mismatch",
+    "summary": "LeRobot v2.1: 1 episode, 16 frames, 15 fps",
+    "format": "lerobot",
+    "version": "v2.1",
+    "episodes": 1,
+    "frames": 16,
+    "fps": 15.0,
+    "layout": "feature names",
+    "cameras": [
+      {
+        "key": "observation.images.exterior_image_1_left",
+        "kind": "camera",
+        "name": "exterior_image_1_left",
+        "width": 96,
+        "height": 72,
+        "start": null,
+        "end": null,
+        "encoding": "image",
+        "fps": 15.0,
+        "source": "observation.images.exterior_image_1_left"
+      },
+      {
+        "key": "observation.images.top",
+        "kind": "camera",
+        "name": "top",
+        "width": 128,
+        "height": 72,
+        "start": null,
+        "end": null,
+        "encoding": "image",
+        "fps": 15.0,
+        "source": "observation.images.top"
+      }
+    ],
+    "state": [
+      {
+        "key": "observation.state.eef_9d",
+        "kind": "state",
+        "name": "eef_9d",
+        "width": 9,
+        "height": null,
+        "start": null,
+        "end": null,
+        "encoding": null,
+        "fps": 15.0,
+        "source": "observation.state.eef_9d"
+      },
+      {
+        "key": "observation.state.joint_position",
+        "kind": "state",
+        "name": "joint_position",
+        "width": 6,
+        "height": null,
+        "start": null,
+        "end": null,
+        "encoding": null,
+        "fps": 15.0,
+        "source": "observation.state.joint_position"
+      }
+    ],
+    "actions": [
+      {
+        "key": "action.gripper_position",
+        "kind": "action",
+        "name": "gripper_position",
+        "width": 1,
+        "height": null,
+        "start": null,
+        "end": null,
+        "encoding": null,
+        "fps": 15.0,
+        "source": "action.gripper_position"
+      },
+      {
+        "key": "action.joint_position",
+        "kind": "action",
+        "name": "joint_position",
+        "width": 6,
+        "height": null,
+        "start": null,
+        "end": null,
+        "encoding": null,
+        "fps": 15.0,
+        "source": "action.joint_position"
+      }
+    ],
+    "tasks": {
+      "count": 1,
+      "examples": [
+        "pick up the block"
+      ],
+      "longest_chars": 17
+    },
+    "problems": [],
+    "ignored": []
+  },
+  "policy": {
+    "model": "NVIDIA Isaac GR00T N1.7-3B",
+    "name": "GR00T-N1.7-3B-p150",
+    "url": "recorded:gr00t-n17-recording",
+    "contract": "full",
+    "takes": "2 cameras (2 frames each at steps [-15, 0]; width/height 1.686-1.814, sides 64-4096 px), 3 state groups and an instruction; returns 3 action groups x 40 steps"
+  },
+  "fields": [
+    {
+      "field": "images.exterior_image_1_left",
+      "ok": false,
+      "expected": "2 frames at steps [-15, 0]; width/height 1.686-1.814, sides 64-4096 px",
+      "found": "observation.images.exterior_image_1_left: 96x72 image",
+      "source": "observation.images.exterior_image_1_left",
+      "paired": "name"
+    },
+    {
+      "field": "images.wrist_image_left",
+      "ok": false,
+      "expected": "2 frames at steps [-15, 0]; width/height 1.686-1.814, sides 64-4096 px",
+      "found": "nothing",
+      "source": null,
+      "paired": null
+    },
+    {
+      "field": "state.eef_9d",
+      "ok": true,
+      "expected": "9 values",
+      "found": "observation.state.eef_9d: 9 values",
+      "source": "observation.state.eef_9d",
+      "paired": "name"
+    },
+    {
+      "field": "state.gripper_position",
+      "ok": false,
+      "expected": "1 value",
+      "found": "nothing",
+      "source": null,
+      "paired": null
+    },
+    {
+      "field": "state.joint_position",
+      "ok": false,
+      "expected": "7 values",
+      "found": "observation.state.joint_position: 6 values",
+      "source": "observation.state.joint_position",
+      "paired": "name"
+    },
+    {
+      "field": "instruction",
+      "ok": true,
+      "expected": "a task string, at most 2,000 characters",
+      "found": "1 task string, the longest 17 characters",
+      "source": null,
+      "paired": null
+    },
+    {
+      "field": "actions.eef_9d",
+      "ok": false,
+      "expected": "9 values per step",
+      "found": "nothing",
+      "source": null,
+      "paired": null
+    },
+    {
+      "field": "actions.gripper_position",
+      "ok": true,
+      "expected": "1 value per step",
+      "found": "action.gripper_position: 1 value",
+      "source": "action.gripper_position",
+      "paired": "name"
+    },
+    {
+      "field": "actions.joint_position",
+      "ok": false,
+      "expected": "7 values per step",
+      "found": "action.joint_position: 6 values",
+      "source": "action.joint_position",
+      "paired": "name"
+    }
+  ],
+  "errors": [
+    {
+      "field": "images.wrist_image_left",
+      "problem": "missing camera",
+      "expected": "2 frame(s)",
+      "got": "nothing named wrist_image_left (the dataset's cameras: observation.images.exterior_image_1_left, observation.images.top)"
+    },
+    {
+      "field": "images.exterior_image_1_left",
+      "problem": "wrong frame size",
+      "expected": "width/height in [1.686, 1.814], sides within [64, 4096] px, validated at 320x180",
+      "got": "96x72"
+    },
+    {
+      "field": "state.gripper_position",
+      "problem": "missing state group",
+      "expected": "1 values",
+      "got": "nothing named gripper_position (the dataset's state vectors: observation.state.eef_9d (9), observation.state.joint_position (6))"
+    },
+    {
+      "field": "state.joint_position",
+      "problem": "wrong state width",
+      "expected": 7,
+      "got": 6
+    },
+    {
+      "field": "actions.eef_9d",
+      "problem": "missing action group",
+      "expected": "9 values",
+      "got": "nothing named eef_9d (the dataset's action vectors: action.gripper_position (1), action.joint_position (6))"
+    },
+    {
+      "field": "actions.joint_position",
+      "problem": "wrong action width",
+      "expected": 7,
+      "got": 6
+    }
+  ],
+  "unused": [
+    "observation.images.top"
+  ],
+  "notes": [
+    "The policy takes 2 frames per camera: a request at step t carries steps t-15, t (1 s apart at the dataset's 15 fps)."
+  ],
+  "command": "tt-robotics dataset validate fixtures/lerobot-v21-mismatch --spec gr00t-n17-recording",
+  "error": {
+    "cause": "6 fields of the dataset do not fit GR00T-N1.7-3B-p150",
+    "detail": "images.wrist_image_left: missing camera; expected 2 frame(s); got nothing named wrist_image_left (the dataset's cameras: observation.images.exterior_image_1_left, observation.images.top)\nimages.exterior_image_1_left: wrong frame size; expected width/height in [1.686, 1.814], sides within [64, 4096] px, validated at 320x180; got 96x72\nstate.gripper_position: missing state group; expected 1 values; got nothing named gripper_position (the dataset's state vectors: observation.state.eef_9d (9), observation.state.joint_position (6))\nstate.joint_position: wrong state width; expected 7; got 6\nactions.eef_9d: missing action group; expected 9 values; got nothing named eef_9d (the dataset's action vectors: action.gripper_position (1), action.joint_position (6))\nactions.joint_position: wrong action width; expected 7; got 6",
+    "evidence": "",
+    "consequence": "",
+    "actions": [
+      {
+        "label": "A field named differently in the dataset: tt-robotics dataset validate fixtures/lerobot-v21-mismatch --spec gr00t-n17-recording --map images.wrist_image_left=KEY",
+        "kind": "command"
+      },
+      {
+        "label": "What the policy takes: tt-robotics spec --recorded gr00t-n17-recording",
+        "kind": "command"
+      }
+    ],
+    "log_path": null
+  }
+}
+[exit 1]
+
+$ tt-robotics dataset convert fixtures/ros2-droid --to lerobot-v21   # 20:29:03Z
+   episode 1: 16 frames
+ ✓ Converting fixtures/ros2-droid to lerobot-v21  1 episode, 16 frames
+✓ fixtures/ros2-droid-lerobot-v21  LeRobot v2.1: 1 episode, 16 frames, 15 fps
+  /exterior_image_1_left/image_raw/compressed → observation.images.exterior_image_1_left
+  /wrist_image_left/image_raw/compressed → observation.images.wrist_image_left
+  /observation/state/eef_9d → observation.state.eef_9d
+  /observation/state/gripper_position → observation.state.gripper_position
+  /observation/state/joint_position → observation.state.joint_position
+  /action/eef_9d → action.eef_9d
+  /action/gripper_position → action.gripper_position
+  /action/joint_position → action.joint_position
+Next: tt-robotics dataset validate fixtures/ros2-droid-lerobot-v21 --model MODEL
+[exit 0]
+
+$ tt-robotics dataset validate fixtures/ros2-droid-lerobot-v21 --spec gr00t-n17-recording   # 20:29:04Z
+Dataset  fixtures/ros2-droid-lerobot-v21
+         LeRobot v2.1: 1 episode, 16 frames, 15 fps; names from feature names
+Policy   GR00T-N1.7-3B-p150  recorded:gr00t-n17-recording
+         takes 2 cameras (2 frames each at steps [-15, 0]; width/height 
+1.686-1.814, sides 64-4096 px), 3 state groups and an instruction; returns 3 
+action groups x 40 steps
+
+   FIELD                         DATASET HAS                                    
+✓  images.exterior_image_1_left  observation.images.exterior_image_1_left:      
+                                 128x72 image                                   
+✓  images.wrist_image_left       observation.images.wrist_image_left: 128x72    
+                                 image                                          
+✓  state.eef_9d                  observation.state.eef_9d: 9 values             
+✓  state.gripper_position        observation.state.gripper_position: 1 value    
+✓  state.joint_position          observation.state.joint_position: 7 values     
+✓  instruction                   1 task string, the longest 25 characters       
+✓  actions.eef_9d                action.eef_9d: 9 values                        
+✓  actions.gripper_position      action.gripper_position: 1 value               
+✓  actions.joint_position        action.joint_position: 7 values                
+✓ The dataset fits GR00T-N1.7-3B-p150: every camera, state group, action group 
+and the instruction.
+   The policy takes 2 frames per camera: a request at step t carries steps t-15, t (1 s apart at the dataset's 15 fps).
+[exit 0]
+
+$ tt-robotics dataset validate old-robot.bag --spec gr00t-n17-recording   # 20:29:05Z
+╭─ ✗ old-robot.bag is a ROS 1 bag; this reads ROS 2 bags in MCAP storage ──────╮
+│                                                                              │
+│  → Convert it first: rosbags-convert --src BAG --dst OUT.mcap --dst-storage  │
+│  mcap   (pip install rosbags)                                                │
+│                                                                              │
+╰──────────────────────────────────────────────────────────────────────────────╯
+[exit 7]
+
+$ tt-robotics finetune --list   # 20:29:05Z
+GR00T N1.x  not available here yet
+  changh95/GR00T-N1.5-3B-p150, changh95/GR00T-N1.6-3B-p150, changh95/GR00T-N1.7-3B-p150
+  Needs: About 3B parameters: a full fine-tune with AdamW keeps about 16 bytes per parameter (weights, gradients, two moments), about 48 GB before activations, so at least 2 Blackhole chips (32 GB each) with the model split across them; tuning only the action head and its projector, as GR00T's fine-tuning script does by default (the vision-language backbone frozen), needs far less. An estimate, not a measurement.
+  Meanwhile: Fine-tune with NVIDIA's Isaac GR00T code on a GPU host; serving that checkpoint here needs the bundle rebuilt from it by its author.
+X-VLA  not available here yet
+  changh95/xvla-base-p150
+  Needs: About 0.9B parameters: a full fine-tune with AdamW keeps about 16 bytes per parameter (weights, gradients, two moments), about 14 GB before activations, within one Blackhole chip's 32 GB. An estimate, not a measurement.
+  Meanwhile: Fine-tune where X-VLA's training code runs (LeRobot, on a GPU host); serving that checkpoint here needs the bundle rebuilt from it by its author.
+RLDX-1  not available here yet
+  changh95/RLDX-1-PT-p150, changh95/RLDX-1-PT-IMG-p150
+  Needs: Not estimated: its size is not recorded here.
+  Meanwhile: Ask the bundle's author how it was trained.
+
+Why not yet: No framework fine-tunes a vision-language-action policy on Tenstorrent hardware yet: it needs the model's backward pass and an optimizer on the chips, and a checkpoint its bundle can serve. Hyunggi Chang, who ported these bundles, plans one for Q1 2027.
+[exit 0]
+
+$ tt-robotics finetune xvla-base-p150 --dataset fixtures/lerobot-v3-xvla   # 20:29:06Z
+╭─ ✗ Fine-tuning X-VLA is not available on Tenstorrent hardware yet ───────────╮
+│                                                                              │
+│  No framework fine-tunes a vision-language-action policy on Tenstorrent      │
+│  hardware yet: it needs the model's backward pass and an optimizer on the    │
+│  chips, and a checkpoint its bundle can serve. Hyunggi Chang, who ported     │
+│  these bundles, plans one for Q1 2027.                                       │
+│  What a job would need: About 0.9B parameters: a full fine-tune with AdamW   │
+│  keeps about 16 bytes per parameter (weights, gradients, two moments),       │
+│  about 14 GB before activations, within one Blackhole chip's 32 GB. An       │
+│  estimate, not a measurement.                                                │
+│  Nothing was started.                                                        │
+│  → Meanwhile: Fine-tune where X-VLA's training code runs (LeRobot, on a GPU  │
+│  host); serving that checkpoint here needs the bundle rebuilt from it by     │
+│  its author.                                                                 │
+│  → Check the dataset fits the model: tt-robotics dataset validate            │
+│  fixtures/lerobot-v3-xvla --model changh95/xvla-base-p150                    │
+│                                                                              │
+╰──────────────────────────────────────────────────────────────────────────────╯
+[exit 7]
+
+$ tt-robotics finetune changh95/GR00T-N1.6-3B-p150 --dataset fixtures/ros2-droid-lerobot-v21 --chips 2,3 --json   # 20:29:07Z
+╭─ ✗ Fine-tuning GR00T N1.x is not available on Tenstorrent hardware yet ──────╮
+│                                                                              │
+│  No framework fine-tunes a vision-language-action policy on Tenstorrent      │
+│  hardware yet: it needs the model's backward pass and an optimizer on the    │
+│  chips, and a checkpoint its bundle can serve. Hyunggi Chang, who ported     │
+│  these bundles, plans one for Q1 2027.                                       │
+│  What a job would need: About 3B parameters: a full fine-tune with AdamW     │
+│  keeps about 16 bytes per parameter (weights, gradients, two moments),       │
+│  about 48 GB before activations, so at least 2 Blackhole chips (32 GB each)  │
+│  with the model split across them; tuning only the action head and its       │
+│  projector, as GR00T's fine-tuning script does by default (the               │
+│  vision-language backbone frozen), needs far less. An estimate, not a        │
+│  measurement.                                                                │
+│  Nothing was started.                                                        │
+│  → Meanwhile: Fine-tune with NVIDIA's Isaac GR00T code on a GPU host;        │
+│  serving that checkpoint here needs the bundle rebuilt from it by its        │
+│  author.                                                                     │
+│  → Check the dataset fits the model: tt-robotics dataset validate            │
+│  fixtures/ros2-droid-lerobot-v21 --model changh95/GR00T-N1.6-3B-p150         │
+│                                                                              │
+╰──────────────────────────────────────────────────────────────────────────────╯
+{
+  "ok": false,
+  "job": {
+    "kind": "finetune",
+    "inputs": {
+      "model": "changh95/GR00T-N1.6-3B-p150",
+      "dataset": "fixtures/ros2-droid-lerobot-v21",
+      "config": {
+        "chips": "2,3"
+      }
+    },
+    "target": "local",
+    "outputs": {
+      "checkpoint": null
+    }
+  },
+  "family": {
+    "name": "GR00T N1.x",
+    "models": [
+      "changh95/GR00T-N1.5-3B-p150",
+      "changh95/GR00T-N1.6-3B-p150",
+      "changh95/GR00T-N1.7-3B-p150"
+    ],
+    "params_b": 3.0,
+    "needs": "About 3B parameters: a full fine-tune with AdamW keeps about 16 bytes per parameter (weights, gradients, two moments), about 48 GB before activations, so at least 2 Blackhole chips (32 GB each) with the model split across them; tuning only the action head and its projector, as GR00T's fine-tuning script does by default (the vision-language backbone frozen), needs far less. An estimate, not a measurement.",
+    "meanwhile": "Fine-tune with NVIDIA's Isaac GR00T code on a GPU host; serving that checkpoint here needs the bundle rebuilt from it by its author."
+  },
+  "error": {
+    "cause": "Fine-tuning GR00T N1.x is not available on Tenstorrent hardware yet",
+    "detail": "No framework fine-tunes a vision-language-action policy on Tenstorrent hardware yet: it needs the model's backward pass and an optimizer on the chips, and a checkpoint its bundle can serve. Hyunggi Chang, who ported these bundles, plans one for Q1 2027.",
+    "evidence": "What a job would need: About 3B parameters: a full fine-tune with AdamW keeps about 16 bytes per parameter (weights, gradients, two moments), about 48 GB before activations, so at least 2 Blackhole chips (32 GB each) with the model split across them; tuning only the action head and its projector, as GR00T's fine-tuning script does by default (the vision-language backbone frozen), needs far less. An estimate, not a measurement.",
+    "consequence": "Nothing was started.",
+    "actions": [
+      {
+        "label": "Meanwhile: Fine-tune with NVIDIA's Isaac GR00T code on a GPU host; serving that checkpoint here needs the bundle rebuilt from it by its author.",
+        "kind": "command"
+      },
+      {
+        "label": "Check the dataset fits the model: tt-robotics dataset validate fixtures/ros2-droid-lerobot-v21 --model changh95/GR00T-N1.6-3B-p150",
+        "kind": "command"
+      }
+    ],
+    "log_path": null
+  }
+}
+[exit 7]
+# 20:36Z: the API the Datasets page will call, through a real app in a scratch home (TT_ROBOTICS_HOME=/tmp/claude-1002/hp/home) on data's port 8750
+
+$ tt-robotics ui --port 8750 --json   # 20:29:30Z
+ ✓ app  http://127.0.0.1:8750 · log /tmp/claude-1002/hp/home/logs/app.log  1.5s
+{
+  "ok": true,
+  "url": "http://127.0.0.1:8750",
+  "started": true,
+  "pid": 1788884
+}
+   From another machine: ssh -L 8750:127.0.0.1:8750 <this box>, then open http://127.0.0.1:8750
+[exit 0]
+
+$ curl -sS -X POST http://127.0.0.1:8750/api/robotics/dataset/validate -H 'Content-Type: application/json' -d '{"path": "/tmp/claude-1002/hp/fixtures/lerobot-v3-xvla", "model": "xvla-base-p150"}'   # 20:29:45Z
+{
+ "job": {
+  "id": "job_29579cf6",
+  "kind": "validate",
+  "status": "queued",
+  "cli": "tt robotics dataset validate /tmp/claude-1002/hp/fixtures/lerobot-v3-xvla --model xvla-base-p150"
+ },
+ "command": "tt robotics dataset validate /tmp/claude-1002/hp/fixtures/lerobot-v3-xvla --model xvla-base-p150"
+}
+job job_29579cf6 done | tt robotics dataset validate /tmp/claude-1002/hp/fixtures/lerobot-v3-xvla --model xvla-base-p150
+log tail:
+     timing_ms.device is X-VLA's timing_ms.inference: the policy call, including the vision encoder on the host CPU.
+     The demo request is made by the adapter (a grey frame in every view, zero state); there is no expected output.
+  Done
+result: {"ok": true, "fields": [["images.image", true], ["images.image2", true], ["images.image3", true], ["state.state", true], ["instruction", true], ["actions.actions", true]]}
+
+$ curl -sS -X POST http://127.0.0.1:8750/api/robotics/dataset/validate -H 'Content-Type: application/json' -d '{"path": "/tmp/claude-1002/hp/fixtures/ros2-mismatch.mcap", "model": "xvla-base-p150"}'   # 20:29:49Z
+{
+ "job": {
+  "id": "job_8f1fe815",
+  "kind": "validate",
+  "status": "queued",
+  "cli": "tt robotics dataset validate /tmp/claude-1002/hp/fixtures/ros2-mismatch.mcap --model xvla-base-p150"
+ },
+ "command": "tt robotics dataset validate /tmp/claude-1002/hp/fixtures/ros2-mismatch.mcap --model xvla-base-p150"
+}
+job job_8f1fe815 failed | tt robotics dataset validate /tmp/claude-1002/hp/fixtures/ros2-mismatch.mcap --model xvla-base-p150
+log tail:
+  ╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+  CommandFailed: 6 fields of the dataset do not fit xvla-base-p150
+  ✗ 6 fields of the dataset do not fit xvla-base-p150
+error card: 6 fields of the dataset do not fit xvla-base-p150
+  detail: images.image: missing camera; expected 1 frame(s); got nothing named image (the dataset's cameras: /camera/color/image_raw)
+    images.image2: missing camera; expected 1 frame(s); got nothing named image2 (the dataset's cameras: /camera/color/image_raw)
+    images.image3: missing camera; expected 1 frame(s); got nothing named image3 (the dataset's cameras: /camera/color/image_raw)
+    state.state: wrong state width; expected 8; got 9
+    instruction: missing instruction; expected a sentence
+    actions.actions: wrong action width; expected 20; got 7
+
+$ curl -sS -X POST http://127.0.0.1:8750/api/robotics/dataset/validate -H 'Content-Type: application/json' -d '{"path": "fixtures/ros2-droid", "model": "xvla-base-p150"}'   # 20:29:50Z
+{
+ "error": {
+  "code": "bad_request",
+  "message": "The dataset's path must be absolute or start with ~ (got 'fixtures/ros2-droid').",
+  "detail": {}
+ }
+}
+
+$ curl -sS -X POST http://127.0.0.1:8750/api/robotics/dataset/convert -H 'Content-Type: application/json' -d '{"src": "/tmp/claude-1002/hp/fixtures/ros2-droid", "to": "lerobot"}'   # 20:29:50Z
+{
+ "job": {
+  "id": "job_7e0c67cf",
+  "kind": "convert",
+  "status": "queued",
+  "cli": "tt robotics dataset convert /tmp/claude-1002/hp/fixtures/ros2-droid /tmp/claude-1002/hp/fixtures/ros2-droid-lerobot --to lerobot"
+ },
+ "command": "tt robotics dataset convert /tmp/claude-1002/hp/fixtures/ros2-droid /tmp/claude-1002/hp/fixtures/ros2-droid-lerobot --to lerobot"
+}
+job job_7e0c67cf done | tt robotics dataset convert /tmp/claude-1002/hp/fixtures/ros2-droid /tmp/claude-1002/hp/fixtures/ros2-droid-lerobot --to lerobot
+log tail:
+     episode 1: 16 frames
+   ✓ Converting /tmp/claude-1002/hp/fixtures/ros2-droid to lerobot  1 episode, 16 frames  1.0s
+  Done
+result: {"ok": true, "to": "lerobot", "episodes": 1, "frames": 16, "names": {"/exterior_image_1_left/image_raw/compressed": "observation.images.exterior_image_1_left", "/wrist_image_left/image_raw/compressed": "observation.images.wrist_image_left", "/observation/state/eef_9d": "observation.state.eef_9d", "/observation/state/gripper_position": "observation.state.gripper_position", "/observation/state/joint_position": "observation.state.joint_position", "/action/eef_9d": "action.eef_9d", "/action/gripper_position": "action.gripper_position", "/action/joint_position": "action.joint_position"}, "dst": "LeRobot v3.0: 1 episode, 16 frames, 15 fps"}
+
+$ curl -sS -X POST http://127.0.0.1:8750/api/robotics/dataset/convert -H 'Content-Type: application/json' -d '{"src": "/tmp/claude-1002/hp/fixtures/ros2-droid", "to": "lerobot"}'   # 20:29:52Z
+{
+ "error": {
+  "code": "exists",
+  "message": "/tmp/claude-1002/hp/fixtures/ros2-droid-lerobot exists and is not empty.",
+  "detail": {
+   "dst": "/tmp/claude-1002/hp/fixtures/ros2-droid-lerobot",
+   "next_step": "Name a new directory as dst."
+  }
+ }
+}
+
+$ curl -sS -X POST http://127.0.0.1:8750/api/robotics/finetune -H 'Content-Type: application/json' -d '{"model": "changh95/xvla-base-p150", "dataset": "/tmp/claude-1002/hp/fixtures/lerobot-v3-xvla"}'   # 20:29:52Z
+{
+ "job": {
+  "id": "job_213ae462",
+  "kind": "finetune",
+  "status": "queued",
+  "cli": "tt robotics finetune changh95/xvla-base-p150 --dataset /tmp/claude-1002/hp/fixtures/lerobot-v3-xvla"
+ },
+ "command": "tt robotics finetune changh95/xvla-base-p150 --dataset /tmp/claude-1002/hp/fixtures/lerobot-v3-xvla"
+}
+job job_213ae462 failed | tt robotics finetune changh95/xvla-base-p150 --dataset /tmp/claude-1002/hp/fixtures/lerobot-v3-xvla
+log tail:
+  ╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+  CommandFailed: Fine-tuning X-VLA is not available on Tenstorrent hardware yet
+  ✗ Fine-tuning X-VLA is not available on Tenstorrent hardware yet
+error card: Fine-tuning X-VLA is not available on Tenstorrent hardware yet
+  detail: No framework fine-tunes a vision-language-action policy on Tenstorrent hardware yet: it needs the model's backward pass and an optimizer on the chips, and a checkpoint its bundle can serve. Hyunggi Chang, who ported these bundles, plans one for Q1 2027.
+    What a job would need: About 0.9B parameters: a full fine-tune with AdamW keeps about 16 bytes per parameter (weights, gradients, two moments), about 14 GB before activations, within one Blackhole chip's 32 GB. An estimate, not a measurement.
+
+$ curl -sS http://127.0.0.1:8750/api/robotics/finetune   # 20:29:54Z
+tt robotics finetune --list [('GR00T N1.x', False), ('X-VLA', False), ('RLDX-1', False)]
+# 20:30:07Z: stopped the scratch app (pid 1788884, demo serve --port 8750) and the reference server on 8751, both mine, with SIGTERM; nothing listens on 8750/8751 now
