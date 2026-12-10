@@ -123,27 +123,57 @@ describe('mock /api/robotics', () => {
     expect(names()).toContain('whisper')
   })
 
-  it('derives each stack state from what runs, and stops a stack and nothing else', () => {
+  it("derives each instance's state as core's plan does: running (reused), blocked (and by what), absent", () => {
     const stacks = () => call<{ stacks: StackInfo[] }>('GET', '/api/robotics/stacks').stacks
-    expect(stacks().map((s) => [s.name, s.state])).toEqual([
-      ['reference', 'partial'],
-      ['gr00t-perception', 'down'],
+    expect(stacks().map((x) => [x.name, x.state])).toEqual([
+      ['policy-perception', 'partial'],
+      ['reference', 'up'],
     ])
-    expect(stacks()[0].commands.stop).toBe('tt robotics stop --stack stacks/reference.yaml')
-    const { job } = call<{ job: JobV2 }>('POST', '/api/robotics/stop', { stack: 'stacks/reference.yaml' })
+    const [pp, ref] = stacks()
+    expect(pp.instances).toEqual([
+      expect.objectContaining({ name: 'vision', state: 'running', container: 'tt-model-cohost-vision-p150', why: 'already running', started_by_stack: false }),
+      // GR00T, served on its own, holds chip 3
+      expect.objectContaining({ name: 'policy', state: 'blocked', container: 'tt-model-gr00t-n1.7-3b-p150-default', why: 'chip 3 is held by tt-model-gr00t-n1.7-3b-p150-default (changh95/GR00T-N1.7-3B-p150)' }),
+    ])
+    expect(ref.commands).toEqual({ serve: 'tt robotics serve --stack reference', stop: 'tt robotics stop --stack reference', status: 'tt robotics status --stack reference' })
+    // the reference stack started none of what runs (tt did): stopping it stops nothing
+    const { job } = call<{ job: JobV2 }>('POST', '/api/robotics/stop', { stack: 'reference' })
     at(10)
     expect(snapshot2(job.id)!.status).toBe('done')
-    expect(names()).toEqual(['reference-policy'])
-    expect(stacks()[0].state).toBe('down')
+    expect(names()).toEqual(expect.arrayContaining(['hamer', 'whisper', 'llm']))
+    expect(stacks()[1].state).toBe('up')
   })
 
-  it('serving a stack whose chips are held fails without touching them', () => {
-    const { job } = call<{ job: JobV2 }>('POST', '/api/robotics/serve', { stack: 'stacks/gr00t-perception.yaml' })
+  it('serving a stack with a blocked instance refuses before starting anything', () => {
+    const { job } = call<{ job: JobV2 }>('POST', '/api/robotics/serve', { stack: 'policy-perception' })
+    expect(job.cli).toBe('tt robotics serve --stack policy-perception')
     at(30)
     const done = snapshot2(job.id)!
     expect(done.status).toBe('failed')
-    expect((done.error as JobFailure).detail).toMatch(/held by .*vision/)
+    const card = done.error as JobFailure
+    expect(card.cause).toMatch(/^policy: chip 3 is held by tt-model-gr00t/)
+    expect(card.actions?.[0]).toMatchObject({ kind: 'command', command: 'tt robotics stop gr00t' })
+    expect(names()).toContain('gr00t')
+    expect(names()).not.toContain('policy')
+  })
+
+  it('a stack starts what is absent, reuses the rest, and stops only what it started', () => {
+    const stacks = () => call<{ stacks: StackInfo[] }>('GET', '/api/robotics/stacks').stacks
+    const stop = call<{ job: JobV2 }>('POST', '/api/robotics/stop', { name: 'gr00t' }).job
+    at(10)
+    expect(snapshot2(stop.id)!.status).toBe('done')
+    expect(stacks()[0].instances.map((i) => [i.name, i.state])).toEqual([['vision', 'running'], ['policy', 'absent']])
+    const serve = call<{ job: JobV2 }>('POST', '/api/robotics/serve', { stack: 'policy-perception' }).job
+    at(30)
+    expect(snapshot2(serve.id)!.status).toBe('done')
+    expect(status().models.find((m) => m.name === 'policy')).toMatchObject({ bundle: 'changh95/xvla-base-p150', chips: [3], stack: 'policy-perception' })
+    expect(stacks()[0]).toMatchObject({ state: 'up', instances: [expect.objectContaining({ name: 'vision', started_by_stack: false }), expect.objectContaining({ name: 'policy', started_by_stack: true })] })
+    const down = call<{ job: JobV2 }>('POST', '/api/robotics/stop', { stack: 'policy-perception' }).job
+    at(45)
+    expect(snapshot2(down.id)!.status).toBe('done')
+    expect(names()).not.toContain('policy')
     expect(names()).toContain('hamer')
+    expect(stacks()[0].state).toBe('partial')
   })
 
   it('a build with only the catalog answers the rest as the backend catch-all does', () => {

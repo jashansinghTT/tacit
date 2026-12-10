@@ -10,7 +10,6 @@ import { IconButton } from '@tenstorrent/vesper/icon-button'
 import { Copy } from '@tenstorrent/vesper/icons'
 import { Skeleton } from '@tenstorrent/vesper/skeleton'
 import { StatusIndicator } from '@tenstorrent/vesper/status-indicator'
-import { Tag } from '@tenstorrent/vesper/tag'
 import { TextButton } from '@tenstorrent/vesper/text-button'
 import { addToast } from '@tenstorrent/vesper/toast'
 import { Typography } from '@tenstorrent/vesper/typography'
@@ -18,14 +17,14 @@ import { ApiError } from '@/lib/api/client'
 import { copyText } from '@/lib/clipboard'
 import { cn } from '@/lib/cn'
 import { formatDuration } from '@/lib/duration'
-import { ageLabel, chipsLabel, notInThisBuild, runningById, useCatalog, useRefreshCatalog, useRunning, useStacks, type CatalogSource, type ModelRow, type RunningModel, type StackInfo } from '@/lib/robotics'
+import { ageLabel, chipsLabel, instanceNote, notInThisBuild, runningById, useCatalog, useRefreshCatalog, useRunning, useStacks, type CatalogSource, type ModelRow, type RunningModel, type StackInfo } from '@/lib/robotics'
 import { CommandBlock } from '@/components/ui/CommandBlock'
 import { EmptyState } from '@/components/ui/EmptyPill'
 import { LogsDialog } from '@/components/robotics/LogsDialog'
 import { NotInThisBuild } from '@/components/robotics/NotInThisBuild'
 import { ServeDialog, type ServeTarget } from '@/components/robotics/ServeDialog'
 import { StopDialog, type StopTarget } from '@/components/robotics/StopDialog'
-import { HealthIndicator, RoleTag, VerifiedTag } from '@/components/robotics/tags'
+import { HealthIndicator, InstanceIndicator, RoleTag, VerifiedTag, WithCode } from '@/components/robotics/tags'
 import { cell, Head, Table, zebra } from '@/components/robotics/table'
 import { MONO_STATUS } from '@/components/step/status'
 
@@ -178,7 +177,8 @@ function CatalogTable({ rows, running, onServe }: { rows: ModelRow[]; running: M
               </td>
               <td className={cn(cell, 'text-right')}>
                 {live ? (
-                  <StatusIndicator as="span" state="ready" label={`Running as ${live.name}`} className={MONO_STATUS} />
+                  // a co-host bundle runs as its co-host (its members are rows in Running)
+                  <StatusIndicator as="span" state="ready" label={`Running as ${live.group ?? live.name}`} className={MONO_STATUS} data-testid={`running-as-${r.id}`} />
                 ) : r.runs_here !== false ? (
                   <Button type="button" size="xs" variant="subtle" onClick={() => onServe(r)} aria-label={`Serve ${r.name} (${r.id})`} data-testid={`serve-${r.id}`}>
                     Serve
@@ -231,6 +231,10 @@ const STACK_STATE = {
 
 function StackCard({ stack, onServe, onStop }: { stack: StackInfo; onServe: () => void; onStop: () => void }) {
   const s = STACK_STATE[stack.state]
+  // `tt robotics stop --stack` stops only what the stack started (core slice 4); an older build does not say
+  const says = stack.instances.every((i) => i.started_by_stack !== undefined)
+  const started = stack.instances.some((i) => i.started_by_stack)
+  const canStop = stack.state !== 'down' && (!says || started)
   return (
     <article
       className={cn(
@@ -259,7 +263,7 @@ function StackCard({ stack, onServe, onStop }: { stack: StackInfo; onServe: () =
               Serve
             </Button>
           )}
-          {stack.state !== 'down' && (
+          {canStop && (
             <Button type="button" size="xs" variant="tertiary" onClick={onStop} aria-label={`Stop the ${stack.name} stack`} data-testid={`stack-stop-${stack.name}`}>
               Stop
             </Button>
@@ -268,20 +272,36 @@ function StackCard({ stack, onServe, onStop }: { stack: StackInfo; onServe: () =
       </div>
       {stack.description && (
         <Typography variant="copy-sm" className="text-vesper-text-secondary">
-          {stack.description}
+          <WithCode text={stack.description} />
         </Typography>
       )}
-      <ul className="flex flex-wrap gap-vesper-2" aria-label={`What ${stack.name} serves`}>
-        {stack.instances.map((i) => (
-          <li key={i.name}>
-            <Tag size="sm" variant="default">
-              <span className="normal-case">
-                {i.name} · {chipsLabel(i.chips)}
-              </span>
-            </Tag>
-          </li>
-        ))}
+      <ul className="flex flex-col divide-y divide-vesper-border-secondary" aria-label={`What ${stack.name} serves`}>
+        {stack.instances.map((i) => {
+          const note = instanceNote(i)
+          return (
+            <li key={i.name} className="flex flex-wrap items-baseline gap-x-vesper-3 gap-y-vesper-1 py-vesper-2" data-testid={`stack-${stack.name}-${i.name}`} data-state={i.state}>
+              {i.state && <InstanceIndicator state={i.state} />}
+              <Typography as="span" variant="label-sm">
+                {i.name}
+              </Typography>
+              <Typography as="span" variant="copy-xs-mono" className="text-vesper-text-secondary">
+                {i.model} · {chipsLabel(i.chips)}
+                {i.port != null ? ` · port ${i.port}` : ''}
+              </Typography>
+              {note && (
+                <Typography as="span" variant="copy-xs" className="basis-full text-vesper-text-secondary">
+                  {note}
+                </Typography>
+              )}
+            </li>
+          )
+        })}
       </ul>
+      {stack.state !== 'down' && says && !started && (
+        <Typography variant="copy-xs" className="text-vesper-text-secondary" data-testid={`stack-nothing-to-stop-${stack.name}`}>
+          This stack started none of what runs here, so stopping it would stop nothing. Stop a model from Running above.
+        </Typography>
+      )}
     </article>
   )
 }
@@ -435,7 +455,7 @@ export default function ModelsPage() {
           id="models-stacks"
           testId="section-stacks"
           title="Stacks"
-          intro="Several models from one deployment file, served and stopped together. They ship in stacks/."
+          intro="Several models from one tt-model deployment file. Serve starts what is not running; Stop stops only what the stack started. They ship in stacks/."
         >
           {stacks.isLoading && <Skeleton height={160} className="rounded-vesper-4" />}
           {notInThisBuild(stacks.error) && (

@@ -49,6 +49,9 @@ export interface RunningModel {
   /** The deployment (stack file) that started it, if any. */
   stack: string | null
   started_by: 'tt-robotics' | 'tt' | 'other' | (string & {})
+  /** tt's bundle id for its container, the same for every member of a co-host ("" when unknown; absent before core
+   * slice 4): how the catalog knows a bundle runs */
+  bundle?: string
   commands: { logs?: string; stop?: string } & Record<string, string | undefined>
 }
 
@@ -68,11 +71,22 @@ export interface StatusResponse {
   command?: string
 }
 
+/** running: reused (same model on its chips); absent: Serve starts it; blocked: its chips are held by something else. */
+export type InstanceState = 'running' | 'absent' | 'blocked'
+
 export interface StackInstance {
   name: string
   model: string
   chips: number[]
   port: number | null
+  /** core slice 4; absent in older builds */
+  state?: InstanceState
+  /** what runs there, or the holder of a blocked instance's chip */
+  container?: string | null
+  /** in core's words: "already running", "chip 3 is held by …", or "" */
+  why?: string
+  /** whether this stack started it: `tt robotics stop --stack` stops only these */
+  started_by_stack?: boolean
 }
 
 /** A shipped stack file (`stacks/*.yaml`, tt-model deployment YAML) and how much of it runs. */
@@ -384,10 +398,26 @@ export function stopsWith(model: RunningModel, all: RunningModel[]): RunningMode
   return all.filter((m) => m.group === model.group && m.name !== model.name && m.container === model.container)
 }
 
+/** Text with `code` spans (core's stack descriptions mark commands with backticks): [text, code, text, …]. */
+export const codeSpans = (text: string): { code: boolean; text: string }[] =>
+  text.split('`').map((t, i) => ({ code: i % 2 === 1, text: t })).filter((x) => x.text)
+
+/** One line about a stack instance, in core's terms: what runs there, what holds its chip, or what Serve does. */
+export function instanceNote(i: StackInstance): string | null {
+  if (i.state === 'running') return [i.container, i.started_by_stack ? 'started by this stack' : i.why || 'running'].filter(Boolean).join(' · ')
+  if (i.state === 'blocked') return i.why || (i.container ? `Held by ${i.container}` : null)
+  if (i.state === 'absent') return 'Serve starts it.'
+  return null
+}
+
 /** Which catalog rows already run, by bundle id; a co-host bundle is named by its first member. */
 export function runningById(all: RunningModel[] | undefined): Map<string, RunningModel> {
   const out = new Map<string, RunningModel>()
-  for (const m of all ?? []) if (!out.has(m.model)) out.set(m.model, m)
+  // by the bundle its container serves (a co-host's members share one), else by its model; the first member wins
+  for (const m of all ?? []) {
+    const id = m.bundle || m.model
+    if (!out.has(id)) out.set(id, m)
+  }
   return out
 }
 
