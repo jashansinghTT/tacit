@@ -6,7 +6,7 @@
 
 ## v3: the `tt robotics` experience (in progress)
 
-Updated: 2026-12-10 19:03 UTC by the lead (tt-robotics-v3-lead)
+Updated: 2026-12-10 19:09 UTC by the lead (tt-robotics-v3-lead)
 
 **State: running; core's first two slices are on main.** The v3 team finishes every ticket of DEVSTACK-673 inside this
 repository, with tt-cli as a thin forwarder (`tt robotics …` → `tt-robotics …`), from the terminal and the web UI, each
@@ -33,10 +33,10 @@ Ctrl-C keeps a checkpoint; chip holders without opening a chip), ui (Models page
 (forwarder, `pipeline_tag`, first-use line; integration tt in staging, PyPI-bound).
 
 **Runs where (19:03 UTC):** tmux `tt-robotics-v3`: core, policy, train, ui, cli (data, qa, docs staged; D25). Chips
-0-2 → core: vision co-host (chip 0, :21000-21004), speech co-host (chip 1, :21010-21013), gpt-oss-20b (chip 2,
-:21020). Chip 3 → policy: X-VLA (`changh95/xvla-base-p150`) serving since about 18:57 UTC, the first real Blackhole
-policy on this box this round (GR00T N1.7 and N1.6 stalled at load, D19, D22); by D27 policy measures it, lends chip 3
-to train for 30 minutes, then serves it again. App 2.0.0b2 on :8710. Disk: 249 GB free. PyPI and GitHub are slow here,
+0-2 → core: vision co-host (chip 0, :21000-21004; hung since 19:02:40 UTC under our load test, core restarts it
+through tt, D28), speech co-host (chip 1, :21010-21013), gpt-oss-20b (chip 2, :21020). Chip 3 → policy: X-VLA
+(`changh95/xvla-base-p150`) served through `tt robotics serve` (676.1 PASS), stopped at 19:06 while train has chip 3
+(until 19:36 UTC, D27), then served again. App 2.0.0b2 on :8710. Disk: 249 GB free. PyPI and GitHub are slow here,
 the Hub is fast; opening a chip blocks while a hung server holds one (D17).
 
 **Needs you:** nothing now. Findings for you to pass on: GR00T N1.7 and N1.6 both stall at load on this box
