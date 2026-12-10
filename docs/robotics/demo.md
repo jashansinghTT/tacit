@@ -65,8 +65,19 @@ http://127.0.0.1:8711
 ```
 
 The app listens on 127.0.0.1 only. From your laptop, run the `ssh -L` line it prints, then open the address in a
-browser. `--browser` also tries to open a browser on the box itself. `tt robotics ui` does the same for any home: it
-starts the app if it is not running and prints its address.
+browser. `--browser` also tries to open a browser on the box itself.
+
+`tt robotics ui` gives you the web UI without the reference models: it starts the app in your TT-Robotics home if it
+is not running, and prints its address. Its Models, Train and Datasets pages are the robotics commands in a browser.
+
+```console
+$ tt robotics ui --port 8770
+ ✓ app  http://127.0.0.1:8770 · log ~/.tt-robotics/logs/app.log  1.8s
+http://127.0.0.1:8770
+   From another machine: ssh -L 8770:127.0.0.1:8770 <this box>, then open http://127.0.0.1:8770
+```
+
+`tt robotics demo down --keep-models` stops that app again (and only the app).
 
 ## See what it runs
 

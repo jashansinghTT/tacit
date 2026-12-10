@@ -113,7 +113,9 @@ models are yours to load: they serve other clients too.
 
 - **Repeatability.** Three quiet runs of 100 queries on X-VLA gave a p50 of 128.7, 128.0 and 121.4 ms, within 3.7 %
   of their mean; the p95 moved more (212, 183, 178 ms) because other work on the box came and went. Compare p50s across
-  runs; read p95 as what that moment gave.
+  runs; read p95 as what that moment gave. The same `tt robotics bench` at 22:01 UTC, while other sessions ran test
+  suites on the host (1-minute load average 14-17 instead of 4-6), gave a median of 170 ms instead of 113 ms: X-VLA's
+  host-side encoder shares the CPU with everything else.
 - **Against the model card.** X-VLA's card reports 4,927 ms per call, measured on an 8-vCPU EPYC host where the vision
   encoder on the CPU takes 4.8 s of it; its device parts are 7.68 ms per denoising step plus 3.63 ms. On a QuietBox 2's
   Ryzen 7 9700X the whole call takes about 110-120 ms. The host part dominates on both, as the card's breakdown says.
