@@ -121,7 +121,9 @@ def _from_spec_doc(doc: dict) -> contract.Info:
 def load_spec(path: str | Path) -> tuple[contract.Info, dict, list[str]]:
     """A policy's spec on disk: a recording directory (`tt robotics check MODEL --record DIR`; the policy fixtures
     are ones), its `/info` as JSON (`curl URL/info`), or what `tt robotics spec --json` printed. Returns (info,
-    policy, notes). Raises SpecError, or contract.ContractError when the document does not follow the contract."""
+    policy, notes); the notes say what cannot be checked with this spec (the policy's own notes are about the policy,
+    not the dataset, and are left out). Raises SpecError, or contract.ContractError when the document does not follow
+    the contract."""
     from ..policy import adapter
     from ..policy import client as pc
 
@@ -133,7 +135,7 @@ def load_spec(path: str | Path) -> tuple[contract.Info, dict, list[str]]:
         except FileNotFoundError:
             raise SpecError(f"{path}: no info.json (a recording holds the policy's /info as info.json)") from None
         info = c.info()
-        return info, _policy(info, f"recorded:{path}", c.contract), list(c.notes)
+        return info, _policy(info, f"recorded:{path}", c.contract), []
     try:
         doc = json.loads(p.read_text())
     except (OSError, ValueError) as e:
@@ -143,7 +145,7 @@ def load_spec(path: str | Path) -> tuple[contract.Info, dict, list[str]]:
         c = adapter.adapt(plain)                       # the adapter's client when /info is in a shape it reads
         if "inputs" in doc or c is not plain:
             info = c.info()
-            return info, _policy(info, f"file:{path}", c.contract), list(c.notes)
+            return info, _policy(info, f"file:{path}", c.contract), []
     if _is_spec_doc(doc):
         info = _from_spec_doc(doc)
         if not info.inputs.image_side_bounds and not info.inputs.frame_sizes:

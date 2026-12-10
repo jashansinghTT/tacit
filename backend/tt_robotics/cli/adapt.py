@@ -87,7 +87,7 @@ def _policy_info(model: str | None, spec: Path | None):
         raise Failure(f"{c.url} is still starting", detail="Its /info will be complete once it is ready.",
                       actions=["tt robotics status"])
     policy = {"model": info.model, "name": info.name or info.model, "url": c.url, "contract": c.contract}
-    return info, policy, list(c.notes)
+    return info, policy, []                    # the policy's own notes are about it, not the dataset
 
 
 def _print_report(r) -> None:

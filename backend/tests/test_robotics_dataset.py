@@ -15,11 +15,15 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 import pytest
-from tt_robotics.cli import app
-from tt_robotics.robotics.data import read as rd
-from tt_robotics.robotics.data import validate as v
-from tt_robotics.robotics.policy.spec import describe
-from typer.testing import CliRunner
+
+pytest.importorskip("pyarrow")                     # the Adapt stage reads datasets with the robot extra
+pytest.importorskip("mcap_ros2")
+
+from tt_robotics.cli import app  # noqa: E402
+from tt_robotics.robotics.data import read as rd  # noqa: E402
+from tt_robotics.robotics.data import validate as v  # noqa: E402
+from tt_robotics.robotics.policy.spec import describe  # noqa: E402
+from typer.testing import CliRunner  # noqa: E402
 
 REPO = Path(__file__).resolve().parents[2]
 DS = REPO / "tests" / "fixtures" / "datasets"
@@ -213,6 +217,7 @@ def test_a_ros_bag_mismatch_and_map_pairs_differently_named_topics():
 def test_a_lone_vector_pairs_with_a_lone_group_whatever_its_name():
     r = _check("lerobot-v3-xvla", XVLA)
     assert r.ok, r.errors
+    assert not any("timing_ms" in n or "demo request" in n for n in r.notes)    # the adapter's notes are not ours
     rows = {row.field: row for row in r.fields}
     assert rows["actions.actions"].source == "action" and rows["actions.actions"].paired == "only one"
     assert rows["state.state"].paired == "name"
