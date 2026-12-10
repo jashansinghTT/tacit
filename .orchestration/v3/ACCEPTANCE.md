@@ -23,8 +23,8 @@ real browser on the real backend (v3 D14).
 
 | # | Done means | How | Status |
 |---|---|---|---|
-| 675.1 | `tt robotics --help` shows the group and its subcommands in developer order | human: `tt robotics --help` through the forwarder build | PENDING: passes as `tt-robotics --help` on main 617c7f1 (Run, then Reference app; `evidence/core/675-human.md`, lead `evidence/lead/core675-pass.txt`); the run through cli's integration tt is next |
-| 675.2 | On this box, `tt robotics list` shows the GR00T and X-VLA bundles and nothing that is not a robotics model (perception models marked as such, v3 D5); today the Hub tags six (GR00T N1.5, N1.6, N1.7, X-VLA, RLDX-1-PT, RLDX-1-PT-IMG; v3 D18) | human | PASS: 6 policies + 5 perception rows, nothing else (`evidence/core/675-human.md`, lead `evidence/lead/core675-pass.txt`); policies matched by known ids until tt reports `pipeline_tag` (cli 3e4f64c) |
+| 675.1 | `tt robotics --help` shows the group and its subcommands in developer order | human: `tt robotics --help` through the forwarder build | PASS: through the integration tt (tt-cli jashan/tt-robotics 0a811a1 + #139, TT-Robotics main 22bdfb6) from a fresh `bash -l`: `tt --help` lists `robotics`; `tt robotics --help` is TT-Robotics' own help, Run then Reference app; exit codes pass through (`evidence/lead/fwd675-pass.txt`, 19:14 UTC) |
+| 675.2 | On this box, `tt robotics list` shows the GR00T and X-VLA bundles and nothing that is not a robotics model (perception models marked as such, v3 D5); today the Hub tags six (GR00T N1.5, N1.6, N1.7, X-VLA, RLDX-1-PT, RLDX-1-PT-IMG; v3 D18) | human | PASS: 6 policies + 5 perception rows, nothing else (`evidence/core/675-human.md`, lead `evidence/lead/core675-pass.txt`); through the integration tt, which reports `pipeline_tag`, the filter is strict: 17 Hub-tagged robotics bundles (6 verified, 6 more community policies, 5 perception), nothing else (`evidence/lead/fwd675-pass.txt`) |
 | 675.3 | Verified and unverified bundles differ visibly in the table and in `--json` | human + test | PASS: `✓ verified` vs `unverified` in the table, `verified` in `--json`, the speech co-host is the unverified row; test with an unverified row (`evidence/core/675-human.md`, lead `evidence/lead/core675-pass.txt`) |
 | 675.4 | `tt robotics list` and `tt model list` return the same data for the same model | test comparing both JSONs on this box | PASS: 11 models compared on this box, 0 different (verified, cached, hardware) (`evidence/core/675-human.md`, lead `evidence/lead/core675-pass.txt`); `test_an_installed_bundle_is_one_row_with_tt_s_data` |
 | 675.5 | Tests cover the filter and the JSON shape | tests | PASS: `backend/tests/test_robotics_list.py` (21 tests) |
@@ -34,7 +34,7 @@ real browser on the real backend (v3 D14).
 
 | # | Done means | How | Status |
 |---|---|---|---|
-| 676.1 | Serving a GR00T bundle ends with a ready card and an answering endpoint | human on chip 3; N1.7 hangs here (v2 D37), so the first GR00T that starts on this box (N1.6/N1.5), else NOT RUN with the evidence | PENDING: GR00T N1.7 and N1.6 stall at load on chip 3 (v3 D22, `evidence/policy/bundles-on-qb2.md`); policy serves X-VLA through `tt robotics serve` next |
+| 676.1 | Serving a GR00T bundle ends with a ready card and an answering endpoint | human on chip 3; N1.7 hangs here (v2 D37), so the first GR00T that starts on this box (N1.6/N1.5), else NOT RUN with the evidence | PASS with X-VLA: `tt-robotics serve changh95/xvla-base-p150 --device-id 3` from a fresh `bash -l` ran `tt serve` unchanged, tt's ready card in 19.8 s, endpoint answering, next steps printed (`evidence/policy/serve-xvla.log`, 18:57 UTC). GR00T: NOT RUN, N1.7 and N1.6 stall at load on this box (`evidence/policy/bundles-on-qb2.md`; the bundles' author, through the user) |
 | 676.2 | `serve --stack` brings up the shipped stack file | human | PENDING |
 | 676.3 | An unverified bundle asks for confirmation; `--yes` skips it | human + test | PASS: tt's warning and `[y/N]` in a terminal, `n` serves nothing; refusal card and exit 2 without a terminal or with `--json`; `--yes` passed to tt unchanged (test) (`evidence/core/676-human.md`, lead `evidence/lead/core676-pass.txt`) |
 | 676.4 | `--dry-run`, `--detach`, `--offline`, `--json` behave as on `tt serve` | test with a fake tt + human `--dry-run` | PASS: `--dry-run` is tt's plan, `--offline`, `--json`, `--detach` as on `tt serve` (`evidence/core/676-human.md`, lead `evidence/lead/core676-pass.txt`) |
@@ -45,11 +45,11 @@ real browser on the real backend (v3 D14).
 
 | # | Done means | How | Status |
 |---|---|---|---|
-| 677.1 | With a policy and a perception stack running, one row per model incl. each co-host member, right chips and endpoints | human on the box | PENDING |
-| 677.2 | `--json` gives the same data in a stable shape | test + fixture | PENDING |
-| 677.3 | `stop --stack FILE` stops everything the stack started and nothing else | human (a model started outside the stack keeps running) | PENDING |
-| 677.4 | A model in a long request shows as busy | human (hold a long request on a co-host member while `status` runs) + test | PENDING |
-| 677.5 | Tests cover a co-host container fixture with several published ports | tests | PENDING |
+| 677.1 | With a policy and a perception stack running, one row per model incl. each co-host member, right chips and endpoints | human on the box | PASS: 19:01 UTC, X-VLA on chip 3 and the reference stack: 9 rows, each co-host member its own row, chips and endpoints match docker (`evidence/core/677-human.md`, lead `evidence/lead/core677-pass.txt`) |
+| 677.2 | `--json` gives the same data in a stable shape | test + fixture | PASS: `{models, app, free_chips, command}`, each row a stable shape pinned by `test_status_json_is_stable`; GET /api/robotics/status the same (`evidence/core/677-human.md`, lead `evidence/lead/core677-pass.txt`) |
+| 677.3 | `stop --stack FILE` stops everything the stack started and nothing else | human (a model started outside the stack keeps running) | PENDING: comes with stacks (core step 6); `stop NAME` works, a co-host member alone is refused with the group to stop instead |
+| 677.4 | A model in a long request shows as busy | human (hold a long request on a co-host member while `status` runs) + test | PASS: S2 Pro `busy` (the co-host's device_owner) during a 25.5 s TTS request, then `ready`; the 120 s rule tested (`evidence/core/677-human.md`, lead `evidence/lead/core677-pass.txt`) |
+| 677.5 | Tests cover a co-host container fixture with several published ports | tests | PASS: `backend/tests/test_robotics_status.py` (21 tests) on recorded vision (21000-21004) and speech (21010-21013) co-hosts |
 | 677.UI | Running models on the Models page: busy/ready/down, Stop and Logs with their commands | human, browser | PENDING |
 
 ## DEVSTACK-678 — co-host support (dependency)

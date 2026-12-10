@@ -9,7 +9,7 @@
       "2": "core",
       "3": "policy"
     },
-    "note": "2026-12-10: the user gave the v3 team all four chips (v3 D2). core owns the demo stack (vision 0, speech 1, gpt-oss 2). policy owns chip 3: GR00T N1.7 and N1.6 stalled at load and were stopped (D19, D22); X-VLA serves since 18:54 UTC. v3 D27: policy measures X-VLA (incl. a <=2 min --load bench, read-only on chip 0) until ~19:45 UTC, stops it and lends chip 3 to train for 30 min, then serves X-VLA again. Only the owner serves or stops models on a chip, through tt or tt-model. Never open a chip to probe it (v3 D17).",
+    "note": "2026-12-10: the user gave the v3 team all four chips (v3 D2). core owns the demo stack (vision 0, speech 1, gpt-oss 2). policy owns chip 3: GR00T N1.7 and N1.6 stalled at load and were stopped (D19, D22); X-VLA serves since 18:54 UTC. v3 D27: chip 3 lent to train 19:06-19:36 UTC (X-VLA stopped); then policy serves X-VLA again and runs its bounded --load bench. Only the owner serves or stops models on a chip, through tt or tt-model. Never open a chip to probe it (v3 D17).",
     "disk_floor_gb": 60
   },
   "cards": [

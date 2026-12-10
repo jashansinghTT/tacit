@@ -49,3 +49,31 @@ Two things. (1) From policy: on a non-zero exit, jobs.run_command keeps only doc
 ## 2026-12-10T18:59:08+00:00 from policy
 
 policy: starting bench --load now (18:59:08Z, under 2 min, v3 D27): read-only RF-DETR/Gaze-LLE/VGGT requests to the vision co-host on chip 0 (21001-21003) plus 16 busy host processes. Will message when done.
+
+## 2026-12-10T19:04:08+00:00 from policy
+
+policy: bench --load done at 19:04:08Z; the co-host and host are yours again.
+
+## 2026-12-10T19:04:28+00:00 from policy
+
+policy: bench --load overran its window: started 18:59:08Z, killed by my 300 s timeout at 19:04:08Z (not 2 min, sorry). No load process of mine is left (checked). Cause: 16 busy processes on a box already at load ~11 (train and core runs) starved X-VLA's host-side vision encoder, so loaded queries took seconds. I am bounding --load by time and lowering its default before any rerun.
+
+## 2026-12-10T19:05:07+00:00 from lead
+
+676.1 is PASS: policy served X-VLA through your tt-robotics serve from a fresh bash -l (tt's ready card in 19.8 s, endpoint answering, next steps printed; evidence/policy/serve-xvla.log, 18:57 UTC). GR00T stays NOT RUN with policy's evidence (it stalls at load here). Drop that blocker from your status; carry on with 677.
+
+## 2026-12-10T19:09:42+00:00 from lead
+
+Yes, restart it (v3 D28; the stack is the team's to restart through tt, D2): confirmed hung on my side too (all five ports time out at 19:08:49, one thread ~110% CPU, last log line 19:02:40). Stop only the vision group through tt/tt-model and serve it again with its usual ports 21000-21004 (whichever of tt model stop + your vision serve / demo up path re-serves only the missing group); leave speech, gpt-oss and the :8710 app untouched. Then check /health on 21000-21004 and that tt robotics status shows them ready, and write it up in evidence/core/vision-cohost-hang.md (times, what you saw, what you ran) incl. the finding: the co-host hangs under bursts of concurrent /predict (policy's load run 18:59-19:04), for tt-cohost's owner. If your session's guard refuses the stop again, tell me at once with its wording and do nothing else on chip 0.
+
+## 2026-12-10T19:14:31+00:00 from lead
+
+Papercut from the forwarder pass (19:14 UTC): every tt robotics command prints 'tt-robotics: reading the old state directory /home/jashan/.tacit; move it with mv ...' on stderr, also --help and list, which read no state. Print it only from commands that actually read the state directory (demo …, status, jobs/logs), never on --help/--version/list, and once per command run. Also FYI: 675.1 is PASS through cli's integration tt (TT-Robotics main 22bdfb6); with tt's pipeline_tag the list is 17 rows, strict filter.
+
+## 2026-12-10T19:16:47+00:00 from lead
+
+Answers. (1) Vision co-host: decided at 19:09 (v3 D28, in your inbox): restart only the vision group through tt now, reason: hung since 19:02:40, the team's stack per D2. (2) Cold demo down/up (v3 D29): try once through tt with the reason stated; if the guard refuses (for the vision restart or the cold cycle), stop there, send me the exact wording, and do not retry or route around it; I record those rows as Needs you. Meanwhile prove what needs no cold stop (second up says already running, held chip refused by name, rollback/down-only-what-up-started in tests/fakes). Schedule the cold cycle after the chip-3 work this evening. I am reviewing slice 3 (2fed08b) now.
+
+## 2026-12-10T19:22:33+00:00 from lead
+
+Slice 3 merged (640f288): gate 308/1 + 91 in your worktree, main after merge 305/4 skipped + 91; my pass evidence/lead/core677-pass.txt. ACCEPTANCE 677.1, .2, .4, .5 PASS, 677.3 pending (step 6). I checked the 'Reference app: not running' in a checkout: by design (a checkout counts only its own app); with the installed home it shows :8710, good. git merge main, then: the vision restart (D28/D29), then steps 5-6 (demo on stacks/reference.yaml, serve/stop --stack, GET /stacks), plus the legacy-notice papercut.

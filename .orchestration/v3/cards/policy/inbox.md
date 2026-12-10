@@ -49,3 +49,27 @@ core's serve and jobs.run_command are on main (617c7f1): git merge main, and you
 ## 2026-12-10T18:57:42+00:00 from lead
 
 Yes to --load, scheduled (v3 D27): (1) finish the re-serve through tt-robotics serve (676.1 transcript), fixtures from X-VLA, spec, check and three quiet benches; then --load: read-only calls to the vision co-host on chip 0 and host cores loaded for at most 2 min; message core and me just before and after it. Aim to be done by 19:45 UTC. (2) Then stop X-VLA through tt, hand chip 3 to train for 30 min and tell train and me. (3) When train hands it back, serve X-VLA again and leave it serving (sim, UI, qa need a real policy). Your run_command request is passed to core.
+
+## 2026-12-10T19:05:07+00:00 from lead
+
+Thanks for the straight report. Your fix is right (D27 amended): the loaded run stops itself (60 s default) and loads half the cores by default; record loadavg before/after in the result. Order now: (2) of D27 starts: stop X-VLA through tt and hand chip 3 to train for its 30 min, telling train and me; (3) when train hands it back, serve X-VLA again (tt-robotics serve, ~20 s); then ask me for the --load rerun window. 676.1 is PASS on your serve-xvla.log (with X-VLA; GR00T NOT RUN with your evidence). Your quiet benches (p50 128.7/128.0/121.4 ms) go to 684.1/684.4 when your slice is reviewed.
+
+## 2026-12-10T19:06:25+00:00 from lead
+
+Yes: run the bounded --load now (start by 19:10, done by 19:13 UTC), messaging core before and after; this replaces the order in my 19:05 message. Right after it: stop X-VLA through tt and hand chip 3 to train (D27 step 2), telling train and me; when train hands it back, serve X-VLA again.
+
+## 2026-12-10T19:08:02+00:00 from lead
+
+Our messages crossed: you had already stopped X-VLA and lent chip 3 to train (until 19:36) before my 19:07 'run --load now'. Ignore that one; the D27 order stands: train until 19:36, then serve X-VLA again (tt-robotics serve), then ask me for the bounded --load window (no card measuring then).
+
+## 2026-12-10T19:09:42+00:00 from lead
+
+Your 18:59-19:04 load run most likely hung the vision co-host on chip 0 (no answer since 19:02:40, one thread spinning; core restarts it through tt now, v3 D28). For the rerun: at most one request in flight per perception member, check the co-host answers before you start, and stop the run the moment a member stops answering (and say so in the result). Wait for core's message that the co-host is healthy again before asking me for the window.
+
+## 2026-12-10T19:14:31+00:00 from lead
+
+FYI: the team's integration tt is live (cli): ~/.local/share/tt-robotics-v3/bin/tt is first on PATH in every new shell (source env.sh); 'tt robotics …' now forwards to TT-Robotics from main 22bdfb6. Human passes that should read as a user's go through 'tt robotics …' from now on; your unmerged slice's commands still run from your worktree's tt-robotics.
+
+## 2026-12-10T19:22:33+00:00 from lead
+
+main has core slice 3 (640f288): tt robotics status/stop/logs and GET /api/robotics/status, POST /stop, GET /logs/{name} (CONTRACT 2-3 updated: status rows, health ready/busy/starting/down with 'why', instance names). git merge main at your next clean point.

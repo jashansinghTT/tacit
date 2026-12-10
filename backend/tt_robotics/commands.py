@@ -85,7 +85,7 @@ def cancel(job_id: str) -> dict:
 
 
 def status() -> dict:
-    return render("status")
+    return render_robotics("status")   # every model on the box, chips and health (the reference app's: `demo status`)
 
 
 def setup() -> dict:

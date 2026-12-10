@@ -1,0 +1,23 @@
+# vision co-host after the restart, Thu Dec 10 07:21:51 PM UTC 2026
+21000/health -> 200 0.002073s
+21001/health -> 200 0.001580s
+21002/health -> 200 0.001687s
+21003/health -> 200 0.001435s
+21004/ -> 200 0.001019s
+members {'hamer': (21000, True), 'gaze': (21001, True), 'rfdetr': (21002, True), 'vggt': (21003, True)} device_owner None
+container /tt-model-cohost-vision-p150 started 2026-12-10T19:21:03.664299789Z image tt-model/cohost-vision:47e832b6b3ef devices /dev/tenstorrent/0 
+
+$ tt robotics status
+NAME     MODEL                                     ROLE        CHIPS  HEALTH  ENDPOINT                   UPTIME   GROUP
+hamer    HaMeR                                     perception  0      ready   http://127.0.0.1:21000     48.0s    vision (reference)
+gaze     Gaze-LLE                                  perception  0      ready   http://127.0.0.1:21001     48.0s    vision (reference)
+rfdetr   RF-DETR                                   perception  0      ready   http://127.0.0.1:21002     48.0s    vision (reference)
+vggt     VGGT-1B                                   perception  0      ready   http://127.0.0.1:21003     48.0s    vision (reference)
+whisper  Whisper large-v3                          perception  1      ready   http://127.0.0.1:21010     17h 32m  speech (reference)
+s2pro    S2 Pro                                    -           1      ready   http://127.0.0.1:21011     17h 32m  speech (reference)
+music3   MiniMax Music 3                           -           1      ready   http://127.0.0.1:21012     17h 32m  speech (reference)
+llm      jashansinghTT/gpt-oss-20b-blackhole-fast  -           2      ready   http://127.0.0.1:21020/v1  17h 32m  (reference)
+   Reference app: not running (tt-robotics ui starts it)
+   Free chips: 3
+
+dmesg (pin/tenstorrent, last 5):

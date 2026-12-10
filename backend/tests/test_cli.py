@@ -44,7 +44,7 @@ def test_help_shows_the_panels_in_the_order_of_the_work_and_hides_the_old_verbs(
     assert panels[0] == "Run" and panels[-1] == "Reference app"
     assert [p for p in panels] == sorted(panels, key=out.index)
     rows = [line.split()[1] for line in out.splitlines() if line.startswith("│ ") and line[2] not in " -"]
-    assert rows[:3] == ["list", "serve", "logs"] and rows[-2:] == ["demo", "ui"]
+    assert rows[:5] == ["list", "serve", "status", "stop", "logs"] and rows[-2:] == ["demo", "ui"]
     assert not {"up", "down", "skill", "recipes", "jobs"} & set(rows)   # hidden aliases (v3 D3)
 
 
@@ -159,8 +159,3 @@ def test_ui_starts_the_app_when_it_is_not_running_and_records_it_for_demo_down(m
     assert stack.read_state()["app"] == {"started_by_tt_robotics": True, "pid": 4242, "port": 8711, "url": "http://127.0.0.1:8711"}
     assert "ssh -L 8711:127.0.0.1:8711" in res.stderr
     stack.state_path().unlink()
-
-
-def test_logs_takes_a_job_id_and_says_what_to_do_with_anything_else():
-    res = runner.invoke(app, ["logs", "gr00t"])
-    assert res.exit_code == 2 and "gr00t is not a job id" in res.stderr and "tt-robotics demo jobs" in res.stderr

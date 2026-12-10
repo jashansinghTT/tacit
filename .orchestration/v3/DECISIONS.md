@@ -202,4 +202,30 @@ Numbered, newest last, one paragraph each: what was decided and why. Cite them a
     (3) policy serves X-VLA again (about a minute) and leaves it serving for sim, the UI and qa. Why: stopping and
     starting X-VLA costs a minute, so both cards get clean, unshared time on the chip, and nobody's numbers are
     measured on a loaded host by accident.
+    Amended 19:05 UTC: the first `--load` run overran (18:59:08-19:04:08, killed by its own 300 s timeout, no result;
+    the box was already at load about 11 and the extra processes starved X-VLA's host-side image encoder). The loaded
+    measurement now stops itself (60 s by default, whatever count completes) and loads half the cores by default;
+    its rerun (bounded in code, 0dbe842) comes after train's window (chip 3 lent to train 19:06-19:36 UTC), with
+    X-VLA serving again and no other card measuring.
+
+28. **The vision co-host hung under our load burst: core restarts it through tt; loaded runs cap their concurrency
+    (lead, 2026-12-10).** Chip 0's vision co-host (HaMeR, Gaze-LLE, RF-DETR, VGGT in one process) has answered nothing
+    since 19:02:40 UTC, all five ports time out, one thread spins at about 110% CPU, and connections pile up; the hang
+    began inside policy's overrunning `--load` run, which sent bursts of concurrent `/predict`. The stack is the
+    team's to restart through tt (D2): core stops only the vision group through tt/tt-model and serves it again
+    (speech, gpt-oss and the app on :8710 untouched), checks all five ports answer, and records it. A loaded bench
+    keeps at most one request in flight per perception member, checks the co-host answers before it starts, and stops
+    the moment it stops answering. That a co-host can hang under concurrent requests is a finding for tt-cohost's
+    owner (through the user), written in `evidence/core/`. Clients outside this team (the app on :18714 and another
+    session's uvicorn) also call this co-host; a restart briefly drops them too, and it is down for them already.
+
+29. **Stopping the running demo stack: try once with the reason, never route around a refusal (lead, 2026-12-10).**
+    `demo down`/`up` from cold (679.1, 679.2, steps 5-6) and restarting the hung vision co-host (D28) both stop models
+    that serve now. The user gave the team this stack (D2), but core's session guard refused a stop once already, and
+    the co-hosts also serve clients outside this team (the app on :18714, another session's server). So: core runs the
+    stop through tt with the reason stated (D2, D28); if a guard refuses, core stops there and reports the wording, and
+    no other session repeats the attempt. The refused rows become NOT RUN: Needs you (the user's go-ahead to stop the
+    shared demo stack), and meanwhile core proves what needs no cold stop: a second `demo up` says "already running",
+    a held chip is refused by name, rollback and `down` of only what `up` started run in tests and on fakes. The cold
+    cycle is scheduled after this evening's chip-3 work, when no card is measuring.
 
