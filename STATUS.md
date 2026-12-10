@@ -4,6 +4,19 @@
 > as written on 2026-12-01 and keeps the old name, command (`tacit`), state directory (`~/.tacit`) and variables
 > (`TACIT_*`). The old names still work: `backend/tt_robotics/_legacy.py` lists exactly what is kept and when to remove it.
 
+## v3: the `tt robotics` experience (in progress)
+
+Updated: 2026-12-10 17:32 UTC by the planning session
+
+**State: starting.** The v3 team finishes every ticket of DEVSTACK-673 ("tt robotics", 674-687 and 706 without the org
+transfer) inside this repository, with tt-cli as a thin forwarder (`tt robotics …` → `tt-robotics …`), from the
+terminal and the web UI, each step used once as a person would before the next. Plan: `.orchestration/v3/PLAN.md`;
+decisions: `.orchestration/v3/DECISIONS.md`; per-ticket checks: `.orchestration/v3/ACCEPTANCE.md`. Team in tmux
+`tt-robotics-v3` (core, policy, train, ui, cli; data, qa, docs staged); the lead loop runs every 30 minutes.
+
+**Needs you:** nothing yet. Later: push and tag, the tt-cli PR, the org moves, Jira updates (drafts in
+`.orchestration/v3/tickets/`).
+
 ## v2 (in progress)
 
 Updated: 2026-12-01 00:54 UTC by the lead (tacit-v2-lead)

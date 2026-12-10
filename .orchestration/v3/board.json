@@ -1,0 +1,98 @@
+{
+  "project": "tt-robotics-v3",
+  "updated_at": "2026-12-10T17:30:00+00:00",
+  "epic": "DEVSTACK-673",
+  "hardware": {
+    "chips": {
+      "0": "core",
+      "1": "core",
+      "2": "core",
+      "3": "policy"
+    },
+    "note": "2026-12-10: the user gave the v3 team all four chips (v3 D2). core owns the demo stack (vision 0, speech 1, gpt-oss 2); policy owns chip 3 (GR00T N1.7 hung there since 01:49Z). The lead lends chip 3 to train after policy's first hardware result. Only the owner serves or stops models on a chip, through tt or tt-model.",
+    "disk_floor_gb": 60
+  },
+  "cards": [
+    {
+      "id": "core",
+      "enabled": true,
+      "title": "Run stage: command layout, list, serve, status, stop, logs, demo on one stack file, serve --stack",
+      "tickets": ["DEVSTACK-674", "DEVSTACK-675", "DEVSTACK-676", "DEVSTACK-677", "DEVSTACK-679", "DEVSTACK-706"],
+      "worktree": "~/tacit-wt/v3-core",
+      "branch": "v3/core",
+      "merge_gate": "backend + contract tests green; slice's ACCEPTANCE rows PASS with evidence; human pass; verification-loop report",
+      "handoff": ".orchestration/v3/cards/core/handoff.md"
+    },
+    {
+      "id": "policy",
+      "enabled": true,
+      "title": "Integrate stage: policy-server contract, fixtures, reference server, spec, check, bench; bundles on chip 3",
+      "tickets": ["DEVSTACK-681", "DEVSTACK-682", "DEVSTACK-683", "DEVSTACK-684"],
+      "worktree": "~/tacit-wt/v3-policy",
+      "branch": "v3/policy",
+      "merge_gate": "backend + contract + sim tests green; slice's ACCEPTANCE rows PASS or NOT RUN with reason; human pass; verification-loop report",
+      "handoff": ".orchestration/v3/cards/policy/handoff.md"
+    },
+    {
+      "id": "train",
+      "enabled": true,
+      "title": "Train and Simulate stages: tt_rsl_rl on the chips, chip holders and claims, --take-chips, sim",
+      "tickets": ["DEVSTACK-680", "DEVSTACK-685"],
+      "worktree": "~/tacit-wt/v3-train",
+      "branch": "v3/train",
+      "merge_gate": "backend + sim tests green; slice's ACCEPTANCE rows PASS or NOT RUN with reason; human pass incl. a real Ctrl-C; verification-loop report",
+      "handoff": ".orchestration/v3/cards/train/handoff.md"
+    },
+    {
+      "id": "ui",
+      "enabled": true,
+      "title": "The same experience in the browser: Robotics section (Models, model Spec/Check/Bench/Sim, Train, Datasets)",
+      "tickets": ["UI of DEVSTACK-675..686"],
+      "worktree": "~/tacit-wt/v3-ui",
+      "branch": "v3/ui",
+      "merge_gate": "typecheck, lint, unit, build, mock browser + axe light/dark green; real-API browser run; human pass; browser-qa verdict",
+      "handoff": ".orchestration/v3/cards/ui/handoff.md"
+    },
+    {
+      "id": "cli",
+      "enabled": true,
+      "title": "tt-cli: tt robotics as a thin forwarder to tt-robotics; the team's local integration tt",
+      "tickets": ["DEVSTACK-675 (tt side)"],
+      "repo": "tenstorrent/tt-cli (local only)",
+      "worktree": "~/tt-cli-wt/robotics",
+      "branch": "jashan/tt-robotics",
+      "merge_gate": "tt-cli suite green; small in-scope diff; human pass with the integration tt; PR.md; verification-loop report",
+      "handoff": ".orchestration/v3/cards/cli/handoff.md"
+    },
+    {
+      "id": "data",
+      "enabled": false,
+      "title": "Adapt stage: dataset validate/convert against a spec, finetune job shape and honest backends",
+      "tickets": ["DEVSTACK-686"],
+      "worktree": "~/tacit-wt/v3-data",
+      "branch": "v3/data",
+      "merge_gate": "suites green; 686 rows PASS or NOT RUN with reason; human pass; verification-loop report",
+      "handoff": ".orchestration/v3/cards/data/handoff.md"
+    },
+    {
+      "id": "qa",
+      "enabled": false,
+      "title": "Acceptance on the real stack as a new user: CLI and browser, automated where possible, regressions",
+      "tickets": ["all"],
+      "worktree": "~/tacit-wt/v3-qa",
+      "branch": "v3/qa",
+      "merge_gate": "acceptance tests green on the real stack or failing only on reported bugs; evidence; browser-qa verdicts",
+      "handoff": ".orchestration/v3/cards/qa/handoff.md"
+    },
+    {
+      "id": "docs",
+      "enabled": false,
+      "title": "User guide, walkthroughs, demo walkthrough, contribution guide, README tables, blog draft, ticket notes",
+      "tickets": ["DEVSTACK-687"],
+      "worktree": "~/tacit-wt/v3-docs",
+      "branch": "v3/docs",
+      "merge_gate": "docs/help agreement test green; every walkthrough re-run on this box; verification-loop report",
+      "handoff": ".orchestration/v3/cards/docs/handoff.md"
+    }
+  ]
+}

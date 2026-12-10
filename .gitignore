@@ -8,6 +8,10 @@ data/
 .orchestration/v2/cards/*/pid
 .orchestration/v2/cards/*/session_id
 .orchestration/v2/*heartbeat
+# v3 team runtime files
+.orchestration/v3/cards/*/pid
+.orchestration/v3/cards/*/session_id
+.orchestration/v3/*heartbeat
 logs/
 .tools/
 build/

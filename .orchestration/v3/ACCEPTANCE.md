@@ -1,0 +1,166 @@
+# v3 acceptance: every ticket's definition of done, and how it is checked here
+
+One row per definition-of-done point of each ticket in DEVSTACK-673, in the ticket's words (shortened), adapted to v3 D1
+(the experience lives in TT-Robotics; `tt robotics …` forwards to `tt-robotics …`). Status: `PENDING`, `PASS`
+(evidence path), `FAIL` (what failed), or `NOT RUN` (why, and whose it is). The owning card makes an item pass; `qa`
+confirms it independently on the real stack; the lead keeps this file current.
+
+"Human" means checked by using it as a person would: a fresh `bash -l`, only the documented commands, and for UI a
+real browser on the real backend (v3 D14).
+
+## DEVSTACK-674 — several models from one deployment file (here: `serve --stack`, `stop --stack`, `demo`) — core
+
+| # | Done means | How it is checked here | Status |
+|---|---|---|---|
+| 674.1 | The tt-model in use includes `deploy` | tt's pinned tt-model (d121c50) has `deploy up/down/status`; `tt robotics serve --stack` uses that binary | PENDING |
+| 674.2 | Bringing up a deployment file exits 0 only when every endpoint answers | `tt robotics serve --stack stacks/gr00t-perception.yaml` (and tt-model-manager's two examples where chips allow) on this box; a deliberately unreachable instance makes it exit non-zero | PENDING |
+| 674.3 | A failed instance rolls the deployment back with one failure card naming it; `--keep-going` keeps the rest | fault-injected instance (bad port or missing model) on the box and in tests | PENDING |
+| 674.4 | Listing a deployment's instances as JSON (chips, port, base URL, health) | `tt robotics status --json` filtered by `--stack FILE` | PENDING |
+| 674.5 | Stopping a deployment stops every instance | `tt robotics stop --stack FILE`, then `docker ps` shows none of them | PENDING |
+| 674.6 | Tests: flag conflicts, pull-missing step, JSON shape, with a fake tt-model | `backend/tests` / `tests/contract` | PENDING |
+
+## DEVSTACK-675 — the `tt robotics` group and `tt robotics list` — core (+ cli)
+
+| # | Done means | How | Status |
+|---|---|---|---|
+| 675.1 | `tt robotics --help` shows the group and its subcommands in developer order | human: `tt robotics --help` through the forwarder build | PENDING |
+| 675.2 | On this box, `tt robotics list` shows the GR00T and X-VLA bundles and nothing that is not a robotics model (perception models marked as such, v3 D5) | human | PENDING |
+| 675.3 | Verified and unverified bundles differ visibly in the table and in `--json` | human + test | PENDING |
+| 675.4 | `tt robotics list` and `tt model list` return the same data for the same model | test comparing both JSONs on this box | PENDING |
+| 675.5 | Tests cover the filter and the JSON shape | tests | PENDING |
+| 675.UI | The Models page lists the same rows, with the same verified marking, and shows the command | human, browser | PENDING |
+
+## DEVSTACK-676 — `tt robotics serve` — core
+
+| # | Done means | How | Status |
+|---|---|---|---|
+| 676.1 | Serving a GR00T bundle ends with a ready card and an answering endpoint | human on chip 3; N1.7 hangs here (v2 D37), so the first GR00T that starts on this box (N1.6/N1.5), else NOT RUN with the evidence | PENDING |
+| 676.2 | `serve --stack` brings up the shipped stack file | human | PENDING |
+| 676.3 | An unverified bundle asks for confirmation; `--yes` skips it | human + test | PENDING |
+| 676.4 | `--dry-run`, `--detach`, `--offline`, `--json` behave as on `tt serve` | test with a fake tt + human `--dry-run` | PENDING |
+| 676.5 | Same tt-model invocation as `tt serve` for the same input | test (recorded argv of `tt serve` vs `tt robotics serve`) | PENDING |
+| 676.UI | Serve from the Models page: confirmation for unverified, the command, a live log, the ready state | human, browser | PENDING |
+
+## DEVSTACK-677 — `tt robotics status`, `stop`, `logs` — core
+
+| # | Done means | How | Status |
+|---|---|---|---|
+| 677.1 | With a policy and a perception stack running, one row per model incl. each co-host member, right chips and endpoints | human on the box | PENDING |
+| 677.2 | `--json` gives the same data in a stable shape | test + fixture | PENDING |
+| 677.3 | `stop --stack FILE` stops everything the stack started and nothing else | human (a model started outside the stack keeps running) | PENDING |
+| 677.4 | A model in a long request shows as busy | human (hold a long request on a co-host member while `status` runs) + test | PENDING |
+| 677.5 | Tests cover a co-host container fixture with several published ports | tests | PENDING |
+| 677.UI | Running models on the Models page: busy/ready/down, Stop and Logs with their commands | human, browser | PENDING |
+
+## DEVSTACK-678 — co-host support (dependency)
+
+| # | Done means | How | Status |
+|---|---|---|---|
+| 678.1 | tt-model-manager #214 and #215 merged | merged 2026-11-30 | PASS (GitHub) |
+| 678.2 | The co-host runtime lives in the tenstorrent org | still `jashansinghTT/tt-cohost` | NOT RUN: Needs you (org move) |
+| 678.3 | tt-cli's pinned tt-model can serve a co-host package | tt-cli main pins d121c50 (since #144); served on this box in v2 upstream step 5 | PASS (v2 evidence/upstream/5-hardware-check.md); re-checked by core |
+| 678.4 | Vision co-host built by `tt-model package`, published, outputs match standalone | built and checked (pcc 1.0) in v2 upstream step 3; not published | built: PASS; published: NOT RUN: Needs you |
+| 678.5 | `tt serve` of the published speech co-host package on a clean QuietBox 2 with released tt-cli | needs #139 released | NOT RUN: Needs you (#139); core re-checks with the integration build |
+
+## DEVSTACK-679 — `tt robotics demo` — core
+
+| # | Done means | How | Status |
+|---|---|---|---|
+| 679.1 | `demo up` ends with all models healthy and the app at the printed URL | human, cold, on this box (8 of 9 if GR00T N1.7 still hangs: say so) | PENDING |
+| 679.2 | `demo down` leaves no demo containers or processes and frees all four chips | human + `docker ps`, `/dev/tenstorrent` holders | PENDING |
+| 679.3 | Running `up` twice does not start a second copy | human | PENDING |
+| 679.4 | A new person starts and stops it from the documentation alone | qa, following `docs/robotics/` only | PENDING |
+| 679.5 | Output says reference app, not a product; names the non-commercial models | human | PENDING |
+| 679.6 | `deploy/stack.sh`, `deploy/pull-models.sh`, hard-coded paths replaced by a stack file | grep + review | PENDING |
+
+## DEVSTACK-680 — `tt robotics train` — train
+
+| # | Done means | How | Status |
+|---|---|---|---|
+| 680.1 | The framework's results on a QuietBox 2 written down: which tasks, how long, how many chips | `evidence/train/qb2-results.md`, from runs on this box | PENDING |
+| 680.2 | `train` runs at least one task end to end on this box and produces a checkpoint | human | PENDING |
+| 680.3 | With models served: only free chips, or with the flag stop and restore them; never opens a held chip | human + tests (holders, claims, namespace isolation) | PENDING |
+| 680.4 | Ctrl-C stops cleanly and releases the chips | human (SIGINT mid-run; chips free after; served models restored) | PENDING |
+| 680.5 | The trained policy loads and runs in the framework's simulator | human (`sim --checkpoint`, a video) | PENDING |
+| 680.6 | A walkthrough covers one task from start to checkpoint | docs | PENDING |
+| 680.UI | Train page: free/held chips, start, progress, checkpoint, playback | human, browser | PENDING |
+
+## DEVSTACK-681 — policy-server contract — policy
+
+| # | Done means | How | Status |
+|---|---|---|---|
+| 681.1 | Contract written, agreed with the bundle author, published in tt-model-manager docs | written here; agreement and publishing: NOT RUN: Needs you (Hyunggi, tt-model-manager PR) | PENDING |
+| 681.2 | X-VLA serves a structured `/info` and a `/demo` that passes against its own server | a patch for the bundle, tested against the X-VLA server on chip 3 if it starts; publishing: Needs you | PENDING |
+| 681.3 | All four bundles pass a device-free contract check against recorded responses | `tests/fixtures/policy/*` + test | PENDING |
+| 681.4 | No per-model code to read a bundle's inputs, outputs or timing | review + test (adapter for X-VLA is the one documented exception until 681.2 lands) | PENDING |
+
+## DEVSTACK-682 — `tt robotics spec` — policy
+
+| # | Done means | How | Status |
+|---|---|---|---|
+| 682.1 | With N1.5, N1.6 or N1.7 served, the right cameras, state, actions and horizon (1 camera/16 for N1.5-1.6; 2 cameras x 2 frames/40 for N1.7) | human on a served GR00T if one starts; recorded `/info` for all three | PENDING |
+| 682.2 | `--json` stable and documented | test + docs | PENDING |
+| 682.3 | No policy running → says so and points to `tt robotics serve` | human | PENDING |
+| 682.4 | No per-version GR00T code | review | PENDING |
+| 682.5 | Tests use recorded `/info` from each bundle | tests | PENDING |
+| 682.UI | Spec tab of a running policy | human, browser | PENDING |
+
+## DEVSTACK-683 — `tt robotics check` — policy
+
+| # | Done means | How | Status |
+|---|---|---|---|
+| 683.1 | With a GR00T bundle served, passes and reports action shape and timing | human (GR00T if one starts; the reference server always) | PENDING |
+| 683.2 | A wrong observation (missing camera, wrong frame size, wrong state width) fails naming the field | human + tests | PENDING |
+| 683.3 | `--print` emits a curl command that works when pasted | human (paste it) | PENDING |
+| 683.4 | `tt model check` on a robotics bundle sends the same request | via the forwarder (cli) or NOT RUN with the reason (v3 D1) | PENDING |
+| 683.5 | Tests use recorded `/demo` and `/predict` | tests | PENDING |
+| 683.UI | Check tab: run, field errors, copy curl | human, browser | PENDING |
+
+## DEVSTACK-684 — `tt robotics bench` — policy
+
+| # | Done means | How | Status |
+|---|---|---|---|
+| 684.1 | A policy served alone: numbers consistent with its model card | human (GR00T if one starts; otherwise the policy that serves, with the card's numbers cited) | PENDING |
+| 684.2 | `--load` with the perception stack running: degraded numbers and the control rate | human, with core's stack up | PENDING |
+| 684.3 | Device time read correctly per server (`timing_ms.device` GR00T, `timing_ms.inference` X-VLA) | tests on fixtures + human | PENDING |
+| 684.4 | Repeatable within a stated tolerance across three quiet runs | human, three runs | PENDING |
+| 684.5 | A walkthrough explains the output | docs | PENDING |
+| 684.UI | Bench tab: run, split latencies, control rate, alone vs loaded side by side | human, browser | PENDING |
+
+## DEVSTACK-685 — `tt robotics sim` — train
+
+| # | Done means | How | Status |
+|---|---|---|---|
+| 685.1 | A served GR00T policy in a MuJoCo closed loop for a full episode with no errors | human if a GR00T serves here; the loop is also run on the reference server | PENDING |
+| 685.2 | Connects to Isaac Sim on an NVIDIA GPU (same machine or network) | the bridge, tested with a loopback fake env; Isaac itself: NOT RUN (no GPU here) | PENDING |
+| 685.3 | Never reports task success for the smoke test unless a task check is configured | test + human | PENDING |
+| 685.4 | A walkthrough covers both simulators | docs | PENDING |
+| 685.UI | Sim tab (served policy) and checkpoint playback (Train) | human, browser | PENDING |
+
+## DEVSTACK-686 — `tt robotics dataset` and `finetune` — data
+
+| # | Done means | How | Status |
+|---|---|---|---|
+| 686.1 | Validates a LeRobot dataset and a ROS bag against a served model's spec, mismatches by field | human + tests (fixtures: a matching and a mismatching dataset of each kind) | PENDING |
+| 686.2 | `finetune` runs end to end and the checkpoint is servable | no VLA fine-tuning framework exists: the job shape, chip rules and a clear "not available" for GR00T-class models; NOT RUN (Q1 2027) unless a backend exists | PENDING |
+| 686.3 | The hardware a fine-tuning job needs is documented | docs | PENDING |
+| 686.4 | A walkthrough from data preparation to serving | docs (as far as it runs) | PENDING |
+| 686.UI | Datasets page: validate, convert, field errors | human, browser | PENDING |
+
+## DEVSTACK-687 — docs — docs
+
+| # | Done means | How | Status |
+|---|---|---|---|
+| 687.1 | A first-time user completes the first walkthrough (list, serve, spec, check, bench) without help | qa follows it on this box | PENDING |
+| 687.2 | Every shipped command has `--help` and a walkthrough, and they agree | test | PENDING |
+| 687.3 | The contribution guide is published and linked from this README and the tt-cli README | in the repo and the forwarder branch; publishing: Needs you (push) | PENDING |
+| 687.4 | The blog draft is ready for review | `docs/robotics/blog-draft.md` | PENDING |
+
+## DEVSTACK-706 — publish (transfer skipped, v3 D13) — core + docs
+
+| # | Done means | How | Status |
+|---|---|---|---|
+| 706.1 | Public in the tenstorrent org, OSPO review passed | | NOT RUN: Needs you (user deferred it) |
+| 706.2 | A tagged release that `demo up` can fetch on a clean box | local tag; the forwarder installs from it locally; fetch from GitHub: Needs you (push) | PENDING |
+| 706.3 | README and `demo up` say HaMeR/MANO and VGGT are non-commercial | human | PENDING |
+| 706.4 | No dependency on a private tt-model build | tt-model main d121c50 + tt-cohost since v2 upstream | PASS (v2 evidence/upstream); re-checked by core |

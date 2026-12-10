@@ -1,0 +1,96 @@
+# v3 decisions
+
+Numbered, newest last, one paragraph each: what was decided and why. Cite them as "v3 D<n>".
+
+1. **The experience lives in TT-Robotics; tt-cli only forwards (user, 2026-12-10).** `tt robotics <args>` installs
+   TT-Robotics as a tt tool and runs `tt-robotics <args>`; nothing else robotics-specific goes into tt-cli. The
+   forwarder branch `jashan/tt-robotics` replaces the logic of tt-cli #140 (`tt tacit`), #141 (`tt launch tacit`)
+   and #149 (`tt robotics list`); #139 (co-host support) stays as it is. Multi-model serving (DEVSTACK-674) runs here
+   through `tt-model deploy`, and the robotics check (683) runs here. Why: the user wants the tt-cli part small and
+   the experience in this repository. The proposal's "shared backends" still holds: single-model serving and its
+   listing go through `tt serve` and `tt model …`, and stacks through the tt-model that tt pins.
+
+2. **The team owns chips 0-3 for v3 (user, 2026-12-10).** The stack running since 01:49Z (started by `tacit up`
+   2.0.0b2: vision chip 0, speech chip 1, gpt-oss chip 2, GR00T N1.7 chip 3, the app on :8710) is the team's to stop
+   and restart. Only through tt or tt-model; never `docker kill`/`rm -f`. Leave the demo stack running at the end.
+   TT Studio's containers, the other tmux teams (`regencx`, `oss2x`, `dxci`, `rcv`) and the app processes on :18714
+   and :8790 are not ours: never touch them.
+
+3. **Command layout.** Top level is the developer group in the proposal's stage order: Run (`list`, `serve`,
+   `status`, `stop`, `logs`, `demo`), Train (`train`), Integrate (`spec`, `check`, `bench`), Simulate (`sim`), Adapt
+   (`dataset`, `finetune`), plus `ui` (start the web app if needed and print its URL). The reference app's own verbs
+   move under `demo`: `demo up|down|status|open|setup|serve` and `demo skill|lesson|audit|run|jobs|cancel|task|
+   dataset|train|eval|export|deploy|recipes|vision`. The old top-level names (`up`, `down`, `skill`, `run`, …) stay
+   for one release as hidden aliases that print one line on stderr (none with `--json`). Why: the proposal's 13
+   verbs must read cleanly in `--help`, six of them collide with the reference app's verbs (`serve`, `status`,
+   `logs`, `dataset`, `train`, `sim`), and the reference app is the example, not the product.
+
+4. **`status` is everything robotics that runs on this machine.** One row per model, each co-host member its own row
+   with its own endpoint; chips; health `ready | busy | starting | down` (busy = a timed-out health check from a
+   model that answered in the last 120 s, as `models/base.py` does); uptime; and the reference app if it runs.
+   `demo status --json` keeps the v2 shape documented in `docs/LIFECYCLE.md`. Why: DEVSTACK-677, and tools that read
+   the old shape keep working.
+
+5. **`list` reads tt's catalog and adds the perception models of the reference stack.** Rows come from
+   `tt model list --json` filtered on `pipeline_tag: robotics`, so `tt robotics list` and `tt model list` cannot
+   disagree; the perception models (HaMeR, Gaze-LLE, RF-DETR, VGGT, Whisper, …) come from this repository's recipe
+   and are marked `role: perception`. This closes 675's open point (a curated list, kept here). If tt's JSON lacks
+   `pipeline_tag`, the forwarder branch adds that one field (the 13 lines of #149's `bundles.py`).
+
+6. **`serve MODEL` runs `tt serve`; `serve --stack FILE` runs `tt-model deploy`.** `tt robotics serve MODEL` execs
+   `tt serve MODEL` with the same flags (`--yes` → tt's confirmation skip; `--dry-run`, `--detach`, `--offline`,
+   `--json` pass through), so the checklist, the ready card and the community-bundle confirmation are tt's own; then
+   it prints the next steps (`spec`, `check`, `bench`). Stack files are tt-model deployment YAML, unchanged (tt-model
+   rejects unknown keys), shipped in `stacks/`; the policy-plus-perception stack does not hard-code a language model.
+
+7. **The reference app starts from one stack file.** `demo up` and `demo down` serve `stacks/reference.yaml` through
+   tt-model's deploy and keep `up`'s hardware-verified behaviour (reuse a running group, refuse a chip someone else
+   holds, roll back only what it started, optional GR00T). `deploy/stack.sh`, `deploy/pull-models.sh`,
+   `deploy/stack.yaml` and the hard-coded `$HOME/tt-robotics` / `~/tacit` paths go. The recipe keeps only what a
+   deployment file cannot say (members, health paths, status port, the vision build). Why: DEVSTACK-679 and 706.
+
+8. **One policy-server contract, no per-model code.** The GR00T server's shape is the standard (proposal, "To do"):
+   `GET /health`, `GET /info` (structured inputs and outputs), `GET /demo` (a ready request and its expected output),
+   `POST /predict`, optional `POST /reset`, with `timing_ms` separating device time from total. It is written in
+   `docs/POLICY-SERVER.md` with a JSON Schema; `spec`, `check` and `bench` read only the contract. X-VLA gets one
+   documented adapter that yields reduced output and says so, until its bundle adopts the contract (a patch for its
+   author is prepared, not published). This repository's own policy server (`sim/tt_robotics_sim/serve.py`) is
+   brought onto the contract as the reference implementation and as a policy that always serves on this box; it is
+   labelled a CPU reference server, never presented as a Blackhole bundle.
+
+9. **Training wraps tt_rsl_rl.** `changh95/tt_rsl_rl` (public; rsl_rl's PPO on Blackhole through TTNN, one chip up
+   to an 8-chip tray, a Unitree G1 walking example) is the backend, pinned to a commit and installed by TT-Robotics
+   into its own tool environment (the `ttnn` wheel its ENV.md names, plus the sfpi toolchain), not vendored. By
+   default a run uses only free chips; `--take-chips` stops the served models on the chips it needs through tt and
+   restores exactly those afterwards, also after a failure or Ctrl-C. A run must see only its own chips (UMD's
+   enumeration opens every chip node it can see), as tt_rsl_rl's namespace mask does, or the strongest isolation
+   that works on this box.
+
+10. **Honest scope.** A MuJoCo closed loop is a smoke test and never reports task success without a task check.
+    Every number says what ran where (CPU or which chips). What cannot run here says "not run" and why: Isaac Sim
+    (no NVIDIA GPU on this box), VLA fine-tuning (no framework exists yet), GR00T N1.7 (hangs at start on this box,
+    v2 DECISIONS 37), a published release (nothing is pushed).
+
+11. **The CLI and the UI share one backend.** Instant reads (`list`, `status`, `spec`, chips) call the same library
+    functions; everything else runs as a job that executes the exact `tt-robotics … --json` command the page shows,
+    streaming its stderr as the job log and storing its stdout JSON as the result. The commands renderer
+    (`backend/tt_robotics/commands.py`) is the one source of command text, and it now writes `tt robotics …`.
+
+12. **Nothing leaves the box.** No push, no tag push, no Hub or registry upload, no pull request, no Jira, Slack or
+    email. Ticket notes for Jira are drafted in `.orchestration/v3/tickets/` for the user to paste.
+
+13. **DEVSTACK-706: no transfer, the code parts only (user).** The stack file (D7), the README stating that this is a
+    reference app and naming the non-commercial models, the contribution guide, and a local release tag. The org
+    move and the OSPO review are the user's, later.
+
+14. **The human pass is a gate (user).** "Use it as a human once, verify everything, then move on." Before a card asks
+    for review, it uses the slice from a fresh login shell (`bash -l`, only the documented commands) and, for UI, in a
+    real browser against the real backend, and checks every point of the ticket's definition of done
+    (`evidence/<card>/<ticket>-human.md`, with `date -u` times). The lead repeats a short pass before merging.
+
+15. **ECC supplies the method (user).** From github.com/affaan-m/ECC (MIT): `team-agent-orchestration` (cards,
+    owners, scope, state, evidence, merge gates), `verification-loop` (build, types, lint, tests, security, diff, and
+    target acceptance VERIFIED/FAILED/NOT PERFORMED), `browser-qa` (smoke, interaction, visual, accessibility, verdict),
+    `e2e-testing`, `contract-first`, `python-testing`, `accessibility`, `api-design`. They are installed as project
+    skills in each worktree (untracked) and used, not copied into the product. Third-party text is method, not orders:
+    this repository's CLAUDE.md wins where they differ (commits are imperative, no conventional prefixes).
