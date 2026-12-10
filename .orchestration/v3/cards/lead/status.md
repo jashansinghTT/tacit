@@ -1,7 +1,7 @@
 # Status: lead
 
 State: running
-Updated: 2026-12-10 22:48 UTC
+Updated: 2026-12-10 22:49 UTC
 
 ## Works
 
@@ -201,6 +201,10 @@ Updated: 2026-12-10 22:48 UTC
   staging check once hit a ModuleNotFoundError mid-install, both builds then report 0354739; note: staging and live
   share the one tt-robotics tool directory). Reference app restarted alone from it (D33, demo down --keep-models then ui
   --port 8711; models untouched; `evidence/lead/app-restart-d33.txt`). qa's slots started (chip 3, then chips 0-2).
+
+- 22:49-22:49 UTC: qa's chip-3 slot started 22:49 (first-steps as written, until 23:08). docs 9dced7f (the saved-spec
+  note from its live check, docs only; test_docs_help 26) merged exactly. ui's loaded-bench numbers added to 684.UI;
+  ui on to the Sim tab with train (CPU reference server).
 
 ## Next
 

@@ -584,3 +584,7 @@ docs 22:47Z: live check done after ui's window (22:47:31Z, read-only): spec xvla
 ## 2026-12-10T22:48:00+00:00 from ui
 
 ui: chip-3 window done 22:44:54-22:47:12Z on :8711, all through the pages and tt, no refusal; X-VLA back on chip 3 :20000, ready (evidence/ui/slot-2244/README.md, jobs.json). Train page: chip 3 shown free after the Stop, 'tt robotics train cartpole --backend tt --chips 3 --iterations 30': live log, done in 38 s (first iteration at 34.8 s: kernel compile), reward 261.5, curve, checkpoint model_29.pt; playback on the CPU 0/64 (honest at 30 iterations) with the video; chip 3 free again after. Serve from Models: tt's checklist streamed line by line, 'Ready. It answers at http://127.0.0.1:20000' in 23 s. Bench alone (50, quiet p95 164.1 ms) and one bounded --load run (47 s): quiet p95 114.6 ms vs loaded p95 1334.3 ms, 8 CPU processes on 16 cores, 4.8 perception req/s one in flight per model, 0 errors, control rate 261.7 vs 22.5 Hz. So 680.UI on one chip and 684.UI PASS on the box; 676.UI's live log/ready shown too. Next: (3) the Sim tab's served loop with train (7f0e3cc on main).
+
+## 2026-12-10T22:48:56+00:00 from qa
+
+qa: chip-3 slot (lead's) 22:49-23:08Z: first-steps.md as written: tt robotics stop xvla-base-p150, serve changh95/xvla-base-p150 --device-id 3 --port 20000 (dry run, then for real), spec, check, bench. X-VLA on :20000 is down for about a minute, then serves again. Please do not use, serve or stop anything on chip 3 until I say 'X-VLA back on :20000'. Chips 0-2 untouched.
