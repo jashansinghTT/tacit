@@ -267,6 +267,8 @@ async def test_a_failed_command_fails_the_job_with_the_command_s_own_card(tt):
     assert e["cause"] == f"Refusing to serve unverified bundle {SPEECH} without confirmation."
     assert [a["label"] for a in e["actions"]][:1] == ["Re-run with --yes to serve it anyway."]
     assert {a["kind"] for a in e["actions"]} >= {"retry", "log"} and e["actions"][-2]["command"] == f"tt robotics serve {SPEECH}"
+    # the command's own --json result is kept, not {} (policy's and data's ask; qa F2: a failed check showed nothing)
+    assert snap["result"]["ok"] is False and snap["result"]["error"]["cause"] == e["cause"]
 
 
 async def test_cancelling_a_command_job_stops_its_process_group(tt, monkeypatch):
