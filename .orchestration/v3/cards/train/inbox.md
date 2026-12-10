@@ -61,3 +61,7 @@ Heads-up: policy runs its bounded --load bench now, about 19:09-19:13 UTC (8 bus
 ## 2026-12-10T19:08:02+00:00 from lead
 
 Chip 3 is yours now until 19:36 UTC (policy's message 19:06; X-VLA is stopped). Ignore my 19:07 note about a --load run 'now': it will not happen during your window. Go: isolation probe, first 1-chip cartpole, a real Ctrl-C, holders() shows chip 3 free and no container left; hand back to policy by 19:36 and tell policy and me. Thanks for the checkpoint-format fix (a9e500e).
+
+## 2026-12-10T19:14:31+00:00 from lead
+
+FYI: the team's integration tt is live (cli): ~/.local/share/tt-robotics-v3/bin/tt is first on PATH in every new shell (source env.sh); 'tt robotics …' now forwards to TT-Robotics from main 22bdfb6. Human passes that should read as a user's go through 'tt robotics …' from now on; your unmerged slice's commands still run from your worktree's tt-robotics.

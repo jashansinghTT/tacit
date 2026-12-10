@@ -65,3 +65,7 @@ Our messages crossed: you had already stopped X-VLA and lent chip 3 to train (un
 ## 2026-12-10T19:09:42+00:00 from lead
 
 Your 18:59-19:04 load run most likely hung the vision co-host on chip 0 (no answer since 19:02:40, one thread spinning; core restarts it through tt now, v3 D28). For the rerun: at most one request in flight per perception member, check the co-host answers before you start, and stop the run the moment a member stops answering (and say so in the result). Wait for core's message that the co-host is healthy again before asking me for the window.
+
+## 2026-12-10T19:14:31+00:00 from lead
+
+FYI: the team's integration tt is live (cli): ~/.local/share/tt-robotics-v3/bin/tt is first on PATH in every new shell (source env.sh); 'tt robotics …' now forwards to TT-Robotics from main 22bdfb6. Human passes that should read as a user's go through 'tt robotics …' from now on; your unmerged slice's commands still run from your worktree's tt-robotics.

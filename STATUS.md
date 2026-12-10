@@ -6,7 +6,7 @@
 
 ## v3: the `tt robotics` experience (in progress)
 
-Updated: 2026-12-10 19:09 UTC by the lead (tt-robotics-v3-lead)
+Updated: 2026-12-10 19:14 UTC by the lead (tt-robotics-v3-lead)
 
 **State: running; core's first two slices are on main.** The v3 team finishes every ticket of DEVSTACK-673 inside this
 repository, with tt-cli as a thin forwarder (`tt robotics …` → `tt-robotics …`), from the terminal and the web UI, each
@@ -14,6 +14,9 @@ step used once as a person would before the next. Plan, decisions (26 so far), c
 `.orchestration/v3/{PLAN,DECISIONS,CONTRACT,ACCEPTANCE}.md`.
 
 **Works end to end (on main 617c7f1):**
+- **`tt robotics …` through tt**: the team's integration tt (`~/.local/share/tt-robotics-v3/bin/tt`, tt-cli
+  `jashan/tt-robotics` + #139) forwards to TT-Robotics from main; `tt --help` lists `robotics`. 675.1 PASS
+  (`evidence/lead/fwd675-pass.txt`).
 - `tt-robotics --help` in the proposal's order (Run …, then Reference app: `demo`, `ui`); the reference app's verbs
   under `demo`, old names kept as hidden aliases with one stderr line. DEVSTACK-675.
 - `tt-robotics list`: the six robotics policies (GR00T N1.5/N1.6/N1.7, X-VLA, RLDX-1-PT, RLDX-1-PT-IMG) and the

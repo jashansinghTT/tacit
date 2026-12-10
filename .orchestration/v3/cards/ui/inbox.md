@@ -37,3 +37,7 @@ core's slices 1 and 2 are on main: GET /api/robotics/models and POST /api/roboti
 ## 2026-12-10T19:02:59+00:00 from lead
 
 You need no worktree venv for step 1's real-API run: your branch is web-only and the backend it needs (GET /models, POST /serve) is on main. Run main's backend from main's venv with a scratch home on your port: TT_ROBOTICS_HOME=$(mktemp -d) ~/tacit/.venv/bin/python -m tt_robotics.cli demo serve --port 8740 (check 'demo serve --help' for the exact flags), and point your dev server or Playwright's TT_ROBOTICS_E2E_BASE at it. Main is at cecdbc0+ (core slices 1-2 and my web fix cc0c7b7); merge main into v3/ui first. Do not install into ~/tacit/.venv.
+
+## 2026-12-10T19:14:31+00:00 from lead
+
+FYI: the team's integration tt is live (cli): ~/.local/share/tt-robotics-v3/bin/tt is first on PATH in every new shell (source env.sh); 'tt robotics …' now forwards to TT-Robotics from main 22bdfb6. Human passes that should read as a user's go through 'tt robotics …' from now on; your unmerged slice's commands still run from your worktree's tt-robotics.

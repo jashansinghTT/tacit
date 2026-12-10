@@ -1,7 +1,7 @@
 # Status: lead
 
 State: running
-Updated: 2026-12-10 19:09 UTC
+Updated: 2026-12-10 19:14 UTC
 
 ## Works
 
@@ -33,6 +33,9 @@ Updated: 2026-12-10 19:09 UTC
 - 19:09 UTC: vision co-host (chip 0) hung since 19:02:40 (all ports time out, one thread ~110% CPU), most likely from
   policy's load burst. v3 D28: core restarts only the vision group through tt; loaded runs cap concurrency (1 in
   flight per member) and stop when a member stops answering; finding for tt-cohost's owner.
+- 19:14 UTC: cli's integration tt live (tt-cli c915da0 = 0a811a1 + #139, TT-Robotics main 22bdfb6); lead's forwarder pass
+  from bash -l: 675.1 PASS, 675.2 now on the strict pipeline_tag filter (17 robotics rows). Legacy-home notice on every
+  command sent to core as a papercut; all cards told to use `tt robotics …` for user-facing passes.
 
 ## Next
 
