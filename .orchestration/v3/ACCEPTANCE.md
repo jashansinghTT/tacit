@@ -45,11 +45,11 @@ real browser on the real backend (v3 D14).
 
 | # | Done means | How | Status |
 |---|---|---|---|
-| 677.1 | With a policy and a perception stack running, one row per model incl. each co-host member, right chips and endpoints | human on the box | PENDING |
-| 677.2 | `--json` gives the same data in a stable shape | test + fixture | PENDING |
-| 677.3 | `stop --stack FILE` stops everything the stack started and nothing else | human (a model started outside the stack keeps running) | PENDING |
-| 677.4 | A model in a long request shows as busy | human (hold a long request on a co-host member while `status` runs) + test | PENDING |
-| 677.5 | Tests cover a co-host container fixture with several published ports | tests | PENDING |
+| 677.1 | With a policy and a perception stack running, one row per model incl. each co-host member, right chips and endpoints | human on the box | PASS: 19:01 UTC, X-VLA on chip 3 and the reference stack: 9 rows, each co-host member its own row, chips and endpoints match docker (`evidence/core/677-human.md`, lead `evidence/lead/core677-pass.txt`) |
+| 677.2 | `--json` gives the same data in a stable shape | test + fixture | PASS: `{models, app, free_chips, command}`, each row a stable shape pinned by `test_status_json_is_stable`; GET /api/robotics/status the same (`evidence/core/677-human.md`, lead `evidence/lead/core677-pass.txt`) |
+| 677.3 | `stop --stack FILE` stops everything the stack started and nothing else | human (a model started outside the stack keeps running) | PENDING: comes with stacks (core step 6); `stop NAME` works, a co-host member alone is refused with the group to stop instead |
+| 677.4 | A model in a long request shows as busy | human (hold a long request on a co-host member while `status` runs) + test | PASS: S2 Pro `busy` (the co-host's device_owner) during a 25.5 s TTS request, then `ready`; the 120 s rule tested (`evidence/core/677-human.md`, lead `evidence/lead/core677-pass.txt`) |
+| 677.5 | Tests cover a co-host container fixture with several published ports | tests | PASS: `backend/tests/test_robotics_status.py` (21 tests) on recorded vision (21000-21004) and speech (21010-21013) co-hosts |
 | 677.UI | Running models on the Models page: busy/ready/down, Stop and Logs with their commands | human, browser | PENDING |
 
 ## DEVSTACK-678 — co-host support (dependency)

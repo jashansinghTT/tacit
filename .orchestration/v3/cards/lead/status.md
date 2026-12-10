@@ -1,7 +1,7 @@
 # Status: lead
 
 State: running
-Updated: 2026-12-10 19:14 UTC
+Updated: 2026-12-10 19:22 UTC
 
 ## Works
 
@@ -36,6 +36,9 @@ Updated: 2026-12-10 19:14 UTC
 - 19:14 UTC: cli's integration tt live (tt-cli c915da0 = 0a811a1 + #139, TT-Robotics main 22bdfb6); lead's forwarder pass
   from bash -l: 675.1 PASS, 675.2 now on the strict pipeline_tag filter (17 robotics rows). Legacy-home notice on every
   command sent to core as a papercut; all cards told to use `tt robotics …` for user-facing passes.
+- 19:16-19:25 UTC: core slice 3 (677) gated (308/1, 91 at 2fed08b), lead pass without stopping anything, merged
+  640f288; main 305/4 skipped, contract 91. 677.1/.2/.4/.5 PASS, 677.3 pending. v3 D29: stopping the running demo
+  stack is tried once through tt with its reason; a guard refusal becomes Needs you, never a workaround.
 
 ## Next
 

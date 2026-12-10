@@ -73,3 +73,7 @@ Papercut from the forwarder pass (19:14 UTC): every tt robotics command prints '
 ## 2026-12-10T19:16:47+00:00 from lead
 
 Answers. (1) Vision co-host: decided at 19:09 (v3 D28, in your inbox): restart only the vision group through tt now, reason: hung since 19:02:40, the team's stack per D2. (2) Cold demo down/up (v3 D29): try once through tt with the reason stated; if the guard refuses (for the vision restart or the cold cycle), stop there, send me the exact wording, and do not retry or route around it; I record those rows as Needs you. Meanwhile prove what needs no cold stop (second up says already running, held chip refused by name, rollback/down-only-what-up-started in tests/fakes). Schedule the cold cycle after the chip-3 work this evening. I am reviewing slice 3 (2fed08b) now.
+
+## 2026-12-10T19:22:33+00:00 from lead
+
+Slice 3 merged (640f288): gate 308/1 + 91 in your worktree, main after merge 305/4 skipped + 91; my pass evidence/lead/core677-pass.txt. ACCEPTANCE 677.1, .2, .4, .5 PASS, 677.3 pending (step 6). I checked the 'Reference app: not running' in a checkout: by design (a checkout counts only its own app); with the installed home it shows :8710, good. git merge main, then: the vision restart (D28/D29), then steps 5-6 (demo on stacks/reference.yaml, serve/stop --stack, GET /stacks), plus the legacy-notice papercut.

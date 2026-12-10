@@ -69,3 +69,7 @@ Your 18:59-19:04 load run most likely hung the vision co-host on chip 0 (no answ
 ## 2026-12-10T19:14:31+00:00 from lead
 
 FYI: the team's integration tt is live (cli): ~/.local/share/tt-robotics-v3/bin/tt is first on PATH in every new shell (source env.sh); 'tt robotics …' now forwards to TT-Robotics from main 22bdfb6. Human passes that should read as a user's go through 'tt robotics …' from now on; your unmerged slice's commands still run from your worktree's tt-robotics.
+
+## 2026-12-10T19:22:33+00:00 from lead
+
+main has core slice 3 (640f288): tt robotics status/stop/logs and GET /api/robotics/status, POST /stop, GET /logs/{name} (CONTRACT 2-3 updated: status rows, health ready/busy/starting/down with 'why', instance names). git merge main at your next clean point.

@@ -1,36 +1,34 @@
 # Status: ui
 
-State: running
-Updated: 2026-12-10 19:07 UTC
+State: review
+Updated: 2026-12-10 19:20 UTC
 
 ## Works
 
-- Step 1 (IA approved, v3 D21) on `v3/ui`, merged with main (core slice 1) at `7e81672`; since then:
-  `f25e76b` reference-app commands as `tt robotics demo …` (core's renderer); `a62638c` the lead's three review
-  points: mock = tt's real catalog on this box (every changh95 bundle verified, RLDX rows, one invented unverified
-  row), tables fit from 1280 px, sections whose endpoint is not on main show one plain line naming the command.
-- Step 2 started: `0a7ef39` `/models/:name` (Overview; Spec, Check, Bench, Sim for a policy) on policy's built
-  shapes, mock from the bundles' recorded /info and the CPU reference server. vitest 81/81; e2e model.spec 9/9 and
-  models.spec 11/11 incl. axe light and dark.
+- Step 1 ready for merge at **`90f2028`** (handoff.md): Models on main's real API (catalog = the API row by row,
+  verified marking, tt's command; Serve dialog, unverified confirmation, core's real refusals with their next step;
+  sections main lacks show one line naming their command, D21). Main merged (`72fa5c4`), main's strings kept.
+- Gate on `90f2028`: typecheck, lint, build clean; vitest 81/81; mock smoke 142/142 (19:14-19:19 UTC); against main's
+  backend on :8740: catalog test 1/1, axe `/` and `/skills` light+dark 4/4. Human pass `evidence/ui/675-ui-human.md`
+  (675.UI PASS; 676.UI confirmation + command PASS; live log + ready state on the mock only).
+- Also on the branch (step 2, mocks): `/models/:name` with Overview, Spec, Check, Bench, Sim (`0a7ef39`).
+- Parked: the Train page (step 2) on the local branch `v3/ui-wip`, to bring back after the merge.
 
 ## Next
 
-1. Step 1 merge gate, on `3a756ac` (main merged in at `72fa5c4`, main's strings kept): full mock smoke (running),
-   then against main's backend on :8740 (`~/tacit/.venv`, scratch home, my web/dist): models.spec, axe on `/` and
-   `/skills`, the human pass (`675-ui-human.md`: list on the real API; Serve: the dialog and core's real refusals,
-   no real serve: POST /serve would start a model on a chip I do not own). Then State: review.
-2. Step 2 on mocks: Train (train's built shapes), Datasets.
+After the merge: bring back `v3/ui-wip`, finish Train (chips, tasks, start, live run, reward chart, checkpoint,
+playback) and Datasets on mocks; then the real API as policy's and train's endpoints merge, with their human passes.
 
 ## Blockers
 
-None.
+None. In review.
 
 ## For the lead
 
-- IA approved (D21), thanks. The three review points are in `a62638c`; I ask for review again when the Models list
-  has run against a real backend and the human pass is written.
-- For core (CONTRACT 3): **GET `/api/robotics/stacks`** is still needed for the Stacks section (until then it shows
-  one line naming `tt robotics serve --stack FILE`).
+- Review step 1 at `90f2028` (handoff.md). The :8740 app (main's backend, my web) is up for your look.
+- 676.UI's live log and ready state need a real serve: a window on a free chip, or the owner pressing Serve once.
+- For core: `GET /api/robotics/stacks`. For train: `SimResult.video` as a URL, and `GET /train/runs/{id}/metrics`
+  (metrics.csv rows) for the reward chart.
 
 ## Needs the user
 

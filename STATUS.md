@@ -6,7 +6,7 @@
 
 ## v3: the `tt robotics` experience (in progress)
 
-Updated: 2026-12-10 19:14 UTC by the lead (tt-robotics-v3-lead)
+Updated: 2026-12-10 19:22 UTC by the lead (tt-robotics-v3-lead)
 
 **State: running; core's first two slices are on main.** The v3 team finishes every ticket of DEVSTACK-673 inside this
 repository, with tt-cli as a thin forwarder (`tt robotics …` → `tt-robotics …`), from the terminal and the web UI, each
@@ -26,9 +26,13 @@ step used once as a person would before the next. Plan, decisions (26 so far), c
   `POST /api/robotics/serve`, and the command-job runner the UI's actions use. 676.3-676.5 PASS; a real serve (676.1)
   comes with policy's X-VLA run. Evidence: `evidence/core/676-human.md`, `evidence/lead/core676-pass.txt`.
 
-**Suites on main (617c7f1):** backend 285 passed, 4 skipped (3 skips: optional extras main's venv lacks); contract
+- `tt-robotics status`, `stop NAME`, `logs NAME`: one row per model and per co-host member with chips, endpoint and
+  ready/busy/down from probing it (busy seen live during a TTS request), `/api/robotics/status`, `/stop`, `/logs`.
+  677.1, .2, .4, .5 PASS. Evidence: `evidence/core/677-human.md`, `evidence/lead/core677-pass.txt`.
+
+**Suites on main (640f288):** backend 305 passed, 4 skipped (3 skips: optional extras main's venv lacks); contract
 91; sim 147 passed, 15 skipped; web typecheck, lint, vitest 57, build OK; browser smoke on the mock 118 of 119 (the
-other passes alone: timing). `web/dist` rebuilt.
+other passes alone: timing; web unchanged since). `web/dist` rebuilt.
 
 **On branches, not merged yet:** policy (contract, schemas, fixtures for four bundles, reference server on the
 contract, `spec`, `check`, `bench`), train (`train` installs tt_rsl_rl and trained cartpole on the CPU in 21.7 s, a real
