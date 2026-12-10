@@ -464,3 +464,22 @@ def test_a_stopped_install_command_says_which_signal(tmp_path):
     with pytest.raises(Failure) as e:
         tool._Installer(tool.Tool(tmp_path), Ui()).run([sys.executable, "-c", "import os, signal; os.kill(os.getpid(), signal.SIGTERM)"], "install x")
     assert "was stopped by signal 15" in e.value.detail
+
+
+def test_the_train_api_lists_tasks_and_runs(home, tmp_path):
+    from fastapi import FastAPI
+    from fastapi.testclient import TestClient
+
+    from tt_robotics.robotics.train import api
+
+    app = FastAPI()
+    app.include_router(api.router)
+    c = TestClient(app)
+    tasks = c.get("/api/robotics/train/tasks").json()
+    assert [t["name"] for t in tasks["tasks"]] == ["cartpole", "pendulum", "tracking12", "g1-walk"]
+    assert tasks["tasks"][3]["needs"] == ["base", "g1"] and tasks["tool"]["components"] == {"base": True, "tt": True, "g1": True}
+    assert c.get("/api/robotics/train/runs").json() == {"runs": []}
+    rec = train.run(train.plan(_cpu_job(iterations=2)), Ui())
+    runs = c.get("/api/robotics/train/runs").json()["runs"]
+    assert [r["id"] for r in runs] == [rec["id"]] and runs[0]["state"] == "done" and runs[0]["checkpoint"] == rec["checkpoint"]
+    assert {"/api/robotics/train/tasks", "/api/robotics/train/runs"} <= set(app.openapi()["paths"])

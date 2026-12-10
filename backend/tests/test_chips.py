@@ -152,3 +152,31 @@ def test_the_real_box_is_read_without_opening_a_chip():
     assert not {x for x in after - before if x.startswith("/dev/tenstorrent")}
     assert sorted(h) == chips.chip_ids()
     json.dumps({c: (x.to_dict() if x else None) for c, x in h.items()})
+
+
+def test_get_chips_lists_holders_watchers_and_sysfs_facts(box, tmp_path, monkeypatch):
+    from fastapi import FastAPI
+    from fastapi.testclient import TestClient
+
+    from tt_robotics.robotics import chips_api
+
+    sysfs = tmp_path / "sys"
+    for n in range(4):
+        d = sysfs / f"tenstorrent!{n}"
+        (d / "device" / "hwmon" / "hwmon6").mkdir(parents=True)
+        (d / "tt_card_type").write_text("p300c\n")
+        (d / "tt_fw_bundle_ver").write_text("19.17.1.0\n")
+        (d / "device" / "hwmon" / "hwmon6" / "temp1_input").write_text(f"{46000 + n * 100}\n")
+        (d / "device" / "hwmon" / "hwmon6" / "power1_input").write_text("31000000\n")
+    monkeypatch.setattr(chips, "SYSFS", sysfs)
+    app = FastAPI()
+    app.include_router(chips_api.router)
+    r = TestClient(app).get("/api/robotics/chips")
+    assert r.status_code == 200
+    got = r.json()["chips"]
+    assert [c["id"] for c in got] == [0, 1, 2, 3] and [c["free"] for c in got] == [False, False, False, True]
+    assert got[0]["holder"] == {"chip": 0, "kind": "model", "name": "tt-model-cohost-vision-p150", "pid": 20,
+                                "since": "2026-12-10T02:22:15Z", "ours": False, "model": "cohost-vision"}
+    assert got[3] == {"id": 3, "free": True, "holder": None, "watchers": ["tt_telemetry_server"], "card": "p300c",
+                      "firmware": "19.17.1.0", "temp_c": 46.3, "power_w": 31.0}
+    assert "/api/robotics/chips" in app.openapi()["paths"]

@@ -240,6 +240,38 @@ def free() -> list[int]:
     return [c for c, h in holders().items() if h is None]
 
 
+SYSFS = Path("/sys/class/tenstorrent")
+
+
+def facts(chip: int) -> dict:
+    """What sysfs says of a chip without opening it: card type, ASIC temperature and power (hwmon), firmware."""
+    base = SYSFS / f"tenstorrent!{chip}"
+
+    def read(p: Path) -> str | None:
+        with contextlib.suppress(OSError):
+            return p.read_text().strip() or None
+        return None
+
+    out: dict = {"card": read(base / "tt_card_type"), "firmware": read(base / "tt_fw_bundle_ver"), "temp_c": None, "power_w": None}
+    with contextlib.suppress(OSError):
+        for hw in sorted((base / "device" / "hwmon").iterdir()):
+            t, w = read(hw / "temp1_input"), read(hw / "power1_input")
+            if t and t.lstrip("-").isdigit():
+                out["temp_c"] = round(int(t) / 1000, 1)
+            if w and w.isdigit():
+                out["power_w"] = round(int(w) / 1_000_000, 1)
+            break
+    return out
+
+
+def board() -> list[dict]:
+    """Every chip with its holder (None: free), the readers watching it, and its sysfs facts: GET /api/robotics/chips."""
+    watchers: dict[int, list[str]] = {}
+    held = holders(watchers=watchers)
+    return [{"id": c, "free": h is None, "holder": h.to_dict() if h else None, "watchers": sorted(set(watchers.get(c, []))),
+             **facts(c)} for c, h in held.items()]
+
+
 # ------------------------------------------------------------------------------------------------------- claims
 @dataclass
 class Claim:
