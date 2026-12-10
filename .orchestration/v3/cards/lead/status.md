@@ -1,7 +1,7 @@
 # Status: lead
 
 State: running
-Updated: 2026-12-10 22:29 UTC
+Updated: 2026-12-10 22:34 UTC
 
 ## Works
 
@@ -170,6 +170,14 @@ Updated: 2026-12-10 22:29 UTC
   10 skipped / 2 stale checks fixed). Team's tt rebuilt on main add8a90 (release d2c3517), staging then live, checked
   from bash -l (version, train --take-chips/--restore, sim [model]). ui has chip 3 until 23:05 (stop X-VLA, a training
   run from the Train page on chip 3, serve X-VLA again, Bench alone and loaded); every card told.
+
+- 22:30-22:34 UTC: core slice 8 (f867498, qa F6) and docs (b9433c8) gated together on main in a scratch checkout:
+  backend 584/1, contract 96, test_docs_help 26; my pass at 80 columns (`evidence/lead/core8-docs-pass.txt`). Merged
+  exactly f867498 as 3fc2592, then b9433c8 as 8136eed. ACCEPTANCE: 680.6, 684.5, 686.4, 687.2, 687.4, 706.3 PASS;
+  685.4 PASS for MuJoCo (Isaac NOT RUN); 687.3 pending the tt-cli README link (cli). core told done; docs one nit
+  (say outputs show the default home); qa on 679.4/687.1. Found: the 22:28 rebuild of the team's tt replaced the
+  tt-robotics tool under the running :8711 app (still serving fine) -> D33: rebuild between windows, then restart only
+  the app. (My demo status check in the pass probed chip 3's port during ui's window; read-only.)
 
 ## Next
 
