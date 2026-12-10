@@ -1,7 +1,7 @@
 # Status: lead
 
 State: running
-Updated: 2026-12-10 21:57 UTC
+Updated: 2026-12-10 22:22 UTC
 
 ## Works
 
@@ -130,6 +130,33 @@ Updated: 2026-12-10 21:57 UTC
   through the team's tt, Playwright 16/16; merged exactly 7099f75 as 2edb86c. main suites: backend 537/1, contract 94,
   sim 179/6. Team's tt rebuilt at 2edb86c (release 97113de; dry run through tt plans only, docker unchanged); every
   card told. 679.6 PASS (58). My messages to core/qa/docs said 21:55Z when date -u said 21:52.
+
+- Loop 21:57-22:04 UTC: train slice 2 (63fe85b) merged into a scratch checkout of main d7d5a30 (main has core slice 6,
+  train's branch does not): backend 552 passed / 1 failed / 2 skipped, contract 94, sim 186/6. The failure: the
+  vision-restore pre-check test now passes because core's 927a549 finds ~/.tacit's (older) vision build; sent back to
+  train (hermetic test; keep refusing unless the found build matches the running image), core told. My pass of the
+  rest from bash -l (`evidence/lead/train2-pass.*`): sim on the reference server 2/2 task check done, 0 holds; smoke
+  label; sim xvla-base-p150 exit 7 naming widths; train --restore nothing to restore. Approved core's chip-3 slot
+  22:10-22:30 for 676.UI after F12 (the :8711 app serves no UI); ui told 23e769f is on main; qa's 677.4 and 680.2
+  confirmations recorded.
+
+- Loop 22:07-22:15 UTC: ui 8d949ec (web only) gated in ui's worktree: typecheck, lint, vitest 102/102, mock smoke
+  165/165; browser pass on the mock (core's chip-3 window, so no real app): 'Does not fit reference-policy' with its
+  report, no Failed card, light and dark, 0 console errors. Merged exactly 8d949ec as f697b1b; main web/dist rebuilt.
+  (On the way I started a non-mock dev server by mistake and killed my own shell with a broad pgrep; nothing else
+  touched.) Chip 3 schedule: core 22:10-22:30 (676.UI), docs 22:32-22:42 (walkthrough stop/serve), then ui. core's
+  F12 fix confirmed (app on :8711 serves the UI). Found: docker calls the LLM 'unhealthy' because the image's
+  HEALTHCHECK probes :8000 while it serves on :21020 (it answers): routed to core as a finding. qa's UI confirmations
+  added to 680.UI, 686.UI, 684.UI.
+
+- 22:15-22:22 UTC (qa's message, then the rest of the inbox): core finished 676.UI on chip 3 at 22:11 (live log, ready
+  card, no /v1, 33 s; 676.UI PASS); offered docs chip 3 at once (until 22:32) for a real stop/serve in its
+  walkthrough; qa's real-app regression from 22:35, then ui's chip window. core slice 7 (f9d296b) gated in its
+  worktree: backend 539/1, contract 95; my pass from bash -l (`evidence/lead/core-slice7-pass.txt`): lock refusal
+  before any plan line, an app without a web build says so (my scratch app on :8799 stopped after). Merged exactly
+  f9d296b as ccf9e4a. train slice 2 (91724c4) gated merged onto main + core 7 in a scratch checkout: backend 556/1,
+  contract 95, sim 186/6; merged exactly 91724c4 as 1e6f6e3. ACCEPTANCE: 676.UI, 680.3, 685.1 (reference server;
+  GR00T NOT RUN), 685.3 PASS, 680.1 one chip PASS / 2-4 NOT RUN (63 PASS).
 
 ## Next
 

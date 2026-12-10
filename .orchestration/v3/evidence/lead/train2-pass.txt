@@ -1,0 +1,35 @@
+# Thu Dec 10 09:58:21 PM UTC 2026  login=yes
+
+### 21:58:21  $ tt-robotics sim http://127.0.0.1:21093 --task-check --episodes 2 --no-video
+ ✓ Ran TT-Robotics reference policy (CPU) in the Robot Lab's scene for 2 episodes  1.2s
+   episode 0: 540/540 control steps (18.0 s simulated), 108 queries (client p50 0.4 ms, server 0.1, device 0.0), 0 holds
+   task check: 1/1 objects in their targets — done
+   episode 1: 540/540 control steps (18.0 s simulated), 108 queries (client p50 0.5 ms, server 0.1, device 0.1), 0 holds
+   task check: 1/1 objects in their targets — done
+   result  /tmp/lead-train2/data/sim/sim_20261210-215822-tt-robotics-reference/result.json
+[exit 0]
+
+### 21:58:22  $ tt-robotics sim http://127.0.0.1:21093 --seconds 5 --no-video
+ ✓ Ran TT-Robotics reference policy (CPU) in the Robot Lab's scene for 1 episode  0.9s
+   episode 0: 150/150 control steps (5.0 s simulated), 30 queries (client p50 0.6 ms, server 0.2, device 0.1), 0 holds
+   a smoke test: no task check, so no task success (add --task-check to measure it)
+   result  /tmp/lead-train2/data/sim/sim_20261210-215823-tt-robotics-reference/result.json
+[exit 0]
+
+### 21:58:24  $ tt-robotics sim xvla-base-p150
+ ✗ Run xvla-base-p150 in the Robot Lab's scene  1.1s
+╭─ ✗ xvla-base-p150 needs what the simulated scene cannot give ────────────────────────────────────────────────────────────────────────────╮
+│                                                                                                                                          │
+│  state group 'state' of width 8: the scene supplies joint_position (7), gripper_position (1), eef_9d (9), obs (25); action groups        │
+│  {'actions': 20}: the scene applies joint_position (7) [+ gripper_position (1)] or tcp_delta (3) + yaw_delta (1) + gripper (1)           │
+│  Nothing ran.                                                                                                                            │
+│  → See what it takes: tt-robotics spec xvla-base-p150                                                                                    │
+│                                                                                                                                          │
+╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+[exit 7]
+
+### 21:58:26  $ tt-robotics train --restore
+Nothing to restore: every model a --take-chips run stopped is served again.
+[exit 0]
+
+# done Thu Dec 10 09:58:26 PM UTC 2026

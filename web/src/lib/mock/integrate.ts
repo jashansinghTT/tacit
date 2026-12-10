@@ -7,7 +7,7 @@
 // numbers of the reference server are CPU numbers, and nothing here claims a Blackhole result. On this box only the
 // reference server answers: GR00T N1.6 and N1.7 stall at load on chip 3 (evidence/policy/bundles-on-qb2.md).
 import type { BenchResult, BenchRun, CheckResult, FieldProblem, RunningModel, SimResult, Spec } from '../robotics'
-import { MockHttpError } from './errors'
+import { failedResult, MockHttpError } from './errors'
 import { renderRobotics, type Rendered } from './commands'
 import { snapshot2, startJob2, type StagePlan } from './jobs2'
 import { runningModel } from './robotics'
@@ -212,7 +212,7 @@ function startCheck(name: string | null, observation: unknown | undefined) {
   const total = plan.reduce((s, p) => s + p.secs, 0)
   if (result.ok) return startJob2({ kind: 'check', skillId: null, plan, cli, result: (el) => (el >= total ? (result as unknown as Record<string, unknown>) : null) })
   // `check` exits 1 when a field is wrong: the job fails with policy's card (one detail line per field, as
-  // job_2c5c2df1 on the box at 20:53 UTC) and, as every failed command job, keeps `result: {}`
+  // job_2c5c2df1 on the box at 20:53 UTC) and keeps its CheckResult (core 23e769f; `{}` before it)
   const n = result.errors.length
   return startJob2({
     kind: 'check',
@@ -231,7 +231,7 @@ function startCheck(name: string | null, observation: unknown | undefined) {
       },
       lines: [{ level: 'error', text: `CommandFailed: Check failed: ${n} problem(s) with ${spec.name}` }],
     },
-    result: () => ({}),
+    result: () => failedResult(result as unknown as Record<string, unknown>),
   })
 }
 
