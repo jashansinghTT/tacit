@@ -1,0 +1,187 @@
+# SPDX-License-Identifier: Apache-2.0
+# SPDX-FileCopyrightText: 2025-2026 Tenstorrent USA, Inc.
+
+"""The Adapt stage (DEVSTACK-686): `dataset validate`.
+
+`dataset validate PATH` reads a LeRobot dataset or a ROS 2 bag and checks it, field by field, against a policy's spec:
+the policy served here (`--model`, found as `spec` finds it) or a spec on disk (`--spec`). The table goes to stdout (with
+`--json`, one document); a mismatch ends in a failure card on stderr naming each field, and exits 1. Exit codes: 0 the
+dataset fits, 1 it does not (or the policy cannot be read), 2 usage, 7 a dataset kind this build does not read.
+"""
+from __future__ import annotations
+
+from pathlib import Path
+from typing import NoReturn
+
+import typer
+
+from .common import emit_json, prog
+from .ui import Failure, Ui, tilde
+
+PANEL = "Adapt"
+MODEL_HELP = ("The served policy to check against: its URL or a name from `tt robotics status`. "
+              "Default: the one that runs.")
+SPEC_HELP = ("A policy's spec on disk instead of a served policy: a recording directory "
+             "(`tt robotics check MODEL --record DIR`), its /info as JSON, or `tt robotics spec --json` output.")
+MAP_HELP = ("Pair a policy field with a dataset key whose name differs: FIELD=KEY, or FIELD=KEY[START:END] for part of "
+            "a vector. FIELD is images.CAMERA, state.GROUP or actions.GROUP; KEY a LeRobot feature or a ROS topic. "
+            "Repeat it or separate pairs with commas.")
+
+
+def _fail(f: Failure, json_out: bool, doc: dict | None = None) -> NoReturn:
+    Ui().card(f)
+    if json_out:
+        emit_json({**(doc or {"ok": False}), "error": f.to_dict()})
+    raise typer.Exit(f.code)
+
+
+def _read_failure(e: Exception) -> Failure:
+    """The card for a dataset that cannot be read (read.Unsupported: exit 7, read.NotADataset: exit 2)."""
+    from ..robotics.data import read as rd
+
+    if isinstance(e, rd.Unsupported):
+        return Failure(str(e), actions=[f"Convert it first: {e.next_step}"], code=7)
+    return Failure("Not a dataset", detail=str(e), code=2,
+                   actions=["A LeRobot dataset has meta/info.json; a ROS 2 bag is .mcap or a rosbag2 directory "
+                            "(metadata.yaml)"])
+
+
+def _maps(items: list[str] | None) -> list[str]:
+    return [x for item in items or [] for x in item.split(",") if x.strip()]
+
+
+def _command(path: Path, model: str | None, spec: Path | None, maps: list[str]) -> str:
+    from .. import commands
+    cmd = commands.render_robotics("dataset validate", str(path), model=model, spec=spec, map=maps or None)["command"]
+    return cmd if prog() == "tt robotics" else cmd.replace("tt robotics", prog(), 1)
+
+
+def _policy_info(model: str | None, spec: Path | None):
+    """(info, policy, notes) from a spec on disk or the served policy, or a Failure card."""
+    from ..robotics.data import validate as v
+    from ..robotics.policy.contract import ContractError
+
+    if spec is not None:
+        try:
+            return v.load_spec(spec)
+        except v.SpecError as e:
+            raise Failure("Not a policy spec", detail=str(e), code=2,
+                          actions=["tt robotics check MODEL --record DIR (a recording of a served policy)",
+                                   "tt robotics spec MODEL --json > spec.json"]) from None
+        except ContractError as e:
+            raise Failure(f"{tilde(spec)} does not follow the policy-server contract",
+                          detail="; ".join(map(str, e.errors[:6])),
+                          actions=["See docs/POLICY-SERVER.md for what /info must say"]) from None
+    from .policy import _connect
+    c = _connect(model)
+    try:
+        info = c.info()
+    except ContractError as e:
+        raise Failure(f"{c.url} does not follow the policy-server contract", detail="; ".join(map(str, e.errors[:6])),
+                      actions=["See docs/POLICY-SERVER.md for what /info must say"]) from None
+    if info.status == "starting":
+        raise Failure(f"{c.url} is still starting", detail="Its /info will be complete once it is ready.",
+                      actions=["tt robotics status"])
+    return info, {"model": info.model, "name": info.name or info.model, "url": c.url, "contract": c.contract}, list(c.notes)
+
+
+def _print_report(r) -> None:
+    from rich.console import Console
+    from rich.table import Table
+    from rich.text import Text
+
+    con = Console(highlight=False)
+    d, p = r.dataset, r.policy
+    con.print(Text.assemble(("Dataset  ", "bold"), tilde(d["path"])))
+    con.print(Text(f"         {d['summary']}; names from {d['layout']}", style="dim"))
+    con.print(Text.assemble(("Policy   ", "bold"), p.get("name") or p.get("model") or "?",
+                            (f"  {p['url']}" if p.get("url") else "", "dim"),
+                            (f"  (contract {p['contract']})" if p.get("contract") == "reduced" else "", "dim")))
+    if p.get("takes"):
+        con.print(Text(f"         takes {p['takes']}", style="dim"))
+    problems = {}
+    for e in r.errors:
+        problems.setdefault(e.field, e.problem)
+    t = Table(box=None, pad_edge=False, show_edge=False, header_style="bold", padding=(0, 1))
+    for head in ("", "FIELD", "DATASET HAS"):
+        t.add_column(head)
+    for row in r.fields:
+        found = Text(row.found)
+        if row.paired in ("only one", "--map"):
+            found.append(f"  ({row.paired})", style="dim")
+        if not row.ok:
+            found.append(f"  {problems.get(row.field, 'does not fit')}", style="red")
+        t.add_row(Text("✓", style="green") if row.ok else Text("✗", style="bold red"), row.field, found)
+    con.print()
+    con.print(t)
+    if r.unused:
+        con.print(Text(f"Not used: {', '.join(r.unused)}", style="dim"))
+    for e in (e for e in r.errors if e.field == "dataset"):
+        con.print(Text(f"✗ dataset: {e.problem}", style="red"))
+    if r.ok:
+        con.print(Text(f"✓ The dataset fits {p.get('name') or p.get('model')}: every camera, state group, action "
+                       "group and the instruction.", style="green"))
+
+
+def _mismatch_card(r, path: Path, model: str | None, spec: Path | None, maps: list[str]) -> Failure:
+    name = r.policy.get("name") or r.policy.get("model") or "the policy"
+    n = len(r.errors)
+    lines = [str(e) for e in r.errors]
+    missing = next((e.field for e in r.errors if e.problem.startswith("missing") and e.field != "instruction"), None)
+    actions = []
+    if missing:
+        actions.append(f"A field named differently in the dataset: {_command(path, model, spec, [*maps, f'{missing}=KEY'])}")
+    if spec is None:
+        actions.append(f"What the policy takes: {prog()} spec {model or ''}".rstrip())
+    elif Path(spec).is_dir():
+        actions.append(f"What the policy takes: {prog()} spec --recorded {spec}")
+    return Failure(f"{n} field{'s' if n != 1 else ''} of the dataset do{'es' if n == 1 else ''} not fit {name}",
+                   detail="\n".join(lines), actions=actions)
+
+
+def register(app: typer.Typer) -> None:
+    dataset_app = typer.Typer(help="Robot datasets (LeRobot, ROS 2 bags): check one against a policy's spec.",
+                              no_args_is_help=True)
+    app.add_typer(dataset_app, name="dataset", rich_help_panel=PANEL)
+
+    @dataset_app.command("validate")
+    def validate(
+        path: Path = typer.Argument(..., exists=True, show_default=False,
+                                    help="A LeRobot dataset (its directory) or a ROS 2 bag (.mcap file, rosbag2 "
+                                         "directory, or a directory of episodes)."),
+        model: str = typer.Option(None, "--model", "-m", help=MODEL_HELP, show_default=False),
+        spec: Path = typer.Option(None, "--spec", exists=True, help=SPEC_HELP, show_default=False),
+        map_: list[str] = typer.Option(None, "--map", help=MAP_HELP, show_default=False),
+        json_out: bool = typer.Option(False, "--json", help="Print the report as JSON on stdout."),
+    ) -> None:
+        """Check a dataset against a policy's spec: cameras, frame sizes, frames per camera, state and action groups
+        and widths, frame rate, instruction. Every mismatch is named by field, with what the policy expects and what
+        the dataset has."""
+        from ..robotics.data import read as rd
+        from ..robotics.data import validate as v
+
+        maps = _maps(map_)
+        try:
+            if spec is not None and model:
+                raise Failure("Give --model or --spec, not both",
+                              detail="--model is a served policy; --spec a policy's spec on disk.", code=2)
+            try:
+                ds = rd.read(path)
+            except (rd.Unsupported, rd.NotADataset) as e:
+                raise _read_failure(e) from None
+            info, policy, notes = _policy_info(model, spec)
+            try:
+                report = v.validate(ds, info, policy, v.parse_maps(maps), notes=notes)
+            except v.MapError as e:
+                raise Failure("--map names nothing", detail=str(e), code=2) from None
+        except Failure as f:
+            _fail(f, json_out)
+        doc = {**report.to_dict(), "command": _command(path, model, spec, maps)}
+        if not json_out:
+            _print_report(report)
+        for note in report.notes:
+            Ui().note(note)
+        if not report.ok:
+            _fail(_mismatch_card(report, path, model, spec, maps), json_out, doc)
+        if json_out:
+            emit_json(doc)

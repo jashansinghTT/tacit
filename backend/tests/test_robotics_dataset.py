@@ -1,0 +1,365 @@
+# SPDX-License-Identifier: Apache-2.0
+# SPDX-FileCopyrightText: 2025-2026 Tenstorrent USA, Inc.
+
+"""`tt robotics dataset validate` (DEVSTACK-686.1): LeRobot datasets and ROS 2 bags against a policy's spec, every
+mismatch named by field. Fixtures: tests/fixtures/datasets (made by its make.py) and the policy recordings in
+tests/fixtures/policy."""
+from __future__ import annotations
+
+import importlib.util
+import json
+import shutil
+import sys
+import threading
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+
+import pytest
+from typer.testing import CliRunner
+
+from tt_robotics.cli import app
+from tt_robotics.robotics.data import read as rd
+from tt_robotics.robotics.data import validate as v
+from tt_robotics.robotics.policy import client as pc
+from tt_robotics.robotics.policy.spec import describe
+
+REPO = Path(__file__).resolve().parents[2]
+DS = REPO / "tests" / "fixtures" / "datasets"
+POL = REPO / "tests" / "fixtures" / "policy"
+N17 = POL / "GR00T-N1.7-3B-p150"
+XVLA = POL / "xvla-base-p150"
+runner = CliRunner()
+
+
+def _check(dataset: str | Path, spec: Path = N17, maps: list[str] | None = None) -> v.ValidationReport:
+    info, policy, notes = v.load_spec(spec)
+    return v.validate(rd.read(DS / dataset), info, policy, v.parse_maps(maps), notes=notes)
+
+
+def _problems(r: v.ValidationReport) -> set[tuple[str, str]]:
+    return {(e.field, e.problem) for e in r.errors}
+
+
+# ------------------------------------------------------------------------------------------------ reading
+
+def test_a_lerobot_v3_dataset_is_read_from_its_metadata_and_first_row():
+    ds = rd.read(DS / "lerobot-v3-droid")
+    assert (ds.format, ds.version, ds.episodes, ds.frames, ds.fps, ds.layout) == \
+        ("lerobot", "v3.0", 2, 32, 15.0, "feature names")
+    assert [(c.name, c.width, c.height, c.encoding) for c in ds.cameras] == \
+        [("exterior_image_1_left", 128, 72, "image"), ("wrist_image_left", 128, 72, "image")]
+    assert [(s.name, s.width) for s in ds.state] == [("eef_9d", 9), ("gripper_position", 1), ("joint_position", 7)]
+    assert [(s.key, s.width) for s in ds.actions] == [("action.eef_9d", 9), ("action.gripper_position", 1),
+                                                       ("action.joint_position", 7)]
+    assert isinstance(ds.cameras[0].sample, bytes) and len(ds.state[2].sample) == 7
+    assert ds.tasks == ["put the marker in the cup", "open the top drawer"] and ds.problems == []
+
+
+def test_a_lerobot_v21_dataset_and_a_lone_state_vector():
+    ds = rd.read(DS / "lerobot-v21-mismatch")
+    assert (ds.version, ds.episodes, ds.frames) == ("v2.1", 1, 16)
+    assert {c.name: (c.width, c.height) for c in ds.cameras} == {"exterior_image_1_left": (96, 72), "top": (128, 72)}
+    x = rd.read(DS / "lerobot-v3-xvla")
+    assert [(s.key, s.name, s.width) for s in x.state + x.actions] == \
+        [("observation.state", "state", 8), ("action", "action", 20)]
+
+
+def test_gr00t_modality_json_names_the_groups_as_slices(tmp_path):
+    root = shutil.copytree(DS / "lerobot-v3-xvla", tmp_path / "ds")
+    (root / "meta" / "modality.json").write_text(json.dumps({
+        "state": {"arm": {"start": 0, "end": 6}, "gripper": {"start": 6, "end": 8}},
+        "action": {"ee": {"start": 0, "end": 20}},
+        "video": {"front": {"original_key": "observation.images.image"}},
+        "annotation": {"human.task_description": {"original_key": "task_index"}}}))
+    ds = rd.read(root)
+    assert ds.layout == "meta/modality.json"
+    assert [(s.name, s.source) for s in ds.streams] == [
+        ("front", "observation.images.image"), ("arm", "observation.state[0:6]"),
+        ("gripper", "observation.state[6:8]"), ("ee", "action[0:20]")]
+    (root / "meta" / "modality.json").write_text(json.dumps({"state": {"arm": {"start": 0, "end": 9}}}))
+    assert rd.read(root).problems == ["meta/modality.json: state.arm is [0:9] of observation.state, which has 8 values"]
+
+
+def test_a_broken_lerobot_layout_is_a_problem_not_a_crash(tmp_path):
+    root = shutil.copytree(DS / "lerobot-v3-droid", tmp_path / "ds")
+    (root / "meta" / "stats.json").unlink()
+    ds = rd.read(root)
+    assert "meta/stats.json is missing" in ds.problems
+    r = v.validate(ds, *v.load_spec(N17)[:2])
+    assert not r.ok and ("dataset", "meta/stats.json is missing") in _problems(r)
+
+
+def test_a_rosbag2_directory_is_read_from_its_topics():
+    ds = rd.read(DS / "ros2-droid")
+    assert (ds.format, ds.episodes, ds.frames, ds.layout) == ("ros2", 1, 16, "topic names")
+    assert ds.fps == pytest.approx(15.0)
+    assert [(c.name, c.width, c.height) for c in ds.cameras] == \
+        [("exterior_image_1_left", 128, 72), ("wrist_image_left", 128, 72)]
+    assert [(s.key, s.name, s.width) for s in ds.state] == [
+        ("/observation/state/eef_9d", "eef_9d", 9), ("/observation/state/gripper_position", "gripper_position", 1),
+        ("/observation/state/joint_position", "joint_position", 7)]
+    assert [(s.name, s.width) for s in ds.actions] == [("eef_9d", 9), ("gripper_position", 1), ("joint_position", 7)]
+    assert ds.tasks == ["put the marker in the cup"]
+
+
+def test_topic_names_decide_cameras_actions_and_instructions():
+    assert rd._topic_camera("/cameras/wrist_left/image_raw/compressed") == "wrist_left"
+    assert rd._topic_camera("/camera/color/image_raw") == "camera"
+    assert rd._topic_kind("/tt_robotics/joint_command") == "action"
+    assert rd._topic_kind("/robot/cmd_vel") == "action"
+    assert rd._topic_kind("/joint_states") == "state"
+    ds = rd.read(DS / "ros2-mismatch.mcap")
+    assert [(s.kind, s.name, s.width) for s in ds.streams] == [
+        ("camera", "camera", 64), ("state", "joint_states", 9), ("action", "joint_command", 7)]
+    assert ds.cameras[0].encoding == "sensor_msgs/msg/Image" and ds.tasks == []
+
+
+def test_a_directory_of_mcap_files_is_one_episode_each(tmp_path):
+    for i in range(3):
+        shutil.copy(DS / "ros2-mismatch.mcap", tmp_path / f"episode_{i:06d}.mcap")
+    ds = rd.read(tmp_path)
+    assert (ds.episodes, ds.frames) == (3, 48)
+    nested = tmp_path / "bags"
+    for i in range(2):
+        shutil.copytree(DS / "ros2-droid", nested / f"ep{i}")
+    assert rd.read(nested).episodes == 2
+
+
+def test_ros1_and_sqlite_bags_say_how_to_convert(tmp_path):
+    (tmp_path / "run.bag").write_bytes(b"#ROSBAG V2.0\n")
+    with pytest.raises(rd.Unsupported) as e:
+        rd.read(tmp_path / "run.bag")
+    assert "ROS 1" in str(e.value) and "rosbags-convert" in e.value.next_step
+    bag = tmp_path / "bag"
+    bag.mkdir()
+    (bag / "metadata.yaml").write_text("rosbag2_bagfile_information:\n  storage_identifier: sqlite3\n")
+    with pytest.raises(rd.Unsupported, match="sqlite3"):
+        rd.read(bag)
+    (tmp_path / "notes.txt").write_text("hi")
+    with pytest.raises(rd.NotADataset):
+        rd.read(tmp_path / "notes.txt")
+
+
+# ------------------------------------------------------------------------------------------------ the check
+
+def test_the_matching_datasets_fit_gr00t_n17():
+    for name in ("lerobot-v3-droid", "ros2-droid"):
+        r = _check(name)
+        assert r.ok and r.errors == [] and r.unused == [], (name, r.errors)
+        assert all(row.ok for row in r.fields)
+        assert [row.field for row in r.fields] == [
+            "images.exterior_image_1_left", "images.wrist_image_left", "state.eef_9d", "state.gripper_position",
+            "state.joint_position", "instruction", "actions.eef_9d", "actions.gripper_position",
+            "actions.joint_position"]
+        assert r.policy["name"] == "GR00T-N1.7-3B-p150" and "2 cameras (2 frames each at steps [-15, 0]" in r.policy["takes"]
+
+
+def test_a_lerobot_mismatch_is_named_field_by_field():
+    r = _check("lerobot-v21-mismatch")
+    assert not r.ok
+    assert _problems(r) == {
+        ("images.wrist_image_left", "missing camera"), ("images.exterior_image_1_left", "wrong frame size"),
+        ("state.gripper_position", "missing state group"), ("state.joint_position", "wrong state width"),
+        ("actions.eef_9d", "missing action group"), ("actions.joint_position", "wrong action width")}
+    size = next(e for e in r.errors if e.problem == "wrong frame size")
+    assert size.got == "96x72" and "[1.686, 1.814]" in size.expected
+    missing = next(e for e in r.errors if e.field == "images.wrist_image_left")
+    assert "observation.images.top" in missing.got
+    width = next(e for e in r.errors if e.field == "state.joint_position")
+    assert (width.expected, width.got) == (7, 6)
+    assert r.unused == ["observation.images.top"]
+    ok = {row.field for row in r.fields if row.ok}
+    assert ok == {"state.eef_9d", "instruction", "actions.gripper_position"}
+
+
+def test_a_ros_bag_mismatch_and_map_pairs_differently_named_topics():
+    r = _check("ros2-mismatch.mcap")
+    assert ("instruction", "missing instruction") in _problems(r)
+    assert ("state.joint_position", "missing state group") in _problems(r)
+    r = _check("ros2-mismatch.mcap", maps=["images.exterior_image_1_left=/camera/color/image_raw",
+                                           "state.joint_position=/joint_states[0:7]",
+                                           "actions.joint_position=/joint_command"])
+    rows = {row.field: row for row in r.fields}
+    assert rows["state.joint_position"].ok and rows["state.joint_position"].source == "/joint_states[0:7]"
+    assert rows["actions.joint_position"].ok and rows["actions.joint_position"].paired == "--map"
+    assert ("images.exterior_image_1_left", "wrong frame size") in _problems(r)    # 64x64 is square, N1.7 wants 16:9
+    assert "/joint_states" not in r.unused
+
+
+def test_a_lone_vector_pairs_with_a_lone_group_whatever_its_name():
+    r = _check("lerobot-v3-xvla", XVLA)
+    assert r.ok, r.errors
+    rows = {row.field: row for row in r.fields}
+    assert rows["actions.actions"].source == "action" and rows["actions.actions"].paired == "only one"
+    assert rows["state.state"].paired == "name"
+    assert r.policy["contract"] == "reduced"
+    r = _check("ros2-mismatch.mcap", XVLA)
+    assert ("state.state", "wrong state width") in _problems(r)      # /joint_states has 9, X-VLA's base takes 8
+
+
+def test_maps_that_name_nothing_are_usage_errors():
+    ds = rd.read(DS / "ros2-mismatch.mcap")
+    info = v.load_spec(N17)[0]
+    bad = {"images.nope=/camera/color/image_raw": "has no field images.nope",
+           "state.joint_position=/nope": "the dataset has no /nope",
+           "state.joint_position=/camera/color/image_raw": "is a camera",
+           "images.wrist_image_left=/joint_states": "is a vector",
+           "state.joint_position=/joint_states[0:10]": "has 9 values",
+           "images.wrist_image_left=/camera/color/image_raw[0:2]": "cannot be sliced"}
+    for item, says in bad.items():
+        with pytest.raises(v.MapError, match=says.replace("[", r"\[")):
+            v.validate(ds, info, maps=v.parse_maps([item]))
+    for item in ("joint_position=/joint_states", "state.x", "state.x=/a[3:1]"):
+        with pytest.raises(v.MapError):
+            v.parse_maps([item])
+
+
+def test_the_frame_rate_is_checked_when_the_policy_gives_one():
+    info = v.load_spec(N17)[0]
+    info.inputs.fps = 30.0
+    r = v.validate(rd.read(DS / "lerobot-v3-droid"), info)
+    assert ("fps", "wrong frame rate") in _problems(r)
+    assert next(row for row in r.fields if row.field == "fps").found == "15 fps"
+
+
+def test_every_spec_kind_reads_the_same_inputs(tmp_path):
+    rec_info, _, _ = v.load_spec(N17)
+    info_file = tmp_path / "info.json"
+    info_file.write_text((N17 / "info.json").read_text())
+    spec_file = tmp_path / "spec.json"
+    spec_file.write_text(json.dumps(describe(rec_info, url="recorded").to_dict()))
+    from_info, pol, _ = v.load_spec(info_file)
+    from_spec, _, notes = v.load_spec(spec_file)
+    for i in (from_info, from_spec):
+        assert i.inputs.cameras == rec_info.inputs.cameras
+        assert i.inputs.state_groups == rec_info.inputs.state_groups
+        assert i.inputs.action_groups == rec_info.inputs.action_groups
+        assert i.inputs.frames_per_camera == 2 and i.inputs.video_delta_indices == [-15, 0]
+    assert pol["url"] == f"file:{info_file}"
+    assert notes and "not checked" in notes[0]                       # spec --json gives frame sizes in words only
+    xvla_file = tmp_path / "xvla-info.json"
+    xvla_file.write_text((XVLA / "info.json").read_text())
+    info, pol, _ = v.load_spec(xvla_file)
+    assert pol["contract"] == "reduced" and info.inputs.cameras == ["image", "image2", "image3"]
+    (tmp_path / "other.json").write_text("{}")
+    with pytest.raises(v.SpecError):
+        v.load_spec(tmp_path / "other.json")
+    (tmp_path / "empty").mkdir()
+    with pytest.raises(v.SpecError):
+        v.load_spec(tmp_path / "empty")                               # a directory without info.json
+
+
+def test_the_check_reads_no_model_by_name():
+    """No per-model code (v3 D8): no name, attribute or string in the code names a model (prose may)."""
+    import ast
+
+    for path in (REPO / "backend/tt_robotics/robotics/data").glob("*.py"):
+        tree = ast.parse(path.read_text())
+        docs = {id(n.body[0].value) for n in ast.walk(tree)
+                if isinstance(n, (ast.Module, ast.ClassDef, ast.FunctionDef)) and n.body
+                and isinstance(n.body[0], ast.Expr) and isinstance(n.body[0].value, ast.Constant)}
+        words = [n.id for n in ast.walk(tree) if isinstance(n, ast.Name)]
+        words += [n.attr for n in ast.walk(tree) if isinstance(n, ast.Attribute)]
+        words += [n.value for n in ast.walk(tree) if isinstance(n, ast.Constant) and isinstance(n.value, str)
+                  and id(n) not in docs]
+        for w in words:
+            assert not any(m in w.lower() for m in ("gr00t", "xvla", "x-vla", "groot")), (path.name, w)
+
+
+# ------------------------------------------------------------------------------------------------ the command
+
+def test_validate_prints_each_field_and_exits_0_when_it_fits():
+    res = runner.invoke(app, ["dataset", "validate", str(DS / "lerobot-v3-droid"), "--spec", str(N17)])
+    assert res.exit_code == 0, res.output
+    import re
+    assert re.search(r"✓\s+images\.wrist_image_left\s+observation\.images\.wrist_image_left: 128x72", res.stdout)
+    assert "The dataset fits GR00T-N1.7-3B-p150" in res.stdout
+
+
+def test_validate_json_on_a_mismatch_exits_1_with_the_report_and_a_card():
+    res = runner.invoke(app, ["dataset", "validate", str(DS / "lerobot-v21-mismatch"), "--spec", str(N17), "--json"])
+    assert res.exit_code == 1
+    out = json.loads(res.stdout)
+    assert out["ok"] is False and len(out["errors"]) == 6 and len(out["fields"]) == 9
+    assert out["error"]["cause"] == "6 fields of the dataset do not fit GR00T-N1.7-3B-p150"
+    assert "state.joint_position: wrong state width; expected 7; got 6" in out["error"]["detail"].splitlines()
+    assert out["command"].endswith(f"dataset validate {DS / 'lerobot-v21-mismatch'} --spec {N17}")
+    assert out["dataset"]["summary"] == "LeRobot v2.1: 1 episode, 16 frames, 15 fps"
+
+
+def test_validate_maps_render_as_one_option():
+    res = runner.invoke(app, ["dataset", "validate", str(DS / "ros2-mismatch.mcap"), "--spec", str(XVLA), "--json",
+                              "--map", "state.state=/joint_states[0:8]", "--map",
+                              "images.image=/camera/color/image_raw,actions.actions=/joint_command"])
+    out = json.loads(res.stdout)
+    rows = {r["field"]: r for r in out["fields"]}
+    assert rows["state.state"]["ok"] and rows["images.image"]["ok"]
+    assert ("actions.actions", "wrong action width") in {(e["field"], e["problem"]) for e in out["errors"]}
+    assert "--map 'state.state=/joint_states[0:8],images.image=/camera/color/image_raw,actions.actions=/joint_command'" \
+        in out["command"]
+
+
+@pytest.mark.parametrize("args, code, cause", [
+    (["--spec", str(N17), "--model", "http://x"], 2, "Give --model or --spec, not both"),
+    (["--spec", str(N17), "--map", "nope"], 2, "--map names nothing"),
+    (["--spec", str(DS / "lerobot-v3-droid" / "meta" / "info.json")], 2, "Not a policy spec"),
+])
+def test_validate_usage_errors_exit_2(args, code, cause):
+    res = runner.invoke(app, ["dataset", "validate", str(DS / "lerobot-v3-droid"), *args, "--json"])
+    assert res.exit_code == code and json.loads(res.stdout)["error"]["cause"] == cause, res.output
+
+
+def test_validate_a_ros1_bag_exits_7_naming_the_converter(tmp_path):
+    (tmp_path / "run.bag").write_bytes(b"#ROSBAG V2.0\n")
+    res = runner.invoke(app, ["dataset", "validate", str(tmp_path / "run.bag"), "--spec", str(N17), "--json"])
+    out = json.loads(res.stdout)
+    assert res.exit_code == 7 and "rosbags-convert" in out["error"]["actions"][0]["label"]
+
+
+class _Recording(BaseHTTPRequestHandler):
+    def log_message(self, *a):
+        pass
+
+    def do_GET(self):  # noqa: N802
+        f = self.server.dir / f"{self.path.strip('/')}.json"
+        data = f.read_bytes() if f.is_file() else b'{"detail": "Not Found"}'
+        self.send_response(200 if f.is_file() else 404)
+        self.send_header("Content-Type", "application/json")
+        self.send_header("Content-Length", str(len(data)))
+        self.end_headers()
+        self.wfile.write(data)
+
+
+@pytest.fixture()
+def served():
+    srv = ThreadingHTTPServer(("127.0.0.1", 0), _Recording)
+    srv.dir = XVLA
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    yield f"http://127.0.0.1:{srv.server_address[1]}"
+    srv.shutdown()
+    srv.server_close()
+
+
+def test_validate_against_a_served_policy(served, monkeypatch):
+    res = runner.invoke(app, ["dataset", "validate", str(DS / "lerobot-v3-xvla"), "--model", served, "--json"])
+    assert res.exit_code == 0, res.output
+    out = json.loads(res.stdout)
+    assert out["policy"]["url"] == served and out["policy"]["contract"] == "reduced"
+    from tt_robotics.robotics import running
+    monkeypatch.setattr(running, "running", lambda probe=True: [])
+    res = runner.invoke(app, ["dataset", "validate", str(DS / "lerobot-v3-xvla"), "--json"])
+    assert res.exit_code == 1 and json.loads(res.stdout)["error"]["cause"] == "No robotics policy is running"
+
+
+# ------------------------------------------------------------------------------------------------ the fixtures
+
+def test_the_fixtures_are_what_make_py_writes(tmp_path):
+    spec = importlib.util.spec_from_file_location("make_fixtures", DS / "make.py")
+    mod = importlib.util.module_from_spec(spec)
+    sys.modules["make_fixtures"] = mod
+    spec.loader.exec_module(mod)
+    mod.main(tmp_path)
+    for name in ("lerobot-v3-droid", "lerobot-v21-mismatch", "lerobot-v3-xvla", "ros2-droid", "ros2-mismatch.mcap"):
+        a, b = rd.read(DS / name).to_dict(), rd.read(tmp_path / name).to_dict()
+        a.pop("path"), b.pop("path")
+        assert a == b, name
