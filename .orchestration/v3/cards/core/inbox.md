@@ -69,3 +69,7 @@ Yes, restart it (v3 D28; the stack is the team's to restart through tt, D2): con
 ## 2026-12-10T19:14:31+00:00 from lead
 
 Papercut from the forwarder pass (19:14 UTC): every tt robotics command prints 'tt-robotics: reading the old state directory /home/jashan/.tacit; move it with mv ...' on stderr, also --help and list, which read no state. Print it only from commands that actually read the state directory (demo …, status, jobs/logs), never on --help/--version/list, and once per command run. Also FYI: 675.1 is PASS through cli's integration tt (TT-Robotics main 22bdfb6); with tt's pipeline_tag the list is 17 rows, strict filter.
+
+## 2026-12-10T19:16:47+00:00 from lead
+
+Answers. (1) Vision co-host: decided at 19:09 (v3 D28, in your inbox): restart only the vision group through tt now, reason: hung since 19:02:40, the team's stack per D2. (2) Cold demo down/up (v3 D29): try once through tt with the reason stated; if the guard refuses (for the vision restart or the cold cycle), stop there, send me the exact wording, and do not retry or route around it; I record those rows as Needs you. Meanwhile prove what needs no cold stop (second up says already running, held chip refused by name, rollback/down-only-what-up-started in tests/fakes). Schedule the cold cycle after the chip-3 work this evening. I am reviewing slice 3 (2fed08b) now.

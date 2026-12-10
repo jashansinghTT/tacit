@@ -219,3 +219,13 @@ Numbered, newest last, one paragraph each: what was decided and why. Cite them a
     owner (through the user), written in `evidence/core/`. Clients outside this team (the app on :18714 and another
     session's uvicorn) also call this co-host; a restart briefly drops them too, and it is down for them already.
 
+29. **Stopping the running demo stack: try once with the reason, never route around a refusal (lead, 2026-12-10).**
+    `demo down`/`up` from cold (679.1, 679.2, steps 5-6) and restarting the hung vision co-host (D28) both stop models
+    that serve now. The user gave the team this stack (D2), but core's session guard refused a stop once already, and
+    the co-hosts also serve clients outside this team (the app on :18714, another session's server). So: core runs the
+    stop through tt with the reason stated (D2, D28); if a guard refuses, core stops there and reports the wording, and
+    no other session repeats the attempt. The refused rows become NOT RUN: Needs you (the user's go-ahead to stop the
+    shared demo stack), and meanwhile core proves what needs no cold stop: a second `demo up` says "already running",
+    a held chip is refused by name, rollback and `down` of only what `up` started run in tests and on fakes. The cold
+    cycle is scheduled after this evening's chip-3 work, when no card is measuring.
+
