@@ -70,10 +70,22 @@ test('Check runs the demo request, and names the wrong field of a pasted observa
   // a wrong state width: the field is named, and nothing reached the server
   await page.getByTestId('check-observation').fill(JSON.stringify({ images: {}, state: { obs: [0, 0, 0] }, instruction: 'pick the bracket' }))
   await page.getByTestId('check-run-observation').click()
-  // as on the box (qa F2): the job fails with policy's card and result {}; the page names each field and does not crash
+  // the job fails with policy's card and keeps its CheckResult (core 23e769f): the wrong field in a table
   const card = page.getByTestId('job-view').getByTestId('failure-card')
   await expect(card).toContainText('Check failed: 1 problem(s) with reference-policy', { timeout: 20_000 })
   await expect(card).toContainText('The observation was not sent.')
+  const failed = page.getByTestId('check-result')
+  await expect(failed).toHaveAttribute('data-ok', 'false')
+  await expect(failed.getByTestId('check-errors').locator('tr[data-field="state.obs"]')).toContainText('wrong state width')
+  await expect(failed).toContainText('your observation, not sent')
+})
+
+test('a failed check in a build that keeps no result names the fields from its card and does not crash (qa F2)', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('tt-robotics.mock.failed-result', 'empty'))
+  await page.goto('/models/reference-policy?tab=check')
+  await page.getByTestId('check-observation').fill(JSON.stringify({ images: {}, state: { obs: [0, 0, 0] }, instruction: 'pick the bracket' }))
+  await page.getByTestId('check-run-observation').click()
+  await expect(page.getByTestId('job-view').getByTestId('failure-card')).toContainText('Check failed: 1 problem(s) with reference-policy', { timeout: 20_000 })
   await expect(page.getByTestId('check-problems')).toContainText('state.obs: wrong state width; expected 25; got 3')
   await expect(page.getByTestId('check-result')).toHaveCount(0)
   await expect(page.getByTestId('page-model')).toBeVisible()

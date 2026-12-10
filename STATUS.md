@@ -6,12 +6,12 @@
 
 ## v3: the `tt robotics` experience (in progress)
 
-Updated: 2026-12-10 22:04 UTC by the lead (tt-robotics-v3-lead)
+Updated: 2026-12-10 22:23 UTC by the lead (tt-robotics-v3-lead)
 
-**State: running.** On main: core slices 1-6, policy (done), train slice 1, data slices 1-2 (done), ui steps 1-2 (Models,
-Train, Datasets and a running model's Spec/Check/Bench on the real API) and qa's acceptance suites. cli's tt-cli
-branch is ready (not pushed). Plan, decisions (32), contract, checks:
-`.orchestration/v3/{PLAN,DECISIONS,CONTRACT,ACCEPTANCE}.md`. ACCEPTANCE: 58 rows PASS so far.
+**State: running.** On main: core slices 1-7, policy (done), train slices 1-2, data slices 1-2 (done), ui steps
+1-2 and the start of step 3 (Models, Train, Datasets, a running model's Spec/Check/Bench; a dataset that does not fit
+reads as an answer) and qa's acceptance suites. cli's tt-cli branch is ready (not pushed). Plan, decisions (32),
+contract, checks: `.orchestration/v3/{PLAN,DECISIONS,CONTRACT,ACCEPTANCE}.md`. ACCEPTANCE: 63 rows PASS so far.
 
 **Works end to end (main 2edb86c, through the team's tt):**
 - `tt robotics …` through tt (integration tt `~/.local/share/tt-robotics-v3/bin/tt`: tt-cli `jashan/tt-robotics` + #139,
@@ -28,8 +28,11 @@ branch is ready (not pushed). Plan, decisions (32), contract, checks:
   768.6 ms with the perception stack and host loaded. 681.3, 681.4, 682.1-682.5, 683.1-683.3, 683.5, 684.1-684.4.
 - `tt robotics train TASK`: installs tt_rsl_rl and trains on the CPU or on a claimed chip in a container that sees
   only that chip (cartpole to return 500 on chip 3); Ctrl-C stops after the iteration with a checkpoint and frees the
-  chip; `sim --checkpoint` plays it back with a video; the chips board reads holders without opening a chip. 680.2,
-  680.4, 680.5, 685.2 (bridge).
+  chip; `--take-chips` stops the served models on the chips it needs, trains, and serves exactly those again
+  (`train --restore` finishes a killed run); `sim --checkpoint` plays it back with a video; `sim MODEL` drives the
+  Robot Lab's scene with a served policy on the contract (a smoke test unless `--task-check`). 2 and 4 chips do not
+  open on this board with tt-metal 0.81.1. 680.1 (one chip), 680.2-680.5, 685.1 (reference server), 685.2 (bridge),
+  685.3.
 - The demo on one stack file: `demo up` cold in about 4-5 minutes (all nine models, the app at its URL), `demo down` in
   11 s freeing the chips, `serve`/`stop --stack` with rollback naming the failed instance and `--keep-going`; a dry run
   only plans, and a bring-up refuses by name when another runs, a chip is held or another stack's instance has the
@@ -40,27 +43,33 @@ branch is ready (not pushed). Plan, decisions (32), contract, checks:
   `finetune` refuses honestly (no VLA fine-tuning on these chips yet) with what a job would need. 686.1, 686.3.
 - Web UI: Models is home (Running from `/status`, the catalog, serve with tt's confirmation, stack instance states);
   Train (chips and holders, a run with live log, curve, checkpoint, playback); Datasets (validate against a served
-  policy or a spec on disk, convert, fine-tuning's honest answer); a running policy's Spec and Check. 675.UI, 677.UI,
-  680.UI (CPU), 682.UI, 683.UI, 686.UI. Evidence for all of these: `evidence/core/`, `evidence/ui/`, `evidence/lead/`.
+  policy or a spec on disk, convert, fine-tuning's honest answer); a running policy's Spec and Check; serving a model
+  from the Models page with tt's live log and the ready state. 675.UI, 676.UI, 677.UI, 680.UI (CPU),
+  682.UI, 683.UI, 686.UI. Evidence for all of these: `evidence/core/`, `evidence/ui/`, `evidence/lead/`.
 
-**Suites on main (2edb86c):** backend 537 passed, 1 skipped; contract 94; sim 179 passed, 6 skipped; web typecheck,
-lint, vitest 97, build, mock smoke 163/163 (ui's 2e34ed9); qa's live suites 45 passed, 3 opt-in skipped, browser 16/16.
-The team's tt runs TT-Robotics from main 2edb86c (release 97113de).
+**Suites on main (1e6f6e3, = the gate of core 7 + train 2 merged):** backend 556 passed, 1 skipped; contract 95; sim
+186 passed, 6 skipped; web typecheck, lint, vitest 102, build, mock smoke 165/165 (ui's 8d949ec); qa's live suites 45
+passed, 3 opt-in skipped, browser 24/24. The team's tt runs TT-Robotics from main 2edb86c (release 97113de); rebuilt
+after docs' merge.
 
-**On branches:** ui step 3 (a failed validate's fields table, a chip run from Train, loaded Bench, the Sim tab);
-core (676.UI's served-from-the-browser pass, the scratch-home image match); train slice 2 (`sim MODEL`, `--take-chips`,
-`train --restore`); qa (QA_LOAD rows, the cold rows read-only, 679.4 with docs); docs (guide, walkthroughs,
-contribution guide, blog draft, ticket notes).
+**On branches:** docs (guide, ten walkthroughs, contribution guide, blog draft, ticket notes; back for train slice 2's
+new options, which its own help/walkthrough agreement test caught); ui step 3 (a chip run from Train, a loaded Bench
+side by side, the Sim tab's served loop); train (take-chips refusing a build that is not the running image); core
+(what is left on its tickets); qa (the regression on the real app, running now).
 
-**Runs where (22:04 UTC):** tmux `tt-robotics-v3`: core, train, ui, qa, docs (cli, policy and data done). Vision on
-chip 0 (21000-21003), speech on chip 1 (21010-21012), the LLM on chip 2 (21020), X-VLA on chip 3 (20000), all ready
-since train's window ended at 21:40. 22:10-22:30 UTC: core has chip 3 to serve X-VLA from the Models page (676.UI;
-X-VLA down 2-5 minutes of it). Known: the reference app on :8711 answers with a "web not built" line instead of the
-UI (qa F12, core restarts it from the team's tt). GR00T N1.5, N1.6 and N1.7 all stall at load on this box.
+**Runs where (22:23 UTC):** tmux `tt-robotics-v3`: core, train, ui, qa, docs (cli, policy and data done). Vision on
+chip 0 (21000-21003), speech on chip 1 (21010-21012), the LLM on chip 2 (21020), X-VLA on chip 3 (20000), all
+answering. Chip 3 tonight: core served X-VLA from the Models page (22:10, 33 s), docs stopped and served it through
+`tt robotics` for its walkthrough (22:16, 19.7 s); now qa's read-only regression on the real app, then ui's window (a
+training run from the page, a loaded Bench). The reference app on :8711 serves the UI. Docker calls the LLM
+"unhealthy" only because its image checks port 8000 (our status probes the endpoint itself). GR00T N1.5, N1.6 and
+N1.7 all stall at load on this box.
 
 **Needs you:** nothing blocking now. Findings to pass on: GR00T N1.5, N1.6 and N1.7 stall at load on this box
 (`evidence/policy/bundles-on-qb2.md`); the vision co-host hangs under bursts of concurrent requests
-(`evidence/core/vision-cohost-hang.md`); tt-cli has no timeout on its tt-smi probe (`tickets/tt-cli-smi-timeout.md`);
+(`evidence/core/vision-cohost-hang.md`); tt-cli has no timeout on its tt-smi probe (`tickets/tt-cli-smi-timeout.md`); the gpt-oss bundle's container
+health check probes port 8000 inside while the stack serves it on 21020, so docker calls a healthy LLM "unhealthy"
+after 30 minutes (for the bundle's author);
 regen-cx's `tt-lab` (your other team on this box) opened all four chips the moment train freed them at 21:14
 (`tt-lab check --device`, then `tt-lab run --hf gpt-oss-20b --chips 1` on chip 0), which blocked the restore and
 left chip 0's firmware failing to start; please ask it to keep to chips it was given while our demo stack comes
@@ -68,9 +77,9 @@ back (the team waits its processes out and never stops them, D31, D32).
 Possibly later (D29): if a session guard refuses stopping the running demo stack for the cold `demo down`/`up` and
 train's multi-chip runs, those rows need your go-ahead. At the end: push and tag, the tt-cli PR, the org moves, Jira.
 
-**Next:** train slice 2 again after one test that main's core slice 6 broke (a vision restore check that now finds
-another home's older build); core's F12 and 676.UI; ui step 3; docs' guide and walkthroughs, then 679.4 and 687; at
-the end a local release tag, the ticket notes and the demo stack left running.
+**Next:** docs' review and merge; the team's tt rebuilt on that main; ui's chip window (a training run from the page,
+a loaded Bench); qa's regression; the open rows (684.UI loaded, 685.UI, 679.4, 687.x, 706.x); then a local release tag,
+the ticket notes and the demo stack left running.
 
 ## v2 (in progress)
 

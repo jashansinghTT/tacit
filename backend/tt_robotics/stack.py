@@ -108,6 +108,16 @@ def _free_port(box: board.Box, host: str, start: int) -> int | None:
     return None
 
 
+def web_note() -> str | None:
+    """Said when an app starts from an install without the web build (qa F12: the app on :8711, started from a
+    checkout's venv before `npm run build`, answered GET / with "web not built yet"); None when the build is there."""
+    if (config.WEB_DIST / "index.html").is_file():
+        return None
+    return (f"This install has no web build ({tilde(config.WEB_DIST)}): the app answers its API, but its pages only "
+            "say \"web not built yet\". Build it (cd web && npm run build, in a checkout), or start the app from an "
+            "installed tt robotics.")
+
+
 def start_app(box: board.Box, host: str, port: int | None, default_port: int, wait: float = 90.0) -> dict:
     """Start `tt-robotics demo serve` detached on `port` (pinned) or the first free port from `default_port`."""
     if port is not None:
@@ -369,6 +379,8 @@ def up(recipe: dict, ui: Ui, *, port: int | None = None, wait: float = 1800.0, b
             s.detail = info["url"]
         st["app"] = {"started_by_tt_robotics": True, "pid": info["pid"], "port": info["port"], "url": info["url"]}
         url = info["url"]
+        if web_note():
+            ui.say(web_note(), "warning")
     write_state(st)
     ui.say(f"The reference app is running: {url}")
     _about(recipe, ui)

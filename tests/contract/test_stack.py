@@ -230,11 +230,17 @@ def test_a_chip_another_run_claimed_refuses_the_deploy_naming_the_claim(monkeypa
 
 
 def test_a_second_bring_up_on_the_box_waits_its_turn_by_refusing():
-    from tt_robotics.robotics import stacks
+    import fcntl
+    from tt_robotics.robotics import chips
     box = FakeBox()
-    with stacks.bring_up_lock("serve --stack policy-perception"), pytest.raises(Failure) as e:
-        up(box)
-    assert e.value.cause.startswith("another stack is being brought up: serve --stack policy-perception (pid ")
+    with (chips.LOCKS / "tt-robotics-stack-up.lock").open("a+") as f:        # another process's hold: its own flock
+        fcntl.flock(f, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        f.write(json.dumps({"pid": 4242, "label": "serve --stack policy-perception"}))
+        f.flush()
+        with pytest.raises(Failure) as e:
+            up(box)
+        fcntl.flock(f, fcntl.LOCK_UN)
+    assert e.value.cause == "another stack is being brought up: serve --stack policy-perception (pid 4242, since ?)"
     assert box.deployed() == []
     assert up(box)["started"] == ["vision", "speech", "llm"]                  # and goes once the other is done
 
@@ -455,3 +461,15 @@ def test_already_running_ignores_an_optional_group_that_is_not_ready():
     config.RUN_DIR.mkdir(parents=True, exist_ok=True)
     (config.RUN_DIR / "app.json").write_text(json.dumps({"pid": pid, "url": "http://127.0.0.1:8710"}))
     assert up(box)["already_running"] is True and box.runs == []
+
+
+def test_up_says_when_the_app_it_starts_has_no_web_build(monkeypatch, tmp_path):
+    """qa F12, `demo up`: the line comes before the app's URL, and only when there is no web build."""
+    import io
+    monkeypatch.setattr(config, "WEB_DIST", tmp_path / "no-dist")
+    out = io.StringIO()
+    box = FakeBox()
+    stack.up(box.recipe, Ui(Console(file=out, width=300)), box=box, tt_model=TT, poll=0, build_vision=_build([]),
+             wait=0.2, setup=lambda ui: None)
+    said = out.getvalue()
+    assert "This install has no web build" in said and said.index("no web build") < said.index("The reference app is running")
