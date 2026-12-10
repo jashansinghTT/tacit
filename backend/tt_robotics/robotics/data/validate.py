@@ -397,7 +397,7 @@ def validate(ds: Dataset, info: contract.Info, policy: dict | None = None, maps:
     unused = [s.source for s in ds.streams                # a slice of a used vector is still unused itself
               if s.key not in used_keys or (s.start is not None and (s.key, s.start, s.end) not in used)]
     unused += [k for k in ds.keys if k not in used_keys and not any(s.key == k for s in ds.streams)]
-    out_notes = list(notes or [])
+    out_notes = list(notes or []) + list(ds.notes)
     if blank and instruction.strip():
         out_notes.append(f"{len(blank)} of {len(ds.tasks)} task strings are empty: those episodes carry no "
                          "instruction (DROID has such episodes; the policy learns them without one).")
@@ -405,8 +405,6 @@ def validate(ds: Dataset, info: contract.Info, policy: dict | None = None, maps:
         files = list(dict.fromkeys(m.group(0) for b in ds.bookkeeping if (m := re.search(r"meta/[\w.]+", b))))
         out_notes.append(f"Not needed to fit the policy: LeRobot's own loader would also want more in "
                          f"{', '.join(files) or 'meta/'} (statistics and totals; dataset.bookkeeping lists them).")
-    if any(s is not None and s.encoding == "video" for s, _ in pairs.values()):
-        out_notes.append("Frames in videos are checked at the size meta/info.json gives them.")
     if n > 1 and deltas:
         at = ", ".join(f"t{d:+d}" if d else "t" for d in deltas)
         span = f" ({(deltas[-1] - deltas[0]) / ds.fps:.2g} s apart at the dataset's {ds.fps:g} fps)" if ds.fps else ""

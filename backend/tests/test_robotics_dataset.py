@@ -483,15 +483,15 @@ def test_convert_refuses_what_it_cannot_do(tmp_path):
                    maps=v.parse_maps(["state.joint_states=/joint_command"]))
 
 
-def test_video_cameras_are_not_converted_and_say_so(tmp_path):
+def test_a_video_camera_without_its_files_is_refused_with_the_reason(tmp_path):
     root = shutil.copytree(DS / "lerobot-v3-xvla", tmp_path / "ds")
     info = json.loads((root / "meta" / "info.json").read_text())
-    info["features"]["observation.images.image"]["dtype"] = "video"
+    info["features"]["observation.images.image"]["dtype"] = "video"          # says video, has no videos/ folder
     (root / "meta" / "info.json").write_text(json.dumps(info))
-    with pytest.raises(rd.Unsupported, match="videos"):
+    with pytest.raises(cv.ConvertError, match="problems of its own"):
         cv.convert(root, tmp_path / "out", "mcap")
     res = runner.invoke(app, ["dataset", "convert", str(root), str(tmp_path / "out2"), "--to", "mcap", "--json"])
-    assert res.exit_code == 7 and "videos" in json.loads(res.stdout)["error"]["cause"]
+    assert res.exit_code == 1 and "does not say which video file" in json.loads(res.stdout)["error"]["detail"]
 
 
 def test_convert_cli_json_and_its_next_step(tmp_path):
@@ -704,6 +704,110 @@ def test_convert_without_dst_writes_next_to_the_source(tmp_path):
 
 
 # ------------------------------------------------------------------------------------------------ real-world layouts
+
+def _video_dataset(tmp_path, version: str, cameras=("front",), steps=(6, 4), size=(64, 36)):
+    """A LeRobot dataset whose cameras are mp4 videos, laid out as LeRobot writes them: v3.0 keeps every episode in one
+    file with per-episode offsets in meta/episodes, v2.1 one file per episode. Frame i of episode e is grey 20*e+i."""
+    import cv2
+    import numpy as np
+    import pyarrow as pa
+    import pyarrow.parquet as pq
+    from tt_robotics_sim.datasets import lerobot as lr
+
+    schema = lr.Schema(fps=15, robot_type="test", names={"observation.state": ["a", "b"], "action": ["c"]})
+    eps = [lr.Episode({"observation.state": np.zeros((n, 2)), "action": np.ones((n, 1))}, f"task {e}")
+           for e, n in enumerate(steps)]
+    root = (lr.write_v3 if version == "v3.0" else lr.write_v21)(tmp_path / f"video-{version}", schema, eps)
+    info = json.loads((root / "meta" / "info.json").read_text())
+    w, h = size
+    for cam in cameras:
+        key = f"observation.images.{cam}"
+        info["features"][key] = {"dtype": "video", "shape": [h, w, 3], "names": ["height", "width", "channels"],
+                                 "info": {"video.height": h, "video.width": w, "video.codec": "mp4v", "video.fps": 15}}
+
+        def writer(path):
+            path.parent.mkdir(parents=True, exist_ok=True)
+            return cv2.VideoWriter(str(path), cv2.VideoWriter_fourcc(*"mp4v"), 15, (w, h))
+
+        if version == "v3.0":
+            out = writer(root / "videos" / key / "chunk-000" / "file-000.mp4")
+            for e, n in enumerate(steps):
+                for i in range(n):
+                    out.write(np.full((h, w, 3), 20 * e + i, np.uint8))
+            out.release()
+        else:
+            for e, n in enumerate(steps):
+                out = writer(root / "videos" / "chunk-000" / key / f"episode_{e:06d}.mp4")
+                for i in range(n):
+                    out.write(np.full((h, w, 3), 20 * e + i, np.uint8))
+                out.release()
+    if version == "v3.0":
+        info["video_path"] = "videos/{video_key}/chunk-{chunk_index:03d}/file-{file_index:03d}.mp4"
+        f = root / "meta" / "episodes" / "chunk-000" / "file-000.parquet"
+        t = pq.read_table(f)
+        starts = np.cumsum([0, *steps[:-1]]) / 15
+        for cam in cameras:
+            p = f"videos/observation.images.{cam}"
+            t = t.append_column(f"{p}/chunk_index", pa.array([0] * len(steps), pa.int64()))
+            t = t.append_column(f"{p}/file_index", pa.array([0] * len(steps), pa.int64()))
+            t = t.append_column(f"{p}/from_timestamp", pa.array(starts.tolist(), pa.float64()))
+            t = t.append_column(f"{p}/to_timestamp", pa.array((starts + np.array(steps) / 15).tolist(), pa.float64()))
+        pq.write_table(t, f)
+    else:
+        info["video_path"] = "videos/chunk-{episode_chunk:03d}/{video_key}/episode_{episode_index:06d}.mp4"
+    (root / "meta" / "info.json").write_text(json.dumps(info))
+    return root
+
+
+@pytest.mark.parametrize("version", ["v3.0", "v2.1"])
+def test_video_cameras_are_read_from_their_first_real_frame(tmp_path, version):
+    from PIL import Image
+
+    root = _video_dataset(tmp_path, version)
+    ds = rd.read(root)
+    cam = ds.cameras[0]
+    assert ds.problems == [] and (cam.name, cam.width, cam.height, cam.encoding) == ("front", 64, 36, "video")
+    assert Image.open(__import__("io").BytesIO(cam.sample)).size == (64, 36)       # a decoded frame, not a blank
+
+
+def test_a_video_whose_size_differs_from_its_metadata_is_a_problem(tmp_path):
+    root = _video_dataset(tmp_path, "v3.0")
+    info = json.loads((root / "meta" / "info.json").read_text())
+    info["features"]["observation.images.front"]["shape"] = [180, 320, 3]
+    (root / "meta" / "info.json").write_text(json.dumps(info))
+    ds = rd.read(root)
+    assert ds.problems == ["features.observation.images.front: meta/info.json says 320x180, its video is 64x36"]
+    assert (ds.cameras[0].width, ds.cameras[0].height) == (64, 36)
+    (root / "videos" / "observation.images.front" / "chunk-000" / "file-000.mp4").unlink()
+    assert "is missing" in rd.read(root).problems[-1]
+
+
+@pytest.mark.parametrize("version", ["v3.0", "v2.1"])
+def test_video_frames_convert_to_mcap_per_episode(tmp_path, version):
+    import cv2
+    import numpy as np
+
+    root = _video_dataset(tmp_path, version)
+    r = cv.convert(root, tmp_path / "bag", "mcap")
+    assert r.ok and (r.episodes, r.frames) == (2, 10)
+    from mcap.reader import make_reader
+    from mcap_ros2.decoder import DecoderFactory
+
+    with (tmp_path / "bag" / "episode_000001.mcap").open("rb") as f:
+        msgs = [m for _, ch, _, m in make_reader(f, decoder_factories=[DecoderFactory()]).iter_decoded_messages()
+                if ch.topic == "/observation/images/front/compressed"]
+    grey = [int(cv2.imdecode(np.frombuffer(bytes(m.data), np.uint8), cv2.IMREAD_GRAYSCALE).mean()) for m in msgs]
+    assert len(msgs) == 4 and msgs[0].format == "jpeg"
+    assert all(abs(g - want) <= 3 for g, want in zip(grey, [20, 21, 22, 23], strict=True))   # episode 1, in order
+
+
+def test_a_failed_conversion_leaves_no_destination(tmp_path):
+    root = _video_dataset(tmp_path, "v2.1")
+    (root / "videos" / "chunk-000" / "observation.images.front" / "episode_000001.mp4").unlink()
+    with pytest.raises(rd.Unsupported, match=r"episode_000001\.mp4 is missing"):
+        cv.convert(root, tmp_path / "bag", "mcap")
+    assert not (tmp_path / "bag").exists()
+
 
 def _groot_style(tmp_path):
     """A GR00T-format LeRobot v2.1 dataset like Isaac-GR00T's droid_sample: one 17-value state and action sliced
