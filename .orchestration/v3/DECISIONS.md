@@ -289,3 +289,11 @@ Numbered, newest last, one paragraph each: what was decided and why. Cite them a
     version change; the walkthroughs keep the version their real output showed. `deploy/release.sh` makes the release
     commit (main plus the built web UI) and the local tag `v2.1.0b1`; cli pins tt-cli to that commit; nothing is
     pushed (pushing the tag and the tt-cli branch is the user's, 706.1/706.2).
+
+35. **No new features after the release tag; the Train page's take-chips option is a follow-up (lead, 2026-12-10).**
+    ui proposed a Train-page "take chips" choice, which needs a `take_chips` field in `POST /api/robotics/train` and a
+    page that stops served models from the browser. No acceptance row asks for it (680.3 is the command's, and it
+    passes; 680.UI passes without it), the release `v2.1.0b1` is cut and qa's final pass runs on it, and a page
+    that stops other people's models deserves its own review and chip window. So it is written down as a follow-up
+    for the user (STATUS, DEVSTACK-680's ticket note), with ui's design notes, and nothing more merges before DONE
+    except fixes for what qa's final pass finds.

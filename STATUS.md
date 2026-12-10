@@ -6,13 +6,13 @@
 
 ## v3: the `tt robotics` experience (in progress)
 
-Updated: 2026-12-10 23:37 UTC by the lead (tt-robotics-v3-lead)
+Updated: 2026-12-10 23:40 UTC by the lead (tt-robotics-v3-lead)
 
 **State: release cut, final pass running.** Every card's work is on main (2e3d9d5), released locally as tag
 `v2.1.0b1` = `1e4a07f` (main plus the built web UI; version 2.1.0b1, D34; not pushed). The team's tt installs exactly
 that release, and the reference app on :8711 runs from it. qa's final pass on the released build is running
-(`evidence/qa/final-pass-plan.md`). cli's tt-cli branch gets its pin bumped to the release (not pushed). Plan,
-decisions (34), contract, checks: `.orchestration/v3/{PLAN,DECISIONS,CONTRACT,ACCEPTANCE}.md`. ACCEPTANCE: 75 rows
+(`evidence/qa/final-pass-plan.md`). cli's tt-cli branch pins the release (3deb3b0, not pushed). Plan,
+decisions (35), contract, checks: `.orchestration/v3/{PLAN,DECISIONS,CONTRACT,ACCEPTANCE}.md`. ACCEPTANCE: 75 rows
 PASS so far.
 
 **Works end to end (main 2edb86c, through the team's tt):**
@@ -53,7 +53,8 @@ PASS so far.
 skipped; web vitest 104, mock smoke 166/166 (ui's 4955300); qa's live suites 45 passed, 3 opt-in skipped, browser
 24/24 (before the release; the final pass re-runs them on it). The team's tt runs TT-Robotics `v2.1.0b1` (1e4a07f).
 
-**On branches:** nothing in review. cli bumps tt-cli's pin to the release commit. qa's final pass: read-only suites
+**On branches:** nothing in review; no new features before DONE (D35: the Train page's take-chips option is a
+follow-up). qa's final pass: read-only suites
 and browser on the release, then one chips 0-2 window for F9 (vision absent, a fresh home) and `stacks.md` as written,
 the stack restored in the demo home. Known nit for later: an exit-7 answer (X-VLA in the Sim tab) still reads "Failed"
 in the job status. Ticket notes for all 16 tickets are drafted in `.orchestration/v3/tickets/` (committed with the
