@@ -674,3 +674,15 @@ def test_a_perception_model_that_stops_answering_stops_the_loaded_run(reference,
     s = b.loaded["load"]["perception"]
     assert s["stopped_because"].startswith("vggt stopped answering (ConnectionError: co-host gone")
     assert b.loaded["stopped_early"] and b.loaded["n"] < 8000 and b.n == 8000 and state["max_in_flight"] == 1
+
+
+def test_an_adapted_server_s_printed_payload_says_it_is_in_the_server_s_format(live):
+    """The --print payload is what goes over the wire: for X-VLA its own format, which --observation does not take."""
+    _, url = live("xvla-base-p150")
+    res = runner.invoke(app, ["check", url, "--print", "--json"])
+    out = json.loads(res.stdout)
+    assert res.exit_code == 0 and out["payload_format"] == "server"
+    assert "--observation takes the contract's format" in res.stderr
+    _, g = live("GR00T-N1.6-3B-p150")
+    out = json.loads(runner.invoke(app, ["check", g, "--print", "--json"]).stdout)
+    assert out["payload_format"] == "contract"

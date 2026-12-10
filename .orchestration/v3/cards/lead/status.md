@@ -1,7 +1,7 @@
 # Status: lead
 
 State: running
-Updated: 2026-12-10 20:41 UTC
+Updated: 2026-12-10 21:21 UTC
 
 ## Works
 
@@ -59,6 +59,15 @@ Updated: 2026-12-10 20:41 UTC
   --stack, serve --stack reuse, demo status), merged 1af337a; main then failed 2 policy tests (required bundle field)
   until core's 53a21ab was merged (14fcf0b): backend 450/5, 92, 148/15. ACCEPTANCE 674.1/.4/.6, 679.3/.5 PASS; the
   rest of 674/677.3/679 wait for the cold cycle (v3 D30, core from ~20:45, then train's --take-chips).
+- 20:40-21:00 UTC: policy done (GR00T N1.5 stalls too; X-VLA re-served from the browser, :20000); qa enabled in its slot
+  (D25), chip 3 held by the lead. ui step 2 gate deferred: my run overlapped ui's WIP, and a detached checkout with a
+  symlinked node_modules hits vite's fs.allow (403); ui to name a clean SHA. core's cold cycle under way (groups
+  re-served by tt-model deploy at ~20:53, new container names .vision/.speech/.llm).
+- 20:57-21:25 UTC loop: merged policy's follow-up (7906456), data slice 1 (ca88326, after its gate and my pass), core
+  slice 5 (f02612b: cold-cycle fixes, paths). Main's venv got the robot extra (17 dataset tests needed mcap): main
+  505/1, 92, 178/6. Team tt refreshed to TT-Robotics ca88326 (qa F1). Cold cycle done by core 20:43-21:01 with no guard
+  refusal: 8 rows PASS. ui step 2 blocked on qa's F2 crash (ui fixed it in 6fd0f2f, re-gating). train's --take-chips
+  window running (2-chip training fails: tt-metal 0.81.1 does not know this board). qa slice 1 after the window.
 
 ## Next
 

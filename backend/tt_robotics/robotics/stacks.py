@@ -202,8 +202,12 @@ def plan(stack: Stack, containers: list | None = None) -> list[InstanceState]:
         same = next((c for c in containers if serves(c, inst) and (inst.chips is None or sorted(c.chips) == sorted(inst.chips))), None)
         if same is not None:
             rec = started.get(inst.name, {})
-            out.append(InstanceState(inst.name, inst.model, same.chips, inst.port, "running", same.name,
-                                     "already running", started_by_stack=rec.get("container") == same.name
+            port, why = inst.port, "already running"
+            if inst.port and same.ports and inst.port not in same.ports:   # e.g. served by hand before, on another port
+                port = min(same.ports)
+                why = f"reused on port {port}, not {inst.port}"
+            out.append(InstanceState(inst.name, inst.model, same.chips, port, "running", same.name,
+                                     why, started_by_stack=rec.get("container") == same.name
                                      and rec.get("since") == same.started_at))
             continue
         holder = next((c for c in containers if inst.chips and set(c.chips) & set(inst.chips)), None)
@@ -313,7 +317,8 @@ def up(stack: Stack, *, keep_going: bool = False, on_line=None, tt_model: str | 
         out["started"] = came
         out["failed"] = [n for n in absent if n not in came]
         if code != 0 or out["failed"]:
-            failed = out["failed"] or _failed_instances(lines, absent)
+            # the instance tt-model says failed, not the ones its rollback stopped with it (still booting then)
+            failed = _failed_instances(lines, absent) or out["failed"]
             why = next((ln.strip() for ln in reversed(lines) if "did not come up" in ln or "could not start" in ln
                         or ln.strip().startswith("✗")), lines[-1].strip() if lines else f"tt-model deploy up exited {code}")
             raise StackError(f"{', '.join(failed) or stack.name} did not come up", instance=(failed or [None])[0],

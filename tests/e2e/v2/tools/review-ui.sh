@@ -10,13 +10,14 @@
 #
 # Screenshots and results: $QA_EVIDENCE/pw/review-<sha>-mock/.
 set -euo pipefail
-source "$HOME/tt-robotics/.orchestration/v2/env.sh"
+ROOT="$(cd "$(dirname "$0")/../../../.." && pwd)"   # this script's checkout (any worktree sees the same refs)
+source "$ROOT/.orchestration/v2/env.sh"
 REF="${1:-v2/ui}"; shift || true
-SHA="$(git -C "$HOME/tt-robotics" rev-parse --short "$REF")"
+SHA="$(git -C "$ROOT" rev-parse --short "$REF")"
 DIR="$HOME/.cache/tt-robotics-qa/review/$SHA"
 if [ ! -d "$DIR/web/node_modules" ]; then
   rm -rf "$DIR" && mkdir -p "$DIR"
-  git -C "$HOME/tt-robotics" archive "$SHA" web | tar -x -C "$DIR"
+  git -C "$ROOT" archive "$SHA" web | tar -x -C "$DIR"
   (cd "$DIR/web" && npm ci --no-audit --no-fund >/dev/null)
 fi
 cd "$(dirname "$0")/../../../../web"

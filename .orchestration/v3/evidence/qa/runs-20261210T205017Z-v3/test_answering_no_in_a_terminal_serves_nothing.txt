@@ -1,0 +1,8 @@
+$ /home/jashan/tacit-wt/v3-qa/.venv/bin/tt-robotics serve changh95/diffusion-planner-p150 --offline    # in a terminal, typed 'n\n'; 20261210T205024Z, exit 0
+n
+[2m   Running: tt serve changh95/diffusion-planner-p150 --offline[0m
+[33mwarning: changh95/diffusion-planner-p150 is not a verified community bundle.[0m
+[33m  Untested: Tenstorrent hasn't run it on hardware, so it may not work.[0m
+[33m  Unreviewed: Tenstorrent hasn't checked its code for security issues.[0m
+[33m  We recommend a verified bundle instead (`tt model list` shows them).[0m
+Serve unverified bundle changh95/diffusion-planner-p150? [y/N]: [31mNothing was served.[0m

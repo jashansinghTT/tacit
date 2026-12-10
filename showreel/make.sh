@@ -2,8 +2,8 @@
 # SPDX-License-Identifier: Apache-2.0
 # SPDX-FileCopyrightText: 2025-2026 Tenstorrent USA, Inc.
 
-# Render and encode the review gates. Frames go to ~/tt-robotics/data/showreel/frames/<name>/, videos to
-# ~/tt-robotics/data/showreel/<name>.mp4 (1080p H.264, AAC, the mastered soundtrack cut to the same range).
+# Render and encode the review gates. Frames go to <repo>/data/showreel/frames/<name>/, videos to
+# <repo>/data/showreel/<name>.mp4 (1080p H.264, AAC, the mastered soundtrack cut to the same range).
 #
 #   showreel/make.sh previews          # the four preview clips
 #   showreel/make.sh cut               # the full first cut
@@ -11,7 +11,7 @@
 #   showreel/make.sh clip NAME FROM TO # any range
 set -euo pipefail
 cd "$(dirname "$0")"
-DATA=${SHOWREEL_DATA:-$HOME/tt-robotics/data/showreel}
+DATA=${SHOWREEL_DATA:-$(cd .. && pwd)/data/showreel}
 WORKERS=${WORKERS:-3}
 MASTER=$DATA/music/master.wav
 

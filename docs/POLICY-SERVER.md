@@ -142,7 +142,8 @@ These shapes are stable: fields may be added, none renamed or removed.
  "errors": [{"field": "images.wrist_image_left", "problem": "missing camera", "expected": "2 frame(s)", "got": "nothing"}],
  "timing_ms": {"client": 93.7, "server": 88.2, "device": 52.4},
  "curl": "curl -sS -X POST http://127.0.0.1:21030/predict -H 'Content-Type: application/json' --data-binary @/path/predict-127.0.0.1-21030.json",
- "payload": "/path/predict-127.0.0.1-21030.json", "notes": []}
+ "payload": "/path/predict-127.0.0.1-21030.json", "payload_format": "contract",   // "server" through an adapter
+ "notes": []}
 ```
 
 `tt robotics bench --json`:
@@ -208,6 +209,8 @@ shape of its `/info`, never by name. Everything it prints says `contract: reduce
 - the demo request is made by the adapter (a grey frame in every view, zero state, "push the T"); there is no
   expected output to compare with;
 - `device` time is X-VLA's `inference`: the policy call, including the vision encoder that runs on the host CPU.
+- `check --print` writes the request as X-VLA receives it (its own format, `payload_format: "server"`), so that
+  payload works with curl but not with `--observation`, which takes the contract's format.
 
 A patch that brings the bundle onto the contract is prepared for its author; once a bundle serves `inputs` in
 `/info`, the adapter steps aside by itself.

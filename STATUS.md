@@ -6,11 +6,11 @@
 
 ## v3: the `tt robotics` experience (in progress)
 
-Updated: 2026-12-10 20:14 UTC by the lead (tt-robotics-v3-lead)
+Updated: 2026-12-10 21:21 UTC by the lead (tt-robotics-v3-lead)
 
 **State: running.** On main: core slices 1-3 (layout, `list`, `serve`, `status`/`stop`/`logs`) and ui step 1 (the
 Models page on the real API). cli's tt-cli branch is ready (not pushed). Plan, decisions (29), contract, checks:
-`.orchestration/v3/{PLAN,DECISIONS,CONTRACT,ACCEPTANCE}.md`. ACCEPTANCE: 39 rows PASS so far.
+`.orchestration/v3/{PLAN,DECISIONS,CONTRACT,ACCEPTANCE}.md`. ACCEPTANCE: 54 rows PASS so far.
 
 **Works end to end (main a729af3, through the team's tt):**
 - `tt robotics …` through tt (integration tt `~/.local/share/tt-robotics-v3/bin/tt`: tt-cli `jashan/tt-robotics` + #139,
@@ -29,23 +29,28 @@ Models page on the real API). cli's tt-cli branch is ready (not pushed). Plan, d
   only that chip (cartpole to return 500 on chip 3); Ctrl-C stops after the iteration with a checkpoint and frees the
   chip; `sim --checkpoint` plays it back with a video; the chips board reads holders without opening a chip. 680.2,
   680.4, 680.5, 685.2 (bridge).
+- The demo on one stack file: `demo up` cold in about 4-5 minutes (all nine models, the app at its URL), `demo down` in
+  11 s freeing the chips, `serve`/`stop --stack` with rollback naming the failed instance and `--keep-going`; the v1
+  deploy scripts and hard-coded paths are gone. 674.1-674.6, 676.2, 677.3, 679.1-679.3, 679.5, 679.6.
+- `tt robotics dataset validate` and `convert` (LeRobot, ROS 2) against a served policy, each mismatch named by field;
+  `finetune` refuses honestly (no VLA fine-tuning on these chips yet) with what a job would need. 686.1, 686.3.
 - Web UI: Models is home (Running from `/status`, the catalog, serve with tt's confirmation, a running model's page);
   675.UI, 677.UI. Evidence for all of these: `evidence/core/`, `evidence/ui/`, `evidence/lead/`.
 
-**Suites on main (a729af3):** backend 307 passed, 4 skipped (3: optional extras main's venv lacks); contract 91;
-sim 147 passed, 15 skipped (617c7f1, unchanged since); web typecheck, lint, vitest 81, build; browser smoke on the mock
-142 of 142. `web/dist` rebuilt.
+**Suites on main (f02612b):** backend 505 passed, 1 skipped; contract 92; sim 178 passed, 6 skipped (main's venv now has the
+robot extra); web typecheck, lint, vitest 81, build, smoke 142/142 (a729af3, web unchanged since). The team's tt runs
+TT-Robotics from main ca88326 (every verb).
 
-**On branches:** core steps 5-6 (stacks built, `demo` on `stacks/reference.yaml` next); train's next slice (`sim MODEL`
-against a served policy, then `--take-chips`); ui step 2 (Train and Datasets pages on mocks); data (686) started;
-policy's last step (GR00T N1.5 on chip 3, then X-VLA again from the browser for 676.UI).
+**On branches:** ui step 2 (Train and Datasets pages; a running model's Spec/Check/Bench on the real API), gate at a
+clean SHA next; core (the cold cycle now, then its serve-job findings and the leftover hard-coded paths); train (`sim
+MODEL`, then `--take-chips` after the cold cycle); data (686); qa (re-checks the PASS rows as a new user).
 
-**Runs where (20:14 UTC):** tmux `tt-robotics-v3`: core, policy, train, ui, data (cli done; qa next free slot, then docs;
-D25). Chip 0 vision co-host (restarted 19:21 after it hung under our load test, D28), chip 1 speech co-host, chip 2
-gpt-oss, chip 3 policy's (GR00T N1.5 being tried from 20:03, then X-VLA again). App 2.0.0b2 on :8710. PyPI and GitHub
-are slow here; the Hub is fast.
+**Runs where (20:57 UTC):** tmux `tt-robotics-v3`: core, train, ui, data, qa (cli and policy done; docs next free
+slot). Chips 0-2: core's cold cycle of the demo stack (v3 D30), re-served at about 20:53 under tt-model deploy's
+names; then train's `--take-chips` window. Chip 3: X-VLA (port 20000), held by the lead for read-only use. GR00T
+N1.5, N1.6 and N1.7 all stall at load on this box. App 2.0.0b2 on :8710.
 
-**Needs you:** nothing blocking now. Findings to pass on: GR00T N1.7 and N1.6 stall at load on this box
+**Needs you:** nothing blocking now. Findings to pass on: GR00T N1.5, N1.6 and N1.7 stall at load on this box
 (`evidence/policy/bundles-on-qb2.md`); the vision co-host hangs under bursts of concurrent requests
 (`evidence/core/vision-cohost-hang.md`); tt-cli has no timeout on its tt-smi probe (`tickets/tt-cli-smi-timeout.md`).
 Possibly later (D29): if a session guard refuses stopping the running demo stack for the cold `demo down`/`up` and

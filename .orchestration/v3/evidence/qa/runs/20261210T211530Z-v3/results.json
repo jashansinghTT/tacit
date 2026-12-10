@@ -1,0 +1,110 @@
+{
+ "cli": [
+  "tt",
+  "robotics"
+ ],
+ "url": "http://127.0.0.1:8760",
+ "strict": false,
+ "owner": false,
+ "load": false,
+ "results": [
+  {
+   "test": "test_cli.py::test_help_shows_the_stages_in_order",
+   "row": "675.1",
+   "outcome": "passed",
+   "seconds": 0.42,
+   "reason": null
+  },
+  {
+   "test": "test_cli.py::test_every_listed_verb_has_its_own_help",
+   "row": null,
+   "outcome": "passed",
+   "seconds": 6.15,
+   "reason": null
+  },
+  {
+   "test": "test_cli.py::test_a_usage_error_exits_2",
+   "row": null,
+   "outcome": "passed",
+   "seconds": 0.65,
+   "reason": null
+  },
+  {
+   "test": "test_cli.py::test_version_is_quick",
+   "row": null,
+   "outcome": "passed",
+   "seconds": 0.28,
+   "reason": null
+  },
+  {
+   "test": "test_cli.py::test_an_old_top_level_name_says_its_new_name_once",
+   "row": null,
+   "outcome": "passed",
+   "seconds": 0.77,
+   "reason": null
+  },
+  {
+   "test": "test_675_list.py::test_the_list_has_the_policies_and_only_robotics_models",
+   "row": "675.2",
+   "outcome": "passed",
+   "seconds": 0.0,
+   "reason": null
+  },
+  {
+   "test": "test_675_list.py::test_verified_and_unverified_look_different",
+   "row": "675.3",
+   "outcome": "passed",
+   "seconds": 0.43,
+   "reason": null
+  },
+  {
+   "test": "test_675_list.py::test_list_and_tt_model_list_agree",
+   "row": "675.4",
+   "outcome": "passed",
+   "seconds": 0.0,
+   "reason": null
+  },
+  {
+   "test": "test_675_list.py::test_the_api_lists_the_same_rows",
+   "row": "675.UI",
+   "outcome": "passed",
+   "seconds": 0.01,
+   "reason": null
+  },
+  {
+   "test": "test_676_serve.py::test_dry_run_shows_tt_s_plan_and_starts_nothing",
+   "row": "676.4",
+   "outcome": "passed",
+   "seconds": 0.9,
+   "reason": null
+  },
+  {
+   "test": "test_676_serve.py::test_unverified_without_a_terminal_is_refused_with_exit_2",
+   "row": "676.3",
+   "outcome": "passed",
+   "seconds": 1.61,
+   "reason": null
+  },
+  {
+   "test": "test_676_serve.py::test_answering_no_in_a_terminal_serves_nothing",
+   "row": "676.3",
+   "outcome": "passed",
+   "seconds": 1.08,
+   "reason": null
+  },
+  {
+   "test": "test_676_serve.py::test_the_api_asks_before_an_unverified_bundle",
+   "row": "676.UI",
+   "outcome": "passed",
+   "seconds": 0.01,
+   "reason": null
+  },
+  {
+   "test": "test_676_serve.py::test_the_api_refuses_what_it_cannot_serve",
+   "row": "676.UI",
+   "outcome": "passed",
+   "seconds": 0.01,
+   "reason": null
+  }
+ ]
+}

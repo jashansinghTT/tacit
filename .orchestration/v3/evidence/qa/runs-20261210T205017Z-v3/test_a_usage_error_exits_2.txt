@@ -1,0 +1,12 @@
+$ /home/jashan/tacit-wt/v3-qa/.venv/bin/tt-robotics list --no-such-flag    # 20261210T205039Z, exit 2, 0.27 s
+Usage: tt robotics list [OPTIONS]
+Try 'tt robotics list -h' for help.
+╭─ Error ──────────────────────────────────────────────────────────────────────╮
+│ No such option: --no-such-flag                                               │
+╰──────────────────────────────────────────────────────────────────────────────╯
+$ /home/jashan/tacit-wt/v3-qa/.venv/bin/tt-robotics no-such-verb    # 20261210T205040Z, exit 2, 0.26 s
+Usage: tt robotics [OPTIONS] COMMAND [ARGS]...
+Try 'tt robotics -h' for help.
+╭─ Error ──────────────────────────────────────────────────────────────────────╮
+│ No such command 'no-such-verb'.                                              │
+╰──────────────────────────────────────────────────────────────────────────────╯

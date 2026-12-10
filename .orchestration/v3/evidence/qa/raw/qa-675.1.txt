@@ -1,0 +1,35 @@
+Thu Dec 10 08:42:22 PM UTC 2026
+/home/jashan/.local/share/tt-robotics-v3/bin/tt
+tt 1.3.1
+36:│ robotics  Robot policies on Tenstorrent: serve, check, bench, train,         │
+37:│           simulate (TT-Robotics).                                            │
+===
+                                                                                
+ Usage: tt robotics [OPTIONS] COMMAND [ARGS]...                                 
+                                                                                
+ Robot policies on Tenstorrent: serve them on this box's chips, check and       
+ benchmark them, train, simulate.                                               
+                                                                                
+╭─ Options ────────────────────────────────────────────────────────────────────╮
+│ --version  -V      <bool>  Print the version (and git commit) and exit.      │
+│ --help     -h      <bool>  Show this message and exit.                       │
+╰──────────────────────────────────────────────────────────────────────────────╯
+╭─ Run ────────────────────────────────────────────────────────────────────────╮
+│ list    Robotics models you can serve on this box, from tt's catalog.        │
+│ serve   Serve a model on this box's chips: `tt serve MODEL` with the same    │
+│         flags.                                                               │
+│ status  Every model this box serves: one row per model (each co-host member  │
+│         too), its chips, endpoint and health.                                │
+│ stop    Stop a served model: `tt model stop` for its container. A co-host    │
+│         stops with all its members.                                          │
+│ logs    A served model's log (`tt model logs` for its container), or a job's │
+│         log, on stdout (`> file` keeps it).                                  │
+╰──────────────────────────────────────────────────────────────────────────────╯
+╭─ Reference app ──────────────────────────────────────────────────────────────╮
+│ demo    The reference app: teach a robot by showing it. An example of what   │
+│         the chips do together, not the product.                              │
+│ ui      The web UI: start the app (in this home) if it is not running, then  │
+│         print its address.                                                   │
+╰──────────────────────────────────────────────────────────────────────────────╯
+
+exit 0

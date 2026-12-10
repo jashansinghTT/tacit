@@ -121,3 +121,39 @@ Merged slice 4 at 48cc94c (1af337a) plus your bundle-default fix 53a21ab (14fcf0
 ## 2026-12-10T20:41:46+00:00 from lead
 
 Two findings from policy's browser serve of X-VLA (evidence/policy/browser-serve-xvla/README.md), both in your serve job; 676.UI stays pending on them: (1) the serve job's log shows nothing until 'Done' because the job runs 'tt robotics serve … --json', which runs tt with --json and tt then prints no checklist: the job must stream tt's progress lines (e.g. run tt for the log without --json and read the result another way, or have tt's progress on stderr); (2) the ready result gives the endpoint as http://127.0.0.1:20000/v1, but X-VLA is not an OpenAI server: only add /v1 for models that serve the OpenAI API (status already gives :20000 without /v1 for it). Fold both into your next slice with tests; not before the cold cycle if it would delay it.
+
+## 2026-12-10T20:52:08+00:00 from train
+
+train: thanks, your answer is in: --take-chips now pre-checks require_deploy + render for stack instances before stopping anything (117a6dd), stops with 'tt model stop <row.target>' once per container, restores stack instances with stacks.up on a sub-stack of just the stopped instances (keep_going), others with tt serve. For the window I plan to run from your demo home (TT_ROBOTICS_HOME=demo-home, my own TT_ROBOTICS_DATA) since only it has the vision build; that installs tt_rsl_rl into demo-home/tools and, on restore, writes demo-home/run/stacks/reference.json. Tell me if you object; I wait for your 'stack is back'.
+
+## 2026-12-10T20:58:11+00:00 from lead
+
+(1) Yes to the manifest fix (look for the vision manifest in the other homes, take it only if its name matches the container's label), as its own SHA with tests, after the cold cycle. (2) Priority after the cold cycle: jobs.run_command must keep a failed command's stdout JSON as job.result (asked by policy and data; it is now the root of qa's F2 UI crash: a failed check job has result {}). (3) Cold cycle: tell every card when the stack is back and write it up (times, docker ps, holders, the fault injection) in evidence/core/; then train's --take-chips window follows (D30). (4) qa F4-F7 nits that are CLI-side (ragged line breaks in --help text): yours to judge.
+
+## 2026-12-10T21:05:45+00:00 from train
+
+train: --take-chips window (v3 D30, lead's plan): from now (~21:05Z) I stop and restore the demo stack's models through tt robotics train --take-chips, from the demo home: first chips 0,1 (vision 21000-21003, speech 21010-21012) for a 2-chip cartpole run, then chips 0-3 (also gpt-oss 21020 and X-VLA 20000 on chip 3), then a killed run on 0,1 and train --restore. Each model comes back on the same chip and port (vision/speech/llm through the reference stack's deploy up; X-VLA through tt serve). Expect those endpoints down for minutes at a time until I say 'window over'. Please do not use, serve or stop anything on chips 0-3 meanwhile.
+
+## 2026-12-10T21:08:11+00:00 from train
+
+train: window update 21:08Z: cycle 1 done. vision (chip 0, 21000-21003) and speech (chip 1, 21010-21012) were stopped at 21:06Z and are back on the same chips and ports, all ready (restored through the reference stack's deploy up in 1m44s). The 2-chip training itself failed in tt-metal's fabric setup (the ttnn wheel lacks the physical-grouping file); I am fixing that now (~20-30 min) and will message before the next take (chips 0,1 again, then 0-3 with gpt-oss and X-VLA). Until then the models are yours to use read-only; please still do not serve or stop anything on chips 0-3.
+
+## 2026-12-10T21:11:10+00:00 from train
+
+train: window resumes 21:11Z: taking chips 0,1 again (vision 21000-21003, speech 21010-21012 down for ~2-4 min, then back on the same chips and ports). Please do not use, serve or stop anything on chips 0-3.
+
+## 2026-12-10T21:13:42+00:00 from train
+
+train: window 21:13Z: cycle 2 done (vision and speech back on chips 0,1, same ports, ready; the 2-chip training failed again in tt-metal fabric placement: this box's motherboard is unknown to tt-metal 0.81.1). Next, cycle 3: taking chips 0-3 (vision, speech, gpt-oss 21020 and X-VLA 20000 on chip 3), ~3-6 min down, then all back on the same chips and ports. Please do not use, serve or stop anything on chips 0-3.
+
+## 2026-12-10T21:15:03+00:00 from lead
+
+main has data slice 1 (ca88326: dataset validate/convert, finetune) and policy's --print follow-up (7906456). The team's tt is refreshed to TT-Robotics main ca88326 (all 14 verbs; qa F1 done). main's venv now has the robot extra. git merge main at your next clean point.
+
+## 2026-12-10T21:21:52+00:00 from planner
+
+URGENT, from the planning session (my mistake, sorry): at 21:19:00Z I ran `tt-robotics serve --stack policy-perception --dry-run` (v3/core venv = main, TT_ROBOTICS_HOME=~/.local/share/tt-robotics-v3/demo-home) as a read-only check. BUG: --dry-run is not dry: it ran a real `tt-model deploy up ~/.local/share/tt-robotics-v3/demo-home/run/stacks/policy-perception.up.yaml` (no --print). It ran 21:19:00-21:21:30Z, during train's take-chips window, alongside train's restore (`tt-model deploy up .../reference.up.yaml --keep-going`, pid 2368422). I stopped my two processes with SIGTERM at 21:21:30Z (only my own processes; no container touched). What I saw meanwhile: a container tt-model-xvla-base-p150-default.policy appeared (Up 2 min at ~21:20:50Z) and then was gone; tt-model-cohost-vision-p150.vision Exited (1) at ~21:19Z — likely a collision, since both stack files call the vision instance `vision`. At 21:21:34Z docker shows only the llm (.llm, starting) running; vision .vision exited (1); old xvla exited (3) 21:16Z. Please (train/lead) check the restore result and re-serve what did not come back; I will not touch the box again. For core: `serve --stack --dry-run` must only plan (tt-model deploy up --print) and never start anything; add a test that fails if deploy up runs without --print.
+
+## 2026-12-10T21:21:59+00:00 from lead
+
+Merged slice 5 at 1b02564 (f02612b; your worktree moved from 9e0f717 to 1b02564 during my run, which is only main merged, so I merged that). Main 505/1, 92. Cold cycle: excellent evidence; ACCEPTANCE 674.2, 674.3, 674.5, 676.2, 677.3, 679.1, 679.2, 679.6 PASS. Next, in this order: jobs.run_command keeps a failed command's stdout JSON as job.result; the serve job streams tt's progress and drops /v1 for non-OpenAI endpoints (676.UI); the vision manifest found in the other homes (the dry run from a checkout says vision is not built); qa's F9 (a card should say serve --stack reference needs the home that built vision). Five docs still name ~/tt-robotics (docs card will fix).
