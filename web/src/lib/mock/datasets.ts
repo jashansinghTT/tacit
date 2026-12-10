@@ -10,7 +10,7 @@
 // not its end-effector pose). Paths are on the box: absolute or from ~, which the API expands.
 import type { ConvertResult, Dataset, DataFieldError, Family, FieldRow, Stream, ValidationReport } from '../datasets'
 import type { Spec } from '../robotics'
-import { MockHttpError } from './errors'
+import { failedResult, MockHttpError } from './errors'
 import { renderRobotics } from './commands'
 import { snapshot2, startJob2, type StagePlan } from './jobs2'
 import { policySpec, recordedSpec } from './integrate'
@@ -150,7 +150,7 @@ function startValidate(body: Record<string, unknown>) {
   }
   const total = plan.reduce((s, p) => s + p.secs, 0)
   if (report.ok) return startJob2({ kind: 'validate', skillId: null, plan, cli, result: (el) => (el >= total ? (report as unknown as Record<string, unknown>) : null) })
-  // exit 1: the job fails with the command's card and keeps result {} (core's runner)
+  // exit 1: the job fails with the command's card and keeps its report as the result (core 23e769f; {} before it)
   const first = errors.find((e) => e.problem.startsWith('missing'))
   return startJob2({
     kind: 'validate',
@@ -172,7 +172,7 @@ function startValidate(body: Record<string, unknown>) {
       },
       lines: [{ level: 'error', text: `✗ ${errors.length} fields of the dataset do not fit ${spec.name}` }],
     },
-    result: () => ({}),
+    result: () => failedResult({ ...report, error: { cause: `${errors.length} fields of the dataset do not fit ${spec.name}` } } as unknown as Record<string, unknown>),
   })
 }
 

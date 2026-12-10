@@ -56,10 +56,18 @@ describe("mock /api/robotics/dataset, on data's shapes", () => {
     ])
   })
 
-  it('a bag that does not fit fails the job with the card listing every field, and result {} (core runner)', () => {
+  it('a bag that does not fit fails the job with the card listing every field, and keeps its report (core 23e769f)', () => {
     const done = finish(post('/api/robotics/dataset/validate', { path: BAG, model: 'reference-policy' }))
     expect(done.status).toBe('failed')
-    expect(done.result).toEqual({})
+    const r = done.result as unknown as ValidationReport
+    expect(r).toMatchObject({ ok: false, policy: { name: 'reference-policy' } })
+    expect(r.errors.map((e) => [e.field, e.problem])).toEqual([
+      ['state.obs', 'missing state group'],
+      ['actions.tcp_delta', 'missing action group'],
+      ['actions.yaw_delta', 'missing action group'],
+      ['actions.gripper', 'missing action group'],
+    ])
+    expect(r.unused).toContain('/exterior_image_1_left/image_raw/compressed')
     const card = done.error as JobFailure
     expect(card.cause).toBe('4 fields of the dataset do not fit reference-policy')
     expect(card.detail!.split('\n')).toEqual([
@@ -69,6 +77,13 @@ describe("mock /api/robotics/dataset, on data's shapes", () => {
       "actions.gripper: missing action group; expected 1 values; got nothing named gripper (the dataset's action vectors: /action/joint_position (7), /action/gripper_position (1))",
     ])
     expect(card.actions?.[0]).toMatchObject({ label: expect.stringMatching(/--map state\.obs=KEY$/) })
+  })
+
+  it('a build without core 23e769f keeps the failed validate result empty', () => {
+    localStorage.setItem('tt-robotics.mock.failed-result', 'empty')
+    const done = finish(post('/api/robotics/dataset/validate', { path: BAG, model: 'reference-policy' }))
+    expect(done.status).toBe('failed')
+    expect(done.result).toEqual({})
   })
 
   it('the same bag against GR00T N1.7: cameras, joints, gripper and the instruction fit; the end-effector pose does not', () => {
