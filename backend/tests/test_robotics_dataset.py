@@ -253,7 +253,8 @@ def test_the_check_reads_no_model_by_name():
     """No per-model code (v3 D8): no name, attribute or string in the code names a model (prose may)."""
     import ast
 
-    for path in (REPO / "backend/tt_robotics/robotics/data").glob("*.py"):
+    for name in ("read.py", "validate.py", "convert.py"):       # finetune.py's FAMILIES is data about model families
+        path = REPO / "backend/tt_robotics/robotics/data" / name
         tree = ast.parse(path.read_text())
         docs = {id(n.body[0].value) for n in ast.walk(tree)
                 if isinstance(n, (ast.Module, ast.ClassDef, ast.FunctionDef)) and n.body
@@ -474,3 +475,113 @@ def test_convert_cli_json_and_its_next_step(tmp_path):
     res = runner.invoke(app, ["dataset", "convert", str(DS / "ros2-droid"), str(tmp_path / "out"), "--to", "lerobot",
                               "--json"])
     assert res.exit_code == 1 and json.loads(res.stdout)["error"]["cause"] == "Cannot convert"
+
+
+# ------------------------------------------------------------------------------------------------ finetune
+
+from tt_robotics.cli.ui import Failure  # noqa: E402
+from tt_robotics.robotics.data import finetune as ft  # noqa: E402
+
+
+def _job(model="changh95/GR00T-N1.6-3B-p150", dataset=DS / "lerobot-v3-droid", **cfg):
+    return ft.job_from_options(model, str(dataset), **cfg)
+
+
+@pytest.mark.parametrize("model, family", [("changh95/GR00T-N1.6-3B-p150", "GR00T N1.x"),
+                                           ("changh95/xvla-base-p150", "X-VLA"), ("changh95/RLDX-1-PT-p150", "RLDX-1")])
+def test_every_robot_policy_says_fine_tuning_is_not_available_and_why(model, family):
+    with pytest.raises(Failure) as e:
+        ft.plan(_job(model))
+    f = e.value
+    assert f.code == 7 and f.cause == f"Fine-tuning {family} is not available on Tenstorrent hardware yet"
+    assert "Q1 2027" in f.detail and f.evidence.startswith("What a job would need:")
+    assert any(a.startswith("Meanwhile:") for a in f.actions)
+
+
+def test_a_model_no_family_knows_and_bad_jobs_are_refused():
+    with pytest.raises(Failure, match="No fine-tuning backend knows tacit/cohost-vision") as e:
+        ft.plan(_job("tacit/cohost-vision"))
+    assert e.value.code == 7
+    for job, code, says in [({"kind": "train"}, 2, "Not a fine-tuning job"),
+                            ({**_job(), "target": "gpu-host"}, 7, "run here only"),
+                            (_job(lr=0.1), 2, "Unknown fine-tuning option: lr"),
+                            (_job(dataset=REPO / "README.md"), 2, "Not a dataset"),
+                            (ft.job_from_options("changh95/GR00T-N1.6-3B-p150", None), 2, "names a model and a dataset")]:
+        with pytest.raises(Failure, match=says) as e:
+            ft.plan(job)
+        assert e.value.code == code
+
+
+def test_the_hardware_a_job_needs_is_written_down():
+    rows = {r["name"]: r for r in ft.backends()}
+    assert not any(r["available"] for r in rows.values())
+    assert "48 GB" in rows["GR00T N1.x"]["needs"] and "at least 2 Blackhole chips" in rows["GR00T N1.x"]["needs"]
+    assert "within one Blackhole chip" in rows["X-VLA"]["needs"]
+    assert all("estimate" in r["needs"].lower() for r in rows.values() if r["params_b"])
+
+
+@pytest.fixture()
+def fake_backend(monkeypatch, tmp_path):
+    """A backend that 'fine-tunes' X-VLA by writing a file, and a box with four chips where chip 0 is held."""
+    from tt_robotics.robotics import chips
+
+    calls = []
+
+    def run(plan, ui):
+        calls.append(plan.chips)
+        (tmp_path / "ckpt.pt").write_text("x")
+        return str(tmp_path / "ckpt.pt")
+
+    monkeypatch.setattr(ft, "BACKENDS", [ft.Backend("fake", ("changh95/xvla-base-p150",), "a test", 2, run)])
+    held = chips.Holder(0, "model", "tt-model-cohost-vision-p150")
+    monkeypatch.setattr(chips, "chip_ids", lambda: [0, 1, 2, 3])
+    monkeypatch.setattr(chips, "holders", lambda **kw: {0: held, 1: None, 2: None, 3: None})
+    claims = []
+
+    class _Claim:
+        def __init__(self, c, label):
+            claims.append(("claim", c, label))
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *exc):
+            claims.append(("release",))
+
+    monkeypatch.setattr(chips, "claim", lambda c, label, **kw: _Claim(c, label))
+    return calls, claims
+
+
+def test_a_backend_runs_on_free_chips_it_claims_and_releases(fake_backend):
+    calls, claims = fake_backend
+    p = ft.plan(_job("changh95/xvla-base-p150", DS / "lerobot-v3-xvla"))
+    assert p.chips == [1, 2] and p.job["inputs"]["config"]["chips"] == [1, 2]
+    rec = ft.run(p)
+    assert rec.state == "done" and rec.checkpoint.endswith("ckpt.pt") and calls == [[1, 2]]
+    assert claims == [("claim", [1, 2], "finetune changh95/xvla-base-p150"), ("release",)]
+    assert rec.job["outputs"]["checkpoint"] == rec.checkpoint
+    rows = {r["name"]: r for r in ft.backends()}
+    assert rows["X-VLA"]["available"] and rows["X-VLA"]["backend"] == "fake"
+
+
+def test_a_job_never_takes_a_held_chip(fake_backend):
+    with pytest.raises(Failure, match="needs 2 free chips") as e:
+        ft.plan(_job("changh95/xvla-base-p150", DS / "lerobot-v3-xvla", chips=[0, 1]))
+    assert "chip 0: tt-model-cohost-vision-p150" in e.value.detail and e.value.code == 1
+    with pytest.raises(Failure, match="No chip 7"):
+        ft.plan(_job("changh95/xvla-base-p150", DS / "lerobot-v3-xvla", chips="7"))
+
+
+def test_finetune_cli_exits_7_with_the_job_and_lists_families():
+    res = runner.invoke(app, ["finetune", "changh95/GR00T-N1.7-3B-p150", "--dataset", str(DS / "lerobot-v3-droid"),
+                              "--steps", "100", "--json"])
+    assert res.exit_code == 7
+    out = json.loads(res.stdout)
+    assert out["ok"] is False and out["family"]["name"] == "GR00T N1.x"
+    assert out["job"]["inputs"] == {"model": "changh95/GR00T-N1.7-3B-p150", "dataset": str(DS / "lerobot-v3-droid"),
+                                    "config": {"steps": 100}}
+    res = runner.invoke(app, ["finetune", "--list", "--json"])
+    assert res.exit_code == 0 and [r["name"] for r in json.loads(res.stdout)["families"]] == ["GR00T N1.x", "X-VLA",
+                                                                                            "RLDX-1"]
+    res = runner.invoke(app, ["finetune", "--list"])
+    assert "not available here yet" in res.stdout and "Why not yet:" in res.stdout

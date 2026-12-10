@@ -1,14 +1,16 @@
 # SPDX-License-Identifier: Apache-2.0
 # SPDX-FileCopyrightText: 2025-2026 Tenstorrent USA, Inc.
 
-"""The Adapt stage (DEVSTACK-686): `dataset validate`, `dataset convert`.
+"""The Adapt stage (DEVSTACK-686): `dataset validate`, `dataset convert`, `finetune`.
 
 `dataset validate PATH` reads a LeRobot dataset or a ROS 2 bag and checks it, field by field, against a policy's spec:
 the policy served here (`--model`, found as `spec` finds it) or a spec on disk (`--spec`). The table goes to stdout (with
 `--json`, one document); a mismatch ends in a failure card on stderr naming each field, and exits 1. Exit codes: 0 the
 dataset fits, 1 it does not (or the policy cannot be read), 2 usage, 7 a dataset kind this build does not read.
 `dataset convert SRC DST --to lerobot|lerobot-v21|mcap` writes a ROS 2 bag as a LeRobot dataset or the reverse, with
-the simulator's writers, and checks what it wrote.
+the simulator's writers, and checks what it wrote. `finetune MODEL --dataset PATH` is the fine-tuning job (dataset in,
+checkpoint out, the chips it takes); no framework fine-tunes these policies on Tenstorrent hardware yet, so it exits 7
+saying why, what a job would need and what to do meanwhile (`finetune --list` for every model family).
 """
 from __future__ import annotations
 
@@ -249,3 +251,66 @@ def register(app: typer.Typer) -> None:
             con.print(Text(f"  {k} → {out}", style="dim"))
         con.print(f"Next: {nxt} --model MODEL")
 
+    @app.command("finetune", rich_help_panel=PANEL)
+    def finetune(
+        model: str = typer.Argument(None, show_default=False,
+                                    help="The policy to fine-tune: its Hub id (changh95/GR00T-N1.6-3B-p150) or a name "
+                                         "from `tt robotics status`."),
+        dataset: Path = typer.Option(None, "--dataset", "-d", show_default=False,
+                                     help="Your dataset: LeRobot or a ROS 2 bag (check it first with dataset validate)."),
+        chips: str = typer.Option(None, "--chips", help="Chips to use, e.g. 2,3 (default: free chips).",
+                                  show_default=False),
+        steps: int = typer.Option(None, "--steps", min=1, help="Optimizer steps.", show_default=False),
+        job_file: Path = typer.Option(None, "--job", show_default=False,
+                                      help='Run a job file ({"kind": "finetune", "inputs": {"model": …, "dataset": …, '
+                                           '"config": {…}}, "target": "local"}); options override it.'),
+        list_families: bool = typer.Option(False, "--list", help="What can be fine-tuned here, what a job needs, and "
+                                                                 "what to do meanwhile; then exit."),
+        json_out: bool = typer.Option(False, "--json", help="Print the result as JSON on stdout."),
+    ) -> None:
+        """Fine-tune a robot policy on your dataset (dataset in, checkpoint out, on free chips). No framework
+        fine-tunes these policies on Tenstorrent hardware yet: it says so, what a job would need, and what to do
+        meanwhile (exit 7)."""
+        from ..robotics.data import finetune as ft
+
+        if list_families:
+            rows = ft.backends()
+            if json_out:
+                emit_json({"families": rows, "why_not": ft.FRAMEWORK})
+                return
+            from rich.console import Console
+            from rich.text import Text
+            con = Console(highlight=False, soft_wrap=True)
+            for r in rows:
+                con.print(Text.assemble((r["name"], "bold"), "  ", ("available", "green") if r["available"] else
+                                        ("not available here yet", "yellow")))
+                con.print(Text(f"  {', '.join(r['models'])}", style="dim"))
+                con.print(f"  Needs: {r['needs']}")
+                if r["meanwhile"]:
+                    con.print(f"  Meanwhile: {r['meanwhile']}")
+            if not all(r["available"] for r in rows):
+                con.print(Text(f"\nWhy not yet: {ft.FRAMEWORK}", style="dim"))
+            return
+        job: dict = {}
+        try:
+            job = ft.read_job(job_file) if job_file else ft.job_from_options(None, None)
+            inputs = job.setdefault("inputs", {}) if isinstance(job, dict) else {}
+            if model:
+                inputs["model"] = model
+            if dataset:
+                inputs["dataset"] = str(dataset)
+            cfg = inputs.setdefault("config", {})
+            cfg.update({k: v for k, v in (("chips", chips), ("steps", steps)) if v is not None})
+            p = ft.plan(job)
+            ui = Ui()
+            ui.row("✓", f"Dataset  {p.dataset_summary}", "success")
+            with ui.step(f"Fine-tuning {p.model} with {p.backend.name} on chip{'s' if len(p.chips) > 1 else ''} "
+                         f"{', '.join(map(str, p.chips))}"):
+                rec = ft.run(p, ui)
+        except Failure as f:
+            fam = ft.family(str((job.get("inputs") or {}).get("model") or "")) if isinstance(job, dict) else None
+            _fail(f, json_out, {"ok": False, "job": job, "family": fam.to_dict() if fam else None})
+        if json_out:
+            emit_json({"ok": rec.state == "done", **rec.to_dict()})
+        else:
+            Ui().say(f"Checkpoint: {rec.checkpoint}" if rec.checkpoint else f"Fine-tuning {rec.state}.")
