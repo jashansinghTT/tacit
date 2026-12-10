@@ -35,7 +35,7 @@ DRIVER = Path(__file__).with_name("driver.py")
 # abandoned with a card naming the chips.
 OPEN_TIMEOUT_S = float(os.environ.get("TT_ROBOTICS_TRAIN_OPEN_TIMEOUT", "120"))
 BACKENDS = ("tt", "cpu")
-JOB_CONFIG_KEYS = ("backend", "chips", "iterations", "envs", "steps", "seed", "save_every", "threads", "env")
+JOB_CONFIG_KEYS = ("backend", "chips", "iterations", "envs", "steps", "seed", "save_every", "threads", "env", "take_chips")
 
 
 @dataclass(frozen=True)
@@ -120,10 +120,12 @@ class Plan:
     out: Path
     inputs_config: dict = field(default_factory=dict)
     endpoint: str | None = None          # the remote task: tt_rsl_rl's env bridge (ZeroMQ), e.g. tcp://gpu-host:5555
+    take_chips: bool = False             # stop the models served on its chips, serve them again afterwards (take.py)
+    mesh_shape: tuple[int, int] | None = None   # what the chips' mesh-graph descriptor declares (4 of a QuietBox 2: 2x2)
 
     @property
     def mesh(self) -> tuple[int, int] | None:
-        return (1, len(self.chips)) if self.backend == "tt" else None
+        return (self.mesh_shape or (1, len(self.chips))) if self.backend == "tt" else None
 
     @property
     def components(self) -> set[str]:
@@ -134,7 +136,8 @@ class Plan:
         if self.backend == "cpu":
             return f"the CPU (upstream rsl_rl PPO, {self.threads} threads)"
         n = len(self.chips)
-        return f"{n} Blackhole chip{'s' if n > 1 else ''} ({', '.join(map(str, self.chips))}; tt_rsl_rl TTPPO, mesh 1x{n})"
+        mesh = "x".join(map(str, self.mesh or ()))
+        return f"{n} Blackhole chip{'s' if n > 1 else ''} ({', '.join(map(str, self.chips))}; tt_rsl_rl TTPPO, mesh {mesh})"
 
     def spec(self) -> dict:
         """What driver.py reads."""
@@ -213,8 +216,14 @@ def plan(job: dict, *, out: Path | None = None) -> Plan:
     if backend == "cpu" and chips:
         raise Failure("--chips needs the tt backend", detail="The cpu backend trains with upstream PPO on the CPU and uses no chip.",
                       code=2)
+    take_chips = cfg.get("take_chips", False)
+    if not isinstance(take_chips, bool):
+        raise Failure(f"take_chips is true or false (got {take_chips!r})", code=2)
+    if take_chips and (backend != "tt" or not chips):
+        raise Failure("--take-chips needs the chips named", detail="Say which chips to free for the run, e.g. --chips 0 "
+                      "--take-chips: the models served on them stop and are served again when the run ends.", code=2)
     if backend == "tt":
-        chips = _pick_chips(t, chips, num_envs)
+        chips = _pick_chips(t, chips, num_envs, take_chips=take_chips)
     rid = _new_id(t.name)
     if out is None:
         out = runs_dir() / rid
@@ -223,8 +232,12 @@ def plan(job: dict, *, out: Path | None = None) -> Plan:
         if out.exists() and any(out.iterdir()):
             raise Failure(f"The output directory {tilde(out)} is not empty", detail="A run writes its checkpoints and metrics there.",
                           actions=["Pick a new directory, or leave out --out"], code=2)
+    shape = None
+    if backend == "tt":
+        from .. import chips as box
+        shape = container.mesh_shape(box.facts(chips[0])["card"], len(chips))
     return Plan(t, backend, chips, iterations, num_envs, num_steps, seed, save_every, threads, rid, out, inputs_config=cfg,
-                endpoint=endpoint)
+                endpoint=endpoint, take_chips=take_chips, mesh_shape=shape)
 
 
 def busy_failure(busy: dict, t: Task) -> Failure:
@@ -234,11 +247,15 @@ def busy_failure(busy: dict, t: Task) -> Failure:
                    f"{'are' if len(busy) > 1 else 'is'} in use", detail=lines,
                    consequence="Nothing was started; a run never opens a chip someone else holds.",
                    actions=[f"Train on the CPU instead: {_prog()} train {t.name} --backend cpu",
+                            *([(f"Stop the models on them for the run, and serve them again after: {_prog()} train {t.name} "
+                                f"--chips {','.join(map(str, sorted(busy)))} --take-chips")]
+                              if busy and all(h.kind == "model" for h in busy.values()) else []),
                             f"See who holds what: {_prog()} status"], code=1)
 
 
-def _pick_chips(t: Task, wanted: list[int], num_envs: int) -> list[int]:
-    """The chips a tt run uses: the ones asked for (they must exist and be free), else the first free one."""
+def _pick_chips(t: Task, wanted: list[int], num_envs: int, *, take_chips: bool = False) -> list[int]:
+    """The chips a tt run uses: the ones asked for (they must exist and be free, or held by served models it may take),
+    else the first free one."""
     from .. import chips as box
 
     present = box.chip_ids()
@@ -255,7 +272,7 @@ def _pick_chips(t: Task, wanted: list[int], num_envs: int) -> list[int]:
         if not free:
             raise busy_failure(held, t)
         wanted = free[:1]
-    busy = {c: held[c] for c in wanted if held.get(c) is not None}
+    busy = {c: held[c] for c in wanted if held.get(c) is not None and not (take_chips and held[c].kind == "model")}
     if busy:                                   # said before anything is installed; the claim checks again, race-free
         raise busy_failure(busy, t)
     if num_envs and num_envs % (32 * len(wanted)):
@@ -286,7 +303,7 @@ def _record(plan: Plan, **over) -> dict:
            "state": "starting", "iteration": 0, "iterations": plan.iterations, "reward": None, "episode_length": None,
            "elapsed_s": 0.0, "checkpoint": None, "num_envs": plan.num_envs, "num_steps": plan.num_steps, "seed": plan.seed,
            "dir": str(plan.out), "log": str(plan.out / "train.log"), "started_at": None, "finished_at": None, "pid": None,
-           "container": None, "machine": None, "error": None, "job": plan.job()}
+           "container": None, "machine": None, "error": None, "taken": None, "job": plan.job()}
     rec.update(over)
     rec["job"] = plan.job(rec.get("checkpoint"))
     return rec
@@ -347,26 +364,67 @@ class _Stopper:
 def run(plan: Plan, ui: Ui, on_event: Callable[[dict], None] = lambda e: None,
         on_stop: Callable[[int], None] = lambda n: None) -> dict:
     """Train: install what the plan needs, claim its chips, run the driver, follow it; return the final TrainRun.
-    The chips are claimed for the whole run and released when it ends, however it ends."""
+    The chips are claimed for the whole run and released when it ends, however it ends. With `take_chips`, the models
+    served on them are stopped just before the trainer starts and served again when it ends (`take.py`), before the
+    claim is released."""
     from .. import chips as box
+    from . import take
 
     t = tool.ensure(plan.components, ui)
     claim = None
     if plan.backend == "tt":
         try:
-            claim = box.claim(plan.chips, f"tt-robotics train {plan.task.name} ({plan.id})")
+            claim = box.claim(plan.chips, f"tt-robotics train {plan.task.name} ({plan.id})",
+                              allow=frozenset(plan.chips) if plan.take_chips else frozenset())
         except box.ChipBusy as e:
             raise busy_failure(e.busy, plan.task) from None
         except box.NoSuchChip as e:
             raise Failure(str(e), code=2) from None
+    taken: dict | None = None
+
+    def take_chips() -> list[dict] | None:
+        nonlocal taken
+        if not plan.take_chips:
+            return None
+        models = take.plan(plan.chips)
+        if not models:
+            ui.note("--take-chips: the chips are free; nothing to stop")
+            return None
+        ui.say(f"Taking chip{'s' if len(plan.chips) > 1 else ''} {', '.join(map(str, plan.chips))}: stopping "
+               f"{', '.join(m.name for m in models)}; they are served again when the run ends")
+        taken = take.new_record(plan.id, plan.chips, models)
+        ui.note(f"restore record {tilde(take.record_dir() / (plan.id + '.json'))} (if this run is killed: "
+                f"{_prog()} train --restore)")
+        take.stop(taken, ui)
+        return take.summary(taken)
+
+    rec: dict | None = None
     try:
-        return _run(plan, t, on_event, on_stop)
+        rec = _run(plan, t, on_event, on_stop, before_start=take_chips)
     finally:
-        if claim is not None:
-            claim.release()
+        try:
+            if taken is not None:
+                if any(m["state"] != "running" for m in taken["models"]):
+                    ui.say("Serving the models this run stopped again")
+                try:
+                    take.restore(taken, ui)
+                except KeyboardInterrupt:
+                    raise Failure("Stopped while serving the models again",
+                                  consequence=f"The restore record stays: {tilde(take.record_dir() / (plan.id + '.json'))}",
+                                  actions=[f"Finish it: {_prog()} train --restore"], code=130) from None
+                if taken["state"] != "restored":
+                    ui.card(take.failure(taken))
+        finally:
+            if claim is not None:
+                claim.release()
+    if taken is not None and rec is not None:
+        rec["taken"] = take.summary(taken)
+        _write(plan, rec)
+    return rec
 
 
-def _run(plan: Plan, t: tool.Tool, on_event: Callable[[dict], None], on_stop: Callable[[int], None]) -> dict:
+def _run(plan: Plan, t: tool.Tool, on_event: Callable[[dict], None], on_stop: Callable[[int], None],
+         before_start: Callable[[], list[dict] | None] = lambda: None) -> dict:
     plan.out.mkdir(parents=True, exist_ok=True)
     (plan.out / "job.json").write_text(json.dumps(plan.job(), indent=2) + "\n")
     spec = plan.spec()
@@ -387,13 +445,17 @@ def _run(plan: Plan, t: tool.Tool, on_event: Callable[[dict], None], on_stop: Ca
                           actions=["Train on 1, 2 or 4 chips"], code=2)
         (plan.out / "tray_env.sh").write_text(container.tray_env(plan.chips, bdfs, desc))   # type: ignore[arg-type]
         spec.update(chips=plan.chips, tray_env=str(plan.out / "tray_env.sh"))
+        if len(plan.chips) > 1:
+            (plan.out / "physical_groupings.textproto").write_text(container.physical_groupings(*plan.mesh))
+            spec.update(groupings=str(plan.out / "physical_groupings.textproto"))
         (plan.out / "tt_logs").mkdir(exist_ok=True)
         (t.root / "cache" / ("chips-" + "-".join(map(str, plan.chips)))).mkdir(parents=True, exist_ok=True)
         name = container.name(plan.id)
         argv = container.argv(plan.id, plan.chips, t, plan.out, DRIVER, json.dumps(spec))
     else:
         argv = [str(t.python), "-I", str(DRIVER), json.dumps(spec)]
-    rec = _record(plan, started_at=_now(), container=name)
+    taken = before_start()                 # --take-chips: the models on its chips stop here, after every check
+    rec = _record(plan, started_at=_now(), container=name, taken=taken)
     _write(plan, rec)
     env = {k: v for k, v in os.environ.items() if not k.startswith(("PYTHON", "VIRTUAL_ENV", "UV_"))}
     env["PYTHONUNBUFFERED"] = "1"

@@ -23,21 +23,35 @@ router = APIRouter(prefix="/api/robotics", tags=["robotics"])
 
 class SimBody(BaseModel):
     checkpoint: str | None = None
-    model: str | None = None
+    model: str | None = None              # a served policy (an instance name, a Hub id or a URL); none: the one that runs
     task: str | None = None
     episodes: int | None = None
     seed: int | None = None
     video: bool = True
+    seconds: float | None = None          # a served policy: seconds per episode
+    task_check: bool = False              # a served policy: say whether the tasks were done (else a smoke test)
 
 
 @router.post("/sim")
 def post_sim(body: SimBody):
-    """Play a checkpoint of `train` (`tt robotics sim --checkpoint RUN --json`); the result is a SimResult whose
-    `video` is the path of the MP4."""
-    if body.model and not body.checkpoint:
-        return _err(501, "unsupported", "A closed loop with a served policy is not in this build yet.", {"model": body.model})
-    if not body.checkpoint:
-        return _err(400, "bad_request", "Name a checkpoint (a run id, a run directory or a .pt file).")
+    """A served policy in the closed loop (`tt robotics sim [MODEL] … --json`), or a checkpoint of `train` (`tt robotics
+    sim --checkpoint RUN --json`), as a job; the result is a SimResult (`video_url` for its MP4)."""
+    if body.model and body.checkpoint:
+        return _err(400, "bad_request", "Give a served policy (model) or a checkpoint, not both.")
+    if not body.checkpoint:                   # a served policy in the closed loop
+        from ..policy.client import Ambiguous, NoPolicy, NoTarget, target
+
+        try:
+            target(body.model)
+        except NoPolicy as e:
+            return _err(404, "no_policy", str(e).capitalize() + ".", {"next_step": "tt robotics serve MODEL"})
+        except Ambiguous as e:
+            return _err(409, "ambiguous", "Several policies run: name one.", {"names": e.names})
+        except NoTarget as e:
+            return _err(400, "bad_request", str(e))
+        cmd = render_robotics("sim", body.model, episodes=body.episodes, seed=body.seed, seconds=body.seconds,
+                              task_check=body.task_check, no_video=not body.video, json=True)
+        return run_job("sim", cmd)
     try:
         resolve_checkpoint(body.checkpoint, body.task)
     except Failure as f:
