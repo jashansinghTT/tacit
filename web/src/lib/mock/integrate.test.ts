@@ -21,6 +21,7 @@ function call<T>(method: string, path: string, body?: unknown): T {
   throw new Error(`no route ${method} ${path}`)
 }
 const job = (path: string, body: unknown) => call<{ job: JobV2 }>('POST', path, body).job
+const get = <T,>(path: string) => call<T>('GET', path)
 
 beforeEach(() => {
   now = 0
@@ -100,8 +101,32 @@ describe('mock /api/robotics integrate', () => {
     expect(j.cli).toBe('tt robotics sim reference-policy --episodes 2')
     at(30)
     const r = snapshot2(j.id)!.result as unknown as SimResult
-    expect(r).toMatchObject({ kind: 'policy', episodes: 2, check: null, video_url: '/mock/sim/policy-loop.mp4' })
+    expect(r).toMatchObject({ kind: 'policy', episodes: 2, check: null, smoke_test: true, video_url: '/mock/sim/policy-loop.mp4' })
     expect(r.video).toMatch(/^\/home\/.*policy-loop\.mp4$/)
+    // as train's served loop (7f0e3cc): metrics are numbers only, each episode is in runs
+    expect(Object.values(r.metrics).every((v) => typeof v === 'number')).toBe(true)
+    expect(r.metrics).toMatchObject({ episodes: 2, steps: 1200, failed_queries: 0 })
+    expect(r.runs!.map((x) => [x.seed, x.steps, x.of, x.success])).toEqual([[0, 600, 600, null], [1, 600, 600, null]])
+    expect(r.notes![0]).toMatch(/^A smoke test: /)
+  })
+
+  it('a policy server by its URL: the CPU reference server train starts, not in status; an unknown URL does not answer', () => {
+    const spec = get<Spec>('/api/robotics/spec?model=' + encodeURIComponent('http://127.0.0.1:21053'))
+    expect(spec).toMatchObject({ name: 'reference-policy', contract: 'full', url: 'http://127.0.0.1:21053', command: 'tt robotics spec http://127.0.0.1:21053' })
+    const j = job('/api/robotics/sim', { model: 'http://127.0.0.1:21053', episodes: 1 })
+    expect(j.cli).toBe('tt robotics sim http://127.0.0.1:21053 --episodes 1')
+    at(30)
+    expect((snapshot2(j.id)!.result as unknown as SimResult).runs).toHaveLength(1)
+    expect(() => get('/api/robotics/spec?model=' + encodeURIComponent('http://127.0.0.1:9'))).toThrow(expect.objectContaining({ status: 502, code: 'unreachable' }))
+  })
+
+  it('with a task check and seconds per episode: the check and each episode say whether the tasks were done', () => {
+    const j = job('/api/robotics/sim', { model: 'reference-policy', episodes: 3, seconds: 10, task_check: true })
+    expect(j.cli).toBe('tt robotics sim reference-policy --episodes 3 --seconds 10 --task-check')
+    at(30)
+    const r = snapshot2(j.id)!.result as unknown as SimResult
+    expect(r).toMatchObject({ smoke_test: false, notes: [], check: { passed: 2, of: 3 } })
+    expect(r.runs!.map((x) => [x.of, x.success])).toEqual([[300, true], [300, true], [300, false]])
   })
 
   it('a build with only the catalog has none of these routes', () => {

@@ -243,6 +243,27 @@ export interface BenchBody {
   load?: boolean
 }
 
+type Pct = { p50: number; p95: number; max: number } | null
+
+/** One episode of a served policy's closed loop (train's `runs`): what ran, the queries and their latency. */
+export interface SimRun {
+  seed: number
+  steps: number
+  /** the episode's length in control steps */
+  of: number
+  seconds: number
+  wall_s: number
+  queries: number
+  answered: number
+  failed: number
+  holds: number
+  latency_ms: { client: Pct; server: Pct; device: Pct }
+  /** null unless a task check ran */
+  success: boolean | null
+  tasks?: { done: number; of: number }
+  error: string | null
+}
+
 /** A closed loop of a served policy in MuJoCo (train card): a smoke test unless a task check is configured. */
 export interface SimResult {
   id: string
@@ -261,7 +282,12 @@ export interface SimResult {
   /** where a browser gets it (train's GET /api/robotics/sim/{id}/video); null when there is none to serve */
   video_url?: string | null
   elapsed_s: number | null
-  error: { message: string } | null
+  error: { type?: string; message: string } | null
+  /** a served policy's loop: each episode (train slice 2); a checkpoint's playback has none */
+  runs?: SimRun[]
+  /** true: no task check, so this shows the loop runs, not that the task was done */
+  smoke_test?: boolean
+  notes?: string[]
 }
 
 const qs = (params: Record<string, string | number | boolean | undefined>) => {
@@ -281,7 +307,7 @@ export const robotics = {
   spec: (model: string) => request<Spec>(`/api/robotics/spec${qs({ model })}`),
   check: (body: { model?: string; observation?: unknown }) => request<{ job: JobV2 }>('/api/robotics/check', { method: 'POST', body }),
   bench: (body: BenchBody) => request<{ job: JobV2 }>('/api/robotics/bench', { method: 'POST', body }),
-  sim: (body: { model?: string; episodes?: number }) => request<{ job: JobV2 }>('/api/robotics/sim', { method: 'POST', body }),
+  sim: (body: { model?: string; episodes?: number; seed?: number; seconds?: number; task_check?: boolean }) => request<{ job: JobV2 }>('/api/robotics/sim', { method: 'POST', body }),
 }
 
 export const qkr = {

@@ -2,7 +2,7 @@
 // SPDX-FileCopyrightText: 2025-2026 Tenstorrent USA, Inc.
 
 import { useMemo, useState, type ReactNode } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { Admonition } from '@tenstorrent/vesper/admonition'
 import { Button } from '@tenstorrent/vesper/button'
 import { Chip } from '@tenstorrent/vesper/chip'
@@ -10,6 +10,7 @@ import { IconButton } from '@tenstorrent/vesper/icon-button'
 import { Copy } from '@tenstorrent/vesper/icons'
 import { Skeleton } from '@tenstorrent/vesper/skeleton'
 import { StatusIndicator } from '@tenstorrent/vesper/status-indicator'
+import { TextInput } from '@tenstorrent/vesper/text-input'
 import { TextButton } from '@tenstorrent/vesper/text-button'
 import { addToast } from '@tenstorrent/vesper/toast'
 import { Typography } from '@tenstorrent/vesper/typography'
@@ -227,6 +228,34 @@ function CatalogError({ error }: { error: unknown }) {
   )
 }
 
+/** A policy server tt did not start (the CPU reference server, one on another machine) has no row in Running:
+ *  its page is opened by its URL, as `tt robotics spec URL` reads it. */
+function PolicyByUrl() {
+  const navigate = useNavigate()
+  const [url, setUrl] = useState('')
+  const ok = /^https?:\/\/\S+$/.test(url.trim())
+  return (
+    <form
+      className="flex flex-wrap items-end gap-vesper-3"
+      onSubmit={(e) => {
+        e.preventDefault()
+        if (ok) navigate(`/models/${encodeURIComponent(url.trim().replace(/\/+$/, ''))}`)
+      }}
+      data-testid="policy-by-url"
+    >
+      <label className="flex w-full max-w-md flex-col gap-vesper-2">
+        <Typography as="span" variant="label-sm" className="text-vesper-text-secondary">
+          A policy server tt did not start
+        </Typography>
+        <TextInput size="sm" value={url} onChange={(e) => setUrl(e.currentTarget.value)} placeholder="http://127.0.0.1:21053" spellCheck={false} className="font-vesper-mono" data-testid="policy-url" />
+      </label>
+      <Button type="submit" size="sm" variant="subtle" disabled={!ok} data-testid="policy-url-open">
+        Open
+      </Button>
+    </form>
+  )
+}
+
 // -------------------------------------------------------------------------------------------- stacks
 const STACK_STATE = {
   up: { state: 'ready', label: 'Up' },
@@ -403,6 +432,7 @@ export default function ModelsPage() {
               It is an example of what the models can do, not the product.
             </Typography>
           )}
+          <PolicyByUrl />
         </Section>
 
         <Section

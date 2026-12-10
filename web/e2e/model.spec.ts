@@ -117,14 +117,45 @@ test('Sim runs the closed loop and labels it a smoke test, with its video', asyn
   const result = page.getByTestId('sim-result')
   await expect(result).toBeVisible({ timeout: 30_000 })
   await expect(result.getByTestId('sim-smoke')).toHaveText('Smoke test')
-  await expect(result.getByTestId('sim-no-check')).toContainText('not a task success rate')
+  // train's own note says what a smoke test shows and does not
+  await expect(result.getByTestId('sim-notes')).toContainText('It says nothing about whether the task was done')
   await expect(result.getByTestId('sim-video')).toHaveAttribute('src', '/mock/sim/policy-loop.mp4')
+  // each episode: how far it ran, its queries, the round trip
+  const runs = result.getByTestId('sim-runs')
+  await expect(runs.locator('tbody tr')).toHaveCount(2)
+  await expect(runs.locator('tr[data-seed="1"]')).toContainText('600 of 600')
+
+  // with a task check: the check and, per episode, whether the tasks were done
+  await page.getByTestId('sim-episodes').fill('3')
+  await page.getByTestId('sim-seconds').fill('10')
+  await page.getByTestId('sim-task-check').click()
+  await page.getByTestId('sim-run').click()
+  await expect(page.getByTestId('job-view').getByTestId('command').first()).toHaveText('tt robotics sim reference-policy --episodes 3 --seconds 10 --task-check')
+  await expect(result.getByTestId('sim-checked')).toHaveText('Task check: 2 of 3', { timeout: 30_000 })
+  await expect(result.getByTestId('sim-runs').locator('tr[data-seed="2"]')).toContainText('not done (1 of 2)')
 })
 
 test('in a build without the status endpoint, the page names the command instead of failing', async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem('tt-robotics.mock.endpoints', 'models'))
   await page.goto('/models/reference-policy')
   await expect(page.getByTestId('model-status-missing')).toContainText('tt robotics status')
+})
+
+test('a policy server tt did not start opens by its URL: its spec, and a closed loop on the Sim tab', async ({ page }) => {
+  await page.goto('/')
+  await page.getByTestId('policy-url').fill('http://127.0.0.1:21053')
+  await page.getByTestId('policy-url-open').click()
+  const model = page.getByTestId('page-model')
+  await expect(model).toHaveAttribute('data-url', 'http://127.0.0.1:21053')
+  await expect(page.getByTestId('model-url-note')).toContainText('status does not list it')
+  await expect(page.getByTestId('model-tab-overview')).toHaveCount(0)
+  await expect(model.getByTestId('command').first()).toHaveText('tt robotics spec http://127.0.0.1:21053')
+  await page.getByTestId('model-tab-sim').click()
+  await page.getByTestId('sim-episodes').fill('1')
+  await page.getByTestId('sim-run').click()
+  await expect(page.getByTestId('job-view').getByTestId('command').first()).toHaveText('tt robotics sim http://127.0.0.1:21053 --episodes 1')
+  await expect(page.getByTestId('sim-runs').locator('tbody tr')).toHaveCount(1, { timeout: 30_000 })
+  expect(await axe(page)).toEqual([])
 })
 
 test("Sim in a build whose sim takes no model yet names no command that fails, only what runs today", async ({ page }) => {

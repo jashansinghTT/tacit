@@ -6,11 +6,11 @@
 // (tests/fixtures/policy/<bundle>/info.json on v3/policy) and of the CPU reference server; the check and bench
 // numbers of the reference server are CPU numbers, and nothing here claims a Blackhole result. On this box only the
 // reference server answers: GR00T N1.6 and N1.7 stall at load on chip 3 (evidence/policy/bundles-on-qb2.md).
-import type { BenchResult, BenchRun, CheckResult, FieldProblem, RunningModel, SimResult, Spec } from '../robotics'
+import type { BenchResult, BenchRun, CheckResult, FieldProblem, RunningModel, SimResult, SimRun, Spec } from '../robotics'
 import { failedResult, MockHttpError } from './errors'
 import { renderRobotics, type Rendered } from './commands'
 import { snapshot2, startJob2, type StagePlan } from './jobs2'
-import { runningModel } from './robotics'
+import { runningModel, runningModels } from './robotics'
 import { playCheckpoint } from './train'
 
 type SpecBody = Omit<Spec, 'model' | 'name' | 'url' | 'command'> & { model: string; name: string }
@@ -108,11 +108,24 @@ const SPECS: Record<string, SpecBody> = {
 const err = (status: number, code: string, message: string, next_step: string | null, extra: Record<string, unknown> = {}) =>
   new MockHttpError(status, code, message, { ...(next_step ? { next_step } : {}), ...extra })
 
+/** train's reference server on the CPU (it offers to start it for a browser loop): not tt-served, not in status. */
+export const REFERENCE_URL = 'http://127.0.0.1:21053'
+
+/** A policy server by its URL: a running model with that endpoint, train's reference server, else nothing answers. */
+function byUrl(url: string): RunningModel {
+  const u = url.replace(/\/+$/, '')
+  const m = runningModels().find((x) => x.endpoint === u)
+  if (m) return m
+  if (u === REFERENCE_URL)
+    return { name: u, model: 'tt-robotics/reference-policy', role: 'policy', group: null, chips: [], endpoint: u, health: 'ready', why: 'answers', uptime_s: 60, container: null, stack: null, started_by: 'other', commands: {} }
+  throw err(502, 'unreachable', `No policy answers at ${u}.`, 'Start the server, or check the URL', { command: renderRobotics('spec', [u]).command, evidence: 'connection refused' })
+}
+
 /** The running policy a request names, and its spec, or the error GET /spec answers. */
 function policyOf(name: string | null): { m: RunningModel; spec: Spec } {
   const command = renderRobotics('spec', [name]).command
   if (!name) throw err(404, 'no_policy', 'No policy to describe: give a name from tt robotics status, or a URL.', 'tt robotics list, then tt robotics serve MODEL', { command })
-  const m = runningModel(name)
+  const m = /^https?:\/\//.test(name) ? byUrl(name) : runningModel(name)
   if (!m) throw err(404, 'no_policy', `Nothing called ${name} runs here.`, 'tt robotics list, then tt robotics serve MODEL', { command })
   if (m.health === 'starting') throw err(503, 'starting', `${m.endpoint} is still starting.`, 'tt robotics status', { command })
   if (m.health === 'down') throw err(502, 'unreachable', `No policy answers at ${m.endpoint}.`, 'tt robotics status', { command, evidence: 'connection refused' })
@@ -312,22 +325,43 @@ function startBench(body: Record<string, unknown>) {
 }
 
 // ------------------------------------------------------------------------------------------------- sim
+// train's served loop (robotics/sim, slice 2): a smoke test unless a task check is asked for
+const SMOKE_NOTE =
+  "A smoke test: the served policy drove the Robot Lab's simulated arm through the policy-server contract. It says nothing about whether the task was done: no task check was asked for (--task-check)."
+
 function startSim(body: Record<string, unknown>) {
   const name = typeof body.model === 'string' ? body.model : null
   const { m, spec } = policyOf(name)
   const episodes = typeof body.episodes === 'number' ? body.episodes : 3
-  const cli: Rendered = renderRobotics('sim', [name], { episodes })
+  const seed = typeof body.seed === 'number' ? body.seed : 0
+  const seconds = typeof body.seconds === 'number' && body.seconds > 0 ? body.seconds : null
+  const taskCheck = body.task_check === true
+  const cli: Rendered = renderRobotics('sim', [name], { episodes, seconds, task_check: taskCheck })
+  const of = seconds ? Math.round(seconds * 30) : 600
+  const cpu = !m.chips.length
+  const runs: SimRun[] = Array.from({ length: episodes }, (_, i) => {
+    const answered = Math.round(of / spec.horizon!)
+    const success = taskCheck ? i % 3 !== 2 : null
+    return {
+      seed: seed + i, steps: of, of, seconds: of / 30, wall_s: Math.round((of / 30) * 1.1 * 10) / 10, queries: answered, answered, failed: 0, holds: i === 1 ? 2 : 0,
+      latency_ms: { client: cpu ? { p50: 4.6, p95: 6.1, max: 9.8 } : { p50: 96.2, p95: 112.4, max: 130.1 }, server: cpu ? { p50: 3.9, p95: 5.2, max: 8.4 } : { p50: 92.0, p95: 108.3, max: 125.6 }, device: null },
+      success, ...(taskCheck ? { tasks: { done: success ? 2 : 1, of: 2 } } : {}), error: null,
+    }
+  })
   const result: SimResult = {
     id: 'sim_20261210-policy',
     kind: 'policy',
     model: spec.name,
     task: null,
-    where: `MuJoCo on the host CPU, the policy at ${m.endpoint} (${m.chips.length ? `chip ${m.chips.join(', ')}` : 'CPU'})`,
+    where: `the Robot Lab's scene (MuJoCo) on this machine's CPU; the policy at ${m.endpoint}${cpu ? ' on cpu' : ''}`,
     episodes,
-    seed: 0,
+    seed,
     state: 'done',
-    metrics: { episodes, steps: episodes * 300, requests: episodes * 30, errors: 0, mean_latency_ms: m.chips.length ? 94 : 4.4 },
-    check: null,
+    runs,
+    metrics: { episodes, steps: runs.reduce((n, r) => n + r.steps, 0), queries: runs.reduce((n, r) => n + r.answered, 0), failed_queries: 0, holds: runs.reduce((n, r) => n + r.holds, 0) },
+    check: taskCheck ? { rule: 'the program’s tasks are done: every object in its target at the end', passed: runs.filter((r) => r.success).length, of: episodes } : null,
+    smoke_test: !taskCheck,
+    notes: taskCheck ? [] : [SMOKE_NOTE],
     // the path on the box and, as train's SimResult, a URL the browser can open (the mock's: a static file)
     video: '/home/tt-robotics/.tt-robotics/data/sim/sim_20261210-policy/policy-loop.mp4',
     video_url: '/mock/sim/policy-loop.mp4',
