@@ -1,12 +1,14 @@
 # SPDX-License-Identifier: Apache-2.0
 # SPDX-FileCopyrightText: 2025-2026 Tenstorrent USA, Inc.
 
-"""The Adapt stage (DEVSTACK-686): `dataset validate`.
+"""The Adapt stage (DEVSTACK-686): `dataset validate`, `dataset convert`.
 
 `dataset validate PATH` reads a LeRobot dataset or a ROS 2 bag and checks it, field by field, against a policy's spec:
 the policy served here (`--model`, found as `spec` finds it) or a spec on disk (`--spec`). The table goes to stdout (with
 `--json`, one document); a mismatch ends in a failure card on stderr naming each field, and exits 1. Exit codes: 0 the
 dataset fits, 1 it does not (or the policy cannot be read), 2 usage, 7 a dataset kind this build does not read.
+`dataset convert SRC DST --to lerobot|lerobot-v21|mcap` writes a ROS 2 bag as a LeRobot dataset or the reverse, with
+the simulator's writers, and checks what it wrote.
 """
 from __future__ import annotations
 
@@ -185,3 +187,65 @@ def register(app: typer.Typer) -> None:
             _fail(_mismatch_card(report, path, model, spec, maps), json_out, doc)
         if json_out:
             emit_json(doc)
+
+    @dataset_app.command("convert")
+    def convert(
+        src: Path = typer.Argument(..., exists=True, show_default=False,
+                                   help="The dataset to convert: a ROS 2 bag, or a LeRobot dataset."),
+        dst: Path = typer.Argument(..., show_default=False, help="Where to write it: a new directory."),
+        to: str = typer.Option(..., "--to", show_default=False,
+                               help="lerobot (LeRobot v3.0), lerobot-v21 (v2.1, the layout GR00T reads) or mcap "
+                                    "(ROS 2 MCAP, one file per episode)."),
+        map_: list[str] = typer.Option(None, "--map", show_default=False,
+                                       help="Name or slice a field on the way: FIELD=KEY or FIELD=KEY[START:END], "
+                                            "FIELD being images.CAMERA, state.GROUP or actions.GROUP (as in "
+                                            "validate). Repeat it or separate pairs with commas."),
+        task: str = typer.Option(None, "--task", help="The instruction of every episode, when the source has none "
+                                                      "(a ROS bag without a task topic).", show_default=False),
+        fps: float = typer.Option(None, "--fps", min=0.1, help="Frames per second of a LeRobot dataset written from "
+                                                               "a bag (default: the rate of its first state topic).",
+                                  show_default=False),
+        json_out: bool = typer.Option(False, "--json", help="Print the result as JSON on stdout."),
+    ) -> None:
+        """Convert between LeRobot and ROS 2 MCAP, keeping cameras, state and action groups and the instruction,
+        then check what was written. A bag's topics are sampled at its first state topic's messages."""
+        from .. import commands
+        from ..robotics.data import convert as cv
+        from ..robotics.data import read as rd
+        from ..robotics.data import validate as v
+
+        maps = _maps(map_)
+        ui = Ui()
+        try:
+            try:
+                with ui.step(f"Converting {tilde(src)} to {to}") as st:
+                    r = cv.convert(src, dst, to, v.parse_maps(maps), task=task, fps=fps, ui=ui)
+                    st.detail = f"{r.episodes} episode{'s' if r.episodes != 1 else ''}, {r.frames:,} frames"
+            except (rd.Unsupported, rd.NotADataset) as e:
+                raise _read_failure(e) from None
+            except v.MapError as e:
+                raise Failure("--map names nothing", detail=str(e), code=2) from None
+            except cv.ConvertError as e:
+                raise Failure("Cannot convert", detail=str(e)) from None
+        except Failure as f:
+            _fail(f, json_out)
+        nxt = commands.render_robotics("dataset validate", str(dst))["command"].replace("tt robotics", prog(), 1)
+        doc = {**r.to_dict(), "command": commands.render_robotics("dataset convert", str(src), str(dst), to=to,
+                                                                  map=maps or None, task=task, fps=fps)["command"],
+               "next": f"{nxt} --model MODEL"}
+        for note in r.notes:
+            ui.note(note)
+        if not r.ok:
+            _fail(Failure(f"{tilde(dst)} was written but does not read back cleanly", detail="\n".join(r.problems[:12]),
+                          actions=[f"{nxt} --model MODEL"]), json_out, doc)
+        if json_out:
+            emit_json(doc)
+            return
+        from rich.console import Console
+        from rich.text import Text
+        con = Console(highlight=False, soft_wrap=True)
+        con.print(Text.assemble(("✓ ", "green"), f"{tilde(dst)}  ", (r.dst["summary"], "dim")))
+        for k, out in r.names.items():
+            con.print(Text(f"  {k} → {out}", style="dim"))
+        con.print(f"Next: {nxt} --model MODEL")
+

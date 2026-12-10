@@ -363,3 +363,114 @@ def test_the_fixtures_are_what_make_py_writes(tmp_path):
         a, b = rd.read(DS / name).to_dict(), rd.read(tmp_path / name).to_dict()
         a.pop("path"), b.pop("path")
         assert a == b, name
+
+
+# ------------------------------------------------------------------------------------------------ convert
+
+from tt_robotics.robotics.data import convert as cv  # noqa: E402
+
+
+def test_a_ros_bag_becomes_a_lerobot_dataset_that_still_fits(tmp_path):
+    r = cv.convert(DS / "ros2-droid", tmp_path / "out", "lerobot")
+    assert r.ok and (r.episodes, r.frames, r.dropped) == (1, 16, 0) and r.problems == []
+    assert r.names["/observation/state/joint_position"] == "observation.state.joint_position"
+    assert r.names["/wrist_image_left/image_raw/compressed"] == "observation.images.wrist_image_left"
+    out = rd.read(tmp_path / "out")
+    assert out.summary() == "LeRobot v3.0: 1 episode, 16 frames, 15 fps" and out.tasks == ["put the marker in the cup"]
+    assert _check(tmp_path / "out").ok
+
+
+def test_lerobot_to_mcap_and_back_keeps_values_frames_and_tasks(tmp_path):
+    import numpy as np
+    import pyarrow.parquet as pq
+
+    cv.convert(DS / "lerobot-v3-droid", tmp_path / "mcap", "mcap")
+    assert sorted(p.name for p in (tmp_path / "mcap").iterdir()) == ["episode_000000.mcap", "episode_000001.mcap"]
+    mc = rd.read(tmp_path / "mcap")
+    assert (mc.episodes, mc.frames) == (2, 32) and mc.tasks == ["put the marker in the cup", "open the top drawer"]
+    r = cv.convert(tmp_path / "mcap", tmp_path / "back", "lerobot-v21")
+    assert r.ok and r.dst["version"] == "v2.1" and _check(tmp_path / "back").ok
+    a = pq.read_table(DS / "lerobot-v3-droid" / "data" / "chunk-000" / "file-000.parquet")
+    b = pq.read_table(tmp_path / "back" / "data" / "chunk-000" / "episode_000001.parquet")
+    first = a.filter(pq.ParquetFile(DS / "lerobot-v3-droid/data/chunk-000/file-000.parquet").read().column(
+        "episode_index").to_numpy() == 1)
+    assert np.allclose(np.array(first.column("observation.state.joint_position").to_pylist()),
+                       np.array(b.column("observation.state.joint_position").to_pylist()), atol=1e-6)
+    assert first.column("observation.images.wrist_image_left").to_pylist()[3]["bytes"] == \
+        b.column("observation.images.wrist_image_left").to_pylist()[3]["bytes"]
+
+
+def test_map_names_and_slices_on_the_way_and_raw_frames_become_png(tmp_path):
+    from PIL import Image
+
+    r = cv.convert(DS / "ros2-mismatch.mcap", tmp_path / "out", "lerobot", task="reach the cup", maps=v.parse_maps([
+        "state.joint_position=/joint_states[0:7]", "state.gripper_position=/joint_states[7:9]",
+        "actions.joint_position=/joint_command", "images.exterior_image_1_left=/camera/color/image_raw"]))
+    out = rd.read(tmp_path / "out")
+    assert [(s.key, s.width) for s in out.state + out.actions] == [
+        ("observation.state.joint_position", 7), ("observation.state.gripper_position", 2),
+        ("action.joint_position", 7)]
+    cam = out.cameras[0]
+    assert cam.key == "observation.images.exterior_image_1_left"
+    assert Image.open(__import__("io").BytesIO(cam.sample)).size == (64, 64) and out.tasks == ["reach the cup"]
+
+
+def test_a_bag_is_sampled_at_its_state_topic_and_early_frames_are_dropped(tmp_path):
+    from mcap_ros2.writer import Writer
+
+    from tt_robotics_sim.datasets import ros2
+
+    with (tmp_path / "ep.mcap").open("wb") as f:
+        w = Writer(f)
+        arr = w.register_msgdef("std_msgs/Float64MultiArray", ros2.msgdef("std_msgs/Float64MultiArray"))
+        layout = {"dim": [], "data_offset": 0}
+        for i in range(10):                                           # state at 10 Hz from t=0
+            w.write_message("/observation/state", arr, {"layout": layout, "data": [float(i)]}, log_time=i * 10**8)
+        for i in range(3):                                            # commands at 3 Hz from t=0.25 s
+            w.write_message("/action", arr, {"layout": layout, "data": [10.0 + i]}, log_time=25 * 10**7 + i * 333 * 10**6)
+        w.finish()
+    r = cv.convert(tmp_path / "ep.mcap", tmp_path / "out", "lerobot", task="hold")
+    assert (r.frames, r.dropped) == (7, 3) and "3 frames at episode starts dropped" in r.notes[0]
+    import pyarrow.parquet as pq
+    t = pq.read_table(tmp_path / "out" / "data" / "chunk-000" / "file-000.parquet")
+    assert t.column("observation.state").to_pylist() == [3.0, 4.0, 5.0, 6.0, 7.0, 8.0, 9.0]
+    assert t.column("action").to_pylist() == [10.0, 10.0, 10.0, 11.0, 11.0, 11.0, 11.0]    # sample and hold
+
+
+def test_convert_refuses_what_it_cannot_do(tmp_path):
+    (tmp_path / "full").mkdir()
+    (tmp_path / "full" / "x").write_text("x")
+    cases = [((DS / "ros2-droid", tmp_path / "full", "lerobot"), "exists and is not empty"),
+             ((DS / "ros2-droid", tmp_path / "a", "parquet"), "write lerobot, lerobot-v21 or mcap"),
+             ((DS / "lerobot-v3-droid", tmp_path / "b", "lerobot-v21"), "already a LeRobot dataset"),
+             ((DS / "ros2-mismatch.mcap", tmp_path / "c", "lerobot"), "pass --task TEXT")]
+    for args, says in cases:
+        with pytest.raises(cv.ConvertError, match=says):
+            cv.convert(*args)
+    with pytest.raises(cv.ConvertError, match="both be named joint_states"):
+        cv.convert(DS / "ros2-mismatch.mcap", tmp_path / "d", "lerobot", task="t",
+                   maps=v.parse_maps(["state.joint_states=/joint_command"]))
+
+
+def test_video_cameras_are_not_converted_and_say_so(tmp_path):
+    root = shutil.copytree(DS / "lerobot-v3-xvla", tmp_path / "ds")
+    info = json.loads((root / "meta" / "info.json").read_text())
+    info["features"]["observation.images.image"]["dtype"] = "video"
+    (root / "meta" / "info.json").write_text(json.dumps(info))
+    with pytest.raises(rd.Unsupported, match="videos"):
+        cv.convert(root, tmp_path / "out", "mcap")
+    res = runner.invoke(app, ["dataset", "convert", str(root), str(tmp_path / "out2"), "--to", "mcap", "--json"])
+    assert res.exit_code == 7 and "videos" in json.loads(res.stdout)["error"]["cause"]
+
+
+def test_convert_cli_json_and_its_next_step(tmp_path):
+    res = runner.invoke(app, ["dataset", "convert", str(DS / "ros2-droid"), str(tmp_path / "out"), "--to", "lerobot",
+                              "--json"])
+    assert res.exit_code == 0, res.output
+    out = json.loads(res.stdout)
+    assert out["ok"] and out["episodes"] == 1 and out["dst"]["summary"].startswith("LeRobot v3.0")
+    assert out["command"].endswith(f"dataset convert {DS / 'ros2-droid'} {tmp_path / 'out'} --to lerobot")
+    assert out["next"].endswith(f"dataset validate {tmp_path / 'out'} --model MODEL")
+    res = runner.invoke(app, ["dataset", "convert", str(DS / "ros2-droid"), str(tmp_path / "out"), "--to", "lerobot",
+                              "--json"])
+    assert res.exit_code == 1 and json.loads(res.stdout)["error"]["cause"] == "Cannot convert"
