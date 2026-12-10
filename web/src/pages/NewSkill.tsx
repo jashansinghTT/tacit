@@ -172,7 +172,7 @@ export default function NewSkillPage() {
               </Link>{' '}
               fetches them, or run this on the box:
             </Typography>
-            <CommandBlock command="tt tacit setup" label="Fetch models and samples" testId="samples-setup-command" />
+            <CommandBlock command="tt robotics demo setup" label="Fetch models and samples" testId="samples-setup-command" />
           </div>
         )}
         {source === 'sample' && samplesList.length > 0 && (

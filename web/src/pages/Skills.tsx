@@ -90,7 +90,7 @@ export default function SkillsPage() {
               New skill
             </Button>
           }
-          command={<CommandBlock command="tt tacit skill ingest <video>" label="Example command" note="Or from a terminal on the box." />}
+          command={<CommandBlock command="tt robotics demo skill ingest <video>" label="Example command" note="Or from a terminal on the box." />}
         >
           Record or upload a video of an expert doing the task. TT-Robotics turns it into steps with the reasons behind them, a lesson, and a task a robot can learn.
         </EmptyState>

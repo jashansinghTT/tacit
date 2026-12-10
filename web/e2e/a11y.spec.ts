@@ -64,7 +64,7 @@ test('keyboard only: New skill, its pipeline, run a step, copy a command, read i
   await tabTo(page, skillStep.getByTestId('command-copy'))
   await page.keyboard.press('Enter')
   await expect(skillStep.getByTestId('step-skill-command').getByRole('status')).toHaveText(/copied/)
-  expect(await page.evaluate(() => navigator.clipboard.readText())).toMatch(/^tt tacit skill process sk_/)
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toMatch(/^tt robotics demo skill process sk_/)
   await tabTo(page, skillStep.getByTestId('log-full'))
   await page.keyboard.press('Enter')
   const modal = page.getByTestId('job-log-modal')

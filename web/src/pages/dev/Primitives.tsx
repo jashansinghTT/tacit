@@ -56,7 +56,7 @@ const PROCESS_ROWS: ChecklistRow[] = [
   { key: 'narrate', label: 'narrate', state: 'skipped', skipReason: 'no narration language chosen' },
 ]
 
-const TRAIN_COMMAND = 'tt tacit train ds_8k2m --steps 20000 --seeds 3'
+const TRAIN_COMMAND = 'tt robotics demo train ds_8k2m --steps 20000 --seeds 3'
 const TRAIN_DEFAULTS = { preset: 'realistic', steps: 20000, seeds: 3, policy: 'bc-mlp', device: 'cpu' }
 
 export default function PrimitivesPage() {
@@ -82,7 +82,7 @@ export default function PrimitivesPage() {
       <Typography as="h2" variant="heading-xs">
         Command block
       </Typography>
-      <CommandBlock command="tt tacit skill ingest ~/videos/checking-candle-jars.mp4 --title 'Check candle jars' --expert 'Maria Chen' --consent" note="Same as pressing Start." testId="demo-command" />
+      <CommandBlock command="tt robotics demo skill ingest ~/videos/checking-candle-jars.mp4 --title 'Check candle jars' --expert 'Maria Chen' --consent" note="Same as pressing Start." testId="demo-command" />
 
       <Typography as="h2" variant="heading-xs">
         Small pieces
@@ -121,7 +121,7 @@ export default function PrimitivesPage() {
           runsOn="chips:0-3"
           status="running"
           detail="steps · 1m 12s"
-          command="tt tacit skill ingest ./kit-bracket.mp4 --title 'Kit bracket set'"
+          command="tt robotics demo skill ingest ./kit-bracket.mp4 --title 'Kit bracket set'"
           checklist={PROCESS_ROWS}
           log={streamed.slice(0, 12)}
           onCancel={() => undefined}
@@ -135,7 +135,7 @@ export default function PrimitivesPage() {
           runsOn="cpu"
           status="running"
           detail="generating · 120/200 episodes · 2m 41s"
-          command="tt tacit dataset build sk_sort --preset realistic --episodes 200"
+          command="tt robotics demo dataset build sk_sort --preset realistic --episodes 200"
           checklist={[
             { key: 'program', label: 'read program', state: 'done', detail: '6 picks', ms: 900 },
             { key: 'gen', label: 'generate episodes', state: 'active', detail: '120/200' },
@@ -177,7 +177,7 @@ export default function PrimitivesPage() {
           summary="100 episodes per split in simulation, against the scripted expert."
           runsOn="cpu"
           status="failed"
-          command="tt tacit eval gr00t --skill sk_sort --split test-id,test-ood --episodes 100"
+          command="tt robotics demo eval gr00t --skill sk_sort --split test-id,test-ood --episodes 100"
           error={FAILURE}
           log={EVAL_LOG}
           onRetry={() => undefined}
@@ -191,7 +191,7 @@ export default function PrimitivesPage() {
           runsOn="cpu"
           status="waiting"
           needs="05 Evaluate"
-          command="tt tacit export ds_8k2m --format lerobot"
+          command="tt robotics demo export ds_8k2m --format lerobot"
         />
         <StepPanel
           stepKey="task"
@@ -201,13 +201,13 @@ export default function PrimitivesPage() {
           runsOn="cpu"
           status="done"
           duration="1m 12s"
-          command="tt tacit task check sk_sort"
+          command="tt robotics demo task check sk_sort"
           resultLine="Expert feasible: train 20/20, test-id 20/20, test-ood 18/20 · 1m 12s"
           log={EVAL_LOG.slice(0, 2)}
           onRun={() => undefined}
           menu={[{ text: 'Open in Runs', onSelect: () => undefined }]}
         />
-        <StepPanel stepKey="deploy" index={7} title="Deploy" summary="A policy server on CPU, port 21031." runsOn="cpu" status="cancelled" command="tt tacit deploy tr_8k2m --soak 30m" resultLine="Cancelled at 12 of 30 minutes. Nothing was saved." onRun={() => undefined} />
+        <StepPanel stepKey="deploy" index={7} title="Deploy" summary="A policy server on CPU, port 21031." runsOn="cpu" status="cancelled" command="tt robotics demo deploy tr_8k2m --soak 30m" resultLine="Cancelled at 12 of 30 minutes. Nothing was saved." onRun={() => undefined} />
         <StepPanel
           stepKey="stale"
           index={8}
@@ -215,13 +215,13 @@ export default function PrimitivesPage() {
           status="done"
           stale="The dataset changed after this policy was trained."
           next
-          command="tt tacit train ds_7a1b --steps 20000 --seeds 3"
+          command="tt robotics demo train ds_7a1b --steps 20000 --seeds 3"
           resultLine="loss 0.028 · 20k steps × 3 seeds · CPU 18m 02s"
           onRun={() => undefined}
         />
       </div>
 
-      <EmptyState title="No skills yet" action={<Button size="sm">New skill</Button>} command={<CommandBlock command="tt tacit skill ingest ./bench.mp4" />}>
+      <EmptyState title="No skills yet" action={<Button size="sm">New skill</Button>} command={<CommandBlock command="tt robotics demo skill ingest ./bench.mp4" />}>
         Record or upload a video of an expert doing the task.
       </EmptyState>
 
@@ -229,11 +229,11 @@ export default function PrimitivesPage() {
         open={logOpen}
         onOpenChange={setLogOpen}
         title="Build a dataset"
-        description="tt tacit dataset build sk_sort --preset realistic --episodes 200"
+        description="tt robotics demo dataset build sk_sort --preset realistic --episodes 200"
         lines={streamed}
         total={streamed.length}
         live
-        logsCommand="tt tacit logs jb_4f2a --follow"
+        logsCommand="tt robotics logs jb_4f2a --follow"
       />
     </div>
   )
