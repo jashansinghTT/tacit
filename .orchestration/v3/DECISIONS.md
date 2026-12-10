@@ -266,4 +266,8 @@ Numbered, newest last, one paragraph each: what was decided and why. Cite them a
     model that prints nothing and does not answer `/health` for well past its cold boot time (the LLM: about 4 min
     cold; 20 min is a hang) is stopped through tt and served again once; a second hang is Needs you. Why: the reset is
     tt's own, on a chip of ours that nothing else runs on, and it is the first thing the error asks for; doing it
-    more than once, or on a chip someone else holds, is not ours to decide.
+    more than once, or on a chip someone else holds, is not ours to decide. Amended 21:31: the `tt_telemetry_server`
+    watcher (a root telemetry pod, not ours) holds all four chips and restarted by itself at 21:21:56 after chip
+    0's failure; it is the only holder the reset may interrupt, and it is never stopped. After the reset the card
+    checks speech (chip 1) and X-VLA (chip 3) still answer `/health` and serves speech again once if it dropped.
+    Chip holders in code (core's bring-up lock) count claims and processes, not that watcher.

@@ -6,7 +6,7 @@
 
 ## v3: the `tt robotics` experience (in progress)
 
-Updated: 2026-12-10 21:30 UTC by the lead (tt-robotics-v3-lead)
+Updated: 2026-12-10 21:31 UTC by the lead (tt-robotics-v3-lead)
 
 **State: running.** On main: core slices 1-5, policy (done), train slice 1, data slice 1 and ui step 1 (the Models
 page on the real API). cli's tt-cli branch is ready (not pushed). Plan, decisions (32), contract, checks:
@@ -43,18 +43,19 @@ robot extra); web typecheck, lint, vitest 81, build, smoke 142/142 (a729af3, web
 TT-Robotics from main ca88326 (every verb).
 
 **On branches:** ui step 2 (Train and Datasets pages; a running model's Spec/Check/Bench on the real API; qa's crash
-F2 fixed), gate at a SHA ui names; core (`--dry-run` that really is dry and stacks that refuse to replace each other's
-instances, D31; then its serve-job findings and the leftover paths); train slice 2 (`sim MODEL`, `--take-chips`,
+F2 fixed), gate at a SHA ui names; core (`--dry-run` that really is dry, ef9b6d6/7842435, and a bring-up that refuses
+a held chip or another stack's instance name, 6c93eff, D31; gated after the window; then its serve-job findings and
+the leftover paths); train slice 2 (`sim MODEL`, `--take-chips`,
 `train --restore`); data slice 2 (real Hub and GR00T datasets); qa slice 1 (tests only), gated live after train's
 window.
 
-**Runs where (21:30 UTC):** tmux `tt-robotics-v3`: core, train, ui, data, qa (cli and policy done; docs next free
+**Runs where (21:31 UTC):** tmux `tt-robotics-v3`: core, train, ui, data, qa (cli and policy done; docs next free
 slot). Chips 0-3 are in train's `--take-chips` window (D30). Its restore was blocked twice (D31): another team's
 device check opened all four chips at 21:14, and a planning session's `--dry-run` that was not dry replaced the
 restored vision co-host at 21:19. Back: X-VLA on chip 3 (port 20000, 21:26) and speech on chip 1 (21010-21012,
 21:28). Not yet: the LLM on chip 2 has printed nothing since 21:16 (stopped and served again once if still silent at
 21:33), and vision on chip 0, whose firmware failed to start after the other team's use (one retry, then one tt reset
-of chip 0, D32). The reference app answers on :8711, the app on :8710. GR00T N1.5, N1.6
+of chip 0, D32; if that does not bring it back, chip 0 stays down and the board reset is yours). The reference app answers on :8711, the app on :8710. GR00T N1.5, N1.6
 and N1.7 all stall at load on this box.
 
 **Needs you:** nothing blocking now. Findings to pass on: GR00T N1.5, N1.6 and N1.7 stall at load on this box

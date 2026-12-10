@@ -1,7 +1,7 @@
 # Status: lead
 
 State: running
-Updated: 2026-12-10 21:30 UTC
+Updated: 2026-12-10 21:31 UTC
 
 ## Works
 
@@ -90,6 +90,12 @@ Updated: 2026-12-10 21:30 UTC
   vision down (FW init), LLM silent since 21:16:08 (21020 000). Approved train's plan with D32: LLM stopped and
   served again once at 21:33 if still silent; vision one retry, then the one `tt device reset 0 --yes`; anything
   after that is Needs you.
+
+- 21:31 UTC: planner (read-only): the root tt_telemetry_server watcher holds all four chips and restarted at 21:21:56
+  after chip 0's failure; it is telling the user about the fabric failure, regen-cx's tt-lab, its dry run and the
+  possible board reset. D32 amended (the watcher is the only holder a reset may interrupt; speech/X-VLA checked after;
+  a failed reset is the user's). core's D31 work is on v3/core 6c93eff (dry run CLI+API, bring-up lock, name
+  conflicts); asked core to prove chips.holders() ignores the telemetry watcher. Gate after the window.
 
 ## Next
 
