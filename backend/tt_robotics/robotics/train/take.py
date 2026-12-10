@@ -119,18 +119,27 @@ def plan(chips: list[int]) -> list[Model]:
                           consequence="Nothing was stopped.", code=1)
         m = Model(name=s.get("name", name), target=target, container=name, chips=sorted(c.chips), port=s.get("port"),
                   profile=s.get("profile"))
-        for st in files:
-            inst = next((i for i in st.instances if stacks.serves(c, i)
-                         and (i.chips is None or sorted(i.chips) == m.chips) and (i.port is None or i.port == m.port)
-                         and (not i.profile or not m.profile or i.profile == m.profile)), None)
-            if inst is not None:
-                m.stack, m.instance = st.path, inst.name
-                break
+        found = [(st, i) for st in files for i in st.instances if stacks.serves(c, i)
+                 and (i.chips is None or sorted(i.chips) == m.chips) and (i.port is None or i.port == m.port)
+                 and (not i.profile or not m.profile or i.profile == m.profile)]
+        if found:   # several stack files can hold the same instance (vision): the one that runs it
+            st, inst = max(found, key=lambda f: _owns(f[0], f[1], name, mine[0].stack, list(containers.values())))
+            m.stack, m.instance = st.path, inst.name
         m.commands = {"stop": _shown([_tt(), "model", "stop", m.target]),
                       "restore": (f"{_prog()} serve --stack {Path(m.stack).stem}" if m.stack else _shown(_serve_argv(m)))}
         out.append(m)
     _check_stacks(out)
     return out
+
+
+def _owns(st, inst, container: str, row_stack: str | None, containers: list) -> tuple[bool, bool, int]:
+    """How surely stack `st` runs `container` as `inst`: its record says it started it; the status row names it (the
+    reference app's groups); how many of its instances run."""
+    from .. import stacks
+    started = stacks.read_record(st).get("started", {}).get(inst.name, {}).get("container") == container
+    running = sum(1 for i in st.instances for c in containers
+                  if stacks.serves(c, i) and (i.chips is None or sorted(c.chips) == sorted(i.chips)))
+    return started, row_stack == st.name, running
 
 
 def _check_stacks(ms: list[Model]) -> None:

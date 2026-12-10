@@ -903,3 +903,26 @@ def test_a_stack_instance_that_could_not_be_served_again_is_refused_before_anyth
     r = _take(tmp_path, chips_="0,1")
     assert r.exit_code == 1 and "vision could not be served again from here" in r.stderr and "not built" in r.stderr
     assert "Nothing was stopped" in r.stderr and not [c for c in served.calls() if c[:2] == ["model", "stop"]]
+
+
+def test_of_two_stack_files_with_the_same_instance_the_one_that_runs_it_brings_it_back(home, tmp_path, fake_box, served,
+                                                                                        monkeypatch):
+    from tt_robotics import config
+    from tt_robotics.robotics import running, stacks
+    from tt_robotics.robotics.train import take
+
+    (config.RUN_DIR / "stacks").mkdir(parents=True, exist_ok=True)
+    for f in (config.RUN_DIR / "stacks").glob("*.json"):                # no stack's record says it started speech
+        f.unlink()
+    ref = stacks.load("reference")
+    (tmp_path / "aaa-first.yaml").write_text("deployment: aaa-first\ninstances:\n  - {name: speech, model: "
+                                             f"{SPEECH['name']}, profile: p150, chips: [1], port: 21010}}\n")
+    other = stacks.load(str(tmp_path / "aaa-first.yaml"))               # sorts first, holds speech as well
+    monkeypatch.setattr(stacks, "all_stacks", lambda: [other, ref])
+    assert take.plan([1])[0].stack == other.path                         # nothing tells them apart: the first
+    monkeypatch.setattr(running, "_recipe", lambda: {"groups": [{"name": "speech", "container": SPEECH["container"]}]})
+    m = take.plan([1])[0]                                                # the status row names the reference stack
+    assert (m.stack, m.instance, m.commands["restore"]) == (ref.path, "speech", "tt-robotics serve --stack reference")
+    monkeypatch.setattr(running, "_recipe", lambda: {"groups": []})
+    (config.RUN_DIR / "stacks" / "reference.json").write_text(json.dumps({"started": {"speech": {"container": SPEECH["container"]}}}))
+    assert take.plan([1])[0].stack == ref.path                           # the reference stack's record says it started it
