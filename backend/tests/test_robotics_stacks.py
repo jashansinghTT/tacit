@@ -571,3 +571,4 @@ def test_a_restore_serves_the_build_of_the_image_that_ran_from_any_home_or_refus
     noted = json.loads(stacks.last_vision_build().read_text())
     assert set(noted["builds"]) == {"tt-model/cohost-vision:ran", "tt-model/cohost-vision:old"}
     assert noted["manifest"] == str(demo)                                     # what it served is the latest now
+    assert noted["home"] == str(tmp_path / "demo-home")                     # the home that built it, not the caller's

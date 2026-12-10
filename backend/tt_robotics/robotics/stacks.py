@@ -153,7 +153,8 @@ def note_vision_build(manifest: Path, image: str | None) -> None:
     """Note a co-host build this user made or served: the latest at the top level (`manifest`, `image`, `home`,
     `at`), and every one by image under `builds`, so a restore from any home finds the build of the image that ran."""
     p = last_vision_build()
-    entry = {"manifest": str(manifest), "image": image, "home": str(config.HOME),
+    home = manifest.parents[2] if manifest.parent.parent.name == "build" else config.HOME   # <home>/build/cohost-vision/
+    entry = {"manifest": str(manifest), "image": image, "home": str(home),
              "at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}
     builds = _manifest(p).get("builds") or {}
     if image:
