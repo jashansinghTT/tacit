@@ -11,7 +11,8 @@ must not inherit). What gets installed depends on the run:
     base  the checkout, a Python 3.12 environment, torch (CPU) and rsl_rl      every run (`--backend cpu` needs no more)
     tt    the ttnn wheel, the sfpi toolchain its JIT compiles kernels with,    runs on the chips
           and the container image a chip run executes in (container.py)
-    g1    MuJoCo (gymnasium) and the Unitree G1 model of MuJoCo Menagerie      the g1-walk task
+    sim   MuJoCo (gymnasium), the video encoder, the Unitree G1 model and      playback with a video, the g1-walk task,
+          pyzmq (tt_rsl_rl's env bridge)                                       Isaac Lab over the bridge
 
 Every step is one progress line and is skipped when already done, so an interrupted install continues where it
 stopped. `install.json` records what is installed and from which pins; a change of pin reinstalls."""
@@ -22,10 +23,12 @@ import fcntl
 import hashlib
 import json
 import os
+import re
 import shutil
 import subprocess
 import tarfile
 import time
+import urllib.error
 import urllib.request
 from dataclasses import dataclass
 from pathlib import Path
@@ -46,12 +49,12 @@ SFPI_URL = f"https://github.com/tenstorrent/sfpi/releases/download/{SFPI_VERSION
 SFPI_SHA256 = "de16ebb14decfa4930a6f1b75c14655330cd62653bb38d90bd108163b610b954"
 # A chip run executes in this image (container.py): python:3.12-slim, Debian 12 (glibc 2.36; the ttnn wheel needs 2.34).
 RUN_IMAGE = "python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016"
-G1_PACKAGES = ("gymnasium[mujoco]==1.4.0", "imageio-ffmpeg==0.8.1")
+G1_PACKAGES = ("gymnasium[mujoco]==1.4.0", "imageio-ffmpeg==0.8.1", "pyzmq==26.4.0")   # pyzmq: the env bridge to Isaac Lab
 MENAGERIE_COMMIT = "370c43965323c0944b433b202aac5058b5f907a9"   # what the commit's scripts/fetch_g1_model.sh pins
 
-COMPONENTS = ("base", "tt", "g1")
+COMPONENTS = ("base", "tt", "sim")
 _PINS = {"commit": COMMIT, "python": PYTHON, "base": BASE_PACKAGES, "tt": [TTNN_PACKAGE, SFPI_SHA256, RUN_IMAGE],
-         "g1": [*G1_PACKAGES, MENAGERIE_COMMIT]}
+         "sim": [*G1_PACKAGES, MENAGERIE_COMMIT]}
 
 
 def tool_dir() -> Path:
@@ -223,7 +226,7 @@ class _Installer:
             return
         self.run(["docker", "pull", RUN_IMAGE], "pull the container image for chip runs")
 
-    # ---- g1
+    # ---- sim
     def install_g1(self) -> None:
         self.uv_pip(*G1_PACKAGES, "numpy>=1.24.4,<2", what="install MuJoCo (gymnasium)")
 
@@ -270,17 +273,16 @@ def _ttnn_runtime(tool: Tool) -> Path | None:
 
 
 def _sfpi_version(sfpi: Path) -> str | None:
-    """The version of an unpacked sfpi toolchain (`sfpi/sfpi.version`, or the compiler's own `--version`)."""
-    for f in (sfpi / "sfpi.version", sfpi / "version"):
-        with contextlib.suppress(OSError):
-            return f.read_text().strip().split()[-1]
+    """The version of an unpacked sfpi toolchain, as its compiler says it: `riscv-tt-elf-gcc (tenstorrent/sfpi:7.89.0[…])`."""
     gcc = sfpi / "compiler" / "bin" / "riscv-tt-elf-gcc"
-    if gcc.exists():
-        p = subprocess.run([str(gcc), "--version"], capture_output=True, text=True)
-        for word in p.stdout.split():
-            if word.startswith(SFPI_VERSION):
-                return SFPI_VERSION
-    return None
+    if not gcc.exists():
+        return None
+    try:
+        p = subprocess.run([str(gcc), "--version"], capture_output=True, text=True, timeout=30)
+    except (OSError, subprocess.TimeoutExpired):
+        return None
+    m = re.search(r"sfpi:([0-9][0-9.]*[0-9])", p.stdout)
+    return m.group(1) if m else None
 
 
 def _wheel_sfpi_version(runtime: Path) -> str | None:
@@ -301,18 +303,34 @@ def _sha256(path: Path) -> str:
     return h.hexdigest()
 
 
-def _download(url: str, dest: Path, what: str, log: Path) -> None:
-    tmp = dest.with_suffix(dest.suffix + ".part")
-    try:
-        with urllib.request.urlopen(url, timeout=60) as r, tmp.open("wb") as f:
-            shutil.copyfileobj(r, f, 1 << 20)
-    except OSError as e:
-        tmp.unlink(missing_ok=True)
+def _download(url: str, dest: Path, what: str, log: Path, attempts: int = 5) -> None:
+    """Download `url` to `dest` through `dest.part`, continuing a partial download (HTTP Range) after an error or an
+    earlier interrupted install: on a slow link an 80 MB archive is then never started over."""
+    part = dest.with_name(dest.name + ".part")
+    error: Exception | None = None
+    for attempt in range(attempts):
+        have = part.stat().st_size if part.exists() else 0
+        req = urllib.request.Request(url, headers={"Range": f"bytes={have}-"} if have else {})
+        try:
+            with urllib.request.urlopen(req, timeout=60) as r:
+                resumed = have > 0 and r.status == 206
+                with part.open("ab" if resumed else "wb") as f:
+                    shutil.copyfileobj(r, f, 1 << 20)
+            part.replace(dest)
+            return
+        except urllib.error.HTTPError as e:
+            if e.code == 416 and have:            # nothing left to fetch: the part is the whole file (the sha256 decides)
+                part.replace(dest)
+                return
+            error = e
+        except OSError as e:
+            error = e
         with log.open("a") as lf:
-            lf.write(f"\nGET {url}: {e}\n")
-        raise Failure(f"Could not {what}", detail=url, evidence=str(e)[:300], consequence="Training did not start.",
-                      actions=[f"Check the network, then run `{_prog()} train --setup` again"], log_path=str(log)) from None
-    tmp.replace(dest)
+            lf.write(f"\nGET {url} (attempt {attempt + 1}, from byte {have}): {error}\n")
+        time.sleep(min(30, 2 ** attempt))
+    raise Failure(f"Could not {what}", detail=url, evidence=str(error)[:300], consequence="Training did not start.",
+                  actions=[f"Check the network, then run `{_prog()} train --setup` again: the download continues where it stopped"],
+                  log_path=str(log))
 
 
 @contextlib.contextmanager
@@ -359,7 +377,7 @@ def ensure(components: set[str] | list[str] | tuple[str, ...], ui: Ui) -> Tool:
             "tt": [("Install ttnn 0.81.1", inst.install_ttnn),
                    (f"Install the sfpi {SFPI_VERSION} toolchain (sha256 checked)", inst.install_sfpi),
                    ("Get the container image for chip runs (python:3.12-slim)", inst.pull_image)],
-            "g1": [("Install MuJoCo for the G1 example", inst.install_g1),
+            "sim": [("Install MuJoCo and the video encoder", inst.install_g1),
                    ("Fetch the Unitree G1 model (MuJoCo Menagerie)", inst.fetch_g1)],
         }
         for comp in want:
