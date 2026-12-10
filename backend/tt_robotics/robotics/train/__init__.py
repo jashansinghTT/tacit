@@ -229,7 +229,7 @@ def plan(job: dict, *, out: Path | None = None) -> Plan:
 
 def busy_failure(busy: dict, t: Task) -> Failure:
     """A card naming who holds the chips a run wanted, and the ways forward."""
-    lines = "; ".join(f"chip {c}: {h.describe()}" for c, h in sorted(busy.items()))
+    lines = "\n".join(f"chip {c}: {h.describe()}" for c, h in sorted(busy.items()))
     return Failure(f"Chip{'s' if len(busy) > 1 else ''} {', '.join(map(str, sorted(busy)))} "
                    f"{'are' if len(busy) > 1 else 'is'} in use", detail=lines,
                    consequence="Nothing was started; a run never opens a chip someone else holds.",
