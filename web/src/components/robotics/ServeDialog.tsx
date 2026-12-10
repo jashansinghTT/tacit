@@ -1,0 +1,218 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: 2025-2026 Tenstorrent USA, Inc.
+
+import { useCallback, useEffect, useState, type ReactNode } from 'react'
+import { Admonition } from '@tenstorrent/vesper/admonition'
+import { Button } from '@tenstorrent/vesper/button'
+import { Checkbox } from '@tenstorrent/vesper/checkbox'
+import { Modal } from '@tenstorrent/vesper/modal'
+import { Typography } from '@tenstorrent/vesper/typography'
+import { ApiError } from '@/lib/api/client'
+import type { JobV2 } from '@/lib/api/types'
+import { cn } from '@/lib/cn'
+import { isFinal, useCancelJob } from '@/lib/jobs'
+import { chipsLabel, useRefreshRunning, useServe, type ModelRow, type StackInfo } from '@/lib/robotics'
+import { CommandBlock } from '@/components/ui/CommandBlock'
+import { JobView } from './JobView'
+import { RoleTag, VerifiedTag } from './tags'
+
+export type ServeTarget = { kind: 'model'; row: ModelRow } | { kind: 'stack'; stack: StackInfo }
+
+const message = (e: unknown) => (e instanceof ApiError ? e.message : String(e))
+
+/** The endpoint a finished serve job reports, if it reports one. */
+function endpointOf(job: JobV2 | null): string | null {
+  const r = job?.result as { endpoint?: unknown } | null | undefined
+  return typeof r?.endpoint === 'string' ? r.endpoint : null
+}
+
+/**
+ * Serve one model (`tt robotics serve MODEL`, which runs `tt serve`) or a stack file (`--stack FILE`, which
+ * runs `tt-model deploy`). Before: what it serves, the command, and for an unverified bundle the confirmation
+ * tt would ask for in a terminal. After: the job's own command, checklist and live log, then ready or the
+ * failure card. Closing the dialog does not stop the job.
+ */
+export function ServeDialog({ target, onClose }: { target: ServeTarget | null; onClose: () => void }) {
+  const serve = useServe()
+  const cancel = useCancelJob()
+  const refresh = useRefreshRunning()
+  const [confirmed, setConfirmed] = useState(false)
+  const [jobId, setJobId] = useState<string | null>(null)
+  const [finished, setFinished] = useState<JobV2 | null>(null)
+  const [error, setError] = useState<string | null>(null)
+
+  const key = target ? (target.kind === 'model' ? target.row.id : target.stack.path) : null
+  useEffect(() => {
+    setConfirmed(false)
+    setJobId(null)
+    setFinished(null)
+    setError(null)
+  }, [key])
+
+  const unverified = target?.kind === 'model' && !target.row.verified
+  const start = async () => {
+    if (!target) return
+    setError(null)
+    setFinished(null)
+    try {
+      const job = await serve.mutateAsync(target.kind === 'model' ? { model: target.row.id, yes: unverified ? confirmed : undefined } : { stack: target.stack.path })
+      setJobId(job.id)
+      refresh()
+    } catch (e) {
+      setError(message(e))
+    }
+  }
+  const onFinished = useCallback(
+    (job: JobV2) => {
+      setFinished(job)
+      refresh()
+    },
+    [refresh],
+  )
+
+  const name = target ? (target.kind === 'model' ? target.row.name : `the ${target.stack.name} stack`) : ''
+  const running = jobId !== null && !(finished && isFinal(finished.status))
+  return (
+    <Modal
+      open={target !== null}
+      onOpenChange={(o) => !o && onClose()}
+      title={`Serve ${name}`}
+      description={
+        target?.kind === 'stack'
+          ? 'tt-model starts every instance in the stack file and waits until each endpoint answers. If one fails, it stops what it started.'
+          : 'tt serves it on a free Blackhole chip and waits until it answers.'
+      }
+      width={720}
+      data-testid="serve-dialog"
+      className="max-h-[90vh]"
+    >
+      <div className="flex flex-col gap-vesper-6">
+        {target && !jobId && (
+          <>
+            {target.kind === 'model' ? <ModelFacts row={target.row} /> : <StackFacts stack={target.stack} />}
+            {unverified && (
+              <div className="flex flex-col gap-vesper-3">
+                <Admonition variant="warning" subtle size="sm">
+                  Tenstorrent has not verified this community bundle. In a terminal tt asks before it serves one; confirm here to answer for it.
+                </Admonition>
+                <Checkbox checked={confirmed} onChange={(e) => setConfirmed(e.currentTarget.checked)} text="Serve this unverified bundle" data-testid="serve-confirm" />
+              </div>
+            )}
+            <CommandBlock
+              command={target.kind === 'model' ? target.row.command : target.stack.commands.serve}
+              label="Serve command"
+              note={unverified ? 'The same in a terminal on the box; there tt asks you to confirm (or add --yes).' : 'The same in a terminal on the box.'}
+            />
+          </>
+        )}
+        {error && (
+          <Admonition variant="danger" size="sm" data-testid="serve-error">
+            {error}
+          </Admonition>
+        )}
+        {jobId && <JobView jobId={jobId} title={`Serve ${name}`} onFinished={onFinished} onRetry={() => void start()} />}
+        {finished?.status === 'done' && (
+          <Admonition variant="success" size="sm" data-testid="serve-ready">
+            Ready. {endpointOf(finished) ? `It answers at ${endpointOf(finished)}.` : 'Every endpoint answers.'} It is listed under Running.
+          </Admonition>
+        )}
+        <div className="flex flex-wrap items-center justify-end gap-vesper-3">
+          {running && (
+            <Typography as="span" variant="copy-xs" className="mr-auto text-vesper-text-secondary">
+              Closing this keeps it running; Runs has its log.
+            </Typography>
+          )}
+          {running ? (
+            <>
+              <Button type="button" variant="tertiary" size="sm" disabled={cancel.isPending} onClick={() => jobId && cancel.mutate(jobId)} data-testid="serve-cancel">
+                Cancel serving
+              </Button>
+              <Button type="button" variant="subtle" size="sm" onClick={onClose}>
+                Close
+              </Button>
+            </>
+          ) : jobId ? (
+            <Button type="button" variant="subtle" size="sm" onClick={onClose} data-testid="serve-close">
+              Close
+            </Button>
+          ) : (
+            <>
+              <Button type="button" variant="tertiary" size="sm" onClick={onClose}>
+                Cancel
+              </Button>
+              <Button type="button" size="sm" disabled={serve.isPending || (unverified && !confirmed)} onClick={() => void start()} data-testid="serve-start">
+                Serve
+              </Button>
+            </>
+          )}
+        </div>
+      </div>
+    </Modal>
+  )
+}
+
+function Fact({ label, children, className }: { label: string; children: ReactNode; className?: string }) {
+  return (
+    <div className={cn('flex flex-col gap-vesper-1', className)}>
+      <Typography as="dt" variant="label-xs" className="text-vesper-text-secondary">
+        {label}
+      </Typography>
+      <dd className="flex flex-wrap items-center gap-vesper-2">{children}</dd>
+    </div>
+  )
+}
+
+function ModelFacts({ row }: { row: ModelRow }) {
+  return (
+    <dl className="grid grid-cols-2 gap-vesper-4 rounded-vesper-1 bg-vesper-tint-neutral-100 p-vesper-4 sm:grid-cols-4">
+      <Fact label="Bundle" className="col-span-2 sm:col-span-4">
+        <Typography as="span" variant="copy-sm-mono" className="break-all">
+          {row.id}
+        </Typography>
+      </Fact>
+      <Fact label="Role">
+        <RoleTag role={row.role} />
+      </Fact>
+      <Fact label="Source">
+        <Typography as="span" variant="copy-sm">
+          {row.source}
+        </Typography>
+        <VerifiedTag verified={row.verified} />
+      </Fact>
+      <Fact label="Hardware">
+        <Typography as="span" variant="copy-sm-mono">
+          {row.hardware.join(', ')}
+        </Typography>
+      </Fact>
+      <Fact label="Download">
+        <Typography as="span" variant="copy-sm">
+          {row.cached ? 'On disk' : row.size_gb != null ? `${row.size_gb} GB first` : 'Pulled first'}
+        </Typography>
+      </Fact>
+    </dl>
+  )
+}
+
+function StackFacts({ stack }: { stack: StackInfo }) {
+  return (
+    <div className="flex flex-col gap-vesper-3 rounded-vesper-1 bg-vesper-tint-neutral-100 p-vesper-4">
+      <Typography variant="copy-sm" className="text-vesper-text-secondary">
+        <span className="font-vesper-mono text-vesper-text-primary">{stack.path}</span>
+        {stack.description ? ` · ${stack.description}` : ''}
+      </Typography>
+      <ul className="flex flex-col gap-vesper-1">
+        {stack.instances.map((i) => (
+          <li key={i.name} className="flex flex-wrap items-baseline gap-x-vesper-2">
+            <Typography as="span" variant="label-sm">
+              {i.name}
+            </Typography>
+            <Typography as="span" variant="copy-xs-mono" className="text-vesper-text-secondary">
+              {i.model} · {chipsLabel(i.chips)}
+              {i.port != null ? ` · port ${i.port}` : ''}
+            </Typography>
+          </li>
+        ))}
+      </ul>
+    </div>
+  )
+}
