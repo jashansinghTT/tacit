@@ -1,0 +1,113 @@
+# live pass, Thu Dec 10 09:49:26 PM UTC 2026, branch a7a05f1, home /home/jashan/.local/share/tt-robotics-v3/demo-home
+
+$ ps_; tt-robotics status
+# 21:49:26Z
+tt-model-cohost-speech-blackhole-p150.speech Up 22 minutes
+tt-model-cohost-vision-p150.vision Up 12 minutes
+tt-model-gpt-oss-20b-blackhole-fast-p150.llm Up 12 minutes (health: starting)
+tt-model-xvla-base-p150-default Up 23 minutes
+NAME            MODEL                                     ROLE        CHIPS  HEALTH  ENDPOINT                   UPTIME   GROUP
+xvla-base-p150  changh95/xvla-base-p150                   policy      3      ready   http://127.0.0.1:20000     23m 03s  -
+hamer           HaMeR                                     perception  0      ready   http://127.0.0.1:21000     12m 47s  vision (reference)
+gaze            Gaze-LLE                                  perception  0      ready   http://127.0.0.1:21001     12m 47s  vision (reference)
+rfdetr          RF-DETR                                   perception  0      ready   http://127.0.0.1:21002     12m 47s  vision (reference)
+vggt            VGGT-1B                                   perception  0      ready   http://127.0.0.1:21003     12m 47s  vision (reference)
+whisper         Whisper large-v3                          perception  1      ready   http://127.0.0.1:21010     22m 14s  speech (reference)
+s2pro           S2 Pro                                    -           1      ready   http://127.0.0.1:21011     22m 14s  speech (reference)
+music3          MiniMax Music 3                           -           1      ready   http://127.0.0.1:21012     22m 14s  speech (reference)
+llm             jashansinghTT/gpt-oss-20b-blackhole-fast  -           2      ready   http://127.0.0.1:21020/v1  12m 47s  (reference)
+   Reference app: running at http://127.0.0.1:8711
+   Free chips: none
+[exit 0]
+
+$ tt-robotics demo status | head -9
+# 21:49:27Z
+ tt-robotics 2.0.0b2 (a7a05f1)
+ home       ~/.local/share/tt-robotics-v3/demo-home
+ app        running at http://127.0.0.1:8711 (pid 2188587)
+ recipe     default · 8 of 9 models answering · degraded: an optional group is not ready
+ chip 0     vision   HaMeR, Gaze-LLE, RF-DETR, VGGT-1B          ready
+ chip 1     speech   Whisper large-v3, S2 Pro, MiniMax Music 3  ready
+ chip 2     llm      gpt-oss-20b                                ready
+ chip 3     gr00t    GR00T N1.7                                 blocked: tt-model-xvla-base-p150-default (xvla-base-p150) holds chip 3  (optional)  (not started by tt-robotics)
+ licences   HaMeR/MANO and VGGT: non-commercial · S2 Pro: Fish Audio Research Licence
+[exit 0]
+
+$ ps_ > /tmp/core-ps-before; tt-robotics serve --stack reference --dry-run; tt-robotics serve --stack policy-perception --dry-run --json | python3 -c "import json,sys; d=json.load(sys.stdin); print({k: d[k] for k in (\"dry_run\", \"to_start\", \"reused\")}, [(i[\"name\"], i[\"state\"], i[\"port\"], i[\"why\"]) for i in d[\"instances\"]])"; ps_ > /tmp/core-ps-after; diff /tmp/core-ps-before /tmp/core-ps-after && echo "docker unchanged"
+# 21:49:27Z
+ ○ vision     chip 0  already running (tt-model-cohost-vision-p150.vision), reused
+ ○ speech     chip 1  already running (tt-model-cohost-speech-blackhole-p150.speech), reused
+ ○ llm        chip 2  already running (tt-model-gpt-oss-20b-blackhole-fast-p150.llm), reused
+Dry run, nothing started. tt-robotics serve --stack reference would start: nothing; reuse: vision, speech, llm.
+ ○ vision     chip 0  already running (tt-model-cohost-vision-p150.vision), reused
+ ○ policy     chip 3  already running (tt-model-xvla-base-p150-default), reused on port 20000, not 21030
+{'dry_run': True, 'to_start': [], 'reused': ['vision', 'policy']} [('vision', 'running', 21000, 'already running'), ('policy', 'running', 20000, 'reused on port 20000, not 21030')]
+docker unchanged
+[exit 0]
+
+$ tt-robotics serve --stack reference --port 9000; echo "exit $?"
+# 21:49:27Z
+╭─ ✗ --port cannot be used with --stack ──────────────────────────────────╮
+│                                                                         │
+│  Chips, ports and profiles come from the stack file.                    │
+│  Nothing was started.                                                   │
+│  → See what it would do: tt-robotics serve --stack reference --dry-run  │
+│                                                                         │
+╰─────────────────────────────────────────────────────────────────────────╯
+exit 2
+[exit 0]
+
+$ printf "deployment: probe\ninstances:\n  - {name: other, model: changh95/xvla-base-p150, chips: [2], port: 21099}\n" > /tmp/core-probe.yaml; tt-robotics serve --stack /tmp/core-probe.yaml --dry-run --json | python3 -c "import json,sys; d=json.load(sys.stdin); print(d[\"ok\"], \"|\", d[\"error\"][\"cause\"], \"|\", d[\"error\"][\"consequence\"])"
+# 21:49:28Z
+ ✗ other      chip 2  chip 2 is held by tt-model-gpt-oss-20b-blackhole-fast-p150.llm (jashansinghTT/gpt-oss-20b-blackhole-fast)
+╭─ ✗ other: chip 2 is held by tt-model-gpt-oss-20b-blackhole-fast-p150.llm (jashansinghTT/gpt-oss-20b-blackhole-fast) ─╮
+│                                                                                                                      │
+│  Nothing was started (dry run).                                                                                      │
+│  → See what runs: tt-robotics status                                                                                 │
+│  → Try again: tt-robotics serve --stack /tmp/core-probe.yaml                                                         │
+│                                                                                                                      │
+╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+False | other: chip 2 is held by tt-model-gpt-oss-20b-blackhole-fast-p150.llm (jashansinghTT/gpt-oss-20b-blackhole-fast) | Nothing was started (dry run).
+[exit 0]
+
+$ (python3 -c "from tt_robotics.robotics import stacks; import time
+with stacks.bring_up_lock(\"live pass: a held lock\"): time.sleep(8)" &) ; sleep 2; tt-robotics serve --stack reference --json | python3 -c "import json,sys; d=json.load(sys.stdin); print(d[\"ok\"], \"|\", d[\"error\"][\"cause\"])"; sleep 7
+# 21:49:28Z
+ ○ vision     chip 0  already running (tt-model-cohost-vision-p150.vision), reused
+ ○ speech     chip 1  already running (tt-model-cohost-speech-blackhole-p150.speech), reused
+ ○ llm        chip 2  already running (tt-model-gpt-oss-20b-blackhole-fast-p150.llm), reused
+╭─ ✗ another stack is being brought up: live pass: a held lock (pid 2854594, since 2026-12-10T21:49:28Z) ─╮
+│                                                                                                         │
+│  Wait for it to finish, then run this again.                                                            │
+│  Nothing was started.                                                                                   │
+│  → See what runs: tt-robotics status                                                                    │
+│  → Try again: tt-robotics serve --stack reference                                                       │
+│                                                                                                         │
+╰─────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+False | another stack is being brought up: live pass: a held lock (pid 2854594, since 2026-12-10T21:49:28Z)
+[exit 0]
+
+$ python3 -c "from tt_robotics.robotics import chips, stacks
+w = {}; h = chips.holders(watchers=w)
+print(\"watchers\", {c: sorted(set(v)) for c, v in w.items()})
+print(\"held for a bring-up\", {c: (x.kind, x.name) for c, x in stacks._chip_holders().items()})"
+# 21:49:37Z
+watchers {0: ['tt_telemetry_server'], 1: ['tt_telemetry_server'], 2: ['tt_telemetry_server'], 3: ['tt_telemetry_server']}
+held for a bring-up {0: ('model', 'tt-model-cohost-vision-p150.vision'), 1: ('model', 'tt-model-cohost-speech-blackhole-p150.speech'), 2: ('model', 'tt-model-gpt-oss-20b-blackhole-fast-p150.llm'), 3: ('model', 'tt-model-xvla-base-p150-default')}
+[exit 0]
+
+$ TT_ROBOTICS_HOME=$(mktemp -d /tmp/core-scratch.XXXX) python3 -c "from tt_robotics.robotics import running
+print({r.name: r.target for r in running.running(probe=False) if r.group == \"vision\" or r.name == \"vision\"})"
+# 21:49:37Z
+{'hamer': '/home/jashan/.tacit/build/cohost-vision/tt_kernel_manifest.json', 'gaze': '/home/jashan/.tacit/build/cohost-vision/tt_kernel_manifest.json', 'rfdetr': '/home/jashan/.tacit/build/cohost-vision/tt_kernel_manifest.json', 'vggt': '/home/jashan/.tacit/build/cohost-vision/tt_kernel_manifest.json'}
+[exit 0]
+
+$ ps_
+# 21:49:38Z
+tt-model-cohost-speech-blackhole-p150.speech Up 22 minutes
+tt-model-cohost-vision-p150.vision Up 12 minutes
+tt-model-gpt-oss-20b-blackhole-fast-p150.llm Up 12 minutes (health: starting)
+tt-model-xvla-base-p150-default Up 23 minutes
+[exit 0]
+
+# done Thu Dec 10 09:49:38 PM UTC 2026

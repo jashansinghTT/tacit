@@ -19,7 +19,7 @@ from pathlib import Path
 from typing import Callable
 
 from . import __version__, _legacy, board, config, recipes
-from .cli.common import start_hint, stop_hint
+from .cli.common import prog, start_hint, stop_hint
 from .cli.ui import Failure, Ui, elapsed, tilde
 
 STATE = "state.json"
@@ -271,22 +271,33 @@ def up(recipe: dict, ui: Ui, *, port: int | None = None, wait: float = 1800.0, b
         if in_stack:
             from .robotics import stacks
             names = [g["name"] for g in in_stack]
-            with ui.step(f"serve {', '.join(names)} (tt-model deploy up {tilde(recipe['stack_path'])})") as s:
-                st_file = stacks.render(stacks.load(recipe["stack_path"]), [g["stack_instance"] for g in in_stack],
-                                        config.RUN_DIR / "stacks" / f"{recipe.get('stack_name', 'stack')}.up.yaml")
-                mark = log.stat().st_size if log.exists() else 0
-                rc = box.run([tt_model, "deploy", "up", str(st_file)], log)
-                if rc == 0:
-                    started += names
-                    for name in names:
-                        st["groups"][name] = {"container": by_name[name]["container"], "started_by_tt_robotics": True,
-                                              "stack_instance": by_name[name]["stack_instance"], "started_at": time.time()}
-                    s.detail = "every instance ready"
-                else:
-                    lines = log.read_text(errors="replace")[mark:].splitlines() if log.exists() else []
-                    failed = stacks._failed_instances(lines, names) or names
-                    rolled_back = names
-                    s.detail = f"tt-model deploy up failed for {', '.join(failed)}; it stopped what it started"
+            full = stacks.load(recipe["stack_path"])
+            mine = stacks.Stack(full.name, full.path, [i for i in full.instances if i.name in {g["stack_instance"] for g in in_stack}])
+            try:   # one bring-up at a time on the box; a chip another run claimed, or a taken container name, refuses
+                with stacks.bring_up_lock(f"demo up ({full.name})"):
+                    blocked = [x for x in stacks.plan(mine, containers=[c for c in box.containers() if c.running])
+                               if x.state == "blocked"]
+                    if blocked:
+                        raise stacks.StackError(f"{blocked[0].name}: {blocked[0].why}", instance=blocked[0].name)
+                    with ui.step(f"serve {', '.join(names)} (tt-model deploy up {tilde(recipe['stack_path'])})") as s:
+                        st_file = stacks.render(stacks.load(recipe["stack_path"]), [g["stack_instance"] for g in in_stack],
+                                                config.RUN_DIR / "stacks" / f"{recipe.get('stack_name', 'stack')}.up.yaml")
+                        mark = log.stat().st_size if log.exists() else 0
+                        rc = box.run([tt_model, "deploy", "up", str(st_file)], log)
+                        if rc == 0:
+                            started += names
+                            for name in names:
+                                st["groups"][name] = {"container": by_name[name]["container"], "started_by_tt_robotics": True,
+                                                      "stack_instance": by_name[name]["stack_instance"], "started_at": time.time()}
+                            s.detail = "every instance ready"
+                        else:
+                            lines = log.read_text(errors="replace")[mark:].splitlines() if log.exists() else []
+                            failed = stacks._failed_instances(lines, names) or names
+                            rolled_back = names
+                            s.detail = f"tt-model deploy up failed for {', '.join(failed)}; it stopped what it started"
+            except stacks.StackError as e:
+                raise Failure(str(e), detail=e.detail, consequence="Nothing was started for the stack.",
+                              actions=[f"See who holds what: {prog()} status", f"Then: {start_hint()}"], code=1) from None
             write_state(st)
         for g in [g for g in absent if not g.get("stack_instance")]:   # optional, asked for: served, not waited for
             rc = box.run(serve_argv(tt_model, g), log)
