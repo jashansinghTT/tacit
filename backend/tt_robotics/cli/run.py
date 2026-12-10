@@ -13,10 +13,13 @@ job's log instead: every job, the reference app's and the ones the web UI runs f
 from __future__ import annotations
 
 import json
+import os
 import re
 import shlex
 import signal
 import subprocess
+import sys
+import threading
 
 import typer
 
@@ -52,15 +55,70 @@ def print_listing(listing, show_runs_here: bool) -> None:
         con.print(line)
 
 
-def _tt_failure(out: str, code: int, argv: list[str]) -> Failure:
-    """tt's `--json` error (`{"error": {what, why, next_step}}`) as a failure card."""
+def _tt_failure(out: str, code: int, argv: list[str], said: list[str] | None = None) -> Failure:
+    """tt's error as a failure card: its `--json` error (`{"error": {what, why, next_step}}`) on stdout, else the
+    error panel it drew on stderr (`said`: what, why, `→ next step`)."""
     try:
         e = json.loads(out).get("error") or {}
     except (ValueError, AttributeError):
         e = {}
+    if not e and said:
+        e = _tt_panel(said)
     return Failure(e.get("what") or f"tt serve exited {code}", detail=e.get("why") or "",
                    actions=[e["next_step"]] if e.get("next_step") else [f"Run it yourself: {shlex.join(['tt', *argv[1:]])}"],
                    code=code)
+
+
+def _tt_panel(lines: list[str]) -> dict:
+    """tt's error panel (`╭─ error [CODE] ─╮ │ what │ │ why │ │ → next step │ ╰─╯`, stderr, no colour) as
+    {what, why, next_step}; {} when there is none."""
+    start = next((i for i in range(len(lines) - 1, -1, -1) if "error [" in lines[i]), None)
+    if start is None:
+        return {}
+    inner = []
+    for ln in lines[start + 1:]:
+        if ln.lstrip().startswith("╰"):
+            break
+        inner.append(ln.strip().strip("│").strip())
+    inner = [x for x in inner if x]
+    nxt = next((x[1:].strip() for x in inner if x.startswith("→")), None)
+    rest = [x for x in inner[1:] if not x.startswith("→") and not x.startswith("Full output:")]
+    return {"what": inner[0] if inner else None, "why": " ".join(rest), "next_step": nxt}
+
+
+def _endpoint(container: str | None, payload_endpoint: str | None) -> str | None:
+    """Where the served model answers, as `status` says it (`/v1` only for a server that speaks the OpenAI API);
+    tt's own endpoint when status cannot tell."""
+    if container:
+        from ..robotics import running
+        try:
+            row = next((r for r in running.running(probe=False) if r.container == container), None)
+        except (OSError, RuntimeError, ValueError):
+            row = None
+        if row is not None and row.endpoint:
+            return row.endpoint
+    return payload_endpoint
+
+
+def _run_streaming(argv: list[str]) -> tuple[int, str, list[str]]:
+    """Run tt with its progress (stderr) passed on line by line as it comes: a serve job's log follows the boot.
+    Returns (exit code, stdout, the stderr lines)."""
+    env = {**os.environ, "NO_COLOR": "1", "COLUMNS": os.environ.get("COLUMNS", "160")}
+    proc = subprocess.Popen(argv, stdout=subprocess.PIPE, stderr=subprocess.PIPE, stdin=subprocess.DEVNULL, text=True,
+                            env=env)
+    said: list[str] = []
+    out: list[str] = []
+    reader = threading.Thread(target=lambda: out.append(proc.stdout.read()), daemon=True)
+    reader.start()
+    assert proc.stderr is not None
+    for line in proc.stderr:
+        line = line.rstrip("\n")
+        said.append(line)
+        if line.strip():
+            print(line, file=sys.stderr, flush=True)
+    code = proc.wait()
+    reader.join()
+    return code, "".join(out), said
 
 
 def next_steps(ctx: typer.Context, model: str) -> list[str]:
@@ -99,24 +157,39 @@ def serve_model(ctx: typer.Context, argv: list[str], model: str, *, json_out: bo
             for line in next_steps(ctx, model):
                 ui.say(f"→ {line}")
         return code
-    proc = subprocess.run(argv, stdout=subprocess.PIPE, text=True, check=False)
-    if proc.returncode != 0:
-        f = _tt_failure(proc.stdout, proc.returncode, argv)
-        emit_json({"ok": False, "error": f.to_dict()})
-        return proc.returncode
-    try:
-        payload = json.loads(proc.stdout) if proc.stdout.strip() else {}
-    except ValueError:
-        payload = {"output": proc.stdout}
-    if dry_run or "--print" in argv:
+    if dry_run or "--print" in argv:   # the plan: tt's own JSON
+        proc = subprocess.run(argv, stdout=subprocess.PIPE, text=True, check=False)
+        if proc.returncode != 0:
+            emit_json({"ok": False, "error": _tt_failure(proc.stdout, proc.returncode, argv).to_dict()})
+            return proc.returncode
+        try:
+            payload = json.loads(proc.stdout) if proc.stdout.strip() else {}
+        except ValueError:
+            payload = {"output": proc.stdout}
         emit_json({"ok": True, "model": model, "dry_run": True, "command": shown, "plan": payload})
         return 0
+    # A real serve runs tt without --json: with --json tt prints no progress, and a serve job's log stayed empty
+    # until the end (policy's browser serve, 21Z). Its progress goes to stderr as it comes; the result is read back.
+    human = [a for a in argv if a != "--json"]
+    shown = shlex.join(["tt", *human[1:]])
+    code, out, said = _run_streaming(human)
+    if code != 0:
+        emit_json({"ok": False, "error": _tt_failure(out, code, human, said).to_dict()})
+        return code
+    try:
+        payload = json.loads(out) if out.strip().startswith("{") else {}
+    except ValueError:
+        payload = {}
     from ..robotics import serving
     c = serving.running_container(model, payload.get("container"))
-    name = (c.labels.get("org.tenstorrent.tt-model") if c else None) or model
-    emit_json({"ok": True, "name": name, "model": model, "chips": c.chips if c else None,
-               "endpoint": payload.get("endpoint"), "container": c.name if c else payload.get("container"),
-               "ready": bool(payload.get("endpoint")), "command": shown, "tt": payload})
+    if c is None:   # tt exits 0 when there is nothing to serve (a declined prompt): no endpoint to give
+        emit_json({"ok": True, "name": model, "model": model, "chips": None, "endpoint": None, "container": None,
+                   "ready": False, "command": shown, "tt": payload})
+        return 0
+    name = c.labels.get("org.tenstorrent.tt-model") or model
+    endpoint = _endpoint(c.name, payload.get("endpoint"))
+    emit_json({"ok": True, "name": name, "model": model, "chips": c.chips, "endpoint": endpoint, "container": c.name,
+               "ready": bool(endpoint) and "--detach" not in human, "command": shown, "tt": payload})
     return 0
 
 
