@@ -106,12 +106,59 @@ function Overview({ m, all }: { m: RunningModel; all: RunningModel[] }) {
   )
 }
 
+const URL_TABS = ['spec', 'check', 'bench', 'sim'] as const
+type UrlTab = (typeof URL_TABS)[number]
+
 /**
- * A running model (`/models/:name`): Overview for every model; Spec, Check, Bench and Sim for a policy (they speak
- * the policy-server contract). The header reads `Models › name`; the tab is in `?tab=`.
+ * A policy server addressed by its URL (`/models/<url>`), one tt did not start: the CPU reference server, one on
+ * another machine. Status does not list it, so there is no Overview or Stop; Spec, Check, Bench and Sim speak the
+ * contract to the URL itself, as `tt robotics spec|check|bench|sim URL` do.
  */
+function UrlPolicyPage({ url }: { url: string }) {
+  const [params, setParams] = useSearchParams()
+  const spec = useSpec(url)
+  useHeaderTitle(url, { label: 'Models', to: '/' })
+  const asked = params.get('tab') as UrlTab | null
+  const tab: UrlTab = asked && URL_TABS.includes(asked) ? asked : 'spec'
+  return (
+    <div data-testid="page-model" data-role="policy" data-url={url} className="flex min-h-full flex-col">
+      <TabsRoot value={tab} onValueChange={(t) => setParams({ tab: t }, { replace: true })} className="flex flex-1 flex-col">
+        <div className="mx-auto flex w-full max-w-tt-robotics-column-wide flex-wrap items-center justify-between gap-vesper-3 px-vesper-6 pt-vesper-6 lg:px-vesper-10">
+          <TabsList aria-label={`${url} sections`}>
+            {URL_TABS.map((t) => (
+              <TabTrigger key={t} value={t} data-testid={`model-tab-${t}`}>
+                {LABEL[t]}
+              </TabTrigger>
+            ))}
+          </TabsList>
+          <Typography as="span" variant="copy-xs" className="text-vesper-text-secondary" data-testid="model-url-note">
+            A policy server tt did not start: status does not list it.
+          </Typography>
+        </div>
+        {URL_TABS.map((t) => (
+          <TabPanel key={t} value={t} className="mx-auto w-full max-w-tt-robotics-column-wide px-vesper-6 pt-vesper-6 pb-vesper-16 lg:px-vesper-10">
+            {t === 'spec' && <SpecTab name={url} />}
+            {t === 'check' && <CheckTab name={url} />}
+            {t === 'bench' && <BenchTab name={url} fps={spec.data?.fps ?? null} />}
+            {t === 'sim' && <SimTab name={url} />}
+          </TabPanel>
+        ))}
+      </TabsRoot>
+    </div>
+  )
+}
+
+/** `/models/:name`: a running model by its name, or a policy server by its URL. */
 export default function ModelPage() {
   const { name = '' } = useParams()
+  return /^https?:\/\//.test(name) ? <UrlPolicyPage url={name} /> : <RunningModelPage name={name} />
+}
+
+/**
+ * A running model: Overview for every model; Spec, Check, Bench and Sim for a policy (they speak the policy-server
+ * contract). The header reads `Models › name`; the tab is in `?tab=`.
+ */
+function RunningModelPage({ name }: { name: string }) {
   const [params, setParams] = useSearchParams()
   const status = useRunning()
   const all = useMemo(() => status.data?.models ?? [], [status.data])
