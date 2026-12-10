@@ -1,0 +1,192 @@
+{
+  "models": [
+    {
+      "name": "xvla-base-p150",
+      "model": "changh95/xvla-base-p150",
+      "role": "policy",
+      "group": null,
+      "chips": [
+        3
+      ],
+      "endpoint": "http://127.0.0.1:20000",
+      "health": "ready",
+      "why": "answers",
+      "uptime_s": 1608,
+      "container": "tt-model-xvla-base-p150-default",
+      "stack": null,
+      "started_by": "tt",
+      "commands": {
+        "logs": "tt robotics logs xvla-base-p150",
+        "stop": "tt robotics stop xvla-base-p150"
+      }
+    },
+    {
+      "name": "hamer",
+      "model": "HaMeR",
+      "role": "perception",
+      "group": "vision",
+      "chips": [
+        0
+      ],
+      "endpoint": "http://127.0.0.1:21000",
+      "health": "ready",
+      "why": "answers",
+      "uptime_s": 4954,
+      "container": "tt-model-cohost-vision-p150",
+      "stack": "reference",
+      "started_by": "tt",
+      "commands": {
+        "logs": "tt robotics logs vision",
+        "stop": "tt robotics stop vision"
+      }
+    },
+    {
+      "name": "gaze",
+      "model": "Gaze-LLE",
+      "role": "perception",
+      "group": "vision",
+      "chips": [
+        0
+      ],
+      "endpoint": "http://127.0.0.1:21001",
+      "health": "ready",
+      "why": "answers",
+      "uptime_s": 4954,
+      "container": "tt-model-cohost-vision-p150",
+      "stack": "reference",
+      "started_by": "tt",
+      "commands": {
+        "logs": "tt robotics logs vision",
+        "stop": "tt robotics stop vision"
+      }
+    },
+    {
+      "name": "rfdetr",
+      "model": "RF-DETR",
+      "role": "perception",
+      "group": "vision",
+      "chips": [
+        0
+      ],
+      "endpoint": "http://127.0.0.1:21002",
+      "health": "ready",
+      "why": "answers",
+      "uptime_s": 4954,
+      "container": "tt-model-cohost-vision-p150",
+      "stack": "reference",
+      "started_by": "tt",
+      "commands": {
+        "logs": "tt robotics logs vision",
+        "stop": "tt robotics stop vision"
+      }
+    },
+    {
+      "name": "vggt",
+      "model": "VGGT-1B",
+      "role": "perception",
+      "group": "vision",
+      "chips": [
+        0
+      ],
+      "endpoint": "http://127.0.0.1:21003",
+      "health": "ready",
+      "why": "answers",
+      "uptime_s": 4954,
+      "container": "tt-model-cohost-vision-p150",
+      "stack": "reference",
+      "started_by": "tt",
+      "commands": {
+        "logs": "tt robotics logs vision",
+        "stop": "tt robotics stop vision"
+      }
+    },
+    {
+      "name": "whisper",
+      "model": "Whisper large-v3",
+      "role": "perception",
+      "group": "speech",
+      "chips": [
+        1
+      ],
+      "endpoint": "http://127.0.0.1:21010",
+      "health": "ready",
+      "why": "answers",
+      "uptime_s": 68060,
+      "container": "tt-model-cohost-speech-blackhole-p150",
+      "stack": "reference",
+      "started_by": "tt-robotics",
+      "commands": {
+        "logs": "tt robotics logs speech",
+        "stop": "tt robotics stop speech"
+      }
+    },
+    {
+      "name": "s2pro",
+      "model": "S2 Pro",
+      "role": "perception",
+      "group": "speech",
+      "chips": [
+        1
+      ],
+      "endpoint": "http://127.0.0.1:21011",
+      "health": "ready",
+      "why": "answers",
+      "uptime_s": 68060,
+      "container": "tt-model-cohost-speech-blackhole-p150",
+      "stack": "reference",
+      "started_by": "tt-robotics",
+      "commands": {
+        "logs": "tt robotics logs speech",
+        "stop": "tt robotics stop speech"
+      }
+    },
+    {
+      "name": "music3",
+      "model": "MiniMax Music 3",
+      "role": "perception",
+      "group": "speech",
+      "chips": [
+        1
+      ],
+      "endpoint": "http://127.0.0.1:21012",
+      "health": "ready",
+      "why": "answers",
+      "uptime_s": 68060,
+      "container": "tt-model-cohost-speech-blackhole-p150",
+      "stack": "reference",
+      "started_by": "tt-robotics",
+      "commands": {
+        "logs": "tt robotics logs speech",
+        "stop": "tt robotics stop speech"
+      }
+    },
+    {
+      "name": "llm",
+      "model": "jashansinghTT/gpt-oss-20b-blackhole-fast",
+      "role": null,
+      "group": null,
+      "chips": [
+        2
+      ],
+      "endpoint": "http://127.0.0.1:21020/v1",
+      "health": "ready",
+      "why": "answers",
+      "uptime_s": 68060,
+      "container": "tt-model-gpt-oss-20b-blackhole-fast-p150",
+      "stack": "reference",
+      "started_by": "tt-robotics",
+      "commands": {
+        "logs": "tt robotics logs llm",
+        "stop": "tt robotics stop llm"
+      }
+    }
+  ],
+  "app": {
+    "running": true,
+    "url": "http://127.0.0.1:8710",
+    "version": "2.0.0b2",
+    "command": "tt robotics ui"
+  },
+  "free_chips": [],
+  "command": "tt robotics status"
+}

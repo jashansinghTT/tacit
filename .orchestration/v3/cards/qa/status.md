@@ -1,37 +1,39 @@
 # Status: qa
 
-State: running
-Updated: 2026-12-10 20:54 UTC
+State: review
+Updated: 2026-12-10 21:17 UTC
 
 ## Works
 
-- Worktree ~/tacit-wt/v3-qa on v3/qa (main c8a0965 + c5b5617), .venv and web/dist built; qa's app on :8760 (main's
-  code, scratch home ~/.cache/tt-robotics-qa/home-8760, pid 2039823), read-only against the real models.
-- tests/e2e/v3 (c5b5617): CLI and /api/robotics acceptance, read-only by default; 37 passed, 3 opt-in skipped on
-  main's CLI + :8760 at 20:50 UTC (record: evidence/qa/runs-20261210T205017Z-v3/).
-- Terminal, fresh bash -l through the team's tt: 675.1-675.4 (17 rows, 0 differences with tt model list), 676.3
-  (no TTY: exit 2 card; pty answering n: "Nothing was served"), 676.4 (--dry-run), 677.1/677.2 (9 rows at 20:43,
-  chips match docker), logs (model, member, unknown). Raw: evidence/qa/raw/.
-- Browser (headless Chromium, :8760, light and dark): Models page (Running, Models, Stacks; no console errors),
-  Model page Overview/Spec/Check/Sim; Check passes on X-VLA with timings and curl.
-- Findings (evidence/qa/findings.md), sent to the lead 20:55 UTC: F1 integration tt older than main; F2 BUG Check tab
-  crashes on a wrong observation (CheckTab.tsx:195/46; same pattern in Bench/Sim); F3 Sim tab names a command that
-  exits 2; F4-F8 nits and an upstream healthcheck note.
+- **Slice 1 in review, now at v3/qa 7099f75** (= 64b6c6c + main ca88326 merged + the 686 tests; tests only,
+  handoff.md). 64b6c6c is still a valid gate if the lead already started on it.
+- Lead's 21:15 message acted on: main ca88326 merged (553843a). F1 verified fixed: the team's `tt robotics` is
+  2.0.0b2 (2c3f153) and shows all 14 verbs in Run, Train, Integrate, Simulate, Adapt, Reference app (675.1 now PASS
+  through the forwarder, raw/qa-675.1-refreshed.txt). Through `tt robotics` itself: test_cli, 675, 676: 14 passed,
+  no "not landed" left (21:15 UTC).
+- 686 as a new user through `tt robotics` (evidence/qa/686.md): LeRobot and ROS 2 fixtures validate against
+  GR00T N1.7's recorded spec (fit: exit 0; mismatch: every field named, exit 1), convert ROS 2 → LeRobot then
+  validates, finetune --list and finetune exit 7 with why/needs/meanwhile, the API's validate job and GET /finetune.
+  New tests/e2e/v3/test_686_dataset_finetune.py: 7 passed (21:17 UTC).
+- Earlier: tests/e2e/v3 37/37 on main's CLI + :8760; web/e2e/v3 12/16 (F2, F3 are ui's); findings F1-F9
+  (evidence/qa/findings.md; F1 fixed).
+- qa's app on :8760 restarted on main ca88326 code (pid 2384513, home ~/.cache/tt-robotics-qa/home-8760).
 
 ## Next
 
-1. Browser-qa per page (axe light/dark) and web/e2e/v3 (Playwright on the real API), incl. a regression test for F2.
-2. v2 regression suites (tests/e2e/v2, web/e2e/v2) on main.
-3. After core's cold cycle (D30) ends: 677.4 busy with a held request (QA_LOAD), bench, and re-walk 674/679 rows.
-4. After F1: re-run tests/e2e/v3 through `tt robotics` itself.
+1. When train says its window is over: the whole suite through `tt robotics` (status, stacks, policy, 686 served),
+   then QA_LOAD rows (677.4 busy under a held TTS request, 680.2 CPU train + sim).
+2. Check the finetune card's hint `dataset validate … --model changh95/GR00T-N1.6-3B-p150` (a model not served here).
+3. Re-read core's cold-cycle evidence (674.2/674.3/674.5/677.3/679.1/679.2); tests/e2e/v2 on the real app.
+4. Re-test F2/F3 when ui fixes them; docs walkthrough (687.1, 679.4) when docs lands.
 
 ## Blockers
 
-None. Keeping off chips 0-2 during core's cold cycle (from 20:43 UTC).
+None. Off chips 0-3 during train's --take-chips window (from 21:05 UTC).
 
 ## For the lead
 
-F1 (rebuild the integration tt from main), F2 and F3 for ui; details in evidence/qa/findings.md.
+Review slice 1 at 7099f75 (or 64b6c6c). F2/F3 (ui) and F9 (core) open.
 
 ## Needs the user
 

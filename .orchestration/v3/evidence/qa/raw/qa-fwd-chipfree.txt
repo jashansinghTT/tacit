@@ -1,0 +1,7 @@
+Thu Dec 10 09:15:29 PM UTC 2026
+tests/e2e/v3/test_676_serve.py .....                                     [100%]
+qa v3: record in /home/jashan/tacit/.orchestration/v3/evidence/qa/runs/20261210T211530Z-v3
+
+
+============================= 14 passed in 18.53s ==============================
+Thu Dec 10 09:15:48 PM UTC 2026

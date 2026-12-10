@@ -241,3 +241,18 @@ Numbered, newest last, one paragraph each: what was decided and why. Cite them a
     other teams' clients of the co-hosts (the app on :18714, another session's server) lose them during the cycle,
     as they did during the vision restart.
 
+
+31. **A dry run starts nothing; a stack never replaces another stack's instance; foreign holders are waited out
+    (lead, 2026-12-10).** During train's 4-chip window two things outside train touched chips 0-3: at 21:14 regencx's
+    `tt-lab check --device` (another team on this box) opened all four chips the moment train freed them, so the
+    restore was refused ("chip(s) [0] already taken") and X-VLA failed to open chip 3 (TLB alloc -12); at 21:19 the
+    planning session's `serve --stack policy-perception --dry-run` ran a real `tt-model deploy up` (core's bug: `--stack`
+    ignored `--dry-run`), and because both stack files name an instance `vision` on chip 0, it replaced the restored
+    vision container (Exited 1). Decisions: (a) `--dry-run` on any verb only plans (`tt-model deploy up --print`, no
+    container started), with a test that fails if deploy up runs without `--print` (core, first). (b) A stack up
+    refuses, with a card naming both, when an instance's container name or chip is held by another stack's running
+    instance; it never replaces it (core). (c) During a chip window only the window's card runs serve, stop or deploy,
+    dry runs included; others read `tt robotics status`, `docker ps` and `/proc/driver/tenstorrent/N/pids`. (d) A
+    process we did not start holding a chip is never stopped: a restore it blocks ends in the card and `train
+    --restore`, run again once the holder has exited (train). The other team's chip use is a Needs-you note, not
+    something the team works around.

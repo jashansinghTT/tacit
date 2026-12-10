@@ -1,0 +1,92 @@
+Thu Dec 10 09:16:03 PM UTC 2026
+                                                                                
+ Usage: tt robotics dataset [OPTIONS] COMMAND [ARGS]...                         
+                                                                                
+ Robot datasets (LeRobot, ROS 2 bags): check one against a policy's spec,       
+ convert it.                                                                    
+                                                                                
+╭─ Options ────────────────────────────────────────────────────────────────────╮
+│ --help  -h      <bool>  Show this message and exit.                          │
+╰──────────────────────────────────────────────────────────────────────────────╯
+╭─ Commands ───────────────────────────────────────────────────────────────────╮
+│ validate  Check a dataset against a policy's spec, every mismatch named by   │
+│           field.                                                             │
+│ convert   Convert a dataset between LeRobot and ROS 2 MCAP, then check what  │
+│           was written.                                                       │
+╰──────────────────────────────────────────────────────────────────────────────╯
+
+### fits:
+Dataset  ~/tacit-wt/v3-qa/tests/fixtures/datasets/lerobot-v3-droid
+         LeRobot v3.0: 2 episodes, 32 frames, 15 fps; names from feature names
+Policy   GR00T-N1.7-3B-p150  
+recorded:/home/jashan/tacit-wt/v3-qa/tests/fixtures/policy/GR00T-N1.7-3B-p150
+         takes 2 cameras (2 frames each at steps [-15, 0]; width/height 
+1.686-1.814, sides 64-4096 px), 3 state groups and an instruction; returns 3 
+action groups x 40 steps
+
+   FIELD                         DATASET HAS                                    
+✓  images.exterior_image_1_left  observation.images.exterior_image_1_left:      
+                                 128x72 image                                   
+✓  images.wrist_image_left       observation.images.wrist_image_left: 128x72    
+                                 image                                          
+✓  state.eef_9d                  observation.state.eef_9d: 9 values             
+✓  state.gripper_position        observation.state.gripper_position: 1 value    
+✓  state.joint_position          observation.state.joint_position: 7 values     
+✓  instruction                   2 task strings, the longest 25 characters      
+✓  actions.eef_9d                action.eef_9d: 9 values                        
+✓  actions.gripper_position      action.gripper_position: 1 value               
+✓  actions.joint_position        action.joint_position: 7 values                
+✓ The dataset fits GR00T-N1.7-3B-p150: every camera, state group, action group 
+and the instruction.
+   The policy takes 2 frames per camera: a request at step t carries steps t-15, t (1 s apart at the dataset's 15 fps).
+exit 0
+### mismatch:
+Dataset  ~/tacit-wt/v3-qa/tests/fixtures/datasets/lerobot-v21-mismatch
+         LeRobot v2.1: 1 episode, 16 frames, 15 fps; names from feature names
+Policy   GR00T-N1.7-3B-p150  
+recorded:/home/jashan/tacit-wt/v3-qa/tests/fixtures/policy/GR00T-N1.7-3B-p150
+         takes 2 cameras (2 frames each at steps [-15, 0]; width/height 
+1.686-1.814, sides 64-4096 px), 3 state groups and an instruction; returns 3 
+action groups x 40 steps
+
+   FIELD                         DATASET HAS                                    
+✗  images.exterior_image_1_left  observation.images.exterior_image_1_left: 96x72
+                                 image  wrong frame size                        
+✗  images.wrist_image_left       nothing  missing camera                        
+✓  state.eef_9d                  observation.state.eef_9d: 9 values             
+✗  state.gripper_position        nothing  missing state group                   
+✗  state.joint_position          observation.state.joint_position: 6 values     
+                                 wrong state width                              
+✓  instruction                   1 task string, the longest 17 characters       
+✗  actions.eef_9d                nothing  missing action group                  
+✓  actions.gripper_position      action.gripper_position: 1 value               
+✗  actions.joint_position        action.joint_position: 6 values  wrong action  
+                                 width                                          
+Not used: observation.images.top
+   The policy takes 2 frames per camera: a request at step t carries steps t-15, t (1 s apart at the dataset's 15 fps).
+╭─ ✗ 6 fields of the dataset do not fit GR00T-N1.7-3B-p150 ────────────────────╮
+│                                                                              │
+│  images.wrist_image_left: missing camera; expected 2 frame(s); got nothing   │
+│  named wrist_image_left (the dataset's cameras:                              │
+│  observation.images.exterior_image_1_left, observation.images.top)           │
+│  images.exterior_image_1_left: wrong frame size; expected width/height in    │
+│  [1.686, 1.814], sides within [64, 4096] px, validated at 320x180; got       │
+│  96x72                                                                       │
+│  state.gripper_position: missing state group; expected 1 values; got         │
+│  nothing named gripper_position (the dataset's state vectors:                │
+│  observation.state.eef_9d (9), observation.state.joint_position (6))         │
+│  state.joint_position: wrong state width; expected 7; got 6                  │
+│  actions.eef_9d: missing action group; expected 9 values; got nothing named  │
+│  eef_9d (the dataset's action vectors: action.gripper_position (1),          │
+│  action.joint_position (6))                                                  │
+│  actions.joint_position: wrong action width; expected 7; got 6               │
+│  → A field named differently in the dataset: tt robotics dataset validate    │
+│  /home/jashan/tacit-wt/v3-qa/tests/fixtures/datasets/lerobot-v21-mismatch    │
+│  --spec                                                                      │
+│  /home/jashan/tacit-wt/v3-qa/tests/fixtures/policy/GR00T-N1.7-3B-p150 --map  │
+│  images.wrist_image_left=KEY                                                 │
+│  → What the policy takes: tt robotics spec --recorded                        │
+│  /home/jashan/tacit-wt/v3-qa/tests/fixtures/policy/GR00T-N1.7-3B-p150        │
+│                                                                              │
+╰──────────────────────────────────────────────────────────────────────────────╯
+exit 1

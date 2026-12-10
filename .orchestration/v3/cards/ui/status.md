@@ -1,10 +1,17 @@
 # Status: ui
 
-State: review
-Updated: 2026-12-10 20:42 UTC
+State: running
+Updated: 2026-12-10 21:13 UTC
 
 ## Works
 
+- 21:13 UTC: lead's 20:57/20:58 messages: step 2 does not merge yet (qa F2 crash, F3 command). Fixed and checked on
+  main's real API (:8740, read-only for X-VLA): F2 `6fd0f2f` (a failed check names its fields, no crash; Bench, Sim,
+  Train guarded too; the mock fails as the box does), F3 (Sim names only `tt robotics sim --checkpoint RUN`), F4
+  (Check copy for a reduced contract), F5 `cded7e3` (Robotics header/footer count what status runs; endpoint without
+  `$`; raw backticks fixed in `0077bb4`). Also step 3 so far: stack instance states and Stop only for what a stack
+  started (`0077bb4`), the catalog marks a running co-host bundle (`0077bb4`, `b90271d`). Gate on `cded7e3` running
+  (mock smoke alone); then State: review at `cded7e3`. Next: Datasets to data's shapes (lead 20:58).
 - 20:42 UTC: lead's 20:41 message read. D30: nothing of mine measures or relies on chips 0-2 until core says the
   demo stack is back. Main `7c14c34` merged (`ce9f92b`, no `web/` change); :8740 restarted on it. Step 2's review SHA
   stays **`362babe`** (lead to gate a detached checkout of it); step 3 starts on top.

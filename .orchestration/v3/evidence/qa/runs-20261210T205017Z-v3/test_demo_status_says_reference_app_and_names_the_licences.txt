@@ -1,0 +1,10 @@
+$ /home/jashan/tacit-wt/v3-qa/.venv/bin/tt-robotics demo status    # 20261210T205019Z, exit 0, 0.32 s
+ tt-robotics 2.0.0b2 (c8a0965)
+ home       ~/.cache/tt-robotics-qa/home-8760
+ app        running at http://127.0.0.1:8760 (pid 2039823)
+ recipe     default · 8 of 9 models answering · degraded: an optional group is not ready
+ chip 0     vision   HaMeR, Gaze-LLE, RF-DETR, VGGT-1B          ready  (not started by tt-robotics)
+ chip 1     speech   Whisper large-v3, S2 Pro, MiniMax Music 3  ready  (not started by tt-robotics)
+ chip 2     llm      gpt-oss-20b                                ready  (not started by tt-robotics)
+ chip 3     gr00t    GR00T N1.7                                 blocked: tt-model-xvla-base-p150-default (xvla-base-p150) holds chip 3  (optional)  (not started by tt-robotics)
+ licences   HaMeR/MANO and VGGT: non-commercial · S2 Pro: Fish Audio Research Licence

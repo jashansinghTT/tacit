@@ -1,0 +1,1 @@
+{'app': {'running': False, 'url': None, 'version': None, 'command': 'tt robotics ui'}, 'free_chips': [], 'command': 'tt robotics status'}
