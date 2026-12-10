@@ -135,3 +135,35 @@ def test_lerobot_converts_and_loads_v21(ds, tmp_path):
     root = lr.write_v21(tmp_path / "v21", schema, eps)
     got = _run_check("v21", root)
     assert got["episodes"] == ds["kept"] and got["frames"] == ds["frames"]
+
+
+def _png(w: int, h: int, shade: int) -> bytes:
+    import io
+
+    from PIL import Image
+
+    buf = io.BytesIO()
+    Image.new("RGB", (w, h), (shade, 0, 255 - shade)).save(buf, format="PNG")
+    return buf.getvalue()
+
+
+@pytest.mark.parametrize("write", [lr.write_v3, lr.write_v21])
+def test_camera_frames_are_image_features(tmp_path, write):
+    """Frames stored in the data files (LeRobot's `image` dtype), with LeRobot's per-channel statistics."""
+    frames = [_png(32, 18, i * 40) for i in range(5)]
+    schema = lr.Schema(fps=15, robot_type="test", names={"observation.state": ["a", "b"], "action": ["c"]},
+                       images={"observation.images.front": (18, 32)})
+    ep = lr.Episode({"observation.state": np.zeros((5, 2)), "action": np.ones((5, 1))}, "look",
+                    images={"observation.images.front": frames})
+    root = write(tmp_path / "ds", schema, [ep])
+    assert lr.validate(root)["ok"]
+    info = json.loads((root / "meta" / "info.json").read_text())
+    assert info["features"]["observation.images.front"] == {"dtype": "image", "shape": [18, 32, 3],
+                                                            "names": ["height", "width", "channel"]}
+    data = next((root / "data").glob("**/*.parquet"))
+    t = pq.read_table(data)
+    assert [x["bytes"] for x in t.column("observation.images.front").to_pylist()] == frames
+    hf = json.loads(t.schema.metadata[b"huggingface"])["info"]["features"]
+    assert hf["observation.images.front"] == {"_type": "Image"}
+    st = json.loads((root / "meta" / "stats.json").read_text())["observation.images.front"]
+    assert np.array(st["mean"]).shape == (3, 1, 1) and st["count"] == [5]

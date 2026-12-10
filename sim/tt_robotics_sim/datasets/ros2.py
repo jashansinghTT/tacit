@@ -47,6 +47,10 @@ _DEFS = {
     "geometry_msgs/TransformStamped": ("std_msgs/Header header\nstring child_frame_id\n"
                                        "geometry_msgs/Transform transform"),
     "tf2_msgs/TFMessage": "geometry_msgs/TransformStamped[] transforms",
+    # Camera frames (dataset convert)
+    "sensor_msgs/CompressedImage": "std_msgs/Header header\nstring format\nuint8[] data",
+    "sensor_msgs/Image": ("std_msgs/Header header\nuint32 height\nuint32 width\nstring encoding\nuint8 is_bigendian\n"
+                          "uint32 step\nuint8[] data"),
     # The human demonstration (datasets/human.py)
     "geometry_msgs/Point": "float64 x\nfloat64 y\nfloat64 z",
     "geometry_msgs/Pose": "geometry_msgs/Point position\ngeometry_msgs/Quaternion orientation",
@@ -72,6 +76,8 @@ _DEPS = {
     "geometry_msgs/Transform": ["geometry_msgs/Vector3", "geometry_msgs/Quaternion"],
     "geometry_msgs/TransformStamped": ["std_msgs/Header", "geometry_msgs/Transform"],
     "tf2_msgs/TFMessage": ["geometry_msgs/TransformStamped"],
+    "sensor_msgs/CompressedImage": ["std_msgs/Header"],
+    "sensor_msgs/Image": ["std_msgs/Header"],
     "geometry_msgs/Pose": ["geometry_msgs/Point", "geometry_msgs/Quaternion"],
     "geometry_msgs/PoseStamped": ["std_msgs/Header", "geometry_msgs/Pose"],
     "geometry_msgs/PoseArray": ["std_msgs/Header", "geometry_msgs/Pose"],
