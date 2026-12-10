@@ -442,3 +442,71 @@ def test_bench_cli_json(live):
     assert set(out["latency_ms"]) == {"client", "server", "device"} and out["loaded"] is None
     human = runner.invoke(app, ["bench", url, "-n", "3", "--warmup", "0", "--control-hz", "20"])
     assert human.exit_code == 0 and "latency ms" in human.stdout and "at 20 Hz" in human.stdout
+
+
+# ------------------------------------------------------------------------------------------------ the API
+
+@pytest.fixture()
+def api(monkeypatch):
+    """The Integrate router on a bare app (core's robotics.api.routers() mounts it in the real one); the job
+    runner is faked: it records the argv it would run."""
+    from fastapi import FastAPI
+    from fastapi.testclient import TestClient
+
+    from tt_robotics import jobs
+    from tt_robotics.robotics.policy.api import router
+
+    ran = []
+
+    class FakeJob:
+        def __init__(self, argv, kind):
+            self.argv, self.kind = argv, kind
+
+        def to_dict(self):
+            return {"id": "job_1", "kind": self.kind, "argv": self.argv, "cli": " ".join(self.argv)}
+
+    monkeypatch.setattr(jobs, "run_command", lambda argv, kind: ran.append((argv, kind)) or FakeJob(argv, kind),
+                        raising=False)
+    a = FastAPI()
+    a.include_router(router)
+    c = TestClient(a)
+    c.ran = ran
+    return c
+
+
+def test_api_routes_are_under_api_robotics(api):
+    paths = api.app.openapi()["paths"]
+    assert {"/api/robotics/spec", "/api/robotics/check", "/api/robotics/bench"} <= set(paths)
+
+
+def test_api_spec_of_a_live_policy(api, live):
+    _, url = live("GR00T-N1.7-3B-p150")
+    r = api.get("/api/robotics/spec", params={"model": url})
+    assert r.status_code == 200
+    s = r.json()
+    assert s["horizon"] == 40 and [c["name"] for c in s["cameras"]] == ["exterior_image_1_left", "wrist_image_left"]
+    assert s["command"].endswith(f"spec {url}")
+
+
+def test_api_spec_errors_name_the_next_step(api):
+    r = api.get("/api/robotics/spec")
+    assert r.status_code == 404 and r.json()["error"]["code"] == "no_policy"
+    assert "serve" in r.json()["error"]["detail"]["next_step"]
+    r = api.get("/api/robotics/spec", params={"model": "http://127.0.0.1:9"})
+    assert r.status_code == 502 and r.json()["error"]["code"] == "unreachable"
+
+
+def test_api_check_and_bench_run_the_command_the_page_shows(api):
+    r = api.post("/api/robotics/check", json={"model": "http://127.0.0.1:21030"})
+    assert r.status_code == 200 and r.json()["job"]["kind"] == "check"
+    argv, kind = api.ran[-1]
+    assert argv[2:] == ["check", "http://127.0.0.1:21030", "--json"]
+    obs = {"images": {}, "state": {"obs": [0.0]}, "instruction": "x"}
+    api.post("/api/robotics/check", json={"model": "gr00t", "observation": obs})
+    argv, _ = api.ran[-1]
+    i = argv.index("--observation")
+    assert json.loads(Path(argv[i + 1]).read_text()) == obs and argv[-1] == "--json"
+    r = api.post("/api/robotics/bench", json={"n": 20, "rate_hz": 5, "control_hz": 20})
+    argv, kind = api.ran[-1]
+    assert kind == "bench" and argv[2:] == ["bench", "--requests", "20", "--rate", "5", "--control-hz", "20", "--json"]
+    assert api.post("/api/robotics/bench", json={"n": 0}).status_code == 422

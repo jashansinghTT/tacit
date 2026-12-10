@@ -29,6 +29,22 @@ class Unreachable(Exception):
     """No answer from the server (refused, timed out)."""
 
 
+class NoTarget(Exception):
+    """No policy named, and none can be looked up here (pass its URL)."""
+
+
+def target(model: str | None) -> str:
+    """MODEL -> the policy's base URL (v3 CONTRACT 1): a URL as is; a name from `tt robotics status`, a Hub id or
+    nothing through the Run stage's `running.resolve` (which raises its own NoPolicy / Ambiguous)."""
+    if model and model.startswith(("http://", "https://")):
+        return model.rstrip("/")
+    try:
+        from .. import running
+    except ImportError:                       # the Run stage's library is not in this build
+        raise NoTarget("no policy named" if model is None else f"cannot look up {model!r} here") from None
+    return running.resolve(model).endpoint.rstrip("/")
+
+
 @dataclass
 class Reply:
     status: int

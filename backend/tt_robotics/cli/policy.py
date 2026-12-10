@@ -30,21 +30,21 @@ def _fail(f: Failure, json_out: bool, extra: dict | None = None) -> None:
 
 
 def resolve_url(model: str | None) -> str:
-    """MODEL -> the policy's base URL (v3 CONTRACT 1). Raises Failure (exit 1 none, 2 ambiguous)."""
-    if model and model.startswith(("http://", "https://")):
-        return model.rstrip("/")
+    """MODEL -> the policy's base URL, or a Failure card (exit 1 none running, 2 ambiguous or not resolvable)."""
+    from ..robotics.policy.client import NoTarget, target
+
     try:
         from ..robotics import running
-    except ImportError:                       # the Run stage's library is not in this build yet
+    except ImportError:
         running = None
-    if running is None:
+    try:
+        return target(model)
+    except NoTarget:
         if model is None:
             raise Failure("No policy given", detail="Name the policy server to talk to by its URL.",
-                          actions=["tt robotics spec http://127.0.0.1:PORT", f"Or serve one: {SERVE_HINT}"])
+                          actions=["tt robotics spec http://127.0.0.1:PORT", f"Or serve one: {SERVE_HINT}"]) from None
         raise Failure(f"Cannot look up {model!r} here", detail="This build resolves policies by URL only.",
-                      actions=["Pass its URL: http://127.0.0.1:PORT"], code=2)
-    try:
-        return running.resolve(model).endpoint.rstrip("/")
+                      actions=["Pass its URL: http://127.0.0.1:PORT"], code=2) from None
     except getattr(running, "Ambiguous", ()) as e:
         raise Failure("Several policies run: name one", detail=str(e),
                       actions=["tt robotics status", "tt robotics spec NAME"], code=2) from None
