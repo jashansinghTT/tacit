@@ -53,10 +53,10 @@ def _sha256(path) -> str:
 def _load(policy_path):
     import torch
 
-    from .policy import FORMAT, ChunkMLP
+    from .policy import FORMAT, FORMATS, ChunkMLP
 
     ck = torch.load(policy_path, map_location="cpu", weights_only=False)
-    if ck.get("format") != FORMAT:
+    if ck.get("format") not in FORMATS:
         raise ValueError(f"{policy_path}: not a {FORMAT} checkpoint")
     cfg = ck["config"]
     model = ChunkMLP(cfg["obs_dim"], cfg["chunk"], cfg["act_dim"], cfg["hidden"], cfg["layers"])

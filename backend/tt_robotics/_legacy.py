@@ -15,6 +15,7 @@ name, because four things outside this repository could not change in the same s
    `started_by_tacit` flags in `run/state.json`, app and policy-server processes whose command line says `tacit`,
    and the `X-Tacit-User` request header.
 4. `tacit status --json` consumers: tt-cli reads `started_by_tacit`, so the status keeps both spellings.
+   Robot Lab policy files from before the rename say `tacit-bc-chunk-mlp/1` (`tt_robotics_sim.policy.FORMATS`).
 5. The reference app's verbs were top-level until v3 (`up`, `down`, `skill`, `run`, ...); they are `demo up`, ...
    now (v3 D3). `add_aliases` keeps the old names for one release as hidden commands that say the new name once on
    stderr. Five old names are robotics verbs now (`TAKEN`); the `tacit` command still means the reference app's.
