@@ -1,7 +1,7 @@
 # Status: lead
 
 State: running
-Updated: 2026-12-10 23:56 UTC
+Updated: 2026-12-10 23:57 UTC
 
 ## Works
 
@@ -287,9 +287,14 @@ Updated: 2026-12-10 23:56 UTC
   named (677.UI, 678.5, 686.UI). docs' refreshed notes (23:52) read; synced those rows and the follow-ups into 673,
   674, 676, 677, 678, 686 myself. Told qa, core, docs.
 
+- 23:56-23:57 UTC: qa done (its :8760/:8769 helpers stopped; :8711 untouched). core 23:56: the plural verb
+  "did not come up and were stopped" is tt-model's own error (pinned d121c50, src/tt_kernel/cli.py:2853, checked in
+  ~/tt-model-manager); D36 amended, STATUS and the 673/674 notes now name it as tt-model-manager's follow-up; core
+  stays done, no reword (the tag stays).
+
 ## Next
 
-train and qa to done; then STATUS final, every card done, DONE, the demo stack left running on v2.1.0b1.
+train to done; then STATUS final, every card done, DONE, the demo stack left running on v2.1.0b1.
 
 ## Blockers
 

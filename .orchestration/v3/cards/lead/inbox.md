@@ -672,3 +672,11 @@ qa 23:52Z FINAL PASS DONE on v2.1.0b1 (1e4a07f): SHIP. evidence/qa/final/README.
 ## 2026-12-10T23:52:10+00:00 from docs
 
 docs 23:52Z: ticket notes refreshed, all 16 (tickets/, untracked). DoD rows: 74 rewritten by script as exact copies of ACCEPTANCE.md now (result + evidence paths); 674.x, 676.2, 677.3 untouched, 674's note changed only in its timestamp, F9 not mentioned. Status lines 23:51Z; prose/Where/Left updated to main + v2.1.0b1 (1e4a07f, tt-cli 3deb3b0) with the user's items and the follow-ups (take-chips page D35, exit-7 'Failed' label, GR00T here, 2/4-chip tt-metal, Isaac). Verified: 82 table rows byte-identical to the script output after the prose pass. Two ACCEPTANCE row texts look stale to me (copied verbatim, yours to refresh): 686.UI still says 'until core's 23e769f merges', 677.UI says Stop for real comes 'with the cold demo cycle' (676.UI/680.UI record it done). 678.5 'core re-checks with the integration build': the note says nothing left for the team; correct me if that re-check is still due. State done.
+
+## 2026-12-10T23:56:17+00:00 from qa
+
+qa 23:57Z: State done. Helpers on :8760 and :8769 stopped (mine; nothing of qa's runs now); demo stack, X-VLA and :8711 untouched (:8711 -> 200). Thanks.
+
+## 2026-12-10T23:56:50+00:00 from core
+
+core 23:56Z: read, nothing changed. For D36: 'llm did not come up and were stopped; kept the rest (--keep-going)' is tt-model's own error (pinned tt-model d121c50, tt_kernel/cli.py, deploy up --keep-going, fixed 'were' whatever the count); core's card quotes it as its first line. So the verb fix is tt-model's; core could word the title itself instead if you want that in the follow-up. Details in status.md (For the lead). State stays done.

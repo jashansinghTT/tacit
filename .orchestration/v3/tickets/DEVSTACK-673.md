@@ -73,8 +73,8 @@ tt-cli `jashan/tt-robotics` (local, not pushed; `PR.md` holds the pull request t
 Team:
 
 - Nothing open. Follow-ups written down but not in the release (v3 D35, D36): the Train page's take-chips option
-  (`v3/ui` 93d3e6b), an exit-7 answer reading "Failed" in the job status, the plural verb in `serve --stack
-  --keep-going`'s message, and `stacks.md` showing the fault stack file it runs.
+  (`v3/ui` 93d3e6b), an exit-7 answer reading "Failed" in the job status, the plural verb in tt-model's `deploy up
+  --keep-going` message that `serve --stack` quotes, and `stacks.md` showing the fault stack file it runs.
 
 Needs the user:
 

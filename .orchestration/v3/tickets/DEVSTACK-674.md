@@ -44,6 +44,7 @@ ticket.
   as `docs/robotics/stacks.md` writes them, and closed F9 (a home without its own vision build plans with the demo
   home's).
 - Follow-ups (not in the release, v3 D36): `serve --stack … --keep-going` says "llm did not come up and were
-  stopped" (plural verb for one instance); `stacks.md` runs `serve --stack fault.yaml` without showing the file or
+  stopped" (plural verb for one instance; the text is tt-model's, `deploy up --keep-going` in tt-model-manager's
+  `src/tt_kernel/cli.py`, so the fix is there); `stacks.md` runs `serve --stack fault.yaml` without showing the file or
   how to make one.
 - Needs the user: push TT-Robotics `main` (nothing is pushed).

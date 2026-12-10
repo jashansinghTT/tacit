@@ -304,3 +304,5 @@ Numbered, newest last, one paragraph each: what was decided and why. Cite them a
     showing the file (docs). Neither is wrong behaviour, and fixing either would make main's product files differ
     from the tag qa verified. So both are written down as follow-ups (STATUS, the 674 ticket note) and the tag stays.
     qa's slice 2 is tests only (no product file), so it merges after the lead's gate (7c763fa).
+    Amended 23:58: core showed the plural verb is tt-model's own error text (`tt-model deploy up --keep-going`, pinned
+    d121c50, `src/tt_kernel/cli.py`), which core's card quotes, so that follow-up is tt-model-manager's, not core's.
