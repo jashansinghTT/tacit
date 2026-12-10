@@ -93,7 +93,9 @@ def _draw(env_name: str, env, step: int, ret: float, label: str, size=(480, 320)
             yc = mid - float(np.clip(cmd[i], -1.5, 1.5)) * scale
             d.line([(x0 - 3, yc), (x1 + 3, yc)], fill=(200, 60, 60), width=3)
     d.text((10, 8), f"{env_name} · {label}", fill=(30, 30, 30))
-    d.text((10, 24), f"step {step} · return {ret:.1f} · policy on the CPU, deterministic", fill=(90, 90, 90))
+    d.text((10, 24), f"step {step} · return {ret + 0.0:.1f} · policy on the CPU, deterministic", fill=(90, 90, 90))   # + 0.0: no "-0.0"
+    if env_name == "tracking12":
+        d.text((10, h - 18), "bars: joint positions · red: commanded positions", fill=(90, 90, 90))
     return np.asarray(img)
 
 
