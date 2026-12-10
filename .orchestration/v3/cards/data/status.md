@@ -1,44 +1,41 @@
 # Status: data
 
-State: running
-Updated: 2026-12-10 20:09 UTC
+State: review
+Updated: 2026-12-10 20:36 UTC
 
 ## Works
 
-- Worktree ~/tacit-wt/v3-data on v3/data, at main 39dee2d (policy slice 1 merged). Own .venv (uv, Python 3.12;
-  fastapi 0.165.0 + opentelemetry-api 1.45.3 as main's venv). Baseline at 39dee2d: backend 361 passed 1 skipped;
-  contract 91 passed; sim 174 passed 6 skipped (evidence/data/baseline-39dee2d-*.txt).
-- `tt robotics dataset validate PATH (--model MODEL | --spec FILE) [--map FIELD=KEY[a:b]] [--json]` (uncommitted,
-  tests green): LeRobot v3.0/v2.1 (feature names, or GR00T's meta/modality.json slices) and ROS 2 MCAP (file,
-  rosbag2 dir, dir of episodes) checked field by field against a policy's /info. One /predict request is built
-  from the dataset's first step and checked with policy's contract.validate_observation (cameras, frame sizes,
-  state widths, instruction), plus action groups/widths and fps. ROS 1 .bag / rosbag2 sqlite3: exit 7 naming
-  rosbags-convert. Fixtures in tests/fixtures/datasets (make.py; ~250 KB): match/mismatch LeRobot and ROS 2 for
-  GR00T N1.7's recorded spec, and one LeRobot that fits X-VLA.
-- sim writers: LeRobot image features (+ LeRobot image stats), ROS 2 Image/CompressedImage msgdefs (additive).
+- v3/data at 8b1d6bb (main 1af337a merged). Built and committed: `tt robotics dataset validate` (LeRobot v3.0/v2.1 incl.
+  GR00T modality.json, ROS 2 MCAP; against a served policy, a recording, an /info or spec --json; --map), `dataset
+  convert` (ROS 2 <-> LeRobot v3.0/v2.1, names carried over, checked after writing), `finetune` (job shape, plan,
+  chips.claim; exit 7 for every robot policy with the reason and the hardware estimate; --list), API POST
+  /dataset/validate, /dataset/convert, GET+POST /finetune (jobs through core's runner). Fixtures tests/fixtures/datasets.
+- Human pass done (evidence/data/686-human.md, raw 686-human-raw.txt): against the served X-VLA (LeRobot and a ROS bag
+  fit; mismatches named by field), the CPU reference server on :8751 (its own training data), GR00T N1.7's recording;
+  API through a scratch app on :8750 and core's runner. Three fixes came out of it (cd51e42, 9caf8fb). Scratch app and
+  reference server stopped.
+- CONTRACT 2, 3, 6 updated with the data shapes; lead told (ui's proposal: adopted routes, kept richer result shapes).
 
 ## Next
 
-1. Full suites (running), commit validate.
-2. `dataset convert SRC DST --to lerobot|mcap` (reusing the sim writers, validated after writing).
-3. `finetune` (job shape, chip rules via chips.claim, exit 7 for GR00T-class), API (POST /dataset/validate,
-   /dataset/convert, /finetune as jobs), human pass, verification-loop.
+In review: handoff.md next to this file (v3/data 8b1d6bb). Gate at 8b1d6bb: backend 499 passed, 2 failed (main's own:
+test_policy.py vs core's RunningModel.bundle, reported), 2 skipped; contract 92; sim 178 passed, 6 skipped.
+verification-loop.md READY. After review: whatever the lead assigns (the Datasets page's needs, docs' questions).
 
 ## Blockers
 
-None. Chip 3 serves GR00T N1.5 (starting) now, so the live `--model` pass waits for a policy that answers.
+None.
 
 ## For the lead
 
-- Decision (data): `--spec` accepts a recording dir, a policy's /info JSON, or `spec --json` output. The Spec
-  shape gives frame sizes in words only, so with a `spec --json` file sizes are not checked (a note says so).
-  Ask for policy (additive, non-breaking): Spec.cameras[] could carry `side_bounds` and `aspect_w_over_h` as
-  numbers; dataset validate already reads them when present.
-- cli/adapt.py imports policy's `cli.policy._connect` (and its failure cards) for `--model`, so a served
-  policy is reached exactly as spec/check/bench reach it.
-- Same ask as policy's: core's jobs.run_command could keep a failed command's stdout JSON as job.result; a failed
-  validate prints the full report (fields, errors) plus an `error` card whose detail lists every field.
+- Ask for policy (additive): Spec.cameras[] could carry `side_bounds` and `aspect_w_over_h` as numbers; with a
+  `spec --json` file frame sizes are not checked today (a note says so; recordings and /info files are fully checked).
+- Ask for core: jobs.run_command could keep a failed command's stdout JSON as job.result (policy asked too). Until
+  then a failed validate job's card detail lists every field.
+- cli/adapt.py reuses policy's `cli.policy._connect` so a served policy is reached and refused exactly as spec does.
+- .gitignore: two negations (the repo ignores data/ everywhere; tt_robotics.robotics.data is CONTRACT 2's name).
+- Ports used: 8750 (scratch app) and 8751 (reference server) for the human pass, both stopped.
 
 ## Needs the user
 
-Nothing yet.
+Nothing new (686.2: a VLA fine-tuning framework is Hyunggi Chang's, Q1 2027).

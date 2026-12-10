@@ -38,6 +38,9 @@ Fine-tuning: the page says "not available" in one line and calls nothing; a `fin
 - `GET /api/robotics/train/runs/{id}/metrics` → `{"rows": [{"iteration", "wall_s", "reward", "episode_length"}]}`,
   the rows of the run's `metrics.csv` (`Train/mean_reward`, `Train/mean_episode_length`), for the reward chart; while a
   run runs, the rows so far. Without it the chart is left out (the runs table keeps the last reward).
+- **Built** by train (f1b34a7, on main at c0d0eaa): `SimResult.video_url` = `/api/robotics/sim/{id}/video` next to
+  `video` (the path); the metrics rows count iterations from 1 and `episode_length` may be null; POST /train and /sim
+  answer `{job}` only. `web/` reads these shapes since `893b12b`.
 
 ## For core
 

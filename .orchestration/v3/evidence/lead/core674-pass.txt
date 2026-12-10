@@ -1,0 +1,34 @@
+== 20:30:35Z status --stack stacks/reference.yaml --json (674.4)
+['command', 'instances', 'models', 'path', 'stack']
+  vision [0] 21000 None None
+  speech [1] 21010 None None
+  llm [2] 21020 None None
+== serve --stack stacks/policy-perception.yaml (expect: both running, reused, nothing started)
+ ○ vision     chip 0  already running (tt-model-cohost-vision-p150), reused
+ ○ policy     chip 3  already running (tt-model-xvla-base-p150-default), reused
+NAME            MODEL                    ROLE        CHIPS  HEALTH  ENDPOINT                UPTIME   GROUP
+xvla-base-p150  changh95/xvla-base-p150  policy      3      ready   http://127.0.0.1:20000  13m 48s  -
+hamer           HaMeR                    perception  0      ready   http://127.0.0.1:21000  1h 09m   vision (reference)
+gaze            Gaze-LLE                 perception  0      ready   http://127.0.0.1:21001  1h 09m   vision (reference)
+rfdetr          RF-DETR                  perception  0      ready   http://127.0.0.1:21002  1h 09m   vision (reference)
+vggt            VGGT-1B                  perception  0      ready   http://127.0.0.1:21003  1h 09m   vision (reference)
+Stack policy-perception: every instance answers (5 models; started: none; reused: vision, policy)
+→ Stop what this stack started: tt robotics stop --stack stacks/policy-perception.yaml
+0.47s
+rc=0
+== demo status
+ tt-robotics 2.0.0b2 (53a21ab)
+ home       ~/tacit-wt/v3-core
+ app        not running
+ recipe     default · 8 of 9 models answering · degraded: an optional group is not ready
+ chip 0     vision   HaMeR, Gaze-LLE, RF-DETR, VGGT-1B          ready  (not started by tt-robotics)
+ chip 1     speech   Whisper large-v3, S2 Pro, MiniMax Music 3  ready  (not started by tt-robotics)
+ chip 2     llm      gpt-oss-20b                                ready  (not started by tt-robotics)
+ chip 3     gr00t    GR00T N1.7                                 blocked: tt-model-xvla-base-p150-default (xvla-base-p150) holds chip 3  (optional)  (not started by tt-robotics)
+ licences   HaMeR/MANO and VGGT: non-commercial · S2 Pro: Fish Audio Research Licence
+== docker after
+tt-model-xvla-base-p150-default	Up 13 minutes
+tt-model-cohost-vision-p150	Up About an hour
+tt-model-cohost-speech-blackhole-p150	Up 19 hours
+tt-model-gpt-oss-20b-blackhole-fast-p150	Up 19 hours (unhealthy)
+== done 20:30:38Z

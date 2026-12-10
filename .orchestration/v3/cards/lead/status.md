@@ -1,7 +1,7 @@
 # Status: lead
 
 State: running
-Updated: 2026-12-10 20:14 UTC
+Updated: 2026-12-10 20:41 UTC
 
 ## Works
 
@@ -55,6 +55,10 @@ Updated: 2026-12-10 20:14 UTC
   (committed between gate and merge; reviewed after: metrics/video endpoints, path checks right). Main 430/5, 91,
   148/15. 680.2/.4/.5, 685.2 PASS. policy trying GR00T N1.5 on chip 3 (20:03), then X-VLA from the browser, then done.
   ui's API proposals relayed to data, train, core.
+- 20:17-20:40 UTC loop: core slice 4 gated at 48cc94c (453/2 after one flaky run, 92), lead non-cold pass (status
+  --stack, serve --stack reuse, demo status), merged 1af337a; main then failed 2 policy tests (required bundle field)
+  until core's 53a21ab was merged (14fcf0b): backend 450/5, 92, 148/15. ACCEPTANCE 674.1/.4/.6, 679.3/.5 PASS; the
+  rest of 674/677.3/679 wait for the cold cycle (v3 D30, core from ~20:45, then train's --take-chips).
 
 ## Next
 

@@ -1,0 +1,7 @@
+# Suites on v3/core 53a21ab (main c0d0eaa merged at 48cc94c; cdbfa89 bundle; 53a21ab bundle default), worktree venv
+# recorded Thu Dec 10 08:26:38 PM UTC 2026
+backend/tests:  453 passed, 2 skipped, 5 warnings in 206.60s   (.venv/bin/python -m pytest backend/tests -q -p no:cacheprovider)
+tests/contract: 92 passed in 3.83s                             (.venv/bin/python -m pytest tests/contract -q -p no:cacheprovider)
+# Before 53a21ab (48cc94c): backend 2 failed (test_policy.py::test_model_names_resolve_through_tt_robotics_status,
+#   ::test_several_policies_exit_2_naming_them: policy's _rows() builds RunningModel by keyword without bundle);
+#   fixed in core's running.py by giving bundle a default, policy's test untouched.
