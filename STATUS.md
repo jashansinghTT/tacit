@@ -6,7 +6,7 @@
 
 ## v3: the `tt robotics` experience (in progress)
 
-Updated: 2026-12-10 21:56 UTC by the lead (tt-robotics-v3-lead)
+Updated: 2026-12-10 22:04 UTC by the lead (tt-robotics-v3-lead)
 
 **State: running.** On main: core slices 1-6, policy (done), train slice 1, data slices 1-2 (done), ui steps 1-2 (Models,
 Train, Datasets and a running model's Spec/Check/Bench on the real API) and qa's acceptance suites. cli's tt-cli
@@ -52,12 +52,11 @@ core (676.UI's served-from-the-browser pass, the scratch-home image match); trai
 `train --restore`); qa (QA_LOAD rows, the cold rows read-only, 679.4 with docs); docs (guide, walkthroughs,
 contribution guide, blog draft, ticket notes).
 
-**Runs where (21:56 UTC):** tmux `tt-robotics-v3`: core, train, ui, qa, docs (cli, policy and data done). Train's
-`--take-chips` window ended at 21:40 with everything back on its chip and port: vision on chip 0 (21000-21003), speech
-on chip 1 (21010-21012), the LLM on chip 2 (21020), X-VLA on chip 3 (20000); the reference app on :8711 (demo home).
-During the window another team's device check took the freed chips and a dry run that was not dry replaced the
-vision co-host (D31); the LLM hung at boot and was served again through tt (D32). GR00T N1.5, N1.6 and N1.7 all stall
-at load on this box.
+**Runs where (22:04 UTC):** tmux `tt-robotics-v3`: core, train, ui, qa, docs (cli, policy and data done). Vision on
+chip 0 (21000-21003), speech on chip 1 (21010-21012), the LLM on chip 2 (21020), X-VLA on chip 3 (20000), all ready
+since train's window ended at 21:40. 22:10-22:30 UTC: core has chip 3 to serve X-VLA from the Models page (676.UI;
+X-VLA down 2-5 minutes of it). Known: the reference app on :8711 answers with a "web not built" line instead of the
+UI (qa F12, core restarts it from the team's tt). GR00T N1.5, N1.6 and N1.7 all stall at load on this box.
 
 **Needs you:** nothing blocking now. Findings to pass on: GR00T N1.5, N1.6 and N1.7 stall at load on this box
 (`evidence/policy/bundles-on-qb2.md`); the vision co-host hangs under bursts of concurrent requests
@@ -69,8 +68,9 @@ back (the team waits its processes out and never stops them, D31, D32).
 Possibly later (D29): if a session guard refuses stopping the running demo stack for the cold `demo down`/`up` and
 train's multi-chip runs, those rows need your go-ahead. At the end: push and tag, the tt-cli PR, the org moves, Jira.
 
-**Next:** train slice 2's review; ui step 3; core's 676.UI pass; qa's load rows; docs' guide and walkthroughs,
-then 679.4 and 687; at the end a local release tag, the ticket notes and the demo stack left running.
+**Next:** train slice 2 again after one test that main's core slice 6 broke (a vision restore check that now finds
+another home's older build); core's F12 and 676.UI; ui step 3; docs' guide and walkthroughs, then 679.4 and 687; at
+the end a local release tag, the ticket notes and the demo stack left running.
 
 ## v2 (in progress)
 

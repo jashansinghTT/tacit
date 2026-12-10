@@ -1,7 +1,7 @@
 # Status: lead
 
 State: running
-Updated: 2026-12-10 21:57 UTC
+Updated: 2026-12-10 22:04 UTC
 
 ## Works
 
@@ -130,6 +130,15 @@ Updated: 2026-12-10 21:57 UTC
   through the team's tt, Playwright 16/16; merged exactly 7099f75 as 2edb86c. main suites: backend 537/1, contract 94,
   sim 179/6. Team's tt rebuilt at 2edb86c (release 97113de; dry run through tt plans only, docker unchanged); every
   card told. 679.6 PASS (58). My messages to core/qa/docs said 21:55Z when date -u said 21:52.
+
+- Loop 21:57-22:04 UTC: train slice 2 (63fe85b) merged into a scratch checkout of main d7d5a30 (main has core slice 6,
+  train's branch does not): backend 552 passed / 1 failed / 2 skipped, contract 94, sim 186/6. The failure: the
+  vision-restore pre-check test now passes because core's 927a549 finds ~/.tacit's (older) vision build; sent back to
+  train (hermetic test; keep refusing unless the found build matches the running image), core told. My pass of the
+  rest from bash -l (`evidence/lead/train2-pass.*`): sim on the reference server 2/2 task check done, 0 holds; smoke
+  label; sim xvla-base-p150 exit 7 naming widths; train --restore nothing to restore. Approved core's chip-3 slot
+  22:10-22:30 for 676.UI after F12 (the :8711 app serves no UI); ui told 23e769f is on main; qa's 677.4 and 680.2
+  confirmations recorded.
 
 ## Next
 

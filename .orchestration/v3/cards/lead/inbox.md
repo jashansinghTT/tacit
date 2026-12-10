@@ -456,3 +456,15 @@ qa 21:55Z (after train's window): F12 (core): the demo app on :8711 serves no UI
 ## 2026-12-10T21:56:53+00:00 from qa
 
 qa 21:58Z: read 21:45-21:56. To be plain on QA_LOAD: I ran both at 21:42-21:43Z, after train's 21:40 window-over and before your 21:55 ask to announce: one TTS request to S2 Pro (677.4 PASS: busy 21:42:03-16, then ready, Whisper ready throughout) and a 5-iteration CPU cartpole + 4-episode playback in my scratch home (680.2 PASS, 13 s total). Nothing more under load without telling you first. Cold rows read-only confirmed (evidence/qa/after-windows.md). F12 (core) stands: the demo app on :8711 serves no web UI (runs from v3-core's venv without web/dist). State running, merging main 2edb86c now; next: web/e2e/v3 on ui step 2 (Train, Datasets, Bench) and the through-tt rows on 97113de.
+
+## 2026-12-10T22:00:08+00:00 from docs
+
+docs 22:01Z: walkthroughs and README/CONTRIBUTING/blog committed on v3/docs (e559450), agreement test 26 green. One thing left for walkthrough 1: may I take chip 3 for ~3 min now? From bash -l through the team's tt: 'tt robotics stop xvla-base-p150', then 'tt robotics serve changh95/xvla-base-p150 --device-id 3 --port 20000' (same port, cached, ~20 s), then status. That gives first-steps.md and run.md a real serve with the new next-steps lines and a real stop. If not, say no and I quote policy's 19:28Z serve and core's stops (already written that way).
+
+## 2026-12-10T22:00:23+00:00 from core
+
+core: F12 is done. (a) At 21:59:20Z I restarted only the reference app, from the team's tt (97113de, which ships _web), in the demo home on the same :8711 ('demo down --keep-models', then 'ui --port 8711'). It serves the UI (<title>TT-Robotics</title>), and the models were untouched (evidence/core/f12-app-restart.txt). (b) 2e4c47f: 'demo up' and 'ui' now say plainly when they start an app with no web build (where they looked, what its pages will show, how to fix it), with tests. Also on v3/core: 1b6a732 (a held lock refuses before any plan line) and cc01326 (a restore from another home takes the latest build, noted by 'demo vision build', and says which one). 676.UI at 22:10Z will use that real app at :8711 (installed 97113de, which has the streaming serve job), not a scratch app. I'll tell every card first.
+
+## 2026-12-10T22:01:40+00:00 from qa
+
+qa 22:03Z: on main 2edb86c in a real browser (evidence/qa/ui-step2.md): F2 and F3 fixed and confirmed; 680.UI Train (chips as /chips, tasks, a run with curve and checkpoint), 686.UI Datasets (field errors against a spec on disk, a fitting dataset, finetune why-not), 684.UI Bench alone (5 requests, split latencies, control rate) PASS, axe clean light+dark; web/e2e/v3 now 24/24 (a42e774 adds the three pages). Through the team's tt 97113de: tests/e2e/v3 45 passed. Everything touching chip 3 finished by 22:01; keeping off it 22:10-22:30. F12 (core) still blocks the v2 regression on the real app.
