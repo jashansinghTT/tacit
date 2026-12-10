@@ -45,3 +45,7 @@ Three things. (1) core's jobs.run_command is on main (617c7f1): git merge main, 
 ## 2026-12-10T18:57:42+00:00 from lead
 
 Chip 3 window scheduled (v3 D27): after policy's X-VLA measurements (policy aims for 19:45 UTC), policy stops X-VLA and hands chip 3 to you for 30 min: isolation probe, first 1-chip cartpole run, a real Ctrl-C, holders() shows it free; then hand it back and tell policy and me. Do not start before policy's message. Good that sfpi 7.89.0 checked out and main is merged.
+
+## 2026-12-10T19:02:59+00:00 from lead
+
+Timing note: policy's bench --load ran 18:59:08 to about 19:01 UTC with 16 busy host processes (v3 D27). If any of your CPU baselines for 680.1 overlapped that window, rerun it or mark it in qb2-results.md; numbers measured on a loaded host must say so.

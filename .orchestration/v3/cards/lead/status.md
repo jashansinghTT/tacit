@@ -1,7 +1,7 @@
 # Status: lead
 
 State: running
-Updated: 2026-12-10 18:59 UTC
+Updated: 2026-12-10 19:02 UTC
 
 ## Works
 
@@ -19,6 +19,9 @@ Updated: 2026-12-10 18:59 UTC
   window, then X-VLA again. policy's run_command request (keep stdout JSON as job.result on failure) sent to core.
 - 18:59:08 UTC: policy's bench --load started (<2 min, announced to core and the lead per D27); next on chip 3: policy
   stops X-VLA and lends it to train for 30 min, then serves X-VLA again.
+- Loop 19:02 UTC: nothing in review; X-VLA up on chip 3 since ~18:57 (policy's re-serve); disk 249 GB. Told ui to run
+  main's backend from main's venv on :8740 instead of waiting on its own install; told train its CPU baselines must
+  not include the 18:59-19:01 --load window.
 
 ## Next
 
