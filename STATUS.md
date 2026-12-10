@@ -6,12 +6,14 @@
 
 ## v3: the `tt robotics` experience (in progress)
 
-Updated: 2026-12-10 23:21 UTC by the lead (tt-robotics-v3-lead)
+Updated: 2026-12-10 23:37 UTC by the lead (tt-robotics-v3-lead)
 
-**State: running.** On main: core slices 1-8 (done), policy (done), train slices 1-2, data slices 1-2 (done), ui
-steps 1-2 and the start of step 3, qa's acceptance suites, and docs (the `tt robotics` guide, ten walkthroughs, the
-contribution guide, a blog draft). cli's tt-cli branch is ready (not pushed). Plan, decisions (33), contract,
-checks: `.orchestration/v3/{PLAN,DECISIONS,CONTRACT,ACCEPTANCE}.md`. ACCEPTANCE: 74 rows PASS so far.
+**State: release cut, final pass running.** Every card's work is on main (2e3d9d5), released locally as tag
+`v2.1.0b1` = `1e4a07f` (main plus the built web UI; version 2.1.0b1, D34; not pushed). The team's tt installs exactly
+that release, and the reference app on :8711 runs from it. qa's final pass on the released build is running
+(`evidence/qa/final-pass-plan.md`). cli's tt-cli branch gets its pin bumped to the release (not pushed). Plan,
+decisions (34), contract, checks: `.orchestration/v3/{PLAN,DECISIONS,CONTRACT,ACCEPTANCE}.md`. ACCEPTANCE: 75 rows
+PASS so far.
 
 **Works end to end (main 2edb86c, through the team's tt):**
 - `tt robotics …` through tt (integration tt `~/.local/share/tt-robotics-v3/bin/tt`: tt-cli `jashan/tt-robotics` + #139,
@@ -47,19 +49,15 @@ checks: `.orchestration/v3/{PLAN,DECISIONS,CONTRACT,ACCEPTANCE}.md`. ACCEPTANCE:
   from the Models page with tt's live log and the ready state. 675.UI, 676.UI, 677.UI, 680.UI (CPU),
   682.UI, 683.UI, 686.UI. Evidence for all of these: `evidence/core/`, `evidence/ui/`, `evidence/lead/`.
 
-**Suites on main (1e6f6e3, = the gate of core 7 + train 2 merged):** backend 556 passed, 1 skipped; contract 95; sim
-186 passed, 6 skipped; web typecheck, lint, vitest 102, build, mock smoke 165/165 (ui's 8d949ec). qa's run on the real
-app (22:23-22:28): its v3 suites through tt 45 passed, 3 opt-in skipped; web/e2e/v3 24/24 light and dark; the v2 web
-regression on the reference app 82 passed, 10 skipped, 2 stale checks fixed and passing. The team's tt runs
-TT-Robotics from main add8a90 (release d2c3517, rebuilt 22:29 UTC).
+**Suites on main (2e3d9d5, the release's base):** backend 591 passed, 1 skipped; contract 96; sim 186 passed, 6
+skipped; web vitest 104, mock smoke 166/166 (ui's 4955300); qa's live suites 45 passed, 3 opt-in skipped, browser
+24/24 (before the release; the final pass re-runs them on it). The team's tt runs TT-Robotics `v2.1.0b1` (1e4a07f).
 
-**On branches:** ui (685.UI, the Sim tab's served loop, on the CPU reference server): the last piece before the
-release tag. Fixed since qa's walk of the docs: docs' two first-steps gaps (main 944a638), policy F15 (be98b71: the
-suggested check command after a recorded spec runs), core F16 (2624f38: `demo up` names `tt robotics demo setup` and
-the full path) and cli F14 (tt-cli 17a08de: a second `tt robotics` during a reinstall reuses the install). qa walked
-the docs as a new user: first steps (687.1) and the demo from `demo.md` alone (679.4) PASS; its final pass on the
-released build is planned (`evidence/qa/final-pass-plan.md`). Ticket notes for all 16 tickets are drafted in
-`.orchestration/v3/tickets/` (committed with the final state).
+**On branches:** nothing in review. cli bumps tt-cli's pin to the release commit. qa's final pass: read-only suites
+and browser on the release, then one chips 0-2 window for F9 (vision absent, a fresh home) and `stacks.md` as written,
+the stack restored in the demo home. Known nit for later: an exit-7 answer (X-VLA in the Sim tab) still reads "Failed"
+in the job status. Ticket notes for all 16 tickets are drafted in `.orchestration/v3/tickets/` (committed with the
+final state).
 
 **Runs where (23:04 UTC):** tmux `tt-robotics-v3`: train, ui, qa, docs, cli (core, policy and data done). Vision on
 chip 0 (21000-21003), speech on chip 1 (21010-21012), the LLM on chip 2 (21020) and X-VLA on chip 3 (20000) all
@@ -80,9 +78,8 @@ back (the team waits its processes out and never stops them, D31, D32).
 Possibly later (D29): if a session guard refuses stopping the running demo stack for the cold `demo down`/`up` and
 train's multi-chip runs, those rows need your go-ahead. At the end: push and tag, the tt-cli PR, the org moves, Jira.
 
-**Next:** ui's Sim tab and the three fixes (F14 cli, F15 policy, F16 core); then a local release tag on main, cli's pin
-bump to it, the team's tt rebuilt and the reference app restarted from it (D33), qa's last pass on the released build,
-ACCEPTANCE and the ticket notes committed, DONE, and the demo stack left running.
+**Next:** qa's final pass and anything it finds; cli's pin; then ACCEPTANCE and the ticket notes committed, DONE, and
+the demo stack left running on the released build.
 
 ## v2 (in progress)
 

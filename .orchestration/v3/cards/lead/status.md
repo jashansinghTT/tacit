@@ -1,7 +1,7 @@
 # Status: lead
 
 State: running
-Updated: 2026-12-10 23:21 UTC
+Updated: 2026-12-10 23:37 UTC
 
 ## Works
 
@@ -254,11 +254,19 @@ Updated: 2026-12-10 23:21 UTC
   reason) gated merged onto main: backend 591/1, contract 96; core's scratch-home check under both names read. Merged
   exactly as 2624f38. ui told to start the reference server itself for 685.UI, the last piece before the tag.
 
+- 23:25-23:37 UTC: ui 4955300 (685.UI, the Sim tab's served loop; web only) gated in ui's worktree: typecheck, lint,
+  vitest 104/104, mock smoke 166/166; my browser pass on main's API with a CPU reference server (:21095) and a private
+  build (:8795), both stopped after: smoke test 540/540 no task claim, task check 1 of 1, light and dark, 0 console
+  errors. Merged exactly as cdbb34e; web/dist rebuilt (685.UI PASS, 75). Version 2.1.0b1 (D34, 2e3d9d5); main suites
+  at 2e3d9d5: backend 591/1, contract 96, sim 186/6, vitest 104. deploy/release.sh: tag v2.1.0b1 -> 1e4a07f (wheel
+  with the UI). Team's tt on exactly 1e4a07f (integration tag pointed at the release; staging proven in a scratch
+  TT_DATA_DIR, then live); reference app restarted alone from it (`evidence/lead/app-restart-release.txt`). qa told
+  FINAL PASS GO; cli asked for the pin bump; ui and train asked to close.
+
 ## Next
 
-qa's walk (chip 3, then chips 0-2) and its fixes; ui's Sim tab (685.UI) with train; cli's README link; then the final
-local release tag on main, cli's pin bump, the team's tt rebuilt and the reference app restarted from it (D33), qa's
-last pass on the released build, ACCEPTANCE and the ticket notes committed, DONE, the demo stack left running.
+qa's final pass (A read-only, B one chips 0-2 window, C report) and its findings; cli's pin SHA; then ACCEPTANCE
+final, ticket notes committed, STATUS final, DONE, the demo stack left running on v2.1.0b1.
 
 ## Blockers
 
