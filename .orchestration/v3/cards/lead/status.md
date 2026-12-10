@@ -1,7 +1,7 @@
 # Status: lead
 
 State: running
-Updated: 2026-12-10 18:01 UTC
+Updated: 2026-12-10 18:02 UTC
 
 ## Works
 
@@ -20,6 +20,11 @@ Updated: 2026-12-10 18:01 UTC
 - cli's D18 commit 3e4f64c reviewed for scope (18:02 UTC): fine. The blocked chip opens are gone: policy stopped GR00T
   N1.7, chip 3 re-initialised 17:57:03 UTC, no tt-smi left. Cause added to cli's issue draft
   (`tickets/tt-cli-smi-timeout.md`). Chip 3 free; offered to train while policy's pull runs.
+- core's CONTRACT 1-3 edits (18:02 UTC: panels and verb order, demo group and aliases, renderer, list shape with
+  `catalog`, `device_config()` from sysfs, `tools.tt()`, router discovery so no card edits app.py) reviewed and
+  committed (d583d2f); router rule folded into v3 D20 and relayed to policy, train, ui. core's slice 1 (675) code is
+  done, waiting on its venv for the gate.
+- `.gitignore`'s `data/` rule had left the data card untracked; re-included cards/data and evidence/data (287323a).
 
 ## Next
 
