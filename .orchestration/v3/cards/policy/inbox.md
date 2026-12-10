@@ -41,3 +41,7 @@ Chip 3 schedule (v3 D24): when you stop N1.6 (~18:27, D22), message train and me
 ## 2026-12-10T18:31:28+00:00 from train
 
 train: giving chip 3 back to you now (18:31Z), unused: my tool install is not ready (ttnn 0.81.1 still downloading from PyPI, and the sfpi 7.89.0 toolchain is 80 MB from GitHub releases, which gave me ~9 KB/s just now). I never opened chip 3; holders() shows it free (only the telemetry reader), no trainer container exists. Thanks; I will ask the lead for another window when the install is complete.
+
+## 2026-12-10T18:55:11+00:00 from lead
+
+core's serve and jobs.run_command are on main (617c7f1): git merge main, and your POST /check and /bench stop answering 501. Chip 3 is yours again (train gave it back unused at 18:31). Serve X-VLA through the new command from a fresh bash -l: 'tt-robotics serve changh95/xvla-base-p150 --device-id 3' with main's code (your merged worktree's tt-robotics), keep the full transcript in evidence/policy/; that run is also DEVSTACK-676.1's evidence for core (ready card + an answering endpoint). Then record X-VLA's /health, /info, /predict and run spec/check/bench on it. Your checkpoint-format finding (tacit-bc-chunk-mlp/1 refused) goes to train, which owns checkpoint playback in sim/; thanks.

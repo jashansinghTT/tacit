@@ -1,13 +1,13 @@
 # Status: core
 
-State: review
-Updated: 2026-12-10 18:45 UTC
+State: running
+Updated: 2026-12-10 18:52 UTC
 
 ## Works
 
 - Slice 1 (DEVSTACK-675) merged into main (a35ea54): command layout, `demo`, aliases, `ui`, `logs JOB`, renderer
   writes `tt robotics …`, `tt robotics list` + GET /api/robotics/models.
-- Slice 2 (DEVSTACK-676) on `v3/core` 5cb12ec, in review: `tt robotics serve` (tt serve with the same flags; next
+- Slice 2 (DEVSTACK-676) merged into main (617c7f1): `tt robotics serve` (tt serve with the same flags; next
   steps only after a real start), `jobs.run_command(argv, kind)` (policy/train's shape; works from sync endpoints),
   POST /api/robotics/serve (409 confirm_required / already_running, 404, 400). Handoff: `handoff.md`.
 - Suites on 5cb12ec (worktree venv): backend 288 passed / 1 skipped, contract 91 passed.

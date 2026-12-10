@@ -179,3 +179,16 @@ Numbered, newest last, one paragraph each: what was decided and why. Cite them a
     X-VLA bundle without the chip and works device-free. Why: train's run is short and decides whether its chip path
     works on this box (680.2-680.4), X-VLA needs its download first anyway, and the chip would otherwise sit idle.
 
+25. **Which staged card gets the next slot (lead, 2026-12-10).** The plan enables qa after core's first merge and
+    data when cli is done, but five workers are already enabled and not done (core, policy, train, ui, cli), the limit
+    in LEAD.md. So: when cli is done its slot goes to data (686 is a whole ticket that nobody else covers), and qa
+    takes the next slot that frees; until then the lead's own pass at each merge (fresh `bash -l`, the slice's
+    commands, a browser for UI; `evidence/lead/`) stands in for qa's. docs follows when policy and train each have a
+    slice on main.
+
+26. **The lead fixes what a merge breaks on main, in the smallest commit (lead, 2026-12-10).** Merging core slice 1
+    left main's browser suite at 13 failures: the renderer writes `tt robotics demo …` now (D11), the e2e suite
+    still expected `tt tacit …`, and five pages hard-coded `tt tacit` commands that no longer exist. The lead
+    updated those strings on main (cc0c7b7) rather than wait for ui's next merge, so main stays green and a person
+    never copies a dead command; ui merges main and keeps main's strings where they conflict.
+
