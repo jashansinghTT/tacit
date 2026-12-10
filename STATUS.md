@@ -6,16 +6,27 @@
 
 ## v3: the `tt robotics` experience (in progress)
 
-Updated: 2026-12-10 17:32 UTC by the planning session
+Updated: 2026-12-10 17:33 UTC by the lead (tt-robotics-v3-lead)
 
-**State: starting.** The v3 team finishes every ticket of DEVSTACK-673 ("tt robotics", 674-687 and 706 without the org
-transfer) inside this repository, with tt-cli as a thin forwarder (`tt robotics …` → `tt-robotics …`), from the
-terminal and the web UI, each step used once as a person would before the next. Plan: `.orchestration/v3/PLAN.md`;
-decisions: `.orchestration/v3/DECISIONS.md`; per-ticket checks: `.orchestration/v3/ACCEPTANCE.md`. Team in tmux
-`tt-robotics-v3` (core, policy, train, ui, cli; data, qa, docs staged); the lead loop runs every 30 minutes.
+**State: running, nothing merged yet.** The v3 team finishes every ticket of DEVSTACK-673 ("tt robotics", 674-687 and
+706 without the org transfer) inside this repository, with tt-cli as a thin forwarder (`tt robotics …` → `tt-robotics
+…`), from the terminal and the web UI, each step used once as a person would before the next. Plan:
+`.orchestration/v3/PLAN.md`; decisions: `.orchestration/v3/DECISIONS.md`; per-ticket checks:
+`.orchestration/v3/ACCEPTANCE.md` (all PENDING except 678.1, 678.3, 706.4 PASS from v2 and the Needs-you rows).
+
+**Works end to end:** nothing new in v3 yet. The v2 demo stack still serves (below).
+
+**Runs where (17:33 UTC):** tmux `tt-robotics-v3`, workers core, policy, train, ui, cli live since 17:32 UTC (data,
+qa, docs staged). Chips 0-2 → core: vision co-host (chip 0, :21000-21004, healthy), speech co-host (chip 1,
+:21010-21013), gpt-oss-20b (chip 2, :21020, answers `/health` and `/v1/models`; Docker marks it "unhealthy" because
+its own healthcheck fails, not the model). Chip 3 → policy: GR00T N1.7 container up but not answering :21030 (hung
+since 01:49 UTC, v2 D37). App 2.0.0b2 on :8710 answers. Disk: 295 GB free.
 
 **Needs you:** nothing yet. Later: push and tag, the tt-cli PR, the org moves, Jira updates (drafts in
 `.orchestration/v3/tickets/`).
+
+**Next:** core's layout slice and cli's forwarder build are the first reviews expected; policy writes the contract
+device-free, train installs tt_rsl_rl on the CPU backend, ui builds the Models page on mocks.
 
 ## v2 (in progress)
 
