@@ -6,11 +6,12 @@
 
 ## v3: the `tt robotics` experience (in progress)
 
-Updated: 2026-12-10 20:57 UTC by the lead (tt-robotics-v3-lead)
+Updated: 2026-12-10 21:36 UTC by the lead (tt-robotics-v3-lead)
 
-**State: running.** On main: core slices 1-3 (layout, `list`, `serve`, `status`/`stop`/`logs`) and ui step 1 (the
-Models page on the real API). cli's tt-cli branch is ready (not pushed). Plan, decisions (29), contract, checks:
-`.orchestration/v3/{PLAN,DECISIONS,CONTRACT,ACCEPTANCE}.md`. ACCEPTANCE: 39 rows PASS so far.
+**State: running.** On main: core slices 1-5, policy (done), train slice 1, data slices 1-2 (done) and ui step 1 (the Models
+page on the real API). cli's tt-cli branch is ready (not pushed). Plan, decisions (32), contract, checks:
+`.orchestration/v3/{PLAN,DECISIONS,CONTRACT,ACCEPTANCE}.md`. ACCEPTANCE: 53 rows PASS so far (679.6 reopened:
+qa found hard-coded paths left in the showreel and the vision co-host's README).
 
 **Works end to end (main a729af3, through the team's tt):**
 - `tt robotics …` through tt (integration tt `~/.local/share/tt-robotics-v3/bin/tt`: tt-cli `jashan/tt-robotics` + #139,
@@ -29,30 +30,46 @@ Models page on the real API). cli's tt-cli branch is ready (not pushed). Plan, d
   only that chip (cartpole to return 500 on chip 3); Ctrl-C stops after the iteration with a checkpoint and frees the
   chip; `sim --checkpoint` plays it back with a video; the chips board reads holders without opening a chip. 680.2,
   680.4, 680.5, 685.2 (bridge).
+- The demo on one stack file: `demo up` cold in about 4-5 minutes (all nine models, the app at its URL), `demo down` in
+  11 s freeing the chips, `serve`/`stop --stack` with rollback naming the failed instance and `--keep-going`; the v1
+  deploy scripts are gone. 674.1-674.6, 676.2, 677.3, 679.1-679.3, 679.5.
+- `tt robotics dataset validate` and `convert` (LeRobot, ROS 2) against a served policy, each mismatch named by field,
+  on real Hub and GR00T datasets too (AV1 video cameras decoded; `--map` pairs suggested);
+  `finetune` refuses honestly (no VLA fine-tuning on these chips yet) with what a job would need. 686.1, 686.3.
 - Web UI: Models is home (Running from `/status`, the catalog, serve with tt's confirmation, a running model's page);
   675.UI, 677.UI. Evidence for all of these: `evidence/core/`, `evidence/ui/`, `evidence/lead/`.
 
-**Suites on main (a729af3):** backend 307 passed, 4 skipped (3: optional extras main's venv lacks); contract 91;
-sim 147 passed, 15 skipped (617c7f1, unchanged since); web typecheck, lint, vitest 81, build; browser smoke on the mock
-142 of 142. `web/dist` rebuilt.
+**Suites on main (f02612b; data slice 2 at 0f0b6df: backend 514/2, contract 92, sim 179/6):** backend 505 passed, 1 skipped; contract 92; sim 178 passed, 6 skipped (main's venv now has the
+robot extra); web typecheck, lint, vitest 81, build, smoke 142/142 (a729af3, web unchanged since). The team's tt runs
+TT-Robotics from main ca88326 (every verb).
 
-**On branches:** ui step 2 (Train and Datasets pages; a running model's Spec/Check/Bench on the real API), gate at a
-clean SHA next; core (the cold cycle now, then its serve-job findings and the leftover hard-coded paths); train (`sim
-MODEL`, then `--take-chips` after the cold cycle); data (686); qa (re-checks the PASS rows as a new user).
+**On branches:** ui step 2 (Train and Datasets pages; a running model's Spec/Check/Bench on the real API; qa's crash
+F2 fixed), gate at a SHA ui names; core (`--dry-run` that really is dry, ef9b6d6/7842435, and a bring-up that refuses
+a held chip or another stack's instance name, 6c93eff, D31; gated after the window; then its serve-job findings and
+the leftover paths); train slice 2 (`sim MODEL`, `--take-chips`,
+`train --restore`); qa slice 1 (tests only), gated live after train's window; docs (started 21:36 in data's slot:
+guide, walkthroughs, contribution guide, blog draft, ticket notes).
 
-**Runs where (20:57 UTC):** tmux `tt-robotics-v3`: core, train, ui, data, qa (cli and policy done; docs next free
-slot). Chips 0-2: core's cold cycle of the demo stack (v3 D30), re-served at about 20:53 under tt-model deploy's
-names; then train's `--take-chips` window. Chip 3: X-VLA (port 20000), held by the lead for read-only use. GR00T
-N1.5, N1.6 and N1.7 all stall at load on this box. App 2.0.0b2 on :8710.
+**Runs where (21:31 UTC):** tmux `tt-robotics-v3`: core, train, ui, qa, docs (cli, policy and data done). Chips 0-3 are in train's `--take-chips` window (D30). Its restore was blocked twice (D31): another team's
+device check opened all four chips at 21:14, and a planning session's `--dry-run` that was not dry replaced the
+restored vision co-host at 21:19. Back: X-VLA on chip 3 (port 20000, 21:26) and speech on chip 1 (21010-21012,
+21:28). Not yet: the LLM on chip 2 has printed nothing since 21:16 (stopped and served again once if still silent at
+21:33), and vision on chip 0, whose firmware failed to start after the other team's use (one retry, then one tt reset
+of chip 0, D32; if that does not bring it back, chip 0 stays down and the board reset is yours). The reference app answers on :8711, the app on :8710. GR00T N1.5, N1.6
+and N1.7 all stall at load on this box.
 
 **Needs you:** nothing blocking now. Findings to pass on: GR00T N1.5, N1.6 and N1.7 stall at load on this box
 (`evidence/policy/bundles-on-qb2.md`); the vision co-host hangs under bursts of concurrent requests
-(`evidence/core/vision-cohost-hang.md`); tt-cli has no timeout on its tt-smi probe (`tickets/tt-cli-smi-timeout.md`).
+(`evidence/core/vision-cohost-hang.md`); tt-cli has no timeout on its tt-smi probe (`tickets/tt-cli-smi-timeout.md`);
+regen-cx's `tt-lab` (your other team on this box) opened all four chips the moment train freed them at 21:14
+(`tt-lab check --device`, then `tt-lab run --hf gpt-oss-20b --chips 1` on chip 0), which blocked the restore and
+left chip 0's firmware failing to start; please ask it to keep to chips it was given while our demo stack comes
+back (the team waits its processes out and never stops them, D31, D32).
 Possibly later (D29): if a session guard refuses stopping the running demo stack for the cold `demo down`/`up` and
 train's multi-chip runs, those rows need your go-ahead. At the end: push and tag, the tt-cli PR, the org moves, Jira.
 
-**Next:** policy's slice 1 review after its load run; core `demo` on `stacks/reference.yaml` and its review; train's
-slice 1 review; ui step 2; data starts 686; qa takes the next free slot.
+**Next:** train brings back vision, speech and X-VLA and ends its window; then qa slice 1's live gate, ui step 2's
+gate, core's D31 fixes and findings (v3/core 6c93eff, 9f1e472, 23e769f), train slice 2; docs writes the guide.
 
 ## v2 (in progress)
 

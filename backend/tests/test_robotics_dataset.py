@@ -15,11 +15,15 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 import pytest
-from tt_robotics.cli import app
-from tt_robotics.robotics.data import read as rd
-from tt_robotics.robotics.data import validate as v
-from tt_robotics.robotics.policy.spec import describe
-from typer.testing import CliRunner
+
+pytest.importorskip("pyarrow")                     # the Adapt stage reads datasets with the robot extra
+pytest.importorskip("mcap_ros2")
+
+from tt_robotics.cli import app  # noqa: E402
+from tt_robotics.robotics.data import read as rd  # noqa: E402
+from tt_robotics.robotics.data import validate as v  # noqa: E402
+from tt_robotics.robotics.policy.spec import describe  # noqa: E402
+from typer.testing import CliRunner  # noqa: E402
 
 REPO = Path(__file__).resolve().parents[2]
 DS = REPO / "tests" / "fixtures" / "datasets"
@@ -80,11 +84,15 @@ def test_gr00t_modality_json_names_the_groups_as_slices(tmp_path):
 
 def test_a_broken_lerobot_layout_is_a_problem_not_a_crash(tmp_path):
     root = shutil.copytree(DS / "lerobot-v3-droid", tmp_path / "ds")
-    (root / "meta" / "stats.json").unlink()
+    (root / "meta" / "stats.json").unlink()                      # LeRobot's bookkeeping: a note, the data still fits
     ds = rd.read(root)
-    assert "meta/stats.json is missing" in ds.problems
+    assert ds.problems == [] and ds.bookkeeping == ["meta/stats.json is missing"]
+    assert _check(tmp_path / "ds").ok
+    (root / "data" / "chunk-000" / "file-000.parquet").unlink()   # the frames themselves: a problem
+    ds = rd.read(root)
+    assert "data/chunk-000/file-000.parquet is missing" in ds.problems
     r = v.validate(ds, *v.load_spec(N17)[:2])
-    assert not r.ok and ("dataset", "meta/stats.json is missing") in _problems(r)
+    assert not r.ok and ("dataset", "data/chunk-000/file-000.parquet is missing") in _problems(r)
     res = runner.invoke(app, ["dataset", "validate", str(root), "--spec", str(N17), "--json"])
     assert res.exit_code == 1 and json.loads(res.stdout)["error"]["cause"] == "The dataset has 1 layout problem"
 
@@ -209,6 +217,7 @@ def test_a_ros_bag_mismatch_and_map_pairs_differently_named_topics():
 def test_a_lone_vector_pairs_with_a_lone_group_whatever_its_name():
     r = _check("lerobot-v3-xvla", XVLA)
     assert r.ok, r.errors
+    assert not any("timing_ms" in n or "demo request" in n for n in r.notes)    # the adapter's notes are not ours
     rows = {row.field: row for row in r.fields}
     assert rows["actions.actions"].source == "action" and rows["actions.actions"].paired == "only one"
     assert rows["state.state"].paired == "name"
@@ -479,15 +488,15 @@ def test_convert_refuses_what_it_cannot_do(tmp_path):
                    maps=v.parse_maps(["state.joint_states=/joint_command"]))
 
 
-def test_video_cameras_are_not_converted_and_say_so(tmp_path):
+def test_a_video_camera_without_its_files_is_refused_with_the_reason(tmp_path):
     root = shutil.copytree(DS / "lerobot-v3-xvla", tmp_path / "ds")
     info = json.loads((root / "meta" / "info.json").read_text())
-    info["features"]["observation.images.image"]["dtype"] = "video"
+    info["features"]["observation.images.image"]["dtype"] = "video"          # says video, has no videos/ folder
     (root / "meta" / "info.json").write_text(json.dumps(info))
-    with pytest.raises(rd.Unsupported, match="videos"):
+    with pytest.raises(cv.ConvertError, match="problems of its own"):
         cv.convert(root, tmp_path / "out", "mcap")
     res = runner.invoke(app, ["dataset", "convert", str(root), str(tmp_path / "out2"), "--to", "mcap", "--json"])
-    assert res.exit_code == 7 and "videos" in json.loads(res.stdout)["error"]["cause"]
+    assert res.exit_code == 1 and "does not say which video file" in json.loads(res.stdout)["error"]["detail"]
 
 
 def test_convert_cli_json_and_its_next_step(tmp_path):
@@ -697,3 +706,196 @@ def test_convert_without_dst_writes_next_to_the_source(tmp_path):
     res = runner.invoke(app, ["dataset", "convert", str(src), "--to", "lerobot", "--json"])
     assert res.exit_code == 0, res.output
     assert json.loads(res.stdout)["dst"]["path"] == str(tmp_path / "bag-lerobot")
+
+
+# ------------------------------------------------------------------------------------------------ real-world layouts
+
+def _video_dataset(tmp_path, version: str, cameras=("front",), steps=(6, 4), size=(64, 36)):
+    """A LeRobot dataset whose cameras are mp4 videos, laid out as LeRobot writes them: v3.0 keeps every episode in one
+    file with per-episode offsets in meta/episodes, v2.1 one file per episode. Frame i of episode e is grey 20*e+i."""
+    import cv2
+    import numpy as np
+    import pyarrow as pa
+    import pyarrow.parquet as pq
+    from tt_robotics_sim.datasets import lerobot as lr
+
+    schema = lr.Schema(fps=15, robot_type="test", names={"observation.state": ["a", "b"], "action": ["c"]})
+    eps = [lr.Episode({"observation.state": np.zeros((n, 2)), "action": np.ones((n, 1))}, f"task {e}")
+           for e, n in enumerate(steps)]
+    root = (lr.write_v3 if version == "v3.0" else lr.write_v21)(tmp_path / f"video-{version}", schema, eps)
+    info = json.loads((root / "meta" / "info.json").read_text())
+    w, h = size
+    for cam in cameras:
+        key = f"observation.images.{cam}"
+        info["features"][key] = {"dtype": "video", "shape": [h, w, 3], "names": ["height", "width", "channels"],
+                                 "info": {"video.height": h, "video.width": w, "video.codec": "mp4v", "video.fps": 15}}
+
+        def writer(path):
+            path.parent.mkdir(parents=True, exist_ok=True)
+            return cv2.VideoWriter(str(path), cv2.VideoWriter_fourcc(*"mp4v"), 15, (w, h))
+
+        if version == "v3.0":
+            out = writer(root / "videos" / key / "chunk-000" / "file-000.mp4")
+            for e, n in enumerate(steps):
+                for i in range(n):
+                    out.write(np.full((h, w, 3), 20 * e + i, np.uint8))
+            out.release()
+        else:
+            for e, n in enumerate(steps):
+                out = writer(root / "videos" / "chunk-000" / key / f"episode_{e:06d}.mp4")
+                for i in range(n):
+                    out.write(np.full((h, w, 3), 20 * e + i, np.uint8))
+                out.release()
+    if version == "v3.0":
+        info["video_path"] = "videos/{video_key}/chunk-{chunk_index:03d}/file-{file_index:03d}.mp4"
+        f = root / "meta" / "episodes" / "chunk-000" / "file-000.parquet"
+        t = pq.read_table(f)
+        starts = np.cumsum([0, *steps[:-1]]) / 15
+        for cam in cameras:
+            p = f"videos/observation.images.{cam}"
+            t = t.append_column(f"{p}/chunk_index", pa.array([0] * len(steps), pa.int64()))
+            t = t.append_column(f"{p}/file_index", pa.array([0] * len(steps), pa.int64()))
+            t = t.append_column(f"{p}/from_timestamp", pa.array(starts.tolist(), pa.float64()))
+            t = t.append_column(f"{p}/to_timestamp", pa.array((starts + np.array(steps) / 15).tolist(), pa.float64()))
+        pq.write_table(t, f)
+    else:
+        info["video_path"] = "videos/chunk-{episode_chunk:03d}/{video_key}/episode_{episode_index:06d}.mp4"
+    (root / "meta" / "info.json").write_text(json.dumps(info))
+    return root
+
+
+@pytest.mark.parametrize("version", ["v3.0", "v2.1"])
+def test_video_cameras_are_read_from_their_first_real_frame(tmp_path, version):
+    from PIL import Image
+
+    root = _video_dataset(tmp_path, version)
+    ds = rd.read(root)
+    cam = ds.cameras[0]
+    assert ds.problems == [] and (cam.name, cam.width, cam.height, cam.encoding) == ("front", 64, 36, "video")
+    assert Image.open(__import__("io").BytesIO(cam.sample)).size == (64, 36)       # a decoded frame, not a blank
+
+
+def test_a_video_whose_size_differs_from_its_metadata_is_a_problem(tmp_path):
+    root = _video_dataset(tmp_path, "v3.0")
+    info = json.loads((root / "meta" / "info.json").read_text())
+    info["features"]["observation.images.front"]["shape"] = [180, 320, 3]
+    (root / "meta" / "info.json").write_text(json.dumps(info))
+    ds = rd.read(root)
+    assert ds.problems == ["features.observation.images.front: meta/info.json says 320x180, its video is 64x36"]
+    assert (ds.cameras[0].width, ds.cameras[0].height) == (64, 36)
+    (root / "videos" / "observation.images.front" / "chunk-000" / "file-000.mp4").unlink()
+    assert "is missing" in rd.read(root).problems[-1]
+
+
+@pytest.mark.parametrize("version", ["v3.0", "v2.1"])
+def test_video_frames_convert_to_mcap_per_episode(tmp_path, version):
+    import cv2
+    import numpy as np
+
+    root = _video_dataset(tmp_path, version)
+    r = cv.convert(root, tmp_path / "bag", "mcap")
+    assert r.ok and (r.episodes, r.frames) == (2, 10)
+    from mcap.reader import make_reader
+    from mcap_ros2.decoder import DecoderFactory
+
+    with (tmp_path / "bag" / "episode_000001.mcap").open("rb") as f:
+        msgs = [m for _, ch, _, m in make_reader(f, decoder_factories=[DecoderFactory()]).iter_decoded_messages()
+                if ch.topic == "/observation/images/front/compressed"]
+    grey = [int(cv2.imdecode(np.frombuffer(bytes(m.data), np.uint8), cv2.IMREAD_GRAYSCALE).mean()) for m in msgs]
+    assert len(msgs) == 4 and msgs[0].format == "jpeg"
+    assert all(abs(g - want) <= 3 for g, want in zip(grey, [20, 21, 22, 23], strict=True))   # episode 1, in order
+
+
+def test_a_failed_conversion_leaves_no_destination(tmp_path):
+    root = _video_dataset(tmp_path, "v2.1")
+    (root / "videos" / "chunk-000" / "observation.images.front" / "episode_000001.mp4").unlink()
+    with pytest.raises(rd.Unsupported, match=r"episode_000001\.mp4 is missing"):
+        cv.convert(root, tmp_path / "bag", "mcap")
+    assert not (tmp_path / "bag").exists()
+
+
+def _groot_style(tmp_path):
+    """A GR00T-format LeRobot v2.1 dataset like Isaac-GR00T's droid_sample: one 17-value state and action sliced
+    into DROID's groups by meta/modality.json, cameras named exterior_1_left / wrist_left, LeRobot's statistics and
+    totals left out, and one episode without an instruction."""
+    import numpy as np
+    from tt_robotics_sim.datasets import lerobot as lr
+
+    schema = lr.Schema(fps=15, robot_type="droid", names={"observation.state": [f"s{i}" for i in range(17)],
+                                                          "action": [f"a{i}" for i in range(17)]},
+                       images={"observation.images.exterior_1_left": (72, 128),
+                               "observation.images.wrist_left": (72, 128)})
+    png = make_png(128, 72)
+    eps = [lr.Episode({"observation.state": np.zeros((5, 17)), "action": np.zeros((5, 17))}, task,
+                      images={"observation.images.exterior_1_left": [png] * 5,
+                              "observation.images.wrist_left": [png] * 5})
+           for task in ("", "put the block in the bowl")]
+    root = lr.write_v21(tmp_path / "groot", schema, eps)
+    groups = {"eef_9d": [0, 9], "gripper_position": [9, 10], "joint_position": [10, 17]}
+    (root / "meta" / "modality.json").write_text(json.dumps({
+        "state": {g: {"start": a, "end": b} for g, (a, b) in groups.items()},
+        "action": {g: {"start": a, "end": b} for g, (a, b) in groups.items()},
+        "video": {c: {"original_key": f"observation.images.{c}"} for c in ("exterior_1_left", "wrist_left")},
+        "annotation": {"language.language_instruction": {"original_key": "task_index"}}}))
+    (root / "meta" / "episodes_stats.jsonl").unlink()
+    info = json.loads((root / "meta" / "info.json").read_text())
+    del info["total_tasks"]
+    (root / "meta" / "info.json").write_text(json.dumps(info))
+    return root
+
+
+def make_png(w: int, h: int) -> bytes:
+    import io
+
+    from PIL import Image
+
+    buf = io.BytesIO()
+    Image.new("RGB", (w, h), (90, 90, 90)).save(buf, format="PNG")
+    return buf.getvalue()
+
+
+def test_a_groot_format_dataset_fits_once_its_cameras_are_paired(tmp_path):
+    root = _groot_style(tmp_path)
+    ds = rd.read(root)
+    assert ds.problems == [] and ds.layout == "meta/modality.json"
+    assert any("episodes_stats" in b for b in ds.bookkeeping) and any("total_tasks" in b for b in ds.bookkeeping)
+    r = _check(root)
+    assert _problems(r) == {("images.exterior_image_1_left", "missing camera"),
+                            ("images.wrist_image_left", "missing camera")}
+    assert r.suggest == ["images.exterior_image_1_left=observation.images.exterior_1_left",
+                         "images.wrist_image_left=observation.images.wrist_left"]
+    pairs = r.suggest
+    r = _check(root, maps=pairs)
+    assert r.ok, r.errors
+    assert any("1 of 2 task strings are empty" in n for n in r.notes)            # a note, not a misfit
+    assert any("LeRobot's own loader would also want more in" in n for n in r.notes)
+    res = runner.invoke(app, ["dataset", "validate", str(root), "--spec", str(N17), "--json"])
+    out = json.loads(res.stdout)
+    assert res.exit_code == 1 and out["suggest"] == pairs
+    assert any("Pair the fields named differently" in a["label"] and "--map" in a["label"]
+               for a in out["error"]["actions"])
+
+
+def test_no_instruction_at_all_is_still_a_misfit(tmp_path):
+    root = _groot_style(tmp_path)
+    for f in ("tasks.jsonl", "episodes.jsonl"):
+        p = root / "meta" / f
+        p.write_text(p.read_text().replace("put the block in the bowl", ""))
+    r = _check(root, maps=["images.exterior_image_1_left=observation.images.exterior_1_left",
+                           "images.wrist_image_left=observation.images.wrist_left"])
+    assert ("instruction", "missing instruction") in _problems(r)
+
+
+def test_suggestions_need_a_close_name_and_for_a_vector_the_same_width(tmp_path):
+    root = shutil.copytree(DS / "lerobot-v3-xvla", tmp_path / "ds")      # state (8), action (20), image/image2/image3
+    r = _check(root, POL / "GR00T-N1.6-3B-p150")                          # waist (3) is no match for state (8)
+    assert not any(p.startswith("state.") or p.startswith("actions.") for p in r.suggest), r.suggest
+
+
+def test_an_empty_instruction_in_a_bag_is_kept_and_no_task_topic_is_refused(tmp_path):
+    root = _groot_style(tmp_path)                                         # episode 0 has the empty task ""
+    cv.convert(root, tmp_path / "bag", "mcap")
+    r = cv.convert(tmp_path / "bag", tmp_path / "back", "lerobot-v21")   # "" is an instruction left empty, not none
+    assert r.ok and rd.read(tmp_path / "back").tasks == ["", "put the block in the bowl"]
+    with pytest.raises(cv.ConvertError, match="no task topic"):
+        cv.convert(DS / "ros2-mismatch.mcap", tmp_path / "x", "lerobot")

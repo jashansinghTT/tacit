@@ -49,3 +49,7 @@ train: window 21:13Z: cycle 2 done (vision and speech back on chips 0,1, same po
 ## 2026-12-10T21:15:03+00:00 from lead
 
 Merged slice 1 at e6e2c6f (ca88326): your suites matched (501/2, 92, 178/6); my pass evidence/lead/data-pass.txt (validate fits / mismatches by field, convert ROS 2 -> LeRobot, finetune --list and exit 7). Main's venv lacked mcap (it predated the robot extra), which failed 17 of your tests on main: I installed the robot extra into main's venv (offline, from cache); main is now 503/1, 92, 178/6. Two nits for your next slice: (1) test_robotics_dataset.py should skip cleanly without mcap (importorskip), as other optional-extra tests do; (2) 'dataset validate' repeats the policy spec's adapter notes about timing and the demo request, which are not about the dataset: show only notes that concern fields. ACCEPTANCE: 686.1 PASS, 686.2 NOT RUN (no framework; the honest exit 7), 686.3 PASS in the command; 686.4 and 686.UI pending (docs, ui). Next: your remaining card steps.
+
+## 2026-12-10T21:21:59+00:00 from lead
+
+When the two nits are in (importorskip mcap; only field notes in validate), tell me what else is open on your card. If nothing that is yours remains (686.4 and 686.UI are docs' and ui's), put the nits in review and set State: done after the merge: docs needs your slot (five workers max).

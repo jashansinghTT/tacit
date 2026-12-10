@@ -27,6 +27,7 @@ from __future__ import annotations
 
 import io
 import json
+import re
 from dataclasses import asdict, dataclass, field, replace
 from pathlib import Path
 from typing import Any
@@ -39,6 +40,11 @@ IMAGE_TYPES = ("sensor_msgs/msg/Image", "sensor_msgs/msg/CompressedImage")
 VECTOR_TYPES = ("sensor_msgs/msg/JointState", "std_msgs/msg/Float64MultiArray", "std_msgs/msg/Float32MultiArray",
                 "std_msgs/msg/Float64", "std_msgs/msg/Float32")
 MAX_TASKS = 1000
+#: What LeRobot's own loader keeps or checks but neither the frames nor their fit to a policy depend on: statistics
+#: and totals. GR00T's LeRobot datasets, read by GR00T's loader, often leave them out.
+BOOKKEEPING = re.compile(r"meta/stats\.json|episodes_stats|^total_(episodes|frames) says|"
+                         r"^meta/info\.json is missing "
+                         r"((total_episodes|total_frames|total_tasks|chunks_size|splits)(, )?)+$")
 CONVERT_ROS = "rosbags-convert --src BAG --dst OUT.mcap --dst-storage mcap   (pip install rosbags)"
 
 
@@ -96,8 +102,10 @@ class Dataset:
     streams: list[Stream]          # cameras, state and action groups, as a policy's fields are matched
     keys: dict[str, Stream]        # every camera and whole vector by key (what --map names)
     tasks: list[str]
-    problems: list[str] = field(default_factory=list)   # the dataset's own layout is broken
+    problems: list[str] = field(default_factory=list)   # the dataset's own layout is broken: it cannot be read right
     ignored: list[str] = field(default_factory=list)    # keys or topics that are neither a camera nor numbers
+    bookkeeping: list[str] = field(default_factory=list)  # what LeRobot's loader also wants (BOOKKEEPING)
+    notes: list[str] = field(default_factory=list)        # what this reader could not look at, and why
 
     def of(self, kind: str) -> list[Stream]:
         return [s for s in self.streams if s.kind == kind]
@@ -127,7 +135,8 @@ class Dataset:
                 "cameras": [s.to_dict() for s in self.cameras], "state": [s.to_dict() for s in self.state],
                 "actions": [s.to_dict() for s in self.actions],
                 "tasks": {"count": len(self.tasks), "examples": self.tasks[:5], "longest_chars": longest},
-                "problems": self.problems, "ignored": self.ignored}
+                "problems": self.problems, "bookkeeping": self.bookkeeping, "ignored": self.ignored,
+                "notes": self.notes}
 
 
 def _n(k: int, word: str) -> str:
@@ -212,6 +221,32 @@ def _lerobot_tasks(root: Path) -> list[str]:
     return []
 
 
+def _first_video_frame(root: Path, key: str, hw: tuple[int, int], problems: list[str],
+                       notes: list[str]) -> tuple[bytes | None, tuple[int, int]]:
+    """Episode 0's first frame of a video camera, and the frame size to use: the decoded one (a size that differs
+    from meta/info.json is a problem), or meta/info.json's when the video cannot be decoded here (a note)."""
+    from .video import VideoError, Videos
+
+    v = Videos(root)
+    try:
+        frame = v.first_frame(key)
+    except VideoError as e:
+        if "cannot be decoded" in str(e):
+            notes.append(f"{key}: {e}; its frame size is meta/info.json's")
+        else:
+            problems.append(f"{key}: {e}")
+        return None, hw
+    finally:
+        v.close()
+    from PIL import Image
+
+    with Image.open(io.BytesIO(frame)) as im:
+        w, h = im.size
+    if (h, w) != hw:
+        problems.append(f"features.{key}: meta/info.json says {hw[1]}x{hw[0]}, its video is {w}x{h}")
+    return frame, (h, w)
+
+
 def _lerobot(root: Path) -> Dataset:
     from tt_robotics_sim.datasets import lerobot as lr
 
@@ -223,7 +258,9 @@ def _lerobot(root: Path) -> Dataset:
     version = info.get("codebase_version")
     fps = float(info["fps"]) if info.get("fps") else None
     feats = info.get("features") or {}
-    problems += lr.validate(root)["errors"]
+    bookkeeping: list[str] = []
+    for e in lr.validate(root)["errors"]:
+        (bookkeeping if BOOKKEEPING.search(e) else problems).append(e)
 
     data = None
     fmt = info.get("data_path") or ""
@@ -240,6 +277,7 @@ def _lerobot(root: Path) -> Dataset:
 
     keys: dict[str, Stream] = {}
     ignored: list[str] = []
+    notes: list[str] = []
     for k, f in feats.items():
         if k in INDEX:
             continue
@@ -251,6 +289,8 @@ def _lerobot(root: Path) -> Dataset:
                 continue
             frame = row.get(k)
             sample = frame.get("bytes") if isinstance(frame, dict) else None
+            if dtype == "video":                      # the first real frame, so sizes are checked on frames
+                sample, hw = _first_video_frame(root, k, hw, problems, notes)
             vfps = (f.get("info") or f.get("video_info") or {}).get("video.fps")
             keys[k] = Stream(k, "camera", _camera_name(k), hw[1], hw[0], encoding=dtype,
                              fps=float(vfps) if vfps else fps, sample=sample)
@@ -294,7 +334,8 @@ def _lerobot(root: Path) -> Dataset:
         layout, streams = "feature names", [s for s in keys.values() if s.kind != "other"]
     return Dataset(path=str(root), format="lerobot", version=version, episodes=int(info.get("total_episodes") or 0),
                    frames=int(info.get("total_frames") or 0), fps=fps, layout=layout, streams=streams, keys=keys,
-                   tasks=_lerobot_tasks(root), problems=problems, ignored=ignored)
+                   tasks=_lerobot_tasks(root), problems=problems, ignored=ignored, bookkeeping=bookkeeping,
+                   notes=notes)
 
 
 # ------------------------------------------------------------------------------------------------ ROS 2 (MCAP)

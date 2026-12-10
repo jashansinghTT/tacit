@@ -96,7 +96,8 @@ def _hf_metadata(schema: Schema) -> bytes:
 def _table(schema: Schema, ep: Episode, ep_index: int, start: int, task_index: int) -> pa.Table:
     n = ep.length
     cols = {k: _fixed(ep.features[k]) for k in schema.names}
-    cols.update({k: pa.array([{"bytes": b, "path": None} for b in ep.images[k]], type=IMAGE_TYPE) for k in schema.images})
+    cols.update({k: pa.array([{"bytes": b, "path": None} for b in ep.images[k]], type=IMAGE_TYPE)
+                 for k in schema.images})
     cols.update({
         "timestamp": pa.array(np.arange(n, dtype=np.float32) / np.float32(schema.fps)),
         "frame_index": pa.array(np.arange(n, dtype=np.int64)),
@@ -384,9 +385,11 @@ def _validate_v3(root: Path, info: dict, vector: dict, errors: list[str], checks
     else:
         tt = pq.read_table(tp)
         meta = json.loads((tt.schema.metadata or {}).get(b"pandas", b"{}") or b"{}")
-        if meta.get("index_columns") != ["task"]:
-            errors.append("meta/tasks.parquet: the task strings must be the index (pandas index_columns ['task'])")
-        tasks = tt.column("task").to_pylist() if "task" in tt.column_names else []
+        index = meta.get("index_columns") or []         # LeRobot leaves the index unnamed (__index_level_0__)
+        col = index[0] if len(index) == 1 and isinstance(index[0], str) and index[0] in tt.column_names else None
+        if col is None:
+            errors.append("meta/tasks.parquet: the task strings must be the index (pandas index_columns)")
+        tasks = tt.column(col).to_pylist() if col else []
         if tt.column("task_index").to_pylist() != list(range(len(tasks))):
             errors.append("meta/tasks.parquet: task_index must be 0..N-1")
     checks.append("tasks")

@@ -14,8 +14,8 @@ not written again under their own names.
 ROS 2 to LeRobot: each bag is an episode. Its frames are the messages of the first state topic (else the first action
 topic, else the first camera); every other topic gives its latest message at or before each frame (sample and hold),
 and frames before every topic has a message are dropped. LeRobot to ROS 2: one `episode_NNNNNN.mcap` per episode, at
-the dataset's timestamps. Camera frames must be images (PNG or JPEG); LeRobot's video features need a video decoder
-this build does not install (`Unsupported`).
+the dataset's timestamps, written as each episode is read. Camera frames are PNG or JPEG images; a LeRobot video
+camera is decoded (`video.Videos`) and written as JPEG. A conversion that fails leaves no destination behind.
 """
 from __future__ import annotations
 
@@ -47,7 +47,7 @@ def _id(s: Stream) -> str:
 class Episode:
     """One episode in memory: per stream (`_id`), its values per frame ([frames, width]) or its encoded frames."""
 
-    task: str
+    task: str | None                                    # None: the bag has no task topic ("" is an empty instruction)
     times: np.ndarray                                   # seconds from the episode's start, one per frame
     vectors: dict[str, np.ndarray] = field(default_factory=dict)
     frames: dict[str, list[bytes]] = field(default_factory=dict)
@@ -202,7 +202,7 @@ def ros_episodes(ds: Dataset, streams: list[Stream], task: str | None, stop=None
             yield None, dropped
             continue
         t0 = rows[0][0]
-        ep = Episode(task=task if task is not None else (tasks[0] if tasks else ""),
+        ep = Episode(task=task if task is not None else (tasks[0] if tasks else None),
                      times=np.array([(t - t0) / 1e9 for t, _ in rows]))
         for s in streams:
             if s.kind == "camera":
@@ -214,18 +214,28 @@ def ros_episodes(ds: Dataset, streams: list[Stream], task: str | None, stop=None
 
 
 def lerobot_episodes(ds: Dataset, streams: list[Stream], task: str | None, stop=None):
-    """Each episode of a LeRobot dataset. Yields (Episode, 0)."""
-    import pyarrow.parquet as pq
+    """Each episode of a LeRobot dataset; frames of video cameras are decoded (JPEG). Yields (Episode, 0)."""
 
     from .read import _lerobot_tasks
+    from .video import VideoError, Videos
 
-    video = [s.key for s in streams if s.kind == "camera" and s.encoding == "video"]
-    if video:
-        raise Unsupported(f"{', '.join(video)}: frames in videos are not converted (this build has no video decoder)",
-                          "Convert a dataset whose cameras are image features, or decode the videos first")
     root = Path(ds.path)
+    videos = Videos(root) if any(s.kind == "camera" and s.encoding == "video" for s in streams) else None
     task_names = _lerobot_tasks(root)
-    keys = sorted({s.key for s in streams})
+    keys = sorted({s.key for s in streams if not (s.kind == "camera" and s.encoding == "video")})
+    try:
+        yield from _lerobot_rows(root, streams, keys, task, task_names, videos, stop)
+    except VideoError as e:
+        raise Unsupported(str(e), "Check the dataset's videos/ folder, or convert a copy without that camera "
+                                  "(--map only the cameras you need)") from None
+    finally:
+        if videos is not None:
+            videos.close()
+
+
+def _lerobot_rows(root, streams, keys, task, task_names, videos, stop):
+    import pyarrow.parquet as pq
+
     for path in sorted((root / "data").glob("**/*.parquet")):
         if stop is not None:
             stop()
@@ -238,6 +248,9 @@ def lerobot_episodes(ds: Dataset, streams: list[Stream], task: str | None, stop=
             ep = Episode(task=task if task is not None else (task_names[ti] if ti < len(task_names) else ""),
                          times=rows.column("timestamp").to_numpy().astype(np.float64))
             for s in streams:
+                if s.kind == "camera" and s.encoding == "video":
+                    ep.frames[_id(s)] = videos.frames(s.key, int(e), rows.num_rows)
+                    continue
                 col = rows.column(s.key)
                 if s.kind == "camera":
                     ep.frames[_id(s)] = [x["bytes"] for x in col.to_pylist()]
@@ -278,7 +291,7 @@ def _write_mcap_episode(path: Path, streams: list[Stream], ep: Episode) -> None:
                             sequence=seq.get(topic, 0))
             seq[topic] = seq.get(topic, 0) + 1
 
-        put("/task", "task", {"data": ep.task}, 0)
+        put("/task", "task", {"data": ep.task or ""}, 0)
         for k, secs in enumerate(ep.times):
             ns = round(float(secs) * 1e9)
             hdr = {"stamp": {"sec": ns // 10**9, "nanosec": ns % 10**9}, "frame_id": "base"}
@@ -292,12 +305,6 @@ def _write_mcap_episode(path: Path, streams: list[Stream], ep: Episode) -> None:
                     dim = [{"label": s.name, "size": len(row), "stride": len(row)}]
                     put(ros_topic(s), "vector", {"layout": {"dim": dim, "data_offset": 0}, "data": row}, ns)
         w.finish()
-
-
-def _write_mcap(dst: Path, streams: list[Stream], episodes: list[Episode]) -> None:
-    dst.mkdir(parents=True, exist_ok=True)
-    for i, ep in enumerate(episodes):
-        _write_mcap_episode(dst / f"episode_{i:06d}.mcap", streams, ep)
 
 
 def convert(src: str | Path, dst: str | Path, to: str, maps: dict | None = None, task: str | None = None,
@@ -318,20 +325,37 @@ def convert(src: str | Path, dst: str | Path, to: str, maps: dict | None = None,
         raise ConvertError(f"{src} is already {'a LeRobot dataset' if ds.format == 'lerobot' else 'ROS 2 MCAP'}")
     streams = plan(ds, maps)
     names = {s.source: (lerobot_key(s) if to.startswith("lerobot") else ros_topic(s)) for s in streams}
+    try:
+        return _convert(ds, src, dst, to, streams, names, task, fps, ui, stop, t0)
+    except BaseException:
+        import shutil
+        shutil.rmtree(dst, ignore_errors=True)            # it was new or empty: leave nothing half-written
+        raise
+
+
+def _convert(ds: Dataset, src, dst: Path, to: str, streams: list[Stream], names: dict, task, fps, ui, stop,
+             t0: float) -> ConvertResult:
     reader = ros_episodes if ds.format == "ros2" else lerobot_episodes
-    episodes: list[Episode] = []
-    dropped = 0
+    episodes: list[Episode] = []                          # kept for LeRobot (one write); MCAP is written as it goes
+    n_eps = frames = dropped = 0
     for ep, d in reader(ds, streams, task, stop):
         dropped += d
-        if ep is not None:
+        if ep is None:
+            continue
+        if to == "mcap":
+            dst.mkdir(parents=True, exist_ok=True)
+            _write_mcap_episode(dst / f"episode_{n_eps:06d}.mcap", streams, ep)
+        else:
             episodes.append(ep)
-            if ui is not None:
-                ui.note(f"episode {len(episodes)}: {len(ep.times)} frames")
-    if not episodes:
+        n_eps += 1
+        frames += len(ep.times)
+        if ui is not None and (n_eps <= 5 or n_eps % 50 == 0):
+            ui.note(f"episode {n_eps}: {len(ep.times)} frames")
+    if not n_eps:
         raise ConvertError(f"{src}: no episode has a frame where every stream has a value")
     notes: list[str] = []
     if to.startswith("lerobot"):
-        if any(not ep.task.strip() for ep in episodes):
+        if any(ep.task is None for ep in episodes):
             raise ConvertError(f"{src} has no task topic (task, instruction or prompt): pass --task TEXT")
         rate = fps or ds.fps
         if not rate:
@@ -341,8 +365,6 @@ def convert(src: str | Path, dst: str | Path, to: str, maps: dict | None = None,
                          f"written as {round(rate)}.")
         _write_lerobot(dst, "v3.0" if to == "lerobot" else "v2.1", rate, streams, episodes,
                        robot_type="ros2" if ds.format == "ros2" else "unknown", source=str(src))
-    else:
-        _write_mcap(dst, streams, episodes)
     out = read(dst)
     problems = list(out.problems)
     if to == "mcap":
@@ -351,11 +373,10 @@ def convert(src: str | Path, dst: str | Path, to: str, maps: dict | None = None,
                   for s in streams}
         for fp in sorted(dst.glob("*.mcap")):
             problems += [f"{fp.name}: {e}" for e in ros2.read_back(fp, topics)["errors"]]
-    frames = sum(len(ep.times) for ep in episodes)
     if dropped:
         notes.append(f"{dropped} frame{'s' if dropped != 1 else ''} at episode starts dropped: not every topic had a "
                      "message yet.")
-    return ConvertResult(ok=not problems, to=to, src=ds.to_dict(), dst=out.to_dict(), episodes=len(episodes),
+    return ConvertResult(ok=not problems, to=to, src=ds.to_dict(), dst=out.to_dict(), episodes=n_eps,
                          frames=frames, dropped=dropped, problems=problems, names=names,
                          elapsed_s=round(time.monotonic() - t0, 2), notes=notes)
 
