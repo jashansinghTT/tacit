@@ -78,9 +78,70 @@ test('the home page is Models: what runs, what can run, and the stacks', async (
   await expect(page.getByTestId('running-reference-policy')).toContainText('CPU reference server')
   await expect(page.getByTestId('section-running').getByTestId('command')).toHaveText('tt robotics status')
   await expect(page.getByTestId('app-line')).toContainText('not the product')
-  // the stacks: the reference stack is partly up (GR00T still starting)
-  await expect(page.getByTestId('stack-reference')).toHaveAttribute('data-state', 'partial')
-  await expect(page.getByTestId('stack-gr00t-perception')).toHaveAttribute('data-state', 'down')
+  // the header and footer count what status runs here, not the reference app's nine (qa F5); busy still answers
+  await expect(page.getByTestId('running-menu')).toContainText('9/10 running')
+  await expect(page.getByTestId('footer-stats')).toContainText('Running9/10')
+  // the stacks (core's stack files): reference is up, but tt started its groups, not the stack, so it has nothing to stop
+  await expect(page.getByTestId('stack-reference')).toHaveAttribute('data-state', 'up')
+  await expect(page.getByTestId('stack-reference-speech')).toHaveAttribute('data-state', 'running')
+  await expect(page.getByTestId('stack-reference-speech')).toContainText('tt-model-cohost-speech-blackhole-p150 · already running')
+  await expect(page.getByTestId('stack-nothing-to-stop-reference')).toBeVisible()
+  await expect(page.getByTestId('stack-stop-reference')).toHaveCount(0)
+  // policy-perception shares the vision co-host; GR00T, served on its own, holds its policy's chip
+  await expect(page.getByTestId('stack-policy-perception')).toHaveAttribute('data-state', 'partial')
+  await expect(page.getByTestId('stack-policy-perception-policy')).toHaveAttribute('data-state', 'blocked')
+  await expect(page.getByTestId('stack-policy-perception-policy')).toContainText('chip 3 is held by tt-model-gr00t-n1.7-3b-p150-default')
+  // a running co-host bundle is marked in the catalog (by status's bundle) instead of offered to Serve
+  await expect(page.getByTestId('running-as-jashansinghTT/cohost-speech-blackhole')).toContainText('Running as speech')
+  await expect(page.getByTestId('serve-jashansinghTT/cohost-speech-blackhole')).toHaveCount(0)
+})
+
+test('a stack: Serve refuses while a chip it needs is held, then starts only what is absent; Stop stops only that', async ({ page }) => {
+  test.skip(REAL, 'mock data')
+  // three jobs in a row (about 25 s alone): room for a box under load
+  test.setTimeout(180_000)
+  await page.goto('/')
+  // before pressing Serve the dialog says what is reused and what is blocked
+  await page.getByTestId('stack-serve-policy-perception').click()
+  const serve = page.getByTestId('serve-dialog')
+  await expect(serve.getByTestId('serve-instance-vision')).toContainText('already running')
+  await expect(serve.getByTestId('serve-instance-policy')).toHaveAttribute('data-state', 'blocked')
+  await expect(serve.getByTestId('command')).toHaveText('tt robotics serve --stack policy-perception')
+  await page.getByTestId('serve-start').click()
+  const card = serve.getByTestId('failure-card')
+  await expect(card).toContainText('policy: chip 3 is held by tt-model-gr00t-n1.7-3b-p150-default', { timeout: 20_000 })
+  await expect(card).toContainText('tt robotics stop gr00t')
+  await page.getByTestId('serve-close').click()
+  await expect(page.getByTestId('running-hamer')).toBeVisible()
+
+  // free chip 3, then the stack starts its policy and reuses the vision co-host
+  await page.getByTestId('stop-gr00t').click()
+  await page.getByTestId('stop-start').click()
+  await expect(page.getByTestId('stop-done')).toBeVisible({ timeout: 20_000 })
+  await page.getByTestId('stop-close').click()
+  await expect(page.getByTestId('stack-policy-perception-policy')).toHaveAttribute('data-state', 'absent')
+  await page.getByTestId('stack-serve-policy-perception').click()
+  await page.getByTestId('serve-start').click()
+  await expect(page.getByTestId('serve-ready')).toBeVisible({ timeout: 40_000 })
+  await page.getByTestId('serve-close').click()
+  await expect(page.getByTestId('stack-policy-perception')).toHaveAttribute('data-state', 'up')
+  await expect(page.getByTestId('stack-policy-perception-policy')).toContainText('started by this stack')
+  await expect(page.getByTestId('running-policy')).toContainText('chip 3')
+
+  // Stop the stack: it names what it stops and what it leaves
+  await page.getByTestId('stack-stop-policy-perception').click()
+  const stop = page.getByTestId('stop-dialog')
+  await expect(stop.getByTestId('stop-stack-which')).toHaveText('It stops policy (chip 3). vision keeps running: this stack did not start it.')
+  await expect(stop.getByTestId('command')).toHaveText('tt robotics stop --stack policy-perception')
+  // scan once the dialog has finished fading in (a box under load runs it late); a status pulse never ends
+  await page.waitForFunction(() => document.getAnimations().every((a) => a.playState !== 'running' || a.effect?.getComputedTiming().iterations === Infinity))
+  expect(await axe(page)).toEqual([])
+  await page.getByTestId('stop-start').click()
+  await expect(page.getByTestId('stop-done')).toBeVisible({ timeout: 20_000 })
+  await page.getByTestId('stop-close').click()
+  await expect(page.getByTestId('running-policy')).toHaveCount(0)
+  await expect(page.getByTestId('running-hamer')).toBeVisible()
+  await expect(page.getByTestId('stack-policy-perception-policy')).toHaveAttribute('data-state', 'absent')
 })
 
 test('verified and unverified bundles differ at a glance, and the list command follows the filters', async ({ page }) => {
@@ -130,7 +191,7 @@ test('serving an unverified bundle asks first; with every chip held it fails nam
   await page.getByTestId('serve-start').click()
   // the job's own command answers tt's question with --yes
   const job = dialog.getByTestId('job-view')
-  await expect(job.getByTestId('command').first()).toHaveText(`tt robotics serve ${UNVERIFIED} --yes --json`)
+  await expect(job.getByTestId('command').first()).toHaveText(`tt robotics serve ${UNVERIFIED} --yes`)
   await expect(job).toHaveAttribute('data-status', 'failed', { timeout: 20_000 })
   const card = dialog.getByTestId('failure-card')
   await expect(card).toContainText('No free chip')
@@ -158,7 +219,7 @@ test('stop a model, then serve a policy on the freed chip until it is ready', as
   await expect(page.getByTestId('serve-confirm')).toHaveCount(0)
   await page.getByTestId('serve-start').click()
   const dialog = page.getByTestId('serve-dialog')
-  await expect(dialog.getByTestId('job-view').getByTestId('command').first()).toHaveText(`tt robotics serve ${N16} --json`)
+  await expect(dialog.getByTestId('job-view').getByTestId('command').first()).toHaveText(`tt robotics serve ${N16}`)
   // live: the checklist moves and the log fills while it runs
   await expect(dialog.getByTestId('job-view')).toHaveAttribute('data-status', 'running')
   await expect(dialog.getByRole('log').locator('tr').first()).toBeVisible()

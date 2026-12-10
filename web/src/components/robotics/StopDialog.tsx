@@ -23,6 +23,20 @@ const STARTER: Record<string, string> = { tt: 'tt serve', other: 'someone outsid
  * Stop a running model (`tt robotics stop NAME`) or everything a stack file started (`stop --stack FILE`),
  * after a confirmation that says what else goes with it: a co-host member's whole container, the chips freed.
  */
+/** Which instances a stack's Stop stops (those it started) and which it leaves running (core slice 4). */
+function StackStops({ stack }: { stack: StackInfo }) {
+  if (stack.instances.some((i) => i.started_by_stack === undefined)) return null
+  const runs = stack.instances.filter((i) => i.state === 'running')
+  const stops = runs.filter((i) => i.started_by_stack).map((i) => `${i.name} (${chipsLabel(i.chips)})`)
+  const keeps = runs.filter((i) => !i.started_by_stack).map((i) => i.name)
+  return (
+    <Typography variant="copy-sm" className="text-vesper-text-secondary" data-testid="stop-stack-which">
+      {stops.length ? `It stops ${stops.join(', ')}.` : 'It started nothing that runs now, so it stops nothing.'}
+      {keeps.length ? ` ${keeps.join(', ')} ${keeps.length === 1 ? 'keeps' : 'keep'} running: this stack did not start ${keeps.length === 1 ? 'it' : 'them'}.` : ''}
+    </Typography>
+  )
+}
+
 export function StopDialog({ target, onClose }: { target: StopTarget | null; onClose: () => void }) {
   const stop = useStop()
   const refresh = useRefreshRunning()
@@ -41,7 +55,7 @@ export function StopDialog({ target, onClose }: { target: StopTarget | null; onC
     setError(null)
     try {
       // a co-host member stops with its co-host, by the co-host's name (the API refuses a member alone)
-      const job = await stop.mutateAsync(target.kind === 'model' ? { name: target.model.group ?? target.model.name } : { stack: target.stack.path })
+      const job = await stop.mutateAsync(target.kind === 'model' ? { name: target.model.group ?? target.model.name } : { stack: target.stack.name })
       setJobId(job.id)
     } catch (e) {
       setError(message(e))
@@ -88,6 +102,7 @@ export function StopDialog({ target, onClose }: { target: StopTarget | null; onC
             )}
           </>
         )}
+        {!jobId && target?.kind === 'stack' && <StackStops stack={target.stack} />}
         {!jobId && command && <CommandBlock command={command} label="Stop command" note="The same in a terminal on the box." />}
         {error && (
           <Admonition variant="danger" size="sm" data-testid="stop-error">

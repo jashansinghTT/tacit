@@ -12,7 +12,8 @@ import { Typography } from '@tenstorrent/vesper/typography'
 import { MOCK } from '@/lib/api/client'
 import { groupName, groupStateText, serveFor, summarizeBox, useBoxStatus, type BoxHealth } from '@/lib/box'
 import { usePipeline } from '@/lib/jobs'
-import { routeTitle } from '@/lib/routes'
+import { chipsLabel, HEALTH_LABEL, notInThisBuild, summarizeRunning, useRunning } from '@/lib/robotics'
+import { isRoboticsPath, routeTitle } from '@/lib/routes'
 import { MONO_STATUS } from '@/components/step/status'
 import { usePageTitle } from './title'
 
@@ -55,6 +56,43 @@ function BoxMenu() {
   )
 }
 
+const RUNNING_DOT = { ok: 'ready', starting: 'progress', down: 'error', idle: 'cancelled', offline: 'error', loading: 'queued' } as const satisfies Record<string, StatusIndicatorState>
+
+/** On the Robotics pages the same slot counts what `tt robotics status` runs (X-VLA, the co-hosts …), not the reference app's nine. */
+function RunningMenu() {
+  const navigate = useNavigate()
+  const status = useRunning()
+  if (notInThisBuild(status.error)) return <BoxMenu />
+  const models = status.data?.models
+  const s = summarizeRunning(models, status.isError)
+  const items = [
+    ...(models ?? []).map((m) => ({
+      text: `${m.name} · ${chipsLabel(m.chips)} · ${HEALTH_LABEL[m.health].toLowerCase()}`,
+      description: m.model,
+      onSelect: () => navigate(`/models/${encodeURIComponent(m.name)}`),
+    })),
+    { text: 'Open Models', onSelect: () => navigate('/') },
+  ]
+  return (
+    <Menu
+      items={items}
+      width={320}
+      align="end"
+      aria-label={`Models: ${s.label}. Open the models menu`}
+      data-testid="running-menu"
+      className="flex h-8 items-center rounded-vesper-1 px-vesper-2 outline-none hover:bg-vesper-state-neutral-hover focus-visible:shadow-vesper-focus-ring"
+    >
+      <StatusIndicator
+        as="span"
+        state={RUNNING_DOT[s.health]}
+        animated={s.health === 'starting' || s.health === 'loading'}
+        label={s.label}
+        className={`${MONO_STATUS} max-sm:[&_.vesper-status-indicator-label]:sr-only`}
+      />
+    </Menu>
+  )
+}
+
 /**
  * The 64px header: the page title on the left (a skill's page reads `Skills › <name>`), and on
  * the right the Mock data tag, the box menu and the theme switcher. Below 1024px a menu button
@@ -90,7 +128,7 @@ export function Header({ onOpenDrawer }: { onOpenDrawer?: () => void }) {
             Mock data
           </Tag>
         )}
-        <BoxMenu />
+        {isRoboticsPath(pathname) ? <RunningMenu /> : <BoxMenu />}
         {/* Below 640px the theme switcher lives in the drawer (and in Settings), so the title keeps room. */}
         <ThemeSwitcher size="sm" data-testid="theme-switcher" className="max-sm:hidden" />
       </div>

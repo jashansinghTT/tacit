@@ -9,6 +9,8 @@ import { test, expect } from './fixtures'
 // are rebuilt; Box and the primitives gallery have their own runs in box.spec and primitives.spec.
 const ROUTES: [string, string][] = [
   ['/', 'page-models'],
+  ['/train', 'page-train'],
+  ['/datasets', 'page-datasets'],
   ['/skills', 'page-skills'],
   ['/new', 'page-studio'],
   ['/new?source=sample', 'sample-list'],
