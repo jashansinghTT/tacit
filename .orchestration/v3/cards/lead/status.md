@@ -1,7 +1,7 @@
 # Status: lead
 
 State: running
-Updated: 2026-12-10 17:52 UTC
+Updated: 2026-12-10 17:56 UTC
 
 ## Works
 
@@ -14,6 +14,9 @@ Updated: 2026-12-10 17:52 UTC
   at a time). Messaged core, cli, policy, train, ui.
 - policy's merge-collision questions (17:48 UTC): v3 D20, `cli/__init__.py` is core's and registers every planned module
   by name; `robotics/__init__.py` has agreed first bytes (037914b). Told policy, core, train.
+- core's tt-smi report (17:55 UTC) confirms v3 D17; its fix (`--hw p300x2` from sysfs) checked by the lead: 0.6 s, 94
+  rows, the p150 robotics bundles included. D18 amended: six curated bundles are tagged robotics on the Hub (adds
+  RLDX-1-PT and RLDX-1-PT-IMG) (99fdf24). Told cli and core (also: dedupe cached rows, verified badge test).
 
 ## Next
 
