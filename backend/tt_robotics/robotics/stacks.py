@@ -202,8 +202,12 @@ def plan(stack: Stack, containers: list | None = None) -> list[InstanceState]:
         same = next((c for c in containers if serves(c, inst) and (inst.chips is None or sorted(c.chips) == sorted(inst.chips))), None)
         if same is not None:
             rec = started.get(inst.name, {})
-            out.append(InstanceState(inst.name, inst.model, same.chips, inst.port, "running", same.name,
-                                     "already running", started_by_stack=rec.get("container") == same.name
+            port, why = inst.port, "already running"
+            if inst.port and same.ports and inst.port not in same.ports:   # e.g. served by hand before, on another port
+                port = min(same.ports)
+                why = f"reused on port {port}, not {inst.port}"
+            out.append(InstanceState(inst.name, inst.model, same.chips, port, "running", same.name,
+                                     why, started_by_stack=rec.get("container") == same.name
                                      and rec.get("since") == same.started_at))
             continue
         holder = next((c for c in containers if inst.chips and set(c.chips) & set(inst.chips)), None)

@@ -188,6 +188,17 @@ def test_what_already_runs_on_its_chips_is_reused_and_only_the_rest_starts(box):
     assert "every instance answers" in res.stderr and "started: policy; reused: vision" in res.stderr
 
 
+def test_an_instance_reused_on_another_port_says_so(box):
+    """Lead's 20:41Z finding: X-VLA served by hand on 20000 is reused for a stack that says 21030."""
+    box.run("tt-model-xvla-base-p150-default", [3], "changh95/xvla-base-p150", 20000, "xvla-base-p150")
+    res = _invoke("serve", "--stack", "policy-perception")
+    assert res.exit_code == 0, res.stderr
+    assert "policy     chip 3  already running (tt-model-xvla-base-p150-default), reused on port 20000, not 21030" in res.stderr
+    st = json.loads(_invoke("status", "--stack", "policy-perception", "--json").stdout)
+    policy = next(i for i in st["instances"] if i["name"] == "policy")
+    assert (policy["state"], policy["port"], policy["why"]) == ("running", 20000, "reused on port 20000, not 21030")
+
+
 def test_a_second_serve_starts_nothing(box):
     assert _invoke("serve", "--stack", "policy-perception").exit_code == 0
     res = _invoke("serve", "--stack", "policy-perception", "--json")
