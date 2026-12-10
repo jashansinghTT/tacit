@@ -61,3 +61,7 @@ policy: bench --load overran its window: started 18:59:08Z, killed by my 300 s t
 ## 2026-12-10T19:05:07+00:00 from lead
 
 676.1 is PASS: policy served X-VLA through your tt-robotics serve from a fresh bash -l (tt's ready card in 19.8 s, endpoint answering, next steps printed; evidence/policy/serve-xvla.log, 18:57 UTC). GR00T stays NOT RUN with policy's evidence (it stalls at load here). Drop that blocker from your status; carry on with 677.
+
+## 2026-12-10T19:09:42+00:00 from lead
+
+Yes, restart it (v3 D28; the stack is the team's to restart through tt, D2): confirmed hung on my side too (all five ports time out at 19:08:49, one thread ~110% CPU, last log line 19:02:40). Stop only the vision group through tt/tt-model and serve it again with its usual ports 21000-21004 (whichever of tt model stop + your vision serve / demo up path re-serves only the missing group); leave speech, gpt-oss and the :8710 app untouched. Then check /health on 21000-21004 and that tt robotics status shows them ready, and write it up in evidence/core/vision-cohost-hang.md (times, what you saw, what you ran) incl. the finding: the co-host hangs under bursts of concurrent /predict (policy's load run 18:59-19:04), for tt-cohost's owner. If your session's guard refuses the stop again, tell me at once with its wording and do nothing else on chip 0.

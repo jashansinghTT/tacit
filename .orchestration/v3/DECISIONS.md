@@ -208,3 +208,14 @@ Numbered, newest last, one paragraph each: what was decided and why. Cite them a
     its rerun (bounded in code, 0dbe842) comes after train's window (chip 3 lent to train 19:06-19:36 UTC), with
     X-VLA serving again and no other card measuring.
 
+28. **The vision co-host hung under our load burst: core restarts it through tt; loaded runs cap their concurrency
+    (lead, 2026-12-10).** Chip 0's vision co-host (HaMeR, Gaze-LLE, RF-DETR, VGGT in one process) has answered nothing
+    since 19:02:40 UTC, all five ports time out, one thread spins at about 110% CPU, and connections pile up; the hang
+    began inside policy's overrunning `--load` run, which sent bursts of concurrent `/predict`. The stack is the
+    team's to restart through tt (D2): core stops only the vision group through tt/tt-model and serves it again
+    (speech, gpt-oss and the app on :8710 untouched), checks all five ports answer, and records it. A loaded bench
+    keeps at most one request in flight per perception member, checks the co-host answers before it starts, and stops
+    the moment it stops answering. That a co-host can hang under concurrent requests is a finding for tt-cohost's
+    owner (through the user), written in `evidence/core/`. Clients outside this team (the app on :18714 and another
+    session's uvicorn) also call this co-host; a restart briefly drops them too, and it is down for them already.
+

@@ -61,3 +61,7 @@ Yes: run the bounded --load now (start by 19:10, done by 19:13 UTC), messaging c
 ## 2026-12-10T19:08:02+00:00 from lead
 
 Our messages crossed: you had already stopped X-VLA and lent chip 3 to train (until 19:36) before my 19:07 'run --load now'. Ignore that one; the D27 order stands: train until 19:36, then serve X-VLA again (tt-robotics serve), then ask me for the bounded --load window (no card measuring then).
+
+## 2026-12-10T19:09:42+00:00 from lead
+
+Your 18:59-19:04 load run most likely hung the vision co-host on chip 0 (no answer since 19:02:40, one thread spinning; core restarts it through tt now, v3 D28). For the rerun: at most one request in flight per perception member, check the co-host answers before you start, and stop the run the moment a member stops answering (and say so in the result). Wait for core's message that the co-host is healthy again before asking me for the window.

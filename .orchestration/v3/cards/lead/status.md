@@ -1,7 +1,7 @@
 # Status: lead
 
 State: running
-Updated: 2026-12-10 19:08 UTC
+Updated: 2026-12-10 19:09 UTC
 
 ## Works
 
@@ -30,6 +30,9 @@ Updated: 2026-12-10 19:08 UTC
 - 19:06-19:07 UTC: messages crossed; policy had already stopped X-VLA and lent chip 3 to train until 19:36, so the
   D27 order stands (train, then X-VLA again, then the bounded --load); both told. train's setup is done (ttnn 0.81.1,
   sfpi 7.89.0, run image), checkpoint-format regression fixed (a9e500e), its endpoints use render_robotics.
+- 19:09 UTC: vision co-host (chip 0) hung since 19:02:40 (all ports time out, one thread ~110% CPU), most likely from
+  policy's load burst. v3 D28: core restarts only the vision group through tt; loaded runs cap concurrency (1 in
+  flight per member) and stop when a member stops answering; finding for tt-cohost's owner.
 
 ## Next
 
