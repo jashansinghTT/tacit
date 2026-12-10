@@ -1,7 +1,7 @@
 # Status: lead
 
 State: running
-Updated: 2026-12-10 23:14 UTC
+Updated: 2026-12-10 23:15 UTC
 
 ## Works
 
@@ -236,6 +236,11 @@ Updated: 2026-12-10 23:14 UTC
   printed 'check --recorded DIR' exits 0 (`evidence/lead/policy-f15-pass.txt`); merged exactly as be98b71. cli's F14
   fix 17a08de on jashan/tt-robotics read and accepted (robotics tests 18/18 here; cli's suite evidence). Re-opened
   docs (qa's two first-steps gaps) and core (F16); 5 active: train, ui, qa, docs, core.
+
+- 23:15-23:15 UTC: docs e8af852 (first-steps: free a chip; an example observation and a script writing good/wrong ones,
+  checked against the recording) merged exactly as 944a638 (test_docs_help 26). cli explained F14 (the staging tt
+  installed into the live data dir while live calls ran); D33 amended: staging proven with a scratch TT_DATA_DIR.
+  Left before the tag: ui's 685.UI, core's F16.
 
 ## Next
 
