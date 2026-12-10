@@ -194,7 +194,8 @@ def register(app: typer.Typer) -> None:
     def convert(
         src: Path = typer.Argument(..., exists=True, show_default=False,
                                    help="The dataset to convert: a ROS 2 bag, or a LeRobot dataset."),
-        dst: Path = typer.Argument(..., show_default=False, help="Where to write it: a new directory."),
+        dst: Path = typer.Argument(None, show_default=False,
+                                   help="Where to write it: a new directory (default: next to SRC, named SRC-FORMAT)."),
         to: str = typer.Option(..., "--to", show_default=False,
                                help="lerobot (LeRobot v3.0), lerobot-v21 (v2.1, the layout GR00T reads) or mcap "
                                     "(ROS 2 MCAP, one file per episode)."),
@@ -218,6 +219,7 @@ def register(app: typer.Typer) -> None:
 
         maps = _maps(map_)
         ui = Ui()
+        dst = dst or cv.default_dst(src, to)
         try:
             try:
                 with ui.step(f"Converting {tilde(src)} to {to}") as st:

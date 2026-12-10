@@ -75,6 +75,12 @@ class ConvertResult:
 
 # ------------------------------------------------------------------------------------------------ what is written
 
+def default_dst(src: str | Path, to: str) -> Path:
+    """Where a conversion goes when no destination is given: next to the source, named after it and the format."""
+    src = Path(src).expanduser()
+    return src.parent / f"{src.stem if src.is_file() else src.name}-{to}"
+
+
 def plan(ds: Dataset, maps: dict | None = None) -> list[Stream]:
     """The streams to write, each named as it will be: --map's fields, then every stream whose key no map reads.
     Raises validate.MapError, or ConvertError when two streams would get one name or nothing is left to write."""

@@ -585,3 +585,89 @@ def test_finetune_cli_exits_7_with_the_job_and_lists_families():
                                                                                             "RLDX-1"]
     res = runner.invoke(app, ["finetune", "--list"])
     assert "not available here yet" in res.stdout and "Why not yet:" in res.stdout
+
+
+# ------------------------------------------------------------------------------------------------ the API
+
+@pytest.fixture()
+def api(monkeypatch):
+    """The Adapt router on a bare app; the job runner is faked and records the argv it would run."""
+    from fastapi import FastAPI
+    from fastapi.testclient import TestClient
+
+    from tt_robotics import jobs
+    from tt_robotics.robotics.data.api import router
+
+    ran = []
+    monkeypatch.setattr(jobs, "run_command", lambda argv, kind: ran.append((argv, kind)) or
+                        {"id": "job_1", "kind": kind, "cli": " ".join(argv[:-1])}, raising=False)
+    a = FastAPI()
+    a.include_router(router)
+    c = TestClient(a)
+    c.ran = ran
+    return c
+
+
+def test_the_adapt_routes_are_mounted_in_the_app():
+    from tt_robotics.app import app as web
+
+    assert {"/api/robotics/dataset/validate", "/api/robotics/dataset/convert", "/api/robotics/finetune"} <= \
+        set(web.openapi()["paths"])
+
+
+def test_api_validate_runs_the_command_the_page_shows(api, served):
+    r = api.post("/api/robotics/dataset/validate", json={"path": str(DS / "lerobot-v3-xvla"), "model": served,
+                                                         "map": ["state.state=observation.state"]})
+    assert r.status_code == 200, r.json()
+    argv, kind = api.ran[-1]
+    assert kind == "validate" and argv == ["tt", "robotics", "dataset", "validate", str(DS / "lerobot-v3-xvla"),
+                                           "--model", served, "--map", "state.state=observation.state", "--json"]
+    assert r.json()["command"] == " ".join(argv[:-1])
+    r = api.post("/api/robotics/dataset/validate", json={"path": str(DS / "lerobot-v3-droid"), "spec": str(N17)})
+    assert r.status_code == 200 and api.ran[-1][0][-3:] == ["--spec", str(N17), "--json"]
+
+
+def test_api_validate_refuses_before_a_job(api, monkeypatch):
+    from tt_robotics.robotics import running
+
+    monkeypatch.setattr(running, "running", lambda probe=True: [])
+    cases = [({"path": ""}, 400, "bad_request"), ({"path": "relative/ds"}, 400, "bad_request"),
+             ({"path": "/nowhere/ds"}, 404, "not_found"),
+             ({"path": str(DS / "lerobot-v3-droid"), "model": "x", "spec": str(N17)}, 400, "bad_request"),
+             ({"path": str(DS / "lerobot-v3-droid")}, 404, "no_policy")]
+    for body, status, code in cases:
+        r = api.post("/api/robotics/dataset/validate", json=body)
+        assert (r.status_code, r.json()["error"]["code"]) == (status, code), body
+    assert api.ran == []
+
+
+def test_api_convert_defaults_dst_next_to_src_and_refuses_an_existing_one(api, tmp_path):
+    src = shutil.copytree(DS / "ros2-droid", tmp_path / "bag")
+    r = api.post("/api/robotics/dataset/convert", json={"src": str(src), "to": "lerobot-v21"})
+    assert r.status_code == 200
+    assert api.ran[-1] == (["tt", "robotics", "dataset", "convert", str(src), str(tmp_path / "bag-lerobot-v21"),
+                            "--to", "lerobot-v21", "--json"], "convert")
+    (tmp_path / "bag-lerobot-v21").mkdir()
+    (tmp_path / "bag-lerobot-v21" / "x").write_text("x")
+    r = api.post("/api/robotics/dataset/convert", json={"src": str(src), "to": "lerobot-v21"})
+    assert (r.status_code, r.json()["error"]["code"]) == (409, "exists")
+    r = api.post("/api/robotics/dataset/convert", json={"src": str(src), "to": "hdf5"})
+    assert r.status_code == 400
+
+
+def test_api_finetune_lists_families_and_runs_the_command(api):
+    r = api.get("/api/robotics/finetune")
+    assert r.status_code == 200 and r.json()["command"] == "tt robotics finetune --list"
+    assert [f["name"] for f in r.json()["families"]] == ["GR00T N1.x", "X-VLA", "RLDX-1"]
+    r = api.post("/api/robotics/finetune", json={"model": "changh95/xvla-base-p150",
+                                                 "dataset": str(DS / "lerobot-v3-xvla"), "chips": [2, 3]})
+    assert r.status_code == 200 and api.ran[-1] == (
+        ["tt", "robotics", "finetune", "changh95/xvla-base-p150", "--dataset", str(DS / "lerobot-v3-xvla"),
+         "--chips", "2,3", "--json"], "finetune")
+
+
+def test_convert_without_dst_writes_next_to_the_source(tmp_path):
+    src = shutil.copytree(DS / "ros2-droid", tmp_path / "bag")
+    res = runner.invoke(app, ["dataset", "convert", str(src), "--to", "lerobot", "--json"])
+    assert res.exit_code == 0, res.output
+    assert json.loads(res.stdout)["dst"]["path"] == str(tmp_path / "bag-lerobot")
