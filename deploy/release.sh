@@ -33,7 +33,7 @@ fail() { echo "✗ $1" >&2; shift; for h in "$@"; do echo "→ $h" >&2; done; ex
 step() { echo " ✓ $*" >&2; }
 
 for tool in git node npm uv python3; do
-  command -v "$tool" >/dev/null || fail "$tool is not on PATH" "source ~/tt-robotics/.orchestration/v2/env.sh (Node 24, uv)"
+  command -v "$tool" >/dev/null || fail "$tool is not on PATH" "put Node 24, npm, uv and git on PATH"
 done
 NODE_MAJOR="$(node -p 'process.versions.node.split(".")[0]')"
 [ "$NODE_MAJOR" = 24 ] || fail "Node $(node --version) found; the release UI is built with Node 24" "put Node 24 first on PATH"
