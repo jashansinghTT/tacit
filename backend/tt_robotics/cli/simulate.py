@@ -52,7 +52,7 @@ def _say_bridge(ui: Ui, r: dict) -> None:
 
 
 def _say_loop(ui: Ui, r: dict) -> None:
-    for ep in (r.get("metrics") or {}).get("episodes") or []:
+    for ep in r.get("runs") or []:
         lat = (ep.get("latency_ms") or {})
         cl, sv, dv = (lat.get(k) or {} for k in ("client", "server", "device"))
         times = f"client p50 {cl.get('p50')} ms" + (f", server {sv.get('p50')}" if sv else "") + (f", device {dv.get('p50')}" if dv else "")
@@ -109,12 +109,12 @@ def register(app: typer.Typer) -> None:
                     r = sim.run_policy_loop(model, ui, episodes=episodes or 1, seed=seed, seconds=seconds,
                                             task_check=task_check, requery=requery, asynchronous=not sync,
                                             video=not no_video, out=out)
-                    n = len(r["metrics"]["episodes"])
+                    n = len(r.get("runs") or [])
                     st.label = f"Ran {r['policy']} in the Robot Lab's scene for {n} episode{'s' if n != 1 else ''}"
                     if r["state"] != "done":
                         err = r.get("error") or {}
                         raise Failure(f"The loop with {r['policy']} failed", detail=err.get("message") or "",
-                                      consequence="The episode ended early." if r["metrics"]["episodes"] else "",
+                                      consequence="The episode ended early." if r.get("runs") else "",
                                       actions=[f"Is it still answering? {_prog()} check {r['model']}"])
                 _say_loop(ui, r)
                 if json_out:
