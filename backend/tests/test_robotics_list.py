@@ -65,7 +65,7 @@ class FakeTT:
 @pytest.fixture()
 def tt(tmp_path, monkeypatch):
     monkeypatch.setenv("TT_ROBOTICS_HW", "p300x2")
-    for f in (config.HOME / "cache").glob("tt-model-list-*.json"):
+    for f in (config.RUN_DIR / "cache").glob("tt-model-list-*.json"):
         f.unlink()
     return FakeTT(tmp_path, monkeypatch)
 

@@ -23,22 +23,22 @@ real browser on the real backend (v3 D14).
 
 | # | Done means | How | Status |
 |---|---|---|---|
-| 675.1 | `tt robotics --help` shows the group and its subcommands in developer order | human: `tt robotics --help` through the forwarder build | PENDING |
-| 675.2 | On this box, `tt robotics list` shows the GR00T and X-VLA bundles and nothing that is not a robotics model (perception models marked as such, v3 D5); today the Hub tags six (GR00T N1.5, N1.6, N1.7, X-VLA, RLDX-1-PT, RLDX-1-PT-IMG; v3 D18) | human | PENDING |
-| 675.3 | Verified and unverified bundles differ visibly in the table and in `--json` | human + test | PENDING |
-| 675.4 | `tt robotics list` and `tt model list` return the same data for the same model | test comparing both JSONs on this box | PENDING |
-| 675.5 | Tests cover the filter and the JSON shape | tests | PENDING |
+| 675.1 | `tt robotics --help` shows the group and its subcommands in developer order | human: `tt robotics --help` through the forwarder build | PENDING: passes as `tt-robotics --help` on main 617c7f1 (Run, then Reference app; `evidence/core/675-human.md`, lead `evidence/lead/core675-pass.txt`); the run through cli's integration tt is next |
+| 675.2 | On this box, `tt robotics list` shows the GR00T and X-VLA bundles and nothing that is not a robotics model (perception models marked as such, v3 D5); today the Hub tags six (GR00T N1.5, N1.6, N1.7, X-VLA, RLDX-1-PT, RLDX-1-PT-IMG; v3 D18) | human | PASS: 6 policies + 5 perception rows, nothing else (`evidence/core/675-human.md`, lead `evidence/lead/core675-pass.txt`); policies matched by known ids until tt reports `pipeline_tag` (cli 3e4f64c) |
+| 675.3 | Verified and unverified bundles differ visibly in the table and in `--json` | human + test | PASS: `✓ verified` vs `unverified` in the table, `verified` in `--json`, the speech co-host is the unverified row; test with an unverified row (`evidence/core/675-human.md`, lead `evidence/lead/core675-pass.txt`) |
+| 675.4 | `tt robotics list` and `tt model list` return the same data for the same model | test comparing both JSONs on this box | PASS: 11 models compared on this box, 0 different (verified, cached, hardware) (`evidence/core/675-human.md`, lead `evidence/lead/core675-pass.txt`); `test_an_installed_bundle_is_one_row_with_tt_s_data` |
+| 675.5 | Tests cover the filter and the JSON shape | tests | PASS: `backend/tests/test_robotics_list.py` (21 tests) |
 | 675.UI | The Models page lists the same rows, with the same verified marking, and shows the command | human, browser | PENDING |
 
 ## DEVSTACK-676 — `tt robotics serve` — core
 
 | # | Done means | How | Status |
 |---|---|---|---|
-| 676.1 | Serving a GR00T bundle ends with a ready card and an answering endpoint | human on chip 3; N1.7 hangs here (v2 D37), so the first GR00T that starts on this box (N1.6/N1.5), else NOT RUN with the evidence | PENDING |
+| 676.1 | Serving a GR00T bundle ends with a ready card and an answering endpoint | human on chip 3; N1.7 hangs here (v2 D37), so the first GR00T that starts on this box (N1.6/N1.5), else NOT RUN with the evidence | PENDING: GR00T N1.7 and N1.6 stall at load on chip 3 (v3 D22, `evidence/policy/bundles-on-qb2.md`); policy serves X-VLA through `tt robotics serve` next |
 | 676.2 | `serve --stack` brings up the shipped stack file | human | PENDING |
-| 676.3 | An unverified bundle asks for confirmation; `--yes` skips it | human + test | PENDING |
-| 676.4 | `--dry-run`, `--detach`, `--offline`, `--json` behave as on `tt serve` | test with a fake tt + human `--dry-run` | PENDING |
-| 676.5 | Same tt-model invocation as `tt serve` for the same input | test (recorded argv of `tt serve` vs `tt robotics serve`) | PENDING |
+| 676.3 | An unverified bundle asks for confirmation; `--yes` skips it | human + test | PASS: tt's warning and `[y/N]` in a terminal, `n` serves nothing; refusal card and exit 2 without a terminal or with `--json`; `--yes` passed to tt unchanged (test) (`evidence/core/676-human.md`, lead `evidence/lead/core676-pass.txt`) |
+| 676.4 | `--dry-run`, `--detach`, `--offline`, `--json` behave as on `tt serve` | test with a fake tt + human `--dry-run` | PASS: `--dry-run` is tt's plan, `--offline`, `--json`, `--detach` as on `tt serve` (`evidence/core/676-human.md`, lead `evidence/lead/core676-pass.txt`) |
+| 676.5 | Same tt-model invocation as `tt serve` for the same input | test (recorded argv of `tt serve` vs `tt robotics serve`) | PASS: both give `tt-model --verbose serve changh95/GR00T-N1.6-3B-p150 --detach --device-id 3` on this box; `test_the_cli_hands_tt_serve_exactly_what_was_typed` (`evidence/core/676-human.md`, lead `evidence/lead/core676-pass.txt`) |
 | 676.UI | Serve from the Models page: confirmation for unverified, the command, a live log, the ready state | human, browser | PENDING |
 
 ## DEVSTACK-677 — `tt robotics status`, `stop`, `logs` — core

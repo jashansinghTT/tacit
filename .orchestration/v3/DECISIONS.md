@@ -179,3 +179,27 @@ Numbered, newest last, one paragraph each: what was decided and why. Cite them a
     X-VLA bundle without the chip and works device-free. Why: train's run is short and decides whether its chip path
     works on this box (680.2-680.4), X-VLA needs its download first anyway, and the chip would otherwise sit idle.
 
+25. **Which staged card gets the next slot (lead, 2026-12-10).** The plan enables qa after core's first merge and
+    data when cli is done, but five workers are already enabled and not done (core, policy, train, ui, cli), the limit
+    in LEAD.md. So: when cli is done its slot goes to data (686 is a whole ticket that nobody else covers), and qa
+    takes the next slot that frees; until then the lead's own pass at each merge (fresh `bash -l`, the slice's
+    commands, a browser for UI; `evidence/lead/`) stands in for qa's. docs follows when policy and train each have a
+    slice on main.
+
+26. **The lead fixes what a merge breaks on main, in the smallest commit (lead, 2026-12-10).** Merging core slice 1
+    left main's browser suite at 13 failures: the renderer writes `tt robotics demo …` now (D11), the e2e suite
+    still expected `tt tacit …`, and five pages hard-coded `tt tacit` commands that no longer exist. The lead
+    updated those strings on main (cc0c7b7) rather than wait for ui's next merge, so main stays green and a person
+    never copies a dead command; ui merges main and keeps main's strings where they conflict.
+
+27. **Chip 3 and the host this evening: X-VLA measurements, then train's window, then X-VLA again (lead, 2026-12-10).**
+    X-VLA is the only real Blackhole policy that serves here (started in about a minute, 18:53 UTC), and train is
+    ready for its first chip runs. Order: (1) policy re-serves X-VLA through `tt robotics serve` (676.1), records its
+    fixtures and runs spec, check and three quiet benches, then its `--load` bench: read-only requests to the vision
+    co-host on chip 0 and the host cores loaded for at most 2 minutes, announced to core and the lead before and
+    after, and never while train measures; policy aims to be done by 19:45 UTC. (2) policy stops X-VLA through tt
+    and hands chip 3 to train for 30 minutes (isolation probe, first 1-chip run, a real Ctrl-C); train hands it back.
+    (3) policy serves X-VLA again (about a minute) and leaves it serving for sim, the UI and qa. Why: stopping and
+    starting X-VLA costs a minute, so both cards get clean, unshared time on the chip, and nobody's numbers are
+    measured on a loaded host by accident.
+

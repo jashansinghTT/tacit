@@ -12,8 +12,9 @@ an installed bundle once per source (Hub and local); here it is one row (cached 
 
 tt detects the device by running tt-smi, which can hang for minutes while the chips are busy (it sat in
 uninterruptible sleep here on 2026-12-10), so `device_config` reads the boards from sysfs and passes `--hw`, which
-filters exactly as detection would (v3 D17). The listing is kept for CACHE_TTL_S under `$TT_ROBOTICS_HOME/cache`; when tt
-fails or times out, an older copy is used and marked stale.
+filters exactly as detection would (v3 D17). The listing is kept for CACHE_TTL_S under `$TT_ROBOTICS_HOME/run/cache`
+(`run/` is ignored in a checkout, where the home is the repository); when tt fails or times out, an older copy is
+used and marked stale.
 """
 from __future__ import annotations
 
@@ -109,9 +110,13 @@ def device_config(root: Path | None = None) -> str | None:
 
 
 # -------------------------------------------------------------------------------------------- tt
+def _cache_dir() -> Path:
+    return config.RUN_DIR / "cache"
+
+
 def _cache_file(argv: list[str]) -> Path:
     key = re.sub(r"[^a-z0-9]+", "-", " ".join(argv[3:]).lower()).strip("-") or "default"
-    return config.HOME / "cache" / f"tt-model-list-{key}.json"
+    return _cache_dir() / f"tt-model-list-{key}.json"
 
 
 def tt_models(all_: bool = False, refresh: bool = False) -> tuple[dict, list[str], float, str | None]:
@@ -187,14 +192,43 @@ def _row(r: dict, role: str, name: str, runs_here: bool | None) -> ModelRow:
                     command=commands.render_robotics("serve", r["name"])["command"])
 
 
+def _by_id(models: list) -> dict[str, list[dict]]:
+    by_id: dict[str, list[dict]] = {}
+    for r in models:
+        if isinstance(r, dict) and r.get("name"):
+            by_id.setdefault(r["name"], []).append(r)
+    return by_id
+
+
+def _policy_ids(by_id: dict[str, list[dict]]) -> tuple[list[str], bool]:
+    """The robot policies among tt's rows (v3 D18), and whether tt reported pipeline_tag at all."""
+    tagged = any("pipeline_tag" in r for g in by_id.values() for r in g)
+    return [i for i, group in by_id.items()
+            if (any(r.get("pipeline_tag") == "robotics" for r in group) if tagged else i in KNOWN_POLICIES)], tagged
+
+
+def cached_roles() -> dict[str, str]:
+    """`{model id: "policy" | "perception"}` from the copies `list` kept, whatever their age; never calls tt."""
+    roles: dict[str, str] = {}
+    try:
+        perception = [i for i, _ in perception_models()]
+    except (OSError, KeyError, ValueError):
+        perception = []
+    for f in sorted(_cache_dir().glob("tt-model-list-*.json")):
+        try:
+            by_id = _by_id(json.loads(f.read_text())["payload"]["models"])
+        except (OSError, ValueError, KeyError, TypeError):
+            continue
+        roles.update({i: "policy" for i in _policy_ids(by_id)[0]})
+        roles.update({i: "perception" for i in perception if i in by_id})
+    return roles
+
+
 def list_models(all: bool = False, cached: bool = False, refresh: bool = False) -> Listing:   # `all`: CONTRACT 2's name
     """The robotics rows of tt's catalog: policies first, then perception. `all`: every device (as `tt model list
     --all`), with `runs_here` from this box's listing; `cached`: only models whose weights are here."""
     payload, argv, fetched_at, error = tt_models(all_=all, refresh=refresh)
-    by_id: dict[str, list[dict]] = {}
-    for r in payload["models"]:
-        if isinstance(r, dict) and r.get("name"):
-            by_id.setdefault(r["name"], []).append(r)
+    by_id = _by_id(payload["models"])
     here: set[str] | None = None
     if all:
         try:
@@ -202,9 +236,8 @@ def list_models(all: bool = False, cached: bool = False, refresh: bool = False) 
         except CatalogError:
             here = None
     runs = (lambda i: True) if not all else (lambda i: (i in here) if here is not None else None)
-    tagged = any("pipeline_tag" in r for g in by_id.values() for r in g)
-    rows = [_row(_merge(group), "policy", display_name(model_id), runs(model_id)) for model_id, group in by_id.items()
-            if (any(r.get("pipeline_tag") == "robotics" for r in group) if tagged else model_id in KNOWN_POLICIES)]
+    policies, tagged = _policy_ids(by_id)
+    rows = [_row(_merge(by_id[i]), "policy", display_name(i), runs(i)) for i in policies]
     rows.sort(key=lambda m: m.id.lower())
     try:
         perception = perception_models()

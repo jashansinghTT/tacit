@@ -6,41 +6,46 @@
 
 ## v3: the `tt robotics` experience (in progress)
 
-Updated: 2026-12-10 18:09 UTC by the lead (tt-robotics-v3-lead)
+Updated: 2026-12-10 19:03 UTC by the lead (tt-robotics-v3-lead)
 
-**State: running, nothing merged yet.** The v3 team finishes every ticket of DEVSTACK-673 ("tt robotics", 674-687 and
-706 without the org transfer) inside this repository, with tt-cli as a thin forwarder (`tt robotics …` → `tt-robotics
-…`), from the terminal and the web UI, each step used once as a person would before the next. Plan:
-`.orchestration/v3/PLAN.md`; decisions: `.orchestration/v3/DECISIONS.md`; per-ticket checks:
-`.orchestration/v3/ACCEPTANCE.md` (all PENDING except 678.1, 678.3, 706.4 PASS from v2 and the Needs-you rows).
+**State: running; core's first two slices are on main.** The v3 team finishes every ticket of DEVSTACK-673 inside this
+repository, with tt-cli as a thin forwarder (`tt robotics …` → `tt-robotics …`), from the terminal and the web UI, each
+step used once as a person would before the next. Plan, decisions (26 so far), contract and per-ticket checks:
+`.orchestration/v3/{PLAN,DECISIONS,CONTRACT,ACCEPTANCE}.md`.
 
-**Works end to end:** nothing new in v3 yet. The v2 demo stack still serves (below).
+**Works end to end (on main 617c7f1):**
+- `tt-robotics --help` in the proposal's order (Run …, then Reference app: `demo`, `ui`); the reference app's verbs
+  under `demo`, old names kept as hidden aliases with one stderr line. DEVSTACK-675.
+- `tt-robotics list`: the six robotics policies (GR00T N1.5/N1.6/N1.7, X-VLA, RLDX-1-PT, RLDX-1-PT-IMG) and the
+  perception models, verified/unverified visible, same data as `tt model list`, 3.2 s, without tt's chip probe
+  (`--hw p300x2` from sysfs). 675.2-675.5 PASS. Evidence: `evidence/core/675-human.md`, `evidence/lead/core675-pass.txt`.
+- `tt-robotics serve MODEL`: exactly `tt serve` (same tt-model invocation, tt's confirmation and ready card),
+  `POST /api/robotics/serve`, and the command-job runner the UI's actions use. 676.3-676.5 PASS; a real serve (676.1)
+  comes with policy's X-VLA run. Evidence: `evidence/core/676-human.md`, `evidence/lead/core676-pass.txt`.
 
-**Runs where (18:12 UTC):** tmux `tt-robotics-v3`, workers core, policy, train, ui, cli live since 17:32 UTC (data,
-qa, docs staged). Chips 0-2 → core: vision co-host (chip 0, :21000-21004), speech co-host (chip 1, :21010-21013),
-gpt-oss-20b (chip 2, :21020, answers; Docker's own healthcheck says "unhealthy"). Chip 3 → policy: GR00T N1.7 stopped
-17:57 UTC; GR00T N1.6 container up since about 18:06 UTC, booting. App 2.0.0b2 on :8710 answers. Disk: 272 GB free.
+**Suites on main (617c7f1):** backend 285 passed, 4 skipped (3 skips: optional extras main's venv lacks); contract
+91; sim 147 passed, 15 skipped; web typecheck, lint, vitest 57, build OK; browser smoke on the mock 118 of 119 (the
+other passes alone: timing). `web/dist` rebuilt.
 
-**Found and fixed (v3 D17-D19):** from about 16:57 to 17:57 UTC every fresh open of a chip blocked inside the driver,
-so `tt-smi` and `tt model list`/`tt serve` (which call it with no timeout) hung. The cause was GR00T N1.7, spinning on
-chip 3 since 01:49 UTC; policy stopped it through `tt model stop`, chip 3 re-initialised at 17:57:03 UTC, and the
-blocked opens returned. TT-Robotics still never opens a chip to look at it (sysfs; `--hw`/`--device` to tt); a tt-cli
-issue draft is in `.orchestration/v3/tickets/tt-cli-smi-timeout.md`. PyPI is slow here (about 77 KB/s per stream);
-the Hub is fast (about 10 MB/s for model weights).
+**On branches, not merged yet:** policy (contract, schemas, fixtures for four bundles, reference server on the
+contract, `spec`, `check`, `bench`), train (`train` installs tt_rsl_rl and trained cartpole on the CPU in 21.7 s, a real
+Ctrl-C keeps a checkpoint; chip holders without opening a chip), ui (Models page on mocks, IA approved, D21), cli
+(forwarder, `pipeline_tag`, first-use line; integration tt in staging, PyPI-bound).
 
-**Progress:** cli has the forwarder (d5100e4) and `pipeline_tag` in `tt model list --json` (3e4f64c, the six
-Hub-tagged robotics bundles) on `jashan/tt-robotics`; its integration tt is in staging. core's `list` reads the device
-from sysfs (`--hw p300x2`, 0.6 s). policy's slice 1 is committed on `v3/policy` (contract, schemas, fixtures for all
-four bundles, the reference server on the contract, `spec`, `check`); GR00T N1.6 is being served on chip 3 since
-18:01 UTC (image loaded, weights downloading). ui's information architecture is approved (v3 D21): Models is the
-home page (Running, Models, Stacks), Robotics and Reference app groups in the sidebar; it merges after core's
-`list` slice, with the list on the real API.
+**Runs where (19:03 UTC):** tmux `tt-robotics-v3`: core, policy, train, ui, cli (data, qa, docs staged; D25). Chips
+0-2 → core: vision co-host (chip 0, :21000-21004), speech co-host (chip 1, :21010-21013), gpt-oss-20b (chip 2,
+:21020). Chip 3 → policy: X-VLA (`changh95/xvla-base-p150`) serving since about 18:57 UTC, the first real Blackhole
+policy on this box this round (GR00T N1.7 and N1.6 stalled at load, D19, D22); by D27 policy measures it, lends chip 3
+to train for 30 minutes, then serves it again. App 2.0.0b2 on :8710. Disk: 249 GB free. PyPI and GitHub are slow here,
+the Hub is fast; opening a chip blocks while a hung server holds one (D17).
 
-**Needs you:** nothing now. Later: push and tag, the tt-cli PR (and the tt-smi timeout issue), the org moves, Jira
-updates (drafts in `.orchestration/v3/tickets/`).
+**Needs you:** nothing now. Findings for you to pass on: GR00T N1.7 and N1.6 both stall at load on this box
+(`evidence/policy/bundles-on-qb2.md`), and tt-cli lacks a timeout on its tt-smi probe
+(`.orchestration/v3/tickets/tt-cli-smi-timeout.md`). Later: push and tag, the tt-cli PR, the org moves, Jira updates.
 
-**Next:** core's layout slice and cli's forwarder build are the first reviews expected; policy writes the contract
-device-free, train installs tt_rsl_rl on the CPU backend, ui builds the Models page on mocks.
+**Next:** core `status`/`stop`/`logs` (677); policy serves X-VLA and its slice comes for review; train finishes its
+chip setup (sfpi from GitHub) and gets chip 3 after X-VLA; ui merges main and brings step 1 back; cli's forwarder pass
+against main; data takes cli's slot when cli is done.
 
 ## v2 (in progress)
 
