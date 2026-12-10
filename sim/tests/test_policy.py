@@ -72,3 +72,22 @@ def test_tiny_runs_do_not_crash_the_scheduler(tmp_path, tiny_policy, epochs, epo
     res = train_policy(tiny_policy["demos"].path, tmp_path / "p.pt", epochs=epochs, batch_size=64,
                        epoch_samples=epoch_samples)
     assert len(res["loss_curve"]) == epochs
+
+
+def test_a_policy_saved_before_the_rename_still_loads(tmp_path, tiny_policy):
+    """Runs made by Tacit say `tacit-bc-chunk-mlp/1`; deploy, sim and the policy server must still load them."""
+    import torch
+
+    from tt_robotics_sim import serve
+    from tt_robotics_sim.policy import PolicyController, policy_info
+
+    ck = torch.load(tiny_policy["train"]["policy_path"], map_location="cpu", weights_only=False)
+    old = tmp_path / "best.pt"
+    torch.save({**ck, "format": "tacit-bc-chunk-mlp/1"}, old)
+    assert policy_info(old)["format"] == "tacit-bc-chunk-mlp/1"
+    assert PolicyController(old).chunk == ck["config"]["chunk"]
+    assert serve._load(old)[0]["format"] == "tacit-bc-chunk-mlp/1"
+    bad = tmp_path / "bad.pt"
+    torch.save({**ck, "format": "something-else/1"}, bad)
+    with pytest.raises(ValueError, match="not a tt-robotics-bc-chunk-mlp/1 checkpoint"):
+        policy_info(bad)

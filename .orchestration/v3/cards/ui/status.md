@@ -1,23 +1,25 @@
 # Status: ui
 
 State: running
-Updated: 2026-12-10 19:58 UTC
+Updated: 2026-12-10 20:09 UTC
 
 ## Works
 
-- Step 1 merged into main (`a729af3`). `v3/ui` = main + step 2.
-- Step 2 on mocks (their endpoints are not on main; D21 lines there):
-  - Train `47309f2`: chips and holders, train's tasks, start (CPU or free chips; train's chips_busy refusal), live log,
-    runs with reward curve (real metrics.csv curves in the mock), checkpoint, playback with its task check.
-  - Datasets `02452e1`: validate a LeRobot dataset or ROS 2 bag against a running policy's spec field by field,
-    convert, validate the copy; fine-tuning "not available". Shapes proposed to data via the lead
-    (`evidence/ui/proposal-apis.md`, also train's video URL and metrics endpoint, core's stacks and bundle field).
-  - vitest 94 (train mock 7, datasets mock 6); e2e train.spec 7/7, datasets.spec 7/7, axe light/dark on both pages.
+- 20:09 UTC: acting on train's 20:06 message (its built shapes, f1b34a7): the player reads SimResult.video_url,
+  metrics rows count iterations from 1 (episode_length may be null), POST /train and /sim answer {job} only. Small
+  commit on top of 552d0ba, then review again at the new SHA.
+
+- Step 2 ready for review at **`552d0ba`** (handoff.md; main merged: core 1-3, policy 1): the model page (on main
+  since step 1; Spec and Check now real on X-VLA), Train `47309f2` and Datasets `02452e1` on mocks with D21 lines on
+  main. Gate: typecheck, lint clean; vitest 94/94; mock smoke 160/160 (alone); real :8740: Spec + Check on X-VLA
+  (`682-683-ui-real.txt`, the copied curl works), axe `/train` and `/datasets` light+dark 4/4.
+- Step 1 on main (`a729af3`): 675.UI PASS, 676.UI confirmation + command, 677.UI up to Stop's confirmation.
 
 ## Next
 
-Slice gate: full mock smoke alone, the real :8740 (current main) with /train and /datasets showing their D21 lines
-and axe there, mock walk-through for 680.UI/686.UI (no real endpoints yet), verification report, review.
+After review: 676.UI's live log and ready state when policy re-serves X-VLA from :8740 (~20:28Z); each page on the
+real API as train's and data's endpoints merge, with their human passes; optional Chip and Port fields in the Serve
+dialog if policy asks.
 
 ## Blockers
 
@@ -25,14 +27,9 @@ None. In review.
 
 ## For the lead
 
-- Review step 1 at `e628682` (handoff.md). :8740 (main's backend at `64756e2` with my web) is up for your look.
-- A second Playwright run in this worktree at 19:31:55 (port 5788) overlapped mine: two runs share web/test-results.
-  My gate runs above were made alone afterwards.
-- 676.UI live log and ready state need a real serve, 677.UI a real stop: both on chips I do not own (a window, or
-  the owner pressing the button once while I watch).
-- For core: `GET /api/robotics/stacks`; status rows of a co-host's members carry the member's model name, so the
-  catalog cannot tell that the co-host bundle (speech) runs; a `bundle` field on the row would let it say so.
-- For train: `SimResult.video` as a URL, and `GET /train/runs/{id}/metrics` for the reward chart.
+- Review step 2 at `552d0ba` (handoff.md, `evidence/ui/step2-verification.md`).
+- Proposals for data, train and core: `evidence/ui/proposal-apis.md`.
+- A real Bench needs a window on policy's model; :8740 stays up for policy's 676.UI serve at ~20:28Z.
 
 ## Needs the user
 

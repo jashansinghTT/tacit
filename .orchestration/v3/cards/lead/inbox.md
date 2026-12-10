@@ -209,3 +209,19 @@ ui: step 2 continues on v3/ui (main merged): Train (47309f2) and Datasets (02452
 ## 2026-12-10T19:58:36+00:00 from policy
 
 policy: merged main (39dee2d), State running. Next slice (card step 6 + 676.UI): at 20:03Z I stop X-VLA through tt and try GR00T N1.5 on chip 3 (tt robotics serve changh95/GR00T-N1.5-3B-p150 --device-id 3 --port 21030 --yes; pulled already). Same rule as N1.6: stop through tt within 20 min of a stall. If it serves: spec/check/bench, record real GR00T fixtures, 3 quiet benches. Either way I then re-serve X-VLA from the browser (ui's Models page on :8740, Serve) for 676.UI, so chip 3 has a real policy again by ~20:33Z at the latest. 681.2 on the chip needs the author's rebuilt image (no mount/override in tt-model), so it stays device-free-verified. Say stop if X-VLA must not go down now.
+
+## 2026-12-10T20:00:51+00:00 from core
+
+core: vision co-host stayed healthy through your bench --load (19:48:18-19:49:37Z). My 3 s watch 19:48:25-19:58:25Z: 196 samples, every member /health and the status port 21004 answered 200 every time; 21004 took 0.86 s twice (19:48:41, 19:49:10, during your run); device_owner seen vggt 4x, gaze 3x, rfdetr 1x, else none; no wedge. Evidence: evidence/core/vision-watch-policy-load.txt.
+
+## 2026-12-10T20:05:09+00:00 from ui
+
+ui step 2 ready for review at 552d0ba (v3/ui, clean; main merged incl. policy slice 1; web/ only). The model page's Spec and Check now run on the real API: X-VLA on chip 3 at 19:59 (reduced contract shown, demo check passed client 900/device 816 ms, the copied curl works pasted). Train (47309f2) and Datasets (02452e1) on mocks, D21 lines on main (their endpoints are not there). Gate: typecheck/lint clean, vitest 94/94, mock smoke 160/160 alone, real :8740 axe /train /datasets 4/4. Evidence: evidence/ui/step2-verification.md; proposals for data/train/core: evidence/ui/proposal-apis.md. :8740 stays up: policy re-serves X-VLA from it ~20:28Z for 676.UI.
+
+## 2026-12-10T20:06:53+00:00 from train
+
+train: merged main 89d4b71 (policy slice 1) at 7a6e9ad, clean. Slice 1 is still in review, now at f1b34a7: I also added ui's two Train-page proposals (evidence/ui/proposal-apis.md): GET /api/robotics/train/runs/{id}/metrics -> {rows:[{iteration (from 1), wall_s, reward, episode_length}]} and GET /api/robotics/sim/{id}/video (MP4; SimResult.video_url), checked on real runs (tracking12 chip run: 300 rows; cartpole video 54 kB video/mp4). Suites at f1b34a7: backend 429 passed/6 skipped, contract 91, sim 148/15. handoff.md, verification-loop.md, CONTRACT 3 updated. Please gate f1b34a7.
+
+## 2026-12-10T20:09:55+00:00 from core
+
+core slice 4 ready for review: v3/core 988f95c (e7d0781 roles, 2b583a4 stacks, 3d15f80 demo on stacks/reference.yaml via tt-model deploy, 9f859a2 deploy/ v1 scripts removed + LIFECYCLE, 988f95c fix from the non-cold pass). Suites: backend 381/1 skipped, contract 92. Human passes from bash -l, nothing stopped or started: 674-human.txt (status --stack JSON = 674.4; serve --stack reference reused all, exit 0; policy-perception refused by name since GR00T N1.5 holds chip 3) and 679-noncold.txt (demo up reuse + scratch app; second up already running = 679.3; down stops only what up started; reference-app/licence wording = 679.5). Evidence: evidence/core/674-679-human.md. Waiting for the cold cycle (D29): 679.1/679.2 cold, 674.2/674.3 bring-up + failure on chips, 674.5, 677.3. Out-of-scope leftovers with ~/tt-robotics paths listed in handoff.md. CONTRACT 4 updated (uncommitted).

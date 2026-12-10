@@ -24,6 +24,8 @@ from .env import SimEnv
 from .features import ACT_DIM, CHUNK, OBS_DIM, chunk_labels, observe
 
 FORMAT = "tt-robotics-bc-chunk-mlp/1"
+#: What a policy file may say it is: FORMAT, or the name it had before the rename (runs made by Tacit).
+FORMATS = (FORMAT, "tacit-bc-chunk-mlp/1")
 
 # Torch threads for training and inference. The model is small, so 2 threads lose little on a
 # quiet host and win big on a busy one: at load average 50 on this 16-core box, 8 threads took
@@ -173,7 +175,7 @@ def train_policy(demos_path: str | os.PathLike, out_path: str | os.PathLike, epo
 def policy_info(policy_path: str | os.PathLike) -> dict:
     """What a policy file was trained on: {program, trained_on, loss_curve, val_loss, format}."""
     ck = torch.load(policy_path, map_location="cpu", weights_only=False)
-    if ck.get("format") != FORMAT:
+    if ck.get("format") not in FORMATS:
         raise ValueError(f"{policy_path}: not a {FORMAT} checkpoint")
     return {k: ck.get(k) for k in ("format", "program", "trained_on", "loss_curve", "val_loss")}
 
@@ -213,7 +215,7 @@ class PolicyController:
         # The observation model (tt_robotics_sim.observe.Observer, reset per episode); None: privileged.
         self.observer = observer
         ck = torch.load(policy_path, map_location="cpu", weights_only=False)
-        if ck.get("format") != FORMAT:
+        if ck.get("format") not in FORMATS:
             raise ValueError(f"{policy_path}: not a {FORMAT} checkpoint")
         cfg = ck["config"]
         self.model = ChunkMLP(cfg["obs_dim"], cfg["chunk"], cfg["act_dim"], cfg["hidden"], cfg["layers"])

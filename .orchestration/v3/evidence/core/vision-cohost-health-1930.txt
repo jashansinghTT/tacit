@@ -1,0 +1,27 @@
+# vision co-host health check before policy's load run, Thu Dec 10 07:29:53 PM UTC 2026
+one ordinary request per member, one at a time (fixtures from this box), 3 rounds; standalone p50 (fixtures README): HaMeR 15.2 ms, Gaze-LLE 9.6 ms, RF-DETR 13.2 ms, VGGT 1112 ms
+container started 2026-12-10T19:21:03.664299789Z
+round 1 hamer   HTTP 200 0.125451s
+round 1 gaze    HTTP 200 0.047347s
+round 1 rfdetr  HTTP 200 0.038909s
+round 1 vggt    HTTP 200 1.264956s
+round 2 hamer   HTTP 200 0.034876s
+round 2 gaze    HTTP 200 0.018990s
+round 2 rfdetr  HTTP 200 0.026225s
+round 2 vggt    HTTP 200 1.220037s
+round 3 hamer   HTTP 200 0.026391s
+round 3 gaze    HTTP 200 0.025877s
+round 3 rfdetr  HTTP 200 0.035794s
+round 3 vggt    HTTP 200 1.223752s
+status: owner None {'hamer': True, 'gaze': True, 'rfdetr': True, 'vggt': True}
+log since 19:21 (errors/warnings):
+0
+cpu:
+ 850550       08:53 15.2 python -m tt_cohost.launch
+4006496    17:40:40  3.0 python -m tt_cohost.launch
+NAME            MODEL                                     ROLE        CHIPS  HEALTH  ENDPOINT                   UPTIME   GROUP
+hamer           HaMeR                                     perception  0      ready   http://127.0.0.1:21000     8m 54s   vision (reference)
+gaze            Gaze-LLE                                  perception  0      ready   http://127.0.0.1:21001     8m 54s   vision (reference)
+rfdetr          RF-DETR                                   perception  0      ready   http://127.0.0.1:21002     8m 54s   vision (reference)
+vggt            VGGT-1B                                   perception  0      ready   http://127.0.0.1:21003     8m 54s   vision (reference)
+outputs vs recorded fixtures: same keys for all four; RF-DETR 5 detections (recorded 5)

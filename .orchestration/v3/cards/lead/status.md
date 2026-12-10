@@ -1,7 +1,7 @@
 # Status: lead
 
 State: running
-Updated: 2026-12-10 20:00 UTC
+Updated: 2026-12-10 20:14 UTC
 
 ## Works
 
@@ -50,6 +50,11 @@ Updated: 2026-12-10 20:00 UTC
 - 19:50-20:00 UTC: policy slice 1 (681-684) gated at aadde51 (359/1, 91, 174/6), lead pass on X-VLA (recorded N1.7
   check, spec, check, curl pasted, wrong observations named, bench), merged 39dee2d; main 358/4, 91, sim 147/15, web
   81. ACCEPTANCE 681-684 recorded (35 PASS). policy: one --print note, then done; chip 3 (X-VLA) passes to the lead.
+- 20:00-20:15 UTC: train slice 1 gated at 7a6e9ad in a separate checkout (train had WIP): 427/6 with models present,
+  91, 148/15; lead CPU pass (train, a real SIGINT, sim --checkpoint, chips). Merged c0d0eaa, which also took f1b34a7
+  (committed between gate and merge; reviewed after: metrics/video endpoints, path checks right). Main 430/5, 91,
+  148/15. 680.2/.4/.5, 685.2 PASS. policy trying GR00T N1.5 on chip 3 (20:03), then X-VLA from the browser, then done.
+  ui's API proposals relayed to data, train, core.
 
 ## Next
 
