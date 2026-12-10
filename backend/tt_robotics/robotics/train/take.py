@@ -306,11 +306,18 @@ def _stack_up(path: str, ms: list[Model], log: Path) -> dict[str, str | None]:
         return {m.instance: None if after.get(m.instance) == "running" else why for m in ms}
 
 
-def restore(rec: dict, ui: Ui) -> bool:
-    """Serve again every model of the record that was stopped; mark each restored or failed. True when all are back."""
+def restore(rec: dict, ui: Ui, *, skip: dict[str, str] | None = None) -> bool:
+    """Serve again every model of the record that was stopped; mark each restored or failed. True when all are back.
+    `skip`: container -> why a model cannot be served now (its chip is held by something else); it stays failed."""
     ms = models(rec)
+    skip = skip or {}
+    for m in ms:
+        if m.container in skip:
+            m.state, m.error = "failed", skip[m.container]
+            ui.row("✗", f"{m.name} not served again yet", "error", None, f"{m.where()} · {skip[m.container]}")
     # a run killed between `tt model stop` and writing the record leaves a model marked running that is gone
-    todo = [m for m in ms if m.state in ("stopped", "failed") or (m.state == "running" and not _running_again(m))]
+    todo = [m for m in ms if m.container not in skip and
+            (m.state in ("stopped", "failed") or (m.state == "running" and not _running_again(m)))]
     rec["state"] = "restoring"
     _save(rec, ms)
     log = _log(rec)
@@ -395,17 +402,34 @@ def restore_pending(ui: Ui) -> list[dict]:
         ui.say(f"Run {rec['run']} took chip{'s' if len(rec['chips']) > 1 else ''} {', '.join(map(str, rec['chips']))} "
                f"at {rec['at']} and " + ("could not serve every model again" if rec.get("state") == "failed" else
                                          "ended before it served its models again"))
+        # Serve again what can come back now; a model whose chip something else holds (it may have opened the chip
+        # the moment the run let go) waits, named, for the next `train --restore`.
+        held = box.holders(include_claims=False)
+        ms = models(rec)
+        skip: dict[str, str] = {}
+        for m in ms:
+            if m.state in ("restored", "running"):
+                continue
+            again = _running_again(m)
+            busy = {c: held[c] for c in m.chips if held.get(c) is not None and held[c].name != again}
+            if busy:
+                skip[m.container] = "; ".join(f"chip {c} is held by {h.describe()}" for c, h in sorted(busy.items()))
+        chips = sorted({c for m in ms if m.state not in ("restored", "running") and m.container not in skip for c in m.chips})
+        claim = None
+        if chips:
+            try:
+                claim = box.claim(chips, f"tt-robotics train --restore ({rec['run']})",
+                                  allow=frozenset(c for m in ms if _running_again(m) for c in m.chips))
+            except box.ChipBusy as e:      # another TT-Robotics run took one meanwhile
+                raise Failure(f"Chip{'s' if len(e.busy) > 1 else ''} {', '.join(map(str, sorted(e.busy)))} "
+                              f"{'are' if len(e.busy) > 1 else 'is'} in use", detail=str(e),
+                              consequence=f"Nothing was served; the restore record stays: {tilde(_path(rec['run']))}",
+                              actions=[f"See who holds what: {_prog()} status", f"Then: {_prog()} train --restore"],
+                              code=1) from None
         try:
-            claim = box.claim(rec["chips"], f"tt-robotics train --restore ({rec['run']})",
-                              allow=frozenset(c for m in models(rec) if m.state in ("restored", "running") for c in m.chips))
-        except box.ChipBusy as e:
-            raise Failure(f"Chip{'s' if len(e.busy) > 1 else ''} {', '.join(map(str, sorted(e.busy)))} "
-                          f"{'are' if len(e.busy) > 1 else 'is'} in use", detail=str(e),
-                          consequence=f"Nothing was served; the restore record stays: {tilde(_path(rec['run']))}",
-                          actions=[f"See who holds what: {_prog()} status", f"Then: {_prog()} train --restore"], code=1) from None
-        try:
-            restore(rec, ui)
+            restore(rec, ui, skip=skip)
         finally:
-            claim.release()
+            if claim is not None:
+                claim.release()
         done.append(rec)
     return done

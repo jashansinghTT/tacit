@@ -947,3 +947,27 @@ def test_of_two_stack_files_with_the_same_instance_the_one_that_runs_it_brings_i
     monkeypatch.setattr(running, "_recipe", lambda: {"groups": []})
     (config.RUN_DIR / "stacks" / "reference.json").write_text(json.dumps({"started": {"speech": {"container": SPEECH["container"]}}}))
     assert take.plan([1])[0].stack == ref.path                           # the reference stack's record says it started it
+
+
+def test_train_restore_serves_what_it_can_and_names_who_holds_the_rest(home, tmp_path, fake_box, served):
+    from tt_robotics.robotics.train import take
+
+    before = served.models()
+    rec = take.new_record("tr_grabbed-cartpole", [1, 2], take.plan([1, 2]))
+    take.stop(rec, Ui())
+    rec["pid"] = 1 << 22                                                 # the run is gone (no such pid)
+    take.write(rec)
+    other = subprocess.Popen(["sleep", "30"])                            # something outside opened chip 2 meanwhile
+    (fake_box["dir"] / "kmd" / "2" / "pids").write_text(f"{other.pid}\n")
+    try:
+        r = CliRunner().invoke(_app(), ["train", "--restore"], env=WIDE)
+        assert r.exit_code == 1 and "Served speech again" in r.stderr
+        assert "changh95/xvla-base-p150 not served again yet" in r.stderr and f"pid {other.pid}" in r.stderr
+        assert set(served.models()) == {SPEECH["container"]} and [p["run"] for p in take.pending()] == ["tr_grabbed-cartpole"]
+    finally:
+        other.kill()
+        other.wait()
+    (fake_box["dir"] / "kmd" / "2" / "pids").write_text("")
+    r = CliRunner().invoke(_app(), ["train", "--restore"], env=WIDE)
+    assert r.exit_code == 0, r.stderr
+    assert served.models() == before and take.pending() == []
