@@ -56,9 +56,15 @@ def serve(body: ServeBody):
     would ask), a model already serving (409 already_running), a model `tt robotics list` does not show (404)."""
     from .. import commands, jobs
     from . import serving
+    if body.stack and body.model:
+        return _err(400, "bad_request", "Give a model or a stack, not both.", {"next_step": commands.render_robotics("list")["command"]})
     if body.stack:
-        return _err(400, "unsupported", "Serving a stack file is not in this build yet.",
-                    {"next_step": commands.render_robotics("list")["command"]})
+        got = _stack_or_error(body.stack)
+        if isinstance(got, JSONResponse):
+            return got
+        cmd = commands.render_robotics("serve", stack=body.stack, json=True)
+        job = jobs.run_command(cmd["argv"], "serve")
+        return {"job": job.to_dict(), "command": job.cli}
     if not body.model:
         return _err(400, "bad_request", "Say which model to serve.", {"next_step": commands.render_robotics("list")["command"]})
     try:
@@ -124,9 +130,15 @@ def stop(body: StopBody):
     """Start `tt robotics stop NAME --json` as a job (kind `stop`); 404 for a name nothing runs under, 400 for a
     co-host member alone (its co-host stops with all its members)."""
     from .. import commands, jobs
+    if body.stack and body.name:
+        return _err(400, "bad_request", "Give a name or a stack, not both.", {"next_step": commands.render_robotics("status")["command"]})
     if body.stack:
-        return _err(400, "unsupported", "Stopping a stack file is not in this build yet.",
-                    {"next_step": commands.render_robotics("status")["command"]})
+        got = _stack_or_error(body.stack)
+        if isinstance(got, JSONResponse):
+            return got
+        cmd = commands.render_robotics("stop", stack=body.stack, json=True)
+        job = jobs.run_command(cmd["argv"], "stop")
+        return {"job": job.to_dict(), "command": job.cli}
     if not body.name:
         return _err(400, "bad_request", "Say what to stop.", {"next_step": commands.render_robotics("status")["command"]})
     _, error = _container_of(body.name)
@@ -149,6 +161,36 @@ def logs(name: str, tail: int = 200):
     res = model_log(row.target, container=row.container, tail=max(1, min(int(tail), 5000)), capture=True)
     return {"name": name, "lines": res["lines"], "command": commands.render_robotics("logs", name, follow=True)["command"],
             "code": res["code"]}
+
+
+def _stack_or_error(name: str):
+    """The stack a request names, or a 404 naming the ones there are."""
+    from .. import commands
+    from . import stacks
+    try:
+        return stacks.load(name)
+    except stacks.StackError as e:
+        return _err(404 if e.code == 2 else 400, "not_found" if e.code == 2 else "bad_request", str(e),
+                    {"detail": e.detail, "next_step": commands.render_robotics("status")["command"]})
+
+
+@router.get("/stacks")
+def stacks_():
+    """The stack files TT-Robotics ships (`stacks/`), each with its instances as they are now: running (and by which
+    container), absent, or blocked (and by what); `state` up | partial | down; the commands that act on it."""
+    from .. import commands
+    from . import stacks
+    out = []
+    for st in stacks.all_stacks():
+        try:
+            states = [x.to_dict() for x in stacks.plan(st)]
+        except stacks.StackError as e:
+            return _err(502, "docker_unavailable", str(e), {"detail": e.detail})
+        running = sum(1 for x in states if x["state"] == "running")
+        out.append({"name": st.name, "path": st.path, "description": st.description, "instances": states,
+                    "state": "up" if running == len(states) else "down" if running == 0 else "partial",
+                    "commands": {v: commands.render_robotics(v, stack=st.name)["command"] for v in ("serve", "stop", "status")}})
+    return {"stacks": out}
 
 
 def routers() -> list[APIRouter]:

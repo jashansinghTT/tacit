@@ -13,6 +13,7 @@ from hatchling.builders.hooks.plugin.interface import BuildHookInterface
 ASSETS = {
     "web/dist": "tt_robotics/_web",
     "backend/tt_robotics/recipes": "tt_robotics/_recipes",
+    "stacks": "tt_robotics/_stacks",
     "models/cohost-vision": "tt_robotics/_vision",
     "sim/third_party/mujoco_menagerie": "tt_robotics/_menagerie",
     "assets.lock.json": "tt_robotics/_assets.lock.json",

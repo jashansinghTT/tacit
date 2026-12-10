@@ -22,7 +22,7 @@
         "manifest_name": "cohost-vision",
         "profile": "p150",
         "chips": "0",
-        "container": "tt-model-cohost-vision-p150",
+        "container": "tt-model-cohost-vision-p150.vision",
         "ports": [
           21000,
           21001,
@@ -41,7 +41,7 @@
         "manifest_name": "cohost-speech-blackhole",
         "profile": "p150",
         "chips": "1",
-        "container": "tt-model-cohost-speech-blackhole-p150",
+        "container": "tt-model-cohost-speech-blackhole-p150.speech",
         "ports": [
           21010,
           21011,
@@ -58,7 +58,7 @@
         "manifest_name": "gpt-oss-20b-blackhole-fast",
         "profile": "p150",
         "chips": "2",
-        "container": "tt-model-gpt-oss-20b-blackhole-fast-p150",
+        "container": "tt-model-gpt-oss-20b-blackhole-fast-p150.llm",
         "ports": [
           21020
         ],

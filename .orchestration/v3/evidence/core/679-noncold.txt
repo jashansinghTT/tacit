@@ -1,0 +1,112 @@
+# 679 non-cold pass, Thu Dec 10 08:08:17 PM UTC 2026, branch 988f95c, home /tmp/core-679-home.e6py
+
+$ tt-robotics demo up --help | sed -n "1,12p"
+# 20:08:17Z
+                                                                                                                                                      
+ Usage: tt-robotics demo up [OPTIONS]                                                                                                                 
+                                                                                                                                                      
+ Serve the reference stack (stacks/reference.yaml; reusing what runs) and start the app.                                                              
+                                                                                                                                                      
+╭─ Options ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
+│ --recipe                 <str>    Recipe name or path. [default: default]                                                                          │
+│ --port                   <int>    Pin the app's port (default: 8710, or the next free one).                                                        │
+│ --wait                   <float>  Seconds to wait for the models to be ready. [default: 1800.0]                                                    │
+│ --with-optional          <bool>   Also serve the recipe's optional groups (GR00T on chip 3), not waited for.                                       │
+│ --json                   <bool>   Print the result as JSON on stdout.                                                                              │
+│ --help           -h      <bool>   Show this message and exit.                                                                                      │
+[exit 0]
+
+$ docker ps --format "{{.Names}}" | grep tt-model; tt-robotics status --stack reference 2>&1 | tail -4
+# 20:08:17Z
+tt-model-gr00t-n1.5-3b-p150-default
+tt-model-cohost-vision-p150
+tt-model-cohost-speech-blackhole-p150
+tt-model-gpt-oss-20b-blackhole-fast-p150
+whisper  Whisper large-v3                          perception  1      ready   http://127.0.0.1:21010     18h 19m  speech (reference)
+s2pro    S2 Pro                                    -           1      ready   http://127.0.0.1:21011     18h 19m  speech (reference)
+music3   MiniMax Music 3                           -           1      ready   http://127.0.0.1:21012     18h 19m  speech (reference)
+llm      jashansinghTT/gpt-oss-20b-blackhole-fast  -           2      ready   http://127.0.0.1:21020/v1  18h 19m  (reference)
+[exit 0]
+
+$ time tt-robotics demo up
+# 20:08:19Z
+ ✓ recipe default · 4 groups  vision ready, speech ready, llm ready, gr00t blocked
+ ○ gr00t   chip 3  not served (optional): tt-model-gr00t-n1.5-3b-p150-default (gr00t-n1.5-3b-p150) holds chip 3
+ ○ vision  chip 0  already running, reused
+ ○ speech  chip 1  already running, reused
+ ○ llm     chip 2  already running, reused
+ ✓ app  http://127.0.0.1:8711  1.5s
+The reference app is running: http://127.0.0.1:8711
+   An example of what the chips do together (teach a robot by showing it), not a product.
+   Licences: HaMeR/MANO and VGGT: non-commercial · S2 Pro: Fish Audio Research Licence
+
+real	0m2.133s
+user	0m0.586s
+sys	0m0.065s
+[exit 0]
+
+$ python3 -c "import json; st=json.load(open(\"$TT_ROBOTICS_HOME/run/state.json\")); print({n: (g[\"container\"], g[\"started_by_tt_robotics\"]) for n, g in st[\"groups\"].items()}, st[\"app\"].get(\"started_by_tt_robotics\"))"
+# 20:08:21Z
+{'vision': ('tt-model-cohost-vision-p150', False), 'speech': ('tt-model-cohost-speech-blackhole-p150', False), 'llm': ('tt-model-gpt-oss-20b-blackhole-fast-p150', False)} True
+[exit 0]
+
+$ tt-robotics demo up --json
+# 20:08:21Z
+ ✓ recipe default · 4 groups  vision ready, speech ready, llm ready, gr00t blocked
+ ○ gr00t   chip 3  not served (optional): tt-model-gr00t-n1.5-3b-p150-default (gr00t-n1.5-3b-p150) holds chip 3
+The reference app is already running: http://127.0.0.1:8711
+   An example of what the chips do together (teach a robot by showing it), not a product.
+   Licences: HaMeR/MANO and VGGT: non-commercial · S2 Pro: Fish Audio Research Licence
+{
+  "ok": true,
+  "already_running": true,
+  "url": "http://127.0.0.1:8711",
+  "started": [],
+  "reused": [
+    "vision",
+    "speech",
+    "llm"
+  ]
+}
+[exit 0]
+
+$ tt-robotics demo status | head -8
+# 20:08:22Z
+ tt-robotics 2.0.0b2 (988f95c)
+ home       /tmp/core-679-home.e6py
+ app        running at http://127.0.0.1:8711 (pid 1494406)
+ recipe     default · 8 of 9 models answering · degraded: an optional group is not ready
+ chip 0     vision   HaMeR, Gaze-LLE, RF-DETR, VGGT-1B          ready  (not started by tt-robotics)
+ chip 1     speech   Whisper large-v3, S2 Pro, MiniMax Music 3  ready  (not started by tt-robotics)
+ chip 2     llm      gpt-oss-20b                                ready  (not started by tt-robotics)
+ chip 3     gr00t    GR00T N1.7                                 blocked: tt-model-gr00t-n1.5-3b-p150-default (gr00t-n1.5-3b-p150) holds chip 3  (optional)  (not started by tt-robotics)
+[exit 0]
+
+$ tt-robotics demo down --json
+# 20:08:22Z
+ ✓ app  stopped
+ ○ llm     left running (it was running before demo up)
+ ○ speech  left running (it was running before demo up)
+ ○ vision  left running (it was running before demo up)
+{
+  "ok": true,
+  "app": "stopped",
+  "stopped": [],
+  "left_running": [
+    "llm",
+    "speech",
+    "vision"
+  ],
+  "gone": []
+}
+[exit 0]
+
+$ docker ps --format "{{.Names}}" | grep tt-model
+# 20:08:23Z
+tt-model-gr00t-n1.5-3b-p150-default
+tt-model-cohost-vision-p150
+tt-model-cohost-speech-blackhole-p150
+tt-model-gpt-oss-20b-blackhole-fast-p150
+[exit 0]
+
+# done Thu Dec 10 08:08:23 PM UTC 2026

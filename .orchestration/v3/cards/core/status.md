@@ -1,41 +1,29 @@
 # Status: core
 
-State: running
-Updated: 2026-12-10 19:46 UTC
+State: review
+Updated: 2026-12-10 20:09 UTC
 
 ## Works
 
-- On main: slice 1 (675: layout, `list`, GET /models), slice 2 (676: `serve`, `jobs.run_command`, POST /serve),
-  slice 3 (677: `status`, `stop NAME`, `logs NAME` and their API) with follow-ups (4b94092).
-- Vision co-host restarted (D28, 19:21Z) and checked healthy for policy's capped load run (19:29:53Z).
-- On `v3/core`, not yet in review (slice 4, steps 5-6 in progress):
-  - `e7d0781` roles do not depend on the catalog copy (lead's 19:31Z finding): a co-host member's role is its own
-    (S2 Pro, MiniMax Music 3: none; Whisper: perception); perception bundles from the recipe; policies from tt's
-    catalog, read once (20 s max) when no copy exists, else the known ids. Test with and without the copy; live:
-    same roles both runs (4.0 s with the one catalog read, then 1.5 s).
-  - `2b583a4` stacks: `serve --stack`, `stop --stack`, `status --stack`, GET /api/robotics/stacks, POST /serve and
-    /stop with `stack` as jobs; `stacks/reference.yaml` (vision, speech, llm on chips 0-2) and
-    `stacks/policy-perception.yaml` (vision co-host + X-VLA, no language model). Reuse what runs on its chips,
-    refuse a held chip by name, start the rest with one `tt-model deploy up` (rollback / `--keep-going` are
-    tt-model's), exit 0 only when every endpoint answers, `stop --stack` stops only what the stack started.
-    tt-model lookup per D16 (exit 7 when it has no deploy). Stacks ship in the wheel (hatch_build.py + sdist list:
-    asked the lead 19:37Z). 19 tests (fake tt-model deploy + fake docker).
-  - Live, nothing started or stopped (19:45Z): `serve --stack policy-perception` reused vision (chip 0) and X-VLA
-    (chip 3), every endpoint answered, exit 0; a scratch stack asking for GR00T N1.6 on chip 3 was refused by name
-    ("chip 3 is held by tt-model-xvla-base-p150-default (changh95/xvla-base-p150)"), nothing started, exit 1;
-    `status --stack reference|policy-perception` lists instances with chips, ports, endpoints and health (674.4).
-  - Backend 330 passed / 1 skipped, contract 91 (before the last card-wording fix; stacks tests 19/19 after it).
+- On main: slice 1 (675), slice 2 (676), slice 3 (677) and follow-ups (4b94092).
+- Slice 4 in review, `v3/core` **988f95c** (handoff.md): roles independent of the catalog copy (e7d0781); stacks:
+  `serve/stop/status --stack`, GET /stacks, stack jobs, `stacks/reference.yaml` + `stacks/policy-perception.yaml`
+  in the wheel (2b583a4, lead's OK 19:48Z); the reference app on `stacks/reference.yaml` through `tt-model deploy`
+  with GR00T only `--with-optional` and the reference-app/licence wording (3d15f80); v1 deploy scripts removed and
+  LIFECYCLE.md (9f859a2); one note per blocked optional group (988f95c).
+- Suites on 988f95c: backend 381 passed / 1 skipped, contract 92.
+- Human passes, nothing stopped or started (D29): `674-human.txt` (20:08Z: status --stack JSON; serve --stack
+  reference reused all, exit 0; policy-perception refused by name: chip 3 held by GR00T N1.5); `679-noncold.txt`
+  (20:05Z: demo up reused the three groups and started a scratch app; second up "already running", started [];
+  down stopped only the app). Evidence: `evidence/core/674-679-human.md`.
+- Policy's capped load run (19:48:18-19:49:37Z) watched: the vision co-host stayed healthy
+  (`vision-watch-policy-load.txt`, 196 samples, no failure). CONTRACT 4 updated in ~/tacit.
 
 ## Next
 
-1. Step 5: `demo up/down` on `stacks/reference.yaml` through `robotics.stacks` (reuse, held-chip refusal, rollback of
-   only what it started, optional GR00T from the recipe only when asked, the app, "already running"); recipe
-   takes model/chips/port/profile from the stack file; recognise both container names (deploy's
-   `….<instance>` and the running stack's old names); output says reference app and the non-commercial models;
-   remove `deploy/stack.sh`, `pull-models.sh`, `stack.yaml`, hard-coded paths; docs/LIFECYCLE.md; CONTRACT 4.
-2. D29 proofs that need no cold stop (second `demo up` says already running live; rollback/down-only-mine on fakes),
-   then review. The cold `demo down`/`up` once through tt after this evening's chip-3 work.
-3. Watch policy's capped load run on the vision co-host when they start it.
+1. After review: the cold `demo down`/`up` cycle once through tt when the lead schedules it (D29): 679.1, 679.2,
+   674.2/674.3 on chips, 674.5, 677.3. If a guard refuses, stop there and report its wording.
+2. Then: anything left on 706 (code) and whatever the lead routes to core.
 
 ## Blockers
 
@@ -43,11 +31,8 @@ None.
 
 ## For the lead
 
-- The CONTRACT 4 example stack is `stacks/policy-perception.yaml` (X-VLA, the policy that serves here), not
-  `gr00t-perception.yaml` (GR00T stalls at load on this box, D22); ACCEPTANCE 674.2 names the old file. The
-  comments in it show the GR00T swap and how to add a language model.
-- Packaging: two lines outside my scope (hatch_build.py ASSETS, pyproject sdist list) so `stacks/` ships; asked
-  19:37Z, in 2b583a4.
+- Hard-coded `~/tt-robotics` paths and references to the removed scripts outside my scope: listed in handoff.md.
+- Cold-cycle plan in handoff.md.
 
 ## Needs the user
 

@@ -55,6 +55,7 @@ def _asset(packaged: str, in_checkout: str) -> Path:
 WEB_DIST = Path(os.environ["TT_ROBOTICS_WEB_DIST"]) if os.environ.get("TT_ROBOTICS_WEB_DIST") else _asset("_web", "web/dist")
 WEB_PUBLIC = ROOT / "web" / "public" if ROOT else WEB_DIST
 RECIPES_DIR = _asset("_recipes", "backend/tt_robotics/recipes")
+STACKS_DIR = _asset("_stacks", "stacks")   # tt-model deployment files: the reference stack and examples
 VISION_DIR = _asset("_vision", "models/cohost-vision")
 ASSETS_LOCK = _asset("_assets.lock.json", "assets.lock.json")
 

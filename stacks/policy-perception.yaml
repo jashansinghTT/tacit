@@ -1,0 +1,14 @@
+# A robot policy with the perception models a robot app feeds it (`tt robotics serve --stack policy-perception`).
+# A tt-model deployment file, unchanged (`tt-model deploy up|down|status` read it; unknown keys are refused).
+# Instances already running with the same model on the same chips are reused; `tt robotics stop --stack` stops only
+# what this stack started.
+#
+# The policy is X-VLA, the robot policy that serves on a QuietBox 2 today. GR00T N1.5-N1.7 take its place the same
+# way (model: changh95/GR00T-N1.6-3B-p150); on this box they stall at load (2026-12-10).
+# No language model is part of this stack. To add one, give it its own chip, for example:
+#   - {name: llm, model: jashansinghTT/gpt-oss-20b-blackhole-fast, profile: p150, chips: [2], port: 21020}
+# HaMeR (MANO) and VGGT, in the vision co-host, are licensed for non-commercial use only.
+deployment: policy-perception
+instances:
+  - {name: vision, model: tt-robotics/cohost-vision, profile: p150, chips: [0], port: 21000}
+  - {name: policy, model: changh95/xvla-base-p150, profile: default, chips: [3], port: 21030}

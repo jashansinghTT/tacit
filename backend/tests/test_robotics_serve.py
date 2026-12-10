@@ -203,7 +203,7 @@ def test_api_refuses_what_already_serves_and_what_list_does_not_show(api, monkey
     r = c.post("/api/robotics/serve", json={"model": "someone/not-a-robot-p150"})
     assert r.status_code == 404 and r.json()["error"]["detail"]["next_step"] == "tt robotics list"
     assert c.post("/api/robotics/serve", json={}).status_code == 400
-    assert c.post("/api/robotics/serve", json={"stack": "stacks/gr00t-perception.yaml"}).json()["error"]["code"] == "unsupported"
+    assert c.post("/api/robotics/serve", json={"stack": "nope"}).status_code == 404       # stacks: test_robotics_stacks.py
 
 
 def test_api_starts_the_serve_command_as_a_job(api, monkeypatch):
