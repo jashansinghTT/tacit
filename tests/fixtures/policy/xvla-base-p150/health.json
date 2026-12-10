@@ -1,0 +1,5 @@
+{
+ "status": "ok",
+ "model": "xvla-base",
+ "device": "Tenstorrent Blackhole p150 (ttnn device id 0)"
+}

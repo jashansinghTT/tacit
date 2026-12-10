@@ -1,0 +1,81 @@
+{
+ "model": "NVIDIA Isaac GR00T N1.6-3B",
+ "name": "GR00T-N1.6-3B-p150",
+ "version": "n16",
+ "status": "ok",
+ "task": "vision-language-action policy: camera frame(s) + language instruction + proprioceptive state -> a chunk of 16 future actions per group, physical units (flow matching, 4 Euler steps, on device)",
+ "inputs": {
+  "version": "n16",
+  "embodiment": "gr1",
+  "embodiment_id": 20,
+  "layout": "gr1",
+  "cameras": [
+   "ego_view_bg_crop_pad_res256_freq20"
+  ],
+  "frames_per_camera": 1,
+  "video_delta_indices": [
+   0
+  ],
+  "frame_order": "one frame per camera (the current observation)",
+  "state_groups": {
+   "left_arm": 7,
+   "right_arm": 7,
+   "left_hand": 6,
+   "right_hand": 6,
+   "waist": 3
+  },
+  "state_steps": 1,
+  "action_groups": {
+   "left_arm": 7,
+   "right_arm": 7,
+   "left_hand": 6,
+   "right_hand": 6,
+   "waist": 3
+  },
+  "action_horizon": 16,
+  "noise_shape": [
+   1,
+   50,
+   128
+  ],
+  "instruction_token_budget": 24,
+  "llm_sequence_pad": 128,
+  "canonical_image_hw": [
+   256,
+   256
+  ],
+  "image_side_bounds": [
+   64,
+   4096
+  ],
+  "max_instruction_chars": 2000,
+  "default_state_dtype": "float32",
+  "frame_sizes": {
+   "rule": "any resolution with both sides within [64, 4096] px; the frame goes through the version's own eval transform (crop / resize) on the server"
+  }
+ },
+ "outputs": {
+  "actions": "{group: [action_horizon x D] floats} in the physical units of the training data: GR1 joint positions in radians; RELATIVE groups (arms, hands) are already composed with the request's state (`+ state[-1]`), `waist` is absolute",
+  "action_pred_normalized": "optional (return_normalized: true): model-space [H_pad, A_pad] fp32 chunk",
+  "timing_ms": [
+   "decode",
+   "encode",
+   "device",
+   "decode_actions",
+   "total"
+  ]
+ },
+ "limits": {
+  "batch": 1,
+  "cameras": [
+   "ego_view_bg_crop_pad_res256_freq20"
+  ],
+  "frames_per_camera": 1,
+  "instruction_token_budget": 24,
+  "image_side_bounds": [
+   64,
+   4096
+  ],
+  "frame_sizes": "any resolution with both sides within [64, 4096] px; the frame goes through the version's own eval transform (crop / resize) on the server"
+ }
+}

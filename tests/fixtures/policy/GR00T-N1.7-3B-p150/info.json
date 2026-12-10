@@ -1,0 +1,104 @@
+{
+ "model": "NVIDIA Isaac GR00T N1.7-3B",
+ "name": "GR00T-N1.7-3B-p150",
+ "version": "n17",
+ "status": "ok",
+ "task": "vision-language-action policy: camera frame(s) + language instruction + proprioceptive state -> a chunk of 40 future actions per group, physical units (flow matching, 4 Euler steps, on device)",
+ "inputs": {
+  "version": "n17",
+  "embodiment": "oxe_droid_relative_eef_relative_joint",
+  "embodiment_id": 24,
+  "layout": "droid",
+  "cameras": [
+   "exterior_image_1_left",
+   "wrist_image_left"
+  ],
+  "frames_per_camera": 2,
+  "video_delta_indices": [
+   -15,
+   0
+  ],
+  "frame_order": "2 frames per camera, oldest first: [t-15, t] (video delta_indices [-15, 0] in dataset steps)",
+  "state_groups": {
+   "eef_9d": 9,
+   "gripper_position": 1,
+   "joint_position": 7
+  },
+  "state_steps": 1,
+  "action_groups": {
+   "eef_9d": 9,
+   "gripper_position": 1,
+   "joint_position": 7
+  },
+  "action_horizon": 40,
+  "noise_shape": [
+   1,
+   40,
+   132
+  ],
+  "instruction_token_budget": 51,
+  "llm_sequence_pad": 512,
+  "canonical_image_hw": [
+   180,
+   320
+  ],
+  "image_side_bounds": [
+   64,
+   4096
+  ],
+  "max_instruction_chars": 2000,
+  "default_state_dtype": "float32",
+  "vit_grid_thw": [
+   1,
+   16,
+   28
+  ],
+  "frame_sizes": {
+   "vit_grid_thw": [
+    1,
+    16,
+    28
+   ],
+   "resized_hw": [
+    256,
+    448
+   ],
+   "eval_chain": "SmallestMaxSize(256, INTER_AREA) -> FractionalCenterCrop(0.95) -> SmallestMaxSize(256, INTER_AREA) -> smart_resize(factor 32, min 65536 px, max 16777216 px)",
+   "accepted_aspect_ratio_w_over_h": [
+    1.686,
+    1.814
+   ],
+   "accepted_examples": [
+    "16:9 (1.78, the DROID cameras: 320x180, 1280x720, 1920x1080)",
+    "7:4 (1.75)",
+    "9:5 (1.80)"
+   ],
+   "rule": "a frame is accepted when that chain lands on 256x448 (grid [1, 16, 28]): landscape frames with width / height in [1.686, 1.814]; portrait, square and 4:3 frames are refused (400)"
+  }
+ },
+ "outputs": {
+  "actions": "{group: [action_horizon x D] floats} in the physical units of the training data: DROID: `eef_9d` = [x, y, z (m), rot6d (6, the first two rows of the rotation matrix)] ABSOLUTE end-effector pose composed from the request's `eef_9d` state (`T_abs = T_state @ T_rel`, Gram-Schmidt rot6d) exactly as the reference processor does; `joint_position` (7, rad) = relative chunk + the request's joint state; `gripper_position` (1) absolute",
+  "action_pred_normalized": "optional (return_normalized: true): model-space [H_pad, A_pad] fp32 chunk",
+  "timing_ms": [
+   "decode",
+   "encode",
+   "device",
+   "decode_actions",
+   "total"
+  ]
+ },
+ "limits": {
+  "batch": 1,
+  "cameras": [
+   "exterior_image_1_left",
+   "wrist_image_left"
+  ],
+  "frames_per_camera": 2,
+  "instruction_token_budget": 51,
+  "image_side_bounds": [
+   64,
+   4096
+  ],
+  "frame_sizes": "a frame is accepted when that chain lands on 256x448 (grid [1, 16, 28]): landscape frames with width / height in [1.686, 1.814]; portrait, square and 4:3 frames are refused (400)"
+ }
+}

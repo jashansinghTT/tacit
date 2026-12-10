@@ -1,0 +1,6 @@
+{
+ "bundle": "changh95/xvla-base-p150",
+ "revision": "65eed418eecbe6d9cd94aa467b47041255719007",
+ "source": "derived",
+ "how": "Built from the bundle's server code (code/tt/server/app.py: health(), info(), predict() with the lifespan's values for lerobot/xvla-base: 3 views, state 8 of 20, chunk 30 x 20, ee6d, 32 tokens); no server ran. X-VLA has no /demo, so there is no demo.json. predict.json: row 0 of the actions and the timing are the model card's example response; the card shortens the array, so rows 1-29 repeat row 0 (shape only)."
+}

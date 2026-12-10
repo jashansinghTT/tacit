@@ -1,0 +1,156 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/tenstorrent/tt-robotics/schemas/policy-server/demo.schema.json",
+  "$defs": {
+    "Expected": {
+      "additionalProperties": true,
+      "properties": {
+        "actions": {
+          "additionalProperties": {
+            "anyOf": [
+              {
+                "items": {
+                  "items": {
+                    "type": "number"
+                  },
+                  "type": "array"
+                },
+                "type": "array"
+              },
+              {
+                "items": {
+                  "type": "number"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "description": "the reference chunk for the demo request",
+          "title": "Actions",
+          "type": "object"
+        },
+        "gates": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Gates"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "actions"
+      ],
+      "title": "Expected",
+      "type": "object"
+    },
+    "Gates": {
+      "additionalProperties": true,
+      "properties": {
+        "smoke_pcc_min_actions": {
+          "anyOf": [
+            {
+              "maximum": 1,
+              "minimum": -1,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "lowest Pearson correlation of all actions vs expected that passes",
+          "title": "Smoke Pcc Min Actions"
+        }
+      },
+      "title": "Gates",
+      "type": "object"
+    },
+    "PredictRequest": {
+      "additionalProperties": true,
+      "description": "`POST /predict` body: one observation (batch 1). Servers accept their own extra knobs (seed, noise, ...).",
+      "properties": {
+        "images": {
+          "additionalProperties": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "description": "camera -> base64 PNG/JPEG frame, or a list of frames_per_camera frames, oldest first",
+          "title": "Images",
+          "type": "object"
+        },
+        "state": {
+          "additionalProperties": {
+            "anyOf": [
+              {
+                "items": {
+                  "items": {
+                    "type": "number"
+                  },
+                  "type": "array"
+                },
+                "type": "array"
+              },
+              {
+                "items": {
+                  "type": "number"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "description": "state group -> width floats, or state_steps rows of them",
+          "title": "State",
+          "type": "object"
+        },
+        "instruction": {
+          "description": "the language instruction (a server that does not use one ignores it)",
+          "title": "Instruction",
+          "type": "string"
+        }
+      },
+      "required": [
+        "images",
+        "state",
+        "instruction"
+      ],
+      "title": "PredictRequest",
+      "type": "object"
+    }
+  },
+  "additionalProperties": true,
+  "description": "`GET /demo`: a request that passes, and what it should return (optional).",
+  "properties": {
+    "request": {
+      "$ref": "#/$defs/PredictRequest"
+    },
+    "expected": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Expected"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    }
+  },
+  "required": [
+    "request"
+  ],
+  "title": "Demo",
+  "type": "object"
+}
