@@ -2,7 +2,7 @@
 // SPDX-FileCopyrightText: 2025-2026 Tenstorrent USA, Inc.
 
 import { describe, expect, it } from 'vitest'
-import { chipsLabel, runningById, stopsWith, toLogLines, type RunningModel } from './robotics'
+import { ageLabel, chipsLabel, runningById, stopsWith, toLogLines, type RunningModel } from './robotics'
 
 const model = (name: string, extra: Partial<RunningModel> = {}): RunningModel => ({
   name,
@@ -33,6 +33,13 @@ describe('robotics display helpers', () => {
     const all = [model('hamer', vision), model('gaze', vision), model('llm'), model('whisper', { group: 'speech', container: 'speech' })]
     expect(stopsWith(all[0], all).map((m) => m.name)).toEqual(['gaze'])
     expect(stopsWith(all[2], all)).toEqual([])
+  })
+
+  it('says how old the catalog rows are', () => {
+    expect(ageLabel(null)).toBeNull()
+    expect(ageLabel(12.4)).toBe('12 s')
+    expect(ageLabel(600)).toBe('10 min')
+    expect(ageLabel(3 * 3600 + 120)).toBe('3 h')
   })
 
   it('finds what runs by bundle id', () => {

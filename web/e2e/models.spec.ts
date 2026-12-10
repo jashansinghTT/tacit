@@ -46,7 +46,9 @@ test('verified and unverified bundles differ at a glance, and the list command f
   // a running bundle says so instead of offering Serve
   await expect(page.getByTestId('model-changh95/hamer-p150')).toContainText(/running as hamer/i)
   await expect(page.getByTestId('serve-changh95/hamer-p150')).toHaveCount(0)
-  await expect(page.getByTestId('catalog-command').getByTestId('command')).toHaveText('tt robotics list')
+  // where the rows come from: tt's own catalog command, for this box's board
+  await expect(page.getByTestId('catalog-command').getByTestId('command')).toHaveText('tt model list --include-unverified --json --hw p300x2')
+  await expect(page.getByTestId('catalog-command')).toContainText("tt's catalog for p300x2, read 12 s ago")
 
   await page.getByTestId('catalog-role-policy').click()
   await expect(catalog.locator('tbody tr')).toHaveCount(4)
@@ -54,11 +56,11 @@ test('verified and unverified bundles differ at a glance, and the list command f
   await page.getByTestId('catalog-role-all').click()
 
   await page.getByTestId('catalog-cached').click()
-  await expect(page.getByTestId('catalog-command').getByTestId('command')).toHaveText('tt robotics list --cached')
+  await expect(page.getByTestId('catalog-command').getByTestId('command')).toHaveText('tt model list --include-unverified --json --cached --hw p300x2')
   await expect(page.getByTestId(`model-${N16}`)).toHaveCount(0)
   await page.getByTestId('catalog-cached').click()
   await page.getByTestId('catalog-all').click()
-  await expect(page.getByTestId('catalog-command').getByTestId('command')).toHaveText('tt robotics list --all')
+  await expect(page.getByTestId('catalog-command').getByTestId('command')).toHaveText('tt model list --include-unverified --json --all')
   await expect(page.getByTestId('model-changh95/GR00T-N1.6-3B-n300')).toContainText('Needs n300')
 })
 
@@ -120,6 +122,29 @@ test("stopping a co-host member says its whole group goes; a model's log opens w
   const logs = page.getByTestId('logs-dialog')
   await expect(logs.getByRole('log')).toContainText('Compiling the model for the device')
   await expect(logs.getByTestId('command')).toHaveText('tt robotics logs gr00t --follow')
+})
+
+test('rows from an older read say so and can be read again', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('tt-robotics.mock.catalog', 'stale'))
+  await page.goto('/')
+  const stale = page.getByTestId('catalog-stale')
+  await expect(stale).toContainText('did not answer just now (tt model list timed out after 60 s)')
+  await expect(stale).toContainText('read 3 h ago')
+  await expect(page.getByTestId('catalog-table').locator('tbody tr')).toHaveCount(9)
+  expect(await axe(page)).toEqual([])
+  await stale.getByRole('button', { name: 'Try again' }).click()
+  await expect(stale).toBeHidden()
+  await expect(page.getByTestId('catalog-command')).toContainText('read 0 s ago')
+})
+
+test('a catalog tt cannot read says why and what to run', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('tt-robotics.mock.catalog', 'down'))
+  await page.goto('/')
+  const error = page.getByTestId('catalog-error')
+  await expect(error).toContainText("tt's catalog could not be read")
+  await expect(error.getByTestId('command')).toHaveText('tt model list --include-unverified --json --hw p300x2')
+  await expect(page.getByTestId('catalog-table')).toHaveCount(0)
+  expect(await axe(page)).toEqual([])
 })
 
 test('a box where nothing runs says how to serve the first model', async ({ page }) => {

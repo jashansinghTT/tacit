@@ -9,18 +9,21 @@
 // Switches, in localStorage before the page loads:
 //   tt-robotics.mock.robotics = 'empty'  nothing robotics runs (and the reference app is down)
 //   tt-robotics.mock.robotics = 'ready'  GR00T N1.7 answers instead of hanging at start
+//   tt-robotics.mock.catalog = 'stale'   tt's catalog failed just now: the rows are an older copy
+//   tt-robotics.mock.catalog = 'down'    tt's catalog failed and there is no copy (502 catalog_unavailable)
 import type { AppInfo, Health, ModelRow, RunningModel, StackInfo } from '../robotics'
 import { MockHttpError } from './errors'
-import { renderRobotics, type Rendered } from './commands'
+import { renderRobotics, renderTt, type Rendered } from './commands'
 import { snapshot2, startJob2, type StagePlan } from './jobs2'
 
-const scenario = () => {
+const setting = (key: string) => {
   try {
-    return localStorage.getItem('tt-robotics.mock.robotics') ?? ''
+    return localStorage.getItem(key) ?? ''
   } catch {
     return ''
   }
 }
+const scenario = () => setting('tt-robotics.mock.robotics')
 
 const CHIPS = [0, 1, 2, 3]
 
@@ -28,18 +31,18 @@ const CHIPS = [0, 1, 2, 3]
 type Seed = Omit<ModelRow, 'command'>
 
 const CATALOG: Seed[] = [
-  { id: 'changh95/GR00T-N1.7-3B-p150', name: 'GR00T N1.7 3B', role: 'policy', hardware: ['p150'], runs_here: true, cached: true, verified: true, source: 'community', size_gb: 7.4 },
-  { id: 'changh95/GR00T-N1.6-3B-p150', name: 'GR00T N1.6 3B', role: 'policy', hardware: ['p150'], runs_here: true, cached: false, verified: false, source: 'community', size_gb: 7.1 },
-  { id: 'changh95/GR00T-N1.5-3B-p150', name: 'GR00T N1.5 3B', role: 'policy', hardware: ['p150'], runs_here: true, cached: false, verified: false, source: 'community', size_gb: 6.8 },
-  { id: 'changh95/xvla-base-p150', name: 'X-VLA base', role: 'policy', hardware: ['p150'], runs_here: true, cached: true, verified: false, source: 'community', size_gb: 3.6 },
-  { id: 'changh95/hamer-p150', name: 'HaMeR', role: 'perception', hardware: ['p150'], runs_here: true, cached: true, verified: false, source: 'community', size_gb: 2.6 },
-  { id: 'changh95/gaze-lle-p150', name: 'Gaze-LLE', role: 'perception', hardware: ['p150'], runs_here: true, cached: true, verified: false, source: 'community', size_gb: 1.4 },
-  { id: 'changh95/rf-detr-p150', name: 'RF-DETR', role: 'perception', hardware: ['p150'], runs_here: true, cached: true, verified: false, source: 'community', size_gb: 0.6 },
-  { id: 'changh95/vggt-1b-p150', name: 'VGGT-1B', role: 'perception', hardware: ['p150'], runs_here: true, cached: true, verified: false, source: 'community', size_gb: 5.2 },
+  { id: 'changh95/GR00T-N1.7-3B-p150', name: 'GR00T N1.7 3B', role: 'policy', hardware: ['p150'], runs_here: true, cached: true, verified: true, source: 'HuggingFace', size_gb: 7.4 },
+  { id: 'changh95/GR00T-N1.6-3B-p150', name: 'GR00T N1.6 3B', role: 'policy', hardware: ['p150'], runs_here: true, cached: false, verified: false, source: 'HuggingFace', size_gb: 7.1 },
+  { id: 'changh95/GR00T-N1.5-3B-p150', name: 'GR00T N1.5 3B', role: 'policy', hardware: ['p150'], runs_here: true, cached: false, verified: false, source: 'HuggingFace', size_gb: 6.8 },
+  { id: 'changh95/xvla-base-p150', name: 'X-VLA base', role: 'policy', hardware: ['p150'], runs_here: true, cached: true, verified: false, source: 'HuggingFace', size_gb: 3.6 },
+  { id: 'changh95/hamer-p150', name: 'HaMeR', role: 'perception', hardware: ['p150'], runs_here: true, cached: true, verified: false, source: 'HuggingFace', size_gb: 2.6 },
+  { id: 'changh95/gaze-lle-p150', name: 'Gaze-LLE', role: 'perception', hardware: ['p150'], runs_here: true, cached: true, verified: false, source: 'HuggingFace', size_gb: 1.4 },
+  { id: 'changh95/rf-detr-p150', name: 'RF-DETR', role: 'perception', hardware: ['p150'], runs_here: true, cached: true, verified: false, source: 'HuggingFace', size_gb: 0.6 },
+  { id: 'changh95/vggt-1b-p150', name: 'VGGT-1B', role: 'perception', hardware: ['p150'], runs_here: true, cached: true, verified: false, source: 'HuggingFace', size_gb: 5.2 },
   { id: 'openai/whisper-large-v3', name: 'Whisper large-v3', role: 'perception', hardware: ['p150', 'p300'], runs_here: true, cached: true, verified: true, source: 'catalog', size_gb: 3.1 },
 ]
 // with --all: bundles for boards this box does not have
-const ELSEWHERE: Seed[] = [{ id: 'changh95/GR00T-N1.6-3B-n300', name: 'GR00T N1.6 3B', role: 'policy', hardware: ['n300'], runs_here: false, cached: false, verified: false, source: 'community', size_gb: 7.1 }]
+const ELSEWHERE: Seed[] = [{ id: 'changh95/GR00T-N1.6-3B-n300', name: 'GR00T N1.6 3B', role: 'policy', hardware: ['n300'], runs_here: false, cached: false, verified: false, source: 'HuggingFace', size_gb: 7.1 }]
 
 const row = (s: Seed): ModelRow => ({ ...s, command: renderRobotics('serve', [s.id]).command })
 const byId = (id: string) => [...CATALOG, ...ELSEWHERE].find((s) => s.id === id)
@@ -305,8 +308,16 @@ export function roboticsRoutes(): Route[] {
     ['GET', /^\/api\/robotics\/models$/, ({ url }) => {
       const all = flag(url, 'all')
       const cached = flag(url, 'cached')
+      // core's Listing: the rows, and where and when they were read (tt's own command, CONTRACT 2)
+      const command = renderTt(['model', 'list'], { include_unverified: true, json: true, cached, all, hw: all ? null : 'p300x2' }).command
+      const mode = setting('tt-robotics.mock.catalog')
+      const failed = 'tt model list timed out after 60 s'
+      if (mode === 'down') throw new MockHttpError(502, 'catalog_unavailable', `tt's catalog could not be read: ${failed}`, { next_step: command })
+      // a re-read (refresh=1) reaches tt this time
+      const stale = mode === 'stale' && !flag(url, 'refresh')
+      const age = stale ? 3 * 3600 + 120 : flag(url, 'refresh') ? 0 : 12
       const rows = [...CATALOG, ...(all ? ELSEWHERE : [])].filter((s) => !cached || s.cached).map(row)
-      return { models: rows, command: renderRobotics('list', [], { all, cached }).command }
+      return { models: rows, catalog: { device: 'p300x2', command, fetched_at: Date.now() / 1000 - age, age_s: age, stale, error: stale ? failed : null, filter: 'pipeline_tag' } }
     }],
     ['GET', /^\/api\/robotics\/status$/, () => ({ models: running(), app: app(), command: renderRobotics('status').command })],
     ['GET', /^\/api\/robotics\/stacks$/, () => ({ stacks: STACKS.map(stackInfo) })],

@@ -32,14 +32,30 @@ beforeEach(() => {
 afterEach(() => vi.restoreAllMocks())
 
 describe('mock /api/robotics', () => {
-  it('lists the catalog with a serve command per row, and the list command', () => {
+  it("lists the catalog as core's Listing: a serve command per row, and where the rows were read", () => {
     const all = call<CatalogResponse>('GET', '/api/robotics/models')
-    expect(all.command).toBe('tt robotics list')
+    expect(all.catalog).toMatchObject({ device: 'p300x2', command: 'tt model list --include-unverified --json --hw p300x2', stale: false, error: null, filter: 'pipeline_tag' })
     expect(all.models.every((r) => r.command === `tt robotics serve ${r.id}`)).toBe(true)
     expect(all.models.some((r) => !r.runs_here)).toBe(false)
     const wide = call<CatalogResponse>('GET', '/api/robotics/models?all=1&cached=1')
-    expect(wide.command).toBe('tt robotics list --all --cached')
+    expect(wide.catalog.command).toBe('tt model list --include-unverified --json --cached --all')
     expect(wide.models.every((r) => r.cached)).toBe(true)
+  })
+
+  it('a catalog tt could not read: an older copy marked stale until a re-read, or a 502 with the next step', () => {
+    localStorage.setItem('tt-robotics.mock.catalog', 'stale')
+    const old = call<CatalogResponse>('GET', '/api/robotics/models')
+    expect(old.catalog.stale).toBe(true)
+    expect(old.catalog.error).toMatch(/timed out/)
+    expect(old.catalog.age_s).toBeGreaterThan(3600)
+    expect(call<CatalogResponse>('GET', '/api/robotics/models?refresh=1').catalog.stale).toBe(false)
+    localStorage.setItem('tt-robotics.mock.catalog', 'down')
+    try {
+      call('GET', '/api/robotics/models')
+      expect.unreachable()
+    } catch (e) {
+      expect(e).toMatchObject({ status: 502, code: 'catalog_unavailable', detail: { next_step: 'tt model list --include-unverified --json --hw p300x2' } })
+    }
   })
 
   it('reports one row per co-host member, with the chip, endpoint and commands', () => {

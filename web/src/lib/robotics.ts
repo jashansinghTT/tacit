@@ -78,9 +78,30 @@ export interface StackInfo {
   commands: { serve: string; stop: string; status?: string }
 }
 
+/** Where and when the rows were read (core's `Listing`): `stale` = tt failed just now and these rows are from `fetched_at`. */
+export interface CatalogSource {
+  device: string | null
+  /** The tt command the rows come from (`tt model list --include-unverified --json --hw p300x2`). */
+  command: string
+  fetched_at: number | null
+  age_s: number | null
+  stale: boolean
+  error: string | null
+  /** `pipeline_tag`, or `known ids` with an older tt. */
+  filter: string
+}
+
+/** `tt robotics list --json` and GET /models. */
 export interface CatalogResponse {
   models: ModelRow[]
-  command?: string
+  catalog: CatalogSource
+}
+
+export interface CatalogFilter {
+  all?: boolean
+  cached?: boolean
+  /** Read tt's catalog again instead of the cached copy. */
+  refresh?: boolean
 }
 
 export interface ServeBody {
@@ -104,7 +125,7 @@ const qs = (params: Record<string, string | number | boolean | undefined>) => {
 }
 
 export const robotics = {
-  models: (f: { all?: boolean; cached?: boolean } = {}) => request<CatalogResponse>(`/api/robotics/models${qs(f)}`),
+  models: (f: CatalogFilter = {}) => request<CatalogResponse>(`/api/robotics/models${qs({ ...f })}`),
   status: () => request<StatusResponse>('/api/robotics/status'),
   stacks: () => request<{ stacks: StackInfo[] }>('/api/robotics/stacks'),
   serve: (body: ServeBody) => request<{ job: JobV2 }>('/api/robotics/serve', { method: 'POST', body }),
@@ -120,7 +141,16 @@ export const qkr = {
 }
 
 export function useCatalog(f: { all?: boolean; cached?: boolean } = {}) {
-  return useQuery({ queryKey: qkr.models(f), queryFn: () => robotics.models(f), staleTime: 30_000 })
+  return useQuery({ queryKey: qkr.models(f), queryFn: () => robotics.models(f), staleTime: 30_000, retry: false })
+}
+
+/** Reads tt's catalog again (`refresh=1`) and puts the answer where the page's query reads it. */
+export function useRefreshCatalog(f: { all?: boolean; cached?: boolean }) {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: () => robotics.models({ ...f, refresh: true }),
+    onSuccess: (data) => qc.setQueryData(qkr.models(f), data),
+  })
 }
 
 /** What runs now; polled faster while something is starting. */
@@ -165,6 +195,14 @@ export function useStop() {
 }
 
 // ---------------------------------------------------------------------------------------------- display
+
+/** `12 s`, `4 min`, `3 h`: how old the rows are. */
+export function ageLabel(s: number | null | undefined): string | null {
+  if (s == null || !Number.isFinite(s)) return null
+  if (s < 90) return `${Math.max(0, Math.round(s))} s`
+  if (s < 90 * 60) return `${Math.round(s / 60)} min`
+  return `${Math.round(s / 3600)} h`
+}
 
 export const HEALTH_LABEL: Record<Health, string> = { ready: 'Ready', busy: 'Busy', starting: 'Starting', down: 'Down' }
 

@@ -13,10 +13,11 @@ import { Tag } from '@tenstorrent/vesper/tag'
 import { TextButton } from '@tenstorrent/vesper/text-button'
 import { addToast } from '@tenstorrent/vesper/toast'
 import { Typography } from '@tenstorrent/vesper/typography'
+import { ApiError } from '@/lib/api/client'
 import { copyText } from '@/lib/clipboard'
 import { cn } from '@/lib/cn'
 import { formatDuration } from '@/lib/duration'
-import { chipsLabel, runningById, useCatalog, useRunning, useStacks, type ModelRow, type RunningModel, type StackInfo } from '@/lib/robotics'
+import { ageLabel, chipsLabel, runningById, useCatalog, useRefreshCatalog, useRunning, useStacks, type CatalogSource, type ModelRow, type RunningModel, type StackInfo } from '@/lib/robotics'
 import { CommandBlock } from '@/components/ui/CommandBlock'
 import { EmptyState } from '@/components/ui/EmptyPill'
 import { LogsDialog } from '@/components/robotics/LogsDialog'
@@ -220,6 +221,31 @@ function CatalogTable({ rows, running, onServe }: { rows: ModelRow[]; running: M
   )
 }
 
+/** Where the rows come from: tt's own command, for which board, and how long ago it answered. */
+function CatalogFrom({ source }: { source: CatalogSource }) {
+  const age = ageLabel(source.age_s)
+  const note = [
+    `tt's catalog${source.device ? ` for ${source.device}` : ''}${age ? `, read ${age} ago` : ''}.`,
+    source.filter === 'known ids' ? 'This tt has no pipeline tags, so robotics models are found by their ids.' : null,
+  ]
+    .filter(Boolean)
+    .join(' ')
+  return <CommandBlock command={source.command} label="Catalog command" note={note} className="max-w-2xl" testId="catalog-command" />
+}
+
+/** tt failed and no earlier copy exists (502 `catalog_unavailable`): why, and the tt command to run to see more. */
+function CatalogError({ error }: { error: unknown }) {
+  const next = error instanceof ApiError && typeof error.detail.next_step === 'string' ? error.detail.next_step : null
+  return (
+    <div className="flex flex-col gap-vesper-3" data-testid="catalog-error">
+      <Admonition variant="danger" size="sm">
+        {error instanceof ApiError ? error.message : 'The catalog could not be read.'}
+      </Admonition>
+      {next && <CommandBlock command={next} label="Catalog command" note="Run it on the box to see what tt says." className="max-w-2xl" />}
+    </div>
+  )
+}
+
 // -------------------------------------------------------------------------------------------- stacks
 const STACK_STATE = {
   up: { state: 'ready', label: 'Up' },
@@ -296,6 +322,7 @@ export default function ModelsPage() {
   const [allHardware, setAllHardware] = useState(false)
   const status = useRunning()
   const catalog = useCatalog({ cached: cachedOnly, all: allHardware })
+  const refreshCatalog = useRefreshCatalog({ cached: cachedOnly, all: allHardware })
   const stacks = useStacks()
   const [serveTarget, setServeTarget] = useState<ServeTarget | null>(null)
   const [stopTarget, setStopTarget] = useState<StopTarget | null>(null)
@@ -380,14 +407,22 @@ export default function ModelsPage() {
             </div>
           </div>
           {catalog.isLoading && <Skeleton height={320} className="rounded-vesper-4" />}
-          {catalog.isError && (
-            <Admonition variant="danger" size="sm">
-              The catalog could not be read: {(catalog.error as Error).message}
+          {catalog.isError && <CatalogError error={catalog.error} />}
+          {catalog.data?.catalog.stale && (
+            <Admonition
+              variant="warning"
+              subtle
+              size="sm"
+              data-testid="catalog-stale"
+              cta={{ children: refreshCatalog.isPending ? 'Reading…' : 'Try again', disabled: refreshCatalog.isPending, onClick: () => refreshCatalog.mutate() }}
+            >
+              tt&apos;s catalog did not answer just now{catalog.data.catalog.error ? ` (${catalog.data.catalog.error})` : ''}. These rows were read{' '}
+              {ageLabel(catalog.data.catalog.age_s) ?? 'earlier'} ago.
             </Admonition>
           )}
           {catalog.data && rows.length === 0 && <EmptyState title="No models match">Clear a filter to see more.</EmptyState>}
           {rows.length > 0 && <CatalogTable rows={rows} running={byId} onServe={(r) => setServeTarget({ kind: 'model', row: r })} />}
-          {catalog.data?.command && <CommandBlock command={catalog.data.command} label="List command" note="The same list in a terminal on the box." className="max-w-xl" testId="catalog-command" />}
+          {catalog.data && <CatalogFrom source={catalog.data.catalog} />}
         </Section>
 
         <Section
