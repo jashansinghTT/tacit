@@ -9,9 +9,11 @@ import { StatusIndicator } from '@tenstorrent/vesper/status-indicator'
 import { TextButton } from '@tenstorrent/vesper/text-button'
 import { TextInput } from '@tenstorrent/vesper/text-input'
 import { Typography } from '@tenstorrent/vesper/typography'
-import { data, FORMATS, type ConvertResult, type ValidationReport } from '@/lib/datasets'
+import { data, FORMATS, isConvertResult, isValidationReport, useFinetune, type ConvertResult, type Dataset, type ValidationReport } from '@/lib/datasets'
 import { notInThisBuild, useRunning } from '@/lib/robotics'
+import { CommandBlock } from '@/components/ui/CommandBlock'
 import { MONO_STATUS } from '@/components/step/status'
+import { JobProblems } from '@/components/robotics/JobProblems'
 import { JobView } from '@/components/robotics/JobView'
 import { NotInThisBuild } from '@/components/robotics/NotInThisBuild'
 import { ContractTag } from '@/components/robotics/SpecTab'
@@ -60,80 +62,91 @@ function Mono({ children, error }: { children: ReactNode; error?: boolean }) {
   )
 }
 
-/** A validation: fits or not, what the dataset holds, each spec field and where the dataset has it, the wrong ones. */
+/** What a dataset holds, as `dataset validate|convert` read it: its summary line and its streams by kind. */
+function DatasetFacts({ d, testId }: { d: Dataset; testId: string }) {
+  const kinds: [string, Dataset['cameras']][] = [
+    ['Cameras', d.cameras],
+    ['State', d.state],
+    ['Actions', d.actions],
+  ]
+  return (
+    <div className="flex flex-col gap-vesper-2 rounded-vesper-1 bg-vesper-tint-neutral-100 p-vesper-4" data-testid={testId}>
+      <Typography variant="copy-sm">
+        <span className="font-vesper-mono">{d.path}</span>
+        <span className="text-vesper-text-secondary">
+          {' '}
+          · {d.summary} · told apart by {d.layout}
+        </span>
+      </Typography>
+      <dl className="grid gap-x-vesper-6 gap-y-vesper-1 sm:grid-cols-[auto_1fr]">
+        {kinds.map(([label, xs]) => (
+          <div key={label} className="contents">
+            <Typography as="dt" variant="label-xs" className="text-vesper-text-secondary">
+              {label}
+            </Typography>
+            <Typography as="dd" variant="copy-xs-mono" className="break-words">
+              {xs.length ? xs.map((s) => (s.kind === 'camera' ? `${s.key} (${s.width}x${s.height})` : `${s.key} (${s.width})`)).join(', ') : 'none'}
+            </Typography>
+          </div>
+        ))}
+        <Typography as="dt" variant="label-xs" className="text-vesper-text-secondary">
+          Tasks
+        </Typography>
+        <Typography as="dd" variant="copy-xs" className="break-words">
+          {d.tasks.count ? `${d.tasks.count}: ${d.tasks.examples.map((t) => `“${t}”`).join(', ')}` : 'none'}
+        </Typography>
+      </dl>
+    </div>
+  )
+}
+
+/** A dataset that fits: what it holds, the policy, each field the policy reads and the stream paired with it. */
 export function ValidationView({ r }: { r: ValidationReport }) {
   return (
     <div className="flex flex-col gap-vesper-5" data-testid="validation" data-ok={r.ok}>
       <div className="flex flex-wrap items-center gap-vesper-3">
-        <StatusIndicator as="span" state={r.ok ? 'ready' : 'error'} label={r.ok ? `Fits ${r.model}` : `Does not fit ${r.model}`} className={MONO_STATUS} />
-        <ContractTag contract={r.contract} />
+        <StatusIndicator as="span" state={r.ok ? 'ready' : 'error'} label={r.ok ? `Fits ${r.policy.name}` : `Does not fit ${r.policy.name}`} className={MONO_STATUS} />
+        <ContractTag contract={r.policy.contract} />
         <Typography as="span" variant="copy-xs" className="text-vesper-text-secondary">
-          {FORMATS.find((f) => f.value === r.format)?.label ?? r.format}: {r.episodes ?? '---'} episodes, {r.frames?.toLocaleString() ?? '---'} frames
-          {r.fps ? ` at ${r.fps} fps` : ''}
+          {r.policy.takes}
         </Typography>
       </div>
-      {r.errors.length > 0 && (
-        <Table label="Fields that do not fit" testId="validation-errors" minWidth="min-w-[40rem]">
-          <Head cols={['Field', 'Problem', 'Expected', 'Got']} />
-          <tbody className="[&>tr:first-child>td]:pt-vesper-4">
-            {r.errors.map((e) => (
-              <tr key={`${e.field}-${e.problem}`} className={zebra} data-field={e.field}>
-                <td className={cell}>
-                  <Mono error>{e.field}</Mono>
-                </td>
-                <td className={cell}>
-                  <Typography as="span" variant="copy-sm">
-                    {e.problem}
-                  </Typography>
-                </td>
-                <td className={`${cell} whitespace-normal`}>
-                  <Typography as="span" variant="copy-xs" className="block max-w-xs whitespace-normal!">
-                    {e.expected ?? '---'}
-                  </Typography>
-                </td>
-                <td className={`${cell} whitespace-normal`}>
-                  <Typography as="span" variant="copy-xs-mono" className="block max-w-xs break-words whitespace-normal!">
-                    {e.got ?? '---'}
-                  </Typography>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </Table>
-      )}
-      <Table label="Each field the policy reads, and where the dataset has it" testId="validation-mapping" minWidth="min-w-[36rem]">
-        <Head cols={['Policy field', 'In the dataset', 'Shape', { sr: 'Fits' }]} />
+      <DatasetFacts d={r.dataset} testId="validation-dataset" />
+      <Table label="Each field the policy reads, and the dataset's stream for it" testId="validation-fields" minWidth="min-w-[44rem]">
+        <Head cols={['Policy field', 'In the dataset', 'Expected', 'Paired', { sr: 'Fits' }]} />
         <tbody className="[&>tr:first-child>td]:pt-vesper-4">
-          {r.mapping.map((m, i) => (
-            <tr key={`${m.spec ?? m.dataset}-${i}`} className={zebra} data-spec={m.spec ?? undefined} data-ok={m.ok} data-used={m.used !== false}>
+          {r.fields.map((f) => (
+            <tr key={f.field} className={zebra} data-field={f.field} data-ok={f.ok}>
               <td className={cell}>
-                {m.spec ? (
-                  <Mono>{m.spec}</Mono>
-                ) : (
-                  <Typography as="span" variant="copy-xs" className="text-vesper-text-secondary">
-                    not read by this policy
-                  </Typography>
-                )}
+                <Mono error={!f.ok}>{f.field}</Mono>
               </td>
-              <td className={cell}>
-                <Mono error={!m.dataset}>{m.dataset ?? 'missing'}</Mono>
+              <td className={`${cell} whitespace-normal`}>
+                <Typography as="span" variant="copy-xs-mono" className="block max-w-xs break-words whitespace-normal!">
+                  {f.found}
+                </Typography>
               </td>
-              <td className={cell}>
-                <Typography as="span" variant="copy-xs" className="text-vesper-text-secondary">
-                  {m.note ?? '---'}
+              <td className={`${cell} whitespace-normal`}>
+                <Typography as="span" variant="copy-xs" className="block max-w-xs whitespace-normal!">
+                  {f.expected}
                 </Typography>
               </td>
               <td className={cell}>
-                {m.used === false ? (
-                  <StatusIndicator as="span" state="cancelled" label="Not used" className={MONO_STATUS} />
-                ) : (
-                  <StatusIndicator as="span" state={m.ok ? 'ready' : 'error'} label={m.ok ? 'Fits' : 'Does not fit'} className={MONO_STATUS} />
-                )}
+                <Typography as="span" variant="copy-xs" className="text-vesper-text-secondary">
+                  {f.paired === 'name' ? 'by name' : f.paired === 'only one' ? 'the only one' : f.paired === '--map' ? 'by --map' : '---'}
+                </Typography>
+              </td>
+              <td className={cell}>
+                <StatusIndicator as="span" state={f.ok ? 'ready' : 'error'} label={f.ok ? 'Fits' : 'Does not fit'} className={MONO_STATUS} />
               </td>
             </tr>
           ))}
         </tbody>
       </Table>
+      {r.unused.length > 0 && (
+        <Typography variant="copy-xs" className="text-vesper-text-secondary" data-testid="validation-unused">
+          Recorded but not read by this policy: <span className="font-vesper-mono">{r.unused.join(', ')}</span>
+        </Typography>
+      )}
       {r.notes.map((n) => (
         <Typography key={n} variant="copy-xs" className="text-vesper-text-secondary">
           {n}
@@ -153,9 +166,16 @@ function Problem({ job, command, what }: { job: ReturnType<typeof useActionJob>;
   }
   if (job.problem?.kind === 'error') {
     return (
-      <Admonition variant="danger" size="sm" data-testid={`${what}-error`}>
-        {job.problem.message}
-      </Admonition>
+      <div className="flex flex-col gap-vesper-3" data-testid={`${what}-error`}>
+        <Admonition variant="danger" size="sm">
+          {job.problem.message}
+        </Admonition>
+        {job.problem.next && (
+          <Typography variant="copy-xs" className="text-vesper-text-secondary">
+            {job.problem.next}
+          </Typography>
+        )}
+      </div>
     )
   }
   return null
@@ -165,12 +185,11 @@ function Validate({ path, setPath }: { path: string; setPath: (p: string) => voi
   const status = useRunning()
   const policies = useMemo(() => (status.data?.models ?? []).filter((m) => m.role === 'policy'), [status.data])
   const [model, setModel] = useState<string | null>(null)
-  const [format, setFormat] = useState<string>('')
   const job = useActionJob<ValidationReport>()
   const chosen = model ?? policies.find((p) => p.health === 'ready' || p.health === 'busy')?.name ?? null
   return (
     <div className="flex flex-col gap-vesper-5">
-      <PathField label="Dataset (a path on the box)" value={path} onChange={setPath} testId="validate-path" help="A LeRobot dataset directory or a ROS 2 bag directory." />
+      <PathField label="Dataset (a path on the box)" value={path} onChange={setPath} testId="validate-path" help="A LeRobot dataset directory or a ROS 2 bag (MCAP), absolute or from ~. The format is found from what is there." />
       <fieldset className="flex flex-col gap-vesper-2">
         <Typography as="legend" variant="label-sm" className="pb-vesper-2 text-vesper-text-secondary">
           Against the spec of
@@ -199,49 +218,69 @@ function Validate({ path, setPath }: { path: string; setPath: (p: string) => voi
           </div>
         )}
       </fieldset>
-      <fieldset className="flex flex-col gap-vesper-2">
-        <Typography as="legend" variant="label-sm" className="pb-vesper-2 text-vesper-text-secondary">
-          Format
-        </Typography>
-        <div className="flex flex-wrap gap-vesper-5">
-          {[{ value: '', label: 'Find out' }, ...FORMATS].map((f) => (
-            <label key={f.value || 'auto'} className="flex items-center gap-vesper-2">
-              <input type="radio" name="validate-format" checked={format === f.value} onChange={() => setFormat(f.value)} className="accent-vesper-teal-500" />
-              <Typography as="span" variant="copy-sm">
-                {f.label}
-              </Typography>
-            </label>
-          ))}
-        </div>
-      </fieldset>
       <div>
-        <Button
-          type="button"
-          size="sm"
-          disabled={!path.trim() || !chosen || job.running || job.starting}
-          onClick={() => void job.start(() => data.validate({ path: path.trim(), model: chosen!, format: format || undefined }))}
-          data-testid="validate-run"
-        >
+        <Button type="button" size="sm" disabled={!path.trim() || !chosen || job.running || job.starting} onClick={() => void job.start(() => data.validate({ path: path.trim(), model: chosen! }))} data-testid="validate-run">
           Validate
         </Button>
       </div>
       <Problem job={job} command="tt robotics dataset validate PATH --model NAME" what="validate" />
       {job.jobId && <JobView jobId={job.jobId} title="Validate" onFinished={job.onFinished} />}
-      {job.result && typeof job.result.ok === 'boolean' && Array.isArray(job.result.mapping) && <ValidationView r={job.result} />}
+      {/* a dataset that does not fit fails the job: its card's detail names each field */}
+      <JobProblems job={job.finished} testId="validate-problems" />
+      {isValidationReport(job.result) && <ValidationView r={job.result} />}
+    </div>
+  )
+}
+
+function ConvertDone({ r, onValidate }: { r: ConvertResult; onValidate: (path: string) => void }) {
+  const names = Object.entries(r.names)
+  return (
+    <div className="flex flex-col gap-vesper-4" data-testid="convert-done">
+      <Typography variant="copy-sm" className="text-vesper-text-secondary">
+        Wrote {r.episodes} episode{r.episodes === 1 ? '' : 's'} ({r.frames.toLocaleString('en-US')} frames{r.dropped ? `, ${r.dropped} dropped` : ''}) to <span className="font-vesper-mono text-vesper-text-primary">{r.dst.path}</span>: {r.dst.summary}.
+      </Typography>
+      {names.length > 0 && (
+        <Table label="Each stream and its name in the copy" testId="convert-names" minWidth="min-w-[36rem]">
+          <Head cols={['In the source', 'In the copy']} />
+          <tbody className="[&>tr:first-child>td]:pt-vesper-4">
+            {names.map(([from, to]) => (
+              <tr key={from} className={zebra}>
+                <td className={cell}>
+                  <Mono>{from}</Mono>
+                </td>
+                <td className={cell}>
+                  <Mono>{to}</Mono>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </Table>
+      )}
+      {r.problems.map((p) => (
+        <Typography key={p} variant="copy-xs" className="text-vesper-text-warning">
+          {p}
+        </Typography>
+      ))}
+      <div className="flex flex-wrap items-center gap-vesper-3">
+        <TextButton type="button" variant="contrast" size="sm" onClick={() => onValidate(r.dst.path)} data-testid="convert-validate">
+          Validate the copy
+        </TextButton>
+        {r.next && <CommandBlock command={r.next} label="Next command" className="min-w-0 flex-1" testId="convert-next" />}
+      </div>
     </div>
   )
 }
 
 function Convert({ onValidate }: { onValidate: (path: string) => void }) {
   const [src, setSrc] = useState('')
-  const [to, setTo] = useState<'lerobot' | 'rosbag2'>('lerobot')
+  const [to, setTo] = useState<(typeof FORMATS)[number]['value']>('lerobot')
   const [dst, setDst] = useState('')
   const job = useActionJob<ConvertResult>()
   return (
     <div className="flex flex-col gap-vesper-5">
       <div className="grid gap-vesper-4 md:grid-cols-2">
         <PathField label="Source (a path on the box)" value={src} onChange={setSrc} testId="convert-src" />
-        <PathField label="Output" value={dst} onChange={setDst} testId="convert-dst" help="Empty: next to the source, named after the format." />
+        <PathField label="Output" value={dst} onChange={setDst} testId="convert-dst" help="Empty: next to the source, named after it and the format. It must not exist." />
       </div>
       <fieldset className="flex flex-col gap-vesper-2">
         <Typography as="legend" variant="label-sm" className="pb-vesper-2 text-vesper-text-secondary">
@@ -263,30 +302,58 @@ function Convert({ onValidate }: { onValidate: (path: string) => void }) {
           Convert
         </Button>
       </div>
-      <Problem job={job} command="tt robotics dataset convert SRC --to FORMAT" what="convert" />
+      <Problem job={job} command="tt robotics dataset convert SRC DST --to FORMAT" what="convert" />
       {job.jobId && <JobView jobId={job.jobId} title="Convert" onFinished={job.onFinished} />}
-      {typeof job.result?.episodes === 'number' && (
-        <div className="flex flex-wrap items-center gap-vesper-3" data-testid="convert-done">
-          <Typography variant="copy-sm" className="text-vesper-text-secondary">
-            Wrote {job.result.episodes} episodes ({job.result.frames.toLocaleString()} frames) to <span className="font-vesper-mono text-vesper-text-primary">{job.result.dst}</span>.
-          </Typography>
-          <TextButton type="button" variant="contrast" size="sm" onClick={() => onValidate(job.result!.dst)} data-testid="convert-validate">
-            Validate it
-          </TextButton>
-        </div>
-      )}
+      <JobProblems job={job.finished} testId="convert-problems" />
+      {isConvertResult(job.result) && <ConvertDone r={job.result} onValidate={onValidate} />}
+    </div>
+  )
+}
+
+/** Fine-tuning (`tt robotics finetune --list`): not available here, why, and what a job would need, per family. */
+function Finetune() {
+  const ft = useFinetune()
+  if (notInThisBuild(ft.error))
+    return (
+      <NotInThisBuild command="tt robotics finetune --list" testId="finetune-missing">
+        says, per model family, whether it can be fine-tuned here and what a job would need.
+      </NotInThisBuild>
+    )
+  if (!ft.data) return null
+  return (
+    <div className="flex flex-col gap-vesper-4" data-testid="finetune">
+      <Typography variant="copy-sm" className="text-vesper-text-secondary" data-testid="finetune-why-not">
+        {ft.data.families.some((f) => f.available) ? 'Some families can be fine-tuned here.' : `Not available on this box. ${ft.data.why_not}`}
+      </Typography>
+      <ul className="flex flex-col gap-vesper-3">
+        {ft.data.families.map((f) => (
+          <li key={f.name} className="flex flex-col gap-vesper-1" data-testid={`finetune-${f.name}`}>
+            <Typography variant="label-sm">
+              {f.name} <span className="text-vesper-text-secondary">· {f.available ? 'available' : 'not available'}</span>
+            </Typography>
+            <Typography variant="copy-xs" className="text-vesper-text-secondary">
+              What a job needs: {f.needs}
+            </Typography>
+            <Typography variant="copy-xs" className="text-vesper-text-secondary">
+              Meanwhile: {f.meanwhile}
+            </Typography>
+          </li>
+        ))}
+      </ul>
+      <CommandBlock command={ft.data.command} label="Fine-tuning command" className="max-w-md" />
     </div>
   )
 }
 
 /**
  * Datasets (`/datasets`, `tt robotics dataset`): check that a recorded dataset fits a running policy before training
- * on it, field by field (cameras, state, actions, instruction), and convert a ROS 2 bag to LeRobot or back.
+ * on it, field by field (cameras, state, actions, instruction), convert between ROS 2 bags and LeRobot, and whether
+ * fine-tuning is available here (the data card's commands).
  */
 export default function DatasetsPage() {
   const [path, setPath] = useState('')
   const [focus, setFocus] = useState(0)
-  // "Validate it" after a conversion: the converted path goes into the form above
+  // "Validate the copy" after a conversion: the converted path goes into the form above
   useEffect(() => {
     if (focus) document.getElementById('datasets-validate')?.scrollIntoView({ behavior: 'smooth' })
   }, [focus])
@@ -297,11 +364,11 @@ export default function DatasetsPage() {
           id="datasets-validate"
           testId="section-validate"
           title="Does a dataset fit a policy?"
-          intro="Checks a LeRobot dataset or a ROS 2 bag against the spec of a policy that runs here: each camera, state and action group the policy reads, where the dataset has it, and what does not fit."
+          intro="Checks a LeRobot dataset or a ROS 2 bag against the spec of a policy that runs here: each camera, state and action group the policy reads, the dataset's stream for it, and what does not fit."
         >
           <Validate path={path} setPath={setPath} />
         </Section>
-        <Section id="datasets-convert" testId="section-convert" title="Convert" intro="Between the two formats robot data comes in: ROS 2 bags (MCAP) and LeRobot datasets.">
+        <Section id="datasets-convert" testId="section-convert" title="Convert" intro="Between the formats robot data comes in: ROS 2 bags (MCAP) and LeRobot datasets (v3.0, or v2.1 for older tools).">
           <Convert
             onValidate={(p) => {
               setPath(p)
@@ -309,9 +376,9 @@ export default function DatasetsPage() {
             }}
           />
         </Section>
-        <Typography variant="copy-xs" className="text-vesper-text-secondary" data-testid="finetune-note">
-          Fine-tuning a GR00T-class policy on this box is not available: no VLA fine-tuning framework runs on Blackhole yet.
-        </Typography>
+        <Section id="datasets-finetune" testId="section-finetune" title="Fine-tuning">
+          <Finetune />
+        </Section>
       </div>
     </div>
   )

@@ -2,8 +2,8 @@
 // SPDX-FileCopyrightText: 2025-2026 Tenstorrent USA, Inc.
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import type { JobV2 } from '../api/types'
-import type { ConvertResult, ValidationReport } from '../datasets'
+import type { JobFailure, JobV2 } from '../api/types'
+import type { ConvertResult, Family, ValidationReport } from '../datasets'
 import { snapshot2 } from './jobs2'
 import { dataRoutes, resetData } from './datasets'
 import { resetRobotics } from './robotics'
@@ -12,15 +12,20 @@ let now = 0
 const at = (secs: number) => (now = secs * 1000)
 const routes = dataRoutes()
 
-function post(path: string, body: unknown): JobV2 {
+function call<T>(method: string, path: string, body?: unknown): T {
   const url = new URL(path, 'http://mock')
-  for (const [m, re, handler] of routes) if (m === 'POST' && url.pathname.match(re)) return (handler({ m: url.pathname.match(re)!, url, body }) as { job: JobV2 }).job
-  throw new Error(`no route ${path}`)
+  for (const [m, re, handler] of routes) if (m === method && url.pathname.match(re)) return handler({ m: url.pathname.match(re)!, url, body }) as T
+  throw new Error(`no route ${method} ${path}`)
 }
-const report = (job: JobV2) => {
+const post = (path: string, body: unknown) => call<{ job: JobV2; command: string }>('POST', path, body).job
+const finish = (job: JobV2) => {
   at(30)
   return snapshot2(job.id)!
 }
+
+const HOME = '/home/tt-robotics'
+const BRACKET = '~/datasets/example-pick-bracket-lerobot'
+const BAG = '~/datasets/example-droid-rosbag'
 
 beforeEach(() => {
   now = 0
@@ -31,64 +36,81 @@ beforeEach(() => {
 })
 afterEach(() => vi.restoreAllMocks())
 
-describe('mock /api/robotics/dataset', () => {
-  it('a LeRobot dataset recorded for the reference policy fits it, field by field', () => {
-    const job = post('/api/robotics/dataset/validate', { path: '~/datasets/example-pick-bracket-lerobot', model: 'reference-policy' })
-    expect(job.cli).toBe("tt robotics dataset validate '~/datasets/example-pick-bracket-lerobot' --model reference-policy")
-    const done = report(job)
+describe("mock /api/robotics/dataset, on data's shapes", () => {
+  it('a LeRobot dataset recorded for the reference policy fits it: a ValidationReport, field by field', () => {
+    const job = post('/api/robotics/dataset/validate', { path: BRACKET, model: 'reference-policy' })
+    // the API expands ~, so the command names the path on the box
+    expect(job.cli).toBe(`tt robotics dataset validate ${HOME}/datasets/example-pick-bracket-lerobot --model reference-policy`)
+    const done = finish(job)
     expect(done.status).toBe('done')
     const r = done.result as unknown as ValidationReport
-    expect(r).toMatchObject({ ok: true, format: 'lerobot', episodes: 50, errors: [] })
-    expect(r.mapping.map((m) => [m.spec, m.dataset, m.ok])).toEqual([
-      ['state.obs', 'observation.state', true],
-      ['actions.tcp_delta', 'action[0:3]', true],
-      ['actions.yaw_delta', 'action[3]', true],
-      ['actions.gripper', 'action[4]', true],
+    expect(r).toMatchObject({ ok: true, errors: [], unused: [], dataset: { format: 'lerobot', version: 'v3.0', episodes: 50, layout: 'feature names' }, policy: { name: 'reference-policy', contract: 'full' } })
+    expect(r.dataset.summary).toBe('LeRobot v3.0: 50 episodes, 15,000 frames, 30 fps')
+    expect(r.fields.map((f) => [f.field, f.source, f.ok, f.paired])).toEqual([
+      ['state.obs', 'observation.state.obs', true, 'name'],
+      // as data's report orders them: cameras, state, the instruction, then actions
+      ['instruction', null, true, null],
+      ['actions.tcp_delta', 'action.tcp_delta', true, 'name'],
+      ['actions.yaw_delta', 'action.yaw_delta', true, 'name'],
+      ['actions.gripper', 'action.gripper', true, 'name'],
     ])
   })
 
-  it('a ROS 2 bag that does not fit names each field, and the job fails with the report', () => {
-    const done = report(post('/api/robotics/dataset/validate', { path: '~/datasets/example-droid-rosbag', model: 'reference-policy' }))
+  it('a bag that does not fit fails the job with the card listing every field, and result {} (core runner)', () => {
+    const done = finish(post('/api/robotics/dataset/validate', { path: BAG, model: 'reference-policy' }))
     expect(done.status).toBe('failed')
-    const r = done.result as unknown as ValidationReport
-    expect(r.ok).toBe(false)
-    expect(r.errors.map((e) => [e.field, e.problem])).toEqual([
-      ['state.obs', 'missing state group'],
-      ['actions.tcp_delta', 'missing action group'],
-      ['actions.yaw_delta', 'missing action group'],
-      ['actions.gripper', 'missing action group'],
+    expect(done.result).toEqual({})
+    const card = done.error as JobFailure
+    expect(card.cause).toBe('4 fields of the dataset do not fit reference-policy')
+    expect(card.detail!.split('\n')).toEqual([
+      "state.obs: missing state group; expected 25 values; got nothing named obs (the dataset's state vectors: /observation/state/joint_position (7), /observation/state/gripper_position (1))",
+      "actions.tcp_delta: missing action group; expected 3 values; got nothing named tcp_delta (the dataset's action vectors: /action/joint_position (7), /action/gripper_position (1))",
+      "actions.yaw_delta: missing action group; expected 1 values; got nothing named yaw_delta (the dataset's action vectors: /action/joint_position (7), /action/gripper_position (1))",
+      "actions.gripper: missing action group; expected 1 values; got nothing named gripper (the dataset's action vectors: /action/joint_position (7), /action/gripper_position (1))",
     ])
-    // what the bag records that this policy does not read is listed, not counted as a fit or a failure
-    expect(r.mapping.filter((m) => m.used === false).map((m) => m.dataset)).toContain('/camera/wrist/image_raw')
+    expect(card.actions?.[0]).toMatchObject({ label: expect.stringMatching(/--map state\.obs=KEY$/) })
   })
 
-  it('the same bag against GR00T N1.7: its cameras, joints and gripper fit, its end-effector pose is missing', () => {
+  it('the same bag against GR00T N1.7: cameras, joints, gripper and the instruction fit; the end-effector pose does not', () => {
     localStorage.setItem('tt-robotics.mock.robotics', 'ready')
     resetRobotics()
     at(1)
-    const r = report(post('/api/robotics/dataset/validate', { path: '~/datasets/example-droid-rosbag', model: 'gr00t' })).result as unknown as ValidationReport
-    expect(r.errors.map((e) => e.field)).toEqual(['state.eef_9d', 'actions.eef_9d'])
-    expect(r.mapping.find((m) => m.spec === 'images.exterior_image_1_left')).toMatchObject({ ok: true, note: '1280×720' })
-  })
-
-  it('refuses before a job: a policy still starting (as GET /spec), and no path', () => {
-    expect(() => post('/api/robotics/dataset/validate', { path: '~/x', model: 'gr00t' })).toThrow(expect.objectContaining({ status: 503 }))
-    expect(() => post('/api/robotics/dataset/validate', { path: ' ', model: 'reference-policy' })).toThrow(expect.objectContaining({ status: 400 }))
-  })
-
-  it('a path with no dataset fails at reading it', () => {
-    const done = report(post('/api/robotics/dataset/validate', { path: '~/nothing-here', model: 'reference-policy' }))
+    const done = finish(post('/api/robotics/dataset/validate', { path: BAG, model: 'gr00t' }))
     expect(done.status).toBe('failed')
-    expect((done.error as { cause: string }).cause).toBe('No dataset at ~/nothing-here')
+    expect((done.error as JobFailure).detail!.split('\n').map((l) => l.split(':')[0])).toEqual(['state.eef_9d', 'actions.eef_9d'])
   })
 
-  it('converts the bag to LeRobot next to it, and the copy validates like the bag', () => {
-    const job = post('/api/robotics/dataset/convert', { src: '~/datasets/example-droid-rosbag', to: 'lerobot' })
-    expect(job.cli).toBe("tt robotics dataset convert '~/datasets/example-droid-rosbag' --to lerobot")
-    const done = report(job)
-    expect(done.result as unknown as ConvertResult).toMatchObject({ ok: true, from: 'rosbag2', to: 'lerobot', dst: '~/datasets/example-droid-rosbag-lerobot', episodes: 12 })
+  it('refuses before a job, as the API does: no path, a relative path, nothing there, a policy still starting', () => {
+    expect(() => post('/api/robotics/dataset/validate', { path: ' ', model: 'reference-policy' })).toThrow(expect.objectContaining({ status: 400, message: "Give the dataset's path." }))
+    expect(() => post('/api/robotics/dataset/validate', { path: 'datasets/x', model: 'reference-policy' })).toThrow(expect.objectContaining({ status: 400, message: "The dataset's path must be absolute or start with ~ (got 'datasets/x')." }))
+    expect(() => post('/api/robotics/dataset/validate', { path: '~/nothing-here', model: 'reference-policy' })).toThrow(expect.objectContaining({ status: 404, message: `No dataset at ${HOME}/nothing-here.` }))
+    expect(() => post('/api/robotics/dataset/validate', { path: BAG, model: 'gr00t' })).toThrow(expect.objectContaining({ status: 503 }))
+  })
+
+  it('converts the bag to LeRobot next to it, names each stream, and the copy validates; converting again is a 409', () => {
+    const job = post('/api/robotics/dataset/convert', { src: BAG, to: 'lerobot' })
+    const dst = `${HOME}/datasets/example-droid-rosbag-lerobot`
+    expect(job.cli).toBe(`tt robotics dataset convert ${HOME}/datasets/example-droid-rosbag ${dst} --to lerobot`)
+    const r = finish(job).result as unknown as ConvertResult
+    expect(r).toMatchObject({ ok: true, to: 'lerobot', episodes: 12, frames: 4320, dst: { path: dst, format: 'lerobot', summary: 'LeRobot v3.0: 12 episodes, 4,320 frames, 15 fps' } })
+    expect(r.names['/exterior_image_1_left/image_raw/compressed']).toBe('observation.images.exterior_image_1_left')
+    expect(r.names['/action/joint_position']).toBe('action.joint_position')
+    expect(r.next).toBe(`tt robotics dataset validate ${dst} --model MODEL`)
     now = 0
-    const r = report(post('/api/robotics/dataset/validate', { path: '~/datasets/example-droid-rosbag-lerobot', model: 'reference-policy' })).result as unknown as ValidationReport
-    expect(r).toMatchObject({ ok: false, format: 'lerobot' })
+    const again = finish(post('/api/robotics/dataset/validate', { path: dst, model: 'reference-policy' }))
+    expect(again.status).toBe('failed')
+    expect(() => post('/api/robotics/dataset/convert', { src: BAG, to: 'lerobot' })).toThrow(expect.objectContaining({ status: 409, code: 'exists' }))
+    expect(() => post('/api/robotics/dataset/convert', { src: BAG, to: 'rosbag2' })).toThrow(expect.objectContaining({ status: 400, message: "to is one of lerobot, lerobot-v21, mcap (got 'rosbag2')." }))
+  })
+
+  it("fine-tuning: every family not available here, with what a job would need (finetune --list --json)", () => {
+    const r = call<{ families: Family[]; why_not: string; command: string }>('GET', '/api/robotics/finetune')
+    expect(r.command).toBe('tt robotics finetune --list')
+    expect(r.families.map((f) => [f.name, f.available])).toEqual([
+      ['GR00T N1.x', false],
+      ['X-VLA', false],
+      ['RLDX-1', false],
+    ])
+    expect(r.families[0].needs).toMatch(/at least 2 Blackhole chips/)
   })
 })
