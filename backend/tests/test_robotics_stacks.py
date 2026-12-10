@@ -276,6 +276,9 @@ def test_api_lists_the_stacks_and_starts_and_stops_them_as_jobs(box, monkeypatch
     got = {s["name"]: s for s in c.get("/api/robotics/stacks").json()["stacks"]}
     assert set(got) == {"reference", "policy-perception"}
     pp = got["policy-perception"]
+    # ui's shape (evidence/ui/ia.md): every key it reads is there; instances also say their state and container
+    assert {"name", "path", "description", "instances", "state", "commands"} <= set(pp)
+    assert all({"name", "model", "chips", "port"} <= set(i) for i in pp["instances"])
     assert pp["state"] == "partial" and [i["state"] for i in pp["instances"]] == ["running", "absent"]
     assert pp["commands"] == {"serve": "tt robotics serve --stack policy-perception",
                               "stop": "tt robotics stop --stack policy-perception",

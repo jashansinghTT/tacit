@@ -156,11 +156,14 @@ def test_status_json_is_stable(box):
     assert set(out) == {"models", "app", "free_chips", "command"} and out["command"] == "tt-robotics status"
     assert set(out["app"]) == {"running", "url", "version", "command"}
     x = out["models"][-1]
-    assert x == {"name": "xvla-base-p150", "model": XVLA, "role": "policy", "group": None, "chips": [3],
+    assert x == {"name": "xvla-base-p150", "model": XVLA, "bundle": XVLA, "role": "policy", "group": None, "chips": [3],
                  "endpoint": "http://127.0.0.1:21030", "health": "ready", "why": "answers", "uptime_s": 183,
                  "container": "tt-model-xvla-base-p150-default", "stack": None, "started_by": "tt",
                  "commands": {"logs": "tt robotics logs xvla-base-p150", "stop": "tt robotics stop xvla-base-p150"}}
     assert out["models"][0]["commands"] == {"logs": "tt robotics logs vision", "stop": "tt robotics stop vision"}
+    # ui: a co-host member names its model, and `bundle` the co-host the catalog lists (so it can say "running")
+    whisper = next(m for m in out["models"] if m["name"] == "whisper")
+    assert (whisper["model"], whisper["bundle"]) == ("Whisper large-v3", "jashansinghTT/cohost-speech-blackhole")
 
 
 # -------------------------------------------------------------------------------------------- health

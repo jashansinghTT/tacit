@@ -45,6 +45,7 @@ class NotRunning(LookupError):
 class RunningModel:
     name: str                    # instance name: a co-host member's, the reference stack's group, else tt-model's name
     model: str                   # what it is: the bundle id, or a co-host member's model
+    bundle: str                  # the bundle its container serves, as tt lists it (a co-host's, for its members)
     role: str | None             # policy | perception | None
     group: str | None            # the co-host this member runs in (its instance name)
     chips: list[int]
@@ -190,7 +191,7 @@ def running(probe: bool = True) -> list[RunningModel]:
         if g and g.get("source") == "local":   # ... except a locally built package: tt-model takes its manifest path
             local = started.get("target") or recipes.serve_target(g)
             target = local if Path(local).is_file() else target
-        common = {"chips": c.chips if c else [], "uptime_s": _uptime(c, s), "container": s.get("container", ""),
+        common = {"bundle": s.get("name", ""), "chips": c.chips if c else [], "uptime_s": _uptime(c, s), "container": s.get("container", ""),
                   "stack": "reference" if g else None, "target": target,
                   "started_by": "tt-robotics" if started.get("started_by_tt_robotics") else
                   ("tt" if s.get("backend") == "model-manager" else "other")}
