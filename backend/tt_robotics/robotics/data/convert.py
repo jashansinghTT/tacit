@@ -47,7 +47,7 @@ def _id(s: Stream) -> str:
 class Episode:
     """One episode in memory: per stream (`_id`), its values per frame ([frames, width]) or its encoded frames."""
 
-    task: str
+    task: str | None                                    # None: the bag has no task topic ("" is an empty instruction)
     times: np.ndarray                                   # seconds from the episode's start, one per frame
     vectors: dict[str, np.ndarray] = field(default_factory=dict)
     frames: dict[str, list[bytes]] = field(default_factory=dict)
@@ -202,7 +202,7 @@ def ros_episodes(ds: Dataset, streams: list[Stream], task: str | None, stop=None
             yield None, dropped
             continue
         t0 = rows[0][0]
-        ep = Episode(task=task if task is not None else (tasks[0] if tasks else ""),
+        ep = Episode(task=task if task is not None else (tasks[0] if tasks else None),
                      times=np.array([(t - t0) / 1e9 for t, _ in rows]))
         for s in streams:
             if s.kind == "camera":
@@ -291,7 +291,7 @@ def _write_mcap_episode(path: Path, streams: list[Stream], ep: Episode) -> None:
                             sequence=seq.get(topic, 0))
             seq[topic] = seq.get(topic, 0) + 1
 
-        put("/task", "task", {"data": ep.task}, 0)
+        put("/task", "task", {"data": ep.task or ""}, 0)
         for k, secs in enumerate(ep.times):
             ns = round(float(secs) * 1e9)
             hdr = {"stamp": {"sec": ns // 10**9, "nanosec": ns % 10**9}, "frame_id": "base"}
@@ -355,7 +355,7 @@ def _convert(ds: Dataset, src, dst: Path, to: str, streams: list[Stream], names:
         raise ConvertError(f"{src}: no episode has a frame where every stream has a value")
     notes: list[str] = []
     if to.startswith("lerobot"):
-        if any(not ep.task.strip() for ep in episodes):
+        if any(ep.task is None for ep in episodes):
             raise ConvertError(f"{src} has no task topic (task, instruction or prompt): pass --task TEXT")
         rate = fps or ds.fps
         if not rate:

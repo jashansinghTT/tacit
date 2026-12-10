@@ -884,3 +884,18 @@ def test_no_instruction_at_all_is_still_a_misfit(tmp_path):
     r = _check(root, maps=["images.exterior_image_1_left=observation.images.exterior_1_left",
                            "images.wrist_image_left=observation.images.wrist_left"])
     assert ("instruction", "missing instruction") in _problems(r)
+
+
+def test_suggestions_need_a_close_name_and_for_a_vector_the_same_width(tmp_path):
+    root = shutil.copytree(DS / "lerobot-v3-xvla", tmp_path / "ds")      # state (8), action (20), image/image2/image3
+    r = _check(root, POL / "GR00T-N1.6-3B-p150")                          # waist (3) is no match for state (8)
+    assert not any(p.startswith("state.") or p.startswith("actions.") for p in r.suggest), r.suggest
+
+
+def test_an_empty_instruction_in_a_bag_is_kept_and_no_task_topic_is_refused(tmp_path):
+    root = _groot_style(tmp_path)                                         # episode 0 has the empty task ""
+    cv.convert(root, tmp_path / "bag", "mcap")
+    r = cv.convert(tmp_path / "bag", tmp_path / "back", "lerobot-v21")   # "" is an instruction left empty, not none
+    assert r.ok and rd.read(tmp_path / "back").tasks == ["", "put the block in the bowl"]
+    with pytest.raises(cv.ConvertError, match="no task topic"):
+        cv.convert(DS / "ros2-mismatch.mcap", tmp_path / "x", "lerobot")

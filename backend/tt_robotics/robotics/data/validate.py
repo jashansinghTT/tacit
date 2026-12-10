@@ -230,9 +230,12 @@ def pair(ds: Dataset, inputs: contract.Inputs, maps: dict | None = None) -> dict
     return out
 
 
-def suggest(ds: Dataset, pairs: dict[str, tuple[Stream | None, str | None]]) -> list[str]:
+def suggest(ds: Dataset, pairs: dict[str, tuple[Stream | None, str | None]], inputs: contract.Inputs) -> list[str]:
     """`FIELD=KEY` for each field nothing paired, with the unused dataset stream of its kind whose name is closest
-    (`exterior_image_1_left` -> `exterior_1_left`). A suggestion only: nothing is paired by it."""
+    (`exterior_image_1_left` -> `exterior_1_left`) and, for a vector, of the field's width. A suggestion only: nothing
+    is paired by it."""
+    widths = {f"state.{g}": w for g, w in inputs.state_groups.items()}
+    widths.update({f"actions.{g}": w for g, w in inputs.action_groups.items()})
     used = {(s.key, s.start, s.end) for s, _ in pairs.values() if s is not None}
     free = [s for s in ds.streams if (s.key, s.start, s.end) not in used]
     out = []
@@ -241,8 +244,8 @@ def suggest(ds: Dataset, pairs: dict[str, tuple[Stream | None, str | None]]) -> 
             continue
         prefix, name = fld.split(".", 1)
         kind = KINDS[prefix]
-        names = [c.name for c in free if c.kind == kind]
-        best = difflib.get_close_matches(name, names, n=1, cutoff=0.4)
+        names = [c.name for c in free if c.kind == kind and c.width == widths.get(fld, c.width)]
+        best = difflib.get_close_matches(name, names, n=1, cutoff=0.6)
         if best:
             c = next(c for c in free if c.kind == kind and c.name == best[0])
             free.remove(c)
@@ -402,7 +405,7 @@ def validate(ds: Dataset, info: contract.Info, policy: dict | None = None, maps:
     out_notes = list(notes or []) + list(ds.notes)
     if blank and instruction.strip():
         out_notes.append(f"{len(blank)} of {len(ds.tasks)} task strings are empty: those episodes carry no "
-                         "instruction (DROID has such episodes; the policy learns them without one).")
+                         "instruction, and the policy learns them without one.")
     if ds.bookkeeping:
         files = list(dict.fromkeys(m.group(0) for b in ds.bookkeeping if (m := re.search(r"meta/[\w.]+", b))))
         out_notes.append(f"Not needed to fit the policy: LeRobot's own loader would also want more in "
@@ -412,5 +415,5 @@ def validate(ds: Dataset, info: contract.Info, policy: dict | None = None, maps:
         span = f" ({(deltas[-1] - deltas[0]) / ds.fps:.2g} s apart at the dataset's {ds.fps:g} fps)" if ds.fps else ""
         out_notes.append(f"The policy takes {n} frames per camera: a request at step t carries steps {at}{span}.")
     return ValidationReport(ok=not errors, dataset=ds.to_dict(), policy={**(policy or {}), "takes": takes(inputs)},
-                            suggest=suggest(ds, pairs), fields=rows,
+                            suggest=suggest(ds, pairs, inputs), fields=rows,
                             errors=errors, unused=unused, notes=out_notes)
