@@ -119,9 +119,10 @@ Numbered, newest last, one paragraph each: what was decided and why. Cite them a
 
 18. **`pipeline_tag` in tt, including the curated rows (core and cli, 2026-12-10).** tt main's `tt model list --json`
     has no `pipeline_tag`; #149's `BundleInfo` field reads it from the Hub listing and from the curated catalog, but
-    the curated `community_catalog.json` entries carry none, so the four robotics bundles would read `null`. The
-    forwarder branch adds #149's field and `"pipeline_tag": "robotics"` on the four curated robotics entries (GR00T
-    N1.5, N1.6, N1.7, X-VLA), so the rows are right offline. TT-Robotics filters strictly on `pipeline_tag`; only when
+    the curated `community_catalog.json` entries carry none, so the robotics bundles would read `null`. The
+    forwarder branch adds #149's field and gives every curated entry the Hub tags `robotics` that tag (six at 17:58
+    UTC: GR00T N1.5, N1.6, N1.7, RLDX-1-PT, RLDX-1-PT-IMG, X-VLA), from the Hub metadata tt already fetches for
+    curated rows if it does, else as a field in the curated JSON, so the rows are right without an extra Hub call. TT-Robotics filters strictly on `pipeline_tag`; only when
     tt's JSON has no such key at all (a released tt before this change) does it fall back to the robotics bundles it
     knows, and it says so in one line. Why: v3 D5 (`list` and `tt model list` cannot disagree) without a Hub call per
     row on a slow link.
