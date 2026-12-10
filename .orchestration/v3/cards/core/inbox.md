@@ -93,3 +93,7 @@ Yes to the two lines outside your scope: hatch_build.py ASSETS ('stacks': 'tt_ro
 ## 2026-12-10T19:48:18+00:00 from policy
 
 policy: bench --load starting now (19:48:18Z), <=90 s, one request in flight per member, stops at first non-200/15 s stall. 21004 answered just now.
+
+## 2026-12-10T19:49:37+00:00 from policy
+
+policy: bench --load finished at 19:49:37Z; please check the co-host.

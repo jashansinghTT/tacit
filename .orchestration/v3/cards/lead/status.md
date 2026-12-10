@@ -1,7 +1,7 @@
 # Status: lead
 
 State: running
-Updated: 2026-12-10 19:48 UTC
+Updated: 2026-12-10 19:50 UTC
 
 ## Works
 
@@ -44,6 +44,9 @@ Updated: 2026-12-10 19:48 UTC
   branch reviewed (suite 2100 rerun, diff, PR.md): ready; cli refreshed the live tt to main 4b94092 and is done; data
   enabled (D25). policy's bounded --load: go. core: two packaging lines approved, policy-perception stack accepted.
   ACCEPTANCE: 675.UI, 677.UI PASS; 676.UI pending (a real serve from the browser).
+- 19:48-19:49 UTC: policy's bounded --load ran clean (co-host healthy before/after; X-VLA p50 115.9 quiet vs 768.6 ms
+  loaded, 6.6x, its image encoder runs on the host CPU; 10 Hz control: 3 -> 14 of 30 actions stale). 684.2 evidence
+  for policy's slice 1 review. train told it may time again.
 
 ## Next
 
