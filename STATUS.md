@@ -6,7 +6,7 @@
 
 ## v3: the `tt robotics` experience (in progress)
 
-Updated: 2026-12-10 23:41 UTC by the lead (tt-robotics-v3-lead)
+Updated: 2026-12-10 23:45 UTC by the lead (tt-robotics-v3-lead)
 
 **State: release cut, final pass running.** Every card's work is on main (2e3d9d5), released locally as tag
 `v2.1.0b1` = `1e4a07f` (main plus the built web UI; version 2.1.0b1, D34; not pushed). The team's tt installs exactly
@@ -53,15 +53,16 @@ PASS so far (the other 6: Needs you or NOT RUN with the reason).
 skipped; web vitest 104, mock smoke 166/166 (ui's 4955300); qa's live suites 45 passed, 3 opt-in skipped, browser
 24/24 (before the release; the final pass re-runs them on it). The team's tt runs TT-Robotics `v2.1.0b1` (1e4a07f).
 
-**On branches:** nothing in review; no new features before DONE (D35: the Train page's take-chips option is a
-follow-up). qa's final pass: read-only suites
+**On branches:** nothing in review; no new features before DONE (D35). Follow-up built but not merged: the Train page's
+take-chips option on `v3/ui` 93d3e6b (needs a `take_chips` field in POST /api/robotics/train; design in
+`.orchestration/v3/cards/ui/handoff.md`). qa's final pass: read-only suites
 and browser on the release, then one chips 0-2 window for F9 (vision absent, a fresh home) and `stacks.md` as written,
 the stack restored in the demo home. Known nit for later: an exit-7 answer (X-VLA in the Sim tab) still reads "Failed"
 in the job status. Ticket notes for all 16 tickets are drafted in `.orchestration/v3/tickets/` (committed with the
 final state).
 
-**Runs where (23:41 UTC):** tmux `tt-robotics-v3`: qa (final pass), docs (ticket notes), ui and train closing (core,
-cli, policy and data done). From 23:41 to about 00:05 UTC chips 0-2 are qa's: the demo stack and the :8711 app go down,
+**Runs where (23:41 UTC):** tmux `tt-robotics-v3`: qa (final pass), docs (ticket notes), train closing (core, cli, policy,
+data and ui done). From 23:41 to about 00:05 UTC chips 0-2 are qa's: the demo stack and the :8711 app go down,
 qa checks F9 and `stacks.md` from a fresh home on the release, then brings the stack back up in the demo home. X-VLA on
 chip 3 (20000) is untouched. The team's tt runs TT-Robotics `v2.1.0b1` (1e4a07f). GR00T N1.5, N1.6 and N1.7 all stall
 at load on this box.

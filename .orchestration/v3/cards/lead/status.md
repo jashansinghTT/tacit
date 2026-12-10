@@ -1,7 +1,7 @@
 # Status: lead
 
 State: running
-Updated: 2026-12-10 23:41 UTC
+Updated: 2026-12-10 23:45 UTC
 
 ## Works
 
@@ -270,6 +270,9 @@ Updated: 2026-12-10 23:41 UTC
 - 23:41-23:41 UTC: qa's final-pass window on chips 0-2 started 23:41 (demo down, F9 with vision absent, stacks.md as
   written, demo up again from the demo home). 706.2 PASS locally (tag v2.1.0b1, pin, team's tt), fetch from GitHub
   Needs you: 76 of 82 rows PASS. docs re-opened to refresh the 16 ticket notes (stale from 22:08) from ACCEPTANCE.
+
+- 23:45-23:45 UTC: ui done; its follow-ups are in its handoff: the take-chips page built and gated on v3/ui 93d3e6b
+  (not merged, D35) and a 'Cannot run in this scene' label once jobs keep an exit code. Its :8740 backend is stopped.
 
 ## Next
 
