@@ -23,8 +23,8 @@ describe('shellQuote (Python shlex.quote)', () => {
 
 describe('formatArgv', () => {
   it('joins like shlex.join', () => {
-    expect(formatArgv(['tt', 'robotics', 'demo', 'skill', 'ingest', 'my clip.mp4', '--title', 'Check candle jars'])).toBe(
-      "tt robotics demo skill ingest 'my clip.mp4' --title 'Check candle jars'",
+    expect(formatArgv(['tt', 'tacit', 'skill', 'ingest', 'my clip.mp4', '--title', 'Check candle jars'])).toBe(
+      "tt tacit skill ingest 'my clip.mp4' --title 'Check candle jars'",
     )
   })
 })

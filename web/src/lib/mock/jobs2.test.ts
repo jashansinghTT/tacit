@@ -13,7 +13,7 @@ const PLAN: StagePlan[] = [
   { name: 'fit', label: 'Train 3 seeds', secs: 4, detail: 'loss 0.029', count: { total: 20000, unit: 'steps' } },
   { name: 'save', label: 'Save checkpoints', secs: 1, detail: '3 checkpoints' },
 ]
-const CLI = { command: 'tt robotics demo train ds_8k2m --steps 20000 --seeds 3', argv: ['tt', 'robotics', 'demo', 'train', 'ds_8k2m', '--steps', '20000', '--seeds', '3'] }
+const CLI = { command: 'tt tacit train ds_8k2m --steps 20000 --seeds 3', argv: ['tt', 'tacit', 'train', 'ds_8k2m', '--steps', '20000', '--seeds', '3'] }
 
 beforeEach(() => {
   now = 0

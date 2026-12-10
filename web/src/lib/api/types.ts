@@ -672,7 +672,7 @@ export interface JobV2<R = Record<string, unknown>> {
   progress: number
   stage: string | null
   stages: JobStageV2[]
-  /** The exact `tt robotics …` command that does what this job does (null for v1 robot jobs). */
+  /** The exact `tt tacit …` command that does what this job does (null for v1 robot jobs). */
   cli: string | null
   argv: string[] | null
   /** The last 50 lines; list items omit it. */
@@ -731,7 +731,7 @@ export interface PipelineStep {
   optional?: boolean
   /** The board's view of a serve step's group: ready, booting, blocked or absent. */
   state?: 'ready' | 'booting' | 'blocked' | 'absent' | string
-  /** The skill step only (DECISIONS 29): one `run` job for the remaining steps, `tt robotics demo run <skill>`. */
+  /** The skill step only (DECISIONS 29): one `run` job for the remaining steps, `tt tacit run <skill>`. */
   run_all?: { command: string; argv: string[]; run: StepRun } | null
 }
 
