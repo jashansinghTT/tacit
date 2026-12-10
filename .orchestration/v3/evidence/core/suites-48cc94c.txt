@@ -1,0 +1,5 @@
+# Suites on v3/core 48cc94c, worktree venv, Thu Dec 10 08:17:58 PM UTC 2026
+## backend/tests
+2 failed, 451 passed, 2 skipped, 5 warnings in 167.81s (0:02:47)
+## tests/contract
+92 passed in 4.03s

@@ -62,11 +62,11 @@ file in its first slice.
 | `tt_robotics.robotics.tools` | core | built: `tt()` = `TT_ROBOTICS_TT`, else PATH (v3 D16) |
 | `tt_robotics.robotics.running` | core | built (core slice 3): `running(probe=True) -> list[RunningModel]` (from `tt model ps --json --no-probe` + docker's containers; co-host members from the co-host's status endpoint); `resolve(name, rows=None) -> list[RunningModel]` (an instance or co-host name, a bundle id, an endpoint URL or a container; raises `NotRunning`); `free_chips(rows) -> list[int]` (sysfs); `judge(...)` the health rule. Picking "the one policy that runs" for a MODEL-less verb is policy's (`resolve` gives the rows). |
 | `tt_robotics.robotics.serving` | core | built: `serve_argv(model, device_id=, port=, profile=, yes=, dry_run=, detach=, offline=, json=, extra=) -> list[str]` (`tt serve …`); `role_of(model) -> "policy"\|"perception"\|None` (kept catalog copy, no tt call); `running_container(model, container=None)`. Stop and logs are the CLI's (`tt model stop\|logs`, a tail via `docker logs`). Stacks: step 6. |
-| `tt_robotics.robotics.policy` | policy | built (policy slice 1): `client.connect(url=None, recorded=None, record=None) -> PolicyClient` (`health() info() demo() predict(body) -> Reply reset() wire(body)`; `.contract` "full", or "reduced" for the X-VLA adapter); `client.target(model) -> url` (URL as is, else core's `running.resolve`); `contract.validate(kind, doc) -> [FieldError]`, `contract.parse(kind, doc)`, `contract.validate_observation(body, inputs) -> [FieldError]`; `spec.describe(info, url, contract) -> Spec`; `check.run(client, observation=None) -> CheckResult`; `bench.run(client, n, rate_hz, warmup, observation, execute, control_hz, load=Load|None) -> BenchResult`; `load.Load(cpu=None, perception=True)` |
+| `tt_robotics.robotics.policy` | policy | built (policy slice 1): `client.connect(url=None, recorded=None, record=None) -> PolicyClient` (`health() info() demo() predict(body) -> Reply reset() wire(body)`; `.contract` "full", or "reduced" for the X-VLA adapter); `client.target(model) -> url` (URL as is; None -> the one running row with role policy; else core's `running.resolve`, preferring role policy; raises `NoPolicy`, `Ambiguous(names)`, `NoTarget`); `contract.validate(kind, doc) -> [FieldError]`, `contract.parse(kind, doc)`, `contract.validate_observation(body, inputs) -> [FieldError]`; `spec.describe(info, url, contract) -> Spec`; `check.run(client, observation=None) -> CheckResult`; `bench.run(client, n, rate_hz, warmup, observation, execute, control_hz, load=Load|None) -> BenchResult`; `load.Load(cpu=None, perception=True)` |
 | `tt_robotics.robotics.chips` | train | built (train): `chip_ids()`; `holders(watchers=None, include_claims=True) -> dict[int, Holder \| None]` from the driver's `/proc/driver/tenstorrent/N/pids` (every user's processes; a container's by its cgroup), containers given a chip (`--device` or tt-model's devices label) and TT-Robotics claims; telemetry readers are watchers, not holders; what cannot be seen is held by `unknown`; never opens a node (v3 D17); `free()`; `facts(chip)` (sysfs: card, firmware, temp_c, power_w); `board()` (the `/chips` shape); `claim(chips, label, allow=()) -> Claim` (box-wide flock per chip in /tmp, then a look; raises `ChipBusy(busy)` naming holders, `NoSuchChip`) |
 | `tt_robotics.robotics.train` | train | built (train): `tasks() -> list[Task]`; `task(name)`; `job_from_options(task, **config)`, `read_job(path)`; `plan(job, out=None) -> Plan` (task defaults, backend `tt`\|`cpu`, chips: the asked ones or the first free one; raises `Failure` with exit codes 2/7); `run(plan, ui, on_event, on_stop) -> TrainRun` (installs what it needs, claims the chips for the run, follows `driver.py`'s events); `runs(limit) -> [TrainRun]`; `tool.ensure(components, ui)`, `tool.status()` (components `base`, `tt`, `sim`) |
 | `tt_robotics.robotics.sim` | train | built (train): `resolve_checkpoint(ref, task=None)` (a run id, a run dir or a `.pt`); `play(ref, ui, task_name=None, episodes=None, seed=0, video=True, out=None) -> SimResult`; to come: `run_policy_loop(model, …) -> SimResult` |
-| `tt_robotics.robotics.data` | data | `validate(path, spec) -> ValidationReport`; `convert(src, dst, to)`; `finetune.backends()` |
+| `tt_robotics.robotics.data` | data | built (data slice 1): `read.read(path) -> Dataset` (LeRobot v3.0/v2.1, with GR00T's `meta/modality.json`; ROS 2 MCAP: a file, a rosbag2 dir, a dir of episodes; raises `NotADataset`, `Unsupported` (ROS 1, rosbag2 sqlite3; `.next_step`)); `validate.load_spec(path) -> (Info, policy, notes)` (a recording dir, an /info JSON, `spec --json` output); `validate.validate(ds, info, policy, maps) -> ValidationReport` (one /predict body from the dataset's first step through `contract.validate_observation`, plus action groups and fps; no per-model code); `validate.parse_maps(["FIELD=KEY[a:b]"])`; `convert.convert(src, dst, to, maps, task, fps) -> ConvertResult` (`to`: `lerobot`, `lerobot-v21`, `mcap`); `finetune.plan(job) -> Plan`, `finetune.run(plan) -> FinetuneRun` (claims with `chips.claim`), `finetune.backends()`, `finetune.BACKENDS` (empty: exit 7, v3 D10) |
 
 Shapes (JSON as the API returns them; dataclasses in Python):
 
@@ -87,7 +87,11 @@ Shapes (JSON as the API returns them; dataclasses in Python):
  "why": "answers",                                                                      // what the health rests on
  "uptime_s": 260, "container": "tt-model-xvla-base-p150-default", "stack": null,       // the reference stack's groups: "reference"
  "started_by": "tt",                                                                    // tt-robotics (demo up) | tt | other
+ "bundle": "changh95/xvla-base-p150",                                                   // the bundle its container serves
  "commands": {"logs": "tt robotics logs xvla-base-p150", "stop": "tt robotics stop xvla-base-p150"}}
+// bundle (core 53a21ab): tt's bundle id for the row's container, the same for every member of a co-host (Whisper's
+// row: model "Whisper large-v3", bundle "jashansinghTT/cohost-speech-blackhole"), so the catalog can say a co-host
+// bundle is running instead of offering Serve. "" only for a row built outside running().
 // Instance names: a co-host member's name (hamer), the reference stack's group (vision, speech, llm, gr00t), else
 // tt-model's name for the container (its org.tenstorrent.tt-model label). A member's commands name its co-host.
 // Health: ready = answers (and the co-host says ready); busy = a co-host member holding the chip (device_owner) or a
@@ -137,11 +141,38 @@ Shapes (JSON as the API returns them; dataclasses in Python):
 // Task (train --list --json: {tasks, tool}; GET /train/tasks)
 {"name": "cartpole", "title": "Cart-pole", "env": "cartpole", "about": "…", "num_envs": 1024, "num_steps": 24,
  "iterations": 100, "save_every": 25, "needs": ["base"], "reference": "return 500 (the maximum); …"}
+// ValidationReport (dataset validate --json; exit 0 iff ok; exit 1 adds "error", a failure card listing every field)
+{"ok": false, "command": "tt robotics dataset validate PATH --spec DIR",
+ "dataset": {"path": "…", "summary": "LeRobot v2.1: 1 episode, 16 frames, 15 fps", "format": "lerobot",   // lerobot | ros2
+             "version": "v2.1", "episodes": 1, "frames": 16, "fps": 15.0, "layout": "feature names",   // | meta/modality.json | topic names
+             "cameras": [Stream], "state": [Stream], "actions": [Stream],
+             "tasks": {"count": 1, "examples": ["pick up the block"], "longest_chars": 17}, "problems": [], "ignored": []},
+ "policy": {"model": "NVIDIA Isaac GR00T N1.7-3B", "name": "GR00T-N1.7-3B-p150", "url": "http://…" | "recorded:DIR" | "file:F",
+            "contract": "full", "takes": "2 cameras (2 frames each at steps [-15, 0]; …), 3 state groups and an instruction; returns 3 action groups x 40 steps"},
+ "fields": [{"field": "images.exterior_image_1_left", "ok": false, "expected": "2 frames at steps [-15, 0]; width/height 1.686-1.814, sides 64-4096 px",
+             "found": "observation.images.exterior_image_1_left: 96x72 image", "source": "observation.images.exterior_image_1_left",
+             "paired": "name"}],                                                     // one per policy field, then instruction (and fps); paired: name | only one | --map | null
+ "errors": [{"field": "images.wrist_image_left", "problem": "missing camera", "expected": "2 frame(s)",
+             "got": "nothing named wrist_image_left (the dataset's cameras: …)"}],   // policy's FieldError; also field "dataset" (layout) and "fps"
+ "unused": ["observation.images.top"], "notes": ["…"]}
+// Stream: {"key": "observation.state.joint_position" | "/joint_states", "kind": "camera|state|action", "name": "joint_position",
+//          "width": 7, "height": null, "start": null, "end": null, "encoding": "image|video|sensor_msgs/msg/CompressedImage|…" | null,
+//          "fps": 15.0, "source": "/joint_states[0:7]"}
+// ConvertResult (dataset convert --json): src and dst are Dataset documents (dst read back after writing)
+{"ok": true, "to": "lerobot", "src": {…}, "dst": {…}, "episodes": 1, "frames": 16, "dropped": 0, "problems": [],
+ "names": {"/observation/state/joint_position": "observation.state.joint_position"}, "elapsed_s": 0.4, "notes": [],
+ "command": "tt robotics dataset convert SRC DST --to lerobot", "next": "tt robotics dataset validate DST --model MODEL"}
+// finetune --list --json and GET /finetune: {"families": [Family], "why_not": "…"}; GET adds "command"
+{"name": "GR00T N1.x", "models": ["changh95/GR00T-N1.5-3B-p150", …], "params_b": 3.0, "needs": "About 3B parameters: …",
+ "meanwhile": "…", "available": false, "backend": null, "framework": null, "why_not": "No framework fine-tunes …"}
+// finetune --json: exit 7 today {"ok": false, "error": {…}, "job": {finetune job}, "family": Family | null};
+// with a backend: {"ok": true, "model", "dataset", "backend", "chips", "state": "done|failed|stopped", "checkpoint", "job", "error", "notes"}
 // SimResult of a checkpoint (sim --checkpoint --json; result.json in DATA/sim/<id>/)
 {"id": "sim_…", "kind": "checkpoint", "task": "cartpole", "checkpoint": "…/model_99.pt", "run": "tr_…", "trained_on": "…",
  "where": "the CPU: the policy with torch, in tt_rsl_rl's cartpole environment", "episodes": 64, "seed": 0,
  "state": "done", "metrics": {"episodes": 64, "mean_return": 500.0, …}, "check": {"rule": "…", "passed": 64, "of": 64} | null,
- "video": "…/cartpole.mp4" | null, "dir": "…", "log": "…/sim.log", "elapsed_s": 9.1, "error": null}
+ "video": "…/cartpole.mp4" | null, "video_url": "/api/robotics/sim/sim_…/video" | null,          // a path on the box; the URL
+ "dir": "…", "log": "…/sim.log", "elapsed_s": 9.1, "error": null}
 ```
 
 ## 3. HTTP API for the web UI (prefix `/api/robotics`)
@@ -162,27 +193,48 @@ card that owns the command.
 | Method, path | Owner | Body / query → result |
 |---|---|---|
 | GET `/models?all=&cached=&refresh=` | core | built: `{models: [ModelRow], catalog}` as `list --json`; 502 `catalog_unavailable` (`detail.next_step` = the tt command) when tt fails and no earlier copy exists |
-| GET `/status` | core | built: the `status --json` document above; 502 `status_unavailable` when tt cannot be read |
-| POST `/serve` | core | built (slice 2): `{model, yes?, offline?, device_id?, port?, profile?}` → `{job, command}` (kind `serve`; result `{ok, name, model, chips, endpoint, container, ready, command, tt}`); 409 `confirm_required` (`detail.risks`, `detail.next_step` = the `--yes` command); 409 `already_running` (`detail.container`, `detail.chips`); 404 `not_found` (not in `list`); 400 without a model, 400 `unsupported` for `stack` until step 6 |
-| POST `/stop` | core | built: `{name}` → `{job, command}` (kind `stop`, runs `tt robotics stop NAME --json`); 404 `not_found`; 400 `cohost_member` (`detail.group`, `detail.next_step` = stop the co-host); 400 `unsupported` for `stack` until step 6 |
+| GET `/status` | core | built: the `status --json` document above (rows carry `bundle`); 502 `status_unavailable` when tt cannot be read |
+| POST `/serve` | core | built (slice 2): `{model, yes?, offline?, device_id?, port?, profile?}` → `{job, command}` (kind `serve`; result `{ok, name, model, chips, endpoint, container, ready, command, tt}`); 409 `confirm_required` (`detail.risks`, `detail.next_step` = the `--yes` command); 409 `already_running` (`detail.container`, `detail.chips`); 404 `not_found` (not in `list`); 400 without a model; `{stack}` instead of a model (core slice 4) → `{job, command}` running `tt robotics serve --stack NAME --json`; 400 `bad_request` for both, 404 `not_found` for an unknown stack |
+| POST `/stop` | core | built: `{name}` → `{job, command}` (kind `stop`, runs `tt robotics stop NAME --json`); 404 `not_found`; 400 `cohost_member` (`detail.group`, `detail.next_step` = stop the co-host); `{stack}` instead (core slice 4) → `{job, command}` running `tt robotics stop --stack NAME --json`; 400 `bad_request` for both, 404 `not_found` for an unknown stack |
 | GET `/logs/{name}?tail=200` | core | built: `{name, lines, command, code}` (the container's last lines; a member's are its co-host's; `command` = `tt robotics logs NAME --follow`); 404 `not_found`. No follow job (poll this). |
 | POST `/demo/{up,down}`, GET `/demo/status` | core | `{job}` / the `demo status --json` shape |
 | GET `/spec?model=` | policy | built (`robotics/policy/api.py`): `Spec` + `command`; 404 `no_policy`, 409 `ambiguous`, 502 `unreachable` / `not_on_contract`, 503 `starting` (`error.detail.next_step`) |
 | POST `/check` | policy | built: `{model?, observation?}` → `{job}` running `tt robotics check [MODEL] [--observation FILE] --json` (result `CheckResult`); needs core's `jobs.run_command(argv, kind)` (501 without it) |
 | POST `/bench` | policy | built: `{model?, n?, rate_hz?, execute?, control_hz?, load?, observation?}` → `{job}` running `tt robotics bench … --json` (result `BenchResult`) |
 | GET `/chips` | train | built (`robotics/chips_api.py`): `{chips: [{id, free, holder: Holder \| null, watchers, card, firmware, temp_c, power_w}]}` |
-| GET `/train/tasks`, GET `/train/runs`, POST `/train` | train | built (`robotics/train/api.py`): `{tasks: [Task], tool}`, `{runs: [TrainRun]}`; POST `/train` (to come, with core's runner): `{task, backend?, chips?, iterations?, envs?, seed?, take_chips?}` → `{job}` running `tt robotics train … --json` (result `TrainRun`) |
-| POST `/sim` | train | `{model? | checkpoint?, episodes?, task_check?}` → `{job}` (result `SimResult`, with a video artifact) |
-| POST `/dataset/validate`, `/dataset/convert`, `/finetune` | data | → `{job}` |
+| GET `/train/tasks`, GET `/train/runs`, GET `/train/runs/{id}/metrics`, POST `/train` | train | built (`robotics/train/api.py`): `{tasks: [Task], tool}`; `{runs: [TrainRun]}`; `{rows: [{iteration (from 1), wall_s, reward, episode_length}]}` from the run's metrics.csv (rows before any episode ended have no reward and are left out; 404 for an unknown run); POST `/train` `{task, backend?, chips?, iterations?, envs?, seed?, env?}` → `{job}` running `tt robotics train TASK … --json` (the planned chips written into it; 400 bad request, 409 `chips_busy`, 501 unsupported, checked before a job) |
+| POST `/sim`, GET `/sim/{id}/video` | train | built (`robotics/sim/api.py`): POST `{checkpoint, task?, episodes?, seed?, video?}` → `{job}` running `tt robotics sim --checkpoint REF … --json` (result `SimResult`; 400 for a checkpoint it cannot play, 501 for `model` until the served-policy loop lands); GET serves the playback's MP4 (`video/mp4`; `SimResult.video_url`), only from that result's directory under DATA/sim |
+| POST `/dataset/validate` | data | built (`robotics/data/api.py`): `{path, model?, spec?, map?: ["FIELD=KEY[a:b]"]}` → `{job, command}` running `tt robotics dataset validate PATH [--model M \| --spec FILE] [--map …] --json` (result `ValidationReport`; a mismatch fails the job with the card whose detail lists every field); 400 `bad_request` (no path, a relative path, model and spec), 404 `not_found`, 404 `no_policy`, 409 `ambiguous`. Paths are on the box, absolute or `~` |
+| POST `/dataset/convert` | data | built: `{src, to, dst?, map?, task?, fps?}` → `{job, command}` running `tt robotics dataset convert SRC DST --to lerobot\|lerobot-v21\|mcap … --json` (result `ConvertResult`; `dst` defaults to `SRC-FORMAT` next to SRC); 400 unknown `to`, 404 no src, 409 `exists` |
+| GET `/finetune`, POST `/finetune` | data | built: GET → `{families, why_not, command}`; POST `{model, dataset, chips?, steps?}` → `{job, command}` running `tt robotics finetune MODEL --dataset PATH … --json` (today it fails with the exit-7 card: why, what a job would need, what to do meanwhile) |
 
 Every response that maps to a command carries `command` (or `job.cli`) rendered by `commands.py`.
 
 ## 4. Stack files (owner: core)
 
-tt-model deployment YAML, unchanged (`deployment:` and `instances: [{name, model, profile, chips, port, args}]`;
-tt-model rejects unknown keys). Shipped in `stacks/`: `reference.yaml` (the reference app's stack) and
-`gr00t-perception.yaml` (a policy plus perception models, no language model hard-coded). Read by `serve --stack`,
-`stop --stack`, `demo up/down`, and by `train --take-chips` to restore what it stopped.
+Built (core slice 4, `v3/core` 2b583a4): tt-model deployment YAML, unchanged (`deployment:` and `instances: [{name,
+model, profile, chips, port, args}]`; tt-model rejects unknown keys, and so does `robotics.stacks.load`). Shipped in
+`stacks/` (in the wheel as `tt_robotics/_stacks`, `config.STACKS_DIR`): `reference.yaml` (the reference app's
+groups: vision chip 0, speech chip 1, llm chip 2) and `policy-perception.yaml` (the vision co-host and X-VLA on
+chip 3, no language model; comments show the GR00T swap and how to add a language model). A stack is named by path
+or by its name in `stacks/`. `tt-robotics/cohost-vision` names the locally built co-host: tt-model is handed the
+manifest `demo vision build` wrote. What cannot be said in a deployment file stays in the recipe (members, health
+paths, status port, the vision build, the optional GR00T group).
+
+- `robotics.stacks`: `load(name_or_path) -> Stack`; `plan(stack) -> [InstanceState]` (each instance `running`
+  (reused: same model on its chips), `absent`, or `blocked` (its chips held: `container` names the holder));
+  `up(stack, keep_going=False)` (one `tt-model deploy up` on a rendered file of only the absent instances; records
+  what it started in `run/stacks/<name>.json`; raises `StackError(instance=…)`); `down(stack)` (`tt-model deploy
+  down` on what it started; leaves the rest).
+- CLI: `serve --stack FILE [--keep-going] [--json]` (exit 0 only when every endpoint answers; the failure card names
+  the instance), `stop --stack FILE`, `status --stack FILE [--json]` → `{stack, path, instances: [InstanceState],
+  models: [RunningModel], command}`.
+- API: GET `/stacks` → `{stacks: [{name, path, description, instances: [InstanceState], state: up|partial|down,
+  commands: {serve, stop, status}}]}`; POST `/serve {stack}` and POST `/stop {stack}` → `{job, command}`. This is
+  ui's shape (evidence/ui/ia.md, last table) with more in each instance: ui's `{name, model, chips, port}` plus
+  `state` (running|absent|blocked), `container` (what runs there, or the holder of a blocked chip), `why` and
+  `started_by_stack`; a test holds the keys ui reads.
+- Read by `demo up/down` (core step 5) and by `train --take-chips` to restore what it stopped.
 
 ## 5. Policy-server contract (owner: policy)
 
@@ -206,6 +258,10 @@ dataset validate): `client.connect(url)`, then `.info().inputs` and `.predict(bo
 later be sent elsewhere unchanged. `config` keys (built, train): `backend` (`tt` | `cpu`), `chips` (`[3]` or `"2,3"`),
 `iterations`, `envs`, `steps`, `seed`, `save_every`, `threads`; an unknown key is a usage error (exit 2) and a `target`
 other than `local` is exit 7. Command-line options override the file's.
+
+Fine-tuning jobs (owner: data) have the same shape: `{"kind": "finetune", "inputs": {"model": …, "dataset": …, "config":
+{"chips": …, "steps": …}}, "target": "local", "outputs": {"checkpoint": …}}` (`finetune --job FILE`, echoed in its `--json`),
+with the same rules (unknown key exit 2, other target exit 7, chips claimed with `chips.claim`).
 
 ## 7. Test isolation on the shared box
 

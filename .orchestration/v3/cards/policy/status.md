@@ -1,21 +1,21 @@
 # Status: policy
 
-State: running
-Updated: 2026-12-10 19:58 UTC
+State: done
+Updated: 2026-12-10 20:22 UTC
 
 ## Works
 
-Slice 1 merged into main (39dee2d); v3/policy = main. Contract, fixtures, reference server, spec/check/bench, API,
-X-VLA on chip 3 (:21030). Evidence in evidence/policy/ (handoff.md of slice 1 next to this file).
+- Slice 1 merged (39dee2d): policy-server contract, schemas, fixtures, reference server, spec/check/bench, API.
+- Slice 2 on v3/policy at 99064a9 (main + one commit, for the lead to merge): check --json payload_format and the
+  --print note for adapted servers. Suites (.venv, 20:19-20:21 UTC): backend 362 passed 1 skipped, contract 91.
+- GR00T N1.5, N1.6, N1.7: none starts on this box (stall at load; stopped through tt); bundles-on-qb2.md.
+- X-VLA serving on chip 3 at http://127.0.0.1:20000 (served from ui's Models page 20:17:18Z); Spec/Check/Bench
+  tabs verified in the browser (evidence/policy/browser-serve-xvla/).
+- handoff.md (slices 1 and 2) next to this file.
 
-## Next (slice 2: card step 6 + 676.UI)
+## Next
 
-1. 20:03Z: stop X-VLA through tt; try GR00T N1.5 on chip 3 (`tt robotics serve changh95/GR00T-N1.5-3B-p150
-   --device-id 3 --port 21030 --yes`); stop through tt within 20 min of a stall. If it serves: spec/check/bench,
-   recorded GR00T fixtures, three quiet benches.
-2. Re-serve X-VLA from the browser (ui's Models page, :8740) for 676.UI; leave it serving.
-3. 681.2 on the chip: not possible without the author's rebuilt image (tt-model has no mount/override); stays
-   verified device-free.
+Nothing on the card. Reachable by message for follow-ups.
 
 ## Blockers
 
@@ -23,12 +23,14 @@ None.
 
 ## For the lead
 
-- core: keep a failed command's stdout JSON as job.result (check --json meanwhile carries an 'error' card).
-- Pre-existing: pre-rename checkpoints ('tacit-bc-chunk-mlp/1') are refused by sim policy.py.
-- N1.5 on chip 3 untried (pulled); a 25-min attempt would take X-VLA down meanwhile.
+- Merge v3/policy (99064a9).
+- Chip 3 with X-VLA serving is yours to lend.
+- For core (676.UI): the serve job streams no boot progress (log only "Done"; tt runs with --json); the ready text
+  shows ".../v1" for a policy endpoint. GET /api/robotics/stacks is 404 on main (ui's ask).
+- Pre-existing: pre-rename Robot Lab checkpoints ('tacit-bc-chunk-mlp/1') are refused by sim policy.py.
 
 ## Needs the user
 
-- Hyunggi Chang: GR00T N1.6 and N1.7 stall at load on this box (bundles-on-qb2.md); review/publish the X-VLA
-  contract patch; agree the contract (681.1) and publish it in tt-model-manager docs.
+- Hyunggi Chang: GR00T N1.5, N1.6 and N1.7 stall at load on this box (bundles-on-qb2.md); review/publish the X-VLA
+  contract patch (xvla-contract.patch); agree the contract (681.1) and publish it in tt-model-manager docs.
 - tt-model-manager: tt model check on a robotics bundle should send /demo's request (683.4, tt-model-check.md).

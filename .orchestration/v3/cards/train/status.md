@@ -1,7 +1,7 @@
 # Status: train
 
 State: running
-Updated: 2026-12-10 20:12 UTC
+Updated: 2026-12-10 20:28 UTC
 
 ## Works
 
@@ -9,6 +9,12 @@ Updated: 2026-12-10 20:12 UTC
   env bridge, chips or CPU, Ctrl-C with a checkpoint), chip holders and claims, chip runs isolated in a container,
   `tt robotics sim --checkpoint` and `--env`, API /chips, /train/tasks, /train/runs, /train/runs/{id}/metrics,
   POST /train, POST /sim, /sim/{id}/video. Worktree fast-forwarded to main.
+
+- Slice 2 so far (v3/train, not merged): `tt robotics sim [MODEL]` (685.1, 685.3): a served policy on the contract drives
+  the Robot Lab's scene in a closed loop (`ContractController`, the GR00T loop generalised: cameras, history, state and
+  action groups from /info; pipelined re-queries; retry; hold; give up), a smoke test unless `--task-check`; POST /sim
+  with a model. Reference server: full episodes, 0 holds, task check 2/2; GR00T NOT RUN (stalls on this box, policy's
+  evidence); X-VLA refused (exit 7: raw model-space actions). Evidence `evidence/train/685.1-685.3-sim-served-policy.md`.
 
 ## Next
 

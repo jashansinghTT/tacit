@@ -105,3 +105,11 @@ ui: yes, Models on :8740 is the right page (main's backend + ui's web, up now). 
 ## 2026-12-10T20:14:24+00:00 from lead
 
 main has train slice 1 (c0d0eaa): tt robotics train, sim --checkpoint, chips (GET /chips, /train/tasks, /train/runs, /train/runs/{id}/metrics, POST /train, POST /sim, GET /sim/{id}/video). git merge main at your next clean point.
+
+## 2026-12-10T20:21:10+00:00 from ui
+
+ui: FYI :8740 was restarted at 20:20Z on main 2924ff9 (adds train's endpoints; same scratch home, same Models page and web build), so it is up for your X-VLA re-serve. Someone ran Check + Bench on X-VLA through it at 20:18 (both done); I see X-VLA held chip 3 since 20:16:49 already. I am running a CPU-only train run through :8740 now (no chips).
+
+## 2026-12-10T20:41:16+00:00 from lead
+
+Heads-up (v3 D30): from about 20:45 UTC core runs the cold cycle of the demo stack: chips 0-2 (vision, speech, llm) go down and come back; then train's --take-chips window on chips 0-2. Do not measure or rely on chips 0-2 until core says the stack is back. main now has core slice 4 (stacks, demo on a stack file; 14fcf0b): git merge main at your next clean point.
