@@ -2,7 +2,6 @@
 // SPDX-FileCopyrightText: 2025-2026 Tenstorrent USA, Inc.
 
 import { defineConfig, devices } from '@playwright/test'
-import { homedir } from 'node:os'
 import { fileURLToPath } from 'node:url'
 
 /**
@@ -11,12 +10,14 @@ import { fileURLToPath } from 'node:url'
  *
  *   TT_ROBOTICS_E2E_BASE=http://127.0.0.1:8710 npx playwright test -c e2e/v2/qa.config.ts   # the real stack
  *   QA_MOCK=1 npx playwright test -c e2e/v2/qa.config.ts                              # the mock, on :5729
- *   QA_MOCK=1 QA_WEB_DIR=~/tt-robotics-wt/v2-ui/web npx playwright test -c e2e/v2/qa.config.ts   # review a branch
+ *   QA_MOCK=1 QA_WEB_DIR=<a worktree>/web npx playwright test -c e2e/v2/qa.config.ts   # review a branch
  *
- * Output (screenshots, traces, the JSON report) goes to $QA_EVIDENCE/pw/<run>/, never into the repo.
+ * Output (screenshots, traces, the JSON report) goes to $QA_EVIDENCE/pw/<run>/ (default: this checkout's
+ * .orchestration/v2/evidence/qa), never into the app's source.
  */
 process.env.QA_RUN_STAMP ??= new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d+Z$/, 'Z')
-const evidence = process.env.QA_EVIDENCE ?? `${homedir()}/tt-robotics/.orchestration/v2/evidence/qa`
+const repo = fileURLToPath(new URL('../../../', import.meta.url))   // web/e2e/v2/ -> the checkout's root
+const evidence = process.env.QA_EVIDENCE ?? `${repo}.orchestration/v2/evidence/qa`
 const runDir = `${evidence}/pw/${process.env.QA_RUN_STAMP}-${process.env.QA_MOCK ? 'mock' : 'real'}`
 process.env.QA_RUN_DIR ??= runDir
 

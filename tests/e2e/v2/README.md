@@ -56,7 +56,7 @@ TT_ROBOTICS_URL=http://127.0.0.1:18714 QA_TT_ROBOTICS_HOME=~/.cache/tt-robotics-
 | `QA_VIDEO`, `QA_INGEST_TITLE` | `web/public/mock/samples/sort.mp4`, "Sort parts into trays" | the clip ingested for Done 3 and its title (the writer reads the title as the task goal) |
 | `QA_SKILL_ID` | | reuse an ingested skill (iteration only) |
 | `QA_HARDWARE_OWNER` | off | include the `hardware` tests: only the chip owner in `board.json` sets it |
-| `QA_EVIDENCE` | `~/tt-robotics/.orchestration/v2/evidence/qa` | where runs are written |
+| `QA_EVIDENCE` | `<checkout>/.orchestration/v2/evidence/qa` | where runs are written |
 | `QA_KEEP` | off | keep the skills the run made (tracked by id; otherwise deleted after a passing run) |
 | `QA_D40`, `QA_D40_UI`, `QA_D40_PORT`, `QA_D40_SAMPLE` | off, off, 18716, `smp_vase` | the DECISIONS 40 check (starts and stops its own app instance) and its browser half |
 
