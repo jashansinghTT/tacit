@@ -280,3 +280,5 @@ Numbered, newest last, one paragraph each: what was decided and why. Cite them a
     lead rebuilds only when no chip or UI window is open, then restarts only the app in the demo home (`tt robotics
     demo down --keep-models`, `tt robotics ui --port 8711`, models untouched) and checks `/` and `demo status`. The
     final release does the same once, so the demo left running at the end is exactly the released build.
+    Amended 23:16 (cli, qa F14): prove a staging build with a scratch `TT_DATA_DIR`, so the staging tt does not
+    install into the live data directory while live calls run (that is how F14 showed at 22:47).

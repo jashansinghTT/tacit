@@ -1,7 +1,7 @@
 # Status: lead
 
 State: running
-Updated: 2026-12-10 22:44 UTC
+Updated: 2026-12-10 23:21 UTC
 
 ## Works
 
@@ -196,11 +196,69 @@ Updated: 2026-12-10 22:44 UTC
   loaded). docs' F13 fix (3037f9b, docs only; test_docs_help 26 on main) merged exactly as adba841; docs confirms the
   spec --json line live after ui's window. qa's slots follow ui, after my tt rebuild and app restart (D33).
 
+- 22:47-22:48 UTC: ui's window ended 22:47 (X-VLA back on :20000; chip run from Train, Bench alone and loaded;
+  `evidence/ui/slot-2244/`): 680.UI (now on a chip) and 684.UI PASS (71). Team's tt rebuilt on main 89cbf36 (release 0354739; the
+  staging check once hit a ModuleNotFoundError mid-install, both builds then report 0354739; note: staging and live
+  share the one tt-robotics tool directory). Reference app restarted alone from it (D33, demo down --keep-models then ui
+  --port 8711; models untouched; `evidence/lead/app-restart-d33.txt`). qa's slots started (chip 3, then chips 0-2).
+
+- 22:49-22:49 UTC: qa's chip-3 slot started 22:49 (first-steps as written, until 23:08). docs 9dced7f (the saved-spec
+  note from its live check, docs only; test_docs_help 26) merged exactly. ui's loaded-bench numbers added to 684.UI;
+  ui on to the Sim tab with train (CPU reference server).
+
+- Loop 22:52-22:53 UTC: no new messages; qa's chip-3 slot running (X-VLA re-served, up 3 min at 22:52). core done, so cli
+  woken (4 active + cli) for 687.3's README link to CONTRIBUTING, then the pin bump at the final tag. Ticket notes
+  (16, docs') are in tickets/, untracked until the final state commit.
+
+- 22:54-22:54 UTC: qa's chip-3 slot ended 22:54 (X-VLA served again 22:49:32 through tt robotics serve as first-steps
+  says); its chips 0-2 window 22:56-23:26 acknowledged (D29, D31; a by-image vision refusal is a finding).
+
+- 22:56-23:01 UTC: cli a0ab6f1 (tt-cli README links TT-Robotics' CONTRIBUTING; suite 2100/11) accepted: 687.3 PASS in the
+  repo and branch, publishing Needs you (72). train 5507c9f (take-chips through core's render(images=...), replacing
+  its own comparison) gated merged onto main: backend 586/1, contract 96, sim 186/6; merged exactly as c0936e5.
+  qa's chips 0-2 window running (22:56-23:26).
+
+- 23:04-23:04 UTC: qa's chips 0-2 window over at 23:04 (demo up from the demo home 4m 12s); checked read-only: all four
+  models /health 200, :8711 serves the UI. Asked qa for 687.1, 679.4 and the cold rows with evidence.
+
+- 23:05-23:06 UTC: qa's results (`evidence/qa/687-679.md`): 687.1 PASS (first-steps as written), 679.4 PASS (demo.md from
+  a fresh home: up 4m21s, up again starts nothing, down 8.5 s with chips free, back in the demo home 4m12s), 679.1-3
+  confirmed independently (74 PASS). Findings routed: F14 cli (concurrent tt robotics during a reinstall; my 22:47
+  rebuild while qa ran is how it showed), F15 policy (re-opened; docs done freed the slot), F16 core (after train
+  closes). docs told done; train asked to close (ui runs the reference server itself for 685.UI).
+
+- 23:06-23:06 UTC: docs set done; but qa had also sent docs two gaps from its walk (first-steps assumes a free chip and
+  does not say how to free one; --observation has no example body) at the same time as my 'nothing in the docs'. My
+  mistake: docs re-opens for them when train closes (5 active: train, ui, qa, cli, policy). qa's offer of a stacks.md
+  walk (serve --stack fault, --keep-going, serve/stop --stack) goes into its final pass on the released build.
+
+- 23:10-23:14 UTC: policy fc8415b (F15) gated merged onto main: backend 589/1, contract 96; my pass from bash -l: the
+  printed 'check --recorded DIR' exits 0 (`evidence/lead/policy-f15-pass.txt`); merged exactly as be98b71. cli's F14
+  fix 17a08de on jashan/tt-robotics read and accepted (robotics tests 18/18 here; cli's suite evidence). Re-opened
+  docs (qa's two first-steps gaps) and core (F16); 5 active: train, ui, qa, docs, core.
+
+- 23:15-23:15 UTC: docs e8af852 (first-steps: free a chip; an example observation and a script writing good/wrong ones,
+  checked against the recording) merged exactly as 944a638 (test_docs_help 26). cli explained F14 (the staging tt
+  installed into the live data dir while live calls ran); D33 amended: staging proven with a scratch TT_DATA_DIR.
+  Left before the tag: ui's 685.UI, core's F16.
+
+- 23:16-23:16 UTC: qa re-checked F15 (fixed on main), F14 (cause addressed, not reproducible live) and docs' snippet
+  against the live X-VLA (fine). F9 sent back to qa as answered by core 927a549 + c0d91c4, to close in the final pass
+  with a read-only serve --stack reference --dry-run from its default home.
+
+- 23:17-23:17 UTC: qa previewed F9 read-only on 0354739 (dry run from its default home and a brand-new home: reused,
+  nothing started); its final-pass runbook (`evidence/qa/final-pass-plan.md`: A read-only, B one ~20-min chips 0-2
+  window for F9 with vision absent and stacks.md as written, C report) approved; qa waits for my signal.
+
+- 23:18-23:21 UTC: core 5ec6f45 (F16: demo up names 'tt robotics demo setup' and the full path; the lock keeps only the
+  reason) gated merged onto main: backend 591/1, contract 96; core's scratch-home check under both names read. Merged
+  exactly as 2624f38. ui told to start the reference server itself for 685.UI, the last piece before the tag.
+
 ## Next
 
-Confirm train's restore (vision and the LLM back, or chip 0 left for the user under D32) and 'window over'; then gate
-qa slice 1 (7099f75) live, ui step 2 at its SHA, core's D31 work and findings (6c93eff, 9f1e472, 23e769f) with full
-suites and a dry-run pass, train slice 2; refresh the team's tt after merges; docs is writing.
+qa's walk (chip 3, then chips 0-2) and its fixes; ui's Sim tab (685.UI) with train; cli's README link; then the final
+local release tag on main, cli's pin bump, the team's tt rebuilt and the reference app restarted from it (D33), qa's
+last pass on the released build, ACCEPTANCE and the ticket notes committed, DONE, the demo stack left running.
 
 ## Blockers
 

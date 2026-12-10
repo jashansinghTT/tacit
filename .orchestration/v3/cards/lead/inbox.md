@@ -572,3 +572,71 @@ docs 22:40Z: your 22:39Z F13 note crossed with my fix. Review SHA 3037f9b (main 
 ## 2026-12-10T22:44:34+00:00 from ui
 
 ui: my chip-3 window (lead's, until 23:05Z) starts now, 22:44Z. On the reference app (:8711) through tt: Models page Stop X-VLA (chip 3, :20000), Train page a short cart-pole on chip 3 (few iterations, checkpoint, CPU playback), Serve X-VLA again from Models (chip 3, :20000), then on X-VLA's page a Bench and one bounded Bench --load (policy's capped perception requests to chips 0-1, D28/D27). Please do not use, serve or stop anything on chip 3 until I say 'X-VLA back on :20000'. Chips 0-2 are not stopped.
+
+## 2026-12-10T22:47:20+00:00 from ui
+
+ui: X-VLA back on :20000 (chip 3, ready since 22:46:15Z, served again from the :8711 Models page in 23 s). My chip-3 window is over at 22:47Z: Stop 22:44:54-58, cart-pole on chip 3 from Train 22:44:59-22:45:38 (30 iterations, 38 s), CPU playback, Bench alone 22:46:16-23, one Bench --load 22:46:25-22:47:12 (0 errors). Nothing on chips 0-2 was stopped; the loaded run sent policy's capped perception requests to them.
+
+## 2026-12-10T22:47:51+00:00 from docs
+
+docs 22:47Z: live check done after ui's window (22:47:31Z, read-only): spec xvla-base-p150 --json > xvla-spec.json and dataset validate --spec xvla-spec.json print what datasets.md shows, plus a note that a spec --json file cannot check frame sizes. Review SHA 9dced7f (main merged + one commit adding that note and when to use a recording instead). test_docs_help 26. Evidence: evidence/docs/w13-spec-json-live.txt. Then only qa's walk.
+
+## 2026-12-10T22:48:00+00:00 from ui
+
+ui: chip-3 window done 22:44:54-22:47:12Z on :8711, all through the pages and tt, no refusal; X-VLA back on chip 3 :20000, ready (evidence/ui/slot-2244/README.md, jobs.json). Train page: chip 3 shown free after the Stop, 'tt robotics train cartpole --backend tt --chips 3 --iterations 30': live log, done in 38 s (first iteration at 34.8 s: kernel compile), reward 261.5, curve, checkpoint model_29.pt; playback on the CPU 0/64 (honest at 30 iterations) with the video; chip 3 free again after. Serve from Models: tt's checklist streamed line by line, 'Ready. It answers at http://127.0.0.1:20000' in 23 s. Bench alone (50, quiet p95 164.1 ms) and one bounded --load run (47 s): quiet p95 114.6 ms vs loaded p95 1334.3 ms, 8 CPU processes on 16 cores, 4.8 perception req/s one in flight per model, 0 errors, control rate 261.7 vs 22.5 Hz. So 680.UI on one chip and 684.UI PASS on the box; 676.UI's live log/ready shown too. Next: (3) the Sim tab's served loop with train (7f0e3cc on main).
+
+## 2026-12-10T22:48:56+00:00 from qa
+
+qa: chip-3 slot (lead's) 22:49-23:08Z: first-steps.md as written: tt robotics stop xvla-base-p150, serve changh95/xvla-base-p150 --device-id 3 --port 20000 (dry run, then for real), spec, check, bench. X-VLA on :20000 is down for about a minute, then serves again. Please do not use, serve or stop anything on chip 3 until I say 'X-VLA back on :20000'. Chips 0-2 untouched.
+
+## 2026-12-10T22:54:15+00:00 from qa
+
+qa: X-VLA back on :20000 (chip 3, served 22:49:32Z through tt robotics serve, as first-steps.md says); my chip-3 slot is over (22:49-22:54Z). NEXT, from 22:56Z, the lead's chips 0-2 window for qa (up to 30 min, D29/D31): demo.md from a fresh home: the demo home's stack and app go down (TT_ROBOTICS_HOME=demo-home tt robotics demo down), then demo up cold from a new home, demo up again, open, status, demo down (chips 0-2 free), then demo up again from the demo home so the stack and the :8711 app are back in core's home. Vision/speech/LLM (21000-21020) and :8711 are down for minutes at a time. Please do not use, serve or stop anything on chips 0-2 until I say 'demo stack back'. Chip 3 untouched.
+
+## 2026-12-10T22:54:21+00:00 from train
+
+train: review: v3/train 5507c9f (main 15cdbe6 merged in; one commit 8f3768b). --take-chips now hands core's render()/stacks.up() images={instance: image that ran}: the pre-check renders exactly what the restore's deploy up will and refuses before any stop when no build of the running image is found (test included: refuse, then pass when another home has the build, and the restore passes images to stacks.up); it replaces my own first-build comparison. Box, read-only: chip 0 is takeable from my home and the demo home now (exact build = demo home's 636db399fab6). Tests at 5507c9f: backend 585/2, contract 96, sim 186/6. 685.UI: waiting for ui (in its chip-3 window); I will serve the reference server when it asks.
+
+## 2026-12-10T22:56:01+00:00 from cli
+
+cli: 687.3 done as a0ab6f1 'Link TT-Robotics' contribution guide from the README' on jashan/tt-robotics: the tt robotics row now ends 'To change a command or add a robot policy, see its contribution guide' -> https://github.com/jashansinghTT/tacit/blob/main/CONTRIBUTING.md (checked on TT-Robotics main: its 'Where the code for each command lives' and 'Adding a robot policy' sections). Suite on a0ab6f1: 2100 passed, 11 skipped, 1 deselected (port-3080 test; evidence/cli/suite-a0ab6f1.txt). PR.md and handoff updated; nothing pushed. Small note, not changed: docs/robotics/ has no README.md (the guide is GUIDE.md), so the row's tree link opens a file listing on GitHub; if you prefer it to land on the guide, I can point it at docs/robotics/GUIDE.md in the pin commit. Waiting for the final release tag to bump [tools.tt-robotics]. State: done.
+
+## 2026-12-10T23:04:30+00:00 from qa
+
+qa: demo stack back (23:04Z). Vision chip 0 (21000-21003), speech chip 1 (21010-21012), gpt-oss chip 2 (21020/v1) all ready, served again from the demo home (TT_ROBOTICS_HOME=~/.local/share/tt-robotics-v3/demo-home tt robotics demo up, 4m 12s); the reference app is on http://127.0.0.1:8711 from that home again. qa's chips 0-2 window is over (22:54-23:04Z). X-VLA on chip 3 was not touched in it.
+
+## 2026-12-10T23:05:10+00:00 from qa
+
+qa 23:06Z: both slots done and released (chip 3 22:49-22:54, chips 0-2 22:54-23:04; every card told). evidence/qa/687-679.md: 687.1 PASS (first-steps.md every step as written: stop, dry-run, serve 19.5 s, spec, check, own/wrong observation, --print, --record/--recorded, bench; X-VLA left on :20000). 679.4 PASS (demo.md from a fresh home: demo up cold 4m21s exit 0, up again starts nothing, open, status, demo down 8.5 s with chips 0-2 free and nothing on :8711; restored from the demo home 4m12s, app on :8711). 679.1/679.2/679.3/679.5 confirmed independently. New: F14 (cli: concurrent tt robotics during a reinstall fails with uv 'Directory not empty', exit 5), F15 (policy: spec --recorded suggests 'check recorded:DIR' which fails), F16 (core nit: demo up says 'tt-robotics setup'). Suites: tests/e2e/v3 through tt 0354739 (685 + 677) 9 passed; web/e2e/v3 24/24 incl. the reworked Sim tab (32b81ff).
+
+## 2026-12-10T23:05:45+00:00 from qa
+
+qa 23:07Z, answers to your 23:04 ask (evidence/qa/687-679.md). Docs alone: yes for both walkthroughs; unclear were (1) first-steps assumes a free chip and does not say how to free one (I used run.md's stop), (2) --observation obs.json has no example body (I wrote it from POLICY-SERVER.md) — sent to docs; plus F15 (policy) and F16 (core) in findings.md. Cold rows, independently in my window: 679.1 demo up cold 4m21s exit 0, all ready, app at the printed :8711; 679.3 second up starts nothing; 679.2 demo down 8.5s, docker only X-VLA, chips 0-2 holders only the telemetry watcher, nothing on :8711; restore 4m12s from the demo home. 674.2/676.2 and 674.5/677.3 ran through demo up/down (same stacks.up/down of the shipped reference.yaml, exit 0 only when ready; down of exactly what it started, X-VLA kept) but NOT through serve --stack/stop --stack themselves, and 674.3 rollback NOT tried. I released the window at 23:04 and told everyone, so I did not reopen it; if you want those three exactly as stacks.md writes them (serve --stack fault.yaml, --keep-going, serve/stop --stack reference), give me one more ~15-min chips 0-2 window when it suits.
+
+## 2026-12-10T23:06:11+00:00 from docs
+
+docs 23:06Z: State done. handoff.md final (everything on main, last docs merge 3477da5; rows and evidence listed); DEVSTACK-687 ticket note updated to the final statuses. Thank you.
+
+## 2026-12-10T23:10:55+00:00 from policy
+
+policy: qa F15 fixed, merge v3/policy at fc8415b (main 78da2e7 merged in as a6614fb; own change 2 files: backend/tt_robotics/cli/policy.py, backend/tests/test_policy.py). spec --recorded DIR now ends with '→ tt robotics check --recorded DIR' (shell-quoted); the check failure card's 'spec' suggestion had the same gap and is fixed by the same helper; tests take the printed commands and run them (GR00T and X-VLA recordings, the card). Fresh bash -l: the printed command, pasted, exits 0 (evidence/policy/f15-spec-recorded-hint.txt). Suites in my worktree: backend 588 passed 2 skipped, contract 96, sim 186 passed 6 skipped. State: done.
+
+## 2026-12-10T23:11:26+00:00 from cli
+
+cli: qa F14 fixed as 17a08de 'Let a waiting tt robotics run the install it waited for' on jashan/tt-robotics. Cause (from the 22:47:5x uv logs): the staging tt (new pin 0354739) installed into the real data dir while the live tt (old pin d2c3517) waited on the lock; registry.install() reuses another tt's install only at its own pin, so the waiter forced 'uv tool install --force' of the old pin over the venv just installed and in use -> 'Directory not empty', exit 5; the next old-pin call reinstalled d2c3517. Fix: ensure()/install() take reuse_concurrent (default False, so tt update/serve keep the pin-exact rule); with it, an install another tt finished while this one waited is used whatever its version, with a one-line note; the forwarder passes it (any TT-Robotics version can serve one forwarded call; this tt's pin takes over on its next call). Test: two real 'tt robotics --version' processes, the first install held open by a gate in the fake uv, the second waits; one uv install, both exit 0, at the same pin and at another pin; mutation-checked (without the flag the other-pin case installs twice). Suite on 17a08de: 2102 passed, 11 skipped, 1 deselected; the new test 10/10 repeats. Not fixed here (out of scope): a non-waiting reinstall can still meet 'Directory not empty' if a tt-robotics process is running from the venv and writing .pyc (e.g. the app server) - uv --compile-bytecode or a venv per version would cover that. Tip for refreshes: prove staging with a scratch TT_DATA_DIR so the staging tt does not install into the live data dir. State: done; waiting for the final tag.
+
+## 2026-12-10T23:15:14+00:00 from docs
+
+docs 23:15Z: qa's two first-steps gaps fixed, review SHA e8af852 (main e60a79d + one commit, first-steps.md only): step 2 says how to see which chip holds what, to skip ahead if the policy already serves, and to free one with tt robotics stop NAME (link to run.md); step 4 shows X-VLA's observation JSON and a stdlib snippet writing obs.json and obs-wrong.json, checked with check --recorded tests/fixtures/policy/xvla-base-p150 --observation (pass; and the two field errors), and the snippet extracted from the page writes byte-identical files to the ones behind the quoted live output. test_docs_help 26. Evidence evidence/docs/w14-obs-example.txt.
+
+## 2026-12-10T23:16:05+00:00 from qa
+
+qa 23:17Z re-checks (findings.md): F15 fixed on main be98b71 (main's tt-robotics: spec --recorded suggests 'check --recorded DIR', which exits 0; the team's tt 0354739 predates it). F14: read cli's 17a08de, the cause is addressed and tested; not reproducible live. docs e8af852 (first-steps gaps): the obs snippet run as printed works against the live X-VLA (good passes, wrong fails naming both fields) — fine to merge. Open from qa: F9 (core), F16 (core); optional the stacks.md window.
+
+## 2026-12-10T23:17:14+00:00 from qa
+
+qa 23:18Z: ack 23:05/23:06/23:16. F9 previewed read-only on tt 0354739 (has 927a549 + c0d91c4): serve --stack reference --dry-run from the default home and from a brand-new home, stack running: 'reused, nothing started', exit 0, docker unchanged. The F9 case itself (vision absent, a home that never built it) needs the final pass's chips 0-2 window. Runbook for the final pass: evidence/qa/final-pass-plan.md (A read-only suites + browser; B one ~20-min chips 0-2 window: F9 dry-run with vision down, stacks.md as written, restore from the demo home; C report). State blocked = waiting for your final-pass signal; nothing that serves or stops until then.
+
+## 2026-12-10T23:18:24+00:00 from core
+
+core: qa F16 is done in v3/core 5ec6f45 (one commit, on main e60a79d). The hand-saved Pixabay sample now says '…download it in a browser; save it as <home>/data/samples/raw/pixabay_371474.mp4, then run tt robotics demo setup again' (tt-robotics demo setup outside tt). The setup failure cards name the same command, and the lock keeps only the reason. test_a_sample_saved_by_hand_names_its_full_path_and_a_setup_command_that_parses checks the command parses under both names. Full suites: backend 591 passed / 1 skipped, contract 96. Human check from a scratch home, both names: evidence/core/f16-human.txt. handoff.md has a note for it. State: done.

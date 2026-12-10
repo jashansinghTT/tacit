@@ -1,0 +1,26 @@
+# Thu Dec 10 10:48:11 PM UTC 2026  tt=/home/jashan/.local/share/tt-robotics-v3/bin/tt  tt-robotics 2.0.0b2 (0354739)
+$ tt robotics demo down --keep-models
+ ✓ app  stopped
+ ○ llm     kept (--keep-models)
+ ○ speech  kept (--keep-models)
+ ○ vision  kept (--keep-models)
+[exit 0]
+$ tt robotics ui --port 8711
+ ✓ app  http://127.0.0.1:8711 · log ~/.local/share/tt-robotics-v3/demo-home/logs/app.log  2.6s
+http://127.0.0.1:8711
+   From another machine: ssh -L 8711:127.0.0.1:8711 <this box>, then open http://127.0.0.1:8711
+[exit 0]
+models untouched: 4 containers
+<title>TT-Robotics</title>
+$ tt robotics demo status
+ tt-robotics 2.0.0b2 (0354739)
+ home       ~/.local/share/tt-robotics-v3/demo-home
+ app        running at http://127.0.0.1:8711 (pid 3782065)
+ recipe     default · 8 of 9 models answering · optional not served: gr00t
+ chip 0     vision   HaMeR, Gaze-LLE, RF-DETR, VGGT-1B          ready
+ chip 1     speech   Whisper large-v3, S2 Pro, MiniMax Music 3  ready
+ chip 2     llm      gpt-oss-20b                                ready
+ chip 3     gr00t    GR00T N1.7                                 blocked: tt-model-xvla-base-p150-default (xvla-base-p150) holds chip 3  (optional)  (not started by tt-robotics)
+ about      the reference app: an example of what the chips do together (teach a robot by showing it), not a product
+ licences   HaMeR/MANO and VGGT: non-commercial · S2 Pro: Fish Audio Research Licence
+# done Thu Dec 10 10:48:17 PM UTC 2026
