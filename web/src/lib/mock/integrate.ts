@@ -125,6 +125,9 @@ function policyOf(name: string | null): { m: RunningModel; spec: Spec } {
   return { m, spec: { ...body, url: m.endpoint ?? '', command } }
 }
 
+/** A running policy's spec, or the error GET /spec gives (the Datasets mock validates against it). */
+export const policySpec = (name: string | null) => policyOf(name).spec
+
 // ----------------------------------------------------------------------------------------------- check
 const PAYLOAD_DIR = '/home/tt-robotics/.tt-robotics/data/policy'
 

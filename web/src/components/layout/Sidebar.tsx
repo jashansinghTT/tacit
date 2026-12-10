@@ -3,7 +3,7 @@
 
 import { useId, useMemo, type ComponentType, type SVGProps } from 'react'
 import { Link, NavLink, useLocation, useMatch } from 'react-router-dom'
-import { AIModel, AITask, AIVideoGen, CircleAdd, ClockCounterClockwise, Gear, OrgUniversity, QuietBox, Sidebar as SidebarIcon, Tenstorrent } from '@tenstorrent/vesper/icons'
+import { AIData, AIModel, AITask, AIVideoGen, CircleAdd, ClockCounterClockwise, Gear, OrgUniversity, QuietBox, Sidebar as SidebarIcon, Tenstorrent } from '@tenstorrent/vesper/icons'
 import { IconButton } from '@tenstorrent/vesper/icon-button'
 import { TextButton } from '@tenstorrent/vesper/text-button'
 import { ThemeSwitcher } from '@tenstorrent/vesper/theme-switcher'
@@ -225,6 +225,7 @@ export function Sidebar({
       items: [
         { to: '/', label: 'Models', icon: AIModel, testId: 'nav-models', end: true },
         { to: '/train', label: 'Train', icon: AITask, testId: 'nav-train' },
+        { to: '/datasets', label: 'Datasets', icon: AIData, testId: 'nav-datasets' },
       ],
     },
     {

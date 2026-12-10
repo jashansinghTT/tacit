@@ -13,6 +13,7 @@ mkdirSync(out, { recursive: true })
 const ROUTES: [string, string, string][] = [
   ['models', '/', 'page-models'],
   ['train', '/train', 'page-train'],
+  ['datasets', '/datasets', 'page-datasets'],
   ['skills', '/skills', 'page-skills'],
   ['new-skill', '/new', 'page-studio'],
   ['skill', '/skills/sk_sort', 'page-skill'],
