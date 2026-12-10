@@ -216,7 +216,8 @@ def play_g1(spec: dict) -> dict:
     if spec.get("video") is not None:
         fps = 25
         skip = max(1, round(1.0 / (0.02 * fps)))
-        frames = g.render_panel(policy, g.SCHEDULE, skip, (480, 352), spec["seed"], spec["label"])
+        # tt_rsl_rl's own label ("iteration 30") fits its 352-pixel panel; the run id is in the result and the file name
+        frames = g.render_panel(policy, g.SCHEDULE, skip, (480, 352), spec["seed"], g.label_of(spec["checkpoint"]))
         g.write_video(frames, spec["video"], fps)
         emit("video", path=spec["video"], frames=len(frames), fps=fps)
     return result
