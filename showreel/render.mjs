@@ -16,7 +16,7 @@ import { fileURLToPath } from 'node:url'
 import { launch, DATA } from './lib/browser.mjs'
 
 const HERE = fileURLToPath(new URL('.', import.meta.url))
-const WEB = process.env.TT_ROBOTICS_WEB || '/home/jashan/tacit/web'
+const WEB = process.env.TT_ROBOTICS_WEB || fileURLToPath(new URL('../web', import.meta.url))   // this checkout's web app
 const ROOTS = {
   reel: join(HERE, 'reel'),
   data: DATA,

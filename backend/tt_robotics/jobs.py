@@ -478,7 +478,7 @@ async def _stop(proc: asyncio.subprocess.Process) -> None:
 def run_command(argv: list[str], kind: str) -> Job:
     """Run a `tt robotics …` command as a job (v3 D11, CONTRACT 3): `job.cli` is the command without `--json` (what a
     person types), its stderr lines are the job's log, its stdout JSON is `job.result`; a non-zero exit fails the job
-    with the command's own failure card. Cancelling sends SIGTERM to its process group, then SIGKILL. Called from a
+    with the command's own failure card and keeps its stdout JSON as `job.result` all the same. Cancelling sends SIGTERM to its process group, then SIGKILL. Called from a
     sync endpoint (FastAPI's worker thread), it starts the job on the app's event loop."""
     try:
         asyncio.get_running_loop()
@@ -511,6 +511,8 @@ def run_command(argv: list[str], kind: str) -> Job:
         except ValueError:
             doc = None
         if code != 0:
+            if isinstance(doc, dict):   # a failed command's own --json result (a failed check's CheckResult) is kept
+                job.result = doc
             raise CommandFailed(doc.get("error") if isinstance(doc, dict) and isinstance(doc.get("error"), dict) else None,
                                 code, job.cli or "")
         return doc if isinstance(doc, dict) else {"output": doc if doc is not None else text}

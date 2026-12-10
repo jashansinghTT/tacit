@@ -49,6 +49,9 @@ export interface RunningModel {
   /** The deployment (stack file) that started it, if any. */
   stack: string | null
   started_by: 'tt-robotics' | 'tt' | 'other' | (string & {})
+  /** tt's bundle id for its container, the same for every member of a co-host ("" when unknown; absent before core
+   * slice 4): how the catalog knows a bundle runs */
+  bundle?: string
   commands: { logs?: string; stop?: string } & Record<string, string | undefined>
 }
 
@@ -68,11 +71,22 @@ export interface StatusResponse {
   command?: string
 }
 
+/** running: reused (same model on its chips); absent: Serve starts it; blocked: its chips are held by something else. */
+export type InstanceState = 'running' | 'absent' | 'blocked'
+
 export interface StackInstance {
   name: string
   model: string
   chips: number[]
   port: number | null
+  /** core slice 4; absent in older builds */
+  state?: InstanceState
+  /** what runs there, or the holder of a blocked instance's chip */
+  container?: string | null
+  /** in core's words: "already running", "chip 3 is held by …", or "" */
+  why?: string
+  /** whether this stack started it: `tt robotics stop --stack` stops only these */
+  started_by_stack?: boolean
 }
 
 /** A shipped stack file (`stacks/*.yaml`, tt-model deployment YAML) and how much of it runs. */
@@ -242,7 +256,10 @@ export interface SimResult {
   metrics: Record<string, number>
   /** null: no task check configured, so nothing here is a task success rate (v3 D10). */
   check: { rule: string; passed: number; of: number } | null
+  /** the video's path on the box, where the command wrote it */
   video: string | null
+  /** where a browser gets it (train's GET /api/robotics/sim/{id}/video); null when there is none to serve */
+  video_url?: string | null
   elapsed_s: number | null
   error: { message: string } | null
 }
@@ -381,10 +398,42 @@ export function stopsWith(model: RunningModel, all: RunningModel[]): RunningMode
   return all.filter((m) => m.group === model.group && m.name !== model.name && m.container === model.container)
 }
 
+/** Text with `code` spans (core's stack descriptions mark commands with backticks): [text, code, text, …]. */
+export const codeSpans = (text: string): { code: boolean; text: string }[] =>
+  text.split('`').map((t, i) => ({ code: i % 2 === 1, text: t })).filter((x) => x.text)
+
+// A failed command job keeps `result: {}` (core's runner: stdout JSON is the result, a non-zero exit the failure card),
+// so a tab renders a result only when it has the result's shape; the failure card and its detail say the rest.
+const obj = (r: unknown): r is Record<string, unknown> => typeof r === 'object' && r !== null
+export const isCheckResult = (r: unknown): r is CheckResult => obj(r) && typeof r.ok === 'boolean' && Array.isArray(r.errors)
+export const isBenchResult = (r: unknown): r is BenchResult => obj(r) && obj(r.latency_ms) && obj(r.control)
+export const isSimResult = (r: unknown): r is SimResult => obj(r) && typeof r.state === 'string' && obj(r.metrics)
+
+/** One line about a stack instance, in core's terms: what runs there, what holds its chip, or what Serve does. */
+export function instanceNote(i: StackInstance): string | null {
+  if (i.state === 'running') return [i.container, i.started_by_stack ? 'started by this stack' : i.why || 'running'].filter(Boolean).join(' · ')
+  if (i.state === 'blocked') return i.why || (i.container ? `Held by ${i.container}` : null)
+  if (i.state === 'absent') return 'Serve starts it.'
+  return null
+}
+
+/** The header's and footer's count on the Robotics pages: how many running models answer (ready or busy). */
+export function summarizeRunning(models: RunningModel[] | undefined, failed: boolean) {
+  if (!models) return { health: failed ? ('offline' as const) : ('loading' as const), label: failed ? 'Status unavailable' : 'Checking', answering: 0, total: 0 }
+  const answering = models.filter((m) => m.health === 'ready' || m.health === 'busy').length
+  const down = models.some((m) => m.health === 'down')
+  const health = !models.length ? ('idle' as const) : down ? ('down' as const) : answering < models.length ? ('starting' as const) : ('ok' as const)
+  return { health, label: models.length ? `${answering}/${models.length} running` : 'Nothing running', answering, total: models.length }
+}
+
 /** Which catalog rows already run, by bundle id; a co-host bundle is named by its first member. */
 export function runningById(all: RunningModel[] | undefined): Map<string, RunningModel> {
   const out = new Map<string, RunningModel>()
-  for (const m of all ?? []) if (!out.has(m.model)) out.set(m.model, m)
+  // by the bundle its container serves (a co-host's members share one), else by its model; the first member wins
+  for (const m of all ?? []) {
+    const id = m.bundle || m.model
+    if (!out.has(id)) out.set(id, m)
+  }
   return out
 }
 

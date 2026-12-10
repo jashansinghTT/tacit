@@ -12,6 +12,8 @@ import { silentWav } from './audio'
 import { render } from './commands'
 import { roboticsRoutes } from './robotics'
 import { integrateRoutes } from './integrate'
+import { trainRoutes } from './train'
+import { dataRoutes } from './datasets'
 
 type Handler = (ctx: {
   m: RegExpMatchArray
@@ -208,6 +210,8 @@ const routes: [string, RegExp, Handler][] = [
   // v3 CONTRACT 3: the Robotics section
   ...roboticsRoutes(),
   ...integrateRoutes(),
+  ...trainRoutes(),
+  ...dataRoutes(),
   ['GET', /^\/api\/users$/, () => users],
   // `localStorage['tt-robotics.mock.nosamples'] = '1'`: a box whose setup has not fetched the samples yet
   ['GET', /^\/api\/samples$/, () => (localStorage.getItem('tt-robotics.mock.nosamples') ? [] : samples)],

@@ -13,7 +13,7 @@
 //   tt-robotics.mock.catalog = 'down'    tt's catalog failed and there is no copy (502 catalog_unavailable)
 //   tt-robotics.mock.endpoints = 'models' only GET /models exists, as on main before core's next slices: the rest
 //                                          answer as the backend's catch-all does (GET 404 with the path, POST 405)
-import type { AppInfo, Health, ModelRow, RunningModel, StackInfo } from '../robotics'
+import { chipsLabel, type AppInfo, type Health, type ModelRow, type RunningModel, type StackInfo, type StackInstance } from '../robotics'
 import { MockHttpError } from './errors'
 import { renderRobotics, renderTt, type Rendered } from './commands'
 import { snapshot2, startJob2, type StagePlan } from './jobs2'
@@ -74,25 +74,27 @@ function seed() {
   live.clear()
   if (scenario() === 'empty') return
   const up = 5 * 3600 + 21 * 60
-  // as core's status reads this box (evidence: GET /api/robotics/status at 19:25 UTC): a co-host member's `model` is
-  // its model's name, the reference stack's other models have no role, and tt served them (started_by "tt")
-  const vision = { group: 'vision', chips: [0], container: 'tt-model-cohost-vision-p150', stack: 'reference', started_by: 'tt' }
+  // as core's status reads this box (evidence: GET /api/robotics/status at 19:25 and 20:42 UTC): a co-host member's
+  // `model` is its model's name and its `bundle` the co-host's, the reference stack's other models have no role, and
+  // tt served them (started_by "tt"). (On the box the vision co-host's container label still says tacit/cohost-vision;
+  // the stack file and the contract name it tt-robotics/cohost-vision, as here.)
+  const vision = { group: 'vision', chips: [0], container: 'tt-model-cohost-vision-p150', stack: 'reference', started_by: 'tt', bundle: 'tt-robotics/cohost-vision' }
   add({ name: 'hamer', model: 'HaMeR', role: 'perception', endpoint: 'http://127.0.0.1:21000', health: 'ready', why: 'answers', ...vision }, up)
   add({ name: 'gaze', model: 'Gaze-LLE', role: 'perception', endpoint: 'http://127.0.0.1:21001', health: 'busy', why: 'a check timed out; it answered 40 s ago', ...vision }, up)
   add({ name: 'rfdetr', model: 'RF-DETR', role: 'perception', endpoint: 'http://127.0.0.1:21002', health: 'ready', why: 'answers', ...vision }, up)
   add({ name: 'vggt', model: 'VGGT-1B', role: 'perception', endpoint: 'http://127.0.0.1:21003', health: 'ready', why: 'answers', ...vision }, up)
-  const speech = { group: 'speech', chips: [1], container: 'tt-model-cohost-speech-blackhole-p150', stack: 'reference', started_by: 'tt' }
+  const speech = { group: 'speech', chips: [1], container: 'tt-model-cohost-speech-blackhole-p150', stack: 'reference', started_by: 'tt', bundle: 'jashansinghTT/cohost-speech-blackhole' }
   add({ name: 'whisper', model: 'Whisper large-v3', role: 'perception', endpoint: 'http://127.0.0.1:21010', health: 'ready', why: 'answers', ...speech }, up)
   add({ name: 's2pro', model: 'S2 Pro', role: null, endpoint: 'http://127.0.0.1:21011', health: 'ready', why: 'answers', ...speech }, up)
   add({ name: 'music3', model: 'MiniMax Music 3', role: null, endpoint: 'http://127.0.0.1:21012', health: 'ready', why: 'answers', ...speech }, up)
-  add({ name: 'llm', model: 'jashansinghTT/gpt-oss-20b-blackhole-fast', role: null, group: null, chips: [2], endpoint: 'http://127.0.0.1:21020/v1', health: 'ready', why: 'answers', container: 'tt-model-gpt-oss-20b-blackhole-fast-p150', stack: 'reference', started_by: 'tt' }, up)
+  add({ name: 'llm', model: 'jashansinghTT/gpt-oss-20b-blackhole-fast', role: null, group: null, chips: [2], endpoint: 'http://127.0.0.1:21020/v1', health: 'ready', why: 'answers', container: 'tt-model-gpt-oss-20b-blackhole-fast-p150', stack: 'reference', started_by: 'tt', bundle: 'jashansinghTT/gpt-oss-20b-blackhole-fast' }, up)
   // GR00T N1.7 hangs at start on this box (v2 DECISIONS 37), unless the scenario says otherwise
   add(
-    { name: 'gr00t', model: 'changh95/GR00T-N1.7-3B-p150', role: 'policy', group: null, chips: [3], endpoint: 'http://127.0.0.1:21030', health: 'starting', why: 'has not answered since its container started', container: 'tt-model-gr00t-n1.7-3b-p150-default', stack: 'reference', started_by: 'tt' },
+    { name: 'gr00t', model: 'changh95/GR00T-N1.7-3B-p150', role: 'policy', group: null, chips: [3], endpoint: 'http://127.0.0.1:21030', health: 'starting', why: 'has not answered since its container started', container: 'tt-model-gr00t-n1.7-3b-p150-default', stack: null, started_by: 'tt', bundle: 'changh95/GR00T-N1.7-3B-p150' },
     up,
     scenario() === 'ready' ? 0 : null,
   )
-  add({ name: 'reference-policy', model: 'tt-robotics/reference-policy', role: 'policy', group: null, chips: [], endpoint: 'http://127.0.0.1:21040', health: 'ready', why: 'answers', container: null, stack: null, started_by: 'tt-robotics' }, 40 * 60)
+  add({ name: 'reference-policy', model: 'tt-robotics/reference-policy', role: 'policy', group: null, chips: [], endpoint: 'http://127.0.0.1:21040', health: 'ready', why: 'answers', container: null, stack: null, started_by: 'tt-robotics', bundle: 'tt-robotics/reference-policy' }, 40 * 60)
 }
 seed()
 
@@ -111,6 +113,9 @@ function snapshot(l: Live): RunningModel {
 }
 
 const running = () => [...live.values()].map(snapshot)
+
+/** Everything running now (the Train mock reads who holds each chip from it). */
+export const runningModels = () => running()
 
 /** One running model by name, as `status` reports it (the Integrate mock resolves `model` with it). */
 export const runningModel = (name: string) => {
@@ -135,57 +140,70 @@ interface StackDef {
   name: string
   path: string
   description: string
-  instances: { name: string; model: string; chips: number[]; port: number; members: string[]; role: string; group: string | null }[]
+  instances: { name: string; model: string; chips: number[]; port: number; members: string[]; role: string | null; group: string | null }[]
 }
 
+const VISION = { name: 'vision', model: 'tt-robotics/cohost-vision', chips: [0], port: 21000, members: ['hamer', 'gaze', 'rfdetr', 'vggt'], role: 'perception', group: 'vision' }
+
+/** core's stacks/ (slice 4): tt-model deployment files, as GET /stacks reads them. */
 const STACKS: StackDef[] = [
   {
-    name: 'reference',
-    path: 'stacks/reference.yaml',
-    description: "The reference app's models: vision and speech co-hosts, a language model, and GR00T N1.7.",
-    instances: [
-      { name: 'vision', model: 'cohost-vision', chips: [0], port: 21000, members: ['hamer', 'gaze', 'rfdetr', 'vggt'], role: 'perception', group: 'vision' },
-      { name: 'speech', model: 'jashansinghTT/cohost-speech-blackhole', chips: [1], port: 21010, members: ['whisper', 's2pro', 'music3'], role: 'perception', group: 'speech' },
-      { name: 'llm', model: 'openai/gpt-oss-20b', chips: [2], port: 21020, members: ['llm'], role: 'language', group: null },
-      { name: 'gr00t', model: 'changh95/GR00T-N1.7-3B-p150', chips: [3], port: 21030, members: ['gr00t'], role: 'policy', group: null },
-    ],
+    name: 'policy-perception',
+    path: '/home/tt-robotics/tacit/stacks/policy-perception.yaml',
+    description: 'A robot policy with the perception models a robot app feeds it (`tt robotics serve --stack policy-perception`).',
+    instances: [VISION, { name: 'policy', model: 'changh95/xvla-base-p150', chips: [3], port: 21030, members: ['policy'], role: 'policy', group: null }],
   },
   {
-    name: 'gr00t-perception',
-    path: 'stacks/gr00t-perception.yaml',
-    description: 'A robot policy with the perception models beside it. No language model.',
+    name: 'reference',
+    path: '/home/tt-robotics/tacit/stacks/reference.yaml',
+    description: "The reference app's models on a QuietBox 2 (`tt robotics demo up` serves them): three groups on chips 0-2.",
     instances: [
-      { name: 'gr00t', model: 'changh95/GR00T-N1.6-3B-p150', chips: [3], port: 21030, members: ['gr00t'], role: 'policy', group: null },
-      { name: 'vision', model: 'cohost-vision', chips: [0], port: 21000, members: ['hamer', 'gaze', 'rfdetr', 'vggt'], role: 'perception', group: 'vision' },
+      VISION,
+      { name: 'speech', model: 'jashansinghTT/cohost-speech-blackhole', chips: [1], port: 21010, members: ['whisper', 's2pro', 'music3'], role: 'perception', group: 'speech' },
+      { name: 'llm', model: 'jashansinghTT/gpt-oss-20b-blackhole-fast', chips: [2], port: 21020, members: ['llm'], role: null, group: null },
     ],
   },
 ]
 
+const findStack = (ref: string) => STACKS.find((x) => x.path === ref || x.name === ref)
+
+/** What each stack started (core keeps it in run/stacks/<name>.json): `stop --stack` stops only these. */
+const startedBy = new Map<string, Set<string>>()
+
+/** core's plan(): running (the same bundle on the same chips, reused), blocked (a chip held by something else), absent. */
+function plan(d: StackDef): StackInstance[] {
+  const rows = running()
+  return d.instances.map(({ name, model, chips, port }) => {
+    const same = rows.find((r) => r.bundle === model && r.chips.join() === chips.join())
+    if (same) return { name, model, chips, port, state: 'running' as const, container: same.container, why: 'already running', started_by_stack: startedBy.get(d.name)?.has(name) ?? false }
+    const holder = rows.find((r) => r.chips.some((c) => chips.includes(c)))
+    if (holder) {
+      const held = holder.chips.filter((c) => chips.includes(c)).join(',')
+      return { name, model, chips, port, state: 'blocked' as const, container: holder.container, why: `chip ${held} is held by ${holder.container} (${holder.bundle})`, started_by_stack: false }
+    }
+    return { name, model, chips, port, state: 'absent' as const, container: null, why: '', started_by_stack: false }
+  })
+}
+
 function stackInfo(d: StackDef): StackInfo {
-  const rows = running().filter((r) => r.stack === d.name)
-  const up = d.instances.filter((i) => i.members.every((m) => rows.some((r) => r.name === m && (r.health === 'ready' || r.health === 'busy'))))
-  const any = d.instances.filter((i) => i.members.some((m) => rows.some((r) => r.name === m)))
+  const instances = plan(d)
+  const up = instances.filter((i) => i.state === 'running').length
   return {
     name: d.name,
     path: d.path,
     description: d.description,
-    instances: d.instances.map(({ name, model, chips, port }) => ({ name, model, chips, port })),
-    state: up.length === d.instances.length ? 'up' : any.length ? 'partial' : 'down',
+    instances,
+    state: up === instances.length ? 'up' : up === 0 ? 'down' : 'partial',
     commands: {
-      serve: renderRobotics('serve', [], { stack: d.path }).command,
-      stop: renderRobotics('stop', [], { stack: d.path }).command,
-      status: renderRobotics('status', [], { stack: d.path }).command,
+      serve: renderRobotics('serve', [], { stack: d.name }).command,
+      stop: renderRobotics('stop', [], { stack: d.name }).command,
+      status: renderRobotics('status', [], { stack: d.name }).command,
     },
   }
 }
 
 // -------------------------------------------------------------------------------------------- jobs
 const job = (kind: string, plan: StagePlan[], cli: Rendered, extra: Partial<Parameters<typeof startJob2>[0]> = {}) => startJob2({ kind, skillId: null, plan, cli, ...extra })
-
-function chipsHeld(chips: number[], except: Set<string> = new Set()) {
-  const h = holders()
-  return chips.filter((c) => h.has(c) && !except.has(h.get(c)!)).map((c) => ({ chip: c, by: h.get(c)! }))
-}
 
 function noFreeChipCard(held: { chip: number; by: string }[]) {
   const last = held[held.length - 1]
@@ -206,7 +224,8 @@ function serveModel(id: string, yes: boolean, offline: boolean) {
   if (already) throw new MockHttpError(409, 'already_running', `${id} is already serving (${already.container ?? already.name}, chip ${already.chips.join(',')}).`, { container: already.container, chips: already.chips, next_step: `tt model stop ${id}` })
   if (!s.verified && !yes) throw new MockHttpError(409, 'confirm_required', `${id} is a community bundle Tenstorrent has not verified. Confirm to serve it (--yes).`)
   if (!s.cached && offline) throw new MockHttpError(400, 'not_cached', `${id} is not on disk and --offline forbids a download`)
-  const cli = renderRobotics('serve', [id], { yes: !s.verified && yes, offline, json: true })
+  // job.cli is the command as a person types it, without --json (CONTRACT 3: the runner adds it)
+  const cli = renderRobotics('serve', [id], { yes: !s.verified && yes, offline })
   const h = holders()
   const free = CHIPS.filter((c) => !h.has(c))
   const chip = free[free.length - 1]
@@ -231,43 +250,55 @@ function serveModel(id: string, yes: boolean, offline: boolean) {
     // as `tt robotics serve --json` prints it (core, cli/run.py)
     result: (_el, done) => (done ? { ok: true, name, model: id, chips: [chip], endpoint: `http://127.0.0.1:${port}`, container: `tt-model-${name}-default`, ready: true, command: cli.command } : null),
     onDone: () =>
-      add({ name, model: id, role: s.role, group: null, chips: [chip], endpoint: `http://127.0.0.1:${port}`, health: 'ready', container: `tt-model-${name}-default`, stack: null, started_by: 'tt-robotics' }, 0),
+      add({ name, model: id, role: s.role, group: null, chips: [chip], endpoint: `http://127.0.0.1:${port}`, health: 'ready', container: `tt-model-${name}-default`, stack: null, started_by: 'tt-robotics', bundle: id }, 0),
   })
 }
 
-function serveStack(path: string) {
-  const d = STACKS.find((x) => x.path === path)
-  if (!d) throw new MockHttpError(404, 'not_found', `no stack file ${path}`)
-  const cli = renderRobotics('serve', [], { stack: d.path })
-  const ours = new Set(running().filter((r) => r.stack === d.name).map((r) => r.group ?? r.name))
-  const held = chipsHeld(d.instances.flatMap((i) => i.chips), ours)
-  const plan: StagePlan[] = [
-    { name: 'read', label: `Read ${d.path}`, secs: 0.5, detail: `${d.instances.length} instances` },
-    { name: 'chips', label: 'Check the chips', secs: 0.8 },
-    { name: 'start', label: 'Start the instances', secs: 4, count: { total: d.instances.length, unit: 'instances' } },
-    { name: 'health', label: 'Wait for every endpoint', secs: 6, count: { total: d.instances.reduce((n, i) => n + i.members.length, 0), unit: 'endpoints' } },
+const MEMBER_MODEL: Record<string, string> = { hamer: 'HaMeR', gaze: 'Gaze-LLE', rfdetr: 'RF-DETR', vggt: 'VGGT-1B', whisper: 'Whisper large-v3', s2pro: 'S2 Pro', music3: 'MiniMax Music 3' }
+
+const noStack = (ref: string) =>
+  new MockHttpError(404, 'not_found', `No stack ${ref}.`, { next_step: `Stacks here: ${STACKS.map((x) => x.name).join(', ')}` })
+
+/** As core's up(): a blocked instance refuses before anything starts; else start only the absent ones, reuse the rest. */
+function serveStack(ref: string) {
+  const d = findStack(ref)
+  if (!d) throw noStack(ref)
+  const cli = renderRobotics('serve', [], { stack: ref })
+  const states = plan(d)
+  const blocked = states.filter((i) => i.state === 'blocked')
+  const absent = d.instances.filter((i) => states.find((x) => x.name === i.name)?.state === 'absent')
+  const stages: StagePlan[] = [
+    { name: 'read', label: `Read ${d.name}`, secs: 0.5, detail: `${d.instances.length} instances` },
+    { name: 'chips', label: 'Check the chips', secs: 0.8, detail: `${states.length - absent.length - blocked.length} running, reused` },
+    { name: 'start', label: 'Start what is not running', secs: absent.length ? 4 : 0.3, count: { total: Math.max(absent.length, 1), unit: 'instances' } },
+    { name: 'health', label: 'Wait for every endpoint', secs: absent.length ? 6 : 0.3, count: { total: Math.max(absent.reduce((n, i) => n + i.members.length, 0), 1), unit: 'endpoints' } },
   ]
-  if (held.length) {
-    return job('serve', plan, cli, {
+  if (blocked.length) {
+    const b = blocked[0]
+    const holder = running().find((r) => r.container === b.container)
+    return job('serve', stages, cli, {
       fail: {
         stage: 'chips',
         atFrac: 0.6,
         card: {
-          cause: `${held.length === 1 ? 'A chip' : 'Chips'} this stack needs ${held.length === 1 ? 'is' : 'are'} in use`,
-          detail: `${d.path} needs ${held.map((x) => `chip ${x.chip}`).join(' and ')}, held by ${[...new Set(held.map((x) => x.by))].join(' and ')} (not part of this stack).`,
-          evidence: `tt-model deploy up: chip ${held[0].chip} is held by ${held[0].by}`,
-          consequence: 'Nothing was started; the instances already running were left as they were.',
-          actions: [{ label: 'Stop the stack that holds them', kind: 'command', command: renderRobotics('stop', [], { stack: 'stacks/reference.yaml' }).command }],
+          cause: `${b.name}: ${b.why}`,
+          detail: blocked.slice(1).map((x) => `Also ${x.name}: ${x.why}`).join('; ') || `${d.name} needs ${chipsLabel(b.chips)} for ${b.name}.`,
+          evidence: `tt robotics serve --stack ${d.name}: ${b.name} is blocked`,
+          consequence: 'Nothing was started; what runs was left as it was.',
+          actions: holder ? [{ label: `Stop ${holder.group ?? holder.name} to free ${chipsLabel(b.chips)}`, kind: 'command', command: renderRobotics('stop', [holder.group ?? holder.name]).command }] : [],
         },
       },
     })
   }
-  return job('serve', plan, cli, {
+  return job('serve', stages, cli, {
     onDone: () => {
-      for (const i of d.instances)
+      const mine = startedBy.get(d.name) ?? new Set<string>()
+      for (const i of absent) {
+        mine.add(i.name)
         for (const [k, m] of i.members.entries())
-          if (!live.has(m))
-            add({ name: m, model: i.members.length > 1 ? `${i.model}/${m}` : i.model, role: i.role, group: i.group, chips: i.chips, endpoint: `http://127.0.0.1:${i.port + k}`, health: 'ready', container: `tt-model-${i.name}-default`, stack: d.name, started_by: 'tt-robotics' }, 0)
+          add({ name: m, model: MEMBER_MODEL[m] ?? i.model, role: i.role, group: i.group, chips: i.chips, endpoint: `http://127.0.0.1:${i.port + k}`, health: 'ready', why: 'answers', container: `tt-model-${i.name}-default`, stack: d.name, started_by: 'tt-robotics', bundle: i.model }, 0)
+      }
+      startedBy.set(d.name, mine)
     },
   })
 }
@@ -283,18 +314,23 @@ function stopModel(name: string) {
   }
   const group = [...live.values()].filter((x) => (l.row.container ? x.row.container === l.row.container : x.row.name === name))
   const what = l.row.container ?? `${name} (process)`
-  return job('stop', [{ name: 'stop', label: `Stop ${what}`, secs: 2.5, detail: `stopped ${group.map((g) => g.row.name).join(', ')}` }], renderRobotics('stop', [name], { json: true }), {
+  return job('stop', [{ name: 'stop', label: `Stop ${what}`, secs: 2.5, detail: `stopped ${group.map((g) => g.row.name).join(', ')}` }], renderRobotics('stop', [name]), {
     onDone: () => group.forEach((g) => live.delete(g.row.name)),
   })
 }
 
-function stopStack(path: string) {
-  const d = STACKS.find((x) => x.path === path)
-  if (!d) throw new MockHttpError(404, 'not_found', `no stack file ${path}`)
-  const rows = [...live.values()].filter((l) => l.row.stack === d.name)
-  const containers = new Set(rows.map((r) => r.row.container ?? r.row.name))
-  return job('stop', [{ name: 'stop', label: 'Stop the instances', secs: 3, count: { total: Math.max(containers.size, 1), unit: 'instances' }, detail: rows.length ? `stopped ${[...containers].join(', ')}` : 'nothing was running' }], renderRobotics('stop', [], { stack: d.path }), {
-    onDone: () => rows.forEach((r) => live.delete(r.row.name)),
+/** As core's down(): stop only what this stack started; leave the rest. */
+function stopStack(ref: string) {
+  const d = findStack(ref)
+  if (!d) throw noStack(ref)
+  const mine = startedBy.get(d.name) ?? new Set<string>()
+  const ours = plan(d).filter((i) => i.state === 'running' && mine.has(i.name))
+  const rows = [...live.values()].filter((l) => ours.some((i) => l.row.container === i.container))
+  return job('stop', [{ name: 'stop', label: 'Stop what this stack started', secs: ours.length ? 3 : 0.5, count: { total: Math.max(ours.length, 1), unit: 'instances' }, detail: ours.length ? `stopped ${ours.map((i) => i.name).join(', ')}` : 'this stack started nothing that runs; nothing was stopped' }], renderRobotics('stop', [], { stack: ref }), {
+    onDone: () => {
+      rows.forEach((r) => live.delete(r.row.name))
+      ours.forEach((i) => mine.delete(i.name))
+    },
   })
 }
 
@@ -384,5 +420,6 @@ export function roboticsRoutes(): Route[] {
 
 /** Tests: back to the seeded box. */
 export function resetRobotics() {
+  startedBy.clear()
   seed()
 }

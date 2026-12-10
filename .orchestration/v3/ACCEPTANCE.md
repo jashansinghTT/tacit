@@ -71,7 +71,7 @@ real browser on the real backend (v3 D14).
 | 679.3 | Running `up` twice does not start a second copy | human | PASS: a second `demo up` says already running and starts nothing (`evidence/core/674-679-human.md`, lead `evidence/lead/core674-pass.txt`) |
 | 679.4 | A new person starts and stops it from the documentation alone | qa, following `docs/robotics/` only | PENDING |
 | 679.5 | Output says reference app, not a product; names the non-commercial models | human | PASS: "an example of what the chips do together, not a product" and the licences (HaMeR/MANO and VGGT non-commercial) in `demo up`/`status` output (`evidence/core/674-679-human.md`, lead `evidence/lead/core674-pass.txt`) |
-| 679.6 | `deploy/stack.sh`, `deploy/pull-models.sh`, hard-coded paths replaced by a stack file | grep + review | PASS: `deploy/stack.sh`, `pull-models.sh`, `stack.yaml` and the v1 scripts are gone, the stack is `stacks/reference.yaml`, and the scripts derive the repo root (9e0f717); five docs still mention `~/tt-robotics` in examples (docs card) |
+| 679.6 | `deploy/stack.sh`, `deploy/pull-models.sh`, hard-coded paths replaced by a stack file | grep + review | PENDING (core): `deploy/stack.sh`, `pull-models.sh`, `stack.yaml` and the v1 scripts are gone, the stack is `stacks/reference.yaml`, and the scripts derive the repo root (9e0f717). Not yet: qa F10 (21:23Z), `showreel/lib/browser.mjs` and `showreel/render.mjs` default to `/home/jashan/tacit`, and `models/cohost-vision/README.md` and `tt-model.yaml` tell a person to serve `~/tt-robotics/build/cohost-vision/...`, a path build.sh no longer writes; five docs still mention `~/tt-robotics` (docs card) |
 
 ## DEVSTACK-680 — `tt robotics train` — train
 
@@ -83,7 +83,7 @@ real browser on the real backend (v3 D14).
 | 680.4 | Ctrl-C stops cleanly and releases the chips | human (SIGINT mid-run; chips free after; served models restored) | PASS: a real Ctrl-C on a chip run stops after the iteration with a checkpoint, exit 130, chip free and no container left (`evidence/train/680.2-680.4-chip-run-and-ctrl-c.md`); on the CPU too (lead `evidence/lead/train-pass.txt`); restoring served models: with `--take-chips` |
 | 680.5 | The trained policy loads and runs in the framework's simulator | human (`sim --checkpoint`, a video) | PASS: `sim --checkpoint` plays a trained tt_rsl_rl policy in its simulator with an MP4, G1 too (`evidence/train/680.5*`, lead `evidence/lead/train-pass.txt`) |
 | 680.6 | A walkthrough covers one task from start to checkpoint | docs | PENDING |
-| 680.UI | Train page: free/held chips, start, progress, checkpoint, playback | human, browser | PENDING |
+| 680.UI | Train page: free/held chips, start, progress, checkpoint, playback | human, browser | PASS on the CPU (ui step 2, main 89bec1f): chips with their holders (the lead saw train's `--restore` claim on all four), cart-pole started from the page, live log, reward curve, checkpoint, playback with the video (`evidence/ui/680-ui-human.md`); a chip run from the page waits for a free chip (PENDING) |
 
 ## DEVSTACK-681 — policy-server contract — policy
 
@@ -103,7 +103,7 @@ real browser on the real backend (v3 D14).
 | 682.3 | No policy running → says so and points to `tt robotics serve` | human | PASS (`evidence/policy/human-pass-raw.txt` 18:43:57) |
 | 682.4 | No per-version GR00T code | review | PASS (no per-version code; drift and per-model tests) |
 | 682.5 | Tests use recorded `/info` from each bundle | tests | PASS (tests on recorded `/info` of each bundle) |
-| 682.UI | Spec tab of a running policy | human, browser | PENDING |
+| 682.UI | Spec tab of a running policy | human, browser | PASS: the served X-VLA's spec on its page, on the real API (ui 19:59, policy 20:18; `evidence/ui/682-ui-real-spec-xvla-light.png`); main 89bec1f |
 
 ## DEVSTACK-683 — `tt robotics check` — policy
 
@@ -114,7 +114,7 @@ real browser on the real backend (v3 D14).
 | 683.3 | `--print` emits a curl command that works when pasted | human (paste it) | PASS: the `--print` curl pasted into a shell gets X-VLA's answer (lead `evidence/lead/policy-pass.txt`) |
 | 683.4 | `tt model check` on a robotics bundle sends the same request | via the forwarder (cli) or NOT RUN with the reason (v3 D1) | NOT RUN: `tt model check` lives in tt-model-manager/tt-cli, outside v3 D1; what it should send is written (`evidence/policy/tt-model-check.md`): Needs you |
 | 683.5 | Tests use recorded `/demo` and `/predict` | tests | PASS (tests on recorded `/demo` and `/predict`) |
-| 683.UI | Check tab: run, field errors, copy curl | human, browser | PENDING |
+| 683.UI | Check tab: run, field errors, copy curl | human, browser | PASS: a check run on the served X-VLA and its curl; a wrong observation names each field, sends nothing and no longer crashes the page (qa F2 fixed, `evidence/ui/qa-f2-f5-ui.md`, `683-ui-real-*.png`); main 89bec1f |
 
 ## DEVSTACK-684 — `tt robotics bench` — policy
 
@@ -125,7 +125,7 @@ real browser on the real backend (v3 D14).
 | 684.3 | Device time read correctly per server (`timing_ms.device` GR00T, `timing_ms.inference` X-VLA) | tests on fixtures + human | PASS (GR00T `timing_ms.device`, X-VLA `timing_ms.inference` through the adapter; tests on fixtures + X-VLA live) |
 | 684.4 | Repeatable within a stated tolerance across three quiet runs | human, three runs | PASS: three quiet runs, p50 within 3.7 % (stated tolerance 10 %) (`evidence/policy/bench-xvla-quiet-{1,2,3}.json`) |
 | 684.5 | A walkthrough explains the output | docs | PENDING: the control-rate formula and output are documented in `docs/POLICY-SERVER.md`; the walkthrough is docs' |
-| 684.UI | Bench tab: run, split latencies, control rate, alone vs loaded side by side | human, browser | PENDING |
+| 684.UI | Bench tab: run, split latencies, control rate, alone vs loaded side by side | human, browser | PENDING: a quiet bench with split latencies and control rate on the served X-VLA (policy 20:18); alone vs loaded side by side shown only on the mock so far |
 
 ## DEVSTACK-685 — `tt robotics sim` — train
 
@@ -141,11 +141,11 @@ real browser on the real backend (v3 D14).
 
 | # | Done means | How | Status |
 |---|---|---|---|
-| 686.1 | Validates a LeRobot dataset and a ROS bag against a served model's spec, mismatches by field | human + tests (fixtures: a matching and a mismatching dataset of each kind) | PASS: a LeRobot dataset and a ROS 2 recording validated against the served X-VLA's spec: the matching one fits, the mismatching ones name each field (missing camera, wrong state width 9 vs 8, missing instruction, wrong action width 7 vs 20), exit 1 (`evidence/data/686-human.md`, lead `evidence/lead/data-pass.txt`) |
+| 686.1 | Validates a LeRobot dataset and a ROS bag against a served model's spec, mismatches by field | human + tests (fixtures: a matching and a mismatching dataset of each kind) | PASS: a LeRobot dataset and a ROS 2 recording validated against the served X-VLA's spec: the matching one fits, the mismatching ones name each field (missing camera, wrong state width 9 vs 8, missing instruction, wrong action width 7 vs 20), exit 1 (`evidence/data/686-human.md`, lead `evidence/lead/data-pass.txt`); real data (slice 2, main f4f3f6f): NVIDIA's GR00T droid_sample fits N1.7 once the suggested `--map` pairs its two cameras, a 6-DoF SO-101 dataset is a misfit by field against X-VLA, and Hub AV1 video cameras are decoded (pusht, 25,650 frames to MCAP in about 6 s; `evidence/data/686-slice2-human.md`, lead `evidence/lead/data2-pass.txt`) |
 | 686.2 | `finetune` runs end to end and the checkpoint is servable | no VLA fine-tuning framework exists: the job shape, chip rules and a clear "not available" for GR00T-class models; NOT RUN (Q1 2027) unless a backend exists | NOT RUN: no framework fine-tunes a VLA policy on Tenstorrent hardware yet (planned Q1 2027 by the bundles' author); `finetune` has the job shape, chip claims, and exits 7 with the reason and what to do meanwhile (`evidence/data/686-human.md`, lead `evidence/lead/data-pass.txt`) |
 | 686.3 | The hardware a fine-tuning job needs is documented | docs | PASS in the command: `finetune --list` states per model family what a job needs (an estimate with its method, e.g. GR00T N1.x about 48 GB for a full AdamW fine-tune: 2+ chips); the guide: docs (`evidence/data/686-human.md`, lead `evidence/lead/data-pass.txt`) |
 | 686.4 | A walkthrough from data preparation to serving | docs (as far as it runs) | PENDING: the commands exist and were used in order (validate, convert, validate, finetune); the walkthrough is docs' |
-| 686.UI | Datasets page: validate, convert, field errors | human, browser | PENDING: the API (POST /dataset/validate, /dataset/convert, /finetune) works through a real app; the Datasets page is ui's |
+| 686.UI | Datasets page: validate, convert, field errors | human, browser | PASS (main 89bec1f): validate against the served X-VLA and a spec on disk, field errors named, convert, validate the copy, fine-tuning not available with why (`evidence/ui/686-ui-human.md`); the lead's pass: NVIDIA's droid_sample against N1.7 names both cameras and the `--map` to pair them. Until core's 23e769f merges, a dataset that does not fit shows as a failed job with the card's lines instead of the fields table |
 
 ## DEVSTACK-687 — docs — docs
 

@@ -18,6 +18,7 @@ their names. `--map FIELD=KEY[a:b]` pairs a field with any dataset key, or a sli
 from __future__ import annotations
 
 import base64
+import difflib
 import io
 import json
 import re
@@ -62,11 +63,12 @@ class ValidationReport:
     errors: list[FieldError]
     unused: list[str]              # dataset keys no field reads
     notes: list[str] = field(default_factory=list)
+    suggest: list[str] = field(default_factory=list)   # --map pairs for missing fields, by the closest unused name
 
     def to_dict(self) -> dict:
         return {"ok": self.ok, "dataset": self.dataset, "policy": self.policy,
                 "fields": [asdict(r) for r in self.fields], "errors": [e.to_dict() for e in self.errors],
-                "unused": self.unused, "notes": self.notes}
+                "unused": self.unused, "notes": self.notes, "suggest": self.suggest}
 
 
 # ------------------------------------------------------------------------------------------------ the spec
@@ -119,7 +121,9 @@ def _from_spec_doc(doc: dict) -> contract.Info:
 def load_spec(path: str | Path) -> tuple[contract.Info, dict, list[str]]:
     """A policy's spec on disk: a recording directory (`tt robotics check MODEL --record DIR`; the policy fixtures
     are ones), its `/info` as JSON (`curl URL/info`), or what `tt robotics spec --json` printed. Returns (info,
-    policy, notes). Raises SpecError, or contract.ContractError when the document does not follow the contract."""
+    policy, notes); the notes say what cannot be checked with this spec (the policy's own notes are about the policy,
+    not the dataset, and are left out). Raises SpecError, or contract.ContractError when the document does not follow
+    the contract."""
     from ..policy import adapter
     from ..policy import client as pc
 
@@ -131,7 +135,7 @@ def load_spec(path: str | Path) -> tuple[contract.Info, dict, list[str]]:
         except FileNotFoundError:
             raise SpecError(f"{path}: no info.json (a recording holds the policy's /info as info.json)") from None
         info = c.info()
-        return info, _policy(info, f"recorded:{path}", c.contract), list(c.notes)
+        return info, _policy(info, f"recorded:{path}", c.contract), []
     try:
         doc = json.loads(p.read_text())
     except (OSError, ValueError) as e:
@@ -141,7 +145,7 @@ def load_spec(path: str | Path) -> tuple[contract.Info, dict, list[str]]:
         c = adapter.adapt(plain)                       # the adapter's client when /info is in a shape it reads
         if "inputs" in doc or c is not plain:
             info = c.info()
-            return info, _policy(info, f"file:{path}", c.contract), list(c.notes)
+            return info, _policy(info, f"file:{path}", c.contract), []
     if _is_spec_doc(doc):
         info = _from_spec_doc(doc)
         if not info.inputs.image_side_bounds and not info.inputs.frame_sizes:
@@ -223,6 +227,29 @@ def pair(ds: Dataset, inputs: contract.Inputs, maps: dict | None = None) -> dict
             out[fld] = (ds.of(kind)[0], "only one")
         else:
             out[fld] = (None, None)
+    return out
+
+
+def suggest(ds: Dataset, pairs: dict[str, tuple[Stream | None, str | None]], inputs: contract.Inputs) -> list[str]:
+    """`FIELD=KEY` for each field nothing paired, with the unused dataset stream of its kind whose name is closest
+    (`exterior_image_1_left` -> `exterior_1_left`) and, for a vector, of the field's width. A suggestion only: nothing
+    is paired by it."""
+    widths = {f"state.{g}": w for g, w in inputs.state_groups.items()}
+    widths.update({f"actions.{g}": w for g, w in inputs.action_groups.items()})
+    used = {(s.key, s.start, s.end) for s, _ in pairs.values() if s is not None}
+    free = [s for s in ds.streams if (s.key, s.start, s.end) not in used]
+    out = []
+    for fld, (s, _) in pairs.items():
+        if s is not None:
+            continue
+        prefix, name = fld.split(".", 1)
+        kind = KINDS[prefix]
+        names = [c.name for c in free if c.kind == kind and c.width == widths.get(fld, c.width)]
+        best = difflib.get_close_matches(name, names, n=1, cutoff=0.6)
+        if best:
+            c = next(c for c in free if c.kind == kind and c.name == best[0])
+            free.remove(c)
+            out.append(f"{fld}={c.source}")
     return out
 
 
@@ -327,9 +354,6 @@ def validate(ds: Dataset, info: contract.Info, policy: dict | None = None, maps:
             kind = "camera" if e.field.startswith("images.") else "state"
             e.got = _missing(kind, e.field.split(".", 1)[1], ds)
     blank = [t for t in ds.tasks if not t.strip()]
-    if blank and instruction.strip():
-        errors.append(FieldError("instruction", "empty task string", expected="a sentence per task",
-                                 got=f"{len(blank)} of {len(ds.tasks)} tasks are empty"))
     for g, width in inputs.action_groups.items():
         s = pairs[f"actions.{g}"][0]
         if s is None:
@@ -378,13 +402,18 @@ def validate(ds: Dataset, info: contract.Info, policy: dict | None = None, maps:
     unused = [s.source for s in ds.streams                # a slice of a used vector is still unused itself
               if s.key not in used_keys or (s.start is not None and (s.key, s.start, s.end) not in used)]
     unused += [k for k in ds.keys if k not in used_keys and not any(s.key == k for s in ds.streams)]
-    out_notes = list(notes or [])
-    if any(s is not None and s.encoding == "video" for s, _ in pairs.values()):
-        out_notes.append("Frames in videos are checked at the size meta/info.json gives them.")
+    out_notes = list(notes or []) + list(ds.notes)
+    if blank and instruction.strip():
+        out_notes.append(f"{len(blank)} of {len(ds.tasks)} task strings are empty: those episodes carry no "
+                         "instruction, and the policy learns them without one.")
+    if ds.bookkeeping:
+        files = list(dict.fromkeys(m.group(0) for b in ds.bookkeeping if (m := re.search(r"meta/[\w.]+", b))))
+        out_notes.append(f"Not needed to fit the policy: LeRobot's own loader would also want more in "
+                         f"{', '.join(files) or 'meta/'} (statistics and totals; dataset.bookkeeping lists them).")
     if n > 1 and deltas:
         at = ", ".join(f"t{d:+d}" if d else "t" for d in deltas)
         span = f" ({(deltas[-1] - deltas[0]) / ds.fps:.2g} s apart at the dataset's {ds.fps:g} fps)" if ds.fps else ""
         out_notes.append(f"The policy takes {n} frames per camera: a request at step t carries steps {at}{span}.")
     return ValidationReport(ok=not errors, dataset=ds.to_dict(), policy={**(policy or {}), "takes": takes(inputs)},
-                            fields=rows,
+                            suggest=suggest(ds, pairs, inputs), fields=rows,
                             errors=errors, unused=unused, notes=out_notes)

@@ -8,6 +8,8 @@ import { MOCK } from '@/lib/api/client'
 
 const Models = lazy(() => import('@/pages/Models'))
 const ModelPage = lazy(() => import('@/pages/Model'))
+const TrainPage = lazy(() => import('@/pages/Train'))
+const DatasetsPage = lazy(() => import('@/pages/Datasets'))
 const Skills = lazy(() => import('@/pages/Skills'))
 const NewSkill = lazy(() => import('@/pages/NewSkill'))
 const SkillPage = lazy(() => import('@/pages/Skill'))
@@ -51,6 +53,8 @@ export default function App() {
         <Routes>
           <Route path="/" element={<Models />} />
           <Route path="/models/:name" element={<ModelPage />} />
+          <Route path="/train" element={<TrainPage />} />
+          <Route path="/datasets" element={<DatasetsPage />} />
           <Route path="/skills" element={<Skills />} />
           <Route path="/new" element={<NewSkill />} />
           <Route path="/skills/:id" element={<SkillPage />} />

@@ -1,6 +1,5 @@
 tt=/home/jashan/.local/share/tt-robotics-v3/bin/tt
-tt-robotics 2.0.0b2 (2c3f153)
-14
-spec ok
-Training tasks (tt_rsl_rl 69b06dc, https://github.com/changh95/tt_rsl_rl):
-  cartpole    Cart-pole · 1024 envs × 24 steps × 100 iterations
+tt-robotics 2.0.0b2 (c40d39c)
+list serve status stop logs train spec check bench sim dataset spec finetune demo 
+pusht vs N1.6 rc=1 (expect 1, a true misfit)
+20

@@ -87,7 +87,7 @@ def _policy_info(model: str | None, spec: Path | None):
         raise Failure(f"{c.url} is still starting", detail="Its /info will be complete once it is ready.",
                       actions=["tt robotics status"])
     policy = {"model": info.model, "name": info.name or info.model, "url": c.url, "contract": c.contract}
-    return info, policy, list(c.notes)
+    return info, policy, []                    # the policy's own notes are about it, not the dataset
 
 
 def _print_report(r) -> None:
@@ -135,7 +135,10 @@ def _mismatch_card(r, path: Path, model: str | None, spec: Path | None, maps: li
     lines = [str(e) for e in r.errors]
     missing = next((e.field for e in r.errors if e.problem.startswith("missing") and e.field != "instruction"), None)
     actions = []
-    if missing:
+    if r.suggest:
+        again = _command(path, model, spec, [*maps, *r.suggest])
+        actions.append(f"Pair the fields named differently (check the pairs): {again}")
+    elif missing:
         again = _command(path, model, spec, [*maps, f"{missing}=KEY"])
         actions.append(f"A field named differently in the dataset: {again}")
     if spec is None:
