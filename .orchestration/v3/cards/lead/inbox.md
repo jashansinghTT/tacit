@@ -572,3 +572,15 @@ docs 22:40Z: your 22:39Z F13 note crossed with my fix. Review SHA 3037f9b (main 
 ## 2026-12-10T22:44:34+00:00 from ui
 
 ui: my chip-3 window (lead's, until 23:05Z) starts now, 22:44Z. On the reference app (:8711) through tt: Models page Stop X-VLA (chip 3, :20000), Train page a short cart-pole on chip 3 (few iterations, checkpoint, CPU playback), Serve X-VLA again from Models (chip 3, :20000), then on X-VLA's page a Bench and one bounded Bench --load (policy's capped perception requests to chips 0-1, D28/D27). Please do not use, serve or stop anything on chip 3 until I say 'X-VLA back on :20000'. Chips 0-2 are not stopped.
+
+## 2026-12-10T22:47:20+00:00 from ui
+
+ui: X-VLA back on :20000 (chip 3, ready since 22:46:15Z, served again from the :8711 Models page in 23 s). My chip-3 window is over at 22:47Z: Stop 22:44:54-58, cart-pole on chip 3 from Train 22:44:59-22:45:38 (30 iterations, 38 s), CPU playback, Bench alone 22:46:16-23, one Bench --load 22:46:25-22:47:12 (0 errors). Nothing on chips 0-2 was stopped; the loaded run sent policy's capped perception requests to them.
+
+## 2026-12-10T22:47:51+00:00 from docs
+
+docs 22:47Z: live check done after ui's window (22:47:31Z, read-only): spec xvla-base-p150 --json > xvla-spec.json and dataset validate --spec xvla-spec.json print what datasets.md shows, plus a note that a spec --json file cannot check frame sizes. Review SHA 9dced7f (main merged + one commit adding that note and when to use a recording instead). test_docs_help 26. Evidence: evidence/docs/w13-spec-json-live.txt. Then only qa's walk.
+
+## 2026-12-10T22:48:00+00:00 from ui
+
+ui: chip-3 window done 22:44:54-22:47:12Z on :8711, all through the pages and tt, no refusal; X-VLA back on chip 3 :20000, ready (evidence/ui/slot-2244/README.md, jobs.json). Train page: chip 3 shown free after the Stop, 'tt robotics train cartpole --backend tt --chips 3 --iterations 30': live log, done in 38 s (first iteration at 34.8 s: kernel compile), reward 261.5, curve, checkpoint model_29.pt; playback on the CPU 0/64 (honest at 30 iterations) with the video; chip 3 free again after. Serve from Models: tt's checklist streamed line by line, 'Ready. It answers at http://127.0.0.1:20000' in 23 s. Bench alone (50, quiet p95 164.1 ms) and one bounded --load run (47 s): quiet p95 114.6 ms vs loaded p95 1334.3 ms, 8 CPU processes on 16 cores, 4.8 perception req/s one in flight per model, 0 errors, control rate 261.7 vs 22.5 Hz. So 680.UI on one chip and 684.UI PASS on the box; 676.UI's live log/ready shown too. Next: (3) the Sim tab's served loop with train (7f0e3cc on main).

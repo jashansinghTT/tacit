@@ -6,12 +6,12 @@
 
 ## v3: the `tt robotics` experience (in progress)
 
-Updated: 2026-12-10 22:44 UTC by the lead (tt-robotics-v3-lead)
+Updated: 2026-12-10 22:48 UTC by the lead (tt-robotics-v3-lead)
 
 **State: running.** On main: core slices 1-8 (done), policy (done), train slices 1-2, data slices 1-2 (done), ui
 steps 1-2 and the start of step 3, qa's acceptance suites, and docs (the `tt robotics` guide, ten walkthroughs, the
 contribution guide, a blog draft). cli's tt-cli branch is ready (not pushed). Plan, decisions (33), contract,
-checks: `.orchestration/v3/{PLAN,DECISIONS,CONTRACT,ACCEPTANCE}.md`. ACCEPTANCE: 70 rows PASS so far.
+checks: `.orchestration/v3/{PLAN,DECISIONS,CONTRACT,ACCEPTANCE}.md`. ACCEPTANCE: 71 rows PASS so far.
 
 **Works end to end (main 2edb86c, through the team's tt):**
 - `tt robotics …` through tt (integration tt `~/.local/share/tt-robotics-v3/bin/tt`: tt-cli `jashan/tt-robotics` + #139,
@@ -58,13 +58,13 @@ Sim tab's served loop); train (685.UI with ui; its take-chips build check is on 
 and 687.1 from the docs alone); docs (qa F13 fixed on main; confirms one spec line live after ui's window); cli next, for
 the tt-cli README's link to CONTRIBUTING and the pin to the final release.
 
-**Runs where (22:44 UTC):** tmux `tt-robotics-v3`: train, ui, qa, docs (core, cli, policy and data done). Vision on
-chip 0 (21000-21003), speech on chip 1 (21010-21012), the LLM on chip 2 (21020), all answering. Chip 3 is ui's since
-22:44 (until about 23:05): X-VLA stopped, a cart-pole run from the Train page on chip 3, X-VLA served again on 20000,
-a Bench alone and one bounded Bench with load. Earlier tonight core (22:10) and docs (22:16) stopped and served X-VLA
-there, and qa ran its read-only checks (22:23-22:28). The reference app on :8711 serves the UI. Docker calls the LLM
-"unhealthy" only because its image checks port 8000 (our status probes the endpoint itself). GR00T N1.5, N1.6 and
-N1.7 all stall at load on this box.
+**Runs where (22:48 UTC):** tmux `tt-robotics-v3`: train, ui, qa, docs (core, cli, policy and data done). Vision on
+chip 0 (21000-21003), speech on chip 1 (21010-21012), the LLM on chip 2 (21020), X-VLA on chip 3 (20000), all
+answering. The team's tt runs TT-Robotics main 89cbf36 (release 0354739) and the reference app on :8711 was restarted
+from it alone at 22:48 (D33). Now qa walks the docs as a new user: chip 3 for first-steps (about 20 min), then chips
+0-2 for a cold start from `demo.md` (up to 30 min), the stack back in the demo home after. Earlier tonight core,
+docs and ui each stopped and served X-VLA on chip 3 through tt (ui also trained on it from the Train page). Docker
+calls the LLM "unhealthy" only because its image checks port 8000. GR00T N1.5, N1.6 and N1.7 all stall at load here.
 
 **Needs you:** nothing blocking now. Findings to pass on: GR00T N1.5, N1.6 and N1.7 stall at load on this box
 (`evidence/policy/bundles-on-qb2.md`); the vision co-host hangs under bursts of concurrent requests

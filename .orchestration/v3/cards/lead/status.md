@@ -1,7 +1,7 @@
 # Status: lead
 
 State: running
-Updated: 2026-12-10 22:44 UTC
+Updated: 2026-12-10 22:48 UTC
 
 ## Works
 
@@ -195,6 +195,12 @@ Updated: 2026-12-10 22:44 UTC
 - 22:44-22:44 UTC: ui's chip-3 window started 22:44 (stop X-VLA, Train-page run on chip 3, serve X-VLA, Bench alone and
   loaded). docs' F13 fix (3037f9b, docs only; test_docs_help 26 on main) merged exactly as adba841; docs confirms the
   spec --json line live after ui's window. qa's slots follow ui, after my tt rebuild and app restart (D33).
+
+- 22:47-22:48 UTC: ui's window ended 22:47 (X-VLA back on :20000; chip run from Train, Bench alone and loaded;
+  `evidence/ui/slot-2244/`): 680.UI (now on a chip) and 684.UI PASS (71). Team's tt rebuilt on main 89cbf36 (release 0354739; the
+  staging check once hit a ModuleNotFoundError mid-install, both builds then report 0354739; note: staging and live
+  share the one tt-robotics tool directory). Reference app restarted alone from it (D33, demo down --keep-models then ui
+  --port 8711; models untouched; `evidence/lead/app-restart-d33.txt`). qa's slots started (chip 3, then chips 0-2).
 
 ## Next
 
