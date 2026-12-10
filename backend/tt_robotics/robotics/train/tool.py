@@ -50,10 +50,11 @@ SFPI_VERSION = "7.89.0"
 SFPI_URL = f"https://github.com/tenstorrent/sfpi/releases/download/{SFPI_VERSION}/sfpi_{SFPI_VERSION}_x86_64_debian.txz"
 SFPI_SHA256 = "de16ebb14decfa4930a6f1b75c14655330cd62653bb38d90bd108163b610b954"
 # A chip run executes in a small local image (container.py): python:3.12-slim (Debian 12, glibc 2.36; the ttnn wheel
-# needs 2.34), pinned by digest, plus the one system library the wheel links that the slim image lacks (libatomic; the
-# wheel vendors hwloc, MPI and numa). Built here, never pushed; its tag is a hash of its Dockerfile.
+# needs 2.34), pinned by digest, plus the system libraries the slim image lacks: libatomic for the ttnn wheel (which
+# vendors hwloc, MPI and numa), and MPC, MPFR and expat for the sfpi compiler that builds the kernels (found with ldd).
+# Built here, never pushed; its tag is a hash of its Dockerfile.
 BASE_IMAGE = "python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016"
-RUN_PACKAGES = ("libatomic1",)
+RUN_PACKAGES = ("libatomic1", "libmpc3", "libmpfr6", "libexpat1")
 RUN_DOCKERFILE = (f"FROM {BASE_IMAGE}\n"
                   "RUN apt-get update && apt-get install -y --no-install-recommends " + " ".join(RUN_PACKAGES) +
                   " && rm -rf /var/lib/apt/lists/*\n"
@@ -392,7 +393,7 @@ def ensure(components: set[str] | list[str] | tuple[str, ...], ui: Ui) -> Tool:
                      ("Install torch 2.11 (CPU) and rsl_rl", inst.install_base)],
             "tt": [("Install ttnn 0.81.1", inst.install_ttnn),
                    (f"Install the sfpi {SFPI_VERSION} toolchain (sha256 checked)", inst.install_sfpi),
-                   ("Build the container image for chip runs (python:3.12-slim + libatomic)", inst.build_image)],
+                   ("Build the container image for chip runs (python:3.12-slim + 4 libraries)", inst.build_image)],
             "sim": [("Install MuJoCo, the video encoder and pyzmq", inst.install_sim)],
             "g1": [("Fetch the Unitree G1 model (MuJoCo Menagerie)", inst.fetch_g1)],
         }

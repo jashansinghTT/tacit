@@ -41,8 +41,9 @@ def test_a_chip_run_sees_only_its_chip_and_cannot_open_another(tmp_path):
     chip = int(CHIP)
     held = chips.holders()
     assert held.get(chip) is None, f"chip {chip} is not free: {held.get(chip)}"
-    t = tool.Tool(tool.tool_dir())
-    assert t.python.exists(), "install the tool first: tt-robotics train --setup"
+    # the suite's conftest moves TT_ROBOTICS_HOME to a scratch directory: use the checkout's installed tool
+    t = tool.Tool(Path(os.environ.get("TT_ROBOTICS_BOX_TOOL") or Path(__file__).resolve().parents[2] / "tools" / "tt_rsl_rl"))
+    assert t.python.exists(), f"install the tool first (tt-robotics train --setup): no {t.python}"
     pkg = tmp_path / "pkg"
     pkg.mkdir()
     (pkg / "probe.py").write_text(PROBE)

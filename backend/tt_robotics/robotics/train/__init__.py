@@ -374,7 +374,16 @@ def _run(plan: Plan, t: tool.Tool, on_event: Callable[[dict], None], on_stop: Ca
         if not all(bdfs.values()):
             raise Failure("Cannot read the chips' PCI addresses", detail=f"{container.SYSFS.format(chip='N')} is missing for "
                           + ", ".join(str(c) for c, b in bdfs.items() if not b), code=1)
-        (plan.out / "tray_env.sh").write_text(container.tray_env(plan.chips, bdfs))   # type: ignore[arg-type]
+        from .. import chips as box
+
+        card = box.facts(plan.chips[0])["card"]
+        desc = container.mesh_descriptor(t, plan.chips, card)
+        if desc is None:
+            raise Failure(f"No mesh for {len(plan.chips)} chip{'s' if len(plan.chips) > 1 else ''} of a {card or 'unknown'} board",
+                          detail="tt-metal needs a mesh-graph descriptor for the chips a run sees; the ttnn wheel has them "
+                                 "for 1, 2 or 4 chips of p300 boards and 1, 2, 4 or 8 of p150 boards.",
+                          actions=["Train on 1, 2 or 4 chips"], code=2)
+        (plan.out / "tray_env.sh").write_text(container.tray_env(plan.chips, bdfs, desc))   # type: ignore[arg-type]
         spec.update(chips=plan.chips, tray_env=str(plan.out / "tray_env.sh"))
         (plan.out / "tt_logs").mkdir(exist_ok=True)
         (t.root / "cache" / ("chips-" + "-".join(map(str, plan.chips)))).mkdir(parents=True, exist_ok=True)

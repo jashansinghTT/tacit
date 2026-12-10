@@ -38,8 +38,28 @@ def bdf(chip: int) -> str | None:
     return os.path.basename(os.path.realpath(path)) if os.path.exists(path) else None
 
 
-def tray_env(chips: list[int], bdfs: dict[int, str]) -> str:
-    """The chips a run may use, in the shape tt_rsl_rl's guard reads (`source`d by bash in a clean shell)."""
+# tt-metal needs a fabric mesh-graph descriptor when the chips it sees are not a whole board (one chip of a p300c is a
+# "CUSTOM" cluster to it), as tt-model's containers set: (card family, chips) -> the descriptor in the ttnn wheel.
+MESH_DESCRIPTORS = {("p300", 1): "p150", ("p300", 2): "p300", ("p300", 4): "p300_x2",
+                    ("p150", 1): "p150", ("p150", 2): "p150_x2", ("p150", 4): "p150_x4", ("p150", 8): "p150_x8"}
+
+
+def mesh_descriptor(tool: _tool.Tool, chips: list[int], card: str | None) -> Path | None:
+    """The mesh-graph descriptor for `chips` of a `card` (sysfs tt_card_type, e.g. p300c), from the tool's ttnn wheel."""
+    family = next((f for f in ("p300", "p150") if (card or "").startswith(f)), None)
+    name = MESH_DESCRIPTORS.get((family, len(chips))) if family else None
+    if name is None:
+        return None
+    for d in tool.venv.glob("lib/python3*/site-packages/ttnn/tt_metal/fabric/mesh_graph_descriptors"):
+        path = d / f"{name}_mesh_graph_descriptor.textproto"
+        if path.exists():
+            return path
+    return None
+
+
+def tray_env(chips: list[int], bdfs: dict[int, str], mesh_desc: Path | None = None) -> str:
+    """The chips a run may use, in the shape tt_rsl_rl's guard reads (`source`d by bash in a clean shell), and the
+    mesh-graph descriptor tt-metal needs for them (`mesh_descriptor`); the guard then checks that one too."""
     pairs = " ".join(f"{c}={bdfs[c]}" for c in chips)
     nodes = " ".join(f"/dev/tenstorrent/{c}" for c in chips)
     return f"""# shellcheck shell=bash
@@ -73,8 +93,8 @@ export TT_TRAY_CHIPS="${{_seen# }}"
 export TT_TRAY_CHIPS="${{TT_TRAY_CHIPS% }}"
 export TT_VISIBLE_DEVICES="$_visible"
 unset _chips _visible _seen _c _bdf _pair
-unset TT_MESH_ID TT_MESH_HOST_RANK TT_MESH_GRAPH_DESC_PATH TT_METAL_VISIBLE_DEVICES TT_METAL_MOCK_CLUSTER_DESC_PATH
-"""
+unset TT_MESH_ID TT_MESH_HOST_RANK TT_METAL_VISIBLE_DEVICES TT_METAL_MOCK_CLUSTER_DESC_PATH
+""" + (f'export TT_MESH_GRAPH_DESC_PATH="{mesh_desc}"\n' if mesh_desc else "unset TT_MESH_GRAPH_DESC_PATH\n")
 
 
 def python_mounts(tool: _tool.Tool) -> list[tuple[Path, Path]]:

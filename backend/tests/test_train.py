@@ -40,6 +40,7 @@ def _app() -> typer.Typer:
 
 WIDE = {"COLUMNS": "300"}
 REAL_ARGV = container.argv
+REAL_MESH = container.mesh_descriptor
 GROOT_ON_0 = {"Id": "d" * 64, "Name": "/tt-model-gr00t-n1.6-3b-p150-default", "State": {"StartedAt": "2026-12-10T18:00:00Z"},
               "Config": {"Labels": {"org.tenstorrent.tt-model": "gr00t-n1.6-3b-p150", "org.tenstorrent.tt-model.devices": "0"}},
               "HostConfig": {"Devices": [{"PathOnHost": "/dev/tenstorrent/0"}]}}
@@ -62,6 +63,8 @@ def fake_box(tmp_path, monkeypatch):
     held = [GROOT_ON_0]
     monkeypatch.setattr(chips, "_containers", lambda: list(held))
     monkeypatch.setattr(container, "bdf", lambda c: f"0000:0{c + 1}:00.0")
+    monkeypatch.setattr(chips, "facts", lambda c: {"card": "p300c", "firmware": "19.17.1.0", "temp_c": 45.0, "power_w": 30.0})
+    monkeypatch.setattr(container, "mesh_descriptor", lambda t, cs, card: box / f"p{len(cs)}_mesh_graph_descriptor.textproto")
     calls: list[dict] = []
     real_argv = container.argv
 
@@ -377,7 +380,8 @@ def test_a_chip_run_claims_its_chip_and_points_the_guard_at_it(home, tmp_path, f
     assert ckpt["algorithm"]["class_name"] == "rsl_rl_tt.ppo:TTPPO" and ckpt["algorithm"]["tt_cfg"]["mesh_shape"] == [1, 1]
     # the driver set what tt_rsl_rl's guard checks, from the description of the claimed chip only
     assert ckpt["tt_env"] == {"TT_VISIBLE_DEVICES": "0000:04:00.0", "TT_TRAY_CHIPS": "3", "TT_TRAY_ID": "0", "RSL_RL_TT_LOCK_HELD": "0"}
-    assert 'TT_TRAY_NODE_BDFS="3=0000:04:00.0"' in (tmp_path / "run" / "tray_env.sh").read_text()
+    tray = (tmp_path / "run" / "tray_env.sh").read_text()
+    assert 'TT_TRAY_NODE_BDFS="3=0000:04:00.0"' in tray and 'export TT_MESH_GRAPH_DESC_PATH="' in tray
     real = fake_box["argv"][0]["real"]
     assert [real[i + 1] for i, a in enumerate(real) if a == "--device"] == ["/dev/tenstorrent/3"]
     assert chips.holders()[3] is None                                     # the claim ended with the run
@@ -640,3 +644,26 @@ def test_the_app_serves_the_train_sim_and_chips_endpoints():
     assert {"/api/robotics/chips", "/api/robotics/train", "/api/robotics/train/tasks", "/api/robotics/train/runs",
             "/api/robotics/sim"} <= set(paths)
     assert "post" in paths["/api/robotics/train"] and "post" in paths["/api/robotics/sim"]
+
+
+def test_the_mesh_descriptor_matches_the_board_and_the_chip_count(tmp_path):
+    t = tool.Tool(tmp_path / "tool")
+    d = t.venv / "lib" / "python3.12" / "site-packages" / "ttnn" / "tt_metal" / "fabric" / "mesh_graph_descriptors"
+    d.mkdir(parents=True)
+    for name in ("p150", "p300", "p300_x2", "p150_x2"):
+        (d / f"{name}_mesh_graph_descriptor.textproto").write_text("")
+    assert REAL_MESH(t, [3], "p300c").name == "p150_mesh_graph_descriptor.textproto"      # one chip of a p300c card
+    assert REAL_MESH(t, [2, 3], "p300c").name == "p300_mesh_graph_descriptor.textproto"
+    assert REAL_MESH(t, [0, 1, 2, 3], "p300c").name == "p300_x2_mesh_graph_descriptor.textproto"
+    assert REAL_MESH(t, [0, 1], "p150a").name == "p150_x2_mesh_graph_descriptor.textproto"
+    assert REAL_MESH(t, [0, 1, 2], "p300c") is None and REAL_MESH(t, [0], "n300") is None
+    env = container.tray_env([3], {3: "0000:04:00.0"}, d / "p150_mesh_graph_descriptor.textproto")
+    assert env.rstrip().endswith(f'export TT_MESH_GRAPH_DESC_PATH="{d}/p150_mesh_graph_descriptor.textproto"')
+    assert container.tray_env([3], {3: "0000:04:00.0"}).rstrip().endswith("unset TT_MESH_GRAPH_DESC_PATH")
+
+
+def test_a_chip_count_without_a_mesh_is_refused(home, tmp_path, fake_box, monkeypatch):
+    monkeypatch.setattr(container, "mesh_descriptor", lambda t, cs, card: None)
+    r = CliRunner().invoke(_app(), ["train", "cartpole", "--chips", "1,2,3", "--envs", "1056", "--out", str(tmp_path / "run")],
+                           env=WIDE)
+    assert r.exit_code == 2 and "No mesh for 3 chips of a p300c board" in r.stderr and fake_box["argv"] == []
