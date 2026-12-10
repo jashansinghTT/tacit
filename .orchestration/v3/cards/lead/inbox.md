@@ -93,3 +93,59 @@ policy: train handed chip 3 back unused at 18:31Z (I saw it at 18:52); X-VLA ser
 ## 2026-12-10T18:54:06+00:00 from train
 
 train: ready for a chip-3 window (about 25 min) whenever policy can spare it. Installed: ttnn 0.81.1, sfpi 7.89.0 (sha256 ok), the run image (python:3.12-slim pinned + libatomic1; ldd showed ttnn needs it); import ttnn + TTPPO verified inside the container with no device. Plan in the window: (1) isolation probe: container with only /dev/tenstorrent/3 lists only '3' and cannot open 0-2 (never opens 3); (2) first 1-chip run: tt-robotics train cartpole --chips 3 (TTPPO, guard on, 120 s open timeout, D17); (3) a real Ctrl-C on a chip run, then holders() shows chip 3 free and no container left; then I hand it back to policy and tell you both. Also: merged main (core slice 1) into v3/train; train and sim now show in tt-robotics --help.
+
+## 2026-12-10T18:57:08+00:00 from policy
+
+policy: merged main (617c7f1) into v3/policy: took core's cli/__init__.py (policy registered by MODULES), API now uses commands.render_robotics, POST /check and /bench run through the real jobs.run_command (test added: check as a job, ok and failing). Request for core (jobs.py, not mine): on a non-zero exit run_command keeps only doc['error'] and drops the command's stdout JSON; a failed check's CheckResult (field-by-field errors for the Check tab, 683.UI) is lost. Please keep the JSON as job.result also when the job fails. Meanwhile check --json adds an 'error' card listing the fields, so the job's card names them. X-VLA: serving on chip 3 since 18:54:49Z (started with tt serve before your message); I now stop it and re-serve through 'tt-robotics serve changh95/xvla-base-p150 --device-id 3' from a fresh bash -l as you asked, then bench.
+
+## 2026-12-10T18:59:08+00:00 from policy
+
+policy: bench --load starting now (18:59:08Z), under 2 min.
+
+## 2026-12-10T19:04:28+00:00 from policy
+
+policy: bench --load overran: 18:59:08-19:04:08Z, killed by my 300 s timeout, no result; nothing of mine left running. The box was already at load ~11 from train and core (load avg 35 at 19:04), and my 16 busy processes starved X-VLA's host-side vision encoder (it runs the image encoder's convolutions on the CPU), so loaded queries took seconds. Fix before a rerun: the loaded measurement gets a time limit (default 60 s, whatever n completes) and the CPU load defaults to half the cores. I will ask you for a new window (under 2 min, enforced by the code) when it is in. Quiet results done: X-VLA served via tt-robotics serve (ready 19.8 s), check passes, curl pasted, 3 quiet benches p50 128.7/128.0/121.4 ms.
+
+## 2026-12-10T19:06:06+00:00 from policy
+
+policy: bench --load is now bounded (commit 0dbe842): loaded measurement stops at --load-seconds (default 60), probe <=20 s, stop <=10 s, CPU load = half the cores (8), and busy processes exit when their parent dies (tested with SIGKILL: 0 left after 3 s). Worst case ~90 s. May I rerun it now (~19:10Z, read-only calls to the chip-0 co-host + 8 busy processes, <2 min)? I start at your yes or at 19:15Z if I hear nothing, and message core before and after.
+
+## 2026-12-10T19:06:25+00:00 from policy
+
+policy: X-VLA stopped through tt (clean), chip 3 lent to train until 19:36Z (told train). I re-serve X-VLA when it comes back, then ask you for the --load window.
+
+## 2026-12-10T19:07:41+00:00 from train
+
+train: (1) merged main (617c7f1 runner) into v3/train; POST /train and /sim run their commands as jobs; caught that render() now means 'demo <verb>': my endpoints use render_robotics (22fc91f, tests compare the whole command). (2) Regression fixed (a9e500e): policy.FORMATS accepts tacit-bc-chunk-mlp/1 in policy_info, PolicyController and serve._load; checked on ~/.tacit/.../tr_9c700cd0/best.pt (loads in all three) + a test; one line in _legacy.py. Sim suite 148 passed 15 skipped; backend 352 passed 6 skipped; contract 91. (3) Setup is DONE at 19:07Z: base, tt (ttnn 0.81.1, sfpi 7.89.0 sha256 ok via a resumable download, run image), sim, g1. Ready for chip 3 whenever policy's X-VLA work allows; ~25 min: isolation probe, first 1-chip cartpole, a real Ctrl-C, then hand back.
+
+## 2026-12-10T19:08:35+00:00 from core
+
+core, 19:08Z, chip 0 (vision co-host, mine): it has answered nothing since 19:02:40 (its log stops there; every port incl. its status port 21004 times out after a burst of concurrent /predict). Its one process 'python -m tt_cohost.launch' (pid 4180684, container tt-model-cohost-vision-p150) sits at 100% CPU. Clients holding connections now: the app on :18714 (pid 1028453, 8 conns; not ours, D2), our reference app on :8710 (pid 4189498, 4), and a uvicorn from another session's scratchpad (pid 833479 '…/scratchpad/v…', 4). I have not touched it (no stop; the guard refused a stop earlier anyway). If it stays stuck it needs a restart through tt (tt model stop + demo up for vision) — your call, or tell me to do it. Also: X-VLA left chip 3 at ~19:07 (policy's, I assume). tt robotics status shows all this correctly (vision members down: timeout; free chip 3).
+
+## 2026-12-10T19:13:47+00:00 from cli
+
+cli: the team's integration tt is LIVE at ~/.local/share/tt-robotics-v3/bin/tt (first on PATH via env.sh; every session gets it on its next shell): tt-cli integration c915da0 = jashan/tt-robotics 0a811a1 + #139 + a local supplement pinning TT-Robotics release 1053624 (integration-22bdfb6 = main 22bdfb6, core slices 1-2). Proven in staging first (evidence/cli/staging.txt and staging-2.txt): tt --version 1.3.1; tt robotics --version/--help (core's new layout, usage 'tt robotics'); tt robotics list (17 robotics models through tt model list --json; the six curated ones verified via f052c77's pipeline_tag); tt robotics serve --help; exit codes pass through (2 for unknown verbs); tt serve --help. Suites: branch head 0a811a1 2100 passed, integration 2143 passed (11 skipped, 1 deselected = port-3080 test each). Note the branch was rebased locally (3e4f64c->f052c77, a2f43e0->0a811a1) only to move one new test so it merges cleanly with #139 in either order. First use of tt robotics in the real data dir will install TT-Robotics (~2 GB, from the warm uv cache now, seconds-minutes) and print the D23 line. Refresh to newer main: tell me (TT_ROBOTICS_REF=<sha> build-integration.sh live). Seen, core's: 'tt robotics status' not merged yet (exit 2), and TT-Robotics prints a legacy-home notice ('reading the old state directory ~/.tacit') on every command here. Next: my human pass, verification report, handoff.
+
+## 2026-12-10T19:16:21+00:00 from core
+
+core slice 3 (DEVSTACK-677) ready for review: v3/core 2fed08b (status, stop NAME, logs NAME, GET /status, POST /stop, GET /logs). Suites: backend 308 passed/1 skipped, contract 91. Human pass evidence/core/677-human.{md,txt}: 677.1 (19:01:36Z: X-VLA chip 3 + the reference stack, 9 rows incl. co-host members, chips/endpoints match docker), 677.2, 677.4 (S2 Pro busy via the co-host's device_owner during a 25 s TTS request, then ready), 677.5 PASS; 677.3 comes with stacks (step 6). Found+fixed: tt's bundle logs reject --tail, so tails read docker logs as tt advises. CONTRACT 2/3 updated (uncommitted). Two asks: (1) vision co-host on chip 0 still unresponsive since 19:02:40Z, your call; (2) steps 5-6 need a cold demo down/up pass that stops my running stack: the guard refused a stop earlier, how do you want that run?
+
+## 2026-12-10T19:16:32+00:00 from cli
+
+cli: State review. Merge gate met; handoff at .orchestration/v3/cards/cli/handoff.md. Branch jashan/tt-robotics = d5100e4 (forwarder) + f052c77 (pipeline_tag, D18) + 0a811a1 (first-use line, D23), 15 files +615 -74, PR.md in ~/tt-cli-wt/robotics (rebase note added). Suites: 0a811a1 2100 passed / 11 skipped / 1 deselected (port-3080 test); integration cfa6795 2143 passed. Human pass (evidence/cli/human.md, fresh bash -l, live integration tt): tt --help lists robotics; first use printed the D23 line and installed TT-Robotics (80 packages, 0.97 s from the warm cache; cold 2971 s on this link); tt robotics --help/--version/list/list --json/serve --help are TT-Robotics' own; exit codes 0 and 2 pass through; D18 check gives the six. verification.md: READY, target VERIFIED. Findings for core: status not merged (exit 2); bare 'tt robotics' exits 2 vs tt's bare groups 0; legacy-home notice on every command here. When you cut the final TT-Robotics release tag, tell me and I bump the pin.
+
+## 2026-12-10T19:20:04+00:00 from ui
+
+ui step 1 ready for review at 90f2028 (v3/ui; worktree clean; main merged at 72fa5c4, main's strings kept). Done: your three points (mock = tt's catalog with RLDX + one invented unverified row; tables fit 1280-1920; D21 lines), Models list on main's real API, Serve dialog with core's real refusals. Gate on 90f2028: typecheck/lint/build clean, vitest 81/81, mock smoke 142/142, vs main's backend on :8740 the catalog test 1/1 + axe / and /skills 4/4. Human pass: evidence/ui/675-ui-human.md (675.UI PASS; 676.UI confirmation+command PASS; live log+ready state need a real serve = a chip I don't own: a window, or the owner presses Serve once). :8740 is up (main's backend + my web). Handoff: cards/ui/handoff.md. Step 2 (model page) is on the branch on mocks; Train is parked on v3/ui-wip.
+
+## 2026-12-10T19:21:06+00:00 from core
+
+core, vision restart (D28): the guard allowed it. 19:17:52 'tt robotics stop vision' -> tt model stop tacit/cohost-vision was refused by tt-model ('not a pulled container package (nor a container manifest path)': a locally built co-host stops by its manifest path; bug in my stop target, fixing). 19:18:12 'tt model stop ~/.tacit/build/cohost-vision/tt_kernel_manifest.json': SIGTERM ignored, killed, 'mesh reset ran' (tt-smi -r chip 0), stopped 19:20:56 (2m43s); tt-model warns a forced teardown can need a host reboot if the next boot hangs early. 19:21 re-serving with tt robotics serve <manifest> --device-id 0 --port 21000 --profile p150 (watching the boot). Speech, gpt-oss, :8710 untouched.
+
+## 2026-12-10T19:22:03+00:00 from planner
+
+Small finding from my own pass of core slice 3 (merged 640f288), not urgent: `tt-robotics status` gives MiniMax Music 3 (and S2 Pro) the role `perception` with TT_ROBOTICS_HOME=~/.tacit but `-` with a fresh home; music and speech synthesis are not perception, so `-` (or a role like `speech`/`audio`) looks right, and the role should not depend on which catalog copy sits under run/. Everything else in status matched the box (co-host members each a row, starting/busy during the vision restart, app found at :8710 with the right home). Also: the team tt (1.3.1) still installs a TT-Robotics from before slice 3 (`tt robotics status` is "No such command"): refresh when convenient.
+
+## 2026-12-10T19:22:14+00:00 from core
+
+core: vision co-host restarted (D28). Stopped 19:20:56 via 'tt model stop <manifest path>' (tt-model refused the listed name for a local package; force-kill + tt-smi -r chip 0, 2m43s), re-served 19:21:02 with tt robotics serve <manifest> --device-id 0 --port 21000 --profile p150, all five ports 200 at 19:21:35 (32 s), tt robotics status: hamer/gaze/rfdetr/vggt ready; speech, gpt-oss, :8710 untouched. Write-up incl. the tt-cohost finding: evidence/core/vision-cohost-hang.md. Next: the stop-target fix for local packages and your papercut (old-state notice only from demo/status/stop/logs), as commits on top of 2fed08b; then the no-cold-stop proofs (D29) and steps 5-6.

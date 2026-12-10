@@ -76,11 +76,79 @@ def serve(body: ServeBody):
     c = serving.running_container(body.model)
     if c is not None:
         return _err(409, "already_running", f"{body.model} is already serving ({c.name}, chip {','.join(map(str, c.chips))}).",
-                    {"container": c.name, "chips": c.chips, "next_step": commands.render_tt("model", "stop", body.model)["command"]})
+                    {"container": c.name, "chips": c.chips, "next_step": commands.render_robotics("stop", body.model)["command"]})
     cmd = commands.render_robotics("serve", body.model, device_id=body.device_id, port=body.port, profile=body.profile,
                                    yes=body.yes, offline=body.offline, json=True)
     job = jobs.run_command(cmd["argv"], "serve")
     return {"job": job.to_dict(), "command": job.cli}
+
+
+@router.get("/status")
+def status():
+    """`tt robotics status --json`: every running model (co-host members too) with its health, the reference app,
+    the free chips."""
+    from ..cli.run import status_dict
+    from . import running
+    try:
+        return status_dict(running.running())
+    except (OSError, RuntimeError, ValueError) as e:
+        return _err(502, "status_unavailable", f"Cannot read what runs on this box: {e}", {"next_step": "tt model ps"})
+
+
+class StopBody(BaseModel):
+    name: str | None = None
+    stack: str | None = None
+
+
+def _container_of(name: str):
+    """(tt's name for the container, its rows) or an error response: 404 unknown, 400 a co-host member alone."""
+    from .. import commands
+    from . import running
+    try:
+        rows = running.running(probe=False)
+        found = running.resolve(name, rows)
+    except running.NotRunning:
+        return None, _err(404, "not_found", f"Nothing called {name} is running.",
+                          {"next_step": commands.render_robotics("status")["command"]})
+    first = found[0]
+    every = [r for r in rows if r.container == first.container]
+    if first.group and name != first.group and len(every) > 1:
+        return None, _err(400, "cohost_member", f"{name} runs in the co-host {first.group} with "
+                          f"{', '.join(r.name for r in every if r.name != first.name)}; they stop together.",
+                          {"group": first.group, "next_step": commands.render_robotics("stop", first.group)["command"]})
+    return (first.target, every if not first.group or name == first.group else found), None
+
+
+@router.post("/stop")
+def stop(body: StopBody):
+    """Start `tt robotics stop NAME --json` as a job (kind `stop`); 404 for a name nothing runs under, 400 for a
+    co-host member alone (its co-host stops with all its members)."""
+    from .. import commands, jobs
+    if body.stack:
+        return _err(400, "unsupported", "Stopping a stack file is not in this build yet.",
+                    {"next_step": commands.render_robotics("status")["command"]})
+    if not body.name:
+        return _err(400, "bad_request", "Say what to stop.", {"next_step": commands.render_robotics("status")["command"]})
+    _, error = _container_of(body.name)
+    if error is not None:
+        return error
+    job = jobs.run_command(commands.render_robotics("stop", body.name, json=True)["argv"], "stop")
+    return {"job": job.to_dict(), "command": job.cli}
+
+
+@router.get("/logs/{name}")
+def logs(name: str, tail: int = 200):
+    """The last `tail` lines of a running model's container log (`tt model logs NAME --tail N`), and the command."""
+    from ..cli.run import model_log
+    _, error = _container_of(name)
+    if error is not None and error.status_code != 400:
+        return error
+    from . import running
+    row = running.resolve(name)[0]   # a co-host member's log is its co-host's
+    from .. import commands
+    res = model_log(row.target, container=row.container, tail=max(1, min(int(tail), 5000)), capture=True)
+    return {"name": name, "lines": res["lines"], "command": commands.render_robotics("logs", name, follow=True)["command"],
+            "code": res["code"]}
 
 
 def routers() -> list[APIRouter]:

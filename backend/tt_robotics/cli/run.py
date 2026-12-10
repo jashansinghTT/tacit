@@ -1,13 +1,14 @@
 # SPDX-License-Identifier: Apache-2.0
 # SPDX-FileCopyrightText: 2025-2026 Tenstorrent USA, Inc.
 
-"""The Run stage (v3 D3, CONTRACT 1): `list` (DEVSTACK-675), `serve` (676) and `logs`.
+"""The Run stage (v3 D3, CONTRACT 1): `list` (DEVSTACK-675), `serve` (676), `status`, `stop` and `logs` (677).
 
 `list` reads tt's catalog (`robotics.catalog`); the table goes to stdout, notes about the catalog to stderr, and
 with `--json` stdout holds only the listing. `serve` runs `tt serve` with the same flags in this terminal (tt's
 checklist, confirmation and ready card), then names the next steps; with `--json` it prints one result built from
-tt's. `logs JOB` prints a job's log: every job, the reference app's and the ones the web UI runs for robotics
-commands.
+tt's. `status` is every model this machine serves, one row per model (co-host members too) with its health
+(`robotics.running`); `stop` and `logs` take a name from it and hand over to `tt model stop|logs`. `logs JOB` prints a
+job's log instead: every job, the reference app's and the ones the web UI runs for robotics commands.
 """
 from __future__ import annotations
 
@@ -119,6 +120,65 @@ def serve_model(ctx: typer.Context, argv: list[str], model: str, *, json_out: bo
     return 0
 
 
+HEALTH_STYLE = {"ready": "green", "busy": "yellow", "starting": "cyan", "down": "bold red"}
+
+
+def status_dict(rows) -> dict:
+    """`status --json` and GET /api/robotics/status: the rows, this home's reference app, the free chips."""
+    from .. import board, stack
+    from ..robotics import running
+    app = stack.app_status(board.Box())
+    info = stack.app_info() or {}
+    return {"models": [r.to_dict() for r in rows],
+            "app": {"running": bool(app["healthy"]), "url": app["url"], "version": info.get("version") if app["healthy"] else None,
+                    "command": f"{prog()} ui"},
+            "free_chips": running.free_chips(rows), "command": f"{prog()} status"}
+
+
+def print_status(out: dict) -> None:
+    """The rows as a fixed-width table on stdout; the app, the free chips and why a row is not ready on stderr."""
+    from rich.console import Console
+    from rich.text import Text
+    con, ui = Console(highlight=False, soft_wrap=True), Ui()
+    rows = out["models"]
+    if not rows:
+        ui.say("Nothing is serving on this box.")
+        ui.say(f"→ Serve a model: {prog()} serve MODEL ({prog()} list shows them)")
+    else:
+        head = ["NAME", "MODEL", "ROLE", "CHIPS", "HEALTH", "ENDPOINT", "UPTIME", "GROUP"]
+        cells = [[r["name"], r["model"], r["role"] or "-", ",".join(map(str, r["chips"])) or "-", r["health"], r["endpoint"],
+                  elapsed(r["uptime_s"]) if r["uptime_s"] is not None else "-",
+                  " ".join(x for x in (r["group"], f"({r['stack']})" if r["stack"] else "") if x) or "-"] for r in rows]
+        widths = [max([len(h)] + [len(c[i]) for c in cells]) for i, h in enumerate(head)]
+        con.print(Text("  ".join(h.ljust(w) for h, w in zip(head, widths)).rstrip(), style="bold"))
+        for c in cells:
+            line = Text()
+            for i, (text, w) in enumerate(zip(c, widths)):
+                line.append(text.ljust(w) if i < len(c) - 1 else text, style=HEALTH_STYLE.get(text, "") if i == 4 else "")
+                if i < len(c) - 1:
+                    line.append("  ")
+            con.print(line)
+        for r in rows:
+            if r["health"] != "ready":
+                ui.note(f"{r['name']}: {r['health']}, {r['why']}")
+    a = out["app"]
+    ui.note(f"Reference app: running at {a['url']}" if a["running"] else f"Reference app: not running ({a['command']} starts it)")
+    ui.note(f"Free chips: {', '.join(map(str, out['free_chips']))}" if out["free_chips"] else "Free chips: none")
+
+
+def _one_container(name: str, rows) -> tuple[str, list]:
+    """The container `name` means, as (tt's name for it, its rows). A co-host member alone is a usage error: it
+    stops and logs with its co-host."""
+    from ..robotics import running
+    found = running.resolve(name, rows)
+    if len({r.container for r in found}) > 1:
+        raise Failure(f"{name} matches {len({r.container for r in found})} running models",
+                      detail=", ".join(sorted({r.group or r.name for r in found})), actions=[f"Name one: {prog()} status"], code=2)
+    whole = found[0].group or found[0].name
+    every = [r for r in rows if r.container == found[0].container]
+    return found[0].target, every if name == whole or not found[0].group else found
+
+
 def register(app: typer.Typer) -> None:
     @app.command("list", rich_help_panel=PANEL)
     def list_(
@@ -193,17 +253,136 @@ def register(app: typer.Typer) -> None:
                                   detach=detach, offline=offline, json=json_out, extra=ctx.args)
         raise typer.Exit(serve_model(ctx, argv, model, json_out=json_out, dry_run=dry_run))
 
+    @app.command("status", rich_help_panel=PANEL)
+    def status_(json_out: bool = typer.Option(False, "--json", help="Print the status as JSON on stdout.")) -> None:
+        """Every model this box serves: one row per model (each co-host member too), its chips, endpoint and health.
+
+        Health is probed now: ready, busy (running a request), starting, or down; why is said for each row that is not
+        ready. Then the reference app and the free chips. Starts and stops nothing; exits 0 even when nothing runs."""
+        from .. import _legacy
+        _legacy.home_notice()
+        from ..robotics import running
+        ui = Ui()
+        try:
+            out = status_dict(running.running())
+        except (OSError, RuntimeError, ValueError, subprocess.TimeoutExpired) as e:
+            f = Failure("Cannot read what runs on this box", detail=str(e), consequence="No status was read.",
+                        actions=["Check tt: tt model ps"])
+            ui.card(f)
+            if json_out:
+                emit_json({"ok": False, "error": f.to_dict()})
+            raise typer.Exit(1) from None
+        if json_out:
+            emit_json(out)
+        else:
+            print_status(out)
+
+    @app.command("stop", rich_help_panel=PANEL)
+    def stop_(
+        name: str = typer.Argument(..., metavar="NAME",
+                                   help="A name from `status` (a model, or a co-host to stop all its members), a bundle id or an endpoint."),
+        json_out: bool = typer.Option(False, "--json", help="Print the result as JSON on stdout."),
+    ) -> None:
+        """Stop a served model: `tt model stop` for its container. A co-host stops with all its members."""
+        from .. import _legacy
+        _legacy.home_notice()
+        from ..robotics import running
+        ui = Ui()
+        try:
+            rows = running.running(probe=False)
+            target, rows_ = _one_container(name, rows)
+            if rows_[0].group and len(rows_) == 1 and len([r for r in rows if r.container == rows_[0].container]) > 1:
+                others = [r.name for r in rows if r.container == rows_[0].container and r.name != rows_[0].name]
+                raise Failure(f"{name} runs in the co-host {rows_[0].group} with {', '.join(others)}",
+                              detail="A co-host's members share one container: they stop together.",
+                              consequence="Nothing was stopped.", actions=[f"Stop all of them: {prog()} stop {rows_[0].group}"], code=2)
+        except running.NotRunning:
+            f = Failure(f"Nothing called {name} is running", consequence="Nothing was stopped.",
+                        actions=[f"See what runs: {prog()} status"])
+            ui.card(f)
+            if json_out:
+                emit_json({"ok": False, "error": f.to_dict()})
+            raise typer.Exit(1) from None
+        except Failure as f:
+            ui.card(f)
+            if json_out:
+                emit_json({"ok": False, "error": f.to_dict()})
+            raise typer.Exit(f.code) from None
+        argv = [running.tools.tt(), "model", "stop", target] + (["--json"] if json_out else [])
+        names = [r.name for r in rows_]
+        if not json_out:
+            ui.note(f"Running: {shlex.join(['tt', *argv[1:]])}" + (f"  ({', '.join(names)})" if len(names) > 1 else ""))
+            raise typer.Exit(subprocess.run(argv, check=False).returncode)
+        proc = subprocess.run(argv, stdout=subprocess.PIPE, text=True, check=False)
+        if proc.returncode != 0:
+            f = _tt_failure(proc.stdout, proc.returncode, argv)
+            emit_json({"ok": False, "error": f.to_dict()})
+            raise typer.Exit(proc.returncode)
+        try:
+            payload = json.loads(proc.stdout) if proc.stdout.strip() else {}
+        except ValueError:
+            payload = {"output": proc.stdout}
+        emit_json({"ok": True, "name": rows_[0].group or rows_[0].name, "stopped": names, "container": rows_[0].container,
+                   "chips": rows_[0].chips, "command": shlex.join(["tt", *argv[1:-1]]), "tt": payload})
+
     @app.command("logs", rich_help_panel=PANEL)
     def logs_(
-        job: str = typer.Argument(..., metavar="JOB", help="A job id (job_…), as `demo jobs` and the web UI show it."),
-        follow_: bool = typer.Option(False, "--follow", "-f", help="Keep printing until the job ends."),
-        after: int = typer.Option(0, "--after", help="Only lines after this line number."),
+        name: str = typer.Argument(..., metavar="NAME|JOB",
+                                   help="A name from `status` (its container's log), or a job id (job_…) as `demo jobs` and the web UI show it."),
+        follow_: bool = typer.Option(False, "--follow", "-f", help="Keep printing until Ctrl-C (a job: until it ends)."),
+        tail: int = typer.Option(None, "--tail", help="A model: only the last N lines (read with docker logs)."),
+        after: int = typer.Option(0, "--after", help="A job: only lines after this line number."),
         json_out: bool = typer.Option(False, "--json", help="Print the lines as JSON on stdout."),
     ) -> None:
-        """A job's log on stdout (`> job.log` keeps it): its stages, progress and what the models said."""
+        """A served model's log (`tt model logs` for its container), or a job's log, on stdout (`> file` keeps it)."""
+        from .. import _legacy
+        _legacy.home_notice()
         from . import verbs
-        if not JOB_ID.match(job):
-            Ui().card(Failure(f"{job} is not a job id", detail="Job ids look like job_1a2b3c4d.",
-                              actions=[f"List the jobs: {prog()} demo jobs", f"A served model's log: tt model logs {job}"], code=2))
+        if JOB_ID.match(name):
+            verbs.job_log(name, follow_=follow_, after=after, json_out=json_out)
+            return
+        from ..robotics import running
+        ui = Ui()
+        try:
+            target, rows = _one_container(name, running.running(probe=False))
+        except running.NotRunning:
+            ui.card(Failure(f"Nothing called {name} is running", detail="Logs are read from a running model or a job.",
+                            actions=[f"See what runs: {prog()} status", f"List the jobs: {prog()} demo jobs"]))
+            raise typer.Exit(1) from None
+        except Failure as f:
+            ui.card(f)
+            raise typer.Exit(f.code) from None
+        if json_out and follow_:
+            ui.card(Failure("--follow and --json do not go together", detail="--json prints the lines once.",
+                            actions=[f"{prog()} logs {name} --json --tail 200"], code=2))
             raise typer.Exit(2)
-        verbs.job_log(job, follow_=follow_, after=after, json_out=json_out)
+        if rows[0].group and name != rows[0].group:
+            ui.note(f"{name} runs in the co-host {rows[0].group}: this is the co-host's log, every member's lines")
+        res = model_log(target, container=rows[0].container, follow=follow_, tail=tail, capture=json_out)
+        if json_out:
+            emit_json({"name": name, "lines": res["lines"], "command": res["command"]})
+            raise typer.Exit(res["code"])
+        raise typer.Exit(res["code"])
+
+
+def model_log(target: str, *, container: str = "", follow: bool = False, tail: int | None = None, capture: bool = False) -> dict:
+    """A served model's log: `tt model logs TARGET [--follow]` in this terminal; with `tail` or `capture`, the last
+    lines read with `docker logs --tail N CONTAINER`, as tt says to (its bundle logs take no --tail). `{code, lines,
+    command}`."""
+    from ..robotics import tools
+    if tail is None and not capture:
+        argv = [tools.tt(), "model", "logs", target] + (["--follow"] if follow else [])
+    else:
+        argv = ["docker", "logs", "--tail", str(tail or 200)] + (["--follow"] if follow else []) + [container]
+    shown = shlex.join(["tt", *argv[1:]] if argv[0] != "docker" else argv)
+    if not capture:
+        Ui().note(f"Running: {shown}")
+        old = signal.signal(signal.SIGINT, signal.SIG_IGN) if follow else None
+        try:
+            code = subprocess.run(argv, check=False, stderr=subprocess.STDOUT if argv[0] == "docker" else None).returncode
+        finally:
+            if old is not None:
+                signal.signal(signal.SIGINT, old)
+        return {"code": code, "lines": [], "command": shown}
+    proc = subprocess.run(argv, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, check=False, timeout=60)
+    return {"code": proc.returncode, "lines": proc.stdout.splitlines(), "command": shown}

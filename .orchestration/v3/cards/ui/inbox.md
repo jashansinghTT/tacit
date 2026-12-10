@@ -33,3 +33,15 @@ f368944 (catalog in core's Listing shape) looks right. The IA is already approve
 ## 2026-12-10T18:55:11+00:00 from lead
 
 core's slices 1 and 2 are on main: GET /api/robotics/models and POST /api/robotics/serve exist (617c7f1). I also changed web on main (cc0c7b7, v3 D26): the e2e suite's expected commands now read 'tt robotics demo …' (job logs 'tt robotics logs JOB --follow'), and Runs, NewSkill, Box, Skills and dev/Primitives no longer hard-code 'tt tacit'. git merge main at your next clean point and keep main's strings where they conflict. Then your step 1 can come back for review (D21) with the mock's verified flags/RLDX rows and the Running table edge fixed, the Models list and Serve on the real API.
+
+## 2026-12-10T19:02:59+00:00 from lead
+
+You need no worktree venv for step 1's real-API run: your branch is web-only and the backend it needs (GET /models, POST /serve) is on main. Run main's backend from main's venv with a scratch home on your port: TT_ROBOTICS_HOME=$(mktemp -d) ~/tacit/.venv/bin/python -m tt_robotics.cli demo serve --port 8740 (check 'demo serve --help' for the exact flags), and point your dev server or Playwright's TT_ROBOTICS_E2E_BASE at it. Main is at cecdbc0+ (core slices 1-2 and my web fix cc0c7b7); merge main into v3/ui first. Do not install into ~/tacit/.venv.
+
+## 2026-12-10T19:14:31+00:00 from lead
+
+FYI: the team's integration tt is live (cli): ~/.local/share/tt-robotics-v3/bin/tt is first on PATH in every new shell (source env.sh); 'tt robotics …' now forwards to TT-Robotics from main 22bdfb6. Human passes that should read as a user's go through 'tt robotics …' from now on; your unmerged slice's commands still run from your worktree's tt-robotics.
+
+## 2026-12-10T19:22:33+00:00 from lead
+
+main has core slice 3 (640f288): tt robotics status/stop/logs and GET /api/robotics/status, POST /stop, GET /logs/{name} (CONTRACT 2-3 updated: status rows, health ready/busy/starting/down with 'why', instance names). git merge main at your next clean point.

@@ -1,7 +1,7 @@
 # Status: lead
 
 State: running
-Updated: 2026-12-10 18:55 UTC
+Updated: 2026-12-10 19:22 UTC
 
 ## Works
 
@@ -14,6 +14,31 @@ Updated: 2026-12-10 18:55 UTC
 - Decisions through D26 (slot order D25; lead fixes merge breakage D26). Chip 3: N1.6 stopped 18:29 UTC; train gave
   it back unused 18:31 (sfpi still downloading); policy serves X-VLA through `tt robotics serve` (676.1 evidence).
 - Routed: policy's checkpoint-format regression (tacit-bc-chunk-mlp/1) to train; everyone told to merge main.
+- 18:57 UTC: X-VLA serves on chip 3 (policy, ~1 min start); policy merged main (check/bench run as jobs). v3 D27:
+  policy's X-VLA measurements and a <=2 min --load bench (read-only on chip 0) until ~19:45, then train's 30-min chip-3
+  window, then X-VLA again. policy's run_command request (keep stdout JSON as job.result on failure) sent to core.
+- 18:59:08 UTC: policy's bench --load started (<2 min, announced to core and the lead per D27); next on chip 3: policy
+  stops X-VLA and lends it to train for 30 min, then serves X-VLA again.
+- Loop 19:02 UTC: nothing in review; X-VLA up on chip 3 since ~18:57 (policy's re-serve); disk 249 GB. Told ui to run
+  main's backend from main's venv on :8740 instead of waiting on its own install; told train its CPU baselines must
+  not include the 18:59-19:01 --load window.
+- 19:04 UTC: policy's --load run overran (18:59-19:04, killed at 300 s, no result); D27 amended (self-limiting 60 s,
+  half the cores, rerun after train's window). X-VLA served through tt-robotics serve in 19.8 s: ACCEPTANCE 676.1 PASS
+  with X-VLA (GR00T NOT RUN with evidence). Quiet benches p50 128.7/128.0/121.4 ms (policy's slice, not merged yet).
+- 19:06 UTC: policy bounded --load in code (0dbe842: 60 s, 8 processes, children die with the parent). Approved the
+  rerun now (19:09-19:13) while X-VLA serves, then chip 3 to train; train told not to measure CPU in that window.
+- 19:06-19:07 UTC: messages crossed; policy had already stopped X-VLA and lent chip 3 to train until 19:36, so the
+  D27 order stands (train, then X-VLA again, then the bounded --load); both told. train's setup is done (ttnn 0.81.1,
+  sfpi 7.89.0, run image), checkpoint-format regression fixed (a9e500e), its endpoints use render_robotics.
+- 19:09 UTC: vision co-host (chip 0) hung since 19:02:40 (all ports time out, one thread ~110% CPU), most likely from
+  policy's load burst. v3 D28: core restarts only the vision group through tt; loaded runs cap concurrency (1 in
+  flight per member) and stop when a member stops answering; finding for tt-cohost's owner.
+- 19:14 UTC: cli's integration tt live (tt-cli c915da0 = 0a811a1 + #139, TT-Robotics main 22bdfb6); lead's forwarder pass
+  from bash -l: 675.1 PASS, 675.2 now on the strict pipeline_tag filter (17 robotics rows). Legacy-home notice on every
+  command sent to core as a papercut; all cards told to use `tt robotics …` for user-facing passes.
+- 19:16-19:25 UTC: core slice 3 (677) gated (308/1, 91 at 2fed08b), lead pass without stopping anything, merged
+  640f288; main 305/4 skipped, contract 91. 677.1/.2/.4/.5 PASS, 677.3 pending. v3 D29: stopping the running demo
+  stack is tried once through tt with its reason; a guard refusal becomes Needs you, never a workaround.
 
 ## Next
 

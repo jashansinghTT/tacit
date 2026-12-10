@@ -1,0 +1,15 @@
+   Running: tt serve /home/jashan/.tacit/build/cohost-vision/tt_kernel_manifest.json --device-id 0 --port 21000 --profile p150
+  ○ Serving the local package /home/jashan/.tacit/build/cohost-vision/tt_kernel_manifest.json through tt-model
+✓ Container runtime  docker
+✓ Resolving tt-model  d121c50
+  ○ Raw output: tt model logs /home/jashan/.tacit/build/cohost-vision/tt_kernel_manifest.json --follow
+  ✓ weights changh95/hamer-weights@e8217b46  2.7 GB
+  ✓ weights changh95/gaze-lle-weights@f83e53f0
+  ✓ weights Roboflow/rf-detr-base@7b95b089
+  ✓ weights facebook/VGGT-1B@860abec7  /home/jashan/.cache/huggingface/hub/models--facebook--VGGT-1B/snapshots/860abec7937da0a4c03c41d3c269c366e82abdf9
+  ✓ host ready  docker 29.8.0 · tt devices · hugepages
+  ✓ image tt-model/cohost-vision:47e832b6b3ef
+  ✓ container started
+  ○ no container to follow — see the raw output
+warning: tt could not follow /home/jashan/.tacit/build/cohost-vision/tt_kernel_manifest.json's boot; it may still be starting. `tt model ps` shows 
+what is up.
