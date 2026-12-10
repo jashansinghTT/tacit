@@ -190,7 +190,9 @@ Run tr_20261210-211351-cartpole took chips 0, 1, 2, 3 at 2026-12-10T21:13:52Z an
 Run tr_20261210-211351-cartpole: every model it stopped is served again
 ```
 
-Afterwards all nine models answered on the same chips, ports, profiles and container names as before the run. A
+Afterwards all nine models answered on the same chips, ports, profiles and container names as before the run. With
+no record pending, `tt robotics train --restore` says `Nothing to restore: every model a --take-chips run stopped is
+served again.` and exits 0. A
 lock keeps other TT-Robotics runs off claimed chips, but not other tools, which is why the record and `--restore`
 exist.
 
