@@ -43,6 +43,7 @@ class ServeBody(BaseModel):
     device_id: int | None = None
     port: int | None = None
     profile: str | None = None
+    dry_run: bool = False          # the plan only: `serve … --dry-run` (a stack: `tt-model deploy up --print`)
 
 
 UNVERIFIED_RISKS = ["Untested: Tenstorrent has not run it on hardware, so it may not work.",
@@ -59,10 +60,15 @@ def serve(body: ServeBody):
     if body.stack and body.model:
         return _err(400, "bad_request", "Give a model or a stack, not both.", {"next_step": commands.render_robotics("list")["command"]})
     if body.stack:
+        only_model = [k for k, v in (("device_id", body.device_id is not None), ("port", body.port is not None),
+                                     ("profile", body.profile is not None), ("yes", body.yes), ("offline", body.offline)) if v]
+        if only_model:   # refused, never dropped (as the CLI): chips, ports and profiles come from the stack file
+            return _err(400, "bad_request", f"{', '.join(only_model)} cannot be used with a stack.",
+                        {"next_step": commands.render_robotics("serve", stack=body.stack, dry_run=True)["command"]})
         got = _stack_or_error(body.stack)
         if isinstance(got, JSONResponse):
             return got
-        cmd = commands.render_robotics("serve", stack=body.stack, json=True)
+        cmd = commands.render_robotics("serve", stack=body.stack, dry_run=body.dry_run, json=True)
         job = jobs.run_command(cmd["argv"], "serve")
         return {"job": job.to_dict(), "command": job.cli}
     if not body.model:
@@ -84,7 +90,7 @@ def serve(body: ServeBody):
         return _err(409, "already_running", f"{body.model} is already serving ({c.name}, chip {','.join(map(str, c.chips))}).",
                     {"container": c.name, "chips": c.chips, "next_step": commands.render_robotics("stop", body.model)["command"]})
     cmd = commands.render_robotics("serve", body.model, device_id=body.device_id, port=body.port, profile=body.profile,
-                                   yes=body.yes, offline=body.offline, json=True)
+                                   yes=body.yes, offline=body.offline, dry_run=body.dry_run, json=True)
     job = jobs.run_command(cmd["argv"], "serve")
     return {"job": job.to_dict(), "command": job.cli}
 

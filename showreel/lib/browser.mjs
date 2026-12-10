@@ -5,13 +5,15 @@
 // (the showreel adds no npm dependencies of its own).
 import { createRequire } from 'node:module'
 import { mkdirSync } from 'node:fs'
+import { fileURLToPath } from 'node:url'
 
 const require = createRequire(import.meta.url)
-const PW = process.env.TT_ROBOTICS_PLAYWRIGHT || '/home/jashan/tacit/web/node_modules/playwright'
+const repo = (p) => fileURLToPath(new URL(`../../${p}`, import.meta.url))   // showreel/lib/ -> this checkout
+const PW = process.env.TT_ROBOTICS_PLAYWRIGHT || repo('web/node_modules/playwright')
 export const { chromium } = require(PW)
 
 export const APP = process.env.TT_ROBOTICS_APP || 'http://127.0.0.1:8710'
-export const DATA = process.env.SHOWREEL_DATA || '/home/jashan/tacit/data/showreel'
+export const DATA = process.env.SHOWREEL_DATA || repo('data/showreel')
 
 // No GPU access on this box for the user (not in the render group): WebGL runs on SwiftShader,
 // which is slow but deterministic.

@@ -23,6 +23,16 @@ from tt_robotics import config  # noqa: E402
 
 
 @pytest.fixture(autouse=True)
+def _no_real_chips(monkeypatch, tmp_path):
+    """Stack bring-ups also look at the driver's chip holders, take a box-wide lock and look for the vision build in
+    the user's other homes: never the real ones here."""
+    from tt_robotics.robotics import chips, stacks
+    monkeypatch.setenv("HOME", str(tmp_path / "user"))
+    monkeypatch.setattr(stacks, "_chip_holders", lambda: {})
+    monkeypatch.setattr(chips, "LOCKS", tmp_path)
+
+
+@pytest.fixture(autouse=True)
 def _clean_run_dir():
     shutil.rmtree(config.RUN_DIR, ignore_errors=True)
     yield

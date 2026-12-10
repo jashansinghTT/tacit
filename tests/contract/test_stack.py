@@ -216,6 +216,29 @@ def test_a_blocked_board_runs_nothing_and_names_the_holder():
     assert box.runs == [] and not stack.state_path().exists()
 
 
+def test_a_chip_another_run_claimed_refuses_the_deploy_naming_the_claim(monkeypatch):
+    """Lead 21:25Z: what docker does not show (train's claim on chips it took) also refuses, before `deploy up`."""
+    from tt_robotics.robotics import chips, stacks
+    monkeypatch.setattr(stacks, "_chip_holders", lambda: {1: chips.Holder(1, "claim", "tt-robotics train cartpole (tr_1)",
+                                                                          pid=4242, ours=True)})
+    box = FakeBox()
+    with pytest.raises(Failure) as e:
+        up(box)
+    assert e.value.cause == "speech: chip 1 is held by tt-robotics train cartpole (tr_1) (a TT-Robotics run, pid 4242)"
+    assert e.value.consequence == "Nothing was started for the stack."
+    assert box.deployed() == []
+
+
+def test_a_second_bring_up_on_the_box_waits_its_turn_by_refusing():
+    from tt_robotics.robotics import stacks
+    box = FakeBox()
+    with stacks.bring_up_lock("serve --stack policy-perception"), pytest.raises(Failure) as e:
+        up(box)
+    assert e.value.cause.startswith("another stack is being brought up: serve --stack policy-perception (pid ")
+    assert box.deployed() == []
+    assert up(box)["started"] == ["vision", "speech", "llm"]                  # and goes once the other is done
+
+
 def test_a_failure_stops_only_what_this_run_started_and_did_not_come_up():
     box = FakeBox()
     box.running("vision", state="boot")       # reused, never gets ready

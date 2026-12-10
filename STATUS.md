@@ -6,11 +6,11 @@
 
 ## v3: the `tt robotics` experience (in progress)
 
-Updated: 2026-12-10 21:36 UTC by the lead (tt-robotics-v3-lead)
+Updated: 2026-12-10 21:50 UTC by the lead (tt-robotics-v3-lead)
 
-**State: running.** On main: core slices 1-5, policy (done), train slice 1, data slices 1-2 (done) and ui step 1 (the Models
-page on the real API). cli's tt-cli branch is ready (not pushed). Plan, decisions (32), contract, checks:
-`.orchestration/v3/{PLAN,DECISIONS,CONTRACT,ACCEPTANCE}.md`. ACCEPTANCE: 53 rows PASS so far (679.6 reopened:
+**State: running.** On main: core slices 1-5, policy (done), train slice 1, data slices 1-2 (done) and ui steps 1-2 (Models,
+Train, Datasets and a running model's Spec/Check/Bench on the real API). cli's tt-cli branch is ready (not pushed). Plan, decisions (32), contract, checks:
+`.orchestration/v3/{PLAN,DECISIONS,CONTRACT,ACCEPTANCE}.md`. ACCEPTANCE: 57 rows PASS so far (679.6 reopened:
 qa found hard-coded paths left in the showreel and the vision co-host's README).
 
 **Works end to end (main a729af3, through the team's tt):**
@@ -36,26 +36,27 @@ qa found hard-coded paths left in the showreel and the vision co-host's README).
 - `tt robotics dataset validate` and `convert` (LeRobot, ROS 2) against a served policy, each mismatch named by field,
   on real Hub and GR00T datasets too (AV1 video cameras decoded; `--map` pairs suggested);
   `finetune` refuses honestly (no VLA fine-tuning on these chips yet) with what a job would need. 686.1, 686.3.
-- Web UI: Models is home (Running from `/status`, the catalog, serve with tt's confirmation, a running model's page);
-  675.UI, 677.UI. Evidence for all of these: `evidence/core/`, `evidence/ui/`, `evidence/lead/`.
+- Web UI: Models is home (Running from `/status`, the catalog, serve with tt's confirmation, stack instance states);
+  Train (chips and holders, a run with live log, curve, checkpoint, playback); Datasets (validate against a served
+  policy or a spec on disk, convert, fine-tuning's honest answer); a running policy's Spec and Check. 675.UI, 677.UI,
+  680.UI (CPU), 682.UI, 683.UI, 686.UI. Evidence for all of these: `evidence/core/`, `evidence/ui/`, `evidence/lead/`.
 
 **Suites on main (f02612b; data slice 2 at 0f0b6df: backend 514/2, contract 92, sim 179/6):** backend 505 passed, 1 skipped; contract 92; sim 178 passed, 6 skipped (main's venv now has the
 robot extra); web typecheck, lint, vitest 81, build, smoke 142/142 (a729af3, web unchanged since). The team's tt runs
-TT-Robotics from main ca88326 (every verb).
+TT-Robotics from main 60ae15d (release c40d39c, every verb).
 
-**On branches:** ui step 2 (Train and Datasets pages; a running model's Spec/Check/Bench on the real API; qa's crash
-F2 fixed), gate at a SHA ui names; core (`--dry-run` that really is dry, ef9b6d6/7842435, and a bring-up that refuses
-a held chip or another stack's instance name, 6c93eff, D31; gated after the window; then its serve-job findings and
-the leftover paths); train slice 2 (`sim MODEL`, `--take-chips`,
+**On branches:** ui step 3 (a failed validate's fields table, a chip run from Train, loaded Bench, the Sim tab); core (v3/core 22eab70: `--dry-run` that starts nothing, a bring-up that refuses a held
+chip or another stack's instance name (D31), failed jobs keep their result, the serve job's live log, the leftover
+paths; gated after the window); train slice 2 (`sim MODEL`, `--take-chips`,
 `train --restore`); qa slice 1 (tests only), gated live after train's window; docs (started 21:36 in data's slot:
 guide, walkthroughs, contribution guide, blog draft, ticket notes).
 
-**Runs where (21:31 UTC):** tmux `tt-robotics-v3`: core, train, ui, qa, docs (cli, policy and data done). Chips 0-3 are in train's `--take-chips` window (D30). Its restore was blocked twice (D31): another team's
+**Runs where (21:44 UTC):** tmux `tt-robotics-v3`: core, train, ui, qa, docs (cli, policy and data done). Chips 0-3 are in train's `--take-chips` window (D30). Its restore was blocked twice (D31): another team's
 device check opened all four chips at 21:14, and a planning session's `--dry-run` that was not dry replaced the
-restored vision co-host at 21:19. Back: X-VLA on chip 3 (port 20000, 21:26) and speech on chip 1 (21010-21012,
-21:28). Not yet: the LLM on chip 2 has printed nothing since 21:16 (stopped and served again once if still silent at
-21:33), and vision on chip 0, whose firmware failed to start after the other team's use (one retry, then one tt reset
-of chip 0, D32; if that does not bring it back, chip 0 stays down and the board reset is yours). The reference app answers on :8711, the app on :8710. GR00T N1.5, N1.6
+restored vision co-host at 21:19. All four are back and answer `/health` (21:44): X-VLA on chip 3 (port 20000),
+speech on chip 1 (21010-21012), and after train stopped the hung LLM through tt (whose teardown reset chips 0 and 2),
+vision on chip 0 (21000-21003) and the LLM on chip 2 (21020). No reset by hand was needed (D32). The window ends when
+train says so. The reference app answers on :8711, the app on :8710. GR00T N1.5, N1.6
 and N1.7 all stall at load on this box.
 
 **Needs you:** nothing blocking now. Findings to pass on: GR00T N1.5, N1.6 and N1.7 stall at load on this box
@@ -68,8 +69,7 @@ back (the team waits its processes out and never stops them, D31, D32).
 Possibly later (D29): if a session guard refuses stopping the running demo stack for the cold `demo down`/`up` and
 train's multi-chip runs, those rows need your go-ahead. At the end: push and tag, the tt-cli PR, the org moves, Jira.
 
-**Next:** train brings back vision, speech and X-VLA and ends its window; then qa slice 1's live gate, ui step 2's
-gate, core's D31 fixes and findings (v3/core 6c93eff, 9f1e472, 23e769f), train slice 2; docs writes the guide.
+**Next:** train ends its window; then qa slice 1's live gate, core's review (v3/core 22eab70: dry run, bring-up refusals, failed jobs keep their result, serve job log, vision manifest, qa F9/F10), train slice 2, ui step 3; docs writes the guide.
 
 ## v2 (in progress)
 
