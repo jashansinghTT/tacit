@@ -59,18 +59,28 @@ describe('mock /api/robotics integrate', () => {
     expect(r.curl).toMatch(/^curl -sS -X POST http:\/\/127\.0\.0\.1:21040\/predict /)
   })
 
-  it('names the wrong fields of an observation and sends nothing: a failed job, its card, and result {} as on the box', () => {
+  it('names the wrong fields of an observation and sends nothing: a failed job with its card and its CheckResult (core 23e769f)', () => {
     const j = job('/api/robotics/check', { model: 'reference-policy', observation: { images: { cam: 'x' }, state: { obs: [1, 2, 3] } } })
     expect(j.cli).toMatch(/^tt robotics check reference-policy --observation \S+\.json$/)
     at(30)
     const done = snapshot2(j.id)!
     expect(done.status).toBe('failed')
-    // core's runner keeps a failed command's result empty: the card says what is wrong
-    expect(done.result).toEqual({})
+    // core's runner keeps the failed command's own --json document as the result (23e769f)
+    expect(done.result).toMatchObject({ ok: false, sent: false, errors: [expect.objectContaining({ field: 'images.cam' }), expect.objectContaining({ field: 'state.obs', expected: '25', got: '3' })] })
     const card = done.error as JobFailure
     expect(card.cause).toBe('Check failed: 2 problem(s) with reference-policy')
     expect(card.detail).toBe('images.cam: unexpected camera; expected no cameras; got cam\nstate.obs: wrong state width; expected 25; got 3')
     expect(card.consequence).toBe('The observation was not sent.')
+  })
+
+  it('a build without core 23e769f keeps a failed check result empty (the card still names the fields)', () => {
+    localStorage.setItem('tt-robotics.mock.failed-result', 'empty')
+    const j = job('/api/robotics/check', { model: 'reference-policy', observation: { images: {}, state: { obs: [1, 2, 3] } } })
+    at(30)
+    const done = snapshot2(j.id)!
+    expect(done.status).toBe('failed')
+    expect(done.result).toEqual({})
+    expect((done.error as JobFailure).detail).toBe('state.obs: wrong state width; expected 25; got 3')
   })
 
   it('benches quiet and under load side by side, with the control rate at the robot rate', () => {
