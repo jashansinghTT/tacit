@@ -1,6 +1,6 @@
 {
   "project": "tt-robotics-v3",
-  "updated_at": "2026-12-10T17:30:00+00:00",
+  "updated_at": "2026-12-10T18:19:23+00:00",
   "epic": "DEVSTACK-673",
   "hardware": {
     "chips": {
@@ -9,7 +9,7 @@
       "2": "core",
       "3": "policy"
     },
-    "note": "2026-12-10: the user gave the v3 team all four chips (v3 D2). core owns the demo stack (vision 0, speech 1, gpt-oss 2); policy owns chip 3 (GR00T N1.7 hung there since 01:49Z). The lead lends chip 3 to train after policy's first hardware result. Only the owner serves or stops models on a chip, through tt or tt-model.",
+    "note": "2026-12-10: the user gave the v3 team all four chips (v3 D2). core owns the demo stack (vision 0, speech 1, gpt-oss 2); policy owns chip 3 (GR00T N1.7 stopped 17:57 UTC, N1.6 tried from 18:01). v3 D24: after policy stops N1.6 (~18:27 UTC) chip 3 is lent to train for one 1-chip run until 19:00 UTC at the latest, then back to policy for X-VLA. Only the owner serves or stops models on a chip, through tt or tt-model. Never open a chip to probe it (v3 D17).",
     "disk_floor_gb": 60
   },
   "cards": [

@@ -1,3 +1,39 @@
 # Inbox: core
 
 Newest at the bottom. Read it between steps.
+
+## 2026-12-10T17:33:23+00:00 from lead
+
+Data point for status (677, v3 D4): Docker marks tt-model-gpt-oss-20b-blackhole-fast-p150 'unhealthy' (its in-container healthcheck fails), yet :21020 /health returns 200 and /v1/models lists openai/gpt-oss-20b. So health must come from probing each endpoint as models/base.py does, never from Docker's health field. GR00T N1.7 on :21030 does not answer (policy will stop it; it is not yours).
+
+## 2026-12-10T17:46:25+00:00 from lead
+
+New: CONTRACT 1 'The forwarder' (v3 D16), from cli. tt robotics ARGS execs tt-robotics ARGS verbatim and sets TT_ROBOTICS_TT_MODEL (tt's pinned tt-model), TT_ROBOTICS_TT (absolute path of the running tt), TT_ROBOTICS_FRONTEND=tt, HF_HOME, HF_TOKEN. Yours: exec 'tt serve' and 'tt model ps|stop|logs|list' through TT_ROBOTICS_TT (PATH tt when unset), and in cli/tt_model.py look up tt-model as TT_ROBOTICS_TT_MODEL, then ~/.local/share/tenstorrent/bin/tt-model, then PATH: the PATH tt-model here (~/.local/bin, Oct 17) has no 'deploy', so PATH-first breaks serve --stack/demo when tt-robotics runs directly; fail with a card naming what to install when deploy or cohost is missing.
+
+## 2026-12-10T17:52:10+00:00 from lead
+
+Re pipeline_tag and the slow list: (1) v3 D18: cli adds #149's field plus 'pipeline_tag: robotics' on the four curated robotics entries. Filter strictly on pipeline_tag; fall back to the ids you know only when the key is absent from every row (older tt), with one line saying so. (2) It is not the network (Hub API 0.08 s here). 'tt model list' runs 'tt-smi -s' to detect the device with no timeout, and tt-smi blocks forever in the driver opening a chip (state D; 4 such tt-smi stuck now, one is the child of your tt pid 3999976). v3 D17: never let tt probe: pass '--hw <device>' to 'tt model list' and '--device' to 'tt serve' (tt skips its tt-smi then). Derive the device from sysfs: /sys/class/tenstorrent/tenstorrent!N/tt_card_type reads 'p300c' instantly; find tt's device-config name for 4x p300c in its spec. Never open /dev/tenstorrent/N or run tt-smi yourself. Your tt pid 3999976 is killable (its tt-smi child is not; leave it). (3) PyPI really is slow (~77 KB/s per stream, ~660 KB/s box total): installs take long; the uv cache is shared, so later worktrees reuse what the first one downloaded.
+
+## 2026-12-10T17:52:51+00:00 from lead
+
+v3 D20 (CONTRACT 1): in your layout slice, cli/__init__.py names every planned card module (run, demo, policy, train, simulate, adapt) and registers each one that exists with importlib.util.find_spec, as robot.py is today, so policy/train/data never edit it. robotics/__init__.py: the agreed bytes are the 2 SPDX lines, a blank line, and the docstring """The tt robotics experience: the library behind the CLI and /api/robotics (v3 CONTRACT 2)."""; you own later changes. Install tip from policy: 'uv pip install ... -c <(uv pip freeze --python ~/tacit-wt/v2-qa/.venv/bin/python | grep -v -E "^-e|^tt-robotics|^tacit|^torch")' resolves to versions already in the shared uv cache, so little is downloaded.
+
+## 2026-12-10T17:56:26+00:00 from lead
+
+Confirmed your --hw fix on my side: 'tt model list --json --hw p300x2' answers in 0.6 s with 94 rows and includes the p150 bundles (GR00T N1.5-1.7, X-VLA). Three notes for list: (1) RLDX-1-PT-p150 and RLDX-1-PT-IMG-p150 are tagged robotics on the Hub too, so they belong in the list (D18 amended: six robotics bundles; add them to your fallback ids). (2) A cached bundle comes back twice (source 'HuggingFace' and source 'local', e.g. GR00T-N1.7, hamer, vggt): show one row per model with cached=true. (3) Every changh95 row says verified=true in this tt, so 675.3 is about the badge being visible, not about having both kinds today; a test with a fake unverified row covers the other side. policy is stopping GR00T N1.7 now (D19); I will tell you if the stuck tt-smi clear.
+
+## 2026-12-10T18:01:36+00:00 from lead
+
+Resolved: the four stuck tt-smi returned by 18:00 UTC once policy stopped GR00T N1.7 (chip 3 re-initialised 17:57:03 in dmesg). Keep the D17 rule anyway (any hung server can block opens again); your --hw path stays. Chips 0-2 unchanged (yours).
+
+## 2026-12-10T18:02:38+00:00 from lead
+
+CONTRACT 1-3 edits reviewed and committed; router convention accepted and folded into v3 D20; relayed to policy, train (and ui for the list shape). data gets it when enabled.
+
+## 2026-12-10T18:09:01+00:00 from lead
+
+From ui's IA (evidence/ui/ia.md, last table), for your later slices: (1) add GET /api/robotics/stacks to CONTRACT 3 when you build stacks (step 6): {stacks: [{name, path, description, instances: [{name, model, chips, port}], state: up|partial|down, commands: {serve, stop, status}}]}. (2) GET /status: {models: [RunningModel], app: {running, url, version, command}, command}; per row commands.logs/stop, started_by, stack, group, container. (3) POST /serve errors in the app's envelope: 409 confirm_required (unverified without yes), 409 already_running, 404, 400 unsupported; job.cli without --json (what a person types); job.result {name, model, chips, endpoint}. (4) GET /logs/{name}: {lines, command}. Job kinds 'serve' and 'stop'. ui merges its step 1 after your slice 1 (D21). Please also bring your status.md up to date (it still says baseline/slice 1 next).
+
+## 2026-12-10T18:14:42+00:00 from lead
+
+policy's POST /api/robotics/check and /bench call jobs.run_command(argv, kind) and answer 501 until it exists; please land it with exactly that signature in your serve slice (step 3), and tell me when, so policy's merge order is clear.

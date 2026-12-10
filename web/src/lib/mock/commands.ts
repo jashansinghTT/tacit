@@ -28,9 +28,14 @@ function argvOf(words: string[], args: (string | number | null | undefined)[], o
 
 const out = (argv: string[]): Rendered => ({ command: formatArgv(argv), argv })
 
-/** `tt tacit <verb> <args> <--opts>` */
+/** `tt robotics demo <verb> <args> <--opts>`: a verb of the reference app (v3 D3) */
 export function render(verb: string, args: (string | number | null | undefined)[] = [], opts: Record<string, Opt> = {}): Rendered {
-  return out(argvOf(['tt', 'tacit', ...verb.split(' ')], args, opts))
+  return out(argvOf(['tt', 'robotics', 'demo', ...verb.split(' ')], args, opts))
+}
+
+/** `tt robotics <verb> <args> <--opts>` (v3 D11: what the commands renderer writes for the Robotics section). */
+export function renderRobotics(verb: string, args: (string | number | null | undefined)[] = [], opts: Record<string, Opt> = {}): Rendered {
+  return out(argvOf(['tt', 'robotics', ...verb.split(' ')], args, opts))
 }
 
 /** `tt robotics <verb> <args> <--opts>` (v3 D11: what the commands renderer writes for the Robotics section). */
@@ -43,5 +48,5 @@ export function renderTt(args: (string | number)[], opts: Record<string, Opt> = 
   return out(argvOf(['tt'], args, opts))
 }
 
-export const logsCommand = (jobId: string, follow = true) => render('logs', [jobId], { follow }).command
+export const logsCommand = (jobId: string, follow = true) => renderRobotics('logs', [jobId], { follow }).command
 export const cancelCommand = (jobId: string) => render('cancel', [jobId]).command

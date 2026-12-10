@@ -74,7 +74,7 @@ def test_up_json_is_one_object_on_stdout_and_the_progress_goes_to_stderr(monkeyp
     box = serving_box()
     monkeypatch.setattr(board, "Box", lambda: box)
     monkeypatch.setattr(steps, "setup_state", lambda: {"done": True, "summary": ""})
-    res = CliRunner().invoke(app, ["up", "--port", "18722", "--json"], env={"COLUMNS": "200"})
+    res = CliRunner().invoke(app, ["demo", "up", "--port", "18722", "--json"], env={"COLUMNS": "200"})
     assert res.exit_code == 0, res.stderr
     out = json.loads(res.stdout)                     # the whole of stdout is this one object
     assert set(out) == {"ok", "already_running", "url", "started", "reused"}
@@ -91,7 +91,7 @@ def test_status_json_has_the_documented_keys_and_follows_up_and_down(monkeypatch
     runner = CliRunner()
 
     def status() -> dict:
-        res = runner.invoke(app, ["status", "--json"])
+        res = runner.invoke(app, ["demo", "status", "--json"])
         assert res.exit_code == 0 and res.stderr == ""      # also when nothing runs
         return json.loads(res.stdout)
 
@@ -99,13 +99,13 @@ def test_status_json_has_the_documented_keys_and_follows_up_and_down(monkeypatch
     assert set(before) == {"version", "home", "recipe", "ready", "degraded", "docker", "app", "groups"}
     assert before["ready"] is False and before["app"] == {"running": False, "pid": None, "url": None, "healthy": False}
 
-    assert runner.invoke(app, ["up", "--port", "18723", "--json"]).exit_code == 0
+    assert runner.invoke(app, ["demo", "up", "--port", "18723", "--json"]).exit_code == 0
     running = status()
     assert running["ready"] is True and running["app"]["url"] == "http://127.0.0.1:18723" and running["app"]["healthy"] is True
     assert [g["name"] for g in running["groups"]] == list(GROUPS)
     assert {"name", "title", "bundle", "state", "chips", "container", "optional", "started_by_tt_robotics", "members"} <= set(running["groups"][0])
 
-    res = runner.invoke(app, ["down", "--json"])
+    res = runner.invoke(app, ["demo", "down", "--json"])
     assert res.exit_code == 0
     down = json.loads(res.stdout)
     assert set(down) == {"ok", "app", "stopped", "left_running", "gone"} and down["app"] == "stopped"
@@ -166,7 +166,7 @@ def test_a_real_app_records_its_pid_and_port_and_removes_them_on_sigterm(tmp_pat
     env = {k: v for k, v in os.environ.items() if not k.startswith(("TT_ROBOTICS_", "TACIT_"))}
     env.update(TT_ROBOTICS_HOME=str(tmp_path), TT_ROBOTICS_SEED="0", TT_ROBOTICS_LOG="WARNING")
     log = (tmp_path / "app.out").open("w")
-    proc = subprocess.Popen([sys.executable, "-m", "tt_robotics.cli", "serve", "--port", str(port)], env=env, stdout=log, stderr=log)
+    proc = subprocess.Popen([sys.executable, "-m", "tt_robotics.cli", "demo", "serve", "--port", str(port)], env=env, stdout=log, stderr=log)
     record = tmp_path / "run" / "app.json"
     try:
         deadline = time.monotonic() + 90

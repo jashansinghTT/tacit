@@ -1,16 +1,45 @@
 # Status: train
 
 State: running
-Updated: 2026-12-10 17:29 UTC
+Updated: 2026-12-10 18:18 UTC
 
 ## Works
 
-Nothing yet: the card starts now.
+- Step 1 done: `tt-robotics train` installs tt_rsl_rl 69b06dc into `TT_ROBOTICS_HOME/tools/tt_rsl_rl/` (own Python 3.12,
+  torch 2.11.0+cpu; resumable, one line per step, failure card) and trained cartpole on the CPU end to end: 100/100
+  iterations, return 500.0 (the max) in 21.7 s; the checkpoint loads into upstream's runner and balances 64/64 new
+  episodes (untrained: 0/64). A real Ctrl-C (SIGINT to the terminal's group) stopped pendulum after the iteration, with
+  checkpoint, exit 130, trainer gone. Evidence: `evidence/train/step1-cpu-backend.md`.
+- Step 2 code (not yet on a chip): `chips.holders()` from the driver's `/proc/driver/tenstorrent/N/pids` (sees root and
+  container processes, opens nothing; v3 D17), containers' device mappings and our claims; `claim()` (box-wide flock,
+  refuses a held chip naming it). Chip runs go in a container given only `--device /dev/tenstorrent/N` with
+  tt_rsl_rl's device guard on (a description of the claimed chips); a first open that does not return in 120 s is
+  abandoned with a card. API: `GET /api/robotics/chips`, `/train/tasks`, `/train/runs` (in `chips_api.py`,
+  `train/api.py`).
+- Commits on v3/train: a6219de, 80857af, 2e924d3, cb567e2. Backend suite 285 passed 5 skipped (baseline 239+5).
 
 ## Next
 
-Read task.md, set up the worktree environment, start step 1.
+1. `train --setup` is installing the tt (ttnn 0.81.1 from PyPI, slow) and g1 components now.
+2. With chip 3 (when the lead lends it): prove isolation on the box (the container lists only its chip) and the first
+   chip run; then 680.1 numbers (1, 2, 4 chips need windows).
+3. Meanwhile: `sim --checkpoint` (680.5) for cartpole/pendulum/g1 with a video; the Isaac bridge loopback (685.2);
+   `sim MODEL` once policy's client is on main.
+4. POST /api/robotics/train when core's `jobs.run_command` is on main.
 
 ## Blockers
 
-None.
+None. The human pass through `tt robotics train` needs core's CLI layout on main (it registers `cli/train.py` by name).
+
+## For the lead
+
+- Step 1 is done (evidence above). Ready for a first chip run on chip 3 whenever you can lend it (I open only claimed
+  chips, in a container that sees only them; I stop with Ctrl-C on request).
+- Unprivileged user namespaces are off on this box (`apparmor_restrict_unprivileged_userns=1`): tt_rsl_rl's namespace
+  mask cannot run, hence the container (the card's fallback).
+- `.gitignore` gets `/tools/` (TT_ROBOTICS_HOME is the repo root in a checkout). `robotics/__init__.py` is exactly D20's.
+- Training records live in `DATA/train/<id>/` (`run.json`, `job.json`, checkpoints, `metrics.csv`, `train.log`).
+
+## Needs the user
+
+Nothing.

@@ -1,22 +1,61 @@
 # SPDX-License-Identifier: Apache-2.0
 # SPDX-FileCopyrightText: 2025-2026 Tenstorrent USA, Inc.
 
-"""The `tt-robotics` command line. tt-cli forwards `tt tacit <verb> ...` here (CONTRACT 4).
+"""The `tt-robotics` command line; tt-cli's `tt robotics …` runs it unchanged (v3 D1, CONTRACT 1).
 
-Each module adds its commands with `register(app)`. Nothing heavy (FastAPI, OpenCV, torch) is
-imported until a command runs, so `tt-robotics --version` and `tt-robotics recipes --json` stay fast. The
-pipeline verbs are HTTP clients of the running app; progress goes to stderr, and with `--json`
-stdout holds only the JSON result. Exit codes: 0 ok, 1 error, 2 usage, 7 unsupported.
+The top level is the robotics developer's group, in the order of the work (v3 D3): Run (`list`, `serve`,
+`status`, `stop`, `logs`), Train, Integrate (`spec`, `check`, `bench`), Simulate, Adapt, then the reference app
+(`demo …`) and the web UI (`ui`). Each module in MODULES adds its commands with `register(app)` and puts them in
+its panel (`rich_help_panel`); this module owns the order of panels and verbs. Nothing heavy (FastAPI, OpenCV,
+torch) is imported until a command runs, so `tt-robotics --version` stays fast. Progress goes to stderr; with
+`--json`, stdout holds only the JSON result. Exit codes: 0 ok, 1 error, 2 usage, 7 unsupported.
 """
 from __future__ import annotations
 
+import importlib
 import importlib.util
 
 import typer
+from typer.core import TyperGroup
+
+PANELS = ("Run", "Train", "Integrate", "Simulate", "Adapt", "Reference app")
+ORDER = ("list", "serve", "status", "stop", "logs", "train", "spec", "check", "bench", "sim", "dataset", "finetune",
+         "demo", "ui")
+#: One module per card (CONTRACT 1); a module that does not exist yet is skipped.
+MODULES = ("run", "train", "policy", "simulate", "adapt", "demo")
+
+
+class OrderedGroup(TyperGroup):
+    """Lists commands by panel, then by ORDER (Typer lists commands before groups, whatever order they were added
+    in, so the order cannot come from registration), and has an old top-level verb say its new name."""
+
+    def list_commands(self, ctx) -> list[str]:
+        def key(name: str) -> tuple[int, int]:
+            panel = getattr(self.commands[name], "rich_help_panel", None)
+            return (PANELS.index(panel) if panel in PANELS else len(PANELS),
+                    ORDER.index(name) if name in ORDER else len(ORDER))
+        return sorted(super().list_commands(ctx), key=key)
+
+    def main(self, *args, prog_name=None, **kwargs):
+        """Usage lines say `tt robotics` when tt's forwarder runs this (TT_ROBOTICS_FRONTEND=tt)."""
+        if prog_name is None:
+            from .common import frontend_tt
+            prog_name = "tt robotics" if frontend_tt() else None
+        return super().main(*args, prog_name=prog_name, **kwargs)
+
+    def resolve_command(self, ctx, args):
+        name, cmd, rest = super().resolve_command(ctx, args)
+        if cmd is not None and cmd.hidden and ctx.parent is None:   # a hidden alias of the reference app's verb (v3 D3)
+            from .. import _legacy
+            from .common import prog
+            _legacy.alias_notice(name, rest, prog())
+        return name, cmd, rest
+
 
 app = typer.Typer(
     name="tt-robotics",
-    help="Teach a robot by showing it: TT-Robotics' pipeline on this box.",
+    cls=OrderedGroup,
+    help="Robot policies on Tenstorrent: serve them on this box's chips, check and benchmark them, train, simulate.",
     no_args_is_help=True,
     add_completion=False,
     rich_markup_mode="rich",
@@ -36,19 +75,9 @@ def _main(
     version: bool = typer.Option(False, "--version", "-V", callback=_print_version, is_eager=True,
                                  help="Print the version (and git commit) and exit."),
 ) -> None:
-    """Teach a robot by showing it: TT-Robotics' pipeline on this box."""
+    """Robot policies on Tenstorrent: serve them on this box's chips, check and benchmark them, train, simulate."""
 
 
-from . import serve, setup, stack, verbs, vision  # noqa: E402
-
-serve.register(app)
-setup.register(app)
-stack.register(app)
-vision.register(app)
-verbs.register(app)
-
-# The robot card's verbs (task, dataset, train, eval, export, deploy, sim) live in cli/robot.py.
-if importlib.util.find_spec(f"{__name__}.robot") is not None:
-    from . import robot  # noqa: E402
-
-    robot.register(app)
+for _module in MODULES:
+    if importlib.util.find_spec(f"{__name__}.{_module}") is not None:
+        importlib.import_module(f"{__name__}.{_module}").register(app)
