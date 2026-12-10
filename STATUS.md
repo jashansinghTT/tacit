@@ -10,7 +10,7 @@ Updated: 2026-12-10 21:21 UTC by the lead (tt-robotics-v3-lead)
 
 **State: running.** On main: core slices 1-3 (layout, `list`, `serve`, `status`/`stop`/`logs`) and ui step 1 (the
 Models page on the real API). cli's tt-cli branch is ready (not pushed). Plan, decisions (29), contract, checks:
-`.orchestration/v3/{PLAN,DECISIONS,CONTRACT,ACCEPTANCE}.md`. ACCEPTANCE: 51 rows PASS so far.
+`.orchestration/v3/{PLAN,DECISIONS,CONTRACT,ACCEPTANCE}.md`. ACCEPTANCE: 54 rows PASS so far.
 
 **Works end to end (main a729af3, through the team's tt):**
 - `tt robotics …` through tt (integration tt `~/.local/share/tt-robotics-v3/bin/tt`: tt-cli `jashan/tt-robotics` + #139,
