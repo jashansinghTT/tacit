@@ -22,6 +22,7 @@ from pathlib import Path
 from typing import Callable
 
 from ... import config
+from ...cli.common import prog as _prog
 from ...cli.ui import Failure, Ui, tilde
 from ..train import task as train_task
 from ..train import runs_dir, tool
@@ -29,9 +30,6 @@ from ..train import runs_dir, tool
 PLAYER = Path(__file__).with_name("player.py")
 EPISODES = {"cartpole": 64, "pendulum": 64, "tracking12": 64, "g1": 64}
 
-
-def _prog() -> str:
-    return "tt robotics" if os.environ.get("TT_ROBOTICS_FRONTEND") == "tt" else "tt-robotics"
 
 
 def sims_dir() -> Path:

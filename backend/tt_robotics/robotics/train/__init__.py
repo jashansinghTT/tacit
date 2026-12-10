@@ -26,6 +26,7 @@ from pathlib import Path
 from typing import Callable
 
 from ... import config
+from ...cli.common import prog as _prog
 from ...cli.ui import Failure, Ui, tilde
 from . import container, tool
 
@@ -97,9 +98,6 @@ def task(name: str) -> Task:
     raise Failure(f"No training task named {name!r}", detail="Tasks: " + ", ".join(t.name for t in TASKS) + ".",
                   actions=[f"{_prog()} train --list"], code=2)
 
-
-def _prog() -> str:
-    return "tt robotics" if os.environ.get("TT_ROBOTICS_FRONTEND") == "tt" else "tt-robotics"
 
 
 def runs_dir() -> Path:

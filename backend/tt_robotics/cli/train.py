@@ -15,15 +15,12 @@ import typer
 from rich.text import Text
 
 from .common import emit_json
+from .common import prog as _prog
 from .ui import GLYPH_DONE, GLYPH_FAIL, GLYPH_SKIP, Failure, Ui, elapsed, tilde
 
 PANEL = "Train"
 EXIT_STOPPED = 130
 
-
-def _prog() -> str:
-    from ..robotics.train import _prog as prog
-    return prog()
 
 
 def _fmt_reward(r) -> str:

@@ -11,14 +11,11 @@ from pathlib import Path
 import typer
 
 from .common import emit_json
+from .common import prog as _prog
 from .ui import Failure, Ui, tilde
 
 PANEL = "Simulate"
 
-
-def _prog() -> str:
-    from ..robotics.sim import _prog as prog
-    return prog()
 
 
 def _say_result(ui: Ui, r: dict) -> None:

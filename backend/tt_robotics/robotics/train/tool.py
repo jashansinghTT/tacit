@@ -36,6 +36,7 @@ from pathlib import Path
 from typing import Iterator
 
 from ... import config
+from ...cli.common import prog as _prog
 from ...cli.ui import Failure, Ui, tilde
 
 REPO_URL = "https://github.com/changh95/tt_rsl_rl"
@@ -238,9 +239,6 @@ class _Installer:
         self.run(["bash", self.tool.src / "scripts" / "fetch_g1_model.sh"], "fetch the Unitree G1 model",
                  env={"GIT_TERMINAL_PROMPT": "0"})
 
-
-def _prog() -> str:
-    return "tt robotics" if os.environ.get("TT_ROBOTICS_FRONTEND") == "tt" else "tt-robotics"
 
 
 def _missing_tool_actions(name: str) -> list[str]:
