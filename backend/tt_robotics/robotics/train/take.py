@@ -41,6 +41,7 @@ class Model:
     profile: str | None
     stack: str | None = None        # the stack file it is an instance of: it comes back through that stack
     instance: str | None = None
+    image: str | None = None        # the image its container ran (a local package must come back as the same build)
     state: str = "running"          # running | stopped | restored | failed
     error: str | None = None
     commands: dict = field(default_factory=dict)   # stop, restore: as a person types them
@@ -118,7 +119,7 @@ def plan(chips: list[int]) -> list[Model]:
                           detail=f"{target} runs more than once; --take-chips stops only what holds the chips it needs.",
                           consequence="Nothing was stopped.", code=1)
         m = Model(name=s.get("name", name), target=target, container=name, chips=sorted(c.chips), port=s.get("port"),
-                  profile=s.get("profile"))
+                  profile=s.get("profile"), image=c.image or None)
         found = [(st, i) for st in files for i in st.instances if stacks.serves(c, i)
                  and (i.chips is None or sorted(i.chips) == m.chips) and (i.port is None or i.port == m.port)
                  and (not i.profile or not m.profile or i.profile == m.profile)]
@@ -153,14 +154,36 @@ def _check_stacks(ms: list[Model]) -> None:
         names = [m.instance for m in ms if m.stack == path]
         try:
             stacks.require_deploy()
+            st = stacks.load(path)
             with tempfile.TemporaryDirectory() as tmp:
-                stacks.render(stacks.load(path), names, Path(tmp) / "check.yaml")
+                stacks.render(st, names, Path(tmp) / "check.yaml")
+            for m in (m for m in ms if m.stack == path):
+                _check_build(st, m)
         except stacks.StackError as e:
             from ... import config
             raise Failure(f"{', '.join(names)} could not be served again from here: {e}", detail=e.detail,
                           consequence="Nothing was stopped.",
                           actions=[(f"Run it from the TT-Robotics home that serves stack {Path(path).stem} (this one: "
                                     f"{tilde(config.HOME)})"), f"See who holds what: {_prog()} status"], code=1) from None
+
+
+def _check_build(st, m: Model) -> None:
+    """A locally built package (the vision co-host) comes back from the build the stack's deploy file names (this
+    home's, else another home's): refuse when that build is not of the image the stopped container ran, so a restore
+    never swaps in an older or newer co-host (an older build in ~/.tacit, a newer one in the demo home)."""
+    from .. import stacks
+
+    inst = next(i for i in st.instances if i.name == m.instance)
+    build = stacks.local_manifest(inst.model)
+    if build is None or not m.image:
+        return
+    try:
+        tag = ((json.loads(build.read_text()).get("container") or {}).get("image") or {}).get("tag")
+    except (OSError, ValueError):
+        tag = None
+    if tag != m.image:
+        raise stacks.StackError(f"{m.instance} runs {m.image}, and the build here is {tag or 'of no known image'}",
+                                detail=f"The restore would serve {tilde(build)}, not the image that runs now.")
 
 
 # ----------------------------------------------------------------------------------------------------- the record
