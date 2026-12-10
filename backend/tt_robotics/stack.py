@@ -233,7 +233,7 @@ def up(recipe: dict, ui: Ui, *, port: int | None = None, wait: float = 1800.0, b
         _note_optional(b["groups"], ui)
         ui.say(f"The reference app is already running: {app['url']}")
         _about(recipe, ui)
-        return {"already_running": True, "url": app["url"], "started": [], "reused": [g["name"] for g in b["groups"]]}
+        return {"already_running": True, "url": app["url"], "started": [], "reused": [g["name"] for g in b["groups"] if g["state"] in ("ready", "booting")]}
 
     noted: set[str] = set()   # optional groups already reported
     absent = [by_name[g["name"]] for g in b["groups"] if g["state"] == "absent"]
@@ -374,7 +374,7 @@ def _about(recipe: dict, ui: Ui) -> None:
 
 def _note_optional(rows: list[dict], ui: Ui) -> None:
     for g in rows:
-        if g.get("optional") and g["state"] != "ready":
+        if g.get("optional") and g["state"] not in ("ready", "blocked"):   # a blocked one was noted at the start
             ui.row("○", f"{g['name']:<7} chip {','.join(map(str, g['chips']))}  {g['state']} (optional; the app does not wait for it)",
                    "warning")
 

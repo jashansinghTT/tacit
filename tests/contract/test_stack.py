@@ -410,6 +410,8 @@ def test_a_blocked_optional_group_is_noted_not_refused():
     out = up(box)
     assert out["url"] and box.served() == []
     assert stack.status(box.recipe, box)["degraded"] is True
+    again = up(box)                     # already running: the blocked optional group is not "reused"
+    assert again["already_running"] is True and again["reused"] == ["vision", "speech", "llm"]
 
 
 def test_an_optional_group_whose_serve_fails_does_not_stop_the_app():
