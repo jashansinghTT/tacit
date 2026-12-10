@@ -4,7 +4,7 @@
 import AxeBuilder from '@axe-core/playwright'
 import type { Page } from '@playwright/test'
 import { execFileSync } from 'node:child_process'
-import { test, expect } from '../v2/lib'
+import { test, expect, settle } from '../v2/lib'
 
 // v3 acceptance in a real browser on the real app (ACCEPTANCE.md, the .UI rows): the Robotics section reads the same
 // rows as /api/robotics and shows the command behind each action. Read-only: Serve and Stop dialogs are opened and
@@ -24,6 +24,7 @@ async function api<T>(page: Page, path: string): Promise<T> {
 }
 
 async function axe(page: Page) {
+  await settle(page) // dialogs fade in: measure contrast once they are opaque
   const r = await new AxeBuilder({ page }).withTags(AXE_TAGS).analyze()
   expect(r.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`)).toEqual([])
 }

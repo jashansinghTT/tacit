@@ -4,7 +4,7 @@
 import AxeBuilder from '@axe-core/playwright'
 import type { Page } from '@playwright/test'
 import { fileURLToPath } from 'node:url'
-import { test, expect } from '../v2/lib'
+import { test, expect, settle } from '../v2/lib'
 
 // v3 acceptance for ui step 2's pages on the real app: Train (680.UI), Datasets (686.UI) and a model's Bench tab
 // (684.UI). Train and Datasets are read and device-free (specs from tests/fixtures/policy); playing a run in the
@@ -21,6 +21,7 @@ async function api<T>(page: Page, path: string): Promise<T> {
 }
 
 async function axe(page: Page) {
+  await settle(page) // dialogs fade in: measure contrast once they are opaque
   const r = await new AxeBuilder({ page }).withTags(AXE_TAGS).analyze()
   expect(r.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`)).toEqual([])
 }
