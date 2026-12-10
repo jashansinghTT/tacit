@@ -55,3 +55,7 @@ web/qa-run/
 # qa's browser-run screenshots stay out of git except the final release's curated set (DECISIONS 41)
 .orchestration/v2/evidence/qa/pw/**/*.png
 !.orchestration/v2/evidence/qa/pw/final/**
+
+# The v3 data card's card and evidence folders are named data/ too; keep them.
+!.orchestration/v3/cards/data/
+!.orchestration/v3/evidence/data/
