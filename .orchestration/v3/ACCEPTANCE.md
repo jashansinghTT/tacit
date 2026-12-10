@@ -77,11 +77,11 @@ real browser on the real backend (v3 D14).
 
 | # | Done means | How | Status |
 |---|---|---|---|
-| 680.1 | The framework's results on a QuietBox 2 written down: which tasks, how long, how many chips | `evidence/train/qb2-results.md`, from runs on this box | PENDING |
-| 680.2 | `train` runs at least one task end to end on this box and produces a checkpoint | human | PENDING |
-| 680.3 | With models served: only free chips, or with the flag stop and restore them; never opens a held chip | human + tests (holders, claims, namespace isolation) | PENDING |
-| 680.4 | Ctrl-C stops cleanly and releases the chips | human (SIGINT mid-run; chips free after; served models restored) | PENDING |
-| 680.5 | The trained policy loads and runs in the framework's simulator | human (`sim --checkpoint`, a video) | PENDING |
+| 680.1 | The framework's results on a QuietBox 2 written down: which tasks, how long, how many chips | `evidence/train/qb2-results.md`, from runs on this box | PENDING: one chip written (cartpole 32.6 s to return 500, pendulum, tracking12, g1-walk 2.2-3 s/it, the env bridge; taken at host load 8-14, so upper bounds; `evidence/train/qb2-results.md`); 2 and 4 chips need chips 0-2 (`--take-chips`, D29) |
+| 680.2 | `train` runs at least one task end to end on this box and produces a checkpoint | human | PASS: cartpole trained end to end on chip 3 (return 500, checkpoint) and on the CPU (`evidence/train/680.2-680.4-chip-run-and-ctrl-c.md`, lead `evidence/lead/train-pass.txt`) |
+| 680.3 | With models served: only free chips, or with the flag stop and restore them; never opens a held chip | human + tests (holders, claims, namespace isolation) | PENDING: a run uses only free chips and a container that sees only its chips (probe: chips 0-2 do not exist inside), holders read without opening a chip (`evidence/train/680.3*`); `--take-chips` (stop and restore served models) comes next |
+| 680.4 | Ctrl-C stops cleanly and releases the chips | human (SIGINT mid-run; chips free after; served models restored) | PASS: a real Ctrl-C on a chip run stops after the iteration with a checkpoint, exit 130, chip free and no container left (`evidence/train/680.2-680.4-chip-run-and-ctrl-c.md`); on the CPU too (lead `evidence/lead/train-pass.txt`); restoring served models: with `--take-chips` |
+| 680.5 | The trained policy loads and runs in the framework's simulator | human (`sim --checkpoint`, a video) | PASS: `sim --checkpoint` plays a trained tt_rsl_rl policy in its simulator with an MP4, G1 too (`evidence/train/680.5*`, lead `evidence/lead/train-pass.txt`) |
 | 680.6 | A walkthrough covers one task from start to checkpoint | docs | PENDING |
 | 680.UI | Train page: free/held chips, start, progress, checkpoint, playback | human, browser | PENDING |
 
@@ -132,7 +132,7 @@ real browser on the real backend (v3 D14).
 | # | Done means | How | Status |
 |---|---|---|---|
 | 685.1 | A served GR00T policy in a MuJoCo closed loop for a full episode with no errors | human if a GR00T serves here; the loop is also run on the reference server | PENDING |
-| 685.2 | Connects to Isaac Sim on an NVIDIA GPU (same machine or network) | the bridge, tested with a loopback fake env; Isaac itself: NOT RUN (no GPU here) | PENDING |
+| 685.2 | Connects to Isaac Sim on an NVIDIA GPU (same machine or network) | the bridge, tested with a loopback fake env; Isaac itself: NOT RUN (no GPU here) | PASS for the bridge, tested with tt_rsl_rl's loopback environment over TCP (`evidence/train/685.2*`); Isaac Sim itself: NOT RUN, no NVIDIA GPU on this box |
 | 685.3 | Never reports task success for the smoke test unless a task check is configured | test + human | PENDING |
 | 685.4 | A walkthrough covers both simulators | docs | PENDING |
 | 685.UI | Sim tab (served policy) and checkpoint playback (Train) | human, browser | PENDING |
