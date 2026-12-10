@@ -134,16 +134,20 @@ test('683.UI a wrong observation names each field and sends nothing (F2)', async
   await expect(page.getByText(/not sent|nothing (was )?sent/i).first()).toBeVisible()
 })
 
-test('685.UI Sim names only a command the CLI has (F3)', async ({ page, guard }) => {
+test('685.UI Sim runs the shown command, or names only a command the CLI has (F3)', async ({ page, guard }) => {
   const p = await policy(page)
   test.skip(!p, 'no single robot policy serves')
+  // a closed loop sends hundreds of queries: by default only against a policy the scene refuses before any /predict
+  // (X-VLA's reduced contract, exit 7); any other policy needs QA_LOAD=1
+  const spec = await api<{ contract: string }>(page, `/api/robotics/spec?model=${p!.name}`)
+  test.skip(spec.contract !== 'reduced' && process.env.QA_LOAD !== '1', 'a closed loop on this policy loads it: QA_LOAD=1')
   await page.goto(`/models/${p!.name}?tab=sim`)
   await page.getByTestId('sim-run').click()
   const missing = page.getByTestId('not-in-this-build').or(page.getByTestId('sim-missing'))
-  const result = page.getByTestId('job-view')
-  await expect(missing.or(result).first()).toBeVisible()
+  const job = page.getByTestId('job-view')
+  await expect(missing.or(job).first()).toBeVisible()
   if (await missing.first().isVisible()) {
-    // a 501 is the endpoint saying "not here yet": the browser logs it, the app handles it
+    // a build without the loop: a 501 is the endpoint saying "not here yet"; the line must not name a dead command
     guard.errors.splice(0, guard.errors.length, ...guard.errors.filter((e) => !/status of 501/.test(e)))
     const named = (await missing.first().locator('code').innerText()).trim()
     const words = named.split(/\s+/)
@@ -151,6 +155,15 @@ test('685.UI Sim names only a command the CLI has (F3)', async ({ page, guard })
     const help = execFileSync(CLI[0], [...CLI.slice(1), 'sim', '--help'], { encoding: 'utf8', env: { ...process.env, COLUMNS: '200' } })
     if (words.length > 3 && !words[3].startsWith('-')) {
       expect(help, `the page names \`${named}\` but \`sim\` takes no MODEL argument`).toMatch(/Arguments/)
+    }
+  } else {
+    await expect(job.getByTestId('command').first()).toContainText(`tt robotics sim ${p!.name}`)
+    if (spec.contract === 'reduced') {
+      // honest scope (v3 D10): the scene cannot drive raw model-space actions, so nothing runs and the page says why
+      await expect(page.getByTestId('sim-problems')).toContainText(/the scene (supplies|applies)/i, { timeout: 60_000 })
+      await expect(page.getByTestId('sim-result')).toHaveCount(0)
+    } else {
+      await expect(page.getByTestId('sim-result').or(page.getByTestId('sim-problems')).first()).toBeVisible({ timeout: 300_000 })
     }
   }
   await axe(page)
