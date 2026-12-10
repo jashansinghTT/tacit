@@ -26,7 +26,6 @@ import os
 import threading
 import time
 
-
 PROBE_S = 20.0
 STOP_S = 10.0
 
