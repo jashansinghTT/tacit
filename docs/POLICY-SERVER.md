@@ -145,6 +145,34 @@ These shapes are stable: fields may be added, none renamed or removed.
  "payload": "/path/predict-127.0.0.1-21030.json", "notes": []}
 ```
 
+`tt robotics bench --json`:
+
+```jsonc
+{"model": "GR00T-N1.6-3B-p150", "url": "...", "contract": "full", "n": 50, "rate_hz": null, "achieved_hz": 20.1,
+ "errors": 0,
+ "latency_ms": {"client": {"p50": 49.8, "p95": 53.8, "max": 61.0, "mean": 50.2, "n": 50},
+                "server": {...}, "device": {...}},                // device: null when the server reports none
+ "horizon": 16,
+ "control": {"latency_ms": 53.8, "horizon": 16, "execute": 16, "requery_hz": 18.59, "supported_control_hz": 297.4,
+             "at_hz": {"control_hz": 20, "chunk_s": 0.8, "stale_actions": 2, "fresh_actions": 14, "keeps_up": true,
+                       "blocking_hz": 18.74},                    // null without --control-hz or inputs.fps
+             "explain": "One chunk per 54 ms ..."},
+ "load": false, "loaded": null,                                  // --load: the same measurement under load, with
+ "notes": []}                                                    // its own control and what the load was
+```
+
+How the control rate is worked out (`robotics/policy/bench.py`): L is the p95 client round trip (what a robot
+loop waits for a chunk), H the horizon, K the actions executed per chunk (`--execute`, default H), f the robot's
+control rate (`--control-hz`, default `inputs.fps`).
+
+- `requery_hz` = 1000 / L: fresh chunks per second, one request at a time.
+- `supported_control_hz` = K x `requery_hz`: asking for the next chunk while executing the current one
+  (pipelined), the loop never runs out of actions up to this many actions per second.
+- `stale_actions` = ceil(L x f / 1000): pipelined at f, the actions of a new chunk that are already in the past
+  when it arrives (the loop skips them); `fresh_actions` = H - `stale_actions`.
+- `blocking_hz` = K / (K / f + L / 1000): asking, waiting, then executing K actions, the robot averages this
+  rate, pausing L every K / f seconds.
+
 `errors[].field` names the request field (`images.<camera>`, `images.<camera>[i]`, `state.<group>`,
 `instruction`), the answer (`actions.<group>`, `response.<field>`) or the endpoint (`/health`, `info.<field>`,
 `demo.<field>`). The problems a wrong observation gives: `missing camera`, `unexpected camera`, `wrong number of
