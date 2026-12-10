@@ -5,9 +5,16 @@ Three commands bring the reference app's stack up, take it down and say what sta
 `down`, `open`, …) still work for one release and say their new name once on stderr. `tt-robotics status` (no
 `demo`) is the status of every robotics model on the box, not only the reference app's.
 
+The reference app is an example of what the chips do together (teach a robot by showing it), not a product. Its
+models are the stack file `stacks/reference.yaml`, a tt-model deployment file (vision co-host on chip 0, speech
+co-host on chip 1, gpt-oss on chip 2); the recipe (`backend/tt_robotics/recipes/default.toml`) keeps what a
+deployment file cannot say: the members and their health paths, the status ports, the vision build and the optional
+GR00T group on chip 3. Any other stack runs with `tt-robotics serve --stack FILE` and stops with `stop --stack FILE`.
+HaMeR (MANO) and VGGT are licensed for non-commercial use only; `up` says so.
+
 | Command | Does | Exit code |
 |---|---|---|
-| `tt-robotics demo up [--recipe R] [--port N] [--wait S] [--json]` | serves the model groups that are not running, waits for them, starts the app | 0 running, 1 refused or failed |
+| `tt-robotics demo up [--recipe R] [--port N] [--wait S] [--with-optional] [--json]` | serves the stack's groups that are not running, waits for them, starts the app | 0 running, 1 refused or failed |
 | `tt-robotics demo down [--keep-models] [--json]` | stops the app and the groups `up` started; leaves everything else | 0, also when nothing runs |
 | `tt-robotics demo status [--json] [--recipe R]` | what each chip serves and whether the app answers; starts and stops nothing | 0, also when nothing runs |
 | `tt-robotics demo serve [--port N]` | the app alone, in the foreground (`up` runs it detached) | |
@@ -22,16 +29,20 @@ without the `robot` extra).
 
 1. **Reads the board**: Docker (which `tt-model-*` containers run on which chips) and each model's health URL. A group
    is `ready`, `booting`, `absent` or `blocked`; a running group is recognised by its container name
-   (`tt-model-<manifest name>-<profile>`), whatever started it.
+   (`tt-model-<manifest name>-<profile>`, or `…-<profile>.<instance>` when `tt-model deploy` started it), whatever
+   started it.
 2. **Refuses before touching anything** if a required group's chip is held by something else (another bundle, or a
    server answering on a member's port). Exit 1; a card on stderr names the holder and the way out (`tt model ps`).
    An optional group (GR00T) that is blocked is only noted.
 3. **Builds the vision group** if it is absent (`tt-robotics demo vision build`, pinned images), then **serves the absent
-   groups in parallel** (`tt-model serve ... --detach`) and reuses the running ones.
-4. **Waits** for every required group to be ready, up to `--wait` seconds (default 1800). Optional groups are served
-   but never waited for.
-5. If a group does not come up it **stops only the groups this run started** that did not come up; groups that were
-   already running, and ready groups it started, stay. The app is not started. Exit 1.
+   groups with one `tt-model deploy up`** on a copy of `stacks/reference.yaml` that holds only them
+   (`run/stacks/reference.up.yaml`; the vision group's model is the manifest the build wrote) and reuses the running
+   ones. tt-model starts them together and waits until each answers. The optional GR00T group is served (with
+   `tt-model serve … --detach`) only with `--with-optional`; it is never waited for.
+4. **Waits** for every required group to be ready, up to `--wait` seconds (default 1800).
+5. If a group does not come up, tt-model **stops every group that deploy started**, and `up` stops any group this
+   run started that still does not answer; groups that were already running stay. The card names the group that
+   failed. The app is not started. Exit 1.
 6. Runs `tt-robotics demo setup` if the MediaPipe models or sample videos are missing.
 7. **Starts the app** detached: `python -m tt_robotics.cli demo serve --port P` on 127.0.0.1, waiting up to 90 s for
    `/api/health` to answer for this home.
@@ -41,7 +52,7 @@ there; models are left running. Without it the app takes 8710 or the next free p
 TT-Robotics home on 8710 counts as taken. Nothing is ever killed to free a port.
 
 Running `up` again changes nothing: if every required group is ready and the app answers, it prints
-`TT-Robotics is already running: <url>` and exits 0.
+`The reference app is already running: <url>` and exits 0.
 
 **Output.** Progress and failure cards go to stderr. With `--json` stdout holds exactly one object:
 
@@ -59,8 +70,9 @@ Running `up` again changes nothing: if every required group is ready and the app
 - **The app**, only if `up` started it: SIGTERM, a wait of up to 10 s, and SIGKILL only if the process is still there.
   Before it signals, it checks that the pid's command line is this package's and that the app at the recorded address
   answers for this home; otherwise it says `left alone: ...` and does not touch it.
-- **The groups `up` started**, with `tt-model stop`. Groups it found running (`reused`) keep running, and a group that
-  was served by hand after `up` is named as left running. `--keep-models` stops only the app.
+- **The groups `up` started**: with `tt-model deploy down` for the ones its `deploy up` started, `tt-model stop` for
+  the optional group. Groups it found running (`reused`) keep running, and a group that was served by hand after `up`
+  is named as left running. `--keep-models` stops only the app.
 
 It is idempotent: with nothing to stop it prints `Nothing to stop.` and exits 0. A stale `run/app.json` (a pid that is
 gone) is removed without sending any signal. With `--json`:
@@ -97,8 +109,9 @@ Under `$TT_ROBOTICS_HOME` (the repository root in a checkout, `~/.tt-robotics` w
 | File | Written by | Holds |
 |---|---|---|
 | `run/app.json` | the app, as it starts; removed when it shuts down | `pid`, `host`, `port`, `url`, `home`, `version`, `started_at`, `log` |
-| `run/state.json` | `up` | the recipe and, per group, its container, whether `up` started it, the `tt-model` target; and whether `up` started the app (`pid`, `port`, `url`) |
-| `logs/app.log`, `logs/serve.log` | the app when `up` starts it, and `tt-model serve` / `stop` | the app's output; what the model servers said |
+| `run/state.json` | `up` | the recipe and, per group, its container, whether `up` started it, its stack instance (or the `tt-model` target of the optional group); and whether `up` started the app (`pid`, `port`, `url`) |
+| `run/stacks/` | `up`, `serve --stack` | the deployment files handed to `tt-model deploy`; per stack, what `serve --stack` started |
+| `logs/app.log`, `logs/serve.log` | the app when `up` starts it, and `tt-model deploy` / `serve` / `stop` | the app's output; what the model servers said |
 
 The pipeline verbs find the app through `TT_ROBOTICS_URL`, else `run/app.json`, else `http://127.0.0.1:8710`.
 
@@ -109,8 +122,8 @@ The pipeline verbs find the app through `TT_ROBOTICS_URL`, else `run/app.json`, 
 | `TT_ROBOTICS_HOME` | where the records, logs, build output and (in an install) data live |
 | `TT_ROBOTICS_HOST`, `TT_ROBOTICS_PORT` | where `serve` listens; `up` passes `--port` instead |
 | `TT_ROBOTICS_URL` | the app the verbs talk to |
-| `TT_ROBOTICS_TT_MODEL` | the `tt-model` binary `up` uses; it must have the co-host runtime |
-| `TT_ROBOTICS_FRONTEND=tt` | set by tt-cli: hints then name `tt` commands |
+| `TT_ROBOTICS_TT_MODEL` | the `tt-model` binary `up` uses (set by `tt robotics`; else tt's install `~/.local/share/tenstorrent/bin/tt-model`, else PATH); it must have the co-host runtime and `deploy` |
+| `TT_ROBOTICS_FRONTEND=tt` | set by tt-cli: hints then name `tt robotics` commands |
 
 ## Calling it from another tool
 

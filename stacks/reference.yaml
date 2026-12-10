@@ -1,0 +1,13 @@
+# The reference app's models on a QuietBox 2 (`tt robotics demo up` serves them): three groups on chips 0-2.
+# A tt-model deployment file, unchanged (`tt-model deploy up|down|status` read it; unknown keys are refused).
+# `tt robotics demo up` starts only the instances that are not running and reuses the ones that are.
+#
+# tt-robotics/cohost-vision is built on this box by `tt robotics demo vision build` (HaMeR, Gaze-LLE, RF-DETR and
+# VGGT-1B in one co-host); TT-Robotics hands tt-model the manifest that build wrote. Members, health paths and the
+# optional GR00T group, which a deployment file cannot say, are in backend/tt_robotics/recipes/default.toml.
+# HaMeR (MANO) and VGGT are licensed for non-commercial use only.
+deployment: reference
+instances:
+  - {name: vision, model: tt-robotics/cohost-vision, profile: p150, chips: [0], port: 21000}
+  - {name: speech, model: jashansinghTT/cohost-speech-blackhole, profile: p150, chips: [1], port: 21010}
+  - {name: llm, model: jashansinghTT/gpt-oss-20b-blackhole-fast, profile: p150, chips: [2], port: 21020}
