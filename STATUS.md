@@ -6,12 +6,12 @@
 
 ## v3: the `tt robotics` experience (in progress)
 
-Updated: 2026-12-10 22:54 UTC by the lead (tt-robotics-v3-lead)
+Updated: 2026-12-10 23:01 UTC by the lead (tt-robotics-v3-lead)
 
 **State: running.** On main: core slices 1-8 (done), policy (done), train slices 1-2, data slices 1-2 (done), ui
 steps 1-2 and the start of step 3, qa's acceptance suites, and docs (the `tt robotics` guide, ten walkthroughs, the
 contribution guide, a blog draft). cli's tt-cli branch is ready (not pushed). Plan, decisions (33), contract,
-checks: `.orchestration/v3/{PLAN,DECISIONS,CONTRACT,ACCEPTANCE}.md`. ACCEPTANCE: 71 rows PASS so far.
+checks: `.orchestration/v3/{PLAN,DECISIONS,CONTRACT,ACCEPTANCE}.md`. ACCEPTANCE: 72 rows PASS so far.
 
 **Works end to end (main 2edb86c, through the team's tt):**
 - `tt robotics …` through tt (integration tt `~/.local/share/tt-robotics-v3/bin/tt`: tt-cli `jashan/tt-robotics` + #139,
@@ -55,7 +55,7 @@ TT-Robotics from main add8a90 (release d2c3517, rebuilt 22:29 UTC).
 
 **On branches:** ui step 3 (the Sim tab's served loop with train, on the CPU reference server); qa (walking the docs
 as a new user: first-steps on chip 3 now, then a cold start of chips 0-2 from `demo.md`); docs (fixes from that
-walk); cli (the tt-cli README's link to CONTRIBUTING, then the pin to the final release). core, policy and data are
+walk); cli (the tt-cli README links CONTRIBUTING, a0ab6f1; next the pin to the final release). core, policy and data are
 done; train is waiting on ui for the Sim tab. Ticket notes for all 16 tickets are drafted in
 `.orchestration/v3/tickets/` (committed with the final state).
 

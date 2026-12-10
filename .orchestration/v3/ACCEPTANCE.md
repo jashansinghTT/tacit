@@ -153,7 +153,7 @@ real browser on the real backend (v3 D14).
 |---|---|---|---|
 | 687.1 | A first-time user completes the first walkthrough (list, serve, spec, check, bench) without help | qa follows it on this box | PENDING |
 | 687.2 | Every shipped command has `--help` and a walkthrough, and they agree | test | PASS: `backend/tests/test_docs_help.py` (26 cases) checks every shipped command's `--help` options against its walkthrough's reference table both ways; it caught train slice 2's new options before the merge and passes on main 8136eed |
-| 687.3 | The contribution guide is published and linked from this README and the tt-cli README | in the repo and the forwarder branch; publishing: Needs you (push) | PENDING: `CONTRIBUTING.md` (repos, code map, adding a policy) is in the repo and linked from the README (main 8136eed); the link from the tt-cli README is the cli card's (its branch, not pushed); publishing: Needs you (push) |
+| 687.3 | The contribution guide is published and linked from this README and the tt-cli README | in the repo and the forwarder branch; publishing: Needs you (push) | PASS in the repo and the forwarder branch; publishing NOT RUN: Needs you (push). `CONTRIBUTING.md` (repos, where each command's code lives, adding a policy on the contract) is on main and linked from the README; the tt-cli README's `tt robotics` row links it (cli a0ab6f1 on `jashan/tt-robotics`, suite 2100 passed / 11 skipped; not pushed) |
 | 687.4 | The blog draft is ready for review | `docs/robotics/blog-draft.md` | PASS: `docs/robotics/blog-draft.md` (about 1,200 words, numbers from the evidence, what comes in Q1 2027) is ready for review |
 
 ## DEVSTACK-706 — publish (transfer skipped, v3 D13) — core + docs

@@ -1,7 +1,7 @@
 # Status: lead
 
 State: running
-Updated: 2026-12-10 22:54 UTC
+Updated: 2026-12-10 23:01 UTC
 
 ## Works
 
@@ -212,6 +212,11 @@ Updated: 2026-12-10 22:54 UTC
 
 - 22:54-22:54 UTC: qa's chip-3 slot ended 22:54 (X-VLA served again 22:49:32 through tt robotics serve as first-steps
   says); its chips 0-2 window 22:56-23:26 acknowledged (D29, D31; a by-image vision refusal is a finding).
+
+- 22:56-23:01 UTC: cli a0ab6f1 (tt-cli README links TT-Robotics' CONTRIBUTING; suite 2100/11) accepted: 687.3 PASS in the
+  repo and branch, publishing Needs you (72). train 5507c9f (take-chips through core's render(images=...), replacing
+  its own comparison) gated merged onto main: backend 586/1, contract 96, sim 186/6; merged exactly as c0936e5.
+  qa's chips 0-2 window running (22:56-23:26).
 
 ## Next
 
