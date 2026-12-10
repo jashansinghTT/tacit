@@ -86,15 +86,15 @@ def _log(api, job_id):  # noqa: F811
 def test_a_run_takes_an_unprocessed_skill_through_every_step_as_child_jobs_in_one_log(api, robot):  # noqa: F811
     sid = _sample(api)
     r = api.post(f"/api/skills/{sid}/run", json={"preset": "quick"}).json()
-    assert r["command"] == f"tt tacit run {sid} --preset quick"
+    assert r["command"] == f"tt robotics demo run {sid} --preset quick"
     job = _wait(api, r["job_id"])
     assert job["status"] == "done", job["error"]
     assert job["kind"] == "run" and job["cli"] == r["command"]
     assert [s["name"] for s in job["stages"]] == ["skill", "task", "dataset", "train", "eval"]
     assert all(s["status"] == "done" and s["job_id"] for s in job["stages"])
     by = {s["name"]: s for s in job["stages"]}
-    assert by["skill"]["cli"] == f"tt tacit skill process {sid}"
-    assert by["train"]["cli"] == "tt tacit train ds_fake1 --preset quick"   # known once the dataset exists
+    assert by["skill"]["cli"] == f"tt robotics demo skill process {sid}"
+    assert by["train"]["cli"] == "tt robotics demo train ds_fake1 --preset quick"   # known once the dataset exists
     skill_job = api.get(f"/api/jobs/{by['skill']['job_id']}").json()
     assert skill_job["kind"] == "process" and skill_job["status"] == "done"   # the real process route, its own job
     assert api.get(f"/api/skills/{sid}").json()["status"] == "ready"
@@ -105,9 +105,9 @@ def test_a_run_takes_an_unprocessed_skill_through_every_step_as_child_jobs_in_on
     assert (res["dataset_id"], res["run_id"], res["eval_id"]) == ("ds_fake1", "tr_fake1", "ev_fake1")
     assert res["jobs"] == {k: by[k]["job_id"] for k in ("skill", "task", "dataset", "train", "eval")}
     log = _log(api, r["job_id"])
-    assert f"  job {by['train']['job_id']}: tt tacit train ds_fake1 --preset quick" in log
+    assert f"  job {by['train']['job_id']}: tt robotics demo train ds_fake1 --preset quick" in log
     assert "  train: halfway" in log and any(ln.startswith("  ▸ Decode the video") for ln in log)   # children's lines, indented
-    assert log[-2:] == ["Next: tt tacit export ds_fake1 --format lerobot · tt tacit deploy tr_fake1", "Done"]
+    assert log[-2:] == ["Next: tt robotics demo export ds_fake1 --format lerobot · tt robotics demo deploy tr_fake1", "Done"]
 
 
 def test_a_ready_skill_skips_its_step_and_from_starts_later(api, robot, monkeypatch):  # noqa: F811
@@ -117,12 +117,12 @@ def test_a_ready_skill_skips_its_step_and_from_starts_later(api, robot, monkeypa
     sk["status"] = "ready"
     save_skill(sk)
     job = _wait(api, api.post(f"/api/skills/{sid}/run", json={}).json()["job_id"])
-    assert job["cli"] == f"tt tacit run {sid} --preset realistic" and job["status"] == "done"
+    assert job["cli"] == f"tt robotics demo run {sid} --preset realistic" and job["status"] == "done"
     assert [s["status"] for s in job["stages"]] == ["skipped", "done", "done", "done", "done"]
     robot["calls"].clear()
     monkeypatch.setattr("tt_robotics.steps.robot_state", lambda s: {"eval": {"cli": {"verb": "eval", "args": ["tr_old1"]}}})
     r = api.post(f"/api/skills/{sid}/run", json={"preset": "quick", "from": "eval"}).json()
-    assert r["command"] == f"tt tacit run {sid} --preset quick --from eval"
+    assert r["command"] == f"tt robotics demo run {sid} --preset quick --from eval"
     job = _wait(api, r["job_id"])
     assert [s["status"] for s in job["stages"]] == ["skipped"] * 4 + ["done"]
     assert robot["calls"] == [("/api/v2/robot/evals", {"skill_id": sid, "target": "tr_old1", "preset": "quick", "baseline": "scripted"})]
@@ -140,8 +140,8 @@ def test_a_failed_step_stops_the_run_with_a_card_that_resumes_from_it(api, robot
     assert e["consequence"] == "The run stopped at “Train a policy”; Evaluate against the scripted expert did not run."
     assert e["evidence"].startswith("log line ") and "StepFailed: Train a policy failed" in e["evidence"]
     cmds = [a.get("command") for a in e["actions"]]
-    assert cmds[:2] == [f"tt tacit logs {train_job}", f"tt tacit run {sid} --preset quick --from train"]
-    assert cmds[-2:] == [f"tt tacit run {sid} --preset quick --from dataset", f"tt tacit logs {job['id']}"]
+    assert cmds[:2] == [f"tt robotics logs {train_job}", f"tt robotics demo run {sid} --preset quick --from train"]
+    assert cmds[-2:] == [f"tt robotics demo run {sid} --preset quick --from dataset", f"tt robotics logs {job['id']}"]
     assert api.get(f"/api/jobs/{train_job}").json()["status"] == "failed"
 
 
@@ -175,20 +175,20 @@ def test_bad_requests_are_refused_before_anything_runs(api):  # noqa: F811
     assert api.post(f"/api/skills/{sid}/run", json={"from": "export"}).status_code == 400
     r = api.post(f"/api/skills/{sid}/run", json={"from": "train"})   # no dataset yet
     assert r.status_code == 409 and r.json()["error"]["code"] == "not_ready"
-    assert r.json()["error"]["detail"]["next_step"] == f"tt tacit run {sid} --preset realistic --from dataset"
+    assert r.json()["error"]["detail"]["next_step"] == f"tt robotics demo run {sid} --preset realistic --from dataset"
     assert not jobs.active_for(sid, "run")
 
 
 def test_the_skill_step_carries_run_all_from_the_first_step_not_done(api):  # noqa: F811
     sid = _sample(api)
     step = api.get(f"/api/skills/{sid}/pipeline").json()[0]
-    assert step["run_all"] == {"command": f"tt tacit run {sid} --preset realistic",
-                               "argv": ["tt", "tacit", "run", sid, "--preset", "realistic"],
+    assert step["run_all"] == {"command": f"tt robotics demo run {sid} --preset realistic",
+                               "argv": ["tt", "robotics", "demo", "run", sid, "--preset", "realistic"],
                                "run": {"method": "POST", "path": f"/api/skills/{sid}/run", "params": {"preset": "realistic", "from": None}}}
     steps = [{"key": k, "status": s} for k, s in [("skill", "done"), ("task", "done"), ("dataset", "done"), ("train", "failed"),
                                                    ("eval", "idle")]]
     ra = runall.run_all("sk_ab12", steps)
-    assert ra["command"] == "tt tacit run sk_ab12 --preset realistic --from train" and ra["run"]["params"]["from"] == "train"
+    assert ra["command"] == "tt robotics demo run sk_ab12 --preset realistic --from train" and ra["run"]["params"]["from"] == "train"
     assert runall.run_all("sk_ab12", [{"key": k, "status": "done"} for k in runall.KEYS])["run"]["params"]["from"] is None
 
 
@@ -206,10 +206,10 @@ def test_tt_robotics_run_starts_the_run_job_and_follows_its_one_log(cli, robot):
     assert res.exit_code == 0, res.stderr
     out = json.loads(res.stdout)
     assert out["ok"] and (out["dataset_id"], out["run_id"]) == ("ds_fake1", "tr_fake1")
-    assert out["command"] == f"tt tacit run {sid} --preset quick --from dataset"
-    assert f"Run {out['job_id']}: tt tacit run {sid} --preset quick --from dataset" in res.stderr
-    assert "  dataset: halfway" in res.stderr and "tt tacit train ds_fake1 --preset quick" in res.stderr
-    assert res.stderr.count("Next: ") == 1 and "Next: tt tacit export ds_fake1 --format lerobot · tt tacit deploy tr_fake1" in res.stderr
+    assert out["command"] == f"tt robotics demo run {sid} --preset quick --from dataset"
+    assert f"Run {out['job_id']}: tt robotics demo run {sid} --preset quick --from dataset" in res.stderr
+    assert "  dataset: halfway" in res.stderr and "tt robotics demo train ds_fake1 --preset quick" in res.stderr
+    assert res.stderr.count("Next: ") == 1 and "Next: tt robotics demo export ds_fake1 --format lerobot · tt robotics demo deploy tr_fake1" in res.stderr
     assert client.call("GET", f"/api/jobs/{out['job_id']}")["kind"] == "run"
 
 
@@ -220,7 +220,7 @@ def test_tt_robotics_run_makes_the_skill_from_a_video_first(cli, robot, tmp_path
     res = cli("run", str(clip), "--preset", "quick", "--detach", "--json")
     assert res.exit_code == 0, res.stderr
     out = json.loads(res.stdout)
-    assert out["command"] == f"tt tacit run {out['skill_id']} --preset quick" and "Follow it: tt-robotics logs" in res.stderr
+    assert out["command"] == f"tt robotics demo run {out['skill_id']} --preset quick" and "Follow it: tt-robotics logs" in res.stderr
     job = client.call("GET", f"/api/jobs/{out['job_id']}")
     assert job["stages"][0]["status"] in ("pending", "running", "done")   # the video's skill is the first step
     client.call("POST", f"/api/jobs/{out['job_id']}/cancel")

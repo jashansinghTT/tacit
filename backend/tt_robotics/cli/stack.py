@@ -1,11 +1,12 @@
 # SPDX-License-Identifier: Apache-2.0
 # SPDX-FileCopyrightText: 2025-2026 Tenstorrent USA, Inc.
 
-"""`tt-robotics recipes`, `tt-robotics status`, `tt-robotics up`, `tt-robotics down`: TT-Robotics' side of the tt contract (CONTRACT 5).
+"""`tt-robotics demo recipes|status|up|down`: the reference app's stack (v3 D3; the v2 tt contract, CONTRACT 5).
 
-tt calls `recipes --json` and `status --json` (fast, no side effects; status probes with 2 s timeouts and
-exits 0 even when nothing runs), `up --recipe <path> [--port N]` (progress on stderr, exit 0 only when
-every member and the app answer) and `down [--keep-models]` (idempotent; stops only what `up` started).
+`recipes --json` and `status --json` are fast with no side effects (status probes with 2 s timeouts and exits 0
+even when nothing runs; its JSON keeps the v2 shape, docs/LIFECYCLE.md), `up --recipe <path> [--port N]` (progress
+on stderr, exit 0 only when every member and the app answer) and `down [--keep-models]` (idempotent; stops only
+what `up` started).
 """
 from __future__ import annotations
 
@@ -82,7 +83,7 @@ def register(app: typer.Typer) -> None:
     @app.command(rich_help_panel="The app and its models")
     def status(
         json_out: bool = typer.Option(False, "--json", help="Print the status as JSON on stdout."),
-        recipe: str = typer.Option(None, "--recipe", help="Recipe name or path (default: the one tt-robotics up runs, else default)."),
+        recipe: str = typer.Option(None, "--recipe", help="Recipe name or path (default: the one demo up runs, else default)."),
     ) -> None:
         """Is TT-Robotics running, and what each chip is serving. Exits 0 even when nothing runs."""
         from .. import stack
@@ -119,7 +120,7 @@ def register(app: typer.Typer) -> None:
         keep_models: bool = typer.Option(False, "--keep-models", help="Stop only the app; leave the models serving."),
         json_out: bool = typer.Option(False, "--json", help="Print the result as JSON on stdout."),
     ) -> None:
-        """Stop what tt-robotics up started (the app, and the model groups it served). Reused groups keep running."""
+        """Stop what demo up started (the app, and the model groups it served). Reused groups keep running."""
         from .. import recipes as rec, stack
         ui = Ui()
         st = stack.read_state()

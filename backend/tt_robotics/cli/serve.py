@@ -1,10 +1,10 @@
 # SPDX-License-Identifier: Apache-2.0
 # SPDX-FileCopyrightText: 2025-2026 Tenstorrent USA, Inc.
 
-"""`tt-robotics serve`: the app (API and web UI) in the foreground.
+"""`tt-robotics demo serve`: the app (API and web UI) in the foreground.
 
-`tt-robotics up` starts this detached; developers and systemd run it directly. While it runs,
-`$TT_ROBOTICS_HOME/run/app.json` says where it listens, so the pipeline verbs and `tt-robotics status` find it.
+`tt-robotics demo up` and `tt-robotics ui` start this detached; developers and systemd run it directly. While it
+runs, `$TT_ROBOTICS_HOME/run/app.json` says where it listens, so the pipeline verbs and `demo status` find it.
 """
 from __future__ import annotations
 
@@ -17,7 +17,7 @@ from pathlib import Path
 
 import typer
 
-from .common import EXIT_ERROR, fail, frontend_tt
+from .common import EXIT_ERROR, fail, prog
 
 
 def port_free(host: str, port: int) -> bool:
@@ -65,14 +65,14 @@ def register(app: typer.Typer) -> None:
     def serve(
         port: int = typer.Option(None, "--port", "-p", help="Port to listen on (default: TT_ROBOTICS_PORT or 8710)."),
     ) -> None:
-        """Run the app (API and web UI) in the foreground on 127.0.0.1. `tt-robotics up` runs this detached."""
+        """Run the app (API and web UI) in the foreground on 127.0.0.1. `demo up` and `ui` run this detached."""
         from ..config import backend_bind
         host, default_port = backend_bind()
         port = port or default_port
         if not port_free(host, port):
             fail(f"Port {port} on {host} is in use.",
-                 f"Pick another: tt-robotics serve --port {port + 1}",
-                 f"Or see what already runs there: {'tt tacit status' if frontend_tt() else 'tt-robotics status'}",
+                 f"Pick another: {prog()} demo serve --port {port + 1}",
+                 f"Or see what already runs there: {prog()} demo status",
                  code=EXIT_ERROR)
         os.environ.setdefault("MUJOCO_GL", "egl")   # before anything imports mujoco
         import uvicorn

@@ -1,14 +1,16 @@
 # SPDX-License-Identifier: Apache-2.0
 # SPDX-FileCopyrightText: 2025-2026 Tenstorrent USA, Inc.
 
-"""The one place a `tt ...` command string is made (CONTRACT 2c).
+"""The one place a `tt ...` command string is made (CONTRACT 2c, v3 D11).
 
-Every `job.cli`, `stages[i].cli` and pipeline step `command` comes from `render` or `render_tt`, so
-the command the UI shows is the command the CLI runs. Nobody else formats a `tt ...` string.
+Every `job.cli`, `stages[i].cli` and pipeline step `command` comes from `render`, `render_robotics` or
+`render_tt`, so the command the UI shows is the command the CLI runs. Nobody else formats a `tt ...` string.
 
-    render("train", "ds_8k2m", steps=20000, seeds=3)
-    -> {"command": "tt tacit train ds_8k2m --steps 20000 --seeds 3",
-        "argv": ["tt", "tacit", "train", "ds_8k2m", "--steps", "20000", "--seeds", "3"]}
+    render("train", "ds_8k2m", steps=20000, seeds=3)          # the reference app's verbs live under `demo`
+    -> {"command": "tt robotics demo train ds_8k2m --steps 20000 --seeds 3",
+        "argv": ["tt", "robotics", "demo", "train", "ds_8k2m", "--steps", "20000", "--seeds", "3"]}
+    render_robotics("serve", "changh95/GR00T-N1.6-3B-p150", yes=True)
+    -> {"command": "tt robotics serve changh95/GR00T-N1.6-3B-p150 --yes", ...}
 """
 from __future__ import annotations
 
@@ -43,15 +45,21 @@ def _out(argv: list[str]) -> dict:
 
 
 def render(verb: str, *args: Any, **opts: Any) -> dict:
-    """`tt tacit <verb> <args> <--opts>`. `verb` is a CONTRACT 4 verb path with spaces ("skill ingest").
+    """`tt robotics demo <verb> <args> <--opts>`: a verb of the reference app. `verb` is a verb path with spaces
+    ("skill ingest").
 
     Positionals are kept in order (None dropped). Options: `seeds=3` -> `--seeds 3`, `True` -> a bare
     flag, `None` and `False` dropped, lists joined by commas, `snake_case` -> `--kebab-case`."""
-    return _out(_argv(["tt", "tacit", *verb.split()], args, opts))
+    return _out(_argv(["tt", "robotics", "demo", *verb.split()], args, opts))
+
+
+def render_robotics(verb: str, *args: Any, **opts: Any) -> dict:
+    """`tt robotics <verb> <args> <--opts>`: a verb of the robotics group itself (`list`, `serve`, `logs`, ...)."""
+    return _out(_argv(["tt", "robotics", *verb.split()], args, opts))
 
 
 def render_tt(*argv: Any, **opts: Any) -> dict:
-    """Any other `tt` command (`tt serve ...`, `tt model logs ...`, `tt launch tacit`), same rules."""
+    """Any other `tt` command (`tt serve ...`, `tt model logs ...`), same rules."""
     return _out(_argv(["tt"], argv, opts))
 
 
@@ -69,7 +77,7 @@ def audit_run(skill_id: str, video: str, worker: str | None = None) -> dict:
 
 
 def logs(job_id: str, follow: bool = True) -> dict:
-    return render("logs", job_id, follow=follow)
+    return render_robotics("logs", job_id, follow=follow)   # a job's log is `tt robotics logs JOB`, whatever the job
 
 
 def cancel(job_id: str) -> dict:
