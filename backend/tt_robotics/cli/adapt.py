@@ -129,7 +129,8 @@ def _print_report(r) -> None:
 
 def _mismatch_card(r, path: Path, model: str | None, spec: Path | None, maps: list[str]) -> Failure:
     name = r.policy.get("name") or r.policy.get("model") or "the policy"
-    n = len(r.errors)
+    n = len({e.field for e in r.errors if e.field != "dataset"})
+    layout = sum(1 for e in r.errors if e.field == "dataset")
     lines = [str(e) for e in r.errors]
     missing = next((e.field for e in r.errors if e.problem.startswith("missing") and e.field != "instruction"), None)
     actions = []
@@ -139,12 +140,14 @@ def _mismatch_card(r, path: Path, model: str | None, spec: Path | None, maps: li
         actions.append(f"What the policy takes: {prog()} spec {model or ''}".rstrip())
     elif Path(spec).is_dir():
         actions.append(f"What the policy takes: {prog()} spec --recorded {spec}")
-    return Failure(f"{n} field{'s' if n != 1 else ''} of the dataset do{'es' if n == 1 else ''} not fit {name}",
-                   detail="\n".join(lines), actions=actions)
+    parts = [f"{n} field{'s' if n != 1 else ''} of the dataset do{'es' if n == 1 else ''} not fit {name}"] if n else []
+    if layout:
+        parts.append(f"{'the dataset' if n else 'The dataset'} has {layout} layout problem{'s' if layout != 1 else ''}")
+    return Failure(", and ".join(parts), detail="\n".join(lines), actions=actions)
 
 
 def register(app: typer.Typer) -> None:
-    dataset_app = typer.Typer(help="Robot datasets (LeRobot, ROS 2 bags): check one against a policy's spec.",
+    dataset_app = typer.Typer(help="Robot datasets (LeRobot, ROS 2 bags): check one against a policy's spec, convert it.",
                               no_args_is_help=True)
     app.add_typer(dataset_app, name="dataset", rich_help_panel=PANEL)
 
@@ -158,9 +161,10 @@ def register(app: typer.Typer) -> None:
         map_: list[str] = typer.Option(None, "--map", help=MAP_HELP, show_default=False),
         json_out: bool = typer.Option(False, "--json", help="Print the report as JSON on stdout."),
     ) -> None:
-        """Check a dataset against a policy's spec: cameras, frame sizes, frames per camera, state and action groups
-        and widths, frame rate, instruction. Every mismatch is named by field, with what the policy expects and what
-        the dataset has."""
+        """Check a dataset against a policy's spec, every mismatch named by field.
+
+        Cameras, frame sizes, frames per camera, state and action groups and widths, frame rate, instruction.
+        Each mismatch says what the policy expects and what the dataset has."""
         from ..robotics.data import read as rd
         from ..robotics.data import validate as v
 
@@ -210,8 +214,10 @@ def register(app: typer.Typer) -> None:
                                   show_default=False),
         json_out: bool = typer.Option(False, "--json", help="Print the result as JSON on stdout."),
     ) -> None:
-        """Convert between LeRobot and ROS 2 MCAP, keeping cameras, state and action groups and the instruction,
-        then check what was written. A bag's topics are sampled at its first state topic's messages."""
+        """Convert a dataset between LeRobot and ROS 2 MCAP, then check what was written.
+
+        Cameras, state and action groups and the instruction carry over.
+        A bag's topics are sampled at its first state topic's messages."""
         from .. import commands
         from ..robotics.data import convert as cv
         from ..robotics.data import read as rd
@@ -270,9 +276,10 @@ def register(app: typer.Typer) -> None:
                                                                  "what to do meanwhile; then exit."),
         json_out: bool = typer.Option(False, "--json", help="Print the result as JSON on stdout."),
     ) -> None:
-        """Fine-tune a robot policy on your dataset (dataset in, checkpoint out, on free chips). No framework
-        fine-tunes these policies on Tenstorrent hardware yet: it says so, what a job would need, and what to do
-        meanwhile (exit 7)."""
+        """Fine-tune a robot policy on your dataset: dataset in, checkpoint out, on free chips.
+
+        No framework fine-tunes these policies on Tenstorrent hardware yet.
+        The command says so, what a job would need and what to do meanwhile (exit 7)."""
         from ..robotics.data import finetune as ft
 
         if list_families:

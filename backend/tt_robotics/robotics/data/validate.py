@@ -228,6 +228,21 @@ def pair(ds: Dataset, inputs: contract.Inputs, maps: dict | None = None) -> dict
 
 # ------------------------------------------------------------------------------------------------ the check
 
+def grouped(problems: list[str], cap: int = 20) -> list[str]:
+    """Problems that differ only in their numbers (one per episode or file) as one line each. A list of `cap`
+    problems (the LeRobot validator stops there) may have more than it shows, so then no count is given."""
+    seen: dict[str, list[str]] = {}
+    for p in problems:
+        seen.setdefault(re.sub(r"\d+", "N", p), []).append(p)
+    out = []
+    for ps in seen.values():
+        if len(ps) == 1:
+            out.append(ps[0])
+        else:
+            out.append(ps[0] + (" (and more like it)" if len(problems) >= cap else f" (and {len(ps) - 1} more like it)"))
+    return out
+
+
 def _blank_png(width: int, height: int) -> bytes:
     from PIL import Image
 
@@ -322,7 +337,7 @@ def validate(ds: Dataset, info: contract.Info, policy: dict | None = None, maps:
             errors.append(FieldError(f"actions.{g}", "wrong action width", expected=width, got=s.width))
     if inputs.fps and ds.fps and abs(ds.fps - inputs.fps) > FPS_TOLERANCE * inputs.fps:
         errors.append(FieldError("fps", "wrong frame rate", expected=inputs.fps, got=ds.fps))
-    errors = [FieldError("dataset", p) for p in ds.problems] + errors
+    errors = [FieldError("dataset", p) for p in grouped(ds.problems)] + errors
 
     def bad(f: str) -> bool:
         return any(e.field == f or e.field.startswith(f + "[") for e in errors)

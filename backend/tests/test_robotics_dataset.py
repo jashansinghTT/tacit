@@ -87,6 +87,25 @@ def test_a_broken_lerobot_layout_is_a_problem_not_a_crash(tmp_path):
     assert "meta/stats.json is missing" in ds.problems
     r = v.validate(ds, *v.load_spec(N17)[:2])
     assert not r.ok and ("dataset", "meta/stats.json is missing") in _problems(r)
+    res = runner.invoke(app, ["dataset", "validate", str(root), "--spec", str(N17), "--json"])
+    assert res.exit_code == 1 and json.loads(res.stdout)["error"]["cause"] == "The dataset has 1 layout problem"
+
+
+def test_repeated_layout_problems_are_one_line_and_flags_are_not_numbers(tmp_path):
+    assert v.grouped(["meta/x is missing", "ep 0 has no stats", "ep 1 has no stats", "ep 2 has no stats"]) == \
+        ["meta/x is missing", "ep 0 has no stats (and 2 more like it)"]
+    assert v.grouped([f"ep {i} has no stats" for i in range(20)]) == ["ep 0 has no stats (and more like it)"]
+    root = shutil.copytree(DS / "lerobot-v21-mismatch", tmp_path / "ds")
+    info = json.loads((root / "meta" / "info.json").read_text())
+    info["features"]["next.done"] = {"dtype": "bool", "shape": [1], "names": None}     # LeRobot's episode-end flag
+    (root / "meta" / "info.json").write_text(json.dumps(info))
+    import pyarrow as pa
+    import pyarrow.parquet as pq
+    f = root / "data" / "chunk-000" / "episode_000000.parquet"
+    t = pq.read_table(f)
+    pq.write_table(t.append_column("next.done", pa.array([False] * (t.num_rows - 1) + [True])), f)
+    ds = rd.read(root)
+    assert ds.problems == [] and "next.done" in ds.ignored
 
 
 def test_a_rosbag2_directory_is_read_from_its_topics():
@@ -105,6 +124,8 @@ def test_a_rosbag2_directory_is_read_from_its_topics():
 def test_topic_names_decide_cameras_actions_and_instructions():
     assert rd._topic_camera("/cameras/wrist_left/image_raw/compressed") == "wrist_left"
     assert rd._topic_camera("/camera/color/image_raw") == "camera"
+    assert rd._topic_camera("/observation/images/image/compressed") == "image"     # as convert writes LeRobot's
+    assert rd._topic_camera("/robot/images/wrist") == "wrist"
     assert rd._topic_kind("/tt_robotics/joint_command") == "action"
     assert rd._topic_kind("/robot/cmd_vel") == "action"
     assert rd._topic_kind("/joint_states") == "state"
@@ -399,6 +420,12 @@ def test_lerobot_to_mcap_and_back_keeps_values_frames_and_tasks(tmp_path):
                        np.array(b.column("observation.state.joint_position").to_pylist()), atol=1e-6)
     assert first.column("observation.images.wrist_image_left").to_pylist()[3]["bytes"] == \
         b.column("observation.images.wrist_image_left").to_pylist()[3]["bytes"]
+
+
+def test_a_camera_named_image_survives_the_round_trip(tmp_path):
+    cv.convert(DS / "lerobot-v3-xvla", tmp_path / "bag", "mcap")
+    assert [c.name for c in rd.read(tmp_path / "bag").cameras] == ["image", "image2", "image3"]
+    assert _check(tmp_path / "bag", XVLA).ok
 
 
 def test_map_names_and_slices_on_the_way_and_raw_frames_become_png(tmp_path):

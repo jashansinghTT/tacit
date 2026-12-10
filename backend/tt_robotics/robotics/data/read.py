@@ -317,7 +317,11 @@ def _topic_kind(topic: str) -> str:
 
 
 def _topic_camera(topic: str) -> str:
+    """`/observation/images/wrist/compressed` -> wrist (the segment after `images`, as convert writes them);
+    otherwise the topic without its tail: `/camera/color/image_raw` -> camera."""
     segs = _segments(topic)
+    if "images" in segs[:-1]:
+        return segs[len(segs) - 1 - segs[::-1].index("images") + 1]
     while len(segs) > 1 and segs[-1] in CAMERA_TAIL:
         segs.pop()
     return segs[-1] if segs else topic
