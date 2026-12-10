@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
+from typing import NoReturn
 
 import typer
 
@@ -22,10 +23,10 @@ MODEL_HELP = "A policy: its URL (http://127.0.0.1:21030) or a name from `tt robo
 SERVE_HINT = "tt robotics serve changh95/GR00T-N1.6-3B-p150"
 
 
-def _fail(f: Failure, json_out: bool, extra: dict | None = None) -> None:
+def _fail(f: Failure, json_out: bool) -> NoReturn:
     Ui().card(f)
     if json_out:
-        emit_json({"ok": False, "error": f.to_dict(), **(extra or {})})
+        emit_json({"ok": False, "error": f.to_dict()})
     raise typer.Exit(f.code)
 
 
