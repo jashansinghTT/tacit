@@ -43,6 +43,10 @@ fails = set(json.loads(Path({str(tmp_path / 'fails.json')!r}).read_text())) if P
 if a[:2] == ["deploy", "--help"]:
     sys.exit(0)
 dep = yaml.safe_load(open(a[2]))
+if "--print" in a:          # tt-model's placement only: starts nothing
+    for i in dep["instances"]:
+        print(f"  {{i['name']}}  {{i['model']}}  chips {{i['chips']}}  http://127.0.0.1:{{i['port']}}")
+    sys.exit(0)
 if a[1] == "down":
     names = {{i["name"] for i in dep["instances"]}}
     STATE.write_text(json.dumps([c for c in cs if c["instance"] not in names])); sys.exit(0)
@@ -197,6 +201,38 @@ def test_an_instance_reused_on_another_port_says_so(box):
     st = json.loads(_invoke("status", "--stack", "policy-perception", "--json").stdout)
     policy = next(i for i in st["instances"] if i["name"] == "policy")
     assert (policy["state"], policy["port"], policy["why"]) == ("running", 20000, "reused on port 20000, not 21030")
+
+
+def test_dry_run_only_plans_and_never_runs_deploy_up_without_print(box):
+    """Planner's 21:19Z incident: `serve --stack X --dry-run` ran a real `tt-model deploy up`. A dry run plans, asks
+    tt-model for the placement (`deploy up --print`) and starts nothing; no record is written."""
+    box.run("tt-model-cohost-vision-p150", [0], "tacit/cohost-vision", 21000, "cohost-vision")
+    for extra in ([], ["--json"]):
+        res = _invoke("serve", "--stack", "policy-perception", "--dry-run", *extra)
+        assert res.exit_code == 0, res.stderr
+    assert all("--print" in c for c in box.deploys if c[2] == "up") and box.deploys
+    assert box.containers == ["tt-model-cohost-vision-p150"]                       # nothing started
+    assert not (config.RUN_DIR / "stacks" / "policy-perception.json").exists()     # no record
+    out = json.loads(res.stdout)
+    assert (out["dry_run"], out["to_start"], out["reused"]) == (True, ["policy"], ["vision"])
+    assert out["command"].endswith("serve --stack policy-perception")
+    assert any("policy" in ln and "chips [3]" in ln for ln in out["placement"])
+
+
+def test_a_dry_run_on_a_held_chip_is_refused_like_the_real_run(box):
+    box.run("tt-model-gr00t-n1.7-3b-p150-default", [3], "changh95/GR00T-N1.7-3B-p150", 21030, "gr00t-n1.7-3b-p150")
+    res = _invoke("serve", "--stack", "policy-perception", "--dry-run", "--json")
+    assert res.exit_code == 1 and box.deploys == []
+    out = json.loads(res.stdout)
+    assert out["dry_run"] is True and out["error"]["consequence"] == "Nothing was started (dry run)."
+
+
+@pytest.mark.parametrize("flag", [["--port", "9000"], ["--device-id", "1"], ["--profile", "p150"], ["--yes"], ["--detach"],
+                                  ["--offline"]])
+def test_a_one_model_flag_with_stack_is_refused_not_ignored(box, flag):
+    res = _invoke("serve", "--stack", "policy-perception", *flag)
+    assert res.exit_code == 2 and box.deploys == [] and box.containers == []
+    assert "cannot be used with --stack" in res.stderr and "Nothing was started." in res.stderr
 
 
 def test_a_second_serve_starts_nothing(box):

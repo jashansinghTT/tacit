@@ -195,6 +195,42 @@ def _stack_rows(states: list) -> list:
     return [r for r in running.running() if r.container in mine]
 
 
+def _plan_rows(ui: Ui, states) -> None:
+    for s in states:
+        chips = ",".join(map(str, s.chips or [])) or "auto"
+        if s.state == "running":
+            said = "reused" if s.why == "already running" else s.why
+            ui.row("○", f"{s.name:<10} chip {chips}  already running ({s.container}), {said}", "muted")
+        elif s.state == "blocked":
+            ui.row("✗", f"{s.name:<10} chip {chips}  {s.why}", "error")
+        else:
+            ui.row("◉", f"{s.name:<10} chip {chips}  to start: {s.model}", "accent")
+
+
+def preview_stack(name: str, *, json_out: bool) -> int:
+    """`serve --stack --dry-run`: the plan and tt-model's placement (`deploy up --print`); starts nothing."""
+    from ..robotics import stacks
+    ui = Ui()
+    try:
+        st = stacks.load(name)
+        _plan_rows(ui, stacks.plan(st))
+        out = stacks.preview(st, on_line=ui.note)
+    except stacks.StackError as e:
+        f = _stack_failure(e, name)
+        f.consequence = "Nothing was started (dry run)."
+        ui.card(f)
+        if json_out:
+            emit_json({"ok": False, "dry_run": True, "error": f.to_dict(), "instance": e.instance})
+        return f.code
+    cmd = f"{prog()} serve --stack {name}"
+    if json_out:
+        emit_json({"ok": True, **out, "command": cmd})
+        return 0
+    ui.say(f"Dry run, nothing started. {cmd} would start: {', '.join(out['to_start']) or 'nothing'}; "
+           f"reuse: {', '.join(out['reused']) or 'nothing'}.", "success")
+    return 0
+
+
 def serve_stack(name: str, *, keep_going: bool, json_out: bool) -> int:
     """`serve --stack`: reuse what runs, refuse a held chip by name, start the rest with `tt-model deploy up`, then
     check every endpoint answers. Exit 0 only then."""
@@ -203,15 +239,7 @@ def serve_stack(name: str, *, keep_going: bool, json_out: bool) -> int:
     ui = Ui()
     try:
         st = stacks.load(name)
-        for s in stacks.plan(st):
-            chips = ",".join(map(str, s.chips or [])) or "auto"
-            if s.state == "running":
-                said = "reused" if s.why == "already running" else s.why
-                ui.row("○", f"{s.name:<10} chip {chips}  already running ({s.container}), {said}", "muted")
-            elif s.state == "blocked":
-                ui.row("✗", f"{s.name:<10} chip {chips}  {s.why}", "error")
-            else:
-                ui.row("◉", f"{s.name:<10} chip {chips}  to start: {s.model}", "accent")
+        _plan_rows(ui, stacks.plan(st))
         out = stacks.up(st, keep_going=keep_going, on_line=ui.note)
         rows = _stack_rows(out["instances"])
         bad = [r for r in rows if r.health not in ("ready", "busy")]
@@ -381,6 +409,19 @@ def register(app: typer.Typer) -> None:
                               code=2))
             raise typer.Exit(2)
         if stack is not None:
+            # a flag that means something only for one model is refused, never dropped: --dry-run once was, and a
+            # "dry" run started a deployment (planner, 21:19Z)
+            only_model = [f for f, v in (("--device-id", device_id is not None), ("--port", port is not None),
+                                         ("--profile", profile is not None), ("--yes", yes), ("--detach", detach),
+                                         ("--offline", offline)) if v] + list(ctx.args)
+            if only_model:
+                Ui().card(Failure(f"{', '.join(only_model)} cannot be used with --stack",
+                                  detail="Chips, ports and profiles come from the stack file.",
+                                  consequence="Nothing was started.",
+                                  actions=[f"See what it would do: {prog()} serve --stack {stack} --dry-run"], code=2))
+                raise typer.Exit(2)
+            if dry_run:
+                raise typer.Exit(preview_stack(stack, json_out=json_out))
             raise typer.Exit(serve_stack(stack, keep_going=keep_going, json_out=json_out))
         from ..robotics import serving
         argv = serving.serve_argv(model, device_id=device_id, port=port, profile=profile, yes=yes, dry_run=dry_run,

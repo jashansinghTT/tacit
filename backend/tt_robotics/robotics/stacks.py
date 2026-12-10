@@ -258,9 +258,14 @@ def require_deploy() -> str:
     return tm
 
 
-def _deploy(tm: str, verb: str, file: Path, log: Path, *, keep_going: bool = False, on_line=None) -> tuple[int, list[str]]:
-    """Run `tt-model deploy VERB FILE`, its output into `log` (and each line to `on_line`); (exit code, lines)."""
+def _deploy(tm: str, verb: str, file: Path, log: Path, *, keep_going: bool = False, print_only: bool = False,
+            on_line=None) -> tuple[int, list[str]]:
+    """Run `tt-model deploy VERB FILE`, its output into `log` (and each line to `on_line`); (exit code, lines).
+    `print_only`: `deploy up --print`, tt-model's placement only; it starts nothing."""
     argv = [tm, "deploy", verb, str(file)] + (["--keep-going"] if keep_going and verb == "up" else [])
+    if print_only:
+        assert verb == "up", "only deploy up has --print"
+        argv.append("--print")
     log.parent.mkdir(parents=True, exist_ok=True)
     lines: list[str] = []
     with log.open("a") as f:
@@ -286,6 +291,30 @@ def _failed_instances(lines: list[str], names: list[str]) -> list[str]:
             said |= {n.strip() for n in t.split("did not come up")[0].rsplit(": ", 1)[-1].split(",")}
     text = "\n".join(lines)
     return [n for n in names if n in said or f"✗ {n}:" in text or f"could not start {n}:" in text]
+
+
+def preview(stack: Stack, *, on_line=None, tt_model: str | None = None) -> dict:
+    """What `up` would do, starting nothing: the plan, and tt-model's placement of the instances it would start
+    (`deploy up --print`). Raises the StackError `up` would raise for a held chip. Writes no record."""
+    states = plan(stack)
+    blocked = [s for s in states if s.state == "blocked"]
+    if blocked:
+        b = blocked[0]
+        raise StackError(f"{b.name}: {b.why}", instance=b.name, code=1,
+                         detail="; ".join(f"Also {s.name}: {s.why}" for s in blocked[1:]))
+    absent = [s.name for s in states if s.state == "absent"]
+    out = {"stack": stack.name, "path": stack.path, "dry_run": True, "to_start": absent,
+           "reused": [s.name for s in states if s.state == "running"], "instances": [s.to_dict() for s in states],
+           "placement": []}
+    if absent:
+        tm = tt_model or require_deploy()
+        file = render(stack, absent, config.RUN_DIR / "stacks" / f"{stack.name}.print.yaml")
+        code, lines = _deploy(tm, "up", file, config.LOGS_DIR / f"stack-{stack.name}.log", print_only=True, on_line=on_line)
+        if code != 0:
+            raise StackError(f"tt-model cannot place {', '.join(absent)}", instance=absent[0], code=1,
+                             detail=next((ln.strip() for ln in reversed(lines) if ln.strip()), f"exit {code}"))
+        out["placement"] = lines
+    return out
 
 
 def up(stack: Stack, *, keep_going: bool = False, on_line=None, tt_model: str | None = None) -> dict:
