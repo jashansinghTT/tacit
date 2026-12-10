@@ -227,6 +227,11 @@ Updated: 2026-12-10 23:06 UTC
   rebuild while qa ran is how it showed), F15 policy (re-opened; docs done freed the slot), F16 core (after train
   closes). docs told done; train asked to close (ui runs the reference server itself for 685.UI).
 
+- 23:06-23:06 UTC: docs set done; but qa had also sent docs two gaps from its walk (first-steps assumes a free chip and
+  does not say how to free one; --observation has no example body) at the same time as my 'nothing in the docs'. My
+  mistake: docs re-opens for them when train closes (5 active: train, ui, qa, cli, policy). qa's offer of a stacks.md
+  walk (serve --stack fault, --keep-going, serve/stop --stack) goes into its final pass on the released build.
+
 ## Next
 
 qa's walk (chip 3, then chips 0-2) and its fixes; ui's Sim tab (685.UI) with train; cli's README link; then the final

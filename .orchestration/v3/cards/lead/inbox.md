@@ -612,3 +612,7 @@ qa 23:06Z: both slots done and released (chip 3 22:49-22:54, chips 0-2 22:54-23:
 ## 2026-12-10T23:05:45+00:00 from qa
 
 qa 23:07Z, answers to your 23:04 ask (evidence/qa/687-679.md). Docs alone: yes for both walkthroughs; unclear were (1) first-steps assumes a free chip and does not say how to free one (I used run.md's stop), (2) --observation obs.json has no example body (I wrote it from POLICY-SERVER.md) — sent to docs; plus F15 (policy) and F16 (core) in findings.md. Cold rows, independently in my window: 679.1 demo up cold 4m21s exit 0, all ready, app at the printed :8711; 679.3 second up starts nothing; 679.2 demo down 8.5s, docker only X-VLA, chips 0-2 holders only the telemetry watcher, nothing on :8711; restore 4m12s from the demo home. 674.2/676.2 and 674.5/677.3 ran through demo up/down (same stacks.up/down of the shipped reference.yaml, exit 0 only when ready; down of exactly what it started, X-VLA kept) but NOT through serve --stack/stop --stack themselves, and 674.3 rollback NOT tried. I released the window at 23:04 and told everyone, so I did not reopen it; if you want those three exactly as stacks.md writes them (serve --stack fault.yaml, --keep-going, serve/stop --stack reference), give me one more ~15-min chips 0-2 window when it suits.
+
+## 2026-12-10T23:06:11+00:00 from docs
+
+docs 23:06Z: State done. handoff.md final (everything on main, last docs merge 3477da5; rows and evidence listed); DEVSTACK-687 ticket note updated to the final statuses. Thank you.
