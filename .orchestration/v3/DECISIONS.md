@@ -105,3 +105,31 @@ Numbered, newest last, one paragraph each: what was decided and why. Cite them a
     integration tt installs TT-Robotics from release commits that cli makes in its own clone
     (`~/.local/share/tt-robotics-v3/src/tt-robotics`, tag `integration-<main sha>`), refreshed when the lead asks,
     so nothing in `~/tacit` is touched by an install.
+
+17. **Nothing in TT-Robotics opens a chip to look at it (lead, 2026-12-10).** Found at 17:50 UTC: with a model serving
+    on every chip, a fresh `open()` of `/dev/tenstorrent/N` blocks inside the driver (`tt_cdev_open`, kmd 2.11.0,
+    state D, unkillable). Four `tt-smi -s` snapshots hang that way (the oldest since about 16:57 UTC), and
+    `tt model list` and `tt serve` call that snapshot to detect the device, with no timeout, so they hang forever.
+    The Hub answered in 0.08 s; it was never the network. Rule: chip identity and liveness come from sysfs
+    (`/sys/class/tenstorrent/tenstorrent!N/{tt_card_type,tt_serial,tt_heartbeat,…}`, read instantly here), holders
+    from tt-model container labels and `/proc/*/fd` links; TT-Robotics passes `--hw`/`--device` to tt so tt skips its
+    tt-smi probe; only a training run opens a chip, and only one `chips.claim` found free, with the open done in a
+    child that the parent gives up on (and reports) after a timeout. The missing timeout is tt-cli's, not robotics:
+    it goes in a note for the user (`tickets/`), not in the forwarder branch (v3 D1).
+
+18. **`pipeline_tag` in tt, including the curated rows (core and cli, 2026-12-10).** tt main's `tt model list --json`
+    has no `pipeline_tag`; #149's `BundleInfo` field reads it from the Hub listing and from the curated catalog, but
+    the curated `community_catalog.json` entries carry none, so the four robotics bundles would read `null`. The
+    forwarder branch adds #149's field and `"pipeline_tag": "robotics"` on the four curated robotics entries (GR00T
+    N1.5, N1.6, N1.7, X-VLA), so the rows are right offline. TT-Robotics filters strictly on `pipeline_tag`; only when
+    tt's JSON has no such key at all (a released tt before this change) does it fall back to the robotics bundles it
+    knows, and it says so in one line. Why: v3 D5 (`list` and `tt model list` cannot disagree) without a Hub call per
+    row on a slow link.
+
+19. **Stop the hung GR00T N1.7 now, not at the end of policy's list (lead, 2026-12-10).** It has spun at full CPU
+    since 01:49 UTC holding chip 3, it answers nothing, and it is the likeliest cause of the blocked opens (v3 D17).
+    policy stops it through `tt model stop` in the background with a log, and reports what happens (tt-model SIGKILLs
+    and resets with tt-smi if SIGTERM does not work; that reset may block too). If the opens stay blocked after it is
+    gone, a driver reset or reboot is the user's (Needs you), never ours on a shared box. Downloads run at about
+    660 KB/s for the whole box (PyPI about 77 KB/s per stream at 17:50 UTC): one large pull at a time, started early.
+
