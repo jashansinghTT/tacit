@@ -58,8 +58,11 @@ which serves on one chip in about a minute.
 
 ## 2. Serve it
 
-Pick a free chip (`tt robotics status` ends with `Free chips:`). To see what would happen first, `--dry-run` prints
-tt's plan and starts nothing:
+Pick a free chip: `tt robotics status` ends with `Free chips:`, and its CHIPS column says which model holds each of
+the others. If the policy you want is already in that list, it is served: go on to step 3. If no chip is free, free
+one you are allowed to use with `tt robotics stop NAME` ([run.md](run.md#stopping-a-model)); here every chip was busy,
+with X-VLA already on chip 3, so it was stopped and served again on the same chip. To see what would happen first,
+`--dry-run` prints tt's plan and starts nothing:
 
 ```console
 $ tt robotics serve changh95/xvla-base-p150 --device-id 3 --port 20000 --dry-run
@@ -198,8 +201,37 @@ the chunk has the horizon's length, every value is finite. When the server ships
 also compares the two. `timing` splits the time three ways: **client** is the whole round trip your code sees,
 **server** is the server's own time for the request, **device** the part it reports for the model itself.
 
-Now send your own observation, in the contract's format ([`POST /predict`](../POLICY-SERVER.md#post-predict):
-cameras as base64 PNG or JPEG, state groups as lists of floats, an instruction):
+Now send your own observation, in the contract's format ([`POST /predict`](../POLICY-SERVER.md#post-predict)):
+every camera `spec` lists as a base64 PNG or JPEG, every state group as a list of floats of its width, and an
+instruction. For X-VLA:
+
+```json
+{"images": {"image": "<base64 PNG>", "image2": "<base64 PNG>", "image3": "<base64 PNG>"},
+ "state": {"state": [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]},
+ "instruction": "push the T into the target"}
+```
+
+On a robot the images are your cameras' frames (`base64 -w0 frame.png`). To try it without one, this writes
+`obs.json` with grey frames, and `obs-wrong.json` with one camera missing and 7 state values instead of 8:
+
+```console
+$ python3 - <<'PY'
+import base64, json, struct, zlib
+def png(w=224, h=224):  # a grey frame; send your cameras' frames instead
+    chunk = lambda t, d: struct.pack('>I', len(d)) + t + d + struct.pack('>I', zlib.crc32(t + d))
+    rows = (b'\x00' + b'\x80\x80\x80' * w) * h
+    return (b'\x89PNG\r\n\x1a\n' + chunk(b'IHDR', struct.pack('>IIBBBBB', w, h, 8, 2, 0, 0, 0))
+            + chunk(b'IDAT', zlib.compress(rows)) + chunk(b'IEND', b''))
+img = base64.b64encode(png()).decode()
+obs = {'images': {'image': img, 'image2': img, 'image3': img},
+       'state': {'state': [0.0] * 8}, 'instruction': 'push the T into the target'}
+json.dump(obs, open('obs.json', 'w'))
+del obs['images']['image3']; obs['state']['state'] = [0.0] * 7      # one camera missing, 7 state values
+json.dump(obs, open('obs-wrong.json', 'w'))
+PY
+```
+
+Then send it:
 
 ```console
 $ tt robotics check xvla-base-p150 --observation obs.json
@@ -211,8 +243,8 @@ $ tt robotics check xvla-base-p150 --observation obs.json
   …
 ```
 
-A wrong observation fails before anything is sent, naming each field. Here one camera is missing and the state has
-7 values instead of 8:
+A wrong observation fails before anything is sent, naming each field. `obs-wrong.json` has one camera missing and 7
+state values instead of 8:
 
 ```console
 $ tt robotics check xvla-base-p150 --observation obs-wrong.json
