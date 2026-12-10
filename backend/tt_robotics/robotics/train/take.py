@@ -129,7 +129,29 @@ def plan(chips: list[int]) -> list[Model]:
         m.commands = {"stop": _shown([_tt(), "model", "stop", m.target]),
                       "restore": (f"{_prog()} serve --stack {Path(m.stack).stem}" if m.stack else _shown(_serve_argv(m)))}
         out.append(m)
+    _check_stacks(out)
     return out
+
+
+def _check_stacks(ms: list[Model]) -> None:
+    """Before anything stops: each stack instance taken can be served again from here (its stack's tt-model has
+    `deploy`, and the file renders: a locally built co-host needs its build in this TT-Robotics home)."""
+    import tempfile
+
+    from .. import stacks
+
+    for path in sorted({m.stack for m in ms if m.stack}):
+        names = [m.instance for m in ms if m.stack == path]
+        try:
+            stacks.require_deploy()
+            with tempfile.TemporaryDirectory() as tmp:
+                stacks.render(stacks.load(path), names, Path(tmp) / "check.yaml")
+        except stacks.StackError as e:
+            from ... import config
+            raise Failure(f"{', '.join(names)} could not be served again from here: {e}", detail=e.detail,
+                          consequence="Nothing was stopped.",
+                          actions=[(f"Run it from the TT-Robotics home that serves stack {Path(path).stem} (this one: "
+                                    f"{tilde(config.HOME)})"), f"See who holds what: {_prog()} status"], code=1) from None
 
 
 # ----------------------------------------------------------------------------------------------------- the record

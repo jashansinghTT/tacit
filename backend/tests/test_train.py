@@ -891,3 +891,15 @@ def test_train_restore_finishes_what_a_killed_run_took_and_leaves_a_live_run_alo
     assert r.exit_code == 0, r.stderr
     assert "ended before it served its models again" in r.stderr and "every model it stopped is served again" in r.stderr
     assert served.models() == before and take.pending() == []
+
+
+def test_a_stack_instance_that_could_not_be_served_again_is_refused_before_anything_stops(home, tmp_path, fake_box, served,
+                                                                                         monkeypatch):
+    vision = {"name": "tacit/cohost-vision", "container": "tt-model-cohost-vision-p150", "chips": [0], "port": 21000,
+              "profile": "p150"}                                  # the reference stack's vision: a co-host built in a home
+    fake_box["containers"].clear()
+    state = tmp_path / "docker.json"
+    state.write_text(json.dumps([vision, SPEECH, XVLA]))
+    r = _take(tmp_path, chips_="0,1")
+    assert r.exit_code == 1 and "vision could not be served again from here" in r.stderr and "not built" in r.stderr
+    assert "Nothing was stopped" in r.stderr and not [c for c in served.calls() if c[:2] == ["model", "stop"]]
