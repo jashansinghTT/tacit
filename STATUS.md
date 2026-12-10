@@ -8,10 +8,10 @@
 
 Updated: 2026-12-10 22:15 UTC by the lead (tt-robotics-v3-lead)
 
-**State: running.** On main: core slices 1-6, policy (done), train slice 1, data slices 1-2 (done), ui steps 1-2 and the start of
-step 3 (Models, Train, Datasets, a running model's Spec/Check/Bench; a dataset that does not fit reads as an answer) and qa's acceptance suites. cli's tt-cli
-branch is ready (not pushed). Plan, decisions (32), contract, checks:
-`.orchestration/v3/{PLAN,DECISIONS,CONTRACT,ACCEPTANCE}.md`. ACCEPTANCE: 58 rows PASS so far.
+**State: running.** On main: core slices 1-6, policy (done), train slice 1, data slices 1-2 (done), ui steps 1-2
+and the start of step 3 (Models, Train, Datasets, a running model's Spec/Check/Bench; a dataset that does not fit
+reads as an answer) and qa's acceptance suites. cli's tt-cli branch is ready (not pushed). Plan, decisions (32),
+contract, checks: `.orchestration/v3/{PLAN,DECISIONS,CONTRACT,ACCEPTANCE}.md`. ACCEPTANCE: 58 rows PASS so far.
 
 **Works end to end (main 2edb86c, through the team's tt):**
 - `tt robotics …` through tt (integration tt `~/.local/share/tt-robotics-v3/bin/tt`: tt-cli `jashan/tt-robotics` + #139,
