@@ -143,13 +143,45 @@ def all_stacks() -> list[Stack]:
 VISION_NAME = "cohost-vision"   # the local co-host's package name: its containers' org.tenstorrent.tt-model label
 
 
+def last_vision_build() -> Path:
+    """Where `demo vision build` notes this user's latest co-host build, whichever home built it: a restore from
+    another home takes that one, not an older build that happens to sit in ~/.tacit."""
+    return Path.home() / ".cache" / "tt-robotics" / "cohost-vision.json"
+
+
+def note_vision_build(manifest: Path, image: str | None) -> None:
+    p = last_vision_build()
+    with contextlib.suppress(OSError):
+        p.parent.mkdir(parents=True, exist_ok=True)
+        p.write_text(json.dumps({"manifest": str(manifest), "image": image, "home": str(config.HOME),
+                                 "at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}))
+
+
 def vision_manifests() -> list[Path]:
-    """Where `demo vision build` may have written the co-host's manifest: this home's build/, then the other
-    TT-Robotics homes' (~/.tt-robotics, ~/.tacit; newest first). Only those that exist."""
+    """Where `demo vision build` may have written the co-host's manifest: this home's build/, the latest build
+    noted by any home (`last_vision_build`), then the other TT-Robotics homes' (~/.tt-robotics, ~/.tacit; newest
+    first). Only those that exist, each once."""
     here = config.BUILD_DIR / "cohost-vision" / "tt_kernel_manifest.json"
+    latest = Path(_manifest(last_vision_build()).get("manifest") or "/nonexistent")
     others = [h / "build" / "cohost-vision" / "tt_kernel_manifest.json" for h in (Path.home() / ".tt-robotics", Path.home() / ".tacit")]
-    others = sorted((p for p in others if p != here and p.is_file()), key=lambda p: p.stat().st_mtime, reverse=True)
-    return ([here] if here.is_file() else []) + others
+    others = sorted((p for p in others if p.is_file()), key=lambda p: p.stat().st_mtime, reverse=True)
+    out: list[Path] = []
+    for p in [here, latest, *others]:
+        if p.is_file() and p not in out:
+            out.append(p)
+    return out
+
+
+def vision_source(stack: Stack, names: list[str]) -> str | None:
+    """A note when a bring-up of these instances serves the co-host from another home's build (which home, which
+    image); None when it is this home's or the stack has no local co-host among them."""
+    if not any(i.model == LOCAL_VISION and i.name in names for i in stack.instances):
+        return None
+    m = local_manifest(LOCAL_VISION)
+    if m is None or m == config.BUILD_DIR / "cohost-vision" / "tt_kernel_manifest.json":
+        return None
+    image = ((_manifest(m).get("container") or {}).get("image") or {}).get("tag") or "?"
+    return f"vision: this home has no co-host build; using {m} (image {image})"
 
 
 def _manifest(p: Path) -> dict:
@@ -439,6 +471,9 @@ def preview(stack: Stack, *, on_line=None, tt_model: str | None = None) -> dict:
     if absent:
         tm = tt_model or require_deploy()
         file = render(stack, absent, config.RUN_DIR / "stacks" / f"{stack.name}.print.yaml")
+        out["vision_manifest_note"] = vision_source(stack, absent)
+        if out["vision_manifest_note"] and on_line:
+            on_line(out["vision_manifest_note"])
         code, lines = _deploy(tm, "up", file, config.LOGS_DIR / f"stack-{stack.name}.log", print_only=True, on_line=on_line)
         if code != 0:
             raise StackError(f"tt-model cannot place {', '.join(absent)}", instance=absent[0], code=1,
@@ -470,6 +505,10 @@ def _up(stack: Stack, *, keep_going: bool, on_line, tt_model: str | None) -> dic
     if absent:
         tm = tt_model or require_deploy()
         file = render(stack, absent, config.RUN_DIR / "stacks" / f"{stack.name}.up.yaml")
+        note = vision_source(stack, absent)
+        if note and on_line:
+            on_line(note)
+        out["vision_manifest_note"] = note
         code, lines = _deploy(tm, "up", file, log, keep_going=keep_going, on_line=on_line)
         after = {s.name: s for s in plan(stack)}
         came = [n for n in absent if after[n].state == "running"]

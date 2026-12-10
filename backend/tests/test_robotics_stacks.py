@@ -523,3 +523,21 @@ def test_the_manifest_that_built_the_running_image_comes_first(box, tmp_path):
     assert stacks.vision_manifest("cohost-vision", "tt-model/cohost-vision:old") == paths["tt-model/cohost-vision:old"]
     assert stacks.vision_manifest("cohost-vision", "tt-model/cohost-vision:new") == paths["tt-model/cohost-vision:new"]
     assert stacks.vision_manifest("another-package") is None
+
+
+def test_a_restore_from_another_home_takes_the_latest_build_and_says_so(box, tmp_path):
+    """Lead 21:55Z: from a home without the build, ~/.tacit's older build was taken; the latest build any home made
+    (`demo vision build` notes it) comes first, and the bring-up says which one it serves."""
+    box.manifest_path.unlink()
+    old = tmp_path / "user" / ".tacit" / "build" / "cohost-vision" / "tt_kernel_manifest.json"
+    new = tmp_path / "demo-home" / "build" / "cohost-vision" / "tt_kernel_manifest.json"
+    for p, tag in ((old, "tt-model/cohost-vision:old"), (new, "tt-model/cohost-vision:new")):
+        p.parent.mkdir(parents=True, exist_ok=True)
+        p.write_text(json.dumps({"name": "cohost-vision", "container": {"image": {"tag": tag}}}))
+    assert stacks.local_manifest(stacks.LOCAL_VISION) == old                 # nothing noted: the other homes
+    stacks.note_vision_build(new, "tt-model/cohost-vision:new")
+    assert stacks.vision_manifests() == [new, old] and stacks.local_manifest(stacks.LOCAL_VISION) == new
+    res = _invoke("serve", "--stack", "reference")
+    assert res.exit_code == 0, res.stderr
+    assert f"vision: this home has no co-host build; using {new} (image tt-model/cohost-vision:new)" in res.stderr
+    assert _rendered(box.deploys[-1][3])[0]["model"] == str(new)
