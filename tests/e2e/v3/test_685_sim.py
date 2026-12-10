@@ -35,7 +35,8 @@ def test_without_a_task_check_it_is_a_smoke_test_and_claims_nothing(rec):
     d = r.doc
     assert d["kind"] == "policy" and d["state"] == "done"
     assert d["smoke_test"] is True and d["check"] is None and d.get("success") is None
-    assert all(e["success"] is None for e in d["metrics"]["episodes"]), "an episode claims success without a task check"
+    episodes = d.get("runs") or d["metrics"]["episodes"]   # per-episode results: `runs` since 0354739, `metrics.episodes` before
+    assert all(e["success"] is None for e in episodes), "an episode claims success without a task check"
     assert any("smoke test" in n.lower() for n in d["notes"])
     assert "CPU" in d["where"] or "cpu" in d["where"]
 
