@@ -28,7 +28,8 @@ const TASKS: Task[] = [
 const TOOL: Tool = { framework: 'tt_rsl_rl', repo: 'https://github.com/changh95/tt_rsl_rl', commit: '69b06dc8c13a3483ca61c3bb7bdecf2c2236dd8b', path: `${HOME}/tools/tt_rsl_rl`, components: { base: true, tt: true, sim: true, g1: true } }
 
 const CPU_WHERE = 'the CPU (upstream rsl_rl PPO, 8 threads)'
-const toRows = (curve: number[][]): MetricRow[] => curve.map(([iteration, wall_s, reward, episode_length]) => ({ iteration, wall_s, reward, episode_length }))
+// metrics.csv counts iterations from 0; the API, like the command, from 1
+const toRows = (curve: number[][]): MetricRow[] => curve.map(([iteration, wall_s, reward, episode_length]) => ({ iteration: iteration + 1, wall_s, reward, episode_length }))
 
 interface Entry {
   run: TrainRun
@@ -72,7 +73,7 @@ function view(e: Entry): { run: TrainRun; rows: MetricRow[] } {
   const done = frac >= 1
   return {
     rows,
-    run: { ...e.run, state: done ? 'done' : 'running', iteration: done ? e.run.iterations : last.iteration + 1, reward: last.reward, episode_length: last.episode_length, elapsed_s: Math.round(last.wall_s * 10) / 10, finished_at: done ? e.run.finished_at : null },
+    run: { ...e.run, state: done ? 'done' : 'running', iteration: done ? e.run.iterations : last.iteration, reward: last.reward, episode_length: last.episode_length, elapsed_s: Math.round(last.wall_s * 10) / 10, finished_at: done ? e.run.finished_at : null },
   }
 }
 
@@ -105,7 +106,7 @@ const refuse = (status: number, code: string, cause: string, detail: string, act
 
 /** A smooth curve towards a target, for a task with no recorded run on this box. */
 function smooth(iterations: number, start: number, target: number, secsPerIt: number): MetricRow[] {
-  return Array.from({ length: iterations }, (_, i) => ({ iteration: i, wall_s: Math.round((i + 1) * secsPerIt * 100) / 100, reward: Math.round((target - (target - start) * Math.exp(-i / (iterations / 4))) * 10) / 10, episode_length: 0 }))
+  return Array.from({ length: iterations }, (_, i) => ({ iteration: i + 1, wall_s: Math.round((i + 1) * secsPerIt * 100) / 100, reward: Math.round((target - (target - start) * Math.exp(-i / (iterations / 4))) * 10) / 10, episode_length: null }))
 }
 
 function curveFor(task: string, iterations: number): { rows: MetricRow[]; recorded: boolean } {
@@ -156,7 +157,7 @@ function startTrain(body: Record<string, unknown>) {
     { at: 0, level: 'info', text: `Training ${task.name} on ${where}: ${run.num_envs} envs × ${task.num_steps} steps × ${iterations} iterations, seed ${run.seed}` },
     { at: 0, level: 'info', text: `   run ${id} · ${dir}` },
     ...(recorded ? [] : [{ at: 0, level: 'info', text: '   (mock: no run of this task on this box to replay; a smooth curve towards its reference)' }]),
-    ...rows.filter((_, i) => i % every === every - 1 || i === 0).map((r) => ({ at: Math.min(secs - 0.4, r.wall_s * k), level: 'info', text: `  (live) iteration ${r.iteration + 1}/${iterations} · reward ${r.reward.toFixed(1)} · ${r.wall_s.toFixed(1)}s` })),
+    ...rows.filter((_, i) => i % every === every - 1 || i === 0).map((r) => ({ at: Math.min(secs - 0.4, r.wall_s * k), level: 'info', text: `  (live) iteration ${r.iteration}/${iterations} · reward ${r.reward.toFixed(1)} · ${r.wall_s.toFixed(1)}s` })),
     { at: secs - 0.2, level: 'info', text: ` ✓ Trained ${task.name}  ${iterations}/${iterations} iterations · reward ${rows[rows.length - 1].reward.toFixed(1)}  ${realSecs.toFixed(1)}s` },
     { at: secs - 0.1, level: 'info', text: `   checkpoint  ${run.checkpoint}` },
   ]
@@ -175,15 +176,22 @@ function startPlay(body: Record<string, unknown>) {
   if (r.state === 'running') throw refuse(409, 'bad_request', `${r.id} is still training`, 'Play it when it has saved its last checkpoint.')
   const episodes = typeof body.episodes === 'number' ? body.episodes : 64
   const cli = renderRobotics('sim', [], { checkpoint: r.id, episodes: body.episodes ? episodes : null, json: true })
-  const id = `sim_20261210-${r.task}`
+  // train names a playback by its start: sim_YYYYMMDD-HHMMSS-task (UTC)
+  const id = `sim_${new Date().toISOString().replace(/[-:]/g, '').replace(/\..*$/, '').replace('T', '-')}-${r.task}`
   const cart = r.task === 'cartpole'
+  const dir = `${HOME}/data/sim/${id}`
   const result = {
-    id, kind: 'checkpoint', task: r.task, checkpoint: r.checkpoint, run: r.id, model: null,
+    id, kind: 'checkpoint', task: r.task, checkpoint: r.checkpoint, run: r.id, trained_on: r.where,
     where: `the CPU: the policy with torch, in tt_rsl_rl's ${r.task} environment`, episodes, seed: 0, state: 'done',
-    metrics: cart ? { episodes, mean_return: 500, min_return: 500 } : { episodes, mean_return: r.reward ?? 0 },
-    check: cart ? { rule: 'the pole stays up for all 500 steps', passed: episodes, of: episodes } : null,
-    // the command writes the video on the box and gives its path (a browser cannot open a path)
-    video: `${HOME}/data/sim/${id}/${r.task}.mp4`, elapsed_s: 9.1, error: null,
+    metrics: cart
+      ? { episodes, steps_per_episode: 500, mean_return: 500, min_return: 500, max_return: 500, mean_length: 500, failed: 0 }
+      : { episodes, mean_return: r.reward ?? 0 },
+    check: cart ? { rule: 'the pole stays up for the whole 500-step episode', passed: episodes, of: episodes } : null,
+    // `video` is where the command wrote it on the box; the API serves it at /api/robotics/sim/{id}/video. A <video>
+    // element does not go through the mock's fetch, so the mock's URL is a copy of a real cart-pole playback from
+    // train (sim_20261210-194443-cartpole, 64 of 64). It has no film of the other tasks: those show the path only.
+    video: `${dir}/${r.task}.mp4`, video_url: cart ? '/mock/sim/cartpole.mp4' : null,
+    dir, log: `${dir}/sim.log`, elapsed_s: 2.2, error: null,
   }
   const plan: StagePlan[] = [
     { name: 'load', label: 'Load the checkpoint', secs: 0.8, detail: r.checkpoint?.split('/').pop() },
@@ -224,8 +232,7 @@ export function trainRoutes(): Route[] {
     ['POST', /^\/api\/robotics\/train$/, ({ url, body }) => {
       built('POST', url)
       const id = startTrain(asBody(body))
-      const job = snapshot2(id)!
-      return { job, command: job.cli }
+      return { job: snapshot2(id)! }
     }],
   ]
 }
@@ -233,8 +240,7 @@ export function trainRoutes(): Route[] {
 /** POST /sim with a checkpoint (the integrate mock answers POST /sim with a served model). */
 export function playCheckpoint(body: Record<string, unknown>) {
   const id = startPlay(body)
-  const job = snapshot2(id)!
-  return { job, command: job.cli }
+  return { job: snapshot2(id)! }
 }
 
 /** Tests: back to the seeded runs. */

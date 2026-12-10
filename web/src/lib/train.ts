@@ -86,12 +86,13 @@ export interface TrainRun {
   error: { exit_code?: number; type?: string; message: string; evidence?: string } | null
 }
 
-/** One row of a run's metrics.csv (proposed: GET /train/runs/{id}/metrics). */
+/** One row of a run's curve (GET /train/runs/{id}/metrics): iterations counted from 1, as the command shows them; the
+ * first iterations, before any episode has ended, have no reward and are left out. */
 export interface MetricRow {
   iteration: number
   wall_s: number
   reward: number
-  episode_length: number
+  episode_length: number | null
 }
 
 export interface TrainBody {
@@ -108,8 +109,8 @@ export const train = {
   tasks: () => request<{ tasks: Task[]; tool: Tool }>('/api/robotics/train/tasks'),
   runs: () => request<{ runs: TrainRun[] }>('/api/robotics/train/runs'),
   metrics: (id: string) => request<{ rows: MetricRow[] }>(`/api/robotics/train/runs/${encodeURIComponent(id)}/metrics`),
-  start: (body: TrainBody) => request<{ job: JobV2; command?: string }>('/api/robotics/train', { method: 'POST', body }),
-  play: (body: { checkpoint: string; episodes?: number }) => request<{ job: JobV2; command?: string }>('/api/robotics/sim', { method: 'POST', body }),
+  start: (body: TrainBody) => request<{ job: JobV2 }>('/api/robotics/train', { method: 'POST', body }),
+  play: (body: { checkpoint: string; episodes?: number }) => request<{ job: JobV2 }>('/api/robotics/sim', { method: 'POST', body }),
 }
 
 const missingOk = { retry: (n: number, e: unknown) => !notInThisBuild(e) && n < 2 }

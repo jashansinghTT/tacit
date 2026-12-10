@@ -69,14 +69,14 @@ test("a run's reward curve and checkpoint, and playing it in the simulator", asy
   await page.getByTestId('open-run-tr_20261210-181611-cartpole').click()
   const detail = page.getByTestId('run-detail')
   await expect(detail).toHaveAttribute('data-run', 'tr_20261210-181611-cartpole')
-  await expect(detail.getByTestId('reward-chart').getByRole('img')).toHaveAccessibleName(/Reward from 22\.1 at iteration 0 to 500 at iteration 99/)
+  await expect(detail.getByTestId('reward-chart').getByRole('img')).toHaveAccessibleName(/Reward from 22\.1 at iteration 1 to 500 at iteration 100/)
   await page.getByTestId('run-play').click()
   await expect(detail.getByTestId('job-view').getByTestId('command').first()).toHaveText('tt robotics sim --checkpoint tr_20261210-181611-cartpole --json')
   const result = detail.getByTestId('sim-result')
   await expect(result.getByTestId('sim-checked')).toHaveText('Task check: 64 of 64', { timeout: 20_000 })
-  // the command gives the video's path on the box; the page says where it is rather than a broken player
-  await expect(result.getByTestId('sim-video-path').locator('input')).toHaveValue(/cartpole\.mp4$/)
-  await expect(result.getByTestId('sim-video')).toHaveCount(0)
+  // the player reads video_url; the path on the box is there to copy
+  await expect(result.getByTestId('sim-video')).toHaveAttribute('src', '/mock/sim/cartpole.mp4')
+  await expect(result.getByTestId('sim-video-path').locator('input')).toHaveValue(/\/data\/sim\/sim_\d{8}-\d{6}-cartpole\/cartpole\.mp4$/)
 })
 
 test("in a build without train's endpoints the page names the commands instead of failing", async ({ page }) => {

@@ -242,7 +242,10 @@ export interface SimResult {
   metrics: Record<string, number>
   /** null: no task check configured, so nothing here is a task success rate (v3 D10). */
   check: { rule: string; passed: number; of: number } | null
+  /** the video's path on the box, where the command wrote it */
   video: string | null
+  /** where a browser gets it (train's GET /api/robotics/sim/{id}/video); null when there is none to serve */
+  video_url?: string | null
   elapsed_s: number | null
   error: { message: string } | null
 }

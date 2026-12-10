@@ -91,7 +91,8 @@ describe('mock /api/robotics integrate', () => {
     expect(j.cli).toBe('tt robotics sim reference-policy --episodes 2 --json')
     at(30)
     const r = snapshot2(j.id)!.result as unknown as SimResult
-    expect(r).toMatchObject({ kind: 'policy', episodes: 2, check: null, video: '/mock/sim/policy-loop.mp4' })
+    expect(r).toMatchObject({ kind: 'policy', episodes: 2, check: null, video_url: '/mock/sim/policy-loop.mp4' })
+    expect(r.video).toMatch(/^\/home\/.*policy-loop\.mp4$/)
   })
 
   it('a build with only the catalog has none of these routes', () => {

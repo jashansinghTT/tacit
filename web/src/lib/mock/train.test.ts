@@ -61,8 +61,9 @@ describe('mock /api/robotics train', () => {
     ])
     const { rows } = call<{ rows: MetricRow[] }>('GET', '/api/robotics/train/runs/tr_20261210-181611-cartpole/metrics')
     expect(rows).toHaveLength(100)
-    expect(rows[0]).toEqual({ iteration: 0, wall_s: 2.17, reward: 22.1, episode_length: 22.1 })
-    expect(rows[99].reward).toBe(500)
+    // counted from 1, as the command and train's API count them
+    expect(rows[0]).toEqual({ iteration: 1, wall_s: 2.17, reward: 22.1, episode_length: 22.1 })
+    expect(rows[99]).toMatchObject({ iteration: 100, reward: 500 })
   })
 
   it('refuses a chip run when no chip is free, naming the holders and what frees one', () => {
@@ -73,9 +74,11 @@ describe('mock /api/robotics train', () => {
   })
 
   it('trains cartpole on the CPU: the command, a live run with its real curve, then done with a checkpoint', () => {
-    const { job, command } = call<{ job: JobV2; command: string }>('POST', '/api/robotics/train', { task: 'cartpole', backend: 'cpu' })
-    expect(command).toBe('tt robotics train cartpole --backend cpu --json')
-    expect(job.cli).toBe(command)
+    // train answers {job} only: job.cli is the command
+    const res = call<{ job: JobV2 }>('POST', '/api/robotics/train', { task: 'cartpole', backend: 'cpu' })
+    expect(Object.keys(res)).toEqual(['job'])
+    const { job } = res
+    expect(job.cli).toBe('tt robotics train cartpole --backend cpu --json')
     at(2)
     const live = runs()[0]
     expect(live).toMatchObject({ task: 'cartpole', state: 'running', backend: 'cpu', chips: [] })
@@ -92,18 +95,29 @@ describe('mock /api/robotics train', () => {
     const stop = call<{ job: JobV2 }>('POST', '/api/robotics/stop', { name: 'gr00t' }).job
     at(10)
     expect(snapshot2(stop.id)!.status).toBe('done')
-    const { command } = call<{ command: string }>('POST', '/api/robotics/train', { task: 'tracking12', backend: 'tt' })
-    expect(command).toBe('tt robotics train tracking12 --backend tt --chips 3 --json')
+    const { job } = call<{ job: JobV2 }>('POST', '/api/robotics/train', { task: 'tracking12', backend: 'tt' })
+    expect(job.cli).toBe('tt robotics train tracking12 --backend tt --chips 3 --json')
     at(12)
     expect(chips()[3]).toMatchObject({ free: false, holder: { kind: 'claim', ours: true } })
   })
 
-  it('plays a checkpoint: the command, a task check for cartpole, and a video path on the box', () => {
-    const { job } = playCheckpoint({ checkpoint: 'tr_20261210-181611-cartpole' })
+  it('plays a checkpoint: the command, a task check for cartpole, the video on the box and its URL', () => {
+    const res = playCheckpoint({ checkpoint: 'tr_20261210-181611-cartpole' })
+    expect(Object.keys(res)).toEqual(['job'])
+    const { job } = res
     expect(job.cli).toBe('tt robotics sim --checkpoint tr_20261210-181611-cartpole --json')
     at(30)
     const r = snapshot2(job.id)!.result as unknown as SimResult
-    expect(r).toMatchObject({ kind: 'checkpoint', task: 'cartpole', check: { passed: 64, of: 64 } })
-    expect(r.video).toMatch(/^\/home\/.*cartpole\.mp4$/)
+    expect(r).toMatchObject({ kind: 'checkpoint', task: 'cartpole', check: { passed: 64, of: 64 }, video_url: '/mock/sim/cartpole.mp4' })
+    expect(r.id).toMatch(/^sim_\d{8}-\d{6}-cartpole$/)
+    expect(r.video).toBe(`/home/tt-robotics/.tt-robotics/data/sim/${r.id}/cartpole.mp4`)
+  })
+
+  it('a playback the mock has no film of gives its path on the box and no URL', () => {
+    const { job } = playCheckpoint({ checkpoint: 'tr_20261210-181702-pendulum' })
+    at(30)
+    const r = snapshot2(job.id)!.result as unknown as SimResult
+    expect(r).toMatchObject({ kind: 'checkpoint', task: 'pendulum', check: null, video_url: null })
+    expect(r.video).toMatch(/pendulum\.mp4$/)
   })
 })

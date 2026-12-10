@@ -17,6 +17,8 @@ import { useActionJob } from './useActionJob'
 
 /** A closed-loop run: its video, what ran where, its numbers, and never a success rate without a task check. */
 export function SimResultView({ r }: { r: SimResult }) {
+  // train's results give the path on the box (`video`) and a URL for the browser (`video_url`)
+  const videoUrl = r.video_url ?? (playable(r.video) ? r.video : null)
   return (
     <div className="flex flex-col gap-vesper-4" data-testid="sim-result">
       <div className="flex flex-wrap items-center gap-vesper-3">
@@ -43,12 +45,12 @@ export function SimResultView({ r }: { r: SimResult }) {
           Rule: {r.check.rule}
         </Typography>
       )}
-      {r.video && playable(r.video) && (
+      {videoUrl && (
         // a silent simulation render: there is nothing to caption
-        <video src={mediaUrl(r.video)} controls muted playsInline loop className="w-full max-w-3xl rounded-vesper-2 bg-tt-robotics-media" aria-label={`Closed loop of ${r.model ?? r.task ?? 'the policy'} in the simulator`} data-testid="sim-video" />
+        <video src={mediaUrl(videoUrl)} controls muted playsInline loop className="w-full max-w-3xl rounded-vesper-2 bg-tt-robotics-media" aria-label={`Closed loop of ${r.model ?? r.task ?? 'the policy'} in the simulator`} data-testid="sim-video" />
       )}
       {r.video && !playable(r.video) && (
-        // the command wrote the video on the box and gives its path, which a browser cannot open
+        // where the command wrote the video on the box (a browser cannot open a path; video_url is what it plays)
         <CopyField label="Video, on the box" value={r.video} testId="sim-video-path" />
       )}
       <dl className="flex flex-wrap gap-x-vesper-8 gap-y-vesper-2">

@@ -318,7 +318,9 @@ function startSim(body: Record<string, unknown>) {
     state: 'done',
     metrics: { episodes, steps: episodes * 300, requests: episodes * 30, errors: 0, mean_latency_ms: m.chips.length ? 94 : 4.4 },
     check: null,
-    video: '/mock/sim/policy-loop.mp4',
+    // the path on the box and, as train's SimResult, a URL the browser can open (the mock's: a static file)
+    video: '/home/tt-robotics/.tt-robotics/data/sim/sim_20261210-policy/policy-loop.mp4',
+    video_url: '/mock/sim/policy-loop.mp4',
     elapsed_s: 12.4,
     error: null,
   }
