@@ -1,7 +1,7 @@
 # Status: lead
 
 State: running
-Updated: 2026-12-10 22:34 UTC
+Updated: 2026-12-10 22:38 UTC
 
 ## Works
 
@@ -178,6 +178,13 @@ Updated: 2026-12-10 22:34 UTC
   (say outputs show the default home); qa on 679.4/687.1. Found: the 22:28 rebuild of the team's tt replaced the
   tt-robotics tool under the running :8711 app (still serving fine) -> D33: rebuild between windows, then restart only
   the app. (My demo status check in the pass probed chip 3's port during ui's window; read-only.)
+
+- 22:35-22:38 UTC: core d499c51 (c0d91c4 + d499c51: the co-host restored only from a build of the image that ran,
+  builds noted by image) and docs dc71f9d (the paths note) gated together on main: backend 585/1, contract 96,
+  test_docs_help 26; my check from a scratch home (running image -> demo home's build; older image -> ~/.tacit's).
+  Merged exactly d499c51 as 1c1ccfa and dc71f9d as 1839b25. qa's two slots approved: after ui (23:05) and my tt
+  rebuild + app restart, chip 3 for first-steps (687.1) for 20 min, then chips 0-2 for the docs' cold pass (679.4) up
+  to 30 min, the stack back in the demo home after. train asked to finish its exact-image take-chips check.
 
 ## Next
 

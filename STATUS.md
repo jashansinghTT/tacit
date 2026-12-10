@@ -6,7 +6,7 @@
 
 ## v3: the `tt robotics` experience (in progress)
 
-Updated: 2026-12-10 22:34 UTC by the lead (tt-robotics-v3-lead)
+Updated: 2026-12-10 22:38 UTC by the lead (tt-robotics-v3-lead)
 
 **State: running.** On main: core slices 1-8 (done), policy (done), train slices 1-2, data slices 1-2 (done), ui
 steps 1-2 and the start of step 3, qa's acceptance suites, and docs (the `tt robotics` guide, ten walkthroughs, the
@@ -77,9 +77,11 @@ back (the team waits its processes out and never stops them, D31, D32).
 Possibly later (D29): if a session guard refuses stopping the running demo stack for the cold `demo down`/`up` and
 train's multi-chip runs, those rows need your go-ahead. At the end: push and tag, the tt-cli PR, the org moves, Jira.
 
-**Next:** after ui's window (23:05 UTC): rebuild the team's tt on main and restart only the reference app from it
-(D33); qa's walk of the docs (679.4, 687.1); ui step 3 and train's last bits; cli's README link and pin; then a local
-release tag, the ticket notes (`.orchestration/v3/tickets/`) and the demo stack left running on the released build.
+**Next:** 23:05 UTC ui's window ends; the lead rebuilds the team's tt on main and restarts only the reference app
+(D33); then qa walks the docs as a new user: first-steps on chip 3 (687.1), then an independent cold pass of chips 0-2
+from a fresh home with demo.md (679.4, re-checking 674/676.2/677.3/679.1-2), leaving the stack back in the demo home;
+ui step 3 and train's last bits; cli's README link and pin; then a local release tag, the ticket notes and the demo
+stack left running on the released build.
 
 ## v2 (in progress)
 
