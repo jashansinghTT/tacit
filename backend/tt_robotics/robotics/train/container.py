@@ -16,6 +16,7 @@ contract of its `scripts/tray_env.sh`), which `tray_env()` writes for the run's 
 device is opened). The guard then refuses to open anything else."""
 from __future__ import annotations
 
+import json
 import os
 from pathlib import Path
 
@@ -138,8 +139,8 @@ def argv(run_id: str, chips: list[int], tool: _tool.Tool, out: Path, driver: Pat
     env = {"HOME": str(out), "USER": user, "LOGNAME": user, "PYTHONDONTWRITEBYTECODE": "1", "GIT_PYTHON_REFRESH": "quiet",
            "TT_METAL_CACHE": str(cache / "tt_metal"),
            "TT_METAL_LOGS_PATH": str(out / "tt_logs"),
-           "TTNN_CONFIG_OVERRIDES": ('{"cache_path": "%s", "model_cache_path": "%s", "tmp_dir": "%s", "root_report_path": "%s"}'
-                                     % (cache / "ttnn", cache / "ttnn" / "models", out / "ttnn_tmp", out / "ttnn_reports"))}
+           "TTNN_CONFIG_OVERRIDES": json.dumps({"cache_path": str(cache / "ttnn"), "model_cache_path": str(cache / "ttnn" / "models"),
+                                                "tmp_dir": str(out / "ttnn_tmp"), "root_report_path": str(out / "ttnn_reports")})}
     for k, v in env.items():
         a += ["-e", f"{k}={v}"]
     a += ["-w", str(out), IMAGE, str(tool.python), "-I", "-u", str(driver), spec_json]

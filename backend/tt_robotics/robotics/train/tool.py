@@ -31,9 +31,9 @@ import tarfile
 import time
 import urllib.error
 import urllib.request
+from collections.abc import Iterator
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Iterator
 
 from ... import config
 from ...cli.common import prog as _prog
@@ -237,8 +237,10 @@ class _Installer:
 
     def build_image(self) -> None:
         if not shutil.which("docker"):
-            raise Failure("docker is needed to train on the chips", detail="Each chip run executes in a container that sees only its chips.",
-                          actions=["Install docker (the same one tt uses to serve models)", f"Or train on the CPU: {_prog()} train TASK --backend cpu"])
+            raise Failure("docker is needed to train on the chips",
+                          detail="Each chip run executes in a container that sees only its chips.",
+                          actions=["Install docker (the same one tt uses to serve models)",
+                                   f"Or train on the CPU: {_prog()} train TASK --backend cpu"])
         if subprocess.run(["docker", "image", "inspect", RUN_IMAGE], capture_output=True).returncode == 0:
             return
         if subprocess.run(["docker", "image", "inspect", BASE_IMAGE], capture_output=True).returncode != 0:
@@ -366,7 +368,8 @@ def _record(tool: Tool, component: str, seconds: float) -> None:
     m = read_manifest(tool)
     if m.get("commit") != COMMIT:
         m = {"commit": COMMIT, "repo": REPO_URL, "components": {}}
-    m.setdefault("components", {})[component] = {"pins": _pins_key(component), "installed_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+    m.setdefault("components", {})[component] = {"pins": _pins_key(component),
+                                                 "installed_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
                                                  "seconds": round(seconds, 1)}
     tmp = tool.manifest_path.with_suffix(".tmp")
     tmp.write_text(json.dumps(m, indent=2) + "\n")

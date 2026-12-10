@@ -13,7 +13,6 @@ import sys
 import time
 
 import pytest
-
 from tt_robotics.robotics import chips
 
 VISION = "a" * 64
@@ -74,7 +73,7 @@ def test_holders_name_the_model_the_container_and_the_process_and_leave_watchers
     assert h[0].since == "2026-12-10T02:22:15Z"
     assert (h[1].kind, h[1].name, h[1].pid) == ("model", "funny_wescoff", None)       # given the chip, not opened yet
     assert (h[2].kind, h[2].name, h[2].pid) == ("process", "/usr/bin/python3 my_experiment.py", 30)
-    assert h[3] is None                                                                  # telemetry and TT Studio's mapping of the whole directory hold nothing
+    assert h[3] is None             # neither the telemetry reader nor TT Studio's mapping of the whole directory holds it
     assert w == {0: ["tt_telemetry_server"], 1: ["tt_telemetry_server"], 2: ["tt_telemetry_server"], 3: ["tt_telemetry_server"]}
     assert chips.free() == [3]
     assert h[0].to_dict()["chip"] == 0 and "cohost-vision" in h[0].describe()
@@ -122,7 +121,8 @@ time.sleep(60)
 
 def test_a_claim_from_another_process_blocks_until_that_process_dies(box):
     t = box["tmp"]
-    p = subprocess.Popen([sys.executable, "-c", CLAIMER, str(t / "dev"), str(box["kmd"]), str(t / "locks"), str(t / "proc")], stdout=subprocess.PIPE,
+    p = subprocess.Popen([sys.executable, "-c", CLAIMER, str(t / "dev"), str(box["kmd"]), str(t / "locks"), str(t / "proc")],
+                         stdout=subprocess.PIPE,
                          text=True)
     try:
         assert p.stdout.readline().strip() == "claimed"
@@ -157,7 +157,6 @@ def test_the_real_box_is_read_without_opening_a_chip():
 def test_get_chips_lists_holders_watchers_and_sysfs_facts(box, tmp_path, monkeypatch):
     from fastapi import FastAPI
     from fastapi.testclient import TestClient
-
     from tt_robotics.robotics import chips_api
 
     sysfs = tmp_path / "sys"

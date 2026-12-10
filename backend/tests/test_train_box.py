@@ -15,7 +15,6 @@ import subprocess
 from pathlib import Path
 
 import pytest
-
 from tt_robotics.robotics import chips
 from tt_robotics.robotics.train import container, tool
 

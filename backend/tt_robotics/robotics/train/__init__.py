@@ -21,9 +21,9 @@ import signal
 import subprocess
 import threading
 import time
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Callable
 
 from ... import config
 from ...cli.common import prog as _prog
@@ -171,7 +171,8 @@ def read_job(path: Path) -> dict:
 def plan(job: dict, *, out: Path | None = None) -> Plan:
     """Check a job (CONTRACT 6) and resolve it into a run: task defaults, backend, chips, output directory."""
     if not isinstance(job, dict) or job.get("kind", "train") != "train":
-        raise Failure("Not a training job", detail='A job file is {"kind": "train", "inputs": {"task": …, "config": {…}}, "target": "local"}.',
+        raise Failure("Not a training job",
+                      detail='A job file is {"kind": "train", "inputs": {"task": …, "config": {…}}, "target": "local"}.',
                       code=2)
     target = job.get("target", "local")
     if target != "local":
@@ -210,7 +211,8 @@ def plan(job: dict, *, out: Path | None = None) -> Plan:
         raise Failure(f"Not a bridge address: {endpoint!r}", detail="Like tcp://gpu-host:5555 or tcp://127.0.0.1:5555.", code=2)
     chips = _chips(cfg.get("chips"))
     if backend == "cpu" and chips:
-        raise Failure("--chips needs the tt backend", detail="The cpu backend trains with upstream PPO on the CPU and uses no chip.", code=2)
+        raise Failure("--chips needs the tt backend", detail="The cpu backend trains with upstream PPO on the CPU and uses no chip.",
+                      code=2)
     if backend == "tt":
         chips = _pick_chips(t, chips, num_envs)
     rid = _new_id(t.name)

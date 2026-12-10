@@ -30,7 +30,6 @@ import subprocess
 import time
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
-from typing import Iterator
 
 DEV = Path("/dev/tenstorrent")
 KMD = Path("/proc/driver/tenstorrent")
@@ -288,7 +287,7 @@ class Claim:
                 f.close()
         self._files.clear()
 
-    def __enter__(self) -> "Claim":
+    def __enter__(self) -> Claim:
         return self
 
     def __exit__(self, *exc) -> None:

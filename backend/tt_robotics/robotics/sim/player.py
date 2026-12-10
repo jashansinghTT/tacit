@@ -196,7 +196,8 @@ def check_bridge(spec: dict) -> dict:
             "max_episode_length": int(mel) if not hasattr(mel, "shape") or getattr(mel, "ndim", 0) == 0 else [int(x) for x in mel[:4]],
             "agent_cfg": bool(cfg), "agent_cfg_rsl_rl_5": all(k in cfg for k in ("actor", "critic", "obs_groups", "algorithm")),
             "steps": int(env.stats.calls.get("step", 0)),
-            "round_trip_ms": {"median": round(float(np.median(rtt)), 2), "p95": round(float(np.percentile(rtt, 95)), 2)} if rtt.size else None,
+            "round_trip_ms": ({"median": round(float(np.median(rtt)), 2), "p95": round(float(np.percentile(rtt, 95)), 2)}
+                              if rtt.size else None),
             "bytes_per_step": int((env.stats.sent_bytes + env.stats.received_bytes) / steps),
             "problems": problems[:10], "ok": not problems}
 

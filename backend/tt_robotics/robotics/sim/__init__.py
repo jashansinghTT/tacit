@@ -18,14 +18,14 @@ import os
 import signal
 import subprocess
 import time
+from collections.abc import Callable
 from pathlib import Path
-from typing import Callable
 
 from ... import config
 from ...cli.common import prog as _prog
 from ...cli.ui import Failure, Ui, tilde
-from ..train import task as train_task
 from ..train import runs_dir, tool
+from ..train import task as train_task
 
 PLAYER = Path(__file__).with_name("player.py")
 EPISODES = {"cartpole": 64, "pendulum": 64, "tracking12": 64, "g1": 64}

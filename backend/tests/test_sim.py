@@ -11,12 +11,11 @@ from pathlib import Path
 
 import pytest
 import typer
-from typer.testing import CliRunner
-
 from tt_robotics.cli import simulate as sim_cli
 from tt_robotics.cli.ui import Failure
 from tt_robotics.robotics import sim
 from tt_robotics.robotics.train import tool
+from typer.testing import CliRunner
 
 FIXTURES = Path(__file__).parent / "fixtures"
 WIDE = {"COLUMNS": "300"}
@@ -111,7 +110,6 @@ def test_sim_without_a_target_is_a_usage_error(home):
 def test_post_sim_checks_the_checkpoint_then_runs_the_command(home, monkeypatch):
     from fastapi import FastAPI
     from fastapi.testclient import TestClient
-
     from tt_robotics import jobs
     from tt_robotics.robotics.sim import api
 

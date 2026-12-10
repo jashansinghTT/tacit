@@ -25,7 +25,8 @@ def _say_result(ui: Ui, r: dict) -> None:
                f"{m.get('falls_per_robot_minute')} falls per robot-minute ({m.get('robots')} robots, {m.get('seconds')} s of commands)")
     else:
         ui.say(f"   {m.get('episodes')} episodes: return {m.get('mean_return')} on average "
-               f"(min {m.get('min_return')}, max {m.get('max_return')}), length {m.get('mean_length')} of {m.get('steps_per_episode')} steps")
+               f"(min {m.get('min_return')}, max {m.get('max_return')}), "
+               f"length {m.get('mean_length')} of {m.get('steps_per_episode')} steps")
     if r.get("check"):
         c = r["check"]
         ui.say(f"   task check: {c['passed']}/{c['of']} — {c['rule']}")

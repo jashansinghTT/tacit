@@ -15,12 +15,11 @@ from pathlib import Path
 
 import pytest
 import typer
-from typer.testing import CliRunner
-
 from tt_robotics.cli import train as train_cli
 from tt_robotics.cli.ui import Failure, Ui
 from tt_robotics.robotics import chips, train
 from tt_robotics.robotics.train import container, tool
+from typer.testing import CliRunner
 
 FAKE = Path(__file__).parent / "fixtures" / "fake_tt_rsl_rl"
 ENTRY = ("import typer\nfrom tt_robotics.cli import train\napp = typer.Typer()\n@app.callback()\ndef _main(): pass\n"
@@ -475,14 +474,14 @@ def test_a_chip_open_that_does_not_return_is_abandoned_with_a_card(home, tmp_pat
 
 def test_a_stopped_install_command_says_which_signal(tmp_path):
     with pytest.raises(Failure) as e:
-        tool._Installer(tool.Tool(tmp_path), Ui()).run([sys.executable, "-c", "import os, signal; os.kill(os.getpid(), signal.SIGTERM)"], "install x")
+        tool._Installer(tool.Tool(tmp_path), Ui()).run(
+            [sys.executable, "-c", "import os, signal; os.kill(os.getpid(), signal.SIGTERM)"], "install x")
     assert "was stopped by signal 15" in e.value.detail
 
 
 def test_the_train_api_lists_tasks_and_runs(home, tmp_path):
     from fastapi import FastAPI
     from fastapi.testclient import TestClient
-
     from tt_robotics.robotics.train import api
 
     app = FastAPI()
@@ -502,7 +501,6 @@ def test_the_train_api_lists_tasks_and_runs(home, tmp_path):
 def test_post_train_checks_first_then_runs_the_command_it_shows(home, fake_box, monkeypatch):
     from fastapi import FastAPI
     from fastapi.testclient import TestClient
-
     from tt_robotics import jobs
     from tt_robotics.robotics.train import api
 
