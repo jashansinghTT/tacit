@@ -105,10 +105,11 @@ asks for (cameras, frame history, state groups), and applies the actions it retu
 one model; a policy that needs what the scene cannot give is refused before anything runs.
 
 Here the policy is TT-Robotics' CPU reference server, which follows the [policy-server contract](../POLICY-SERVER.md)
-and serves a small behaviour-cloning policy trained in the Robot Lab (`best.pt`, from the reference app's training).
-It runs on the host CPU and says so; it is not a Tenstorrent bundle. Start it with the Python that TT-Robotics is
-installed in (`~/.local/share/tenstorrent/tools/tt-robotics/bin/python` under tt, `.venv/bin/python` in a
-checkout):
+and serves a small behaviour-cloning policy trained in the reference app's Robot Lab. The reference app writes one for
+every training run of a skill (`tt robotics demo run SKILL`, or `demo train DATASET`) as
+`<home>/data/skills/<skill>/robot/runs/<run>/best.pt`; this one is a copy of such a file. The server runs on the host
+CPU and says so; it is not a Tenstorrent bundle. Start it with the Python that TT-Robotics is installed in
+(`~/.local/share/tenstorrent/tools/tt-robotics/bin/python` under tt, `.venv/bin/python` in a checkout):
 
 ```console
 $ python -m tt_robotics_sim.serve --policy best.pt --port 21060 &
