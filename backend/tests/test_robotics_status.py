@@ -225,6 +225,22 @@ def test_stop_a_co_host_stops_all_its_members_and_a_member_alone_is_refused(box)
     assert "Stop all of them: tt-robotics stop speech" in res.stderr and len(box.calls) == n + 1   # only the ps
 
 
+def test_a_locally_built_co_host_stops_by_its_manifest_path(box):
+    """tt-model stops a local package only by its manifest ("tacit/cohost-vision is not a pulled container package
+    (nor a container manifest path)", 2026-12-10 19:17 UTC): the reference stack's vision group uses the one it was
+    served from, when this home has it."""
+    manifest = config.HOME / "build" / "cohost-vision" / "tt_kernel_manifest.json"
+    manifest.parent.mkdir(parents=True, exist_ok=True)
+    manifest.write_text("{}")
+    try:
+        res = _invoke("stop", "vision")
+        assert res.exit_code == 0, res.stderr
+        assert box.calls[-1] == ["model", "stop", str(manifest)]
+    finally:
+        manifest.unlink()
+    assert {r.name: r for r in running.running(probe=False)}["hamer"].target == "tacit/cohost-vision"   # no manifest here
+
+
 def test_stop_something_not_running_is_a_card(box):
     res = _invoke("stop", "gr00t", "--json")
     assert res.exit_code == 1 and json.loads(res.stdout)["error"]["cause"] == "Nothing called gr00t is running"

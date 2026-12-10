@@ -170,7 +170,7 @@ def _recipe_group(recipe: dict, container: str) -> dict | None:
 
 def running(probe: bool = True) -> list[RunningModel]:
     """One row per running model on this machine, co-host members included, in the order tt lists them."""
-    from .. import board
+    from .. import board, recipes
     from . import serving
     served = tt_ps()
     try:
@@ -185,8 +185,11 @@ def running(probe: bool = True) -> list[RunningModel]:
         labels = c.labels if c else {}
         g = _recipe_group(recipe, s.get("container", ""))
         name = g["name"] if g else labels.get("org.tenstorrent.tt-model") or s.get("name", "?")
-        target = s.get("name", "")   # `tt model stop|logs` take the names `tt model ps` lists
         started = (state.get("groups") or {}).get(name, {}) if g else {}
+        target = s.get("name", "")   # `tt model stop|logs` take the names `tt model ps` lists ...
+        if g and g.get("source") == "local":   # ... except a locally built package: tt-model takes its manifest path
+            local = started.get("target") or recipes.serve_target(g)
+            target = local if Path(local).is_file() else target
         common = {"chips": c.chips if c else [], "uptime_s": _uptime(c, s), "container": s.get("container", ""),
                   "stack": "reference" if g else None, "target": target,
                   "started_by": "tt-robotics" if started.get("started_by_tt_robotics") else
