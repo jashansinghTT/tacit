@@ -1,7 +1,7 @@
 # Status: lead
 
 State: running
-Updated: 2026-12-10 21:50 UTC
+Updated: 2026-12-10 21:57 UTC
 
 ## Works
 
@@ -120,6 +120,16 @@ Updated: 2026-12-10 21:50 UTC
   (`evidence/lead/integ-live-check.txt`). docs and qa told. Note on myself: my 21:39-21:41 browser pass of ui step 2
   ran against a real app, whose pages poll /status and so probed every model's port during train's restore (read
   only, no serve/stop); during a window I stay on the mock from now on.
+
+- 21:49-21:57 UTC: train's window was over at 21:40 (its message reached every inbox; mine without a header, so I
+  read it late). core slice 6 (a7a05f1) gated in core's worktree: backend 536/2, contract 94; my live pass from bash -l
+  (core's refusals-live.sh, `evidence/lead/core-slice6-live.txt`): dry runs plan only with docker unchanged, --port
+  with --stack exit 2, a held chip refused by name, the bring-up lock refuses by pid, telemetry a watcher. Merged
+  exactly a7a05f1 as ea23c0b. qa slice 1 (7099f75; its worktree's later commit only touched a README) run against
+  main's CLI and an app on main (:8797 scratch home, stopped after): pytest 45 passed / 3 opt-in skipped, the same
+  through the team's tt, Playwright 16/16; merged exactly 7099f75 as 2edb86c. main suites: backend 537/1, contract 94,
+  sim 179/6. Team's tt rebuilt at 2edb86c (release 97113de; dry run through tt plans only, docker unchanged); every
+  card told. 679.6 PASS (58). My messages to core/qa/docs said 21:55Z when date -u said 21:52.
 
 ## Next
 
