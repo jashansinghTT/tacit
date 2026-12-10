@@ -2,7 +2,7 @@
 
 Each: where, exact repro, what happened, what was expected, owner. Raw output in `raw/`, screenshots in `shots/`.
 
-## F1 — the team's `tt robotics` runs a TT-Robotics older than main (cli; 20:42 UTC)
+## F1 — FIXED 21:15 UTC (lead refreshed the team's tt to main ca88326; all 14 verbs) — the team's `tt robotics` ran a TT-Robotics older than main (cli; 20:42 UTC)
 
 `bash -l`, `source env.sh`, `tt robotics --version` → `tt-robotics 2.0.0b2 (8f43824)` (integration-4b94092, built
 19:32 UTC). Main is c8a0965. `tt robotics --help` shows only Run and Reference app; `tt robotics spec --help` →

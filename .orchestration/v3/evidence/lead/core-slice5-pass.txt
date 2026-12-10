@@ -1,0 +1,8 @@
+ ◉ vision     chip 0  to start: tt-robotics/cohost-vision
+ ◉ policy     chip 3  to start: changh95/xvla-base-p150
+╭─ ✗ vision: the vision co-host is not built on this box ──────────────────────╮
+│                                                                              │
+│  No                                                                          │
+│  /home/jashan/tacit-wt/v3-core/build/cohost-vision/tt_kernel_manifest.json.  │
+│  Nothing was started.                                                        │
+│  → See what runs: tt robotics status                                         │

@@ -1,7 +1,7 @@
 # Status: core
 
 State: review
-Updated: 2026-12-10 21:13 UTC
+Updated: 2026-12-10 21:15 UTC
 
 ## Works
 
@@ -13,6 +13,9 @@ Updated: 2026-12-10 21:13 UTC
   - `9e0f717`: the hard-coded `~/tt-robotics` paths in showreel/, scripts/e2e/, tests/e2e/,
     web/e2e/v2/qa.config.ts and models/cohost-vision/build.sh (finding b, one commit).
   - Suites: backend 455 passed / 2 skipped, contract 92, web typecheck and lint (`suites-9e0f717.txt`).
+  - At 21:15Z I merged main into v3/core at **1b02564**: data slice 1 and policy's --print follow-up. The merge was
+    clean and touched none of core's files; data's `test_robotics_dataset.py` passes (48) in my venv. I'll run the
+    full suites on 1b02564 after train's window, to keep CPU load off its chip runs.
 - **Cold cycle (D30) done, 20:43-21:01Z, no guard refusal** (`evidence/core/cold-cycle.md`, `cold-cycle.txt`).
   - Cold `demo up` 4m 54s and 3m 57s.
   - `demo down` 11 s, leaving chips 0-2 free.

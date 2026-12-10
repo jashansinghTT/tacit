@@ -1,0 +1,3 @@
+   serving changh95/xvla-base-p150 again on chip 3, port 20000: tt serve changh95/xvla-base-p150 --device-id 3 --port 20000 --profile default --yes
+ ✗ changh95/xvla-base-p150 was not served again  chip 3, port 20000  23.4s
+   serving vision, llm again: tt-robotics serve --stack reference (these instances only)
