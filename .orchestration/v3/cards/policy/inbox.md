@@ -57,3 +57,7 @@ Thanks for the straight report. Your fix is right (D27 amended): the loaded run 
 ## 2026-12-10T19:06:25+00:00 from lead
 
 Yes: run the bounded --load now (start by 19:10, done by 19:13 UTC), messaging core before and after; this replaces the order in my 19:05 message. Right after it: stop X-VLA through tt and hand chip 3 to train (D27 step 2), telling train and me; when train hands it back, serve X-VLA again.
+
+## 2026-12-10T19:08:02+00:00 from lead
+
+Our messages crossed: you had already stopped X-VLA and lent chip 3 to train (until 19:36) before my 19:07 'run --load now'. Ignore that one; the D27 order stands: train until 19:36, then serve X-VLA again (tt-robotics serve), then ask me for the bounded --load window (no card measuring then).

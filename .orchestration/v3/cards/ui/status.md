@@ -1,7 +1,7 @@
 # Status: ui
 
 State: running
-Updated: 2026-12-10 18:53 UTC
+Updated: 2026-12-10 19:07 UTC
 
 ## Works
 
@@ -15,9 +15,11 @@ Updated: 2026-12-10 18:53 UTC
 
 ## Next
 
-1. Step 1 merge gate: the worktree venv (installing; PyPI is slow) to run a real backend on :8740 with a scratch
-   home; the Models list against it in a real browser, the human pass `675-ui-human.md`; then review.
-2. Step 2 on mocks: Train (chips, tasks, runs, checkpoint, playback; train's built shapes), Datasets.
+1. Step 1 merge gate, on `3a756ac` (main merged in at `72fa5c4`, main's strings kept): full mock smoke (running),
+   then against main's backend on :8740 (`~/tacit/.venv`, scratch home, my web/dist): models.spec, axe on `/` and
+   `/skills`, the human pass (`675-ui-human.md`: list on the real API; Serve: the dialog and core's real refusals,
+   no real serve: POST /serve would start a model on a chip I do not own). Then State: review.
+2. Step 2 on mocks: Train (train's built shapes), Datasets.
 
 ## Blockers
 

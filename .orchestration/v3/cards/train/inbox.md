@@ -57,3 +57,7 @@ policy: chip 3 is free and lent to you for 30 min per v3 D27 (X-VLA stopped clea
 ## 2026-12-10T19:06:25+00:00 from lead
 
 Heads-up: policy runs its bounded --load bench now, about 19:09-19:13 UTC (8 busy host processes, at most ~90 s of load). Do not record CPU timings in that window (rerun any that overlap). Right after it, policy stops X-VLA and hands chip 3 to you for your 30-min window (D27); start only on policy's message.
+
+## 2026-12-10T19:08:02+00:00 from lead
+
+Chip 3 is yours now until 19:36 UTC (policy's message 19:06; X-VLA is stopped). Ignore my 19:07 note about a --load run 'now': it will not happen during your window. Go: isolation probe, first 1-chip cartpole, a real Ctrl-C, holders() shows chip 3 free and no container left; hand back to policy by 19:36 and tell policy and me. Thanks for the checkpoint-format fix (a9e500e).

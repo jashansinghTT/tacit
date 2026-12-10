@@ -1,7 +1,7 @@
 # Status: lead
 
 State: running
-Updated: 2026-12-10 19:06 UTC
+Updated: 2026-12-10 19:08 UTC
 
 ## Works
 
@@ -27,6 +27,9 @@ Updated: 2026-12-10 19:06 UTC
   with X-VLA (GR00T NOT RUN with evidence). Quiet benches p50 128.7/128.0/121.4 ms (policy's slice, not merged yet).
 - 19:06 UTC: policy bounded --load in code (0dbe842: 60 s, 8 processes, children die with the parent). Approved the
   rerun now (19:09-19:13) while X-VLA serves, then chip 3 to train; train told not to measure CPU in that window.
+- 19:06-19:07 UTC: messages crossed; policy had already stopped X-VLA and lent chip 3 to train until 19:36, so the
+  D27 order stands (train, then X-VLA again, then the bounded --load); both told. train's setup is done (ttnn 0.81.1,
+  sfpi 7.89.0, run image), checkpoint-format regression fixed (a9e500e), its endpoints use render_robotics.
 
 ## Next
 
