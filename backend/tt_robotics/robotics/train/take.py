@@ -155,38 +155,19 @@ def _check_stacks(ms: list[Model]) -> None:
         try:
             stacks.require_deploy()
             st = stacks.load(path)
-            with tempfile.TemporaryDirectory() as tmp:
-                stacks.render(st, names, Path(tmp) / "check.yaml")
-            for m in (m for m in ms if m.stack == path):
-                _check_build(st, m)
+            with tempfile.TemporaryDirectory() as tmp:      # what `up` will render: a co-host only as the build that ran
+                stacks.render(st, names, Path(tmp) / "check.yaml", images=_images([m for m in ms if m.stack == path]))
         except stacks.StackError as e:
-            from ... import config
-            raise Failure(f"{', '.join(names)} could not be served again from here: {e}", detail=e.detail,
+            raise Failure(f"{', '.join(names)} could not be served again as it runs: {e}", detail=e.detail,
                           consequence="Nothing was stopped.",
-                          actions=[(f"Run it from the TT-Robotics home that serves stack {Path(path).stem} (this one: "
-                                    f"{tilde(config.HOME)})"), f"See who holds what: {_prog()} status"], code=1) from None
+                          actions=["Train on chips these models do not hold, or on the CPU (--backend cpu)",
+                                   f"See who holds what: {_prog()} status"], code=1) from None
 
 
-def _check_build(st, m: Model) -> None:
-    """A locally built package (the vision co-host) comes back from the build the stack's deploy file names (this
-    home's, else the latest or another home's: `stacks.local_manifest`). Refuse when that build is not of the image the
-    stopped container ran, so a restore never swaps in an older or newer co-host, and say which build would have been
-    served and where the running image's build is (core's exact lookup), if any home has it."""
-    from .. import stacks
-
-    inst = next(i for i in st.instances if i.name == m.instance)
-    build = stacks.local_manifest(inst.model)
-    if build is None or not m.image:
-        return
-    served = stacks.manifest_image(build)
-    if served == m.image:
-        return
-    same = stacks.vision_manifest(image=m.image, exact=True) if inst.model == stacks.LOCAL_VISION else None
-    where = (f"The build of {m.image}: {tilde(same)}; run from its home." if same else
-             f"No build of {m.image} where TT-Robotics looks (this home, the last build noted, ~/.tt-robotics, ~/.tacit): "
-             "run from the home that built it.")
-    raise stacks.StackError(f"{m.instance} runs {m.image}, and the restore would serve {served or 'a build of no known image'}",
-                            detail=f"That build: {tilde(build)}. {where}")
+def _images(ms: list[Model]) -> dict[str, str]:
+    """{instance: image that ran}: core's render() then serves a locally built co-host only from a build of that image
+    (any home's), and refuses when none is on this box."""
+    return {m.instance: m.image for m in ms if m.instance and m.image}
 
 
 # ----------------------------------------------------------------------------------------------------- the record
@@ -321,7 +302,7 @@ def _stack_up(path: str, ms: list[Model], log: Path) -> dict[str, str | None]:
                        description=st.description)
     try:
         with log.open("a") as f:
-            stacks.up(sub, keep_going=True, on_line=lambda ln: (f.write(ln + "\n"), f.flush()))
+            stacks.up(sub, keep_going=True, on_line=lambda ln: (f.write(ln + "\n"), f.flush()), images=_images(ms))
         return {m.instance: None for m in ms}
     except stacks.StackError as e:
         try:
