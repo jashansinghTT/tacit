@@ -1,7 +1,7 @@
 # Status: lead
 
 State: running
-Updated: 2026-12-10 23:50 UTC
+Updated: 2026-12-10 23:56 UTC
 
 ## Works
 
@@ -278,10 +278,18 @@ Updated: 2026-12-10 23:50 UTC
   Checked read-only at 23:50:03: all four models /health 200, :8711 serves the UI from the release install
   (2.1.0b1, 1e4a07f). qa's evidence/qa/final/ is filling in; waiting for its report (part C).
 
+- 23:51-23:56 UTC: qa's final pass report read (evidence/qa/final/README.md): SHIP on v2.1.0b1; F9 closed; 674.2/.3/.5,
+  676.2, 677.3 re-checked from a fresh home as stacks.md writes them; two nits. Gated qa slice 2 (585f1ae, tests only)
+  on a scratch main+585f1ae: test_685_sim 3/3 against qa's CPU server :8769 (read the run transcripts: X-VLA refused
+  exit 7 "Nothing ran", a 2-episode task check on the reference server), web/e2e/v3 pages+robotics 24/24 on :8760
+  light+dark, v2 keyboard 4/4 on :8711; ruff unchanged vs main. Merged exact 585f1ae as 7c763fa. D36: both nits are
+  follow-ups, the tag stays. ACCEPTANCE: qa's release confirmations, a release summary line, the three stale rows docs
+  named (677.UI, 678.5, 686.UI). docs' refreshed notes (23:52) read; synced those rows and the follow-ups into 673,
+  674, 676, 677, 678, 686 myself. Told qa, core, docs.
+
 ## Next
 
-qa's final pass (A read-only, B one chips 0-2 window, C report) and its findings; cli's pin SHA; then ACCEPTANCE
-final, ticket notes committed, STATUS final, DONE, the demo stack left running on v2.1.0b1.
+train and qa to done; then STATUS final, every card done, DONE, the demo stack left running on v2.1.0b1.
 
 ## Blockers
 

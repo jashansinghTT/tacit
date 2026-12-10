@@ -6,14 +6,15 @@
 
 ## v3: the `tt robotics` experience (in progress)
 
-Updated: 2026-12-10 23:50 UTC by the lead (tt-robotics-v3-lead)
+Updated: 2026-12-10 23:54 UTC by the lead (tt-robotics-v3-lead)
 
-**State: release cut, final pass running.** Every card's work is on main (2e3d9d5), released locally as tag
+**State: released, qa says SHIP; closing.** Every card's work is on main (2e3d9d5), released locally as tag
 `v2.1.0b1` = `1e4a07f` (main plus the built web UI; version 2.1.0b1, D34; not pushed). The team's tt installs exactly
-that release, and the reference app on :8711 runs from it. qa's final pass on the released build is running
-(`evidence/qa/final-pass-plan.md`). cli's tt-cli branch pins the release (3deb3b0, not pushed). Plan,
-decisions (35), contract, checks: `.orchestration/v3/{PLAN,DECISIONS,CONTRACT,ACCEPTANCE}.md`. ACCEPTANCE: 76 of 82 rows
-PASS so far (the other 6: Needs you or NOT RUN with the reason).
+that release, and the reference app on :8711 runs from it. qa's final pass on the released build: **SHIP**
+(`evidence/qa/final/README.md`; F9 closed, the cold stack rows re-checked from a fresh home as `stacks.md` writes
+them). cli's tt-cli branch pins the release (3deb3b0, not pushed). Plan, decisions (36), contract, checks:
+`.orchestration/v3/{PLAN,DECISIONS,CONTRACT,ACCEPTANCE}.md`. ACCEPTANCE: 76 of 82 rows PASS (the other 6: Needs you or
+NOT RUN with the reason).
 
 **Works end to end (main 2edb86c, through the team's tt):**
 - `tt robotics …` through tt (integration tt `~/.local/share/tt-robotics-v3/bin/tt`: tt-cli `jashan/tt-robotics` + #139,
@@ -50,19 +51,18 @@ PASS so far (the other 6: Needs you or NOT RUN with the reason).
   682.UI, 683.UI, 686.UI. Evidence for all of these: `evidence/core/`, `evidence/ui/`, `evidence/lead/`.
 
 **Suites on main (2e3d9d5, the release's base):** backend 591 passed, 1 skipped; contract 96; sim 186 passed, 6
-skipped; web vitest 104, mock smoke 166/166 (ui's 4955300); qa's live suites 45 passed, 3 opt-in skipped, browser
-24/24 (before the release; the final pass re-runs them on it). The team's tt runs TT-Robotics `v2.1.0b1` (1e4a07f).
+skipped; web vitest 104, mock smoke 166/166 (ui's 4955300). On the release: qa's live suites 48 passed, 3 opt-in skipped;
+browser v3 24/24 light and dark; v2 read-only on :8711 84 passed, 10 skipped, 0 failed. The team's tt runs TT-Robotics `v2.1.0b1` (1e4a07f).
 
-**On branches:** nothing in review; no new features before DONE (D35). Follow-up built but not merged: the Train page's
-take-chips option on `v3/ui` 93d3e6b (needs a `take_chips` field in POST /api/robotics/train; design in
-`.orchestration/v3/cards/ui/handoff.md`). qa's final pass: read-only suites
-and browser on the release, then one chips 0-2 window for F9 (vision absent, a fresh home) and `stacks.md` as written,
-the stack restored in the demo home. Known nit for later: an exit-7 answer (X-VLA in the Sim tab) still reads "Failed"
-in the job status. Ticket notes for all 16 tickets are drafted in `.orchestration/v3/tickets/` (committed with the
+**On branches:** nothing in review. qa's slice 2 (tests only) merged as 7c763fa after the lead's gate; the tag stays
+(D36). Follow-ups, built or noticed but not merged (D35, D36): the Train page's take-chips option on `v3/ui` 93d3e6b
+(needs a `take_chips` field in POST /api/robotics/train; design in `.orchestration/v3/cards/ui/handoff.md`); an exit-7
+answer (X-VLA in the Sim tab) reads "Failed" in the job status; `serve --stack … --keep-going` says "llm did not come
+up and were stopped" (plural verb); `stacks.md` runs `serve --stack fault.yaml` without showing the file. Ticket notes for all 16 tickets are drafted in `.orchestration/v3/tickets/` (committed with the
 final state).
 
-**Runs where (23:50 UTC):** tmux `tt-robotics-v3`: qa (final-pass report), docs (ticket notes), train closing (core, cli,
-policy, data and ui done). Vision on chip 0 (21000-21003), speech on chip 1 (21010-21012), the LLM on chip 2 (21020)
+**Runs where (23:54 UTC):** tmux `tt-robotics-v3`: docs (ticket notes), train and qa closing (core, cli, policy, data
+and ui done). Vision on chip 0 (21000-21003), speech on chip 1 (21010-21012), the LLM on chip 2 (21020)
 and X-VLA on chip 3 (20000) all answer; qa's final-pass window (23:41-23:50) brought the stack back up in the demo home
 on the release (`demo up` 3m 12s), and the reference app on :8711 runs `v2.1.0b1` (1e4a07f). GR00T N1.5, N1.6 and N1.7
 all stall at load on this box.
@@ -79,8 +79,8 @@ back (the team waits its processes out and never stops them, D31, D32).
 Possibly later (D29): if a session guard refuses stopping the running demo stack for the cold `demo down`/`up` and
 train's multi-chip runs, those rows need your go-ahead. At the end: push and tag, the tt-cli PR, the org moves, Jira.
 
-**Next:** qa's final pass and anything it finds; cli's pin; then ACCEPTANCE and the ticket notes committed, DONE, and
-the demo stack left running on the released build.
+**Next:** the ticket notes refreshed and committed, every card done, then DONE with the demo stack left running on
+the released build.
 
 ## v2 (in progress)
 

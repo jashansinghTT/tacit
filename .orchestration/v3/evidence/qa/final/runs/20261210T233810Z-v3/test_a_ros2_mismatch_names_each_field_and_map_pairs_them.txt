@@ -1,0 +1,262 @@
+$ tt robotics dataset validate /home/jashan/tacit-wt/v3-qa/tests/fixtures/datasets/ros2-mismatch.mcap --spec /home/jashan/tacit-wt/v3-qa/tests/fixtures/policy/GR00T-N1.7-3B-p150 --json    # 20261210T233842Z, exit 1, 0.35 s
+{
+  "ok": false,
+  "dataset": {
+    "path": "/home/jashan/tacit-wt/v3-qa/tests/fixtures/datasets/ros2-mismatch.mcap",
+    "summary": "ROS 2 bag (MCAP): 1 episode, 16 frames, 15 fps",
+    "format": "ros2",
+    "version": "mcap",
+    "episodes": 1,
+    "frames": 16,
+    "fps": 15.0,
+    "layout": "topic names",
+    "cameras": [
+      {
+        "key": "/camera/color/image_raw",
+        "kind": "camera",
+        "name": "camera",
+        "width": 64,
+        "height": 64,
+        "start": null,
+        "end": null,
+        "encoding": "sensor_msgs/msg/Image",
+        "fps": 15.0,
+        "source": "/camera/color/image_raw"
+      }
+    ],
+    "state": [
+      {
+        "key": "/joint_states",
+        "kind": "state",
+        "name": "joint_states",
+        "width": 9,
+        "height": null,
+        "start": null,
+        "end": null,
+        "encoding": null,
+        "fps": 15.0,
+        "source": "/joint_states"
+      }
+    ],
+    "actions": [
+      {
+        "key": "/joint_command",
+        "kind": "action",
+        "name": "joint_command",
+        "width": 7,
+        "height": null,
+        "start": null,
+        "end": null,
+        "encoding": null,
+        "fps": 15.0,
+        "source": "/joint_command"
+      }
+    ],
+    "tasks": {
+      "count": 0,
+      "examples": [],
+      "longest_chars": 0
+    },
+    "problems": [],
+    "bookkeeping": [],
+    "ignored": [],
+    "notes": []
+  },
+  "policy": {
+    "model": "NVIDIA Isaac GR00T N1.7-3B",
+    "name": "GR00T-N1.7-3B-p150",
+    "url": "recorded:/home/jashan/tacit-wt/v3-qa/tests/fixtures/policy/GR00T-N1.7-3B-p150",
+    "contract": "full",
+    "takes": "2 cameras (2 frames each at steps [-15, 0]; width/height 1.686-1.814, sides 64-4096 px), 3 state groups and an instruction; returns 3 action groups x 40 steps"
+  },
+  "fields": [
+    {
+      "field": "images.exterior_image_1_left",
+      "ok": false,
+      "expected": "2 frames at steps [-15, 0]; width/height 1.686-1.814, sides 64-4096 px",
+      "found": "nothing",
+      "source": null,
+      "paired": null
+    },
+    {
+      "field": "images.wrist_image_left",
+      "ok": false,
+      "expected": "2 frames at steps [-15, 0]; width/height 1.686-1.814, sides 64-4096 px",
+      "found": "nothing",
+      "source": null,
+      "paired": null
+    },
+    {
+      "field": "state.eef_9d",
+      "ok": false,
+      "expected": "9 values",
+      "found": "nothing",
+      "source": null,
+      "paired": null
+    },
+    {
+      "field": "state.gripper_position",
+      "ok": false,
+      "expected": "1 value",
+      "found": "nothing",
+      "source": null,
+      "paired": null
+    },
+    {
+      "field": "state.joint_position",
+      "ok": false,
+      "expected": "7 values",
+      "found": "nothing",
+      "source": null,
+      "paired": null
+    },
+    {
+      "field": "instruction",
+      "ok": false,
+      "expected": "a task string, at most 2,000 characters",
+      "found": "no task strings",
+      "source": null,
+      "paired": null
+    },
+    {
+      "field": "actions.eef_9d",
+      "ok": false,
+      "expected": "9 values per step",
+      "found": "nothing",
+      "source": null,
+      "paired": null
+    },
+    {
+      "field": "actions.gripper_position",
+      "ok": false,
+      "expected": "1 value per step",
+      "found": "nothing",
+      "source": null,
+      "paired": null
+    },
+    {
+      "field": "actions.joint_position",
+      "ok": false,
+      "expected": "7 values per step",
+      "found": "nothing",
+      "source": null,
+      "paired": null
+    }
+  ],
+  "errors": [
+    {
+      "field": "images.exterior_image_1_left",
+      "problem": "missing camera",
+      "expected": "2 frame(s)",
+      "got": "nothing named exterior_image_1_left (the dataset's cameras: /camera/color/image_raw)"
+    },
+    {
+      "field": "images.wrist_image_left",
+      "problem": "missing camera",
+      "expected": "2 frame(s)",
+      "got": "nothing named wrist_image_left (the dataset's cameras: /camera/color/image_raw)"
+    },
+    {
+      "field": "state.eef_9d",
+      "problem": "missing state group",
+      "expected": "9 values",
+      "got": "nothing named eef_9d (the dataset's state vectors: /joint_states (9))"
+    },
+    {
+      "field": "state.gripper_position",
+      "problem": "missing state group",
+      "expected": "1 values",
+      "got": "nothing named gripper_position (the dataset's state vectors: /joint_states (9))"
+    },
+    {
+      "field": "state.joint_position",
+      "problem": "missing state group",
+      "expected": "7 values",
+      "got": "nothing named joint_position (the dataset's state vectors: /joint_states (9))"
+    },
+    {
+      "field": "instruction",
+      "problem": "missing instruction",
+      "expected": "a sentence",
+      "got": null
+    },
+    {
+      "field": "actions.eef_9d",
+      "problem": "missing action group",
+      "expected": "9 values",
+      "got": "nothing named eef_9d (the dataset's action vectors: /joint_command (7))"
+    },
+    {
+      "field": "actions.gripper_position",
+      "problem": "missing action group",
+      "expected": "1 value",
+      "got": "nothing named gripper_position (the dataset's action vectors: /joint_command (7))"
+    },
+    {
+      "field": "actions.joint_position",
+      "problem": "missing action group",
+      "expected": "7 values",
+      "got": "nothing named joint_position (the dataset's action vectors: /joint_command (7))"
+    }
+  ],
+  "unused": [
+    "/camera/color/image_raw",
+    "/joint_states",
+    "/joint_command"
+  ],
+  "notes": [
+    "The policy takes 2 frames per camera: a request at step t carries steps t-15, t (1 s apart at the dataset's 15 fps)."
+  ],
+  "suggest": [],
+  "command": "tt robotics dataset validate /home/jashan/tacit-wt/v3-qa/tests/fixtures/datasets/ros2-mismatch.mcap --spec /home/jashan/tacit-wt/v3-qa/tests/fixtures/policy/GR00T-N1.7-3B-p150",
+  "error": {
+    "cause": "9 fields of the dataset do not fit GR00T-N1.7-3B-p150",
+    "detail": "images.exterior_image_1_left: missing camera; expected 2 frame(s); got nothing named exterior_image_1_left (the dataset's cameras: /camera/color/image_raw)\nimages.wrist_image_left: missing camera; expected 2 frame(s); got nothing named wrist_image_left (the dataset's cameras: /camera/color/image_raw)\nstate.eef_9d: missing state group; expected 9 values; got nothing named eef_9d (the dataset's state vectors: /joint_states (9))\nstate.gripper_position: missing state group; expected 1 values; got nothing named gripper_position (the dataset's state vectors: /joint_states (9))\nstate.joint_position: missing state group; expected 7 values; got nothing named joint_position (the dataset's state vectors: /joint_states (9))\ninstruction: missing instruction; expected a sentence\nactions.eef_9d: missing action group; expected 9 values; got nothing named eef_9d (the dataset's action vectors: /joint_command (7))\nactions.gripper_position: missing action group; expected 1 value; got nothing named gripper_position (the dataset's action vectors: /joint_command (7))\nactions.joint_position: missing action group; expected 7 values; got nothing named joint_position (the dataset's action vectors: /joint_command (7))",
+    "evidence": "",
+    "consequence": "",
+    "actions": [
+      {
+        "label": "A field named differently in the dataset: tt robotics dataset validate /home/jashan/tacit-wt/v3-qa/tests/fixtures/datasets/ros2-mismatch.mcap --spec /home/jashan/tacit-wt/v3-qa/tests/fixtures/policy/GR00T-N1.7-3B-p150 --map images.exterior_image_1_left=KEY",
+        "kind": "command"
+      },
+      {
+        "label": "What the policy takes: tt robotics spec --recorded /home/jashan/tacit-wt/v3-qa/tests/fixtures/policy/GR00T-N1.7-3B-p150",
+        "kind": "command"
+      }
+    ],
+    "log_path": null
+  }
+}
+   The policy takes 2 frames per camera: a request at step t carries steps t-15, t (1 s apart at the dataset's 15 fps).
+╭─ ✗ 9 fields of the dataset do not fit GR00T-N1.7-3B-p150 ────────────────────╮
+│                                                                              │
+│  images.exterior_image_1_left: missing camera; expected 2 frame(s); got      │
+│  nothing named exterior_image_1_left (the dataset's cameras:                 │
+│  /camera/color/image_raw)                                                    │
+│  images.wrist_image_left: missing camera; expected 2 frame(s); got nothing   │
+│  named wrist_image_left (the dataset's cameras: /camera/color/image_raw)     │
+│  state.eef_9d: missing state group; expected 9 values; got nothing named     │
+│  eef_9d (the dataset's state vectors: /joint_states (9))                     │
+│  state.gripper_position: missing state group; expected 1 values; got         │
+│  nothing named gripper_position (the dataset's state vectors: /joint_states  │
+│  (9))                                                                        │
+│  state.joint_position: missing state group; expected 7 values; got nothing   │
+│  named joint_position (the dataset's state vectors: /joint_states (9))       │
+│  instruction: missing instruction; expected a sentence                       │
+│  actions.eef_9d: missing action group; expected 9 values; got nothing named  │
+│  eef_9d (the dataset's action vectors: /joint_command (7))                   │
+│  actions.gripper_position: missing action group; expected 1 value; got       │
+│  nothing named gripper_position (the dataset's action vectors:               │
+│  /joint_command (7))                                                         │
+│  actions.joint_position: missing action group; expected 7 values; got        │
+│  nothing named joint_position (the dataset's action vectors: /joint_command  │
+│  (7))                                                                        │
+│  → A field named differently in the dataset: tt robotics dataset validate    │
+│  /home/jashan/tacit-wt/v3-qa/tests/fixtures/datasets/ros2-mismatch.mcap      │
+│  --spec                                                                      │
+│  /home/jashan/tacit-wt/v3-qa/tests/fixtures/policy/GR00T-N1.7-3B-p150 --map  │
+│  images.exterior_image_1_left=KEY                                            │
+│  → What the policy takes: tt robotics spec --recorded                        │
+│  /home/jashan/tacit-wt/v3-qa/tests/fixtures/policy/GR00T-N1.7-3B-p150        │
+│                                                                              │
+╰──────────────────────────────────────────────────────────────────────────────╯

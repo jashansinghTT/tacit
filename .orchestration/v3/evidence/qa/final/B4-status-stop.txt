@@ -1,0 +1,31 @@
+vision running [0] 21000 tt-model-cohost-vision-p150.vision started_by_stack= True
+speech running [1] 21010 tt-model-cohost-speech-blackhole-p150.speech started_by_stack= True
+llm running [2] 21020 tt-model-gpt-oss-20b-blackhole-fast-p150.llm started_by_stack= True
+### 23:46:23  $ time tt robotics stop --stack reference
+   stopping tt-model-cohost-vision-p150.vision…
+   ✓ stopping tt-model-cohost-vision-p150.vision  clean shutdown  2.1s
+     ✓ stopped 1 container(s)
+   stopping tt-model-cohost-speech-blackhole-p150.speech…
+   ✓ stopping tt-model-cohost-speech-blackhole-p150.speech  clean shutdown  3.6s
+     ✓ stopped 1 container(s)
+   stopping tt-model-gpt-oss-20b-blackhole-fast-p150.llm…
+   ✓ stopping tt-model-gpt-oss-20b-blackhole-fast-p150.llm  clean shutdown
+     ✓ stopped 1 container(s)
+ ✓ vision     stopped
+ ✓ speech     stopped
+ ✓ llm        stopped
+
+real	0m7.005s
+user	0m0.622s
+sys	0m0.152s
+[exit 0]
+--- docker: tt-model-xvla-base-p150-default 
+chip 0:       1 tt_telemetry_se 
+chip 1:       1 tt_telemetry_se 
+chip 2:       1 tt_telemetry_se 
+chip 3:       1 python       1 tt_telemetry_se 
+   Reference app: not running (tt robotics ui starts it)
+   Free chips: 0, 1, 2
+NAME            MODEL                    ROLE    CHIPS  HEALTH  ENDPOINT                UPTIME   GROUP
+xvla-base-p150  changh95/xvla-base-p150  policy  3      ready   http://127.0.0.1:20000  57m 17s  -
+Thu Dec 10 11:46:31 PM UTC 2026

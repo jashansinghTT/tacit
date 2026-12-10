@@ -297,3 +297,10 @@ Numbered, newest last, one paragraph each: what was decided and why. Cite them a
     that stops other people's models deserves its own review and chip window. So it is written down as a follow-up
     for the user (STATUS, DEVSTACK-680's ticket note), with ui's design notes, and nothing more merges before DONE
     except fixes for what qa's final pass finds.
+
+36. **qa's final-pass nits stay follow-ups; only tests merge after the tag (lead, 2026-12-10).**
+    qa's final pass on `v2.1.0b1` says SHIP with two nits: `serve --stack … --keep-going` prints "llm did not come up
+    and were stopped" (one instance, plural verb; core), and `stacks.md` runs `serve --stack fault.yaml` without
+    showing the file (docs). Neither is wrong behaviour, and fixing either would make main's product files differ
+    from the tag qa verified. So both are written down as follow-ups (STATUS, the 674 ticket note) and the tag stays.
+    qa's slice 2 is tests only (no product file), so it merges after the lead's gate (7c763fa).
