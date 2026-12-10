@@ -218,7 +218,7 @@ def run_policy_loop(model: str | None, ui: Ui, *, episodes: int = 1, seed: int =
               "contract": getattr(client, "contract", "full"), "program": program,
               "where": f"the Robot Lab's scene (MuJoCo) on this machine's CPU; the policy at {url}"
                        + (f" on {device}" if device else ""),
-              "smoke_test": not task_check, "episodes": episodes, "seed": seed, "state": "running", "metrics": None,
+              "smoke_test": not task_check, "episodes": episodes, "seed": seed, "state": "running", "runs": [], "metrics": None,
               "check": None, "video": None, "video_url": None, "dir": str(out), "log": None, "elapsed_s": None,
               "error": None, "notes": [] if task_check else [SMOKE_NOTE]}
     t0 = time.monotonic()
@@ -247,7 +247,8 @@ def run_policy_loop(model: str | None, ui: Ui, *, episodes: int = 1, seed: int =
         result["state"] = "failed" if errors else "done"
         if errors:
             result["error"] = {"type": "PolicyServerLost", "message": errors[0]}
-    result["metrics"] = {"episodes": runs, "steps": sum(r["steps"] for r in runs),
+    result["runs"] = runs                    # each episode: steps, queries, holds, latencies, task check
+    result["metrics"] = {"episodes": len(runs), "steps": sum(r["steps"] for r in runs),   # numbers only, as a checkpoint's
                          "queries": sum(r["answered"] for r in runs), "failed_queries": sum(r["failed"] for r in runs),
                          "holds": sum(r["holds"] for r in runs)}
     if task_check:

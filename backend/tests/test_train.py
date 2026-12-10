@@ -770,7 +770,8 @@ for i in yaml.safe_load(open(a[2]))["instances"]:
 
     def docker() -> list[dict]:
         return [{"Id": c["container"].ljust(64, "0"), "Name": "/" + c["container"], "State": {"StartedAt": "2026-12-10T19:00:00Z"},
-                 "Config": {"Labels": {"org.tenstorrent.tt-model": c["name"].split("/")[-1], "org.tenstorrent.tt-model.repo": c["name"],
+                 "Config": {"Image": c.get("image", ""),
+                            "Labels": {"org.tenstorrent.tt-model": c["name"].split("/")[-1], "org.tenstorrent.tt-model.repo": c["name"],
                                        "org.tenstorrent.tt-model.devices": ",".join(map(str, c["chips"]))}},
                  "HostConfig": {"Devices": [{"PathOnHost": f"/dev/tenstorrent/{n}"} for n in c["chips"]]}}
                 for c in json.loads(state.read_text())]
@@ -780,7 +781,7 @@ for i in yaml.safe_load(open(a[2]))["instances"]:
     class Box:
         def containers(self):
             return [board.Container(name=c["Name"][1:], running=True, chips=chips._container_chips(c), labels=c["Config"]["Labels"],
-                                    started_at=c["State"]["StartedAt"]) for c in docker()]
+                                    started_at=c["State"]["StartedAt"], image=c["Config"].get("Image", "")) for c in docker()]
 
     monkeypatch.setattr(board, "Box", Box)
     monkeypatch.setattr(running, "_recipe", lambda: {"groups": []})
@@ -972,3 +973,32 @@ def test_train_restore_serves_what_it_can_and_names_who_holds_the_rest(home, tmp
     r = CliRunner().invoke(_app(), ["train", "--restore"], env=WIDE)
     assert r.exit_code == 0, r.stderr
     assert served.models() == before and take.pending() == []
+
+
+def test_a_co_host_comes_back_only_as_the_build_that_runs(home, tmp_path, fake_box, served, monkeypatch):
+    from tt_robotics.robotics import stacks
+    from tt_robotics.robotics.train import take
+
+    vision = {"name": "tacit/cohost-vision", "container": "tt-model-cohost-vision-p150.vision", "chips": [0], "port": 21000,
+              "profile": "p150", "image": "tt-model/cohost-vision:636db399fab6"}
+    fake_box["containers"].clear()
+    (tmp_path / "docker.json").write_text(json.dumps([vision, SPEECH, XVLA]))
+    build = tmp_path / "other-home" / "tt_kernel_manifest.json"            # the only build: another home's, older
+    build.parent.mkdir()
+    build.write_text(json.dumps({"name": "cohost-vision", "container": {"image": {"tag": "tt-model/cohost-vision:47e832b6b3ef"}}}))
+    monkeypatch.setattr(stacks, "vision_manifests", lambda: [build])
+    with pytest.raises(Failure) as e:
+        take.plan([0])
+    assert "vision runs tt-model/cohost-vision:636db399fab6, and the restore would serve tt-model/cohost-vision:47e832b6b3ef" \
+        in e.value.cause and "No build of tt-model/cohost-vision:636db399fab6 where TT-Robotics looks" in e.value.detail
+    assert e.value.consequence == "Nothing was stopped." and not [c for c in served.calls() if c[:2] == ["model", "stop"]]
+    exact = tmp_path / "demo-home" / "tt_kernel_manifest.json"            # the running image's build, but not the one served
+    exact.parent.mkdir()
+    exact.write_text(json.dumps({"name": "cohost-vision", "container": {"image": {"tag": "tt-model/cohost-vision:636db399fab6"}}}))
+    monkeypatch.setattr(stacks, "vision_manifests", lambda: [build, exact])
+    with pytest.raises(Failure) as e:
+        take.plan([0])
+    assert f"The build of tt-model/cohost-vision:636db399fab6: {exact}" in e.value.detail
+    monkeypatch.setattr(stacks, "vision_manifests", lambda: [exact, build])
+    m = take.plan([0])[0]                                                  # the build served is the one that runs
+    assert (m.instance, m.image, m.stack) == ("vision", vision["image"], str(stacks.find("reference")))
