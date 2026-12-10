@@ -317,7 +317,7 @@ export default function BoxPage() {
 
       <div className="flex flex-col gap-vesper-10 px-vesper-6 pb-vesper-16 lg:px-vesper-10">
         {box.isError && !data && (
-          <EmptyState title="The box is not answering" command={<CommandBlock command="tt tacit status" />}>
+          <EmptyState title="The box is not answering" command={<CommandBlock command="tt robotics status" />}>
             TT-Robotics could not read the box. Check that the app is running; this command shows what each chip serves.
           </EmptyState>
         )}
@@ -379,7 +379,7 @@ export default function BoxPage() {
               Setup and serving
             </Typography>
             <Typography variant="copy-sm" className="text-vesper-text-secondary">
-              Each group serves through tt on its own chip. These are the commands <code className="font-vesper-mono">tt launch tacit</code> runs; run one
+              Each group serves through tt on its own chip. These are the commands <code className="font-vesper-mono">tt robotics demo up</code> runs; run one
               yourself to bring a group back.
             </Typography>
           </div>

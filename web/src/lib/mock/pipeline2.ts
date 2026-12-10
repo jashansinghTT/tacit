@@ -256,7 +256,7 @@ export function v2Routes(skillOr404: (id: string) => Skill, box: () => BoxStatus
     ['GET', /^\/api\/pipeline$/, () => boxSteps(box())],
     ['POST', /^\/api\/pipeline\/preview$/, ({ body: b }) => {
       const { skill_id, key, params } = body(b) as { skill_id: string | null; key: string; params: Record<string, unknown> }
-      // proposed to the lead: the command New skill is the same as (`tt tacit skill ingest …`)
+      // proposed to the lead: the command New skill is the same as (`tt robotics demo skill ingest …`)
       if (key === 'ingest') {
         const p = params ?? {}
         if (p.source === 'live') return { command: null, argv: null, unrendered: [], missing: [], note: 'live capture runs in the browser; the CLI ingests a recorded file' }
@@ -268,7 +268,7 @@ export function v2Routes(skillOr404: (id: string) => Skill, box: () => BoxStatus
       }
       if (!skill_id) throw new MockHttpError(400, 'bad_request', 'box steps take no params')
       if (key === 'run') return { ...render('run', [skill_id], { preset: (params?.preset as string) ?? 'realistic' }), unrendered: [], missing: [] }
-      // proposed to the lead (ui2): the command an audit is the same as, `tt tacit audit run <skill> <video> [--worker NAME]`
+      // proposed to the lead (ui2): the command an audit is the same as, `tt robotics demo audit run <skill> <video> [--worker NAME]`
       if (key === 'audit') {
         const video = params?.video ? String(params.video).split(/[\\/]/).pop()! : null
         if (!video) return { command: null, argv: null, unrendered: [], missing: ['video'] }

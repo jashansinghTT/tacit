@@ -16,12 +16,12 @@ test('every step shows the exact command the backend gives', async ({ page }) =>
   await expect(page.getByTestId('skill-pipeline')).toBeVisible()
   await expect(page.getByTestId('page-title')).toHaveText('Kit an M6 bracket set')
   for (const key of ['skill', 'task', 'dataset', 'train', 'eval', 'export', 'deploy']) await expect(panel(page, key)).toBeVisible()
-  await expect(command(page, 'skill')).toHaveText('tt tacit skill process sk_sort')
-  await expect(command(page, 'task')).toHaveText('tt tacit task check sk_sort')
-  await expect(command(page, 'dataset')).toHaveText('tt tacit dataset build sk_sort --preset realistic')
-  await expect(command(page, 'train')).toHaveText('tt tacit train ds_8k2m --steps 20000 --seeds 3')
-  await expect(command(page, 'eval')).toHaveText('tt tacit eval tr_5q1x --skill sk_sort --split test-id --episodes 100 --baseline scripted')
-  await expect(command(page, 'export')).toHaveText('tt tacit export ds_8k2m --format lerobot')
+  await expect(command(page, 'skill')).toHaveText('tt robotics demo skill process sk_sort')
+  await expect(command(page, 'task')).toHaveText('tt robotics demo task check sk_sort')
+  await expect(command(page, 'dataset')).toHaveText('tt robotics demo dataset build sk_sort --preset realistic')
+  await expect(command(page, 'train')).toHaveText('tt robotics demo train ds_8k2m --steps 20000 --seeds 3')
+  await expect(command(page, 'eval')).toHaveText('tt robotics demo eval tr_5q1x --skill sk_sort --split test-id --episodes 100 --baseline scripted')
+  await expect(command(page, 'export')).toHaveText('tt robotics demo export ds_8k2m --format lerobot')
   // done steps are folded to their one-line result; the next one is open with the primary Run
   await expect(panel(page, 'train')).toHaveAttribute('data-status', 'done')
   await expect(page.getByTestId('step-train-result-line')).toContainText('best seed')
@@ -81,7 +81,7 @@ test('editing a param previews the backend command; Run starts the job with that
   const p = panel(page, 'dataset')
   await page.getByTestId('step-dataset-toggle').click()
   await p.getByRole('spinbutton').first().fill('200')
-  await expect(command(page, 'dataset')).toHaveText('tt tacit dataset build sk_valve --preset realistic --episodes 200')
+  await expect(command(page, 'dataset')).toHaveText('tt robotics demo dataset build sk_valve --preset realistic --episodes 200')
   await expect(page.getByTestId('step-dataset-command')).toContainText('With your settings')
   await page.getByTestId('step-dataset-run').click()
   await expect(p).toHaveAttribute('data-status', /queued|running/)
@@ -90,7 +90,7 @@ test('editing a param previews the backend command; Run starts the job with that
   // the command the job runs is the one that was shown
   await p.getByTestId('log-full').click()
   const modal = page.getByTestId('job-log-modal')
-  await expect(modal).toContainText('tt tacit dataset build sk_valve --preset realistic --episodes 200')
+  await expect(modal).toContainText('tt robotics demo dataset build sk_valve --preset realistic --episodes 200')
   await page.keyboard.press('Escape')
   await expect(p).toHaveAttribute('data-status', 'done', { timeout: 20_000 })
   await expect(page.getByTestId('step-dataset-result-line')).toContainText('episodes kept')
@@ -128,7 +128,7 @@ test('Run remaining steps is one job with its own command, and each step shows i
   test.setTimeout(120_000)
   await page.goto('/skills/sk_sort')
   // DECISIONS 29: the skill step carries run_all; the panel shows its command
-  await expect(command(page, 'run')).toHaveText(/^tt tacit run sk_sort --preset realistic( --from \w+)?$/)
+  await expect(command(page, 'run')).toHaveText(/^tt robotics demo run sk_sort --preset realistic( --from \w+)?$/)
   const shown = (await command(page, 'run').textContent()) ?? ''
   await page.getByTestId('step-run-run').click()
   const run = panel(page, 'run')
@@ -227,7 +227,7 @@ test('exports: ROS 2 MCAP from the dataset, ONNX from the newest trained run', a
   await openStep(page, 'export')
   // MCAP: the dataset, one file per episode, its topics
   await pick(page, 'export', 'Format', 'ROS 2 MCAP')
-  await expect(command(page, 'export')).toHaveText('tt tacit export ds_8k2m --format mcap')
+  await expect(command(page, 'export')).toHaveText('tt robotics demo export ds_8k2m --format mcap')
   await page.getByTestId('step-export-run').click()
   await expect(panel(page, 'export')).toHaveAttribute('data-status', 'done', { timeout: 30_000 })
   const result = page.getByTestId('result-export')
@@ -237,7 +237,7 @@ test('exports: ROS 2 MCAP from the dataset, ONNX from the newest trained run', a
   await expect(result).toContainText('849 more files are in the download.')
   // ONNX: the export's source becomes the newest trained run
   await pick(page, 'export', 'Format', 'ONNX (the policy)')
-  await expect(command(page, 'export')).toHaveText('tt tacit export tr_5q1x --format onnx')
+  await expect(command(page, 'export')).toHaveText('tt robotics demo export tr_5q1x --format onnx')
   await page.getByTestId('step-export-run').click()
   await expect(panel(page, 'export')).toHaveAttribute('data-status', /queued|running/)
   await expect(panel(page, 'export')).toHaveAttribute('data-status', 'done', { timeout: 30_000 })
@@ -266,14 +266,14 @@ test("a step's results name the command that produced them", async ({ page }) =>
   await expect(page.getByTestId('step-train-last-run')).toHaveText('The last run used this command.')
   // edit the settings: the command above is the next run's; the last run's own stays with its results
   await panel(page, 'train').getByLabel('Steps').fill('5000')
-  await expect(command(page, 'train')).toHaveText('tt tacit train ds_8k2m --steps 5000 --seeds 3')
-  await expect(page.getByTestId('step-train-last-run-command').getByTestId('command')).toHaveText('tt tacit train ds_8k2m --steps 20000 --seeds 3')
+  await expect(command(page, 'train')).toHaveText('tt robotics demo train ds_8k2m --steps 5000 --seeds 3')
+  await expect(page.getByTestId('step-train-last-run-command').getByTestId('command')).toHaveText('tt robotics demo train ds_8k2m --steps 20000 --seeds 3')
 })
 
 test('deploy serves the policy, says how it matches training, and stops', async ({ page }) => {
   test.setTimeout(60_000)
   await page.goto('/skills/sk_sort#step-deploy')
-  await expect(command(page, 'deploy')).toHaveText('tt tacit deploy tr_5q1x')
+  await expect(command(page, 'deploy')).toHaveText('tt robotics demo deploy tr_5q1x')
   await page.getByTestId('step-deploy-run').click()
   await expect(panel(page, 'deploy')).toHaveAttribute('data-status', 'done', { timeout: 30_000 })
   const status = page.getByTestId('deploy-status')
@@ -283,7 +283,7 @@ test('deploy serves the policy, says how it matches training, and stops', async 
   await expect(status).toContainText('p50 1.80 ms, p99 4.60 ms')
   // a soak against the server: its command first, then the deploy step follows the soak job
   await page.getByTestId('soak-minutes').locator('input').fill('10')
-  await expect(page.getByTestId('soak-command').getByTestId('command')).toHaveText('tt tacit deploy tr_5q1x --soak 10m')
+  await expect(page.getByTestId('soak-command').getByTestId('command')).toHaveText('tt robotics demo deploy tr_5q1x --soak 10m')
   await page.getByTestId('soak-start').click()
   await expect(panel(page, 'deploy')).toHaveAttribute('data-status', /queued|running/)
   await expect(page.getByTestId('soak-start')).toBeDisabled()

@@ -23,7 +23,7 @@ test('New skill: visible labels, consent, and a command preview that follows the
   // the command needs a video to name (DECISIONS 32); until then the page says so
   await page.locator('input[type="file"]').setInputFiles(VIDEO)
   const cmd = page.locator(CMD).first()
-  await expect(cmd).toHaveText(/^tt tacit skill ingest /)
+  await expect(cmd).toHaveText(/^tt robotics demo skill ingest /)
   await name.fill('Kit bracket set')
   await expect(cmd, 'the preview quotes the title').toContainText(`--title 'Kit bracket set'`)
   await expert.fill('Maria Chen')
@@ -69,7 +69,7 @@ test('New skill from an upload becomes a ready skill on the real models', async 
   // The preview is the terminal equivalent (upload and process: `skill ingest <video> --title --expert --consent`);
   // the job the UI starts is the process half, `skill process <id>`. The flags live on the skill.
   for (const flag of [`--title '${title}'`, `--expert 'Dana Ruiz'`, '--consent']) expect(preview, 'the preview had the flag').toContain(flag)
-  expect(job.cli).toBe(`tt tacit skill process ${id}`)
+  expect(job.cli).toBe(`tt robotics demo skill process ${id}`)
   expect(sk.title).toBe(title)
   expect(typeof sk.expert === 'string' ? sk.expert : sk.expert?.name).toBe('Dana Ruiz')
   expect(sk.consent?.motion_data, 'consent recorded').toBe(true)

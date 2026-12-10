@@ -24,8 +24,8 @@ describe('copyText', () => {
     setClipboard(writeText)
     const exec = vi.fn().mockReturnValue(true)
     document.execCommand = exec
-    await expect(copyText('tt tacit status')).resolves.toBe('clipboard')
-    expect(writeText).toHaveBeenCalledWith('tt tacit status')
+    await expect(copyText('tt robotics status')).resolves.toBe('clipboard')
+    expect(writeText).toHaveBeenCalledWith('tt robotics status')
     expect(exec).not.toHaveBeenCalled()
   })
 
@@ -38,8 +38,8 @@ describe('copyText', () => {
       copied = cmd === 'copy' && ta ? ta.value.slice(ta.selectionStart, ta.selectionEnd) : ''
       return true
     })
-    await expect(copyText("tt tacit skill ingest 'my clip.mp4'")).resolves.toBe('fallback')
-    expect(copied).toBe("tt tacit skill ingest 'my clip.mp4'")
+    await expect(copyText("tt robotics demo skill ingest 'my clip.mp4'")).resolves.toBe('fallback')
+    expect(copied).toBe("tt robotics demo skill ingest 'my clip.mp4'")
     // the textarea is gone again
     expect(document.querySelector('textarea')).toBeNull()
   })
