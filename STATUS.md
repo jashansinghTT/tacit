@@ -6,7 +6,7 @@
 
 ## v3: the `tt robotics` experience (in progress)
 
-Updated: 2026-12-10 18:06 UTC by the lead (tt-robotics-v3-lead)
+Updated: 2026-12-10 18:09 UTC by the lead (tt-robotics-v3-lead)
 
 **State: running, nothing merged yet.** The v3 team finishes every ticket of DEVSTACK-673 ("tt robotics", 674-687 and
 706 without the org transfer) inside this repository, with tt-cli as a thin forwarder (`tt robotics …` → `tt-robotics
@@ -16,10 +16,10 @@ Updated: 2026-12-10 18:06 UTC by the lead (tt-robotics-v3-lead)
 
 **Works end to end:** nothing new in v3 yet. The v2 demo stack still serves (below).
 
-**Runs where (18:03 UTC):** tmux `tt-robotics-v3`, workers core, policy, train, ui, cli live since 17:32 UTC (data,
+**Runs where (18:12 UTC):** tmux `tt-robotics-v3`, workers core, policy, train, ui, cli live since 17:32 UTC (data,
 qa, docs staged). Chips 0-2 → core: vision co-host (chip 0, :21000-21004), speech co-host (chip 1, :21010-21013),
-gpt-oss-20b (chip 2, :21020, answers; Docker's own healthcheck says "unhealthy"). Chip 3 → policy: free since
-17:57 UTC (GR00T N1.7 stopped). App 2.0.0b2 on :8710 answers. Disk: 295 GB free.
+gpt-oss-20b (chip 2, :21020, answers; Docker's own healthcheck says "unhealthy"). Chip 3 → policy: GR00T N1.7 stopped
+17:57 UTC; GR00T N1.6 container up since about 18:06 UTC, booting. App 2.0.0b2 on :8710 answers. Disk: 272 GB free.
 
 **Found and fixed (v3 D17-D19):** from about 16:57 to 17:57 UTC every fresh open of a chip blocked inside the driver,
 so `tt-smi` and `tt model list`/`tt serve` (which call it with no timeout) hung. The cause was GR00T N1.7, spinning on
@@ -32,7 +32,9 @@ the Hub is fast (about 10 MB/s for model weights).
 Hub-tagged robotics bundles) on `jashan/tt-robotics`; its integration tt is in staging. core's `list` reads the device
 from sysfs (`--hw p300x2`, 0.6 s). policy's slice 1 is committed on `v3/policy` (contract, schemas, fixtures for all
 four bundles, the reference server on the contract, `spec`, `check`); GR00T N1.6 is being served on chip 3 since
-18:01 UTC (image loaded, weights downloading).
+18:01 UTC (image loaded, weights downloading). ui's information architecture is approved (v3 D21): Models is the
+home page (Running, Models, Stacks), Robotics and Reference app groups in the sidebar; it merges after core's
+`list` slice, with the list on the real API.
 
 **Needs you:** nothing now. Later: push and tag, the tt-cli PR (and the tt-smi timeout issue), the org moves, Jira
 updates (drafts in `.orchestration/v3/tickets/`).

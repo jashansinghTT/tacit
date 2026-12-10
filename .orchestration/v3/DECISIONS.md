@@ -144,3 +144,14 @@ Numbered, newest last, one paragraph each: what was decided and why. Cite them a
     card edits `app.py` either (CONTRACT 3; this replaces "one line in app.py" in the policy and train cards). Why: three cards
     were about to create or edit the same two files, and a merge conflict there costs a review round each time.
 
+21. **The UI's information architecture is approved; a UI slice merges once main can back it (lead, 2026-12-10).**
+    ui's step 1 (`evidence/ui/ia.md`): Models is `/` (Running, Models, Stacks; a running policy gets
+    `/models/:name`), the sidebar groups Robotics and Reference app with Runs and Box below both (every job,
+    robotics ones too, lands in Runs), Train and Datasets arrive with their pages, no placeholders. A UI slice
+    merges into main after the core slice that serves its first endpoint (for step 1: `GET /api/robotics/models`),
+    with that section on the real API; a section whose endpoint is not on main yet answers 404 there, and the real
+    build then shows one plain line naming the command that will back it, not a failure card. The mock stays the
+    box as it is (tt's real verified flags and shapes, plus one invented unverified row to exercise the
+    confirmation). Why: main must work for a person in a browser at every merge (D14), without holding the UI
+    back until every endpoint exists.
+

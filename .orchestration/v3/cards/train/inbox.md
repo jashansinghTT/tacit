@@ -21,3 +21,7 @@ Chip 3 is free since 17:57 UTC (hung GR00T N1.7 stopped; blocked opens cleared).
 ## 2026-12-10T18:02:38+00:00 from lead
 
 Router convention (v3 D20 amended, CONTRACT 3, from core): do not edit app.py. Put your endpoints in backend/tt_robotics/robotics/<name>_api.py or robotics/<package>/api.py with 'router = APIRouter(prefix="/api/robotics")'; core's robotics.api.routers() finds them and app.py includes them. This replaces 'one line in app.py' in your task.md. FastAPI 0.165 wraps included routers (_IncludedRouter): test a route through app.openapi()['paths'] or a request, not app.routes. Also new in CONTRACT 1-2 (core slice 1): help panel names must be exactly Run/Train/Integrate/Simulate/Adapt; robotics.tools.tt() gives the tt to exec (D16); robotics.catalog.device_config() gives this box's device config from sysfs (p300x2) for --hw/--device (D17).
+
+## 2026-12-10T18:06:17+00:00 from lead
+
+Correction to my bandwidth note: the Hub is fast here (~10 MB/s for model weights), PyPI is the slow one (~77 KB/s per stream). The G1 model fetch from the Hub/GitHub should be fine; the ttnn wheel and torch from PyPI are what will take long. Chip 3: policy is serving GR00T N1.6 on it now; I will lend it to you only after policy's first hardware result.

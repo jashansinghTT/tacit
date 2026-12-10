@@ -24,7 +24,7 @@ real browser on the real backend (v3 D14).
 | # | Done means | How | Status |
 |---|---|---|---|
 | 675.1 | `tt robotics --help` shows the group and its subcommands in developer order | human: `tt robotics --help` through the forwarder build | PENDING |
-| 675.2 | On this box, `tt robotics list` shows the GR00T and X-VLA bundles and nothing that is not a robotics model (perception models marked as such, v3 D5) | human | PENDING |
+| 675.2 | On this box, `tt robotics list` shows the GR00T and X-VLA bundles and nothing that is not a robotics model (perception models marked as such, v3 D5); today the Hub tags six (GR00T N1.5, N1.6, N1.7, X-VLA, RLDX-1-PT, RLDX-1-PT-IMG; v3 D18) | human | PENDING |
 | 675.3 | Verified and unverified bundles differ visibly in the table and in `--json` | human + test | PENDING |
 | 675.4 | `tt robotics list` and `tt model list` return the same data for the same model | test comparing both JSONs on this box | PENDING |
 | 675.5 | Tests cover the filter and the JSON shape | tests | PENDING |

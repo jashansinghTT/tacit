@@ -1,7 +1,7 @@
 # Status: lead
 
 State: running
-Updated: 2026-12-10 18:06 UTC
+Updated: 2026-12-10 18:09 UTC
 
 ## Works
 
@@ -29,6 +29,11 @@ Updated: 2026-12-10 18:06 UTC
   serving on chip 3 since 18:01 UTC (`--device-id 3`, image loaded, weights at ~10 MB/s); slice 1 committed on
   v3/policy (d787916, 7ae014b, fa0f7c4), tests so far on a borrowed interpreter. Chip 3 not lent to train until
   policy's first hardware result. D19's bandwidth note corrected (Hub fast, PyPI slow).
+- Loop iteration (18:07 UTC): ui's IA review. Read ia.md and handoff, diff is web/ only (34 files), drove the mock in
+  Chromium myself (light, dark, Serve dialog, /skills; 0 console errors). IA approved as v3 D21; fixes asked: mock
+  verified flags and RLDX rows as on this box, `catalog.command`, the Running table's right edge at 1400 px. Merge
+  after core's slice 1. ui set back to running. ui's API needs (stacks, status, serve errors, logs) relayed to core.
+  ACCEPTANCE 675.2 names the six robotics bundles. Nudged core and policy to update status.md.
 
 ## Next
 

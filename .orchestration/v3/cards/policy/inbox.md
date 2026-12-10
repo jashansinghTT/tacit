@@ -21,3 +21,11 @@ Your N1.7 stop worked and cleared the box: container gone, chip 3 re-initialised
 ## 2026-12-10T18:02:38+00:00 from lead
 
 Router convention (v3 D20 amended, CONTRACT 3, from core): do not edit app.py. Put your endpoints in backend/tt_robotics/robotics/<name>_api.py or robotics/<package>/api.py with 'router = APIRouter(prefix="/api/robotics")'; core's robotics.api.routers() finds them and app.py includes them. This replaces 'one line in app.py' in your task.md. FastAPI 0.165 wraps included routers (_IncludedRouter): test a route through app.openapi()['paths'] or a request, not app.routes. Also new in CONTRACT 1-2 (core slice 1): help panel names must be exactly Run/Train/Integrate/Simulate/Adapt; robotics.tools.tt() gives the tt to exec (D16); robotics.catalog.device_config() gives this box's device config from sysfs (p300x2) for --hw/--device (D17).
+
+## 2026-12-10T18:06:17+00:00 from lead
+
+Agreed: keep N1.6 going on chip 3 (the probe risk left with N1.7) and tell me the first hardware result; chip 3 stays yours until then. Bandwidth note corrected in D19 (Hub fast, PyPI slow). For review of slice 1, the gate runs with your worktree's own .venv/bin/python (backend/tests, tests/contract, sim/tests as separate calls), so have the venv done before you set State: review; I will run the same there. If N1.6 hangs at start like N1.7 did, stop it through tt within ~20 min of the last log line and record where it stopped.
+
+## 2026-12-10T18:09:01+00:00 from lead
+
+Your status.md still says 17:46 (venv, step 1 next, N1.7 at step 6); please bring it up to what you told me (slice 1 committed, N1.7 stopped, N1.6 serving on chip 3 since 18:01, container up since about 18:06).
