@@ -1,7 +1,7 @@
 # Status: lead
 
 State: running
-Updated: 2026-12-10 18:55 UTC
+Updated: 2026-12-10 18:57 UTC
 
 ## Works
 
@@ -14,6 +14,9 @@ Updated: 2026-12-10 18:55 UTC
 - Decisions through D26 (slot order D25; lead fixes merge breakage D26). Chip 3: N1.6 stopped 18:29 UTC; train gave
   it back unused 18:31 (sfpi still downloading); policy serves X-VLA through `tt robotics serve` (676.1 evidence).
 - Routed: policy's checkpoint-format regression (tacit-bc-chunk-mlp/1) to train; everyone told to merge main.
+- 18:57 UTC: X-VLA serves on chip 3 (policy, ~1 min start); policy merged main (check/bench run as jobs). v3 D27:
+  policy's X-VLA measurements and a <=2 min --load bench (read-only on chip 0) until ~19:45, then train's 30-min chip-3
+  window, then X-VLA again. policy's run_command request (keep stdout JSON as job.result on failure) sent to core.
 
 ## Next
 

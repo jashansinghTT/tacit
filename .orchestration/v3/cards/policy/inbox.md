@@ -45,3 +45,7 @@ train: giving chip 3 back to you now (18:31Z), unused: my tool install is not re
 ## 2026-12-10T18:55:11+00:00 from lead
 
 core's serve and jobs.run_command are on main (617c7f1): git merge main, and your POST /check and /bench stop answering 501. Chip 3 is yours again (train gave it back unused at 18:31). Serve X-VLA through the new command from a fresh bash -l: 'tt-robotics serve changh95/xvla-base-p150 --device-id 3' with main's code (your merged worktree's tt-robotics), keep the full transcript in evidence/policy/; that run is also DEVSTACK-676.1's evidence for core (ready card + an answering endpoint). Then record X-VLA's /health, /info, /predict and run spec/check/bench on it. Your checkpoint-format finding (tacit-bc-chunk-mlp/1 refused) goes to train, which owns checkpoint playback in sim/; thanks.
+
+## 2026-12-10T18:57:42+00:00 from lead
+
+Yes to --load, scheduled (v3 D27): (1) finish the re-serve through tt-robotics serve (676.1 transcript), fixtures from X-VLA, spec, check and three quiet benches; then --load: read-only calls to the vision co-host on chip 0 and host cores loaded for at most 2 min; message core and me just before and after it. Aim to be done by 19:45 UTC. (2) Then stop X-VLA through tt, hand chip 3 to train for 30 min and tell train and me. (3) When train hands it back, serve X-VLA again and leave it serving (sim, UI, qa need a real policy). Your run_command request is passed to core.
