@@ -72,6 +72,12 @@ def tool_dir() -> Path:
     return config.HOME / "tools" / "tt_rsl_rl"
 
 
+def downloads_dir() -> Path:
+    """Downloads kept per user, as uv keeps its wheels: a second TT-Robotics home (a checkout, the installed tool) does
+    not fetch the 80 MB toolchain again. Each file is checked by its sha256 before use."""
+    return Path(os.environ.get("XDG_CACHE_HOME") or Path.home() / ".cache") / "tt-robotics" / "downloads"
+
+
 @dataclass(frozen=True)
 class Tool:
     """An installed tt_rsl_rl: where its checkout and its interpreter are."""
@@ -212,7 +218,8 @@ class _Installer:
         if want and want != SFPI_VERSION:
             raise Failure("The ttnn wheel expects another sfpi toolchain", detail=f"wheel: {want}, pinned: {SFPI_VERSION}",
                           consequence="Kernels could not be compiled.")
-        archive = self.tool.root / f"sfpi_{SFPI_VERSION}_x86_64_debian.txz"
+        archive = downloads_dir() / f"sfpi_{SFPI_VERSION}_x86_64_debian.txz"
+        archive.parent.mkdir(parents=True, exist_ok=True)
         what = f"download the sfpi {SFPI_VERSION} toolchain"
         if not (archive.exists() and _sha256(archive) == SFPI_SHA256):
             _download(SFPI_URL, archive, what, self.tool.log)
@@ -231,7 +238,6 @@ class _Installer:
         shutil.rmtree(runtime / "sfpi", ignore_errors=True)
         (staging / "sfpi").rename(runtime / "sfpi")
         shutil.rmtree(staging, ignore_errors=True)
-        archive.unlink()
         if _sfpi_version(runtime / "sfpi") != SFPI_VERSION:
             raise Failure(f"The sfpi {SFPI_VERSION} archive did not unpack as expected", detail=f"into {tilde(runtime)}")
 

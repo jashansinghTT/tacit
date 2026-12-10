@@ -217,12 +217,13 @@ def test_an_sfpi_download_with_the_wrong_sha256_is_deleted_and_refused(tmp_path,
     runtime.mkdir(parents=True)
     t = tool.Tool(tmp_path / "tool")
     t.root.mkdir()
+    monkeypatch.setattr(tool, "downloads_dir", lambda: tmp_path / "downloads")
     monkeypatch.setattr(tool, "_ttnn_runtime", lambda _t: runtime)
     monkeypatch.setattr(tool, "_download", lambda url, dest, what, log: dest.write_bytes(b"not the toolchain"))
     with pytest.raises(Failure) as e:
         tool._Installer(t, Ui()).install_sfpi()
     assert "does not match its sha256" in e.value.cause
-    assert not list(t.root.glob("*.txz")) and not (runtime / "sfpi").exists()
+    assert not list((tmp_path / "downloads").glob("*.txz")) and not (runtime / "sfpi").exists()
 
 
 def test_the_wheels_sfpi_version_is_read_from_its_shell_fragment(tmp_path):
@@ -624,7 +625,9 @@ def test_the_sfpi_toolchain_is_unpacked_whole_into_the_ttnn_runtime(tmp_path, mo
     (src / "riscv-tt-elf-gcc").chmod(0o755)
     t = tool.Tool(tmp_path / "tool")
     t.root.mkdir()
-    archive = t.root / f"sfpi_{tool.SFPI_VERSION}_x86_64_debian.txz"
+    monkeypatch.setattr(tool, "downloads_dir", lambda: tmp_path / "downloads")
+    (tmp_path / "downloads").mkdir()
+    archive = tmp_path / "downloads" / f"sfpi_{tool.SFPI_VERSION}_x86_64_debian.txz"
     with tarfile.open(archive, "w:xz") as tar:
         tar.add(tmp_path / "src" / "sfpi", arcname="sfpi")
     runtime = tmp_path / "ttnn" / "runtime"
@@ -633,7 +636,7 @@ def test_the_sfpi_toolchain_is_unpacked_whole_into_the_ttnn_runtime(tmp_path, mo
     monkeypatch.setattr(tool, "SFPI_SHA256", hashlib.sha256(archive.read_bytes()).hexdigest())
     tool._Installer(t, Ui()).install_sfpi()
     assert tool._sfpi_version(runtime / "sfpi") == "7.89.0" and not (runtime / "sfpi" / "old").exists()
-    assert not archive.exists() and not (runtime / ".sfpi-unpacking").exists()
+    assert archive.exists() and not (runtime / ".sfpi-unpacking").exists()      # kept for the next home: no second download
 
 
 def test_the_app_serves_the_train_sim_and_chips_endpoints():
