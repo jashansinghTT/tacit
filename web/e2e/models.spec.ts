@@ -104,7 +104,8 @@ test('verified and unverified bundles differ at a glance, and the list command f
   await page.getByTestId('catalog-role-all').click()
 
   await page.getByTestId('catalog-cached').click()
-  await expect(page.getByTestId('catalog-command').getByTestId('command')).toHaveText('tt model list --include-unverified --json --cached --hw p300x2')
+  await expect(catalog.locator('tbody tr')).toHaveCount(9)
+  await expect(page.getByTestId('catalog-command').getByTestId('command')).toHaveText('tt model list --include-unverified --json --hw p300x2')
   await expect(page.getByTestId(`model-${UNVERIFIED}`)).toHaveCount(0)
   await expect(page.getByTestId('model-changh95/RLDX-1-PT-p150')).toHaveCount(0)
   await page.getByTestId('catalog-cached').click()

@@ -38,7 +38,8 @@ describe('mock /api/robotics', () => {
     expect(all.models.every((r) => r.command === `tt robotics serve ${r.id}`)).toBe(true)
     expect(all.models.some((r) => !r.runs_here)).toBe(false)
     const wide = call<CatalogResponse>('GET', '/api/robotics/models?all=1&cached=1')
-    expect(wide.catalog.command).toBe('tt model list --include-unverified --json --cached --all')
+    // on disk only is TT-Robotics' filter: tt's command changes only with --all
+    expect(wide.catalog.command).toBe('tt model list --include-unverified --json --all')
     expect(wide.models.every((r) => r.cached)).toBe(true)
   })
 

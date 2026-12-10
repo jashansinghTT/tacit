@@ -329,8 +329,9 @@ export function roboticsRoutes(): Route[] {
     ['GET', /^\/api\/robotics\/models$/, ({ url }) => {
       const all = flag(url, 'all')
       const cached = flag(url, 'cached')
-      // core's Listing: the rows, and where and when they were read (tt's own command, CONTRACT 2)
-      const command = renderTt(['model', 'list'], { include_unverified: true, json: true, cached, all, hw: all ? null : 'p300x2' }).command
+      // core's Listing: the rows, and where and when they were read (tt's own command, CONTRACT 2); `cached` is
+      // TT-Robotics' own filter on the same rows, so tt's command does not change with it
+      const command = renderTt(['model', 'list'], { include_unverified: true, json: true, all, hw: all ? null : 'p300x2' }).command
       const mode = setting('tt-robotics.mock.catalog')
       const failed = 'tt model list timed out after 60 s'
       if (mode === 'down') throw new MockHttpError(502, 'catalog_unavailable', `tt's catalog could not be read: ${failed}`, { next_step: command })
