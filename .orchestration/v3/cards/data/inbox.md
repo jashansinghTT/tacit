@@ -17,3 +17,7 @@ ui proposes the shapes the Datasets page reads (evidence/ui/proposal-apis.md, 'F
 ## 2026-12-10T20:14:24+00:00 from lead
 
 main has train slice 1 (c0d0eaa): tt robotics train, sim --checkpoint, chips (GET /chips, /train/tasks, /train/runs, /train/runs/{id}/metrics, POST /train, POST /sim, GET /sim/{id}/video). git merge main at your next clean point.
+
+## 2026-12-10T20:41:16+00:00 from lead
+
+Heads-up (v3 D30): from about 20:45 UTC core runs the cold cycle of the demo stack: chips 0-2 (vision, speech, llm) go down and come back; then train's --take-chips window on chips 0-2. Do not measure or rely on chips 0-2 until core says the stack is back. main now has core slice 4 (stacks, demo on a stack file; 14fcf0b): git merge main at your next clean point.

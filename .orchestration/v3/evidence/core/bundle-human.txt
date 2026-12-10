@@ -1,0 +1,26 @@
+# bundle / stacks-shape pass, Thu Dec 10 08:26:25 PM UTC 2026, branch 53a21ab
+
+$ tt-robotics status --json | python3 -c "import json,sys; d=json.load(sys.stdin); [print(f\"{m[\"name\"]:<16} {m[\"model\"]:<44} bundle={m[\"bundle\"]}\") for m in d[\"models\"]]"
+# 20:26:25Z
+xvla-base-p150   changh95/xvla-base-p150                      bundle=changh95/xvla-base-p150
+hamer            HaMeR                                        bundle=tacit/cohost-vision
+gaze             Gaze-LLE                                     bundle=tacit/cohost-vision
+rfdetr           RF-DETR                                      bundle=tacit/cohost-vision
+vggt             VGGT-1B                                      bundle=tacit/cohost-vision
+whisper          Whisper large-v3                             bundle=jashansinghTT/cohost-speech-blackhole
+s2pro            S2 Pro                                       bundle=jashansinghTT/cohost-speech-blackhole
+music3           MiniMax Music 3                              bundle=jashansinghTT/cohost-speech-blackhole
+llm              jashansinghTT/gpt-oss-20b-blackhole-fast     bundle=jashansinghTT/gpt-oss-20b-blackhole-fast
+[exit 0]
+
+$ python3 -c "from fastapi.testclient import TestClient; from tt_robotics.app import app; import json; d=TestClient(app).get(\"/api/robotics/stacks\").json(); ui={\"name\",\"path\",\"description\",\"instances\",\"state\",\"commands\"}; [print(s[\"name\"], s[\"state\"], \"ui keys present:\", ui <= set(s), \"| instance keys:\", sorted(s[\"instances\"][0]), \"| commands:\", sorted(s[\"commands\"])) for s in d[\"stacks\"]]"
+# 20:26:27Z
+/home/jashan/tacit-wt/v3-core/.venv/lib/python3.12/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+  from starlette.testclient import TestClient as TestClient  # noqa
+2026-12-10 20:26:28,343 INFO OpenGL.acceleratesupport: No OpenGL_accelerate module loaded: No module named 'OpenGL_accelerate'
+2026-12-10 20:26:29,342 INFO httpx: HTTP Request: GET http://testserver/api/robotics/stacks "HTTP/1.1 200 OK"
+policy-perception up ui keys present: True | instance keys: ['chips', 'container', 'model', 'name', 'port', 'started_by_stack', 'state', 'why'] | commands: ['serve', 'status', 'stop']
+reference up ui keys present: True | instance keys: ['chips', 'container', 'model', 'name', 'port', 'started_by_stack', 'state', 'why'] | commands: ['serve', 'status', 'stop']
+[exit 0]
+
+# done Thu Dec 10 08:26:30 PM UTC 2026

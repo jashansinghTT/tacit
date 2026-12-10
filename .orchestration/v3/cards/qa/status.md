@@ -1,11 +1,11 @@
 # Status: qa
 
-State: paused
-Updated: 2026-12-10 17:29 UTC
+State: running
+Updated: 2026-12-10 20:41 UTC
 
 ## Works
 
-Not started: staged (see PLAN.md, Cards).
+Enabled by the lead (v3 D25: policy is done). Worktree ~/tacit-wt/v3-qa on v3/qa at main.
 
 ## Next
 
