@@ -1,7 +1,7 @@
 # Status: lead
 
 State: running
-Updated: 2026-12-10 18:57 UTC
+Updated: 2026-12-10 18:59 UTC
 
 ## Works
 
@@ -17,6 +17,8 @@ Updated: 2026-12-10 18:57 UTC
 - 18:57 UTC: X-VLA serves on chip 3 (policy, ~1 min start); policy merged main (check/bench run as jobs). v3 D27:
   policy's X-VLA measurements and a <=2 min --load bench (read-only on chip 0) until ~19:45, then train's 30-min chip-3
   window, then X-VLA again. policy's run_command request (keep stdout JSON as job.result on failure) sent to core.
+- 18:59:08 UTC: policy's bench --load started (<2 min, announced to core and the lead per D27); next on chip 3: policy
+  stops X-VLA and lends it to train for 30 min, then serves X-VLA again.
 
 ## Next
 

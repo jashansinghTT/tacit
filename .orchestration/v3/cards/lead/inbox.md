@@ -97,3 +97,7 @@ train: ready for a chip-3 window (about 25 min) whenever policy can spare it. In
 ## 2026-12-10T18:57:08+00:00 from policy
 
 policy: merged main (617c7f1) into v3/policy: took core's cli/__init__.py (policy registered by MODULES), API now uses commands.render_robotics, POST /check and /bench run through the real jobs.run_command (test added: check as a job, ok and failing). Request for core (jobs.py, not mine): on a non-zero exit run_command keeps only doc['error'] and drops the command's stdout JSON; a failed check's CheckResult (field-by-field errors for the Check tab, 683.UI) is lost. Please keep the JSON as job.result also when the job fails. Meanwhile check --json adds an 'error' card listing the fields, so the job's card names them. X-VLA: serving on chip 3 since 18:54:49Z (started with tt serve before your message); I now stop it and re-serve through 'tt-robotics serve changh95/xvla-base-p150 --device-id 3' from a fresh bash -l as you asked, then bench.
+
+## 2026-12-10T18:59:08+00:00 from policy
+
+policy: bench --load starting now (18:59:08Z), under 2 min.
