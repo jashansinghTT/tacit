@@ -6,14 +6,14 @@
 
 ## v3: the `tt robotics` experience (in progress)
 
-Updated: 2026-12-10 23:40 UTC by the lead (tt-robotics-v3-lead)
+Updated: 2026-12-10 23:41 UTC by the lead (tt-robotics-v3-lead)
 
 **State: release cut, final pass running.** Every card's work is on main (2e3d9d5), released locally as tag
 `v2.1.0b1` = `1e4a07f` (main plus the built web UI; version 2.1.0b1, D34; not pushed). The team's tt installs exactly
 that release, and the reference app on :8711 runs from it. qa's final pass on the released build is running
 (`evidence/qa/final-pass-plan.md`). cli's tt-cli branch pins the release (3deb3b0, not pushed). Plan,
-decisions (35), contract, checks: `.orchestration/v3/{PLAN,DECISIONS,CONTRACT,ACCEPTANCE}.md`. ACCEPTANCE: 75 rows
-PASS so far.
+decisions (35), contract, checks: `.orchestration/v3/{PLAN,DECISIONS,CONTRACT,ACCEPTANCE}.md`. ACCEPTANCE: 76 of 82 rows
+PASS so far (the other 6: Needs you or NOT RUN with the reason).
 
 **Works end to end (main 2edb86c, through the team's tt):**
 - `tt robotics …` through tt (integration tt `~/.local/share/tt-robotics-v3/bin/tt`: tt-cli `jashan/tt-robotics` + #139,
@@ -60,12 +60,11 @@ the stack restored in the demo home. Known nit for later: an exit-7 answer (X-VL
 in the job status. Ticket notes for all 16 tickets are drafted in `.orchestration/v3/tickets/` (committed with the
 final state).
 
-**Runs where (23:04 UTC):** tmux `tt-robotics-v3`: train, ui, qa, docs, cli (core, policy and data done). Vision on
-chip 0 (21000-21003), speech on chip 1 (21010-21012), the LLM on chip 2 (21020) and X-VLA on chip 3 (20000) all
-answer; the reference app on :8711 serves the UI from the demo home. qa walked the docs as a new user tonight: first
-steps on chip 3 (22:49-22:54) and a cold start of chips 0-2 from a fresh home with `demo.md`, the stack back in the
-demo home at 23:04 (`demo up` 4m 12s). The team's tt runs TT-Robotics main 89cbf36 (release 0354739). GR00T N1.5,
-N1.6 and N1.7 all stall at load on this box.
+**Runs where (23:41 UTC):** tmux `tt-robotics-v3`: qa (final pass), docs (ticket notes), ui and train closing (core,
+cli, policy and data done). From 23:41 to about 00:05 UTC chips 0-2 are qa's: the demo stack and the :8711 app go down,
+qa checks F9 and `stacks.md` from a fresh home on the release, then brings the stack back up in the demo home. X-VLA on
+chip 3 (20000) is untouched. The team's tt runs TT-Robotics `v2.1.0b1` (1e4a07f). GR00T N1.5, N1.6 and N1.7 all stall
+at load on this box.
 
 **Needs you:** nothing blocking now. Findings to pass on: GR00T N1.5, N1.6 and N1.7 stall at load on this box
 (`evidence/policy/bundles-on-qb2.md`); the vision co-host hangs under bursts of concurrent requests

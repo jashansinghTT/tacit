@@ -1,7 +1,7 @@
 # Status: lead
 
 State: running
-Updated: 2026-12-10 23:40 UTC
+Updated: 2026-12-10 23:41 UTC
 
 ## Works
 
@@ -266,6 +266,10 @@ Updated: 2026-12-10 23:40 UTC
 - 23:40-23:40 UTC: cli 3deb3b0 (tt-cli pin = 1e4a07f, README links GUIDE.md; suite 2102/11) accepted. ui proposed a
   Train-page take-chips option (needs a take_chips API field): deferred as a follow-up (D35: no new features after the
   tag; no row asks for it; a page that stops served models needs its own review); ui writes its design into handoff.
+
+- 23:41-23:41 UTC: qa's final-pass window on chips 0-2 started 23:41 (demo down, F9 with vision absent, stacks.md as
+  written, demo up again from the demo home). 706.2 PASS locally (tag v2.1.0b1, pin, team's tt), fetch from GitHub
+  Needs you: 76 of 82 rows PASS. docs re-opened to refresh the 16 ticket notes (stale from 22:08) from ACCEPTANCE.
 
 ## Next
 
