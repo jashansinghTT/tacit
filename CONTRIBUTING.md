@@ -28,6 +28,62 @@ Larger changes land more smoothly when discussed in an issue first. Keep a pull
 request to one thing, with commits that are small, have an imperative subject
 and a body that says why.
 
+## Where to send a change
+
+`tt robotics` spans three repositories. Send a pull request to the one that owns what you change:
+
+| What | Repository |
+|---|---|
+| The `tt robotics` commands, the policy-server contract, the web UI, the reference app, the stack files | this repository |
+| The `tt robotics` forwarder itself (it installs TT-Robotics and passes every argument on unchanged) | [tenstorrent/tt-cli](https://github.com/tenstorrent/tt-cli) |
+| How a bundle is packaged, pulled, served and stopped (`tt-model`, deployment files, co-hosts) | [tenstorrent/tt-model-manager](https://github.com/tenstorrent/tt-model-manager) |
+| A robot policy's own server (its `/info`, `/predict`, timing) | the bundle's repository, through its author |
+
+## Where the code for each command lives
+
+Each command is a thin command-line layer over a library function; the web UI's `/api/robotics/*` endpoints call
+the same functions, or run the exact command the page shows as a job.
+
+| Command | Command line | Library and API |
+|---|---|---|
+| `list`, `serve`, `status`, `stop`, `logs` | `backend/tt_robotics/cli/run.py` | `robotics/catalog.py`, `serving.py`, `running.py`, `stacks.py`, `api.py` |
+| `spec`, `check`, `bench` | `cli/policy.py` | `robotics/policy/` (`contract.py` is the contract, `adapter.py` the one adapter) |
+| `train` | `cli/train.py` | `robotics/train/` (`tool.py` installs tt_rsl_rl, `driver.py` runs it), `robotics/chips.py` |
+| `sim` | `cli/simulate.py` | `robotics/sim/`, and `sim/tt_robotics_sim/` for the MuJoCo scenes |
+| `dataset`, `finetune` | `cli/adapt.py` | `robotics/data/` |
+| `demo`, `ui` | `cli/demo.py` and the modules it registers | `backend/tt_robotics/stack.py`, `recipes/`, the app in `app.py` |
+
+Paths under `robotics/` and `cli/` are in `backend/tt_robotics/`. The web pages are in `web/src/pages/` (`Models`,
+`Model`, `Train`, `Datasets` for the robotics section). Stack files are in `stacks/`.
+
+A new command goes in its stage's module with `register(app)` and that stage's `rich_help_panel`; `cli/__init__.py`
+holds the order of the panels and verbs. Every command ships with its documentation: a walkthrough in
+`docs/robotics/` with a reference section that quotes the command's help and lists every option.
+`backend/tests/test_docs_help.py` fails until the help and the walkthrough agree.
+
+## Adding a robot policy
+
+TT-Robotics has no code per model: `spec`, `check`, `bench`, `sim` and `dataset validate` read everything from the
+[policy-server contract](docs/POLICY-SERVER.md). To make a new policy work with every command:
+
+1. **Serve the contract.** `GET /health`, `GET /info` with structured `inputs` (cameras, frames per camera, state
+   groups and widths, action groups and the horizon), `POST /predict` with `timing_ms` (`total`, and `device` for the
+   time on the chip), and a `GET /demo` request with its expected output so `check` can compare. The JSON Schemas in
+   `schemas/policy-server/` are the machine-checkable form.
+2. **Check it.** Serve it (`tt robotics serve`, or any server on a URL) and run `tt robotics spec URL`, then
+   `tt robotics check URL`: it names any field that does not follow the contract. `tt robotics bench URL` times it.
+3. **Make it findable.** Package it as a tt-model bundle (tt-model-manager's `docs/container_packages.md` and `docs/publishing.md`) and tag its Hugging
+   Face repository `pipeline_tag: robotics`: `tt robotics list` shows exactly the bundles tt's catalog has with that
+   tag.
+4. **Record it.** `tt robotics check URL --record tests/fixtures/policy/<bundle>` saves its `/health`, `/info`,
+   `/demo` and `/predict` answers; add a `source.json` that says what was recorded, where and when. The backend
+   suite then checks the bundle without a chip, and `test_the_library_has_no_per_model_code` keeps the library free
+   of per-model code.
+
+A server that predates the contract can be read through an adapter, as X-VLA is (`robotics/policy/adapter.py`,
+recognised by the shape of its `/info`, never by name). That is the exception: the better fix is a patch to the
+bundle's server, sent to its author.
+
 ## Development
 
 You need Python 3.12 with [uv](https://github.com/astral-sh/uv), and Node 24 for
