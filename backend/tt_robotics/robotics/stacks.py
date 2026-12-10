@@ -255,14 +255,17 @@ def _owner(container, inst: Instance, stack: Stack) -> str:
 
 
 def _chip_holders() -> dict:
-    """chip -> Holder for every held chip (train's `chips.holders`: driver pids, containers, TT-Robotics claims),
-    leaving out this process's own claims (`train --take-chips` restores while it holds its chips)."""
+    """chip -> Holder for every held chip (train's `chips.holders`: driver pids, containers, TT-Robotics claims; the
+    telemetry readers that keep every chip open are watchers there, not holders), leaving out this process's own
+    claims (`train --take-chips` restores while it holds its chips) and "unknown" (a driver that lists no processes:
+    docker's view above is what there is, as before)."""
     from . import chips
     try:
         found = chips.holders()
-    except (OSError, ValueError, RuntimeError):   # nothing more to see than docker's view above
+    except (OSError, ValueError, RuntimeError):
         return {}
-    return {c: h for c, h in found.items() if h is not None and not (h.kind == "claim" and h.pid == os.getpid())}
+    return {c: h for c, h in found.items()
+            if h is not None and h.kind != "unknown" and not (h.kind == "claim" and h.pid == os.getpid())}
 
 
 @contextlib.contextmanager

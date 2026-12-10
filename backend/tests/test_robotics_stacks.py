@@ -23,6 +23,7 @@ from tt_robotics.robotics import running, stacks
 
 runner = CliRunner()
 XVLA = "changh95/xvla-base-p150"
+REAL_CHIP_HOLDERS = stacks._chip_holders          # the fixture fakes it; the telemetry test runs the real one
 
 
 @pytest.fixture()
@@ -429,3 +430,45 @@ def test_one_bring_up_at_a_time(box):
     cause = json.loads(res.stdout)["error"]["cause"]
     assert cause.startswith("another stack is being brought up: serve --stack reference (pid ")
     assert _invoke("serve", "--stack", "policy-perception").exit_code == 0          # free again afterwards
+
+
+def _fake_driver(tmp_path, monkeypatch, pids_by_chip: dict | None, procs: dict):
+    """A fake /dev/tenstorrent, /proc/driver/tenstorrent/N/pids and /proc/PID/{cmdline,cgroup}; no docker container."""
+    from tt_robotics.robotics import chips
+    dev, kmd, proc = tmp_path / "dev", tmp_path / "kmd", tmp_path / "proc"
+    for chip in range(4):
+        (dev / str(chip)).parent.mkdir(parents=True, exist_ok=True)
+        (dev / str(chip)).touch()
+    for chip, pids in (pids_by_chip or {}).items():
+        (kmd / str(chip)).mkdir(parents=True, exist_ok=True)
+        (kmd / str(chip) / "pids").write_text("".join(f"{p}\n" for p in pids))
+    for pid, cmd in procs.items():
+        (proc / str(pid)).mkdir(parents=True, exist_ok=True)
+        (proc / str(pid) / "cmdline").write_bytes(cmd.replace(" ", "\0").encode() + b"\0")
+        (proc / str(pid) / "cgroup").write_text("0::/system.slice/telemetry.service\n")
+    monkeypatch.setattr(chips, "DEV", dev)
+    monkeypatch.setattr(chips, "KMD", kmd if pids_by_chip is not None else tmp_path / "no-driver-lists")
+    monkeypatch.setattr(chips, "PROC", proc)
+    monkeypatch.setattr(chips, "_containers", lambda: [])
+    monkeypatch.setattr(stacks, "_chip_holders", REAL_CHIP_HOLDERS)
+
+
+def test_the_telemetry_reader_that_keeps_every_chip_open_is_not_a_holder(box, tmp_path, monkeypatch):
+    """Lead 21:31Z: tt_telemetry_server (a root pod) has all four chips open; it must not block a bring-up."""
+    _fake_driver(tmp_path, monkeypatch, {c: [111] for c in range(4)}, {111: "/usr/bin/tt_telemetry_server --port 8080"})
+    assert stacks._chip_holders() == {}
+    res = _invoke("serve", "--stack", "reference", "--dry-run", "--json")
+    assert res.exit_code == 0, res.stdout
+    assert json.loads(res.stdout)["to_start"] == ["vision", "speech", "llm"]
+
+
+def test_a_process_with_a_chip_open_blocks_and_a_driver_without_lists_falls_back_to_docker(box, tmp_path, monkeypatch):
+    _fake_driver(tmp_path, monkeypatch, {0: [111, 222], 1: [111]}, {111: "/usr/bin/tt_telemetry_server",
+                                                                    222: "/usr/bin/python3 tt-lab run --device 0"})
+    held = stacks._chip_holders()
+    assert list(held) == [0] and held[0].kind == "process" and held[0].pid == 222
+    res = _invoke("serve", "--stack", "reference", "--dry-run", "--json")
+    assert res.exit_code == 1 and json.loads(res.stdout)["error"]["cause"].startswith(
+        "vision: chip 0 is held by /usr/bin/python3 tt-lab run --device 0 (pid 222)")
+    _fake_driver(tmp_path / "b", monkeypatch, None, {})                 # no /proc/driver lists: "unknown" is not held
+    assert stacks._chip_holders() == {}
