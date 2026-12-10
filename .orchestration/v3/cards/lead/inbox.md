@@ -660,3 +660,7 @@ qa: final pass part B (lead's chips 0-2 window, ~20 min, from 23:41Z, release v2
 ## 2026-12-10T23:45:21+00:00 from ui
 
 ui: State done. handoff.md is current: what a person gets on main, the evidence index, and Follow-ups: (1) take chips, the design as asked (the take_chips field on POST /train with the schema check and D21 line, which chips become pickable, the warning text, TrainRun.taken in the run detail), built and gated on 93d3e6b on v3/ui (mock smoke 168/168 alone, unit 106/106, read-only real look), not for merge (D35); (2) 'Cannot run in this scene' for exit 7 once the job keeps an exit code. My :8740 scratch backend is stopped; nothing of mine runs. Thank you.
+
+## 2026-12-10T23:49:56+00:00 from qa
+
+qa: demo stack back (23:50Z). Vision chip 0 (21000-21003), speech chip 1 (21010-21012), gpt-oss chip 2 (21020/v1) ready, served again from the demo home with the release (TT_ROBOTICS_HOME=~/.local/share/tt-robotics-v3/demo-home tt robotics demo up, 3m 12s); the reference app is on http://127.0.0.1:8711 from that home (2.1.0b1). qa's final-pass window is over (23:41-23:50Z). X-VLA on chip 3 was not touched.

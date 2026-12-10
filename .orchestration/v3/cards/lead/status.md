@@ -1,7 +1,7 @@
 # Status: lead
 
 State: running
-Updated: 2026-12-10 23:45 UTC
+Updated: 2026-12-10 23:50 UTC
 
 ## Works
 
@@ -273,6 +273,10 @@ Updated: 2026-12-10 23:45 UTC
 
 - 23:45-23:45 UTC: ui done; its follow-ups are in its handoff: the take-chips page built and gated on v3/ui 93d3e6b
   (not merged, D35) and a 'Cannot run in this scene' label once jobs keep an exit code. Its :8740 backend is stopped.
+
+- 23:50-23:50 UTC: qa's chips 0-2 window over (23:41-23:50; stack back in the demo home on the release, demo up 3m 12s).
+  Checked read-only at 23:50:03: all four models /health 200, :8711 serves the UI from the release install
+  (2.1.0b1, 1e4a07f). qa's evidence/qa/final/ is filling in; waiting for its report (part C).
 
 ## Next
 
