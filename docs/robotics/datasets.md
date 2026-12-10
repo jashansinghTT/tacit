@@ -50,8 +50,21 @@ has. Name the policy with `--model` (a URL or a name from `tt robotics status`) 
 ## Against a policy's spec on disk
 
 No policy needs to run: `--spec` takes a recording made with `tt robotics check MODEL --record DIR`, a policy's
-`/info` saved as JSON, or `tt robotics spec --json` output. This repository keeps a recording of every catalog bundle
-in `tests/fixtures/policy/`; here is GR00T N1.7, which does not serve on a QuietBox 2 today:
+`/info` saved as JSON, or `tt robotics spec --json` output. Save one while a policy serves, and check your data
+against it later, anywhere:
+
+```console
+$ tt robotics spec xvla-base-p150 --json > xvla-spec.json
+$ tt robotics dataset validate svla_so101_pickplace --spec xvla-spec.json
+Dataset  svla_so101_pickplace
+         LeRobot v3.0: 50 episodes, 11,939 frames, 30 fps; names from feature names
+Policy   xvla-base-p150  file:xvla-spec.json  (contract reduced)
+   …
+```
+
+For a policy that does not serve on your box, use a recording. The TT-Robotics repository keeps one for every catalog
+bundle in `tests/fixtures/policy/` (a checkout of the repository has them; an installed `tt robotics` does not). Here
+is GR00T N1.7, which does not serve on a QuietBox 2 today, run from a checkout:
 
 ```console
 $ tt robotics dataset validate droid_sample --spec tests/fixtures/policy/GR00T-N1.7-3B-p150
