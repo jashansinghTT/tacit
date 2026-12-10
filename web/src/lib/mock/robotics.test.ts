@@ -77,7 +77,7 @@ describe('mock /api/robotics', () => {
     } catch (e) {
       expect((e as MockHttpError).code).toBe('confirm_required')
     }
-    expect(() => call('POST', '/api/robotics/serve', { model: 'changh95/hamer-p150', yes: true })).toThrow(/already serves/)
+    expect(() => call('POST', '/api/robotics/serve', { model: 'changh95/hamer-p150', yes: true })).toThrow(/is already serving \(tt-model-cohost-vision-default, chip 0\)/)
   })
 
   it('fails a serve with no free chip, naming what holds the chips and how to free one', () => {

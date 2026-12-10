@@ -19,7 +19,11 @@ import { RoleTag, VerifiedTag } from './tags'
 
 export type ServeTarget = { kind: 'model'; row: ModelRow } | { kind: 'stack'; stack: StackInfo }
 
-const message = (e: unknown) => (e instanceof ApiError ? e.message : String(e))
+/** A refusal in the API's words, and its next step when it gives one (`tt model stop MODEL` for one already serving). */
+const refusal = (e: unknown) => ({
+  message: e instanceof ApiError ? e.message : String(e),
+  next: e instanceof ApiError && typeof e.detail.next_step === 'string' ? e.detail.next_step : null,
+})
 
 /** The endpoint a finished serve job reports, if it reports one. */
 function endpointOf(job: JobV2 | null): string | null {
@@ -40,7 +44,7 @@ export function ServeDialog({ target, onClose }: { target: ServeTarget | null; o
   const [confirmed, setConfirmed] = useState(false)
   const [jobId, setJobId] = useState<string | null>(null)
   const [finished, setFinished] = useState<JobV2 | null>(null)
-  const [error, setError] = useState<string | null>(null)
+  const [error, setError] = useState<{ message: string; next: string | null } | null>(null)
   // this build cannot serve from the browser yet (v3 D21): the terminal can
   const [missing, setMissing] = useState(false)
 
@@ -65,7 +69,7 @@ export function ServeDialog({ target, onClose }: { target: ServeTarget | null; o
       refresh()
     } catch (e) {
       if (notInThisBuild(e)) setMissing(true)
-      else setError(message(e))
+      else setError(refusal(e))
     }
   }
   const onFinished = useCallback(
@@ -117,9 +121,12 @@ export function ServeDialog({ target, onClose }: { target: ServeTarget | null; o
           </NotInThisBuild>
         )}
         {error && (
-          <Admonition variant="danger" size="sm" data-testid="serve-error">
-            {error}
-          </Admonition>
+          <div className="flex flex-col gap-vesper-3" data-testid="serve-error">
+            <Admonition variant="danger" size="sm">
+              {error.message}
+            </Admonition>
+            {error.next && <CommandBlock command={error.next} label="Next step" note="What to run instead, in a terminal on the box." />}
+          </div>
         )}
         {jobId && <JobView jobId={jobId} title={`Serve ${name}`} onFinished={onFinished} onRetry={() => void start()} />}
         {finished?.status === 'done' && (

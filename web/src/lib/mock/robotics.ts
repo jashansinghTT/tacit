@@ -199,7 +199,7 @@ function serveModel(id: string, yes: boolean, offline: boolean) {
   if (!s) throw new MockHttpError(404, 'not_found', `${id} is not in tt's catalog`)
   if (!s.runs_here) throw new MockHttpError(400, 'unsupported', `${s.name} needs ${s.hardware.join(' or ')}; this box has p300c (Blackhole)`)
   const already = running().find((r) => r.model === id)
-  if (already) throw new MockHttpError(409, 'already_running', `${already.name} already serves ${id} on ${already.chips.map((c) => `chip ${c}`).join(', ')}`)
+  if (already) throw new MockHttpError(409, 'already_running', `${id} is already serving (${already.container ?? already.name}, chip ${already.chips.join(',')}).`, { container: already.container, chips: already.chips, next_step: `tt model stop ${id}` })
   if (!s.verified && !yes) throw new MockHttpError(409, 'confirm_required', `${id} is a community bundle Tenstorrent has not verified. Confirm to serve it (--yes).`)
   if (!s.cached && offline) throw new MockHttpError(400, 'not_cached', `${id} is not on disk and --offline forbids a download`)
   const cli = renderRobotics('serve', [id], { yes: !s.verified && yes, offline })
@@ -224,7 +224,8 @@ function serveModel(id: string, yes: boolean, offline: boolean) {
     return job('serve', plan, cli, { fail: { stage: 'chip', atFrac: 0.5, card: noFreeChipCard(held), lines: [{ level: 'warn', text: `  chips held: ${held.map((x) => `${x.chip}=${x.by}`).join(' ')}` }] } })
   }
   return job('serve', plan, cli, {
-    result: (_el, done) => (done ? { name, model: id, chips: [chip], endpoint: `http://127.0.0.1:${port}` } : null),
+    // as `tt robotics serve --json` prints it (core, cli/run.py)
+    result: (_el, done) => (done ? { ok: true, name, model: id, chips: [chip], endpoint: `http://127.0.0.1:${port}`, container: `tt-model-${name}-default`, ready: true, command: cli.command } : null),
     onDone: () =>
       add({ name, model: id, role: s.role, group: null, chips: [chip], endpoint: `http://127.0.0.1:${port}`, health: 'ready', container: `tt-model-${name}-default`, stack: null, started_by: 'tt-robotics' }, 0),
   })
