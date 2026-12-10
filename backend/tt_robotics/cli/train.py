@@ -142,7 +142,30 @@ def _train(job: dict, out: Path | None, json_out: bool) -> int:
                         actions=[f"Read the log: less {tilde(rec['log'])}"], log_path=rec["log"]))
     if json_out:
         emit_json(rec)
-    return {"done": 0, "stopped": EXIT_STOPPED, "interrupted": EXIT_STOPPED}.get(rec["state"], 1)
+    code = {"done": 0, "stopped": EXIT_STOPPED, "interrupted": EXIT_STOPPED}.get(rec["state"], 1)
+    if code == 0 and any(m["state"] not in ("restored", "running") for m in rec.get("taken") or []):
+        return 1                           # trained, but a model it stopped is not back (its card said so)
+    return code
+
+
+def _restore(json_out: bool) -> int:
+    """`train --restore`: serve again what killed `--take-chips` runs stopped."""
+    from ..robotics.train import take
+
+    ui = Ui()
+    recs = take.restore_pending(ui)
+    left = take.pending()
+    if not recs and not left:
+        ui.say("Nothing to restore: every model a --take-chips run stopped is served again.")
+    for rec in recs:
+        if rec["state"] == "restored":
+            ui.say(f"Run {rec['run']}: every model it stopped is served again", "success")
+        else:
+            ui.card(take.failure(rec))
+    if json_out:
+        emit_json({"ok": all(r["state"] == "restored" for r in recs), "restored": [r["run"] for r in recs if r["state"] == "restored"],
+                   "records": recs, "pending": [r["run"] for r in left]})
+    return 0 if all(r["state"] == "restored" for r in recs) else 1
 
 
 def register(app: typer.Typer) -> None:
@@ -162,6 +185,10 @@ def register(app: typer.Typer) -> None:
                                                           "\"config\": {…}}, \"target\": \"local\"}); options given here override it."),
         env: str = typer.Option(None, "--env", help="Train an environment served over tt_rsl_rl's bridge, e.g. Isaac Lab on a "
                                                      "GPU host: tcp://HOST:5555 (the remote task)."),
+        take_chips: bool = typer.Option(False, "--take-chips", help="Stop the models served on --chips for the run and serve "
+                                                                     "them again when it ends (same model, profile, chips, port)."),
+        restore: bool = typer.Option(False, "--restore", help="Serve again the models a killed --take-chips run stopped, "
+                                                              "then exit."),
         setup: bool = typer.Option(False, "--setup", help="Install tt_rsl_rl (what TASK needs, or everything) and exit."),
         json_out: bool = typer.Option(False, "--json", help="Print the run's record (TrainRun) as JSON on stdout."),
     ) -> None:
@@ -175,6 +202,11 @@ def register(app: typer.Typer) -> None:
                 return
             if setup:
                 _setup(task, backend or "tt", json_out)
+                return
+            if restore:
+                code = _restore(json_out)
+                if code:
+                    raise typer.Exit(code)
                 return
             if env and not task:
                 task = "remote"
@@ -190,7 +222,7 @@ def register(app: typer.Typer) -> None:
                 inputs["task"] = task
             cfg = inputs.setdefault("config", {})
             for k, v in (("backend", backend), ("chips", chips), ("iterations", iterations), ("envs", envs), ("seed", seed),
-                         ("env", env)):
+                         ("env", env), ("take_chips", take_chips or None)):
                 if v is not None:
                     cfg[k] = v
             code = _train(job, out, json_out)

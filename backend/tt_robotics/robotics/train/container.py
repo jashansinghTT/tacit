@@ -43,6 +43,26 @@ def bdf(chip: int) -> str | None:
 # "CUSTOM" cluster to it), as tt-model's containers set: (card family, chips) -> the descriptor in the ttnn wheel.
 MESH_DESCRIPTORS = {("p300", 1): "p150", ("p300", 2): "p300", ("p300", 4): "p300_x2",
                     ("p150", 1): "p150", ("p150", 2): "p150_x2", ("p150", 4): "p150_x4", ("p150", 8): "p150_x8"}
+# The mesh (rows x columns) each descriptor declares (its `device_topology`): 4 chips of a QuietBox 2 are 2x2, not 1x4.
+MESH_SHAPES = {"p150": (1, 1), "p300": (1, 2), "p300_x2": (2, 2), "p150_x2": (1, 2), "p150_x4": (2, 2), "p150_x8": (2, 4)}
+
+
+def mesh_shape(card: str | None, n: int) -> tuple[int, int] | None:
+    """The mesh `n` chips of a `card` form (the shape their descriptor declares), or None when there is no descriptor."""
+    family = next((f for f in ("p300", "p150") if (card or "").startswith(f)), None)
+    name = MESH_DESCRIPTORS.get((family, n)) if family else None
+    return MESH_SHAPES.get(name) if name else None
+
+
+def physical_groupings(rows: int, cols: int) -> str:
+    """tt-metal's physical grouping descriptor for one rows x cols mesh of chips (the format of its
+    `default_physical_grouping_descriptor.textproto`). The ttnn wheel does not ship tt-metal's `physical_groupings/`
+    directory, and without it a mesh of more than one chip fails in fabric setup ("SAT placement: mesh 'M0' has no
+    grouping"); driver.py points `TT_METAL_PHYSICAL_GROUPING_DESCRIPTOR_PATH` at this instead (`spec["groupings"]`)."""
+    ids = ",\n".join(f"    {{ id: {i} location {{ asic_location: ASIC_LOCATION_UNSPECIFIED }} }}" for i in range(rows * cols))
+    return (f'# Written by tt-robotics for one training run: the {rows}x{cols} mesh of its chips.\n'
+            f'groupings {{\n  name: "{rows}x{cols}_Mesh"\n  preset_type: MESH\n  instances: [\n{ids}\n  ]\n'
+            f'  row_major_mesh {{\n    dims: [{rows}, {cols}]\n  }}\n}}\n')
 
 
 def mesh_descriptor(tool: _tool.Tool, chips: list[int], card: str | None) -> Path | None:

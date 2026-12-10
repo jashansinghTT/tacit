@@ -7,6 +7,7 @@ The fake keeps tt-model's rules: `deploy up` starts every instance in the file a
 fails (`--keep-going` keeps the rest); `deploy down` stops the file's instances."""
 from __future__ import annotations
 
+import contextlib
 import json
 import sys
 from pathlib import Path
@@ -134,6 +135,25 @@ if a[:2] == ["model", "ps"]:
             return [c for c in self.calls if c[0] == "tt-model" and c[1:2] == ["deploy"] and c[2] != "--help"]
     yield B()
     manifest.unlink(missing_ok=True)
+
+
+@contextlib.contextmanager
+def held_by_another_process(label: str):
+    """The bring-up lock as another process holds it: its own open file and flock (a flock is per open file, so this
+    conflicts with the code under test even in this process) and its label, without this process's re-entry count."""
+    import fcntl
+    from tt_robotics.robotics import chips
+    path = chips.LOCKS / "tt-robotics-stack-up.lock"
+    with path.open("a+") as f:
+        fcntl.flock(f, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        f.seek(0)
+        f.truncate()
+        f.write(json.dumps({"pid": 4242, "label": label, "since": "2026-12-10T21:00:00Z"}))
+        f.flush()
+        try:
+            yield
+        finally:
+            fcntl.flock(f, fcntl.LOCK_UN)
 
 
 def _invoke(*args):
@@ -425,11 +445,12 @@ def test_an_instance_whose_container_name_another_stack_uses_is_refused_naming_b
 
 
 def test_one_bring_up_at_a_time(box):
-    with stacks.bring_up_lock("serve --stack reference"):
+    with held_by_another_process("serve --stack reference"):
         res = _invoke("serve", "--stack", "policy-perception", "--json")
     assert res.exit_code == 1 and box.deploys == []
     cause = json.loads(res.stdout)["error"]["cause"]
-    assert cause.startswith("another stack is being brought up: serve --stack reference (pid ")
+    assert cause == "another stack is being brought up: serve --stack reference (pid 4242, since 2026-12-10T21:00:00Z)"
+    assert "already running" not in res.stderr and "to start" not in res.stderr        # refused before any plan line
     assert _invoke("serve", "--stack", "policy-perception").exit_code == 0          # free again afterwards
 
 
@@ -502,3 +523,52 @@ def test_the_manifest_that_built_the_running_image_comes_first(box, tmp_path):
     assert stacks.vision_manifest("cohost-vision", "tt-model/cohost-vision:old") == paths["tt-model/cohost-vision:old"]
     assert stacks.vision_manifest("cohost-vision", "tt-model/cohost-vision:new") == paths["tt-model/cohost-vision:new"]
     assert stacks.vision_manifest("another-package") is None
+    # exact (train's restore): only a build of the image that ran, else None, never another image
+    assert stacks.vision_manifest("cohost-vision", "tt-model/cohost-vision:old", exact=True) == paths["tt-model/cohost-vision:old"]
+    assert stacks.vision_manifest("cohost-vision", "tt-model/cohost-vision:gone", exact=True) is None
+    assert stacks.manifest_image(paths["tt-model/cohost-vision:new"]) == "tt-model/cohost-vision:new"
+
+
+def test_a_restore_from_another_home_takes_the_latest_build_and_says_so(box, tmp_path):
+    """Lead 21:55Z: from a home without the build, ~/.tacit's older build was taken; the latest build any home made
+    (`demo vision build` notes it) comes first, and the bring-up says which one it serves."""
+    box.manifest_path.unlink()
+    old = tmp_path / "user" / ".tacit" / "build" / "cohost-vision" / "tt_kernel_manifest.json"
+    new = tmp_path / "demo-home" / "build" / "cohost-vision" / "tt_kernel_manifest.json"
+    for p, tag in ((old, "tt-model/cohost-vision:old"), (new, "tt-model/cohost-vision:new")):
+        p.parent.mkdir(parents=True, exist_ok=True)
+        p.write_text(json.dumps({"name": "cohost-vision", "container": {"image": {"tag": tag}}}))
+    assert stacks.local_manifest(stacks.LOCAL_VISION) == old                 # nothing noted: the other homes
+    stacks.note_vision_build(new, "tt-model/cohost-vision:new")
+    assert stacks.vision_manifests() == [new, old] and stacks.local_manifest(stacks.LOCAL_VISION) == new
+    res = _invoke("serve", "--stack", "reference")
+    assert res.exit_code == 0, res.stderr
+    assert f"vision: this home has no co-host build; using {new} (image tt-model/cohost-vision:new)" in res.stderr
+    assert _rendered(box.deploys[-1][3])[0]["model"] == str(new)
+
+
+def test_a_restore_serves_the_build_of_the_image_that_ran_from_any_home_or_refuses(box, tmp_path):
+    """train 22:30Z: from a home without the build, render() served the first build found (~/.tacit's older image)
+    even when the restore knew which image had run. With images={instance: image} it serves only that build; and a
+    build served from any home is noted by image, so the demo home's is found from elsewhere."""
+    box.manifest_path.unlink()
+    old = tmp_path / "user" / ".tacit" / "build" / "cohost-vision" / "tt_kernel_manifest.json"
+    demo = tmp_path / "demo-home" / "build" / "cohost-vision" / "tt_kernel_manifest.json"
+    for p, tag in ((old, "tt-model/cohost-vision:old"), (demo, "tt-model/cohost-vision:ran")):
+        p.parent.mkdir(parents=True, exist_ok=True)
+        p.write_text(json.dumps({"name": "cohost-vision", "container": {"image": {"tag": tag}}}))
+    st = stacks.load("reference")
+    with pytest.raises(stacks.StackError) as e:                              # nobody noted the demo home's build yet
+        stacks.up(st, images={"vision": "tt-model/cohost-vision:ran"})
+    assert e.value.args[0] == "vision: no build of tt-model/cohost-vision:ran (the image that ran) on this box"
+    assert box.deploys == [] and box.containers == []
+    stacks.note_vision_build(demo, "tt-model/cohost-vision:ran")             # e.g. served once from the demo home
+    stacks.note_vision_build(old, "tt-model/cohost-vision:old")              # then the latest is another build
+    assert stacks.vision_manifest(image="tt-model/cohost-vision:ran", exact=True) == demo
+    out = stacks.up(st, images={"vision": "tt-model/cohost-vision:ran"})
+    assert _rendered(box.deploys[-1][3])[0]["model"] == str(demo) and "vision" in out["started"]
+    assert "using " + str(demo) in out["vision_manifest_note"]
+    noted = json.loads(stacks.last_vision_build().read_text())
+    assert set(noted["builds"]) == {"tt-model/cohost-vision:ran", "tt-model/cohost-vision:old"}
+    assert noted["manifest"] == str(demo)                                     # what it served is the latest now
+    assert noted["home"] == str(tmp_path / "demo-home")                     # the home that built it, not the caller's

@@ -312,8 +312,9 @@ def serve_stack(name: str, *, keep_going: bool, json_out: bool) -> int:
     ui = Ui()
     try:
         st = stacks.load(name)
-        _plan_rows(ui, stacks.plan(st))
-        out = stacks.up(st, keep_going=keep_going, on_line=ui.note)
+        with stacks.bring_up_lock(f"serve --stack {st.name}"):   # refused before the plan is shown, not after
+            _plan_rows(ui, stacks.plan(st))
+            out = stacks.up(st, keep_going=keep_going, on_line=ui.note)
         rows = _stack_rows(out["instances"])
         bad = [r for r in rows if r.health not in ("ready", "busy")]
         if bad:

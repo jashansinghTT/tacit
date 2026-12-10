@@ -29,6 +29,7 @@ from __future__ import annotations
 
 import os
 import sys
+import time
 from pathlib import Path
 
 OLD_PREFIX = "TACIT_"
@@ -146,12 +147,32 @@ def default_home() -> Path:
     return new
 
 
+HOME_NOTICE_EVERY_S = 24 * 3600
+
+
 def home_notice() -> None:
     """From a command that reads the state directory (`demo …`, `status`, `stop`, `logs`): one line saying it is the
-    old one, if it is (once per run, none with --json; never from --help, --version or `list`, which read no state)."""
-    if _old_home is not None:
-        new = _old_home.with_name(".tt-robotics")
-        notice(f"tt-robotics: reading the old state directory {_old_home}; move it with `mv {_old_home} {new}` when nothing uses it")
+    old one, if it is (none with --json; never from --help, --version or `list`, which read no state). At most once a
+    day (qa F6: every command said it on a box that keeps ~/.tacit), named as the person typed the command."""
+    if _old_home is None:
+        return
+    mark = Path.home() / ".cache" / "tt-robotics" / "old-home-notice"
+    try:
+        if time.time() - mark.stat().st_mtime < HOME_NOTICE_EVERY_S:
+            return
+    except OSError:
+        pass
+    from .cli.common import prog
+    before = _told
+    new = _old_home.with_name(".tt-robotics")
+    notice(f"{prog()}: reading the old state directory {_old_home}; move it with `mv {_old_home} {new}` when nothing "
+           "uses it (said once a day; TT_ROBOTICS_NO_LEGACY_NOTICE=1 silences it)")
+    if _told and not before:
+        try:
+            mark.parent.mkdir(parents=True, exist_ok=True)
+            mark.touch()
+        except OSError:
+            pass
 
 
 def db_name(data: Path) -> str:

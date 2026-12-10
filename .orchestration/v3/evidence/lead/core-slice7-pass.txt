@@ -1,0 +1,20 @@
+# Thu Dec 10 10:16:24 PM UTC 2026  core f9d296b  login=yes
+
+$ (another process holds the bring-up lock) tt-robotics serve --stack reference
+╭─ ✗ another stack is being brought up: lead pass: a held lock (pid 3279261, since 2026-12-10T22:16:24Z) ─╮
+│                                                                                                         │
+│  Wait for it to finish, then run this again.                                                            │
+│  Nothing was started.                                                                                   │
+│  → See what runs: tt-robotics status                                                                    │
+│  → Try again: tt-robotics serve --stack reference                                                       │
+│                                                                                                         │
+╰─────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+[exit 1]
+
+$ tt-robotics ui --port 8799 (a scratch home, no web build)
+ ✓ app  http://127.0.0.1:8799 · log /tmp/lead-core7/home.zlEg/logs/app.log  1.5s
+This install has no web build (/tmp/lead-core7/no-such-dist): the app answers its API, but its pages only say "web not built yet". Build it (cd web && npm run build, in a checkout), or start the app from an installed tt robotics.
+http://127.0.0.1:8799
+   From another machine: ssh -L 8799:127.0.0.1:8799 <this box>, then open http://127.0.0.1:8799
+{"tt_robotics":"2.0.0b2","web":"not built yet: run npm run build in web/"}
+# done Thu Dec 10 10:16:33 PM UTC 2026

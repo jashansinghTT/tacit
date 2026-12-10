@@ -269,6 +269,7 @@ def test_a_failing_trainer_is_a_failed_run_with_its_error(home, tmp_path, monkey
     rec = train.run(train.plan(_cpu_job(iterations=6, save_every=1), out=tmp_path / "run"), Ui())
     assert rec["state"] == "failed" and rec["iteration"] == 2
     assert "fake failure at iteration 2" in rec["error"]["message"] and rec["error"]["exit_code"] == 1
+    assert rec["error"]["message"].endswith("what went wrong")         # tt-metal's backtrace stays in the log only
     assert rec["checkpoint"].endswith("model_1.pt")                     # the last periodic checkpoint stays
 
 
@@ -385,6 +386,24 @@ def test_a_chip_run_claims_its_chip_and_points_the_guard_at_it(home, tmp_path, f
     real = fake_box["argv"][0]["real"]
     assert [real[i + 1] for i, a in enumerate(real) if a == "--device"] == ["/dev/tenstorrent/3"]
     assert chips.holders()[3] is None                                     # the claim ended with the run
+
+
+def test_four_chips_of_a_quietbox_2_are_a_2x2_mesh_with_their_physical_groupings(home, tmp_path, fake_box):
+    fake_box["containers"].clear()
+    r = CliRunner().invoke(_app(), ["train", "cartpole", "--chips", "0,1,2,3", "--iterations", "2", "--out", str(tmp_path / "run"),
+                                    "--json"], env=WIDE)
+    assert r.exit_code == 0, r.stderr
+    rec = json.loads(r.stdout)
+    assert rec["mesh"] == "2x2" and rec["where"] == "4 Blackhole chips (0, 1, 2, 3; tt_rsl_rl TTPPO, mesh 2x2)"
+    ckpt = json.loads(Path(rec["checkpoint"]).read_text())
+    assert ckpt["algorithm"]["tt_cfg"]["mesh_shape"] == [2, 2]
+    groupings = tmp_path / "run" / "physical_groupings.textproto"
+    assert ckpt["groupings"] == str(groupings)                          # the trainer saw it (the wheel ships none)
+    text = groupings.read_text()
+    assert 'name: "2x2_Mesh"' in text and "dims: [2, 2]" in text and text.count("ASIC_LOCATION_UNSPECIFIED") == 4
+    r = CliRunner().invoke(_app(), ["train", "cartpole", "--chips", "3", "--iterations", "2", "--out", str(tmp_path / "one"),
+                                    "--json"], env=WIDE)
+    assert json.loads(Path(json.loads(r.stdout)["checkpoint"]).read_text())["groupings"] is None   # one chip: no fabric
 
 
 def test_without_chips_a_run_takes_the_first_free_chip(home, tmp_path, fake_box):
@@ -691,3 +710,295 @@ def test_a_runs_metrics_are_its_curve_from_iteration_1(home):
     assert c.get("/api/robotics/train/runs/..%2Fetc/metrics").status_code == 404
     (d / "metrics.csv").unlink()
     assert c.get("/api/robotics/train/runs/tr_20261210-180000-cartpole/metrics").json() == {"rows": []}
+
+
+# ------------------------------------------------------------------------------------------- --take-chips (680.3, 680.4)
+SPEECH = {"name": "jashansinghTT/cohost-speech-blackhole", "container": "tt-model-cohost-speech-blackhole-p150", "chips": [1],
+          "port": 21010, "profile": "p150"}                       # the reference stack's speech instance (stacks/reference.yaml)
+XVLA = {"name": "changh95/xvla-base-p150", "container": "tt-model-xvla-base-p150-default", "chips": [2], "port": 20000,
+        "profile": "default"}                                     # served alone with `tt serve`
+
+
+@pytest.fixture()
+def served(tmp_path, monkeypatch, fake_box):
+    """Two models served through a fake tt on chips 1 and 2 (chip 0: a model container tt does not list; chip 3 free).
+    `tt model ps|stop`, `tt serve` and `tt-model deploy up` keep one fake docker, which the chips' holders and the
+    board read; `refuse` holds what the fake refuses (a model's name for `model stop`, or `serve`); every call is logged."""
+    from tt_robotics import board
+    from tt_robotics.robotics import running
+
+    state, log, refuse = tmp_path / "docker.json", tmp_path / "tt-calls.jsonl", tmp_path / "refuse"
+    state.write_text(json.dumps([SPEECH, XVLA]))
+    head = f"""#!{sys.executable}
+import json, sys
+from pathlib import Path
+S, R = Path({str(state)!r}), Path({str(refuse)!r})
+open({str(log)!r}, "a").write(json.dumps([Path(sys.argv[0]).name, *sys.argv[1:]]) + "\\n")
+a, cs = sys.argv[1:], json.loads(S.read_text())
+no = R.read_text() if R.exists() else ""
+def add(name, chips, port, profile):
+    S.write_text(json.dumps(cs + [{{"name": name, "container": f"tt-model-{{name.split('/')[-1]}}-{{profile}}", "chips": chips,
+                                   "port": port, "profile": profile}}]))
+"""
+    tt = tmp_path / "tt"
+    tt.write_text(head + """
+if a[:2] == ["model", "ps"]:
+    print(json.dumps({"served": [{"name": c["name"], "container": c["container"], "port": c["port"], "profile": c["profile"],
+                                  "devices": c["chips"], "status": "running", "backend": "model-manager"} for c in cs]}))
+elif a[:2] == ["model", "stop"]:
+    if no == a[2]:
+        print("Refused: this model was started by another user's session"); sys.exit(3)
+    S.write_text(json.dumps([c for c in cs if c["name"] != a[2]]))
+elif a[0] == "serve":
+    if no == "serve":
+        print("✗ device  chip 2 is busy"); sys.exit(1)
+    o = {k: v for k, v in zip(a, a[1:]) if k.startswith("--")}
+    add(a[1], [int(x) for x in o["--device-id"].split(",")], int(o["--port"]), o["--profile"])
+""")
+    tm = tmp_path / "tt-model"
+    tm.write_text(head + """
+import yaml
+if a[:2] == ["deploy", "--help"]:
+    sys.exit(0)
+for i in yaml.safe_load(open(a[2]))["instances"]:
+    add(i["model"], i["chips"], i["port"], i["profile"]); cs = json.loads(S.read_text())
+""")
+    for f in (tt, tm):
+        f.chmod(0o755)
+    monkeypatch.setenv("TT_ROBOTICS_TT", str(tt))
+    monkeypatch.setenv("TT_ROBOTICS_TT_MODEL", str(tm))
+
+    def docker() -> list[dict]:
+        return [{"Id": c["container"].ljust(64, "0"), "Name": "/" + c["container"], "State": {"StartedAt": "2026-12-10T19:00:00Z"},
+                 "Config": {"Image": c.get("image", ""),
+                            "Labels": {"org.tenstorrent.tt-model": c["name"].split("/")[-1], "org.tenstorrent.tt-model.repo": c["name"],
+                                       "org.tenstorrent.tt-model.devices": ",".join(map(str, c["chips"]))}},
+                 "HostConfig": {"Devices": [{"PathOnHost": f"/dev/tenstorrent/{n}"} for n in c["chips"]]}}
+                for c in json.loads(state.read_text())]
+
+    monkeypatch.setattr(chips, "_containers", lambda: fake_box["containers"] + docker())
+
+    class Box:
+        def containers(self):
+            return [board.Container(name=c["Name"][1:], running=True, chips=chips._container_chips(c), labels=c["Config"]["Labels"],
+                                    started_at=c["State"]["StartedAt"], image=c["Config"].get("Image", "")) for c in docker()]
+
+    monkeypatch.setattr(board, "Box", Box)
+    monkeypatch.setattr(running, "_recipe", lambda: {"groups": []})
+
+    class S:
+        def models(self):
+            return {c["container"]: (c["chips"], c["port"], c["profile"]) for c in json.loads(state.read_text())}
+
+        def calls(self, tool="tt"):
+            return [c[1:] for c in map(json.loads, log.read_text().splitlines()) if c[0] == tool] if log.exists() else []
+
+        def refuse(self, what):
+            refuse.write_text(what)
+
+        def allow(self):
+            refuse.unlink(missing_ok=True)
+    return S()
+
+
+def _take(tmp_path, *more, chips_="1,2"):
+    return CliRunner().invoke(_app(), ["train", "cartpole", "--chips", chips_, "--take-chips", "--iterations", "2",
+                                       "--out", str(tmp_path / "run"), *more], env=WIDE)
+
+
+def test_take_chips_stops_the_models_trains_then_serves_exactly_them_again(home, tmp_path, fake_box, served, monkeypatch):
+    before = served.models()
+    seen = []
+    record = train._record
+
+    def at_start(plan, **over):                # what holds the chips when the trainer starts
+        if over.get("started_at"):
+            seen.append({c: h and h.name for c, h in chips.holders(include_claims=False).items()})
+        return record(plan, **over)
+
+    monkeypatch.setattr(train, "_record", at_start)
+    r = _take(tmp_path, "--json")
+    assert r.exit_code == 0, r.stderr
+    rec = json.loads(r.stdout)
+    assert rec["state"] == "done" and rec["chips"] == [1, 2] and seen[0][1] is None and seen[0][2] is None
+    assert [m["state"] for m in rec["taken"]] == ["restored", "restored"]
+    assert served.models() == before                                     # same model, profile, chips, port
+    stops = [c for c in served.calls() if c[:2] == ["model", "stop"]]
+    assert stops == [["model", "stop", SPEECH["name"]], ["model", "stop", XVLA["name"]]]
+    assert ["serve", XVLA["name"], "--device-id", "2", "--port", "20000", "--profile", "default", "--yes"] in served.calls()
+    deploy = served.calls("tt-model")[-1]                                # speech: its stack's deploy up, that instance alone
+    assert deploy[:2] == ["deploy", "up"] and deploy[-1] == "--keep-going"
+    assert "Stopped jashansinghTT/cohost-speech-blackhole" in r.stderr and "Served speech again" in r.stderr
+    taken = json.loads((train.runs_dir() / "take-chips" / f"{rec['id']}.json").read_text())
+    assert taken["state"] == "restored" and taken["models"][0]["stack"].endswith("reference.yaml")
+    assert chips.holders()[1].name == SPEECH["container"]                # the claim ended, the model holds its chip again
+
+
+def test_take_chips_needs_the_chips_named_and_only_takes_what_tt_serves(home, tmp_path, fake_box, served):
+    r = CliRunner().invoke(_app(), ["train", "cartpole", "--take-chips"], env=WIDE)
+    assert r.exit_code == 2 and "--take-chips needs the chips named" in r.stderr
+    r = CliRunner().invoke(_app(), ["train", "cartpole", "--chips", "2"], env=WIDE)        # held by a model: the card says how
+    assert r.exit_code == 1 and "--chips 2 --take-chips" in r.stderr
+    r = _take(tmp_path, chips_="0,1")                                    # chip 0: a model container tt does not list
+    assert r.exit_code == 1 and "tt-model-gr00t-n1.6-3b-p150-default holds a chip this run needs" in r.stderr
+    assert not [c for c in served.calls() if c[:2] == ["model", "stop"]] and not (tmp_path / "run" / "run.json").exists()
+
+
+def test_a_refused_stop_is_a_card_and_what_was_stopped_is_served_again(home, tmp_path, fake_box, served):
+    before = served.models()
+    served.refuse(XVLA["name"])
+    r = _take(tmp_path)
+    assert r.exit_code == 1 and "tt did not stop changh95/xvla-base-p150" in r.stderr and "another user's session" in r.stderr
+    assert "Served speech again" in r.stderr and served.models() == before
+    assert not (tmp_path / "run" / "run.json").exists()                  # the trainer never started
+
+
+def test_after_a_failed_run_the_models_are_served_again(home, tmp_path, fake_box, served, monkeypatch):
+    monkeypatch.setenv("FAKE_RSL_RL_FAIL_AT", "1")
+    before = served.models()
+    r = _take(tmp_path, "--json")
+    rec = json.loads(r.stdout)
+    assert r.exit_code == 1 and rec["state"] == "failed" and [m["state"] for m in rec["taken"]] == ["restored", "restored"]
+    assert served.models() == before
+
+
+def test_after_a_ctrl_c_the_models_are_served_again(home, tmp_path, fake_box, served, monkeypatch):
+    monkeypatch.setenv("FAKE_RSL_RL_DELAY", "0.3")
+    before = served.models()
+    p = train.plan(train.job_from_options("cartpole", chips="1,2", take_chips=True, iterations=50), out=tmp_path / "run")
+
+    def ctrl_c(ev):
+        if ev.get("event") == "iteration" and ev["iteration"] == 1:
+            os.kill(os.getpid(), signal.SIGINT)
+
+    rec = train.run(p, Ui(), on_event=ctrl_c)
+    assert rec["state"] == "stopped" and rec["iteration"] < 50 and rec["checkpoint"]
+    assert [m["state"] for m in rec["taken"]] == ["restored", "restored"] and served.models() == before
+
+
+def test_a_model_that_does_not_come_back_is_a_card_and_train_restore_finishes_it(home, tmp_path, fake_box, served):
+    before = served.models()
+    served.refuse("serve")
+    r = _take(tmp_path, "--json")
+    rec = json.loads(r.stdout)
+    assert r.exit_code == 1 and rec["state"] == "done"                   # trained; a model it stopped is not back
+    assert {m["name"]: m["state"] for m in rec["taken"]} == {SPEECH["name"]: "restored", XVLA["name"]: "failed"}
+    assert "changh95/xvla-base-p150 was not served again" in r.stderr and "train --restore" in r.stderr
+    assert "chip 2 is busy" in r.stderr
+    served.allow()
+    r = CliRunner().invoke(_app(), ["train", "--restore", "--json"], env=WIDE)
+    assert r.exit_code == 0, r.stderr
+    out = json.loads(r.stdout)
+    assert out["restored"] == [rec["id"]] and out["pending"] == [] and served.models() == before
+    r = CliRunner().invoke(_app(), ["train", "--restore"], env=WIDE)
+    assert r.exit_code == 0 and "Nothing to restore" in r.stderr
+
+
+def test_train_restore_finishes_what_a_killed_run_took_and_leaves_a_live_run_alone(home, tmp_path, fake_box, served):
+    from tt_robotics.robotics.train import take
+
+    before = served.models()
+    rec = take.new_record("tr_killed-cartpole", [1, 2], take.plan([1, 2]))
+    take.stop(rec, Ui())                                                 # ... and then the run was killed
+    assert served.models() == {}
+    r = CliRunner().invoke(_app(), ["train", "--restore"], env=WIDE)     # its process still runs: leave it alone
+    assert r.exit_code == 0 and "still running" in r.stderr and served.models() == {}
+    dead = subprocess.Popen(["true"])
+    dead.wait()
+    rec["pid"] = dead.pid
+    take.write(rec)
+    r = CliRunner().invoke(_app(), ["train", "--restore"], env=WIDE)
+    assert r.exit_code == 0, r.stderr
+    assert "ended before it served its models again" in r.stderr and "every model it stopped is served again" in r.stderr
+    assert served.models() == before and take.pending() == []
+
+
+def test_a_stack_instance_that_could_not_be_served_again_is_refused_before_anything_stops(home, tmp_path, fake_box, served,
+                                                                                         monkeypatch):
+    from tt_robotics.robotics import stacks
+
+    vision = {"name": "tacit/cohost-vision", "container": "tt-model-cohost-vision-p150", "chips": [0], "port": 21000,
+              "profile": "p150"}                                  # the reference stack's vision: a co-host built in a home
+    monkeypatch.setattr(stacks, "vision_manifests", lambda: [], raising=False)   # no home on this machine has its build
+    fake_box["containers"].clear()
+    state = tmp_path / "docker.json"
+    state.write_text(json.dumps([vision, SPEECH, XVLA]))
+    r = _take(tmp_path, chips_="0,1")
+    assert r.exit_code == 1 and "vision could not be served again from here" in r.stderr and "not built" in r.stderr
+    assert "Nothing was stopped" in r.stderr and not [c for c in served.calls() if c[:2] == ["model", "stop"]]
+
+
+def test_of_two_stack_files_with_the_same_instance_the_one_that_runs_it_brings_it_back(home, tmp_path, fake_box, served,
+                                                                                        monkeypatch):
+    from tt_robotics import config
+    from tt_robotics.robotics import running, stacks
+    from tt_robotics.robotics.train import take
+
+    (config.RUN_DIR / "stacks").mkdir(parents=True, exist_ok=True)
+    for f in (config.RUN_DIR / "stacks").glob("*.json"):                # no stack's record says it started speech
+        f.unlink()
+    ref = stacks.load("reference")
+    (tmp_path / "aaa-first.yaml").write_text("deployment: aaa-first\ninstances:\n  - {name: speech, model: "
+                                             f"{SPEECH['name']}, profile: p150, chips: [1], port: 21010}}\n")
+    other = stacks.load(str(tmp_path / "aaa-first.yaml"))               # sorts first, holds speech as well
+    monkeypatch.setattr(stacks, "all_stacks", lambda: [other, ref])
+    assert take.plan([1])[0].stack == other.path                         # nothing tells them apart: the first
+    monkeypatch.setattr(running, "_recipe", lambda: {"groups": [{"name": "speech", "container": SPEECH["container"]}]})
+    m = take.plan([1])[0]                                                # the status row names the reference stack
+    assert (m.stack, m.instance, m.commands["restore"]) == (ref.path, "speech", "tt-robotics serve --stack reference")
+    monkeypatch.setattr(running, "_recipe", lambda: {"groups": []})
+    (config.RUN_DIR / "stacks" / "reference.json").write_text(json.dumps({"started": {"speech": {"container": SPEECH["container"]}}}))
+    assert take.plan([1])[0].stack == ref.path                           # the reference stack's record says it started it
+
+
+def test_train_restore_serves_what_it_can_and_names_who_holds_the_rest(home, tmp_path, fake_box, served):
+    from tt_robotics.robotics.train import take
+
+    before = served.models()
+    rec = take.new_record("tr_grabbed-cartpole", [1, 2], take.plan([1, 2]))
+    take.stop(rec, Ui())
+    rec["pid"] = 1 << 22                                                 # the run is gone (no such pid)
+    take.write(rec)
+    other = subprocess.Popen(["sleep", "30"])                            # something outside opened chip 2 meanwhile
+    (fake_box["dir"] / "kmd" / "2" / "pids").write_text(f"{other.pid}\n")
+    try:
+        r = CliRunner().invoke(_app(), ["train", "--restore"], env=WIDE)
+        assert r.exit_code == 1 and "Served speech again" in r.stderr
+        assert "changh95/xvla-base-p150 not served again yet" in r.stderr and f"pid {other.pid}" in r.stderr
+        assert set(served.models()) == {SPEECH["container"]} and [p["run"] for p in take.pending()] == ["tr_grabbed-cartpole"]
+    finally:
+        other.kill()
+        other.wait()
+    (fake_box["dir"] / "kmd" / "2" / "pids").write_text("")
+    r = CliRunner().invoke(_app(), ["train", "--restore"], env=WIDE)
+    assert r.exit_code == 0, r.stderr
+    assert served.models() == before and take.pending() == []
+
+
+def test_a_co_host_comes_back_only_as_the_build_that_runs(home, tmp_path, fake_box, served, monkeypatch):
+    from tt_robotics.robotics import stacks
+    from tt_robotics.robotics.train import take
+
+    vision = {"name": "tacit/cohost-vision", "container": "tt-model-cohost-vision-p150.vision", "chips": [0], "port": 21000,
+              "profile": "p150", "image": "tt-model/cohost-vision:636db399fab6"}
+    fake_box["containers"].clear()
+    (tmp_path / "docker.json").write_text(json.dumps([vision, SPEECH, XVLA]))
+    build = tmp_path / "other-home" / "tt_kernel_manifest.json"            # the only build: another home's, older
+    build.parent.mkdir()
+    build.write_text(json.dumps({"name": "cohost-vision", "container": {"image": {"tag": "tt-model/cohost-vision:47e832b6b3ef"}}}))
+    monkeypatch.setattr(stacks, "vision_manifests", lambda: [build])
+    with pytest.raises(Failure) as e:
+        take.plan([0])
+    assert "vision runs tt-model/cohost-vision:636db399fab6, and the restore would serve tt-model/cohost-vision:47e832b6b3ef" \
+        in e.value.cause and "No build of tt-model/cohost-vision:636db399fab6 where TT-Robotics looks" in e.value.detail
+    assert e.value.consequence == "Nothing was stopped." and not [c for c in served.calls() if c[:2] == ["model", "stop"]]
+    exact = tmp_path / "demo-home" / "tt_kernel_manifest.json"            # the running image's build, but not the one served
+    exact.parent.mkdir()
+    exact.write_text(json.dumps({"name": "cohost-vision", "container": {"image": {"tag": "tt-model/cohost-vision:636db399fab6"}}}))
+    monkeypatch.setattr(stacks, "vision_manifests", lambda: [build, exact])
+    with pytest.raises(Failure) as e:
+        take.plan([0])
+    assert f"The build of tt-model/cohost-vision:636db399fab6: {exact}" in e.value.detail
+    monkeypatch.setattr(stacks, "vision_manifests", lambda: [exact, build])
+    m = take.plan([0])[0]                                                  # the build served is the one that runs
+    assert (m.instance, m.image, m.stack) == ("vision", vision["image"], str(stacks.find("reference")))

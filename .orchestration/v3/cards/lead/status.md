@@ -1,7 +1,7 @@
 # Status: lead
 
 State: running
-Updated: 2026-12-10 22:04 UTC
+Updated: 2026-12-10 22:44 UTC
 
 ## Works
 
@@ -139,6 +139,62 @@ Updated: 2026-12-10 22:04 UTC
   label; sim xvla-base-p150 exit 7 naming widths; train --restore nothing to restore. Approved core's chip-3 slot
   22:10-22:30 for 676.UI after F12 (the :8711 app serves no UI); ui told 23e769f is on main; qa's 677.4 and 680.2
   confirmations recorded.
+
+- Loop 22:07-22:15 UTC: ui 8d949ec (web only) gated in ui's worktree: typecheck, lint, vitest 102/102, mock smoke
+  165/165; browser pass on the mock (core's chip-3 window, so no real app): 'Does not fit reference-policy' with its
+  report, no Failed card, light and dark, 0 console errors. Merged exactly 8d949ec as f697b1b; main web/dist rebuilt.
+  (On the way I started a non-mock dev server by mistake and killed my own shell with a broad pgrep; nothing else
+  touched.) Chip 3 schedule: core 22:10-22:30 (676.UI), docs 22:32-22:42 (walkthrough stop/serve), then ui. core's
+  F12 fix confirmed (app on :8711 serves the UI). Found: docker calls the LLM 'unhealthy' because the image's
+  HEALTHCHECK probes :8000 while it serves on :21020 (it answers): routed to core as a finding. qa's UI confirmations
+  added to 680.UI, 686.UI, 684.UI.
+
+- 22:15-22:22 UTC (qa's message, then the rest of the inbox): core finished 676.UI on chip 3 at 22:11 (live log, ready
+  card, no /v1, 33 s; 676.UI PASS); offered docs chip 3 at once (until 22:32) for a real stop/serve in its
+  walkthrough; qa's real-app regression from 22:35, then ui's chip window. core slice 7 (f9d296b) gated in its
+  worktree: backend 539/1, contract 95; my pass from bash -l (`evidence/lead/core-slice7-pass.txt`): lock refusal
+  before any plan line, an app without a web build says so (my scratch app on :8799 stopped after). Merged exactly
+  f9d296b as ccf9e4a. train slice 2 (91724c4) gated merged onto main + core 7 in a scratch checkout: backend 556/1,
+  contract 95, sim 186/6; merged exactly 91724c4 as 1e6f6e3. ACCEPTANCE: 676.UI, 680.3, 685.1 (reference server;
+  GR00T NOT RUN), 685.3 PASS, 680.1 one chip PASS / 2-4 NOT RUN (63 PASS).
+
+- Loop 22:22-22:23 UTC: docs did its chip-3 stop/serve (22:16, clean, ready in 19.7 s; X-VLA back 22:16:55) and named
+  6e0b06f. Merged onto main HEAD in a scratch checkout, its own test_docs_help fails 2/26 (train: --take-chips,
+  --restore; sim: the served-policy options), from train slice 2 landing after docs' base: sent back with what to
+  add (train.md from train's window evidence, sim MODEL run on the CPU, GUIDE's Simulate row). The GUIDE reads well.
+  qa told 'qa go' (chip 3 free); ui's chip window after qa. core confirmed status never reads docker health and wrote
+  the gpt-oss HEALTHCHECK finding (evidence/core/finding-gptoss-healthcheck.md). The team's tt is rebuilt on main
+  after qa's run (it runs through tt now).
+
+- 22:28-22:29 UTC: qa's real-app run ended 22:28 (v3 through tt 45/3, web v3 24/24, v2 regression on :8711 82 passed /
+  10 skipped / 2 stale checks fixed). Team's tt rebuilt on main add8a90 (release d2c3517), staging then live, checked
+  from bash -l (version, train --take-chips/--restore, sim [model]). ui has chip 3 until 23:05 (stop X-VLA, a training
+  run from the Train page on chip 3, serve X-VLA again, Bench alone and loaded); every card told.
+
+- 22:30-22:34 UTC: core slice 8 (f867498, qa F6) and docs (b9433c8) gated together on main in a scratch checkout:
+  backend 584/1, contract 96, test_docs_help 26; my pass at 80 columns (`evidence/lead/core8-docs-pass.txt`). Merged
+  exactly f867498 as 3fc2592, then b9433c8 as 8136eed. ACCEPTANCE: 680.6, 684.5, 686.4, 687.2, 687.4, 706.3 PASS;
+  685.4 PASS for MuJoCo (Isaac NOT RUN); 687.3 pending the tt-cli README link (cli). core told done; docs one nit
+  (say outputs show the default home); qa on 679.4/687.1. Found: the 22:28 rebuild of the team's tt replaced the
+  tt-robotics tool under the running :8711 app (still serving fine) -> D33: rebuild between windows, then restart only
+  the app. (My demo status check in the pass probed chip 3's port during ui's window; read-only.)
+
+- 22:35-22:38 UTC: core d499c51 (c0d91c4 + d499c51: the co-host restored only from a build of the image that ran,
+  builds noted by image) and docs dc71f9d (the paths note) gated together on main: backend 585/1, contract 96,
+  test_docs_help 26; my check from a scratch home (running image -> demo home's build; older image -> ~/.tacit's).
+  Merged exactly d499c51 as 1c1ccfa and dc71f9d as 1839b25. qa's two slots approved: after ui (23:05) and my tt
+  rebuild + app restart, chip 3 for first-steps (687.1) for 20 min, then chips 0-2 for the docs' cold pass (679.4) up
+  to 30 min, the stack back in the demo home after. train asked to finish its exact-image take-chips check.
+
+- 22:39-22:44 UTC: train 1cae8e4 (take-chips refuses when the build a restore would serve is not the running image;
+  a served loop's metrics numbers only, episodes in runs) gated merged onto main 64e5e83: backend 586/1, contract 96,
+  sim 186/6; my pass from bash -l (`evidence/lead/train3-pass.txt`): sim --json numeric metrics, 2 runs. Merged exactly
+  1cae8e4. qa F13 (datasets.md/sim.md examples assume a checkout) routed to docs. No live take-chips check: from any
+  home the image note now finds the running build, so a refusal test on the box would stop vision.
+
+- 22:44-22:44 UTC: ui's chip-3 window started 22:44 (stop X-VLA, Train-page run on chip 3, serve X-VLA, Bench alone and
+  loaded). docs' F13 fix (3037f9b, docs only; test_docs_help 26 on main) merged exactly as adba841; docs confirms the
+  spec --json line live after ui's window. qa's slots follow ui, after my tt rebuild and app restart (D33).
 
 ## Next
 

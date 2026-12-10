@@ -1,0 +1,5 @@
+# Thu Dec 10 10:40:08 PM UTC 2026 main+train 1cae8e4, login=yes
+metrics {'episodes': 'int', 'steps': 'int', 'queries': 'int', 'failed_queries': 'int', 'holds': 'int'}
+all numbers: True
+runs 2 [{'steps': 540, 'holds': 0, 'success': True}, {'steps': 540, 'holds': 0, 'success': True}]
+# done Thu Dec 10 10:40:09 PM UTC 2026

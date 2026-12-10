@@ -3,8 +3,11 @@
 
 """`tt robotics sim`: run a policy in a simulator (DEVSTACK-685, 680.5; CONTRACT 2).
 
-`play(checkpoint)` plays a checkpoint that `train` made in the task's own simulator (tt_rsl_rl's test environments, or
-MuJoCo for the G1), with the policy run deterministically by torch on the CPU: it measures it over a number of episodes
+`run_policy_loop(model)` runs a served policy (one that follows the policy-server contract: GR00T, the reference server,
+…) in a closed loop with the Robot Lab's MuJoCo scene, through `tt_robotics_sim.gr00t.ContractController`, for full
+episodes, and films the first. `play(checkpoint)` plays a checkpoint that `train` made in the task's own simulator
+(tt_rsl_rl's test environments, or MuJoCo for the G1), with the policy run deterministically by torch on the CPU: it
+measures it over a number of episodes
 and films one (`player.py`, in the tool's environment). Results are kept in `DATA/sim/<id>/` (`result.json`, the video,
 `sim.log`) and returned as a SimResult.
 
@@ -28,6 +31,11 @@ from ..train import runs_dir, tool
 from ..train import task as train_task
 
 PLAYER = Path(__file__).with_name("player.py")
+#: The scene for a served policy that names no program of its own (GR00T): one pick and place.
+DEFAULT_PROGRAM = [{"op": "pick", "object": "bracket"}, {"op": "place", "target": "left bin"}]
+VIDEO_EVERY = 2                    # control steps per video frame: 15 fps of the 30 Hz loop, real time
+SMOKE_NOTE = ("A smoke test: the served policy drove the Robot Lab's simulated arm through the policy-server contract. "
+              "It says nothing about whether the task was done: no task check was asked for (--task-check).")
 EPISODES = {"cartpole": 64, "pendulum": 64, "tracking12": 64, "g1": 64}
 
 
@@ -164,3 +172,89 @@ def check_env(endpoint: str, ui: Ui, *, steps: int = 50, seed: int = 0, timeout_
                            "evidence": ""}
     (out / "result.json").write_text(json.dumps(result, indent=2) + "\n")
     return result
+
+
+def _slug(text: str) -> str:
+    import re
+    return re.sub(r"[^A-Za-z0-9._-]+", "-", text).strip("-")[:40] or "policy"
+
+
+def run_policy_loop(model: str | None, ui: Ui, *, episodes: int = 1, seed: int = 0, seconds: float | None = None,
+                    task_check: bool = False, requery: int | None = None, asynchronous: bool = True, video: bool = True,
+                    out: Path | None = None, on_episode: Callable[[dict], None] = lambda e: None) -> dict:
+    """A served policy (MODEL as `tt robotics spec` takes it) in a closed loop with the Robot Lab's scene, `episodes`
+    full episodes (or `seconds` each) from `seed` on (SimResult, kind "policy"). The scene runs here on the CPU, the
+    policy wherever it is served. Task success only with `task_check` (v3 D10)."""
+    os.environ.setdefault("EGL_LOG_LEVEL", "fatal")   # Mesa's software EGL warns that it cannot open a GPU; there is none
+    from tt_robotics_sim.gr00t import Unsupported, problems, served_episode
+
+    from ...cli.policy import _connect, resolve_url
+
+    url = resolve_url(model)
+    client = _connect(url)
+    info = client.info()
+    raw = client.raw_info()
+    inputs = info.inputs.model_dump(exclude_none=True)
+    name = info.name or info.model
+    bad = problems(inputs)
+    if bad:
+        raise Failure(f"{name} needs what the simulated scene cannot give", detail="; ".join(bad),
+                      consequence="Nothing ran.", actions=[f"See what it takes: {_prog()} spec {model or url}"], code=7)
+    health = client.health()
+    device = (health.doc or {}).get("device") if isinstance(health.doc, dict) else None
+    program = raw.get("program") or DEFAULT_PROGRAM
+
+    def predict(body: dict) -> dict:
+        r = client.predict(body)
+        if not r.ok:
+            detail = r.doc.get("error") if isinstance(r.doc, dict) else r.doc
+            raise RuntimeError(f"HTTP {r.status}: {str(detail)[:300]}")
+        return r.doc
+
+    sid = time.strftime("sim_%Y%m%d-%H%M%S-", time.gmtime()) + _slug(str(name))
+    out = Path(out).expanduser().resolve() if out else sims_dir() / sid
+    out.mkdir(parents=True, exist_ok=True)
+    result = {"id": sid, "kind": "policy", "model": model or url, "policy": info.model, "endpoint": url, "device": device,
+              "contract": getattr(client, "contract", "full"), "program": program,
+              "where": f"the Robot Lab's scene (MuJoCo) on this machine's CPU; the policy at {url}"
+                       + (f" on {device}" if device else ""),
+              "smoke_test": not task_check, "episodes": episodes, "seed": seed, "state": "running", "runs": [], "metrics": None,
+              "check": None, "video": None, "video_url": None, "dir": str(out), "log": None, "elapsed_s": None,
+              "error": None, "notes": [] if task_check else [SMOKE_NOTE]}
+    t0 = time.monotonic()
+    runs = []
+    try:
+        for i in range(episodes):
+            ep = served_episode(program, inputs, predict, seed=seed + i, seconds=seconds, task_check=task_check,
+                                requery=requery, asynchronous=asynchronous, video_every=VIDEO_EVERY if video and i == 0 else 0)
+            frames = ep.pop("frames")
+            if frames:
+                from ...pipeline.video import write_frames_video
+
+                path = out / f"{_slug(str(name))}.mp4"
+                write_frames_video(frames, 30 / VIDEO_EVERY, path)
+                result["video"] = str(path)
+                if out == sims_dir() / sid:
+                    result["video_url"] = video_url(sid)
+            runs.append(ep)
+            on_episode(ep)
+    except Unsupported as e:                 # a reply the scene cannot apply (its groups differ from its /info)
+        result.update(state="failed", error={"type": "Unsupported", "message": str(e)})
+    finally:
+        client.close()
+    errors = [r["error"] for r in runs if r.get("error")]
+    if result["state"] != "failed":
+        result["state"] = "failed" if errors else "done"
+        if errors:
+            result["error"] = {"type": "PolicyServerLost", "message": errors[0]}
+    result["runs"] = runs                    # each episode: steps, queries, holds, latencies, task check
+    result["metrics"] = {"episodes": len(runs), "steps": sum(r["steps"] for r in runs),   # numbers only, as a checkpoint's
+                         "queries": sum(r["answered"] for r in runs), "failed_queries": sum(r["failed"] for r in runs),
+                         "holds": sum(r["holds"] for r in runs)}
+    if task_check:
+        result["check"] = {"rule": "the program's tasks are done: every object in its target at the end",
+                           "passed": sum(1 for r in runs if r.get("success")), "of": len(runs)}
+    result["elapsed_s"] = round(time.monotonic() - t0, 2)
+    (out / "result.json").write_text(json.dumps(result, indent=2) + "\n")
+    return result
+

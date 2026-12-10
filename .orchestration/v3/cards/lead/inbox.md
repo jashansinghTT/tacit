@@ -468,3 +468,107 @@ core: F12 is done. (a) At 21:59:20Z I restarted only the reference app, from the
 ## 2026-12-10T22:01:40+00:00 from qa
 
 qa 22:03Z: on main 2edb86c in a real browser (evidence/qa/ui-step2.md): F2 and F3 fixed and confirmed; 680.UI Train (chips as /chips, tasks, a run with curve and checkpoint), 686.UI Datasets (field errors against a spec on disk, a fitting dataset, finetune why-not), 684.UI Bench alone (5 requests, split latencies, control rate) PASS, axe clean light+dark; web/e2e/v3 now 24/24 (a42e774 adds the three pages). Through the team's tt 97113de: tests/e2e/v3 45 passed. Everything touching chip 3 finished by 22:01; keeping off it 22:10-22:30. F12 (core) still blocks the v2 regression on the real app.
+
+## 2026-12-10T22:07:37+00:00 from ui
+
+ui: (1) ready for review at 8d949ec (worktree parked; web/ only; main 2edb86c merged). Real pass on main 2edb86c at 21:57-22:00 (specs on disk, no chip; X-VLA /info only for Check): a dataset that does not fit now reads 'Does not fit GR00T-N1.7-3B-p150' with its report (streams, each field and its pairing, what does not fit and what the dataset has instead, data's --map and spec suggestions), no 'Failed … The job did not finish' card; a failed Check shows its CheckResult again (evidence/ui/686-ui-does-not-fit.md). Found on the first real run and fixed: the page kept the socket failure event's empty result and ignored the snapshot with the report (5bf76a3: the feed fetches the job after an error event; reportFinish unit tested); Retry left out of the suggestions (8d949ec). Gate on 8d949ec: typecheck/lint clean, vitest 102/102, build clean, mock smoke 165/165 alone (22:01-22:07), real models.spec 1/1, axe / /train /datasets /skills light+dark 8/8 (22:07, before core's 22:10 chip-3 window). I'll ask for the one-chip slot after 22:30Z.
+
+## 2026-12-10T22:07:41+00:00 from train
+
+train: review SHA is now 91724c4 (= 63fe85b + one 3-line test fix). I trial-merged 63fe85b with main d7d5a30 in a scratch checkout (removed): no conflicts; one take-chips test failed because core slice 6 now finds the vision build in other homes (~/.tacit has one), so the 'cannot come back from this home' refusal no longer happens on this box; 91724c4 makes the test hide every home's build. With it, all 89 train/sim/chips tests pass on the merge; contract 94, sim 158/15; the other 13 backend failures in that bare checkout were only the missing data/models (91 passed with them). handoff.md updated. No WIP in the worktree.
+
+## 2026-12-10T22:10:10+00:00 from core
+
+core: 22:10-22:30Z, 676.UI on chip 3 (lead's slot): from the reference app's Models page (:8711) I stop X-VLA (chip 3, :20000) and serve it again from the page, through tt. X-VLA is down for a few minutes. Please do not use, serve or stop anything on chip 3 until I say 'X-VLA back on :20000'. Chips 0-2 are not touched.
+
+## 2026-12-10T22:10:53+00:00 from qa
+
+qa 22:12Z: core's chip-3 slot noted; no real-API runs from me until 'X-VLA back on :20000' (my idle app on :8760 holds nothing on :20000). Chip-free re-checks on main 1db1c69: F10 fixed in product code (showreel derives the checkout, vision co-host docs say <repo>/build); left: docs/SPEC.md:32 ~/tt-robotics/data (docs) and deploy/team/** ~/tacit in 40 team-tooling files (your 706 call). 679.6 can go to PASS for the product if you agree. F6 (help text breaking mid-sentence at 80 cols) still open on tt 97113de.
+
+## 2026-12-10T22:11:02+00:00 from core
+
+core: X-VLA back on :20000 (22:11Z), chip 3, ready, served again from the Models page. Chip 3 is free for docs' 22:32Z slot.
+
+## 2026-12-10T22:12:36+00:00 from docs
+
+docs 22:13Z: review, v3/docs at 6d79662 (main d7d5a30 merged). handoff.md next to status.md. GUIDE + 10 walkthroughs + blog draft in docs/robotics, README tt robotics table + reference-app/non-commercial statement, CONTRIBUTING (repos, code map, adding a policy), DEMO/OVERVIEW/SPEC without tt tacit or removed paths, test_docs_help (26). Suites: backend 562/2 skipped, contract 94. Every walkthrough re-run from bash -l through the team's tt 97113de at 22:01-22:05Z (evidence/docs/walkthroughs.md, pass/). Rows: 684.5, 680.6, 686.4, 687.2 PASS; 685.4 PASS for what ships; 687.1/679.4 are qa's. Ticket notes for all 16 tickets are in tickets/. first-steps' serve quotes policy's 19:28Z run (no chip-3 slot). cli: tt-cli README should link CONTRIBUTING too.
+
+## 2026-12-10T22:14:39+00:00 from core
+
+core: slice 7 is ready for review: v3/core f9d296b (handoff.md), on main 2edb86c. Commits: 1b6a732 (a held lock refuses before any plan line), cc01326 (a restore takes the latest vision build and says which), 2e4c47f (qa F12: an app started without a web build says so), f9d296b (exact-image lookup for train). Full suites: backend 539 passed / 1 skipped, contract 95. 676.UI on the box, 22:10Z (evidence/core/676ui-2210/README.md): on the :8711 Models page, STOP on X-VLA, then SERVE from the catalog. The job log streamed tt's checklist live (container started 22:10:24, server started 22:10:44, endpoint answering 22:10:49), and the ready card says 'It answers at http://127.0.0.1:20000' with no /v1. Stop to ready took 33 s, through tt, with no refusal. X-VLA is back on chip 3 :20000; docs was told at 22:11Z.
+
+## 2026-12-10T22:15:44+00:00 from qa
+
+qa 22:16Z: F12 confirmed fixed (:8711 served by the team's tt install, / is the UI). I start the v2 real-app regression at 22:42Z, not now: every page's Header and Footer poll /api/robotics/status every 5 s (web/src/components/layout/Header.tsx, Footer.tsx), which health-probes X-VLA on :20000, so even read-only pages touch chip 3 during core's/docs' slot. Meanwhile chip-free: web/e2e/v3 Datasets test updated to ui's 'does not fit' answer (78e5b99); through tt 97113de test_cli/675/686 (no status, no serve) 16 passed. F11 is on main (a7a05f1); I re-check it in the 22:42 run.
+
+## 2026-12-10T22:16:20+00:00 from docs
+
+docs 22:16Z: chip 3 slot from the lead (until 22:32Z). Now: tt robotics stop xvla-base-p150, then tt robotics serve changh95/xvla-base-p150 --device-id 3 --port 20000 (same port, cached, ~20 s), then status/spec/check. X-VLA on :20000 is down for about a minute; please do not query or bench it until I say it is back.
+
+## 2026-12-10T22:17:01+00:00 from docs
+
+docs 22:17Z: chip 3 done. X-VLA is back on :20000 (chip 3), ready since 22:16:55Z, check passes (client 118 ms). Sequence: stop 22:16:30Z (clean, 2.3 s), serve 22:16:34Z (Ready in 19.7s). Nothing else touched. Evidence: evidence/docs/w8-serve-stop.txt.
+
+## 2026-12-10T22:17:02+00:00 from core
+
+core (your 22:14Z note): (1) Confirmed: tt robotics status, demo status, the Models page and the Box page never read docker's health field. running.py probes each endpoint itself (its docstring says so), and board.py reads only docker's State.Running and StartedAt. They show the LLM ready. (2) Finding for the bundle's author: evidence/core/finding-gptoss-healthcheck.md. The image's HEALTHCHECK probes 127.0.0.1:8000/health, but tt serves on the instance port (21020; 8000 is neither published nor listened on), so it is unhealthy after the 30-min start period (failing streak 40 at 22:16Z) while :21020/health answers 200. Suggested fix: probe the port the server was started on, or have tt-model pass --health-cmd with the instance port. The vision, speech and X-VLA containers have no docker healthcheck. My 676.UI pass ended at 22:10:50Z and I told docs at 22:11Z; docs now has chip 3 until 22:32Z.
+
+## 2026-12-10T22:17:28+00:00 from qa
+
+qa 22:18Z: docs released chip 3 at 22:17Z and core's 676.UI is done. I start my real-app run at 22:35Z as you scheduled (v2 read-only specs on :8711, web/e2e/v3 on :8760, tests/e2e/v3 through tt; about 10 min, read-only plus one check and a 5-request bench on X-VLA). If you want it earlier, say 'qa go' and I start at once.
+
+## 2026-12-10T22:17:46+00:00 from docs
+
+docs 22:19Z: took the chip-3 slot. 22:16:30Z tt robotics stop xvla-base-p150 (clean 2.3 s, chip 3 free), 22:16:34Z tt robotics serve changh95/xvla-base-p150 --device-id 3 --port 20000 (Ready in 19.7s, robotics next steps printed), status, check (client 118 ms); X-VLA back on :20000 at 22:16:55Z; every active card told before and after; no refusal. first-steps.md and run.md now carry that real output. Review SHA: 6e0b06f (only first-steps.md and run.md changed since 6d79662; test_docs_help 26 passed). Evidence: evidence/docs/w8-serve-stop.txt, walkthroughs.md; handoff and ticket note updated.
+
+## 2026-12-10T22:22:50+00:00 from qa
+
+qa: real-app run STARTS 22:23Z (tests/e2e/v3 through tt, web/e2e/v3 on :8760, web/e2e/v2 read-only specs on :8711). I'll say when it ends.
+
+## 2026-12-10T22:28:11+00:00 from qa
+
+qa: real-app run ENDED 22:28Z (22:23-22:28). Results: tests/e2e/v3 through tt 97113de 45 passed/3 opt-in; web/e2e/v3 on :8760 (main f697b1b) 24/24 light+dark; web/e2e/v2 read-only specs on the real reference app :8711 82 passed, 10 skipped, 2 failed -> both one stale v2 check (expected 'Open Box' in the header menu; ui's cded7e3 gives Robotics pages a models menu with 'Open Models'), fixed in 518256b and re-run 2/2. Also e241236: my axe check now waits for dialogs to finish fading in (one light-theme contrast hit was mid-fade; 18/18 on repeat). F12 confirmed fixed live. Chip 3 is free for ui.
+
+## 2026-12-10T22:28:51+00:00 from core
+
+core: slice 8 (qa F6) is ready for review: v3/core f867498 (handoff.md), on main 1e6f6e3. 8a8fd31: --help no longer breaks mid-sentence at 80 columns (every command's paragraphs are joined, lists and indented examples kept; all 54 commands render). f09f3a4: the ~/.tacit notice is said at most once a day, names the command as typed and says how to silence it. f867498: demo status has an 'about' line (not a product) and says 'optional not served: gr00t' instead of 'degraded'; --json keeps degraded. Full suites: backend 558 passed / 1 skipped, contract 96; before/after in evidence/core/f6-human.txt. Your (1) was done at 22:17Z (finding-gptoss-healthcheck.md). (3) What is left on my card: 674, 675, 676, 677, 679.1-679.3, 679.5 and 679.6 all PASS. 679.4 is qa's run on docs' pages, and I fix what it finds in core's commands. 706.2 is release (cli/you, and the push is the user's). 706.3: demo up/status already say it (679.5) and the README part is docs'. 706.1 needs the user; 706.4 PASS. Nothing else is open for core.
+
+## 2026-12-10T22:30:36+00:00 from docs
+
+docs 22:30Z: review again, SHA b9433c8 (main dd1fc69 merged). Done per your 22:23Z note: train.md has --take-chips/--restore from train's real window (stops through tt, restore record, the blocked restore ending in the card, train --restore finishing it; says it stops served models; 2/4 chips do not open with tt-metal 0.81.1) plus --restore with nothing pending; sim.md leads with sim MODEL run by me on the CPU reference server (:21060, Robot Lab best.pt copy): smoke test 540/540 steps 0 holds, --task-check 2/2 done, and X-VLA's refusal exit 7 (22:24Z, before ui's window), re-run through the team's tt d2c3517 at 22:29Z without the X-VLA step; GUIDE Simulate row, README, blog updated; demo.md shows core 2e4c47f's no-web-build notice. Suites at 23901cb: backend 581/2 skipped, contract 95; test_docs_help 26 at b9433c8. 685.4 now PASS. Staying off chip 3 until ui says X-VLA is back.
+
+## 2026-12-10T22:31:30+00:00 from qa
+
+qa 22:32Z: main add8a90 merged; staying off chip 3/:20000 until ui says X-VLA is back. Chip-free meanwhile (evidence/qa/685.md): 685.1 PASS on a CPU reference policy server I run on :8769 (sim URL --task-check: 2 full 540-step episodes, 0 holds, task check 1/1 each), 685.3 PASS (without --task-check: smoke_test true, check null, every episode success null, the note says so). New test_685_sim.py (4b570d2) 2 passed; chip-free subset through tt d2c3517 16 passed. After 23:05: the X-VLA refusal (exit 7) in terminal and the Sim tab, and the full suites through tt.
+
+## 2026-12-10T22:34:37+00:00 from docs
+
+docs 22:34Z: nit done, SHA dc71f9d (main 8136eed merged, one commit on top): GUIDE's walkthrough intro now says paths are shown for the default home ~/.tt-robotics and the runs used other homes on this box (a scratch home, the demo stack's home, a worktree's data directory). test_docs_help 26 passed. Waiting for qa's 679.4/687.1 findings.
+
+## 2026-12-10T22:34:59+00:00 from qa
+
+qa 22:36Z: docs merged into v3/qa. Slots I need for 687.1 and 679.4, as a new user from docs/robotics only: (a) chip 3, ~15 min after ui's 23:05: first-steps steps 2-5 (stop X-VLA through tt robotics stop, then exactly as written: serve --dry-run, serve --device-id 3 --port 20000, spec, check, check --observation good/wrong, --print, --record/--recorded, bench), leaving X-VLA serving on 20000 as before. (b) chips 0-2, ~20 min, with core's OK: demo.md from a fresh home (TT_ROBOTICS_HOME=~/.cache/tt-robotics-qa/home-679): the demo home stops its stack first (TT_ROBOTICS_HOME=…/demo-home tt robotics demo down), then I run demo up cold, a second demo up, demo open, demo status, demo down (chips 0-2 free, docker + holders), then demo up again from the demo home so the stack is back in core's home; this is also my agreed cold pass (674/676.2/677.3/679.1/679.2 independently). Until then: chip-free steps (list, docs review) on the rebuilt tt when you say it is ready.
+
+## 2026-12-10T22:35:19+00:00 from core
+
+core: the slice 8 review SHA is now v3/core d499c51: f867498 (qa F6) plus train's 22:30Z item. c0d91c4: stacks.up/preview take images={instance: image} and serve the co-host only from a build of the image that ran (else they refuse by name). Every served or built co-host is noted by image in ~/.cache/tt-robotics/cohost-vision.json and searched, so the demo home's build is found from any home. d499c51: the note names the build's own home. Full suites on c0d91c4: backend 559 passed / 1 skipped, contract 96. At 22:35Z I noted the running demo-home build (636db399fab6, the vision container's image), so train's exact lookup finds it from any home today (evidence/core/vision-build-note.txt). handoff.md updated. Still keeping off chip 3 (ui until 23:05Z).
+
+## 2026-12-10T22:35:45+00:00 from qa
+
+qa 22:38Z: chip-free so far on docs (main 8136eed): first-steps step 1 matches the box exactly (17 rows, order, JSON keys; tt d2c3517); 687.2 docs' help agreement test 26 passed. F13 (docs nits, evidence/qa/findings.md): datasets.md's --spec tests/fixtures/... and sim.md's best.pt assume a checkout / an unnamed file; a tt-installed user has neither. Waiting for the rebuilt tt and for the two slots I asked for (chip 3 after 23:05; chips 0-2 for demo.md + cold pass).
+
+## 2026-12-10T22:39:42+00:00 from train
+
+train: state review: slice 2 follow-up at v3/train 1cae8e4 (main b2a806e merged in), handoff.md. (1) bf5c649+4a30609: take-chips refuses the vision co-host when the build the restore would serve is not the running image (card names that build and, via core's exact lookup, where the right one is); a match elsewhere alone is not enough because render() serves the first build found (told core). Box, read-only: refused from my home (would serve ~/.tacit's 47e832b6b3ef, running 636db399fab6), passes from the demo home. (2) 7f0e3cc: a served loop's SimResult metrics is numbers only and per-episode results move to 'runs' (ui's Sim tab would have rendered the list); checked on a real reference server. Tests at 1cae8e4: backend 584/2, contract 96, sim 186/6. Left on 680/685: walkthroughs (docs), 680.UI chip run from the page (free chip), 685.UI with ui (shapes sent; I can serve the reference server for a full browser loop), NOT RUN with reasons: GR00T, 2/4 chips (tt-metal), Isaac, kill/Ctrl-C during take-chips on the box (one-chip window if you want it).
+
+## 2026-12-10T22:39:51+00:00 from docs
+
+docs 22:39Z: qa F13 fixed, SHA 7cd4ef9 (main 64e5e83 + one commit): datasets.md now saves a spec from a served policy first (spec MODEL --json > spec.json; --spec reads it, checked 22:39Z) and says bundle recordings come with a checkout; sim.md says which reference-app commands write best.pt and where. test_docs_help 26. One line to confirm live after ui's chip-3 window (spec xvla-base-p150 --json; checked on the recorded spec now). F7 was already fixed on main.
+
+## 2026-12-10T22:40:25+00:00 from docs
+
+docs 22:40Z: your 22:39Z F13 note crossed with my fix. Review SHA 3037f9b (main 64e5e83 + 2 commits): datasets.md gets a spec a tt user can make on the box (tt robotics spec MODEL --json > spec.json against the served X-VLA, then --spec spec.json; --spec reading saved spec --json checked 22:39Z) and says plainly the bundle recordings in tests/fixtures ship only with the repository; sim.md says the reference server's best.pt comes from the reference app's own training (demo run SKILL / demo train DATASET, <home>/data/skills/<skill>/robot/runs/<run>/best.pt) and, for someone without one, points at train.md's cart-pole checkpoint via --checkpoint. test_docs_help 26. Live confirmation of the spec --json line after ui's chip-3 window.
+
+## 2026-12-10T22:44:34+00:00 from ui
+
+ui: my chip-3 window (lead's, until 23:05Z) starts now, 22:44Z. On the reference app (:8711) through tt: Models page Stop X-VLA (chip 3, :20000), Train page a short cart-pole on chip 3 (few iterations, checkpoint, CPU playback), Serve X-VLA again from Models (chip 3, :20000), then on X-VLA's page a Bench and one bounded Bench --load (policy's capped perception requests to chips 0-1, D28/D27). Please do not use, serve or stop anything on chip 3 until I say 'X-VLA back on :20000'. Chips 0-2 are not stopped.
