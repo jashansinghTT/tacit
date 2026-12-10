@@ -1,17 +1,48 @@
 # TT-Robotics
 
-**Teach a robot by showing it.** TT-Robotics watches an expert do a hands-on task and turns it into a lesson for the
+Robot policies on Tenstorrent hardware. TT-Robotics is the `tt robotics` command and its web UI: serve robot
+policies on the Blackhole chips of a QuietBox 2, see exactly what a policy takes and returns, check and benchmark it,
+train reinforcement-learning policies on the chips, run them in a simulator, and check your robot data against a
+policy. Start with [the guide](docs/robotics/GUIDE.md).
+
+## `tt robotics`
+
+With Tenstorrent's `tt` CLI, the first `tt robotics …` installs TT-Robotics; `tt robotics --help` lists the commands
+in the order you use them. Every command has `--help` and a walkthrough written from real runs on a QuietBox 2.
+
+| Stage | Command | What it does | Walkthrough |
+|---|---|---|---|
+| Run | `tt robotics list` | Robot policies (and perception models) you can serve here, from tt's catalog | [First steps](docs/robotics/first-steps.md) |
+| | `tt robotics serve MODEL` | Serve one on a chip: `tt serve` with the same flags, then the next steps | [First steps](docs/robotics/first-steps.md) |
+| | `tt robotics serve --stack FILE` | Several models from one tt-model deployment file; `stop --stack` stops what it started | [Stacks](docs/robotics/stacks.md) |
+| | `tt robotics status`, `stop`, `logs` | What runs on the box (each model, its chips, endpoint, health), stop it, read its log | [Run](docs/robotics/run.md) |
+| Train | `tt robotics train TASK` | Train a task with tt_rsl_rl on a free chip (or the CPU) and keep a checkpoint | [Train](docs/robotics/train.md) |
+| Integrate | `tt robotics spec`, `check` | What a served policy expects and returns; one checked request, failures named by field | [First steps](docs/robotics/first-steps.md) |
+| | `tt robotics bench` | Latency (client, server, device) and the control rate it sustains, alone or under load | [Reading bench](docs/robotics/bench.md) |
+| Simulate | `tt robotics sim` | Play a trained checkpoint in MuJoCo and film it; connect Isaac Sim over the env bridge | [Simulate](docs/robotics/sim.md) |
+| Adapt | `tt robotics dataset validate`, `convert` | Check a LeRobot dataset or ROS 2 bag against a policy's spec; convert between them | [Datasets](docs/robotics/datasets.md) |
+| | `tt robotics finetune` | What fine-tuning a policy would need; not available on Tenstorrent hardware yet (exit 7) | [Fine-tuning](docs/robotics/finetune.md) |
+| Reference app | `tt robotics demo up`, `down`, `status`, `ui` | Start, stop and look at the reference app below | [The reference app](docs/robotics/demo.md) |
+
+Every policy server these commands talk to follows one HTTP contract, so a new policy needs no code here:
+[the policy-server contract](docs/POLICY-SERVER.md). To add a bundle or a command: [CONTRIBUTING.md](CONTRIBUTING.md).
+
+## The reference app
+
+**Teach a robot by showing it.** The reference app is an example of what the four chips do together, built on the
+same commands; it is not a product. It watches an expert do a hands-on task and turns it into a lesson for the
 next hire and a robot policy trained and evaluated in simulation, with honest intervals. The expert's
 demonstration leaves the box only as data they consented to export (LeRobot or ROS 2 MCAP, never the video).
-Eight AI models do it on one Tenstorrent Blackhole box (four chips) inside the plant, with GR00T N1.7 as an
-optional ninth.
+Eight AI models do it on one Tenstorrent Blackhole box (four chips), with GR00T N1.7 as an optional ninth. Some
+of them are licensed for non-commercial use only: HaMeR (its MANO hand model) and VGGT. `tt robotics demo up`
+starts it ([walkthrough](docs/robotics/demo.md)).
 
 [![TT-Robotics showreel](docs/media/showreel-teaser.gif)](https://github.com/jashansinghTT/tacit/releases/download/v1.0.0/tacit-showreel-1080p.mp4)
 
 **v1 showreel (74 s; the app has since been rebuilt):** [1080p download](https://github.com/jashansinghTT/tacit/releases/download/v1.0.0/tacit-showreel-1080p.mp4)
 · [720p in the repo](docs/media/tacit-showreel-720p.mp4). The music was generated on the box (MiniMax Music 3).
 
-## Screenshots
+## Screenshots of the reference app
 
 | | Light | Dark |
 |---|---|---|
@@ -27,15 +58,18 @@ optional ninth.
 
 ## Docs
 
-- [Overview](docs/OVERVIEW.md): what it does, the models on each chip, how to run and develop it
-- [Demo script](docs/DEMO.md) (6 minutes) · [Why it is hard to copy](docs/MOAT.md)
-- [Spec](docs/SPEC.md) · [API](docs/API.md) · [Status and test evidence](STATUS.md)
-- [Testing](docs/TESTING.md): a step-by-step plan, with what to expect at each step
-- [Start, stop and check](docs/LIFECYCLE.md): `tt-robotics up | down | status`, their JSON and the records they keep
-- [Open-source readiness](docs/OSS-READINESS.md): licence, notices, the history scan and what is left before publication
+- [The tt robotics guide](docs/robotics/GUIDE.md) and its walkthroughs: what each command is for, the order to use
+  them, what runs where, and what does not work yet on a QuietBox 2
+- [The policy-server contract](docs/POLICY-SERVER.md): the HTTP shape every robot policy is read through
+- The reference app: [Overview](docs/OVERVIEW.md) (what it does, the models on each chip, how to develop it) ·
+  [Demo script](docs/DEMO.md) (6 minutes) · [Why it is hard to copy](docs/MOAT.md) · [Spec](docs/SPEC.md) ·
+  [API](docs/API.md) · [Testing](docs/TESTING.md) ·
+  [Start, stop and check](docs/LIFECYCLE.md) (`tt robotics demo up | down | status`, their JSON and records)
+- [Status and test evidence](STATUS.md) · [Open-source readiness](docs/OSS-READINESS.md): licence, notices, the
+  history scan and what is left before publication
 
-Quick start on a Tenstorrent box (four Blackhole chips): `tt launch tacit` with Tenstorrent's `tt` CLI, or from a
-checkout `tt-robotics setup && tt-robotics up`, then open http://127.0.0.1:8710. See [Run it](docs/OVERVIEW.md#run-it).
+Quick start on a QuietBox 2: `tt robotics list`, then [first steps](docs/robotics/first-steps.md); for the reference
+app, `tt robotics demo up`, then open the address it prints ([walkthrough](docs/robotics/demo.md)).
 
 The sample experts and trainees are fictional; sample videos are Pexels and Pixabay stock footage, credited
 in the app (Settings → About, which also links the third-party notices). Some
