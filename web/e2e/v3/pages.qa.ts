@@ -64,11 +64,14 @@ test('686.UI Datasets names every field a dataset misses against a spec on disk,
   await expect(page.getByTestId('job-view').getByTestId('command').first()).toHaveText(
     `tt robotics dataset validate ${FIX}datasets/lerobot-v21-mismatch --spec ${N17}`,
   )
-  const problems = page.getByTestId('validate-problems')
+  // a dataset that does not fit is an answer, not a broken job (core 23e769f, ui f697b1b): the report, field by field
+  const v = page.getByTestId('validation')
+  await expect(v).toHaveAttribute('data-ok', 'false', { timeout: 60_000 })
+  await expect(v).toContainText('Does not fit GR00T-N1.7-3B-p150')
+  await expect(page.getByTestId('failure-card')).toHaveCount(0)
   for (const f of ['images.wrist_image_left', 'images.exterior_image_1_left', 'state.joint_position', 'actions.eef_9d']) {
-    await expect(problems).toContainText(f, { timeout: 60_000 })
+    await expect(v.getByTestId('validation-errors').locator(`tr[data-field="${f}"]`)).toBeVisible()
   }
-  await expect(page.getByTestId('validation')).toHaveCount(0)
   await axe(page)
   await page.getByTestId('validate-path').fill(`${FIX}datasets/lerobot-v3-droid`)
   await page.getByTestId('validate-run').click()
