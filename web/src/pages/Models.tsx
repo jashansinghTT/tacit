@@ -59,7 +59,7 @@ async function copyValue(value: string, what: string) {
 }
 
 /** The model's name with its role tag, and a second line that may wrap (the table then fits 1280 px). */
-function NameCell({ name, role, sub, mono, to }: { name: string; role: string; sub: string; mono?: boolean; to?: string }) {
+function NameCell({ name, role, sub, mono, to }: { name: string; role: string | null; sub: string; mono?: boolean; to?: string }) {
   return (
     <td className={cn(cell, 'whitespace-normal')}>
       <span className="flex items-center gap-vesper-2">
@@ -116,8 +116,9 @@ function RunningTable({ models, onLogs, onStop }: { models: RunningModel[]; onLo
             </td>
             <td className={cell}>
               <HealthIndicator health={m.health} />
-              <Typography as="span" variant="copy-xs-mono" className="block pt-vesper-1 text-vesper-text-secondary tabular-nums">
-                {m.uptime_s != null ? `up ${formatDuration(m.uptime_s * 1000, { min: 0 })}` : '---'}
+              {/* ready: how long it has run; otherwise what the health rests on */}
+              <Typography as="span" variant="copy-xs-mono" className="block pt-vesper-1 text-vesper-text-secondary tabular-nums" data-testid={`why-${m.name}`}>
+                {m.health !== 'ready' && m.why ? m.why : m.uptime_s != null ? `up ${formatDuration(m.uptime_s * 1000, { min: 0 })}` : '---'}
               </Typography>
             </td>
             <td className={cn(cell, 'text-right')}>
@@ -315,7 +316,22 @@ export default function ModelsPage() {
       <div className="mx-auto flex w-full max-w-tt-robotics-column-wide flex-col gap-vesper-12 px-vesper-6 pt-vesper-8 pb-vesper-16 lg:px-vesper-10">
         {status.isError && !status.data && !statusMissing && (
           <Admonition variant="danger" className="w-full" data-testid="models-offline">
-            The box did not answer. Is the TT-Robotics app running? From a terminal, <code className="font-vesper-mono">tt robotics status</code> shows what runs.
+            {status.error instanceof ApiError && status.error.status > 0 ? (
+              // the API's own answer (502 status_unavailable: it could not read what runs) and its next step
+              <>
+                {status.error.message}
+                {typeof status.error.detail.next_step === 'string' && (
+                  <>
+                    {' '}
+                    Try <code className="font-vesper-mono">{status.error.detail.next_step}</code> in a terminal.
+                  </>
+                )}
+              </>
+            ) : (
+              <>
+                The box did not answer. Is the TT-Robotics app running? From a terminal, <code className="font-vesper-mono">tt robotics status</code> shows what runs.
+              </>
+            )}
           </Admonition>
         )}
 
@@ -343,6 +359,11 @@ export default function ModelsPage() {
             </EmptyState>
           )}
           {models.length > 0 && <RunningTable models={models} onLogs={setLogsFor} onStop={(m) => setStopTarget({ kind: 'model', model: m, all: models })} />}
+          {status.data?.free_chips && models.length > 0 && (
+            <Typography variant="copy-sm" className="text-vesper-text-secondary" data-testid="free-chips">
+              {status.data.free_chips.length ? `Free: ${status.data.free_chips.map((c) => `chip ${c}`).join(', ')}. A model you serve goes there.` : 'Every chip is in use: stop a model to serve another.'}
+            </Typography>
+          )}
           {app && (
             <Typography variant="copy-sm" className="text-vesper-text-secondary" data-testid="app-line">
               Reference app:{' '}

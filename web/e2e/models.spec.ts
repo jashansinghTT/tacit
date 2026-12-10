@@ -69,6 +69,9 @@ test('the home page is Models: what runs, what can run, and the stacks', async (
   await expect(page.getByTestId('running-hamer')).toContainText('chip 0')
   await expect(page.getByTestId('running-hamer')).toContainText('http://127.0.0.1:21000')
   await expect(page.getByTestId('running-gaze')).toHaveAttribute('data-health', 'busy')
+  // what a health that is not "ready" rests on, in core's words; and whether a chip is free to serve on
+  await expect(page.getByTestId('why-gaze')).toHaveText('a check timed out; it answered 40 s ago')
+  await expect(page.getByTestId('free-chips')).toHaveText('Every chip is in use: stop a model to serve another.')
   await expect(page.getByTestId('running-gr00t')).toHaveAttribute('data-health', 'starting')
   await expect(page.getByTestId('models-starting')).toContainText('gr00t on chip 3')
   // the CPU reference server says it runs on the CPU, never on a chip
@@ -88,11 +91,12 @@ test('verified and unverified bundles differ at a glance, and the list command f
   await expect(page.getByTestId(`model-${N16}`).getByTestId('tag-verified')).toBeVisible()
   await expect(page.getByTestId('model-changh95/RLDX-1-PT-p150').getByTestId('tag-verified')).toBeVisible()
   await expect(page.getByTestId(`model-${UNVERIFIED}`).getByTestId('tag-unverified')).toBeVisible()
-  // the speech co-host bundle tt has not verified runs already, named by its first member
-  await expect(page.getByTestId('model-jashansinghTT/cohost-speech-blackhole')).toContainText(/unverified.*running as whisper/i)
+  // status names a co-host's members by their models, not by the bundle: the catalog offers Serve, and core refuses
+  // it as already serving (shown in the dialog)
+  await expect(page.getByTestId('model-jashansinghTT/cohost-speech-blackhole').getByTestId('tag-unverified')).toBeVisible()
   // a running bundle says so instead of offering Serve
-  await expect(page.getByTestId('model-changh95/hamer-p150')).toContainText(/running as hamer/i)
-  await expect(page.getByTestId('serve-changh95/hamer-p150')).toHaveCount(0)
+  await expect(page.getByTestId('model-changh95/GR00T-N1.7-3B-p150')).toContainText(/running as gr00t/i)
+  await expect(page.getByTestId('serve-changh95/GR00T-N1.7-3B-p150')).toHaveCount(0)
   // where the rows come from: tt's own catalog command, for this box's board
   await expect(page.getByTestId('catalog-command').getByTestId('command')).toHaveText('tt model list --include-unverified --json --hw p300x2')
   await expect(page.getByTestId('catalog-command')).toContainText("tt's catalog for p300x2, read 12 s ago")
@@ -126,7 +130,7 @@ test('serving an unverified bundle asks first; with every chip held it fails nam
   await page.getByTestId('serve-start').click()
   // the job's own command answers tt's question with --yes
   const job = dialog.getByTestId('job-view')
-  await expect(job.getByTestId('command')).toHaveText(`tt robotics serve ${UNVERIFIED} --yes`)
+  await expect(job.getByTestId('command').first()).toHaveText(`tt robotics serve ${UNVERIFIED} --yes --json`)
   await expect(job).toHaveAttribute('data-status', 'failed', { timeout: 20_000 })
   const card = dialog.getByTestId('failure-card')
   await expect(card).toContainText('No free chip')
@@ -154,7 +158,7 @@ test('stop a model, then serve a policy on the freed chip until it is ready', as
   await expect(page.getByTestId('serve-confirm')).toHaveCount(0)
   await page.getByTestId('serve-start').click()
   const dialog = page.getByTestId('serve-dialog')
-  await expect(dialog.getByTestId('job-view').getByTestId('command')).toHaveText(`tt robotics serve ${N16}`)
+  await expect(dialog.getByTestId('job-view').getByTestId('command').first()).toHaveText(`tt robotics serve ${N16} --json`)
   // live: the checklist moves and the log fills while it runs
   await expect(dialog.getByTestId('job-view')).toHaveAttribute('data-status', 'running')
   await expect(dialog.getByRole('log').locator('tr').first()).toBeVisible()
@@ -171,7 +175,10 @@ test("stopping a co-host member says its whole group goes; a model's log opens w
   test.skip(REAL, 'mock data')
   await page.goto('/')
   await page.getByTestId('stop-hamer').click()
+  // a member stops with its co-host, by the co-host's name (core refuses a member alone)
+  await expect(page.getByTestId('stop-dialog')).toContainText('Stop the vision co-host?')
   await expect(page.getByTestId('stop-cohost')).toContainText('gaze, rfdetr, vggt')
+  await expect(page.getByTestId('stop-dialog').getByTestId('command')).toHaveText('tt robotics stop vision')
   await page.getByRole('button', { name: 'Cancel' }).click()
   await expect(page.getByTestId('stop-dialog')).toBeHidden()
 

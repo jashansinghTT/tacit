@@ -62,8 +62,11 @@ describe('mock /api/robotics', () => {
   it('reports one row per co-host member, with the chip, endpoint and commands', () => {
     const s = status()
     const hamer = s.models.find((m) => m.name === 'hamer')!
-    expect(hamer).toMatchObject({ group: 'vision', chips: [0], endpoint: 'http://127.0.0.1:21000', stack: 'reference' })
-    expect(hamer.commands).toEqual({ logs: 'tt robotics logs hamer', stop: 'tt robotics stop hamer' })
+    // as core reads this box: a member's model is its model's name, and its commands name its co-host
+    expect(hamer).toMatchObject({ model: 'HaMeR', group: 'vision', chips: [0], endpoint: 'http://127.0.0.1:21000', stack: 'reference', health: 'ready', why: 'answers' })
+    expect(hamer.commands).toEqual({ logs: 'tt robotics logs vision', stop: 'tt robotics stop vision' })
+    expect(s.free_chips).toEqual([])
+    expect(s.models.find((m) => m.name === 's2pro')!.role).toBeNull()
     expect(s.models.filter((m) => m.group === 'vision')).toHaveLength(4)
     expect(s.models.find((m) => m.name === 'gr00t')!.health).toBe('starting')
     expect(s.models.find((m) => m.name === 'reference-policy')!.chips).toEqual([])
@@ -77,12 +80,12 @@ describe('mock /api/robotics', () => {
     } catch (e) {
       expect((e as MockHttpError).code).toBe('confirm_required')
     }
-    expect(() => call('POST', '/api/robotics/serve', { model: 'changh95/hamer-p150', yes: true })).toThrow(/is already serving \(tt-model-cohost-vision-default, chip 0\)/)
+    expect(() => call('POST', '/api/robotics/serve', { model: 'changh95/GR00T-N1.7-3B-p150' })).toThrow(/is already serving \(tt-model-gr00t-n1.7-3b-p150-default, chip 3\)/)
   })
 
   it('fails a serve with no free chip, naming what holds the chips and how to free one', () => {
     const { job } = call<{ job: JobV2 }>('POST', '/api/robotics/serve', { model: 'mock-only/unverified-example-p150', yes: true })
-    expect(job.cli).toBe('tt robotics serve mock-only/unverified-example-p150 --yes')
+    expect(job.cli).toBe('tt robotics serve mock-only/unverified-example-p150 --yes --json')
     at(30)
     const done = snapshot2(job.id)!
     expect(done.status).toBe('failed')
@@ -96,13 +99,13 @@ describe('mock /api/robotics', () => {
 
   it('stops a model, frees its chip, and then serves there', () => {
     const stop = call<{ job: JobV2 }>('POST', '/api/robotics/stop', { name: 'gr00t' }).job
-    expect(stop.cli).toBe('tt robotics stop gr00t')
+    expect(stop.cli).toBe('tt robotics stop gr00t --json')
     at(10)
     expect(snapshot2(stop.id)!.status).toBe('done')
     expect(names()).not.toContain('gr00t')
     // verified in tt's catalog: no confirmation, and no --yes in the command
     const serve = call<{ job: JobV2 }>('POST', '/api/robotics/serve', { model: 'changh95/GR00T-N1.6-3B-p150' }).job
-    expect(serve.cli).toBe('tt robotics serve changh95/GR00T-N1.6-3B-p150')
+    expect(serve.cli).toBe('tt robotics serve changh95/GR00T-N1.6-3B-p150 --json')
     at(60)
     const done = snapshot2(serve.id)!
     expect(done.status).toBe('done')
@@ -110,8 +113,10 @@ describe('mock /api/robotics', () => {
     expect(status().models.find((m) => m.model === 'changh95/GR00T-N1.6-3B-p150')).toMatchObject({ chips: [3], health: 'ready', stack: null })
   })
 
-  it('stopping a co-host member stops its whole container', () => {
-    const { job } = call<{ job: JobV2 }>('POST', '/api/robotics/stop', { name: 'gaze' })
+  it('a co-host stops by its name with all its members; a member alone is refused, as core does', () => {
+    expect(() => call('POST', '/api/robotics/stop', { name: 'gaze' })).toThrow(expect.objectContaining({ status: 400, code: 'cohost_member', detail: expect.objectContaining({ next_step: 'tt robotics stop vision' }) }))
+    const { job } = call<{ job: JobV2 }>('POST', '/api/robotics/stop', { name: 'vision' })
+    expect(job.cli).toBe('tt robotics stop vision --json')
     at(10)
     expect(snapshot2(job.id)!.status).toBe('done')
     expect(names().filter((n) => ['hamer', 'gaze', 'rfdetr', 'vggt'].includes(n))).toEqual([])

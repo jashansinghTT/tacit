@@ -22,8 +22,9 @@ export function VerifiedTag({ verified, size = 'sm' }: { verified: boolean; size
 
 const ROLE: Record<string, TagVariant> = { policy: 'accent-subtle', perception: 'info-subtle' }
 
-/** Policy or perception (v3 D5); the reference stack's other models say what they are. */
-export function RoleTag({ role }: { role: string }) {
+/** Policy or perception (v3 D5); a model that is neither (the reference stack's speech and language models) has none. */
+export function RoleTag({ role }: { role: string | null }) {
+  if (!role) return null
   return (
     <Tag size="sm" variant={ROLE[role] ?? 'default'}>
       {role}

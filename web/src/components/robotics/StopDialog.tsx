@@ -40,7 +40,8 @@ export function StopDialog({ target, onClose }: { target: StopTarget | null; onC
     if (!target) return
     setError(null)
     try {
-      const job = await stop.mutateAsync(target.kind === 'model' ? { name: target.model.name } : { stack: target.stack.path })
+      // a co-host member stops with its co-host, by the co-host's name (the API refuses a member alone)
+      const job = await stop.mutateAsync(target.kind === 'model' ? { name: target.model.group ?? target.model.name } : { stack: target.stack.path })
       setJobId(job.id)
     } catch (e) {
       setError(message(e))
@@ -54,7 +55,7 @@ export function StopDialog({ target, onClose }: { target: StopTarget | null; onC
     [refresh],
   )
 
-  const title = target ? (target.kind === 'model' ? `Stop ${target.model.name}?` : `Stop the ${target.stack.name} stack?`) : 'Stop'
+  const title = target ? (target.kind === 'model' ? (target.model.group ? `Stop the ${target.model.group} co-host?` : `Stop ${target.model.name}?`) : `Stop the ${target.stack.name} stack?`) : 'Stop'
   const command = target ? (target.kind === 'model' ? (target.model.commands.stop ?? null) : target.stack.commands.stop) : null
   const others = target?.kind === 'model' ? stopsWith(target.model, target.all) : []
   const description =

@@ -32,14 +32,18 @@ export type Health = 'ready' | 'busy' | 'starting' | 'down'
 
 /** `tt robotics status`: one row per model; a co-host member is its own row with its own endpoint. */
 export interface RunningModel {
+  /** the instance name: a co-host member's, the reference stack's group, else tt-model's name for the container */
   name: string
+  /** what it is: the bundle id, or a co-host member's model name */
   model: string
-  role: string
-  /** The co-host group (one container) this model shares, if any. */
+  role: 'policy' | 'perception' | (string & {}) | null
+  /** The co-host (one container) this member runs in, by its instance name; a member's commands name it. */
   group: string | null
   chips: number[]
   endpoint: string | null
   health: Health
+  /** what the health rests on ("answers", "holds the chip", …) */
+  why?: string | null
   uptime_s: number | null
   container: string | null
   /** The deployment (stack file) that started it, if any. */
@@ -59,6 +63,8 @@ export interface AppInfo {
 export interface StatusResponse {
   models: RunningModel[]
   app: AppInfo | null
+  /** chips nothing holds now */
+  free_chips?: number[]
   command?: string
 }
 

@@ -74,23 +74,25 @@ function seed() {
   live.clear()
   if (scenario() === 'empty') return
   const up = 5 * 3600 + 21 * 60
-  const vision = { group: 'vision', chips: [0], container: 'tt-model-cohost-vision-default', stack: 'reference', started_by: 'tt-robotics' }
-  add({ name: 'hamer', model: 'changh95/hamer-p150', role: 'perception', endpoint: 'http://127.0.0.1:21000', health: 'ready', ...vision }, up)
-  add({ name: 'gaze', model: 'changh95/gaze-lle-p150', role: 'perception', endpoint: 'http://127.0.0.1:21001', health: 'busy', ...vision }, up)
-  add({ name: 'rfdetr', model: 'changh95/rf-detr-p150', role: 'perception', endpoint: 'http://127.0.0.1:21002', health: 'ready', ...vision }, up)
-  add({ name: 'vggt', model: 'changh95/vggt-1b-p150', role: 'perception', endpoint: 'http://127.0.0.1:21003', health: 'ready', ...vision }, up)
-  const speech = { group: 'speech', chips: [1], container: 'tt-model-cohost-speech-blackhole-default', stack: 'reference', started_by: 'tt-robotics' }
-  add({ name: 'whisper', model: 'jashansinghTT/cohost-speech-blackhole', role: 'perception', endpoint: 'http://127.0.0.1:21010', health: 'ready', ...speech }, up)
-  add({ name: 's2pro', model: 'jashansinghTT/cohost-speech-blackhole', role: 'speech', endpoint: 'http://127.0.0.1:21011', health: 'ready', ...speech }, up)
-  add({ name: 'music3', model: 'jashansinghTT/cohost-speech-blackhole', role: 'music', endpoint: 'http://127.0.0.1:21012', health: 'ready', ...speech }, up)
-  add({ name: 'llm', model: 'openai/gpt-oss-20b', role: 'language', group: null, chips: [2], endpoint: 'http://127.0.0.1:21020', health: 'ready', container: 'tt-model-gpt-oss-20b-blackhole-fast-default', stack: 'reference', started_by: 'tt-robotics' }, up)
+  // as core's status reads this box (evidence: GET /api/robotics/status at 19:25 UTC): a co-host member's `model` is
+  // its model's name, the reference stack's other models have no role, and tt served them (started_by "tt")
+  const vision = { group: 'vision', chips: [0], container: 'tt-model-cohost-vision-p150', stack: 'reference', started_by: 'tt' }
+  add({ name: 'hamer', model: 'HaMeR', role: 'perception', endpoint: 'http://127.0.0.1:21000', health: 'ready', why: 'answers', ...vision }, up)
+  add({ name: 'gaze', model: 'Gaze-LLE', role: 'perception', endpoint: 'http://127.0.0.1:21001', health: 'busy', why: 'a check timed out; it answered 40 s ago', ...vision }, up)
+  add({ name: 'rfdetr', model: 'RF-DETR', role: 'perception', endpoint: 'http://127.0.0.1:21002', health: 'ready', why: 'answers', ...vision }, up)
+  add({ name: 'vggt', model: 'VGGT-1B', role: 'perception', endpoint: 'http://127.0.0.1:21003', health: 'ready', why: 'answers', ...vision }, up)
+  const speech = { group: 'speech', chips: [1], container: 'tt-model-cohost-speech-blackhole-p150', stack: 'reference', started_by: 'tt' }
+  add({ name: 'whisper', model: 'Whisper large-v3', role: 'perception', endpoint: 'http://127.0.0.1:21010', health: 'ready', why: 'answers', ...speech }, up)
+  add({ name: 's2pro', model: 'S2 Pro', role: null, endpoint: 'http://127.0.0.1:21011', health: 'ready', why: 'answers', ...speech }, up)
+  add({ name: 'music3', model: 'MiniMax Music 3', role: null, endpoint: 'http://127.0.0.1:21012', health: 'ready', why: 'answers', ...speech }, up)
+  add({ name: 'llm', model: 'jashansinghTT/gpt-oss-20b-blackhole-fast', role: null, group: null, chips: [2], endpoint: 'http://127.0.0.1:21020/v1', health: 'ready', why: 'answers', container: 'tt-model-gpt-oss-20b-blackhole-fast-p150', stack: 'reference', started_by: 'tt' }, up)
   // GR00T N1.7 hangs at start on this box (v2 DECISIONS 37), unless the scenario says otherwise
   add(
-    { name: 'gr00t', model: 'changh95/GR00T-N1.7-3B-p150', role: 'policy', group: null, chips: [3], endpoint: 'http://127.0.0.1:21030', health: 'starting', container: 'tt-model-gr00t-n1.7-3b-p150-default', stack: 'reference', started_by: 'tt-robotics' },
+    { name: 'gr00t', model: 'changh95/GR00T-N1.7-3B-p150', role: 'policy', group: null, chips: [3], endpoint: 'http://127.0.0.1:21030', health: 'starting', why: 'has not answered since its container started', container: 'tt-model-gr00t-n1.7-3b-p150-default', stack: 'reference', started_by: 'tt' },
     up,
     scenario() === 'ready' ? 0 : null,
   )
-  add({ name: 'reference-policy', model: 'tt-robotics/reference-policy', role: 'policy', group: null, chips: [], endpoint: 'http://127.0.0.1:21040', health: 'ready', container: null, stack: null, started_by: 'tt-robotics' }, 40 * 60)
+  add({ name: 'reference-policy', model: 'tt-robotics/reference-policy', role: 'policy', group: null, chips: [], endpoint: 'http://127.0.0.1:21040', health: 'ready', why: 'answers', container: null, stack: null, started_by: 'tt-robotics' }, 40 * 60)
 }
 seed()
 
@@ -102,7 +104,9 @@ function snapshot(l: Live): RunningModel {
     ...l.row,
     health,
     uptime_s: Math.round(up),
-    commands: { logs: renderRobotics('logs', [l.row.name]).command, stop: renderRobotics('stop', [l.row.name]).command },
+    why: health === l.row.health ? l.row.why : 'answers',
+    // a co-host member's commands name its co-host (core: they stop together)
+    commands: { logs: renderRobotics('logs', [l.row.group ?? l.row.name]).command, stop: renderRobotics('stop', [l.row.group ?? l.row.name]).command },
   }
 }
 
@@ -202,7 +206,7 @@ function serveModel(id: string, yes: boolean, offline: boolean) {
   if (already) throw new MockHttpError(409, 'already_running', `${id} is already serving (${already.container ?? already.name}, chip ${already.chips.join(',')}).`, { container: already.container, chips: already.chips, next_step: `tt model stop ${id}` })
   if (!s.verified && !yes) throw new MockHttpError(409, 'confirm_required', `${id} is a community bundle Tenstorrent has not verified. Confirm to serve it (--yes).`)
   if (!s.cached && offline) throw new MockHttpError(400, 'not_cached', `${id} is not on disk and --offline forbids a download`)
-  const cli = renderRobotics('serve', [id], { yes: !s.verified && yes, offline })
+  const cli = renderRobotics('serve', [id], { yes: !s.verified && yes, offline, json: true })
   const h = holders()
   const free = CHIPS.filter((c) => !h.has(c))
   const chip = free[free.length - 1]
@@ -268,12 +272,18 @@ function serveStack(path: string) {
   })
 }
 
+/** As core's POST /stop: a co-host by its name stops with all its members; a member alone is refused (400). */
 function stopModel(name: string) {
-  const l = live.get(name)
-  if (!l) throw new MockHttpError(404, 'not_found', `nothing called ${name} runs here (tt robotics status lists what does)`)
+  const members = [...live.values()].filter((x) => x.row.group === name)
+  const l = live.get(name) ?? members[0]
+  if (!l) throw new MockHttpError(404, 'not_found', `Nothing called ${name} is running.`, { next_step: renderRobotics('status').command })
+  if (l.row.group && l.row.group !== name) {
+    const others = [...live.values()].filter((x) => x.row.group === l.row.group && x.row.name !== name).map((x) => x.row.name)
+    throw new MockHttpError(400, 'cohost_member', `${name} runs in the co-host ${l.row.group} with ${others.join(', ')}; they stop together.`, { group: l.row.group, next_step: renderRobotics('stop', [l.row.group]).command })
+  }
   const group = [...live.values()].filter((x) => (l.row.container ? x.row.container === l.row.container : x.row.name === name))
   const what = l.row.container ?? `${name} (process)`
-  return job('stop', [{ name: 'stop', label: `Stop ${what}`, secs: 2.5, detail: `stopped ${group.map((g) => g.row.name).join(', ')}` }], renderRobotics('stop', [name]), {
+  return job('stop', [{ name: 'stop', label: `Stop ${what}`, secs: 2.5, detail: `stopped ${group.map((g) => g.row.name).join(', ')}` }], renderRobotics('stop', [name], { json: true }), {
     onDone: () => group.forEach((g) => live.delete(g.row.name)),
   })
 }
@@ -342,7 +352,7 @@ export function roboticsRoutes(): Route[] {
       const rows = CATALOG.filter((s) => !cached || s.cached).map(row)
       return { models: rows, catalog: { device: 'p300x2', command, fetched_at: Date.now() / 1000 - age, age_s: age, stale, error: stale ? failed : null, filter: 'known ids' } }
     }],
-    ['GET', /^\/api\/robotics\/status$/, ({ url }) => (built('GET', url), { models: running(), app: app(), command: renderRobotics('status').command })],
+    ['GET', /^\/api\/robotics\/status$/, ({ url }) => (built('GET', url), { models: running(), app: app(), free_chips: CHIPS.filter((c) => !holders().has(c)), command: renderRobotics('status').command })],
     ['GET', /^\/api\/robotics\/stacks$/, ({ url }) => (built('GET', url), { stacks: STACKS.map(stackInfo) })],
     ['POST', /^\/api\/robotics\/serve$/, ({ url, body }) => {
       built('POST', url)
