@@ -143,13 +143,44 @@ def all_stacks() -> list[Stack]:
 VISION_NAME = "cohost-vision"   # the local co-host's package name: its containers' org.tenstorrent.tt-model label
 
 
+def last_vision_build() -> Path:
+    """Where `demo vision build` notes this user's latest co-host build, whichever home built it: a restore from
+    another home takes that one, not an older build that happens to sit in ~/.tacit."""
+    return Path.home() / ".cache" / "tt-robotics" / "cohost-vision.json"
+
+
+def note_vision_build(manifest: Path, image: str | None) -> None:
+    p = last_vision_build()
+    with contextlib.suppress(OSError):
+        p.parent.mkdir(parents=True, exist_ok=True)
+        p.write_text(json.dumps({"manifest": str(manifest), "image": image, "home": str(config.HOME),
+                                 "at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}))
+
+
 def vision_manifests() -> list[Path]:
-    """Where `demo vision build` may have written the co-host's manifest: this home's build/, then the other
-    TT-Robotics homes' (~/.tt-robotics, ~/.tacit; newest first). Only those that exist."""
+    """Where `demo vision build` may have written the co-host's manifest: this home's build/, the latest build
+    noted by any home (`last_vision_build`), then the other TT-Robotics homes' (~/.tt-robotics, ~/.tacit; newest
+    first). Only those that exist, each once."""
     here = config.BUILD_DIR / "cohost-vision" / "tt_kernel_manifest.json"
+    latest = Path(_manifest(last_vision_build()).get("manifest") or "/nonexistent")
     others = [h / "build" / "cohost-vision" / "tt_kernel_manifest.json" for h in (Path.home() / ".tt-robotics", Path.home() / ".tacit")]
-    others = sorted((p for p in others if p != here and p.is_file()), key=lambda p: p.stat().st_mtime, reverse=True)
-    return ([here] if here.is_file() else []) + others
+    others = sorted((p for p in others if p.is_file()), key=lambda p: p.stat().st_mtime, reverse=True)
+    out: list[Path] = []
+    for p in [here, latest, *others]:
+        if p.is_file() and p not in out:
+            out.append(p)
+    return out
+
+
+def vision_source(stack: Stack, names: list[str]) -> str | None:
+    """A note when a bring-up of these instances serves the co-host from another home's build (which home, which
+    image); None when it is this home's or the stack has no local co-host among them."""
+    if not any(i.model == LOCAL_VISION and i.name in names for i in stack.instances):
+        return None
+    m = local_manifest(LOCAL_VISION)
+    if m is None or m == config.BUILD_DIR / "cohost-vision" / "tt_kernel_manifest.json":
+        return None
+    return f"vision: this home has no co-host build; using {m} (image {manifest_image(m) or '?'})"
 
 
 def _manifest(p: Path) -> dict:
@@ -159,14 +190,20 @@ def _manifest(p: Path) -> dict:
         return {}
 
 
-def vision_manifest(name: str | None = None, image: str | None = None) -> Path | None:
+def manifest_image(p: Path) -> str | None:
+    """The image a built package's manifest serves (`tt-model/cohost-vision:<id>`)."""
+    return ((_manifest(p).get("container") or {}).get("image") or {}).get("tag")
+
+
+def vision_manifest(name: str | None = None, image: str | None = None, *, exact: bool = False) -> Path | None:
     """The co-host's manifest from this home or another one, taken only when its package name is `name` (a running
     container's label; the co-host's by default). One that built `image` (the running container's) comes first, so a
-    stop or a restore names the package that runs."""
+    stop or a restore names the package that runs; with `exact`, only that one (None when no home has that build:
+    train's restore refuses rather than serve another image)."""
     found = [p for p in vision_manifests() if _manifest(p).get("name") == (name or VISION_NAME)]
     if image:
-        same = next((p for p in found if ((_manifest(p).get("container") or {}).get("image") or {}).get("tag") == image), None)
-        if same is not None:
+        same = next((p for p in found if manifest_image(p) == image), None)
+        if same is not None or exact:
             return same
     return found[0] if found else None
 
@@ -299,10 +336,21 @@ def _chip_holders() -> dict:
             if h is not None and h.kind != "unknown" and not (h.kind == "claim" and h.pid == os.getpid())}
 
 
+_lock_depth = 0   # this process already holds the bring-up lock (the CLI takes it before it shows the plan)
+
+
 @contextlib.contextmanager
 def bring_up_lock(label: str):
     """One stack bring-up at a time on this box (box-wide, like the chip claims): two at once can give two instances
-    the same container name and replace each other. Raises StackError naming the other one."""
+    the same container name and replace each other. Raises StackError naming the other one. Re-entrant in a process."""
+    global _lock_depth
+    if _lock_depth:
+        _lock_depth += 1
+        try:
+            yield
+        finally:
+            _lock_depth -= 1
+        return
     from . import chips
     path = chips.LOCKS / "tt-robotics-stack-up.lock"
     f = path.open("a+")
@@ -325,8 +373,10 @@ def bring_up_lock(label: str):
         f.truncate()
         f.write(json.dumps({"pid": os.getpid(), "label": label, "since": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}))
         f.flush()
+        _lock_depth = 1
         yield
     finally:
+        _lock_depth = 0
         with contextlib.suppress(OSError):
             f.seek(0)
             f.truncate()
@@ -426,6 +476,9 @@ def preview(stack: Stack, *, on_line=None, tt_model: str | None = None) -> dict:
     if absent:
         tm = tt_model or require_deploy()
         file = render(stack, absent, config.RUN_DIR / "stacks" / f"{stack.name}.print.yaml")
+        out["vision_manifest_note"] = vision_source(stack, absent)
+        if out["vision_manifest_note"] and on_line:
+            on_line(out["vision_manifest_note"])
         code, lines = _deploy(tm, "up", file, config.LOGS_DIR / f"stack-{stack.name}.log", print_only=True, on_line=on_line)
         if code != 0:
             raise StackError(f"tt-model cannot place {', '.join(absent)}", instance=absent[0], code=1,
@@ -457,6 +510,10 @@ def _up(stack: Stack, *, keep_going: bool, on_line, tt_model: str | None) -> dic
     if absent:
         tm = tt_model or require_deploy()
         file = render(stack, absent, config.RUN_DIR / "stacks" / f"{stack.name}.up.yaml")
+        note = vision_source(stack, absent)
+        if note and on_line:
+            on_line(note)
+        out["vision_manifest_note"] = note
         code, lines = _deploy(tm, "up", file, log, keep_going=keep_going, on_line=on_line)
         after = {s.name: s for s in plan(stack)}
         came = [n for n in absent if after[n].state == "running"]
