@@ -1,0 +1,120 @@
+--- a/code/tt/server/app.py	2026-12-10 18:09:59.676360369 +0000
++++ b/code/tt/server/app.py	2026-12-10 18:10:16.660145634 +0000
+@@ -370,11 +370,14 @@
+     ``image`` is a legacy alias for a single view.
+     """
+ 
+-    images: Optional[list[str]] = None
++    images: Optional[list[str] | dict[str, str | list[str]]] = Field(
++        default=None,
++        description="1 or 3 base64 views as a list, or by camera name {image, image2, image3} (policy-server contract)",
++    )
+     image: Optional[str] = None
+     instruction: Optional[str] = Field(default=None, description="natural-language task, e.g. 'push the T'")
+     task: Optional[str] = Field(default=None, description="alias of instruction (lerobot's key name)")
+-    state: Optional[list[float]] = Field(
++    state: Optional[list[float] | dict[str, list[float] | list[list[float]]]] = Field(
+         default=None,
+         description="proprio state, 1..20 floats (base checkpoint: 8; zero-padded to 20). Default: 8 zeros.",
+     )
+@@ -448,9 +451,51 @@
+             "num_denoising_steps=1 costs <0.05% open-loop PCC vs 10 steps; closed-loop use usually wants 4-10.",
+         ],
+         "status": "ok" if STATE.get("ready") else "starting",
++        "name": "xvla-base-p150",
++        "inputs": contract_inputs(),
++        "outputs": {
++            "actions": "{actions: [chunk_size x action_dim]} raw model-space ee6d values (contract requests); a "
++                       "plain [chunk_size][action_dim] list for list-shaped requests",
++            "timing_ms": ["preprocess", "inference", "device", "total"],
++        },
++    }
++
++
++CAMERAS = ("image", "image2", "image3")  # the slots of VIEW_KEYS, as the contract names cameras
++
++
++def contract_inputs() -> dict:
++    """/info -> inputs in the policy-server contract's structured form (what spec / check / bench read)."""
++    views = STATE.get("num_views", 3)
++    width = STATE.get("state_dim_default", 8)
++    return {
++        "cameras": list(CAMERAS[:views]),
++        "frames_per_camera": 1,
++        "image_side_bounds": [8, 4096],
++        "state_groups": {"state": width},
++        "state_units": {"state": f"proprio state, {width} values (1..{STATE.get('max_state_dim', 20)} accepted, "
++                                 "zero-padded)"},
++        "max_instruction_chars": 2000,
++        "instruction_token_budget": STATE.get("lang_tokens", 32),
++        "action_groups": {"actions": STATE.get("action_dim", 20)},
++        "action_horizon": STATE.get("chunk_size", 30),
++        "action_units": {"actions": f"raw model space ({STATE.get('action_mode', 'ee6d')}): two end-effector slots of "
++                                    "[x, y, z, rotation 6D, gripper]; not robot units (base checkpoint, no dataset "
++                                    "statistics)"},
+     }
+ 
+ 
++@app.get("/demo")
++def demo() -> dict:
++    """A ready /predict body in the contract's shape: the warm-up input (a grey frame per view, zero state)."""
++    if not STATE.get("ready"):
++        raise HTTPException(status_code=503, detail="model is still starting")
++    frame = _dummy_png_b64()
++    return {"request": {"images": {c: frame for c in CAMERAS[: STATE["num_views"]]},
++                        "state": {"state": [0.0] * STATE["state_dim_default"]},
++                        "instruction": "push the T", "seed": 0}}
++
++
+ @app.get("/v1/models")
+ def v1_models() -> dict:
+     return {
+@@ -476,7 +521,15 @@
+         raise HTTPException(status_code=503, detail="model is still starting")
+ 
+     # ---- validate ----
+-    images = list(req.images) if req.images else ([req.image] if req.image else [])
++    named = isinstance(req.images, dict)  # a policy-server contract request: answer in the contract's shape
++    if named:
++        unknown = sorted(set(req.images) - set(CAMERAS[: STATE["num_views"]]))
++        if unknown:
++            raise HTTPException(status_code=400, detail=f"unexpected cameras {unknown}: send {list(CAMERAS)}")
++        frames = {c: (v[-1] if isinstance(v, list) and v else v) for c, v in req.images.items()}
++        images = [frames[c] for c in CAMERAS if c in frames]
++    else:
++        images = list(req.images) if req.images else ([req.image] if req.image else [])
+     if len(images) == 1:
+         views_used = ["image", "image2", "image3"]
+         images = images * STATE["num_views"]
+@@ -493,6 +546,12 @@
+     if not instruction:
+         raise HTTPException(status_code=400, detail="instruction (or task) is required, e.g. 'push the T'")
+     state = req.state if req.state is not None else [0.0] * STATE["state_dim_default"]
++    if isinstance(state, dict):
++        if set(state) != {"state"}:
++            raise HTTPException(status_code=400, detail=f"state must carry exactly the groups ['state'] (got {sorted(state)})")
++        state = state["state"]
++        if state and isinstance(state[0], list):
++            state = state[-1]
+     if not 1 <= len(state) <= STATE["max_state_dim"]:
+         raise HTTPException(status_code=400, detail=f"state must have 1..{STATE['max_state_dim']} floats (got {len(state)})")
+     if not all(np.isfinite(state)):
+@@ -528,6 +587,18 @@
+     if not torch.isfinite(out).all():
+         raise HTTPException(status_code=500, detail="model produced non-finite actions")
+ 
++    timing = {
++        "preprocess": round((t1 - t0) * 1000.0, 2),
++        "inference": round((t2 - t1) * 1000.0, 2),
++        # the policy call: the device plus the vision encoder's convolutions on the host CPU (see /info notes)
++        "device": round((t2 - t1) * 1000.0, 2),
++        "total": round((t2 - t0) * 1000.0, 2),
++    }
++    if named:
++        return {"actions": {"actions": out.tolist()}, "action_horizon": int(out.shape[0]),
++                "action_dims": {"actions": int(out.shape[1])}, "action_space": STATE["action_mode"],
++                "normalized": False, "num_denoising_steps": int(steps), "seed": req.seed, "domain_id": req.domain_id,
++                "views_used": views_used, "single_view_replicated": replicated, "timing_ms": timing}
+     return {
+         "actions": out.tolist(),
+         "chunk_size": int(out.shape[0]),

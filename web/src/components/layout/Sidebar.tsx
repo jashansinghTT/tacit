@@ -2,9 +2,8 @@
 // SPDX-FileCopyrightText: 2025-2026 Tenstorrent USA, Inc.
 
 import { useId, useMemo, type ComponentType, type SVGProps } from 'react'
-import { Link, NavLink, useMatch } from 'react-router-dom'
-import { AIVideoGen, CircleAdd, ClockCounterClockwise, Gear, OrgUniversity, QuietBox, Sidebar as SidebarIcon, Tenstorrent } from '@tenstorrent/vesper/icons'
-import { Button } from '@tenstorrent/vesper/button'
+import { Link, NavLink, useLocation, useMatch } from 'react-router-dom'
+import { AIModel, AIVideoGen, CircleAdd, ClockCounterClockwise, Gear, OrgUniversity, QuietBox, Sidebar as SidebarIcon, Tenstorrent } from '@tenstorrent/vesper/icons'
 import { IconButton } from '@tenstorrent/vesper/icon-button'
 import { TextButton } from '@tenstorrent/vesper/text-button'
 import { ThemeSwitcher } from '@tenstorrent/vesper/theme-switcher'
@@ -27,6 +26,12 @@ interface NavItem {
   testId: string
   end?: boolean
   dot?: Dot | null
+}
+
+interface NavGroup {
+  /** Shown above the group (a hairline when the sidebar is a rail); null for an unnamed group. */
+  label: string | null
+  items: NavItem[]
 }
 
 const RECENT_LIMIT = 20
@@ -108,6 +113,28 @@ function SidebarLink({ item, collapsed, onNavigate }: { item: NavItem; collapsed
   )
 }
 
+function SidebarGroup({ group, collapsed, divider, onNavigate }: { group: NavGroup; collapsed: boolean; divider: boolean; onNavigate?: () => void }) {
+  const id = useId()
+  return (
+    <div role="group" aria-labelledby={group.label ? id : undefined} className="flex flex-col gap-vesper-2">
+      {group.label &&
+        (collapsed ? (
+          <span id={id} className="sr-only">
+            {group.label}
+          </span>
+        ) : (
+          <Typography as="span" id={id} variant="label-xs" className="px-vesper-3 pb-vesper-1 text-vesper-text-tertiary">
+            {group.label}
+          </Typography>
+        ))}
+      {collapsed && divider && <span aria-hidden className="mx-vesper-3 border-t border-t-vesper-border-secondary" />}
+      {group.items.map((item) => (
+        <SidebarLink key={item.to} item={item} collapsed={collapsed} onNavigate={onNavigate} />
+      ))}
+    </div>
+  )
+}
+
 function RecentSkills({ onNavigate }: { onNavigate?: () => void }) {
   const skills = useSkills()
   const active = useMatch('/skills/:id')?.params.id
@@ -147,7 +174,7 @@ function RecentSkills({ onNavigate }: { onNavigate?: () => void }) {
         </div>
       ))}
       {skills.data.length > RECENT_LIMIT && (
-        <TextButton as={Link} to="/" variant="subtle" size="sm" onClick={onNavigate} className="self-start px-vesper-2">
+        <TextButton as={Link} to="/skills" variant="subtle" size="sm" onClick={onNavigate} className="self-start px-vesper-2">
           All skills
         </TextButton>
       )}
@@ -156,9 +183,9 @@ function RecentSkills({ onNavigate }: { onNavigate?: () => void }) {
 }
 
 /**
- * The left sidebar: brand, New skill (Open WebUI's one primary action), the four workspace pages,
- * the recent skills as history, Settings and the collapse toggle. In the drawer (below 1024px) it
- * is always expanded and closes itself on navigation.
+ * The left sidebar: brand, the Robotics section (the product), the reference app's pages, Runs and Box,
+ * the recent skills while in the reference app, Settings and the collapse toggle. In the drawer (below
+ * 1024px) it is always expanded and closes itself on navigation.
  */
 export function Sidebar({
   collapsed,
@@ -190,18 +217,29 @@ export function Sidebar({
   const runningJob = jobs.data?.some((j) => j.status === 'running' || j.status === 'queued' || j.status === 'cancelling')
   const unseenFailure = jobs.data?.some((j) => j.status === 'failed' && !seen.includes(j.id))
   const runsDot: Dot | null = unseenFailure ? { tone: 'error', label: 'A run failed: open it in Runs' } : runningJob ? { tone: 'progress', label: 'A job is running' } : null
-  const items: NavItem[] = [
-    { to: '/', label: 'Skills', icon: AIVideoGen, testId: 'nav-skills', end: true },
-    { to: '/lessons', label: 'Lessons', icon: OrgUniversity, testId: 'nav-lessons' },
-    { to: '/runs', label: 'Runs', icon: ClockCounterClockwise, testId: 'nav-runs', dot: runsDot },
+  // v3: the Robotics section is the product; the reference app is grouped under its own name, and Runs
+  // (every job, robotics ones too) and Box belong to both
+  const groups: NavGroup[] = [
+    { label: 'Robotics', items: [{ to: '/', label: 'Models', icon: AIModel, testId: 'nav-models', end: true }] },
     {
-      to: '/box',
-      label: 'Box',
-      icon: QuietBox,
-      testId: 'nav-box',
-      dot: boxDot,
+      label: 'Reference app',
+      items: [
+        { to: '/skills', label: 'Skills', icon: AIVideoGen, testId: 'nav-skills', end: true },
+        { to: '/new', label: 'New skill', icon: CircleAdd, testId: 'nav-new' },
+        { to: '/lessons', label: 'Lessons', icon: OrgUniversity, testId: 'nav-lessons' },
+      ],
+    },
+    {
+      label: null,
+      items: [
+        { to: '/runs', label: 'Runs', icon: ClockCounterClockwise, testId: 'nav-runs', dot: runsDot },
+        { to: '/box', label: 'Box', icon: QuietBox, testId: 'nav-box', dot: boxDot },
+      ],
     },
   ]
+  // the recent skills are the reference app's history: shown while working in it
+  const { pathname } = useLocation()
+  const inReferenceApp = /^\/(skills|new|lessons)(\/|$)/.test(pathname)
   return (
     <nav
       aria-label="Main"
@@ -219,27 +257,16 @@ export function Sidebar({
           <Typography as="span" variant="heading-sm" className={cn('shrink-0 font-normal text-vesper-text-primary transition-opacity duration-vesper-default ease-out', collapsed && 'pointer-events-none opacity-0')}>
             TT-Robotics
           </Typography>
-          {collapsed && <span className="sr-only">TT-Robotics, go to Skills</span>}
+          {collapsed && <span className="sr-only">TT-Robotics, go to Models</span>}
         </Link>
       )}
       <div className="flex min-h-0 flex-1 flex-col overflow-x-hidden overflow-y-auto">
-        <div className={cn('pt-vesper-6', collapsed ? 'flex justify-center' : 'px-vesper-4')}>
-          {collapsed ? (
-            <Tooltip content="New skill" side="right">
-              <IconButton as={Link} to="/new" onClick={onNavigate} variant="subtle" size="md" icon={<CircleAdd />} aria-label="New skill" data-testid="nav-new" />
-            </Tooltip>
-          ) : (
-            <Button as={Link} to="/new" onClick={onNavigate} variant="subtle" size="md" iconLeft={<CircleAdd />} className="w-full" data-testid="nav-new">
-              New skill
-            </Button>
-          )}
-        </div>
-        <div className="flex flex-col gap-vesper-3 px-vesper-4 py-vesper-6">
-          {items.map((item) => (
-            <SidebarLink key={item.to} item={item} collapsed={collapsed} onNavigate={onNavigate} />
+        <div className="flex flex-col gap-vesper-5 px-vesper-4 py-vesper-6">
+          {groups.map((g, i) => (
+            <SidebarGroup key={g.label ?? i} group={g} collapsed={collapsed} divider={i > 0} onNavigate={onNavigate} />
           ))}
         </div>
-        {!collapsed && <RecentSkills onNavigate={onNavigate} />}
+        {!collapsed && inReferenceApp && <RecentSkills onNavigate={onNavigate} />}
         <div className="flex flex-1 flex-col justify-end px-vesper-4 pt-vesper-3">
           {drawer && (
             <div className="flex items-center justify-between px-vesper-3 pb-vesper-3 sm:hidden">

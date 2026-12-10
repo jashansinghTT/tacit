@@ -1,0 +1,62 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/tenstorrent/tt-robotics/schemas/policy-server/predict-request.schema.json",
+  "additionalProperties": true,
+  "description": "`POST /predict` body: one observation (batch 1). Servers accept their own extra knobs (seed, noise, ...).",
+  "properties": {
+    "images": {
+      "additionalProperties": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          }
+        ]
+      },
+      "description": "camera -> base64 PNG/JPEG frame, or a list of frames_per_camera frames, oldest first",
+      "title": "Images",
+      "type": "object"
+    },
+    "state": {
+      "additionalProperties": {
+        "anyOf": [
+          {
+            "items": {
+              "items": {
+                "type": "number"
+              },
+              "type": "array"
+            },
+            "type": "array"
+          },
+          {
+            "items": {
+              "type": "number"
+            },
+            "type": "array"
+          }
+        ]
+      },
+      "description": "state group -> width floats, or state_steps rows of them",
+      "title": "State",
+      "type": "object"
+    },
+    "instruction": {
+      "description": "the language instruction (a server that does not use one ignores it)",
+      "title": "Instruction",
+      "type": "string"
+    }
+  },
+  "required": [
+    "images",
+    "state",
+    "instruction"
+  ],
+  "title": "PredictRequest",
+  "type": "object"
+}

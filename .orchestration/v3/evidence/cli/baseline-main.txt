@@ -1,0 +1,50 @@
+Thu Dec 10 05:38:41 PM UTC 2026
+4ce8aaf55398a992f2c4d2ddd2d8cf71bae3f1e2
+........................................................................ [ 72%]
+........................................................................ [ 75%]
+..----------------------------------------
+...................................................................... [ 79%]
+........................................................................ [ 82%]
+........................................................................ [ 86%]
+........................................................................ [ 89%]
+........................................................................ [ 92%]
+........................................................................ [ 96%]
+........................................................................ [ 99%]
+....                                                                     [100%]
+=================================== FAILURES ===================================
+_____________ test_openwebui_plans_a_pull_and_a_run_and_asks_first _____________
+
+    def test_openwebui_plans_a_pull_and_a_run_and_asks_first():
+        launcher = LAUNCHERS["openwebui"]
+        model = RunningModel(served_id="Qwen/Qwen3-32B", base_url="http://127.0.0.1:8000/v1")
+    
+        class Absent:
+            def capture(self, argv, **kwargs):
+                return CaptureResult(returncode=1, stdout="", stderr="no such container")
+    
+        prep = launcher.plan(
+            model, LaunchOptions(web_port=3080), executable="/usr/bin/docker", runner=Absent()
+        )
+        assert prep.consent and "Pull" in prep.consent
+>       assert prep.url == "http://localhost:3080"
+E       AssertionError: assert 'http://localhost:3081' == 'http://localhost:3080'
+E         
+E         - http://localhost:3080
+E         ?                     ^
+E         + http://localhost:3081
+E         ?                     ^
+
+tests/unit/test_launchers.py:334: AssertionError
+=========================== short test summary info ============================
+SKIPPED [10] tests/hardware/test_smoke.py: hardware-only test; pass --hardware to run
+SKIPPED [1] tests/hardware/test_smoke.py:114: hardware-only test; pass --hardware to run
+FAILED tests/unit/test_launchers.py::test_openwebui_plans_a_pull_and_a_run_and_asks_first
+1 failed, 2080 passed, 11 skipped in 143.07s (0:02:23)
+Thu Dec 10 05:41:05 PM UTC 2026
+
+## Reading (cli, 2026-12-10 17:42 UTC)
+Command: `.venv/bin/python -m pytest -q -p no:cacheprovider` in ~/tt-cli-wt/robotics at origin/main 4ce8aaf (uv sync'd .venv).
+Result: 2080 passed, 11 skipped (hardware-only), 1 failed.
+The one failure is this box, not tt-cli: test_openwebui_plans_a_pull_and_a_run_and_asks_first expects the
+Open WebUI port 3080, and something on this box already listens on 0.0.0.0:3080 (`ss -ltn`), so the launcher
+correctly picks 3081. Not network. Same failure expected on the branch; it is excluded from nothing (reported as is).

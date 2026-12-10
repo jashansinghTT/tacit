@@ -1,0 +1,122 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: 2025-2026 Tenstorrent USA, Inc.
+
+import { useCallback, useEffect, useState } from 'react'
+import { Admonition } from '@tenstorrent/vesper/admonition'
+import { Button } from '@tenstorrent/vesper/button'
+import { Modal } from '@tenstorrent/vesper/modal'
+import { Typography } from '@tenstorrent/vesper/typography'
+import { ApiError } from '@/lib/api/client'
+import type { JobV2 } from '@/lib/api/types'
+import { chipsLabel, stopsWith, useRefreshRunning, useStop, type RunningModel, type StackInfo } from '@/lib/robotics'
+import { CommandBlock } from '@/components/ui/CommandBlock'
+import { JobView } from './JobView'
+
+export type StopTarget = { kind: 'model'; model: RunningModel; all: RunningModel[] } | { kind: 'stack'; stack: StackInfo }
+
+const message = (e: unknown) => (e instanceof ApiError ? e.message : String(e))
+
+/** Who started it, when it was not this app: stopping someone else's model deserves a second look. */
+const STARTER: Record<string, string> = { tt: 'tt serve', other: 'someone outside TT-Robotics' }
+
+/**
+ * Stop a running model (`tt robotics stop NAME`) or everything a stack file started (`stop --stack FILE`),
+ * after a confirmation that says what else goes with it: a co-host member's whole container, the chips freed.
+ */
+export function StopDialog({ target, onClose }: { target: StopTarget | null; onClose: () => void }) {
+  const stop = useStop()
+  const refresh = useRefreshRunning()
+  const [jobId, setJobId] = useState<string | null>(null)
+  const [finished, setFinished] = useState<JobV2 | null>(null)
+  const [error, setError] = useState<string | null>(null)
+  const key = target ? (target.kind === 'model' ? target.model.name : target.stack.path) : null
+  useEffect(() => {
+    setJobId(null)
+    setFinished(null)
+    setError(null)
+  }, [key])
+
+  const start = async () => {
+    if (!target) return
+    setError(null)
+    try {
+      // a co-host member stops with its co-host, by the co-host's name (the API refuses a member alone)
+      const job = await stop.mutateAsync(target.kind === 'model' ? { name: target.model.group ?? target.model.name } : { stack: target.stack.path })
+      setJobId(job.id)
+    } catch (e) {
+      setError(message(e))
+    }
+  }
+  const onFinished = useCallback(
+    (job: JobV2) => {
+      setFinished(job)
+      refresh()
+    },
+    [refresh],
+  )
+
+  const title = target ? (target.kind === 'model' ? (target.model.group ? `Stop the ${target.model.group} co-host?` : `Stop ${target.model.name}?`) : `Stop the ${target.stack.name} stack?`) : 'Stop'
+  const command = target ? (target.kind === 'model' ? (target.model.commands.stop ?? null) : target.stack.commands.stop) : null
+  const others = target?.kind === 'model' ? stopsWith(target.model, target.all) : []
+  const description =
+    target?.kind === 'stack'
+      ? 'Stops every instance this stack file started, and nothing else.'
+      : target && target.model.chips.length === 0
+        ? 'It runs on the CPU, so no chip is freed.'
+        : target
+          ? `tt stops its container and frees ${chipsLabel(target.model.chips)}.`
+          : ''
+  return (
+    <Modal open={target !== null} onOpenChange={(o) => !o && onClose()} title={title} description={description} width={640} data-testid="stop-dialog" className="max-h-[90vh]">
+      <div className="flex flex-col gap-vesper-5">
+        {!jobId && target?.kind === 'model' && (
+          <>
+            {others.length > 0 && (
+              <Admonition variant="warning" subtle size="sm" data-testid="stop-cohost">
+                {target.model.name} shares one container with {others.map((o) => o.name).join(', ')} (the {target.model.group} co-host): they stop too.
+              </Admonition>
+            )}
+            {target.model.stack && (
+              <Typography variant="copy-sm" className="text-vesper-text-secondary">
+                The {target.model.stack} stack started it; the rest of that stack keeps running.
+              </Typography>
+            )}
+            {STARTER[target.model.started_by] && (
+              <Admonition variant="warning" subtle size="sm">
+                It was started by {STARTER[target.model.started_by]}, not by TT-Robotics. Make sure nobody needs it.
+              </Admonition>
+            )}
+          </>
+        )}
+        {!jobId && command && <CommandBlock command={command} label="Stop command" note="The same in a terminal on the box." />}
+        {error && (
+          <Admonition variant="danger" size="sm" data-testid="stop-error">
+            {error}
+          </Admonition>
+        )}
+        {jobId && <JobView jobId={jobId} title={title.replace(/\?$/, '')} onFinished={onFinished} />}
+        {finished?.status === 'done' && (
+          <Admonition variant="success" size="sm" data-testid="stop-done">
+            Stopped.{target?.kind === 'model' && target.model.chips.length > 0 ? ` ${chipsLabel(target.model.chips)} ${target.model.chips.length === 1 ? 'is' : 'are'} free.` : ''}
+          </Admonition>
+        )}
+        <div className="flex justify-end gap-vesper-3">
+          {jobId ? (
+            <Button type="button" variant="subtle" size="sm" onClick={onClose} data-testid="stop-close">
+              Close
+            </Button>
+          ) : (
+            <>
+              <Button type="button" variant="tertiary" size="sm" onClick={onClose}>
+                Cancel
+              </Button>
+              <Button type="button" variant="danger" size="sm" disabled={stop.isPending} onClick={() => void start()} data-testid="stop-start">
+                Stop
+              </Button>
+            </>
+          )}
+        </div>
+      </div>
+    </Modal>
+  )
+}

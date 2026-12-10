@@ -1,6 +1,6 @@
 {
   "project": "tt-robotics-v3",
-  "updated_at": "2026-12-10T18:57:48+00:00",
+  "updated_at": "2026-12-10T19:48:03+00:00",
   "epic": "DEVSTACK-673",
   "hardware": {
     "chips": {
@@ -66,7 +66,7 @@
     },
     {
       "id": "data",
-      "enabled": false,
+      "enabled": true,
       "title": "Adapt stage: dataset validate/convert against a spec, finetune job shape and honest backends",
       "tickets": ["DEVSTACK-686"],
       "worktree": "~/tacit-wt/v3-data",

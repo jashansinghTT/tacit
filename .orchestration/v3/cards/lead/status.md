@@ -1,7 +1,7 @@
 # Status: lead
 
 State: running
-Updated: 2026-12-10 19:22 UTC
+Updated: 2026-12-10 20:00 UTC
 
 ## Works
 
@@ -39,6 +39,17 @@ Updated: 2026-12-10 19:22 UTC
 - 19:16-19:25 UTC: core slice 3 (677) gated (308/1, 91 at 2fed08b), lead pass without stopping anything, merged
   640f288; main 305/4 skipped, contract 91. 677.1/.2/.4/.5 PASS, 677.3 pending. v3 D29: stopping the running demo
   stack is tried once through tt with its reason; a guard refusal becomes Needs you, never a workaround.
+- 19:25-19:50 UTC: merged core's slice 3 follow-ups (4b94092) and ui step 1 (a729af3) after their gates and my passes
+  (real-browser look on :8740); main: backend 307/4, contract 91, web vitest 81, smoke 142/142, dist rebuilt. cli's
+  branch reviewed (suite 2100 rerun, diff, PR.md): ready; cli refreshed the live tt to main 4b94092 and is done; data
+  enabled (D25). policy's bounded --load: go. core: two packaging lines approved, policy-perception stack accepted.
+  ACCEPTANCE: 675.UI, 677.UI PASS; 676.UI pending (a real serve from the browser).
+- 19:48-19:49 UTC: policy's bounded --load ran clean (co-host healthy before/after; X-VLA p50 115.9 quiet vs 768.6 ms
+  loaded, 6.6x, its image encoder runs on the host CPU; 10 Hz control: 3 -> 14 of 30 actions stale). 684.2 evidence
+  for policy's slice 1 review. train told it may time again.
+- 19:50-20:00 UTC: policy slice 1 (681-684) gated at aadde51 (359/1, 91, 174/6), lead pass on X-VLA (recorded N1.7
+  check, spec, check, curl pasted, wrong observations named, bench), merged 39dee2d; main 358/4, 91, sim 147/15, web
+  81. ACCEPTANCE 681-684 recorded (35 PASS). policy: one --print note, then done; chip 3 (X-VLA) passes to the lead.
 
 ## Next
 

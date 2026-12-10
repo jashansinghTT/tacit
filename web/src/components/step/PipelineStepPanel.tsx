@@ -81,7 +81,7 @@ export function modelsWhere(models: string[] | undefined): string | null {
 
 const STAGE_STATE: Record<string, ChecklistRow['state']> = { pending: 'pending', queued: 'pending', running: 'active', done: 'done', failed: 'failed', skipped: 'skipped', cancelled: 'failed' }
 
-function checklistOf(job: JobV2, counts: Record<string, { done: number; total: number; unit: string }>): ChecklistRow[] {
+export function checklistOf(job: JobV2, counts: Record<string, { done: number; total: number; unit: string }>): ChecklistRow[] {
   return job.stages.map((s) => {
     const c = counts[s.name]
     const counter = c && c.unit !== 'fraction' && s.status === 'running' ? `${c.done.toLocaleString()}/${c.total.toLocaleString()} ${c.unit}` : null
@@ -100,7 +100,7 @@ function useNow(active: boolean) {
   return now
 }
 
-const asFailure = (e: JobV2['error']): JobFailure | null => (e == null ? null : typeof e === 'string' ? { cause: e } : e)
+export const asFailure = (e: JobV2['error']): JobFailure | null => (e == null ? null : typeof e === 'string' ? { cause: e } : e)
 
 export interface StepResult {
   /** The one-line result shown on a folded panel (default: the step's summary). */

@@ -1,0 +1,21 @@
+# What the first `tt robotics --version` shows on a terminal (v3 D23), Thu Dec 10 06:26:39 PM UTC 2026
+# branch a2f43e0 (.venv/bin/tt), scratch TT_DATA_DIR, under script(1) at 100 columns. uv is a stand-in that prints
+# uv's real install lines slowly (no network: the box's real install is bandwidth-bound, see staging.txt).
+# Spinner frames folded: each distinct state of the one live row once. Not a TTY (stderr to a file) shows
+# the note line and '✓ 112 packages installed' only.
+
+  ○ Installing TT-Robotics for its first use (once per version, about 2 GB on disk)…
+  ⠿ Installing tt-robotics 53dc37e3a8e640f00e0aec4d602fd8ec6689320e
+  ⠿ Installing tt-robotics 53dc37e3a8e640f00e0aec4d602fd8ec6689320e · resolving
+  ⠿ Installing tt-robotics 53dc37e3a8e640f00e0aec4d602fd8ec6689320e · downloading 112 packages
+  ⠿ Installing tt-robotics 53dc37e3a8e640f00e0aec4d602fd8ec6689320e · downloading 112 packages · 16.6
+  ⠿ Installing tt-robotics 53dc37e3a8e640f00e0aec4d602fd8ec6689320e  ▕░░░░░░░░░░░░░░▏  1/112 packages
+· 16.6 MB
+· 89.0 MB
+  ⠿ Installing tt-robotics 53dc37e3a8e640f00e0aec4d602fd8ec6689320e  ▕░░░░░░░░░░░░░░▏  2/112 packages
+· 273.8 MB
+  ⠿ Installing tt-robotics 53dc37e3a8e640f00e0aec4d602fd8ec6689320e  ▕░░░░░░░░░░░░░░▏  3/112 packages
+· 280.6 MB
+  ⠿ Installing tt-robotics 53dc37e3a8e640f00e0aec4d602fd8ec6689320e  ▕░░░░░░░░░░░░░░▏  4/112 packages
+  ✓ 112 packages installed
+tt-robotics 2.0.0b2

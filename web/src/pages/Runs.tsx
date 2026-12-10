@@ -40,6 +40,9 @@ export const KIND: Record<string, string> = {
   export: 'Export',
   deploy: 'Deploy',
   soak: 'Deploy',
+  // v3: the Robotics section's jobs
+  serve: 'Serve',
+  stop: 'Stop',
 }
 const KIND_FILTERS = ['Process', 'Task', 'Dataset', 'Train', 'Evaluate', 'Export', 'Audit']
 const STATUS_FILTERS: { key: string; label: string }[] = [

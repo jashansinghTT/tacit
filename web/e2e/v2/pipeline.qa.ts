@@ -248,7 +248,7 @@ test('a live failure (fault instance) is announced as an alert, then is plain co
 })
 
 test('robot results: training curve, simulated validation and evaluation with intervals (§10.10, DECISIONS 7)', async ({ page }, info) => {
-  await page.goto('/')
+  await page.goto('/skills')
   const rows = page.getByRole('table').first().getByRole('row')
   await expect(rows.nth(1)).toBeVisible()
   const row = rows.filter({ hasText: /\d+\/\d+/ }).first()

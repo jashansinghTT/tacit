@@ -1,30 +1,21 @@
 # Status: policy
 
 State: running
-Updated: 2026-12-10 19:07 UTC
+Updated: 2026-12-10 19:58 UTC
 
 ## Works
 
-v3/policy at 03fe7c0 (main 617c7f1 merged in). Contract + schemas + docs/POLICY-SERVER.md; fixtures for the four
-Hub bundles (GR00T derived and labelled; X-VLA recorded from chip 3); reference server on the contract; spec
-(+ --recorded), check (--observation, --print, --record, --recorded; failing --json carries a card naming fields),
-bench (quiet, --rate, --execute, --control-hz; --load bounded by --load-seconds, half the cores, orphan-proof),
-API router robotics/policy/api.py running through core's jobs.run_command / render_robotics.
+Slice 1 merged into main (39dee2d); v3/policy = main. Contract, fixtures, reference server, spec/check/bench, API,
+X-VLA on chip 3 (:21030). Evidence in evidence/policy/ (handoff.md of slice 1 next to this file).
 
-Real policy on this box: X-VLA serves on chip 3 (boot 66 s cold, 19.8 s warm via `tt-robotics serve`); spec,
-check, pasted curl, recorded fixture, three quiet benches (client p50 128.7/128.0/121.4 ms, within 3.7 %).
-GR00T N1.7 and N1.6 stall at load (stopped through tt); N1.5 pulled, not tried (chip 3 kept for X-VLA, D27).
-Evidence: evidence/policy/{bundles-on-qb2.md, 681-human.md, 682-human.md, 683-human.md, 676-1-serve-xvla.md,
-human-pass-raw.txt, bench-xvla-quiet-*.json, xvla-contract.patch(+.md, check), tt-model-check.md}.
+## Next (slice 2: card step 6 + 676.UI)
 
-Suites (own .venv, 18:41-18:45 UTC, before the merge): backend 287 passed 1 skipped, contract 90, sim 174 passed
-6 skipped; test_policy.py now 48 passed. Full rerun before review.
-
-## Next
-
-1. Chip 3 is lent to train (v3 D27) until 19:36 UTC; then tt-robotics serve X-VLA again, ask the lead for the
-   --load window (bounded ~90 s), run it, write 684-human.md.
-2. Full suites on the final commit, verification-loop report, handoff.md, State: review. Leave X-VLA serving.
+1. 20:03Z: stop X-VLA through tt; try GR00T N1.5 on chip 3 (`tt robotics serve changh95/GR00T-N1.5-3B-p150
+   --device-id 3 --port 21030 --yes`); stop through tt within 20 min of a stall. If it serves: spec/check/bench,
+   recorded GR00T fixtures, three quiet benches.
+2. Re-serve X-VLA from the browser (ui's Models page, :8740) for 676.UI; leave it serving.
+3. 681.2 on the chip: not possible without the author's rebuilt image (tt-model has no mount/override); stays
+   verified device-free.
 
 ## Blockers
 
@@ -32,11 +23,9 @@ None.
 
 ## For the lead
 
-- core: run_command drops a failed command's stdout JSON (asked to keep it as job.result; check --json now also
-  carries an 'error' card naming the fields). The ready card's next step `tt-robotics spec <hub id>` exits 2
-  until running.resolve lands (by URL it works).
+- core: keep a failed command's stdout JSON as job.result (check --json meanwhile carries an 'error' card).
 - Pre-existing: pre-rename checkpoints ('tacit-bc-chunk-mlp/1') are refused by sim policy.py.
-- N1.5 on chip 3 is untried (pulled): say if you want a 25-min attempt (20-min stall rule) at some point.
+- N1.5 on chip 3 untried (pulled); a 25-min attempt would take X-VLA down meanwhile.
 
 ## Needs the user
 
