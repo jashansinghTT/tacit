@@ -402,7 +402,11 @@ export default function ModelsPage() {
             </Admonition>
           )}
           {catalog.data && rows.length === 0 && <EmptyState title="No models match">Clear a filter to see more.</EmptyState>}
-          {rows.length > 0 && <CatalogTable rows={rows} running={byId} onServe={(r) => setServeTarget({ kind: 'model', row: r })} />}
+          {rows.length > 0 && (
+            <div aria-busy={catalog.isPlaceholderData || undefined} data-testid="catalog-rows" className={cn('transition-opacity duration-vesper-default', catalog.isPlaceholderData && 'opacity-60')}>
+              <CatalogTable rows={rows} running={byId} onServe={(r) => setServeTarget({ kind: 'model', row: r })} />
+            </div>
+          )}
           {catalog.data && <CatalogFrom source={catalog.data.catalog} />}
         </Section>
 

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // SPDX-FileCopyrightText: 2025-2026 Tenstorrent USA, Inc.
 
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { ApiError, request } from './api/client'
 import type { JobV2 } from './api/types'
 
@@ -281,8 +281,9 @@ export function notInThisBuild(e: unknown): boolean {
 /** Queries of endpoints that may not exist yet: no retries and no polling once the build says it lacks them. */
 const missingOk = { retry: (n: number, e: unknown) => !notInThisBuild(e) && n < 2 }
 
+/** The catalog for a filter; while another filter's list loads (tt takes seconds), the rows on screen stay. */
 export function useCatalog(f: { all?: boolean; cached?: boolean } = {}) {
-  return useQuery({ queryKey: qkr.models(f), queryFn: () => robotics.models(f), staleTime: 30_000, retry: false })
+  return useQuery({ queryKey: qkr.models(f), queryFn: () => robotics.models(f), staleTime: 30_000, retry: false, placeholderData: keepPreviousData })
 }
 
 /** Reads tt's catalog again (`refresh=1`) and puts the answer where the page's query reads it. */
