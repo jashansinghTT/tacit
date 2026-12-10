@@ -6,53 +6,48 @@
 
 ## v3: the `tt robotics` experience (in progress)
 
-Updated: 2026-12-10 19:22 UTC by the lead (tt-robotics-v3-lead)
+Updated: 2026-12-10 20:00 UTC by the lead (tt-robotics-v3-lead)
 
-**State: running; core's first two slices are on main.** The v3 team finishes every ticket of DEVSTACK-673 inside this
-repository, with tt-cli as a thin forwarder (`tt robotics …` → `tt-robotics …`), from the terminal and the web UI, each
-step used once as a person would before the next. Plan, decisions (26 so far), contract and per-ticket checks:
-`.orchestration/v3/{PLAN,DECISIONS,CONTRACT,ACCEPTANCE}.md`.
+**State: running.** On main: core slices 1-3 (layout, `list`, `serve`, `status`/`stop`/`logs`) and ui step 1 (the
+Models page on the real API). cli's tt-cli branch is ready (not pushed). Plan, decisions (29), contract, checks:
+`.orchestration/v3/{PLAN,DECISIONS,CONTRACT,ACCEPTANCE}.md`. ACCEPTANCE: 35 rows PASS so far.
 
-**Works end to end (on main 617c7f1):**
-- **`tt robotics …` through tt**: the team's integration tt (`~/.local/share/tt-robotics-v3/bin/tt`, tt-cli
-  `jashan/tt-robotics` + #139) forwards to TT-Robotics from main; `tt --help` lists `robotics`. 675.1 PASS
-  (`evidence/lead/fwd675-pass.txt`).
-- `tt-robotics --help` in the proposal's order (Run …, then Reference app: `demo`, `ui`); the reference app's verbs
-  under `demo`, old names kept as hidden aliases with one stderr line. DEVSTACK-675.
-- `tt-robotics list`: the six robotics policies (GR00T N1.5/N1.6/N1.7, X-VLA, RLDX-1-PT, RLDX-1-PT-IMG) and the
-  perception models, verified/unverified visible, same data as `tt model list`, 3.2 s, without tt's chip probe
-  (`--hw p300x2` from sysfs). 675.2-675.5 PASS. Evidence: `evidence/core/675-human.md`, `evidence/lead/core675-pass.txt`.
-- `tt-robotics serve MODEL`: exactly `tt serve` (same tt-model invocation, tt's confirmation and ready card),
-  `POST /api/robotics/serve`, and the command-job runner the UI's actions use. 676.3-676.5 PASS; a real serve (676.1)
-  comes with policy's X-VLA run. Evidence: `evidence/core/676-human.md`, `evidence/lead/core676-pass.txt`.
+**Works end to end (main a729af3, through the team's tt):**
+- `tt robotics …` through tt (integration tt `~/.local/share/tt-robotics-v3/bin/tt`: tt-cli `jashan/tt-robotics` + #139,
+  TT-Robotics main 4b94092): `tt --help` lists `robotics`; its help is TT-Robotics' own, in stage order. 675.1.
+- `tt robotics list`: tt's catalog filtered on `pipeline_tag` (17 robotics bundles, verified ones marked), no chip
+  probe. 675.2-675.5.
+- `tt robotics serve MODEL`: exactly `tt serve`; X-VLA served this way on chip 3 to tt's ready card (19.8 s, again
+  22.6 s). 676.1 (with X-VLA; GR00T N1.7/N1.6 stall at load here), 676.3-676.5.
+- `tt robotics status`, `stop NAME`, `logs NAME`: one row per model and co-host member, ready/busy/down from probing
+  (busy seen live). 677.1, .2, .4, .5.
+- `tt robotics spec`, `check`, `bench` on one written policy-server contract (`docs/POLICY-SERVER.md`, schemas,
+  recorded responses for GR00T N1.5/N1.6/N1.7 and X-VLA): on X-VLA (chip 3) a check passes with client/server/device
+  timing, the `--print` curl works when pasted, a wrong observation names its field; bench p50 about 116-129 ms quiet,
+  768.6 ms with the perception stack and host loaded. 681.3, 681.4, 682.1-682.5, 683.1-683.3, 683.5, 684.1-684.4.
+- Web UI: Models is home (Running from `/status`, the catalog, serve with tt's confirmation, a running model's page);
+  675.UI, 677.UI. Evidence for all of these: `evidence/core/`, `evidence/ui/`, `evidence/lead/`.
 
-- `tt-robotics status`, `stop NAME`, `logs NAME`: one row per model and per co-host member with chips, endpoint and
-  ready/busy/down from probing it (busy seen live during a TTS request), `/api/robotics/status`, `/stop`, `/logs`.
-  677.1, .2, .4, .5 PASS. Evidence: `evidence/core/677-human.md`, `evidence/lead/core677-pass.txt`.
+**Suites on main (a729af3):** backend 307 passed, 4 skipped (3: optional extras main's venv lacks); contract 91;
+sim 147 passed, 15 skipped (617c7f1, unchanged since); web typecheck, lint, vitest 81, build; browser smoke on the mock
+142 of 142. `web/dist` rebuilt.
 
-**Suites on main (640f288):** backend 305 passed, 4 skipped (3 skips: optional extras main's venv lacks); contract
-91; sim 147 passed, 15 skipped; web typecheck, lint, vitest 57, build OK; browser smoke on the mock 118 of 119 (the
-other passes alone: timing; web unchanged since). `web/dist` rebuilt.
+**On branches:** train (tt_rsl_rl installed by `train`, CPU and chip-3 runs, a real
+Ctrl-C on chip, container isolation proven); core steps 5-6 (stacks done, `demo` on a stack file next); ui step 2.
+data enabled now (cli's slot, D25).
 
-**On branches, not merged yet:** policy (contract, schemas, fixtures for four bundles, reference server on the
-contract, `spec`, `check`, `bench`), train (`train` installs tt_rsl_rl and trained cartpole on the CPU in 21.7 s, a real
-Ctrl-C keeps a checkpoint; chip holders without opening a chip), ui (Models page on mocks, IA approved, D21), cli
-(forwarder, `pipeline_tag`, first-use line; integration tt in staging, PyPI-bound).
+**Runs where (19:48 UTC):** tmux `tt-robotics-v3`: core, policy, train, ui, data (cli done; qa, docs staged).
+Chip 0 vision co-host (restarted 19:21 after it hung under our load test, D28), chip 1 speech co-host, chip 2 gpt-oss,
+chip 3 X-VLA (policy). App 2.0.0b2 on :8710. Disk about 249 GB free. PyPI and GitHub are slow here; the Hub is fast.
 
-**Runs where (19:03 UTC):** tmux `tt-robotics-v3`: core, policy, train, ui, cli (data, qa, docs staged; D25). Chips
-0-2 → core: vision co-host (chip 0, :21000-21004; hung since 19:02:40 UTC under our load test, core restarts it
-through tt, D28), speech co-host (chip 1, :21010-21013), gpt-oss-20b (chip 2, :21020). Chip 3 → policy: X-VLA
-(`changh95/xvla-base-p150`) served through `tt robotics serve` (676.1 PASS), stopped at 19:06 while train has chip 3
-(until 19:36 UTC, D27), then served again. App 2.0.0b2 on :8710. Disk: 249 GB free. PyPI and GitHub are slow here,
-the Hub is fast; opening a chip blocks while a hung server holds one (D17).
+**Needs you:** nothing blocking now. Findings to pass on: GR00T N1.7 and N1.6 stall at load on this box
+(`evidence/policy/bundles-on-qb2.md`); the vision co-host hangs under bursts of concurrent requests
+(`evidence/core/vision-cohost-hang.md`); tt-cli has no timeout on its tt-smi probe (`tickets/tt-cli-smi-timeout.md`).
+Possibly later (D29): if a session guard refuses stopping the running demo stack for the cold `demo down`/`up` and
+train's multi-chip runs, those rows need your go-ahead. At the end: push and tag, the tt-cli PR, the org moves, Jira.
 
-**Needs you:** nothing now. Findings for you to pass on: GR00T N1.7 and N1.6 both stall at load on this box
-(`evidence/policy/bundles-on-qb2.md`), and tt-cli lacks a timeout on its tt-smi probe
-(`.orchestration/v3/tickets/tt-cli-smi-timeout.md`). Later: push and tag, the tt-cli PR, the org moves, Jira updates.
-
-**Next:** core `status`/`stop`/`logs` (677); policy serves X-VLA and its slice comes for review; train finishes its
-chip setup (sfpi from GitHub) and gets chip 3 after X-VLA; ui merges main and brings step 1 back; cli's forwarder pass
-against main; data takes cli's slot when cli is done.
+**Next:** policy's slice 1 review after its load run; core `demo` on `stacks/reference.yaml` and its review; train's
+slice 1 review; ui step 2; data starts 686; qa takes the next free slot.
 
 ## v2 (in progress)
 

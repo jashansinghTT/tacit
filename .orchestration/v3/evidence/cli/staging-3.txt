@@ -1,0 +1,522 @@
+# staging proof 3, Thu Dec 10 07:31:50 PM UTC 2026: staging tt = tt-cli integration b526761 (branch 0a811a1 + #139 + local supplement), TT-Robotics release 8f43824 = integration-4b94092 (main 4b94092: core slice 3 + quieter notice). Fresh scratch TT_DATA_DIR.
+
+$ tt robotics --version        # 19:31:50Z
+  ○ Installing TT-Robotics for its first use (once per version, about 2 GB on disk)…
+  ✓ 80 packages installed
+  ✓ 29 packages installed
+tt-robotics 2.0.0b2 (8f43824)
+[exit 0 after 4s]
+
+$ tt robotics --help        # 19:31:54Z
+                                                                                
+ Usage: tt robotics [OPTIONS] COMMAND [ARGS]...                                 
+                                                                                
+ Robot policies on Tenstorrent: serve them on this box's chips, check and       
+ benchmark them, train, simulate.                                               
+                                                                                
+╭─ Options ────────────────────────────────────────────────────────────────────╮
+│ --version  -V      <bool>  Print the version (and git commit) and exit.      │
+│ --help     -h      <bool>  Show this message and exit.                       │
+╰──────────────────────────────────────────────────────────────────────────────╯
+╭─ Run ────────────────────────────────────────────────────────────────────────╮
+│ list    Robotics models you can serve on this box, from tt's catalog.        │
+│ serve   Serve a model on this box's chips: `tt serve MODEL` with the same    │
+│         flags.                                                               │
+│ status  Every model this box serves: one row per model (each co-host member  │
+│         too), its chips, endpoint and health.                                │
+│ stop    Stop a served model: `tt model stop` for its container. A co-host    │
+│         stops with all its members.                                          │
+│ logs    A served model's log (`tt model logs` for its container), or a job's │
+│         log, on stdout (`> file` keeps it).                                  │
+╰──────────────────────────────────────────────────────────────────────────────╯
+╭─ Reference app ──────────────────────────────────────────────────────────────╮
+│ demo    The reference app: teach a robot by showing it. An example of what   │
+│         the chips do together, not the product.                              │
+│ ui      The web UI: start the app (in this home) if it is not running, then  │
+│         print its address.                                                   │
+╰──────────────────────────────────────────────────────────────────────────────╯
+
+[exit 0 after 1s]
+
+$ tt robotics status        # 19:31:55Z
+tt-robotics: reading the old state directory /home/jashan/.tacit; move it with `mv /home/jashan/.tacit /home/jashan/.tt-robotics` when nothing uses it
+NAME            MODEL                                     ROLE        CHIPS  HEALTH  ENDPOINT                   UPTIME   GROUP
+hamer           HaMeR                                     perception  0      ready   http://127.0.0.1:21000     10m 53s  vision (reference)
+gaze            Gaze-LLE                                  perception  0      ready   http://127.0.0.1:21001     10m 53s  vision (reference)
+rfdetr          RF-DETR                                   perception  0      ready   http://127.0.0.1:21002     10m 53s  vision (reference)
+vggt            VGGT-1B                                   perception  0      ready   http://127.0.0.1:21003     10m 53s  vision (reference)
+whisper         Whisper large-v3                          perception  1      ready   http://127.0.0.1:21010     17h 42m  speech (reference)
+s2pro           S2 Pro                                    perception  1      ready   http://127.0.0.1:21011     17h 42m  speech (reference)
+music3          MiniMax Music 3                           perception  1      ready   http://127.0.0.1:21012     17h 42m  speech (reference)
+llm             jashansinghTT/gpt-oss-20b-blackhole-fast  -           2      ready   http://127.0.0.1:21020/v1  17h 42m  (reference)
+xvla-base-p150  changh95/xvla-base-p150                   policy      3      ready   http://127.0.0.1:21030     2m 57s   -
+   Reference app: running at http://127.0.0.1:8710
+   Free chips: none
+[exit 0 after 1s]
+
+$ tt robotics status --json        # 19:31:56Z
+{
+  "models": [
+    {
+      "name": "hamer",
+      "model": "HaMeR",
+      "role": "perception",
+      "group": "vision",
+      "chips": [
+        0
+      ],
+      "endpoint": "http://127.0.0.1:21000",
+      "health": "ready",
+      "why": "answers",
+      "uptime_s": 654,
+      "container": "tt-model-cohost-vision-p150",
+      "stack": "reference",
+      "started_by": "tt",
+      "commands": {
+        "logs": "tt robotics logs vision",
+        "stop": "tt robotics stop vision"
+      }
+    },
+    {
+      "name": "gaze",
+      "model": "Gaze-LLE",
+      "role": "perception",
+      "group": "vision",
+      "chips": [
+        0
+      ],
+      "endpoint": "http://127.0.0.1:21001",
+      "health": "ready",
+      "why": "answers",
+      "uptime_s": 654,
+      "container": "tt-model-cohost-vision-p150",
+      "stack": "reference",
+      "started_by": "tt",
+      "commands": {
+        "logs": "tt robotics logs vision",
+        "stop": "tt robotics stop vision"
+      }
+    },
+    {
+      "name": "rfdetr",
+      "model": "RF-DETR",
+      "role": "perception",
+      "group": "vision",
+      "chips": [
+        0
+      ],
+      "endpoint": "http://127.0.0.1:21002",
+      "health": "ready",
+      "why": "answers",
+      "uptime_s": 654,
+      "container": "tt-model-cohost-vision-p150",
+      "stack": "reference",
+      "started_by": "tt",
+      "commands": {
+        "logs": "tt robotics logs vision",
+        "stop": "tt robotics stop vision"
+      }
+    },
+    {
+      "name": "vggt",
+      "model": "VGGT-1B",
+      "role": "perception",
+      "group": "vision",
+      "chips": [
+        0
+      ],
+      "endpoint": "http://127.0.0.1:21003",
+      "health": "ready",
+      "why": "answers",
+      "uptime_s": 654,
+      "container": "tt-model-cohost-vision-p150",
+      "stack": "reference",
+      "started_by": "tt",
+      "commands": {
+        "logs": "tt robotics logs vision",
+        "stop": "tt robotics stop vision"
+      }
+    },
+    {
+      "name": "whisper",
+      "model": "Whisper large-v3",
+      "role": "perception",
+      "group": "speech",
+      "chips": [
+        1
+      ],
+      "endpoint": "http://127.0.0.1:21010",
+      "health": "ready",
+      "why": "answers",
+      "uptime_s": 63760,
+      "container": "tt-model-cohost-speech-blackhole-p150",
+      "stack": "reference",
+      "started_by": "tt-robotics",
+      "commands": {
+        "logs": "tt robotics logs speech",
+        "stop": "tt robotics stop speech"
+      }
+    },
+    {
+      "name": "s2pro",
+      "model": "S2 Pro",
+      "role": "perception",
+      "group": "speech",
+      "chips": [
+        1
+      ],
+      "endpoint": "http://127.0.0.1:21011",
+      "health": "ready",
+      "why": "answers",
+      "uptime_s": 63760,
+      "container": "tt-model-cohost-speech-blackhole-p150",
+      "stack": "reference",
+      "started_by": "tt-robotics",
+      "commands": {
+        "logs": "tt robotics logs speech",
+        "stop": "tt robotics stop speech"
+      }
+    },
+    {
+      "name": "music3",
+      "model": "MiniMax Music 3",
+      "role": "perception",
+      "group": "speech",
+      "chips": [
+        1
+      ],
+      "endpoint": "http://127.0.0.1:21012",
+      "health": "ready",
+      "why": "answers",
+      "uptime_s": 63760,
+      "container": "tt-model-cohost-speech-blackhole-p150",
+      "stack": "reference",
+      "started_by": "tt-robotics",
+      "commands": {
+        "logs": "tt robotics logs speech",
+        "stop": "tt robotics stop speech"
+      }
+    },
+    {
+      "name": "llm",
+      "model": "jashansinghTT/gpt-oss-20b-blackhole-fast",
+      "role": null,
+      "group": null,
+      "chips": [
+        2
+      ],
+      "endpoint": "http://127.0.0.1:21020/v1",
+      "health": "ready",
+      "why": "answers",
+      "uptime_s": 63760,
+      "container": "tt-model-gpt-oss-20b-blackhole-fast-p150",
+      "stack": "reference",
+      "started_by": "tt-robotics",
+      "commands": {
+        "logs": "tt robotics logs llm",
+        "stop": "tt robotics stop llm"
+      }
+    },
+    {
+      "name": "xvla-base-p150",
+      "model": "changh95/xvla-base-p150",
+      "role": "policy",
+      "group": null,
+      "chips": [
+        3
+      ],
+      "endpoint": "http://127.0.0.1:21030",
+      "health": "ready",
+      "why": "answers",
+      "uptime_s": 178,
+      "container": "tt-model-xvla-base-p150-default",
+      "stack": null,
+      "started_by": "tt",
+      "commands": {
+        "logs": "tt robotics logs xvla-base-p150",
+        "stop": "tt robotics stop xvla-base-p150"
+      }
+    }
+  ],
+  "app": {
+    "running": true,
+    "url": "http://127.0.0.1:8710",
+    "version": "2.0.0b2",
+    "command": "tt robotics ui"
+  },
+  "free_chips": [],
+  "command": "tt robotics status"
+}
+[exit 0 after 2s]
+
+$ tt robotics list --json        # 19:31:58Z
+ ✓ tt's model catalog  17 robotics models for p300x2  2.3s
+{
+  "models": [
+    {
+      "id": "changh95/diffusion-planner-p150",
+      "name": "diffusion planner",
+      "role": "policy",
+      "hardware": [
+        "p150"
+      ],
+      "runs_here": true,
+      "cached": false,
+      "verified": false,
+      "source": "HuggingFace",
+      "size_gb": null,
+      "command": "tt robotics serve changh95/diffusion-planner-p150"
+    },
+    {
+      "id": "changh95/GR00T-N1.5-3B-p150",
+      "name": "GR00T N1.5 3B",
+      "role": "policy",
+      "hardware": [
+        "p150"
+      ],
+      "runs_here": true,
+      "cached": true,
+      "verified": true,
+      "source": "HuggingFace",
+      "size_gb": 5.4,
+      "command": "tt robotics serve changh95/GR00T-N1.5-3B-p150"
+    },
+    {
+      "id": "changh95/GR00T-N1.6-3B-p150",
+      "name": "GR00T N1.6 3B",
+      "role": "policy",
+      "hardware": [
+        "p150"
+      ],
+      "runs_here": true,
+      "cached": true,
+      "verified": true,
+      "source": "HuggingFace",
+      "size_gb": 6.6,
+      "command": "tt robotics serve changh95/GR00T-N1.6-3B-p150"
+    },
+    {
+      "id": "changh95/GR00T-N1.7-3B-p150",
+      "name": "GR00T N1.7 3B",
+      "role": "policy",
+      "hardware": [
+        "p150"
+      ],
+      "runs_here": true,
+      "cached": true,
+      "verified": true,
+      "source": "HuggingFace",
+      "size_gb": 6.9,
+      "command": "tt robotics serve changh95/GR00T-N1.7-3B-p150"
+    },
+    {
+      "id": "changh95/meteor-p150",
+      "name": "meteor",
+      "role": "policy",
+      "hardware": [
+        "p150"
+      ],
+      "runs_here": true,
+      "cached": false,
+      "verified": false,
+      "source": "HuggingFace",
+      "size_gb": null,
+      "command": "tt robotics serve changh95/meteor-p150"
+    },
+    {
+      "id": "changh95/pi05-base-p150",
+      "name": "pi05 base",
+      "role": "policy",
+      "hardware": [
+        "p150"
+      ],
+      "runs_here": true,
+      "cached": false,
+      "verified": false,
+      "source": "HuggingFace",
+      "size_gb": null,
+      "command": "tt robotics serve changh95/pi05-base-p150"
+    },
+    {
+      "id": "changh95/pi05-base-p300x2",
+      "name": "pi05 base",
+      "role": "policy",
+      "hardware": [
+        "p300",
+        "p300x2"
+      ],
+      "runs_here": true,
+      "cached": false,
+      "verified": false,
+      "source": "HuggingFace",
+      "size_gb": null,
+      "command": "tt robotics serve changh95/pi05-base-p300x2"
+    },
+    {
+      "id": "changh95/rdt2-base-p150",
+      "name": "rdt2 base",
+      "role": "policy",
+      "hardware": [
+        "p150"
+      ],
+      "runs_here": true,
+      "cached": false,
+      "verified": false,
+      "source": "HuggingFace",
+      "size_gb": null,
+      "command": "tt robotics serve changh95/rdt2-base-p150"
+    },
+    {
+      "id": "changh95/RLDX-1-PT-IMG-p150",
+      "name": "RLDX 1 PT IMG",
+      "role": "policy",
+      "hardware": [
+        "p150"
+      ],
+      "runs_here": true,
+      "cached": false,
+      "verified": true,
+      "source": "HuggingFace",
+      "size_gb": null,
+      "command": "tt robotics serve changh95/RLDX-1-PT-IMG-p150"
+    },
+    {
+      "id": "changh95/RLDX-1-PT-p150",
+      "name": "RLDX 1 PT",
+      "role": "policy",
+      "hardware": [
+        "p150"
+      ],
+      "runs_here": true,
+      "cached": false,
+      "verified": true,
+      "source": "HuggingFace",
+      "size_gb": null,
+      "command": "tt robotics serve changh95/RLDX-1-PT-p150"
+    },
+    {
+      "id": "changh95/vla-jepa-base-p150",
+      "name": "vla jepa base",
+      "role": "policy",
+      "hardware": [
+        "p150"
+      ],
+      "runs_here": true,
+      "cached": false,
+      "verified": false,
+      "source": "HuggingFace",
+      "size_gb": null,
+      "command": "tt robotics serve changh95/vla-jepa-base-p150"
+    },
+    {
+      "id": "changh95/xvla-base-p150",
+      "name": "xvla base",
+      "role": "policy",
+      "hardware": [
+        "p150"
+      ],
+      "runs_here": true,
+      "cached": true,
+      "verified": true,
+      "source": "HuggingFace",
+      "size_gb": 3.5,
+      "command": "tt robotics serve changh95/xvla-base-p150"
+    },
+    {
+      "id": "changh95/hamer-p150",
+      "name": "HaMeR",
+      "role": "perception",
+      "hardware": [
+        "p150"
+      ],
+      "runs_here": true,
+      "cached": true,
+      "verified": true,
+      "source": "HuggingFace",
+      "size_gb": 2.7,
+      "command": "tt robotics serve changh95/hamer-p150"
+    },
+    {
+      "id": "changh95/gaze-lle-p150",
+      "name": "Gaze-LLE",
+      "role": "perception",
+      "hardware": [
+        "p150"
+      ],
+      "runs_here": true,
+      "cached": true,
+      "verified": true,
+      "source": "HuggingFace",
+      "size_gb": 0.4,
+      "command": "tt robotics serve changh95/gaze-lle-p150"
+    },
+    {
+      "id": "changh95/rf-detr-p150",
+      "name": "RF-DETR",
+      "role": "perception",
+      "hardware": [
+        "p150"
+      ],
+      "runs_here": true,
+      "cached": true,
+      "verified": true,
+      "source": "HuggingFace",
+      "size_gb": 0.1,
+      "command": "tt robotics serve changh95/rf-detr-p150"
+    },
+    {
+      "id": "changh95/vggt-1b-p150",
+      "name": "VGGT-1B",
+      "role": "perception",
+      "hardware": [
+        "p150"
+      ],
+      "runs_here": true,
+      "cached": true,
+      "verified": true,
+      "source": "HuggingFace",
+      "size_gb": 5.0,
+      "command": "tt robotics serve changh95/vggt-1b-p150"
+    },
+    {
+      "id": "jashansinghTT/cohost-speech-blackhole",
+      "name": "Whisper large-v3 (Speech co-host)",
+      "role": "perception",
+      "hardware": [
+        "p150"
+      ],
+      "runs_here": true,
+      "cached": true,
+      "verified": false,
+      "source": "HuggingFace",
+      "size_gb": 11.0,
+      "command": "tt robotics serve jashansinghTT/cohost-speech-blackhole"
+    }
+  ],
+  "catalog": {
+    "device": "p300x2",
+    "command": "tt model list --include-unverified --json --hw p300x2",
+    "fetched_at": 1796931120.8320544,
+    "age_s": 0.0,
+    "stale": false,
+    "error": null,
+    "filter": "pipeline_tag"
+  }
+}
+[exit 0 after 2s]
+
+$ tt robotics no-such-verb        # 19:32:00Z
+Usage: tt robotics [OPTIONS] COMMAND [ARGS]...
+Try 'tt robotics -h' for help.
+╭─ Error ──────────────────────────────────────────────────────────────────────╮
+│ No such command 'no-such-verb'.                                              │
+╰──────────────────────────────────────────────────────────────────────────────╯
+[exit 2 after 1s]
+
+$ tt --version
+tt 1.3.1
+[exit 0]
+
+$ tt serve --help > /dev/null
+[exit 0]
+# end Thu Dec 10 07:32:02 PM UTC 2026

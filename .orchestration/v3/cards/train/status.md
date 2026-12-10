@@ -1,40 +1,35 @@
 # Status: train
 
-State: running
-Updated: 2026-12-10 18:50 UTC
+State: review
+Updated: 2026-12-10 19:54 UTC
 
 ## Works
 
-- Step 1 done: `tt-robotics train` installs tt_rsl_rl 69b06dc into `TT_ROBOTICS_HOME/tools/tt_rsl_rl/` and trained cartpole
-  on the CPU end to end (100 it, return 500.0, 21.7 s; checkpoint balances 64/64 new episodes); a real Ctrl-C stops
-  after the iteration with a checkpoint, exit 130. Evidence: `evidence/train/step1-cpu-backend.md`.
-- Merged main (core slice 1) at df0b498: `tt-robotics --help` shows `train` under Train and `sim` under Simulate;
-  commands named with core's `prog()`. Backend 334 passed / 5 skipped, contract 91 passed (after the merge).
-- Chips (680.3): `holders()` from the driver's `/proc/driver/tenstorrent/N/pids` + containers' device mappings + our
-  claims, opens nothing (D17); `claim()`; `GET /api/robotics/chips`. Chip runs: a container given only the claimed
-  chips (`tt-robotics-train-runner`, python:3.12-slim pinned + libatomic1, built locally), tt_rsl_rl's guard on,
-  120 s open timeout. Checked without a chip: CPU runs inside the container finish, stop on SIGINT and stop when stdin
-  closes, each with a checkpoint and no container left. Evidence: `evidence/train/680.3-chips-and-isolation.md`.
-- `sim --checkpoint RUN` (680.5: measure + MP4), `sim --env tcp://…` and `train --env tcp://…` (685.2, tt_rsl_rl's env
-  bridge); POST /train and /sim (501 until core's runner). CONTRACT 2/3/6 updated for train's parts.
-- Commits on v3/train up to 4271ca5. Chip 3 was lent 18:30Z and given back unused 18:31Z (never opened).
+Slice 1 ready for review at `49a96fb` (handoff.md): `tt robotics train` (tt_rsl_rl installed by the command; cartpole,
+pendulum, tracking12, g1-walk, remote over the env bridge; chips or CPU; Ctrl-C with a checkpoint), chip holders and
+claims, chip runs isolated in a container with only their chips, `tt robotics sim --checkpoint` (measure + MP4) and
+`sim --env`, API /chips, /train/tasks, /train/runs, POST /train, POST /sim. Proven on chip 3 in the lead's window and on
+the CPU; human pass from a fresh `bash -l` and through the app (`evidence/train/680-human.md`); verification-loop
+READY (`evidence/train/verification-loop.md`). Suites at 49a96fb: backend 376 passed / 6 skipped; at d6689fb: contract
+91 passed, sim 148 passed / 15 skipped.
 
 ## Next
 
-1. The tt component: ttnn 0.81.1 (PyPI) still unpacking; the sfpi archive is fetched and verified (sha256 ok), the
-   run image is built. Then the sim component (MuJoCo, encoder, pyzmq; cached) and the G1 model.
-2. Then: a real `sim --checkpoint` with a video; the Isaac bridge loopback; CPU baselines for 680.1 (running now).
-3. A chip-3 window from the lead: the isolation probe on the box, the first chip run (cartpole), a real Ctrl-C.
-4. Then review of slice 1 (680.2-680.5 with the chip run). After it: 680.1 numbers on 1/2/4 chips (windows),
-   --take-chips (needs core's serving/stack functions), sim MODEL (needs policy's client on main).
+After review: `--take-chips` and `train --restore` (needs core's stop/stack functions), 2- and 4-chip runs for 680.1
+(windows on chips 0-2), `sim MODEL` with policy's client (685.1, 685.3), a full g1-walk run (about an hour on one chip).
 
 ## Blockers
 
-None. Downloads are slow (PyPI ~77 KB/s per stream, GitHub releases ~45-100 KB/s).
+None.
 
 ## For the lead
 
-- I will ask for a chip-3 window when the tt component is installed (soon after ttnn finishes unpacking).
+- Please run the merge gate in `~/tacit-wt/v3-train` at 49a96fb (commands in handoff.md). The tool is installed in the
+  worktree; on main the first `train` installs it again into that home in minutes (uv cache, `~/.cache/tt-robotics/
+  downloads` for the toolchain, the run image shared by docker).
+- ACCEPTANCE rows this slice can set are listed in handoff.md (680.1 one chip, 680.2, 680.3 without --take-chips, 680.4,
+  680.5, 685.2 loopback / Isaac NOT RUN).
+- For 680.1 I need a window with two chips of one card (0+1 or 2+3) and one with all four.
 
 ## Needs the user
 

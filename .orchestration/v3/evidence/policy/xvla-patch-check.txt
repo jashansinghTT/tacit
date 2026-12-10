@@ -1,0 +1,8 @@
+client: PolicyClient contract: full
+info follows the contract: True
+demo follows the contract: True
+check ok: True | shapes: {'actions': [30, 20]} | timing: {'client': 1.0, 'server': 60.02, 'device': 2.31} | errors: []
+batch the policy saw: {'observation.images.image': (1, 3, 224, 224), 'observation.images.image2': (1, 3, 224, 224), 'observation.images.image3': (1, 3, 224, 224), 'observation.state': (1, 8), 'observation.language.tokens': (1, 32), 'domain_id': (1,)}
+legacy request still answers the old shape: True 30 ['inference', 'preprocess', 'total']
+unknown camera refused: 400 unexpected cameras ['wrist']: send ['image', 'image2', 'image3']
+exit=0

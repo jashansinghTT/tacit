@@ -1,0 +1,8 @@
+# Thu Dec 10 05:51:58 PM UTC 2026 integration 02ae7e5 = Integration: install TT-Robotics from the local release commit integration-0d0aaaf
+........................................................................ [ 97%]
+..............................................................           [100%]
+=========================== short test summary info ============================
+SKIPPED [10] tests/hardware/test_smoke.py: hardware-only test; pass --hardware to run
+SKIPPED [1] tests/hardware/test_smoke.py:114: hardware-only test; pass --hardware to run
+2139 passed, 11 skipped, 1 deselected in 175.77s (0:02:55)
+# end Thu Dec 10 05:54:55 PM UTC 2026

@@ -1,0 +1,58 @@
+# live refresh to TT-Robotics main 4b94092, checked from fresh login shells, Thu Dec 10 07:32:17 PM UTC 2026
+# live tt = tt-cli integration a538da2 (branch 0a811a1 + #139 + local supplement; same tree as staging-proven b526761), TT-Robotics release 8f43824 = integration-4b94092
+
+$ command -v tt; tt --version        # 19:32:17Z
+/home/jashan/.local/share/tt-robotics-v3/bin/tt
+tt 1.3.1
+[exit 0]
+
+$ tt robotics --version        # 19:32:18Z
+  ○ Installing TT-Robotics for its first use (once per version, about 2 GB on disk)…
+  ✓ 80 packages installed
+tt-robotics 2.0.0b2 (8f43824)
+[exit 0]
+
+$ tt robotics status        # 19:32:20Z
+tt-robotics: reading the old state directory /home/jashan/.tacit; move it with `mv /home/jashan/.tacit /home/jashan/.tt-robotics` when nothing uses it
+NAME            MODEL                                     ROLE        CHIPS  HEALTH  ENDPOINT                   UPTIME   GROUP
+hamer           HaMeR                                     perception  0      ready   http://127.0.0.1:21000     11m 18s  vision (reference)
+gaze            Gaze-LLE                                  perception  0      ready   http://127.0.0.1:21001     11m 18s  vision (reference)
+rfdetr          RF-DETR                                   perception  0      ready   http://127.0.0.1:21002     11m 18s  vision (reference)
+vggt            VGGT-1B                                   perception  0      ready   http://127.0.0.1:21003     11m 18s  vision (reference)
+whisper         Whisper large-v3                          perception  1      ready   http://127.0.0.1:21010     17h 43m  speech (reference)
+s2pro           S2 Pro                                    perception  1      ready   http://127.0.0.1:21011     17h 43m  speech (reference)
+music3          MiniMax Music 3                           perception  1      ready   http://127.0.0.1:21012     17h 43m  speech (reference)
+llm             jashansinghTT/gpt-oss-20b-blackhole-fast  -           2      ready   http://127.0.0.1:21020/v1  17h 43m  (reference)
+xvla-base-p150  changh95/xvla-base-p150                   policy      3      ready   http://127.0.0.1:21030     3m 22s   -
+   Reference app: running at http://127.0.0.1:8710
+   Free chips: none
+[exit 0]
+
+$ tt robotics status --json | jq -r '.models[] | [.name, (.chips|tostring), .health] | @tsv'        # 19:32:21Z
+hamer	[0]	ready
+gaze	[0]	ready
+rfdetr	[0]	ready
+vggt	[0]	ready
+whisper	[1]	ready
+s2pro	[1]	ready
+music3	[1]	ready
+llm	[2]	ready
+xvla-base-p150	[3]	ready
+[exit 0]
+
+$ tt robotics --help | grep -A6 "─ Run"        # 19:32:23Z
+╭─ Run ──────────────────────────────────────────────────────────────────────────────────────────────────────╮
+│ list    Robotics models you can serve on this box, from tt's catalog.                                      │
+│ serve   Serve a model on this box's chips: `tt serve MODEL` with the same flags.                           │
+│ status  Every model this box serves: one row per model (each co-host member too), its chips, endpoint and  │
+│         health.                                                                                            │
+│ stop    Stop a served model: `tt model stop` for its container. A co-host stops with all its members.      │
+│ logs    A served model's log (`tt model logs` for its container), or a job's log, on stdout (`> file`      │
+[exit 0]
+
+$ tt self tools | grep -E "tt-robotics|tt-model"        # 19:32:24Z
+│ tt-model            │ uv-tool  │ d121c509cc703dc14… │ d121c509cc703dc14c… │ installed │ /home/jashan/.loc… │
+│ tt-robotics         │ uv-tool  │ 8f4382459cff0ed92… │ 8f4382459cff0ed92c… │ installed │ /home/jashan/.loc… │
+[exit 0]
+
+# end Thu Dec 10 07:32:24 PM UTC 2026

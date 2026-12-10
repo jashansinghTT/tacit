@@ -13,7 +13,7 @@ real browser on the real backend (v3 D14).
 | # | Done means | How it is checked here | Status |
 |---|---|---|---|
 | 674.1 | The tt-model in use includes `deploy` | tt's pinned tt-model (d121c50) has `deploy up/down/status`; `tt robotics serve --stack` uses that binary | PENDING |
-| 674.2 | Bringing up a deployment file exits 0 only when every endpoint answers | `tt robotics serve --stack stacks/gr00t-perception.yaml` (and tt-model-manager's two examples where chips allow) on this box; a deliberately unreachable instance makes it exit non-zero | PENDING |
+| 674.2 | Bringing up a deployment file exits 0 only when every endpoint answers | `tt robotics serve --stack stacks/policy-perception.yaml` (X-VLA + the vision co-host; GR00T stalls at load here, D22) (and tt-model-manager's two examples where chips allow) on this box; a deliberately unreachable instance makes it exit non-zero | PENDING |
 | 674.3 | A failed instance rolls the deployment back with one failure card naming it; `--keep-going` keeps the rest | fault-injected instance (bad port or missing model) on the box and in tests | PENDING |
 | 674.4 | Listing a deployment's instances as JSON (chips, port, base URL, health) | `tt robotics status --json` filtered by `--stack FILE` | PENDING |
 | 674.5 | Stopping a deployment stops every instance | `tt robotics stop --stack FILE`, then `docker ps` shows none of them | PENDING |
@@ -28,7 +28,7 @@ real browser on the real backend (v3 D14).
 | 675.3 | Verified and unverified bundles differ visibly in the table and in `--json` | human + test | PASS: `✓ verified` vs `unverified` in the table, `verified` in `--json`, the speech co-host is the unverified row; test with an unverified row (`evidence/core/675-human.md`, lead `evidence/lead/core675-pass.txt`) |
 | 675.4 | `tt robotics list` and `tt model list` return the same data for the same model | test comparing both JSONs on this box | PASS: 11 models compared on this box, 0 different (verified, cached, hardware) (`evidence/core/675-human.md`, lead `evidence/lead/core675-pass.txt`); `test_an_installed_bundle_is_one_row_with_tt_s_data` |
 | 675.5 | Tests cover the filter and the JSON shape | tests | PASS: `backend/tests/test_robotics_list.py` (21 tests) |
-| 675.UI | The Models page lists the same rows, with the same verified marking, and shows the command | human, browser | PENDING |
+| 675.UI | The Models page lists the same rows, with the same verified marking, and shows the command | human, browser | PASS: the Models list on main's real API shows the same 11 rows, ids and order as the API, Verified/Unverified at a glance, the catalog's tt command copyable (`evidence/ui/675-ui-human.md`; lead's look on the real backend `evidence/lead/ui-step1-real-home-light.png`, merged a729af3) |
 
 ## DEVSTACK-676 — `tt robotics serve` — core
 
@@ -39,7 +39,7 @@ real browser on the real backend (v3 D14).
 | 676.3 | An unverified bundle asks for confirmation; `--yes` skips it | human + test | PASS: tt's warning and `[y/N]` in a terminal, `n` serves nothing; refusal card and exit 2 without a terminal or with `--json`; `--yes` passed to tt unchanged (test) (`evidence/core/676-human.md`, lead `evidence/lead/core676-pass.txt`) |
 | 676.4 | `--dry-run`, `--detach`, `--offline`, `--json` behave as on `tt serve` | test with a fake tt + human `--dry-run` | PASS: `--dry-run` is tt's plan, `--offline`, `--json`, `--detach` as on `tt serve` (`evidence/core/676-human.md`, lead `evidence/lead/core676-pass.txt`) |
 | 676.5 | Same tt-model invocation as `tt serve` for the same input | test (recorded argv of `tt serve` vs `tt robotics serve`) | PASS: both give `tt-model --verbose serve changh95/GR00T-N1.6-3B-p150 --detach --device-id 3` on this box; `test_the_cli_hands_tt_serve_exactly_what_was_typed` (`evidence/core/676-human.md`, lead `evidence/lead/core676-pass.txt`) |
-| 676.UI | Serve from the Models page: confirmation for unverified, the command, a live log, the ready state | human, browser | PENDING |
+| 676.UI | Serve from the Models page: confirmation for unverified, the command, a live log, the ready state | human, browser | PENDING: confirmation for an unverified bundle and the command PASS on main's API (`evidence/ui/675-ui-human.md`); the live log and ready state of a real serve from the browser: next time a model is served (X-VLA through the Models page) |
 
 ## DEVSTACK-677 — `tt robotics status`, `stop`, `logs` — core
 
@@ -50,7 +50,7 @@ real browser on the real backend (v3 D14).
 | 677.3 | `stop --stack FILE` stops everything the stack started and nothing else | human (a model started outside the stack keeps running) | PENDING: comes with stacks (core step 6); `stop NAME` works, a co-host member alone is refused with the group to stop instead |
 | 677.4 | A model in a long request shows as busy | human (hold a long request on a co-host member while `status` runs) + test | PASS: S2 Pro `busy` (the co-host's device_owner) during a 25.5 s TTS request, then `ready`; the 120 s rule tested (`evidence/core/677-human.md`, lead `evidence/lead/core677-pass.txt`) |
 | 677.5 | Tests cover a co-host container fixture with several published ports | tests | PASS: `backend/tests/test_robotics_status.py` (21 tests) on recorded vision (21000-21004) and speech (21010-21013) co-hosts |
-| 677.UI | Running models on the Models page: busy/ready/down, Stop and Logs with their commands | human, browser | PENDING |
+| 677.UI | Running models on the Models page: busy/ready/down, Stop and Logs with their commands | human, browser | PASS: Running on the real box, one row per model and co-host member as the API, ready on the box and busy/starting/down with their reason on the mock, Logs with real lines and `tt robotics logs NAME --follow`, Stop with its command and what it frees up to the confirmation (`evidence/ui/677-ui-human.md`); pressing Stop for real: with the cold demo cycle (D29) |
 
 ## DEVSTACK-678 — co-host support (dependency)
 
@@ -89,42 +89,42 @@ real browser on the real backend (v3 D14).
 
 | # | Done means | How | Status |
 |---|---|---|---|
-| 681.1 | Contract written, agreed with the bundle author, published in tt-model-manager docs | written here; agreement and publishing: NOT RUN: Needs you (Hyunggi, tt-model-manager PR) | PENDING |
-| 681.2 | X-VLA serves a structured `/info` and a `/demo` that passes against its own server | a patch for the bundle, tested against the X-VLA server on chip 3 if it starts; publishing: Needs you | PENDING |
-| 681.3 | All four bundles pass a device-free contract check against recorded responses | `tests/fixtures/policy/*` + test | PENDING |
-| 681.4 | No per-model code to read a bundle's inputs, outputs or timing | review + test (adapter for X-VLA is the one documented exception until 681.2 lands) | PENDING |
+| 681.1 | Contract written, agreed with the bundle author, published in tt-model-manager docs | written here; agreement and publishing: NOT RUN: Needs you (Hyunggi, tt-model-manager PR) | PASS (written: `docs/POLICY-SERVER.md`, `schemas/policy-server/`); agreement with the bundles' author and publishing in tt-model-manager's docs: NOT RUN: Needs you |
+| 681.2 | X-VLA serves a structured `/info` and a `/demo` that passes against its own server | a patch for the bundle, tested against the X-VLA server on chip 3 if it starts; publishing: Needs you | PASS for the patch checked device-free (`evidence/policy/xvla-contract.patch`, `xvla-patch-check.txt`); on the chip it needs the author's rebuilt image and publishing: NOT RUN: Needs you |
+| 681.3 | All four bundles pass a device-free contract check against recorded responses | `tests/fixtures/policy/*` + test | PASS: all four bundles pass the device-free check (GR00T derived from their code, X-VLA recorded on chip 3) (`evidence/policy/681-human.md`; lead `evidence/lead/policy-pass.txt`: N1.7 PCC 1.0) |
+| 681.4 | No per-model code to read a bundle's inputs, outputs or timing | review + test (adapter for X-VLA is the one documented exception until 681.2 lands) | PASS: `test_the_library_has_no_per_model_code`; X-VLA through the one documented adapter (contract "reduced") |
 
 ## DEVSTACK-682 — `tt robotics spec` — policy
 
 | # | Done means | How | Status |
 |---|---|---|---|
-| 682.1 | With N1.5, N1.6 or N1.7 served, the right cameras, state, actions and horizon (1 camera/16 for N1.5-1.6; 2 cameras x 2 frames/40 for N1.7) | human on a served GR00T if one starts; recorded `/info` for all three | PENDING |
-| 682.2 | `--json` stable and documented | test + docs | PENDING |
-| 682.3 | No policy running → says so and points to `tt robotics serve` | human | PENDING |
-| 682.4 | No per-version GR00T code | review | PENDING |
-| 682.5 | Tests use recorded `/info` from each bundle | tests | PENDING |
+| 682.1 | With N1.5, N1.6 or N1.7 served, the right cameras, state, actions and horizon (1 camera/16 for N1.5-1.6; 2 cameras x 2 frames/40 for N1.7) | human on a served GR00T if one starts; recorded `/info` for all three | PASS on recorded `/info` for N1.5, N1.6, N1.7 (1 camera/16; 2 cameras x 2 frames/40); a served GR00T: NOT RUN, N1.6 and N1.7 stall at load here (`evidence/policy/682-human.md`, `bundles-on-qb2.md`) |
+| 682.2 | `--json` stable and documented | test + docs | PASS (`evidence/policy/682-human.md`; `--json` documented in `docs/POLICY-SERVER.md`) |
+| 682.3 | No policy running → says so and points to `tt robotics serve` | human | PASS (`evidence/policy/human-pass-raw.txt` 18:43:57) |
+| 682.4 | No per-version GR00T code | review | PASS (no per-version code; drift and per-model tests) |
+| 682.5 | Tests use recorded `/info` from each bundle | tests | PASS (tests on recorded `/info` of each bundle) |
 | 682.UI | Spec tab of a running policy | human, browser | PENDING |
 
 ## DEVSTACK-683 — `tt robotics check` — policy
 
 | # | Done means | How | Status |
 |---|---|---|---|
-| 683.1 | With a GR00T bundle served, passes and reports action shape and timing | human (GR00T if one starts; the reference server always) | PENDING |
-| 683.2 | A wrong observation (missing camera, wrong frame size, wrong state width) fails naming the field | human + tests | PENDING |
-| 683.3 | `--print` emits a curl command that works when pasted | human (paste it) | PENDING |
-| 683.4 | `tt model check` on a robotics bundle sends the same request | via the forwarder (cli) or NOT RUN with the reason (v3 D1) | PENDING |
-| 683.5 | Tests use recorded `/demo` and `/predict` | tests | PENDING |
+| 683.1 | With a GR00T bundle served, passes and reports action shape and timing | human (GR00T if one starts; the reference server always) | PASS on the CPU reference server and on X-VLA (chip 3): shape and timing split client/server/device (`evidence/policy/683-human.md`, lead `evidence/lead/policy-pass.txt`); a GR00T: NOT RUN, none starts here |
+| 683.2 | A wrong observation (missing camera, wrong frame size, wrong state width) fails naming the field | human + tests | PASS: a missing camera fails as `images.image3 missing camera`, a wrong state width as `state.state ... expected 8; got 25`, exit 1, nothing sent (`evidence/policy/683-human.md`, lead `evidence/lead/policy-pass.txt`) |
+| 683.3 | `--print` emits a curl command that works when pasted | human (paste it) | PASS: the `--print` curl pasted into a shell gets X-VLA's answer (lead `evidence/lead/policy-pass.txt`) |
+| 683.4 | `tt model check` on a robotics bundle sends the same request | via the forwarder (cli) or NOT RUN with the reason (v3 D1) | NOT RUN: `tt model check` lives in tt-model-manager/tt-cli, outside v3 D1; what it should send is written (`evidence/policy/tt-model-check.md`): Needs you |
+| 683.5 | Tests use recorded `/demo` and `/predict` | tests | PASS (tests on recorded `/demo` and `/predict`) |
 | 683.UI | Check tab: run, field errors, copy curl | human, browser | PENDING |
 
 ## DEVSTACK-684 — `tt robotics bench` — policy
 
 | # | Done means | How | Status |
 |---|---|---|---|
-| 684.1 | A policy served alone: numbers consistent with its model card | human (GR00T if one starts; otherwise the policy that serves, with the card's numbers cited) | PENDING |
-| 684.2 | `--load` with the perception stack running: degraded numbers and the control rate | human, with core's stack up | PENDING |
-| 684.3 | Device time read correctly per server (`timing_ms.device` GR00T, `timing_ms.inference` X-VLA) | tests on fixtures + human | PENDING |
-| 684.4 | Repeatable within a stated tolerance across three quiet runs | human, three runs | PENDING |
-| 684.5 | A walkthrough explains the output | docs | PENDING |
+| 684.1 | A policy served alone: numbers consistent with its model card | human (GR00T if one starts; otherwise the policy that serves, with the card's numbers cited) | PASS with X-VLA served alone: p50 about 116-129 ms, consistent with its card's breakdown (`evidence/policy/684-human.md`); a GR00T: NOT RUN |
+| 684.2 | `--load` with the perception stack running: degraded numbers and the control rate | human, with core's stack up | PASS: `--load` with the vision co-host answering and 8 busy host processes: p50 115.9 -> 768.6 ms (6.6x, X-VLA's image encoder is on the host CPU), 10 Hz control 3 -> 14 of 30 actions stale, co-host healthy throughout (`evidence/policy/684-human.md`, `bench-xvla-load.json`) |
+| 684.3 | Device time read correctly per server (`timing_ms.device` GR00T, `timing_ms.inference` X-VLA) | tests on fixtures + human | PASS (GR00T `timing_ms.device`, X-VLA `timing_ms.inference` through the adapter; tests on fixtures + X-VLA live) |
+| 684.4 | Repeatable within a stated tolerance across three quiet runs | human, three runs | PASS: three quiet runs, p50 within 3.7 % (stated tolerance 10 %) (`evidence/policy/bench-xvla-quiet-{1,2,3}.json`) |
+| 684.5 | A walkthrough explains the output | docs | PENDING: the control-rate formula and output are documented in `docs/POLICY-SERVER.md`; the walkthrough is docs' |
 | 684.UI | Bench tab: run, split latencies, control rate, alone vs loaded side by side | human, browser | PENDING |
 
 ## DEVSTACK-685 — `tt robotics sim` — train
