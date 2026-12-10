@@ -130,7 +130,7 @@ test('serving an unverified bundle asks first; with every chip held it fails nam
   await page.getByTestId('serve-start').click()
   // the job's own command answers tt's question with --yes
   const job = dialog.getByTestId('job-view')
-  await expect(job.getByTestId('command').first()).toHaveText(`tt robotics serve ${UNVERIFIED} --yes --json`)
+  await expect(job.getByTestId('command').first()).toHaveText(`tt robotics serve ${UNVERIFIED} --yes`)
   await expect(job).toHaveAttribute('data-status', 'failed', { timeout: 20_000 })
   const card = dialog.getByTestId('failure-card')
   await expect(card).toContainText('No free chip')
@@ -158,7 +158,7 @@ test('stop a model, then serve a policy on the freed chip until it is ready', as
   await expect(page.getByTestId('serve-confirm')).toHaveCount(0)
   await page.getByTestId('serve-start').click()
   const dialog = page.getByTestId('serve-dialog')
-  await expect(dialog.getByTestId('job-view').getByTestId('command').first()).toHaveText(`tt robotics serve ${N16} --json`)
+  await expect(dialog.getByTestId('job-view').getByTestId('command').first()).toHaveText(`tt robotics serve ${N16}`)
   // live: the checklist moves and the log fills while it runs
   await expect(dialog.getByTestId('job-view')).toHaveAttribute('data-status', 'running')
   await expect(dialog.getByRole('log').locator('tr').first()).toBeVisible()

@@ -56,7 +56,7 @@ test('a policy still starting says so on Spec; a perception model has only its o
 test('Check runs the demo request, and names the wrong field of a pasted observation', async ({ page }) => {
   await page.goto('/models/reference-policy?tab=check')
   await page.getByTestId('check-run-demo').click()
-  await expect(page.getByTestId('job-view').getByTestId('command').first()).toHaveText('tt robotics check reference-policy --json')
+  await expect(page.getByTestId('job-view').getByTestId('command').first()).toHaveText('tt robotics check reference-policy')
   const result = page.getByTestId('check-result')
   await expect(result).toHaveAttribute('data-ok', 'true', { timeout: 20_000 })
   await expect(result.getByTestId('check-match')).toContainText('pcc 0.99999')
@@ -84,7 +84,7 @@ test('Bench measures quiet and under load side by side, with the control rate a 
   await page.getByTestId('bench-control-hz').fill('30')
   await page.getByTestId('bench-load').click()
   await page.getByTestId('bench-run').click()
-  await expect(page.getByTestId('job-view').getByTestId('command').first()).toHaveText('tt robotics bench reference-policy --requests 20 --control-hz 30 --load --json')
+  await expect(page.getByTestId('job-view').getByTestId('command').first()).toHaveText('tt robotics bench reference-policy --requests 20 --control-hz 30 --load')
   const result = page.getByTestId('bench-result')
   await expect(result).toBeVisible({ timeout: 30_000 })
   for (const id of ['bench-quiet', 'bench-loaded']) {

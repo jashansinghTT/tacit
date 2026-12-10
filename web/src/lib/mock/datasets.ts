@@ -113,7 +113,7 @@ function startValidate(body: Record<string, unknown>) {
   const spec = policySpec(model) // 404 / 503 / 502 as GET /spec, before a job starts
   const d = datasets.get(norm(path))
   const format = typeof body.format === 'string' && body.format ? body.format : null
-  const cli = renderRobotics('dataset validate', [path.trim()], { model, format, json: true })
+  const cli = renderRobotics('dataset validate', [path.trim()], { model, format })
   const plan: StagePlan[] = [
     { name: 'read', label: 'Read the dataset', secs: 1.2, detail: d ? `${d.format === 'lerobot' ? 'LeRobot' : 'ROS 2 bag'}: ${d.episodes} episodes, ${d.frames.toLocaleString()} frames` : undefined },
     { name: 'spec', label: `Read ${model}'s spec`, secs: 0.5, detail: `${spec.contract} contract` },
@@ -147,7 +147,7 @@ function startConvert(body: Record<string, unknown>) {
   const d = datasets.get(norm(src))
   if (!src) throw new MockHttpError(400, 'bad_request', 'Say which dataset to convert (a path on the box).')
   const dst = typeof body.dst === 'string' && body.dst.trim() ? body.dst.trim() : `${src.replace(/\/+$/, '')}-${to}`
-  const cli = renderRobotics('dataset convert', [src], { to, out: typeof body.dst === 'string' && body.dst.trim() ? dst : null, json: true })
+  const cli = renderRobotics('dataset convert', [src], { to, out: typeof body.dst === 'string' && body.dst.trim() ? dst : null })
   if (!d) {
     return startJob2({ kind: 'dataset', skillId: null, plan: [{ name: 'read', label: 'Read the source', secs: 1 }], cli, fail: { stage: 'read', atFrac: 0.7, card: { cause: `No dataset at ${src}`, detail: 'Neither a LeRobot dataset nor a ROS 2 bag is there.', consequence: 'Nothing was written.' } } })
   }

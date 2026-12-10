@@ -209,7 +209,8 @@ function serveModel(id: string, yes: boolean, offline: boolean) {
   if (already) throw new MockHttpError(409, 'already_running', `${id} is already serving (${already.container ?? already.name}, chip ${already.chips.join(',')}).`, { container: already.container, chips: already.chips, next_step: `tt model stop ${id}` })
   if (!s.verified && !yes) throw new MockHttpError(409, 'confirm_required', `${id} is a community bundle Tenstorrent has not verified. Confirm to serve it (--yes).`)
   if (!s.cached && offline) throw new MockHttpError(400, 'not_cached', `${id} is not on disk and --offline forbids a download`)
-  const cli = renderRobotics('serve', [id], { yes: !s.verified && yes, offline, json: true })
+  // job.cli is the command as a person types it, without --json (CONTRACT 3: the runner adds it)
+  const cli = renderRobotics('serve', [id], { yes: !s.verified && yes, offline })
   const h = holders()
   const free = CHIPS.filter((c) => !h.has(c))
   const chip = free[free.length - 1]
@@ -286,7 +287,7 @@ function stopModel(name: string) {
   }
   const group = [...live.values()].filter((x) => (l.row.container ? x.row.container === l.row.container : x.row.name === name))
   const what = l.row.container ?? `${name} (process)`
-  return job('stop', [{ name: 'stop', label: `Stop ${what}`, secs: 2.5, detail: `stopped ${group.map((g) => g.row.name).join(', ')}` }], renderRobotics('stop', [name], { json: true }), {
+  return job('stop', [{ name: 'stop', label: `Stop ${what}`, secs: 2.5, detail: `stopped ${group.map((g) => g.row.name).join(', ')}` }], renderRobotics('stop', [name]), {
     onDone: () => group.forEach((g) => live.delete(g.row.name)),
   })
 }

@@ -192,7 +192,7 @@ function checkResult(m: RunningModel, spec: Spec, observation: unknown | undefin
 function startCheck(name: string | null, observation: unknown | undefined) {
   const { m, spec } = policyOf(name)
   const file = observation === undefined ? null : `${PAYLOAD_DIR}/observations/5c0ffee0d15ea5e1.json`
-  const cli = renderRobotics('check', [name], { observation: file, json: true })
+  const cli = renderRobotics('check', [name], { observation: file })
   const result = checkResult(m, spec, observation)
   const plan: StagePlan[] = [
     { name: 'info', label: 'Read /info', secs: 0.6, detail: `${spec.contract} contract` },
@@ -283,7 +283,7 @@ function startBench(body: Record<string, unknown>) {
   const { m, spec } = policyOf(name)
   const num = (k: string) => (typeof body[k] === 'number' && Number.isFinite(body[k]) ? (body[k] as number) : null)
   const b = { n: num('n') ?? 50, rate_hz: num('rate_hz'), execute: num('execute'), control_hz: num('control_hz'), load: Boolean(body.load) }
-  const cli = renderRobotics('bench', [name], { requests: b.n, rate: b.rate_hz, execute: b.execute, control_hz: b.control_hz, load: b.load, json: true })
+  const cli = renderRobotics('bench', [name], { requests: b.n, rate: b.rate_hz, execute: b.execute, control_hz: b.control_hz, load: b.load })
   const plan: StagePlan[] = [
     { name: 'info', label: 'Read /info and /demo', secs: 0.8 },
     { name: 'warmup', label: 'Warm up', secs: 1, detail: '5 requests' },
@@ -306,7 +306,7 @@ function startSim(body: Record<string, unknown>) {
   const name = typeof body.model === 'string' ? body.model : null
   const { m, spec } = policyOf(name)
   const episodes = typeof body.episodes === 'number' ? body.episodes : 3
-  const cli: Rendered = renderRobotics('sim', [name], { episodes, json: true })
+  const cli: Rendered = renderRobotics('sim', [name], { episodes })
   const result: SimResult = {
     id: 'sim_20261210-policy',
     kind: 'policy',

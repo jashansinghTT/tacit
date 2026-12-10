@@ -50,7 +50,7 @@ describe('mock /api/robotics integrate', () => {
 
   it('checks the demo request and passes, with a curl and the CPU timing', () => {
     const j = job('/api/robotics/check', { model: 'reference-policy' })
-    expect(j.cli).toBe('tt robotics check reference-policy --json')
+    expect(j.cli).toBe('tt robotics check reference-policy')
     at(30)
     const done = snapshot2(j.id)!
     expect(done.status).toBe('done')
@@ -61,7 +61,7 @@ describe('mock /api/robotics integrate', () => {
 
   it('names the wrong field of an observation and sends nothing; the job fails with the result', () => {
     const j = job('/api/robotics/check', { model: 'reference-policy', observation: { images: { cam: 'x' }, state: { obs: [1, 2, 3] } } })
-    expect(j.cli).toMatch(/^tt robotics check reference-policy --observation \S+\.json --json$/)
+    expect(j.cli).toMatch(/^tt robotics check reference-policy --observation \S+\.json$/)
     at(30)
     const done = snapshot2(j.id)!
     expect(done.status).toBe('failed')
@@ -76,7 +76,7 @@ describe('mock /api/robotics integrate', () => {
 
   it('benches quiet and under load side by side, with the control rate at the robot rate', () => {
     const j = job('/api/robotics/bench', { model: 'reference-policy', n: 20, control_hz: 30, load: true })
-    expect(j.cli).toBe('tt robotics bench reference-policy --requests 20 --control-hz 30 --load --json')
+    expect(j.cli).toBe('tt robotics bench reference-policy --requests 20 --control-hz 30 --load')
     at(60)
     const r = snapshot2(j.id)!.result as unknown as BenchResult
     expect(r.n).toBe(20)
@@ -88,7 +88,7 @@ describe('mock /api/robotics integrate', () => {
 
   it('runs the closed loop as a smoke test: no task check, a video', () => {
     const j = job('/api/robotics/sim', { model: 'reference-policy', episodes: 2 })
-    expect(j.cli).toBe('tt robotics sim reference-policy --episodes 2 --json')
+    expect(j.cli).toBe('tt robotics sim reference-policy --episodes 2')
     at(30)
     const r = snapshot2(j.id)!.result as unknown as SimResult
     expect(r).toMatchObject({ kind: 'policy', episodes: 2, check: null, video_url: '/mock/sim/policy-loop.mp4' })

@@ -34,7 +34,7 @@ afterEach(() => vi.restoreAllMocks())
 describe('mock /api/robotics/dataset', () => {
   it('a LeRobot dataset recorded for the reference policy fits it, field by field', () => {
     const job = post('/api/robotics/dataset/validate', { path: '~/datasets/example-pick-bracket-lerobot', model: 'reference-policy' })
-    expect(job.cli).toBe("tt robotics dataset validate '~/datasets/example-pick-bracket-lerobot' --model reference-policy --json")
+    expect(job.cli).toBe("tt robotics dataset validate '~/datasets/example-pick-bracket-lerobot' --model reference-policy")
     const done = report(job)
     expect(done.status).toBe('done')
     const r = done.result as unknown as ValidationReport
@@ -84,7 +84,7 @@ describe('mock /api/robotics/dataset', () => {
 
   it('converts the bag to LeRobot next to it, and the copy validates like the bag', () => {
     const job = post('/api/robotics/dataset/convert', { src: '~/datasets/example-droid-rosbag', to: 'lerobot' })
-    expect(job.cli).toBe("tt robotics dataset convert '~/datasets/example-droid-rosbag' --to lerobot --json")
+    expect(job.cli).toBe("tt robotics dataset convert '~/datasets/example-droid-rosbag' --to lerobot")
     const done = report(job)
     expect(done.result as unknown as ConvertResult).toMatchObject({ ok: true, from: 'rosbag2', to: 'lerobot', dst: '~/datasets/example-droid-rosbag-lerobot', episodes: 12 })
     now = 0

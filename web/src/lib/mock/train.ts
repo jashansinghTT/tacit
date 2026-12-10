@@ -150,7 +150,7 @@ function startTrain(body: Record<string, unknown>) {
   const where = backend === 'cpu' ? CPU_WHERE : `${picked.length} Blackhole chip${picked.length === 1 ? '' : 's'} (${picked.join(', ')}; tt_rsl_rl TTPPO, mesh 1x${picked.length})`
   const dir = `${HOME}/data/train/${id}`
   const run: TrainRun = { ...base(id, task.name, {}), backend, chips: picked, mesh: backend === 'tt' ? `1x${picked.length}` : null, where, state: 'running', iteration: 0, iterations, num_envs: envs ?? task.num_envs, seed: seed ?? 0, checkpoint: `${dir}/model_${iterations - 1}.pt`, started_at: new Date().toISOString().replace(/\.\d+Z$/, 'Z') }
-  const cli = renderRobotics('train', [task.name], { backend: body.backend ? backend : null, chips: backend === 'tt' ? picked : null, iterations: body.iterations ? iterations : null, envs, seed, json: true })
+  const cli = renderRobotics('train', [task.name], { backend: body.backend ? backend : null, chips: backend === 'tt' ? picked : null, iterations: body.iterations ? iterations : null, envs, seed })
   const k = secs / realSecs
   const every = Math.max(1, Math.round(rows.length / 10))
   const replay: ReplayLine[] = [
@@ -175,7 +175,7 @@ function startPlay(body: Record<string, unknown>) {
   const r = view(e).run
   if (r.state === 'running') throw refuse(409, 'bad_request', `${r.id} is still training`, 'Play it when it has saved its last checkpoint.')
   const episodes = typeof body.episodes === 'number' ? body.episodes : 64
-  const cli = renderRobotics('sim', [], { checkpoint: r.id, episodes: body.episodes ? episodes : null, json: true })
+  const cli = renderRobotics('sim', [], { checkpoint: r.id, episodes: body.episodes ? episodes : null })
   // train names a playback by its start: sim_YYYYMMDD-HHMMSS-task (UTC)
   const id = `sim_${new Date().toISOString().replace(/[-:]/g, '').replace(/\..*$/, '').replace('T', '-')}-${r.task}`
   const cart = r.task === 'cartpole'

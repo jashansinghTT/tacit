@@ -54,7 +54,7 @@ test('train cart-pole on the CPU: the exact command, the live log, then the run 
   await page.getByTestId('backend-cpu').check()
   await page.getByTestId('train-start').click()
   const job = page.getByTestId('job-view')
-  await expect(job.getByTestId('command').first()).toHaveText('tt robotics train cartpole --backend cpu --json')
+  await expect(job.getByTestId('command').first()).toHaveText('tt robotics train cartpole --backend cpu')
   await expect(job.getByRole('log')).toContainText('(live) iteration')
   await expect(page.getByTestId('train-done')).toContainText('Done: cartpole, 100/100 iterations, reward 500.0', { timeout: 30_000 })
   // the new run is first, shown with its reward curve and its checkpoint
@@ -71,7 +71,7 @@ test("a run's reward curve and checkpoint, and playing it in the simulator", asy
   await expect(detail).toHaveAttribute('data-run', 'tr_20261210-181611-cartpole')
   await expect(detail.getByTestId('reward-chart').getByRole('img')).toHaveAccessibleName(/Reward from 22\.1 at iteration 1 to 500 at iteration 100/)
   await page.getByTestId('run-play').click()
-  await expect(detail.getByTestId('job-view').getByTestId('command').first()).toHaveText('tt robotics sim --checkpoint tr_20261210-181611-cartpole --json')
+  await expect(detail.getByTestId('job-view').getByTestId('command').first()).toHaveText('tt robotics sim --checkpoint tr_20261210-181611-cartpole')
   const result = detail.getByTestId('sim-result')
   await expect(result.getByTestId('sim-checked')).toHaveText('Task check: 64 of 64', { timeout: 20_000 })
   // the player reads video_url; the path on the box is there to copy

@@ -85,7 +85,7 @@ describe('mock /api/robotics', () => {
 
   it('fails a serve with no free chip, naming what holds the chips and how to free one', () => {
     const { job } = call<{ job: JobV2 }>('POST', '/api/robotics/serve', { model: 'mock-only/unverified-example-p150', yes: true })
-    expect(job.cli).toBe('tt robotics serve mock-only/unverified-example-p150 --yes --json')
+    expect(job.cli).toBe('tt robotics serve mock-only/unverified-example-p150 --yes')
     at(30)
     const done = snapshot2(job.id)!
     expect(done.status).toBe('failed')
@@ -99,13 +99,13 @@ describe('mock /api/robotics', () => {
 
   it('stops a model, frees its chip, and then serves there', () => {
     const stop = call<{ job: JobV2 }>('POST', '/api/robotics/stop', { name: 'gr00t' }).job
-    expect(stop.cli).toBe('tt robotics stop gr00t --json')
+    expect(stop.cli).toBe('tt robotics stop gr00t')
     at(10)
     expect(snapshot2(stop.id)!.status).toBe('done')
     expect(names()).not.toContain('gr00t')
     // verified in tt's catalog: no confirmation, and no --yes in the command
     const serve = call<{ job: JobV2 }>('POST', '/api/robotics/serve', { model: 'changh95/GR00T-N1.6-3B-p150' }).job
-    expect(serve.cli).toBe('tt robotics serve changh95/GR00T-N1.6-3B-p150 --json')
+    expect(serve.cli).toBe('tt robotics serve changh95/GR00T-N1.6-3B-p150')
     at(60)
     const done = snapshot2(serve.id)!
     expect(done.status).toBe('done')
@@ -116,7 +116,7 @@ describe('mock /api/robotics', () => {
   it('a co-host stops by its name with all its members; a member alone is refused, as core does', () => {
     expect(() => call('POST', '/api/robotics/stop', { name: 'gaze' })).toThrow(expect.objectContaining({ status: 400, code: 'cohost_member', detail: expect.objectContaining({ next_step: 'tt robotics stop vision' }) }))
     const { job } = call<{ job: JobV2 }>('POST', '/api/robotics/stop', { name: 'vision' })
-    expect(job.cli).toBe('tt robotics stop vision --json')
+    expect(job.cli).toBe('tt robotics stop vision')
     at(10)
     expect(snapshot2(job.id)!.status).toBe('done')
     expect(names().filter((n) => ['hamer', 'gaze', 'rfdetr', 'vggt'].includes(n))).toEqual([])
