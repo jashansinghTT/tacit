@@ -135,7 +135,10 @@ def _mismatch_card(r, path: Path, model: str | None, spec: Path | None, maps: li
     lines = [str(e) for e in r.errors]
     missing = next((e.field for e in r.errors if e.problem.startswith("missing") and e.field != "instruction"), None)
     actions = []
-    if missing:
+    if r.suggest:
+        again = _command(path, model, spec, [*maps, *r.suggest])
+        actions.append(f"Pair the fields named differently (check the pairs): {again}")
+    elif missing:
         again = _command(path, model, spec, [*maps, f"{missing}=KEY"])
         actions.append(f"A field named differently in the dataset: {again}")
     if spec is None:

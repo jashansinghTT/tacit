@@ -80,11 +80,15 @@ def test_gr00t_modality_json_names_the_groups_as_slices(tmp_path):
 
 def test_a_broken_lerobot_layout_is_a_problem_not_a_crash(tmp_path):
     root = shutil.copytree(DS / "lerobot-v3-droid", tmp_path / "ds")
-    (root / "meta" / "stats.json").unlink()
+    (root / "meta" / "stats.json").unlink()                      # LeRobot's bookkeeping: a note, the data still fits
     ds = rd.read(root)
-    assert "meta/stats.json is missing" in ds.problems
+    assert ds.problems == [] and ds.bookkeeping == ["meta/stats.json is missing"]
+    assert _check(tmp_path / "ds").ok
+    (root / "data" / "chunk-000" / "file-000.parquet").unlink()   # the frames themselves: a problem
+    ds = rd.read(root)
+    assert "data/chunk-000/file-000.parquet is missing" in ds.problems
     r = v.validate(ds, *v.load_spec(N17)[:2])
-    assert not r.ok and ("dataset", "meta/stats.json is missing") in _problems(r)
+    assert not r.ok and ("dataset", "data/chunk-000/file-000.parquet is missing") in _problems(r)
     res = runner.invoke(app, ["dataset", "validate", str(root), "--spec", str(N17), "--json"])
     assert res.exit_code == 1 and json.loads(res.stdout)["error"]["cause"] == "The dataset has 1 layout problem"
 
@@ -697,3 +701,77 @@ def test_convert_without_dst_writes_next_to_the_source(tmp_path):
     res = runner.invoke(app, ["dataset", "convert", str(src), "--to", "lerobot", "--json"])
     assert res.exit_code == 0, res.output
     assert json.loads(res.stdout)["dst"]["path"] == str(tmp_path / "bag-lerobot")
+
+
+# ------------------------------------------------------------------------------------------------ real-world layouts
+
+def _groot_style(tmp_path):
+    """A GR00T-format LeRobot v2.1 dataset like Isaac-GR00T's droid_sample: one 17-value state and action sliced
+    into DROID's groups by meta/modality.json, cameras named exterior_1_left / wrist_left, LeRobot's statistics and
+    totals left out, and one episode without an instruction."""
+    import numpy as np
+    from tt_robotics_sim.datasets import lerobot as lr
+
+    schema = lr.Schema(fps=15, robot_type="droid", names={"observation.state": [f"s{i}" for i in range(17)],
+                                                          "action": [f"a{i}" for i in range(17)]},
+                       images={"observation.images.exterior_1_left": (72, 128),
+                               "observation.images.wrist_left": (72, 128)})
+    png = make_png(128, 72)
+    eps = [lr.Episode({"observation.state": np.zeros((5, 17)), "action": np.zeros((5, 17))}, task,
+                      images={"observation.images.exterior_1_left": [png] * 5,
+                              "observation.images.wrist_left": [png] * 5})
+           for task in ("", "put the block in the bowl")]
+    root = lr.write_v21(tmp_path / "groot", schema, eps)
+    groups = {"eef_9d": [0, 9], "gripper_position": [9, 10], "joint_position": [10, 17]}
+    (root / "meta" / "modality.json").write_text(json.dumps({
+        "state": {g: {"start": a, "end": b} for g, (a, b) in groups.items()},
+        "action": {g: {"start": a, "end": b} for g, (a, b) in groups.items()},
+        "video": {c: {"original_key": f"observation.images.{c}"} for c in ("exterior_1_left", "wrist_left")},
+        "annotation": {"language.language_instruction": {"original_key": "task_index"}}}))
+    (root / "meta" / "episodes_stats.jsonl").unlink()
+    info = json.loads((root / "meta" / "info.json").read_text())
+    del info["total_tasks"]
+    (root / "meta" / "info.json").write_text(json.dumps(info))
+    return root
+
+
+def make_png(w: int, h: int) -> bytes:
+    import io
+
+    from PIL import Image
+
+    buf = io.BytesIO()
+    Image.new("RGB", (w, h), (90, 90, 90)).save(buf, format="PNG")
+    return buf.getvalue()
+
+
+def test_a_groot_format_dataset_fits_once_its_cameras_are_paired(tmp_path):
+    root = _groot_style(tmp_path)
+    ds = rd.read(root)
+    assert ds.problems == [] and ds.layout == "meta/modality.json"
+    assert any("episodes_stats" in b for b in ds.bookkeeping) and any("total_tasks" in b for b in ds.bookkeeping)
+    r = _check(root)
+    assert _problems(r) == {("images.exterior_image_1_left", "missing camera"),
+                            ("images.wrist_image_left", "missing camera")}
+    assert r.suggest == ["images.exterior_image_1_left=observation.images.exterior_1_left",
+                         "images.wrist_image_left=observation.images.wrist_left"]
+    pairs = r.suggest
+    r = _check(root, maps=pairs)
+    assert r.ok, r.errors
+    assert any("1 of 2 task strings are empty" in n for n in r.notes)            # a note, not a misfit
+    assert any("LeRobot's own loader would also want more in" in n for n in r.notes)
+    res = runner.invoke(app, ["dataset", "validate", str(root), "--spec", str(N17), "--json"])
+    out = json.loads(res.stdout)
+    assert res.exit_code == 1 and out["suggest"] == pairs
+    assert any("Pair the fields named differently" in a["label"] and "--map" in a["label"]
+               for a in out["error"]["actions"])
+
+
+def test_no_instruction_at_all_is_still_a_misfit(tmp_path):
+    root = _groot_style(tmp_path)
+    for f in ("tasks.jsonl", "episodes.jsonl"):
+        p = root / "meta" / f
+        p.write_text(p.read_text().replace("put the block in the bowl", ""))
+    r = _check(root, maps=["images.exterior_image_1_left=observation.images.exterior_1_left",
+                           "images.wrist_image_left=observation.images.wrist_left"])
+    assert ("instruction", "missing instruction") in _problems(r)

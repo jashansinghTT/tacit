@@ -27,6 +27,7 @@ from __future__ import annotations
 
 import io
 import json
+import re
 from dataclasses import asdict, dataclass, field, replace
 from pathlib import Path
 from typing import Any
@@ -39,6 +40,11 @@ IMAGE_TYPES = ("sensor_msgs/msg/Image", "sensor_msgs/msg/CompressedImage")
 VECTOR_TYPES = ("sensor_msgs/msg/JointState", "std_msgs/msg/Float64MultiArray", "std_msgs/msg/Float32MultiArray",
                 "std_msgs/msg/Float64", "std_msgs/msg/Float32")
 MAX_TASKS = 1000
+#: What LeRobot's own loader keeps or checks but neither the frames nor their fit to a policy depend on: statistics
+#: and totals. GR00T's LeRobot datasets, read by GR00T's loader, often leave them out.
+BOOKKEEPING = re.compile(r"meta/stats\.json|episodes_stats|^total_(episodes|frames) says|"
+                         r"^meta/info\.json is missing "
+                         r"((total_episodes|total_frames|total_tasks|chunks_size|splits)(, )?)+$")
 CONVERT_ROS = "rosbags-convert --src BAG --dst OUT.mcap --dst-storage mcap   (pip install rosbags)"
 
 
@@ -96,8 +102,9 @@ class Dataset:
     streams: list[Stream]          # cameras, state and action groups, as a policy's fields are matched
     keys: dict[str, Stream]        # every camera and whole vector by key (what --map names)
     tasks: list[str]
-    problems: list[str] = field(default_factory=list)   # the dataset's own layout is broken
+    problems: list[str] = field(default_factory=list)   # the dataset's own layout is broken: it cannot be read right
     ignored: list[str] = field(default_factory=list)    # keys or topics that are neither a camera nor numbers
+    bookkeeping: list[str] = field(default_factory=list)  # what LeRobot's loader also wants (BOOKKEEPING)
 
     def of(self, kind: str) -> list[Stream]:
         return [s for s in self.streams if s.kind == kind]
@@ -127,7 +134,7 @@ class Dataset:
                 "cameras": [s.to_dict() for s in self.cameras], "state": [s.to_dict() for s in self.state],
                 "actions": [s.to_dict() for s in self.actions],
                 "tasks": {"count": len(self.tasks), "examples": self.tasks[:5], "longest_chars": longest},
-                "problems": self.problems, "ignored": self.ignored}
+                "problems": self.problems, "bookkeeping": self.bookkeeping, "ignored": self.ignored}
 
 
 def _n(k: int, word: str) -> str:
@@ -223,7 +230,9 @@ def _lerobot(root: Path) -> Dataset:
     version = info.get("codebase_version")
     fps = float(info["fps"]) if info.get("fps") else None
     feats = info.get("features") or {}
-    problems += lr.validate(root)["errors"]
+    bookkeeping: list[str] = []
+    for e in lr.validate(root)["errors"]:
+        (bookkeeping if BOOKKEEPING.search(e) else problems).append(e)
 
     data = None
     fmt = info.get("data_path") or ""
@@ -294,7 +303,7 @@ def _lerobot(root: Path) -> Dataset:
         layout, streams = "feature names", [s for s in keys.values() if s.kind != "other"]
     return Dataset(path=str(root), format="lerobot", version=version, episodes=int(info.get("total_episodes") or 0),
                    frames=int(info.get("total_frames") or 0), fps=fps, layout=layout, streams=streams, keys=keys,
-                   tasks=_lerobot_tasks(root), problems=problems, ignored=ignored)
+                   tasks=_lerobot_tasks(root), problems=problems, ignored=ignored, bookkeeping=bookkeeping)
 
 
 # ------------------------------------------------------------------------------------------------ ROS 2 (MCAP)
