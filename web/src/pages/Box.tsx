@@ -379,7 +379,7 @@ export default function BoxPage() {
               Setup and serving
             </Typography>
             <Typography variant="copy-sm" className="text-vesper-text-secondary">
-              Each group serves through tt on its own chip. These are the commands <code className="font-vesper-mono">tt launch tacit</code> runs; run one
+              Each group serves through tt on its own chip. These are the commands <code className="font-vesper-mono">tt robotics demo up</code> runs; run one
               yourself to bring a group back.
             </Typography>
           </div>

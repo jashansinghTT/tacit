@@ -4,7 +4,7 @@
 import { test, expect, openReadySkill, REAL, writableSkillId } from './fixtures'
 
 test('the skills table searches, filters and opens a skill', async ({ page }) => {
-  await page.goto('/')
+  await page.goto('/skills')
   await expect(page.getByTestId('page-skills')).toBeVisible()
   const rows = page.getByTestId('skills-table').locator('tbody tr[data-testid^="skill-row-"]')
   await expect(rows.first()).toBeVisible()
@@ -28,7 +28,7 @@ test('the skills table searches, filters and opens a skill', async ({ page }) =>
 
 test('a skill can be renamed and deleted from its menu', async ({ page }) => {
   test.skip(REAL, 'writes mock data')
-  await page.goto('/')
+  await page.goto('/skills')
   await page.getByTestId('skill-menu-sk_valve').click()
   await page.getByRole('menuitem', { name: 'Rename' }).click()
   await page.getByTestId('rename-input').locator('input').fill('Open the coolant valve safely')

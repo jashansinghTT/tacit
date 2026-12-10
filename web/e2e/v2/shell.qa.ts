@@ -12,7 +12,7 @@ for (const route of ROUTES) {
   test(`route ${route.path}: landmarks, title, axe, no overflow`, async ({ page }, info) => {
     const path = await resolvePath(page, route.path)
     test.skip(!path, `no ${route.path.slice(1)} to open on this stack`)
-    const name = route.path === '/' ? 'skills' : route.path.replace(/^[/:]/, '').replace(/\//g, '-')
+    const name = route.path === '/' ? 'models' : route.path.replace(/^[/:]/, '').replace(/\//g, '-')
     const bestPractice: Record<string, unknown> = {}
     for (const width of [1440, 1024, 390]) {
       await page.setViewportSize({ width, height: width === 390 ? 844 : 900 })
@@ -102,7 +102,7 @@ for (const [from, to] of REDIRECTS) {
 test('an unknown route shows Page not found with a way back', async ({ page }) => {
   await page.goto('/no-such-page-qa')
   await expect(page.getByText(/page not found/i)).toBeVisible()
-  await expect(page.getByRole('link', { name: /go to skills/i }).or(page.getByRole('button', { name: /go to skills/i })).first()).toBeVisible()
+  await expect(page.getByRole('link', { name: /go to models/i }).or(page.getByRole('button', { name: /go to models/i })).first()).toBeVisible()
 })
 
 test('shell states for the review: drawer, box menu, Settings, collapsed rail', async ({ page }, info) => {

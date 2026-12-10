@@ -61,7 +61,7 @@ const day = (iso: string) => new Date(iso).toLocaleDateString(undefined, { month
 const cell = 'px-vesper-4 py-vesper-3 whitespace-nowrap'
 
 /**
- * Skills (`/`): every skill in TT Studio's table, with search and status filters (design brief 9).
+ * Skills (`/skills`): every skill in TT Studio's table, with search and status filters (design brief 9).
  * The pipeline column shows each skill's steps from its pipeline; Robot is its newest evaluation.
  */
 export default function SkillsPage() {

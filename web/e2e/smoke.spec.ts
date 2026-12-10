@@ -7,14 +7,15 @@ import { test, expect, REAL } from './fixtures'
 
 test('the sidebar reaches every page and marks the current one', async ({ page }) => {
   await page.goto('/')
-  await expect(page.getByTestId('page-skills')).toBeVisible()
-  await expect(page.getByTestId('page-title')).toHaveText('Skills')
+  await expect(page.getByTestId('page-models')).toBeVisible()
+  await expect(page.getByTestId('page-title')).toHaveText('Models')
   const pages: [string, string, string][] = [
+    ['nav-skills', 'page-skills', 'Skills'],
     ['nav-new', 'page-studio', 'New skill'],
     ['nav-lessons', 'page-learn', 'Lessons'],
     ['nav-runs', 'page-runs', 'Runs'],
     ['nav-box', 'page-box', 'Box'],
-    ['nav-skills', 'page-skills', 'Skills'],
+    ['nav-models', 'page-models', 'Models'],
   ]
   for (const [nav, testId, title] of pages) {
     await page.getByTestId(nav).click()
@@ -22,8 +23,11 @@ test('the sidebar reaches every page and marks the current one', async ({ page }
     await expect(page.getByTestId('page-title')).toHaveText(title)
     await expect(page).toHaveTitle(`${title} · TT-Robotics`)
   }
-  await expect(page.getByTestId('nav-skills')).toHaveAttribute('aria-current', 'page')
+  await expect(page.getByTestId('nav-models')).toHaveAttribute('aria-current', 'page')
   await expect(page.getByTestId('nav-box')).not.toHaveAttribute('aria-current', 'page')
+  // the sidebar names its two parts: the product and the reference app
+  await expect(page.getByRole('group', { name: 'Robotics' })).toContainText('Models')
+  await expect(page.getByRole('group', { name: 'Reference app' })).toContainText('Skills')
 })
 
 test('the skip link is the first stop and lands on the page', async ({ page }) => {
@@ -35,9 +39,13 @@ test('the skip link is the first stop and lands on the page', async ({ page }) =
   await expect(page.locator('main#main')).toBeFocused()
 })
 
-test('recent skills sit in the sidebar and open the skill', async ({ page }) => {
+test('recent skills sit in the sidebar of the reference app and open the skill', async ({ page }) => {
   test.skip(REAL, 'mock data')
-  await page.goto('/runs')
+  // the Robotics section keeps its sidebar to the product
+  await page.goto('/')
+  await expect(page.getByTestId('page-models')).toBeVisible()
+  await expect(page.getByTestId('sidebar-recent')).toHaveCount(0)
+  await page.goto('/skills')
   const recent = page.getByTestId('recent-sk_sort')
   await expect(recent).toBeVisible()
   await recent.click()
@@ -83,7 +91,7 @@ test('the theme switcher sets and remembers the theme', async ({ page }) => {
 })
 
 test('the sidebar collapses to a rail and stays collapsed', async ({ page }) => {
-  await page.goto('/runs')
+  await page.goto('/lessons')
   const sidebar = page.getByTestId('sidebar')
   await expect(page.getByTestId('sidebar-recent')).toBeVisible()
   await page.getByTestId('sidebar-toggle').click()
@@ -116,17 +124,17 @@ test('below 1024px the sidebar is a drawer', async ({ page }) => {
 test('old links redirect to their new homes', async ({ page }) => {
   const cases: [string, RegExp][] = [
     ['/studio?source=sample', /\/new\?source=sample$/],
-    ['/skills', /\/$/],
+    ['/models', /\/$/],
     ['/learn', /\/lessons$/],
     ['/learn/sk_sort', /\/lessons\/sk_sort$/],
     ['/team', /\/lessons\?tab=progress$/],
-    ['/robot', /\/$/],
+    ['/robot', /\/skills$/],
     ['/robot/sk_sort', /\/skills\/sk_sort#step-train$/],
     ['/robot/sk_sort?mode=replay', /\/skills\/sk_sort#step-task$/],
-    ['/exchange', /\/$/],
-    ['/exchange/lst_harness', /\/$/],
-    ['/library', /\/$/],
-    ['/earnings', /\/$/],
+    ['/exchange', /\/skills$/],
+    ['/exchange/lst_harness', /\/skills$/],
+    ['/library', /\/skills$/],
+    ['/earnings', /\/skills$/],
     ['/home', /\/$/],
   ]
   for (const [from, to] of cases) {
@@ -139,8 +147,8 @@ test('unknown routes show the not-found page inside the shell', async ({ page })
   await page.goto('/no-such-page')
   await expect(page.getByTestId('page-notfound')).toContainText('Page not found')
   await expect(page.getByTestId('page-title')).toHaveText('Page not found')
-  await page.getByRole('link', { name: 'Go to Skills' }).click()
-  await expect(page.getByTestId('page-skills')).toBeVisible()
+  await page.getByRole('link', { name: 'Go to Models' }).click()
+  await expect(page.getByTestId('page-models')).toBeVisible()
 })
 
 test('on a phone the header keeps its title; the theme switcher moves into the drawer', async ({ page }) => {
@@ -173,7 +181,8 @@ test('three.js loads only when a 3D view opens', async ({ page }) => {
     if (/\.vite\/deps\/(three|@react-three)|\/assets\/three-/.test(r.url())) three.push(r.url())
   })
   for (const [path, testId] of [
-    ['/', 'page-skills'],
+    ['/', 'page-models'],
+    ['/skills', 'page-skills'],
     ['/new', 'page-studio'],
     ['/runs', 'page-runs'],
     ['/box', 'page-box'],

@@ -18,7 +18,10 @@ export const test = base.extend<{ consoleErrors: string[] }>({
     async ({ page }, use) => {
       const errors: string[] = []
       page.on('console', (m) => {
-        if (m.type() === 'error' && !IGNORED.some((re) => re.test(m.text()))) errors.push(m.text())
+        if (m.type() !== 'error' || IGNORED.some((re) => re.test(m.text()))) return
+        // v3 D21: a Robotics endpoint not on main yet answers 404 (GET) or 405 (POST), and the page says so in a line
+        if (/status of 40[45]/.test(m.text()) && /\/api\/robotics\//.test(m.location().url)) return
+        errors.push(m.text())
       })
       page.on('pageerror', (e) => errors.push(`pageerror: ${e.message}`))
       await use(errors)
@@ -32,7 +35,7 @@ export { expect }
 
 /** Opens the first ready skill from the Skills page and returns its id. */
 export async function openReadySkill(page: Page): Promise<string> {
-  await page.goto('/')
+  await page.goto('/skills')
   await page.getByTestId('skills-filter-ready').click()
   const link = page.locator('[data-testid^="skill-link-"]').first()
   await expect(link).toBeVisible()
