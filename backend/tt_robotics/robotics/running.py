@@ -45,7 +45,6 @@ class NotRunning(LookupError):
 class RunningModel:
     name: str                    # instance name: a co-host member's, the reference stack's group, else tt-model's name
     model: str                   # what it is: the bundle id, or a co-host member's model
-    bundle: str                  # the bundle its container serves, as tt lists it (a co-host's, for its members)
     role: str | None             # policy | perception | None
     group: str | None            # the co-host this member runs in (its instance name)
     chips: list[int]
@@ -56,6 +55,7 @@ class RunningModel:
     container: str
     stack: str | None            # the stack it belongs to (the reference stack's groups: "reference")
     started_by: str              # tt-robotics (demo up) | tt | other
+    bundle: str = ""             # the bundle its container serves, as tt lists it (a co-host's, for its members)
     target: str = ""             # what `tt model stop|logs` take for its container: tt's own name for it
     commands: dict = field(default_factory=dict)
 
