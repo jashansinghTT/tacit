@@ -1,7 +1,7 @@
 # Status: lead
 
 State: running
-Updated: 2026-12-10 23:06 UTC
+Updated: 2026-12-10 23:14 UTC
 
 ## Works
 
@@ -231,6 +231,11 @@ Updated: 2026-12-10 23:06 UTC
   does not say how to free one; --observation has no example body) at the same time as my 'nothing in the docs'. My
   mistake: docs re-opens for them when train closes (5 active: train, ui, qa, cli, policy). qa's offer of a stacks.md
   walk (serve --stack fault, --keep-going, serve/stop --stack) goes into its final pass on the released build.
+
+- 23:10-23:14 UTC: policy fc8415b (F15) gated merged onto main: backend 589/1, contract 96; my pass from bash -l: the
+  printed 'check --recorded DIR' exits 0 (`evidence/lead/policy-f15-pass.txt`); merged exactly as be98b71. cli's F14
+  fix 17a08de on jashan/tt-robotics read and accepted (robotics tests 18/18 here; cli's suite evidence). Re-opened
+  docs (qa's two first-steps gaps) and core (F16); 5 active: train, ui, qa, docs, core.
 
 ## Next
 

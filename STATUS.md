@@ -6,7 +6,7 @@
 
 ## v3: the `tt robotics` experience (in progress)
 
-Updated: 2026-12-10 23:06 UTC by the lead (tt-robotics-v3-lead)
+Updated: 2026-12-10 23:14 UTC by the lead (tt-robotics-v3-lead)
 
 **State: running.** On main: core slices 1-8 (done), policy (done), train slices 1-2, data slices 1-2 (done), ui
 steps 1-2 and the start of step 3, qa's acceptance suites, and docs (the `tt robotics` guide, ten walkthroughs, the
@@ -53,12 +53,12 @@ app (22:23-22:28): its v3 suites through tt 45 passed, 3 opt-in skipped; web/e2e
 regression on the reference app 82 passed, 10 skipped, 2 stale checks fixed and passing. The team's tt runs
 TT-Robotics from main add8a90 (release d2c3517, rebuilt 22:29 UTC).
 
-**On branches:** ui (685.UI, the Sim tab's served loop, on the CPU reference server); cli (qa F14: a second `tt robotics`
-during a reinstall must wait and reuse the install, then the pin to the final release); policy, re-opened for qa F15
-(`spec --recorded` suggests a check command that fails); core next for qa F16 (a setup command named the old way).
-qa walked the docs as a new user: first steps (687.1) and the demo from `demo.md` alone (679.4) PASS, with two gaps
-for docs (how to free a chip in first-steps, an example observation body) when a slot frees. data is done. Ticket notes for all 16 tickets are drafted in `.orchestration/v3/tickets/` (committed with the final
-state).
+**On branches:** ui (685.UI, the Sim tab's served loop, on the CPU reference server); docs (two gaps qa found: how to
+free a chip in first-steps, an example observation body); core (qa F16: `demo up` names the old setup command). Fixed
+since qa's walk: policy F15 (main be98b71: the suggested check command after a recorded spec now runs) and cli F14
+(tt-cli 17a08de: a second `tt robotics` during a reinstall reuses the install). qa walked the docs as a new user: first
+steps (687.1) and the demo from `demo.md` alone (679.4) PASS. Ticket notes for all 16 tickets are drafted in
+`.orchestration/v3/tickets/` (committed with the final state).
 
 **Runs where (23:04 UTC):** tmux `tt-robotics-v3`: train, ui, qa, docs, cli (core, policy and data done). Vision on
 chip 0 (21000-21003), speech on chip 1 (21010-21012), the LLM on chip 2 (21020) and X-VLA on chip 3 (20000) all
