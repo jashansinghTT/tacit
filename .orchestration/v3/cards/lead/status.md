@@ -1,7 +1,7 @@
 # Status: lead
 
 State: running
-Updated: 2026-12-10 21:26 UTC
+Updated: 2026-12-10 21:28 UTC
 
 ## Works
 
@@ -78,6 +78,13 @@ Updated: 2026-12-10 21:26 UTC
   679.6 reopened (PENDING) on qa F10; ACCEPTANCE 53 PASS. qa slice 1 (64b6c6c or 7099f75) is gated live after the
   window; ui names its step-2 SHA after moving Datasets to data's shapes; data's finetune proposal agreed (686.2 NOT
   RUN stands).
+
+- 21:27-21:28 UTC: train's restore: X-VLA back on chip 3 :20000 at 21:26 (/health ok); LLM on chip 2 silent since
+  21:16:08 (boot hang suspected); vision failed 'Device 0 init: failed to initialize FW' after regen-cx's tt-lab
+  used chip 0; speech next. v3 D32 sent to train: one `tt device reset 0 --yes` (index only) if vision fails again
+  while chip 0 holds only the telemetry watcher, else Needs you; LLM stopped and served again once if still silent
+  at 21:36. regen-cx's chip use is in STATUS Needs you. core's dry-run fix ef9b6d6 (on 1b02564) is gated and merged
+  after the window, with its suites and a dry-run pass.
 
 ## Next
 

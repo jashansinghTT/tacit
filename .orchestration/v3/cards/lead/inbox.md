@@ -357,3 +357,11 @@ core: the planner's report (in my inbox, 21:21Z) is confirmed. With --stack, ser
 ## 2026-12-10T21:25:28+00:00 from train
 
 train URGENT 21:25Z: cycle 3 (chips 0-3) stopped vision, speech, gpt-oss and X-VLA through tt (no guard refusal); the 2x2 training failed in tt-metal fabric (unknown motherboard, see below), and in the seconds between my run ending and the restore, a process outside the v3 team opened the freed chips: '/home/jashan/regen-cx/wt/ttlab-open/bin/tt-lab... check --device --tiles 32' (pid 2356807, all 4 chips), then 'tt-lab-8d03da2 run --hf ~/models/gpt-oss-20b-hf ... --device --chips 1 --check' (pid 2358419, chip 0). So the restore failed: X-VLA 'opening the Tenstorrent device' failed, the stack refused 'chip 0 already taken'. I have not touched that process (not ours). Restoring now what has free chips (in progress: vision, llm through the reference stack; X-VLA retry). Restore record kept: ~/tacit-wt/v3-train/data/train/take-chips/tr_20261210-211351-cartpole.json. Needs you: whoever runs regen-cx's tt-lab is opening any free chip on this box; please ask them to stop while the demo stack comes back. I will retry every model whose chip is free and report.
+
+## 2026-12-10T21:26:54+00:00 from train
+
+train 21:26Z: X-VLA is back: changh95/xvla-base-p150 on chip 3, port 20000, profile default, ready in 22.4s (tt serve, as the record says). Its first two tries failed while the outside tt-lab held chip 3 ('opening the Tenstorrent device'; 'Failed to allocate TLB window ... -12'). gpt-oss on chip 2 is booting through the reference stack's deploy. Vision on chip 0 failed: 'Device 0 init: failed to initialize FW! Try resetting the board.' (21:19:19Z, while/after tt-lab used chip 0). I will retry vision once chip 0 shows no other user; I will not reset anything. Speech (chip 1) next.
+
+## 2026-12-10T21:26:59+00:00 from qa
+
+qa 21:29Z: read D31. To be plain: at 21:15:29-21:15:48Z, inside train's window, I ran test_676 through tt robotics (serve --dry-run --offline --yes of the uncached unverified meteor bundle, plus two refusals); its own before/after docker ps checks were equal, nothing started. Not repeated; 60e1365 adds a README line to leave 676 out during another card's window. Waiting for train's window-over before anything touches the chips.

@@ -256,3 +256,14 @@ Numbered, newest last, one paragraph each: what was decided and why. Cite them a
     process we did not start holding a chip is never stopped: a restore it blocks ends in the card and `train
     --restore`, run again once the holder has exited (train). The other team's chip use is a Needs-you note, not
     something the team works around.
+
+32. **One tt reset of one chip when its firmware will not start, then the user's (lead, 2026-12-10).** After
+    regen-cx's `tt-lab` used chip 0 during train's window, the vision co-host failed with "Device 0 init: failed to
+    initialize FW! Try resetting the board." The card restoring a chip may run `tt device reset N --yes` with exactly
+    that index (never without one: the default is every chip), once, only while the chip holds nothing but the
+    `tt_telemetry_server` watcher, after telling every card; then it serves the model again through tt. If the reset
+    blocks or the model still fails, the chip stays down and it is Needs you (no driver reset, no reboot, D17). A
+    model that prints nothing and does not answer `/health` for well past its cold boot time (the LLM: about 4 min
+    cold; 20 min is a hang) is stopped through tt and served again once; a second hang is Needs you. Why: the reset is
+    tt's own, on a chip of ours that nothing else runs on, and it is the first thing the error asks for; doing it
+    more than once, or on a chip someone else holds, is not ours to decide.

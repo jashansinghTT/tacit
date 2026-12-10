@@ -6,10 +6,10 @@
 
 ## v3: the `tt robotics` experience (in progress)
 
-Updated: 2026-12-10 21:26 UTC by the lead (tt-robotics-v3-lead)
+Updated: 2026-12-10 21:28 UTC by the lead (tt-robotics-v3-lead)
 
 **State: running.** On main: core slices 1-5, policy (done), train slice 1, data slice 1 and ui step 1 (the Models
-page on the real API). cli's tt-cli branch is ready (not pushed). Plan, decisions (31), contract, checks:
+page on the real API). cli's tt-cli branch is ready (not pushed). Plan, decisions (32), contract, checks:
 `.orchestration/v3/{PLAN,DECISIONS,CONTRACT,ACCEPTANCE}.md`. ACCEPTANCE: 53 rows PASS so far (679.6 reopened:
 qa found hard-coded paths left in the showreel and the vision co-host's README).
 
@@ -48,18 +48,21 @@ instances, D31; then its serve-job findings and the leftover paths); train slice
 `train --restore`); data slice 2 (real Hub and GR00T datasets); qa slice 1 (tests only), gated live after train's
 window.
 
-**Runs where (21:25 UTC):** tmux `tt-robotics-v3`: core, train, ui, data, qa (cli and policy done; docs next free
+**Runs where (21:28 UTC):** tmux `tt-robotics-v3`: core, train, ui, data, qa (cli and policy done; docs next free
 slot). Chips 0-3 are in train's `--take-chips` window (D30). Its restore was blocked twice (D31): another team's
 device check opened all four chips at 21:14, and a planning session's `--dry-run` that was not dry replaced the
-restored vision co-host at 21:19. At 21:25 only the LLM (chip 2) is up; train is serving vision (chip 0), speech
-(chip 1) and X-VLA (chip 3, port 20000) again. The reference app answers on :8711, the app on :8710. GR00T N1.5, N1.6
+restored vision co-host at 21:19. X-VLA is back on chip 3 (port 20000, 21:26); the LLM (chip 2) is still booting;
+vision (chip 0, firmware failed to start after the other team's use; one tt reset allowed, D32) and speech (chip 1)
+are being served again by train. The reference app answers on :8711, the app on :8710. GR00T N1.5, N1.6
 and N1.7 all stall at load on this box.
 
 **Needs you:** nothing blocking now. Findings to pass on: GR00T N1.5, N1.6 and N1.7 stall at load on this box
 (`evidence/policy/bundles-on-qb2.md`); the vision co-host hangs under bursts of concurrent requests
 (`evidence/core/vision-cohost-hang.md`); tt-cli has no timeout on its tt-smi probe (`tickets/tt-cli-smi-timeout.md`);
-another team's `tt-lab check --device` (regencx) opens all four chips whenever they are free, which can block a
-restore (the team waits it out and never stops it, D31).
+regen-cx's `tt-lab` (your other team on this box) opened all four chips the moment train freed them at 21:14
+(`tt-lab check --device`, then `tt-lab run --hf gpt-oss-20b --chips 1` on chip 0), which blocked the restore and
+left chip 0's firmware failing to start; please ask it to keep to chips it was given while our demo stack comes
+back (the team waits its processes out and never stops them, D31, D32).
 Possibly later (D29): if a session guard refuses stopping the running demo stack for the cold `demo down`/`up` and
 train's multi-chip runs, those rows need your go-ahead. At the end: push and tag, the tt-cli PR, the org moves, Jira.
 
