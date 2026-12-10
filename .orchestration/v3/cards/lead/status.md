@@ -1,7 +1,7 @@
 # Status: lead
 
 State: running
-Updated: 2026-12-10 21:36 UTC
+Updated: 2026-12-10 21:45 UTC
 
 ## Works
 
@@ -105,6 +105,14 @@ Updated: 2026-12-10 21:36 UTC
   running, brief sent 21:36). core: 9f1e472 (holders ignore the telemetry watcher) and 23e769f (failed stdout JSON kept
   as job.result) on v3/core, full suites after the window. Box 21:36: speech and X-VLA up; train stopped the silent
   LLM (container gone) for its one retry; vision still down; telemetry watcher restarted again (pid 2656732).
+
+- Loop 21:37-21:45 UTC: ui step 2 (2e34ed9, web only) gated in ui's worktree: typecheck, lint, vitest 97/97, mock
+  smoke 163/163 (port 5799, private output); my browser pass on main's API (f4f3f6f) with a private build of 2e34ed9 on
+  :8795 (stopped after): Models, Train, Datasets, the X-VLA page, light and dark, 0 console errors, 0 API >= 400; a
+  dataset that does not fit shows as a failed job until core's 23e769f. Merged exactly 2e34ed9 as 89bec1f; main
+  web/dist rebuilt. ACCEPTANCE 680.UI (CPU), 682.UI, 683.UI, 686.UI PASS (57). Box 21:44: vision, speech, LLM and
+  X-VLA all answer /health (train's tt teardown reset chips 0 and 2; no reset by hand). core's tip 22eab70 waits for
+  the window; qa slice 1 too; F11 routed to core.
 
 ## Next
 

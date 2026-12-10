@@ -56,7 +56,7 @@ test('a policy still starting says so on Spec; a perception model has only its o
 test('Check runs the demo request, and names the wrong field of a pasted observation', async ({ page }) => {
   await page.goto('/models/reference-policy?tab=check')
   await page.getByTestId('check-run-demo').click()
-  await expect(page.getByTestId('job-view').getByTestId('command').first()).toHaveText('tt robotics check reference-policy --json')
+  await expect(page.getByTestId('job-view').getByTestId('command').first()).toHaveText('tt robotics check reference-policy')
   const result = page.getByTestId('check-result')
   await expect(result).toHaveAttribute('data-ok', 'true', { timeout: 20_000 })
   await expect(result.getByTestId('check-match')).toContainText('pcc 0.99999')
@@ -70,12 +70,13 @@ test('Check runs the demo request, and names the wrong field of a pasted observa
   // a wrong state width: the field is named, and nothing reached the server
   await page.getByTestId('check-observation').fill(JSON.stringify({ images: {}, state: { obs: [0, 0, 0] }, instruction: 'pick the bracket' }))
   await page.getByTestId('check-run-observation').click()
-  const failed = page.getByTestId('check-result')
-  await expect(failed).toHaveAttribute('data-ok', 'false', { timeout: 20_000 })
-  const row = failed.getByTestId('check-errors').locator('tr[data-field="state.obs"]')
-  await expect(row).toContainText('wrong state width')
-  await expect(row).toContainText('25 values')
-  await expect(failed).toContainText('your observation, not sent')
+  // as on the box (qa F2): the job fails with policy's card and result {}; the page names each field and does not crash
+  const card = page.getByTestId('job-view').getByTestId('failure-card')
+  await expect(card).toContainText('Check failed: 1 problem(s) with reference-policy', { timeout: 20_000 })
+  await expect(card).toContainText('The observation was not sent.')
+  await expect(page.getByTestId('check-problems')).toContainText('state.obs: wrong state width; expected 25; got 3')
+  await expect(page.getByTestId('check-result')).toHaveCount(0)
+  await expect(page.getByTestId('page-model')).toBeVisible()
 })
 
 test('Bench measures quiet and under load side by side, with the control rate a robot loop gets', async ({ page }) => {
@@ -84,7 +85,7 @@ test('Bench measures quiet and under load side by side, with the control rate a 
   await page.getByTestId('bench-control-hz').fill('30')
   await page.getByTestId('bench-load').click()
   await page.getByTestId('bench-run').click()
-  await expect(page.getByTestId('job-view').getByTestId('command').first()).toHaveText('tt robotics bench reference-policy --requests 20 --control-hz 30 --load --json')
+  await expect(page.getByTestId('job-view').getByTestId('command').first()).toHaveText('tt robotics bench reference-policy --requests 20 --control-hz 30 --load')
   const result = page.getByTestId('bench-result')
   await expect(result).toBeVisible({ timeout: 30_000 })
   for (const id of ['bench-quiet', 'bench-loaded']) {
@@ -112,6 +113,17 @@ test('in a build without the status endpoint, the page names the command instead
   await page.addInitScript(() => localStorage.setItem('tt-robotics.mock.endpoints', 'models'))
   await page.goto('/models/reference-policy')
   await expect(page.getByTestId('model-status-missing')).toContainText('tt robotics status')
+})
+
+test("Sim in a build whose sim takes no model yet names no command that fails, only what runs today", async ({ page }) => {
+  // as main answers POST /sim with a model (501 unsupported); its `tt robotics sim` takes no MODEL (qa F3)
+  await page.addInitScript(() => localStorage.setItem('tt-robotics.mock.sim', 'unbuilt'))
+  await page.goto('/models/reference-policy?tab=sim')
+  await page.getByTestId('sim-run').click()
+  const line = page.getByTestId('sim-missing')
+  await expect(line).toContainText('A closed loop with a served policy is not in this build yet.')
+  await expect(line).toContainText('tt robotics sim --checkpoint RUN')
+  await expect(line).not.toContainText('tt robotics sim reference-policy')
 })
 
 for (const theme of ['light', 'dark'] as const) {

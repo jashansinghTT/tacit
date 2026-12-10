@@ -11,11 +11,11 @@ import { ApiError } from '@/lib/api/client'
 import type { JobV2 } from '@/lib/api/types'
 import { cn } from '@/lib/cn'
 import { isFinal, useCancelJob } from '@/lib/jobs'
-import { chipsLabel, notInThisBuild, useRefreshRunning, useServe, type ModelRow, type StackInfo } from '@/lib/robotics'
+import { chipsLabel, instanceNote, notInThisBuild, useRefreshRunning, useServe, type ModelRow, type StackInfo } from '@/lib/robotics'
 import { CommandBlock } from '@/components/ui/CommandBlock'
 import { JobView } from './JobView'
 import { NotInThisBuild } from './NotInThisBuild'
-import { RoleTag, VerifiedTag } from './tags'
+import { InstanceIndicator, RoleTag, VerifiedTag, WithCode } from './tags'
 
 export type ServeTarget = { kind: 'model'; row: ModelRow } | { kind: 'stack'; stack: StackInfo }
 
@@ -64,7 +64,7 @@ export function ServeDialog({ target, onClose }: { target: ServeTarget | null; o
     setMissing(false)
     setFinished(null)
     try {
-      const job = await serve.mutateAsync(target.kind === 'model' ? { model: target.row.id, yes: unverified ? confirmed : undefined } : { stack: target.stack.path })
+      const job = await serve.mutateAsync(target.kind === 'model' ? { model: target.row.id, yes: unverified ? confirmed : undefined } : { stack: target.stack.name })
       setJobId(job.id)
       refresh()
     } catch (e) {
@@ -89,7 +89,7 @@ export function ServeDialog({ target, onClose }: { target: ServeTarget | null; o
       title={`Serve ${name}`}
       description={
         target?.kind === 'stack'
-          ? 'tt-model starts every instance in the stack file and waits until each endpoint answers. If one fails, it stops what it started.'
+          ? 'tt-model starts the instances that are not running, reuses the ones that are, and waits until each endpoint answers.'
           : 'tt serves it on a free Blackhole chip and waits until it answers.'
       }
       width={720}
@@ -216,21 +216,40 @@ function StackFacts({ stack }: { stack: StackInfo }) {
     <div className="flex flex-col gap-vesper-3 rounded-vesper-1 bg-vesper-tint-neutral-100 p-vesper-4">
       <Typography variant="copy-sm" className="text-vesper-text-secondary">
         <span className="font-vesper-mono text-vesper-text-primary">{stack.path}</span>
-        {stack.description ? ` · ${stack.description}` : ''}
+        {stack.description && (
+          <>
+            {' · '}
+            <WithCode text={stack.description} />
+          </>
+        )}
       </Typography>
-      <ul className="flex flex-col gap-vesper-1">
-        {stack.instances.map((i) => (
-          <li key={i.name} className="flex flex-wrap items-baseline gap-x-vesper-2">
-            <Typography as="span" variant="label-sm">
-              {i.name}
-            </Typography>
-            <Typography as="span" variant="copy-xs-mono" className="text-vesper-text-secondary">
-              {i.model} · {chipsLabel(i.chips)}
-              {i.port != null ? ` · port ${i.port}` : ''}
-            </Typography>
-          </li>
-        ))}
+      <ul className="flex flex-col gap-vesper-2">
+        {stack.instances.map((i) => {
+          const note = instanceNote(i)
+          return (
+            <li key={i.name} className="flex flex-wrap items-baseline gap-x-vesper-2" data-testid={`serve-instance-${i.name}`} data-state={i.state}>
+              {i.state && <InstanceIndicator state={i.state} />}
+              <Typography as="span" variant="label-sm">
+                {i.name}
+              </Typography>
+              <Typography as="span" variant="copy-xs-mono" className="text-vesper-text-secondary">
+                {i.model} · {chipsLabel(i.chips)}
+                {i.port != null ? ` · port ${i.port}` : ''}
+              </Typography>
+              {note && (
+                <Typography as="span" variant="copy-xs" className="basis-full text-vesper-text-secondary">
+                  {note}
+                </Typography>
+              )}
+            </li>
+          )
+        })}
       </ul>
+      {stack.instances.some((i) => i.state) && (
+        <Typography variant="copy-xs" className="text-vesper-text-secondary">
+          Serve starts what is not running and reuses what is. If an instance is blocked, it starts nothing: free that chip first.
+        </Typography>
+      )}
     </div>
   )
 }
