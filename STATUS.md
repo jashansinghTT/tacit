@@ -6,7 +6,7 @@
 
 ## v3: the `tt robotics` experience (in progress)
 
-Updated: 2026-12-10 21:45 UTC by the lead (tt-robotics-v3-lead)
+Updated: 2026-12-10 21:50 UTC by the lead (tt-robotics-v3-lead)
 
 **State: running.** On main: core slices 1-5, policy (done), train slice 1, data slices 1-2 (done) and ui steps 1-2 (Models,
 Train, Datasets and a running model's Spec/Check/Bench on the real API). cli's tt-cli branch is ready (not pushed). Plan, decisions (32), contract, checks:
@@ -43,7 +43,7 @@ qa found hard-coded paths left in the showreel and the vision co-host's README).
 
 **Suites on main (f02612b; data slice 2 at 0f0b6df: backend 514/2, contract 92, sim 179/6):** backend 505 passed, 1 skipped; contract 92; sim 178 passed, 6 skipped (main's venv now has the
 robot extra); web typecheck, lint, vitest 81, build, smoke 142/142 (a729af3, web unchanged since). The team's tt runs
-TT-Robotics from main ca88326 (every verb).
+TT-Robotics from main 60ae15d (release c40d39c, every verb).
 
 **On branches:** ui step 3 (a failed validate's fields table, a chip run from Train, loaded Bench, the Sim tab); core (v3/core 22eab70: `--dry-run` that starts nothing, a bring-up that refuses a held
 chip or another stack's instance name (D31), failed jobs keep their result, the serve job's live log, the leftover

@@ -1,7 +1,7 @@
 # Status: lead
 
 State: running
-Updated: 2026-12-10 21:45 UTC
+Updated: 2026-12-10 21:50 UTC
 
 ## Works
 
@@ -113,6 +113,13 @@ Updated: 2026-12-10 21:45 UTC
   web/dist rebuilt. ACCEPTANCE 680.UI (CPU), 682.UI, 683.UI, 686.UI PASS (57). Box 21:44: vision, speech, LLM and
   X-VLA all answer /health (train's tt teardown reset chips 0 and 2; no reset by hand). core's tip 22eab70 waits for
   the window; qa slice 1 too; F11 routed to core.
+
+- 21:47-21:50 UTC: docs asked for the team's tt on main (it ran ca88326, before data slice 2). Built the integration
+  tt at main 60ae15d, staging then live (release c40d39c, tt-cli integration 37b201b); from bash -l: version
+  c40d39c, droid_sample fits N1.7 with the --map (exit 0), pusht vs N1.6 exit 1 by field
+  (`evidence/lead/integ-live-check.txt`). docs and qa told. Note on myself: my 21:39-21:41 browser pass of ui step 2
+  ran against a real app, whose pages poll /status and so probed every model's port during train's restore (read
+  only, no serve/stop); during a window I stay on the mock from now on.
 
 ## Next
 
