@@ -59,6 +59,16 @@ export interface Tool {
 export type RunState = 'starting' | 'running' | 'done' | 'stopped' | 'interrupted' | 'failed'
 
 /** One training run (`run.json`; `train --json`). */
+/** A model a run took off its chips (`train --take-chips`, train's take.py): how it ran and whether it came back. */
+export interface Taken {
+  name: string
+  chips: number[]
+  port: number | null
+  /** running (before the run stopped it), stopped (during the run), restored, failed (not served again: see error) */
+  state: 'running' | 'stopped' | 'restored' | 'failed' | (string & {})
+  error: string | null
+}
+
 export interface TrainRun {
   id: string
   task: string
@@ -82,6 +92,8 @@ export interface TrainRun {
   dir: string
   log: string
   started_at: string | null
+  /** what it took with --take-chips; null when it took nothing */
+  taken?: Taken[] | null
   finished_at: string | null
   error: { exit_code?: number; type?: string; message: string; evidence?: string } | null
 }
@@ -102,6 +114,8 @@ export interface TrainBody {
   iterations?: number
   envs?: number
   seed?: number
+  /** stop the models on the named chips for the run and serve them again after (`--take-chips`) */
+  take_chips?: boolean
 }
 
 export const train = {
@@ -114,6 +128,22 @@ export const train = {
 }
 
 const missingOk = { retry: (n: number, e: unknown) => !notInThisBuild(e) && n < 2 }
+
+/**
+ * Whether this build's POST /train takes `take_chips` (train's take.py is on main before its API field): read from the
+ * API's own schema, so the page never posts a field the backend would drop.
+ */
+export function useTrainTakesChips() {
+  return useQuery({
+    queryKey: ['train', 'takes-chips'],
+    queryFn: async () => {
+      const doc = await request<{ components?: { schemas?: Record<string, { properties?: Record<string, unknown> }> } }>('/openapi.json')
+      return Boolean(doc.components?.schemas?.TrainBody?.properties?.take_chips)
+    },
+    retry: false,
+    staleTime: 10 * 60_000,
+  })
+}
 
 export function useChips() {
   return useQuery({ queryKey: ['train', 'chips'], queryFn: train.chips, ...missingOk, refetchInterval: (q) => (notInThisBuild(q.state.error) ? false : 5000) })

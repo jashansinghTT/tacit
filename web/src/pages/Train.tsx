@@ -15,8 +15,8 @@ import { ApiError } from '@/lib/api/client'
 import type { JobV2 } from '@/lib/api/types'
 import { cn } from '@/lib/cn'
 import { formatDuration } from '@/lib/duration'
-import { isSimResult, notInThisBuild } from '@/lib/robotics'
-import { holderLabel, isTrainRun, STATE_LABEL, train, useChips, useMetrics, useRuns, useTasks, type Chip, type SimResult, type Task, type TrainBody, type TrainRun } from '@/lib/train'
+import { chipsLabel, isSimResult, notInThisBuild } from '@/lib/robotics'
+import { holderLabel, isTrainRun, STATE_LABEL, train, useTrainTakesChips, useChips, useMetrics, useRuns, useTasks, type Chip, type SimResult, type Taken as TakenModel, type Task, type TrainBody, type TrainRun } from '@/lib/train'
 import { RewardChart } from '@/components/charts/RewardChart'
 import { CopyField } from '@/components/ui/CopyField'
 import { EmptyState } from '@/components/ui/EmptyPill'
@@ -90,6 +90,32 @@ function NumberField({ label, value, onChange, testId, help }: { label: string; 
 }
 
 /** A refusal of POST /train in its own words (train answers 400, 409 chips_busy with the holder, or 501). */
+const TAKEN_STATE: Record<string, string> = { running: 'still running (not stopped yet)', stopped: 'stopped for the run', restored: 'served again', failed: 'not served again' }
+
+/** What a run took with --take-chips and whether each came back (train's TrainRun.taken). */
+function Taken({ taken }: { taken: TakenModel[] }) {
+  const failed = taken.some((t) => t.state === 'failed')
+  return (
+    <Admonition variant={failed ? 'danger' : 'info'} subtle size="sm" data-testid="run-taken">
+      <span className="flex flex-col gap-vesper-1">
+        <span>It took {taken.length === 1 ? 'one model off its chip' : `${taken.length} models off their chips`}:</span>
+        {taken.map((t) => (
+          <span key={t.name} data-state={t.state} data-testid={`taken-${t.name}`}>
+            <span className="font-vesper-mono">{t.name}</span> ({chipsLabel(t.chips)}
+            {t.port ? `, port ${t.port}` : ''}): {TAKEN_STATE[t.state] ?? t.state}
+            {t.error ? `: ${t.error}` : ''}
+          </span>
+        ))}
+        {failed && (
+          <span>
+            <code className="font-vesper-mono">tt robotics train --restore</code> tries again.
+          </span>
+        )}
+      </span>
+    </Admonition>
+  )
+}
+
 function Refusal({ error }: { error: unknown }) {
   if (notInThisBuild(error) || (error instanceof ApiError && error.status === 501)) {
     const cmd = error instanceof ApiError && typeof error.detail.command === 'string' ? error.detail.command : 'tt robotics train TASK'
@@ -124,6 +150,12 @@ function TrainForm({ tasks, chips, components, onStarted }: { tasks: Task[]; chi
   const [chosen, setBackend] = useState<'cpu' | 'tt' | null>(null)
   const backend: 'cpu' | 'tt' = chosen ?? (free.length || task?.needs.includes('g1') ? 'tt' : 'cpu')
   const [picked, setPicked] = useState<number[]>([])
+  // --take-chips: borrow chips that served models hold; they are stopped for the run and served again after it
+  const [take, setTake] = useState(false)
+  const canTake = useTrainTakesChips().data === true
+  const takeable = chips.filter((c) => !c.free && c.holder?.kind === 'model')
+  const taking = backend === 'tt' && take ? chips.filter((c) => picked.includes(c.id) && !c.free) : []
+  const stops = [...new Set(taking.map((c) => c.holder!.model ?? c.holder!.name))]
   const [iterations, setIterations] = useState('')
   const [envs, setEnvs] = useState('')
   const [seed, setSeed] = useState('')
@@ -139,7 +171,7 @@ function TrainForm({ tasks, chips, components, onStarted }: { tasks: Task[]; chi
   const start = async () => {
     if (!task) return
     setRefusal(null)
-    const body: TrainBody = { task: task.name, backend, chips: backend === 'tt' && picked.length ? picked : undefined, iterations: value(iterations), envs: value(envs), seed: value(seed) }
+    const body: TrainBody = { task: task.name, backend, chips: backend === 'tt' && picked.length ? picked : undefined, iterations: value(iterations), envs: value(envs), seed: value(seed), take_chips: taking.length ? true : undefined }
     await job.start(async () => {
       try {
         return await train.start(body)
@@ -220,7 +252,7 @@ function TrainForm({ tasks, chips, components, onStarted }: { tasks: Task[]; chi
                   size="sm"
                   text={c.free ? `chip ${c.id}` : `chip ${c.id} (${holderLabel(c.holder).toLowerCase()})`}
                   checked={picked.includes(c.id)}
-                  disabled={!c.free}
+                  disabled={!c.free && !(take && c.holder?.kind === 'model')}
                   onChange={(e) => {
                     const on = e.currentTarget.checked
                     setPicked((p) => (on ? [...p, c.id].sort() : p.filter((x) => x !== c.id)))
@@ -230,10 +262,34 @@ function TrainForm({ tasks, chips, components, onStarted }: { tasks: Task[]; chi
               ))}
             </div>
             <Typography variant="copy-xs" className="text-vesper-text-secondary" data-testid="chips-note">
-              {free.length
-                ? `A run uses only free chips and never opens one that is held. ${picked.length ? '' : `None ticked: it takes chip ${free[free.length - 1]}.`}`
-                : 'No chip is free now: stop a model on the Models page to free one, or train on the CPU.'}
+              {take
+                ? 'Tick the chips to take; a chip another run or a process holds cannot be taken.'
+                : free.length
+                  ? `A run uses only free chips and never opens one that is held. ${picked.length ? '' : `None ticked: it takes chip ${free[free.length - 1]}.`}`
+                  : 'No chip is free now: stop a model on the Models page to free one, take chips, or train on the CPU.'}
             </Typography>
+            {takeable.length > 0 && (
+              <Checkbox
+                size="sm"
+                text="Take chips that models hold: stop them for the run and serve them again after it"
+                checked={take}
+                onChange={(e) => {
+                  const on = e.currentTarget.checked
+                  setTake(on)
+                  // held chips stay ticked only while taking
+                  if (!on) setPicked((p) => p.filter((id) => chips.find((c) => c.id === id)?.free))
+                }}
+                data-testid="train-take"
+              />
+            )}
+            {taking.length > 0 && (
+              <Admonition variant="warning" subtle size="sm" data-testid="take-warning">
+                This run stops {stops.join(', ')} ({taking.map((c) => `chip ${c.id}`).join(', ')}) through tt, and serves {stops.length === 1 ? 'it' : 'them'} again
+                on the same chip{taking.length === 1 ? '' : 's'} and port{stops.length === 1 ? '' : 's'} when the run ends, however it ends. Whoever uses{' '}
+                {stops.length === 1 ? 'it' : 'them'} loses {stops.length === 1 ? 'it' : 'them'} meanwhile. If the run is killed first,{' '}
+                <code className="font-vesper-mono">tt robotics train --restore</code> serves {stops.length === 1 ? 'it' : 'them'} again.
+              </Admonition>
+            )}
           </div>
         )}
       </fieldset>
@@ -249,10 +305,16 @@ function TrainForm({ tasks, chips, components, onStarted }: { tasks: Task[]; chi
         </Admonition>
       )}
       <div>
-        <Button type="button" size="sm" disabled={!task || job.running || job.starting} onClick={() => void start()} data-testid="train-start">
+        <Button type="button" size="sm" disabled={!task || job.running || job.starting || (taking.length > 0 && !canTake)} onClick={() => void start()} data-testid="train-start">
           Start training
         </Button>
       </div>
+      {taking.length > 0 && !canTake && (
+        // train's --take-chips is on main before POST /train takes it (v3 D21: name the command)
+        <NotInThisBuild command="tt robotics train TASK --chips N --take-chips" testId="take-missing">
+          takes the chips from a terminal on the box; starting it from this page arrives with the next part of the app.
+        </NotInThisBuild>
+      )}
       {refusal !== null && job.problem?.kind === 'error' && <Refusal error={refusal} />}
       {job.problem?.kind === 'missing' && (
         <NotInThisBuild command={job.problem.command ?? 'tt robotics train TASK'} testId="train-missing">
@@ -293,6 +355,7 @@ function RunDetail({ run, task }: { run: TrainRun; task: Task | undefined }) {
         </Typography>
       )}
       {run.error && <Admonition variant="danger" size="sm">{run.error.message}</Admonition>}
+      {run.taken && run.taken.length > 0 && <Taken taken={run.taken} />}
       {run.checkpoint && <CopyField label="Checkpoint" value={run.checkpoint} testId="run-checkpoint" />}
       <div className="flex flex-wrap items-center gap-vesper-3">
         <Button type="button" size="sm" variant="subtle" disabled={live || !run.checkpoint || play.running || play.starting} onClick={() => void play.start(() => train.play({ checkpoint: run.id }))} data-testid="run-play">
