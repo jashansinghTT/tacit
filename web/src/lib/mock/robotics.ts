@@ -112,6 +112,9 @@ function snapshot(l: Live): RunningModel {
 
 const running = () => [...live.values()].map(snapshot)
 
+/** Everything running now (the Train mock reads who holds each chip from it). */
+export const runningModels = () => running()
+
 /** One running model by name, as `status` reports it (the Integrate mock resolves `model` with it). */
 export const runningModel = (name: string) => {
   const l = live.get(name)

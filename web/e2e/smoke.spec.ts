@@ -10,6 +10,7 @@ test('the sidebar reaches every page and marks the current one', async ({ page }
   await expect(page.getByTestId('page-models')).toBeVisible()
   await expect(page.getByTestId('page-title')).toHaveText('Models')
   const pages: [string, string, string][] = [
+    ['nav-train', 'page-train', 'Train'],
     ['nav-skills', 'page-skills', 'Skills'],
     ['nav-new', 'page-studio', 'New skill'],
     ['nav-lessons', 'page-learn', 'Lessons'],
@@ -27,6 +28,7 @@ test('the sidebar reaches every page and marks the current one', async ({ page }
   await expect(page.getByTestId('nav-box')).not.toHaveAttribute('aria-current', 'page')
   // the sidebar names its two parts: the product and the reference app
   await expect(page.getByRole('group', { name: 'Robotics' })).toContainText('Models')
+  await expect(page.getByRole('group', { name: 'Robotics' })).toContainText('Train')
   await expect(page.getByRole('group', { name: 'Reference app' })).toContainText('Skills')
 })
 

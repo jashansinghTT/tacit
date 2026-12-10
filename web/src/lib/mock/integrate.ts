@@ -11,6 +11,7 @@ import { MockHttpError } from './errors'
 import { renderRobotics, type Rendered } from './commands'
 import { snapshot2, startJob2, type StagePlan } from './jobs2'
 import { runningModel } from './robotics'
+import { playCheckpoint } from './train'
 
 type SpecBody = Omit<Spec, 'model' | 'name' | 'url' | 'command'> & { model: string; name: string }
 
@@ -352,6 +353,7 @@ export function integrateRoutes(): Route[] {
       return { job: snapshot2(startCheck(typeof b.model === 'string' ? b.model : null, 'observation' in b && b.observation !== null ? b.observation : undefined)) }
     }],
     ['POST', /^\/api\/robotics\/bench$/, ({ url, body }) => (built('POST', url), { job: snapshot2(startBench(asBody(body))) })],
-    ['POST', /^\/api\/robotics\/sim$/, ({ url, body }) => (built('POST', url), { job: snapshot2(startSim(asBody(body))) })],
+    // one route for both: a checkpoint plays a training run (train's sim), a model runs the served policy's loop
+    ['POST', /^\/api\/robotics\/sim$/, ({ url, body }) => (built('POST', url), typeof asBody(body).checkpoint === 'string' ? playCheckpoint(asBody(body)) : { job: snapshot2(startSim(asBody(body))) })],
   ]
 }

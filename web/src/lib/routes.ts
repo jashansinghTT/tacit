@@ -9,6 +9,7 @@
 export const ROUTE_TITLES: [RegExp, string][] = [
   [/^\/$/, 'Models'],
   [/^\/models\/[^/]+/, 'Model'],
+  [/^\/train\/?$/, 'Train'],
   [/^\/skills\/?$/, 'Skills'],
   [/^\/new\/?$/, 'New skill'],
   [/^\/skills\/[^/]+/, 'Skill'],

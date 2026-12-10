@@ -9,6 +9,8 @@ import { TextInput } from '@tenstorrent/vesper/text-input'
 import { Typography } from '@tenstorrent/vesper/typography'
 import { mediaUrl } from '@/lib/api/client'
 import { robotics, type SimResult } from '@/lib/robotics'
+import { playable } from '@/lib/train'
+import { CopyField } from '@/components/ui/CopyField'
 import { JobView } from './JobView'
 import { NotInThisBuild } from './NotInThisBuild'
 import { useActionJob } from './useActionJob'
@@ -41,9 +43,13 @@ export function SimResultView({ r }: { r: SimResult }) {
           Rule: {r.check.rule}
         </Typography>
       )}
-      {r.video && (
+      {r.video && playable(r.video) && (
         // a silent simulation render: there is nothing to caption
-        <video src={mediaUrl(r.video)} controls muted playsInline loop className="w-full max-w-3xl rounded-vesper-2 bg-tt-robotics-media" aria-label={`Closed loop of ${r.model ?? 'the policy'} in MuJoCo`} data-testid="sim-video" />
+        <video src={mediaUrl(r.video)} controls muted playsInline loop className="w-full max-w-3xl rounded-vesper-2 bg-tt-robotics-media" aria-label={`Closed loop of ${r.model ?? r.task ?? 'the policy'} in the simulator`} data-testid="sim-video" />
+      )}
+      {r.video && !playable(r.video) && (
+        // the command wrote the video on the box and gives its path, which a browser cannot open
+        <CopyField label="Video, on the box" value={r.video} testId="sim-video-path" />
       )}
       <dl className="flex flex-wrap gap-x-vesper-8 gap-y-vesper-2">
         {Object.entries(r.metrics).map(([k, v]) => (
