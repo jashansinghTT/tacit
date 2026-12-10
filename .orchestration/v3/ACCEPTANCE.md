@@ -71,7 +71,7 @@ real browser on the real backend (v3 D14).
 | 679.3 | Running `up` twice does not start a second copy | human | PASS: a second `demo up` says already running and starts nothing (`evidence/core/674-679-human.md`, lead `evidence/lead/core674-pass.txt`) |
 | 679.4 | A new person starts and stops it from the documentation alone | qa, following `docs/robotics/` only | PENDING |
 | 679.5 | Output says reference app, not a product; names the non-commercial models | human | PASS: "an example of what the chips do together, not a product" and the licences (HaMeR/MANO and VGGT non-commercial) in `demo up`/`status` output (`evidence/core/674-679-human.md`, lead `evidence/lead/core674-pass.txt`) |
-| 679.6 | `deploy/stack.sh`, `deploy/pull-models.sh`, hard-coded paths replaced by a stack file | grep + review | PASS: `deploy/stack.sh`, `pull-models.sh`, `stack.yaml` and the v1 scripts are gone, the stack is `stacks/reference.yaml`, and the scripts derive the repo root (9e0f717); five docs still mention `~/tt-robotics` in examples (docs card) |
+| 679.6 | `deploy/stack.sh`, `deploy/pull-models.sh`, hard-coded paths replaced by a stack file | grep + review | PENDING (core): `deploy/stack.sh`, `pull-models.sh`, `stack.yaml` and the v1 scripts are gone, the stack is `stacks/reference.yaml`, and the scripts derive the repo root (9e0f717). Not yet: qa F10 (21:23Z), `showreel/lib/browser.mjs` and `showreel/render.mjs` default to `/home/jashan/tacit`, and `models/cohost-vision/README.md` and `tt-model.yaml` tell a person to serve `~/tt-robotics/build/cohost-vision/...`, a path build.sh no longer writes; five docs still mention `~/tt-robotics` (docs card) |
 
 ## DEVSTACK-680 — `tt robotics train` — train
 

@@ -1,7 +1,7 @@
 # Status: lead
 
 State: running
-Updated: 2026-12-10 21:21 UTC
+Updated: 2026-12-10 21:26 UTC
 
 ## Works
 
@@ -69,10 +69,21 @@ Updated: 2026-12-10 21:21 UTC
   refusal: 8 rows PASS. ui step 2 blocked on qa's F2 crash (ui fixed it in 6fd0f2f, re-gating). train's --take-chips
   window running (2-chip training fails: tt-metal 0.81.1 does not know this board). qa slice 1 after the window.
 
+- 21:23-21:26 UTC: train's 4-chip window restore was blocked: regencx's `tt-lab check --device` held chips 0-3 at
+  21:14 (restore refused, X-VLA TLB alloc -12 on chip 3), and the planning session's `serve --stack policy-perception
+  --dry-run` ran a real deploy at 21:19 that replaced the restored vision co-host (Exited 1). At 21:24 only the LLM is
+  up (chip 2). Told train exactly what to bring back (vision chip 0, speech chip 1, X-VLA chip 3 :20000) once its
+  deploy returns, then say window over; no more 4-chip cycles tonight. Told core: --dry-run must start nothing (test),
+  a stack must refuse rather than replace another stack's instance, then its earlier list plus qa F10. v3 D31.
+  679.6 reopened (PENDING) on qa F10; ACCEPTANCE 53 PASS. qa slice 1 (64b6c6c or 7099f75) is gated live after the
+  window; ui names its step-2 SHA after moving Datasets to data's shapes; data's finetune proposal agreed (686.2 NOT
+  RUN stands).
+
 ## Next
 
-Review what comes: policy slice 1, ui step 1 (after merging main), core 677, cli's forwarder pass. Enable data when
-cli is done; qa at the next free slot (D25). Lend chip 3 to train when its setup is done and X-VLA's run allows.
+Confirm train's restore (vision, speech, X-VLA back on their chips and ports) and 'window over'; then gate qa slice 1
+live, ui step 2 at its SHA, core's D31 fixes, train slice 2 and data slice 2; enable docs in data's slot when data is
+done; refresh the team's tt after merges.
 
 ## Blockers
 
