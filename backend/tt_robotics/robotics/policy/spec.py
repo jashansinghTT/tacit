@@ -62,7 +62,8 @@ def _size_words(inp) -> str:
     else:
         words = "any size"
     if inp.image_side_bounds:
-        words += ", sides %d-%d px" % tuple(inp.image_side_bounds)
+        lo, hi = inp.image_side_bounds
+        words += f", sides {lo}-{hi} px"
     return words
 
 

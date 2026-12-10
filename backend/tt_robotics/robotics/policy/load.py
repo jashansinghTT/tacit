@@ -65,7 +65,7 @@ class Load:
         self._loadavg: list[float] = []
         self._t0 = 0.0
 
-    def __enter__(self) -> "Load":
+    def __enter__(self) -> Load:
         self._t0 = time.monotonic()
         ctx = mp.get_context("spawn")
         self._mp_stop = ctx.Event()

@@ -80,7 +80,7 @@ class Inputs(_Open):
     action_units: dict[str, str] | None = Field(None, description="action group -> units or convention")
 
     @model_validator(mode="after")
-    def _deltas_match_frames(self) -> "Inputs":
+    def _deltas_match_frames(self) -> Inputs:
         if self.video_delta_indices is not None and len(self.video_delta_indices) != self.frames_per_camera:
             raise ValueError(f"video_delta_indices has {len(self.video_delta_indices)} entries, "
                              f"frames_per_camera is {self.frames_per_camera}")
@@ -268,7 +268,8 @@ def _accepted_sizes(inputs: Inputs) -> str:
         lo, hi = fs.accepted_aspect_ratio_w_over_h
         parts.append(f"width/height in [{lo}, {hi}]")
     if inputs.image_side_bounds:
-        parts.append("sides within [%d, %d] px" % tuple(inputs.image_side_bounds))
+        lo, hi = inputs.image_side_bounds
+        parts.append(f"sides within [{lo}, {hi}] px")
     if inputs.canonical_image_hw:
         h, w = inputs.canonical_image_hw
         parts.append(f"validated at {w}x{h}")

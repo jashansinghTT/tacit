@@ -20,12 +20,11 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 import pytest
-from typer.testing import CliRunner
-
 from tt_robotics.cli import app
 from tt_robotics.robotics.policy import check, contract
 from tt_robotics.robotics.policy.client import connect
 from tt_robotics.robotics.policy.spec import describe
+from typer.testing import CliRunner
 
 REPO = Path(__file__).resolve().parents[2]
 FIX = REPO / "tests" / "fixtures" / "policy"
@@ -286,7 +285,7 @@ def test_check_a_live_server_and_paste_its_curl(live, tmp_path):
     assert out["curl"] in res.stderr and Path(out["payload"]).is_file()
     assert json.loads(Path(out["payload"]).read_text()) == srv.bodies[0]
     if shutil.which("curl"):
-        pasted = subprocess.run(out["curl"], shell=True, capture_output=True, text=True, timeout=10)
+        pasted = subprocess.run(out["curl"], shell=True, capture_output=True, text=True, timeout=10, check=False)
         assert pasted.returncode == 0 and json.loads(pasted.stdout)["action_horizon"] == 16
         assert srv.bodies[1] == srv.bodies[0]
 
@@ -452,7 +451,6 @@ def api(monkeypatch):
     runner is faked: it records the argv it would run."""
     from fastapi import FastAPI
     from fastapi.testclient import TestClient
-
     from tt_robotics import jobs
     from tt_robotics.robotics.policy.api import router
 

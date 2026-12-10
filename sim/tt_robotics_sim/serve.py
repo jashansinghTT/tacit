@@ -172,8 +172,8 @@ def info_for(policy_path, ck=None) -> dict:
 
 MODEL_NAME = "tt-robotics-reference"
 REFERENCE_NOTES = [
-    "CPU reference server of TT-Robotics: a small behaviour-cloning policy for the Robot Lab's simulated arm, run "
-    "on the host CPU. It is not a Tenstorrent bundle; timing_ms.device is its CPU inference time.",
+    ("CPU reference server of TT-Robotics: a small behaviour-cloning policy for the Robot Lab's simulated arm, run "
+     "on the host CPU. It is not a Tenstorrent bundle; timing_ms.device is its CPU inference time."),
     "The instruction is accepted and ignored: the task (program) is fixed when the policy is trained.",
 ]
 
