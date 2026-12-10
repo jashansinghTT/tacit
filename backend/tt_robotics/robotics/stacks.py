@@ -150,34 +150,45 @@ def last_vision_build() -> Path:
 
 
 def note_vision_build(manifest: Path, image: str | None) -> None:
+    """Note a co-host build this user made or served: the latest at the top level (`manifest`, `image`, `home`,
+    `at`), and every one by image under `builds`, so a restore from any home finds the build of the image that ran."""
     p = last_vision_build()
+    entry = {"manifest": str(manifest), "image": image, "home": str(config.HOME),
+             "at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}
+    builds = _manifest(p).get("builds") or {}
+    if image:
+        builds[image] = {k: entry[k] for k in ("manifest", "home", "at")}
     with contextlib.suppress(OSError):
         p.parent.mkdir(parents=True, exist_ok=True)
-        p.write_text(json.dumps({"manifest": str(manifest), "image": image, "home": str(config.HOME),
-                                 "at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}))
+        p.write_text(json.dumps({**entry, "builds": builds}, indent=1))
 
 
 def vision_manifests() -> list[Path]:
     """Where `demo vision build` may have written the co-host's manifest: this home's build/, the latest build
-    noted by any home (`last_vision_build`), then the other TT-Robotics homes' (~/.tt-robotics, ~/.tacit; newest
-    first). Only those that exist, each once."""
+    noted by any home (`last_vision_build`), every other noted build (a home such as the demo home that is not one of
+    the defaults), then the other TT-Robotics homes' (~/.tt-robotics, ~/.tacit; newest first). Only those that
+    exist, each once."""
     here = config.BUILD_DIR / "cohost-vision" / "tt_kernel_manifest.json"
-    latest = Path(_manifest(last_vision_build()).get("manifest") or "/nonexistent")
+    note = _manifest(last_vision_build())
+    latest = Path(note.get("manifest") or "/nonexistent")
+    noted = [Path(b["manifest"]) for b in sorted((note.get("builds") or {}).values(), key=lambda b: b.get("at", ""),
+                                                 reverse=True) if b.get("manifest")]
     others = [h / "build" / "cohost-vision" / "tt_kernel_manifest.json" for h in (Path.home() / ".tt-robotics", Path.home() / ".tacit")]
     others = sorted((p for p in others if p.is_file()), key=lambda p: p.stat().st_mtime, reverse=True)
     out: list[Path] = []
-    for p in [here, latest, *others]:
+    for p in [here, latest, *noted, *others]:
         if p.is_file() and p not in out:
             out.append(p)
     return out
 
 
-def vision_source(stack: Stack, names: list[str]) -> str | None:
+def vision_source(stack: Stack, names: list[str], images: dict[str, str] | None = None) -> str | None:
     """A note when a bring-up of these instances serves the co-host from another home's build (which home, which
     image); None when it is this home's or the stack has no local co-host among them."""
     if not any(i.model == LOCAL_VISION and i.name in names for i in stack.instances):
         return None
-    m = local_manifest(LOCAL_VISION)
+    wanted = next(((images or {}).get(i.name) for i in stack.instances if i.model == LOCAL_VISION and i.name in names), None)
+    m = vision_manifest(image=wanted, exact=True) if wanted else local_manifest(LOCAL_VISION)
     if m is None or m == config.BUILD_DIR / "cohost-vision" / "tt_kernel_manifest.json":
         return None
     return f"vision: this home has no co-host build; using {m} (image {manifest_image(m) or '?'})"
@@ -384,14 +395,23 @@ def bring_up_lock(label: str):
         f.close()
 
 
-def render(stack: Stack, names: list[str], path: Path) -> Path:
-    """A deployment file with only these instances, the local co-host's model replaced by its manifest path."""
+def render(stack: Stack, names: list[str], path: Path, images: dict[str, str] | None = None) -> Path:
+    """A deployment file with only these instances, the local co-host's model replaced by its manifest path.
+    `images` ({instance: image}, a restore of what ran): the co-host is served only from a build of that image."""
     rows = []
     for inst in stack.instances:
         if inst.name not in names:
             continue
         model = inst.model
-        if model == LOCAL_VISION:
+        if model == LOCAL_VISION and (images or {}).get(inst.name):
+            image = images[inst.name]
+            m = vision_manifest(image=image, exact=True)
+            if m is None:
+                raise StackError(f"{inst.name}: no build of {image} (the image that ran) on this box", instance=inst.name,
+                                 detail="Looked in " + ", ".join(str(x) for x in vision_manifests()) + ". Serving "
+                                 "another build would bring back a different image.", code=1)
+            model = str(m)
+        elif model == LOCAL_VISION:
             m = local_manifest(model)
             if m is None:
                 from ..cli.common import prog
@@ -460,7 +480,7 @@ def _failed_instances(lines: list[str], names: list[str]) -> list[str]:
     return [n for n in names if n in said or f"✗ {n}:" in text or f"could not start {n}:" in text]
 
 
-def preview(stack: Stack, *, on_line=None, tt_model: str | None = None) -> dict:
+def preview(stack: Stack, *, on_line=None, tt_model: str | None = None, images: dict[str, str] | None = None) -> dict:
     """What `up` would do, starting nothing: the plan, and tt-model's placement of the instances it would start
     (`deploy up --print`). Raises the StackError `up` would raise for a held chip. Writes no record."""
     states = plan(stack)
@@ -475,8 +495,8 @@ def preview(stack: Stack, *, on_line=None, tt_model: str | None = None) -> dict:
            "placement": []}
     if absent:
         tm = tt_model or require_deploy()
-        file = render(stack, absent, config.RUN_DIR / "stacks" / f"{stack.name}.print.yaml")
-        out["vision_manifest_note"] = vision_source(stack, absent)
+        file = render(stack, absent, config.RUN_DIR / "stacks" / f"{stack.name}.print.yaml", images)
+        out["vision_manifest_note"] = vision_source(stack, absent, images)
         if out["vision_manifest_note"] and on_line:
             on_line(out["vision_manifest_note"])
         code, lines = _deploy(tm, "up", file, config.LOGS_DIR / f"stack-{stack.name}.log", print_only=True, on_line=on_line)
@@ -487,14 +507,15 @@ def preview(stack: Stack, *, on_line=None, tt_model: str | None = None) -> dict:
     return out
 
 
-def up(stack: Stack, *, keep_going: bool = False, on_line=None, tt_model: str | None = None) -> dict:
+def up(stack: Stack, *, keep_going: bool = False, on_line=None, tt_model: str | None = None,
+       images: dict[str, str] | None = None) -> dict:
     """Make the stack run: reuse what runs, refuse a held chip by name, start the rest with one `deploy up`.
     Returns `{stack, started, reused, failed, instances, log}`; raises StackError when it did not all come up."""
     with bring_up_lock(f"serve --stack {stack.name}"):
-        return _up(stack, keep_going=keep_going, on_line=on_line, tt_model=tt_model)
+        return _up(stack, keep_going=keep_going, on_line=on_line, tt_model=tt_model, images=images)
 
 
-def _up(stack: Stack, *, keep_going: bool, on_line, tt_model: str | None) -> dict:
+def _up(stack: Stack, *, keep_going: bool, on_line, tt_model: str | None, images: dict[str, str] | None = None) -> dict:
     states = plan(stack)
     blocked = [s for s in states if s.state == "blocked"]
     if blocked:
@@ -509,8 +530,11 @@ def _up(stack: Stack, *, keep_going: bool, on_line, tt_model: str | None) -> dic
            "failed": [], "log": str(log)}
     if absent:
         tm = tt_model or require_deploy()
-        file = render(stack, absent, config.RUN_DIR / "stacks" / f"{stack.name}.up.yaml")
-        note = vision_source(stack, absent)
+        file = render(stack, absent, config.RUN_DIR / "stacks" / f"{stack.name}.up.yaml", images)
+        for row in yaml.safe_load(file.read_text())["instances"]:   # what it serves of the co-host is noted by image
+            if str(row["model"]).endswith(".json"):
+                note_vision_build(Path(row["model"]), manifest_image(Path(row["model"])))
+        note = vision_source(stack, absent, images)
         if note and on_line:
             on_line(note)
         out["vision_manifest_note"] = note

@@ -545,3 +545,29 @@ def test_a_restore_from_another_home_takes_the_latest_build_and_says_so(box, tmp
     assert res.exit_code == 0, res.stderr
     assert f"vision: this home has no co-host build; using {new} (image tt-model/cohost-vision:new)" in res.stderr
     assert _rendered(box.deploys[-1][3])[0]["model"] == str(new)
+
+
+def test_a_restore_serves_the_build_of_the_image_that_ran_from_any_home_or_refuses(box, tmp_path):
+    """train 22:30Z: from a home without the build, render() served the first build found (~/.tacit's older image)
+    even when the restore knew which image had run. With images={instance: image} it serves only that build; and a
+    build served from any home is noted by image, so the demo home's is found from elsewhere."""
+    box.manifest_path.unlink()
+    old = tmp_path / "user" / ".tacit" / "build" / "cohost-vision" / "tt_kernel_manifest.json"
+    demo = tmp_path / "demo-home" / "build" / "cohost-vision" / "tt_kernel_manifest.json"
+    for p, tag in ((old, "tt-model/cohost-vision:old"), (demo, "tt-model/cohost-vision:ran")):
+        p.parent.mkdir(parents=True, exist_ok=True)
+        p.write_text(json.dumps({"name": "cohost-vision", "container": {"image": {"tag": tag}}}))
+    st = stacks.load("reference")
+    with pytest.raises(stacks.StackError) as e:                              # nobody noted the demo home's build yet
+        stacks.up(st, images={"vision": "tt-model/cohost-vision:ran"})
+    assert e.value.args[0] == "vision: no build of tt-model/cohost-vision:ran (the image that ran) on this box"
+    assert box.deploys == [] and box.containers == []
+    stacks.note_vision_build(demo, "tt-model/cohost-vision:ran")             # e.g. served once from the demo home
+    stacks.note_vision_build(old, "tt-model/cohost-vision:old")              # then the latest is another build
+    assert stacks.vision_manifest(image="tt-model/cohost-vision:ran", exact=True) == demo
+    out = stacks.up(st, images={"vision": "tt-model/cohost-vision:ran"})
+    assert _rendered(box.deploys[-1][3])[0]["model"] == str(demo) and "vision" in out["started"]
+    assert "using " + str(demo) in out["vision_manifest_note"]
+    noted = json.loads(stacks.last_vision_build().read_text())
+    assert set(noted["builds"]) == {"tt-model/cohost-vision:ran", "tt-model/cohost-vision:old"}
+    assert noted["manifest"] == str(demo)                                     # what it served is the latest now
