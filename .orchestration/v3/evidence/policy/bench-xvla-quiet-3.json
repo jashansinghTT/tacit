@@ -1,0 +1,50 @@
+{
+  "model": "xvla-base-p150",
+  "url": "http://127.0.0.1:21030",
+  "contract": "reduced",
+  "n": 100,
+  "rate_hz": null,
+  "achieved_hz": 7.65,
+  "errors": 0,
+  "latency_ms": {
+    "client": {
+      "p50": 121.42,
+      "p95": 177.63,
+      "max": 301.93,
+      "mean": 130.63,
+      "n": 100
+    },
+    "server": {
+      "p50": 119.34,
+      "p95": 174.54,
+      "max": 296.76,
+      "mean": 128.34,
+      "n": 100
+    },
+    "device": {
+      "p50": 116.92,
+      "p95": 170.78,
+      "max": 293.68,
+      "mean": 125.52,
+      "n": 100
+    }
+  },
+  "horizon": 30,
+  "control": {
+    "latency_ms": 177.63,
+    "horizon": 30,
+    "execute": 30,
+    "requery_hz": 5.63,
+    "supported_control_hz": 168.9,
+    "at_hz": null,
+    "explain": "One chunk per 178 ms (p95 round trip) is 5.6 fresh chunks per second. Executing 30 of every 30 actions while the next chunk is computed, the loop keeps up with a robot running at up to 169 actions per second."
+  },
+  "load": false,
+  "loaded": null,
+  "notes": [
+    "X-VLA through TT-Robotics' adapter (reduced contract): its server does not publish structured inputs or a demo.",
+    "Actions are raw model-space ee6d values of the base checkpoint (xyz 3, rotation 6, gripper 1, then a second slot of 10), not robot units.",
+    "timing_ms.device is X-VLA's timing_ms.inference: the policy call, including the vision encoder on the host CPU.",
+    "The demo request is made by the adapter (a grey frame in every view, zero state); there is no expected output."
+  ]
+}

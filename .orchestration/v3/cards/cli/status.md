@@ -1,19 +1,18 @@
 # Status: cli
 
-State: review
-Updated: 2026-12-10 19:16 UTC
+State: done
+Updated: 2026-12-10 19:32 UTC
 
 ## Works
 
-- Branch `jashan/tt-robotics` on tt-cli `origin/main` 4ce8aaf (CONTRIBUTING.md and feature-branch-pr: branch from and target `main`): `d5100e4` Add `tt robotics`, a pass-through to TT-Robotics (v3 D1, D16); `f052c77` Carry the Hub's pipeline_tag in `tt model list --json` (D18); `0a811a1` Say what the first `tt robotics` is waiting for (D23). 15 files, +615 −74. PR.md in the worktree. Nothing pushed.
-- Suites (`.venv/bin/python -m pytest`): branch head 0a811a1 2100 passed, 11 skipped, 1 deselected; integration cfa6795 2143 passed, 11 skipped, 1 deselected; baseline main 2080 passed, 11 skipped, 1 failed. The deselected/failing test is `tests/unit/test_launchers.py::test_openwebui_plans_a_pull_and_a_run_and_asks_first` (TT Studio holds :3080 here).
-- The team's tt is live: ~/.local/share/tt-robotics-v3/bin/tt = integration c915da0 (branch + #139 + local supplement, TT-Robotics release 1053624 = integration-22bdfb6). Proven in staging first (staging.txt, staging-2.txt).
-- Human pass PASS (evidence/cli/human.md); ECC verification-loop READY, target VERIFIED (evidence/cli/verification.md); handoff.md written.
-- Issue draft for the user: tickets/tt-cli-smi-timeout.md.
+- Branch `jashan/tt-robotics` (tt-cli, on `origin/main` 4ce8aaf), reviewed by the lead 19:31 UTC: READY. `d5100e4` Add `tt robotics`, a pass-through to TT-Robotics (v3 D1, D16); `f052c77` Carry the Hub's pipeline_tag in `tt model list --json` (D18); `0a811a1` Say what the first `tt robotics` is waiting for (D23). 15 files, +615 −74. PR.md in ~/tt-cli-wt/robotics. Nothing pushed.
+- Suites (`.venv/bin/python -m pytest`): 0a811a1 2100 passed, 11 skipped, 1 deselected (port-3080 test, TT Studio holds :3080 here); integration cfa6795 2143 passed, 11 skipped, 1 deselected.
+- The team's tt, live and refreshed at 19:32 UTC: ~/.local/share/tt-robotics-v3/bin/tt = integration a538da2 (branch 0a811a1 + #139 + local supplement), TT-Robotics release 8f43824 = integration-4b94092 (main 4b94092, core slice 3). Staging-proven (evidence/cli/staging-3.txt); live check from fresh login shells (evidence/cli/live-refresh-4b94092.txt): `tt robotics status` and `status --json` answer (9 rows, exit 0).
+- Human pass PASS (evidence/cli/human.md); verification-loop READY, target VERIFIED (evidence/cli/verification.md); handoff.md current.
 
 ## Next
 
-- Waiting for the lead's review. Afterwards: bump the pin to the final TT-Robotics release tag when the lead cuts it; refresh the team's tt when asked (TT_ROBOTICS_REF=<sha> build-integration.sh staging, then live).
+- Nothing until the lead says the final TT-Robotics release tag exists: then a one-line commit bumping the `[tools.tt-robotics]` pin (and `repo` if the org move happened), suite again. Later refreshes of the team's tt are the lead's (`TT_ROBOTICS_REF=<sha> ~/.local/share/tt-robotics-v3/build-integration.sh staging|live`). Reachable by message.
 
 ## Blockers
 
@@ -21,7 +20,7 @@ None.
 
 ## For the lead
 
-- Findings for core from the human pass: `tt robotics status` not merged yet (exit 2); bare `tt robotics` exits 2 while tt's bare groups exit 0; TT-Robotics prints its legacy-home notice ("reading the old state directory ~/.tacit") on every command on this box.
+- For core: bare `tt robotics` exits 2 (tt's bare groups exit 0); the legacy-home notice still prints on `status` on this box.
 - README links https://github.com/jashansinghTT/tacit/tree/main/docs/robotics (docs card's path; confirm when docs lands).
 - 683.4 (`tt model check` → `tt robotics check`) not done: not requested.
 

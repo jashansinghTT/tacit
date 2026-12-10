@@ -1,0 +1,9 @@
+Thu Dec 10 05:59:57 PM UTC 2026
+HEAD 3e4f64c5e547950a5385110d9dc545f4a21b3253
+?? PR.md
+.......................                                                  [100%]
+=========================== short test summary info ============================
+SKIPPED [10] tests/hardware/test_smoke.py: hardware-only test; pass --hardware to run
+SKIPPED [1] tests/hardware/test_smoke.py:114: hardware-only test; pass --hardware to run
+2100 passed, 11 skipped, 1 deselected in 148.22s (0:02:28)
+# end Thu Dec 10 06:02:26 PM UTC 2026
