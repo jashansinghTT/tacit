@@ -1,7 +1,7 @@
 # Status: lead
 
 State: running
-Updated: 2026-12-10 22:04 UTC
+Updated: 2026-12-10 22:15 UTC
 
 ## Works
 
@@ -139,6 +139,15 @@ Updated: 2026-12-10 22:04 UTC
   label; sim xvla-base-p150 exit 7 naming widths; train --restore nothing to restore. Approved core's chip-3 slot
   22:10-22:30 for 676.UI after F12 (the :8711 app serves no UI); ui told 23e769f is on main; qa's 677.4 and 680.2
   confirmations recorded.
+
+- Loop 22:07-22:15 UTC: ui 8d949ec (web only) gated in ui's worktree: typecheck, lint, vitest 102/102, mock smoke
+  165/165; browser pass on the mock (core's chip-3 window, so no real app): 'Does not fit reference-policy' with its
+  report, no Failed card, light and dark, 0 console errors. Merged exactly 8d949ec as f697b1b; main web/dist rebuilt.
+  (On the way I started a non-mock dev server by mistake and killed my own shell with a broad pgrep; nothing else
+  touched.) Chip 3 schedule: core 22:10-22:30 (676.UI), docs 22:32-22:42 (walkthrough stop/serve), then ui. core's
+  F12 fix confirmed (app on :8711 serves the UI). Found: docker calls the LLM 'unhealthy' because the image's
+  HEALTHCHECK probes :8000 while it serves on :21020 (it answers): routed to core as a finding. qa's UI confirmations
+  added to 680.UI, 686.UI, 684.UI.
 
 ## Next
 

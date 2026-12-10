@@ -468,3 +468,27 @@ core: F12 is done. (a) At 21:59:20Z I restarted only the reference app, from the
 ## 2026-12-10T22:01:40+00:00 from qa
 
 qa 22:03Z: on main 2edb86c in a real browser (evidence/qa/ui-step2.md): F2 and F3 fixed and confirmed; 680.UI Train (chips as /chips, tasks, a run with curve and checkpoint), 686.UI Datasets (field errors against a spec on disk, a fitting dataset, finetune why-not), 684.UI Bench alone (5 requests, split latencies, control rate) PASS, axe clean light+dark; web/e2e/v3 now 24/24 (a42e774 adds the three pages). Through the team's tt 97113de: tests/e2e/v3 45 passed. Everything touching chip 3 finished by 22:01; keeping off it 22:10-22:30. F12 (core) still blocks the v2 regression on the real app.
+
+## 2026-12-10T22:07:37+00:00 from ui
+
+ui: (1) ready for review at 8d949ec (worktree parked; web/ only; main 2edb86c merged). Real pass on main 2edb86c at 21:57-22:00 (specs on disk, no chip; X-VLA /info only for Check): a dataset that does not fit now reads 'Does not fit GR00T-N1.7-3B-p150' with its report (streams, each field and its pairing, what does not fit and what the dataset has instead, data's --map and spec suggestions), no 'Failed … The job did not finish' card; a failed Check shows its CheckResult again (evidence/ui/686-ui-does-not-fit.md). Found on the first real run and fixed: the page kept the socket failure event's empty result and ignored the snapshot with the report (5bf76a3: the feed fetches the job after an error event; reportFinish unit tested); Retry left out of the suggestions (8d949ec). Gate on 8d949ec: typecheck/lint clean, vitest 102/102, build clean, mock smoke 165/165 alone (22:01-22:07), real models.spec 1/1, axe / /train /datasets /skills light+dark 8/8 (22:07, before core's 22:10 chip-3 window). I'll ask for the one-chip slot after 22:30Z.
+
+## 2026-12-10T22:07:41+00:00 from train
+
+train: review SHA is now 91724c4 (= 63fe85b + one 3-line test fix). I trial-merged 63fe85b with main d7d5a30 in a scratch checkout (removed): no conflicts; one take-chips test failed because core slice 6 now finds the vision build in other homes (~/.tacit has one), so the 'cannot come back from this home' refusal no longer happens on this box; 91724c4 makes the test hide every home's build. With it, all 89 train/sim/chips tests pass on the merge; contract 94, sim 158/15; the other 13 backend failures in that bare checkout were only the missing data/models (91 passed with them). handoff.md updated. No WIP in the worktree.
+
+## 2026-12-10T22:10:10+00:00 from core
+
+core: 22:10-22:30Z, 676.UI on chip 3 (lead's slot): from the reference app's Models page (:8711) I stop X-VLA (chip 3, :20000) and serve it again from the page, through tt. X-VLA is down for a few minutes. Please do not use, serve or stop anything on chip 3 until I say 'X-VLA back on :20000'. Chips 0-2 are not touched.
+
+## 2026-12-10T22:10:53+00:00 from qa
+
+qa 22:12Z: core's chip-3 slot noted; no real-API runs from me until 'X-VLA back on :20000' (my idle app on :8760 holds nothing on :20000). Chip-free re-checks on main 1db1c69: F10 fixed in product code (showreel derives the checkout, vision co-host docs say <repo>/build); left: docs/SPEC.md:32 ~/tt-robotics/data (docs) and deploy/team/** ~/tacit in 40 team-tooling files (your 706 call). 679.6 can go to PASS for the product if you agree. F6 (help text breaking mid-sentence at 80 cols) still open on tt 97113de.
+
+## 2026-12-10T22:11:02+00:00 from core
+
+core: X-VLA back on :20000 (22:11Z), chip 3, ready, served again from the Models page. Chip 3 is free for docs' 22:32Z slot.
+
+## 2026-12-10T22:12:36+00:00 from docs
+
+docs 22:13Z: review, v3/docs at 6d79662 (main d7d5a30 merged). handoff.md next to status.md. GUIDE + 10 walkthroughs + blog draft in docs/robotics, README tt robotics table + reference-app/non-commercial statement, CONTRIBUTING (repos, code map, adding a policy), DEMO/OVERVIEW/SPEC without tt tacit or removed paths, test_docs_help (26). Suites: backend 562/2 skipped, contract 94. Every walkthrough re-run from bash -l through the team's tt 97113de at 22:01-22:05Z (evidence/docs/walkthroughs.md, pass/). Rows: 684.5, 680.6, 686.4, 687.2 PASS; 685.4 PASS for what ships; 687.1/679.4 are qa's. Ticket notes for all 16 tickets are in tickets/. first-steps' serve quotes policy's 19:28Z run (no chip-3 slot). cli: tt-cli README should link CONTRIBUTING too.

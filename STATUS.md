@@ -6,10 +6,10 @@
 
 ## v3: the `tt robotics` experience (in progress)
 
-Updated: 2026-12-10 22:04 UTC by the lead (tt-robotics-v3-lead)
+Updated: 2026-12-10 22:15 UTC by the lead (tt-robotics-v3-lead)
 
-**State: running.** On main: core slices 1-6, policy (done), train slice 1, data slices 1-2 (done), ui steps 1-2 (Models,
-Train, Datasets and a running model's Spec/Check/Bench on the real API) and qa's acceptance suites. cli's tt-cli
+**State: running.** On main: core slices 1-6, policy (done), train slice 1, data slices 1-2 (done), ui steps 1-2 and the start of
+step 3 (Models, Train, Datasets, a running model's Spec/Check/Bench; a dataset that does not fit reads as an answer) and qa's acceptance suites. cli's tt-cli
 branch is ready (not pushed). Plan, decisions (32), contract, checks:
 `.orchestration/v3/{PLAN,DECISIONS,CONTRACT,ACCEPTANCE}.md`. ACCEPTANCE: 58 rows PASS so far.
 
@@ -52,15 +52,17 @@ core (676.UI's served-from-the-browser pass, the scratch-home image match); trai
 `train --restore`); qa (QA_LOAD rows, the cold rows read-only, 679.4 with docs); docs (guide, walkthroughs,
 contribution guide, blog draft, ticket notes).
 
-**Runs where (22:04 UTC):** tmux `tt-robotics-v3`: core, train, ui, qa, docs (cli, policy and data done). Vision on
-chip 0 (21000-21003), speech on chip 1 (21010-21012), the LLM on chip 2 (21020), X-VLA on chip 3 (20000), all ready
-since train's window ended at 21:40. 22:10-22:30 UTC: core has chip 3 to serve X-VLA from the Models page (676.UI;
-X-VLA down 2-5 minutes of it). Known: the reference app on :8711 answers with a "web not built" line instead of the
-UI (qa F12, core restarts it from the team's tt). GR00T N1.5, N1.6 and N1.7 all stall at load on this box.
+**Runs where (22:15 UTC):** tmux `tt-robotics-v3`: core, train, ui, qa, docs (cli, policy and data done). Vision on
+chip 0 (21000-21003), speech on chip 1 (21010-21012), the LLM on chip 2 (21020), X-VLA on chip 3 (20000). Chip 3:
+core 22:10-22:30 UTC (X-VLA stopped and served again from the Models page, 676.UI), then docs 22:32-22:42 (the
+walkthrough's stop and serve through `tt robotics`), then ui (a chip run from Train, a loaded Bench). The reference
+app on :8711 serves the UI again (qa F12, fixed 21:59). GR00T N1.5, N1.6 and N1.7 all stall at load on this box.
 
 **Needs you:** nothing blocking now. Findings to pass on: GR00T N1.5, N1.6 and N1.7 stall at load on this box
 (`evidence/policy/bundles-on-qb2.md`); the vision co-host hangs under bursts of concurrent requests
-(`evidence/core/vision-cohost-hang.md`); tt-cli has no timeout on its tt-smi probe (`tickets/tt-cli-smi-timeout.md`);
+(`evidence/core/vision-cohost-hang.md`); tt-cli has no timeout on its tt-smi probe (`tickets/tt-cli-smi-timeout.md`); the gpt-oss bundle's container
+health check probes port 8000 inside while the stack serves it on 21020, so docker calls a healthy LLM "unhealthy"
+after 30 minutes (for the bundle's author);
 regen-cx's `tt-lab` (your other team on this box) opened all four chips the moment train freed them at 21:14
 (`tt-lab check --device`, then `tt-lab run --hf gpt-oss-20b --chips 1` on chip 0), which blocked the restore and
 left chip 0's firmware failing to start; please ask it to keep to chips it was given while our demo stack comes
