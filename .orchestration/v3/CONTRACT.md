@@ -60,8 +60,8 @@ file in its first slice.
 |---|---|---|
 | `tt_robotics.robotics.catalog` | core | built: `list_models(all=False, cached=False, refresh=False) -> Listing` (`.models: list[ModelRow]`, `.to_dict()` = the `list --json` / API shape); `device_config() -> str \| None` (this box's tt device config from sysfs, `p300x2` here; `TT_ROBOTICS_HW` overrides; never runs tt-smi, v3 D17) |
 | `tt_robotics.robotics.tools` | core | built: `tt()` = `TT_ROBOTICS_TT`, else PATH (v3 D16) |
-| `tt_robotics.robotics.running` | core | `running() -> list[RunningModel]`; `resolve(model: str | None) -> RunningModel` (raises `NoPolicy`, `Ambiguous`) |
-| `tt_robotics.robotics.serving` | core | `serve_argv(model, **flags) -> list[str]`; `stop(name)`; `logs(name, follow)`; stacks: `stack_up/down/status(path)` |
+| `tt_robotics.robotics.running` | core | built (core slice 3): `running(probe=True) -> list[RunningModel]` (from `tt model ps --json --no-probe` + docker's containers; co-host members from the co-host's status endpoint); `resolve(name, rows=None) -> list[RunningModel]` (an instance or co-host name, a bundle id, an endpoint URL or a container; raises `NotRunning`); `free_chips(rows) -> list[int]` (sysfs); `judge(...)` the health rule. Picking "the one policy that runs" for a MODEL-less verb is policy's (`resolve` gives the rows). |
+| `tt_robotics.robotics.serving` | core | built: `serve_argv(model, device_id=, port=, profile=, yes=, dry_run=, detach=, offline=, json=, extra=) -> list[str]` (`tt serve …`); `role_of(model) -> "policy"\|"perception"\|None` (kept catalog copy, no tt call); `running_container(model, container=None)`. Stop and logs are the CLI's (`tt model stop\|logs`, a tail via `docker logs`). Stacks: step 6. |
 | `tt_robotics.robotics.policy` | policy | built (policy slice 1): `client.connect(url=None, recorded=None, record=None) -> PolicyClient` (`health() info() demo() predict(body) -> Reply reset() wire(body)`; `.contract` "full", or "reduced" for the X-VLA adapter); `client.target(model) -> url` (URL as is, else core's `running.resolve`); `contract.validate(kind, doc) -> [FieldError]`, `contract.parse(kind, doc)`, `contract.validate_observation(body, inputs) -> [FieldError]`; `spec.describe(info, url, contract) -> Spec`; `check.run(client, observation=None) -> CheckResult`; `bench.run(client, n, rate_hz, warmup, observation, execute, control_hz, load=Load|None) -> BenchResult`; `load.Load(cpu=None, perception=True)` |
 | `tt_robotics.robotics.chips` | train | built (train): `chip_ids()`; `holders(watchers=None, include_claims=True) -> dict[int, Holder \| None]` from the driver's `/proc/driver/tenstorrent/N/pids` (every user's processes; a container's by its cgroup), containers given a chip (`--device` or tt-model's devices label) and TT-Robotics claims; telemetry readers are watchers, not holders; what cannot be seen is held by `unknown`; never opens a node (v3 D17); `free()`; `facts(chip)` (sysfs: card, firmware, temp_c, power_w); `board()` (the `/chips` shape); `claim(chips, label, allow=()) -> Claim` (box-wide flock per chip in /tmp, then a look; raises `ChipBusy(busy)` naming holders, `NoSuchChip`) |
 | `tt_robotics.robotics.train` | train | built (train): `tasks() -> list[Task]`; `task(name)`; `job_from_options(task, **config)`, `read_job(path)`; `plan(job, out=None) -> Plan` (task defaults, backend `tt`\|`cpu`, chips: the asked ones or the first free one; raises `Failure` with exit codes 2/7); `run(plan, ui, on_event, on_stop) -> TrainRun` (installs what it needs, claims the chips for the run, follows `driver.py`'s events); `runs(limit) -> [TrainRun]`; `tool.ensure(components, ui)`, `tool.status()` (components `base`, `tt`, `sim`) |
@@ -79,12 +79,20 @@ Shapes (JSON as the API returns them; dataclasses in Python):
 // catalog: where and when the rows were read; stale = tt failed now and these rows are from fetched_at
 {"device": "p300x2", "command": "tt model list --include-unverified --json --hw p300x2", "fetched_at": 1797000000.0,
  "age_s": 12.0, "stale": false, "error": null, "filter": "pipeline_tag"}               // or "known ids" (older tt)
-// RunningModel (status) — one per model; a co-host member is its own row
-{"name": "gr00t", "model": "changh95/GR00T-N1.7-3B-p150", "role": "policy", "group": null,
+// status --json and GET /status (built, core slice 3): {"models": [RunningModel], "app": {running, url, version,
+//   command}, "free_chips": [3], "command": "tt robotics status"}
+// RunningModel — one per model; a co-host member is its own row (name = member, group = its co-host's instance name)
+{"name": "xvla-base-p150", "model": "changh95/xvla-base-p150", "role": "policy", "group": null,   // role: policy | perception | null
  "chips": [3], "endpoint": "http://127.0.0.1:21030", "health": "ready",               // ready | busy | starting | down
- "uptime_s": 5400, "container": "tt-model-gr00t-n1.7-3b-p150-default", "stack": null,   // stack = deployment name, if any
- "started_by": "tt-robotics",                                                           // or "tt", "other"
- "commands": {"logs": "tt robotics logs gr00t", "stop": "tt robotics stop gr00t"}}
+ "why": "answers",                                                                      // what the health rests on
+ "uptime_s": 260, "container": "tt-model-xvla-base-p150-default", "stack": null,       // the reference stack's groups: "reference"
+ "started_by": "tt",                                                                    // tt-robotics (demo up) | tt | other
+ "commands": {"logs": "tt robotics logs xvla-base-p150", "stop": "tt robotics stop xvla-base-p150"}}
+// Instance names: a co-host member's name (hamer), the reference stack's group (vision, speech, llm, gr00t), else
+// tt-model's name for the container (its org.tenstorrent.tt-model label). A member's commands name its co-host.
+// Health: ready = answers (and the co-host says ready); busy = a co-host member holding the chip (device_owner) or a
+// check timed out from a model that answered in the last 120 s (run/health.json); starting = not answered since its
+// container started, up to 1 h; down = anything else.
 // Spec (spec --json; built, policy slice 1, documented in docs/POLICY-SERVER.md): read from /info, never per-model code
 {"model": "NVIDIA Isaac GR00T N1.7-3B", "name": "GR00T-N1.7-3B-p150", "url": "http://127.0.0.1:21030",
  "contract": "full", "embodiment": "...",                                               // "full" | "reduced" (adapter)
@@ -100,14 +108,14 @@ Shapes (JSON as the API returns them; dataclasses in Python):
  "horizon": 40, "actions": {"joint_position": [40, 7]},
  "errors": [{"field": "images.wrist_image_left", "problem": "missing camera", "expected": "...", "got": "..."}],
  "timing_ms": {"client": 71.2, "server": 63.0, "device": 58.1}, "curl": "curl -sS ... --data-binary @FILE",
- "payload": "FILE", "notes": []}
+ "payload": "FILE", "notes": []}       // ok false: also "error" (a failure card listing each field), exit 1
 // BenchResult (bench --json)
 {"model": "...", "url": "...", "contract": "full", "n": 100, "rate_hz": null, "achieved_hz": 10.6, "errors": 0,
  "latency_ms": {"client": {"p50": 0, "p95": 0, "max": 0, "mean": 0, "n": 100}, "server": {...}, "device": {...} | null},
  "horizon": 40, "control": {"latency_ms": 94.0, "horizon": 40, "execute": 40, "requery_hz": 10.6,
    "supported_control_hz": 425.5, "at_hz": {"control_hz": 15, "chunk_s": 2.667, "stale_actions": 2,
    "fresh_actions": 38, "keeps_up": true, "blocking_hz": 14.5} | null, "explain": "..."},
- "load": false, "loaded": null,       // --load: {latency_ms, errors, achieved_hz, n, rate_hz, control, load: {cpu_processes, cores, perception: {requests, per_s, not_answering}, loadavg_1m, seconds}}
+ "load": false, "loaded": null,       // --load: {latency_ms, errors, achieved_hz, n (completed), stopped_early, rate_hz, control, load: {cpu_processes (default half the cores), cores, perception: {requests, per_s, not_answering}, loadavg_1m_before, loadavg_1m, seconds}}; the loaded run stops at --load-seconds (60)
  "notes": []}
 // Holder (chips): kind "model" (a tt-model container) | "container" | "process" | "claim" (ours: true) | "unknown"
 {"chip": 0, "kind": "model", "name": "tt-model-cohost-vision-p150", "pid": 4180684, "since": "2026-12-10T02:22:15Z",
@@ -122,6 +130,7 @@ Shapes (JSON as the API returns them; dataclasses in Python):
  "state": "done", "iteration": 100, "iterations": 100, "reward": 500.0, "episode_length": 500.0, "elapsed_s": 21.2,
  "checkpoint": "…/model_99.pt", "num_envs": 1024, "num_steps": 24, "seed": 0, "dir": "…/data/train/tr_…", "log": "…/train.log",
  "started_at": "…Z", "finished_at": "…Z", "pid": null, "container": null,           // tt: the trainer container's name
+ "machine": {"cpus": 16, "load_1m_start": 3.1, "load_1m_end": 3.4},                   // what else ran: the CPU side shares the box
  "error": null,                                                                        // {exit_code, type, message, evidence}
  "job": {"kind": "train", "inputs": {"task": "cartpole", "config": {"backend": "cpu"}}, "target": "local",
          "outputs": {"checkpoint": "…/model_99.pt"}}}
@@ -144,16 +153,19 @@ routers as `_IncludedRouter`: test a route through `app.openapi()["paths"]` or a
 
 Instant reads return data; actions return `{"job": Job}` with `job.cli` = the exact `tt robotics …` command, its log
 streamed through the existing `/api/jobs/{id}/log?after=` and `/ws/jobs/{id}`, and `job.result` = the command's
-`--json` output. Owner of the generic runner (`jobs.run_command(argv, kind)`): core. Owner of each endpoint: the
+`--json` output. Owner of the generic runner (`jobs.run_command(argv, kind) -> Job`, built in slice 2: argv as
+`commands.render_robotics(..., json=True)` makes it; `job.cli` is it without `--json`; it runs this install's CLI with
+`--json`, stderr lines are the job log, stdout JSON the result, a non-zero exit the command's own failure card; cancel
+= SIGTERM then SIGKILL to its process group; callable from sync endpoints): core. Owner of each endpoint: the
 card that owns the command.
 
 | Method, path | Owner | Body / query → result |
 |---|---|---|
 | GET `/models?all=&cached=&refresh=` | core | built: `{models: [ModelRow], catalog}` as `list --json`; 502 `catalog_unavailable` (`detail.next_step` = the tt command) when tt fails and no earlier copy exists |
-| GET `/status` | core | `{models: [RunningModel], app: {...}}` |
-| POST `/serve` | core | `{model?, stack?, yes?, offline?}` → `{job}` |
-| POST `/stop` | core | `{name?, stack?}` → `{job}` |
-| GET `/logs/{name}?tail=` | core | `{lines: [...]}` (follow through a job: POST `/logs/{name}/follow` → `{job}`) |
+| GET `/status` | core | built: the `status --json` document above; 502 `status_unavailable` when tt cannot be read |
+| POST `/serve` | core | built (slice 2): `{model, yes?, offline?, device_id?, port?, profile?}` → `{job, command}` (kind `serve`; result `{ok, name, model, chips, endpoint, container, ready, command, tt}`); 409 `confirm_required` (`detail.risks`, `detail.next_step` = the `--yes` command); 409 `already_running` (`detail.container`, `detail.chips`); 404 `not_found` (not in `list`); 400 without a model, 400 `unsupported` for `stack` until step 6 |
+| POST `/stop` | core | built: `{name}` → `{job, command}` (kind `stop`, runs `tt robotics stop NAME --json`); 404 `not_found`; 400 `cohost_member` (`detail.group`, `detail.next_step` = stop the co-host); 400 `unsupported` for `stack` until step 6 |
+| GET `/logs/{name}?tail=200` | core | built: `{name, lines, command, code}` (the container's last lines; a member's are its co-host's; `command` = `tt robotics logs NAME --follow`); 404 `not_found`. No follow job (poll this). |
 | POST `/demo/{up,down}`, GET `/demo/status` | core | `{job}` / the `demo status --json` shape |
 | GET `/spec?model=` | policy | built (`robotics/policy/api.py`): `Spec` + `command`; 404 `no_policy`, 409 `ambiguous`, 502 `unreachable` / `not_on_contract`, 503 `starting` (`error.detail.next_step`) |
 | POST `/check` | policy | built: `{model?, observation?}` → `{job}` running `tt robotics check [MODEL] [--observation FILE] --json` (result `CheckResult`); needs core's `jobs.run_command(argv, kind)` (501 without it) |

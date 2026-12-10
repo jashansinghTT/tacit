@@ -1,36 +1,34 @@
 # Status: core
 
 State: review
-Updated: 2026-12-10 18:45 UTC
+Updated: 2026-12-10 19:15 UTC
 
 ## Works
 
-- Slice 1 (DEVSTACK-675) merged into main (a35ea54): command layout, `demo`, aliases, `ui`, `logs JOB`, renderer
-  writes `tt robotics …`, `tt robotics list` + GET /api/robotics/models.
-- Slice 2 (DEVSTACK-676) on `v3/core` 5cb12ec, in review: `tt robotics serve` (tt serve with the same flags; next
-  steps only after a real start), `jobs.run_command(argv, kind)` (policy/train's shape; works from sync endpoints),
-  POST /api/robotics/serve (409 confirm_required / already_running, 404, 400). Handoff: `handoff.md`.
-- Suites on 5cb12ec (worktree venv): backend 288 passed / 1 skipped, contract 91 passed.
-- Human pass A 18:39Z (`evidence/core/676-human-a.{sh,txt}`, `676-human.md`): dry run identical to `tt serve`,
-  same tt-model command; tt's confirmation shown and declined (nothing served); `--json` refusal card; API refusals.
+- Slice 1 (DEVSTACK-675) on main (a35ea54): layout, `demo`, aliases, `ui`, renderer, `list` + GET /models.
+- Slice 2 (DEVSTACK-676) on main (617c7f1): `serve`, `jobs.run_command`, POST /serve. 676.1 PASS through policy's
+  X-VLA serve with `tt robotics serve` (18:57Z, evidence/policy/serve-xvla.log).
+- Slice 3 (DEVSTACK-677) on `v3/core` 2fed08b, in review: `status` (one row per model incl. co-host members, probed
+  health ready/busy/starting/down with reasons, app, free chips), `stop NAME`, `logs NAME`, GET /status, POST /stop,
+  GET /logs/{name}. Suites: backend 308 passed / 1 skipped, contract 91. Human pass `evidence/core/677-human.*`:
+  677.1, .2, .4, .5 PASS. Handoff: `handoff.md`.
 
 ## Next
 
-1. After review: step 4, `status`/`stop`/`logs NAME` (677): health by probing each endpoint (never docker's health
-   field), busy via a persisted last-ok time, co-host members as rows; GET /status, POST /stop, GET /logs/{name}
-   per ui's IA. Then steps 5-6 (demo on `stacks/reference.yaml`, `serve --stack`, GET /stacks; tt-model lookup D16).
-2. 676.1 real serve on a chip: see Blockers.
+1. After review: steps 5-6 together (stack file): `stacks/reference.yaml`, `demo up/down` through tt-model deploy,
+   `serve/stop --stack` (674, 676.2, 677.3), GET /api/robotics/stacks, tt-model lookup per D16, remove
+   `deploy/stack.sh`, `pull-models.sh`, `stack.yaml` and hard-coded paths, docs/LIFECYCLE.md.
 
 ## Blockers
 
-- 676.1 (a real serve to a ready card) needs a free chip: chips 0-2 run the reference stack, and this session's
-  permission guard refused stopping the running speech co-host to re-serve it (18:39Z); chip 3 is policy's/train's.
-  Asked the lead for a chip-3 window or policy's X-VLA serve through `tt robotics serve`.
+None for code. The cold `demo down`/`up` human pass (679.1-679.3) must stop and start the stack: the session's guard
+refused stopping a running model at 18:39Z; asked the lead how that pass is to be run.
 
 ## For the lead
 
-- CONTRACT 3 additions in handoff.md (run_command as built; POST /serve errors).
-- Out of my scope, still `tt tacit …`: sim/ messages, docs/*.md other than LIFECYCLE, tests/e2e/v2, web pages.
+- Vision co-host (chip 0) unresponsive since 19:02:40Z (100% CPU, every port times out; three apps were calling it,
+  :18714 not ours). Untouched. Your call, or tell me to restart it through tt.
+- CONTRACT 2/3 updated in ~/tacit for running/status/stop/logs and POST /serve + the runner (uncommitted, yours).
 
 ## Needs the user
 

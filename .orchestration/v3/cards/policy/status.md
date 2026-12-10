@@ -1,33 +1,30 @@
 # Status: policy
 
 State: running
-Updated: 2026-12-10 18:11 UTC
+Updated: 2026-12-10 19:07 UTC
 
 ## Works
 
-Committed on v3/policy (6 commits, d787916..48904b2):
-- Contract (681): pydantic models in robotics/policy/contract.py -> schemas/policy-server/*.schema.json (drift test),
-  docs/POLICY-SERVER.md. Fixtures for N1.5, N1.6, N1.7, xvla-base in tests/fixtures/policy/ (derived from each
-  bundle's code at pinned revisions, labelled in source.json); all four pass the device-free check
-  (`tt-robotics check --recorded DIR`), X-VLA through the one documented adapter ("reduced").
-- Reference server (sim serve.py) on the contract: /health status+device cpu, structured /info, /demo with the
-  training framework's output, /reset, contract /predict (old {"obs"} still works), timing_ms.device labelled CPU.
-- spec (682), check (683: --observation, --print curl, --record/--recorded, field-named errors incl. server
-  refusals), bench (684 quiet: client/server/device p50/p95/max, control-rate formula), API router
-  robotics/policy/api.py (GET spec, POST check/bench as jobs via core's jobs.run_command).
-- X-VLA contract patch for the bundle author: evidence/policy/xvla-contract.patch (+ .md); device-free check of the
-  patched server passes with contract "full" (xvla-patch-check.txt).
-- Chip 3: hung GR00T N1.7 stopped through tt at 17:58Z (evidence/policy/chip3-n17-stop.log, bundles-on-qb2.md).
-- Tests (borrowed v2-qa interpreter + PYTHONPATH, own venv still installing): backend/tests 274 passed 2 skipped
-  before the bench/API commits; backend/tests/test_policy.py now 42 passed; sim tests/test_serve.py 10 passed.
+v3/policy at 03fe7c0 (main 617c7f1 merged in). Contract + schemas + docs/POLICY-SERVER.md; fixtures for the four
+Hub bundles (GR00T derived and labelled; X-VLA recorded from chip 3); reference server on the contract; spec
+(+ --recorded), check (--observation, --print, --record, --recorded; failing --json carries a card naming fields),
+bench (quiet, --rate, --execute, --control-hz; --load bounded by --load-seconds, half the cores, orphan-proof),
+API router robotics/policy/api.py running through core's jobs.run_command / render_robotics.
+
+Real policy on this box: X-VLA serves on chip 3 (boot 66 s cold, 19.8 s warm via `tt-robotics serve`); spec,
+check, pasted curl, recorded fixture, three quiet benches (client p50 128.7/128.0/121.4 ms, within 3.7 %).
+GR00T N1.7 and N1.6 stall at load (stopped through tt); N1.5 pulled, not tried (chip 3 kept for X-VLA, D27).
+Evidence: evidence/policy/{bundles-on-qb2.md, 681-human.md, 682-human.md, 683-human.md, 676-1-serve-xvla.md,
+human-pass-raw.txt, bench-xvla-quiet-*.json, xvla-contract.patch(+.md, check), tt-model-check.md}.
+
+Suites (own .venv, 18:41-18:45 UTC, before the merge): backend 287 passed 1 skipped, contract 90, sim 174 passed
+6 skipped; test_policy.py now 48 passed. Full rerun before review.
 
 ## Next
 
-1. GR00T N1.6 on chip 3: container up since 18:06:40Z, last log 18:06:48 "Loading pipeline" (running, 105% CPU).
-   If no new line by ~18:27Z, stop through tt and record where it stopped; then N1.5, then X-VLA.
-2. With a GR00T serving: record fixtures from it (check --record), spec/check/bench on it, three quiet bench runs.
-3. bench --load (needs core's perception stack window from the lead).
-4. Own .venv (PyPI ~60 KB/s; pinned to the uv cache), then the gate suites with it, human pass, verification-loop.
+1. Chip 3 is lent to train (v3 D27) until 19:36 UTC; then tt-robotics serve X-VLA again, ask the lead for the
+   --load window (bounded ~90 s), run it, write 684-human.md.
+2. Full suites on the final commit, verification-loop report, handoff.md, State: review. Leave X-VLA serving.
 
 ## Blockers
 
@@ -35,11 +32,14 @@ None.
 
 ## For the lead
 
-- cli/__init__.py: my 3-line registration block stays for local testing; drop it for core's list at merge (v3 D20).
-- api.py's check/bench need core's jobs.run_command(argv, kind) (returns a Job with to_dict); until then they
-  answer 501 in my branch (tests fake the runner).
+- core: run_command drops a failed command's stdout JSON (asked to keep it as job.result; check --json now also
+  carries an 'error' card naming the fields). The ready card's next step `tt-robotics spec <hub id>` exits 2
+  until running.resolve lands (by URL it works).
+- Pre-existing: pre-rename checkpoints ('tacit-bc-chunk-mlp/1') are refused by sim policy.py.
+- N1.5 on chip 3 is untried (pulled): say if you want a 25-min attempt (20-min stall rule) at some point.
 
 ## Needs the user
 
-- Hyunggi Chang: review/publish the X-VLA contract patch (evidence/policy/xvla-contract.patch); agree the contract
-  (681.1) and its publication in tt-model-manager docs.
+- Hyunggi Chang: GR00T N1.6 and N1.7 stall at load on this box (bundles-on-qb2.md); review/publish the X-VLA
+  contract patch; agree the contract (681.1) and publish it in tt-model-manager docs.
+- tt-model-manager: tt model check on a robotics bundle should send /demo's request (683.4, tt-model-check.md).

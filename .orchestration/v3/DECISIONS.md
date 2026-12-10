@@ -179,3 +179,53 @@ Numbered, newest last, one paragraph each: what was decided and why. Cite them a
     X-VLA bundle without the chip and works device-free. Why: train's run is short and decides whether its chip path
     works on this box (680.2-680.4), X-VLA needs its download first anyway, and the chip would otherwise sit idle.
 
+25. **Which staged card gets the next slot (lead, 2026-12-10).** The plan enables qa after core's first merge and
+    data when cli is done, but five workers are already enabled and not done (core, policy, train, ui, cli), the limit
+    in LEAD.md. So: when cli is done its slot goes to data (686 is a whole ticket that nobody else covers), and qa
+    takes the next slot that frees; until then the lead's own pass at each merge (fresh `bash -l`, the slice's
+    commands, a browser for UI; `evidence/lead/`) stands in for qa's. docs follows when policy and train each have a
+    slice on main.
+
+26. **The lead fixes what a merge breaks on main, in the smallest commit (lead, 2026-12-10).** Merging core slice 1
+    left main's browser suite at 13 failures: the renderer writes `tt robotics demo …` now (D11), the e2e suite
+    still expected `tt tacit …`, and five pages hard-coded `tt tacit` commands that no longer exist. The lead
+    updated those strings on main (cc0c7b7) rather than wait for ui's next merge, so main stays green and a person
+    never copies a dead command; ui merges main and keeps main's strings where they conflict.
+
+27. **Chip 3 and the host this evening: X-VLA measurements, then train's window, then X-VLA again (lead, 2026-12-10).**
+    X-VLA is the only real Blackhole policy that serves here (started in about a minute, 18:53 UTC), and train is
+    ready for its first chip runs. Order: (1) policy re-serves X-VLA through `tt robotics serve` (676.1), records its
+    fixtures and runs spec, check and three quiet benches, then its `--load` bench: read-only requests to the vision
+    co-host on chip 0 and the host cores loaded for at most 2 minutes, announced to core and the lead before and
+    after, and never while train measures; policy aims to be done by 19:45 UTC. (2) policy stops X-VLA through tt
+    and hands chip 3 to train for 30 minutes (isolation probe, first 1-chip run, a real Ctrl-C); train hands it back.
+    (3) policy serves X-VLA again (about a minute) and leaves it serving for sim, the UI and qa. Why: stopping and
+    starting X-VLA costs a minute, so both cards get clean, unshared time on the chip, and nobody's numbers are
+    measured on a loaded host by accident.
+    Amended 19:05 UTC: the first `--load` run overran (18:59:08-19:04:08, killed by its own 300 s timeout, no result;
+    the box was already at load about 11 and the extra processes starved X-VLA's host-side image encoder). The loaded
+    measurement now stops itself (60 s by default, whatever count completes) and loads half the cores by default;
+    its rerun (bounded in code, 0dbe842) comes after train's window (chip 3 lent to train 19:06-19:36 UTC), with
+    X-VLA serving again and no other card measuring.
+
+28. **The vision co-host hung under our load burst: core restarts it through tt; loaded runs cap their concurrency
+    (lead, 2026-12-10).** Chip 0's vision co-host (HaMeR, Gaze-LLE, RF-DETR, VGGT in one process) has answered nothing
+    since 19:02:40 UTC, all five ports time out, one thread spins at about 110% CPU, and connections pile up; the hang
+    began inside policy's overrunning `--load` run, which sent bursts of concurrent `/predict`. The stack is the
+    team's to restart through tt (D2): core stops only the vision group through tt/tt-model and serves it again
+    (speech, gpt-oss and the app on :8710 untouched), checks all five ports answer, and records it. A loaded bench
+    keeps at most one request in flight per perception member, checks the co-host answers before it starts, and stops
+    the moment it stops answering. That a co-host can hang under concurrent requests is a finding for tt-cohost's
+    owner (through the user), written in `evidence/core/`. Clients outside this team (the app on :18714 and another
+    session's uvicorn) also call this co-host; a restart briefly drops them too, and it is down for them already.
+
+29. **Stopping the running demo stack: try once with the reason, never route around a refusal (lead, 2026-12-10).**
+    `demo down`/`up` from cold (679.1, 679.2, steps 5-6) and restarting the hung vision co-host (D28) both stop models
+    that serve now. The user gave the team this stack (D2), but core's session guard refused a stop once already, and
+    the co-hosts also serve clients outside this team (the app on :18714, another session's server). So: core runs the
+    stop through tt with the reason stated (D2, D28); if a guard refuses, core stops there and reports the wording, and
+    no other session repeats the attempt. The refused rows become NOT RUN: Needs you (the user's go-ahead to stop the
+    shared demo stack), and meanwhile core proves what needs no cold stop: a second `demo up` says "already running",
+    a held chip is refused by name, rollback and `down` of only what `up` started run in tests and on fakes. The cold
+    cycle is scheduled after this evening's chip-3 work, when no card is measuring.
+

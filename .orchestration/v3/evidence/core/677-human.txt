@@ -1,0 +1,167 @@
+# 677 human pass, Thu Dec 10 07:14:12 PM UTC 2026, branch 2fed08b + worktree
+
+$ tt-robotics status --help
+# 19:14:12Z
+                                                                                                                                                                          
+ Usage: tt-robotics status [OPTIONS]                                                                                                                                      
+                                                                                                                                                                          
+ Every model this box serves: one row per model (each co-host member too), its chips, endpoint and health.                                                                
+                                                                                                                                                                          
+ Health is probed now: ready, busy (running a request), starting, or down; why is said for each row that is not                                                           
+ ready. Then the reference app and the free chips. Starts and stops nothing; exits 0 even when nothing runs.                                                              
+                                                                                                                                                                          
+╭─ Options ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
+│ --json          <bool>  Print the status as JSON on stdout.                                                                                                            │
+│ --help  -h      <bool>  Show this message and exit.                                                                                                                    │
+╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+
+[exit 0]
+
+$ tt-robotics ui >/dev/null
+# 19:14:12Z
+ ✓ app  http://127.0.0.1:8711 · log /tmp/core-677-home.pdF5/logs/app.log  1.8s
+   From another machine: ssh -L 8711:127.0.0.1:8711 <this box>, then open http://127.0.0.1:8711
+[exit 0]
+
+$ time tt-robotics status
+# 19:14:14Z
+NAME     MODEL                                     ROLE        CHIPS  HEALTH  ENDPOINT                   UPTIME   GROUP
+hamer    HaMeR                                     perception  0      down    http://127.0.0.1:21000     16h 52m  vision (reference)
+gaze     Gaze-LLE                                  perception  0      down    http://127.0.0.1:21001     16h 52m  vision (reference)
+rfdetr   RF-DETR                                   perception  0      down    http://127.0.0.1:21002     16h 52m  vision (reference)
+vggt     VGGT-1B                                   perception  0      down    http://127.0.0.1:21003     16h 52m  vision (reference)
+whisper  Whisper large-v3                          perception  1      ready   http://127.0.0.1:21010     17h 24m  speech (reference)
+s2pro    S2 Pro                                    -           1      ready   http://127.0.0.1:21011     17h 24m  speech (reference)
+music3   MiniMax Music 3                           -           1      ready   http://127.0.0.1:21012     17h 24m  speech (reference)
+llm      jashansinghTT/gpt-oss-20b-blackhole-fast  -           2      ready   http://127.0.0.1:21020/v1  17h 24m  (reference)
+   hamer: down, not answering (no answer in 2 s: a long request, or hung)
+   gaze: down, not answering (no answer in 2 s: a long request, or hung)
+   rfdetr: down, not answering (no answer in 2 s: a long request, or hung)
+   vggt: down, not answering (no answer in 2 s: a long request, or hung)
+   Reference app: running at http://127.0.0.1:8711
+   Free chips: 3
+
+real	0m4.471s
+user	0m0.418s
+sys	0m0.055s
+[exit 0]
+
+$ TT_ROBOTICS_FRONTEND=tt tt-robotics status 2>&1 >/dev/null
+# 19:14:19Z
+   hamer: down, not answering (no answer in 2 s: a long request, or hung)
+   gaze: down, not answering (no answer in 2 s: a long request, or hung)
+   rfdetr: down, not answering (no answer in 2 s: a long request, or hung)
+   vggt: down, not answering (no answer in 2 s: a long request, or hung)
+   Reference app: running at http://127.0.0.1:8711
+   Free chips: 3
+[exit 0]
+
+$ docker ps --format "{{.Names}} {{.Ports}}" | grep tt-model | cut -c1-160; for c in $(docker ps --format "{{.Names}}" | grep tt-model); do echo "$c $(docker inspect $c --format "{{range .HostConfig.Devices}}{{.PathOnHost}} {{end}}")"; done
+# 19:14:23Z
+tt-model-cohost-vision-p150 0.0.0.0:21000-21004->21000-21004/tcp, [::]:21000-21004->21000-21004/tcp
+tt-model-cohost-speech-blackhole-p150 0.0.0.0:21010-21013->21010-21013/tcp, [::]:21010-21013->21010-21013/tcp
+tt-model-gpt-oss-20b-blackhole-fast-p150 8000/tcp, 0.0.0.0:21020->21020/tcp, [::]:21020->21020/tcp
+tt-model-cohost-vision-p150 /dev/tenstorrent/0 
+tt-model-cohost-speech-blackhole-p150 /dev/tenstorrent/1 
+tt-model-gpt-oss-20b-blackhole-fast-p150 /dev/tenstorrent/2 
+[exit 0]
+
+$ tt-robotics status --json | python3 -c "import json,sys; d=json.load(sys.stdin); print(sorted(d)); print(d[\"app\"]); print(\"free\", d[\"free_chips\"]); [print(m) for m in d[\"models\"][-2:]]"
+# 19:14:23Z
+['app', 'command', 'free_chips', 'models']
+{'running': True, 'url': 'http://127.0.0.1:8711', 'version': '2.0.0b2', 'command': 'tt-robotics ui'}
+free [3]
+{'name': 'music3', 'model': 'MiniMax Music 3', 'role': None, 'group': 'speech', 'chips': [1], 'endpoint': 'http://127.0.0.1:21012', 'health': 'ready', 'why': 'answers', 'uptime_s': 62707, 'container': 'tt-model-cohost-speech-blackhole-p150', 'stack': 'reference', 'started_by': 'tt', 'commands': {'logs': 'tt robotics logs speech', 'stop': 'tt robotics stop speech'}}
+{'name': 'llm', 'model': 'jashansinghTT/gpt-oss-20b-blackhole-fast', 'role': None, 'group': None, 'chips': [2], 'endpoint': 'http://127.0.0.1:21020/v1', 'health': 'ready', 'why': 'answers', 'uptime_s': 62707, 'container': 'tt-model-gpt-oss-20b-blackhole-fast-p150', 'stack': 'reference', 'started_by': 'tt', 'commands': {'logs': 'tt robotics logs llm', 'stop': 'tt robotics stop llm'}}
+[exit 0]
+
+$ TEXT="A robot learns a task by watching a person do it. Then it practises in simulation."; (curl -sS -m 300 -o /tmp/core-677-tts.wav -w "tts: HTTP %{http_code} in %{time_total} s\n" -H "content-type: application/json" -d "{\"text\": \"$TEXT\", \"format\": \"wav\"}" http://127.0.0.1:21011/v1/tts &) ; for i in $(seq 1 90); do sleep 1; H=$(tt-robotics status --json | python3 -c "import json,sys; d={m[\"name\"]: m for m in json.load(sys.stdin)[\"models\"]}; s=d[\"s2pro\"]; print(s[\"health\"], \"-\", s[\"why\"], \"| whisper\", d[\"whisper\"][\"health\"])"); echo "$(date -u +%H:%M:%S) s2pro $H"; [ $i -gt 2 ] && [ "${H%% *}" = ready ] && break; done; sleep 1; ls -la /tmp/core-677-tts.wav
+# 19:14:28Z
+19:14:34 s2pro busy - running a request on the chip | whisper ready
+19:14:39 s2pro busy - running a request on the chip | whisper ready
+19:14:45 s2pro busy - running a request on the chip | whisper ready
+19:14:51 s2pro busy - running a request on the chip | whisper ready
+tts: HTTP 200 in 25.479538 s
+19:14:57 s2pro ready - answers | whisper ready
+-rw-rw---- 1 jashan jashan 516140 Dec 10 19:14 /tmp/core-677-tts.wav
+[exit 0]
+
+$ tt-robotics status 2>&1 | grep -E "^(NAME|whisper|s2pro|music3)"
+# 19:14:58Z
+NAME     MODEL                                     ROLE        CHIPS  HEALTH  ENDPOINT                   UPTIME   GROUP
+whisper  Whisper large-v3                          perception  1      ready   http://127.0.0.1:21010     17h 25m  speech (reference)
+s2pro    S2 Pro                                    -           1      ready   http://127.0.0.1:21011     17h 25m  speech (reference)
+music3   MiniMax Music 3                           -           1      ready   http://127.0.0.1:21012     17h 25m  speech (reference)
+[exit 0]
+
+$ tt-robotics logs xvla-base-p150 --tail 5
+# 19:15:02Z
+╭─ ✗ Nothing called xvla-base-p150 is running ───╮
+│                                                │
+│  Logs are read from a running model or a job.  │
+│  → See what runs: tt-robotics status           │
+│  → List the jobs: tt-robotics demo jobs        │
+│                                                │
+╰────────────────────────────────────────────────╯
+[exit 1]
+
+$ tt-robotics logs hamer --tail 3
+# 19:15:03Z
+   hamer runs in the co-host vision: this is the co-host's log, every member's lines
+   Running: docker logs --tail 3 tt-model-cohost-vision-p150
+INFO:     172.17.0.1:43652 - "POST /predict HTTP/1.1" 200 OK
+INFO:     172.17.0.1:35644 - "POST /predict HTTP/1.1" 200 OK
+INFO:     172.17.0.1:54920 - "POST /predict HTTP/1.1" 200 OK
+[exit 0]
+
+$ tt-robotics logs speech --json --tail 2
+# 19:15:03Z
+{
+  "name": "speech",
+  "lines": [
+    "INFO:     172.17.0.1:47254 - \"GET /v1/models HTTP/1.1\" 200 OK",
+    "INFO:     172.17.0.1:35046 - \"GET /health HTTP/1.1\" 200 OK"
+  ],
+  "command": "docker logs --tail 2 tt-model-cohost-speech-blackhole-p150"
+}
+[exit 0]
+
+$ tt-robotics stop whisper
+# 19:15:04Z
+╭─ ✗ whisper runs in the co-host speech with s2pro, music3 ──────╮
+│                                                                │
+│  A co-host's members share one container: they stop together.  │
+│  Nothing was stopped.                                          │
+│  → Stop all of them: tt-robotics stop speech                   │
+│                                                                │
+╰────────────────────────────────────────────────────────────────╯
+[exit 2]
+
+$ tt-robotics stop gr00t
+# 19:15:04Z
+╭─ ✗ Nothing called gr00t is running ───╮
+│                                       │
+│  Nothing was stopped.                 │
+│  → See what runs: tt-robotics status  │
+│                                       │
+╰───────────────────────────────────────╯
+[exit 1]
+
+$ URL=$(python3 -c "import json; print(json.load(open(\"$TT_ROBOTICS_HOME/run/app.json\"))[\"url\"])"); curl -sS $URL/api/robotics/status | python3 -c "import json,sys; d=json.load(sys.stdin); print(len(d[\"models\"]), \"rows;\", [(m[\"name\"], m[\"health\"]) for m in d[\"models\"]], d[\"command\"])"; curl -sS "$URL/api/robotics/logs/hamer?tail=2"; echo; for body in "{\"name\": \"whisper\"}" "{\"name\": \"gr00t\"}" "{}"; do echo "POST /stop $body"; curl -sS -X POST -H "content-type: application/json" -d "$body" $URL/api/robotics/stop; echo; done
+# 19:15:05Z
+8 rows; [('hamer', 'down'), ('gaze', 'down'), ('rfdetr', 'down'), ('vggt', 'down'), ('whisper', 'ready'), ('s2pro', 'ready'), ('music3', 'ready'), ('llm', 'ready')] tt-robotics status
+{"name":"hamer","lines":["INFO:     172.17.0.1:35644 - \"POST /predict HTTP/1.1\" 200 OK","INFO:     172.17.0.1:54920 - \"POST /predict HTTP/1.1\" 200 OK"],"command":"tt robotics logs hamer --follow","code":0}
+POST /stop {"name": "whisper"}
+{"error":{"code":"cohost_member","message":"whisper runs in the co-host speech with s2pro, music3; they stop together.","detail":{"group":"speech","next_step":"tt robotics stop speech"}}}
+POST /stop {"name": "gr00t"}
+{"error":{"code":"not_found","message":"Nothing called gr00t is running.","detail":{"next_step":"tt robotics status"}}}
+POST /stop {}
+{"error":{"code":"bad_request","message":"Say what to stop.","detail":{"next_step":"tt robotics status"}}}
+[exit 0]
+
+$ tt-robotics demo down
+# 19:15:10Z
+ ✓ app  stopped
+[exit 0]
+
+# done Thu Dec 10 07:15:11 PM UTC 2026
