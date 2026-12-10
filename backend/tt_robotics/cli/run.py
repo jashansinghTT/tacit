@@ -137,14 +137,23 @@ def status_dict(rows) -> dict:
 
 def print_status(out: dict) -> None:
     """The rows as a fixed-width table on stdout; the app, the free chips and why a row is not ready on stderr."""
-    from rich.console import Console
-    from rich.text import Text
-    con, ui = Console(highlight=False, soft_wrap=True), Ui()
-    rows = out["models"]
-    if not rows:
+    ui = Ui()
+    if not out["models"]:
         ui.say("Nothing is serving on this box.")
         ui.say(f"→ Serve a model: {prog()} serve MODEL ({prog()} list shows them)")
     else:
+        print_rows(out["models"])
+    a = out["app"]
+    ui.note(f"Reference app: running at {a['url']}" if a["running"] else f"Reference app: not running ({a['command']} starts it)")
+    ui.note(f"Free chips: {', '.join(map(str, out['free_chips']))}" if out["free_chips"] else "Free chips: none")
+
+
+def print_rows(rows: list[dict]) -> None:
+    """Status rows as a fixed-width table on stdout, and why each one that is not ready is not, on stderr."""
+    from rich.console import Console
+    from rich.text import Text
+    con, ui = Console(highlight=False, soft_wrap=True), Ui()
+    if rows:
         head = ["NAME", "MODEL", "ROLE", "CHIPS", "HEALTH", "ENDPOINT", "UPTIME", "GROUP"]
         cells = [[r["name"], r["model"], r["role"] or "-", ",".join(map(str, r["chips"])) or "-", r["health"], r["endpoint"],
                   elapsed(r["uptime_s"]) if r["uptime_s"] is not None else "-",
@@ -161,9 +170,118 @@ def print_status(out: dict) -> None:
         for r in rows:
             if r["health"] != "ready":
                 ui.note(f"{r['name']}: {r['health']}, {r['why']}")
-    a = out["app"]
-    ui.note(f"Reference app: running at {a['url']}" if a["running"] else f"Reference app: not running ({a['command']} starts it)")
-    ui.note(f"Free chips: {', '.join(map(str, out['free_chips']))}" if out["free_chips"] else "Free chips: none")
+
+
+def _stack_failure(e, name: str, *, keep_going: bool = False, verb: str = "serve") -> Failure:
+    from .ui import tilde
+    if e.code in (2, 7):
+        return Failure(str(e), detail=e.detail, consequence="Nothing was started or stopped.", code=e.code)
+    if verb == "serve" and e.log is None:     # refused before tt-model ran
+        consequence = "Nothing was started."
+    elif verb == "serve":
+        consequence = ("The instances that came up keep running; the ones that failed were stopped." if keep_going
+                       else "tt-model stopped what this run started; what ran before keeps running.")
+    else:
+        consequence = ""
+    return Failure(str(e), detail=e.detail, consequence=consequence,
+                   actions=[f"Read tt-model's output: less {tilde(e.log)}" if e.log else f"See what runs: {prog()} status",
+                            f"Try again: {prog()} {verb} --stack {name}"], log_path=e.log, code=e.code)
+
+
+def _stack_rows(states: list) -> list:
+    """The status rows of the stack's running instances (co-host members too)."""
+    from ..robotics import running
+    mine = {s["container"] for s in states if s["state"] == "running"}
+    return [r for r in running.running() if r.container in mine]
+
+
+def serve_stack(name: str, *, keep_going: bool, json_out: bool) -> int:
+    """`serve --stack`: reuse what runs, refuse a held chip by name, start the rest with `tt-model deploy up`, then
+    check every endpoint answers. Exit 0 only then."""
+    from ..robotics import stacks
+    from .ui import tilde
+    ui = Ui()
+    try:
+        st = stacks.load(name)
+        for s in stacks.plan(st):
+            chips = ",".join(map(str, s.chips or [])) or "auto"
+            if s.state == "running":
+                ui.row("○", f"{s.name:<10} chip {chips}  already running ({s.container}), reused", "muted")
+            elif s.state == "blocked":
+                ui.row("✗", f"{s.name:<10} chip {chips}  {s.why}", "error")
+            else:
+                ui.row("◉", f"{s.name:<10} chip {chips}  to start: {s.model}", "accent")
+        out = stacks.up(st, keep_going=keep_going, on_line=ui.note)
+        rows = _stack_rows(out["instances"])
+        bad = [r for r in rows if r.health not in ("ready", "busy")]
+        if bad:
+            raise stacks.StackError(f"{bad[0].group or bad[0].name} does not answer", instance=bad[0].group or bad[0].name,
+                                    detail=f"{bad[0].name}: {bad[0].health}, {bad[0].why}", log=out["log"])
+    except stacks.StackError as e:
+        f = _stack_failure(e, name, keep_going=keep_going)
+        ui.card(f)
+        if json_out:
+            emit_json({"ok": False, "error": f.to_dict(), "instance": e.instance})
+        return f.code
+    if json_out:
+        emit_json({"ok": True, **out, "models": [r.to_dict() for r in rows], "command": f"{prog()} serve --stack {name}"})
+        return 0
+    print_rows([r.to_dict() for r in rows])
+    ui.say(f"Stack {st.name}: every instance answers ({len(rows)} models; started: {', '.join(out['started']) or 'none'}; "
+           f"reused: {', '.join(out['reused']) or 'none'})", "success")
+    if out["started"]:
+        ui.note(f"tt-model's output: {tilde(out['log'])}")
+    ui.say(f"→ Stop what this stack started: {prog()} stop --stack {name}")
+    return 0
+
+
+def stop_stack(name: str, *, json_out: bool) -> int:
+    """`stop --stack`: stop what this stack started (`tt-model deploy down` on those instances), nothing else."""
+    from ..robotics import stacks
+    ui = Ui()
+    try:
+        st = stacks.load(name)
+        out = stacks.down(st, on_line=ui.note)
+    except stacks.StackError as e:
+        f = _stack_failure(e, name, verb="stop")
+        ui.card(f)
+        if json_out:
+            emit_json({"ok": False, "error": f.to_dict()})
+        return f.code
+    for n in out["stopped"]:
+        ui.row("✓", f"{n:<10} stopped", "success")
+    for n in out["left_running"]:
+        ui.row("○", f"{n:<10} left running (this stack did not start it)", "muted")
+    if not out["stopped"]:
+        ui.say(f"Nothing to stop: stack {st.name} started nothing that runs now.")
+    if json_out:
+        emit_json({"ok": True, **out})
+    return 0
+
+
+def stack_status(name: str, *, json_out: bool) -> int:
+    """`status --stack`: the stack's instances (running, absent, blocked) and their models' rows."""
+    from ..robotics import stacks
+    ui = Ui()
+    try:
+        st = stacks.load(name)
+        states = [s.to_dict() for s in stacks.plan(st)]
+    except stacks.StackError as e:
+        f = _stack_failure(e, name, verb="status")
+        ui.card(f)
+        if json_out:
+            emit_json({"ok": False, "error": f.to_dict()})
+        return f.code
+    rows = _stack_rows(states)
+    if json_out:
+        emit_json({"stack": st.name, "path": st.path, "instances": states, "models": [r.to_dict() for r in rows],
+                   "command": f"{prog()} status --stack {name}"})
+        return 0
+    print_rows([r.to_dict() for r in rows])
+    for s in states:
+        if s["state"] != "running":
+            ui.note(f"{s['name']}: {s['state']}" + (f", {s['why']}" if s["why"] else f" ({prog()} serve --stack {name} starts it)"))
+    return 0
 
 
 def _one_container(name: str, rows) -> tuple[str, list]:
@@ -231,9 +349,13 @@ def register(app: typer.Typer) -> None:
                  context_settings={"allow_extra_args": True, "ignore_unknown_options": True})
     def serve_(
         ctx: typer.Context,
-        model: str = typer.Argument(..., metavar="MODEL",
+        model: str = typer.Argument(None, metavar="[MODEL]",
                                     help="A model from `list` (a bundle id such as changh95/GR00T-N1.6-3B-p150), a tt catalog "
                                          "name, or a local package's tt_kernel_manifest.json."),
+        stack: str = typer.Option(None, "--stack", help="Serve a stack instead: a tt-model deployment file, or a name from "
+                                                       "stacks/ (reference, policy-perception)."),
+        keep_going: bool = typer.Option(False, "--keep-going", help="--stack: keep the instances that came up when another "
+                                                                   "fails (default: tt-model stops what it started)."),
         device_id: int = typer.Option(None, "--device-id", help="The chip to serve it on (tt-model's --device-id)."),
         port: int = typer.Option(None, "--port", help="Host port for its API (default: the server's own)."),
         profile: str = typer.Option(None, "--profile", help="A bundle profile other than its default."),
@@ -247,20 +369,36 @@ def register(app: typer.Typer) -> None:
 
         tt shows the boot checklist, asks before an unverified bundle (--yes skips it) and draws the ready card; then
         come the next steps (for a robot policy: spec, check, bench). Any other `tt serve` or tt-model flag after
-        MODEL is passed on as typed."""
+        MODEL is passed on as typed.
+
+        --stack FILE serves several models from one tt-model deployment file: what already runs on its chips is
+        reused, a chip something else holds is refused by name, the rest starts with `tt-model deploy up`; it exits 0
+        only when every endpoint answers."""
+        if (model is None) == (stack is None):
+            Ui().card(Failure("Give MODEL or --stack FILE", detail="serve takes one model, or one stack file.",
+                              actions=[f"Models: {prog()} list", "Stacks: stacks/reference.yaml, stacks/policy-perception.yaml"],
+                              code=2))
+            raise typer.Exit(2)
+        if stack is not None:
+            raise typer.Exit(serve_stack(stack, keep_going=keep_going, json_out=json_out))
         from ..robotics import serving
         argv = serving.serve_argv(model, device_id=device_id, port=port, profile=profile, yes=yes, dry_run=dry_run,
                                   detach=detach, offline=offline, json=json_out, extra=ctx.args)
         raise typer.Exit(serve_model(ctx, argv, model, json_out=json_out, dry_run=dry_run))
 
     @app.command("status", rich_help_panel=PANEL)
-    def status_(json_out: bool = typer.Option(False, "--json", help="Print the status as JSON on stdout.")) -> None:
+    def status_(
+        stack: str = typer.Option(None, "--stack", help="Only this stack's instances (a deployment file or a name from stacks/)."),
+        json_out: bool = typer.Option(False, "--json", help="Print the status as JSON on stdout."),
+    ) -> None:
         """Every model this box serves: one row per model (each co-host member too), its chips, endpoint and health.
 
         Health is probed now: ready, busy (running a request), starting, or down; why is said for each row that is not
         ready. Then the reference app and the free chips. Starts and stops nothing; exits 0 even when nothing runs."""
         from .. import _legacy
         _legacy.home_notice()
+        if stack is not None:
+            raise typer.Exit(stack_status(stack, json_out=json_out))
         from ..robotics import running
         ui = Ui()
         try:
@@ -279,13 +417,23 @@ def register(app: typer.Typer) -> None:
 
     @app.command("stop", rich_help_panel=PANEL)
     def stop_(
-        name: str = typer.Argument(..., metavar="NAME",
+        name: str = typer.Argument(None, metavar="[NAME]",
                                    help="A name from `status` (a model, or a co-host to stop all its members), a bundle id or an endpoint."),
+        stack: str = typer.Option(None, "--stack", help="Stop what this stack started (a deployment file or a name from stacks/)."),
         json_out: bool = typer.Option(False, "--json", help="Print the result as JSON on stdout."),
     ) -> None:
-        """Stop a served model: `tt model stop` for its container. A co-host stops with all its members."""
+        """Stop a served model: `tt model stop` for its container. A co-host stops with all its members.
+
+        --stack FILE stops what `serve --stack FILE` started (`tt-model deploy down`), and nothing that was running
+        before it."""
         from .. import _legacy
         _legacy.home_notice()
+        if (name is None) == (stack is None):
+            Ui().card(Failure("Give NAME or --stack FILE", detail="stop takes one name from status, or one stack file.",
+                              actions=[f"See what runs: {prog()} status"], code=2))
+            raise typer.Exit(2)
+        if stack is not None:
+            raise typer.Exit(stop_stack(stack, json_out=json_out))
         from ..robotics import running
         ui = Ui()
         try:
