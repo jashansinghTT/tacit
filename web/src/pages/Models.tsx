@@ -2,6 +2,7 @@
 // SPDX-FileCopyrightText: 2025-2026 Tenstorrent USA, Inc.
 
 import { useMemo, useState, type ReactNode } from 'react'
+import { Link } from 'react-router-dom'
 import { Admonition } from '@tenstorrent/vesper/admonition'
 import { Button } from '@tenstorrent/vesper/button'
 import { Chip } from '@tenstorrent/vesper/chip'
@@ -25,10 +26,9 @@ import { NotInThisBuild } from '@/components/robotics/NotInThisBuild'
 import { ServeDialog, type ServeTarget } from '@/components/robotics/ServeDialog'
 import { StopDialog, type StopTarget } from '@/components/robotics/StopDialog'
 import { HealthIndicator, RoleTag, VerifiedTag } from '@/components/robotics/tags'
+import { cell, Head, Table, zebra } from '@/components/robotics/table'
 import { MONO_STATUS } from '@/components/step/status'
 
-const cell = 'px-vesper-3 py-vesper-3 whitespace-nowrap'
-const zebra = 'odd:[&>td]:bg-vesper-tint-neutral-200 [&>td:first-child]:rounded-l-vesper-2 [&>td:last-child]:rounded-r-vesper-2'
 
 function Section({ id, title, intro, aside, children, testId }: { id: string; title: string; intro: ReactNode; aside?: ReactNode; children: ReactNode; testId: string }) {
   return (
@@ -49,33 +49,6 @@ function Section({ id, title, intro, aside, children, testId }: { id: string; ti
   )
 }
 
-function Head({ cols }: { cols: (string | { sr: string })[] }) {
-  return (
-    <thead>
-      <tr>
-        {cols.map((h, i) => (
-          <th key={i} scope="col" className="border-b border-vesper-border-secondary px-vesper-3 pb-vesper-4 text-left font-normal">
-            <Typography as="span" variant="label-md" className="text-vesper-text-secondary">
-              {typeof h === 'string' ? h : <span className="sr-only">{h.sr}</span>}
-            </Typography>
-          </th>
-        ))}
-      </tr>
-    </thead>
-  )
-}
-
-function Table({ label, testId, minWidth = 'min-w-[48rem]', children }: { label: string; testId: string; minWidth?: string; children: ReactNode }) {
-  return (
-    <div className="overflow-x-auto rounded-vesper-4 bg-vesper-background-secondary p-vesper-6">
-      {/* values never break inside a cell ("chip / 3"): a narrow window scrolls the table, not the words */}
-      <table className={cn('w-full border-separate border-spacing-0 [&_td_.vesper-typography]:whitespace-nowrap', minWidth)} aria-label={label} data-testid={testId}>
-        {children}
-      </table>
-    </div>
-  )
-}
-
 async function copyValue(value: string, what: string) {
   const how = await copyText(value)
   addToast(
@@ -86,13 +59,19 @@ async function copyValue(value: string, what: string) {
 }
 
 /** The model's name with its role tag, and a second line that may wrap (the table then fits 1280 px). */
-function NameCell({ name, role, sub, mono }: { name: string; role: string; sub: string; mono?: boolean }) {
+function NameCell({ name, role, sub, mono, to }: { name: string; role: string; sub: string; mono?: boolean; to?: string }) {
   return (
     <td className={cn(cell, 'whitespace-normal')}>
       <span className="flex items-center gap-vesper-2">
-        <Typography as="span" variant="label-md" className="whitespace-nowrap">
-          {name}
-        </Typography>
+        {to ? (
+          <Typography as={Link} to={to} variant="label-md" className="whitespace-nowrap text-vesper-text-link-default underline underline-offset-2 outline-none hover:text-vesper-text-link-hover focus-visible:rounded-vesper-half focus-visible:shadow-vesper-focus-ring" data-testid={`open-${name}`}>
+            {name}
+          </Typography>
+        ) : (
+          <Typography as="span" variant="label-md" className="whitespace-nowrap">
+            {name}
+          </Typography>
+        )}
         <RoleTag role={role} />
       </span>
       <Typography as="span" variant={mono ? 'copy-xs-mono' : 'copy-xs'} className="block max-w-xs break-words whitespace-normal! text-vesper-text-secondary">
@@ -117,7 +96,7 @@ function RunningTable({ models, onLogs, onStop }: { models: RunningModel[]; onLo
       <tbody className="[&>tr:first-child>td]:pt-vesper-4">
         {rows.map((m) => (
           <tr key={m.name} data-testid={`running-${m.name}`} data-health={m.health} className={zebra}>
-            <NameCell name={m.name} role={m.role} sub={origin(m)} />
+            <NameCell name={m.name} role={m.role} sub={origin(m)} to={`/models/${encodeURIComponent(m.name)}`} />
             <td className={cell}>
               <Typography as="span" variant="copy-sm-mono">
                 {chipsLabel(m.chips)}

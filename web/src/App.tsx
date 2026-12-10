@@ -7,6 +7,7 @@ import { AppShell } from '@/components/layout/AppShell'
 import { MOCK } from '@/lib/api/client'
 
 const Models = lazy(() => import('@/pages/Models'))
+const ModelPage = lazy(() => import('@/pages/Model'))
 const Skills = lazy(() => import('@/pages/Skills'))
 const NewSkill = lazy(() => import('@/pages/NewSkill'))
 const SkillPage = lazy(() => import('@/pages/Skill'))
@@ -49,6 +50,7 @@ export default function App() {
       <Suspense fallback={<PageFallback />}>
         <Routes>
           <Route path="/" element={<Models />} />
+          <Route path="/models/:name" element={<ModelPage />} />
           <Route path="/skills" element={<Skills />} />
           <Route path="/new" element={<NewSkill />} />
           <Route path="/skills/:id" element={<SkillPage />} />

@@ -118,6 +118,129 @@ export interface LogsResponse {
   command?: string
 }
 
+// ------------------------------------------------------------------------- integrate (policy card, CONTRACT 2)
+
+/** `tt robotics spec --json` (+ `command` from GET /spec): what the policy expects and returns, read from its /info. */
+export interface Spec {
+  model: string
+  name: string
+  url: string
+  /** "reduced": read through an adapter (X-VLA), so some fields are approximations; see `notes`. */
+  contract: 'full' | 'reduced'
+  embodiment: string | null
+  cameras: { name: string; frames: number; offsets_steps: number[] | null; spacing_s: number | null; size: string; canonical_wh: [number, number] | null }[]
+  state: { name: string; width: number; units: string | null; steps: number | null }[]
+  instruction: { max_chars: number | null; token_budget: number | null } | null
+  actions: { name: string; width: number; units: string | null; steps: number | null }[]
+  horizon: number | null
+  fps: number | null
+  chunk_s: number | null
+  notes: string[]
+  command?: string
+}
+
+export interface FieldProblem {
+  field: string
+  problem: string
+  expected?: string | null
+  got?: string | null
+}
+
+export interface Timing {
+  client: number | null
+  server: number | null
+  device: number | null
+}
+
+/** `tt robotics check --json`: exit 0 iff `ok`. */
+export interface CheckResult {
+  ok: boolean
+  url: string
+  model: string
+  contract: 'full' | 'reduced'
+  request: 'demo' | 'observation'
+  sent: boolean
+  shape_ok: boolean
+  finite: boolean
+  matches_expected: boolean | null
+  pcc: number | null
+  pcc_min: number | null
+  max_abs_err: number | null
+  horizon: number | null
+  actions: Record<string, number[]>
+  errors: FieldProblem[]
+  timing_ms: Timing | null
+  curl: string | null
+  payload: string | null
+  notes: string[]
+}
+
+export interface LatencyStats {
+  p50: number
+  p95: number
+  max: number
+  mean: number
+  n: number
+}
+
+export interface ControlRate {
+  latency_ms: number
+  horizon: number
+  execute: number
+  requery_hz: number
+  supported_control_hz: number
+  at_hz: { control_hz: number; chunk_s: number; stale_actions: number; fresh_actions: number; keeps_up: boolean; blocking_hz: number } | null
+  explain: string
+}
+
+/** One measurement (quiet, or under load). */
+export interface BenchRun {
+  n: number
+  rate_hz: number | null
+  achieved_hz: number
+  errors: number
+  latency_ms: { client: LatencyStats; server: LatencyStats | null; device: LatencyStats | null }
+  control: ControlRate
+}
+
+/** `tt robotics bench --json`; with `--load`, `loaded` is the same measurement under load. */
+export interface BenchResult extends BenchRun {
+  model: string
+  url: string
+  contract: 'full' | 'reduced'
+  horizon: number
+  load: boolean
+  loaded: (BenchRun & { load: { cpu_processes: number; cores: number; perception: { requests: number; per_s: number; not_answering: string[] } | null; loadavg_1m: number; seconds: number } }) | null
+  notes: string[]
+}
+
+export interface BenchBody {
+  model?: string
+  n?: number
+  rate_hz?: number
+  execute?: number
+  control_hz?: number
+  load?: boolean
+}
+
+/** A closed loop of a served policy in MuJoCo (train card): a smoke test unless a task check is configured. */
+export interface SimResult {
+  id: string
+  kind: 'policy' | 'checkpoint'
+  model?: string | null
+  task?: string | null
+  where: string
+  episodes: number
+  seed: number
+  state: string
+  metrics: Record<string, number>
+  /** null: no task check configured, so nothing here is a task success rate (v3 D10). */
+  check: { rule: string; passed: number; of: number } | null
+  video: string | null
+  elapsed_s: number | null
+  error: { message: string } | null
+}
+
 const qs = (params: Record<string, string | number | boolean | undefined>) => {
   const p = new URLSearchParams()
   for (const [k, v] of Object.entries(params)) if (v !== undefined && v !== false && v !== '') p.set(k, String(v === true ? 1 : v))
@@ -132,6 +255,10 @@ export const robotics = {
   serve: (body: ServeBody) => request<{ job: JobV2 }>('/api/robotics/serve', { method: 'POST', body }),
   stop: (body: { name?: string; stack?: string }) => request<{ job: JobV2 }>('/api/robotics/stop', { method: 'POST', body }),
   logs: (name: string, tail = 200) => request<LogsResponse>(`/api/robotics/logs/${encodeURIComponent(name)}${qs({ tail })}`),
+  spec: (model: string) => request<Spec>(`/api/robotics/spec${qs({ model })}`),
+  check: (body: { model?: string; observation?: unknown }) => request<{ job: JobV2 }>('/api/robotics/check', { method: 'POST', body }),
+  bench: (body: BenchBody) => request<{ job: JobV2 }>('/api/robotics/bench', { method: 'POST', body }),
+  sim: (body: { model?: string; episodes?: number }) => request<{ job: JobV2 }>('/api/robotics/sim', { method: 'POST', body }),
 }
 
 export const qkr = {
@@ -139,6 +266,7 @@ export const qkr = {
   status: ['robotics', 'status'] as const,
   stacks: ['robotics', 'stacks'] as const,
   logs: (name: string) => ['robotics', 'logs', name] as const,
+  spec: (name: string) => ['robotics', 'spec', name] as const,
 }
 
 /**
@@ -187,6 +315,17 @@ export function useModelLogs(name: string | null) {
     queryFn: () => robotics.logs(name!, 500),
     enabled: Boolean(name),
     refetchInterval: 2000,
+  })
+}
+
+/** What a running policy expects and returns; re-read every 5 s while it is still starting (503). */
+export function useSpec(name: string | null) {
+  return useQuery({
+    queryKey: qkr.spec(name ?? ''),
+    queryFn: () => robotics.spec(name!),
+    enabled: Boolean(name),
+    retry: false,
+    refetchInterval: (q) => (q.state.error instanceof ApiError && q.state.error.status === 503 ? 5000 : false),
   })
 }
 

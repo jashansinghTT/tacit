@@ -108,6 +108,12 @@ function snapshot(l: Live): RunningModel {
 
 const running = () => [...live.values()].map(snapshot)
 
+/** One running model by name, as `status` reports it (the Integrate mock resolves `model` with it). */
+export const runningModel = (name: string) => {
+  const l = live.get(name)
+  return l ? snapshot(l) : undefined
+}
+
 function app(): AppInfo {
   if (scenario() === 'empty') return { running: false, url: null, version: null, command: renderRobotics('demo status').command }
   return { running: true, url: 'http://127.0.0.1:8710', version: '3.0.0.dev0', command: renderRobotics('demo status').command }
