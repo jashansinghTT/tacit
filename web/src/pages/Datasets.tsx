@@ -10,6 +10,7 @@ import { TextButton } from '@tenstorrent/vesper/text-button'
 import { TextInput } from '@tenstorrent/vesper/text-input'
 import { Typography } from '@tenstorrent/vesper/typography'
 import { data, FORMATS, isConvertResult, isValidationReport, useFinetune, type ConvertResult, type Dataset, type ValidationReport } from '@/lib/datasets'
+import type { JobV2 } from '@/lib/api/types'
 import { notInThisBuild, useRunning } from '@/lib/robotics'
 import { CommandBlock } from '@/components/ui/CommandBlock'
 import { MONO_STATUS } from '@/components/step/status'
@@ -54,9 +55,10 @@ function PathField({ label, value, onChange, testId, help }: { label: string; va
   )
 }
 
-function Mono({ children, error }: { children: ReactNode; error?: boolean }) {
+// field names stay in the text colour: red mono on the tables' zebra rows fails AA contrast in dark
+function Mono({ children }: { children: ReactNode }) {
   return (
-    <Typography as="span" variant="copy-sm-mono" className={error ? 'text-vesper-text-error' : undefined}>
+    <Typography as="span" variant="copy-sm-mono">
       {children}
     </Typography>
   )
@@ -100,8 +102,9 @@ function DatasetFacts({ d, testId }: { d: Dataset; testId: string }) {
   )
 }
 
-/** A dataset that fits: what it holds, the policy, each field the policy reads and the stream paired with it. */
-export function ValidationView({ r }: { r: ValidationReport }) {
+/** A validation: fits or not, what the dataset holds, each field the policy reads and the stream paired with it, what
+ *  does not fit and what to try (the failed command's card actions, e.g. a --map for a field named differently). */
+export function ValidationView({ r, tries = [] }: { r: ValidationReport; tries?: string[] }) {
   return (
     <div className="flex flex-col gap-vesper-5" data-testid="validation" data-ok={r.ok}>
       <div className="flex flex-wrap items-center gap-vesper-3">
@@ -112,13 +115,42 @@ export function ValidationView({ r }: { r: ValidationReport }) {
         </Typography>
       </div>
       <DatasetFacts d={r.dataset} testId="validation-dataset" />
+      {r.errors.length > 0 && (
+        <Table label="What does not fit" testId="validation-errors" minWidth="min-w-[44rem]">
+          <Head cols={['Field', 'Problem', 'Expected', 'In the dataset']} />
+          <tbody className="[&>tr:first-child>td]:pt-vesper-4">
+            {r.errors.map((e) => (
+              <tr key={`${e.field}-${e.problem}`} className={zebra} data-field={e.field}>
+                <td className={cell}>
+                  <Mono>{e.field}</Mono>
+                </td>
+                <td className={cell}>
+                  <Typography as="span" variant="copy-sm">
+                    {e.problem}
+                  </Typography>
+                </td>
+                <td className={`${cell} whitespace-normal`}>
+                  <Typography as="span" variant="copy-xs" className="block max-w-xs whitespace-normal!">
+                    {e.expected ?? '---'}
+                  </Typography>
+                </td>
+                <td className={`${cell} whitespace-normal`}>
+                  <Typography as="span" variant="copy-xs-mono" className="block max-w-sm break-words whitespace-normal!">
+                    {e.got ?? '---'}
+                  </Typography>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </Table>
+      )}
       <Table label="Each field the policy reads, and the dataset's stream for it" testId="validation-fields" minWidth="min-w-[44rem]">
         <Head cols={['Policy field', 'In the dataset', 'Expected', 'Paired', { sr: 'Fits' }]} />
         <tbody className="[&>tr:first-child>td]:pt-vesper-4">
           {r.fields.map((f) => (
             <tr key={f.field} className={zebra} data-field={f.field} data-ok={f.ok}>
               <td className={cell}>
-                <Mono error={!f.ok}>{f.field}</Mono>
+                <Mono>{f.field}</Mono>
               </td>
               <td className={`${cell} whitespace-normal`}>
                 <Typography as="span" variant="copy-xs-mono" className="block max-w-xs break-words whitespace-normal!">
@@ -142,6 +174,15 @@ export function ValidationView({ r }: { r: ValidationReport }) {
           ))}
         </tbody>
       </Table>
+      {tries.length > 0 && (
+        <ul className="flex flex-col gap-vesper-1" data-testid="validation-tries">
+          {tries.map((t) => (
+            <Typography as="li" key={t} variant="copy-xs" className="break-words text-vesper-text-secondary">
+              → {t}
+            </Typography>
+          ))}
+        </ul>
+      )}
       {r.unused.length > 0 && (
         <Typography variant="copy-xs" className="text-vesper-text-secondary" data-testid="validation-unused">
           Recorded but not read by this policy: <span className="font-vesper-mono">{r.unused.join(', ')}</span>
@@ -181,6 +222,12 @@ function Problem({ job, command, what }: { job: ReturnType<typeof useActionJob>;
   return null
 }
 
+/** The failed command's card actions, as lines to try (data's: "A field named differently …: … --map FIELD=KEY"). */
+function tries(job: JobV2 | null): string[] {
+  const e = job?.status === 'failed' && job.error && typeof job.error === 'object' ? job.error : null
+  return (e?.actions ?? []).map((a) => (typeof a === 'string' ? a : a.command && !a.label.includes(a.command) ? `${a.label}: ${a.command}` : a.label)).filter((l) => !/^(Run it again|Read the log)$/.test(l))
+}
+
 function Validate({ path, setPath }: { path: string; setPath: (p: string) => void }) {
   const status = useRunning()
   const policies = useMemo(() => (status.data?.models ?? []).filter((m) => m.role === 'policy'), [status.data])
@@ -189,6 +236,7 @@ function Validate({ path, setPath }: { path: string; setPath: (p: string) => voi
   const [onDisk, setOnDisk] = useState(false)
   const [spec, setSpec] = useState('')
   const job = useActionJob<ValidationReport>()
+  const report = isValidationReport(job.result) ? job.result : null
   const served = model ?? policies.find((p) => p.health === 'ready' || p.health === 'busy')?.name ?? null
   // until status answers nothing is said about what runs; then, with no served policy, the spec on disk is the choice
   const useDisk = onDisk || (!served && !status.isPending)
@@ -260,10 +308,11 @@ function Validate({ path, setPath }: { path: string; setPath: (p: string) => voi
         </Button>
       </div>
       <Problem job={job} command="tt robotics dataset validate PATH --model NAME" what="validate" />
-      {job.jobId && <JobView jobId={job.jobId} title="Validate" onFinished={job.onFinished} />}
-      {/* a dataset that does not fit fails the job: its card's detail names each field */}
-      <JobProblems job={job.finished} testId="validate-problems" />
-      {isValidationReport(job.result) && <ValidationView r={job.result} />}
+      {job.jobId && <JobView jobId={job.jobId} title="Validate" onFinished={job.onFinished} verdict={report && !report.ok ? { state: 'error', label: `Does not fit ${report.policy.name}` } : null} />}
+      {/* a dataset that does not fit exits 1: with its report kept (core 23e769f) that is the answer, shown below; a build
+          without it keeps only the card, whose detail names each field */}
+      {!report && <JobProblems job={job.finished} testId="validate-problems" />}
+      {report && <ValidationView r={report} tries={tries(job.finished)} />}
     </div>
   )
 }

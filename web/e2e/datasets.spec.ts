@@ -22,7 +22,7 @@ async function axe(page: Page) {
   return results.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`)
 }
 
-test('a ROS 2 bag that does not fit the running policy: the job fails and each wrong field is named', async ({ page }) => {
+test('a ROS 2 bag that does not fit the running policy: "does not fit", its fields, and what to try', async ({ page }) => {
   await page.goto('/')
   await page.getByTestId('nav-datasets').click()
   await expect(page.getByTestId('page-title')).toHaveText('Datasets')
@@ -31,11 +31,27 @@ test('a ROS 2 bag that does not fit the running policy: the job fails and each w
   await page.getByTestId('validate-path').fill(BAG)
   await page.getByTestId('validate-run').click()
   await expect(page.getByTestId('job-view').getByTestId('command').first()).toHaveText(`tt robotics dataset validate ${HOME}/datasets/example-droid-rosbag --model reference-policy`)
+  // the command exits 1 with its report (core 23e769f): an answer, not a broken job
+  const v = page.getByTestId('validation')
+  await expect(v).toHaveAttribute('data-ok', 'false', { timeout: 20_000 })
+  await expect(page.getByTestId('job-status')).toHaveText(/does not fit reference-policy/i)
+  await expect(page.getByTestId('failure-card')).toHaveCount(0)
+  await expect(v).toContainText('Does not fit reference-policy')
+  await expect(v.getByTestId('validation-errors').locator('tr[data-field="state.obs"]')).toContainText('missing state group')
+  await expect(v.getByTestId('validation-fields').locator('tr[data-field="actions.gripper"]')).toHaveAttribute('data-ok', 'false')
+  await expect(v.getByTestId('validation-tries')).toContainText('--map state.obs=KEY')
+  await expect(v.getByTestId('validation-unused')).toContainText('/exterior_image_1_left/image_raw/compressed')
+})
+
+test('in a build that keeps no result for a failed command, the card names each field', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('tt-robotics.mock.failed-result', 'empty'))
+  await page.goto('/datasets')
+  await page.getByTestId('validate-path').fill(BAG)
+  await page.getByTestId('validate-run').click()
   await expect(page.getByTestId('failure-card')).toContainText('4 fields of the dataset do not fit reference-policy', { timeout: 20_000 })
   const problems = page.getByTestId('validate-problems')
   await expect(problems).toContainText('state.obs: missing state group; expected 25 values')
   await expect(problems).toContainText('actions.gripper: missing action group')
-  // a failed command keeps no report: no table pretending to be one
   await expect(page.getByTestId('validation')).toHaveCount(0)
 })
 
@@ -63,8 +79,9 @@ test('with no policy running, a dataset is checked against a spec on disk (a rec
   await page.getByTestId('validate-spec').fill('~/specs/GR00T-N1.7-3B-p150')
   await page.getByTestId('validate-run').click()
   await expect(page.getByTestId('job-view').getByTestId('command').first()).toHaveText(`tt robotics dataset validate ${HOME}/datasets/example-droid-rosbag --spec ${HOME}/specs/GR00T-N1.7-3B-p150`)
-  await expect(page.getByTestId('failure-card')).toContainText('2 fields of the dataset do not fit GR00T-N1.7-3B-p150', { timeout: 20_000 })
-  await expect(page.getByTestId('validate-problems')).toContainText('state.eef_9d: missing state group')
+  const v = page.getByTestId('validation')
+  await expect(v).toContainText('Does not fit GR00T-N1.7-3B-p150', { timeout: 20_000 })
+  await expect(v.getByTestId('validation-errors').locator('tr[data-field="state.eef_9d"]')).toContainText('missing state group')
 })
 
 test('convert the bag to LeRobot, see each stream renamed, then validate the copy from the same page', async ({ page }) => {
@@ -123,7 +140,8 @@ for (const theme of ['light', 'dark'] as const) {
     expect(await axe(page)).toEqual([])
     await page.getByTestId('validate-path').fill(BAG)
     await page.getByTestId('validate-run').click()
-    await expect(page.getByTestId('validate-problems')).toBeVisible({ timeout: 20_000 })
+    await expect(page.getByTestId('validation')).toHaveAttribute('data-ok', 'false', { timeout: 20_000 })
+    expect(await axe(page)).toEqual([])
     await page.getByTestId('convert-src').fill(BAG)
     await page.getByTestId('convert-run').click()
     await expect(page.getByTestId('convert-done')).toBeVisible({ timeout: 20_000 })
