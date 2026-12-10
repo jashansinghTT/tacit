@@ -1,0 +1,296 @@
+# 675 human pass, Thu Dec 10 06:16:32 PM UTC 2026, <box>, branch 563b34f + worktree
+
+$ which tt-robotics tt; tt --version
+# 18:16:32Z
+/home/jashan/tacit-wt/v3-core/.venv/bin/tt-robotics
+/home/jashan/.local/share/tacit-v2/bin/tt
+tt 1.3.0b1
+[exit 0]
+
+$ tt-robotics --version
+# 18:16:32Z
+tt-robotics 2.0.0b2 (563b34f)
+[exit 0]
+
+$ tt-robotics --help
+# 18:16:32Z
+                                                                                                                                                      
+ Usage: tt-robotics [OPTIONS] COMMAND [ARGS]...                                                                                                       
+                                                                                                                                                      
+ Robot policies on Tenstorrent: serve them on this box's chips, check and benchmark them, train, simulate.                                            
+                                                                                                                                                      
+╭─ Options ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
+│ --version  -V      <bool>  Print the version (and git commit) and exit.                                                                            │
+│ --help     -h      <bool>  Show this message and exit.                                                                                             │
+╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+╭─ Run ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
+│ list  Robotics models you can serve on this box, from tt's catalog.                                                                                │
+│ logs  A job's log on stdout (`> job.log` keeps it): its stages, progress and what the models said.                                                 │
+╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+╭─ Reference app ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
+│ demo  The reference app: teach a robot by showing it. An example of what the chips do together, not the product.                                   │
+│ ui    The web UI: start the app (in this home) if it is not running, then print its address.                                                       │
+╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+
+[exit 0]
+
+$ TT_ROBOTICS_FRONTEND=tt TT_ROBOTICS_TT=$(command -v tt) tt-robotics --help | head -8
+# 18:16:32Z
+                                                                                                                                                      
+ Usage: tt robotics [OPTIONS] COMMAND [ARGS]...                                                                                                       
+                                                                                                                                                      
+ Robot policies on Tenstorrent: serve them on this box's chips, check and benchmark them, train, simulate.                                            
+                                                                                                                                                      
+╭─ Options ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
+│ --version  -V      <bool>  Print the version (and git commit) and exit.                                                                            │
+│ --help     -h      <bool>  Show this message and exit.                                                                                             │
+[exit 0]
+
+$ tt-robotics demo --help
+# 18:16:32Z
+                                                                                                                                                      
+ Usage: tt-robotics demo [OPTIONS] COMMAND [ARGS]...                                                                                                  
+                                                                                                                                                      
+ The reference app: teach a robot by showing it. An example of what the chips do together, not the product.                                           
+                                                                                                                                                      
+╭─ Options ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
+│ --help  -h      <bool>  Show this message and exit.                                                                                                │
+╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+╭─ The app and its models ───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
+│ recipes  The model recipes this TT-Robotics can run (which group on which chip). No network, no probes.                                            │
+│ status   Is TT-Robotics running, and what each chip is serving. Exits 0 even when nothing runs.                                                    │
+│ up       Serve the recipe's model groups (reusing any already running) and start the app.                                                          │
+│ down     Stop what demo up started (the app, and the model groups it served). Reused groups keep running.                                          │
+│ serve    Run the app (API and web UI) in the foreground on 127.0.0.1. `demo up` and `ui` run this detached.                                        │
+│ setup    Fetch the MediaPipe models and the sample videos, checked against their sha256 (resumes).                                                 │
+│ open     Print the web app's address (and open it with --browser).                                                                                 │
+│ vision   The local vision group (HaMeR, Gaze-LLE, RF-DETR, VGGT-1B in one co-host).                                                                │
+╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+╭─ Skills and lessons ───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
+│ run      Run every stage: the skill (from a video), the task check, a dataset, training and evaluation.                                            │
+│ skill    Turn a video of an expert into a skill; list, show and process skills.                                                                    │
+│ audit    Compare a worker's recorded run with the expert's skill.                                                                                  │
+│ lesson   Lessons made from skills: list them, show one (in another language).                                                                      │
+╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+╭─ Jobs ─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
+│ jobs     TT-Robotics' jobs, newest first: the same jobs the web UI's step panels show.                                                             │
+│ cancel   Stop a running job (it ends as cancelled; work in progress is dropped).                                                                   │
+╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+╭─ Robot (simulation) ───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
+│ train    Train a policy on a dataset: episode-level validation, checkpoints chosen in simulation.                                                  │
+│ eval     Evaluate on fixed test seeds: success with Wilson 95% intervals, paired against a baseline.                                               │
+│ export   Write a dataset, a policy or the expert's demonstration in a format other tools load, validated.                                          │
+│ deploy   Serve a policy on the CPU: health, parity with training, latency; optionally a soak test.                                                 │
+│ task     The task a skill's robot program becomes: scene, variation, splits.                                                                       │
+│ dataset  Demonstrations in simulation, written as LeRobot datasets.                                                                                │
+│ sim      The simulation environment bridge (for a remote GPU simulator).                                                                           │
+╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+
+[exit 0]
+
+$ time tt-robotics list
+# 18:16:32Z
+ ✓ tt's model catalog  11 robotics models for p300x2  3.5s
+MODEL                                  NAME                               ROLE        HARDWARE  CACHED  VERIFIED
+changh95/GR00T-N1.5-3B-p150            GR00T N1.5 3B                      policy      p150      no      ✓ verified
+changh95/GR00T-N1.6-3B-p150            GR00T N1.6 3B                      policy      p150      yes     ✓ verified
+changh95/GR00T-N1.7-3B-p150            GR00T N1.7 3B                      policy      p150      yes     ✓ verified
+changh95/RLDX-1-PT-IMG-p150            RLDX 1 PT IMG                      policy      p150      no      ✓ verified
+changh95/RLDX-1-PT-p150                RLDX 1 PT                          policy      p150      no      ✓ verified
+changh95/xvla-base-p150                xvla base                          policy      p150      no      ✓ verified
+changh95/hamer-p150                    HaMeR                              perception  p150      yes     ✓ verified
+changh95/gaze-lle-p150                 Gaze-LLE                           perception  p150      yes     ✓ verified
+changh95/rf-detr-p150                  RF-DETR                            perception  p150      yes     ✓ verified
+changh95/vggt-1b-p150                  VGGT-1B                            perception  p150      yes     ✓ verified
+jashansinghTT/cohost-speech-blackhole  Whisper large-v3 (Speech co-host)  perception  p150      yes     unverified
+   This tt reports no pipeline_tag: robot policies are matched by the ids TT-Robotics knows (update tt).
+   An unverified bundle asks for confirmation before it serves (--yes skips it).
+   From tt model list --include-unverified --json --hw p300x2, read just now (--refresh reads it again).
+→ Serve one: tt-robotics serve MODEL
+
+real	0m3.622s
+user	0m0.627s
+sys	0m0.106s
+[exit 0]
+
+$ tt-robotics list
+# 18:16:36Z
+ ✓ tt's model catalog  11 robotics models for p300x2
+MODEL                                  NAME                               ROLE        HARDWARE  CACHED  VERIFIED
+changh95/GR00T-N1.5-3B-p150            GR00T N1.5 3B                      policy      p150      no      ✓ verified
+changh95/GR00T-N1.6-3B-p150            GR00T N1.6 3B                      policy      p150      yes     ✓ verified
+changh95/GR00T-N1.7-3B-p150            GR00T N1.7 3B                      policy      p150      yes     ✓ verified
+changh95/RLDX-1-PT-IMG-p150            RLDX 1 PT IMG                      policy      p150      no      ✓ verified
+changh95/RLDX-1-PT-p150                RLDX 1 PT                          policy      p150      no      ✓ verified
+changh95/xvla-base-p150                xvla base                          policy      p150      no      ✓ verified
+changh95/hamer-p150                    HaMeR                              perception  p150      yes     ✓ verified
+changh95/gaze-lle-p150                 Gaze-LLE                           perception  p150      yes     ✓ verified
+changh95/rf-detr-p150                  RF-DETR                            perception  p150      yes     ✓ verified
+changh95/vggt-1b-p150                  VGGT-1B                            perception  p150      yes     ✓ verified
+jashansinghTT/cohost-speech-blackhole  Whisper large-v3 (Speech co-host)  perception  p150      yes     unverified
+   This tt reports no pipeline_tag: robot policies are matched by the ids TT-Robotics knows (update tt).
+   An unverified bundle asks for confirmation before it serves (--yes skips it).
+   From tt model list --include-unverified --json --hw p300x2, read just now (--refresh reads it again).
+→ Serve one: tt-robotics serve MODEL
+[exit 0]
+
+$ tt-robotics list --cached
+# 18:16:36Z
+ ✓ tt's model catalog  7 robotics models for p300x2
+MODEL                                  NAME                               ROLE        HARDWARE  CACHED  VERIFIED
+changh95/GR00T-N1.6-3B-p150            GR00T N1.6 3B                      policy      p150      yes     ✓ verified
+changh95/GR00T-N1.7-3B-p150            GR00T N1.7 3B                      policy      p150      yes     ✓ verified
+changh95/hamer-p150                    HaMeR                              perception  p150      yes     ✓ verified
+changh95/gaze-lle-p150                 Gaze-LLE                           perception  p150      yes     ✓ verified
+changh95/rf-detr-p150                  RF-DETR                            perception  p150      yes     ✓ verified
+changh95/vggt-1b-p150                  VGGT-1B                            perception  p150      yes     ✓ verified
+jashansinghTT/cohost-speech-blackhole  Whisper large-v3 (Speech co-host)  perception  p150      yes     unverified
+   This tt reports no pipeline_tag: robot policies are matched by the ids TT-Robotics knows (update tt).
+   An unverified bundle asks for confirmation before it serves (--yes skips it).
+   From tt model list --include-unverified --json --hw p300x2, read just now (--refresh reads it again).
+→ Serve one: tt-robotics serve MODEL
+[exit 0]
+
+$ tt-robotics list --all
+# 18:16:36Z
+ ✓ tt's model catalog  11 robotics models  3.0s
+MODEL                                  NAME                               ROLE        HARDWARE  CACHED  VERIFIED    RUNS HERE
+changh95/GR00T-N1.5-3B-p150            GR00T N1.5 3B                      policy      p150      no      ✓ verified  yes
+changh95/GR00T-N1.6-3B-p150            GR00T N1.6 3B                      policy      p150      yes     ✓ verified  yes
+changh95/GR00T-N1.7-3B-p150            GR00T N1.7 3B                      policy      p150      yes     ✓ verified  yes
+changh95/RLDX-1-PT-IMG-p150            RLDX 1 PT IMG                      policy      p150      no      ✓ verified  yes
+changh95/RLDX-1-PT-p150                RLDX 1 PT                          policy      p150      no      ✓ verified  yes
+changh95/xvla-base-p150                xvla base                          policy      p150      no      ✓ verified  yes
+changh95/hamer-p150                    HaMeR                              perception  p150      yes     ✓ verified  yes
+changh95/gaze-lle-p150                 Gaze-LLE                           perception  p150      yes     ✓ verified  yes
+changh95/rf-detr-p150                  RF-DETR                            perception  p150      yes     ✓ verified  yes
+changh95/vggt-1b-p150                  VGGT-1B                            perception  p150      yes     ✓ verified  yes
+jashansinghTT/cohost-speech-blackhole  Whisper large-v3 (Speech co-host)  perception  p150      yes     unverified  yes
+   This tt reports no pipeline_tag: robot policies are matched by the ids TT-Robotics knows (update tt).
+   An unverified bundle asks for confirmation before it serves (--yes skips it).
+   From tt model list --include-unverified --json --all, read just now (--refresh reads it again).
+→ Serve one: tt-robotics serve MODEL
+[exit 0]
+
+$ TT_ROBOTICS_FRONTEND=tt TT_ROBOTICS_TT=$(command -v tt) tt-robotics list 2>&1 | tail -3
+# 18:16:39Z
+   An unverified bundle asks for confirmation before it serves (--yes skips it).
+   From tt model list --include-unverified --json --hw p300x2, read 3.5s ago (--refresh reads it again).
+→ Serve one: tt robotics serve MODEL
+[exit 0]
+
+$ tt-robotics list --json | python3 -c "import json,sys; d=json.load(sys.stdin); print(d[\"catalog\"]); [print(m[\"id\"], m[\"role\"], m[\"verified\"], m[\"cached\"], m[\"command\"]) for m in d[\"models\"]]"
+# 18:16:40Z
+ ✓ tt's model catalog  11 robotics models for p300x2
+{'device': 'p300x2', 'command': 'tt model list --include-unverified --json --hw p300x2', 'fetched_at': 1796926596.5235238, 'age_s': 3.6, 'stale': False, 'error': None, 'filter': 'known ids'}
+changh95/GR00T-N1.5-3B-p150 policy True False tt robotics serve changh95/GR00T-N1.5-3B-p150
+changh95/GR00T-N1.6-3B-p150 policy True True tt robotics serve changh95/GR00T-N1.6-3B-p150
+changh95/GR00T-N1.7-3B-p150 policy True True tt robotics serve changh95/GR00T-N1.7-3B-p150
+changh95/RLDX-1-PT-IMG-p150 policy True False tt robotics serve changh95/RLDX-1-PT-IMG-p150
+changh95/RLDX-1-PT-p150 policy True False tt robotics serve changh95/RLDX-1-PT-p150
+changh95/xvla-base-p150 policy True False tt robotics serve changh95/xvla-base-p150
+changh95/hamer-p150 perception True True tt robotics serve changh95/hamer-p150
+changh95/gaze-lle-p150 perception True True tt robotics serve changh95/gaze-lle-p150
+changh95/rf-detr-p150 perception True True tt robotics serve changh95/rf-detr-p150
+changh95/vggt-1b-p150 perception True True tt robotics serve changh95/vggt-1b-p150
+jashansinghTT/cohost-speech-blackhole perception False True tt robotics serve jashansinghTT/cohost-speech-blackhole
+[exit 0]
+
+$ tt model list --hw p300x2 --include-unverified --json > /tmp/core-675-tt.json; tt-robotics list --json > /tmp/core-675-ours.json; python3 - <<EOF
+import json
+tt = json.load(open("/tmp/core-675-tt.json"))["models"]; ours = json.load(open("/tmp/core-675-ours.json"))["models"]
+bad = 0
+for m in ours:
+    rows = [r for r in tt if r["name"] == m["id"]]
+    same = bool(rows) and m["verified"] == any(r["verified"] for r in rows) and m["cached"] == any(r["cached"] for r in rows) \
+        and m["hardware"] == rows[0]["hardware"]
+    bad += not same
+    print(("same" if same else "DIFFERENT"), m["id"], "tt rows:", [(r["source"], r["verified"], r["cached"], r["hardware"]) for r in rows])
+print("models compared:", len(ours), "different:", bad)
+EOF
+# 18:16:40Z
+ ✓ tt's model catalog  11 robotics models for p300x2
+same changh95/GR00T-N1.5-3B-p150 tt rows: [('HuggingFace', True, False, ['p150'])]
+same changh95/GR00T-N1.6-3B-p150 tt rows: [('HuggingFace', True, True, ['p150']), ('local', True, True, ['p150'])]
+same changh95/GR00T-N1.7-3B-p150 tt rows: [('HuggingFace', True, True, ['p150']), ('local', True, True, ['p150'])]
+same changh95/RLDX-1-PT-IMG-p150 tt rows: [('HuggingFace', True, False, ['p150'])]
+same changh95/RLDX-1-PT-p150 tt rows: [('HuggingFace', True, False, ['p150'])]
+same changh95/xvla-base-p150 tt rows: [('HuggingFace', True, False, ['p150'])]
+same changh95/hamer-p150 tt rows: [('HuggingFace', True, True, ['p150']), ('local', True, True, ['p150'])]
+same changh95/gaze-lle-p150 tt rows: [('HuggingFace', True, True, ['p150']), ('local', True, True, ['p150'])]
+same changh95/rf-detr-p150 tt rows: [('HuggingFace', True, True, ['p150']), ('local', True, True, ['p150'])]
+same changh95/vggt-1b-p150 tt rows: [('HuggingFace', True, True, ['p150']), ('local', True, True, ['p150'])]
+same jashansinghTT/cohost-speech-blackhole tt rows: [('HuggingFace', False, True, ['p150']), ('local', False, True, ['p150'])]
+models compared: 11 different: 0
+[exit 0]
+
+$ tt-robotics recipes | head -2
+# 18:16:44Z
+tt-robotics: `recipes` is now `tt-robotics demo recipes`; the old name works until the next release
+default (default): Nine models on four Blackhole chips
+  chip 0  vision  tt-robotics/cohost-vision
+[exit 0]
+
+$ tt-robotics recipes --json | head -2
+# 18:16:44Z
+[
+  {
+[exit 0]
+
+$ tt-robotics logs gr00t
+# 18:16:44Z
+╭─ ✗ gr00t is not a job id ─────────────────────╮
+│                                               │
+│  Job ids look like job_1a2b3c4d.              │
+│  → List the jobs: tt-robotics demo jobs       │
+│  → A served model's log: tt model logs gr00t  │
+│                                               │
+╰───────────────────────────────────────────────╯
+[exit 2]
+
+$ TT_ROBOTICS_HOME=~/.tacit tt-robotics ui
+# 18:16:44Z
+ ○ app     http://127.0.0.1:8710  already running
+http://127.0.0.1:8710
+   From another machine: ssh -L 8710:127.0.0.1:8710 <this box>, then open http://127.0.0.1:8710
+[exit 0]
+
+$ tt-robotics ui --json
+# 18:16:44Z
+ ✓ app  http://127.0.0.1:8711 · log /tmp/core-675-home.XCvl/logs/app.log  1.6s
+{
+  "ok": true,
+  "url": "http://127.0.0.1:8711",
+  "started": true,
+  "pid": 153367
+}
+   From another machine: ssh -L 8711:127.0.0.1:8711 <this box>, then open http://127.0.0.1:8711
+[exit 0]
+
+$ URL=$(python3 -c "import json; print(json.load(open(\"$TT_ROBOTICS_HOME/run/app.json\"))[\"url\"])"); curl -sS $URL/api/health; echo; curl -sS "$URL/api/robotics/models" | python3 -c "import json,sys; d=json.load(sys.stdin); print(len(d[\"models\"]), \"models from the API;\", d[\"catalog\"][\"command\"])"
+# 18:16:46Z
+{"ok":true,"version":"2.0.0b2","home":"/tmp/core-675-home.XCvl","data":"/tmp/core-675-home.XCvl/data","recipe":"default","pid":153367}
+11 models from the API; tt model list --include-unverified --json --hw p300x2
+[exit 0]
+
+$ tt-robotics ui
+# 18:16:46Z
+ ○ app     http://127.0.0.1:8711  already running
+http://127.0.0.1:8711
+   From another machine: ssh -L 8711:127.0.0.1:8711 <this box>, then open http://127.0.0.1:8711
+[exit 0]
+
+$ tt-robotics demo down
+# 18:16:46Z
+ ✓ app  stopped
+[exit 0]
+
+$ tt-robotics demo status | head -4
+# 18:16:47Z
+ tt-robotics 2.0.0b2 (563b34f)
+ home       /tmp/core-675-home.XCvl
+ app        not running
+ recipe     default · 8 of 9 models answering · degraded: an optional group is not ready
+[exit 0]
+
+# done Thu Dec 10 06:16:47 PM UTC 2026

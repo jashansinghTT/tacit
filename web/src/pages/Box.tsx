@@ -317,7 +317,7 @@ export default function BoxPage() {
 
       <div className="flex flex-col gap-vesper-10 px-vesper-6 pb-vesper-16 lg:px-vesper-10">
         {box.isError && !data && (
-          <EmptyState title="The box is not answering" command={<CommandBlock command="tt tacit status" />}>
+          <EmptyState title="The box is not answering" command={<CommandBlock command="tt robotics demo status" />}>
             TT-Robotics could not read the box. Check that the app is running; this command shows what each chip serves.
           </EmptyState>
         )}

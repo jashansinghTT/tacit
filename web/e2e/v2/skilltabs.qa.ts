@@ -92,7 +92,7 @@ test('Skill → Audit: a step panel with the upload, the worker’s name and the
   await page.getByTestId('audit-file').setInputFiles(RUN_VIDEO)
   await worker.fill('Sam Okafor')
   const cmd = panel.locator(CMD).first()
-  await expect.soft(cmd, 'the exact command once a video is chosen').toHaveText(new RegExp(`^tt tacit audit run ${id} \\S*sort\\.mp4\\b.*--worker`))
+  await expect.soft(cmd, 'the exact command once a video is chosen').toHaveText(new RegExp(`^tt robotics demo audit run ${id} \\S*sort\\.mp4\\b.*--worker`))
   await expect.soft(panel.getByText(/same as pressing run/i), 'the command note').toBeVisible()
   saveJson(info, 'audit-tab', { command: (await cmd.count()) ? await cmd.textContent() : null })
   await shot(page, info, 'skill-audit-command')

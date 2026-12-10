@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: Apache-2.0
 # SPDX-FileCopyrightText: 2025-2026 Tenstorrent USA, Inc.
 
-"""The `tt-robotics` command line: version, `serve`, and where it keeps its files."""
+"""The `tt-robotics` command line: version, the layout (v3 D3), `demo serve`, `ui`, `logs`, and where it keeps its files."""
 from __future__ import annotations
 
 import json
@@ -11,6 +11,7 @@ import subprocess
 import sys
 from pathlib import Path
 
+import pytest
 from typer.testing import CliRunner
 
 from tt_robotics import __version__
@@ -35,19 +36,51 @@ def test_version_prints_the_version_and_the_checkout_commit():
         assert f"({sha})" in res.stdout
 
 
-def test_help_lists_serve():
-    res = runner.invoke(app, ["--help"])
-    assert res.exit_code == 0 and "serve" in res.stdout
+def test_help_shows_the_panels_in_the_order_of_the_work_and_hides_the_old_verbs():
+    res = runner.invoke(app, ["--help"], env={"COLUMNS": "200"})
+    assert res.exit_code == 0
+    out = res.stdout
+    panels = [p for p in ("Run", "Train", "Integrate", "Simulate", "Adapt", "Reference app") if f"─ {p} " in out]
+    assert panels[0] == "Run" and panels[-1] == "Reference app"
+    assert [p for p in panels] == sorted(panels, key=out.index)
+    rows = [line.split()[1] for line in out.splitlines() if line.startswith("│ ") and line[2] not in " -"]
+    assert rows[:3] == ["list", "serve", "logs"] and rows[-2:] == ["demo", "ui"]
+    assert not {"up", "down", "skill", "recipes", "jobs"} & set(rows)   # hidden aliases (v3 D3)
 
 
-def test_serve_refuses_a_port_in_use_and_names_the_next_step():
+def test_under_tt_the_usage_line_names_tt_robotics():
+    import subprocess as sp
+    code = "import sys; sys.argv = ['tt-robotics', '--help']; from tt_robotics.cli import app; app()"
+    out = sp.run([sys.executable, "-c", code], env=_tt_robotics_env(TT_ROBOTICS_FRONTEND="tt", COLUMNS="200"),
+                 capture_output=True, text=True, timeout=60).stdout
+    assert "Usage: tt robotics [OPTIONS] COMMAND" in out
+    out = sp.run([sys.executable, "-c", code], env=_tt_robotics_env(COLUMNS="200"), capture_output=True, text=True, timeout=60).stdout
+    assert "Usage: tt-robotics [OPTIONS] COMMAND" in out
+
+
+def test_the_order_does_not_depend_on_registration_order():
+    """A card's module may register a group before a command (Typer lists commands first); the order is core's."""
+    import typer.main
+
+    from tt_robotics.cli import ORDER, OrderedGroup
+    sub = typer.Typer()
+    probe = typer.Typer(cls=OrderedGroup)
+    probe.add_typer(sub, name="sim", rich_help_panel="Simulate")
+    probe.command("ui", rich_help_panel="Reference app")(lambda: None)
+    probe.command("spec", rich_help_panel="Integrate")(lambda: None)
+    probe.command("list", rich_help_panel="Run")(lambda: None)
+    group = typer.main.get_command(probe)
+    assert group.list_commands(None) == ["list", "spec", "sim", "ui"] and ORDER.index("sim") > ORDER.index("spec")
+
+
+def test_demo_serve_refuses_a_port_in_use_and_names_the_next_step():
     with socket.socket() as s:
         s.bind(("127.0.0.1", 0))
         s.listen()
         port = s.getsockname()[1]
-        res = runner.invoke(app, ["serve", "--port", str(port)])
+        res = runner.invoke(app, ["demo", "serve", "--port", str(port)])
     assert res.exit_code == 1
-    assert f"Port {port}" in res.stderr and "tt-robotics serve --port" in res.stderr
+    assert f"Port {port}" in res.stderr and "tt-robotics demo serve --port" in res.stderr
     assert res.stdout == ""
 
 
@@ -101,3 +134,33 @@ def test_serve_leaves_another_apps_record_alone(tmp_path, monkeypatch):
     monkeypatch.setattr(serve, "app_file", lambda: p)
     serve.remove_app_file()
     assert p.exists()
+
+
+def test_ui_prints_the_address_of_a_running_app_without_starting_another(monkeypatch):
+    from tt_robotics import stack
+    monkeypatch.setattr(stack, "app_status", lambda box: {"running": True, "pid": 41, "url": "http://127.0.0.1:8710", "healthy": True})
+    monkeypatch.setattr(stack, "start_app", lambda *a, **k: pytest.fail("started a second app"))
+    res = runner.invoke(app, ["ui", "--json"])
+    assert res.exit_code == 0 and json.loads(res.stdout) == {"ok": True, "url": "http://127.0.0.1:8710", "started": False, "pid": 41}
+
+
+def test_ui_starts_the_app_when_it_is_not_running_and_records_it_for_demo_down(monkeypatch):
+    from tt_robotics import stack
+    started = []
+    monkeypatch.setattr(stack, "app_status", lambda box: {"running": False, "pid": None, "url": None, "healthy": False})
+
+    def start_app(box, host, port, default_port, wait=90.0):
+        started.append((host, port, default_port))
+        return {"pid": 4242, "port": 8711, "url": "http://127.0.0.1:8711"}
+    monkeypatch.setattr(stack, "start_app", start_app)
+    res = runner.invoke(app, ["ui"])
+    assert res.exit_code == 0 and res.stdout.strip() == "http://127.0.0.1:8711"
+    assert started == [("127.0.0.1", None, 8710)]
+    assert stack.read_state()["app"] == {"started_by_tt_robotics": True, "pid": 4242, "port": 8711, "url": "http://127.0.0.1:8711"}
+    assert "ssh -L 8711:127.0.0.1:8711" in res.stderr
+    stack.state_path().unlink()
+
+
+def test_logs_takes_a_job_id_and_says_what_to_do_with_anything_else():
+    res = runner.invoke(app, ["logs", "gr00t"])
+    assert res.exit_code == 2 and "gr00t is not a job id" in res.stderr and "tt-robotics demo jobs" in res.stderr

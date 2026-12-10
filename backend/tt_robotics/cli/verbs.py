@@ -1,10 +1,11 @@
 # SPDX-License-Identifier: Apache-2.0
 # SPDX-FileCopyrightText: 2025-2026 Tenstorrent USA, Inc.
 
-"""The app's pipeline verbs (CONTRACT 4): `skill`, `jobs`, `logs`, `cancel`, `audit`, `lesson`, `open`.
+"""The reference app's pipeline verbs (`tt-robotics demo …`): `skill`, `jobs`, `cancel`, `audit`, `lesson`, `open`.
 
 HTTP clients of the running app (`client.app_url()`). Progress and failure cards go to stderr; a
-command's result goes to stdout (with `--json`, only the JSON). The robot verbs live in cli/robot.py.
+command's result goes to stdout (with `--json`, only the JSON). The robot verbs live in cli/robot.py; a job's
+log (`job_log`) is the top-level `logs` (cli/run.py), which every job shares.
 """
 from __future__ import annotations
 
@@ -13,7 +14,7 @@ from pathlib import Path
 import typer
 
 from . import client
-from .client import call, follow, run_verb, start, tt
+from .client import call, demo, follow, run_verb, start, tt
 from .common import emit_json
 from .ui import Failure, Ui
 
@@ -64,7 +65,7 @@ def _skill_ready(skill_id: str, ui: Ui, hint: bool = True) -> dict:
     ui.say(f"Skill {skill_id} is {sk.get('status')}: {client.app_url()}/skills/{skill_id}", "success" if sk.get("status") == "ready" else None)
     ui.note(f"“{sk.get('title')}” · {len(sk.get('steps') or [])} steps · 3D check {ver.get('status', 'pending')}{score}")
     if sk.get("status") == "ready" and hint:
-        ui.say(f"Next: {tt(f'task init {skill_id}')}")
+        ui.say(f"Next: {demo(f'task init {skill_id}')}")
     return sk
 
 
@@ -105,7 +106,7 @@ def register(app: typer.Typer) -> None:
                 emit_json(items)
                 return
             if not items:
-                typer.echo(f"No skills yet. Make one: {tt('skill ingest <video>')}")
+                typer.echo(f"No skills yet. Make one: {demo('skill ingest <video>')}")
                 return
             typer.echo(_table([[s["id"], s["status"], s["title"], s.get("steps_count", 0), s.get("verification_status", ""),
                                 s.get("created_at", "")] for s in items], ["SKILL", "STATUS", "TITLE", "STEPS", "3D CHECK", "CREATED"]))
@@ -125,7 +126,7 @@ def register(app: typer.Typer) -> None:
             typer.echo(f"expert     {exp.get('name') if isinstance(exp, dict) else exp or '-'}")
             c = sk.get("consent") or {}
             typer.echo("consent    " + (f"motion data yes (by {c.get('by') or '?'}, {c.get('at') or '?'})" if c.get("motion_data")
-                                         else f"motion data not given; exports need it: {tt(f'skill consent {sk['id']}')}"))
+                                         else f"motion data not given; exports need it: {demo(f'skill consent {sk['id']}')}"))
             typer.echo(f"3D check   {ver.get('status', 'pending')}" + (f" {ver['score']:.2f}" if isinstance(ver.get("score"), (int, float)) else ""))
             typer.echo(f"open       {client.app_url()}/skills/{sk['id']}")
             for st in sk.get("steps") or []:
@@ -228,32 +229,6 @@ def register(app: typer.Typer) -> None:
                 return
             typer.echo(_table([[j["id"], j["kind"], j["status"], f"{round(100 * (j.get('progress') or 0))}%", j.get("skill_id") or "-",
                                 j.get("cli") or ""] for j in items], ["JOB", "KIND", "STATUS", "DONE", "SKILL", "COMMAND"]))
-        run_verb(go, json_out)
-
-    @app.command("logs", rich_help_panel=PANEL_JOBS)
-    def logs_(
-        job: str,
-        follow_: bool = typer.Option(False, "--follow", "-f", help="Keep printing until the job ends."),
-        after: int = typer.Option(0, "--after", help="Only lines after this line number."),
-        json_out: bool = typer.Option(False, "--json", help="Print the lines as JSON on stdout."),
-    ) -> None:
-        """A job's log (its stages, progress and what the models said), on stdout: `tt-robotics logs <job> > job.log` keeps it."""
-        from rich.console import Console
-
-        from .ui import THEME
-        ui, out = Ui(), Ui(Console(theme=THEME, highlight=False, soft_wrap=True))   # the log is the result: stdout
-
-        def go():
-            if follow_ and not json_out:
-                snap = follow(job, out)
-                ui.say(f"Job {job} {snap['status']}.", "success")
-                return
-            page = call("GET", f"/api/jobs/{job}/log", params={"after": after, "limit": 5000})
-            if json_out:
-                emit_json(page)
-                return
-            for line in page["lines"]:
-                client.print_line(out, line)
         run_verb(go, json_out)
 
     @app.command("cancel", rich_help_panel=PANEL_JOBS)
@@ -366,6 +341,28 @@ def register(app: typer.Typer) -> None:
         run_verb(go)
 
 
+def job_log(job: str, *, follow_: bool = False, after: int = 0, json_out: bool = False) -> None:
+    """A job's log (its stages, progress and what the models said) on stdout, so `> job.log` keeps it.
+    `tt-robotics logs JOB` (cli/run.py) calls this for every job, the reference app's and the robotics commands'."""
+    from rich.console import Console
+
+    from .ui import THEME
+    ui, out = Ui(), Ui(Console(theme=THEME, highlight=False, soft_wrap=True))   # the log is the result: stdout
+
+    def go():
+        if follow_ and not json_out:
+            snap = follow(job, out)
+            ui.say(f"Job {job} {snap['status']}.", "success")
+            return
+        page = call("GET", f"/api/jobs/{job}/log", params={"after": after, "limit": 5000})
+        if json_out:
+            emit_json(page)
+            return
+        for line in page["lines"]:
+            client.print_line(out, line)
+    run_verb(go, json_out)
+
+
 def _start_run(skill_id: str, preset: str, from_key: str | None) -> dict:
     """POST /api/skills/{id}/run; a run already going or a missing input is a card that says what to do."""
     res = call("POST", f"/api/skills/{skill_id}/run", json={"preset": preset, "from": from_key}, ok=(409,))
@@ -376,7 +373,7 @@ def _start_run(skill_id: str, preset: str, from_key: str | None) -> dict:
     if e.get("code") == "busy":
         jid = d.get("job_id")
         raise Failure(e.get("message", "A run is already going"), consequence="No second run was started.",
-                      actions=[f"Follow it: {tt(f'logs {jid} --follow')}", f"Stop it: {tt(f'cancel {jid}')}"])
+                      actions=[f"Follow it: {tt(f'logs {jid} --follow')}", f"Stop it: {demo(f'cancel {jid}')}"])
     raise Failure(e.get("message", "The run cannot start"), consequence="Nothing was started.",
                   actions=[f"First: {d['next_step']}"] if d.get("next_step") else [])
 

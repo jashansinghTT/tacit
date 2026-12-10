@@ -8,8 +8,32 @@ file in its first slice.
 ## 1. Command line (owner: core)
 
 - Entry: `backend/tt_robotics/cli/__init__.py` (Typer). Each module adds commands with `register(app)`.
-- Help panels, in this order: **Run**, **Train**, **Integrate**, **Simulate**, **Adapt**, then `demo` (the
-  reference app) and `ui`. A card's module sets `rich_help_panel` to its panel name; core owns the order.
+- Help panels, in this order: **Run**, **Train**, **Integrate**, **Simulate**, **Adapt**, then **Reference app**
+  (`demo`, `ui`). A card's module sets `rich_help_panel` to its panel name, exactly one of those strings; core owns
+  the order (built, core slice 1): `cli.OrderedGroup` sorts by `PANELS`, then by the verb order `ORDER` (`list serve
+  status stop logs train spec check bench sim dataset finetune demo ui`), because Typer lists commands before groups
+  whatever order they were registered in. A verb not in `ORDER` goes last in its panel.
+- `demo` (built): the reference app's verbs, `demo up|down|status|serve|setup|open|recipes|vision`, `demo skill|run|
+  audit|lesson|jobs|cancel`, `demo task|dataset|train|eval|export|deploy|sim` (`demo sim` is the old env bridge,
+  `sim serve|check`). `demo status --json` keeps the v2 shape (`docs/LIFECYCLE.md`). The old top-level names
+  `_legacy.OLD_VERBS` (`up down open setup recipes vision skill lesson audit run jobs cancel task eval export
+  deploy`) are hidden aliases for one release: one stderr line (`tt-robotics: \`up\` is now \`tt-robotics demo up\`…`),
+  none with `--json`. `serve status dataset train sim` (`_legacy.TAKEN`) are robotics verbs now; only the deprecated
+  `tacit` command still maps them to `demo`. A job's log is the top-level `logs JOB` (every job), so there is no
+  `demo logs`. `ui` starts the app in this home if it is not answering (recorded in `run/state.json`, so `demo down`
+  stops it) and prints its URL; `--json` → `{ok, url, started, pid}`.
+- Hints and rendered commands (built): `commands.render(verb)` = `tt robotics demo <verb> …` (the reference app's
+  verbs; `GRAMMAR` keys unchanged), `commands.render_robotics(verb)` = `tt robotics <verb> …`, `commands.logs(job)` =
+  `tt robotics logs JOB --follow`; in the CLI `client.tt(cmd)` / `client.demo(cmd)` and `common.prog()` print
+  `tt robotics …` under `TT_ROBOTICS_FRONTEND=tt`, else `tt-robotics …`. `web/src/lib/mock/commands.ts` mirrors it
+  (`render`, `renderRobotics`, `renderTt`, `logsCommand`, `cancelCommand`).
+- Registration (v3 D20): `cli/__init__.py` is core's alone. It names every planned module (`run`, `demo`, `policy`,
+  `train`, `simulate`, `adapt`) and registers each one that exists (`importlib.util.find_spec`, as `robot.py` is
+  today), so policy, train and data never edit it. Until core's layout is on main a card may carry a local 3-line
+  block there for its own testing; it is dropped at merge in favour of core's list.
+- `backend/tt_robotics/robotics/__init__.py` is created by whichever card lands first with exactly these bytes (the
+  two SPDX header lines, a blank line, then `"""The tt robotics experience: the library behind the CLI and
+  /api/robotics (v3 CONTRACT 2)."""`), so identical additions merge cleanly; core owns later changes to it.
 - Modules: core `cli/run.py` (list, serve, status, stop, logs), `cli/demo.py` (demo group, aliases); policy
   `cli/policy.py` (spec, check, bench); train `cli/train.py` (train), `cli/simulate.py` (sim); data `cli/adapt.py`
   (dataset, finetune). Each module must import nothing heavy at import time (`--version` stays fast).
@@ -21,55 +45,102 @@ file in its first slice.
   URL (`http://127.0.0.1:21030`). With none: the one robotics policy that runs; several → list them and ask (on a TTY)
   or exit 2 naming them (no TTY / `--json`).
 
+- **The forwarder (owner: cli; v3 D16).** `tt robotics ARGS…` execs `tt-robotics ARGS…` verbatim (`--help`,
+  `--version`, `--` included; tt parses nothing; the exit code is tt-robotics'). It sets, unless the user exported a
+  value (HF_HOME excepted, which is always tt's): `TT_ROBOTICS_TT_MODEL` = tt's pinned tt-model (installed if
+  missing), `TT_ROBOTICS_TT` = absolute path of the running `tt`, `TT_ROBOTICS_FRONTEND=tt`, `HF_HOME` = tt's HF
+  cache, `HF_TOKEN` = tt's token if any. TT-Robotics execs `tt serve` and `tt model ps|stop|logs|list` through
+  `TT_ROBOTICS_TT`, and tt-model through `TT_ROBOTICS_TT_MODEL`. Run directly (no forwarder): `tt` from PATH;
+  tt-model from `TT_ROBOTICS_TT_MODEL`, else tt's install `~/.local/share/tenstorrent/bin/tt-model`, else PATH, and a
+  command that needs `deploy` or the cohost kind fails with a card naming what to install when the binary lacks it.
+
 ## 2. Library (Python) — the same functions back the CLI and the API
 
 | Module | Owner | Functions (first draft) |
 |---|---|---|
-| `tt_robotics.robotics.catalog` | core | `list_models(all=False, cached=False) -> list[ModelRow]` |
+| `tt_robotics.robotics.catalog` | core | built: `list_models(all=False, cached=False, refresh=False) -> Listing` (`.models: list[ModelRow]`, `.to_dict()` = the `list --json` / API shape); `device_config() -> str \| None` (this box's tt device config from sysfs, `p300x2` here; `TT_ROBOTICS_HW` overrides; never runs tt-smi, v3 D17) |
+| `tt_robotics.robotics.tools` | core | built: `tt()` = `TT_ROBOTICS_TT`, else PATH (v3 D16) |
 | `tt_robotics.robotics.running` | core | `running() -> list[RunningModel]`; `resolve(model: str | None) -> RunningModel` (raises `NoPolicy`, `Ambiguous`) |
 | `tt_robotics.robotics.serving` | core | `serve_argv(model, **flags) -> list[str]`; `stop(name)`; `logs(name, follow)`; stacks: `stack_up/down/status(path)` |
-| `tt_robotics.robotics.policy` | policy | `PolicyClient(base_url)`: `health() info() demo() predict(obs) reset()`; `contract.validate_*`; `spec.describe(info) -> Spec`; `check.run(...) -> CheckResult`; `bench.run(...) -> BenchResult` |
-| `tt_robotics.robotics.chips` | train | `holders() -> dict[int, Holder | None]` (containers by tt-model labels, processes by open `/dev/tenstorrent/N`); `claim(chips) -> Claim` (context manager) |
-| `tt_robotics.robotics.train` | train | `tasks() -> list[Task]`; `plan(job) -> Plan`; `run(job, on_progress) -> TrainResult` |
-| `tt_robotics.robotics.sim` | train | `run_policy_loop(model, …) -> SimResult`; `play(checkpoint, …) -> SimResult` |
+| `tt_robotics.robotics.policy` | policy | built (policy slice 1): `client.connect(url=None, recorded=None, record=None) -> PolicyClient` (`health() info() demo() predict(body) -> Reply reset() wire(body)`; `.contract` "full", or "reduced" for the X-VLA adapter); `client.target(model) -> url` (URL as is, else core's `running.resolve`); `contract.validate(kind, doc) -> [FieldError]`, `contract.parse(kind, doc)`, `contract.validate_observation(body, inputs) -> [FieldError]`; `spec.describe(info, url, contract) -> Spec`; `check.run(client, observation=None) -> CheckResult`; `bench.run(client, n, rate_hz, warmup, observation, execute, control_hz, load=Load|None) -> BenchResult`; `load.Load(cpu=None, perception=True)` |
+| `tt_robotics.robotics.chips` | train | built (train): `chip_ids()`; `holders(watchers=None, include_claims=True) -> dict[int, Holder \| None]` from the driver's `/proc/driver/tenstorrent/N/pids` (every user's processes; a container's by its cgroup), containers given a chip (`--device` or tt-model's devices label) and TT-Robotics claims; telemetry readers are watchers, not holders; what cannot be seen is held by `unknown`; never opens a node (v3 D17); `free()`; `facts(chip)` (sysfs: card, firmware, temp_c, power_w); `board()` (the `/chips` shape); `claim(chips, label, allow=()) -> Claim` (box-wide flock per chip in /tmp, then a look; raises `ChipBusy(busy)` naming holders, `NoSuchChip`) |
+| `tt_robotics.robotics.train` | train | built (train): `tasks() -> list[Task]`; `task(name)`; `job_from_options(task, **config)`, `read_job(path)`; `plan(job, out=None) -> Plan` (task defaults, backend `tt`\|`cpu`, chips: the asked ones or the first free one; raises `Failure` with exit codes 2/7); `run(plan, ui, on_event, on_stop) -> TrainRun` (installs what it needs, claims the chips for the run, follows `driver.py`'s events); `runs(limit) -> [TrainRun]`; `tool.ensure(components, ui)`, `tool.status()` (components `base`, `tt`, `sim`) |
+| `tt_robotics.robotics.sim` | train | built (train): `resolve_checkpoint(ref, task=None)` (a run id, a run dir or a `.pt`); `play(ref, ui, task_name=None, episodes=None, seed=0, video=True, out=None) -> SimResult`; to come: `run_policy_loop(model, …) -> SimResult` |
 | `tt_robotics.robotics.data` | data | `validate(path, spec) -> ValidationReport`; `convert(src, dst, to)`; `finetune.backends()` |
 
 Shapes (JSON as the API returns them; dataclasses in Python):
 
 ```jsonc
-// ModelRow (list)
+// list --json and GET /models (built, core slice 1): {"models": [ModelRow], "catalog": {...}}
+// ModelRow: one per model id (tt's Hub and local rows merged: cached/verified if either copy is)
 {"id": "changh95/GR00T-N1.6-3B-p150", "name": "GR00T N1.6 3B", "role": "policy",     // "policy" | "perception"
- "hardware": ["p150"], "runs_here": true, "cached": false, "verified": false,          // verified = tt's catalog says so
- "source": "community", "size_gb": 7.1, "command": "tt robotics serve changh95/GR00T-N1.6-3B-p150"}
+ "hardware": ["p150"], "runs_here": true, "cached": false, "verified": true,           // verified = tt's catalog says so
+ "source": "HuggingFace", "size_gb": null, "command": "tt robotics serve changh95/GR00T-N1.6-3B-p150"}
+// catalog: where and when the rows were read; stale = tt failed now and these rows are from fetched_at
+{"device": "p300x2", "command": "tt model list --include-unverified --json --hw p300x2", "fetched_at": 1797000000.0,
+ "age_s": 12.0, "stale": false, "error": null, "filter": "pipeline_tag"}               // or "known ids" (older tt)
 // RunningModel (status) — one per model; a co-host member is its own row
 {"name": "gr00t", "model": "changh95/GR00T-N1.7-3B-p150", "role": "policy", "group": null,
  "chips": [3], "endpoint": "http://127.0.0.1:21030", "health": "ready",               // ready | busy | starting | down
  "uptime_s": 5400, "container": "tt-model-gr00t-n1.7-3b-p150-default", "stack": null,   // stack = deployment name, if any
  "started_by": "tt-robotics",                                                           // or "tt", "other"
  "commands": {"logs": "tt robotics logs gr00t", "stop": "tt robotics stop gr00t"}}
-// Spec (spec --json): read from /info, never per-model code
-{"model": "...", "embodiment": "...", "contract": "full",                              // "full" | "reduced" (adapter)
- "cameras": [{"name": "exterior_image_1_left", "frames": 2, "spacing_s": 1.0, "sizes": [[320, 180]]}],
- "state": [{"name": "joint_position", "width": 7, "convention": "rad"}],
- "instruction": {"max_words": 30}, "actions": [{"name": "joint_position", "width": 7, "units": "rad"}],
- "horizon": 40, "notes": []}
-// CheckResult (check --json)
-{"ok": true, "request": "demo", "shape_ok": true, "finite": true, "matches_expected": true, "max_abs_err": 0.0,
+// Spec (spec --json; built, policy slice 1, documented in docs/POLICY-SERVER.md): read from /info, never per-model code
+{"model": "NVIDIA Isaac GR00T N1.7-3B", "name": "GR00T-N1.7-3B-p150", "url": "http://127.0.0.1:21030",
+ "contract": "full", "embodiment": "...",                                               // "full" | "reduced" (adapter)
+ "cameras": [{"name": "exterior_image_1_left", "frames": 2, "offsets_steps": [-15, 0], "spacing_s": null,
+              "size": "landscape, width/height 1.686-1.814 (16:9), sides 64-4096 px", "canonical_wh": [320, 180]}],
+ "state": [{"name": "joint_position", "width": 7, "units": null, "steps": 1}],
+ "instruction": {"max_chars": 2000, "token_budget": 51},
+ "actions": [{"name": "joint_position", "width": 7, "units": null, "steps": null}],
+ "horizon": 40, "fps": null, "chunk_s": null, "notes": ["actions: ..."]}              // GET /spec adds "command"
+// CheckResult (check --json; exit 0 iff ok)
+{"ok": true, "url": "...", "model": "...", "contract": "full", "request": "demo", "sent": true,
+ "shape_ok": true, "finite": true, "matches_expected": true, "pcc": 0.99998, "pcc_min": 0.999, "max_abs_err": 0.012,
+ "horizon": 40, "actions": {"joint_position": [40, 7]},
  "errors": [{"field": "images.wrist_image_left", "problem": "missing camera", "expected": "...", "got": "..."}],
- "timing_ms": {"client": 71.2, "server": 63.0, "device": 58.1}, "curl": "curl -sS ..."}
+ "timing_ms": {"client": 71.2, "server": 63.0, "device": 58.1}, "curl": "curl -sS ... --data-binary @FILE",
+ "payload": "FILE", "notes": []}
 // BenchResult (bench --json)
-{"model": "...", "rate_hz": 5, "n": 100, "load": false,
- "latency_ms": {"client": {"p50": 0, "p95": 0, "max": 0}, "server": {...}, "device": {...}},
- "horizon": 40, "control": {"requery_hz": 0, "supported_control_hz": 0, "explain": "..."}, "loaded": null}
-// Holder (chips)
-{"chip": 3, "kind": "container", "name": "tt-model-gr00t-…", "pid": null, "since": "…", "ours": true}
-// TrainRun (train --json and the API)
-{"id": "tr_…", "task": "g1-walk", "backend": "tt_rsl_rl", "chips": [3], "state": "running",
- "iteration": 120, "iterations": 1500, "reward": 12.4, "elapsed_s": 300, "checkpoint": "…/model_100.pt",
- "job": {"kind": "train", "inputs": {"task": "g1-walk", "config": {}}, "target": "local", "outputs": {"checkpoint": "…"}}}
+{"model": "...", "url": "...", "contract": "full", "n": 100, "rate_hz": null, "achieved_hz": 10.6, "errors": 0,
+ "latency_ms": {"client": {"p50": 0, "p95": 0, "max": 0, "mean": 0, "n": 100}, "server": {...}, "device": {...} | null},
+ "horizon": 40, "control": {"latency_ms": 94.0, "horizon": 40, "execute": 40, "requery_hz": 10.6,
+   "supported_control_hz": 425.5, "at_hz": {"control_hz": 15, "chunk_s": 2.667, "stale_actions": 2,
+   "fresh_actions": 38, "keeps_up": true, "blocking_hz": 14.5} | null, "explain": "..."},
+ "load": false, "loaded": null,       // --load: {latency_ms, errors, achieved_hz, n, rate_hz, control, load: {cpu_processes, cores, perception: {requests, per_s, not_answering}, loadavg_1m, seconds}}
+ "notes": []}
+// Holder (chips): kind "model" (a tt-model container) | "container" | "process" | "claim" (ours: true) | "unknown"
+{"chip": 0, "kind": "model", "name": "tt-model-cohost-vision-p150", "pid": 4180684, "since": "2026-12-10T02:22:15Z",
+ "ours": false, "model": "cohost-vision"}
+// GET /chips: one per chip
+{"id": 3, "free": true, "holder": null, "watchers": ["tt_telemetry_server"], "card": "p300c", "firmware": "19.17.1.0",
+ "temp_c": 46.0, "power_w": 31.0}
+// TrainRun (train --json, run.json in the run directory, GET /train/runs); state: starting | running | done | stopped
+// (Ctrl-C: after the iteration, with a checkpoint) | interrupted (a second Ctrl-C) | failed (error filled)
+{"id": "tr_20261210-181611-cartpole", "task": "cartpole", "framework": "tt_rsl_rl", "commit": "69b06dc",
+ "backend": "cpu", "chips": [], "mesh": null, "where": "the CPU (upstream rsl_rl PPO, 8 threads)",   // tt: "1 Blackhole chip (3; tt_rsl_rl TTPPO, mesh 1x1)"
+ "state": "done", "iteration": 100, "iterations": 100, "reward": 500.0, "episode_length": 500.0, "elapsed_s": 21.2,
+ "checkpoint": "…/model_99.pt", "num_envs": 1024, "num_steps": 24, "seed": 0, "dir": "…/data/train/tr_…", "log": "…/train.log",
+ "started_at": "…Z", "finished_at": "…Z", "pid": null, "container": null,           // tt: the trainer container's name
+ "error": null,                                                                        // {exit_code, type, message, evidence}
+ "job": {"kind": "train", "inputs": {"task": "cartpole", "config": {"backend": "cpu"}}, "target": "local",
+         "outputs": {"checkpoint": "…/model_99.pt"}}}
+// Task (train --list --json: {tasks, tool}; GET /train/tasks)
+{"name": "cartpole", "title": "Cart-pole", "env": "cartpole", "about": "…", "num_envs": 1024, "num_steps": 24,
+ "iterations": 100, "save_every": 25, "needs": ["base"], "reference": "return 500 (the maximum); …"}
+// SimResult of a checkpoint (sim --checkpoint --json; result.json in DATA/sim/<id>/)
+{"id": "sim_…", "kind": "checkpoint", "task": "cartpole", "checkpoint": "…/model_99.pt", "run": "tr_…", "trained_on": "…",
+ "where": "the CPU: the policy with torch, in tt_rsl_rl's cartpole environment", "episodes": 64, "seed": 0,
+ "state": "done", "metrics": {"episodes": 64, "mean_return": 500.0, …}, "check": {"rule": "…", "passed": 64, "of": 64} | null,
+ "video": "…/cartpole.mp4" | null, "dir": "…", "log": "…/sim.log", "elapsed_s": 9.1, "error": null}
 ```
 
 ## 3. HTTP API for the web UI (prefix `/api/robotics`)
+
+Routers (built, core slice 1): a card puts its endpoints in its own module, `tt_robotics/robotics/<name>_api.py` or
+`tt_robotics/robotics/<package>/api.py`, with `router = APIRouter(prefix="/api/robotics")`; `robotics.api.routers()`
+finds them and app.py includes them all, so no card edits app.py for its endpoints. (FastAPI 0.165 keeps included
+routers as `_IncludedRouter`: test a route through `app.openapi()["paths"]` or a request, not `app.routes`.)
 
 Instant reads return data; actions return `{"job": Job}` with `job.cli` = the exact `tt robotics …` command, its log
 streamed through the existing `/api/jobs/{id}/log?after=` and `/ws/jobs/{id}`, and `job.result` = the command's
@@ -78,17 +149,17 @@ card that owns the command.
 
 | Method, path | Owner | Body / query → result |
 |---|---|---|
-| GET `/models?all=&cached=` | core | `{models: [ModelRow]}` |
+| GET `/models?all=&cached=&refresh=` | core | built: `{models: [ModelRow], catalog}` as `list --json`; 502 `catalog_unavailable` (`detail.next_step` = the tt command) when tt fails and no earlier copy exists |
 | GET `/status` | core | `{models: [RunningModel], app: {...}}` |
 | POST `/serve` | core | `{model?, stack?, yes?, offline?}` → `{job}` |
 | POST `/stop` | core | `{name?, stack?}` → `{job}` |
 | GET `/logs/{name}?tail=` | core | `{lines: [...]}` (follow through a job: POST `/logs/{name}/follow` → `{job}`) |
 | POST `/demo/{up,down}`, GET `/demo/status` | core | `{job}` / the `demo status --json` shape |
-| GET `/spec?model=` | policy | `Spec` |
-| POST `/check` | policy | `{model?, observation?}` → `{job}` (result `CheckResult`) |
-| POST `/bench` | policy | `{model?, rate_hz?, n?, load?}` → `{job}` (result `BenchResult`) |
-| GET `/chips` | train | `{chips: [{id, holder: Holder | null, temp_c, …}]}` |
-| GET `/train/tasks`, GET `/train/runs`, POST `/train` | train | `{tasks}`, `{runs}`, `{task, chips?, take_chips?, iterations?, …}` → `{job}` |
+| GET `/spec?model=` | policy | built (`robotics/policy/api.py`): `Spec` + `command`; 404 `no_policy`, 409 `ambiguous`, 502 `unreachable` / `not_on_contract`, 503 `starting` (`error.detail.next_step`) |
+| POST `/check` | policy | built: `{model?, observation?}` → `{job}` running `tt robotics check [MODEL] [--observation FILE] --json` (result `CheckResult`); needs core's `jobs.run_command(argv, kind)` (501 without it) |
+| POST `/bench` | policy | built: `{model?, n?, rate_hz?, execute?, control_hz?, load?, observation?}` → `{job}` running `tt robotics bench … --json` (result `BenchResult`) |
+| GET `/chips` | train | built (`robotics/chips_api.py`): `{chips: [{id, free, holder: Holder \| null, watchers, card, firmware, temp_c, power_w}]}` |
+| GET `/train/tasks`, GET `/train/runs`, POST `/train` | train | built (`robotics/train/api.py`): `{tasks: [Task], tool}`, `{runs: [TrainRun]}`; POST `/train` (to come, with core's runner): `{task, backend?, chips?, iterations?, envs?, seed?, take_chips?}` → `{job}` running `tt robotics train … --json` (result `TrainRun`) |
 | POST `/sim` | train | `{model? | checkpoint?, episodes?, task_check?}` → `{job}` (result `SimResult`, with a video artifact) |
 | POST `/dataset/validate`, `/dataset/convert`, `/finetune` | data | → `{job}` |
 
@@ -103,14 +174,26 @@ tt-model rejects unknown keys). Shipped in `stacks/`: `reference.yaml` (the refe
 
 ## 5. Policy-server contract (owner: policy)
 
-`docs/POLICY-SERVER.md` and `schemas/policy-server/*.schema.json`; recorded responses for each bundle in
-`tests/fixtures/policy/<bundle>/{health,info,demo,predict}.json`. Consumers: spec, check, bench (policy), sim (train),
-dataset validate (data), the UI.
+`docs/POLICY-SERVER.md` and `schemas/policy-server/*.schema.json` (built, policy slice 1; generated from
+`robotics/policy/contract.py`, a test fails on drift); responses for each bundle in
+`tests/fixtures/policy/<bundle>/{health,info,demo,predict}.json` + `source.json` ("derived" from the bundle's code, or
+"recorded" with `tt robotics check URL --record DIR`). Consumers: spec, check, bench (policy), sim (train), dataset
+validate (data), the UI. In short: `GET /health {status: ok|starting, model, device}`; `GET /info` with `inputs`
+{cameras [names], frames_per_camera, video_delta_indices?, fps?, canonical_image_hw?, image_side_bounds?,
+frame_sizes?, state_groups {name: width}, state_steps, state_units?, max_instruction_chars?,
+instruction_token_budget?, action_groups {name: width}, action_horizon, action_units?}; `GET /demo {request,
+expected?: {actions, gates?: {smoke_pcc_min_actions}}}`; `POST /predict {images: {camera: b64 | [b64]}, state: {group:
+[..] | [[..]]}, instruction}` → `{actions: {group: [[..] x horizon]}, action_horizon, timing_ms: {total, device?}}`;
+optional `POST /reset`. A server in X-VLA's shape is read through `adapter.py` ("reduced"). Library users (sim,
+dataset validate): `client.connect(url)`, then `.info().inputs` and `.predict(body)`.
 
 ## 6. Training job file (owner: train)
 
 `{"kind": "train", "inputs": {"task": …, "config": {…}}, "target": "local", "outputs": {"checkpoint": …}}` — what
-`train --job FILE` reads and `train --json` echoes, so a job can later be sent elsewhere unchanged.
+`train --job FILE` reads and `train --json` echoes (in `TrainRun.job`, and `job.json` in the run directory), so a job can
+later be sent elsewhere unchanged. `config` keys (built, train): `backend` (`tt` | `cpu`), `chips` (`[3]` or `"2,3"`),
+`iterations`, `envs`, `steps`, `seed`, `save_every`, `threads`; an unknown key is a usage error (exit 2) and a `target`
+other than `local` is exit 7. Command-line options override the file's.
 
 ## 7. Test isolation on the shared box
 

@@ -26,7 +26,7 @@ def test_a_skill_written_while_the_llm_refused_says_so_until_a_good_run(api, mon
     step = api.get(f"/api/skills/{sid}/pipeline").json()[0]
     assert step["summary"] == ("Written without the language model (it did not answer): the steps are the timeline's drafts "
                                "and the title is a placeholder. Run step 01 again when the model answers.") == WRITTEN_WITHOUT_LLM
-    assert step["command"] == f"tt tacit skill process {sid}"      # the step's own re-run is the action
+    assert step["command"] == f"tt robotics demo skill process {sid}"      # the step's own re-run is the action
 
     monkeypatch.undo()   # the model answers again
     assert _wait(api, api.post(f"/api/skills/{sid}/process").json()["job_id"])["status"] == "done"

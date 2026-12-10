@@ -183,14 +183,14 @@ def test_pipeline_state_of_a_fresh_skill():
 
 def test_jobs_carry_their_command_and_log(pipeline):
     sid, ds = pipeline["skill_id"], pipeline["dataset_id"]
-    assert pipeline["dataset_job"]["cli"] == f"tt tacit dataset build {sid} --episodes 8 --workers 2"
-    assert pipeline["dataset_job"]["argv"][:4] == ["tt", "tacit", "dataset", "build"]
-    assert pipeline["train_job"]["cli"] == (f"tt tacit train {ds} --steps 20 --seeds 1 --batch 64 --val-every 10 "
+    assert pipeline["dataset_job"]["cli"] == f"tt robotics demo dataset build {sid} --episodes 8 --workers 2"
+    assert pipeline["dataset_job"]["argv"][:5] == ["tt", "robotics", "demo", "dataset", "build"]
+    assert pipeline["train_job"]["cli"] == (f"tt robotics demo train {ds} --steps 20 --seeds 1 --batch 64 --val-every 10 "
                                             "--sim-val-every 10 --sim-val-episodes 1")
-    assert pipeline["eval_job"]["cli"] == (f"tt tacit eval {pipeline['run_id']} --skill {sid} --split test-id "
+    assert pipeline["eval_job"]["cli"] == (f"tt robotics demo eval {pipeline['run_id']} --skill {sid} --split test-id "
                                            "--episodes 2 --baseline scripted --workers 2")
-    assert pipeline["export_job"]["cli"] == f"tt tacit export {ds} --format lerobot-v21"
-    assert pipeline["check"]["cli"] == f"tt tacit task check {sid} --episodes 2"
+    assert pipeline["export_job"]["cli"] == f"tt robotics demo export {ds} --format lerobot-v21"
+    assert pipeline["check"]["cli"] == f"tt robotics demo task check {sid} --episodes 2"
     texts = [line["text"] for line in pipeline["train_job"]["log_tail"]]
     assert any("simulated validation" in t for t in texts)
     assert [s["label"] for s in pipeline["dataset_job"]["stages"]] == ["Generate demonstrations",
@@ -282,7 +282,7 @@ def test_export_the_experts_demonstration(api, fmt):
     assert r.status_code == 200, r.text
     j = _wait(api, r.json()["job_id"], timeout=120)
     assert j["status"] == "done", j.get("error")
-    assert j["cli"] == f"tt tacit export {sid} --format {fmt}"
+    assert j["cli"] == f"tt robotics demo export {sid} --format {fmt}"
     ex = api.get(f"/api/v2/robot/exports/{r.json()['export_id']}").json()
     assert ex["source"] == sid and ex["format"] == fmt and ex["validation"]["ok"]
     assert ex["demonstration"] == {"frames": 20, "fps": 10.0, "side": "right", "tracked": {"hand": 1.0, "gaze": 1.0}}
@@ -301,7 +301,7 @@ def test_a_demonstration_export_refuses_what_it_cannot_honestly_write(api):
     no_twin = _demonstrated_skill(twin=False)
     r = post({"source": no_twin, "format": "lerobot"})
     assert r.status_code == 409 and r.json()["error"]["code"] == "not_ready"
-    assert r.json()["error"]["detail"]["next_step"] == f"tt tacit skill process {no_twin}"
+    assert r.json()["error"]["detail"]["next_step"] == f"tt robotics demo skill process {no_twin}"
     sid = _demonstrated_skill()
     save_skill({**load_skill(sid), "consent": consent(False)})
     r = post({"source": sid, "format": "lerobot"})
@@ -418,7 +418,7 @@ def test_a_dataset_from_the_experts_own_motion(api, source):
     assert r.status_code == 200, r.text
     j = _wait(api, r.json()["job_id"])
     assert j["status"] == "done", j.get("error")
-    assert j["cli"] == f"tt tacit dataset build {sid} --episodes 4 --workers 2 --source {source}"
+    assert j["cli"] == f"tt robotics demo dataset build {sid} --episodes 4 --workers 2 --source {source}"
     m = api.get(f"/api/v2/robot/datasets/{r.json()['dataset_id']}").json()
     assert m["source"] == source and m["lerobot_validated"] and m["kept"] >= 2
     assert "human" in m["by_source"] and (("scripted" in m["by_source"]) == (source == "mix"))
@@ -428,11 +428,11 @@ def test_a_dataset_from_the_experts_own_motion(api, source):
 def test_a_dataset_from_the_experts_motion_refuses_without_a_usable_demonstration(api):
     no_twin = _skill()
     r = api.post(f"/api/v2/robot/{no_twin}/datasets", json={"episodes": 4, "source": "human"})
-    assert r.status_code == 409 and r.json()["error"]["detail"]["next_step"] == f"tt tacit skill process {no_twin}"
+    assert r.status_code == 409 and r.json()["error"]["detail"]["next_step"] == f"tt robotics demo skill process {no_twin}"
     mismatched = _mimic_skill(PROGRAM)                 # 3 steps, 2 pick-and-place tasks
     r = api.post(f"/api/v2/robot/{mismatched}/datasets", json={"episodes": 4, "source": "human"})
     assert r.status_code == 409 and "do not line up" in r.json()["error"]["message"]
-    assert r.json()["error"]["detail"]["next_step"] == f"tt tacit dataset build {mismatched} --source scripted"
+    assert r.json()["error"]["detail"]["next_step"] == f"tt robotics demo dataset build {mismatched} --source scripted"
 
 
 def test_queue_runs_cpu_jobs_one_at_a_time(api):
@@ -469,7 +469,7 @@ def test_deploy_serves_checks_and_stops(api, pipeline):
     r = api.post("/api/v2/robot/deploy", json={"run_id": pipeline["run_id"], "port": port}).json()
     j = _wait(api, r["job_id"], timeout=120)
     assert j["status"] == "done", j.get("error")
-    assert j["cli"] == f"tt tacit deploy {pipeline['run_id']} --port {port}"
+    assert j["cli"] == f"tt robotics demo deploy {pipeline['run_id']} --port {port}"
     d = api.get("/api/v2/robot/deploy").json()
     assert d["run_id"] == pipeline["run_id"] and d["healthy"] and d["url"] == f"http://127.0.0.1:{port}"
     assert d["parity"]["ok"] and d["parity"]["max_abs_err"] <= 1e-4
@@ -587,7 +587,7 @@ def test_mcap_and_onnx_exports(api, pipeline):
     assert all(t["messages"] > 0 for t in ex["topics"])
     r = api.post("/api/v2/robot/exports", json={"source": pipeline["run_id"], "format": "onnx"}).json()
     j = _wait(api, r["job_id"])
-    assert j["status"] == "done" and j["cli"] == f"tt tacit export {pipeline['run_id']} --format onnx"
+    assert j["status"] == "done" and j["cli"] == f"tt robotics demo export {pipeline['run_id']} --format onnx"
     ex = api.get(f"/api/v2/robot/exports/{r['export_id']}").json()
     assert ex["validation"]["ok"] and ex["validation"]["detail"]["max_abs_err"] <= 1e-4
     assert {f["path"] for f in ex["files"]} == {"policy.onnx", "policy.onnx.json"}
@@ -646,6 +646,6 @@ def test_robot_steps_wait_for_the_processed_skill(api):
         r = getattr(api, method)(path, json=body)
         assert r.status_code == 409, (path, r.text)
         e = r.json()["error"]
-        assert e["code"] == "skill_not_ready" and e["detail"]["next_step"] == f"tt tacit skill process {sid}"
+        assert e["code"] == "skill_not_ready" and e["detail"]["next_step"] == f"tt robotics demo skill process {sid}"
     steps = {s["key"]: s for s in api.get(f"/api/skills/{sid}/pipeline").json()}
     assert steps["task"]["status"] == "waiting" and steps["task"]["run"] is None

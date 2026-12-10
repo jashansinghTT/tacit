@@ -1,0 +1,256 @@
+# SPDX-License-Identifier: Apache-2.0
+# SPDX-FileCopyrightText: 2025-2026 Tenstorrent USA, Inc.
+
+"""`tt-robotics list` and GET /api/robotics/models (DEVSTACK-675, v3 D5) against a fake `tt` that answers with this
+box's recorded catalog (`fixtures/tt-model-list-p300x2.json`); also `ui` and the top-level `logs`."""
+from __future__ import annotations
+
+import json
+import sys
+from pathlib import Path
+
+import pytest
+from fastapi import FastAPI
+from fastapi.testclient import TestClient
+from typer.testing import CliRunner
+
+from tt_robotics import config
+from tt_robotics.cli import app
+from tt_robotics.robotics import api as robotics_api
+from tt_robotics.robotics import catalog
+
+FIXTURE = Path(__file__).parent / "fixtures" / "tt-model-list-p300x2.json"
+ROW_KEYS = {"id", "name", "role", "hardware", "runs_here", "cached", "verified", "source", "size_gb", "command"}
+runner = CliRunner()
+
+
+class FakeTT:
+    """A `tt` on disk: records each argv, prints the catalog it holds (or fails)."""
+
+    def __init__(self, tmp: Path, monkeypatch):
+        self.dir, self.log = tmp, tmp / "argv.jsonl"
+        self.payload = json.loads(FIXTURE.read_text())
+        self.fail = False
+        exe = tmp / "tt"
+        exe.write_text(f"#!{sys.executable}\n"
+                       "import json, os, sys\n"
+                       f"open({str(self.log)!r}, 'a').write(json.dumps(sys.argv[1:]) + '\\n')\n"
+                       f"if os.path.exists({str(tmp / 'fail')!r}):\n"
+                       "    print('Hub unreachable', file=sys.stderr); sys.exit(3)\n"
+                       f"d = json.load(open({str(tmp / 'payload.json')!r}))\n"
+                       "if '--all' not in sys.argv:   # tt's own filter for this device: an 8-chip bundle does not run here\n"
+                       "    d['models'] = [m for m in d['models'] if 'p150x8' not in (m.get('hardware') or [])]\n"
+                       "print(json.dumps(d))\n")
+        exe.chmod(0o755)
+        monkeypatch.setenv("TT_ROBOTICS_TT", str(exe))
+        self.write()
+
+    def write(self) -> None:
+        (self.dir / "payload.json").write_text(json.dumps(self.payload))
+        (self.dir / "fail").unlink(missing_ok=True)
+        if self.fail:
+            (self.dir / "fail").write_text("1")
+
+    def tag(self, model_id: str, tag: str | None) -> None:
+        for r in self.payload["models"]:
+            if r["name"] == model_id:
+                r["pipeline_tag"] = tag
+        self.write()
+
+    @property
+    def calls(self) -> list[list[str]]:
+        return [json.loads(x) for x in self.log.read_text().splitlines()] if self.log.exists() else []
+
+
+@pytest.fixture()
+def tt(tmp_path, monkeypatch):
+    monkeypatch.setenv("TT_ROBOTICS_HW", "p300x2")
+    for f in (config.RUN_DIR / "cache").glob("tt-model-list-*.json"):
+        f.unlink()
+    return FakeTT(tmp_path, monkeypatch)
+
+
+def _sysfs(root: Path, boards: list[tuple[str, str]]) -> Path:
+    for i, (card, serial) in enumerate(boards):
+        d = root / f"tenstorrent!{i}"
+        d.mkdir(parents=True)
+        (d / "tt_card_type").write_text(card + "\n")
+        (d / "tt_serial").write_text(serial + "\n")
+    return root
+
+
+# ------------------------------------------------------------------------------------------- device
+def test_the_device_config_comes_from_sysfs_as_tt_would_name_it(tmp_path, monkeypatch):
+    monkeypatch.delenv("TT_ROBOTICS_HW", raising=False)
+    qb2 = _sysfs(tmp_path / "qb2", [("p300c", "A"), ("p300c", "A"), ("p300c", "B"), ("p300c", "B")])
+    assert catalog.device_config(qb2) == "p300x2"                      # this box: two p300c boards, four chips
+    assert catalog.device_config(_sysfs(tmp_path / "one", [("p150a", "X")])) == "p150"
+    assert catalog.device_config(_sysfs(tmp_path / "mixed", [("p150a", "X"), ("n300", "Y")])) is None
+    assert catalog.device_config(tmp_path / "none") is None
+    monkeypatch.setenv("TT_ROBOTICS_HW", "P150x4")
+    assert catalog.device_config(qb2) == "p150x4"
+
+
+def test_tt_is_asked_for_this_device_so_it_does_not_run_its_own_detection(tt):
+    catalog.list_models()
+    assert tt.calls == [["model", "list", "--include-unverified", "--json", "--hw", "p300x2"]]
+    catalog.list_models(all=True)
+    assert tt.calls[-1] == ["model", "list", "--include-unverified", "--json", "--all"]
+
+
+# --------------------------------------------------------------------------------------------- rows
+def test_the_list_is_the_robot_policies_and_the_reference_app_s_perception_models(tt):
+    for m in catalog.KNOWN_POLICIES:                            # what tt reports once it carries the Hub tag (v3 D18)
+        tt.tag(m, "robotics")
+    tt.tag("jashansinghTT/gpt-oss-20b-blackhole-fast", "text-generation")
+    rows = catalog.list_models().models
+    assert [(m.id, m.role) for m in rows] == [
+        ("changh95/GR00T-N1.5-3B-p150", "policy"), ("changh95/GR00T-N1.6-3B-p150", "policy"),
+        ("changh95/GR00T-N1.7-3B-p150", "policy"), ("changh95/RLDX-1-PT-IMG-p150", "policy"),
+        ("changh95/RLDX-1-PT-p150", "policy"), ("changh95/xvla-base-p150", "policy"),
+        ("changh95/hamer-p150", "perception"), ("changh95/gaze-lle-p150", "perception"), ("changh95/rf-detr-p150", "perception"),
+        ("changh95/vggt-1b-p150", "perception"), ("jashansinghTT/cohost-speech-blackhole", "perception")]
+    names = {m.id: m.name for m in rows}
+    assert names["changh95/GR00T-N1.6-3B-p150"] == "GR00T N1.6 3B" and names["changh95/hamer-p150"] == "HaMeR"
+    assert names["jashansinghTT/cohost-speech-blackhole"] == "Whisper large-v3 (Speech co-host)"
+    # not robotics: the LLM, the LLM co-host and the catalog's own Whisper are in tt's listing, not in this one
+    assert not {"jashansinghTT/gpt-oss-20b-blackhole-fast", "jashansinghTT/cohost-llm-blackhole", "whisper-large-v3"} & set(names)
+
+
+def test_a_hub_robotics_tag_adds_a_policy_and_another_tag_keeps_a_known_id_out(tt):
+    tt.payload["models"].append({"name": "someone/new-vla-p150", "source": "HuggingFace", "hardware": ["p150"], "verified": False,
+                                 "cached": False, "pipeline_tag": "robotics"})
+    tt.tag("changh95/xvla-base-p150", "image-to-text")       # the Hub says it is not a robot policy: believe the Hub
+    tt.write()
+    ids = [m.id for m in catalog.list_models().models if m.role == "policy"]
+    assert "someone/new-vla-p150" in ids and "changh95/xvla-base-p150" not in ids
+
+
+def test_a_tt_without_pipeline_tags_gets_the_known_ids_and_the_listing_says_so(tt):
+    listing = catalog.list_models()                      # this box's tt reported no pipeline_tag (the fixture)
+    assert [m.id for m in listing.models if m.role == "policy"] == sorted(catalog.KNOWN_POLICIES, key=str.lower)
+    assert listing.by_id and listing.to_dict()["catalog"]["filter"] == "known ids"
+    res = runner.invoke(app, ["list"], env={"COLUMNS": "200"})
+    assert "This tt reports no pipeline_tag" in res.stderr
+
+
+def test_once_tt_reports_pipeline_tag_the_filter_is_strict(tt):
+    tt.tag("changh95/GR00T-N1.6-3B-p150", "robotics")    # the key on one row: tt reports it, so only the tag counts
+    listing = catalog.list_models()
+    assert [m.id for m in listing.models if m.role == "policy"] == ["changh95/GR00T-N1.6-3B-p150"]
+    assert not listing.by_id and listing.to_dict()["catalog"]["filter"] == "pipeline_tag"
+
+
+def test_an_installed_bundle_is_one_row_with_tt_s_data(tt):
+    """675.4: the row carries tt's data for that model (one row, though tt lists the Hub and the local copy)."""
+    rows = {m.id: m for m in catalog.list_models().models}
+    raw = [r for r in tt.payload["models"] if r["name"] == "changh95/GR00T-N1.7-3B-p150"]
+    assert len(raw) == 2 and {r["source"] for r in raw} == {"HuggingFace", "local"}
+    g = rows["changh95/GR00T-N1.7-3B-p150"]
+    assert g.cached is any(r["cached"] for r in raw) and g.verified is any(r["verified"] for r in raw)
+    assert g.hardware == raw[0]["hardware"] and g.source == "HuggingFace"
+    for model_id, row in rows.items():
+        theirs = [r for r in tt.payload["models"] if r["name"] == model_id]
+        assert row.verified == any(r["verified"] for r in theirs) and row.cached == any(r["cached"] for r in theirs), model_id
+    assert rows["jashansinghTT/cohost-speech-blackhole"].verified is False
+
+
+def test_cached_keeps_only_models_whose_weights_are_here(tt):
+    rows = catalog.list_models(cached=True).models
+    assert rows and all(m.cached for m in rows) and "changh95/GR00T-N1.5-3B-p150" not in {m.id for m in rows}
+
+
+def test_all_marks_what_runs_on_this_box(tt):
+    tt.tag("changh95/GR00T-N1.7-3B-p150", "robotics")
+    tt.payload["models"].append({"name": "someone/big-vla-p150x8", "source": "HuggingFace", "hardware": ["p150x8"],
+                                 "verified": False, "cached": False, "pipeline_tag": "robotics"})
+    tt.write()
+    every = {m.id: m.runs_here for m in catalog.list_models(all=True).models}
+    assert every["changh95/GR00T-N1.7-3B-p150"] is True and every["someone/big-vla-p150x8"] is False
+    assert "someone/big-vla-p150x8" not in {m.id for m in catalog.list_models().models}
+
+
+# ---------------------------------------------------------------------------------------------- cache
+def test_the_catalog_is_kept_for_a_while_and_refresh_reads_it_again(tt):
+    catalog.list_models()
+    catalog.list_models()
+    assert len(tt.calls) == 1
+    catalog.list_models(refresh=True)
+    assert len(tt.calls) == 2
+
+
+def test_when_tt_fails_an_older_copy_is_used_and_marked_stale(tt, monkeypatch):
+    catalog.list_models()
+    tt.fail = True
+    tt.write()
+    listing = catalog.list_models(refresh=True)
+    assert listing.stale and "exited 3" in listing.error and "Hub unreachable" in listing.error and listing.models
+    assert listing.to_dict()["catalog"]["stale"] is True
+
+
+def test_when_tt_fails_with_no_copy_it_is_a_failure_card(tt):
+    tt.fail = True
+    tt.write()
+    res = runner.invoke(app, ["list", "--json"], env={"COLUMNS": "200"})
+    assert res.exit_code == 1
+    err = json.loads(res.stdout)["error"]
+    assert err["cause"] == "Cannot read tt's model catalog" and err["evidence"] == "Hub unreachable"
+    assert "Run it yourself: tt model list --include-unverified --json --hw p300x2" in res.stderr
+
+
+# ------------------------------------------------------------------------------------------------ CLI
+def test_list_json_is_the_listing_and_nothing_else_on_stdout(tt):
+    res = runner.invoke(app, ["list", "--json"], env={"COLUMNS": "200"})
+    assert res.exit_code == 0, res.stderr
+    out = json.loads(res.stdout)
+    assert set(out) == {"models", "catalog"} and all(set(m) == ROW_KEYS for m in out["models"])
+    assert out["catalog"]["device"] == "p300x2" and out["catalog"]["command"] == "tt model list --include-unverified --json --hw p300x2"
+    g = next(m for m in out["models"] if m["id"] == "changh95/GR00T-N1.6-3B-p150")
+    assert g == {"id": "changh95/GR00T-N1.6-3B-p150", "name": "GR00T N1.6 3B", "role": "policy", "hardware": ["p150"],
+                 "runs_here": True, "cached": False, "verified": True, "source": "HuggingFace", "size_gb": None,
+                 "command": "tt robotics serve changh95/GR00T-N1.6-3B-p150"}
+
+
+def test_list_table_marks_verified_and_unverified_differently_and_says_where_it_came_from(tt):
+    res = runner.invoke(app, ["list"], env={"COLUMNS": "200"})
+    assert res.exit_code == 0, res.stderr
+    lines = res.stdout.splitlines()
+    assert lines[0].split() == ["MODEL", "NAME", "ROLE", "HARDWARE", "CACHED", "VERIFIED"]
+    speech = next(ln for ln in lines if ln.startswith("jashansinghTT/cohost-speech-blackhole"))
+    gr00t = next(ln for ln in lines if ln.startswith("changh95/GR00T-N1.6-3B-p150"))
+    assert speech.endswith("unverified") and gr00t.endswith("✓ verified")
+    assert "asks for confirmation before it serves" in res.stderr and "→ Serve one: tt-robotics serve MODEL" in res.stderr
+    assert "From tt model list --include-unverified --json --hw p300x2" in res.stderr
+
+
+def test_under_tt_the_next_step_names_tt_robotics(tt):
+    res = runner.invoke(app, ["list"], env={"COLUMNS": "200", "TT_ROBOTICS_FRONTEND": "tt"})
+    assert "→ Serve one: tt robotics serve MODEL" in res.stderr
+
+
+# ------------------------------------------------------------------------------------------------ API
+def test_the_api_returns_what_list_json_prints(tt):
+    api = FastAPI()
+    for r in robotics_api.routers():
+        api.include_router(r)
+    c = TestClient(api)
+    got = c.get("/api/robotics/models").json()
+    cli = json.loads(runner.invoke(app, ["list", "--json"]).stdout)
+    assert got["models"] == cli["models"] and got["catalog"]["command"] == cli["catalog"]["command"]
+    assert [m["id"] for m in c.get("/api/robotics/models", params={"cached": "true"}).json()["models"]] == \
+        [m["id"] for m in cli["models"] if m["cached"]]
+
+
+def test_the_api_says_what_failed_when_tt_cannot_be_read(tt):
+    tt.fail = True
+    tt.write()
+    api = FastAPI()
+    api.include_router(robotics_api.router)
+    r = TestClient(api).get("/api/robotics/models")
+    assert r.status_code == 502 and r.json()["error"]["code"] == "catalog_unavailable"
+    assert r.json()["error"]["detail"]["next_step"] == "tt model list --include-unverified --json --hw p300x2"
+
+
+def test_the_app_serves_the_robotics_routes():
+    from tt_robotics.app import app as real
+    assert "/api/robotics/models" in real.openapi()["paths"]
