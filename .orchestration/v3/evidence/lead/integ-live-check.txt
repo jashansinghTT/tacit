@@ -1,6 +1,9 @@
 tt=/home/jashan/.local/share/tt-robotics-v3/bin/tt
-tt-robotics 2.0.0b2 (2c3f153)
-14
-spec ok
-Training tasks (tt_rsl_rl 69b06dc, https://github.com/changh95/tt_rsl_rl):
-  cartpole    Cart-pole · 1024 envs × 24 steps × 100 iterations
+tt-robotics 2.0.0b2 (97113de)
+ ○ vision     chip 0  already running (tt-model-cohost-vision-p150.vision), reused
+ ○ speech     chip 1  already running (tt-model-cohost-speech-blackhole-p150.speech), reused
+ ○ llm        chip 2  already running (tt-model-gpt-oss-20b-blackhole-fast-p150.llm), reused
+Dry run, nothing started. tt robotics serve --stack reference would start: nothing; reuse: vision, speech, llm.
+rc=0
+--port with --stack rc=2
+docker containers unchanged

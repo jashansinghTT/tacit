@@ -1,7 +1,7 @@
 # Status: lead
 
 State: running
-Updated: 2026-12-10 21:45 UTC
+Updated: 2026-12-10 22:04 UTC
 
 ## Works
 
@@ -113,6 +113,32 @@ Updated: 2026-12-10 21:45 UTC
   web/dist rebuilt. ACCEPTANCE 680.UI (CPU), 682.UI, 683.UI, 686.UI PASS (57). Box 21:44: vision, speech, LLM and
   X-VLA all answer /health (train's tt teardown reset chips 0 and 2; no reset by hand). core's tip 22eab70 waits for
   the window; qa slice 1 too; F11 routed to core.
+
+- 21:47-21:50 UTC: docs asked for the team's tt on main (it ran ca88326, before data slice 2). Built the integration
+  tt at main 60ae15d, staging then live (release c40d39c, tt-cli integration 37b201b); from bash -l: version
+  c40d39c, droid_sample fits N1.7 with the --map (exit 0), pusht vs N1.6 exit 1 by field
+  (`evidence/lead/integ-live-check.txt`). docs and qa told. Note on myself: my 21:39-21:41 browser pass of ui step 2
+  ran against a real app, whose pages poll /status and so probed every model's port during train's restore (read
+  only, no serve/stop); during a window I stay on the mock from now on.
+
+- 21:49-21:57 UTC: train's window was over at 21:40 (its message reached every inbox; mine without a header, so I
+  read it late). core slice 6 (a7a05f1) gated in core's worktree: backend 536/2, contract 94; my live pass from bash -l
+  (core's refusals-live.sh, `evidence/lead/core-slice6-live.txt`): dry runs plan only with docker unchanged, --port
+  with --stack exit 2, a held chip refused by name, the bring-up lock refuses by pid, telemetry a watcher. Merged
+  exactly a7a05f1 as ea23c0b. qa slice 1 (7099f75; its worktree's later commit only touched a README) run against
+  main's CLI and an app on main (:8797 scratch home, stopped after): pytest 45 passed / 3 opt-in skipped, the same
+  through the team's tt, Playwright 16/16; merged exactly 7099f75 as 2edb86c. main suites: backend 537/1, contract 94,
+  sim 179/6. Team's tt rebuilt at 2edb86c (release 97113de; dry run through tt plans only, docker unchanged); every
+  card told. 679.6 PASS (58). My messages to core/qa/docs said 21:55Z when date -u said 21:52.
+
+- Loop 21:57-22:04 UTC: train slice 2 (63fe85b) merged into a scratch checkout of main d7d5a30 (main has core slice 6,
+  train's branch does not): backend 552 passed / 1 failed / 2 skipped, contract 94, sim 186/6. The failure: the
+  vision-restore pre-check test now passes because core's 927a549 finds ~/.tacit's (older) vision build; sent back to
+  train (hermetic test; keep refusing unless the found build matches the running image), core told. My pass of the
+  rest from bash -l (`evidence/lead/train2-pass.*`): sim on the reference server 2/2 task check done, 0 holds; smoke
+  label; sim xvla-base-p150 exit 7 naming widths; train --restore nothing to restore. Approved core's chip-3 slot
+  22:10-22:30 for 676.UI after F12 (the :8711 app serves no UI); ui told 23e769f is on main; qa's 677.4 and 680.2
+  confirmations recorded.
 
 ## Next
 

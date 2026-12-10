@@ -23,6 +23,7 @@ from tt_robotics.robotics import running, stacks
 
 runner = CliRunner()
 XVLA = "changh95/xvla-base-p150"
+REAL_CHIP_HOLDERS = stacks._chip_holders          # the fixture fakes it; the telemetry test runs the real one
 
 
 @pytest.fixture()
@@ -43,6 +44,10 @@ fails = set(json.loads(Path({str(tmp_path / 'fails.json')!r}).read_text())) if P
 if a[:2] == ["deploy", "--help"]:
     sys.exit(0)
 dep = yaml.safe_load(open(a[2]))
+if "--print" in a:          # tt-model's placement only: starts nothing
+    for i in dep["instances"]:
+        print(f"  {{i['name']}}  {{i['model']}}  chips {{i['chips']}}  http://127.0.0.1:{{i['port']}}")
+    sys.exit(0)
 if a[1] == "down":
     names = {{i["name"] for i in dep["instances"]}}
     STATE.write_text(json.dumps([c for c in cs if c["instance"] not in names])); sys.exit(0)
@@ -82,6 +87,11 @@ if a[:2] == ["model", "ps"]:
     monkeypatch.setattr(board, "Box", Docker)
     answers: dict = {}
     monkeypatch.setattr(running, "_get", lambda url: (answers.get(url, "ok"), None))
+    monkeypatch.setenv("HOME", str(tmp_path / "user"))                  # other homes' vision builds: never the real ones
+    held: dict = {}                                                      # chip -> Holder beyond docker (claims, processes)
+    monkeypatch.setattr(stacks, "_chip_holders", lambda: dict(held))
+    from tt_robotics.robotics import chips
+    monkeypatch.setattr(chips, "LOCKS", tmp_path)                        # the bring-up lock: never the box's
     monkeypatch.setattr(running, "_recipe", lambda: {"groups": []})
     manifest = config.BUILD_DIR / "cohost-vision" / "tt_kernel_manifest.json"
     manifest.parent.mkdir(parents=True, exist_ok=True)
@@ -95,6 +105,9 @@ if a[:2] == ["model", "ps"]:
 
     class B:
         manifest_path = manifest
+
+        def hold(self, chip, holder):
+            held[chip] = holder
 
         def fail(self, *names):
             (tmp_path / "fails.json").write_text(json.dumps(list(names)))
@@ -197,6 +210,38 @@ def test_an_instance_reused_on_another_port_says_so(box):
     st = json.loads(_invoke("status", "--stack", "policy-perception", "--json").stdout)
     policy = next(i for i in st["instances"] if i["name"] == "policy")
     assert (policy["state"], policy["port"], policy["why"]) == ("running", 20000, "reused on port 20000, not 21030")
+
+
+def test_dry_run_only_plans_and_never_runs_deploy_up_without_print(box):
+    """Planner's 21:19Z incident: `serve --stack X --dry-run` ran a real `tt-model deploy up`. A dry run plans, asks
+    tt-model for the placement (`deploy up --print`) and starts nothing; no record is written."""
+    box.run("tt-model-cohost-vision-p150", [0], "tacit/cohost-vision", 21000, "cohost-vision")
+    for extra in ([], ["--json"]):
+        res = _invoke("serve", "--stack", "policy-perception", "--dry-run", *extra)
+        assert res.exit_code == 0, res.stderr
+    assert all("--print" in c for c in box.deploys if c[2] == "up") and box.deploys
+    assert box.containers == ["tt-model-cohost-vision-p150"]                       # nothing started
+    assert not (config.RUN_DIR / "stacks" / "policy-perception.json").exists()     # no record
+    out = json.loads(res.stdout)
+    assert (out["dry_run"], out["to_start"], out["reused"]) == (True, ["policy"], ["vision"])
+    assert out["command"].endswith("serve --stack policy-perception")
+    assert any("policy" in ln and "chips [3]" in ln for ln in out["placement"])
+
+
+def test_a_dry_run_on_a_held_chip_is_refused_like_the_real_run(box):
+    box.run("tt-model-gr00t-n1.7-3b-p150-default", [3], "changh95/GR00T-N1.7-3B-p150", 21030, "gr00t-n1.7-3b-p150")
+    res = _invoke("serve", "--stack", "policy-perception", "--dry-run", "--json")
+    assert res.exit_code == 1 and box.deploys == []
+    out = json.loads(res.stdout)
+    assert out["dry_run"] is True and out["error"]["consequence"] == "Nothing was started (dry run)."
+
+
+@pytest.mark.parametrize("flag", [["--port", "9000"], ["--device-id", "1"], ["--profile", "p150"], ["--yes"], ["--detach"],
+                                  ["--offline"]])
+def test_a_one_model_flag_with_stack_is_refused_not_ignored(box, flag):
+    res = _invoke("serve", "--stack", "policy-perception", *flag)
+    assert res.exit_code == 2 and box.deploys == [] and box.containers == []
+    assert "cannot be used with --stack" in res.stderr and "Nothing was started." in res.stderr
 
 
 def test_a_second_serve_starts_nothing(box):
@@ -318,3 +363,142 @@ def test_api_lists_the_stacks_and_starts_and_stops_them_as_jobs(box, monkeypatch
     assert ran == [(["tt", "robotics", "serve", "--stack", "policy-perception", "--json"], "serve"),
                    (["tt", "robotics", "stop", "--stack", "policy-perception", "--json"], "stop")]
     assert c.post("/api/robotics/serve", json={"stack": "nope"}).status_code == 404
+
+
+def test_api_dry_run_runs_the_plan_only_command_and_it_starts_nothing(box, monkeypatch):
+    """The API's dry run is `serve --stack X --dry-run --json`; run that command as the job would: nothing starts."""
+    a = FastAPI()
+    a.include_router(robotics_api.router)
+    c = TestClient(a)
+    ran = []
+
+    class Job:
+        def __init__(self, argv):
+            self.cli = " ".join(x for x in argv if x != "--json")
+
+        def to_dict(self):
+            return {"id": "job_1", "cli": self.cli}
+    monkeypatch.setattr(jobs, "run_command", lambda argv, kind: ran.append(argv) or Job(argv))
+    r = c.post("/api/robotics/serve", json={"stack": "policy-perception", "dry_run": True})
+    assert r.status_code == 200 and r.json()["command"] == "tt robotics serve --stack policy-perception --dry-run"
+    res = _invoke(*ran[0][2:])                       # what the job runs, in-process
+    assert res.exit_code == 0 and json.loads(res.stdout)["dry_run"] is True
+    assert box.deploys and all("--print" in d for d in box.deploys) and box.containers == []
+    for field in ({"port": 9000}, {"device_id": 1}, {"profile": "p150"}, {"yes": True}, {"offline": True}):
+        r = c.post("/api/robotics/serve", json={"stack": "policy-perception", **field})
+        assert r.status_code == 400 and "cannot be used with a stack" in r.json()["error"]["message"]
+    assert len(ran) == 1
+
+
+# ---------------------------------------------------------------------- refusals (lead 21:25Z, planner's 21:19Z)
+def test_a_chip_another_run_has_claimed_is_refused_by_name(box):
+    """What docker does not show: train's claim on chips it took (the 21:19Z bring-up ran into one)."""
+    from tt_robotics.robotics.chips import Holder
+    box.hold(3, Holder(3, "claim", "tt-robotics train cartpole (tr_1)", pid=4242, ours=True))
+    res = _invoke("serve", "--stack", "policy-perception", "--json")
+    assert res.exit_code == 1 and box.deploys == [] and box.containers == []
+    assert json.loads(res.stdout)["error"]["cause"] == ("policy: chip 3 is held by tt-robotics train cartpole (tr_1) "
+                                                        "(a TT-Robotics run, pid 4242)")
+
+
+def test_this_process_s_own_claim_does_not_block_its_own_bring_up(monkeypatch):
+    """train --take-chips restores through stacks.up while it holds the chips: its own claim is not a holder."""
+    import os
+    from tt_robotics.robotics import chips
+    mine, other = chips.Holder(0, "claim", "train", pid=os.getpid()), chips.Holder(1, "claim", "train", pid=4242)
+    monkeypatch.setattr(chips, "holders", lambda **k: {0: mine, 1: other, 2: None})
+    assert stacks._chip_holders() == {1: other}
+
+
+def test_an_instance_whose_container_name_another_stack_uses_is_refused_naming_both(box, tmp_path):
+    """Both shipped files call the co-host `vision`; one on other chips would get the running one's name."""
+    box.run("tt-model-cohost-vision-p150.vision", [0], "tacit/cohost-vision", 21000, "cohost-vision", instance="vision")
+    f = tmp_path / "moved.yaml"
+    f.write_text("deployment: moved\ninstances:\n  - {name: vision, model: tt-robotics/cohost-vision, profile: p150, "
+                 "chips: [3], port: 21030}\n")
+    res = _invoke("serve", "--stack", str(f), "--json")
+    assert res.exit_code == 1 and box.deploys == []
+    assert json.loads(res.stdout)["error"]["cause"] == (
+        "vision: its container name tt-model-cohost-vision-p150.vision is taken by policy-perception or reference's "
+        "vision on chip 0; starting it would replace that one")
+    assert box.containers == ["tt-model-cohost-vision-p150.vision"]
+
+
+def test_one_bring_up_at_a_time(box):
+    with stacks.bring_up_lock("serve --stack reference"):
+        res = _invoke("serve", "--stack", "policy-perception", "--json")
+    assert res.exit_code == 1 and box.deploys == []
+    cause = json.loads(res.stdout)["error"]["cause"]
+    assert cause.startswith("another stack is being brought up: serve --stack reference (pid ")
+    assert _invoke("serve", "--stack", "policy-perception").exit_code == 0          # free again afterwards
+
+
+def _fake_driver(tmp_path, monkeypatch, pids_by_chip: dict | None, procs: dict):
+    """A fake /dev/tenstorrent, /proc/driver/tenstorrent/N/pids and /proc/PID/{cmdline,cgroup}; no docker container."""
+    from tt_robotics.robotics import chips
+    dev, kmd, proc = tmp_path / "dev", tmp_path / "kmd", tmp_path / "proc"
+    for chip in range(4):
+        (dev / str(chip)).parent.mkdir(parents=True, exist_ok=True)
+        (dev / str(chip)).touch()
+    for chip, pids in (pids_by_chip or {}).items():
+        (kmd / str(chip)).mkdir(parents=True, exist_ok=True)
+        (kmd / str(chip) / "pids").write_text("".join(f"{p}\n" for p in pids))
+    for pid, cmd in procs.items():
+        (proc / str(pid)).mkdir(parents=True, exist_ok=True)
+        (proc / str(pid) / "cmdline").write_bytes(cmd.replace(" ", "\0").encode() + b"\0")
+        (proc / str(pid) / "cgroup").write_text("0::/system.slice/telemetry.service\n")
+    monkeypatch.setattr(chips, "DEV", dev)
+    monkeypatch.setattr(chips, "KMD", kmd if pids_by_chip is not None else tmp_path / "no-driver-lists")
+    monkeypatch.setattr(chips, "PROC", proc)
+    monkeypatch.setattr(chips, "_containers", lambda: [])
+    monkeypatch.setattr(stacks, "_chip_holders", REAL_CHIP_HOLDERS)
+
+
+def test_the_telemetry_reader_that_keeps_every_chip_open_is_not_a_holder(box, tmp_path, monkeypatch):
+    """Lead 21:31Z: tt_telemetry_server (a root pod) has all four chips open; it must not block a bring-up."""
+    _fake_driver(tmp_path, monkeypatch, {c: [111] for c in range(4)}, {111: "/usr/bin/tt_telemetry_server --port 8080"})
+    assert stacks._chip_holders() == {}
+    res = _invoke("serve", "--stack", "reference", "--dry-run", "--json")
+    assert res.exit_code == 0, res.stdout
+    assert json.loads(res.stdout)["to_start"] == ["vision", "speech", "llm"]
+
+
+def test_a_process_with_a_chip_open_blocks_and_a_driver_without_lists_falls_back_to_docker(box, tmp_path, monkeypatch):
+    _fake_driver(tmp_path, monkeypatch, {0: [111, 222], 1: [111]}, {111: "/usr/bin/tt_telemetry_server",
+                                                                    222: "/usr/bin/python3 tt-lab run --device 0"})
+    held = stacks._chip_holders()
+    assert list(held) == [0] and held[0].kind == "process" and held[0].pid == 222
+    res = _invoke("serve", "--stack", "reference", "--dry-run", "--json")
+    assert res.exit_code == 1 and json.loads(res.stdout)["error"]["cause"].startswith(
+        "vision: chip 0 is held by /usr/bin/python3 tt-lab run --device 0 (pid 222)")
+    _fake_driver(tmp_path / "b", monkeypatch, None, {})                 # no /proc/driver lists: "unknown" is not held
+    assert stacks._chip_holders() == {}
+
+
+def test_the_vision_manifest_is_found_in_another_home_and_the_card_says_where_it_looked(box, tmp_path):
+    """qa F9: from a home that did not build vision, `serve --stack reference` said only "not built"."""
+    box.manifest_path.unlink()
+    res = _invoke("serve", "--stack", "reference", "--dry-run", "--json")
+    err = json.loads(res.stdout)["error"]
+    assert res.exit_code == 1 and err["cause"] == "vision: the vision co-host is not built on this box"
+    assert str(config.BUILD_DIR) in err["detail"] and str(tmp_path / "user" / ".tacit" / "build") in err["detail"]
+    assert "demo vision build" in err["detail"] and "the home that built it" in err["detail"]
+    other = tmp_path / "user" / ".tacit" / "build" / "cohost-vision" / "tt_kernel_manifest.json"
+    other.parent.mkdir(parents=True, exist_ok=True)
+    other.write_text(json.dumps({"name": "cohost-vision"}))
+    assert stacks.local_manifest(stacks.LOCAL_VISION) == other
+    assert _invoke("serve", "--stack", "reference").exit_code == 0
+    assert _rendered(box.deploys[-1][3])[0]["model"] == str(other)
+
+
+def test_the_manifest_that_built_the_running_image_comes_first(box, tmp_path):
+    box.manifest_path.unlink()
+    paths = {}
+    for home, tag in ((".tt-robotics", "tt-model/cohost-vision:new"), (".tacit", "tt-model/cohost-vision:old")):
+        p = tmp_path / "user" / home / "build" / "cohost-vision" / "tt_kernel_manifest.json"
+        p.parent.mkdir(parents=True, exist_ok=True)
+        p.write_text(json.dumps({"name": "cohost-vision", "container": {"image": {"tag": tag}}}))
+        paths[tag] = p
+    assert stacks.vision_manifest("cohost-vision", "tt-model/cohost-vision:old") == paths["tt-model/cohost-vision:old"]
+    assert stacks.vision_manifest("cohost-vision", "tt-model/cohost-vision:new") == paths["tt-model/cohost-vision:new"]
+    assert stacks.vision_manifest("another-package") is None
