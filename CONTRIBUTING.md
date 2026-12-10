@@ -72,9 +72,9 @@ TT-Robotics has no code per model: `spec`, `check`, `bench`, `sim` and `dataset 
    `schemas/policy-server/` are the machine-checkable form.
 2. **Check it.** Serve it (`tt robotics serve`, or any server on a URL) and run `tt robotics spec URL`, then
    `tt robotics check URL`: it names any field that does not follow the contract. `tt robotics bench URL` times it.
-3. **Make it findable.** Package it as a tt-model bundle (tt-model-manager's `docs/container_packages.md` and `docs/publishing.md`) and tag its Hugging
-   Face repository `pipeline_tag: robotics`: `tt robotics list` shows exactly the bundles tt's catalog has with that
-   tag.
+3. **Make it findable.** Package it as a tt-model bundle (tt-model-manager's `docs/container_packages.md` and
+   `docs/publishing.md`) and tag its Hugging Face repository `pipeline_tag: robotics`: `tt robotics list` shows
+   exactly the bundles tt's catalog has with that tag.
 4. **Record it.** `tt robotics check URL --record tests/fixtures/policy/<bundle>` saves its `/health`, `/info`,
    `/demo` and `/predict` answers; add a `source.json` that says what was recorded, where and when. The backend
    suite then checks the bundle without a chip, and `test_the_library_has_no_per_model_code` keeps the library free
