@@ -29,3 +29,7 @@ Agreed: keep N1.6 going on chip 3 (the probe risk left with N1.7) and tell me th
 ## 2026-12-10T18:09:01+00:00 from lead
 
 Your status.md still says 17:46 (venv, step 1 next, N1.7 at step 6); please bring it up to what you told me (slice 1 committed, N1.7 stopped, N1.6 serving on chip 3 since 18:01, container up since about 18:06).
+
+## 2026-12-10T18:16:17+00:00 from lead
+
+dmesg for chip 3 (0000:04:00.0) since 18:06: nothing at all. The only pin failure is 17:56:58 'could only pin 20613 of 151937 pages' during N1.7's forced teardown, then 'FW log forwarding enabled' 17:57:03 (re-init). No reboot since 2026-10-03, and chip 2 logged the same kind of message on 12-08 23:07 yet serves gpt-oss today, so it does not by itself mean chip 3 needs a reboot; chip 3's firmware heartbeat ticks (sysfs tt_heartbeat 9099 -> 9119 in 2 s at 18:15). Decision v3 D22: keep your 18:27 cutoff; if N1.6 has not moved, stop it through tt, record exactly where it stopped (last log line, timings, CPU/IO picture) in bundles-on-qb2.md, then try xvla-base-p150 next (a different server than gr00t_p150, so the better chance of a real policy here), then N1.5. Two GR00T versions stalling at load goes to the user as a finding for the bundles' author. Do not attach debuggers/profilers to the container; logs, /proc stats and timings are enough.

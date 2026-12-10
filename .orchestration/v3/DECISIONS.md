@@ -155,3 +155,13 @@ Numbered, newest last, one paragraph each: what was decided and why. Cite them a
     confirmation). Why: main must work for a person in a browser at every merge (D14), without holding the UI
     back until every endpoint exists.
 
+22. **If GR00T N1.6 stalls like N1.7, try X-VLA before N1.5 (lead, 2026-12-10).** At 18:15 UTC N1.6 on chip 3 had sat
+    in "Loading pipeline" since 18:06:48 (one thread at full CPU, no IO, no kernel-cache writes), the way N1.7 hung.
+    The kernel log shows no driver error on chip 3 since its re-initialisation at 17:57:03 (the only pin failure,
+    17:56:58, came from N1.7's forced teardown; chip 2 had the same message on 2026-12-08 and serves gpt-oss today
+    without a reboot; chip 3's firmware heartbeat ticks), so a reboot is not indicated. N1.5, N1.6 and N1.7 share
+    one server (`gr00t_p150`), so N1.5 is likely to stall the same way; X-VLA is a different server and the better
+    chance of a real Blackhole policy on this box. policy stops N1.6 through tt at about 18:27 UTC if it has not
+    moved, records where it stopped, then tries X-VLA, then N1.5. Two GR00T versions stalling at load is a finding
+    for the bundles' author (Needs you, through the user), written in `evidence/policy/bundles-on-qb2.md`.
+

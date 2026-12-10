@@ -1,7 +1,7 @@
 # Status: lead
 
 State: running
-Updated: 2026-12-10 18:14 UTC
+Updated: 2026-12-10 18:16 UTC
 
 ## Works
 
@@ -39,6 +39,10 @@ Updated: 2026-12-10 18:14 UTC
   (inbox, for when it starts) and core (POST /check and /bench need `jobs.run_command(argv, kind)`, 501 until then).
   GR00T N1.6 on chip 3 CPU-bound in "Loading pipeline" since 18:06:48; policy stops it through tt at ~18:27 if still
   loading.
+- policy asked for dmesg on chip 3 (18:15 UTC): nothing since the 17:57:03 re-init; the one pin failure (17:56:58) was
+  N1.7's teardown; no reboot indicated. v3 D22: if N1.6 has not moved by ~18:27 UTC, stop it, then X-VLA before N1.5
+  (the three GR00T versions share one server). A py-spy look at the stalled process was denied by the permission
+  classifier; not pursued.
 
 ## Next
 
