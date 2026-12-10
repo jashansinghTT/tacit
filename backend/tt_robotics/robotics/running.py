@@ -171,13 +171,13 @@ def _recipe_group(recipe: dict, container: str) -> dict | None:
 def running(probe: bool = True) -> list[RunningModel]:
     """One row per running model on this machine, co-host members included, in the order tt lists them."""
     from .. import board, recipes
-    from . import serving
     served = tt_ps()
     try:
         containers = {c.name: c for c in board.Box().containers()}
     except board.DockerUnavailable:
         containers = {}
     recipe, state = _recipe(), _state()
+    role_of = catalog.roles(fetch=probe).get   # the same with or without a catalog copy on disk
     rows: list[tuple[RunningModel, str, str, int | None, bool | None, bool]] = []   # row, probe url, since, uptime, ready, owner
     statuses: dict[str, tuple[str, object]] = {}
     for s in served:
@@ -209,7 +209,7 @@ def running(probe: bool = True) -> list[RunningModel]:
                 info = info if isinstance(info, dict) else {}
                 km = known.get(m, {})
                 port = info.get("port") or km.get("port")
-                role = "perception" if set(km.get("roles", [])) & catalog.PERCEPTION_ROLES else serving.role_of(s.get("name", ""))
+                role = "perception" if set(km.get("roles", [])) & catalog.PERCEPTION_ROLES else None   # a member's own
                 row = RunningModel(name=m, model=km.get("model", m), role=role, group=name, endpoint=f"http://{HOST}:{port}",
                                    health="", why="", **common)
                 rows.append((row, f"http://{HOST}:{port}{km.get('health', '/health')}", since, common["uptime_s"],
@@ -219,7 +219,7 @@ def running(probe: bool = True) -> list[RunningModel]:
             km = (g or {}).get("members", [{}])[0] if g else {}
             base = f"http://{HOST}:{s.get('port')}"
             health = km.get("health") or ("/v1/models" if openai else "/health")
-            role = serving.role_of(s.get("name", ""))
+            role = role_of(s.get("name", ""))
             row = RunningModel(name=name, model=s.get("name", ""), role=role, group=None,
                                endpoint=s.get("base_url") if openai and s.get("base_url") else base, health="", why="", **common)
             rows.append((row, base + health, since, common["uptime_s"], None, False))

@@ -44,12 +44,8 @@ def serve_argv(model: str, *, device_id: int | None = None, port: int | None = N
 
 
 def role_of(model: str) -> str | None:
-    """`policy`, `perception` or None, from the catalog copy `tt robotics list` keeps (no tt call): what next steps
-    to suggest after a serve."""
-    known = catalog.cached_roles()
-    if model in known:
-        return known[model]
-    return "policy" if model in catalog.KNOWN_POLICIES else None
+    """`policy`, `perception` or None for a bundle (`catalog.roles`: the same with or without a catalog copy)."""
+    return catalog.roles().get(model)
 
 
 def running_container(model: str, container: str | None = None):
