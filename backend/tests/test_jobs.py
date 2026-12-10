@@ -140,7 +140,7 @@ async def test_a_failed_job_carries_a_failure_card():
     assert e["log_path"].endswith(f"jobs/{job.id}.jsonl")
     kinds = [a["kind"] for a in e["actions"]]
     assert kinds[-2:] == ["retry", "log"] and e["actions"][-2]["command"] == "tt robotics demo skill verify sk_ab12"
-    assert any(a.get("command") == "tt robotics demo status" for a in e["actions"])
+    assert any(a.get("command") == "tt robotics status" for a in e["actions"])
     assert job.lines[-1] == {**job.lines[-1], "level": "error", "text": "✗ VGGT-1B on chip 0 is not answering"}
     events = []
     while not q.empty():
