@@ -121,7 +121,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           </div>
         </div>
         {!desktop && (
-          <Sheet open={drawerOpen} onOpenChange={setDrawerOpen} side="left" title="TT-Robotics" description="Skills, lessons, runs and the box." data-testid="drawer">
+          <Sheet open={drawerOpen} onOpenChange={setDrawerOpen} side="left" title="TT-Robotics" description="Models, the reference app, runs and the box." data-testid="drawer">
             <Sidebar
               collapsed={false}
               drawer

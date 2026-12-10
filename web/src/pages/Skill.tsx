@@ -44,7 +44,7 @@ export default function SkillPage() {
   const skill = useSkill(id)
   const s = skill.data
   const [dialog, setDialog] = useState<'rename' | 'consent' | 'delete' | null>(null)
-  useHeaderTitle(s?.title, { label: 'Skills', to: '/' })
+  useHeaderTitle(s?.title, { label: 'Skills', to: '/skills' })
 
   if (skill.isError) {
     return (
@@ -52,7 +52,7 @@ export default function SkillPage() {
         <EmptyState
           title="Skill not found"
           action={
-            <Button as={Link} to="/" size="sm">
+            <Button as={Link} to="/skills" size="sm">
               Go to Skills
             </Button>
           }
@@ -134,7 +134,7 @@ export default function SkillPage() {
       </TabsRoot>
       <RenameSkillModal skill={dialog === 'rename' ? s : null} onClose={() => setDialog(null)} />
       <ConsentModal skill={dialog === 'consent' ? s : null} onClose={() => setDialog(null)} />
-      <DeleteSkillModal skill={dialog === 'delete' ? s : null} onClose={() => setDialog(null)} onDeleted={() => navigate('/')} />
+      <DeleteSkillModal skill={dialog === 'delete' ? s : null} onClose={() => setDialog(null)} onDeleted={() => navigate('/skills')} />
     </div>
   )
 }

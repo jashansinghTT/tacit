@@ -1,0 +1,159 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: 2025-2026 Tenstorrent USA, Inc.
+
+import AxeBuilder from '@axe-core/playwright'
+import type { Page } from '@playwright/test'
+import { test, expect, REAL } from './fixtures'
+
+// The Robotics section's Models page (v3 card ui, step 1): `tt robotics list`, `status`, `serve`, `stop`,
+// `logs` and the stacks, on the mock backend's copy of this box (CONTRACT 2-3). The real-stack run waits for
+// core's /api/robotics endpoints.
+test.skip(REAL, 'mock data: the real /api/robotics endpoints are not merged yet')
+
+const N16 = 'changh95/GR00T-N1.6-3B-p150'
+
+async function axe(page: Page) {
+  const results = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze()
+  return results.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`)
+}
+
+test('the home page is Models: what runs, what can run, and the stacks', async ({ page }) => {
+  await page.goto('/')
+  await expect(page.getByTestId('page-title')).toHaveText('Models')
+  await expect(page).toHaveTitle('Models · TT-Robotics')
+  // running: one row per co-host member, with chip, endpoint and health
+  const running = page.getByTestId('running-table')
+  await expect(running.locator('tbody tr')).toHaveCount(10)
+  await expect(page.getByTestId('running-hamer')).toContainText('chip 0')
+  await expect(page.getByTestId('running-hamer')).toContainText('http://127.0.0.1:21000')
+  await expect(page.getByTestId('running-gaze')).toHaveAttribute('data-health', 'busy')
+  await expect(page.getByTestId('running-gr00t')).toHaveAttribute('data-health', 'starting')
+  await expect(page.getByTestId('models-starting')).toContainText('gr00t on chip 3')
+  // the CPU reference server says it runs on the CPU, never on a chip
+  await expect(page.getByTestId('running-reference-policy')).toContainText('CPU reference server')
+  await expect(page.getByTestId('section-running').getByTestId('command')).toHaveText('tt robotics status')
+  await expect(page.getByTestId('app-line')).toContainText('not the product')
+  // the stacks: the reference stack is partly up (GR00T still starting)
+  await expect(page.getByTestId('stack-reference')).toHaveAttribute('data-state', 'partial')
+  await expect(page.getByTestId('stack-gr00t-perception')).toHaveAttribute('data-state', 'down')
+})
+
+test('verified and unverified bundles differ at a glance, and the list command follows the filters', async ({ page }) => {
+  await page.goto('/')
+  const catalog = page.getByTestId('catalog-table')
+  await expect(page.getByTestId('model-changh95/GR00T-N1.7-3B-p150').getByTestId('tag-verified')).toBeVisible()
+  await expect(page.getByTestId(`model-${N16}`).getByTestId('tag-unverified')).toBeVisible()
+  // a running bundle says so instead of offering Serve
+  await expect(page.getByTestId('model-changh95/hamer-p150')).toContainText(/running as hamer/i)
+  await expect(page.getByTestId('serve-changh95/hamer-p150')).toHaveCount(0)
+  await expect(page.getByTestId('catalog-command').getByTestId('command')).toHaveText('tt robotics list')
+
+  await page.getByTestId('catalog-role-policy').click()
+  await expect(catalog.locator('tbody tr')).toHaveCount(4)
+  await expect(catalog).not.toContainText('HaMeR')
+  await page.getByTestId('catalog-role-all').click()
+
+  await page.getByTestId('catalog-cached').click()
+  await expect(page.getByTestId('catalog-command').getByTestId('command')).toHaveText('tt robotics list --cached')
+  await expect(page.getByTestId(`model-${N16}`)).toHaveCount(0)
+  await page.getByTestId('catalog-cached').click()
+  await page.getByTestId('catalog-all').click()
+  await expect(page.getByTestId('catalog-command').getByTestId('command')).toHaveText('tt robotics list --all')
+  await expect(page.getByTestId('model-changh95/GR00T-N1.6-3B-n300')).toContainText('Needs n300')
+})
+
+test('serving an unverified bundle asks first; with every chip held it fails naming the holder', async ({ page }) => {
+  await page.goto('/')
+  await page.getByTestId(`serve-${N16}`).click()
+  const dialog = page.getByTestId('serve-dialog')
+  await expect(dialog).toBeVisible()
+  await expect(dialog.getByTestId('command')).toHaveText(`tt robotics serve ${N16}`)
+  await expect(page.getByTestId('serve-start')).toBeDisabled()
+  await page.getByTestId('serve-confirm').click()
+  await page.getByTestId('serve-start').click()
+  // the job's own command answers tt's question with --yes
+  const job = dialog.getByTestId('job-view')
+  await expect(job.getByTestId('command')).toHaveText(`tt robotics serve ${N16} --yes`)
+  await expect(job).toHaveAttribute('data-status', 'failed', { timeout: 20_000 })
+  const card = dialog.getByTestId('failure-card')
+  await expect(card).toContainText('No free chip')
+  await expect(card).toContainText('Stop gr00t to free chip 3')
+  await expect(card).toContainText('tt robotics stop gr00t')
+  // nothing was pulled before the chip check
+  await expect(job.getByTestId('checklist').locator('li', { hasText: 'Pull the bundle' })).toHaveAttribute('data-state', 'pending')
+})
+
+test('stop a model, then serve a policy on the freed chip until it is ready', async ({ page }) => {
+  test.setTimeout(90_000)
+  await page.goto('/')
+  await page.getByTestId('stop-gr00t').click()
+  const stop = page.getByTestId('stop-dialog')
+  await expect(stop).toContainText('frees chip 3')
+  await expect(stop.getByTestId('command')).toHaveText('tt robotics stop gr00t')
+  await page.getByTestId('stop-start').click()
+  await expect(page.getByTestId('stop-done')).toContainText('chip 3 is free', { timeout: 20_000 })
+  await page.getByTestId('stop-close').click()
+  await expect(page.getByTestId('running-gr00t')).toHaveCount(0)
+
+  await page.getByTestId(`serve-${N16}`).click()
+  await page.getByTestId('serve-confirm').click()
+  await page.getByTestId('serve-start').click()
+  const dialog = page.getByTestId('serve-dialog')
+  // live: the checklist moves and the log fills while it runs
+  await expect(dialog.getByTestId('job-view')).toHaveAttribute('data-status', 'running')
+  await expect(dialog.getByRole('log').locator('tr').first()).toBeVisible()
+  await expect(page.getByTestId('serve-ready')).toContainText('http://127.0.0.1:', { timeout: 40_000 })
+  await expect(dialog.getByTestId('checklist').locator('li[data-state="done"]')).toHaveCount(5)
+  await page.getByTestId('serve-close').click()
+  await expect(page.getByTestId(`model-${N16}`)).toContainText(/running as/i)
+  await expect(page.getByTestId('running-table').locator('tbody tr', { hasText: N16 })).toContainText('chip 3')
+})
+
+test("stopping a co-host member says its whole group goes; a model's log opens with its command", async ({ page }) => {
+  await page.goto('/')
+  await page.getByTestId('stop-hamer').click()
+  await expect(page.getByTestId('stop-cohost')).toContainText('gaze, rfdetr, vggt')
+  await page.getByRole('button', { name: 'Cancel' }).click()
+  await expect(page.getByTestId('stop-dialog')).toBeHidden()
+
+  await page.getByTestId('logs-gr00t').click()
+  const logs = page.getByTestId('logs-dialog')
+  await expect(logs.getByRole('log')).toContainText('Compiling the model for the device')
+  await expect(logs.getByTestId('command')).toHaveText('tt robotics logs gr00t --follow')
+})
+
+test('a box where nothing runs says how to serve the first model', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('tt-robotics.mock.robotics', 'empty'))
+  await page.goto('/')
+  await expect(page.getByTestId('running-empty')).toContainText('Nothing runs yet')
+  await expect(page.getByTestId('app-line')).toContainText('not running')
+  await expect(page.getByTestId('stack-reference')).toHaveAttribute('data-state', 'down')
+})
+
+for (const theme of ['light', 'dark'] as const) {
+  test(`Models and its dialogs have no axe violations (${theme})`, async ({ page }) => {
+    await page.addInitScript((t) => localStorage.setItem('tt-robotics-theme', t), theme)
+    await page.goto('/')
+    await expect(page.getByTestId('running-table')).toBeVisible()
+    await expect(page.getByTestId('catalog-table')).toBeVisible()
+    await page.waitForTimeout(500)
+    expect(await axe(page)).toEqual([])
+
+    await page.getByTestId(`serve-${N16}`).click()
+    await expect(page.getByTestId('serve-confirm')).toBeVisible()
+    await page.waitForTimeout(300)
+    expect(await axe(page)).toEqual([])
+    await page.keyboard.press('Escape')
+
+    await page.getByTestId('stop-hamer').click()
+    await expect(page.getByTestId('stop-cohost')).toBeVisible()
+    await page.waitForTimeout(300)
+    expect(await axe(page)).toEqual([])
+    await page.keyboard.press('Escape')
+
+    await page.getByTestId('logs-hamer').click()
+    await expect(page.getByTestId('logs-dialog').getByRole('log')).toBeVisible()
+    await page.waitForTimeout(300)
+    expect(await axe(page)).toEqual([])
+  })
+}

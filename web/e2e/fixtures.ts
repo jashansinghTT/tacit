@@ -32,7 +32,7 @@ export { expect }
 
 /** Opens the first ready skill from the Skills page and returns its id. */
 export async function openReadySkill(page: Page): Promise<string> {
-  await page.goto('/')
+  await page.goto('/skills')
   await page.getByTestId('skills-filter-ready').click()
   const link = page.locator('[data-testid^="skill-link-"]').first()
   await expect(link).toBeVisible()
