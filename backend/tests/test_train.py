@@ -924,7 +924,7 @@ def test_a_stack_instance_that_could_not_be_served_again_is_refused_before_anyth
     state = tmp_path / "docker.json"
     state.write_text(json.dumps([vision, SPEECH, XVLA]))
     r = _take(tmp_path, chips_="0,1")
-    assert r.exit_code == 1 and "vision could not be served again from here" in r.stderr and "not built" in r.stderr
+    assert r.exit_code == 1 and "vision could not be served again as it runs" in r.stderr and "not built" in r.stderr
     assert "Nothing was stopped" in r.stderr and not [c for c in served.calls() if c[:2] == ["model", "stop"]]
 
 
@@ -983,22 +983,24 @@ def test_a_co_host_comes_back_only_as_the_build_that_runs(home, tmp_path, fake_b
               "profile": "p150", "image": "tt-model/cohost-vision:636db399fab6"}
     fake_box["containers"].clear()
     (tmp_path / "docker.json").write_text(json.dumps([vision, SPEECH, XVLA]))
-    build = tmp_path / "other-home" / "tt_kernel_manifest.json"            # the only build: another home's, older
-    build.parent.mkdir()
-    build.write_text(json.dumps({"name": "cohost-vision", "container": {"image": {"tag": "tt-model/cohost-vision:47e832b6b3ef"}}}))
-    monkeypatch.setattr(stacks, "vision_manifests", lambda: [build])
+
+    def build(where: str, image: str) -> Path:
+        p = tmp_path / where / "tt_kernel_manifest.json"
+        p.parent.mkdir()
+        p.write_text(json.dumps({"name": "cohost-vision", "container": {"image": {"tag": image}}}))
+        return p
+
+    older = build("this-home", "tt-model/cohost-vision:47e832b6b3ef")     # the only build: of an older image
+    monkeypatch.setattr(stacks, "vision_manifests", lambda: [older])
     with pytest.raises(Failure) as e:
         take.plan([0])
-    assert "vision runs tt-model/cohost-vision:636db399fab6, and the restore would serve tt-model/cohost-vision:47e832b6b3ef" \
-        in e.value.cause and "No build of tt-model/cohost-vision:636db399fab6 where TT-Robotics looks" in e.value.detail
+    assert "vision: no build of tt-model/cohost-vision:636db399fab6 (the image that ran)" in e.value.cause
     assert e.value.consequence == "Nothing was stopped." and not [c for c in served.calls() if c[:2] == ["model", "stop"]]
-    exact = tmp_path / "demo-home" / "tt_kernel_manifest.json"            # the running image's build, but not the one served
-    exact.parent.mkdir()
-    exact.write_text(json.dumps({"name": "cohost-vision", "container": {"image": {"tag": "tt-model/cohost-vision:636db399fab6"}}}))
-    monkeypatch.setattr(stacks, "vision_manifests", lambda: [build, exact])
-    with pytest.raises(Failure) as e:
-        take.plan([0])
-    assert f"The build of tt-model/cohost-vision:636db399fab6: {exact}" in e.value.detail
-    monkeypatch.setattr(stacks, "vision_manifests", lambda: [exact, build])
-    m = take.plan([0])[0]                                                  # the build served is the one that runs
+    same = build("demo-home", vision["image"])                            # another home has the build that runs
+    monkeypatch.setattr(stacks, "vision_manifests", lambda: [older, same])
+    m = take.plan([0])[0]
     assert (m.instance, m.image, m.stack) == ("vision", vision["image"], str(stacks.find("reference")))
+    seen = {}
+    monkeypatch.setattr(stacks, "up", lambda st, **kw: seen.update(kw, names=[i.name for i in st.instances]) or {})
+    assert take._stack_up(m.stack, [m], tmp_path / "restore.log") == {"vision": None}
+    assert seen["names"] == ["vision"] and seen["images"] == {"vision": vision["image"]}   # the restore serves that build
