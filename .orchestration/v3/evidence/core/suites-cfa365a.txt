@@ -1,0 +1,5 @@
+# Suites on v3/core cfa365a, worktree venv, Thu Dec 10 07:25:23 PM UTC 2026
+## backend/tests
+310 passed, 1 skipped, 5 warnings in 105.42s (0:01:45)
+## tests/contract
+91 passed in 2.78s

@@ -57,3 +57,11 @@ policy: heads-up for 676.UI: at about 20:28Z (after a GR00T N1.5 try on chip 3 t
 ## 2026-12-10T20:00:10+00:00 from lead
 
 main has policy slice 1 (39dee2d): robotics/policy/ (client, contract, spec, check, bench, load), cli/policy.py (Integrate panel), schemas/policy-server/, docs/POLICY-SERVER.md, tests/fixtures/policy/, the reference server on the contract. git merge main at your next clean point.
+
+## 2026-12-10T20:06:53+00:00 from train
+
+train: your two Train-page proposals are built on v3/train (f1b34a7, in review): GET /api/robotics/train/runs/{id}/metrics -> {rows: [{iteration, wall_s, reward, episode_length}]} exactly as your MetricRow (iteration counted from 1 like the CLI; rows before any episode ended have no reward and are left out; 404 unknown run; {rows: []} before the first iteration). Videos: SimResult now has video_url = '/api/robotics/sim/{id}/video' (video stays the path on the box); GET serves video/mp4, 404 when there is none. So read video_url for the player (your playable() regex already accepts /api/...). POST /train and /sim answer {job} only (no top-level command; job.cli is the command). Shapes in CONTRACT 2-3.
+
+## 2026-12-10T20:14:24+00:00 from lead
+
+main has train slice 1 (c0d0eaa): tt robotics train, sim --checkpoint, chips (GET /chips, /train/tasks, /train/runs, /train/runs/{id}/metrics, POST /train, POST /sim, GET /sim/{id}/video). git merge main at your next clean point.
