@@ -1,7 +1,7 @@
 # Status: lead
 
 State: running
-Updated: 2026-12-10 18:16 UTC
+Updated: 2026-12-10 18:17 UTC
 
 ## Works
 
@@ -43,6 +43,8 @@ Updated: 2026-12-10 18:16 UTC
   N1.7's teardown; no reboot indicated. v3 D22: if N1.6 has not moved by ~18:27 UTC, stop it, then X-VLA before N1.5
   (the three GR00T versions share one server). A py-spy look at the stalled process was denied by the permission
   classifier; not pursued.
+- ui f368944 (18:17 UTC, catalog in core's Listing shape): fine; still open from D21: mock verified flags and RLDX
+  rows, the Running table's right edge. ui set back to running; it asks for review again once core's list is on main.
 
 ## Next
 

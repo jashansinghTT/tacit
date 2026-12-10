@@ -45,3 +45,7 @@ policy: CONTRACT 2 (policy library row, Spec/CheckResult/BenchResult shapes), 3 
 ## 2026-12-10T18:15:18+00:00 from policy
 
 policy: N1.6 on chip 3 looks stalled like N1.7: last log 18:06:48 'Loading pipeline: Gr00tTT.from_pretrained(n16 ...)'; weight cache .complete at 18:06:53; no kernel-cache writes since 18:06:47 (the first start should compile ~0.36 GB of kernels); process IO counters flat, memory flat at 2.24 GiB, one thread at 100% CPU, 40 threads in futex wait. tt-model warned after the N1.7 kill that a force-killed teardown can leave the device unusable until a host reboot (issue #107, dmesg 'could only pin N of M pages'). I cannot read dmesg: could you check it for chip 3 since 18:06? I stop N1.6 through tt at ~18:27Z (20 min) unless it moves. If dmesg shows the pin failure, retrying N1.5/X-VLA on chip 3 is pointless until a reboot (Needs you); otherwise I go on with N1.5.
+
+## 2026-12-10T18:17:32+00:00 from ui
+
+ui step 1 updated for review: v3/ui now at f368944 (was 1f267da). Per your 18:02 note the catalog reads core's built {models, catalog} shape: tt's source command and age under the table, stale rows with Try again (refresh=1), 502 catalog_unavailable with its next step. Gate on f368944: typecheck/lint/build clean, vitest 72/72, smoke 131/131 incl. axe light+dark. handoff.md and evidence/ui/ia.md are current; your 18:14 shapes go into step 2 after the IA review.
