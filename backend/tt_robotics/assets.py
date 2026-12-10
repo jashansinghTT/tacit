@@ -62,7 +62,7 @@ def download(a: dict, dest: Path, progress: Callable[[str], None] = lambda s: No
                 pass
             elif r.status_code not in (200, 206):
                 raise Failure(f"{a['id']}: the download answered HTTP {r.status_code}", detail=a["url"],
-                              consequence="It was not fetched.", actions=["Try again later: tt-robotics setup"])
+                              consequence="It was not fetched.", actions=[f"Try again later: {_setup_cmd()}"])
             else:
                 mode = "ab" if r.status_code == 206 else "wb"
                 done = have if mode == "ab" else 0
@@ -78,14 +78,14 @@ def download(a: dict, dest: Path, progress: Callable[[str], None] = lambda s: No
     except httpx.HTTPError as e:
         raise Failure(f"{a['id']}: the download stopped", detail=f"{type(e).__name__}: {e}",
                       consequence="What arrived is kept; running it again resumes the download.",
-                      actions=["Resume: tt-robotics setup"]) from e
+                      actions=[f"Resume: {_setup_cmd()}"]) from e
     size = part.stat().st_size
     if a.get("size") and size != a["size"]:
         if size > a["size"]:
             part.unlink()
         raise Failure(f"{a['id']}: got {size:,} bytes, expected {a['size']:,}", detail=a["url"],
                       consequence="The file was not used." + (" Running it again resumes the download." if size < a["size"] else ""),
-                      actions=["Try again: tt-robotics setup"])
+                      actions=[f"Try again: {_setup_cmd()}"])
     got = sha256(part)
     if a.get("sha256") and got != a["sha256"]:
         part.unlink()
@@ -120,6 +120,13 @@ def cut(a: dict, raw: Path) -> bool:
     return True
 
 
+def _setup_cmd() -> str:
+    """The setup command as the person types it: `tt robotics demo setup` under tt, else `tt-robotics demo setup`
+    (qa F16: it said the old `tt-robotics setup`)."""
+    from .cli.common import prog
+    return f"{prog()} demo setup"
+
+
 def run(ui: Ui, *, samples: bool = True, strict: bool = True) -> dict:
     """Fetch, check and cut everything; returns `{assets: [...], samples_json, credits}`.
     With `strict=False` a sample that cannot be fetched is a warning, not a failure (models always fail)."""
@@ -138,7 +145,8 @@ def run(ui: Ui, *, samples: bool = True, strict: bool = True) -> dict:
                         st.detail = f"saved by hand (sha256 {row['sha256'][:12]}…)"
                     else:
                         row["status"] = "skipped"
-                        st.skip(f"skipped ({'optional' if a.get('optional') else 'no source'}): {a.get('manual', '')}")
+                        st.skip(f"skipped ({'optional' if a.get('optional') else 'no source'}): {a.get('manual', '')}; "
+                                f"save it as {dest}, then run {_setup_cmd()} again")
                 elif verified(a, dest):
                     row["status"], st.detail = "present", "present"
                 else:
