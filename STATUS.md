@@ -6,7 +6,7 @@
 
 ## v3: the `tt robotics` experience (in progress)
 
-Updated: 2026-12-10 22:49 UTC by the lead (tt-robotics-v3-lead)
+Updated: 2026-12-10 22:53 UTC by the lead (tt-robotics-v3-lead)
 
 **State: running.** On main: core slices 1-8 (done), policy (done), train slices 1-2, data slices 1-2 (done), ui
 steps 1-2 and the start of step 3, qa's acceptance suites, and docs (the `tt robotics` guide, ten walkthroughs, the
@@ -53,10 +53,11 @@ app (22:23-22:28): its v3 suites through tt 45 passed, 3 opt-in skipped; web/e2e
 regression on the reference app 82 passed, 10 skipped, 2 stale checks fixed and passing. The team's tt runs
 TT-Robotics from main add8a90 (release d2c3517, rebuilt 22:29 UTC).
 
-**On branches:** ui step 3 (in its chip-3 window now: a training run from the Train page, a loaded Bench; then the
-Sim tab's served loop); train (685.UI with ui; its take-chips build check is on main); qa (679.4
-and 687.1 from the docs alone); docs (qa F13 fixed on main; confirms one spec line live after ui's window); cli next, for
-the tt-cli README's link to CONTRIBUTING and the pin to the final release.
+**On branches:** ui step 3 (the Sim tab's served loop with train, on the CPU reference server); qa (walking the docs
+as a new user: first-steps on chip 3 now, then a cold start of chips 0-2 from `demo.md`); docs (fixes from that
+walk); cli (the tt-cli README's link to CONTRIBUTING, then the pin to the final release). core, policy and data are
+done; train is waiting on ui for the Sim tab. Ticket notes for all 16 tickets are drafted in
+`.orchestration/v3/tickets/` (committed with the final state).
 
 **Runs where (22:48 UTC):** tmux `tt-robotics-v3`: train, ui, qa, docs (core, cli, policy and data done). Vision on
 chip 0 (21000-21003), speech on chip 1 (21010-21012), the LLM on chip 2 (21020), X-VLA on chip 3 (20000), all

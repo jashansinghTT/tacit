@@ -1,7 +1,7 @@
 # Status: lead
 
 State: running
-Updated: 2026-12-10 22:49 UTC
+Updated: 2026-12-10 22:53 UTC
 
 ## Works
 
@@ -206,11 +206,15 @@ Updated: 2026-12-10 22:49 UTC
   note from its live check, docs only; test_docs_help 26) merged exactly. ui's loaded-bench numbers added to 684.UI;
   ui on to the Sim tab with train (CPU reference server).
 
+- Loop 22:52-22:53 UTC: no new messages; qa's chip-3 slot running (X-VLA re-served, up 3 min at 22:52). core done, so cli
+  woken (4 active + cli) for 687.3's README link to CONTRIBUTING, then the pin bump at the final tag. Ticket notes
+  (16, docs') are in tickets/, untracked until the final state commit.
+
 ## Next
 
-Confirm train's restore (vision and the LLM back, or chip 0 left for the user under D32) and 'window over'; then gate
-qa slice 1 (7099f75) live, ui step 2 at its SHA, core's D31 work and findings (6c93eff, 9f1e472, 23e769f) with full
-suites and a dry-run pass, train slice 2; refresh the team's tt after merges; docs is writing.
+qa's walk (chip 3, then chips 0-2) and its fixes; ui's Sim tab (685.UI) with train; cli's README link; then the final
+local release tag on main, cli's pin bump, the team's tt rebuilt and the reference app restarted from it (D33), qa's
+last pass on the released build, ACCEPTANCE and the ticket notes committed, DONE, the demo stack left running.
 
 ## Blockers
 
