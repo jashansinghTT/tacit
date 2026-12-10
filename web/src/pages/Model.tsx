@@ -59,7 +59,7 @@ function Overview({ m, all }: { m: RunningModel; all: RunningModel[] }) {
         <Fact label="Up">{mono(m.uptime_s != null ? formatDuration(m.uptime_s * 1000, { min: 0 }) ?? '---' : '---')}</Fact>
         <Fact label="Started by">{mono(STARTED_BY[m.started_by] ?? m.started_by)}</Fact>
         <Fact label="Endpoint" wide>
-          {m.endpoint ? <CommandBlock command={m.endpoint} label="Endpoint" className="w-full" testId="model-endpoint" /> : mono('---')}
+          {m.endpoint ? <CommandBlock command={m.endpoint} label="Endpoint" prompt={false} className="w-full" testId="model-endpoint" /> : mono('---')}
         </Fact>
         <Fact label="Bundle" wide>
           {mono(m.model)}

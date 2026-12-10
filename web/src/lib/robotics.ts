@@ -417,6 +417,15 @@ export function instanceNote(i: StackInstance): string | null {
   return null
 }
 
+/** The header's and footer's count on the Robotics pages: how many running models answer (ready or busy). */
+export function summarizeRunning(models: RunningModel[] | undefined, failed: boolean) {
+  if (!models) return { health: failed ? ('offline' as const) : ('loading' as const), label: failed ? 'Status unavailable' : 'Checking', answering: 0, total: 0 }
+  const answering = models.filter((m) => m.health === 'ready' || m.health === 'busy').length
+  const down = models.some((m) => m.health === 'down')
+  const health = !models.length ? ('idle' as const) : down ? ('down' as const) : answering < models.length ? ('starting' as const) : ('ok' as const)
+  return { health, label: models.length ? `${answering}/${models.length} running` : 'Nothing running', answering, total: models.length }
+}
+
 /** Which catalog rows already run, by bundle id; a co-host bundle is named by its first member. */
 export function runningById(all: RunningModel[] | undefined): Map<string, RunningModel> {
   const out = new Map<string, RunningModel>()

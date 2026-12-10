@@ -78,6 +78,9 @@ test('the home page is Models: what runs, what can run, and the stacks', async (
   await expect(page.getByTestId('running-reference-policy')).toContainText('CPU reference server')
   await expect(page.getByTestId('section-running').getByTestId('command')).toHaveText('tt robotics status')
   await expect(page.getByTestId('app-line')).toContainText('not the product')
+  // the header and footer count what status runs here, not the reference app's nine (qa F5); busy still answers
+  await expect(page.getByTestId('running-menu')).toContainText('9/10 running')
+  await expect(page.getByTestId('footer-stats')).toContainText('Running9/10')
   // the stacks (core's stack files): reference is up, but tt started its groups, not the stack, so it has nothing to stop
   await expect(page.getByTestId('stack-reference')).toHaveAttribute('data-state', 'up')
   await expect(page.getByTestId('stack-reference-speech')).toHaveAttribute('data-state', 'running')
