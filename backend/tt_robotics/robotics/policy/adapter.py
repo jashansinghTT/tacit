@@ -32,8 +32,6 @@ from .client import PolicyClient
 VIEWS = ("image", "image2", "image3")
 NOTES = [
     "X-VLA through TT-Robotics' adapter (reduced contract): its server does not publish structured inputs or a demo.",
-    ("Actions are raw model-space ee6d values of the base checkpoint (xyz 3, rotation 6, gripper 1, then a second "
-     "slot of 10), not robot units."),
     "timing_ms.device is X-VLA's timing_ms.inference: the policy call, including the vision encoder on the host CPU.",
     "The demo request is made by the adapter (a grey frame in every view, zero state); there is no expected output.",
 ]
@@ -78,7 +76,8 @@ class XVLAClient(PolicyClient):
                 "state_units": {"state": f"robot proprio state, {self.state_width} values (the server takes 1 to "
                                          f"{self.max_state})"},
                 "action_groups": {"actions": self.action_width}, "action_horizon": self.horizon,
-                "action_units": {"actions": "raw model space (ee6d), not robot units"},
+                "action_units": {"actions": "raw model space (ee6d: two slots of xyz 3, rotation 6, gripper 1), "
+                                            "not robot units"},
             },
             "outputs": {"timing_ms": ["preprocess", "inference", "total"]},
             "notes": list(raw.get("notes") or []) + self.notes,
