@@ -128,6 +128,13 @@ function policyOf(name: string | null): { m: RunningModel; spec: Spec } {
 /** A running policy's spec, or the error GET /spec gives (the Datasets mock validates against it). */
 export const policySpec = (name: string | null) => policyOf(name).spec
 
+/** A policy's spec recorded on disk (`check --record DIR`, as tests/fixtures/policy/<name>/), by the directory's name. */
+export function recordedSpec(dir: string): Spec | null {
+  const name = dir.replace(/\/+$/, '').split('/').pop() ?? ''
+  const id = Object.keys(SPECS).find((k) => k.split('/').pop()!.toLowerCase() === name.toLowerCase())
+  return id ? { ...SPECS[id], url: `recorded:${dir}` } : null
+}
+
 // ----------------------------------------------------------------------------------------------- check
 const PAYLOAD_DIR = '/home/tt-robotics/.tt-robotics/data/policy'
 

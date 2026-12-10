@@ -80,6 +80,17 @@ describe("mock /api/robotics/dataset, on data's shapes", () => {
     expect((done.error as JobFailure).detail!.split('\n').map((l) => l.split(':')[0])).toEqual(['state.eef_9d', 'actions.eef_9d'])
   })
 
+  it('validates against a spec recorded on disk, with no served model (GR00T N1.7 cannot run here)', () => {
+    const job = post('/api/robotics/dataset/validate', { path: BAG, spec: '~/specs/GR00T-N1.7-3B-p150' })
+    expect(job.cli).toBe(`tt robotics dataset validate ${HOME}/datasets/example-droid-rosbag --spec ${HOME}/specs/GR00T-N1.7-3B-p150`)
+    const done = finish(job)
+    expect(done.status).toBe('failed')
+    const card = done.error as JobFailure
+    expect(card.detail!.split('\n').map((l) => l.split(':')[0])).toEqual(['state.eef_9d', 'actions.eef_9d'])
+    expect(card.actions?.[1]).toMatchObject({ label: `What the policy takes: tt robotics spec --recorded ${HOME}/specs/GR00T-N1.7-3B-p150` })
+    expect(() => post('/api/robotics/dataset/validate', { path: BAG, model: 'reference-policy', spec: '~/specs/GR00T-N1.7-3B-p150' })).toThrow(expect.objectContaining({ status: 400, message: 'Give model or spec, not both.' }))
+  })
+
   it('refuses before a job, as the API does: no path, a relative path, nothing there, a policy still starting', () => {
     expect(() => post('/api/robotics/dataset/validate', { path: ' ', model: 'reference-policy' })).toThrow(expect.objectContaining({ status: 400, message: "Give the dataset's path." }))
     expect(() => post('/api/robotics/dataset/validate', { path: 'datasets/x', model: 'reference-policy' })).toThrow(expect.objectContaining({ status: 400, message: "The dataset's path must be absolute or start with ~ (got 'datasets/x')." }))

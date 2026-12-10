@@ -185,8 +185,13 @@ function Validate({ path, setPath }: { path: string; setPath: (p: string) => voi
   const status = useRunning()
   const policies = useMemo(() => (status.data?.models ?? []).filter((m) => m.role === 'policy'), [status.data])
   const [model, setModel] = useState<string | null>(null)
+  // a policy's spec on disk instead (a recording, an /info JSON or `spec --json` output): no served model needed
+  const [onDisk, setOnDisk] = useState(false)
+  const [spec, setSpec] = useState('')
   const job = useActionJob<ValidationReport>()
-  const chosen = model ?? policies.find((p) => p.health === 'ready' || p.health === 'busy')?.name ?? null
+  const served = model ?? policies.find((p) => p.health === 'ready' || p.health === 'busy')?.name ?? null
+  const useDisk = onDisk || (!served && status.isSuccess)
+  const ready = useDisk ? Boolean(spec.trim()) : Boolean(served)
   return (
     <div className="flex flex-col gap-vesper-5">
       <PathField label="Dataset (a path on the box)" value={path} onChange={setPath} testId="validate-path" help="A LeRobot dataset directory or a ROS 2 bag (MCAP), absolute or from ~. The format is found from what is there." />
@@ -200,26 +205,56 @@ function Validate({ path, setPath }: { path: string; setPath: (p: string) => voi
           </NotInThisBuild>
         ) : policies.length === 0 ? (
           <Typography variant="copy-sm" className="text-vesper-text-secondary" data-testid="validate-no-policy">
-            No policy runs. Validation reads a served policy&apos;s spec: serve one on <Link to="/" className="underline">Models</Link> first.
+            No policy runs: serve one on <Link to="/" className="underline">Models</Link>, or check against a spec on disk.
           </Typography>
-        ) : (
-          <div className="flex flex-wrap gap-vesper-5">
-            {policies.map((p) => (
-              <label key={p.name} className="flex items-center gap-vesper-2">
-                <input type="radio" name="validate-model" checked={chosen === p.name} onChange={() => setModel(p.name)} className="accent-vesper-teal-500" data-testid={`validate-model-${p.name}`} />
-                <Typography as="span" variant="copy-sm">
-                  {p.name}{' '}
-                  <span className="text-vesper-text-secondary">
-                    ({p.model}, {p.health})
-                  </span>
-                </Typography>
-              </label>
-            ))}
-          </div>
+        ) : null}
+        <div className="flex flex-wrap gap-vesper-5">
+          {policies.map((p) => (
+            <label key={p.name} className="flex items-center gap-vesper-2">
+              <input
+                type="radio"
+                name="validate-model"
+                checked={!useDisk && served === p.name}
+                onChange={() => {
+                  setModel(p.name)
+                  setOnDisk(false)
+                }}
+                className="accent-vesper-teal-500"
+                data-testid={`validate-model-${p.name}`}
+              />
+              <Typography as="span" variant="copy-sm">
+                {p.name}{' '}
+                <span className="text-vesper-text-secondary">
+                  ({p.model}, {p.health})
+                </span>
+              </Typography>
+            </label>
+          ))}
+          <label className="flex items-center gap-vesper-2">
+            <input type="radio" name="validate-model" checked={useDisk} onChange={() => setOnDisk(true)} className="accent-vesper-teal-500" data-testid="validate-on-disk" />
+            <Typography as="span" variant="copy-sm">
+              A spec on disk
+            </Typography>
+          </label>
+        </div>
+        {useDisk && (
+          <PathField
+            label="Spec (a path on the box)"
+            value={spec}
+            onChange={setSpec}
+            testId="validate-spec"
+            help="A policy's recording (tt robotics check URL --record DIR), its /info as JSON, or tt robotics spec --json output."
+          />
         )}
       </fieldset>
       <div>
-        <Button type="button" size="sm" disabled={!path.trim() || !chosen || job.running || job.starting} onClick={() => void job.start(() => data.validate({ path: path.trim(), model: chosen! }))} data-testid="validate-run">
+        <Button
+          type="button"
+          size="sm"
+          disabled={!path.trim() || !ready || job.running || job.starting}
+          onClick={() => void job.start(() => data.validate(useDisk ? { path: path.trim(), spec: spec.trim() } : { path: path.trim(), model: served! }))}
+          data-testid="validate-run"
+        >
           Validate
         </Button>
       </div>

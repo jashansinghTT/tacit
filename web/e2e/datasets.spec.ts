@@ -53,6 +53,20 @@ test('a LeRobot dataset recorded for the policy fits it, field by field', async 
   await expect(row).toHaveAttribute('data-ok', 'true')
 })
 
+test('with no policy running, a dataset is checked against a spec on disk (a recording)', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('tt-robotics.mock.robotics', 'empty'))
+  await page.goto('/datasets')
+  await expect(page.getByTestId('validate-no-policy')).toContainText('No policy runs')
+  // the only choice left is chosen
+  await expect(page.getByTestId('validate-on-disk')).toBeChecked()
+  await page.getByTestId('validate-path').fill(BAG)
+  await page.getByTestId('validate-spec').fill('~/specs/GR00T-N1.7-3B-p150')
+  await page.getByTestId('validate-run').click()
+  await expect(page.getByTestId('job-view').getByTestId('command').first()).toHaveText(`tt robotics dataset validate ${HOME}/datasets/example-droid-rosbag --spec ${HOME}/specs/GR00T-N1.7-3B-p150`)
+  await expect(page.getByTestId('failure-card')).toContainText('2 fields of the dataset do not fit GR00T-N1.7-3B-p150', { timeout: 20_000 })
+  await expect(page.getByTestId('validate-problems')).toContainText('state.eef_9d: missing state group')
+})
+
 test('convert the bag to LeRobot, see each stream renamed, then validate the copy from the same page', async ({ page }) => {
   await page.goto('/datasets')
   await page.getByTestId('convert-src').fill(BAG)

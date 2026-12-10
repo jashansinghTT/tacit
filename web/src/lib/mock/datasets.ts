@@ -13,7 +13,7 @@ import type { Spec } from '../robotics'
 import { MockHttpError } from './errors'
 import { renderRobotics } from './commands'
 import { snapshot2, startJob2, type StagePlan } from './jobs2'
-import { policySpec } from './integrate'
+import { policySpec, recordedSpec } from './integrate'
 
 const HOME = '/home/tt-robotics'
 const expand = (p: string) => p.trim().replace(/\/+$/, '').replace(/^~(?=\/|$)/, HOME)
@@ -126,8 +126,12 @@ function startValidate(body: Record<string, unknown>) {
   const d = datasets.get(path)
   if (!d) throw bad(404, 'not_found', `No dataset at ${path}.`)
   const model = typeof body.model === 'string' && body.model ? body.model : null
-  const spec = policySpec(model) // 404 no_policy / 503 / 502 as GET /spec, before a job starts
-  const cli = renderRobotics('dataset validate', [path], { model })
+  const specPath = typeof body.spec === 'string' && body.spec.trim() ? onBox(body.spec, 'spec') : null
+  if (model && specPath) throw bad(400, 'bad_request', 'Give model or spec, not both.')
+  // a served policy's spec (404 no_policy / 503 / 502 as GET /spec, before a job), or one recorded on disk
+  const spec = specPath ? recordedSpec(specPath) : policySpec(model)
+  if (!spec) throw bad(404, 'not_found', `No spec at ${specPath}.`)
+  const cli = renderRobotics('dataset validate', [path], { model, spec: specPath })
   const plan: StagePlan[] = [
     { name: 'read', label: `Read ${path.split('/').pop()}`, secs: 1.2, detail: d.summary },
     { name: 'spec', label: `Read ${spec.name}'s /info`, secs: 0.5, detail: `${spec.contract} contract` },
@@ -163,7 +167,7 @@ function startValidate(body: Record<string, unknown>) {
         consequence: '',
         actions: [
           ...(first ? [{ label: `A field named differently in the dataset: ${cli.command} --map ${first.field}=KEY`, kind: 'command' as const }] : []),
-          { label: `What the policy takes: ${renderRobotics('spec', [model]).command}`, kind: 'command' as const },
+          { label: `What the policy takes: ${specPath ? renderRobotics('spec', [], { recorded: specPath }).command : renderRobotics('spec', [model]).command}`, kind: 'command' as const },
         ],
       },
       lines: [{ level: 'error', text: `✗ ${errors.length} fields of the dataset do not fit ${spec.name}` }],
