@@ -1,0 +1,719 @@
+{
+ "device": "p300x2",
+ "scope": "all",
+ "models": [
+  {
+   "name": "changh95/gaze-lle-p150",
+   "source": "HuggingFace",
+   "kind": "container",
+   "engine": "tt-dit-server",
+   "arch": [
+    "blackhole"
+   ],
+   "hardware": [
+    "p150"
+   ],
+   "downloads": null,
+   "installed": true,
+   "weights_repo": "changh95/gaze-lle-weights",
+   "weights_bytes": 358884504,
+   "verified": true,
+   "copy_of": null,
+   "type": null,
+   "engines": [
+    "tt-dit-server"
+   ],
+   "cached": true,
+   "cache_size_bytes": 358884504,
+   "backends": [
+    "tt-model"
+   ]
+  },
+  {
+   "name": "changh95/gaze-lle-p150",
+   "source": "local",
+   "kind": "container",
+   "engine": "tt-dit-server",
+   "arch": [
+    "blackhole"
+   ],
+   "hardware": [
+    "p150"
+   ],
+   "downloads": null,
+   "installed": true,
+   "weights_repo": "changh95/gaze-lle-weights",
+   "weights_bytes": 358884504,
+   "verified": true,
+   "copy_of": null,
+   "type": null,
+   "engines": [
+    "tt-dit-server"
+   ],
+   "cached": true,
+   "cache_size_bytes": 358884504,
+   "backends": [
+    "tt-model"
+   ]
+  },
+  {
+   "name": "changh95/GR00T-N1.5-3B-p150",
+   "source": "HuggingFace",
+   "kind": "container",
+   "engine": "tt-dit-server",
+   "arch": [
+    "blackhole"
+   ],
+   "hardware": [
+    "p150"
+   ],
+   "downloads": null,
+   "installed": false,
+   "weights_repo": null,
+   "weights_bytes": null,
+   "verified": true,
+   "copy_of": null,
+   "type": null,
+   "engines": [
+    "tt-dit-server"
+   ],
+   "cached": false,
+   "cache_size_bytes": null,
+   "backends": [
+    "tt-model"
+   ]
+  },
+  {
+   "name": "changh95/GR00T-N1.6-3B-p150",
+   "source": "HuggingFace",
+   "kind": "container",
+   "engine": "tt-dit-server",
+   "arch": [
+    "blackhole"
+   ],
+   "hardware": [
+    "p150"
+   ],
+   "downloads": null,
+   "installed": false,
+   "weights_repo": null,
+   "weights_bytes": null,
+   "verified": true,
+   "copy_of": null,
+   "type": null,
+   "engines": [
+    "tt-dit-server"
+   ],
+   "cached": false,
+   "cache_size_bytes": null,
+   "backends": [
+    "tt-model"
+   ]
+  },
+  {
+   "name": "changh95/GR00T-N1.7-3B-p150",
+   "source": "HuggingFace",
+   "kind": "container",
+   "engine": "tt-dit-server",
+   "arch": [
+    "blackhole"
+   ],
+   "hardware": [
+    "p150"
+   ],
+   "downloads": null,
+   "installed": true,
+   "weights_repo": "nvidia/GR00T-N1.7-3B",
+   "weights_bytes": 6914926913,
+   "verified": true,
+   "copy_of": null,
+   "type": null,
+   "engines": [
+    "tt-dit-server"
+   ],
+   "cached": true,
+   "cache_size_bytes": 6914926913,
+   "backends": [
+    "tt-model"
+   ]
+  },
+  {
+   "name": "changh95/GR00T-N1.7-3B-p150",
+   "source": "local",
+   "kind": "container",
+   "engine": "tt-dit-server",
+   "arch": [
+    "blackhole"
+   ],
+   "hardware": [
+    "p150"
+   ],
+   "downloads": null,
+   "installed": true,
+   "weights_repo": "nvidia/GR00T-N1.7-3B",
+   "weights_bytes": 6914926913,
+   "verified": true,
+   "copy_of": null,
+   "type": null,
+   "engines": [
+    "tt-dit-server"
+   ],
+   "cached": true,
+   "cache_size_bytes": 6914926913,
+   "backends": [
+    "tt-model"
+   ]
+  },
+  {
+   "name": "changh95/hamer-p150",
+   "source": "HuggingFace",
+   "kind": "container",
+   "engine": "tt-dit-server",
+   "arch": [
+    "blackhole"
+   ],
+   "hardware": [
+    "p150"
+   ],
+   "downloads": null,
+   "installed": true,
+   "weights_repo": "changh95/hamer-weights",
+   "weights_bytes": 2689537344,
+   "verified": true,
+   "copy_of": null,
+   "type": null,
+   "engines": [
+    "tt-dit-server"
+   ],
+   "cached": true,
+   "cache_size_bytes": 2689537344,
+   "backends": [
+    "tt-model"
+   ]
+  },
+  {
+   "name": "changh95/hamer-p150",
+   "source": "local",
+   "kind": "container",
+   "engine": "tt-dit-server",
+   "arch": [
+    "blackhole"
+   ],
+   "hardware": [
+    "p150"
+   ],
+   "downloads": null,
+   "installed": true,
+   "weights_repo": "changh95/hamer-weights",
+   "weights_bytes": 2689537344,
+   "verified": true,
+   "copy_of": null,
+   "type": null,
+   "engines": [
+    "tt-dit-server"
+   ],
+   "cached": true,
+   "cache_size_bytes": 2689537344,
+   "backends": [
+    "tt-model"
+   ]
+  },
+  {
+   "name": "changh95/rf-detr-p150",
+   "source": "HuggingFace",
+   "kind": "container",
+   "engine": "tt-dit-server",
+   "arch": [
+    "blackhole"
+   ],
+   "hardware": [
+    "p150"
+   ],
+   "downloads": null,
+   "installed": true,
+   "weights_repo": "Roboflow/rf-detr-base",
+   "weights_bytes": 128763705,
+   "verified": true,
+   "copy_of": null,
+   "type": null,
+   "engines": [
+    "tt-dit-server"
+   ],
+   "cached": true,
+   "cache_size_bytes": 128763705,
+   "backends": [
+    "tt-model"
+   ]
+  },
+  {
+   "name": "changh95/rf-detr-p150",
+   "source": "local",
+   "kind": "container",
+   "engine": "tt-dit-server",
+   "arch": [
+    "blackhole"
+   ],
+   "hardware": [
+    "p150"
+   ],
+   "downloads": null,
+   "installed": true,
+   "weights_repo": "Roboflow/rf-detr-base",
+   "weights_bytes": 128763705,
+   "verified": true,
+   "copy_of": null,
+   "type": null,
+   "engines": [
+    "tt-dit-server"
+   ],
+   "cached": true,
+   "cache_size_bytes": 128763705,
+   "backends": [
+    "tt-model"
+   ]
+  },
+  {
+   "name": "changh95/RLDX-1-PT-IMG-p150",
+   "source": "HuggingFace",
+   "kind": "container",
+   "engine": "tt-dit-server",
+   "arch": [
+    "blackhole"
+   ],
+   "hardware": [
+    "p150"
+   ],
+   "downloads": null,
+   "installed": false,
+   "weights_repo": null,
+   "weights_bytes": null,
+   "verified": true,
+   "copy_of": null,
+   "type": null,
+   "engines": [
+    "tt-dit-server"
+   ],
+   "cached": false,
+   "cache_size_bytes": null,
+   "backends": [
+    "tt-model"
+   ]
+  },
+  {
+   "name": "changh95/RLDX-1-PT-p150",
+   "source": "HuggingFace",
+   "kind": "container",
+   "engine": "tt-dit-server",
+   "arch": [
+    "blackhole"
+   ],
+   "hardware": [
+    "p150"
+   ],
+   "downloads": null,
+   "installed": false,
+   "weights_repo": null,
+   "weights_bytes": null,
+   "verified": true,
+   "copy_of": null,
+   "type": null,
+   "engines": [
+    "tt-dit-server"
+   ],
+   "cached": false,
+   "cache_size_bytes": null,
+   "backends": [
+    "tt-model"
+   ]
+  },
+  {
+   "name": "changh95/vggt-1b-p150",
+   "source": "HuggingFace",
+   "kind": "container",
+   "engine": "tt-dit-server",
+   "arch": [
+    "blackhole"
+   ],
+   "hardware": [
+    "p150"
+   ],
+   "downloads": null,
+   "installed": true,
+   "weights_repo": "facebook/VGGT-1B",
+   "weights_bytes": 5026367286,
+   "verified": true,
+   "copy_of": null,
+   "type": null,
+   "engines": [
+    "tt-dit-server"
+   ],
+   "cached": true,
+   "cache_size_bytes": 5026367286,
+   "backends": [
+    "tt-model"
+   ]
+  },
+  {
+   "name": "changh95/vggt-1b-p150",
+   "source": "local",
+   "kind": "container",
+   "engine": "tt-dit-server",
+   "arch": [
+    "blackhole"
+   ],
+   "hardware": [
+    "p150"
+   ],
+   "downloads": null,
+   "installed": true,
+   "weights_repo": "facebook/VGGT-1B",
+   "weights_bytes": 5026367286,
+   "verified": true,
+   "copy_of": null,
+   "type": null,
+   "engines": [
+    "tt-dit-server"
+   ],
+   "cached": true,
+   "cache_size_bytes": 5026367286,
+   "backends": [
+    "tt-model"
+   ]
+  },
+  {
+   "name": "changh95/xvla-base-p150",
+   "source": "HuggingFace",
+   "kind": "container",
+   "engine": "tt-dit-server",
+   "arch": [
+    "blackhole"
+   ],
+   "hardware": [
+    "p150"
+   ],
+   "downloads": null,
+   "installed": false,
+   "weights_repo": null,
+   "weights_bytes": null,
+   "verified": true,
+   "copy_of": null,
+   "type": null,
+   "engines": [
+    "tt-dit-server"
+   ],
+   "cached": false,
+   "cache_size_bytes": null,
+   "backends": [
+    "tt-model"
+   ]
+  },
+  {
+   "name": "jashansinghTT/cohost-llm-blackhole",
+   "source": "HuggingFace",
+   "kind": "container",
+   "engine": "vllm",
+   "arch": [
+    "blackhole"
+   ],
+   "hardware": [
+    "p150x4"
+   ],
+   "downloads": 0,
+   "installed": false,
+   "weights_repo": null,
+   "weights_bytes": null,
+   "verified": false,
+   "copy_of": null,
+   "type": null,
+   "engines": [
+    "vllm"
+   ],
+   "cached": false,
+   "cache_size_bytes": null,
+   "backends": [
+    "tt-model"
+   ]
+  },
+  {
+   "name": "jashansinghTT/cohost-speech-blackhole",
+   "source": "HuggingFace",
+   "kind": "container",
+   "engine": "cohost",
+   "arch": [
+    "blackhole"
+   ],
+   "hardware": [
+    "p150"
+   ],
+   "downloads": 0,
+   "installed": true,
+   "weights_repo": "fishaudio/s2-pro",
+   "weights_bytes": 11011629649,
+   "verified": false,
+   "copy_of": null,
+   "type": null,
+   "engines": [
+    "cohost"
+   ],
+   "cached": true,
+   "cache_size_bytes": 11011629649,
+   "backends": [
+    "tt-model"
+   ]
+  },
+  {
+   "name": "jashansinghTT/cohost-speech-blackhole",
+   "source": "local",
+   "kind": "container",
+   "engine": "cohost",
+   "arch": [
+    "blackhole"
+   ],
+   "hardware": [
+    "p150"
+   ],
+   "downloads": null,
+   "installed": true,
+   "weights_repo": "fishaudio/s2-pro",
+   "weights_bytes": 11011629649,
+   "verified": false,
+   "copy_of": null,
+   "type": null,
+   "engines": [
+    "cohost"
+   ],
+   "cached": true,
+   "cache_size_bytes": 11011629649,
+   "backends": [
+    "tt-model"
+   ]
+  },
+  {
+   "name": "jashansinghTT/gpt-oss-20b-blackhole-fast",
+   "source": "HuggingFace",
+   "kind": "container",
+   "engine": "vllm-plugin",
+   "arch": [
+    "blackhole"
+   ],
+   "hardware": [
+    "p150",
+    "p150x2",
+    "p150x4"
+   ],
+   "downloads": null,
+   "installed": true,
+   "weights_repo": "openai/gpt-oss-20b",
+   "weights_bytes": 13789264674,
+   "verified": true,
+   "copy_of": null,
+   "type": null,
+   "engines": [
+    "vllm-plugin"
+   ],
+   "cached": true,
+   "cache_size_bytes": 13789264674,
+   "backends": [
+    "tt-model"
+   ]
+  },
+  {
+   "name": "jashansinghTT/gpt-oss-20b-blackhole-fast",
+   "source": "local",
+   "kind": "container",
+   "engine": "vllm-plugin",
+   "arch": [
+    "blackhole"
+   ],
+   "hardware": [
+    "p150",
+    "p150x2",
+    "p150x4"
+   ],
+   "downloads": null,
+   "installed": true,
+   "weights_repo": "openai/gpt-oss-20b",
+   "weights_bytes": 13789264674,
+   "verified": true,
+   "copy_of": null,
+   "type": null,
+   "engines": [
+    "vllm-plugin"
+   ],
+   "cached": true,
+   "cache_size_bytes": 13789264674,
+   "backends": [
+    "tt-model"
+   ]
+  },
+  {
+   "name": "whisper-large-v3",
+   "hf_repo": "openai/whisper-large-v3",
+   "model_type": "audio",
+   "engines": [
+    "media"
+   ],
+   "tt_model_id": "whisper-large-v3",
+   "hardware": [
+    "galaxy",
+    "n150",
+    "p150",
+    "t3k"
+   ],
+   "devices": {
+    "n150": {
+     "engines": [
+      "media"
+     ],
+     "status": "COMPLETE",
+     "max_context": 65536,
+     "supported": true,
+     "unsupported": null,
+     "docker_image": "ghcr.io/tenstorrent/tt-media-inference-server:0.11.1-bac8b34",
+     "impl_id": "whisper",
+     "version": "0.11.1",
+     "tool_call_parser": null,
+     "reasoning_parser": null,
+     "override_tt_config": null,
+     "serve_overrides": null,
+     "serve_as": null,
+     "mesh_graph_desc": null,
+     "support_source": "spec",
+     "note": ""
+    },
+    "n300": {
+     "engines": [
+      "media"
+     ],
+     "status": "COMPLETE",
+     "max_context": 65536,
+     "supported": true,
+     "unsupported": null,
+     "docker_image": "ghcr.io/tenstorrent/tt-media-inference-server:0.11.1-bac8b34",
+     "impl_id": "whisper",
+     "version": "0.11.1",
+     "tool_call_parser": null,
+     "reasoning_parser": null,
+     "override_tt_config": null,
+     "serve_overrides": null,
+     "serve_as": null,
+     "mesh_graph_desc": null,
+     "support_source": "spec",
+     "note": ""
+    },
+    "t3k": {
+     "engines": [
+      "media"
+     ],
+     "status": "COMPLETE",
+     "max_context": 65536,
+     "supported": true,
+     "unsupported": null,
+     "docker_image": "ghcr.io/tenstorrent/tt-media-inference-server:0.11.1-bac8b34",
+     "impl_id": "whisper",
+     "version": "0.11.1",
+     "tool_call_parser": null,
+     "reasoning_parser": null,
+     "override_tt_config": null,
+     "serve_overrides": null,
+     "serve_as": null,
+     "mesh_graph_desc": null,
+     "support_source": "spec",
+     "note": ""
+    },
+    "galaxy": {
+     "engines": [
+      "media"
+     ],
+     "status": "COMPLETE",
+     "max_context": 65536,
+     "supported": true,
+     "unsupported": null,
+     "docker_image": "ghcr.io/tenstorrent/tt-media-inference-server:0.17.0-8c48a10",
+     "impl_id": "whisper",
+     "version": "0.17.0",
+     "tool_call_parser": null,
+     "reasoning_parser": null,
+     "override_tt_config": null,
+     "serve_overrides": null,
+     "serve_as": null,
+     "mesh_graph_desc": null,
+     "support_source": "spec",
+     "note": ""
+    },
+    "p150": {
+     "engines": [
+      "media"
+     ],
+     "status": "COMPLETE",
+     "max_context": 65536,
+     "supported": true,
+     "unsupported": null,
+     "docker_image": "ghcr.io/tenstorrent/tt-media-inference-server:0.15.0-25891d3",
+     "impl_id": "whisper",
+     "version": "0.15.0",
+     "tool_call_parser": null,
+     "reasoning_parser": null,
+     "override_tt_config": null,
+     "serve_overrides": null,
+     "serve_as": null,
+     "mesh_graph_desc": "../../tt-metal/tt_metal/fabric/mesh_graph_descriptors/p150_mesh_graph_descriptor.textproto",
+     "support_source": "spec",
+     "note": ""
+    },
+    "p150x4": {
+     "engines": [
+      "media"
+     ],
+     "status": "COMPLETE",
+     "max_context": 65536,
+     "supported": true,
+     "unsupported": null,
+     "docker_image": "ghcr.io/tenstorrent/tt-media-inference-server:0.15.0-25891d3",
+     "impl_id": "whisper",
+     "version": "0.15.0",
+     "tool_call_parser": null,
+     "reasoning_parser": null,
+     "override_tt_config": null,
+     "serve_overrides": null,
+     "serve_as": "p150",
+     "mesh_graph_desc": "../../tt-metal/tt_metal/fabric/mesh_graph_descriptors/p150_mesh_graph_descriptor.textproto",
+     "support_source": "single-chip",
+     "note": ""
+    },
+    "p300x2": {
+     "engines": [
+      "media"
+     ],
+     "status": "COMPLETE",
+     "max_context": 65536,
+     "supported": true,
+     "unsupported": null,
+     "docker_image": "ghcr.io/tenstorrent/tt-media-inference-server:0.15.0-25891d3",
+     "impl_id": "whisper",
+     "version": "0.15.0",
+     "tool_call_parser": null,
+     "reasoning_parser": null,
+     "override_tt_config": null,
+     "serve_overrides": null,
+     "serve_as": null,
+     "mesh_graph_desc": "../../tt-metal/tt_metal/fabric/mesh_graph_descriptors/p300_x2_mesh_graph_descriptor.textproto",
+     "support_source": "spec",
+     "note": ""
+    }
+   },
+   "param_count": null,
+   "min_disk_gb": 15,
+   "min_ram_gb": 6.0,
+   "cached": true,
+   "cache_size_bytes": 3091543112,
+   "backends": [
+    "inference-server",
+    "studio"
+   ],
+   "source": "tt-inference-server",
+   "type": "audio",
+   "verified": true
+  }
+ ]
+}

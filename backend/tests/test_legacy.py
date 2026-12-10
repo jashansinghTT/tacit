@@ -86,6 +86,53 @@ def test_the_tacit_command_keeps_json_and_version_clean_for_tt_cli(tmp_path):
         assert p.returncode == 0 and p.stderr == "" and check(p.stdout), (flag, p.stdout, p.stderr)
 
 
+def test_the_tacit_command_keeps_the_reference_app_s_status_for_old_tt_cli_builds(tmp_path):
+    """`status` is every robotics model's status now (v3 D4); an old tt-cli that runs `tacit status --json` reads the
+    reference app's, as before."""
+    code = "import sys; sys.argv = ['tacit', 'status', '--json']; from tt_robotics._legacy import tacit_main; tacit_main()"
+    p = _run([], {"TACIT_HOME": str(tmp_path)}, code)
+    assert p.returncode == 0, p.stderr
+    out = json.loads(p.stdout)
+    assert {"recipe", "app", "groups", "ready"} <= set(out) and all("started_by_tacit" in g for g in out["groups"])
+
+
+# ------------------------------------------------------------------------------- the old top-level verbs (v3 D3)
+def _invoke(*args):
+    from typer.testing import CliRunner
+
+    from tt_robotics.cli import app
+    return CliRunner().invoke(app, list(args), env={"COLUMNS": "200"})
+
+
+def test_an_old_top_level_verb_still_runs_and_says_its_new_name_once():
+    old, new = _invoke("recipes"), _invoke("demo", "recipes")
+    assert old.exit_code == 0 and old.stdout == new.stdout
+    assert old.stderr == "tt-robotics: `recipes` is now `tt-robotics demo recipes`; the old name works until the next release\n"
+    assert new.stderr == ""
+
+
+def test_an_old_verb_with_json_prints_only_the_json(monkeypatch):
+    res = _invoke("recipes", "--json")
+    assert res.exit_code == 0 and isinstance(json.loads(res.stdout), list) and res.stderr == ""
+
+
+def test_old_groups_are_aliases_too_and_names_the_robotics_group_took_are_not():
+    import typer.main
+
+    from tt_robotics.cli import app
+    group = typer.main.get_command(app)
+    for name in _legacy.OLD_VERBS:
+        assert group.commands[name].hidden, name
+    assert set(_legacy.TAKEN).isdisjoint(n for n, c in group.commands.items() if c.hidden)
+    assert "is now" in _invoke("skill", "--help").stderr
+
+
+def test_under_tt_the_notice_names_the_tt_robotics_command(monkeypatch):
+    monkeypatch.setenv("TT_ROBOTICS_FRONTEND", "tt")
+    res = _invoke("recipes")
+    assert res.stderr.startswith("tt robotics: `recipes` is now `tt robotics demo recipes`")
+
+
 # ----------------------------------------------------------------------------------------------- old state
 def test_an_old_state_directory_is_used_in_place_until_a_new_one_exists(tmp_path, monkeypatch, capsys):
     monkeypatch.setattr(Path, "home", classmethod(lambda cls: tmp_path))

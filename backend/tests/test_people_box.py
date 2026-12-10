@@ -69,7 +69,7 @@ def test_exporting_motion_without_consent_is_refused_with_409(api):  # noqa: F81
         assert r.status_code == 409
         e = r.json()["error"]
         assert e["code"] == "consent_required" and e["detail"]["skill_id"] == sid
-        assert e["detail"]["next_step"] == f"tt tacit skill consent {sid}"   # the CLI shows it as the next step
+        assert e["detail"]["next_step"] == f"tt robotics demo skill consent {sid}"   # the CLI shows it as the next step
         api.patch(f"/api/skills/{sid}", json={"consent": {"motion_data": True}})
         assert api.post(f"/api/_test/export/{sid}").json() == {"ok": True}
     finally:
@@ -82,7 +82,7 @@ def test_an_export_job_refused_by_the_consent_gate_says_nothing_was_exported():
     card = failures.classify(people.ConsentRequired("sk_ab12"))
     assert card["cause"] == "The expert has not given consent to export their motion data"
     assert card["consequence"] == "Nothing was exported."
-    assert [a["command"] for a in card["actions"]] == ["tt tacit skill consent sk_ab12",
+    assert [a["command"] for a in card["actions"]] == ["tt robotics demo skill consent sk_ab12",
                                                        'PATCH /api/skills/sk_ab12 {"consent": {"motion_data": true}}']
 
 
@@ -164,4 +164,4 @@ def test_the_cli_gives_expert_and_consent_at_ingest_and_later(api, monkeypatch, 
     res = CliRunner().invoke(cli_app, ["skill", "consent", sid, "--revoke", "--json"])
     assert res.exit_code == 0 and json.loads(res.stdout)["motion_data"] is False
     shown = CliRunner().invoke(cli_app, ["skill", "show", sid], env={"COLUMNS": "200"})
-    assert "motion data not given; exports need it: tt-robotics skill consent" in shown.stdout
+    assert "motion data not given; exports need it: tt-robotics demo skill consent" in shown.stdout

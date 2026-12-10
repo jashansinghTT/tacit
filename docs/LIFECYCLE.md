@@ -1,15 +1,17 @@
 # Start, stop and check TT-Robotics
 
-Three commands bring the reference stack up, take it down and say what state it is in. They are the contract that
-tt-cli calls (`tt launch` today, a `tt robotics` verb later), and they work the same by hand.
+Three commands bring the reference app's stack up, take it down and say what state it is in. They live under
+`demo` (`tt robotics demo …` through tt, `tt-robotics demo …` directly); the old top-level names (`tt-robotics up`,
+`down`, `open`, …) still work for one release and say their new name once on stderr. `tt-robotics status` (no
+`demo`) is the status of every robotics model on the box, not only the reference app's.
 
 | Command | Does | Exit code |
 |---|---|---|
-| `tt-robotics up [--recipe R] [--port N] [--wait S] [--json]` | serves the model groups that are not running, waits for them, starts the app | 0 running, 1 refused or failed |
-| `tt-robotics down [--keep-models] [--json]` | stops the app and the groups `up` started; leaves everything else | 0, also when nothing runs |
-| `tt-robotics status [--json] [--recipe R]` | what each chip serves and whether the app answers; starts and stops nothing | 0, also when nothing runs |
-| `tt-robotics serve [--port N]` | the app alone, in the foreground (`up` runs it detached) | |
-| `tt-robotics open [--browser]` | prints the app's address and the `ssh -L` line to reach it from a laptop | |
+| `tt-robotics demo up [--recipe R] [--port N] [--wait S] [--json]` | serves the model groups that are not running, waits for them, starts the app | 0 running, 1 refused or failed |
+| `tt-robotics demo down [--keep-models] [--json]` | stops the app and the groups `up` started; leaves everything else | 0, also when nothing runs |
+| `tt-robotics demo status [--json] [--recipe R]` | what each chip serves and whether the app answers; starts and stops nothing | 0, also when nothing runs |
+| `tt-robotics demo serve [--port N]` | the app alone, in the foreground (`up` runs it detached) | |
+| `tt-robotics demo open [--browser]` | prints the app's address and the `ssh -L` line to reach it from a laptop | |
 
 Other exit codes, for every command: 2 for a usage error, 7 for a feature this install lacks (for example MCAP export
 without the `robot` extra).
@@ -24,14 +26,14 @@ without the `robot` extra).
 2. **Refuses before touching anything** if a required group's chip is held by something else (another bundle, or a
    server answering on a member's port). Exit 1; a card on stderr names the holder and the way out (`tt model ps`).
    An optional group (GR00T) that is blocked is only noted.
-3. **Builds the vision group** if it is absent (`tt-robotics vision build`, pinned images), then **serves the absent
+3. **Builds the vision group** if it is absent (`tt-robotics demo vision build`, pinned images), then **serves the absent
    groups in parallel** (`tt-model serve ... --detach`) and reuses the running ones.
 4. **Waits** for every required group to be ready, up to `--wait` seconds (default 1800). Optional groups are served
    but never waited for.
 5. If a group does not come up it **stops only the groups this run started** that did not come up; groups that were
    already running, and ready groups it started, stay. The app is not started. Exit 1.
-6. Runs `tt-robotics setup` if the MediaPipe models or sample videos are missing.
-7. **Starts the app** detached: `python -m tt_robotics.cli serve --port P` on 127.0.0.1, waiting up to 90 s for
+6. Runs `tt-robotics demo setup` if the MediaPipe models or sample videos are missing.
+7. **Starts the app** detached: `python -m tt_robotics.cli demo serve --port P` on 127.0.0.1, waiting up to 90 s for
    `/api/health` to answer for this home.
 
 **The port.** With `--port N` the app listens on N, and `up` refuses (exit 1, "Port N is in use") if something answers

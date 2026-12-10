@@ -43,10 +43,11 @@ def _skill() -> str:
 
 
 def run(*argv):
-    return runner.invoke(cli, [str(a) for a in argv])
+    """A robot verb of the reference app: `tt-robotics demo <argv>` (v3 D3)."""
+    return runner.invoke(cli, ["demo", *[str(a) for a in argv]])
 
 
-def test_help_lists_the_robot_verbs():
+def test_demo_help_lists_the_robot_verbs():
     out = run("--help").stdout
     for verb in ("task", "dataset", "train", "eval", "export", "deploy", "sim"):
         assert verb in out, verb
@@ -96,7 +97,7 @@ def test_unsupported_exits_7_with_the_next_step(wired):
 def test_a_dataset_from_the_experts_motion_needs_their_twin(wired):
     sid = _skill()                                   # processed, but no twin.json
     r = run("dataset", "build", sid, "--source", "human")
-    assert r.exit_code == 1 and "no 3D twin" in r.stderr and f"tt tacit skill process {sid}" in r.stderr
+    assert r.exit_code == 1 and "no 3D twin" in r.stderr and f"tt robotics demo skill process {sid}" in r.stderr
 
 
 def test_errors_exit_1(wired):
@@ -108,7 +109,7 @@ def test_no_app_says_how_to_start_it(monkeypatch, tmp_path):
     monkeypatch.setenv("TT_ROBOTICS_URL", "http://127.0.0.1:9")
     monkeypatch.setattr("tt_robotics.config.RUN_DIR", tmp_path)          # no run/app.json
     r = run("dataset", "inspect", "ds_any")
-    assert r.exit_code == 1 and "not running" in r.stderr and "tt-robotics up" in r.stderr
+    assert r.exit_code == 1 and "not running" in r.stderr and "tt-robotics demo up" in r.stderr
 
 
 def test_deploy_status_when_nothing_is_deployed(wired, monkeypatch, tmp_path):
