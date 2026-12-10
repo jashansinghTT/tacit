@@ -38,7 +38,9 @@ stderr), and the exit codes are the same everywhere: 0 ok, 1 failed, 2 usage, 7 
 
 ## Walkthroughs
 
-Each one was written by running every step on a QuietBox 2; the output in it is real.
+Each one was written by running every step on a QuietBox 2; the output in it is real. Paths are shown for the
+default home `~/.tt-robotics`; the runs used other homes on this box (a scratch home, the demo stack's home, a
+worktree's data directory).
 
 | Walkthrough | Commands |
 |---|---|
