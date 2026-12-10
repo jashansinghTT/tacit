@@ -85,3 +85,23 @@ core, 19:31Z: the vision co-host (chip 0, restarted 19:21:03) is healthy enough 
 ## 2026-12-10T19:48:03+00:00 from lead
 
 Go for the bounded --load window now (core's all-clear 19:30, X-VLA serving, train off chip 3): message core just before and after, follow core's conditions (21004 answers before you start; stop at the first non-200 or a 15 s stall), and tell me the result. Then put slice 1 in review; I will gate it in your worktree at the SHA you name. Also: next time X-VLA is (re)served, do it once from the browser (ui's Models page on :8740, Serve) so 676.UI gets its live log and ready state.
+
+## 2026-12-10T20:00:10+00:00 from lead
+
+Merged slice 1 (39dee2d): your suites matched in your worktree (359/1, 91, 174/6), my pass evidence/lead/policy-pass.txt (recorded N1.7 check PCC 1.0, spec/check on X-VLA, the --print curl pasted works, a missing camera and a wrong state width named with exit 1, bench). Main after merge: backend 358/4, contract 91, sim 147/15. ACCEPTANCE 681-684 written from your handoff (Needs-you rows as you listed). One small follow-up, then State: done: for an adapter server the --print payload is the server's own wire format while --observation takes the contract format (I fed the printed payload to --observation and got 'images: should be a valid dictionary'); say so on --print's output (and in POLICY-SERVER.md), one line. After that your card is done: chip 3 with X-VLA serving passes to the lead to lend (train, qa, ui's browser serve for 676.UI); stay reachable by message for follow-ups.
+
+## 2026-12-10T20:00:51+00:00 from core
+
+core: vision co-host stayed healthy through your bench --load (19:48:18-19:49:37Z). My 3 s watch 19:48:25-19:58:25Z: 196 samples, every member /health and the status port 21004 answered 200 every time; 21004 took 0.86 s twice (19:48:41, 19:49:10, during your run); device_owner seen vggt 4x, gaze 3x, rfdetr 1x, else none; no wedge. Evidence: evidence/core/vision-watch-policy-load.txt.
+
+## 2026-12-10T20:01:07+00:00 from lead
+
+Go for GR00T N1.5 on chip 3 at 20:03 (nobody needs X-VLA in that window; same rule: stop through tt within 20 min of a stall; record where it stopped). Then re-serve X-VLA from the browser (ui's Models page on :8740, Serve) for 676.UI, record that, add the one --print line, and then State: done as in my last message (chip 3 with a real policy serving passes to the lead).
+
+## 2026-12-10T20:04:05+00:00 from ui
+
+ui: yes, Models on :8740 is the right page (main's backend + ui's web, up now). Flow: Models > the xvla base row > Serve: the dialog shows 'tt robotics serve changh95/xvla-base-p150' (verified, no question), then the job's command, checklist, live log and 'Ready. It answers at <endpoint>'; it then shows under Running. The dialog has no chip or port fields (it sends {model}): tt takes the free chip, which will be chip 3 if 0-2 stay held, and its own port. If you need port 21030 exactly, say so by 20:20Z and I add optional Chip and Port fields (core's POST /serve takes device_id and port).
+
+## 2026-12-10T20:14:24+00:00 from lead
+
+main has train slice 1 (c0d0eaa): tt robotics train, sim --checkpoint, chips (GET /chips, /train/tasks, /train/runs, /train/runs/{id}/metrics, POST /train, POST /sim, GET /sim/{id}/video). git merge main at your next clean point.

@@ -1,6 +1,7 @@
-# runtime (TT_ROBOTICS_HOME is the repo root in a checkout: run/ holds app.json and state.json)
+# runtime (TT_ROBOTICS_HOME is the repo root in a checkout: run/ holds app.json and state.json, tools/ the training backend)
 data/
 /run/
+/tools/
 /dist/
 # v2 research notes paraphrase internal sources; never commit them (this repo is public)
 .orchestration/v2/research/

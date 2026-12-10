@@ -1,0 +1,119 @@
+{
+  "model": "xvla-base-p150",
+  "url": "http://127.0.0.1:21030",
+  "contract": "reduced",
+  "n": 100,
+  "rate_hz": null,
+  "achieved_hz": 6.97,
+  "errors": 0,
+  "latency_ms": {
+    "client": {
+      "p50": 115.93,
+      "p95": 284.16,
+      "max": 865.1,
+      "mean": 143.07,
+      "n": 100
+    },
+    "server": {
+      "p50": 113.99,
+      "p95": 281.21,
+      "max": 862.25,
+      "mean": 140.6,
+      "n": 100
+    },
+    "device": {
+      "p50": 111.41,
+      "p95": 221.91,
+      "max": 761.56,
+      "mean": 132.9,
+      "n": 100
+    }
+  },
+  "horizon": 30,
+  "control": {
+    "latency_ms": 284.16,
+    "horizon": 30,
+    "execute": 30,
+    "requery_hz": 3.52,
+    "supported_control_hz": 105.6,
+    "at_hz": {
+      "control_hz": 10.0,
+      "chunk_s": 3.0,
+      "stale_actions": 3,
+      "fresh_actions": 27,
+      "keeps_up": true,
+      "blocking_hz": 9.13
+    },
+    "explain": "One chunk per 284 ms (p95 round trip) is 3.5 fresh chunks per second. Executing 30 of every 30 actions while the next chunk is computed, the loop keeps up with a robot running at up to 106 actions per second. At 10 Hz: pipelined, 3 action(s) of each new chunk are already past when it arrives; blocking, the robot averages 9.1 Hz, pausing 284 ms every 3.00 s."
+  },
+  "load": true,
+  "loaded": {
+    "latency_ms": {
+      "client": {
+        "p50": 768.64,
+        "p95": 1341.99,
+        "max": 1806.05,
+        "mean": 784.99,
+        "n": 77
+      },
+      "server": {
+        "p50": 765.83,
+        "p95": 1332.29,
+        "max": 1801.53,
+        "mean": 780.05,
+        "n": 77
+      },
+      "device": {
+        "p50": 705.76,
+        "p95": 1246.83,
+        "max": 1745.08,
+        "mean": 720.66,
+        "n": 77
+      }
+    },
+    "errors": 0,
+    "n": 77,
+    "stopped_early": true,
+    "achieved_hz": 1.28,
+    "rate_hz": null,
+    "load": {
+      "cpu_processes": 8,
+      "cores": 16,
+      "perception": {
+        "requests": {
+          "rfdetr": 120,
+          "gaze": 118,
+          "vggt": 60
+        },
+        "per_s": 4.69,
+        "in_flight_per_model": 1,
+        "not_answering": {},
+        "stopped_because": null
+      },
+      "loadavg_1m_before": 7.63,
+      "loadavg_1m": 19.67,
+      "seconds": 63.6
+    },
+    "control": {
+      "latency_ms": 1341.99,
+      "horizon": 30,
+      "execute": 30,
+      "requery_hz": 0.75,
+      "supported_control_hz": 22.4,
+      "at_hz": {
+        "control_hz": 10.0,
+        "chunk_s": 3.0,
+        "stale_actions": 14,
+        "fresh_actions": 16,
+        "keeps_up": true,
+        "blocking_hz": 6.91
+      },
+      "explain": "One chunk per 1342 ms (p95 round trip) is 0.7 fresh chunks per second. Executing 30 of every 30 actions while the next chunk is computed, the loop keeps up with a robot running at up to 22 actions per second. At 10 Hz: pipelined, 14 action(s) of each new chunk are already past when it arrives; blocking, the robot averages 6.9 Hz, pausing 1342 ms every 3.00 s."
+    }
+  },
+  "notes": [
+    "X-VLA through TT-Robotics' adapter (reduced contract): its server does not publish structured inputs or a demo.",
+    "timing_ms.device is X-VLA's timing_ms.inference: the policy call, including the vision encoder on the host CPU.",
+    "The demo request is made by the adapter (a grey frame in every view, zero state); there is no expected output."
+  ]
+}

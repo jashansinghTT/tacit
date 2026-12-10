@@ -1,0 +1,91 @@
+== 19:55:02Z check --recorded GR00T-N1.7 (device-free)
+✓ GR00T-N1.7-3B-p150  recorded:/home/jashan/tacit-wt/v3-policy/tests/fixtures/policy/GR00T-N1.7-3B-p150
+  request   the server's demo request
+  actions   eef_9d 40x9, gripper_position 40x1, joint_position 40x7
+  finite    yes
+  expected  matches: PCC 1.0 (gate 0.999), largest difference 0
+  timing    server 108.11 ms · device 66.28 ms
+rc=0
+== spec (no MODEL: the one running policy)
+xvla-base-p150  http://127.0.0.1:21030  (contract: reduced)
+  X-VLA (lerobot/xvla-base): Florence-2 + SoftPromptedTransformer VLA, base checkpoint
+
+Cameras (3)
+  image   1 frame · any size, sides 8-4096 px
+  image2  1 frame · any size, sides 8-4096 px
+  image3  1 frame · any size, sides 8-4096 px
+
+State (8 values)
+  state    8  robot proprio state, 8 values (the server takes 1 to 20)
+
+Instruction
+  free text
+
+Actions (30 per chunk)
+  actions   20  raw model space (ee6d: two slots of xyz 3, rotation 6, gripper 1), not robot units
+
+Notes
+  · Base (non-fine-tuned) checkpoint: no dataset stats ship, so actions are raw model-space ee6d values (xyz, 6-D rotation, gripper, padding) and are not directly usable on a robot.
+  · num_denoising_steps=1 costs <0.05% open-loop PCC vs 10 steps; closed-loop use usually wants 4-10.
+  · X-VLA through TT-Robotics' adapter (reduced contract): its server does not publish structured inputs or a demo.
+  · timing_ms.device is X-VLA's timing_ms.inference: the policy call, including the vision encoder on the host CPU.
+  · The demo request is made by the adapter (a grey frame in every view, zero state); there is no expected output.
+
+→ tt robotics check http://127.0.0.1:21030
+== check (demo request)
+✓ xvla-base-p150  http://127.0.0.1:21030  (contract: reduced)
+  request   the server's demo request
+  actions   actions 30x20
+  finite    yes
+  expected  none shipped by the server
+  timing    client 112.47 ms · server 110.73 ms · device 108.29 ms
+  · X-VLA through TT-Robotics' adapter (reduced contract): its server does not publish structured inputs or a demo.
+  · timing_ms.device is X-VLA's timing_ms.inference: the policy call, including the vision encoder on the host CPU.
+  · The demo request is made by the adapter (a grey frame in every view, zero state); there is no expected output.
+  payload   ~/tacit-wt/v3-policy/data/policy/predict-127.0.0.1-21030.json
+== check --print
+  timing    client 133.85 ms · server 131.98 ms · device 129.42 ms
+  · X-VLA through TT-Robotics' adapter (reduced contract): its server does not publish structured inputs or a demo.
+  · timing_ms.device is X-VLA's timing_ms.inference: the policy call, including the vision encoder on the host CPU.
+  · The demo request is made by the adapter (a grey frame in every view, zero state); there is no expected output.
+  payload   ~/tacit-wt/v3-policy/data/policy/predict-127.0.0.1-21030.json
+curl -sS -X POST http://127.0.0.1:21030/predict -H 'Content-Type: application/json' --data-binary @/home/jashan/tacit-wt/v3-policy/data/policy/predict-127.0.0.1-21030.json
+-- pasting: curl -sS -X POST http://127.0.0.1:21030/predict -H 'Content-Type: application/json' --data-binary @/home/jashan/tacit-wt/v3-policy/data/poli...
+curl rc=0
+curl answer keys: ['action_dim', 'action_space', 'actions', 'chunk_size', 'domain_id', 'image_sizes'] groups: <class 'list'>
+payload file: /home/jashan/tacit-wt/v3-policy/data/policy/predict-127.0.0.1-21030.json
+== check --observation bad.json (expect the field named, exit 1)
+✗ xvla-base-p150  http://127.0.0.1:21030  (contract: reduced)
+  request   your observation (not sent)
+  ✗ images  Input should be a valid dictionary; got ["iVBORw0KGgoAAAANSUhEUgAAAQAAAAEACAIAAADTED8xAAACvUlEQVR4nO3TMQEAIAzAMMD4rCN...
+  ✗ state  Input should be a valid dictionary; got [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+  · X-VLA through TT-Robotics' adapter (reduced contract): its server does not publish structured inputs or a demo.
+  · timing_ms.device is X-VLA's timing_ms.inference: the policy call, including the vision encoder on the host CPU.
+  · The demo request is made by the adapter (a grey frame in every view, zero state); there is no expected output.
+  · the observation does not fit /info; nothing was sent
+rc=0
+== bench -n 30
+ ✓ 30 queries back to back to http://127.0.0.1:21030  4.3s
+✓ xvla-base-p150  http://127.0.0.1:21030  (contract: reduced)
+  30 queries back to back (7.59/s), 0 error(s)
+  latency ms        p50      p95      max
+  client          124.9    167.2    221.8
+  server          122.6    164.9    219.5
+  device          120.0    161.8    216.5
+  control     5.98 fresh chunks/s of 30 actions; executing 30 per chunk keeps up with 179 actions/s (pipelined)
+  · X-VLA through TT-Robotics' adapter (reduced contract): its server does not publish structured inputs or a demo.
+  · timing_ms.device is X-VLA's timing_ms.inference: the policy call, including the vision encoder on the host CPU.
+  · The demo request is made by the adapter (a grey frame in every view, zero state); there is no expected output.
+== done 19:55:09Z
+== check --observation missing-camera.json
+✗ xvla-base-p150  http://127.0.0.1:21030  (contract: reduced)
+  request   your observation (not sent)
+  ✗ images.image3  missing camera; expected 1 frame(s); got nothing
+  · The demo request is made by the adapter (a grey frame in every view, zero state); there is no expected output.
+rc=1
+== check --observation wrong-state.json
+✗ xvla-base-p150  http://127.0.0.1:21030  (contract: reduced)
+  request   your observation (not sent)
+  ✗ state.state  wrong state width; expected 8; got 25
+  · The demo request is made by the adapter (a grey frame in every view, zero state); there is no expected output.
+rc=1

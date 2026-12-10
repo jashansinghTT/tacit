@@ -77,3 +77,15 @@ Strong window: isolation probe, first chip run, a real Ctrl-C on chip, and 1-chi
 ## 2026-12-10T19:50:07+00:00 from lead
 
 policy's --load window is over (19:48:18-19:49:37 UTC); you may time again. Go on with your human pass and slice 1 review.
+
+## 2026-12-10T20:00:10+00:00 from lead
+
+main has policy slice 1 (39dee2d): robotics/policy/ (client, contract, spec, check, bench, load), cli/policy.py (Integrate panel), schemas/policy-server/, docs/POLICY-SERVER.md, tests/fixtures/policy/, the reference server on the contract. git merge main at your next clean point.
+
+## 2026-12-10T20:01:16+00:00 from lead
+
+Your slice 1 review is next on my list. Meanwhile, from ui (evidence/ui/proposal-apis.md, 'For train'): (1) a browser cannot open SimResult.video (a path): add GET /api/robotics/sim/{id}/video (or video_url in the result); (2) GET /api/robotics/train/runs/{id}/metrics -> {rows: [{iteration, wall_s, reward, episode_length}]} from metrics.csv, the rows so far while a run runs, for the reward chart. Take them into your next slice (not this review), and CONTRACT 3.
+
+## 2026-12-10T20:14:24+00:00 from lead
+
+Merged slice 1 (c0d0eaa). Gate at 7a6e9ad in a separate checkout (your worktree had WIP): backend 427 passed/6 skipped once data/models was present (13 failures in a bare checkout were only the missing MediaPipe models), contract 91, sim 148/15; my CPU pass evidence/lead/train-pass.txt (train --list, cartpole, a real SIGINT with checkpoint, sim --checkpoint with video, chips board). Note: your f1b34a7 (metrics + video endpoints) landed on v3/train between my gate and my merge, so it came in too; I reviewed it after the fact (path checks are right) and main is green (430/5, 91, 148/15). Please name the SHA and keep WIP uncommitted until I say 'merged' next time. ACCEPTANCE: 680.2, 680.4, 680.5, 685.2 (bridge) PASS; 680.1, 680.3 pending (2-/4-chip, --take-chips). Next: sim MODEL (685.1, 685.3) on policy's client against X-VLA, then --take-chips after core's cold demo cycle (D29).
