@@ -239,7 +239,8 @@ def grouped(problems: list[str], cap: int = 20) -> list[str]:
         if len(ps) == 1:
             out.append(ps[0])
         else:
-            out.append(ps[0] + (" (and more like it)" if len(problems) >= cap else f" (and {len(ps) - 1} more like it)"))
+            more = "more" if len(problems) >= cap else f"{len(ps) - 1} more"
+            out.append(f"{ps[0]} (and {more} like it)")
     return out
 
 
@@ -267,7 +268,7 @@ def _values(n: int) -> str:
 
 
 def _plural(n: int, word: str) -> str:
-    return f"{n} {word}{'' if n == 1 else 's'}"
+    return f"{n:,} {word}{'' if n == 1 else 's'}"
 
 
 def takes(inputs: contract.Inputs) -> str:
@@ -276,7 +277,8 @@ def takes(inputs: contract.Inputs) -> str:
     parts = []
     if inputs.cameras:
         frames = (f"{n} frames each at steps {list(deltas)}" if deltas else f"{n} frames each") if n > 1 else ""
-        parts.append(f"{_plural(len(inputs.cameras), 'camera')} ({'; '.join(x for x in (frames, _sizes(inputs)) if x)})")
+        how = "; ".join(x for x in (frames, _sizes(inputs)) if x)
+        parts.append(f"{_plural(len(inputs.cameras), 'camera')} ({how})")
     parts.append(_plural(len(inputs.state_groups), "state group"))
     rate = f" at {inputs.fps:g} fps" if inputs.fps else ""
     return (", ".join(parts) + " and an instruction; returns "
@@ -360,12 +362,13 @@ def validate(ds: Dataset, info: contract.Info, policy: dict | None = None, maps:
     limit = inputs.max_instruction_chars
     rows.append(Row("instruction", not bad("instruction"),
                     "a task string" + (f", at most {limit:,} characters" if limit is not None else ""),
-                    f"{len(ds.tasks):,} task string{'s' if len(ds.tasks) != 1 else ''}, the longest {longest:,} characters"
+                    f"{_plural(len(ds.tasks), 'task string')}, the longest {longest:,} characters"
                     if ds.tasks else "no task strings"))
     for g, width in inputs.action_groups.items():
         f = f"actions.{g}"
         s, how = pairs[f]
-        rows.append(Row(f, not bad(f), f"{_values(width)} per step", f"{s.source}: {_values(s.width)}" if s else "nothing",
+        found = f"{s.source}: {_values(s.width)}" if s else "nothing"
+        rows.append(Row(f, not bad(f), f"{_values(width)} per step", found,
                         s.source if s else None, how))
     if inputs.fps:
         rows.append(Row("fps", not bad("fps"), f"{inputs.fps:g} fps", f"{ds.fps:g} fps" if ds.fps else "unknown"))

@@ -4,9 +4,9 @@
 """The Adapt stage (DEVSTACK-686): `dataset validate`, `dataset convert`, `finetune`.
 
 `dataset validate PATH` reads a LeRobot dataset or a ROS 2 bag and checks it, field by field, against a policy's spec:
-the policy served here (`--model`, found as `spec` finds it) or a spec on disk (`--spec`). The table goes to stdout (with
-`--json`, one document); a mismatch ends in a failure card on stderr naming each field, and exits 1. Exit codes: 0 the
-dataset fits, 1 it does not (or the policy cannot be read), 2 usage, 7 a dataset kind this build does not read.
+the policy served here (`--model`, found as `spec` finds it) or a spec on disk (`--spec`). The table goes to stdout
+(with `--json`, one document); a mismatch ends in a failure card on stderr naming each field, and exits 1. Exit codes:
+0 the dataset fits, 1 it does not (or the policy cannot be read), 2 usage, 7 a dataset kind this build does not read.
 `dataset convert SRC DST --to lerobot|lerobot-v21|mcap` writes a ROS 2 bag as a LeRobot dataset or the reverse, with
 the simulator's writers, and checks what it wrote. `finetune MODEL --dataset PATH` is the fine-tuning job (dataset in,
 checkpoint out, the chips it takes); no framework fine-tunes these policies on Tenstorrent hardware yet, so it exits 7
@@ -86,7 +86,8 @@ def _policy_info(model: str | None, spec: Path | None):
     if info.status == "starting":
         raise Failure(f"{c.url} is still starting", detail="Its /info will be complete once it is ready.",
                       actions=["tt robotics status"])
-    return info, {"model": info.model, "name": info.name or info.model, "url": c.url, "contract": c.contract}, list(c.notes)
+    policy = {"model": info.model, "name": info.name or info.model, "url": c.url, "contract": c.contract}
+    return info, policy, list(c.notes)
 
 
 def _print_report(r) -> None:
@@ -135,7 +136,8 @@ def _mismatch_card(r, path: Path, model: str | None, spec: Path | None, maps: li
     missing = next((e.field for e in r.errors if e.problem.startswith("missing") and e.field != "instruction"), None)
     actions = []
     if missing:
-        actions.append(f"A field named differently in the dataset: {_command(path, model, spec, [*maps, f'{missing}=KEY'])}")
+        again = _command(path, model, spec, [*maps, f"{missing}=KEY"])
+        actions.append(f"A field named differently in the dataset: {again}")
     if spec is None:
         actions.append(f"What the policy takes: {prog()} spec {model or ''}".rstrip())
     elif Path(spec).is_dir():
@@ -147,7 +149,8 @@ def _mismatch_card(r, path: Path, model: str | None, spec: Path | None, maps: li
 
 
 def register(app: typer.Typer) -> None:
-    dataset_app = typer.Typer(help="Robot datasets (LeRobot, ROS 2 bags): check one against a policy's spec, convert it.",
+    dataset_app = typer.Typer(help="Robot datasets (LeRobot, ROS 2 bags): check one against a policy's spec, "
+                                   "convert it.",
                               no_args_is_help=True)
     app.add_typer(dataset_app, name="dataset", rich_help_panel=PANEL)
 
@@ -265,7 +268,8 @@ def register(app: typer.Typer) -> None:
                                     help="The policy to fine-tune: its Hub id (changh95/GR00T-N1.6-3B-p150) or a name "
                                          "from `tt robotics status`."),
         dataset: Path = typer.Option(None, "--dataset", "-d", show_default=False,
-                                     help="Your dataset: LeRobot or a ROS 2 bag (check it first with dataset validate)."),
+                                     help="Your dataset: LeRobot or a ROS 2 bag (check it first with dataset "
+                                          "validate)."),
         chips: str = typer.Option(None, "--chips", help="Chips to use, e.g. 2,3 (default: free chips).",
                                   show_default=False),
         steps: int = typer.Option(None, "--steps", min=1, help="Optimizer steps.", show_default=False),

@@ -63,7 +63,6 @@ def mcap(path: Path, steps: int, cameras: dict[str, tuple[str, int, int]], vecto
     """One episode as an MCAP file. cameras: topic -> (message type, width, height); vectors: topic -> (type,
     width). Returns {topic: count}."""
     from mcap_ros2.writer import Writer
-
     from tt_robotics_sim.datasets import ros2
 
     rng = np.random.default_rng(seed)
@@ -84,7 +83,7 @@ def mcap(path: Path, steps: int, cameras: dict[str, tuple[str, int, int]], vecto
             put("/task", {"data": task}, 0)
         data = {t: values(rng, steps, width) for t, (_, width) in vectors.items()}
         for i in range(steps):
-            ns = int(round(i * 1e9 / fps))
+            ns = round(i * 1e9 / fps)
             hdr = {"stamp": {"sec": ns // 10**9, "nanosec": ns % 10**9}, "frame_id": "base"}
             for c, (t, (typ, cw, ch)) in enumerate(cameras.items()):
                 if typ == "sensor_msgs/CompressedImage":
@@ -116,7 +115,7 @@ def rosbag2(out: Path, name: str, steps: int, fps: int, **kw) -> Path:
     file = f"{name}_0.mcap"
     counts = mcap(out / file, steps, fps=fps, **kw)
     types = {t: typ for t, (typ, *_) in {**kw["cameras"], **kw["vectors"]}.items()} | {"/task": "std_msgs/String"}
-    dur = int(round((steps - 1) * 1e9 / fps))
+    dur = round((steps - 1) * 1e9 / fps)
     meta = {"rosbag2_bagfile_information": {
         "version": 5, "storage_identifier": "mcap", "relative_file_paths": [file],
         "duration": {"nanoseconds": dur}, "starting_time": {"nanoseconds_since_epoch": 0},
@@ -133,7 +132,8 @@ def rosbag2(out: Path, name: str, steps: int, fps: int, **kw) -> Path:
 
 def main(out: Path = HERE) -> None:
     droid_cams = {f"observation.images.{c}": (128, 72) for c in DROID_CAMERAS}             # 16:9, as DROID's
-    droid_vec = {f"observation.state.{g}": w for g, w in DROID_STATE.items()} | {f"action.{g}": w for g, w in DROID_STATE.items()}
+    droid_vec = ({f"observation.state.{g}": w for g, w in DROID_STATE.items()}
+                 | {f"action.{g}": w for g, w in DROID_STATE.items()})
     lerobot(out / "lerobot-v3-droid", "v3.0", 16, ["put the marker in the cup", "open the top drawer"],
             droid_cams, droid_vec, FPS, seed=1)
     lerobot(out / "lerobot-v21-mismatch", "v2.1", 16, ["pick up the block"],

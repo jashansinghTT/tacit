@@ -71,7 +71,8 @@ def _memory(params_b: float, extra: str = "") -> str:
     return (f"About {params_b:g}B parameters: a full fine-tune with AdamW keeps about 16 bytes per parameter "
             f"(weights, gradients, two moments), about {full:.0f} GB before activations, "
             + (f"so at least {chips} Blackhole chips ({CHIP_GB} GB each) with the model split across them"
-               if chips > 1 else f"within one Blackhole chip's {CHIP_GB} GB") + f"{extra}. An estimate, not a measurement.")
+               if chips > 1 else f"within one Blackhole chip's {CHIP_GB} GB")
+            + f"{extra}. An estimate, not a measurement.")
 
 
 FAMILIES: list[Family] = [
@@ -150,7 +151,8 @@ def backends() -> list[dict]:
     for b in BACKENDS:
         if not any(m in f.models for f in FAMILIES for m in b.models):
             out.append({"name": b.name, "models": list(b.models), "params_b": None, "needs": f"{b.chips} chip(s)",
-                        "meanwhile": "", "available": True, "backend": b.name, "framework": b.framework, "why_not": None})
+                        "meanwhile": "", "available": True, "backend": b.name, "framework": b.framework,
+                        "why_not": None})
     return out
 
 

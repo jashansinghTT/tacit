@@ -131,9 +131,11 @@ def _ros_frame(msg) -> bytes:
         enc = str(msg.encoding).lower()
         chans = {"rgb8": 3, "bgr8": 3, "rgba8": 4, "bgra8": 4, "mono8": 1, "8uc1": 1, "8uc3": 3}.get(enc)
         if chans is None:
-            raise Unsupported(f"camera frames in {msg.encoding} are not converted", "Publish rgb8, bgr8 or mono8 frames")
-        a = np.frombuffer(bytes(msg.data), dtype=np.uint8).reshape(int(msg.height), int(msg.step))[:, :int(msg.width) * chans]
-        a = a.reshape(int(msg.height), int(msg.width), chans) if chans > 1 else a.reshape(int(msg.height), int(msg.width))
+            raise Unsupported(f"camera frames in {msg.encoding} are not converted",
+                              "Publish rgb8, bgr8 or mono8 frames")
+        h, w = int(msg.height), int(msg.width)
+        a = np.frombuffer(bytes(msg.data), dtype=np.uint8).reshape(h, int(msg.step))[:, :w * chans]
+        a = a.reshape(h, w, chans) if chans > 1 else a.reshape(h, w)
         if enc.startswith("bgr"):
             a = a[..., [2, 1, 0] + ([3] if chans == 4 else [])]
         return _png(np.ascontiguousarray(a))
@@ -228,7 +230,7 @@ def lerobot_episodes(ds: Dataset, streams: list[Stream], task: str | None, stop=
         if stop is not None:
             stop()
         have = pq.ParquetFile(path).schema_arrow.names
-        t = pq.read_table(path, columns=[k for k in keys + ["timestamp", "episode_index", "task_index"] if k in have])
+        t = pq.read_table(path, columns=[k for k in [*keys, "timestamp", "episode_index", "task_index"] if k in have])
         epi = t.column("episode_index").to_numpy()
         for e in np.unique(epi):
             rows = t.take(np.nonzero(epi == e)[0])
@@ -254,7 +256,7 @@ def _write_lerobot(dst: Path, version: str, fps: float, streams: list[Stream], e
     vec = [s for s in streams if s.kind != "camera"]
     cams = [s for s in streams if s.kind == "camera"]
     names = {lerobot_key(s): [f"{s.name}_{i}" for i in range(s.width)] for s in vec}
-    schema = lr.Schema(fps=int(round(fps)), robot_type=robot_type, names=names,
+    schema = lr.Schema(fps=round(fps), robot_type=robot_type, names=names,
                        images={lerobot_key(s): (s.height or s.width, s.width) for s in cams},
                        notes={"converted_from": source})
     eps = [lr.Episode({lerobot_key(s): ep.vectors[_id(s)] for s in vec}, ep.task,
@@ -262,38 +264,40 @@ def _write_lerobot(dst: Path, version: str, fps: float, streams: list[Stream], e
     (lr.write_v3 if version == "v3.0" else lr.write_v21)(dst, schema, eps)
 
 
-def _write_mcap(dst: Path, streams: list[Stream], episodes: list[Episode]) -> None:
+def _write_mcap_episode(path: Path, streams: list[Stream], ep: Episode) -> None:
     from mcap_ros2.writer import Writer
-
     from tt_robotics_sim.datasets import ros2
 
+    with path.open("wb") as f:
+        w = Writer(f)
+        schemas = {t: w.register_msgdef(t, ros2.msgdef(t)) for t in ROS_TYPES.values()}
+        seq: dict[str, int] = {}
+
+        def put(topic: str, kind: str, msg: dict, ns: int) -> None:
+            w.write_message(topic, schemas[ROS_TYPES[kind]], msg, log_time=ns, publish_time=ns,
+                            sequence=seq.get(topic, 0))
+            seq[topic] = seq.get(topic, 0) + 1
+
+        put("/task", "task", {"data": ep.task}, 0)
+        for k, secs in enumerate(ep.times):
+            ns = round(float(secs) * 1e9)
+            hdr = {"stamp": {"sec": ns // 10**9, "nanosec": ns % 10**9}, "frame_id": "base"}
+            for s in streams:
+                if s.kind == "camera":
+                    data = ep.frames[_id(s)][k]
+                    fmt = "jpeg" if data[:2] == b"\xff\xd8" else "png"
+                    put(ros_topic(s), "camera", {"header": hdr, "format": fmt, "data": data}, ns)
+                else:
+                    row = [float(x) for x in ep.vectors[_id(s)][k]]
+                    dim = [{"label": s.name, "size": len(row), "stride": len(row)}]
+                    put(ros_topic(s), "vector", {"layout": {"dim": dim, "data_offset": 0}, "data": row}, ns)
+        w.finish()
+
+
+def _write_mcap(dst: Path, streams: list[Stream], episodes: list[Episode]) -> None:
     dst.mkdir(parents=True, exist_ok=True)
     for i, ep in enumerate(episodes):
-        with (dst / f"episode_{i:06d}.mcap").open("wb") as f:
-            w = Writer(f)
-            schemas = {t: w.register_msgdef(t, ros2.msgdef(t)) for t in ROS_TYPES.values()}
-            seq: dict[str, int] = {}
-
-            def put(topic: str, kind: str, msg: dict, ns: int) -> None:
-                w.write_message(topic, schemas[ROS_TYPES[kind]], msg, log_time=ns, publish_time=ns,
-                                sequence=seq.get(topic, 0))
-                seq[topic] = seq.get(topic, 0) + 1
-
-            put("/task", "task", {"data": ep.task}, 0)
-            for k, secs in enumerate(ep.times):
-                ns = int(round(float(secs) * 1e9))
-                hdr = {"stamp": {"sec": ns // 10**9, "nanosec": ns % 10**9}, "frame_id": "base"}
-                for s in streams:
-                    if s.kind == "camera":
-                        data = ep.frames[_id(s)][k]
-                        put(ros_topic(s), "camera", {"header": hdr, "format": "jpeg" if data[:2] == b"\xff\xd8" else "png",
-                                                     "data": data}, ns)
-                    else:
-                        row = [float(x) for x in ep.vectors[_id(s)][k]]
-                        put(ros_topic(s), "vector", {"layout": {"dim": [{"label": s.name, "size": len(row),
-                                                                         "stride": len(row)}], "data_offset": 0},
-                                                     "data": row}, ns)
-            w.finish()
+        _write_mcap_episode(dst / f"episode_{i:06d}.mcap", streams, ep)
 
 
 def convert(src: str | Path, dst: str | Path, to: str, maps: dict | None = None, task: str | None = None,

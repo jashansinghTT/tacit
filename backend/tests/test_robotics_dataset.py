@@ -15,13 +15,11 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 import pytest
-from typer.testing import CliRunner
-
 from tt_robotics.cli import app
 from tt_robotics.robotics.data import read as rd
 from tt_robotics.robotics.data import validate as v
-from tt_robotics.robotics.policy import client as pc
 from tt_robotics.robotics.policy.spec import describe
+from typer.testing import CliRunner
 
 REPO = Path(__file__).resolve().parents[2]
 DS = REPO / "tests" / "fixtures" / "datasets"
@@ -172,7 +170,8 @@ def test_the_matching_datasets_fit_gr00t_n17():
             "images.exterior_image_1_left", "images.wrist_image_left", "state.eef_9d", "state.gripper_position",
             "state.joint_position", "instruction", "actions.eef_9d", "actions.gripper_position",
             "actions.joint_position"]
-        assert r.policy["name"] == "GR00T-N1.7-3B-p150" and "2 cameras (2 frames each at steps [-15, 0]" in r.policy["takes"]
+        assert r.policy["name"] == "GR00T-N1.7-3B-p150"
+        assert "2 cameras (2 frames each at steps [-15, 0]" in r.policy["takes"]
 
 
 def test_a_lerobot_mismatch_is_named_field_by_field():
@@ -317,8 +316,8 @@ def test_validate_maps_render_as_one_option():
     rows = {r["field"]: r for r in out["fields"]}
     assert rows["state.state"]["ok"] and rows["images.image"]["ok"]
     assert ("actions.actions", "wrong action width") in {(e["field"], e["problem"]) for e in out["errors"]}
-    assert "--map 'state.state=/joint_states[0:8],images.image=/camera/color/image_raw,actions.actions=/joint_command'" \
-        in out["command"]
+    pairs = "state.state=/joint_states[0:8],images.image=/camera/color/image_raw,actions.actions=/joint_command"
+    assert f"--map '{pairs}'" in out["command"]
 
 
 @pytest.mark.parametrize("args, code, cause", [
@@ -431,7 +430,7 @@ def test_a_camera_named_image_survives_the_round_trip(tmp_path):
 def test_map_names_and_slices_on_the_way_and_raw_frames_become_png(tmp_path):
     from PIL import Image
 
-    r = cv.convert(DS / "ros2-mismatch.mcap", tmp_path / "out", "lerobot", task="reach the cup", maps=v.parse_maps([
+    cv.convert(DS / "ros2-mismatch.mcap", tmp_path / "out", "lerobot", task="reach the cup", maps=v.parse_maps([
         "state.joint_position=/joint_states[0:7]", "state.gripper_position=/joint_states[7:9]",
         "actions.joint_position=/joint_command", "images.exterior_image_1_left=/camera/color/image_raw"]))
     out = rd.read(tmp_path / "out")
@@ -445,7 +444,6 @@ def test_map_names_and_slices_on_the_way_and_raw_frames_become_png(tmp_path):
 
 def test_a_bag_is_sampled_at_its_state_topic_and_early_frames_are_dropped(tmp_path):
     from mcap_ros2.writer import Writer
-
     from tt_robotics_sim.datasets import ros2
 
     with (tmp_path / "ep.mcap").open("wb") as f:
@@ -455,7 +453,8 @@ def test_a_bag_is_sampled_at_its_state_topic_and_early_frames_are_dropped(tmp_pa
         for i in range(10):                                           # state at 10 Hz from t=0
             w.write_message("/observation/state", arr, {"layout": layout, "data": [float(i)]}, log_time=i * 10**8)
         for i in range(3):                                            # commands at 3 Hz from t=0.25 s
-            w.write_message("/action", arr, {"layout": layout, "data": [10.0 + i]}, log_time=25 * 10**7 + i * 333 * 10**6)
+            t = 25 * 10**7 + i * 333 * 10**6
+            w.write_message("/action", arr, {"layout": layout, "data": [10.0 + i]}, log_time=t)
         w.finish()
     r = cv.convert(tmp_path / "ep.mcap", tmp_path / "out", "lerobot", task="hold")
     assert (r.frames, r.dropped) == (7, 3) and "3 frames at episode starts dropped" in r.notes[0]
@@ -533,7 +532,8 @@ def test_a_model_no_family_knows_and_bad_jobs_are_refused():
                             ({**_job(), "target": "gpu-host"}, 7, "run here only"),
                             (_job(lr=0.1), 2, "Unknown fine-tuning option: lr"),
                             (_job(dataset=REPO / "README.md"), 2, "Not a dataset"),
-                            (ft.job_from_options("changh95/GR00T-N1.6-3B-p150", None), 2, "names a model and a dataset")]:
+                            (ft.job_from_options("changh95/GR00T-N1.6-3B-p150", None), 2,
+                             "names a model and a dataset")]:
         with pytest.raises(Failure, match=says) as e:
             ft.plan(job)
         assert e.value.code == code
@@ -621,7 +621,6 @@ def api(monkeypatch):
     """The Adapt router on a bare app; the job runner is faked and records the argv it would run."""
     from fastapi import FastAPI
     from fastapi.testclient import TestClient
-
     from tt_robotics import jobs
     from tt_robotics.robotics.data.api import router
 
