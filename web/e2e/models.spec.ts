@@ -6,20 +6,60 @@ import type { Page } from '@playwright/test'
 import { test, expect, REAL } from './fixtures'
 
 // The Robotics section's Models page (v3 card ui, step 1): `tt robotics list`, `status`, `serve`, `stop`,
-// `logs` and the stacks, on the mock backend's copy of this box (CONTRACT 2-3). The real-stack run waits for
-// core's /api/robotics endpoints.
-test.skip(REAL, 'mock data: the real /api/robotics endpoints are not merged yet')
+// `logs` and the stacks, on the mock backend's copy of this box (CONTRACT 2-3). Against the real app
+// (TT_ROBOTICS_E2E_BASE) only the first test runs: the catalog as the API lists it, and the sections whose endpoint
+// is not on main yet naming their command (v3 D21).
 
 const N16 = 'changh95/GR00T-N1.6-3B-p150'
 // the mock's one invented row (tt verifies every real robotics bundle here): it exercises tt's confirmation
 const UNVERIFIED = 'mock-only/unverified-example-p150'
+
+/** GET an API path as the page sees it: the real backend, or on the mock the app's own client (its in-page backend). */
+async function apiGet(page: Page, path: string): Promise<{ status: number; body: unknown }> {
+  if (REAL) {
+    const r = await page.request.get(path)
+    return { status: r.status(), body: await r.json() }
+  }
+  return page.evaluate(async (p) => {
+    // the dev server's copy of the module the app itself uses (a path the test's TypeScript does not resolve)
+    const url = '/src/lib/api/client.ts'
+    const { request } = (await import(/* @vite-ignore */ url)) as { request: (path: string) => Promise<unknown> }
+    try {
+      return { status: 200, body: await request(p) }
+    } catch (e) {
+      return { status: (e as { status?: number }).status ?? 0, body: null }
+    }
+  }, path)
+}
 
 async function axe(page: Page) {
   const results = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze()
   return results.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`)
 }
 
+test('the catalog lists exactly what the API lists, with its verified marking and source command', async ({ page }) => {
+  await page.goto('/')
+  await expect(page.getByTestId('page-title')).toHaveText('Models')
+  const api = (await apiGet(page, '/api/robotics/models')).body as { models: { id: string; name: string; verified: boolean }[]; catalog: { command: string } }
+  const rows = page.getByTestId('catalog-table').locator('tbody tr')
+  await expect(rows).toHaveCount(api.models.length, { timeout: 30_000 })
+  for (const m of api.models) {
+    const row = page.getByTestId(`model-${m.id}`)
+    await expect(row).toContainText(m.name)
+    await expect(row.getByTestId(m.verified ? 'tag-verified' : 'tag-unverified')).toBeVisible()
+  }
+  await expect(page.getByTestId('catalog-command').getByTestId('command')).toHaveText(api.catalog.command)
+  // what runs: the table, or (on a main without core's status endpoint) one line naming the command
+  if ((await apiGet(page, '/api/robotics/status')).status === 404) {
+    await expect(page.getByTestId('running-missing')).toContainText('tt robotics status')
+    await expect(page.getByTestId('models-offline')).toHaveCount(0)
+  } else {
+    await expect(page.getByTestId('running-table').or(page.getByTestId('running-empty'))).toBeVisible()
+  }
+})
+
 test('the home page is Models: what runs, what can run, and the stacks', async ({ page }) => {
+  test.skip(REAL, 'mock data')
   await page.goto('/')
   await expect(page.getByTestId('page-title')).toHaveText('Models')
   await expect(page).toHaveTitle('Models · TT-Robotics')
@@ -41,6 +81,7 @@ test('the home page is Models: what runs, what can run, and the stacks', async (
 })
 
 test('verified and unverified bundles differ at a glance, and the list command follows the filters', async ({ page }) => {
+  test.skip(REAL, 'mock data')
   await page.goto('/')
   const catalog = page.getByTestId('catalog-table')
   await expect(page.getByTestId('model-changh95/GR00T-N1.7-3B-p150').getByTestId('tag-verified')).toBeVisible()
@@ -73,6 +114,7 @@ test('verified and unverified bundles differ at a glance, and the list command f
 })
 
 test('serving an unverified bundle asks first; with every chip held it fails naming the holder', async ({ page }) => {
+  test.skip(REAL, 'mock data')
   await page.goto('/')
   await page.getByTestId(`serve-${UNVERIFIED}`).click()
   const dialog = page.getByTestId('serve-dialog')
@@ -94,6 +136,7 @@ test('serving an unverified bundle asks first; with every chip held it fails nam
 })
 
 test('stop a model, then serve a policy on the freed chip until it is ready', async ({ page }) => {
+  test.skip(REAL, 'mock data')
   test.setTimeout(90_000)
   await page.goto('/')
   await page.getByTestId('stop-gr00t').click()
@@ -124,6 +167,7 @@ test('stop a model, then serve a policy on the freed chip until it is ready', as
 })
 
 test("stopping a co-host member says its whole group goes; a model's log opens with its command", async ({ page }) => {
+  test.skip(REAL, 'mock data')
   await page.goto('/')
   await page.getByTestId('stop-hamer').click()
   await expect(page.getByTestId('stop-cohost')).toContainText('gaze, rfdetr, vggt')
@@ -137,6 +181,7 @@ test("stopping a co-host member says its whole group goes; a model's log opens w
 })
 
 test('rows from an older read say so and can be read again', async ({ page }) => {
+  test.skip(REAL, 'mock data')
   await page.addInitScript(() => localStorage.setItem('tt-robotics.mock.catalog', 'stale'))
   await page.goto('/')
   const stale = page.getByTestId('catalog-stale')
@@ -150,6 +195,7 @@ test('rows from an older read say so and can be read again', async ({ page }) =>
 })
 
 test('a catalog tt cannot read says why and what to run', async ({ page }) => {
+  test.skip(REAL, 'mock data')
   await page.addInitScript(() => localStorage.setItem('tt-robotics.mock.catalog', 'down'))
   await page.goto('/')
   const error = page.getByTestId('catalog-error')
@@ -160,6 +206,7 @@ test('a catalog tt cannot read says why and what to run', async ({ page }) => {
 })
 
 test('in a build with only the catalog, the other sections name their command instead of failing', async ({ page }) => {
+  test.skip(REAL, 'mock data')
   // main before core's status, serve and stacks endpoints (v3 D21): they answer 404 (GET) and 405 (POST)
   await page.addInitScript(() => localStorage.setItem('tt-robotics.mock.endpoints', 'models'))
   await page.goto('/')
@@ -177,6 +224,7 @@ test('in a build with only the catalog, the other sections name their command in
 })
 
 test('a box where nothing runs says how to serve the first model', async ({ page }) => {
+  test.skip(REAL, 'mock data')
   await page.addInitScript(() => localStorage.setItem('tt-robotics.mock.robotics', 'empty'))
   await page.goto('/')
   await expect(page.getByTestId('running-empty')).toContainText('Nothing runs yet')
@@ -186,6 +234,7 @@ test('a box where nothing runs says how to serve the first model', async ({ page
 
 for (const theme of ['light', 'dark'] as const) {
   test(`Models and its dialogs have no axe violations (${theme})`, async ({ page }) => {
+    test.skip(REAL, 'mock data')
     await page.addInitScript((t) => localStorage.setItem('tt-robotics-theme', t), theme)
     await page.goto('/')
     await expect(page.getByTestId('running-table')).toBeVisible()

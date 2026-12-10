@@ -32,16 +32,16 @@ const CHIPS = [0, 1, 2, 3]
 // ------------------------------------------------------------------------------------------- catalog
 type Seed = Omit<ModelRow, 'command'>
 
-// `tt robotics list --json` on this box at 18:16 UTC (evidence/core/675-human.txt): every changh95 bundle is verified
+// `tt robotics list --json` on this box (evidence/core/675-human.txt; on disk as at 18:56 UTC): every changh95 bundle is verified
 // in tt's catalog, sizes only for what is on disk, this tt has no pipeline_tag (filter "known ids"), and --all adds
 // no robotics row. One row is invented, and says so, so the mock can show tt's confirmation for an unverified bundle.
 const CATALOG: Seed[] = [
-  { id: 'changh95/GR00T-N1.5-3B-p150', name: 'GR00T N1.5 3B', role: 'policy', hardware: ['p150'], runs_here: true, cached: false, verified: true, source: 'HuggingFace', size_gb: null },
-  { id: 'changh95/GR00T-N1.6-3B-p150', name: 'GR00T N1.6 3B', role: 'policy', hardware: ['p150'], runs_here: true, cached: true, verified: true, source: 'HuggingFace', size_gb: null },
+  { id: 'changh95/GR00T-N1.5-3B-p150', name: 'GR00T N1.5 3B', role: 'policy', hardware: ['p150'], runs_here: true, cached: true, verified: true, source: 'HuggingFace', size_gb: 5.4 },
+  { id: 'changh95/GR00T-N1.6-3B-p150', name: 'GR00T N1.6 3B', role: 'policy', hardware: ['p150'], runs_here: true, cached: true, verified: true, source: 'HuggingFace', size_gb: 6.6 },
   { id: 'changh95/GR00T-N1.7-3B-p150', name: 'GR00T N1.7 3B', role: 'policy', hardware: ['p150'], runs_here: true, cached: true, verified: true, source: 'HuggingFace', size_gb: 6.9 },
   { id: 'changh95/RLDX-1-PT-IMG-p150', name: 'RLDX 1 PT IMG', role: 'policy', hardware: ['p150'], runs_here: true, cached: false, verified: true, source: 'HuggingFace', size_gb: null },
   { id: 'changh95/RLDX-1-PT-p150', name: 'RLDX 1 PT', role: 'policy', hardware: ['p150'], runs_here: true, cached: false, verified: true, source: 'HuggingFace', size_gb: null },
-  { id: 'changh95/xvla-base-p150', name: 'xvla base', role: 'policy', hardware: ['p150'], runs_here: true, cached: false, verified: true, source: 'HuggingFace', size_gb: null },
+  { id: 'changh95/xvla-base-p150', name: 'xvla base', role: 'policy', hardware: ['p150'], runs_here: true, cached: true, verified: true, source: 'HuggingFace', size_gb: 3.5 },
   { id: 'mock-only/unverified-example-p150', name: 'Unverified example (mock only)', role: 'policy', hardware: ['p150'], runs_here: true, cached: false, verified: false, source: 'HuggingFace', size_gb: 3.2 },
   { id: 'changh95/hamer-p150', name: 'HaMeR', role: 'perception', hardware: ['p150'], runs_here: true, cached: true, verified: true, source: 'HuggingFace', size_gb: 2.7 },
   { id: 'changh95/gaze-lle-p150', name: 'Gaze-LLE', role: 'perception', hardware: ['p150'], runs_here: true, cached: true, verified: true, source: 'HuggingFace', size_gb: 0.4 },
