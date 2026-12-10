@@ -401,8 +401,6 @@ def test_four_chips_of_a_quietbox_2_are_a_2x2_mesh_with_their_physical_groupings
     assert ckpt["groupings"] == str(groupings)                          # the trainer saw it (the wheel ships none)
     text = groupings.read_text()
     assert 'name: "2x2_Mesh"' in text and "dims: [2, 2]" in text and text.count("ASIC_LOCATION_UNSPECIFIED") == 4
-    assert [f"tray_id: TRAY_{n}" in text for n in (1, 2, 3, 4)] == [True] * 4     # PCI buses 01-04: tt-metal's trays here
-    assert "tray_id" not in container.physical_groupings(1, 2, ["0000:c1:00.0", "0000:c2:00.0"])   # no such tray: unnamed
     r = CliRunner().invoke(_app(), ["train", "cartpole", "--chips", "3", "--iterations", "2", "--out", str(tmp_path / "one"),
                                     "--json"], env=WIDE)
     assert json.loads(Path(json.loads(r.stdout)["checkpoint"]).read_text())["groupings"] is None   # one chip: no fabric

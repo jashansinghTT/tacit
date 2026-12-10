@@ -446,8 +446,7 @@ def _run(plan: Plan, t: tool.Tool, on_event: Callable[[dict], None], on_stop: Ca
         (plan.out / "tray_env.sh").write_text(container.tray_env(plan.chips, bdfs, desc))   # type: ignore[arg-type]
         spec.update(chips=plan.chips, tray_env=str(plan.out / "tray_env.sh"))
         if len(plan.chips) > 1:
-            (plan.out / "physical_groupings.textproto").write_text(
-                container.physical_groupings(*plan.mesh, bdfs=[bdfs[c] for c in plan.chips]))  # type: ignore[misc]
+            (plan.out / "physical_groupings.textproto").write_text(container.physical_groupings(*plan.mesh))
             spec.update(groupings=str(plan.out / "physical_groupings.textproto"))
         (plan.out / "tt_logs").mkdir(exist_ok=True)
         (t.root / "cache" / ("chips-" + "-".join(map(str, plan.chips)))).mkdir(parents=True, exist_ok=True)

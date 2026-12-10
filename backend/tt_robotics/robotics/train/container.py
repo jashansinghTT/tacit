@@ -54,19 +54,12 @@ def mesh_shape(card: str | None, n: int) -> tuple[int, int] | None:
     return MESH_SHAPES.get(name) if name else None
 
 
-def physical_groupings(rows: int, cols: int, bdfs: list[str] | None = None) -> str:
+def physical_groupings(rows: int, cols: int) -> str:
     """tt-metal's physical grouping descriptor for one rows x cols mesh of chips (the format of its
     `default_physical_grouping_descriptor.textproto`). The ttnn wheel does not ship tt-metal's `physical_groupings/`
     directory, and without it a mesh of more than one chip fails in fabric setup ("SAT placement: mesh 'M0' has no
-    grouping"); driver.py points `TT_METAL_PHYSICAL_GROUPING_DESCRIPTOR_PATH` at this instead (`spec["groupings"]`).
-
-    tt-metal places a grouping only on chips whose tray it names. On a motherboard it does not know (a QuietBox 2's
-    B850M-C) it takes each chip's PCI bus number as its tray, so the chips (`bdfs`, in mesh order) are named by theirs
-    when those are trays it has (1-4); otherwise the location stays unspecified."""
-    buses = [int(b.split(":")[1], 16) for b in bdfs] if bdfs else []
-    trays = buses if len(buses) == rows * cols and all(1 <= b <= 4 for b in buses) else [None] * (rows * cols)
-    ids = ",\n".join(f"    {{ id: {i} location {{ {f'tray_id: TRAY_{t} ' if t else ''}asic_location: ASIC_LOCATION_UNSPECIFIED }} }}"
-                      for i, t in enumerate(trays))
+    grouping"); driver.py points `TT_METAL_PHYSICAL_GROUPING_DESCRIPTOR_PATH` at this instead (`spec["groupings"]`)."""
+    ids = ",\n".join(f"    {{ id: {i} location {{ asic_location: ASIC_LOCATION_UNSPECIFIED }} }}" for i in range(rows * cols))
     return (f'# Written by tt-robotics for one training run: the {rows}x{cols} mesh of its chips.\n'
             f'groupings {{\n  name: "{rows}x{cols}_Mesh"\n  preset_type: MESH\n  instances: [\n{ids}\n  ]\n'
             f'  row_major_mesh {{\n    dims: [{rows}, {cols}]\n  }}\n}}\n')
