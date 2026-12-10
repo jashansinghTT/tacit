@@ -244,7 +244,7 @@ function TrainForm({ tasks, chips, components, onStarted }: { tasks: Task[]; chi
       </div>
       {missing.length > 0 && (
         <Admonition variant="info" subtle size="sm">
-          The first run installs {missing.join(' and ')} for tt_rsl_rl; later runs reuse them.
+          The first run installs tt_rsl_rl&apos;s {missing.join(' and ')} {missing.length === 1 ? 'component' : 'components'}; later runs reuse {missing.length === 1 ? 'it' : 'them'}.
         </Admonition>
       )}
       <div>
