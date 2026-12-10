@@ -1,7 +1,8 @@
-# TT-Robotics' default recipe: nine models on four Blackhole chips, one model group per chip.
-# `tt-robotics recipes --json` reports it, `tt-robotics up` serves it, and the backend reads model URLs from it.
-# A group is served with `tt-model serve <bundle or manifest> --device-id <chip> --port <first port>
-# [--profile <profile>] --detach`; its container is named `tt-model-<manifest_name>-<profile>`.
+# The reference app's recipe: nine models on four Blackhole chips, one model group per chip.
+# `tt-robotics demo recipes --json` reports it, `tt-robotics demo up` serves it, and the backend reads model URLs from it.
+# Which model runs on which chip and port is the stack file's (stacks/reference.yaml, a tt-model deployment file:
+# `demo up` serves its absent groups with `tt-model deploy up`); this file keeps what a deployment file cannot say:
+# the members and their health paths, the status port, the vision build, and the optional GR00T group.
 # `key` is the backend's name for a member (env override `TT_ROBOTICS_<KEY>_URL`).
 
 name = "default"
@@ -9,6 +10,7 @@ description = "Nine models on four Blackhole chips"
 default = true
 host = "127.0.0.1"
 app_port = 8710
+stack = "reference"      # stacks/reference.yaml: bundle, profile and chips of the vision, speech and llm groups
 licences = "HaMeR/MANO and VGGT: non-commercial · S2 Pro: Fish Audio Research Licence"
 
 [requires]
@@ -19,12 +21,9 @@ chips = 4
 name = "vision"
 label = "tt-robotics-vision"                 # the group as the Box page names it
 title = "Vision co-host"
-bundle = "tt-robotics/cohost-vision"
 source = "local"                                         # built by `tt-robotics vision build`
 manifest = "build/cohost-vision/tt_kernel_manifest.json"  # under TT_ROBOTICS_HOME
 manifest_name = "cohost-vision"
-profile = "p150"
-chips = "0"
 status_port = 21004
 members = [
   {name = "hamer", key = "hamer", model = "HaMeR", role = "3D hands", roles = ["hands"], port = 21000, health = "/health"},
@@ -48,11 +47,8 @@ images = [
 name = "speech"
 label = "cohost-speech"
 title = "Speech co-host"
-bundle = "jashansinghTT/cohost-speech-blackhole"
 source = "hub"
 manifest_name = "cohost-speech-blackhole"
-profile = "p150"
-chips = "1"
 status_port = 21013
 members = [
   {name = "whisper", key = "whisper", model = "Whisper large-v3", role = "speech to text", roles = ["stt"], port = 21010, health = "/health"},
@@ -64,11 +60,8 @@ members = [
 name = "llm"
 label = "gpt-oss-20b-fast"
 title = "Language model"
-bundle = "jashansinghTT/gpt-oss-20b-blackhole-fast"
 source = "hub"
 manifest_name = "gpt-oss-20b-blackhole-fast"
-profile = "p150"
-chips = "2"
 members = [
   {name = "llm", key = "llm", model = "gpt-oss-20b", model_id = "openai/gpt-oss-20b", role = "coach, writer, tutor", roles = ["llm"], port = 21020, health = "/v1/models", api = "/v1"},
 ]

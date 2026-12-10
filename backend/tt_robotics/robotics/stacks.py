@@ -1,0 +1,349 @@
+# SPDX-License-Identifier: Apache-2.0
+# SPDX-FileCopyrightText: 2025-2026 Tenstorrent USA, Inc.
+
+"""Stacks: several models from one tt-model deployment file (DEVSTACK-674 here, v3 D6, D7, CONTRACT 4).
+
+A stack file is tt-model's deployment YAML, unchanged (`deployment:` and `instances: [{name, model, profile, chips,
+port, args}]`); `stacks/` ships the reference app's (`reference.yaml`) and an example (`policy-perception.yaml`).
+tt-model's `deploy up` starts every instance and waits for all, rolling back what it started when one fails
+(`--keep-going` keeps the rest); it never reuses a running instance, whose chips simply count as taken. So `up`
+here first reads what runs (docker's containers, by tt-model labels; nothing opens a chip, v3 D17):
+
+- an instance whose model already runs on its chips is **reused**,
+- one whose chips something else holds is **refused**, by that holder's name, before anything starts,
+- the others are started with one `tt-model deploy up` on a file holding only them,
+
+and records what it started in `$TT_ROBOTICS_HOME/run/stacks/<name>.json`, so `down` stops that and nothing else.
+`tt-robotics/cohost-vision` names the reference stack's local co-host: tt-model is handed the manifest that
+`demo vision build` wrote.
+"""
+from __future__ import annotations
+
+import json
+import subprocess
+import time
+from dataclasses import asdict, dataclass, field
+from pathlib import Path
+
+import yaml
+
+from .. import config
+
+KNOWN_KEYS = frozenset({"name", "model", "profile", "chips", "port", "args"})
+LOCAL_VISION = "tt-robotics/cohost-vision"   # built here by `demo vision build`
+
+
+class StackError(RuntimeError):
+    """A stack file that cannot run as written, or a stack that cannot come up; `name` is the instance, if one."""
+
+    def __init__(self, message: str, *, instance: str | None = None, detail: str = "", log: str | None = None,
+                 code: int = 1):
+        super().__init__(message)
+        self.instance, self.detail, self.log, self.code = instance, detail, log, code
+
+
+@dataclass
+class Instance:
+    name: str
+    model: str
+    profile: str | None = None
+    chips: list[int] | None = None
+    port: int | None = None
+    args: list[str] = field(default_factory=list)
+
+
+@dataclass
+class Stack:
+    name: str
+    path: str
+    instances: list[Instance]
+    description: str = ""
+
+
+@dataclass
+class InstanceState:
+    name: str
+    model: str
+    chips: list[int] | None
+    port: int | None
+    state: str                     # running | absent | blocked
+    container: str | None = None   # what runs it (or holds its chips)
+    why: str = ""
+    started_by_stack: bool = False
+
+    def to_dict(self) -> dict:
+        return asdict(self)
+
+
+# ---------------------------------------------------------------------------------------------- files
+def find(name_or_path: str) -> Path:
+    """A stack file by path, or by name from `stacks/` (`reference`, `policy-perception`)."""
+    p = Path(name_or_path).expanduser()
+    if p.is_file():
+        return p
+    for cand in (config.STACKS_DIR / name_or_path, config.STACKS_DIR / f"{name_or_path}.yaml"):
+        if cand.is_file():
+            return cand
+    raise StackError(f"No stack file {name_or_path}", detail=f"Not a file, and not one of the stacks in {config.STACKS_DIR}: "
+                     + ", ".join(sorted(f.stem for f in config.STACKS_DIR.glob("*.yaml"))), code=2)
+
+
+def _description(text: str) -> str:
+    first = next((ln for ln in text.splitlines() if ln.startswith("#")), "")
+    return first.lstrip("# ").strip()
+
+
+def load(name_or_path: str) -> Stack:
+    """Read a stack file with tt-model's own rules (a mapping with a non-empty `instances` list, `name` and `model`
+    on each, no unknown keys, `chips` a list of ids or `auto`, `port` a number or `auto`, unique names)."""
+    path = find(name_or_path)
+    text = path.read_text()
+    try:
+        raw = yaml.safe_load(text) or {}
+    except yaml.YAMLError as e:
+        raise StackError(f"{path} is not YAML", detail=str(e).splitlines()[0], code=2) from None
+    if not isinstance(raw, dict) or not isinstance(raw.get("instances"), list) or not raw["instances"]:
+        raise StackError(f"{path}: expected a mapping with a non-empty `instances:` list", code=2)
+    out = []
+    for i, item in enumerate(raw["instances"]):
+        if not isinstance(item, dict) or not item.get("name") or not item.get("model"):
+            raise StackError(f"{path}: instance {i + 1} needs `name` and `model`", code=2)
+        unknown = set(item) - KNOWN_KEYS
+        if unknown:
+            raise StackError(f"{path}: instance {item['name']}: unknown key(s) {', '.join(sorted(unknown))}",
+                             detail="tt-model refuses keys it does not know.", code=2)
+        chips, port = item.get("chips", "auto"), item.get("port", "auto")
+        if chips != "auto" and not (isinstance(chips, list) and all(isinstance(c, int) for c in chips)):
+            raise StackError(f"{path}: instance {item['name']}: `chips` is `auto` or a list of chip ids", code=2)
+        if port != "auto" and not isinstance(port, int):
+            raise StackError(f"{path}: instance {item['name']}: `port` is `auto` or a number", code=2)
+        out.append(Instance(name=str(item["name"]), model=str(item["model"]), profile=item.get("profile"),
+                            chips=None if chips == "auto" else chips, port=None if port == "auto" else port,
+                            args=[str(a) for a in item.get("args") or []]))
+    names = [i.name for i in out]
+    if len(set(names)) != len(names):
+        raise StackError(f"{path}: an instance name is used twice", code=2)
+    return Stack(name=str(raw.get("deployment") or path.stem), path=str(path), instances=out,
+                 description=_description(text))
+
+
+def all_stacks() -> list[Stack]:
+    out = []
+    for f in sorted(config.STACKS_DIR.glob("*.yaml")):
+        try:
+            out.append(load(str(f)))
+        except StackError:
+            continue
+    return out
+
+
+def local_manifest(model: str) -> Path | None:
+    """The manifest `demo vision build` wrote for the reference stack's local co-host, if built."""
+    if model != LOCAL_VISION:
+        return Path(model) if model.endswith(".json") and Path(model).is_file() else None
+    p = config.BUILD_DIR / "cohost-vision" / "tt_kernel_manifest.json"
+    return p if p.is_file() else None
+
+
+def _manifest_name(model: str) -> str | None:
+    """A local package's name (the `org.tenstorrent.tt-model` label its container carries)."""
+    m = local_manifest(model)
+    if m is not None:
+        try:
+            return json.loads(m.read_text()).get("name") or None
+        except (OSError, ValueError):
+            return None
+    return model.rsplit("/", 1)[-1] if model == LOCAL_VISION else None
+
+
+# ---------------------------------------------------------------------------------------------- state
+def _record_file(stack: Stack) -> Path:
+    return config.RUN_DIR / "stacks" / f"{stack.name}.json"
+
+
+def read_record(stack: Stack) -> dict:
+    try:
+        return json.loads(_record_file(stack).read_text())
+    except (OSError, ValueError):
+        return {}
+
+
+def _write_record(stack: Stack, rec: dict) -> None:
+    p = _record_file(stack)
+    p.parent.mkdir(parents=True, exist_ok=True)
+    if not rec.get("started"):
+        p.unlink(missing_ok=True)
+        return
+    tmp = p.with_suffix(".part")
+    tmp.write_text(json.dumps(rec, indent=1))
+    tmp.replace(p)
+
+
+def serves(container, inst: Instance) -> bool:
+    """Whether a running container serves this instance's model (its repo label, or a local package's name)."""
+    labels = container.labels or {}
+    if labels.get("org.tenstorrent.tt-model.repo") == inst.model:
+        return True
+    name = _manifest_name(inst.model)
+    return bool(name) and labels.get("org.tenstorrent.tt-model") == name
+
+
+def plan(stack: Stack, containers: list | None = None) -> list[InstanceState]:
+    """What each instance is now: running (reused), absent (to start), or blocked (its chips are held)."""
+    from .. import board
+    if containers is None:
+        try:
+            containers = [c for c in board.Box().containers() if c.running]
+        except board.DockerUnavailable as e:
+            raise StackError("docker is not readable", detail=str(e), code=1) from None
+    started = read_record(stack).get("started", {})
+    out = []
+    for inst in stack.instances:
+        same = next((c for c in containers if serves(c, inst) and (inst.chips is None or sorted(c.chips) == sorted(inst.chips))), None)
+        if same is not None:
+            rec = started.get(inst.name, {})
+            out.append(InstanceState(inst.name, inst.model, same.chips, inst.port, "running", same.name,
+                                     "already running", started_by_stack=rec.get("container") == same.name
+                                     and rec.get("since") == same.started_at))
+            continue
+        holder = next((c for c in containers if inst.chips and set(c.chips) & set(inst.chips)), None)
+        if holder is not None:
+            what = holder.labels.get("org.tenstorrent.tt-model.repo") or holder.labels.get("org.tenstorrent.tt-model") or holder.image
+            out.append(InstanceState(inst.name, inst.model, inst.chips, inst.port, "blocked", holder.name,
+                                     f"chip {','.join(map(str, sorted(set(holder.chips) & set(inst.chips))))} is held by "
+                                     f"{holder.name} ({what})"))
+            continue
+        out.append(InstanceState(inst.name, inst.model, inst.chips, inst.port, "absent"))
+    return out
+
+
+def render(stack: Stack, names: list[str], path: Path) -> Path:
+    """A deployment file with only these instances, the local co-host's model replaced by its manifest path."""
+    rows = []
+    for inst in stack.instances:
+        if inst.name not in names:
+            continue
+        model = inst.model
+        if model == LOCAL_VISION:
+            m = local_manifest(model)
+            if m is None:
+                raise StackError(f"{inst.name}: the vision co-host is not built on this box",
+                                 instance=inst.name, detail=f"No {config.BUILD_DIR / 'cohost-vision' / 'tt_kernel_manifest.json'}.",
+                                 code=1)
+            model = str(m)
+        row = {"name": inst.name, "model": model}
+        row.update({k: v for k, v in (("profile", inst.profile), ("chips", inst.chips), ("port", inst.port),
+                                      ("args", inst.args or None)) if v is not None})
+        rows.append(row)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(f"# rendered by tt-robotics from {stack.path}\n"
+                    + yaml.safe_dump({"deployment": stack.name, "instances": rows}, sort_keys=False))
+    return path
+
+
+# ---------------------------------------------------------------------------------------------- tt-model
+def require_deploy() -> str:
+    from . import tools
+    tm = tools.tt_model()
+    if tm is None:
+        raise StackError("tt-model is not installed", detail="Stacks are served with tt-model's deploy.",
+                         code=7)
+    if not tools.has_deploy(tm):
+        raise StackError(f"{tm} has no `deploy`", detail="Stacks need tt-model-manager d121c50 or newer (the one tt pins).",
+                         code=7)
+    return tm
+
+
+def _deploy(tm: str, verb: str, file: Path, log: Path, *, keep_going: bool = False, on_line=None) -> tuple[int, list[str]]:
+    """Run `tt-model deploy VERB FILE`, its output into `log` (and each line to `on_line`); (exit code, lines)."""
+    argv = [tm, "deploy", verb, str(file)] + (["--keep-going"] if keep_going and verb == "up" else [])
+    log.parent.mkdir(parents=True, exist_ok=True)
+    lines: list[str] = []
+    with log.open("a") as f:
+        f.write(f"\n$ {' '.join(argv)}  # {time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime())}\n")
+        proc = subprocess.Popen(argv, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL, text=True)
+        assert proc.stdout is not None
+        for line in proc.stdout:
+            f.write(line)
+            lines.append(line.rstrip())
+            if on_line and line.strip():
+                on_line(line.rstrip())
+        code = proc.wait()
+    return code, lines
+
+
+def _failed_instances(lines: list[str], names: list[str]) -> list[str]:
+    """The instances tt-model says did not come up: its `✗ NAME: why` lines, `could not start NAME`, and the names
+    before `did not come up` in its error."""
+    said: set[str] = set()
+    for ln in lines:
+        t = ln.strip()
+        if "did not come up" in t:
+            said |= {n.strip() for n in t.split("did not come up")[0].rsplit(": ", 1)[-1].split(",")}
+    text = "\n".join(lines)
+    return [n for n in names if n in said or f"✗ {n}:" in text or f"could not start {n}:" in text]
+
+
+def up(stack: Stack, *, keep_going: bool = False, on_line=None, tt_model: str | None = None) -> dict:
+    """Make the stack run: reuse what runs, refuse a held chip by name, start the rest with one `deploy up`.
+    Returns `{stack, started, reused, failed, instances, log}`; raises StackError when it did not all come up."""
+    states = plan(stack)
+    blocked = [s for s in states if s.state == "blocked"]
+    if blocked:
+        b = blocked[0]
+        raise StackError(f"{b.name}: {b.why}", instance=b.name, code=1,
+                         detail="; ".join(f"Also {s.name}: {s.why}" for s in blocked[1:]))
+    absent = [s.name for s in states if s.state == "absent"]
+    rec = read_record(stack)
+    rec.setdefault("started", {})
+    log = config.LOGS_DIR / f"stack-{stack.name}.log"
+    out = {"stack": stack.name, "path": stack.path, "started": [], "reused": [s.name for s in states if s.state == "running"],
+           "failed": [], "log": str(log)}
+    if absent:
+        tm = tt_model or require_deploy()
+        file = render(stack, absent, config.RUN_DIR / "stacks" / f"{stack.name}.up.yaml")
+        code, lines = _deploy(tm, "up", file, log, keep_going=keep_going, on_line=on_line)
+        after = {s.name: s for s in plan(stack)}
+        came = [n for n in absent if after[n].state == "running"]
+        for n in came:
+            from .. import board
+            c = next((c for c in board.Box().containers() if c.name == after[n].container), None)
+            rec["started"][n] = {"container": after[n].container, "since": c.started_at if c else "", "at": time.time()}
+        _write_record(stack, rec)
+        out["started"] = came
+        out["failed"] = [n for n in absent if n not in came]
+        if code != 0 or out["failed"]:
+            failed = out["failed"] or _failed_instances(lines, absent)
+            why = next((ln.strip() for ln in reversed(lines) if "did not come up" in ln or "could not start" in ln
+                        or ln.strip().startswith("✗")), lines[-1].strip() if lines else f"tt-model deploy up exited {code}")
+            raise StackError(f"{', '.join(failed) or stack.name} did not come up", instance=(failed or [None])[0],
+                             detail=why, log=str(log), code=1)
+    out["instances"] = [s.to_dict() for s in plan(stack)]
+    return out
+
+
+def down(stack: Stack, *, on_line=None, tt_model: str | None = None) -> dict:
+    """Stop what this stack started (and still runs), nothing else. `{stack, stopped, left_running, log}`."""
+    states = plan(stack)
+    mine = [s.name for s in states if s.state == "running" and s.started_by_stack]
+    left = [s.name for s in states if s.state == "running" and not s.started_by_stack]
+    log = config.LOGS_DIR / f"stack-{stack.name}.log"
+    out = {"stack": stack.name, "path": stack.path, "stopped": [], "left_running": left, "log": str(log)}
+    rec = read_record(stack)
+    if mine:
+        tm = tt_model or require_deploy()
+        file = render(stack, mine, config.RUN_DIR / "stacks" / f"{stack.name}.down.yaml")
+        code, lines = _deploy(tm, "down", file, log, on_line=on_line)
+        after = {s.name: s for s in plan(stack)}
+        out["stopped"] = [n for n in mine if after[n].state != "running"]
+        for n in out["stopped"]:
+            rec.get("started", {}).pop(n, None)
+        _write_record(stack, rec)
+        if code != 0 or len(out["stopped"]) != len(mine):
+            raise StackError(f"{', '.join(n for n in mine if n not in out['stopped'])} did not stop",
+                             detail=lines[-1].strip() if lines else f"tt-model deploy down exited {code}", log=str(log))
+    else:
+        for n in list(rec.get("started", {})):   # gone by other means: forget it
+            rec["started"].pop(n, None)
+        _write_record(stack, rec)
+    return out
