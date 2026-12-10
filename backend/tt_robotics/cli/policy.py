@@ -10,6 +10,7 @@ policy that runs. Results go to stdout (`--json`: one JSON document); progress a
 from __future__ import annotations
 
 import json
+import shlex
 import sys
 from pathlib import Path
 from typing import NoReturn
@@ -23,6 +24,14 @@ from .ui import Failure, Ui, tilde
 PANEL = "Integrate"
 MODEL_HELP = "A policy: its URL (http://127.0.0.1:21030) or a name from `tt robotics status`. Default: the one that runs."
 SERVE_HINT = "tt robotics serve changh95/GR00T-N1.6-3B-p150"
+
+
+def command_for(verb: str, url: str) -> str:
+    """The `tt robotics VERB …` that reaches the same policy again: `--recorded DIR` for a recording (whose url
+    is `recorded:DIR`), the URL otherwise."""
+    if url.startswith("recorded:"):
+        return f"tt robotics {verb} --recorded {shlex.quote(url.removeprefix('recorded:'))}"
+    return f"tt robotics {verb} {shlex.quote(url)}"
 
 
 def _fail(f: Failure, json_out: bool) -> NoReturn:
@@ -131,7 +140,7 @@ def _print_spec(s) -> None:
         section("Notes")
         for n in s.notes:
             con.print(Text(f"  · {n}", style="dim"))
-    con.print(Text(f"\n→ tt robotics check {s.url}", style="cyan"))
+    con.print(Text(f"\n→ {command_for('check', s.url)}", style="cyan"))
 
 
 # ------------------------------------------------------------------------------------------------ check
@@ -184,7 +193,7 @@ def _check_card(r) -> Failure:
                                                        if e.get(k) is not None) for e in r.errors]
     return Failure(f"Check failed: {len(r.errors)} problem(s) with {r.model or r.url}", detail="\n".join(lines[:12]),
                    consequence="The observation was not sent." if not r.sent else "",
-                   actions=[f"tt robotics spec {r.url}" if not r.url.startswith("recorded:") else "tt robotics spec"])
+                   actions=[command_for("spec", r.url)])
 
 
 def _read_observation(path: Path | None) -> dict | None:
