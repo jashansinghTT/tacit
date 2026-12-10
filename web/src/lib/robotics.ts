@@ -402,6 +402,13 @@ export function stopsWith(model: RunningModel, all: RunningModel[]): RunningMode
 export const codeSpans = (text: string): { code: boolean; text: string }[] =>
   text.split('`').map((t, i) => ({ code: i % 2 === 1, text: t })).filter((x) => x.text)
 
+// A failed command job keeps `result: {}` (core's runner: stdout JSON is the result, a non-zero exit the failure card),
+// so a tab renders a result only when it has the result's shape; the failure card and its detail say the rest.
+const obj = (r: unknown): r is Record<string, unknown> => typeof r === 'object' && r !== null
+export const isCheckResult = (r: unknown): r is CheckResult => obj(r) && typeof r.ok === 'boolean' && Array.isArray(r.errors)
+export const isBenchResult = (r: unknown): r is BenchResult => obj(r) && obj(r.latency_ms) && obj(r.control)
+export const isSimResult = (r: unknown): r is SimResult => obj(r) && typeof r.state === 'string' && obj(r.metrics)
+
 /** One line about a stack instance, in core's terms: what runs there, what holds its chip, or what Serve does. */
 export function instanceNote(i: StackInstance): string | null {
   if (i.state === 'running') return [i.container, i.started_by_stack ? 'started by this stack' : i.why || 'running'].filter(Boolean).join(' · ')

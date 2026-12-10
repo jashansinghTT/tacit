@@ -149,6 +149,9 @@ export function useMetrics(id: string | null, live: boolean) {
 
 export const STATE_LABEL: Record<string, string> = { starting: 'Starting', running: 'Running', done: 'Done', stopped: 'Stopped', interrupted: 'Interrupted', failed: 'Failed' }
 
+/** A finished train job's result is a TrainRun; a failed one keeps `{}`. */
+export const isTrainRun = (r: unknown): r is TrainRun => typeof r === 'object' && r !== null && typeof (r as TrainRun).state === 'string' && typeof (r as TrainRun).task === 'string'
+
 /** A video the browser can play is a URL; a SimResult may give a path on the box instead. */
 export function playable(video: string | null | undefined): boolean {
   return Boolean(video && /^(https?:|\/(api|media|mock|sim)\/)/.test(video))

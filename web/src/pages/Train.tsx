@@ -15,13 +15,14 @@ import { ApiError } from '@/lib/api/client'
 import type { JobV2 } from '@/lib/api/types'
 import { cn } from '@/lib/cn'
 import { formatDuration } from '@/lib/duration'
-import { notInThisBuild } from '@/lib/robotics'
-import { holderLabel, STATE_LABEL, train, useChips, useMetrics, useRuns, useTasks, type Chip, type SimResult, type Task, type TrainBody, type TrainRun } from '@/lib/train'
+import { isSimResult, notInThisBuild } from '@/lib/robotics'
+import { holderLabel, isTrainRun, STATE_LABEL, train, useChips, useMetrics, useRuns, useTasks, type Chip, type SimResult, type Task, type TrainBody, type TrainRun } from '@/lib/train'
 import { RewardChart } from '@/components/charts/RewardChart'
 import { CopyField } from '@/components/ui/CopyField'
 import { EmptyState } from '@/components/ui/EmptyPill'
 import { FailureCard } from '@/components/step/FailureCard'
 import { MONO_STATUS } from '@/components/step/status'
+import { JobProblems } from '@/components/robotics/JobProblems'
 import { JobView } from '@/components/robotics/JobView'
 import { NotInThisBuild } from '@/components/robotics/NotInThisBuild'
 import { SimResultView } from '@/components/robotics/SimTab'
@@ -259,7 +260,7 @@ function TrainForm({ tasks, chips, components, onStarted }: { tasks: Task[]; chi
         </NotInThisBuild>
       )}
       {job.jobId && <JobView jobId={job.jobId} title="Training" onFinished={onFinished} />}
-      {job.result && (
+      {isTrainRun(job.result) && (
         <Typography variant="copy-sm" className="text-vesper-text-secondary" data-testid="train-done">
           {STATE_LABEL[job.result.state] ?? job.result.state}: {job.result.task}, {job.result.iteration}/{job.result.iterations} iterations, reward{' '}
           {job.result.reward?.toFixed(1) ?? '---'}, on {job.result.where}. It is the newest run below.
@@ -308,7 +309,8 @@ function RunDetail({ run, task }: { run: TrainRun; task: Task | undefined }) {
       )}
       {play.problem?.kind === 'error' && <Admonition variant="danger" size="sm">{play.problem.message}</Admonition>}
       {play.jobId && <JobView jobId={play.jobId} title={`Play ${run.id}`} onFinished={play.onFinished} />}
-      {play.result && <SimResultView r={play.result} />}
+      <JobProblems job={play.finished} testId="play-problems" />
+      {isSimResult(play.result) && <SimResultView r={play.result} />}
     </div>
   )
 }

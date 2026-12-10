@@ -152,7 +152,7 @@ function problems(spec: Spec, obs: unknown): FieldProblem[] {
   for (const g of spec.state) {
     const v = (state as Record<string, unknown>)[g.name]
     if (v == null) out.push({ field: `state.${g.name}`, problem: 'missing state group', expected: `${g.width} values`, got: 'nothing' })
-    else if (Array.isArray(v) && v.length !== g.width) out.push({ field: `state.${g.name}`, problem: 'wrong state width', expected: `${g.width} values`, got: `${v.length} values` })
+    else if (Array.isArray(v) && v.length !== g.width) out.push({ field: `state.${g.name}`, problem: 'wrong state width', expected: `${g.width}`, got: `${v.length}` })
     else if (Array.isArray(v) && v.some((x) => typeof x !== 'number' || !Number.isFinite(x))) out.push({ field: `state.${g.name}`, problem: 'non-finite value', expected: 'numbers', got: 'a value that is not a finite number' })
   }
   for (const k of Object.keys(state)) if (!spec.state.some((g) => g.name === k)) out.push({ field: `state.${k}`, problem: 'unexpected state group', expected: spec.state.map((g) => g.name).join(', '), got: k })
@@ -204,8 +204,9 @@ function startCheck(name: string | null, observation: unknown | undefined) {
   ]
   const total = plan.reduce((s, p) => s + p.secs, 0)
   if (result.ok) return startJob2({ kind: 'check', skillId: null, plan, cli, result: (el) => (el >= total ? (result as unknown as Record<string, unknown>) : null) })
-  // `check` exits 1 when a field is wrong; the job fails, and its result still says which field
-  const at = plan[0].secs + plan[1].secs * 0.8
+  // `check` exits 1 when a field is wrong: the job fails with policy's card (one detail line per field, as
+  // job_2c5c2df1 on the box at 20:53 UTC) and, as every failed command job, keeps `result: {}`
+  const n = result.errors.length
   return startJob2({
     kind: 'check',
     skillId: null,
@@ -215,13 +216,15 @@ function startCheck(name: string | null, observation: unknown | undefined) {
       stage: 'validate',
       atFrac: 0.8,
       card: {
-        cause: `The observation does not match the policy: ${result.errors.length} field${result.errors.length === 1 ? '' : 's'} wrong`,
-        evidence: result.errors.map((e) => `${e.field}: ${e.problem}`).join('; '),
-        consequence: 'Nothing was sent to the server.',
+        cause: `Check failed: ${n} problem(s) with ${spec.name}`,
+        detail: result.errors.map((e) => `${e.field}: ${e.problem}; expected ${e.expected}; got ${e.got}`).join('\n'),
+        evidence: `log line 1: CommandFailed: Check failed: ${n} problem(s) with ${spec.name}`,
+        consequence: 'The observation was not sent.',
+        actions: [{ label: renderRobotics('spec', [m.endpoint]).command, kind: 'command' }],
       },
-      lines: result.errors.map((e) => ({ level: 'error', text: `  ${e.field}: ${e.problem} (expected ${e.expected}, got ${e.got})` })),
+      lines: [{ level: 'error', text: `CommandFailed: Check failed: ${n} problem(s) with ${spec.name}` }],
     },
-    result: (el) => (el >= at ? (result as unknown as Record<string, unknown>) : null),
+    result: () => ({}),
   })
 }
 
@@ -333,6 +336,17 @@ function startSim(body: Record<string, unknown>) {
   return startJob2({ kind: 'sim', skillId: null, plan, cli, result: (el) => (el >= total ? (result as unknown as Record<string, unknown>) : null) })
 }
 
+/** `tt-robotics.mock.sim = 'unbuilt'`: POST /sim with a served model answers as main does today (train's sim/api.py). */
+function simUnbuilt(body: Record<string, unknown>) {
+  let mode = ''
+  try {
+    mode = localStorage.getItem('tt-robotics.mock.sim') ?? ''
+  } catch {
+    /* no storage */
+  }
+  if (mode === 'unbuilt' && body.model) throw new MockHttpError(501, 'unsupported', 'A closed loop with a served policy is not in this build yet.', { model: body.model })
+}
+
 // ---------------------------------------------------------------------------------------------- routes
 type Route = [string, RegExp, (ctx: { m: RegExpMatchArray; url: URL; body: unknown }) => unknown]
 const asBody = (b: unknown) => (b && typeof b === 'object' ? (b as Record<string, unknown>) : {})
@@ -359,6 +373,6 @@ export function integrateRoutes(): Route[] {
     }],
     ['POST', /^\/api\/robotics\/bench$/, ({ url, body }) => (built('POST', url), { job: snapshot2(startBench(asBody(body))) })],
     // one route for both: a checkpoint plays a training run (train's sim), a model runs the served policy's loop
-    ['POST', /^\/api\/robotics\/sim$/, ({ url, body }) => (built('POST', url), typeof asBody(body).checkpoint === 'string' ? playCheckpoint(asBody(body)) : { job: snapshot2(startSim(asBody(body))) })],
+    ['POST', /^\/api\/robotics\/sim$/, ({ url, body }) => (built('POST', url), typeof asBody(body).checkpoint === 'string' ? playCheckpoint(asBody(body)) : (simUnbuilt(asBody(body)), { job: snapshot2(startSim(asBody(body))) }))],
   ]
 }

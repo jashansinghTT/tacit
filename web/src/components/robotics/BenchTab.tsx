@@ -7,7 +7,8 @@ import { Button } from '@tenstorrent/vesper/button'
 import { Switch } from '@tenstorrent/vesper/switch'
 import { TextInput } from '@tenstorrent/vesper/text-input'
 import { Typography } from '@tenstorrent/vesper/typography'
-import { robotics, type BenchBody, type BenchResult, type BenchRun } from '@/lib/robotics'
+import { isBenchResult, robotics, type BenchBody, type BenchResult, type BenchRun } from '@/lib/robotics'
+import { JobProblems } from './JobProblems'
 import { JobView } from './JobView'
 import { NotInThisBuild } from './NotInThisBuild'
 import { ContractTag } from './SpecTab'
@@ -190,7 +191,8 @@ export function BenchTab({ name, fps }: { name: string; fps: number | null }) {
         </Admonition>
       )}
       {job.jobId && <JobView jobId={job.jobId} title={`Bench ${name}`} onFinished={job.onFinished} />}
-      {job.result && <BenchResultView r={job.result} />}
+      <JobProblems job={job.finished} testId="bench-problems" />
+      {isBenchResult(job.result) && <BenchResultView r={job.result} />}
     </div>
   )
 }

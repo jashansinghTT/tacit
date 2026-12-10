@@ -227,7 +227,7 @@ function Validate({ path, setPath }: { path: string; setPath: (p: string) => voi
       </div>
       <Problem job={job} command="tt robotics dataset validate PATH --model NAME" what="validate" />
       {job.jobId && <JobView jobId={job.jobId} title="Validate" onFinished={job.onFinished} />}
-      {job.result && <ValidationView r={job.result} />}
+      {job.result && typeof job.result.ok === 'boolean' && Array.isArray(job.result.mapping) && <ValidationView r={job.result} />}
     </div>
   )
 }
@@ -265,7 +265,7 @@ function Convert({ onValidate }: { onValidate: (path: string) => void }) {
       </div>
       <Problem job={job} command="tt robotics dataset convert SRC --to FORMAT" what="convert" />
       {job.jobId && <JobView jobId={job.jobId} title="Convert" onFinished={job.onFinished} />}
-      {job.result && (
+      {typeof job.result?.episodes === 'number' && (
         <div className="flex flex-wrap items-center gap-vesper-3" data-testid="convert-done">
           <Typography variant="copy-sm" className="text-vesper-text-secondary">
             Wrote {job.result.episodes} episodes ({job.result.frames.toLocaleString()} frames) to <span className="font-vesper-mono text-vesper-text-primary">{job.result.dst}</span>.

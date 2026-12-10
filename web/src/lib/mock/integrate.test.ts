@@ -2,7 +2,7 @@
 // SPDX-FileCopyrightText: 2025-2026 Tenstorrent USA, Inc.
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import type { JobV2 } from '../api/types'
+import type { JobFailure, JobV2 } from '../api/types'
 import type { BenchResult, CheckResult, SimResult, Spec } from '../robotics'
 import { snapshot2 } from './jobs2'
 import { integrateRoutes } from './integrate'
@@ -59,19 +59,18 @@ describe('mock /api/robotics integrate', () => {
     expect(r.curl).toMatch(/^curl -sS -X POST http:\/\/127\.0\.0\.1:21040\/predict /)
   })
 
-  it('names the wrong field of an observation and sends nothing; the job fails with the result', () => {
+  it('names the wrong fields of an observation and sends nothing: a failed job, its card, and result {} as on the box', () => {
     const j = job('/api/robotics/check', { model: 'reference-policy', observation: { images: { cam: 'x' }, state: { obs: [1, 2, 3] } } })
     expect(j.cli).toMatch(/^tt robotics check reference-policy --observation \S+\.json$/)
     at(30)
     const done = snapshot2(j.id)!
     expect(done.status).toBe('failed')
-    const r = done.result as unknown as CheckResult
-    expect(r.ok).toBe(false)
-    expect(r.sent).toBe(false)
-    expect(r.errors).toEqual([
-      expect.objectContaining({ field: 'images.cam', problem: 'unexpected camera' }),
-      expect.objectContaining({ field: 'state.obs', problem: 'wrong state width', expected: '25 values', got: '3 values' }),
-    ])
+    // core's runner keeps a failed command's result empty: the card says what is wrong
+    expect(done.result).toEqual({})
+    const card = done.error as JobFailure
+    expect(card.cause).toBe('Check failed: 2 problem(s) with reference-policy')
+    expect(card.detail).toBe('images.cam: unexpected camera; expected no cameras; got cam\nstate.obs: wrong state width; expected 25; got 3')
+    expect(card.consequence).toBe('The observation was not sent.')
   })
 
   it('benches quiet and under load side by side, with the control rate at the robot rate', () => {
