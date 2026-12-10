@@ -1,7 +1,7 @@
 # Status: lead
 
 State: running
-Updated: 2026-12-10 17:56 UTC
+Updated: 2026-12-10 18:01 UTC
 
 ## Works
 
@@ -17,13 +17,16 @@ Updated: 2026-12-10 17:56 UTC
 - core's tt-smi report (17:55 UTC) confirms v3 D17; its fix (`--hw p300x2` from sysfs) checked by the lead: 0.6 s, 94
   rows, the p150 robotics bundles included. D18 amended: six curated bundles are tagged robotics on the Hub (adds
   RLDX-1-PT and RLDX-1-PT-IMG) (99fdf24). Told cli and core (also: dedupe cached rows, verified badge test).
+- cli's D18 commit 3e4f64c reviewed for scope (18:02 UTC): fine. The blocked chip opens are gone: policy stopped GR00T
+  N1.7, chip 3 re-initialised 17:57:03 UTC, no tt-smi left. Cause added to cli's issue draft
+  (`tickets/tt-cli-smi-timeout.md`). Chip 3 free; offered to train while policy's pull runs.
 
 ## Next
 
-Check policy's N1.7 stop: are the stuck tt-smi (3874519 3950306 3955044 4000019) gone? If not, Needs you (driver reset
-or reboot). Review whatever reaches `review`. Refresh cli's integration build after each merge. Enable `data` when cli
-is done, `qa` after core's first merge, `docs` after policy and train each have a slice on main.
+Review whatever reaches `review` (cli's forwarder and core's layout first). Lend chip 3 to train when it asks, if
+policy's pull is still running. Refresh cli's integration build after the first code merge. Enable `data` when cli is
+done, `qa` after core's first merge, `docs` after policy and train each have a slice on main.
 
 ## Blockers
 
-None for the lead. Box: chip opens block in the driver (v3 D17) until the cause is found.
+None.

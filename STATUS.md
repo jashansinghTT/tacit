@@ -6,7 +6,7 @@
 
 ## v3: the `tt robotics` experience (in progress)
 
-Updated: 2026-12-10 17:52 UTC by the lead (tt-robotics-v3-lead)
+Updated: 2026-12-10 18:01 UTC by the lead (tt-robotics-v3-lead)
 
 **State: running, nothing merged yet.** The v3 team finishes every ticket of DEVSTACK-673 ("tt robotics", 674-687 and
 706 without the org transfer) inside this repository, with tt-cli as a thin forwarder (`tt robotics …` → `tt-robotics
@@ -16,20 +16,24 @@ Updated: 2026-12-10 17:52 UTC by the lead (tt-robotics-v3-lead)
 
 **Works end to end:** nothing new in v3 yet. The v2 demo stack still serves (below).
 
-**Runs where (17:33 UTC):** tmux `tt-robotics-v3`, workers core, policy, train, ui, cli live since 17:32 UTC (data,
-qa, docs staged). Chips 0-2 → core: vision co-host (chip 0, :21000-21004, healthy), speech co-host (chip 1,
-:21010-21013), gpt-oss-20b (chip 2, :21020, answers `/health` and `/v1/models`; Docker marks it "unhealthy" because
-its own healthcheck fails, not the model). Chip 3 → policy: GR00T N1.7 container up but not answering :21030 (hung
-since 01:49 UTC, v2 D37). App 2.0.0b2 on :8710 answers. Disk: 295 GB free.
+**Runs where (18:03 UTC):** tmux `tt-robotics-v3`, workers core, policy, train, ui, cli live since 17:32 UTC (data,
+qa, docs staged). Chips 0-2 → core: vision co-host (chip 0, :21000-21004), speech co-host (chip 1, :21010-21013),
+gpt-oss-20b (chip 2, :21020, answers; Docker's own healthcheck says "unhealthy"). Chip 3 → policy: free since
+17:57 UTC (GR00T N1.7 stopped). App 2.0.0b2 on :8710 answers. Disk: 295 GB free.
 
-**Found (17:50 UTC, v3 D17-D19):** with a model on every chip, opening `/dev/tenstorrent/N` blocks inside the driver
-(kmd 2.11.0, state D): four `tt-smi -s` are stuck that way since about 16:57 UTC, and `tt model list` / `tt serve`
-hang on that probe (tt has no timeout on it). TT-Robotics will never open a chip to look at it (sysfs instead) and
-passes `--hw`/`--device` to tt. policy stops the hung GR00T N1.7 on chip 3 now, the likeliest cause. Downloads run at
-about 660 KB/s for the whole box, so pulls are serialised.
+**Found and fixed (v3 D17-D19):** from about 16:57 to 17:57 UTC every fresh open of a chip blocked inside the driver,
+so `tt-smi` and `tt model list`/`tt serve` (which call it with no timeout) hung. The cause was GR00T N1.7, spinning on
+chip 3 since 01:49 UTC; policy stopped it through `tt model stop`, chip 3 re-initialised at 17:57:03 UTC, and the
+blocked opens returned. TT-Robotics still never opens a chip to look at it (sysfs; `--hw`/`--device` to tt); a tt-cli
+issue draft is in `.orchestration/v3/tickets/tt-cli-smi-timeout.md`. Downloads run at about 660 KB/s for the whole
+box, so pulls are serialised.
 
-**Needs you:** nothing yet. If the stuck chip opens outlive GR00T N1.7, a driver reset or reboot will be yours. Later:
-push and tag, the tt-cli PR, the org moves, Jira updates (drafts in `.orchestration/v3/tickets/`).
+**Progress:** cli has the forwarder (d5100e4) and `pipeline_tag` in `tt model list --json` (3e4f64c, the six
+Hub-tagged robotics bundles) on `jashan/tt-robotics`; its integration tt is in staging. core's `list` reads the device
+from sysfs (`--hw p300x2`, 0.6 s). policy has the four bundles' server code (no weights) at pinned revisions.
+
+**Needs you:** nothing now. Later: push and tag, the tt-cli PR (and the tt-smi timeout issue), the org moves, Jira
+updates (drafts in `.orchestration/v3/tickets/`).
 
 **Next:** core's layout slice and cli's forwarder build are the first reviews expected; policy writes the contract
 device-free, train installs tt_rsl_rl on the CPU backend, ui builds the Models page on mocks.
