@@ -43,8 +43,15 @@ function LogRow({ line, highlight }: { line: LogLine; highlight?: boolean }) {
         {line.n}
       </td>
       <td className={cn('px-vesper-3 break-all whitespace-pre-wrap', error ? 'text-vesper-text-error' : warn ? 'text-vesper-text-warning' : 'text-vesper-text-secondary')}>
-        <span className="text-vesper-text-tertiary">[{formatLogTime(line.t)}] </span>
-        <span className={levelClass(line.level)}>{levelWord(line.level)}</span> {line.text}
+        {/* a container's own log carries no time of its own: no invented one */}
+        {line.t > 0 && <span className="text-vesper-text-tertiary">[{formatLogTime(line.t)}] </span>}
+        {/* no level word when the line has none, or already starts with its own (a container's `INFO:`) */}
+        {line.level && !line.text.toUpperCase().startsWith(levelWord(line.level)) && (
+          <>
+            <span className={levelClass(line.level)}>{levelWord(line.level)}</span>{' '}
+          </>
+        )}
+        {line.text}
       </td>
     </tr>
   )
