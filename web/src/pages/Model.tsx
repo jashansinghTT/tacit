@@ -67,9 +67,7 @@ function Overview({ m, all }: { m: RunningModel; all: RunningModel[] }) {
         <Fact label="Container">{mono(m.container ?? '--- (a process)')}</Fact>
         <Fact label="Co-host">{mono(m.group ?? '---')}</Fact>
         <Fact label="Stack">{mono(m.stack ?? '---')}</Fact>
-        <Fact label="Role">
-          <RoleTag role={m.role} />
-        </Fact>
+        <Fact label="Role">{m.role ? <RoleTag role={m.role} /> : mono('---')}</Fact>
       </dl>
 
       <section className="flex flex-col gap-vesper-3" aria-labelledby="model-log">
