@@ -202,4 +202,8 @@ Numbered, newest last, one paragraph each: what was decided and why. Cite them a
     (3) policy serves X-VLA again (about a minute) and leaves it serving for sim, the UI and qa. Why: stopping and
     starting X-VLA costs a minute, so both cards get clean, unshared time on the chip, and nobody's numbers are
     measured on a loaded host by accident.
+    Amended 19:05 UTC: the first `--load` run overran (18:59:08-19:04:08, killed by its own 300 s timeout, no result;
+    the box was already at load about 11 and the extra processes starved X-VLA's host-side image encoder). The loaded
+    measurement now stops itself (60 s by default, whatever count completes) and loads half the cores by default;
+    its rerun comes after train's window, with X-VLA serving again and no other card measuring.
 

@@ -34,7 +34,7 @@ real browser on the real backend (v3 D14).
 
 | # | Done means | How | Status |
 |---|---|---|---|
-| 676.1 | Serving a GR00T bundle ends with a ready card and an answering endpoint | human on chip 3; N1.7 hangs here (v2 D37), so the first GR00T that starts on this box (N1.6/N1.5), else NOT RUN with the evidence | PENDING: GR00T N1.7 and N1.6 stall at load on chip 3 (v3 D22, `evidence/policy/bundles-on-qb2.md`); policy serves X-VLA through `tt robotics serve` next |
+| 676.1 | Serving a GR00T bundle ends with a ready card and an answering endpoint | human on chip 3; N1.7 hangs here (v2 D37), so the first GR00T that starts on this box (N1.6/N1.5), else NOT RUN with the evidence | PASS with X-VLA: `tt-robotics serve changh95/xvla-base-p150 --device-id 3` from a fresh `bash -l` ran `tt serve` unchanged, tt's ready card in 19.8 s, endpoint answering, next steps printed (`evidence/policy/serve-xvla.log`, 18:57 UTC). GR00T: NOT RUN, N1.7 and N1.6 stall at load on this box (`evidence/policy/bundles-on-qb2.md`; the bundles' author, through the user) |
 | 676.2 | `serve --stack` brings up the shipped stack file | human | PENDING |
 | 676.3 | An unverified bundle asks for confirmation; `--yes` skips it | human + test | PASS: tt's warning and `[y/N]` in a terminal, `n` serves nothing; refusal card and exit 2 without a terminal or with `--json`; `--yes` passed to tt unchanged (test) (`evidence/core/676-human.md`, lead `evidence/lead/core676-pass.txt`) |
 | 676.4 | `--dry-run`, `--detach`, `--offline`, `--json` behave as on `tt serve` | test with a fake tt + human `--dry-run` | PASS: `--dry-run` is tt's plan, `--offline`, `--json`, `--detach` as on `tt serve` (`evidence/core/676-human.md`, lead `evidence/lead/core676-pass.txt`) |

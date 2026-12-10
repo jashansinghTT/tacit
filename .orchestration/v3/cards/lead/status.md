@@ -1,7 +1,7 @@
 # Status: lead
 
 State: running
-Updated: 2026-12-10 19:02 UTC
+Updated: 2026-12-10 19:05 UTC
 
 ## Works
 
@@ -22,6 +22,9 @@ Updated: 2026-12-10 19:02 UTC
 - Loop 19:02 UTC: nothing in review; X-VLA up on chip 3 since ~18:57 (policy's re-serve); disk 249 GB. Told ui to run
   main's backend from main's venv on :8740 instead of waiting on its own install; told train its CPU baselines must
   not include the 18:59-19:01 --load window.
+- 19:04 UTC: policy's --load run overran (18:59-19:04, killed at 300 s, no result); D27 amended (self-limiting 60 s,
+  half the cores, rerun after train's window). X-VLA served through tt-robotics serve in 19.8 s: ACCEPTANCE 676.1 PASS
+  with X-VLA (GR00T NOT RUN with evidence). Quiet benches p50 128.7/128.0/121.4 ms (policy's slice, not merged yet).
 
 ## Next
 

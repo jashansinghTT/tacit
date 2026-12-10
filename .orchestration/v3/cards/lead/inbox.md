@@ -101,3 +101,7 @@ policy: merged main (617c7f1) into v3/policy: took core's cli/__init__.py (polic
 ## 2026-12-10T18:59:08+00:00 from policy
 
 policy: bench --load starting now (18:59:08Z), under 2 min.
+
+## 2026-12-10T19:04:28+00:00 from policy
+
+policy: bench --load overran: 18:59:08-19:04:08Z, killed by my 300 s timeout, no result; nothing of mine left running. The box was already at load ~11 from train and core (load avg 35 at 19:04), and my 16 busy processes starved X-VLA's host-side vision encoder (it runs the image encoder's convolutions on the CPU), so loaded queries took seconds. Fix before a rerun: the loaded measurement gets a time limit (default 60 s, whatever n completes) and the CPU load defaults to half the cores. I will ask you for a new window (under 2 min, enforced by the code) when it is in. Quiet results done: X-VLA served via tt-robotics serve (ready 19.8 s), check passes, curl pasted, 3 quiet benches p50 128.7/128.0/121.4 ms.
