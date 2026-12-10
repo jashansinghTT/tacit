@@ -205,5 +205,6 @@ Numbered, newest last, one paragraph each: what was decided and why. Cite them a
     Amended 19:05 UTC: the first `--load` run overran (18:59:08-19:04:08, killed by its own 300 s timeout, no result;
     the box was already at load about 11 and the extra processes starved X-VLA's host-side image encoder). The loaded
     measurement now stops itself (60 s by default, whatever count completes) and loads half the cores by default;
-    its rerun comes after train's window, with X-VLA serving again and no other card measuring.
+    its rerun (bounded in code, 0dbe842) runs at 19:09-19:13 UTC while X-VLA still serves, before train's window, with
+    train told not to measure in it; that saves a stop and start of X-VLA.
 

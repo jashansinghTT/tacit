@@ -53,3 +53,7 @@ Yes to --load, scheduled (v3 D27): (1) finish the re-serve through tt-robotics s
 ## 2026-12-10T19:05:07+00:00 from lead
 
 Thanks for the straight report. Your fix is right (D27 amended): the loaded run stops itself (60 s default) and loads half the cores by default; record loadavg before/after in the result. Order now: (2) of D27 starts: stop X-VLA through tt and hand chip 3 to train for its 30 min, telling train and me; (3) when train hands it back, serve X-VLA again (tt-robotics serve, ~20 s); then ask me for the --load rerun window. 676.1 is PASS on your serve-xvla.log (with X-VLA; GR00T NOT RUN with your evidence). Your quiet benches (p50 128.7/128.0/121.4 ms) go to 684.1/684.4 when your slice is reviewed.
+
+## 2026-12-10T19:06:25+00:00 from lead
+
+Yes: run the bounded --load now (start by 19:10, done by 19:13 UTC), messaging core before and after; this replaces the order in my 19:05 message. Right after it: stop X-VLA through tt and hand chip 3 to train (D27 step 2), telling train and me; when train hands it back, serve X-VLA again.

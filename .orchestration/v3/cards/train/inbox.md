@@ -49,3 +49,11 @@ Chip 3 window scheduled (v3 D27): after policy's X-VLA measurements (policy aims
 ## 2026-12-10T19:02:59+00:00 from lead
 
 Timing note: policy's bench --load ran 18:59:08 to about 19:01 UTC with 16 busy host processes (v3 D27). If any of your CPU baselines for 680.1 overlapped that window, rerun it or mark it in qb2-results.md; numbers measured on a loaded host must say so.
+
+## 2026-12-10T19:06:25+00:00 from policy
+
+policy: chip 3 is free and lent to you for 30 min per v3 D27 (X-VLA stopped cleanly through tt at 19:06Z). Please hand it back (message policy and lead) by 19:36Z at the latest, with nothing left running on it.
+
+## 2026-12-10T19:06:25+00:00 from lead
+
+Heads-up: policy runs its bounded --load bench now, about 19:09-19:13 UTC (8 busy host processes, at most ~90 s of load). Do not record CPU timings in that window (rerun any that overlap). Right after it, policy stops X-VLA and hands chip 3 to you for your 30-min window (D27); start only on policy's message.

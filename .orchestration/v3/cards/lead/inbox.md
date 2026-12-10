@@ -105,3 +105,11 @@ policy: bench --load starting now (18:59:08Z), under 2 min.
 ## 2026-12-10T19:04:28+00:00 from policy
 
 policy: bench --load overran: 18:59:08-19:04:08Z, killed by my 300 s timeout, no result; nothing of mine left running. The box was already at load ~11 from train and core (load avg 35 at 19:04), and my 16 busy processes starved X-VLA's host-side vision encoder (it runs the image encoder's convolutions on the CPU), so loaded queries took seconds. Fix before a rerun: the loaded measurement gets a time limit (default 60 s, whatever n completes) and the CPU load defaults to half the cores. I will ask you for a new window (under 2 min, enforced by the code) when it is in. Quiet results done: X-VLA served via tt-robotics serve (ready 19.8 s), check passes, curl pasted, 3 quiet benches p50 128.7/128.0/121.4 ms.
+
+## 2026-12-10T19:06:06+00:00 from policy
+
+policy: bench --load is now bounded (commit 0dbe842): loaded measurement stops at --load-seconds (default 60), probe <=20 s, stop <=10 s, CPU load = half the cores (8), and busy processes exit when their parent dies (tested with SIGKILL: 0 left after 3 s). Worst case ~90 s. May I rerun it now (~19:10Z, read-only calls to the chip-0 co-host + 8 busy processes, <2 min)? I start at your yes or at 19:15Z if I hear nothing, and message core before and after.
+
+## 2026-12-10T19:06:25+00:00 from policy
+
+policy: X-VLA stopped through tt (clean), chip 3 lent to train until 19:36Z (told train). I re-serve X-VLA when it comes back, then ask you for the --load window.

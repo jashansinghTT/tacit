@@ -1,7 +1,7 @@
 # Status: lead
 
 State: running
-Updated: 2026-12-10 19:05 UTC
+Updated: 2026-12-10 19:06 UTC
 
 ## Works
 
@@ -25,6 +25,8 @@ Updated: 2026-12-10 19:05 UTC
 - 19:04 UTC: policy's --load run overran (18:59-19:04, killed at 300 s, no result); D27 amended (self-limiting 60 s,
   half the cores, rerun after train's window). X-VLA served through tt-robotics serve in 19.8 s: ACCEPTANCE 676.1 PASS
   with X-VLA (GR00T NOT RUN with evidence). Quiet benches p50 128.7/128.0/121.4 ms (policy's slice, not merged yet).
+- 19:06 UTC: policy bounded --load in code (0dbe842: 60 s, 8 processes, children die with the parent). Approved the
+  rerun now (19:09-19:13) while X-VLA serves, then chip 3 to train; train told not to measure CPU in that window.
 
 ## Next
 
