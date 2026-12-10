@@ -109,7 +109,11 @@ def argv(run_id: str, chips: list[int], tool: _tool.Tool, out: Path, driver: Pat
               (driver.parent, driver.parent, "ro"), (out, out, "rw"), (cache, cache, "rw")]
     for host, inside, mode in mounts:
         a += ["-v", f"{host}:{inside}:{mode}"]
-    env = {"HOME": str(out), "PYTHONDONTWRITEBYTECODE": "1", "TT_METAL_CACHE": str(cache / "tt_metal"),
+    # The image knows neither this uid nor git: USER/LOGNAME answer getpass.getuser() (torch asks it on import), and
+    # GIT_PYTHON_REFRESH lets rsl_rl import GitPython and then skip its code-state record.
+    user = os.environ.get("USER") or os.environ.get("LOGNAME") or f"uid{uid}"
+    env = {"HOME": str(out), "USER": user, "LOGNAME": user, "PYTHONDONTWRITEBYTECODE": "1", "GIT_PYTHON_REFRESH": "quiet",
+           "TT_METAL_CACHE": str(cache / "tt_metal"),
            "TT_METAL_LOGS_PATH": str(out / "tt_logs"),
            "TTNN_CONFIG_OVERRIDES": ('{"cache_path": "%s", "model_cache_path": "%s", "tmp_dir": "%s", "root_report_path": "%s"}'
                                      % (cache / "ttnn", cache / "ttnn" / "models", out / "ttnn_tmp", out / "ttnn_reports"))}
