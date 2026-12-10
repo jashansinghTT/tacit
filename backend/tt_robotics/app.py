@@ -1041,6 +1041,12 @@ if importlib.util.find_spec("tt_robotics.robot.api") is not None:
 
     app.include_router(robot_api.router)
 
+# The robotics group's routes (/api/robotics, v3 CONTRACT 3): core's and every card's router module.
+from .robotics import api as robotics_api  # noqa: E402
+
+for _router in robotics_api.routers():
+    app.include_router(_router)
+
 
 # ------------------------------------------------------------------------------------ static
 app.mount("/media", StaticFiles(directory=str(MEDIA), check_dir=False), name="media")   # created at startup

@@ -89,7 +89,7 @@ def test_status_down_json_is_written_for_tt_cli(monkeypatch):
 # names that the robotics group did not take stay as hidden aliases for one release.
 DEMO = ["recipes", "status", "up", "down", "serve", "setup", "open", "vision", "skill", "lesson", "audit", "run", "jobs",
         "cancel", "task", "dataset", "train", "eval", "export", "deploy", "sim"]
-CORE = ["logs", "demo", "ui"]
+CORE = ["list", "logs", "demo", "ui"]
 
 
 def _commands(group=None) -> dict:

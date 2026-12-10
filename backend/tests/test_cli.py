@@ -44,7 +44,7 @@ def test_help_shows_the_panels_in_the_order_of_the_work_and_hides_the_old_verbs(
     assert panels[0] == "Run" and panels[-1] == "Reference app"
     assert [p for p in panels] == sorted(panels, key=out.index)
     rows = [line.split()[1] for line in out.splitlines() if line.startswith("│ ") and line[2] not in " -"]
-    assert rows == ["logs", "demo", "ui"]
+    assert rows[:2] == ["list", "logs"] and rows[-2:] == ["demo", "ui"]
     assert not {"up", "down", "skill", "recipes", "jobs"} & set(rows)   # hidden aliases (v3 D3)
 
 
