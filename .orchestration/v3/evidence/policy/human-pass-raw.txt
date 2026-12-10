@@ -486,3 +486,7 @@ $ tt-robotics check   # 19:29:40
   · The demo request is made by the adapter (a grey frame in every view, zero state); there is no expected output.
   payload   ~/tacit-wt/v3-policy/data/policy/predict-127.0.0.1-21030.json
 [exit 0]
+
+$ tt-robotics bench http://127.0.0.1:21030 -n 100 --control-hz 10 --load --json > /tmp/policy-bench-xvla-load.json   # 19:48:18
+ ✓ 100 queries back to back to http://127.0.0.1:21030, then again under load  1m 19s
+[exit 0] 19:49:37

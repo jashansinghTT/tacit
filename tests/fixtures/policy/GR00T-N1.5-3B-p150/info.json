@@ -1,0 +1,79 @@
+{
+ "model": "NVIDIA Isaac GR00T N1.5-3B",
+ "name": "GR00T-N1.5-3B-p150",
+ "version": "n15",
+ "status": "ok",
+ "task": "vision-language-action policy: camera frame(s) + language instruction + proprioceptive state -> a chunk of 16 future actions per group, physical units (flow matching, 4 Euler steps, on device)",
+ "inputs": {
+  "version": "n15",
+  "embodiment": "gr1",
+  "embodiment_id": 24,
+  "layout": "gr1",
+  "cameras": [
+   "ego_view"
+  ],
+  "frames_per_camera": 1,
+  "video_delta_indices": [
+   0
+  ],
+  "frame_order": "one frame per camera (the current observation)",
+  "state_groups": {
+   "left_arm": 7,
+   "right_arm": 7,
+   "left_hand": 6,
+   "right_hand": 6
+  },
+  "state_steps": 1,
+  "action_groups": {
+   "left_arm": 7,
+   "right_arm": 7,
+   "left_hand": 6,
+   "right_hand": 6
+  },
+  "action_horizon": 16,
+  "noise_shape": [
+   1,
+   16,
+   32
+  ],
+  "instruction_token_budget": 102,
+  "llm_sequence_pad": 384,
+  "canonical_image_hw": [
+   256,
+   256
+  ],
+  "image_side_bounds": [
+   64,
+   4096
+  ],
+  "max_instruction_chars": 2000,
+  "default_state_dtype": "float64",
+  "frame_sizes": {
+   "rule": "any resolution with both sides within [64, 4096] px; the frame goes through the version's own eval transform (crop / resize) on the server"
+  }
+ },
+ "outputs": {
+  "actions": "{group: [action_horizon x D] floats} in the physical units of the training data: GR1 joint positions in radians, absolute (`(y+1)/2 * (max-min) + min` with the checkpoint statistics)",
+  "action_pred_normalized": "optional (return_normalized: true): model-space [H_pad, A_pad] fp32 chunk",
+  "timing_ms": [
+   "decode",
+   "encode",
+   "device",
+   "decode_actions",
+   "total"
+  ]
+ },
+ "limits": {
+  "batch": 1,
+  "cameras": [
+   "ego_view"
+  ],
+  "frames_per_camera": 1,
+  "instruction_token_budget": 102,
+  "image_side_bounds": [
+   64,
+   4096
+  ],
+  "frame_sizes": "any resolution with both sides within [64, 4096] px; the frame goes through the version's own eval transform (crop / resize) on the server"
+ }
+}

@@ -1,0 +1,395 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/tenstorrent/tt-robotics/schemas/policy-server/info.schema.json",
+  "$defs": {
+    "FrameSizes": {
+      "additionalProperties": true,
+      "description": "Which frame sizes the server accepts, when not every size within `image_side_bounds` is.",
+      "properties": {
+        "rule": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "the rule in words",
+          "title": "Rule"
+        },
+        "accepted_aspect_ratio_w_over_h": {
+          "anyOf": [
+            {
+              "maxItems": 2,
+              "minItems": 2,
+              "prefixItems": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                }
+              ],
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "closed interval of width / height the server accepts",
+          "title": "Accepted Aspect Ratio W Over H"
+        },
+        "accepted_examples": {
+          "anyOf": [
+            {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Accepted Examples"
+        }
+      },
+      "title": "FrameSizes",
+      "type": "object"
+    },
+    "Inputs": {
+      "additionalProperties": true,
+      "description": "`/info` -> `inputs`: what one `/predict` request carries and what comes back (GR00T's `ObservationSpec`).",
+      "properties": {
+        "embodiment": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "embodiment tag the server is built for",
+          "title": "Embodiment"
+        },
+        "cameras": {
+          "description": "camera names, in the model's order (empty: no images)",
+          "items": {
+            "type": "string"
+          },
+          "title": "Cameras",
+          "type": "array"
+        },
+        "frames_per_camera": {
+          "default": 1,
+          "description": "frames sent per camera, oldest first",
+          "minimum": 1,
+          "title": "Frames Per Camera",
+          "type": "integer"
+        },
+        "video_delta_indices": {
+          "anyOf": [
+            {
+              "items": {
+                "type": "integer"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "frame offsets in dataset steps, oldest first, e.g. [-15, 0]",
+          "title": "Video Delta Indices"
+        },
+        "fps": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "dataset steps per second (frame spacing and action rate)",
+          "title": "Fps"
+        },
+        "canonical_image_hw": {
+          "anyOf": [
+            {
+              "maxItems": 2,
+              "minItems": 2,
+              "prefixItems": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "integer"
+                }
+              ],
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "[height, width] the model was validated at",
+          "title": "Canonical Image Hw"
+        },
+        "image_side_bounds": {
+          "anyOf": [
+            {
+              "maxItems": 2,
+              "minItems": 2,
+              "prefixItems": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "integer"
+                }
+              ],
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "[min, max] pixels for either side",
+          "title": "Image Side Bounds"
+        },
+        "frame_sizes": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/FrameSizes"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "state_groups": {
+          "additionalProperties": {
+            "minimum": 1,
+            "type": "integer"
+          },
+          "description": "state group -> width, in the model's order",
+          "title": "State Groups",
+          "type": "object"
+        },
+        "state_steps": {
+          "default": 1,
+          "description": "rows per state group (history steps)",
+          "minimum": 1,
+          "title": "State Steps",
+          "type": "integer"
+        },
+        "state_units": {
+          "anyOf": [
+            {
+              "additionalProperties": {
+                "type": "string"
+              },
+              "type": "object"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "state group -> units or convention",
+          "title": "State Units"
+        },
+        "max_instruction_chars": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "longest instruction accepted, in characters",
+          "title": "Max Instruction Chars"
+        },
+        "instruction_token_budget": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "instruction budget in model tokens",
+          "title": "Instruction Token Budget"
+        },
+        "action_groups": {
+          "additionalProperties": {
+            "minimum": 1,
+            "type": "integer"
+          },
+          "description": "action group -> width, in the model's order",
+          "minProperties": 1,
+          "title": "Action Groups",
+          "type": "object"
+        },
+        "action_horizon": {
+          "description": "actions per group in one chunk",
+          "minimum": 1,
+          "title": "Action Horizon",
+          "type": "integer"
+        },
+        "action_units": {
+          "anyOf": [
+            {
+              "additionalProperties": {
+                "type": "string"
+              },
+              "type": "object"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "action group -> units or convention",
+          "title": "Action Units"
+        }
+      },
+      "required": [
+        "cameras",
+        "state_groups",
+        "action_groups",
+        "action_horizon"
+      ],
+      "title": "Inputs",
+      "type": "object"
+    },
+    "Outputs": {
+      "additionalProperties": true,
+      "properties": {
+        "actions": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "what the actions mean, in words (units, absolute or relative)",
+          "title": "Actions"
+        },
+        "timing_ms": {
+          "anyOf": [
+            {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "the keys /predict reports in timing_ms",
+          "title": "Timing Ms"
+        }
+      },
+      "title": "Outputs",
+      "type": "object"
+    }
+  },
+  "additionalProperties": true,
+  "description": "`GET /info`.",
+  "properties": {
+    "model": {
+      "description": "display name of the policy",
+      "title": "Model",
+      "type": "string"
+    },
+    "name": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "bundle or package name",
+      "title": "Name"
+    },
+    "status": {
+      "anyOf": [
+        {
+          "enum": [
+            "ok",
+            "starting"
+          ],
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Status"
+    },
+    "inputs": {
+      "$ref": "#/$defs/Inputs"
+    },
+    "outputs": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Outputs"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "notes": {
+      "anyOf": [
+        {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Notes"
+    }
+  },
+  "required": [
+    "model",
+    "inputs"
+  ],
+  "title": "Info",
+  "type": "object"
+}

@@ -6,11 +6,11 @@
 
 ## v3: the `tt robotics` experience (in progress)
 
-Updated: 2026-12-10 19:48 UTC by the lead (tt-robotics-v3-lead)
+Updated: 2026-12-10 20:00 UTC by the lead (tt-robotics-v3-lead)
 
 **State: running.** On main: core slices 1-3 (layout, `list`, `serve`, `status`/`stop`/`logs`) and ui step 1 (the
 Models page on the real API). cli's tt-cli branch is ready (not pushed). Plan, decisions (29), contract, checks:
-`.orchestration/v3/{PLAN,DECISIONS,CONTRACT,ACCEPTANCE}.md`. ACCEPTANCE: 18 rows PASS so far.
+`.orchestration/v3/{PLAN,DECISIONS,CONTRACT,ACCEPTANCE}.md`. ACCEPTANCE: 35 rows PASS so far.
 
 **Works end to end (main a729af3, through the team's tt):**
 - `tt robotics …` through tt (integration tt `~/.local/share/tt-robotics-v3/bin/tt`: tt-cli `jashan/tt-robotics` + #139,
@@ -21,6 +21,10 @@ Models page on the real API). cli's tt-cli branch is ready (not pushed). Plan, d
   22.6 s). 676.1 (with X-VLA; GR00T N1.7/N1.6 stall at load here), 676.3-676.5.
 - `tt robotics status`, `stop NAME`, `logs NAME`: one row per model and co-host member, ready/busy/down from probing
   (busy seen live). 677.1, .2, .4, .5.
+- `tt robotics spec`, `check`, `bench` on one written policy-server contract (`docs/POLICY-SERVER.md`, schemas,
+  recorded responses for GR00T N1.5/N1.6/N1.7 and X-VLA): on X-VLA (chip 3) a check passes with client/server/device
+  timing, the `--print` curl works when pasted, a wrong observation names its field; bench p50 about 116-129 ms quiet,
+  768.6 ms with the perception stack and host loaded. 681.3, 681.4, 682.1-682.5, 683.1-683.3, 683.5, 684.1-684.4.
 - Web UI: Models is home (Running from `/status`, the catalog, serve with tt's confirmation, a running model's page);
   675.UI, 677.UI. Evidence for all of these: `evidence/core/`, `evidence/ui/`, `evidence/lead/`.
 
@@ -28,8 +32,7 @@ Models page on the real API). cli's tt-cli branch is ready (not pushed). Plan, d
 sim 147 passed, 15 skipped (617c7f1, unchanged since); web typecheck, lint, vitest 81, build; browser smoke on the mock
 142 of 142. `web/dist` rebuilt.
 
-**On branches:** policy slice 1 (contract, fixtures, reference server, `spec`, `check`, `bench`; X-VLA measured: p50
-121-129 ms quiet), the bounded `--load` run now; train (tt_rsl_rl installed by `train`, CPU and chip-3 runs, a real
+**On branches:** train (tt_rsl_rl installed by `train`, CPU and chip-3 runs, a real
 Ctrl-C on chip, container isolation proven); core steps 5-6 (stacks done, `demo` on a stack file next); ui step 2.
 data enabled now (cli's slot, D25).
 

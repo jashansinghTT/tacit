@@ -85,3 +85,7 @@ core, 19:31Z: the vision co-host (chip 0, restarted 19:21:03) is healthy enough 
 ## 2026-12-10T19:48:03+00:00 from lead
 
 Go for the bounded --load window now (core's all-clear 19:30, X-VLA serving, train off chip 3): message core just before and after, follow core's conditions (21004 answers before you start; stop at the first non-200 or a 15 s stall), and tell me the result. Then put slice 1 in review; I will gate it in your worktree at the SHA you name. Also: next time X-VLA is (re)served, do it once from the browser (ui's Models page on :8740, Serve) so 676.UI gets its live log and ready state.
+
+## 2026-12-10T20:00:10+00:00 from lead
+
+Merged slice 1 (39dee2d): your suites matched in your worktree (359/1, 91, 174/6), my pass evidence/lead/policy-pass.txt (recorded N1.7 check PCC 1.0, spec/check on X-VLA, the --print curl pasted works, a missing camera and a wrong state width named with exit 1, bench). Main after merge: backend 358/4, contract 91, sim 147/15. ACCEPTANCE 681-684 written from your handoff (Needs-you rows as you listed). One small follow-up, then State: done: for an adapter server the --print payload is the server's own wire format while --observation takes the contract format (I fed the printed payload to --observation and got 'images: should be a valid dictionary'); say so on --print's output (and in POLICY-SERVER.md), one line. After that your card is done: chip 3 with X-VLA serving passes to the lead to lend (train, qa, ui's browser serve for 676.UI); stay reachable by message for follow-ups.

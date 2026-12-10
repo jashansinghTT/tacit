@@ -1,0 +1,81 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/tenstorrent/tt-robotics/schemas/policy-server/predict-response.schema.json",
+  "$defs": {
+    "Timing": {
+      "additionalProperties": true,
+      "description": "`timing_ms`: `total` is the server's own time for the request; `device` the accelerator's part of it.",
+      "properties": {
+        "total": {
+          "description": "server time for the request, ms",
+          "minimum": 0,
+          "title": "Total",
+          "type": "number"
+        },
+        "device": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "time on the device (or the model's compute), ms",
+          "title": "Device"
+        }
+      },
+      "required": [
+        "total"
+      ],
+      "title": "Timing",
+      "type": "object"
+    }
+  },
+  "additionalProperties": true,
+  "description": "`POST /predict` answer: one chunk of `action_horizon` actions per group, in the units `/info` names.",
+  "properties": {
+    "actions": {
+      "additionalProperties": {
+        "anyOf": [
+          {
+            "items": {
+              "items": {
+                "type": "number"
+              },
+              "type": "array"
+            },
+            "type": "array"
+          },
+          {
+            "items": {
+              "type": "number"
+            },
+            "type": "array"
+          }
+        ]
+      },
+      "description": "action group -> action_horizon rows of width",
+      "minProperties": 1,
+      "title": "Actions",
+      "type": "object"
+    },
+    "action_horizon": {
+      "minimum": 1,
+      "title": "Action Horizon",
+      "type": "integer"
+    },
+    "timing_ms": {
+      "$ref": "#/$defs/Timing"
+    }
+  },
+  "required": [
+    "actions",
+    "action_horizon",
+    "timing_ms"
+  ],
+  "title": "PredictResponse",
+  "type": "object"
+}

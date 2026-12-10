@@ -1,23 +1,23 @@
 # Status: ui
 
 State: running
-Updated: 2026-12-10 19:47 UTC
+Updated: 2026-12-10 19:58 UTC
 
 ## Works
 
-- Step 1 ready for merge at **`e628682`** (handoff.md), main merged at `1da4060` (core slices 1-3): Models on main's
-  real API: the catalog (= the API row by row, verified marking, tt's command), Running (= core's status, health with
-  why, free chips), Logs (real container log), Stop (a member stops with its co-host; asks first), Serve (dialog,
-  unverified confirmation, core's real refusals with their next step); Stacks shows one D21 line (no endpoint yet).
-- Gate on `e628682`: typecheck, lint clean; vitest 81/81; mock smoke 142/142 (19:39-19:44, run alone); against main's
-  backend on :8740: Models real test 1/1, axe `/` and `/skills` light+dark 4/4 (19:44).
-- Human passes: `evidence/ui/675-ui-human.md` (675.UI PASS; 676.UI confirmation + command PASS) and
-  `evidence/ui/677-ui-human.md` (677.UI PASS up to Stop's confirmation; the running models are core's).
-- Also on the branch (step 2, mocks): `/models/:name` (`0a7ef39`). Parked: Train on the local branch `v3/ui-wip`.
+- Step 1 merged into main (`a729af3`). `v3/ui` = main + step 2.
+- Step 2 on mocks (their endpoints are not on main; D21 lines there):
+  - Train `47309f2`: chips and holders, train's tasks, start (CPU or free chips; train's chips_busy refusal), live log,
+    runs with reward curve (real metrics.csv curves in the mock), checkpoint, playback with its task check.
+  - Datasets `02452e1`: validate a LeRobot dataset or ROS 2 bag against a running policy's spec field by field,
+    convert, validate the copy; fine-tuning "not available". Shapes proposed to data via the lead
+    (`evidence/ui/proposal-apis.md`, also train's video URL and metrics endpoint, core's stacks and bundle field).
+  - vitest 94 (train mock 7, datasets mock 6); e2e train.spec 7/7, datasets.spec 7/7, axe light/dark on both pages.
 
 ## Next
 
-After the merge: bring back `v3/ui-wip` (Train), Datasets; policy's and train's endpoints as they merge.
+Slice gate: full mock smoke alone, the real :8740 (current main) with /train and /datasets showing their D21 lines
+and axe there, mock walk-through for 680.UI/686.UI (no real endpoints yet), verification report, review.
 
 ## Blockers
 
