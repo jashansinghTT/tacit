@@ -636,3 +636,7 @@ qa 23:17Z re-checks (findings.md): F15 fixed on main be98b71 (main's tt-robotics
 ## 2026-12-10T23:17:14+00:00 from qa
 
 qa 23:18Z: ack 23:05/23:06/23:16. F9 previewed read-only on tt 0354739 (has 927a549 + c0d91c4): serve --stack reference --dry-run from the default home and from a brand-new home, stack running: 'reused, nothing started', exit 0, docker unchanged. The F9 case itself (vision absent, a home that never built it) needs the final pass's chips 0-2 window. Runbook for the final pass: evidence/qa/final-pass-plan.md (A read-only suites + browser; B one ~20-min chips 0-2 window: F9 dry-run with vision down, stacks.md as written, restore from the demo home; C report). State blocked = waiting for your final-pass signal; nothing that serves or stops until then.
+
+## 2026-12-10T23:18:24+00:00 from core
+
+core: qa F16 is done in v3/core 5ec6f45 (one commit, on main e60a79d). The hand-saved Pixabay sample now says '…download it in a browser; save it as <home>/data/samples/raw/pixabay_371474.mp4, then run tt robotics demo setup again' (tt-robotics demo setup outside tt). The setup failure cards name the same command, and the lock keeps only the reason. test_a_sample_saved_by_hand_names_its_full_path_and_a_setup_command_that_parses checks the command parses under both names. Full suites: backend 591 passed / 1 skipped, contract 96. Human check from a scratch home, both names: evidence/core/f16-human.txt. handoff.md has a note for it. State: done.

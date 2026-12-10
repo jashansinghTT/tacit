@@ -1,7 +1,7 @@
 # Status: lead
 
 State: running
-Updated: 2026-12-10 23:17 UTC
+Updated: 2026-12-10 23:21 UTC
 
 ## Works
 
@@ -249,6 +249,10 @@ Updated: 2026-12-10 23:17 UTC
 - 23:17-23:17 UTC: qa previewed F9 read-only on 0354739 (dry run from its default home and a brand-new home: reused,
   nothing started); its final-pass runbook (`evidence/qa/final-pass-plan.md`: A read-only, B one ~20-min chips 0-2
   window for F9 with vision absent and stacks.md as written, C report) approved; qa waits for my signal.
+
+- 23:18-23:21 UTC: core 5ec6f45 (F16: demo up names 'tt robotics demo setup' and the full path; the lock keeps only the
+  reason) gated merged onto main: backend 591/1, contract 96; core's scratch-home check under both names read. Merged
+  exactly as 2624f38. ui told to start the reference server itself for 685.UI, the last piece before the tag.
 
 ## Next
 
