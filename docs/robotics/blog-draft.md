@@ -70,6 +70,15 @@ per iteration against 11.6 s. Cart-pole reached the maximum return of 500, and `
 the trained policy in its simulator: 64 of 64 episodes kept the pole up, with a video. A training run only ever uses
 free chips, sees only its own chips, and stops cleanly on Ctrl-C with a checkpoint.
 
+## A served policy in a closed loop
+
+`tt robotics sim MODEL` puts a served policy in charge of a simulated Franka arm in MuJoCo, building each observation
+from the scene in the shape the policy's `/info` asks for. With TT-Robotics' CPU reference server it ran full
+18-second episodes, 108 queries each, with the arm never waiting for an action, and with `--task-check` the program's
+own check passed in 2 of 2 episodes. Without that flag the result is called what it is, a smoke test. A policy the
+scene cannot feed is refused before anything runs: X-VLA's raw model-space actions cannot drive the arm, and `sim`
+says exactly why.
+
 ## Your data, checked against the policy
 
 `tt robotics dataset validate` reads a LeRobot dataset or a ROS 2 bag and checks it against a policy's spec, naming

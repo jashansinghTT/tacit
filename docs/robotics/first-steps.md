@@ -267,7 +267,8 @@ perception models and the host CPU are busy).
 ## Next
 
 - See what runs, read a model's log, stop it: [run.md](run.md).
-- Run the policy in a simulator: [sim.md](sim.md). Check your recordings against it: [datasets.md](datasets.md).
+- Drive a simulated arm with a served policy, or see why one is refused (X-VLA is): [sim.md](sim.md). Check your
+  recordings against it: [datasets.md](datasets.md).
 - Serve a policy and the perception models together from one file: [stacks.md](stacks.md).
 
 ## Reference

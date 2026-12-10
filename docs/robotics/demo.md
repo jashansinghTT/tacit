@@ -77,7 +77,18 @@ http://127.0.0.1:8770
    From another machine: ssh -L 8770:127.0.0.1:8770 <this box>, then open http://127.0.0.1:8770
 ```
 
-`tt robotics demo down --keep-models` stops that app again (and only the app).
+`tt robotics demo down --keep-models` stops that app again (and only the app). Started from a checkout where the web
+app was never built (`cd web && npm run build`), `ui` and `demo up` say so, because the pages would only show "web not
+built yet":
+
+```console
+$ .venv/bin/tt-robotics ui --port 8770
+ ✓ app  http://127.0.0.1:8770 · log ~/.tt-robotics/logs/app.log  1.5s
+This install has no web build (~/tacit-wt/v3-docs/web/dist): the app answers its API, but its pages only say "web not built yet". Build it (cd web && npm run build, in a checkout), or start the app from an installed tt robotics.
+http://127.0.0.1:8770
+```
+
+An installed `tt robotics` ships the built web app.
 
 ## See what it runs
 

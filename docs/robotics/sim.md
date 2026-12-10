@@ -1,8 +1,9 @@
-# Simulate: play a checkpoint, the env bridge, Isaac Sim
+# Simulate: a served policy in a closed loop, a checkpoint, Isaac Sim
 
-`tt robotics sim` runs a policy in a simulator. Today it plays a checkpoint of `tt robotics train` in the task's own
-MuJoCo environment, measures it and films it, and checks an environment that another machine serves over
-tt_rsl_rl's bridge (how Isaac Sim connects). Back to the [guide](GUIDE.md).
+`tt robotics sim` runs a policy in a simulator. It drives a simulated arm in MuJoCo with a policy you serve, in a
+closed loop; it plays a checkpoint of `tt robotics train` in the task's own MuJoCo environment, measures it and films
+it; and it checks an environment that another machine serves over tt_rsl_rl's bridge (how Isaac Sim connects). Back
+to the [guide](GUIDE.md).
 
 **A simulation is not a robot.** A closed loop in MuJoCo shows that the policy runs and what it does there; it
 reports task success only when the task has a check, and says which check it used.
@@ -96,26 +97,113 @@ $ tt robotics sim --env tcp://127.0.0.1:5599 --steps 5
 ╰────────────────────────────────────────────────────────────────────────────────────────────────────────╯
 ```
 
-## A served policy in MuJoCo
+## A served policy in a closed loop
 
-Running a served policy (`tt robotics serve`) in a MuJoCo closed loop, as a smoke test, is the next step of `sim` and
-is not in this release. Until then, check a served policy with `tt robotics check` and `bench`
-([first-steps.md](first-steps.md)).
+`tt robotics sim MODEL` puts a served policy in charge of the Robot Lab's simulated arm (a Franka Panda in MuJoCo):
+every few control steps it sends the policy an observation built from the scene, in the shape the policy's `/info`
+asks for (cameras, frame history, state groups), and applies the actions it returns. Nothing in it is specific to
+one model; a policy that needs what the scene cannot give is refused before anything runs.
+
+Here the policy is TT-Robotics' CPU reference server, which follows the [policy-server contract](../POLICY-SERVER.md)
+and serves a small behaviour-cloning policy trained in the Robot Lab (`best.pt`, from the reference app's training).
+It runs on the host CPU and says so; it is not a Tenstorrent bundle. Start it with the Python that TT-Robotics is
+installed in (`~/.local/share/tenstorrent/tools/tt-robotics/bin/python` under tt, `.venv/bin/python` in a
+checkout):
+
+```console
+$ python -m tt_robotics_sim.serve --policy best.pt --port 21060 &
+$ tt robotics spec http://127.0.0.1:21060
+tt-robotics-reference  http://127.0.0.1:21060
+  TT-Robotics reference policy (CPU)
+
+Cameras: none (state only)
+
+State (25 values)
+  obs   25  privileged simulator state in the robot base frame: tcp_x, tcp_y, tcp_z, finger_width, yaw_to_goal, goal_dx, goal_dy, goal_dz, target_dx, target_dy, target_dz, part_half_z, part_half_width, gripper_command, phase_pick, phase_place, phase_done, task_0, task_1, task_2, task_3, task_4, task_5, task_6, task_7
+
+Instruction
+  free text
+
+Actions (10 per chunk, 0.33 s at 30 Hz)
+  tcp_delta    3  metres, target minus current TCP, robot base frame
+  yaw_delta    1  radians, gripper yaw goal minus current yaw
+  gripper      1  probability of closing (close above 0.5)
+  …
+```
+
+Then the closed loop:
+
+```console
+$ tt robotics sim http://127.0.0.1:21060
+ ✓ Ran TT-Robotics reference policy (CPU) in the Robot Lab's scene for 1 episode  4.7s
+   episode 0: 540/540 control steps (18.0 s simulated), 108 queries (client p50 1.4 ms, server 0.4, device 0.3), 0 holds
+   a smoke test: no task check, so no task success (add --task-check to measure it)
+   video   ~/.tt-robotics/data/sim/sim_20261210-222402-tt-robotics-reference/tt-robotics-reference.mp4
+   result  ~/.tt-robotics/data/sim/sim_20261210-222402-tt-robotics-reference/result.json
+```
+
+The whole episode ran: 540 control steps at 30 Hz (18 s of simulated time), 108 queries to the policy (one every 5
+steps, pipelined so the arm never waits), every one answered, no holds (steps where the arm had to stand still
+waiting for actions). Without `--task-check` this is a **smoke test**: the policy ran the arm through the whole
+episode, and nothing is claimed about the task. With it, the program's own check decides:
+
+```console
+$ tt robotics sim http://127.0.0.1:21060 --task-check --episodes 2 --no-video
+ ✓ Ran TT-Robotics reference policy (CPU) in the Robot Lab's scene for 2 episodes  1.2s
+   episode 0: 540/540 control steps (18.0 s simulated), 108 queries (client p50 0.5 ms, server 0.1, device 0.1), 0 holds
+   task check: 1/1 objects in their targets — done
+   episode 1: 540/540 control steps (18.0 s simulated), 108 queries (client p50 0.5 ms, server 0.1, device 0.1), 0 holds
+   task check: 1/1 objects in their targets — done
+   result  ~/.tt-robotics/data/sim/sim_20261210-222407-tt-robotics-reference/result.json
+```
+
+`--seconds` shortens each episode, `--requery N` sets the actions between queries (default half a chunk, at most 8),
+`--sync` waits for each answer instead of pipelining, and `--json` prints the result, which says `"smoke_test": true`
+and `"check": null` when no task check was asked for. MODEL is a URL, a name from `tt robotics status` or a Hub id;
+with one policy running it can be left out.
+
+A policy the scene cannot feed is refused, with what it needs and what the scene has, and nothing is sent to it.
+X-VLA's base checkpoint takes 8 state values and returns 20 raw model-space action values, which no simulated arm
+here can apply:
+
+```console
+$ tt robotics sim xvla-base-p150
+ ✗ Run xvla-base-p150 in the Robot Lab's scene  1.0s
+╭─ ✗ xvla-base-p150 needs what the simulated scene cannot give ────────────────────────────────────────────────────────╮
+│                                                                                                                      │
+│  state group 'state' of width 8: the scene supplies joint_position (7), gripper_position (1), eef_9d (9), obs (25);  │
+│  action groups {'actions': 20}: the scene applies joint_position (7) [+ gripper_position (1)] or tcp_delta (3) +     │
+│  yaw_delta (1) + gripper (1)                                                                                         │
+│  Nothing ran.                                                                                                        │
+│  → See what it takes: tt robotics spec xvla-base-p150                                                                │
+│                                                                                                                      │
+╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+$ echo $?
+7
+```
+
+The scene also supplies the DROID-style inputs GR00T N1.7 asks for (the loop was tested against a fake GR00T server),
+so a GR00T bundle can be driven here the day one serves on this box; today they stall at load.
 
 ## Reference
 
 ### `tt robotics sim`
 
-Run a policy in a simulator: play a trained checkpoint, measure it and film it.
+Run a policy in a simulator: a served policy in a closed loop, or a trained checkpoint; measure it, film it.
 
-`tt robotics sim [OPTIONS]`
+`tt robotics sim [OPTIONS] [MODEL]`. MODEL is a served policy: a name from `tt robotics status`, a Hub id or a URL
+(default: the one policy that runs). Or play a checkpoint with `--checkpoint`, or check a bridge with `--env`.
 
 | Option | What it does |
 |---|---|
 | `--checkpoint REF` | Play a checkpoint of `train`: a run id (`tr_…`), a run directory or a `model_<iteration>.pt` file. |
 | `--task NAME` | The task of a checkpoint that is not in a run directory. |
-| `--episodes N` | Episodes to measure (G1: robots; default 64). |
-| `--seed N` | Seed of the measured episodes (default 0). |
+| `--episodes N` | Episodes (default: 1 with a served policy, 64 for a checkpoint; G1: robots). |
+| `--seconds S` | A served policy: seconds per episode (default: the whole episode). |
+| `--task-check` | A served policy: say whether the program's tasks were done (without it the loop is a smoke test). |
+| `--requery N` | A served policy: actions between queries (default: half its chunk, at most 8). |
+| `--sync` | A served policy: wait for each answer instead of pipelining. |
+| `--seed N` | Seed of the first episode (default 0). |
 | `--no-video` | Measure only; no video. |
 | `--out DIR` | Directory for the video and the result (default: a new one under the data directory). |
 | `--env tcp://HOST:5555` | Check an environment served over tt_rsl_rl's bridge: what it serves, random steps, the round trip. |

@@ -16,10 +16,10 @@ in the order you use them. Every command has `--help` and a walkthrough written 
 | | `tt robotics serve MODEL` | Serve one on a chip: `tt serve` with the same flags, then the next steps | [First steps](docs/robotics/first-steps.md) |
 | | `tt robotics serve --stack FILE` | Several models from one tt-model deployment file; `stop --stack` stops what it started | [Stacks](docs/robotics/stacks.md) |
 | | `tt robotics status`, `stop`, `logs` | What runs on the box (each model, its chips, endpoint, health), stop it, read its log | [Run](docs/robotics/run.md) |
-| Train | `tt robotics train TASK` | Train a task with tt_rsl_rl on a free chip (or the CPU) and keep a checkpoint | [Train](docs/robotics/train.md) |
+| Train | `tt robotics train TASK` | Train a task with tt_rsl_rl on a free chip (or the CPU) and keep a checkpoint; `--take-chips` borrows served chips and restores them | [Train](docs/robotics/train.md) |
 | Integrate | `tt robotics spec`, `check` | What a served policy expects and returns; one checked request, failures named by field | [First steps](docs/robotics/first-steps.md) |
 | | `tt robotics bench` | Latency (client, server, device) and the control rate it sustains, alone or under load | [Reading bench](docs/robotics/bench.md) |
-| Simulate | `tt robotics sim` | Play a trained checkpoint in MuJoCo and film it; connect Isaac Sim over the env bridge | [Simulate](docs/robotics/sim.md) |
+| Simulate | `tt robotics sim` | Drive a simulated arm with a served policy in a closed loop; play a trained checkpoint and film it; connect Isaac Sim over the env bridge | [Simulate](docs/robotics/sim.md) |
 | Adapt | `tt robotics dataset validate`, `convert` | Check a LeRobot dataset or ROS 2 bag against a policy's spec; convert between them | [Datasets](docs/robotics/datasets.md) |
 | | `tt robotics finetune` | What fine-tuning a policy would need; not available on Tenstorrent hardware yet (exit 7) | [Fine-tuning](docs/robotics/finetune.md) |
 | Reference app | `tt robotics demo up`, `down`, `status`, `ui` | Start, stop and look at the reference app below | [The reference app](docs/robotics/demo.md) |
