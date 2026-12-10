@@ -140,9 +140,23 @@ def test_an_old_state_directory_is_used_in_place_until_a_new_one_exists(tmp_path
     assert _legacy.default_home() == tmp_path / ".tt-robotics"          # nothing exists: the new name
     (tmp_path / ".tacit").mkdir()
     assert _legacy.default_home() == tmp_path / ".tacit"
+    assert capsys.readouterr().err == ""          # choosing the home says nothing: it runs for every command
+    _legacy.home_notice()                         # a command that reads the state says it
     assert "reading the old state directory" in capsys.readouterr().err
     (tmp_path / ".tt-robotics").mkdir()
     assert _legacy.default_home() == tmp_path / ".tt-robotics"          # the new one wins as soon as it exists
+
+
+def test_the_old_home_is_named_only_by_commands_that_read_state(tmp_path, monkeypatch):
+    """lead, 19:14 UTC: every command printed it, --help and list too. Now only demo …, status, stop, logs; once."""
+    monkeypatch.setattr(_legacy, "_old_home", tmp_path / ".tacit")        # what default_home() records for ~/.tacit
+    for args, says in ((["--help"], False), (["--version"], False), (["list", "--help"], False), (["demo", "--help"], False),
+                       (["demo", "recipes"], True), (["demo", "recipes", "--json"], False)):
+        monkeypatch.setattr(_legacy, "_told", False)
+        monkeypatch.setattr(sys, "argv", ["tt-robotics", *args])          # as a real run has them (--json: silent)
+        res = _invoke(*args)
+        assert ("reading the old state directory" in res.stderr) is says, (args, res.stderr)
+        assert res.stderr.count("reading the old state directory") <= 1
 
 
 def test_the_old_database_is_kept_until_a_new_one_exists(tmp_path):
