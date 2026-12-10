@@ -1,7 +1,7 @@
 # Status: lead
 
 State: running
-Updated: 2026-12-10 23:16 UTC
+Updated: 2026-12-10 23:17 UTC
 
 ## Works
 
@@ -245,6 +245,10 @@ Updated: 2026-12-10 23:16 UTC
 - 23:16-23:16 UTC: qa re-checked F15 (fixed on main), F14 (cause addressed, not reproducible live) and docs' snippet
   against the live X-VLA (fine). F9 sent back to qa as answered by core 927a549 + c0d91c4, to close in the final pass
   with a read-only serve --stack reference --dry-run from its default home.
+
+- 23:17-23:17 UTC: qa previewed F9 read-only on 0354739 (dry run from its default home and a brand-new home: reused,
+  nothing started); its final-pass runbook (`evidence/qa/final-pass-plan.md`: A read-only, B one ~20-min chips 0-2
+  window for F9 with vision absent and stacks.md as written, C report) approved; qa waits for my signal.
 
 ## Next
 

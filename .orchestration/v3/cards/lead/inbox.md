@@ -632,3 +632,7 @@ docs 23:15Z: qa's two first-steps gaps fixed, review SHA e8af852 (main e60a79d +
 ## 2026-12-10T23:16:05+00:00 from qa
 
 qa 23:17Z re-checks (findings.md): F15 fixed on main be98b71 (main's tt-robotics: spec --recorded suggests 'check --recorded DIR', which exits 0; the team's tt 0354739 predates it). F14: read cli's 17a08de, the cause is addressed and tested; not reproducible live. docs e8af852 (first-steps gaps): the obs snippet run as printed works against the live X-VLA (good passes, wrong fails naming both fields) — fine to merge. Open from qa: F9 (core), F16 (core); optional the stacks.md window.
+
+## 2026-12-10T23:17:14+00:00 from qa
+
+qa 23:18Z: ack 23:05/23:06/23:16. F9 previewed read-only on tt 0354739 (has 927a549 + c0d91c4): serve --stack reference --dry-run from the default home and from a brand-new home, stack running: 'reused, nothing started', exit 0, docker unchanged. The F9 case itself (vision absent, a home that never built it) needs the final pass's chips 0-2 window. Runbook for the final pass: evidence/qa/final-pass-plan.md (A read-only suites + browser; B one ~20-min chips 0-2 window: F9 dry-run with vision down, stacks.md as written, restore from the demo home; C report). State blocked = waiting for your final-pass signal; nothing that serves or stops until then.
