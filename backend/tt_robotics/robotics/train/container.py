@@ -76,10 +76,19 @@ unset TT_MESH_ID TT_MESH_HOST_RANK TT_MESH_GRAPH_DESC_PATH TT_METAL_VISIBLE_DEVI
 """
 
 
-def python_home(tool: _tool.Tool) -> Path:
-    """The interpreter installation the tool's venv points at (uv's managed CPython), to mount next to the venv."""
-    real = Path(os.path.realpath(tool.python))
-    return real.parents[1]          # <python>/bin/python3.12 -> <python>
+def python_mounts(tool: _tool.Tool) -> list[tuple[Path, Path]]:
+    """(host, container) mounts of the interpreter the tool's venv points at: uv's managed CPython, at its real
+    directory and at the version-agnostic link the venv names (`cpython-3.12-…` -> `cpython-3.12.14-…`)."""
+    real = Path(os.path.realpath(tool.python)).parents[1]          # <python>/bin/python3.12 -> <python>
+    mounts = [(real, real)]
+    try:
+        cfg = dict(line.split(" = ", 1) for line in (tool.venv / "pyvenv.cfg").read_text().splitlines() if " = " in line)
+        named = Path(cfg["home"]).parent
+        if named != real:
+            mounts.append((real, named))
+    except (OSError, KeyError, ValueError):
+        pass
+    return mounts
 
 
 def argv(run_id: str, chips: list[int], tool: _tool.Tool, out: Path, driver: Path, spec_json: str, *,
@@ -89,7 +98,6 @@ def argv(run_id: str, chips: list[int], tool: _tool.Tool, out: Path, driver: Pat
     uid = os.getuid() if uid is None else uid
     gid = os.getgid() if gid is None else gid
     cache = tool.root / "cache" / ("chips-" + "-".join(map(str, chips)))
-    home = python_home(tool)
     a = ["docker", "run", "--rm", "-i", "--name", name(run_id), "--label", f"{LABEL}={run_id}",
          "--label", f"{LABEL}.devices={','.join(map(str, chips))}", "--user", f"{uid}:{gid}", "--ipc", "host",
          "--security-opt", "label=disable"]
@@ -97,8 +105,10 @@ def argv(run_id: str, chips: list[int], tool: _tool.Tool, out: Path, driver: Pat
         a += ["--device", f"/dev/tenstorrent/{c}"]
     if hugepages.exists():
         a += ["-v", f"{hugepages}:{hugepages}"]
-    for path, mode in ((tool.venv, "ro"), (tool.src, "ro"), (home, "ro"), (driver.parent, "ro"), (out, "rw"), (cache, "rw")):
-        a += ["-v", f"{path}:{path}:{mode}"]
+    mounts = [(tool.venv, tool.venv, "ro"), (tool.src, tool.src, "ro"), *((h, c, "ro") for h, c in python_mounts(tool)),
+              (driver.parent, driver.parent, "ro"), (out, out, "rw"), (cache, cache, "rw")]
+    for host, inside, mode in mounts:
+        a += ["-v", f"{host}:{inside}:{mode}"]
     env = {"HOME": str(out), "PYTHONDONTWRITEBYTECODE": "1", "TT_METAL_CACHE": str(cache / "tt_metal"),
            "TT_METAL_LOGS_PATH": str(out / "tt_logs"),
            "TTNN_CONFIG_OVERRIDES": ('{"cache_path": "%s", "model_cache_path": "%s", "tmp_dir": "%s", "root_report_path": "%s"}'

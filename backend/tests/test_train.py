@@ -106,8 +106,8 @@ def test_a_plan_takes_the_tasks_defaults_and_the_jobs_options():
     assert p.out.parent == train.runs_dir() and p.id.startswith("tr_") and p.id.endswith("-cartpole")
 
 
-def test_the_g1_task_needs_the_g1_component():
-    assert train.plan(train.job_from_options("g1-walk", backend="cpu")).components == {"base", "g1"}
+def test_the_g1_task_needs_the_sim_component():
+    assert train.plan(train.job_from_options("g1-walk", backend="cpu")).components == {"base", "sim"}
 
 
 def test_a_plans_job_reads_back_into_the_same_plan():
@@ -150,11 +150,11 @@ def test_installed_components_follow_the_pins(home):
     m = tool.read_manifest()
     m["components"]["tt"]["pins"] = "old"
     tool.Tool(tool.tool_dir()).manifest_path.write_text(json.dumps(m))
-    assert tool.installed() == {"base", "g1"}
+    assert tool.installed() == {"base", "sim"}
     m["commit"] = "0" * 40
     tool.Tool(tool.tool_dir()).manifest_path.write_text(json.dumps(m))
     assert tool.installed() == set()
-    assert tool.status()["components"] == {"base": False, "tt": False, "g1": False}
+    assert tool.status()["components"] == {"base": False, "tt": False, "sim": False}
 
 
 def _record_steps(monkeypatch) -> list[str]:
@@ -414,7 +414,12 @@ def test_a_machine_without_chips_says_so(home, fake_box, monkeypatch):
 def test_the_container_sees_only_its_chips_and_writes_only_the_run(tmp_path):
     t = tool.Tool(tmp_path / "tool")
     (t.venv / "bin").mkdir(parents=True)
-    t.python.write_text("")
+    py, named = tmp_path / "uv" / "cpython-3.12.14-linux", tmp_path / "uv" / "cpython-3.12-linux"   # uv's layout
+    (py / "bin").mkdir(parents=True)
+    (py / "bin" / "python3.12").write_text("")
+    named.symlink_to(py)
+    t.python.symlink_to(named / "bin" / "python3.12")
+    (t.venv / "pyvenv.cfg").write_text(f"home = {named / 'bin'}\nversion_info = 3.12.14\n")
     hp = tmp_path / "hugepages-1G"
     hp.mkdir()
     out, driver = tmp_path / "run", tmp_path / "pkg" / "driver.py"
@@ -423,7 +428,7 @@ def test_the_container_sees_only_its_chips_and_writes_only_the_run(tmp_path):
     assert [a[i + 1] for i, x in enumerate(a) if x == "--device"] == ["/dev/tenstorrent/2", "/dev/tenstorrent/3"]
     mounts = [a[i + 1] for i, x in enumerate(a) if x == "-v"]
     cache = t.root / "cache" / "chips-2-3"
-    assert mounts == [f"{hp}:{hp}", f"{t.venv}:{t.venv}:ro", f"{t.src}:{t.src}:ro", f"{t.venv}:{t.venv}:ro",
+    assert mounts == [f"{hp}:{hp}", f"{t.venv}:{t.venv}:ro", f"{t.src}:{t.src}:ro", f"{py}:{py}:ro", f"{py}:{named}:ro",
                       f"{driver.parent}:{driver.parent}:ro", f"{out}:{out}:rw", f"{cache}:{cache}:rw"]
     assert a[a.index("--user") + 1] == "1002:1003" and a[a.index("--name") + 1] == "tt-robotics-train-20261210-180000-cartpole"
     assert "--privileged" not in a and not any(m.startswith("/dev/tenstorrent:") for m in mounts)
@@ -477,7 +482,7 @@ def test_the_train_api_lists_tasks_and_runs(home, tmp_path):
     c = TestClient(app)
     tasks = c.get("/api/robotics/train/tasks").json()
     assert [t["name"] for t in tasks["tasks"]] == ["cartpole", "pendulum", "tracking12", "g1-walk"]
-    assert tasks["tasks"][3]["needs"] == ["base", "g1"] and tasks["tool"]["components"] == {"base": True, "tt": True, "g1": True}
+    assert tasks["tasks"][3]["needs"] == ["base", "sim"] and tasks["tool"]["components"] == {"base": True, "tt": True, "sim": True}
     assert c.get("/api/robotics/train/runs").json() == {"runs": []}
     rec = train.run(train.plan(_cpu_job(iterations=2)), Ui())
     runs = c.get("/api/robotics/train/runs").json()["runs"]
