@@ -161,6 +161,6 @@ real browser on the real backend (v3 D14).
 | # | Done means | How | Status |
 |---|---|---|---|
 | 706.1 | Public in the tenstorrent org, OSPO review passed | | NOT RUN: Needs you (user deferred it) |
-| 706.2 | A tagged release that `demo up` can fetch on a clean box | local tag; the forwarder installs from it locally; fetch from GitHub: Needs you (push) | PENDING |
+| 706.2 | A tagged release that `demo up` can fetch on a clean box | local tag; the forwarder installs from it locally; fetch from GitHub: Needs you (push) | PASS locally, fetch from GitHub NOT RUN: Needs you (push). Local tag `v2.1.0b1` = release commit `1e4a07f` (main 2e3d9d5 plus the built web UI; the wheel builds with the UI inside, `deploy/release.sh`); tt-cli's branch pins it (cli 3deb3b0) and the team's tt installs exactly it (`tt robotics --version` = 2.1.0b1 (1e4a07f)); the reference app on :8711 runs from it |
 | 706.3 | README and `demo up` say HaMeR/MANO and VGGT are non-commercial | human | PASS: the README says HaMeR (MANO) and VGGT are non-commercial (main 8136eed), and `demo status` prints the licences line (`HaMeR/MANO and VGGT: non-commercial · S2 Pro: Fish Audio Research Licence`; lead `evidence/lead/core8-docs-pass.txt`) |
 | 706.4 | No dependency on a private tt-model build | tt-model main d121c50 + tt-cohost since v2 upstream | PASS (v2 evidence/upstream); re-checked by core |
