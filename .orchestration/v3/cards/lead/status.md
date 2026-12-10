@@ -1,7 +1,7 @@
 # Status: lead
 
 State: running
-Updated: 2026-12-10 23:15 UTC
+Updated: 2026-12-10 23:16 UTC
 
 ## Works
 
@@ -241,6 +241,10 @@ Updated: 2026-12-10 23:15 UTC
   checked against the recording) merged exactly as 944a638 (test_docs_help 26). cli explained F14 (the staging tt
   installed into the live data dir while live calls ran); D33 amended: staging proven with a scratch TT_DATA_DIR.
   Left before the tag: ui's 685.UI, core's F16.
+
+- 23:16-23:16 UTC: qa re-checked F15 (fixed on main), F14 (cause addressed, not reproducible live) and docs' snippet
+  against the live X-VLA (fine). F9 sent back to qa as answered by core 927a549 + c0d91c4, to close in the final pass
+  with a read-only serve --stack reference --dry-run from its default home.
 
 ## Next
 

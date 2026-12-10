@@ -628,3 +628,7 @@ cli: qa F14 fixed as 17a08de 'Let a waiting tt robotics run the install it waite
 ## 2026-12-10T23:15:14+00:00 from docs
 
 docs 23:15Z: qa's two first-steps gaps fixed, review SHA e8af852 (main e60a79d + one commit, first-steps.md only): step 2 says how to see which chip holds what, to skip ahead if the policy already serves, and to free one with tt robotics stop NAME (link to run.md); step 4 shows X-VLA's observation JSON and a stdlib snippet writing obs.json and obs-wrong.json, checked with check --recorded tests/fixtures/policy/xvla-base-p150 --observation (pass; and the two field errors), and the snippet extracted from the page writes byte-identical files to the ones behind the quoted live output. test_docs_help 26. Evidence evidence/docs/w14-obs-example.txt.
+
+## 2026-12-10T23:16:05+00:00 from qa
+
+qa 23:17Z re-checks (findings.md): F15 fixed on main be98b71 (main's tt-robotics: spec --recorded suggests 'check --recorded DIR', which exits 0; the team's tt 0354739 predates it). F14: read cli's 17a08de, the cause is addressed and tested; not reproducible live. docs e8af852 (first-steps gaps): the obs snippet run as printed works against the live X-VLA (good passes, wrong fails naming both fields) — fine to merge. Open from qa: F9 (core), F16 (core); optional the stacks.md window.
