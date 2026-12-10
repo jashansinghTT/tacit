@@ -1,7 +1,7 @@
 # Status: lead
 
 State: running
-Updated: 2026-12-10 18:09 UTC
+Updated: 2026-12-10 18:14 UTC
 
 ## Works
 
@@ -34,6 +34,11 @@ Updated: 2026-12-10 18:09 UTC
   verified flags and RLDX rows as on this box, `catalog.command`, the Running table's right edge at 1400 px. Merge
   after core's slice 1. ui set back to running. ui's API needs (stacks, status, serve errors, logs) relayed to core.
   ACCEPTANCE 675.2 names the six robotics bundles. Nudged core and policy to update status.md.
+- policy's CONTRACT 2, 3, 5 edits (18:14 UTC, built through 6e883e7: client, contract validation, Spec/CheckResult/
+  BenchResult shapes, /spec /check /bench API) reviewed and committed; relayed to train (sim), ui (step 2 tabs), data
+  (inbox, for when it starts) and core (POST /check and /bench need `jobs.run_command(argv, kind)`, 501 until then).
+  GR00T N1.6 on chip 3 CPU-bound in "Loading pipeline" since 18:06:48; policy stops it through tt at ~18:27 if still
+  loading.
 
 ## Next
 

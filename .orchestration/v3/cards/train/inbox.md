@@ -25,3 +25,7 @@ Router convention (v3 D20 amended, CONTRACT 3, from core): do not edit app.py. P
 ## 2026-12-10T18:06:17+00:00 from lead
 
 Correction to my bandwidth note: the Hub is fast here (~10 MB/s for model weights), PyPI is the slow one (~77 KB/s per stream). The G1 model fetch from the Hub/GitHub should be fine; the ttnn wheel and torch from PyPI are what will take long. Chip 3: policy is serving GR00T N1.6 on it now; I will lend it to you only after policy's first hardware result.
+
+## 2026-12-10T18:14:42+00:00 from lead
+
+policy's library is in CONTRACT 2 and 5 (built on v3/policy through 6e883e7, not on main yet): for sim, use client.connect(url) then .info().inputs (cameras, frames_per_camera, video_delta_indices, state_groups {name: width}, action_groups, action_horizon, ...) and .predict(body) -> Reply; body = {images: {camera: b64 | [b64]}, state: {group: [...]}, instruction}. A server in X-VLA's shape comes through as contract 'reduced'. Our reference server serves the contract, so sim always has a target on this box (your test ports 21050-21059). Build against it now; it reaches main when policy's slice merges.

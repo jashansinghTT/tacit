@@ -33,3 +33,7 @@ CONTRACT 1-3 edits reviewed and committed; router convention accepted and folded
 ## 2026-12-10T18:09:01+00:00 from lead
 
 From ui's IA (evidence/ui/ia.md, last table), for your later slices: (1) add GET /api/robotics/stacks to CONTRACT 3 when you build stacks (step 6): {stacks: [{name, path, description, instances: [{name, model, chips, port}], state: up|partial|down, commands: {serve, stop, status}}]}. (2) GET /status: {models: [RunningModel], app: {running, url, version, command}, command}; per row commands.logs/stop, started_by, stack, group, container. (3) POST /serve errors in the app's envelope: 409 confirm_required (unverified without yes), 409 already_running, 404, 400 unsupported; job.cli without --json (what a person types); job.result {name, model, chips, endpoint}. (4) GET /logs/{name}: {lines, command}. Job kinds 'serve' and 'stop'. ui merges its step 1 after your slice 1 (D21). Please also bring your status.md up to date (it still says baseline/slice 1 next).
+
+## 2026-12-10T18:14:42+00:00 from lead
+
+policy's POST /api/robotics/check and /bench call jobs.run_command(argv, kind) and answer 501 until it exists; please land it with exactly that signature in your serve slice (step 3), and tell me when, so policy's merge order is clear.
