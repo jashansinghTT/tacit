@@ -126,3 +126,17 @@ def test_post_sim_checks_the_checkpoint_then_runs_the_command(home, monkeypatch)
     assert c.post("/api/robotics/sim", json={"checkpoint": "tr_nope"}).status_code == 400
     assert c.post("/api/robotics/sim", json={"model": "gr00t"}).status_code == 501
     assert c.post("/api/robotics/sim", json={}).status_code == 400 and len(started) == 1
+
+
+def test_sim_env_checks_an_environment_over_the_bridge(home, monkeypatch):
+    r = CliRunner().invoke(_app(), ["sim", "--env", "tcp://127.0.0.1:21050", "--steps", "20", "--json"], env=WIDE)
+    assert r.exit_code == 0, r.stderr
+    res = json.loads(r.stdout)
+    assert (res["kind"], res["endpoint"], res["state"]) == ("bridge", "tcp://127.0.0.1:21050", "done")
+    assert res["metrics"]["steps"] == 20 and res["metrics"]["num_envs"] == 2048
+    assert "answers" in r.stderr and "2048 environments, 12 actions" in r.stderr and "ready for `train --env`" in r.stderr
+    monkeypatch.setenv("FAKE_BRIDGE_BAD", "1")
+    r = CliRunner().invoke(_app(), ["sim", "--env", "tcp://127.0.0.1:21050"], env=WIDE)
+    assert r.exit_code == 1 and "did not pass" in r.stderr and "not finite" in r.stderr
+    r = CliRunner().invoke(_app(), ["sim", "--env", "gpu-host:5555"], env=WIDE)
+    assert r.exit_code == 2 and "Not a bridge address" in r.stderr

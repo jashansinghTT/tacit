@@ -330,7 +330,7 @@ def test_list_json_names_every_task_and_what_is_installed(home):
     r = CliRunner().invoke(_app(), ["train", "--list", "--json"])
     assert r.exit_code == 0, r.output
     data = json.loads(r.stdout)
-    assert [t["name"] for t in data["tasks"]] == ["cartpole", "pendulum", "tracking12", "g1-walk"]
+    assert [t["name"] for t in data["tasks"]] == ["cartpole", "pendulum", "tracking12", "g1-walk", "remote"]
     assert data["tool"]["commit"] == tool.COMMIT and data["tool"]["components"]["base"] is True
 
 
@@ -481,7 +481,7 @@ def test_the_train_api_lists_tasks_and_runs(home, tmp_path):
     app.include_router(api.router)
     c = TestClient(app)
     tasks = c.get("/api/robotics/train/tasks").json()
-    assert [t["name"] for t in tasks["tasks"]] == ["cartpole", "pendulum", "tracking12", "g1-walk"]
+    assert [t["name"] for t in tasks["tasks"]] == ["cartpole", "pendulum", "tracking12", "g1-walk", "remote"]
     assert tasks["tasks"][3]["needs"] == ["base", "sim"] and tasks["tool"]["components"] == {"base": True, "tt": True, "sim": True}
     assert c.get("/api/robotics/train/runs").json() == {"runs": []}
     rec = train.run(train.plan(_cpu_job(iterations=2)), Ui())
@@ -581,3 +581,26 @@ def test_the_sfpi_version_comes_from_its_compiler(tmp_path):
     gcc.chmod(0o755)
     assert tool._sfpi_version(tmp_path / "sfpi") == "7.89.0"
     assert tool._sfpi_version(tmp_path / "none") is None
+
+
+def test_train_env_trains_an_environment_served_over_the_bridge(home, tmp_path):
+    r = CliRunner().invoke(_app(), ["train", "--env", "tcp://127.0.0.1:21050", "--backend", "cpu", "--iterations", "3",
+                                    "--out", str(tmp_path / "run"), "--json"], env=WIDE)
+    assert r.exit_code == 0, r.stderr
+    rec = json.loads(r.stdout)
+    assert (rec["task"], rec["state"], rec["iteration"]) == ("remote", "done", 3)
+    assert rec["job"]["inputs"] == {"task": "remote", "config": {"backend": "cpu", "iterations": 3, "env": "tcp://127.0.0.1:21050"}}
+    assert "the environment at tcp://127.0.0.1:21050" in r.stderr
+    r = CliRunner().invoke(_app(), ["train", "--env", "tcp://127.0.0.1:21050/nocfg", "--backend", "cpu", "--iterations", "3",
+                                    "--out", str(tmp_path / "run2"), "--json"], env=WIDE)
+    assert r.exit_code == 1 and "sent no rsl_rl 5.x training configuration" in json.loads(r.stdout)["error"]["message"]
+
+
+@pytest.mark.parametrize("args, words", [
+    (["remote", "--backend", "cpu"], "needs the environment's address"),
+    (["cartpole", "--env", "tcp://h:1", "--backend", "cpu"], "--env is for the remote task"),
+    (["--env", "gpu-host:5555", "--backend", "cpu"], "Not a bridge address"),
+])
+def test_the_remote_task_needs_a_bridge_address_and_only_it_takes_one(home, args, words):
+    r = CliRunner().invoke(_app(), ["train", *args], env=WIDE)
+    assert r.exit_code == 2 and words in r.stderr

@@ -34,7 +34,7 @@ DRIVER = Path(__file__).with_name("driver.py")
 # abandoned with a card naming the chips.
 OPEN_TIMEOUT_S = float(os.environ.get("TT_ROBOTICS_TRAIN_OPEN_TIMEOUT", "120"))
 BACKENDS = ("tt", "cpu")
-JOB_CONFIG_KEYS = ("backend", "chips", "iterations", "envs", "steps", "seed", "save_every", "threads")
+JOB_CONFIG_KEYS = ("backend", "chips", "iterations", "envs", "steps", "seed", "save_every", "threads", "env")
 
 
 @dataclass(frozen=True)
@@ -76,6 +76,13 @@ TASKS: tuple[Task, ...] = (
          4096, 24, 1500, 100, ("sim",),
          "walks at 0.39 and 0.78 m/s when asked for 0.4 and 0.8; 1.35 s per iteration on one chip, 3.9 s with "
          "upstream PPO on the CPU (tt_rsl_rl's run: 28 min on 8 chips)"),
+    Task("remote", "An environment served over tt_rsl_rl's bridge", "remote",
+         "An Isaac Lab task (or any rsl_rl environment) served on another machine, e.g. a GPU host, by tt_rsl_rl's "
+         "isaac_env_server.py (--env tcp://HOST:5555); its size and training configuration come from the server, PPO runs "
+         "here.",
+         0, 0, 100, 50, ("sim",),
+         "tt_rsl_rl's loopback check: tracking12 over the bridge trains exactly as in process (83 s vs 77 s for 300 "
+         "iterations on one chip)"),
 )
 
 
@@ -114,6 +121,7 @@ class Plan:
     id: str
     out: Path
     inputs_config: dict = field(default_factory=dict)
+    endpoint: str | None = None          # the remote task: tt_rsl_rl's env bridge (ZeroMQ), e.g. tcp://gpu-host:5555
 
     @property
     def mesh(self) -> tuple[int, int] | None:
@@ -134,7 +142,7 @@ class Plan:
         """What driver.py reads."""
         return {"task": self.task.name, "env": self.task.env, "backend": self.backend, "mesh": list(self.mesh) if self.mesh else None,
                 "iterations": self.iterations, "num_envs": self.num_envs, "num_steps": self.num_steps, "seed": self.seed,
-                "save_every": self.save_every, "threads": self.threads, "log_dir": str(self.out)}
+                "save_every": self.save_every, "threads": self.threads, "log_dir": str(self.out), "endpoint": self.endpoint}
 
     def job(self, checkpoint: str | None = None) -> dict:
         """The job (CONTRACT 6) this run is: what `train --job FILE` reads back to run it again."""
@@ -189,11 +197,19 @@ def plan(job: dict, *, out: Path | None = None) -> Plan:
         return v
 
     iterations = positive("iterations", t.iterations)
-    num_envs = positive("envs", t.num_envs)
-    num_steps = positive("steps", t.num_steps)
+    num_envs = positive("envs", t.num_envs, minimum=0 if t.env == "remote" else 1)
+    num_steps = positive("steps", t.num_steps, minimum=0 if t.env == "remote" else 1)
     seed = positive("seed", 0, minimum=0)
     save_every = positive("save_every", t.save_every)
     threads = positive("threads", min(8, os.cpu_count() or 1))
+    endpoint = cfg.get("env")
+    if t.env == "remote" and not endpoint:
+        raise Failure("The remote task needs the environment's address", detail="--env tcp://HOST:5555 (tt_rsl_rl's isaac_env_server.py).",
+                      code=2)
+    if endpoint and t.env != "remote":
+        raise Failure(f"--env is for the remote task, not {t.name}", detail=f"{t.name} runs its environment here.", code=2)
+    if endpoint and not re.fullmatch(r"(tcp|ipc)://\S+", str(endpoint)):
+        raise Failure(f"Not a bridge address: {endpoint!r}", detail="Like tcp://gpu-host:5555 or tcp://127.0.0.1:5555.", code=2)
     chips = _chips(cfg.get("chips"))
     if backend == "cpu" and chips:
         raise Failure("--chips needs the tt backend", detail="The cpu backend trains with upstream PPO on the CPU and uses no chip.", code=2)
@@ -207,7 +223,8 @@ def plan(job: dict, *, out: Path | None = None) -> Plan:
         if out.exists() and any(out.iterdir()):
             raise Failure(f"The output directory {tilde(out)} is not empty", detail="A run writes its checkpoints and metrics there.",
                           actions=["Pick a new directory, or leave out --out"], code=2)
-    return Plan(t, backend, chips, iterations, num_envs, num_steps, seed, save_every, threads, rid, out, inputs_config=cfg)
+    return Plan(t, backend, chips, iterations, num_envs, num_steps, seed, save_every, threads, rid, out, inputs_config=cfg,
+                endpoint=endpoint)
 
 
 def busy_failure(busy: dict, t: Task) -> Failure:
@@ -241,7 +258,7 @@ def _pick_chips(t: Task, wanted: list[int], num_envs: int) -> list[int]:
     busy = {c: held[c] for c in wanted if held.get(c) is not None}
     if busy:                                   # said before anything is installed; the claim checks again, race-free
         raise busy_failure(busy, t)
-    if num_envs % (32 * len(wanted)):
+    if num_envs and num_envs % (32 * len(wanted)):
         raise Failure(f"--envs must be a multiple of {32 * len(wanted)} on {len(wanted)} chip{'s' if len(wanted) > 1 else ''}",
                       detail=f"got {num_envs}: each chip takes a multiple of 32 environments.", code=2)
     return wanted

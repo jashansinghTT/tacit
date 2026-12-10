@@ -14,6 +14,8 @@ The checkpoint (upstream rsl_rl format, from a CPU or a chip run alike) is loade
   g1                              tt_rsl_rl's MuJoCo G1 and its own evaluation and rendering (rsl_rl_tt/demos/g1_render.py):
                                   velocity tracking error over its command schedule, and a video of one robot (EGL)
 
+With `"mode": "bridge"` it checks an environment served over tt_rsl_rl's env bridge instead (`check_bridge`).
+
 Output: JSON lines on stdout (`start`, `measured`, `video`, `done` with the result, or `error`); the libraries' output
 goes to stderr. This file imports nothing from tt_robotics."""
 from __future__ import annotations
@@ -149,6 +151,54 @@ def play_test_task(spec: dict) -> dict:
     return result
 
 
+# ------------------------------------------------------------------------------------------- an environment over the bridge
+def check_bridge(spec: dict) -> dict:
+    """Connect to an environment served by tt_rsl_rl's isaac_env_server.py (Isaac Lab on a GPU host, or its loopback
+    test environments), say what it serves and check `steps` random steps: shapes, dtypes, finite values, the round trip.
+    The server is left running (a training run uses it next)."""
+    import numpy as np
+    import torch
+    from rsl_rl_tt.bridge.client import RemoteVecEnv
+
+    env = RemoteVecEnv(spec["endpoint"], timeout_s=spec.get("timeout_s", 30.0))
+    cfg = env.agent_cfg or {}
+    n, na = env.num_envs, env.num_actions
+    mel = env.max_episode_length
+    problems: list[str] = []
+
+    def look(obs, where: str) -> None:
+        for g, t in obs.items():
+            if tuple(t.shape) != (n, *env.obs_shapes[g]):
+                problems.append(f"{where}: observation group {g!r} has shape {tuple(t.shape)}, expected {(n, *env.obs_shapes[g])}")
+            if t.dtype != torch.float32:
+                problems.append(f"{where}: observation group {g!r} is {t.dtype}, expected float32")
+            if not bool(torch.isfinite(t).all()):
+                problems.append(f"{where}: observation group {g!r} has values that are not finite")
+
+    look(env.get_observations(), "start")
+    gen = torch.Generator().manual_seed(spec["seed"])
+    with torch.inference_mode():
+        for i in range(spec["steps"]):
+            obs, rew, dones, extras = env.step(torch.rand(n, na, generator=gen) * 2 - 1)
+            look(obs, f"step {i + 1}")
+            if tuple(rew.shape) != (n,) or not bool(torch.isfinite(rew).all()):
+                problems.append(f"step {i + 1}: rewards have shape {tuple(rew.shape)} or values that are not finite")
+            if dones.dtype != torch.long:
+                problems.append(f"step {i + 1}: dones are {dones.dtype}, expected int64 (rsl_rl's convention)")
+            if len(problems) > 10:
+                break
+    rtt = np.asarray(env.stats.step_rtt_s) * 1000
+    steps = max(1, env.stats.calls.get("step", 0))
+    return {"endpoint": spec["endpoint"], "num_envs": n, "num_actions": na,
+            "obs_shapes": {g: list(v) for g, v in env.obs_shapes.items()},
+            "max_episode_length": int(mel) if not hasattr(mel, "shape") or getattr(mel, "ndim", 0) == 0 else [int(x) for x in mel[:4]],
+            "agent_cfg": bool(cfg), "agent_cfg_rsl_rl_5": all(k in cfg for k in ("actor", "critic", "obs_groups", "algorithm")),
+            "steps": int(env.stats.calls.get("step", 0)),
+            "round_trip_ms": {"median": round(float(np.median(rtt)), 2), "p95": round(float(np.percentile(rtt, 95)), 2)} if rtt.size else None,
+            "bytes_per_step": int((env.stats.sent_bytes + env.stats.received_bytes) / steps),
+            "problems": problems[:10], "ok": not problems}
+
+
 # ------------------------------------------------------------------------------------------------------------- G1
 def play_g1(spec: dict) -> dict:
     os.environ.setdefault("MUJOCO_GL", "egl")
@@ -180,6 +230,11 @@ def main() -> int:
 
         torch.set_num_threads(spec.get("threads") or min(8, os.cpu_count() or 1))
         torch.manual_seed(spec["seed"])
+        if spec.get("mode") == "bridge":
+            emit("start", endpoint=spec["endpoint"], steps=spec["steps"])
+            metrics = check_bridge(spec)
+            emit("done", metrics=metrics, video=None, elapsed_s=round(time.time() - t0, 2))
+            return 0
         emit("start", task=spec["task"], env=spec["env"], checkpoint=spec["checkpoint"], episodes=spec["episodes"])
         metrics = play_g1(spec) if spec["env"] == "g1" else play_test_task(spec)
         emit("done", metrics=metrics, video=spec.get("video") if spec.get("video") and Path(spec["video"]).exists() else None,

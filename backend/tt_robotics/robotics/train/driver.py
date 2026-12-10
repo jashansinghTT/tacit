@@ -98,7 +98,23 @@ def _guard(spec: dict) -> None:
 def _build(spec: dict):
     """The environment and the rsl_rl 5 runner configuration of the task."""
     env_name, n_envs, n_steps, seed = spec["env"], spec["num_envs"], spec["num_steps"], spec["seed"]
-    if env_name == "g1":
+    if env_name == "remote":
+        # tt_rsl_rl's env bridge: the environment and the configuration it was set up with come from the server.
+        from rsl_rl_tt.bridge.client import RemoteVecEnv
+
+        env = RemoteVecEnv(spec["endpoint"], timeout_s=spec.get("bridge_timeout_s", 600.0))
+        cfg = dict(env.agent_cfg or {})
+        missing = [k for k in ("actor", "critic", "obs_groups", "algorithm") if k not in cfg]
+        if missing:
+            raise RuntimeError(f"the environment server at {spec['endpoint']} sent no rsl_rl 5.x training configuration "
+                               f"(missing {missing}); serve it with its agent configuration (tt_rsl_rl docs/porting/ISAAC_RUNBOOK.md)")
+        if n_steps:
+            cfg["num_steps_per_env"] = n_steps
+        cfg["save_interval"] = spec["save_every"]
+        cfg["logger"] = {"class_name": "rsl_rl_tt.testing.csv_writer:CsvLogWriter"}
+        if spec["backend"] == "cpu":
+            cfg["algorithm"] = {**cfg["algorithm"], "class_name": "PPO"}
+    elif env_name == "g1":
         from rsl_rl_tt.demos.g1_cfg import g1_train_cfg
         from rsl_rl_tt.demos.mujoco_g1 import MujocoG1VecEnv
 
@@ -175,8 +191,8 @@ def main() -> int:
 
         logger.log, runner.save = log, save
         emit("start", task=spec["task"], env=spec["env"], backend=spec["backend"], mesh=spec.get("mesh"), iterations=iterations,
-             num_envs=spec["num_envs"], num_steps=spec["num_steps"], seed=spec["seed"], threads=torch.get_num_threads(),
-             log_dir=str(log_dir), pid=os.getpid())
+             num_envs=getattr(env, "num_envs", spec["num_envs"]), num_steps=cfg.get("num_steps_per_env", spec["num_steps"]),
+             seed=spec["seed"], threads=torch.get_num_threads(), log_dir=str(log_dir), pid=os.getpid(), endpoint=spec.get("endpoint"))
         if _stop["requested"]:
             raise StopTraining()
         runner.learn(num_learning_iterations=iterations, init_at_random_ep_len=True)

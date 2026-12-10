@@ -97,6 +97,13 @@ def play(ref: str, ui: Ui, *, task_name: str | None = None, episodes: int | None
               f"{'MuJoCo G1' if t.env == 'g1' else t.env + ' environment'}", "episodes": spec["episodes"], "seed": seed,
               "state": "running", "metrics": None, "check": None, "video": None, "dir": str(out), "log": str(out / "sim.log"),
               "elapsed_s": None, "error": None}
+    _player(t_tool, spec, out, result, on_event)
+    (out / "result.json").write_text(json.dumps(result, indent=2) + "\n")
+    return result
+
+
+def _player(t_tool: tool.Tool, spec: dict, out: Path, result: dict, on_event: Callable[[dict], None]) -> None:
+    """Run player.py with the tool's interpreter, follow its events and fill `result` (state, metrics, check, video, error)."""
     env = {k: v for k, v in os.environ.items() if not k.startswith(("PYTHON", "VIRTUAL_ENV", "UV_"))}
     env.update(PYTHONUNBUFFERED="1", MUJOCO_GL=env.get("MUJOCO_GL", "egl"))
     with (out / "sim.log").open("ab") as log:
@@ -126,5 +133,29 @@ def play(ref: str, ui: Ui, *, task_name: str | None = None, episodes: int | None
         result.update(state="failed", error={"exit_code": code, "type": err.get("type"),
                                              "message": err.get("message") or f"the player exited with {code}",
                                              "evidence": "\n".join(lines[-3:])[-600:]})
+
+
+def check_env(endpoint: str, ui: Ui, *, steps: int = 50, seed: int = 0, timeout_s: float = 30.0, out: Path | None = None,
+              on_event: Callable[[dict], None] = lambda e: None) -> dict:
+    """Connect to an environment served over tt_rsl_rl's env bridge (Isaac Lab on a GPU host: its isaac_env_server.py)
+    and check it with random actions: what it serves, shapes, dtypes, finite values, round trip (SimResult, kind "bridge").
+    The server keeps running. Isaac Sim itself needs an NVIDIA GPU, which this box does not have (v3 D10)."""
+    import re
+
+    if not re.fullmatch(r"(tcp|ipc)://\S+", endpoint):
+        raise Failure(f"Not a bridge address: {endpoint!r}", detail="Like tcp://gpu-host:5555 or tcp://127.0.0.1:5555.", code=2)
+    t_tool = tool.ensure({"base", "sim"}, ui)
+    sid = time.strftime("sim_%Y%m%d-%H%M%S-bridge", time.gmtime())
+    out = Path(out).expanduser().resolve() if out else sims_dir() / sid
+    out.mkdir(parents=True, exist_ok=True)
+    spec = {"mode": "bridge", "endpoint": endpoint, "steps": steps, "seed": seed, "timeout_s": timeout_s}
+    result = {"id": sid, "kind": "bridge", "endpoint": endpoint, "where": "the environment: the server's machine; random "
+              "actions from here", "state": "running", "metrics": None, "check": None, "video": None, "dir": str(out),
+              "log": str(out / "sim.log"), "elapsed_s": None, "error": None}
+    _player(t_tool, spec, out, result, on_event)
+    if result["state"] == "done" and not (result["metrics"] or {}).get("ok", False):
+        result["state"] = "failed"
+        result["error"] = {"exit_code": 0, "type": "BridgeCheck", "message": "; ".join(result["metrics"]["problems"][:3]),
+                           "evidence": ""}
     (out / "result.json").write_text(json.dumps(result, indent=2) + "\n")
     return result

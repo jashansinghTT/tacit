@@ -84,7 +84,9 @@ def _list(json_out: bool) -> None:
     typer.echo(f"Training tasks (tt_rsl_rl {tool.short()}, {st['repo']}):")
     width = max(len(t.name) for t in train.tasks()) + 2
     for t in train.tasks():
-        typer.echo(f"  {t.name:<{width}}{t.title} · {t.num_envs} envs × {t.num_steps} steps × {t.iterations} iterations")
+        size = (f"{t.num_envs} envs × {t.num_steps} steps × {t.iterations} iterations" if t.num_envs else
+                "size and configuration from the server (--env tcp://HOST:5555)")
+        typer.echo(f"  {t.name:<{width}}{t.title} · {size}")
         typer.echo(f"  {'':<{width}}trained: {t.reference}")
     have = [c for c, ok in st["components"].items() if ok]
     ui.note(f"installed: {', '.join(have) if have else 'nothing yet (the first run installs it)'} · {tilde(st['path'])}")
@@ -114,7 +116,12 @@ def _train(job: dict, out: Path | None, json_out: bool) -> int:
     ui = Ui()
     p = train.plan(job, out=out)
     tool.ensure(p.components, ui)          # the first time: one line per install step, before the live line
-    ui.say(f"Training {p.task.name} on {p.where()}: {p.num_envs} envs × {p.num_steps} steps × {p.iterations} iterations, seed {p.seed}")
+    if p.endpoint:
+        ui.say(f"Training the environment at {p.endpoint} on {p.where()}: {p.iterations} iterations, seed {p.seed} "
+               "(its size and configuration come from the server)")
+    else:
+        ui.say(f"Training {p.task.name} on {p.where()}: {p.num_envs} envs × {p.num_steps} steps × {p.iterations} iterations, "
+               f"seed {p.seed}")
     ui.note(f"run {p.id} · {tilde(p.out)}")
     t0 = time.monotonic()
     prog = _Progress(ui, p.iterations)
@@ -144,7 +151,7 @@ def _train(job: dict, out: Path | None, json_out: bool) -> int:
 def register(app: typer.Typer) -> None:
     @app.command("train", rich_help_panel=PANEL)
     def train_cmd(
-        task: str = typer.Argument(None, help="The task to train (see --list): cartpole, pendulum, tracking12, g1-walk."),
+        task: str = typer.Argument(None, help="The task to train (see --list): cartpole, pendulum, tracking12, g1-walk, remote."),
         list_tasks: bool = typer.Option(False, "--list", help="List the tasks and what a trained run looks like, then exit."),
         backend: str = typer.Option(None, "--backend", help="tt: PPO on Blackhole chips (default). cpu: upstream rsl_rl PPO on the "
                                                             "CPU, the reference."),
@@ -156,6 +163,8 @@ def register(app: typer.Typer) -> None:
                                                      "directory under the data directory)."),
         job_file: Path = typer.Option(None, "--job", help="Run a job file ({\"kind\": \"train\", \"inputs\": {\"task\": …, "
                                                           "\"config\": {…}}, \"target\": \"local\"}); options given here override it."),
+        env: str = typer.Option(None, "--env", help="Train an environment served over tt_rsl_rl's bridge, e.g. Isaac Lab on a "
+                                                     "GPU host: tcp://HOST:5555 (the remote task)."),
         setup: bool = typer.Option(False, "--setup", help="Install tt_rsl_rl (what TASK needs, or everything) and exit."),
         json_out: bool = typer.Option(False, "--json", help="Print the run's record (TrainRun) as JSON on stdout."),
     ) -> None:
@@ -170,6 +179,8 @@ def register(app: typer.Typer) -> None:
             if setup:
                 _setup(task, backend or "tt", json_out)
                 return
+            if env and not task:
+                task = "remote"
             if job_file is not None:
                 job = train.read_job(job_file)
             elif task:
@@ -181,7 +192,8 @@ def register(app: typer.Typer) -> None:
             if task:
                 inputs["task"] = task
             cfg = inputs.setdefault("config", {})
-            for k, v in (("backend", backend), ("chips", chips), ("iterations", iterations), ("envs", envs), ("seed", seed)):
+            for k, v in (("backend", backend), ("chips", chips), ("iterations", iterations), ("envs", envs), ("seed", seed),
+                         ("env", env)):
                 if v is not None:
                     cfg[k] = v
             code = _train(job, out, json_out)

@@ -15,6 +15,14 @@ def emit(event, **data):
     print(json.dumps({"event": event, **data}), flush=True)
 
 
+if spec.get("mode") == "bridge":
+    emit("start", endpoint=spec["endpoint"], steps=spec["steps"])
+    bad = bool(os.environ.get("FAKE_BRIDGE_BAD"))
+    emit("done", metrics={"endpoint": spec["endpoint"], "num_envs": 2048, "num_actions": 12,
+                          "obs_shapes": {"policy": [36], "privileged": [48]}, "agent_cfg": True, "agent_cfg_rsl_rl_5": True,
+                          "steps": spec["steps"], "round_trip_ms": {"median": 0.7, "p95": 0.9}, "bytes_per_step": 500000,
+                          "problems": ["step 3: rewards have values that are not finite"] if bad else [], "ok": not bad})
+    sys.exit(0)
 emit("start", task=spec["task"], checkpoint=spec["checkpoint"], episodes=spec["episodes"])
 print("fake player: loading", spec["checkpoint"], file=sys.stderr, flush=True)
 if os.environ.get("FAKE_PLAYER_FAIL"):
