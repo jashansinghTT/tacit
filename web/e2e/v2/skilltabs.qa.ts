@@ -21,7 +21,7 @@ function deviation(info: TestInfo, description: string) {
 /** A processed skill (its Lesson tab has content): QA_SKILL_ID on the real stack, else the first listed one that is. */
 async function processedSkill(page: Page): Promise<string | null> {
   if (REAL && process.env.QA_SKILL_ID) return `/skills/${process.env.QA_SKILL_ID}`
-  await page.goto('/')
+  await page.goto('/skills')
   await page.waitForLoadState('networkidle')
   const re = /^\/skills\/[a-z]{2,5}_[0-9a-z]+/
   const hrefs = (await page.locator('a[href]').evaluateAll((as) => as.map((a) => a.getAttribute('href') ?? ''))).filter((h) => re.test(h))

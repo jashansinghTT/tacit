@@ -66,7 +66,7 @@ test('Box: four chips, one serve panel per group with its tt serve command, no r
 })
 
 test('Skills: table with pipeline dots that have text, and an empty state that names the command', async ({ page }, info) => {
-  await page.goto('/')
+  await page.goto('/skills')
   await page.waitForLoadState('networkidle')
   const table = page.getByRole('table').first()
   if (await table.count()) {
