@@ -914,8 +914,11 @@ def test_train_restore_finishes_what_a_killed_run_took_and_leaves_a_live_run_alo
 
 def test_a_stack_instance_that_could_not_be_served_again_is_refused_before_anything_stops(home, tmp_path, fake_box, served,
                                                                                          monkeypatch):
+    from tt_robotics.robotics import stacks
+
     vision = {"name": "tacit/cohost-vision", "container": "tt-model-cohost-vision-p150", "chips": [0], "port": 21000,
               "profile": "p150"}                                  # the reference stack's vision: a co-host built in a home
+    monkeypatch.setattr(stacks, "vision_manifests", lambda: [], raising=False)   # no home on this machine has its build
     fake_box["containers"].clear()
     state = tmp_path / "docker.json"
     state.write_text(json.dumps([vision, SPEECH, XVLA]))
