@@ -532,13 +532,15 @@ def test_bench_under_load_side_by_side(reference, monkeypatch):
     async def down():
         raise ConnectionError("refused")
 
-    monkeypatch.setattr(load, "perception_calls", lambda frame: {"rfdetr": ok, "vggt": down})
+    monkeypatch.setattr(load, "perception_calls", lambda frame: {"rfdetr": ok, "vggt": down, "gaze": ok})
+    monkeypatch.setattr(load, "healthy", lambda name: "/health answered 503" if name == "gaze" else None)
     b = bench.run(connect(reference), n=8, warmup=1, load=load.Load(cpu=1))
     assert b.load and b.loaded["errors"] == 0 and b.loaded["latency_ms"]["client"]["n"] == 8
     s = b.loaded["load"]
     assert s["cpu_processes"] == 1 and s["perception"]["requests"]["rfdetr"] >= 1
     assert s["loadavg_1m_before"] is not None and s["loadavg_1m"] is not None
     assert "refused" in s["perception"]["not_answering"]["vggt"] and "vggt" not in s["perception"]["requests"]
+    assert s["perception"]["not_answering"]["gaze"] == "/health answered 503" and not s["perception"]["stopped_because"]
     assert b.loaded["control"]["horizon"] == b.control["horizon"]
 
 
@@ -604,3 +606,34 @@ def test_load_defaults_to_half_the_cores_and_a_time_limit():
 
     ld = Load()
     assert ld.cpu == max(1, (os.cpu_count() or 2) // 2) and ld.seconds == 60.0
+
+
+def test_a_perception_model_that_stops_answering_stops_the_loaded_run(reference, monkeypatch):
+    """At most one request in flight per model; the first failure during the run stops the measurement at once and
+    the result says which model stopped answering."""
+    import asyncio
+    import time as _t
+
+    from tt_robotics.robotics.policy import bench, load
+
+    state = {"n": 0, "in_flight": 0, "max_in_flight": 0}
+
+    async def flaky():
+        state["in_flight"] += 1
+        state["max_in_flight"] = max(state["max_in_flight"], state["in_flight"])
+        try:
+            state["n"] += 1
+            await asyncio.sleep(0.05)
+            if state["n"] > 30:                 # about 1.5 s in: after the 1 s settle, mid-measurement
+                raise ConnectionError("co-host gone")
+        finally:
+            state["in_flight"] -= 1
+
+    monkeypatch.setattr(load, "perception_calls", lambda frame: {"vggt": flaky})
+    monkeypatch.setattr(load, "healthy", lambda name: None)
+    t0 = _t.monotonic()
+    b = bench.run(connect(reference), n=8000, warmup=0, load=load.Load(cpu=1, seconds=60))
+    assert _t.monotonic() - t0 < 20
+    s = b.loaded["load"]["perception"]
+    assert s["stopped_because"].startswith("vggt stopped answering (ConnectionError: co-host gone")
+    assert b.loaded["stopped_early"] and b.loaded["n"] < 8000 and b.n == 8000 and state["max_in_flight"] == 1

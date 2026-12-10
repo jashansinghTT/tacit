@@ -233,7 +233,9 @@ def _print_bench(b) -> None:
                        f"average {ld['loadavg_1m_before']} before, {ld['loadavg_1m']} at the end); perception "
                        f"requests: {per}", style="dim"))
         for name, why in ld["perception"]["not_answering"].items():
-            con.print(Text(f"  {'':<12}{name} not answering: {why}", style="dim"))
+            con.print(Text(f"  {'':<12}{name} left out, not answering before the run: {why}", style="dim"))
+        if ld["perception"]["stopped_because"]:
+            con.print(Text(f"  {'':<12}stopped early: {ld['perception']['stopped_because']}", style="yellow"))
     for label, c in [("control", b.control)] + ([("under load", b.loaded["control"])] if b.loaded else []):
         if not c:
             continue

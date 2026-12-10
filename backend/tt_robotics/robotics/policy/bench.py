@@ -93,9 +93,11 @@ def control(latency_p95_ms: float, horizon: int, execute: int | None = None, con
 
 
 def measure(client, body: dict, n: int, rate_hz: float | None = None, warmup: int = 3,
-            on_progress: Callable[[int, int], None] | None = None, max_s: float | None = None) -> dict:
+            on_progress: Callable[[int, int], None] | None = None, max_s: float | None = None,
+            stop=None) -> dict:
     """`n` queries of `body` (after `warmup` unrecorded ones): latencies, errors and the achieved rate. With `max_s`,
-    it stops at that many seconds; `n` in the result is what completed."""
+    it stops at that many seconds, and with `stop` (an Event) as soon as it is set; `n` in the result is what
+    completed."""
     for _ in range(warmup):
         r = client.predict(body)
         if not r.ok:
@@ -108,7 +110,7 @@ def measure(client, body: dict, n: int, rate_hz: float | None = None, warmup: in
     starts: list[float] = []
     t0 = time.perf_counter()
     for i in range(n):
-        if max_s is not None and i and time.perf_counter() - t0 >= max_s:
+        if (max_s is not None and i and time.perf_counter() - t0 >= max_s) or (stop is not None and stop.is_set()):
             break
         if period:
             delay = t0 + i * period - time.perf_counter()
@@ -130,6 +132,9 @@ def measure(client, body: dict, n: int, rate_hz: float | None = None, warmup: in
         if on_progress:
             on_progress(i + 1, n)
     done = len(starts)
+    if not done:
+        return {"latency_ms": {"client": None, "server": None, "device": None}, "errors": 0, "n": 0,
+                "stopped_early": True, "achieved_hz": None}
     if errors == done:
         raise BenchError(f"none of the {done} requests answered 200")
     span = starts[-1] - starts[0]                   # n starts span n - 1 intervals
@@ -164,7 +169,7 @@ def run(client, n: int = 50, rate_hz: float | None = None, warmup: int = 3, obse
     loaded = None
     if load is not None:
         with load:
-            m2 = measure(client, observation, n, rate_hz, 0, on_progress, max_s=load.seconds)
+            m2 = measure(client, observation, n, rate_hz, 0, on_progress, max_s=load.seconds, stop=load.aborted)
         l95b = (m2["latency_ms"]["client"] or m2["latency_ms"]["server"] or {}).get("p95")
         loaded = {**m2, "rate_hz": rate_hz, "load": load.summary(),
                   "control": control(l95b, inputs.action_horizon, execute, hz) if l95b else {}}

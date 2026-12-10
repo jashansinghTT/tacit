@@ -13,8 +13,10 @@ stopping waits at most STOP_S for a request in flight, so a loaded box (where ev
 stretch it.
 
 The perception requests are the reference app's own (RF-DETR objects, Gaze-LLE gaze, VGGT geometry on the vision
-co-host), sent back to back from two streams on a synthetic 640x480 frame. Models that do not answer are left out
-and named in the summary, so a box without the perception stack still gets the CPU load and says what it lacked.
+co-host) on a synthetic 640x480 frame, with at most one request in flight per model. Before the run each model must
+answer its /health and one request; those that do not are left out and named. During the run, the first request
+that fails or takes longer than REQUEST_TIMEOUT_S stops the whole loaded measurement (`aborted`), and the summary
+says which model stopped answering: a model under test is never pushed past the point where it stops answering.
 """
 from __future__ import annotations
 
@@ -28,6 +30,7 @@ import time
 
 PROBE_S = 20.0
 STOP_S = 10.0
+REQUEST_TIMEOUT_S = 15.0          # a perception request that takes longer counts as "stopped answering"
 
 
 def _spin(stop) -> None:
@@ -50,6 +53,26 @@ def _frame() -> str:
     return base64.b64encode(buf.getvalue()).decode("ascii")
 
 
+def _why(e: BaseException) -> str:
+    return "no answer in %.0f s" % REQUEST_TIMEOUT_S if isinstance(e, TimeoutError) else f"{type(e).__name__}: {e}"[:200]
+
+
+def healthy(name: str) -> str | None:
+    """None when the perception model `name` answers its /health with 200 now, else why not."""
+    import httpx
+
+    from ...config import endpoints
+
+    ep = endpoints().get(name)
+    if ep is None:
+        return "not in this recipe"
+    try:
+        r = httpx.get(ep.url.rstrip("/") + ep.health, timeout=3.0)
+    except httpx.HTTPError as e:
+        return f"/health: {type(e).__name__}"
+    return None if r.status_code == 200 else f"/health answered {r.status_code}"
+
+
 def perception_calls(frame: str) -> dict:
     """name -> async callable making one request of the reference app's perception pipeline."""
     from ...models import vision
@@ -62,13 +85,14 @@ def perception_calls(frame: str) -> dict:
 
 
 class Load:
-    def __init__(self, cpu: int | None = None, perception: bool = True, streams: int = 2, seconds: float = 60.0):
+    def __init__(self, cpu: int | None = None, perception: bool = True, seconds: float = 60.0):
         self.cpu = max(1, (os.cpu_count() or 2) // 2) if cpu is None else cpu
         self.seconds = seconds
         self.perception = perception
-        self.streams = streams
         self.requests: dict[str, int] = {}
-        self.errors: dict[str, str] = {}
+        self.not_answering: dict[str, str] = {}   # left out before the run, and why
+        self.stopped_because: str | None = None   # a model that stopped answering during the run
+        self.aborted = threading.Event()          # set with stopped_because: the measurement stops at once
         self._stop = threading.Event()
         self._procs: list = []
         self._threads: list[threading.Thread] = []
@@ -106,37 +130,43 @@ class Load:
         self._elapsed = time.monotonic() - self._t0
 
     async def _perceive(self, ready: threading.Event) -> None:
-        """Probe each perception call once (those that fail are named and left out), then run `streams` loops
-        over the answering ones until stopped."""
+        """Admit each model that answers /health and one request, then keep one request in flight per admitted
+        model until stopped; the first failure stops everything."""
         calls = {}
         try:
             for name, call in perception_calls(_frame()).items():
-                try:
-                    await call()
-                    calls[name] = call
-                except Exception as e:  # noqa: BLE001 - any failure means: not part of this load
-                    self.errors[name] = f"{type(e).__name__}: {e}"[:200]
+                why = await asyncio.to_thread(healthy, name)
+                if why is None:
+                    try:
+                        await asyncio.wait_for(call(), REQUEST_TIMEOUT_S)
+                        calls[name] = call
+                        continue
+                    except Exception as e:  # noqa: BLE001 - any failure means: not part of this load
+                        why = _why(e)
+                self.not_answering[name] = why
         finally:
             ready.set()
 
-        async def stream():
-            while calls and not self._stop.is_set():
-                for name, call in calls.items():
-                    if self._stop.is_set():
-                        break
-                    try:
-                        await call()
-                        self.requests[name] = self.requests.get(name, 0) + 1
-                    except Exception as e:  # noqa: BLE001
-                        self.errors[name] = f"{type(e).__name__}: {e}"[:200]
+        async def member(name: str, call) -> None:
+            while not self._stop.is_set():
+                try:
+                    await asyncio.wait_for(call(), REQUEST_TIMEOUT_S)
+                except Exception as e:  # noqa: BLE001
+                    if not self._stop.is_set():
+                        self.stopped_because = f"{name} stopped answering ({_why(e)})"
+                        self.aborted.set()
+                        self._stop.set()
+                    return
+                self.requests[name] = self.requests.get(name, 0) + 1
 
-        await asyncio.gather(*(stream() for _ in range(self.streams)))
+        await asyncio.gather(*(member(n, c) for n, c in calls.items()))
 
     def summary(self) -> dict:
         secs = getattr(self, "_elapsed", time.monotonic() - self._t0)
         return {"cpu_processes": self.cpu, "cores": os.cpu_count(),
                 "perception": {"requests": dict(self.requests),
                                "per_s": round(sum(self.requests.values()) / secs, 2) if secs else 0.0,
-                               "not_answering": dict(self.errors)},
+                               "in_flight_per_model": 1, "not_answering": dict(self.not_answering),
+                               "stopped_because": self.stopped_because},
                 "loadavg_1m_before": round(self._loadavg_before, 2) if self._loadavg_before is not None else None,
                 "loadavg_1m": round(self._loadavg[0], 2) if self._loadavg else None, "seconds": round(secs, 1)}
