@@ -175,6 +175,15 @@ def _print_check(r) -> None:
         con.print(Text(f"  payload   {tilde(r.payload)}", style="dim"))
 
 
+def _check_card(r) -> Failure:
+    """A failed check as a failure card (what a job shows): each problem by field."""
+    lines = [f"{e['field']}: {e['problem']}" + "".join(f"; {k} {e[k]}" for k in ("expected", "got")
+                                                       if e.get(k) is not None) for e in r.errors]
+    return Failure(f"Check failed: {len(r.errors)} problem(s) with {r.model or r.url}", detail="\n".join(lines[:12]),
+                   consequence="The observation was not sent." if not r.sent else "",
+                   actions=[f"tt robotics spec {r.url}" if not r.url.startswith("recorded:") else "tt robotics spec"])
+
+
 def _read_observation(path: Path | None) -> dict | None:
     if path is None:
         return None
@@ -298,7 +307,7 @@ def register(app: typer.Typer) -> None:
         except Failure as f:
             _fail(f, json_out)
         if json_out:
-            emit_json(r.to_dict())
+            emit_json(r.to_dict() if r.ok else {**r.to_dict(), "error": _check_card(r).to_dict()})
         else:
             _print_check(r)
         if print_curl and r.curl:

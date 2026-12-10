@@ -492,7 +492,7 @@ def test_api_spec_of_a_live_policy(api, live):
     assert r.status_code == 200
     s = r.json()
     assert s["horizon"] == 40 and [c["name"] for c in s["cameras"]] == ["exterior_image_1_left", "wrist_image_left"]
-    assert s["command"].endswith(f"spec {url}")
+    assert s["command"] == f"tt robotics spec {url}"
 
 
 def test_api_spec_errors_name_the_next_step(api):
@@ -507,7 +507,7 @@ def test_api_check_and_bench_run_the_command_the_page_shows(api):
     r = api.post("/api/robotics/check", json={"model": "http://127.0.0.1:21030"})
     assert r.status_code == 200 and r.json()["job"]["kind"] == "check"
     argv, kind = api.ran[-1]
-    assert argv[2:] == ["check", "http://127.0.0.1:21030", "--json"]
+    assert argv == ["tt", "robotics", "check", "http://127.0.0.1:21030", "--json"]
     obs = {"images": {}, "state": {"obs": [0.0]}, "instruction": "x"}
     api.post("/api/robotics/check", json={"model": "gr00t", "observation": obs})
     argv, _ = api.ran[-1]
@@ -545,3 +545,33 @@ def test_bench_cli_load_flag_reaches_the_api_command(api):
     api.post("/api/robotics/bench", json={"model": "gr00t", "load": True})
     argv, _ = api.ran[-1]
     assert argv[2:] == ["bench", "gr00t", "--requests", "50", "--load", "--json"]
+
+
+async def _job_done(job, timeout=60.0):
+    import asyncio
+    import time as _t
+
+    t0 = _t.monotonic()
+    while not job.done and _t.monotonic() - t0 < timeout:
+        await asyncio.sleep(0.05)
+    return job.to_dict()
+
+
+async def test_check_as_a_job_through_the_real_runner(live):
+    """POST /check's job: core's runner runs `tt robotics check URL --json`; the result is the CheckResult, and a
+    failing check fails the job with a card that names the fields."""
+    from tt_robotics import jobs
+    from tt_robotics.db import init_db
+
+    init_db()
+    _, url = live("GR00T-N1.6-3B-p150")
+    job = jobs.run_command(["tt", "robotics", "check", url, "--json"], "check")
+    assert job.cli == f"tt robotics check {url}"
+    snap = await _job_done(job)
+    assert snap["status"] == "done", snap["error"]
+    assert snap["result"]["ok"] and snap["result"]["actions"]["waist"] == [16, 3]
+    _, bad = live("GR00T-N1.7-3B-p150", refuse="state 'joint_position' must be (1, 7), got (1, 6)")
+    snap = await _job_done(jobs.run_command(["tt", "robotics", "check", bad, "--json"], "check"))
+    assert snap["status"] == "failed"
+    assert snap["error"]["cause"].startswith("Check failed: 1 problem(s)")
+    assert "state.joint_position: refused by the server (HTTP 400)" in snap["error"]["detail"]

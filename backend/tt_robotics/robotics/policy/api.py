@@ -16,7 +16,7 @@ from fastapi import APIRouter
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
 
-from ...commands import render
+from ...commands import render_robotics as render
 
 router = APIRouter(prefix="/api/robotics", tags=["robotics: integrate"])
 SERVE_HINT = "tt robotics list, then tt robotics serve MODEL"
