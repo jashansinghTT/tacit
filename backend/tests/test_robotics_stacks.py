@@ -523,6 +523,10 @@ def test_the_manifest_that_built_the_running_image_comes_first(box, tmp_path):
     assert stacks.vision_manifest("cohost-vision", "tt-model/cohost-vision:old") == paths["tt-model/cohost-vision:old"]
     assert stacks.vision_manifest("cohost-vision", "tt-model/cohost-vision:new") == paths["tt-model/cohost-vision:new"]
     assert stacks.vision_manifest("another-package") is None
+    # exact (train's restore): only a build of the image that ran, else None, never another image
+    assert stacks.vision_manifest("cohost-vision", "tt-model/cohost-vision:old", exact=True) == paths["tt-model/cohost-vision:old"]
+    assert stacks.vision_manifest("cohost-vision", "tt-model/cohost-vision:gone", exact=True) is None
+    assert stacks.manifest_image(paths["tt-model/cohost-vision:new"]) == "tt-model/cohost-vision:new"
 
 
 def test_a_restore_from_another_home_takes_the_latest_build_and_says_so(box, tmp_path):

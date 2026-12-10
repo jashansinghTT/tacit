@@ -180,8 +180,7 @@ def vision_source(stack: Stack, names: list[str]) -> str | None:
     m = local_manifest(LOCAL_VISION)
     if m is None or m == config.BUILD_DIR / "cohost-vision" / "tt_kernel_manifest.json":
         return None
-    image = ((_manifest(m).get("container") or {}).get("image") or {}).get("tag") or "?"
-    return f"vision: this home has no co-host build; using {m} (image {image})"
+    return f"vision: this home has no co-host build; using {m} (image {manifest_image(m) or '?'})"
 
 
 def _manifest(p: Path) -> dict:
@@ -191,14 +190,20 @@ def _manifest(p: Path) -> dict:
         return {}
 
 
-def vision_manifest(name: str | None = None, image: str | None = None) -> Path | None:
+def manifest_image(p: Path) -> str | None:
+    """The image a built package's manifest serves (`tt-model/cohost-vision:<id>`)."""
+    return ((_manifest(p).get("container") or {}).get("image") or {}).get("tag")
+
+
+def vision_manifest(name: str | None = None, image: str | None = None, *, exact: bool = False) -> Path | None:
     """The co-host's manifest from this home or another one, taken only when its package name is `name` (a running
     container's label; the co-host's by default). One that built `image` (the running container's) comes first, so a
-    stop or a restore names the package that runs."""
+    stop or a restore names the package that runs; with `exact`, only that one (None when no home has that build:
+    train's restore refuses rather than serve another image)."""
     found = [p for p in vision_manifests() if _manifest(p).get("name") == (name or VISION_NAME)]
     if image:
-        same = next((p for p in found if ((_manifest(p).get("container") or {}).get("image") or {}).get("tag") == image), None)
-        if same is not None:
+        same = next((p for p in found if manifest_image(p) == image), None)
+        if same is not None or exact:
             return same
     return found[0] if found else None
 
