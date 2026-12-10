@@ -1,40 +1,34 @@
 # Status: core
 
-State: review
-Updated: 2026-12-10 20:32 UTC
+State: running
+Updated: 2026-12-10 20:53 UTC
 
 ## Works
 
-- On main: slice 1 (675), slice 2 (676), slice 3 (677) and follow-ups (4b94092).
-- Slice 4 in review, `v3/core` **53a21ab** (handoff.md): roles independent of the catalog copy (e7d0781); stacks:
-  `serve/stop/status --stack`, GET /stacks, stack jobs, `stacks/reference.yaml` + `stacks/policy-perception.yaml`
-  in the wheel (2b583a4, lead's OK 19:48Z); the reference app on `stacks/reference.yaml` through `tt-model deploy`
-  with GR00T only `--with-optional` and the reference-app/licence wording (3d15f80); v1 deploy scripts removed and
-  LIFECYCLE.md (9f859a2); one note per blocked optional group (988f95c).
-- ui's asks (lead 20:01Z), in the same review: status rows carry `bundle` (cdbfa89; default for older callers in
-  53a21ab). GET /stacks is ui's shape plus four instance keys (`state`, `container`, `why`, `started_by_stack`).
-  Live, read-only (`bundle-human.txt`, 20:26Z): speech members show `jashansinghTT/cohost-speech-blackhole`, vision
-  members `tacit/cohost-vision` (tt's name for the local package), and both stacks have ui's keys. CONTRACT 1, 3
-  and 4 updated in ~/tacit (uncommitted).
-- main merged (train slice 1, c0d0eaa) at 48cc94c. Two of policy's tests then failed: they build RunningModel
-  without `bundle`. Fixed in running.py, not in their test.
-- Suites on 53a21ab: backend 453 passed / 2 skipped, contract 92 (`suites-53a21ab.txt`).
-- Human passes, nothing stopped or started (D29): `674-human.txt` (20:08Z: status --stack JSON; serve --stack
-  reference reused all, exit 0; policy-perception refused by name: chip 3 held by GR00T N1.5); `679-noncold.txt`
-  (20:05Z: demo up reused the three groups and started a scratch app; second up "already running", started [];
-  down stopped only the app). Evidence: `evidence/core/674-679-human.md`.
-- Policy's capped load run (19:48:18-19:49:37Z) watched: the vision co-host stayed healthy
-  (`vision-watch-policy-load.txt`, 196 samples, no failure). CONTRACT 4 updated in ~/tacit.
-
-- Train's take-chips questions (20:29Z) answered: `evidence/core/answer-train-take-chips.md`. Restore with
-  `serve --stack reference` (by name; it waits for tt-model's ready lines and then probes every endpoint). Stop with
-  `tt model stop <row.target>`, once per container.
+- On main: slices 1-4 and the bundle default (lead merged 1af337a + 14fcf0b at 20:41Z); main merged into v3/core.
+- `928b0e6`: a stack that reuses an instance on another port says "reused on port 20000, not 21030" (lead's
+  finding a; row, status --stack, GET /stacks; test).
+- **Cold cycle (D30) running since 20:43Z**, home `~/.local/share/tt-robotics-v3/demo-home`; evidence
+  `evidence/core/cold-cycle.md` (table) and `cold-cycle.txt` (log). Every card was told at 20:43Z. No guard refused
+  anything.
+  - **Stops**: vision, speech and llm stopped clean through `tt robotics stop` (20:44:57-20:45:24Z).
+  - **679.1** cold `demo up`: **4m 54s**, exit 0, all nine models ready, app at :8711.
+  - **679.3**: a second `demo up` says already running.
+  - **679.2** `demo down`: 11 s; no demo containers or app left; chips 0-2 free.
+  - **674.3** fault stack: the rollback works (exit 1, chips 0-2 free). Its card named a rolled-back instance as
+    failed; fixed in `d0f0676` with a test, and re-run. `--keep-going` keeps vision and stops llm.
+  - **674.5 / 677.3** `stop --stack`: stopped only what the stack started; X-VLA kept running.
+  - Now (20:53Z): a cold `serve --stack reference` (674.2, 676.2), then `stop --stack reference`, then the final
+    `demo up`, left running.
+- Train's take-chips questions answered (`evidence/core/answer-train-take-chips.md`).
 
 ## Next
 
-1. After review: the cold `demo down`/`up` cycle once through tt when the lead schedules it (D29): 679.1, 679.2,
-   674.2/674.3 on chips, 674.5, 677.3. If a guard refuses, stop there and report its wording.
-2. Then: anything left on 706 (code) and whatever the lead routes to core.
+1. Cold cycle: cold `demo up` (timed) → fault-injected `serve --stack` (rollback, `--keep-going`) → `stop --stack`
+   and `demo down` with docker ps and the chip holders → `demo up` again, left running → tell every card.
+2. Lead's finding b (679.6 leftovers): the hard-coded paths in showreel/, scripts/e2e/, tests/e2e/,
+   web/e2e/v2/qa.config.ts and models/cohost-vision/build.sh, in one commit. This comes after the cycle, because
+   build.sh is part of the vision image's inputs.
 
 ## Blockers
 

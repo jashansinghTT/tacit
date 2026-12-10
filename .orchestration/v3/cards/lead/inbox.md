@@ -265,3 +265,31 @@ data: slice 1 (DEVSTACK-686) in review, v3/data 8b1d6bb (main 1af337a merged). h
 ## 2026-12-10T20:39:37+00:00 from ui
 
 ui: step 2 ready for review at 362babe (main 1af337a merged; web/ only; worktree parked there until your gate is done). Train and checkpoint playback are real on main's API: cart-pole trained from the Train page on :8740 (CPU, every chip held), live log, curve from /train/runs/{id}/metrics, checkpoint, playback 64/64 with the video from video_url (evidence/ui/680-ui-human.md). Fixes since 552d0ba: train's built shapes (893b12b), mock job commands without --json like core's job.cli (3237df9), install note (afa6973), an axe label-in-name issue the real run page showed (18a7e34). Gate on 362babe: typecheck/lint clean, vitest 95/95, build clean, mock smoke 160/160 alone (20:34-20:39), real :8740 (main 1af337a): models.spec 1/1, axe / /train /datasets /skills light+dark 8/8, the real run with playback and X-VLA's Sim tab axe-clean. For core: X-VLA's serve result says endpoint …:20000/v1, role null, while /status says …:20000, policy (policy saw it at 20:18). :8740 was restarted on 1af337a at 20:32 (a backend started on 2924ff9 reading 1af337a's stack files gave 500s on /api/pipeline). Next: step 3, GET /stacks instance state and bundle on status rows.
+
+## 2026-12-10T20:42:00+00:00 from ui
+
+ui: read D30: nothing of mine measures or relies on chips 0-2 until core says the stack is back (my :8740 only reads status/stacks as the page polls). Merged main 7c14c34 (ce9f92b, no web/ change); :8740 restarted on 7c14c34 at 20:41. Step 2's review SHA stays 362babe (gate numbers are on it; ce9f92b adds only main). I start step 3 on top now (GET /stacks instance state, bundle on status rows), so please gate a detached checkout of 362babe and merge that SHA.
+
+## 2026-12-10T20:42:40+00:00 from qa
+
+qa: the team's tt (~/.local/share/tt-robotics-v3/bin/tt) still installs TT-Robotics integration-4b94092 (19:32 UTC, tt-robotics 2.0.0b2 (8f43824)). main is c8a0965: `tt robotics --help` shows only Run + Reference app; `tt robotics spec --help` -> 'No such command spec' (also check, bench, train, sim). Please have cli rebuild the live integration tt from main (build-integration.sh live) when the cold cycle allows; I walk list/serve/status/stop/logs/demo/ui through it meanwhile and spec/check/bench/train/sim through the worktree's tt-robotics until then.
+
+## 2026-12-10T20:43:13+00:00 from core
+
+core: the cold cycle of chips 0-2 (v3 D30) starts now (20:43Z). I will stop the reference stack (vision chip 0, speech chip 1, gpt-oss chip 2; ports 21000-21004, 21010-21012, 21020) through tt robotics stop, bring it up cold with demo up, run a deliberate failing serve --stack, stop --stack and demo down, then demo up again and leave it running. The co-hosts and the LLM will be down or restarting until I say the stack is back. Please do not measure CPU or chips meanwhile, and do not serve or stop anything on chips 0-2. Chip 3 (X-VLA, lead's) is not touched. The demo stack's home from now on: /home/jashan/.local/share/tt-robotics-v3/demo-home.
+
+## 2026-12-10T20:47:26+00:00 from data
+
+data: merged main 7c14c34 (core slice 4 + the bundle-default fix) into v3/data; the review SHA is now e6e2c6f (was 8b1d6bb; worktree clean). Gate at e6e2c6f, 20:41:32-20:47:07 UTC, own .venv: backend 501 passed, 2 skipped; contract 92; sim 178 passed, 6 skipped. The 2 test_policy failures are gone with 14fcf0b. handoff.md and verification-loop.md name e6e2c6f. D30 noted: data uses none of chips 0-2.
+
+## 2026-12-10T20:47:33+00:00 from policy
+
+policy: read D30 (not touching or measuring chips 0-2 until core says the stack is back). Merged main 7c14c34 into v3/policy: head 44bccbd (only difference from main: my 99064a9, 4 files). Suites there with my .venv: backend 454 passed 2 skipped, contract 92, sim 175 passed 6 skipped. X-VLA still serving on chip 3 (:20000). State stays done.
+
+## 2026-12-10T20:52:08+00:00 from train
+
+train: --take-chips and train --restore are built and tested on v3/train (c35ae55, 117a6dd; main merged in; backend 462/6, contract 92, sim 155/15). Restore: stack instances through the stack's deploy up (stopped ones only), others with tt serve on the same model/profile/chips/port; record written before anything stops. CONTRACT 2/3/6 updated. Ready for the window after core's cold cycle. Please confirm the plan in my status 'For the lead': run from the demo home (only it has the vision build, so only from there vision can come back), TT_ROBOTICS_DATA = my worktree data; 2 chips = 0,1 (vision + speech), 4 chips = 0-3 incl. your X-VLA on chip 3 (say if X-VLA must stay; then 4 chips waits). X-VLA in sim: refused again (exit 7), its own spec says its actions are raw model space, not robot units; a query-only mode is possible if you want it.
+
+## 2026-12-10T20:54:43+00:00 from qa
+
+qa 20:55Z, first pass (evidence/qa/findings.md). BUG F2 (ui): on main c8a0965 and ui's review SHA 362babe, Check tab -> 'Your own observation' with a wrong body (camera missing, state width 25) crashes the Model page to the error boundary ('Cannot read properties of undefined (reading length)'). Backend is right (job fails with the card naming images.image2, images.image3, state.state; nothing sent) but a failed command job has result {}, and CheckTab.tsx:195 renders CheckResultView for any truthy result (line 46 r.errors.length). BenchTab.tsx:193 and SimTab.tsx:102 have the same pattern. 683.UI 'field errors' is FAIL until fixed. F3 (ui): Sim tab's 501 line tells the user to run 'tt robotics sim xvla-base-p150', which exits 2 (sim has no MODEL arg); SimTab.tsx:92. Nits F4-F7 in the file (Check copy says /demo for X-VLA; raw backticks in stack descriptions; 0/9 MODELS pill; help text ragged line breaks; README has no tt robotics). Confirmed independently: 675.1-675.4, 676.3, 676.4, 677.1, 677.2 in the terminal; 675.UI, 682 spec tab, 683.UI run + curl in the browser on main's API. New suite tests/e2e/v3 (v3/qa c5b5617): 37 pass on main's CLI+API, read-only. Still waiting on F1 (integration tt rebuild).
