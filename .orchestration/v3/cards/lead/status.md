@@ -1,7 +1,7 @@
 # Status: lead
 
 State: running
-Updated: 2026-12-10 22:15 UTC
+Updated: 2026-12-10 22:22 UTC
 
 ## Works
 
@@ -148,6 +148,15 @@ Updated: 2026-12-10 22:15 UTC
   F12 fix confirmed (app on :8711 serves the UI). Found: docker calls the LLM 'unhealthy' because the image's
   HEALTHCHECK probes :8000 while it serves on :21020 (it answers): routed to core as a finding. qa's UI confirmations
   added to 680.UI, 686.UI, 684.UI.
+
+- 22:15-22:22 UTC (qa's message, then the rest of the inbox): core finished 676.UI on chip 3 at 22:11 (live log, ready
+  card, no /v1, 33 s; 676.UI PASS); offered docs chip 3 at once (until 22:32) for a real stop/serve in its
+  walkthrough; qa's real-app regression from 22:35, then ui's chip window. core slice 7 (f9d296b) gated in its
+  worktree: backend 539/1, contract 95; my pass from bash -l (`evidence/lead/core-slice7-pass.txt`): lock refusal
+  before any plan line, an app without a web build says so (my scratch app on :8799 stopped after). Merged exactly
+  f9d296b as ccf9e4a. train slice 2 (91724c4) gated merged onto main + core 7 in a scratch checkout: backend 556/1,
+  contract 95, sim 186/6; merged exactly 91724c4 as 1e6f6e3. ACCEPTANCE: 676.UI, 680.3, 685.1 (reference server;
+  GR00T NOT RUN), 685.3 PASS, 680.1 one chip PASS / 2-4 NOT RUN (63 PASS).
 
 ## Next
 
