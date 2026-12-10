@@ -46,4 +46,5 @@ the window's card runs serve, stop or deploy, dry runs included).
 | `test_681_684_policy.py` | 682.2, 682.UI, 683.1-683.3, 683.UI, 684.1 |
 | `test_680_685_train_sim.py` | 680.2 (`QA_LOAD`), 680.3 (`/chips`), 680.6, 680.UI |
 | `test_686_dataset_finetune.py` | 686.1 (LeRobot and ROS 2 against recorded specs, convert then validate, the served policy), 686.2 (finetune exit 7), 686.UI (API) |
+| `web/e2e/v3/pages.qa.ts` | 680.UI (Train: chips as /chips, tasks, a run and its checkpoint; playback with `QA_LOAD=1`), 686.UI (Datasets: field errors against a spec on disk, a dataset that fits; finetune why-not), 684.UI (Bench, 5 requests) |
 | `web/e2e/v3/robotics.qa.ts` | 675.UI, 676.UI (Serve asks, not started), 677.UI (Logs, Stop named, not started), 682.UI, 683.UI (run, curl, field errors), 685.UI (the Sim tab's command exists), Runs |
