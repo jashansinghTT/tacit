@@ -43,4 +43,5 @@ that serves (`bench -n 5`). `stop`, `demo up` and stack bring-ups are `owner` te
 | `test_674_679_stacks_demo.py` | 674.2 (unknown stack), 674.4, 679.3, 679.5 |
 | `test_681_684_policy.py` | 682.2, 682.UI, 683.1-683.3, 683.UI, 684.1 |
 | `test_680_685_train_sim.py` | 680.2 (`QA_LOAD`), 680.3 (`/chips`), 680.6, 680.UI |
+| `test_686_dataset_finetune.py` | 686.1 (LeRobot and ROS 2 against recorded specs, convert then validate, the served policy), 686.2 (finetune exit 7), 686.UI (API) |
 | `web/e2e/v3/robotics.qa.ts` | 675.UI, 676.UI (Serve asks, not started), 677.UI (Logs, Stop named, not started), 682.UI, 683.UI (run, curl, field errors), 685.UI (the Sim tab's command exists), Runs |
