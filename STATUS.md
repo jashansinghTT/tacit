@@ -6,9 +6,9 @@
 
 ## v3: the `tt robotics` experience (in progress)
 
-Updated: 2026-12-10 21:31 UTC by the lead (tt-robotics-v3-lead)
+Updated: 2026-12-10 21:36 UTC by the lead (tt-robotics-v3-lead)
 
-**State: running.** On main: core slices 1-5, policy (done), train slice 1, data slice 1 and ui step 1 (the Models
+**State: running.** On main: core slices 1-5, policy (done), train slice 1, data slices 1-2 (done) and ui step 1 (the Models
 page on the real API). cli's tt-cli branch is ready (not pushed). Plan, decisions (32), contract, checks:
 `.orchestration/v3/{PLAN,DECISIONS,CONTRACT,ACCEPTANCE}.md`. ACCEPTANCE: 53 rows PASS so far (679.6 reopened:
 qa found hard-coded paths left in the showreel and the vision co-host's README).
@@ -33,12 +33,13 @@ qa found hard-coded paths left in the showreel and the vision co-host's README).
 - The demo on one stack file: `demo up` cold in about 4-5 minutes (all nine models, the app at its URL), `demo down` in
   11 s freeing the chips, `serve`/`stop --stack` with rollback naming the failed instance and `--keep-going`; the v1
   deploy scripts are gone. 674.1-674.6, 676.2, 677.3, 679.1-679.3, 679.5.
-- `tt robotics dataset validate` and `convert` (LeRobot, ROS 2) against a served policy, each mismatch named by field;
+- `tt robotics dataset validate` and `convert` (LeRobot, ROS 2) against a served policy, each mismatch named by field,
+  on real Hub and GR00T datasets too (AV1 video cameras decoded; `--map` pairs suggested);
   `finetune` refuses honestly (no VLA fine-tuning on these chips yet) with what a job would need. 686.1, 686.3.
 - Web UI: Models is home (Running from `/status`, the catalog, serve with tt's confirmation, a running model's page);
   675.UI, 677.UI. Evidence for all of these: `evidence/core/`, `evidence/ui/`, `evidence/lead/`.
 
-**Suites on main (f02612b):** backend 505 passed, 1 skipped; contract 92; sim 178 passed, 6 skipped (main's venv now has the
+**Suites on main (f02612b; data slice 2 at 0f0b6df: backend 514/2, contract 92, sim 179/6):** backend 505 passed, 1 skipped; contract 92; sim 178 passed, 6 skipped (main's venv now has the
 robot extra); web typecheck, lint, vitest 81, build, smoke 142/142 (a729af3, web unchanged since). The team's tt runs
 TT-Robotics from main ca88326 (every verb).
 
@@ -46,11 +47,10 @@ TT-Robotics from main ca88326 (every verb).
 F2 fixed), gate at a SHA ui names; core (`--dry-run` that really is dry, ef9b6d6/7842435, and a bring-up that refuses
 a held chip or another stack's instance name, 6c93eff, D31; gated after the window; then its serve-job findings and
 the leftover paths); train slice 2 (`sim MODEL`, `--take-chips`,
-`train --restore`); data slice 2 (real Hub and GR00T datasets); qa slice 1 (tests only), gated live after train's
-window.
+`train --restore`); qa slice 1 (tests only), gated live after train's window; docs (started 21:36 in data's slot:
+guide, walkthroughs, contribution guide, blog draft, ticket notes).
 
-**Runs where (21:31 UTC):** tmux `tt-robotics-v3`: core, train, ui, data, qa (cli and policy done; docs next free
-slot). Chips 0-3 are in train's `--take-chips` window (D30). Its restore was blocked twice (D31): another team's
+**Runs where (21:31 UTC):** tmux `tt-robotics-v3`: core, train, ui, qa, docs (cli, policy and data done). Chips 0-3 are in train's `--take-chips` window (D30). Its restore was blocked twice (D31): another team's
 device check opened all four chips at 21:14, and a planning session's `--dry-run` that was not dry replaced the
 restored vision co-host at 21:19. Back: X-VLA on chip 3 (port 20000, 21:26) and speech on chip 1 (21010-21012,
 21:28). Not yet: the LLM on chip 2 has printed nothing since 21:16 (stopped and served again once if still silent at
@@ -69,8 +69,7 @@ Possibly later (D29): if a session guard refuses stopping the running demo stack
 train's multi-chip runs, those rows need your go-ahead. At the end: push and tag, the tt-cli PR, the org moves, Jira.
 
 **Next:** train brings back vision, speech and X-VLA and ends its window; then qa slice 1's live gate, ui step 2's
-gate, core's D31 fixes and findings, train slice 2 and data slice 2 reviews; docs takes data's slot when data is
-done.
+gate, core's D31 fixes and findings (v3/core 6c93eff, 9f1e472, 23e769f), train slice 2; docs writes the guide.
 
 ## v2 (in progress)
 

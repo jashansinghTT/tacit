@@ -1,7 +1,7 @@
 # Status: lead
 
 State: running
-Updated: 2026-12-10 21:31 UTC
+Updated: 2026-12-10 21:36 UTC
 
 ## Works
 
@@ -97,11 +97,20 @@ Updated: 2026-12-10 21:31 UTC
   a failed reset is the user's). core's D31 work is on v3/core 6c93eff (dry run CLI+API, bring-up lock, name
   conflicts); asked core to prove chips.holders() ignores the telemetry watcher. Gate after the window.
 
+- 21:32-21:36 UTC: data slice 2 (0f0b6df) gated in data's worktree (backend 514/2, contract 92, sim 179/6; suites
+  under nice during train's restore) and my pass from bash -l on real datasets (`evidence/lead/data2-pass.*`:
+  droid_sample vs N1.7 exit 1 then 0 with the suggested --map; svla_so101 vs X-VLA misfit by field; pusht 25,650 AV1
+  frames to MCAP in ~6 s); merged exactly 0f0b6df as f4f3f6f; main's venv runs the dataset tests (68/2). 686.1 notes
+  the real data. data told done; docs enabled in its slot (worktree v3/docs at f4f3f6f, board enabled, status
+  running, brief sent 21:36). core: 9f1e472 (holders ignore the telemetry watcher) and 23e769f (failed stdout JSON kept
+  as job.result) on v3/core, full suites after the window. Box 21:36: speech and X-VLA up; train stopped the silent
+  LLM (container gone) for its one retry; vision still down; telemetry watcher restarted again (pid 2656732).
+
 ## Next
 
-Confirm train's restore (vision, speech, X-VLA back on their chips and ports) and 'window over'; then gate qa slice 1
-live, ui step 2 at its SHA, core's D31 fixes, train slice 2 and data slice 2; enable docs in data's slot when data is
-done; refresh the team's tt after merges.
+Confirm train's restore (vision and the LLM back, or chip 0 left for the user under D32) and 'window over'; then gate
+qa slice 1 (7099f75) live, ui step 2 at its SHA, core's D31 work and findings (6c93eff, 9f1e472, 23e769f) with full
+suites and a dry-run pass, train slice 2; refresh the team's tt after merges; docs is writing.
 
 ## Blockers
 
