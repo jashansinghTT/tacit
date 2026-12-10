@@ -1,0 +1,488 @@
+
+$ tt-robotics --help   # 18:43:57
+                                                                                                                        
+ Usage: tt-robotics [OPTIONS] COMMAND [ARGS]...                                                                         
+                                                                                                                        
+ Teach a robot by showing it: TT-Robotics' pipeline on this box.                                                        
+                                                                                                                        
+╭─ Options ────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
+│ --version  -V      <bool>  Print the version (and git commit) and exit.                                              │
+│ --help     -h      <bool>  Show this message and exit.                                                               │
+╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+╭─ The app and its models ─────────────────────────────────────────────────────────────────────────────────────────────╮
+│ serve    Run the app (API and web UI) in the foreground on 127.0.0.1. `tt-robotics up` runs this detached.           │
+│ setup    Fetch the MediaPipe models and the sample videos, checked against their sha256 (resumes).                   │
+│ recipes  The model recipes this TT-Robotics can run (which group on which chip). No network, no probes.              │
+│ status   Is TT-Robotics running, and what each chip is serving. Exits 0 even when nothing runs.                      │
+│ up       Serve the recipe's model groups (reusing any already running) and start the app.                            │
+│ down     Stop what tt-robotics up started (the app, and the model groups it served). Reused groups keep running.     │
+│ open     Print the web app's address (and open it with --browser).                                                   │
+│ vision   The local vision group (HaMeR, Gaze-LLE, RF-DETR, VGGT-1B in one co-host).                                  │
+╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+╭─ Skills and lessons ─────────────────────────────────────────────────────────────────────────────────────────────────╮
+│ run      Run every stage: the skill (from a video), the task check, a dataset, training and evaluation.              │
+│ skill    Turn a video of an expert into a skill; list, show and process skills.                                      │
+│ audit    Compare a worker's recorded run with the expert's skill.                                                    │
+│ lesson   Lessons made from skills: list them, show one (in another language).                                        │
+╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+╭─ Jobs ───────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
+│ jobs     TT-Robotics' jobs, newest first: the same jobs the web UI's step panels show.                               │
+│ logs     A job's log (its stages, progress and what the models said), on stdout: `tt-robotics logs <job> > job.log`  │
+│          keeps it.                                                                                                   │
+│ cancel   Stop a running job (it ends as cancelled; work in progress is dropped).                                     │
+╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+╭─ Robot (simulation) ─────────────────────────────────────────────────────────────────────────────────────────────────╮
+│ train    Train a policy on a dataset: episode-level validation, checkpoints chosen in simulation.                    │
+│ eval     Evaluate on fixed test seeds: success with Wilson 95% intervals, paired against a baseline.                 │
+│ export   Write a dataset, a policy or the expert's demonstration in a format other tools load, validated.            │
+│ deploy   Serve a policy on the CPU: health, parity with training, latency; optionally a soak test.                   │
+│ task     The task a skill's robot program becomes: scene, variation, splits.                                         │
+│ dataset  Demonstrations in simulation, written as LeRobot datasets.                                                  │
+│ sim      The simulation environment bridge (for a remote GPU simulator).                                             │
+╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+╭─ Integrate ──────────────────────────────────────────────────────────────────────────────────────────────────────────╮
+│ spec     What a served policy expects and returns: cameras, frames, sizes, state, instruction, actions, horizon.     │
+│ check    Send one observation and check the answer: action groups, widths, horizon, finite values, timing.           │
+│ bench    Latency of a served policy (client round trip, server total, device time: p50, p95, max) and the            │
+│          control rate it sustains, from its horizon and the measured latency.                                        │
+╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+
+[exit 0]
+
+$ tt-robotics spec   # 18:43:57
+╭─ ✗ No policy given ─────────────────────────────────────────────╮
+│                                                                 │
+│  Name the policy server to talk to by its URL.                  │
+│  → tt robotics spec http://127.0.0.1:PORT                       │
+│  → Or serve one: tt robotics serve changh95/GR00T-N1.6-3B-p150  │
+│                                                                 │
+╰─────────────────────────────────────────────────────────────────╯
+[exit 1]
+
+$ tt-robotics spec http://127.0.0.1:21040   # 18:43:57
+tt-robotics-reference  http://127.0.0.1:21040
+  TT-Robotics reference policy (CPU)
+
+Cameras: none (state only)
+
+State (25 values)
+  obs   25  privileged simulator state in the robot base frame: tcp_x, tcp_y, tcp_z, finger_width, yaw_to_goal, goal_dx, goal_dy, goal_dz, target_dx, target_dy, target_dz, part_half_z, part_half_width, gripper_command, phase_pick, phase_place, phase_done, task_0, task_1, task_2, task_3, task_4, task_5, task_6, task_7
+
+Instruction
+  free text
+
+Actions (10 per chunk, 0.3333 s at 30 Hz)
+  tcp_delta    3  metres, target minus current TCP, robot base frame
+  yaw_delta    1  radians, gripper yaw goal minus current yaw
+  gripper      1  probability of closing (close above 0.5)
+
+Notes
+  · CPU reference server of TT-Robotics: a small behaviour-cloning policy for the Robot Lab's simulated arm, run on the host CPU. It is not a Tenstorrent bundle; timing_ms.device is its CPU inference time.
+  · The instruction is accepted and ignored: the task (program) is fixed when the policy is trained.
+  · actions: relative to the TCP and yaw at the time of the query; one row per control step at 30 Hz
+
+→ tt robotics check http://127.0.0.1:21040
+[exit 0]
+
+$ tt-robotics check http://127.0.0.1:21040 --print   # 18:43:57
+✓ tt-robotics-reference  http://127.0.0.1:21040
+  request   the server's demo request
+  actions   tcp_delta 10x3, yaw_delta 10x1, gripper 10x1
+  finite    yes
+  expected  matches: PCC 1.0 (gate 0.9999), largest difference 1e-06
+  timing    client 0.68 ms · server 0.337 ms · device 0.259 ms
+  payload   ~/tacit-wt/v3-policy/data/policy/predict-127.0.0.1-21040.json
+curl -sS -X POST http://127.0.0.1:21040/predict -H 'Content-Type: application/json' --data-binary @/home/jashan/tacit-wt/v3-policy/data/policy/predict-127.0.0.1-21040.json
+[exit 0]
+
+$ (pasted) curl -sS -X POST http://127.0.0.1:21040/predict -H 'Content-Type: application/json' --data-binary @/home/jashan/tacit-wt/v3-policy/data/policy/predict-127.0.0.1-21040.json | head -c 300   # 18:44:08
+{"actions": {"tcp_delta": [[0.000895467703230679, 0.0020018385257571936, -0.012822975404560566], [0.000810361816547811, 0.0033598493319004774, -0.016071023419499397], [0.0009684005053713918, 0.004152725450694561, -0.020077988505363464], [0.00034322289866395295, 0.0053198798559606075, -0.024217342957
+[exit 0]
+
+$ tt-robotics check http://127.0.0.1:21040 --observation /tmp/policy-bad-obs/reference-wrong-state-width.json   # 18:44:08
+Usage: tt-robotics check [OPTIONS] [model]
+Try 'tt-robotics check -h' for help.
+╭─ Error ──────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
+│ Invalid value for '--observation' / '-o': file '/tmp/policy-bad-obs/reference-wrong-state-width.json' does not       │
+│ exist.                                                                                                               │
+╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+[exit 2]
+
+$ tt-robotics check --recorded /home/jashan/tacit-wt/v3-policy/tests/fixtures/policy/GR00T-N1.7-3B-p150 --observation /tmp/policy-bad-obs/missing-camera.json   # 18:44:08
+Usage: tt-robotics check [OPTIONS] [model]
+Try 'tt-robotics check -h' for help.
+╭─ Error ──────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
+│ Invalid value for '--observation' / '-o': file '/tmp/policy-bad-obs/missing-camera.json' does not exist.             │
+╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+[exit 2]
+
+$ tt-robotics check --recorded /home/jashan/tacit-wt/v3-policy/tests/fixtures/policy/GR00T-N1.7-3B-p150 --observation /tmp/policy-bad-obs/wrong-frame-size.json   # 18:44:09
+Usage: tt-robotics check [OPTIONS] [model]
+Try 'tt-robotics check -h' for help.
+╭─ Error ──────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
+│ Invalid value for '--observation' / '-o': file '/tmp/policy-bad-obs/wrong-frame-size.json' does not exist.           │
+╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+[exit 2]
+
+$ tt-robotics check --recorded /home/jashan/tacit-wt/v3-policy/tests/fixtures/policy/GR00T-N1.7-3B-p150 --observation /tmp/policy-bad-obs/wrong-state-width.json   # 18:44:09
+Usage: tt-robotics check [OPTIONS] [model]
+Try 'tt-robotics check -h' for help.
+╭─ Error ──────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
+│ Invalid value for '--observation' / '-o': file '/tmp/policy-bad-obs/wrong-state-width.json' does not exist.          │
+╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+[exit 2]
+
+(the four runs above failed before reaching the command: the observation files had not been written, a mistake in my test setup; rerun below)
+
+$ tt-robotics check http://127.0.0.1:21040 --observation /tmp/policy-bad-obs/reference-wrong-state-width.json   # 18:44:18
+✗ tt-robotics-reference  http://127.0.0.1:21040
+  request   your observation (not sent)
+  ✗ state.obs  wrong state width; expected 25; got 20
+  · the observation does not fit /info; nothing was sent
+[exit 1]
+
+$ tt-robotics check --recorded /home/jashan/tacit-wt/v3-policy/tests/fixtures/policy/GR00T-N1.7-3B-p150 --observation /tmp/policy-bad-obs/missing-camera.json   # 18:44:18
+✗ GR00T-N1.7-3B-p150  recorded:/home/jashan/tacit-wt/v3-policy/tests/fixtures/policy/GR00T-N1.7-3B-p150
+  request   your observation (not sent)
+  ✗ images.wrist_image_left  missing camera; expected 2 frame(s); got nothing
+  · the observation does not fit /info; nothing was sent
+[exit 1]
+
+$ tt-robotics check --recorded /home/jashan/tacit-wt/v3-policy/tests/fixtures/policy/GR00T-N1.7-3B-p150 --observation /tmp/policy-bad-obs/wrong-frame-size.json   # 18:44:18
+✗ GR00T-N1.7-3B-p150  recorded:/home/jashan/tacit-wt/v3-policy/tests/fixtures/policy/GR00T-N1.7-3B-p150
+  request   your observation (not sent)
+  ✗ images.exterior_image_1_left[0]  wrong frame size; expected width/height in [1.686, 1.814], sides within [64, 4096] px, validated at 320x180; got 256x256
+  ✗ images.exterior_image_1_left[1]  wrong frame size; expected width/height in [1.686, 1.814], sides within [64, 4096] px, validated at 320x180; got 256x256
+  · the observation does not fit /info; nothing was sent
+[exit 1]
+
+$ tt-robotics check --recorded /home/jashan/tacit-wt/v3-policy/tests/fixtures/policy/GR00T-N1.7-3B-p150 --observation /tmp/policy-bad-obs/wrong-state-width.json   # 18:44:18
+✗ GR00T-N1.7-3B-p150  recorded:/home/jashan/tacit-wt/v3-policy/tests/fixtures/policy/GR00T-N1.7-3B-p150
+  request   your observation (not sent)
+  ✗ state.joint_position  wrong state width; expected 7; got 6
+  · the observation does not fit /info; nothing was sent
+[exit 1]
+
+$ tt-robotics check --recorded /home/jashan/tacit-wt/v3-policy/tests/fixtures/policy/GR00T-N1.5-3B-p150   # 18:44:42
+✓ GR00T-N1.5-3B-p150  recorded:/home/jashan/tacit-wt/v3-policy/tests/fixtures/policy/GR00T-N1.5-3B-p150
+  request   the server's demo request
+  actions   left_arm 16x7, right_arm 16x7, left_hand 16x6, right_hand 16x6
+  finite    yes
+  expected  matches: PCC 1.0 (gate 0.999), largest difference 0
+  timing    server 40.16 ms · device 35.61 ms
+[exit 0]
+
+$ tt-robotics check --recorded /home/jashan/tacit-wt/v3-policy/tests/fixtures/policy/GR00T-N1.6-3B-p150   # 18:44:43
+✓ GR00T-N1.6-3B-p150  recorded:/home/jashan/tacit-wt/v3-policy/tests/fixtures/policy/GR00T-N1.6-3B-p150
+  request   the server's demo request
+  actions   left_arm 16x7, right_arm 16x7, left_hand 16x6, right_hand 16x6, waist 16x3
+  finite    yes
+  expected  matches: PCC 1.0 (gate 0.999), largest difference 0
+  timing    server 47.81 ms · device 42.29 ms
+[exit 0]
+
+$ tt-robotics check --recorded /home/jashan/tacit-wt/v3-policy/tests/fixtures/policy/GR00T-N1.7-3B-p150   # 18:44:43
+✓ GR00T-N1.7-3B-p150  recorded:/home/jashan/tacit-wt/v3-policy/tests/fixtures/policy/GR00T-N1.7-3B-p150
+  request   the server's demo request
+  actions   eef_9d 40x9, gripper_position 40x1, joint_position 40x7
+  finite    yes
+  expected  matches: PCC 1.0 (gate 0.999), largest difference 0
+  timing    server 108.11 ms · device 66.28 ms
+[exit 0]
+
+$ tt-robotics check --recorded /home/jashan/tacit-wt/v3-policy/tests/fixtures/policy/xvla-base-p150   # 18:44:43
+✓ xvla-base-p150  recorded:/home/jashan/tacit-wt/v3-policy/tests/fixtures/policy/xvla-base-p150  (contract: reduced)
+  request   the server's demo request
+  actions   actions 30x20
+  finite    yes
+  expected  none shipped by the server
+  timing    server 4945.05 ms · device 4935.66 ms
+  · X-VLA through TT-Robotics' adapter (reduced contract): its server does not publish structured inputs or a demo.
+  · Actions are raw model-space ee6d values of the base checkpoint (xyz 3, rotation 6, gripper 1, then a second slot of 10), not robot units.
+  · timing_ms.device is X-VLA's timing_ms.inference: the policy call, including the vision encoder on the host CPU.
+  · The demo request is made by the adapter (a grey frame in every view, zero state); there is no expected output.
+[exit 0]
+
+$ tt-robotics spec --recorded /home/jashan/tacit-wt/v3-policy/tests/fixtures/policy/GR00T-N1.5-3B-p150   # 18:44:43
+GR00T-N1.5-3B-p150  recorded:/home/jashan/tacit-wt/v3-policy/tests/fixtures/policy/GR00T-N1.5-3B-p150
+  NVIDIA Isaac GR00T N1.5-3B
+  embodiment gr1
+
+Cameras (1)
+  ego_view  1 frame · any size, sides 64-4096 px; validated at 256x256
+
+State (26 values)
+  left_arm      7
+  right_arm     7
+  left_hand     6
+  right_hand    6
+
+Instruction
+  up to 2000 characters and 102 tokens
+
+Actions (16 per chunk)
+  left_arm      7
+  right_arm     7
+  left_hand     6
+  right_hand    6
+
+Notes
+  · actions: {group: [action_horizon x D] floats} in the physical units of the training data: GR1 joint positions in radians, absolute (`(y+1)/2 * (max-min) + min` with the checkpoint statistics)
+
+→ tt robotics check recorded:/home/jashan/tacit-wt/v3-policy/tests/fixtures/policy/GR00T-N1.5-3B-p150
+[exit 0]
+
+$ tt-robotics spec --recorded /home/jashan/tacit-wt/v3-policy/tests/fixtures/policy/GR00T-N1.6-3B-p150   # 18:44:44
+GR00T-N1.6-3B-p150  recorded:/home/jashan/tacit-wt/v3-policy/tests/fixtures/policy/GR00T-N1.6-3B-p150
+  NVIDIA Isaac GR00T N1.6-3B
+  embodiment gr1
+
+Cameras (1)
+  ego_view_bg_crop_pad_res256_freq20  1 frame · any size, sides 64-4096 px; validated at 256x256
+
+State (29 values)
+  left_arm      7
+  right_arm     7
+  left_hand     6
+  right_hand    6
+  waist         3
+
+Instruction
+  up to 2000 characters and 24 tokens
+
+Actions (16 per chunk)
+  left_arm      7
+  right_arm     7
+  left_hand     6
+  right_hand    6
+  waist         3
+
+Notes
+  · actions: {group: [action_horizon x D] floats} in the physical units of the training data: GR1 joint positions in radians; RELATIVE groups (arms, hands) are already composed with the request's state (`+ state[-1]`), `waist` is absolute
+
+→ tt robotics check recorded:/home/jashan/tacit-wt/v3-policy/tests/fixtures/policy/GR00T-N1.6-3B-p150
+[exit 0]
+
+$ tt-robotics spec --recorded /home/jashan/tacit-wt/v3-policy/tests/fixtures/policy/GR00T-N1.7-3B-p150   # 18:44:44
+GR00T-N1.7-3B-p150  recorded:/home/jashan/tacit-wt/v3-policy/tests/fixtures/policy/GR00T-N1.7-3B-p150
+  NVIDIA Isaac GR00T N1.7-3B
+  embodiment oxe_droid_relative_eef_relative_joint
+
+Cameras (2)
+  exterior_image_1_left  2 frames [t-15, t] steps · landscape, width/height 1.686-1.814 (16:9), sides 64-4096 px; validated at 320x180
+  wrist_image_left       2 frames [t-15, t] steps · landscape, width/height 1.686-1.814 (16:9), sides 64-4096 px; validated at 320x180
+
+State (17 values)
+  eef_9d              9
+  gripper_position    1
+  joint_position      7
+
+Instruction
+  up to 2000 characters and 51 tokens
+
+Actions (40 per chunk)
+  eef_9d              9
+  gripper_position    1
+  joint_position      7
+
+Notes
+  · actions: {group: [action_horizon x D] floats} in the physical units of the training data: DROID: `eef_9d` = [x, y, z (m), rot6d (6, the first two rows of the rotation matrix)] ABSOLUTE end-effector pose composed from the request's `eef_9d` state (`T_abs = T_state @ T_rel`, Gram-Schmidt rot6d) exactly as the reference processor does; `joint_position` (7, rad) = relative chunk + the request's joint state; `gripper_position` (1) absolute
+
+→ tt robotics check recorded:/home/jashan/tacit-wt/v3-policy/tests/fixtures/policy/GR00T-N1.7-3B-p150
+[exit 0]
+
+$ tt-robotics spec --recorded /home/jashan/tacit-wt/v3-policy/tests/fixtures/policy/xvla-base-p150   # 18:44:44
+xvla-base-p150  recorded:/home/jashan/tacit-wt/v3-policy/tests/fixtures/policy/xvla-base-p150  (contract: reduced)
+  X-VLA (lerobot/xvla-base): Florence-2 + SoftPromptedTransformer VLA, base checkpoint
+
+Cameras (3)
+  image   1 frame · any size, sides 8-4096 px
+  image2  1 frame · any size, sides 8-4096 px
+  image3  1 frame · any size, sides 8-4096 px
+
+State (8 values)
+  state    8  robot proprio state, 8 values (the server takes 1 to 20)
+
+Instruction
+  free text
+
+Actions (30 per chunk)
+  actions   20  raw model space (ee6d), not robot units
+
+Notes
+  · Base (non-fine-tuned) checkpoint: no dataset stats ship, so actions are raw model-space ee6d values (xyz, 6-D rotation, gripper, padding) and are not directly usable on a robot.
+  · num_denoising_steps=1 costs <0.05% open-loop PCC vs 10 steps; closed-loop use usually wants 4-10.
+  · X-VLA through TT-Robotics' adapter (reduced contract): its server does not publish structured inputs or a demo.
+  · Actions are raw model-space ee6d values of the base checkpoint (xyz 3, rotation 6, gripper 1, then a second slot of 10), not robot units.
+  · timing_ms.device is X-VLA's timing_ms.inference: the policy call, including the vision encoder on the host CPU.
+  · The demo request is made by the adapter (a grey frame in every view, zero state); there is no expected output.
+
+→ tt robotics check recorded:/home/jashan/tacit-wt/v3-policy/tests/fixtures/policy/xvla-base-p150
+[exit 0]
+
+$ tt-robotics bench http://127.0.0.1:21040 -n 200   # 18:45:14
+ ✓ 200 queries back to back to http://127.0.0.1:21040
+✓ tt-robotics-reference  http://127.0.0.1:21040
+  200 queries back to back (1230.14/s), 0 error(s)
+  latency ms        p50      p95      max
+  client            0.7      0.8     25.2
+  server            0.1      0.2      0.4
+  device            0.1      0.1      0.3
+  control     1234.57 fresh chunks/s of 10 actions; executing 10 per chunk keeps up with 12345.7 actions/s (pipelined)
+              at 30 Hz: 1 stale action(s) per chunk pipelined; 29.93 Hz average if blocking
+[exit 0]
+run 1 exit 0
+run 2 exit 0
+run 3 exit 0
+
+$ tt-robotics spec http://127.0.0.1:21030   # 18:54:58
+xvla-base-p150  http://127.0.0.1:21030  (contract: reduced)
+  X-VLA (lerobot/xvla-base): Florence-2 + SoftPromptedTransformer VLA, base checkpoint
+
+Cameras (3)
+  image   1 frame · any size, sides 8-4096 px
+  image2  1 frame · any size, sides 8-4096 px
+  image3  1 frame · any size, sides 8-4096 px
+
+State (8 values)
+  state    8  robot proprio state, 8 values (the server takes 1 to 20)
+
+Instruction
+  free text
+
+Actions (30 per chunk)
+  actions   20  raw model space (ee6d), not robot units
+
+Notes
+  · Base (non-fine-tuned) checkpoint: no dataset stats ship, so actions are raw model-space ee6d values (xyz, 6-D rotation, gripper, padding) and are not directly usable on a robot.
+  · num_denoising_steps=1 costs <0.05% open-loop PCC vs 10 steps; closed-loop use usually wants 4-10.
+  · X-VLA through TT-Robotics' adapter (reduced contract): its server does not publish structured inputs or a demo.
+  · Actions are raw model-space ee6d values of the base checkpoint (xyz 3, rotation 6, gripper 1, then a second slot of 10), not robot units.
+  · timing_ms.device is X-VLA's timing_ms.inference: the policy call, including the vision encoder on the host CPU.
+  · The demo request is made by the adapter (a grey frame in every view, zero state); there is no expected output.
+
+→ tt robotics check http://127.0.0.1:21030
+[exit 0]
+
+$ tt-robotics check http://127.0.0.1:21030 --print --record /tmp/policy-xvla-rec   # 18:54:58
+✓ xvla-base-p150  http://127.0.0.1:21030  (contract: reduced)
+  request   the server's demo request
+  actions   actions 30x20
+  finite    yes
+  expected  none shipped by the server
+  timing    client 104.79 ms · server 102.74 ms · device 99.85 ms
+  · X-VLA through TT-Robotics' adapter (reduced contract): its server does not publish structured inputs or a demo.
+  · Actions are raw model-space ee6d values of the base checkpoint (xyz 3, rotation 6, gripper 1, then a second slot of 10), not robot units.
+  · timing_ms.device is X-VLA's timing_ms.inference: the policy call, including the vision encoder on the host CPU.
+  · The demo request is made by the adapter (a grey frame in every view, zero state); there is no expected output.
+  payload   ~/tacit-wt/v3-policy/data/policy/predict-127.0.0.1-21030.json
+curl -sS -X POST http://127.0.0.1:21030/predict -H 'Content-Type: application/json' --data-binary @/home/jashan/tacit-wt/v3-policy/data/policy/predict-127.0.0.1-21030.json
+   responses saved to /tmp/policy-xvla-rec
+[exit 0]
+
+$ tt-robotics spec changh95/xvla-base-p150   # 18:57:47
+╭─ ✗ Cannot look up 'changh95/xvla-base-p150' here ─╮
+│                                                   │
+│  This build resolves policies by URL only.        │
+│  → Pass its URL: http://127.0.0.1:PORT            │
+│                                                   │
+╰───────────────────────────────────────────────────╯
+[exit 2]
+
+$ tt-robotics check http://127.0.0.1:21030 --print   # 18:57:47
+✓ xvla-base-p150  http://127.0.0.1:21030  (contract: reduced)
+  request   the server's demo request
+  actions   actions 30x20
+  finite    yes
+  expected  none shipped by the server
+  timing    client 109.33 ms · server 107.24 ms · device 104.07 ms
+  · X-VLA through TT-Robotics' adapter (reduced contract): its server does not publish structured inputs or a demo.
+  · Actions are raw model-space ee6d values of the base checkpoint (xyz 3, rotation 6, gripper 1, then a second slot of 10), not robot units.
+  · timing_ms.device is X-VLA's timing_ms.inference: the policy call, including the vision encoder on the host CPU.
+  · The demo request is made by the adapter (a grey frame in every view, zero state); there is no expected output.
+  payload   ~/tacit-wt/v3-policy/data/policy/predict-127.0.0.1-21030.json
+curl -sS -X POST http://127.0.0.1:21030/predict -H 'Content-Type: application/json' --data-binary @/home/jashan/tacit-wt/v3-policy/data/policy/predict-127.0.0.1-21030.json
+[exit 0]
+
+$ tt-robotics bench http://127.0.0.1:21030 -n 100 --control-hz 10   # 18:57:56
+ ✓ 100 queries back to back to http://127.0.0.1:21030  11.9s
+✓ xvla-base-p150  http://127.0.0.1:21030  (contract: reduced)
+  100 queries back to back (8.66/s), 0 error(s)
+  latency ms        p50      p95      max
+  client          113.8    127.2    144.0
+  server          111.9    124.9    141.7
+  device          109.6    122.1    138.7
+  control     7.86 fresh chunks/s of 30 actions; executing 30 per chunk keeps up with 236 actions/s (pipelined)
+              at 10 Hz: 2 stale action(s) per chunk pipelined; 9.59 Hz average if blocking
+  · X-VLA through TT-Robotics' adapter (reduced contract): its server does not publish structured inputs or a demo.
+  · Actions are raw model-space ee6d values of the base checkpoint (xyz 3, rotation 6, gripper 1, then a second slot of 10), not robot units.
+  · timing_ms.device is X-VLA's timing_ms.inference: the policy call, including the vision encoder on the host CPU.
+  · The demo request is made by the adapter (a grey frame in every view, zero state); there is no expected output.
+[exit 0]
+$ tt-robotics bench http://127.0.0.1:21030 -n 100 --json > /tmp/policy-bench-xvla-1.json   # 18:58:09
+[exit 0]
+$ tt-robotics bench http://127.0.0.1:21030 -n 100 --json > /tmp/policy-bench-xvla-2.json   # 18:58:23
+[exit 0]
+$ tt-robotics bench http://127.0.0.1:21030 -n 100 --json > /tmp/policy-bench-xvla-3.json   # 18:58:37
+[exit 0]
+
+$ tt-robotics bench http://127.0.0.1:21030 -n 100 --control-hz 10 --load --json > /tmp/policy-bench-xvla-load.json   # 18:59:08
+/home/jashan/.local/share/uv/python/cpython-3.12.14-linux-x86_64-gnu/lib/python3.12/multiprocessing/resource_tracker.py:279: UserWarning: resource_tracker: There appear to be 5 leaked semaphore objects to clean up at shutdown
+  warnings.warn('resource_tracker: There appear to be %d '
+[exit 124] 19:04:08
+
+$ tt-robotics status   # 19:29:38
+NAME            MODEL                                     ROLE        CHIPS  HEALTH  ENDPOINT                   UPTIME   GROUP
+hamer           HaMeR                                     perception  0      ready   http://127.0.0.1:21000     8m 35s   vision (reference)
+gaze            Gaze-LLE                                  perception  0      ready   http://127.0.0.1:21001     8m 35s   vision (reference)
+rfdetr          RF-DETR                                   perception  0      ready   http://127.0.0.1:21002     8m 35s   vision (reference)
+vggt            VGGT-1B                                   perception  0      ready   http://127.0.0.1:21003     8m 35s   vision (reference)
+whisper         Whisper large-v3                          perception  1      ready   http://127.0.0.1:21010     17h 40m  speech (reference)
+s2pro           S2 Pro                                    -           1      ready   http://127.0.0.1:21011     17h 40m  speech (reference)
+music3          MiniMax Music 3                           -           1      ready   http://127.0.0.1:21012     17h 40m  speech (reference)
+llm             jashansinghTT/gpt-oss-20b-blackhole-fast  -           2      ready   http://127.0.0.1:21020/v1  17h 40m  (reference)
+xvla-base-p150  changh95/xvla-base-p150                   policy      3      ready   http://127.0.0.1:21030     39.0s    -
+   Reference app: not running (tt-robotics ui starts it)
+   Free chips: none
+[exit 0]
+
+$ tt-robotics spec changh95/xvla-base-p150   # 19:29:39
+xvla-base-p150  http://127.0.0.1:21030  (contract: reduced)
+  X-VLA (lerobot/xvla-base): Florence-2 + SoftPromptedTransformer VLA, base checkpoint
+
+Cameras (3)
+  image   1 frame · any size, sides 8-4096 px
+  image2  1 frame · any size, sides 8-4096 px
+  image3  1 frame · any size, sides 8-4096 px
+
+State (8 values)
+  state    8  robot proprio state, 8 values (the server takes 1 to 20)
+
+Instruction
+  free text
+
+Actions (30 per chunk)
+  actions   20  raw model space (ee6d: two slots of xyz 3, rotation 6, gripper 1), not robot units
+
+Notes
+  · Base (non-fine-tuned) checkpoint: no dataset stats ship, so actions are raw model-space ee6d values (xyz, 6-D rotation, gripper, padding) and are not directly usable on a robot.
+  · num_denoising_steps=1 costs <0.05% open-loop PCC vs 10 steps; closed-loop use usually wants 4-10.
+  · X-VLA through TT-Robotics' adapter (reduced contract): its server does not publish structured inputs or a demo.
+  · timing_ms.device is X-VLA's timing_ms.inference: the policy call, including the vision encoder on the host CPU.
+  · The demo request is made by the adapter (a grey frame in every view, zero state); there is no expected output.
+
+→ tt robotics check http://127.0.0.1:21030
+[exit 0]
+
+$ tt-robotics check   # 19:29:40
+✓ xvla-base-p150  http://127.0.0.1:21030  (contract: reduced)
+  request   the server's demo request
+  actions   actions 30x20
+  finite    yes
+  expected  none shipped by the server
+  timing    client 427.89 ms · server 422.02 ms · device 386.23 ms
+  · X-VLA through TT-Robotics' adapter (reduced contract): its server does not publish structured inputs or a demo.
+  · timing_ms.device is X-VLA's timing_ms.inference: the policy call, including the vision encoder on the host CPU.
+  · The demo request is made by the adapter (a grey frame in every view, zero state); there is no expected output.
+  payload   ~/tacit-wt/v3-policy/data/policy/predict-127.0.0.1-21030.json
+[exit 0]

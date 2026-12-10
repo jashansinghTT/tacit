@@ -1,40 +1,41 @@
 # Status: train
 
 State: running
-Updated: 2026-12-10 18:50 UTC
+Updated: 2026-12-10 19:29 UTC
 
 ## Works
 
-- Step 1 done: `tt-robotics train` installs tt_rsl_rl 69b06dc into `TT_ROBOTICS_HOME/tools/tt_rsl_rl/` and trained cartpole
-  on the CPU end to end (100 it, return 500.0, 21.7 s; checkpoint balances 64/64 new episodes); a real Ctrl-C stops
-  after the iteration with a checkpoint, exit 130. Evidence: `evidence/train/step1-cpu-backend.md`.
-- Merged main (core slice 1) at df0b498: `tt-robotics --help` shows `train` under Train and `sim` under Simulate;
-  commands named with core's `prog()`. Backend 334 passed / 5 skipped, contract 91 passed (after the merge).
-- Chips (680.3): `holders()` from the driver's `/proc/driver/tenstorrent/N/pids` + containers' device mappings + our
-  claims, opens nothing (D17); `claim()`; `GET /api/robotics/chips`. Chip runs: a container given only the claimed
-  chips (`tt-robotics-train-runner`, python:3.12-slim pinned + libatomic1, built locally), tt_rsl_rl's guard on,
-  120 s open timeout. Checked without a chip: CPU runs inside the container finish, stop on SIGINT and stop when stdin
-  closes, each with a checkpoint and no container left. Evidence: `evidence/train/680.3-chips-and-isolation.md`.
-- `sim --checkpoint RUN` (680.5: measure + MP4), `sim --env tcp://…` and `train --env tcp://…` (685.2, tt_rsl_rl's env
-  bridge); POST /train and /sim (501 until core's runner). CONTRACT 2/3/6 updated for train's parts.
-- Commits on v3/train up to 4271ca5. Chip 3 was lent 18:30Z and given back unused 18:31Z (never opened).
+- 680.2 on a chip: cartpole trained on chip 3 (TTPPO, mesh 1x1) through `tt-robotics train cartpole --chips 3`: return 500.0,
+  47.6 s incl. the first kernel compile. 1-chip runs of tracking12 (300 it, 192.6, 96.4 s), pendulum (200 it, -139.4,
+  28.5 s), g1-walk (30 it, ~2.5 s/it) and tracking12 over the env bridge (30 it, 12.5 s). Evidence:
+  `evidence/train/680.2-680.4-chip-run-and-ctrl-c.md`.
+- 680.3: isolation proven on the box (container with only chip 3 sees only `3`; 0-2 do not exist inside); holders() from
+  the driver's pid lists; claims; a held chip refused before anything is installed. `evidence/train/680.3-chips-and-isolation.md`.
+- 680.4: real Ctrl-C on a CPU run and on a chip run: stop after the iteration, checkpoint, exit 130, chip free, no container.
+- 680.5: `sim --checkpoint RUN` plays a checkpoint (64/64 cart-pole task check) and writes an MP4. `evidence/train/680.5-sim-checkpoint.md`.
+- 685.2: tt_rsl_rl's env bridge: `sim --env` check and `train --env` on the CPU and on chip 3, loopback; Isaac Sim NOT RUN
+  (no NVIDIA GPU), runbook in `evidence/train/685.2-isaac-bridge.md`.
+- Fixes found on the chip (020bbb4, c7ab67b): mesh-graph descriptor for one chip of a p300c; libmpc/libmpfr/libexpat in the
+  run image; host network for the trainer container. Regression fix for the policy card: pre-rename checkpoints load (a9e500e).
+- Merged main twice (core's layout, runner, serving). POST /train and /sim run their commands (render_robotics).
+  Last full suites (19:01-19:07): backend 352 passed / 6 skipped, contract 91, sim 148 passed / 15 skipped.
 
 ## Next
 
-1. The tt component: ttnn 0.81.1 (PyPI) still unpacking; the sfpi archive is fetched and verified (sha256 ok), the
-   run image is built. Then the sim component (MuJoCo, encoder, pyzmq; cached) and the G1 model.
-2. Then: a real `sim --checkpoint` with a video; the Isaac bridge loopback; CPU baselines for 680.1 (running now).
-3. A chip-3 window from the lead: the isolation probe on the box, the first chip run (cartpole), a real Ctrl-C.
-4. Then review of slice 1 (680.2-680.5 with the chip run). After it: 680.1 numbers on 1/2/4 chips (windows),
-   --take-chips (needs core's serving/stack functions), sim MODEL (needs policy's client on main).
+1. CPU comparison runs for 680.1 (g1-walk 10 it, tracking12, cartpole) running now; then G1 playback video.
+2. `evidence/train/qb2-results.md` (680.1, 1 chip now; 2 and 4 chips need windows on chips 0-2).
+3. Human pass for slice 1 from a fresh `bash -l` (`train`, `sim`, API through the app), verification-loop report,
+   handoff, then State: review.
+4. After slice 1: --take-chips (core's serving.py is on main now), sim MODEL (policy's client), 2/4-chip numbers.
 
 ## Blockers
 
-None. Downloads are slow (PyPI ~77 KB/s per stream, GitHub releases ~45-100 KB/s).
+None.
 
 ## For the lead
 
-- I will ask for a chip-3 window when the tt component is installed (soon after ttnn finishes unpacking).
+- Chip 3 handed back 19:28Z. For 680.1 I will need windows with 2 chips (a p300c pair) and 4 chips; I will ask when slice 1
+  is in review.
 
 ## Needs the user
 

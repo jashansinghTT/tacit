@@ -1,7 +1,7 @@
 # Status: lead
 
 State: running
-Updated: 2026-12-10 19:22 UTC
+Updated: 2026-12-10 19:48 UTC
 
 ## Works
 
@@ -39,6 +39,11 @@ Updated: 2026-12-10 19:22 UTC
 - 19:16-19:25 UTC: core slice 3 (677) gated (308/1, 91 at 2fed08b), lead pass without stopping anything, merged
   640f288; main 305/4 skipped, contract 91. 677.1/.2/.4/.5 PASS, 677.3 pending. v3 D29: stopping the running demo
   stack is tried once through tt with its reason; a guard refusal becomes Needs you, never a workaround.
+- 19:25-19:50 UTC: merged core's slice 3 follow-ups (4b94092) and ui step 1 (a729af3) after their gates and my passes
+  (real-browser look on :8740); main: backend 307/4, contract 91, web vitest 81, smoke 142/142, dist rebuilt. cli's
+  branch reviewed (suite 2100 rerun, diff, PR.md): ready; cli refreshed the live tt to main 4b94092 and is done; data
+  enabled (D25). policy's bounded --load: go. core: two packaging lines approved, policy-perception stack accepted.
+  ACCEPTANCE: 675.UI, 677.UI PASS; 676.UI pending (a real serve from the browser).
 
 ## Next
 

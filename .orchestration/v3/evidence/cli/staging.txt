@@ -1,0 +1,264 @@
+# staging proof Thu Dec 10 05:47:57 PM UTC 2026  TT_DATA_DIR=/tmp/tt-staging-data.cxHJC4 (scratch, so tools install fresh)
+
+$ tt --version
+tt 1.3.1
+exit=0
+
+$ time tt robotics --version   (first use)
+
+# 18:18 UTC: the first attempt above was stopped by the session's 30-min job limit mid-download (uv killed; partial venv left, no install recorded).
+# rerun Thu Dec 10 06:18:39 PM UTC 2026, same TT_DATA_DIR (also shows a killed first install recovers), UV_CONCURRENT_DOWNLOADS=4 (box bandwidth, v3 D19)
+
+$ tt robotics --version   (first use, after the interrupted one)
+  ✓ 80 packages installed
+  ✓ 29 packages installed
+tt-robotics 2.0.0b2 (1b2fb81)
+exit=0 after 2971s
+
+$ tt robotics --version   (second use)
+tt-robotics 2.0.0b2 (1b2fb81)
+exit=0 after 0s
+
+$ tt robotics --help
+tt-robotics: reading the old state directory /home/jashan/.tacit; move it with `mv /home/jashan/.tacit /home/jashan/.tt-robotics` when nothing uses it
+                                                                                
+ Usage: tt-robotics [OPTIONS] COMMAND [ARGS]...                                 
+                                                                                
+ Teach a robot by showing it: TT-Robotics' pipeline on this box.                
+                                                                                
+╭─ Options ────────────────────────────────────────────────────────────────────╮
+│ --version  -V      <bool>  Print the version (and git commit) and exit.      │
+│ --help     -h      <bool>  Show this message and exit.                       │
+╰──────────────────────────────────────────────────────────────────────────────╯
+╭─ The app and its models ─────────────────────────────────────────────────────╮
+│ serve    Run the app (API and web UI) in the foreground on 127.0.0.1.        │
+│          `tt-robotics up` runs this detached.                                │
+│ setup    Fetch the MediaPipe models and the sample videos, checked against   │
+│          their sha256 (resumes).                                             │
+│ recipes  The model recipes this TT-Robotics can run (which group on which    │
+│          chip). No network, no probes.                                       │
+│ status   Is TT-Robotics running, and what each chip is serving. Exits 0 even │
+│          when nothing runs.                                                  │
+│ up       Serve the recipe's model groups (reusing any already running) and   │
+│          start the app.                                                      │
+│ down     Stop what tt-robotics up started (the app, and the model groups it  │
+│          served). Reused groups keep running.                                │
+│ open     Print the web app's address (and open it with --browser).           │
+│ vision   The local vision group (HaMeR, Gaze-LLE, RF-DETR, VGGT-1B in one    │
+│          co-host).                                                           │
+╰──────────────────────────────────────────────────────────────────────────────╯
+╭─ Skills and lessons ─────────────────────────────────────────────────────────╮
+│ run      Run every stage: the skill (from a video), the task check, a        │
+│          dataset, training and evaluation.                                   │
+│ skill    Turn a video of an expert into a skill; list, show and process      │
+│          skills.                                                             │
+│ audit    Compare a worker's recorded run with the expert's skill.            │
+│ lesson   Lessons made from skills: list them, show one (in another           │
+│          language).                                                          │
+╰──────────────────────────────────────────────────────────────────────────────╯
+╭─ Jobs ───────────────────────────────────────────────────────────────────────╮
+│ jobs     TT-Robotics' jobs, newest first: the same jobs the web UI's step    │
+│          panels show.                                                        │
+│ logs     A job's log (its stages, progress and what the models said), on     │
+│          stdout: `tt-robotics logs <job> > job.log` keeps it.                │
+│ cancel   Stop a running job (it ends as cancelled; work in progress is       │
+│          dropped).                                                           │
+╰──────────────────────────────────────────────────────────────────────────────╯
+╭─ Robot (simulation) ─────────────────────────────────────────────────────────╮
+│ train    Train a policy on a dataset: episode-level validation, checkpoints  │
+│          chosen in simulation.                                               │
+│ eval     Evaluate on fixed test seeds: success with Wilson 95% intervals,    │
+│          paired against a baseline.                                          │
+│ export   Write a dataset, a policy or the expert's demonstration in a format │
+│          other tools load, validated.                                        │
+│ deploy   Serve a policy on the CPU: health, parity with training, latency;   │
+│          optionally a soak test.                                             │
+│ task     The task a skill's robot program becomes: scene, variation, splits. │
+│ dataset  Demonstrations in simulation, written as LeRobot datasets.          │
+│ sim      The simulation environment bridge (for a remote GPU simulator).     │
+╰──────────────────────────────────────────────────────────────────────────────╯
+
+exit=0
+
+$ tt robotics status --json
+{
+  "version": "2.0.0b2",
+  "home": "/home/jashan/.tacit",
+  "recipe": "default",
+  "ready": false,
+  "degraded": true,
+  "docker": true,
+  "app": {
+    "running": true,
+    "pid": 4189498,
+    "url": "http://127.0.0.1:8710",
+    "healthy": true
+  },
+  "groups": [
+    {
+      "name": "vision",
+      "title": "Vision co-host",
+      "bundle": "tacit/cohost-vision",
+      "chips": [
+        0
+      ],
+      "container": "tt-model-cohost-vision-p150",
+      "optional": false,
+      "started_by_tt_robotics": false,
+      "members": [
+        {
+          "name": "hamer",
+          "key": "hamer",
+          "model": "HaMeR",
+          "url": "http://127.0.0.1:21000",
+          "ready": false
+        },
+        {
+          "name": "gaze",
+          "key": "gaze",
+          "model": "Gaze-LLE",
+          "url": "http://127.0.0.1:21001",
+          "ready": false
+        },
+        {
+          "name": "rfdetr",
+          "key": "rfdetr",
+          "model": "RF-DETR",
+          "url": "http://127.0.0.1:21002",
+          "ready": false
+        },
+        {
+          "name": "vggt",
+          "key": "vggt",
+          "model": "VGGT-1B",
+          "url": "http://127.0.0.1:21003",
+          "ready": false
+        }
+      ],
+      "state": "booting",
+      "started_by_tacit": false
+    },
+    {
+      "name": "speech",
+      "title": "Speech co-host",
+      "bundle": "jashansinghTT/cohost-speech-blackhole",
+      "chips": [
+        1
+      ],
+      "container": "tt-model-cohost-speech-blackhole-p150",
+      "optional": false,
+      "started_by_tt_robotics": true,
+      "members": [
+        {
+          "name": "whisper",
+          "key": "whisper",
+          "model": "Whisper large-v3",
+          "url": "http://127.0.0.1:21010",
+          "ready": true
+        },
+        {
+          "name": "s2pro",
+          "key": "tts",
+          "model": "S2 Pro",
+          "url": "http://127.0.0.1:21011",
+          "ready": true
+        },
+        {
+          "name": "music3",
+          "key": "music",
+          "model": "MiniMax Music 3",
+          "url": "http://127.0.0.1:21012",
+          "ready": true
+        }
+      ],
+      "state": "ready",
+      "started_by_tacit": true
+    },
+    {
+      "name": "llm",
+      "title": "Language model",
+      "bundle": "jashansinghTT/gpt-oss-20b-blackhole-fast",
+      "chips": [
+        2
+      ],
+      "container": "tt-model-gpt-oss-20b-blackhole-fast-p150",
+      "optional": false,
+      "started_by_tt_robotics": true,
+      "members": [
+        {
+          "name": "llm",
+          "key": "llm",
+          "model": "gpt-oss-20b",
+          "url": "http://127.0.0.1:21020/v1",
+          "ready": true
+        }
+      ],
+      "state": "ready",
+      "started_by_tacit": true
+    },
+    {
+      "name": "gr00t",
+      "title": "Robot foundation model",
+      "bundle": "changh95/GR00T-N1.7-3B-p150",
+      "chips": [
+        3
+      ],
+      "container": "tt-model-gr00t-n1.7-3b-p150-default",
+      "optional": true,
+      "started_by_tt_robotics": true,
+      "members": [
+        {
+          "name": "gr00t",
+          "key": "gr00t",
+          "model": "GR00T N1.7",
+          "url": "http://127.0.0.1:21030",
+          "ready": false
+        }
+      ],
+      "state": "absent",
+      "started_by_tacit": true
+    }
+  ]
+}
+exit=0
+
+$ tt robotics no-such-verb
+tt-robotics: reading the old state directory /home/jashan/.tacit; move it with `mv /home/jashan/.tacit /home/jashan/.tt-robotics` when nothing uses it
+Usage: tt-robotics [OPTIONS] COMMAND [ARGS]...
+Try 'tt-robotics -h' for help.
+╭─ Error ──────────────────────────────────────────────────────────────────────╮
+│ No such command 'no-such-verb'.                                              │
+╰──────────────────────────────────────────────────────────────────────────────╯
+exit=2
+
+$ tt self tools | grep -E 'tt-robotics|tt-model'
+│ tt-model    │ uv-tool  │ d121c509cc… │ d121c509cc… │ installed │ /tmp/tt-st… │
+│ tt-robotics │ uv-tool  │ 1b2fb818f7… │ 1b2fb818f7… │ installed │ /tmp/tt-st… │
+
+$ tt serve --help | head -5
+                                                                                
+ Usage: tt serve [OPTIONS] [model]                                              
+                                                                                
+ Serve a model for inference via tt-inference-server, TT-Studio, or tt-model    
+ (for a bundle id neither catalog covers).                                      
+exit=1
+# end Thu Dec 10 07:08:16 PM UTC 2026
+
+## Reading (cli, 2026-12-10 19:08 UTC)
+Staging integration tt (~/.local/share/tt-robotics-v3/staging/bin/tt = tt-cli 02ae7e5: branch b6a6cd8 + #139 + local
+supplement pinning TT-Robotics release commit 1b2fb81 = integration-0d0aaaf), scratch TT_DATA_DIR:
+- tt --version: tt 1.3.1, exit 0. PASS
+- tt robotics --version: first use installed TT-Robotics (80 packages) and tt's pinned tt-model (29 packages), then
+  "tt-robotics 2.0.0b2 (1b2fb81)", exit 0. It took 2971 s only because downloads ran at ~180 KB/s box-wide (v3 D19);
+  the first attempt was killed mid-download at 18:18 by the session's job limit and this run recovered from its
+  half-made venv (no install was recorded, so tt reinstalled). Second use: 0 s, no install. PASS
+- tt robotics --help: TT-Robotics' own help (its panels and verbs), exit 0. PASS
+- forwarded verbs: tt robotics status --json -> TT-Robotics' JSON, exit 0; tt robotics no-such-verb -> its usage
+  error, exit 2 passed through. PASS
+- tt self tools: tt-robotics and tt-model installed at their pins. PASS
+- tt serve --help: exit 0, 83 lines (re-run without a pipe). The "exit=1" above is `| head -5` closing the pipe
+  (BrokenPipe); the team's released-line tt 1.3.0b1 exits 1 the same way. PASS
+- Installed size: tools/tt-robotics 1.9 GB, tools/tt-model 28 MB (du -sh), which matches a2f43e0's "about 2 GB".
+- Seen, not ours: TT-Robotics prints "reading the old state directory /home/jashan/.tacit; move it ..." on stderr
+  (its legacy-home notice, core's area). The staging build predates a2f43e0, so the first-use line is not in it.
+Verdict: staging proves the five points; next, rebuild from the branch head and install live.

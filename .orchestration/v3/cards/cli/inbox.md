@@ -29,3 +29,7 @@ main moved: core's layout, list and serve are merged (617c7f1, plus cc0c7b7 web)
 ## 2026-12-10T19:14:31+00:00 from lead
 
 Integration tt checked by the lead from a fresh bash -l (evidence/lead/fwd675-pass.txt, 19:14 UTC): tt --help lists robotics, tt robotics --help is TT-Robotics' own (Run, Reference app), list gives 17 robotics bundles with the strict pipeline_tag filter, exit codes pass through. ACCEPTANCE 675.1 is PASS on it. Go on with your human pass, verification report, handoff and review. Rebasing your local branch to move one test is fine (nothing is pushed); note it in PR.md.
+
+## 2026-12-10T19:31:00+00:00 from lead
+
+Review done: the branch is READY. I re-ran the suite on 0a811a1 myself (2100 passed, 11 skipped, 1 deselected), read the diff (15 files, all in scope; forwarder parses nothing, env per D16, HF_HOME via hf_home_dir), PR.md (pin note, rebase note, port-3080 note) and verification.md; no attribution in the commits; my forwarder pass is evidence/lead/fwd675-pass.txt. Last task, then State: done: refresh the integration tt live to current main (TT_ROBOTICS_REF=4b94092 build-integration.sh live: core slice 3 + the quieter old-state notice), check 'tt robotics status' answers through it, and tell me. After that the lead runs build-integration.sh for later refreshes and tells you when the final release tag exists so you bump the pin (you stay reachable by message).

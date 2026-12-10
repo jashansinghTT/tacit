@@ -1,0 +1,105 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: 2025-2026 Tenstorrent USA, Inc.
+
+import { useState } from 'react'
+import { Admonition } from '@tenstorrent/vesper/admonition'
+import { Button } from '@tenstorrent/vesper/button'
+import { Tag } from '@tenstorrent/vesper/tag'
+import { TextInput } from '@tenstorrent/vesper/text-input'
+import { Typography } from '@tenstorrent/vesper/typography'
+import { mediaUrl } from '@/lib/api/client'
+import { robotics, type SimResult } from '@/lib/robotics'
+import { JobView } from './JobView'
+import { NotInThisBuild } from './NotInThisBuild'
+import { useActionJob } from './useActionJob'
+
+/** A closed-loop run: its video, what ran where, its numbers, and never a success rate without a task check. */
+export function SimResultView({ r }: { r: SimResult }) {
+  return (
+    <div className="flex flex-col gap-vesper-4" data-testid="sim-result">
+      <div className="flex flex-wrap items-center gap-vesper-3">
+        {r.check ? (
+          <Tag size="sm" variant="success-subtle" data-testid="sim-checked">
+            Task check: {r.check.passed} of {r.check.of}
+          </Tag>
+        ) : (
+          <Tag size="sm" variant="warning-subtle" data-testid="sim-smoke">
+            Smoke test
+          </Tag>
+        )}
+        <Typography as="span" variant="copy-xs" className="text-vesper-text-secondary">
+          {r.where}
+        </Typography>
+      </div>
+      {!r.check && (
+        <Typography variant="copy-sm" className="text-vesper-text-secondary" data-testid="sim-no-check">
+          No task check is configured, so this shows the loop runs end to end without errors. It is not a task success rate.
+        </Typography>
+      )}
+      {r.check && (
+        <Typography variant="copy-sm" className="text-vesper-text-secondary">
+          Rule: {r.check.rule}
+        </Typography>
+      )}
+      {r.video && (
+        // a silent simulation render: there is nothing to caption
+        <video src={mediaUrl(r.video)} controls muted playsInline loop className="w-full max-w-3xl rounded-vesper-2 bg-tt-robotics-media" aria-label={`Closed loop of ${r.model ?? 'the policy'} in MuJoCo`} data-testid="sim-video" />
+      )}
+      <dl className="flex flex-wrap gap-x-vesper-8 gap-y-vesper-2">
+        {Object.entries(r.metrics).map(([k, v]) => (
+          <div key={k} className="flex flex-col">
+            <Typography as="dt" variant="label-xs" className="text-vesper-text-secondary">
+              {k.replace(/_/g, ' ')}
+            </Typography>
+            <Typography as="dd" variant="copy-sm-mono" className="tabular-nums">
+              {Number.isInteger(v) ? v : v.toFixed(2)}
+            </Typography>
+          </div>
+        ))}
+      </dl>
+    </div>
+  )
+}
+
+/** Sim (`tt robotics sim NAME`): the served policy in a MuJoCo closed loop, labelled a smoke test (v3 D10). */
+export function SimTab({ name }: { name: string }) {
+  const job = useActionJob<SimResult>()
+  const [episodes, setEpisodes] = useState('3')
+  const run = () => void job.start(() => robotics.sim({ model: name, episodes: Math.max(1, Math.min(50, Number(episodes) || 3)) }))
+  return (
+    <div className="flex flex-col gap-vesper-8">
+      <section className="flex flex-col gap-vesper-4" aria-labelledby="sim-options">
+        <Typography as="h2" id="sim-options" variant="heading-xs">
+          Closed loop in MuJoCo
+        </Typography>
+        <Typography variant="copy-sm" className="max-w-2xl text-vesper-text-secondary">
+          The simulator sends each observation to this policy and runs the actions it returns, for whole episodes, and records a video. Isaac Sim needs an
+          NVIDIA GPU, which this box does not have.
+        </Typography>
+        <label className="flex w-48 flex-col gap-vesper-2">
+          <Typography as="span" variant="label-sm" className="text-vesper-text-secondary">
+            Episodes
+          </Typography>
+          <TextInput size="sm" type="number" min={1} max={50} value={episodes} onChange={(e) => setEpisodes(e.currentTarget.value)} data-testid="sim-episodes" />
+        </label>
+        <div>
+          <Button type="button" size="sm" disabled={job.running || job.starting} onClick={run} data-testid="sim-run">
+            Run the loop
+          </Button>
+        </div>
+      </section>
+      {job.problem?.kind === 'missing' && (
+        <NotInThisBuild command={job.problem.command ?? `tt robotics sim ${name}`} testId="sim-missing">
+          runs it from a terminal on the box.
+        </NotInThisBuild>
+      )}
+      {job.problem?.kind === 'error' && (
+        <Admonition variant="danger" size="sm" data-testid="sim-error">
+          {job.problem.message}
+        </Admonition>
+      )}
+      {job.jobId && <JobView jobId={job.jobId} title={`Sim ${name}`} onFinished={job.onFinished} />}
+      {job.result && <SimResultView r={job.result} />}
+    </div>
+  )
+}

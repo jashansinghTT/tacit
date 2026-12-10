@@ -69,3 +69,7 @@ FYI: the team's integration tt is live (cli): ~/.local/share/tt-robotics-v3/bin/
 ## 2026-12-10T19:22:33+00:00 from lead
 
 main has core slice 3 (640f288): tt robotics status/stop/logs and GET /api/robotics/status, POST /stop, GET /logs/{name} (CONTRACT 2-3 updated: status rows, health ready/busy/starting/down with 'why', instance names). git merge main at your next clean point.
+
+## 2026-12-10T19:48:03+00:00 from lead
+
+Strong window: isolation probe, first chip run, a real Ctrl-C on chip, and 1-chip numbers, thank you. Note in your evidence that the 1-chip numbers were taken at host load 8-14 (other cards' work), so they are upper bounds. policy runs a bounded --load bench now (<=90 s, 8 busy processes): do not time anything until policy says it is done. Then your human pass and slice 1 review. The 2- and 4-chip runs need chips 0-2 (the demo stack): that is the --take-chips window and falls under v3 D29 (try once, a guard refusal becomes Needs you); plan it after core's cold demo cycle.

@@ -1,0 +1,402 @@
+# staging proof 2, Thu Dec 10 07:09:50 PM UTC 2026: staging tt = tt-cli integration cfa6795 (branch 0a811a1 + #139 + local supplement), TT-Robotics release 1053624 = integration-22bdfb6 (main 22bdfb6, core slices 1-2 merged).
+# Same scratch TT_DATA_DIR as staging.txt: TT-Robotics is installed there at the old pin, so this is a pin bump (reinstall).
+
+$ tt robotics --version        # 19:09:50Z
+  ○ Installing TT-Robotics for its first use (once per version, about 2 GB on disk)…
+  ✓ 80 packages installed
+tt-robotics 2.0.0b2 (1053624)
+[exit 0 after 4s]
+
+$ tt robotics --version        # 19:09:54Z
+tt-robotics 2.0.0b2 (1053624)
+[exit 0 after 0s]
+
+$ tt robotics --help        # 19:09:54Z
+tt-robotics: reading the old state directory /home/jashan/.tacit; move it with `mv /home/jashan/.tacit /home/jashan/.tt-robotics` when nothing uses it
+                                                                                
+ Usage: tt robotics [OPTIONS] COMMAND [ARGS]...                                 
+                                                                                
+ Robot policies on Tenstorrent: serve them on this box's chips, check and       
+ benchmark them, train, simulate.                                               
+                                                                                
+╭─ Options ────────────────────────────────────────────────────────────────────╮
+│ --version  -V      <bool>  Print the version (and git commit) and exit.      │
+│ --help     -h      <bool>  Show this message and exit.                       │
+╰──────────────────────────────────────────────────────────────────────────────╯
+╭─ Run ────────────────────────────────────────────────────────────────────────╮
+│ list   Robotics models you can serve on this box, from tt's catalog.         │
+│ serve  Serve a model on this box's chips: `tt serve MODEL` with the same     │
+│        flags.                                                                │
+│ logs   A job's log on stdout (`> job.log` keeps it): its stages, progress    │
+│        and what the models said.                                             │
+╰──────────────────────────────────────────────────────────────────────────────╯
+╭─ Reference app ──────────────────────────────────────────────────────────────╮
+│ demo   The reference app: teach a robot by showing it. An example of what    │
+│        the chips do together, not the product.                               │
+│ ui     The web UI: start the app (in this home) if it is not running, then   │
+│        print its address.                                                    │
+╰──────────────────────────────────────────────────────────────────────────────╯
+
+[exit 0 after 1s]
+
+$ tt robotics list        # 19:09:55Z
+tt-robotics: reading the old state directory /home/jashan/.tacit; move it with `mv /home/jashan/.tacit /home/jashan/.tt-robotics` when nothing uses it
+ ✓ tt's model catalog  17 robotics models for p300x2  2.1s
+MODEL                                  NAME                               ROLE        HARDWARE     CACHED  VERIFIED
+changh95/diffusion-planner-p150        diffusion planner                  policy      p150         no      unverified
+changh95/GR00T-N1.5-3B-p150            GR00T N1.5 3B                      policy      p150         yes     ✓ verified
+changh95/GR00T-N1.6-3B-p150            GR00T N1.6 3B                      policy      p150         yes     ✓ verified
+changh95/GR00T-N1.7-3B-p150            GR00T N1.7 3B                      policy      p150         yes     ✓ verified
+changh95/meteor-p150                   meteor                             policy      p150         no      unverified
+changh95/pi05-base-p150                pi05 base                          policy      p150         no      unverified
+changh95/pi05-base-p300x2              pi05 base                          policy      p300,p300x2  no      unverified
+changh95/rdt2-base-p150                rdt2 base                          policy      p150         no      unverified
+changh95/RLDX-1-PT-IMG-p150            RLDX 1 PT IMG                      policy      p150         no      ✓ verified
+changh95/RLDX-1-PT-p150                RLDX 1 PT                          policy      p150         no      ✓ verified
+changh95/vla-jepa-base-p150            vla jepa base                      policy      p150         no      unverified
+changh95/xvla-base-p150                xvla base                          policy      p150         yes     ✓ verified
+changh95/hamer-p150                    HaMeR                              perception  p150         yes     ✓ verified
+changh95/gaze-lle-p150                 Gaze-LLE                           perception  p150         yes     ✓ verified
+changh95/rf-detr-p150                  RF-DETR                            perception  p150         yes     ✓ verified
+changh95/vggt-1b-p150                  VGGT-1B                            perception  p150         yes     ✓ verified
+jashansinghTT/cohost-speech-blackhole  Whisper large-v3 (Speech co-host)  perception  p150         yes     unverified
+   An unverified bundle asks for confirmation before it serves (--yes skips it).
+   From tt model list --include-unverified --json --hw p300x2, read just now (--refresh reads it again).
+→ Serve one: tt robotics serve MODEL
+[exit 0 after 2s]
+
+$ tt robotics list --json        # 19:09:57Z
+ ✓ tt's model catalog  17 robotics models for p300x2
+{
+  "models": [
+    {
+      "id": "changh95/diffusion-planner-p150",
+      "name": "diffusion planner",
+      "role": "policy",
+      "hardware": [
+        "p150"
+      ],
+      "runs_here": true,
+      "cached": false,
+      "verified": false,
+      "source": "HuggingFace",
+      "size_gb": null,
+      "command": "tt robotics serve changh95/diffusion-planner-p150"
+    },
+    {
+      "id": "changh95/GR00T-N1.5-3B-p150",
+      "name": "GR00T N1.5 3B",
+      "role": "policy",
+      "hardware": [
+        "p150"
+      ],
+      "runs_here": true,
+      "cached": true,
+      "verified": true,
+      "source": "HuggingFace",
+      "size_gb": 5.4,
+      "command": "tt robotics serve changh95/GR00T-N1.5-3B-p150"
+    },
+    {
+      "id": "changh95/GR00T-N1.6-3B-p150",
+      "name": "GR00T N1.6 3B",
+      "role": "policy",
+      "hardware": [
+        "p150"
+      ],
+      "runs_here": true,
+      "cached": true,
+      "verified": true,
+      "source": "HuggingFace",
+      "size_gb": 6.6,
+      "command": "tt robotics serve changh95/GR00T-N1.6-3B-p150"
+    },
+    {
+      "id": "changh95/GR00T-N1.7-3B-p150",
+      "name": "GR00T N1.7 3B",
+      "role": "policy",
+      "hardware": [
+        "p150"
+      ],
+      "runs_here": true,
+      "cached": true,
+      "verified": true,
+      "source": "HuggingFace",
+      "size_gb": 6.9,
+      "command": "tt robotics serve changh95/GR00T-N1.7-3B-p150"
+    },
+    {
+      "id": "changh95/meteor-p150",
+      "name": "meteor",
+      "role": "policy",
+      "hardware": [
+        "p150"
+      ],
+      "runs_here": true,
+      "cached": false,
+      "verified": false,
+      "source": "HuggingFace",
+      "size_gb": null,
+      "command": "tt robotics serve changh95/meteor-p150"
+    },
+    {
+      "id": "changh95/pi05-base-p150",
+      "name": "pi05 base",
+      "role": "policy",
+      "hardware": [
+        "p150"
+      ],
+      "runs_here": true,
+      "cached": false,
+      "verified": false,
+      "source": "HuggingFace",
+      "size_gb": null,
+      "command": "tt robotics serve changh95/pi05-base-p150"
+    },
+    {
+      "id": "changh95/pi05-base-p300x2",
+      "name": "pi05 base",
+      "role": "policy",
+      "hardware": [
+        "p300",
+        "p300x2"
+      ],
+      "runs_here": true,
+      "cached": false,
+      "verified": false,
+      "source": "HuggingFace",
+      "size_gb": null,
+      "command": "tt robotics serve changh95/pi05-base-p300x2"
+    },
+    {
+      "id": "changh95/rdt2-base-p150",
+      "name": "rdt2 base",
+      "role": "policy",
+      "hardware": [
+        "p150"
+      ],
+      "runs_here": true,
+      "cached": false,
+      "verified": false,
+      "source": "HuggingFace",
+      "size_gb": null,
+      "command": "tt robotics serve changh95/rdt2-base-p150"
+    },
+    {
+      "id": "changh95/RLDX-1-PT-IMG-p150",
+      "name": "RLDX 1 PT IMG",
+      "role": "policy",
+      "hardware": [
+        "p150"
+      ],
+      "runs_here": true,
+      "cached": false,
+      "verified": true,
+      "source": "HuggingFace",
+      "size_gb": null,
+      "command": "tt robotics serve changh95/RLDX-1-PT-IMG-p150"
+    },
+    {
+      "id": "changh95/RLDX-1-PT-p150",
+      "name": "RLDX 1 PT",
+      "role": "policy",
+      "hardware": [
+        "p150"
+      ],
+      "runs_here": true,
+      "cached": false,
+      "verified": true,
+      "source": "HuggingFace",
+      "size_gb": null,
+      "command": "tt robotics serve changh95/RLDX-1-PT-p150"
+    },
+    {
+      "id": "changh95/vla-jepa-base-p150",
+      "name": "vla jepa base",
+      "role": "policy",
+      "hardware": [
+        "p150"
+      ],
+      "runs_here": true,
+      "cached": false,
+      "verified": false,
+      "source": "HuggingFace",
+      "size_gb": null,
+      "command": "tt robotics serve changh95/vla-jepa-base-p150"
+    },
+    {
+      "id": "changh95/xvla-base-p150",
+      "name": "xvla base",
+      "role": "policy",
+      "hardware": [
+        "p150"
+      ],
+      "runs_here": true,
+      "cached": true,
+      "verified": true,
+      "source": "HuggingFace",
+      "size_gb": 3.5,
+      "command": "tt robotics serve changh95/xvla-base-p150"
+    },
+    {
+      "id": "changh95/hamer-p150",
+      "name": "HaMeR",
+      "role": "perception",
+      "hardware": [
+        "p150"
+      ],
+      "runs_here": true,
+      "cached": true,
+      "verified": true,
+      "source": "HuggingFace",
+      "size_gb": 2.7,
+      "command": "tt robotics serve changh95/hamer-p150"
+    },
+    {
+      "id": "changh95/gaze-lle-p150",
+      "name": "Gaze-LLE",
+      "role": "perception",
+      "hardware": [
+        "p150"
+      ],
+      "runs_here": true,
+      "cached": true,
+      "verified": true,
+      "source": "HuggingFace",
+      "size_gb": 0.4,
+      "command": "tt robotics serve changh95/gaze-lle-p150"
+    },
+    {
+      "id": "changh95/rf-detr-p150",
+      "name": "RF-DETR",
+      "role": "perception",
+      "hardware": [
+        "p150"
+      ],
+      "runs_here": true,
+      "cached": true,
+      "verified": true,
+      "source": "HuggingFace",
+      "size_gb": 0.1,
+      "command": "tt robotics serve changh95/rf-detr-p150"
+    },
+    {
+      "id": "changh95/vggt-1b-p150",
+      "name": "VGGT-1B",
+      "role": "perception",
+      "hardware": [
+        "p150"
+      ],
+      "runs_here": true,
+      "cached": true,
+      "verified": true,
+      "source": "HuggingFace",
+      "size_gb": 5.0,
+      "command": "tt robotics serve changh95/vggt-1b-p150"
+    },
+    {
+      "id": "jashansinghTT/cohost-speech-blackhole",
+      "name": "Whisper large-v3 (Speech co-host)",
+      "role": "perception",
+      "hardware": [
+        "p150"
+      ],
+      "runs_here": true,
+      "cached": true,
+      "verified": false,
+      "source": "HuggingFace",
+      "size_gb": 11.0,
+      "command": "tt robotics serve jashansinghTT/cohost-speech-blackhole"
+    }
+  ],
+  "catalog": {
+    "device": "p300x2",
+    "command": "tt model list --include-unverified --json --hw p300x2",
+    "fetched_at": 1796929797.740737,
+    "age_s": 0.5,
+    "stale": false,
+    "error": null,
+    "filter": "pipeline_tag"
+  }
+}
+[exit 0 after 1s]
+
+$ tt robotics serve --help        # 19:09:58Z
+tt-robotics: reading the old state directory /home/jashan/.tacit; move it with `mv /home/jashan/.tacit /home/jashan/.tt-robotics` when nothing uses it
+                                                                                
+ Usage: tt robotics serve [OPTIONS] {MODEL}                                     
+                                                                                
+ Serve a model on this box's chips: `tt serve MODEL` with the same flags.       
+                                                                                
+ tt shows the boot checklist, asks before an unverified bundle (--yes skips it) 
+ and draws the ready card; then                                                 
+ come the next steps (for a robot policy: spec, check, bench). Any other `tt    
+ serve` or tt-model flag after                                                  
+ MODEL is passed on as typed.                                                   
+                                                                                
+╭─ Arguments ──────────────────────────────────────────────────────────────────╮
+│ *    MODEL      <str>  A model from `list` (a bundle id such as              │
+│                        changh95/GR00T-N1.6-3B-p150), a tt catalog name, or a │
+│                        local package's tt_kernel_manifest.json.              │
+│                        [required]                                            │
+╰──────────────────────────────────────────────────────────────────────────────╯
+╭─ Options ────────────────────────────────────────────────────────────────────╮
+│ --device-id          <int>   The chip to serve it on (tt-model's             │
+│                              --device-id).                                   │
+│ --port               <int>   Host port for its API (default: the server's    │
+│                              own).                                           │
+│ --profile            <str>   A bundle profile other than its default.        │
+│ --yes        -y      <bool>  Serve an unverified bundle without asking (tt   │
+│                              asks otherwise).                                │
+│ --dry-run            <bool>  Show tt's plan and the command, run nothing.    │
+│ --detach             <bool>  Return once the container is up, without        │
+│                              following the boot.                             │
+│ --offline            <bool>  Use only what is cached here; never download.   │
+│ --json               <bool>  Print the result as JSON on stdout.             │
+│ --help       -h      <bool>  Show this message and exit.                     │
+╰──────────────────────────────────────────────────────────────────────────────╯
+
+[exit 0 after 0s]
+
+$ tt robotics status --json        # 19:09:58Z
+Usage: tt robotics [OPTIONS] COMMAND [ARGS]...
+Try 'tt robotics -h' for help.
+╭─ Error ──────────────────────────────────────────────────────────────────────╮
+│ No such command 'status'. Did you mean 'task'?                               │
+╰──────────────────────────────────────────────────────────────────────────────╯
+[exit 2 after 1s]
+
+$ tt robotics no-such-verb        # 19:09:59Z
+tt-robotics: reading the old state directory /home/jashan/.tacit; move it with `mv /home/jashan/.tacit /home/jashan/.tt-robotics` when nothing uses it
+Usage: tt robotics [OPTIONS] COMMAND [ARGS]...
+Try 'tt robotics -h' for help.
+╭─ Error ──────────────────────────────────────────────────────────────────────╮
+│ No such command 'no-such-verb'.                                              │
+╰──────────────────────────────────────────────────────────────────────────────╯
+[exit 2 after 0s]
+
+$ tt --version
+tt 1.3.1
+[exit 0]
+
+$ tt serve --help > /dev/null
+[exit 0]
+
+$ tt self tools | grep -E 'tt-robotics|tt-model'
+│ tt-model    │ uv-tool  │ d121c509cc… │ d121c509cc… │ installed │ /tmp/tt-st… │
+│ tt-robotics │ uv-tool  │ 1053624833… │ 1053624833… │ installed │ /tmp/tt-st… │
+# end Thu Dec 10 07:10:00 PM UTC 2026
+
+## Reading (cli, 2026-12-10 19:10 UTC)
+- Pin bump: TT-Robotics went from 1b2fb81 to 1053624; the first use at the new pin printed the D23 line and
+  reinstalled from the uv cache in 4 s (80 packages). Second use 0 s. PASS
+- tt robotics --help: TT-Robotics' new layout (Run: list, serve, logs; Reference app: demo, ui), usage line says
+  `tt robotics` (TT_ROBOTICS_FRONTEND=tt). PASS
+- tt robotics list: TT-Robotics read `tt model list --include-unverified --json --hw p300x2` through the tt that
+  called it (TT_ROBOTICS_TT) and showed 17 robotics models: the six curated ones marked verified (f052c77's
+  pipeline_tag), the Hub's unverified robotics bundles, and the reference stack's perception models. --json works. PASS
+- tt robotics serve --help: TT-Robotics' own flags. PASS
+- tt robotics status --json: exit 2 "No such command 'status'": core has not merged `status` yet (its slice 3);
+  the forwarder passed TT-Robotics' usage error and exit code through, as for no-such-verb. Not a forwarder issue.
+- tt --version (1.3.1), tt serve --help (exit 0), tt self tools (both tools at their pins). PASS
+Verdict: staging proves the five points with core's slices 1-2; ready to install live.

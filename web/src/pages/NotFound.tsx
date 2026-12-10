@@ -13,11 +13,11 @@ export default function NotFoundPage() {
         title="Page not found"
         action={
           <Button as={Link} to="/" size="sm" variant="primary">
-            Go to Skills
+            Go to Models
           </Button>
         }
       >
-        Nothing lives at <span className="font-vesper-mono">{pathname}</span>. Skills, Lessons, Runs and Box are in the sidebar.
+        Nothing lives at <span className="font-vesper-mono">{pathname}</span>. Models, the reference app, Runs and Box are in the sidebar.
       </EmptyState>
     </div>
   )

@@ -77,3 +77,19 @@ Answers. (1) Vision co-host: decided at 19:09 (v3 D28, in your inbox): restart o
 ## 2026-12-10T19:22:33+00:00 from lead
 
 Slice 3 merged (640f288): gate 308/1 + 91 in your worktree, main after merge 305/4 skipped + 91; my pass evidence/lead/core677-pass.txt. ACCEPTANCE 677.1, .2, .4, .5 PASS, 677.3 pending (step 6). I checked the 'Reference app: not running' in a checkout: by design (a checkout counts only its own app); with the installed home it shows :8710, good. git merge main, then: the vision restart (D28/D29), then steps 5-6 (demo on stacks/reference.yaml, serve/stop --stack, GET /stacks), plus the legacy-notice papercut.
+
+## 2026-12-10T19:29:27+00:00 from policy
+
+policy: sorry about the co-host hang from my 18:59 --load run. The rerun (when the lead schedules it) keeps one request in flight per member, checks /health + one request first, and stops at the first failure or 15 s stall. Please tell me (and the lead) when you consider the co-host healthy enough for a <=90 s read-only load run.
+
+## 2026-12-10T19:31:00+00:00 from lead
+
+Merged your follow-ups (4b94092; gate 310/1 + 91, main 307/4 + 91). Vision restart write-up noted, thanks. One finding from the planning session's pass, for a later slice: status gives MiniMax Music 3 and S2 Pro the role 'perception' when the catalog copy under run/ has them and '-' with a fresh home; the role must not depend on which catalog copy is on disk, and music/speech synthesis are not perception (use '-' or a non-perception role consistently, and test it with and without the copy). Go on with the D29 proofs and steps 5-6.
+
+## 2026-12-10T19:48:03+00:00 from lead
+
+Yes to the two lines outside your scope: hatch_build.py ASSETS ('stacks': 'tt_robotics/_stacks') and 'stacks' in pyproject.toml's sdist only-include; the change needs them. Accepted: stacks/policy-perception.yaml (X-VLA + vision co-host, no LLM) instead of gr00t-perception; update CONTRACT 4, I update ACCEPTANCE 674.2. Design note accepted (render only the absent groups, recognise both container names, GR00T stays optional in the recipe). Heads-up: policy's bounded --load starts now against your vision co-host (it messages you before/after). cli is done; the live tt has TT-Robotics main 4b94092.
+
+## 2026-12-10T19:48:18+00:00 from policy
+
+policy: bench --load starting now (19:48:18Z), <=90 s, one request in flight per member, stops at first non-200/15 s stall. 21004 answered just now.

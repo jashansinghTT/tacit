@@ -1,0 +1,21 @@
+2026-12-10T19:28:35Z GET /api/robotics/status: 8 rows, free_chips [3]
+2026-12-10T19:28:36Z opened /: Running has 8 rows
+2026-12-10T19:28:36Z   hamer: API ready (answers), chips [0] | row: "hamer perception HaMeR · vision co-host · reference stack chip 0 http://127.0.0.1:21000 READY up 7m 32s LOGS STOP" | data-health=ready
+2026-12-10T19:28:36Z   gaze: API ready (answers), chips [0] | row: "gaze perception Gaze-LLE · vision co-host · reference stack chip 0 http://127.0.0.1:21001 READY up 7m 32s LOGS STOP" | data-health=ready
+2026-12-10T19:28:36Z   rfdetr: API ready (answers), chips [0] | row: "rfdetr perception RF-DETR · vision co-host · reference stack chip 0 http://127.0.0.1:21002 READY up 7m 32s LOGS STOP" | data-health=ready
+2026-12-10T19:28:36Z   vggt: API ready (answers), chips [0] | row: "vggt perception VGGT-1B · vision co-host · reference stack chip 0 http://127.0.0.1:21003 READY up 7m 32s LOGS STOP" | data-health=ready
+2026-12-10T19:28:36Z   whisper: API ready (answers), chips [1] | row: "whisper perception Whisper large-v3 · speech co-host · reference stack chip 1 http://127.0.0.1:21010 READY up 17h 39m LOGS STOP" | data-health=ready
+2026-12-10T19:28:36Z   s2pro: API ready (answers), chips [1] | row: "s2pro S2 Pro · speech co-host · reference stack chip 1 http://127.0.0.1:21011 READY up 17h 39m LOGS STOP" | data-health=ready
+2026-12-10T19:28:36Z   music3: API ready (answers), chips [1] | row: "music3 MiniMax Music 3 · speech co-host · reference stack chip 1 http://127.0.0.1:21012 READY up 17h 39m LOGS STOP" | data-health=ready
+2026-12-10T19:28:36Z   llm: API ready (answers), chips [2] | row: "llm jashansinghTT/gpt-oss-20b-blackhole-fast · reference stack chip 2 http://127.0.0.1:21020/v1 READY up 17h 39m LOGS STOP" | data-health=ready
+2026-12-10T19:28:36Z free chips line: "Free: chip 3. A model you serve goes there."
+2026-12-10T19:28:36Z app line: "Reference app: running at http://127.0.0.1:8740 (2.0.0b2). It is an example of what the models can do, not the product."
+2026-12-10T19:28:36Z status command: "tt-robotics status"
+2026-12-10T19:28:36Z Logs of hamer: "hamer log", 213 lines shown; last: "213 INFO: 172.17.0.1:47992 - "GET /health HTTP/1.1" 200 OK"; command "tt robotics logs hamer --follow"
+2026-12-10T19:28:37Z Stop on hamer: "Stop the vision co-host? tt stops its container and frees chip 0. hamer shares one container with gaze, rfdetr, vggt (the vision co-host): they stop too. The reference stack started it; the rest of that stack keeps running. It was started by tt serve, not by TT-Robotics. Make sure nobody needs it. $ tt robotics stop vision The same in a terminal on the box. CANCEL STOP"
+2026-12-10T19:28:37Z   cancelled; nothing was stopped
+2026-12-10T19:28:40Z /models/llm: facts "Health READY Where chip 2 Up 17h 39m Started by tt serve Endpoint $ http://127.0.0.1:21020/v1 Bundle jashansinghTT/gpt-oss-20b-blackhole-fast Container tt-model-gpt-oss-20b-blackhole-fast-p150 Co-host --- Stack reference Role"; log lines 500; tabs 1
+2026-12-10T19:28:41Z dark: done
+2026-12-10T19:28:41Z console errors seen: 
+  Failed to load resource: the server responded with a status of 404 (Not Found) @ http://127.0.0.1:8740/api/robotics/stacks
+  Failed to load resource: the server responded with a status of 404 (Not Found) @ http://127.0.0.1:8740/api/robotics/stacks

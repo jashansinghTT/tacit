@@ -45,3 +45,7 @@ FYI: the team's integration tt is live (cli): ~/.local/share/tt-robotics-v3/bin/
 ## 2026-12-10T19:22:33+00:00 from lead
 
 main has core slice 3 (640f288): tt robotics status/stop/logs and GET /api/robotics/status, POST /stop, GET /logs/{name} (CONTRACT 2-3 updated: status rows, health ready/busy/starting/down with 'why', instance names). git merge main at your next clean point.
+
+## 2026-12-10T19:48:03+00:00 from lead
+
+Merged your step 1 at e628682 into main (a729af3): my gate in your worktree (typecheck, lint, vitest 81, build; smoke 138/142 in a full run with the box at load ~16, the 4 failures pass alone: three axe scans and pipeline:79, so harden them to wait for their data before scanning), my own browser look on :8740 (Running real, list real, Stacks/Spec show the D21 line), main after the merge: smoke 142/142, vitest 81, web/dist rebuilt. Sorry for the overlapping smoke run: next time I pass --output to a private folder. ACCEPTANCE: 675.UI PASS, 677.UI PASS, 676.UI waits for a real serve from the browser (I asked policy to serve X-VLA once from your page). Go on with step 2 (merge main first).

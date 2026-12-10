@@ -60,7 +60,7 @@ async function point(page: Page, selector: ReturnType<Page['locator']>) {
 test('walkthrough: from the skills list to a lesson and a robot-ready policy, with the command behind every step', async ({ page, context }, info) => {
   await context.grantPermissions(['clipboard-read', 'clipboard-write'])
 
-  await page.goto('/')
+  await page.goto('/skills')
   await expect(page.getByRole('table').first().getByRole('row').nth(1)).toBeVisible()
   await caption(page, 'TT-Robotics: watch an expert once, turn it into a lesson and a robot skill. Every model runs on this box’s four Blackhole chips.', 4500)
   await caption(page, 'Skills: each skill with its expert, its pipeline, the 3D check and how well a robot does it.')
@@ -74,7 +74,7 @@ test('walkthrough: from the skills list to a lesson and a robot-ready policy, wi
     await caption(page, 'Every model group serves through tt. This is the exact command; run it yourself to bring a group back.')
   }
 
-  await page.goto('/')
+  await page.goto('/skills')
   const rows = page.getByRole('table').first().getByRole('row')
   const scored = rows.filter({ hasText: /\d+\/\d+/ }).first()
   const target = (await scored.waitFor({ timeout: 15_000 }).then(() => true, () => false)) ? scored : rows.nth(1)
@@ -184,7 +184,7 @@ test('walkthrough: from the skills list to a lesson and a robot-ready policy, wi
     await dark.click()
     await caption(page, 'Light, dark or the system’s theme, in Tenstorrent’s Vesper design.', 2600)
   }
-  await caption(page, 'Start it with `tt launch tacit`; stop it with `tt launch stop tacit`.', 3500)
+  await caption(page, 'Start it with `tt robotics demo up`; stop it with `tt robotics demo down`.', 3500)
 
   const video = page.video()
   await page.close()
