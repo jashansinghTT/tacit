@@ -488,3 +488,96 @@ def test_the_train_api_lists_tasks_and_runs(home, tmp_path):
     runs = c.get("/api/robotics/train/runs").json()["runs"]
     assert [r["id"] for r in runs] == [rec["id"]] and runs[0]["state"] == "done" and runs[0]["checkpoint"] == rec["checkpoint"]
     assert {"/api/robotics/train/tasks", "/api/robotics/train/runs"} <= set(app.openapi()["paths"])
+
+
+def test_post_train_checks_first_then_runs_the_command_it_shows(home, fake_box, monkeypatch):
+    from fastapi import FastAPI
+    from fastapi.testclient import TestClient
+
+    from tt_robotics import jobs
+    from tt_robotics.robotics.train import api
+
+    app = FastAPI()
+    app.include_router(api.router)
+    c = TestClient(app)
+    r = c.post("/api/robotics/train", json={"task": "cartpole", "backend": "cpu"})
+    assert r.status_code == 501 and r.json()["error"]["detail"]["command"].endswith("train cartpole --backend cpu --json")
+    started = []
+    monkeypatch.setattr(jobs, "run_command", lambda argv, kind: started.append((argv, kind)) or {"id": "job_1", "cli": argv},
+                        raising=False)
+    r = c.post("/api/robotics/train", json={"task": "cartpole"})                      # tt: the first free chip, written into the command
+    assert r.status_code == 200 and r.json()["job"]["id"] == "job_1"
+    assert started[-1] == (r.json()["job"]["cli"], "train") and started[-1][0][-5:] == ["train", "cartpole", "--chips", "1", "--json"]
+    assert c.post("/api/robotics/train", json={"task": "walk"}).json()["error"]["code"] == "bad_request"
+    r = c.post("/api/robotics/train", json={"task": "cartpole", "chips": [0]})
+    assert r.status_code == 409 and "tt-model-gr00t" in r.json()["error"]["detail"]["detail"]
+    assert len(started) == 1
+
+
+@pytest.fixture()
+def file_server():
+    """A local HTTP server for one file that honours Range requests (as GitHub's release downloads do); it records them."""
+    import http.server
+    import threading
+
+    body = bytes(range(256)) * 400
+    seen: list[str | None] = []
+    fail = {"n": 0}
+
+    class H(http.server.BaseHTTPRequestHandler):
+        def log_message(self, *a):
+            pass
+
+        def do_GET(self):
+            seen.append(self.headers.get("Range"))
+            if fail["n"]:
+                fail["n"] -= 1
+                self.send_response(500)
+                self.end_headers()
+                return
+            start = int(self.headers["Range"].split("=")[1].rstrip("-")) if self.headers.get("Range") else 0
+            if start >= len(body):
+                self.send_response(416)
+                self.end_headers()
+                return
+            self.send_response(206 if start else 200)
+            self.send_header("Content-Length", str(len(body) - start))
+            self.end_headers()
+            self.wfile.write(body[start:])
+
+    srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), H)
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    yield {"url": f"http://127.0.0.1:{srv.server_port}/sfpi.txz", "body": body, "seen": seen, "fail": fail}
+    srv.shutdown()
+
+
+def test_a_download_continues_where_an_earlier_one_stopped(tmp_path, file_server, monkeypatch):
+    monkeypatch.setattr(tool.time, "sleep", lambda s: None)
+    dest, log = tmp_path / "sfpi.txz", tmp_path / "install.log"
+    (tmp_path / "sfpi.txz.part").write_bytes(file_server["body"][:30000])
+    file_server["fail"]["n"] = 1                                            # one server error first: retried
+    tool._download(file_server["url"], dest, "download sfpi", log)
+    assert dest.read_bytes() == file_server["body"] and not (tmp_path / "sfpi.txz.part").exists()
+    assert file_server["seen"] == ["bytes=30000-", "bytes=30000-"] and "attempt 1, from byte 30000" in log.read_text()
+    (tmp_path / "again.txz.part").write_bytes(file_server["body"])          # already complete: 416, kept as is
+    tool._download(file_server["url"], tmp_path / "again.txz", "download sfpi", log)
+    assert (tmp_path / "again.txz").read_bytes() == file_server["body"]
+
+
+def test_a_download_that_keeps_failing_is_a_card_and_keeps_what_it_has(tmp_path, file_server, monkeypatch):
+    monkeypatch.setattr(tool.time, "sleep", lambda s: None)
+    (tmp_path / "sfpi.txz.part").write_bytes(file_server["body"][:100])
+    file_server["fail"]["n"] = 99
+    with pytest.raises(Failure) as e:
+        tool._download(file_server["url"], tmp_path / "sfpi.txz", "download sfpi", tmp_path / "install.log", attempts=3)
+    assert e.value.cause == "Could not download sfpi" and "continues where it stopped" in e.value.actions[0]
+    assert (tmp_path / "sfpi.txz.part").stat().st_size == 100 and len(file_server["seen"]) == 3
+
+
+def test_the_sfpi_version_comes_from_its_compiler(tmp_path):
+    gcc = tmp_path / "sfpi" / "compiler" / "bin" / "riscv-tt-elf-gcc"
+    gcc.parent.mkdir(parents=True)
+    gcc.write_text("#!/bin/sh\necho 'riscv-tt-elf-gcc (tenstorrent/sfpi:7.89.0[1102]) 15.1.0'\n")
+    gcc.chmod(0o755)
+    assert tool._sfpi_version(tmp_path / "sfpi") == "7.89.0"
+    assert tool._sfpi_version(tmp_path / "none") is None

@@ -1,0 +1,130 @@
+# SPDX-License-Identifier: Apache-2.0
+# SPDX-FileCopyrightText: 2025-2026 Tenstorrent USA, Inc.
+
+"""`tt robotics sim`: run a policy in a simulator (DEVSTACK-685, 680.5; CONTRACT 2).
+
+`play(checkpoint)` plays a checkpoint that `train` made in the task's own simulator (tt_rsl_rl's test environments, or
+MuJoCo for the G1), with the policy run deterministically by torch on the CPU: it measures it over a number of episodes
+and films one (`player.py`, in the tool's environment). Results are kept in `DATA/sim/<id>/` (`result.json`, the video,
+`sim.log`) and returned as a SimResult.
+
+What is a task check and what is not (v3 D10): the checkpoint tasks come with their own measure (cart-pole: the pole
+stays up for the whole episode; G1: the velocity tracking error). A closed loop with a served policy is a smoke test
+and reports no task success without a configured task check."""
+from __future__ import annotations
+
+import json
+import os
+import signal
+import subprocess
+import time
+from pathlib import Path
+from typing import Callable
+
+from ... import config
+from ...cli.ui import Failure, Ui, tilde
+from ..train import task as train_task
+from ..train import runs_dir, tool
+
+PLAYER = Path(__file__).with_name("player.py")
+EPISODES = {"cartpole": 64, "pendulum": 64, "tracking12": 64, "g1": 64}
+
+
+def _prog() -> str:
+    return "tt robotics" if os.environ.get("TT_ROBOTICS_FRONTEND") == "tt" else "tt-robotics"
+
+
+def sims_dir() -> Path:
+    return config.DATA / "sim"
+
+
+def resolve_checkpoint(ref: str, task_name: str | None = None) -> tuple[Path, str, dict | None]:
+    """A checkpoint, from a run id (`tr_…`, its last checkpoint), a run directory, or a `.pt` file; and its task (from the
+    run's record, else `task_name`)."""
+    p = Path(ref).expanduser()
+    rec = None
+    if not p.exists() and (runs_dir() / ref).is_dir():
+        p = runs_dir() / ref
+    if p.is_dir():
+        try:
+            rec = json.loads((p / "run.json").read_text())
+        except (OSError, ValueError):
+            rec = None
+        ck = (rec or {}).get("checkpoint")
+        if not ck:
+            pts = sorted(p.glob("model_*.pt"), key=lambda q: int(q.stem.split("_")[1]) if q.stem.split("_")[1].isdigit() else -1)
+            ck = str(pts[-1]) if pts else None
+        if not ck or not Path(ck).exists():
+            raise Failure(f"No checkpoint in {tilde(p)}", detail="A run writes model_<iteration>.pt files; this one has none.",
+                          actions=[f"{_prog()} train --list"], code=2)
+        p = Path(ck)
+    elif p.is_file():
+        try:
+            rec = json.loads((p.parent / "run.json").read_text())
+        except (OSError, ValueError):
+            rec = None
+    else:
+        raise Failure(f"No checkpoint {ref!r}", detail="Give a run id (tr_…), a run directory or a model_<iteration>.pt file.",
+                      actions=[f"See the runs: ls {tilde(runs_dir())}"], code=2)
+    name = task_name or (rec or {}).get("task")
+    if not name:
+        raise Failure(f"Which task is {tilde(p)} for?", detail="It is not in a run directory of tt-robotics train.",
+                      actions=[f"{_prog()} sim --checkpoint {tilde(p)} --task cartpole"], code=2)
+    t = train_task(name)
+    if rec and task_name and rec.get("task") and rec["task"] != task_name:
+        raise Failure(f"{tilde(p)} was trained on {rec['task']}, not {task_name}", code=2)
+    return p.resolve(), t.name, rec
+
+
+def _new_id(task_name: str) -> str:
+    return time.strftime("sim_%Y%m%d-%H%M%S-", time.gmtime()) + task_name
+
+
+def play(ref: str, ui: Ui, *, task_name: str | None = None, episodes: int | None = None, seed: int = 0, video: bool = True,
+         out: Path | None = None, on_event: Callable[[dict], None] = lambda e: None) -> dict:
+    """Play a trained checkpoint in its task's simulator: measure it, film it (SimResult)."""
+    ckpt, name, rec = resolve_checkpoint(ref, task_name)
+    t = train_task(name)
+    t_tool = tool.ensure({"base", "sim"}, ui)
+    sid = _new_id(t.name)
+    out = Path(out).expanduser().resolve() if out else sims_dir() / sid
+    out.mkdir(parents=True, exist_ok=True)
+    label = f"{(rec or {}).get('id') or ckpt.parent.name}/{ckpt.name}"
+    spec = {"task": t.name, "env": t.env, "checkpoint": str(ckpt), "episodes": episodes or EPISODES[t.env], "seed": seed,
+            "label": label, "video": str(out / f"{t.name}.mp4") if video else None}
+    result = {"id": sid, "kind": "checkpoint", "task": t.name, "checkpoint": str(ckpt), "run": (rec or {}).get("id"),
+              "trained_on": (rec or {}).get("where"), "where": f"the CPU: the policy with torch, in tt_rsl_rl's "
+              f"{'MuJoCo G1' if t.env == 'g1' else t.env + ' environment'}", "episodes": spec["episodes"], "seed": seed,
+              "state": "running", "metrics": None, "check": None, "video": None, "dir": str(out), "log": str(out / "sim.log"),
+              "elapsed_s": None, "error": None}
+    env = {k: v for k, v in os.environ.items() if not k.startswith(("PYTHON", "VIRTUAL_ENV", "UV_"))}
+    env.update(PYTHONUNBUFFERED="1", MUJOCO_GL=env.get("MUJOCO_GL", "egl"))
+    with (out / "sim.log").open("ab") as log:
+        proc = subprocess.Popen([str(t_tool.python), "-I", str(PLAYER), json.dumps(spec)], stdout=subprocess.PIPE, stderr=log,
+                                stdin=subprocess.DEVNULL, cwd=str(out), env=env, text=True, start_new_session=True)
+    last = None
+    try:
+        assert proc.stdout is not None
+        for line in proc.stdout:
+            try:
+                ev = json.loads(line)
+            except ValueError:
+                continue
+            last = ev
+            if ev.get("event") == "done":
+                result.update(state="done", metrics=ev.get("metrics"), video=ev.get("video"), elapsed_s=ev.get("elapsed_s"))
+                result["check"] = (ev.get("metrics") or {}).pop("check", None)
+            on_event(ev)
+        code = proc.wait()
+    except KeyboardInterrupt:
+        os.killpg(proc.pid, signal.SIGINT)
+        proc.wait()
+        code = 130
+    if result["state"] != "done":
+        err = last if last and last.get("event") == "error" else {}
+        lines = [ln for ln in (out / "sim.log").read_text(errors="replace").splitlines() if ln.strip()]
+        result.update(state="failed", error={"exit_code": code, "type": err.get("type"),
+                                             "message": err.get("message") or f"the player exited with {code}",
+                                             "evidence": "\n".join(lines[-3:])[-600:]})
+    (out / "result.json").write_text(json.dumps(result, indent=2) + "\n")
+    return result

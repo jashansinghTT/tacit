@@ -1,0 +1,128 @@
+# SPDX-License-Identifier: Apache-2.0
+# SPDX-FileCopyrightText: 2025-2026 Tenstorrent USA, Inc.
+
+"""`sim --checkpoint` (DEVSTACK-680.5): which checkpoint a reference names, and a playback through the player's event
+protocol (a fake player here; the real one runs in the tool's environment)."""
+from __future__ import annotations
+
+import json
+import sys
+from pathlib import Path
+
+import pytest
+import typer
+from typer.testing import CliRunner
+
+from tt_robotics.cli import simulate as sim_cli
+from tt_robotics.cli.ui import Failure
+from tt_robotics.robotics import sim
+from tt_robotics.robotics.train import tool
+
+FIXTURES = Path(__file__).parent / "fixtures"
+WIDE = {"COLUMNS": "300"}
+
+
+def _app() -> typer.Typer:
+    app = typer.Typer()
+
+    @app.callback()
+    def _main() -> None:
+        pass
+
+    sim_cli.register(app)
+    return app
+
+
+@pytest.fixture()
+def home(tmp_path, monkeypatch):
+    """A scratch home with an "installed" tool whose interpreter is this Python, a finished cart-pole run, and the fake player."""
+    from tt_robotics import config
+
+    monkeypatch.setattr(config, "HOME", tmp_path / "home")
+    monkeypatch.setattr(config, "DATA", tmp_path / "home" / "data")
+    root = tool.tool_dir()
+    (root / "venv" / "bin").mkdir(parents=True)
+    py = root / "venv" / "bin" / "python"
+    py.write_text(f'#!/bin/sh\n[ "$1" = "-I" ] && shift\nexec "{sys.executable}" "$@"\n')
+    py.chmod(0o755)
+    comps = {c: {"pins": tool._pins_key(c)} for c in tool.COMPONENTS}
+    (root / "install.json").write_text(json.dumps({"commit": tool.COMMIT, "components": comps}))
+    run = config.DATA / "train" / "tr_20261210-181611-cartpole"
+    run.mkdir(parents=True)
+    for i in (0, 50, 99):
+        (run / f"model_{i}.pt").write_text("x")
+    (run / "run.json").write_text(json.dumps({"id": run.name, "task": "cartpole", "state": "done", "where": "the CPU",
+                                              "checkpoint": str(run / "model_99.pt")}))
+    monkeypatch.setattr(sim, "PLAYER", FIXTURES / "fake_player.py")
+    return run
+
+
+def test_a_checkpoint_is_named_by_run_id_run_directory_or_file(home, tmp_path):
+    assert sim.resolve_checkpoint(home.name)[:2] == (home / "model_99.pt", "cartpole")
+    assert sim.resolve_checkpoint(str(home))[:2] == (home / "model_99.pt", "cartpole")
+    assert sim.resolve_checkpoint(str(home / "model_50.pt"))[:2] == (home / "model_50.pt", "cartpole")
+    loose = tmp_path / "model_7.pt"
+    loose.write_text("x")
+    assert sim.resolve_checkpoint(str(loose), "pendulum")[:2] == (loose, "pendulum")
+
+
+@pytest.mark.parametrize("ref, task, words", [
+    ("tr_nope", None, "No checkpoint 'tr_nope'"),
+    ("LOOSE", None, "Which task is"),
+    ("RUN", "pendulum", "was trained on cartpole, not pendulum"),
+    ("EMPTY", None, "No checkpoint in"),
+])
+def test_a_checkpoint_that_cannot_be_played_is_refused(home, tmp_path, ref, task, words):
+    loose = tmp_path / "model_1.pt"
+    loose.write_text("x")
+    (tmp_path / "empty").mkdir()
+    ref = {"LOOSE": str(loose), "RUN": str(home), "EMPTY": str(tmp_path / "empty")}.get(ref, ref)
+    with pytest.raises(Failure) as e:
+        sim.resolve_checkpoint(ref, task)
+    assert e.value.code == 2 and words in e.value.cause
+
+
+def test_sim_checkpoint_plays_measures_and_films(home):
+    r = CliRunner().invoke(_app(), ["sim", "--checkpoint", home.name, "--episodes", "8", "--json"], env=WIDE)
+    assert r.exit_code == 0, r.stderr
+    res = json.loads(r.stdout)
+    assert (res["kind"], res["task"], res["state"], res["run"], res["episodes"]) == ("checkpoint", "cartpole", "done", home.name, 8)
+    assert res["checkpoint"] == str(home / "model_99.pt") and "CPU" in res["where"]
+    assert res["check"] == {"rule": "the pole stays up for the whole 500-step episode", "passed": 8, "of": 8}
+    assert "check" not in res["metrics"] and Path(res["video"]).exists() and Path(res["video"]).name == "cartpole.mp4"
+    assert json.loads((Path(res["dir"]) / "result.json").read_text()) == res
+    assert "task check: 8/8" in r.stderr and "cartpole.mp4" in r.stderr
+    assert "fake player: loading" in (Path(res["dir"]) / "sim.log").read_text()
+
+
+def test_a_failed_playback_is_a_card_and_a_failed_result(home, monkeypatch):
+    monkeypatch.setenv("FAKE_PLAYER_FAIL", "1")
+    r = CliRunner().invoke(_app(), ["sim", "--checkpoint", home.name, "--no-video", "--json"], env=WIDE)
+    assert r.exit_code == 1
+    assert json.loads(r.stdout)["ok"] is False
+    assert "Playing cartpole failed" in r.stderr and "size mismatch for actor" in r.stderr
+
+
+def test_sim_without_a_target_is_a_usage_error(home):
+    r = CliRunner().invoke(_app(), ["sim"], env=WIDE)
+    assert r.exit_code == 2 and "Name what to simulate" in r.stderr
+
+
+def test_post_sim_checks_the_checkpoint_then_runs_the_command(home, monkeypatch):
+    from fastapi import FastAPI
+    from fastapi.testclient import TestClient
+
+    from tt_robotics import jobs
+    from tt_robotics.robotics.sim import api
+
+    app = FastAPI()
+    app.include_router(api.router)
+    c = TestClient(app)
+    started = []
+    monkeypatch.setattr(jobs, "run_command", lambda argv, kind: started.append((argv, kind)) or {"id": "job_2"}, raising=False)
+    r = c.post("/api/robotics/sim", json={"checkpoint": home.name, "episodes": 8})
+    assert r.status_code == 200 and started == [(["tt", *r.json()["command"].split()[1:]], "sim")]
+    assert r.json()["command"].endswith(f"sim --checkpoint {home.name} --episodes 8 --json")
+    assert c.post("/api/robotics/sim", json={"checkpoint": "tr_nope"}).status_code == 400
+    assert c.post("/api/robotics/sim", json={"model": "gr00t"}).status_code == 501
+    assert c.post("/api/robotics/sim", json={}).status_code == 400 and len(started) == 1
