@@ -8,13 +8,16 @@ runs the exact command it shows, `tt robotics train TASK --chips N … --json`, 
 the planned chips are written into the command, so what the page shows is what runs."""
 from __future__ import annotations
 
+import csv
+import re
+
 from fastapi import APIRouter
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel
 
 from ...cli.ui import Failure
 from ...commands import render_robotics
-from . import job_from_options, plan, runs, tasks, tool
+from . import job_from_options, plan, runs, runs_dir, tasks, tool
 
 router = APIRouter(prefix="/api/robotics", tags=["robotics"])
 
@@ -60,6 +63,27 @@ def get_tasks() -> dict:
 def get_runs(limit: int = 50) -> dict:
     """Every training run's record (TrainRun), newest first; a run whose process is gone without a result is failed."""
     return {"runs": runs(limit=max(1, min(limit, 500)))}
+
+
+@router.get("/train/runs/{run_id}/metrics")
+def get_metrics(run_id: str):
+    """A run's curve, from its metrics.csv (upstream's Train/mean_reward and Train/mean_episode_length per iteration;
+    iterations counted from 1, as the command shows them). While a run runs, the rows so far; the first iterations,
+    before any episode has ended, have no reward yet and are left out."""
+    if not re.fullmatch(r"tr_[A-Za-z0-9._-]+", run_id) or not (runs_dir() / run_id / "run.json").is_file():
+        return _err(404, "not_found", f"No training run {run_id!r}.")
+    rows = []
+    try:
+        with (runs_dir() / run_id / "metrics.csv").open(newline="") as f:
+            for r in csv.DictReader(f):
+                if r.get("Train/mean_reward") in (None, ""):
+                    continue
+                rows.append({"iteration": int(float(r["iteration"])) + 1, "wall_s": float(r["wall_s"]),
+                             "reward": float(r["Train/mean_reward"]),
+                             "episode_length": float(r["Train/mean_episode_length"]) if r.get("Train/mean_episode_length") else None})
+    except OSError:
+        pass                                   # not started yet: no rows
+    return {"rows": rows}
 
 
 @router.post("/train")

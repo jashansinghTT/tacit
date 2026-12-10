@@ -93,11 +93,18 @@ def play(ref: str, ui: Ui, *, task_name: str | None = None, episodes: int | None
     result = {"id": sid, "kind": "checkpoint", "task": t.name, "checkpoint": str(ckpt), "run": (rec or {}).get("id"),
               "trained_on": (rec or {}).get("where"), "where": f"the CPU: the policy with torch, in tt_rsl_rl's "
               f"{'MuJoCo G1' if t.env == 'g1' else t.env + ' environment'}", "episodes": spec["episodes"], "seed": seed,
-              "state": "running", "metrics": None, "check": None, "video": None, "dir": str(out), "log": str(out / "sim.log"),
-              "elapsed_s": None, "error": None}
+              "state": "running", "metrics": None, "check": None, "video": None, "video_url": None, "dir": str(out),
+              "log": str(out / "sim.log"), "elapsed_s": None, "error": None}
     _player(t_tool, spec, out, result, on_event)
+    if result["video"] and out == sims_dir() / sid:   # the API serves the videos of results kept under DATA/sim
+        result["video_url"] = video_url(sid)
     (out / "result.json").write_text(json.dumps(result, indent=2) + "\n")
     return result
+
+
+def video_url(sim_id: str) -> str:
+    """Where a browser gets a playback's video: GET /api/robotics/sim/{id}/video (sim/api.py)."""
+    return f"/api/robotics/sim/{sim_id}/video"
 
 
 def _player(t_tool: tool.Tool, spec: dict, out: Path, result: dict, on_event: Callable[[dict], None]) -> None:

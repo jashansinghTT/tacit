@@ -89,6 +89,7 @@ def test_sim_checkpoint_plays_measures_and_films(home):
     assert res["checkpoint"] == str(home / "model_99.pt") and "CPU" in res["where"]
     assert res["check"] == {"rule": "the pole stays up for the whole 500-step episode", "passed": 8, "of": 8}
     assert "check" not in res["metrics"] and Path(res["video"]).exists() and Path(res["video"]).name == "cartpole.mp4"
+    assert res["video_url"] == f"/api/robotics/sim/{res['id']}/video"
     assert json.loads((Path(res["dir"]) / "result.json").read_text()) == res
     assert "task check: 8/8" in r.stderr and "cartpole.mp4" in r.stderr
     assert "fake player: loading" in (Path(res["dir"]) / "sim.log").read_text()
@@ -138,3 +139,26 @@ def test_sim_env_checks_an_environment_over_the_bridge(home, monkeypatch):
     assert r.exit_code == 1 and "did not pass" in r.stderr and "not finite" in r.stderr
     r = CliRunner().invoke(_app(), ["sim", "--env", "gpu-host:5555"], env=WIDE)
     assert r.exit_code == 2 and "Not a bridge address" in r.stderr
+
+
+def test_get_video_serves_a_playbacks_mp4_and_nothing_else(home, tmp_path):
+    from fastapi import FastAPI
+    from fastapi.testclient import TestClient
+    from tt_robotics.robotics.sim import api
+
+    r = CliRunner().invoke(_app(), ["sim", "--checkpoint", home.name, "--json"], env=WIDE)
+    res = json.loads(r.stdout)
+    app = FastAPI()
+    app.include_router(api.router)
+    c = TestClient(app)
+    got = c.get(res["video_url"])
+    assert got.status_code == 200 and got.headers["content-type"] == "video/mp4" and got.content == Path(res["video"]).read_bytes()
+    outside = tmp_path / "secret.mp4"
+    outside.write_bytes(b"x")
+    d = sim.sims_dir() / "sim_20261210-000000-cartpole"
+    d.mkdir(parents=True)
+    (d / "result.json").write_text(json.dumps({"video": str(outside)}))
+    assert c.get("/api/robotics/sim/sim_20261210-000000-cartpole/video").status_code == 404    # not in the result's directory
+    (d / "result.json").write_text(json.dumps({"video": None}))
+    assert c.get("/api/robotics/sim/sim_20261210-000000-cartpole/video").status_code == 404
+    assert c.get("/api/robotics/sim/nope/video").status_code == 404

@@ -669,3 +669,25 @@ def test_a_chip_count_without_a_mesh_is_refused(home, tmp_path, fake_box, monkey
     r = CliRunner().invoke(_app(), ["train", "cartpole", "--chips", "1,2,3", "--envs", "1056", "--out", str(tmp_path / "run")],
                            env=WIDE)
     assert r.exit_code == 2 and "No mesh for 3 chips of a p300c board" in r.stderr and fake_box["argv"] == []
+
+
+def test_a_runs_metrics_are_its_curve_from_iteration_1(home):
+    from fastapi import FastAPI
+    from fastapi.testclient import TestClient
+    from tt_robotics.robotics.train import api
+
+    d = train.runs_dir() / "tr_20261210-180000-cartpole"
+    d.mkdir(parents=True)
+    (d / "run.json").write_text("{}")
+    (d / "metrics.csv").write_text("iteration,wall_s,Loss/value,Train/mean_reward,Train/mean_episode_length\n"
+                                   "0,0.5,1.0,,\n1,0.8,0.9,22.5,22.5\n2,1.1,0.8,30.0,30.0\n")
+    app = FastAPI()
+    app.include_router(api.router)
+    c = TestClient(app)
+    assert c.get("/api/robotics/train/runs/tr_20261210-180000-cartpole/metrics").json() == {"rows": [
+        {"iteration": 2, "wall_s": 0.8, "reward": 22.5, "episode_length": 22.5},
+        {"iteration": 3, "wall_s": 1.1, "reward": 30.0, "episode_length": 30.0}]}       # no reward yet in iteration 1
+    assert c.get("/api/robotics/train/runs/tr_nope/metrics").status_code == 404
+    assert c.get("/api/robotics/train/runs/..%2Fetc/metrics").status_code == 404
+    (d / "metrics.csv").unlink()
+    assert c.get("/api/robotics/train/runs/tr_20261210-180000-cartpole/metrics").json() == {"rows": []}
