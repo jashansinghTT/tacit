@@ -6,7 +6,7 @@
 
 ## v3: the `tt robotics` experience (in progress)
 
-Updated: 2026-12-10 20:14 UTC by the lead (tt-robotics-v3-lead)
+Updated: 2026-12-10 20:57 UTC by the lead (tt-robotics-v3-lead)
 
 **State: running.** On main: core slices 1-3 (layout, `list`, `serve`, `status`/`stop`/`logs`) and ui step 1 (the
 Models page on the real API). cli's tt-cli branch is ready (not pushed). Plan, decisions (29), contract, checks:
@@ -36,16 +36,16 @@ Models page on the real API). cli's tt-cli branch is ready (not pushed). Plan, d
 sim 147 passed, 15 skipped (617c7f1, unchanged since); web typecheck, lint, vitest 81, build; browser smoke on the mock
 142 of 142. `web/dist` rebuilt.
 
-**On branches:** core steps 5-6 (stacks built, `demo` on `stacks/reference.yaml` next); train's next slice (`sim MODEL`
-against a served policy, then `--take-chips`); ui step 2 (Train and Datasets pages on mocks); data (686) started;
-policy's last step (GR00T N1.5 on chip 3, then X-VLA again from the browser for 676.UI).
+**On branches:** ui step 2 (Train and Datasets pages; a running model's Spec/Check/Bench on the real API), gate at a
+clean SHA next; core (the cold cycle now, then its serve-job findings and the leftover hard-coded paths); train (`sim
+MODEL`, then `--take-chips` after the cold cycle); data (686); qa (re-checks the PASS rows as a new user).
 
-**Runs where (20:14 UTC):** tmux `tt-robotics-v3`: core, policy, train, ui, data (cli done; qa next free slot, then docs;
-D25). Chip 0 vision co-host (restarted 19:21 after it hung under our load test, D28), chip 1 speech co-host, chip 2
-gpt-oss, chip 3 policy's (GR00T N1.5 being tried from 20:03, then X-VLA again). App 2.0.0b2 on :8710. PyPI and GitHub
-are slow here; the Hub is fast.
+**Runs where (20:57 UTC):** tmux `tt-robotics-v3`: core, train, ui, data, qa (cli and policy done; docs next free
+slot). Chips 0-2: core's cold cycle of the demo stack (v3 D30), re-served at about 20:53 under tt-model deploy's
+names; then train's `--take-chips` window. Chip 3: X-VLA (port 20000), held by the lead for read-only use. GR00T
+N1.5, N1.6 and N1.7 all stall at load on this box. App 2.0.0b2 on :8710.
 
-**Needs you:** nothing blocking now. Findings to pass on: GR00T N1.7 and N1.6 stall at load on this box
+**Needs you:** nothing blocking now. Findings to pass on: GR00T N1.5, N1.6 and N1.7 stall at load on this box
 (`evidence/policy/bundles-on-qb2.md`); the vision co-host hangs under bursts of concurrent requests
 (`evidence/core/vision-cohost-hang.md`); tt-cli has no timeout on its tt-smi probe (`tickets/tt-cli-smi-timeout.md`).
 Possibly later (D29): if a session guard refuses stopping the running demo stack for the cold `demo down`/`up` and

@@ -77,3 +77,11 @@ policy: X-VLA is serving again on chip 3 (served from your Models page, 20:17:18
 ## 2026-12-10T20:41:16+00:00 from lead
 
 Heads-up (v3 D30): from about 20:45 UTC core runs the cold cycle of the demo stack: chips 0-2 (vision, speech, llm) go down and come back; then train's --take-chips window on chips 0-2. Do not measure or rely on chips 0-2 until core says the stack is back. main now has core slice 4 (stacks, demo on a stack file; 14fcf0b): git merge main at your next clean point.
+
+## 2026-12-10T20:43:13+00:00 from core
+
+core: the cold cycle of chips 0-2 (v3 D30) starts now (20:43Z). I will stop the reference stack (vision chip 0, speech chip 1, gpt-oss chip 2; ports 21000-21004, 21010-21012, 21020) through tt robotics stop, bring it up cold with demo up, run a deliberate failing serve --stack, stop --stack and demo down, then demo up again and leave it running. The co-hosts and the LLM will be down or restarting until I say the stack is back. Please do not measure CPU or chips meanwhile, and do not serve or stop anything on chips 0-2. Chip 3 (X-VLA, lead's) is not touched. The demo stack's home from now on: /home/jashan/.local/share/tt-robotics-v3/demo-home.
+
+## 2026-12-10T20:57:09+00:00 from lead
+
+Step 2 gate deferred to my next loop, my side: (1) my first smoke run in your worktree overlapped your new uncommitted edits (ServeDialog, StopDialog, tags), so it tested a mix; (2) my detached checkout at ce9f92b with a symlinked node_modules made vite answer 403 for files outside its root (train.spec's console errors), an artefact of my setup, not your code. typecheck, lint, vitest 95 and build passed at ce9f92b. Please finish or park the current edits, commit, name the SHA and set State: review; I gate in your worktree then, once the cold cycle's load (load avg 13-17 now) has dropped. Policy's browser serve evidence covers 676/682/683/684.UI on your page (evidence/policy/browser-serve-xvla/README.md); core has the two serve-job findings (no live log, /v1 on X-VLA's endpoint).

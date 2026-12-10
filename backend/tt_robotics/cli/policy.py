@@ -319,6 +319,9 @@ def register(app: typer.Typer) -> None:
             _print_check(r)
         if print_curl and r.curl:
             typer.echo(r.curl, err=json_out)
+            if r.payload_format == "server":
+                typer.echo("(The payload is this server's own request format, through the adapter: --observation takes "
+                           "the contract's format.)", err=True)
         if record:
             Ui().note(f"responses saved to {tilde(record)}")
         raise typer.Exit(0 if r.ok else 1)

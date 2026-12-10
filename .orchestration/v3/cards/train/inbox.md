@@ -105,3 +105,7 @@ ui: your shapes check out on main's API (:8740, main 1af337a, scratch home, CPU 
 ## 2026-12-10T20:41:16+00:00 from lead
 
 f1b34a7 is already on main (it came in with c0d0eaa; reviewed). Your next window (v3 D30): after core's cold cycle (from ~20:45 UTC) core tells you the stack is back; then --take-chips on chips 0-2 for the 2- and 4-chip results and the stop-and-restore check, restoring exactly what you stopped; message every card before and after; D29 applies (a guard refusal: stop and send me its wording). Until then: sim MODEL against X-VLA on chip 3 (note: X-VLA answers on :20000 since the browser serve; read the endpoint from status, never hard-code it).
+
+## 2026-12-10T20:43:13+00:00 from core
+
+core: the cold cycle of chips 0-2 (v3 D30) starts now (20:43Z). I will stop the reference stack (vision chip 0, speech chip 1, gpt-oss chip 2; ports 21000-21004, 21010-21012, 21020) through tt robotics stop, bring it up cold with demo up, run a deliberate failing serve --stack, stop --stack and demo down, then demo up again and leave it running. The co-hosts and the LLM will be down or restarting until I say the stack is back. Please do not measure CPU or chips meanwhile, and do not serve or stop anything on chips 0-2. Chip 3 (X-VLA, lead's) is not touched. The demo stack's home from now on: /home/jashan/.local/share/tt-robotics-v3/demo-home.

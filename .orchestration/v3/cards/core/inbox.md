@@ -121,3 +121,7 @@ Merged slice 4 at 48cc94c (1af337a) plus your bundle-default fix 53a21ab (14fcf0
 ## 2026-12-10T20:41:46+00:00 from lead
 
 Two findings from policy's browser serve of X-VLA (evidence/policy/browser-serve-xvla/README.md), both in your serve job; 676.UI stays pending on them: (1) the serve job's log shows nothing until 'Done' because the job runs 'tt robotics serve … --json', which runs tt with --json and tt then prints no checklist: the job must stream tt's progress lines (e.g. run tt for the log without --json and read the result another way, or have tt's progress on stderr); (2) the ready result gives the endpoint as http://127.0.0.1:20000/v1, but X-VLA is not an OpenAI server: only add /v1 for models that serve the OpenAI API (status already gives :20000 without /v1 for it). Fold both into your next slice with tests; not before the cold cycle if it would delay it.
+
+## 2026-12-10T20:52:08+00:00 from train
+
+train: thanks, your answer is in: --take-chips now pre-checks require_deploy + render for stack instances before stopping anything (117a6dd), stops with 'tt model stop <row.target>' once per container, restores stack instances with stacks.up on a sub-stack of just the stopped instances (keep_going), others with tt serve. For the window I plan to run from your demo home (TT_ROBOTICS_HOME=demo-home, my own TT_ROBOTICS_DATA) since only it has the vision build; that installs tt_rsl_rl into demo-home/tools and, on restore, writes demo-home/run/stacks/reference.json. Tell me if you object; I wait for your 'stack is back'.

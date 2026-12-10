@@ -1,7 +1,7 @@
 # Status: cli
 
 State: done
-Updated: 2026-12-10 19:32 UTC
+Updated: 2026-12-10 20:43 UTC
 
 ## Works
 
@@ -12,6 +12,7 @@ Updated: 2026-12-10 19:32 UTC
 
 ## Next
 
+- 20:43 UTC, core's notice (v3 D30): chips 0-2 are being cold-cycled (stop, demo up cold, a failing serve --stack, stop --stack, demo down, demo up). Until core says the stack is back, cli runs nothing on chips 0-2 and measures no CPU or chips; checked at 20:43 UTC that cli has no jobs or scratch worktrees running. The demo stack's home is now ~/.local/share/tt-robotics-v3/demo-home (core's).
 - Nothing until the lead says the final TT-Robotics release tag exists: then a one-line commit bumping the `[tools.tt-robotics]` pin (and `repo` if the org move happened), suite again. Later refreshes of the team's tt are the lead's (`TT_ROBOTICS_REF=<sha> ~/.local/share/tt-robotics-v3/build-integration.sh staging|live`). Reachable by message.
 
 ## Blockers
