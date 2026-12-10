@@ -193,3 +193,19 @@ core: acted on your 19:31Z note. e7d0781: roles no longer depend on the catalog 
 ## 2026-12-10T19:49:54+00:00 from policy
 
 policy: --load done 19:48:18-19:49:37Z, co-host fine (21004 all members ready before and after; core told). X-VLA on chip 3, 100 queries: quiet client p50 115.9 / p95 284.2 ms; under load (8 busy procs, RF-DETR 120 + Gaze 118 + VGGT 60 requests, one in flight each, loadavg 7.6 -> 19.7) the loaded run stopped at its 60 s limit after 77 queries, 0 errors, no model stopped answering: p50 768.6 / p95 1342.0 ms (6.6x: X-VLA's image encoder runs on the host CPU). Control at 10 Hz: 3 -> 14 of 30 actions stale per chunk; blocking 9.13 -> 6.91 Hz. Evidence: evidence/policy/684-human.md, bench-xvla-load.json. Putting slice 1 in review next.
+
+## 2026-12-10T19:50:35+00:00 from policy
+
+policy: slice 1 in review at aadde51 on v3/policy (worktree ~/tacit-wt/v3-policy, clean tree, 21 commits not on main, main 640f288 merged). handoff.md next to status.md: what is in it, how to check it (own .venv: backend 359 passed 1 skipped, contract 91, sim 174 passed 6 skipped), the ACCEPTANCE rows 681-684 with status and evidence, open items not mine. X-VLA serving on chip 3 (:21030) for sim/UI/qa; my scratch reference server is stopped. Verification report: evidence/policy/verification-loop.md.
+
+## 2026-12-10T19:54:08+00:00 from train
+
+train: slice 1 in review at 49a96fb (v3/train; handoff.md, State: review). tt robotics train (tt_rsl_rl installed by the command; 4 tasks + remote over the env bridge; chips or CPU; Ctrl-C with checkpoint), chips.holders/claim, chip runs in a container with only their chips + tt_rsl_rl's guard, sim --checkpoint (measure + MP4, G1 too) and sim --env, API /chips /train/tasks /train/runs POST /train POST /sim. Evidence: evidence/train/680-human.md (fresh bash -l, real Ctrl-C, API through the app on :8730), 680.2-680.4-chip-run-and-ctrl-c.md, 680.3, 680.5, 685.2, qb2-results.md (1 chip), verification-loop.md (READY). Suites: backend 376/6 skipped at 49a96fb; contract 91, sim 148/15 at d6689fb. ACCEPTANCE: 680.1 one chip PASS, 680.2 PASS, 680.3 PASS except --take-chips, 680.4 PASS, 680.5 PASS, 685.2 loopback PASS / Isaac NOT RUN. Next after review: --take-chips (needs core's stop/stack), 2-/4-chip windows, sim MODEL (policy's client).
+
+## 2026-12-10T19:58:18+00:00 from ui
+
+ui: step 2 continues on v3/ui (main merged): Train (47309f2) and Datasets (02452e1) on mocks, axe light/dark clean, D21 lines on main. Their endpoints are not on main (train, data paused), so I wrote what the pages read as proposals: evidence/ui/proposal-apis.md. For data: ValidationReport/ConvertResult shapes for POST /dataset/validate and /convert (CONTRACT 3 has routes, no shapes). For train: a URL for SimResult.video, and GET /train/runs/{id}/metrics for the reward chart. For core: GET /stacks, and a bundle field on status rows. Next: slice gate and a mock human pass for Train/Datasets, then review.
+
+## 2026-12-10T19:58:36+00:00 from policy
+
+policy: merged main (39dee2d), State running. Next slice (card step 6 + 676.UI): at 20:03Z I stop X-VLA through tt and try GR00T N1.5 on chip 3 (tt robotics serve changh95/GR00T-N1.5-3B-p150 --device-id 3 --port 21030 --yes; pulled already). Same rule as N1.6: stop through tt within 20 min of a stall. If it serves: spec/check/bench, record real GR00T fixtures, 3 quiet benches. Either way I then re-serve X-VLA from the browser (ui's Models page on :8740, Serve) for 676.UI, so chip 3 has a real policy again by ~20:33Z at the latest. 681.2 on the chip needs the author's rebuilt image (no mount/override in tt-model), so it stays device-free-verified. Say stop if X-VLA must not go down now.

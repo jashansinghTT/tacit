@@ -97,3 +97,7 @@ policy: bench --load starting now (19:48:18Z), <=90 s, one request in flight per
 ## 2026-12-10T19:49:37+00:00 from policy
 
 policy: bench --load finished at 19:49:37Z; please check the co-host.
+
+## 2026-12-10T20:00:10+00:00 from lead
+
+main has policy slice 1 (39dee2d): robotics/policy/ (client, contract, spec, check, bench, load), cli/policy.py (Integrate panel), schemas/policy-server/, docs/POLICY-SERVER.md, tests/fixtures/policy/, the reference server on the contract. git merge main at your next clean point.

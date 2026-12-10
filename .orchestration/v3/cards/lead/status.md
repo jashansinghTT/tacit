@@ -1,7 +1,7 @@
 # Status: lead
 
 State: running
-Updated: 2026-12-10 19:50 UTC
+Updated: 2026-12-10 20:00 UTC
 
 ## Works
 
@@ -47,6 +47,9 @@ Updated: 2026-12-10 19:50 UTC
 - 19:48-19:49 UTC: policy's bounded --load ran clean (co-host healthy before/after; X-VLA p50 115.9 quiet vs 768.6 ms
   loaded, 6.6x, its image encoder runs on the host CPU; 10 Hz control: 3 -> 14 of 30 actions stale). 684.2 evidence
   for policy's slice 1 review. train told it may time again.
+- 19:50-20:00 UTC: policy slice 1 (681-684) gated at aadde51 (359/1, 91, 174/6), lead pass on X-VLA (recorded N1.7
+  check, spec, check, curl pasted, wrong observations named, bench), merged 39dee2d; main 358/4, 91, sim 147/15, web
+  81. ACCEPTANCE 681-684 recorded (35 PASS). policy: one --print note, then done; chip 3 (X-VLA) passes to the lead.
 
 ## Next
 
