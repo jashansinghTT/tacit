@@ -121,7 +121,7 @@ def _print_spec(s) -> None:
              f"{ins['token_budget']} tokens" if ins.get("token_budget") is not None else None]
     section("Instruction")
     con.print(Text("  " + ("up to " + " and ".join(x for x in limit if x) if any(limit) else "free text")))
-    chunk = f"{s.horizon} per chunk" + (f", {s.chunk_s:g} s at {s.fps:g} Hz" if s.chunk_s else "")
+    chunk = f"{s.horizon} per chunk" + (f", {s.chunk_s:.2f} s at {s.fps:g} Hz" if s.chunk_s else "")
     section(f"Actions ({chunk})")
     groups(s.actions)
     if s.notes:
@@ -236,6 +236,8 @@ def register(app: typer.Typer) -> None:
     @app.command(rich_help_panel=PANEL)
     def spec(
         model: str = typer.Argument(None, help=MODEL_HELP, show_default=False),
+        recorded: Path = typer.Option(None, "--recorded", exists=True, file_okay=False,
+                                      help="Read a recording's info.json (check --record) instead of a server."),
         json_out: bool = typer.Option(False, "--json", help="Print the spec as JSON on stdout."),
     ) -> None:
         """What a served policy expects and returns: cameras, frames, sizes, state, instruction, actions, horizon.
@@ -244,8 +246,10 @@ def register(app: typer.Typer) -> None:
         from ..robotics.policy.contract import ContractError
         from ..robotics.policy.spec import describe
 
+        if recorded and model:
+            _fail(Failure("--recorded reads files, not a server", detail="Drop MODEL.", code=2), json_out)
         try:
-            c = _connect(model)
+            c = _connect(model, recorded)
             try:
                 info = c.info()
             except ContractError as e:

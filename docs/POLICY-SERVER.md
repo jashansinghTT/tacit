@@ -188,6 +188,7 @@ tt robotics check URL --observation obs.json          # your own request, checke
 tt robotics check URL --print                         # also print a curl that sends the same bytes
 tt robotics check URL --record DIR                    # save health/info/demo/predict.json ...
 tt robotics check --recorded DIR                      # ... and check them later, without the server or a chip
+tt robotics spec --recorded DIR                       # the spec of a recording
 ```
 
 `tests/fixtures/policy/<bundle>/` holds such a recording for each Hub bundle, with `source.json` saying whether it

@@ -338,6 +338,15 @@ def test_spec_cli_prints_the_inputs(live):
     assert js["horizon"] == 40 and js["cameras"][1]["name"] == "wrist_image_left"
 
 
+def test_spec_of_a_recording():
+    res = runner.invoke(app, ["spec", "--recorded", str(FIX / "GR00T-N1.5-3B-p150"), "--json"])
+    assert res.exit_code == 0, res.output
+    s = json.loads(res.stdout)
+    assert [c["name"] for c in s["cameras"]] == ["ego_view"] and s["horizon"] == 16
+    assert s["url"].startswith("recorded:")
+    assert runner.invoke(app, ["spec", "http://x", "--recorded", str(FIX / "GR00T-N1.5-3B-p150")]).exit_code == 2
+
+
 def test_spec_with_no_policy_says_so_and_points_to_serve():
     res = runner.invoke(app, ["spec", "--json"])
     assert res.exit_code == 1
