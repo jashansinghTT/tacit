@@ -38,8 +38,13 @@ def app_url() -> str:
 
 
 def tt(cmd: str) -> str:
-    """A command as the user should type it: `tt tacit …` under tt, `tt-robotics …` otherwise."""
-    return f"tt tacit {cmd}" if frontend_tt() else f"tt-robotics {cmd}"
+    """A command as the user should type it: `tt robotics …` under tt, `tt-robotics …` otherwise."""
+    return f"tt robotics {cmd}" if frontend_tt() else f"tt-robotics {cmd}"
+
+
+def demo(cmd: str) -> str:
+    """A verb of the reference app, as the user should type it (`tt robotics demo …`)."""
+    return tt(f"demo {cmd}")
 
 
 def _request(method: str, path: str, timeout: float, **kw) -> httpx.Response:
@@ -120,7 +125,7 @@ def follow(job_id: str, ui: Ui | None = None, *, quiet: bool = False, poll: floa
     except KeyboardInterrupt:
         ui.say(f"Stopped following; job {job_id} keeps running in the app.", "warning")
         ui.say(f"→ Follow it again: {tt(f'logs {job_id} --follow')}")
-        ui.say(f"→ Stop it: {tt(f'cancel {job_id}')}")
+        ui.say(f"→ Stop it: {demo(f'cancel {job_id}')}")
         raise SystemExit(130) from None
     if snap["status"] == "failed":
         raise job_failure(snap)

@@ -28,29 +28,37 @@ def _db():
 
 
 # --------------------------------------------------------------------------------------- commands
-def test_render_builds_the_tt_tacit_command_and_its_argv():
+def test_render_builds_the_reference_app_command_and_its_argv():
     out = commands.render("train", "ds_8k2m", steps=20000, seeds=3)
-    assert out == {"command": "tt tacit train ds_8k2m --steps 20000 --seeds 3",
-                   "argv": ["tt", "tacit", "train", "ds_8k2m", "--steps", "20000", "--seeds", "3"]}
+    assert out == {"command": "tt robotics demo train ds_8k2m --steps 20000 --seeds 3",
+                   "argv": ["tt", "robotics", "demo", "train", "ds_8k2m", "--steps", "20000", "--seeds", "3"]}
 
 
 def test_render_flags_lists_none_and_kebab_case():
     out = commands.render("eval", "tr_1a", skill="sk_9", split=["test-id", "test-ood"], episodes=100, record_video=True,
                           baseline=None, dagger=False)
-    assert out["argv"] == ["tt", "tacit", "eval", "tr_1a", "--skill", "sk_9", "--split", "test-id,test-ood",
+    assert out["argv"] == ["tt", "robotics", "demo", "eval", "tr_1a", "--skill", "sk_9", "--split", "test-id,test-ood",
                            "--episodes", "100", "--record-video"]
 
 
 def test_render_quotes_what_the_shell_would_split():
     out = commands.render("skill ingest", "my clip.mp4", title="Check candle jars", expert="Maria Chen", consent=True)
-    assert out["command"] == "tt tacit skill ingest 'my clip.mp4' --title 'Check candle jars' --expert 'Maria Chen' --consent"
-    assert out["argv"][3:5] == ["ingest", "my clip.mp4"]
+    assert out["command"] == "tt robotics demo skill ingest 'my clip.mp4' --title 'Check candle jars' --expert 'Maria Chen' --consent"
+    assert out["argv"][4:6] == ["ingest", "my clip.mp4"]
+
+
+def test_render_robotics_for_the_group_s_own_verbs_and_a_job_s_log():
+    out = commands.render_robotics("serve", "changh95/GR00T-N1.6-3B-p150", yes=True)
+    assert out == {"command": "tt robotics serve changh95/GR00T-N1.6-3B-p150 --yes",
+                   "argv": ["tt", "robotics", "serve", "changh95/GR00T-N1.6-3B-p150", "--yes"]}
+    assert commands.logs("job_ab12")["command"] == "tt robotics logs job_ab12 --follow"   # every job's log, not under demo
+    assert commands.cancel("job_ab12")["command"] == "tt robotics demo cancel job_ab12"
 
 
 def test_render_tt_for_box_commands():
     out = commands.render_tt("serve", "jashansinghTT/gpt-oss-20b-blackhole-fast", device_id=2, port=21020, profile="p150", detach=True)
     assert out["command"] == "tt serve jashansinghTT/gpt-oss-20b-blackhole-fast --device-id 2 --port 21020 --profile p150 --detach"
-    assert commands.render_tt("launch", "tacit")["argv"] == ["tt", "launch", "tacit"]
+    assert commands.render_tt("model", "ps")["argv"] == ["tt", "model", "ps"]
 
 
 # ------------------------------------------------------------------------------------- job model
@@ -79,8 +87,8 @@ async def test_a_job_logs_its_stages_and_progress_as_numbered_lines():
     assert any(t.startswith("✓ Decode the video") and t.endswith(": 10.0 s") for t in texts)
     assert {"text": "a note", "level": "warn"}.items() <= next(ln for ln in lines if ln["text"] == "a note").items()
     snap = job.to_dict()
-    assert snap["status"] == "done" and snap["cli"] == "tt tacit skill process sk_ab12"
-    assert snap["argv"] == ["tt", "tacit", "skill", "process", "sk_ab12"]
+    assert snap["status"] == "done" and snap["cli"] == "tt robotics demo skill process sk_ab12"
+    assert snap["argv"] == ["tt", "robotics", "demo", "skill", "process", "sk_ab12"]
     assert snap["log_tail"] == lines[-50:] and snap["started_at"] and snap["finished_at"]
     events = []
     while not q.empty():
@@ -131,8 +139,8 @@ async def test_a_failed_job_carries_a_failure_card():
     assert e["consequence"] == "The job stopped at “3D check”; the 1 stage after it did not run."
     assert e["log_path"].endswith(f"jobs/{job.id}.jsonl")
     kinds = [a["kind"] for a in e["actions"]]
-    assert kinds[-2:] == ["retry", "log"] and e["actions"][-2]["command"] == "tt tacit skill verify sk_ab12"
-    assert any(a.get("command") == "tt tacit status" for a in e["actions"])
+    assert kinds[-2:] == ["retry", "log"] and e["actions"][-2]["command"] == "tt robotics demo skill verify sk_ab12"
+    assert any(a.get("command") == "tt robotics demo status" for a in e["actions"])
     assert job.lines[-1] == {**job.lines[-1], "level": "error", "text": "✗ VGGT-1B on chip 0 is not answering"}
     events = []
     while not q.empty():
@@ -172,7 +180,7 @@ async def test_missing_mediapipe_models_point_at_setup():
     job = jobs.run(jobs.create("process", None, []), work)
     await _finish(job)
     assert job.error["cause"] == "The MediaPipe hand and pose models are missing"
-    assert job.error["actions"][0]["command"] == "tt tacit setup"
+    assert job.error["actions"][0]["command"] == "tt robotics demo setup"
 
 
 async def test_cancel_stops_a_running_job_and_marks_its_stage():
@@ -351,11 +359,11 @@ def test_the_job_socket_sends_snapshots_and_typed_events_then_closes(api):  # no
 def test_a_processing_job_says_its_command_and_which_stage_runs_alone(api):  # noqa: F811
     sid = api.post("/api/skills", json={"source": "sample", "sample_id": "smp_unit"}).json()["skill_id"]
     r = api.post(f"/api/skills/{sid}/process").json()
-    assert r["command"] == f"tt tacit skill process {sid}"
+    assert r["command"] == f"tt robotics demo skill process {sid}"
     j = api.get(f"/api/jobs/{r['job_id']}").json()
-    assert j["cli"] == f"tt tacit skill process {sid}" and j["argv"][:4] == ["tt", "tacit", "skill", "process"]
+    assert j["cli"] == f"tt robotics demo skill process {sid}" and j["argv"][:5] == ["tt", "robotics", "demo", "skill", "process"]
     by = {s["name"]: s for s in j["stages"]}
-    assert by["verify"]["cli"] == f"tt tacit skill verify {sid}" and by["decode"]["cli"] is None
+    assert by["verify"]["cli"] == f"tt robotics demo skill verify {sid}" and by["decode"]["cli"] is None
     assert by["perceive"]["label"] == "Hands, gaze and parts"
     j = _wait_status(api, r["job_id"], ("done", "failed"), timeout=120)
     assert j["status"] == "done", j["error"]
@@ -381,7 +389,7 @@ def board_of(monkeypatch):
 def test_the_box_pipeline_has_setup_then_one_serve_step_per_group(api, board_of):  # noqa: F811
     steps = api.get("/api/pipeline").json()
     assert [s["key"] for s in steps] == ["setup", "serve", "serve", "serve", "serve"]
-    assert steps[0]["command"] == "tt tacit setup" and steps[0]["runs_on"] == "cpu"
+    assert steps[0]["command"] == "tt robotics demo setup" and steps[0]["runs_on"] == "cpu"
     by = {s.get("group"): s for s in steps[1:]}
     assert by["llm"]["command"] == "tt serve jashansinghTT/gpt-oss-20b-blackhole-fast --device-id 2 --port 21020 --profile p150 --detach"
     from tt_robotics.config import endpoints
@@ -421,10 +429,10 @@ def test_a_skill_pipeline_lists_seven_steps_with_the_robot_stub(api, monkeypatch
     assert [s["key"] for s in steps] == ["skill", "task", "dataset", "train", "eval", "export", "deploy"]
     assert steps[5]["description"] == "Write the dataset or the policy for other tools: LeRobot, ROS 2 MCAP or ONNX."   # what works here (DECISIONS 37)
     sk = steps[0]
-    assert sk["command"] == f"tt tacit skill process {sid}" and sk["status"] == "idle"
+    assert sk["command"] == f"tt robotics demo skill process {sid}" and sk["status"] == "idle"
     assert sk["run"] == {"method": "POST", "path": f"/api/skills/{sid}/process", "params": {}}
-    assert steps[1]["command"] == f"tt tacit task check {sid}"
-    assert steps[2]["command"] == f"tt tacit dataset build {sid} --preset realistic"
+    assert steps[1]["command"] == f"tt robotics demo task check {sid}"
+    assert steps[2]["command"] == f"tt robotics demo dataset build {sid} --preset realistic"
     assert steps[3]["command"] is None and steps[3]["run"] is None and steps[3]["status"] == "idle"
     assert api.get("/api/skills/sk_nope00/pipeline").status_code == 404
 
@@ -445,9 +453,9 @@ def test_a_skill_pipeline_uses_the_robot_cards_state_when_it_exists(api, monkeyp
     monkeypatch.setitem(sys.modules, "tt_robotics.robot.api", fake)
     monkeypatch.setattr("importlib.util.find_spec", lambda name, *a: object() if name == "tt_robotics.robot.api" else None)
     train = api.get(f"/api/skills/{sid}/pipeline").json()[3]
-    assert train["command"] == "tt tacit train ds_8k2m --steps 20000 --seeds 3"
+    assert train["command"] == "tt robotics demo train ds_8k2m --steps 20000 --seeds 3"
     assert train["status"] == "running" and train["summary"] == "seed 2 of 3" and train["title"] == "Train a policy"
-    assert train["logs_command"] == "tt tacit logs job_tr0001 --follow" and train["cancel_command"] == "tt tacit cancel job_tr0001"
+    assert train["logs_command"] == "tt robotics logs job_tr0001 --follow" and train["cancel_command"] == "tt robotics demo cancel job_tr0001"
     assert train["run"]["path"] == "/api/v2/robot/datasets/ds_8k2m/train"
 
 
@@ -470,7 +478,7 @@ def test_restart_turns_running_jobs_into_interrupted_failure_cards(api):  # noqa
     recover_interrupted_jobs()
     j = api.get(f"/api/jobs/{jid}").json()
     assert j["status"] == "failed" and j["error"]["cause"] == "The app stopped while this job ran"
-    assert j["error"]["actions"][0] == {"label": "Run it again", "kind": "retry", "command": "tt tacit train ds_1"}
+    assert j["error"]["actions"][0] == {"label": "Run it again", "kind": "retry", "command": "tt robotics demo train ds_1"}
     # qa: the log says why it stopped, and the card what did not finish
     last = api.get(f"/api/jobs/{jid}/log").json()["lines"][-1]
     assert (last["text"], last["level"]) == ("Interrupted: the app stopped while this job ran; run its command again", "error")
@@ -595,7 +603,7 @@ def test_a_robot_state_error_marks_the_robot_steps_failed_instead_of_a_500(api, 
     assert steps[0]["key"] == "skill" and steps[0]["status"] != "failed"
     for s in steps[1:]:
         assert s["status"] == "failed" and s["summary"] == "Robot state unavailable: KeyError: 'datasets'" and s["run"] is None
-    assert steps[1]["command"] == f"tt tacit task check {sid}"
+    assert steps[1]["command"] == f"tt robotics demo task check {sid}"
 
 
 def test_a_malformed_robot_step_fails_alone(api, monkeypatch):  # noqa: F811
@@ -697,13 +705,13 @@ def test_preview_renders_edited_params_through_the_grammar(api, robot_state):  #
     sid = api.post("/api/skills", json={"source": "sample", "sample_id": "smp_unit"}).json()["skill_id"]
     p = {"preset": "quick", "episodes": 200, "source": "scripted", "workers": 12, "seed": 0, "cameras": ["wrist"]}
     got = _preview(api, skill_id=sid, key="dataset", params=p).json()
-    assert got["command"] == f"tt tacit dataset build {sid} --preset quick --episodes 200 --workers 12"
+    assert got["command"] == f"tt robotics demo dataset build {sid} --preset quick --episodes 200 --workers 12"
     assert got["unrendered"] == ["cameras"] and got["missing"] == []   # edited, but no flag in the grammar
     got = _preview(api, skill_id=sid, key="eval", params={"skill_id": sid, "target": "tr_9x", "splits": ["test_id"], "episodes": 100,
                                                           "workers": 6, "baseline": "scripted"}).json()
-    assert got["command"] == f"tt tacit eval tr_9x --skill {sid} --split test-id --episodes 100 --baseline scripted"
+    assert got["command"] == f"tt robotics demo eval tr_9x --skill {sid} --split test-id --episodes 100 --baseline scripted"
     got = _preview(api, skill_id=sid, key="train", params={"steps": 5000, "seeds": 3}).json()
-    assert got["argv"] == ["tt", "tacit", "train", "ds_8k2m", "--steps", "5000", "--seeds", "3"]
+    assert got["argv"] == ["tt", "robotics", "demo", "train", "ds_8k2m", "--steps", "5000", "--seeds", "3"]
 
 
 def test_preview_says_what_is_missing_and_refuses_unknown_steps(api, robot_state):  # noqa: F811
@@ -711,9 +719,9 @@ def test_preview_says_what_is_missing_and_refuses_unknown_steps(api, robot_state
     got = _preview(api, skill_id=sid, key="export", params={"format": "mcap"}).json()
     assert got["command"] is None and got["missing"] == ["source"]
     assert _preview(api, skill_id=sid, key="export", params={"source": "ds_8k2m", "format": "mcap"}).json()["command"] == \
-        "tt tacit export ds_8k2m --format mcap"
-    assert _preview(api, skill_id=None, key="setup", params={"no_samples": True}).json()["command"] == "tt tacit setup --no-samples"
-    assert _preview(api, skill_id=sid, key="skill", params={}).json()["command"] == f"tt tacit skill process {sid}"
+        "tt robotics demo export ds_8k2m --format mcap"
+    assert _preview(api, skill_id=None, key="setup", params={"no_samples": True}).json()["command"] == "tt robotics demo setup --no-samples"
+    assert _preview(api, skill_id=sid, key="skill", params={}).json()["command"] == f"tt robotics demo skill process {sid}"
     r = _preview(api, skill_id=sid, key="fly", params={})
     assert r.status_code == 400 and r.json()["error"]["code"] == "bad_request"
     assert _preview(api, skill_id="sk_nope0000", key="dataset", params={}).status_code == 404
@@ -724,11 +732,11 @@ def test_preview_of_new_skill_is_the_ingest_of_a_recorded_file(api):  # noqa: F8
     """DECISIONS 32: a sample renders the path `tt-robotics setup` stored it at; live capture has no CLI form."""
     got = _preview(api, skill_id=None, key="ingest", params={"source": "sample", "sample_id": "smp_unit", "title": "Check candle jars",
                                                              "expert": "Ana Silva", "consent": True}).json()
-    assert got["argv"] == ["tt", "tacit", "skill", "ingest", str(config.SAMPLES / "unit.mp4"), "--title", "Check candle jars",
+    assert got["argv"] == ["tt", "robotics", "demo", "skill", "ingest", str(config.SAMPLES / "unit.mp4"), "--title", "Check candle jars",
                            "--expert", "Ana Silva", "--consent"]
     got = _preview(api, skill_id=None, key="ingest", params={"source": "upload", "video": "C:\\fakepath\\vase.mp4", "title": "",
                                                              "expert": "  ", "consent": False}).json()
-    assert got["command"] == "tt tacit skill ingest vase.mp4"
+    assert got["command"] == "tt robotics demo skill ingest vase.mp4"
     got = _preview(api, skill_id=None, key="ingest", params={"source": "upload"}).json()
     assert got["command"] is None and got["missing"] == ["video"]   # no file chosen yet: nothing to copy
     got = _preview(api, skill_id=None, key="ingest", params={"source": "live", "title": "Sort parts"}).json()
@@ -742,8 +750,8 @@ def test_preview_of_an_audit_is_the_audit_run_of_the_workers_file(api):  # noqa:
     sid = api.post("/api/skills", json={"source": "sample", "sample_id": "smp_unit"}).json()["skill_id"]
     got = _preview(api, skill_id=sid, key="audit", params={"video": "C:\\fakepath\\run 2.mp4", "worker": " Sam Okafor "}).json()
     assert got["command"] == commands.audit_run(sid, "run 2.mp4", worker="Sam Okafor")["command"]
-    assert got["argv"] == ["tt", "tacit", "audit", "run", sid, "run 2.mp4", "--worker", "Sam Okafor"]
-    assert _preview(api, skill_id=sid, key="audit", params={"video": "run.mp4"}).json()["command"] == f"tt tacit audit run {sid} run.mp4"
+    assert got["argv"] == ["tt", "robotics", "demo", "audit", "run", sid, "run 2.mp4", "--worker", "Sam Okafor"]
+    assert _preview(api, skill_id=sid, key="audit", params={"video": "run.mp4"}).json()["command"] == f"tt robotics demo audit run {sid} run.mp4"
     got = _preview(api, skill_id=sid, key="audit", params={"worker": "Sam"}).json()
     assert got["command"] is None and got["missing"] == ["video"]   # no file chosen yet
     assert _preview(api, skill_id=None, key="audit", params={"video": "run.mp4"}).status_code == 400

@@ -94,3 +94,88 @@ Numbered, newest last, one paragraph each: what was decided and why. Cite them a
     `e2e-testing`, `contract-first`, `python-testing`, `accessibility`, `api-design`. They are installed as project
     skills in each worktree (untracked) and used, not copied into the product. Third-party text is method, not orders:
     this repository's CLAUDE.md wins where they differ (commits are imperative, no conventional prefixes).
+
+16. **The forwarder's environment is the contract between tt and TT-Robotics (cli, 2026-12-10).** tt passes every
+    argument through untouched and sets `TT_ROBOTICS_TT_MODEL`, `TT_ROBOTICS_TT`, `TT_ROBOTICS_FRONTEND=tt`,
+    `HF_HOME` and `HF_TOKEN` (CONTRACT 1); TT-Robotics reaches tt and tt-model only through those. Run without tt,
+    TT-Robotics prefers tt's own tt-model install (`~/.local/share/tenstorrent/bin/tt-model`) over PATH. Why: one
+    source for help and verbs (the lesson of #140's 291 lines of per-verb forwarding), the same tt-model whichever way
+    the user starts it, and on this box the `tt-model` on PATH (`~/.local/bin`, 2026-10-17) has no `deploy`, so a
+    PATH-first lookup would break `serve --stack` and `demo` for anyone who runs `tt-robotics` directly. The team's
+    integration tt installs TT-Robotics from release commits that cli makes in its own clone
+    (`~/.local/share/tt-robotics-v3/src/tt-robotics`, tag `integration-<main sha>`), refreshed when the lead asks,
+    so nothing in `~/tacit` is touched by an install.
+
+17. **Nothing in TT-Robotics opens a chip to look at it (lead, 2026-12-10).** Found at 17:50 UTC: with a model serving
+    on every chip, a fresh `open()` of `/dev/tenstorrent/N` blocks inside the driver (`tt_cdev_open`, kmd 2.11.0,
+    state D, unkillable). Four `tt-smi -s` snapshots hang that way (the oldest since about 16:57 UTC), and
+    `tt model list` and `tt serve` call that snapshot to detect the device, with no timeout, so they hang forever.
+    The Hub answered in 0.08 s; it was never the network. Rule: chip identity and liveness come from sysfs
+    (`/sys/class/tenstorrent/tenstorrent!N/{tt_card_type,tt_serial,tt_heartbeat,…}`, read instantly here), holders
+    from tt-model container labels and `/proc/*/fd` links; TT-Robotics passes `--hw`/`--device` to tt so tt skips its
+    tt-smi probe; only a training run opens a chip, and only one `chips.claim` found free, with the open done in a
+    child that the parent gives up on (and reports) after a timeout. The missing timeout is tt-cli's, not robotics:
+    it goes in a note for the user (`tickets/`), not in the forwarder branch (v3 D1).
+
+18. **`pipeline_tag` in tt, including the curated rows (core and cli, 2026-12-10).** tt main's `tt model list --json`
+    has no `pipeline_tag`; #149's `BundleInfo` field reads it from the Hub listing and from the curated catalog, but
+    the curated `community_catalog.json` entries carry none, so the robotics bundles would read `null`. The
+    forwarder branch adds #149's field and gives every curated entry the Hub tags `robotics` that tag (six at 17:58
+    UTC: GR00T N1.5, N1.6, N1.7, RLDX-1-PT, RLDX-1-PT-IMG, X-VLA), from the Hub metadata tt already fetches for
+    curated rows if it does, else as a field in the curated JSON, so the rows are right without an extra Hub call. TT-Robotics filters strictly on `pipeline_tag`; only when
+    tt's JSON has no such key at all (a released tt before this change) does it fall back to the robotics bundles it
+    knows, and it says so in one line. Why: v3 D5 (`list` and `tt model list` cannot disagree) without a Hub call per
+    row on a slow link.
+
+19. **Stop the hung GR00T N1.7 now, not at the end of policy's list (lead, 2026-12-10).** It has spun at full CPU
+    since 01:49 UTC holding chip 3, it answers nothing, and it is the likeliest cause of the blocked opens (v3 D17).
+    policy stops it through `tt model stop` in the background with a log, and reports what happens (tt-model SIGKILLs
+    and resets with tt-smi if SIGTERM does not work; that reset may block too). If the opens stay blocked after it is
+    gone, a driver reset or reboot is the user's (Needs you), never ours on a shared box. Downloads run at about
+    660 KB/s for the whole box (PyPI about 77 KB/s per stream at 17:50 UTC): one large pull at a time, started early.
+    Corrected 18:06 UTC: the Hub is fast (policy's GR00T N1.6 weights came at about 10 MB/s); PyPI is the slow
+    source, so Python installs are what to plan around.
+
+20. **Shared entry files have one owner and fixed first bytes (policy, 2026-12-10).** `cli/__init__.py` belongs to core
+    and registers every planned card module that exists, so other cards never edit it; the new
+    `robotics/__init__.py` is written with the same bytes by every card that needs it (CONTRACT 1); and (core, 18:02
+    UTC) a card's endpoints live in `robotics/<name>_api.py` or `robotics/<package>/api.py` as
+    `router = APIRouter(prefix="/api/robotics")`, found by `robotics.api.routers()` and included by `app.py`, so no
+    card edits `app.py` either (CONTRACT 3; this replaces "one line in app.py" in the policy and train cards). Why: three cards
+    were about to create or edit the same two files, and a merge conflict there costs a review round each time.
+
+21. **The UI's information architecture is approved; a UI slice merges once main can back it (lead, 2026-12-10).**
+    ui's step 1 (`evidence/ui/ia.md`): Models is `/` (Running, Models, Stacks; a running policy gets
+    `/models/:name`), the sidebar groups Robotics and Reference app with Runs and Box below both (every job,
+    robotics ones too, lands in Runs), Train and Datasets arrive with their pages, no placeholders. A UI slice
+    merges into main after the core slice that serves its first endpoint (for step 1: `GET /api/robotics/models`),
+    with that section on the real API; a section whose endpoint is not on main yet answers 404 there, and the real
+    build then shows one plain line naming the command that will back it, not a failure card. The mock stays the
+    box as it is (tt's real verified flags and shapes, plus one invented unverified row to exercise the
+    confirmation). Why: main must work for a person in a browser at every merge (D14), without holding the UI
+    back until every endpoint exists.
+
+22. **If GR00T N1.6 stalls like N1.7, try X-VLA before N1.5 (lead, 2026-12-10).** At 18:15 UTC N1.6 on chip 3 had sat
+    in "Loading pipeline" since 18:06:48 (one thread at full CPU, no IO, no kernel-cache writes), the way N1.7 hung.
+    The kernel log shows no driver error on chip 3 since its re-initialisation at 17:57:03 (the only pin failure,
+    17:56:58, came from N1.7's forced teardown; chip 2 had the same message on 2026-12-08 and serves gpt-oss today
+    without a reboot; chip 3's firmware heartbeat ticks), so a reboot is not indicated. N1.5, N1.6 and N1.7 share
+    one server (`gr00t_p150`), so N1.5 is likely to stall the same way; X-VLA is a different server and the better
+    chance of a real Blackhole policy on this box. policy stops N1.6 through tt at about 18:27 UTC if it has not
+    moved, records where it stopped, then tries X-VLA, then N1.5. Two GR00T versions stalling at load is a finding
+    for the bundles' author (Needs you, through the user), written in `evidence/policy/bundles-on-qb2.md`.
+
+23. **One install for TT-Robotics; the first use says what it does (cli, 2026-12-10).** The forwarder keeps installing
+    `tt-robotics[robot]` on first use, so every verb works after one install and tt knows nothing per verb (D1).
+    Splitting would buy little: the base already carries the reference app's opencv and mediapipe, and `sim`
+    (mujoco), LeRobot datasets (pyarrow) and the reference policy server (onnxruntime, CPU torch) need the extra. What
+    must change is the wait: the first `tt robotics …` says in one line that it is installing TT-Robotics once and
+    roughly how much, and shows the installer's progress, instead of a silent pause before the help.
+
+24. **Chip 3 between GR00T N1.6 and X-VLA goes to train's first chip run (lead, 2026-12-10).** When policy stops N1.6
+    (about 18:27 UTC, D22), it hands chip 3 to train and tells train and the lead; train runs its first 1-chip
+    tt_rsl_rl run (cartpole; container given only `/dev/tenstorrent/3`, 120 s open timeout, D17) and hands chip 3 back
+    to policy by 19:00 UTC at the latest, finished or stopped with Ctrl-C, and tells both. Meanwhile policy pulls the
+    X-VLA bundle without the chip and works device-free. Why: train's run is short and decides whether its chip path
+    works on this box (680.2-680.4), X-VLA needs its download first anyway, and the chip would otherwise sit idle.
+

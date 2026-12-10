@@ -45,16 +45,21 @@ def version_line() -> str:
 
 
 def frontend_tt() -> bool:
-    """tt-cli runs TT-Robotics with TT_ROBOTICS_FRONTEND=tt: hints then name `tt` commands."""
+    """tt-cli's forwarder runs TT-Robotics with TT_ROBOTICS_FRONTEND=tt: hints then name `tt robotics` commands."""
     return os.environ.get("TT_ROBOTICS_FRONTEND") == "tt"
 
 
+def prog() -> str:
+    """The command as the user types it: `tt robotics` under tt, else `tt-robotics`."""
+    return "tt robotics" if frontend_tt() else "tt-robotics"
+
+
 def start_hint() -> str:
-    return "tt launch tacit" if frontend_tt() else "tt-robotics up"
+    return f"{prog()} demo up"
 
 
 def stop_hint() -> str:
-    return "tt launch stop tacit" if frontend_tt() else "tt-robotics down"
+    return f"{prog()} demo down"
 
 
 def err(message: str, *hints: str) -> None:

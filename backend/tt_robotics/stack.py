@@ -110,12 +110,12 @@ def _free_port(box: board.Box, host: str, start: int) -> int | None:
 
 
 def start_app(box: board.Box, host: str, port: int | None, default_port: int, wait: float = 90.0) -> dict:
-    """Start `tt-robotics serve` detached on `port` (pinned) or the first free port from `default_port`."""
+    """Start `tt-robotics demo serve` detached on `port` (pinned) or the first free port from `default_port`."""
     if port is not None:
         if box.port_open(host, port):
             raise Failure(f"Port {port} is in use", detail="--port pins the app's port, and something already answers there.",
                           consequence="The models are up; the app was not started.",
-                          actions=[f"Pick another: tt-robotics up --port {port + 1}", "Or leave --port out to take the next free port"])
+                          actions=[f"Pick another: {start_hint()} --port {port + 1}", "Or leave --port out to take the next free port"])
         chosen = port
     else:
         chosen = _free_port(box, host, default_port)
@@ -125,7 +125,7 @@ def start_app(box: board.Box, host: str, port: int | None, default_port: int, wa
     log = config.LOGS_DIR / "app.log"
     env = {**os.environ, "TT_ROBOTICS_HOME": str(config.HOME), "TT_ROBOTICS_HOST": host}
     env.pop("TT_ROBOTICS_PORT", None)
-    pid = box.spawn([sys.executable, "-m", "tt_robotics.cli", "serve", "--port", str(chosen)], log, env=env)
+    pid = box.spawn([sys.executable, "-m", "tt_robotics.cli", "demo", "serve", "--port", str(chosen)], log, env=env)
     url = f"http://{host}:{chosen}"
     t0 = time.monotonic()
     while time.monotonic() - t0 < wait:
@@ -385,7 +385,7 @@ def down(recipe: dict | None, ui: Ui, *, keep_models: bool = False, box: board.B
     else:
         info = app_info()
         if info and box.alive(info.get("pid") or 0):
-            ui.row("○", f"app     {info.get('url')}  left running (not started by tt-robotics up)", "muted")
+            ui.row("○", f"app     {info.get('url')}  left running (not started by demo up)", "muted")
             out["app"] = "left running"
     by_name = {g["name"]: g for g in (recipe or {}).get("groups", [])}
     try:
@@ -397,11 +397,11 @@ def down(recipe: dict | None, ui: Ui, *, keep_models: bool = False, box: board.B
     for name in sorted(set(by_name) - set(st.get("groups", {})) if st else []):
         if live is not None and by_name[name].get("container") in live:
             out["left_running"].append(name)
-            ui.row("○", f"{name:<7} left running (not started by tt-robotics up)", "muted")
+            ui.row("○", f"{name:<7} left running (not started by demo up)", "muted")
     for name, g in sorted(st.get("groups", {}).items()):
         if not g.get("started_by_tt_robotics"):
             out["left_running"].append(name)
-            ui.row("○", f"{name:<7} left running (it was running before tt-robotics up)", "muted")
+            ui.row("○", f"{name:<7} left running (it was running before demo up)", "muted")
             continue
         if keep_models:
             out["left_running"].append(name)

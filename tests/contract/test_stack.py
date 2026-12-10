@@ -83,7 +83,7 @@ def test_without_docker_the_board_judges_by_the_models_alone():
 # --------------------------------------------------------------------------------------- status
 def test_status_json_when_nothing_runs_exits_zero_with_every_group_absent(monkeypatch):
     monkeypatch.setattr(board, "Box", FakeBox)
-    res = CliRunner().invoke(app, ["status", "--json"])
+    res = CliRunner().invoke(app, ["demo", "status", "--json"])
     assert res.exit_code == 0
     s = json.loads(res.stdout)
     assert s["ready"] is False and s["app"] == {"running": False, "pid": None, "url": None, "healthy": False}
@@ -96,7 +96,7 @@ def test_status_human_output_names_every_chip(monkeypatch):
     box = FakeBox()
     box.running("llm")
     monkeypatch.setattr(board, "Box", lambda: box)
-    res = CliRunner().invoke(app, ["status"], env={"COLUMNS": "200"})
+    res = CliRunner().invoke(app, ["demo", "status"], env={"COLUMNS": "200"})
     assert res.exit_code == 0
     assert "recipe     default · 1 of 9 models answering" in res.stdout
     assert "chip 2     llm" in res.stdout and "ready  (not started by tt-robotics)" in res.stdout
@@ -198,20 +198,20 @@ def test_a_failure_stops_only_what_this_run_started_and_did_not_come_up():
     assert e.value.cause == "llm, speech, vision did not come up"
     assert "Stopped what this run started and did not come up: llm." in e.value.consequence
     assert "Left running (it was running before): vision" in e.value.consequence
-    assert e.value.actions[-1] == "Try again: tt-robotics up"
+    assert e.value.actions[-1] == "Try again: tt-robotics demo up"
     st = stack.read_state()
     assert "llm" not in st["groups"] and st["groups"]["vision"]["started_by_tt_robotics"] is False
     assert not box.procs   # the app was not started
 
 
-def test_under_tt_the_failure_card_says_tt_launch_tacit(monkeypatch):
-    """cli's H16: under TT_ROBOTICS_FRONTEND=tt the next step is tt's command (CONTRACT 4)."""
+def test_under_tt_the_failure_card_names_the_tt_robotics_command(monkeypatch):
+    """cli's H16: under TT_ROBOTICS_FRONTEND=tt the next step is tt's command (`tt robotics demo up`, v3 D3)."""
     monkeypatch.setenv("TT_ROBOTICS_FRONTEND", "tt")
     box = FakeBox()
     box.behaviour.update(llm="boot")
     with pytest.raises(Failure) as e:
         up(box)
-    assert e.value.actions[-1] == "Try again: tt launch tacit"
+    assert e.value.actions[-1] == "Try again: tt robotics demo up"
 
 
 def test_a_container_left_by_a_failed_serve_is_stopped():
@@ -277,7 +277,7 @@ def test_down_names_a_group_served_outside_tt_robotics_after_up_ran():
     ui = Ui(Console(record=True, width=200, file=open("/dev/null", "w")))
     out = stack.down(box.recipe, ui, box=box, tt_model=TT)
     assert out["left_running"] == ["llm"] and "jashansinghTT/gpt-oss-20b-blackhole-fast" not in box.stopped()
-    assert "llm     left running (not started by tt-robotics up)" in ui.console.export_text()
+    assert "llm     left running (not started by demo up)" in ui.console.export_text()
 
 
 def test_down_keep_models_stops_only_the_app():
@@ -311,7 +311,7 @@ def test_down_leaves_an_app_that_answers_for_another_home():
 
 def test_down_cli_is_idempotent_and_json_keeps_stdout_clean(monkeypatch):
     monkeypatch.setattr(board, "Box", FakeBox)
-    res = CliRunner().invoke(app, ["down", "--json"])
+    res = CliRunner().invoke(app, ["demo", "down", "--json"])
     assert res.exit_code == 0
     assert json.loads(res.stdout) == {"ok": True, "app": None, "stopped": [], "left_running": [], "gone": []}
     assert "Nothing to stop." in res.stderr
@@ -321,7 +321,7 @@ def test_up_cli_refusal_is_a_card_on_stderr_and_json_on_stdout(monkeypatch):
     box = FakeBox()
     box.container("tt-inference-server-llama", [2])
     monkeypatch.setattr(board, "Box", lambda: box)
-    res = CliRunner().invoke(app, ["up", "--json"], env={"COLUMNS": "200"})
+    res = CliRunner().invoke(app, ["demo", "up", "--json"], env={"COLUMNS": "200"})
     assert res.exit_code == 1
     assert json.loads(res.stdout)["error"]["cause"] == "Chip 2 is not free for the llm group"
     assert "Chip 2 is not free for the llm group" in res.stderr and "tt model ps" in res.stderr
