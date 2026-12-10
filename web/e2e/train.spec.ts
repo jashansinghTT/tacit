@@ -7,8 +7,9 @@ import { test, expect, REAL } from './fixtures'
 
 // The Train page (v3 card ui, step 2): who holds each chip, the tasks, starting a run, its live log, the runs with
 // their reward curve and checkpoint, and playback. On the mock: train's tasks and the two runs it made on this box's
-// CPU (their real curves); chips held by whatever the Models mock runs. Train's endpoints are not on main yet.
-test.skip(REAL, "mock data: train's endpoints are not merged yet")
+// CPU (their real curves); chips held by whatever the Models mock runs. On the real API (train's endpoints are on main
+// since c0d0eaa) the same flow is the human pass, evidence/ui/680-ui-human.md.
+test.skip(REAL, 'mock data: the seeded runs and the Models mock as chip holders')
 
 async function axe(page: Page) {
   const results = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze()
@@ -94,6 +95,11 @@ for (const theme of ['light', 'dark'] as const) {
     await page.goto('/train')
     await expect(page.getByTestId('run-detail').getByTestId('reward-chart')).toBeVisible()
     await page.waitForTimeout(400)
+    expect(await axe(page)).toEqual([])
+    // a run opened from the table (its button then reads "Shown below") and played
+    await page.getByTestId('open-run-tr_20261210-181611-cartpole').click()
+    await page.getByTestId('run-play').click()
+    await expect(page.getByTestId('sim-result')).toBeVisible({ timeout: 20_000 })
     expect(await axe(page)).toEqual([])
     await page.getByTestId('task-tracking12').click()
     await page.getByTestId('backend-tt').check()

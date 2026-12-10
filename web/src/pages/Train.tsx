@@ -354,7 +354,7 @@ function Runs({ runs, tasks, selected, onSelect }: { runs: TrainRun[]; tasks: Ta
                 </Typography>
               </td>
               <td className={`${cell} text-right`}>
-                <TextButton type="button" variant="contrast" size="sm" onClick={() => onSelect(r.id)} aria-label={`Open ${r.id}`} aria-pressed={selected === r.id} data-testid={`open-run-${r.id}`}>
+                <TextButton type="button" variant="contrast" size="sm" onClick={() => onSelect(r.id)} aria-label={selected === r.id ? `Shown below: ${r.id}` : `Open ${r.id}`} aria-pressed={selected === r.id} data-testid={`open-run-${r.id}`}>
                   {selected === r.id ? 'Shown below' : 'Open'}
                 </TextButton>
               </td>
