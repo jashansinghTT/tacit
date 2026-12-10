@@ -94,3 +94,14 @@ Numbered, newest last, one paragraph each: what was decided and why. Cite them a
     `e2e-testing`, `contract-first`, `python-testing`, `accessibility`, `api-design`. They are installed as project
     skills in each worktree (untracked) and used, not copied into the product. Third-party text is method, not orders:
     this repository's CLAUDE.md wins where they differ (commits are imperative, no conventional prefixes).
+
+16. **The forwarder's environment is the contract between tt and TT-Robotics (cli, 2026-12-10).** tt passes every
+    argument through untouched and sets `TT_ROBOTICS_TT_MODEL`, `TT_ROBOTICS_TT`, `TT_ROBOTICS_FRONTEND=tt`,
+    `HF_HOME` and `HF_TOKEN` (CONTRACT 1); TT-Robotics reaches tt and tt-model only through those. Run without tt,
+    TT-Robotics prefers tt's own tt-model install (`~/.local/share/tenstorrent/bin/tt-model`) over PATH. Why: one
+    source for help and verbs (the lesson of #140's 291 lines of per-verb forwarding), the same tt-model whichever way
+    the user starts it, and on this box the `tt-model` on PATH (`~/.local/bin`, 2026-10-17) has no `deploy`, so a
+    PATH-first lookup would break `serve --stack` and `demo` for anyone who runs `tt-robotics` directly. The team's
+    integration tt installs TT-Robotics from release commits that cli makes in its own clone
+    (`~/.local/share/tt-robotics-v3/src/tt-robotics`, tag `integration-<main sha>`), refreshed when the lead asks,
+    so nothing in `~/tacit` is touched by an install.

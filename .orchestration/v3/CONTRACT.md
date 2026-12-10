@@ -21,6 +21,15 @@ file in its first slice.
   URL (`http://127.0.0.1:21030`). With none: the one robotics policy that runs; several → list them and ask (on a TTY)
   or exit 2 naming them (no TTY / `--json`).
 
+- **The forwarder (owner: cli; v3 D16).** `tt robotics ARGS…` execs `tt-robotics ARGS…` verbatim (`--help`,
+  `--version`, `--` included; tt parses nothing; the exit code is tt-robotics'). It sets, unless the user exported a
+  value (HF_HOME excepted, which is always tt's): `TT_ROBOTICS_TT_MODEL` = tt's pinned tt-model (installed if
+  missing), `TT_ROBOTICS_TT` = absolute path of the running `tt`, `TT_ROBOTICS_FRONTEND=tt`, `HF_HOME` = tt's HF
+  cache, `HF_TOKEN` = tt's token if any. TT-Robotics execs `tt serve` and `tt model ps|stop|logs|list` through
+  `TT_ROBOTICS_TT`, and tt-model through `TT_ROBOTICS_TT_MODEL`. Run directly (no forwarder): `tt` from PATH;
+  tt-model from `TT_ROBOTICS_TT_MODEL`, else tt's install `~/.local/share/tenstorrent/bin/tt-model`, else PATH, and a
+  command that needs `deploy` or the cohost kind fails with a card naming what to install when the binary lacks it.
+
 ## 2. Library (Python) — the same functions back the CLI and the API
 
 | Module | Owner | Functions (first draft) |
