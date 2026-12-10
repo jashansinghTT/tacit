@@ -174,6 +174,11 @@ export function ValidationView({ r, tries = [] }: { r: ValidationReport; tries?:
           ))}
         </tbody>
       </Table>
+      {(r.suggest?.length ?? 0) > 0 && (
+        <Typography variant="copy-xs" className="text-vesper-text-secondary" data-testid="validation-suggest">
+          Pairs by the closest unused names: <span className="font-vesper-mono text-vesper-text-primary">{r.suggest!.map((s) => `--map ${s}`).join(' ')}</span>
+        </Typography>
+      )}
       {tries.length > 0 && (
         <ul className="flex flex-col gap-vesper-1" data-testid="validation-tries">
           {tries.map((t) => (
@@ -225,7 +230,10 @@ function Problem({ job, command, what }: { job: ReturnType<typeof useActionJob>;
 /** The failed command's card actions, as lines to try (data's: "A field named differently …: … --map FIELD=KEY"). */
 function tries(job: JobV2 | null): string[] {
   const e = job?.status === 'failed' && job.error && typeof job.error === 'object' ? job.error : null
-  return (e?.actions ?? []).map((a) => (typeof a === 'string' ? a : a.command && !a.label.includes(a.command) ? `${a.label}: ${a.command}` : a.label)).filter((l) => !/^(Run it again|Read the log)$/.test(l))
+  // the card's own Retry and log actions are the job view's; what is left is data's advice
+  return (e?.actions ?? [])
+    .filter((a) => typeof a === 'string' || (a.kind !== 'retry' && a.kind !== 'log'))
+    .map((a) => (typeof a === 'string' ? a : a.command && !a.label.includes(a.command) ? `${a.label}: ${a.command}` : a.label))
 }
 
 function Validate({ path, setPath }: { path: string; setPath: (p: string) => void }) {

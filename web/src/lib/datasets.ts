@@ -78,6 +78,8 @@ export interface ValidationReport {
   /** the dataset's streams no policy field reads */
   unused: string[]
   notes: string[]
+  /** --map pairs for missing fields, by the closest unused name (data slice 2; a suggestion only) */
+  suggest?: string[]
 }
 
 /** `tt robotics dataset convert SRC DST --to FORMAT --json`: dst is read back after writing. */

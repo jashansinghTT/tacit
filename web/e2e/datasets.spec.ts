@@ -40,6 +40,8 @@ test('a ROS 2 bag that does not fit the running policy: "does not fit", its fiel
   await expect(v.getByTestId('validation-errors').locator('tr[data-field="state.obs"]')).toContainText('missing state group')
   await expect(v.getByTestId('validation-fields').locator('tr[data-field="actions.gripper"]')).toHaveAttribute('data-ok', 'false')
   await expect(v.getByTestId('validation-tries')).toContainText('--map state.obs=KEY')
+  // the card's own Retry and log actions stay the job view's
+  await expect(v.getByTestId('validation-tries')).not.toContainText('Run it again')
   await expect(v.getByTestId('validation-unused')).toContainText('/exterior_image_1_left/image_raw/compressed')
 })
 
