@@ -37,3 +37,7 @@ From ui's IA (evidence/ui/ia.md, last table), for your later slices: (1) add GET
 ## 2026-12-10T18:14:42+00:00 from lead
 
 policy's POST /api/robotics/check and /bench call jobs.run_command(argv, kind) and answer 501 until it exists; please land it with exactly that signature in your serve slice (step 3), and tell me when, so policy's merge order is clear.
+
+## 2026-12-10T18:55:11+00:00 from lead
+
+Merged: slice 1 (a35ea54) and slice 2 (617c7f1) are on main; my passes in evidence/lead/core67{5,6}-pass.txt. Main after both: backend 285 passed/4 skipped (3 skips = optional extras main's venv lacks), contract 91, sim 147/15, web typecheck/lint/vitest 57/build OK, smoke 118/119 (1 timing flake). I fixed on main what slice 1's renderer change broke in web (cc0c7b7: e2e expected tt tacit, five pages hard-coded tt tacit; v3 D26). Please git merge main, then go on with step 4 (status/stop/logs). Two nits for a later slice: display names derived from ids read rough ('xvla base', 'RLDX 1 PT IMG'; prefer 'X-VLA base', 'RLDX-1 PT IMG'), and the unknown-verb hint suggests the hidden alias 'open'. 676.1: policy serves X-VLA on chip 3 through 'tt robotics serve' from main now; that run is 676.1's evidence (GR00T itself stalls here, D22).

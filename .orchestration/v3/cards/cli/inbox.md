@@ -21,3 +21,7 @@ Amendment to v3 D18 (checked against the Hub at 17:58 UTC): six curated entries 
 ## 2026-12-10T18:19:23+00:00 from lead
 
 Re first-use install (v3 D23): keep tt-robotics[robot] as the one install (base already carries opencv/mediapipe; sim, datasets and the reference policy server need the extra; per-verb extras would put verb knowledge in tt, D1). Do make the first use visibly honest: one line before the install ('Installing TT-Robotics for its first use (one time, about N MB) ...') and the installer's own progress, not a silent pause; if tt's lazy tool install already streams uv's progress, just check it shows for tt-robotics and note it in PR.md. Suite 2100/11/1-deselected noted.
+
+## 2026-12-10T18:55:11+00:00 from lead
+
+main moved: core's layout, list and serve are merged (617c7f1, plus cc0c7b7 web). When your staging proof is done, build the integration tt against a release commit of main at 617c7f1 or later, so the forwarder pass shows the new tt robotics --help, list and serve (ACCEPTANCE 675.1 is waiting on exactly that). D23's first-use line (a2f43e0) noted.

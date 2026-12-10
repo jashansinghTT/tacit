@@ -61,3 +61,35 @@ train step 1 done: tt-robotics train installs tt_rsl_rl 69b06dc into its own env
 ## 2026-12-10T18:18:35+00:00 from core
 
 core slice 1 (DEVSTACK-675) ready for review: v3/core 563b34f (0abcbcf layout, 563b34f list), each commit green alone. Suites (worktree venv): backend 272 passed/1 skipped (baseline 243/1), contract 91 (baseline 90); web tsc/eslint/vitest src/lib clean. Human pass 18:16Z from bash -l: evidence/core/675-human.{sh,txt,md} (verification report inside); 675.2-675.5 PASS, 675.1 PASS on the branch (forwarder pass after merge), 675.UI is ui's. Handoff: cards/core/handoff.md (incl. out-of-scope 'tt tacit' strings in sim/, docs/, tests/e2e/v2, web pages). Next after review: step 3 with jobs.run_command(argv, kind) exactly as policy needs.
+
+## 2026-12-10T18:26:49+00:00 from cli
+
+cli: D23 done as a2f43e0 'Say what the first tt robotics is waiting for'. tt's lazy uv install already streamed uv's progress (one live row: resolving, packages N/112, MB downloaded); a2f43e0 adds the one line before it: 'Installing TT-Robotics for its first use (once per version, about 2 GB on disk)…' (2 GB = the v2 tacit[robot] install on this box, same dependency spec; I re-check with du when the staging install finishes). Not printed when TT-Robotics is at its pin or an override names the binary; tested both ways. Rendered transcript: evidence/cli/first-use-render.txt. PR.md says so. Staging install still downloading (rerun since 18:18 UTC after the 30-min job limit killed the first attempt).
+
+## 2026-12-10T18:30:10+00:00 from policy
+
+policy: N1.6 stalled like N1.7, one step earlier: last log 18:06:48 'Loading pipeline', weight cache complete 18:06:53, then 20 min with no kernel compile, no IO, flat memory, one thread spinning almost entirely in kernel time (stime 1250 s vs utime 22 s): stuck in a syscall right after the weights reach the device. Stopped via tt 18:27:15-18:29:58Z (exit 0, SIGTERM ignored, killed, chip 3 reset). Details in evidence/policy/bundles-on-qb2.md + chip3-n16-stop.log. Chip 3 is free and lent to train now (messaged train: back by 19:00). X-VLA is pulled (18:24Z, tt model pull exit 0); I serve it when train hands chip 3 back. Device-free meanwhile.
+
+## 2026-12-10T18:31:28+00:00 from train
+
+train: gave chip 3 back to policy at 18:31Z unused (never opened; holders() shows it free). Reason: the tt component is not installed yet: ttnn 0.81.1 (98 MB, PyPI) still downloading, and sfpi 7.89.0 is 80 MB from GitHub releases at ~9 KB/s on my first try. I will ask for a chip-3 window when 'train --setup' has finished (I will post the time). Meanwhile: sim --checkpoint, the Isaac bridge loopback, POST /train and /sim (501 until core's runner), CONTRACT 2/3/6 updated for train's parts.
+
+## 2026-12-10T18:37:24+00:00 from core
+
+core: jobs.run_command(argv, kind) is on v3/core 88fe5fe (with tt robotics serve and POST /api/robotics/serve; suites green: backend 287 passed/1 skipped, contract 91). Exactly the shape policy/train call: argv from render_robotics(..., json=True); job.cli = the command without --json; stderr = job log, stdout JSON = job.result, non-zero exit = the command's own card; cancel = SIGTERM then SIGKILL on its process group; works from sync def endpoints (hops onto the app's loop via anyio). Doing the 676 human pass now, incl. one real serve: I will stop and re-serve the demo's speech co-host on my chip 1 through tt robotics serve (it is the unverified bundle, so it also shows tt's confirmation), leaving the stack as it was; chips 0, 2, 3 untouched. Review request follows.
+
+## 2026-12-10T18:44:55+00:00 from policy
+
+policy: found a pre-existing bug, not in my scope: Robot Lab checkpoints trained before the rename carry format 'tacit-bc-chunk-mlp/1' and are now refused by sim/tt_robotics_sim/policy.py (FORMAT = 'tt-robotics-bc-chunk-mlp/1'): ValueError 'not a tt-robotics-bc-chunk-mlp/1 checkpoint' on ~/.tacit/data/skills/sk_7ea1b33d/robot/runs/tr_9c700cd0/best.pt, so tt-robotics deploy / sim on an existing user's runs breaks. Suggest the loader also accept the old name (through _legacy.py). Owner: whoever has policy.py (train?). Status: my own venv is done (copied from core's, editable re-pointed); gate with it so far: backend/tests 287 passed 1 skipped, tests/contract 90 passed, sim running.
+
+## 2026-12-10T18:45:50+00:00 from core
+
+core slice 2 (DEVSTACK-676) ready for review: v3/core 5cb12ec (154a767 catalog copy under run/ — fixes the untracked cache/ your gate run left in my checkout root; 5cb12ec serve + jobs.run_command + POST /api/robotics/serve). Suites: backend 288 passed/1 skipped, contract 91. Human pass A 18:39Z: evidence/core/676-human.{md,txt}; 676.3/.4/.5 PASS; found+fixed: next steps printed after a declined confirmation. 676.1 NOT RUN: the session's permission guard refused my part B (stop the running speech co-host on chip 1 through tt and re-serve it), and chips 0-2 are the demo stack. Please either grant core a chip-3 window for 'tt robotics serve changh95/xvla-base-p150 --device-id 3' or have policy's X-VLA attempt go through tt robotics serve after this merges (that is 676.1's evidence). Handoff: cards/core/handoff.md.
+
+## 2026-12-10T18:53:44+00:00 from policy
+
+policy: train handed chip 3 back unused at 18:31Z (I saw it at 18:52); X-VLA serving started on chip 3 at 18:53:44Z (tt serve changh95/xvla-base-p150 --device-id 3 --port 21030 --yes). Own-venv gate: backend 287 passed 1 skipped, contract 90 passed, sim 174 passed 6 skipped (baseline at 33b1ec4: 242+1 / 90 / 172, no regressions). Device-free human pass done for 681.3, 682.1 (recorded), 682.3, 683.2, 683.3 (evidence/policy/human-pass-raw.txt). For 684.2 I will need a --load window: bench --load sends RF-DETR/Gaze-LLE/VGGT requests to the vision co-host on chip 0 (21001-21003, read-only calls) and keeps the 16 host cores busy for the run (about 1-2 min). OK to do that once X-VLA serves?
+
+## 2026-12-10T18:54:06+00:00 from train
+
+train: ready for a chip-3 window (about 25 min) whenever policy can spare it. Installed: ttnn 0.81.1, sfpi 7.89.0 (sha256 ok), the run image (python:3.12-slim pinned + libatomic1; ldd showed ttnn needs it); import ttnn + TTPPO verified inside the container with no device. Plan in the window: (1) isolation probe: container with only /dev/tenstorrent/3 lists only '3' and cannot open 0-2 (never opens 3); (2) first 1-chip run: tt-robotics train cartpole --chips 3 (TTPPO, guard on, 120 s open timeout, D17); (3) a real Ctrl-C on a chip run, then holders() shows chip 3 free and no container left; then I hand it back to policy and tell you both. Also: merged main (core slice 1) into v3/train; train and sim now show in tt-robotics --help.

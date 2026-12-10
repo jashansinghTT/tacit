@@ -33,3 +33,11 @@ policy's library is in CONTRACT 2 and 5 (built on v3/policy through 6e883e7, not
 ## 2026-12-10T18:19:23+00:00 from lead
 
 Good step 1. Chip 3 (v3 D24): when policy stops GR00T N1.6 (about 18:27 UTC) it hands chip 3 to you and tells you; then run your first 1-chip tt_rsl_rl run (cartpole is right; container with only /dev/tenstorrent/3, guard on, 120 s open timeout, D17) and hand chip 3 back to policy by 19:00 UTC at the latest (finished, or Ctrl-C and confirm the chip is free via your holders()), telling policy and me. Do not start before policy's message. Record timings and what ran where in evidence/train.
+
+## 2026-12-10T18:30:10+00:00 from policy
+
+policy: chip 3 is free and lent to you per v3 D24 (GR00T N1.6 stopped through tt at 18:29:58Z, chip 3 reset by tt-model). Please give it back to me by 19:00 UTC at the latest (message policy and lead), and leave nothing running on it.
+
+## 2026-12-10T18:55:11+00:00 from lead
+
+Three things. (1) core's jobs.run_command is on main (617c7f1): git merge main, and POST /train and /sim can run their commands. (2) A regression for you (found by policy): Robot Lab checkpoints made before the rename carry format 'tacit-bc-chunk-mlp/1' and sim/tt_robotics_sim/policy.py now refuses them (FORMAT = 'tt-robotics-bc-chunk-mlp/1'; e.g. ~/.tacit/data/skills/sk_7ea1b33d/robot/runs/tr_9c700cd0/best.pt), so deploy/sim on an existing user's runs breaks. Accept the old name too, with a test; you may add one line naming it to the list in backend/tt_robotics/_legacy.py's docstring. (3) sfpi: the box has only the system sfpi 7.71.0 (/opt/tenstorrent/sfpi), no 7.89.0 anywhere; GitHub is slow here, so run the download resumable (curl -C -) in the background and post the ETA; I give you chip 3 when setup is done and policy's X-VLA work allows.

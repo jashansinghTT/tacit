@@ -20,7 +20,7 @@ test('DECISIONS 40: step 01 says the skill was written without the language mode
   await expect(step).toBeVisible()
   if (note) {
     await expect(step, 'the note on step 01').toContainText(NOTE)
-    await expect(step.locator(CMD).first(), 'the way out is the step’s own command').toHaveText(`tt tacit skill process ${id}`)
+    await expect(step.locator(CMD).first(), 'the way out is the step’s own command').toHaveText(`tt robotics demo skill process ${id}`)
     await expect(step.getByRole('button', { name: /run/i }).first(), 'and its re-run button').toBeVisible()
   } else {
     await expect(step).not.toContainText(NOTE)
