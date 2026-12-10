@@ -229,7 +229,8 @@ function serveModel(id: string, yes: boolean, offline: boolean) {
   const h = holders()
   const free = CHIPS.filter((c) => !h.has(c))
   const chip = free[free.length - 1]
-  const name = s.id.split('/')[1].toLowerCase().replace(/-p150$/, '').replace(/-3b$/, '')
+  // tt names the instance after tt-model's name for the container, as status shows X-VLA: xvla-base-p150
+  const name = s.id.split('/')[1].toLowerCase()
   const port = 21030 + [...live.values()].filter((l) => l.row.role === 'policy').length * 2
   const plan: StagePlan[] = [
     { name: 'resolve', label: 'Find the bundle', secs: 0.8, detail: `${s.id} · ${s.verified ? 'verified' : 'unverified, confirmed'}` },
