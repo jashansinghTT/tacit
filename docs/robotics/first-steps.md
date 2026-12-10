@@ -84,12 +84,11 @@ command:
 ~/.local/share/tenstorrent/bin/tt-model --verbose serve changh95/xvla-base-p150 --detach --port 20000 --device-id 3
 ```
 
-Then serve it. This is X-VLA served on chip 3 of the same box earlier that evening (port 21030 then; `--yes`
-because it ran from a script):
+Then serve it:
 
 ```console
-$ tt robotics serve changh95/xvla-base-p150 --device-id 3 --port 21030 --yes
-   Running: tt serve changh95/xvla-base-p150 --device-id 3 --port 21030 --yes
+$ tt robotics serve changh95/xvla-base-p150 --device-id 3 --port 20000
+   Running: tt serve changh95/xvla-base-p150 --device-id 3 --port 20000
   ○ changh95/xvla-base-p150 is in the community catalog — serving it with tt-model
 ✓ Container runtime  docker
 ✓ Resolving tt-model  d121c50
@@ -103,20 +102,24 @@ $ tt robotics serve changh95/xvla-base-p150 --device-id 3 --port 21030 --yes
   ✓ endpoint answering
 ╭─ changh95/xvla-base-p150 ready ────────────────────────────────────────────╮
 │                                                                            │
-│  endpoint  http://127.0.0.1:21030                                          │
-│  health    curl http://127.0.0.1:21030/health                              │
+│  endpoint  http://127.0.0.1:20000                                          │
+│  health    curl http://127.0.0.1:20000/health                              │
 │                                                                            │
-│  Ready in 22.6s · via tt-model                                             │
+│  Ready in 19.7s · via tt-model                                             │
 │  Logs · tt model logs changh95/xvla-base-p150 --follow                     │
 │  Stop · tt model stop changh95/xvla-base-p150                              │
 │                                                                            │
 ╰────────────────────────────────────────────────────────────────────────────╯
-…
+→ See what runs: tt robotics status
+→ Its log: tt robotics logs changh95/xvla-base-p150 --follow
+→ What it takes and returns: tt robotics spec changh95/xvla-base-p150
+→ Send it its demo request: tt robotics check changh95/xvla-base-p150
+→ Measure it: tt robotics bench changh95/xvla-base-p150
+→ Stop it: tt robotics stop changh95/xvla-base-p150
 ```
 
-Ready in 23 seconds from the cache; the first serve on this box took 66 seconds, compiling the model's kernels. After
-the ready card, `tt robotics serve` lists the next steps: `tt robotics status`, `logs`, and for a robot policy
-`spec`, `check` and `bench`, then `stop`. In the rest of this walkthrough X-VLA answers on port 20000.
+Ready in 20 seconds from the cache; the first serve on this box took 66 seconds, compiling the model's kernels. The
+lines after the ready card are the next steps, which are the rest of this walkthrough.
 
 `tt robotics serve` runs `tt serve` with the same flags, so the boot checklist, the confirmation for an unverified
 bundle and the ready card are tt's own; then it prints the next steps for a robot policy. The first serve downloads
@@ -195,8 +198,8 @@ the chunk has the horizon's length, every value is finite. When the server ships
 also compares the two. `timing` splits the time three ways: **client** is the whole round trip your code sees,
 **server** is the server's own time for the request, **device** the part it reports for the model itself.
 
-Now send your own observation, in the contract's format ([`POST /predict`](../POLICY-SERVER.md#post-predict): cameras as base64 PNG or JPEG, state groups as lists of
-floats, an instruction):
+Now send your own observation, in the contract's format ([`POST /predict`](../POLICY-SERVER.md#post-predict):
+cameras as base64 PNG or JPEG, state groups as lists of floats, an instruction):
 
 ```console
 $ tt robotics check xvla-base-p150 --observation obs.json

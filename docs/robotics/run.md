@@ -91,6 +91,24 @@ $ tt robotics logs nothing-by-this-name --tail 3
 `stop` runs `tt model stop` for the model's container and frees its chip:
 
 ```console
+$ tt robotics stop xvla-base-p150
+   Running: tt model stop changh95/xvla-base-p150
+Stopping changh95/xvla-base-p150 via tt-model …
+stopping tt-model-xvla-base-p150-default…
+✓ stopping tt-model-xvla-base-p150-default  clean shutdown  2.3s
+  ✓ stopped 1 container(s)
+$ tt robotics status
+NAME     MODEL                                     ROLE        CHIPS  HEALTH  ENDPOINT                   UPTIME   GROUP
+hamer    HaMeR                                     perception  0      ready   http://127.0.0.1:21000     39m 55s  vision (reference)
+…
+llm      jashansinghTT/gpt-oss-20b-blackhole-fast  -           2      ready   http://127.0.0.1:21020/v1  39m 55s  (reference)
+   Reference app: not running (tt robotics ui starts it)
+   Free chips: 3
+```
+
+Naming a co-host stops all its members in one go:
+
+```console
 $ tt robotics stop speech
    Running: tt model stop jashansinghTT/cohost-speech-blackhole  (whisper, s2pro, music3)
 Stopping jashansinghTT/cohost-speech-blackhole via tt-model …
@@ -99,7 +117,7 @@ stopping tt-model-cohost-speech-blackhole-p150…
   ✓ stopped 1 container(s)
 ```
 
-A co-host stops with all its members, so naming one member stops nothing and tells you the co-host's name:
+Naming one member of a co-host stops nothing and tells you the co-host's name:
 
 ```console
 $ tt robotics stop whisper
