@@ -1,0 +1,109 @@
+# SPDX-License-Identifier: Apache-2.0
+# SPDX-FileCopyrightText: 2025-2026 Tenstorrent USA, Inc.
+
+"""A chip run in a container that sees only its chips (DEVSTACK-680.3, v3 D9).
+
+UMD's enumeration opens every `/dev/tenstorrent/<n>` it can see, so a run must not see the chips it was not given.
+tt_rsl_rl does that with a private user+mount namespace (`scripts/ns_mask_dev.sh`); on a QuietBox 2 with Ubuntu 24.04
+unprivileged user namespaces are off (`kernel.apparmor_restrict_unprivileged_userns=1`), so the run goes into a
+container given only `--device /dev/tenstorrent/<n>` for its chips, the way tt-model serves models: this user's uid,
+`/dev/hugepages-1G` and the host IPC namespace as tt-model gives them. The container runs the tool's own interpreter and
+`driver.py` from read-only mounts; it writes only the run directory and the tool's kernel cache.
+
+tt_rsl_rl's device guard (`rsl_rl_tt/device.py`) stays on: it reads a description of the chips it may use (the
+contract of its `scripts/tray_env.sh`), which `tray_env()` writes for the run's chips from sysfs (a symlink read; no
+device is opened). The guard then refuses to open anything else."""
+from __future__ import annotations
+
+import os
+from pathlib import Path
+
+from . import tool as _tool
+
+IMAGE = _tool.RUN_IMAGE
+LABEL = "org.tenstorrent.tt-robotics.train"
+SYSFS = "/sys/class/tenstorrent/tenstorrent!{chip}/device"
+HUGEPAGES = Path("/dev/hugepages-1G")
+TRAY_ID = "0"
+
+
+def name(run_id: str) -> str:
+    return f"tt-robotics-train-{run_id.removeprefix('tr_')}"
+
+
+def bdf(chip: int) -> str | None:
+    """The PCI address of a chip, from the sysfs symlink (nothing is opened)."""
+    path = SYSFS.format(chip=chip)
+    return os.path.basename(os.path.realpath(path)) if os.path.exists(path) else None
+
+
+def tray_env(chips: list[int], bdfs: dict[int, str]) -> str:
+    """The chips a run may use, in the shape tt_rsl_rl's guard reads (`source`d by bash in a clean shell)."""
+    pairs = " ".join(f"{c}={bdfs[c]}" for c in chips)
+    nodes = " ".join(f"/dev/tenstorrent/{c}" for c in chips)
+    return f"""# shellcheck shell=bash
+# Written by tt-robotics for one training run: the chips it claimed (node=PCI address, read from sysfs), in the
+# form tt_rsl_rl's device guard reads (its scripts/tray_env.sh contract). Anything else is refused by the guard.
+export TT_TRAY_ID={TRAY_ID}
+export TT_TRAY_NODE_BDFS="{pairs}"
+export TT_ALLOWED_DEV_NODES="{nodes}"
+_chips="${{TT_TRAY_CHIPS-{' '.join(map(str, chips))}}}"
+_chips="${{_chips//,/ }}"
+_visible=""
+_seen=" "
+for _c in $_chips; do
+    _bdf=""
+    for _pair in $TT_TRAY_NODE_BDFS; do
+        if [ "${{_pair%%=*}}" = "$_c" ]; then _bdf="${{_pair#*=}}"; fi
+    done
+    if [ -z "$_bdf" ]; then
+        echo "tray_env: chip '$_c' was not claimed by this run; refusing" >&2
+        return 1 2>/dev/null || exit 1
+    fi
+    case "$_seen" in *" $_c "*) continue ;; esac
+    _seen="$_seen$_c "
+    _visible="${{_visible:+$_visible,}}$_bdf"
+done
+if [ -z "$_visible" ]; then
+    echo "tray_env: no chips selected; refusing" >&2
+    return 1 2>/dev/null || exit 1
+fi
+export TT_TRAY_CHIPS="${{_seen# }}"
+export TT_TRAY_CHIPS="${{TT_TRAY_CHIPS% }}"
+export TT_VISIBLE_DEVICES="$_visible"
+unset _chips _visible _seen _c _bdf _pair
+unset TT_MESH_ID TT_MESH_HOST_RANK TT_MESH_GRAPH_DESC_PATH TT_METAL_VISIBLE_DEVICES TT_METAL_MOCK_CLUSTER_DESC_PATH
+"""
+
+
+def python_home(tool: _tool.Tool) -> Path:
+    """The interpreter installation the tool's venv points at (uv's managed CPython), to mount next to the venv."""
+    real = Path(os.path.realpath(tool.python))
+    return real.parents[1]          # <python>/bin/python3.12 -> <python>
+
+
+def argv(run_id: str, chips: list[int], tool: _tool.Tool, out: Path, driver: Path, spec_json: str, *,
+         uid: int | None = None, gid: int | None = None, hugepages: Path = HUGEPAGES) -> list[str]:
+    """`docker run` for one chip run: only `chips` as devices; read-only tool, interpreter and driver; writable run
+    directory and kernel cache; stdin kept open (`-i`) so the run stops when tt-robotics goes away."""
+    uid = os.getuid() if uid is None else uid
+    gid = os.getgid() if gid is None else gid
+    cache = tool.root / "cache" / ("chips-" + "-".join(map(str, chips)))
+    home = python_home(tool)
+    a = ["docker", "run", "--rm", "-i", "--name", name(run_id), "--label", f"{LABEL}={run_id}",
+         "--label", f"{LABEL}.devices={','.join(map(str, chips))}", "--user", f"{uid}:{gid}", "--ipc", "host",
+         "--security-opt", "label=disable"]
+    for c in chips:
+        a += ["--device", f"/dev/tenstorrent/{c}"]
+    if hugepages.exists():
+        a += ["-v", f"{hugepages}:{hugepages}"]
+    for path, mode in ((tool.venv, "ro"), (tool.src, "ro"), (home, "ro"), (driver.parent, "ro"), (out, "rw"), (cache, "rw")):
+        a += ["-v", f"{path}:{path}:{mode}"]
+    env = {"HOME": str(out), "PYTHONDONTWRITEBYTECODE": "1", "TT_METAL_CACHE": str(cache / "tt_metal"),
+           "TT_METAL_LOGS_PATH": str(out / "tt_logs"),
+           "TTNN_CONFIG_OVERRIDES": ('{"cache_path": "%s", "model_cache_path": "%s", "tmp_dir": "%s", "root_report_path": "%s"}'
+                                     % (cache / "ttnn", cache / "ttnn" / "models", out / "ttnn_tmp", out / "ttnn_reports"))}
+    for k, v in env.items():
+        a += ["-e", f"{k}={v}"]
+    a += ["-w", str(out), IMAGE, str(tool.python), "-I", "-u", str(driver), spec_json]
+    return a
