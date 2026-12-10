@@ -190,6 +190,10 @@ def running(probe: bool = True) -> list[RunningModel]:
         target = s.get("name", "")   # `tt model stop|logs` take the names `tt model ps` lists ...
         if g and g.get("source") == "local":   # ... except a locally built package: tt-model takes its manifest path
             local = started.get("target") or recipes.serve_target(g)
+            if not Path(local).is_file():   # built in another home: its manifest, if it is this container's package
+                from . import stacks
+                found = stacks.vision_manifest(labels.get("org.tenstorrent.tt-model"), c.image if c else None)
+                local = str(found) if found else local
             target = local if Path(local).is_file() else target
         common = {"bundle": s.get("name", ""), "chips": c.chips if c else [], "uptime_s": _uptime(c, s), "container": s.get("container", ""),
                   "stack": "reference" if g else None, "target": target,

@@ -38,6 +38,7 @@ class FakeDocker:
 def box(tmp_path, monkeypatch):
     """The recorded box: a fake `tt` (ps, stop, logs), docker's containers, and each URL's answer (all `ok` unless
     a test says otherwise)."""
+    monkeypatch.setenv("HOME", str(tmp_path / "user"))          # the other homes' vision builds: never the real ones
     log = tmp_path / "argv.jsonl"
     (tmp_path / "ps.json").write_text((FIX / "tt-model-ps.json").read_text())
     exe = tmp_path / "tt"
@@ -267,6 +268,20 @@ def test_a_locally_built_co_host_stops_by_its_manifest_path(box):
     finally:
         manifest.unlink()
     assert {r.name: r for r in running.running(probe=False)}["hamer"].target == "tacit/cohost-vision"   # no manifest here
+
+
+def test_a_co_host_built_in_another_home_stops_by_that_manifest_if_it_is_this_package(box, tmp_path):
+    """Lead 20:58Z: from a home without the build (a checkout, a scratch home) `stop vision` named
+    `tacit/cohost-vision`, which tt refuses. Another home's manifest is taken when its name is the container's label."""
+    other = tmp_path / "user" / ".tacit" / "build" / "cohost-vision" / "tt_kernel_manifest.json"
+    other.parent.mkdir(parents=True, exist_ok=True)
+    other.write_text(json.dumps({"name": "someone-else"}))
+    assert {r.name: r for r in running.running(probe=False)}["hamer"].target == "tacit/cohost-vision"
+    other.write_text(json.dumps({"name": "cohost-vision"}))
+    assert {r.name: r for r in running.running(probe=False)}["hamer"].target == str(other)
+    res = _invoke("stop", "vision")
+    assert res.exit_code == 0, res.stderr
+    assert box.calls[-1] == ["model", "stop", str(other)]
 
 
 def test_stop_something_not_running_is_a_card(box):

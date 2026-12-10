@@ -140,12 +140,43 @@ def all_stacks() -> list[Stack]:
     return out
 
 
+VISION_NAME = "cohost-vision"   # the local co-host's package name: its containers' org.tenstorrent.tt-model label
+
+
+def vision_manifests() -> list[Path]:
+    """Where `demo vision build` may have written the co-host's manifest: this home's build/, then the other
+    TT-Robotics homes' (~/.tt-robotics, ~/.tacit; newest first). Only those that exist."""
+    here = config.BUILD_DIR / "cohost-vision" / "tt_kernel_manifest.json"
+    others = [h / "build" / "cohost-vision" / "tt_kernel_manifest.json" for h in (Path.home() / ".tt-robotics", Path.home() / ".tacit")]
+    others = sorted((p for p in others if p != here and p.is_file()), key=lambda p: p.stat().st_mtime, reverse=True)
+    return ([here] if here.is_file() else []) + others
+
+
+def _manifest(p: Path) -> dict:
+    try:
+        return json.loads(p.read_text())
+    except (OSError, ValueError):
+        return {}
+
+
+def vision_manifest(name: str | None = None, image: str | None = None) -> Path | None:
+    """The co-host's manifest from this home or another one, taken only when its package name is `name` (a running
+    container's label; the co-host's by default). One that built `image` (the running container's) comes first, so a
+    stop or a restore names the package that runs."""
+    found = [p for p in vision_manifests() if _manifest(p).get("name") == (name or VISION_NAME)]
+    if image:
+        same = next((p for p in found if ((_manifest(p).get("container") or {}).get("image") or {}).get("tag") == image), None)
+        if same is not None:
+            return same
+    return found[0] if found else None
+
+
 def local_manifest(model: str) -> Path | None:
-    """The manifest `demo vision build` wrote for the reference stack's local co-host, if built."""
+    """The manifest of a local package: the co-host's (`tt-robotics/cohost-vision`, wherever it was built), or a
+    manifest path given as the model."""
     if model != LOCAL_VISION:
         return Path(model) if model.endswith(".json") and Path(model).is_file() else None
-    p = config.BUILD_DIR / "cohost-vision" / "tt_kernel_manifest.json"
-    return p if p.is_file() else None
+    return vision_manifest()
 
 
 def _manifest_name(model: str) -> str | None:
@@ -313,8 +344,12 @@ def render(stack: Stack, names: list[str], path: Path) -> Path:
         if model == LOCAL_VISION:
             m = local_manifest(model)
             if m is None:
+                from ..cli.common import prog
+                looked = [config.BUILD_DIR] + [Path.home() / h / "build" for h in (".tt-robotics", ".tacit")]
                 raise StackError(f"{inst.name}: the vision co-host is not built on this box",
-                                 instance=inst.name, detail=f"No {config.BUILD_DIR / 'cohost-vision' / 'tt_kernel_manifest.json'}.",
+                                 instance=inst.name, detail="No cohost-vision/tt_kernel_manifest.json in "
+                                 + ", ".join(str(x) for x in dict.fromkeys(looked))
+                                 + f". Build it: {prog()} demo vision build (or run from the home that built it).",
                                  code=1)
             model = str(m)
         row = {"name": inst.name, "model": model}

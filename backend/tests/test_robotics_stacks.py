@@ -87,6 +87,7 @@ if a[:2] == ["model", "ps"]:
     monkeypatch.setattr(board, "Box", Docker)
     answers: dict = {}
     monkeypatch.setattr(running, "_get", lambda url: (answers.get(url, "ok"), None))
+    monkeypatch.setenv("HOME", str(tmp_path / "user"))                  # other homes' vision builds: never the real ones
     held: dict = {}                                                      # chip -> Holder beyond docker (claims, processes)
     monkeypatch.setattr(stacks, "_chip_holders", lambda: dict(held))
     from tt_robotics.robotics import chips
@@ -472,3 +473,32 @@ def test_a_process_with_a_chip_open_blocks_and_a_driver_without_lists_falls_back
         "vision: chip 0 is held by /usr/bin/python3 tt-lab run --device 0 (pid 222)")
     _fake_driver(tmp_path / "b", monkeypatch, None, {})                 # no /proc/driver lists: "unknown" is not held
     assert stacks._chip_holders() == {}
+
+
+def test_the_vision_manifest_is_found_in_another_home_and_the_card_says_where_it_looked(box, tmp_path):
+    """qa F9: from a home that did not build vision, `serve --stack reference` said only "not built"."""
+    box.manifest_path.unlink()
+    res = _invoke("serve", "--stack", "reference", "--dry-run", "--json")
+    err = json.loads(res.stdout)["error"]
+    assert res.exit_code == 1 and err["cause"] == "vision: the vision co-host is not built on this box"
+    assert str(config.BUILD_DIR) in err["detail"] and str(tmp_path / "user" / ".tacit" / "build") in err["detail"]
+    assert "demo vision build" in err["detail"] and "the home that built it" in err["detail"]
+    other = tmp_path / "user" / ".tacit" / "build" / "cohost-vision" / "tt_kernel_manifest.json"
+    other.parent.mkdir(parents=True, exist_ok=True)
+    other.write_text(json.dumps({"name": "cohost-vision"}))
+    assert stacks.local_manifest(stacks.LOCAL_VISION) == other
+    assert _invoke("serve", "--stack", "reference").exit_code == 0
+    assert _rendered(box.deploys[-1][3])[0]["model"] == str(other)
+
+
+def test_the_manifest_that_built_the_running_image_comes_first(box, tmp_path):
+    box.manifest_path.unlink()
+    paths = {}
+    for home, tag in ((".tt-robotics", "tt-model/cohost-vision:new"), (".tacit", "tt-model/cohost-vision:old")):
+        p = tmp_path / "user" / home / "build" / "cohost-vision" / "tt_kernel_manifest.json"
+        p.parent.mkdir(parents=True, exist_ok=True)
+        p.write_text(json.dumps({"name": "cohost-vision", "container": {"image": {"tag": tag}}}))
+        paths[tag] = p
+    assert stacks.vision_manifest("cohost-vision", "tt-model/cohost-vision:old") == paths["tt-model/cohost-vision:old"]
+    assert stacks.vision_manifest("cohost-vision", "tt-model/cohost-vision:new") == paths["tt-model/cohost-vision:new"]
+    assert stacks.vision_manifest("another-package") is None
