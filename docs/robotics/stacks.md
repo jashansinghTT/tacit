@@ -33,6 +33,32 @@ co-host (HaMeR, Gaze-LLE, RF-DETR and VGGT-1B in one process on one chip); it is
 `tt robotics demo vision build`, in the same TT-Robotics home that serves the stack ([demo.md](demo.md)). HaMeR's
 hand model (MANO) and VGGT are licensed for non-commercial use only.
 
+## Plan it first
+
+`--dry-run` looks at every instance and says what a real run would start and what it would reuse, and starts
+nothing:
+
+```console
+$ tt robotics serve --stack policy-perception --dry-run
+ ○ vision     chip 0  already running (tt-model-cohost-vision-p150.vision), reused
+ ○ policy     chip 3  already running (tt-model-xvla-base-p150-default), reused on port 20000, not 21030
+Dry run, nothing started. tt robotics serve --stack policy-perception would start: nothing; reuse: vision, policy.
+```
+
+Here both instances already ran: the vision co-host from the reference stack, and X-VLA served on its own on port
+20000. Chips, ports and profiles come from the file, so the one-model flags are refused with a stack:
+
+```console
+$ tt robotics serve --stack reference --port 1234
+╭─ ✗ --port cannot be used with --stack ──────────────────────────────────╮
+│                                                                         │
+│  Chips, ports and profiles come from the stack file.                    │
+│  Nothing was started.                                                   │
+│  → See what it would do: tt robotics serve --stack reference --dry-run  │
+│                                                                         │
+╰─────────────────────────────────────────────────────────────────────────╯
+```
+
 ## Serve it
 
 ```console
@@ -116,8 +142,7 @@ rfdetr          RF-DETR                  perception  0      ready   http://127.0
 vggt            VGGT-1B                  perception  0      ready   http://127.0.0.1:21003  7m 25s   vision (reference)
 ```
 
-Here X-VLA was served on its own on port 20000 and the vision co-host by the reference stack: both are the
-policy-perception stack's instances (same models on the same chips), so serving that stack now would start nothing.
+The rows are the stack's instances that run, whoever started them (here the reference stack and a single serve).
 `status --stack FILE --json` adds each instance's `state` (`running`, `absent`, or `blocked` with the `container`
 that holds its chip), `why`, and `started_by_stack`.
 
