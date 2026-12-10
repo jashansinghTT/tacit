@@ -59,8 +59,13 @@ $ tt robotics dataset validate svla_so101_pickplace --spec xvla-spec.json
 Dataset  svla_so101_pickplace
          LeRobot v3.0: 50 episodes, 11,939 frames, 30 fps; names from feature names
 Policy   xvla-base-p150  file:xvla-spec.json  (contract reduced)
+         takes 3 cameras (any size), 1 state group and an instruction; returns 1 action group x 30 steps
    …
+   Frame sizes are not checked: this spec file gives them in words only. Pass the policy's /info or a recording (tt robotics check MODEL --record DIR) to check them.
 ```
+
+A `spec --json` file is enough for cameras, state, actions and the instruction; when frame sizes matter, save a
+recording instead (`tt robotics check MODEL --record DIR`, then `--spec DIR`).
 
 For a policy that does not serve on your box, use a recording. The TT-Robotics repository keeps one for every catalog
 bundle in `tests/fixtures/policy/` (a checkout of the repository has them; an installed `tt robotics` does not). Here
