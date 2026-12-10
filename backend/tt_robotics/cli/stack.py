@@ -32,6 +32,15 @@ def _fail(ui: Ui, f: Failure, json_out: bool) -> None:
     raise typer.Exit(1)
 
 
+def _optional_note(s: dict) -> str:
+    """The recipe line's note when an optional group is not up: which, said as a fact, not "degraded" (qa F6: it read
+    as a fault while chip 3 served X-VLA on purpose). `degraded` stays in --json."""
+    if not s.get("degraded"):
+        return ""
+    off = [g["name"] for g in s["groups"] if g.get("optional") and g["state"] != "ready"]
+    return f" · optional not served: {', '.join(off)}" if off else " · degraded: an optional group is not ready"
+
+
 def _print_status(s: dict, recipe: dict) -> None:
     """The status as fixed-width lines (tt's style); lines never hard-wrap."""
     from rich.console import Console
@@ -46,13 +55,15 @@ def _print_status(s: dict, recipe: dict) -> None:
         ("app", Text(f"running at {app['url']} (pid {app['pid']})" if app["healthy"] else
                      f"not answering at {app['url']}" if app["running"] else "not running")),
         ("recipe", Text(f"{s['recipe']} · {ok} of {n} models answering" + ("" if s["docker"] else " (docker not readable)")
-                        + (" · degraded: an optional group is not ready" if s.get("degraded") else ""))),
+                        + _optional_note(s))),
     ]
     style = {"ready": "green", "booting": "yellow", "absent": "dim", "blocked": "bold red"}
     width = max(len(", ".join(m["model"] for m in g["members"])) for g in s["groups"]) if s["groups"] else 0
     for g in s["groups"]:
         line = Text(f"{g['name']:<8} {', '.join(m['model'] for m in g['members']):<{width}}  ")
-        line.append(g["state"], style=style.get(g["state"], ""))
+        # an optional group that is not served (GR00T is only with --with-optional, chip 3 may serve something else)
+        # is not a fault: not in red (qa F6)
+        line.append(g["state"], style="yellow" if g.get("optional") and g["state"] == "blocked" else style.get(g["state"], ""))
         if g.get("blocked_by"):
             line.append(f": {g['blocked_by']}")
         if g.get("optional"):
@@ -60,6 +71,8 @@ def _print_status(s: dict, recipe: dict) -> None:
         if not g["started_by_tt_robotics"] and g["state"] != "absent":
             line.append("  (not started by tt-robotics)", style="dim")
         rows.append((f"chip {','.join(map(str, g['chips']))}", line))
+    rows.append(("about", Text("the reference app: an example of what the chips do together (teach a robot by showing "
+                               "it), not a product")))
     if recipe.get("licences"):
         rows.append(("licences", Text(recipe["licences"])))
     for label, text in rows:

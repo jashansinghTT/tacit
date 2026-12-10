@@ -29,7 +29,7 @@ This document is the contract every workstream builds against. The API shapes ar
 | Frontend | Vite, React 18, TypeScript, Tailwind, framer-motion, react-three-fiber + drei, zustand, react-router | Fast to build, strong 3D |
 | Sim | MuJoCo 3 (Python) with the MuJoCo Menagerie Franka Panda; EGL offscreen rendering on the AMD iGPU | GR00T N1.7 is trained on DROID (Franka); real physics; renders camera frames for GR00T |
 | Training | PyTorch on CPU: behaviour-cloning policy from sim variations of the expert's demo | Trains in minutes, no GPU |
-| Storage | `~/tt-robotics/data/` (gitignored): `tt_robotics.db`, `skills/<id>/…`, `media/…` | Local only for now |
+| Storage | `data/` in `TT_ROBOTICS_HOME` (`~/.tt-robotics` when installed; gitignored in a checkout): `tt_robotics.db`, `skills/<id>/…`, `media/…` | Local only for now |
 | Auth | None. Demo personas (expert, trainee, manager, buyer) picked in the UI and sent as `X-TT-Robotics-User` | Local demo |
 | Payments | None. "License" creates a license record and a receipt; no card form, no payment data | Demo only, and honest about it |
 | Ports | backend 8710, web dev server 5710; models 21000 to 21039 (table in section 4) | Clear of tt-studio (8001) and other services on this box |
@@ -198,7 +198,8 @@ Tenstorrent chip.
 tt-robotics/
   docs/            SPEC.md (this), API.md, DEMO.md (demo script), MOAT.md
   .orchestration/  board.json, cards/<id>/{task,handoff,status}.md, evidence/, heartbeat
-  deploy/          stack.yaml, stack.sh (up|down|status|logs), systemd/, watchdog.py, pull-models.sh
+  stacks/          reference.yaml (the models `tt robotics demo up` serves), policy-perception.yaml
+  deploy/          release.sh, team/ (the team's tooling)
   models/cohost-vision/   tt-model.yaml, adapters, build scripts, fixtures, README.md
   backend/         pyproject.toml, tt-robotics/ (app.py, api/, pipeline/, models/, perception/, llm/,
                    speech/, verify/, learn/, exchange/, robot/ glue, db.py, jobs.py), tests/
@@ -286,12 +287,11 @@ Running locally is the entry ticket, not the moat. What is hard to copy:
 
 ## 10. Deployment and operations
 
-- `deploy/stack.sh up` starts the model groups (pinned chips and ports from `stack.yaml`), waits for
-  health, then the backend (which serves the built web app at `/`).
-- systemd user units (`deploy/systemd/`): `tt-robotics-models.service`, `tt-robotics-backend.service`,
-  `tt-robotics-watchdog.timer`. Linger is on, so they survive logout.
-- The watchdog checks every model and the backend every 5 minutes, restarts what is down (at most
-  3 times an hour per service), runs the smoke test, and rewrites `STATUS.md`.
+- `tt robotics demo up` serves the model groups of `stacks/reference.yaml` (pinned chips and ports) with
+  `tt-model deploy`, waits for health, then starts the backend (which serves the built web app at `/`);
+  `tt robotics demo down` stops what it started ([docs/robotics/demo.md](robotics/demo.md)).
+- v1's systemd units and watchdog are gone: `tt robotics status` and `tt robotics demo status` show what runs and
+  how healthy it is, and `demo up` serves again only what is not running.
 - Access from a laptop: forward port 8710 (Cursor or `ssh -L 8710:localhost:8710`).
 
 ## 11. Out of scope for v1

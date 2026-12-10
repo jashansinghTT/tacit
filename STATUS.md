@@ -6,12 +6,12 @@
 
 ## v3: the `tt robotics` experience (in progress)
 
-Updated: 2026-12-10 22:23 UTC by the lead (tt-robotics-v3-lead)
+Updated: 2026-12-10 22:34 UTC by the lead (tt-robotics-v3-lead)
 
-**State: running.** On main: core slices 1-7, policy (done), train slices 1-2, data slices 1-2 (done), ui steps
-1-2 and the start of step 3 (Models, Train, Datasets, a running model's Spec/Check/Bench; a dataset that does not fit
-reads as an answer) and qa's acceptance suites. cli's tt-cli branch is ready (not pushed). Plan, decisions (32),
-contract, checks: `.orchestration/v3/{PLAN,DECISIONS,CONTRACT,ACCEPTANCE}.md`. ACCEPTANCE: 63 rows PASS so far.
+**State: running.** On main: core slices 1-8 (done), policy (done), train slices 1-2, data slices 1-2 (done), ui
+steps 1-2 and the start of step 3, qa's acceptance suites, and docs (the `tt robotics` guide, ten walkthroughs, the
+contribution guide, a blog draft). cli's tt-cli branch is ready (not pushed). Plan, decisions (33), contract,
+checks: `.orchestration/v3/{PLAN,DECISIONS,CONTRACT,ACCEPTANCE}.md`. ACCEPTANCE: 70 rows PASS so far.
 
 **Works end to end (main 2edb86c, through the team's tt):**
 - `tt robotics …` through tt (integration tt `~/.local/share/tt-robotics-v3/bin/tt`: tt-cli `jashan/tt-robotics` + #139,
@@ -48,22 +48,22 @@ contract, checks: `.orchestration/v3/{PLAN,DECISIONS,CONTRACT,ACCEPTANCE}.md`. A
   682.UI, 683.UI, 686.UI. Evidence for all of these: `evidence/core/`, `evidence/ui/`, `evidence/lead/`.
 
 **Suites on main (1e6f6e3, = the gate of core 7 + train 2 merged):** backend 556 passed, 1 skipped; contract 95; sim
-186 passed, 6 skipped; web typecheck, lint, vitest 102, build, mock smoke 165/165 (ui's 8d949ec); qa's live suites 45
-passed, 3 opt-in skipped, browser 24/24. The team's tt runs TT-Robotics from main 2edb86c (release 97113de); rebuilt
-after docs' merge.
+186 passed, 6 skipped; web typecheck, lint, vitest 102, build, mock smoke 165/165 (ui's 8d949ec). qa's run on the real
+app (22:23-22:28): its v3 suites through tt 45 passed, 3 opt-in skipped; web/e2e/v3 24/24 light and dark; the v2 web
+regression on the reference app 82 passed, 10 skipped, 2 stale checks fixed and passing. The team's tt runs
+TT-Robotics from main add8a90 (release d2c3517, rebuilt 22:29 UTC).
 
-**On branches:** docs (guide, ten walkthroughs, contribution guide, blog draft, ticket notes; back for train slice 2's
-new options, which its own help/walkthrough agreement test caught); ui step 3 (a chip run from Train, a loaded Bench
-side by side, the Sim tab's served loop); train (take-chips refusing a build that is not the running image); core
-(what is left on its tickets); qa (the regression on the real app, running now).
+**On branches:** ui step 3 (in its chip-3 window now: a training run from the Train page, a loaded Bench; then the
+Sim tab's served loop); train (take-chips refusing a build that is not the running image, 685.UI with ui); qa (679.4
+and 687.1 from the docs alone); docs (one line on the paths its outputs show, then fixes from qa's walk); cli next, for
+the tt-cli README's link to CONTRIBUTING and the pin to the final release.
 
-**Runs where (22:23 UTC):** tmux `tt-robotics-v3`: core, train, ui, qa, docs (cli, policy and data done). Vision on
-chip 0 (21000-21003), speech on chip 1 (21010-21012), the LLM on chip 2 (21020), X-VLA on chip 3 (20000), all
-answering. Chip 3 tonight: core served X-VLA from the Models page (22:10, 33 s), docs stopped and served it through
-`tt robotics` for its walkthrough (22:16, 19.7 s); now qa's read-only regression on the real app, then ui's window (a
-training run from the page, a loaded Bench). The reference app on :8711 serves the UI. Docker calls the LLM
-"unhealthy" only because its image checks port 8000 (our status probes the endpoint itself). GR00T N1.5, N1.6 and
-N1.7 all stall at load on this box.
+**Runs where (22:29 UTC):** tmux `tt-robotics-v3`: core, train, ui, qa, docs (cli, policy and data done). Vision on
+chip 0 (21000-21003), speech on chip 1 (21010-21012), the LLM on chip 2 (21020), all answering. Chip 3 belongs to ui
+until 23:05 UTC: X-VLA stopped, a training run from the Train page on chip 3, X-VLA served again on 20000, a loaded
+Bench. Earlier tonight core (22:10) and docs (22:16) stopped and served X-VLA there, and qa ran its read-only checks
+(22:23-22:28). The reference app on :8711 serves the UI. Docker calls the LLM "unhealthy" only because its image
+checks port 8000 (our status probes the endpoint itself). GR00T N1.5, N1.6 and N1.7 all stall at load on this box.
 
 **Needs you:** nothing blocking now. Findings to pass on: GR00T N1.5, N1.6 and N1.7 stall at load on this box
 (`evidence/policy/bundles-on-qb2.md`); the vision co-host hangs under bursts of concurrent requests
@@ -77,9 +77,9 @@ back (the team waits its processes out and never stops them, D31, D32).
 Possibly later (D29): if a session guard refuses stopping the running demo stack for the cold `demo down`/`up` and
 train's multi-chip runs, those rows need your go-ahead. At the end: push and tag, the tt-cli PR, the org moves, Jira.
 
-**Next:** docs' review and merge; the team's tt rebuilt on that main; ui's chip window (a training run from the page,
-a loaded Bench); qa's regression; the open rows (684.UI loaded, 685.UI, 679.4, 687.x, 706.x); then a local release tag,
-the ticket notes and the demo stack left running.
+**Next:** after ui's window (23:05 UTC): rebuild the team's tt on main and restart only the reference app from it
+(D33); qa's walk of the docs (679.4, 687.1); ui step 3 and train's last bits; cli's README link and pin; then a local
+release tag, the ticket notes (`.orchestration/v3/tickets/`) and the demo stack left running on the released build.
 
 ## v2 (in progress)
 

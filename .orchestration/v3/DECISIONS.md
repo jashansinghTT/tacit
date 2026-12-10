@@ -271,3 +271,12 @@ Numbered, newest last, one paragraph each: what was decided and why. Cite them a
     0's failure; it is the only holder the reset may interrupt, and it is never stopped. After the reset the card
     checks speech (chip 1) and X-VLA (chip 3) still answer `/health` and serves speech again once if it dropped.
     Chip holders in code (core's bring-up lock) count claims and processes, not that watcher.
+
+33. **Rebuild the team's tt only between windows, then restart the reference app from it (lead, 2026-12-10).** The
+    reference app on :8711 runs from the tt-robotics tool that the team's tt installs
+    (`~/.local/share/tenstorrent/tools/tt-robotics`), one directory per tool, not per version. Rebuilding the team's tt
+    and running `tt robotics` once replaces that directory under the running app: at 22:28 the app started from
+    97113de kept serving (GET / and /chips 200, no errors in its log), but its code on disk became d2c3517's. So: the
+    lead rebuilds only when no chip or UI window is open, then restarts only the app in the demo home (`tt robotics
+    demo down --keep-models`, `tt robotics ui --port 8711`, models untouched) and checks `/` and `demo status`. The
+    final release does the same once, so the demo left running at the end is exactly the released build.
