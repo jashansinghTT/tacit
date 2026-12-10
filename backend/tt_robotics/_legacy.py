@@ -129,15 +129,28 @@ def alias_notice(name: str, args: list[str], prog: str) -> None:
 
 
 # ------------------------------------------------------------------------------------- state written before
+_old_home: Path | None = None   # set when default_home() picked ~/.tacit; home_notice() says so
+
+
 def default_home() -> Path:
     """The state directory of an installed (non-checkout) run: `~/.tt-robotics`, or `~/.tacit` when only that exists.
 
-    Read in place, never moved: an older version may still be running against it."""
+    Read in place, never moved: an older version may still be running against it. Says nothing itself: it runs when
+    the config is imported, for every command, and only commands that read the state say so (`home_notice`)."""
+    global _old_home
     new, old = Path.home() / ".tt-robotics", Path.home() / ".tacit"
     if not new.exists() and old.is_dir():
-        notice(f"tt-robotics: reading the old state directory {old}; move it with `mv {old} {new}` when nothing uses it")
+        _old_home = old
         return old
     return new
+
+
+def home_notice() -> None:
+    """From a command that reads the state directory (`demo …`, `status`, `stop`, `logs`): one line saying it is the
+    old one, if it is (once per run, none with --json; never from --help, --version or `list`, which read no state)."""
+    if _old_home is not None:
+        new = _old_home.with_name(".tt-robotics")
+        notice(f"tt-robotics: reading the old state directory {_old_home}; move it with `mv {_old_home} {new}` when nothing uses it")
 
 
 def db_name(data: Path) -> str:

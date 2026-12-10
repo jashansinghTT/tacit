@@ -259,6 +259,8 @@ def register(app: typer.Typer) -> None:
 
         Health is probed now: ready, busy (running a request), starting, or down; why is said for each row that is not
         ready. Then the reference app and the free chips. Starts and stops nothing; exits 0 even when nothing runs."""
+        from .. import _legacy
+        _legacy.home_notice()
         from ..robotics import running
         ui = Ui()
         try:
@@ -282,6 +284,8 @@ def register(app: typer.Typer) -> None:
         json_out: bool = typer.Option(False, "--json", help="Print the result as JSON on stdout."),
     ) -> None:
         """Stop a served model: `tt model stop` for its container. A co-host stops with all its members."""
+        from .. import _legacy
+        _legacy.home_notice()
         from ..robotics import running
         ui = Ui()
         try:
@@ -331,6 +335,8 @@ def register(app: typer.Typer) -> None:
         json_out: bool = typer.Option(False, "--json", help="Print the lines as JSON on stdout."),
     ) -> None:
         """A served model's log (`tt model logs` for its container), or a job's log, on stdout (`> file` keeps it)."""
+        from .. import _legacy
+        _legacy.home_notice()
         from . import verbs
         if JOB_ID.match(name):
             verbs.job_log(name, follow_=follow_, after=after, json_out=json_out)

@@ -26,6 +26,10 @@ PANEL = "Reference app"
 def register(app: typer.Typer) -> None:
     demo_app = typer.Typer(help="The reference app: teach a robot by showing it. An example of what the chips do "
                                 "together, not the product.", no_args_is_help=True)
+
+    @demo_app.callback()
+    def _demo() -> None:
+        _legacy.home_notice()   # every demo verb reads or writes the state directory
     for module in (stack, serve, setup, vision, verbs):
         module.register(demo_app)
     if importlib.util.find_spec(f"{__package__}.robot") is not None:
