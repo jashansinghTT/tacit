@@ -2,7 +2,8 @@
 // SPDX-FileCopyrightText: 2025-2026 Tenstorrent USA, Inc.
 
 import { describe, expect, it } from 'vitest'
-import { ageLabel, chipsLabel, runningById, stopsWith, toLogLines, type RunningModel } from './robotics'
+import { ApiError } from './api/client'
+import { ageLabel, chipsLabel, notInThisBuild, runningById, stopsWith, toLogLines, type RunningModel } from './robotics'
 
 const model = (name: string, extra: Partial<RunningModel> = {}): RunningModel => ({
   name,
@@ -42,9 +43,20 @@ describe('robotics display helpers', () => {
     expect(ageLabel(3 * 3600 + 120)).toBe('3 h')
   })
 
-  it('finds what runs by bundle id', () => {
-    const m = runningById([model('gr00t', { model: 'changh95/GR00T-N1.7-3B-p150' })])
+  it('finds what runs by bundle id; a co-host bundle by its first member', () => {
+    const speech = { model: 'jashansinghTT/cohost-speech-blackhole', group: 'speech' }
+    const m = runningById([model('gr00t', { model: 'changh95/GR00T-N1.7-3B-p150' }), model('whisper', speech), model('s2pro', speech)])
     expect(m.get('changh95/GR00T-N1.7-3B-p150')?.name).toBe('gr00t')
+    expect(m.get('jashansinghTT/cohost-speech-blackhole')?.name).toBe('whisper')
+  })
+
+  it('tells an endpoint this build lacks from a real not-found', () => {
+    // the backend's catch-all: GET of an unknown /api path is a 404 naming the path, a POST is a 405
+    expect(notInThisBuild(new ApiError(404, 'not_found', '/api/robotics/status'))).toBe(true)
+    expect(notInThisBuild(new ApiError(405, 'bad_request', 'Method Not Allowed'))).toBe(true)
+    expect(notInThisBuild(new ApiError(404, 'not_found', 'nothing called gr00t runs here'))).toBe(false)
+    expect(notInThisBuild(new ApiError(502, 'catalog_unavailable', 'tt failed'))).toBe(false)
+    expect(notInThisBuild(new Error('/api/x'))).toBe(false)
   })
 
   it('reads a container log without inventing levels or times, and marks errors and warnings', () => {

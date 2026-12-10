@@ -2,7 +2,7 @@
 // SPDX-FileCopyrightText: 2025-2026 Tenstorrent USA, Inc.
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { request } from './api/client'
+import { ApiError, request } from './api/client'
 import type { JobV2 } from './api/types'
 
 /*
@@ -17,7 +17,8 @@ export interface ModelRow {
   name: string
   role: 'policy' | 'perception' | (string & {})
   hardware: string[]
-  runs_here: boolean
+  /** null: unknown (a listing of every board where this box's own listing failed). */
+  runs_here: boolean | null
   cached: boolean
   /** tt's catalog says Tenstorrent verified it; an unverified bundle asks before it serves. */
   verified: boolean
@@ -140,6 +141,18 @@ export const qkr = {
   logs: (name: string) => ['robotics', 'logs', name] as const,
 }
 
+/**
+ * The build answering has no such endpoint yet (v3 D21: a section can merge before the card that backs it): the
+ * backend's catch-all answers a GET with 404 whose message is the path itself, and a POST with 405. A 404 from a
+ * real endpoint ("nothing called X runs here") is not this.
+ */
+export function notInThisBuild(e: unknown): boolean {
+  return e instanceof ApiError && (e.status === 405 || (e.status === 404 && e.message.startsWith('/api/')))
+}
+
+/** Queries of endpoints that may not exist yet: no retries and no polling once the build says it lacks them. */
+const missingOk = { retry: (n: number, e: unknown) => !notInThisBuild(e) && n < 2 }
+
 export function useCatalog(f: { all?: boolean; cached?: boolean } = {}) {
   return useQuery({ queryKey: qkr.models(f), queryFn: () => robotics.models(f), staleTime: 30_000, retry: false })
 }
@@ -158,12 +171,13 @@ export function useRunning() {
   return useQuery({
     queryKey: qkr.status,
     queryFn: robotics.status,
-    refetchInterval: (q) => (q.state.data?.models.some((m) => m.health === 'starting') ? 2000 : 5000),
+    ...missingOk,
+    refetchInterval: (q) => (notInThisBuild(q.state.error) ? false : q.state.data?.models.some((m) => m.health === 'starting') ? 2000 : 5000),
   })
 }
 
 export function useStacks() {
-  return useQuery({ queryKey: qkr.stacks, queryFn: robotics.stacks, refetchInterval: 10_000 })
+  return useQuery({ queryKey: qkr.stacks, queryFn: robotics.stacks, ...missingOk, refetchInterval: (q) => (notInThisBuild(q.state.error) ? false : 10_000) })
 }
 
 /** A model's container log, re-read every two seconds while `enabled` (the Logs dialog is open). */
@@ -221,9 +235,11 @@ export function stopsWith(model: RunningModel, all: RunningModel[]): RunningMode
   return all.filter((m) => m.group === model.group && m.name !== model.name && m.container === model.container)
 }
 
-/** Which catalog rows already run, by bundle id. */
+/** Which catalog rows already run, by bundle id; a co-host bundle is named by its first member. */
 export function runningById(all: RunningModel[] | undefined): Map<string, RunningModel> {
-  return new Map((all ?? []).map((m) => [m.model, m]))
+  const out = new Map<string, RunningModel>()
+  for (const m of all ?? []) if (!out.has(m.model)) out.set(m.model, m)
+  return out
 }
 
 /**

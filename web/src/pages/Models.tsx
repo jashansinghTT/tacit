@@ -17,16 +17,17 @@ import { ApiError } from '@/lib/api/client'
 import { copyText } from '@/lib/clipboard'
 import { cn } from '@/lib/cn'
 import { formatDuration } from '@/lib/duration'
-import { ageLabel, chipsLabel, runningById, useCatalog, useRefreshCatalog, useRunning, useStacks, type CatalogSource, type ModelRow, type RunningModel, type StackInfo } from '@/lib/robotics'
+import { ageLabel, chipsLabel, notInThisBuild, runningById, useCatalog, useRefreshCatalog, useRunning, useStacks, type CatalogSource, type ModelRow, type RunningModel, type StackInfo } from '@/lib/robotics'
 import { CommandBlock } from '@/components/ui/CommandBlock'
 import { EmptyState } from '@/components/ui/EmptyPill'
 import { LogsDialog } from '@/components/robotics/LogsDialog'
+import { NotInThisBuild } from '@/components/robotics/NotInThisBuild'
 import { ServeDialog, type ServeTarget } from '@/components/robotics/ServeDialog'
 import { StopDialog, type StopTarget } from '@/components/robotics/StopDialog'
 import { HealthIndicator, RoleTag, VerifiedTag } from '@/components/robotics/tags'
 import { MONO_STATUS } from '@/components/step/status'
 
-const cell = 'px-vesper-4 py-vesper-3 whitespace-nowrap'
+const cell = 'px-vesper-3 py-vesper-3 whitespace-nowrap'
 const zebra = 'odd:[&>td]:bg-vesper-tint-neutral-200 [&>td:first-child]:rounded-l-vesper-2 [&>td:last-child]:rounded-r-vesper-2'
 
 function Section({ id, title, intro, aside, children, testId }: { id: string; title: string; intro: ReactNode; aside?: ReactNode; children: ReactNode; testId: string }) {
@@ -53,7 +54,7 @@ function Head({ cols }: { cols: (string | { sr: string })[] }) {
     <thead>
       <tr>
         {cols.map((h, i) => (
-          <th key={i} scope="col" className="border-b border-vesper-border-secondary px-vesper-4 pb-vesper-4 text-left font-normal">
+          <th key={i} scope="col" className="border-b border-vesper-border-secondary px-vesper-3 pb-vesper-4 text-left font-normal">
             <Typography as="span" variant="label-md" className="text-vesper-text-secondary">
               {typeof h === 'string' ? h : <span className="sr-only">{h.sr}</span>}
             </Typography>
@@ -64,7 +65,7 @@ function Head({ cols }: { cols: (string | { sr: string })[] }) {
   )
 }
 
-function Table({ label, testId, minWidth = 'min-w-[60rem]', children }: { label: string; testId: string; minWidth?: string; children: ReactNode }) {
+function Table({ label, testId, minWidth = 'min-w-[48rem]', children }: { label: string; testId: string; minWidth?: string; children: ReactNode }) {
   return (
     <div className="overflow-x-auto rounded-vesper-4 bg-vesper-background-secondary p-vesper-6">
       {/* values never break inside a cell ("chip / 3"): a narrow window scrolls the table, not the words */}
@@ -84,6 +85,23 @@ async function copyValue(value: string, what: string) {
   )
 }
 
+/** The model's name with its role tag, and a second line that may wrap (the table then fits 1280 px). */
+function NameCell({ name, role, sub, mono }: { name: string; role: string; sub: string; mono?: boolean }) {
+  return (
+    <td className={cn(cell, 'whitespace-normal')}>
+      <span className="flex items-center gap-vesper-2">
+        <Typography as="span" variant="label-md" className="whitespace-nowrap">
+          {name}
+        </Typography>
+        <RoleTag role={role} />
+      </span>
+      <Typography as="span" variant={mono ? 'copy-xs-mono' : 'copy-xs'} className="block max-w-xs break-words whitespace-normal! text-vesper-text-secondary">
+        {sub}
+      </Typography>
+    </td>
+  )
+}
+
 /** What else the row says about where it came from: its co-host group, its stack, the CPU. */
 function origin(m: RunningModel): string {
   return [m.model, m.group && `${m.group} co-host`, m.stack && `${m.stack} stack`, m.chips.length === 0 && 'CPU reference server'].filter(Boolean).join(' · ')
@@ -95,21 +113,11 @@ function RunningTable({ models, onLogs, onStop }: { models: RunningModel[]; onLo
   const rows = [...models].sort((a, b) => Number(b.role === 'policy') - Number(a.role === 'policy') || (a.chips[0] ?? -1) - (b.chips[0] ?? -1))
   return (
     <Table label="Running models" testId="running-table">
-      <Head cols={['Model', 'Role', 'Where', 'Endpoint', 'Health', 'Up', { sr: 'Actions' }]} />
+      <Head cols={['Model', 'Where', 'Endpoint', 'Health', { sr: 'Actions' }]} />
       <tbody className="[&>tr:first-child>td]:pt-vesper-4">
         {rows.map((m) => (
           <tr key={m.name} data-testid={`running-${m.name}`} data-health={m.health} className={zebra}>
-            <td className={cell}>
-              <Typography as="span" variant="label-md">
-                {m.name}
-              </Typography>
-              <Typography as="span" variant="copy-xs" className="block text-vesper-text-secondary">
-                {origin(m)}
-              </Typography>
-            </td>
-            <td className={cell}>
-              <RoleTag role={m.role} />
-            </td>
+            <NameCell name={m.name} role={m.role} sub={origin(m)} />
             <td className={cell}>
               <Typography as="span" variant="copy-sm-mono">
                 {chipsLabel(m.chips)}
@@ -129,10 +137,8 @@ function RunningTable({ models, onLogs, onStop }: { models: RunningModel[]; onLo
             </td>
             <td className={cell}>
               <HealthIndicator health={m.health} />
-            </td>
-            <td className={cell}>
-              <Typography as="span" variant="copy-sm-mono" className="tabular-nums">
-                {m.uptime_s != null ? formatDuration(m.uptime_s * 1000, { min: 0 }) : '---'}
+              <Typography as="span" variant="copy-xs-mono" className="block pt-vesper-1 text-vesper-text-secondary tabular-nums">
+                {m.uptime_s != null ? `up ${formatDuration(m.uptime_s * 1000, { min: 0 })}` : '---'}
               </Typography>
             </td>
             <td className={cn(cell, 'text-right')}>
@@ -165,25 +171,15 @@ const ROLE_FILTERS: { key: RoleFilter; label: string }[] = [
 function CatalogTable({ rows, running, onServe }: { rows: ModelRow[]; running: Map<string, RunningModel>; onServe: (r: ModelRow) => void }) {
   return (
     <Table label="Robotics models" testId="catalog-table">
-      <Head cols={['Model', 'Role', 'Hardware', 'Size', 'On disk', 'Verified', { sr: 'Serve' }]} />
+      <Head cols={['Model', 'Hardware', 'Size', 'On disk', 'Verified', { sr: 'Serve' }]} />
       <tbody className="[&>tr:first-child>td]:pt-vesper-4">
         {rows.map((r) => {
           const live = running.get(r.id)
           return (
             <tr key={r.id} data-testid={`model-${r.id}`} data-verified={r.verified} className={zebra}>
+              <NameCell name={r.name} role={r.role} sub={r.id} mono />
               <td className={cell}>
-                <Typography as="span" variant="label-md">
-                  {r.name}
-                </Typography>
-                <Typography as="span" variant="copy-xs-mono" className="block text-vesper-text-secondary">
-                  {r.id}
-                </Typography>
-              </td>
-              <td className={cell}>
-                <RoleTag role={r.role} />
-              </td>
-              <td className={cell}>
-                <Typography as="span" variant="copy-sm-mono" className={r.runs_here ? undefined : 'text-vesper-text-secondary'}>
+                <Typography as="span" variant="copy-sm-mono" className={r.runs_here === false ? 'text-vesper-text-secondary' : undefined}>
                   {r.hardware.join(', ')}
                 </Typography>
               </td>
@@ -203,7 +199,7 @@ function CatalogTable({ rows, running, onServe }: { rows: ModelRow[]; running: M
               <td className={cn(cell, 'text-right')}>
                 {live ? (
                   <StatusIndicator as="span" state="ready" label={`Running as ${live.name}`} className={MONO_STATUS} />
-                ) : r.runs_here ? (
+                ) : r.runs_here !== false ? (
                   <Button type="button" size="xs" variant="subtle" onClick={() => onServe(r)} aria-label={`Serve ${r.name} (${r.id})`} data-testid={`serve-${r.id}`}>
                     Serve
                   </Button>
@@ -333,11 +329,12 @@ export default function ModelsPage() {
   const rows = (catalog.data?.models ?? []).filter((r) => role === 'all' || r.role === role)
   const starting = models.filter((m) => m.health === 'starting')
   const app = status.data?.app
+  const statusMissing = notInThisBuild(status.error)
 
   return (
     <div data-testid="page-models" className="flex min-h-full flex-col">
       <div className="mx-auto flex w-full max-w-tt-robotics-column-wide flex-col gap-vesper-12 px-vesper-6 pt-vesper-8 pb-vesper-16 lg:px-vesper-10">
-        {status.isError && !status.data && (
+        {status.isError && !status.data && !statusMissing && (
           <Admonition variant="danger" className="w-full" data-testid="models-offline">
             The box did not answer. Is the TT-Robotics app running? From a terminal, <code className="font-vesper-mono">tt robotics status</code> shows what runs.
           </Admonition>
@@ -356,6 +353,11 @@ export default function ModelsPage() {
             </Admonition>
           )}
           {status.isLoading && <Skeleton height={240} className="rounded-vesper-4" />}
+          {statusMissing && (
+            <NotInThisBuild command="tt robotics status" testId="running-missing">
+              shows what runs, from a terminal on the box.
+            </NotInThisBuild>
+          )}
           {status.data && models.length === 0 && (
             <EmptyState title="Nothing runs yet" testId="running-empty" command={<CommandBlock command="tt robotics serve MODEL" label="Example command" note="Or press Serve on a model below." />}>
               Serve a policy from the list below, or a whole stack. It shows up here with its endpoint once it answers.
@@ -432,6 +434,11 @@ export default function ModelsPage() {
           intro="Several models from one deployment file, served and stopped together. They ship in stacks/."
         >
           {stacks.isLoading && <Skeleton height={160} className="rounded-vesper-4" />}
+          {notInThisBuild(stacks.error) && (
+            <NotInThisBuild command="tt robotics serve --stack FILE" testId="stacks-missing">
+              serves one from a terminal on the box.
+            </NotInThisBuild>
+          )}
           <div className="grid gap-vesper-4 lg:grid-cols-2">
             {(stacks.data?.stacks ?? []).map((s) => (
               <StackCard key={s.path} stack={s} onServe={() => setServeTarget({ kind: 'stack', stack: s })} onStop={() => setStopTarget({ kind: 'stack', stack: s })} />

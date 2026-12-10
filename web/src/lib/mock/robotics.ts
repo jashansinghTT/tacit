@@ -11,6 +11,8 @@
 //   tt-robotics.mock.robotics = 'ready'  GR00T N1.7 answers instead of hanging at start
 //   tt-robotics.mock.catalog = 'stale'   tt's catalog failed just now: the rows are an older copy
 //   tt-robotics.mock.catalog = 'down'    tt's catalog failed and there is no copy (502 catalog_unavailable)
+//   tt-robotics.mock.endpoints = 'models' only GET /models exists, as on main before core's next slices: the rest
+//                                          answer as the backend's catch-all does (GET 404 with the path, POST 405)
 import type { AppInfo, Health, ModelRow, RunningModel, StackInfo } from '../robotics'
 import { MockHttpError } from './errors'
 import { renderRobotics, renderTt, type Rendered } from './commands'
@@ -30,22 +32,26 @@ const CHIPS = [0, 1, 2, 3]
 // ------------------------------------------------------------------------------------------- catalog
 type Seed = Omit<ModelRow, 'command'>
 
+// `tt robotics list --json` on this box at 18:16 UTC (evidence/core/675-human.txt): every changh95 bundle is verified
+// in tt's catalog, sizes only for what is on disk, this tt has no pipeline_tag (filter "known ids"), and --all adds
+// no robotics row. One row is invented, and says so, so the mock can show tt's confirmation for an unverified bundle.
 const CATALOG: Seed[] = [
-  { id: 'changh95/GR00T-N1.7-3B-p150', name: 'GR00T N1.7 3B', role: 'policy', hardware: ['p150'], runs_here: true, cached: true, verified: true, source: 'HuggingFace', size_gb: 7.4 },
-  { id: 'changh95/GR00T-N1.6-3B-p150', name: 'GR00T N1.6 3B', role: 'policy', hardware: ['p150'], runs_here: true, cached: false, verified: false, source: 'HuggingFace', size_gb: 7.1 },
-  { id: 'changh95/GR00T-N1.5-3B-p150', name: 'GR00T N1.5 3B', role: 'policy', hardware: ['p150'], runs_here: true, cached: false, verified: false, source: 'HuggingFace', size_gb: 6.8 },
-  { id: 'changh95/xvla-base-p150', name: 'X-VLA base', role: 'policy', hardware: ['p150'], runs_here: true, cached: true, verified: false, source: 'HuggingFace', size_gb: 3.6 },
-  { id: 'changh95/hamer-p150', name: 'HaMeR', role: 'perception', hardware: ['p150'], runs_here: true, cached: true, verified: false, source: 'HuggingFace', size_gb: 2.6 },
-  { id: 'changh95/gaze-lle-p150', name: 'Gaze-LLE', role: 'perception', hardware: ['p150'], runs_here: true, cached: true, verified: false, source: 'HuggingFace', size_gb: 1.4 },
-  { id: 'changh95/rf-detr-p150', name: 'RF-DETR', role: 'perception', hardware: ['p150'], runs_here: true, cached: true, verified: false, source: 'HuggingFace', size_gb: 0.6 },
-  { id: 'changh95/vggt-1b-p150', name: 'VGGT-1B', role: 'perception', hardware: ['p150'], runs_here: true, cached: true, verified: false, source: 'HuggingFace', size_gb: 5.2 },
-  { id: 'openai/whisper-large-v3', name: 'Whisper large-v3', role: 'perception', hardware: ['p150', 'p300'], runs_here: true, cached: true, verified: true, source: 'catalog', size_gb: 3.1 },
+  { id: 'changh95/GR00T-N1.5-3B-p150', name: 'GR00T N1.5 3B', role: 'policy', hardware: ['p150'], runs_here: true, cached: false, verified: true, source: 'HuggingFace', size_gb: null },
+  { id: 'changh95/GR00T-N1.6-3B-p150', name: 'GR00T N1.6 3B', role: 'policy', hardware: ['p150'], runs_here: true, cached: true, verified: true, source: 'HuggingFace', size_gb: null },
+  { id: 'changh95/GR00T-N1.7-3B-p150', name: 'GR00T N1.7 3B', role: 'policy', hardware: ['p150'], runs_here: true, cached: true, verified: true, source: 'HuggingFace', size_gb: 6.9 },
+  { id: 'changh95/RLDX-1-PT-IMG-p150', name: 'RLDX 1 PT IMG', role: 'policy', hardware: ['p150'], runs_here: true, cached: false, verified: true, source: 'HuggingFace', size_gb: null },
+  { id: 'changh95/RLDX-1-PT-p150', name: 'RLDX 1 PT', role: 'policy', hardware: ['p150'], runs_here: true, cached: false, verified: true, source: 'HuggingFace', size_gb: null },
+  { id: 'changh95/xvla-base-p150', name: 'xvla base', role: 'policy', hardware: ['p150'], runs_here: true, cached: false, verified: true, source: 'HuggingFace', size_gb: null },
+  { id: 'mock-only/unverified-example-p150', name: 'Unverified example (mock only)', role: 'policy', hardware: ['p150'], runs_here: true, cached: false, verified: false, source: 'HuggingFace', size_gb: 3.2 },
+  { id: 'changh95/hamer-p150', name: 'HaMeR', role: 'perception', hardware: ['p150'], runs_here: true, cached: true, verified: true, source: 'HuggingFace', size_gb: 2.7 },
+  { id: 'changh95/gaze-lle-p150', name: 'Gaze-LLE', role: 'perception', hardware: ['p150'], runs_here: true, cached: true, verified: true, source: 'HuggingFace', size_gb: 0.4 },
+  { id: 'changh95/rf-detr-p150', name: 'RF-DETR', role: 'perception', hardware: ['p150'], runs_here: true, cached: true, verified: true, source: 'HuggingFace', size_gb: 0.1 },
+  { id: 'changh95/vggt-1b-p150', name: 'VGGT-1B', role: 'perception', hardware: ['p150'], runs_here: true, cached: true, verified: true, source: 'HuggingFace', size_gb: 5.0 },
+  { id: 'jashansinghTT/cohost-speech-blackhole', name: 'Whisper large-v3 (Speech co-host)', role: 'perception', hardware: ['p150'], runs_here: true, cached: true, verified: false, source: 'HuggingFace', size_gb: 11.0 },
 ]
-// with --all: bundles for boards this box does not have
-const ELSEWHERE: Seed[] = [{ id: 'changh95/GR00T-N1.6-3B-n300', name: 'GR00T N1.6 3B', role: 'policy', hardware: ['n300'], runs_here: false, cached: false, verified: false, source: 'HuggingFace', size_gb: 7.1 }]
 
 const row = (s: Seed): ModelRow => ({ ...s, command: renderRobotics('serve', [s.id]).command })
-const byId = (id: string) => [...CATALOG, ...ELSEWHERE].find((s) => s.id === id)
+const byId = (id: string) => CATALOG.find((s) => s.id === id)
 
 // ----------------------------------------------------------------------------------------- running
 interface Live {
@@ -74,9 +80,9 @@ function seed() {
   add({ name: 'rfdetr', model: 'changh95/rf-detr-p150', role: 'perception', endpoint: 'http://127.0.0.1:21002', health: 'ready', ...vision }, up)
   add({ name: 'vggt', model: 'changh95/vggt-1b-p150', role: 'perception', endpoint: 'http://127.0.0.1:21003', health: 'ready', ...vision }, up)
   const speech = { group: 'speech', chips: [1], container: 'tt-model-cohost-speech-blackhole-default', stack: 'reference', started_by: 'tt-robotics' }
-  add({ name: 'whisper', model: 'openai/whisper-large-v3', role: 'perception', endpoint: 'http://127.0.0.1:21010', health: 'ready', ...speech }, up)
-  add({ name: 's2pro', model: 'fishaudio/s2-pro', role: 'speech', endpoint: 'http://127.0.0.1:21011', health: 'ready', ...speech }, up)
-  add({ name: 'music3', model: 'minimax/music-3', role: 'music', endpoint: 'http://127.0.0.1:21012', health: 'ready', ...speech }, up)
+  add({ name: 'whisper', model: 'jashansinghTT/cohost-speech-blackhole', role: 'perception', endpoint: 'http://127.0.0.1:21010', health: 'ready', ...speech }, up)
+  add({ name: 's2pro', model: 'jashansinghTT/cohost-speech-blackhole', role: 'speech', endpoint: 'http://127.0.0.1:21011', health: 'ready', ...speech }, up)
+  add({ name: 'music3', model: 'jashansinghTT/cohost-speech-blackhole', role: 'music', endpoint: 'http://127.0.0.1:21012', health: 'ready', ...speech }, up)
   add({ name: 'llm', model: 'openai/gpt-oss-20b', role: 'language', group: null, chips: [2], endpoint: 'http://127.0.0.1:21020', health: 'ready', container: 'tt-model-gpt-oss-20b-blackhole-fast-default', stack: 'reference', started_by: 'tt-robotics' }, up)
   // GR00T N1.7 hangs at start on this box (v2 DECISIONS 37), unless the scenario says otherwise
   add(
@@ -129,7 +135,7 @@ const STACKS: StackDef[] = [
     description: "The reference app's models: vision and speech co-hosts, a language model, and GR00T N1.7.",
     instances: [
       { name: 'vision', model: 'cohost-vision', chips: [0], port: 21000, members: ['hamer', 'gaze', 'rfdetr', 'vggt'], role: 'perception', group: 'vision' },
-      { name: 'speech', model: 'cohost-speech-blackhole', chips: [1], port: 21010, members: ['whisper', 's2pro', 'music3'], role: 'perception', group: 'speech' },
+      { name: 'speech', model: 'jashansinghTT/cohost-speech-blackhole', chips: [1], port: 21010, members: ['whisper', 's2pro', 'music3'], role: 'perception', group: 'speech' },
       { name: 'llm', model: 'openai/gpt-oss-20b', chips: [2], port: 21020, members: ['llm'], role: 'language', group: null },
       { name: 'gr00t', model: 'changh95/GR00T-N1.7-3B-p150', chips: [3], port: 21030, members: ['gr00t'], role: 'policy', group: null },
     ],
@@ -199,7 +205,11 @@ function serveModel(id: string, yes: boolean, offline: boolean) {
   const plan: StagePlan[] = [
     { name: 'resolve', label: 'Find the bundle', secs: 0.8, detail: `${s.id} · ${s.verified ? 'verified' : 'unverified, confirmed'}` },
     { name: 'chip', label: 'Pick a free chip', secs: 0.6, detail: chip != null ? `chip ${chip}` : undefined },
-    s.cached ? { name: 'pull', label: 'Pull the bundle', secs: 0, skip: 'on disk' } : { name: 'pull', label: 'Pull the bundle', secs: 6, count: { total: Math.round((s.size_gb ?? 1) * 1000), unit: 'MB' }, detail: `${s.size_gb} GB` },
+    s.cached
+      ? { name: 'pull', label: 'Pull the bundle', secs: 0, skip: 'on disk' }
+      : s.size_gb != null
+        ? { name: 'pull', label: 'Pull the bundle', secs: 6, count: { total: Math.round(s.size_gb * 1000), unit: 'MB' }, detail: `${s.size_gb} GB` }
+        : { name: 'pull', label: 'Pull the bundle', secs: 6, detail: 'from the Hub' },
     { name: 'start', label: 'Start the container', secs: 2, detail: `tt-model-${name}-default` },
     { name: 'health', label: 'Wait for /health', secs: 7, detail: 'answered' },
   ]
@@ -304,6 +314,11 @@ const bool = (b: unknown, k: string) => Boolean((b as Record<string, unknown> | 
 
 export function roboticsRoutes(): Route[] {
   const started = (id: string) => ({ job: snapshot2(id) })
+  // a build that has only the catalog: every other route is the catch-all's answer
+  const built = (method: string, url: URL) => {
+    if (setting('tt-robotics.mock.endpoints') !== 'models') return
+    throw method === 'GET' ? new MockHttpError(404, 'not_found', url.pathname) : new MockHttpError(405, 'bad_request', 'Method Not Allowed')
+  }
   return [
     ['GET', /^\/api\/robotics\/models$/, ({ url }) => {
       const all = flag(url, 'all')
@@ -316,12 +331,13 @@ export function roboticsRoutes(): Route[] {
       // a re-read (refresh=1) reaches tt this time
       const stale = mode === 'stale' && !flag(url, 'refresh')
       const age = stale ? 3 * 3600 + 120 : flag(url, 'refresh') ? 0 : 12
-      const rows = [...CATALOG, ...(all ? ELSEWHERE : [])].filter((s) => !cached || s.cached).map(row)
-      return { models: rows, catalog: { device: 'p300x2', command, fetched_at: Date.now() / 1000 - age, age_s: age, stale, error: stale ? failed : null, filter: 'pipeline_tag' } }
+      const rows = CATALOG.filter((s) => !cached || s.cached).map(row)
+      return { models: rows, catalog: { device: 'p300x2', command, fetched_at: Date.now() / 1000 - age, age_s: age, stale, error: stale ? failed : null, filter: 'known ids' } }
     }],
-    ['GET', /^\/api\/robotics\/status$/, () => ({ models: running(), app: app(), command: renderRobotics('status').command })],
-    ['GET', /^\/api\/robotics\/stacks$/, () => ({ stacks: STACKS.map(stackInfo) })],
-    ['POST', /^\/api\/robotics\/serve$/, ({ body }) => {
+    ['GET', /^\/api\/robotics\/status$/, ({ url }) => (built('GET', url), { models: running(), app: app(), command: renderRobotics('status').command })],
+    ['GET', /^\/api\/robotics\/stacks$/, ({ url }) => (built('GET', url), { stacks: STACKS.map(stackInfo) })],
+    ['POST', /^\/api\/robotics\/serve$/, ({ url, body }) => {
+      built('POST', url)
       const stack = str(body, 'stack')
       const model = str(body, 'model')
       if (stack) {
@@ -332,7 +348,8 @@ export function roboticsRoutes(): Route[] {
       const id = serveModel(model, bool(body, 'yes'), bool(body, 'offline'))
       return started(id)
     }],
-    ['POST', /^\/api\/robotics\/stop$/, ({ body }) => {
+    ['POST', /^\/api\/robotics\/stop$/, ({ url, body }) => {
+      built('POST', url)
       const stack = str(body, 'stack')
       const name = str(body, 'name')
       if (stack) return started(stopStack(stack))
@@ -340,6 +357,7 @@ export function roboticsRoutes(): Route[] {
       return started(stopModel(name))
     }],
     ['GET', /^\/api\/robotics\/logs\/([\w.-]+)$/, ({ m, url }) => {
+      built('GET', url)
       const tail = Number(url.searchParams.get('tail') ?? 200)
       return { lines: logLines(m[1]).slice(-tail), command: renderRobotics('logs', [m[1]], { follow: true }).command }
     }],

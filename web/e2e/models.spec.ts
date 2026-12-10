@@ -11,6 +11,8 @@ import { test, expect, REAL } from './fixtures'
 test.skip(REAL, 'mock data: the real /api/robotics endpoints are not merged yet')
 
 const N16 = 'changh95/GR00T-N1.6-3B-p150'
+// the mock's one invented row (tt verifies every real robotics bundle here): it exercises tt's confirmation
+const UNVERIFIED = 'mock-only/unverified-example-p150'
 
 async function axe(page: Page) {
   const results = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze()
@@ -42,40 +44,46 @@ test('verified and unverified bundles differ at a glance, and the list command f
   await page.goto('/')
   const catalog = page.getByTestId('catalog-table')
   await expect(page.getByTestId('model-changh95/GR00T-N1.7-3B-p150').getByTestId('tag-verified')).toBeVisible()
-  await expect(page.getByTestId(`model-${N16}`).getByTestId('tag-unverified')).toBeVisible()
+  await expect(page.getByTestId(`model-${N16}`).getByTestId('tag-verified')).toBeVisible()
+  await expect(page.getByTestId('model-changh95/RLDX-1-PT-p150').getByTestId('tag-verified')).toBeVisible()
+  await expect(page.getByTestId(`model-${UNVERIFIED}`).getByTestId('tag-unverified')).toBeVisible()
+  // the speech co-host bundle tt has not verified runs already, named by its first member
+  await expect(page.getByTestId('model-jashansinghTT/cohost-speech-blackhole')).toContainText(/unverified.*running as whisper/i)
   // a running bundle says so instead of offering Serve
   await expect(page.getByTestId('model-changh95/hamer-p150')).toContainText(/running as hamer/i)
   await expect(page.getByTestId('serve-changh95/hamer-p150')).toHaveCount(0)
   // where the rows come from: tt's own catalog command, for this box's board
   await expect(page.getByTestId('catalog-command').getByTestId('command')).toHaveText('tt model list --include-unverified --json --hw p300x2')
   await expect(page.getByTestId('catalog-command')).toContainText("tt's catalog for p300x2, read 12 s ago")
+  await expect(page.getByTestId('catalog-command')).toContainText('found by their ids')
 
   await page.getByTestId('catalog-role-policy').click()
-  await expect(catalog.locator('tbody tr')).toHaveCount(4)
+  await expect(catalog.locator('tbody tr')).toHaveCount(7)
   await expect(catalog).not.toContainText('HaMeR')
   await page.getByTestId('catalog-role-all').click()
 
   await page.getByTestId('catalog-cached').click()
   await expect(page.getByTestId('catalog-command').getByTestId('command')).toHaveText('tt model list --include-unverified --json --cached --hw p300x2')
-  await expect(page.getByTestId(`model-${N16}`)).toHaveCount(0)
+  await expect(page.getByTestId(`model-${UNVERIFIED}`)).toHaveCount(0)
+  await expect(page.getByTestId('model-changh95/RLDX-1-PT-p150')).toHaveCount(0)
   await page.getByTestId('catalog-cached').click()
   await page.getByTestId('catalog-all').click()
   await expect(page.getByTestId('catalog-command').getByTestId('command')).toHaveText('tt model list --include-unverified --json --all')
-  await expect(page.getByTestId('model-changh95/GR00T-N1.6-3B-n300')).toContainText('Needs n300')
+  await expect(catalog.locator('tbody tr')).toHaveCount(12)
 })
 
 test('serving an unverified bundle asks first; with every chip held it fails naming the holder', async ({ page }) => {
   await page.goto('/')
-  await page.getByTestId(`serve-${N16}`).click()
+  await page.getByTestId(`serve-${UNVERIFIED}`).click()
   const dialog = page.getByTestId('serve-dialog')
   await expect(dialog).toBeVisible()
-  await expect(dialog.getByTestId('command')).toHaveText(`tt robotics serve ${N16}`)
+  await expect(dialog.getByTestId('command')).toHaveText(`tt robotics serve ${UNVERIFIED}`)
   await expect(page.getByTestId('serve-start')).toBeDisabled()
   await page.getByTestId('serve-confirm').click()
   await page.getByTestId('serve-start').click()
   // the job's own command answers tt's question with --yes
   const job = dialog.getByTestId('job-view')
-  await expect(job.getByTestId('command')).toHaveText(`tt robotics serve ${N16} --yes`)
+  await expect(job.getByTestId('command')).toHaveText(`tt robotics serve ${UNVERIFIED} --yes`)
   await expect(job).toHaveAttribute('data-status', 'failed', { timeout: 20_000 })
   const card = dialog.getByTestId('failure-card')
   await expect(card).toContainText('No free chip')
@@ -98,14 +106,18 @@ test('stop a model, then serve a policy on the freed chip until it is ready', as
   await expect(page.getByTestId('running-gr00t')).toHaveCount(0)
 
   await page.getByTestId(`serve-${N16}`).click()
-  await page.getByTestId('serve-confirm').click()
+  // a verified bundle serves without tt's question
+  await expect(page.getByTestId('serve-confirm')).toHaveCount(0)
   await page.getByTestId('serve-start').click()
   const dialog = page.getByTestId('serve-dialog')
+  await expect(dialog.getByTestId('job-view').getByTestId('command')).toHaveText(`tt robotics serve ${N16}`)
   // live: the checklist moves and the log fills while it runs
   await expect(dialog.getByTestId('job-view')).toHaveAttribute('data-status', 'running')
   await expect(dialog.getByRole('log').locator('tr').first()).toBeVisible()
   await expect(page.getByTestId('serve-ready')).toContainText('http://127.0.0.1:', { timeout: 40_000 })
-  await expect(dialog.getByTestId('checklist').locator('li[data-state="done"]')).toHaveCount(5)
+  // on disk already: the pull is skipped and says why
+  await expect(dialog.getByTestId('checklist').locator('li[data-state="done"]')).toHaveCount(4)
+  await expect(dialog.getByTestId('checklist').locator('li[data-state="skipped"]')).toContainText('on disk')
   await page.getByTestId('serve-close').click()
   await expect(page.getByTestId(`model-${N16}`)).toContainText(/running as/i)
   await expect(page.getByTestId('running-table').locator('tbody tr', { hasText: N16 })).toContainText('chip 3')
@@ -130,7 +142,7 @@ test('rows from an older read say so and can be read again', async ({ page }) =>
   const stale = page.getByTestId('catalog-stale')
   await expect(stale).toContainText('did not answer just now (tt model list timed out after 60 s)')
   await expect(stale).toContainText('read 3 h ago')
-  await expect(page.getByTestId('catalog-table').locator('tbody tr')).toHaveCount(9)
+  await expect(page.getByTestId('catalog-table').locator('tbody tr')).toHaveCount(12)
   expect(await axe(page)).toEqual([])
   await stale.getByRole('button', { name: 'Try again' }).click()
   await expect(stale).toBeHidden()
@@ -144,6 +156,23 @@ test('a catalog tt cannot read says why and what to run', async ({ page }) => {
   await expect(error).toContainText("tt's catalog could not be read")
   await expect(error.getByTestId('command')).toHaveText('tt model list --include-unverified --json --hw p300x2')
   await expect(page.getByTestId('catalog-table')).toHaveCount(0)
+  expect(await axe(page)).toEqual([])
+})
+
+test('in a build with only the catalog, the other sections name their command instead of failing', async ({ page }) => {
+  // main before core's status, serve and stacks endpoints (v3 D21): they answer 404 (GET) and 405 (POST)
+  await page.addInitScript(() => localStorage.setItem('tt-robotics.mock.endpoints', 'models'))
+  await page.goto('/')
+  await expect(page.getByTestId('catalog-table').locator('tbody tr')).toHaveCount(12)
+  await expect(page.getByTestId('running-missing')).toHaveText(/^Not in this build of the app yet\. tt robotics status shows what runs/)
+  await expect(page.getByTestId('stacks-missing')).toContainText('tt robotics serve --stack FILE')
+  await expect(page.getByTestId('models-offline')).toHaveCount(0)
+  await expect(page.getByTestId('failure-card')).toHaveCount(0)
+  // serving from here names the terminal command, as one line, not a failure card
+  await page.getByTestId(`serve-${N16}`).click()
+  await page.getByTestId('serve-start').click()
+  await expect(page.getByTestId('serve-missing')).toContainText(`tt robotics serve ${N16}`)
+  await expect(page.getByTestId('serve-error')).toHaveCount(0)
   expect(await axe(page)).toEqual([])
 })
 
@@ -164,7 +193,7 @@ for (const theme of ['light', 'dark'] as const) {
     await page.waitForTimeout(500)
     expect(await axe(page)).toEqual([])
 
-    await page.getByTestId(`serve-${N16}`).click()
+    await page.getByTestId(`serve-${UNVERIFIED}`).click()
     await expect(page.getByTestId('serve-confirm')).toBeVisible()
     await page.waitForTimeout(300)
     expect(await axe(page)).toEqual([])

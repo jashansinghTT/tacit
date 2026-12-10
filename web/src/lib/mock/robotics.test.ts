@@ -34,7 +34,7 @@ afterEach(() => vi.restoreAllMocks())
 describe('mock /api/robotics', () => {
   it("lists the catalog as core's Listing: a serve command per row, and where the rows were read", () => {
     const all = call<CatalogResponse>('GET', '/api/robotics/models')
-    expect(all.catalog).toMatchObject({ device: 'p300x2', command: 'tt model list --include-unverified --json --hw p300x2', stale: false, error: null, filter: 'pipeline_tag' })
+    expect(all.catalog).toMatchObject({ device: 'p300x2', command: 'tt model list --include-unverified --json --hw p300x2', stale: false, error: null, filter: 'known ids' })
     expect(all.models.every((r) => r.command === `tt robotics serve ${r.id}`)).toBe(true)
     expect(all.models.some((r) => !r.runs_here)).toBe(false)
     const wide = call<CatalogResponse>('GET', '/api/robotics/models?all=1&cached=1')
@@ -69,9 +69,10 @@ describe('mock /api/robotics', () => {
   })
 
   it('refuses an unverified bundle without confirmation, and one that already runs', () => {
-    expect(() => call('POST', '/api/robotics/serve', { model: 'changh95/GR00T-N1.6-3B-p150' })).toThrow(MockHttpError)
+    const invented = 'mock-only/unverified-example-p150'
+    expect(() => call('POST', '/api/robotics/serve', { model: invented })).toThrow(MockHttpError)
     try {
-      call('POST', '/api/robotics/serve', { model: 'changh95/GR00T-N1.6-3B-p150' })
+      call('POST', '/api/robotics/serve', { model: invented })
     } catch (e) {
       expect((e as MockHttpError).code).toBe('confirm_required')
     }
@@ -79,8 +80,8 @@ describe('mock /api/robotics', () => {
   })
 
   it('fails a serve with no free chip, naming what holds the chips and how to free one', () => {
-    const { job } = call<{ job: JobV2 }>('POST', '/api/robotics/serve', { model: 'changh95/GR00T-N1.6-3B-p150', yes: true })
-    expect(job.cli).toBe('tt robotics serve changh95/GR00T-N1.6-3B-p150 --yes')
+    const { job } = call<{ job: JobV2 }>('POST', '/api/robotics/serve', { model: 'mock-only/unverified-example-p150', yes: true })
+    expect(job.cli).toBe('tt robotics serve mock-only/unverified-example-p150 --yes')
     at(30)
     const done = snapshot2(job.id)!
     expect(done.status).toBe('failed')
@@ -98,7 +99,9 @@ describe('mock /api/robotics', () => {
     at(10)
     expect(snapshot2(stop.id)!.status).toBe('done')
     expect(names()).not.toContain('gr00t')
-    const serve = call<{ job: JobV2 }>('POST', '/api/robotics/serve', { model: 'changh95/GR00T-N1.6-3B-p150', yes: true }).job
+    // verified in tt's catalog: no confirmation, and no --yes in the command
+    const serve = call<{ job: JobV2 }>('POST', '/api/robotics/serve', { model: 'changh95/GR00T-N1.6-3B-p150' }).job
+    expect(serve.cli).toBe('tt robotics serve changh95/GR00T-N1.6-3B-p150')
     at(60)
     const done = snapshot2(serve.id)!
     expect(done.status).toBe('done')
@@ -135,6 +138,14 @@ describe('mock /api/robotics', () => {
     expect(done.status).toBe('failed')
     expect((done.error as JobFailure).detail).toMatch(/held by .*vision/)
     expect(names()).toContain('hamer')
+  })
+
+  it('a build with only the catalog answers the rest as the backend catch-all does', () => {
+    localStorage.setItem('tt-robotics.mock.endpoints', 'models')
+    expect(call<CatalogResponse>('GET', '/api/robotics/models').models.length).toBe(12)
+    expect(() => call('GET', '/api/robotics/status')).toThrow(expect.objectContaining({ status: 404, message: '/api/robotics/status' }))
+    expect(() => call('GET', '/api/robotics/stacks')).toThrow(expect.objectContaining({ status: 404 }))
+    expect(() => call('POST', '/api/robotics/serve', { model: 'changh95/GR00T-N1.6-3B-p150' })).toThrow(expect.objectContaining({ status: 405 }))
   })
 
   it('an empty box: nothing runs and the reference app is down', () => {

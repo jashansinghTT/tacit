@@ -11,9 +11,10 @@ import { ApiError } from '@/lib/api/client'
 import type { JobV2 } from '@/lib/api/types'
 import { cn } from '@/lib/cn'
 import { isFinal, useCancelJob } from '@/lib/jobs'
-import { chipsLabel, useRefreshRunning, useServe, type ModelRow, type StackInfo } from '@/lib/robotics'
+import { chipsLabel, notInThisBuild, useRefreshRunning, useServe, type ModelRow, type StackInfo } from '@/lib/robotics'
 import { CommandBlock } from '@/components/ui/CommandBlock'
 import { JobView } from './JobView'
+import { NotInThisBuild } from './NotInThisBuild'
 import { RoleTag, VerifiedTag } from './tags'
 
 export type ServeTarget = { kind: 'model'; row: ModelRow } | { kind: 'stack'; stack: StackInfo }
@@ -40,6 +41,8 @@ export function ServeDialog({ target, onClose }: { target: ServeTarget | null; o
   const [jobId, setJobId] = useState<string | null>(null)
   const [finished, setFinished] = useState<JobV2 | null>(null)
   const [error, setError] = useState<string | null>(null)
+  // this build cannot serve from the browser yet (v3 D21): the terminal can
+  const [missing, setMissing] = useState(false)
 
   const key = target ? (target.kind === 'model' ? target.row.id : target.stack.path) : null
   useEffect(() => {
@@ -47,19 +50,22 @@ export function ServeDialog({ target, onClose }: { target: ServeTarget | null; o
     setJobId(null)
     setFinished(null)
     setError(null)
+    setMissing(false)
   }, [key])
 
   const unverified = target?.kind === 'model' && !target.row.verified
   const start = async () => {
     if (!target) return
     setError(null)
+    setMissing(false)
     setFinished(null)
     try {
       const job = await serve.mutateAsync(target.kind === 'model' ? { model: target.row.id, yes: unverified ? confirmed : undefined } : { stack: target.stack.path })
       setJobId(job.id)
       refresh()
     } catch (e) {
-      setError(message(e))
+      if (notInThisBuild(e)) setMissing(true)
+      else setError(message(e))
     }
   }
   const onFinished = useCallback(
@@ -104,6 +110,11 @@ export function ServeDialog({ target, onClose }: { target: ServeTarget | null; o
               note={unverified ? 'The same in a terminal on the box; there tt asks you to confirm (or add --yes).' : 'The same in a terminal on the box.'}
             />
           </>
+        )}
+        {missing && target && (
+          <NotInThisBuild command={target.kind === 'model' ? target.row.command : target.stack.commands.serve} testId="serve-missing">
+            serves it from a terminal on the box; serving from here arrives with the next part of the app.
+          </NotInThisBuild>
         )}
         {error && (
           <Admonition variant="danger" size="sm" data-testid="serve-error">
