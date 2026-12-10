@@ -1,0 +1,176 @@
+# SPDX-License-Identifier: Apache-2.0
+# SPDX-FileCopyrightText: 2025-2026 Tenstorrent USA, Inc.
+
+"""Talk to one policy server through the contract: a live URL or a directory of recorded responses.
+
+    policy = connect("http://127.0.0.1:21030")         # or connect(recorded="a/recording/dir")
+    info = policy.info()                                 # contract.Info (an adapted server's is built for it)
+    reply = policy.predict(policy.demo().request.model_dump())
+
+`connect` reads `/info` once: a server that follows the contract gets `PolicyClient`; a server in X-VLA's shape
+gets the one documented adapter (`adapter.XVLAClient`, contract "reduced"). Nothing here knows any model.
+"""
+from __future__ import annotations
+
+import json
+import time
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Any
+
+from . import contract
+
+#: a predict can take seconds on a busy host (X-VLA: ~5 s per chunk)
+PREDICT_TIMEOUT_S = 120.0
+READ_TIMEOUT_S = 10.0
+
+
+class Unreachable(Exception):
+    """No answer from the server (refused, timed out)."""
+
+
+@dataclass
+class Reply:
+    status: int
+    doc: Any                     # the JSON body, or the text when it is not JSON
+    ms: float | None = None      # client round trip (None for a recording)
+
+    @property
+    def ok(self) -> bool:
+        return self.status == 200
+
+
+RECORDED = {"/health": "health.json", "/info": "info.json", "/demo": "demo.json", "/predict": "predict.json"}
+
+
+class HttpTransport:
+    """A live server. With `record`, every 200 answer of a contract endpoint is also written to `record/<name>.json`
+    (a recording `RecordedTransport` and `check --recorded` read back)."""
+
+    def __init__(self, url: str, record: Path | None = None):
+        import httpx
+
+        self.url = url.rstrip("/")
+        self.record = record
+        self._http = httpx.Client(base_url=self.url, timeout=READ_TIMEOUT_S)
+
+    def _call(self, method: str, path: str, body: Any = None, timeout: float = READ_TIMEOUT_S) -> Reply:
+        import httpx
+
+        t0 = time.perf_counter()
+        try:
+            r = self._http.request(method, path, json=body, timeout=timeout)
+        except (httpx.ConnectError, httpx.TimeoutException, httpx.RemoteProtocolError) as e:
+            raise Unreachable(f"{self.url}{path}: {type(e).__name__}: {e}") from None
+        ms = 1000.0 * (time.perf_counter() - t0)
+        try:
+            doc = r.json()
+        except ValueError:
+            doc = r.text
+        if self.record is not None and r.status_code == 200 and path in RECORDED:
+            self.record.mkdir(parents=True, exist_ok=True)
+            (self.record / RECORDED[path]).write_text(json.dumps(doc, indent=None if path == "/demo" else 1) + "\n")
+        return Reply(r.status_code, doc, ms)
+
+    def get(self, path: str) -> Reply:
+        return self._call("GET", path)
+
+    def post(self, path: str, body: Any) -> Reply:
+        return self._call("POST", path, body, timeout=PREDICT_TIMEOUT_S)
+
+    def close(self) -> None:
+        self._http.close()
+
+
+class RecordedTransport:
+    """Answers from `DIR/{health,info,demo,predict}.json` (404 for a file that is not there). Device-free."""
+
+    def __init__(self, directory: str | Path):
+        self.dir = Path(directory)
+        if not (self.dir / "info.json").is_file():
+            raise FileNotFoundError(f"{self.dir}: no info.json (a recording holds health/info/demo/predict.json)")
+        self.url = f"recorded:{self.dir}"
+
+    def _read(self, path: str) -> Reply:
+        f = self.dir / RECORDED.get(path, "-")
+        if not f.is_file():
+            return Reply(404, {"detail": "Not Found"})
+        return Reply(200, json.loads(f.read_text()))
+
+    def get(self, path: str) -> Reply:
+        return self._read(path)
+
+    def post(self, path: str, body: Any) -> Reply:
+        return self._read(path)
+
+    def close(self) -> None:
+        pass
+
+
+class PolicyClient:
+    """A server that follows the contract."""
+
+    contract = "full"
+
+    def __init__(self, transport, raw_info: dict | None = None):
+        self.transport = transport
+        self.url = transport.url
+        self._raw_info = raw_info
+        self.notes: list[str] = []
+
+    # ---- the contract's endpoints
+    def health(self) -> Reply:
+        return self.transport.get("/health")
+
+    def raw_info(self) -> dict:
+        if self._raw_info is None:
+            r = self.transport.get("/info")
+            if not r.ok:
+                raise contract.ContractError("info", [contract.FieldError("/info", f"HTTP {r.status}", got=r.doc)])
+            self._raw_info = r.doc
+        return self._raw_info
+
+    def info(self) -> contract.Info:
+        return contract.parse("info", self.raw_info())
+
+    def demo(self) -> contract.Demo | None:
+        """The server's demo request (and expected output), None when it ships none (404)."""
+        r = self.transport.get("/demo")
+        if r.status == 404:
+            return None
+        if not r.ok:
+            raise contract.ContractError("demo", [contract.FieldError("/demo", f"HTTP {r.status}", got=r.doc)])
+        return contract.parse("demo", r.doc)
+
+    def wire(self, body: dict) -> dict:
+        """The body as it goes over the wire (an adapter translates it)."""
+        return body
+
+    def answer(self, doc: Any) -> Any:
+        """A 200 /predict body in the contract's shape (an adapter translates it)."""
+        return doc
+
+    def predict(self, body: dict) -> Reply:
+        r = self.transport.post("/predict", self.wire(body))
+        return Reply(r.status, self.answer(r.doc) if r.ok else r.doc, r.ms)
+
+    def reset(self) -> bool | None:
+        """True when the server reset, None when it has no /reset (it is optional)."""
+        r = self.transport.post("/reset", {})
+        if r.status in (404, 405):
+            return None
+        return r.ok
+
+    def close(self) -> None:
+        self.transport.close()
+
+
+def connect(url: str | None = None, recorded: str | Path | None = None, record: Path | None = None):
+    """The client for a live server (`url`, its answers saved to `record` if given) or a recording (`recorded`):
+    PolicyClient, or the adapter's client when `/info` is in X-VLA's shape. Raises Unreachable, or ContractError
+    when `/info` cannot be read."""
+    from .adapter import adapt
+
+    transport = RecordedTransport(recorded) if recorded is not None else HttpTransport(url or "", record)
+    client = PolicyClient(transport)
+    return adapt(client)

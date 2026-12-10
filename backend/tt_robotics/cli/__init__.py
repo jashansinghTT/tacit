@@ -52,3 +52,8 @@ if importlib.util.find_spec(f"{__name__}.robot") is not None:
     from . import robot  # noqa: E402
 
     robot.register(app)
+
+# The Integrate stage (spec, check, bench) lives in cli/policy.py.
+from . import policy  # noqa: E402
+
+policy.register(app)

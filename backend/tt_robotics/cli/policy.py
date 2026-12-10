@@ -1,0 +1,247 @@
+# SPDX-License-Identifier: Apache-2.0
+# SPDX-FileCopyrightText: 2025-2026 Tenstorrent USA, Inc.
+
+"""The Integrate stage: `spec`, `check`, `bench` (DEVSTACK-682, 683, 684).
+
+Each reads only the policy-server contract (`docs/POLICY-SERVER.md`), so every policy on it works the same way and
+no model has code of its own here. MODEL is a URL, or a name `tt robotics status` shows; with none, the one robotics
+policy that runs. Results go to stdout (`--json`: one JSON document); progress and failure cards to stderr.
+"""
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+import typer
+
+from .common import emit_json
+from .ui import Failure, Ui, tilde
+
+PANEL = "Integrate"
+MODEL_HELP = "A policy: its URL (http://127.0.0.1:21030) or a name from `tt robotics status`. Default: the one that runs."
+SERVE_HINT = "tt robotics serve changh95/GR00T-N1.6-3B-p150"
+
+
+def _fail(f: Failure, json_out: bool, extra: dict | None = None) -> None:
+    Ui().card(f)
+    if json_out:
+        emit_json({"ok": False, "error": f.to_dict(), **(extra or {})})
+    raise typer.Exit(f.code)
+
+
+def resolve_url(model: str | None) -> str:
+    """MODEL -> the policy's base URL (v3 CONTRACT 1). Raises Failure (exit 1 none, 2 ambiguous)."""
+    if model and model.startswith(("http://", "https://")):
+        return model.rstrip("/")
+    try:
+        from ..robotics import running
+    except ImportError:                       # the Run stage's library is not in this build yet
+        running = None
+    if running is None:
+        if model is None:
+            raise Failure("No policy given", detail="Name the policy server to talk to by its URL.",
+                          actions=["tt robotics spec http://127.0.0.1:PORT", f"Or serve one: {SERVE_HINT}"])
+        raise Failure(f"Cannot look up {model!r} here", detail="This build resolves policies by URL only.",
+                      actions=["Pass its URL: http://127.0.0.1:PORT"], code=2)
+    try:
+        return running.resolve(model).endpoint.rstrip("/")
+    except getattr(running, "Ambiguous", ()) as e:
+        raise Failure("Several policies run: name one", detail=str(e),
+                      actions=["tt robotics status", "tt robotics spec NAME"], code=2) from None
+    except getattr(running, "NoPolicy", ()) as e:
+        raise Failure("No robotics policy is running" if model is None else f"No policy {model!r} is running",
+                      detail=str(e), actions=[SERVE_HINT, "tt robotics list"]) from None
+
+
+def _connect(model: str | None, recorded: Path | None = None, record: Path | None = None):
+    from ..robotics.policy import client as pc
+    from ..robotics.policy.contract import ContractError
+
+    target = str(recorded) if recorded else resolve_url(model)
+    try:
+        return pc.connect(recorded=recorded) if recorded else pc.connect(target, record=record)
+    except pc.Unreachable as e:
+        raise Failure(f"No policy answers at {target}", evidence=str(e),
+                      actions=["tt robotics status", SERVE_HINT]) from None
+    except FileNotFoundError as e:
+        raise Failure(f"Not a recording: {target}", evidence=str(e), code=2) from None
+    except ContractError as e:
+        raise Failure(f"{target} does not follow the policy-server contract",
+                      detail="; ".join(map(str, e.errors[:6])),
+                      actions=["See docs/POLICY-SERVER.md for what /info must say"]) from None
+
+
+# ------------------------------------------------------------------------------------------------ spec
+
+def _print_spec(s) -> None:
+    from rich.console import Console
+    from rich.text import Text
+
+    con = Console(highlight=False, soft_wrap=True)
+    head = Text(s.name or s.model, style="bold")
+    head.append(f"  {s.url}", style="dim")
+    if s.contract != "full":
+        head.append(f"  (contract: {s.contract})", style="yellow")
+    con.print(head)
+    if s.name and s.name != s.model:
+        con.print(Text(f"  {s.model}", style="dim"))
+    if s.embodiment:
+        con.print(Text(f"  embodiment {s.embodiment}", style="dim"))
+
+    def section(title: str) -> None:
+        con.print(Text(f"\n{title}", style="bold"))
+
+    section(f"Cameras ({len(s.cameras)})" if s.cameras else "Cameras: none (state only)")
+    w = max((len(c.name) for c in s.cameras), default=0)
+    for c in s.cameras:
+        if c.frames == 1:
+            frames = "1 frame"
+        else:
+            offs = ", ".join(f"t{d:+d}" if d else "t" for d in (c.offsets_steps or []))
+            frames = f"{c.frames} frames" + (f" [{offs}] steps" if offs else "") + (
+                f", {c.spacing_s:g} s apart" if c.spacing_s else "")
+        size = c.size + (f"; validated at {c.canonical_wh[0]}x{c.canonical_wh[1]}" if c.canonical_wh else "")
+        con.print(Text(f"  {c.name:<{w}}  {frames} · {size}"))
+
+    def groups(gs, extra=None) -> None:
+        gw = max((len(g.name) for g in gs), default=0)
+        for g in gs:
+            line = Text(f"  {g.name:<{gw}}  {g.width:>3}")
+            if extra and extra(g):
+                line.append(f"  {extra(g)}", style="dim")
+            if g.units:
+                line.append(f"  {g.units}", style="dim")
+            con.print(line)
+
+    section(f"State ({sum(g.width for g in s.state)} values)")
+    groups(s.state, lambda g: f"x {g.steps} steps" if g.steps and g.steps > 1 else "")
+    ins = s.instruction
+    limit = [f"{ins['max_chars']} characters" if ins.get("max_chars") is not None else None,
+             f"{ins['token_budget']} tokens" if ins.get("token_budget") is not None else None]
+    section("Instruction")
+    con.print(Text("  " + ("up to " + " and ".join(x for x in limit if x) if any(limit) else "free text")))
+    chunk = f"{s.horizon} per chunk" + (f", {s.chunk_s:g} s at {s.fps:g} Hz" if s.chunk_s else "")
+    section(f"Actions ({chunk})")
+    groups(s.actions)
+    if s.notes:
+        section("Notes")
+        for n in s.notes:
+            con.print(Text(f"  · {n}", style="dim"))
+    con.print(Text(f"\n→ tt robotics check {s.url}", style="cyan"))
+
+
+# ------------------------------------------------------------------------------------------------ check
+
+def _print_check(r) -> None:
+    from rich.console import Console
+    from rich.text import Text
+
+    con = Console(highlight=False, soft_wrap=True)
+    mark = Text("✓ " if r.ok else "✗ ", style="green" if r.ok else "bold red")
+    mark.append(f"{r.model or r.url}", style="bold")
+    mark.append(f"  {r.url}", style="dim")
+    if r.contract != "full":
+        mark.append(f"  (contract: {r.contract})", style="yellow")
+    con.print(mark)
+    req = "the server's demo request" if r.request == "demo" else "your observation"
+    con.print(Text(f"  request   {req}" + ("" if r.sent else " (not sent)")))
+    if r.actions:
+        shapes = ", ".join(f"{g} {h}x{w}" for g, (h, w) in r.actions.items())
+        con.print(Text(f"  actions   {shapes}" + ("" if r.shape_ok else "  (wrong shape)")))
+    if r.finite is not None:
+        con.print(Text(f"  finite    {'yes' if r.finite else 'no'}"))
+    if r.matches_expected is not None:
+        con.print(Text(f"  expected  {'matches' if r.matches_expected else 'differs'}: PCC {r.pcc} (gate {r.pcc_min}), "
+                       f"largest difference {r.max_abs_err:g}"))
+    elif r.request == "demo" and r.sent:
+        con.print(Text("  expected  none shipped by the server", style="dim"))
+    t = r.timing_ms
+    if any(v is not None for v in t.values()):
+        parts = [f"{k} {v:g} ms" for k, v in (("client", t["client"]), ("server", t["server"]),
+                                               ("device", t["device"])) if v is not None]
+        con.print(Text("  timing    " + " · ".join(parts)))
+    for e in r.errors:
+        line = Text("  ✗ ", style="bold red")
+        line.append(e["field"], style="bold")
+        line.append(f"  {e['problem']}")
+        tail = "".join(f"; {k} {e[k]}" for k in ("expected", "got") if e.get(k) is not None)
+        if tail:
+            line.append(tail, style="dim")
+        con.print(line)
+    for n in r.notes:
+        con.print(Text(f"  · {n}", style="dim"))
+    if r.curl:
+        con.print(Text(f"  payload   {tilde(r.payload)}", style="dim"))
+
+
+def register(app: typer.Typer) -> None:
+    @app.command(rich_help_panel=PANEL)
+    def spec(
+        model: str = typer.Argument(None, help=MODEL_HELP, show_default=False),
+        json_out: bool = typer.Option(False, "--json", help="Print the spec as JSON on stdout."),
+    ) -> None:
+        """What a served policy expects and returns: cameras, frames, sizes, state, instruction, actions, horizon.
+
+        Read from the policy's own /info (docs/POLICY-SERVER.md), never from per-model code."""
+        from ..robotics.policy.contract import ContractError
+        from ..robotics.policy.spec import describe
+
+        try:
+            c = _connect(model)
+            try:
+                info = c.info()
+            except ContractError as e:
+                raise Failure(f"{c.url} does not follow the policy-server contract",
+                              detail="; ".join(map(str, e.errors[:6])),
+                              actions=["See docs/POLICY-SERVER.md for what /info must say"]) from None
+            if info.status == "starting":
+                raise Failure(f"{c.url} is still starting", detail="Its /info will be complete once it is ready.",
+                              actions=["tt robotics status"])
+            s = describe(info, url=c.url, contract=c.contract)
+        except Failure as f:
+            _fail(f, json_out)
+        if json_out:
+            emit_json(s.to_dict())
+        else:
+            _print_spec(s)
+
+    @app.command(rich_help_panel=PANEL)
+    def check(
+        model: str = typer.Argument(None, help=MODEL_HELP, show_default=False),
+        observation: Path = typer.Option(None, "--observation", "-o", exists=True, dir_okay=False,
+                                         help="Send this /predict body (JSON) instead of the server's demo request."),
+        print_curl: bool = typer.Option(False, "--print", help="Print a curl command that sends the same request."),
+        recorded: Path = typer.Option(None, "--recorded", exists=True, file_okay=False,
+                                      help="Check recorded responses (health/info/demo/predict.json) instead of a server."),
+        record: Path = typer.Option(None, "--record", file_okay=False,
+                                    help="Save the server's responses to this directory (for --recorded)."),
+        json_out: bool = typer.Option(False, "--json", help="Print the result as JSON on stdout."),
+    ) -> None:
+        """Send one observation and check the answer: action groups, widths, horizon, finite values, timing.
+
+        Default: the server's /demo request, compared with its expected output when it ships one. A wrong
+        observation fails naming the field (missing camera, wrong frame size, wrong state width). Exit 1 on failure."""
+        from ..robotics.policy import check as chk
+
+        if recorded and (model or record or print_curl):
+            _fail(Failure("--recorded checks files, not a server", detail="Drop MODEL, --record and --print.",
+                          code=2), json_out)
+        try:
+            obs = None
+            if observation:
+                try:
+                    obs = json.loads(observation.read_text())
+                except ValueError as e:
+                    raise Failure(f"{observation} is not JSON", evidence=str(e), code=2) from None
+            r = chk.run(_connect(model, recorded, record), observation=obs)
+        except Failure as f:
+            _fail(f, json_out)
+        if json_out:
+            emit_json(r.to_dict())
+        else:
+            _print_check(r)
+        if print_curl and r.curl:
+            typer.echo(r.curl, err=json_out)
+        if record:
+            Ui().note(f"responses saved to {tilde(record)}")
+        raise typer.Exit(0 if r.ok else 1)

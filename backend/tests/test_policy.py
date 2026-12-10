@@ -1,0 +1,380 @@
+# SPDX-License-Identifier: Apache-2.0
+# SPDX-FileCopyrightText: 2025-2026 Tenstorrent USA, Inc.
+
+"""The policy-server contract and what reads it: spec, check (DEVSTACK-681, 682, 683).
+
+Device-free: the four Hub bundles are their recorded (or derived) responses in tests/fixtures/policy/, a live
+server is a small fixture server on 127.0.0.1, and the CPU reference server is the sim's own.
+"""
+from __future__ import annotations
+
+import base64
+import copy
+import io
+import json
+import re
+import shutil
+import subprocess
+import threading
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+
+import pytest
+from typer.testing import CliRunner
+
+from tt_robotics.cli import app
+from tt_robotics.robotics.policy import check, contract
+from tt_robotics.robotics.policy.client import connect
+from tt_robotics.robotics.policy.spec import describe
+
+REPO = Path(__file__).resolve().parents[2]
+FIX = REPO / "tests" / "fixtures" / "policy"
+BUNDLES = sorted(p.name for p in FIX.iterdir() if p.is_dir())
+runner = CliRunner()
+
+
+def _png(w: int, h: int) -> str:
+    from PIL import Image
+
+    buf = io.BytesIO()
+    Image.new("RGB", (w, h), (10, 20, 30)).save(buf, format="PNG")
+    return base64.b64encode(buf.getvalue()).decode()
+
+
+def _doc(bundle: str, name: str) -> dict:
+    return json.loads((FIX / bundle / f"{name}.json").read_text())
+
+
+# ------------------------------------------------------------------------------------------------ the contract
+
+def test_the_json_schemas_are_generated_from_the_contract():
+    for kind in contract.MODELS:
+        path = REPO / "schemas" / "policy-server" / f"{kind}.schema.json"
+        assert path.read_text() == contract.schema_text(kind), f"{path.name} is stale: run the contract module --write"
+    assert contract.main([]) == 0
+
+
+def test_the_fixtures_cover_the_four_hub_bundles_and_say_where_they_come_from():
+    assert BUNDLES == ["GR00T-N1.5-3B-p150", "GR00T-N1.6-3B-p150", "GR00T-N1.7-3B-p150", "xvla-base-p150"]
+    for b in BUNDLES:
+        src = json.loads((FIX / b / "source.json").read_text())
+        assert src["bundle"] == f"changh95/{b}" and re.fullmatch(r"[0-9a-f]{40}", src["revision"])
+        assert src["source"] in ("derived", "recorded") and src["how"]
+
+
+@pytest.mark.parametrize("bundle", BUNDLES)
+def test_every_bundle_passes_the_device_free_contract_check(bundle):
+    c = connect(recorded=FIX / bundle)
+    r = check.run(c)
+    assert r.ok, r.errors
+    assert r.sent and r.shape_ok and r.finite and r.curl is None
+    assert r.contract == ("reduced" if bundle.startswith("xvla") else "full")
+    if bundle.startswith("GR00T"):                      # the demo ships its expected output
+        assert r.matches_expected and r.pcc_min == 0.999 and r.pcc >= 0.999
+        assert r.timing_ms["device"] == _doc(bundle, "predict")["timing_ms"]["device"]
+    else:                                               # X-VLA: no /demo, so nothing to compare with
+        assert r.matches_expected is None
+        assert r.timing_ms["device"] == _doc(bundle, "predict")["timing_ms"]["inference"]
+
+
+@pytest.mark.parametrize("bundle", [b for b in BUNDLES if b.startswith("GR00T")])
+def test_gr00t_answers_follow_the_contract_without_an_adapter(bundle):
+    for kind in ("health", "info", "demo"):
+        assert contract.validate(kind, _doc(bundle, kind)) == []
+    assert contract.validate("predict-response", _doc(bundle, "predict")) == []
+    assert contract.validate("predict-request", _doc(bundle, "demo")["request"]) == []
+
+
+def test_xvla_does_not_follow_the_contract_by_itself():
+    errors = contract.validate("info", _doc("xvla-base-p150", "info"))
+    assert [e.field for e in errors] == ["inputs"]
+    assert {e.field for e in contract.validate("predict-response", _doc("xvla-base-p150", "predict"))} >= {
+        "actions", "action_horizon"}
+
+
+def test_a_contract_violation_is_named_by_field():
+    info = _doc("GR00T-N1.7-3B-p150", "info")
+    del info["inputs"]["action_horizon"]
+    info["inputs"]["state_groups"]["joint_position"] = 0
+    fields = {e.field: e.problem for e in contract.validate("info", info)}
+    assert fields["inputs.action_horizon"] == "missing"
+    assert "inputs.state_groups.joint_position" in fields
+    bad = copy.deepcopy(_doc("GR00T-N1.7-3B-p150", "info"))
+    bad["inputs"]["video_delta_indices"] = [0]
+    assert any("video_delta_indices" in e.problem for e in contract.validate("info", bad))
+
+
+def test_an_answer_of_the_wrong_shape_fails_naming_the_group():
+    inputs = contract.Info.model_validate(_doc("GR00T-N1.7-3B-p150", "info")).inputs
+    ans = _doc("GR00T-N1.7-3B-p150", "predict")
+    ans["actions"]["joint_position"] = [row[:6] for row in ans["actions"]["joint_position"]]
+    ans["actions"]["eef_9d"] = ans["actions"]["eef_9d"][:39]
+    ans["actions"]["gripper_position"][0] = [float("nan")]
+    errors, shapes, finite = check.check_answer(ans, inputs)
+    got = {e.field: (e.problem, e.got) for e in errors}
+    assert got["actions.joint_position"] == ("wrong shape", "40 x 6")
+    assert got["actions.eef_9d"] == ("wrong shape", "39 x 9")
+    assert got["actions.gripper_position"][0] == check.NON_FINITE and not finite
+    assert shapes["eef_9d"] == [39, 9]
+
+
+# ------------------------------------------------------------------------------------------------ spec
+
+@pytest.mark.parametrize("bundle, cameras, frames, offsets, horizon, groups", [
+    ("GR00T-N1.5-3B-p150", ["ego_view"], 1, [0], 16, ["left_arm", "right_arm", "left_hand", "right_hand"]),
+    ("GR00T-N1.6-3B-p150", ["ego_view_bg_crop_pad_res256_freq20"], 1, [0], 16,
+     ["left_arm", "right_arm", "left_hand", "right_hand", "waist"]),
+    ("GR00T-N1.7-3B-p150", ["exterior_image_1_left", "wrist_image_left"], 2, [-15, 0], 40,
+     ["eef_9d", "gripper_position", "joint_position"]),
+])
+def test_spec_reads_each_gr00t_version_from_its_info(bundle, cameras, frames, offsets, horizon, groups):
+    s = describe(connect(recorded=FIX / bundle).info(), url="recorded")
+    assert [c.name for c in s.cameras] == cameras
+    assert {c.frames for c in s.cameras} == {frames} and s.cameras[0].offsets_steps == offsets
+    assert s.horizon == horizon and [a.name for a in s.actions] == groups
+    assert s.contract == "full" and s.instruction["max_chars"] == 2000
+
+
+def test_spec_of_n17_gives_sizes_widths_and_the_token_budget():
+    s = describe(connect(recorded=FIX / "GR00T-N1.7-3B-p150").info())
+    cam = s.cameras[0]
+    assert cam.canonical_wh == [320, 180] and "1.686-1.814" in cam.size and "64-4096" in cam.size
+    assert {g.name: g.width for g in s.state} == {"eef_9d": 9, "gripper_position": 1, "joint_position": 7}
+    assert {g.name: g.width for g in s.actions} == {"eef_9d": 9, "gripper_position": 1, "joint_position": 7}
+    assert s.instruction == {"max_chars": 2000, "token_budget": 51}
+    assert any(n.startswith("actions: ") and "DROID" in n for n in s.notes)
+
+
+def test_xvla_through_the_adapter_is_reduced_and_says_so():
+    c = connect(recorded=FIX / "xvla-base-p150")
+    s = describe(c.info(), contract=c.contract)
+    assert s.contract == "reduced"
+    assert [x.name for x in s.cameras] == ["image", "image2", "image3"]
+    assert [(g.name, g.width) for g in s.state] == [("state", 8)]
+    assert [(g.name, g.width) for g in s.actions] == [("actions", 20)] and s.horizon == 30
+    assert any("adapter" in n for n in s.notes) and any("raw model-space" in n for n in s.notes)
+    wire = c.wire(c.demo().request.model_dump())
+    assert len(wire["images"]) == 3 and wire["state"] == [0.0] * 8 and wire["instruction"] == "push the T"
+
+
+def test_the_library_has_no_per_model_code():
+    """681.4 / 682.4: inputs, outputs and timing are read from the contract; X-VLA's adapter is the one exception."""
+    import ast
+
+    lib = REPO / "backend" / "tt_robotics" / "robotics" / "policy"
+    for f in lib.glob("*.py"):
+        if f.name == "adapter.py":
+            continue
+        tree = ast.parse(f.read_text())
+        docs = {id(n.body[0].value) for n in ast.walk(tree)
+                if isinstance(n, (ast.Module, ast.ClassDef, ast.FunctionDef)) and ast.get_docstring(n) is not None}
+        docs |= {id(k.value) for n in ast.walk(tree) if isinstance(n, ast.Call) for k in n.keywords
+                 if k.arg == "description"}                     # schema prose, not logic
+        words = [n.id for n in ast.walk(tree) if isinstance(n, ast.Name)]
+        words += [n.attr for n in ast.walk(tree) if isinstance(n, ast.Attribute)]
+        words += [n.value for n in ast.walk(tree)
+                  if isinstance(n, ast.Constant) and isinstance(n.value, str) and id(n) not in docs]
+        code = " ".join(words).lower()
+        for token in ("gr00t", "droid", "n15", "n16", "n17", "n1.", "eef_9d", "ego_view", "xvla", "x-vla"):
+            assert token not in code, f"{f.name} names {token} in its code"
+
+
+# ------------------------------------------------------------------------------------------------ observations
+
+@pytest.fixture()
+def n17():
+    return contract.Info.model_validate(_doc("GR00T-N1.7-3B-p150", "info")).inputs, _doc("GR00T-N1.7-3B-p150", "demo")["request"]
+
+
+def test_the_demo_request_fits_its_own_info(n17):
+    inputs, req = n17
+    assert contract.validate_observation(req, inputs) == []
+
+
+def test_a_missing_camera_is_named(n17):
+    inputs, req = n17
+    del req["images"]["wrist_image_left"]
+    (e,) = contract.validate_observation(req, inputs)
+    assert (e.field, e.problem) == ("images.wrist_image_left", "missing camera")
+
+
+def test_a_wrong_frame_size_is_named(n17):
+    inputs, req = n17
+    req["images"]["exterior_image_1_left"][1] = _png(256, 256)
+    errors = contract.validate_observation(req, inputs)
+    got = {(e.field, e.problem) for e in errors}
+    assert ("images.exterior_image_1_left[1]", "wrong frame size") in got
+    assert ("images.exterior_image_1_left", "frames differ in size") in got
+    assert next(e for e in errors if e.problem == "wrong frame size").got == "256x256"
+
+
+def test_a_wrong_state_width_and_frame_count_are_named(n17):
+    inputs, req = n17
+    req["state"]["joint_position"] = [[0.0] * 6]
+    req["images"]["wrist_image_left"] = req["images"]["wrist_image_left"][:1]
+    req["state"]["base"] = [1.0]
+    req["instruction"] = " "
+    got = {e.field: (e.problem, e.expected, e.got) for e in contract.validate_observation(req, inputs)}
+    assert got["state.joint_position"] == ("wrong state width", 7, 6)
+    assert got["images.wrist_image_left"] == ("wrong number of frames", 2, 1)
+    assert got["state.base"][0] == "unexpected state group"
+    assert got["instruction"][0] == "missing instruction"
+
+
+def test_a_server_refusal_is_mapped_to_the_field_it_names(n17):
+    inputs, _ = n17
+    detail = {"errors": ["state 'joint_position' must be (1, 7), got (1, 6)",
+                         "camera 'wrist_image_left': 1 frame(s) given, 2 required"]}
+    assert contract.fields_in(detail, inputs) == ["images.wrist_image_left", "state.joint_position"]
+    assert contract.fields_in("images[exterior_image_1_left]: cannot decode PNG/JPEG", inputs) == [
+        "images.exterior_image_1_left"]
+    assert contract.fields_in("internal error", inputs) == []
+
+
+# ------------------------------------------------------------------------------------------------ a live server
+
+class _Fixture(BaseHTTPRequestHandler):
+    """Serves one bundle's recording; `refuse` makes /predict answer 400 like GR00T does for a bad state."""
+
+    def log_message(self, *a):
+        pass
+
+    def _send(self, code: int, doc) -> None:
+        data = json.dumps(doc).encode()
+        self.send_response(code)
+        self.send_header("Content-Type", "application/json")
+        self.send_header("Content-Length", str(len(data)))
+        self.end_headers()
+        self.wfile.write(data)
+
+    def do_GET(self):  # noqa: N802
+        f = self.server.dir / f"{self.path.strip('/')}.json"
+        self._send(200, json.loads(f.read_text())) if f.is_file() else self._send(404, {"detail": "Not Found"})
+
+    def do_POST(self):  # noqa: N802
+        body = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
+        self.server.bodies.append(body)
+        if self.server.refuse:
+            self._send(400, {"detail": {"errors": [self.server.refuse]}})
+        else:
+            self._send(200, json.loads((self.server.dir / "predict.json").read_text()))
+
+
+@pytest.fixture()
+def live():
+    servers = []
+
+    def start(bundle: str, refuse: str | None = None):
+        srv = ThreadingHTTPServer(("127.0.0.1", 0), _Fixture)
+        srv.dir, srv.refuse, srv.bodies = FIX / bundle, refuse, []
+        threading.Thread(target=srv.serve_forever, daemon=True).start()
+        servers.append(srv)
+        return srv, f"http://127.0.0.1:{srv.server_address[1]}"
+
+    yield start
+    for s in servers:
+        s.shutdown()
+        s.server_close()
+
+
+def test_check_a_live_server_and_paste_its_curl(live, tmp_path):
+    srv, url = live("GR00T-N1.6-3B-p150")
+    res = runner.invoke(app, ["check", url, "--print", "--json"])
+    assert res.exit_code == 0, res.output
+    out = json.loads(res.stdout)
+    assert out["ok"] and out["matches_expected"] and out["timing_ms"]["client"] > 0
+    assert out["curl"] in res.stderr and Path(out["payload"]).is_file()
+    assert json.loads(Path(out["payload"]).read_text()) == srv.bodies[0]
+    if shutil.which("curl"):
+        pasted = subprocess.run(out["curl"], shell=True, capture_output=True, text=True, timeout=10)
+        assert pasted.returncode == 0 and json.loads(pasted.stdout)["action_horizon"] == 16
+        assert srv.bodies[1] == srv.bodies[0]
+
+
+def test_record_then_check_the_recording(live, tmp_path):
+    _, url = live("GR00T-N1.7-3B-p150")
+    res = runner.invoke(app, ["check", url, "--record", str(tmp_path / "rec")])
+    assert res.exit_code == 0, res.output
+    assert sorted(p.name for p in (tmp_path / "rec").iterdir()) == ["demo.json", "health.json", "info.json",
+                                                                    "predict.json"]
+    res = runner.invoke(app, ["check", "--recorded", str(tmp_path / "rec"), "--json"])
+    assert res.exit_code == 0 and json.loads(res.stdout)["ok"]
+
+
+def test_a_refusal_fails_naming_the_field(live):
+    _, url = live("GR00T-N1.7-3B-p150", refuse="state 'joint_position' must be (1, 7), got (1, 6)")
+    res = runner.invoke(app, ["check", url, "--json"])
+    out = json.loads(res.stdout)
+    assert res.exit_code == 1 and not out["ok"] and out["sent"]
+    assert out["errors"][0]["field"] == "state.joint_position" and "HTTP 400" in out["errors"][0]["problem"]
+
+
+def test_a_wrong_observation_is_not_sent(live, tmp_path):
+    srv, url = live("GR00T-N1.7-3B-p150")
+    req = _doc("GR00T-N1.7-3B-p150", "demo")["request"]
+    del req["images"]["wrist_image_left"]
+    (tmp_path / "obs.json").write_text(json.dumps(req))
+    res = runner.invoke(app, ["check", url, "--observation", str(tmp_path / "obs.json")])
+    assert res.exit_code == 1 and srv.bodies == []
+    assert "images.wrist_image_left" in res.stdout and "missing camera" in res.stdout
+
+
+def test_xvla_live_goes_out_in_its_own_shape(live):
+    srv, url = live("xvla-base-p150")
+    res = runner.invoke(app, ["check", url, "--json"])
+    assert res.exit_code == 0, res.output
+    body = srv.bodies[0]
+    assert isinstance(body["images"], list) and len(body["images"]) == 3 and body["state"] == [0.0] * 8
+    assert json.loads(res.stdout)["contract"] == "reduced"
+
+
+def test_spec_cli_prints_the_inputs(live):
+    _, url = live("GR00T-N1.7-3B-p150")
+    res = runner.invoke(app, ["spec", url])
+    assert res.exit_code == 0, res.output
+    for text in ("exterior_image_1_left", "2 frames [t-15, t] steps", "joint_position", "40 per chunk",
+                 "51 tokens", f"tt robotics check {url}"):
+        assert text in res.stdout
+    js = json.loads(runner.invoke(app, ["spec", url, "--json"]).stdout)
+    assert js["horizon"] == 40 and js["cameras"][1]["name"] == "wrist_image_left"
+
+
+def test_spec_with_no_policy_says_so_and_points_to_serve():
+    res = runner.invoke(app, ["spec", "--json"])
+    assert res.exit_code == 1
+    out = json.loads(res.stdout)
+    assert not out["ok"] and any("tt robotics serve" in a["label"] for a in out["error"]["actions"])
+
+
+def test_spec_of_a_url_where_nothing_answers():
+    res = runner.invoke(app, ["spec", "http://127.0.0.1:9", "--json"])
+    assert res.exit_code == 1 and "No policy answers" in json.loads(res.stdout)["error"]["cause"]
+
+
+# ------------------------------------------------------------------------------------------------ the reference server
+
+@pytest.fixture(scope="module")
+def reference(tmp_path_factory):
+    pytest.importorskip("tt_robotics_sim")
+    from tt_robotics_sim import generate_demos, train_policy
+    from tt_robotics_sim.serve import make_server
+
+    root = tmp_path_factory.mktemp("ref")
+    prog = json.loads((REPO / "sim" / "examples" / "sort2.json").read_text())
+    ds = generate_demos(prog, n=4, seed=0, out_dir=root / "demos", workers=1)
+    res = train_policy(ds.path, root / "policy.pt", epochs=1)
+    srv = make_server(res["policy_path"], port=0, onnx=False)
+    threading.Thread(target=srv.serve_forever, kwargs={"poll_interval": 0.05}, daemon=True).start()
+    yield f"http://127.0.0.1:{srv.server_address[1]}"
+    srv.shutdown()
+    srv.server_close()
+
+
+def test_the_cpu_reference_server_passes_check(reference):
+    r = check.run(connect(reference))
+    assert r.ok, r.errors
+    assert r.contract == "full" and r.matches_expected and r.max_abs_err < 1e-4
+    assert r.timing_ms["device"] is not None and r.timing_ms["server"] >= r.timing_ms["device"]
+    s = describe(connect(reference).info())
+    assert s.cameras == [] and s.state[0].name == "obs" and s.fps == 30
+    assert any("CPU reference server" in n for n in s.notes)
