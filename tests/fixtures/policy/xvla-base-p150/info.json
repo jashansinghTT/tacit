@@ -16,6 +16,88 @@
   }
  },
  "hardware": "Tenstorrent Blackhole p150, single chip, tt-nn (bf16 activations, bfp8_b MLP weights)",
+ "on_device": [
+  "SoftPromptedTransformer 24 blocks",
+  "Florence-2 BART encoder 12 layers",
+  "DaViT FFN x24, ChannelAttention x12, WindowAttention x12"
+ ],
+ "on_cpu": [
+  "DaViT ConvEmbed + depthwise conv",
+  "embedding lookups",
+  "window partition/reverse",
+  "flow-matching loop"
+ ],
+ "weights": {
+  "repo": "lerobot/xvla-base",
+  "revision": "cdb7964e4fe842935d671bfab5a5ebe00a96648c",
+  "local_dir": "/hf/hub/models--lerobot--xvla-base/snapshots/cdb7964e4fe842935d671bfab5a5ebe00a96648c",
+  "license": "Apache-2.0 (lerobot/xvla-base)"
+ },
+ "tokenizer": {
+  "name": "facebook/bart-large",
+  "path": "/opt/tt-metal/tt/assets/bart-large-tokenizer",
+  "max_length": 32
+ },
+ "source": {
+  "repo": "https://github.com/changh95/tt-XVLA",
+  "commit": "a96e1f451d3dc520cf351f733bd7300572be8851"
+ },
+ "fused": {
+  "config": {
+   "enabled": true,
+   "trace": true,
+   "trace_region_mb": 64,
+   "rm_io": true,
+   "sdpa": true,
+   "dit": true,
+   "ln_residual": true,
+   "fc2_bf16": true,
+   "minimal_mm": true,
+   "mm_fidelity": "",
+   "mm_fp32acc": "",
+   "cattn": true,
+   "windows_on_device": true,
+   "ln_eps_ref": false,
+   "stack_out_rows": -1
+  },
+  "modules": {
+   "block_stack": {
+    "name": "block_stack",
+    "trace_enabled": true,
+    "trace_captured": true,
+    "trace_failed": false,
+    "captured_shape": [
+     1,
+     244,
+     1024
+    ],
+    "trace_executions": 1,
+    "eager_runs": 0,
+    "module": "block_stack",
+    "layers": 24,
+    "out_rows": 32,
+    "fc2_dtype": "bf16"
+   },
+   "bart_encoder": {
+    "name": "bart_encoder",
+    "trace_enabled": true,
+    "trace_captured": true,
+    "trace_failed": false,
+    "captured_shape": [
+     1,
+     82,
+     1024
+    ],
+    "trace_executions": 1,
+    "eager_runs": 0,
+    "module": "bart_encoder",
+    "layers": 12,
+    "masked_calls": 0,
+    "fc2_dtype": "bf16"
+   }
+  },
+  "all_traces_captured": true
+ },
  "limits": {
   "image_size": [
    224,
