@@ -186,6 +186,10 @@ def _read_observation(path: Path | None) -> dict | None:
 
 # ------------------------------------------------------------------------------------------------ bench
 
+def _rate(x: float) -> str:
+    return f"{x:.0f}" if x >= 100 else f"{x:.3g}"
+
+
 def _print_bench(b) -> None:
     from rich.console import Console
     from rich.text import Text
@@ -222,8 +226,9 @@ def _print_bench(b) -> None:
     for label, c in [("control", b.control)] + ([("under load", b.loaded["control"])] if b.loaded else []):
         if not c:
             continue
-        con.print(Text(f"  {label:<12}{c['requery_hz']:g} fresh chunks/s of {c['horizon']} actions; executing "
-                       f"{c['execute']} per chunk keeps up with {c['supported_control_hz']:g} actions/s (pipelined)"))
+        con.print(Text(f"  {label:<12}{_rate(c['requery_hz'])} fresh chunks/s of {c['horizon']} actions; executing "
+                       f"{c['execute']} per chunk keeps up with {_rate(c['supported_control_hz'])} actions/s "
+                       "(pipelined)"))
         if c.get("at_hz"):
             a = c["at_hz"]
             con.print(Text(f"  {'':<12}at {a['control_hz']:g} Hz: {a['stale_actions']} stale action(s) per chunk "
