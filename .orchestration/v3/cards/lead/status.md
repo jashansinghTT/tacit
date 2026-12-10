@@ -1,7 +1,7 @@
 # Status: lead
 
 State: running
-Updated: 2026-12-10 22:53 UTC
+Updated: 2026-12-10 22:54 UTC
 
 ## Works
 
@@ -209,6 +209,9 @@ Updated: 2026-12-10 22:53 UTC
 - Loop 22:52-22:53 UTC: no new messages; qa's chip-3 slot running (X-VLA re-served, up 3 min at 22:52). core done, so cli
   woken (4 active + cli) for 687.3's README link to CONTRIBUTING, then the pin bump at the final tag. Ticket notes
   (16, docs') are in tickets/, untracked until the final state commit.
+
+- 22:54-22:54 UTC: qa's chip-3 slot ended 22:54 (X-VLA served again 22:49:32 through tt robotics serve as first-steps
+  says); its chips 0-2 window 22:56-23:26 acknowledged (D29, D31; a by-image vision refusal is a finding).
 
 ## Next
 
