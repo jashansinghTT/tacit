@@ -31,23 +31,19 @@ def _err(status: int, code: str, message: str, next_step: str | None = None, **d
 @router.get("/spec")
 def spec(model: str | None = None):
     """What the policy expects and returns, from its /info (the `tt robotics spec --json` shape) + `command`."""
-    from .client import NoTarget, Unreachable, connect, target
+    from .client import Ambiguous, NoPolicy, NoTarget, Unreachable, connect, target
     from .contract import ContractError
     from .spec import describe
 
-    try:
-        from .. import running
-    except ImportError:                       # the Run stage's library is not in this build
-        running = None
     command = render("spec", model)["command"]
     try:
         url = target(model)
     except NoTarget as e:
         return _err(404, "no_policy", f"No policy to describe: {e}. Pass its URL as `model`.", SERVE_HINT,
                     command=command)
-    except getattr(running, "Ambiguous", ()) as e:
-        return _err(409, "ambiguous", str(e), "tt robotics status", command=command)
-    except getattr(running, "NoPolicy", ()) as e:
+    except Ambiguous as e:
+        return _err(409, "ambiguous", str(e), "tt robotics status", command=command, names=e.names)
+    except NoPolicy as e:
         return _err(404, "no_policy", str(e), SERVE_HINT, command=command)
     try:
         c = connect(url)

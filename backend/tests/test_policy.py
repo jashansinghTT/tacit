@@ -347,11 +347,48 @@ def test_spec_of_a_recording():
     assert runner.invoke(app, ["spec", "http://x", "--recorded", str(FIX / "GR00T-N1.5-3B-p150")]).exit_code == 2
 
 
-def test_spec_with_no_policy_says_so_and_points_to_serve():
+def _rows(*rows):
+    from tt_robotics.robotics.running import RunningModel
+
+    return [RunningModel(name=n, model=m, role=role, group=None, chips=[3], endpoint=url, health="ready", why="",
+                         uptime_s=10, container=f"tt-model-{n}", stack=None, started_by="tt") for n, m, role, url in rows]
+
+
+@pytest.fixture()
+def box(monkeypatch):
+    """What `tt robotics status` sees, faked (tests never ask the real tt)."""
+    from tt_robotics.robotics import running
+
+    rows = []
+    monkeypatch.setattr(running, "running", lambda probe=True: list(rows))
+    return rows
+
+
+def test_spec_with_no_policy_says_so_and_points_to_serve(box):
     res = runner.invoke(app, ["spec", "--json"])
     assert res.exit_code == 1
     out = json.loads(res.stdout)
     assert not out["ok"] and any("tt robotics serve" in a["label"] for a in out["error"]["actions"])
+
+
+def test_model_names_resolve_through_tt_robotics_status(box, live):
+    _, url = live("GR00T-N1.6-3B-p150")
+    box += _rows(("cohost-vision", "tacit/cohost-vision", "perception", "http://127.0.0.1:21000"),
+                 ("gr00t", "changh95/GR00T-N1.6-3B-p150", "policy", url))
+    for name in (None, "gr00t", "changh95/GR00T-N1.6-3B-p150"):
+        res = runner.invoke(app, ["spec", "--json"] + ([name] if name else []))
+        assert res.exit_code == 0 and json.loads(res.stdout)["url"] == url, (name, res.output)
+    res = runner.invoke(app, ["spec", "nothing-by-that-name", "--json"])
+    assert res.exit_code == 1 and "nothing-by-that-name" in json.loads(res.stdout)["error"]["cause"]
+
+
+def test_several_policies_exit_2_naming_them(box):
+    box += _rows(("xvla", "changh95/xvla-base-p150", "policy", "http://127.0.0.1:21030"),
+                 ("gr00t", "changh95/GR00T-N1.6-3B-p150", "policy", "http://127.0.0.1:21031"))
+    res = runner.invoke(app, ["check", "--json"])
+    out = json.loads(res.stdout)
+    assert res.exit_code == 2 and out["error"]["cause"] == "Several policies run: name one"
+    assert out["error"]["detail"] == "xvla, gr00t"
 
 
 def test_spec_of_a_url_where_nothing_answers():
@@ -495,7 +532,7 @@ def test_api_spec_of_a_live_policy(api, live):
     assert s["command"] == f"tt robotics spec {url}"
 
 
-def test_api_spec_errors_name_the_next_step(api):
+def test_api_spec_errors_name_the_next_step(api, box):
     r = api.get("/api/robotics/spec")
     assert r.status_code == 404 and r.json()["error"]["code"] == "no_policy"
     assert "serve" in r.json()["error"]["detail"]["next_step"]

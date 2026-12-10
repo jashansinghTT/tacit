@@ -10,9 +10,11 @@ policy that runs. Results go to stdout (`--json`: one JSON document); progress a
 from __future__ import annotations
 
 import json
+import sys
 from pathlib import Path
 from typing import NoReturn
 
+import click
 import typer
 
 from .common import emit_json
@@ -31,13 +33,10 @@ def _fail(f: Failure, json_out: bool) -> NoReturn:
 
 
 def resolve_url(model: str | None) -> str:
-    """MODEL -> the policy's base URL, or a Failure card (exit 1 none running, 2 ambiguous or not resolvable)."""
-    from ..robotics.policy.client import NoTarget, target
+    """MODEL -> the policy's base URL, or a Failure card (exit 1 none running, 2 ambiguous or not resolvable). With
+    several running and a terminal, asks which one."""
+    from ..robotics.policy.client import Ambiguous, NoPolicy, NoTarget, target
 
-    try:
-        from ..robotics import running
-    except ImportError:
-        running = None
     try:
         return target(model)
     except NoTarget:
@@ -46,12 +45,16 @@ def resolve_url(model: str | None) -> str:
                           actions=["tt robotics spec http://127.0.0.1:PORT", f"Or serve one: {SERVE_HINT}"]) from None
         raise Failure(f"Cannot look up {model!r} here", detail="This build resolves policies by URL only.",
                       actions=["Pass its URL: http://127.0.0.1:PORT"], code=2) from None
-    except getattr(running, "Ambiguous", ()) as e:
-        raise Failure("Several policies run: name one", detail=str(e),
-                      actions=["tt robotics status", "tt robotics spec NAME"], code=2) from None
-    except getattr(running, "NoPolicy", ()) as e:
+    except NoPolicy as e:
         raise Failure("No robotics policy is running" if model is None else f"No policy {model!r} is running",
-                      detail=str(e), actions=[SERVE_HINT, "tt robotics list"]) from None
+                      detail=str(e).capitalize() + ".", actions=[SERVE_HINT, "tt robotics status"]) from None
+    except Ambiguous as e:
+        if sys.stdin.isatty() and sys.stderr.isatty():
+            choice = typer.prompt("Several policies run (" + ", ".join(e.names) + "); which one",
+                                  type=click.Choice(e.names), err=True)
+            return target(choice)
+        raise Failure("Several policies run: name one", detail=", ".join(e.names),
+                      actions=[f"tt robotics spec {e.names[0]}", "tt robotics status"], code=2) from None
 
 
 def _connect(model: str | None, recorded: Path | None = None, record: Path | None = None):

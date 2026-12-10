@@ -33,16 +33,41 @@ class NoTarget(Exception):
     """No policy named, and none can be looked up here (pass its URL)."""
 
 
+class NoPolicy(LookupError):
+    """Nothing running goes by that name, or no robotics policy runs."""
+
+
+class Ambiguous(LookupError):
+    """Several running policies match; `names` lists them."""
+
+    def __init__(self, names: list[str]):
+        self.names = names
+        super().__init__("several policies run: " + ", ".join(names))
+
+
 def target(model: str | None) -> str:
-    """MODEL -> the policy's base URL (v3 CONTRACT 1): a URL as is; a name from `tt robotics status`, a Hub id or
-    nothing through the Run stage's `running.resolve` (which raises its own NoPolicy / Ambiguous)."""
+    """MODEL -> the policy's base URL (v3 CONTRACT 1): a URL as is; an instance name from `tt robotics status`, a
+    Hub id or a container through the Run stage's `running.resolve`; nothing -> the one robotics policy that runs.
+    Raises NoTarget (no Run stage here), NoPolicy, Ambiguous."""
     if model and model.startswith(("http://", "https://")):
         return model.rstrip("/")
     try:
         from .. import running
     except ImportError:                       # the Run stage's library is not in this build
         raise NoTarget("no policy named" if model is None else f"cannot look up {model!r} here") from None
-    return running.resolve(model).endpoint.rstrip("/")
+    if model is None:
+        rows = [r for r in running.running(probe=False) if r.role == "policy"]
+        if not rows:
+            raise NoPolicy("no robotics policy is running")
+    else:
+        try:
+            rows = running.resolve(model)
+        except running.NotRunning:
+            raise NoPolicy(f"nothing running goes by {model!r}") from None
+        rows = [r for r in rows if r.role == "policy"] or rows
+    if len(rows) > 1:
+        raise Ambiguous([r.name for r in rows])
+    return rows[0].endpoint.rstrip("/")
 
 
 @dataclass
