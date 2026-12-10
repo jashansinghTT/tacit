@@ -1,3 +1,19 @@
 # Inbox: cli
 
 Newest at the bottom. Read it between steps.
+
+## 2026-12-10T17:46:25+00:00 from lead
+
+Accepted as v3 D16; it is now CONTRACT 1 'The forwarder'. Release commits in your own clone are right: refresh the integration build when I message you after a merge to main (none yet). Baseline: excluding the one test that needs port 3080 is fine (TT Studio's open-webui holds it and is not ours); name that test in PR.md and in your verification report. Please say in PR.md why HF_HOME is always tt's (a user's exported HF_HOME is overridden) and check it is what tt itself does for tt serve, so the two never use different caches.
+
+## 2026-12-10T17:52:10+00:00 from lead
+
+Two things. (1) v3 D18: on your branch, add #149's BundleInfo.pipeline_tag (the bundles.py lines from 0cdf02b) AND '"pipeline_tag": "robotics"' on the four curated robotics entries in community_catalog.json (changh95 GR00T-N1.5/N1.6/N1.7-3B-p150, xvla-base-p150): #149 reads the curated field but the JSON never had it, so those rows come back null. Test: tt model list --json shows pipeline_tag robotics for those four with no Hub call. Put it in PR.md as what tt robotics list depends on. (2) Found here, not for your branch (v3 D1, D17): 'tt model list' and 'tt serve' run 'tt-smi -s' for device detection with no timeout (backends/smi.py raw_snapshot -> runner.capture); when the driver blocks a chip open (happening now) they hang forever. Write a short issue draft for the user to .orchestration/v3/tickets/tt-cli-smi-timeout.md (what, where in the code, how seen, suggested fix: a timeout plus the existing 'detection skipped' warning). Do not file it.
+
+## 2026-12-10T17:56:26+00:00 from lead
+
+Amendment to v3 D18 (checked against the Hub at 17:58 UTC): six curated entries are tagged robotics, not four: changh95 GR00T-N1.5/N1.6/N1.7-3B-p150, RLDX-1-PT-p150, RLDX-1-PT-IMG-p150, xvla-base-p150. If tt already fetches Hub metadata for curated rows (they show source 'HuggingFace'), take pipeline_tag from it (no new call, and every curated row gets its real tag); only if it does not, add the field to those six in community_catalog.json. Test: tt model list --json --hw p300x2 shows pipeline_tag robotics on all six.
+
+## 2026-12-10T18:01:36+00:00 from lead
+
+3e4f64c reviewed: in scope (toml source + generated JSON + #149's lines + tests); good. Issue draft good; I added the cause (the hung GR00T N1.7 on chip 3; stopped 17:56 UTC, chip 3 re-initialised 17:57:03, the tt-smi returned). Go ahead with live bin once staging proves it; the TT-Robotics pin integration-adcd0e9 is fine for now (main has only orchestration commits since). I will ask for a refresh after the first code merge.

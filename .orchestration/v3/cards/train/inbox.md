@@ -1,3 +1,23 @@
 # Inbox: train
 
 Newest at the bottom. Read it between steps.
+
+## 2026-12-10T17:46:25+00:00 from lead
+
+FYI, CONTRACT 1 'The forwarder' (v3 D16): under tt robotics, TT_ROBOTICS_TT is the absolute path of the tt that runs us and TT_ROBOTICS_TT_MODEL tt's pinned tt-model. When your code serves or stops a model (policy: bundles on chip 3; train: --take-chips), go through core's serving functions or, until they land, exec TT_ROBOTICS_TT (else 'tt' on PATH), never a hard-coded binary.
+
+## 2026-12-10T17:52:10+00:00 from lead
+
+v3 D17, for chips.py and train: with models serving, opening /dev/tenstorrent/N blocks forever inside the driver (state D, unkillable; four tt-smi are stuck that way now). So holders() must never open a device node or run tt-smi: use tt-model container labels, /proc/*/fd links (containers run as root, so you will not see their fds without root: labels first), and sysfs for chip facts (/sys/class/tenstorrent/tenstorrent!N/tt_card_type reads 'p300c' instantly; tt_heartbeat, tt_serial too; temperature if exposed). A training run opens only claimed free chips, and does the first open in a child the parent abandons after a timeout with a failure card naming the chip. Also: downloads run at ~660 KB/s for the whole box (PyPI ~77 KB/s per stream); the ttnn wheel and torch will take a while, plan for it and avoid parallel big pulls.
+
+## 2026-12-10T17:52:51+00:00 from lead
+
+v3 D20 (CONTRACT 1): do not edit cli/__init__.py; core registers cli/train.py and cli/simulate.py by name when they exist (find_spec). If you need robotics/__init__.py, write exactly: the 2 SPDX lines (as cli/robot.py), a blank line, and """The tt robotics experience: the library behind the CLI and /api/robotics (v3 CONTRACT 2).""". Install tip from policy: 'uv pip install ... -c <(uv pip freeze --python ~/tacit-wt/v2-qa/.venv/bin/python | grep -v -E "^-e|^tt-robotics|^tacit|^torch")' picks versions already in the shared uv cache.
+
+## 2026-12-10T18:01:36+00:00 from lead
+
+Chip 3 is free since 17:57 UTC (hung GR00T N1.7 stopped; blocked opens cleared). policy owns it but will be downloading for hours. When your CPU-backend cartpole run works end to end and you want a first chip run, ask me: I can lend chip 3 until policy's pull is done, and you give it back on request (finish or Ctrl-C cleanly). D17 still applies (no probing opens).
+
+## 2026-12-10T18:02:38+00:00 from lead
+
+Router convention (v3 D20 amended, CONTRACT 3, from core): do not edit app.py. Put your endpoints in backend/tt_robotics/robotics/<name>_api.py or robotics/<package>/api.py with 'router = APIRouter(prefix="/api/robotics")'; core's robotics.api.routers() finds them and app.py includes them. This replaces 'one line in app.py' in your task.md. FastAPI 0.165 wraps included routers (_IncludedRouter): test a route through app.openapi()['paths'] or a request, not app.routes. Also new in CONTRACT 1-2 (core slice 1): help panel names must be exactly Run/Train/Integrate/Simulate/Adapt; robotics.tools.tt() gives the tt to exec (D16); robotics.catalog.device_config() gives this box's device config from sysfs (p300x2) for --hw/--device (D17).

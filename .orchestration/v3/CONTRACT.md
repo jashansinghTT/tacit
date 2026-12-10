@@ -8,8 +8,25 @@ file in its first slice.
 ## 1. Command line (owner: core)
 
 - Entry: `backend/tt_robotics/cli/__init__.py` (Typer). Each module adds commands with `register(app)`.
-- Help panels, in this order: **Run**, **Train**, **Integrate**, **Simulate**, **Adapt**, then `demo` (the
-  reference app) and `ui`. A card's module sets `rich_help_panel` to its panel name; core owns the order.
+- Help panels, in this order: **Run**, **Train**, **Integrate**, **Simulate**, **Adapt**, then **Reference app**
+  (`demo`, `ui`). A card's module sets `rich_help_panel` to its panel name, exactly one of those strings; core owns
+  the order (built, core slice 1): `cli.OrderedGroup` sorts by `PANELS`, then by the verb order `ORDER` (`list serve
+  status stop logs train spec check bench sim dataset finetune demo ui`), because Typer lists commands before groups
+  whatever order they were registered in. A verb not in `ORDER` goes last in its panel.
+- `demo` (built): the reference app's verbs, `demo up|down|status|serve|setup|open|recipes|vision`, `demo skill|run|
+  audit|lesson|jobs|cancel`, `demo task|dataset|train|eval|export|deploy|sim` (`demo sim` is the old env bridge,
+  `sim serve|check`). `demo status --json` keeps the v2 shape (`docs/LIFECYCLE.md`). The old top-level names
+  `_legacy.OLD_VERBS` (`up down open setup recipes vision skill lesson audit run jobs cancel task eval export
+  deploy`) are hidden aliases for one release: one stderr line (`tt-robotics: \`up\` is now \`tt-robotics demo up\`…`),
+  none with `--json`. `serve status dataset train sim` (`_legacy.TAKEN`) are robotics verbs now; only the deprecated
+  `tacit` command still maps them to `demo`. A job's log is the top-level `logs JOB` (every job), so there is no
+  `demo logs`. `ui` starts the app in this home if it is not answering (recorded in `run/state.json`, so `demo down`
+  stops it) and prints its URL; `--json` → `{ok, url, started, pid}`.
+- Hints and rendered commands (built): `commands.render(verb)` = `tt robotics demo <verb> …` (the reference app's
+  verbs; `GRAMMAR` keys unchanged), `commands.render_robotics(verb)` = `tt robotics <verb> …`, `commands.logs(job)` =
+  `tt robotics logs JOB --follow`; in the CLI `client.tt(cmd)` / `client.demo(cmd)` and `common.prog()` print
+  `tt robotics …` under `TT_ROBOTICS_FRONTEND=tt`, else `tt-robotics …`. `web/src/lib/mock/commands.ts` mirrors it
+  (`render`, `renderRobotics`, `renderTt`, `logsCommand`, `cancelCommand`).
 - Registration (v3 D20): `cli/__init__.py` is core's alone. It names every planned module (`run`, `demo`, `policy`,
   `train`, `simulate`, `adapt`) and registers each one that exists (`importlib.util.find_spec`, as `robot.py` is
   today), so policy, train and data never edit it. Until core's layout is on main a card may carry a local 3-line
@@ -41,7 +58,8 @@ file in its first slice.
 
 | Module | Owner | Functions (first draft) |
 |---|---|---|
-| `tt_robotics.robotics.catalog` | core | `list_models(all=False, cached=False) -> list[ModelRow]` |
+| `tt_robotics.robotics.catalog` | core | built: `list_models(all=False, cached=False, refresh=False) -> Listing` (`.models: list[ModelRow]`, `.to_dict()` = the `list --json` / API shape); `device_config() -> str \| None` (this box's tt device config from sysfs, `p300x2` here; `TT_ROBOTICS_HW` overrides; never runs tt-smi, v3 D17) |
+| `tt_robotics.robotics.tools` | core | built: `tt()` = `TT_ROBOTICS_TT`, else PATH (v3 D16) |
 | `tt_robotics.robotics.running` | core | `running() -> list[RunningModel]`; `resolve(model: str | None) -> RunningModel` (raises `NoPolicy`, `Ambiguous`) |
 | `tt_robotics.robotics.serving` | core | `serve_argv(model, **flags) -> list[str]`; `stop(name)`; `logs(name, follow)`; stacks: `stack_up/down/status(path)` |
 | `tt_robotics.robotics.policy` | policy | `PolicyClient(base_url)`: `health() info() demo() predict(obs) reset()`; `contract.validate_*`; `spec.describe(info) -> Spec`; `check.run(...) -> CheckResult`; `bench.run(...) -> BenchResult` |
@@ -53,10 +71,14 @@ file in its first slice.
 Shapes (JSON as the API returns them; dataclasses in Python):
 
 ```jsonc
-// ModelRow (list)
+// list --json and GET /models (built, core slice 1): {"models": [ModelRow], "catalog": {...}}
+// ModelRow: one per model id (tt's Hub and local rows merged: cached/verified if either copy is)
 {"id": "changh95/GR00T-N1.6-3B-p150", "name": "GR00T N1.6 3B", "role": "policy",     // "policy" | "perception"
- "hardware": ["p150"], "runs_here": true, "cached": false, "verified": false,          // verified = tt's catalog says so
- "source": "community", "size_gb": 7.1, "command": "tt robotics serve changh95/GR00T-N1.6-3B-p150"}
+ "hardware": ["p150"], "runs_here": true, "cached": false, "verified": true,           // verified = tt's catalog says so
+ "source": "HuggingFace", "size_gb": null, "command": "tt robotics serve changh95/GR00T-N1.6-3B-p150"}
+// catalog: where and when the rows were read; stale = tt failed now and these rows are from fetched_at
+{"device": "p300x2", "command": "tt model list --include-unverified --json --hw p300x2", "fetched_at": 1797000000.0,
+ "age_s": 12.0, "stale": false, "error": null, "filter": "pipeline_tag"}               // or "known ids" (older tt)
 // RunningModel (status) — one per model; a co-host member is its own row
 {"name": "gr00t", "model": "changh95/GR00T-N1.7-3B-p150", "role": "policy", "group": null,
  "chips": [3], "endpoint": "http://127.0.0.1:21030", "health": "ready",               // ready | busy | starting | down
@@ -87,6 +109,11 @@ Shapes (JSON as the API returns them; dataclasses in Python):
 
 ## 3. HTTP API for the web UI (prefix `/api/robotics`)
 
+Routers (built, core slice 1): a card puts its endpoints in its own module, `tt_robotics/robotics/<name>_api.py` or
+`tt_robotics/robotics/<package>/api.py`, with `router = APIRouter(prefix="/api/robotics")`; `robotics.api.routers()`
+finds them and app.py includes them all, so no card edits app.py for its endpoints. (FastAPI 0.165 keeps included
+routers as `_IncludedRouter`: test a route through `app.openapi()["paths"]` or a request, not `app.routes`.)
+
 Instant reads return data; actions return `{"job": Job}` with `job.cli` = the exact `tt robotics …` command, its log
 streamed through the existing `/api/jobs/{id}/log?after=` and `/ws/jobs/{id}`, and `job.result` = the command's
 `--json` output. Owner of the generic runner (`jobs.run_command(argv, kind)`): core. Owner of each endpoint: the
@@ -94,7 +121,7 @@ card that owns the command.
 
 | Method, path | Owner | Body / query → result |
 |---|---|---|
-| GET `/models?all=&cached=` | core | `{models: [ModelRow]}` |
+| GET `/models?all=&cached=&refresh=` | core | built: `{models: [ModelRow], catalog}` as `list --json`; 502 `catalog_unavailable` (`detail.next_step` = the tt command) when tt fails and no earlier copy exists |
 | GET `/status` | core | `{models: [RunningModel], app: {...}}` |
 | POST `/serve` | core | `{model?, stack?, yes?, offline?}` → `{job}` |
 | POST `/stop` | core | `{name?, stack?}` → `{job}` |

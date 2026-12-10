@@ -136,6 +136,9 @@ Numbered, newest last, one paragraph each: what was decided and why. Cite them a
 
 20. **Shared entry files have one owner and fixed first bytes (policy, 2026-12-10).** `cli/__init__.py` belongs to core
     and registers every planned card module that exists, so other cards never edit it; the new
-    `robotics/__init__.py` is written with the same bytes by every card that needs it (CONTRACT 1). Why: three cards
+    `robotics/__init__.py` is written with the same bytes by every card that needs it (CONTRACT 1); and (core, 18:02
+    UTC) a card's endpoints live in `robotics/<name>_api.py` or `robotics/<package>/api.py` as
+    `router = APIRouter(prefix="/api/robotics")`, found by `robotics.api.routers()` and included by `app.py`, so no
+    card edits `app.py` either (CONTRACT 3; this replaces "one line in app.py" in the policy and train cards). Why: three cards
     were about to create or edit the same two files, and a merge conflict there costs a review round each time.
 
