@@ -1,7 +1,7 @@
 # Status: lead
 
 State: running
-Updated: 2026-12-10 23:04 UTC
+Updated: 2026-12-10 23:06 UTC
 
 ## Works
 
@@ -220,6 +220,12 @@ Updated: 2026-12-10 23:04 UTC
 
 - 23:04-23:04 UTC: qa's chips 0-2 window over at 23:04 (demo up from the demo home 4m 12s); checked read-only: all four
   models /health 200, :8711 serves the UI. Asked qa for 687.1, 679.4 and the cold rows with evidence.
+
+- 23:05-23:06 UTC: qa's results (`evidence/qa/687-679.md`): 687.1 PASS (first-steps as written), 679.4 PASS (demo.md from
+  a fresh home: up 4m21s, up again starts nothing, down 8.5 s with chips free, back in the demo home 4m12s), 679.1-3
+  confirmed independently (74 PASS). Findings routed: F14 cli (concurrent tt robotics during a reinstall; my 22:47
+  rebuild while qa ran is how it showed), F15 policy (re-opened; docs done freed the slot), F16 core (after train
+  closes). docs told done; train asked to close (ui runs the reference server itself for 685.UI).
 
 ## Next
 
