@@ -1,7 +1,7 @@
 # Status: ui
 
 State: running
-Updated: 2026-12-10 18:17 UTC
+Updated: 2026-12-10 18:32 UTC
 
 ## Works
 
@@ -16,13 +16,12 @@ Updated: 2026-12-10 18:17 UTC
 
 ## Next
 
-After the lead's IA review: step 2 on mocks from policy's built shapes (lead 18:14: Spec, CheckResult,
-BenchResult, the /spec errors): `/models/:name` with Spec, Check, Bench, Sim; then Train; Datasets. Then step 3
-against the real API as it merges (port 8740, scratch home) and the D14 human passes. When core's renderer change
-lands (`tt robotics demo …`), on `git merge main` (core, 18:17 inbox): e2e `runs.spec.ts:16,58` and
-`skill-tabs.spec.ts:97,103` read render() output; page strings `Runs.tsx` (`tt tacit jobs`), `Box.tsx`
-(`tt tacit status`), `NewSkill.tsx` (`tt tacit setup`), `pages/dev/Primitives.tsx` become `tt robotics demo jobs|setup` and
-`tt robotics status`.
+IA approved (v3 D21, lead 18:09). Finishing step 1 for merge now that core's slice 1 is on main: merge main
+(core's renderer: `tt robotics demo …`) and fix the strings and specs core listed; the mock's verified flags as
+tt's catalog has them (every changh95 bundle verified, source HuggingFace, RLDX-1-PT and RLDX-1-PT-IMG added, one
+invented unverified row); Running table fits at 1280-1440; sections without an endpoint on main show one plain
+line naming their command on a 404; the Models list against a real backend (:8740, scratch home) and the human
+pass (`675-ui-human.md`). Then review, then step 2 on mocks (policy's built shapes, lead 18:14).
 
 ## Blockers
 

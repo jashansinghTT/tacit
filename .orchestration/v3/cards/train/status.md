@@ -1,7 +1,7 @@
 # Status: train
 
 State: running
-Updated: 2026-12-10 18:18 UTC
+Updated: 2026-12-10 18:34 UTC
 
 ## Works
 
@@ -16,14 +16,20 @@ Updated: 2026-12-10 18:18 UTC
   tt_rsl_rl's device guard on (a description of the claimed chips); a first open that does not return in 120 s is
   abandoned with a card. API: `GET /api/robotics/chips`, `/train/tasks`, `/train/runs` (in `chips_api.py`,
   `train/api.py`).
-- Commits on v3/train: a6219de, 80857af, 2e924d3, cb567e2. Backend suite 285 passed 5 skipped (baseline 239+5).
+- `sim --checkpoint RUN` (680.5): plays a checkpoint in its task's simulator on the CPU, measures it (cart-pole: pole up
+  for all 500 steps), films one episode (MP4); results in `DATA/sim/<id>/`. `POST /train`, `POST /sim` (501 until core's
+  runner). Interrupted downloads continue (HTTP Range). Tests: 64 in my files, all green.
+- Commits on v3/train: a6219de, 80857af, 2e924d3, cb567e2, 62dd87a, 4ad95fd, 9c1293a, 8fb7694.
+- Chip 3 was lent 18:30Z and given back unused 18:31Z (install not ready); never opened.
 
 ## Next
 
-1. `train --setup` is installing the tt (ttnn 0.81.1 from PyPI, slow) and g1 components now.
+1. Install of the tt and sim components: ttnn 0.81.1 (PyPI) is still downloading; the sfpi archive (80 MB, GitHub at
+   ~45 KB/s) is prefetched into the tool dir and resumes. Then a real `sim --checkpoint` and, with a chip-3 window, the
+   first chip run.
 2. With chip 3 (when the lead lends it): prove isolation on the box (the container lists only its chip) and the first
    chip run; then 680.1 numbers (1, 2, 4 chips need windows).
-3. Meanwhile: `sim --checkpoint` (680.5) for cartpole/pendulum/g1 with a video; the Isaac bridge loopback (685.2);
+3. Meanwhile: the Isaac bridge (685.2: `train --env`, `sim --env`, loopback with tt_rsl_rl's server);
    `sim MODEL` once policy's client is on main.
 4. POST /api/robotics/train when core's `jobs.run_command` is on main.
 

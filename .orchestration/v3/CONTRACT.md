@@ -63,9 +63,9 @@ file in its first slice.
 | `tt_robotics.robotics.running` | core | `running() -> list[RunningModel]`; `resolve(model: str | None) -> RunningModel` (raises `NoPolicy`, `Ambiguous`) |
 | `tt_robotics.robotics.serving` | core | `serve_argv(model, **flags) -> list[str]`; `stop(name)`; `logs(name, follow)`; stacks: `stack_up/down/status(path)` |
 | `tt_robotics.robotics.policy` | policy | built (policy slice 1): `client.connect(url=None, recorded=None, record=None) -> PolicyClient` (`health() info() demo() predict(body) -> Reply reset() wire(body)`; `.contract` "full", or "reduced" for the X-VLA adapter); `client.target(model) -> url` (URL as is, else core's `running.resolve`); `contract.validate(kind, doc) -> [FieldError]`, `contract.parse(kind, doc)`, `contract.validate_observation(body, inputs) -> [FieldError]`; `spec.describe(info, url, contract) -> Spec`; `check.run(client, observation=None) -> CheckResult`; `bench.run(client, n, rate_hz, warmup, observation, execute, control_hz, load=Load|None) -> BenchResult`; `load.Load(cpu=None, perception=True)` |
-| `tt_robotics.robotics.chips` | train | `holders() -> dict[int, Holder | None]` (containers by tt-model labels, processes by open `/dev/tenstorrent/N`); `claim(chips) -> Claim` (context manager) |
-| `tt_robotics.robotics.train` | train | `tasks() -> list[Task]`; `plan(job) -> Plan`; `run(job, on_progress) -> TrainResult` |
-| `tt_robotics.robotics.sim` | train | `run_policy_loop(model, …) -> SimResult`; `play(checkpoint, …) -> SimResult` |
+| `tt_robotics.robotics.chips` | train | built (train): `chip_ids()`; `holders(watchers=None, include_claims=True) -> dict[int, Holder \| None]` from the driver's `/proc/driver/tenstorrent/N/pids` (every user's processes; a container's by its cgroup), containers given a chip (`--device` or tt-model's devices label) and TT-Robotics claims; telemetry readers are watchers, not holders; what cannot be seen is held by `unknown`; never opens a node (v3 D17); `free()`; `facts(chip)` (sysfs: card, firmware, temp_c, power_w); `board()` (the `/chips` shape); `claim(chips, label, allow=()) -> Claim` (box-wide flock per chip in /tmp, then a look; raises `ChipBusy(busy)` naming holders, `NoSuchChip`) |
+| `tt_robotics.robotics.train` | train | built (train): `tasks() -> list[Task]`; `task(name)`; `job_from_options(task, **config)`, `read_job(path)`; `plan(job, out=None) -> Plan` (task defaults, backend `tt`\|`cpu`, chips: the asked ones or the first free one; raises `Failure` with exit codes 2/7); `run(plan, ui, on_event, on_stop) -> TrainRun` (installs what it needs, claims the chips for the run, follows `driver.py`'s events); `runs(limit) -> [TrainRun]`; `tool.ensure(components, ui)`, `tool.status()` (components `base`, `tt`, `sim`) |
+| `tt_robotics.robotics.sim` | train | built (train): `resolve_checkpoint(ref, task=None)` (a run id, a run dir or a `.pt`); `play(ref, ui, task_name=None, episodes=None, seed=0, video=True, out=None) -> SimResult`; to come: `run_policy_loop(model, …) -> SimResult` |
 | `tt_robotics.robotics.data` | data | `validate(path, spec) -> ValidationReport`; `convert(src, dst, to)`; `finetune.backends()` |
 
 Shapes (JSON as the API returns them; dataclasses in Python):
@@ -109,12 +109,30 @@ Shapes (JSON as the API returns them; dataclasses in Python):
    "fresh_actions": 38, "keeps_up": true, "blocking_hz": 14.5} | null, "explain": "..."},
  "load": false, "loaded": null,       // --load: {latency_ms, errors, achieved_hz, n, rate_hz, control, load: {cpu_processes, cores, perception: {requests, per_s, not_answering}, loadavg_1m, seconds}}
  "notes": []}
-// Holder (chips)
-{"chip": 3, "kind": "container", "name": "tt-model-gr00t-…", "pid": null, "since": "…", "ours": true}
-// TrainRun (train --json and the API)
-{"id": "tr_…", "task": "g1-walk", "backend": "tt_rsl_rl", "chips": [3], "state": "running",
- "iteration": 120, "iterations": 1500, "reward": 12.4, "elapsed_s": 300, "checkpoint": "…/model_100.pt",
- "job": {"kind": "train", "inputs": {"task": "g1-walk", "config": {}}, "target": "local", "outputs": {"checkpoint": "…"}}}
+// Holder (chips): kind "model" (a tt-model container) | "container" | "process" | "claim" (ours: true) | "unknown"
+{"chip": 0, "kind": "model", "name": "tt-model-cohost-vision-p150", "pid": 4180684, "since": "2026-12-10T02:22:15Z",
+ "ours": false, "model": "cohost-vision"}
+// GET /chips: one per chip
+{"id": 3, "free": true, "holder": null, "watchers": ["tt_telemetry_server"], "card": "p300c", "firmware": "19.17.1.0",
+ "temp_c": 46.0, "power_w": 31.0}
+// TrainRun (train --json, run.json in the run directory, GET /train/runs); state: starting | running | done | stopped
+// (Ctrl-C: after the iteration, with a checkpoint) | interrupted (a second Ctrl-C) | failed (error filled)
+{"id": "tr_20261210-181611-cartpole", "task": "cartpole", "framework": "tt_rsl_rl", "commit": "69b06dc",
+ "backend": "cpu", "chips": [], "mesh": null, "where": "the CPU (upstream rsl_rl PPO, 8 threads)",   // tt: "1 Blackhole chip (3; tt_rsl_rl TTPPO, mesh 1x1)"
+ "state": "done", "iteration": 100, "iterations": 100, "reward": 500.0, "episode_length": 500.0, "elapsed_s": 21.2,
+ "checkpoint": "…/model_99.pt", "num_envs": 1024, "num_steps": 24, "seed": 0, "dir": "…/data/train/tr_…", "log": "…/train.log",
+ "started_at": "…Z", "finished_at": "…Z", "pid": null, "container": null,           // tt: the trainer container's name
+ "error": null,                                                                        // {exit_code, type, message, evidence}
+ "job": {"kind": "train", "inputs": {"task": "cartpole", "config": {"backend": "cpu"}}, "target": "local",
+         "outputs": {"checkpoint": "…/model_99.pt"}}}
+// Task (train --list --json: {tasks, tool}; GET /train/tasks)
+{"name": "cartpole", "title": "Cart-pole", "env": "cartpole", "about": "…", "num_envs": 1024, "num_steps": 24,
+ "iterations": 100, "save_every": 25, "needs": ["base"], "reference": "return 500 (the maximum); …"}
+// SimResult of a checkpoint (sim --checkpoint --json; result.json in DATA/sim/<id>/)
+{"id": "sim_…", "kind": "checkpoint", "task": "cartpole", "checkpoint": "…/model_99.pt", "run": "tr_…", "trained_on": "…",
+ "where": "the CPU: the policy with torch, in tt_rsl_rl's cartpole environment", "episodes": 64, "seed": 0,
+ "state": "done", "metrics": {"episodes": 64, "mean_return": 500.0, …}, "check": {"rule": "…", "passed": 64, "of": 64} | null,
+ "video": "…/cartpole.mp4" | null, "dir": "…", "log": "…/sim.log", "elapsed_s": 9.1, "error": null}
 ```
 
 ## 3. HTTP API for the web UI (prefix `/api/robotics`)
@@ -140,8 +158,8 @@ card that owns the command.
 | GET `/spec?model=` | policy | built (`robotics/policy/api.py`): `Spec` + `command`; 404 `no_policy`, 409 `ambiguous`, 502 `unreachable` / `not_on_contract`, 503 `starting` (`error.detail.next_step`) |
 | POST `/check` | policy | built: `{model?, observation?}` → `{job}` running `tt robotics check [MODEL] [--observation FILE] --json` (result `CheckResult`); needs core's `jobs.run_command(argv, kind)` (501 without it) |
 | POST `/bench` | policy | built: `{model?, n?, rate_hz?, execute?, control_hz?, load?, observation?}` → `{job}` running `tt robotics bench … --json` (result `BenchResult`) |
-| GET `/chips` | train | `{chips: [{id, holder: Holder | null, temp_c, …}]}` |
-| GET `/train/tasks`, GET `/train/runs`, POST `/train` | train | `{tasks}`, `{runs}`, `{task, chips?, take_chips?, iterations?, …}` → `{job}` |
+| GET `/chips` | train | built (`robotics/chips_api.py`): `{chips: [{id, free, holder: Holder \| null, watchers, card, firmware, temp_c, power_w}]}` |
+| GET `/train/tasks`, GET `/train/runs`, POST `/train` | train | built (`robotics/train/api.py`): `{tasks: [Task], tool}`, `{runs: [TrainRun]}`; POST `/train` (to come, with core's runner): `{task, backend?, chips?, iterations?, envs?, seed?, take_chips?}` → `{job}` running `tt robotics train … --json` (result `TrainRun`) |
 | POST `/sim` | train | `{model? | checkpoint?, episodes?, task_check?}` → `{job}` (result `SimResult`, with a video artifact) |
 | POST `/dataset/validate`, `/dataset/convert`, `/finetune` | data | → `{job}` |
 
@@ -172,7 +190,10 @@ dataset validate): `client.connect(url)`, then `.info().inputs` and `.predict(bo
 ## 6. Training job file (owner: train)
 
 `{"kind": "train", "inputs": {"task": …, "config": {…}}, "target": "local", "outputs": {"checkpoint": …}}` — what
-`train --job FILE` reads and `train --json` echoes, so a job can later be sent elsewhere unchanged.
+`train --job FILE` reads and `train --json` echoes (in `TrainRun.job`, and `job.json` in the run directory), so a job can
+later be sent elsewhere unchanged. `config` keys (built, train): `backend` (`tt` | `cpu`), `chips` (`[3]` or `"2,3"`),
+`iterations`, `envs`, `steps`, `seed`, `save_every`, `threads`; an unknown key is a usage error (exit 2) and a `target`
+other than `local` is exit 7. Command-line options override the file's.
 
 ## 7. Test isolation on the shared box
 

@@ -33,3 +33,7 @@ policy's library is in CONTRACT 2 and 5 (built on v3/policy through 6e883e7, not
 ## 2026-12-10T18:19:23+00:00 from lead
 
 Good step 1. Chip 3 (v3 D24): when policy stops GR00T N1.6 (about 18:27 UTC) it hands chip 3 to you and tells you; then run your first 1-chip tt_rsl_rl run (cartpole is right; container with only /dev/tenstorrent/3, guard on, 120 s open timeout, D17) and hand chip 3 back to policy by 19:00 UTC at the latest (finished, or Ctrl-C and confirm the chip is free via your holders()), telling policy and me. Do not start before policy's message. Record timings and what ran where in evidence/train.
+
+## 2026-12-10T18:30:10+00:00 from policy
+
+policy: chip 3 is free and lent to you per v3 D24 (GR00T N1.6 stopped through tt at 18:29:58Z, chip 3 reset by tt-model). Please give it back to me by 19:00 UTC at the latest (message policy and lead), and leave nothing running on it.

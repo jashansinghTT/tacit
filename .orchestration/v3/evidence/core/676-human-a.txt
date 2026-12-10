@@ -1,0 +1,139 @@
+# 676 human pass A, Thu Dec 10 06:39:24 PM UTC 2026, branch 3670164
+
+$ tt-robotics --version; tt --version
+# 18:39:24Z
+tt-robotics 2.0.0b2 (3670164)
+tt 1.3.0b1
+[exit 0]
+
+$ tt-robotics serve --help
+# 18:39:24Z
+                                                                                                                                                      
+ Usage: tt-robotics serve [OPTIONS] {MODEL}                                                                                                           
+                                                                                                                                                      
+ Serve a model on this box's chips: `tt serve MODEL` with the same flags.                                                                             
+                                                                                                                                                      
+ tt shows the boot checklist, asks before an unverified bundle (--yes skips it) and draws the ready card; then                                        
+ come the next steps (for a robot policy: spec, check, bench). Any other `tt serve` or tt-model flag after                                            
+ MODEL is passed on as typed.                                                                                                                         
+                                                                                                                                                      
+╭─ Arguments ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
+│ *    MODEL      <str>  A model from `list` (a bundle id such as changh95/GR00T-N1.6-3B-p150), a tt catalog name, or a local package's              │
+│                        tt_kernel_manifest.json.                                                                                                    │
+│                        [required]                                                                                                                  │
+╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+╭─ Options ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
+│ --device-id          <int>   The chip to serve it on (tt-model's --device-id).                                                                     │
+│ --port               <int>   Host port for its API (default: the server's own).                                                                    │
+│ --profile            <str>   A bundle profile other than its default.                                                                              │
+│ --yes        -y      <bool>  Serve an unverified bundle without asking (tt asks otherwise).                                                        │
+│ --dry-run            <bool>  Show tt's plan and the command, run nothing.                                                                          │
+│ --detach             <bool>  Return once the container is up, without following the boot.                                                          │
+│ --offline            <bool>  Use only what is cached here; never download.                                                                         │
+│ --json               <bool>  Print the result as JSON on stdout.                                                                                   │
+│ --help       -h      <bool>  Show this message and exit.                                                                                           │
+╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+
+[exit 0]
+
+$ tt-robotics list >/dev/null 2>&1; tt-robotics list 2>/dev/null | grep -E "MODEL|GR00T-N1.6|speech"
+# 18:39:24Z
+MODEL                                  NAME                               ROLE        HARDWARE  CACHED  VERIFIED
+changh95/GR00T-N1.6-3B-p150            GR00T N1.6 3B                      policy      p150      yes     ✓ verified
+jashansinghTT/cohost-speech-blackhole  Whisper large-v3 (Speech co-host)  perception  p150      yes     unverified
+[exit 0]
+
+$ tt-robotics serve $GR00T --device-id 3 --dry-run > /tmp/core-676-ours.txt 2>&1; tt serve $GR00T --device-id 3 --dry-run > /tmp/core-676-tt.txt 2>&1; cat /tmp/core-676-ours.txt; diff <(grep -v "Running:" /tmp/core-676-ours.txt) /tmp/core-676-tt.txt && echo "SAME as tt serve"
+# 18:39:29Z
+   Running: tt serve changh95/GR00T-N1.6-3B-p150 --device-id 3 --dry-run
+        tt serve changh95/GR00T-N1.6-3B-p150 — dry run         
+┌──────────────────┬──────────────────────────────────────────┐
+│ backend          │ tt-model (bundle)                        │
+│ device           │ p150  (blackhole, 1 chips)               │
+│ engine           │ tt-dit-server                            │
+│ docker image     │ tt-model/gr00t-n1.6-3b-p150:91a79bbf258e │
+│ tool-call parser │ —                                        │
+│ reasoning parser │ —                                        │
+│ tt config        │ —                                        │
+│ weights          │ nvidia/GR00T-N1.6-3B                     │
+│ tt-metal         │ 0.65.2.dev10011+g668c290757              │
+│ profiles         │ default                                  │
+│ port             │ 20000  (from the bundle)                 │
+│ passthrough      │ --device-id 3                            │
+└──────────────────┴──────────────────────────────────────────┘
+
+command:
+/home/jashan/.local/share/tenstorrent/bin/tt-model --verbose serve changh95/GR00T-N1.6-3B-p150 --detach --device-id 3
+SAME as tt serve
+[exit 0]
+
+$ tt-robotics serve $GR00T --device-id 3 --dry-run --offline 2>&1 | tail -3
+# 18:39:30Z
+
+command:
+/home/jashan/.local/share/tenstorrent/bin/tt-model --verbose serve changh95/GR00T-N1.6-3B-p150 --detach --local-only --device-id 3
+[exit 0]
+
+$ tt-robotics serve $GR00T --device-id 3 --dry-run --json | python3 -c "import json,sys; d=json.load(sys.stdin); print(d[\"ok\"], d[\"dry_run\"], d[\"command\"]); print(d[\"plan\"].get(\"command\") or d[\"plan\"])"
+# 18:39:31Z
+True True tt serve changh95/GR00T-N1.6-3B-p150 --device-id 3 --dry-run --json
+{'bundle': {'engine': 'tt-dit-server', 'image': 'tt-model/gr00t-n1.6-3b-p150:91a79bbf258e', 'arch': 'blackhole', 'device_count': 1, 'hardware': 'p150', 'tool_call_parser': None, 'reasoning_parser': None, 'tt_config': None, 'port': 20000, 'max_model_len': None, 'tt_metal_version': '0.65.2.dev10011+g668c290757', 'weights_repo': 'nvidia/GR00T-N1.6-3B', 'profiles': ['default'], 'default_profile': 'default', 'members': [], 'status_offset': None}, 'backend': 'tt-model', 'model': 'changh95/GR00T-N1.6-3B-p150', 'offline': False, 'port': None, 'serve_flags': [], 'extra_args': ['--device-id', '3'], 'installed': True, 'argv': ['/home/jashan/.local/share/tenstorrent/bin/tt-model', '--verbose', 'serve', 'changh95/GR00T-N1.6-3B-p150', '--detach', '--device-id', '3']}
+[exit 0]
+
+$ printf "n\n" | script -qec "tt-robotics serve $SPEECH --device-id 1 --port 21010 --profile p150" /dev/null | tail -12
+# 18:39:31Z
+n
+[2m   Running: tt serve jashansinghTT/cohost-speech-blackhole --device-id 1 --port 21010 --profile p150[0m
+[33mwarning: jashansinghTT/cohost-speech-blackhole is not a verified community bundle.[0m
+[33m  Untested: Tenstorrent hasn't run it on hardware, so it may not work.[0m
+[33m  Unreviewed: Tenstorrent hasn't checked its code for security issues.[0m
+[33m  We recommend a verified bundle instead (`tt model list` shows them).[0m
+Serve unverified bundle jashansinghTT/cohost-speech-blackhole? [y/N]: [31mNothing was served.[0m
+[exit 0]
+
+$ tt model ps --json --no-probe | python3 -c "import json,sys; [print(s[\"name\"], s[\"container\"], s[\"status\"], \"up\", s[\"uptime_s\"], \"s\") for s in json.load(sys.stdin)[\"served\"]]"
+# 18:39:32Z
+tacit/cohost-vision tt-model-cohost-vision-p150 running up 58637 s
+jashansinghTT/cohost-speech-blackhole tt-model-cohost-speech-blackhole-p150 running up 60615 s
+jashansinghTT/gpt-oss-20b-blackhole-fast tt-model-gpt-oss-20b-blackhole-fast-p150 running up 60615 s
+[exit 0]
+
+$ tt-robotics serve $SPEECH --device-id 1 --port 21010 --profile p150 --json < /dev/null
+# 18:39:32Z
+warning: jashansinghTT/cohost-speech-blackhole is not a verified community bundle.
+  Untested: Tenstorrent hasn't run it on hardware, so it may not work.
+  Unreviewed: Tenstorrent hasn't checked its code for security issues.
+  We recommend a verified bundle instead (`tt model list` shows them).
+{
+  "ok": false,
+  "error": {
+    "cause": "Refusing to serve unverified bundle jashansinghTT/cohost-speech-blackhole without confirmation.",
+    "detail": "stdin is not a terminal (or --json/--quiet is in effect), so there is no way to ask.",
+    "evidence": "",
+    "consequence": "",
+    "actions": [
+      {
+        "label": "Re-run with --yes to serve it anyway.",
+        "kind": "command"
+      }
+    ],
+    "log_path": null
+  }
+}
+[exit 2]
+
+$ tt-robotics ui --json >/dev/null; URL=$(python3 -c "import json; print(json.load(open(\"$TT_ROBOTICS_HOME/run/app.json\"))[\"url\"])"); echo $URL > /tmp/core-676-url; for body in "{\"model\": \"$SPEECH\"}" "{\"model\": \"$SPEECH\", \"yes\": true}" "{\"model\": \"someone/not-a-robot\"}" "{}"; do echo "POST $body"; curl -sS -X POST -H "content-type: application/json" -d "$body" $URL/api/robotics/serve; echo; done
+# 18:39:33Z
+ ✓ app  http://127.0.0.1:8711 · log /tmp/core-676-home.QhDT/logs/app.log  2.1s
+   From another machine: ssh -L 8711:127.0.0.1:8711 <this box>, then open http://127.0.0.1:8711
+POST {"model": "jashansinghTT/cohost-speech-blackhole"}
+{"error":{"code":"confirm_required","message":"jashansinghTT/cohost-speech-blackhole is not a verified bundle: serve it anyway?","detail":{"model":"jashansinghTT/cohost-speech-blackhole","risks":["Untested: Tenstorrent has not run it on hardware, so it may not work.","Unreviewed: Tenstorrent has not checked its code for security issues."],"next_step":"tt robotics serve jashansinghTT/cohost-speech-blackhole --yes"}}}
+POST {"model": "jashansinghTT/cohost-speech-blackhole", "yes": true}
+{"error":{"code":"already_running","message":"jashansinghTT/cohost-speech-blackhole is already serving (tt-model-cohost-speech-blackhole-p150, chip 1).","detail":{"container":"tt-model-cohost-speech-blackhole-p150","chips":[1],"next_step":"tt model stop jashansinghTT/cohost-speech-blackhole"}}}
+POST {"model": "someone/not-a-robot"}
+{"error":{"code":"not_found","message":"someone/not-a-robot is not a robotics model tt lists for this box.","detail":{"next_step":"tt robotics list"}}}
+POST {}
+{"error":{"code":"bad_request","message":"Say which model to serve.","detail":{"next_step":"tt robotics list"}}}
+[exit 0]
+
+# done Thu Dec 10 06:39:35 PM UTC 2026

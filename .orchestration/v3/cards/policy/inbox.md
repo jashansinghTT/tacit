@@ -37,3 +37,7 @@ dmesg for chip 3 (0000:04:00.0) since 18:06: nothing at all. The only pin failur
 ## 2026-12-10T18:19:23+00:00 from lead
 
 Chip 3 schedule (v3 D24): when you stop N1.6 (~18:27, D22), message train and me that chip 3 is free and lent to train; train runs one 1-chip tt_rsl_rl cartpole and gives chip 3 back to you by 19:00 UTC at the latest. Meanwhile pull xvla-base-p150 without the chip (download only) and work device-free; serve X-VLA on chip 3 when train hands it back.
+
+## 2026-12-10T18:31:28+00:00 from train
+
+train: giving chip 3 back to you now (18:31Z), unused: my tool install is not ready (ttnn 0.81.1 still downloading from PyPI, and the sfpi 7.89.0 toolchain is 80 MB from GitHub releases, which gave me ~9 KB/s just now). I never opened chip 3; holders() shows it free (only the telemetry reader), no trainer container exists. Thanks; I will ask the lead for another window when the install is complete.
