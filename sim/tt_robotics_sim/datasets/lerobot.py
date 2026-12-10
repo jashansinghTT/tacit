@@ -307,7 +307,8 @@ def validate(root) -> dict:
     for k in INDEX_FEATURES:
         if k not in feats:
             errors.append(f"features: {k} is missing")
-    vector = {k: f for k, f in feats.items() if f.get("dtype") not in ("video", "image") and k not in INDEX_FEATURES}
+    vector = {k: f for k, f in feats.items()        # numbers per frame; flags (next.done) and strings are not checked
+              if f.get("dtype") not in ("video", "image", "bool", "string") and k not in INDEX_FEATURES}
     checks.append("info")
     if version == V3:
         n_eps, n_frames = _validate_v3(root, info, vector, errors, checks)
