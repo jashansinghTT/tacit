@@ -134,7 +134,9 @@ def judge(result: str, *, key: str, since: str, uptime_s: int | None, seen: dict
     """(health, why) for one endpoint from this probe and what was seen before; records a good answer in `seen`."""
     rec = seen.get(key) if isinstance(seen.get(key), dict) else {}
     answered = bool(rec.get("ok_at")) and rec.get("since") == since
-    if owner:
+    if owner:   # holding the chip: a request, or (not answered since its container started, still young) its warm-up
+        if not answered and (uptime_s is None or uptime_s < STARTING_GRACE_S):
+            return "starting", "warming up on the chip"
         return "busy", "running a request on the chip"
     if result == "ok" and member_ready is not False:
         seen[key] = {"ok_at": now, "since": since}
