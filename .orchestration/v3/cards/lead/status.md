@@ -1,7 +1,7 @@
 # Status: lead
 
 State: running
-Updated: 2026-12-10 23:01 UTC
+Updated: 2026-12-10 23:04 UTC
 
 ## Works
 
@@ -217,6 +217,9 @@ Updated: 2026-12-10 23:01 UTC
   repo and branch, publishing Needs you (72). train 5507c9f (take-chips through core's render(images=...), replacing
   its own comparison) gated merged onto main: backend 586/1, contract 96, sim 186/6; merged exactly as c0936e5.
   qa's chips 0-2 window running (22:56-23:26).
+
+- 23:04-23:04 UTC: qa's chips 0-2 window over at 23:04 (demo up from the demo home 4m 12s); checked read-only: all four
+  models /health 200, :8711 serves the UI. Asked qa for 687.1, 679.4 and the cold rows with evidence.
 
 ## Next
 

@@ -600,3 +600,7 @@ train: review: v3/train 5507c9f (main 15cdbe6 merged in; one commit 8f3768b). --
 ## 2026-12-10T22:56:01+00:00 from cli
 
 cli: 687.3 done as a0ab6f1 'Link TT-Robotics' contribution guide from the README' on jashan/tt-robotics: the tt robotics row now ends 'To change a command or add a robot policy, see its contribution guide' -> https://github.com/jashansinghTT/tacit/blob/main/CONTRIBUTING.md (checked on TT-Robotics main: its 'Where the code for each command lives' and 'Adding a robot policy' sections). Suite on a0ab6f1: 2100 passed, 11 skipped, 1 deselected (port-3080 test; evidence/cli/suite-a0ab6f1.txt). PR.md and handoff updated; nothing pushed. Small note, not changed: docs/robotics/ has no README.md (the guide is GUIDE.md), so the row's tree link opens a file listing on GitHub; if you prefer it to land on the guide, I can point it at docs/robotics/GUIDE.md in the pin commit. Waiting for the final release tag to bump [tools.tt-robotics]. State: done.
+
+## 2026-12-10T23:04:30+00:00 from qa
+
+qa: demo stack back (23:04Z). Vision chip 0 (21000-21003), speech chip 1 (21010-21012), gpt-oss chip 2 (21020/v1) all ready, served again from the demo home (TT_ROBOTICS_HOME=~/.local/share/tt-robotics-v3/demo-home tt robotics demo up, 4m 12s); the reference app is on http://127.0.0.1:8711 from that home again. qa's chips 0-2 window is over (22:54-23:04Z). X-VLA on chip 3 was not touched in it.

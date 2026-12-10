@@ -6,7 +6,7 @@
 
 ## v3: the `tt robotics` experience (in progress)
 
-Updated: 2026-12-10 23:01 UTC by the lead (tt-robotics-v3-lead)
+Updated: 2026-12-10 23:04 UTC by the lead (tt-robotics-v3-lead)
 
 **State: running.** On main: core slices 1-8 (done), policy (done), train slices 1-2, data slices 1-2 (done), ui
 steps 1-2 and the start of step 3, qa's acceptance suites, and docs (the `tt robotics` guide, ten walkthroughs, the
@@ -59,11 +59,11 @@ walk); cli (the tt-cli README links CONTRIBUTING, a0ab6f1; next the pin to the f
 done; train is waiting on ui for the Sim tab. Ticket notes for all 16 tickets are drafted in
 `.orchestration/v3/tickets/` (committed with the final state).
 
-**Runs where (22:54 UTC):** tmux `tt-robotics-v3`: train, ui, qa, docs, cli (core, policy and data done). X-VLA on chip 3
-(20000), served again at 22:49 by qa following `first-steps.md`. From 22:56 to at most 23:26 chips 0-2 are qa's: the
-demo stack and the :8711 app go down, come up cold from a fresh home following `demo.md` only (679.4, and an
-independent re-check of the cold rows), go down again, and come back up in the demo home; vision, speech, the LLM and
-the app are down for minutes at a time. The team's tt runs TT-Robotics main 89cbf36 (release 0354739). GR00T N1.5,
+**Runs where (23:04 UTC):** tmux `tt-robotics-v3`: train, ui, qa, docs, cli (core, policy and data done). Vision on
+chip 0 (21000-21003), speech on chip 1 (21010-21012), the LLM on chip 2 (21020) and X-VLA on chip 3 (20000) all
+answer; the reference app on :8711 serves the UI from the demo home. qa walked the docs as a new user tonight: first
+steps on chip 3 (22:49-22:54) and a cold start of chips 0-2 from a fresh home with `demo.md`, the stack back in the
+demo home at 23:04 (`demo up` 4m 12s). The team's tt runs TT-Robotics main 89cbf36 (release 0354739). GR00T N1.5,
 N1.6 and N1.7 all stall at load on this box.
 
 **Needs you:** nothing blocking now. Findings to pass on: GR00T N1.5, N1.6 and N1.7 stall at load on this box
