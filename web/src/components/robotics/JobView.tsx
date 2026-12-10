@@ -4,7 +4,7 @@
 import { useEffect, useRef } from 'react'
 import { StatusIndicator, type StatusIndicatorState } from '@tenstorrent/vesper/status-indicator'
 import type { JobStatusV2, JobV2 } from '@/lib/api/types'
-import { isFinal, useJobFeed } from '@/lib/jobs'
+import { reportFinish, useJobFeed, type Reported } from '@/lib/jobs'
 import { CommandBlock } from '@/components/ui/CommandBlock'
 import { Checklist } from '@/components/step/Checklist'
 import { FailureCard } from '@/components/step/FailureCard'
@@ -21,6 +21,7 @@ const STATE: Record<JobStatusV2, { state: StatusIndicatorState; label: string; a
   cancelled: { state: 'cancelled', label: 'Cancelled' },
 }
 
+
 /** What a command's answer means when its non-zero exit is an answer, not a breakdown ("does not fit"). */
 export type Verdict = { state: StatusIndicatorState; label: string; animated?: boolean }
 
@@ -32,10 +33,12 @@ export type Verdict = { state: StatusIndicatorState; label: string; animated?: b
 export function JobView({ jobId, title, onFinished, onRetry, verdict }: { jobId: string; title: string; onFinished?: (job: JobV2) => void; onRetry?: () => void; verdict?: Verdict | null }) {
   const feed = useJobFeed(jobId, true)
   const job = feed.job
-  const fired = useRef<string | null>(null)
+  const fired = useRef<Reported>(null)
   useEffect(() => {
-    if (job && isFinal(job.status) && fired.current !== job.id) {
-      fired.current = job.id
+    if (!job) return
+    const next = reportFinish(fired.current, job)
+    if (next) {
+      fired.current = next
       onFinished?.(job)
     }
   }, [job, onFinished])
