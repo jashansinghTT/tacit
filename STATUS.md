@@ -6,7 +6,7 @@
 
 ## v3: the `tt robotics` experience (in progress)
 
-Updated: 2026-12-10 18:01 UTC by the lead (tt-robotics-v3-lead)
+Updated: 2026-12-10 18:06 UTC by the lead (tt-robotics-v3-lead)
 
 **State: running, nothing merged yet.** The v3 team finishes every ticket of DEVSTACK-673 ("tt robotics", 674-687 and
 706 without the org transfer) inside this repository, with tt-cli as a thin forwarder (`tt robotics …` → `tt-robotics
@@ -25,12 +25,14 @@ gpt-oss-20b (chip 2, :21020, answers; Docker's own healthcheck says "unhealthy")
 so `tt-smi` and `tt model list`/`tt serve` (which call it with no timeout) hung. The cause was GR00T N1.7, spinning on
 chip 3 since 01:49 UTC; policy stopped it through `tt model stop`, chip 3 re-initialised at 17:57:03 UTC, and the
 blocked opens returned. TT-Robotics still never opens a chip to look at it (sysfs; `--hw`/`--device` to tt); a tt-cli
-issue draft is in `.orchestration/v3/tickets/tt-cli-smi-timeout.md`. Downloads run at about 660 KB/s for the whole
-box, so pulls are serialised.
+issue draft is in `.orchestration/v3/tickets/tt-cli-smi-timeout.md`. PyPI is slow here (about 77 KB/s per stream);
+the Hub is fast (about 10 MB/s for model weights).
 
 **Progress:** cli has the forwarder (d5100e4) and `pipeline_tag` in `tt model list --json` (3e4f64c, the six
 Hub-tagged robotics bundles) on `jashan/tt-robotics`; its integration tt is in staging. core's `list` reads the device
-from sysfs (`--hw p300x2`, 0.6 s). policy has the four bundles' server code (no weights) at pinned revisions.
+from sysfs (`--hw p300x2`, 0.6 s). policy's slice 1 is committed on `v3/policy` (contract, schemas, fixtures for all
+four bundles, the reference server on the contract, `spec`, `check`); GR00T N1.6 is being served on chip 3 since
+18:01 UTC (image loaded, weights downloading).
 
 **Needs you:** nothing now. Later: push and tag, the tt-cli PR (and the tt-smi timeout issue), the org moves, Jira
 updates (drafts in `.orchestration/v3/tickets/`).

@@ -1,7 +1,7 @@
 # Status: lead
 
 State: running
-Updated: 2026-12-10 18:02 UTC
+Updated: 2026-12-10 18:06 UTC
 
 ## Works
 
@@ -25,6 +25,10 @@ Updated: 2026-12-10 18:02 UTC
   committed (d583d2f); router rule folded into v3 D20 and relayed to policy, train, ui. core's slice 1 (675) code is
   done, waiting on its venv for the gate.
 - `.gitignore`'s `data/` rule had left the data card untracked; re-included cards/data and evidence/data (287323a).
+- policy (18:05 UTC): N1.7 stop evidence in `evidence/policy/chip3-n17-stop.log` and `bundles-on-qb2.md`; GR00T N1.6
+  serving on chip 3 since 18:01 UTC (`--device-id 3`, image loaded, weights at ~10 MB/s); slice 1 committed on
+  v3/policy (d787916, 7ae014b, fa0f7c4), tests so far on a borrowed interpreter. Chip 3 not lent to train until
+  policy's first hardware result. D19's bandwidth note corrected (Hub fast, PyPI slow).
 
 ## Next
 

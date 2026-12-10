@@ -133,6 +133,8 @@ Numbered, newest last, one paragraph each: what was decided and why. Cite them a
     and resets with tt-smi if SIGTERM does not work; that reset may block too). If the opens stay blocked after it is
     gone, a driver reset or reboot is the user's (Needs you), never ours on a shared box. Downloads run at about
     660 KB/s for the whole box (PyPI about 77 KB/s per stream at 17:50 UTC): one large pull at a time, started early.
+    Corrected 18:06 UTC: the Hub is fast (policy's GR00T N1.6 weights came at about 10 MB/s); PyPI is the slow
+    source, so Python installs are what to plan around.
 
 20. **Shared entry files have one owner and fixed first bytes (policy, 2026-12-10).** `cli/__init__.py` belongs to core
     and registers every planned card module that exists, so other cards never edit it; the new
