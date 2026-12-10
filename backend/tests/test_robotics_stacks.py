@@ -354,3 +354,28 @@ def test_api_lists_the_stacks_and_starts_and_stops_them_as_jobs(box, monkeypatch
     assert ran == [(["tt", "robotics", "serve", "--stack", "policy-perception", "--json"], "serve"),
                    (["tt", "robotics", "stop", "--stack", "policy-perception", "--json"], "stop")]
     assert c.post("/api/robotics/serve", json={"stack": "nope"}).status_code == 404
+
+
+def test_api_dry_run_runs_the_plan_only_command_and_it_starts_nothing(box, monkeypatch):
+    """The API's dry run is `serve --stack X --dry-run --json`; run that command as the job would: nothing starts."""
+    a = FastAPI()
+    a.include_router(robotics_api.router)
+    c = TestClient(a)
+    ran = []
+
+    class Job:
+        def __init__(self, argv):
+            self.cli = " ".join(x for x in argv if x != "--json")
+
+        def to_dict(self):
+            return {"id": "job_1", "cli": self.cli}
+    monkeypatch.setattr(jobs, "run_command", lambda argv, kind: ran.append(argv) or Job(argv))
+    r = c.post("/api/robotics/serve", json={"stack": "policy-perception", "dry_run": True})
+    assert r.status_code == 200 and r.json()["command"] == "tt robotics serve --stack policy-perception --dry-run"
+    res = _invoke(*ran[0][2:])                       # what the job runs, in-process
+    assert res.exit_code == 0 and json.loads(res.stdout)["dry_run"] is True
+    assert box.deploys and all("--print" in d for d in box.deploys) and box.containers == []
+    for field in ({"port": 9000}, {"device_id": 1}, {"profile": "p150"}, {"yes": True}, {"offline": True}):
+        r = c.post("/api/robotics/serve", json={"stack": "policy-perception", **field})
+        assert r.status_code == 400 and "cannot be used with a stack" in r.json()["error"]["message"]
+    assert len(ran) == 1

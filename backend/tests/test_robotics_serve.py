@@ -177,6 +177,15 @@ def test_json_dry_run_is_tt_s_plan(tt):
     assert out["ok"] and out["dry_run"] and out["plan"]["backend"] == "tt-model (bundle)"
 
 
+def test_a_model_dry_run_runs_only_tt_serve_dry_run(tt):
+    """Lead 21:25Z: `serve MODEL --dry-run` is tt's own plan: one `tt serve … --dry-run`, nothing else runs."""
+    tt.serves(out={"backend": "tt-model (bundle)", "command": "tt-model --verbose serve x --detach"})
+    for extra in ([], ["--json"]):
+        assert _invoke("serve", GR00T, "--device-id", "3", "--dry-run", *extra).exit_code == 0
+    assert tt.serve_calls and all("--dry-run" in c for c in tt.serve_calls)
+    assert [c for c in tt.calls if c[:1] != ["serve"] and c[:2] != ["model", "list"]] == []
+
+
 # ------------------------------------------------------------------------------------------ the API
 @pytest.fixture()
 def api(tt):
@@ -220,6 +229,8 @@ def test_api_starts_the_serve_command_as_a_job(api, monkeypatch):
     r = c.post("/api/robotics/serve", json={"model": GR00T, "device_id": 3})
     assert r.status_code == 200 and r.json()["command"] == f"tt robotics serve {GR00T} --device-id 3"
     assert ran == [(["tt", "robotics", "serve", GR00T, "--device-id", "3", "--json"], "serve")]
+    r = c.post("/api/robotics/serve", json={"model": GR00T, "dry_run": True})
+    assert r.status_code == 200 and ran[-1] == (["tt", "robotics", "serve", GR00T, "--dry-run", "--json"], "serve")
 
 
 # ---------------------------------------------------------------------------------- the job runner
