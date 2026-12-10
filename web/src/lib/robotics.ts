@@ -1,0 +1,201 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: 2025-2026 Tenstorrent USA, Inc.
+
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { request } from './api/client'
+import type { JobV2 } from './api/types'
+
+/*
+ * The Robotics section's data (v3 CONTRACT 2 and 3, `/api/robotics/*`). Instant reads return data; actions
+ * return `{job}` whose `cli` is the exact `tt robotics …` command it runs (v3 D11). The UI never builds a
+ * command string: every command on screen comes from a response.
+ */
+
+/** `tt robotics list`: one row per bundle in tt's catalog (policies) or this repository's recipe (perception). */
+export interface ModelRow {
+  id: string
+  name: string
+  role: 'policy' | 'perception' | (string & {})
+  hardware: string[]
+  runs_here: boolean
+  cached: boolean
+  /** tt's catalog says Tenstorrent verified it; an unverified bundle asks before it serves. */
+  verified: boolean
+  source: string
+  size_gb: number | null
+  /** `tt robotics serve <id>` */
+  command: string
+}
+
+export type Health = 'ready' | 'busy' | 'starting' | 'down'
+
+/** `tt robotics status`: one row per model; a co-host member is its own row with its own endpoint. */
+export interface RunningModel {
+  name: string
+  model: string
+  role: string
+  /** The co-host group (one container) this model shares, if any. */
+  group: string | null
+  chips: number[]
+  endpoint: string | null
+  health: Health
+  uptime_s: number | null
+  container: string | null
+  /** The deployment (stack file) that started it, if any. */
+  stack: string | null
+  started_by: 'tt-robotics' | 'tt' | 'other' | (string & {})
+  commands: { logs?: string; stop?: string } & Record<string, string | undefined>
+}
+
+export interface AppInfo {
+  running: boolean
+  url?: string | null
+  version?: string | null
+  /** `tt robotics demo status` */
+  command?: string | null
+}
+
+export interface StatusResponse {
+  models: RunningModel[]
+  app: AppInfo | null
+  command?: string
+}
+
+export interface StackInstance {
+  name: string
+  model: string
+  chips: number[]
+  port: number | null
+}
+
+/** A shipped stack file (`stacks/*.yaml`, tt-model deployment YAML) and how much of it runs. */
+export interface StackInfo {
+  name: string
+  path: string
+  description?: string | null
+  instances: StackInstance[]
+  state: 'up' | 'partial' | 'down'
+  commands: { serve: string; stop: string; status?: string }
+}
+
+export interface CatalogResponse {
+  models: ModelRow[]
+  command?: string
+}
+
+export interface ServeBody {
+  model?: string
+  stack?: string
+  /** Answers tt's confirmation for an unverified bundle (`--yes`). */
+  yes?: boolean
+  offline?: boolean
+}
+
+export interface LogsResponse {
+  lines: (string | { text: string; level?: string; t?: number })[]
+  command?: string
+}
+
+const qs = (params: Record<string, string | number | boolean | undefined>) => {
+  const p = new URLSearchParams()
+  for (const [k, v] of Object.entries(params)) if (v !== undefined && v !== false && v !== '') p.set(k, String(v === true ? 1 : v))
+  const s = p.toString()
+  return s ? `?${s}` : ''
+}
+
+export const robotics = {
+  models: (f: { all?: boolean; cached?: boolean } = {}) => request<CatalogResponse>(`/api/robotics/models${qs(f)}`),
+  status: () => request<StatusResponse>('/api/robotics/status'),
+  stacks: () => request<{ stacks: StackInfo[] }>('/api/robotics/stacks'),
+  serve: (body: ServeBody) => request<{ job: JobV2 }>('/api/robotics/serve', { method: 'POST', body }),
+  stop: (body: { name?: string; stack?: string }) => request<{ job: JobV2 }>('/api/robotics/stop', { method: 'POST', body }),
+  logs: (name: string, tail = 200) => request<LogsResponse>(`/api/robotics/logs/${encodeURIComponent(name)}${qs({ tail })}`),
+}
+
+export const qkr = {
+  models: (f: { all?: boolean; cached?: boolean }) => ['robotics', 'models', f.all ?? false, f.cached ?? false] as const,
+  status: ['robotics', 'status'] as const,
+  stacks: ['robotics', 'stacks'] as const,
+  logs: (name: string) => ['robotics', 'logs', name] as const,
+}
+
+export function useCatalog(f: { all?: boolean; cached?: boolean } = {}) {
+  return useQuery({ queryKey: qkr.models(f), queryFn: () => robotics.models(f), staleTime: 30_000 })
+}
+
+/** What runs now; polled faster while something is starting. */
+export function useRunning() {
+  return useQuery({
+    queryKey: qkr.status,
+    queryFn: robotics.status,
+    refetchInterval: (q) => (q.state.data?.models.some((m) => m.health === 'starting') ? 2000 : 5000),
+  })
+}
+
+export function useStacks() {
+  return useQuery({ queryKey: qkr.stacks, queryFn: robotics.stacks, refetchInterval: 10_000 })
+}
+
+/** A model's container log, re-read every two seconds while `enabled` (the Logs dialog is open). */
+export function useModelLogs(name: string | null) {
+  return useQuery({
+    queryKey: qkr.logs(name ?? ''),
+    queryFn: () => robotics.logs(name!, 500),
+    enabled: Boolean(name),
+    refetchInterval: 2000,
+  })
+}
+
+/** After a serve or stop job ends, what runs (and so every stack's state) has changed. */
+export function useRefreshRunning() {
+  const qc = useQueryClient()
+  return () => {
+    void qc.invalidateQueries({ queryKey: qkr.status })
+    void qc.invalidateQueries({ queryKey: qkr.stacks })
+    void qc.invalidateQueries({ queryKey: ['robotics', 'models'] })
+  }
+}
+
+export function useServe() {
+  return useMutation({ mutationFn: (body: ServeBody) => robotics.serve(body).then((r) => r.job) })
+}
+
+export function useStop() {
+  return useMutation({ mutationFn: (body: { name?: string; stack?: string }) => robotics.stop(body).then((r) => r.job) })
+}
+
+// ---------------------------------------------------------------------------------------------- display
+
+export const HEALTH_LABEL: Record<Health, string> = { ready: 'Ready', busy: 'Busy', starting: 'Starting', down: 'Down' }
+
+/** `chip 3`, `chips 0-1`, `CPU` (a reference server holds no chip). */
+export function chipsLabel(chips: number[]): string {
+  if (chips.length === 0) return 'CPU'
+  const sorted = [...chips].sort((a, b) => a - b)
+  const contiguous = sorted.every((c, i) => i === 0 || c === sorted[i - 1] + 1)
+  if (sorted.length === 1) return `chip ${sorted[0]}`
+  return contiguous ? `chips ${sorted[0]}-${sorted[sorted.length - 1]}` : `chips ${sorted.join(', ')}`
+}
+
+/** The other models a stop takes down with this one: the members of its co-host group. */
+export function stopsWith(model: RunningModel, all: RunningModel[]): RunningModel[] {
+  if (!model.group) return []
+  return all.filter((m) => m.group === model.group && m.name !== model.name && m.container === model.container)
+}
+
+/** Which catalog rows already run, by bundle id. */
+export function runningById(all: RunningModel[] | undefined): Map<string, RunningModel> {
+  return new Map((all ?? []).map((m) => [m.model, m]))
+}
+
+/**
+ * Log lines from the API as LogViewer lines (`n` counts from 1). A container's log is plain text with no
+ * level or time of its own: none is invented, only errors and warnings are marked so they stand out.
+ */
+export function toLogLines(lines: LogsResponse['lines']) {
+  return lines.map((l, i) =>
+    typeof l === 'string'
+      ? { n: i + 1, t: 0, level: /\b(error|exception|traceback)\b/i.test(l) ? 'error' : /\bwarn(ing)?\b/i.test(l) ? 'warn' : '', text: l }
+      : { n: i + 1, t: l.t ?? 0, level: l.level ?? '', text: l.text },
+  )
+}

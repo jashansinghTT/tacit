@@ -10,6 +10,7 @@ import { seedRobot } from './robot2'
 import { pointCloud, SCENE_DURATION, trackAt, twinAt } from './scene'
 import { silentWav } from './audio'
 import { render } from './commands'
+import { roboticsRoutes } from './robotics'
 
 type Handler = (ctx: {
   m: RegExpMatchArray
@@ -203,6 +204,8 @@ const routes: [string, RegExp, Handler][] = [
   ['GET', /^\/api\/health$/, () => ({ ok: true, version: '2.0.0b1', home: '/home/tt-robotics/.tt-robotics', data: '/home/tt-robotics/.tt-robotics/data', recipe: 'default', pid: 41233 })],
   ['GET', /^\/api\/box$/, () => ({ ...mockBox(), ps_command: 'tt model ps' })],
   ...v2Routes(skillOr404, mockBox),
+  // v3 CONTRACT 3: the Robotics section
+  ...roboticsRoutes(),
   ['GET', /^\/api\/users$/, () => users],
   // `localStorage['tt-robotics.mock.nosamples'] = '1'`: a box whose setup has not fetched the samples yet
   ['GET', /^\/api\/samples$/, () => (localStorage.getItem('tt-robotics.mock.nosamples') ? [] : samples)],
