@@ -1,0 +1,136 @@
+{
+ "codebase_version": "v2.1",
+ "robot_type": "fixture",
+ "fps": 15,
+ "features": {
+  "observation.state.eef_9d": {
+   "dtype": "float32",
+   "shape": [
+    9
+   ],
+   "names": [
+    "eef_9d_0",
+    "eef_9d_1",
+    "eef_9d_2",
+    "eef_9d_3",
+    "eef_9d_4",
+    "eef_9d_5",
+    "eef_9d_6",
+    "eef_9d_7",
+    "eef_9d_8"
+   ]
+  },
+  "observation.state.joint_position": {
+   "dtype": "float32",
+   "shape": [
+    6
+   ],
+   "names": [
+    "joint_position_0",
+    "joint_position_1",
+    "joint_position_2",
+    "joint_position_3",
+    "joint_position_4",
+    "joint_position_5"
+   ]
+  },
+  "action.gripper_position": {
+   "dtype": "float32",
+   "shape": [
+    1
+   ],
+   "names": [
+    "gripper_position_0"
+   ]
+  },
+  "action.joint_position": {
+   "dtype": "float32",
+   "shape": [
+    6
+   ],
+   "names": [
+    "joint_position_0",
+    "joint_position_1",
+    "joint_position_2",
+    "joint_position_3",
+    "joint_position_4",
+    "joint_position_5"
+   ]
+  },
+  "observation.images.exterior_image_1_left": {
+   "dtype": "image",
+   "shape": [
+    72,
+    96,
+    3
+   ],
+   "names": [
+    "height",
+    "width",
+    "channel"
+   ]
+  },
+  "observation.images.top": {
+   "dtype": "image",
+   "shape": [
+    72,
+    128,
+    3
+   ],
+   "names": [
+    "height",
+    "width",
+    "channel"
+   ]
+  },
+  "timestamp": {
+   "dtype": "float32",
+   "shape": [
+    1
+   ],
+   "names": null
+  },
+  "frame_index": {
+   "dtype": "int64",
+   "shape": [
+    1
+   ],
+   "names": null
+  },
+  "episode_index": {
+   "dtype": "int64",
+   "shape": [
+    1
+   ],
+   "names": null
+  },
+  "index": {
+   "dtype": "int64",
+   "shape": [
+    1
+   ],
+   "names": null
+  },
+  "task_index": {
+   "dtype": "int64",
+   "shape": [
+    1
+   ],
+   "names": null
+  }
+ },
+ "total_episodes": 1,
+ "total_frames": 16,
+ "total_tasks": 1,
+ "chunks_size": 1000,
+ "splits": {
+  "train": "0:1"
+ },
+ "total_videos": 0,
+ "total_chunks": 1,
+ "data_path": "data/chunk-{episode_chunk:03d}/episode_{episode_index:06d}.parquet",
+ "video_path": null,
+ "tt_robotics": {
+  "fixture": "tests/fixtures/datasets/make.py"
+ }
+}

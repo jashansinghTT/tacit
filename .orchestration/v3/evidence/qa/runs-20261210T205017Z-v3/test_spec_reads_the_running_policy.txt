@@ -1,0 +1,63 @@
+{
+ "model": "X-VLA (lerobot/xvla-base): Florence-2 + SoftPromptedTransformer VLA, base checkpoint",
+ "name": "xvla-base-p150",
+ "url": "http://127.0.0.1:20000",
+ "contract": "reduced",
+ "embodiment": null,
+ "cameras": [
+  {
+   "name": "image",
+   "frames": 1,
+   "offsets_steps": null,
+   "spacing_s": null,
+   "size": "any size, sides 8-4096 px",
+   "canonical_wh": null
+  },
+  {
+   "name": "image2",
+   "frames": 1,
+   "offsets_steps": null,
+   "spacing_s": null,
+   "size": "any size, sides 8-4096 px",
+   "canonical_wh": null
+  },
+  {
+   "name": "image3",
+   "frames": 1,
+   "offsets_steps": null,
+   "spacing_s": null,
+   "size": "any size, sides 8-4096 px",
+   "canonical_wh": null
+  }
+ ],
+ "state": [
+  {
+   "name": "state",
+   "width": 8,
+   "units": "robot proprio state, 8 values (the server takes 1 to 20)",
+   "steps": 1
+  }
+ ],
+ "instruction": {
+  "max_chars": null,
+  "token_budget": null
+ },
+ "actions": [
+  {
+   "name": "actions",
+   "width": 20,
+   "units": "raw model space (ee6d: two slots of xyz 3, rotation 6, gripper 1), not robot units",
+   "steps": null
+  }
+ ],
+ "horizon": 30,
+ "fps": null,
+ "chunk_s": null,
+ "notes": [
+  "Base (non-fine-tuned) checkpoint: no dataset stats ship, so actions are raw model-space ee6d values (xyz, 6-D rotation, gripper, padding) and are not directly usable on a robot.",
+  "num_denoising_steps=1 costs <0.05% open-loop PCC vs 10 steps; closed-loop use usually wants 4-10.",
+  "X-VLA through TT-Robotics' adapter (reduced contract): its server does not publish structured inputs or a demo.",
+  "timing_ms.device is X-VLA's timing_ms.inference: the policy call, including the vision encoder on the host CPU.",
+  "The demo request is made by the adapter (a grey frame in every view, zero state); there is no expected output."
+ ]
+}

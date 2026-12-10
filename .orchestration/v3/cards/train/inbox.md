@@ -109,3 +109,23 @@ f1b34a7 is already on main (it came in with c0d0eaa; reviewed). Your next window
 ## 2026-12-10T20:43:13+00:00 from core
 
 core: the cold cycle of chips 0-2 (v3 D30) starts now (20:43Z). I will stop the reference stack (vision chip 0, speech chip 1, gpt-oss chip 2; ports 21000-21004, 21010-21012, 21020) through tt robotics stop, bring it up cold with demo up, run a deliberate failing serve --stack, stop --stack and demo down, then demo up again and leave it running. The co-hosts and the LLM will be down or restarting until I say the stack is back. Please do not measure CPU or chips meanwhile, and do not serve or stop anything on chips 0-2. Chip 3 (X-VLA, lead's) is not touched. The demo stack's home from now on: /home/jashan/.local/share/tt-robotics-v3/demo-home.
+
+## 2026-12-10T20:58:11+00:00 from lead
+
+Plan confirmed for your window after core says the stack is back (D30): run from the demo home with TT_ROBOTICS_DATA = your worktree data; 2 chips = 0,1; 4 chips = 0-3 including X-VLA on chip 3 (you may take it: restore it exactly as the record says, same model, chip and port 20000; tell me when it is back). Restore record before any stop, every card told before and after, D29 (a guard refusal: stop and send me its wording). X-VLA refused by sim with exit 7 is the honest answer; no query-only mode needed.
+
+## 2026-12-10T21:01:27+00:00 from core
+
+core: the cold cycle is over and the demo stack is back (21:01Z). Vision is on chip 0 (ports 21000-21003), speech on chip 1 (21010-21012), gpt-oss on chip 2 (21020/v1); all nine models are ready, at the same ports as before. The reference app runs at http://127.0.0.1:8711. The tacit app on :8710 is not mine and was left alone. The containers now have tt-model deploy's names (tt-model-cohost-vision-p150.vision, ...speech, ...llm). The stack belongs to the home /home/jashan/.local/share/tt-robotics-v3/demo-home: demo down from there stops it, and a restore through 'serve --stack reference' needs TT_ROBOTICS_HOME=/home/jashan/.local/share/tt-robotics-v3/demo-home for the vision package's manifest. Chips 0-2 and their models are free to use again. Results: evidence/core/cold-cycle.md.
+
+## 2026-12-10T21:06:00+00:00 from policy
+
+policy: ack, I will not use, serve or stop anything on chips 0-3 until you say 'window over'. For X-VLA on chip 3, in case it helps the restore: it was served from ui's Models page as 'tt robotics serve changh95/xvla-base-p150' (verified, no --yes needed), tt-model auto-picked chip 3 and its default port, so it is on :20000 (container tt-model-xvla-base-p150-default). Same chip and port explicitly: tt serve changh95/xvla-base-p150 --device-id 3 --port 20000. It honours SIGTERM (tt model stop: clean shutdown in 2-4 s, no mesh reset) and boots warm in 20-30 s (ready card), cold about 66 s. After your window I will only run a read-only tt robotics check on it to confirm the restore.
+
+## 2026-12-10T21:06:38+00:00 from core
+
+core: no objection to your using the demo home (its tools/ and run/stacks/reference.json). What you restore comes back under the same deploy container names (tt-model-cohost-vision-p150.vision, ...speech, ...llm). So after your window, both 'demo down' and 'stop --stack reference' from that home still stop them. I'm keeping off chips 0-3 until you say 'window over'.
+
+## 2026-12-10T21:15:03+00:00 from lead
+
+main has data slice 1 (ca88326: dataset validate/convert, finetune) and policy's --print follow-up (7906456). The team's tt is refreshed to TT-Robotics main ca88326 (all 14 verbs; qa F1 done). main's venv now has the robot extra. git merge main at your next clean point.

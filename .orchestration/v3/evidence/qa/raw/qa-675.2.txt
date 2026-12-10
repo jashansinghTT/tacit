@@ -1,0 +1,50 @@
+Thu Dec 10 08:42:48 PM UTC 2026
+                                                                                
+ Usage: tt robotics list [OPTIONS]                                              
+                                                                                
+ Robotics models you can serve on this box, from tt's catalog.                  
+                                                                                
+ Robot policies are the catalog's bundles whose Hub pipeline_tag is robotics;   
+ the perception models the                                                      
+ reference app uses (HaMeR, Gaze-LLE, RF-DETR, VGGT, Whisper) are listed with   
+ role perception. Verified                                                      
+ bundles are marked; an unverified one asks for confirmation before it serves.  
+                                                                                
+╭─ Options ────────────────────────────────────────────────────────────────────╮
+│ --all              <bool>  Every robotics model on every device, not just    │
+│                            this box's.                                       │
+│ --cached           <bool>  Only models whose weights are on this box.        │
+│ --refresh          <bool>  Read tt's catalog again now (a copy is kept for   │
+│                            10 minutes).                                      │
+│ --json             <bool>  Print the list as JSON on stdout.                 │
+│ --help     -h      <bool>  Show this message and exit.                       │
+╰──────────────────────────────────────────────────────────────────────────────╯
+
+exit 0
+ ✓ tt's model catalog  17 robotics models for p300x2  2.0s
+MODEL                                  NAME                               ROLE        HARDWARE     CACHED  VERIFIED
+changh95/diffusion-planner-p150        diffusion planner                  policy      p150         no      unverified
+changh95/GR00T-N1.5-3B-p150            GR00T N1.5 3B                      policy      p150         yes     ✓ verified
+changh95/GR00T-N1.6-3B-p150            GR00T N1.6 3B                      policy      p150         yes     ✓ verified
+changh95/GR00T-N1.7-3B-p150            GR00T N1.7 3B                      policy      p150         yes     ✓ verified
+changh95/meteor-p150                   meteor                             policy      p150         no      unverified
+changh95/pi05-base-p150                pi05 base                          policy      p150         no      unverified
+changh95/pi05-base-p300x2              pi05 base                          policy      p300,p300x2  no      unverified
+changh95/rdt2-base-p150                rdt2 base                          policy      p150         no      unverified
+changh95/RLDX-1-PT-IMG-p150            RLDX 1 PT IMG                      policy      p150         no      ✓ verified
+changh95/RLDX-1-PT-p150                RLDX 1 PT                          policy      p150         no      ✓ verified
+changh95/vla-jepa-base-p150            vla jepa base                      policy      p150         no      unverified
+changh95/xvla-base-p150                xvla base                          policy      p150         yes     ✓ verified
+changh95/hamer-p150                    HaMeR                              perception  p150         yes     ✓ verified
+changh95/gaze-lle-p150                 Gaze-LLE                           perception  p150         yes     ✓ verified
+changh95/rf-detr-p150                  RF-DETR                            perception  p150         yes     ✓ verified
+changh95/vggt-1b-p150                  VGGT-1B                            perception  p150         yes     ✓ verified
+jashansinghTT/cohost-speech-blackhole  Whisper large-v3 (Speech co-host)  perception  p150         yes     unverified
+   An unverified bundle asks for confirmation before it serves (--yes skips it).
+   From tt model list --include-unverified --json --hw p300x2, read just now (--refresh reads it again).
+→ Serve one: tt robotics serve MODEL
+
+real	0m2.331s
+user	0m1.321s
+sys	0m0.158s
+exit 0
