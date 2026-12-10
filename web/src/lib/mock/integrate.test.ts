@@ -2,7 +2,7 @@
 // SPDX-FileCopyrightText: 2025-2026 Tenstorrent USA, Inc.
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import type { JobV2 } from '../api/types'
+import type { JobFailure, JobV2 } from '../api/types'
 import type { BenchResult, CheckResult, SimResult, Spec } from '../robotics'
 import { snapshot2 } from './jobs2'
 import { integrateRoutes } from './integrate'
@@ -50,7 +50,7 @@ describe('mock /api/robotics integrate', () => {
 
   it('checks the demo request and passes, with a curl and the CPU timing', () => {
     const j = job('/api/robotics/check', { model: 'reference-policy' })
-    expect(j.cli).toBe('tt robotics check reference-policy --json')
+    expect(j.cli).toBe('tt robotics check reference-policy')
     at(30)
     const done = snapshot2(j.id)!
     expect(done.status).toBe('done')
@@ -59,24 +59,33 @@ describe('mock /api/robotics integrate', () => {
     expect(r.curl).toMatch(/^curl -sS -X POST http:\/\/127\.0\.0\.1:21040\/predict /)
   })
 
-  it('names the wrong field of an observation and sends nothing; the job fails with the result', () => {
+  it('names the wrong fields of an observation and sends nothing: a failed job with its card and its CheckResult (core 23e769f)', () => {
     const j = job('/api/robotics/check', { model: 'reference-policy', observation: { images: { cam: 'x' }, state: { obs: [1, 2, 3] } } })
-    expect(j.cli).toMatch(/^tt robotics check reference-policy --observation \S+\.json --json$/)
+    expect(j.cli).toMatch(/^tt robotics check reference-policy --observation \S+\.json$/)
     at(30)
     const done = snapshot2(j.id)!
     expect(done.status).toBe('failed')
-    const r = done.result as unknown as CheckResult
-    expect(r.ok).toBe(false)
-    expect(r.sent).toBe(false)
-    expect(r.errors).toEqual([
-      expect.objectContaining({ field: 'images.cam', problem: 'unexpected camera' }),
-      expect.objectContaining({ field: 'state.obs', problem: 'wrong state width', expected: '25 values', got: '3 values' }),
-    ])
+    // core's runner keeps the failed command's own --json document as the result (23e769f)
+    expect(done.result).toMatchObject({ ok: false, sent: false, errors: [expect.objectContaining({ field: 'images.cam' }), expect.objectContaining({ field: 'state.obs', expected: '25', got: '3' })] })
+    const card = done.error as JobFailure
+    expect(card.cause).toBe('Check failed: 2 problem(s) with reference-policy')
+    expect(card.detail).toBe('images.cam: unexpected camera; expected no cameras; got cam\nstate.obs: wrong state width; expected 25; got 3')
+    expect(card.consequence).toBe('The observation was not sent.')
+  })
+
+  it('a build without core 23e769f keeps a failed check result empty (the card still names the fields)', () => {
+    localStorage.setItem('tt-robotics.mock.failed-result', 'empty')
+    const j = job('/api/robotics/check', { model: 'reference-policy', observation: { images: {}, state: { obs: [1, 2, 3] } } })
+    at(30)
+    const done = snapshot2(j.id)!
+    expect(done.status).toBe('failed')
+    expect(done.result).toEqual({})
+    expect((done.error as JobFailure).detail).toBe('state.obs: wrong state width; expected 25; got 3')
   })
 
   it('benches quiet and under load side by side, with the control rate at the robot rate', () => {
     const j = job('/api/robotics/bench', { model: 'reference-policy', n: 20, control_hz: 30, load: true })
-    expect(j.cli).toBe('tt robotics bench reference-policy --requests 20 --control-hz 30 --load --json')
+    expect(j.cli).toBe('tt robotics bench reference-policy --requests 20 --control-hz 30 --load')
     at(60)
     const r = snapshot2(j.id)!.result as unknown as BenchResult
     expect(r.n).toBe(20)
@@ -88,10 +97,11 @@ describe('mock /api/robotics integrate', () => {
 
   it('runs the closed loop as a smoke test: no task check, a video', () => {
     const j = job('/api/robotics/sim', { model: 'reference-policy', episodes: 2 })
-    expect(j.cli).toBe('tt robotics sim reference-policy --episodes 2 --json')
+    expect(j.cli).toBe('tt robotics sim reference-policy --episodes 2')
     at(30)
     const r = snapshot2(j.id)!.result as unknown as SimResult
-    expect(r).toMatchObject({ kind: 'policy', episodes: 2, check: null, video: '/mock/sim/policy-loop.mp4' })
+    expect(r).toMatchObject({ kind: 'policy', episodes: 2, check: null, video_url: '/mock/sim/policy-loop.mp4' })
+    expect(r.video).toMatch(/^\/home\/.*policy-loop\.mp4$/)
   })
 
   it('a build with only the catalog has none of these routes', () => {

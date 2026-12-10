@@ -148,15 +148,50 @@ def test_json_is_one_result_built_from_tt_s_ready_payload(tt, monkeypatch):
     tt.serves(out={"model": GR00T, "backend": "tt-model", "endpoint": "http://127.0.0.1:20000/v1",
                    "container": "tt-model-gr00t-n1.6-3b-p150-default", "ready_seconds": 412.0})
     monkeypatch.setattr(serving, "running_container", lambda model, container=None: board.Container(
-        name=container, running=True, chips=[3], labels={"org.tenstorrent.tt-model": "gr00t-n1.6-3b-p150"}))
+        name="tt-model-gr00t-n1.6-3b-p150-default", running=True, chips=[3],
+        labels={"org.tenstorrent.tt-model": "gr00t-n1.6-3b-p150"}))
+    from tt_robotics.robotics import running
+    row = running.RunningModel(name="gr00t-n1.6-3b-p150", model=GR00T, role="policy", group=None, chips=[3],
+                               endpoint="http://127.0.0.1:20000", health="ready", why="answers", uptime_s=5,
+                               container="tt-model-gr00t-n1.6-3b-p150-default", stack=None, started_by="tt")
+    monkeypatch.setattr(running, "running", lambda probe=True: [row])
     res = _invoke("serve", GR00T, "--device-id", "3", "--json")
     assert res.exit_code == 0, res.stderr
     out = json.loads(res.stdout)
+    # the endpoint is status's: a policy server is not OpenAI, so no /v1 (policy's browser serve, lead 20:41Z)
     assert {k: out[k] for k in ("ok", "name", "model", "chips", "endpoint", "container", "ready")} == {
-        "ok": True, "name": "gr00t-n1.6-3b-p150", "model": GR00T, "chips": [3], "endpoint": "http://127.0.0.1:20000/v1",
+        "ok": True, "name": "gr00t-n1.6-3b-p150", "model": GR00T, "chips": [3], "endpoint": "http://127.0.0.1:20000",
         "container": "tt-model-gr00t-n1.6-3b-p150-default", "ready": True}
-    assert out["command"] == f"tt serve {GR00T} --device-id 3 --json" and out["tt"]["ready_seconds"] == 412.0
-    assert tt.serve_calls[-1] == ["serve", GR00T, "--device-id", "3", "--json"]
+    assert out["command"] == f"tt serve {GR00T} --device-id 3" and out["tt"]["ready_seconds"] == 412.0
+    assert tt.serve_calls[-1] == ["serve", GR00T, "--device-id", "3"]       # tt without --json: it shows its progress
+
+
+def test_json_passes_tt_s_progress_on_as_it_comes(tt, monkeypatch):
+    """A serve job's log is this command's stderr: tt's boot progress must be in it, not only the end."""
+    monkeypatch.setattr(serving, "running_container", lambda model, container=None: None)
+    res = _invoke("serve", GR00T, "--json")
+    assert res.exit_code == 0 and "tt serve: booting" in res.stderr
+    assert json.loads(res.stdout)["ok"] is True
+
+
+def test_json_reads_tt_s_error_panel_when_tt_prints_no_json(tt, tmp_path):
+    """Without --json tt draws its error as a panel on stderr; that is the card."""
+    exe = tmp_path / "tt"
+    exe.write_text(f"""#!{sys.executable}
+import sys
+print("╭─ error [USAGE] ──────────────────────────────────────────╮", file=sys.stderr)
+print("│ Refusing to serve unverified bundle {SPEECH} without confirmation. │", file=sys.stderr)
+print("│ stdin is not a terminal, so there is no way to ask.      │", file=sys.stderr)
+print("│ → Re-run with --yes to serve it anyway.                  │", file=sys.stderr)
+print("╰──────────────────────────────────────────────────────────╯", file=sys.stderr)
+sys.exit(2)
+""")
+    res = _invoke("serve", SPEECH, "--json")
+    assert res.exit_code == 2
+    err = json.loads(res.stdout)["error"]
+    assert err["cause"] == f"Refusing to serve unverified bundle {SPEECH} without confirmation."
+    assert err["detail"] == "stdin is not a terminal, so there is no way to ask."
+    assert err["actions"] == [{"label": "Re-run with --yes to serve it anyway.", "kind": "command"}]
 
 
 def test_json_turns_tt_s_refusal_into_a_failure_card_with_tt_s_exit_code(tt):
@@ -175,6 +210,15 @@ def test_json_dry_run_is_tt_s_plan(tt):
     tt.serves(out={"backend": "tt-model (bundle)", "command": "tt-model --verbose serve x --detach"})
     out = json.loads(_invoke("serve", GR00T, "--dry-run", "--json").stdout)
     assert out["ok"] and out["dry_run"] and out["plan"]["backend"] == "tt-model (bundle)"
+
+
+def test_a_model_dry_run_runs_only_tt_serve_dry_run(tt):
+    """Lead 21:25Z: `serve MODEL --dry-run` is tt's own plan: one `tt serve … --dry-run`, nothing else runs."""
+    tt.serves(out={"backend": "tt-model (bundle)", "command": "tt-model --verbose serve x --detach"})
+    for extra in ([], ["--json"]):
+        assert _invoke("serve", GR00T, "--device-id", "3", "--dry-run", *extra).exit_code == 0
+    assert tt.serve_calls and all("--dry-run" in c for c in tt.serve_calls)
+    assert [c for c in tt.calls if c[:1] != ["serve"] and c[:2] != ["model", "list"]] == []
 
 
 # ------------------------------------------------------------------------------------------ the API
@@ -220,6 +264,8 @@ def test_api_starts_the_serve_command_as_a_job(api, monkeypatch):
     r = c.post("/api/robotics/serve", json={"model": GR00T, "device_id": 3})
     assert r.status_code == 200 and r.json()["command"] == f"tt robotics serve {GR00T} --device-id 3"
     assert ran == [(["tt", "robotics", "serve", GR00T, "--device-id", "3", "--json"], "serve")]
+    r = c.post("/api/robotics/serve", json={"model": GR00T, "dry_run": True})
+    assert r.status_code == 200 and ran[-1] == (["tt", "robotics", "serve", GR00T, "--dry-run", "--json"], "serve")
 
 
 # ---------------------------------------------------------------------------------- the job runner
@@ -256,6 +302,8 @@ async def test_a_failed_command_fails_the_job_with_the_command_s_own_card(tt):
     assert e["cause"] == f"Refusing to serve unverified bundle {SPEECH} without confirmation."
     assert [a["label"] for a in e["actions"]][:1] == ["Re-run with --yes to serve it anyway."]
     assert {a["kind"] for a in e["actions"]} >= {"retry", "log"} and e["actions"][-2]["command"] == f"tt robotics serve {SPEECH}"
+    # the command's own --json result is kept, not {} (policy's and data's ask; qa F2: a failed check showed nothing)
+    assert snap["result"]["ok"] is False and snap["result"]["error"]["cause"] == e["cause"]
 
 
 async def test_cancelling_a_command_job_stops_its_process_group(tt, monkeypatch):

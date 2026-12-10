@@ -241,3 +241,42 @@ Numbered, newest last, one paragraph each: what was decided and why. Cite them a
     other teams' clients of the co-hosts (the app on :18714, another session's server) lose them during the cycle,
     as they did during the vision restart.
 
+
+31. **A dry run starts nothing; a stack never replaces another stack's instance; foreign holders are waited out
+    (lead, 2026-12-10).** During train's 4-chip window two things outside train touched chips 0-3: at 21:14 regencx's
+    `tt-lab check --device` (another team on this box) opened all four chips the moment train freed them, so the
+    restore was refused ("chip(s) [0] already taken") and X-VLA failed to open chip 3 (TLB alloc -12); at 21:19 the
+    planning session's `serve --stack policy-perception --dry-run` ran a real `tt-model deploy up` (core's bug: `--stack`
+    ignored `--dry-run`), and because both stack files name an instance `vision` on chip 0, it replaced the restored
+    vision container (Exited 1). Decisions: (a) `--dry-run` on any verb only plans (`tt-model deploy up --print`, no
+    container started), with a test that fails if deploy up runs without `--print` (core, first). (b) A stack up
+    refuses, with a card naming both, when an instance's container name or chip is held by another stack's running
+    instance; it never replaces it (core). (c) During a chip window only the window's card runs serve, stop or deploy,
+    dry runs included; others read `tt robotics status`, `docker ps` and `/proc/driver/tenstorrent/N/pids`. (d) A
+    process we did not start holding a chip is never stopped: a restore it blocks ends in the card and `train
+    --restore`, run again once the holder has exited (train). The other team's chip use is a Needs-you note, not
+    something the team works around.
+
+32. **One tt reset of one chip when its firmware will not start, then the user's (lead, 2026-12-10).** After
+    regen-cx's `tt-lab` used chip 0 during train's window, the vision co-host failed with "Device 0 init: failed to
+    initialize FW! Try resetting the board." The card restoring a chip may run `tt device reset N --yes` with exactly
+    that index (never without one: the default is every chip), once, only while the chip holds nothing but the
+    `tt_telemetry_server` watcher, after telling every card; then it serves the model again through tt. If the reset
+    blocks or the model still fails, the chip stays down and it is Needs you (no driver reset, no reboot, D17). A
+    model that prints nothing and does not answer `/health` for well past its cold boot time (the LLM: about 4 min
+    cold; 20 min is a hang) is stopped through tt and served again once; a second hang is Needs you. Why: the reset is
+    tt's own, on a chip of ours that nothing else runs on, and it is the first thing the error asks for; doing it
+    more than once, or on a chip someone else holds, is not ours to decide. Amended 21:31: the `tt_telemetry_server`
+    watcher (a root telemetry pod, not ours) holds all four chips and restarted by itself at 21:21:56 after chip
+    0's failure; it is the only holder the reset may interrupt, and it is never stopped. After the reset the card
+    checks speech (chip 1) and X-VLA (chip 3) still answer `/health` and serves speech again once if it dropped.
+    Chip holders in code (core's bring-up lock) count claims and processes, not that watcher.
+
+33. **Rebuild the team's tt only between windows, then restart the reference app from it (lead, 2026-12-10).** The
+    reference app on :8711 runs from the tt-robotics tool that the team's tt installs
+    (`~/.local/share/tenstorrent/tools/tt-robotics`), one directory per tool, not per version. Rebuilding the team's tt
+    and running `tt robotics` once replaces that directory under the running app: at 22:28 the app started from
+    97113de kept serving (GET / and /chips 200, no errors in its log), but its code on disk became d2c3517's. So: the
+    lead rebuilds only when no chip or UI window is open, then restarts only the app in the demo home (`tt robotics
+    demo down --keep-models`, `tt robotics ui --port 8711`, models untouched) and checks `/` and `demo status`. The
+    final release does the same once, so the demo left running at the end is exactly the released build.

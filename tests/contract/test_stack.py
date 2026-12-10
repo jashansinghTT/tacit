@@ -119,6 +119,21 @@ def test_status_human_output_names_every_chip(monkeypatch):
     assert "chip 2     llm" in res.stdout and "ready  (not started by tt-robotics)" in res.stdout
 
 
+def test_status_says_what_the_app_is_and_an_unserved_optional_group_as_a_fact(monkeypatch):
+    """qa F6: `demo status` named the licences but not "not a product", and "degraded: an optional group is not
+    ready" read as a fault while chip 3 served another model on purpose."""
+    box = FakeBox()
+    for g in ("vision", "speech", "llm"):
+        box.running(g)
+    monkeypatch.setattr(board, "Box", lambda: box)
+    res = CliRunner().invoke(app, ["demo", "status"], env={"COLUMNS": "200"})
+    assert res.exit_code == 0
+    assert "· optional not served: gr00t" in res.stdout and "degraded" not in res.stdout
+    assert "about      the reference app: an example of what the chips do together" in res.stdout and "not a product" in res.stdout
+    js = CliRunner().invoke(app, ["demo", "status", "--json"])
+    assert json.loads(js.stdout)["degraded"] is True                       # --json keeps the field
+
+
 # ------------------------------------------------------------------------------------------- up
 def test_a_free_board_serves_the_stack_with_one_deploy_up_then_starts_the_app():
     """v3 D7: the reference stack's groups come from stacks/reference.yaml, all in one `tt-model deploy up`; the
@@ -214,6 +229,35 @@ def test_a_blocked_board_runs_nothing_and_names_the_holder():
     assert e.value.detail == "tt-inference-server-llama (tt-inference-server-llama) holds chip 2"
     assert e.value.consequence == "Nothing was pulled, built or served."
     assert box.runs == [] and not stack.state_path().exists()
+
+
+def test_a_chip_another_run_claimed_refuses_the_deploy_naming_the_claim(monkeypatch):
+    """Lead 21:25Z: what docker does not show (train's claim on chips it took) also refuses, before `deploy up`."""
+    from tt_robotics.robotics import chips, stacks
+    monkeypatch.setattr(stacks, "_chip_holders", lambda: {1: chips.Holder(1, "claim", "tt-robotics train cartpole (tr_1)",
+                                                                          pid=4242, ours=True)})
+    box = FakeBox()
+    with pytest.raises(Failure) as e:
+        up(box)
+    assert e.value.cause == "speech: chip 1 is held by tt-robotics train cartpole (tr_1) (a TT-Robotics run, pid 4242)"
+    assert e.value.consequence == "Nothing was started for the stack."
+    assert box.deployed() == []
+
+
+def test_a_second_bring_up_on_the_box_waits_its_turn_by_refusing():
+    import fcntl
+    from tt_robotics.robotics import chips
+    box = FakeBox()
+    with (chips.LOCKS / "tt-robotics-stack-up.lock").open("a+") as f:        # another process's hold: its own flock
+        fcntl.flock(f, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        f.write(json.dumps({"pid": 4242, "label": "serve --stack policy-perception"}))
+        f.flush()
+        with pytest.raises(Failure) as e:
+            up(box)
+        fcntl.flock(f, fcntl.LOCK_UN)
+    assert e.value.cause == "another stack is being brought up: serve --stack policy-perception (pid 4242, since ?)"
+    assert box.deployed() == []
+    assert up(box)["started"] == ["vision", "speech", "llm"]                  # and goes once the other is done
 
 
 def test_a_failure_stops_only_what_this_run_started_and_did_not_come_up():
@@ -432,3 +476,15 @@ def test_already_running_ignores_an_optional_group_that_is_not_ready():
     config.RUN_DIR.mkdir(parents=True, exist_ok=True)
     (config.RUN_DIR / "app.json").write_text(json.dumps({"pid": pid, "url": "http://127.0.0.1:8710"}))
     assert up(box)["already_running"] is True and box.runs == []
+
+
+def test_up_says_when_the_app_it_starts_has_no_web_build(monkeypatch, tmp_path):
+    """qa F12, `demo up`: the line comes before the app's URL, and only when there is no web build."""
+    import io
+    monkeypatch.setattr(config, "WEB_DIST", tmp_path / "no-dist")
+    out = io.StringIO()
+    box = FakeBox()
+    stack.up(box.recipe, Ui(Console(file=out, width=300)), box=box, tt_model=TT, poll=0, build_vision=_build([]),
+             wait=0.2, setup=lambda ui: None)
+    said = out.getvalue()
+    assert "This install has no web build" in said and said.index("no web build") < said.index("The reference app is running")

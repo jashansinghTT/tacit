@@ -1,0 +1,901 @@
+{
+  "config": {
+    "argv": [
+      "/home/jashan/.local/opt/node-v24.22.3-linux-x64/bin/node",
+      "/home/jashan/tacit-wt/v3-qa/web/node_modules/.bin/playwright",
+      "test",
+      "-c",
+      "e2e/v3/qa.config.ts"
+    ],
+    "configFile": "/home/jashan/tacit-wt/v3-qa/web/e2e/v3/qa.config.ts",
+    "rootDir": "/home/jashan/tacit-wt/v3-qa/web/e2e/v3",
+    "failOnFlakyTests": false,
+    "forbidOnly": false,
+    "fullyParallel": false,
+    "globalSetup": null,
+    "globalTeardown": null,
+    "globalTimeout": 0,
+    "grep": {},
+    "grepInvert": null,
+    "maxFailures": 0,
+    "metadata": {
+      "actualWorkers": 1
+    },
+    "preserveOutput": "always",
+    "projects": [
+      {
+        "outputDir": "/home/jashan/.local/state/tt-robotics-qa/pw/20261210T205601Z-v3/test-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "theme": "light"
+        },
+        "id": "light",
+        "name": "light",
+        "testDir": "/home/jashan/tacit-wt/v3-qa/web/e2e/v3",
+        "testIgnore": [],
+        "testMatch": [
+          "/\\.qa\\.ts$/"
+        ],
+        "timeout": 120000
+      },
+      {
+        "outputDir": "/home/jashan/.local/state/tt-robotics-qa/pw/20261210T205601Z-v3/test-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "theme": "dark"
+        },
+        "id": "dark",
+        "name": "dark",
+        "testDir": "/home/jashan/tacit-wt/v3-qa/web/e2e/v3",
+        "testIgnore": [],
+        "testMatch": [
+          "/\\.qa\\.ts$/"
+        ],
+        "timeout": 120000
+      }
+    ],
+    "filteredProjects": [
+      {
+        "grep": {},
+        "grepInvert": null,
+        "outputDir": "/home/jashan/.local/state/tt-robotics-qa/pw/20261210T205601Z-v3/test-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "theme": "light"
+        },
+        "name": "light",
+        "testDir": "/home/jashan/tacit-wt/v3-qa/web/e2e/v3",
+        "snapshotDir": "/home/jashan/tacit-wt/v3-qa/web/e2e/v3",
+        "testIgnore": [],
+        "testMatch": {},
+        "timeout": 120000,
+        "use": {
+          "baseURL": "http://127.0.0.1:8760",
+          "trace": "retain-on-failure",
+          "screenshot": "only-on-failure",
+          "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/156.0.8078.4 Safari/537.36",
+          "viewport": {
+            "width": 1440,
+            "height": 900
+          },
+          "screen": {
+            "width": 1920,
+            "height": 1080
+          },
+          "deviceScaleFactor": 1,
+          "isMobile": false,
+          "hasTouch": false,
+          "defaultBrowserType": "chromium",
+          "colorScheme": "light"
+        },
+        "dependencies": [],
+        "ignoreSnapshots": false,
+        "__projectId": "light"
+      },
+      {
+        "grep": {},
+        "grepInvert": null,
+        "outputDir": "/home/jashan/.local/state/tt-robotics-qa/pw/20261210T205601Z-v3/test-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "theme": "dark"
+        },
+        "name": "dark",
+        "testDir": "/home/jashan/tacit-wt/v3-qa/web/e2e/v3",
+        "snapshotDir": "/home/jashan/tacit-wt/v3-qa/web/e2e/v3",
+        "testIgnore": [],
+        "testMatch": {},
+        "timeout": 120000,
+        "use": {
+          "baseURL": "http://127.0.0.1:8760",
+          "trace": "retain-on-failure",
+          "screenshot": "only-on-failure",
+          "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/156.0.8078.4 Safari/537.36",
+          "viewport": {
+            "width": 1440,
+            "height": 900
+          },
+          "screen": {
+            "width": 1920,
+            "height": 1080
+          },
+          "deviceScaleFactor": 1,
+          "isMobile": false,
+          "hasTouch": false,
+          "defaultBrowserType": "chromium",
+          "colorScheme": "dark"
+        },
+        "dependencies": [],
+        "ignoreSnapshots": false,
+        "__projectId": "dark"
+      }
+    ],
+    "quiet": false,
+    "reporter": [
+      [
+        "list",
+        null
+      ],
+      [
+        "json",
+        {
+          "outputFile": "/home/jashan/.local/state/tt-robotics-qa/pw/20261210T205601Z-v3/results.json"
+        }
+      ]
+    ],
+    "reportSlowTests": {
+      "max": 5,
+      "threshold": 300000
+    },
+    "shard": null,
+    "tags": [],
+    "updateSnapshots": "default",
+    "updateSourceMethod": "patch",
+    "version": "1.64.1",
+    "workers": 1,
+    "webServer": null
+  },
+  "suites": [
+    {
+      "title": "robotics.qa.ts",
+      "file": "robotics.qa.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "675.UI 677.UI Models lists the API rows, marks verified, shows the commands",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "light",
+              "projectName": "light",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 2746,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-10T20:56:02.329Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "a24d83ba908762ad1f74-1a358166491d068d1ad2",
+          "file": "robotics.qa.ts",
+          "line": 38,
+          "column": 1
+        },
+        {
+          "title": "676.UI Serve asks before an unverified bundle and names the command (not started)",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "light",
+              "projectName": "light",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 1399,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-10T20:56:05.116Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "a24d83ba908762ad1f74-5556a9a738d7d16f5d8a",
+          "file": "robotics.qa.ts",
+          "line": 55,
+          "column": 1
+        },
+        {
+          "title": "677.UI Logs shows the container log and the follow command; Stop names what it stops (not started)",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "light",
+              "projectName": "light",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 2981,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-10T20:56:06.521Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "a24d83ba908762ad1f74-69f22620667250323fb2",
+          "file": "robotics.qa.ts",
+          "line": 71,
+          "column": 1
+        },
+        {
+          "title": "682.UI Spec tab shows what /api/robotics/spec reads from /info",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "light",
+              "projectName": "light",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 2490,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-10T20:56:09.505Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "a24d83ba908762ad1f74-5296178cb1fec7800d07",
+          "file": "robotics.qa.ts",
+          "line": 90,
+          "column": 1
+        },
+        {
+          "title": "683.UI Check runs the shown command and passes, with timings and a curl",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "light",
+              "projectName": "light",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 3252,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-10T20:56:11.999Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "a24d83ba908762ad1f74-c1a07df1a551cf671e0b",
+          "file": "robotics.qa.ts",
+          "line": 104,
+          "column": 1
+        },
+        {
+          "title": "683.UI a wrong observation names each field and sends nothing (F2)",
+          "ok": false,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "light",
+              "projectName": "light",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "failed",
+                  "duration": 61855,
+                  "error": {
+                    "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoBeVisible\u001b[2m(\u001b[22m\u001b[2m)\u001b[22m failed\n\nLocator: getByText('images.image2').first()\nExpected: visible\nTimeout: 60000ms\nError: element(s) not found\n\nCall log:\n\u001b[2m  - Expect \"toBeVisible\" getByText('images.image2').first() with timeout 60000ms\u001b[22m\n\u001b[2m  - waiting for getByText('images.image2').first()\u001b[22m\n",
+                    "stack": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoBeVisible\u001b[2m(\u001b[22m\u001b[2m)\u001b[22m failed\n\nLocator: getByText('images.image2').first()\nExpected: visible\nTimeout: 60000ms\nError: element(s) not found\n\nCall log:\n\u001b[2m  - Expect \"toBeVisible\" getByText('images.image2').first() with timeout 60000ms\u001b[22m\n\u001b[2m  - waiting for getByText('images.image2').first()\u001b[22m\n\n    at /home/jashan/tacit-wt/v3-qa/web/e2e/v3/robotics.qa.ts:131:49",
+                    "location": {
+                      "file": "/home/jashan/tacit-wt/v3-qa/web/e2e/v3/robotics.qa.ts",
+                      "column": 49,
+                      "line": 131
+                    },
+                    "snippet": "  129 |   await expect(page.getByTestId('page-model')).toBeVisible()\n  130 |   for (const field of [...missing.map((c) => `images.${c}`), `state.${group}`]) {\n> 131 |     await expect(page.getByText(field).first()).toBeVisible({ timeout: 60_000 })\n      |                                                 ^\n  132 |   }\n  133 |   await expect(page.getByText(/not sent|nothing (was )?sent/i).first()).toBeVisible()\n  134 | })"
+                  },
+                  "errors": [
+                    {
+                      "location": {
+                        "file": "/home/jashan/tacit-wt/v3-qa/web/e2e/v3/robotics.qa.ts",
+                        "column": 49,
+                        "line": 131
+                      },
+                      "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoBeVisible\u001b[2m(\u001b[22m\u001b[2m)\u001b[22m failed\n\nLocator: getByText('images.image2').first()\nExpected: visible\nTimeout: 60000ms\nError: element(s) not found\n\nCall log:\n\u001b[2m  - Expect \"toBeVisible\" getByText('images.image2').first() with timeout 60000ms\u001b[22m\n\u001b[2m  - waiting for getByText('images.image2').first()\u001b[22m\n\n\n  129 |   await expect(page.getByTestId('page-model')).toBeVisible()\n  130 |   for (const field of [...missing.map((c) => `images.${c}`), `state.${group}`]) {\n> 131 |     await expect(page.getByText(field).first()).toBeVisible({ timeout: 60_000 })\n      |                                                 ^\n  132 |   }\n  133 |   await expect(page.getByText(/not sent|nothing (was )?sent/i).first()).toBeVisible()\n  134 | })\n    at /home/jashan/tacit-wt/v3-qa/web/e2e/v3/robotics.qa.ts:131:49"
+                    },
+                    {
+                      "location": {
+                        "file": "/home/jashan/tacit-wt/v3-qa/web/e2e/v2/lib.ts",
+                        "column": 42,
+                        "line": 88
+                      },
+                      "message": "Error: console errors\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoEqual\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // deep equality\u001b[22m\n\n\u001b[32m- Expected  -  1\u001b[39m\n\u001b[31m+ Received  + 50\u001b[39m\n\n\u001b[32m- Array []\u001b[39m\n\u001b[31m+ Array [\u001b[39m\n\u001b[31m+   \"http://127.0.0.1:8760/models/xvla-base-p150?tab=check: TypeError: Cannot read properties of undefined (reading 'length')\u001b[39m\n\u001b[31m+     at we (http://127.0.0.1:8760/assets/Model-CnNEqagA.js:1:14779)\u001b[39m\n\u001b[31m+     at df (http://127.0.0.1:8760/assets/vendor-pkyZP6fu.js:8:49683)\u001b[39m\n\u001b[31m+     at Uf (http://127.0.0.1:8760/assets/vendor-pkyZP6fu.js:8:72711)\u001b[39m\n\u001b[31m+     at ad (http://127.0.0.1:8760/assets/vendor-pkyZP6fu.js:8:83708)\u001b[39m\n\u001b[31m+     at Ld (http://127.0.0.1:8760/assets/vendor-pkyZP6fu.js:8:129370)\u001b[39m\n\u001b[31m+     at P0 (http://127.0.0.1:8760/assets/vendor-pkyZP6fu.js:8:128416)\u001b[39m\n\u001b[31m+     at ss (http://127.0.0.1:8760/assets/vendor-pkyZP6fu.js:8:128248)\u001b[39m\n\u001b[31m+     at qd (http://127.0.0.1:8760/assets/vendor-pkyZP6fu.js:8:124910)\u001b[39m\n\u001b[31m+     at $d (http://127.0.0.1:8760/assets/vendor-pkyZP6fu.js:8:137473)\u001b[39m\n\u001b[31m+     at MessagePort.fe (http://127.0.0.1:8760/assets/vendor-pkyZP6fu.js:1:10807)\",\u001b[39m\n\u001b[31m+   \"http://127.0.0.1:8760/models/xvla-base-p150?tab=check: Page crashed: TypeError: Cannot read properties of undefined (reading 'length')\u001b[39m\n\u001b[31m+     at we (http://127.0.0.1:8760/assets/Model-CnNEqagA.js:1:14779)\u001b[39m\n\u001b[31m+     at df (http://127.0.0.1:8760/assets/vendor-pkyZP6fu.js:8:49683)\u001b[39m\n\u001b[31m+     at Uf (http://127.0.0.1:8760/assets/vendor-pkyZP6fu.js:8:72711)\u001b[39m\n\u001b[31m+     at ad (http://127.0.0.1:8760/assets/vendor-pkyZP6fu.js:8:83708)\u001b[39m\n\u001b[31m+     at Ld (http://127.0.0.1:8760/assets/vendor-pkyZP6fu.js:8:129370)\u001b[39m\n\u001b[31m+     at P0 (http://127.0.0.1:8760/assets/vendor-pkyZP6fu.js:8:128416)\u001b[39m\n\u001b[31m+     at ss (http://127.0.0.1:8760/assets/vendor-pkyZP6fu.js:8:128248)\u001b[39m\n\u001b[31m+     at qd (http://127.0.0.1:8760/assets/vendor-pkyZP6fu.js:8:124910)\u001b[39m\n\u001b[31m+     at $d (http://127.0.0.1:8760/assets/vendor-pkyZP6fu.js:8:137473)\u001b[39m\n\u001b[31m+     at MessagePort.fe (http://127.0.0.1:8760/assets/vendor-pkyZP6fu.js:1:10807) \u001b[39m\n\u001b[31m+     at we (http://127.0.0.1:8760/assets/Model-CnNEqagA.js:1:14254)\u001b[39m\n\u001b[31m+     at div (<anonymous>)\u001b[39m\n\u001b[31m+     at ze (http://127.0.0.1:8760/assets/Model-CnNEqagA.js:1:16738)\u001b[39m\n\u001b[31m+     at div (<anonymous>)\u001b[39m\n\u001b[31m+     at http://127.0.0.1:8760/assets/index-BUwrsE6b.js:3:104148\u001b[39m\n\u001b[31m+     at mr (http://127.0.0.1:8760/assets/index-BUwrsE6b.js:3:110459)\u001b[39m\n\u001b[31m+     at div (<anonymous>)\u001b[39m\n\u001b[31m+     at ao (http://127.0.0.1:8760/assets/index-BUwrsE6b.js:3:29664)\u001b[39m\n\u001b[31m+     at http://127.0.0.1:8760/assets/index-BUwrsE6b.js:3:99712\u001b[39m\n\u001b[31m+     at j1 (http://127.0.0.1:8760/assets/index-BUwrsE6b.js:3:109579)\u001b[39m\n\u001b[31m+     at div (<anonymous>)\u001b[39m\n\u001b[31m+     at Je (http://127.0.0.1:8760/assets/Model-CnNEqagA.js:1:25446)\u001b[39m\n\u001b[31m+     at I1 (http://127.0.0.1:8760/assets/vendor-pkyZP6fu.js:9:64236)\u001b[39m\n\u001b[31m+     at mp (http://127.0.0.1:8760/assets/vendor-pkyZP6fu.js:9:68151)\u001b[39m\n\u001b[31m+     at Suspense (<anonymous>)\u001b[39m\n\u001b[31m+     at mh (http://127.0.0.1:8760/assets/index-BUwrsE6b.js:3:66601)\u001b[39m\n\u001b[31m+     at main (<anonymous>)\u001b[39m\n\u001b[31m+     at div (<anonymous>)\u001b[39m\n\u001b[31m+     at div (<anonymous>)\u001b[39m\n\u001b[31m+     at uh (http://127.0.0.1:8760/assets/index-BUwrsE6b.js:3:63564)\u001b[39m\n\u001b[31m+     at db (http://127.0.0.1:8760/assets/index-BUwrsE6b.js:3:132170)\u001b[39m\n\u001b[31m+     at Eb (<anonymous>)\u001b[39m\n\u001b[31m+     at cS (http://127.0.0.1:8760/assets/vendor-pkyZP6fu.js:9:67535)\u001b[39m\n\u001b[31m+     at gp (http://127.0.0.1:8760/assets/vendor-pkyZP6fu.js:9:70171)\u001b[39m\n\u001b[31m+     at zp (http://127.0.0.1:8760/assets/vendor-pkyZP6fu.js:9:112848)\u001b[39m\n\u001b[31m+     at bp (http://127.0.0.1:8760/assets/vendor-pkyZP6fu.js:9:73960)\",\u001b[39m\n\u001b[31m+ ]\u001b[39m\n\n   at ../v2/lib.ts:88\n\n  86 |       await use(g)\n  87 |       expect(g.foreign, 'requests that leave the box (fonts and assets must be self-hosted)').toEqual([])\n> 88 |       expect(g.errors, 'console errors').toEqual([])\n     |                                          ^\n  89 |     },\n  90 |     { auto: true },\n  91 |   ],\n    at Object.base.extend.guard.auto (/home/jashan/tacit-wt/v3-qa/web/e2e/v2/lib.ts:88:42)"
+                    }
+                  ],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-10T20:56:15.256Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "screenshot",
+                      "contentType": "image/png",
+                      "path": "/home/jashan/.local/state/tt-robotics-qa/pw/20261210T205601Z-v3/test-results/robotics.qa.ts-683-UI-a-wr-0221d-field-and-sends-nothing-F2--light/test-failed-1.png"
+                    },
+                    {
+                      "name": "error-context",
+                      "contentType": "text/markdown",
+                      "path": "/home/jashan/.local/state/tt-robotics-qa/pw/20261210T205601Z-v3/test-results/robotics.qa.ts-683-UI-a-wr-0221d-field-and-sends-nothing-F2--light/error-context.md"
+                    },
+                    {
+                      "name": "trace",
+                      "contentType": "application/zip",
+                      "path": "/home/jashan/.local/state/tt-robotics-qa/pw/20261210T205601Z-v3/test-results/robotics.qa.ts-683-UI-a-wr-0221d-field-and-sends-nothing-F2--light/trace.zip"
+                    }
+                  ],
+                  "errorLocation": {
+                    "file": "/home/jashan/tacit-wt/v3-qa/web/e2e/v3/robotics.qa.ts",
+                    "column": 49,
+                    "line": 131
+                  }
+                }
+              ],
+              "status": "unexpected"
+            }
+          ],
+          "id": "a24d83ba908762ad1f74-098fddddf1acc174d818",
+          "file": "robotics.qa.ts",
+          "line": 117,
+          "column": 1
+        },
+        {
+          "title": "685.UI Sim names only a command the CLI has (F3)",
+          "ok": false,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "light",
+              "projectName": "light",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 0,
+                  "status": "failed",
+                  "duration": 1572,
+                  "error": {
+                    "message": "Error: the page names `tt robotics sim xvla-base-p150` but `sim` takes no MODEL argument\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoMatch\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m\n\nExpected pattern: \u001b[32m/Arguments/\u001b[39m\nReceived string:  \u001b[31m\"\u001b[1m                                                                                                                                                                                                        \u001b[0m\u001b[39m\n\u001b[31m\u001b[1m \u001b[0m\u001b[1;33mUsage: \u001b[0m\u001b[1mtt robotics sim [OPTIONS]\u001b[0m\u001b[1m                                                                                                                                                                      \u001b[0m\u001b[1m \u001b[0m\u001b[39m\n\u001b[31m\u001b[1m                                                                                                                                                                                                        \u001b[0m\u001b[39m\n\u001b[31m Run a policy in a simulator: play a trained checkpoint, measure it and film it.·································································································································································································································································································································\u001b[39m\n\u001b[31m\u001b[2m╭─\u001b[0m\u001b[2m Options \u001b[0m\u001b[2m───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────\u001b[0m\u001b[2m─╮\u001b[0m\u001b[39m\n\u001b[31m\u001b[2m│\u001b[0m \u001b[1;36m-\u001b[0m\u001b[1;36m-checkpoint\u001b[0m          \u001b[1;2;33m<\u001b[0m\u001b[1;33mstr\u001b[0m\u001b[1;2;33m>\u001b[0m\u001b[1;33m             \u001b[0m  Play a checkpoint of `train`: a run id (tr_…), a run directory or a model_\u001b[1;33m<iteration>\u001b[0m.pt file.                                                             \u001b[2m│\u001b[0m\u001b[39m\n\u001b[31m\u001b[2m│\u001b[0m \u001b[1;36m-\u001b[0m\u001b[1;36m-env\u001b[0m                 \u001b[1;2;33m<\u001b[0m\u001b[1;33mstr\u001b[0m\u001b[1;2;33m>\u001b[0m\u001b[1;33m             \u001b[0m  Check an environment served over tt_rsl_rl's bridge (Isaac Lab on a GPU host: tcp://HOST:5555): what it serves, random steps, the round trip.              \u001b[2m│\u001b[0m\u001b[39m\n\u001b[31m\u001b[2m│\u001b[0m \u001b[1;36m-\u001b[0m\u001b[1;36m-steps\u001b[0m               \u001b[1;2;33m<\u001b[0m\u001b[1;33mint range> [x>=1\u001b[0m\u001b[1;2;33m]\u001b[0m  \u001b[1;36m-\u001b[0m\u001b[1;36m-env\u001b[0m: random steps to check. \u001b[2m[default: 50]\u001b[0m                                                                                                                \u001b[2m│\u001b[0m\u001b[39m\n\u001b[31m\u001b[2m│\u001b[0m \u001b[1;36m-\u001b[0m\u001b[1;36m-task\u001b[0m                \u001b[1;2;33m<\u001b[0m\u001b[1;33mstr\u001b[0m\u001b[1;2;33m>\u001b[0m\u001b[1;33m             \u001b[0m  The task of a checkpoint that is not in a run directory.                                                                                                   \u001b[2m│\u001b[0m\u001b[39m\n\u001b[31m\u001b[2m│\u001b[0m \u001b[1;36m-\u001b[0m\u001b[1;36m-episodes\u001b[0m            \u001b[1;2;33m<\u001b[0m\u001b[1;33mint range> [x>=1\u001b[0m\u001b[1;2;33m]\u001b[0m  Episodes to measure (G1: robots; default 64).                                                                                                              \u001b[2m│\u001b[0m\u001b[39m\n\u001b[31m\u001b[2m│\u001b[0m \u001b[1;36m-\u001b[0m\u001b[1;36m-seed\u001b[0m                \u001b[1;2;33m<\u001b[0m\u001b[1;33mint range> [x>=0\u001b[0m\u001b[1;2;33m]\u001b[0m  Seed of the measured episodes. \u001b[2m[default: 0]\u001b[0m                                                                                                                \u001b[2m│\u001b[0m\u001b[39m\n\u001b[31m\u001b[2m│\u001b[0m \u001b[1;36m-\u001b[0m\u001b[1;36m-no\u001b[0m\u001b[1;36m-video\u001b[0m            \u001b[1;2;33m<\u001b[0m\u001b[1;33mbool\u001b[0m\u001b[1;2;33m>\u001b[0m\u001b[1;33m            \u001b[0m  Measure only; no video.                                                                                                                                    \u001b[2m│\u001b[0m\u001b[39m\n\u001b[31m\u001b[2m│\u001b[0m \u001b[1;36m-\u001b[0m\u001b[1;36m-out\u001b[0m                 \u001b[1;2;33m<\u001b[0m\u001b[1;33mpath\u001b[0m\u001b[1;2;33m>\u001b[0m\u001b[1;33m            \u001b[0m  Directory for the video and the result (default: a new one under the data directory).                                                                      \u001b[2m│\u001b[0m\u001b[39m\n\u001b[31m\u001b[2m│\u001b[0m \u001b[1;36m-\u001b[0m\u001b[1;36m-json\u001b[0m                \u001b[1;2;33m<\u001b[0m\u001b[1;33mbool\u001b[0m\u001b[1;2;33m>\u001b[0m\u001b[1;33m            \u001b[0m  Print the result (SimResult) as JSON on stdout.                                                                                                            \u001b[2m│\u001b[0m\u001b[39m\n\u001b[31m\u001b[2m│\u001b[0m \u001b[1;36m-\u001b[0m\u001b[1;36m-help\u001b[0m        \u001b[1;32m-h\u001b[0m      \u001b[1;2;33m<\u001b[0m\u001b[1;33mbool\u001b[0m\u001b[1;2;33m>\u001b[0m\u001b[1;33m            \u001b[0m  Show this message and exit.                                                                                                                                \u001b[2m│\u001b[0m\u001b[39m\n\u001b[31m\u001b[2m╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯\u001b[0m·\u001b[39m\n\u001b[31m\"\u001b[39m",
+                    "stack": "Error: the page names `tt robotics sim xvla-base-p150` but `sim` takes no MODEL argument\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoMatch\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m\n\nExpected pattern: \u001b[32m/Arguments/\u001b[39m\nReceived string:  \u001b[31m\"\u001b[1m                                                                                                                                                                                                        \u001b[0m\u001b[39m\n\u001b[31m\u001b[1m \u001b[0m\u001b[1;33mUsage: \u001b[0m\u001b[1mtt robotics sim [OPTIONS]\u001b[0m\u001b[1m                                                                                                                                                                      \u001b[0m\u001b[1m \u001b[0m\u001b[39m\n\u001b[31m\u001b[1m                                                                                                                                                                                                        \u001b[0m\u001b[39m\n\u001b[31m Run a policy in a simulator: play a trained checkpoint, measure it and film it.·································································································································································································································································································································\u001b[39m\n\u001b[31m\u001b[2m╭─\u001b[0m\u001b[2m Options \u001b[0m\u001b[2m───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────\u001b[0m\u001b[2m─╮\u001b[0m\u001b[39m\n\u001b[31m\u001b[2m│\u001b[0m \u001b[1;36m-\u001b[0m\u001b[1;36m-checkpoint\u001b[0m          \u001b[1;2;33m<\u001b[0m\u001b[1;33mstr\u001b[0m\u001b[1;2;33m>\u001b[0m\u001b[1;33m             \u001b[0m  Play a checkpoint of `train`: a run id (tr_…), a run directory or a model_\u001b[1;33m<iteration>\u001b[0m.pt file.                                                             \u001b[2m│\u001b[0m\u001b[39m\n\u001b[31m\u001b[2m│\u001b[0m \u001b[1;36m-\u001b[0m\u001b[1;36m-env\u001b[0m                 \u001b[1;2;33m<\u001b[0m\u001b[1;33mstr\u001b[0m\u001b[1;2;33m>\u001b[0m\u001b[1;33m             \u001b[0m  Check an environment served over tt_rsl_rl's bridge (Isaac Lab on a GPU host: tcp://HOST:5555): what it serves, random steps, the round trip.              \u001b[2m│\u001b[0m\u001b[39m\n\u001b[31m\u001b[2m│\u001b[0m \u001b[1;36m-\u001b[0m\u001b[1;36m-steps\u001b[0m               \u001b[1;2;33m<\u001b[0m\u001b[1;33mint range> [x>=1\u001b[0m\u001b[1;2;33m]\u001b[0m  \u001b[1;36m-\u001b[0m\u001b[1;36m-env\u001b[0m: random steps to check. \u001b[2m[default: 50]\u001b[0m                                                                                                                \u001b[2m│\u001b[0m\u001b[39m\n\u001b[31m\u001b[2m│\u001b[0m \u001b[1;36m-\u001b[0m\u001b[1;36m-task\u001b[0m                \u001b[1;2;33m<\u001b[0m\u001b[1;33mstr\u001b[0m\u001b[1;2;33m>\u001b[0m\u001b[1;33m             \u001b[0m  The task of a checkpoint that is not in a run directory.                                                                                                   \u001b[2m│\u001b[0m\u001b[39m\n\u001b[31m\u001b[2m│\u001b[0m \u001b[1;36m-\u001b[0m\u001b[1;36m-episodes\u001b[0m            \u001b[1;2;33m<\u001b[0m\u001b[1;33mint range> [x>=1\u001b[0m\u001b[1;2;33m]\u001b[0m  Episodes to measure (G1: robots; default 64).                                                                                                              \u001b[2m│\u001b[0m\u001b[39m\n\u001b[31m\u001b[2m│\u001b[0m \u001b[1;36m-\u001b[0m\u001b[1;36m-seed\u001b[0m                \u001b[1;2;33m<\u001b[0m\u001b[1;33mint range> [x>=0\u001b[0m\u001b[1;2;33m]\u001b[0m  Seed of the measured episodes. \u001b[2m[default: 0]\u001b[0m                                                                                                                \u001b[2m│\u001b[0m\u001b[39m\n\u001b[31m\u001b[2m│\u001b[0m \u001b[1;36m-\u001b[0m\u001b[1;36m-no\u001b[0m\u001b[1;36m-video\u001b[0m            \u001b[1;2;33m<\u001b[0m\u001b[1;33mbool\u001b[0m\u001b[1;2;33m>\u001b[0m\u001b[1;33m            \u001b[0m  Measure only; no video.                                                                                                                                    \u001b[2m│\u001b[0m\u001b[39m\n\u001b[31m\u001b[2m│\u001b[0m \u001b[1;36m-\u001b[0m\u001b[1;36m-out\u001b[0m                 \u001b[1;2;33m<\u001b[0m\u001b[1;33mpath\u001b[0m\u001b[1;2;33m>\u001b[0m\u001b[1;33m            \u001b[0m  Directory for the video and the result (default: a new one under the data directory).                                                                      \u001b[2m│\u001b[0m\u001b[39m\n\u001b[31m\u001b[2m│\u001b[0m \u001b[1;36m-\u001b[0m\u001b[1;36m-json\u001b[0m                \u001b[1;2;33m<\u001b[0m\u001b[1;33mbool\u001b[0m\u001b[1;2;33m>\u001b[0m\u001b[1;33m            \u001b[0m  Print the result (SimResult) as JSON on stdout.                                                                                                            \u001b[2m│\u001b[0m\u001b[39m\n\u001b[31m\u001b[2m│\u001b[0m \u001b[1;36m-\u001b[0m\u001b[1;36m-help\u001b[0m        \u001b[1;32m-h\u001b[0m      \u001b[1;2;33m<\u001b[0m\u001b[1;33mbool\u001b[0m\u001b[1;2;33m>\u001b[0m\u001b[1;33m            \u001b[0m  Show this message and exit.                                                                                                                                \u001b[2m│\u001b[0m\u001b[39m\n\u001b[31m\u001b[2m╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯\u001b[0m·\u001b[39m\n\u001b[31m\"\u001b[39m\n    at /home/jashan/tacit-wt/v3-qa/web/e2e/v3/robotics.qa.ts:152:87",
+                    "location": {
+                      "file": "/home/jashan/tacit-wt/v3-qa/web/e2e/v3/robotics.qa.ts",
+                      "column": 87,
+                      "line": 152
+                    },
+                    "snippet": "  150 |     const help = execFileSync(CLI[0], [...CLI.slice(1), 'sim', '--help'], { encoding: 'utf8', env: { ...process.env, COLUMNS: '200' } })\n  151 |     if (words.length > 3 && !words[3].startsWith('-')) {\n> 152 |       expect(help, `the page names \\`${named}\\` but \\`sim\\` takes no MODEL argument`).toMatch(/Arguments/)\n      |                                                                                       ^\n  153 |     }\n  154 |   }\n  155 |   await axe(page)"
+                  },
+                  "errors": [
+                    {
+                      "location": {
+                        "file": "/home/jashan/tacit-wt/v3-qa/web/e2e/v3/robotics.qa.ts",
+                        "column": 87,
+                        "line": 152
+                      },
+                      "message": "Error: the page names `tt robotics sim xvla-base-p150` but `sim` takes no MODEL argument\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoMatch\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m\n\nExpected pattern: \u001b[32m/Arguments/\u001b[39m\nReceived string:  \u001b[31m\"\u001b[1m                                                                                                                                                                                                        \u001b[0m\u001b[39m\n\u001b[31m\u001b[1m \u001b[0m\u001b[1;33mUsage: \u001b[0m\u001b[1mtt robotics sim [OPTIONS]\u001b[0m\u001b[1m                                                                                                                                                                      \u001b[0m\u001b[1m \u001b[0m\u001b[39m\n\u001b[31m\u001b[1m                                                                                                                                                                                                        \u001b[0m\u001b[39m\n\u001b[31m Run a policy in a simulator: play a trained checkpoint, measure it and film it.·································································································································································································································································································································\u001b[39m\n\u001b[31m\u001b[2m╭─\u001b[0m\u001b[2m Options \u001b[0m\u001b[2m───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────\u001b[0m\u001b[2m─╮\u001b[0m\u001b[39m\n\u001b[31m\u001b[2m│\u001b[0m \u001b[1;36m-\u001b[0m\u001b[1;36m-checkpoint\u001b[0m          \u001b[1;2;33m<\u001b[0m\u001b[1;33mstr\u001b[0m\u001b[1;2;33m>\u001b[0m\u001b[1;33m             \u001b[0m  Play a checkpoint of `train`: a run id (tr_…), a run directory or a model_\u001b[1;33m<iteration>\u001b[0m.pt file.                                                             \u001b[2m│\u001b[0m\u001b[39m\n\u001b[31m\u001b[2m│\u001b[0m \u001b[1;36m-\u001b[0m\u001b[1;36m-env\u001b[0m                 \u001b[1;2;33m<\u001b[0m\u001b[1;33mstr\u001b[0m\u001b[1;2;33m>\u001b[0m\u001b[1;33m             \u001b[0m  Check an environment served over tt_rsl_rl's bridge (Isaac Lab on a GPU host: tcp://HOST:5555): what it serves, random steps, the round trip.              \u001b[2m│\u001b[0m\u001b[39m\n\u001b[31m\u001b[2m│\u001b[0m \u001b[1;36m-\u001b[0m\u001b[1;36m-steps\u001b[0m               \u001b[1;2;33m<\u001b[0m\u001b[1;33mint range> [x>=1\u001b[0m\u001b[1;2;33m]\u001b[0m  \u001b[1;36m-\u001b[0m\u001b[1;36m-env\u001b[0m: random steps to check. \u001b[2m[default: 50]\u001b[0m                                                                                                                \u001b[2m│\u001b[0m\u001b[39m\n\u001b[31m\u001b[2m│\u001b[0m \u001b[1;36m-\u001b[0m\u001b[1;36m-task\u001b[0m                \u001b[1;2;33m<\u001b[0m\u001b[1;33mstr\u001b[0m\u001b[1;2;33m>\u001b[0m\u001b[1;33m             \u001b[0m  The task of a checkpoint that is not in a run directory.                                                                                                   \u001b[2m│\u001b[0m\u001b[39m\n\u001b[31m\u001b[2m│\u001b[0m \u001b[1;36m-\u001b[0m\u001b[1;36m-episodes\u001b[0m            \u001b[1;2;33m<\u001b[0m\u001b[1;33mint range> [x>=1\u001b[0m\u001b[1;2;33m]\u001b[0m  Episodes to measure (G1: robots; default 64).                                                                                                              \u001b[2m│\u001b[0m\u001b[39m\n\u001b[31m\u001b[2m│\u001b[0m \u001b[1;36m-\u001b[0m\u001b[1;36m-seed\u001b[0m                \u001b[1;2;33m<\u001b[0m\u001b[1;33mint range> [x>=0\u001b[0m\u001b[1;2;33m]\u001b[0m  Seed of the measured episodes. \u001b[2m[default: 0]\u001b[0m                                                                                                                \u001b[2m│\u001b[0m\u001b[39m\n\u001b[31m\u001b[2m│\u001b[0m \u001b[1;36m-\u001b[0m\u001b[1;36m-no\u001b[0m\u001b[1;36m-video\u001b[0m            \u001b[1;2;33m<\u001b[0m\u001b[1;33mbool\u001b[0m\u001b[1;2;33m>\u001b[0m\u001b[1;33m            \u001b[0m  Measure only; no video.                                                                                                                                    \u001b[2m│\u001b[0m\u001b[39m\n\u001b[31m\u001b[2m│\u001b[0m \u001b[1;36m-\u001b[0m\u001b[1;36m-out\u001b[0m                 \u001b[1;2;33m<\u001b[0m\u001b[1;33mpath\u001b[0m\u001b[1;2;33m>\u001b[0m\u001b[1;33m            \u001b[0m  Directory for the video and the result (default: a new one under the data directory).                                                                      \u001b[2m│\u001b[0m\u001b[39m\n\u001b[31m\u001b[2m│\u001b[0m \u001b[1;36m-\u001b[0m\u001b[1;36m-json\u001b[0m                \u001b[1;2;33m<\u001b[0m\u001b[1;33mbool\u001b[0m\u001b[1;2;33m>\u001b[0m\u001b[1;33m            \u001b[0m  Print the result (SimResult) as JSON on stdout.                                                                                                            \u001b[2m│\u001b[0m\u001b[39m\n\u001b[31m\u001b[2m│\u001b[0m \u001b[1;36m-\u001b[0m\u001b[1;36m-help\u001b[0m        \u001b[1;32m-h\u001b[0m      \u001b[1;2;33m<\u001b[0m\u001b[1;33mbool\u001b[0m\u001b[1;2;33m>\u001b[0m\u001b[1;33m            \u001b[0m  Show this message and exit.                                                                                                                                \u001b[2m│\u001b[0m\u001b[39m\n\u001b[31m\u001b[2m╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯\u001b[0m·\u001b[39m\n\u001b[31m\"\u001b[39m\n\n  150 |     const help = execFileSync(CLI[0], [...CLI.slice(1), 'sim', '--help'], { encoding: 'utf8', env: { ...process.env, COLUMNS: '200' } })\n  151 |     if (words.length > 3 && !words[3].startsWith('-')) {\n> 152 |       expect(help, `the page names \\`${named}\\` but \\`sim\\` takes no MODEL argument`).toMatch(/Arguments/)\n      |                                                                                       ^\n  153 |     }\n  154 |   }\n  155 |   await axe(page)\n    at /home/jashan/tacit-wt/v3-qa/web/e2e/v3/robotics.qa.ts:152:87"
+                    }
+                  ],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-10T20:57:17.590Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "screenshot",
+                      "contentType": "image/png",
+                      "path": "/home/jashan/.local/state/tt-robotics-qa/pw/20261210T205601Z-v3/test-results/robotics.qa.ts-685-UI-Sim--19835-y-a-command-the-CLI-has-F3--light/test-failed-1.png"
+                    },
+                    {
+                      "name": "error-context",
+                      "contentType": "text/markdown",
+                      "path": "/home/jashan/.local/state/tt-robotics-qa/pw/20261210T205601Z-v3/test-results/robotics.qa.ts-685-UI-Sim--19835-y-a-command-the-CLI-has-F3--light/error-context.md"
+                    },
+                    {
+                      "name": "trace",
+                      "contentType": "application/zip",
+                      "path": "/home/jashan/.local/state/tt-robotics-qa/pw/20261210T205601Z-v3/test-results/robotics.qa.ts-685-UI-Sim--19835-y-a-command-the-CLI-has-F3--light/trace.zip"
+                    }
+                  ],
+                  "errorLocation": {
+                    "file": "/home/jashan/tacit-wt/v3-qa/web/e2e/v3/robotics.qa.ts",
+                    "column": 87,
+                    "line": 152
+                  }
+                }
+              ],
+              "status": "unexpected"
+            }
+          ],
+          "id": "a24d83ba908762ad1f74-0563d7e43b485626ba4c",
+          "file": "robotics.qa.ts",
+          "line": 136,
+          "column": 1
+        },
+        {
+          "title": "Runs lists the robotics jobs with their command",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "light",
+              "projectName": "light",
+              "results": [
+                {
+                  "workerIndex": 2,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 881,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-10T20:57:19.475Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "a24d83ba908762ad1f74-ec8319f2c5a89bbabb2f",
+          "file": "robotics.qa.ts",
+          "line": 158,
+          "column": 1
+        },
+        {
+          "title": "675.UI 677.UI Models lists the API rows, marks verified, shows the commands",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "dark",
+              "projectName": "dark",
+              "results": [
+                {
+                  "workerIndex": 3,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 3133,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-10T20:57:20.628Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "a24d83ba908762ad1f74-e2eff1ebea1736a9a5c7",
+          "file": "robotics.qa.ts",
+          "line": 38,
+          "column": 1
+        },
+        {
+          "title": "676.UI Serve asks before an unverified bundle and names the command (not started)",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "dark",
+              "projectName": "dark",
+              "results": [
+                {
+                  "workerIndex": 3,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 1910,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-10T20:57:23.801Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "a24d83ba908762ad1f74-bc8816c4336b1806d721",
+          "file": "robotics.qa.ts",
+          "line": 55,
+          "column": 1
+        },
+        {
+          "title": "677.UI Logs shows the container log and the follow command; Stop names what it stops (not started)",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "dark",
+              "projectName": "dark",
+              "results": [
+                {
+                  "workerIndex": 3,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 4912,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-10T20:57:25.718Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "a24d83ba908762ad1f74-3044fa17a5b436f4d916",
+          "file": "robotics.qa.ts",
+          "line": 71,
+          "column": 1
+        },
+        {
+          "title": "682.UI Spec tab shows what /api/robotics/spec reads from /info",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "dark",
+              "projectName": "dark",
+              "results": [
+                {
+                  "workerIndex": 3,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 4294,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-10T20:57:30.641Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "a24d83ba908762ad1f74-83d5521af3ddca2698d0",
+          "file": "robotics.qa.ts",
+          "line": 90,
+          "column": 1
+        },
+        {
+          "title": "683.UI Check runs the shown command and passes, with timings and a curl",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "dark",
+              "projectName": "dark",
+              "results": [
+                {
+                  "workerIndex": 3,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 8444,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-10T20:57:34.944Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "a24d83ba908762ad1f74-b9dd54e0616c5e46aca3",
+          "file": "robotics.qa.ts",
+          "line": 104,
+          "column": 1
+        },
+        {
+          "title": "683.UI a wrong observation names each field and sends nothing (F2)",
+          "ok": false,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "dark",
+              "projectName": "dark",
+              "results": [
+                {
+                  "workerIndex": 3,
+                  "parallelIndex": 0,
+                  "status": "failed",
+                  "duration": 64209,
+                  "error": {
+                    "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoBeVisible\u001b[2m(\u001b[22m\u001b[2m)\u001b[22m failed\n\nLocator: getByText('images.image2').first()\nExpected: visible\nTimeout: 60000ms\nError: element(s) not found\n\nCall log:\n\u001b[2m  - Expect \"toBeVisible\" getByText('images.image2').first() with timeout 60000ms\u001b[22m\n\u001b[2m  - waiting for getByText('images.image2').first()\u001b[22m\n",
+                    "stack": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoBeVisible\u001b[2m(\u001b[22m\u001b[2m)\u001b[22m failed\n\nLocator: getByText('images.image2').first()\nExpected: visible\nTimeout: 60000ms\nError: element(s) not found\n\nCall log:\n\u001b[2m  - Expect \"toBeVisible\" getByText('images.image2').first() with timeout 60000ms\u001b[22m\n\u001b[2m  - waiting for getByText('images.image2').first()\u001b[22m\n\n    at /home/jashan/tacit-wt/v3-qa/web/e2e/v3/robotics.qa.ts:131:49",
+                    "location": {
+                      "file": "/home/jashan/tacit-wt/v3-qa/web/e2e/v3/robotics.qa.ts",
+                      "column": 49,
+                      "line": 131
+                    },
+                    "snippet": "  129 |   await expect(page.getByTestId('page-model')).toBeVisible()\n  130 |   for (const field of [...missing.map((c) => `images.${c}`), `state.${group}`]) {\n> 131 |     await expect(page.getByText(field).first()).toBeVisible({ timeout: 60_000 })\n      |                                                 ^\n  132 |   }\n  133 |   await expect(page.getByText(/not sent|nothing (was )?sent/i).first()).toBeVisible()\n  134 | })"
+                  },
+                  "errors": [
+                    {
+                      "location": {
+                        "file": "/home/jashan/tacit-wt/v3-qa/web/e2e/v3/robotics.qa.ts",
+                        "column": 49,
+                        "line": 131
+                      },
+                      "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoBeVisible\u001b[2m(\u001b[22m\u001b[2m)\u001b[22m failed\n\nLocator: getByText('images.image2').first()\nExpected: visible\nTimeout: 60000ms\nError: element(s) not found\n\nCall log:\n\u001b[2m  - Expect \"toBeVisible\" getByText('images.image2').first() with timeout 60000ms\u001b[22m\n\u001b[2m  - waiting for getByText('images.image2').first()\u001b[22m\n\n\n  129 |   await expect(page.getByTestId('page-model')).toBeVisible()\n  130 |   for (const field of [...missing.map((c) => `images.${c}`), `state.${group}`]) {\n> 131 |     await expect(page.getByText(field).first()).toBeVisible({ timeout: 60_000 })\n      |                                                 ^\n  132 |   }\n  133 |   await expect(page.getByText(/not sent|nothing (was )?sent/i).first()).toBeVisible()\n  134 | })\n    at /home/jashan/tacit-wt/v3-qa/web/e2e/v3/robotics.qa.ts:131:49"
+                    },
+                    {
+                      "location": {
+                        "file": "/home/jashan/tacit-wt/v3-qa/web/e2e/v2/lib.ts",
+                        "column": 42,
+                        "line": 88
+                      },
+                      "message": "Error: console errors\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoEqual\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // deep equality\u001b[22m\n\n\u001b[32m- Expected  -  1\u001b[39m\n\u001b[31m+ Received  + 50\u001b[39m\n\n\u001b[32m- Array []\u001b[39m\n\u001b[31m+ Array [\u001b[39m\n\u001b[31m+   \"http://127.0.0.1:8760/models/xvla-base-p150?tab=check: TypeError: Cannot read properties of undefined (reading 'length')\u001b[39m\n\u001b[31m+     at we (http://127.0.0.1:8760/assets/Model-CnNEqagA.js:1:14779)\u001b[39m\n\u001b[31m+     at df (http://127.0.0.1:8760/assets/vendor-pkyZP6fu.js:8:49683)\u001b[39m\n\u001b[31m+     at Uf (http://127.0.0.1:8760/assets/vendor-pkyZP6fu.js:8:72711)\u001b[39m\n\u001b[31m+     at ad (http://127.0.0.1:8760/assets/vendor-pkyZP6fu.js:8:83708)\u001b[39m\n\u001b[31m+     at Ld (http://127.0.0.1:8760/assets/vendor-pkyZP6fu.js:8:129370)\u001b[39m\n\u001b[31m+     at P0 (http://127.0.0.1:8760/assets/vendor-pkyZP6fu.js:8:128416)\u001b[39m\n\u001b[31m+     at ss (http://127.0.0.1:8760/assets/vendor-pkyZP6fu.js:8:128248)\u001b[39m\n\u001b[31m+     at qd (http://127.0.0.1:8760/assets/vendor-pkyZP6fu.js:8:124910)\u001b[39m\n\u001b[31m+     at $d (http://127.0.0.1:8760/assets/vendor-pkyZP6fu.js:8:137473)\u001b[39m\n\u001b[31m+     at MessagePort.fe (http://127.0.0.1:8760/assets/vendor-pkyZP6fu.js:1:10807)\",\u001b[39m\n\u001b[31m+   \"http://127.0.0.1:8760/models/xvla-base-p150?tab=check: Page crashed: TypeError: Cannot read properties of undefined (reading 'length')\u001b[39m\n\u001b[31m+     at we (http://127.0.0.1:8760/assets/Model-CnNEqagA.js:1:14779)\u001b[39m\n\u001b[31m+     at df (http://127.0.0.1:8760/assets/vendor-pkyZP6fu.js:8:49683)\u001b[39m\n\u001b[31m+     at Uf (http://127.0.0.1:8760/assets/vendor-pkyZP6fu.js:8:72711)\u001b[39m\n\u001b[31m+     at ad (http://127.0.0.1:8760/assets/vendor-pkyZP6fu.js:8:83708)\u001b[39m\n\u001b[31m+     at Ld (http://127.0.0.1:8760/assets/vendor-pkyZP6fu.js:8:129370)\u001b[39m\n\u001b[31m+     at P0 (http://127.0.0.1:8760/assets/vendor-pkyZP6fu.js:8:128416)\u001b[39m\n\u001b[31m+     at ss (http://127.0.0.1:8760/assets/vendor-pkyZP6fu.js:8:128248)\u001b[39m\n\u001b[31m+     at qd (http://127.0.0.1:8760/assets/vendor-pkyZP6fu.js:8:124910)\u001b[39m\n\u001b[31m+     at $d (http://127.0.0.1:8760/assets/vendor-pkyZP6fu.js:8:137473)\u001b[39m\n\u001b[31m+     at MessagePort.fe (http://127.0.0.1:8760/assets/vendor-pkyZP6fu.js:1:10807) \u001b[39m\n\u001b[31m+     at we (http://127.0.0.1:8760/assets/Model-CnNEqagA.js:1:14254)\u001b[39m\n\u001b[31m+     at div (<anonymous>)\u001b[39m\n\u001b[31m+     at ze (http://127.0.0.1:8760/assets/Model-CnNEqagA.js:1:16738)\u001b[39m\n\u001b[31m+     at div (<anonymous>)\u001b[39m\n\u001b[31m+     at http://127.0.0.1:8760/assets/index-BUwrsE6b.js:3:104148\u001b[39m\n\u001b[31m+     at mr (http://127.0.0.1:8760/assets/index-BUwrsE6b.js:3:110459)\u001b[39m\n\u001b[31m+     at div (<anonymous>)\u001b[39m\n\u001b[31m+     at ao (http://127.0.0.1:8760/assets/index-BUwrsE6b.js:3:29664)\u001b[39m\n\u001b[31m+     at http://127.0.0.1:8760/assets/index-BUwrsE6b.js:3:99712\u001b[39m\n\u001b[31m+     at j1 (http://127.0.0.1:8760/assets/index-BUwrsE6b.js:3:109579)\u001b[39m\n\u001b[31m+     at div (<anonymous>)\u001b[39m\n\u001b[31m+     at Je (http://127.0.0.1:8760/assets/Model-CnNEqagA.js:1:25446)\u001b[39m\n\u001b[31m+     at I1 (http://127.0.0.1:8760/assets/vendor-pkyZP6fu.js:9:64236)\u001b[39m\n\u001b[31m+     at mp (http://127.0.0.1:8760/assets/vendor-pkyZP6fu.js:9:68151)\u001b[39m\n\u001b[31m+     at Suspense (<anonymous>)\u001b[39m\n\u001b[31m+     at mh (http://127.0.0.1:8760/assets/index-BUwrsE6b.js:3:66601)\u001b[39m\n\u001b[31m+     at main (<anonymous>)\u001b[39m\n\u001b[31m+     at div (<anonymous>)\u001b[39m\n\u001b[31m+     at div (<anonymous>)\u001b[39m\n\u001b[31m+     at uh (http://127.0.0.1:8760/assets/index-BUwrsE6b.js:3:63564)\u001b[39m\n\u001b[31m+     at db (http://127.0.0.1:8760/assets/index-BUwrsE6b.js:3:132170)\u001b[39m\n\u001b[31m+     at Eb (<anonymous>)\u001b[39m\n\u001b[31m+     at cS (http://127.0.0.1:8760/assets/vendor-pkyZP6fu.js:9:67535)\u001b[39m\n\u001b[31m+     at gp (http://127.0.0.1:8760/assets/vendor-pkyZP6fu.js:9:70171)\u001b[39m\n\u001b[31m+     at zp (http://127.0.0.1:8760/assets/vendor-pkyZP6fu.js:9:112848)\u001b[39m\n\u001b[31m+     at bp (http://127.0.0.1:8760/assets/vendor-pkyZP6fu.js:9:73960)\",\u001b[39m\n\u001b[31m+ ]\u001b[39m\n\n   at ../v2/lib.ts:88\n\n  86 |       await use(g)\n  87 |       expect(g.foreign, 'requests that leave the box (fonts and assets must be self-hosted)').toEqual([])\n> 88 |       expect(g.errors, 'console errors').toEqual([])\n     |                                          ^\n  89 |     },\n  90 |     { auto: true },\n  91 |   ],\n    at Object.base.extend.guard.auto (/home/jashan/tacit-wt/v3-qa/web/e2e/v2/lib.ts:88:42)"
+                    }
+                  ],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-10T20:57:43.403Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "screenshot",
+                      "contentType": "image/png",
+                      "path": "/home/jashan/.local/state/tt-robotics-qa/pw/20261210T205601Z-v3/test-results/robotics.qa.ts-683-UI-a-wr-0221d-field-and-sends-nothing-F2--dark/test-failed-1.png"
+                    },
+                    {
+                      "name": "error-context",
+                      "contentType": "text/markdown",
+                      "path": "/home/jashan/.local/state/tt-robotics-qa/pw/20261210T205601Z-v3/test-results/robotics.qa.ts-683-UI-a-wr-0221d-field-and-sends-nothing-F2--dark/error-context.md"
+                    },
+                    {
+                      "name": "trace",
+                      "contentType": "application/zip",
+                      "path": "/home/jashan/.local/state/tt-robotics-qa/pw/20261210T205601Z-v3/test-results/robotics.qa.ts-683-UI-a-wr-0221d-field-and-sends-nothing-F2--dark/trace.zip"
+                    }
+                  ],
+                  "errorLocation": {
+                    "file": "/home/jashan/tacit-wt/v3-qa/web/e2e/v3/robotics.qa.ts",
+                    "column": 49,
+                    "line": 131
+                  }
+                }
+              ],
+              "status": "unexpected"
+            }
+          ],
+          "id": "a24d83ba908762ad1f74-e909d83bd9fe861ef005",
+          "file": "robotics.qa.ts",
+          "line": 117,
+          "column": 1
+        },
+        {
+          "title": "685.UI Sim names only a command the CLI has (F3)",
+          "ok": false,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "dark",
+              "projectName": "dark",
+              "results": [
+                {
+                  "workerIndex": 4,
+                  "parallelIndex": 0,
+                  "status": "failed",
+                  "duration": 3126,
+                  "error": {
+                    "message": "Error: the page names `tt robotics sim xvla-base-p150` but `sim` takes no MODEL argument\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoMatch\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m\n\nExpected pattern: \u001b[32m/Arguments/\u001b[39m\nReceived string:  \u001b[31m\"\u001b[1m                                                                                                                                                                                                        \u001b[0m\u001b[39m\n\u001b[31m\u001b[1m \u001b[0m\u001b[1;33mUsage: \u001b[0m\u001b[1mtt robotics sim [OPTIONS]\u001b[0m\u001b[1m                                                                                                                                                                      \u001b[0m\u001b[1m \u001b[0m\u001b[39m\n\u001b[31m\u001b[1m                                                                                                                                                                                                        \u001b[0m\u001b[39m\n\u001b[31m Run a policy in a simulator: play a trained checkpoint, measure it and film it.·································································································································································································································································································································\u001b[39m\n\u001b[31m\u001b[2m╭─\u001b[0m\u001b[2m Options \u001b[0m\u001b[2m───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────\u001b[0m\u001b[2m─╮\u001b[0m\u001b[39m\n\u001b[31m\u001b[2m│\u001b[0m \u001b[1;36m-\u001b[0m\u001b[1;36m-checkpoint\u001b[0m          \u001b[1;2;33m<\u001b[0m\u001b[1;33mstr\u001b[0m\u001b[1;2;33m>\u001b[0m\u001b[1;33m             \u001b[0m  Play a checkpoint of `train`: a run id (tr_…), a run directory or a model_\u001b[1;33m<iteration>\u001b[0m.pt file.                                                             \u001b[2m│\u001b[0m\u001b[39m\n\u001b[31m\u001b[2m│\u001b[0m \u001b[1;36m-\u001b[0m\u001b[1;36m-env\u001b[0m                 \u001b[1;2;33m<\u001b[0m\u001b[1;33mstr\u001b[0m\u001b[1;2;33m>\u001b[0m\u001b[1;33m             \u001b[0m  Check an environment served over tt_rsl_rl's bridge (Isaac Lab on a GPU host: tcp://HOST:5555): what it serves, random steps, the round trip.              \u001b[2m│\u001b[0m\u001b[39m\n\u001b[31m\u001b[2m│\u001b[0m \u001b[1;36m-\u001b[0m\u001b[1;36m-steps\u001b[0m               \u001b[1;2;33m<\u001b[0m\u001b[1;33mint range> [x>=1\u001b[0m\u001b[1;2;33m]\u001b[0m  \u001b[1;36m-\u001b[0m\u001b[1;36m-env\u001b[0m: random steps to check. \u001b[2m[default: 50]\u001b[0m                                                                                                                \u001b[2m│\u001b[0m\u001b[39m\n\u001b[31m\u001b[2m│\u001b[0m \u001b[1;36m-\u001b[0m\u001b[1;36m-task\u001b[0m                \u001b[1;2;33m<\u001b[0m\u001b[1;33mstr\u001b[0m\u001b[1;2;33m>\u001b[0m\u001b[1;33m             \u001b[0m  The task of a checkpoint that is not in a run directory.                                                                                                   \u001b[2m│\u001b[0m\u001b[39m\n\u001b[31m\u001b[2m│\u001b[0m \u001b[1;36m-\u001b[0m\u001b[1;36m-episodes\u001b[0m            \u001b[1;2;33m<\u001b[0m\u001b[1;33mint range> [x>=1\u001b[0m\u001b[1;2;33m]\u001b[0m  Episodes to measure (G1: robots; default 64).                                                                                                              \u001b[2m│\u001b[0m\u001b[39m\n\u001b[31m\u001b[2m│\u001b[0m \u001b[1;36m-\u001b[0m\u001b[1;36m-seed\u001b[0m                \u001b[1;2;33m<\u001b[0m\u001b[1;33mint range> [x>=0\u001b[0m\u001b[1;2;33m]\u001b[0m  Seed of the measured episodes. \u001b[2m[default: 0]\u001b[0m                                                                                                                \u001b[2m│\u001b[0m\u001b[39m\n\u001b[31m\u001b[2m│\u001b[0m \u001b[1;36m-\u001b[0m\u001b[1;36m-no\u001b[0m\u001b[1;36m-video\u001b[0m            \u001b[1;2;33m<\u001b[0m\u001b[1;33mbool\u001b[0m\u001b[1;2;33m>\u001b[0m\u001b[1;33m            \u001b[0m  Measure only; no video.                                                                                                                                    \u001b[2m│\u001b[0m\u001b[39m\n\u001b[31m\u001b[2m│\u001b[0m \u001b[1;36m-\u001b[0m\u001b[1;36m-out\u001b[0m                 \u001b[1;2;33m<\u001b[0m\u001b[1;33mpath\u001b[0m\u001b[1;2;33m>\u001b[0m\u001b[1;33m            \u001b[0m  Directory for the video and the result (default: a new one under the data directory).                                                                      \u001b[2m│\u001b[0m\u001b[39m\n\u001b[31m\u001b[2m│\u001b[0m \u001b[1;36m-\u001b[0m\u001b[1;36m-json\u001b[0m                \u001b[1;2;33m<\u001b[0m\u001b[1;33mbool\u001b[0m\u001b[1;2;33m>\u001b[0m\u001b[1;33m            \u001b[0m  Print the result (SimResult) as JSON on stdout.                                                                                                            \u001b[2m│\u001b[0m\u001b[39m\n\u001b[31m\u001b[2m│\u001b[0m \u001b[1;36m-\u001b[0m\u001b[1;36m-help\u001b[0m        \u001b[1;32m-h\u001b[0m      \u001b[1;2;33m<\u001b[0m\u001b[1;33mbool\u001b[0m\u001b[1;2;33m>\u001b[0m\u001b[1;33m            \u001b[0m  Show this message and exit.                                                                                                                                \u001b[2m│\u001b[0m\u001b[39m\n\u001b[31m\u001b[2m╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯\u001b[0m·\u001b[39m\n\u001b[31m\"\u001b[39m",
+                    "stack": "Error: the page names `tt robotics sim xvla-base-p150` but `sim` takes no MODEL argument\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoMatch\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m\n\nExpected pattern: \u001b[32m/Arguments/\u001b[39m\nReceived string:  \u001b[31m\"\u001b[1m                                                                                                                                                                                                        \u001b[0m\u001b[39m\n\u001b[31m\u001b[1m \u001b[0m\u001b[1;33mUsage: \u001b[0m\u001b[1mtt robotics sim [OPTIONS]\u001b[0m\u001b[1m                                                                                                                                                                      \u001b[0m\u001b[1m \u001b[0m\u001b[39m\n\u001b[31m\u001b[1m                                                                                                                                                                                                        \u001b[0m\u001b[39m\n\u001b[31m Run a policy in a simulator: play a trained checkpoint, measure it and film it.·································································································································································································································································································································\u001b[39m\n\u001b[31m\u001b[2m╭─\u001b[0m\u001b[2m Options \u001b[0m\u001b[2m───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────\u001b[0m\u001b[2m─╮\u001b[0m\u001b[39m\n\u001b[31m\u001b[2m│\u001b[0m \u001b[1;36m-\u001b[0m\u001b[1;36m-checkpoint\u001b[0m          \u001b[1;2;33m<\u001b[0m\u001b[1;33mstr\u001b[0m\u001b[1;2;33m>\u001b[0m\u001b[1;33m             \u001b[0m  Play a checkpoint of `train`: a run id (tr_…), a run directory or a model_\u001b[1;33m<iteration>\u001b[0m.pt file.                                                             \u001b[2m│\u001b[0m\u001b[39m\n\u001b[31m\u001b[2m│\u001b[0m \u001b[1;36m-\u001b[0m\u001b[1;36m-env\u001b[0m                 \u001b[1;2;33m<\u001b[0m\u001b[1;33mstr\u001b[0m\u001b[1;2;33m>\u001b[0m\u001b[1;33m             \u001b[0m  Check an environment served over tt_rsl_rl's bridge (Isaac Lab on a GPU host: tcp://HOST:5555): what it serves, random steps, the round trip.              \u001b[2m│\u001b[0m\u001b[39m\n\u001b[31m\u001b[2m│\u001b[0m \u001b[1;36m-\u001b[0m\u001b[1;36m-steps\u001b[0m               \u001b[1;2;33m<\u001b[0m\u001b[1;33mint range> [x>=1\u001b[0m\u001b[1;2;33m]\u001b[0m  \u001b[1;36m-\u001b[0m\u001b[1;36m-env\u001b[0m: random steps to check. \u001b[2m[default: 50]\u001b[0m                                                                                                                \u001b[2m│\u001b[0m\u001b[39m\n\u001b[31m\u001b[2m│\u001b[0m \u001b[1;36m-\u001b[0m\u001b[1;36m-task\u001b[0m                \u001b[1;2;33m<\u001b[0m\u001b[1;33mstr\u001b[0m\u001b[1;2;33m>\u001b[0m\u001b[1;33m             \u001b[0m  The task of a checkpoint that is not in a run directory.                                                                                                   \u001b[2m│\u001b[0m\u001b[39m\n\u001b[31m\u001b[2m│\u001b[0m \u001b[1;36m-\u001b[0m\u001b[1;36m-episodes\u001b[0m            \u001b[1;2;33m<\u001b[0m\u001b[1;33mint range> [x>=1\u001b[0m\u001b[1;2;33m]\u001b[0m  Episodes to measure (G1: robots; default 64).                                                                                                              \u001b[2m│\u001b[0m\u001b[39m\n\u001b[31m\u001b[2m│\u001b[0m \u001b[1;36m-\u001b[0m\u001b[1;36m-seed\u001b[0m                \u001b[1;2;33m<\u001b[0m\u001b[1;33mint range> [x>=0\u001b[0m\u001b[1;2;33m]\u001b[0m  Seed of the measured episodes. \u001b[2m[default: 0]\u001b[0m                                                                                                                \u001b[2m│\u001b[0m\u001b[39m\n\u001b[31m\u001b[2m│\u001b[0m \u001b[1;36m-\u001b[0m\u001b[1;36m-no\u001b[0m\u001b[1;36m-video\u001b[0m            \u001b[1;2;33m<\u001b[0m\u001b[1;33mbool\u001b[0m\u001b[1;2;33m>\u001b[0m\u001b[1;33m            \u001b[0m  Measure only; no video.                                                                                                                                    \u001b[2m│\u001b[0m\u001b[39m\n\u001b[31m\u001b[2m│\u001b[0m \u001b[1;36m-\u001b[0m\u001b[1;36m-out\u001b[0m                 \u001b[1;2;33m<\u001b[0m\u001b[1;33mpath\u001b[0m\u001b[1;2;33m>\u001b[0m\u001b[1;33m            \u001b[0m  Directory for the video and the result (default: a new one under the data directory).                                                                      \u001b[2m│\u001b[0m\u001b[39m\n\u001b[31m\u001b[2m│\u001b[0m \u001b[1;36m-\u001b[0m\u001b[1;36m-json\u001b[0m                \u001b[1;2;33m<\u001b[0m\u001b[1;33mbool\u001b[0m\u001b[1;2;33m>\u001b[0m\u001b[1;33m            \u001b[0m  Print the result (SimResult) as JSON on stdout.                                                                                                            \u001b[2m│\u001b[0m\u001b[39m\n\u001b[31m\u001b[2m│\u001b[0m \u001b[1;36m-\u001b[0m\u001b[1;36m-help\u001b[0m        \u001b[1;32m-h\u001b[0m      \u001b[1;2;33m<\u001b[0m\u001b[1;33mbool\u001b[0m\u001b[1;2;33m>\u001b[0m\u001b[1;33m            \u001b[0m  Show this message and exit.                                                                                                                                \u001b[2m│\u001b[0m\u001b[39m\n\u001b[31m\u001b[2m╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯\u001b[0m·\u001b[39m\n\u001b[31m\"\u001b[39m\n    at /home/jashan/tacit-wt/v3-qa/web/e2e/v3/robotics.qa.ts:152:87",
+                    "location": {
+                      "file": "/home/jashan/tacit-wt/v3-qa/web/e2e/v3/robotics.qa.ts",
+                      "column": 87,
+                      "line": 152
+                    },
+                    "snippet": "  150 |     const help = execFileSync(CLI[0], [...CLI.slice(1), 'sim', '--help'], { encoding: 'utf8', env: { ...process.env, COLUMNS: '200' } })\n  151 |     if (words.length > 3 && !words[3].startsWith('-')) {\n> 152 |       expect(help, `the page names \\`${named}\\` but \\`sim\\` takes no MODEL argument`).toMatch(/Arguments/)\n      |                                                                                       ^\n  153 |     }\n  154 |   }\n  155 |   await axe(page)"
+                  },
+                  "errors": [
+                    {
+                      "location": {
+                        "file": "/home/jashan/tacit-wt/v3-qa/web/e2e/v3/robotics.qa.ts",
+                        "column": 87,
+                        "line": 152
+                      },
+                      "message": "Error: the page names `tt robotics sim xvla-base-p150` but `sim` takes no MODEL argument\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoMatch\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m\n\nExpected pattern: \u001b[32m/Arguments/\u001b[39m\nReceived string:  \u001b[31m\"\u001b[1m                                                                                                                                                                                                        \u001b[0m\u001b[39m\n\u001b[31m\u001b[1m \u001b[0m\u001b[1;33mUsage: \u001b[0m\u001b[1mtt robotics sim [OPTIONS]\u001b[0m\u001b[1m                                                                                                                                                                      \u001b[0m\u001b[1m \u001b[0m\u001b[39m\n\u001b[31m\u001b[1m                                                                                                                                                                                                        \u001b[0m\u001b[39m\n\u001b[31m Run a policy in a simulator: play a trained checkpoint, measure it and film it.·································································································································································································································································································································\u001b[39m\n\u001b[31m\u001b[2m╭─\u001b[0m\u001b[2m Options \u001b[0m\u001b[2m───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────\u001b[0m\u001b[2m─╮\u001b[0m\u001b[39m\n\u001b[31m\u001b[2m│\u001b[0m \u001b[1;36m-\u001b[0m\u001b[1;36m-checkpoint\u001b[0m          \u001b[1;2;33m<\u001b[0m\u001b[1;33mstr\u001b[0m\u001b[1;2;33m>\u001b[0m\u001b[1;33m             \u001b[0m  Play a checkpoint of `train`: a run id (tr_…), a run directory or a model_\u001b[1;33m<iteration>\u001b[0m.pt file.                                                             \u001b[2m│\u001b[0m\u001b[39m\n\u001b[31m\u001b[2m│\u001b[0m \u001b[1;36m-\u001b[0m\u001b[1;36m-env\u001b[0m                 \u001b[1;2;33m<\u001b[0m\u001b[1;33mstr\u001b[0m\u001b[1;2;33m>\u001b[0m\u001b[1;33m             \u001b[0m  Check an environment served over tt_rsl_rl's bridge (Isaac Lab on a GPU host: tcp://HOST:5555): what it serves, random steps, the round trip.              \u001b[2m│\u001b[0m\u001b[39m\n\u001b[31m\u001b[2m│\u001b[0m \u001b[1;36m-\u001b[0m\u001b[1;36m-steps\u001b[0m               \u001b[1;2;33m<\u001b[0m\u001b[1;33mint range> [x>=1\u001b[0m\u001b[1;2;33m]\u001b[0m  \u001b[1;36m-\u001b[0m\u001b[1;36m-env\u001b[0m: random steps to check. \u001b[2m[default: 50]\u001b[0m                                                                                                                \u001b[2m│\u001b[0m\u001b[39m\n\u001b[31m\u001b[2m│\u001b[0m \u001b[1;36m-\u001b[0m\u001b[1;36m-task\u001b[0m                \u001b[1;2;33m<\u001b[0m\u001b[1;33mstr\u001b[0m\u001b[1;2;33m>\u001b[0m\u001b[1;33m             \u001b[0m  The task of a checkpoint that is not in a run directory.                                                                                                   \u001b[2m│\u001b[0m\u001b[39m\n\u001b[31m\u001b[2m│\u001b[0m \u001b[1;36m-\u001b[0m\u001b[1;36m-episodes\u001b[0m            \u001b[1;2;33m<\u001b[0m\u001b[1;33mint range> [x>=1\u001b[0m\u001b[1;2;33m]\u001b[0m  Episodes to measure (G1: robots; default 64).                                                                                                              \u001b[2m│\u001b[0m\u001b[39m\n\u001b[31m\u001b[2m│\u001b[0m \u001b[1;36m-\u001b[0m\u001b[1;36m-seed\u001b[0m                \u001b[1;2;33m<\u001b[0m\u001b[1;33mint range> [x>=0\u001b[0m\u001b[1;2;33m]\u001b[0m  Seed of the measured episodes. \u001b[2m[default: 0]\u001b[0m                                                                                                                \u001b[2m│\u001b[0m\u001b[39m\n\u001b[31m\u001b[2m│\u001b[0m \u001b[1;36m-\u001b[0m\u001b[1;36m-no\u001b[0m\u001b[1;36m-video\u001b[0m            \u001b[1;2;33m<\u001b[0m\u001b[1;33mbool\u001b[0m\u001b[1;2;33m>\u001b[0m\u001b[1;33m            \u001b[0m  Measure only; no video.                                                                                                                                    \u001b[2m│\u001b[0m\u001b[39m\n\u001b[31m\u001b[2m│\u001b[0m \u001b[1;36m-\u001b[0m\u001b[1;36m-out\u001b[0m                 \u001b[1;2;33m<\u001b[0m\u001b[1;33mpath\u001b[0m\u001b[1;2;33m>\u001b[0m\u001b[1;33m            \u001b[0m  Directory for the video and the result (default: a new one under the data directory).                                                                      \u001b[2m│\u001b[0m\u001b[39m\n\u001b[31m\u001b[2m│\u001b[0m \u001b[1;36m-\u001b[0m\u001b[1;36m-json\u001b[0m                \u001b[1;2;33m<\u001b[0m\u001b[1;33mbool\u001b[0m\u001b[1;2;33m>\u001b[0m\u001b[1;33m            \u001b[0m  Print the result (SimResult) as JSON on stdout.                                                                                                            \u001b[2m│\u001b[0m\u001b[39m\n\u001b[31m\u001b[2m│\u001b[0m \u001b[1;36m-\u001b[0m\u001b[1;36m-help\u001b[0m        \u001b[1;32m-h\u001b[0m      \u001b[1;2;33m<\u001b[0m\u001b[1;33mbool\u001b[0m\u001b[1;2;33m>\u001b[0m\u001b[1;33m            \u001b[0m  Show this message and exit.                                                                                                                                \u001b[2m│\u001b[0m\u001b[39m\n\u001b[31m\u001b[2m╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯\u001b[0m·\u001b[39m\n\u001b[31m\"\u001b[39m\n\n  150 |     const help = execFileSync(CLI[0], [...CLI.slice(1), 'sim', '--help'], { encoding: 'utf8', env: { ...process.env, COLUMNS: '200' } })\n  151 |     if (words.length > 3 && !words[3].startsWith('-')) {\n> 152 |       expect(help, `the page names \\`${named}\\` but \\`sim\\` takes no MODEL argument`).toMatch(/Arguments/)\n      |                                                                                       ^\n  153 |     }\n  154 |   }\n  155 |   await axe(page)\n    at /home/jashan/tacit-wt/v3-qa/web/e2e/v3/robotics.qa.ts:152:87"
+                    }
+                  ],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-10T20:58:48.645Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "screenshot",
+                      "contentType": "image/png",
+                      "path": "/home/jashan/.local/state/tt-robotics-qa/pw/20261210T205601Z-v3/test-results/robotics.qa.ts-685-UI-Sim--19835-y-a-command-the-CLI-has-F3--dark/test-failed-1.png"
+                    },
+                    {
+                      "name": "error-context",
+                      "contentType": "text/markdown",
+                      "path": "/home/jashan/.local/state/tt-robotics-qa/pw/20261210T205601Z-v3/test-results/robotics.qa.ts-685-UI-Sim--19835-y-a-command-the-CLI-has-F3--dark/error-context.md"
+                    },
+                    {
+                      "name": "trace",
+                      "contentType": "application/zip",
+                      "path": "/home/jashan/.local/state/tt-robotics-qa/pw/20261210T205601Z-v3/test-results/robotics.qa.ts-685-UI-Sim--19835-y-a-command-the-CLI-has-F3--dark/trace.zip"
+                    }
+                  ],
+                  "errorLocation": {
+                    "file": "/home/jashan/tacit-wt/v3-qa/web/e2e/v3/robotics.qa.ts",
+                    "column": 87,
+                    "line": 152
+                  }
+                }
+              ],
+              "status": "unexpected"
+            }
+          ],
+          "id": "a24d83ba908762ad1f74-51964fb08a8c519cc51e",
+          "file": "robotics.qa.ts",
+          "line": 136,
+          "column": 1
+        },
+        {
+          "title": "Runs lists the robotics jobs with their command",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "dark",
+              "projectName": "dark",
+              "results": [
+                {
+                  "workerIndex": 5,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 1270,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-10T20:58:52.352Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "a24d83ba908762ad1f74-1dbf5dd3c3b603c24874",
+          "file": "robotics.qa.ts",
+          "line": 158,
+          "column": 1
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "stats": {
+    "startTime": "2026-12-10T20:56:01.973Z",
+    "duration": 171804.60199999998,
+    "expected": 12,
+    "skipped": 0,
+    "unexpected": 4,
+    "flaky": 0
+  }
+}

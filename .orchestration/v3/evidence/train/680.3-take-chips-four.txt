@@ -1,0 +1,81 @@
+# four · fresh login shell: Thu Dec 10 09:13:51 PM UTC 2026  login=yes  load 8.36 9.55 11.48
+# TT_ROBOTICS_HOME=/home/jashan/.local/share/tt-robotics-v3/demo-home  TT_ROBOTICS_DATA=/home/jashan/tacit-wt/v3-train/data  a654b2f Name each chip's tray in a run's physical groupings  tt=/home/jashan/.local/share/tt-robotics-v3/bin/tt
+
+### 21:13:51  $ tt-robotics train cartpole --chips 0,1,2,3 --take-chips
+Training cartpole on 4 Blackhole chips (0, 1, 2, 3; tt_rsl_rl TTPPO, mesh 2x2): 1024 envs × 24 steps × 100 iterations, seed 0
+   run tr_20261210-211351-cartpole · ~/tacit-wt/v3-train/data/train/tr_20261210-211351-cartpole
+Taking chips 0, 1, 2, 3: stopping jashansinghTT/cohost-speech-blackhole, tt-robotics/cohost-vision, jashansinghTT/gpt-oss-20b-blackhole-fast, changh95/xvla-base-p150; they are served again when the run ends
+   restore record ~/tacit-wt/v3-train/data/train/take-chips/tr_20261210-211351-cartpole.json (if this run is killed: tt-robotics train --restore)
+ ✓ Stopped jashansinghTT/cohost-speech-blackhole  chip 1, port 21010 · tt model stop jashansinghTT/cohost-speech-blackhole  4.2s
+ ✓ Stopped tt-robotics/cohost-vision  chip 0, port 21000 · tt model stop /home/jashan/.local/share/tt-robotics-v3/demo-home/build/cohost-vision/tt_kernel_manifest.json  4.0s
+ ✓ Stopped jashansinghTT/gpt-oss-20b-blackhole-fast  chip 2, port 21020 · tt model stop jashansinghTT/gpt-oss-20b-blackhole-fast  1.4s
+ ✓ Stopped changh95/xvla-base-p150  chip 3, port 20000 · tt model stop changh95/xvla-base-p150  3.3s
+Serving the models this run stopped again
+   serving changh95/xvla-base-p150 again on chip 3, port 20000: tt serve changh95/xvla-base-p150 --device-id 3 --port 20000 --profile default --yes
+ ✗ changh95/xvla-base-p150 was not served again  chip 3, port 20000  21.2s
+   serving speech, vision, llm again: tt-robotics serve --stack reference (these instances only)
+ ✗ speech was not served again  chip 1, port 21010
+ ✗ vision was not served again  chip 0, port 21000
+ ✗ llm was not served again  chip 2, port 21020
+╭─ ✗ jashansinghTT/cohost-speech-blackhole, tt-robotics/cohost-vision, jashans─╮
+│                                                                              │
+│  jashansinghTT/cohost-speech-blackhole (chip 1, port 21010): vision,         │
+│  speech, llm did not come up: vision: chip(s) [0] are already taken by a     │
+│  running server — one process per chip; models that must share chips go in   │
+│  one co-host package                                                         │
+│  tt-robotics/cohost-vision (chip 0, port 21000): vision, speech, llm did     │
+│  not come up: vision: chip(s) [0] are already taken by a running server —    │
+│  one process per chip; models that must share chips go in one co-host        │
+│  package                                                                     │
+│  jashansinghTT/gpt-oss-20b-blackhole-fast (chip 2, port 21020): vision,      │
+│  speech, llm did not come up: vision: chip(s) [0] are already taken by a     │
+│  running server — one process per chip; models that must share chips go in   │
+│  one co-host package                                                         │
+│  changh95/xvla-base-p150 (chip 3, port 20000): tt serve exited 5:            │
+│  ╰─────────────────────────────────────────────────────────────────────────  │
+│  ─────╯                                                                      │
+│  The restore record stays:                                                   │
+│  ~/tacit-wt/v3-train/data/train/take-chips/tr_20261210-211351-cartpole.json  │
+│  → Try again: tt-robotics train --restore                                    │
+│  → Read what tt said: less                                                   │
+│  ~/tacit-wt/v3-train/data/train/take-chips/tr_20261210-211351-cartpole.log   │
+│  Log:                                                                        │
+│  /home/jashan/tacit-wt/v3-train/data/train/take-chips/tr_20261210-211351-ca  │
+│  rtpole.log                                                                  │
+│                                                                              │
+╰──────────────────────────────────────────────────────────────────────────────╯
+ ✗ Training cartpole failed  0/100 iterations · reward –  43.6s
+   log         ~/tacit-wt/v3-train/data/train/tr_20261210-211351-cartpole/train.log
+╭─ ✗ Training cartpole failed ─────────────────────────────────────────────────╮
+│                                                                              │
+│  TT_FATAL @                                                                  │
+│  /project/tt_metal/fabric/physical_grouping_descriptor_matching.cpp:3117:    │
+│  has_pgd || mgd_fallback.has_value()                                         │
+│  info:                                                                       │
+│  Internal error: SAT placement: mesh 'M0' (mesh 0) has no PGD grouping and   │
+│  no embeddable MGD fallback                                                  │
+│  2026-12-10 21:14:11.424 | info     |             UMD | Closing devices in   │
+│  cluster completed. (cluster.cpp:1479)                                       │
+│  2026-12-10 21:14:11.425 | info     |             UMD | Cluster destructor   │
+│  started. (cluster.cpp:1200)                                                 │
+│  2026-12-10 21:14:11.425 | info     |             UMD | Cluster destructor   │
+│  completed. (cluster.cpp:1213)                                               │
+│  No checkpoint was saved.                                                    │
+│  → Read the log: less                                                        │
+│  ~/tacit-wt/v3-train/data/train/tr_20261210-211351-cartpole/train.log        │
+│  Log:                                                                        │
+│  /home/jashan/tacit-wt/v3-train/data/train/tr_20261210-211351-cartpole/trai  │
+│  n.log                                                                       │
+│                                                                              │
+╰──────────────────────────────────────────────────────────────────────────────╯
+[exit 1]
+
+### 21:14:34  tt model ps (model · container · chips · port · profile)
+  chip 0: _out/tt-lab check --device --tiles 32 (pid 2356807)
+  chip 1: _out/tt-lab check --device --tiles 32 (pid 2356807)
+  chip 2: _out/tt-lab check --device --tiles 32 (pid 2356807)
+  chip 3: _out/tt-lab check --device --tiles 32 (pid 2356807)
+680.3-take-chips.sh: line 56: R: command not found
+680.3-take-chips.sh: line 57: syntax error near unexpected token `;;'
+680.3-take-chips.sh: line 57: `    models; board ;;'
+exit 2

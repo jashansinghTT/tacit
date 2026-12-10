@@ -20,6 +20,7 @@ export function CommandBlock({
   note,
   className,
   testId = 'command-block',
+  prompt = true,
 }: {
   command: string
   /** The accessible name of the command (and of its copy button). */
@@ -28,6 +29,8 @@ export function CommandBlock({
   note?: ReactNode
   className?: string
   testId?: string
+  /** The `$` of a shell command; off for what is not one (a URL). */
+  prompt?: boolean
 }) {
   const codeRef = useRef<HTMLElement>(null)
   const [copied, setCopied] = useState(false)
@@ -56,9 +59,11 @@ export function CommandBlock({
           is wider than the block), and the copy button keeps its own column. A soft wrap adds no
           newline, so selecting and copying the text still gives one command. */}
       <div className="flex min-h-10 items-start gap-vesper-3 rounded-vesper-1 border border-vesper-border-tertiary bg-vesper-background-tertiary py-vesper-1 pr-vesper-1 pl-vesper-3">
-        <span aria-hidden className="py-[0.3125rem] font-vesper-mono text-[0.8125rem] leading-vesper-normal text-vesper-text-tertiary select-none">
-          $
-        </span>
+        {prompt && (
+          <span aria-hidden className="py-[0.3125rem] font-vesper-mono text-[0.8125rem] leading-vesper-normal text-vesper-text-tertiary select-none">
+            $
+          </span>
+        )}
         <code
           ref={codeRef}
           tabIndex={0}

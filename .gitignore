@@ -60,3 +60,6 @@ web/qa-run/
 # The v3 data card's card and evidence folders are named data/ too; keep them.
 !.orchestration/v3/cards/data/
 !.orchestration/v3/evidence/data/
+# The Adapt stage's package (tt_robotics.robotics.data) and the LeRobot dataset fixtures have data/ folders too.
+!backend/tt_robotics/robotics/data/
+!tests/fixtures/datasets/**/data/

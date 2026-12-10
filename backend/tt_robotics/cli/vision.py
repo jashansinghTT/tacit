@@ -103,6 +103,8 @@ def build(group: dict, ui: Ui, force: bool = False, checked_tt_model: str | Path
         now = status(group)
         if now["built"]:
             ui.row("○", f"vision group already built: {now['image']}", "muted")
+            from ..robotics import stacks
+            stacks.note_vision_build(Path(now["manifest"]), now["image"])
             return {"built": False, "image": now["image"], "manifest": now["manifest"],
                     "members": [{**i, "pulled": False} for i in images]}
     config.LOGS_DIR.mkdir(parents=True, exist_ok=True)
@@ -137,6 +139,8 @@ def build(group: dict, ui: Ui, force: bool = False, checked_tt_model: str | Path
         raise
     (manifest.parent / STATE_NAME).write_text(json.dumps(
         {"image": image, "inputs": inputs_digest(group), "images": images, "built_at": time.time()}, indent=2))
+    from ..robotics import stacks
+    stacks.note_vision_build(manifest, image)
     return {"built": True, "image": image, "manifest": str(manifest), "members": members}
 
 

@@ -1,0 +1,69 @@
+Thu Dec 10 08:44:04 PM UTC 2026
+                                                                                
+ Usage: tt robotics logs [OPTIONS] {NAME|JOB}                                   
+                                                                                
+ A served model's log (`tt model logs` for its container), or a job's log, on   
+ stdout (`> file` keeps it).                                                    
+                                                                                
+╭─ Arguments ──────────────────────────────────────────────────────────────────╮
+│ *    NAME|JOB      <str>  A name from `status` (its container's log), or a   │
+│                           job id (job_…) as `demo jobs` and the web UI show  │
+│                           it.                                                │
+│                           [required]                                         │
+╰──────────────────────────────────────────────────────────────────────────────╯
+╭─ Options ────────────────────────────────────────────────────────────────────╮
+│ --follow  -f      <bool>  Keep printing until Ctrl-C (a job: until it ends). │
+│ --tail            <int>   A model: only the last N lines (read with docker   │
+│                           logs).                                             │
+│ --after           <int>   A job: only lines after this line number.          │
+│                           [default: 0]                                       │
+│ --json            <bool>  Print the lines as JSON on stdout.                 │
+│ --help    -h      <bool>  Show this message and exit.                        │
+╰──────────────────────────────────────────────────────────────────────────────╯
+
+exit 0
+===
+tt-robotics: reading the old state directory /home/jashan/.tacit; move it with `mv /home/jashan/.tacit /home/jashan/.tt-robotics` when nothing uses it
+   Running: docker logs --tail 5 tt-model-xvla-base-p150-default
+INFO:     172.17.0.1:48604 - "GET /health HTTP/1.1" 200 OK
+INFO:     172.17.0.1:47144 - "GET /health HTTP/1.1" 200 OK
+INFO:     172.17.0.1:47014 - "GET /health HTTP/1.1" 200 OK
+INFO:     172.17.0.1:57948 - "GET /health HTTP/1.1" 200 OK
+INFO:     172.17.0.1:57964 - "GET /health HTTP/1.1" 200 OK
+exit 0
+===
+tt-robotics: reading the old state directory /home/jashan/.tacit; move it with `mv /home/jashan/.tacit /home/jashan/.tt-robotics` when nothing uses it
+   hamer runs in the co-host vision: this is the co-host's log, every member's lines
+   Running: docker logs --tail 3 tt-model-cohost-vision-p150
+INFO:     172.17.0.1:53292 - "GET /health HTTP/1.1" 200 OK
+INFO:     172.17.0.1:49658 - "GET /health HTTP/1.1" 200 OK
+INFO:     172.17.0.1:54812 - "GET /health HTTP/1.1" 200 OK
+exit 0
+===
+tt-robotics: reading the old state directory /home/jashan/.tacit; move it with `mv /home/jashan/.tacit /home/jashan/.tt-robotics` when nothing uses it
+╭─ ✗ Nothing called nosuchmodel is running ──────╮
+│                                                │
+│  Logs are read from a running model or a job.  │
+│  → See what runs: tt robotics status           │
+│  → List the jobs: tt robotics demo jobs        │
+│                                                │
+╰────────────────────────────────────────────────╯
+exit 1
+===
+                                                                                
+ Usage: tt robotics stop [OPTIONS] {NAME}                                       
+                                                                                
+ Stop a served model: `tt model stop` for its container. A co-host stops with   
+ all its members.                                                               
+                                                                                
+╭─ Arguments ──────────────────────────────────────────────────────────────────╮
+│ *    NAME      <str>  A name from `status` (a model, or a co-host to stop    │
+│                       all its members), a bundle id or an endpoint.          │
+│                       [required]                                             │
+╰──────────────────────────────────────────────────────────────────────────────╯
+╭─ Options ────────────────────────────────────────────────────────────────────╮
+│ --json          <bool>  Print the result as JSON on stdout.                  │
+│ --help  -h      <bool>  Show this message and exit.                          │
+╰──────────────────────────────────────────────────────────────────────────────╯
+
+exit 0

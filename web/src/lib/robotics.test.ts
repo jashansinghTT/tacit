@@ -44,10 +44,19 @@ describe('robotics display helpers', () => {
   })
 
   it('finds what runs by bundle id; a co-host bundle by its first member', () => {
-    const speech = { model: 'jashansinghTT/cohost-speech-blackhole', group: 'speech' }
-    const m = runningById([model('gr00t', { model: 'changh95/GR00T-N1.7-3B-p150' }), model('whisper', speech), model('s2pro', speech)])
+    // as core's status rows: a member's model is its own name, its bundle the co-host's (core slice 4)
+    const speech = { group: 'speech', bundle: 'jashansinghTT/cohost-speech-blackhole' }
+    const m = runningById([
+      model('gr00t', { model: 'changh95/GR00T-N1.7-3B-p150', bundle: 'changh95/GR00T-N1.7-3B-p150' }),
+      model('whisper', { model: 'Whisper large-v3', ...speech }),
+      model('s2pro', { model: 'S2 Pro', ...speech }),
+      // an older build's row has no bundle: its model is the id
+      model('xvla', { model: 'changh95/xvla-base-p150' }),
+    ])
     expect(m.get('changh95/GR00T-N1.7-3B-p150')?.name).toBe('gr00t')
     expect(m.get('jashansinghTT/cohost-speech-blackhole')?.name).toBe('whisper')
+    expect(m.has('Whisper large-v3')).toBe(false)
+    expect(m.get('changh95/xvla-base-p150')?.name).toBe('xvla')
   })
 
   it('tells an endpoint this build lacks from a real not-found', () => {

@@ -158,6 +158,8 @@ export function useJobFeed(jobId: string | null | undefined, watched = false): J
         case 'error': {
           const { type: _t, ...card } = msg
           setFeed((f) => ({ ...f, failedWhileWatching: true, job: f.job ? { ...f.job, status: 'failed', error: card as JobFailure } : f.job }))
+          // the event carries the card only; the job's snapshot also has what the failed command printed as its result
+          void v2.job(jobId).then(acceptJob).catch(() => undefined)
           break
         }
         default:
@@ -226,4 +228,21 @@ export function useCancelJob() {
       void qc.invalidateQueries({ queryKey: ['v2', 'jobs'] })
     },
   })
+}
+
+/** What a job view last reported as finished: the job, and whether its result was still empty then. */
+export type Reported = { id: string; empty: boolean } | null
+
+const emptyResult = (r: unknown) => r == null || (typeof r === 'object' && Object.keys(r as object).length === 0)
+
+/**
+ * Whether a job view reports `job` as finished now: once when it ends, and once more if its result arrives after
+ * that (a failure event lands before the job's snapshot, whose result is what the failed command printed). Returns
+ * what to remember, or null for nothing to report.
+ */
+export function reportFinish(prev: Reported, job: Pick<JobV2, 'id' | 'status' | 'result'>): Reported {
+  if (!isFinal(job.status)) return null
+  const empty = emptyResult(job.result)
+  if (prev?.id !== job.id || (prev.empty && !empty)) return { id: job.id, empty }
+  return null
 }

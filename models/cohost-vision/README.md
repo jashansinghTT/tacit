@@ -31,11 +31,11 @@ By hand, with a `tt-model` from tt-model-manager `main` on PATH:
 
 ```bash
 TTM="$(dirname "$(dirname "$(realpath "$(command -v tt-model)")")")" models/cohost-vision/build.sh
-tt-model serve ~/tt-robotics/build/cohost-vision/tt_kernel_manifest.json --device-id 0 --port 21000 --detach
-tt-model logs  ~/tt-robotics/build/cohost-vision/tt_kernel_manifest.json -f   # until "cohost: all members ready"
+tt-model serve <repo>/build/cohost-vision/tt_kernel_manifest.json --device-id 0 --port 21000 --detach
+tt-model logs  <repo>/build/cohost-vision/tt_kernel_manifest.json -f   # until "cohost: all members ready"
 curl -s localhost:21000/predict -H 'Content-Type: application/json' -d @backend/tests/fixtures/hamer/request.json
 curl -s localhost:21004/
-tt-model stop  ~/tt-robotics/build/cohost-vision/tt_kernel_manifest.json
+tt-model stop  <repo>/build/cohost-vision/tt_kernel_manifest.json
 ```
 
 ## Measured (chip 0 of this QuietBox 2, Blackhole p300c, 2026-10-27)
@@ -151,7 +151,7 @@ caches), one chip each.
 `tt-robotics vision build` (or `build.sh` by hand, with `TTM` set to a tt-model venv from tt-model-manager
 `main`) stages the package's inputs and runs `tt-model package --container`:
 
-1. Stages `runtime.code` in `~/tt-robotics/build/cohost-vision-ctx/code/`: the adapters
+1. Stages `runtime.code` in `<repo>/build/cohost-vision-ctx/code/`: the adapters
    (`adapters/cohost_vision/` → `models/cohost_vision`) and `hamer/`, `gaze_lle/` and `rf_detr/`
    copied byte for byte from their own published images (`docker create` + `docker cp`; nothing runs).
 2. Writes the manifest package reads: `tt-model.yaml` with `runtime.base_image` set to the pinned VGGT
@@ -160,7 +160,7 @@ caches), one chip each.
    (`394f45d`), `scipy==1.17.1` (`--no-deps`; HaMeR reads `MANO_RIGHT.pkl` with it, and its files are
    the ones in HaMeR's image), the code on `/opt/tt-metal`; the build imports `tt_cohost.launch`, every
    member factory and the member apps. The image is `tt-model/cohost-vision:<first 12 of its digest>`;
-   the staged package is `~/tt-robotics/build/cohost-vision/` (the OCI export `package` writes for `push`
+   the staged package is `<repo>/build/cohost-vision/` (the OCI export `package` writes for `push`
    is deleted: this group is never pushed).
 
 It needs the four member images in docker (`tt-model pull changh95/<member>-p150@<rev>`; the recipe

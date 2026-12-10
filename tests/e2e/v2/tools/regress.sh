@@ -15,9 +15,10 @@ if [ -z "${REGRESS_COPY:-}" ]; then
   copy="$(mktemp /tmp/regress.XXXXXX.sh)"; cp "$0" "$copy"
   REGRESS_COPY=1 REGRESS_ROOT="$(cd "$(dirname "$0")/../../../.." && pwd)" exec bash "$copy" "$@"
 fi
-source "$HOME/tt-robotics/.orchestration/v2/env.sh"
+source "$REGRESS_ROOT/.orchestration/v2/env.sh"
+MAIN="$(dirname "$(git -C "$REGRESS_ROOT" rev-parse --path-format=absolute --git-common-dir)")"   # the main checkout
 ROOT="$(cd "${1:-$REGRESS_ROOT}" && pwd)"
-EVID="${QA_EVIDENCE:-$HOME/tt-robotics/.orchestration/v2/evidence/qa}"
+EVID="${QA_EVIDENCE:-$REGRESS_ROOT/.orchestration/v2/evidence/qa}"
 STAMP="$(date -u +%Y%m%dT%H%M%SZ)"
 OUT="$EVID/regress/$STAMP"                       # logs only: this folder is committed as evidence
 SCRATCH="$HOME/.cache/tt-robotics-qa/regress/$STAMP"   # build output and Playwright artifacts, never committed
@@ -42,8 +43,8 @@ suite() {  # suite <name> <dir> <command…>
 }
 
 # The backend tests link the MediaPipe models from <checkout>/data/models (gitignored): reuse the main checkout's.
-if [ "$ROOT" != "$HOME/tt-robotics" ]; then
-  mkdir -p "$ROOT/data/models" && ln -sf "$HOME"/tt_robotics/data/models/*.task "$ROOT/data/models/" 2>/dev/null
+if [ "$ROOT" != "$MAIN" ]; then
+  mkdir -p "$ROOT/data/models" && ln -sf "$MAIN"/data/models/*.task "$ROOT/data/models/" 2>/dev/null
 fi
 # Python: the root project when it exists (DECISIONS 4), else the shared venv with this checkout first on the path.
 if [ -f "$ROOT/pyproject.toml" ]; then
@@ -59,8 +60,8 @@ if [ -f "$ROOT/pyproject.toml" ]; then
   # sim keeps its own project (its dev group has trimesh for the web-asset export tests)
   suite sim "$ROOT/sim" uv run --frozen pytest tests -q -p no:cacheprovider   # --frozen: never rewrite sim/uv.lock
 else
-  suite backend "$ROOT" env PYTHONPATH="$ROOT/backend:$ROOT/sim" "$HOME/tt-robotics/.venv/bin/python" -m pytest backend/tests -q -p no:cacheprovider
-  suite sim "$ROOT/sim" env PYTHONPATH="$ROOT/sim" "$HOME/tt-robotics/.venv/bin/python" -m pytest tests -q -p no:cacheprovider
+  suite backend "$ROOT" env PYTHONPATH="$ROOT/backend:$ROOT/sim" "$MAIN/.venv/bin/python" -m pytest backend/tests -q -p no:cacheprovider
+  suite sim "$ROOT/sim" env PYTHONPATH="$ROOT/sim" "$MAIN/.venv/bin/python" -m pytest tests -q -p no:cacheprovider
 fi
 suite e2e-v2-self "$ROOT" uv run --project tests/e2e/v2 pytest tests/e2e/v2 -m offline -q
 

@@ -1,0 +1,174 @@
+# What runs, its log, and stopping it: status, logs, stop
+
+Back to the [guide](GUIDE.md). The output below is real, from a QuietBox 2 on 2026-12-10, with X-VLA on chip 3 and
+the reference app's models on chips 0-2.
+
+## What runs on the box
+
+```console
+$ tt robotics status
+NAME            MODEL                                     ROLE        CHIPS  HEALTH  ENDPOINT                   UPTIME   GROUP
+xvla-base-p150  changh95/xvla-base-p150                   policy      3      ready   http://127.0.0.1:20000     16m 33s  -
+hamer           HaMeR                                     perception  0      ready   http://127.0.0.1:21000     6m 17s   vision (reference)
+gaze            Gaze-LLE                                  perception  0      ready   http://127.0.0.1:21001     6m 17s   vision (reference)
+rfdetr          RF-DETR                                   perception  0      ready   http://127.0.0.1:21002     6m 17s   vision (reference)
+vggt            VGGT-1B                                   perception  0      ready   http://127.0.0.1:21003     6m 17s   vision (reference)
+whisper         Whisper large-v3                          perception  1      ready   http://127.0.0.1:21010     15m 44s  speech (reference)
+s2pro           S2 Pro                                    -           1      ready   http://127.0.0.1:21011     15m 44s  speech (reference)
+music3          MiniMax Music 3                           -           1      ready   http://127.0.0.1:21012     15m 44s  speech (reference)
+llm             jashansinghTT/gpt-oss-20b-blackhole-fast  -           2      ready   http://127.0.0.1:21020/v1  6m 17s   (reference)
+   Reference app: not running (tt robotics ui starts it)
+   Free chips: none
+```
+
+One row per model. Several models that share one process on one chip (a **co-host**, such as the vision co-host on
+chip 0) each get their own row with their own endpoint, and GROUP names the co-host (and, in brackets, the stack that
+started it). **HEALTH** is probed as you run the command:
+
+| Health | Means |
+|---|---|
+| `ready` | It answers. |
+| `busy` | It is running a request: a co-host member holding the chip, or a model that answered in the last 120 s and now timed out. |
+| `starting` | Its container started and it has not answered yet (up to an hour; a cold language model takes about 4 minutes). |
+| `down` | Anything else. |
+
+A row that is not ready gets one more line saying why (`llm: starting, not answering yet (no answer)`). The last lines
+say whether the reference app runs and which chips are free. `status` starts and stops nothing and exits 0 even when
+nothing runs. With `--json`, the same as one document, the shape that the web UI reads too:
+
+```console
+$ tt robotics status --json
+{"models": [{"name": "xvla-base-p150", "model": "changh95/xvla-base-p150", "role": "policy", "group": null,
+             "chips": [3], "endpoint": "http://127.0.0.1:20000", "health": "ready", "why": "answers",
+             "uptime_s": 995, "container": "tt-model-xvla-base-p150-default", "stack": null, "started_by": "tt",
+             "bundle": "changh95/xvla-base-p150",
+             "commands": {"logs": "tt robotics logs xvla-base-p150", "stop": "tt robotics stop xvla-base-p150"}}, …],
+ "app": {"running": false, "url": null, "version": null, "command": "tt robotics ui"},
+ "free_chips": [], "command": "tt robotics status"}
+```
+
+(Wrapped here.) `--stack FILE` shows only one stack's instances ([stacks.md](stacks.md)).
+
+## A model's log
+
+```console
+$ tt robotics logs xvla-base-p150 --tail 8
+   Running: docker logs --tail 8 tt-model-xvla-base-p150-default
+INFO:     172.17.0.1:60202 - "GET /health HTTP/1.1" 200 OK
+INFO:     172.17.0.1:60206 - "GET /health HTTP/1.1" 200 OK
+…
+```
+
+Without `--tail` it prints the whole log through `tt model logs` (the boot first: weights, device open, warm-up);
+`--follow` keeps printing until Ctrl-C. The log goes to stdout, so `> file` keeps it. A co-host member's log is its
+co-host's, every member's lines together, and `logs` says so:
+
+```console
+$ tt robotics logs whisper --tail 5
+   whisper runs in the co-host speech: this is the co-host's log, every member's lines
+   Running: docker logs --tail 5 tt-model-cohost-speech-blackhole-p150.speech
+INFO:     172.17.0.1:46938 - "GET /v1/models HTTP/1.1" 200 OK
+…
+```
+
+`logs` also reads a job's log (`job_…`, from the web UI or `tt robotics demo jobs`); `--after N` skips a job's first
+N lines. With `--json`, the lines come as one document (`{"name", "lines", "command"}`). A name that runs nothing ends
+in a card that says what to do:
+
+```console
+$ tt robotics logs nothing-by-this-name --tail 3
+╭─ ✗ Nothing called nothing-by-this-name is running ─╮
+│                                                    │
+│  Logs are read from a running model or a job.      │
+│  → See what runs: tt robotics status               │
+│  → List the jobs: tt robotics demo jobs            │
+│                                                    │
+╰────────────────────────────────────────────────────╯
+```
+
+## Stopping a model
+
+`stop` runs `tt model stop` for the model's container and frees its chip:
+
+```console
+$ tt robotics stop xvla-base-p150
+   Running: tt model stop changh95/xvla-base-p150
+Stopping changh95/xvla-base-p150 via tt-model …
+stopping tt-model-xvla-base-p150-default…
+✓ stopping tt-model-xvla-base-p150-default  clean shutdown  2.3s
+  ✓ stopped 1 container(s)
+$ tt robotics status
+NAME     MODEL                                     ROLE        CHIPS  HEALTH  ENDPOINT                   UPTIME   GROUP
+hamer    HaMeR                                     perception  0      ready   http://127.0.0.1:21000     39m 55s  vision (reference)
+…
+llm      jashansinghTT/gpt-oss-20b-blackhole-fast  -           2      ready   http://127.0.0.1:21020/v1  39m 55s  (reference)
+   Reference app: not running (tt robotics ui starts it)
+   Free chips: 3
+```
+
+Naming a co-host stops all its members in one go:
+
+```console
+$ tt robotics stop speech
+   Running: tt model stop jashansinghTT/cohost-speech-blackhole  (whisper, s2pro, music3)
+Stopping jashansinghTT/cohost-speech-blackhole via tt-model …
+stopping tt-model-cohost-speech-blackhole-p150…
+✓ stopping tt-model-cohost-speech-blackhole-p150  clean shutdown  4.9s
+  ✓ stopped 1 container(s)
+```
+
+Naming one member of a co-host stops nothing and tells you the co-host's name:
+
+```console
+$ tt robotics stop whisper
+╭─ ✗ whisper runs in the co-host speech with s2pro, music3 ──────╮
+│                                                                │
+│  A co-host's members share one container: they stop together.  │
+│  Nothing was stopped.                                          │
+│  → Stop all of them: tt robotics stop speech                   │
+│                                                                │
+╰────────────────────────────────────────────────────────────────╯
+$ echo $?
+2
+```
+
+NAME can be a name from `status`, a bundle id or an endpoint URL. `--stack FILE` stops what `serve --stack FILE`
+started and nothing that ran before it ([stacks.md](stacks.md)). Stopping is through tt, never `docker kill`: tt-model
+asks the server to shut down cleanly and, if it does not, kills it and resets the chip.
+
+## Reference
+
+### `tt robotics status`
+
+Every model this box serves: one row per model (each co-host member too), its chips, endpoint and health.
+
+`tt robotics status [OPTIONS]`
+
+| Option | What it does |
+|---|---|
+| `--stack FILE` | Only this stack's instances (a deployment file or a name from `stacks/`). |
+| `--json` | Print the status as JSON on stdout. |
+
+### `tt robotics logs`
+
+A served model's log (`tt model logs` for its container), or a job's log, on stdout (`> file` keeps it).
+
+`tt robotics logs [OPTIONS] NAME|JOB`. NAME is a name from `status`; JOB a job id (`job_…`).
+
+| Option | What it does |
+|---|---|
+| `--follow`, `-f` | Keep printing until Ctrl-C (a job: until it ends). |
+| `--tail N` | A model: only the last N lines (read with `docker logs`). |
+| `--after N` | A job: only lines after this line number. |
+| `--json` | Print the lines as JSON on stdout. |
+
+### `tt robotics stop`
+
+Stop a served model: `tt model stop` for its container. A co-host stops with all its members.
+
+`tt robotics stop [OPTIONS] [NAME]`
+
+| Option | What it does |
+|---|---|
+| `--stack FILE` | Stop what this stack started (a deployment file or a name from `stacks/`). |
+| `--json` | Print the result as JSON on stdout. |

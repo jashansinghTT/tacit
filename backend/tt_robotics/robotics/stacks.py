@@ -19,7 +19,10 @@ and records what it started in `$TT_ROBOTICS_HOME/run/stacks/<name>.json`, so `d
 """
 from __future__ import annotations
 
+import contextlib
+import fcntl
 import json
+import os
 import subprocess
 import time
 from dataclasses import asdict, dataclass, field
@@ -137,12 +140,92 @@ def all_stacks() -> list[Stack]:
     return out
 
 
+VISION_NAME = "cohost-vision"   # the local co-host's package name: its containers' org.tenstorrent.tt-model label
+
+
+def last_vision_build() -> Path:
+    """Where `demo vision build` notes this user's latest co-host build, whichever home built it: a restore from
+    another home takes that one, not an older build that happens to sit in ~/.tacit."""
+    return Path.home() / ".cache" / "tt-robotics" / "cohost-vision.json"
+
+
+def note_vision_build(manifest: Path, image: str | None) -> None:
+    """Note a co-host build this user made or served: the latest at the top level (`manifest`, `image`, `home`,
+    `at`), and every one by image under `builds`, so a restore from any home finds the build of the image that ran."""
+    p = last_vision_build()
+    home = manifest.parents[2] if manifest.parent.parent.name == "build" else config.HOME   # <home>/build/cohost-vision/
+    entry = {"manifest": str(manifest), "image": image, "home": str(home),
+             "at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}
+    builds = _manifest(p).get("builds") or {}
+    if image:
+        builds[image] = {k: entry[k] for k in ("manifest", "home", "at")}
+    with contextlib.suppress(OSError):
+        p.parent.mkdir(parents=True, exist_ok=True)
+        p.write_text(json.dumps({**entry, "builds": builds}, indent=1))
+
+
+def vision_manifests() -> list[Path]:
+    """Where `demo vision build` may have written the co-host's manifest: this home's build/, the latest build
+    noted by any home (`last_vision_build`), every other noted build (a home such as the demo home that is not one of
+    the defaults), then the other TT-Robotics homes' (~/.tt-robotics, ~/.tacit; newest first). Only those that
+    exist, each once."""
+    here = config.BUILD_DIR / "cohost-vision" / "tt_kernel_manifest.json"
+    note = _manifest(last_vision_build())
+    latest = Path(note.get("manifest") or "/nonexistent")
+    noted = [Path(b["manifest"]) for b in sorted((note.get("builds") or {}).values(), key=lambda b: b.get("at", ""),
+                                                 reverse=True) if b.get("manifest")]
+    others = [h / "build" / "cohost-vision" / "tt_kernel_manifest.json" for h in (Path.home() / ".tt-robotics", Path.home() / ".tacit")]
+    others = sorted((p for p in others if p.is_file()), key=lambda p: p.stat().st_mtime, reverse=True)
+    out: list[Path] = []
+    for p in [here, latest, *noted, *others]:
+        if p.is_file() and p not in out:
+            out.append(p)
+    return out
+
+
+def vision_source(stack: Stack, names: list[str], images: dict[str, str] | None = None) -> str | None:
+    """A note when a bring-up of these instances serves the co-host from another home's build (which home, which
+    image); None when it is this home's or the stack has no local co-host among them."""
+    if not any(i.model == LOCAL_VISION and i.name in names for i in stack.instances):
+        return None
+    wanted = next(((images or {}).get(i.name) for i in stack.instances if i.model == LOCAL_VISION and i.name in names), None)
+    m = vision_manifest(image=wanted, exact=True) if wanted else local_manifest(LOCAL_VISION)
+    if m is None or m == config.BUILD_DIR / "cohost-vision" / "tt_kernel_manifest.json":
+        return None
+    return f"vision: this home has no co-host build; using {m} (image {manifest_image(m) or '?'})"
+
+
+def _manifest(p: Path) -> dict:
+    try:
+        return json.loads(p.read_text())
+    except (OSError, ValueError):
+        return {}
+
+
+def manifest_image(p: Path) -> str | None:
+    """The image a built package's manifest serves (`tt-model/cohost-vision:<id>`)."""
+    return ((_manifest(p).get("container") or {}).get("image") or {}).get("tag")
+
+
+def vision_manifest(name: str | None = None, image: str | None = None, *, exact: bool = False) -> Path | None:
+    """The co-host's manifest from this home or another one, taken only when its package name is `name` (a running
+    container's label; the co-host's by default). One that built `image` (the running container's) comes first, so a
+    stop or a restore names the package that runs; with `exact`, only that one (None when no home has that build:
+    train's restore refuses rather than serve another image)."""
+    found = [p for p in vision_manifests() if _manifest(p).get("name") == (name or VISION_NAME)]
+    if image:
+        same = next((p for p in found if manifest_image(p) == image), None)
+        if same is not None or exact:
+            return same
+    return found[0] if found else None
+
+
 def local_manifest(model: str) -> Path | None:
-    """The manifest `demo vision build` wrote for the reference stack's local co-host, if built."""
+    """The manifest of a local package: the co-host's (`tt-robotics/cohost-vision`, wherever it was built), or a
+    manifest path given as the model."""
     if model != LOCAL_VISION:
         return Path(model) if model.endswith(".json") and Path(model).is_file() else None
-    p = config.BUILD_DIR / "cohost-vision" / "tt_kernel_manifest.json"
-    return p if p.is_file() else None
+    return vision_manifest()
 
 
 def _manifest_name(model: str) -> str | None:
@@ -198,12 +281,17 @@ def plan(stack: Stack, containers: list | None = None) -> list[InstanceState]:
             raise StackError("docker is not readable", detail=str(e), code=1) from None
     started = read_record(stack).get("started", {})
     out = []
+    held = None
     for inst in stack.instances:
         same = next((c for c in containers if serves(c, inst) and (inst.chips is None or sorted(c.chips) == sorted(inst.chips))), None)
         if same is not None:
             rec = started.get(inst.name, {})
-            out.append(InstanceState(inst.name, inst.model, same.chips, inst.port, "running", same.name,
-                                     "already running", started_by_stack=rec.get("container") == same.name
+            port, why = inst.port, "already running"
+            if inst.port and same.ports and inst.port not in same.ports:   # e.g. served by hand before, on another port
+                port = min(same.ports)
+                why = f"reused on port {port}, not {inst.port}"
+            out.append(InstanceState(inst.name, inst.model, same.chips, port, "running", same.name,
+                                     why, started_by_stack=rec.get("container") == same.name
                                      and rec.get("since") == same.started_at))
             continue
         holder = next((c for c in containers if inst.chips and set(c.chips) & set(inst.chips)), None)
@@ -213,22 +301,126 @@ def plan(stack: Stack, containers: list | None = None) -> list[InstanceState]:
                                      f"chip {','.join(map(str, sorted(set(holder.chips) & set(inst.chips))))} is held by "
                                      f"{holder.name} ({what})"))
             continue
+        # the same instance name on other chips: tt-model would give it that container's name and replace it
+        twin = next((c for c in containers if c.name.endswith(f".{inst.name}") and serves(c, inst)), None)
+        if twin is not None:
+            out.append(InstanceState(inst.name, inst.model, inst.chips, inst.port, "blocked", twin.name,
+                                     f"its container name {twin.name} is taken by {_owner(twin, inst, stack)} on chip "
+                                     f"{','.join(map(str, twin.chips))}; starting it would replace that one"))
+            continue
+        if inst.chips:   # a chip held by what docker does not show: another run's claim, a process (not our own claim)
+            if held is None:
+                held = _chip_holders()
+            h = next((held[c] for c in inst.chips if c in held), None)
+            if h is not None:
+                out.append(InstanceState(inst.name, inst.model, inst.chips, inst.port, "blocked", h.name,
+                                         f"chip {h.chip} is held by {h.describe()}"))
+                continue
         out.append(InstanceState(inst.name, inst.model, inst.chips, inst.port, "absent"))
     return out
 
 
-def render(stack: Stack, names: list[str], path: Path) -> Path:
-    """A deployment file with only these instances, the local co-host's model replaced by its manifest path."""
+def _owner(container, inst: Instance, stack: Stack) -> str:
+    """Which other stack's instance a container is, for messages: "reference's vision" (the stack whose record
+    started it, else every stack it could be)."""
+    could: list[str] = []
+    with contextlib.suppress(StackError):
+        for st in all_stacks():
+            if st.name != stack.name and any(i.name == inst.name and serves(container, i)
+                                             and sorted(i.chips or []) == sorted(container.chips) for i in st.instances):
+                if read_record(st).get("started", {}).get(inst.name, {}).get("container") == container.name:
+                    return f"{st.name}'s {inst.name}"
+                could.append(st.name)
+    return f"{' or '.join(could)}'s {inst.name}" if could else f"another deployment's {inst.name}"
+
+
+def _chip_holders() -> dict:
+    """chip -> Holder for every held chip (train's `chips.holders`: driver pids, containers, TT-Robotics claims; the
+    telemetry readers that keep every chip open are watchers there, not holders), leaving out this process's own
+    claims (`train --take-chips` restores while it holds its chips) and "unknown" (a driver that lists no processes:
+    docker's view above is what there is, as before)."""
+    from . import chips
+    try:
+        found = chips.holders()
+    except (OSError, ValueError, RuntimeError):
+        return {}
+    return {c: h for c, h in found.items()
+            if h is not None and h.kind != "unknown" and not (h.kind == "claim" and h.pid == os.getpid())}
+
+
+_lock_depth = 0   # this process already holds the bring-up lock (the CLI takes it before it shows the plan)
+
+
+@contextlib.contextmanager
+def bring_up_lock(label: str):
+    """One stack bring-up at a time on this box (box-wide, like the chip claims): two at once can give two instances
+    the same container name and replace each other. Raises StackError naming the other one. Re-entrant in a process."""
+    global _lock_depth
+    if _lock_depth:
+        _lock_depth += 1
+        try:
+            yield
+        finally:
+            _lock_depth -= 1
+        return
+    from . import chips
+    path = chips.LOCKS / "tt-robotics-stack-up.lock"
+    f = path.open("a+")
+    with contextlib.suppress(OSError):
+        path.chmod(0o666)
+    try:
+        fcntl.flock(f, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except BlockingIOError:
+        f.seek(0)
+        try:
+            other = json.loads(f.read() or "{}")
+        except ValueError:
+            other = {}
+        f.close()
+        raise StackError(f"another stack is being brought up: {other.get('label', 'unknown')}"
+                         + (f" (pid {other['pid']}, since {other.get('since', '?')})" if other.get("pid") else ""),
+                         detail="Wait for it to finish, then run this again.", code=1) from None
+    try:
+        f.seek(0)
+        f.truncate()
+        f.write(json.dumps({"pid": os.getpid(), "label": label, "since": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}))
+        f.flush()
+        _lock_depth = 1
+        yield
+    finally:
+        _lock_depth = 0
+        with contextlib.suppress(OSError):
+            f.seek(0)
+            f.truncate()
+        fcntl.flock(f, fcntl.LOCK_UN)
+        f.close()
+
+
+def render(stack: Stack, names: list[str], path: Path, images: dict[str, str] | None = None) -> Path:
+    """A deployment file with only these instances, the local co-host's model replaced by its manifest path.
+    `images` ({instance: image}, a restore of what ran): the co-host is served only from a build of that image."""
     rows = []
     for inst in stack.instances:
         if inst.name not in names:
             continue
         model = inst.model
-        if model == LOCAL_VISION:
+        if model == LOCAL_VISION and (images or {}).get(inst.name):
+            image = images[inst.name]
+            m = vision_manifest(image=image, exact=True)
+            if m is None:
+                raise StackError(f"{inst.name}: no build of {image} (the image that ran) on this box", instance=inst.name,
+                                 detail="Looked in " + ", ".join(str(x) for x in vision_manifests()) + ". Serving "
+                                 "another build would bring back a different image.", code=1)
+            model = str(m)
+        elif model == LOCAL_VISION:
             m = local_manifest(model)
             if m is None:
+                from ..cli.common import prog
+                looked = [config.BUILD_DIR] + [Path.home() / h / "build" for h in (".tt-robotics", ".tacit")]
                 raise StackError(f"{inst.name}: the vision co-host is not built on this box",
-                                 instance=inst.name, detail=f"No {config.BUILD_DIR / 'cohost-vision' / 'tt_kernel_manifest.json'}.",
+                                 instance=inst.name, detail="No cohost-vision/tt_kernel_manifest.json in "
+                                 + ", ".join(str(x) for x in dict.fromkeys(looked))
+                                 + f". Build it: {prog()} demo vision build (or run from the home that built it).",
                                  code=1)
             model = str(m)
         row = {"name": inst.name, "model": model}
@@ -254,9 +446,14 @@ def require_deploy() -> str:
     return tm
 
 
-def _deploy(tm: str, verb: str, file: Path, log: Path, *, keep_going: bool = False, on_line=None) -> tuple[int, list[str]]:
-    """Run `tt-model deploy VERB FILE`, its output into `log` (and each line to `on_line`); (exit code, lines)."""
+def _deploy(tm: str, verb: str, file: Path, log: Path, *, keep_going: bool = False, print_only: bool = False,
+            on_line=None) -> tuple[int, list[str]]:
+    """Run `tt-model deploy VERB FILE`, its output into `log` (and each line to `on_line`); (exit code, lines).
+    `print_only`: `deploy up --print`, tt-model's placement only; it starts nothing."""
     argv = [tm, "deploy", verb, str(file)] + (["--keep-going"] if keep_going and verb == "up" else [])
+    if print_only:
+        assert verb == "up", "only deploy up has --print"
+        argv.append("--print")
     log.parent.mkdir(parents=True, exist_ok=True)
     lines: list[str] = []
     with log.open("a") as f:
@@ -284,9 +481,42 @@ def _failed_instances(lines: list[str], names: list[str]) -> list[str]:
     return [n for n in names if n in said or f"✗ {n}:" in text or f"could not start {n}:" in text]
 
 
-def up(stack: Stack, *, keep_going: bool = False, on_line=None, tt_model: str | None = None) -> dict:
+def preview(stack: Stack, *, on_line=None, tt_model: str | None = None, images: dict[str, str] | None = None) -> dict:
+    """What `up` would do, starting nothing: the plan, and tt-model's placement of the instances it would start
+    (`deploy up --print`). Raises the StackError `up` would raise for a held chip. Writes no record."""
+    states = plan(stack)
+    blocked = [s for s in states if s.state == "blocked"]
+    if blocked:
+        b = blocked[0]
+        raise StackError(f"{b.name}: {b.why}", instance=b.name, code=1,
+                         detail="; ".join(f"Also {s.name}: {s.why}" for s in blocked[1:]))
+    absent = [s.name for s in states if s.state == "absent"]
+    out = {"stack": stack.name, "path": stack.path, "dry_run": True, "to_start": absent,
+           "reused": [s.name for s in states if s.state == "running"], "instances": [s.to_dict() for s in states],
+           "placement": []}
+    if absent:
+        tm = tt_model or require_deploy()
+        file = render(stack, absent, config.RUN_DIR / "stacks" / f"{stack.name}.print.yaml", images)
+        out["vision_manifest_note"] = vision_source(stack, absent, images)
+        if out["vision_manifest_note"] and on_line:
+            on_line(out["vision_manifest_note"])
+        code, lines = _deploy(tm, "up", file, config.LOGS_DIR / f"stack-{stack.name}.log", print_only=True, on_line=on_line)
+        if code != 0:
+            raise StackError(f"tt-model cannot place {', '.join(absent)}", instance=absent[0], code=1,
+                             detail=next((ln.strip() for ln in reversed(lines) if ln.strip()), f"exit {code}"))
+        out["placement"] = lines
+    return out
+
+
+def up(stack: Stack, *, keep_going: bool = False, on_line=None, tt_model: str | None = None,
+       images: dict[str, str] | None = None) -> dict:
     """Make the stack run: reuse what runs, refuse a held chip by name, start the rest with one `deploy up`.
     Returns `{stack, started, reused, failed, instances, log}`; raises StackError when it did not all come up."""
+    with bring_up_lock(f"serve --stack {stack.name}"):
+        return _up(stack, keep_going=keep_going, on_line=on_line, tt_model=tt_model, images=images)
+
+
+def _up(stack: Stack, *, keep_going: bool, on_line, tt_model: str | None, images: dict[str, str] | None = None) -> dict:
     states = plan(stack)
     blocked = [s for s in states if s.state == "blocked"]
     if blocked:
@@ -301,7 +531,14 @@ def up(stack: Stack, *, keep_going: bool = False, on_line=None, tt_model: str | 
            "failed": [], "log": str(log)}
     if absent:
         tm = tt_model or require_deploy()
-        file = render(stack, absent, config.RUN_DIR / "stacks" / f"{stack.name}.up.yaml")
+        file = render(stack, absent, config.RUN_DIR / "stacks" / f"{stack.name}.up.yaml", images)
+        for row in yaml.safe_load(file.read_text())["instances"]:   # what it serves of the co-host is noted by image
+            if str(row["model"]).endswith(".json"):
+                note_vision_build(Path(row["model"]), manifest_image(Path(row["model"])))
+        note = vision_source(stack, absent, images)
+        if note and on_line:
+            on_line(note)
+        out["vision_manifest_note"] = note
         code, lines = _deploy(tm, "up", file, log, keep_going=keep_going, on_line=on_line)
         after = {s.name: s for s in plan(stack)}
         came = [n for n in absent if after[n].state == "running"]
@@ -313,7 +550,8 @@ def up(stack: Stack, *, keep_going: bool = False, on_line=None, tt_model: str | 
         out["started"] = came
         out["failed"] = [n for n in absent if n not in came]
         if code != 0 or out["failed"]:
-            failed = out["failed"] or _failed_instances(lines, absent)
+            # the instance tt-model says failed, not the ones its rollback stopped with it (still booting then)
+            failed = _failed_instances(lines, absent) or out["failed"]
             why = next((ln.strip() for ln in reversed(lines) if "did not come up" in ln or "could not start" in ln
                         or ln.strip().startswith("✗")), lines[-1].strip() if lines else f"tt-model deploy up exited {code}")
             raise StackError(f"{', '.join(failed) or stack.name} did not come up", instance=(failed or [None])[0],

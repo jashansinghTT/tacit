@@ -7,9 +7,10 @@ import { Button } from '@tenstorrent/vesper/button'
 import { StatusIndicator } from '@tenstorrent/vesper/status-indicator'
 import { TextArea } from '@tenstorrent/vesper/text-area'
 import { Typography } from '@tenstorrent/vesper/typography'
-import { robotics, type CheckResult } from '@/lib/robotics'
+import { isCheckResult, robotics, useSpec, type CheckResult } from '@/lib/robotics'
 import { CommandBlock } from '@/components/ui/CommandBlock'
 import { MONO_STATUS } from '@/components/step/status'
+import { JobProblems } from './JobProblems'
 import { JobView } from './JobView'
 import { NotInThisBuild } from './NotInThisBuild'
 import { ContractTag } from './SpecTab'
@@ -39,7 +40,7 @@ export function CheckResultView({ r }: { r: CheckResult }) {
         <StatusIndicator as="span" state={r.ok ? 'ready' : 'error'} label={r.ok ? 'Check passed' : 'Check failed'} className={MONO_STATUS} />
         <ContractTag contract={r.contract} />
         <Typography as="span" variant="copy-xs" className="text-vesper-text-secondary">
-          {r.request === 'demo' ? "the server's own /demo request" : 'your observation'}
+          {r.request === 'observation' ? 'your observation' : r.contract === 'reduced' ? 'a request the adapter built (this server publishes no /demo)' : "the server's own /demo request"}
           {r.sent ? '' : ', not sent'}
         </Typography>
       </div>
@@ -78,7 +79,7 @@ export function CheckResultView({ r }: { r: CheckResult }) {
         <dl className="grid grid-cols-2 gap-vesper-4 rounded-vesper-1 bg-vesper-tint-neutral-100 p-vesper-4 sm:grid-cols-4">
           <Fact label="Shape" value={r.shape_ok ? 'as /info says' : 'wrong'} />
           <Fact label="Values" value={r.finite ? 'all finite' : 'not finite'} />
-          <Fact label="Matches /demo" value={r.matches_expected == null ? 'nothing to compare' : r.pcc != null ? `${r.matches_expected ? 'yes' : 'no'}, pcc ${r.pcc} (min ${r.pcc_min})` : r.matches_expected ? 'yes' : 'no'} testId="check-match" />
+          <Fact label={r.contract === 'reduced' ? 'Expected output' : 'Matches /demo'} value={r.matches_expected == null ? (r.contract === 'reduced' ? 'none published' : 'nothing to compare') : r.pcc != null ? `${r.matches_expected ? 'yes' : 'no'}, pcc ${r.pcc} (min ${r.pcc_min})` : r.matches_expected ? 'yes' : 'no'} testId="check-match" />
           <Fact label="Max abs error" value={r.max_abs_err != null ? String(r.max_abs_err) : '---'} />
           <Fact label="Client" value={ms(r.timing_ms?.client)} testId="check-client" />
           <Fact label="Server" value={ms(r.timing_ms?.server)} />
@@ -102,6 +103,8 @@ export function CheckResultView({ r }: { r: CheckResult }) {
  */
 export function CheckTab({ name }: { name: string }) {
   const job = useActionJob<CheckResult>()
+  // a reduced contract (through an adapter, X-VLA) has no /demo: the adapter builds the request, nothing is compared
+  const reduced = useSpec(name).data?.contract === 'reduced'
   const [text, setText] = useState('')
   const [parseError, setParseError] = useState<string | null>(null)
   const file = useRef<HTMLInputElement>(null)
@@ -123,10 +126,12 @@ export function CheckTab({ name }: { name: string }) {
     <div className="flex flex-col gap-vesper-8">
       <section className="flex flex-col gap-vesper-3" aria-labelledby="check-demo">
         <Typography as="h2" id="check-demo" variant="heading-xs">
-          The server&apos;s demo request
+          {reduced ? 'A request the adapter builds' : <>The server&apos;s demo request</>}
         </Typography>
-        <Typography variant="copy-sm" className="text-vesper-text-secondary">
-          Sends the request the server publishes at /demo and compares the answer with the output it expects.
+        <Typography variant="copy-sm" className="text-vesper-text-secondary" data-testid="check-demo-about">
+          {reduced
+            ? 'This server publishes no /demo: the adapter builds a request from the policy’s inputs, sends it, and checks the answer’s shape and values. There is no expected output to compare with.'
+            : 'Sends the request the server publishes at /demo and compares the answer with the output it expects.'}
         </Typography>
         <div>
           <Button type="button" size="sm" disabled={job.running || job.starting} onClick={runDemo} data-testid="check-run-demo">
@@ -192,7 +197,8 @@ export function CheckTab({ name }: { name: string }) {
         </Admonition>
       )}
       {job.jobId && <JobView jobId={job.jobId} title={`Check ${name}`} onFinished={job.onFinished} />}
-      {job.result && <CheckResultView r={job.result} />}
+      <JobProblems job={job.finished} testId="check-problems" />
+      {isCheckResult(job.result) && <CheckResultView r={job.result} />}
     </div>
   )
 }

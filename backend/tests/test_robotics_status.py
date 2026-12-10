@@ -38,6 +38,7 @@ class FakeDocker:
 def box(tmp_path, monkeypatch):
     """The recorded box: a fake `tt` (ps, stop, logs), docker's containers, and each URL's answer (all `ok` unless
     a test says otherwise)."""
+    monkeypatch.setenv("HOME", str(tmp_path / "user"))          # the other homes' vision builds: never the real ones
     log = tmp_path / "argv.jsonl"
     (tmp_path / "ps.json").write_text((FIX / "tt-model-ps.json").read_text())
     exe = tmp_path / "tt"
@@ -175,6 +176,25 @@ def test_a_member_holding_the_chip_is_busy(box):
     assert by["whisper"].health == "ready"
 
 
+def test_a_member_holding_the_chip_before_it_ever_answered_is_warming_up_not_busy(box):
+    """qa F11: VGGT, 16 s into the co-host's boot, is the co-host's device_owner while it warms up; it has not
+    answered since the container started, so it is starting, not serving a request. Once it has answered, holding the
+    chip is a request: busy."""
+    served = json.loads((FIX / "tt-model-ps.json").read_text())["served"]
+    for s in served:
+        if s["container"] == "tt-model-cohost-vision-p150":
+            s["uptime_s"] = 16
+    box.ps(served)
+    vision_status = "http://127.0.0.1:21004/"
+    box.bodies_[vision_status]["device_owner"] = "vggt"
+    by = {r.name: r for r in running.running()}
+    assert (by["vggt"].health, by["vggt"].why) == ("starting", "warming up on the chip")
+    box.bodies_[vision_status]["device_owner"] = None
+    assert {r.name: r for r in running.running()}["vggt"].health == "ready"       # it answered: recorded
+    box.bodies_[vision_status]["device_owner"] = "vggt"
+    assert ({r.name: r for r in running.running()}["vggt"].health) == "busy"
+
+
 def test_a_timed_out_check_is_busy_after_a_recent_answer_and_down_after_the_grace(box, monkeypatch):
     """677.4 (D4): as models/base.py does, a time-out from a model that answered in the last 120 s is busy."""
     running.running()                                           # every endpoint answered: recorded
@@ -267,6 +287,20 @@ def test_a_locally_built_co_host_stops_by_its_manifest_path(box):
     finally:
         manifest.unlink()
     assert {r.name: r for r in running.running(probe=False)}["hamer"].target == "tacit/cohost-vision"   # no manifest here
+
+
+def test_a_co_host_built_in_another_home_stops_by_that_manifest_if_it_is_this_package(box, tmp_path):
+    """Lead 20:58Z: from a home without the build (a checkout, a scratch home) `stop vision` named
+    `tacit/cohost-vision`, which tt refuses. Another home's manifest is taken when its name is the container's label."""
+    other = tmp_path / "user" / ".tacit" / "build" / "cohost-vision" / "tt_kernel_manifest.json"
+    other.parent.mkdir(parents=True, exist_ok=True)
+    other.write_text(json.dumps({"name": "someone-else"}))
+    assert {r.name: r for r in running.running(probe=False)}["hamer"].target == "tacit/cohost-vision"
+    other.write_text(json.dumps({"name": "cohost-vision"}))
+    assert {r.name: r for r in running.running(probe=False)}["hamer"].target == str(other)
+    res = _invoke("stop", "vision")
+    assert res.exit_code == 0, res.stderr
+    assert box.calls[-1] == ["model", "stop", str(other)]
 
 
 def test_stop_something_not_running_is_a_card(box):

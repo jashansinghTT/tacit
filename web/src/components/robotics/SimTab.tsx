@@ -8,13 +8,18 @@ import { Tag } from '@tenstorrent/vesper/tag'
 import { TextInput } from '@tenstorrent/vesper/text-input'
 import { Typography } from '@tenstorrent/vesper/typography'
 import { mediaUrl } from '@/lib/api/client'
-import { robotics, type SimResult } from '@/lib/robotics'
+import { isSimResult, robotics, type SimResult } from '@/lib/robotics'
+import { playable } from '@/lib/train'
+import { CopyField } from '@/components/ui/CopyField'
+import { JobProblems } from './JobProblems'
 import { JobView } from './JobView'
 import { NotInThisBuild } from './NotInThisBuild'
 import { useActionJob } from './useActionJob'
 
 /** A closed-loop run: its video, what ran where, its numbers, and never a success rate without a task check. */
 export function SimResultView({ r }: { r: SimResult }) {
+  // train's results give the path on the box (`video`) and a URL for the browser (`video_url`)
+  const videoUrl = r.video_url ?? (playable(r.video) ? r.video : null)
   return (
     <div className="flex flex-col gap-vesper-4" data-testid="sim-result">
       <div className="flex flex-wrap items-center gap-vesper-3">
@@ -41,9 +46,13 @@ export function SimResultView({ r }: { r: SimResult }) {
           Rule: {r.check.rule}
         </Typography>
       )}
-      {r.video && (
+      {videoUrl && (
         // a silent simulation render: there is nothing to caption
-        <video src={mediaUrl(r.video)} controls muted playsInline loop className="w-full max-w-3xl rounded-vesper-2 bg-tt-robotics-media" aria-label={`Closed loop of ${r.model ?? 'the policy'} in MuJoCo`} data-testid="sim-video" />
+        <video src={mediaUrl(videoUrl)} controls muted playsInline loop className="w-full max-w-3xl rounded-vesper-2 bg-tt-robotics-media" aria-label={`Closed loop of ${r.model ?? r.task ?? 'the policy'} in the simulator`} data-testid="sim-video" />
+      )}
+      {r.video && !playable(r.video) && (
+        // where the command wrote the video on the box (a browser cannot open a path; video_url is what it plays)
+        <CopyField label="Video, on the box" value={r.video} testId="sim-video-path" />
       )}
       <dl className="flex flex-wrap gap-x-vesper-8 gap-y-vesper-2">
         {Object.entries(r.metrics).map(([k, v]) => (
@@ -88,18 +97,26 @@ export function SimTab({ name }: { name: string }) {
           </Button>
         </div>
       </section>
-      {job.problem?.kind === 'missing' && (
-        <NotInThisBuild command={job.problem.command ?? `tt robotics sim ${name}`} testId="sim-missing">
-          runs it from a terminal on the box.
-        </NotInThisBuild>
-      )}
+      {job.problem?.kind === 'missing' &&
+        (job.problem.command ? (
+          <NotInThisBuild command={job.problem.command} testId="sim-missing">
+            runs it from a terminal on the box.
+          </NotInThisBuild>
+        ) : (
+          // main's `sim` takes no model yet (it exits 2 on one): name only what runs today (v3 D26)
+          <Typography variant="copy-sm" className="text-vesper-text-secondary" data-testid="sim-missing">
+            A closed loop with a served policy is not in this build yet. Today{' '}
+            <code className="font-vesper-mono text-vesper-text-primary">tt robotics sim --checkpoint RUN</code> plays a checkpoint trained on the Train page.
+          </Typography>
+        ))}
       {job.problem?.kind === 'error' && (
         <Admonition variant="danger" size="sm" data-testid="sim-error">
           {job.problem.message}
         </Admonition>
       )}
       {job.jobId && <JobView jobId={job.jobId} title={`Sim ${name}`} onFinished={job.onFinished} />}
-      {job.result && <SimResultView r={job.result} />}
+      <JobProblems job={job.finished} testId="sim-problems" />
+      {isSimResult(job.result) && <SimResultView r={job.result} />}
     </div>
   )
 }
