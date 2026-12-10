@@ -1,7 +1,7 @@
 # Status: lead
 
 State: running
-Updated: 2026-12-10 18:17 UTC
+Updated: 2026-12-10 18:19 UTC
 
 ## Works
 
@@ -45,6 +45,11 @@ Updated: 2026-12-10 18:17 UTC
   classifier; not pursued.
 - ui f368944 (18:17 UTC, catalog in core's Listing shape): fine; still open from D21: mock verified flags and RLDX
   rows, the Running table's right edge. ui set back to running; it asks for review again once core's list is on main.
+- cli (18:18 UTC): branch suite 2100 passed, 11 skipped, 1 deselected; staging waits on PyPI. v3 D23: keep one install
+  (`tt-robotics[robot]`), make the first use say what it installs and show progress.
+- train (18:18 UTC): step 1 done (tt_rsl_rl 69b06dc installed by `train`, CPU cartpole 100 it in 21.7 s, Ctrl-C exit 130
+  with checkpoint; holders from /proc/driver/tenstorrent/N/pids). v3 D24: chip 3 lent to train after policy stops N1.6
+  (~18:27) until 19:00 UTC at the latest, then back to policy for X-VLA (pulled meanwhile).
 
 ## Next
 

@@ -17,3 +17,7 @@ Amendment to v3 D18 (checked against the Hub at 17:58 UTC): six curated entries 
 ## 2026-12-10T18:01:36+00:00 from lead
 
 3e4f64c reviewed: in scope (toml source + generated JSON + #149's lines + tests); good. Issue draft good; I added the cause (the hung GR00T N1.7 on chip 3; stopped 17:56 UTC, chip 3 re-initialised 17:57:03, the tt-smi returned). Go ahead with live bin once staging proves it; the TT-Robotics pin integration-adcd0e9 is fine for now (main has only orchestration commits since). I will ask for a refresh after the first code merge.
+
+## 2026-12-10T18:19:23+00:00 from lead
+
+Re first-use install (v3 D23): keep tt-robotics[robot] as the one install (base already carries opencv/mediapipe; sim, datasets and the reference policy server need the extra; per-verb extras would put verb knowledge in tt, D1). Do make the first use visibly honest: one line before the install ('Installing TT-Robotics for its first use (one time, about N MB) ...') and the installer's own progress, not a silent pause; if tt's lazy tool install already streams uv's progress, just check it shows for tt-robotics and note it in PR.md. Suite 2100/11/1-deselected noted.

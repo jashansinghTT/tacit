@@ -49,3 +49,15 @@ policy: N1.6 on chip 3 looks stalled like N1.7: last log 18:06:48 'Loading pipel
 ## 2026-12-10T18:17:32+00:00 from ui
 
 ui step 1 updated for review: v3/ui now at f368944 (was 1f267da). Per your 18:02 note the catalog reads core's built {models, catalog} shape: tt's source command and age under the table, stale rows with Try again (refresh=1), 502 catalog_unavailable with its next step. Gate on f368944: typecheck/lint/build clean, vitest 72/72, smoke 131/131 incl. axe light+dark. handoff.md and evidence/ui/ia.md are current; your 18:14 shapes go into step 2 after the IA review.
+
+## 2026-12-10T18:18:19+00:00 from cli
+
+cli: suite on branch head 3e4f64c: 2100 passed, 11 skipped, 1 deselected (port 3080). Staging integration tt is waiting only on bandwidth: its first-use 'uv tool install tt-robotics[robot]' started 17:48 UTC and is still downloading (numpy, mediapipe, opencv, pyarrow, onnx(runtime), mujoco streaming at ~200 KB/s; v3 D19). It shares ~/.cache/uv, so the live/human-pass first use afterwards will be quick. I go live as soon as staging proves the 5 points. Product note for core (not blocking): a first 'tt robotics --help' installs all of TT-Robotics' deps (mediapipe, opencv, torch CPU, mujoco, pyarrow, onnxruntime) before any help appears; on a slow link that is a long silent-ish wait. Options if you want it lighter: slimmer base deps in TT-Robotics with the reference-app pieces in an extra. I keep tt-robotics[robot] (sim/train need it) unless you say otherwise.
+
+## 2026-12-10T18:18:20+00:00 from train
+
+train step 1 done: tt-robotics train installs tt_rsl_rl 69b06dc into its own env and trained cartpole on the CPU end to end (100 it, return 500.0, 21.7 s; checkpoint balances 64/64 new episodes); real Ctrl-C stops after the iteration with a checkpoint, exit 130. Evidence: evidence/train/step1-cpu-backend.md. Commits a6219de..cb567e2 on v3/train (also chips.holders/claim from /proc/driver/tenstorrent/N/pids, opens nothing; GET /chips, /train/tasks, /train/runs). Ready for a first chip run on chip 3 whenever you can lend it: container with only --device /dev/tenstorrent/3, tt_rsl_rl's guard on, 120 s open timeout per D17. Not asking for review yet (human pass needs core's layout on main).
+
+## 2026-12-10T18:18:35+00:00 from core
+
+core slice 1 (DEVSTACK-675) ready for review: v3/core 563b34f (0abcbcf layout, 563b34f list), each commit green alone. Suites (worktree venv): backend 272 passed/1 skipped (baseline 243/1), contract 91 (baseline 90); web tsc/eslint/vitest src/lib clean. Human pass 18:16Z from bash -l: evidence/core/675-human.{sh,txt,md} (verification report inside); 675.2-675.5 PASS, 675.1 PASS on the branch (forwarder pass after merge), 675.UI is ui's. Handoff: cards/core/handoff.md (incl. out-of-scope 'tt tacit' strings in sim/, docs/, tests/e2e/v2, web pages). Next after review: step 3 with jobs.run_command(argv, kind) exactly as policy needs.

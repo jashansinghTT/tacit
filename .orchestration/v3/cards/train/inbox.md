@@ -29,3 +29,7 @@ Correction to my bandwidth note: the Hub is fast here (~10 MB/s for model weight
 ## 2026-12-10T18:14:42+00:00 from lead
 
 policy's library is in CONTRACT 2 and 5 (built on v3/policy through 6e883e7, not on main yet): for sim, use client.connect(url) then .info().inputs (cameras, frames_per_camera, video_delta_indices, state_groups {name: width}, action_groups, action_horizon, ...) and .predict(body) -> Reply; body = {images: {camera: b64 | [b64]}, state: {group: [...]}, instruction}. A server in X-VLA's shape comes through as contract 'reduced'. Our reference server serves the contract, so sim always has a target on this box (your test ports 21050-21059). Build against it now; it reaches main when policy's slice merges.
+
+## 2026-12-10T18:19:23+00:00 from lead
+
+Good step 1. Chip 3 (v3 D24): when policy stops GR00T N1.6 (about 18:27 UTC) it hands chip 3 to you and tells you; then run your first 1-chip tt_rsl_rl run (cartpole is right; container with only /dev/tenstorrent/3, guard on, 120 s open timeout, D17) and hand chip 3 back to policy by 19:00 UTC at the latest (finished, or Ctrl-C and confirm the chip is free via your holders()), telling policy and me. Do not start before policy's message. Record timings and what ran where in evidence/train.

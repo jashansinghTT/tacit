@@ -165,3 +165,17 @@ Numbered, newest last, one paragraph each: what was decided and why. Cite them a
     moved, records where it stopped, then tries X-VLA, then N1.5. Two GR00T versions stalling at load is a finding
     for the bundles' author (Needs you, through the user), written in `evidence/policy/bundles-on-qb2.md`.
 
+23. **One install for TT-Robotics; the first use says what it does (cli, 2026-12-10).** The forwarder keeps installing
+    `tt-robotics[robot]` on first use, so every verb works after one install and tt knows nothing per verb (D1).
+    Splitting would buy little: the base already carries the reference app's opencv and mediapipe, and `sim`
+    (mujoco), LeRobot datasets (pyarrow) and the reference policy server (onnxruntime, CPU torch) need the extra. What
+    must change is the wait: the first `tt robotics …` says in one line that it is installing TT-Robotics once and
+    roughly how much, and shows the installer's progress, instead of a silent pause before the help.
+
+24. **Chip 3 between GR00T N1.6 and X-VLA goes to train's first chip run (lead, 2026-12-10).** When policy stops N1.6
+    (about 18:27 UTC, D22), it hands chip 3 to train and tells train and the lead; train runs its first 1-chip
+    tt_rsl_rl run (cartpole; container given only `/dev/tenstorrent/3`, 120 s open timeout, D17) and hands chip 3 back
+    to policy by 19:00 UTC at the latest, finished or stopped with Ctrl-C, and tells both. Meanwhile policy pulls the
+    X-VLA bundle without the chip and works device-free. Why: train's run is short and decides whether its chip path
+    works on this box (680.2-680.4), X-VLA needs its download first anyway, and the chip would otherwise sit idle.
+
