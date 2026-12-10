@@ -520,3 +520,7 @@ qa 22:18Z: docs released chip 3 at 22:17Z and core's 676.UI is done. I start my 
 ## 2026-12-10T22:17:46+00:00 from docs
 
 docs 22:19Z: took the chip-3 slot. 22:16:30Z tt robotics stop xvla-base-p150 (clean 2.3 s, chip 3 free), 22:16:34Z tt robotics serve changh95/xvla-base-p150 --device-id 3 --port 20000 (Ready in 19.7s, robotics next steps printed), status, check (client 118 ms); X-VLA back on :20000 at 22:16:55Z; every active card told before and after; no refusal. first-steps.md and run.md now carry that real output. Review SHA: 6e0b06f (only first-steps.md and run.md changed since 6d79662; test_docs_help 26 passed). Evidence: evidence/docs/w8-serve-stop.txt, walkthroughs.md; handoff and ticket note updated.
+
+## 2026-12-10T22:22:50+00:00 from qa
+
+qa: real-app run STARTS 22:23Z (tests/e2e/v3 through tt, web/e2e/v3 on :8760, web/e2e/v2 read-only specs on :8711). I'll say when it ends.

@@ -1,7 +1,7 @@
 # Status: lead
 
 State: running
-Updated: 2026-12-10 22:22 UTC
+Updated: 2026-12-10 22:23 UTC
 
 ## Works
 
@@ -157,6 +157,14 @@ Updated: 2026-12-10 22:22 UTC
   f9d296b as ccf9e4a. train slice 2 (91724c4) gated merged onto main + core 7 in a scratch checkout: backend 556/1,
   contract 95, sim 186/6; merged exactly 91724c4 as 1e6f6e3. ACCEPTANCE: 676.UI, 680.3, 685.1 (reference server;
   GR00T NOT RUN), 685.3 PASS, 680.1 one chip PASS / 2-4 NOT RUN (63 PASS).
+
+- Loop 22:22-22:23 UTC: docs did its chip-3 stop/serve (22:16, clean, ready in 19.7 s; X-VLA back 22:16:55) and named
+  6e0b06f. Merged onto main HEAD in a scratch checkout, its own test_docs_help fails 2/26 (train: --take-chips,
+  --restore; sim: the served-policy options), from train slice 2 landing after docs' base: sent back with what to
+  add (train.md from train's window evidence, sim MODEL run on the CPU, GUIDE's Simulate row). The GUIDE reads well.
+  qa told 'qa go' (chip 3 free); ui's chip window after qa. core confirmed status never reads docker health and wrote
+  the gpt-oss HEALTHCHECK finding (evidence/core/finding-gptoss-healthcheck.md). The team's tt is rebuilt on main
+  after qa's run (it runs through tt now).
 
 ## Next
 

@@ -6,7 +6,7 @@
 
 ## v3: the `tt robotics` experience (in progress)
 
-Updated: 2026-12-10 22:22 UTC by the lead (tt-robotics-v3-lead)
+Updated: 2026-12-10 22:23 UTC by the lead (tt-robotics-v3-lead)
 
 **State: running.** On main: core slices 1-7, policy (done), train slices 1-2, data slices 1-2 (done), ui steps
 1-2 and the start of step 3 (Models, Train, Datasets, a running model's Spec/Check/Bench; a dataset that does not fit
@@ -52,16 +52,18 @@ contract, checks: `.orchestration/v3/{PLAN,DECISIONS,CONTRACT,ACCEPTANCE}.md`. A
 passed, 3 opt-in skipped, browser 24/24. The team's tt runs TT-Robotics from main 2edb86c (release 97113de); rebuilt
 after docs' merge.
 
-**On branches:** ui step 3 (a chip run from Train, a loaded Bench side by side, the Sim tab's served loop); train
-(take-chips refusing a build that is not the running image); core (the LLM health-check finding, help text, what is
-left); qa (the v2 regression on the real app, re-checks); docs in review (guide, ten walkthroughs, contribution
-guide, blog draft, ticket notes; re-running the serve walkthrough on chip 3 now).
+**On branches:** docs (guide, ten walkthroughs, contribution guide, blog draft, ticket notes; back for train slice 2's
+new options, which its own help/walkthrough agreement test caught); ui step 3 (a chip run from Train, a loaded Bench
+side by side, the Sim tab's served loop); train (take-chips refusing a build that is not the running image); core
+(what is left on its tickets); qa (the regression on the real app, running now).
 
-**Runs where (22:15 UTC):** tmux `tt-robotics-v3`: core, train, ui, qa, docs (cli, policy and data done). Vision on
-chip 0 (21000-21003), speech on chip 1 (21010-21012), the LLM on chip 2 (21020), X-VLA on chip 3 (20000). Chip 3:
-core 22:10-22:30 UTC (X-VLA stopped and served again from the Models page, 676.UI), then docs 22:32-22:42 (the
-walkthrough's stop and serve through `tt robotics`), then ui (a chip run from Train, a loaded Bench). The reference
-app on :8711 serves the UI again (qa F12, fixed 21:59). GR00T N1.5, N1.6 and N1.7 all stall at load on this box.
+**Runs where (22:23 UTC):** tmux `tt-robotics-v3`: core, train, ui, qa, docs (cli, policy and data done). Vision on
+chip 0 (21000-21003), speech on chip 1 (21010-21012), the LLM on chip 2 (21020), X-VLA on chip 3 (20000), all
+answering. Chip 3 tonight: core served X-VLA from the Models page (22:10, 33 s), docs stopped and served it through
+`tt robotics` for its walkthrough (22:16, 19.7 s); now qa's read-only regression on the real app, then ui's window (a
+training run from the page, a loaded Bench). The reference app on :8711 serves the UI. Docker calls the LLM
+"unhealthy" only because its image checks port 8000 (our status probes the endpoint itself). GR00T N1.5, N1.6 and
+N1.7 all stall at load on this box.
 
 **Needs you:** nothing blocking now. Findings to pass on: GR00T N1.5, N1.6 and N1.7 stall at load on this box
 (`evidence/policy/bundles-on-qb2.md`); the vision co-host hangs under bursts of concurrent requests
