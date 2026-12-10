@@ -606,3 +606,25 @@ def test_train_env_trains_an_environment_served_over_the_bridge(home, tmp_path):
 def test_the_remote_task_needs_a_bridge_address_and_only_it_takes_one(home, args, words):
     r = CliRunner().invoke(_app(), ["train", *args], env=WIDE)
     assert r.exit_code == 2 and words in r.stderr
+
+
+def test_the_sfpi_toolchain_is_unpacked_whole_into_the_ttnn_runtime(tmp_path, monkeypatch):
+    import hashlib
+    import tarfile
+
+    src = tmp_path / "src" / "sfpi" / "compiler" / "bin"
+    src.mkdir(parents=True)
+    (src / "riscv-tt-elf-gcc").write_text("#!/bin/sh\necho 'riscv-tt-elf-gcc (tenstorrent/sfpi:7.89.0[1102]) 15.1.0'\n")
+    (src / "riscv-tt-elf-gcc").chmod(0o755)
+    t = tool.Tool(tmp_path / "tool")
+    t.root.mkdir()
+    archive = t.root / f"sfpi_{tool.SFPI_VERSION}_x86_64_debian.txz"
+    with tarfile.open(archive, "w:xz") as tar:
+        tar.add(tmp_path / "src" / "sfpi", arcname="sfpi")
+    runtime = tmp_path / "ttnn" / "runtime"
+    (runtime / "sfpi" / "old").mkdir(parents=True)                       # an older toolchain is replaced
+    monkeypatch.setattr(tool, "_ttnn_runtime", lambda _t: runtime)
+    monkeypatch.setattr(tool, "SFPI_SHA256", hashlib.sha256(archive.read_bytes()).hexdigest())
+    tool._Installer(t, Ui()).install_sfpi()
+    assert tool._sfpi_version(runtime / "sfpi") == "7.89.0" and not (runtime / "sfpi" / "old").exists()
+    assert not archive.exists() and not (runtime / ".sfpi-unpacking").exists()

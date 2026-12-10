@@ -221,9 +221,15 @@ class _Installer:
             raise Failure(f"The sfpi {SFPI_VERSION} download does not match its sha256", detail=f"got {got}",
                           evidence=f"expected {SFPI_SHA256}", consequence="It was deleted and not installed.",
                           actions=[f"Run `{_prog()} train --setup` again"])
-        shutil.rmtree(runtime / "sfpi", ignore_errors=True)
+        # Unpack beside it, then move it into place: an interrupted unpack never looks like an installed toolchain.
+        staging = runtime / ".sfpi-unpacking"
+        shutil.rmtree(staging, ignore_errors=True)
+        staging.mkdir()
         with tarfile.open(archive) as tar:
-            tar.extractall(runtime, filter="data")
+            tar.extractall(staging, filter="data")
+        shutil.rmtree(runtime / "sfpi", ignore_errors=True)
+        (staging / "sfpi").rename(runtime / "sfpi")
+        shutil.rmtree(staging, ignore_errors=True)
         archive.unlink()
         if _sfpi_version(runtime / "sfpi") != SFPI_VERSION:
             raise Failure(f"The sfpi {SFPI_VERSION} archive did not unpack as expected", detail=f"into {tilde(runtime)}")
