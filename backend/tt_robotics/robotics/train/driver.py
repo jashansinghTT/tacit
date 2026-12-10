@@ -81,6 +81,8 @@ def _guard(spec: dict) -> None:
         else:
             os.environ[k] = v
     os.environ["RSL_RL_TT_LOCK_HELD"] = expected["TT_TRAY_ID"]   # tt-robotics holds the claim on these chips
+    if spec.get("groupings"):   # a mesh of several chips: the physical groupings the ttnn wheel does not ship
+        os.environ["TT_METAL_PHYSICAL_GROUPING_DESCRIPTOR_PATH"] = spec["groupings"]
 
     # Tell tt-robotics when the chips are being opened and when they are open: an open can block in the kernel driver
     # (v3 D17), and tt-robotics gives up on a run whose open does not return.
@@ -216,9 +218,10 @@ def main() -> int:
         emit("done", state="interrupted", iteration=state["it"] + 1, iterations=iterations, reward=state["reward"],
              episode_length=state["episode_length"], checkpoint=_latest_checkpoint(log_dir), elapsed_s=round(time.time() - t0, 2))
         return 130
-    except BaseException as e:  # noqa: BLE001  (reported, then the exit code says it failed)
+    except BaseException as e:  # noqa: BLE001  (reported, then the exit code says it failed; tt-metal's backtrace: the log)
         traceback.print_exc()
-        emit("error", type=type(e).__name__, message=str(e)[:2000], iteration=state["it"] + 1, checkpoint=_latest_checkpoint(log_dir),
+        message = str(e).split("\nbacktrace:")[0].strip()[:2000]
+        emit("error", type=type(e).__name__, message=message, iteration=state["it"] + 1, checkpoint=_latest_checkpoint(log_dir),
              elapsed_s=round(time.time() - t0, 2))
         return 1
     finally:

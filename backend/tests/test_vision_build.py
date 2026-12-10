@@ -30,6 +30,7 @@ def _script(path: Path, body: str) -> Path:
 @pytest.fixture()
 def box(tmp_path, monkeypatch):
     """A fake tt-model venv (cohost-capable), docker with an image list, and a build context."""
+    monkeypatch.setenv("HOME", str(tmp_path / "user"))     # the latest-build note goes to ~/.cache: never the real one
     images = tmp_path / "docker-images.txt"
     images.write_text("")
     calls = tmp_path / "calls.log"
@@ -86,6 +87,10 @@ def test_build_pulls_only_missing_members_at_their_pinned_revisions(box):
     assert "GAZE=tt-model/gaze-lle-p150:94a42abd6b1a RFDETR=tt-model/rf-detr-p150:02df248674e8" in build
     assert "Vision group built: tt-model/cohost-vision:abc123def456" in res.stderr
     assert (config.LOGS_DIR / "vision-build.log").exists()
+    # the latest build, whichever home made it, is noted for a restore from another home (lead 21:55Z)
+    from tt_robotics.robotics import stacks
+    noted = json.loads(stacks.last_vision_build().read_text())
+    assert (noted["manifest"], noted["image"], noted["home"]) == (out["manifest"], out["image"], str(config.HOME))
 
 
 def test_a_second_build_with_the_same_inputs_does_nothing_until_forced_or_changed(box):

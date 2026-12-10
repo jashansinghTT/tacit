@@ -87,4 +87,6 @@ def start_ui(ui: Ui, port: int | None = None) -> dict:
     st = lifecycle.read_state()
     st["app"] = {"started_by_tt_robotics": True, "pid": info["pid"], "port": info["port"], "url": info["url"]}
     lifecycle.write_state(st)
+    if lifecycle.web_note():
+        ui.say(lifecycle.web_note(), "warning")
     return {"url": info["url"], "started": True, "pid": info["pid"]}

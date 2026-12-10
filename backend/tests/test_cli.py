@@ -159,3 +159,19 @@ def test_ui_starts_the_app_when_it_is_not_running_and_records_it_for_demo_down(m
     assert stack.read_state()["app"] == {"started_by_tt_robotics": True, "pid": 4242, "port": 8711, "url": "http://127.0.0.1:8711"}
     assert "ssh -L 8711:127.0.0.1:8711" in res.stderr
     stack.state_path().unlink()
+
+
+def test_an_app_started_without_the_web_build_says_so(monkeypatch, tmp_path):
+    """qa F12: the app answered GET / with "web not built yet" and nothing had said so when it started."""
+    from tt_robotics import config, stack
+    monkeypatch.setattr(stack, "app_status", lambda box: {"running": False, "pid": None, "url": None, "healthy": False})
+    monkeypatch.setattr(stack, "start_app", lambda *a, **k: {"pid": 4242, "port": 8711, "url": "http://127.0.0.1:8711"})
+    monkeypatch.setattr(config, "WEB_DIST", tmp_path / "no-dist")
+    res = runner.invoke(app, ["ui"], env={"COLUMNS": "300"})
+    assert res.exit_code == 0 and "This install has no web build" in res.stderr and "web not built yet" in res.stderr
+    (tmp_path / "no-dist").mkdir()
+    (tmp_path / "no-dist" / "index.html").write_text("<!doctype html>")
+    stack.state_path().unlink()
+    res = runner.invoke(app, ["ui"], env={"COLUMNS": "300"})
+    assert res.exit_code == 0 and "no web build" not in res.stderr
+    stack.state_path().unlink()

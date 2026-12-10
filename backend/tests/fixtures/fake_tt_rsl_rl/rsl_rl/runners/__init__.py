@@ -40,7 +40,7 @@ class OnPolicyRunner:
         for it in range(start, start + num_learning_iterations):
             time.sleep(delay)
             if fail_at is not None and it == int(fail_at):
-                raise RuntimeError(f"fake failure at iteration {it}")
+                raise RuntimeError(f"fake failure at iteration {it}\ninfo:\nwhat went wrong\nbacktrace:\n --- libtt_metal.so(+0x1)")
             self.logger.rewbuffer.append(10.0 * (it + 1))
             self.logger.lenbuffer.append(5.0)
             self.current_learning_iteration = it
@@ -53,4 +53,5 @@ class OnPolicyRunner:
     def save(self, path, infos=None) -> None:
         tt_env = {k: os.environ.get(k) for k in ("TT_VISIBLE_DEVICES", "TT_TRAY_CHIPS", "TT_TRAY_ID", "RSL_RL_TT_LOCK_HELD")}
         with open(path, "w") as f:
-            json.dump({"iter": self.current_learning_iteration, "algorithm": self.cfg["algorithm"], "tt_env": tt_env}, f)
+            json.dump({"iter": self.current_learning_iteration, "algorithm": self.cfg["algorithm"], "tt_env": tt_env,
+                       "groupings": os.environ.get("TT_METAL_PHYSICAL_GROUPING_DESCRIPTOR_PATH")}, f)
