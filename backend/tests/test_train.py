@@ -989,8 +989,16 @@ def test_a_co_host_comes_back_only_as_the_build_that_runs(home, tmp_path, fake_b
     monkeypatch.setattr(stacks, "vision_manifests", lambda: [build])
     with pytest.raises(Failure) as e:
         take.plan([0])
-    assert "vision runs tt-model/cohost-vision:636db399fab6, and the build here is tt-model/cohost-vision:47e832b6b3ef" in e.value.cause
+    assert "vision runs tt-model/cohost-vision:636db399fab6, and the restore would serve tt-model/cohost-vision:47e832b6b3ef" \
+        in e.value.cause and "No build of tt-model/cohost-vision:636db399fab6 where TT-Robotics looks" in e.value.detail
     assert e.value.consequence == "Nothing was stopped." and not [c for c in served.calls() if c[:2] == ["model", "stop"]]
-    build.write_text(json.dumps({"name": "cohost-vision", "container": {"image": {"tag": "tt-model/cohost-vision:636db399fab6"}}}))
-    m = take.plan([0])[0]                                                  # the same build: it can come back
+    exact = tmp_path / "demo-home" / "tt_kernel_manifest.json"            # the running image's build, but not the one served
+    exact.parent.mkdir()
+    exact.write_text(json.dumps({"name": "cohost-vision", "container": {"image": {"tag": "tt-model/cohost-vision:636db399fab6"}}}))
+    monkeypatch.setattr(stacks, "vision_manifests", lambda: [build, exact])
+    with pytest.raises(Failure) as e:
+        take.plan([0])
+    assert f"The build of tt-model/cohost-vision:636db399fab6: {exact}" in e.value.detail
+    monkeypatch.setattr(stacks, "vision_manifests", lambda: [exact, build])
+    m = take.plan([0])[0]                                                  # the build served is the one that runs
     assert (m.instance, m.image, m.stack) == ("vision", vision["image"], str(stacks.find("reference")))

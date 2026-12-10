@@ -169,21 +169,24 @@ def _check_stacks(ms: list[Model]) -> None:
 
 def _check_build(st, m: Model) -> None:
     """A locally built package (the vision co-host) comes back from the build the stack's deploy file names (this
-    home's, else another home's): refuse when that build is not of the image the stopped container ran, so a restore
-    never swaps in an older or newer co-host (an older build in ~/.tacit, a newer one in the demo home)."""
+    home's, else the latest or another home's: `stacks.local_manifest`). Refuse when that build is not of the image the
+    stopped container ran, so a restore never swaps in an older or newer co-host, and say which build would have been
+    served and where the running image's build is (core's exact lookup), if any home has it."""
     from .. import stacks
 
     inst = next(i for i in st.instances if i.name == m.instance)
     build = stacks.local_manifest(inst.model)
     if build is None or not m.image:
         return
-    try:
-        tag = ((json.loads(build.read_text()).get("container") or {}).get("image") or {}).get("tag")
-    except (OSError, ValueError):
-        tag = None
-    if tag != m.image:
-        raise stacks.StackError(f"{m.instance} runs {m.image}, and the build here is {tag or 'of no known image'}",
-                                detail=f"The restore would serve {tilde(build)}, not the image that runs now.")
+    served = stacks.manifest_image(build)
+    if served == m.image:
+        return
+    same = stacks.vision_manifest(image=m.image, exact=True) if inst.model == stacks.LOCAL_VISION else None
+    where = (f"The build of {m.image}: {tilde(same)}; run from its home." if same else
+             f"No build of {m.image} where TT-Robotics looks (this home, the last build noted, ~/.tt-robotics, ~/.tacit): "
+             "run from the home that built it.")
+    raise stacks.StackError(f"{m.instance} runs {m.image}, and the restore would serve {served or 'a build of no known image'}",
+                            detail=f"That build: {tilde(build)}. {where}")
 
 
 # ----------------------------------------------------------------------------------------------------- the record
