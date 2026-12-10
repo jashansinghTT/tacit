@@ -9,7 +9,7 @@ from fastapi import APIRouter
 from pydantic import BaseModel
 
 from ...cli.ui import Failure
-from ...commands import render
+from ...commands import render_robotics
 from ..train.api import _err, _failure, run_job
 from . import resolve_checkpoint
 
@@ -37,6 +37,6 @@ def post_sim(body: SimBody):
         resolve_checkpoint(body.checkpoint, body.task)
     except Failure as f:
         return _failure(f)
-    cmd = render("sim", checkpoint=body.checkpoint, task=body.task, episodes=body.episodes, seed=body.seed,
+    cmd = render_robotics("sim", checkpoint=body.checkpoint, task=body.task, episodes=body.episodes, seed=body.seed,
                  no_video=not body.video, json=True)
     return run_job("sim", cmd)

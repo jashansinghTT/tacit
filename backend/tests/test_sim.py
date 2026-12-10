@@ -121,8 +121,8 @@ def test_post_sim_checks_the_checkpoint_then_runs_the_command(home, monkeypatch)
     started = []
     monkeypatch.setattr(jobs, "run_command", lambda argv, kind: started.append((argv, kind)) or {"id": "job_2"}, raising=False)
     r = c.post("/api/robotics/sim", json={"checkpoint": home.name, "episodes": 8})
-    assert r.status_code == 200 and started == [(["tt", *r.json()["command"].split()[1:]], "sim")]
-    assert r.json()["command"].endswith(f"sim --checkpoint {home.name} --episodes 8 --json")
+    assert r.status_code == 200 and r.json()["command"] == f"tt robotics sim --checkpoint {home.name} --episodes 8 --json"
+    assert started == [(["tt", "robotics", "sim", "--checkpoint", home.name, "--episodes", "8", "--json"], "sim")]
     assert c.post("/api/robotics/sim", json={"checkpoint": "tr_nope"}).status_code == 400
     assert c.post("/api/robotics/sim", json={"model": "gr00t"}).status_code == 501
     assert c.post("/api/robotics/sim", json={}).status_code == 400 and len(started) == 1

@@ -13,7 +13,7 @@ from fastapi.responses import JSONResponse
 from pydantic import BaseModel
 
 from ...cli.ui import Failure
-from ...commands import render
+from ...commands import render_robotics
 from . import job_from_options, plan, runs, tasks, tool
 
 router = APIRouter(prefix="/api/robotics", tags=["robotics"])
@@ -46,6 +46,7 @@ class TrainBody(BaseModel):
     iterations: int | None = None
     envs: int | None = None
     seed: int | None = None
+    env: str | None = None               # the remote task: tt_rsl_rl's env bridge, e.g. tcp://gpu-host:5555
 
 
 @router.get("/train/tasks")
@@ -66,9 +67,9 @@ def post_train(body: TrainBody):
     """Start `tt robotics train TASK … --json` as a job; its result is the run's TrainRun."""
     try:
         p = plan(job_from_options(body.task, backend=body.backend, chips=body.chips, iterations=body.iterations,
-                                  envs=body.envs, seed=body.seed))
+                                  envs=body.envs, seed=body.seed, env=body.env))
     except Failure as f:
         return _failure(f)
-    cmd = render("train", p.task.name, backend=body.backend, chips=p.chips or None, iterations=body.iterations,
-                 envs=body.envs, seed=body.seed, json=True)
+    cmd = render_robotics("train", p.task.name, backend=body.backend, chips=p.chips or None, iterations=body.iterations,
+                          envs=body.envs, seed=body.seed, env=body.env, json=True)
     return run_job("train", cmd)

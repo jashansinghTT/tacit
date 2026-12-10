@@ -504,14 +504,15 @@ def test_post_train_checks_first_then_runs_the_command_it_shows(home, fake_box, 
     app = FastAPI()
     app.include_router(api.router)
     c = TestClient(app)
+    monkeypatch.delattr(jobs, "run_command", raising=False)                  # a build without core's runner: 501
     r = c.post("/api/robotics/train", json={"task": "cartpole", "backend": "cpu"})
-    assert r.status_code == 501 and r.json()["error"]["detail"]["command"].endswith("train cartpole --backend cpu --json")
+    assert r.status_code == 501 and r.json()["error"]["detail"]["command"] == "tt robotics train cartpole --backend cpu --json"
     started = []
     monkeypatch.setattr(jobs, "run_command", lambda argv, kind: started.append((argv, kind)) or {"id": "job_1", "cli": argv},
                         raising=False)
     r = c.post("/api/robotics/train", json={"task": "cartpole"})                      # tt: the first free chip, written into the command
     assert r.status_code == 200 and r.json()["job"]["id"] == "job_1"
-    assert started[-1] == (r.json()["job"]["cli"], "train") and started[-1][0][-5:] == ["train", "cartpole", "--chips", "1", "--json"]
+    assert started[-1] == (["tt", "robotics", "train", "cartpole", "--chips", "1", "--json"], "train")   # not `demo train`
     assert c.post("/api/robotics/train", json={"task": "walk"}).json()["error"]["code"] == "bad_request"
     r = c.post("/api/robotics/train", json={"task": "cartpole", "chips": [0]})
     assert r.status_code == 409 and "tt-model-gr00t" in r.json()["error"]["detail"]["detail"]
