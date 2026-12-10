@@ -174,6 +174,56 @@ def _print_check(r) -> None:
         con.print(Text(f"  payload   {tilde(r.payload)}", style="dim"))
 
 
+def _read_observation(path: Path | None) -> dict | None:
+    if path is None:
+        return None
+    try:
+        return json.loads(path.read_text())
+    except ValueError as e:
+        raise Failure(f"{path} is not JSON", evidence=str(e), code=2) from None
+
+
+# ------------------------------------------------------------------------------------------------ bench
+
+def _print_bench(b) -> None:
+    from rich.console import Console
+    from rich.text import Text
+
+    con = Console(highlight=False, soft_wrap=True)
+    head = Text("✓ " if not b.errors else "! ", style="green" if not b.errors else "yellow")
+    head.append(f"{b.model or b.url}", style="bold")
+    head.append(f"  {b.url}", style="dim")
+    if b.contract != "full":
+        head.append(f"  (contract: {b.contract})", style="yellow")
+    con.print(head)
+
+    def block(r: dict, title: str) -> None:
+        pace = f"at {r['rate_hz']:g} Hz" if r.get("rate_hz") else "back to back"
+        rate = f" ({r['achieved_hz']:g}/s)" if r.get("achieved_hz") else ""
+        con.print(Text(f"  {title}{r['n']} queries {pace}{rate}, {r['errors']} error(s)"))
+        con.print(Text(f"  {'latency ms':<12}{'p50':>9}{'p95':>9}{'max':>9}", style="dim"))
+        for k in ("client", "server", "device"):
+            v = r["latency_ms"].get(k)
+            if v:
+                con.print(Text(f"  {k:<12}{v['p50']:>9.1f}{v['p95']:>9.1f}{v['max']:>9.1f}"))
+            else:
+                con.print(Text(f"  {k:<12}{'not reported':>27}", style="dim"))
+
+    block(b.to_dict(), "")
+    if b.loaded:
+        block(b.loaded, "under load: ")
+    c = b.control
+    if c:
+        con.print(Text(f"  {'control':<12}{c['requery_hz']:g} fresh chunks/s of {c['horizon']} actions; executing "
+                       f"{c['execute']} per chunk keeps up with {c['supported_control_hz']:g} actions/s (pipelined)"))
+        if c.get("at_hz"):
+            a = c["at_hz"]
+            con.print(Text(f"  {'':<12}at {a['control_hz']:g} Hz: {a['stale_actions']} stale action(s) per chunk "
+                           f"pipelined; {a['blocking_hz']:g} Hz average if blocking"))
+    for n in b.notes:
+        con.print(Text(f"  · {n}", style="dim"))
+
+
 def register(app: typer.Typer) -> None:
     @app.command(rich_help_panel=PANEL)
     def spec(
@@ -227,13 +277,7 @@ def register(app: typer.Typer) -> None:
             _fail(Failure("--recorded checks files, not a server", detail="Drop MODEL, --record and --print.",
                           code=2), json_out)
         try:
-            obs = None
-            if observation:
-                try:
-                    obs = json.loads(observation.read_text())
-                except ValueError as e:
-                    raise Failure(f"{observation} is not JSON", evidence=str(e), code=2) from None
-            r = chk.run(_connect(model, recorded, record), observation=obs)
+            r = chk.run(_connect(model, recorded, record), observation=_read_observation(observation))
         except Failure as f:
             _fail(f, json_out)
         if json_out:
@@ -245,3 +289,40 @@ def register(app: typer.Typer) -> None:
         if record:
             Ui().note(f"responses saved to {tilde(record)}")
         raise typer.Exit(0 if r.ok else 1)
+
+    @app.command(rich_help_panel=PANEL)
+    def bench(
+        model: str = typer.Argument(None, help=MODEL_HELP, show_default=False),
+        n: int = typer.Option(50, "-n", "--requests", min=1, help="Queries to time (after the warm-up)."),
+        rate: float = typer.Option(None, "--rate", min=0.1, help="Queries per second (default: back to back)."),
+        warmup: int = typer.Option(3, "--warmup", min=0, help="Untimed queries first."),
+        execute: int = typer.Option(None, "--execute", min=1,
+                                    help="Actions the robot executes per chunk (default: the whole horizon)."),
+        control_hz: float = typer.Option(None, "--control-hz", min=0.1,
+                                         help="The robot's control rate (default: the policy's fps from /info)."),
+        observation: Path = typer.Option(None, "--observation", "-o", exists=True, dir_okay=False,
+                                         help="Send this /predict body (JSON) instead of the server's demo request."),
+        json_out: bool = typer.Option(False, "--json", help="Print the result as JSON on stdout."),
+    ) -> None:
+        """Latency of a served policy (client round trip, server total, device time: p50, p95, max) and the
+        control rate it sustains, from its horizon and the measured latency."""
+        from ..robotics.policy import bench as bn
+
+        ui = Ui()
+        try:
+            c = _connect(model)
+            pace = f"at {rate:g} Hz" if rate else "back to back"
+            with ui.step(f"{n} queries {pace} to {c.url}"):
+                b = bn.run(c, n=n, rate_hz=rate, warmup=warmup, observation=_read_observation(observation),
+                           execute=execute, control_hz=control_hz)
+        except bn.BenchError as e:
+            _fail(Failure("The bench could not run", detail=str(e), actions=[f"tt robotics check {model or ''}".strip()]),
+                  json_out)
+        except bn.Unreachable as e:
+            _fail(Failure("The policy stopped answering", evidence=str(e), actions=["tt robotics status"]), json_out)
+        except Failure as f:
+            _fail(f, json_out)
+        if json_out:
+            emit_json(b.to_dict())
+        else:
+            _print_bench(b)

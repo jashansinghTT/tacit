@@ -378,3 +378,67 @@ def test_the_cpu_reference_server_passes_check(reference):
     s = describe(connect(reference).info())
     assert s.cameras == [] and s.state[0].name == "obs" and s.fps == 30
     assert any("CPU reference server" in n for n in s.notes)
+
+
+# ------------------------------------------------------------------------------------------------ bench
+
+def test_percentiles_interpolate_between_ranks():
+    from tt_robotics.robotics.policy.bench import percentiles
+
+    p = percentiles([10.0, 20.0, 30.0, 40.0, 50.0])
+    assert p == {"p50": 30.0, "p95": 48.0, "max": 50.0, "mean": 30.0, "n": 5}
+    assert percentiles([]) is None
+
+
+def test_the_control_rate_follows_the_documented_formula():
+    from tt_robotics.robotics.policy.bench import control
+
+    c = control(50.0, horizon=16, control_hz=20)
+    assert c["requery_hz"] == 20.0 and c["supported_control_hz"] == 320.0 and c["execute"] == 16
+    a = c["at_hz"]
+    assert a["stale_actions"] == 1 and a["fresh_actions"] == 15 and a["keeps_up"]
+    assert a["blocking_hz"] == round(16 / (16 / 20 + 0.05), 2) and a["chunk_s"] == 0.8
+    slow = control(5000.0, horizon=30, execute=8, control_hz=10)       # X-VLA-like: 5 s per chunk
+    assert slow["supported_control_hz"] == 1.6 and not slow["at_hz"]["keeps_up"]
+    assert slow["at_hz"]["stale_actions"] == 50 and slow["at_hz"]["fresh_actions"] == 0
+    assert "pausing 5000 ms" in slow["explain"]
+
+
+def test_bench_the_reference_server(reference):
+    from tt_robotics.robotics.policy import bench
+
+    b = bench.run(connect(reference), n=12, warmup=1)
+    assert b.errors == 0 and b.latency_ms["client"]["n"] == 12
+    assert b.latency_ms["device"]["p50"] <= b.latency_ms["server"]["p50"] <= b.latency_ms["client"]["p50"]
+    assert b.control["at_hz"]["control_hz"] == 30          # the server's fps
+    paced = bench.run(connect(reference), n=6, rate_hz=20, warmup=0)
+    assert 18 <= paced.achieved_hz <= 20.5
+
+
+def test_bench_a_recording_says_so():
+    from tt_robotics.robotics.policy import bench
+
+    b = bench.run(connect(recorded=FIX / "GR00T-N1.7-3B-p150"), n=3, warmup=0, control_hz=15)
+    assert b.latency_ms["server"]["p50"] == 108.11 and b.latency_ms["device"]["p50"] == 66.28
+    assert b.latency_ms["client"] is None and any("recording" in n for n in b.notes)
+    assert b.control["latency_ms"] == 108.11 and b.control["at_hz"]["stale_actions"] == 2
+
+
+def test_bench_without_a_demo_asks_for_an_observation(tmp_path):
+    from tt_robotics.robotics.policy import bench
+
+    shutil.copytree(FIX / "GR00T-N1.6-3B-p150", tmp_path / "rec")
+    (tmp_path / "rec" / "demo.json").unlink()
+    with pytest.raises(bench.BenchError, match="--observation"):
+        bench.run(connect(recorded=tmp_path / "rec"), n=1)
+
+
+def test_bench_cli_json(live):
+    _, url = live("GR00T-N1.6-3B-p150")
+    res = runner.invoke(app, ["bench", url, "-n", "5", "--warmup", "0", "--execute", "8", "--json"])
+    assert res.exit_code == 0, res.output
+    out = json.loads(res.stdout)
+    assert out["n"] == 5 and out["horizon"] == 16 and out["control"]["execute"] == 8
+    assert set(out["latency_ms"]) == {"client", "server", "device"} and out["loaded"] is None
+    human = runner.invoke(app, ["bench", url, "-n", "3", "--warmup", "0", "--control-hz", "20"])
+    assert human.exit_code == 0 and "latency ms" in human.stdout and "at 20 Hz" in human.stdout
