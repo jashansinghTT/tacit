@@ -4,55 +4,11 @@ The event loop scope for asynchronous fixtures will default to the fixture scope
   warnings.warn(PytestDeprecationWarning(_DEFAULT_FIXTURE_LOOP_SCOPE_UNSET))
 ........................................................................ [ 14%]
 .......................................................s................ [ 28%]
-..........................FF............................................ [ 42%]
+........................................................................ [ 42%]
 ........................................................................ [ 57%]
 ........................................................................ [ 71%]
 ........................................................................ [ 85%]
 .............s.........................................................  [100%]
-=================================== FAILURES ===================================
-_____________ test_model_names_resolve_through_tt_robotics_status ______________
-
-box = [], live = <function live.<locals>.start at 0x75d6288298a0>
-
-    def test_model_names_resolve_through_tt_robotics_status(box, live):
-        _, url = live("GR00T-N1.6-3B-p150")
->       box += _rows(("cohost-vision", "tacit/cohost-vision", "perception", "http://127.0.0.1:21000"),
-                     ("gr00t", "changh95/GR00T-N1.6-3B-p150", "policy", url))
-
-backend/tests/test_policy.py:376: 
-_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
-
-rows = (('cohost-vision', 'tacit/cohost-vision', 'perception', 'http://127.0.0.1:21000'), ('gr00t', 'changh95/GR00T-N1.6-3B-p150', 'policy', 'http://127.0.0.1:42743'))
-
-    def _rows(*rows):
-        from tt_robotics.robotics.running import RunningModel
-    
->       return [RunningModel(name=n, model=m, role=role, group=None, chips=[3], endpoint=url, health="ready", why="",
-                             uptime_s=10, container=f"tt-model-{n}", stack=None, started_by="tt") for n, m, role, url in rows]
-E       TypeError: RunningModel.__init__() missing 1 required positional argument: 'bundle'
-
-backend/tests/test_policy.py:353: TypeError
-___________________ test_several_policies_exit_2_naming_them ___________________
-
-box = []
-
-    def test_several_policies_exit_2_naming_them(box):
->       box += _rows(("xvla", "changh95/xvla-base-p150", "policy", "http://127.0.0.1:21030"),
-                     ("gr00t", "changh95/GR00T-N1.6-3B-p150", "policy", "http://127.0.0.1:21031"))
-
-backend/tests/test_policy.py:386: 
-_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
-
-rows = (('xvla', 'changh95/xvla-base-p150', 'policy', 'http://127.0.0.1:21030'), ('gr00t', 'changh95/GR00T-N1.6-3B-p150', 'policy', 'http://127.0.0.1:21031'))
-
-    def _rows(*rows):
-        from tt_robotics.robotics.running import RunningModel
-    
->       return [RunningModel(name=n, model=m, role=role, group=None, chips=[3], endpoint=url, health="ready", why="",
-                             uptime_s=10, container=f"tt-model-{n}", stack=None, started_by="tt") for n, m, role, url in rows]
-E       TypeError: RunningModel.__init__() missing 1 required positional argument: 'bundle'
-
-backend/tests/test_policy.py:353: TypeError
 =============================== warnings summary ===============================
 .venv/lib/python3.12/site-packages/fastapi/testclient.py:1
   /home/jashan/tacit-wt/v3-data/.venv/lib/python3.12/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
@@ -85,8 +41,5 @@ tests/test_robot_v2.py::test_mcap_and_onnx_exports
     setup_onnx_logging(verbose) as log_ctx,
 
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
-=========================== short test summary info ============================
-FAILED backend/tests/test_policy.py::test_model_names_resolve_through_tt_robotics_status
-FAILED backend/tests/test_policy.py::test_several_policies_exit_2_naming_them
-2 failed, 499 passed, 2 skipped, 5 warnings in 151.69s (0:02:31)
-exit 1
+501 passed, 2 skipped, 5 warnings in 183.15s (0:03:03)
+exit 0

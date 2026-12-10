@@ -1,6 +1,6 @@
 # Verification report: data slice 1 (DEVSTACK-686)
 
-ECC verification-loop on v3/data at 8b1d6bb (main 1af337a merged) in ~/tacit-wt/v3-data with its own .venv
+ECC verification-loop on v3/data at e6e2c6f (main 7c14c34 merged) in ~/tacit-wt/v3-data with its own .venv
 (Python 3.12.14, fastapi 0.165.0, opentelemetry-api 1.45.3 as main's venv). 2026-12-10, times UTC.
 
 ```
@@ -15,10 +15,9 @@ Lint:      PASS   ruff 0.17.7 --isolated, E,F,W,B,I,UP,RUF at 120 columns on the
                   except B008 (Typer's option defaults, the codebase's idiom) and RUF100 on do_GET's noqa (its style).
                   Pre-existing findings in sim/tests/test_datasets_lerobot.py, test_datasets_mcap.py and ros2.py:254
                   are not from this card.
-Tests:     PASS for this card; main has 2 failures of its own. At 8b1d6bb, three separate calls, 20:31:49-20:35:58 UTC:
-                  backend/tests 499 passed, 2 failed, 2 skipped; tests/contract 92 passed; sim/tests 178 passed,
-                  6 skipped. The 2 failures are test_policy.py's (RunningModel gained a required `bundle` in core's
-                  cdbfa89; policy's test helper omits it): identical files on main 1af337a, reported to the lead.
+Tests:     PASS   at e6e2c6f, three separate calls, 20:41:32-20:47:07 UTC: backend/tests 501 passed, 2 skipped;
+                  tests/contract 92 passed; sim/tests 178 passed, 6 skipped. (At 8b1d6bb: 2 failures of main's own,
+                  test_policy.py vs RunningModel.bundle, fixed on main by 14fcf0b.)
                   This card's tests: backend/tests/test_robotics_dataset.py 48 (reader, validate, maps, specs, convert
                   both ways, sample-and-hold, finetune plan/claim/release with a fake backend, API with a faked
                   runner, CLI exit codes 0/1/2/7, no model names in read/validate/convert); sim +3 (image features in

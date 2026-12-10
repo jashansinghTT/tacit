@@ -1,37 +1,35 @@
 # Status: qa
 
-State: running
-Updated: 2026-12-10 20:54 UTC
+State: review
+Updated: 2026-12-10 21:13 UTC
 
 ## Works
 
-- Worktree ~/tacit-wt/v3-qa on v3/qa (main c8a0965 + c5b5617), .venv and web/dist built; qa's app on :8760 (main's
-  code, scratch home ~/.cache/tt-robotics-qa/home-8760, pid 2039823), read-only against the real models.
-- tests/e2e/v3 (c5b5617): CLI and /api/robotics acceptance, read-only by default; 37 passed, 3 opt-in skipped on
-  main's CLI + :8760 at 20:50 UTC (record: evidence/qa/runs-20261210T205017Z-v3/).
-- Terminal, fresh bash -l through the team's tt: 675.1-675.4 (17 rows, 0 differences with tt model list), 676.3
-  (no TTY: exit 2 card; pty answering n: "Nothing was served"), 676.4 (--dry-run), 677.1/677.2 (9 rows at 20:43,
-  chips match docker), logs (model, member, unknown). Raw: evidence/qa/raw/.
-- Browser (headless Chromium, :8760, light and dark): Models page (Running, Models, Stacks; no console errors),
-  Model page Overview/Spec/Check/Sim; Check passes on X-VLA with timings and curl.
-- Findings (evidence/qa/findings.md), sent to the lead 20:55 UTC: F1 integration tt older than main; F2 BUG Check tab
-  crashes on a wrong observation (CheckTab.tsx:195/46; same pattern in Bench/Sim); F3 Sim tab names a command that
-  exits 2; F4-F8 nits and an upstream healthcheck note.
+- **Slice 1 in review at v3/qa 64b6c6c** (handoff.md): tests/e2e/v3 (pytest, CLI + /api/robotics, read-only by
+  default) and web/e2e/v3 (Playwright light/dark, axe). On main's code (7906456) + qa's app :8760: pytest 37 passed,
+  3 opt-in skipped; browser 12 passed, 4 failed only on F2/F3 (reported, ui's). Through the team's older tt: 14
+  passed, 26 not landed, 0 failed. ruff/eslint/tsc clean. Report: evidence/qa/verification-64b6c6c.md (incl.
+  browser-qa verdicts: Models SHIP WITH FIXES, Model page DO NOT SHIP until F2/F3, Runs SHIP).
+- Acceptance re-checked as a new user: evidence/qa/675-676-677.md (675.1-675.4, 675.UI, 676.3, 676.4, 676.UI
+  confirmation, 677.1, 677.2, 677.UI, 682.2/682.UI, 683.1-683.3, 683.UI run + curl). FAIL: 683.UI field errors (F2).
+- Findings F1-F9: evidence/qa/findings.md (F9 added: serve --stack reference depends on the home that built vision).
+- qa's app on :8760 (pid 2202937, main 64b6c6c code, home ~/.cache/tt-robotics-qa/home-8760).
 
 ## Next
 
-1. Browser-qa per page (axe light/dark) and web/e2e/v3 (Playwright on the real API), incl. a regression test for F2.
-2. v2 regression suites (tests/e2e/v2, web/e2e/v2) on main.
-3. After core's cold cycle (D30) ends: 677.4 busy with a held request (QA_LOAD), bench, and re-walk 674/679 rows.
-4. After F1: re-run tests/e2e/v3 through `tt robotics` itself.
+1. After train's --take-chips window: QA_LOAD rows (677.4 busy under a held TTS request, 680.2 CPU train + sim).
+2. Re-read core's cold-cycle evidence for 674.2/674.3/674.5/677.3/679.1/679.2 and re-check what can be checked
+   read-only; tests/e2e/v2 against the real app (reference app flows after the layout change).
+3. Re-run both suites through `tt robotics` when the lead refreshes the team's tt (F1); re-test F2/F3 fixes.
+4. Docs walkthrough (687.1, 679.4) when docs lands.
 
 ## Blockers
 
-None. Keeping off chips 0-2 during core's cold cycle (from 20:43 UTC).
+None.
 
 ## For the lead
 
-F1 (rebuild the integration tt from main), F2 and F3 for ui; details in evidence/qa/findings.md.
+Review slice 1 at 64b6c6c (tests only). F1 (refresh the team's tt), F2/F3 (ui), F9 (core) open.
 
 ## Needs the user
 

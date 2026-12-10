@@ -1,7 +1,7 @@
 # Status: train
 
 State: running
-Updated: 2026-12-10 20:52 UTC
+Updated: 2026-12-10 21:11 UTC
 
 ## Works
 
@@ -34,28 +34,30 @@ Updated: 2026-12-10 20:52 UTC
 
 ## Next
 
-1. The `--take-chips` window (v3 D30), after core says the reference stack is back: message every card before and
-   after; real stop-and-restore check + 680.1 2-chip (0,1) and 4-chip runs; human pass written with real output.
-2. Verification loop for slice 2, handoff, review.
+1. The `--take-chips` window (v3 D30), plan confirmed by the lead at 20:58Z: after core says the reference stack is
+   back, message every card; `evidence/train/680.3-take-chips.sh` steps `before`, `setup` (tt_rsl_rl into the demo
+   home, no chip), `two` (chips 0,1: vision + speech stopped, trained, restored), `four` (chips 0-3: also gpt-oss and
+   X-VLA, X-VLA back on chip 3 port 20000; tell the lead), `kill` (SIGKILL mid-run on 0,1) + `restore`
+   (`train --restore`), `after`; message every card; D29 on any guard refusal.
+2. Write the human pass and the 2-/4-chip numbers (qb2-results.md, 680.1), handoff, review.
 
 ## Blockers
 
-Waiting for core's cold cycle (20:43Z) to end, then the lead's go for the window.
+None. The --take-chips window is open (core's stack back at 21:01Z, every card told at 21:05Z):
+- 21:01Z read-only `take.plan` on the box caught vision resolving to the policy-perception stack (both files hold the
+  same vision instance); fixed bad72d3 (the stack whose record / status row / running instances claim it).
+- 21:05Z cycle 1, chips 0,1: vision and speech stopped through tt (no guard refusal), the 2-chip training failed in
+  tt-metal fabric setup (the ttnn wheel ships no physical-grouping descriptors), the models came back on the same
+  chips and ports, all ready in 1m44s (restore after a failure: real). Fixed 5b3436b (a grouping file per run; 4 chips
+  of a QuietBox 2 are a 2x2 mesh, as p300_x2 declares; failure cards without tt-metal's backtrace).
+- 21:11Z cycle 2, chips 0,1, running.
 
 ## For the lead
 
-- Window plan (please confirm): run from the demo home, `TT_ROBOTICS_HOME=~/.local/share/tt-robotics-v3/demo-home`
-  (only that home has the vision co-host's build, so only from there can vision be served again; core's answer),
-  with `TT_ROBOTICS_DATA` = my worktree's data so runs are not written into that home. tt_rsl_rl then installs into
-  `demo-home/tools/` (from caches, minutes; no chip touched). Runs: `train cartpole --chips 0,1 --take-chips`
-  (vision + speech stopped, restored through `deploy up`), then `--chips 0,1,2,3 --take-chips` (also gpt-oss and
-  X-VLA on chip 3: your model; say if 4 chips should leave X-VLA out, then 4-chip numbers wait). A guard refusal: I stop
-  and send you its wording (D29).
-- Restored stack instances get tt-model deploy's container names (same chips, ports) and afterwards belong to that
+- Slice 2's verification loop: `evidence/train/verification-loop-slice2.md` (build, lint, tests, security, diff: PASS;
+  backend 463/6, contract 92, sim 155/15 at cc31ef8; take-chips' real check pending the window).
+- Restored stack instances get tt-model deploy's container names (same chips, ports) and afterwards belong to the demo
   home's `stop --stack reference` (core's note).
-- X-VLA in the closed loop: refused on purpose (actions not in robot units, by its own spec). If you want the loop's
-  plumbing shown against a chip-served model anyway, I can add a query-only mode (scene cameras and state sent,
-  chunks timed, arm held, labelled so); I have not built it.
 
 ## Needs the user
 

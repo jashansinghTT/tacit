@@ -1,0 +1,12 @@
+$ /home/jashan/tacit-wt/v3-qa/.venv/bin/tt-robotics list --help -> exit 0
+$ /home/jashan/tacit-wt/v3-qa/.venv/bin/tt-robotics serve --help -> exit 0
+$ /home/jashan/tacit-wt/v3-qa/.venv/bin/tt-robotics status --help -> exit 0
+$ /home/jashan/tacit-wt/v3-qa/.venv/bin/tt-robotics stop --help -> exit 0
+$ /home/jashan/tacit-wt/v3-qa/.venv/bin/tt-robotics logs --help -> exit 0
+$ /home/jashan/tacit-wt/v3-qa/.venv/bin/tt-robotics train --help -> exit 0
+$ /home/jashan/tacit-wt/v3-qa/.venv/bin/tt-robotics spec --help -> exit 0
+$ /home/jashan/tacit-wt/v3-qa/.venv/bin/tt-robotics check --help -> exit 0
+$ /home/jashan/tacit-wt/v3-qa/.venv/bin/tt-robotics bench --help -> exit 0
+$ /home/jashan/tacit-wt/v3-qa/.venv/bin/tt-robotics sim --help -> exit 0
+$ /home/jashan/tacit-wt/v3-qa/.venv/bin/tt-robotics demo --help -> exit 0
+$ /home/jashan/tacit-wt/v3-qa/.venv/bin/tt-robotics ui --help -> exit 0
