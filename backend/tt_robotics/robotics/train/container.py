@@ -119,9 +119,11 @@ def argv(run_id: str, chips: list[int], tool: _tool.Tool, out: Path, driver: Pat
     uid = os.getuid() if uid is None else uid
     gid = os.getgid() if gid is None else gid
     cache = tool.root / "cache" / ("chips-" + "-".join(map(str, chips)))
+    # --network host: a run only connects out (tt_rsl_rl's env bridge to an Isaac Lab host, or to a loopback server);
+    # in a network of its own, 127.0.0.1 would be the container itself.
     a = ["docker", "run", "--rm", "-i", "--name", name(run_id), "--label", f"{LABEL}={run_id}",
          "--label", f"{LABEL}.devices={','.join(map(str, chips))}", "--user", f"{uid}:{gid}", "--ipc", "host",
-         "--security-opt", "label=disable"]
+         "--network", "host", "--security-opt", "label=disable"]
     for c in chips:
         a += ["--device", f"/dev/tenstorrent/{c}"]
     if hugepages.exists():

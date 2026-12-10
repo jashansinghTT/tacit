@@ -102,7 +102,8 @@ def _build(spec: dict):
         # tt_rsl_rl's env bridge: the environment and the configuration it was set up with come from the server.
         from rsl_rl_tt.bridge.client import RemoteVecEnv
 
-        env = RemoteVecEnv(spec["endpoint"], timeout_s=spec.get("bridge_timeout_s", 600.0))
+        # 120 s for a reply (tt_rsl_rl's trainer waits 600): a stop request waits until a blocked call returns.
+        env = RemoteVecEnv(spec["endpoint"], timeout_s=spec.get("bridge_timeout_s", 120.0))
         cfg = dict(env.agent_cfg or {})
         missing = [k for k in ("actor", "critic", "obs_groups", "algorithm") if k not in cfg]
         if missing:

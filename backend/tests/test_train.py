@@ -438,6 +438,7 @@ def test_the_container_sees_only_its_chips_and_writes_only_the_run(tmp_path):
                       f"{driver.parent}:{driver.parent}:ro", f"{out}:{out}:rw", f"{cache}:{cache}:rw"]
     assert a[a.index("--user") + 1] == "1002:1003" and a[a.index("--name") + 1] == "tt-robotics-train-20261210-180000-cartpole"
     assert "--privileged" not in a and not any(m.startswith("/dev/tenstorrent:") for m in mounts)
+    assert a[a.index("--network") + 1] == "host"           # the env bridge reaches the host's (or a GPU host's) address
     assert a[-6:] == [container.IMAGE, str(t.python), "-I", "-u", str(driver), '{"x": 1}'] and container.IMAGE == tool.RUN_IMAGE
     assert tool.RUN_DOCKERFILE.startswith(f"FROM {tool.BASE_IMAGE}\n") and "@sha256:" in tool.BASE_IMAGE
 
