@@ -73,5 +73,5 @@ around that; Do now shows the task actually done; the end card got its own compo
 ## Review gates (this card)
 
 1. Preview clips: title (sections 1 to 3), transition 4→5, transition 6→7, outro (10 to 11).
-2. Full first cut, 1080p H.264, in `~/tt-robotics/data/showreel/`. No final render: the user reviews the
+2. Full first cut, 1080p H.264, in `data/showreel/` (repository root). No final render: the user reviews the
    first cut.

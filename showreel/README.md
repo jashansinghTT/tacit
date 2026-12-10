@@ -2,7 +2,7 @@
 
 A 74-second showreel for TT-Robotics, cut on a soundtrack made by MiniMax Music 3 on this box's chip 1.
 Plan: [STORYBOARD.md](STORYBOARD.md). Every on-screen claim and its source: [CLAIMS.md](CLAIMS.md).
-Renders, captures and music live in `~/tt-robotics/data/showreel/` (gitignored; its README describes each
+Renders, captures and music live in `data/showreel/` at the repository root (gitignored; its README describes each
 file and section).
 
 ## How it is made

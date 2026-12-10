@@ -1,0 +1,61 @@
+{
+ "cli": [
+  "tt",
+  "robotics"
+ ],
+ "url": "http://127.0.0.1:8760",
+ "strict": false,
+ "owner": false,
+ "load": false,
+ "results": [
+  {
+   "test": "test_686_dataset_finetune.py::test_a_dataset_that_fits_validates[lerobot-v3-droid]",
+   "row": "686.1",
+   "outcome": "passed",
+   "seconds": 1.77,
+   "reason": null
+  },
+  {
+   "test": "test_686_dataset_finetune.py::test_a_dataset_that_fits_validates[ros2-droid]",
+   "row": "686.1",
+   "outcome": "passed",
+   "seconds": 0.39,
+   "reason": null
+  },
+  {
+   "test": "test_686_dataset_finetune.py::test_a_lerobot_mismatch_names_each_field",
+   "row": "686.1",
+   "outcome": "passed",
+   "seconds": 1.81,
+   "reason": null
+  },
+  {
+   "test": "test_686_dataset_finetune.py::test_a_ros2_mismatch_names_each_field_and_map_pairs_them",
+   "row": "686.1",
+   "outcome": "passed",
+   "seconds": 0.37,
+   "reason": null
+  },
+  {
+   "test": "test_686_dataset_finetune.py::test_convert_writes_a_dataset_that_validates",
+   "row": "686.1",
+   "outcome": "passed",
+   "seconds": 4.06,
+   "reason": null
+  },
+  {
+   "test": "test_686_dataset_finetune.py::test_finetune_says_why_not_and_what_a_job_needs",
+   "row": "686.2",
+   "outcome": "passed",
+   "seconds": 2.49,
+   "reason": null
+  },
+  {
+   "test": "test_686_dataset_finetune.py::test_the_api_validates_as_a_job_running_the_shown_command",
+   "row": "686.UI",
+   "outcome": "passed",
+   "seconds": 2.02,
+   "reason": null
+  }
+ ]
+}

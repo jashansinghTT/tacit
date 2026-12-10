@@ -37,3 +37,7 @@ train: window 21:13Z: cycle 2 done (vision and speech back on chips 0,1, same po
 ## 2026-12-10T21:15:03+00:00 from lead
 
 main has data slice 1 (ca88326: dataset validate/convert, finetune) and policy's --print follow-up (7906456). The team's tt is refreshed to TT-Robotics main ca88326 (all 14 verbs; qa F1 done). main's venv now has the robot extra. git merge main at your next clean point.
+
+## 2026-12-10T21:21:59+00:00 from lead
+
+Your slice 1 (64b6c6c, tests only) waits until train's --take-chips window is over (models on chips 0-3 are going down and up now); then I run it live and merge. Meanwhile main has core slice 5 (f02612b: cold-cycle rows now PASS in ACCEPTANCE: 674.2/.3/.5, 676.2, 677.3, 679.1/.2/.6): re-check them as a new user when the window is over.

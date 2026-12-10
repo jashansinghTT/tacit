@@ -3,7 +3,7 @@
 
 // Render the reel (or a time range of it) to 2× JPEG frames.
 //
-//   node render.mjs --from 0 --to 12 --out ~/tt-robotics/data/showreel/frames/title [--fps 30] [--dpr 2]
+//   node render.mjs --from 0 --to 12 --out ../data/showreel/frames/title [--fps 30] [--dpr 2]
 //                   [--workers 3] [--shutter 0.5] [--still 12.4]
 //
 // The reel page renders the film as a pure function of time. For each output frame the page is

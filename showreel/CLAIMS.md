@@ -1,6 +1,6 @@
 # Claims ledger
 
-Every claim the showreel makes on screen, with its source. Paths are relative to `~/tt-robotics`; data
+Every claim the showreel makes on screen, with its source. Paths are relative to the repository root; data
 snapshots are in `data/showreel/assets/` (taken 2026-10-27, 20:20 to 21:15 UTC). Section times are
 for the first cut (`data/showreel/first-cut.mp4`). If a source changes, the claim must be rechecked.
 
@@ -24,7 +24,7 @@ for the first cut (`data/showreel/first-cut.mp4`). If a source changes, the clai
 | 14 | (removed) GR00T beat in Do | 7 | The first cut's GR00T label is gone; GR00T N1.7 now appears only as chip 3's model in section 9 | `box.json`; the Robot Lab's own note that GR00T is the baseline and is not expected to finish this task in the sim |
 | 15 | **Earn.** **70%** *to the expert.* · bar `expert 70` / `plant 30` | 8 | The expert gets 70% of each license by default, the plant 30% | `backend/tt_robotics/exchange/market.py`: `DEFAULT_SPLIT = {"expert": 0.7, "plant": 0.3}`; Exchange page stat "Expert share 70% of every license fee". Licenses are demo licenses with no payment (SPEC section 1) |
 | 16 | **9** models · **4** Tenstorrent chips · **1** box; model names per chip | 9 | Nine models on four chips in one box | `data/showreel/assets/box.json` (`GET /api/box`): chips 0 to 3 (two p300c boards), 4 + 3 + 1 + 1 models, all healthy, all `backend: tt` |
-| 17 | `one box · no cloud` | 9 | Everything runs on the box | SPEC section 1 and F7 ("runs on one box"), `docs/DEMO.md` ("Nine models, four Blackhole chips, one box, no cloud"); every model port is local (`deploy/stack.yaml`) |
+| 17 | `one box · no cloud` | 9 | Everything runs on the box | SPEC section 1 and F7 ("runs on one box"), `docs/DEMO.md` ("Nine models, four Blackhole chips, one box, no cloud"); every model port is local (`stacks/reference.yaml`) |
 | 18 | **Teach a robot by showing it.** | 10 | The product's line | Landing page headline |
 | — | Recap, 65.7–68.1 s: eight flash-cuts | 10 | Re-shows frames of sections 2, 4, 5, 6, 7, 8 and 9 (with their words: VERIFIED 0.90, SUSPECT 0.24, 20/20, 70%, the chip counts) | as rows 5 to 17; each cut is that section rendered at a fixed time |
 | 19 | Nine models · four Tenstorrent chips · one box | 11 end card | as 16 | as 16 |
