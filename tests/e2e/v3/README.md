@@ -32,7 +32,9 @@ QA_URL=http://127.0.0.1:8760 npx playwright test -c e2e/v3/qa.config.ts
 
 Safety: serve checks use an unverified bundle whose weights are not on the box, with `--offline`, so they are refused
 before anything starts even if the confirmation regressed. The policy checks send one request at a time to the policy
-that serves (`bench -n 5`). `stop`, `demo up` and stack bring-ups are `owner` tests.
+that serves (`bench -n 5`). `stop`, `demo up` and stack bring-ups are `owner` tests. `test_676_serve.py` still runs
+`serve` (a dry run and refusals): during another card's chip window leave it out with `-k "not 676"` (v3 D31 c: only
+the window's card runs serve, stop or deploy, dry runs included).
 
 | File | Rows |
 |---|---|
