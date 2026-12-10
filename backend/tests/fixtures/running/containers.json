@@ -1,0 +1,134 @@
+[
+ {
+  "name": "tt-model-xvla-base-p150-default",
+  "running": true,
+  "chips": [
+   3
+  ],
+  "ports": [
+   21030
+  ],
+  "started_at": "2026-12-10T18:53:40.912980661Z",
+  "labels": {
+   "org.tenstorrent.tt-model": "xvla-base-p150",
+   "org.tenstorrent.tt-model.arch": "blackhole",
+   "org.tenstorrent.tt-model.devices": "3",
+   "org.tenstorrent.tt-model.kind": "tt-dit-server",
+   "org.tenstorrent.tt-model.plugin": "",
+   "org.tenstorrent.tt-model.profile": "default",
+   "org.tenstorrent.tt-model.profiles": "default",
+   "org.tenstorrent.tt-model.repo": "changh95/xvla-base-p150",
+   "org.tenstorrent.tt-model.tt-metal": "v0.71.0-dev20260509-4-g2a6ddd8e57",
+   "org.tenstorrent.tt-model.weights": "lerobot/xvla-base",
+   "tt.model.kind": "tt-dit-server",
+   "tt.model.manifest_schema": "5.1",
+   "tt.model.openai_compatible": "false",
+   "tt.model.port": "21030",
+   "tt.model.reasoning": "false",
+   "tt.model.tool_calling": "false"
+  }
+ },
+ {
+  "name": "tt-model-cohost-vision-p150",
+  "running": true,
+  "chips": [
+   0
+  ],
+  "ports": [
+   21000,
+   21001,
+   21002,
+   21003,
+   21004
+  ],
+  "started_at": "2026-12-10T02:22:15.919364285Z",
+  "labels": {
+   "org.tenstorrent.tt-model": "cohost-vision",
+   "org.tenstorrent.tt-model.arch": "blackhole",
+   "org.tenstorrent.tt-model.base-image": "tt-model/vggt-1b-p150:2c77d478b134",
+   "org.tenstorrent.tt-model.devices": "0",
+   "org.tenstorrent.tt-model.kind": "cohost",
+   "org.tenstorrent.tt-model.plugin": "",
+   "org.tenstorrent.tt-model.profile": "p150",
+   "org.tenstorrent.tt-model.profiles": "default",
+   "org.tenstorrent.tt-model.repo": "tacit/cohost-vision",
+   "org.tenstorrent.tt-model.tt-cohost": "394f45d9694a0bf63c695827868fe883b0c4986c",
+   "org.tenstorrent.tt-model.tt-metal": "v0.78.0-dev20260820-25-g8b98410e73",
+   "org.tenstorrent.tt-model.weights": "facebook/VGGT-1B",
+   "tt.model.kind": "cohost",
+   "tt.model.manifest_schema": "5.1",
+   "tt.model.openai_compatible": "false",
+   "tt.model.port": "21000",
+   "tt.model.reasoning": "false",
+   "tt.model.tool_calling": "false"
+  }
+ },
+ {
+  "name": "tt-model-cohost-speech-blackhole-p150",
+  "running": true,
+  "chips": [
+   1
+  ],
+  "ports": [
+   21010,
+   21011,
+   21012,
+   21013
+  ],
+  "started_at": "2026-12-10T01:49:17.349201943Z",
+  "labels": {
+   "org.tenstorrent.tt-model": "cohost-speech-blackhole",
+   "org.tenstorrent.tt-model.arch": "blackhole",
+   "org.tenstorrent.tt-model.base-image": "tt-model/fish-s2-pro:d8a9609c43af",
+   "org.tenstorrent.tt-model.devices": "1",
+   "org.tenstorrent.tt-model.kind": "cohost",
+   "org.tenstorrent.tt-model.plugin": "",
+   "org.tenstorrent.tt-model.profile": "p150",
+   "org.tenstorrent.tt-model.profiles": "p150,p300,p300x2",
+   "org.tenstorrent.tt-model.repo": "jashansinghTT/cohost-speech-blackhole",
+   "org.tenstorrent.tt-model.tt-cohost": "394f45d9694a0bf63c695827868fe883b0c4986c",
+   "org.tenstorrent.tt-model.tt-metal": "v0.79.0-dev20260907-74-g810e9006bd-dirty",
+   "org.tenstorrent.tt-model.weights": "fishaudio/s2-pro",
+   "tt.model.kind": "cohost",
+   "tt.model.manifest_schema": "5.1",
+   "tt.model.openai_compatible": "false",
+   "tt.model.port": "21010",
+   "tt.model.reasoning": "false",
+   "tt.model.tool_calling": "false"
+  }
+ },
+ {
+  "name": "tt-model-gpt-oss-20b-blackhole-fast-p150",
+  "running": true,
+  "chips": [
+   2
+  ],
+  "ports": [
+   21020
+  ],
+  "started_at": "2026-12-10T01:49:17.123594864Z",
+  "labels": {
+   "org.tenstorrent.tt-model": "gpt-oss-20b-blackhole-fast",
+   "org.tenstorrent.tt-model.arch": "blackhole",
+   "org.tenstorrent.tt-model.base-image": "tt-model/gpt-oss-20b-fast:7aca4210bbc9-devset2",
+   "org.tenstorrent.tt-model.devices": "2",
+   "org.tenstorrent.tt-model.kind": "vllm-plugin",
+   "org.tenstorrent.tt-model.overlay-commit": "7aca4210bbc993a61c9cf0bcf5cfc6780915df7e",
+   "org.tenstorrent.tt-model.plugin": "30e9b8ea4d38d1a2ca3cf7c2c7da542747bf91b2",
+   "org.tenstorrent.tt-model.profile": "p150",
+   "org.tenstorrent.tt-model.profiles": "p150,p150x2,p150x4,p150-throughput,p150x2-throughput,p150x4-throughput,p150x4-spec,p150x4-dp2",
+   "org.tenstorrent.tt-model.repo": "jashansinghTT/gpt-oss-20b-blackhole-fast",
+   "org.tenstorrent.tt-model.source-digest": "e0046b6a0e809146b282d98a1349fe335ca5596f6f2187972b19385f80569955",
+   "org.tenstorrent.tt-model.tt-metal": "ee5703cefab26d5360728770800d48d442a048fd",
+   "org.tenstorrent.tt-model.validation": "see-gptoss-speed-results",
+   "org.tenstorrent.tt-model.weight-revision": "6cee5e81ee83917806bbde320786a8fb61efebee",
+   "org.tenstorrent.tt-model.weights": "openai/gpt-oss-20b",
+   "tt.model.kind": "vllm-plugin",
+   "tt.model.manifest_schema": "5.1",
+   "tt.model.openai_compatible": "true",
+   "tt.model.port": "21020",
+   "tt.model.reasoning": "false",
+   "tt.model.tool_calling": "true"
+  }
+ }
+]
