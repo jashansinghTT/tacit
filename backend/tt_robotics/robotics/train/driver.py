@@ -192,14 +192,15 @@ def main() -> int:
         logger.log, runner.save = log, save
         emit("start", task=spec["task"], env=spec["env"], backend=spec["backend"], mesh=spec.get("mesh"), iterations=iterations,
              num_envs=getattr(env, "num_envs", spec["num_envs"]), num_steps=cfg.get("num_steps_per_env", spec["num_steps"]),
-             seed=spec["seed"], threads=torch.get_num_threads(), log_dir=str(log_dir), pid=os.getpid(), endpoint=spec.get("endpoint"))
+             seed=spec["seed"], threads=torch.get_num_threads(), log_dir=str(log_dir), pid=os.getpid(), endpoint=spec.get("endpoint"),
+             load_1m=round(os.getloadavg()[0], 2), cpus=os.cpu_count())
         if _stop["requested"]:
             raise StopTraining()
         runner.learn(num_learning_iterations=iterations, init_at_random_ep_len=True)
         final = log_dir / f"model_{runner.current_learning_iteration}.pt"
         emit("done", state="done", iteration=state["it"] + 1, iterations=iterations, reward=state["reward"],
              episode_length=state["episode_length"], checkpoint=str(final) if final.exists() else _latest_checkpoint(log_dir),
-             elapsed_s=round(time.time() - t0, 2))
+             elapsed_s=round(time.time() - t0, 2), load_1m=round(os.getloadavg()[0], 2))
         return 0
     except StopTraining:
         ckpt = None
@@ -208,7 +209,7 @@ def main() -> int:
             runner.save(str(ckpt))
         emit("done", state="stopped", why=_stop["why"], iteration=state["it"] + 1, iterations=iterations, reward=state["reward"],
              episode_length=state["episode_length"], checkpoint=str(ckpt) if ckpt else _latest_checkpoint(log_dir),
-             elapsed_s=round(time.time() - t0, 2))
+             elapsed_s=round(time.time() - t0, 2), load_1m=round(os.getloadavg()[0], 2))
         return 0
     except KeyboardInterrupt:
         emit("done", state="interrupted", iteration=state["it"] + 1, iterations=iterations, reward=state["reward"],

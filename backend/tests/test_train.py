@@ -241,6 +241,8 @@ def test_a_run_follows_the_driver_to_a_checkpoint_and_records_it(home, tmp_path)
     assert rec["checkpoint"] == str(tmp_path / "run" / "model_5.pt") and Path(rec["checkpoint"]).exists()
     assert rec["backend"] == "cpu" and rec["chips"] == [] and rec["framework"] == "tt_rsl_rl" and rec["commit"] == tool.short()
     assert rec["job"]["outputs"]["checkpoint"] == rec["checkpoint"]
+    assert rec["machine"]["cpus"] == os.cpu_count() and isinstance(rec["machine"]["load_1m_start"], float)
+    assert isinstance(rec["machine"]["load_1m_end"], float)
     kinds = [e["event"] for e in events]
     assert kinds[0] == "start" and kinds[-1] == "done" and kinds.count("iteration") == 6
     assert [e["path"] for e in events if e["event"] == "checkpoint"] == [str(tmp_path / "run" / f"model_{i}.pt") for i in (0, 5)]

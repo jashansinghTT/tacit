@@ -284,7 +284,7 @@ def _record(plan: Plan, **over) -> dict:
            "state": "starting", "iteration": 0, "iterations": plan.iterations, "reward": None, "episode_length": None,
            "elapsed_s": 0.0, "checkpoint": None, "num_envs": plan.num_envs, "num_steps": plan.num_steps, "seed": plan.seed,
            "dir": str(plan.out), "log": str(plan.out / "train.log"), "started_at": None, "finished_at": None, "pid": None,
-           "container": None, "error": None, "job": plan.job()}
+           "container": None, "machine": None, "error": None, "job": plan.job()}
     rec.update(over)
     rec["job"] = plan.job(rec.get("checkpoint"))
     return rec
@@ -420,7 +420,10 @@ def _run(plan: Plan, t: tool.Tool, on_event: Callable[[dict], None], on_stop: Ca
                 continue
             last = ev
             kind = ev.get("event")
-            if kind == "opening":
+            if kind == "start":
+                # what else ran on the machine: the CPU side (environments, the update on the CPU backend) shares it
+                rec["machine"] = {"cpus": ev.get("cpus"), "load_1m_start": ev.get("load_1m"), "load_1m_end": None}
+            elif kind == "opening":
                 opening_since = time.monotonic()
             elif kind == "opened":
                 opening_since = None
@@ -434,6 +437,8 @@ def _run(plan: Plan, t: tool.Tool, on_event: Callable[[dict], None], on_stop: Ca
                            checkpoint=ev.get("checkpoint") or rec["checkpoint"])
                 if kind == "done":
                     rec.update(state=ev["state"], reward=ev.get("reward", rec["reward"]), episode_length=ev.get("episode_length"))
+                    if rec["machine"] is not None:
+                        rec["machine"]["load_1m_end"] = ev.get("load_1m")
             if kind in ("iteration", "checkpoint", "done"):
                 _write(plan, {**rec, "job": plan.job(rec["checkpoint"])})
             on_event(ev)
