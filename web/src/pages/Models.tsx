@@ -147,7 +147,7 @@ const ROLE_FILTERS: { key: RoleFilter; label: string }[] = [
   { key: 'perception', label: 'Perception' },
 ]
 
-function CatalogTable({ rows, running, onServe }: { rows: ModelRow[]; running: Map<string, RunningModel>; onServe: (r: ModelRow) => void }) {
+function CatalogTable({ rows, running, checking, onServe }: { rows: ModelRow[]; running: Map<string, RunningModel>; checking: boolean; onServe: (r: ModelRow) => void }) {
   return (
     <Table label="Robotics models" testId="catalog-table">
       <Head cols={['Model', 'Hardware', 'Size', 'On disk', 'Verified', { sr: 'Serve' }]} />
@@ -179,6 +179,11 @@ function CatalogTable({ rows, running, onServe }: { rows: ModelRow[]; running: M
                 {live ? (
                   // a co-host bundle runs as its co-host (its members are rows in Running)
                   <StatusIndicator as="span" state="ready" label={`Running as ${live.group ?? live.name}`} className={MONO_STATUS} data-testid={`running-as-${r.id}`} />
+                ) : checking && r.runs_here !== false ? (
+                  // until status answers, a bundle may already run: no Serve to press yet
+                  <Typography as="span" variant="copy-xs" className="text-vesper-text-secondary" data-testid={`checking-${r.id}`}>
+                    Checking…
+                  </Typography>
                 ) : r.runs_here !== false ? (
                   <Button type="button" size="xs" variant="subtle" onClick={() => onServe(r)} aria-label={`Serve ${r.name} (${r.id})`} data-testid={`serve-${r.id}`}>
                     Serve
@@ -445,7 +450,7 @@ export default function ModelsPage() {
           {catalog.data && rows.length === 0 && <EmptyState title="No models match">Clear a filter to see more.</EmptyState>}
           {rows.length > 0 && (
             <div aria-busy={catalog.isPlaceholderData || undefined} data-testid="catalog-rows" className={cn('transition-opacity duration-vesper-default', catalog.isPlaceholderData && 'opacity-60')}>
-              <CatalogTable rows={rows} running={byId} onServe={(r) => setServeTarget({ kind: 'model', row: r })} />
+              <CatalogTable rows={rows} running={byId} checking={status.isPending} onServe={(r) => setServeTarget({ kind: 'model', row: r })} />
             </div>
           )}
           {catalog.data && <CatalogFrom source={catalog.data.catalog} />}
