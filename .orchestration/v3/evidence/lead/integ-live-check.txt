@@ -1,4 +1,4 @@
 tt=/home/jashan/.local/share/tt-robotics-v3/bin/tt
-tt-robotics 2.0.0b2 (d2c3517)
+tt-robotics 2.0.0b2 (0354739)
 --restore --take-chips 
  Usage: tt robotics sim [OPTIONS] [model]                                                                               

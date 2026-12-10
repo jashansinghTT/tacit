@@ -213,7 +213,8 @@ def test_sim_model_runs_a_served_policy_as_a_smoke_test(home, stub_policy):
     assert r.exit_code == 0, r.stderr
     res = json.loads(r.stdout)
     assert (res["kind"], res["state"], res["policy"], res["device"], res["endpoint"]) == ("policy", "done", "Stub policy", "cpu", url)
-    ep = res["metrics"]["episodes"][0]
+    ep = res["runs"][0]
+    assert res["metrics"]["episodes"] == len(res["runs"]) and all(isinstance(v, (int, float)) for v in res["metrics"].values())
     assert (ep["steps"], ep["of"], ep["holds"], ep["error"]) == (30, 30, 0, None) and ep["answered"] >= 5
     assert res["smoke_test"] is True and res["check"] is None and ep["success"] is None and "no task check" in res["notes"][0]
     assert Path(res["video"]).exists() and res["video_url"] == f"/api/robotics/sim/{res['id']}/video"

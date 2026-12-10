@@ -6,12 +6,12 @@
 
 ## v3: the `tt robotics` experience (in progress)
 
-Updated: 2026-12-10 22:29 UTC by the lead (tt-robotics-v3-lead)
+Updated: 2026-12-10 22:49 UTC by the lead (tt-robotics-v3-lead)
 
-**State: running.** On main: core slices 1-7, policy (done), train slices 1-2, data slices 1-2 (done), ui steps
-1-2 and the start of step 3 (Models, Train, Datasets, a running model's Spec/Check/Bench; a dataset that does not fit
-reads as an answer) and qa's acceptance suites. cli's tt-cli branch is ready (not pushed). Plan, decisions (32),
-contract, checks: `.orchestration/v3/{PLAN,DECISIONS,CONTRACT,ACCEPTANCE}.md`. ACCEPTANCE: 63 rows PASS so far.
+**State: running.** On main: core slices 1-8 (done), policy (done), train slices 1-2, data slices 1-2 (done), ui
+steps 1-2 and the start of step 3, qa's acceptance suites, and docs (the `tt robotics` guide, ten walkthroughs, the
+contribution guide, a blog draft). cli's tt-cli branch is ready (not pushed). Plan, decisions (33), contract,
+checks: `.orchestration/v3/{PLAN,DECISIONS,CONTRACT,ACCEPTANCE}.md`. ACCEPTANCE: 71 rows PASS so far.
 
 **Works end to end (main 2edb86c, through the team's tt):**
 - `tt robotics …` through tt (integration tt `~/.local/share/tt-robotics-v3/bin/tt`: tt-cli `jashan/tt-robotics` + #139,
@@ -53,17 +53,18 @@ app (22:23-22:28): its v3 suites through tt 45 passed, 3 opt-in skipped; web/e2e
 regression on the reference app 82 passed, 10 skipped, 2 stale checks fixed and passing. The team's tt runs
 TT-Robotics from main add8a90 (release d2c3517, rebuilt 22:29 UTC).
 
-**On branches:** docs (guide, ten walkthroughs, contribution guide, blog draft, ticket notes; back for train slice 2's
-new options, which its own help/walkthrough agreement test caught); ui step 3 (a chip run from Train, a loaded Bench
-side by side, the Sim tab's served loop); train (take-chips refusing a build that is not the running image); core
-(what is left on its tickets); qa (the regression on the real app, running now).
+**On branches:** ui step 3 (in its chip-3 window now: a training run from the Train page, a loaded Bench; then the
+Sim tab's served loop); train (685.UI with ui; its take-chips build check is on main); qa (679.4
+and 687.1 from the docs alone); docs (qa F13 fixed on main; confirms one spec line live after ui's window); cli next, for
+the tt-cli README's link to CONTRIBUTING and the pin to the final release.
 
-**Runs where (22:29 UTC):** tmux `tt-robotics-v3`: core, train, ui, qa, docs (cli, policy and data done). Vision on
-chip 0 (21000-21003), speech on chip 1 (21010-21012), the LLM on chip 2 (21020), all answering. Chip 3 belongs to ui
-until 23:05 UTC: X-VLA stopped, a training run from the Train page on chip 3, X-VLA served again on 20000, a loaded
-Bench. Earlier tonight core (22:10) and docs (22:16) stopped and served X-VLA there, and qa ran its read-only checks
-(22:23-22:28). The reference app on :8711 serves the UI. Docker calls the LLM "unhealthy" only because its image
-checks port 8000 (our status probes the endpoint itself). GR00T N1.5, N1.6 and N1.7 all stall at load on this box.
+**Runs where (22:48 UTC):** tmux `tt-robotics-v3`: train, ui, qa, docs (core, cli, policy and data done). Vision on
+chip 0 (21000-21003), speech on chip 1 (21010-21012), the LLM on chip 2 (21020), X-VLA on chip 3 (20000), all
+answering. The team's tt runs TT-Robotics main 89cbf36 (release 0354739) and the reference app on :8711 was restarted
+from it alone at 22:48 (D33). Now qa walks the docs as a new user: chip 3 for first-steps (about 20 min), then chips
+0-2 for a cold start from `demo.md` (up to 30 min), the stack back in the demo home after. Earlier tonight core,
+docs and ui each stopped and served X-VLA on chip 3 through tt (ui also trained on it from the Train page). Docker
+calls the LLM "unhealthy" only because its image checks port 8000. GR00T N1.5, N1.6 and N1.7 all stall at load here.
 
 **Needs you:** nothing blocking now. Findings to pass on: GR00T N1.5, N1.6 and N1.7 stall at load on this box
 (`evidence/policy/bundles-on-qb2.md`); the vision co-host hangs under bursts of concurrent requests
@@ -77,9 +78,11 @@ back (the team waits its processes out and never stops them, D31, D32).
 Possibly later (D29): if a session guard refuses stopping the running demo stack for the cold `demo down`/`up` and
 train's multi-chip runs, those rows need your go-ahead. At the end: push and tag, the tt-cli PR, the org moves, Jira.
 
-**Next:** docs' review and merge; the team's tt rebuilt on that main; ui's chip window (a training run from the page,
-a loaded Bench); qa's regression; the open rows (684.UI loaded, 685.UI, 679.4, 687.x, 706.x); then a local release tag,
-the ticket notes and the demo stack left running.
+**Next:** 23:05 UTC ui's window ends; the lead rebuilds the team's tt on main and restarts only the reference app
+(D33); then qa walks the docs as a new user: first-steps on chip 3 (687.1), then an independent cold pass of chips 0-2
+from a fresh home with demo.md (679.4, re-checking 674/676.2/677.3/679.1-2), leaving the stack back in the demo home;
+ui step 3 and train's last bits; cli's README link and pin; then a local release tag, the ticket notes and the demo
+stack left running on the released build.
 
 ## v2 (in progress)
 
