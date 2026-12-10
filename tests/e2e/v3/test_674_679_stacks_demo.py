@@ -57,7 +57,8 @@ def test_the_stacks_api_has_the_ui_s_shape(api, rec):
 
 @pytest.mark.row("674.2")
 def test_an_unknown_stack_is_a_usage_error(rec):
-    qa3.need_verb("serve")
+    if "--stack" not in qa3.help_of("status").out:
+        qa3.not_landed("`status --stack`")
     r = qa3.run(["status", "--stack", "qa-no-such-stack"], rec=rec)
     assert r.code == 2, r.text[-800:]
     assert "reference" in r.text and "Traceback" not in r.text

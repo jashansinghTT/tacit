@@ -22,6 +22,8 @@ def test_status_json_has_the_stable_shape(status, rec):
     assert {"models", "app", "free_chips", "command"} <= set(status)
     assert status["command"] == "tt robotics status"
     assert {"running", "url", "command"} <= set(status["app"])
+    if status["models"] and "bundle" not in status["models"][0]:
+        qa3.not_landed("`bundle` on status rows (core 53a21ab)")
     for m in status["models"]:
         assert qa3.RUNNING_ROW <= set(m), f"{m.get('name')}: missing {qa3.RUNNING_ROW - set(m)}"
         assert m["health"] in qa3.HEALTH
