@@ -1,7 +1,7 @@
 # Status: lead
 
 State: running
-Updated: 2026-12-10 22:23 UTC
+Updated: 2026-12-10 22:29 UTC
 
 ## Works
 
@@ -165,6 +165,11 @@ Updated: 2026-12-10 22:23 UTC
   qa told 'qa go' (chip 3 free); ui's chip window after qa. core confirmed status never reads docker health and wrote
   the gpt-oss HEALTHCHECK finding (evidence/core/finding-gptoss-healthcheck.md). The team's tt is rebuilt on main
   after qa's run (it runs through tt now).
+
+- 22:28-22:29 UTC: qa's real-app run ended 22:28 (v3 through tt 45/3, web v3 24/24, v2 regression on :8711 82 passed /
+  10 skipped / 2 stale checks fixed). Team's tt rebuilt on main add8a90 (release d2c3517), staging then live, checked
+  from bash -l (version, train --take-chips/--restore, sim [model]). ui has chip 3 until 23:05 (stop X-VLA, a training
+  run from the Train page on chip 3, serve X-VLA again, Bench alone and loaded); every card told.
 
 ## Next
 
