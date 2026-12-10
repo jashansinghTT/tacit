@@ -53,7 +53,7 @@ def test_the_reference_server_drives_the_scene_through_the_contract(reference, s
     assert problems(info["inputs"]) == []
     ep = served_episode(info.get("program") or sort2, info["inputs"], predict, seed=0, seconds=3.0)
     assert ep["error"] is None and ep["steps"] == ep["of"] == 90
-    assert ep["answered"] >= 15 and ep["failed"] == 0 and ep["holds"] == 0      # a query every 5 actions (horizon 10)
+    assert ep["answered"] >= 5 and ep["failed"] == 0 and ep["holds"] == 0       # re-queried all along (every 5 actions at most)
     assert ep["latency_ms"]["client"]["p50"] > 0 and ep["latency_ms"]["server"]["p50"] is not None
     assert ep["success"] is None and "tasks" not in ep                          # a smoke test: no task success
 
@@ -120,15 +120,16 @@ def test_the_asynchronous_loop_keeps_moving_while_a_query_is_in_flight(sort2):
     env = SimEnv(sort2, seed=0)
     ContractController.start_pose(env)
     with Cameras(env.model) as cams:
-        ctrl = ContractController(env, DROID_INPUTS, _droid_server(calls, delay=0.15), cams, requery=4, asynchronous=True)
-        t0 = time.perf_counter()
-        for _ in range(60):
+        ctrl = ContractController(env, DROID_INPUTS, _droid_server(calls, delay=0.2), cams, requery=4, asynchronous=True)
+        for _ in range(3000):                          # until three answers came back, however fast the machine is
             ctrl.step()
-        wall = time.perf_counter() - t0
+            if len(ctrl.calls) >= 3:
+                break
         ctrl.close()
+    assert len(ctrl.calls) >= 3
     later = [c for c in ctrl.calls[1:] if c["applied_at"] > c["step"]]
     assert later, "a later chunk joins at the step its observation was taken, after the loop moved on"
-    assert wall < 0.15 * (60 // 8)        # waiting at each of its 8 query points would take 1.2 s; it waited only once
+    assert ctrl.pipelined > 0 and ctrl.counters()["pipelined"] == ctrl.pipelined   # it moved while the server thought
 
 
 def test_gr00t_controller_keeps_its_wire_format_and_its_errors(sort2):

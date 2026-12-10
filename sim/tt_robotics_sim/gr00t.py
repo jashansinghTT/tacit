@@ -176,6 +176,7 @@ class ContractController:
         self.last_error: BaseException | None = None
         self.holds = 0                       # control steps with no action to execute
         self.stale = 0                       # control steps past the end of the current chunk
+        self.pipelined = 0                   # control steps taken while a query was in flight (asynchronous mode)
         self.asynchronous = asynchronous
         self._pool = ThreadPoolExecutor(1, thread_name_prefix="policy") if asynchronous else None
         self._pending = None                 # (future, observation step, instruction, pose)
@@ -303,6 +304,8 @@ class ContractController:
                         info = self._accept(resp, ms, obs_step, instruction, pose)
                     except Exception as e:  # noqa: BLE001
                         self._miss(e)
+            if self._pending is not None:
+                self.pipelined += 1
         self._apply(step)
         return info
 
@@ -343,7 +346,7 @@ class ContractController:
                     "max": round(float(max(v)), 1)} if v else None
 
         return {"queries": len(self.calls) + self.failures, "answered": len(self.calls), "failed": self.failures,
-                "holds": self.holds, "stale": self.stale, "latency_ms": {"client": pct(ms), "server": pct(server),
+                "holds": self.holds, "stale": self.stale, "pipelined": self.pipelined, "latency_ms": {"client": pct(ms), "server": pct(server),
                                                                         "device": pct(device)}}
 
     def close(self) -> None:
