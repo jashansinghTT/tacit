@@ -133,6 +133,8 @@ test('a stack: Serve refuses while a chip it needs is held, then starts only wha
   const stop = page.getByTestId('stop-dialog')
   await expect(stop.getByTestId('stop-stack-which')).toHaveText('It stops policy (chip 3). vision keeps running: this stack did not start it.')
   await expect(stop.getByTestId('command')).toHaveText('tt robotics stop --stack policy-perception')
+  // scan once the dialog has finished fading in (a box under load runs it late); a status pulse never ends
+  await page.waitForFunction(() => document.getAnimations().every((a) => a.playState !== 'running' || a.effect?.getComputedTiming().iterations === Infinity))
   expect(await axe(page)).toEqual([])
   await page.getByTestId('stop-start').click()
   await expect(page.getByTestId('stop-done')).toBeVisible({ timeout: 20_000 })
