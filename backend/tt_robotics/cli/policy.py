@@ -214,7 +214,8 @@ def _print_bench(b) -> None:
     def block(r: dict, title: str) -> None:
         pace = f"at {r['rate_hz']:g} Hz" if r.get("rate_hz") else "back to back"
         rate = f" ({r['achieved_hz']:g}/s)" if r.get("achieved_hz") else ""
-        con.print(Text(f"  {title}{r['n']} queries {pace}{rate}, {r['errors']} error(s)"))
+        cut = " (time limit reached)" if r.get("stopped_early") else ""
+        con.print(Text(f"  {title}{r['n']} queries {pace}{rate}{cut}, {r['errors']} error(s)"))
         con.print(Text(f"  {'latency ms':<12}{'p50':>9}{'p95':>9}{'max':>9}", style="dim"))
         for k in ("client", "server", "device"):
             v = r["latency_ms"].get(k)
@@ -330,7 +331,10 @@ def register(app: typer.Typer) -> None:
                                          help="Send this /predict body (JSON) instead of the server's demo request."),
         load: bool = typer.Option(False, "--load", help="Measure again while the perception models answer requests "
                                                         "and the host CPU is busy; show both side by side."),
-        load_cpu: int = typer.Option(None, "--load-cpu", min=0, help="Busy processes under --load (default: one per core)."),
+        load_cpu: int = typer.Option(None, "--load-cpu", min=0,
+                                     help="Busy processes under --load (default: half the cores)."),
+        load_seconds: float = typer.Option(60.0, "--load-seconds", min=5,
+                                           help="Longest the loaded measurement runs; it reports what completed."),
         json_out: bool = typer.Option(False, "--json", help="Print the result as JSON on stdout."),
     ) -> None:
         """Latency of a served policy (client round trip, server total, device time: p50, p95, max) and the
@@ -344,7 +348,7 @@ def register(app: typer.Typer) -> None:
             pace = f"at {rate:g} Hz" if rate else "back to back"
             with ui.step(f"{n} queries {pace} to {c.url}" + (", then again under load" if load else "")):
                 b = bn.run(c, n=n, rate_hz=rate, warmup=warmup, observation=_read_observation(observation),
-                           execute=execute, control_hz=control_hz, load=Load(cpu=load_cpu) if load else None)
+                           execute=execute, control_hz=control_hz, load=Load(cpu=load_cpu, seconds=load_seconds) if load else None)
         except bn.BenchError as e:
             _fail(Failure("The bench could not run", detail=str(e), actions=[f"tt robotics check {model or ''}".strip()]),
                   json_out)

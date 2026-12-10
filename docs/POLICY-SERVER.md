@@ -157,8 +157,9 @@ These shapes are stable: fields may be added, none renamed or removed.
              "at_hz": {"control_hz": 20, "chunk_s": 0.8, "stale_actions": 2, "fresh_actions": 14, "keeps_up": true,
                        "blocking_hz": 18.74},                    // null without --control-hz or inputs.fps
              "explain": "One chunk per 54 ms ..."},
- "load": false, "loaded": null,                                  // --load: the same measurement under load, with
- "notes": []}                                                    // its own control and what the load was
+ "load": false, "loaded": null,                                  // --load: the same measurement under load (at most
+ "notes": []}                                                    // --load-seconds, default 60; "n" = what completed,
+                                                                 // "stopped_early"), its control, and what the load was
 ```
 
 How the control rate is worked out (`robotics/policy/bench.py`): L is the p95 client round trip (what a robot

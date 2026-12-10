@@ -575,3 +575,31 @@ async def test_check_as_a_job_through_the_real_runner(live):
     assert snap["status"] == "failed"
     assert snap["error"]["cause"].startswith("Check failed: 1 problem(s)")
     assert "state.joint_position: refused by the server (HTTP 400)" in snap["error"]["detail"]
+
+
+def test_a_loaded_measurement_stops_at_its_time_limit():
+    """Under load every query slows down; the loaded run is bounded by time and says what completed."""
+    import time as _t
+
+    from tt_robotics.robotics.policy import bench
+    from tt_robotics.robotics.policy.client import Reply
+
+    class Slow:
+        def predict(self, body):
+            _t.sleep(0.2)
+            return Reply(200, {"timing_ms": {"total": 199.0, "device": 150.0}}, 200.0)
+
+    t0 = _t.monotonic()
+    m = bench.measure(Slow(), {}, n=100, warmup=0, max_s=0.5)
+    assert _t.monotonic() - t0 < 1.5
+    assert m["stopped_early"] and 2 <= m["n"] <= 4 and m["latency_ms"]["client"]["n"] == m["n"]
+    assert not bench.measure(Slow(), {}, n=2, warmup=0)["stopped_early"]
+
+
+def test_load_defaults_to_half_the_cores_and_a_time_limit():
+    import os
+
+    from tt_robotics.robotics.policy.load import Load
+
+    ld = Load()
+    assert ld.cpu == max(1, (os.cpu_count() or 2) // 2) and ld.seconds == 60.0

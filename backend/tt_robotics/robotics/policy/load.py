@@ -4,9 +4,13 @@
 """What `tt robotics bench --load` runs next to the policy: the perception models answering requests and the host
 CPU busy, as on a robot that perceives while it acts (DEVSTACK-684).
 
-    with Load(cpu=16) as load:          # cpu: busy processes (default: one per core)
-        ...measure...
-    load.summary()                      # what ran: processes, perception requests and errors, load average
+    with Load(cpu=8, seconds=60) as load:   # cpu: busy processes (default: half the cores)
+        ...measure for at most load.seconds...
+    load.summary()                          # what ran: processes, perception requests and errors, load average
+
+The whole run is bounded: the perception probe waits at most PROBE_S, the measurement stops at `seconds`, and
+stopping waits at most STOP_S for a request in flight, so a loaded box (where every query slows down) cannot
+stretch it.
 
 The perception requests are the reference app's own (RF-DETR objects, Gaze-LLE gaze, VGGT geometry on the vision
 co-host), sent back to back from two streams on a synthetic 640x480 frame. Models that do not answer are left out
@@ -23,9 +27,15 @@ import threading
 import time
 
 
-def _spin(stop) -> None:                          # a busy core until `stop` is set (spawned process)
+PROBE_S = 20.0
+STOP_S = 10.0
+
+
+def _spin(stop) -> None:
+    """A busy core until `stop` is set or the process that started it is gone (a killed bench leaves none)."""
+    parent = os.getppid()
     n = 0
-    while not stop.is_set():
+    while not stop.is_set() and os.getppid() == parent:
         for _ in range(100_000):
             n += 1
 
@@ -53,8 +63,9 @@ def perception_calls(frame: str) -> dict:
 
 
 class Load:
-    def __init__(self, cpu: int | None = None, perception: bool = True, streams: int = 2):
-        self.cpu = (os.cpu_count() or 1) if cpu is None else cpu
+    def __init__(self, cpu: int | None = None, perception: bool = True, streams: int = 2, seconds: float = 60.0):
+        self.cpu = max(1, (os.cpu_count() or 2) // 2) if cpu is None else cpu
+        self.seconds = seconds
         self.perception = perception
         self.streams = streams
         self.requests: dict[str, int] = {}
@@ -77,7 +88,7 @@ class Load:
             t = threading.Thread(target=lambda: asyncio.run(self._perceive(ready)), daemon=True)
             t.start()
             self._threads.append(t)
-            ready.wait(timeout=120)
+            ready.wait(timeout=PROBE_S)
         time.sleep(1.0)                           # let the load settle before the first timed query
         return self
 
@@ -86,7 +97,7 @@ class Load:
         self._stop.set()
         self._mp_stop.set()
         for t in self._threads:
-            t.join(timeout=30)
+            t.join(timeout=STOP_S)
         for p in self._procs:
             p.join(timeout=5)
             if p.is_alive():

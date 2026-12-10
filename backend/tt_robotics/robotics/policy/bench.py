@@ -93,8 +93,9 @@ def control(latency_p95_ms: float, horizon: int, execute: int | None = None, con
 
 
 def measure(client, body: dict, n: int, rate_hz: float | None = None, warmup: int = 3,
-            on_progress: Callable[[int, int], None] | None = None) -> dict:
-    """`n` queries of `body` (after `warmup` unrecorded ones): latencies, errors and the achieved rate."""
+            on_progress: Callable[[int, int], None] | None = None, max_s: float | None = None) -> dict:
+    """`n` queries of `body` (after `warmup` unrecorded ones): latencies, errors and the achieved rate. With `max_s`,
+    it stops at that many seconds; `n` in the result is what completed."""
     for _ in range(warmup):
         r = client.predict(body)
         if not r.ok:
@@ -107,6 +108,8 @@ def measure(client, body: dict, n: int, rate_hz: float | None = None, warmup: in
     starts: list[float] = []
     t0 = time.perf_counter()
     for i in range(n):
+        if max_s is not None and i and time.perf_counter() - t0 >= max_s:
+            break
         if period:
             delay = t0 + i * period - time.perf_counter()
             if delay > 0:
@@ -126,12 +129,14 @@ def measure(client, body: dict, n: int, rate_hz: float | None = None, warmup: in
                     device_ms.append(float(t["device"]))
         if on_progress:
             on_progress(i + 1, n)
-    if errors == n:
-        raise BenchError(f"none of the {n} requests answered 200")
+    done = len(starts)
+    if errors == done:
+        raise BenchError(f"none of the {done} requests answered 200")
     span = starts[-1] - starts[0]                   # n starts span n - 1 intervals
     return {"latency_ms": {"client": percentiles(client_ms), "server": percentiles(server_ms),
                            "device": percentiles(device_ms)},
-            "errors": errors, "achieved_hz": round((n - 1) / span, 2) if n > 1 and span > 0 else None}
+            "errors": errors, "n": done, "stopped_early": done < n,
+            "achieved_hz": round((done - 1) / span, 2) if done > 1 and span > 0 else None}
 
 
 def run(client, n: int = 50, rate_hz: float | None = None, warmup: int = 3, observation: dict | None = None,
@@ -159,9 +164,9 @@ def run(client, n: int = 50, rate_hz: float | None = None, warmup: int = 3, obse
     loaded = None
     if load is not None:
         with load:
-            m2 = measure(client, observation, n, rate_hz, 0, on_progress)
+            m2 = measure(client, observation, n, rate_hz, 0, on_progress, max_s=load.seconds)
         l95b = (m2["latency_ms"]["client"] or m2["latency_ms"]["server"] or {}).get("p95")
-        loaded = {**m2, "n": n, "rate_hz": rate_hz, "load": load.summary(),
+        loaded = {**m2, "rate_hz": rate_hz, "load": load.summary(),
                   "control": control(l95b, inputs.action_horizon, execute, hz) if l95b else {}}
     notes = list(client.notes)
     if lat["device"] is None:
