@@ -73,7 +73,7 @@ TASKS: tuple[Task, ...] = (
     Task("g1-walk", "Unitree G1 walks on command", "g1",
          "A Unitree G1 humanoid (MuJoCo Menagerie) learns to follow forward and turning speed commands; MuJoCo runs on "
          "the CPU, the policy update on the chips.",
-         4096, 24, 1500, 100, ("g1",),
+         4096, 24, 1500, 100, ("sim",),
          "walks at 0.39 and 0.78 m/s when asked for 0.4 and 0.8; 1.35 s per iteration on one chip, 3.9 s with "
          "upstream PPO on the CPU (tt_rsl_rl's run: 28 min on 8 chips)"),
 )
@@ -221,7 +221,7 @@ def busy_failure(busy: dict, t: Task) -> Failure:
 
 
 def _pick_chips(t: Task, wanted: list[int], num_envs: int) -> list[int]:
-    """The chips a tt run uses: the ones asked for (they must exist), else the first free one."""
+    """The chips a tt run uses: the ones asked for (they must exist and be free), else the first free one."""
     from .. import chips as box
 
     present = box.chip_ids()
@@ -232,12 +232,15 @@ def _pick_chips(t: Task, wanted: list[int], num_envs: int) -> list[int]:
     if missing:
         raise Failure(f"No chip {', '.join(map(str, missing))} on this machine", detail=f"Chips here: {', '.join(map(str, present))}.",
                       code=2)
+    held = box.holders()
     if not wanted:
-        held = box.holders()
         free = [c for c, h in held.items() if h is None]
         if not free:
             raise busy_failure(held, t)
         wanted = free[:1]
+    busy = {c: held[c] for c in wanted if held.get(c) is not None}
+    if busy:                                   # said before anything is installed; the claim checks again, race-free
+        raise busy_failure(busy, t)
     if num_envs % (32 * len(wanted)):
         raise Failure(f"--envs must be a multiple of {32 * len(wanted)} on {len(wanted)} chip{'s' if len(wanted) > 1 else ''}",
                       detail=f"got {num_envs}: each chip takes a multiple of 32 environments.", code=2)
