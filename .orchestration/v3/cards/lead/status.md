@@ -12,6 +12,8 @@ Updated: 2026-12-10 17:52 UTC
   Decided v3 D17 (never open a chip to look; sysfs; `--hw`/`--device` to tt), D18 (pipeline_tag in tt incl. the four
   curated robotics rows; strict filter, labelled fallback for an older tt), D19 (policy stops GR00T N1.7 now; one pull
   at a time). Messaged core, cli, policy, train, ui.
+- policy's merge-collision questions (17:48 UTC): v3 D20, `cli/__init__.py` is core's and registers every planned module
+  by name; `robotics/__init__.py` has agreed first bytes (037914b). Told policy, core, train.
 
 ## Next
 
