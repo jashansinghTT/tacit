@@ -686,3 +686,36 @@ def test_an_adapted_server_s_printed_payload_says_it_is_in_the_server_s_format(l
     _, g = live("GR00T-N1.6-3B-p150")
     out = json.loads(runner.invoke(app, ["check", g, "--print", "--json"]).stdout)
     assert out["payload_format"] == "contract"
+
+
+@pytest.mark.parametrize("bundle", ["GR00T-N1.5-3B-p150", "xvla-base-p150"])
+def test_the_command_spec_suggests_for_a_recording_runs(bundle):
+    """qa F15: spec --recorded DIR ended with `tt robotics check recorded:DIR`, which fails; the suggestion must be a
+    command that works when typed."""
+    import shlex
+
+    res = runner.invoke(app, ["spec", "--recorded", str(FIX / bundle)])
+    assert res.exit_code == 0, res.output
+    hint = [ln for ln in res.stdout.splitlines() if ln.startswith("→ ")][-1].removeprefix("→ ")
+    assert hint == f"tt robotics check --recorded {FIX / bundle}"
+    words = shlex.split(hint)
+    assert words[:2] == ["tt", "robotics"]
+    ran = runner.invoke(app, words[2:])
+    assert ran.exit_code == 0, ran.output
+
+
+def test_the_command_a_failed_check_suggests_runs(tmp_path):
+    """The failure card of a check names `spec` for the same policy, as a command that works (recording or URL)."""
+    import shlex
+
+    from tt_robotics.cli.policy import _check_card, command_for
+    from tt_robotics.robotics.policy.check import CheckResult
+
+    rec = FIX / "GR00T-N1.6-3B-p150"
+    card = _check_card(CheckResult(ok=False, url=f"recorded:{rec}", errors=[
+        {"field": "state.waist", "problem": "wrong state width", "expected": 3, "got": 2}]))
+    (action,) = card.actions
+    assert action == f"tt robotics spec --recorded {rec}"
+    assert runner.invoke(app, shlex.split(action)[2:]).exit_code == 0
+    assert command_for("check", "http://127.0.0.1:20000") == "tt robotics check http://127.0.0.1:20000"
+    assert command_for("spec", "recorded:/a dir/x") == "tt robotics spec --recorded '/a dir/x'"
