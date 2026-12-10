@@ -346,8 +346,8 @@ class ContractController:
                     "max": round(float(max(v)), 1)} if v else None
 
         return {"queries": len(self.calls) + self.failures, "answered": len(self.calls), "failed": self.failures,
-                "holds": self.holds, "stale": self.stale, "pipelined": self.pipelined, "latency_ms": {"client": pct(ms), "server": pct(server),
-                                                                        "device": pct(device)}}
+                "holds": self.holds, "stale": self.stale, "pipelined": self.pipelined,
+                "latency_ms": {"client": pct(ms), "server": pct(server), "device": pct(device)}}
 
     def close(self) -> None:
         if self._pool is not None:
