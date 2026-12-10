@@ -55,15 +55,16 @@ TT-Robotics from main add8a90 (release d2c3517, rebuilt 22:29 UTC).
 
 **On branches:** ui step 3 (in its chip-3 window now: a training run from the Train page, a loaded Bench; then the
 Sim tab's served loop); train (685.UI with ui; its take-chips build check is on main); qa (679.4
-and 687.1 from the docs alone); docs (qa F13: sources a tt-installed reader has for the datasets and sim examples); cli next, for
+and 687.1 from the docs alone); docs (qa F13 fixed on main; confirms one spec line live after ui's window); cli next, for
 the tt-cli README's link to CONTRIBUTING and the pin to the final release.
 
-**Runs where (22:29 UTC):** tmux `tt-robotics-v3`: core, train, ui, qa, docs (cli, policy and data done). Vision on
-chip 0 (21000-21003), speech on chip 1 (21010-21012), the LLM on chip 2 (21020), all answering. Chip 3 belongs to ui
-until 23:05 UTC: X-VLA stopped, a training run from the Train page on chip 3, X-VLA served again on 20000, a loaded
-Bench. Earlier tonight core (22:10) and docs (22:16) stopped and served X-VLA there, and qa ran its read-only checks
-(22:23-22:28). The reference app on :8711 serves the UI. Docker calls the LLM "unhealthy" only because its image
-checks port 8000 (our status probes the endpoint itself). GR00T N1.5, N1.6 and N1.7 all stall at load on this box.
+**Runs where (22:44 UTC):** tmux `tt-robotics-v3`: train, ui, qa, docs (core, cli, policy and data done). Vision on
+chip 0 (21000-21003), speech on chip 1 (21010-21012), the LLM on chip 2 (21020), all answering. Chip 3 is ui's since
+22:44 (until about 23:05): X-VLA stopped, a cart-pole run from the Train page on chip 3, X-VLA served again on 20000,
+a Bench alone and one bounded Bench with load. Earlier tonight core (22:10) and docs (22:16) stopped and served X-VLA
+there, and qa ran its read-only checks (22:23-22:28). The reference app on :8711 serves the UI. Docker calls the LLM
+"unhealthy" only because its image checks port 8000 (our status probes the endpoint itself). GR00T N1.5, N1.6 and
+N1.7 all stall at load on this box.
 
 **Needs you:** nothing blocking now. Findings to pass on: GR00T N1.5, N1.6 and N1.7 stall at load on this box
 (`evidence/policy/bundles-on-qb2.md`); the vision co-host hangs under bursts of concurrent requests

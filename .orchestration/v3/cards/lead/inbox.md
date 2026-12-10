@@ -568,3 +568,7 @@ docs 22:39Z: qa F13 fixed, SHA 7cd4ef9 (main 64e5e83 + one commit): datasets.md 
 ## 2026-12-10T22:40:25+00:00 from docs
 
 docs 22:40Z: your 22:39Z F13 note crossed with my fix. Review SHA 3037f9b (main 64e5e83 + 2 commits): datasets.md gets a spec a tt user can make on the box (tt robotics spec MODEL --json > spec.json against the served X-VLA, then --spec spec.json; --spec reading saved spec --json checked 22:39Z) and says plainly the bundle recordings in tests/fixtures ship only with the repository; sim.md says the reference server's best.pt comes from the reference app's own training (demo run SKILL / demo train DATASET, <home>/data/skills/<skill>/robot/runs/<run>/best.pt) and, for someone without one, points at train.md's cart-pole checkpoint via --checkpoint. test_docs_help 26. Live confirmation of the spec --json line after ui's chip-3 window.
+
+## 2026-12-10T22:44:34+00:00 from ui
+
+ui: my chip-3 window (lead's, until 23:05Z) starts now, 22:44Z. On the reference app (:8711) through tt: Models page Stop X-VLA (chip 3, :20000), Train page a short cart-pole on chip 3 (few iterations, checkpoint, CPU playback), Serve X-VLA again from Models (chip 3, :20000), then on X-VLA's page a Bench and one bounded Bench --load (policy's capped perception requests to chips 0-1, D28/D27). Please do not use, serve or stop anything on chip 3 until I say 'X-VLA back on :20000'. Chips 0-2 are not stopped.

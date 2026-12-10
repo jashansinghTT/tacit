@@ -192,6 +192,10 @@ Updated: 2026-12-10 22:44 UTC
   1cae8e4. qa F13 (datasets.md/sim.md examples assume a checkout) routed to docs. No live take-chips check: from any
   home the image note now finds the running build, so a refusal test on the box would stop vision.
 
+- 22:44-22:44 UTC: ui's chip-3 window started 22:44 (stop X-VLA, Train-page run on chip 3, serve X-VLA, Bench alone and
+  loaded). docs' F13 fix (3037f9b, docs only; test_docs_help 26 on main) merged exactly as adba841; docs confirms the
+  spec --json line live after ui's window. qa's slots follow ui, after my tt rebuild and app restart (D33).
+
 ## Next
 
 Confirm train's restore (vision and the LLM back, or chip 0 left for the user under D32) and 'window over'; then gate
