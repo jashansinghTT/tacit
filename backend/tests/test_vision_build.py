@@ -52,6 +52,8 @@ def box(tmp_path, monkeypatch):
             f'echo \'{{"name": "cohost-vision", "container": {{"image": {{"tag": "tt-model/cohost-vision:abc123def456"}}}}}}\' > "$OUT/tt_kernel_manifest.json"\n')
     monkeypatch.setattr(config, "VISION_DIR", ctx)
     monkeypatch.setenv("TT_ROBOTICS_TT_MODEL", str(ttm / "bin" / "tt-model"))
+    from tt_robotics.robotics import tools
+    monkeypatch.setattr(tools, "TT_INSTALLED_TT_MODEL", tmp_path / "no-tt-install" / "tt-model")   # not this box's tt's
     monkeypatch.setenv("PATH", f"{bindir}{os.pathsep}{os.environ['PATH']}")
     for k in ("FAKE_NO_COHOST", "FAKE_PULL_FAILS", "FAKE_BUILD_FAILS"):
         monkeypatch.delenv(k, raising=False)
@@ -130,7 +132,7 @@ def test_a_tt_model_without_the_cohost_runtime_is_refused_before_any_pull(box, m
     monkeypatch.setenv("FAKE_NO_COHOST", "1")
     res = runner.invoke(app, ["vision", "build"], env={"COLUMNS": "200"})
     assert res.exit_code == 1
-    assert "This tt-model cannot serve co-host groups" in res.stderr and "tt launch tacit" in res.stderr
+    assert "This tt-model has no cohost kind on the tt-cohost runtime" in res.stderr and "tt robotics demo up" in res.stderr
     assert not any(c.startswith("tt-model pull") for c in _calls(box))
 
 

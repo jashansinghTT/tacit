@@ -115,7 +115,9 @@ def test_one_row_per_model_with_each_co_host_member_its_chips_and_endpoints(box)
         ("xvla-base-p150", None, [3], "http://127.0.0.1:21030")]
     by = {r.name: r for r in rows}
     assert by["hamer"].role == "perception" and by["xvla-base-p150"].role == "policy" and by["llm"].role is None
-    assert by["whisper"].target == "jashansinghTT/cohost-speech-blackhole" and by["hamer"].target == "tacit/cohost-vision"
+    manifest = config.HOME / "build" / "cohost-vision" / "tt_kernel_manifest.json"     # another test may have built it
+    assert by["whisper"].target == "jashansinghTT/cohost-speech-blackhole"
+    assert by["hamer"].target == (str(manifest) if manifest.is_file() else "tacit/cohost-vision")
     assert by["llm"].stack == "reference" and by["xvla-base-p150"].stack is None
     assert {r.health for r in rows} == {"ready"} and running.free_chips(rows) == []
 

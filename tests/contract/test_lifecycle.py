@@ -79,7 +79,8 @@ def test_up_json_is_one_object_on_stdout_and_the_progress_goes_to_stderr(monkeyp
     out = json.loads(res.stdout)                     # the whole of stdout is this one object
     assert set(out) == {"ok", "already_running", "url", "started", "reused"}
     assert out["ok"] is True and out["url"] == "http://127.0.0.1:18722" and out["started"] == [] and sorted(out["reused"]) == sorted(GROUPS)
-    assert "TT-Robotics is running: http://127.0.0.1:18722" in res.stderr
+    assert "The reference app is running: http://127.0.0.1:18722" in res.stderr and "not a product" in res.stderr
+    assert "HaMeR/MANO and VGGT: non-commercial" in res.stderr
 
 
 # ---------------------------------------------------------------------------------------------- the status

@@ -165,7 +165,7 @@ def _uptime(c, s: dict) -> int | None:
 
 
 def _recipe_group(recipe: dict, container: str) -> dict | None:
-    return next((g for g in recipe.get("groups", []) if g.get("container") == container), None)
+    return next((g for g in recipe.get("groups", []) if container in (g.get("containers") or [g.get("container")])), None)
 
 
 def running(probe: bool = True) -> list[RunningModel]:
