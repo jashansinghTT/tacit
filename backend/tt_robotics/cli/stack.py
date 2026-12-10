@@ -103,13 +103,15 @@ def register(app: typer.Typer) -> None:
         recipe: str = typer.Option("default", "--recipe", help="Recipe name or path."),
         port: int = typer.Option(None, "--port", help="Pin the app's port (default: 8710, or the next free one)."),
         wait: float = typer.Option(1800.0, "--wait", help="Seconds to wait for the models to be ready."),
+        with_optional: bool = typer.Option(False, "--with-optional", help="Also serve the recipe's optional groups "
+                                                                         "(GR00T on chip 3), not waited for."),
         json_out: bool = typer.Option(False, "--json", help="Print the result as JSON on stdout."),
     ) -> None:
-        """Serve the recipe's model groups (reusing any already running) and start the app."""
+        """Serve the reference stack (stacks/reference.yaml; reusing what runs) and start the app."""
         from .. import stack
         ui = Ui()
         try:
-            out = stack.up(_recipe(recipe), ui, port=port, wait=wait)
+            out = stack.up(_recipe(recipe), ui, port=port, wait=wait, with_optional=with_optional)
         except Failure as f:
             _fail(ui, f, json_out)
         if json_out:

@@ -42,13 +42,15 @@ def box(tmp_path, monkeypatch):
     (tmp_path / "ps.json").write_text((FIX / "tt-model-ps.json").read_text())
     exe = tmp_path / "tt"
     exe.write_text(f"""#!{sys.executable}
-import json, sys
+import json, os, sys
 open({str(log)!r}, "a").write(json.dumps(sys.argv[1:]) + "\\n")
 a = sys.argv[1:]
 if a[:2] == ["model", "ps"]:
     print(open({str(tmp_path / 'ps.json')!r}).read())
 elif a[:2] == ["model", "stop"]:
     print(json.dumps({{"stopped": [a[2]]}}) if "--json" in a else f"Stopped {{a[2]}}")
+elif a[:2] == ["model", "list"] and os.path.exists({str(tmp_path / 'catalog-ok')!r}):
+    print(open({str(Path(__file__).parent / 'fixtures' / 'tt-model-list-p300x2.json')!r}).read())
 elif a[:2] == ["model", "logs"]:
     n = int(a[a.index("--tail") + 1]) if "--tail" in a else 3
     print("\\n".join(f"{{a[2]}} line {{i}}" for i in range(1, n + 1)))
@@ -72,12 +74,17 @@ print("\\n".join(f"{{a[-1]}} line {{i}}" for i in range(1, n + 1)))
     answers: dict[str, str] = {}
     monkeypatch.setattr(running, "_get", lambda url: (answers.get(url, "ok"), bodies.get(url)))
     (config.RUN_DIR / "health.json").unlink(missing_ok=True)
+    for f in (config.RUN_DIR / "cache").glob("tt-model-list-*.json"):
+        f.unlink()
     sysfs = tmp_path / "sysfs"
     for i in range(4):
         (sysfs / f"tenstorrent!{i}").mkdir(parents=True)
     monkeypatch.setattr(running.catalog, "SYSFS", sysfs)
 
     class B:
+        def catalog(self, answers: bool):
+            (tmp_path / "catalog-ok").write_text("1") if answers else (tmp_path / "catalog-ok").unlink(missing_ok=True)
+
         def answer(self, url, result):
             answers[url] = result
 
@@ -108,9 +115,27 @@ def test_one_row_per_model_with_each_co_host_member_its_chips_and_endpoints(box)
         ("xvla-base-p150", None, [3], "http://127.0.0.1:21030")]
     by = {r.name: r for r in rows}
     assert by["hamer"].role == "perception" and by["xvla-base-p150"].role == "policy" and by["llm"].role is None
-    assert by["whisper"].target == "jashansinghTT/cohost-speech-blackhole" and by["hamer"].target == "tacit/cohost-vision"
+    manifest = config.HOME / "build" / "cohost-vision" / "tt_kernel_manifest.json"     # another test may have built it
+    assert by["whisper"].target == "jashansinghTT/cohost-speech-blackhole"
+    assert by["hamer"].target == (str(manifest) if manifest.is_file() else "tacit/cohost-vision")
     assert by["llm"].stack == "reference" and by["xvla-base-p150"].stack is None
     assert {r.health for r in rows} == {"ready"} and running.free_chips(rows) == []
+
+
+def test_roles_are_the_same_with_or_without_a_catalog_copy(box, monkeypatch):
+    """lead, 19:31 UTC: S2 Pro and MiniMax Music 3 were `perception` with the copy under run/ and `-` without it.
+    A member's role is its own (speech synthesis and music are not perception); a bundle's does not hang on the copy."""
+    monkeypatch.setenv("TT_ROBOTICS_HW", "p300x2")
+    want = {"hamer": "perception", "vggt": "perception", "whisper": "perception", "s2pro": None, "music3": None,
+            "llm": None, "xvla-base-p150": "policy"}
+    seen = []
+    for case in ("no copy, tt fails", "no copy, tt answers", "the copy from that read"):
+        if case == "no copy, tt answers":
+            box.catalog(True)
+        roles = {r.name: r.role for r in running.running()}
+        seen.append(case)
+        assert {k: roles[k] for k in want} == want, case
+    assert (config.RUN_DIR / "cache").exists() and seen[-1] == "the copy from that read"
 
 
 def test_a_co_host_outside_the_recipe_is_read_from_its_status_endpoint(box, monkeypatch):
@@ -131,11 +156,14 @@ def test_status_json_is_stable(box):
     assert set(out) == {"models", "app", "free_chips", "command"} and out["command"] == "tt-robotics status"
     assert set(out["app"]) == {"running", "url", "version", "command"}
     x = out["models"][-1]
-    assert x == {"name": "xvla-base-p150", "model": XVLA, "role": "policy", "group": None, "chips": [3],
+    assert x == {"name": "xvla-base-p150", "model": XVLA, "bundle": XVLA, "role": "policy", "group": None, "chips": [3],
                  "endpoint": "http://127.0.0.1:21030", "health": "ready", "why": "answers", "uptime_s": 183,
                  "container": "tt-model-xvla-base-p150-default", "stack": None, "started_by": "tt",
                  "commands": {"logs": "tt robotics logs xvla-base-p150", "stop": "tt robotics stop xvla-base-p150"}}
     assert out["models"][0]["commands"] == {"logs": "tt robotics logs vision", "stop": "tt robotics stop vision"}
+    # ui: a co-host member names its model, and `bundle` the co-host the catalog lists (so it can say "running")
+    whisper = next(m for m in out["models"] if m["name"] == "whisper")
+    assert (whisper["model"], whisper["bundle"]) == ("Whisper large-v3", "jashansinghTT/cohost-speech-blackhole")
 
 
 # -------------------------------------------------------------------------------------------- health

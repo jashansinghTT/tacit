@@ -3,9 +3,9 @@
 
 """What each recipe group is doing on this box (ttcli.md D9), from docker and the models themselves.
 
-A group is ours and running when a container named `tt-model-<manifest_name>-<profile>` holds exactly
-the group's chips; it is recognised by that name, never by the bundle's `.repo` label or the manifest
-path it was served from. Its state is one of:
+A group is ours and running when a container named `tt-model-<manifest_name>-<profile>` (or, served by
+`tt-model deploy up` from the stack file, `tt-model-<manifest_name>-<profile>.<instance>`) holds exactly the group's
+chips; it is recognised by that name, never by the bundle's `.repo` label or the manifest path it was served from. Its state is one of:
 
 - `ready`: every member answers its health URL (and the co-host status says every member is ready);
 - `booting`: our container runs but is not ready yet (wait for it; not a conflict);
@@ -169,7 +169,8 @@ def group_state(group: dict, containers: list[Container] | None, host: str, box:
     if containers is None:   # no docker: judge by the models alone
         row["state"] = "ready" if all_ready else ("booting" if any(m["ready"] for m in members) else "absent")
         return row
-    ours = next((c for c in containers if c.running and c.name == group["container"]), None)
+    names = group.get("containers") or [group["container"]]
+    ours = next((c for c in containers if c.running and c.name in names), None)
     if ours is not None and sorted(ours.chips) != sorted(chips):
         row.update(state="blocked", blocked_by=f"{ours.name} runs on chip {','.join(map(str, ours.chips)) or '?'}, "
                                                f"not chip {group['chips']}")
@@ -185,6 +186,7 @@ def group_state(group: dict, containers: list[Container] | None, host: str, box:
             row.update(state="blocked", blocked_by=f"port {busy['port']} answers, but no {group['container']} container runs")
             return row
         return row
+    row["container"] = ours.name
     row["state"] = "ready" if all_ready else "booting"
     return row
 

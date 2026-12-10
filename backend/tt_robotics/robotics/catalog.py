@@ -31,6 +31,7 @@ from . import tools
 
 CACHE_TTL_S = 600.0
 TT_TIMEOUT_S = 180.0
+ROLE_FETCH_S = 20.0   # status reads tt's catalog itself only when no copy exists, and not for longer than this
 SYSFS = Path("/sys/class/tenstorrent")
 #: The robotics bundles tt's catalog had on 2026-12-10, used only with a tt that reports no pipeline_tag.
 KNOWN_POLICIES = ("changh95/GR00T-N1.5-3B-p150", "changh95/GR00T-N1.6-3B-p150", "changh95/GR00T-N1.7-3B-p150",
@@ -119,7 +120,7 @@ def _cache_file(argv: list[str]) -> Path:
     return _cache_dir() / f"tt-model-list-{key}.json"
 
 
-def tt_models(all_: bool = False, refresh: bool = False) -> tuple[dict, list[str], float, str | None]:
+def tt_models(all_: bool = False, refresh: bool = False, timeout: float = TT_TIMEOUT_S) -> tuple[dict, list[str], float, str | None]:
     """tt's catalog rows for this box (or every device): `(payload, argv, fetched_at, error)`. `error` is set when tt
     failed and an older copy was used. Raises CatalogError when tt failed and there is no copy."""
     device = None if all_ else device_config()
@@ -132,7 +133,7 @@ def tt_models(all_: bool = False, refresh: bool = False) -> tuple[dict, list[str
     if kept and not refresh and time.time() - kept["fetched_at"] < CACHE_TTL_S:
         return kept["payload"], argv, kept["fetched_at"], None
     try:
-        out = subprocess.run(argv, capture_output=True, text=True, timeout=TT_TIMEOUT_S, stdin=subprocess.DEVNULL, check=False)
+        out = subprocess.run(argv, capture_output=True, text=True, timeout=timeout, stdin=subprocess.DEVNULL, check=False)
         if out.returncode != 0:
             tail = [ln for ln in out.stderr.splitlines() if ln.strip()]
             raise CatalogError(f"tt model list exited {out.returncode}", argv, tail[-1][:300] if tail else "")
@@ -141,7 +142,7 @@ def tt_models(all_: bool = False, refresh: bool = False) -> tuple[dict, list[str
             raise CatalogError("tt model list printed no model list", argv, out.stdout[:200])
     except (OSError, subprocess.TimeoutExpired, ValueError, CatalogError) as e:
         err = e if isinstance(e, CatalogError) else CatalogError(
-            f"tt model list did not answer in {TT_TIMEOUT_S:.0f} s" if isinstance(e, subprocess.TimeoutExpired)
+            f"tt model list did not answer in {timeout:.0f} s" if isinstance(e, subprocess.TimeoutExpired)
             else f"tt model list failed: {e}", argv)
         if kept:
             return kept["payload"], argv, kept["fetched_at"], f"{err}" + (f": {err.evidence}" if err.evidence else "")
@@ -207,21 +208,29 @@ def _policy_ids(by_id: dict[str, list[dict]]) -> tuple[list[str], bool]:
             if (any(r.get("pipeline_tag") == "robotics" for r in group) if tagged else i in KNOWN_POLICIES)], tagged
 
 
-def cached_roles() -> dict[str, str]:
-    """`{model id: "policy" | "perception"}` from the copies `list` kept, whatever their age; never calls tt."""
-    roles: dict[str, str] = {}
-    try:
-        perception = [i for i, _ in perception_models()]
-    except (OSError, KeyError, ValueError):
-        perception = []
-    for f in sorted(_cache_dir().glob("tt-model-list-*.json")):
+def roles(fetch: bool = True) -> dict[str, str]:
+    """`{model id: "policy" | "perception"}`, the same whatever copy of the catalog is on disk: perception models from
+    the recipe (always here); robot policies from tt's catalog, the copy `list` keeps at any age, read once now (at
+    most ROLE_FETCH_S) when there is none, else the ids known without one (KNOWN_POLICIES)."""
+    out: dict[str, str] = {}
+    copies = sorted(_cache_dir().glob("tt-model-list-*.json"))
+    policies: set[str] = set()
+    for f in copies:
         try:
-            by_id = _by_id(json.loads(f.read_text())["payload"]["models"])
+            policies |= set(_policy_ids(_by_id(json.loads(f.read_text())["payload"]["models"]))[0])
         except (OSError, ValueError, KeyError, TypeError):
             continue
-        roles.update({i: "policy" for i in _policy_ids(by_id)[0]})
-        roles.update({i: "perception" for i in perception if i in by_id})
-    return roles
+    if not copies and fetch:
+        try:
+            policies = set(_policy_ids(_by_id(tt_models(timeout=ROLE_FETCH_S)[0]["models"]))[0])
+        except CatalogError:
+            policies = set()
+    out.update({i: "policy" for i in (policies or set(KNOWN_POLICIES))})
+    try:
+        out.update({i: "perception" for i, _ in perception_models()})
+    except (OSError, KeyError, ValueError):
+        pass
+    return out
 
 
 def list_models(all: bool = False, cached: bool = False, refresh: bool = False) -> Listing:   # `all`: CONTRACT 2's name
