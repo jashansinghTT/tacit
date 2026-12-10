@@ -103,9 +103,9 @@ def test_a_failed_playback_is_a_card_and_a_failed_result(home, monkeypatch):
     assert "Playing cartpole failed" in r.stderr and "size mismatch for actor" in r.stderr
 
 
-def test_sim_without_a_target_is_a_usage_error(home):
-    r = CliRunner().invoke(_app(), ["sim"], env=WIDE)
-    assert r.exit_code == 2 and "Name what to simulate" in r.stderr
+def test_sim_takes_one_thing_at_a_time(home):
+    r = CliRunner().invoke(_app(), ["sim", "http://127.0.0.1:1", "--checkpoint", "tr_x"], env=WIDE)
+    assert r.exit_code == 2 and "Simulate one thing at a time" in r.stderr
 
 
 def test_post_sim_checks_the_checkpoint_then_runs_the_command(home, monkeypatch):
@@ -123,8 +123,7 @@ def test_post_sim_checks_the_checkpoint_then_runs_the_command(home, monkeypatch)
     assert r.status_code == 200 and r.json() == {"job": {"id": "job_2"}}
     assert started == [(["tt", "robotics", "sim", "--checkpoint", home.name, "--episodes", "8", "--json"], "sim")]
     assert c.post("/api/robotics/sim", json={"checkpoint": "tr_nope"}).status_code == 400
-    assert c.post("/api/robotics/sim", json={"model": "gr00t"}).status_code == 501
-    assert c.post("/api/robotics/sim", json={}).status_code == 400 and len(started) == 1
+    assert len(started) == 1
 
 
 def test_sim_env_checks_an_environment_over_the_bridge(home, monkeypatch):
@@ -162,3 +161,121 @@ def test_get_video_serves_a_playbacks_mp4_and_nothing_else(home, tmp_path):
     (d / "result.json").write_text(json.dumps({"video": None}))
     assert c.get("/api/robotics/sim/sim_20261210-000000-cartpole/video").status_code == 404
     assert c.get("/api/robotics/sim/nope/video").status_code == 404
+
+
+# ------------------------------------------------------------------------------- a served policy in the loop (685)
+@pytest.fixture()
+def stub_policy():
+    """A policy server on the contract (no cameras, the scene's obs, TCP moves that stay put); `state` tweaks it."""
+    import http.server
+    import threading
+
+    state = {"groups": {"obs": 25}, "predict_status": 200}
+
+    class H(http.server.BaseHTTPRequestHandler):
+        def log_message(self, *a):
+            pass
+
+        def _send(self, code, doc):
+            body = json.dumps(doc).encode()
+            self.send_response(code)
+            self.send_header("Content-Type", "application/json")
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+
+        def do_GET(self):
+            if self.path == "/health":
+                self._send(200, {"status": "ok", "model": "stub", "device": "cpu"})
+            elif self.path == "/info":
+                self._send(200, {"model": "Stub policy", "name": "stub", "inputs": {
+                    "cameras": [], "frames_per_camera": 1, "fps": 30, "state_groups": state["groups"],
+                    "action_groups": {"tcp_delta": 3, "yaw_delta": 1, "gripper": 1}, "action_horizon": 10}})
+            else:
+                self._send(404, {"error": "not found"})
+
+        def do_POST(self):
+            self.rfile.read(int(self.headers.get("Content-Length") or 0))
+            if state["predict_status"] != 200:
+                return self._send(state["predict_status"], {"error": "boom"})
+            self._send(200, {"actions": {"tcp_delta": [[0.0, 0.0, 0.0]] * 10, "yaw_delta": [0.0] * 10, "gripper": [0.0] * 10},
+                             "action_horizon": 10, "timing_ms": {"total": 1.0, "device": 0.5}})
+
+    srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), H)
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    yield f"http://127.0.0.1:{srv.server_port}", state
+    srv.shutdown()
+
+
+def test_sim_model_runs_a_served_policy_as_a_smoke_test(home, stub_policy):
+    url, _ = stub_policy
+    r = CliRunner().invoke(_app(), ["sim", url, "--seconds", "1", "--json"], env=WIDE)
+    assert r.exit_code == 0, r.stderr
+    res = json.loads(r.stdout)
+    assert (res["kind"], res["state"], res["policy"], res["device"], res["endpoint"]) == ("policy", "done", "Stub policy", "cpu", url)
+    ep = res["metrics"]["episodes"][0]
+    assert (ep["steps"], ep["of"], ep["holds"], ep["error"]) == (30, 30, 0, None) and ep["answered"] >= 5
+    assert res["smoke_test"] is True and res["check"] is None and ep["success"] is None and "no task check" in res["notes"][0]
+    assert Path(res["video"]).exists() and res["video_url"] == f"/api/robotics/sim/{res['id']}/video"
+    assert res["program"][0]["op"] == "pick"                                     # the default scene: one pick and place
+    assert "a smoke test: no task check" in r.stderr and "1/1" not in r.stderr
+
+
+def test_with_a_task_check_the_loop_says_whether_the_task_was_done(home, stub_policy):
+    url, _ = stub_policy
+    r = CliRunner().invoke(_app(), ["sim", url, "--seconds", "1", "--task-check", "--no-video", "--json"], env=WIDE)
+    assert r.exit_code == 0, r.stderr
+    res = json.loads(r.stdout)
+    assert res["smoke_test"] is False and res["notes"] == [] and res["video"] is None
+    assert res["check"] == {"rule": "the program's tasks are done: every object in its target at the end", "passed": 0, "of": 1}
+    assert "task check: 0/1 objects in their targets — not done" in r.stderr     # an arm that stays put does nothing
+
+
+def test_a_policy_the_scene_cannot_feed_is_refused_with_exit_7(home, stub_policy):
+    url, state = stub_policy
+    state["groups"] = {"proprio": 20}
+    r = CliRunner().invoke(_app(), ["sim", url, "--json"], env=WIDE)
+    assert r.exit_code == 7 and "needs what the simulated scene cannot give" in r.stderr and "'proprio'" in r.stderr
+
+
+def test_a_server_that_stops_answering_fails_the_loop_with_a_card(home, stub_policy):
+    url, state = stub_policy
+    state["predict_status"] = 500
+    r = CliRunner().invoke(_app(), ["sim", url, "--seconds", "2", "--sync", "--no-video", "--json"], env=WIDE)
+    assert r.exit_code == 1 and "The loop with Stub policy failed" in r.stderr and "5 queries in a row failed" in r.stderr
+    assert json.loads(r.stdout)["ok"] is False
+
+
+def test_sim_without_a_policy_running_says_so(home, monkeypatch):
+    from tt_robotics.robotics.policy import client as pc
+
+    def none(model):
+        raise pc.NoPolicy("no robotics policy is running")
+
+    monkeypatch.setattr(pc, "target", none)
+    r = CliRunner().invoke(_app(), ["sim"], env=WIDE)
+    assert r.exit_code == 1 and "No robotics policy is running" in r.stderr
+
+
+def test_post_sim_runs_the_loop_for_a_served_policy(home, stub_policy, monkeypatch):
+    from fastapi import FastAPI
+    from fastapi.testclient import TestClient
+    from tt_robotics import jobs
+    from tt_robotics.robotics.policy import client as pc
+    from tt_robotics.robotics.sim import api
+
+    url, _ = stub_policy
+    app = FastAPI()
+    app.include_router(api.router)
+    c = TestClient(app)
+    started = []
+    monkeypatch.setattr(jobs, "run_command", lambda argv, kind: started.append((argv, kind)) or {"id": "job_3"}, raising=False)
+    r = c.post("/api/robotics/sim", json={"model": url, "task_check": True, "episodes": 2})
+    assert r.status_code == 200 and started == [(["tt", "robotics", "sim", url, "--episodes", "2", "--task-check", "--json"], "sim")]
+    assert c.post("/api/robotics/sim", json={"model": url, "checkpoint": "tr_x"}).status_code == 400
+
+    def none(model):
+        raise pc.NoPolicy("no robotics policy is running")
+
+    monkeypatch.setattr(pc, "target", none)
+    assert c.post("/api/robotics/sim", json={}).json()["error"]["code"] == "no_policy" and len(started) == 1
