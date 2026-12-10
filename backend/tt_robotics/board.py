@@ -40,6 +40,7 @@ class Container:
     chips: list[int]
     labels: dict = field(default_factory=dict)
     image: str = ""
+    started_at: str = ""   # docker's State.StartedAt: tells a fresh start from the same container still running
 
     @property
     def serves(self) -> str:
@@ -126,7 +127,8 @@ def _container(c: dict) -> Container:
     if not chips and labels.get("org.tenstorrent.tt-model.devices"):
         chips = [int(x) for x in labels["org.tenstorrent.tt-model.devices"].split(",") if x.strip().isdigit()]
     return Container(name=(c.get("Name") or "").lstrip("/"), running=bool((c.get("State") or {}).get("Running")),
-                     chips=chips, labels=labels, image=(c.get("Config") or {}).get("Image", ""))
+                     chips=chips, labels=labels, image=(c.get("Config") or {}).get("Image", ""),
+                     started_at=(c.get("State") or {}).get("StartedAt") or "")
 
 
 def member_url(host: str, m: dict) -> str:
