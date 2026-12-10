@@ -299,10 +299,21 @@ def _chip_holders() -> dict:
             if h is not None and h.kind != "unknown" and not (h.kind == "claim" and h.pid == os.getpid())}
 
 
+_lock_depth = 0   # this process already holds the bring-up lock (the CLI takes it before it shows the plan)
+
+
 @contextlib.contextmanager
 def bring_up_lock(label: str):
     """One stack bring-up at a time on this box (box-wide, like the chip claims): two at once can give two instances
-    the same container name and replace each other. Raises StackError naming the other one."""
+    the same container name and replace each other. Raises StackError naming the other one. Re-entrant in a process."""
+    global _lock_depth
+    if _lock_depth:
+        _lock_depth += 1
+        try:
+            yield
+        finally:
+            _lock_depth -= 1
+        return
     from . import chips
     path = chips.LOCKS / "tt-robotics-stack-up.lock"
     f = path.open("a+")
@@ -325,8 +336,10 @@ def bring_up_lock(label: str):
         f.truncate()
         f.write(json.dumps({"pid": os.getpid(), "label": label, "since": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}))
         f.flush()
+        _lock_depth = 1
         yield
     finally:
+        _lock_depth = 0
         with contextlib.suppress(OSError):
             f.seek(0)
             f.truncate()

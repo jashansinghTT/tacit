@@ -7,6 +7,7 @@ The fake keeps tt-model's rules: `deploy up` starts every instance in the file a
 fails (`--keep-going` keeps the rest); `deploy down` stops the file's instances."""
 from __future__ import annotations
 
+import contextlib
 import json
 import sys
 from pathlib import Path
@@ -134,6 +135,25 @@ if a[:2] == ["model", "ps"]:
             return [c for c in self.calls if c[0] == "tt-model" and c[1:2] == ["deploy"] and c[2] != "--help"]
     yield B()
     manifest.unlink(missing_ok=True)
+
+
+@contextlib.contextmanager
+def held_by_another_process(label: str):
+    """The bring-up lock as another process holds it: its own open file and flock (a flock is per open file, so this
+    conflicts with the code under test even in this process) and its label, without this process's re-entry count."""
+    import fcntl
+    from tt_robotics.robotics import chips
+    path = chips.LOCKS / "tt-robotics-stack-up.lock"
+    with path.open("a+") as f:
+        fcntl.flock(f, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        f.seek(0)
+        f.truncate()
+        f.write(json.dumps({"pid": 4242, "label": label, "since": "2026-12-10T21:00:00Z"}))
+        f.flush()
+        try:
+            yield
+        finally:
+            fcntl.flock(f, fcntl.LOCK_UN)
 
 
 def _invoke(*args):
@@ -425,11 +445,12 @@ def test_an_instance_whose_container_name_another_stack_uses_is_refused_naming_b
 
 
 def test_one_bring_up_at_a_time(box):
-    with stacks.bring_up_lock("serve --stack reference"):
+    with held_by_another_process("serve --stack reference"):
         res = _invoke("serve", "--stack", "policy-perception", "--json")
     assert res.exit_code == 1 and box.deploys == []
     cause = json.loads(res.stdout)["error"]["cause"]
-    assert cause.startswith("another stack is being brought up: serve --stack reference (pid ")
+    assert cause == "another stack is being brought up: serve --stack reference (pid 4242, since 2026-12-10T21:00:00Z)"
+    assert "already running" not in res.stderr and "to start" not in res.stderr        # refused before any plan line
     assert _invoke("serve", "--stack", "policy-perception").exit_code == 0          # free again afterwards
 
 

@@ -230,11 +230,17 @@ def test_a_chip_another_run_claimed_refuses_the_deploy_naming_the_claim(monkeypa
 
 
 def test_a_second_bring_up_on_the_box_waits_its_turn_by_refusing():
-    from tt_robotics.robotics import stacks
+    import fcntl
+    from tt_robotics.robotics import chips
     box = FakeBox()
-    with stacks.bring_up_lock("serve --stack policy-perception"), pytest.raises(Failure) as e:
-        up(box)
-    assert e.value.cause.startswith("another stack is being brought up: serve --stack policy-perception (pid ")
+    with (chips.LOCKS / "tt-robotics-stack-up.lock").open("a+") as f:        # another process's hold: its own flock
+        fcntl.flock(f, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        f.write(json.dumps({"pid": 4242, "label": "serve --stack policy-perception"}))
+        f.flush()
+        with pytest.raises(Failure) as e:
+            up(box)
+        fcntl.flock(f, fcntl.LOCK_UN)
+    assert e.value.cause == "another stack is being brought up: serve --stack policy-perception (pid 4242, since ?)"
     assert box.deployed() == []
     assert up(box)["started"] == ["vision", "speech", "llm"]                  # and goes once the other is done
 
