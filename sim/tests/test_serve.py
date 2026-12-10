@@ -59,6 +59,43 @@ def test_server_endpoints(server):
     c.close()
 
 
+def test_the_server_follows_the_policy_server_contract(server):
+    """docs/POLICY-SERVER.md: /health status, structured /info inputs, /demo with its expected output, /reset."""
+    import httpx
+
+    srv, url = server
+    h = httpx.get(f"{url}/health").json()
+    assert h["status"] == "ok" and h["device"] == "cpu" and h["model"] == "tt-robotics-reference" and h["ok"]
+    info = httpx.get(f"{url}/info").json()
+    inp = info["inputs"]
+    assert inp["cameras"] == [] and inp["state_groups"] == {"obs": OBS_DIM} and inp["fps"] == 30
+    assert inp["action_groups"] == {"tcp_delta": 3, "yaw_delta": 1, "gripper": 1} and inp["action_horizon"] == CHUNK
+    assert "device" in info["outputs"]["timing_ms"] and any("CPU reference server" in n for n in info["notes"])
+    assert "demo" not in info
+    demo = httpx.get(f"{url}/demo").json()
+    out = httpx.post(f"{url}/predict", json=demo["request"]).json()
+    for g, rows in demo["expected"]["actions"].items():
+        assert np.allclose(out["actions"][g], rows, atol=1e-4)
+    assert demo["request"]["instruction"].startswith("pick bracket, then place left bin")
+    assert out["timing_ms"]["device"] == out["timing_ms"]["infer"] <= out["timing_ms"]["total"]
+    assert httpx.post(f"{url}/reset", json={}).json() == {"status": "reset"}
+
+
+def test_contract_requests_are_refused_naming_the_field(server):
+    import httpx
+
+    srv, url = server
+    obs = [float(v) for v in parity_observations(1)[0]]
+    ok = httpx.post(f"{url}/predict", json={"images": {}, "state": {"obs": [obs]}, "instruction": "x"})
+    assert ok.status_code == 200 and len(ok.json()["actions"]["gripper"]) == CHUNK
+    cases = [({"images": {}, "state": {"obs": obs[:-1]}, "instruction": "x"}, "state 'obs' must be"),
+             ({"images": {}, "state": {"joints": obs}, "instruction": "x"}, "exactly the groups ['obs']"),
+             ({"images": {"wrist": "x"}, "state": {"obs": obs}, "instruction": "x"}, "unexpected cameras ['wrist']")]
+    for body, text in cases:
+        r = httpx.post(f"{url}/predict", json=body)
+        assert r.status_code == 400 and text in r.json()["detail"], r.json()
+
+
 def test_parity_refuses_a_different_model(server, tmp_path, tiny_policy):
     from tt_robotics_sim import train_policy
 
