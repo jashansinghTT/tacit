@@ -7,8 +7,9 @@ UMD's enumeration opens every `/dev/tenstorrent/<n>` it can see, so a run must n
 tt_rsl_rl does that with a private user+mount namespace (`scripts/ns_mask_dev.sh`); on a QuietBox 2 with Ubuntu 24.04
 unprivileged user namespaces are off (`kernel.apparmor_restrict_unprivileged_userns=1`), so the run goes into a
 container given only `--device /dev/tenstorrent/<n>` for its chips, the way tt-model serves models: this user's uid,
-`/dev/hugepages-1G` and the host IPC namespace as tt-model gives them. The container runs the tool's own interpreter and
-`driver.py` from read-only mounts; it writes only the run directory and the tool's kernel cache.
+`/dev/hugepages-1G` and the host IPC namespace as tt-model gives them. The image is python:3.12-slim (pinned) plus the one
+system library the ttnn wheel needs from it (`tool.RUN_IMAGE`, built locally); the container runs the tool's own
+interpreter and `driver.py` from read-only mounts and writes only the run directory and the tool's kernel cache.
 
 tt_rsl_rl's device guard (`rsl_rl_tt/device.py`) stays on: it reads a description of the chips it may use (the
 contract of its `scripts/tray_env.sh`), which `tray_env()` writes for the run's chips from sysfs (a symlink read; no

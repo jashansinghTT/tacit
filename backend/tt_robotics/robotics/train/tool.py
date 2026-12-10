@@ -49,8 +49,16 @@ TTNN_PACKAGE = "ttnn==0.81.1"
 SFPI_VERSION = "7.89.0"
 SFPI_URL = f"https://github.com/tenstorrent/sfpi/releases/download/{SFPI_VERSION}/sfpi_{SFPI_VERSION}_x86_64_debian.txz"
 SFPI_SHA256 = "de16ebb14decfa4930a6f1b75c14655330cd62653bb38d90bd108163b610b954"
-# A chip run executes in this image (container.py): python:3.12-slim, Debian 12 (glibc 2.36; the ttnn wheel needs 2.34).
-RUN_IMAGE = "python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016"
+# A chip run executes in a small local image (container.py): python:3.12-slim (Debian 12, glibc 2.36; the ttnn wheel
+# needs 2.34), pinned by digest, plus the one system library the wheel links that the slim image lacks (libatomic; the
+# wheel vendors hwloc, MPI and numa). Built here, never pushed; its tag is a hash of its Dockerfile.
+BASE_IMAGE = "python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016"
+RUN_PACKAGES = ("libatomic1",)
+RUN_DOCKERFILE = (f"FROM {BASE_IMAGE}\n"
+                  "RUN apt-get update && apt-get install -y --no-install-recommends " + " ".join(RUN_PACKAGES) +
+                  " && rm -rf /var/lib/apt/lists/*\n"
+                  "LABEL org.tenstorrent.tt-robotics=train-runner\n")
+RUN_IMAGE = "tt-robotics-train-runner:" + hashlib.sha256(RUN_DOCKERFILE.encode()).hexdigest()[:12]
 SIM_PACKAGES = ("gymnasium[mujoco]==1.4.0", "imageio-ffmpeg==0.8.1", "pyzmq==26.4.0")   # pyzmq: the env bridge to Isaac Lab
 MENAGERIE_COMMIT = "370c43965323c0944b433b202aac5058b5f907a9"   # what the commit's scripts/fetch_g1_model.sh pins
 
@@ -130,7 +138,7 @@ class _Installer:
     def __init__(self, tool: Tool, ui: Ui):
         self.tool, self.ui = tool, ui
 
-    def run(self, argv: list[str], what: str, cwd: Path | None = None, env: dict | None = None) -> str:
+    def run(self, argv: list[str], what: str, cwd: Path | None = None, env: dict | None = None, stdin_text: str | None = None) -> str:
         """Run one install command, its output appended to install.log; a failure is a card naming the step."""
         with self.tool.log.open("a") as log:
             log.write(f"\n$ {' '.join(map(str, argv))}\n")
@@ -138,7 +146,7 @@ class _Installer:
             start = log.tell()
             try:   # straight into the log, so `tail -f install.log` shows a long download as it goes
                 p = subprocess.run([str(a) for a in argv], cwd=cwd, env={**os.environ, **(env or {})}, stdout=log,
-                                   stderr=subprocess.STDOUT)
+                                   stderr=subprocess.STDOUT, input=stdin_text.encode() if stdin_text is not None else None)
             except FileNotFoundError as e:
                 raise Failure(f"Could not {what}: {Path(argv[0]).name} is not installed", detail=str(e),
                               actions=_missing_tool_actions(Path(argv[0]).name), log_path=str(self.tool.log)) from None
@@ -220,13 +228,16 @@ class _Installer:
         if _sfpi_version(runtime / "sfpi") != SFPI_VERSION:
             raise Failure(f"The sfpi {SFPI_VERSION} archive did not unpack as expected", detail=f"into {tilde(runtime)}")
 
-    def pull_image(self) -> None:
+    def build_image(self) -> None:
         if not shutil.which("docker"):
             raise Failure("docker is needed to train on the chips", detail="Each chip run executes in a container that sees only its chips.",
                           actions=["Install docker (the same one tt uses to serve models)", f"Or train on the CPU: {_prog()} train TASK --backend cpu"])
         if subprocess.run(["docker", "image", "inspect", RUN_IMAGE], capture_output=True).returncode == 0:
             return
-        self.run(["docker", "pull", RUN_IMAGE], "pull the container image for chip runs")
+        if subprocess.run(["docker", "image", "inspect", BASE_IMAGE], capture_output=True).returncode != 0:
+            self.run(["docker", "pull", BASE_IMAGE], "pull python:3.12-slim for chip runs")
+        self.run(["docker", "build", "--quiet", "-t", RUN_IMAGE, "-"], "build the container image for chip runs",
+                 stdin_text=RUN_DOCKERFILE)
 
     # ---- sim, g1
     def install_sim(self) -> None:
@@ -375,7 +386,7 @@ def ensure(components: set[str] | list[str] | tuple[str, ...], ui: Ui) -> Tool:
                      ("Install torch 2.11 (CPU) and rsl_rl", inst.install_base)],
             "tt": [("Install ttnn 0.81.1", inst.install_ttnn),
                    (f"Install the sfpi {SFPI_VERSION} toolchain (sha256 checked)", inst.install_sfpi),
-                   ("Get the container image for chip runs (python:3.12-slim)", inst.pull_image)],
+                   ("Build the container image for chip runs (python:3.12-slim + libatomic)", inst.build_image)],
             "sim": [("Install MuJoCo, the video encoder and pyzmq", inst.install_sim)],
             "g1": [("Fetch the Unitree G1 model (MuJoCo Menagerie)", inst.fetch_g1)],
         }

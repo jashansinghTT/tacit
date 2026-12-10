@@ -159,7 +159,7 @@ def test_installed_components_follow_the_pins(home):
 
 def _record_steps(monkeypatch) -> list[str]:
     calls: list[str] = []
-    for name in ("fetch_source", "make_venv", "install_base", "install_ttnn", "install_sfpi", "pull_image", "install_sim", "fetch_g1"):
+    for name in ("fetch_source", "make_venv", "install_base", "install_ttnn", "install_sfpi", "build_image", "install_sim", "fetch_g1"):
         monkeypatch.setattr(tool._Installer, name, lambda self, n=name: calls.append(n))
     return calls
 
@@ -174,7 +174,7 @@ def test_ensure_installs_only_what_is_missing_and_records_it(tmp_path, monkeypat
     assert tool.installed() == {"base"}
     calls.clear()
     tool.ensure({"base", "tt"}, Ui())
-    assert calls == ["install_ttnn", "install_sfpi", "pull_image"]
+    assert calls == ["install_ttnn", "install_sfpi", "build_image"]
     calls.clear()
     tool.ensure({"tt"}, Ui())
     assert calls == []
@@ -432,7 +432,8 @@ def test_the_container_sees_only_its_chips_and_writes_only_the_run(tmp_path):
                       f"{driver.parent}:{driver.parent}:ro", f"{out}:{out}:rw", f"{cache}:{cache}:rw"]
     assert a[a.index("--user") + 1] == "1002:1003" and a[a.index("--name") + 1] == "tt-robotics-train-20261210-180000-cartpole"
     assert "--privileged" not in a and not any(m.startswith("/dev/tenstorrent:") for m in mounts)
-    assert a[-6:] == [container.IMAGE, str(t.python), "-I", "-u", str(driver), '{"x": 1}'] and "@sha256:" in container.IMAGE
+    assert a[-6:] == [container.IMAGE, str(t.python), "-I", "-u", str(driver), '{"x": 1}'] and container.IMAGE == tool.RUN_IMAGE
+    assert tool.RUN_DOCKERFILE.startswith(f"FROM {tool.BASE_IMAGE}\n") and "@sha256:" in tool.BASE_IMAGE
 
 
 def test_the_tray_description_names_only_the_claimed_chips(tmp_path):
