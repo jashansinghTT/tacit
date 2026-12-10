@@ -74,6 +74,7 @@ class BenchBody(BaseModel):
     rate_hz: float | None = Field(None, gt=0)
     execute: int | None = Field(None, ge=1)
     control_hz: float | None = Field(None, gt=0)
+    load: bool = Field(False, description="also measure under load (perception requests, busy host CPU)")
     observation: dict | None = None
 
 
@@ -112,5 +113,6 @@ def check(body: CheckBody):
 def bench(body: BenchBody):
     """Start `tt robotics bench [MODEL] -n N [--rate HZ] … --json` as a job; its result is a BenchResult."""
     cmd = render("bench", body.model, requests=body.n, rate=body.rate_hz, execute=body.execute,
-                 control_hz=body.control_hz, observation=_observation_file(body.observation), json=True)
+                 control_hz=body.control_hz, load=body.load, observation=_observation_file(body.observation),
+                 json=True)
     return _job("bench", cmd)

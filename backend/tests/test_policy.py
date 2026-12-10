@@ -510,3 +510,31 @@ def test_api_check_and_bench_run_the_command_the_page_shows(api):
     argv, kind = api.ran[-1]
     assert kind == "bench" and argv[2:] == ["bench", "--requests", "20", "--rate", "5", "--control-hz", "20", "--json"]
     assert api.post("/api/robotics/bench", json={"n": 0}).status_code == 422
+
+
+def test_bench_under_load_side_by_side(reference, monkeypatch):
+    """--load: the same measurement again while perception requests run and the CPU is busy (faked perception:
+    tests never call the real co-host)."""
+    from tt_robotics.robotics.policy import bench, load
+
+    calls = []
+
+    async def ok():
+        calls.append(1)
+
+    async def down():
+        raise ConnectionError("refused")
+
+    monkeypatch.setattr(load, "perception_calls", lambda frame: {"rfdetr": ok, "vggt": down})
+    b = bench.run(connect(reference), n=8, warmup=1, load=load.Load(cpu=1))
+    assert b.load and b.loaded["errors"] == 0 and b.loaded["latency_ms"]["client"]["n"] == 8
+    s = b.loaded["load"]
+    assert s["cpu_processes"] == 1 and s["perception"]["requests"]["rfdetr"] >= 1
+    assert "refused" in s["perception"]["not_answering"]["vggt"] and "vggt" not in s["perception"]["requests"]
+    assert b.loaded["control"]["horizon"] == b.control["horizon"]
+
+
+def test_bench_cli_load_flag_reaches_the_api_command(api):
+    api.post("/api/robotics/bench", json={"model": "gr00t", "load": True})
+    argv, _ = api.ran[-1]
+    assert argv[2:] == ["bench", "gr00t", "--requests", "50", "--load", "--json"]

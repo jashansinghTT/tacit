@@ -136,8 +136,9 @@ def measure(client, body: dict, n: int, rate_hz: float | None = None, warmup: in
 
 def run(client, n: int = 50, rate_hz: float | None = None, warmup: int = 3, observation: dict | None = None,
         execute: int | None = None, control_hz: float | None = None,
-        on_progress: Callable[[int, int], None] | None = None) -> BenchResult:
-    """Bench the policy behind `client` quietly. Raises BenchError or Unreachable when it cannot run."""
+        on_progress: Callable[[int, int], None] | None = None, load=None) -> BenchResult:
+    """Bench the policy behind `client` quietly, then, with `load` (a `load.Load`), the same again under it.
+    Raises BenchError or Unreachable when it cannot run."""
     try:
         info = client.info()
     except contract.ContractError as e:
@@ -155,6 +156,13 @@ def run(client, n: int = 50, rate_hz: float | None = None, warmup: int = 3, obse
     lat = m["latency_ms"]
     l95 = (lat["client"] or lat["server"] or {}).get("p95")
     hz = control_hz or inputs.fps
+    loaded = None
+    if load is not None:
+        with load:
+            m2 = measure(client, observation, n, rate_hz, 0, on_progress)
+        l95b = (m2["latency_ms"]["client"] or m2["latency_ms"]["server"] or {}).get("p95")
+        loaded = {**m2, "n": n, "rate_hz": rate_hz, "load": load.summary(),
+                  "control": control(l95b, inputs.action_horizon, execute, hz) if l95b else {}}
     notes = list(client.notes)
     if lat["device"] is None:
         notes.append("the server reports no timing_ms.device")
@@ -163,7 +171,8 @@ def run(client, n: int = 50, rate_hz: float | None = None, warmup: int = 3, obse
     return BenchResult(model=info.name or info.model, url=client.url, contract=client.contract, n=n, rate_hz=rate_hz,
                        achieved_hz=m["achieved_hz"], errors=m["errors"], latency_ms=lat,
                        horizon=inputs.action_horizon,
-                       control=control(l95, inputs.action_horizon, execute, hz) if l95 else {}, notes=notes)
+                       control=control(l95, inputs.action_horizon, execute, hz) if l95 else {},
+                       load=load is not None, loaded=loaded, notes=notes)
 
 
 __all__ = ["BenchError", "BenchResult", "Unreachable", "control", "measure", "percentiles", "run"]

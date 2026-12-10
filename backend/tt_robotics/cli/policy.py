@@ -209,12 +209,19 @@ def _print_bench(b) -> None:
             else:
                 con.print(Text(f"  {k:<12}{'not reported':>27}", style="dim"))
 
-    block(b.to_dict(), "")
+    block(b.to_dict(), "quiet: " if b.loaded else "")
     if b.loaded:
         block(b.loaded, "under load: ")
-    c = b.control
-    if c:
-        con.print(Text(f"  {'control':<12}{c['requery_hz']:g} fresh chunks/s of {c['horizon']} actions; executing "
+        ld = b.loaded["load"]
+        per = ", ".join(f"{k} {v}" for k, v in ld["perception"]["requests"].items()) or "none answered"
+        con.print(Text(f"  {'load':<12}{ld['cpu_processes']} busy processes on {ld['cores']} cores (load average "
+                       f"{ld['loadavg_1m']}); perception requests: {per}", style="dim"))
+        for name, why in ld["perception"]["not_answering"].items():
+            con.print(Text(f"  {'':<12}{name} not answering: {why}", style="dim"))
+    for label, c in [("control", b.control)] + ([("under load", b.loaded["control"])] if b.loaded else []):
+        if not c:
+            continue
+        con.print(Text(f"  {label:<12}{c['requery_hz']:g} fresh chunks/s of {c['horizon']} actions; executing "
                        f"{c['execute']} per chunk keeps up with {c['supported_control_hz']:g} actions/s (pipelined)"))
         if c.get("at_hz"):
             a = c["at_hz"]
@@ -302,19 +309,23 @@ def register(app: typer.Typer) -> None:
                                          help="The robot's control rate (default: the policy's fps from /info)."),
         observation: Path = typer.Option(None, "--observation", "-o", exists=True, dir_okay=False,
                                          help="Send this /predict body (JSON) instead of the server's demo request."),
+        load: bool = typer.Option(False, "--load", help="Measure again while the perception models answer requests "
+                                                        "and the host CPU is busy; show both side by side."),
+        load_cpu: int = typer.Option(None, "--load-cpu", min=0, help="Busy processes under --load (default: one per core)."),
         json_out: bool = typer.Option(False, "--json", help="Print the result as JSON on stdout."),
     ) -> None:
         """Latency of a served policy (client round trip, server total, device time: p50, p95, max) and the
         control rate it sustains, from its horizon and the measured latency."""
         from ..robotics.policy import bench as bn
+        from ..robotics.policy.load import Load
 
         ui = Ui()
         try:
             c = _connect(model)
             pace = f"at {rate:g} Hz" if rate else "back to back"
-            with ui.step(f"{n} queries {pace} to {c.url}"):
+            with ui.step(f"{n} queries {pace} to {c.url}" + (", then again under load" if load else "")):
                 b = bn.run(c, n=n, rate_hz=rate, warmup=warmup, observation=_read_observation(observation),
-                           execute=execute, control_hz=control_hz)
+                           execute=execute, control_hz=control_hz, load=Load(cpu=load_cpu) if load else None)
         except bn.BenchError as e:
             _fail(Failure("The bench could not run", detail=str(e), actions=[f"tt robotics check {model or ''}".strip()]),
                   json_out)
