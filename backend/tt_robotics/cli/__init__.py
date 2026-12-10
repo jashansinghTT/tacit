@@ -14,6 +14,8 @@ from __future__ import annotations
 
 import importlib
 import importlib.util
+import inspect
+import re
 
 import typer
 from typer.core import TyperGroup
@@ -81,3 +83,38 @@ def _main(
 for _module in MODULES:
     if importlib.util.find_spec(f"{__name__}.{_module}") is not None:
         importlib.import_module(f"{__name__}.{_module}").register(app)
+
+
+def _reflow(text: str | None) -> str | None:
+    """A docstring with each paragraph on one line (blank lines between paragraphs stay). Typer keeps the hard line
+    breaks after the first paragraph, so at 80 columns sentences broke in the middle (qa F6). A paragraph that is a
+    list or has indented lines (an example) is kept as written, and so is anything after a \\f."""
+    if not text:
+        return text
+    head, cut, tail = inspect.cleandoc(text).partition("\f")
+    paragraphs = []
+    for para in head.split("\n\n"):
+        lines = para.split("\n")
+        kept = para.startswith("\b") or any(re.match(r"\s|[-*•] |\d+[.)] |\$ ", ln) for ln in lines)
+        paragraphs.append(para if kept else " ".join(ln.strip() for ln in lines))
+    return "\n\n".join(paragraphs) + cut + tail
+
+
+def _reflow_all(t: typer.Typer) -> None:
+    from typer.models import DefaultPlaceholder
+
+    def text(v):
+        return v.value if isinstance(v, DefaultPlaceholder) else v
+    for c in t.registered_commands:
+        c.help = _reflow(c.help if c.help is not None else inspect.getdoc(c.callback) if c.callback else None)
+    for g in t.registered_groups:
+        sub = g.typer_instance
+        cb = sub.registered_callback if sub else None
+        doc = text(g.help) or (text(sub.info.help) if sub else None) or (inspect.getdoc(cb.callback) if cb and cb.callback else None)
+        if doc:
+            g.help = _reflow(doc)
+        if sub:
+            _reflow_all(sub)
+
+
+_reflow_all(app)
