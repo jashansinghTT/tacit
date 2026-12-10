@@ -119,6 +119,21 @@ def test_status_human_output_names_every_chip(monkeypatch):
     assert "chip 2     llm" in res.stdout and "ready  (not started by tt-robotics)" in res.stdout
 
 
+def test_status_says_what_the_app_is_and_an_unserved_optional_group_as_a_fact(monkeypatch):
+    """qa F6: `demo status` named the licences but not "not a product", and "degraded: an optional group is not
+    ready" read as a fault while chip 3 served another model on purpose."""
+    box = FakeBox()
+    for g in ("vision", "speech", "llm"):
+        box.running(g)
+    monkeypatch.setattr(board, "Box", lambda: box)
+    res = CliRunner().invoke(app, ["demo", "status"], env={"COLUMNS": "200"})
+    assert res.exit_code == 0
+    assert "· optional not served: gr00t" in res.stdout and "degraded" not in res.stdout
+    assert "about      the reference app: an example of what the chips do together" in res.stdout and "not a product" in res.stdout
+    js = CliRunner().invoke(app, ["demo", "status", "--json"])
+    assert json.loads(js.stdout)["degraded"] is True                       # --json keeps the field
+
+
 # ------------------------------------------------------------------------------------------- up
 def test_a_free_board_serves_the_stack_with_one_deploy_up_then_starts_the_app():
     """v3 D7: the reference stack's groups come from stacks/reference.yaml, all in one `tt-model deploy up`; the
