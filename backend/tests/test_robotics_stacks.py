@@ -228,6 +228,16 @@ def test_a_failed_instance_rolls_the_run_back_with_one_card_naming_it(box):
     assert stacks.read_record(stacks.load("policy-perception")) == {}
 
 
+def test_the_card_names_the_instance_that_failed_not_the_ones_rolled_back_with_it(box):
+    """Found in the cold cycle (20:51Z): both instances absent, one fails; the rollback stops the other while it
+    still boots. The card names the failed one only."""
+    box.fail("policy")
+    res = _invoke("serve", "--stack", "policy-perception", "--json")
+    assert res.exit_code == 1 and box.containers == []
+    out = json.loads(res.stdout)
+    assert out["instance"] == "policy" and out["error"]["cause"] == "policy did not come up"
+
+
 def test_keep_going_keeps_what_came_up(box):
     box.fail("policy")
     res = _invoke("serve", "--stack", "policy-perception", "--keep-going", "--json")

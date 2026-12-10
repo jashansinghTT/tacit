@@ -317,7 +317,8 @@ def up(stack: Stack, *, keep_going: bool = False, on_line=None, tt_model: str | 
         out["started"] = came
         out["failed"] = [n for n in absent if n not in came]
         if code != 0 or out["failed"]:
-            failed = out["failed"] or _failed_instances(lines, absent)
+            # the instance tt-model says failed, not the ones its rollback stopped with it (still booting then)
+            failed = _failed_instances(lines, absent) or out["failed"]
             why = next((ln.strip() for ln in reversed(lines) if "did not come up" in ln or "could not start" in ln
                         or ln.strip().startswith("✗")), lines[-1].strip() if lines else f"tt-model deploy up exited {code}")
             raise StackError(f"{', '.join(failed) or stack.name} did not come up", instance=(failed or [None])[0],
