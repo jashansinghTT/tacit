@@ -229,8 +229,9 @@ def _print_bench(b) -> None:
         block(b.loaded, "under load: ")
         ld = b.loaded["load"]
         per = ", ".join(f"{k} {v}" for k, v in ld["perception"]["requests"].items()) or "none answered"
-        con.print(Text(f"  {'load':<12}{ld['cpu_processes']} busy processes on {ld['cores']} cores (load average "
-                       f"{ld['loadavg_1m']}); perception requests: {per}", style="dim"))
+        con.print(Text(f"  {'load':<12}{ld['cpu_processes']} busy processes on {ld['cores']} cores (1-min load "
+                       f"average {ld['loadavg_1m_before']} before, {ld['loadavg_1m']} at the end); perception "
+                       f"requests: {per}", style="dim"))
         for name, why in ld["perception"]["not_answering"].items():
             con.print(Text(f"  {'':<12}{name} not answering: {why}", style="dim"))
     for label, c in [("control", b.control)] + ([("under load", b.loaded["control"])] if b.loaded else []):

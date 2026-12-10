@@ -73,10 +73,12 @@ class Load:
         self._stop = threading.Event()
         self._procs: list = []
         self._threads: list[threading.Thread] = []
+        self._loadavg_before: float | None = None
         self._loadavg: list[float] = []
         self._t0 = 0.0
 
     def __enter__(self) -> Load:
+        self._loadavg_before = os.getloadavg()[0]
         self._t0 = time.monotonic()
         ctx = mp.get_context("spawn")
         self._mp_stop = ctx.Event()
@@ -137,4 +139,5 @@ class Load:
                 "perception": {"requests": dict(self.requests),
                                "per_s": round(sum(self.requests.values()) / secs, 2) if secs else 0.0,
                                "not_answering": dict(self.errors)},
+                "loadavg_1m_before": round(self._loadavg_before, 2) if self._loadavg_before is not None else None,
                 "loadavg_1m": round(self._loadavg[0], 2) if self._loadavg else None, "seconds": round(secs, 1)}

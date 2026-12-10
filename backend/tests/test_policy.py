@@ -537,6 +537,7 @@ def test_bench_under_load_side_by_side(reference, monkeypatch):
     assert b.load and b.loaded["errors"] == 0 and b.loaded["latency_ms"]["client"]["n"] == 8
     s = b.loaded["load"]
     assert s["cpu_processes"] == 1 and s["perception"]["requests"]["rfdetr"] >= 1
+    assert s["loadavg_1m_before"] is not None and s["loadavg_1m"] is not None
     assert "refused" in s["perception"]["not_answering"]["vggt"] and "vggt" not in s["perception"]["requests"]
     assert b.loaded["control"]["horizon"] == b.control["horizon"]
 
