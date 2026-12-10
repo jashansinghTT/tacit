@@ -1,0 +1,1 @@
+GET /api/robotics/models -> 17 rows

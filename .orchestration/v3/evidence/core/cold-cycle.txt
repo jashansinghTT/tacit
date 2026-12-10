@@ -1,0 +1,593 @@
+# core cold cycle (v3 D30), Thu Dec 10 08:43:23 PM UTC 2026, home /home/jashan/.local/share/tt-robotics-v3/demo-home
+
+$ source ~/tacit/.orchestration/v3/evidence/core/cold-look.sh; tt-robotics status
+# start 20:43:23Z  (branch 928b0e6)
+tt-model-xvla-base-p150-default	Up 26 minutes
+tt-model-cohost-vision-p150	Up About an hour
+tt-model-cohost-speech-blackhole-p150	Up 19 hours
+tt-model-gpt-oss-20b-blackhole-fast-p150	Up 19 hours (unhealthy)
+-- chips (train's chips.board(), read-only):
+Traceback (most recent call last):
+  File "<string>", line 3, in <module>
+TypeError: list indices must be integers or slices, not str
+NAME            MODEL                                     ROLE        CHIPS  HEALTH  ENDPOINT                   UPTIME   GROUP
+xvla-base-p150  changh95/xvla-base-p150                   policy      3      ready   http://127.0.0.1:20000     26m 34s  -
+hamer           HaMeR                                     perception  0      ready   http://127.0.0.1:21000     1h 22m   vision (reference)
+gaze            Gaze-LLE                                  perception  0      ready   http://127.0.0.1:21001     1h 22m   vision (reference)
+rfdetr          RF-DETR                                   perception  0      ready   http://127.0.0.1:21002     1h 22m   vision (reference)
+vggt            VGGT-1B                                   perception  0      ready   http://127.0.0.1:21003     1h 22m   vision (reference)
+whisper         Whisper large-v3                          perception  1      ready   http://127.0.0.1:21010     18h 54m  speech (reference)
+s2pro           S2 Pro                                    -           1      ready   http://127.0.0.1:21011     18h 54m  speech (reference)
+music3          MiniMax Music 3                           -           1      ready   http://127.0.0.1:21012     18h 54m  speech (reference)
+llm             jashansinghTT/gpt-oss-20b-blackhole-fast  -           2      ready   http://127.0.0.1:21020/v1  18h 54m  (reference)
+   Reference app: not running (tt-robotics ui starts it)
+   Free chips: none
+[exit 0] # end 20:43:26Z, 3 s
+
+$ source ~/tacit/.orchestration/v3/evidence/core/cold-look.sh 2>&1 | tail -5; tt-robotics demo vision build
+# start 20:43:32Z  (branch 928b0e6)
+-- chips (train's chips.board(), read-only):
+chip 0: held  model tt-model-cohost-vision-p150
+chip 1: held  model tt-model-cohost-speech-blackhole-p150
+chip 2: held  model tt-model-gpt-oss-20b-blackhole-fast-p150
+chip 3: held  model tt-model-xvla-base-p150-default
+ ✓ tt-model with the co-host runtime  ~/.local/share/tenstorrent/bin/tt-model
+ ✓ changh95/vggt-1b-p150@5904b641  image present
+ ✓ changh95/hamer-p150@843986ed  image present
+ ✓ changh95/gaze-lle-p150@d833eaf3  image present
+ ✓ changh95/rf-detr-p150@4d1ac7a8  image present
+ ✓ co-host image and manifest  tt-model/cohost-vision:636db399fab6  1m 02s
+Vision group built: tt-model/cohost-vision:636db399fab6
+   manifest ~/.local/share/tt-robotics-v3/demo-home/build/cohost-vision/tt_kernel_manifest.json
+[exit 0] # end 20:44:35Z, 63 s
+
+$ # D30 cold cycle: core stops its reference group on chip 0 so demo up can bring it back cold
+tt-robotics stop vision
+# start 20:44:57Z  (branch 928b0e6)
+   Running: tt model stop /home/jashan/.local/share/tt-robotics-v3/demo-home/build/cohost-vision/tt_kernel_manifest.json  (hamer, gaze, rfdetr, vggt)
+Stopping /home/jashan/.local/share/tt-robotics-v3/demo-home/build/cohost-vision/tt_kernel_manifest.json via tt-model …
+stopping tt-model-cohost-vision-p150…
+✓ stopping tt-model-cohost-vision-p150  clean shutdown  4.5s
+  ✓ stopped 1 container(s)
+[exit 0] # end 20:45:03Z, 6 s
+
+$ # D30 cold cycle: core stops its reference group on chip 1 so demo up can bring it back cold
+tt-robotics stop speech
+# start 20:45:08Z  (branch 928b0e6)
+   Running: tt model stop jashansinghTT/cohost-speech-blackhole  (whisper, s2pro, music3)
+Stopping jashansinghTT/cohost-speech-blackhole via tt-model …
+stopping tt-model-cohost-speech-blackhole-p150…
+✓ stopping tt-model-cohost-speech-blackhole-p150  clean shutdown  4.9s
+  ✓ stopped 1 container(s)
+[exit 0] # end 20:45:15Z, 7 s
+
+$ # D30 cold cycle: core stops its reference group on chip 2 so demo up can bring it back cold
+tt-robotics stop llm
+# start 20:45:21Z  (branch 928b0e6)
+   Running: tt model stop jashansinghTT/gpt-oss-20b-blackhole-fast
+Stopping jashansinghTT/gpt-oss-20b-blackhole-fast via tt-model …
+stopping tt-model-gpt-oss-20b-blackhole-fast-p150…
+✓ stopping tt-model-gpt-oss-20b-blackhole-fast-p150  clean shutdown  1.4s
+  ✓ stopped 1 container(s)
+[exit 0] # end 20:45:24Z, 3 s
+
+$ source ~/tacit/.orchestration/v3/evidence/core/cold-look.sh; tt-robotics demo status
+# start 20:45:26Z  (branch 928b0e6)
+tt-model-xvla-base-p150-default	Up 28 minutes
+-- chips (train's chips.board(), read-only):
+chip 0: free
+chip 1: free
+chip 2: free
+chip 3: held  model tt-model-xvla-base-p150-default
+ tt-robotics 2.0.0b2 (928b0e6)
+ home       ~/.local/share/tt-robotics-v3/demo-home
+ app        not running
+ recipe     default · 0 of 9 models answering · degraded: an optional group is not ready
+ chip 0     vision   HaMeR, Gaze-LLE, RF-DETR, VGGT-1B          absent
+ chip 1     speech   Whisper large-v3, S2 Pro, MiniMax Music 3  absent
+ chip 2     llm      gpt-oss-20b                                absent
+ chip 3     gr00t    GR00T N1.7                                 blocked: tt-model-xvla-base-p150-default (xvla-base-p150) holds chip 3  (optional)  (not started by tt-robotics)
+ licences   HaMeR/MANO and VGGT: non-commercial · S2 Pro: Fish Audio Research Licence
+[exit 0] # end 20:45:27Z, 1 s
+
+$ # D30: demo up cold (679.1): every model of the reference stack starts from nothing on chips 0-2
+time tt-robotics demo up
+# start 20:45:31Z  (branch 928b0e6)
+ ✓ recipe default · 4 groups  vision absent, speech absent, llm absent, gr00t blocked
+ ○ gr00t   chip 3  not served (optional): tt-model-xvla-base-p150-default (xvla-base-p150) holds chip 3
+ ✓ tt-model with the co-host runtime and deploy  ~/.local/share/tenstorrent/bin/tt-model
+ ○ vision group already built: tt-model/cohost-vision:636db399fab6
+ ✓ serve vision, speech, llm (tt-model deploy up ~/tacit-wt/v3-core/stacks/reference.yaml)  every instance ready  4m 46s
+ ✓ llm     chip 2  ready
+ ✓ vision  chip 0  ready
+ ✓ speech  chip 1  ready
+ ✓ app  http://127.0.0.1:8711  7.0s
+The reference app is running: http://127.0.0.1:8711
+   An example of what the chips do together (teach a robot by showing it), not a product.
+   Licences: HaMeR/MANO and VGGT: non-commercial · S2 Pro: Fish Audio Research Licence
+
+real	4m54.252s
+user	0m2.824s
+sys	0m0.793s
+[exit 0] # end 20:50:25Z, 294 s
+
+$ tt-robotics status; curl -s -o /dev/null -w "app http://127.0.0.1:8711/ -> %{http_code}\n" http://127.0.0.1:8711/; curl -s http://127.0.0.1:8711/api/health -m 5 | head -c 300; echo
+# start 20:50:43Z  (branch 928b0e6)
+NAME            MODEL                                     ROLE        CHIPS  HEALTH  ENDPOINT                   UPTIME   GROUP
+xvla-base-p150  changh95/xvla-base-p150                   policy      3      ready   http://127.0.0.1:20000     33m 54s  -
+hamer           HaMeR                                     perception  0      ready   http://127.0.0.1:21000     5m 11s   vision (reference)
+gaze            Gaze-LLE                                  perception  0      ready   http://127.0.0.1:21001     5m 11s   vision (reference)
+rfdetr          RF-DETR                                   perception  0      busy    http://127.0.0.1:21002     5m 11s   vision (reference)
+vggt            VGGT-1B                                   perception  0      ready   http://127.0.0.1:21003     5m 11s   vision (reference)
+whisper         Whisper large-v3                          perception  1      ready   http://127.0.0.1:21010     5m 10s   speech (reference)
+s2pro           S2 Pro                                    -           1      ready   http://127.0.0.1:21011     5m 10s   speech (reference)
+music3          MiniMax Music 3                           -           1      ready   http://127.0.0.1:21012     5m 10s   speech (reference)
+llm             jashansinghTT/gpt-oss-20b-blackhole-fast  -           2      ready   http://127.0.0.1:21020/v1  5m 09s   (reference)
+   rfdetr: busy, running a request on the chip
+   Reference app: running at http://127.0.0.1:8711
+   Free chips: none
+app http://127.0.0.1:8711/ -> 200
+{"ok":true,"version":"2.0.0b2","home":"/home/jashan/.local/share/tt-robotics-v3/demo-home","data":"/home/jashan/.local/share/tt-robotics-v3/demo-home/data","recipe":"default","pid":2061292}
+[exit 0] # end 20:50:44Z, 1 s
+
+$ tt-robotics demo up --json | python3 -c "import json,sys; d=json.load(sys.stdin); print({k: d.get(k) for k in (\"already_running\", \"started\", \"reused\", \"url\")})"
+# start 20:50:47Z  (branch 928b0e6)
+ ✓ recipe default · 4 groups  vision ready, speech ready, llm ready, gr00t blocked
+ ○ gr00t   chip 3  not served (optional): tt-model-xvla-base-p150-default (xvla-base-p150) holds chip 3
+The reference app is already running: http://127.0.0.1:8711
+   An example of what the chips do together (teach a robot by showing it), not a product.
+   Licences: HaMeR/MANO and VGGT: non-commercial · S2 Pro: Fish Audio Research Licence
+{'already_running': True, 'started': [], 'reused': ['vision', 'speech', 'llm'], 'url': 'http://127.0.0.1:8711'}
+[exit 0] # end 20:50:47Z, 0 s
+
+$ # D30 (679.2): demo down stops what demo up started: the three groups (tt-model deploy down) and the app
+time tt-robotics demo down; source ~/tacit/.orchestration/v3/evidence/core/cold-look.sh; ss -ltn | grep -c ":8711 " ; pgrep -af "tt_robotics|uvicorn" | grep -v pgrep | grep demo-home || echo "no demo-home process"
+# start 20:50:50Z  (branch 928b0e6)
+ ✓ app  stopped
+ ✓ llm     stop  tt-model deploy down (llm)  3.0s
+ ✓ speech  stop  tt-model deploy down (speech)  4.2s
+ ✓ vision  stop  tt-model deploy down (vision)  3.3s
+
+real	0m11.002s
+user	0m0.803s
+sys	0m0.168s
+tt-model-xvla-base-p150-default	Up 34 minutes
+-- chips (train's chips.board(), read-only):
+chip 0: free
+chip 1: free
+chip 2: free
+chip 3: held  model tt-model-xvla-base-p150-default
+0
+no demo-home process
+[exit 0] # end 20:51:01Z, 11 s
+
+$ # D30 (674.3): one instance cannot come up (llm: a flag vLLM does not know) -> tt-model rolls the whole run back, one card names it
+cat ~/tacit/.orchestration/v3/evidence/core/fault.yaml | grep -v "^#"; time tt-robotics serve --stack ~/tacit/.orchestration/v3/evidence/core/fault.yaml; echo "exit of serve: $?"; source ~/tacit/.orchestration/v3/evidence/core/cold-look.sh
+# start 20:51:06Z  (branch 928b0e6)
+deployment: fault
+instances:
+  - {name: vision, model: tt-robotics/cohost-vision, profile: p150, chips: [0], port: 21000}
+  - {name: llm, model: jashansinghTT/gpt-oss-20b-blackhole-fast, profile: p150, chips: [2], port: 21020,
+     args: ["--tt-robotics-fault-injection"]}
+ ◉ vision     chip 0  to start: tt-robotics/cohost-vision
+ ◉ llm        chip 2  to start: jashansinghTT/gpt-oss-20b-blackhole-fast
+     NAME    MODEL                                                                                           PROFILE  CHIPS  ENDPOINT
+     vision  /home/jashan/.local/share/tt-robotics-v3/demo-home/build/cohost-vision/tt_kernel_manifest.json  p150     0      http://127.0.0.1:21000
+     llm     jashansinghTT/gpt-oss-20b-blackhole-fast                                                        p150     2      http://127.0.0.1:21020
+   weights changh95/hamer-weights@e8217b46…
+   ✓ weights changh95/hamer-weights@e8217b46
+   /home/jashan/.cache/huggingface/hub/models--changh95--hamer-weights/snapshots/e8217b46d54b4e8afaaf0dd6efb6b62341c97d32
+   weights changh95/gaze-lle-weights@f83e53f0…
+   ✓ weights changh95/gaze-lle-weights@f83e53f0
+   /home/jashan/.cache/huggingface/hub/models--changh95--gaze-lle-weights/snapshots/f83e53f0f17dd2175f31ceaf9fa650044147ada1
+   weights Roboflow/rf-detr-base@7b95b089…
+   ✓ weights Roboflow/rf-detr-base@7b95b089
+   /home/jashan/.cache/huggingface/hub/models--Roboflow--rf-detr-base/snapshots/7b95b089788e6c7db56d5ea9b0a07ca08ea6ac0a
+   weights facebook/VGGT-1B@860abec7…
+   ✓ weights facebook/VGGT-1B@860abec7  /home/jashan/.cache/huggingface/hub/models--facebook--VGGT-1B/snapshots/860abec7937da0a4c03c41d3c269c366e82abdf9
+     ✓ host ready  docker 29.8.0 · tt devices · hugepages
+     ✓ image tt-model/cohost-vision:636db399fab6
+     ✓ container started
+     → endpoint (once ready):  http://127.0.0.1:21000
+     → follow the boot:        tt-model logs
+     /home/jashan/.local/share/tt-robotics-v3/demo-home/build/cohost-vision/tt_ke
+     rnel_manifest.json --name vision -f
+   weights openai/gpt-oss-20b@6cee5e81…
+   ✓ weights openai/gpt-oss-20b@6cee5e81
+   /home/jashan/.cache/huggingface/hub/models--openai--gpt-oss-20b/snapshots/6cee5e81ee83917806bbde320786a8fb61efebee
+     ✓ host ready  docker 29.8.0 · tt devices · hugepages
+     ✓ image tt-model/gpt-oss-20b-fast:1773301189d9-dp
+     ✓ container started
+     → endpoint (once ready):  http://127.0.0.1:21020
+     → follow the boot:        tt-model logs
+     jashansinghTT/gpt-oss-20b-blackhole-fast --name llm -f
+   waiting for 2 instance(s) to be ready…
+   stopping tt-model-cohost-vision-p150.vision…
+   ✓ stopping tt-model-cohost-vision-p150.vision  clean shutdown  3.2s
+   ✗ waiting for 2 instance(s) to be ready  llm did not come up  12.6s
+     ○ nothing running
+     ✓ stopped 1 container(s)
+     ✗ llm: the container exited before the server was ready
+       The engine stopped during boot. The reason is in what it printed on the
+     way out.
+       log · api_server.py: error: unrecognized arguments:
+     --tt-robotics-fault-injection
+       try:
+         full log:  tt-model logs jashansinghTT/gpt-oss-20b-blackhole-fast
+       last output:
+                              [--weight-transfer-config WEIGHT_TRANSFER_CONFIG]
+                              [--disable-log-stats] [--aggregate-engine-logging]
+                              [--fail-on-environ-validation |
+     --no-fail-on-environ-validation]
+                              [--shutdown-timeout SHUTDOWN_TIMEOUT]
+                              [--gdn-prefill-backend {flashinfer,triton,cutedsl}]
+                              [--enable-log-requests | --no-enable-log-requests]
+                              [model_tag]
+         api_server.py: error: unrecognized arguments:
+     --tt-robotics-fault-injection
+   fault: llm did not come up; stopped the deployment (pass --keep-going to keep the instances that did)
+╭─ ✗ vision, llm did not come up ─────────────────────────────────────────────────────────────────────────╮
+│                                                                                                         │
+│  fault: llm did not come up; stopped the deployment (pass --keep-going to keep the instances that did)  │
+│  tt-model stopped what this run started; what ran before keeps running.                                 │
+│  → Read tt-model's output: less ~/.local/share/tt-robotics-v3/demo-home/logs/stack-fault.log            │
+│  → Try again: tt-robotics serve --stack /home/jashan/tacit/.orchestration/v3/evidence/core/fault.yaml   │
+│  Log: /home/jashan/.local/share/tt-robotics-v3/demo-home/logs/stack-fault.log                           │
+│                                                                                                         │
+╰─────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+
+real	0m14.314s
+user	0m1.170s
+sys	0m0.396s
+exit of serve: 1
+tt-model-xvla-base-p150-default	Up 34 minutes
+-- chips (train's chips.board(), read-only):
+chip 0: free
+chip 1: free
+chip 2: free
+chip 3: held  model tt-model-xvla-base-p150-default
+[exit 0] # end 20:51:20Z, 14 s
+
+$ # D30 (674.3) again on d0f0676: the card names the failed instance only
+time tt-robotics serve --stack ~/tacit/.orchestration/v3/evidence/core/fault.yaml --json | python3 -c "import json,sys; d=json.load(sys.stdin); e=d[\"error\"]; print(d[\"ok\"], d[\"instance\"], \"|\", e[\"cause\"], \"|\", e[\"consequence\"])"; echo "exit of serve: ${PIPESTATUS[0]}"; source ~/tacit/.orchestration/v3/evidence/core/cold-look.sh
+# start 20:51:51Z  (branch d0f0676)
+ ◉ vision     chip 0  to start: tt-robotics/cohost-vision
+ ◉ llm        chip 2  to start: jashansinghTT/gpt-oss-20b-blackhole-fast
+     NAME    MODEL                                                                                           PROFILE  CHIPS  ENDPOINT
+     vision  /home/jashan/.local/share/tt-robotics-v3/demo-home/build/cohost-vision/tt_kernel_manifest.json  p150     0      http://127.0.0.1:21000
+     llm     jashansinghTT/gpt-oss-20b-blackhole-fast                                                        p150     2      http://127.0.0.1:21020
+   weights changh95/hamer-weights@e8217b46…
+   ✓ weights changh95/hamer-weights@e8217b46
+   /home/jashan/.cache/huggingface/hub/models--changh95--hamer-weights/snapshots/e8217b46d54b4e8afaaf0dd6efb6b62341c97d32
+   weights changh95/gaze-lle-weights@f83e53f0…
+   ✓ weights changh95/gaze-lle-weights@f83e53f0
+   /home/jashan/.cache/huggingface/hub/models--changh95--gaze-lle-weights/snapshots/f83e53f0f17dd2175f31ceaf9fa650044147ada1
+   weights Roboflow/rf-detr-base@7b95b089…
+   ✓ weights Roboflow/rf-detr-base@7b95b089
+   /home/jashan/.cache/huggingface/hub/models--Roboflow--rf-detr-base/snapshots/7b95b089788e6c7db56d5ea9b0a07ca08ea6ac0a
+   weights facebook/VGGT-1B@860abec7…
+   ✓ weights facebook/VGGT-1B@860abec7  /home/jashan/.cache/huggingface/hub/models--facebook--VGGT-1B/snapshots/860abec7937da0a4c03c41d3c269c366e82abdf9
+     ✓ host ready  docker 29.8.0 · tt devices · hugepages
+     ✓ image tt-model/cohost-vision:636db399fab6
+     ✓ container started
+     → endpoint (once ready):  http://127.0.0.1:21000
+     → follow the boot:        tt-model logs
+     /home/jashan/.local/share/tt-robotics-v3/demo-home/build/cohost-vision/tt_ke
+     rnel_manifest.json --name vision -f
+   weights openai/gpt-oss-20b@6cee5e81…
+   ✓ weights openai/gpt-oss-20b@6cee5e81
+   /home/jashan/.cache/huggingface/hub/models--openai--gpt-oss-20b/snapshots/6cee5e81ee83917806bbde320786a8fb61efebee
+     ✓ host ready  docker 29.8.0 · tt devices · hugepages
+     ✓ image tt-model/gpt-oss-20b-fast:1773301189d9-dp
+     ✓ container started
+     → endpoint (once ready):  http://127.0.0.1:21020
+     → follow the boot:        tt-model logs
+     jashansinghTT/gpt-oss-20b-blackhole-fast --name llm -f
+   waiting for 2 instance(s) to be ready…
+   stopping tt-model-cohost-vision-p150.vision…
+   ✓ stopping tt-model-cohost-vision-p150.vision  clean shutdown  4.0s
+   ✗ waiting for 2 instance(s) to be ready  llm did not come up  12.4s
+     ○ nothing running
+     ✓ stopped 1 container(s)
+     ✗ llm: the container exited before the server was ready
+       The engine stopped during boot. The reason is in what it printed on the
+     way out.
+       log · api_server.py: error: unrecognized arguments:
+     --tt-robotics-fault-injection
+       try:
+         full log:  tt-model logs jashansinghTT/gpt-oss-20b-blackhole-fast
+       last output:
+                              [--weight-transfer-config WEIGHT_TRANSFER_CONFIG]
+                              [--disable-log-stats] [--aggregate-engine-logging]
+                              [--fail-on-environ-validation |
+     --no-fail-on-environ-validation]
+                              [--shutdown-timeout SHUTDOWN_TIMEOUT]
+                              [--gdn-prefill-backend {flashinfer,triton,cutedsl}]
+                              [--enable-log-requests | --no-enable-log-requests]
+                              [model_tag]
+         api_server.py: error: unrecognized arguments:
+     --tt-robotics-fault-injection
+   fault: llm did not come up; stopped the deployment (pass --keep-going to keep the instances that did)
+╭─ ✗ llm did not come up ─────────────────────────────────────────────────────────────────────────────────╮
+│                                                                                                         │
+│  fault: llm did not come up; stopped the deployment (pass --keep-going to keep the instances that did)  │
+│  tt-model stopped what this run started; what ran before keeps running.                                 │
+│  → Read tt-model's output: less ~/.local/share/tt-robotics-v3/demo-home/logs/stack-fault.log            │
+│  → Try again: tt-robotics serve --stack /home/jashan/tacit/.orchestration/v3/evidence/core/fault.yaml   │
+│  Log: /home/jashan/.local/share/tt-robotics-v3/demo-home/logs/stack-fault.log                           │
+│                                                                                                         │
+╰─────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+False llm | llm did not come up | tt-model stopped what this run started; what ran before keeps running.
+
+real	0m14.160s
+user	0m1.205s
+sys	0m0.394s
+exit of serve: 1
+tt-model-xvla-base-p150-default	Up 35 minutes
+-- chips (train's chips.board(), read-only):
+chip 0: free
+chip 1: free
+chip 2: free
+chip 3: held  model tt-model-xvla-base-p150-default
+[exit 0] # end 20:52:05Z, 14 s
+
+$ # D30 (674.3): --keep-going keeps what came up (vision), stops the failed one (llm), exits 1
+time tt-robotics serve --stack ~/tacit/.orchestration/v3/evidence/core/fault.yaml --keep-going --json | python3 -c "import json,sys; d=json.load(sys.stdin); e=d[\"error\"]; print(d[\"ok\"], d[\"instance\"], \"|\", e[\"cause\"], \"|\", e[\"consequence\"])"; echo "exit of serve: ${PIPESTATUS[0]}"; source ~/tacit/.orchestration/v3/evidence/core/cold-look.sh; tt-robotics status --stack ~/tacit/.orchestration/v3/evidence/core/fault.yaml --json | python3 -c "import json,sys; d=json.load(sys.stdin); [print(i[\"name\"], i[\"state\"], i[\"container\"], \"started_by_stack=\", i[\"started_by_stack\"]) for i in d[\"instances\"]]"
+# start 20:52:10Z  (branch d0f0676)
+ ◉ vision     chip 0  to start: tt-robotics/cohost-vision
+ ◉ llm        chip 2  to start: jashansinghTT/gpt-oss-20b-blackhole-fast
+     NAME    MODEL                                                                                           PROFILE  CHIPS  ENDPOINT
+     vision  /home/jashan/.local/share/tt-robotics-v3/demo-home/build/cohost-vision/tt_kernel_manifest.json  p150     0      http://127.0.0.1:21000
+     llm     jashansinghTT/gpt-oss-20b-blackhole-fast                                                        p150     2      http://127.0.0.1:21020
+   weights changh95/hamer-weights@e8217b46…
+   ✓ weights changh95/hamer-weights@e8217b46
+   /home/jashan/.cache/huggingface/hub/models--changh95--hamer-weights/snapshots/e8217b46d54b4e8afaaf0dd6efb6b62341c97d32
+   weights changh95/gaze-lle-weights@f83e53f0…
+   ✓ weights changh95/gaze-lle-weights@f83e53f0
+   /home/jashan/.cache/huggingface/hub/models--changh95--gaze-lle-weights/snapshots/f83e53f0f17dd2175f31ceaf9fa650044147ada1
+   weights Roboflow/rf-detr-base@7b95b089…
+   ✓ weights Roboflow/rf-detr-base@7b95b089
+   /home/jashan/.cache/huggingface/hub/models--Roboflow--rf-detr-base/snapshots/7b95b089788e6c7db56d5ea9b0a07ca08ea6ac0a
+   weights facebook/VGGT-1B@860abec7…
+   ✓ weights facebook/VGGT-1B@860abec7  /home/jashan/.cache/huggingface/hub/models--facebook--VGGT-1B/snapshots/860abec7937da0a4c03c41d3c269c366e82abdf9
+     ✓ host ready  docker 29.8.0 · tt devices · hugepages
+     ✓ image tt-model/cohost-vision:636db399fab6
+     ✓ container started
+     → endpoint (once ready):  http://127.0.0.1:21000
+     → follow the boot:        tt-model logs
+     /home/jashan/.local/share/tt-robotics-v3/demo-home/build/cohost-vision/tt_ke
+     rnel_manifest.json --name vision -f
+   weights openai/gpt-oss-20b@6cee5e81…
+   ✓ weights openai/gpt-oss-20b@6cee5e81
+   /home/jashan/.cache/huggingface/hub/models--openai--gpt-oss-20b/snapshots/6cee5e81ee83917806bbde320786a8fb61efebee
+     ✓ host ready  docker 29.8.0 · tt devices · hugepages
+     ✓ image tt-model/gpt-oss-20b-fast:1773301189d9-dp
+     ✓ container started
+     → endpoint (once ready):  http://127.0.0.1:21020
+     → follow the boot:        tt-model logs
+     jashansinghTT/gpt-oss-20b-blackhole-fast --name llm -f
+   waiting for 2 instance(s) to be ready…
+   ✗ waiting for 2 instance(s) to be ready  llm did not come up  38.1s
+     ✗ llm: the container exited before the server was ready
+       The engine stopped during boot. The reason is in what it printed on the
+     way out.
+       log · api_server.py: error: unrecognized arguments:
+     --tt-robotics-fault-injection
+       try:
+         full log:  tt-model logs jashansinghTT/gpt-oss-20b-blackhole-fast
+       last output:
+                              [--weight-transfer-config WEIGHT_TRANSFER_CONFIG]
+                              [--disable-log-stats] [--aggregate-engine-logging]
+                              [--fail-on-environ-validation |
+     --no-fail-on-environ-validation]
+                              [--shutdown-timeout SHUTDOWN_TIMEOUT]
+                              [--gdn-prefill-backend {flashinfer,triton,cutedsl}]
+                              [--enable-log-requests | --no-enable-log-requests]
+                              [model_tag]
+         api_server.py: error: unrecognized arguments:
+     --tt-robotics-fault-injection
+     ○ nothing running
+     ✓ fault: 1 of 2 instance(s) ready
+   fault: llm did not come up and were stopped; kept the rest (--keep-going)
+     NAME    MODEL                                                                                           PROFILE  CHIPS  ENDPOINT
+     vision  /home/jashan/.local/share/tt-robotics-v3/demo-home/build/cohost-vision/tt_kernel_manifest.json  p150     0      http://127.0.0.1:21000
+╭─ ✗ llm did not come up ────────────────────────────────────────────────────────────────────────────────╮
+│                                                                                                        │
+│  fault: llm did not come up and were stopped; kept the rest (--keep-going)                             │
+│  The instances that came up keep running; the ones that failed were stopped.                           │
+│  → Read tt-model's output: less ~/.local/share/tt-robotics-v3/demo-home/logs/stack-fault.log           │
+│  → Try again: tt-robotics serve --stack /home/jashan/tacit/.orchestration/v3/evidence/core/fault.yaml  │
+│  Log: /home/jashan/.local/share/tt-robotics-v3/demo-home/logs/stack-fault.log                          │
+│                                                                                                        │
+╰────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+False llm | llm did not come up | The instances that came up keep running; the ones that failed were stopped.
+
+real	0m40.111s
+user	0m1.218s
+sys	0m0.360s
+exit of serve: 1
+tt-model-cohost-vision-p150.vision	Up 39 seconds
+tt-model-xvla-base-p150-default	Up 36 minutes
+-- chips (train's chips.board(), read-only):
+chip 0: held  model tt-model-cohost-vision-p150.vision
+chip 1: free
+chip 2: free
+chip 3: held  model tt-model-xvla-base-p150-default
+vision running tt-model-cohost-vision-p150.vision started_by_stack= True
+llm absent None started_by_stack= False
+[exit 0] # end 20:52:51Z, 41 s
+
+$ # D30 (674.5, 677.3): stop --stack stops what this stack started (vision) and nothing else (X-VLA keeps running)
+time tt-robotics stop --stack ~/tacit/.orchestration/v3/evidence/core/fault.yaml; source ~/tacit/.orchestration/v3/evidence/core/cold-look.sh
+# start 20:52:55Z  (branch d0f0676)
+   stopping tt-model-cohost-vision-p150.vision…
+   ✓ stopping tt-model-cohost-vision-p150.vision  clean shutdown  2.1s
+     ✓ stopped 1 container(s)
+ ✓ vision     stopped
+
+real	0m2.695s
+user	0m0.499s
+sys	0m0.098s
+tt-model-xvla-base-p150-default	Up 36 minutes
+-- chips (train's chips.board(), read-only):
+chip 0: free
+chip 1: free
+chip 2: free
+chip 3: held  model tt-model-xvla-base-p150-default
+[exit 0] # end 20:52:58Z, 3 s
+
+$ # D30 (674.2, 676.2 cold): serve --stack reference starts all three instances with one deploy up; exit 0 only when every endpoint answers
+time tt-robotics serve --stack reference; echo "exit of serve: $?"; source ~/tacit/.orchestration/v3/evidence/core/cold-look.sh
+# start 20:53:07Z  (branch d0f0676)
+ ◉ vision     chip 0  to start: tt-robotics/cohost-vision
+ ◉ speech     chip 1  to start: jashansinghTT/cohost-speech-blackhole
+ ◉ llm        chip 2  to start: jashansinghTT/gpt-oss-20b-blackhole-fast
+     NAME    MODEL                                                                                           PROFILE  CHIPS  ENDPOINT
+     vision  /home/jashan/.local/share/tt-robotics-v3/demo-home/build/cohost-vision/tt_kernel_manifest.json  p150     0      http://127.0.0.1:21000
+     speech  jashansinghTT/cohost-speech-blackhole                                                           p150     1      http://127.0.0.1:21010
+     llm     jashansinghTT/gpt-oss-20b-blackhole-fast                                                        p150     2      http://127.0.0.1:21020
+   weights changh95/hamer-weights@e8217b46…
+   ✓ weights changh95/hamer-weights@e8217b46
+   /home/jashan/.cache/huggingface/hub/models--changh95--hamer-weights/snapshots/e8217b46d54b4e8afaaf0dd6efb6b62341c97d32
+   weights changh95/gaze-lle-weights@f83e53f0…
+   ✓ weights changh95/gaze-lle-weights@f83e53f0
+   /home/jashan/.cache/huggingface/hub/models--changh95--gaze-lle-weights/snapshots/f83e53f0f17dd2175f31ceaf9fa650044147ada1
+   weights Roboflow/rf-detr-base@7b95b089…
+   ✓ weights Roboflow/rf-detr-base@7b95b089
+   /home/jashan/.cache/huggingface/hub/models--Roboflow--rf-detr-base/snapshots/7b95b089788e6c7db56d5ea9b0a07ca08ea6ac0a
+   weights facebook/VGGT-1B@860abec7…
+   ✓ weights facebook/VGGT-1B@860abec7  /home/jashan/.cache/huggingface/hub/models--facebook--VGGT-1B/snapshots/860abec7937da0a4c03c41d3c269c366e82abdf9
+     ✓ host ready  docker 29.8.0 · tt devices · hugepages
+     ✓ image tt-model/cohost-vision:636db399fab6
+     ✓ container started
+     → endpoint (once ready):  http://127.0.0.1:21000
+     → follow the boot:        tt-model logs
+     /home/jashan/.local/share/tt-robotics-v3/demo-home/build/cohost-vision/tt_ke
+     rnel_manifest.json --name vision -f
+   weights fishaudio/s2-pro@1de9996b…
+   ✓ weights fishaudio/s2-pro@1de9996b  /home/jashan/.cache/huggingface/hub/models--fishaudio--s2-pro/snapshots/1de9996b6be38b745688de084d87a5633f714e4e
+   weights openai/whisper-large-v3@06f233fe…
+   ✓ weights openai/whisper-large-v3@06f233fe
+   /home/jashan/.cache/huggingface/hub/models--openai--whisper-large-v3/snapshots/06f233fe06e710322aca913c1bc4249a0d71fce1
+   weights MiniMaxAI/MiniMax-Music3@fbdf52fb…
+   ✓ weights MiniMaxAI/MiniMax-Music3@fbdf52fb
+   /home/jashan/.cache/huggingface/hub/models--MiniMaxAI--MiniMax-Music3/snapshots/fbdf52fbaaca799592917417eb05f1899f1255ec
+     ✓ host ready  docker 29.8.0 · tt devices · hugepages
+     ✓ image tt-model/cohost-speech-blackhole:1fec826b8447
+     ✓ container started
+     → endpoint (once ready):  http://127.0.0.1:21010
+     → follow the boot:        tt-model logs
+     jashansinghTT/cohost-speech-blackhole --name speech -f
+   weights openai/gpt-oss-20b@6cee5e81…
+   ✓ weights openai/gpt-oss-20b@6cee5e81
+   /home/jashan/.cache/huggingface/hub/models--openai--gpt-oss-20b/snapshots/6cee5e81ee83917806bbde320786a8fb61efebee
+     ✓ host ready  docker 29.8.0 · tt devices · hugepages
+     ✓ image tt-model/gpt-oss-20b-fast:1773301189d9-dp
+     ✓ container started
+     → endpoint (once ready):  http://127.0.0.1:21020
+     → follow the boot:        tt-model logs
+     jashansinghTT/gpt-oss-20b-blackhole-fast --name llm -f
+   waiting for 3 instance(s) to be ready…
+   ✓ waiting for 3 instance(s) to be ready  3m 55s
+     ✓ reference: 3 of 3 instance(s) ready
+     NAME    MODEL                                                                                           PROFILE  CHIPS  ENDPOINT
+     vision  /home/jashan/.local/share/tt-robotics-v3/demo-home/build/cohost-vision/tt_kernel_manifest.json  p150     0      http://127.0.0.1:21000
+     speech  jashansinghTT/cohost-speech-blackhole                                                           p150     1      http://127.0.0.1:21010
+     llm     jashansinghTT/gpt-oss-20b-blackhole-fast                                                        p150     2      http://127.0.0.1:21020
+NAME     MODEL                                     ROLE        CHIPS  HEALTH  ENDPOINT                   UPTIME  GROUP
+hamer    HaMeR                                     perception  0      ready   http://127.0.0.1:21000     3m 57s  vision (reference)
+gaze     Gaze-LLE                                  perception  0      ready   http://127.0.0.1:21001     3m 57s  vision (reference)
+rfdetr   RF-DETR                                   perception  0      ready   http://127.0.0.1:21002     3m 57s  vision (reference)
+vggt     VGGT-1B                                   perception  0      ready   http://127.0.0.1:21003     3m 57s  vision (reference)
+whisper  Whisper large-v3                          perception  1      ready   http://127.0.0.1:21010     3m 57s  speech (reference)
+s2pro    S2 Pro                                    -           1      ready   http://127.0.0.1:21011     3m 57s  speech (reference)
+music3   MiniMax Music 3                           -           1      ready   http://127.0.0.1:21012     3m 57s  speech (reference)
+llm      jashansinghTT/gpt-oss-20b-blackhole-fast  -           2      ready   http://127.0.0.1:21020/v1  3m 56s  (reference)
+Stack reference: every instance answers (8 models; started: vision, speech, llm; reused: none)
+   tt-model's output: ~/.local/share/tt-robotics-v3/demo-home/logs/stack-reference.log
+→ Stop what this stack started: tt-robotics stop --stack reference
+
+real	3m58.607s
+user	0m1.961s
+sys	0m0.651s
+exit of serve: 0
+tt-model-gpt-oss-20b-blackhole-fast-p150.llm	Up 3 minutes (health: starting)
+tt-model-cohost-speech-blackhole-p150.speech	Up 3 minutes
+tt-model-cohost-vision-p150.vision	Up 3 minutes
+tt-model-xvla-base-p150-default	Up 40 minutes
+-- chips (train's chips.board(), read-only):
+chip 0: held  model tt-model-cohost-vision-p150.vision
+chip 1: held  model tt-model-cohost-speech-blackhole-p150.speech
+chip 2: held  model tt-model-gpt-oss-20b-blackhole-fast-p150.llm
+chip 3: held  model tt-model-xvla-base-p150-default
+[exit 0] # end 20:57:06Z, 239 s
+
+$ # D30 (674.5, 677.3): stop --stack reference stops every instance this stack started
+time tt-robotics stop --stack reference; source ~/tacit/.orchestration/v3/evidence/core/cold-look.sh
+# start 20:57:10Z  (branch d0f0676)
+   stopping tt-model-cohost-vision-p150.vision…
+   ✓ stopping tt-model-cohost-vision-p150.vision  clean shutdown  3.7s
+     ✓ stopped 1 container(s)
+   stopping tt-model-cohost-speech-blackhole-p150.speech…
+   ✓ stopping tt-model-cohost-speech-blackhole-p150.speech  clean shutdown  2.4s
+     ✓ stopped 1 container(s)
+   stopping tt-model-gpt-oss-20b-blackhole-fast-p150.llm…
+   ✓ stopping tt-model-gpt-oss-20b-blackhole-fast-p150.llm  clean shutdown
+     ✓ stopped 1 container(s)
+ ✓ vision     stopped
+ ✓ speech     stopped
+ ✓ llm        stopped
+
+real	0m7.383s
+user	0m0.582s
+sys	0m0.166s
+tt-model-xvla-base-p150-default	Up 40 minutes
+-- chips (train's chips.board(), read-only):
+chip 0: free
+chip 1: free
+chip 2: free
+chip 3: held  model tt-model-xvla-base-p150-default
+[exit 0] # end 20:57:18Z, 8 s
+
+$ # D30: demo up again (cold, timed); the demo stack is left running
+time tt-robotics demo up; tt-robotics status; source ~/tacit/.orchestration/v3/evidence/core/cold-look.sh
+# start 20:57:20Z  (branch d0f0676)
+ ✓ recipe default · 4 groups  vision absent, speech absent, llm absent, gr00t blocked
+ ○ gr00t   chip 3  not served (optional): tt-model-xvla-base-p150-default (xvla-base-p150) holds chip 3
+ ✓ tt-model with the co-host runtime and deploy  ~/.local/share/tenstorrent/bin/tt-model
+ ○ vision group already built: tt-model/cohost-vision:636db399fab6
+ ✓ serve vision, speech, llm (tt-model deploy up ~/tacit-wt/v3-core/stacks/reference.yaml)  every instance ready  3m 54s
+ ✓ speech  chip 1  ready
+ ✓ llm     chip 2  ready
+ ✓ vision  chip 0  ready
+ ✓ app  http://127.0.0.1:8711  1.8s
+The reference app is running: http://127.0.0.1:8711
+   An example of what the chips do together (teach a robot by showing it), not a product.
+   Licences: HaMeR/MANO and VGGT: non-commercial · S2 Pro: Fish Audio Research Licence
+
+real	3m56.827s
+user	0m2.437s
+sys	0m0.690s
+NAME            MODEL                                     ROLE        CHIPS  HEALTH  ENDPOINT                   UPTIME   GROUP
+xvla-base-p150  changh95/xvla-base-p150                   policy      3      ready   http://127.0.0.1:20000     44m 28s  -
+hamer           HaMeR                                     perception  0      ready   http://127.0.0.1:21000     3m 55s   vision (reference)
+gaze            Gaze-LLE                                  perception  0      busy    http://127.0.0.1:21001     3m 55s   vision (reference)
+rfdetr          RF-DETR                                   perception  0      ready   http://127.0.0.1:21002     3m 55s   vision (reference)
+vggt            VGGT-1B                                   perception  0      ready   http://127.0.0.1:21003     3m 55s   vision (reference)
+whisper         Whisper large-v3                          perception  1      ready   http://127.0.0.1:21010     3m 55s   speech (reference)
+s2pro           S2 Pro                                    -           1      ready   http://127.0.0.1:21011     3m 55s   speech (reference)
+music3          MiniMax Music 3                           -           1      ready   http://127.0.0.1:21012     3m 55s   speech (reference)
+llm             jashansinghTT/gpt-oss-20b-blackhole-fast  -           2      ready   http://127.0.0.1:21020/v1  3m 54s   (reference)
+   gaze: busy, running a request on the chip
+   Reference app: running at http://127.0.0.1:8711
+   Free chips: none
+tt-model-gpt-oss-20b-blackhole-fast-p150.llm	Up 3 minutes (health: starting)
+tt-model-cohost-speech-blackhole-p150.speech	Up 3 minutes
+tt-model-cohost-vision-p150.vision	Up 3 minutes
+tt-model-xvla-base-p150-default	Up 44 minutes
+-- chips (train's chips.board(), read-only):
+chip 0: held  model tt-model-cohost-vision-p150.vision
+chip 1: held  model tt-model-cohost-speech-blackhole-p150.speech
+chip 2: held  model tt-model-gpt-oss-20b-blackhole-fast-p150.llm
+chip 3: held  model tt-model-xvla-base-p150-default
+[exit 0] # end 21:01:18Z, 238 s

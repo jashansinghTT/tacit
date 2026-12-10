@@ -48,6 +48,7 @@ class CheckResult:
     timing_ms: dict[str, float | None] = field(default_factory=lambda: {"client": None, "server": None, "device": None})
     curl: str | None = None
     payload: str | None = None
+    payload_format: str = "contract"          # "server": an adapted server's own wire format (not for --observation)
     notes: list[str] = field(default_factory=list)
 
     def to_dict(self) -> dict:
@@ -182,6 +183,7 @@ def run(client, observation: dict | None = None, payload_dir: Path | None = None
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(json.dumps(client.wire(body)))
         res.payload = str(path)
+        res.payload_format = "contract" if client.contract == "full" else "server"
         res.curl = curl_for(client.url, path)
     try:
         reply = client.predict(body)

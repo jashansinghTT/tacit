@@ -1,40 +1,45 @@
 # Status: core
 
 State: review
-Updated: 2026-12-10 20:32 UTC
+Updated: 2026-12-10 21:13 UTC
 
 ## Works
 
-- On main: slice 1 (675), slice 2 (676), slice 3 (677) and follow-ups (4b94092).
-- Slice 4 in review, `v3/core` **53a21ab** (handoff.md): roles independent of the catalog copy (e7d0781); stacks:
-  `serve/stop/status --stack`, GET /stacks, stack jobs, `stacks/reference.yaml` + `stacks/policy-perception.yaml`
-  in the wheel (2b583a4, lead's OK 19:48Z); the reference app on `stacks/reference.yaml` through `tt-model deploy`
-  with GR00T only `--with-optional` and the reference-app/licence wording (3d15f80); v1 deploy scripts removed and
-  LIFECYCLE.md (9f859a2); one note per blocked optional group (988f95c).
-- ui's asks (lead 20:01Z), in the same review: status rows carry `bundle` (cdbfa89; default for older callers in
-  53a21ab). GET /stacks is ui's shape plus four instance keys (`state`, `container`, `why`, `started_by_stack`).
-  Live, read-only (`bundle-human.txt`, 20:26Z): speech members show `jashansinghTT/cohost-speech-blackhole`, vision
-  members `tacit/cohost-vision` (tt's name for the local package), and both stacks have ui's keys. CONTRACT 1, 3
-  and 4 updated in ~/tacit (uncommitted).
-- main merged (train slice 1, c0d0eaa) at 48cc94c. Two of policy's tests then failed: they build RunningModel
-  without `bundle`. Fixed in running.py, not in their test.
-- Suites on 53a21ab: backend 453 passed / 2 skipped, contract 92 (`suites-53a21ab.txt`).
-- Human passes, nothing stopped or started (D29): `674-human.txt` (20:08Z: status --stack JSON; serve --stack
-  reference reused all, exit 0; policy-perception refused by name: chip 3 held by GR00T N1.5); `679-noncold.txt`
-  (20:05Z: demo up reused the three groups and started a scratch app; second up "already running", started [];
-  down stopped only the app). Evidence: `evidence/core/674-679-human.md`.
-- Policy's capped load run (19:48:18-19:49:37Z) watched: the vision co-host stayed healthy
-  (`vision-watch-policy-load.txt`, 196 samples, no failure). CONTRACT 4 updated in ~/tacit.
-
-- Train's take-chips questions (20:29Z) answered: `evidence/core/answer-train-take-chips.md`. Restore with
-  `serve --stack reference` (by name; it waits for tt-model's ready lines and then probes every endpoint). Stop with
-  `tt model stop <row.target>`, once per container.
+- On main: slices 1-4 and the bundle default (lead merged 1af337a + 14fcf0b at 20:41Z).
+- **Slice 5 in review: `v3/core` 9e0f717** (handoff.md).
+  - `928b0e6`: a stack that reuses an instance on another port now says so: "reused on port 20000, not 21030"
+    (finding a).
+  - `d0f0676`: a rollback's card names only the failed instance.
+  - `9e0f717`: the hard-coded `~/tt-robotics` paths in showreel/, scripts/e2e/, tests/e2e/,
+    web/e2e/v2/qa.config.ts and models/cohost-vision/build.sh (finding b, one commit).
+  - Suites: backend 455 passed / 2 skipped, contract 92, web typecheck and lint (`suites-9e0f717.txt`).
+- **Cold cycle (D30) done, 20:43-21:01Z, no guard refusal** (`evidence/core/cold-cycle.md`, `cold-cycle.txt`).
+  - Cold `demo up` 4m 54s and 3m 57s.
+  - `demo down` 11 s, leaving chips 0-2 free.
+  - Cold `serve --stack reference` 3m 58s, exit 0.
+  - Fault run: rolled back, with a card naming `llm`; `--keep-going` kept vision.
+  - `stop --stack` stopped only what the stack started.
+  - Passed: 679.1, 679.2, 679.3, 674.2, 674.3, 674.5, 676.2, 677.3.
+  - The stack is left running from `~/.local/share/tt-robotics-v3/demo-home`, with the app on :8711. Every card was
+    told at 20:43Z and 21:01Z.
+- Train's `--take-chips` window has run since 21:05Z, from the demo home (no objection from me).
+  - First take: vision and speech were stopped at 21:06Z and restored through the reference stack's `deploy up` in
+    1m 44s.
+  - My read-only check at 21:08:19Z: all nine models ready on chips 0-2, plus X-VLA, with the app on :8711.
+  - The second take, of chips 0,1 (21:11-21:13Z), is done: vision and speech are back on the same chips and ports, as
+    train reports. Its 2-chip training failed in tt-metal fabric placement (tt-metal 0.81.1 does not know this
+    box's motherboard), which is train's to handle.
+  - The third take began at 21:13Z: chips 0-3, so vision, speech, gpt-oss and X-VLA are down for ~3-6 min. I'm not
+    using, serving or stopping anything on chips 0-3, not even a read-only probe, until train says the window is
+    over.
 
 ## Next
 
-1. After review: the cold `demo down`/`up` cycle once through tt when the lead schedules it (D29): 679.1, 679.2,
-   674.2/674.3 on chips, 674.5, 677.3. If a guard refuses, stop there and report its wording.
-2. Then: anything left on 706 (code) and whatever the lead routes to core.
+1. The lead's priority (20:58Z): `jobs.run_command` keeps a failed command's stdout JSON as `job.result` (policy's,
+   data's, and qa's F2 crash). Then the vision-manifest fix (lead said yes), as its own SHA with tests.
+2. Serve job findings (20:41:46Z): stream tt's progress into the job log; add `/v1` to the endpoint only for
+   models that serve the OpenAI API (676.UI). Then qa's CLI-side F4-F7 nits (ragged `--help` line breaks), my call.
+3. Whatever else the lead routes to core.
 
 ## Blockers
 
@@ -42,14 +47,14 @@ None.
 
 ## For the lead
 
-- Proposed fix, waiting for the lead's yes (not started): the vision co-host's stop target and its restore read the
-  manifest from `$TT_ROBOTICS_HOME/build` only (only `~/.tacit` has it), so from another home tt is handed
-  `tacit/cohost-vision` and refuses it. The fix: also look in `~/.tt-robotics` and `~/.tacit`, matching the
-  container's label. It can go on top of 53a21ab or into the next slice.
-- Hard-coded `~/tt-robotics` paths and references to the removed scripts outside my scope: listed in handoff.md.
-- Cold-cycle plan in handoff.md.
+- After 9e0f717 the next `demo up` in the demo home rebuilds the vision image (~1 min), because build.sh is one of
+  its inputs. The running stack is not touched.
+- `msg.sh` started cli, data, policy and train in tmux when the cycle notices reached them.
+- Docs that still name `~/tt-robotics` (outside finding b's list) are listed in the slice 4 evidence.
 
 ## Needs the user
 
 - tt-cli: `tt model list`/`tt serve` probe with tt-smi without a timeout (draft in `tickets/tt-cli-smi-timeout.md`).
 - tt-cohost's owner: a co-host can wedge under bursts of concurrent requests (`evidence/core/vision-cohost-hang.md`).
+- tt-model's owner: the gpt-oss package's docker healthcheck probes :8000 inside the container, while serve/deploy
+  move the server to the instance's port, so docker shows "unhealthy" while it serves (`evidence/core/cold-cycle.md`).

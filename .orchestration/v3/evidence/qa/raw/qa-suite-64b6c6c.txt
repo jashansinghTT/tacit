@@ -1,0 +1,8 @@
+Thu Dec 10 09:01:51 PM UTC 2026
+
+=========================== short test summary info ============================
+SKIPPED [1] tests/e2e/v3/test_674_679_stacks_demo.py:90: starts or stops models: only the chip owner runs it (QA_HARDWARE_OWNER=1)
+SKIPPED [1] tests/e2e/v3/test_677_status.py:113: sends sustained requests or trains: QA_LOAD=1 includes it
+SKIPPED [1] tests/e2e/v3/test_680_685_train_sim.py:57: sends sustained requests or trains: QA_LOAD=1 includes it
+======================== 37 passed, 3 skipped in 17.78s ========================
+Thu Dec 10 09:02:09 PM UTC 2026

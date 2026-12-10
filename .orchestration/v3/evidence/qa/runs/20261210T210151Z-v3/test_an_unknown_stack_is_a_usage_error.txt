@@ -1,0 +1,8 @@
+$ /home/jashan/tacit-wt/v3-qa/.venv/bin/tt-robotics status --stack qa-no-such-stack    # 20261210T210153Z, exit 2, 0.2 s
+╭─ ✗ No stack file qa-no-such-stack ───────────────────────────────────────────╮
+│                                                                              │
+│  Not a file, and not one of the stacks in                                    │
+│  /home/jashan/tacit-wt/v3-qa/stacks: policy-perception, reference            │
+│  Nothing was started or stopped.                                             │
+│                                                                              │
+╰──────────────────────────────────────────────────────────────────────────────╯

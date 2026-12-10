@@ -1,0 +1,10 @@
+Thu Dec 10 08:43:30 PM UTC 2026
+n
+   Running: tt serve changh95/meteor-p150
+warning: changh95/meteor-p150 is not a verified community bundle.
+  Untested: Tenstorrent hasn't run it on hardware, so it may not work.
+  Unreviewed: Tenstorrent hasn't checked its code for security issues.
+  We recommend a verified bundle instead (`tt model list` shows them).
+Serve unverified bundle changh95/meteor-p150? [y/N]: Nothing was served.
+exit 0
+no meteor container

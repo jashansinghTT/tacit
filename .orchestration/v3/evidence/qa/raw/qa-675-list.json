@@ -1,0 +1,252 @@
+{
+  "models": [
+    {
+      "id": "changh95/diffusion-planner-p150",
+      "name": "diffusion planner",
+      "role": "policy",
+      "hardware": [
+        "p150"
+      ],
+      "runs_here": true,
+      "cached": false,
+      "verified": false,
+      "source": "HuggingFace",
+      "size_gb": null,
+      "command": "tt robotics serve changh95/diffusion-planner-p150"
+    },
+    {
+      "id": "changh95/GR00T-N1.5-3B-p150",
+      "name": "GR00T N1.5 3B",
+      "role": "policy",
+      "hardware": [
+        "p150"
+      ],
+      "runs_here": true,
+      "cached": true,
+      "verified": true,
+      "source": "HuggingFace",
+      "size_gb": 5.4,
+      "command": "tt robotics serve changh95/GR00T-N1.5-3B-p150"
+    },
+    {
+      "id": "changh95/GR00T-N1.6-3B-p150",
+      "name": "GR00T N1.6 3B",
+      "role": "policy",
+      "hardware": [
+        "p150"
+      ],
+      "runs_here": true,
+      "cached": true,
+      "verified": true,
+      "source": "HuggingFace",
+      "size_gb": 6.6,
+      "command": "tt robotics serve changh95/GR00T-N1.6-3B-p150"
+    },
+    {
+      "id": "changh95/GR00T-N1.7-3B-p150",
+      "name": "GR00T N1.7 3B",
+      "role": "policy",
+      "hardware": [
+        "p150"
+      ],
+      "runs_here": true,
+      "cached": true,
+      "verified": true,
+      "source": "HuggingFace",
+      "size_gb": 6.9,
+      "command": "tt robotics serve changh95/GR00T-N1.7-3B-p150"
+    },
+    {
+      "id": "changh95/meteor-p150",
+      "name": "meteor",
+      "role": "policy",
+      "hardware": [
+        "p150"
+      ],
+      "runs_here": true,
+      "cached": false,
+      "verified": false,
+      "source": "HuggingFace",
+      "size_gb": null,
+      "command": "tt robotics serve changh95/meteor-p150"
+    },
+    {
+      "id": "changh95/pi05-base-p150",
+      "name": "pi05 base",
+      "role": "policy",
+      "hardware": [
+        "p150"
+      ],
+      "runs_here": true,
+      "cached": false,
+      "verified": false,
+      "source": "HuggingFace",
+      "size_gb": null,
+      "command": "tt robotics serve changh95/pi05-base-p150"
+    },
+    {
+      "id": "changh95/pi05-base-p300x2",
+      "name": "pi05 base",
+      "role": "policy",
+      "hardware": [
+        "p300",
+        "p300x2"
+      ],
+      "runs_here": true,
+      "cached": false,
+      "verified": false,
+      "source": "HuggingFace",
+      "size_gb": null,
+      "command": "tt robotics serve changh95/pi05-base-p300x2"
+    },
+    {
+      "id": "changh95/rdt2-base-p150",
+      "name": "rdt2 base",
+      "role": "policy",
+      "hardware": [
+        "p150"
+      ],
+      "runs_here": true,
+      "cached": false,
+      "verified": false,
+      "source": "HuggingFace",
+      "size_gb": null,
+      "command": "tt robotics serve changh95/rdt2-base-p150"
+    },
+    {
+      "id": "changh95/RLDX-1-PT-IMG-p150",
+      "name": "RLDX 1 PT IMG",
+      "role": "policy",
+      "hardware": [
+        "p150"
+      ],
+      "runs_here": true,
+      "cached": false,
+      "verified": true,
+      "source": "HuggingFace",
+      "size_gb": null,
+      "command": "tt robotics serve changh95/RLDX-1-PT-IMG-p150"
+    },
+    {
+      "id": "changh95/RLDX-1-PT-p150",
+      "name": "RLDX 1 PT",
+      "role": "policy",
+      "hardware": [
+        "p150"
+      ],
+      "runs_here": true,
+      "cached": false,
+      "verified": true,
+      "source": "HuggingFace",
+      "size_gb": null,
+      "command": "tt robotics serve changh95/RLDX-1-PT-p150"
+    },
+    {
+      "id": "changh95/vla-jepa-base-p150",
+      "name": "vla jepa base",
+      "role": "policy",
+      "hardware": [
+        "p150"
+      ],
+      "runs_here": true,
+      "cached": false,
+      "verified": false,
+      "source": "HuggingFace",
+      "size_gb": null,
+      "command": "tt robotics serve changh95/vla-jepa-base-p150"
+    },
+    {
+      "id": "changh95/xvla-base-p150",
+      "name": "xvla base",
+      "role": "policy",
+      "hardware": [
+        "p150"
+      ],
+      "runs_here": true,
+      "cached": true,
+      "verified": true,
+      "source": "HuggingFace",
+      "size_gb": 3.5,
+      "command": "tt robotics serve changh95/xvla-base-p150"
+    },
+    {
+      "id": "changh95/hamer-p150",
+      "name": "HaMeR",
+      "role": "perception",
+      "hardware": [
+        "p150"
+      ],
+      "runs_here": true,
+      "cached": true,
+      "verified": true,
+      "source": "HuggingFace",
+      "size_gb": 2.7,
+      "command": "tt robotics serve changh95/hamer-p150"
+    },
+    {
+      "id": "changh95/gaze-lle-p150",
+      "name": "Gaze-LLE",
+      "role": "perception",
+      "hardware": [
+        "p150"
+      ],
+      "runs_here": true,
+      "cached": true,
+      "verified": true,
+      "source": "HuggingFace",
+      "size_gb": 0.4,
+      "command": "tt robotics serve changh95/gaze-lle-p150"
+    },
+    {
+      "id": "changh95/rf-detr-p150",
+      "name": "RF-DETR",
+      "role": "perception",
+      "hardware": [
+        "p150"
+      ],
+      "runs_here": true,
+      "cached": true,
+      "verified": true,
+      "source": "HuggingFace",
+      "size_gb": 0.1,
+      "command": "tt robotics serve changh95/rf-detr-p150"
+    },
+    {
+      "id": "changh95/vggt-1b-p150",
+      "name": "VGGT-1B",
+      "role": "perception",
+      "hardware": [
+        "p150"
+      ],
+      "runs_here": true,
+      "cached": true,
+      "verified": true,
+      "source": "HuggingFace",
+      "size_gb": 5.0,
+      "command": "tt robotics serve changh95/vggt-1b-p150"
+    },
+    {
+      "id": "jashansinghTT/cohost-speech-blackhole",
+      "name": "Whisper large-v3 (Speech co-host)",
+      "role": "perception",
+      "hardware": [
+        "p150"
+      ],
+      "runs_here": true,
+      "cached": true,
+      "verified": false,
+      "source": "HuggingFace",
+      "size_gb": 11.0,
+      "command": "tt robotics serve jashansinghTT/cohost-speech-blackhole"
+    }
+  ],
+  "catalog": {
+    "device": "p300x2",
+    "command": "tt model list --include-unverified --json --hw p300x2",
+    "fetched_at": 1796935370.7855434,
+    "age_s": 11.5,
+    "stale": false,
+    "error": null,
+    "filter": "pipeline_tag"
+  }
+}

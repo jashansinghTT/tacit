@@ -1,7 +1,7 @@
 # Status: cli
 
 State: done
-Updated: 2026-12-10 19:32 UTC
+Updated: 2026-12-10 21:13 UTC
 
 ## Works
 
@@ -12,6 +12,7 @@ Updated: 2026-12-10 19:32 UTC
 
 ## Next
 
+- train's --take-chips window on chips 0-3 (v3 D30), from 21:05 UTC: cycles 1 (21:08) and 2 (21:13) done, vision and speech restored on chips 0, 1 each time (train reports both 2-chip training runs failed in tt-metal 0.81.1's fabric placement, which does not know this box's motherboard). Cycle 3 started 21:13: chips 0-3 taken (vision, speech, gpt-oss 21020, X-VLA 20000 on chip 3), ~3-6 min down, then back on the same chips and ports. cli uses, serves and stops nothing on chips 0-3 until train says 'window over'; cli has no jobs running. (Earlier, 21:01 UTC: core's cold cycle ended, demo stack back, app :8711, home ~/.local/share/tt-robotics-v3/demo-home.)
 - Nothing until the lead says the final TT-Robotics release tag exists: then a one-line commit bumping the `[tools.tt-robotics]` pin (and `repo` if the org move happened), suite again. Later refreshes of the team's tt are the lead's (`TT_ROBOTICS_REF=<sha> ~/.local/share/tt-robotics-v3/build-integration.sh staging|live`). Reachable by message.
 
 ## Blockers

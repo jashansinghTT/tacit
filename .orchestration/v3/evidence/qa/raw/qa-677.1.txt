@@ -1,0 +1,25 @@
+Thu Dec 10 08:43:35 PM UTC 2026
+tt-robotics: reading the old state directory /home/jashan/.tacit; move it with `mv /home/jashan/.tacit /home/jashan/.tt-robotics` when nothing uses it
+NAME            MODEL                                     ROLE        CHIPS  HEALTH  ENDPOINT                   UPTIME   GROUP
+xvla-base-p150  changh95/xvla-base-p150                   policy      3      ready   http://127.0.0.1:20000     26m 47s  -
+hamer           HaMeR                                     perception  0      ready   http://127.0.0.1:21000     1h 22m   vision (reference)
+gaze            Gaze-LLE                                  perception  0      ready   http://127.0.0.1:21001     1h 22m   vision (reference)
+rfdetr          RF-DETR                                   perception  0      ready   http://127.0.0.1:21002     1h 22m   vision (reference)
+vggt            VGGT-1B                                   perception  0      ready   http://127.0.0.1:21003     1h 22m   vision (reference)
+whisper         Whisper large-v3                          perception  1      ready   http://127.0.0.1:21010     18h 54m  speech (reference)
+s2pro           S2 Pro                                    perception  1      ready   http://127.0.0.1:21011     18h 54m  speech (reference)
+music3          MiniMax Music 3                           perception  1      ready   http://127.0.0.1:21012     18h 54m  speech (reference)
+llm             jashansinghTT/gpt-oss-20b-blackhole-fast  -           2      ready   http://127.0.0.1:21020/v1  18h 54m  (reference)
+   Reference app: running at http://127.0.0.1:8710
+   Free chips: none
+
+real	0m1.485s
+user	0m1.030s
+sys	0m0.121s
+exit 0
+json exit 0
+NAMES                                      STATUS                    PORTS
+tt-model-xvla-base-p150-default            Up 26 minutes             0.0.0.0:20000->20000/tcp, [::]:20000->20000/tcp
+tt-model-cohost-vision-p150                Up About an hour          0.0.0.0:21000-21004->21000-21004/tcp, [::]:21000-21004->21000-21004/tcp
+tt-model-cohost-speech-blackhole-p150      Up 19 hours               0.0.0.0:21010-21013->21010-21013/tcp, [::]:21010-21013->21010-21013/tcp
+tt-model-gpt-oss-20b-blackhole-fast-p150   Up 19 hours (unhealthy)   8000/tcp, 0.0.0.0:21020->21020/tcp, [::]:21020->21020/tcp
