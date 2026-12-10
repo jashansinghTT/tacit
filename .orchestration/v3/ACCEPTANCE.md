@@ -12,12 +12,12 @@ real browser on the real backend (v3 D14).
 
 | # | Done means | How it is checked here | Status |
 |---|---|---|---|
-| 674.1 | The tt-model in use includes `deploy` | tt's pinned tt-model (d121c50) has `deploy up/down/status`; `tt robotics serve --stack` uses that binary | PENDING |
-| 674.2 | Bringing up a deployment file exits 0 only when every endpoint answers | `tt robotics serve --stack stacks/policy-perception.yaml` (X-VLA + the vision co-host; GR00T stalls at load here, D22) (and tt-model-manager's two examples where chips allow) on this box; a deliberately unreachable instance makes it exit non-zero | PENDING |
-| 674.3 | A failed instance rolls the deployment back with one failure card naming it; `--keep-going` keeps the rest | fault-injected instance (bad port or missing model) on the box and in tests | PENDING |
-| 674.4 | Listing a deployment's instances as JSON (chips, port, base URL, health) | `tt robotics status --json` filtered by `--stack FILE` | PENDING |
-| 674.5 | Stopping a deployment stops every instance | `tt robotics stop --stack FILE`, then `docker ps` shows none of them | PENDING |
-| 674.6 | Tests: flag conflicts, pull-missing step, JSON shape, with a fake tt-model | `backend/tests` / `tests/contract` | PENDING |
+| 674.1 | The tt-model in use includes `deploy` | tt's pinned tt-model (d121c50) has `deploy up/down/status`; `tt robotics serve --stack` uses that binary | PASS: tt's pinned tt-model has `deploy up/down/status` and TT-Robotics uses it (D16); exit 7 with a tt-model without deploy (`evidence/core/674-679-human.md`, lead `evidence/lead/core674-pass.txt`) |
+| 674.2 | Bringing up a deployment file exits 0 only when every endpoint answers | `tt robotics serve --stack stacks/policy-perception.yaml` (X-VLA + the vision co-host; GR00T stalls at load here, D22) (and tt-model-manager's two examples where chips allow) on this box; a deliberately unreachable instance makes it exit non-zero | PENDING: with the stack running, `serve --stack` reuses every instance, probes each endpoint, exit 0 (`evidence/core/674-679-human.md`, lead `evidence/lead/core674-pass.txt`); a cold bring-up on the chips: the cold cycle (D29, D30) |
+| 674.3 | A failed instance rolls the deployment back with one failure card naming it; `--keep-going` keeps the rest | fault-injected instance (bad port or missing model) on the box and in tests | PENDING: rollback with one card naming the failed instance and `--keep-going` pass in tests (`test_robotics_stacks.py`); a fault-injected instance on the box: the cold cycle (D30) |
+| 674.4 | Listing a deployment's instances as JSON (chips, port, base URL, health) | `tt robotics status --json` filtered by `--stack FILE` | PASS: `status --stack reference --json` lists the instances with chips, ports, containers, endpoints and health (`evidence/core/674-679-human.md`, lead `evidence/lead/core674-pass.txt`) |
+| 674.5 | Stopping a deployment stops every instance | `tt robotics stop --stack FILE`, then `docker ps` shows none of them | PENDING: `stop --stack` stops what it started (tests); on the box with `docker ps`: the cold cycle (D30) |
+| 674.6 | Tests: flag conflicts, pull-missing step, JSON shape, with a fake tt-model | `backend/tests` / `tests/contract` | PASS: `backend/tests/test_robotics_stacks.py` (19) and `tests/contract` with a fake tt-model |
 
 ## DEVSTACK-675 — the `tt robotics` group and `tt robotics list` — core (+ cli)
 
@@ -47,7 +47,7 @@ real browser on the real backend (v3 D14).
 |---|---|---|---|
 | 677.1 | With a policy and a perception stack running, one row per model incl. each co-host member, right chips and endpoints | human on the box | PASS: 19:01 UTC, X-VLA on chip 3 and the reference stack: 9 rows, each co-host member its own row, chips and endpoints match docker (`evidence/core/677-human.md`, lead `evidence/lead/core677-pass.txt`) |
 | 677.2 | `--json` gives the same data in a stable shape | test + fixture | PASS: `{models, app, free_chips, command}`, each row a stable shape pinned by `test_status_json_is_stable`; GET /api/robotics/status the same (`evidence/core/677-human.md`, lead `evidence/lead/core677-pass.txt`) |
-| 677.3 | `stop --stack FILE` stops everything the stack started and nothing else | human (a model started outside the stack keeps running) | PENDING: comes with stacks (core step 6); `stop NAME` works, a co-host member alone is refused with the group to stop instead |
+| 677.3 | `stop --stack FILE` stops everything the stack started and nothing else | human (a model started outside the stack keeps running) | PENDING: `test_stop_stack_stops_what_it_started_and_nothing_else` passes; on the box: the cold cycle (D30) |
 | 677.4 | A model in a long request shows as busy | human (hold a long request on a co-host member while `status` runs) + test | PASS: S2 Pro `busy` (the co-host's device_owner) during a 25.5 s TTS request, then `ready`; the 120 s rule tested (`evidence/core/677-human.md`, lead `evidence/lead/core677-pass.txt`) |
 | 677.5 | Tests cover a co-host container fixture with several published ports | tests | PASS: `backend/tests/test_robotics_status.py` (21 tests) on recorded vision (21000-21004) and speech (21010-21013) co-hosts |
 | 677.UI | Running models on the Models page: busy/ready/down, Stop and Logs with their commands | human, browser | PASS: Running on the real box, one row per model and co-host member as the API, ready on the box and busy/starting/down with their reason on the mock, Logs with real lines and `tt robotics logs NAME --follow`, Stop with its command and what it frees up to the confirmation (`evidence/ui/677-ui-human.md`); pressing Stop for real: with the cold demo cycle (D29) |
@@ -66,22 +66,22 @@ real browser on the real backend (v3 D14).
 
 | # | Done means | How | Status |
 |---|---|---|---|
-| 679.1 | `demo up` ends with all models healthy and the app at the printed URL | human, cold, on this box (8 of 9 if GR00T N1.7 still hangs: say so) | PENDING |
-| 679.2 | `demo down` leaves no demo containers or processes and frees all four chips | human + `docker ps`, `/dev/tenstorrent` holders | PENDING |
-| 679.3 | Running `up` twice does not start a second copy | human | PENDING |
+| 679.1 | `demo up` ends with all models healthy and the app at the printed URL | human, cold, on this box (8 of 9 if GR00T N1.7 still hangs: say so) | PENDING: with the stack running, `demo up` reuses the three groups, starts the app and prints its URL (`evidence/core/674-679-human.md`, lead `evidence/lead/core674-pass.txt`); cold: the cold cycle (D30) |
+| 679.2 | `demo down` leaves no demo containers or processes and frees all four chips | human + `docker ps`, `/dev/tenstorrent` holders | PENDING: `demo down` stops only what `up` started (the app); cold, freeing the chips: the cold cycle (D30) |
+| 679.3 | Running `up` twice does not start a second copy | human | PASS: a second `demo up` says already running and starts nothing (`evidence/core/674-679-human.md`, lead `evidence/lead/core674-pass.txt`) |
 | 679.4 | A new person starts and stops it from the documentation alone | qa, following `docs/robotics/` only | PENDING |
-| 679.5 | Output says reference app, not a product; names the non-commercial models | human | PENDING |
-| 679.6 | `deploy/stack.sh`, `deploy/pull-models.sh`, hard-coded paths replaced by a stack file | grep + review | PENDING |
+| 679.5 | Output says reference app, not a product; names the non-commercial models | human | PASS: "an example of what the chips do together, not a product" and the licences (HaMeR/MANO and VGGT non-commercial) in `demo up`/`status` output (`evidence/core/674-679-human.md`, lead `evidence/lead/core674-pass.txt`) |
+| 679.6 | `deploy/stack.sh`, `deploy/pull-models.sh`, hard-coded paths replaced by a stack file | grep + review | PENDING: `deploy/stack.sh`, `pull-models.sh`, `stack.yaml` and the v1 scripts are gone, the stack is `stacks/reference.yaml`; hard-coded paths remain in `showreel/`, `scripts/e2e/`, `tests/e2e/`, `models/cohost-vision/build.sh` (core fixes them) |
 
 ## DEVSTACK-680 — `tt robotics train` — train
 
 | # | Done means | How | Status |
 |---|---|---|---|
-| 680.1 | The framework's results on a QuietBox 2 written down: which tasks, how long, how many chips | `evidence/train/qb2-results.md`, from runs on this box | PENDING |
-| 680.2 | `train` runs at least one task end to end on this box and produces a checkpoint | human | PENDING |
-| 680.3 | With models served: only free chips, or with the flag stop and restore them; never opens a held chip | human + tests (holders, claims, namespace isolation) | PENDING |
-| 680.4 | Ctrl-C stops cleanly and releases the chips | human (SIGINT mid-run; chips free after; served models restored) | PENDING |
-| 680.5 | The trained policy loads and runs in the framework's simulator | human (`sim --checkpoint`, a video) | PENDING |
+| 680.1 | The framework's results on a QuietBox 2 written down: which tasks, how long, how many chips | `evidence/train/qb2-results.md`, from runs on this box | PENDING: one chip written (cartpole 32.6 s to return 500, pendulum, tracking12, g1-walk 2.2-3 s/it, the env bridge; taken at host load 8-14, so upper bounds; `evidence/train/qb2-results.md`); 2 and 4 chips need chips 0-2 (`--take-chips`, D29) |
+| 680.2 | `train` runs at least one task end to end on this box and produces a checkpoint | human | PASS: cartpole trained end to end on chip 3 (return 500, checkpoint) and on the CPU (`evidence/train/680.2-680.4-chip-run-and-ctrl-c.md`, lead `evidence/lead/train-pass.txt`) |
+| 680.3 | With models served: only free chips, or with the flag stop and restore them; never opens a held chip | human + tests (holders, claims, namespace isolation) | PENDING: a run uses only free chips and a container that sees only its chips (probe: chips 0-2 do not exist inside), holders read without opening a chip (`evidence/train/680.3*`); `--take-chips` (stop and restore served models) comes next |
+| 680.4 | Ctrl-C stops cleanly and releases the chips | human (SIGINT mid-run; chips free after; served models restored) | PASS: a real Ctrl-C on a chip run stops after the iteration with a checkpoint, exit 130, chip free and no container left (`evidence/train/680.2-680.4-chip-run-and-ctrl-c.md`); on the CPU too (lead `evidence/lead/train-pass.txt`); restoring served models: with `--take-chips` |
+| 680.5 | The trained policy loads and runs in the framework's simulator | human (`sim --checkpoint`, a video) | PASS: `sim --checkpoint` plays a trained tt_rsl_rl policy in its simulator with an MP4, G1 too (`evidence/train/680.5*`, lead `evidence/lead/train-pass.txt`) |
 | 680.6 | A walkthrough covers one task from start to checkpoint | docs | PENDING |
 | 680.UI | Train page: free/held chips, start, progress, checkpoint, playback | human, browser | PENDING |
 
@@ -89,42 +89,42 @@ real browser on the real backend (v3 D14).
 
 | # | Done means | How | Status |
 |---|---|---|---|
-| 681.1 | Contract written, agreed with the bundle author, published in tt-model-manager docs | written here; agreement and publishing: NOT RUN: Needs you (Hyunggi, tt-model-manager PR) | PENDING |
-| 681.2 | X-VLA serves a structured `/info` and a `/demo` that passes against its own server | a patch for the bundle, tested against the X-VLA server on chip 3 if it starts; publishing: Needs you | PENDING |
-| 681.3 | All four bundles pass a device-free contract check against recorded responses | `tests/fixtures/policy/*` + test | PENDING |
-| 681.4 | No per-model code to read a bundle's inputs, outputs or timing | review + test (adapter for X-VLA is the one documented exception until 681.2 lands) | PENDING |
+| 681.1 | Contract written, agreed with the bundle author, published in tt-model-manager docs | written here; agreement and publishing: NOT RUN: Needs you (Hyunggi, tt-model-manager PR) | PASS (written: `docs/POLICY-SERVER.md`, `schemas/policy-server/`); agreement with the bundles' author and publishing in tt-model-manager's docs: NOT RUN: Needs you |
+| 681.2 | X-VLA serves a structured `/info` and a `/demo` that passes against its own server | a patch for the bundle, tested against the X-VLA server on chip 3 if it starts; publishing: Needs you | PASS for the patch checked device-free (`evidence/policy/xvla-contract.patch`, `xvla-patch-check.txt`); on the chip it needs the author's rebuilt image and publishing: NOT RUN: Needs you |
+| 681.3 | All four bundles pass a device-free contract check against recorded responses | `tests/fixtures/policy/*` + test | PASS: all four bundles pass the device-free check (GR00T derived from their code, X-VLA recorded on chip 3) (`evidence/policy/681-human.md`; lead `evidence/lead/policy-pass.txt`: N1.7 PCC 1.0) |
+| 681.4 | No per-model code to read a bundle's inputs, outputs or timing | review + test (adapter for X-VLA is the one documented exception until 681.2 lands) | PASS: `test_the_library_has_no_per_model_code`; X-VLA through the one documented adapter (contract "reduced") |
 
 ## DEVSTACK-682 — `tt robotics spec` — policy
 
 | # | Done means | How | Status |
 |---|---|---|---|
-| 682.1 | With N1.5, N1.6 or N1.7 served, the right cameras, state, actions and horizon (1 camera/16 for N1.5-1.6; 2 cameras x 2 frames/40 for N1.7) | human on a served GR00T if one starts; recorded `/info` for all three | PENDING |
-| 682.2 | `--json` stable and documented | test + docs | PENDING |
-| 682.3 | No policy running → says so and points to `tt robotics serve` | human | PENDING |
-| 682.4 | No per-version GR00T code | review | PENDING |
-| 682.5 | Tests use recorded `/info` from each bundle | tests | PENDING |
+| 682.1 | With N1.5, N1.6 or N1.7 served, the right cameras, state, actions and horizon (1 camera/16 for N1.5-1.6; 2 cameras x 2 frames/40 for N1.7) | human on a served GR00T if one starts; recorded `/info` for all three | PASS on recorded `/info` for N1.5, N1.6, N1.7 (1 camera/16; 2 cameras x 2 frames/40); a served GR00T: NOT RUN, N1.6 and N1.7 stall at load here (`evidence/policy/682-human.md`, `bundles-on-qb2.md`) |
+| 682.2 | `--json` stable and documented | test + docs | PASS (`evidence/policy/682-human.md`; `--json` documented in `docs/POLICY-SERVER.md`) |
+| 682.3 | No policy running → says so and points to `tt robotics serve` | human | PASS (`evidence/policy/human-pass-raw.txt` 18:43:57) |
+| 682.4 | No per-version GR00T code | review | PASS (no per-version code; drift and per-model tests) |
+| 682.5 | Tests use recorded `/info` from each bundle | tests | PASS (tests on recorded `/info` of each bundle) |
 | 682.UI | Spec tab of a running policy | human, browser | PENDING |
 
 ## DEVSTACK-683 — `tt robotics check` — policy
 
 | # | Done means | How | Status |
 |---|---|---|---|
-| 683.1 | With a GR00T bundle served, passes and reports action shape and timing | human (GR00T if one starts; the reference server always) | PENDING |
-| 683.2 | A wrong observation (missing camera, wrong frame size, wrong state width) fails naming the field | human + tests | PENDING |
-| 683.3 | `--print` emits a curl command that works when pasted | human (paste it) | PENDING |
-| 683.4 | `tt model check` on a robotics bundle sends the same request | via the forwarder (cli) or NOT RUN with the reason (v3 D1) | PENDING |
-| 683.5 | Tests use recorded `/demo` and `/predict` | tests | PENDING |
+| 683.1 | With a GR00T bundle served, passes and reports action shape and timing | human (GR00T if one starts; the reference server always) | PASS on the CPU reference server and on X-VLA (chip 3): shape and timing split client/server/device (`evidence/policy/683-human.md`, lead `evidence/lead/policy-pass.txt`); a GR00T: NOT RUN, none starts here |
+| 683.2 | A wrong observation (missing camera, wrong frame size, wrong state width) fails naming the field | human + tests | PASS: a missing camera fails as `images.image3 missing camera`, a wrong state width as `state.state ... expected 8; got 25`, exit 1, nothing sent (`evidence/policy/683-human.md`, lead `evidence/lead/policy-pass.txt`) |
+| 683.3 | `--print` emits a curl command that works when pasted | human (paste it) | PASS: the `--print` curl pasted into a shell gets X-VLA's answer (lead `evidence/lead/policy-pass.txt`) |
+| 683.4 | `tt model check` on a robotics bundle sends the same request | via the forwarder (cli) or NOT RUN with the reason (v3 D1) | NOT RUN: `tt model check` lives in tt-model-manager/tt-cli, outside v3 D1; what it should send is written (`evidence/policy/tt-model-check.md`): Needs you |
+| 683.5 | Tests use recorded `/demo` and `/predict` | tests | PASS (tests on recorded `/demo` and `/predict`) |
 | 683.UI | Check tab: run, field errors, copy curl | human, browser | PENDING |
 
 ## DEVSTACK-684 — `tt robotics bench` — policy
 
 | # | Done means | How | Status |
 |---|---|---|---|
-| 684.1 | A policy served alone: numbers consistent with its model card | human (GR00T if one starts; otherwise the policy that serves, with the card's numbers cited) | PENDING |
-| 684.2 | `--load` with the perception stack running: degraded numbers and the control rate | human, with core's stack up | PENDING |
-| 684.3 | Device time read correctly per server (`timing_ms.device` GR00T, `timing_ms.inference` X-VLA) | tests on fixtures + human | PENDING |
-| 684.4 | Repeatable within a stated tolerance across three quiet runs | human, three runs | PENDING |
-| 684.5 | A walkthrough explains the output | docs | PENDING |
+| 684.1 | A policy served alone: numbers consistent with its model card | human (GR00T if one starts; otherwise the policy that serves, with the card's numbers cited) | PASS with X-VLA served alone: p50 about 116-129 ms, consistent with its card's breakdown (`evidence/policy/684-human.md`); a GR00T: NOT RUN |
+| 684.2 | `--load` with the perception stack running: degraded numbers and the control rate | human, with core's stack up | PASS: `--load` with the vision co-host answering and 8 busy host processes: p50 115.9 -> 768.6 ms (6.6x, X-VLA's image encoder is on the host CPU), 10 Hz control 3 -> 14 of 30 actions stale, co-host healthy throughout (`evidence/policy/684-human.md`, `bench-xvla-load.json`) |
+| 684.3 | Device time read correctly per server (`timing_ms.device` GR00T, `timing_ms.inference` X-VLA) | tests on fixtures + human | PASS (GR00T `timing_ms.device`, X-VLA `timing_ms.inference` through the adapter; tests on fixtures + X-VLA live) |
+| 684.4 | Repeatable within a stated tolerance across three quiet runs | human, three runs | PASS: three quiet runs, p50 within 3.7 % (stated tolerance 10 %) (`evidence/policy/bench-xvla-quiet-{1,2,3}.json`) |
+| 684.5 | A walkthrough explains the output | docs | PENDING: the control-rate formula and output are documented in `docs/POLICY-SERVER.md`; the walkthrough is docs' |
 | 684.UI | Bench tab: run, split latencies, control rate, alone vs loaded side by side | human, browser | PENDING |
 
 ## DEVSTACK-685 — `tt robotics sim` — train
@@ -132,7 +132,7 @@ real browser on the real backend (v3 D14).
 | # | Done means | How | Status |
 |---|---|---|---|
 | 685.1 | A served GR00T policy in a MuJoCo closed loop for a full episode with no errors | human if a GR00T serves here; the loop is also run on the reference server | PENDING |
-| 685.2 | Connects to Isaac Sim on an NVIDIA GPU (same machine or network) | the bridge, tested with a loopback fake env; Isaac itself: NOT RUN (no GPU here) | PENDING |
+| 685.2 | Connects to Isaac Sim on an NVIDIA GPU (same machine or network) | the bridge, tested with a loopback fake env; Isaac itself: NOT RUN (no GPU here) | PASS for the bridge, tested with tt_rsl_rl's loopback environment over TCP (`evidence/train/685.2*`); Isaac Sim itself: NOT RUN, no NVIDIA GPU on this box |
 | 685.3 | Never reports task success for the smoke test unless a task check is configured | test + human | PENDING |
 | 685.4 | A walkthrough covers both simulators | docs | PENDING |
 | 685.UI | Sim tab (served policy) and checkpoint playback (Train) | human, browser | PENDING |

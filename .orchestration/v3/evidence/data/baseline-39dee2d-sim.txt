@@ -1,0 +1,27 @@
+/home/jashan/tacit-wt/v3-data/.venv/lib/python3.12/site-packages/pytest_asyncio/plugin.py:306: PytestDeprecationWarning: The configuration option "asyncio_default_fixture_loop_scope" is unset.
+The event loop scope for asynchronous fixtures will default to the fixture scope. Future versions of pytest-asyncio will default the loop scope for asynchronous fixtures to "function" scope. Set the default fixture loop scope explicitly in order to avoid unexpected behavior in the future. Valid fixture loop scopes are: "function", "class", "module", "package", "session". Set it to "fixture-scope" to keep the current behavior.
+
+  warnings.warn(PytestDeprecationWarning(_DEFAULT_FIXTURE_LOOP_SCOPE_UNSET))
+...................ss.......................................ss........ss [ 40%]
+........................................................................ [ 80%]
+....................................                                     [100%]
+=============================== warnings summary ===============================
+tests/test_exports.py::test_onnx_from_a_run
+tests/test_serve.py::test_onnx_matches_torch
+tests/test_serve.py::test_server_endpoints
+tests/test_serve.py::test_without_onnx_the_server_serves_torch_and_says_so
+tests/test_serve.py::test_without_onnx_the_server_serves_torch_and_says_so
+  /home/jashan/tacit-wt/v3-data/sim/tt_robotics_sim/serve.py:136: DeprecationWarning: You are using the legacy TorchScript-based ONNX export. Starting in PyTorch 2.9, the new torch.export-based ONNX exporter has become the default. Learn more about the new export logic: https://docs.pytorch.org/docs/stable/onnx_export.html. For exporting control flow: https://pytorch.org/tutorials/beginner/onnx/export_control_flow_model_to_onnx_tutorial.html
+    torch.onnx.export(m, (torch.zeros(1, OBS_DIM),), str(out_path), input_names=["obs"], output_names=["chunk"],
+
+tests/test_exports.py::test_onnx_from_a_run
+tests/test_serve.py::test_onnx_matches_torch
+tests/test_serve.py::test_server_endpoints
+tests/test_serve.py::test_without_onnx_the_server_serves_torch_and_says_so
+tests/test_serve.py::test_without_onnx_the_server_serves_torch_and_says_so
+  /home/jashan/tacit-wt/v3-data/.venv/lib/python3.12/site-packages/torch/onnx/_internal/torchscript_exporter/utils.py:218: DeprecationWarning: The feature will be removed. Please remove usage of this function
+    setup_onnx_logging(verbose) as log_ctx,
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+174 passed, 6 skipped, 10 warnings in 88.73s (0:01:28)
+exit 0

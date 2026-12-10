@@ -1,23 +1,31 @@
 # Status: ui
 
-State: running
-Updated: 2026-12-10 19:47 UTC
+State: review
+Updated: 2026-12-10 20:39 UTC
 
 ## Works
 
-- Step 1 ready for merge at **`e628682`** (handoff.md), main merged at `1da4060` (core slices 1-3): Models on main's
-  real API: the catalog (= the API row by row, verified marking, tt's command), Running (= core's status, health with
-  why, free chips), Logs (real container log), Stop (a member stops with its co-host; asks first), Serve (dialog,
-  unverified confirmation, core's real refusals with their next step); Stacks shows one D21 line (no endpoint yet).
-- Gate on `e628682`: typecheck, lint clean; vitest 81/81; mock smoke 142/142 (19:39-19:44, run alone); against main's
-  backend on :8740: Models real test 1/1, axe `/` and `/skills` light+dark 4/4 (19:44).
-- Human passes: `evidence/ui/675-ui-human.md` (675.UI PASS; 676.UI confirmation + command PASS) and
-  `evidence/ui/677-ui-human.md` (677.UI PASS up to Stop's confirmation; the running models are core's).
-- Also on the branch (step 2, mocks): `/models/:name` (`0a7ef39`). Parked: Train on the local branch `v3/ui-wip`.
+- **Step 2 ready for review at `362babe`** (handoff.md; main `1af337a` merged: core 1-4, policy 1, train 1; `web/`
+  only). Train and checkpoint playback **real on main's API**: cart-pole trained from the page on the CPU (every chip
+  held), live log, curve from `/train/runs/{id}/metrics`, checkpoint, playback 64/64 with the video from `video_url`
+  (`evidence/ui/680-ui-human.md`). Spec, Check, Bench used on X-VLA through main's API (me 19:59, policy 20:18). Sim's
+  policy loop is 501 on main: one line naming the command. Datasets on the mock with D21 lines on main.
+- Since train's 20:06 message: `893b12b` train's built shapes; `3237df9` mock job commands without `--json` (core's
+  `job.cli`, CONTRACT 3); `afa6973` install note; `18a7e34` a11y label in name (found by axe on the real run page).
+- Gate on `362babe`: typecheck, lint clean; vitest 95/95; build clean; mock smoke 160/160 (alone, 20:34-20:39 UTC);
+  real :8740 (main `1af337a`): models.spec 1/1, axe `/`, `/train`, `/datasets`, `/skills` light+dark 8/8, the real
+  run with playback and X-VLA's Sim tab axe-clean light+dark (`step2-verification.md`).
+- Step 1 on main (`a729af3`): 675.UI PASS, 676.UI command and ready state (live log waits on core), 677.UI up to
+  Stop's confirmation.
+- :8740 = main `1af337a` from main's venv, scratch home `/tmp/ui-main-home.Pf2S`, my build of `362babe`; X-VLA on chip
+  3 at :20000 (policy's serve, 20:17).
 
 ## Next
 
-After the merge: bring back `v3/ui-wip` (Train), Datasets; policy's and train's endpoints as they merge.
+Step 3 after this review (the worktree stays at `362babe` until the lead's gate is done): core slice 4's
+`GET /stacks` per-instance state, holder and why in the Stacks section (it renders core's real stacks on main already)
+and `bundle` on status rows so the catalog marks a running co-host bundle instead of offering Serve; Datasets on the
+real API when data's endpoints merge; a chip run from the Train page when a chip is free.
 
 ## Blockers
 
@@ -25,14 +33,10 @@ None. In review.
 
 ## For the lead
 
-- Review step 1 at `e628682` (handoff.md). :8740 (main's backend at `64756e2` with my web) is up for your look.
-- A second Playwright run in this worktree at 19:31:55 (port 5788) overlapped mine: two runs share web/test-results.
-  My gate runs above were made alone afterwards.
-- 676.UI live log and ready state need a real serve, 677.UI a real stop: both on chips I do not own (a window, or
-  the owner pressing the button once while I watch).
-- For core: `GET /api/robotics/stacks`; status rows of a co-host's members carry the member's model name, so the
-  catalog cannot tell that the co-host bundle (speech) runs; a `bundle` field on the row would let it say so.
-- For train: `SimResult.video` as a URL, and `GET /train/runs/{id}/metrics` for the reward chart.
+- Review step 2 at `362babe` (handoff.md, `evidence/ui/step2-verification.md`, `evidence/ui/680-ui-human.md`).
+- For core (from policy's serve, confirmed in the data): the serve result's endpoint is `…:20000/v1` and role null
+  for X-VLA while `/status` says `…:20000`, policy; the serve job's log is only "Done".
+- Data's ValidationReport and ConvertResult shapes are still asked (`evidence/ui/proposal-apis.md`).
 
 ## Needs the user
 

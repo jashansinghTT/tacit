@@ -1,0 +1,102 @@
+# 674 human pass, Thu Dec 10 08:08:50 PM UTC 2026, branch 988f95c
+
+$ ~/.local/share/tenstorrent/bin/tt-model deploy --help | sed -n "2,4p;10,14p"
+# 20:08:50Z
+ Usage: tt-model deploy [OPTIONS] COMMAND [ARGS]...                                                                                                   
+                                                                                                                                                      
+ Serve several container packages side by side, from one file.                                                                                        
+│ up      Start every instance of a deployment, each on its own chips and port, and wait for all.                                                    │
+│ down    Stop every instance of a deployment.                                                                                                       │
+│ status  Show which instances of a deployment are running, with their chips and endpoints.                                                          │
+╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+
+[exit 0]
+
+$ cat ~/tacit-wt/v3-core/stacks/reference.yaml | grep -v "^#"; cat ~/tacit-wt/v3-core/stacks/policy-perception.yaml | grep -v "^#"
+# 20:08:50Z
+deployment: reference
+instances:
+  - {name: vision, model: tt-robotics/cohost-vision, profile: p150, chips: [0], port: 21000}
+  - {name: speech, model: jashansinghTT/cohost-speech-blackhole, profile: p150, chips: [1], port: 21010}
+  - {name: llm, model: jashansinghTT/gpt-oss-20b-blackhole-fast, profile: p150, chips: [2], port: 21020}
+deployment: policy-perception
+instances:
+  - {name: vision, model: tt-robotics/cohost-vision, profile: p150, chips: [0], port: 21000}
+  - {name: policy, model: changh95/xvla-base-p150, profile: default, chips: [3], port: 21030}
+[exit 0]
+
+$ docker ps --format "{{.Names}}" | grep tt-model
+# 20:08:50Z
+tt-model-gr00t-n1.5-3b-p150-default
+tt-model-cohost-vision-p150
+tt-model-cohost-speech-blackhole-p150
+tt-model-gpt-oss-20b-blackhole-fast-p150
+[exit 0]
+
+$ tt-robotics status --stack reference --json | python3 -c "import json,sys; d=json.load(sys.stdin); [print(i[\"name\"], i[\"state\"], i[\"chips\"], i[\"port\"], i[\"container\"]) for i in d[\"instances\"]]; [print(\"  \", m[\"name\"], m[\"endpoint\"], m[\"health\"]) for m in d[\"models\"]]"
+# 20:08:50Z
+vision running [0] 21000 tt-model-cohost-vision-p150
+speech running [1] 21010 tt-model-cohost-speech-blackhole-p150
+llm running [2] 21020 tt-model-gpt-oss-20b-blackhole-fast-p150
+   hamer http://127.0.0.1:21000 ready
+   gaze http://127.0.0.1:21001 ready
+   rfdetr http://127.0.0.1:21002 ready
+   vggt http://127.0.0.1:21003 ready
+   whisper http://127.0.0.1:21010 ready
+   s2pro http://127.0.0.1:21011 ready
+   music3 http://127.0.0.1:21012 ready
+   llm http://127.0.0.1:21020/v1 ready
+[exit 0]
+
+$ tt-robotics status --stack policy-perception
+# 20:08:52Z
+NAME    MODEL     ROLE        CHIPS  HEALTH  ENDPOINT                UPTIME   GROUP
+hamer   HaMeR     perception  0      ready   http://127.0.0.1:21000  47m 49s  vision (reference)
+gaze    Gaze-LLE  perception  0      ready   http://127.0.0.1:21001  47m 49s  vision (reference)
+rfdetr  RF-DETR   perception  0      ready   http://127.0.0.1:21002  47m 49s  vision (reference)
+vggt    VGGT-1B   perception  0      ready   http://127.0.0.1:21003  47m 49s  vision (reference)
+   policy: blocked, chip 3 is held by tt-model-gr00t-n1.5-3b-p150-default (changh95/GR00T-N1.5-3B-p150)
+[exit 0]
+
+$ tt-robotics serve --stack reference
+# 20:08:52Z
+ ○ vision     chip 0  already running (tt-model-cohost-vision-p150), reused
+ ○ speech     chip 1  already running (tt-model-cohost-speech-blackhole-p150), reused
+ ○ llm        chip 2  already running (tt-model-gpt-oss-20b-blackhole-fast-p150), reused
+NAME     MODEL                                     ROLE        CHIPS  HEALTH  ENDPOINT                   UPTIME   GROUP
+hamer    HaMeR                                     perception  0      ready   http://127.0.0.1:21000     47m 50s  vision (reference)
+gaze     Gaze-LLE                                  perception  0      ready   http://127.0.0.1:21001     47m 50s  vision (reference)
+rfdetr   RF-DETR                                   perception  0      ready   http://127.0.0.1:21002     47m 50s  vision (reference)
+vggt     VGGT-1B                                   perception  0      ready   http://127.0.0.1:21003     47m 50s  vision (reference)
+whisper  Whisper large-v3                          perception  1      ready   http://127.0.0.1:21010     18h 19m  speech (reference)
+s2pro    S2 Pro                                    -           1      ready   http://127.0.0.1:21011     18h 19m  speech (reference)
+music3   MiniMax Music 3                           -           1      ready   http://127.0.0.1:21012     18h 19m  speech (reference)
+llm      jashansinghTT/gpt-oss-20b-blackhole-fast  -           2      ready   http://127.0.0.1:21020/v1  18h 19m  (reference)
+Stack reference: every instance answers (8 models; started: none; reused: vision, speech, llm)
+→ Stop what this stack started: tt-robotics stop --stack reference
+[exit 0]
+
+$ tt-robotics serve --stack policy-perception --json | python3 -c "import json,sys; d=json.load(sys.stdin); print(d[\"ok\"], d[\"instance\"], \"|\", d[\"error\"][\"cause\"], \"|\", d[\"error\"][\"consequence\"])"; echo "exit of serve: ${PIPESTATUS[0]}"
+# 20:08:53Z
+ ○ vision     chip 0  already running (tt-model-cohost-vision-p150), reused
+ ✗ policy     chip 3  chip 3 is held by tt-model-gr00t-n1.5-3b-p150-default (changh95/GR00T-N1.5-3B-p150)
+╭─ ✗ policy: chip 3 is held by tt-model-gr00t-n1.5-3b-p150-default (changh95/GR00T-N1.5-3B-p150) ─╮
+│                                                                                                 │
+│  Nothing was started.                                                                           │
+│  → See what runs: tt-robotics status                                                            │
+│  → Try again: tt-robotics serve --stack policy-perception                                       │
+│                                                                                                 │
+╰─────────────────────────────────────────────────────────────────────────────────────────────────╯
+False policy | policy: chip 3 is held by tt-model-gr00t-n1.5-3b-p150-default (changh95/GR00T-N1.5-3B-p150) | Nothing was started.
+exit of serve: 1
+[exit 0]
+
+$ docker ps --format "{{.Names}}" | grep tt-model
+# 20:08:53Z
+tt-model-gr00t-n1.5-3b-p150-default
+tt-model-cohost-vision-p150
+tt-model-cohost-speech-blackhole-p150
+tt-model-gpt-oss-20b-blackhole-fast-p150
+[exit 0]
+
+# done Thu Dec 10 08:08:53 PM UTC 2026

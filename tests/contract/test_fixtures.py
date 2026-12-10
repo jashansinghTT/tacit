@@ -47,7 +47,7 @@ def test_recipes_json_is_the_shape_tt_reads_and_is_written_for_tt_cli():
     assert [g["name"] for g in r["groups"]] == ["vision", "speech", "llm", "gr00t"]
     vision = r["groups"][0]
     assert vision == {"name": "vision", "bundle": "tt-robotics/cohost-vision", "source": "local", "manifest_name": "cohost-vision",
-                      "profile": "p150", "chips": "0", "container": "tt-model-cohost-vision-p150",
+                      "profile": "p150", "chips": "0", "container": "tt-model-cohost-vision-p150.vision",
                       "ports": [21000, 21001, 21002, 21003, 21004], "optional": False, "status_url": "http://127.0.0.1:21004/",
                       "manifest": f"{HOME}/build/cohost-vision/tt_kernel_manifest.json"}
     assert r["groups"][3]["container"] == "tt-model-gr00t-n1.7-3b-p150-default" and r["groups"][3]["optional"] is True

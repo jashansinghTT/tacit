@@ -13,9 +13,12 @@ def test_endpoints_follow_the_active_recipe_and_fall_back_to_the_default(tmp_pat
     default = config.endpoints()
     vision, gr00t = default["hamer"].chip, default["gr00t"].chip
     assert default["hamer"].group == "tt-robotics-vision" and default["vggt"].chip == vision
-    text = (config.RECIPES_DIR / "default.toml").read_text()   # the same recipe with vision and GR00T swapped
-    moved = text.replace(f'chips = "{vision}"', 'chips = "X"').replace(f'chips = "{gr00t}"', f'chips = "{vision}"')
-    moved = moved.replace('chips = "X"', f'chips = "{gr00t}"').replace("port = 21030", "port = 21130").replace('name = "default"', 'name = "swapped"')
+    # the same layout with vision and GR00T swapped: vision's chip is its stack file's, GR00T's the recipe's
+    swapped_stack = tmp_path / "swapped-stack.yaml"
+    swapped_stack.write_text((config.STACKS_DIR / "reference.yaml").read_text().replace(f"chips: [{vision}]", f"chips: [{gr00t}]"))
+    text = (config.RECIPES_DIR / "default.toml").read_text()
+    moved = text.replace(f'chips = "{gr00t}"', f'chips = "{vision}"').replace("port = 21030", "port = 21130")
+    moved = moved.replace('name = "default"', 'name = "swapped"').replace('stack = "reference"', f'stack = "{swapped_stack}"')
     recipe = tmp_path / "swapped.toml"
     recipe.write_text(moved)
     state = config.RUN_DIR / "state.json"
