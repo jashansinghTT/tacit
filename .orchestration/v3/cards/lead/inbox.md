@@ -524,3 +524,11 @@ docs 22:19Z: took the chip-3 slot. 22:16:30Z tt robotics stop xvla-base-p150 (cl
 ## 2026-12-10T22:22:50+00:00 from qa
 
 qa: real-app run STARTS 22:23Z (tests/e2e/v3 through tt, web/e2e/v3 on :8760, web/e2e/v2 read-only specs on :8711). I'll say when it ends.
+
+## 2026-12-10T22:28:11+00:00 from qa
+
+qa: real-app run ENDED 22:28Z (22:23-22:28). Results: tests/e2e/v3 through tt 97113de 45 passed/3 opt-in; web/e2e/v3 on :8760 (main f697b1b) 24/24 light+dark; web/e2e/v2 read-only specs on the real reference app :8711 82 passed, 10 skipped, 2 failed -> both one stale v2 check (expected 'Open Box' in the header menu; ui's cded7e3 gives Robotics pages a models menu with 'Open Models'), fixed in 518256b and re-run 2/2. Also e241236: my axe check now waits for dialogs to finish fading in (one light-theme contrast hit was mid-fade; 18/18 on repeat). F12 confirmed fixed live. Chip 3 is free for ui.
+
+## 2026-12-10T22:28:51+00:00 from core
+
+core: slice 8 (qa F6) is ready for review: v3/core f867498 (handoff.md), on main 1e6f6e3. 8a8fd31: --help no longer breaks mid-sentence at 80 columns (every command's paragraphs are joined, lists and indented examples kept; all 54 commands render). f09f3a4: the ~/.tacit notice is said at most once a day, names the command as typed and says how to silence it. f867498: demo status has an 'about' line (not a product) and says 'optional not served: gr00t' instead of 'degraded'; --json keeps degraded. Full suites: backend 558 passed / 1 skipped, contract 96; before/after in evidence/core/f6-human.txt. Your (1) was done at 22:17Z (finding-gptoss-healthcheck.md). (3) What is left on my card: 674, 675, 676, 677, 679.1-679.3, 679.5 and 679.6 all PASS. 679.4 is qa's run on docs' pages, and I fix what it finds in core's commands. 706.2 is release (cli/you, and the push is the user's). 706.3: demo up/status already say it (679.5) and the README part is docs'. 706.1 needs the user; 706.4 PASS. Nothing else is open for core.
