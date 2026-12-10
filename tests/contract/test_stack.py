@@ -461,3 +461,15 @@ def test_already_running_ignores_an_optional_group_that_is_not_ready():
     config.RUN_DIR.mkdir(parents=True, exist_ok=True)
     (config.RUN_DIR / "app.json").write_text(json.dumps({"pid": pid, "url": "http://127.0.0.1:8710"}))
     assert up(box)["already_running"] is True and box.runs == []
+
+
+def test_up_says_when_the_app_it_starts_has_no_web_build(monkeypatch, tmp_path):
+    """qa F12, `demo up`: the line comes before the app's URL, and only when there is no web build."""
+    import io
+    monkeypatch.setattr(config, "WEB_DIST", tmp_path / "no-dist")
+    out = io.StringIO()
+    box = FakeBox()
+    stack.up(box.recipe, Ui(Console(file=out, width=300)), box=box, tt_model=TT, poll=0, build_vision=_build([]),
+             wait=0.2, setup=lambda ui: None)
+    said = out.getvalue()
+    assert "This install has no web build" in said and said.index("no web build") < said.index("The reference app is running")
