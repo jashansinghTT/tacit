@@ -1,7 +1,7 @@
 # Status: lead
 
 State: running
-Updated: 2026-12-10 21:28 UTC
+Updated: 2026-12-10 21:30 UTC
 
 ## Works
 
@@ -85,6 +85,11 @@ Updated: 2026-12-10 21:28 UTC
   while chip 0 holds only the telemetry watcher, else Needs you; LLM stopped and served again once if still silent
   at 21:36. regen-cx's chip use is in STATUS Needs you. core's dry-run fix ef9b6d6 (on 1b02564) is gated and merged
   after the window, with its suites and a dry-run pass.
+
+- 21:30 UTC: train BLOCKED message (21:29:55): speech back on chip 1 (21010 200), X-VLA on chip 3 (20000 200);
+  vision down (FW init), LLM silent since 21:16:08 (21020 000). Approved train's plan with D32: LLM stopped and
+  served again once at 21:33 if still silent; vision one retry, then the one `tt device reset 0 --yes`; anything
+  after that is Needs you.
 
 ## Next
 
