@@ -36,13 +36,14 @@ Models page on the real API). cli's tt-cli branch is ready (not pushed). Plan, d
 sim 147 passed, 15 skipped (617c7f1, unchanged since); web typecheck, lint, vitest 81, build; browser smoke on the mock
 142 of 142. `web/dist` rebuilt.
 
-**On branches:** (train slice 1 merged c0d0eaa) train next: sim MODEL; formerly: train (tt_rsl_rl installed by `train`, CPU and chip-3 runs, a real
-Ctrl-C on chip, container isolation proven); core steps 5-6 (stacks done, `demo` on a stack file next); ui step 2.
-data enabled now (cli's slot, D25).
+**On branches:** core steps 5-6 (stacks built, `demo` on `stacks/reference.yaml` next); train's next slice (`sim MODEL`
+against a served policy, then `--take-chips`); ui step 2 (Train and Datasets pages on mocks); data (686) started;
+policy's last step (GR00T N1.5 on chip 3, then X-VLA again from the browser for 676.UI).
 
-**Runs where (19:48 UTC):** tmux `tt-robotics-v3`: core, policy, train, ui, data (cli done; qa, docs staged).
-Chip 0 vision co-host (restarted 19:21 after it hung under our load test, D28), chip 1 speech co-host, chip 2 gpt-oss,
-chip 3 X-VLA (policy). App 2.0.0b2 on :8710. Disk about 249 GB free. PyPI and GitHub are slow here; the Hub is fast.
+**Runs where (20:14 UTC):** tmux `tt-robotics-v3`: core, policy, train, ui, data (cli done; qa next free slot, then docs;
+D25). Chip 0 vision co-host (restarted 19:21 after it hung under our load test, D28), chip 1 speech co-host, chip 2
+gpt-oss, chip 3 policy's (GR00T N1.5 being tried from 20:03, then X-VLA again). App 2.0.0b2 on :8710. PyPI and GitHub
+are slow here; the Hub is fast.
 
 **Needs you:** nothing blocking now. Findings to pass on: GR00T N1.7 and N1.6 stall at load on this box
 (`evidence/policy/bundles-on-qb2.md`); the vision co-host hangs under bursts of concurrent requests
