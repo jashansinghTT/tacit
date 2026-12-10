@@ -206,7 +206,8 @@ def serve_stack(name: str, *, keep_going: bool, json_out: bool) -> int:
         for s in stacks.plan(st):
             chips = ",".join(map(str, s.chips or [])) or "auto"
             if s.state == "running":
-                ui.row("○", f"{s.name:<10} chip {chips}  already running ({s.container}), reused", "muted")
+                said = "reused" if s.why == "already running" else s.why
+                ui.row("○", f"{s.name:<10} chip {chips}  already running ({s.container}), {said}", "muted")
             elif s.state == "blocked":
                 ui.row("✗", f"{s.name:<10} chip {chips}  {s.why}", "error")
             else:
