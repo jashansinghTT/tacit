@@ -36,7 +36,7 @@ def run_job(kind: str, cmd: dict):
     if run_command is None:
         return _err(501, "unsupported", "This build cannot run commands as jobs.", {"command": cmd["command"]})
     job = run_command(cmd["argv"], kind)
-    return {"job": job.to_dict() if hasattr(job, "to_dict") else job, "command": cmd["command"]}
+    return {"job": job.to_dict() if hasattr(job, "to_dict") else job}   # job.cli is the command, as a person types it
 
 
 class TrainBody(BaseModel):
