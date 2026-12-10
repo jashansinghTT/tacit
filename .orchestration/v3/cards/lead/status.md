@@ -1,7 +1,7 @@
 # Status: lead
 
 State: running
-Updated: 2026-12-10 20:41 UTC
+Updated: 2026-12-10 21:36 UTC
 
 ## Works
 
@@ -59,11 +59,58 @@ Updated: 2026-12-10 20:41 UTC
   --stack, serve --stack reuse, demo status), merged 1af337a; main then failed 2 policy tests (required bundle field)
   until core's 53a21ab was merged (14fcf0b): backend 450/5, 92, 148/15. ACCEPTANCE 674.1/.4/.6, 679.3/.5 PASS; the
   rest of 674/677.3/679 wait for the cold cycle (v3 D30, core from ~20:45, then train's --take-chips).
+- 20:40-21:00 UTC: policy done (GR00T N1.5 stalls too; X-VLA re-served from the browser, :20000); qa enabled in its slot
+  (D25), chip 3 held by the lead. ui step 2 gate deferred: my run overlapped ui's WIP, and a detached checkout with a
+  symlinked node_modules hits vite's fs.allow (403); ui to name a clean SHA. core's cold cycle under way (groups
+  re-served by tt-model deploy at ~20:53, new container names .vision/.speech/.llm).
+- 20:57-21:25 UTC loop: merged policy's follow-up (7906456), data slice 1 (ca88326, after its gate and my pass), core
+  slice 5 (f02612b: cold-cycle fixes, paths). Main's venv got the robot extra (17 dataset tests needed mcap): main
+  505/1, 92, 178/6. Team tt refreshed to TT-Robotics ca88326 (qa F1). Cold cycle done by core 20:43-21:01 with no guard
+  refusal: 8 rows PASS. ui step 2 blocked on qa's F2 crash (ui fixed it in 6fd0f2f, re-gating). train's --take-chips
+  window running (2-chip training fails: tt-metal 0.81.1 does not know this board). qa slice 1 after the window.
+
+- 21:23-21:26 UTC: train's 4-chip window restore was blocked: regencx's `tt-lab check --device` held chips 0-3 at
+  21:14 (restore refused, X-VLA TLB alloc -12 on chip 3), and the planning session's `serve --stack policy-perception
+  --dry-run` ran a real deploy at 21:19 that replaced the restored vision co-host (Exited 1). At 21:24 only the LLM is
+  up (chip 2). Told train exactly what to bring back (vision chip 0, speech chip 1, X-VLA chip 3 :20000) once its
+  deploy returns, then say window over; no more 4-chip cycles tonight. Told core: --dry-run must start nothing (test),
+  a stack must refuse rather than replace another stack's instance, then its earlier list plus qa F10. v3 D31.
+  679.6 reopened (PENDING) on qa F10; ACCEPTANCE 53 PASS. qa slice 1 (64b6c6c or 7099f75) is gated live after the
+  window; ui names its step-2 SHA after moving Datasets to data's shapes; data's finetune proposal agreed (686.2 NOT
+  RUN stands).
+
+- 21:27-21:28 UTC: train's restore: X-VLA back on chip 3 :20000 at 21:26 (/health ok); LLM on chip 2 silent since
+  21:16:08 (boot hang suspected); vision failed 'Device 0 init: failed to initialize FW' after regen-cx's tt-lab
+  used chip 0; speech next. v3 D32 sent to train: one `tt device reset 0 --yes` (index only) if vision fails again
+  while chip 0 holds only the telemetry watcher, else Needs you; LLM stopped and served again once if still silent
+  at 21:36. regen-cx's chip use is in STATUS Needs you. core's dry-run fix ef9b6d6 (on 1b02564) is gated and merged
+  after the window, with its suites and a dry-run pass.
+
+- 21:30 UTC: train BLOCKED message (21:29:55): speech back on chip 1 (21010 200), X-VLA on chip 3 (20000 200);
+  vision down (FW init), LLM silent since 21:16:08 (21020 000). Approved train's plan with D32: LLM stopped and
+  served again once at 21:33 if still silent; vision one retry, then the one `tt device reset 0 --yes`; anything
+  after that is Needs you.
+
+- 21:31 UTC: planner (read-only): the root tt_telemetry_server watcher holds all four chips and restarted at 21:21:56
+  after chip 0's failure; it is telling the user about the fabric failure, regen-cx's tt-lab, its dry run and the
+  possible board reset. D32 amended (the watcher is the only holder a reset may interrupt; speech/X-VLA checked after;
+  a failed reset is the user's). core's D31 work is on v3/core 6c93eff (dry run CLI+API, bring-up lock, name
+  conflicts); asked core to prove chips.holders() ignores the telemetry watcher. Gate after the window.
+
+- 21:32-21:36 UTC: data slice 2 (0f0b6df) gated in data's worktree (backend 514/2, contract 92, sim 179/6; suites
+  under nice during train's restore) and my pass from bash -l on real datasets (`evidence/lead/data2-pass.*`:
+  droid_sample vs N1.7 exit 1 then 0 with the suggested --map; svla_so101 vs X-VLA misfit by field; pusht 25,650 AV1
+  frames to MCAP in ~6 s); merged exactly 0f0b6df as f4f3f6f; main's venv runs the dataset tests (68/2). 686.1 notes
+  the real data. data told done; docs enabled in its slot (worktree v3/docs at f4f3f6f, board enabled, status
+  running, brief sent 21:36). core: 9f1e472 (holders ignore the telemetry watcher) and 23e769f (failed stdout JSON kept
+  as job.result) on v3/core, full suites after the window. Box 21:36: speech and X-VLA up; train stopped the silent
+  LLM (container gone) for its one retry; vision still down; telemetry watcher restarted again (pid 2656732).
 
 ## Next
 
-Review what comes: policy slice 1, ui step 1 (after merging main), core 677, cli's forwarder pass. Enable data when
-cli is done; qa at the next free slot (D25). Lend chip 3 to train when its setup is done and X-VLA's run allows.
+Confirm train's restore (vision and the LLM back, or chip 0 left for the user under D32) and 'window over'; then gate
+qa slice 1 (7099f75) live, ui step 2 at its SHA, core's D31 work and findings (6c93eff, 9f1e472, 23e769f) with full
+suites and a dry-run pass, train slice 2; refresh the team's tt after merges; docs is writing.
 
 ## Blockers
 

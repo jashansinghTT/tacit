@@ -79,3 +79,21 @@ def test_tcp_quaternion_matches_rotation():
                       [2 * (x * y + z * w), 1 - 2 * (x * x + z * z), 2 * (y * z - x * w)],
                       [2 * (x * z - y * w), 2 * (y * z + x * w), 1 - 2 * (x * x + y * y)]])
         assert np.allclose(Q, R, atol=1e-9)
+
+
+def test_camera_messages_round_trip(tmp_path):
+    from mcap_ros2.writer import Writer
+
+    hdr = {"stamp": {"sec": 0, "nanosec": 0}, "frame_id": "cam"}
+    with (tmp_path / "cam.mcap").open("wb") as f:
+        w = Writer(f)
+        comp = w.register_msgdef("sensor_msgs/CompressedImage", ros2.msgdef("sensor_msgs/CompressedImage"))
+        raw = w.register_msgdef("sensor_msgs/Image", ros2.msgdef("sensor_msgs/Image"))
+        w.write_message("/front/compressed", comp, {"header": hdr, "format": "png", "data": b"\x89PNG"}, log_time=0)
+        w.write_message("/front/image_raw", raw, {"header": hdr, "height": 2, "width": 3, "encoding": "rgb8",
+                                                  "is_bigendian": 0, "step": 9, "data": bytes(18)}, log_time=0)
+        w.finish()
+    got = ros2.read_back(tmp_path / "cam.mcap", {"/front/compressed": "sensor_msgs/msg/CompressedImage",
+                                                 "/front/image_raw": "sensor_msgs/msg/Image"})
+    assert got["ok"], got["errors"]
+    assert bytes(got["first"]["/front/compressed"].data) == b"\x89PNG" and got["first"]["/front/image_raw"].width == 3

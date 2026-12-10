@@ -1,0 +1,16 @@
+$ tt robotics serve changh95/diffusion-planner-p150 --dry-run --offline --yes    # 20261210T211545Z, exit 0, 0.84 s
+               tt serve changh95/diffusion-planner-p150 — dry run               
+┌───────────────┬──────────────────────────────────────────────────────────────┐
+│ backend       │ tt-model (bundle)                                            │
+│ configuration │ not pulled yet — tt-model resolves it from the bundle at     │
+│               │ launch                                                       │
+└───────────────┴──────────────────────────────────────────────────────────────┘
+
+command:
+/home/jashan/.local/share/tenstorrent/bin/tt-model --verbose serve 
+changh95/diffusion-planner-p150 --detach --local-only
+   Running: tt serve changh95/diffusion-planner-p150 --yes --dry-run --offline
+warning: changh95/diffusion-planner-p150 is not a verified community bundle.
+  Untested: Tenstorrent hasn't run it on hardware, so it may not work.
+  Unreviewed: Tenstorrent hasn't checked its code for security issues.
+  We recommend a verified bundle instead (`tt model list` shows them).

@@ -1,0 +1,73 @@
+== 21:32:48Z dataset validate droid_sample --spec /home/jashan/tacit-wt/v3-data/tests/fixtures/policy/GR00T-N1.7-3B-p150 (expect exit 1, --map suggested)
+rc=1
+Not used: observation.images.exterior_1_left, observation.images.wrist_left
+   1 of 3 task strings are empty: those episodes carry no instruction, and the policy learns them without one.
+   Not needed to fit the policy: LeRobot's own loader would also want more in meta/info.json, meta/episodes_stats.jsonl, meta/stats.json (statistics and totals; dataset.bookkeeping lists them).
+   The policy takes 2 frames per camera: a request at step t carries steps t-15, t (1 s apart at the dataset's 15 fps).
+╭─ ✗ 2 fields of the dataset do not fit GR00T-N1.7-3B-p150 ────────────────────╮
+│                                                                              │
+│  images.exterior_image_1_left: missing camera; expected 2 frame(s); got      │
+│  nothing named exterior_image_1_left (the dataset's cameras:                 │
+│  observation.images.exterior_1_left, observation.images.wrist_left)          │
+│  images.wrist_image_left: missing camera; expected 2 frame(s); got nothing   │
+│  named wrist_image_left (the dataset's cameras:                              │
+│  observation.images.exterior_1_left, observation.images.wrist_left)          │
+│  → Pair the fields named differently (check the pairs): tt-robotics dataset  │
+│  validate /tmp/claude-1002/hub/droid_sample --spec                           │
+│  /home/jashan/tacit-wt/v3-data/tests/fixtures/policy/GR00T-N1.7-3B-p150      │
+│  --map                                                                       │
+│  images.exterior_image_1_left=observation.images.exterior_1_left,images.wri  │
+│  st_image_left=observation.images.wrist_left                                 │
+│  → What the policy takes: tt-robotics spec --recorded                        │
+│  /home/jashan/tacit-wt/v3-data/tests/fixtures/policy/GR00T-N1.7-3B-p150      │
+│                                                                              │
+╰──────────────────────────────────────────────────────────────────────────────╯
+== the same with the suggested --map images.exterior_image_1_left=observation.images.exterior_1_left,images.wrist_image_left=observation.images.wrist_left (expect exit 0)
+rc=0
+✓  state.joint_position          observation.state[10:17]: 7 values             
+✓  instruction                   3 task strings, the longest 50 characters      
+✓  actions.eef_9d                action[0:9]: 9 values                          
+✓  actions.gripper_position      action[9:10]: 1 value                          
+✓  actions.joint_position        action[10:17]: 7 values                        
+✓ The dataset fits GR00T-N1.7-3B-p150: every camera, state group, action group 
+and the instruction.
+   1 of 3 task strings are empty: those episodes carry no instruction, and the policy learns them without one.
+   Not needed to fit the policy: LeRobot's own loader would also want more in meta/info.json, meta/episodes_stats.jsonl, meta/stats.json (statistics and totals; dataset.bookkeeping lists them).
+   The policy takes 2 frames per camera: a request at step t carries steps t-15, t (1 s apart at the dataset's 15 fps).
+== dataset validate svla_so101_pickplace --spec /home/jashan/tacit-wt/v3-data/tests/fixtures/policy/xvla-base-p150 (a 6-DoF arm: expect exit 1, fields named)
+rc=1
+│  images.image2: missing camera; expected 1 frame(s); got nothing named       │
+│  image2 (the dataset's cameras: observation.images.up,                       │
+│  observation.images.side)                                                    │
+│  images.image3: missing camera; expected 1 frame(s); got nothing named       │
+│  image3 (the dataset's cameras: observation.images.up,                       │
+│  observation.images.side)                                                    │
+│  state.state: wrong state width; expected 8; got 6                           │
+│  actions.actions: wrong action width; expected 20; got 6                     │
+│  → A field named differently in the dataset: tt-robotics dataset validate    │
+│  /tmp/claude-1002/hub/svla_so101_pickplace --spec                            │
+│  /home/jashan/tacit-wt/v3-data/tests/fixtures/policy/xvla-base-p150 --map    │
+│  images.image=KEY                                                            │
+│  → What the policy takes: tt-robotics spec --recorded                        │
+│  /home/jashan/tacit-wt/v3-data/tests/fixtures/policy/xvla-base-p150          │
+│                                                                              │
+╰──────────────────────────────────────────────────────────────────────────────╯
+== dataset convert pusht out/pusht-bag --to mcap (AV1 decode)
+rc=0
+   episode 200: 153 frames
+ ✓ Converting /tmp/claude-1002/hub/pusht to mcap  206 episodes, 25,650 frames  5.6s
+✓ out/pusht-bag  ROS 2 bag (MCAP): 206 episodes, 25,650 frames, 10 fps
+  observation.image → /observation/images/image/compressed
+  observation.state → /observation/state
+  action → /action
+Next: tt-robotics dataset validate out/pusht-bag --model MODEL
+wall 6.24s
+episode_000000.mcap
+episode_000001.mcap
+episode_000002.mcap
+206
+== dataset validate out/pusht-bag --spec /home/jashan/tacit-wt/v3-data/tests/fixtures/policy/GR00T-N1.6-3B-p150 --json | keys
+rc=1
+['command', 'dataset', 'error', 'errors', 'fields', 'notes', 'ok', 'policy', 'suggest', 'unused']
+fits None problems 0 notes 0
+== done 21:33:00Z

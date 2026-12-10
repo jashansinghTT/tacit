@@ -1,0 +1,1 @@
+{'app': {'running': True, 'url': 'http://127.0.0.1:8760', 'version': '2.0.0b2', 'command': 'tt robotics ui'}, 'free_chips': [], 'command': 'tt robotics status'}

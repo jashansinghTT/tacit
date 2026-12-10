@@ -188,6 +188,17 @@ def test_what_already_runs_on_its_chips_is_reused_and_only_the_rest_starts(box):
     assert "every instance answers" in res.stderr and "started: policy; reused: vision" in res.stderr
 
 
+def test_an_instance_reused_on_another_port_says_so(box):
+    """Lead's 20:41Z finding: X-VLA served by hand on 20000 is reused for a stack that says 21030."""
+    box.run("tt-model-xvla-base-p150-default", [3], "changh95/xvla-base-p150", 20000, "xvla-base-p150")
+    res = _invoke("serve", "--stack", "policy-perception")
+    assert res.exit_code == 0, res.stderr
+    assert "policy     chip 3  already running (tt-model-xvla-base-p150-default), reused on port 20000, not 21030" in res.stderr
+    st = json.loads(_invoke("status", "--stack", "policy-perception", "--json").stdout)
+    policy = next(i for i in st["instances"] if i["name"] == "policy")
+    assert (policy["state"], policy["port"], policy["why"]) == ("running", 20000, "reused on port 20000, not 21030")
+
+
 def test_a_second_serve_starts_nothing(box):
     assert _invoke("serve", "--stack", "policy-perception").exit_code == 0
     res = _invoke("serve", "--stack", "policy-perception", "--json")
@@ -215,6 +226,16 @@ def test_a_failed_instance_rolls_the_run_back_with_one_card_naming_it(box):
     assert out["error"]["consequence"] == "tt-model stopped what this run started; what ran before keeps running."
     assert box.containers == ["tt-model-cohost-vision-p150"]                        # the reused one is still there
     assert stacks.read_record(stacks.load("policy-perception")) == {}
+
+
+def test_the_card_names_the_instance_that_failed_not_the_ones_rolled_back_with_it(box):
+    """Found in the cold cycle (20:51Z): both instances absent, one fails; the rollback stops the other while it
+    still boots. The card names the failed one only."""
+    box.fail("policy")
+    res = _invoke("serve", "--stack", "policy-perception", "--json")
+    assert res.exit_code == 1 and box.containers == []
+    out = json.loads(res.stdout)
+    assert out["instance"] == "policy" and out["error"]["cause"] == "policy did not come up"
 
 
 def test_keep_going_keeps_what_came_up(box):

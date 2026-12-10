@@ -1,0 +1,139 @@
+{
+ "codebase_version": "v3.0",
+ "robot_type": "fixture",
+ "fps": 30,
+ "features": {
+  "observation.state": {
+   "dtype": "float32",
+   "shape": [
+    8
+   ],
+   "names": [
+    "state_0",
+    "state_1",
+    "state_2",
+    "state_3",
+    "state_4",
+    "state_5",
+    "state_6",
+    "state_7"
+   ]
+  },
+  "action": {
+   "dtype": "float32",
+   "shape": [
+    20
+   ],
+   "names": [
+    "action_0",
+    "action_1",
+    "action_2",
+    "action_3",
+    "action_4",
+    "action_5",
+    "action_6",
+    "action_7",
+    "action_8",
+    "action_9",
+    "action_10",
+    "action_11",
+    "action_12",
+    "action_13",
+    "action_14",
+    "action_15",
+    "action_16",
+    "action_17",
+    "action_18",
+    "action_19"
+   ]
+  },
+  "observation.images.image": {
+   "dtype": "image",
+   "shape": [
+    64,
+    64,
+    3
+   ],
+   "names": [
+    "height",
+    "width",
+    "channel"
+   ]
+  },
+  "observation.images.image2": {
+   "dtype": "image",
+   "shape": [
+    64,
+    64,
+    3
+   ],
+   "names": [
+    "height",
+    "width",
+    "channel"
+   ]
+  },
+  "observation.images.image3": {
+   "dtype": "image",
+   "shape": [
+    64,
+    64,
+    3
+   ],
+   "names": [
+    "height",
+    "width",
+    "channel"
+   ]
+  },
+  "timestamp": {
+   "dtype": "float32",
+   "shape": [
+    1
+   ],
+   "names": null
+  },
+  "frame_index": {
+   "dtype": "int64",
+   "shape": [
+    1
+   ],
+   "names": null
+  },
+  "episode_index": {
+   "dtype": "int64",
+   "shape": [
+    1
+   ],
+   "names": null
+  },
+  "index": {
+   "dtype": "int64",
+   "shape": [
+    1
+   ],
+   "names": null
+  },
+  "task_index": {
+   "dtype": "int64",
+   "shape": [
+    1
+   ],
+   "names": null
+  }
+ },
+ "total_episodes": 1,
+ "total_frames": 8,
+ "total_tasks": 1,
+ "chunks_size": 1000,
+ "splits": {
+  "train": "0:1"
+ },
+ "data_files_size_in_mb": 100,
+ "video_files_size_in_mb": 200,
+ "data_path": "data/chunk-{chunk_index:03d}/file-{file_index:03d}.parquet",
+ "video_path": null,
+ "tt_robotics": {
+  "fixture": "tests/fixtures/datasets/make.py"
+ }
+}

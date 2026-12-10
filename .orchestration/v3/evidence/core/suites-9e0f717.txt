@@ -1,0 +1,4 @@
+# Suites on v3/core 9e0f717 (main c8a0965 + 928b0e6, d0f0676, 9e0f717), worktree venv; recorded Thu Dec 10 09:05:49 PM UTC 2026
+backend/tests:  455 passed, 2 skipped, 5 warnings in 187.21s   (.venv/bin/python -m pytest backend/tests -q -p no:cacheprovider)
+tests/contract: 92 passed in 4.16s
+web:            tsc -b --noEmit exit 0; eslint e2e/v2/qa.config.ts exit 0 (after npm ci in the worktree)
