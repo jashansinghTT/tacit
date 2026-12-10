@@ -68,7 +68,7 @@ def test_check_passes_and_reports_shape_and_timing(checked, spec, rec):
     assert checked["horizon"] == spec["horizon"]
     assert set(checked["actions"]) == {a["name"] for a in spec["actions"]}
     for name, shape in checked["actions"].items():
-        assert shape[0] == spec["horizon"]
+        assert shape[0] == spec["horizon"], f"{name}: {shape[0]} steps, the spec says {spec['horizon']}"
     t = checked["timing_ms"]
     assert t["client"] > 0 and t["server"] > 0 and t["client"] >= t["server"]
 
