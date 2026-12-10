@@ -269,6 +269,7 @@ def test_a_failing_trainer_is_a_failed_run_with_its_error(home, tmp_path, monkey
     rec = train.run(train.plan(_cpu_job(iterations=6, save_every=1), out=tmp_path / "run"), Ui())
     assert rec["state"] == "failed" and rec["iteration"] == 2
     assert "fake failure at iteration 2" in rec["error"]["message"] and rec["error"]["exit_code"] == 1
+    assert rec["error"]["message"].endswith("what went wrong")         # tt-metal's backtrace stays in the log only
     assert rec["checkpoint"].endswith("model_1.pt")                     # the last periodic checkpoint stays
 
 
@@ -385,6 +386,24 @@ def test_a_chip_run_claims_its_chip_and_points_the_guard_at_it(home, tmp_path, f
     real = fake_box["argv"][0]["real"]
     assert [real[i + 1] for i, a in enumerate(real) if a == "--device"] == ["/dev/tenstorrent/3"]
     assert chips.holders()[3] is None                                     # the claim ended with the run
+
+
+def test_four_chips_of_a_quietbox_2_are_a_2x2_mesh_with_their_physical_groupings(home, tmp_path, fake_box):
+    fake_box["containers"].clear()
+    r = CliRunner().invoke(_app(), ["train", "cartpole", "--chips", "0,1,2,3", "--iterations", "2", "--out", str(tmp_path / "run"),
+                                    "--json"], env=WIDE)
+    assert r.exit_code == 0, r.stderr
+    rec = json.loads(r.stdout)
+    assert rec["mesh"] == "2x2" and rec["where"] == "4 Blackhole chips (0, 1, 2, 3; tt_rsl_rl TTPPO, mesh 2x2)"
+    ckpt = json.loads(Path(rec["checkpoint"]).read_text())
+    assert ckpt["algorithm"]["tt_cfg"]["mesh_shape"] == [2, 2]
+    groupings = tmp_path / "run" / "physical_groupings.textproto"
+    assert ckpt["groupings"] == str(groupings)                          # the trainer saw it (the wheel ships none)
+    text = groupings.read_text()
+    assert 'name: "2x2_Mesh"' in text and "dims: [2, 2]" in text and text.count("ASIC_LOCATION_UNSPECIFIED") == 4
+    r = CliRunner().invoke(_app(), ["train", "cartpole", "--chips", "3", "--iterations", "2", "--out", str(tmp_path / "one"),
+                                    "--json"], env=WIDE)
+    assert json.loads(Path(json.loads(r.stdout)["checkpoint"]).read_text())["groupings"] is None   # one chip: no fabric
 
 
 def test_without_chips_a_run_takes_the_first_free_chip(home, tmp_path, fake_box):

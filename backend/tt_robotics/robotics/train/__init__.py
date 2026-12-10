@@ -121,10 +121,11 @@ class Plan:
     inputs_config: dict = field(default_factory=dict)
     endpoint: str | None = None          # the remote task: tt_rsl_rl's env bridge (ZeroMQ), e.g. tcp://gpu-host:5555
     take_chips: bool = False             # stop the models served on its chips, serve them again afterwards (take.py)
+    mesh_shape: tuple[int, int] | None = None   # what the chips' mesh-graph descriptor declares (4 of a QuietBox 2: 2x2)
 
     @property
     def mesh(self) -> tuple[int, int] | None:
-        return (1, len(self.chips)) if self.backend == "tt" else None
+        return (self.mesh_shape or (1, len(self.chips))) if self.backend == "tt" else None
 
     @property
     def components(self) -> set[str]:
@@ -135,7 +136,8 @@ class Plan:
         if self.backend == "cpu":
             return f"the CPU (upstream rsl_rl PPO, {self.threads} threads)"
         n = len(self.chips)
-        return f"{n} Blackhole chip{'s' if n > 1 else ''} ({', '.join(map(str, self.chips))}; tt_rsl_rl TTPPO, mesh 1x{n})"
+        mesh = "x".join(map(str, self.mesh or ()))
+        return f"{n} Blackhole chip{'s' if n > 1 else ''} ({', '.join(map(str, self.chips))}; tt_rsl_rl TTPPO, mesh {mesh})"
 
     def spec(self) -> dict:
         """What driver.py reads."""
@@ -230,8 +232,12 @@ def plan(job: dict, *, out: Path | None = None) -> Plan:
         if out.exists() and any(out.iterdir()):
             raise Failure(f"The output directory {tilde(out)} is not empty", detail="A run writes its checkpoints and metrics there.",
                           actions=["Pick a new directory, or leave out --out"], code=2)
+    shape = None
+    if backend == "tt":
+        from .. import chips as box
+        shape = container.mesh_shape(box.facts(chips[0])["card"], len(chips))
     return Plan(t, backend, chips, iterations, num_envs, num_steps, seed, save_every, threads, rid, out, inputs_config=cfg,
-                endpoint=endpoint, take_chips=take_chips)
+                endpoint=endpoint, take_chips=take_chips, mesh_shape=shape)
 
 
 def busy_failure(busy: dict, t: Task) -> Failure:
@@ -439,6 +445,9 @@ def _run(plan: Plan, t: tool.Tool, on_event: Callable[[dict], None], on_stop: Ca
                           actions=["Train on 1, 2 or 4 chips"], code=2)
         (plan.out / "tray_env.sh").write_text(container.tray_env(plan.chips, bdfs, desc))   # type: ignore[arg-type]
         spec.update(chips=plan.chips, tray_env=str(plan.out / "tray_env.sh"))
+        if len(plan.chips) > 1:
+            (plan.out / "physical_groupings.textproto").write_text(container.physical_groupings(*plan.mesh))
+            spec.update(groupings=str(plan.out / "physical_groupings.textproto"))
         (plan.out / "tt_logs").mkdir(exist_ok=True)
         (t.root / "cache" / ("chips-" + "-".join(map(str, plan.chips)))).mkdir(parents=True, exist_ok=True)
         name = container.name(plan.id)
