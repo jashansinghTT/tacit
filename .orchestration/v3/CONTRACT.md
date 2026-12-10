@@ -10,6 +10,13 @@ file in its first slice.
 - Entry: `backend/tt_robotics/cli/__init__.py` (Typer). Each module adds commands with `register(app)`.
 - Help panels, in this order: **Run**, **Train**, **Integrate**, **Simulate**, **Adapt**, then `demo` (the
   reference app) and `ui`. A card's module sets `rich_help_panel` to its panel name; core owns the order.
+- Registration (v3 D20): `cli/__init__.py` is core's alone. It names every planned module (`run`, `demo`, `policy`,
+  `train`, `simulate`, `adapt`) and registers each one that exists (`importlib.util.find_spec`, as `robot.py` is
+  today), so policy, train and data never edit it. Until core's layout is on main a card may carry a local 3-line
+  block there for its own testing; it is dropped at merge in favour of core's list.
+- `backend/tt_robotics/robotics/__init__.py` is created by whichever card lands first with exactly these bytes (the
+  two SPDX header lines, a blank line, then `"""The tt robotics experience: the library behind the CLI and
+  /api/robotics (v3 CONTRACT 2)."""`), so identical additions merge cleanly; core owns later changes to it.
 - Modules: core `cli/run.py` (list, serve, status, stop, logs), `cli/demo.py` (demo group, aliases); policy
   `cli/policy.py` (spec, check, bench); train `cli/train.py` (train), `cli/simulate.py` (sim); data `cli/adapt.py`
   (dataset, finetune). Each module must import nothing heavy at import time (`--version` stays fast).

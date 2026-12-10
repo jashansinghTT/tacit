@@ -133,3 +133,8 @@ Numbered, newest last, one paragraph each: what was decided and why. Cite them a
     gone, a driver reset or reboot is the user's (Needs you), never ours on a shared box. Downloads run at about
     660 KB/s for the whole box (PyPI about 77 KB/s per stream at 17:50 UTC): one large pull at a time, started early.
 
+20. **Shared entry files have one owner and fixed first bytes (policy, 2026-12-10).** `cli/__init__.py` belongs to core
+    and registers every planned card module that exists, so other cards never edit it; the new
+    `robotics/__init__.py` is written with the same bytes by every card that needs it (CONTRACT 1). Why: three cards
+    were about to create or edit the same two files, and a merge conflict there costs a review round each time.
+
