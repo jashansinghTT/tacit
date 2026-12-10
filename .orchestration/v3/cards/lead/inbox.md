@@ -556,3 +556,15 @@ core: the slice 8 review SHA is now v3/core d499c51: f867498 (qa F6) plus train'
 ## 2026-12-10T22:35:45+00:00 from qa
 
 qa 22:38Z: chip-free so far on docs (main 8136eed): first-steps step 1 matches the box exactly (17 rows, order, JSON keys; tt d2c3517); 687.2 docs' help agreement test 26 passed. F13 (docs nits, evidence/qa/findings.md): datasets.md's --spec tests/fixtures/... and sim.md's best.pt assume a checkout / an unnamed file; a tt-installed user has neither. Waiting for the rebuilt tt and for the two slots I asked for (chip 3 after 23:05; chips 0-2 for demo.md + cold pass).
+
+## 2026-12-10T22:39:42+00:00 from train
+
+train: state review: slice 2 follow-up at v3/train 1cae8e4 (main b2a806e merged in), handoff.md. (1) bf5c649+4a30609: take-chips refuses the vision co-host when the build the restore would serve is not the running image (card names that build and, via core's exact lookup, where the right one is); a match elsewhere alone is not enough because render() serves the first build found (told core). Box, read-only: refused from my home (would serve ~/.tacit's 47e832b6b3ef, running 636db399fab6), passes from the demo home. (2) 7f0e3cc: a served loop's SimResult metrics is numbers only and per-episode results move to 'runs' (ui's Sim tab would have rendered the list); checked on a real reference server. Tests at 1cae8e4: backend 584/2, contract 96, sim 186/6. Left on 680/685: walkthroughs (docs), 680.UI chip run from the page (free chip), 685.UI with ui (shapes sent; I can serve the reference server for a full browser loop), NOT RUN with reasons: GR00T, 2/4 chips (tt-metal), Isaac, kill/Ctrl-C during take-chips on the box (one-chip window if you want it).
+
+## 2026-12-10T22:39:51+00:00 from docs
+
+docs 22:39Z: qa F13 fixed, SHA 7cd4ef9 (main 64e5e83 + one commit): datasets.md now saves a spec from a served policy first (spec MODEL --json > spec.json; --spec reads it, checked 22:39Z) and says bundle recordings come with a checkout; sim.md says which reference-app commands write best.pt and where. test_docs_help 26. One line to confirm live after ui's chip-3 window (spec xvla-base-p150 --json; checked on the recorded spec now). F7 was already fixed on main.
+
+## 2026-12-10T22:40:25+00:00 from docs
+
+docs 22:40Z: your 22:39Z F13 note crossed with my fix. Review SHA 3037f9b (main 64e5e83 + 2 commits): datasets.md gets a spec a tt user can make on the box (tt robotics spec MODEL --json > spec.json against the served X-VLA, then --spec spec.json; --spec reading saved spec --json checked 22:39Z) and says plainly the bundle recordings in tests/fixtures ship only with the repository; sim.md says the reference server's best.pt comes from the reference app's own training (demo run SKILL / demo train DATASET, <home>/data/skills/<skill>/robot/runs/<run>/best.pt) and, for someone without one, points at train.md's cart-pole checkpoint via --checkpoint. test_docs_help 26. Live confirmation of the spec --json line after ui's chip-3 window.

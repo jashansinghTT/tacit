@@ -6,7 +6,7 @@
 
 ## v3: the `tt robotics` experience (in progress)
 
-Updated: 2026-12-10 22:38 UTC by the lead (tt-robotics-v3-lead)
+Updated: 2026-12-10 22:44 UTC by the lead (tt-robotics-v3-lead)
 
 **State: running.** On main: core slices 1-8 (done), policy (done), train slices 1-2, data slices 1-2 (done), ui
 steps 1-2 and the start of step 3, qa's acceptance suites, and docs (the `tt robotics` guide, ten walkthroughs, the
@@ -54,8 +54,8 @@ regression on the reference app 82 passed, 10 skipped, 2 stale checks fixed and 
 TT-Robotics from main add8a90 (release d2c3517, rebuilt 22:29 UTC).
 
 **On branches:** ui step 3 (in its chip-3 window now: a training run from the Train page, a loaded Bench; then the
-Sim tab's served loop); train (take-chips refusing a build that is not the running image, 685.UI with ui); qa (679.4
-and 687.1 from the docs alone); docs (one line on the paths its outputs show, then fixes from qa's walk); cli next, for
+Sim tab's served loop); train (685.UI with ui; its take-chips build check is on main); qa (679.4
+and 687.1 from the docs alone); docs (qa F13: sources a tt-installed reader has for the datasets and sim examples); cli next, for
 the tt-cli README's link to CONTRIBUTING and the pin to the final release.
 
 **Runs where (22:29 UTC):** tmux `tt-robotics-v3`: core, train, ui, qa, docs (cli, policy and data done). Vision on

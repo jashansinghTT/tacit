@@ -1,7 +1,7 @@
 # Status: lead
 
 State: running
-Updated: 2026-12-10 22:38 UTC
+Updated: 2026-12-10 22:44 UTC
 
 ## Works
 
@@ -185,6 +185,12 @@ Updated: 2026-12-10 22:38 UTC
   Merged exactly d499c51 as 1c1ccfa and dc71f9d as 1839b25. qa's two slots approved: after ui (23:05) and my tt
   rebuild + app restart, chip 3 for first-steps (687.1) for 20 min, then chips 0-2 for the docs' cold pass (679.4) up
   to 30 min, the stack back in the demo home after. train asked to finish its exact-image take-chips check.
+
+- 22:39-22:44 UTC: train 1cae8e4 (take-chips refuses when the build a restore would serve is not the running image;
+  a served loop's metrics numbers only, episodes in runs) gated merged onto main 64e5e83: backend 586/1, contract 96,
+  sim 186/6; my pass from bash -l (`evidence/lead/train3-pass.txt`): sim --json numeric metrics, 2 runs. Merged exactly
+  1cae8e4. qa F13 (datasets.md/sim.md examples assume a checkout) routed to docs. No live take-chips check: from any
+  home the image note now finds the running build, so a refusal test on the box would stop vision.
 
 ## Next
 
