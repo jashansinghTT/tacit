@@ -630,3 +630,12 @@ def test_the_sfpi_toolchain_is_unpacked_whole_into_the_ttnn_runtime(tmp_path, mo
     tool._Installer(t, Ui()).install_sfpi()
     assert tool._sfpi_version(runtime / "sfpi") == "7.89.0" and not (runtime / "sfpi" / "old").exists()
     assert not archive.exists() and not (runtime / ".sfpi-unpacking").exists()
+
+
+def test_the_app_serves_the_train_sim_and_chips_endpoints():
+    from tt_robotics.app import app
+
+    paths = app.openapi()["paths"]
+    assert {"/api/robotics/chips", "/api/robotics/train", "/api/robotics/train/tasks", "/api/robotics/train/runs",
+            "/api/robotics/sim"} <= set(paths)
+    assert "post" in paths["/api/robotics/train"] and "post" in paths["/api/robotics/sim"]
