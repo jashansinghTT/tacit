@@ -86,6 +86,10 @@ if a[:2] == ["model", "ps"]:
     monkeypatch.setattr(board, "Box", Docker)
     answers: dict = {}
     monkeypatch.setattr(running, "_get", lambda url: (answers.get(url, "ok"), None))
+    held: dict = {}                                                      # chip -> Holder beyond docker (claims, processes)
+    monkeypatch.setattr(stacks, "_chip_holders", lambda: dict(held))
+    from tt_robotics.robotics import chips
+    monkeypatch.setattr(chips, "LOCKS", tmp_path)                        # the bring-up lock: never the box's
     monkeypatch.setattr(running, "_recipe", lambda: {"groups": []})
     manifest = config.BUILD_DIR / "cohost-vision" / "tt_kernel_manifest.json"
     manifest.parent.mkdir(parents=True, exist_ok=True)
@@ -99,6 +103,9 @@ if a[:2] == ["model", "ps"]:
 
     class B:
         manifest_path = manifest
+
+        def hold(self, chip, holder):
+            held[chip] = holder
 
         def fail(self, *names):
             (tmp_path / "fails.json").write_text(json.dumps(list(names)))
@@ -379,3 +386,46 @@ def test_api_dry_run_runs_the_plan_only_command_and_it_starts_nothing(box, monke
         r = c.post("/api/robotics/serve", json={"stack": "policy-perception", **field})
         assert r.status_code == 400 and "cannot be used with a stack" in r.json()["error"]["message"]
     assert len(ran) == 1
+
+
+# ---------------------------------------------------------------------- refusals (lead 21:25Z, planner's 21:19Z)
+def test_a_chip_another_run_has_claimed_is_refused_by_name(box):
+    """What docker does not show: train's claim on chips it took (the 21:19Z bring-up ran into one)."""
+    from tt_robotics.robotics.chips import Holder
+    box.hold(3, Holder(3, "claim", "tt-robotics train cartpole (tr_1)", pid=4242, ours=True))
+    res = _invoke("serve", "--stack", "policy-perception", "--json")
+    assert res.exit_code == 1 and box.deploys == [] and box.containers == []
+    assert json.loads(res.stdout)["error"]["cause"] == ("policy: chip 3 is held by tt-robotics train cartpole (tr_1) "
+                                                        "(a TT-Robotics run, pid 4242)")
+
+
+def test_this_process_s_own_claim_does_not_block_its_own_bring_up(monkeypatch):
+    """train --take-chips restores through stacks.up while it holds the chips: its own claim is not a holder."""
+    import os
+    from tt_robotics.robotics import chips
+    mine, other = chips.Holder(0, "claim", "train", pid=os.getpid()), chips.Holder(1, "claim", "train", pid=4242)
+    monkeypatch.setattr(chips, "holders", lambda **k: {0: mine, 1: other, 2: None})
+    assert stacks._chip_holders() == {1: other}
+
+
+def test_an_instance_whose_container_name_another_stack_uses_is_refused_naming_both(box, tmp_path):
+    """Both shipped files call the co-host `vision`; one on other chips would get the running one's name."""
+    box.run("tt-model-cohost-vision-p150.vision", [0], "tacit/cohost-vision", 21000, "cohost-vision", instance="vision")
+    f = tmp_path / "moved.yaml"
+    f.write_text("deployment: moved\ninstances:\n  - {name: vision, model: tt-robotics/cohost-vision, profile: p150, "
+                 "chips: [3], port: 21030}\n")
+    res = _invoke("serve", "--stack", str(f), "--json")
+    assert res.exit_code == 1 and box.deploys == []
+    assert json.loads(res.stdout)["error"]["cause"] == (
+        "vision: its container name tt-model-cohost-vision-p150.vision is taken by policy-perception or reference's "
+        "vision on chip 0; starting it would replace that one")
+    assert box.containers == ["tt-model-cohost-vision-p150.vision"]
+
+
+def test_one_bring_up_at_a_time(box):
+    with stacks.bring_up_lock("serve --stack reference"):
+        res = _invoke("serve", "--stack", "policy-perception", "--json")
+    assert res.exit_code == 1 and box.deploys == []
+    cause = json.loads(res.stdout)["error"]["cause"]
+    assert cause.startswith("another stack is being brought up: serve --stack reference (pid ")
+    assert _invoke("serve", "--stack", "policy-perception").exit_code == 0          # free again afterwards

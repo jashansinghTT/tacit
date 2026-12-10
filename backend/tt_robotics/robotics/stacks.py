@@ -19,7 +19,10 @@ and records what it started in `$TT_ROBOTICS_HOME/run/stacks/<name>.json`, so `d
 """
 from __future__ import annotations
 
+import contextlib
+import fcntl
 import json
+import os
 import subprocess
 import time
 from dataclasses import asdict, dataclass, field
@@ -198,6 +201,7 @@ def plan(stack: Stack, containers: list | None = None) -> list[InstanceState]:
             raise StackError("docker is not readable", detail=str(e), code=1) from None
     started = read_record(stack).get("started", {})
     out = []
+    held = None
     for inst in stack.instances:
         same = next((c for c in containers if serves(c, inst) and (inst.chips is None or sorted(c.chips) == sorted(inst.chips))), None)
         if same is not None:
@@ -217,8 +221,83 @@ def plan(stack: Stack, containers: list | None = None) -> list[InstanceState]:
                                      f"chip {','.join(map(str, sorted(set(holder.chips) & set(inst.chips))))} is held by "
                                      f"{holder.name} ({what})"))
             continue
+        # the same instance name on other chips: tt-model would give it that container's name and replace it
+        twin = next((c for c in containers if c.name.endswith(f".{inst.name}") and serves(c, inst)), None)
+        if twin is not None:
+            out.append(InstanceState(inst.name, inst.model, inst.chips, inst.port, "blocked", twin.name,
+                                     f"its container name {twin.name} is taken by {_owner(twin, inst, stack)} on chip "
+                                     f"{','.join(map(str, twin.chips))}; starting it would replace that one"))
+            continue
+        if inst.chips:   # a chip held by what docker does not show: another run's claim, a process (not our own claim)
+            if held is None:
+                held = _chip_holders()
+            h = next((held[c] for c in inst.chips if c in held), None)
+            if h is not None:
+                out.append(InstanceState(inst.name, inst.model, inst.chips, inst.port, "blocked", h.name,
+                                         f"chip {h.chip} is held by {h.describe()}"))
+                continue
         out.append(InstanceState(inst.name, inst.model, inst.chips, inst.port, "absent"))
     return out
+
+
+def _owner(container, inst: Instance, stack: Stack) -> str:
+    """Which other stack's instance a container is, for messages: "reference's vision" (the stack whose record
+    started it, else every stack it could be)."""
+    could: list[str] = []
+    with contextlib.suppress(StackError):
+        for st in all_stacks():
+            if st.name != stack.name and any(i.name == inst.name and serves(container, i)
+                                             and sorted(i.chips or []) == sorted(container.chips) for i in st.instances):
+                if read_record(st).get("started", {}).get(inst.name, {}).get("container") == container.name:
+                    return f"{st.name}'s {inst.name}"
+                could.append(st.name)
+    return f"{' or '.join(could)}'s {inst.name}" if could else f"another deployment's {inst.name}"
+
+
+def _chip_holders() -> dict:
+    """chip -> Holder for every held chip (train's `chips.holders`: driver pids, containers, TT-Robotics claims),
+    leaving out this process's own claims (`train --take-chips` restores while it holds its chips)."""
+    from . import chips
+    try:
+        found = chips.holders()
+    except (OSError, ValueError, RuntimeError):   # nothing more to see than docker's view above
+        return {}
+    return {c: h for c, h in found.items() if h is not None and not (h.kind == "claim" and h.pid == os.getpid())}
+
+
+@contextlib.contextmanager
+def bring_up_lock(label: str):
+    """One stack bring-up at a time on this box (box-wide, like the chip claims): two at once can give two instances
+    the same container name and replace each other. Raises StackError naming the other one."""
+    from . import chips
+    path = chips.LOCKS / "tt-robotics-stack-up.lock"
+    f = path.open("a+")
+    with contextlib.suppress(OSError):
+        path.chmod(0o666)
+    try:
+        fcntl.flock(f, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except BlockingIOError:
+        f.seek(0)
+        try:
+            other = json.loads(f.read() or "{}")
+        except ValueError:
+            other = {}
+        f.close()
+        raise StackError(f"another stack is being brought up: {other.get('label', 'unknown')}"
+                         + (f" (pid {other['pid']}, since {other.get('since', '?')})" if other.get("pid") else ""),
+                         detail="Wait for it to finish, then run this again.", code=1) from None
+    try:
+        f.seek(0)
+        f.truncate()
+        f.write(json.dumps({"pid": os.getpid(), "label": label, "since": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}))
+        f.flush()
+        yield
+    finally:
+        with contextlib.suppress(OSError):
+            f.seek(0)
+            f.truncate()
+        fcntl.flock(f, fcntl.LOCK_UN)
+        f.close()
 
 
 def render(stack: Stack, names: list[str], path: Path) -> Path:
@@ -320,6 +399,11 @@ def preview(stack: Stack, *, on_line=None, tt_model: str | None = None) -> dict:
 def up(stack: Stack, *, keep_going: bool = False, on_line=None, tt_model: str | None = None) -> dict:
     """Make the stack run: reuse what runs, refuse a held chip by name, start the rest with one `deploy up`.
     Returns `{stack, started, reused, failed, instances, log}`; raises StackError when it did not all come up."""
+    with bring_up_lock(f"serve --stack {stack.name}"):
+        return _up(stack, keep_going=keep_going, on_line=on_line, tt_model=tt_model)
+
+
+def _up(stack: Stack, *, keep_going: bool, on_line, tt_model: str | None) -> dict:
     states = plan(stack)
     blocked = [s for s in states if s.state == "blocked"]
     if blocked:
