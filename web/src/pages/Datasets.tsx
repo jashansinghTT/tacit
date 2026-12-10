@@ -190,7 +190,8 @@ function Validate({ path, setPath }: { path: string; setPath: (p: string) => voi
   const [spec, setSpec] = useState('')
   const job = useActionJob<ValidationReport>()
   const served = model ?? policies.find((p) => p.health === 'ready' || p.health === 'busy')?.name ?? null
-  const useDisk = onDisk || (!served && status.isSuccess)
+  // until status answers nothing is said about what runs; then, with no served policy, the spec on disk is the choice
+  const useDisk = onDisk || (!served && !status.isPending)
   const ready = useDisk ? Boolean(spec.trim()) : Boolean(served)
   return (
     <div className="flex flex-col gap-vesper-5">
@@ -203,7 +204,7 @@ function Validate({ path, setPath }: { path: string; setPath: (p: string) => voi
           <NotInThisBuild command="tt robotics status" testId="validate-policies-missing">
             lists the policies that run.
           </NotInThisBuild>
-        ) : policies.length === 0 ? (
+        ) : status.data && policies.length === 0 ? (
           <Typography variant="copy-sm" className="text-vesper-text-secondary" data-testid="validate-no-policy">
             No policy runs: serve one on <Link to="/" className="underline">Models</Link>, or check against a spec on disk.
           </Typography>
