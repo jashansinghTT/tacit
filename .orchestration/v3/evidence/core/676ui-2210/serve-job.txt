@@ -1,0 +1,18 @@
+$
+tt robotics serve changh95/xvla-base-p150
+
+What this runs. The same command works in a terminal on the box.
+
+DONE
+1	[22:10:24] INFO   ○ changh95/xvla-base-p150 is in the community catalog — serving it with tt-model
+2	[22:10:24] INFO ✓ Container runtime  docker
+3	[22:10:24] INFO ✓ Resolving tt-model  d121c50
+4	[22:10:24] INFO   ○ Raw output: tt model logs changh95/xvla-base-p150 --follow
+5	[22:10:24] INFO   ✓ weights lerobot/xvla-base@cdb7964e  /home/jashan/.cache/huggingface/hub/models--lerobot--xvla-base/snapshots/cdb7964e4fe842935d671bfab5a5ebe00a96648c
+6	[22:10:24] INFO   ✓ host ready  docker 29.8.0 · tt devices · hugepages
+7	[22:10:24] INFO   ✓ image tt-model/xvla-base-p150:7861d179766c
+8	[22:10:24] INFO   ✓ container started
+9	[22:10:44] INFO   ✓ server started
+10	[22:10:49] INFO   ✓ Tenstorrent device opened
+11	[22:10:49] INFO   ✓ endpoint answering
+12	[22:10:50] INFO Done

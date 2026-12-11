@@ -1,0 +1,143 @@
+# chip-3 cycle, Thu Dec 10 10:16:30 PM UTC 2026, tt-robotics 2.0.0b2 (97113de)
+
+$ tt robotics status
+# 22:16:30Z
+NAME            MODEL                                     ROLE        CHIPS  HEALTH  ENDPOINT                   UPTIME   GROUP
+xvla-base-p150  changh95/xvla-base-p150                   policy      3      ready   http://127.0.0.1:20000     6m 06s   -
+hamer           HaMeR                                     perception  0      ready   http://127.0.0.1:21000     39m 51s  vision (reference)
+gaze            Gaze-LLE                                  perception  0      ready   http://127.0.0.1:21001     39m 51s  vision (reference)
+rfdetr          RF-DETR                                   perception  0      ready   http://127.0.0.1:21002     39m 51s  vision (reference)
+vggt            VGGT-1B                                   perception  0      ready   http://127.0.0.1:21003     39m 51s  vision (reference)
+whisper         Whisper large-v3                          perception  1      ready   http://127.0.0.1:21010     49m 18s  speech (reference)
+s2pro           S2 Pro                                    -           1      ready   http://127.0.0.1:21011     49m 18s  speech (reference)
+music3          MiniMax Music 3                           -           1      ready   http://127.0.0.1:21012     49m 18s  speech (reference)
+llm             jashansinghTT/gpt-oss-20b-blackhole-fast  -           2      ready   http://127.0.0.1:21020/v1  39m 51s  (reference)
+   Reference app: not running (tt robotics ui starts it)
+   Free chips: none
+[exit 0]
+
+$ time tt robotics stop xvla-base-p150
+# 22:16:30Z
+   Running: tt model stop changh95/xvla-base-p150
+Stopping changh95/xvla-base-p150 via tt-model …
+stopping tt-model-xvla-base-p150-default…
+✓ stopping tt-model-xvla-base-p150-default  clean shutdown  2.3s
+  ✓ stopped 1 container(s)
+
+real	0m3.166s
+user	0m0.821s
+sys	0m0.133s
+[exit 0]
+
+$ tt robotics status; cat /proc/driver/tenstorrent/3/pids 2>/dev/null; docker ps --format "{{.Names}}" | grep xvla || echo "no xvla container"
+# 22:16:33Z
+NAME     MODEL                                     ROLE        CHIPS  HEALTH  ENDPOINT                   UPTIME   GROUP
+hamer    HaMeR                                     perception  0      ready   http://127.0.0.1:21000     39m 55s  vision (reference)
+gaze     Gaze-LLE                                  perception  0      ready   http://127.0.0.1:21001     39m 55s  vision (reference)
+rfdetr   RF-DETR                                   perception  0      ready   http://127.0.0.1:21002     39m 55s  vision (reference)
+vggt     VGGT-1B                                   perception  0      ready   http://127.0.0.1:21003     39m 55s  vision (reference)
+whisper  Whisper large-v3                          perception  1      ready   http://127.0.0.1:21010     49m 22s  speech (reference)
+s2pro    S2 Pro                                    -           1      ready   http://127.0.0.1:21011     49m 22s  speech (reference)
+music3   MiniMax Music 3                           -           1      ready   http://127.0.0.1:21012     49m 22s  speech (reference)
+llm      jashansinghTT/gpt-oss-20b-blackhole-fast  -           2      ready   http://127.0.0.1:21020/v1  39m 55s  (reference)
+   Reference app: not running (tt robotics ui starts it)
+   Free chips: 3
+2656732
+2656732
+2656732
+2656732
+2656732
+no xvla container
+[exit 0]
+
+$ time tt robotics serve changh95/xvla-base-p150 --device-id 3 --port 20000
+# 22:16:34Z
+   Running: tt serve changh95/xvla-base-p150 --device-id 3 --port 20000
+  ○ changh95/xvla-base-p150 is in the community catalog — serving it with tt-model
+✓ Container runtime  docker
+✓ Resolving tt-model  d121c50
+  ○ Raw output: tt model logs changh95/xvla-base-p150 --follow
+  ✓ weights lerobot/xvla-base@cdb7964e  3.5 GB
+  ✓ host ready  docker 29.8.0 · tt devices · hugepages
+  ✓ image tt-model/xvla-base-p150:7861d179766c
+  ✓ container started
+  ✓ server started
+  ✓ Tenstorrent device opened
+  ✓ endpoint answering
+╭─ changh95/xvla-base-p150 ready ────────────────────────────────────────────╮
+│                                                                            │
+│  endpoint  http://127.0.0.1:20000                                          │
+│  health    curl http://127.0.0.1:20000/health                              │
+│                                                                            │
+│  Ready in 19.7s · via tt-model                                             │
+│  Logs · tt model logs changh95/xvla-base-p150 --follow                     │
+│  Stop · tt model stop changh95/xvla-base-p150                              │
+│                                                                            │
+╰────────────────────────────────────────────────────────────────────────────╯
+→ See what runs: tt robotics status
+→ Its log: tt robotics logs changh95/xvla-base-p150 --follow
+→ What it takes and returns: tt robotics spec changh95/xvla-base-p150
+→ Send it its demo request: tt robotics check changh95/xvla-base-p150
+→ Measure it: tt robotics bench changh95/xvla-base-p150
+→ Stop it: tt robotics stop changh95/xvla-base-p150
+
+real	0m20.517s
+user	0m1.227s
+sys	0m0.253s
+[exit 0]
+
+$ tt robotics status
+# 22:16:55Z
+NAME            MODEL                                     ROLE        CHIPS  HEALTH  ENDPOINT                   UPTIME   GROUP
+xvla-base-p150  changh95/xvla-base-p150                   policy      3      ready   http://127.0.0.1:20000     20.0s    -
+hamer           HaMeR                                     perception  0      ready   http://127.0.0.1:21000     40m 16s  vision (reference)
+gaze            Gaze-LLE                                  perception  0      ready   http://127.0.0.1:21001     40m 16s  vision (reference)
+rfdetr          RF-DETR                                   perception  0      ready   http://127.0.0.1:21002     40m 16s  vision (reference)
+vggt            VGGT-1B                                   perception  0      ready   http://127.0.0.1:21003     40m 16s  vision (reference)
+whisper         Whisper large-v3                          perception  1      ready   http://127.0.0.1:21010     49m 43s  speech (reference)
+s2pro           S2 Pro                                    -           1      ready   http://127.0.0.1:21011     49m 43s  speech (reference)
+music3          MiniMax Music 3                           -           1      ready   http://127.0.0.1:21012     49m 43s  speech (reference)
+llm             jashansinghTT/gpt-oss-20b-blackhole-fast  -           2      ready   http://127.0.0.1:21020/v1  40m 16s  (reference)
+   Reference app: not running (tt robotics ui starts it)
+   Free chips: none
+[exit 0]
+
+$ tt robotics check
+# 22:16:55Z
+✓ xvla-base-p150  http://127.0.0.1:20000  (contract: reduced)
+  request   the server's demo request
+  actions   actions 30x20
+  finite    yes
+  expected  none shipped by the server
+  timing    client 118.08 ms · server 115.4 ms · device 112.26 ms
+  · X-VLA through TT-Robotics' adapter (reduced contract): its server does not publish structured inputs or a demo.
+  · timing_ms.device is X-VLA's timing_ms.inference: the policy call, including the vision encoder on the host CPU.
+  · The demo request is made by the adapter (a grey frame in every view, zero state); there is no expected output.
+  payload   ~/.local/share/tt-robotics-v3/docs-home/data/policy/predict-127.0.0.1-20000.json
+[exit 0]
+
+$ tt robotics logs xvla-base-p150 | grep -v "GET /health" | grep -i "ready\|warm\|Loading weights\|Uvicorn running" | head -8
+# 22:16:56Z
+   Running: tt model logs changh95/xvla-base-p150
+Showing changh95/xvla-base-p150 logs via tt-model …
+INFO:     Started server process [1]
+INFO:     Waiting for application startup.
+WARNING:root:No accelerated backend detected. Using default cpu, this will be slow.
+WARNING:lerobot.configs.policies:Device 'cuda' is not available. Switching to 'cpu'.
+WARNING:root:No accelerated backend detected. Using default cpu, this will be slow.
+WARNING:lerobot.configs.policies:Device 'cuda' is not available. Switching to 'cpu'.
+Florence2ForConditionalGeneration has generative capabilities, as `prepare_inputs_for_generation` is explicitly defined. However, it doesn't directly inherit from `GenerationMixin`. From 👉v4.50👈 onwards, `PreTrainedModel` will NOT inherit from `GenerationMixin`, and this model will lose the ability to call `generate` and other related functions.
+  - If you're using `trust_remote_code=True`, you can get rid of this warning by loading the model with an auto class. See https://huggingface.co/docs/transformers/en/model_doc/auto#auto-classes
+  - If you are the owner of the model architecture code, please modify your model class such that it inherits from `GenerationMixin` (after `PreTrainedModel`, otherwise you'll get an exception).
+  - If you are not the owner of the model architecture class, please contact the model code owner to update it.
+2026-12-10 22:16:50.757 +00:00 | DEBUG    | ttnn:<module>:79 - Initial ttnn.CONFIG:
+Config{cache_path=/home/tt/.cache/ttnn,model_cache_path=/home/tt/.cache/ttnn/models,tmp_dir=/tmp/ttnn,enable_model_cache=false,enable_fast_runtime_mode=true,throw_exception_on_fallback=false,enable_logging=false,enable_graph_report=false,enable_detailed_buffer_report=false,enable_detailed_tensor_report=false,enable_comparison_mode=false,comparison_mode_should_raise_exception=false,comparison_mode_pcc=0.9999,root_report_path=generated/ttnn/reports,report_name=std::nullopt,std::nullopt}
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://0.0.0.0:20000 (Press CTRL+C to quit)
+[xvla.server] Loading weights ... repo=lerobot/xvla-base revision=cdb7964e4fe842935d671bfab5a5ebe00a96648c local_dir=None
+[xvla.server] Loading weights from /hf/hub/models--lerobot--xvla-base/snapshots/cdb7964e4fe842935d671bfab5a5ebe00a96648c (model.safetensors 3.5 GB fp32 -> bf16)
+[xvla.server] Policy ready: chunk_size=30 action_dim=20 max_state_dim=20 views=3 domains=30 dtype=bfloat16 steps=1 (17s)
+[xvla.server] Warming up ... (1 action chunk on a synthetic batch; JIT-compiles kernels)
+[xvla.server] Warmup complete: actions (1, 30, 20) in 0.4s (boot 17s)
+[exit 0]
+# end Thu Dec 10 10:16:57 PM UTC 2026

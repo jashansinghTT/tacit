@@ -1,0 +1,47 @@
+# after · fresh login shell: Thu Dec 10 09:40:27 PM UTC 2026  login=yes  load 6.35 8.11 8.26
+# TT_ROBOTICS_HOME=/home/jashan/.local/share/tt-robotics-v3/demo-home  TT_ROBOTICS_DATA=/home/jashan/tacit-wt/v3-train/data  7b51608 Let train --restore serve what it can and name what holds the rest  tt=/home/jashan/.local/share/tt-robotics-v3/bin/tt
+
+### 21:40:27  tt model ps (model · container · chips · port · profile)
+  tt-robotics/cohost-vision                  tt-model-cohost-vision-p150.vision             chips [0]    port 21000  p150
+  jashansinghTT/cohost-speech-blackhole      tt-model-cohost-speech-blackhole-p150.speech   chips [1]    port 21010  p150
+  jashansinghTT/gpt-oss-20b-blackhole-fast   tt-model-gpt-oss-20b-blackhole-fast-p150.llm   chips [2]    port 21020  p150
+  changh95/xvla-base-p150                    tt-model-xvla-base-p150-default                chips [3]    port 20000  default
+
+### 21:40:27  chips
+  chip 0: tt-model-cohost-vision-p150.vision (model cohost-vision)
+  chip 1: tt-model-cohost-speech-blackhole-p150.speech (model cohost-speech-blackhole)
+  chip 2: tt-model-gpt-oss-20b-blackhole-fast-p150.llm (model gpt-oss-20b-blackhole-fast)
+  chip 3: tt-model-xvla-base-p150-default (model xvla-base-p150)
+
+### 21:40:27  $ tt-robotics status
+NAME            MODEL                                     ROLE        CHIPS  HEALTH  ENDPOINT                   UPTIME   GROUP
+xvla-base-p150  changh95/xvla-base-p150                   policy      3      ready   http://127.0.0.1:20000     14m 04s  -
+hamer           HaMeR                                     perception  0      ready   http://127.0.0.1:21000     3m 48s   vision (reference)
+gaze            Gaze-LLE                                  perception  0      ready   http://127.0.0.1:21001     3m 48s   vision (reference)
+rfdetr          RF-DETR                                   perception  0      ready   http://127.0.0.1:21002     3m 48s   vision (reference)
+vggt            VGGT-1B                                   perception  0      ready   http://127.0.0.1:21003     3m 48s   vision (reference)
+whisper         Whisper large-v3                          perception  1      ready   http://127.0.0.1:21010     13m 15s  speech (reference)
+s2pro           S2 Pro                                    -           1      ready   http://127.0.0.1:21011     13m 15s  speech (reference)
+music3          MiniMax Music 3                           -           1      ready   http://127.0.0.1:21012     13m 15s  speech (reference)
+llm             jashansinghTT/gpt-oss-20b-blackhole-fast  -           2      ready   http://127.0.0.1:21020/v1  3m 48s   (reference)
+   Reference app: running at http://127.0.0.1:8711
+   Free chips: none
+[exit 0]
+
+### 21:40:27  $ tt-robotics status --stack reference
+NAME     MODEL                                     ROLE        CHIPS  HEALTH  ENDPOINT                   UPTIME   GROUP
+hamer    HaMeR                                     perception  0      ready   http://127.0.0.1:21000     3m 49s   vision (reference)
+gaze     Gaze-LLE                                  perception  0      ready   http://127.0.0.1:21001     3m 49s   vision (reference)
+rfdetr   RF-DETR                                   perception  0      ready   http://127.0.0.1:21002     3m 49s   vision (reference)
+vggt     VGGT-1B                                   perception  0      ready   http://127.0.0.1:21003     3m 49s   vision (reference)
+whisper  Whisper large-v3                          perception  1      ready   http://127.0.0.1:21010     13m 16s  speech (reference)
+s2pro    S2 Pro                                    -           1      ready   http://127.0.0.1:21011     13m 16s  speech (reference)
+music3   MiniMax Music 3                           -           1      ready   http://127.0.0.1:21012     13m 16s  speech (reference)
+llm      jashansinghTT/gpt-oss-20b-blackhole-fast  -           2      ready   http://127.0.0.1:21020/v1  3m 49s   (reference)
+[exit 0]
+
+# done Thu Dec 10 09:40:28 PM UTC 2026
+tt-model-gpt-oss-20b-blackhole-fast-p150.llm	Up 3 minutes (health: starting)
+tt-model-cohost-vision-p150.vision	Up 3 minutes
+tt-model-cohost-speech-blackhole-p150.speech	Up 13 minutes
+tt-model-xvla-base-p150-default	Up 14 minutes

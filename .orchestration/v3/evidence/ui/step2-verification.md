@@ -1,44 +1,51 @@
-# ui step 2: a running policy's page, Train and Datasets: verification and what ran where
+# ui step 2 (+ qa F2-F5, data's shapes, the first of step 3): verification and what ran where
 
-Branch `v3/ui` at **`362babe`** (main `1af337a` merged in: step 1, core slices 1-4, policy slice 1, train slice 1). The
-branch changes `web/` only. Step 2 = `0a7ef39` (the model page, on main since step 1), `47309f2` Train, `02452e1`
-Datasets, then, after train's slice: `893b12b` (train's built shapes), `3237df9` (job commands without `--json`, as
-core's runner shows them), `afa6973` (install note), `18a7e34` (a11y: the open run's button).
+Branch `v3/ui` at **`2e34ed9`** (main `ca88326` merged in: step 1, core slices 1-4, policy slice 1 and its follow-up,
+train slice 1, data slice 1). The branch changes `web/` only.
+
+What it holds beyond main: the model page's Check/Bench/Sim (`0a7ef39`, on main with step 1), Train (`47309f2`),
+Datasets (`02452e1`), then train's built shapes (`893b12b`), job commands without `--json` (`3237df9`), the install note
+(`afa6973`), a11y label in name (`18a7e34`); stack instance states and Stop only for what a stack started, the
+catalog's running co-host bundle (`0077bb4`, `b90271d`); qa F2-F4 (`6fd0f2f`), F5 (`cded7e3`); a test that waited for a
+dialog's fade-in (`62828b8`); the Datasets page on data's shapes (`55647d2`), a spec on disk (`c7e1148`), status first
+(`2e34ed9`).
 
 ## verification-loop
 
 | Phase | Command (in web/) | Result |
 |---|---|---|
-| Types, lint | `npm run typecheck`, `npm run lint` | exit 0, 0 warnings (on `362babe`) |
-| Unit | `npx vitest run` | 15 files, 95 passed (on `362babe`) |
-| Build | `npm run build` | exit 0; no `mockFetch` in dist (on `362babe`) |
-| Browser, mock | `npx playwright test --project=smoke`, alone | 160 passed on `362babe` (5.0m, 20:34-20:39 UTC) |
-| Real, main's backend on :8740 | main `1af337a` from main's venv, scratch home `/tmp/ui-main-home.Pf2S`, my build of `362babe` | `TT_ROBOTICS_E2E_BASE=http://127.0.0.1:8740`: `models.spec.ts` 1 passed (11 mock-only skipped); `a11y.spec.ts` `/`, `/train`, `/datasets`, `/skills` light+dark 8 passed (20:33 UTC); `680-685-ui-real-axe.mjs`: the opened real run with its playback and X-VLA's Sim tab, no axe violations light+dark |
-| Human pass, real | `680-ui-human.mjs` on main `2924ff9` (train's endpoints), 20:21-20:22 UTC | cart-pole trained from the page on the CPU, live log, curve, checkpoint, playback with video (`680-ui-human.md`) |
+| Types, lint | `npm run typecheck`, `npm run lint` | exit 0, 0 warnings (on `2e34ed9`) |
+| Unit | `npx vitest run` | 15 files, 97 passed (on `2e34ed9`) |
+| Build | `npm run build` | exit 0; no `mockFetch` in dist (on `2e34ed9`) |
+| Browser, mock | `npx playwright test --project=smoke`, alone | 163 passed on `2e34ed9` (5.4m, 21:31-21:36 UTC) |
+| Real, main's backend on :8740 | main's venv, scratch home `/tmp/ui-main-home.Pf2S`, my build of `2e34ed9` | main `ca388cb` (contains data slice 1) at 21:36-21:37 UTC: `TT_ROBOTICS_E2E_BASE=http://127.0.0.1:8740`: `models.spec.ts` 1 passed (12 mock-only skipped); `a11y.spec.ts` `/`, `/train`, `/datasets`, `/skills` light+dark 8 passed; the human passes above |
+| Human passes, real | `680-ui-human.md` (Train, 20:21), `686-ui-human.md` (Datasets, 21:30), `qa-f2-f5-ui.md` (21:12), the Stacks section and catalog (20:57-21:00) | as below |
 | Security, diff | grep of the diff; `git diff main..v3/ui --stat` | none; `web/` only |
 
 ## Target acceptance
 
 | Row | State |
 |---|---|
-| 680.UI Train page: chips, start, progress, checkpoint, playback | **VERIFIED on the real API on the CPU** (20:21 UTC, `680-ui-human.md`): each chip's holder by name, the CPU chosen because no chip was free, `tt robotics train cartpole --backend cpu`, the live log (tt_rsl_rl installed, then 100 iterations), done in 47.5 s, the run with its curve from `GET /train/runs/{id}/metrics` (iteration 1 to 100) and its checkpoint. A chip run from the page: NOT RUN (every chip held; train ran chip runs from the CLI). On the mock: the chips_busy refusal naming the holders and the stop command |
-| 685.UI Sim tab and checkpoint playback | Checkpoint playback **VERIFIED on the real API**: `tt robotics sim --checkpoint …`, task check 64 of 64 with its rule, the video played in the browser from `video_url` (`/api/robotics/sim/{id}/video`, 480×320, 10 s), the path on the box to copy (`685-ui-real-playback-light.png`). A served policy's closed loop: `POST /sim` with a model answers 501 on main, so the Sim tab shows "Not in this build of the app yet. `tt robotics sim xvla-base-p150` runs it from a terminal on the box." (`685-ui-real-sim-tab-501-light.png`); the loop itself on the mock |
-| 682.UI Spec tab of a running policy | VERIFIED on the real API (19:59 UTC by me, `682-683-ui-real.txt`; 20:18 UTC by policy after its re-serve from the Models page, `evidence/policy/browser-serve-xvla/`) |
-| 683.UI Check tab: run, field errors, copy curl | Run + curl VERIFIED on the real API (19:59 me, 20:18 policy). Field errors on the mock only (a wrong observation is policy's to send to its model) |
-| 684.UI Bench tab | **VERIFIED on the real API by policy** (20:18 UTC, `evidence/policy/browser-serve-xvla/8-bench-tab.png`: `tt robotics bench xvla-base-p150 --requests 50`, client p50 138.7 / p95 180.4 ms, server and device, the control rate); quiet only, the loaded run on the mock |
-| 686.UI Datasets page: validate, convert, field errors | on the mock (shapes proposed to data, `proposal-apis.md`); real NOT PERFORMED: data's endpoints not built; the page shows its D21 lines on main |
-| 676.UI (step 1, by policy at 20:16-20:17) | the command and the ready state from the Models page on the real API; the live log was only "Done" (core: `serve --json` prints no checklist) and the ready line shows core's serve result `endpoint` `…:20000/v1` (status says `…:20000`): both core's, reported by policy |
-| Light and dark, axe | VERIFIED on the mock for every page and result, and on the real build for `/`, `/train` (with a run opened and played), `/datasets`, `/skills`, a model's Sim tab |
+| 680.UI Train page | **VERIFIED on the real API on the CPU** (`680-ui-human.md`): chips and holders, a run from the page, live log, curve from the metrics endpoint, checkpoint. A chip run from the page: NOT RUN (no chip free) |
+| 685.UI Sim tab and checkpoint playback | Playback **VERIFIED on the real API** (64/64, the video from `video_url`). The served-policy loop is not on main (501): the Sim tab names only what works today (qa F3) |
+| 682.UI Spec tab | VERIFIED on the real API (X-VLA: me 19:59, policy 20:18) |
+| 683.UI Check tab: run, field errors, copy curl | Run + curl VERIFIED (19:59, 20:18). **Field errors VERIFIED on the real API** (21:12): a wrong observation names each field from policy's card, nothing sent, no crash (qa F2, `qa-f2-f5-ui.md`) |
+| 684.UI Bench tab | VERIFIED on the real API by policy (20:18, quiet); loaded on the mock |
+| 686.UI Datasets page | **VERIFIED on the real API** (`686-ui-human.md`): validate against the served X-VLA and against a spec on disk, field errors named, convert, validate the copy, a refusal with what to do, fine-tuning not available with why and the hardware a job needs |
+| 676.UI / 677.UI (step 1), stacks | The Stacks section on core's real stacks: each instance's state, holder and why; Stop only when the stack started something (`step3-ui-real-stacks-*.png`); the catalog marks a running co-host bundle ("Running as speech") and holds Serve until status answers |
+| Light and dark, axe | VERIFIED on the mock for every page, dialog and result, and on the real build for `/`, `/train`, `/datasets`, `/skills`, a run with its playback, a model's Sim tab |
 
 ## browser-qa
 
 | Check | Result |
 |---|---|
-| Smoke | no console errors on the mock (the fixtures fail a test on any); on the real build none on Train, only the expected 501 of `POST /sim` with a model and the 405 of data's routes |
-| Interaction | real: Train start, live log, the runs table, the curve's readout, checkpoint copy, playback; mock: everything incl. refusals and Datasets |
-| Visual | `680-ui-real-*.png`, `685-ui-real-*.png` (real), `step2-*.png` (mock) |
-| Accessibility | axe WCAG 2.2 AA clean as above; one real finding fixed (`18a7e34`, label in name) |
+| Smoke | no console errors on the mock (the fixtures fail a test on any); on the real build only the browser's lines for expected 501/409 answers |
+| Interaction | real: Train start to playback; Datasets validate, convert, validate the copy; Check's field errors; stacks and the catalog read-only |
+| Visual | `680-ui-real-*`, `685-ui-real-*`, `686-ui-real-*`, `683-ui-real-field-errors-light.png`, `step3-ui-real-stacks-*` |
+| Accessibility | axe WCAG 2.2 AA clean as above |
 
-Verdict: SHIP step 2 to main. Train and checkpoint playback run on main's real API; Datasets keeps its D21 lines until
-data's endpoints merge. Next (step 3): core slice 4's `GET /stacks` (real now: the Stacks section renders it, the new
-per-instance state, holder and why are not shown yet) and `bundle` on status rows for the catalog's co-host rows.
+Verdict: SHIP to main.
+
+For core: on a non-zero exit the runner keeps only the card, so a dataset that does not fit (validate exit 1) loses its
+ValidationReport; the page shows the card's detail lines. The vision co-host's status bundle read `tacit/cohost-vision`
+before the cold cycle and `tt-robotics/cohost-vision` after it.

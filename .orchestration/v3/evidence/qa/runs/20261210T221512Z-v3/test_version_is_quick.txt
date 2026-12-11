@@ -1,0 +1,2 @@
+$ tt robotics --version    # 20261210T221517Z, exit 0, 0.28 s
+tt-robotics 2.0.0b2 (97113de)

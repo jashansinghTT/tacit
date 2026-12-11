@@ -1,0 +1,19 @@
+Thu Dec 10 11:08:36 PM UTC 2026
+HEAD 17a08de92584445000f0e4a8ac0c9242b214a0c8
+?? PR.md
+=========================== short test summary info ============================
+SKIPPED [10] tests/hardware/test_smoke.py: hardware-only test; pass --hardware to run
+SKIPPED [1] tests/hardware/test_smoke.py:114: hardware-only test; pass --hardware to run
+2102 passed, 11 skipped, 1 deselected in 146.66s (0:02:26)
+# repeat: the concurrency test 10 times
+2 passed, 16 deselected in 0.89s
+2 passed, 16 deselected in 0.77s
+2 passed, 16 deselected in 0.78s
+2 passed, 16 deselected in 0.76s
+2 passed, 16 deselected in 0.77s
+2 passed, 16 deselected in 0.79s
+2 passed, 16 deselected in 0.76s
+2 passed, 16 deselected in 0.77s
+2 passed, 16 deselected in 0.78s
+2 passed, 16 deselected in 0.80s
+# end Thu Dec 10 11:11:12 PM UTC 2026

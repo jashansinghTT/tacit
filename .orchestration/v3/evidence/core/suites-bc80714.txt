@@ -1,0 +1,4 @@
+# Suites on v3/core bc80714 (main 44fa91b merged), worktree venv; recorded Thu Dec 10 09:44:36 PM UTC 2026
+535 passed, 2 skipped, 5 warnings in 184.47s (0:03:04)
+== contract
+94 passed in 3.72s

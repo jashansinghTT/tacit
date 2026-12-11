@@ -1,0 +1,348 @@
+{
+ "cli": [
+  "tt",
+  "robotics"
+ ],
+ "url": "http://127.0.0.1:8760",
+ "strict": false,
+ "owner": false,
+ "load": false,
+ "results": [
+  {
+   "test": "test_674_679_stacks_demo.py::test_status_of_a_stack_lists_its_instances",
+   "row": "674.4",
+   "outcome": "passed",
+   "seconds": 0.0,
+   "reason": null
+  },
+  {
+   "test": "test_674_679_stacks_demo.py::test_the_stacks_api_has_the_ui_s_shape",
+   "row": "674.4",
+   "outcome": "passed",
+   "seconds": 0.09,
+   "reason": null
+  },
+  {
+   "test": "test_674_679_stacks_demo.py::test_an_unknown_stack_is_a_usage_error",
+   "row": "674.2",
+   "outcome": "passed",
+   "seconds": 0.3,
+   "reason": null
+  },
+  {
+   "test": "test_674_679_stacks_demo.py::test_demo_status_says_reference_app_and_names_the_licences",
+   "row": "679.5",
+   "outcome": "passed",
+   "seconds": 0.72,
+   "reason": null
+  },
+  {
+   "test": "test_674_679_stacks_demo.py::test_demo_status_json_keeps_the_v2_shape",
+   "row": "679.3",
+   "outcome": "passed",
+   "seconds": 0.45,
+   "reason": null
+  },
+  {
+   "test": "test_674_679_stacks_demo.py::test_a_second_demo_up_starts_nothing",
+   "row": "679.3",
+   "outcome": "skipped",
+   "seconds": 0.0,
+   "reason": "Skipped: starts or stops models: only the chip owner runs it (QA_HARDWARE_OWNER=1)"
+  },
+  {
+   "test": "test_675_list.py::test_the_list_has_the_policies_and_only_robotics_models",
+   "row": "675.2",
+   "outcome": "passed",
+   "seconds": 0.0,
+   "reason": null
+  },
+  {
+   "test": "test_675_list.py::test_verified_and_unverified_look_different",
+   "row": "675.3",
+   "outcome": "passed",
+   "seconds": 0.35,
+   "reason": null
+  },
+  {
+   "test": "test_675_list.py::test_list_and_tt_model_list_agree",
+   "row": "675.4",
+   "outcome": "passed",
+   "seconds": 0.0,
+   "reason": null
+  },
+  {
+   "test": "test_675_list.py::test_the_api_lists_the_same_rows",
+   "row": "675.UI",
+   "outcome": "passed",
+   "seconds": 0.01,
+   "reason": null
+  },
+  {
+   "test": "test_676_serve.py::test_dry_run_shows_tt_s_plan_and_starts_nothing",
+   "row": "676.4",
+   "outcome": "passed",
+   "seconds": 0.83,
+   "reason": null
+  },
+  {
+   "test": "test_676_serve.py::test_unverified_without_a_terminal_is_refused_with_exit_2",
+   "row": "676.3",
+   "outcome": "passed",
+   "seconds": 1.49,
+   "reason": null
+  },
+  {
+   "test": "test_676_serve.py::test_answering_no_in_a_terminal_serves_nothing",
+   "row": "676.3",
+   "outcome": "passed",
+   "seconds": 0.87,
+   "reason": null
+  },
+  {
+   "test": "test_676_serve.py::test_the_api_asks_before_an_unverified_bundle",
+   "row": "676.UI",
+   "outcome": "passed",
+   "seconds": 0.01,
+   "reason": null
+  },
+  {
+   "test": "test_676_serve.py::test_the_api_refuses_what_it_cannot_serve",
+   "row": "676.UI",
+   "outcome": "passed",
+   "seconds": 0.01,
+   "reason": null
+  },
+  {
+   "test": "test_677_status.py::test_status_json_has_the_stable_shape",
+   "row": "677.2",
+   "outcome": "passed",
+   "seconds": 0.0,
+   "reason": null
+  },
+  {
+   "test": "test_677_status.py::test_one_row_per_model_with_the_chips_docker_gave_it",
+   "row": "677.1",
+   "outcome": "passed",
+   "seconds": 0.18,
+   "reason": null
+  },
+  {
+   "test": "test_677_status.py::test_every_ready_endpoint_answers",
+   "row": "677.1",
+   "outcome": "passed",
+   "seconds": 0.1,
+   "reason": null
+  },
+  {
+   "test": "test_677_status.py::test_the_api_shows_the_same_rows",
+   "row": "677.UI",
+   "outcome": "passed",
+   "seconds": 0.5,
+   "reason": null
+  },
+  {
+   "test": "test_677_status.py::test_logs_of_a_model_and_of_a_co_host_member",
+   "row": "677.UI",
+   "outcome": "passed",
+   "seconds": 3.27,
+   "reason": null
+  },
+  {
+   "test": "test_677_status.py::test_logs_of_nothing_says_where_to_look",
+   "row": null,
+   "outcome": "passed",
+   "seconds": 1.55,
+   "reason": null
+  },
+  {
+   "test": "test_677_status.py::test_a_member_in_a_long_request_is_busy_then_ready",
+   "row": "677.4",
+   "outcome": "skipped",
+   "seconds": 0.0,
+   "reason": "Skipped: sends sustained requests or trains: QA_LOAD=1 includes it"
+  },
+  {
+   "test": "test_680_685_train_sim.py::test_the_chips_api_names_every_holder",
+   "row": "680.3",
+   "outcome": "passed",
+   "seconds": 0.1,
+   "reason": null
+  },
+  {
+   "test": "test_680_685_train_sim.py::test_train_lists_its_tasks",
+   "row": "680.6",
+   "outcome": "passed",
+   "seconds": 1.03,
+   "reason": null
+  },
+  {
+   "test": "test_680_685_train_sim.py::test_the_train_api_lists_the_same_tasks",
+   "row": "680.UI",
+   "outcome": "passed",
+   "seconds": 0.46,
+   "reason": null
+  },
+  {
+   "test": "test_680_685_train_sim.py::test_a_short_cpu_run_checkpoints_and_plays_back",
+   "row": "680.2",
+   "outcome": "skipped",
+   "seconds": 0.0,
+   "reason": "Skipped: sends sustained requests or trains: QA_LOAD=1 includes it"
+  },
+  {
+   "test": "test_681_684_policy.py::test_spec_reads_the_running_policy",
+   "row": "682.2",
+   "outcome": "passed",
+   "seconds": 0.0,
+   "reason": null
+  },
+  {
+   "test": "test_681_684_policy.py::test_the_spec_api_is_the_same_document",
+   "row": "682.UI",
+   "outcome": "passed",
+   "seconds": 0.44,
+   "reason": null
+  },
+  {
+   "test": "test_681_684_policy.py::test_spec_of_an_endpoint_that_does_not_answer_says_so",
+   "row": null,
+   "outcome": "passed",
+   "seconds": 0.59,
+   "reason": null
+  },
+  {
+   "test": "test_681_684_policy.py::test_check_passes_and_reports_shape_and_timing",
+   "row": "683.1",
+   "outcome": "passed",
+   "seconds": 0.0,
+   "reason": null
+  },
+  {
+   "test": "test_681_684_policy.py::test_the_printed_curl_works_when_pasted",
+   "row": "683.3",
+   "outcome": "passed",
+   "seconds": 0.75,
+   "reason": null
+  },
+  {
+   "test": "test_681_684_policy.py::test_a_missing_camera_fails_naming_it",
+   "row": "683.2",
+   "outcome": "passed",
+   "seconds": 1.03,
+   "reason": null
+  },
+  {
+   "test": "test_681_684_policy.py::test_a_wrong_state_width_fails_naming_it",
+   "row": "683.2",
+   "outcome": "passed",
+   "seconds": 0.93,
+   "reason": null
+  },
+  {
+   "test": "test_681_684_policy.py::test_a_short_bench_splits_the_latencies_and_gives_the_control_rate",
+   "row": "684.1",
+   "outcome": "passed",
+   "seconds": 5.64,
+   "reason": null
+  },
+  {
+   "test": "test_681_684_policy.py::test_check_through_the_api_is_a_job_running_the_shown_command",
+   "row": "683.UI",
+   "outcome": "passed",
+   "seconds": 2.01,
+   "reason": null
+  },
+  {
+   "test": "test_686_dataset_finetune.py::test_a_dataset_that_fits_validates[lerobot-v3-droid]",
+   "row": "686.1",
+   "outcome": "passed",
+   "seconds": 1.77,
+   "reason": null
+  },
+  {
+   "test": "test_686_dataset_finetune.py::test_a_dataset_that_fits_validates[ros2-droid]",
+   "row": "686.1",
+   "outcome": "passed",
+   "seconds": 0.51,
+   "reason": null
+  },
+  {
+   "test": "test_686_dataset_finetune.py::test_a_lerobot_mismatch_names_each_field",
+   "row": "686.1",
+   "outcome": "passed",
+   "seconds": 1.72,
+   "reason": null
+  },
+  {
+   "test": "test_686_dataset_finetune.py::test_a_ros2_mismatch_names_each_field_and_map_pairs_them",
+   "row": "686.1",
+   "outcome": "passed",
+   "seconds": 0.45,
+   "reason": null
+  },
+  {
+   "test": "test_686_dataset_finetune.py::test_convert_writes_a_dataset_that_validates",
+   "row": "686.1",
+   "outcome": "passed",
+   "seconds": 3.77,
+   "reason": null
+  },
+  {
+   "test": "test_686_dataset_finetune.py::test_a_dataset_against_the_served_policy",
+   "row": "686.1",
+   "outcome": "passed",
+   "seconds": 2.06,
+   "reason": null
+  },
+  {
+   "test": "test_686_dataset_finetune.py::test_finetune_says_why_not_and_what_a_job_needs",
+   "row": "686.2",
+   "outcome": "passed",
+   "seconds": 2.37,
+   "reason": null
+  },
+  {
+   "test": "test_686_dataset_finetune.py::test_the_api_validates_as_a_job_running_the_shown_command",
+   "row": "686.UI",
+   "outcome": "passed",
+   "seconds": 2.01,
+   "reason": null
+  },
+  {
+   "test": "test_cli.py::test_help_shows_the_stages_in_order",
+   "row": "675.1",
+   "outcome": "passed",
+   "seconds": 0.36,
+   "reason": null
+  },
+  {
+   "test": "test_cli.py::test_every_listed_verb_has_its_own_help",
+   "row": null,
+   "outcome": "passed",
+   "seconds": 3.05,
+   "reason": null
+  },
+  {
+   "test": "test_cli.py::test_a_usage_error_exits_2",
+   "row": null,
+   "outcome": "passed",
+   "seconds": 0.99,
+   "reason": null
+  },
+  {
+   "test": "test_cli.py::test_version_is_quick",
+   "row": null,
+   "outcome": "passed",
+   "seconds": 0.27,
+   "reason": null
+  },
+  {
+   "test": "test_cli.py::test_an_old_top_level_name_says_its_new_name_once",
+   "row": null,
+   "outcome": "passed",
+   "seconds": 0.64,
+   "reason": null
+  }
+ ]
+}

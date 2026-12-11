@@ -1,0 +1,48 @@
+# Thu Dec 10 11:14:44 PM UTC 2026, tt-robotics 2.0.0b2 (0354739)
+
+$ python3 - <<'PY'
+import base64, json, struct, zlib
+def png(w=224, h=224):  # a grey frame; send your cameras' frames instead
+    chunk = lambda t, d: struct.pack('>I', len(d)) + t + d + struct.pack('>I', zlib.crc32(t + d))
+    rows = (b'\x00' + b'\x80\x80\x80' * w) * h
+    return (b'\x89PNG\r\n\x1a\n' + chunk(b'IHDR', struct.pack('>IIBBBBB', w, h, 8, 2, 0, 0, 0))
+            + chunk(b'IDAT', zlib.compress(rows)) + chunk(b'IEND', b''))
+img = base64.b64encode(png()).decode()
+obs = {'images': {'image': img, 'image2': img, 'image3': img},
+       'state': {'state': [0.0] * 8}, 'instruction': 'push the T into the target'}
+json.dump(obs, open('obs.json', 'w'))
+del obs['images']['image3']; obs['state']['state'] = [0.0] * 7      # one camera missing, 7 state values
+json.dump(obs, open('obs-wrong.json', 'w'))
+PY
+# 23:14:44Z
+[exit 0]
+
+$ ls -l obs.json obs-wrong.json | cut -c24-
+# 23:14:44Z
+han 3508 Dec 10 23:14 obs.json
+han 2373 Dec 10 23:14 obs-wrong.json
+[exit 0]
+
+$ tt robotics check --recorded tests/fixtures/policy/xvla-base-p150 --observation obs.json
+# 23:14:44Z
+✓ xvla-base-p150  recorded:tests/fixtures/policy/xvla-base-p150  (contract: reduced)
+  request   your observation
+  actions   actions 30x20
+  finite    yes
+  timing    server 102.74 ms · device 99.85 ms
+  · X-VLA through TT-Robotics' adapter (reduced contract): its server does not publish structured inputs or a demo.
+  · timing_ms.device is X-VLA's timing_ms.inference: the policy call, including the vision encoder on the host CPU.
+  · The demo request is made by the adapter (a grey frame in every view, zero state); there is no expected output.
+[exit 0]
+
+$ tt robotics check --recorded tests/fixtures/policy/xvla-base-p150 --observation obs-wrong.json
+# 23:14:44Z
+✗ xvla-base-p150  recorded:tests/fixtures/policy/xvla-base-p150  (contract: reduced)
+  request   your observation (not sent)
+  ✗ images.image3  missing camera; expected 1 frame(s); got nothing
+  ✗ state.state  wrong state width; expected 8; got 7
+  · X-VLA through TT-Robotics' adapter (reduced contract): its server does not publish structured inputs or a demo.
+  · timing_ms.device is X-VLA's timing_ms.inference: the policy call, including the vision encoder on the host CPU.
+  · The demo request is made by the adapter (a grey frame in every view, zero state); there is no expected output.
+  · the observation does not fit /info; nothing was sent
+[exit 1]

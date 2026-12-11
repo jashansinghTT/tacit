@@ -28,3 +28,15 @@ Issues found and fixed in this slice: a controller bound the GR00T client's meth
 the asynchronous test depended on the machine's speed (f79da8b); `--restore` skipped a record whose run had already tried
 and failed to serve a model again (fixed before c35ae55); core's note that the vision co-host can come back only from the
 home that built it became a check before anything stops (117a6dd).
+
+## Re-run after the --take-chips window (21:50 UTC, v3/train at 63fe85b, main 60ae15d merged in)
+
+Commits since cc31ef8: bad72d3 (restore through the stack that runs the instance), 5b3436b (multi-chip groupings and
+mesh shape, failure cards without tt-metal's backtrace), a654b2f + its revert 2a0c544, 7b51608 (`train --restore` serves
+what it can). Build: py_compile ok. Lint: the same selection on the slice's 13 Python files, only main's B007 in
+`gr00t.py`. Tests, separate calls at f409e16 and again at 63fe85b: backend 469 passed, 7 skipped; contract 92 passed; sim 158 passed, 15
+skipped. Security: no new subprocess shapes (argv lists; the grouping file is written into the run's own directory).
+Diff: 13 files, +1656/-151, all in the card's scope. Target: `--take-chips` VERIFIED on this box (`680.3-take-chips.md`:
+three takes stopped through tt with no guard refusal, restores after failed runs, `train --restore` after a foreign
+holder blocked the restore; everything back at 21:40Z); 2- and 4-chip training does not open here (tt-metal 0.81.1,
+`qb2-results.md`); a kill or Ctrl-C during a --take-chips run NOT RUN on the box (tests only).

@@ -1,0 +1,314 @@
+[
+ {
+  "id": "job_d73444b2",
+  "kind": "bench",
+  "status": "done",
+  "cli": "tt robotics bench xvla-base-p150 --requests 50 --load",
+  "created_at": "2026-12-10T22:46:23Z",
+  "finished_at": "2026-12-10T22:47:12Z",
+  "result": {
+   "model": "xvla-base-p150",
+   "url": "http://127.0.0.1:20000",
+   "contract": "reduced",
+   "n": 50,
+   "rate_hz": null,
+   "achieved_hz": 9.28,
+   "errors": 0,
+   "latency_ms": {
+    "client": {
+     "p50": 107.83,
+     "p95": 114.64,
+     "max": 120.29,
+     "mean": 107.68,
+     "n": 50
+    },
+    "server": {
+     "p50": 105.94,
+     "p95": 110.94,
+     "max": 118.3,
+     "mean": 105.59,
+     "n": 50
+    },
+    "device": {
+     "p50": 103.81,
+     "p95": 108.68,
+     "max": 115.93,
+     "mean": 103.46,
+     "n": 50
+    }
+   },
+   "horizon": 30,
+   "control": {
+    "latency_ms": 114.64,
+    "horizon": 30,
+    "execute": 30,
+    "requery_hz": 8.72,
+    "supported_control_hz": 261.7,
+    "at_hz": null,
+    "explain": "One chunk per 115 ms (p95 round trip) is 8.7 fresh chunks per second. Executing 30 of every 30 actions while the next chunk is computed, the loop keeps up with a robot running at up to 262 actions per second."
+   },
+   "load": true,
+   "loaded": {
+    "latency_ms": {
+     "client": {
+      "p50": 758.27,
+      "p95": 1334.29,
+      "max": 1623.06,
+      "mean": 809.22,
+      "n": 50
+     },
+     "server": {
+      "p50": 753.74,
+      "p95": 1329.53,
+      "max": 1615.64,
+      "mean": 804.3,
+      "n": 50
+     },
+     "device": {
+      "p50": 725.75,
+      "p95": 1228.75,
+      "max": 1508.88,
+      "mean": 737.22,
+      "n": 50
+     }
+    },
+    "errors": 0,
+    "n": 50,
+    "stopped_early": false,
+    "achieved_hz": 1.24,
+    "rate_hz": null,
+    "load": {
+     "cpu_processes": 8,
+     "cores": 16,
+     "perception": {
+      "requests": {
+       "rfdetr": 83,
+       "gaze": 83,
+       "vggt": 40
+      },
+      "per_s": 4.82,
+      "in_flight_per_model": 1,
+      "not_answering": {},
+      "stopped_because": null
+     },
+     "loadavg_1m_before": 3.69,
+     "loadavg_1m": 13.89,
+     "seconds": 42.8
+    },
+    "control": {
+     "latency_ms": 1334.29,
+     "horizon": 30,
+     "execute": 30,
+     "requery_hz": 0.75,
+     "supported_control_hz": 22.5,
+     "at_hz": null,
+     "explain": "One chunk per 1334 ms (p95 round trip) is 0.7 fresh chunks per second. Executing 30 of every 30 actions while the next chunk is computed, the loop keeps up with a robot running at up to 22 actions per second."
+    }
+   },
+   "notes": [
+    "X-VLA through TT-Robotics' adapter (reduced contract): its server does not publish structured inputs or a demo.",
+    "timing_ms.device is X-VLA's timing_ms.inference: the policy call, including the vision encoder on the host CPU.",
+    "The demo request is made by the adapter (a grey frame in every view, zero state); there is no expected output."
+   ]
+  }
+ },
+ {
+  "id": "job_41408da1",
+  "kind": "bench",
+  "status": "done",
+  "cli": "tt robotics bench xvla-base-p150 --requests 50",
+  "created_at": "2026-12-10T22:46:16Z",
+  "finished_at": "2026-12-10T22:46:23Z",
+  "result": {
+   "model": "xvla-base-p150",
+   "url": "http://127.0.0.1:20000",
+   "contract": "reduced",
+   "n": 50,
+   "rate_hz": null,
+   "achieved_hz": 8.53,
+   "errors": 0,
+   "latency_ms": {
+    "client": {
+     "p50": 110.56,
+     "p95": 164.1,
+     "max": 170.03,
+     "mean": 117.07,
+     "n": 50
+    },
+    "server": {
+     "p50": 108.58,
+     "p95": 161.28,
+     "max": 167.46,
+     "mean": 114.75,
+     "n": 50
+    },
+    "device": {
+     "p50": 106.2,
+     "p95": 157.81,
+     "max": 164.84,
+     "mean": 112.37,
+     "n": 50
+    }
+   },
+   "horizon": 30,
+   "control": {
+    "latency_ms": 164.1,
+    "horizon": 30,
+    "execute": 30,
+    "requery_hz": 6.09,
+    "supported_control_hz": 182.8,
+    "at_hz": null,
+    "explain": "One chunk per 164 ms (p95 round trip) is 6.1 fresh chunks per second. Executing 30 of every 30 actions while the next chunk is computed, the loop keeps up with a robot running at up to 183 actions per second."
+   },
+   "load": false,
+   "loaded": null,
+   "notes": [
+    "X-VLA through TT-Robotics' adapter (reduced contract): its server does not publish structured inputs or a demo.",
+    "timing_ms.device is X-VLA's timing_ms.inference: the policy call, including the vision encoder on the host CPU.",
+    "The demo request is made by the adapter (a grey frame in every view, zero state); there is no expected output."
+   ]
+  }
+ },
+ {
+  "id": "job_bfed0e9e",
+  "kind": "serve",
+  "status": "done",
+  "cli": "tt robotics serve changh95/xvla-base-p150",
+  "created_at": "2026-12-10T22:45:52Z",
+  "finished_at": "2026-12-10T22:46:15Z",
+  "result": {
+   "ok": true,
+   "name": "xvla-base-p150",
+   "model": "changh95/xvla-base-p150",
+   "chips": [
+    3
+   ],
+   "endpoint": "http://127.0.0.1:20000",
+   "container": "tt-model-xvla-base-p150-default",
+   "ready": true,
+   "command": "tt serve changh95/xvla-base-p150",
+   "tt": {}
+  }
+ },
+ {
+  "id": "job_e7d87a2c",
+  "kind": "sim",
+  "status": "done",
+  "cli": "tt robotics sim --checkpoint tr_20261210-224459-cartpole",
+  "created_at": "2026-12-10T22:45:38Z",
+  "finished_at": "2026-12-10T22:45:43Z",
+  "result": {
+   "id": "sim_20261210-224539-cartpole",
+   "kind": "checkpoint",
+   "task": "cartpole",
+   "checkpoint": "/home/jashan/.local/share/tt-robotics-v3/demo-home/data/train/tr_20261210-224459-cartpole/model_29.pt",
+   "run": "tr_20261210-224459-cartpole",
+   "trained_on": "1 Blackhole chip (3; tt_rsl_rl TTPPO, mesh 1x1)",
+   "where": "the CPU: the policy with torch, in tt_rsl_rl's cartpole environment",
+   "episodes": 64,
+   "seed": 0,
+   "state": "done",
+   "metrics": {
+    "episodes": 64,
+    "steps_per_episode": 500,
+    "mean_return": 243.41,
+    "min_return": 205.0,
+    "max_return": 298.0,
+    "mean_length": 243.4,
+    "failed": 64
+   },
+   "check": {
+    "rule": "the pole stays up for the whole 500-step episode",
+    "passed": 0,
+    "of": 64
+   },
+   "video": "/home/jashan/.local/share/tt-robotics-v3/demo-home/data/sim/sim_20261210-224539-cartpole/cartpole.mp4",
+   "video_url": "/api/robotics/sim/sim_20261210-224539-cartpole/video",
+   "dir": "/home/jashan/.local/share/tt-robotics-v3/demo-home/data/sim/sim_20261210-224539-cartpole",
+   "log": "/home/jashan/.local/share/tt-robotics-v3/demo-home/data/sim/sim_20261210-224539-cartpole/sim.log",
+   "elapsed_s": 3.6,
+   "error": null
+  }
+ },
+ {
+  "id": "job_39942dfe",
+  "kind": "train",
+  "status": "done",
+  "cli": "tt robotics train cartpole --backend tt --chips 3 --iterations 30",
+  "created_at": "2026-12-10T22:44:59Z",
+  "finished_at": "2026-12-10T22:45:38Z",
+  "result": {
+   "id": "tr_20261210-224459-cartpole",
+   "task": "cartpole",
+   "framework": "tt_rsl_rl",
+   "commit": "69b06dc",
+   "backend": "tt",
+   "chips": [
+    3
+   ],
+   "mesh": "1x1",
+   "where": "1 Blackhole chip (3; tt_rsl_rl TTPPO, mesh 1x1)",
+   "state": "done",
+   "iteration": 30,
+   "iterations": 30,
+   "reward": 261.51,
+   "episode_length": 261.51,
+   "elapsed_s": 37.95,
+   "checkpoint": "/home/jashan/.local/share/tt-robotics-v3/demo-home/data/train/tr_20261210-224459-cartpole/model_29.pt",
+   "num_envs": 1024,
+   "num_steps": 24,
+   "seed": 0,
+   "dir": "/home/jashan/.local/share/tt-robotics-v3/demo-home/data/train/tr_20261210-224459-cartpole",
+   "log": "/home/jashan/.local/share/tt-robotics-v3/demo-home/data/train/tr_20261210-224459-cartpole/train.log",
+   "started_at": "2026-12-10T22:44:59Z",
+   "finished_at": "2026-12-10T22:45:38Z",
+   "pid": null,
+   "container": "tt-robotics-train-20261210-224459-cartpole",
+   "machine": {
+    "cpus": 16,
+    "load_1m_start": 1.84,
+    "load_1m_end": 2.74
+   },
+   "error": null,
+   "taken": null,
+   "job": {
+    "kind": "train",
+    "inputs": {
+     "task": "cartpole",
+     "config": {
+      "backend": "tt",
+      "chips": "3",
+      "iterations": 30
+     }
+    },
+    "target": "local",
+    "outputs": {
+     "checkpoint": "/home/jashan/.local/share/tt-robotics-v3/demo-home/data/train/tr_20261210-224459-cartpole/model_29.pt"
+    }
+   }
+  }
+ },
+ {
+  "id": "job_bb32c372",
+  "kind": "stop",
+  "status": "done",
+  "cli": "tt robotics stop xvla-base-p150",
+  "created_at": "2026-12-10T22:44:54Z",
+  "finished_at": "2026-12-10T22:44:57Z",
+  "result": {
+   "ok": true,
+   "name": "xvla-base-p150",
+   "stopped": [
+    "xvla-base-p150"
+   ],
+   "container": "tt-model-xvla-base-p150-default",
+   "chips": [
+    3
+   ],
+   "command": "tt model stop changh95/xvla-base-p150",
+   "tt": {
+    "output": "stopping tt-model-xvla-base-p150-default\u2026\n\u2713 stopping tt-model-xvla-base-p150-default  clean shutdown  2.3s\n  \u2713 stopped 1 container(s)\n"
+   }
+  }
+ }
+]

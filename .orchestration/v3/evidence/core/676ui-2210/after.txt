@@ -1,0 +1,5 @@
+# 22:11:00Z tt robotics status (team tt)
+NAME            MODEL                                     ROLE        CHIPS  HEALTH  ENDPOINT                   UPTIME   GROUP
+xvla-base-p150  changh95/xvla-base-p150                   policy      3      ready   http://127.0.0.1:20000     37.0s    -
+   Free chips: none
+tt-model-xvla-base-p150-default Up 37 seconds 0.0.0.0:20000->20000/tcp, [::]:20000->20000/tcp

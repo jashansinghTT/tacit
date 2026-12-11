@@ -1,0 +1,37 @@
+
+$ python3 -c "import json; d=json.load(open(\"obs.json\")); print({k: (sorted(v) if isinstance(v, dict) else v) for k, v in d.items()})"
+# 22:01:23Z
+{'images': ['image', 'image2', 'image3'], 'state': ['state'], 'instruction': 'push the T into the target'}
+[exit 0]
+
+$ tt robotics check xvla-base-p150 --observation obs.json
+# 22:01:23Z
+✓ xvla-base-p150  http://127.0.0.1:20000  (contract: reduced)
+  request   your observation
+  actions   actions 30x20
+  finite    yes
+  timing    client 206.02 ms · server 203.16 ms · device 200.71 ms
+  · X-VLA through TT-Robotics' adapter (reduced contract): its server does not publish structured inputs or a demo.
+  · timing_ms.device is X-VLA's timing_ms.inference: the policy call, including the vision encoder on the host CPU.
+  · The demo request is made by the adapter (a grey frame in every view, zero state); there is no expected output.
+  payload   ~/.local/share/tt-robotics-v3/docs-home/data/policy/predict-127.0.0.1-20000.json
+[exit 0]
+
+$ tt robotics check xvla-base-p150 --observation obs-wrong.json
+# 22:01:24Z
+✗ xvla-base-p150  http://127.0.0.1:20000  (contract: reduced)
+  request   your observation (not sent)
+  ✗ images.image3  missing camera; expected 1 frame(s); got nothing
+  ✗ state.state  wrong state width; expected 8; got 7
+  · X-VLA through TT-Robotics' adapter (reduced contract): its server does not publish structured inputs or a demo.
+  · timing_ms.device is X-VLA's timing_ms.inference: the policy call, including the vision encoder on the host CPU.
+  · The demo request is made by the adapter (a grey frame in every view, zero state); there is no expected output.
+  · the observation does not fit /info; nothing was sent
+[exit 1]
+
+$ tt robotics check xvla-base-p150 --observation obs-wrong.json --json | python3 -c "import json,sys; d=json.load(sys.stdin); print(d[\"ok\"], d[\"sent\"]); [print(e) for e in d[\"errors\"]]"
+# 22:01:25Z
+False False
+{'field': 'images.image3', 'problem': 'missing camera', 'expected': '1 frame(s)', 'got': 'nothing'}
+{'field': 'state.state', 'problem': 'wrong state width', 'expected': 8, 'got': 7}
+[exit 0]

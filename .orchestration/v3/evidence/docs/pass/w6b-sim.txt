@@ -1,0 +1,82 @@
+
+$ tt robotics train cartpole --backend cpu --chips 3
+# 22:04:19Z
+╭─ ✗ --chips needs the tt backend ────────────────────────────────────────╮
+│                                                                         │
+│  The cpu backend trains with upstream PPO on the CPU and uses no chip.  │
+│                                                                         │
+╰─────────────────────────────────────────────────────────────────────────╯
+[exit 2]
+
+$ ls ~/.local/share/tt-robotics-v3/docs-home/data/train/tr_20261210-215049-cartpole
+# 22:04:19Z
+config.json
+git
+job.json
+metrics.csv
+model_0.pt
+model_25.pt
+model_50.pt
+model_75.pt
+model_99.pt
+run.json
+train.log
+[exit 0]
+
+$ time tt robotics sim --checkpoint tr_20261210-215049-cartpole
+# 22:04:19Z
+ ✓ Played cartpole (model_99.pt) on the CPU: the policy with torch, in tt_rsl_rl's cartpole environment  2.8s
+   64 episodes: return 500.0 on average (min 500.0, max 500.0), length 500.0 of 500 steps
+   task check: 64/64 — the pole stays up for the whole 500-step episode
+   video   ~/.local/share/tt-robotics-v3/docs-home/data/sim/sim_20261210-220419-cartpole/cartpole.mp4
+   result  ~/.local/share/tt-robotics-v3/docs-home/data/sim/sim_20261210-220419-cartpole/result.json
+
+real	0m3.116s
+user	0m7.524s
+sys	0m1.056s
+[exit 0]
+
+$ tt robotics sim --checkpoint tr_20261210-215049-cartpole --episodes 8 --no-video --json | python3 -c 'import json,sys; d=json.load(sys.stdin); print({k: d[k] for k in ("kind","task","where","episodes","state","check","video")}); print(d["metrics"])'
+# 22:04:22Z
+ ✓ Played cartpole (model_99.pt) on the CPU: the policy with torch, in tt_rsl_rl's cartpole environment  2.0s
+   8 episodes: return 500.0 on average (min 500.0, max 500.0), length 500.0 of 500 steps
+   task check: 8/8 — the pole stays up for the whole 500-step episode
+   result  ~/.local/share/tt-robotics-v3/docs-home/data/sim/sim_20261210-220423-cartpole/result.json
+{'kind': 'checkpoint', 'task': 'cartpole', 'where': "the CPU: the policy with torch, in tt_rsl_rl's cartpole environment", 'episodes': 8, 'state': 'done', 'check': {'rule': 'the pole stays up for the whole 500-step episode', 'passed': 8, 'of': 8}, 'video': None}
+{'episodes': 8, 'steps_per_episode': 500, 'mean_return': 500.0, 'min_return': 500.0, 'max_return': 500.0, 'mean_length': 500.0, 'failed': 0}
+[exit 0]
+
+$ tt robotics sim --env tcp://127.0.0.1:5599 --steps 5
+# 22:04:25Z
+ ✗ Check the environment at tcp://127.0.0.1:5599  32.0s
+╭─ ✗ The environment at tcp://127.0.0.1:5599 did not pass ─────────────────────────────────────────────────────────────╮
+│                                                                                                                      │
+│  no reply to 'info' from the environment server at tcp://127.0.0.1:5599 within 30 s                                  │
+│    File "/home/jashan/.local/share/tt-robotics-v3/docs-home/tools/tt_rsl_rl/src/rsl_rl_tt/bridge/client.py", line    │
+│  81, in _call                                                                                                        │
+│      raise TimeoutError(f"no reply to {op!r} from the environment server at {self.endpoint} within                   │
+│  {self.timeout_s:.0f} s")                                                                                            │
+│  TimeoutError: no reply to 'info' from the environment server at tcp://127.0.0.1:5599 within 30 s                    │
+│  → Is the server running there? tt_rsl_rl's scripts/isaac_env_server.py                                              │
+│  → Read the log: less ~/.local/share/tt-robotics-v3/docs-home/data/sim/sim_20261210-220425-bridge/sim.log            │
+│  Log: /home/jashan/.local/share/tt-robotics-v3/docs-home/data/sim/sim_20261210-220425-bridge/sim.log                 │
+│                                                                                                                      │
+╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+[exit 1]
+
+$ tt robotics train tracking12 --backend cpu --iterations 5 --json | python3 -c 'import json,sys; d=json.load(sys.stdin); print({k: d[k] for k in ("id","task","backend","where","state","iteration","iterations","reward","elapsed_s","checkpoint","machine")}); print(json.dumps(d["job"]))'
+# 22:04:57Z
+Training tracking12 on the CPU (upstream rsl_rl PPO, 8 threads): 2048 envs × 24 steps × 5 iterations, seed 0
+   run tr_20261210-220457-tracking12 · ~/.local/share/tt-robotics-v3/docs-home/data/train/tr_20261210-220457-tracking12
+   iteration 1/5 · reward 3.3 · 2.0s
+   iteration 2/5 · reward 8.0 · 2.9s
+   iteration 3/5 · reward 11.2 · 3.7s
+   iteration 4/5 · reward 12.1 · 4.5s
+   iteration 5/5 · reward 11.7 · 5.5s
+ ✓ Trained tracking12  5/5 iterations · reward 11.7  6.2s
+   checkpoint  ~/.local/share/tt-robotics-v3/docs-home/data/train/tr_20261210-220457-tracking12/model_4.pt
+   log         ~/.local/share/tt-robotics-v3/docs-home/data/train/tr_20261210-220457-tracking12/train.log
+{'id': 'tr_20261210-220457-tracking12', 'task': 'tracking12', 'backend': 'cpu', 'where': 'the CPU (upstream rsl_rl PPO, 8 threads)', 'state': 'done', 'iteration': 5, 'iterations': 5, 'reward': 11.73635630965233, 'elapsed_s': 5.53, 'checkpoint': '/home/jashan/.local/share/tt-robotics-v3/docs-home/data/train/tr_20261210-220457-tracking12/model_4.pt', 'machine': {'cpus': 16, 'load_1m_start': 17.25, 'load_1m_end': 16.67}}
+{"kind": "train", "inputs": {"task": "tracking12", "config": {"backend": "cpu", "iterations": 5}}, "target": "local", "outputs": {"checkpoint": "/home/jashan/.local/share/tt-robotics-v3/docs-home/data/train/tr_20261210-220457-tracking12/model_4.pt"}}
+[exit 0]
+# end Thu Dec 10 22:05:03 UTC 2026, load: 16.67 13.91 10.49

@@ -74,3 +74,113 @@ core's 21:01 message: a restore through `serve --stack reference` "needs TT_ROBO
 package's manifest". A person who runs `tt robotics serve --stack reference` from their own home (the default
 `~/.tt-robotics`) would then not find the vision co-host that this box already built. If so, the failure card
 should say which home has it (or how to build it: `tt robotics demo vision build`). qa checks it when it may serve.
+
+## F10 — 679.6: hard-coded paths left in the showreel code and the vision co-host's docs (core; 21:22 UTC, main f02612b)
+
+`git grep` on main f02612b (tracked files, `.orchestration/` excluded):
+- `showreel/lib/browser.mjs:10` `PW = … || '/home/jashan/tacit/web/node_modules/playwright'`, `:14` `DATA = … ||
+  '/home/jashan/tacit/data/showreel'`; `showreel/render.mjs:19` `WEB = … || '/home/jashan/tacit/web'`: code defaults
+  to this box's user and checkout (env overrides exist). 9e0f717 fixed the scripts, not these.
+- `models/cohost-vision/README.md:34-38,154,163` and `tt-model.yaml:9-11,163-166` tell a person to `tt-model serve
+  ~/tt-robotics/build/cohost-vision/tt_kernel_manifest.json`, but `build.sh` now writes `<repo>/build/cohost-vision/`
+  (or `$TT_ROBOTICS_HOME/build/…` through `demo vision build`): the documented path no longer exists.
+- `docs/SPEC.md:32` storage `~/tt-robotics/data/` (the lead already gave docs the `~/tt-robotics` mentions).
+- `deploy/team/**` (40 files) hard-codes `~/tacit` and `~/tacit-wt`: the team's own tooling, not the product, but it
+  ships in the repository (a 706 question: publish the team tooling or not).
+`deploy/stack.sh`, `pull-models.sh` and `stack.yaml` are gone, as the row says. Expected for 679.6: no product code or
+product doc names one user's home.
+
+## F11 — nit: a co-host member warming up reads "busy, running a request on the chip" (core; 21:36 UTC, main ca88326)
+
+Read-only `tt robotics status` while train restored the vision co-host (`raw/qa-677-degraded.txt`): 16 s after the
+container started, HaMeR, Gaze-LLE and RF-DETR were `starting (not answering yet)` but VGGT was `busy — running a
+request on the chip` (the co-host's `device_owner` during its warm-up). 20 s later all four were ready
+(`raw/qa-677-vggt-boot.txt`). A member that has not answered since its container started is still starting; "running
+a request" tells a person it serves. Suggest: `starting (warming up on the chip)` until the member first answers.
+Also seen: S2 Pro and MiniMax Music 3 have role `-` while Whisper (same co-host) is `perception` (before 21:00, on the
+older build, all three were `perception`). If text-to-speech and music are deliberately not perception, fine; the
+Running table then mixes roles inside one co-host.
+
+## F12 — the demo app left running on :8711 has no web UI (core; 21:53 UTC)
+
+`curl http://127.0.0.1:8711/` → `{"tt_robotics":"2.0.0b2","web":"not built yet: run npm run build in web/"}` (74 bytes);
+`/api/*` answers. The process is `~/tacit-wt/v3-core/.venv/bin/python -m tt_robotics.cli demo serve --port 8711`
+(`TT_ROBOTICS_HOME=~/.local/share/tt-robotics-v3/demo-home`, up since about 21:01 UTC): core's worktree, where
+`web/dist` is not built. The team's tt install (`~/.local/share/tenstorrent/tools/tt-robotics/…/tt_robotics/_web`)
+ships the build. So the reference app "at the printed URL" (679.1's end state, and the stack the user finds at the end)
+is an API without a page. Found by the v2 browser regression on the real app (21:44 UTC): 19 of the first 19 tests
+failed or timed out on `/`, `/skills`, Settings, Runs, Box (`v2-real-20261210T2144Z/lines.txt`); the same specs pass on
+the mock (106/106 run, 21:37 UTC). Expected: `tt robotics demo up` through the team's tt leaves an app whose URL shows the
+UI. Suggest also: when `demo up`/`demo serve` start an app from a checkout without `web/dist`, say so in one line
+instead of printing the URL as if the UI were there.
+
+### F10 re-check (22:10 UTC, main 1db1c69)
+Fixed in product code: `showreel/lib/browser.mjs:12,16` and `showreel/render.mjs:19` derive paths from the checkout;
+`models/cohost-vision/README.md` and `build.sh` say `<repo>/build/cohost-vision/…`. `git grep '/home/jashan|~/tt-robotics/build'`
+on showreel and models/cohost-vision: nothing. Left: `docs/SPEC.md:32` (`~/tt-robotics/data/`, docs card) and
+`deploy/team/**` (~/tacit in 40 team-tooling files: the 706 question whether the team tooling ships).
+F6 re-check (same time, tt 97113de): help text still breaks mid-sentence at 80 columns (`list --help`, `serve --help`,
+the `bench` line of `tt robotics --help`).
+
+## F13 — docs nits for a user without a checkout (docs; 22:38 UTC, main 8136eed)
+
+The guide's main path is the installed `tt robotics` (no repository checkout). Two walkthroughs assume one:
+- `datasets.md:57,98,137` validate against `--spec tests/fixtures/policy/GR00T-N1.7-3B-p150`. An installed user has no
+  `tests/` directory. Say it is in a checkout (and how to get one), or show `tt robotics check MODEL --record DIR`
+  first and use DIR.
+- `sim.md:107-114` starts the reference server with `--policy best.pt`, "from the reference app's training", without
+  saying where that file is (`<home>/data/skills/<skill>/robot/runs/<run>/best.pt` after `tt robotics demo train`) or
+  which command makes one.
+Checked so far: first-steps step 1 output matches the box (17 rows, same order, same JSON keys), and docs' help
+agreement test passes (backend/tests/test_docs_help.py, 26 passed, 22:35 UTC).
+
+### Fix notes (22:45 UTC)
+- F7 fixed on main 8136eed: README leads with the `tt robotics` table and links docs/robotics/GUIDE.md (qa read it).
+- F13 fixed on v3/docs 7cd4ef9 (docs, 22:39Z; to the lead for merge): datasets.md saves a spec from a served policy
+  first and says the recordings need a checkout; sim.md names where best.pt comes from. qa re-reads it once merged.
+
+## F14 — `tt robotics` during a TT-Robotics reinstall fails instead of waiting (cli; 22:47 UTC)
+
+While the lead rebuilt the team's tt (d2c3517 → 0354739), qa's suite ran `tt robotics logs …`: "Installing TT-Robotics for
+its first use … Waiting for another tt command to finish installing tt-robotics…", then `error [TOOL_FAILED] uv (installing
+tt-robotics) exited with status 2 … failed to remove directory ~/.local/share/tenstorrent/tools/tt-robotics/lib: Directory
+not empty`, exit 5. Logs `~/.local/share/tenstorrent/logs/20261210-22475{0,3,4,5}-uv--installing-tt-robotics.log`: the
+22:47:53 call reinstalled the old pin `@d2c3517` while other calls installed the new one. After waiting for another
+install, the forwarder should re-check the installed version and use it, not start a second `uv tool install --force`.
+Edge case (two terminals right after a tt upgrade), but it exits 5 with a uv error.
+
+## F15 — `spec --recorded DIR` suggests a command that fails (policy; 22:49 UTC)
+
+`tt robotics spec --recorded DIR` ends with `→ tt robotics check recorded:DIR`. Run as shown: "No policy
+'recorded:/tmp/qa-687/rec.mifa/rec' is running" (the path lowercased), exit 1, suggesting `tt robotics serve
+changh95/GR00T-N1.6-3B-p150`, a bundle that stalls on this box. Expected: `→ tt robotics check --recorded DIR`.
+
+## F16 — nit: `demo up` names the old setup command (core; 22:58 UTC)
+
+`demo up` in a fresh home: "smp_fake skipped (optional): Pixabay answers scripts with a browser check: download it in a
+browser and save it as data/samples/raw/pixabay_371474.mp4, then run tt-robotics setup again". The command is
+`tt robotics demo setup` (and the path is relative to the home).
+- F6 fixed (23:06 UTC, tt 0354739, core slice 8): `list --help`, `serve --help` and the `bench` line of `tt robotics
+  --help` wrap whole sentences at 80 columns; `demo status` says "about: the reference app … not a product" and
+  "optional not served: gr00t" instead of "degraded".
+
+### Re-checks (23:15-23:17 UTC)
+- F15 fixed on main be98b71: with main's tt-robotics (014ccaa) `spec --recorded DIR` ends `→ tt robotics check --recorded
+  DIR`, and that command, run as printed, exits 0 (`raw/qa-f15-recheck.txt`). The team's tt (0354739) predates it.
+- F14 fixed on tt-cli jashan/tt-robotics 17a08de (read by qa): a `tt robotics` that waited for another tt's install now
+  runs what that install produced instead of a second `uv tool install --force`; a test covers same and different
+  pins (the lead ran it, 18/18). Not reproduced live (needs two tt builds swapping).
+- docs' first-steps gaps fixed on v3/docs e8af852: step 2 says how to free a chip; step 4 shows X-VLA's observation and
+  a stdlib snippet. qa ran the snippet exactly as printed: `obs.json` → ✓ on the live X-VLA (30x20, client 106 ms),
+  `obs-wrong.json` → ✗ images.image3 and state.state, nothing sent, exit 1 (`raw/qa-687-obs-snippet.txt`).
+- F9 preview (23:16 UTC, tt 0354739 has core's 927a549 + c0d91c4): `serve --stack reference --dry-run` from the
+  default home and from a brand-new home, with the stack running: "reused, nothing started", exit 0, docker unchanged
+  (`raw/qa-f9-dryrun.txt`); the box-wide `~/.cache/tt-robotics/cohost-vision.json` points at the demo home's build.
+  The F9 case itself (vision absent, a home that never built it) is checked in the final pass's chips 0-2 window.
+
+### Final pass on v2.1.0b1 (23:38-23:50 UTC; evidence/qa/final/README.md)
+- F9 closed: from a brand-new home with vision absent, `serve --stack reference --dry-run` says "this home has no co-host
+  build; using …/demo-home/build/cohost-vision/tt_kernel_manifest.json", and the cold `serve --stack reference` from
+  that home came up in 3m 42s.
+- F15 and F16 confirmed on the release through the team's tt.
+- New nits: "llm did not come up and were stopped" (core); stacks.md does not show fault.yaml (docs).

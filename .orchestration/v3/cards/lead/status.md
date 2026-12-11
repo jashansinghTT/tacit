@@ -1,7 +1,7 @@
 # Status: lead
 
-State: running
-Updated: 2026-12-11 00:03 UTC
+State: done
+Updated: 2026-12-11 00:33 UTC
 
 ## Works
 
@@ -297,9 +297,20 @@ Updated: 2026-12-11 00:03 UTC
   :21053 (pid 3958323, no chip), whose 60-minute task limit ends it ~00:04Z; then my 23:56 close-out reaches it.
   Read-only at 00:03:10: 21000/21010/21020/20000 /health 200, :8711 200.
 
+- 00:32-00:33 UTC (12-11): lead loop. train done at 00:05 (its :21053 CPU server stopped, port free); all eight cards
+  done; every v3 branch is in main except ui's 93d3e6b (take-chips, deferred by D35); ACCEPTANCE has no PENDING or
+  FAIL (76 PASS, 6 NOT RUN with reasons not the team's); tag v2.1.0b1 = 1e4a07f; tt-cli jashan/tt-robotics 3deb3b0.
+  Read-only 00:32:53: 21000/21010/21020/20000 /health 200, :8711 200, `tt robotics --version` 2.1.0b1 (1e4a07f);
+  docker: the stack's three groups and X-VLA up (the LLM "unhealthy" is the bundle's health-check port, known).
+  STATUS v3 section rewritten as the final summary (Needs you in order, follow-ups). Committed the team's state
+  (cards, evidence). Left as found, not the team's change to make: tests/contract/status_{up,down,degraded}.json
+  regenerated with version 2.1.0b1 by a contract run in the main checkout (the release has 2.0.0b2; the suite passes
+  either way) and an untracked cache/ with a `tt model list` cache. Created .orchestration/v3/DONE; the demo stack is
+  left running.
+
 ## Next
 
-train to done; then STATUS final, every card done, DONE, the demo stack left running on v2.1.0b1.
+Nothing. v3 is done; the user's steps are in STATUS.md (Needs you).
 
 ## Blockers
 

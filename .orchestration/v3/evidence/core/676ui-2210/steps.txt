@@ -1,0 +1,17 @@
+2026-12-10T22:10:17Z open http://127.0.0.1:8711/
+2026-12-10T22:10:17Z running row: xvla-base-p150 policy changh95/xvla-base-p150 chip 3 http://127.0.0.1:20000 READY up 43m 54s LOGS STOP
+2026-12-10T22:10:17Z screenshot /home/jashan/tacit/.orchestration/v3/evidence/core/676ui-2210/01-models-before.png
+2026-12-10T22:10:17Z screenshot /home/jashan/tacit/.orchestration/v3/evidence/core/676ui-2210/02-stop-dialog.png
+2026-12-10T22:10:17Z press Stop
+2026-12-10T22:10:23Z stop job: $ tt robotics stop xvla-base-p150 What this runs. The same command works in a terminal on the box. DONE 1 [22:10:22] INFO Done
+2026-12-10T22:10:23Z screenshot /home/jashan/tacit/.orchestration/v3/evidence/core/676ui-2210/03-stop-finished.png
+2026-12-10T22:10:23Z X-VLA is no longer in Running
+2026-12-10T22:10:23Z screenshot /home/jashan/tacit/.orchestration/v3/evidence/core/676ui-2210/04-serve-dialog.png
+2026-12-10T22:10:23Z press Serve
+2026-12-10T22:10:23Z screenshot /home/jashan/tacit/.orchestration/v3/evidence/core/676ui-2210/05-serve-running.png
+2026-12-10T22:10:26Z job log: 12 lines; last: 7	[22:10:24] INFO   ✓ image tt-model/xvla-base-p150:7861d179766c | 8	[22:10:24] INFO   ✓ container started
+2026-12-10T22:10:44Z job log: 13 lines; last: 8	[22:10:24] INFO   ✓ container started | 9	[22:10:44] INFO   ✓ server started
+2026-12-10T22:10:50Z screenshot /home/jashan/tacit/.orchestration/v3/evidence/core/676ui-2210/06-serve-finished.png
+2026-12-10T22:10:50Z ready: Ready. It answers at http://127.0.0.1:20000. It is listed under Running.
+2026-12-10T22:10:50Z running row again: xvla-base-p150 policy changh95/xvla-base-p150 chip 3 http://127.0.0.1:20000 READY up 26.0s LOGS STOP
+2026-12-10T22:10:50Z screenshot /home/jashan/tacit/.orchestration/v3/evidence/core/676ui-2210/07-models-after.png

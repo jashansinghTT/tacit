@@ -1,0 +1,179 @@
+
+Running 94 tests using 2 workers
+
+  ✓   2 [light] › e2e/v2/design.qa.ts:12:1 › R-TOK-1 canvas colour, dot grid and color-scheme follow the theme (205ms)
+  ✓   3 [light] › e2e/v2/design.qa.ts:35:1 › R-TYP-1 Inter Tight and IBM Plex Mono, self-hosted; no Geist or Instrument Serif (168ms)
+  ✓   1 [light] › e2e/v2/keyboard.qa.ts:32:1 › keyboard only: New skill, then a skill pipeline: expand, copy, log (2.4s)
+  ✓   4 [light] › e2e/v2/design.qa.ts:60:1 › R-SHL-1 shell metrics: sidebar 240 / rail 76 / drawer, header 64, footer 48 (4.4s)
+  ✓   6 [light] › e2e/v2/design.qa.ts:79:1 › R-SHL-2 one box-status control and the theme switcher in the header; Mock tag only on the mock (150ms)
+  ✓   7 [light] › e2e/v2/design.qa.ts:89:1 › R-TYP-2 buttons are uppercase mono by CSS, sentence case in the DOM (3.3s)
+  ✓   8 [light] › e2e/v2/design.qa.ts:111:1 › R-A11Y-1 the focus ring has at least 3:1 contrast on the page (254ms)
+  ✓   9 [light] › e2e/v2/design.qa.ts:135:1 › R-THM-1 the theme choice persists across a reload (245ms)
+  ✓  10 [light] › e2e/v2/design.qa.ts:147:1 › R-MOT-1 reduced motion stops pulses and spinners (2.5s)
+  ✓  11 [light] › e2e/v2/design.qa.ts:166:1 › R-LAY-1 content is one centred column no wider than 60rem on pipeline and forms (912ms)
+  ✓  12 [light] › e2e/v2/lessons.qa.ts:11:1 › Lessons: who is learning first, lesson cards with progress, and a Progress tab (1.3s)
+  ✓  13 [light] › e2e/v2/lessons.qa.ts:33:1 › lesson player: steps rail, Watch/Practise, language, video, why, controls, Ask the expert (2.6s)
+  ✓  14 [light] › e2e/v2/pages.qa.ts:10:1 › Runs: one row per job with its command, and ?job= opens the log modal (1.3s)
+  ✓  15 [light] › e2e/v2/pages.qa.ts:44:1 › Box: four chips, one serve panel per group with its tt serve command, no reset (815ms)
+  ✓  16 [light] › e2e/v2/pages.qa.ts:68:1 › Skills: table with pipeline dots that have text, and an empty state that names the command (972ms)
+  -  17 [light] › e2e/v2/primitives.qa.ts:15:1 › step panel anatomy, states and actions (§10.3, §10.4)
+  -  18 [light] › e2e/v2/primitives.qa.ts:58:1 › checklist, progress and log follow tt-cli (§10.7, §10.8)
+  -  19 [light] › e2e/v2/primitives.qa.ts:81:1 › failure card: cause, evidence, consequence, at most two buttons, no alert on load (§10.9)
+  -  20 [light] › e2e/v2/primitives.qa.ts:94:1 › editing a parameter previews the command and says the job shows the exact one (§10.2, DECISIONS 25)
+  -  21 [light] › e2e/v2/primitives.qa.ts:112:1 › gallery command block copies on localhost and over plain HTTP
+  ✓  22 [light] › e2e/v2/shell.qa.ts:12:3 › route /: landmarks, title, axe, no overflow (3.6s)
+  ✘   5 [light] › e2e/v2/keyboard.qa.ts:65:1 › menus and modals: Escape closes and focus returns (20.3s)
+  ✓  24 [light] › e2e/v2/skilltabs.qa.ts:35:1 › Skill → Lesson: video with overlay chips, steps with their why, work instruction, quiz, open as a trainee (2.4s)
+  ✓  23 [light] › e2e/v2/shell.qa.ts:12:3 › route /skills: landmarks, title, axe, no overflow (3.0s)
+  ✓  25 [light] › e2e/v2/skilltabs.qa.ts:75:1 › Skill → Audit: a step panel with the upload, the worker’s name and the exact command; past audits below (2.8s)
+  ✓  26 [light] › e2e/v2/shell.qa.ts:12:3 › route /new: landmarks, title, axe, no overflow (3.0s)
+  ✓  27 [light] › e2e/v2/skilltabs.qa.ts:101:1 › Settings: General, Box, Data and About as the brief lists them (1.5s)
+  ✓  29 [dark] › e2e/v2/design.qa.ts:12:1 › R-TOK-1 canvas colour, dot grid and color-scheme follow the theme (179ms)
+  ✓  30 [dark] › e2e/v2/design.qa.ts:35:1 › R-TYP-1 Inter Tight and IBM Plex Mono, self-hosted; no Geist or Instrument Serif (162ms)
+  ✓  28 [light] › e2e/v2/shell.qa.ts:12:3 › route :skill: landmarks, title, axe, no overflow (4.3s)
+  ✓  31 [dark] › e2e/v2/design.qa.ts:60:1 › R-SHL-1 shell metrics: sidebar 240 / rail 76 / drawer, header 64, footer 48 (3.3s)
+  ✓  33 [dark] › e2e/v2/design.qa.ts:79:1 › R-SHL-2 one box-status control and the theme switcher in the header; Mock tag only on the mock (184ms)
+  ✓  32 [light] › e2e/v2/shell.qa.ts:12:3 › route /lessons: landmarks, title, axe, no overflow (3.3s)
+  ✓  34 [dark] › e2e/v2/design.qa.ts:89:1 › R-TYP-2 buttons are uppercase mono by CSS, sentence case in the DOM (3.5s)
+  ✓  36 [dark] › e2e/v2/design.qa.ts:111:1 › R-A11Y-1 the focus ring has at least 3:1 contrast on the page (280ms)
+  ✓  37 [dark] › e2e/v2/design.qa.ts:135:1 › R-THM-1 the theme choice persists across a reload (337ms)
+  ✓  38 [dark] › e2e/v2/design.qa.ts:147:1 › R-MOT-1 reduced motion stops pulses and spinners (2.7s)
+  ✓  35 [light] › e2e/v2/shell.qa.ts:12:3 › route :lesson: landmarks, title, axe, no overflow (4.6s)
+  ✓  39 [dark] › e2e/v2/design.qa.ts:166:1 › R-LAY-1 content is one centred column no wider than 60rem on pipeline and forms (941ms)
+  ✓  40 [light] › e2e/v2/shell.qa.ts:12:3 › route /runs: landmarks, title, axe, no overflow (3.3s)
+  ✓  41 [dark] › e2e/v2/keyboard.qa.ts:32:1 › keyboard only: New skill, then a skill pipeline: expand, copy, log (2.5s)
+  ✓  42 [light] › e2e/v2/shell.qa.ts:12:3 › route /box: landmarks, title, axe, no overflow (2.6s)
+  ✓  44 [light] › e2e/v2/shell.qa.ts:41:1 › skip link is the first focusable element and lands on main (216ms)
+  ✓  45 [light] › e2e/v2/shell.qa.ts:50:1 › sidebar: New skill on top, workspace links with aria-current, Settings at the bottom (219ms)
+  ✓  46 [light] › e2e/v2/shell.qa.ts:66:1 › sidebar collapses, is persisted, and hides the recents from the DOM (801ms)
+  ✓  47 [light] › e2e/v2/shell.qa.ts:81:1 › Settings is a modal with General, Box, Data and About; Escape closes it (1.0s)
+  ✓  48 [light] › e2e/v2/shell.qa.ts:96:3 › redirect /studio (154ms)
+  ✓  49 [light] › e2e/v2/shell.qa.ts:96:3 › redirect /models (146ms)
+  ✓  50 [light] › e2e/v2/shell.qa.ts:96:3 › redirect /learn (164ms)
+  ✓  51 [light] › e2e/v2/shell.qa.ts:96:3 › redirect /team (161ms)
+  ✓  52 [light] › e2e/v2/shell.qa.ts:96:3 › redirect /robot (169ms)
+  ✓  53 [light] › e2e/v2/shell.qa.ts:96:3 › redirect /exchange (175ms)
+  ✓  54 [light] › e2e/v2/shell.qa.ts:96:3 › redirect /library (219ms)
+  ✓  55 [light] › e2e/v2/shell.qa.ts:96:3 › redirect /earnings (169ms)
+  ✓  56 [light] › e2e/v2/shell.qa.ts:96:3 › redirect /home (161ms)
+  ✓  57 [light] › e2e/v2/shell.qa.ts:102:1 › an unknown route shows Page not found with a way back (464ms)
+  ✓  58 [light] › e2e/v2/shell.qa.ts:108:1 › shell states for the review: drawer, box menu, Settings, collapsed rail (2.0s)
+  ✓  59 [dark] › e2e/v2/lessons.qa.ts:11:1 › Lessons: who is learning first, lesson cards with progress, and a Progress tab (1.3s)
+  ✓  60 [dark] › e2e/v2/lessons.qa.ts:33:1 › lesson player: steps rail, Watch/Practise, language, video, why, controls, Ask the expert (2.9s)
+  ✓  61 [dark] › e2e/v2/pages.qa.ts:10:1 › Runs: one row per job with its command, and ?job= opens the log modal (1.3s)
+  ✓  62 [dark] › e2e/v2/pages.qa.ts:44:1 › Box: four chips, one serve panel per group with its tt serve command, no reset (1.0s)
+  ✓  63 [dark] › e2e/v2/pages.qa.ts:68:1 › Skills: table with pipeline dots that have text, and an empty state that names the command (1.0s)
+  -  64 [dark] › e2e/v2/primitives.qa.ts:15:1 › step panel anatomy, states and actions (§10.3, §10.4)
+  -  65 [dark] › e2e/v2/primitives.qa.ts:58:1 › checklist, progress and log follow tt-cli (§10.7, §10.8)
+  -  66 [dark] › e2e/v2/primitives.qa.ts:81:1 › failure card: cause, evidence, consequence, at most two buttons, no alert on load (§10.9)
+  -  67 [dark] › e2e/v2/primitives.qa.ts:94:1 › editing a parameter previews the command and says the job shows the exact one (§10.2, DECISIONS 25)
+  -  68 [dark] › e2e/v2/primitives.qa.ts:112:1 › gallery command block copies on localhost and over plain HTTP
+  ✘  43 [dark] › e2e/v2/keyboard.qa.ts:65:1 › menus and modals: Escape closes and focus returns (20.7s)
+  ✓  69 [dark] › e2e/v2/shell.qa.ts:12:3 › route /: landmarks, title, axe, no overflow (4.4s)
+  ✓  71 [dark] › e2e/v2/skilltabs.qa.ts:35:1 › Skill → Lesson: video with overlay chips, steps with their why, work instruction, quiz, open as a trainee (2.6s)
+  ✓  70 [dark] › e2e/v2/shell.qa.ts:12:3 › route /skills: landmarks, title, axe, no overflow (3.2s)
+  ✓  72 [dark] › e2e/v2/skilltabs.qa.ts:75:1 › Skill → Audit: a step panel with the upload, the worker’s name and the exact command; past audits below (2.4s)
+  ✓  73 [dark] › e2e/v2/shell.qa.ts:12:3 › route /new: landmarks, title, axe, no overflow (3.1s)
+  ✓  74 [dark] › e2e/v2/skilltabs.qa.ts:101:1 › Settings: General, Box, Data and About as the brief lists them (1.6s)
+  ✓  75 [dark] › e2e/v2/shell.qa.ts:12:3 › route :skill: landmarks, title, axe, no overflow (4.1s)
+  ✓  76 [dark] › e2e/v2/shell.qa.ts:12:3 › route /lessons: landmarks, title, axe, no overflow (3.0s)
+  ✓  77 [dark] › e2e/v2/shell.qa.ts:12:3 › route :lesson: landmarks, title, axe, no overflow (4.1s)
+  ✓  78 [dark] › e2e/v2/shell.qa.ts:12:3 › route /runs: landmarks, title, axe, no overflow (3.0s)
+  ✓  79 [dark] › e2e/v2/shell.qa.ts:12:3 › route /box: landmarks, title, axe, no overflow (2.9s)
+  ✓  80 [dark] › e2e/v2/shell.qa.ts:41:1 › skip link is the first focusable element and lands on main (178ms)
+  ✓  81 [dark] › e2e/v2/shell.qa.ts:50:1 › sidebar: New skill on top, workspace links with aria-current, Settings at the bottom (175ms)
+  ✓  82 [dark] › e2e/v2/shell.qa.ts:66:1 › sidebar collapses, is persisted, and hides the recents from the DOM (751ms)
+  ✓  83 [dark] › e2e/v2/shell.qa.ts:81:1 › Settings is a modal with General, Box, Data and About; Escape closes it (964ms)
+  ✓  84 [dark] › e2e/v2/shell.qa.ts:96:3 › redirect /studio (154ms)
+  ✓  85 [dark] › e2e/v2/shell.qa.ts:96:3 › redirect /models (148ms)
+  ✓  86 [dark] › e2e/v2/shell.qa.ts:96:3 › redirect /learn (150ms)
+  ✓  87 [dark] › e2e/v2/shell.qa.ts:96:3 › redirect /team (155ms)
+  ✓  88 [dark] › e2e/v2/shell.qa.ts:96:3 › redirect /robot (147ms)
+  ✓  89 [dark] › e2e/v2/shell.qa.ts:96:3 › redirect /exchange (164ms)
+  ✓  90 [dark] › e2e/v2/shell.qa.ts:96:3 › redirect /library (160ms)
+  ✓  91 [dark] › e2e/v2/shell.qa.ts:96:3 › redirect /earnings (163ms)
+  ✓  92 [dark] › e2e/v2/shell.qa.ts:96:3 › redirect /home (146ms)
+  ✓  93 [dark] › e2e/v2/shell.qa.ts:102:1 › an unknown route shows Page not found with a way back (431ms)
+  ✓  94 [dark] › e2e/v2/shell.qa.ts:108:1 › shell states for the review: drawer, box menu, Settings, collapsed rail (1.9s)
+
+
+  1) [light] › e2e/v2/keyboard.qa.ts:65:1 › menus and modals: Escape closes and focus returns ──────
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByRole('menu').getByRole('menuitem', { name: /open box/i })
+    Expected: visible
+    Timeout: 20000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" getByRole('menu').getByRole('menuitem', { name: /open box/i }) with timeout 20000ms
+      - waiting for getByRole('menu').getByRole('menuitem', { name: /open box/i })
+
+
+      70 |   const menu = page.getByRole('menu')
+      71 |   await expect(menu).toBeVisible()
+    > 72 |   await expect(menu.getByRole('menuitem', { name: /open box/i })).toBeVisible()
+         |                                                                   ^
+      73 |   await page.keyboard.press('Escape')
+      74 |   await expect(menu).toBeHidden()
+      75 |   await expect(boxMenu).toBeFocused()
+        at /home/jashan/tacit-wt/v3-qa/web/e2e/v2/keyboard.qa.ts:72:67
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    ../../../.local/state/tt-robotics-qa/v2/pw/20261210T2225Z-real/test-results/keyboard.qa.ts-menus-and-m-e186c-pe-closes-and-focus-returns-light/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: ../../../.local/state/tt-robotics-qa/v2/pw/20261210T2225Z-real/test-results/keyboard.qa.ts-menus-and-m-e186c-pe-closes-and-focus-returns-light/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    ../../../.local/state/tt-robotics-qa/v2/pw/20261210T2225Z-real/test-results/keyboard.qa.ts-menus-and-m-e186c-pe-closes-and-focus-returns-light/trace.zip
+    Usage:
+
+        npx playwright show-trace ../../../.local/state/tt-robotics-qa/v2/pw/20261210T2225Z-real/test-results/keyboard.qa.ts-menus-and-m-e186c-pe-closes-and-focus-returns-light/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2) [dark] › e2e/v2/keyboard.qa.ts:65:1 › menus and modals: Escape closes and focus returns ───────
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByRole('menu').getByRole('menuitem', { name: /open box/i })
+    Expected: visible
+    Timeout: 20000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" getByRole('menu').getByRole('menuitem', { name: /open box/i }) with timeout 20000ms
+      - waiting for getByRole('menu').getByRole('menuitem', { name: /open box/i })
+
+
+      70 |   const menu = page.getByRole('menu')
+      71 |   await expect(menu).toBeVisible()
+    > 72 |   await expect(menu.getByRole('menuitem', { name: /open box/i })).toBeVisible()
+         |                                                                   ^
+      73 |   await page.keyboard.press('Escape')
+      74 |   await expect(menu).toBeHidden()
+      75 |   await expect(boxMenu).toBeFocused()
+        at /home/jashan/tacit-wt/v3-qa/web/e2e/v2/keyboard.qa.ts:72:67
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    ../../../.local/state/tt-robotics-qa/v2/pw/20261210T2225Z-real/test-results/keyboard.qa.ts-menus-and-m-e186c-pe-closes-and-focus-returns-dark/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: ../../../.local/state/tt-robotics-qa/v2/pw/20261210T2225Z-real/test-results/keyboard.qa.ts-menus-and-m-e186c-pe-closes-and-focus-returns-dark/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    ../../../.local/state/tt-robotics-qa/v2/pw/20261210T2225Z-real/test-results/keyboard.qa.ts-menus-and-m-e186c-pe-closes-and-focus-returns-dark/trace.zip
+    Usage:
+
+        npx playwright show-trace ../../../.local/state/tt-robotics-qa/v2/pw/20261210T2225Z-real/test-results/keyboard.qa.ts-menus-and-m-e186c-pe-closes-and-focus-returns-dark/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2 failed
+    [light] › e2e/v2/keyboard.qa.ts:65:1 › menus and modals: Escape closes and focus returns ───────
+    [dark] › e2e/v2/keyboard.qa.ts:65:1 › menus and modals: Escape closes and focus returns ────────
+  10 skipped
+  82 passed (1.6m)
+v2 exit 1

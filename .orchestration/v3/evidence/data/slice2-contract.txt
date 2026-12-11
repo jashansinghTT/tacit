@@ -4,5 +4,5 @@ The event loop scope for asynchronous fixtures will default to the fixture scope
   warnings.warn(PytestDeprecationWarning(_DEFAULT_FIXTURE_LOOP_SCOPE_UNSET))
 ........................................................................ [ 78%]
 ....................                                                     [100%]
-92 passed in 4.20s
+92 passed in 3.65s
 exit 0

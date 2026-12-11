@@ -1,0 +1,40 @@
+# train/sim, Thu Dec 10 09:50:48 PM UTC 2026, load: 5.41 8.91 8.89
+
+$ tt robotics train --list
+# 21:50:48Z
+Training tasks (tt_rsl_rl 69b06dc, https://github.com/changh95/tt_rsl_rl):
+  cartpole    Cart-pole · 1024 envs × 24 steps × 100 iterations
+              trained: return 500 (the maximum); upstream PPO on the CPU: about 20 s
+  pendulum    Pendulum swing-up · 1024 envs × 32 steps × 200 iterations
+              trained: return about -152; upstream PPO on the CPU: about 50 s
+  tracking12  12-joint tracking · 2048 envs × 24 steps × 300 iterations
+              trained: return about 191; upstream PPO on the CPU: about 230 s
+  g1-walk     Unitree G1 walks on command · 4096 envs × 24 steps × 1500 iterations
+              trained: walks at 0.39 and 0.78 m/s when asked for 0.4 and 0.8; 1.35 s per iteration on one chip, 3.9 s with upstream PPO on the CPU (tt_rsl_rl's run: 28 min on 8 chips)
+  remote      An environment served over tt_rsl_rl's bridge · size and configuration from the server (--env tcp://HOST:5555)
+              trained: tt_rsl_rl's loopback check: tracking12 over the bridge trains exactly as in process (83 s vs 77 s for 300 iterations on one chip)
+   installed: nothing yet (the first run installs it) · ~/.local/share/tt-robotics-v3/docs-home/tools/tt_rsl_rl
+   Train one: tt robotics train cartpole   (on the CPU: --backend cpu)
+[exit 0]
+
+$ time tt robotics train cartpole --backend cpu
+# 21:50:49Z
+ ✓ Fetch tt_rsl_rl 69b06dc  0.9s
+ ✓ Create its Python 3.12 environment
+ ✓ Install torch 2.11 (CPU) and rsl_rl  0.8s
+Training cartpole on the CPU (upstream rsl_rl PPO, 8 threads): 1024 envs × 24 steps × 100 iterations, seed 0
+   run tr_20261210-215049-cartpole · ~/.local/share/tt-robotics-v3/docs-home/data/train/tr_20261210-215049-cartpole
+   iteration 1/100 · reward 22.1 · 3.7s
+   iteration 10/100 · reward 124.4 · 5.0s
+   iteration 20/100 · reward 287.8 · 6.4s
+   iteration 30/100 · reward 264.6 · 7.7s
+   iteration 40/100 · reward 265.1 · 8.9s
+   iteration 50/100 · reward 305.9 · 10.2s
+   iteration 60/100 · reward 361.9 · 11.7s
+   iteration 70/100 · reward 500.0 · 13.6s
+   iteration 80/100 · reward 500.0 · 15.1s
+   iteration 90/100 · reward 500.0 · 17.9s
+   iteration 100/100 · reward 500.0 · 19.7s
+ ✓ Trained cartpole  100/100 iterations · reward 500.0  20.3s
+   checkpoint  ~/.local/share/tt-robotics-v3/docs-home/data/train/tr_20261210-215049-cartpole/model_99.pt
+   log         ~/.local/share/tt-robotics-v3/docs-home/data/train/tr_20261210-215049-cartpole/train.log

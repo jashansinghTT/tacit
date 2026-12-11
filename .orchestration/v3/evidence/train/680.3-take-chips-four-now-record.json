@@ -1,0 +1,70 @@
+{
+ "run": "tr_20261210-211351-cartpole-now",
+ "pid": 2349615,
+ "pid_since": "2026-12-10T21:13:50Z",
+ "chips": [
+  0,
+  1,
+  2,
+  3
+ ],
+ "at": "2026-12-10T21:13:52Z",
+ "state": "restoring",
+ "models": [
+  {
+   "name": "tt-robotics/cohost-vision",
+   "target": "/home/jashan/.local/share/tt-robotics-v3/demo-home/build/cohost-vision/tt_kernel_manifest.json",
+   "container": "tt-model-cohost-vision-p150.vision",
+   "chips": [
+    0
+   ],
+   "port": 21000,
+   "profile": "p150",
+   "stack": "/home/jashan/tacit-wt/v3-train/stacks/reference.yaml",
+   "instance": "vision",
+   "state": "failed",
+   "error": "vision, speech, llm did not come up: vision: chip(s) [0] are already taken by a running server \u2014 one process per chip; models that must share chips go in one co-host package",
+   "commands": {
+    "stop": "tt model stop /home/jashan/.local/share/tt-robotics-v3/demo-home/build/cohost-vision/tt_kernel_manifest.json",
+    "restore": "tt-robotics serve --stack reference"
+   }
+  },
+  {
+   "name": "jashansinghTT/gpt-oss-20b-blackhole-fast",
+   "target": "jashansinghTT/gpt-oss-20b-blackhole-fast",
+   "container": "tt-model-gpt-oss-20b-blackhole-fast-p150.llm",
+   "chips": [
+    2
+   ],
+   "port": 21020,
+   "profile": "p150",
+   "stack": "/home/jashan/tacit-wt/v3-train/stacks/reference.yaml",
+   "instance": "llm",
+   "state": "failed",
+   "error": "vision, speech, llm did not come up: vision: chip(s) [0] are already taken by a running server \u2014 one process per chip; models that must share chips go in one co-host package",
+   "commands": {
+    "stop": "tt model stop jashansinghTT/gpt-oss-20b-blackhole-fast",
+    "restore": "tt-robotics serve --stack reference"
+   }
+  },
+  {
+   "name": "changh95/xvla-base-p150",
+   "target": "changh95/xvla-base-p150",
+   "container": "tt-model-xvla-base-p150-default",
+   "chips": [
+    3
+   ],
+   "port": 20000,
+   "profile": "default",
+   "stack": null,
+   "instance": null,
+   "state": "failed",
+   "error": "tt serve exited 5: \u2570\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u256f",
+   "commands": {
+    "stop": "tt model stop changh95/xvla-base-p150",
+    "restore": "tt serve changh95/xvla-base-p150 --device-id 3 --port 20000 --profile default --yes"
+   }
+  }
+ ],
+ "restored_at": "2026-12-10T21:14:34Z"
+}

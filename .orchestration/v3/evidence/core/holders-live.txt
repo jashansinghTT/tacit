@@ -1,0 +1,7 @@
+# stacks._chip_holders() on the live box, read-only (driver pid lists, /proc, docker ps; no chip opened), Thu Dec 10 09:32:13 PM UTC 2026
+# branch 9f1e472; during train's restore window
+watchers: {0: ['tt_telemetry_server'], 1: ['tt_telemetry_server'], 2: ['tt_telemetry_server'], 3: ['tt_telemetry_server']}
+holders : {0: claim 'tt-robotics train --restore (tr_20261210-211351-ca…)', 1: model tt-model-cohost-speech-blackhole-p150.speech,
+           2: claim (same run), 3: claim (same run)}
+=> the telemetry reader is a watcher on all four chips, not a holder; a bring-up from another process at 21:32:02Z would be
+   refused by train's claim on 0, 2 and 3 (the 21:19Z case), and chip 1 shows the speech container.

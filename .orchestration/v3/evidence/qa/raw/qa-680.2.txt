@@ -1,0 +1,17 @@
+Thu Dec 10 09:42:23 PM UTC 2026
+
+  warnings.warn(PytestDeprecationWarning(_DEFAULT_FIXTURE_LOOP_SCOPE_UNSET))
+============================= test session starts ==============================
+platform linux -- Python 3.12.14, pytest-9.2.0, pluggy-1.7.0
+rootdir: /home/jashan/tacit-wt/v3-qa/tests/e2e/v3
+configfile: pyproject.toml
+plugins: anyio-4.16.0, asyncio-1.5.0, respx-0.23.1
+asyncio: mode=Mode.STRICT, debug=False, asyncio_default_fixture_loop_scope=None, asyncio_default_test_loop_scope=function
+collected 4 items / 3 deselected / 1 selected
+
+tests/e2e/v3/test_680_685_train_sim.py .                                 [100%]
+qa v3: record in /home/jashan/tacit/.orchestration/v3/evidence/qa/runs/20261210T214224Z-v3
+
+
+======================= 1 passed, 3 deselected in 12.95s =======================
+Thu Dec 10 09:42:37 PM UTC 2026

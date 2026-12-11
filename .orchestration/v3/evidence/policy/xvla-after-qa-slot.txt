@@ -1,0 +1,13 @@
+== 2026-12-10T22:54:26Z (fresh bash -l; tt = /home/jashan/.local/share/tt-robotics-v3/bin/tt); load average: 6.88 5.66 5.90
+$ tt robotics check http://127.0.0.1:20000
+✓ xvla-base-p150  http://127.0.0.1:20000  (contract: reduced)
+  request   the server's demo request
+  actions   actions 30x20
+  finite    yes
+  expected  none shipped by the server
+  timing    client 112.89 ms · server 111.06 ms · device 108.75 ms
+  · X-VLA through TT-Robotics' adapter (reduced contract): its server does not publish structured inputs or a demo.
+  · timing_ms.device is X-VLA's timing_ms.inference: the policy call, including the vision encoder on the host CPU.
+  · The demo request is made by the adapter (a grey frame in every view, zero state); there is no expected output.
+  payload   ~/.tacit/data/policy/predict-127.0.0.1-20000.json
+[exit 0] 22:54:26

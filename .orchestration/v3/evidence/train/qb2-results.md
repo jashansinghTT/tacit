@@ -1,7 +1,8 @@
 # DEVSTACK-680.1: tt_rsl_rl on a QuietBox 2 — which tasks, how long, on how many chips
 
 Written 2026-12-10 19:39 UTC from the runs' own records (`data/train/<run>/run.json` and `metrics.csv` in `~/tacit-wt/v3-train`), all
-started with `tt-robotics train …` from `v3/train`. **One chip only so far**; 2 and 4 chips need a window on chips 0-2 (below).
+started with `tt-robotics train …` from `v3/train`. **One chip only**: 2 and 4 chips were tried in the --take-chips window
+(21:05-21:14 UTC) and do not open on this box with ttnn 0.81.1, a tt-metal limit (below, and `680.3-take-chips.md`).
 
 ## The box and the software
 
@@ -53,8 +54,22 @@ the last iteration (upstream's `Train/mean_reward`).
 | chips | mesh | descriptor (ttnn 0.81.1 wheel) | status |
 |---|---|---|---|
 | 1 (any chip) | 1x1 | `p150_mesh_graph_descriptor` | works (chip 3, all tasks above) |
-| 2 (one p300c card: 0+1 or 2+3) | 1x2 | `p300_mesh_graph_descriptor` | NOT RUN yet: needs a window with a card's two chips |
-| 4 (both cards) | 1x4 | `p300_x2_mesh_graph_descriptor` | NOT RUN yet: needs all four chips (the demo stack stopped) |
+| 2 (one p300c card: 0+1) | 1x2 | `p300_mesh_graph_descriptor` | does not open (tried twice, 21:05Z and 21:11Z): tt-metal fabric setup TT_FATAL, below |
+| 4 (both cards: 0-3) | 2x2 (what `p300_x2` declares; tt-robotics asked 1x4 before 5b3436b) | `p300_x2_mesh_graph_descriptor` | does not open (21:13Z): the same TT_FATAL |
 
-The run asks for `(1, n)`; tt_rsl_rl ran 1x2 and 2x4 on its tray. Whether a 4-chip QuietBox 2 wants 1x4 or 2x2 is what
-the 4-chip window decides.
+Why (from the runs' logs, `data/train/tr_20261210-2105…`, `-2111…`, `-2113…/train.log`):
+
+1. The ttnn 0.81.1 wheel does not ship tt-metal's `tests/tt_metal/tt_fabric/physical_groupings/` directory, so a mesh of
+   more than one chip fails at once: `SAT placement: mesh 'M0' (mesh 0) has no grouping in the provided valid-groupings
+   map`. tt-robotics now writes a grouping file per multi-chip run and points `TT_METAL_PHYSICAL_GROUPING_DESCRIPTOR_PATH`
+   at it (5b3436b); that moves the run past this error.
+2. tt-metal does not know this box's motherboard: `Unknown motherboard 'B850M-C' for chip_id=0 (bus_id=0x1) — falling
+   back to bus_id as tray_id. Add this motherboard and its bus IDs to mobo_to_bus_ids in physical_system_discovery.cpp.`
+   Each chip becomes its own tray, and no grouping can be placed: `Physical groupings: Mesh graph descriptor 'M0': no PGD
+   grouping could be placed on the PSD (1 topology match(es))`, then `TT_FATAL ... SAT placement: mesh 'M0' (mesh 0) has
+   no PGD grouping and no embeddable MGD fallback`. The table is hard-coded in tt-metal (three server boards; also in a
+   newer tree on this box, v0.81.0-dev20261017+6). Naming each chip's tray (its bus number) in the grouping file did not
+   help (tried at 21:13Z, reverted). The fix belongs in tt-metal (add the QuietBox 2's board); until then, training here
+   runs on one chip, and several runs can use the four chips side by side.
+
+The models on the chips were stopped and served again around each try (`--take-chips`, `680.3-take-chips.md`).

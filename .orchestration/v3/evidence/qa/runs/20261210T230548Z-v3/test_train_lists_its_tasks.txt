@@ -1,0 +1,90 @@
+$ tt robotics train --list --json    # 20261210T230602Z, exit 0, 0.25 s
+{
+  "tasks": [
+    {
+      "name": "cartpole",
+      "title": "Cart-pole",
+      "env": "cartpole",
+      "about": "Keep a pole upright on a cart by pushing the cart (continuous force); up to 500 steps per episode, the return is the number of steps the pole stayed up.",
+      "num_envs": 1024,
+      "num_steps": 24,
+      "iterations": 100,
+      "save_every": 25,
+      "needs": [
+        "base"
+      ],
+      "reference": "return 500 (the maximum); upstream PPO on the CPU: about 20 s"
+    },
+    {
+      "name": "pendulum",
+      "title": "Pendulum swing-up",
+      "env": "pendulum",
+      "about": "Swing a pendulum up and hold it upright with a weak motor (gym's Pendulum); 200-step episodes, return = minus the cost (a random policy scores about -1224).",
+      "num_envs": 1024,
+      "num_steps": 32,
+      "iterations": 200,
+      "save_every": 50,
+      "needs": [
+        "base"
+      ],
+      "reference": "return about -152; upstream PPO on the CPU: about 50 s"
+    },
+    {
+      "name": "tracking12",
+      "title": "12-joint tracking",
+      "env": "tracking12",
+      "about": "Twelve actuators follow position commands under randomised mass, damping and gain; the critic also sees the randomisation (the shape of an Isaac Lab locomotion task, without a robot).",
+      "num_envs": 2048,
+      "num_steps": 24,
+      "iterations": 300,
+      "save_every": 50,
+      "needs": [
+        "base"
+      ],
+      "reference": "return about 191; upstream PPO on the CPU: about 230 s"
+    },
+    {
+      "name": "g1-walk",
+      "title": "Unitree G1 walks on command",
+      "env": "g1",
+      "about": "A Unitree G1 humanoid (MuJoCo Menagerie) learns to follow forward and turning speed commands; MuJoCo runs on the CPU, the policy update on the chips.",
+      "num_envs": 4096,
+      "num_steps": 24,
+      "iterations": 1500,
+      "save_every": 100,
+      "needs": [
+        "base",
+        "sim",
+        "g1"
+      ],
+      "reference": "walks at 0.39 and 0.78 m/s when asked for 0.4 and 0.8; 1.35 s per iteration on one chip, 3.9 s with upstream PPO on the CPU (tt_rsl_rl's run: 28 min on 8 chips)"
+    },
+    {
+      "name": "remote",
+      "title": "An environment served over tt_rsl_rl's bridge",
+      "env": "remote",
+      "about": "An Isaac Lab task (or any rsl_rl environment) served on another machine, e.g. a GPU host, by tt_rsl_rl's isaac_env_server.py (--env tcp://HOST:5555); its size and training configuration come from the server, PPO runs here.",
+      "num_envs": 0,
+      "num_steps": 0,
+      "iterations": 100,
+      "save_every": 50,
+      "needs": [
+        "base",
+        "sim"
+      ],
+      "reference": "tt_rsl_rl's loopback check: tracking12 over the bridge trains exactly as in process (83 s vs 77 s for 300 iterations on one chip)"
+    }
+  ],
+  "tool": {
+    "framework": "tt_rsl_rl",
+    "repo": "https://github.com/changh95/tt_rsl_rl",
+    "commit": "69b06dc8c13a3483ca61c3bb7bdecf2c2236dd8b",
+    "path": "/home/jashan/.tacit/tools/tt_rsl_rl",
+    "components": {
+      "base": false,
+      "tt": false,
+      "sim": false,
+      "g1": false
+    }
+  }
+}

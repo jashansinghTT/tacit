@@ -1,0 +1,7 @@
+21:37:14 hamer: ready (answers) | vggt: ready (answers) | llm: starting (not answering yet (no answer))
+21:37:26 hamer: ready (answers) | vggt: ready (answers) | llm: starting (not answering yet (no answer))
+21:37:37 hamer: ready (answers) | vggt: ready (answers) | llm: starting (not answering yet (no answer))
+21:37:48 hamer: ready (answers) | vggt: ready (answers) | llm: starting (not answering yet (no answer))
+21:37:59 hamer: ready (answers) | vggt: ready (answers) | llm: starting (not answering yet (no answer))
+21:38:10 hamer: ready (answers) | vggt: ready (answers) | llm: starting (not answering yet (no answer))
+{"mesh_device": "P150", "members": {"hamer": {"kind": "app", "port": 21000, "ready": true}, "gaze": {"kind": "app", "port": 21001, "ready": true}, "rfdetr": {"kind": "app", "port": 21002, "ready": true}, "vggt": {"kind": "app", "port": 21003, "ready": true}}, "device_owner": null, "compiles_after_capture": {}, "dram_gib_per_chip": {"members": {"hamer": {"load": 1.178, "warmup-compile": 0.001, "warmup-capture": 0.0}, "gaze": {"load": 0.131, "warmup-compile": 0.006, "warmup-capture": 0.003}, "rfdetr": {"load": 0.063, "warmup-compile": 0.01, "warmup-capture": 0.0}, "vggt": {"load": 2.595, "warmup

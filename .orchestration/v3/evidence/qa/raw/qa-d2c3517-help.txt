@@ -1,0 +1,38 @@
+Thu Dec 10 10:29:10 PM UTC 2026
+tt-robotics 2.0.0b2 (d2c3517)
+### sim --help
+                                                                                
+ Usage: tt robotics sim [OPTIONS] [model]                                       
+                                                                                
+ Run a policy in a simulator: a served policy in a closed loop, or a trained    
+ checkpoint; measure it, film it.                                               
+                                                                                
+╭─ Arguments ──────────────────────────────────────────────────────────────────╮
+│   model      <str>  A served policy to drive the simulated arm: an instance  │
+│                     name from `tt robotics status`, a Hub id or a URL        │
+│                     (default: the one policy that runs).                     │
+╰──────────────────────────────────────────────────────────────────────────────╯
+╭─ Options ────────────────────────────────────────────────────────────────────╮
+│ --checkpoint          <str>                   Play a checkpoint of `train`:  │
+│                                               a run id (tr_…), a run         │
+│                                               directory or a                 │
+│                                               model_<iteration>.pt file.     │
+│ --env                 <str>                   Check an environment served    │
+│                                               over tt_rsl_rl's bridge (Isaac │
+│                                               Lab on a GPU host:             │
+│                                               tcp://HOST:5555): what it      │
+│                                               serves, random steps, the      │
+│                                               round trip.                    │
+│ --steps               <int range> [x>=1]      --env: random steps to check.  │
+│                                               [default: 50]                  │
+│ --task                <str>                   The task of a checkpoint that  │
+│                                               is not in a run directory.     │
+│ --episodes            <int range> [x>=1]      Episodes (default: 1 with a    │
+│                                               served policy, 64 for a        │
+│                                               checkpoint; G1: robots).       │
+│ --seconds             <float range> [x>=0.1]  A served policy: seconds per   │
+### train --help (take-chips/restore lines)
+│ --take-chips          <bool>              Stop the models served on --chips for the run and serve them again when it ends (same model, profile, chips, port).                                       
+│ --restore             <bool>              Serve again the models a killed --take-chips run stopped, then exit.                                                                                      
+│ --setup               <bool>              Install tt_rsl_rl (what TASK needs, or everything) and exit.                                                                                              
+│ --json                <bool>              Print the run's record (TrainRun) as JSON on stdout.                                                                                                      

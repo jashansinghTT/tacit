@@ -1,0 +1,1 @@
+GET /api/robotics/status -> [('xvla-base-p150', 'ready'), ('hamer', 'ready'), ('gaze', 'ready'), ('rfdetr', 'ready'), ('vggt', 'ready'), ('whisper', 'ready'), ('s2pro', 'ready'), ('music3', 'ready'), ('llm', 'ready')]

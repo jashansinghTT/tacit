@@ -1,0 +1,17 @@
+Thu Dec 10 11:15:44 PM UTC 2026
+tt-robotics 2.0.0b2 (014ccaa)
+  · The demo request is made by the adapter (a grey frame in every view, zero state); there is no expected output.
+
+→ tt robotics check --recorded /tmp/qa-687/rec.Mifa/rec
+--- the suggested command, as printed:
+tt robotics check --recorded /tmp/qa-687/rec.Mifa/rec
+✓ xvla-base-p150  recorded:/tmp/qa-687/rec.Mifa/rec  (contract: reduced)
+  request   the server's demo request
+  actions   actions 30x20
+  finite    yes
+  expected  none shipped by the server
+  timing    server 106.84 ms · device 104.35 ms
+  · X-VLA through TT-Robotics' adapter (reduced contract): its server does not publish structured inputs or a demo.
+  · timing_ms.device is X-VLA's timing_ms.inference: the policy call, including the vision encoder on the host CPU.
+  · The demo request is made by the adapter (a grey frame in every view, zero state); there is no expected output.
+[exit 0]
