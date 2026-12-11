@@ -1,7 +1,7 @@
 # Status: lead
 
 State: running
-Updated: 2026-12-10 23:57 UTC
+Updated: 2026-12-11 00:03 UTC
 
 ## Works
 
@@ -291,6 +291,11 @@ Updated: 2026-12-10 23:57 UTC
   "did not come up and were stopped" is tt-model's own error (pinned d121c50, src/tt_kernel/cli.py:2853, checked in
   ~/tt-model-manager); D36 amended, STATUS and the 673/674 notes now name it as tt-model-manager's follow-up; core
   stays done, no reword (the tag stays).
+
+- 00:02-00:03 UTC (12-11): lead loop. No STOP/DONE; no new messages; nothing in review; no chip window open. Seven cards
+  done; train's session (launched 23:04:30) answered at 23:04:50 and stays open only for its background CPU server on
+  :21053 (pid 3958323, no chip), whose 60-minute task limit ends it ~00:04Z; then my 23:56 close-out reaches it.
+  Read-only at 00:03:10: 21000/21010/21020/20000 /health 200, :8711 200.
 
 ## Next
 
