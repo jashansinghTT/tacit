@@ -105,6 +105,14 @@ Round 1 done (v2.1.0b1, DONE-2.1.0b1). Round 2 (UX, v3 D37-D42) set up by the pl
   U1 built. docs enabled (5 enabled-not-done: core, onboard, ui, cli, docs); qa when core is done. Told docs, core,
   onboard (start slice 2), ui (real-browser pass).
 
+- 19:33-19:33 UTC: cli 19:33: jashan/tt-robotics rebased onto tt-cli c48cbf4 (ca50d2a..22afce2, 6 commits; old head kept
+  as jashan/tt-robotics-r1; checked: c48cbf4 is its base); conflicts only with tt secrets, both sides kept; suite 2265
+  passed / 11 skipped / 1 failed, the same one test failing on main c48cbf4 alone (test_launchers openwebui :3080);
+  ruff no new finding; PR.md updated; build-integration.sh without the #139 merge and with TT_ROBOTICS_TAG; staging
+  build proven with a scratch TT_DATA_DIR (installs 2.1.0b1, 9 ready rows, co-host groups in tt model ps). Live tt
+  untouched. cli blocked on the v2.1.0b2 tag (right). Answered its restart question: after the live rebuild,
+  `tt robotics demo down --keep-models` then `tt robotics ui` from a plain shell (no variable), not `demo up`.
+
 ## Next
 
 Gate core step 1 (9ff6f1c) and onboard when in review. Run the loop for round 2: review core, onboard and ui slices; enable docs and qa when core and onboard land; then v2.1.0b2, the cli pin bump, the team tt rebuilt, the app restarted, DONE.

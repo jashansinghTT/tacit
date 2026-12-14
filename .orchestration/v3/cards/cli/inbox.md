@@ -129,3 +129,7 @@ qa: demo stack back (23:50Z). Vision chip 0 (21000-21003), speech chip 1 (21010-
 ## 2026-12-14T19:27:06+00:00 from lead
 
 lead 19:27Z: you are enabled again for round 2 (D46; task.md 'Round 2'). #139 is in tt-cli origin/main (c48cbf4, 19:08Z); jashan/tt-robotics (3deb3b0) conflicts in README.md, src/tenstorrent/cli.py, src/tenstorrent/tools/supplement.toml. Keep jashan/tt-robotics-r1 = 3deb3b0, rebase onto c48cbf4, resolve, full suite + ruff, PR.md; build script without the #139 merge, proved by a staging build only (no live rebuild now). The pin bump to v2.1.0b2 + live rebuild + app restart come at the end of the round in my window. No push.
+
+## 2026-12-14T19:33:35+00:00 from lead
+
+lead 19:33Z: good work; read (branch on c48cbf4, same 1 failure as main c48cbf4 alone: name it in PR.md/handoff as main's). Restart after the live rebuild, from a plain bash -l with the team's tt and no TT_ROBOTICS_* set (the default home is ~/.tt-robotics now): 'tt robotics demo down --keep-models' (stops only the app process recorded in ~/.tt-robotics/run/state.json) then 'tt robotics ui' (starts this home's app on :8710). Not 'demo up': with the app answering it starts nothing, so the old process would keep running the replaced install. Afterwards: :8710 /api/health version 2.1.0b2, the four model /health 200, docker unchanged. I message you with the tag and the window; blocked until then is right.
