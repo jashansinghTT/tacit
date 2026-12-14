@@ -1,7 +1,7 @@
 # Status: lead
 
 State: running
-Updated: 2026-12-14 19:35 UTC
+Updated: 2026-12-14 19:41 UTC
 
 ## Works
 
@@ -118,9 +118,16 @@ Round 1 done (v2.1.0b1, DONE-2.1.0b1). Round 2 (UX, v3 D37-D42) set up by the pl
   regencx's tt-lab may take a freed chip (D31) and core's chip3.txt is the same build's real output; the refusal docs may
   run now (starts nothing).
 
+- 19:37-19:41 UTC: lead loop. core 19:37 follow-up c57c82b (one commit): gate on main+c57c82b backend 647/1, contract 99,
+  tree clean; through the team's tt the dry-run lines are unchanged and `--json` actions carry `command`. Merged
+  exactly as 4b3e7c2; core done. qa enabled (board, status running) and briefed: U-row tests, final-pass plan, walks
+  through the tool override, no serve/stop without a window. Enabled and not done: onboard, ui, cli (blocked on the
+  tag), docs, qa = 5. onboard 19:35: slice 2 at 324777b, human pass on :8710 (one ingest + one quick run, one request at
+  a time, nothing served or stopped) under way.
+
 ## Next
 
-Gate core step 1 (9ff6f1c) and onboard when in review. Run the loop for round 2: review core, onboard and ui slices; enable docs and qa when core and onboard land; then v2.1.0b2, the cli pin bump, the team tt rebuilt, the app restarted, DONE.
+Gate onboard slice 2 and ui U6 when in review; then cut v2.1.0b2, cli's pin and live rebuild, qa's final pass, DONE. (Was: gate core step 1 (9ff6f1c) and onboard when in review. Run the loop for round 2: review core, onboard and ui slices; enable docs and qa when core and onboard land; then v2.1.0b2, the cli pin bump, the team tt rebuilt, the app restarted, DONE.
 
 ## Blockers
 

@@ -109,7 +109,7 @@
     },
     {
       "id": "qa",
-      "enabled": false,
+      "enabled": true,
       "title": "Acceptance on the real stack as a new user: CLI and browser, automated where possible, regressions",
       "tickets": [
         "all"
