@@ -137,9 +137,20 @@ def next_steps(ctx: typer.Context, model: str) -> list[str]:
     return steps
 
 
-def serve_model(ctx: typer.Context, argv: list[str], model: str, *, json_out: bool, dry_run: bool) -> int:
+def preflight_failure(pf: dict) -> Failure:
+    """The preflight's refusal as a failure card (the same words as its `error`)."""
+    e = pf["error"]
+    return Failure(e["cause"], detail=e["detail"], consequence=e["consequence"],
+                   actions=[f"{a['label']}: {a['command']}" if a.get("command") else a["label"] for a in e["actions"]])
+
+
+def serve_model(ctx: typer.Context, argv: list[str], model: str, *, json_out: bool, dry_run: bool,
+                preflight: dict | None = None) -> int:
     """Run `tt serve` (argv) and return its exit code. In this terminal tt shows everything and may ask; with
-    `--json`, tt's result (or error) becomes this command's one JSON document."""
+    `--json`, tt's result (or error) becomes this command's one JSON document, with the `preflight` it passed."""
+    def emit_json(doc: dict) -> None:
+        from .common import emit_json as emit
+        emit({**doc, "preflight": preflight} if preflight is not None else doc)
     ui = Ui()
     shown = shlex.join(["tt", *argv[1:]])
     if not json_out:
@@ -464,8 +475,9 @@ def register(app: typer.Typer) -> None:
                                                        "stacks/ (reference, policy-perception)."),
         keep_going: bool = typer.Option(False, "--keep-going", help="--stack: keep the instances that came up when another "
                                                                    "fails (default: tt-model stops what it started)."),
-        device_id: int = typer.Option(None, "--device-id", help="The chip to serve it on (tt-model's --device-id)."),
-        port: int = typer.Option(None, "--port", help="Host port for its API (default: the server's own)."),
+        device_id: str = typer.Option(None, "--device-id", help="The chip(s) to serve it on: 3, or 0,1 for a two-chip "
+                                                                 "bundle (default: the first free ones)."),
+        port: int = typer.Option(None, "--port", help="Host port for its API (default: the first free one from 20000)."),
         profile: str = typer.Option(None, "--profile", help="A bundle profile other than its default."),
         yes: bool = typer.Option(False, "--yes", "-y", help="Serve an unverified bundle without asking (tt asks otherwise)."),
         dry_run: bool = typer.Option(False, "--dry-run", help="Show tt's plan and the command, run nothing."),
@@ -475,9 +487,11 @@ def register(app: typer.Typer) -> None:
     ) -> None:
         """Serve a model on this box's chips: `tt serve MODEL` with the same flags.
 
-        tt shows the boot checklist, asks before an unverified bundle (--yes skips it) and draws the ready card; then
-        come the next steps (for a robot policy: spec, check, bench). Any other `tt serve` or tt-model flag after
-        MODEL is passed on as typed.
+        First a preflight: the chip(s) and port it will use, checked against what holds them; a taken one is refused
+        before anything starts, naming the holder and the command that frees it, and with neither asked for the first
+        free chip and port are picked (--dry-run and --json say the same). Then tt shows the boot checklist, asks
+        before an unverified bundle (--yes skips it) and draws the ready card; then come the next steps (for a robot
+        policy: spec, check, bench). Any other `tt serve` or tt-model flag after MODEL is passed on as typed.
 
         --stack FILE serves several models from one tt-model deployment file: what already runs on its chips is
         reused, a chip something else holds is refused by name, the rest starts with `tt-model deploy up`; it exits 0
@@ -503,9 +517,26 @@ def register(app: typer.Typer) -> None:
                 raise typer.Exit(preview_stack(stack, json_out=json_out))
             raise typer.Exit(serve_stack(stack, keep_going=keep_going, json_out=json_out))
         from ..robotics import serving
-        argv = serving.serve_argv(model, device_id=device_id, port=port, profile=profile, yes=yes, dry_run=dry_run,
-                                  detach=detach, offline=offline, json=json_out, extra=ctx.args)
-        raise typer.Exit(serve_model(ctx, argv, model, json_out=json_out, dry_run=dry_run))
+        ui = Ui()
+        try:
+            pf = serving.preflight(model, device_id=device_id, port=port, profile=profile, offline=offline, extra=tuple(ctx.args))
+        except ValueError as e:     # --device-id that is not chip numbers
+            ui.card(Failure(str(e), consequence="Nothing was started.", code=2))
+            raise typer.Exit(2) from None
+        if not pf["ok"]:
+            f = preflight_failure(pf)
+            ui.card(f)
+            if json_out:
+                emit_json({"ok": False, "error": f.to_dict(), "preflight": pf})
+            raise typer.Exit(1)
+        if not json_out:
+            ui.row("✓", f"preflight  {pf['summary']}", "success")
+        # tt serve gets what was typed (676.5); the preflight adds --device-id only when tt-model's own pick is held
+        # by something it cannot see (a process outside docker)
+        argv = serving.serve_argv(model, device_id=device_id if device_id is not None else (pf["adds"][1] if pf["adds"] else None),
+                                  port=port, profile=profile, yes=yes, dry_run=dry_run, detach=detach, offline=offline,
+                                  json=json_out, extra=ctx.args)
+        raise typer.Exit(serve_model(ctx, argv, model, json_out=json_out, dry_run=dry_run, preflight=pf))
 
     @app.command("status", rich_help_panel=PANEL)
     def status_(
