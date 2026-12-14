@@ -6,7 +6,7 @@
 
 ## v3 round 2: an easy user flow (in progress)
 
-Updated: 2026-12-14 19:41 UTC by the lead (tt-robotics-v3-lead)
+Updated: 2026-12-14 19:47 UTC by the lead (tt-robotics-v3-lead)
 
 The user tested v2.1.0b1 on 2026-12-14 and asked the team to fix what makes the flow hard for a new user: one home and
 one app (`status` showed the old app unless `TT_ROBOTICS_HOME` was set), a serve preflight (serve onto a busy chip planned
@@ -14,14 +14,15 @@ and exited 0), a first screen for `tt robotics`, short verbs for the reference a
 "Round 2"; decisions v3 D37-D42; checks ACCEPTANCE U1-U8. Cards: core, onboard, ui (docs, qa staged). The demo stack stays
 up. Ends with a local `v2.1.0b2`.
 
-**Merged:** onboard slice 1 (main cc010f6): `tt robotics` alone prints a first screen (what runs by chip, the app's
+**Merged:** onboard slices 1 and 2 (main cc010f6, 6a25f22): `tt robotics` alone prints a first screen (what runs by chip, the app's
 address, an `ssh -L` line over SSH, three commands to try; `--help` unchanged) and `demo ingest VIDEO` / `demo run
 SKILL` with short "Next:" lines. core round 2 (main 15b5f50): one home `~/.tt-robotics` (`home`, `home migrate`),
 `status`/`ui`/the first screen find the app of another home on 8710-8729 and never start a second one, and `serve` checks
 the chip and port first and refuses naming the holder and the freeing command. ACCEPTANCE: U2, U3, U8 PASS; U1, U4,
 U5 built, PASS after the v2.1.0b2 install; U6 (ui), U7 (docs) in progress.
-core is done (its follow-up, the preflight's actions carrying their command, merged as 4b3e7c2). In progress: ui
-(U6 real-browser pass), onboard slice 2, docs (U7), qa (U-row tests and the final-pass plan); cli rebased onto tt-cli
+core is done (its follow-up, the preflight's actions carrying their command, merged as 4b3e7c2); onboard is done
+(slice 2: the first screen names another home's app and an old home, 6a25f22). In progress: ui (U6 real-browser pass),
+docs (U7), qa (U-row tests and the final-pass plan); cli rebased onto tt-cli
 main with #139 and waits for the v2.1.0b2 tag (D46).
 
 **Runs where (19:05 UTC):** core, onboard and ui are building their first slices (none merged yet). One app now:

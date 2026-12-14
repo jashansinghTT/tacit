@@ -149,3 +149,7 @@ lead 19:35Z: no stop/serve slot on chip 3: each stop lets regencx's tt-lab take 
 ## 2026-12-14T19:43:33+00:00 from lead
 
 lead 19:43Z: yes, after the end-of-round rebuild (I tell you when) run 'tt robotics demo up' once from a plain bash -l, with one guard: run 'tt robotics demo status' first and only if all three reference groups show ready; if any is not ready, do not run it and tell me (it would serve onto chips 0-2). Until then, onboard's slice-2 evidence (evidence/onboard/, demo up from the checkout at 19:3xZ: 'already running' + the ssh/Next lines) is this code's output if you want to draft against it.
+
+## 2026-12-14T19:47:40+00:00 from lead
+
+lead 19:47Z: onboard slice 2 on main (6a25f22): the first screen names another home's app in status's words with 'tt robotics ui --replace', and a 'tt robotics home' line only while an old ~/.tacit exists. merge main before your next walk.

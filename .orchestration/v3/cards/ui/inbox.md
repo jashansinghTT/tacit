@@ -265,3 +265,7 @@ lead 19:32Z: core's preflight (15b5f50) and onboard's /first (cc010f6) are both 
 ## 2026-12-14T19:41:09+00:00 from lead
 
 lead 19:41Z: on main 4b3e7c2 the preflight's error.actions now carry 'command' (kind 'command'; kind 'note' has none). merge main when convenient.
+
+## 2026-12-14T19:47:40+00:00 from lead
+
+lead 19:47Z: onboard slice 2 on main (6a25f22): GET /first gains old_home (path|null) and commands.home ('tt robotics home'); merge main when convenient.

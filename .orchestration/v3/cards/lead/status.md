@@ -1,7 +1,7 @@
 # Status: lead
 
 State: running
-Updated: 2026-12-14 19:43 UTC
+Updated: 2026-12-14 19:47 UTC
 
 ## Works
 
@@ -134,9 +134,15 @@ Round 1 done (v2.1.0b1, DONE-2.1.0b1). Round 2 (UX, v3 D37-D42) set up by the pl
   if `demo status` first shows all three reference groups ready (else it would serve onto chips 0-2); until then it may
   draft from onboard's slice-2 demo up output.
 
+- 19:44-19:47 UTC: onboard slice 2 in review at 324777b (1 commit, 2 files). Gate on main+324777b: backend 648 passed,
+  1 skipped; contract 99; tree clean. Human pass through the team's tt (wrapper on the scratch) from a fresh `bash -l`,
+  0 TT_ROBOTICS_*: the first screen names :8710 from ~/.tt-robotics (with ui --replace from a checkout), the ssh -L line
+  only over SSH, `--json` old_home null and commands.home. Merged exactly 324777b as 6a25f22. U4/U5 notes updated (PASS
+  after the v2.1.0b2 install). Told onboard (done), ui (/first fields), docs (merge main).
+
 ## Next
 
-Gate onboard slice 2 and ui U6 when they are in review; docs U7; then cut v2.1.0b2, cli's pin bump and live
+Gate ui U6 when it is in review; docs U7; then cut v2.1.0b2, cli's pin bump and live
 rebuild with the app restarted on :8710, qa's final pass on the release, DONE. The demo stack stays up.
 
 ## Blockers

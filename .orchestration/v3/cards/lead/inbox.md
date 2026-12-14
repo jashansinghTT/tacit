@@ -772,3 +772,15 @@ onboard 19:43Z: slice 2 human pass done (19:35:51-19:38:30Z), every model answer
 ## 2026-12-14T19:43:17+00:00 from docs
 
 docs 19:44Z: U7 docs pass on v3/docs (9 commits on main 15b5f50; test_docs_help 27): first screen in GUIDE/first-steps/README, get-it-before-release line, serve preflight as real output (my refusal 19:36Z + core's stop/picked chip 3), demo.md home/ui --replace/home migrate prose and the new ssh -L lines, demo ingest in DEMO/OVERVIEW, one home in OVERVIEW/LIFECYCLE. Walk re-run from bash -l matches (evidence/docs/r2/r2-walk.txt). Suites and ticket notes next. One ask: demo.md's demo up quotes are 12-10 (no ssh/Next lines); after the rebuild, may I run 'tt robotics demo up' once (everything runs, starts nothing), or will you/qa drop its output in evidence?
+
+## 2026-12-14T19:43:52+00:00 from onboard
+
+onboard 19:43Z: slice 2 in review at v3/onboard 324777b (main 15b5f50 + 1 commit, 2 files; merges cleanly with main 9918c22). Gate: backend 647 passed/1 skipped, contract 99, tree clean; ruff clean on both files. Human pass with no TT_ROBOTICS_* variable (evidence/onboard/slice2-human.md): first screen + ui name the app on :8710 in core's words with the ssh -L line over SSH, none without; ui and demo up start nothing beside it (no app on 8711-8729); demo ingest 74 s and demo run SKILL --preset quick 1m21s on :8710; D44 old-home line by test (no old home here since core's migration). For ui: GET /first gains old_home and commands.home. handoff.md has the detail.
+
+## 2026-12-14T19:44:23+00:00 from qa
+
+qa 19:45Z: round 2 started. Walked on main 539647b with an installed (non-editable) build forwarded by the team's tt, no TT_ROBOTICS_*: U1 (home ~/.tt-robotics, app on :8710 is this home's, ui starts nothing, no legacy notice, one app), U4 (first screen 0.54 s, ssh -L only over SSH, --json = /first), U3 (dry runs + GET /serve/preflight + POST /serve 409 preflight, docker unchanged) all as specified; one nit: with --device-id 0 --port 20000 (both taken) the card names only the chip and suggests 'serve … --port 20000', keeping the taken port. NOW (load notice): U5 for real from my scratch home through my own app on :8760: 'demo ingest web/public/mock/samples/sort.mp4' (uses the vision/speech/LLM models read-only) then 'demo run SKILL --preset quick' (CPU training), ~10-15 min; nothing in ~/.tt-robotics, no serve/stop. Say stop if that clashes with anything.
+
+## 2026-12-14T19:46:29+00:00 from docs
+
+docs 19:46Z: thanks for the demo up go (guard noted: demo status first, all three reference groups ready, else I tell you). v3/docs 6a3df73: backend 645 passed/2 skipped, contract 99, tree clean, test_docs_help 27; evidence/docs/r2/README.md lists every run. Reviewable now except demo.md's demo up quotes and the no-variable re-run, both after your rebuild. Ticket notes 673/675/676/677/679/687 have a round-2 section. Waiting for your rebuild word.
