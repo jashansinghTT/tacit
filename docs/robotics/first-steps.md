@@ -1,8 +1,36 @@
 # First steps: list, serve, spec, check, bench
 
 From a box with nothing of yours running to a policy you have served, understood, checked and measured. About ten
-minutes, most of it the first download. Every output below is real, from a QuietBox 2 on 2026-12-10. Back to the
-[guide](GUIDE.md).
+minutes, most of it the first download. Every output below is real, from a QuietBox 2 (2026-12-10 and 2026-12-14).
+Back to the [guide](GUIDE.md).
+
+You need Tenstorrent's `tt` with the `robotics` command. Until a tt-cli release includes it (it is ready but not
+released yet), use `tt-robotics` from a checkout of this repository instead ([CONTRIBUTING.md](../../CONTRIBUTING.md)).
+
+## 0. What does this box run?
+
+Start with `tt robotics` alone. It lists what each chip runs, the web app's address (and the `ssh -L` line for your
+laptop when you are logged in over SSH), and three commands to try:
+
+```console
+$ tt robotics
+TT-Robotics 2.1.0b1 (15b5f50) · robot policies on Tenstorrent
+
+Running on this box
+  chip 0  vision          HaMeR, Gaze-LLE, RF-DETR, VGGT-1B          reference app
+  chip 1  speech          Whisper large-v3, S2 Pro, MiniMax Music 3  reference app
+  chip 2  llm             jashansinghTT/gpt-oss-20b-blackhole-fast   reference app
+  chip 3  xvla-base-p150  changh95/xvla-base-p150                    policy
+  Free chips: none · health and endpoints: tt robotics status
+  …
+Try
+  tt robotics spec xvla-base-p150   what the policy takes and returns
+  tt robotics check xvla-base-p150  send it its demo request and check the answer
+  tt robotics bench xvla-base-p150  measure its latency
+```
+
+On this box every chip is busy: the reference app's models on chips 0-2 and X-VLA on chip 3. If a policy already
+serves, you can go straight to step 3; this walkthrough starts from the catalog.
 
 ## 1. See what you can serve
 
@@ -58,45 +86,44 @@ which serves on one chip in about a minute.
 
 ## 2. Serve it
 
-Pick a free chip: `tt robotics status` ends with `Free chips:`, and its CHIPS column says which model holds each of
-the others. If the policy you want is already in that list, it is served: go on to step 3. If no chip is free, free
-one you are allowed to use with `tt robotics stop NAME` ([run.md](run.md#stopping-a-model)); here every chip was busy,
-with X-VLA already on chip 3, so it was stopped and served again on the same chip. To see what would happen first,
-`--dry-run` prints tt's plan and starts nothing:
+`tt robotics serve MODEL` looks at the chips before it starts anything. Without `--device-id` it picks the first free
+chip and port and says which; with `--device-id N` it refuses a chip another model holds, names that model and how to
+free the chip, and starts nothing. On this box every chip was busy, with X-VLA already on chip 3:
 
 ```console
-$ tt robotics serve changh95/xvla-base-p150 --device-id 3 --port 20000 --dry-run
-   Running: tt serve changh95/xvla-base-p150 --device-id 3 --port 20000 --dry-run
-        tt serve changh95/xvla-base-p150 — dry run
-┌──────────────────┬──────────────────────────────────────┐
-│ backend          │ tt-model (bundle)                    │
-│ device           │ p150  (blackhole, 1 chips)           │
-│ engine           │ tt-dit-server                        │
-│ docker image     │ tt-model/xvla-base-p150:7861d179766c │
-│ tool-call parser │ —                                    │
-│ reasoning parser │ —                                    │
-│ tt config        │ —                                    │
-│ weights          │ lerobot/xvla-base                    │
-│ tt-metal         │ 0.65.2.dev5447                       │
-│ profiles         │ default                              │
-│ port             │ 20000  (--port override)             │
-│ passthrough      │ --device-id 3                        │
-└──────────────────┴──────────────────────────────────────┘
-
-command:
-~/.local/share/tenstorrent/bin/tt-model --verbose serve changh95/xvla-base-p150 --detach --port 20000 --device-id 3
+$ tt robotics serve changh95/xvla-base-p150 --device-id 3
+╭─ ✗ Chip 3 is held by xvla-base-p150 ─────────────────────────────────────────╮
+│                                                                              │
+│  chip 3: xvla-base-p150 (changh95/xvla-base-p150).                           │
+│  Nothing was started.                                                        │
+│  → Free chip 3: tt robotics stop xvla-base-p150                              │
+│  → Or let serve pick a free chip: tt robotics serve changh95/xvla-base-p150  │
+│                                                                              │
+╰──────────────────────────────────────────────────────────────────────────────╯
+$ echo $?
+1
 ```
 
-Then serve it:
+Without `--device-id` and with no chip free, it lists every chip's model with the command that frees it, and starts
+nothing either. If the policy you want is already in `tt robotics status`, it is served: go on to step 3. Otherwise
+free a chip you are allowed to use with `tt robotics stop NAME` ([run.md](run.md#stopping-a-model)). Here X-VLA was
+stopped and served again, and serve picked the chip that had just been freed:
 
 ```console
-$ tt robotics serve changh95/xvla-base-p150 --device-id 3 --port 20000
-   Running: tt serve changh95/xvla-base-p150 --device-id 3 --port 20000
+$ tt robotics stop xvla-base-p150
+   Running: tt model stop changh95/xvla-base-p150
+Stopping changh95/xvla-base-p150 via tt-model …
+stopping tt-model-xvla-base-p150-default…
+✓ stopping tt-model-xvla-base-p150-default  clean shutdown  2.8s
+  ✓ stopped 1 container(s)
+$ tt robotics serve changh95/xvla-base-p150 --yes
+ ✓ preflight  tt serves it on chip 3, port 20000 (picked: the first free chip and port)
+   Running: tt serve changh95/xvla-base-p150 --yes
   ○ changh95/xvla-base-p150 is in the community catalog — serving it with tt-model
 ✓ Container runtime  docker
 ✓ Resolving tt-model  d121c50
   ○ Raw output: tt model logs changh95/xvla-base-p150 --follow
-  ✓ weights lerobot/xvla-base@cdb7964e  3.5 GB
+  ✓ weights lerobot/xvla-base@cdb7964e  /home/you/.cache/huggingface/hub/models--lerobot--xvla-base/snapshots/cdb7964e…
   ✓ host ready  docker 29.8.0 · tt devices · hugepages
   ✓ image tt-model/xvla-base-p150:7861d179766c
   ✓ container started
@@ -108,7 +135,7 @@ $ tt robotics serve changh95/xvla-base-p150 --device-id 3 --port 20000
 │  endpoint  http://127.0.0.1:20000                                          │
 │  health    curl http://127.0.0.1:20000/health                              │
 │                                                                            │
-│  Ready in 19.7s · via tt-model                                             │
+│  Ready in 22.3s · via tt-model                                             │
 │  Logs · tt model logs changh95/xvla-base-p150 --follow                     │
 │  Stop · tt model stop changh95/xvla-base-p150                              │
 │                                                                            │
@@ -121,14 +148,15 @@ $ tt robotics serve changh95/xvla-base-p150 --device-id 3 --port 20000
 → Stop it: tt robotics stop changh95/xvla-base-p150
 ```
 
-Ready in 20 seconds from the cache; the first serve on this box took 66 seconds, compiling the model's kernels. The
-lines after the ready card are the next steps, which are the rest of this walkthrough.
+(`--yes` changes nothing for X-VLA, a verified bundle; this run passed it because it had no terminal to answer a
+question.) Ready in 22 seconds from the cache; the first serve on this box took 66 seconds, compiling the model's
+kernels. The lines after the ready card are the next steps, which are the rest of this walkthrough.
 
-`tt robotics serve` runs `tt serve` with the same flags, so the boot checklist, the confirmation for an unverified
+After the chip check, `tt robotics serve` runs `tt serve` with the same flags, so the boot checklist, the confirmation for an unverified
 bundle and the ready card are tt's own; then it prints the next steps for a robot policy. The first serve downloads
 the bundle's image and weights (3.5 GB of weights for X-VLA); later ones start from the cache. Useful flags:
 
-- `--dry-run` shows tt's plan and the command, and runs nothing.
+- `--dry-run` makes the same chip check, then shows tt's plan and the command, and runs nothing.
 - `--yes` serves an unverified bundle without asking (without a terminal, or with `--json`, an unverified bundle is
   refused unless you pass it).
 - `--detach` returns once the container is up, without following the boot.
@@ -327,8 +355,8 @@ package's `tt_kernel_manifest.json`. Any other `tt serve` or tt-model flag after
 
 | Option | What it does |
 |---|---|
-| `--device-id N` | The chip to serve it on (tt-model's `--device-id`). |
-| `--port N` | Host port for its API (default: the server's own). |
+| `--device-id N` | The chip(s) to serve it on: 3, or 0,1 for a two-chip bundle (default: the first free ones). |
+| `--port N` | Host port for its API (default: the first free one from 20000). |
 | `--profile NAME` | A bundle profile other than its default. |
 | `--yes`, `-y` | Serve an unverified bundle without asking (tt asks otherwise). |
 | `--dry-run` | Show tt's plan and the command, run nothing. |
