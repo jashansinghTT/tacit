@@ -118,7 +118,7 @@ describe('mock /api/robotics train', () => {
     expect(chips()[3]).toMatchObject({ free: false, holder: { kind: 'process', name: 'tt-lab', ours: false } })
     expect(call<StatusResponse>('GET', '/api/robotics/status').free_chips).toEqual([])
     const pf = call<Preflight>('GET', '/api/robotics/serve/preflight?model=' + encodeURIComponent('changh95/GR00T-N1.6-3B-p150') + '&chips=3')
-    expect(pf).toMatchObject({ ok: false, reason: 'chip_taken', holders: [{ chip: 3, name: 'tt-lab', kind: 'process', stop: null, pid: 52310 }], error: { cause: 'Chip 3 is held by tt-lab', detail: 'chip 3: tt-lab (pid 52310). tt serve was not started.' } })
+    expect(pf).toMatchObject({ ok: false, reason: 'chip_taken', holders: [{ chip: 3, name: 'tt-lab', kind: 'process', stop: null, pid: 52310 }], error: { cause: 'Chip 3 is held by tt-lab', detail: 'chip 3: tt-lab (pid 52310).' } })
     expect(pf.error?.actions?.[0]).toEqual({ label: "chip 3: tt-lab (pid 52310) is not TT-Robotics' to stop; free it where it was started", kind: 'note', command: null })
     expect(() => call('POST', '/api/robotics/serve', { model: 'changh95/GR00T-N1.6-3B-p150' })).toThrow(expect.objectContaining({ status: 409, code: 'preflight', detail: expect.objectContaining({ reason: 'no_free_chip' }) }))
   })

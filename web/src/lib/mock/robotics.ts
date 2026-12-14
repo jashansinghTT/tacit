@@ -318,7 +318,7 @@ export function preflight(id: string, chips?: number[] | null, port?: number | n
     if (unknown.length) return refuse('no_such_chip', `There is no chip ${unknown.join(', ')} on this box`, `This box has chips ${CHIPS.join(', ')}.`, [], [{ label: 'Let serve pick a free chip', kind: 'command', command: pick }])
     const taken = chips.map(holderOf).filter((h): h is PreflightHolder => h !== null)
     if (taken.length)
-      return refuse('chip_taken', `Chip ${taken[0].chip} is held by ${taken[0].name}`, `${taken.map((t) => `chip ${t.chip}: ${who(t)}`).join('; ')}. tt serve was not started.`, taken, [{ label: 'Or let serve pick a free chip', kind: 'command', command: pick }])
+      return refuse('chip_taken', `Chip ${taken[0].chip} is held by ${taken[0].name}`, `${taken.map((t) => `chip ${t.chip}: ${who(t)}`).join('; ')}.`, taken, [{ label: 'Or let serve pick a free chip', kind: 'command', command: pick }])
     use = chips
   } else {
     const held = CHIPS.map(holderOf).filter((h): h is PreflightHolder => h !== null)
@@ -339,7 +339,7 @@ export function preflight(id: string, chips?: number[] | null, port?: number | n
       const h: PreflightHolder = { ...(holderOf(l.row.chips[0] ?? -1) ?? { chip: null, name: l.row.name, model: l.row.model, container: l.row.container, kind: l.row.container ? 'model' : 'process', stop: l.row.container ? renderRobotics('stop', [l.row.name]).command : null, pid: l.row.container ? undefined : 52201 }), port }
       let next = port + 1
       while (portOpen(next)) next++
-      return refuse('port_taken', `Port ${port} is in use by ${h.name}`, `port ${port}: ${who(h)}. tt serve was not started.`, [h], [
+      return refuse('port_taken', `Port ${port} is in use by ${h.name}`, `port ${port}: ${who(h)}.`, [h], [
         { label: 'Or use a free port', kind: 'command', command: renderRobotics('serve', [id], { device_id: chips?.length ? chips.join(',') : null, port: next }).command },
         { label: 'Or let serve pick one', kind: 'command', command: renderRobotics('serve', [id], { device_id: chips?.length ? chips.join(',') : null }).command },
       ])
