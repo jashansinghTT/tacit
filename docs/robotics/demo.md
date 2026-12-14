@@ -30,8 +30,8 @@ The reference app is running: http://127.0.0.1:8711
    Licences: HaMeR/MANO and VGGT: non-commercial · S2 Pro: Fish Audio Research Licence
 ```
 
-That was a cold start on a QuietBox 2 with the images and weights already downloaded: 4 minutes 54 seconds, the
-language model last. `demo up`:
+That was a cold start on a QuietBox 2 (2026-12-10) with the images and weights already downloaded: 4 minutes 54
+seconds, the language model last. `demo up`:
 
 1. builds the vision co-host image on the box if it is not built yet (`tt robotics demo vision build`, about a
    minute when the member images are present), and fetches the MediaPipe models and sample videos the app needs if
@@ -44,16 +44,22 @@ language model last. `demo up`:
 GR00T N1.7 on chip 3 is optional and only served with `--with-optional`. On a QuietBox 2 it stalls while loading
 (December 2026), and here chip 3 served X-VLA, so `demo up` left it out and said why.
 
-Running `demo up` again starts nothing:
+Running `demo up` again starts nothing. It also ends, as every `demo up` now does, with the `ssh -L` line when you are
+logged in over SSH and the first thing to try (this run is from 2026-12-14, with the app on port 8710):
 
 ```console
 $ tt robotics demo up
  ✓ recipe default · 4 groups  vision ready, speech ready, llm ready, gr00t blocked
  ○ gr00t   chip 3  not served (optional): tt-model-xvla-base-p150-default (xvla-base-p150) holds chip 3
-The reference app is already running: http://127.0.0.1:8711
+The reference app is already running: http://127.0.0.1:8710
    An example of what the chips do together (teach a robot by showing it), not a product.
    Licences: HaMeR/MANO and VGGT: non-commercial · S2 Pro: Fish Audio Research Licence
+   From your laptop: ssh -L 8710:127.0.0.1:8710 you@192.0.2.10, then open http://127.0.0.1:8710
+Next: tt robotics demo ingest /home/you/.tt-robotics/data/samples/vase.mp4
 ```
+
+The `Next:` line turns the sample video that `demo setup` fetched into a skill, the app's first step ([What the app
+does](#what-the-app-does)); without a sample it reads `tt robotics demo ingest VIDEO`.
 
 ## Open it
 
