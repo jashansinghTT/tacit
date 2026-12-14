@@ -3,7 +3,7 @@
 
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { ApiError, request } from './api/client'
-import type { JobV2 } from './api/types'
+import type { JobFailure, JobV2 } from './api/types'
 
 /*
  * The Robotics section's data (v3 CONTRACT 2 and 3, `/api/robotics/*`). Instant reads return data; actions
@@ -87,6 +87,52 @@ export interface StackInstance {
   why?: string
   /** whether this stack started it: `tt robotics stop --stack` stops only these */
   started_by_stack?: boolean
+}
+
+/** What holds a chip or port serve would need (core's preflight): `stop` frees it; null for what TT-Robotics must not
+ *  stop (a process or a container tt did not start, another run's claim). */
+export interface PreflightHolder {
+  chip: number | null
+  port: number | null
+  name: string
+  model: string | null
+  container: string | null
+  kind: 'model' | 'claim' | 'process' | 'container' | (string & {})
+  stop: string | null
+}
+
+/** `GET /serve/preflight?model=` (core, D39): the chip and port serve would use, or why it would not start. */
+export interface Preflight {
+  model: string
+  ok: boolean
+  /** nothing was requested: the preflight chose the chip and port */
+  picked?: boolean
+  reason?: 'chip_taken' | 'port_taken' | 'no_free_chip' | (string & {})
+  chips: number[] | null
+  port: number | null
+  summary?: string
+  holders: PreflightHolder[]
+  /** the refusal's card, as the CLI prints it */
+  error?: JobFailure | null
+  command: string
+}
+
+/** `tt robotics --json`, the first screen (onboard, D40): what runs, the app, and three commands to try in stage order. */
+export interface FirstScreen {
+  version: string
+  commit: string | null
+  /** one entry per model group, by chip; health is GET /status's */
+  running: { name: string; models: string[]; chips: number[]; role: string | null; stack: string | null }[]
+  free_chips: number[]
+  error: string | null
+  app: { running: boolean; url: string | null; version?: string | null; home?: string | null; command: string }
+  /** the server's own SSH_CONNECTION: not the browser's, so the page does not show it */
+  ssh: string | null
+  /** three, in stage order */
+  try: { command: string; argv: string[]; why: string }[]
+  /** nothing runs, or only the reference stack: Models shows the three commands then */
+  newcomer: boolean
+  commands: { status: string; help: string }
 }
 
 /** A shipped stack file (`stacks/*.yaml`, tt-model deployment YAML) and how much of it runs. */
@@ -303,6 +349,8 @@ export const robotics = {
   stacks: () => request<{ stacks: StackInfo[] }>('/api/robotics/stacks'),
   serve: (body: ServeBody) => request<{ job: JobV2 }>('/api/robotics/serve', { method: 'POST', body }),
   stop: (body: { name?: string; stack?: string }) => request<{ job: JobV2 }>('/api/robotics/stop', { method: 'POST', body }),
+  preflight: (model: string) => request<Preflight>(`/api/robotics/serve/preflight${qs({ model })}`),
+  first: () => request<FirstScreen>('/api/robotics/first'),
   logs: (name: string, tail = 200) => request<LogsResponse>(`/api/robotics/logs/${encodeURIComponent(name)}${qs({ tail })}`),
   spec: (model: string) => request<Spec>(`/api/robotics/spec${qs({ model })}`),
   check: (body: { model?: string; observation?: unknown }) => request<{ job: JobV2 }>('/api/robotics/check', { method: 'POST', body }),
@@ -354,6 +402,16 @@ export function useRunning() {
   })
 }
 
+/** What serving `model` would use, or what holds the chips (core's preflight, D39); refetched whenever it is asked for. */
+export function usePreflight(model: string | null) {
+  return useQuery({ queryKey: ['robotics', 'preflight', model], queryFn: () => robotics.preflight(model!), enabled: !!model, staleTime: 0, ...missingOk })
+}
+
+/** The first screen's data (`tt robotics --json`, onboard): what runs, the app, and three commands to try. */
+export function useFirstScreen() {
+  return useQuery({ queryKey: ['robotics', 'first'], queryFn: robotics.first, staleTime: 15_000, ...missingOk })
+}
+
 export function useStacks() {
   return useQuery({ queryKey: qkr.stacks, queryFn: robotics.stacks, ...missingOk, refetchInterval: (q) => (notInThisBuild(q.state.error) ? false : 10_000) })
 }
@@ -386,6 +444,9 @@ export function useRefreshRunning() {
     void qc.invalidateQueries({ queryKey: qkr.status })
     void qc.invalidateQueries({ queryKey: qkr.stacks })
     void qc.invalidateQueries({ queryKey: ['robotics', 'models'] })
+    // what the first screen suggests and what a serve would use follow what runs
+    void qc.invalidateQueries({ queryKey: ['robotics', 'first'] })
+    void qc.invalidateQueries({ queryKey: ['robotics', 'preflight'] })
   }
 }
 

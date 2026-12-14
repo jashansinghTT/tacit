@@ -3,7 +3,7 @@
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { JobV2 } from '../api/types'
-import type { SimResult } from '../robotics'
+import type { Preflight, SimResult, StatusResponse } from '../robotics'
 import type { Chip, MetricRow, Task, Tool, TrainRun } from '../train'
 import { snapshot2 } from './jobs2'
 import { resetRobotics, roboticsRoutes } from './robotics'
@@ -99,6 +99,26 @@ describe('mock /api/robotics train', () => {
     expect(job.cli).toBe('tt robotics train tracking12 --backend tt --chips 3')
     at(12)
     expect(chips()[3]).toMatchObject({ free: false, holder: { kind: 'claim', ours: true } })
+    // the run's claim holds the chip for serve's preflight and status too: named, with nothing for the page to stop
+    const pf = call<Preflight>('GET', '/api/robotics/serve/preflight?model=' + encodeURIComponent('changh95/GR00T-N1.6-3B-p150'))
+    expect(pf).toMatchObject({ ok: false, reason: 'no_free_chip' })
+    expect(pf.holders[3]).toMatchObject({ chip: 3, kind: 'claim', stop: null, name: expect.stringMatching(/^tr_.*-tracking12$/) })
+    expect(pf.error?.actions?.map((a) => (typeof a === 'string' ? a : a.command))).toEqual(['tt robotics stop vision', 'tt robotics stop speech', 'tt robotics stop llm'])
+    expect(call<StatusResponse>('GET', '/api/robotics/status').free_chips).toEqual([])
+  })
+
+  it('a process tt did not start on a freed chip (the foreign switch, v3 D42) holds it for /chips, status and the preflight', () => {
+    localStorage.setItem('tt-robotics.mock.foreign', '3')
+    // gr00t holds chip 3 first: the process takes it only once gr00t stops
+    expect(chips()[3].holder).toMatchObject({ kind: 'model' })
+    const stop = call<{ job: JobV2 }>('POST', '/api/robotics/stop', { name: 'gr00t' }).job
+    at(10)
+    expect(snapshot2(stop.id)!.status).toBe('done')
+    expect(chips()[3]).toMatchObject({ free: false, holder: { kind: 'process', name: 'tt-lab', ours: false } })
+    expect(call<StatusResponse>('GET', '/api/robotics/status').free_chips).toEqual([])
+    const pf = call<Preflight>('GET', '/api/robotics/serve/preflight?model=' + encodeURIComponent('changh95/GR00T-N1.6-3B-p150') + '&chips=3')
+    expect(pf).toMatchObject({ ok: false, reason: 'chip_taken', holders: [{ chip: 3, name: 'tt-lab', kind: 'process', stop: null }], error: { cause: 'Chip 3 is held by tt-lab', actions: [] } })
+    expect(() => call('POST', '/api/robotics/serve', { model: 'changh95/GR00T-N1.6-3B-p150' })).toThrow(expect.objectContaining({ status: 409, code: 'preflight', detail: expect.objectContaining({ next_step: 'tt robotics stop vision' }) }))
   })
 
   it('plays a checkpoint: the command, a task check for cartpole, the video on the box and its URL', () => {
