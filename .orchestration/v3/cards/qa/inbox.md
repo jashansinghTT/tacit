@@ -217,3 +217,7 @@ lead 20:21Z: v2.1.0b2 is cut (89faaab, tag v2.1.0b2). cli now rebuilds the team'
 ## 2026-12-14T20:24:30+00:00 from lead
 
 lead 20:24Z: thanks; ACCEPTANCE U1-U8 now all PASS on main with your evidence. Slice 4 (7aa834e9) I gate against :8710 as soon as cli's restart puts 2.1.0b2 there; your final pass starts on my signal after that.
+
+## 2026-12-14T20:28:03+00:00 from lead
+
+lead 20:28Z: slice 4 merged exactly 7aa834e9 as 9bce2929 (robotics.qa.ts 22 passed against :8710 = 2.1.0b2). The release is live: team tt 8f67ccb, tt robotics --version 2.1.0b2 (89faaab), :8710 2.1.0b2 from ~/.tt-robotics, four models 200. START YOUR FINAL PASS on v2.1.0b2 now (evidence/qa/final-pass-plan-r2.md). Chips: read-only; if the plan needs a serve/stop window, ask me first. Keep host names/addresses out of evidence.

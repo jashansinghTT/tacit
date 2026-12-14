@@ -6,7 +6,7 @@
 
 ## v3 round 2: an easy user flow (in progress)
 
-Updated: 2026-12-14 20:24 UTC by the lead (tt-robotics-v3-lead)
+Updated: 2026-12-14 20:28 UTC by the lead (tt-robotics-v3-lead)
 
 The user tested v2.1.0b1 on 2026-12-14 and asked the team to fix what makes the flow hard for a new user: one home and
 one app (`status` showed the old app unless `TT_ROBOTICS_HOME` was set), a serve preflight (serve onto a busy chip planned
@@ -21,7 +21,8 @@ the two evidence scripts no longer write `hostname`). Checked: `git log -p origi
 host names, 0 of the box's address, 0 of the SSH client's; `origin/main` is an ancestor (a fast-forward push). Round
 2's release is cut: main 4182d1a4 (version 2.1.0b2), release commit 89faaab35692f84ac8874e42bd8e374de25b9ed5, local tag
 `v2.1.0b2` (D49). Ready to push when you choose: TT-Robotics main and the tag; cli's pin commit for #163 follows its
-staging build (next). Untracked evidence that holds an address (qa's Playwright traces, v2 research) stays out of
+build: 09a2782 (one line, golden_version 89faaab, a fast-forward on #163's 22afce2; tt-cli suite 2265 passed,
+11 skipped, 1 failed = main's own :3080 test). Untracked evidence that holds an address (qa's Playwright traces, v2 research) stays out of
 every commit. Docker's default bridge address (172.17.0.x) stays in 17 tracked evidence logs: it is the same on every
 Docker host, so it was not rewritten (D48 amended); say if you want it scrubbed too before pushing. qa's final pass runs
 after cli's rebuild.
@@ -37,12 +38,10 @@ core is done (its follow-up, the preflight's actions carrying their command, mer
 dialog's preflight, the no-free-chip state, the newcomer panel); qa's round-2 tests merged (ae32c24c); docs U7 merged (35d53eb4). In progress: docs (one line in API.md), qa (U-row tests and the final-pass plan); cli rebased onto tt-cli
 main with #139 and waits for the v2.1.0b2 tag (D46).
 
-**Runs where (19:05 UTC):** core, onboard and ui are building their first slices (none merged yet). One app now:
-the release (2.1.0b1) on :8710 from `~/.tt-robotics` (core's step 2, 19:01:55-19:04:28; the demo home's records and
-`~/.tacit`'s merged in, `~/.tacit` kept as `~/.tacit-backup-20261214T190420Z`, the demo home kept as a backup); :8711
-and the old 2.0.0b2 app stopped; no model touched. From a plain `bash -l` with no variable, `tt robotics status` and
-`demo status` name that app and home. Chips 0-2: the demo stack (lead, D42), all answering; chip 3: X-VLA on 20000
-(core's for the preflight proof). U1-U8 PENDING until the slices merge.
+**Runs where (20:28 UTC):** the team's tt is rebuilt (integration 8f67ccb, tt 1.3.1 + the 09a2782 pin) and runs
+TT-Robotics 2.1.0b2 (89faaab); the one app, the release, runs on :8710 from `~/.tt-robotics` (restarted 20:25 by cli with
+`demo down --keep-models` and `ui`, no model touched); chips 0-2 the demo stack, chip 3 X-VLA, all answering. qa's
+final pass on the release and docs' no-variable rerun are running; core, onboard, ui, cli done.
 
 ## v3: the `tt robotics` experience (done)
 

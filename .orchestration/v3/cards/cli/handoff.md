@@ -1,6 +1,41 @@
 # Handoff: cli (tt-cli `jashan/tt-robotics`)
 
-Reviewed by the lead 19:31 UTC: READY. Nothing pushed, no PR opened (v3 D12).
+Reviewed by the lead 19:31 UTC: READY. Round 2 accepted by the lead 20:28 UTC; card done. The user pushed 22afce2 as #163; the planning session pushes 09a2782 to it. Nothing pushed by this card (v3 D12).
+
+## Round 2 (D46), 2026-12-14 19:32 UTC: rebased onto tt-cli main with #139
+
+- `jashan/tt-robotics` rebased onto tt-cli `origin/main` c48cbf4 (#139 and `tt secrets` in main): `ca50d2a` `14b7270`
+  `6df3945` `6c57165` `3ae8ba1` `22afce2` (same six changes; 16 files, +701 −81 against main). Old head kept as
+  `jashan/tt-robotics-r1` = 3deb3b0. Conflicts were only with `tt secrets` (README row, cli.py import, supplement's
+  `[images.openbao]`): both sides kept. The pipeline_tag commit regenerates `community_catalog.json` over main's newer
+  catalog (one more entry; `--check` green).
+- Suites (`.venv/bin/python -m pytest`, fake mode): branch 2265 passed, 11 skipped, 1 failed; main c48cbf4 alone 2243
+  passed, 11 skipped, 1 failed. The one failure is main's, not the branch's: `test_openwebui_plans_a_pull_and_a_run_and_asks_first`
+  fails on this box on main too (TT Studio's open-webui holds :3080). `evidence/cli/r2-suite-branch.txt`, `r2-suite-main-c48cbf4.txt`.
+  ruff: no new finding in any changed file.
+- `build-integration.sh`: no #139 merge any more; `TT_ROBOTICS_TAG=<tag>` installs an existing ~/tacit release tag
+  (the exact commit the branch pins) instead of making a release commit. Staging build `f436d8c` with v2.1.0b1, proven
+  with a scratch TT_DATA_DIR: `evidence/cli/r2-staging.txt`. Live team tt not rebuilt (D46).
+- **v2.1.0b2 (D46 step 3, lead 20:21 UTC), done 20:26 UTC.** Head `09a2782` Pin TT-Robotics to its v2.1.0b2 release:
+  `[tools.tt-robotics] golden_version` = 89faaab35692f84ac8874e42bd8e374de25b9ed5 (one line). It is one fast-forward
+  commit on `22afce2`, which the user pushed (#163); not pushed by me. Release checked first: version 2.1.0b2
+  (`backend/tt_robotics/__init__.py`), web/dist in the tree (90 files), docs/robotics/GUIDE.md and CONTRIBUTING.md
+  present, dependency list identical to v2.1.0b1 (b203bcb) and the old 1e4a07f, so the "about 2 GB" line holds.
+  - Suite on `09a2782`: 2265 passed, 11 skipped, 1 failed in 168 s, the same counts as `22afce2`; the failure is main's
+    port-3080 test again (`evidence/cli/r2-suite-09a2782.txt`). A background socketserver thread printed a two-frame
+    traceback at ~70 % that failed no test. The change is one TOML line, so ruff has nothing to check.
+  - Staging: `TT_ROBOTICS_TAG=v2.1.0b2 build-integration.sh staging` → integration `95bda8b`; with a scratch
+    TT_DATA_DIR the first `tt robotics --version` installs it and prints `tt-robotics 2.1.0b2 (89faaab)`, exit 0;
+    `status` 9 ready rows; unknown verb exit 2 (`r2b2-staging-build.txt`, `r2b2-staging.txt`).
+  - Live: same command with `live` at 20:25 UTC → `8f67ccb` (same tree as `95bda8b`); fresh shell: `tt robotics
+    --version` = 2.1.0b2 (89faaab), `status` 9 ready rows, exit 0 (`r2b2-live.txt`).
+  - App restart as the lead specified (`r2b2-restart.txt`, before and after): `env -i` login shell + env.sh (team's
+    tt 1.3.1, no `TT_ROBOTICS_*`); `tt robotics demo down --keep-models` (this call also installed 89faaab into the
+    live data dir; "app stopped", llm/speech/vision kept, exit 0; old pid 941394 gone) then `tt robotics ui` (app
+    started in 3.1 s, exit 0). After: :8710 /api/health `version 2.1.0b2`, home ~/.tt-robotics, pid 1996096 (in
+    state.json); `/` serves the UI (200, `<title>TT-Robotics</title>`); /health 200 on :20000 :21000 :21010 :21020
+    (and :21001-21003; s2pro :21011 and music3 :21012 have no /health, 404 before and after); `docker ps` the same 11
+    container ids and names. No model stopped or started.
 
 ## What is on the branch
 
@@ -37,31 +72,29 @@ curated field not read → 1.
 ## The team's tt (live)
 
 `~/.local/share/tt-robotics-v3/bin/tt` (first on PATH via `env.sh`) = tt-cli `jashan/tt-robotics-integration`
-`a538da2` = this branch `0a811a1` + #139 + a local supplement pinning TT-Robotics release commit `8f43824`
-(`integration-4b94092`, main `4b94092`: core slice 3 + the quieter notice), refreshed 19:32 UTC on the lead's
-request. Proven in staging first (`staging-3.txt`); checked live from fresh login shells
-(`live-refresh-4b94092.txt`): `tt robotics status` (9 rows, each co-host member its own) and `--json` answer, exit 0.
-Earlier builds: `staging.txt`, `staging-2.txt`. From now on the lead refreshes it:
+`8f67ccb` = this branch `09a2782` + a local supplement pointing `repo` at the cli card's clone of ~/tacit (the pin,
+89faaab = tag v2.1.0b2, unchanged), rebuilt 2026-12-14 20:25 UTC in the lead's window (`r2b2-live.txt`). Earlier builds: `staging.txt`, `staging-2.txt`. From now on the lead refreshes it:
 
 ```bash
-TT_ROBOTICS_REF=<commit> ~/.local/share/tt-robotics-v3/build-integration.sh staging
-TT_DATA_DIR=$(mktemp -d) ~/.local/share/tt-robotics-v3/staging/bin/tt robotics --help   # prove with a scratch data dir (D33)
-TT_ROBOTICS_REF=<commit> ~/.local/share/tt-robotics-v3/build-integration.sh live      # switch every session
+TT_ROBOTICS_TAG=<tag> ~/.local/share/tt-robotics-v3/build-integration.sh staging    # an existing ~/tacit release tag
+TT_DATA_DIR=$(mktemp -d) ~/.local/share/tt-robotics-v3/staging/bin/tt robotics --version   # prove with a scratch data dir (D33)
+TT_ROBOTICS_TAG=<tag> ~/.local/share/tt-robotics-v3/build-integration.sh live       # switch every session
 ```
 
-It makes the release commit with TT-Robotics' `deploy/release.sh` in the cli card's own clone
-(`~/.local/share/tt-robotics-v3/src/tt-robotics`, tag `integration-<sha>`), so nothing in `~/tacit` is touched, and
-merges #139 and this branch in a temporary worktree it removes again. A new pin makes the next `tt robotics …`
-reinstall TT-Robotics once (from the uv cache: seconds, unless its dependencies change).
+It fetches the tag into the cli card's own clone (`~/.local/share/tt-robotics-v3/src/tt-robotics`; with
+`TT_ROBOTICS_REF=<commit>` instead it makes a release commit there with TT-Robotics' `deploy/release.sh`, tag
+`integration-<sha>`), so nothing in `~/tacit` is touched, and builds this branch in a temporary worktree it removes
+again. A tag that moved (like v2.1.0b1 after D48) needs `git -C <clone> tag -d <tag>` first. A new pin makes the next
+`tt robotics …` reinstall TT-Robotics once (from the uv cache: seconds, unless its dependencies change); restart the
+app afterwards as in Round 2 above.
 
 ## Open, and whose
 
-- **Needs the user:** push TT-Robotics `main` and its tag `v2.1.0b1` (the branch already pins its commit, 1e4a07f), then push this
-  branch and open its PR; close
-  #140, #141, #149 in its favour. File the tt-cli issue drafted in `.orchestration/v3/tickets/tt-cli-smi-timeout.md`
+- **Needs the user:** push TT-Robotics `main` (4182d1a) and its tag `v2.1.0b2` (89faaab, which the branch pins), then
+  push this branch: `09a2782` is one fast-forward commit on #163's `22afce2`; close #140, #141, #149 in its favour. File the tt-cli issue drafted in `.orchestration/v3/tickets/tt-cli-smi-timeout.md`
   if wanted.
-- Pin bumped to the final release (v2.1.0b1 = 1e4a07f) in `3deb3b0`. If the tag is remade before it is pushed, one
-  commit sets `golden_version` to its new commit.
+- Pin: v2.1.0b2 = 89faaab in `09a2782` (v2.1.0b1 was remade by D48, so `22afce2`'s 1e4a07f is superseded). If the tag
+  is remade again before it is pushed, one commit sets `golden_version` to its new commit.
 - **core (TT-Robotics), found in the human pass:** bare `tt robotics` exits 2 where tt's bare groups exit 0; the
   legacy-home notice still shows on `status` here (less often since 4b94092). (`status` landed in core slice 3.)
 - **Not done, not requested:** `tt model check` handing over to `tt robotics check` (683.4); only if core asks.

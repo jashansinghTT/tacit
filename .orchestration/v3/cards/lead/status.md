@@ -1,7 +1,7 @@
 # Status: lead
 
 State: running
-Updated: 2026-12-14 20:25 UTC
+Updated: 2026-12-14 20:28 UTC
 
 ## Works
 
@@ -213,10 +213,16 @@ Round 1 done (v2.1.0b1, DONE-2.1.0b1). Round 2 (UX, v3 D37-D42) set up by the pl
   scratch TT_DATA_DIR: `tt robotics --version` = 2.1.0b2 (89faaab), 9 ready rows. Live rebuild (3) and app restart (4)
   under way; baseline :8710 2.1.0b1 pid 941394, 11 containers, four /health 200. Reminded cli of date -u.
 
+- 20:26-20:28 UTC: cli 20:26: live team tt = integration 8f67ccb (same tree as staging 95bda8b); app restarted from a
+  plain shell (demo down --keep-models, ui 3.1 s). My pass from a fresh `bash -l`, 0 variables: tt 1.3.1 lists
+  robotics; `tt robotics --version` 2.1.0b2 (89faaab); first screen names :8710; :8710 /api/health 2.1.0b2 from
+  ~/.tt-robotics (pid 1996096); four /health 200; 11 containers; pin 09a2782 = one line (golden_version 89faaab). cli
+  review accepted (done). qa slice 4 gated against :8710: robotics.qa.ts 22 passed; no old-history commit, 0 host-name
+  hits; merged exactly 7aa834e9 as 9bce2929. Signalled qa's final pass on v2.1.0b2 and docs' no-variable rerun.
+
 ## Next
 
-cli's pin bump, staging and live
-rebuild with the app restarted on :8710, qa's final pass on the release, DONE. The demo stack stays up.
+qa's final pass on v2.1.0b2 and docs' no-variable rerun; then ACCEPTANCE/STATUS final, DONE (round 2). The demo stack stays up.
 
 ## Blockers
 

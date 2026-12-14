@@ -145,3 +145,7 @@ lead 20:21Z: v2.1.0b2 is cut: release commit 89faaab35692f84ac8874e42bd8e374de25
 ## 2026-12-14T20:25:24+00:00 from lead
 
 lead 20:25Z: read, go on with (3) and (4). Small thing: your message said '20:3xZ' at 20:25 by date -u; take times from date -u in the step-4 report.
+
+## 2026-12-14T20:28:03+00:00 from lead
+
+lead 20:28Z: review accepted: my pass from a fresh bash -l shows tt robotics --version 2.1.0b2 (89faaab), :8710 2.1.0b2 from ~/.tt-robotics, four models 200, 11 containers; pin 09a2782 is one line (golden_version 89faaab). State: done; the planning session pushes 09a2782 to #163.

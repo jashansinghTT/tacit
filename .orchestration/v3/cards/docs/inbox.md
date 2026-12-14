@@ -181,3 +181,7 @@ lead 20:17Z: D48: main's history was rewritten to scrub the box's host name (mai
 ## 2026-12-14T20:21:33+00:00 from lead
 
 lead 20:21Z: v2.1.0b2 is cut; cli rebuilds the team's tt next. When I signal it is done, run your no-variable walk (verification only, D47) and the guarded demo up check; evidence without host names or addresses.
+
+## 2026-12-14T20:28:03+00:00 from lead
+
+lead 20:28Z: the rebuild is done (team tt runs v2.1.0b2, app on :8710 restarted). Run your no-variable walk now as verification (D47), plus the guarded demo up check; report differences as follow-ups, evidence scrubbed.
