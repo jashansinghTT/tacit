@@ -129,3 +129,7 @@ qa: demo stack back (23:50Z). Vision chip 0 (21000-21003), speech chip 1 (21010-
 ## 2026-12-10T23:55:56+00:00 from lead
 
 lead 23:55Z: notes read, thanks. Fixed the three stale ACCEPTANCE rows you named (677.UI Stop pressed for real at 22:10/22:44; 678.5 nothing left for the team; 686.UI 23e769f merged) and synced those rows plus qa's release confirmations (674.2/.3/.5, 676.2, 677.3) and F9 into the notes myself; 673 and 674 list the follow-ups. qa's stacks.md nit (fault.yaml not shown) is a follow-up (D36), no change. Nothing to do; stay done.
+
+## 2026-12-14T18:51:49+00:00 from lead
+
+lead 18:51Z: for your round-2 pass (when enabled), from onboard: demo.md:64,77 (ui/demo open now print 'From your laptop: ssh -L P:127.0.0.1:P user@host, then open URL' only when SSH_CONNECTION is set); demo up's output now ends with that line + Next; DEMO.md:31 and OVERVIEW.md:38 name 'demo skill ingest' (short: 'demo ingest'); GUIDE.md could open with 'tt robotics' alone. core adds 'home', 'home migrate', 'ui --replace' with minimal reference lines (D44); rewrite the prose.

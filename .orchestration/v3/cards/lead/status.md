@@ -1,7 +1,7 @@
 # Status: lead
 
 State: running
-Updated: 2026-12-14 18:49 UTC
+Updated: 2026-12-14 18:51 UTC
 
 ## Works
 
@@ -22,6 +22,12 @@ Round 1 done (v2.1.0b1, DONE-2.1.0b1). Round 2 (UX, v3 D37-D42) set up by the pl
   test_docs_help needs. D44: core adds the minimal reference entries and the GUIDE row itself (docs not enabled yet;
   docs rewrites prose later); `home` is a utility next to `ui`, not a stage verb; `ui --replace` stops only a process
   that answers as a TT-Robotics app on 8710-8729, never a model, shown in a test. Same rule sent to onboard.
+
+- 18:51-18:51 UTC: onboard 18:51 built GET /first with its final shape (no health in running; newcomer = nothing runs or
+  only the reference stack; try from commands.first_steps). D45: CONTRACT 3 row updated to it; ingest renders as the
+  short form everywhere (onboard: commands.py + mock commands.ts + studio.spec.ts:67; ui: Skills.tsx example; qa: its
+  v2 check); onboard may end cli/stack.py's `up` with the URL/ssh/Next lines. Relayed the shape to ui, the stack.py
+  block to core, onboard's doc notes to docs' inbox; told onboard to take times from date -u (it wrote 18:58Z at 18:51).
 
 ## Next
 

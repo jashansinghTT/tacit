@@ -358,3 +358,13 @@ Numbered, newest last, one paragraph each: what was decided and why. Cite them a
     `test_docs_help` adds the minimal lines itself in `docs/robotics/` (the reference entry and the table row it needs,
     no prose rewrite); docs owns the prose and rewrites them in its pass (U7). Why: each slice's gate needs the suite
     green, and docs starts only after core's and onboard's first slices land.
+
+45. **`/first` as onboard built it; one name for ingest everywhere (lead, 2026-12-14).** onboard's GET `/first` is the
+    `tt robotics --json` document (CONTRACT 3): no health in `running` (the first screen probes nothing; Models reads
+    health from `/status`), `newcomer` true while nothing runs or only the reference stack does, and three `try`
+    commands from `commands.first_steps(status)`. The short form becomes the rendered one: onboard switches the
+    renderer for ingest to `demo ingest` in `commands.py` and `web/src/lib/mock/commands.ts` together (test_grammar
+    keeps them equal) and updates the one web smoke expectation that reads it (`web/e2e/studio.spec.ts`); ui changes
+    the Skills page's static example; qa updates its v2 new-skill check in its pass. onboard may also end
+    `cli/stack.py`'s `up` with the URL and `ssh -L` lines and the short "Next:" (D40, D41). Why: a newcomer should
+    see one name for a step in the terminal, the docs and the browser.
