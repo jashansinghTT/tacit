@@ -157,3 +157,16 @@ def test_any_api_error_with_a_next_step_shows_it(monkeypatch):
         client.call("POST", "/api/v2/robot/sk_1/task/check")
     assert e.value.cause == "skill sk_1 is not processed yet" and e.value.actions == ["tt robotics demo skill process sk_1"]
     assert e.value.code == 1
+
+
+@pytest.mark.parametrize("steps, says", [(1, "· 1 step ·"), (2, "· 2 steps ·"), (0, "· 0 steps ·")])
+def test_a_ready_skill_counts_its_steps_in_the_singular_for_one(monkeypatch, capsys, steps, says):
+    """onboard's nit (19:48Z): a one-step skill said "1 steps"."""
+    from rich.console import Console
+
+    from tt_robotics.cli import verbs
+    from tt_robotics.cli.ui import Ui
+    monkeypatch.setattr(verbs, "call", lambda method, path, **kw: {"status": "ready", "title": "Vase", "steps": [{}] * steps,
+                                                                   "verification": {"status": "pass"}})
+    verbs._skill_ready("sk_1", Ui(Console(stderr=True, width=200)), hint=False)
+    assert says in capsys.readouterr().err
