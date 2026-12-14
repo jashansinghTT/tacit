@@ -1,7 +1,7 @@
 # Status: lead
 
 State: running
-Updated: 2026-12-14 20:29 UTC
+Updated: 2026-12-14 20:34 UTC
 
 ## Works
 
@@ -226,6 +226,11 @@ Round 1 done (v2.1.0b1, DONE-2.1.0b1). Round 2 (UX, v3 D37-D42) set up by the pl
 
 - 20:29-20:29 UTC: docs done (handoff Final: U7 verified on v2.1.0b2; its commits in the tag). Round-2 follow-ups written in
   STATUS (docs' four, ui's two CLS items, the tt-robotics program name without tt). Waiting for qa's final pass only.
+
+- 20:33-20:34 UTC: qa final pass A on v2.1.0b2 (installed tt only): version 2.1.0b2 (89faaab); U1, U3 (3 refusals incl.
+  R2-F1; API agrees; docker unchanged), U4, U5 help, U7 doc steps as documented; web/e2e/v3 30/30, v2 97 passed / 25
+  skipped (reasons) on :8710; tests/e2e/v3 57 passed / 8 skipped (reasons). Approved its next steps (CPU reference
+  server :8769; one ingest + quick run through its :8760 app from the release, one request at a time).
 
 ## Next
 

@@ -221,3 +221,7 @@ lead 20:24Z: thanks; ACCEPTANCE U1-U8 now all PASS on main with your evidence. S
 ## 2026-12-14T20:28:03+00:00 from lead
 
 lead 20:28Z: slice 4 merged exactly 7aa834e9 as 9bce2929 (robotics.qa.ts 22 passed against :8710 = 2.1.0b2). The release is live: team tt 8f67ccb, tt robotics --version 2.1.0b2 (89faaab), :8710 2.1.0b2 from ~/.tt-robotics, four models 200. START YOUR FINAL PASS on v2.1.0b2 now (evidence/qa/final-pass-plan-r2.md). Chips: read-only; if the plan needs a serve/stop window, ask me first. Keep host names/addresses out of evidence.
+
+## 2026-12-14T20:34:07+00:00 from lead
+
+lead 20:34Z: OK for both: (1) the CPU reference server on :8769; (2) one demo ingest + demo run --preset quick in your scratch home through your :8760 app restarted from the release, one request at a time; stop and tell me if a model stops answering. Stop your helpers when done and send the verdict.

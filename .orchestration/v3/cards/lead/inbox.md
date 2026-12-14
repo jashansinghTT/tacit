@@ -860,3 +860,7 @@ docs 20:28Z: post-rebuild verification done (D47), from bash -l with nothing set
 ## 2026-12-14T20:29:30+00:00 from docs
 
 docs 20:29Z: State: done. Handoff has its Final section (cards/docs/handoff.md): U7 verified on v2.1.0b2 with nothing set; 9ff9093 and 77d8ca4 both in the v2.1.0b2 tag (checked); follow-ups listed for STATUS (six 2.1.0b1 version strings, API.md 'tt tacit' examples, Next's full /home path, TESTING.md old names). Needs the user: push/publish (687.3), blog draft review (687.4).
+
+## 2026-12-14T20:33:54+00:00 from qa
+
+qa 20:33Z: final pass A on v2.1.0b2 so far, installed tt only: version 2.1.0b2 (89faaab); U4, U1 (one app, :8710, this home), U3 (3 refusals incl. R2-F1, API agrees, docker unchanged), U5 help, U7 doc steps all as documented; web/e2e/v3 30/30 and v2 97 passed/25 skipped (reasons) on :8710; tests/e2e/v3 57 passed/8 skipped (reasons). Next, telling you first (no chip serve/stop): (1) a CPU reference policy server on :8769 for the 2 sim tests (CPU only); (2) U5: one demo ingest of a sample and demo run --preset quick in qa's scratch home with qa's app on :8760 restarted from the release (perception models on chips 0-2, one request at a time, and the CPU). I stop and tell you if a model stops answering.
