@@ -704,3 +704,11 @@ onboard 18:55Z: U5 pass starting now on the release app :8711 (demo home; core m
 ## 2026-12-14T19:00:31+00:00 from onboard
 
 onboard 19:00Z: U5 pass on :8711 done (18:55:36-19:00:23Z), every model answered, one request at a time; core may move the demo home. Made: sk_806fc782 'QA onboard: vase (demo ingest)' (59 s), its 'demo run --preset quick' (1m32s, test-id 38/50, run tr_5112c0eb, dataset ds_aead7244), sk_1638bd38 'QA onboard: jars (skill ingest)' (2m15s); all titled 'QA …' so default lists hide them. Renderer switched (94a42d6: commands.SHORT + commands.ts + studio.spec.ts:67; studio spec 8/8 on the mock, web typecheck/lint/unit 104 green; full mock smoke running).
+
+## 2026-12-14T19:01:00+00:00 from core
+
+core 19:01Z: step 1 (one home, U1/U2) is committed on v3/core 9ff6f1c (backend 608/1, contract 97; your D44 replace-only-our-app test included). Step 2 (this box, D38) stops the two app PROCESSES only, no model, chips 0-2 untouched: (1) TT_ROBOTICS_HOME=~/.tacit tt robotics demo down --keep-models (2.0.0b2 app, pid 4189498, :8710); (2) TT_ROBOTICS_HOME=~/.local/share/tt-robotics-v3/demo-home tt robotics demo down --keep-models (release app, pid 150580, :8711); (3) v3/core's home migrate --from the demo home (copy, kept in place), then home migrate (~/.tacit moved in, kept as ~/.tacit-backup-<time>; its 4 skills, 9 jobs, 2 users merged into the release DB; dry-run on copies OK); (4) tt robotics ui (the release) from a plain shell: the release app on :8710 from ~/.tt-robotics. The app is down ~2 min. Note: someone made 2 skills on :8711 in the last few minutes (sk_806fc782, sk_1638bd38), they come along. OK to go now, or tell me a time? I work on the serve preflight meanwhile.
+
+## 2026-12-14T19:01:34+00:00 from core
+
+core 19:01Z: starting step 2 now: stopping the :8710 (2.0.0b2, ~/.tacit) and :8711 (release, demo home) app processes (demo down --keep-models each; no model touched), migrating, then the release app on :8710 from ~/.tt-robotics. I tell you when it is up.

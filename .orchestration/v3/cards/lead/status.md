@@ -1,7 +1,7 @@
 # Status: lead
 
 State: running
-Updated: 2026-12-14 19:00 UTC
+Updated: 2026-12-14 19:01 UTC
 
 ## Works
 
@@ -41,9 +41,16 @@ Round 1 done (v2.1.0b1, DONE-2.1.0b1). Round 2 (UX, v3 D37-D42) set up by the pl
   ~/.tt-robotics; tell me before stopping :8710/:8711 and after). onboard's renderer switch 94a42d6 (D45); mock smoke
   running, then review.
 
+- 19:01-19:01 UTC: core 19:01: step 1 (one home: `home`, `home migrate`, `ui --replace`) committed on v3/core 9ff6f1c
+  (backend 608/1, contract 97); asked to run step 2 now. Approved, with guards: a dry run of `home migrate` against the
+  real demo home and ~/.tacit first, DB row counts before and after in evidence/core/, only `demo down --keep-models`
+  with the four models checked after each stop (stop and tell me if one goes down), backups intact (~/.tacit 280M, demo
+  home 2.8G; 233 GB free), and a fresh `bash -l` with no TT_ROBOTICS_* showing the release app on :8710. Step 1 goes to
+  review after, with step 2 as its human pass.
+
 ## Next
 
-Run the loop for round 2: review core, onboard and ui slices; enable docs and qa when core and onboard land; then v2.1.0b2, the cli pin bump, the team tt rebuilt, the app restarted, DONE.
+Watch core's step 2 (app down, then back on :8710); gate core step 1 (9ff6f1c) and onboard when in review. Run the loop for round 2: review core, onboard and ui slices; enable docs and qa when core and onboard land; then v2.1.0b2, the cli pin bump, the team tt rebuilt, the app restarted, DONE.
 
 ## Blockers
 
