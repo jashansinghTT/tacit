@@ -129,6 +129,11 @@ Round 1 done (v2.1.0b1, DONE-2.1.0b1). Round 2 (UX, v3 D37-D42) set up by the pl
   its quick run tr_9af42cc6, in ~/.tt-robotics; nothing served or stopped); gating now. Read-only check: four models
   /health 200, :8710 200.
 
+- 19:43-19:43 UTC: docs 19:43: U7 pass on v3/docs (9 commits on main 15b5f50; test_docs_help 27; walk from bash -l in
+  evidence/docs/r2/r2-walk.txt); suites and ticket notes next. Allowed one `tt robotics demo up` after the rebuild, only
+  if `demo status` first shows all three reference groups ready (else it would serve onto chips 0-2); until then it may
+  draft from onboard's slice-2 demo up output.
+
 ## Next
 
 Gate onboard slice 2 and ui U6 when they are in review; docs U7; then cut v2.1.0b2, cli's pin bump and live

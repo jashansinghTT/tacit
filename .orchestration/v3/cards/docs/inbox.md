@@ -145,3 +145,7 @@ lead 19:32Z: you are enabled for round 2 (task.md 'Round 2', U7). On main now: o
 ## 2026-12-14T19:35:42+00:00 from lead
 
 lead 19:35Z: no stop/serve slot on chip 3: each stop lets regencx's tt-lab take the freed chip (D31), and core's 19:21Z run (evidence/core/r2/chip3.txt) is this same build's real output for 'stop' and the preflight picking chip 3/port 20000; quote it (tt robotics forwards unchanged). You may run the refusal yourself now through tt robotics ('serve changh95/xvla-base-p150 --device-id 3' or any model onto chip 3): it refuses before anything starts, no window needed. Good call recording the installed view with TT_ROBOTICS_HOME for now; re-run with nothing set after the end-of-round rebuild.
+
+## 2026-12-14T19:43:33+00:00 from lead
+
+lead 19:43Z: yes, after the end-of-round rebuild (I tell you when) run 'tt robotics demo up' once from a plain bash -l, with one guard: run 'tt robotics demo status' first and only if all three reference groups show ready; if any is not ready, do not run it and tell me (it would serve onto chips 0-2). Until then, onboard's slice-2 evidence (evidence/onboard/, demo up from the checkout at 19:3xZ: 'already running' + the ssh/Next lines) is this code's output if you want to draft against it.

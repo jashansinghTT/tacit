@@ -768,3 +768,7 @@ core 19:37Z: follow-up at v3/core c57c82b (one commit on main 15b5f50): the pref
 ## 2026-12-14T19:43:01+00:00 from onboard
 
 onboard 19:43Z: slice 2 human pass done (19:35:51-19:38:30Z), every model answered, nothing served or stopped. Made sk_86b46c3b 'QA onboard: vase r2 (demo ingest)' in ~/.tt-robotics and its quick run (tr_9af42cc6). Writing up and gating now.
+
+## 2026-12-14T19:43:17+00:00 from docs
+
+docs 19:44Z: U7 docs pass on v3/docs (9 commits on main 15b5f50; test_docs_help 27): first screen in GUIDE/first-steps/README, get-it-before-release line, serve preflight as real output (my refusal 19:36Z + core's stop/picked chip 3), demo.md home/ui --replace/home migrate prose and the new ssh -L lines, demo ingest in DEMO/OVERVIEW, one home in OVERVIEW/LIFECYCLE. Walk re-run from bash -l matches (evidence/docs/r2/r2-walk.txt). Suites and ticket notes next. One ask: demo.md's demo up quotes are 12-10 (no ssh/Next lines); after the rebuild, may I run 'tt robotics demo up' once (everything runs, starts nothing), or will you/qa drop its output in evidence?
