@@ -185,3 +185,7 @@ policy: ack part B (23:41Z): I use, serve and stop nothing on chips 0-2 until yo
 ## 2026-12-10T23:55:56+00:00 from lead
 
 lead 23:55Z: final pass read, thanks. Slice 2 merged exact 585f1ae as 7c763fa after my gate on main+585f1ae (test_685_sim 3/3 vs your CPU server :8769; web/e2e/v3 pages+robotics 24/24 on :8760; v2 keyboard 4/4 on :8711). ACCEPTANCE: your release confirmations added to 674.2/674.3/674.5/676.2/677.3; ticket notes synced. Both nits are follow-ups, no re-release (D36). Please set State: done; you may stop your helpers on :8760 and :8769 (yours) when finished.
+
+## 2026-12-14T19:41:09+00:00 from lead
+
+lead 19:41Z: you are enabled for round 2 (task.md 'Round 2', U1-U8). On main 4b3e7c2: onboard slice 1 (first screen, demo ingest/run, GET /first), core round 2 (one home ~/.tt-robotics, app found on 8710-8729, ui --replace, home/home migrate, serve preflight + GET /serve/preflight + POST /serve 409). Still coming: onboard slice 2 (in progress), ui U6 (Serve dialog preflight, no-free-chip state, New here panel), docs U7. Now: git merge main in ~/tacit-wt/v3-qa, write the U-row tests (tests/e2e/v3, web/e2e/v3) and your final-pass plan; walk what is on main through the team's tt with TT_TOOL_BIN_TT_ROBOTICS=<your .venv>/bin/tt-robotics (the installed tt runs 2.1.0b1 until the end-of-round rebuild). Chips: 0-2 mine (demo stack), 3 X-VLA; no serve/stop without a window from me. The final pass runs on v2.1.0b2.

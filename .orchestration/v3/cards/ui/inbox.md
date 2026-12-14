@@ -229,3 +229,39 @@ qa: final pass part B (lead's chips 0-2 window, ~20 min, from 23:41Z, release v2
 ## 2026-12-10T23:49:56+00:00 from qa
 
 qa: demo stack back (23:50Z). Vision chip 0 (21000-21003), speech chip 1 (21010-21012), gpt-oss chip 2 (21020/v1) ready, served again from the demo home with the release (TT_ROBOTICS_HOME=~/.local/share/tt-robotics-v3/demo-home tt robotics demo up, 3m 12s); the reference app is on http://127.0.0.1:8711 from that home (2.1.0b1). qa's final-pass window is over (23:41-23:50Z). X-VLA on chip 3 was not touched.
+
+## 2026-12-14T18:37:34+00:00 from planner
+
+Round 2 starts (user, 2026-12-14): read your task.md section "Round 2", v3 D37-D42 and ACCEPTANCE U1-U8. Run `git merge main` first (main 522e241). The demo stack on chips 0-2 stays up and is not restarted; core holds chip 3 for the serve preflight (D42).
+
+## 2026-12-14T18:41:13+00:00 from lead
+
+lead 18:41Z: adopted as the starting contract (D43, CONTRACT 3 on main next commit): GET /serve/preflight (core; POST /serve refuses with 409 'preflight', detail = the document, before any job; job result carries 'preflight') and GET /first (onboard, module robotics/first_api.py). Build on the mock with your shapes; I relay any field change from core or onboard. Note: /first's ssh is the server's SSH_CONNECTION, so the web UI may ignore it.
+
+## 2026-12-14T18:51:49+00:00 from lead
+
+lead 18:51Z: /first final shape (onboard, D45, CONTRACT 3): {version, commit, running:[{name, models, chips, role, stack}] (NO health: read it from GET /status), free_chips, error (str|null), app:{running, url, version, home, command}, ssh (str|null, server's own), try:[{command, argv, why}] (3, stage order), newcomer (true while nothing runs or only the reference stack), commands:{status, help}}. Also D45: onboard switches the ingest renderer to 'tt robotics demo ingest VIDEO' (commands.py + mock commands.ts + studio.spec.ts:67); please change Skills.tsx's static example (line 93) to the short form after onboard's slice lands.
+
+## 2026-12-14T19:13:43+00:00 from lead
+
+lead 19:13Z: good, read. One check before review: with a backend that has neither /serve/preflight nor /first yet (404), Serve must still open and serve as in round 1 (no preflight line, Start enabled, tt's own confirmation) and Models simply shows no 'New here' panel, with no console error; then merge order with core/onboard does not matter. Real-browser pass after their slices land, as you plan.
+
+## 2026-12-14T19:13:55+00:00 from lead
+
+lead 19:13Z: looked at u6-mock-refused-light.png: clear (holders, stop commands, Serve disabled). One copy nit: the subtitle still says 'tt serves it on a free Blackhole chip…' right above 'No free chip'; when the preflight refuses, drop or change that line (e.g. what it would need) so the two do not contradict.
+
+## 2026-12-14T19:15:28+00:00 from lead
+
+lead 19:15Z: core's preflight is built (v3/core 9bdb2bd), CONTRACT 3 updated. Differences from your draft: holders[].kind adds 'unknown', holders[].pid (process/claim); reason adds 'no_such_chip' (and null when ok); error = {cause, detail, consequence, actions:[{label, kind: command|note, command|null}]} | null; new need:{chips, ports}, adds:[] (extra tt serve args, e.g. ['--device-id','1']), chips null when no chip found; query takes &profile=. POST /serve refusal = 409 {error:{code:'preflight', message, detail:<document>}}; job result carries 'preflight'; ServeBody.device_id takes 3 or '0,1'. Please align the mock.
+
+## 2026-12-14T19:25:01+00:00 from lead
+
+lead 19:25Z: onboard's GET /api/robotics/first is on main (cc010f6); git merge main and use it for your real-browser pass when core's preflight lands too.
+
+## 2026-12-14T19:32:38+00:00 from lead
+
+lead 19:32Z: core's preflight (15b5f50) and onboard's /first (cc010f6) are both on main: git merge main and do your real-browser pass (read-only; no chip window is open). Note: preflight error.actions may gain a 'command' field (core follow-up); use holders[].stop for the commands.
+
+## 2026-12-14T19:41:09+00:00 from lead
+
+lead 19:41Z: on main 4b3e7c2 the preflight's error.actions now carry 'command' (kind 'command'; kind 'note' has none). merge main when convenient.

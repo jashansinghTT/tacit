@@ -109,7 +109,7 @@
     },
     {
       "id": "qa",
-      "enabled": false,
+      "enabled": true,
       "title": "Acceptance on the real stack as a new user: CLI and browser, automated where possible, regressions",
       "tickets": [
         "all"
@@ -121,7 +121,7 @@
     },
     {
       "id": "docs",
-      "enabled": false,
+      "enabled": true,
       "title": "User guide, walkthroughs, demo walkthrough, contribution guide, README tables, blog draft, ticket notes",
       "tickets": [
         "DEVSTACK-687"

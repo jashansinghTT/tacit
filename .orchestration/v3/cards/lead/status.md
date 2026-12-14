@@ -1,7 +1,7 @@
 # Status: lead
 
 State: running
-Updated: 2026-12-14 19:27 UTC
+Updated: 2026-12-14 19:43 UTC
 
 ## Works
 
@@ -94,9 +94,50 @@ Round 1 done (v2.1.0b1, DONE-2.1.0b1). Round 2 (UX, v3 D37-D42) set up by the pl
   build script without the #139 merge proved by staging only; the live team-tt rebuild comes once at the end with the
   v2.1.0b2 pin and an app-only restart (D33). Enabled and not done: core, onboard (blocked), ui, cli = 4 of 5.
 
+- 19:28-19:33 UTC: core round 2 in review at fd67d98 (steps 1-3 + U8). Gate on a scratch main(with onboard)+fd67d98:
+  backend 646 passed, 1 skipped; contract 99; `git status` unchanged by the suites. Human pass through the team's tt
+  (TT_TOOL_BIN_TT_ROBOTICS = a wrapper on the scratch) from a fresh `bash -l`, 0 TT_ROBOTICS_*: first screen names
+  :8710 (home ~/.tt-robotics) and over SSH the ssh -L line; `home`, `status`, `ui` (starts nothing) name the release
+  app; `serve GR00T-N1.6 --device-id 3 --dry-run` refused (chip 3 held by xvla, stop command), with no chip asked
+  refused (no free chip, four holders with stop commands), `--json` carries preflight; docker and app ports unchanged
+  (evidence/lead/r2/core-r2-pass*.txt). Merged exactly fd67d98 as 15b5f50; core's CONTRACT 1 edits committed; ~/tacit/cache/
+  removed (one 12-10 file). Nit to core (then done): preflight error.actions lack `command`. ACCEPTANCE U2, U3, U8 PASS,
+  U1 built. docs enabled (5 enabled-not-done: core, onboard, ui, cli, docs); qa when core is done. Told docs, core,
+  onboard (start slice 2), ui (real-browser pass).
+
+- 19:33-19:33 UTC: cli 19:33: jashan/tt-robotics rebased onto tt-cli c48cbf4 (ca50d2a..22afce2, 6 commits; old head kept
+  as jashan/tt-robotics-r1; checked: c48cbf4 is its base); conflicts only with tt secrets, both sides kept; suite 2265
+  passed / 11 skipped / 1 failed, the same one test failing on main c48cbf4 alone (test_launchers openwebui :3080);
+  ruff no new finding; PR.md updated; build-integration.sh without the #139 merge and with TT_ROBOTICS_TAG; staging
+  build proven with a scratch TT_DATA_DIR (installs 2.1.0b1, 9 ready rows, co-host groups in tt model ps). Live tt
+  untouched. cli blocked on the v2.1.0b2 tag (right). Answered its restart question: after the live rebuild,
+  `tt robotics demo down --keep-models` then `tt robotics ui` from a plain shell (no variable), not `demo up`.
+
+- 19:35-19:35 UTC: docs 19:35 started round 2 (main 15b5f50, test_docs_help 27 green; read-only outputs in
+  evidence/docs/r2/) and asked for a ~3-min chip-3 slot (refusal, stop X-VLA, serve again). Declined the stop/serve:
+  regencx's tt-lab may take a freed chip (D31) and core's chip3.txt is the same build's real output; the refusal docs may
+  run now (starts nothing).
+
+- 19:37-19:41 UTC: lead loop. core 19:37 follow-up c57c82b (one commit): gate on main+c57c82b backend 647/1, contract 99,
+  tree clean; through the team's tt the dry-run lines are unchanged and `--json` actions carry `command`. Merged
+  exactly as 4b3e7c2; core done. qa enabled (board, status running) and briefed: U-row tests, final-pass plan, walks
+  through the tool override, no serve/stop without a window. Enabled and not done: onboard, ui, cli (blocked on the
+  tag), docs, qa = 5. onboard 19:35: slice 2 at 324777b, human pass on :8710 (one ingest + one quick run, one request at
+  a time, nothing served or stopped) under way.
+
+- 19:43-19:43 UTC: onboard 19:43: slice 2 human pass on :8710 done 19:35:51-19:38:30 (sk_86b46c3b 'QA onboard: vase r2',
+  its quick run tr_9af42cc6, in ~/.tt-robotics; nothing served or stopped); gating now. Read-only check: four models
+  /health 200, :8710 200.
+
+- 19:43-19:43 UTC: docs 19:43: U7 pass on v3/docs (9 commits on main 15b5f50; test_docs_help 27; walk from bash -l in
+  evidence/docs/r2/r2-walk.txt); suites and ticket notes next. Allowed one `tt robotics demo up` after the rebuild, only
+  if `demo status` first shows all three reference groups ready (else it would serve onto chips 0-2); until then it may
+  draft from onboard's slice-2 demo up output.
+
 ## Next
 
-Gate core step 1 (9ff6f1c) and onboard when in review. Run the loop for round 2: review core, onboard and ui slices; enable docs and qa when core and onboard land; then v2.1.0b2, the cli pin bump, the team tt rebuilt, the app restarted, DONE.
+Gate onboard slice 2 and ui U6 when they are in review; docs U7; then cut v2.1.0b2, cli's pin bump and live
+rebuild with the app restarted on :8710, qa's final pass on the release, DONE. The demo stack stays up.
 
 ## Blockers
 

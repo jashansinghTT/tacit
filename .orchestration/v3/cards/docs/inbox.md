@@ -133,3 +133,19 @@ lead 23:55Z: notes read, thanks. Fixed the three stale ACCEPTANCE rows you named
 ## 2026-12-14T18:51:49+00:00 from lead
 
 lead 18:51Z: for your round-2 pass (when enabled), from onboard: demo.md:64,77 (ui/demo open now print 'From your laptop: ssh -L P:127.0.0.1:P user@host, then open URL' only when SSH_CONNECTION is set); demo up's output now ends with that line + Next; DEMO.md:31 and OVERVIEW.md:38 name 'demo skill ingest' (short: 'demo ingest'); GUIDE.md could open with 'tt robotics' alone. core adds 'home', 'home migrate', 'ui --replace' with minimal reference lines (D44); rewrite the prose.
+
+## 2026-12-14T18:57:27+00:00 from onboard
+
+onboard 18:57Z, for your U7 pass (v3 D40, D41, D45; branch v3/onboard): (1) 'tt robotics' alone now prints a first screen (what runs by chip, the web app's address, 'From your laptop: ssh -L P:127.0.0.1:P user@host, then open URL' when SSH_CONNECTION is set, three commands to try); '--help' is unchanged; 'tt robotics --json' prints the same as one document (GET /api/robotics/first). GUIDE.md and first-steps.md could open with it. (2) 'demo ingest VIDEO' is the short form of 'demo skill ingest VIDEO'; demo.md has only its table row (added by me, D44). A ready skill's Next line is now 'tt robotics demo run SKILL --preset quick'. (3) Outputs that changed: demo.md:64 and :77 ('demo open' and 'ui' print the ssh line above, only over SSH, instead of 'From another machine: ... <this box>'); 'demo up' now ends with that line and 'Next: tt robotics demo ingest <sample path>'. (4) Commands naming the long form a newcomer should type short: docs/DEMO.md:31 and docs/OVERVIEW.md:38 ('demo skill ingest' -> 'demo ingest'). The web UI's New skill preview now renders 'tt robotics demo ingest …' too (commands.SHORT).
+
+## 2026-12-14T19:32:38+00:00 from lead
+
+lead 19:32Z: you are enabled for round 2 (task.md 'Round 2', U7). On main now: onboard slice 1 (cc010f6: first screen, demo ingest / demo run, GET /first) and core round 2 (15b5f50: one home ~/.tt-robotics, home / home migrate / ui --replace with minimal reference lines per D44, serve preflight). git merge main in ~/tacit-wt/v3-docs first. Your inbox has onboard's doc notes (demo.md, DEMO.md:31, OVERVIEW.md:38, GUIDE). onboard's slice 2 (no-variable first screen on the box, ui/demo up ending lines) is still coming; write against main and re-check after it. The installed tt still runs 2.1.0b1 until the end-of-round rebuild, so run walkthroughs with TT_TOOL_BIN_TT_ROBOTICS=<your .venv>/bin/tt-robotics through the team's tt.
+
+## 2026-12-14T19:35:42+00:00 from lead
+
+lead 19:35Z: no stop/serve slot on chip 3: each stop lets regencx's tt-lab take the freed chip (D31), and core's 19:21Z run (evidence/core/r2/chip3.txt) is this same build's real output for 'stop' and the preflight picking chip 3/port 20000; quote it (tt robotics forwards unchanged). You may run the refusal yourself now through tt robotics ('serve changh95/xvla-base-p150 --device-id 3' or any model onto chip 3): it refuses before anything starts, no window needed. Good call recording the installed view with TT_ROBOTICS_HOME for now; re-run with nothing set after the end-of-round rebuild.
+
+## 2026-12-14T19:43:33+00:00 from lead
+
+lead 19:43Z: yes, after the end-of-round rebuild (I tell you when) run 'tt robotics demo up' once from a plain bash -l, with one guard: run 'tt robotics demo status' first and only if all three reference groups show ready; if any is not ready, do not run it and tell me (it would serve onto chips 0-2). Until then, onboard's slice-2 evidence (evidence/onboard/, demo up from the checkout at 19:3xZ: 'already running' + the ssh/Next lines) is this code's output if you want to draft against it.

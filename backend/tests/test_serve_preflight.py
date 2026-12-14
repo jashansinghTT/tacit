@@ -90,6 +90,10 @@ def test_the_refusal_in_json_carries_the_preflight(tt, monkeypatch):
     assert pf["ok"] is False and pf["reason"] == "chip_taken" and pf["chips"] == [3]
     assert pf["holders"] == [{"chip": 3, "port": None, "name": "xvla-base-p150", "model": XVLA,
                               "container": "tt-model-xvla-base-p150-default", "kind": "model", "stop": "tt robotics stop xvla-base-p150"}]
+    # the actions as failures.action() makes them, in the preflight and in the command's error (lead, 19:32Z)
+    free = {"label": "Free chip 3", "kind": "command", "command": "tt robotics stop xvla-base-p150"}
+    assert pf["error"]["actions"][0] == free and out["error"]["actions"][0] == free
+    assert all("command" in a for a in out["error"]["actions"] if a["kind"] == "command")
 
 
 def test_a_requested_port_that_is_taken_is_refused_naming_its_holder_and_a_free_port(tt, monkeypatch):
@@ -116,7 +120,8 @@ def test_with_no_free_chip_every_holder_is_listed_with_its_stop_command(tt, monk
     assert [(h["chip"], h["name"], h["stop"]) for h in pf["holders"]] == [
         (0, "vision", "tt robotics stop vision"), (1, "/opt/tt-lab/bin/lab --chip 1", None),
         (2, "llm", "tt robotics stop llm"), (3, "xvla-base-p150", "tt robotics stop xvla-base-p150")]
-    assert "not TT-Robotics' to stop" in pf["error"]["actions"][1]["label"] and pf["error"]["actions"][1]["command"] is None
+    note = pf["error"]["actions"][1]
+    assert "not TT-Robotics' to stop" in note["label"] and note["kind"] == "note" and "command" not in note
     assert _invoke("serve", XVLA).stderr.count("Free chip") == 3
 
 
