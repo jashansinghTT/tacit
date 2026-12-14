@@ -144,7 +144,7 @@ export function setClaimHolders(fn: () => PreflightHolder[]) {
 export function foreignHolder(): PreflightHolder | null {
   const chip = Number.parseInt(setting('tt-robotics.mock.foreign'), 10)
   if (!CHIPS.includes(chip) || [...live.values()].some((l) => l.row.chips.includes(chip))) return null
-  return { chip, port: null, name: 'tt-lab', model: null, container: null, kind: 'process', stop: null }
+  return { chip, port: null, name: 'tt-lab', model: null, container: null, kind: 'process', stop: null, pid: 52310 }
 }
 function otherHolders(): PreflightHolder[] {
   const f = foreignHolder()
@@ -271,46 +271,95 @@ function firstScreen(): FirstScreen {
 }
 
 // ---------------------------------------------------------------------------------------------- preflight
+// core's preflight as built (serving.py `preflight`, v3/core 9bdb2bd): its wording, tt-model's picks (the lowest free
+// chip; the first free port from 20000), the card's actions
 const portOf = (endpoint: string | null) => Number(endpoint?.split(':').pop()?.split('/')[0]) || null
-/** the next policy port the mock gives a served bundle */
-const nextPort = () => 21030 + [...live.values()].filter((l) => l.row.role === 'policy').length * 2
+const DEFAULT_PORT = 20000
+const portOpen = (port: number) => [...live.values()].some((l) => portOf(l.row.endpoint) === port)
 
-/** What holds `chip`, as the preflight names it: one row per container (a co-host's members stop together). */
+/** What holds `chip`, as the preflight names it: a model as `status` names it (a co-host by its group), with the
+ *  `stop` that frees it; a run's claim or a process with its pid and no stop. */
 function holderOf(chip: number): PreflightHolder | null {
   const l = [...live.values()].find((x) => x.row.chips.includes(chip))
   if (!l) return otherHolders().find((h) => h.chip === chip) ?? null
   const who = l.row.group ?? l.row.name
-  return { chip, port: portOf(l.row.endpoint), name: who, model: l.row.bundle ?? l.row.model, container: l.row.container, kind: 'model', stop: renderRobotics('stop', [who]).command }
+  return { chip, port: null, name: who, model: l.row.bundle ?? l.row.model, container: l.row.container, kind: 'model', stop: renderRobotics('stop', [who]).command }
 }
+
+/** core's `_who`: a holder and what it is, as the card's detail names it */
+const who = (h: PreflightHolder) => {
+  const what: Record<string, string> = { model: h.model ?? 'a model container', claim: `a TT-Robotics run, pid ${h.pid}`, container: 'a container tt did not start', process: `pid ${h.pid}`, unknown: 'cannot tell' }
+  return `${h.name} (${what[h.kind] ?? h.kind})`
+}
+
+/** core's `_free_actions`: the stop command of each holder, or a note that it is not TT-Robotics' to stop */
+const freeActions = (holders: PreflightHolder[]) =>
+  holders.map((h) => {
+    const where = h.chip != null ? `chip ${h.chip}` : `port ${h.port}`
+    return h.stop ? { label: `Free ${where}`, kind: 'command' as const, command: h.stop } : { label: `${where}: ${who(h)} is not TT-Robotics' to stop; free it where it was started`, kind: 'note' as const, command: null }
+  })
 
 /** core's serve preflight (D39): the chip and port serve would use, or what holds them and the command that frees it. */
 export function preflight(id: string, chips?: number[] | null, port?: number | null): Preflight {
-  const command = renderRobotics('serve', [id]).command
-  const busy = (cs: number[]) => cs.map(holderOf).filter((h): h is PreflightHolder => h !== null)
+  const command = renderRobotics('serve', [id], { device_id: chips?.length ? chips.join(',') : null, port }).command
+  const pick = renderRobotics('serve', [id], { port }).command
+  const doc: Preflight = { model: id, ok: true, picked: false, chips: chips?.length ? chips : null, port: port ?? null, need: { chips: 1, ports: 1 }, summary: '', holders: [], reason: null, error: null, adds: [], command }
+  const refuse = (reason: string, cause: string, detail: string, holders: PreflightHolder[], more: { label: string; kind: 'command'; command: string }[] = []): Preflight => ({
+    ...doc,
+    ok: false,
+    reason,
+    holders,
+    summary: cause,
+    error: { cause, detail, consequence: 'Nothing was started.', actions: [...freeActions(holders), ...more] },
+  })
+  let use: number[]
   if (chips?.length) {
-    const held = busy(chips)
-    if (held.length)
-      return { model: id, ok: false, reason: 'chip_taken', chips, port: port ?? null, holders: held, command,
-        error: { cause: `Chip ${held.map((h) => h.chip).join(', ')} ${held.length === 1 ? 'is' : 'are'} held by ${held.map((h) => h.name).join(', ')}`, detail: 'tt serves a model only on a free chip.', consequence: 'Nothing was started.', actions: held.filter((h) => h.stop).map((h) => ({ label: `Stop ${h.name} to free chip ${h.chip}`, kind: 'command' as const, command: h.stop })) } }
+    const unknown = chips.filter((c) => !CHIPS.includes(c))
+    if (unknown.length) return refuse('no_such_chip', `There is no chip ${unknown.join(', ')} on this box`, `This box has chips ${CHIPS.join(', ')}.`, [], [{ label: 'Let serve pick a free chip', kind: 'command', command: pick }])
+    const taken = chips.map(holderOf).filter((h): h is PreflightHolder => h !== null)
+    if (taken.length)
+      return refuse('chip_taken', `Chip ${taken[0].chip} is held by ${taken[0].name}`, `${taken.map((t) => `chip ${t.chip}: ${who(t)}`).join('; ')}. tt serve was not started.`, taken, [{ label: 'Or let serve pick a free chip', kind: 'command', command: pick }])
+    use = chips
+  } else {
+    const held = CHIPS.map(holderOf).filter((h): h is PreflightHolder => h !== null)
+    const free = CHIPS.filter((c) => !held.some((h) => h.chip === c))
+    if (!free.length)
+      return refuse('no_free_chip', `No free chip for ${id}`, `It needs 1 chip; ${held.map((h) => `chip ${h.chip}: ${who(h)}`).join('; ')}.`, held, [{ label: 'See what runs', kind: 'command', command: renderRobotics('status').command }])
+    use = [free[0]]
+    doc.picked = true
+    // tt-model sees only containers: a run's claim or a process outside docker on its pick is passed on
+    const ttModelPick = CHIPS.find((c) => !held.some((h) => h.chip === c && (h.kind === 'model' || h.kind === 'container')))
+    if (ttModelPick !== use[0]) doc.adds = ['--device-id', String(use[0])]
   }
-  if (port) {
-    const l = [...live.values()].find((x) => portOf(x.row.endpoint) === port)
-    if (l) {
-      const h = holderOf(l.row.chips[0] ?? -1) ?? { chip: null, port, name: l.row.name, model: l.row.model, container: l.row.container, kind: 'model', stop: renderRobotics('stop', [l.row.name]).command }
-      return { model: id, ok: false, reason: 'port_taken', chips: chips ?? null, port, holders: [{ ...h, port }], command,
-        error: { cause: `Port ${port} is taken by ${h.name}`, detail: 'Pick another port, or stop what listens there.', consequence: 'Nothing was started.', actions: [{ label: `Stop ${h.name}`, kind: 'command', command: h.stop }] } }
+  doc.chips = use
+  let chosen: number
+  if (port != null) {
+    if (portOpen(port)) {
+      const l = [...live.values()].find((x) => portOf(x.row.endpoint) === port)!
+      const h: PreflightHolder = { ...(holderOf(l.row.chips[0] ?? -1) ?? { chip: null, name: l.row.name, model: l.row.model, container: l.row.container, kind: l.row.container ? 'model' : 'process', stop: l.row.container ? renderRobotics('stop', [l.row.name]).command : null, pid: l.row.container ? undefined : 52201 }), port }
+      let next = port + 1
+      while (portOpen(next)) next++
+      return refuse('port_taken', `Port ${port} is in use by ${h.name}`, `port ${port}: ${who(h)}. tt serve was not started.`, [h], [
+        { label: 'Or use a free port', kind: 'command', command: renderRobotics('serve', [id], { device_id: chips?.length ? chips.join(',') : null, port: next }).command },
+        { label: 'Or let serve pick one', kind: 'command', command: renderRobotics('serve', [id], { device_id: chips?.length ? chips.join(',') : null }).command },
+      ])
     }
+    chosen = port
+  } else {
+    chosen = DEFAULT_PORT
+    while (portOpen(chosen)) chosen++
+    doc.picked = true
   }
-  const h = holders()
-  const free = CHIPS.filter((c) => !h.has(c))
-  if (!chips?.length && !free.length) {
-    const held = busy(CHIPS)
-    return { model: id, ok: false, reason: 'no_free_chip', chips: null, port: port ?? null, holders: held, command,
-      error: { cause: 'No free chip', detail: `Every Blackhole chip on this box is in use: ${held.map((x) => `chip ${x.chip} (${x.name})`).join(', ')}.`, consequence: 'Nothing was started.', actions: held.filter((x) => x.stop).map((x) => ({ label: `Stop ${x.name} to free chip ${x.chip}`, kind: 'command' as const, command: x.stop })) } }
-  }
-  const use = chips?.length ? chips : [free[free.length - 1]]
-  const p = port ?? nextPort()
-  return { model: id, ok: true, picked: !chips?.length && !port, chips: use, port: p, summary: `tt serves it on chip ${use.join(', ')}, port ${p}`, holders: [], command }
+  doc.port = chosen
+  const chipTxt = `chip ${use.join(',')}`
+  doc.summary = doc.adds.length
+    ? `tt serves it on ${chipTxt} (the first free one: a process outside docker holds the one tt-model would take, so ${doc.adds.join(' ')} is passed), port ${chosen}${port != null ? ' (as asked)' : ' (the first free one)'}`
+    : !chips?.length && port == null
+      ? `tt serves it on ${chipTxt}, port ${chosen} (picked: the first free chip and port)`
+      : chips?.length && port != null
+        ? `tt serves it on ${chipTxt}, port ${chosen} (as asked)`
+        : `tt serves it on ${chipTxt} (${chips?.length ? 'as asked' : 'the first free one'}), port ${chosen} (${port != null ? 'as asked' : 'the first free one'})`
+  return doc
 }
 
 function serveModel(id: string, yes: boolean, offline: boolean) {
@@ -325,7 +374,8 @@ function serveModel(id: string, yes: boolean, offline: boolean) {
   const cli = renderRobotics('serve', [id], { yes: !s.verified && yes, offline })
   // core's preflight decides before tt serve starts anything (D39): a refusal is the API's answer, no job
   const pf = preflight(id)
-  if (!pf.ok) throw new MockHttpError(409, 'preflight', pf.error?.cause ?? 'Serve would not start', { preflight: pf, next_step: pf.holders.find((x) => x.stop)?.stop ?? null })
+  // core's 409: the cause, and the document itself as the detail
+  if (!pf.ok) throw new MockHttpError(409, 'preflight', pf.error?.cause ?? 'Serve would not start', pf as unknown as Record<string, unknown>)
   const chip = pf.chips![0]
   // tt names the instance after tt-model's name for the container, as status shows X-VLA: xvla-base-p150
   const name = s.id.split('/')[1].toLowerCase()

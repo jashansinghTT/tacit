@@ -97,23 +97,32 @@ export interface PreflightHolder {
   name: string
   model: string | null
   container: string | null
-  kind: 'model' | 'claim' | 'process' | 'container' | (string & {})
+  kind: 'model' | 'claim' | 'container' | 'process' | 'unknown' | (string & {})
+  /** the freeing command, or null for what TT-Robotics must not stop */
   stop: string | null
+  /** a process's or a run's (claim's) */
+  pid?: number | null
 }
 
-/** `GET /serve/preflight?model=` (core, D39): the chip and port serve would use, or why it would not start. */
+/** `GET /serve/preflight?model=` (core, D39, CONTRACT 3 as built in 9bdb2bd): the chip(s) and port serve would use, or
+ *  why it would not start. POST /serve refuses with the same document as its 409's detail. */
 export interface Preflight {
   model: string
   ok: boolean
-  /** nothing was requested: the preflight chose the chip and port */
-  picked?: boolean
-  reason?: 'chip_taken' | 'port_taken' | 'no_free_chip' | (string & {})
+  /** nothing was requested: the preflight chose the chip and port, as tt-model would */
+  picked: boolean
+  reason: 'chip_taken' | 'port_taken' | 'no_free_chip' | 'no_such_chip' | (string & {}) | null
+  /** null when no chip was found */
   chips: number[] | null
   port: number | null
-  summary?: string
+  /** what the bundle takes: chips, and ports (a co-host publishes one per member) */
+  need: { chips: number; ports: number }
+  summary: string
   holders: PreflightHolder[]
   /** the refusal's card, as the CLI prints it */
-  error?: JobFailure | null
+  error: JobFailure | null
+  /** extra tt serve arguments (`--device-id N` when a process outside docker holds tt-model's own pick) */
+  adds: string[]
   command: string
 }
 

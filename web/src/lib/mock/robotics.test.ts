@@ -85,29 +85,42 @@ describe('mock /api/robotics', () => {
 
   it("the preflight (D39): with no free chip it names every chip's holder and its stop command; serve refuses before a job", () => {
     const pf = call<Preflight>('GET', '/api/robotics/serve/preflight?model=' + encodeURIComponent('changh95/GR00T-N1.6-3B-p150'))
-    expect(pf).toMatchObject({ ok: false, reason: 'no_free_chip', chips: null, command: 'tt robotics serve changh95/GR00T-N1.6-3B-p150' })
+    expect(pf).toMatchObject({ ok: false, reason: 'no_free_chip', chips: null, need: { chips: 1, ports: 1 }, adds: [], command: 'tt robotics serve changh95/GR00T-N1.6-3B-p150' })
     expect(pf.holders.map((h) => [h.chip, h.name, h.stop])).toEqual([
       [0, 'vision', 'tt robotics stop vision'],
       [1, 'speech', 'tt robotics stop speech'],
       [2, 'llm', 'tt robotics stop llm'],
       [3, 'gr00t', 'tt robotics stop gr00t'],
     ])
-    expect(pf.error?.cause).toBe('No free chip')
-    // POST /serve answers the same, before anything starts
+    // core's card: the cause, each holder in the detail, a Free action per holder and "See what runs"
+    expect(pf.error).toMatchObject({ cause: 'No free chip for changh95/GR00T-N1.6-3B-p150', consequence: 'Nothing was started.' })
+    expect(pf.error?.detail).toBe('It needs 1 chip; chip 0: vision (tt-robotics/cohost-vision); chip 1: speech (jashansinghTT/cohost-speech-blackhole); chip 2: llm (jashansinghTT/gpt-oss-20b-blackhole-fast); chip 3: gr00t (changh95/GR00T-N1.7-3B-p150).')
+    expect(pf.error?.actions?.map((a) => (typeof a === 'string' ? a : [a.label, a.command]))).toEqual([
+      ['Free chip 0', 'tt robotics stop vision'],
+      ['Free chip 1', 'tt robotics stop speech'],
+      ['Free chip 2', 'tt robotics stop llm'],
+      ['Free chip 3', 'tt robotics stop gr00t'],
+      ['See what runs', 'tt robotics status'],
+    ])
+    // POST /serve answers the same before anything starts: core's 409, the document itself as the detail
     expect(() => call('POST', '/api/robotics/serve', { model: 'mock-only/unverified-example-p150', yes: true })).toThrow(
-      expect.objectContaining({ status: 409, code: 'preflight', message: 'No free chip', detail: expect.objectContaining({ preflight: expect.objectContaining({ reason: 'no_free_chip' }), next_step: 'tt robotics stop vision' }) }),
+      expect.objectContaining({ status: 409, code: 'preflight', message: 'No free chip for mock-only/unverified-example-p150', detail: expect.objectContaining({ ok: false, reason: 'no_free_chip', model: 'mock-only/unverified-example-p150' }) }),
     )
   })
 
   it('the preflight: a requested chip that is taken is refused by name; with one free it picks the chip and a port and says so', () => {
     const q = (extra = '') => call<Preflight>('GET', `/api/robotics/serve/preflight?model=${encodeURIComponent('changh95/GR00T-N1.6-3B-p150')}${extra}`)
-    expect(q('&chips=3')).toMatchObject({ ok: false, reason: 'chip_taken', holders: [expect.objectContaining({ chip: 3, name: 'gr00t', stop: 'tt robotics stop gr00t' })] })
+    expect(q('&chips=3')).toMatchObject({ ok: false, reason: 'chip_taken', holders: [expect.objectContaining({ chip: 3, name: 'gr00t', stop: 'tt robotics stop gr00t' })], error: { cause: 'Chip 3 is held by gr00t' } })
+    expect(q('&chips=7')).toMatchObject({ ok: false, reason: 'no_such_chip', holders: [], error: { cause: 'There is no chip 7 on this box', detail: 'This box has chips 0, 1, 2, 3.' } })
     const stop = call<{ job: JobV2 }>('POST', '/api/robotics/stop', { name: 'gr00t' }).job
     at(10)
     expect(snapshot2(stop.id)!.status).toBe('done')
-    expect(q()).toMatchObject({ ok: true, picked: true, chips: [3], port: 21032, summary: 'tt serves it on chip 3, port 21032', holders: [] })
-    // a port something listens on is refused, naming it
-    expect(q('&port=21040')).toMatchObject({ ok: false, reason: 'port_taken', holders: [expect.objectContaining({ name: 'reference-policy', port: 21040 })] })
+    // tt-model's picks: the lowest free chip, the first free port from 20000
+    expect(q()).toMatchObject({ ok: true, picked: true, chips: [3], port: 20000, reason: null, error: null, adds: [], summary: 'tt serves it on chip 3, port 20000 (picked: the first free chip and port)', holders: [] })
+    // a port something listens on is refused, naming it, with a free one to try
+    const taken = q('&port=21040')
+    expect(taken).toMatchObject({ ok: false, reason: 'port_taken', holders: [expect.objectContaining({ name: 'reference-policy', port: 21040, kind: 'process' })], error: { cause: 'Port 21040 is in use by reference-policy' } })
+    expect(taken.error?.actions?.map((a) => (typeof a === 'string' ? a : a.command))).toContain('tt robotics serve changh95/GR00T-N1.6-3B-p150 --port 21041')
   })
 
   it("the first screen's data (D40, D45): groups by chip, three commands in stage order, newcomer while only the reference stack runs", () => {

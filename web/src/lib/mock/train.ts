@@ -89,7 +89,7 @@ function claims(): Map<number, TrainRun> {
   return out
 }
 // a running run's chips are held for serve's preflight and status too (as train's claim is for core's holders)
-setClaimHolders(() => [...claims()].map(([chip, r]) => ({ chip, port: null, name: r.id, model: null, container: null, kind: 'claim', stop: null })))
+setClaimHolders(() => [...claims()].map(([chip, r]) => ({ chip, port: null, name: r.id, model: null, container: null, kind: 'claim', stop: null, pid: 41000 + chip })))
 
 function chips(): Chip[] {
   const held = new Map<number, RunningModel>()

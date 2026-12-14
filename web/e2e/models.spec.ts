@@ -228,9 +228,31 @@ test("the Serve dialog's preflight: stop the holder from it, then it names the c
   // asked again: the chip and port it will use
   const pf = dialog.getByTestId('serve-preflight')
   await expect(pf).toHaveAttribute('data-ok', 'true')
-  await expect(pf).toContainText('It will use chip 3, port 21032: free now, chosen because nothing else was asked for')
+  await expect(pf).toContainText('It will use chip 3, port 20000: free now, chosen because nothing else was asked for')
   await page.getByTestId('serve-start').click()
-  await expect(page.getByTestId('serve-ready')).toContainText('http://127.0.0.1:21032', { timeout: 40_000 })
+  await expect(page.getByTestId('serve-ready')).toContainText('http://127.0.0.1:20000', { timeout: 40_000 })
+})
+
+test('a chip taken between the preflight and Start: core\'s 409 shows in its place and nothing starts', async ({ page }) => {
+  test.skip(REAL, 'mock data')
+  test.setTimeout(60_000)
+  await page.goto('/')
+  await page.getByTestId('chip-held-stop-3').click()
+  await page.getByTestId('stop-start').click()
+  await expect(page.getByTestId('stop-done')).toContainText('chip 3 is free', { timeout: 20_000 })
+  await page.getByTestId('stop-close').click()
+  await page.getByTestId(`serve-${N16}`).click()
+  const dialog = page.getByTestId('serve-dialog')
+  await expect(dialog.getByTestId('serve-preflight')).toHaveAttribute('data-ok', 'true')
+  // tt-lab takes chip 3 now (v3 D42), after the preflight was read
+  await page.evaluate(() => localStorage.setItem('tt-robotics.mock.foreign', '3'))
+  await page.getByTestId('serve-start').click()
+  const pf = dialog.getByTestId('serve-preflight')
+  await expect(pf).toHaveAttribute('data-ok', 'false')
+  await expect(pf).toContainText('No free chip for changh95/GR00T-N1.6-3B-p150. Nothing starts until one is free.')
+  await expect(dialog.getByTestId('preflight-holder-tt-lab')).toContainText('Chip 3: tt-lab (a process, pid 52310)')
+  await expect(page.getByTestId('serve-start')).toBeDisabled()
+  await expect(dialog.getByTestId('job-view')).toHaveCount(0)
 })
 
 test('a chip a process tt did not start holds: Models and the preflight name it, with nothing to stop', async ({ page }) => {
@@ -251,7 +273,7 @@ test('a chip a process tt did not start holds: Models and the preflight name it,
   await page.getByTestId(`serve-${N16}`).click()
   const dialog = page.getByTestId('serve-dialog')
   await expect(dialog.getByTestId('serve-preflight')).toHaveAttribute('data-reason', 'no_free_chip')
-  await expect(dialog.getByTestId('preflight-holder-tt-lab')).toContainText('Chip 3: tt-lab (a process)')
+  await expect(dialog.getByTestId('preflight-holder-tt-lab')).toContainText('Chip 3: tt-lab (a process, pid 52310)')
   await expect(dialog.getByTestId('preflight-holder-note-tt-lab')).toHaveText('tt did not start it, so TT-Robotics does not stop it.')
   await expect(dialog.getByTestId('preflight-stop-tt-lab')).toHaveCount(0)
   await expect(page.getByTestId('serve-start')).toBeDisabled()

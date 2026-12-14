@@ -3,6 +3,7 @@
 
 import { useCallback, useEffect, useState, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
+import { useQueryClient } from '@tanstack/react-query'
 import { Admonition } from '@tenstorrent/vesper/admonition'
 import { Button } from '@tenstorrent/vesper/button'
 import { Checkbox } from '@tenstorrent/vesper/checkbox'
@@ -52,6 +53,7 @@ export function ServeDialog({ target, onClose }: { target: ServeTarget | null; o
   // core's preflight (D39): the chip and port serve would use, or what holds them, before Start; asked only when this
   // build serves it (a backend without it gets no request)
   const pfHas = useApiHas('/api/robotics/serve/preflight')
+  const qc = useQueryClient()
   const pf = usePreflight(target?.kind === 'model' && !jobId && pfHas ? target.row.id : null)
   const status = useRunning()
   const [stopping, setStopping] = useState<StopTarget | null>(null)
@@ -85,7 +87,9 @@ export function ServeDialog({ target, onClose }: { target: ServeTarget | null; o
       setJobId(job.id)
       refresh()
     } catch (e) {
-      if (notInThisBuild(e)) setMissing(true)
+      // something took the chip or port since the preflight was read: core's 409 carries the document, shown in its place
+      if (e instanceof ApiError && e.code === 'preflight' && target.kind === 'model') qc.setQueryData(['robotics', 'preflight', target.row.id], e.detail)
+      else if (notInThisBuild(e)) setMissing(true)
       else setError(refusal(e))
     }
   }
@@ -207,6 +211,10 @@ export function ServeDialog({ target, onClose }: { target: ServeTarget | null; o
   )
 }
 
+/** What a holder is, when it is not a model: a process (its pid), a container tt did not start, or unknown. */
+const holderWhat = (h: PreflightHolder) =>
+  h.kind === 'process' ? (h.pid ? `a process, pid ${h.pid}` : 'a process') : h.kind === 'container' ? 'a container tt did not start' : h.kind === 'unknown' ? 'cannot tell what' : null
+
 /** What the preflight found: the chip and port serve will use, or each holder with the command that frees it. */
 function PreflightView({ pf, onStop, canStop }: { pf: Preflight; onStop: (h: PreflightHolder) => void; canStop: (h: PreflightHolder) => boolean }) {
   if (pf.ok)
@@ -214,19 +222,27 @@ function PreflightView({ pf, onStop, canStop }: { pf: Preflight; onStop: (h: Pre
       <Admonition variant="info" subtle size="sm" data-testid="serve-preflight" data-ok="true">
         It will use {chipsLabel(pf.chips ?? [])}, port {pf.port}
         {pf.picked ? ': free now, chosen because nothing else was asked for' : ''}.
+        {pf.adds.length > 0 && (
+          <>
+            {' '}
+            tt-model would take a chip a process outside docker holds, so the serve passes <code className="font-vesper-mono">{pf.adds.join(' ')}</code>.
+          </>
+        )}
       </Admonition>
     )
   return (
     <div className="flex flex-col gap-vesper-3" data-testid="serve-preflight" data-ok="false" data-reason={pf.reason}>
       <Admonition variant="warning" size="sm">
-        {pf.error?.cause ?? 'tt would not start it'}. {pf.error?.detail ?? ''} Nothing starts until {pf.holders.length === 1 ? 'it is' : 'one is'} free.
+        {pf.error?.cause ?? 'tt would not start it'}.{' '}
+        {/* the card's detail names the holders again: listed below, so only what to wait for */}
+        {pf.holders.length ? `Nothing starts until ${pf.holders.length === 1 ? 'it is' : 'one is'} free.` : (pf.error?.detail ?? '')}
       </Admonition>
       <ul className="flex flex-col gap-vesper-3">
         {pf.holders.map((h) => (
           <li key={`${h.chip}-${h.name}`} className="flex flex-col gap-vesper-2" data-testid={`preflight-holder-${h.name}`}>
             <Typography variant="copy-sm">
               {h.chip != null ? `Chip ${h.chip}` : `Port ${h.port}`}: <span className="font-vesper-mono">{h.name}</span>
-              {h.model && h.model !== h.name ? <span className="text-vesper-text-secondary"> ({h.model})</span> : h.kind === 'process' || h.kind === 'container' ? <span className="text-vesper-text-secondary"> (a {h.kind})</span> : null}
+              {h.model && h.model !== h.name ? <span className="text-vesper-text-secondary"> ({h.model})</span> : holderWhat(h) ? <span className="text-vesper-text-secondary"> ({holderWhat(h)})</span> : null}
             </Typography>
             {h.stop ? (
               <div className="flex flex-wrap items-end gap-vesper-3">
@@ -247,7 +263,7 @@ function PreflightView({ pf, onStop, canStop }: { pf: Preflight; onStop: (h: Pre
               </Typography>
             ) : (
               <Typography variant="copy-xs" className="text-vesper-text-secondary" data-testid={`preflight-holder-note-${h.name}`}>
-                tt did not start it, so TT-Robotics does not stop it.
+                {h.kind === 'unknown' ? 'TT-Robotics cannot tell what it is, so it does not stop it.' : 'tt did not start it, so TT-Robotics does not stop it.'}
               </Typography>
             )}
           </li>

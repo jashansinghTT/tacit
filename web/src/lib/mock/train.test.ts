@@ -103,7 +103,8 @@ describe('mock /api/robotics train', () => {
     const pf = call<Preflight>('GET', '/api/robotics/serve/preflight?model=' + encodeURIComponent('changh95/GR00T-N1.6-3B-p150'))
     expect(pf).toMatchObject({ ok: false, reason: 'no_free_chip' })
     expect(pf.holders[3]).toMatchObject({ chip: 3, kind: 'claim', stop: null, name: expect.stringMatching(/^tr_.*-tracking12$/) })
-    expect(pf.error?.actions?.map((a) => (typeof a === 'string' ? a : a.command))).toEqual(['tt robotics stop vision', 'tt robotics stop speech', 'tt robotics stop llm'])
+    expect(pf.holders[3].pid).toBe(41003)
+    expect(pf.error?.actions?.map((a) => (typeof a === 'string' ? a : a.kind))).toEqual(['command', 'command', 'command', 'note', 'command'])
     expect(call<StatusResponse>('GET', '/api/robotics/status').free_chips).toEqual([])
   })
 
@@ -117,8 +118,9 @@ describe('mock /api/robotics train', () => {
     expect(chips()[3]).toMatchObject({ free: false, holder: { kind: 'process', name: 'tt-lab', ours: false } })
     expect(call<StatusResponse>('GET', '/api/robotics/status').free_chips).toEqual([])
     const pf = call<Preflight>('GET', '/api/robotics/serve/preflight?model=' + encodeURIComponent('changh95/GR00T-N1.6-3B-p150') + '&chips=3')
-    expect(pf).toMatchObject({ ok: false, reason: 'chip_taken', holders: [{ chip: 3, name: 'tt-lab', kind: 'process', stop: null }], error: { cause: 'Chip 3 is held by tt-lab', actions: [] } })
-    expect(() => call('POST', '/api/robotics/serve', { model: 'changh95/GR00T-N1.6-3B-p150' })).toThrow(expect.objectContaining({ status: 409, code: 'preflight', detail: expect.objectContaining({ next_step: 'tt robotics stop vision' }) }))
+    expect(pf).toMatchObject({ ok: false, reason: 'chip_taken', holders: [{ chip: 3, name: 'tt-lab', kind: 'process', stop: null, pid: 52310 }], error: { cause: 'Chip 3 is held by tt-lab', detail: 'chip 3: tt-lab (pid 52310). tt serve was not started.' } })
+    expect(pf.error?.actions?.[0]).toEqual({ label: "chip 3: tt-lab (pid 52310) is not TT-Robotics' to stop; free it where it was started", kind: 'note', command: null })
+    expect(() => call('POST', '/api/robotics/serve', { model: 'changh95/GR00T-N1.6-3B-p150' })).toThrow(expect.objectContaining({ status: 409, code: 'preflight', detail: expect.objectContaining({ reason: 'no_free_chip' }) }))
   })
 
   it('plays a checkpoint: the command, a task check for cartpole, the video on the box and its URL', () => {
