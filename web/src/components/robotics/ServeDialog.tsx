@@ -221,8 +221,8 @@ function PreflightView({ pf, onStop, canStop }: { pf: Preflight; onStop: (h: Pre
               <div className="flex flex-wrap items-end gap-vesper-3">
                 <CommandBlock command={h.stop} label={`Stop ${h.name}`} className="min-w-0 flex-1" testId={`preflight-stop-command-${h.name}`} />
                 {canStop(h) && (
-                  <Button type="button" size="sm" variant="tertiary" onClick={() => onStop(h)} data-testid={`preflight-stop-${h.name}`}>
-                    Stop {h.name}
+                  <Button type="button" size="sm" variant="tertiary" onClick={() => onStop(h)} aria-label={`Stop ${h.name}`} data-testid={`preflight-stop-${h.name}`}>
+                    Stop
                   </Button>
                 )}
               </div>

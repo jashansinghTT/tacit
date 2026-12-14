@@ -292,13 +292,13 @@ function TryThis() {
         New here? Three things to try
       </Typography>
       <Typography variant="copy-sm" className="text-vesper-text-secondary">
-        The same commands <code className="font-vesper-mono">tt robotics</code> suggests in a terminal, in the order a robot app needs them.
+        The same commands <code className="font-vesper-mono">tt robotics</code> suggests in a terminal, in the order you would run them.
       </Typography>
       <ol className="grid gap-vesper-4 md:grid-cols-3">
         {f.try.map((t, i) => (
           <li key={t.command} className="flex flex-col gap-vesper-2" data-testid={`models-try-${i}`}>
             <Typography as="span" variant="copy-sm">
-              {i + 1}. {t.why}
+              {i + 1}. <span className="inline-block first-letter:uppercase">{t.why}</span>
             </Typography>
             <CommandBlock command={t.command} label={t.why} />
           </li>
