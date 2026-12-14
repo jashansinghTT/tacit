@@ -236,6 +236,21 @@ def test_migrate_dry_run_writes_nothing(user):
     assert old.is_dir() and not (u / ".tt-robotics").exists()
 
 
+def test_migrate_refuses_in_a_checkout_unless_the_home_is_named(user, monkeypatch):
+    """core, 19:02Z on this box: the worktree's tt-robotics is a checkout, whose home is the repository, so `home
+    migrate` copied ~/.tacit and the demo home into the repository. A checkout now needs TT_ROBOTICS_HOME."""
+    u, _ = user
+    old = _legacy_home(u)
+    monkeypatch.setattr(config, "INSTALLED", False)
+    monkeypatch.delenv("TT_ROBOTICS_HOME", raising=False)
+    res = runner.invoke(app, ["home", "migrate"], env={"COLUMNS": "300"})
+    assert res.exit_code == 2 and "This is a source checkout: its home is the repository" in res.stderr
+    assert "TT_ROBOTICS_HOME=~/.tt-robotics tt-robotics home migrate" in res.stderr
+    assert old.is_dir() and not (u / ".tt-robotics").exists()
+    monkeypatch.setenv("TT_ROBOTICS_HOME", str(u / ".tt-robotics"))
+    assert runner.invoke(app, ["home", "migrate"]).exit_code == 0 and (u / ".tt-robotics" / "data" / "skills" / "sk_old").is_dir()
+
+
 def test_nothing_to_migrate_without_an_old_home(user):
     res = runner.invoke(app, ["home", "migrate"])
     assert res.exit_code == 0 and "Nothing to migrate: there is no ~/.tacit here." in res.stderr

@@ -185,6 +185,11 @@ def migrate(src: Path, box, *, move: bool, dry_run: bool = False) -> dict:
     anything is written, when something runs from it."""
     from .. import config
     dst, data = config.HOME, config.DATA
+    if not config.INSTALLED and not os.environ.get("TT_ROBOTICS_HOME"):
+        raise Failure("This is a source checkout: its home is the repository", detail=f"The home here is {tilde(dst)}.",
+                      consequence="Nothing was copied or moved.", code=2,
+                      actions=[f"Name the home to move it into: TT_ROBOTICS_HOME=~/.tt-robotics {prog()} home migrate"
+                               + ("" if move else f" --from {tilde(src)}")])
     if not src.is_dir():
         raise Failure(f"No state directory at {tilde(src)}", code=2)
     if _inside(dst, src) or _inside(src, dst):
