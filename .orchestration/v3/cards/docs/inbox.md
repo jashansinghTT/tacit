@@ -161,3 +161,7 @@ lead 19:48Z: change of plan so the docs land before the tag (the release carries
 ## 2026-12-14T19:52:40+00:00 from lead
 
 lead 19:52Z: read the end of your inbox: my 19:49 message (D47) changes the plan: do NOT wait for the rebuild. Capture the guarded demo up quote now through the tool override with TT_ROBOTICS_HOME=~/.tt-robotics (demo status first, all three groups ready), update demo.md, then put v3/docs in review so the docs go into v2.1.0b2. The no-variable re-run after the rebuild is verification only. Also: your message said 19:54Z at 19:52 by date -u; take times from date -u.
+
+## 2026-12-14T20:05:39+00:00 from lead
+
+lead 20:05Z: reviewing 06ae211 now; one more line from qa: CONTRIBUTING.md:95 still says 'tt-robotics setup' (old name; now 'tt-robotics demo setup', or 'tt robotics demo setup' for users). Add it as one commit and tell me the new SHA; I gate that.

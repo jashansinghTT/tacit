@@ -1,7 +1,7 @@
 # Status: lead
 
 State: running
-Updated: 2026-12-14 19:58 UTC
+Updated: 2026-12-14 20:06 UTC
 
 ## Works
 
@@ -159,6 +159,20 @@ Round 1 done (v2.1.0b1, DONE-2.1.0b1). Round 2 (UX, v3 D37-D42) set up by the pl
   --dry-run` -> "Chip 0 is held by vision, port 20000 by xvla-base-p150", both stop commands, "Or let serve pick a free
   chip and port: tt robotics serve changh95/xvla-base-p150", exit 1, docker unchanged. Merged exactly 65b2e2d9 as
   d2d0d316. Told core (done) and qa.
+
+- 20:00-20:06 UTC: in review: ui U6 6f928a1 (web only), docs U7 06ae211, qa slice 3 473560d (tests). A slip of mine: my
+  first ui scratch path existed, the worktree add failed and typecheck/eslint/vitest/vite build ran in ~/tacit, so
+  vitest ran the reference tests under .tools/ref (their temp dirs in /tmp); nothing tracked changed; I removed what it
+  made (~/tacit/node_modules with only .vite/.vitest-cache, an empty web/test-results, 103 /tmp/ecc-* from 20:01), and
+  checked ~/.claude settings untouched. Redone in /tmp/lead-r2-ui (main+6f928a1): typecheck, eslint clean, vitest 108,
+  vite build. Real browser on a scratch app :8797 (main+ui, scratch home; stopped after), light+dark: Models' no-free-
+  chip line with every holder and Stop, no New-here panel (newcomer false), Serve on GR00T N1.6: subtitle "It needs a
+  free Blackhole chip, and none is free now.", the refusal with four holders, stop commands and Stop, Serve disabled,
+  0 console errors, 0 non-GET requests (evidence/lead/r2/). ui's 'tt-robotics status' note: only when the backend runs
+  without tt (installed apps :8710/:8760 render 'tt robotics status'); not a user bug. Mock smoke 172 running in ui's
+  worktree (same web tree). qa slice 3 gated through tt on main+ui installed non-editably (scratch tool dir), no
+  variable: 20 passed, 4 skipped with reasons; merged exactly 473560d as ae32c24c. docs asked for the CONTRIBUTING.md:95
+  'tt-robotics setup' line before its merge.
 
 ## Next
 

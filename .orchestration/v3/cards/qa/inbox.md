@@ -197,3 +197,7 @@ lead 19:48Z: thanks; the both-taken nit goes to core now (fix before v2.1.0b2). 
 ## 2026-12-14T19:58:08+00:00 from lead
 
 lead 19:58Z: your both-taken nit is fixed on main (d2d0d316): both holders named with stop commands, suggestion without the taken port. Re-check it in your walk when convenient.
+
+## 2026-12-14T20:05:51+00:00 from lead
+
+lead 20:05Z: slice 3 merged exactly 473560d as ae32c24c (my gate: your three files through tt on main+ui installed non-editably, no variable: 20 passed, 4 skipped with their reasons). core fixed R2-F1 (d2d0d316); docs adds the CONTRIBUTING line. ui U6 next, then docs, then the v2.1.0b2 tag and your final pass.
