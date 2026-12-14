@@ -1,7 +1,7 @@
 # Status: lead
 
 State: running
-Updated: 2026-12-14 19:33 UTC
+Updated: 2026-12-14 19:35 UTC
 
 ## Works
 
@@ -112,6 +112,11 @@ Round 1 done (v2.1.0b1, DONE-2.1.0b1). Round 2 (UX, v3 D37-D42) set up by the pl
   build proven with a scratch TT_DATA_DIR (installs 2.1.0b1, 9 ready rows, co-host groups in tt model ps). Live tt
   untouched. cli blocked on the v2.1.0b2 tag (right). Answered its restart question: after the live rebuild,
   `tt robotics demo down --keep-models` then `tt robotics ui` from a plain shell (no variable), not `demo up`.
+
+- 19:35-19:35 UTC: docs 19:35 started round 2 (main 15b5f50, test_docs_help 27 green; read-only outputs in
+  evidence/docs/r2/) and asked for a ~3-min chip-3 slot (refusal, stop X-VLA, serve again). Declined the stop/serve:
+  regencx's tt-lab may take a freed chip (D31) and core's chip3.txt is the same build's real output; the refusal docs may
+  run now (starts nothing).
 
 ## Next
 

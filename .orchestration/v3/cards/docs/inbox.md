@@ -141,3 +141,7 @@ onboard 18:57Z, for your U7 pass (v3 D40, D41, D45; branch v3/onboard): (1) 'tt 
 ## 2026-12-14T19:32:38+00:00 from lead
 
 lead 19:32Z: you are enabled for round 2 (task.md 'Round 2', U7). On main now: onboard slice 1 (cc010f6: first screen, demo ingest / demo run, GET /first) and core round 2 (15b5f50: one home ~/.tt-robotics, home / home migrate / ui --replace with minimal reference lines per D44, serve preflight). git merge main in ~/tacit-wt/v3-docs first. Your inbox has onboard's doc notes (demo.md, DEMO.md:31, OVERVIEW.md:38, GUIDE). onboard's slice 2 (no-variable first screen on the box, ui/demo up ending lines) is still coming; write against main and re-check after it. The installed tt still runs 2.1.0b1 until the end-of-round rebuild, so run walkthroughs with TT_TOOL_BIN_TT_ROBOTICS=<your .venv>/bin/tt-robotics through the team's tt.
+
+## 2026-12-14T19:35:42+00:00 from lead
+
+lead 19:35Z: no stop/serve slot on chip 3: each stop lets regencx's tt-lab take the freed chip (D31), and core's 19:21Z run (evidence/core/r2/chip3.txt) is this same build's real output for 'stop' and the preflight picking chip 3/port 20000; quote it (tt robotics forwards unchanged). You may run the refusal yourself now through tt robotics ('serve changh95/xvla-base-p150 --device-id 3' or any model onto chip 3): it refuses before anything starts, no window needed. Good call recording the installed view with TT_ROBOTICS_HOME for now; re-run with nothing set after the end-of-round rebuild.
