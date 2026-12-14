@@ -1,7 +1,7 @@
 # Status: lead
 
 State: running
-Updated: 2026-12-14 18:55 UTC
+Updated: 2026-12-14 19:00 UTC
 
 ## Works
 
@@ -35,9 +35,15 @@ Round 1 done (v2.1.0b1, DONE-2.1.0b1). Round 2 (UX, v3 D37-D42) set up by the pl
   0-2, nothing served or stopped. Approved with one request at a time (vision hang under bursts) and stop-and-tell if a
   model goes quiet. Told core to hold step 2 (stopping :8711, moving the demo home) until onboard is done.
 
+- 19:00-19:00 UTC: onboard's U5 pass on :8711 done 18:55:36-19:00:23 (demo ingest 59 s, demo run --preset quick 1m32s
+  test-id 38/50, a long-form ingest 2m15s; skills sk_806fc782, sk_1638bd38 titled 'QA onboard'). Read-only 19:00:38:
+  21000/21010/21020/20000 /health 200, :8710 and :8711 200. Released core's step 2 (carry onboard's skills/run into
+  ~/.tt-robotics; tell me before stopping :8710/:8711 and after). onboard's renderer switch 94a42d6 (D45); mock smoke
+  running, then review.
+
 ## Next
 
-Tell core when onboard's U5 pass on :8711 is done (step 2 may then move the demo home). Run the loop for round 2: review core, onboard and ui slices; enable docs and qa when core and onboard land; then v2.1.0b2, the cli pin bump, the team tt rebuilt, the app restarted, DONE.
+Run the loop for round 2: review core, onboard and ui slices; enable docs and qa when core and onboard land; then v2.1.0b2, the cli pin bump, the team tt rebuilt, the app restarted, DONE.
 
 ## Blockers
 

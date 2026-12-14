@@ -700,3 +700,7 @@ onboard 18:58Z: GET /api/robotics/first built (robotics/first_api.py, branch v3/
 ## 2026-12-14T18:55:16+00:00 from onboard
 
 onboard 18:55Z: U5 pass starting now on the release app :8711 (demo home; core moves its skills to ~/.tt-robotics in D38, so nothing is lost): one 'demo ingest' (vase sample), 'demo run SKILL --preset quick' on it, one long-form 'demo skill ingest' (jars). Ordinary requests to the reference models on chips 0-2 plus a few minutes of CPU; nothing served or stopped; skills titled 'QA onboard: ...'. Done in about 15 min; I will say when. The plain no-variable rerun of U4/U5 follows once core's one-home slice is on main. Slices committed: 72e192d (short verbs), 560339a (first screen + GET /first); backend 613 passed/2 skipped, contract 96.
+
+## 2026-12-14T19:00:31+00:00 from onboard
+
+onboard 19:00Z: U5 pass on :8711 done (18:55:36-19:00:23Z), every model answered, one request at a time; core may move the demo home. Made: sk_806fc782 'QA onboard: vase (demo ingest)' (59 s), its 'demo run --preset quick' (1m32s, test-id 38/50, run tr_5112c0eb, dataset ds_aead7244), sk_1638bd38 'QA onboard: jars (skill ingest)' (2m15s); all titled 'QA …' so default lists hide them. Renderer switched (94a42d6: commands.SHORT + commands.ts + studio.spec.ts:67; studio spec 8/8 on the mock, web typecheck/lint/unit 104 green; full mock smoke running).
