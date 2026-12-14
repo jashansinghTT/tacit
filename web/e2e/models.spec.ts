@@ -209,6 +209,19 @@ test('serving an unverified bundle asks first; with every chip held the prefligh
   await expect(page.getByTestId('serve-start')).toBeDisabled()
 })
 
+test('a Serve hovered for a moment reads its preflight ahead: the dialog opens with the answer, no "Checking" line', async ({ page }) => {
+  test.skip(REAL, 'mock data')
+  await page.goto('/')
+  await expect(page.getByTestId('running-table')).toBeVisible()
+  await page.getByTestId(`serve-${N16}`).hover()
+  await page.waitForTimeout(600)
+  await page.getByTestId(`serve-${N16}`).click()
+  const dialog = page.getByTestId('serve-dialog')
+  await expect(dialog).toBeVisible()
+  expect(await dialog.getByTestId('serve-preflight-checking').count()).toBe(0)
+  await expect(dialog.getByTestId('serve-preflight')).toHaveAttribute('data-reason', 'no_free_chip')
+})
+
 test("the Serve dialog's preflight: stop the holder from it, then it names the chip and port, and Serve starts", async ({ page }) => {
   test.skip(REAL, 'mock data')
   test.setTimeout(90_000)

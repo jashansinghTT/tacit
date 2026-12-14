@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // SPDX-FileCopyrightText: 2025-2026 Tenstorrent USA, Inc.
 
+import { useCallback, useEffect, useRef } from 'react'
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { ApiError, request } from './api/client'
 import type { JobFailure, JobV2 } from './api/types'
@@ -414,6 +415,29 @@ export function useRunning() {
 /** What serving `model` would use, or what holds the chips (core's preflight, D39); refetched whenever it is asked for. */
 export function usePreflight(model: string | null) {
   return useQuery({ queryKey: ['robotics', 'preflight', model], queryFn: () => robotics.preflight(model!), enabled: !!model, staleTime: 0, ...missingOk })
+}
+
+/** Reads a model's preflight ahead when a person shows they may serve it (its Serve hovered or focused for a moment), so
+ *  the Serve dialog opens with the answer instead of growing when it arrives (core's first read of a bundle asks tt for
+ *  its plan, about a second). Only on a build that serves the preflight; a pass over many rows reads none. */
+export function usePrefetchPreflight() {
+  const qc = useQueryClient()
+  const has = useApiHas('/api/robotics/serve/preflight')
+  const timer = useRef<number | null>(null)
+  const cancel = useCallback(() => {
+    if (timer.current != null) window.clearTimeout(timer.current)
+    timer.current = null
+  }, [])
+  const soon = useCallback(
+    (model: string) => {
+      cancel()
+      if (has !== true) return
+      timer.current = window.setTimeout(() => void qc.prefetchQuery({ queryKey: ['robotics', 'preflight', model], queryFn: () => robotics.preflight(model), staleTime: 5_000 }), 150)
+    },
+    [cancel, has, qc],
+  )
+  useEffect(() => cancel, [cancel])
+  return { soon, cancel }
 }
 
 /** The first screen's data (`tt robotics --json`, onboard): what runs, the app, and three commands to try. */

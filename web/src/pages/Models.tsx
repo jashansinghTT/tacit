@@ -18,7 +18,7 @@ import { ApiError } from '@/lib/api/client'
 import { copyText } from '@/lib/clipboard'
 import { cn } from '@/lib/cn'
 import { formatDuration } from '@/lib/duration'
-import { ageLabel, chipsLabel, instanceNote, notInThisBuild, runningById, useApiHas, useFirstScreen, useCatalog, useRefreshCatalog, useRunning, useStacks, type CatalogSource, type ModelRow, type RunningModel, type StackInfo } from '@/lib/robotics'
+import { ageLabel, chipsLabel, instanceNote, notInThisBuild, runningById, useApiHas, useFirstScreen, usePrefetchPreflight, useCatalog, useRefreshCatalog, useRunning, useStacks, type CatalogSource, type ModelRow, type RunningModel, type StackInfo } from '@/lib/robotics'
 import { useChips, type Holder } from '@/lib/train'
 import { CommandBlock } from '@/components/ui/CommandBlock'
 import { EmptyState } from '@/components/ui/EmptyPill'
@@ -150,6 +150,7 @@ const ROLE_FILTERS: { key: RoleFilter; label: string }[] = [
 ]
 
 function CatalogTable({ rows, running, checking, onServe }: { rows: ModelRow[]; running: Map<string, RunningModel>; checking: boolean; onServe: (r: ModelRow) => void }) {
+  const ahead = usePrefetchPreflight()
   return (
     <Table label="Robotics models" testId="catalog-table">
       <Head cols={['Model', 'Hardware', 'Size', 'On disk', 'Verified', { sr: 'Serve' }]} />
@@ -187,7 +188,18 @@ function CatalogTable({ rows, running, checking, onServe }: { rows: ModelRow[]; 
                     Checking…
                   </Typography>
                 ) : r.runs_here !== false ? (
-                  <Button type="button" size="xs" variant="subtle" onClick={() => onServe(r)} aria-label={`Serve ${r.name} (${r.id})`} data-testid={`serve-${r.id}`}>
+                  <Button
+                    type="button"
+                    size="xs"
+                    variant="subtle"
+                    onClick={() => onServe(r)}
+                    onMouseEnter={() => ahead.soon(r.id)}
+                    onFocus={() => ahead.soon(r.id)}
+                    onMouseLeave={ahead.cancel}
+                    onBlur={ahead.cancel}
+                    aria-label={`Serve ${r.name} (${r.id})`}
+                    data-testid={`serve-${r.id}`}
+                  >
                     Serve
                   </Button>
                 ) : (
