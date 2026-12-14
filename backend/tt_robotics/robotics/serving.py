@@ -302,7 +302,7 @@ def preflight(model: str, *, device_id=None, port: int | None = None, profile: s
         if taken:
             h = taken[0]
             return refuse("chip_taken", f"Chip {h['chip']} is held by {h['name']}",
-                          "; ".join(f"chip {t['chip']}: {_who(t)}" for t in taken) + ". tt serve was not started.", taken,
+                          "; ".join(f"chip {t['chip']}: {_who(t)}" for t in taken) + ".", taken,
                           [{"label": "Or let serve pick a free chip", "kind": "command",
                             "command": commands.render_robotics("serve", model, port=port, profile=profile)["command"]}])
         chips = want_chips
@@ -332,7 +332,7 @@ def preflight(model: str, *, device_id=None, port: int | None = None, profile: s
                      "command": commands.render_robotics("serve", model, device_id=device_id, port=nxt, profile=profile)["command"]}] if nxt else []
             more.append({"label": "Or let serve pick one", "kind": "command",
                          "command": commands.render_robotics("serve", model, device_id=device_id, profile=profile)["command"]})
-            return refuse("port_taken", f"Port {busy[0]} is in use by {h['name']}", f"port {busy[0]}: {_who(h)}. tt serve was not started.",
+            return refuse("port_taken", f"Port {busy[0]} is in use by {h['name']}", f"port {busy[0]}: {_who(h)}.",
                           [h], more)
         chosen = port
     else:

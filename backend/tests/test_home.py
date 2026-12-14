@@ -16,8 +16,8 @@ from pathlib import Path
 import pytest
 from typer.testing import CliRunner
 
-from tt_robotics import _legacy, board, config, stack
-from tt_robotics.cli import app, home
+from tt_robotics import _legacy, board, config
+from tt_robotics.cli import app
 
 runner = CliRunner()
 
