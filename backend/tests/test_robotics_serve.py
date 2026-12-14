@@ -310,6 +310,17 @@ async def test_a_failed_command_fails_the_job_with_the_command_s_own_card(tt):
     assert snap["result"]["preflight"]["ok"] is True and snap["result"]["preflight"]["chips"] == [0]
 
 
+async def test_a_serve_job_refused_by_the_preflight_names_the_freeing_command(tt):
+    """v3 D39: a job's card is the command's own; each action carries its command (lead, 19:32Z)."""
+    _db()
+    (tt.dir / "box.json").write_text(json.dumps({"ids": [0, 1, 2, 3], "held": {
+        "3": {"kind": "model", "name": "tt-model-xvla-base-p150-default", "model": "xvla-base-p150"}}}))
+    snap = await _done(jobs.run_command(["tt", "robotics", "serve", GR00T, "--device-id", "3", "--json"], "serve"))
+    assert snap["status"] == "failed" and snap["error"]["cause"] == "Chip 3 is held by xvla-base-p150"
+    assert {"label": "Free chip 3", "kind": "command", "command": "tt robotics stop xvla-base-p150"} in snap["error"]["actions"]
+    assert snap["result"]["preflight"]["reason"] == "chip_taken" and tt.serve_calls == []
+
+
 async def test_cancelling_a_command_job_stops_its_process_group(tt, monkeypatch):
     _db()
     monkeypatch.setattr(jobs, "STOP_GRACE_S", 2.0)

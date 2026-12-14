@@ -251,15 +251,20 @@ def _who(h: dict) -> str:
 
 
 def _free_actions(holders: list[dict]) -> list[dict]:
+    """Each holder's freeing command (`failures.action`: label, kind, command), or a note for what TT-Robotics must not
+    stop."""
+    from ..failures import action
     out = []
     for h in holders:
         where = f"chip {h['chip']}" if h.get("chip") is not None else f"port {h['port']}"
-        if h["stop"]:
-            out.append({"label": f"Free {where}", "kind": "command", "command": h["stop"]})
-        else:
-            out.append({"label": f"{where}: {_who(h)} is not TT-Robotics' to stop; free it where it was started", "kind": "note",
-                        "command": None})
+        out.append(action(f"Free {where}", "command", h["stop"]) if h["stop"] else
+                   action(f"{where}: {_who(h)} is not TT-Robotics' to stop; free it where it was started", "note"))
     return out
+
+
+def _cmd_action(label: str, command: str) -> dict:
+    from ..failures import action
+    return action(label, "command", command)
 
 
 def preflight(model: str, *, device_id=None, port: int | None = None, profile: str | None = None, offline: bool = False,
@@ -284,6 +289,9 @@ def preflight(model: str, *, device_id=None, port: int | None = None, profile: s
     doc = {"model": model, "ok": True, "picked": False, "chips": want_chips, "port": port, "need": {"chips": need, "ports": block},
            "summary": "", "holders": [], "reason": None, "error": None, "adds": [], "command": cmd}
 
+    def serve_cmd(**opts) -> str:
+        return commands.render_robotics("serve", model, **opts, profile=profile)["command"]
+
     def refuse(reason: str, cause: str, detail: str, holders: list[dict], more: list[dict] = ()) -> dict:
         doc.update(ok=False, reason=reason, holders=holders, summary=cause,
                    error={"cause": cause, "detail": detail, "consequence": "Nothing was started.",
@@ -297,14 +305,12 @@ def preflight(model: str, *, device_id=None, port: int | None = None, profile: s
         if unknown:
             return refuse("no_such_chip", f"There is no chip {', '.join(map(str, unknown))} on this box",
                           f"This box has chips {', '.join(map(str, ids))}.", [],
-                          [{"label": "Let serve pick a free chip", "kind": "command",
-                            "command": commands.render_robotics("serve", model, port=port, profile=profile)["command"]}])
+                          [_cmd_action("Let serve pick a free chip", serve_cmd(port=port))])
         if taken:
             h = taken[0]
             return refuse("chip_taken", f"Chip {h['chip']} is held by {h['name']}",
                           "; ".join(f"chip {t['chip']}: {_who(t)}" for t in taken) + ".", taken,
-                          [{"label": "Or let serve pick a free chip", "kind": "command",
-                            "command": commands.render_robotics("serve", model, port=port, profile=profile)["command"]}])
+                          [_cmd_action("Or let serve pick a free chip", serve_cmd(port=port))])
         chips = want_chips
     else:
         free = [c for c in ids if c not in held]
@@ -314,7 +320,7 @@ def preflight(model: str, *, device_id=None, port: int | None = None, profile: s
             return refuse("no_free_chip", f"No free chip for {model}" if need == 1 else f"Not {need} free chips for {model}",
                           f"It needs {need} chip{'s' if need > 1 else ''}; " + (
                               "; ".join(f"chip {h['chip']}: {_who(h)}" for h in holders) or "this box has none") + ".",
-                          holders, [{"label": "See what runs", "kind": "command", "command": commands.render_robotics("status")["command"]}])
+                          holders, [_cmd_action("See what runs", commands.render_robotics("status")["command"])])
         doc["picked"] = True
         # tt-model picks the same way but sees only containers; when a process outside docker (or a TT-Robotics run's
         # claim) holds the chip it would take, the pick is passed on so tt serve does not land on a held chip
@@ -328,10 +334,8 @@ def preflight(model: str, *, device_id=None, port: int | None = None, profile: s
         if busy:
             h = _port_holder(busy[0], box, rows, containers)
             nxt = next((q for q in range(port + 1, port + PORT_WALK) if not any(box.port_open(x) for x in range(q, q + block))), None)
-            more = [{"label": "Or use a free port", "kind": "command",
-                     "command": commands.render_robotics("serve", model, device_id=device_id, port=nxt, profile=profile)["command"]}] if nxt else []
-            more.append({"label": "Or let serve pick one", "kind": "command",
-                         "command": commands.render_robotics("serve", model, device_id=device_id, profile=profile)["command"]})
+            more = [_cmd_action("Or use a free port", serve_cmd(device_id=device_id, port=nxt))] if nxt else []
+            more.append(_cmd_action("Or let serve pick one", serve_cmd(device_id=device_id)))
             return refuse("port_taken", f"Port {busy[0]} is in use by {h['name']}", f"port {busy[0]}: {_who(h)}.",
                           [h], more)
         chosen = port
