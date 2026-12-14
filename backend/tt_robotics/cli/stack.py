@@ -127,6 +127,10 @@ def register(app: typer.Typer) -> None:
             out = stack.up(_recipe(recipe), ui, port=port, wait=wait, with_optional=with_optional)
         except Failure as f:
             _fail(ui, f, json_out)
+        from .first_screen import ingest_next, tunnel_note
+        if note := tunnel_note(out.get("url")):   # the first screen's lines (v3 D40, D41)
+            ui.note(note)
+        ui.say(f"Next: {ingest_next()}")
         if json_out:
             emit_json({"ok": True, **out})
 

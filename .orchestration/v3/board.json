@@ -84,7 +84,7 @@
     },
     {
       "id": "cli",
-      "enabled": false,
+      "enabled": true,
       "title": "tt-cli: tt robotics as a thin forwarder to tt-robotics; the team's local integration tt",
       "tickets": [
         "DEVSTACK-675 (tt side)"

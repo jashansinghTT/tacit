@@ -28,9 +28,12 @@ function argvOf(words: string[], args: (string | number | null | undefined)[], o
 
 const out = (argv: string[]): Rendered => ({ command: formatArgv(argv), argv })
 
-/** `tt robotics demo <verb> <args> <--opts>`: a verb of the reference app (v3 D3) */
+/** The common path's short forms (v3 D41): a verb path here is written as its short form, the same command. */
+export const SHORT: Record<string, string> = { 'skill ingest': 'ingest' }
+
+/** `tt robotics demo <verb> <args> <--opts>`: a verb of the reference app (v3 D3); `skill ingest` is written `ingest` */
 export function render(verb: string, args: (string | number | null | undefined)[] = [], opts: Record<string, Opt> = {}): Rendered {
-  return out(argvOf(['tt', 'robotics', 'demo', ...verb.split(' ')], args, opts))
+  return out(argvOf(['tt', 'robotics', 'demo', ...(SHORT[verb] ?? verb).split(' ')], args, opts))
 }
 
 /** `tt robotics <verb> <args> <--opts>` (v3 D11: what the commands renderer writes for the Robotics section). */

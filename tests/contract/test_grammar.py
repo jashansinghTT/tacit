@@ -47,3 +47,11 @@ def test_rendered_commands_name_the_verbs_where_they_live():
     assert commands.render("skill process", "sk_1")["argv"][:4] == ["tt", "robotics", "demo", "skill"]
     assert " ".join(commands.logs("job_1")["argv"][2:3]) in LEAVES   # `tt robotics logs JOB`, top level
     assert " ".join(commands.cancel("job_1")["argv"][2:4]) in LEAVES
+
+
+def test_a_short_form_is_the_same_command_as_its_long_form():
+    """v3 D41: `render` writes `skill ingest` as `demo ingest`; both must exist and take the same parameters."""
+    for long, short in commands.SHORT.items():
+        assert f"demo {short}" in LEAVES, f"tt-robotics demo {short} does not exist"
+        assert [p.name for p in LEAVES[f"demo {short}"]] == [p.name for p in LEAVES[f"demo {long}"]]
+        assert commands.render(long, "x")["argv"] == ["tt", "robotics", "demo", *short.split(), "x"]

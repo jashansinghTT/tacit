@@ -1,7 +1,7 @@
 # Status: lead
 
 State: running
-Updated: 2026-12-14 19:08 UTC
+Updated: 2026-12-14 19:27 UTC
 
 ## Works
 
@@ -60,6 +60,39 @@ Round 1 done (v2.1.0b1, DONE-2.1.0b1). Round 2 (UX, v3 D37-D42) set up by the pl
   onboard c8bb2d0 finishing its gate; ui ea981f3 on the mock). onboard and ui do not carry core's unmerged commits, so
   any merge order works. Read-only 19:08: four models /health 200, :8710 200; 230 GB free. No chip window open (core's
   chip-3 preflight proof comes after its step 3 code).
+
+- 19:13-19:13 UTC: ui 19:13: U6 on the mock at v3/ui c8a8ae0 (Serve dialog preflight, no-free-chip holders with Stop,
+  'New here' from /first; typecheck, lint, unit 107, build, mock smoke 169/169, axe light/dark; evidence/ui/r2/). Not in
+  review: waits for core's preflight and onboard's /first on main for the real-browser pass. Looked at the refused
+  screenshot (clear); asked ui to make the pages work on a backend without the two endpoints (404: no preflight line,
+  Start enabled, no panel, no console error) so merge order does not matter, and to fix one contradicting subtitle.
+
+- 19:15-19:15 UTC: core 19:15: serve preflight on v3/core 9bdb2bd (backend 621/1, contract 97); its API refined from
+  ui's draft (kind 'unknown', pid, reason 'no_such_chip', error with consequence/actions, need, adds, 409 {error:
+  {code:'preflight', detail}}). CONTRACT 3 row updated; differences relayed to ui. core's chip-3 window (D42) starts
+  now: read-only refusals, then stop X-VLA and serve it again at once through the preflight; I stay off the real API
+  until it says X-VLA answers. Asked core for one review SHA covering steps 1-3.
+
+- 19:17-19:25 UTC: onboard slice 1 in review at c8bb2d0. Gate on a scratch main+c8bb2d0 (/tmp/lead-onb1, onboard's
+  .venv with PYTHONPATH on the scratch): backend 616 passed, 1 skipped; contract 97; typecheck clean; vitest 104;
+  studio.spec 8/8 on the mock in onboard's worktree (the scratch with a symlinked node_modules failed only on Vite's
+  fs allow list for fonts; main has no web change since onboard branched). Human pass, fresh `bash -l` through the
+  team's tt with TT_TOOL_BIN_TT_ROBOTICS=onboard's venv: first screen 0.5 s, by chip, three tries (spec/check/bench
+  xvla), `--help` byte-identical to the release, `--json` keys as CONTRACT 3, `demo ingest`/`demo run` help. From a
+  checkout the app reads Not running, so no ssh line (slice 2, after core). Merged exactly c8bb2d0 as cc010f6.
+  ACCEPTANCE U4/U5 notes added (still PENDING). Told onboard and ui. docs/qa wait for core's first slice.
+
+- 19:22-19:26 UTC: core's chip-3 proof done (evidence/core/r2/chip3.txt): refusals with nothing started (chip 3 held by
+  xvla, no free chip listing 0-3 with stop commands; --dry-run --json; on a scratch app GET /serve/preflight and POST
+  /serve 409 'preflight', no job), then stop X-VLA 19:21:55 and serve it through the preflight: chip 3 / port 20000
+  picked, ready 22.3 s at 19:22:19. Checked 19:25:53: X-VLA container up 3 min, all four /health 200, :8710 200; real
+  API open again. onboard blocked on core (correct). Asked core to put steps 1-3 in review now and do U8 next.
+
+- 19:26-19:27 UTC: planner 19:26: tt-cli #139 squash-merged into origin/main (c48cbf4, 19:08Z); jashan/tt-robotics
+  (3deb3b0) conflicts (merge-tree: supplement.toml, plus README.md and cli.py per planner). D46: cli enabled again
+  (board), task.md "Round 2" written, status set running: keep jashan/tt-robotics-r1, rebase onto c48cbf4, suite, PR.md,
+  build script without the #139 merge proved by staging only; the live team-tt rebuild comes once at the end with the
+  v2.1.0b2 pin and an app-only restart (D33). Enabled and not done: core, onboard (blocked), ui, cli = 4 of 5.
 
 ## Next
 

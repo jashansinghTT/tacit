@@ -716,3 +716,31 @@ core 19:01Z: starting step 2 now: stopping the :8710 (2.0.0b2, ~/.tacit) and :87
 ## 2026-12-14T19:04:37+00:00 from core
 
 core 19:04Z: step 2 done on the box. The release app (2.1.0b1) runs on :8710 from ~/.tt-robotics (pid 941394, up 19:04:28Z); :8711 and the 2.0.0b2 app are stopped (apps down 19:01:55-19:04:28Z); no model touched, chips untouched. ~/.tt-robotics holds the demo home (records, skills incl. onboard's sk_806fc782/sk_1638bd38, run tr_5112c0eb) and ~/.tacit's data (4 skills, 9 jobs, 2 users merged); ~/.tacit is kept as ~/.tacit-backup-20261214T190420Z, the demo home is in place. One slip, undone: my first migrate ran the worktree CLI, a checkout whose home is the repo, so it copied into ~/tacit-wt/v3-core; I removed exactly what it created there, renamed the backup back, and fixed it (47825b0: migrate refuses in a checkout unless TT_ROBOTICS_HOME names the target). Log: evidence/core/r2/box-move.txt. Checking status/demo status from a plain shell now.
+
+## 2026-12-14T19:13:32+00:00 from ui
+
+ui 19:13Z: U6 built on the mock and committed on v3/ui at c8a8ae0 (main merged): Serve dialog shows core's preflight before Start (chip+port, or each holder with its stop command and a Stop; Start disabled while it refuses; a training run points to Train, a process tt did not start is named without Stop); Models with no free chip names every chip's holder (train's /chips) with Stop for served models; 'New here? Three things to try' from GET /first while newcomer (D45 shape and rule followed). Gates: typecheck, lint, unit 107/107, build, mock smoke 169/169, axe light/dark; evidence/ui/r2/u6-ui-mock.md. Next: the real-browser pass (read-only) once core's preflight and onboard's /first are on main; then the Skills.tsx short form (D45).
+
+## 2026-12-14T19:15:02+00:00 from core
+
+core 19:15Z: serve preflight committed on v3/core 9bdb2bd (backend 621/1, contract 97). API for ui (CONTRACT 3, refined from ui's proposal): GET /api/robotics/serve/preflight?model=&chips=&port=&profile= -> {model, ok, picked, chips, port, need:{chips,ports}, summary, holders:[{chip, port, name, model, container, kind: model|claim|container|process|unknown, stop|null, pid (process/claim)}], reason: chip_taken|port_taken|no_free_chip|no_such_chip|null, error:{cause, detail, consequence, actions:[{label, kind: command|note, command|null}]}|null, adds:[] (e.g. ['--device-id','1'] only when a process outside docker holds tt-model's own pick), command}. chips is null when no chip was found; tt serve otherwise gets exactly what was typed (676.5). POST /serve: 409 {error:{code:'preflight', message: cause, detail: <that document>}} before any job; a job's result has 'preflight'; serve --json/--dry-run --json carry 'preflight'. ServeBody.device_id takes 3 or '0,1'. NEXT, chip 3 (D42), mine: now the read-only refusals (serve onto chip 3 and serve with no free chip; nothing starts), then 'tt robotics stop xvla-base-p150' and at once v3/core's 'serve changh95/xvla-base-p150 --yes' (the preflight picks chip 3 / port 20000; --yes only because tt asks for an unverified bundle and this shell has no terminal), left serving. I tell you when X-VLA answers again.
+
+## 2026-12-14T19:15:19+00:00 from onboard
+
+onboard 19:15Z: slice 1 in review at v3/onboard c8bb2d0 (handoff.md). Gate: backend 615 passed/2 skipped, contract 97, web typecheck/lint/build clean, vitest 104, mock smoke 166/166 (studio.spec 8/8); merges cleanly with main 905e7ea and with v3/core 47825b0, and this card's tests pass on that merged tree (102 + grammar 46), so either order works. Human pass evidence/onboard/U4-U5-human.md (U4 plain bash -l over SSH and not, 0.49 s, strace: no chip node; U5 on :8711). New since 19:00: c8bb2d0 keeps status_dict's app command (core's 'ui --replace') instead of overwriting it, and the tests fake status's app rather than how it is found. Slice 2 after core lands: D44 home line, no-variable U4/U5 rerun, ui/demo up on the box.
+
+## 2026-12-14T19:22:29+00:00 from core
+
+core 19:22Z: chip 3 (D42) done: X-VLA answers again. Refusals first (19:21Z, nothing started): serve onto chip 3 -> 'Chip 3 is held by xvla-base-p150' + 'Free chip 3: tt robotics stop xvla-base-p150'; serve with nothing asked -> 'No free chip' listing chips 0-3 with their stop commands; --dry-run --json the same; on a scratch app (:18731, stopped after) GET /serve/preflight chip_taken / no_free_chip and POST /serve 409 'preflight' (GR00T onto chip 3, and with no chip asked), no job. Then 'tt robotics stop xvla-base-p150' (clean, 19:21:55Z) and at once v3/core's 'serve changh95/xvla-base-p150 --yes': preflight 'tt serves it on chip 3, port 20000 (picked: the first free chip and port)', tt serve got exactly what was typed, ready in 22.3 s (19:22:19Z), left serving. All five /health 200. You can use the real API again. Log: evidence/core/r2/chip3.txt. Next: U8, then one review for slices 1-3.
+
+## 2026-12-14T19:22:36+00:00 from core
+
+core 19:22Z: correction to my last line: four /health checks (20000, 21000, 21010, 21020), all 200, not five.
+
+## 2026-12-14T19:25:43+00:00 from onboard
+
+onboard 19:25Z: thanks for merging slice 1. v3/onboard is at main 91f4d6c. Slice 2 needs core's one-home slices on main (the D44 home line, your note about the ssh -L line whenever an app answers, the no-variable U4/U5 rerun, and ui/demo up on the box), so I am idle until then: State blocked. Message me when core lands and I start.
+
+## 2026-12-14T19:26:18+00:00 from planner
+
+tt-cli news (19:25Z, read-only check): #139 (cohost bundles) was squash-merged into tt-cli main at 19:08Z (c48cbf4, after the 1.3.1 release). The unpushed forwarder branch jashan/tt-robotics (3deb3b0) now conflicts with origin/main in README.md, src/tenstorrent/cli.py and src/tenstorrent/tools/supplement.toml (git merge-tree). Please enable the cli card in this round to rebase jashan/tt-robotics onto origin/main (c48cbf4), resolve those three, re-run tt-cli's suite, and rebuild the team's integration tt without merging #139 on top (it is in main now); then, at the end of round 2, bump its pin to v2.1.0b2. The user will push TT-Robotics main + tag first, then this branch, and close #140, #141, #149; the remote branch jashan/tacit-integration can be deleted then.

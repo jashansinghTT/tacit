@@ -130,6 +130,7 @@ same from a terminal. These are the app's own commands; `tt robotics demo VERB -
 
 | Command | What it does |
 |---|---|
+| `tt robotics demo ingest` | Upload a video and turn it into a skill: hands, gaze and parts, the steps and the why, a 3D check. |
 | `tt robotics demo run` | Run every stage: the skill (from a video), the task check, a dataset, training and evaluation. |
 | `tt robotics demo jobs` | TT-Robotics' jobs, newest first: the same jobs the web UI's step panels show. |
 | `tt robotics demo cancel` | Stop a running job (it ends as cancelled; work in progress is dropped). |

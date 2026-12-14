@@ -64,7 +64,7 @@ test('Start with a sample records the expert and consent and opens the pipeline'
   await page.getByTestId('new-expert').locator('input').fill('Ana Ruiz')
   await page.getByTestId('new-consent').click()
   // the command it is the same as, from the backend's preview
-  await expect(page.getByTestId('new-command').getByTestId('command')).toHaveText(/^tt robotics demo skill ingest .+ --title 'Kit a bracket set' --expert 'Ana Ruiz' --consent$/)
+  await expect(page.getByTestId('new-command').getByTestId('command')).toHaveText(/^tt robotics demo ingest .+ --title 'Kit a bracket set' --expert 'Ana Ruiz' --consent$/)
   await page.getByTestId('new-start').click()
   await expect(page.getByTestId('page-skill')).toBeVisible()
   await expect(page.getByTestId('page-title')).toHaveText('Kit a bracket set')

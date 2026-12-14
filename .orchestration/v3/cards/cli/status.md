@@ -1,7 +1,7 @@
 # Status: cli
 
-State: done
-Updated: 2026-12-10 23:50 UTC
+State: running
+Updated: 2026-12-14 19:26 UTC
 
 ## Works
 
@@ -12,8 +12,7 @@ Updated: 2026-12-10 23:50 UTC
 
 ## Next
 
-- 23:50 UTC, qa: final-pass window on chips 0-2 over (23:41-23:50). Demo stack back from the demo home with release 2.1.0b1: vision chip 0 :21000-21003, speech chip 1 :21010-21012, gpt-oss chip 2 :21020/v1, all ready; app :8711; X-VLA on chip 3 untouched. No chip holds are active; cli held off for the window and has nothing scheduled on any chip.
-- Nothing left on the branch: the final pin (v2.1.0b1 = 1e4a07f) is in `3deb3b0`. If the tag is remade before it is pushed, one commit updates `golden_version`. Refreshes of the team's tt are the lead's (`TT_ROBOTICS_REF=<sha> ~/.local/share/tt-robotics-v3/build-integration.sh staging|live`, staging proven with a scratch TT_DATA_DIR, D33). Reachable by message.
+Round 2 (lead, D46): task.md "Round 2": rebase jashan/tt-robotics onto origin/main c48cbf4 (#139 in main), staging build; the pin bump to v2.1.0b2 at the end of the round.
 
 ## Blockers
 

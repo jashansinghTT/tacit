@@ -6,13 +6,17 @@
 
 ## v3 round 2: an easy user flow (in progress)
 
-Updated: 2026-12-14 19:05 UTC by the lead (tt-robotics-v3-lead)
+Updated: 2026-12-14 19:25 UTC by the lead (tt-robotics-v3-lead)
 
 The user tested v2.1.0b1 on 2026-12-14 and asked the team to fix what makes the flow hard for a new user: one home and
 one app (`status` showed the old app unless `TT_ROBOTICS_HOME` was set), a serve preflight (serve onto a busy chip planned
 and exited 0), a first screen for `tt robotics`, short verbs for the reference app. Plan: `.orchestration/v3/PLAN.md`
 "Round 2"; decisions v3 D37-D42; checks ACCEPTANCE U1-U8. Cards: core, onboard, ui (docs, qa staged). The demo stack stays
 up. Ends with a local `v2.1.0b2`.
+
+**Merged:** onboard slice 1 (main cc010f6): `tt robotics` alone prints a first screen (what runs by chip, the app's
+address, three commands to try; `--help` unchanged) and `demo ingest VIDEO` / `demo run SKILL` with short "Next:" lines.
+In progress: core (one home, serve preflight; chip-3 proof now), ui (U6 on the mock), onboard slice 2 after core.
 
 **Runs where (19:05 UTC):** core, onboard and ui are building their first slices (none merged yet). One app now:
 the release (2.1.0b1) on :8710 from `~/.tt-robotics` (core's step 2, 19:01:55-19:04:28; the demo home's records and

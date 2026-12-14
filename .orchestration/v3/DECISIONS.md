@@ -368,3 +368,11 @@ Numbered, newest last, one paragraph each: what was decided and why. Cite them a
     the Skills page's static example; qa updates its v2 new-skill check in its pass. onboard may also end
     `cli/stack.py`'s `up` with the URL and `ssh -L` lines and the short "Next:" (D40, D41). Why: a newcomer should
     see one name for a step in the terminal, the docs and the browser.
+
+46. **cli rebases onto tt-cli main now; the team's tt is rebuilt once, at the end (lead, 2026-12-14).** #139 landed in
+    tt-cli `origin/main` (c48cbf4) at 19:08Z, so `jashan/tt-robotics` (3deb3b0, unpushed) conflicts with it. The cli
+    card is enabled again to rebase onto c48cbf4, resolve README.md, cli.py and supplement.toml, re-run tt-cli's suite,
+    and change the integration build to stop merging #139 on top, proved with a staging build only. The live team tt is
+    rebuilt once, at the end of round 2, together with the pin bump to `v2.1.0b2`, followed by a restart of only the
+    reference app (D33). Why: the user pushes TT-Robotics main and its tag first, then this branch, which must apply
+    cleanly on tt-cli main; one rebuild instead of two keeps the running app and the cards' tt steady during the round.
