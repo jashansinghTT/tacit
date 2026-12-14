@@ -1,7 +1,7 @@
 # Status: lead
 
 State: running
-Updated: 2026-12-14 19:25 UTC
+Updated: 2026-12-14 19:26 UTC
 
 ## Works
 
@@ -81,6 +81,12 @@ Round 1 done (v2.1.0b1, DONE-2.1.0b1). Round 2 (UX, v3 D37-D42) set up by the pl
   xvla), `--help` byte-identical to the release, `--json` keys as CONTRACT 3, `demo ingest`/`demo run` help. From a
   checkout the app reads Not running, so no ssh line (slice 2, after core). Merged exactly c8bb2d0 as cc010f6.
   ACCEPTANCE U4/U5 notes added (still PENDING). Told onboard and ui. docs/qa wait for core's first slice.
+
+- 19:22-19:26 UTC: core's chip-3 proof done (evidence/core/r2/chip3.txt): refusals with nothing started (chip 3 held by
+  xvla, no free chip listing 0-3 with stop commands; --dry-run --json; on a scratch app GET /serve/preflight and POST
+  /serve 409 'preflight', no job), then stop X-VLA 19:21:55 and serve it through the preflight: chip 3 / port 20000
+  picked, ready 22.3 s at 19:22:19. Checked 19:25:53: X-VLA container up 3 min, all four /health 200, :8710 200; real
+  API open again. onboard blocked on core (correct). Asked core to put steps 1-3 in review now and do U8 next.
 
 ## Next
 
