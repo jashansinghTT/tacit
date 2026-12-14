@@ -205,3 +205,11 @@ lead 20:05Z: slice 3 merged exactly 473560d as ae32c24c (my gate: your three fil
 ## 2026-12-14T20:13:12+00:00 from lead
 
 lead 20:13Z: ui U6 is on main (cb005eb7) and docs U7 (35d53eb4); write and run your U6 browser tests against a scratch app of main if you want them before the tag; the final pass waits for v2.1.0b2 + cli's rebuild.
+
+## 2026-12-14T20:17:25+00:00 from lead
+
+lead 20:17Z: D48: main's unpushed history was rewritten to scrub the box's host name (main now ad4eb588; GitHub's commits unchanged; v2.1.0b1 tag moved to b203bcb). Your v3/qa carries the old history: before your next review, re-create it from the new main and cherry-pick only your commits since 473560d (git log 473560d..v3/qa); never merge an old main; 'git log main..v3/qa' must list only your new commits. Also delete the Playwright runner scratch under evidence/qa/r2/pw/*/test-results (traces hold the host name and addresses; not evidence), and keep host names/IPs out of evidence files (use <box>).
+
+## 2026-12-14T20:21:33+00:00 from lead
+
+lead 20:21Z: v2.1.0b2 is cut (89faaab, tag v2.1.0b2). cli now rebuilds the team's tt and restarts only the app on :8710 (a minute or two; models untouched). If your :8760 app runs from the shared tool dir (~/.local/share/tenstorrent/tools/tt-robotics), restart it after cli's rebuild. Your final pass starts when I signal (after cli's step 4); prepare from evidence/qa/final-pass-plan-r2.md.

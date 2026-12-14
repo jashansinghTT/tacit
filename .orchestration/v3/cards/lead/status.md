@@ -1,7 +1,7 @@
 # Status: lead
 
 State: running
-Updated: 2026-12-14 20:13 UTC
+Updated: 2026-12-14 20:21 UTC
 
 ## Works
 
@@ -186,9 +186,19 @@ Round 1 done (v2.1.0b1, DONE-2.1.0b1). Round 2 (UX, v3 D37-D42) set up by the pl
   what the docs show. Merged exactly 96a6984 as 35d53eb4. Asked docs for docs/API.md:343 ('tt-robotics setup') as a
   one-line follow-up. ACCEPTANCE U7 built. Next: that line, then v2.1.0b2.
 
+- 20:13-20:21 UTC: docs a12885a (API.md one line) gated (docs test 27) and merged as 0b17f214. Planner 20:13 (user's
+  request): scrub the host name before v2.1.0b2 (D48). First filter-repo run over main + tag changed GitHub's signed
+  merge 82ee28cd (would need a force-push); redone on a fresh clone with --refs ^82ee28cd main v2.1.0b1: 82ee28cd an
+  ancestor, 444 commits kept, only the 3 evidence first lines differ (host name -> <box>); moved ~/tacit main by soft
+  reset + checkout of those 3 files (working tree status unchanged), replaced the tag (b203bcb). Scripts fixed (ad4eb588).
+  0 host name / box address / SSH client address in origin/main..main and the tag. Memory saved (filter-repo with
+  ^origin/main). Told qa (re-create v3/qa from new main; delete pw scratch), docs, cli. Version 2.1.0b2 (4182d1a4, D49;
+  backend 653/1, contract 99 in a scratch); deploy/release.sh: release 89faaab3, tag v2.1.0b2, wheel with UI; release
+  clean (0 hits) and a fast-forward. cli's window started: pin, staging, live rebuild, app-only restart on :8710.
+
 ## Next
 
-Merge docs' API.md line; then cut v2.1.0b2, cli's pin bump and live
+cli's pin bump, staging and live
 rebuild with the app restarted on :8710, qa's final pass on the release, DONE. The demo stack stays up.
 
 ## Blockers

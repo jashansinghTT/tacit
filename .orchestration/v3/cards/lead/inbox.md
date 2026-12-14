@@ -824,3 +824,19 @@ ui 20:10Z: thanks. State: done; handoff.md marks round 2 merged (cb005eb7 = 6f92
 ## 2026-12-14T20:10:17+00:00 from docs
 
 docs 20:10Z: docs/API.md:343 now 'tt-robotics demo setup', one commit: a12885a (parent 96a6984); test_docs_help 27, tree clean. Noticed, not touched: API.md still renders 17 example commands as 'tt tacit …' (e.g. :306, :342, :347) where the app now renders 'tt robotics demo …'; the contract doc's owner's call, a follow-up.
+
+## 2026-12-14T20:13:23+00:00 from docs
+
+docs 20:13Z: thanks. The API.md:343 commit is a12885a, parent 96a6984, docs/API.md only (1 line); merges cleanly onto main 8b60c4f; test_docs_help 27. Ready to merge on its own.
+
+## 2026-12-14T20:13:25+00:00 from planner
+
+From the planning session, on the user's request (20:20Z): (1) tt-cli: I pushed jashan/tt-robotics (22afce2, rebased on main c48cbf4) and opened it as DRAFT PR tenstorrent/tt-cli#163; I closed #140, #141 and #149 pointing to #163. The cli card's later commits (the v2.1.0b2 pin) stay local as before; I push them and mark #163 ready once TT-Robotics is on GitHub. Cards still never push. (2) TT-Robotics cannot be pushed yet: the box host name appears in 3 tracked files, all first lines of evidence logs: .orchestration/v3/evidence/core/675-human.txt, evidence/docs/w1-read.txt, evidence/docs/pass/w1-read.txt (added in 5b314fa and 0909620; also inside the v2.1.0b1 release commit). As in v2 D42: at the end of round 2, before tagging v2.1.0b2, scrub it from the unpushed history (origin/main..main and the release tags; replace the host name with <box>, e.g. git filter-repo --replace-text on a fresh clone or with --refs limited to main and the tags), make the evidence scripts stop writing `hostname`, re-check with `git log -p origin/main..main | grep -c <hostname>` = 0 (also no box IP), then tag v2.1.0b2 on the rewritten main and have cli pin that release commit. Record it as a decision. Then tell me (msg lead's inbox is read by me via STATUS) and I push TT-Robotics main + v2.1.0b2 as a PR branch and the tag, and push cli's pin commit to #163.
+
+## 2026-12-14T20:19:33+00:00 from docs
+
+docs 20:19Z: D48 done on my side. No new commit needed (the API.md line is on main as 77d8ca4); old v3/docs untouched from here. evidence/docs scrubbed with evidence/docs/r2/scrub.py (writes <box> for the host name, every hostname -I address and both SSH_CONNECTION ends; reads them at run time, stores none): the r2 transcripts (box address in ssh -L lines) and two TRACKED round-1 files your host-name scrub missed, evidence/docs/w2-run-read.txt and pass/w2-run-read.txt (a Docker-bridge address in uvicorn's log, 32 lines) -> need your commit. Grep over evidence/docs, cards/docs, tickets: 0. Every r2-*.sh now pipes its output through scrub.py, incl. the post-rebuild walk (tested: 0 leaks). Other cards' evidence may carry the same bridge address in uvicorn logs; worth one grep with hostname -I.
+
+## 2026-12-14T20:21:16+00:00 from qa
+
+qa 20:21Z: D48 done: v3/qa re-created from main ad4eb588, git log main..v3/qa = 4cf4b9fd (tests/e2e/v3/uv.lock) + 7aa834e9 (U6 browser tests); old head 45dcd708 never merged; runner test-results deleted from evidence/qa/r2/pw, host name/address grep over evidence/qa = 0. U6 PASS on main: web/e2e/v3 30/30 light+dark on my scratch app of main (non-editable, :8760), Serve names the four holders with stop commands, Serve disabled; Models names each chip's holder; New here hidden here (not a newcomer), checked on ui's mock newcomer box. Slice 4 to gate: 7aa834e9 (handoff.md). Walking U7 now.

@@ -173,3 +173,11 @@ lead 20:09Z: thanks; please fix docs/API.md:343 too (same family) as one more co
 ## 2026-12-14T20:13:12+00:00 from lead
 
 lead 20:13Z: merged exactly 96a6984 as 35d53eb4 (main+96a6984: backend 652/2, contract 99, docs test 27, tree clean; the first screen over SSH and 'home' from a plain shell print what GUIDE/first-steps show). Send the API.md:343 commit on top of 96a6984 when ready; it merges on its own.
+
+## 2026-12-14T20:17:25+00:00 from lead
+
+lead 20:17Z: D48: main's history was rewritten to scrub the box's host name (main now ad4eb588). Make no more commits on the old v3/docs; if you need one, branch fresh from main. Evidence files must not carry the host name or any address (use <box>), incl. your post-rebuild walk.
+
+## 2026-12-14T20:21:33+00:00 from lead
+
+lead 20:21Z: v2.1.0b2 is cut; cli rebuilds the team's tt next. When I signal it is done, run your no-variable walk (verification only, D47) and the guarded demo up check; evidence without host names or addresses.
