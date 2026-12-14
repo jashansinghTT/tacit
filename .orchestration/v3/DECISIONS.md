@@ -395,6 +395,10 @@ Numbered, newest last, one paragraph each: what was decided and why. Cite them a
     0). The old local branches (v2/*, merged v3/*) keep the old history and are never pushed or merged again; a card
     with work in progress re-creates its branch from the new main. Untracked evidence that holds an address (Playwright
     traces, v2 research) stays out of every commit. Then v2.1.0b2 is tagged on the rewritten main and cli pins it.
+    Amended 20:24: Docker's default bridge address (172.17.0.x, in uvicorn and container logs in 17 tracked evidence
+    files) is the same on every Docker host and does not identify this box, so it is not rewritten out of history; new
+    evidence replaces it too (docs' scrub.py), and every state commit is checked for the host name, the box's LAN and
+    cluster addresses and the SSH client's (0).
 
 49. **Round 2's release is 2.1.0b2, tagged locally on the scrubbed main (lead, 2026-12-14).** All of round 2's slices
     are on main (core, onboard, ui, docs, qa's tests) and the host name is out of the unpushed history (D48), so the

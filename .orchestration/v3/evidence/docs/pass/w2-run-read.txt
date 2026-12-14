@@ -46,25 +46,25 @@ $ tt robotics status --json | python3 -c "import json,sys; d=json.load(sys.stdin
 $ tt robotics logs xvla-base-p150 --tail 8
 # 22:02:18Z
    Running: docker logs --tail 8 tt-model-xvla-base-p150-default
-INFO:     172.17.0.1:44962 - "POST /predict HTTP/1.1" 200 OK
-INFO:     172.17.0.1:44962 - "POST /predict HTTP/1.1" 200 OK
-INFO:     172.17.0.1:44962 - "POST /predict HTTP/1.1" 200 OK
-INFO:     172.17.0.1:44962 - "POST /predict HTTP/1.1" 200 OK
-INFO:     172.17.0.1:44962 - "POST /predict HTTP/1.1" 200 OK
-INFO:     172.17.0.1:44962 - "POST /predict HTTP/1.1" 200 OK
-INFO:     172.17.0.1:39910 - "GET /health HTTP/1.1" 200 OK
-INFO:     172.17.0.1:39918 - "GET /health HTTP/1.1" 200 OK
+INFO:     <box>:44962 - "POST /predict HTTP/1.1" 200 OK
+INFO:     <box>:44962 - "POST /predict HTTP/1.1" 200 OK
+INFO:     <box>:44962 - "POST /predict HTTP/1.1" 200 OK
+INFO:     <box>:44962 - "POST /predict HTTP/1.1" 200 OK
+INFO:     <box>:44962 - "POST /predict HTTP/1.1" 200 OK
+INFO:     <box>:44962 - "POST /predict HTTP/1.1" 200 OK
+INFO:     <box>:39910 - "GET /health HTTP/1.1" 200 OK
+INFO:     <box>:39918 - "GET /health HTTP/1.1" 200 OK
 [exit 0]
 
 $ tt robotics logs whisper --tail 5
 # 22:02:18Z
    whisper runs in the co-host speech: this is the co-host's log, every member's lines
    Running: docker logs --tail 5 tt-model-cohost-speech-blackhole-p150.speech
-INFO:     172.17.0.1:36272 - "GET /v1/models HTTP/1.1" 200 OK
-INFO:     172.17.0.1:59314 - "GET /v1/models HTTP/1.1" 200 OK
-INFO:     172.17.0.1:36288 - "GET /v1/models HTTP/1.1" 200 OK
-INFO:     172.17.0.1:59320 - "GET /v1/models HTTP/1.1" 200 OK
-INFO:     172.17.0.1:32812 - "GET /health HTTP/1.1" 200 OK
+INFO:     <box>:36272 - "GET /v1/models HTTP/1.1" 200 OK
+INFO:     <box>:59314 - "GET /v1/models HTTP/1.1" 200 OK
+INFO:     <box>:36288 - "GET /v1/models HTTP/1.1" 200 OK
+INFO:     <box>:59320 - "GET /v1/models HTTP/1.1" 200 OK
+INFO:     <box>:32812 - "GET /health HTTP/1.1" 200 OK
 [exit 0]
 
 $ tt robotics logs xvla-base-p150 --tail 3 --json
@@ -72,9 +72,9 @@ $ tt robotics logs xvla-base-p150 --tail 3 --json
 {
   "name": "xvla-base-p150",
   "lines": [
-    "INFO:     172.17.0.1:44962 - \"POST /predict HTTP/1.1\" 200 OK",
-    "INFO:     172.17.0.1:39910 - \"GET /health HTTP/1.1\" 200 OK",
-    "INFO:     172.17.0.1:39918 - \"GET /health HTTP/1.1\" 200 OK"
+    "INFO:     <box>:44962 - \"POST /predict HTTP/1.1\" 200 OK",
+    "INFO:     <box>:39910 - \"GET /health HTTP/1.1\" 200 OK",
+    "INFO:     <box>:39918 - \"GET /health HTTP/1.1\" 200 OK"
   ],
   "command": "docker logs --tail 3 tt-model-xvla-base-p150-default"
 }
