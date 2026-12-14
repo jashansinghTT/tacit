@@ -1,11 +1,17 @@
 # Status: lead
 
 State: running
-Updated: 2026-12-14 18:37 UTC
+Updated: 2026-12-14 18:38 UTC
 
 ## Works
 
 Round 1 done (v2.1.0b1, DONE-2.1.0b1). Round 2 (UX, v3 D37-D42) set up by the planning session.
+
+- 18:37-18:38 UTC: first loop of round 2. Read PLAN "Round 2", D37-D42, ACCEPTANCE U1-U8, board (core, onboard, ui
+  enabled; chips 0-2 lead, 3 core). No STOP/DONE (round-1 marker kept as DONE-2.1.0b1). core, onboard, ui started at
+  18:37:52, each on step 1; nothing in review; no messages but the planner's. Read-only 18:38: 21000/21010/21020/20000
+  /health 200; :8710 (2.0.0b2, pid 4189498) and :8711 (release, pid 150580) both 200; X-VLA, vision, speech, LLM up 3
+  days; 235 GB free. Main checkout: the contract fixtures are clean again; an untracked cache/ remains (U8, core's).
 
 ## Next
 

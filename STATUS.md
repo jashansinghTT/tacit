@@ -6,13 +6,18 @@
 
 ## v3 round 2: an easy user flow (in progress)
 
-Updated: 2026-12-14 18:37 UTC by the planning session
+Updated: 2026-12-14 18:38 UTC by the lead (tt-robotics-v3-lead)
 
 The user tested v2.1.0b1 on 2026-12-14 and asked the team to fix what makes the flow hard for a new user: one home and
 one app (`status` showed the old app unless `TT_ROBOTICS_HOME` was set), a serve preflight (serve onto a busy chip planned
 and exited 0), a first screen for `tt robotics`, short verbs for the reference app. Plan: `.orchestration/v3/PLAN.md`
 "Round 2"; decisions v3 D37-D42; checks ACCEPTANCE U1-U8. Cards: core, onboard, ui (docs, qa staged). The demo stack stays
 up. Ends with a local `v2.1.0b2`.
+
+**Runs where (18:38 UTC):** core, onboard and ui started at 18:37 (each on its first step; nothing in review). Chips 0-2:
+the demo stack (lead, not restarted, D42), vision 21000, speech 21010, LLM 21020, all answering; chip 3: X-VLA on
+20000 (core's for the preflight proof). Apps: the old 2.0.0b2 app on :8710 and the release app on :8711 (both answer;
+core consolidates them into one on :8710 in its step 2). U1-U8 all PENDING.
 
 ## v3: the `tt robotics` experience (done)
 

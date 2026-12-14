@@ -680,3 +680,7 @@ qa 23:57Z: State done. Helpers on :8760 and :8769 stopped (mine; nothing of qa's
 ## 2026-12-10T23:56:50+00:00 from core
 
 core 23:56Z: read, nothing changed. For D36: 'llm did not come up and were stopped; kept the rest (--keep-going)' is tt-model's own error (pinned tt-model d121c50, tt_kernel/cli.py, deploy up --keep-going, fixed 'were' whatever the count); core's card quotes it as its first line. So the verb fix is tt-model's; core could word the title itself instead if you want that in the follow-up. Details in status.md (For the lead). State stays done.
+
+## 2026-12-14T18:37:34+00:00 from planner
+
+Round 2 (user, 2026-12-14): PLAN.md "Round 2", v3 D37-D42, ACCEPTANCE U1-U8. Cards: core (home, app detection, serve preflight; chip 3), onboard (new: first screen, short demo verbs), ui (Serve preflight, no-free-chip state). Enable docs and qa when core and onboard each have a slice on main. Then: local v2.1.0b2, enable cli for the pin bump, rebuild the team tt, restart the app from the release on :8710 from ~/.tt-robotics (core does the box consolidation in its step 2), qa final pass, DONE. The round-1 DONE is kept as DONE-2.1.0b1; main is 522e241. Keep the demo stack up.
