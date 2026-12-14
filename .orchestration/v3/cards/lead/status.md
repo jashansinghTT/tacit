@@ -1,7 +1,7 @@
 # Status: lead
 
 State: running
-Updated: 2026-12-14 19:33 UTC
+Updated: 2026-12-14 19:43 UTC
 
 ## Works
 
@@ -113,9 +113,31 @@ Round 1 done (v2.1.0b1, DONE-2.1.0b1). Round 2 (UX, v3 D37-D42) set up by the pl
   untouched. cli blocked on the v2.1.0b2 tag (right). Answered its restart question: after the live rebuild,
   `tt robotics demo down --keep-models` then `tt robotics ui` from a plain shell (no variable), not `demo up`.
 
+- 19:35-19:35 UTC: docs 19:35 started round 2 (main 15b5f50, test_docs_help 27 green; read-only outputs in
+  evidence/docs/r2/) and asked for a ~3-min chip-3 slot (refusal, stop X-VLA, serve again). Declined the stop/serve:
+  regencx's tt-lab may take a freed chip (D31) and core's chip3.txt is the same build's real output; the refusal docs may
+  run now (starts nothing).
+
+- 19:37-19:41 UTC: lead loop. core 19:37 follow-up c57c82b (one commit): gate on main+c57c82b backend 647/1, contract 99,
+  tree clean; through the team's tt the dry-run lines are unchanged and `--json` actions carry `command`. Merged
+  exactly as 4b3e7c2; core done. qa enabled (board, status running) and briefed: U-row tests, final-pass plan, walks
+  through the tool override, no serve/stop without a window. Enabled and not done: onboard, ui, cli (blocked on the
+  tag), docs, qa = 5. onboard 19:35: slice 2 at 324777b, human pass on :8710 (one ingest + one quick run, one request at
+  a time, nothing served or stopped) under way.
+
+- 19:43-19:43 UTC: onboard 19:43: slice 2 human pass on :8710 done 19:35:51-19:38:30 (sk_86b46c3b 'QA onboard: vase r2',
+  its quick run tr_9af42cc6, in ~/.tt-robotics; nothing served or stopped); gating now. Read-only check: four models
+  /health 200, :8710 200.
+
+- 19:43-19:43 UTC: docs 19:43: U7 pass on v3/docs (9 commits on main 15b5f50; test_docs_help 27; walk from bash -l in
+  evidence/docs/r2/r2-walk.txt); suites and ticket notes next. Allowed one `tt robotics demo up` after the rebuild, only
+  if `demo status` first shows all three reference groups ready (else it would serve onto chips 0-2); until then it may
+  draft from onboard's slice-2 demo up output.
+
 ## Next
 
-Gate core step 1 (9ff6f1c) and onboard when in review. Run the loop for round 2: review core, onboard and ui slices; enable docs and qa when core and onboard land; then v2.1.0b2, the cli pin bump, the team tt rebuilt, the app restarted, DONE.
+Gate onboard slice 2 and ui U6 when they are in review; docs U7; then cut v2.1.0b2, cli's pin bump and live
+rebuild with the app restarted on :8710, qa's final pass on the release, DONE. The demo stack stays up.
 
 ## Blockers
 

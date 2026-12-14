@@ -1,45 +1,43 @@
-# Handoff: core, slice 8 (qa F6, and train's restore of the image that ran)
+# Handoff: core, round 2 (one home U1/U2, serve preflight U3, clean tree U8; v3 D38, D39, D42-D44)
 
-Branch `v3/core` at **d499c51** = main 1e6f6e3 (slice 7 merged as ccf9e4a; train slice 2) +
+Merge **`v3/core` fd67d98** (= main 522e241 + the five commits below; one review for steps 1-3 as the lead asked at
+19:15:28Z, with U8).
 
 | commit | what |
 |---|---|
-| `8a8fd31` | every command's help has its paragraphs joined, so `--help` at 80 columns no longer breaks mid-sentence (Typer 0.29.3 keeps a docstring's hard line breaks after the first paragraph); a list or an indented example is kept as written; all 54 commands render |
-| `f09f3a4` | the old-state-directory notice (`~/.tacit`) is said at most once a day (a mark in ~/.cache/tt-robotics, not in the old home), names the command as typed (`tt robotics:` under tt) and says how to silence it |
-| `c0d91c4` | train 22:30Z: `stacks.up/preview(..., images={instance: image})` serve the co-host only from a build of the image that ran (else a StackError naming it); every build served or built is noted by image in ~/.cache/tt-robotics/cohost-vision.json and searched, so the demo home's build is found from any home |
-| `d499c51` | the note names the home that built a co-host (from the manifest's path), not the caller's |
-| `f867498` | `demo status` has an "about" line (the reference app, not a product), says "optional not served: gr00t" instead of "degraded: an optional group is not ready", and shows a blocked optional group in yellow; `--json` keeps `degraded` |
+| `9ff6f1c` | One home: `~/.tt-robotics` (or `TT_ROBOTICS_HOME`) is the only default; an old `~/.tacit` is not read, and state-reading commands say once a day that `home migrate` moves it in. `home` and `home migrate [--from DIR] [--dry-run] [--json]` (refused while anything runs from the source; copies what the home lacks, never overwriting; merges the old DB's rows; renames ~/.tacit to `~/.tacit-backup-<time>`; `--from` leaves DIR). `status`, `demo status`, `ui`, `demo up` find a TT-Robotics app of another home on 8710-8729, name its version and home, never start a second; `ui --replace` stops only such an app process. Status JSON keys (CONTRACT 1 and the status document). Doc lines per D44; LIFECYCLE.md |
+| `47825b0` | `home migrate` refuses in a checkout unless `TT_ROBOTICS_HOME` names the target |
+| `9bdb2bd` | The serve preflight: chip(s) and port resolved and checked before tt runs; a taken one refused with the holder and the freeing command; nothing asked: the first free chip(s) and ports picked as tt-model picks them and said, tt serve gets exactly what was typed (`--device-id` added only when a process outside docker holds tt-model's own pick); no free chip: every holder with its stop command. In `--dry-run`, `--json`, a job's result, POST `/serve` 409 `preflight`, GET `/serve/preflight` (CONTRACT 3, relayed to ui). `--device-id` takes `0,1` |
+| `06ada53` | Contract fixtures compared with what the commands print (versions aside), rewritten only with `TT_ROBOTICS_WRITE_FIXTURES=1` (U8) |
+| `fd67d98` | The preflight card says "Nothing was started" once; two unused test imports |
 
 ## How to check it
 
 ```bash
-cd ~/tacit-wt/v3-core
-.venv/bin/python -m pytest backend/tests -q     # 559 passed, 1 skipped (c0d91c4)
-.venv/bin/python -m pytest tests/contract -q    # 96 passed
-COLUMNS=80 .venv/bin/tt-robotics serve --help   # paragraphs wrap at the width, not at the docstring's breaks
-TT_ROBOTICS_HOME=~/.local/share/tt-robotics-v3/demo-home .venv/bin/tt-robotics demo status
+cd ~/tacit-wt/v3-core && git checkout --detach fd67d98
+.venv/bin/python -m pytest backend/tests -q     # 621 passed, 1 skipped
+.venv/bin/python -m pytest tests/contract -q    # 98 passed
+git status --porcelain                          # unchanged by the suites
+bash -lc 'tt robotics status; tt robotics demo status'               # no variable: the release app on :8710, ~/.tt-robotics
+bash -lc '~/tacit-wt/v3-core/.venv/bin/tt-robotics serve changh95/xvla-base-p150 --dry-run'   # box full: "No free chip", four holders
+git checkout v3/core
 ```
 
-Evidence: `f6-human.txt` (before on the team's tt 97113de, after on f867498; `demo status` on the demo home),
-`suites-f867498.txt`, `vision-build-note.txt` (the running build noted at 22:35Z). Also from this round: `finding-gptoss-healthcheck.md` (your 22:14Z note).
+Evidence (`evidence/core/r2/`): `U1-U2-human.md` (the box move, the guards I missed, the slip and its undo, DoD,
+verification report), `U3-U8-human.md` (the chip-3 pass and U8, DoD, verification report), `box-move.txt`,
+`counts-and-health.txt`, `u1-checks.txt`, `chip3.txt`, `u8-suites.txt`, `suites-47825b0.txt`. CONTRACT 1 and the status
+document edited in `~/tacit/.orchestration/v3/CONTRACT.md` (uncommitted, yours); CONTRACT 3's preflight row is yours
+from my message.
 
-## What is left on core's card (DEVSTACK-674/676/677/679, 706 code)
+## On this box now
 
-- 674.1-674.6, 675.1-675.UI, 676.1-676.UI, 677.1-677.UI, 679.1-679.3, 679.5, 679.6: PASS.
-- 679.4 (a new person starts and stops it from the docs alone): qa's to run on docs' pages; I fix what it finds in
-  core's commands.
-- 706.2 (a tagged release `demo up` can fetch): the local tag and the forwarder install are cli's and yours; the push
-  needs the user. 706.3 (README and `demo up` say HaMeR/MANO and VGGT are non-commercial): `demo up`/`demo status`
-  say it (679.5); the README is docs'. 706.4 PASS. 706.1 needs the user.
-- Not mine but open, written up: tt-cli's tt-smi probe without a timeout (`tickets/tt-cli-smi-timeout.md`), a co-host
-  wedging under concurrent bursts (`vision-cohost-hang.md`), gpt-oss's docker healthcheck on :8000
-  (`finding-gptoss-healthcheck.md`).
-- The latest-vision-build note (`cc01326`) is written by the demo home's next `demo vision build` or `demo up`.
+The release app (2.1.0b1) on :8710 from `~/.tt-robotics` (pid 941394); :8711 free; `~/.tacit-backup-20261214T190420Z`
+and the demo home kept as backups; the demo stack on chips 0-2 untouched; X-VLA on chip 3 served again through the
+preflight at 19:22:19Z and left serving (port 20000).
 
-## Re-open (lead 23:14Z): qa F16, `v3/core` 5ec6f45 (on main e60a79d)
+## Open
 
-A sample saved by hand now names its full path in the home and the setup command as typed: `skipped (optional):
-Pixabay answers scripts with a browser check: download it in a browser; save it as <home>/data/samples/raw/
-pixabay_371474.mp4, then run tt robotics demo setup again` (`tt-robotics demo setup` outside tt). The setup failure
-cards name the same command. The lock keeps only the reason. A test parses the printed command under both names.
-Full suites: backend 591 passed / 1 skipped, contract 96. Human check: `evidence/core/f16-human.txt`.
+- The stray `~/tacit/cache/` (one `tt model list` copy, 2026-12-10 18:48, untracked; nothing writes `<checkout>/cache`
+  since 154a767): my `rm -r` was refused by this session's permission guard. Remove it, or ask the user to.
+- The team's tt still forwards to the release 2.1.0b1: `tt robotics home`, `ui --replace` and the preflight reach a
+  plain shell with v2.1.0b2 (the cli card's pin bump, D37).

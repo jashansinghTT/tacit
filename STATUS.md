@@ -6,7 +6,7 @@
 
 ## v3 round 2: an easy user flow (in progress)
 
-Updated: 2026-12-14 19:33 UTC by the lead (tt-robotics-v3-lead)
+Updated: 2026-12-14 19:41 UTC by the lead (tt-robotics-v3-lead)
 
 The user tested v2.1.0b1 on 2026-12-14 and asked the team to fix what makes the flow hard for a new user: one home and
 one app (`status` showed the old app unless `TT_ROBOTICS_HOME` was set), a serve preflight (serve onto a busy chip planned
@@ -20,8 +20,9 @@ SKILL` with short "Next:" lines. core round 2 (main 15b5f50): one home `~/.tt-ro
 `status`/`ui`/the first screen find the app of another home on 8710-8729 and never start a second one, and `serve` checks
 the chip and port first and refuses naming the holder and the freeing command. ACCEPTANCE: U2, U3, U8 PASS; U1, U4,
 U5 built, PASS after the v2.1.0b2 install; U6 (ui), U7 (docs) in progress.
-In progress: ui (U6 real-browser pass), onboard slice 2, docs (U7), cli (rebase onto tt-cli main with #139, D46);
-core finishing one small follow-up. qa starts when core is done (at most five cards).
+core is done (its follow-up, the preflight's actions carrying their command, merged as 4b3e7c2). In progress: ui
+(U6 real-browser pass), onboard slice 2, docs (U7), qa (U-row tests and the final-pass plan); cli rebased onto tt-cli
+main with #139 and waits for the v2.1.0b2 tag (D46).
 
 **Runs where (19:05 UTC):** core, onboard and ui are building their first slices (none merged yet). One app now:
 the release (2.1.0b1) on :8710 from `~/.tt-robotics` (core's step 2, 19:01:55-19:04:28; the demo home's records and
