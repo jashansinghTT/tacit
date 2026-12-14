@@ -107,3 +107,25 @@ and start only through tt or tt-model, never `docker kill`/`rm -f`. At the end t
 - `tmux attach -t tt-robotics-v3`; `~/tacit/deploy/team/v3/board.sh`; `python3 ~/tacit/deploy/team/v3/peek.py <card> 20`.
 - Talk to a card: `FROM=jashan ~/tacit/deploy/team/v3/msg.sh <card> "<message>"` (or `lead`).
 - Pause: `touch ~/tacit/.orchestration/v3/STOP`; resume: delete it. State of the work: top of `~/tacit/STATUS.md`.
+
+## Round 2 (2026-12-14): make the user flow easy
+
+Round 1 ended DONE on 2026-12-11 (`DONE-2.1.0b1`, release `v2.1.0b1`). On 2026-12-14 the user tested it and asked the
+team to fix what makes the flow hard for a new user (the planning session's review, from a plain `bash -l` on this box):
+
+| # | Problem found | Fix (this round) | Card |
+|---|---|---|---|
+| 1 | Two homes and two apps: by default `status` shows the old 2.0.0b2 app on :8710; the release app on :8711 needs `TT_ROBOTICS_HOME=…/demo-home` to be seen; legacy-home notices | One home (`~/.tt-robotics`) that just works: safe migration of a legacy `~/.tacit`, any app answering on the recipe's port is found and named, no second app started; this box consolidated (one app, the release, on :8710, from `~/.tt-robotics`) | core |
+| 2 | `serve` with no free chip (or a taken port) plans and exits 0; the real run fails late inside tt-model | A preflight before anything starts: target chip and port free, else refuse naming the holder and the command that frees it (or pick a free chip/port when none was asked for); the same in `--dry-run` and `POST /serve` | core (+ ui) |
+| 4 | Nothing orients a newcomer: `tt robotics` alone prints the full help; the UI listens on 127.0.0.1 with no hint for a laptop | A short first screen for `tt robotics` with no arguments (what runs, the app URL, an `ssh -L` line over SSH, three commands to try); `demo up` and `ui` end the same way | onboard |
+| 6 | The reference app's path is long (`tt robotics demo skill ingest …`, then `demo task init …`) | Short verbs for the common path (`demo ingest VIDEO`, `demo run SKILL`), "Next:" lines that point to them; long forms keep working | onboard |
+| - | Small: contract tests rewrite tracked fixtures; a checkout run leaves `cache/` in the repo | Tests leave the tree clean; checkout caches go under the home's ignored dirs | core |
+
+Not this round (the user's or another team's): 3, releasing tt-cli so plain `tt robotics` exists (push, PR); 5, a GR00T that
+starts on this box or X-VLA on the full contract (Hyunggi).
+
+Cards this round: `core` (1, 2, small), `onboard` (4, 6; new, `~/tacit-wt/v3-onboard`), `ui` (the Serve dialog's preflight,
+a no-free-chip state, the first-screen hints in the web UI), then `docs` (every user doc from a plain shell, no
+`TT_ROBOTICS_HOME`, short verbs) and `qa` (the U rows of ACCEPTANCE as a new user, regressions). The lead enables docs and
+qa when core's and onboard's first slices are on main. End: local release `v2.1.0b2`, the cli card bumps tt-cli's pin,
+the team's tt rebuilt, the app restarted from the release on :8710, DONE. The demo stack stays up throughout.

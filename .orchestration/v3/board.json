@@ -1,15 +1,15 @@
 {
   "project": "tt-robotics-v3",
-  "updated_at": "2026-12-10T20:41:47+00:00",
+  "updated_at": "2026-12-14T17:45:00+00:00",
   "epic": "DEVSTACK-673",
   "hardware": {
     "chips": {
-      "0": "core",
-      "1": "core",
-      "2": "core",
-      "3": "lead"
+      "0": "lead",
+      "1": "lead",
+      "2": "lead",
+      "3": "core"
     },
-    "note": "2026-12-10: the user gave the v3 team all four chips (v3 D2). core owns the demo stack (vision 0, speech 1, gpt-oss 2). Chip 3: policy is done (20:22 UTC); X-VLA serves there (port 20000 since the browser serve) and the lead holds it for read-only use by train (sim), qa and ui; GR00T N1.5/N1.6/N1.7 stall at load here. v3 D30: core's cold cycle of chips 0-2 from ~20:45 UTC, then train's --take-chips window on chips 0-2. Only the owner serves or stops models on a chip, through tt or tt-model. Never open a chip to probe it (v3 D17).",
+    "note": "2026-12-14 round 2 (v3 D42): the demo stack on chips 0-2 stays up and is not restarted (the lead holds them); core holds chip 3 (X-VLA) to prove serve's preflight and serves X-VLA again there. Only the owner serves or stops models, through tt or tt-model; never open a chip to probe it (v3 D17); regencx's tt-lab may take a freed chip (v3 D31).",
     "disk_floor_gb": 60
   },
   "cards": [
@@ -17,17 +17,41 @@
       "id": "core",
       "enabled": true,
       "title": "Run stage: command layout, list, serve, status, stop, logs, demo on one stack file, serve --stack",
-      "tickets": ["DEVSTACK-674", "DEVSTACK-675", "DEVSTACK-676", "DEVSTACK-677", "DEVSTACK-679", "DEVSTACK-706"],
+      "tickets": [
+        "DEVSTACK-674",
+        "DEVSTACK-675",
+        "DEVSTACK-676",
+        "DEVSTACK-677",
+        "DEVSTACK-679",
+        "DEVSTACK-706"
+      ],
       "worktree": "~/tacit-wt/v3-core",
       "branch": "v3/core",
       "merge_gate": "backend + contract tests green; slice's ACCEPTANCE rows PASS with evidence; human pass; verification-loop report",
       "handoff": ".orchestration/v3/cards/core/handoff.md"
     },
     {
-      "id": "policy",
+      "id": "onboard",
       "enabled": true,
+      "title": "Round 2: the first screen of tt robotics and short verbs for the reference app's common path",
+      "tickets": [
+        "UX round (v3 D37, D40, D41)"
+      ],
+      "worktree": "~/tacit-wt/v3-onboard",
+      "branch": "v3/onboard",
+      "merge_gate": "backend + contract tests green; U4, U5 PASS from a plain bash -l; verification-loop report",
+      "handoff": ".orchestration/v3/cards/onboard/handoff.md"
+    },
+    {
+      "id": "policy",
+      "enabled": false,
       "title": "Integrate stage: policy-server contract, fixtures, reference server, spec, check, bench; bundles on chip 3",
-      "tickets": ["DEVSTACK-681", "DEVSTACK-682", "DEVSTACK-683", "DEVSTACK-684"],
+      "tickets": [
+        "DEVSTACK-681",
+        "DEVSTACK-682",
+        "DEVSTACK-683",
+        "DEVSTACK-684"
+      ],
       "worktree": "~/tacit-wt/v3-policy",
       "branch": "v3/policy",
       "merge_gate": "backend + contract + sim tests green; slice's ACCEPTANCE rows PASS or NOT RUN with reason; human pass; verification-loop report",
@@ -35,9 +59,12 @@
     },
     {
       "id": "train",
-      "enabled": true,
+      "enabled": false,
       "title": "Train and Simulate stages: tt_rsl_rl on the chips, chip holders and claims, --take-chips, sim",
-      "tickets": ["DEVSTACK-680", "DEVSTACK-685"],
+      "tickets": [
+        "DEVSTACK-680",
+        "DEVSTACK-685"
+      ],
       "worktree": "~/tacit-wt/v3-train",
       "branch": "v3/train",
       "merge_gate": "backend + sim tests green; slice's ACCEPTANCE rows PASS or NOT RUN with reason; human pass incl. a real Ctrl-C; verification-loop report",
@@ -47,7 +74,9 @@
       "id": "ui",
       "enabled": true,
       "title": "The same experience in the browser: Robotics section (Models, model Spec/Check/Bench/Sim, Train, Datasets)",
-      "tickets": ["UI of DEVSTACK-675..686"],
+      "tickets": [
+        "UI of DEVSTACK-675..686"
+      ],
       "worktree": "~/tacit-wt/v3-ui",
       "branch": "v3/ui",
       "merge_gate": "typecheck, lint, unit, build, mock browser + axe light/dark green; real-API browser run; human pass; browser-qa verdict",
@@ -55,9 +84,11 @@
     },
     {
       "id": "cli",
-      "enabled": true,
+      "enabled": false,
       "title": "tt-cli: tt robotics as a thin forwarder to tt-robotics; the team's local integration tt",
-      "tickets": ["DEVSTACK-675 (tt side)"],
+      "tickets": [
+        "DEVSTACK-675 (tt side)"
+      ],
       "repo": "tenstorrent/tt-cli (local only)",
       "worktree": "~/tt-cli-wt/robotics",
       "branch": "jashan/tt-robotics",
@@ -66,9 +97,11 @@
     },
     {
       "id": "data",
-      "enabled": true,
+      "enabled": false,
       "title": "Adapt stage: dataset validate/convert against a spec, finetune job shape and honest backends",
-      "tickets": ["DEVSTACK-686"],
+      "tickets": [
+        "DEVSTACK-686"
+      ],
       "worktree": "~/tacit-wt/v3-data",
       "branch": "v3/data",
       "merge_gate": "suites green; 686 rows PASS or NOT RUN with reason; human pass; verification-loop report",
@@ -76,9 +109,11 @@
     },
     {
       "id": "qa",
-      "enabled": true,
+      "enabled": false,
       "title": "Acceptance on the real stack as a new user: CLI and browser, automated where possible, regressions",
-      "tickets": ["all"],
+      "tickets": [
+        "all"
+      ],
       "worktree": "~/tacit-wt/v3-qa",
       "branch": "v3/qa",
       "merge_gate": "acceptance tests green on the real stack or failing only on reported bugs; evidence; browser-qa verdicts",
@@ -86,9 +121,11 @@
     },
     {
       "id": "docs",
-      "enabled": true,
+      "enabled": false,
       "title": "User guide, walkthroughs, demo walkthrough, contribution guide, README tables, blog draft, ticket notes",
-      "tickets": ["DEVSTACK-687"],
+      "tickets": [
+        "DEVSTACK-687"
+      ],
       "worktree": "~/tacit-wt/v3-docs",
       "branch": "v3/docs",
       "merge_gate": "docs/help agreement test green; every walkthrough re-run on this box; verification-loop report",

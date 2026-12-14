@@ -168,3 +168,19 @@ fine-tuning on Tenstorrent hardware yet.
 | 706.2 | A tagged release that `demo up` can fetch on a clean box | local tag; the forwarder installs from it locally; fetch from GitHub: Needs you (push) | PASS locally, fetch from GitHub NOT RUN: Needs you (push). Local tag `v2.1.0b1` = release commit `1e4a07f` (main 2e3d9d5 plus the built web UI; the wheel builds with the UI inside, `deploy/release.sh`); tt-cli's branch pins it (cli 3deb3b0) and the team's tt installs exactly it (`tt robotics --version` = 2.1.0b1 (1e4a07f)); the reference app on :8711 runs from it |
 | 706.3 | README and `demo up` say HaMeR/MANO and VGGT are non-commercial | human | PASS: the README says HaMeR (MANO) and VGGT are non-commercial (main 8136eed), and `demo status` prints the licences line (`HaMeR/MANO and VGGT: non-commercial · S2 Pro: Fish Audio Research Licence`; lead `evidence/lead/core8-docs-pass.txt`) |
 | 706.4 | No dependency on a private tt-model build | tt-model main d121c50 + tt-cohost since v2 upstream | PASS (v2 evidence/upstream); re-checked by core |
+
+## Round 2 (2026-12-14): the user flow, as a new user (v3 D37-D42)
+
+Each row is checked from a plain `bash -l` on this box with only the team's tt on PATH (until tt-cli is released) and no
+`TT_ROBOTICS_*` variable, and in a real browser on the app at its default URL.
+
+| # | Done means | How | Status |
+|---|---|---|---|
+| U1 | `tt robotics status`, `demo status` and `ui` name the current app (the release) with no environment variable; one app runs, on :8710; no legacy-home notice after the migration | human + tests (a foreign app on the port, a legacy home) | PENDING |
+| U2 | A legacy `~/.tacit` is migrated safely (backup, only when idle) or the CLI prints the one command that does it; nothing deleted | tests + human on this box | PENDING |
+| U3 | `serve MODEL` onto a taken chip or port refuses before anything starts, naming the holder and the freeing command; with nothing requested it picks a free chip and port and says so; `--dry-run` and `POST /serve` say the same | human on chip 3 + tests | PENDING |
+| U4 | `tt robotics` with no arguments prints the first screen: what runs, the URL, an `ssh -L` line over SSH, three commands to try | human (over SSH and not) + tests | PENDING |
+| U5 | `demo ingest VIDEO` and `demo run SKILL` work; every "Next:" line names a short form; the long forms still work | human + tests | PENDING |
+| U6 | The web UI's Serve dialog shows the preflight (the chip and port it will use, or the holder and the command that frees it) before Start; Models shows what to do when no chip is free | human, browser, light and dark | PENDING |
+| U7 | Every user doc (`docs/robotics/`, README) works from a plain shell: no `TT_ROBOTICS_HOME`, the short verbs, one line on how to get `tt robotics` until tt-cli is released | docs re-run, qa walk | PENDING |
+| U8 | Contract tests leave the tree clean; a checkout run leaves no `cache/` in the repository | `git status` after the suites | PENDING |

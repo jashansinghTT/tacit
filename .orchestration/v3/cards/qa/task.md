@@ -38,3 +38,9 @@ sent. Then State: review, message the lead.
 Commits: small, imperative, body says why, no AI attribution, never push. Runner scratch (test-results, traces,
 videos) is not evidence: keep a few screenshots and the text results. `source ~/tacit/.orchestration/v3/env.sh`.
 Read `inbox.md` between steps; keep `status.md` true.
+
+## Round 2 (2026-12-14): the U rows as a new user (v3 D37; ACCEPTANCE U1-U8)
+
+Starts when the lead enables it. Walk U1-U8 from a plain `bash -l` (only the team's tt on PATH, no `TT_ROBOTICS_*`), then
+in a real browser on the app's default URL; add the automatable ones to `tests/e2e/v3` and `web/e2e/v3`; re-run the
+regression suites; the final pass on the `v2.1.0b2` release the lead cuts. Report verdicts and findings to the lead.

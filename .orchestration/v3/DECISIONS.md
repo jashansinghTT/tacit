@@ -306,3 +306,38 @@ Numbered, newest last, one paragraph each: what was decided and why. Cite them a
     qa's slice 2 is tests only (no product file), so it merges after the lead's gate (7c763fa).
     Amended 23:58: core showed the plural verb is tt-model's own error text (`tt-model deploy up --keep-going`, pinned
     d121c50, `src/tt_kernel/cli.py`), which core's card quotes, so that follow-up is tt-model-manager's, not core's.
+
+37. **Round 2: the user flow (user, 2026-12-14).** The user tested v2.1.0b1 and asked the team to fix the UX problems the
+    planning session found from a plain login shell: one home and one app (1), a serve preflight (2), a first screen that
+    orients a newcomer (4), short verbs for the reference app's common path (6). Items 3 (release tt-cli) and 5 (a policy
+    that serves fully here) are the user's and Hyunggi's. Done means: each problem, retried as a new user from a plain
+    `bash -l` and in a browser, no longer happens (ACCEPTANCE U1-U8); every suite stays green; a local `v2.1.0b2`.
+
+38. **One home, never a guess (2026-12-14).** An installed TT-Robotics uses `~/.tt-robotics` (or `TT_ROBOTICS_HOME`) and
+    nothing else by default. A legacy `~/.tacit` is moved into it only when nothing runs from it, after a backup, or the
+    CLI prints the one command that does it; nothing is ever deleted. Whatever home is active, `status`, `demo status` and
+    `ui` find a TT-Robotics app that answers on the recipe's port even when this home did not start it, name its version
+    and home, and never start a second app beside it. On this box the state is consolidated into `~/.tt-robotics`
+    (the demo home's records and skills, `~/.tacit`'s data kept), the 2.0.0b2 app on :8710 is stopped (the app process
+    only, never the models), and the release app runs on :8710 from `~/.tt-robotics`; the demo home is left in place
+    as a backup. Why: the user had to set an environment variable to see the app that was actually current.
+
+39. **Serve checks before it starts (2026-12-14).** `tt robotics serve MODEL` (and its `--dry-run`, and `POST /serve`)
+    first resolves the chip(s) and port it would use and checks them with the holders that never open a chip (v3 D17):
+    a requested chip or port that is taken is refused with a card naming what holds it and the exact command that frees
+    it; with nothing requested, it picks a free chip and a free port and says which; with none free, it lists every
+    holder and its stop command. tt serve is still what runs (v3 D6); the preflight only decides whether to start it.
+
+40. **A first screen, then the full help (2026-12-14).** `tt robotics` with no arguments prints a short orientation (what
+    runs on this box now, the app's URL, and when `SSH_CONNECTION` is set an `ssh -L <port>:127.0.0.1:<port> <user>@<host>`
+    line, and three commands to try in stage order); `tt robotics --help` is unchanged. `demo up` and `ui` end with the
+    same URL lines. It reads only what `status` reads (no chip opened, no network).
+
+41. **Short verbs inside `demo`, not at the top (2026-12-14).** The top level stays the developer group (v3 D3). Inside
+    `demo`, the common path gets short verbs: `demo ingest VIDEO` (= `demo skill ingest`) and `demo run SKILL` (the
+    whole robot pipeline, = the existing run verb), and every "Next:" line names the short form. The long forms stay.
+
+42. **Hardware in round 2 (2026-12-14).** The demo stack on chips 0-2 stays up and is not restarted; the lead holds 0-2.
+    core gets chip 3 (X-VLA) to prove serve's preflight on a real chip: refuse while X-VLA holds it, then stop X-VLA,
+    serve it again through `tt robotics serve` with the preflight choosing chip 3 and its port, and leave it serving.
+    regencx's tt-lab may take a freed chip at any moment (v3 D31): core frees chip 3 only for the seconds it needs.
