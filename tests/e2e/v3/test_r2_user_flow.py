@@ -117,7 +117,7 @@ def test_ui_starts_nothing_when_an_app_answers(rec):
     if h.code != 0 or not h.doc["apps"]:
         pytest.skip("no TT-Robotics app answers on 8710-8729: `ui` would start one")
     before = _app_ports()
-    r = qa3.run(["ui", "--json"], rec=rec)
+    r = qa3.run(["ui", "--json"], rec=rec, env=_no_ssh())   # no live SSH address in the record
     assert r.code == 0, r.text[-800:]
     d = r.doc
     assert d["started"] is False and d["url"] in {a["url"] for a in h.doc["apps"]}
