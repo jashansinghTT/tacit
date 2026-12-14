@@ -8,7 +8,7 @@ cd ~
 source ~/tacit/.orchestration/v3/env.sh
 export COLUMNS=120 TT_ROBOTICS_HOME="$HOME/.local/share/tt-robotics-v3/docs-home"
 step() { echo; echo "\$ $*"; echo "# $(date -u +%H:%M:%SZ)"; eval "$@"; echo "[exit $?]"; }
-echo "# walkthrough 1 read-only steps, $(date -u), $(hostname)"
+echo "# walkthrough 1 read-only steps, $(date -u)"
 step 'command -v tt; tt --version; tt robotics --version'
 step 'time tt robotics list'
 step 'tt robotics list --cached'

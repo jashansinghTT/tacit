@@ -10,7 +10,7 @@ export PATH="$HOME/tacit-wt/v3-core/.venv/bin:$PATH" COLUMNS=150
 export TT_ROBOTICS_HOME="$(mktemp -d /tmp/core-675-home.XXXX)"
 step() { echo; echo "\$ $*"; echo "# $(date -u +%H:%M:%SZ)"; eval "$@"; echo "[exit $?]"; }
 
-echo "# 675 human pass, $(date -u), $(hostname), branch $(git -C ~/tacit-wt/v3-core rev-parse --short HEAD) + worktree"
+echo "# 675 human pass, $(date -u), branch $(git -C ~/tacit-wt/v3-core rev-parse --short HEAD) + worktree"
 step 'which tt-robotics tt; tt --version'
 step 'tt-robotics --version'
 # 675.1 the group and its subcommands, in developer order; hidden old names
