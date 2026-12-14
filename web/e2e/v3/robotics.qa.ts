@@ -4,7 +4,7 @@
 import AxeBuilder from '@axe-core/playwright'
 import type { Page } from '@playwright/test'
 import { execFileSync } from 'node:child_process'
-import { test, expect, settle } from '../v2/lib'
+import { test, expect, settle, shot } from '../v2/lib'
 
 // v3 acceptance in a real browser on the real app (ACCEPTANCE.md, the .UI rows): the Robotics section reads the same
 // rows as /api/robotics and shows the command behind each action. Read-only: Serve and Stop dialogs are opened and
@@ -14,7 +14,7 @@ import { test, expect, settle } from '../v2/lib'
 const CLI = (process.env.QA_CLI ?? 'tt robotics').split(' ')
 const AXE_TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']
 
-type Row = { name: string; role: string | null; health: string; chips: number[]; endpoint: string; commands: { logs: string; stop: string } }
+type Row = { name: string; group?: string | null; bundle?: string | null; role: string | null; health: string; chips: number[]; endpoint: string; commands: { logs: string; stop: string } }
 type ModelRow = { id: string; verified: boolean; cached: boolean; runs_here: boolean; role: string }
 
 async function api<T>(page: Page, path: string): Promise<T> {
@@ -178,4 +178,113 @@ test('Runs lists the robotics jobs with their command', async ({ page }) => {
   await expect(page.getByTestId('page-runs')).toBeVisible()
   await expect(page.getByText(robotics!.cli!).first()).toBeVisible()
   await axe(page)
+})
+
+// ---- Round 2 (v3 D39, D40; ACCEPTANCE U6): what a serve would use, what holds the chips, where a newcomer starts ----
+
+type Holder = { chip: number | null; port: number | null; name: string; kind: string; stop: string | null }
+type Preflight = { model: string; ok: boolean; picked: boolean; reason: string | null; chips: number[] | null; port: number | null; holders: Holder[] }
+type First = { newcomer: boolean; try: { command: string; argv: string[]; why: string }[] }
+
+test('U6 Serve says before Start which chip and port it would use, or what holds them (not started)', async ({ page }, info) => {
+  const status = await api<{ models: Row[] }>(page, '/api/robotics/status')
+  const list = await api<{ models: ModelRow[] }>(page, '/api/robotics/models')
+  const serving = new Set(status.models.map((m) => m.bundle))
+  const target = list.models.find((m) => m.verified && m.runs_here && !serving.has(m.id))
+  test.skip(!target, 'no verified bundle that runs here and is not serving')
+  const pf = await api<Preflight>(page, `/api/robotics/serve/preflight?model=${encodeURIComponent(target!.id)}`)
+  await page.goto('/')
+  await page.getByTestId(`serve-${target!.id}`).click()
+  const dialog = page.getByTestId('serve-dialog')
+  const view = dialog.getByTestId('serve-preflight')
+  await expect(view).toBeVisible()
+  await expect(view).toHaveAttribute('data-ok', String(pf.ok))
+  if (pf.ok) {
+    await expect(view).toContainText(`port ${pf.port}`)
+    for (const c of pf.chips ?? []) await expect(view).toContainText(String(c))
+  } else {
+    // nothing starts while the chip or port is held: each holder by chip (or port), and its stop command or why not
+    await expect(view).toHaveAttribute('data-reason', pf.reason!)
+    await expect(dialog.getByTestId('serve-start')).toBeDisabled()
+    for (const h of pf.holders) {
+      const where = h.chip != null ? `Chip ${h.chip}` : `Port ${h.port}`
+      const item = view.getByTestId(`preflight-holder-${h.name}`).filter({ hasText: where })
+      await expect(item).toBeVisible()
+      if (h.stop) await expect(item.getByText(h.stop, { exact: true })).toBeVisible()
+      else await expect(item.getByTestId(`preflight-holder-note-${h.name}`)).toBeVisible()
+    }
+  }
+  await expect(dialog.getByTestId('serve-command')).toContainText(`tt robotics serve ${target!.id}`)
+  await axe(page)
+  await shot(page, info, `u6-serve-preflight-${pf.ok ? 'ok' : pf.reason}`)
+  // a model holder's Stop opens the Stop dialog on it; Escape closes that one and leaves Serve open (nothing stops)
+  const h = pf.holders.find((x) => x.kind === 'model' && x.stop && status.models.some((m) => (m.group ?? m.name) === x.name))
+  if (h) {
+    await view.getByTestId(`preflight-stop-${h.name}`).first().click()
+    const stop = page.getByTestId('stop-dialog')
+    await expect(stop.getByText(h.stop!).first()).toBeVisible()
+    await axe(page)
+    await page.keyboard.press('Escape')
+    await expect(stop).toBeHidden()
+    await expect(dialog).toBeVisible()
+  }
+  await page.keyboard.press('Escape')
+  await expect(dialog).toBeHidden()
+})
+
+test('U6 Models names what holds each chip when none is free, with Stop for a model (not stopped)', async ({ page }, info) => {
+  const status = await api<{ models: Row[]; free_chips: number[] }>(page, '/api/robotics/status')
+  const box = await api<{ chips: { id: number; holder: { name: string } | null }[] }>(page, '/api/robotics/chips')
+  await page.goto('/')
+  const line = page.getByTestId('free-chips')
+  if (status.free_chips.length) {
+    if (status.models.length) await expect(line).toContainText(`Free: ${status.free_chips.map((c) => `chip ${c}`).join(', ')}`)
+    test.skip(true, `chips ${status.free_chips.join(', ')} are free: the no-free-chip line is checked when none is`)
+  }
+  await expect(line).toContainText('Every chip is in use')
+  for (const c of box.chips) {
+    const m = status.models.find((r) => r.chips.includes(c.id))
+    const held = line.getByTestId(`chip-held-${c.id}`)
+    if (m) {
+      await expect(held).toContainText(m.group ?? m.name)
+      await expect(held.getByTestId(`chip-held-stop-${c.id}`)).toBeVisible()
+    } else if (c.holder) {
+      await expect(held).toContainText(c.holder.name)
+      await expect(held.getByRole('button')).toHaveCount(0) // what tt did not start, TT-Robotics does not stop
+    }
+  }
+  await axe(page)
+  await shot(page, info, 'u6-models-no-free-chip')
+  const m = status.models.find((r) => r.chips.length > 0)
+  test.skip(!m, 'no model holds a chip')
+  await line.getByTestId(`chip-held-stop-${m!.chips[0]}`).click()
+  const stop = page.getByTestId('stop-dialog')
+  await expect(stop.getByText(m!.commands.stop).first()).toBeVisible()
+  await page.keyboard.press('Escape')
+  await expect(stop).toBeHidden()
+})
+
+test("U6 New here: Models shows the first screen's three commands to a newcomer, and only then", async ({ page }, info) => {
+  const first = await api<First>(page, '/api/robotics/first')
+  const read = page.waitForResponse((r) => r.url().endsWith('/api/robotics/first'))
+  await page.goto('/')
+  await read
+  await expect(page.getByTestId('section-running')).toBeVisible()
+  await settle(page)
+  const panel = page.getByTestId('models-try')
+  if (!first.newcomer) {
+    info.annotations.push({ type: 'state', description: 'not a newcomer (something besides the reference stack runs): no panel' })
+    await expect(panel).toHaveCount(0)
+    return
+  }
+  await expect(panel).toBeVisible()
+  expect(first.try).toHaveLength(3)
+  for (const [i, t] of first.try.entries()) {
+    await expect(panel.getByTestId(`models-try-${i}`).getByText(t.command, { exact: true })).toBeVisible()
+    // every command it shows exists: the CLI under test knows it
+    const words = t.argv.slice(2)
+    execFileSync(CLI[0], [...CLI.slice(1), ...words, '--help'], { encoding: 'utf8', env: { ...process.env, COLUMNS: '200' } })
+  }
+  await axe(page)
+  await shot(page, info, 'u6-models-new-here')
 })
