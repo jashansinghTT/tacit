@@ -8,7 +8,7 @@ sections), `docs/robotics/first-steps.md` and `demo.md` (what a newcomer reads t
 
 `backend/tt_robotics/cli/__init__.py` (this round you own it: the no-argument screen), `backend/tt_robotics/cli/demo.py`
 and `cli/verbs.py` (only the short verbs and the "Next:" lines), `backend/tt_robotics/commands.py` (if the renderer must
-know the short forms; keep `tests/contract/test_grammar.py` and `web/src/lib/mock/commands.ts` equal), `backend/tests/`.
+know the short forms; keep `tests/contract/test_grammar.py` and `web/src/lib/mock/commands.ts` equal), `backend/tests/`, and `backend/tt_robotics/robotics/first_api.py` (GET `/api/robotics/first`, v3 D43, CONTRACT 3).
 core owns the home, the app detection and serve; read core's `running()` and app detection, do not reimplement them.
 
 ## Do

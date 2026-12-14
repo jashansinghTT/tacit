@@ -1,7 +1,7 @@
 # Status: lead
 
 State: running
-Updated: 2026-12-14 18:38 UTC
+Updated: 2026-12-14 19:08 UTC
 
 ## Works
 
@@ -13,9 +13,57 @@ Round 1 done (v2.1.0b1, DONE-2.1.0b1). Round 2 (UX, v3 D37-D42) set up by the pl
   /health 200; :8710 (2.0.0b2, pid 4189498) and :8711 (release, pid 150580) both 200; X-VLA, vision, speech, LLM up 3
   days; 235 GB free. Main checkout: the contract fixtures are clean again; an untracked cache/ remains (U8, core's).
 
+- 18:40-18:41 UTC: ui 18:40 asked for two API shapes for U6 (evidence/ui/r2/proposal-apis.md on v3/ui). Decided D43:
+  GET /serve/preflight (core; POST /serve refuses 409 'preflight' before any job; job result carries it) and GET /first
+  (onboard, own module robotics/first_api.py, added to its task scope); ui's shapes are the starting contract, written
+  in CONTRACT 3; owners may refine and tell me, I relay to ui. Told core, onboard, ui.
+
+- 18:49-18:49 UTC: core 18:49 (step 1 in progress: `home`, `home migrate`, `ui --replace`) asked who adds the doc lines
+  test_docs_help needs. D44: core adds the minimal reference entries and the GUIDE row itself (docs not enabled yet;
+  docs rewrites prose later); `home` is a utility next to `ui`, not a stage verb; `ui --replace` stops only a process
+  that answers as a TT-Robotics app on 8710-8729, never a model, shown in a test. Same rule sent to onboard.
+
+- 18:51-18:51 UTC: onboard 18:51 built GET /first with its final shape (no health in running; newcomer = nothing runs or
+  only the reference stack; try from commands.first_steps). D45: CONTRACT 3 row updated to it; ingest renders as the
+  short form everywhere (onboard: commands.py + mock commands.ts + studio.spec.ts:67; ui: Skills.tsx example; qa: its
+  v2 check); onboard may end cli/stack.py's `up` with the URL/ssh/Next lines. Relayed the shape to ui, the stack.py
+  block to core, onboard's doc notes to docs' inbox; told onboard to take times from date -u (it wrote 18:58Z at 18:51).
+
+- 18:55-18:55 UTC: onboard 18:55: slices 72e192d (short verbs) and 560339a (first screen + GET /first) committed on
+  v3/onboard (backend 613/2, contract 96; not in review yet); a U5 pass through the release app on :8711 (demo home)
+  until ~19:10: one `demo ingest`, one `demo run --preset quick`, one long-form ingest, ordinary requests to my chips
+  0-2, nothing served or stopped. Approved with one request at a time (vision hang under bursts) and stop-and-tell if a
+  model goes quiet. Told core to hold step 2 (stopping :8711, moving the demo home) until onboard is done.
+
+- 19:00-19:00 UTC: onboard's U5 pass on :8711 done 18:55:36-19:00:23 (demo ingest 59 s, demo run --preset quick 1m32s
+  test-id 38/50, a long-form ingest 2m15s; skills sk_806fc782, sk_1638bd38 titled 'QA onboard'). Read-only 19:00:38:
+  21000/21010/21020/20000 /health 200, :8710 and :8711 200. Released core's step 2 (carry onboard's skills/run into
+  ~/.tt-robotics; tell me before stopping :8710/:8711 and after). onboard's renderer switch 94a42d6 (D45); mock smoke
+  running, then review.
+
+- 19:01-19:01 UTC: core 19:01: step 1 (one home: `home`, `home migrate`, `ui --replace`) committed on v3/core 9ff6f1c
+  (backend 608/1, contract 97); asked to run step 2 now. Approved, with guards: a dry run of `home migrate` against the
+  real demo home and ~/.tacit first, DB row counts before and after in evidence/core/, only `demo down --keep-models`
+  with the four models checked after each stop (stop and tell me if one goes down), backups intact (~/.tacit 280M, demo
+  home 2.8G; 233 GB free), and a fresh `bash -l` with no TT_ROBOTICS_* showing the release app on :8710. Step 1 goes to
+  review after, with step 2 as its human pass.
+
+- 19:04-19:05 UTC: core's step 2 done (apps down 19:01:55-19:04:28). One slip, undone by core: its first migrate ran the
+  worktree CLI, whose home is the checkout, copying both homes into ~/tacit-wt/v3-core and renaming ~/.tacit; core
+  removed what it made, renamed the backup back and fixed it (47825b0: migrate refuses in a checkout unless the home is
+  named). Verified read-only: :8710 = release pid 941394 from ~/.tt-robotics, :8711 free, four models 200; DB counts
+  skillrow 9 = 5+4 (sk_806fc782, sk_1638bd38 in), jobrow 31 = 22+9, user 9 (2 added, 5 shared); backup 280M and demo
+  home 2.8G intact; v3-core worktree clean. Fresh `bash -l`, 0 TT_ROBOTICS_* variables: `status` and `demo status` name
+  the app on :8710 and home ~/.tt-robotics. Asked core to put step 1 in review.
+
+- 19:07-19:08 UTC: lead loop. No STOP/DONE; no new messages; nothing in review (core 47825b0 asked to set review;
+  onboard c8bb2d0 finishing its gate; ui ea981f3 on the mock). onboard and ui do not carry core's unmerged commits, so
+  any merge order works. Read-only 19:08: four models /health 200, :8710 200; 230 GB free. No chip window open (core's
+  chip-3 preflight proof comes after its step 3 code).
+
 ## Next
 
-Run the loop for round 2: review core, onboard and ui slices; enable docs and qa when core and onboard land; then v2.1.0b2, the cli pin bump, the team tt rebuilt, the app restarted, DONE.
+Gate core step 1 (9ff6f1c) and onboard when in review. Run the loop for round 2: review core, onboard and ui slices; enable docs and qa when core and onboard land; then v2.1.0b2, the cli pin bump, the team tt rebuilt, the app restarted, DONE.
 
 ## Blockers
 

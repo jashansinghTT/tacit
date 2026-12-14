@@ -341,3 +341,30 @@ Numbered, newest last, one paragraph each: what was decided and why. Cite them a
     core gets chip 3 (X-VLA) to prove serve's preflight on a real chip: refuse while X-VLA holds it, then stop X-VLA,
     serve it again through `tt robotics serve` with the preflight choosing chip 3 and its port, and leave it serving.
     regencx's tt-lab may take a freed chip at any moment (v3 D31): core frees chip 3 only for the seconds it needs.
+
+43. **Round 2's two new reads for the web UI (lead, 2026-12-14).** ui needs the serve preflight and the first screen's
+    data before Start and on Models. Both are instant reads with the same document the CLI prints, owned by the card that
+    owns the command (CONTRACT 3's rule): GET `/serve/preflight` (core, with POST `/serve` refusing with 409 `preflight`
+    before any job) and GET `/first` (onboard, in its own module `robotics/first_api.py`, which this adds to onboard's
+    scope). ui's proposed shapes are the starting contract (CONTRACT 3) so ui can build on the mock now; an owner that
+    changes a field tells the lead, who tells ui. Why: one written shape now avoids the mock drifting from the API.
+
+44. **`home` sits with `ui`; a card keeps the docs test green itself until docs starts (lead, 2026-12-14).** core's
+    one-home work adds `tt robotics home` (which home, which app answers, an old `~/.tacit`) and `home migrate`, and
+    `ui --replace`. `home` is a utility like `ui`, listed next to it on the "Reference app" row of the help and
+    GUIDE.md's table, not a stage verb (D3), and the first screen names it only when an old home exists. `ui --replace`
+    stops only a process that answers as a TT-Robotics app on 8710-8729 (the app process, never a model, D38), and
+    nothing else on those ports. Until the docs card is enabled, a card whose new command or flag fails
+    `test_docs_help` adds the minimal lines itself in `docs/robotics/` (the reference entry and the table row it needs,
+    no prose rewrite); docs owns the prose and rewrites them in its pass (U7). Why: each slice's gate needs the suite
+    green, and docs starts only after core's and onboard's first slices land.
+
+45. **`/first` as onboard built it; one name for ingest everywhere (lead, 2026-12-14).** onboard's GET `/first` is the
+    `tt robotics --json` document (CONTRACT 3): no health in `running` (the first screen probes nothing; Models reads
+    health from `/status`), `newcomer` true while nothing runs or only the reference stack does, and three `try`
+    commands from `commands.first_steps(status)`. The short form becomes the rendered one: onboard switches the
+    renderer for ingest to `demo ingest` in `commands.py` and `web/src/lib/mock/commands.ts` together (test_grammar
+    keeps them equal) and updates the one web smoke expectation that reads it (`web/e2e/studio.spec.ts`); ui changes
+    the Skills page's static example; qa updates its v2 new-skill check in its pass. onboard may also end
+    `cli/stack.py`'s `up` with the URL and `ssh -L` lines and the short "Next:" (D40, D41). Why: a newcomer should
+    see one name for a step in the terminal, the docs and the browser.
