@@ -7,8 +7,11 @@ policy. Start with [the guide](docs/robotics/GUIDE.md).
 
 ## `tt robotics`
 
-With Tenstorrent's `tt` CLI, the first `tt robotics …` installs TT-Robotics; `tt robotics --help` lists the commands
-in the order you use them. Every command has `--help` and a walkthrough written from real runs on a QuietBox 2.
+With Tenstorrent's `tt` CLI, the first `tt robotics …` installs TT-Robotics. `tt robotics` alone says what the box
+runs, where the web app is and three commands to try next; `tt robotics --help` lists the commands in the order you use
+them. Until a tt-cli release includes the `robotics` command, install TT-Robotics from a checkout
+([CONTRIBUTING.md](CONTRIBUTING.md)) and type `.venv/bin/tt-robotics` for `tt robotics`. Every command has `--help`
+and a walkthrough written from real runs on a QuietBox 2.
 
 | Stage | Command | What it does | Walkthrough |
 |---|---|---|---|
@@ -22,7 +25,7 @@ in the order you use them. Every command has `--help` and a walkthrough written 
 | Simulate | `tt robotics sim` | Drive a simulated arm with a served policy in a closed loop; play a trained checkpoint and film it; connect Isaac Sim over the env bridge | [Simulate](docs/robotics/sim.md) |
 | Adapt | `tt robotics dataset validate`, `convert` | Check a LeRobot dataset or ROS 2 bag against a policy's spec; convert between them | [Datasets](docs/robotics/datasets.md) |
 | | `tt robotics finetune` | What fine-tuning a policy would need; not available on Tenstorrent hardware yet (exit 7) | [Fine-tuning](docs/robotics/finetune.md) |
-| Reference app | `tt robotics demo up`, `down`, `status`, `ui` | Start, stop and look at the reference app below | [The reference app](docs/robotics/demo.md) |
+| Reference app | `tt robotics demo up`, `down`, `status`, `ui`, `home` | Start, stop and look at the reference app below; which home and which app are in use | [The reference app](docs/robotics/demo.md) |
 
 Every policy server these commands talk to follows one HTTP contract, so a new policy needs no code here:
 [the policy-server contract](docs/POLICY-SERVER.md). To add a bundle or a command: [CONTRIBUTING.md](CONTRIBUTING.md).
@@ -68,8 +71,9 @@ starts it ([walkthrough](docs/robotics/demo.md)).
 - [Status and test evidence](STATUS.md) · [Open-source readiness](docs/OSS-READINESS.md): licence, notices, the
   history scan and what is left before publication
 
-Quick start on a QuietBox 2: `tt robotics list`, then [first steps](docs/robotics/first-steps.md); for the reference
-app, `tt robotics demo up`, then open the address it prints ([walkthrough](docs/robotics/demo.md)).
+Quick start on a QuietBox 2: `tt robotics`, then [first steps](docs/robotics/first-steps.md); for the reference app,
+`tt robotics demo up`, then open the address it prints, from your laptop through the `ssh -L` line it prints with it
+([walkthrough](docs/robotics/demo.md)).
 
 The sample experts and trainees are fictional; sample videos are Pexels and Pixabay stock footage, credited
 in the app (Settings → About, which also links the third-party notices). Some
