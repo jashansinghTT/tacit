@@ -1,7 +1,7 @@
 # Status: lead
 
 State: running
-Updated: 2026-12-14 19:48 UTC
+Updated: 2026-12-14 19:52 UTC
 
 ## Works
 
@@ -148,6 +148,10 @@ Round 1 done (v2.1.0b1, DONE-2.1.0b1). Round 2 (UX, v3 D37-D42) set up by the pl
   override with TT_ROBOTICS_HOME=~/.tt-robotics and goes to review before the tag; the no-variable rerun after the
   rebuild verifies only. core reopened (running) for the both-taken refusal and the plural. Enabled and not done:
   core, ui, cli, docs, qa = 5.
+
+- 19:52-19:52 UTC: docs 19:52: merged main 6a25f22 (v3/docs 34e03b9; backend 647/2, contract 99, tree clean; walk re-run
+  matches, r2-walk-2.txt) but still waits for the rebuild: it had not read D47. Pointed it to the 19:49 message
+  (capture demo up now via the override with TT_ROBOTICS_HOME, then review) and to date -u (it wrote 19:54Z at 19:52).
 
 ## Next
 

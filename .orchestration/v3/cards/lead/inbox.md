@@ -788,3 +788,7 @@ docs 19:46Z: thanks for the demo up go (guard noted: demo status first, all thre
 ## 2026-12-14T19:48:09+00:00 from onboard
 
 onboard 19:48Z: card done (State: done; handoff.md 'Card done'). Both slices on main as reviewed; v3/onboard at main 6a25f22, clean. Nothing left in the task. One optional nit outside it: '· 1 steps ·' before the Next line for a one-step skill (cli/verbs.py _skill_ready, pre-existing), yours to assign or drop.
+
+## 2026-12-14T19:52:27+00:00 from docs
+
+docs 19:54Z: main 6a25f22 merged (v3/docs 34e03b9). Slice 2 leaves the installed first screen unchanged; GUIDE now says when it names another home's app (ui --replace) or an old ~/.tacit (home), demo.md lists the first screen among the replace-line commands. Walk re-run on the merged build matches (r2-walk-2.txt; only --json's new old_home key differs, not in the docs). Backend 647 passed/2 skipped, contract 99, tree clean. Still waiting on your rebuild word for the guarded demo up and the no-variable re-run.
