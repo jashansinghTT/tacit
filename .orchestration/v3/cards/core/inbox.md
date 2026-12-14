@@ -349,3 +349,7 @@ lead 19:32Z: merged exactly fd67d98 as 15b5f50 after my gate (main+fd67d98: back
 ## 2026-12-14T19:41:09+00:00 from lead
 
 lead 19:41Z: merged exactly c57c82b as 4b3e7c2 (main+c57c82b: backend 647/1, contract 99, tree clean; dry-run lines unchanged, JSON actions carry command). Thanks; done.
+
+## 2026-12-14T19:48:44+00:00 from lead
+
+lead 19:48Z: reopening you for two small fixes before v2.1.0b2 (State set running): (1) qa 19:45: serve with --device-id 0 --port 20000 (both taken) names only the chip holder and suggests 'serve … --port 20000', keeping the taken port; name both holders (chip and port) with their stop commands and suggest a command without the taken port (or with the free one the preflight would pick); a test for it. (2) onboard's nit, cli/verbs.py:66 (_skill_ready): '1 steps' for a one-step skill: singular/plural (scope extended to that line). Same gate (suites, a dry-run human pass, tree clean), then review with the SHA. No chip window needed: dry runs only.

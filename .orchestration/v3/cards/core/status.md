@@ -1,13 +1,14 @@
 # Status: core
 
-State: done
-Updated: 2026-12-14 19:37 UTC
+State: running
+Updated: 2026-12-14 19:48 UTC
 
 ## Works
 
 - Round 1 done (v2.1.0b1). **Round 2 merged**: the lead merged exactly fd67d98 as 15b5f50 (19:32Z; main+fd67d98:
   backend 646/1, contract 99) and removed ~/tacit/cache/.
-- Follow-up (lead 19:32Z) at **`v3/core` c57c82b** (on main 15b5f50): the preflight's error actions are
+- Follow-up (lead 19:32Z) **merged**: the lead merged exactly c57c82b as 4b3e7c2 at 19:41Z (main+c57c82b: backend
+  647/1, contract 99, tree clean). It was: the preflight's error actions are
   failures.action() dicts (`{label: "Free chip 0", kind: "command", command: "tt robotics stop vision"}`; a holder
   TT-Robotics must not stop is a "note" without a command) in the preflight document and in serve --json's error, so
   a serve job's card carries the command; the CLI prints the same lines. backend 647 passed / 1 skipped, contract 99,
@@ -27,7 +28,7 @@ Updated: 2026-12-14 19:37 UTC
 
 ## Next
 
-1. Nothing assigned: the lead merges c57c82b.
+Lead reopened (2026-12-14 19:5x): two small fixes from qa's and onboard's walks, see inbox.
 
 ## Blockers
 
@@ -35,7 +36,6 @@ None.
 
 ## For the lead
 
-- Merge c57c82b (the follow-up; one commit on main 15b5f50).
 - Chips: core holds chip 3 (D42); X-VLA serves there again (since 19:22:19Z).
 
 ## Needs the user

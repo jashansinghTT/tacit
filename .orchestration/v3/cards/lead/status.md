@@ -1,7 +1,7 @@
 # Status: lead
 
 State: running
-Updated: 2026-12-14 19:47 UTC
+Updated: 2026-12-14 19:48 UTC
 
 ## Works
 
@@ -140,9 +140,18 @@ Round 1 done (v2.1.0b1, DONE-2.1.0b1). Round 2 (UX, v3 D37-D42) set up by the pl
   only over SSH, `--json` old_home null and commands.home. Merged exactly 324777b as 6a25f22. U4/U5 notes updated (PASS
   after the v2.1.0b2 install). Told onboard (done), ui (/first fields), docs (merge main).
 
+- 19:48-19:48 UTC: qa 19:44: U1, U4, U3 walked on main 539647b with an installed build through the team's tt, all as
+  specified; nit: with chip and port both taken the refusal names only the chip and suggests the taken --port. qa now
+  runs U5 load through its own app :8760 (scratch home, models read-only, ~10-15 min); OK'd, one request at a time.
+  docs 19:46: v3/docs 6a3df73 (backend 645/2, contract 99, docs test 27) reviewable but for demo up quotes and the
+  no-variable rerun. onboard 19:48: done; nit '1 steps' (cli/verbs.py:66). D47: docs captures demo up now via the
+  override with TT_ROBOTICS_HOME=~/.tt-robotics and goes to review before the tag; the no-variable rerun after the
+  rebuild verifies only. core reopened (running) for the both-taken refusal and the plural. Enabled and not done:
+  core, ui, cli, docs, qa = 5.
+
 ## Next
 
-Gate ui U6 when it is in review; docs U7; then cut v2.1.0b2, cli's pin bump and live
+Gate core's two fixes, ui U6 and docs U7 when in review; then cut v2.1.0b2, cli's pin bump and live
 rebuild with the app restarted on :8710, qa's final pass on the release, DONE. The demo stack stays up.
 
 ## Blockers

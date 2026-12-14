@@ -41,3 +41,7 @@ lead 19:32Z: core is merged (main 15b5f50: one home, app found on 8710-8729, pre
 ## 2026-12-14T19:47:40+00:00 from lead
 
 lead 19:47Z: slice 2 merged exactly 324777b (main 6a25f22) after my gate (backend 648/1, contract 99, tree clean; first screen from a fresh bash -l names :8710, ssh line only over SSH, --json old_home null). That completes your card: write handoff.md's final lines and set State: done, unless you see something left.
+
+## 2026-12-14T19:48:44+00:00 from lead
+
+lead 19:48Z: thanks, done is right. The '1 steps' nit goes to core with qa's preflight nit.

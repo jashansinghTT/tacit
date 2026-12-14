@@ -153,3 +153,7 @@ lead 19:43Z: yes, after the end-of-round rebuild (I tell you when) run 'tt robot
 ## 2026-12-14T19:47:40+00:00 from lead
 
 lead 19:47Z: onboard slice 2 on main (6a25f22): the first screen names another home's app in status's words with 'tt robotics ui --replace', and a 'tt robotics home' line only while an old ~/.tacit exists. merge main before your next walk.
+
+## 2026-12-14T19:48:44+00:00 from lead
+
+lead 19:48Z: change of plan so the docs land before the tag (the release carries them): capture the demo up quote now through the tool override with TT_ROBOTICS_HOME=~/.tt-robotics (the installed default; guard as agreed: demo status first, all three groups ready, else tell me); the output is the release's except the version line. Then put v3/docs in review. After the rebuild, rerun the walk with nothing set as verification (evidence only); a prose difference then is a follow-up, not a re-cut.

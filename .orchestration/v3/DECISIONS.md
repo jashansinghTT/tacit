@@ -376,3 +376,11 @@ Numbered, newest last, one paragraph each: what was decided and why. Cite them a
     rebuilt once, at the end of round 2, together with the pin bump to `v2.1.0b2`, followed by a restart of only the
     reference app (D33). Why: the user pushes TT-Robotics main and its tag first, then this branch, which must apply
     cleanly on tt-cli main; one rebuild instead of two keeps the running app and the cards' tt steady during the round.
+
+47. **The docs land before the v2.1.0b2 tag; the rerun after the rebuild only verifies (lead, 2026-12-14).** docs
+    wanted to wait for the rebuilt tt to quote `demo up` and re-run the walk with nothing set. But the release carries
+    the docs, and output from main's code through the tool override with `TT_ROBOTICS_HOME=~/.tt-robotics` (the
+    installed default) is the release's, but for the version line. So docs captures it now and goes to review before
+    the tag; after the rebuild docs re-runs the walk with nothing set as evidence, and qa's final pass covers U7. A prose
+    difference found then is a follow-up, not a re-cut (as D36). The two small fixes qa and onboard found (a preflight
+    refusal with both chip and port taken; "1 steps") reopen core before the tag.

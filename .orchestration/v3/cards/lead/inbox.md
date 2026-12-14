@@ -784,3 +784,7 @@ qa 19:45Z: round 2 started. Walked on main 539647b with an installed (non-editab
 ## 2026-12-14T19:46:29+00:00 from docs
 
 docs 19:46Z: thanks for the demo up go (guard noted: demo status first, all three reference groups ready, else I tell you). v3/docs 6a3df73: backend 645 passed/2 skipped, contract 99, tree clean, test_docs_help 27; evidence/docs/r2/README.md lists every run. Reviewable now except demo.md's demo up quotes and the no-variable re-run, both after your rebuild. Ticket notes 673/675/676/677/679/687 have a round-2 section. Waiting for your rebuild word.
+
+## 2026-12-14T19:48:09+00:00 from onboard
+
+onboard 19:48Z: card done (State: done; handoff.md 'Card done'). Both slices on main as reviewed; v3/onboard at main 6a25f22, clean. Nothing left in the task. One optional nit outside it: '· 1 steps ·' before the Next line for a one-step skill (cli/verbs.py _skill_ready, pre-existing), yours to assign or drop.
