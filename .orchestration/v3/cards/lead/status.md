@@ -1,7 +1,7 @@
 # Status: lead
 
 State: running
-Updated: 2026-12-14 19:13 UTC
+Updated: 2026-12-14 19:15 UTC
 
 ## Works
 
@@ -66,6 +66,12 @@ Round 1 done (v2.1.0b1, DONE-2.1.0b1). Round 2 (UX, v3 D37-D42) set up by the pl
   review: waits for core's preflight and onboard's /first on main for the real-browser pass. Looked at the refused
   screenshot (clear); asked ui to make the pages work on a backend without the two endpoints (404: no preflight line,
   Start enabled, no panel, no console error) so merge order does not matter, and to fix one contradicting subtitle.
+
+- 19:15-19:15 UTC: core 19:15: serve preflight on v3/core 9bdb2bd (backend 621/1, contract 97); its API refined from
+  ui's draft (kind 'unknown', pid, reason 'no_such_chip', error with consequence/actions, need, adds, 409 {error:
+  {code:'preflight', detail}}). CONTRACT 3 row updated; differences relayed to ui. core's chip-3 window (D42) starts
+  now: read-only refusals, then stop X-VLA and serve it again at once through the preflight; I stay off the real API
+  until it says X-VLA answers. Asked core for one review SHA covering steps 1-3.
 
 ## Next
 
