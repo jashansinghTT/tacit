@@ -1,0 +1,9 @@
+xvla-base-p150 http://127.0.0.1:20000 -> HTTP 200
+hamer http://127.0.0.1:21000 -> HTTP 200
+gaze http://127.0.0.1:21001 -> HTTP 200
+rfdetr http://127.0.0.1:21002 -> HTTP 200
+vggt http://127.0.0.1:21003 -> HTTP 200
+whisper http://127.0.0.1:21010 -> HTTP 200
+s2pro http://127.0.0.1:21011 -> HTTP 404
+music3 http://127.0.0.1:21012 -> HTTP 404
+llm http://127.0.0.1:21020/v1 -> HTTP 200

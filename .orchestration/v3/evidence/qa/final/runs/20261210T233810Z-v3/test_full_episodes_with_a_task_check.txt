@@ -1,0 +1,124 @@
+$ tt robotics sim http://127.0.0.1:8769 --task-check --episodes 2 --no-video --json    # 20261210T233835Z, exit 0, 1.84 s
+{
+  "id": "sim_20261210-233834-tt-robotics-reference",
+  "kind": "policy",
+  "model": "http://127.0.0.1:8769",
+  "policy": "TT-Robotics reference policy (CPU)",
+  "endpoint": "http://127.0.0.1:8769",
+  "device": "cpu",
+  "contract": "full",
+  "program": [
+    {
+      "op": "pick",
+      "object": "part"
+    },
+    {
+      "op": "place",
+      "target": "vase"
+    }
+  ],
+  "where": "the Robot Lab's scene (MuJoCo) on this machine's CPU; the policy at http://127.0.0.1:8769 on cpu",
+  "smoke_test": false,
+  "episodes": 2,
+  "seed": 0,
+  "state": "done",
+  "runs": [
+    {
+      "seed": 0,
+      "steps": 540,
+      "of": 540,
+      "seconds": 18.0,
+      "wall_s": 0.19,
+      "error": null,
+      "queries": 108,
+      "answered": 108,
+      "failed": 0,
+      "holds": 0,
+      "stale": 0,
+      "pipelined": 127,
+      "latency_ms": {
+        "client": {
+          "p50": 0.5,
+          "p95": 0.8,
+          "max": 2.4
+        },
+        "server": {
+          "p50": 0.1,
+          "p95": 0.2,
+          "max": 0.4
+        },
+        "device": {
+          "p50": 0.1,
+          "p95": 0.2,
+          "max": 0.3
+        }
+      },
+      "success": true,
+      "tasks": {
+        "done": 1,
+        "of": 1
+      }
+    },
+    {
+      "seed": 1,
+      "steps": 540,
+      "of": 540,
+      "seconds": 18.0,
+      "wall_s": 0.2,
+      "error": null,
+      "queries": 108,
+      "answered": 108,
+      "failed": 0,
+      "holds": 0,
+      "stale": 0,
+      "pipelined": 168,
+      "latency_ms": {
+        "client": {
+          "p50": 0.6,
+          "p95": 1.1,
+          "max": 1.6
+        },
+        "server": {
+          "p50": 0.1,
+          "p95": 0.3,
+          "max": 0.4
+        },
+        "device": {
+          "p50": 0.1,
+          "p95": 0.2,
+          "max": 0.3
+        }
+      },
+      "success": true,
+      "tasks": {
+        "done": 1,
+        "of": 1
+      }
+    }
+  ],
+  "metrics": {
+    "episodes": 2,
+    "steps": 1080,
+    "queries": 216,
+    "failed_queries": 0,
+    "holds": 0
+  },
+  "check": {
+    "rule": "the program's tasks are done: every object in its target at the end",
+    "passed": 2,
+    "of": 2
+  },
+  "video": null,
+  "video_url": null,
+  "dir": "/home/jashan/.tacit/data/sim/sim_20261210-233834-tt-robotics-reference",
+  "log": null,
+  "elapsed_s": 0.5,
+  "error": null,
+  "notes": []
+}
+ ✓ Ran TT-Robotics reference policy (CPU) in the Robot Lab's scene for 2 episodes  1.2s
+   episode 0: 540/540 control steps (18.0 s simulated), 108 queries (client p50 0.5 ms, server 0.1, device 0.1), 0 holds
+   task check: 1/1 objects in their targets — done
+   episode 1: 540/540 control steps (18.0 s simulated), 108 queries (client p50 0.6 ms, server 0.1, device 0.1), 0 holds
+   task check: 1/1 objects in their targets — done
+   result  ~/.tacit/data/sim/sim_20261210-233834-tt-robotics-reference/result.json

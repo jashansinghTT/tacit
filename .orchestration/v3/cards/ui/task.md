@@ -61,3 +61,12 @@ review, message the lead.
 Commits: small, imperative subject, a body that says why, no AI attribution, never push. Only the files the change
 needs; no restyling of pages you are not changing. `source ~/tacit/.orchestration/v3/env.sh` in every shell (Node 24).
 Read `inbox.md` between steps; keep `status.md` true.
+
+## Round 2 (2026-12-14): the preflight and a newcomer's first look (v3 D39, D40; ACCEPTANCE U6)
+
+`git merge main` first. 1) The Serve dialog shows core's preflight before Start: the chip and port it will use, or the
+holder and the exact command (and a Stop action) that frees it; Start stays disabled while the preflight refuses. 2) Models
+with no free chip: one plain line naming what holds each chip, with Stop. 3) Where a newcomer lands (Models), the same three
+"try this" commands as onboard's first screen (from the same data), only while nothing of theirs runs. Build on the mock
+from CONTRACT 3 (core writes `GET /api/robotics/serve/preflight`), switch to the real API when core's slice is on main.
+Gate as before (typecheck, lint, unit, build, mock browser + axe light/dark, a real-browser human pass, browser-qa).

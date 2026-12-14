@@ -1,0 +1,38 @@
+# Thu Dec 10 10:47:30 PM UTC 2026, tt-robotics 2.0.0b2 (d2c3517)
+
+$ tt robotics spec xvla-base-p150 --json > xvla-spec.json; python3 -c "import json; d=json.load(open(\"xvla-spec.json\")); print(d[\"name\"], d[\"url\"], d[\"contract\"], d[\"horizon\"])"
+# 22:47:31Z
+xvla-base-p150 http://127.0.0.1:20000 reduced 30
+[exit 0]
+
+$ tt robotics dataset validate svla_so101_pickplace --spec xvla-spec.json
+# 22:47:32Z
+Dataset  svla_so101_pickplace
+         LeRobot v3.0: 50 episodes, 11,939 frames, 30 fps; names from feature names
+Policy   xvla-base-p150  file:xvla-spec.json  (contract reduced)
+         takes 3 cameras (any size), 1 state group and an instruction; returns 1 action group x 30 steps
+
+   FIELD            DATASET HAS                                     
+✗  images.image     nothing  missing camera                         
+✗  images.image2    nothing  missing camera                         
+✗  images.image3    nothing  missing camera                         
+✗  state.state      observation.state: 6 values  wrong state width  
+✓  instruction      1 task string, the longest 40 characters        
+✗  actions.actions  action: 6 values  (only one)  wrong action width
+Not used: observation.images.up, observation.images.side
+   Frame sizes are not checked: this spec file gives them in words only. Pass the policy's /info or a recording (tt robotics check MODEL --record DIR) to check them.
+╭─ ✗ 5 fields of the dataset do not fit xvla-base-p150 ────────────────────────────────────────────────────────────────╮
+│                                                                                                                      │
+│  images.image: missing camera; expected 1 frame(s); got nothing named image (the dataset's cameras:                  │
+│  observation.images.up, observation.images.side)                                                                     │
+│  images.image2: missing camera; expected 1 frame(s); got nothing named image2 (the dataset's cameras:                │
+│  observation.images.up, observation.images.side)                                                                     │
+│  images.image3: missing camera; expected 1 frame(s); got nothing named image3 (the dataset's cameras:                │
+│  observation.images.up, observation.images.side)                                                                     │
+│  state.state: wrong state width; expected 8; got 6                                                                   │
+│  actions.actions: wrong action width; expected 20; got 6                                                             │
+│  → A field named differently in the dataset: tt robotics dataset validate svla_so101_pickplace --spec                │
+│  xvla-spec.json --map images.image=KEY                                                                               │
+│                                                                                                                      │
+╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+[exit 1]

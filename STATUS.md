@@ -4,18 +4,38 @@
 > as written on 2026-12-01 and keeps the old name, command (`tacit`), state directory (`~/.tacit`) and variables
 > (`TACIT_*`). The old names still work: `backend/tt_robotics/_legacy.py` lists exactly what is kept and when to remove it.
 
-## v3: the `tt robotics` experience (in progress)
+## v3 round 2: an easy user flow (in progress)
 
-Updated: 2026-12-10 23:21 UTC by the lead (tt-robotics-v3-lead)
+Updated: 2026-12-14 18:38 UTC by the lead (tt-robotics-v3-lead)
 
-**State: running.** On main: core slices 1-8 (done), policy (done), train slices 1-2, data slices 1-2 (done), ui
-steps 1-2 and the start of step 3, qa's acceptance suites, and docs (the `tt robotics` guide, ten walkthroughs, the
-contribution guide, a blog draft). cli's tt-cli branch is ready (not pushed). Plan, decisions (33), contract,
-checks: `.orchestration/v3/{PLAN,DECISIONS,CONTRACT,ACCEPTANCE}.md`. ACCEPTANCE: 74 rows PASS so far.
+The user tested v2.1.0b1 on 2026-12-14 and asked the team to fix what makes the flow hard for a new user: one home and
+one app (`status` showed the old app unless `TT_ROBOTICS_HOME` was set), a serve preflight (serve onto a busy chip planned
+and exited 0), a first screen for `tt robotics`, short verbs for the reference app. Plan: `.orchestration/v3/PLAN.md`
+"Round 2"; decisions v3 D37-D42; checks ACCEPTANCE U1-U8. Cards: core, onboard, ui (docs, qa staged). The demo stack stays
+up. Ends with a local `v2.1.0b2`.
 
-**Works end to end (main 2edb86c, through the team's tt):**
+**Runs where (18:38 UTC):** core, onboard and ui started at 18:37 (each on its first step; nothing in review). Chips 0-2:
+the demo stack (lead, not restarted, D42), vision 21000, speech 21010, LLM 21020, all answering; chip 3: X-VLA on
+20000 (core's for the preflight proof). Apps: the old 2.0.0b2 app on :8710 and the release app on :8711 (both answer;
+core consolidates them into one on :8710 in its step 2). U1-U8 all PENDING.
+
+## v3: the `tt robotics` experience (done)
+
+Updated: 2026-12-11 00:33 UTC by the lead (tt-robotics-v3-lead)
+
+**State: done.** The team's part of every ticket of DEVSTACK-673 (674-687, 706 without the org move) is built,
+merged and checked end to end from the terminal and the web UI on this QuietBox 2. All eight cards are done. Main holds every card's work;
+the local tag `v2.1.0b1` = `1e4a07f` (main 2e3d9d5 plus the built web UI; D34) is what ships, and nothing is pushed.
+The team's tt installs exactly that release; tt-cli's branch `jashan/tt-robotics` pins it (3deb3b0, not pushed).
+qa's final pass on the release: **SHIP** (`.orchestration/v3/evidence/qa/final/README.md`). ACCEPTANCE: 76 of 82 rows
+PASS; the other 6 are yours or not possible here yet (678.2, 678.4 publish, 678.5, 706.1: yours; 683.4: tt-model-manager's
+`tt model check`; 686.2: no VLA fine-tuning on Tenstorrent hardware yet). Plan, decisions (36), contract, checks:
+`.orchestration/v3/{PLAN,DECISIONS,CONTRACT,ACCEPTANCE}.md`. Ticket notes to paste into Jira, one per ticket:
+`.orchestration/v3/tickets/`.
+
+**Works end to end (in the release v2.1.0b1, through the team's tt):**
 - `tt robotics …` through tt (integration tt `~/.local/share/tt-robotics-v3/bin/tt`: tt-cli `jashan/tt-robotics` + #139,
-  TT-Robotics main 2edb86c): `tt --help` lists `robotics`; its help is TT-Robotics' own, in stage order. 675.1.
+  TT-Robotics v2.1.0b1): `tt --help` lists `robotics`; its help is TT-Robotics' own, in stage order. 675.1.
 - `tt robotics list`: tt's catalog filtered on `pipeline_tag` (17 robotics bundles, verified ones marked), no chip
   probe. 675.2-675.5.
 - `tt robotics serve MODEL`: exactly `tt serve`; X-VLA served this way on chip 3 to tt's ready card (19.8 s, again
@@ -47,42 +67,41 @@ checks: `.orchestration/v3/{PLAN,DECISIONS,CONTRACT,ACCEPTANCE}.md`. ACCEPTANCE:
   from the Models page with tt's live log and the ready state. 675.UI, 676.UI, 677.UI, 680.UI (CPU),
   682.UI, 683.UI, 686.UI. Evidence for all of these: `evidence/core/`, `evidence/ui/`, `evidence/lead/`.
 
-**Suites on main (1e6f6e3, = the gate of core 7 + train 2 merged):** backend 556 passed, 1 skipped; contract 95; sim
-186 passed, 6 skipped; web typecheck, lint, vitest 102, build, mock smoke 165/165 (ui's 8d949ec). qa's run on the real
-app (22:23-22:28): its v3 suites through tt 45 passed, 3 opt-in skipped; web/e2e/v3 24/24 light and dark; the v2 web
-regression on the reference app 82 passed, 10 skipped, 2 stale checks fixed and passing. The team's tt runs
-TT-Robotics from main add8a90 (release d2c3517, rebuilt 22:29 UTC).
+**Suites on main (2e3d9d5, the release's base):** backend 591 passed, 1 skipped; contract 96; sim 186 passed, 6
+skipped; web vitest 104, mock smoke 166/166. On the release: qa's live suites through tt 48 passed, 3 opt-in skipped;
+browser v3 24/24 light and dark; v2 read-only on :8711 84 passed, 10 skipped, 0 failed. After the tag only qa's tests
+(7c763fa, no product file) and the lead's records went into main.
 
-**On branches:** ui (685.UI, the Sim tab's served loop, on the CPU reference server): the last piece before the
-release tag. Fixed since qa's walk of the docs: docs' two first-steps gaps (main 944a638), policy F15 (be98b71: the
-suggested check command after a recorded spec runs), core F16 (2624f38: `demo up` names `tt robotics demo setup` and
-the full path) and cli F14 (tt-cli 17a08de: a second `tt robotics` during a reinstall reuses the install). qa walked
-the docs as a new user: first steps (687.1) and the demo from `demo.md` alone (679.4) PASS; its final pass on the
-released build is planned (`evidence/qa/final-pass-plan.md`). Ticket notes for all 16 tickets are drafted in
-`.orchestration/v3/tickets/` (committed with the final state).
+**Runs where (00:33 UTC):** the demo stack is left running from the demo home on the release: vision on chip 0
+(21000-21003), speech on chip 1 (21010-21012), the LLM on chip 2 (21020), X-VLA on chip 3 (20000), all answering;
+the reference app on http://127.0.0.1:8711 runs `tt-robotics 2.1.0b1 (1e4a07f)`. Docker shows the LLM as "unhealthy"
+only because of the bundle's health-check port (below). Stop it with
+`TT_ROBOTICS_HOME=~/.local/share/tt-robotics-v3/demo-home tt robotics demo down` with the team's tt (`source
+.orchestration/v3/env.sh`). No team worker runs.
 
-**Runs where (23:04 UTC):** tmux `tt-robotics-v3`: train, ui, qa, docs, cli (core, policy and data done). Vision on
-chip 0 (21000-21003), speech on chip 1 (21010-21012), the LLM on chip 2 (21020) and X-VLA on chip 3 (20000) all
-answer; the reference app on :8711 serves the UI from the demo home. qa walked the docs as a new user tonight: first
-steps on chip 3 (22:49-22:54) and a cold start of chips 0-2 from a fresh home with `demo.md`, the stack back in the
-demo home at 23:04 (`demo up` 4m 12s). The team's tt runs TT-Robotics main 89cbf36 (release 0354739). GR00T N1.5,
-N1.6 and N1.7 all stall at load on this box.
+**Needs you, in this order:**
+1. Push TT-Robotics `main` and the tag `v2.1.0b1`.
+2. Push the tt-cli branch `jashan/tt-robotics` (3deb3b0, pins the tag's commit) and open its pull request (text in its
+   `PR.md`); close tt-cli #140, #141, #149 in its favour; merge and release #139 (675, 687.3, 706.2; then 678.5).
+3. Move `jashansinghTT/tt-cohost` and this repository into the tenstorrent org; OSPO review (678.2, 706.1).
+4. Publish the vision co-host package (678.4).
+5. Review the release post draft `docs/robotics/blog-draft.md` (687.4); paste the ticket notes into Jira.
+6. Pass on: GR00T N1.5, N1.6 and N1.7 stall at load on this box (`evidence/policy/bundles-on-qb2.md`, for the bundles'
+   author, with the policy-server contract 681.1 and the X-VLA contract patch 681.2); the vision co-host hangs under
+   bursts of concurrent requests (`evidence/core/vision-cohost-hang.md`); tt-cli has no timeout on its tt-smi probe
+   (`tickets/tt-cli-smi-timeout.md`); the gpt-oss bundle's health check probes port 8000 inside while the stack
+   serves it on 21020; regen-cx's `tt-lab` opens any free chip on this box (it blocked a restore at 21:14 on 12-10).
+7. tt-model-manager: publish the policy-server contract in its docs (681.1); a pull request so `tt model check`
+   sends the contract's request (683.4).
+8. Decide whether the team tooling `deploy/team/**` ships when the repository is published.
 
-**Needs you:** nothing blocking now. Findings to pass on: GR00T N1.5, N1.6 and N1.7 stall at load on this box
-(`evidence/policy/bundles-on-qb2.md`); the vision co-host hangs under bursts of concurrent requests
-(`evidence/core/vision-cohost-hang.md`); tt-cli has no timeout on its tt-smi probe (`tickets/tt-cli-smi-timeout.md`); the gpt-oss bundle's container
-health check probes port 8000 inside while the stack serves it on 21020, so docker calls a healthy LLM "unhealthy"
-after 30 minutes (for the bundle's author);
-regen-cx's `tt-lab` (your other team on this box) opened all four chips the moment train freed them at 21:14
-(`tt-lab check --device`, then `tt-lab run --hf gpt-oss-20b --chips 1` on chip 0), which blocked the restore and
-left chip 0's firmware failing to start; please ask it to keep to chips it was given while our demo stack comes
-back (the team waits its processes out and never stops them, D31, D32).
-Possibly later (D29): if a session guard refuses stopping the running demo stack for the cold `demo down`/`up` and
-train's multi-chip runs, those rows need your go-ahead. At the end: push and tag, the tt-cli PR, the org moves, Jira.
-
-**Next:** ui's Sim tab and the three fixes (F14 cli, F15 policy, F16 core); then a local release tag on main, cli's pin
-bump to it, the team's tt rebuilt and the reference app restarted from it (D33), qa's last pass on the released build,
-ACCEPTANCE and the ticket notes committed, DONE, and the demo stack left running.
+**Follow-ups, not in the release (D35, D36):** the Train page's take-chips option (`v3/ui` 93d3e6b; needs a
+`take_chips` field in POST /api/robotics/train; design in `.orchestration/v3/cards/ui/handoff.md`); an exit-7 answer
+(X-VLA in the Sim tab) reads "Failed" in the job status; tt-model's `deploy up --keep-going` says "llm did not come up
+and were stopped" (plural verb; tt-model-manager's `src/tt_kernel/cli.py`), which `serve --stack` quotes; `stacks.md`
+runs `serve --stack fault.yaml` without showing the file; training on 2 or 4 chips (tt-metal 0.81.1 does not open
+them on this board, 680.1); Isaac Sim on a GPU host (685.4); a kill or Ctrl-C during `train --take-chips` tried on
+the box.
 
 ## v2 (in progress)
 

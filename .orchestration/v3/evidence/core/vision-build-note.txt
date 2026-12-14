@@ -1,0 +1,29 @@
+# note the running co-host build (demo home) in the per-user note, Thu Dec 10 10:34:49 PM UTC 2026
+{
+ "manifest": "/home/jashan/.local/share/tt-robotics-v3/demo-home/build/cohost-vision/tt_kernel_manifest.json",
+ "image": "tt-model/cohost-vision:636db399fab6",
+ "home": "/home/jashan/tacit-wt/v3-core",
+ "at": "2026-12-10T22:34:49Z",
+ "builds": {
+  "tt-model/cohost-vision:636db399fab6": {
+   "manifest": "/home/jashan/.local/share/tt-robotics-v3/demo-home/build/cohost-vision/tt_kernel_manifest.json",
+   "home": "/home/jashan/tacit-wt/v3-core",
+   "at": "2026-12-10T22:34:49Z"
+  }
+ }
+}
+exact lookup from this (checkout) home: /home/jashan/.local/share/tt-robotics-v3/demo-home/build/cohost-vision/tt_kernel_manifest.json
+local_manifest (no image): /home/jashan/.local/share/tt-robotics-v3/demo-home/build/cohost-vision/tt_kernel_manifest.json
+{
+ "manifest": "/home/jashan/.local/share/tt-robotics-v3/demo-home/build/cohost-vision/tt_kernel_manifest.json",
+ "image": "tt-model/cohost-vision:636db399fab6",
+ "home": "/home/jashan/.local/share/tt-robotics-v3/demo-home",
+ "at": "2026-12-10T22:35:02Z",
+ "builds": {
+  "tt-model/cohost-vision:636db399fab6": {
+   "manifest": "/home/jashan/.local/share/tt-robotics-v3/demo-home/build/cohost-vision/tt_kernel_manifest.json",
+   "home": "/home/jashan/.local/share/tt-robotics-v3/demo-home",
+   "at": "2026-12-10T22:35:02Z"
+  }
+ }
+}

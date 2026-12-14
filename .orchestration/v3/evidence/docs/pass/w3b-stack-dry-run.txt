@@ -1,0 +1,43 @@
+
+$ tt robotics --version
+# 22:02:24Z
+tt-robotics 2.0.0b2 (97113de)
+[exit 0]
+
+$ docker ps --format "{{.Names}}\t{{.Status}}" | sort > /tmp/docs-ps-before.txt; cat /tmp/docs-ps-before.txt
+# 22:02:24Z
+tt-model-cohost-speech-blackhole-p150.speech	Up 35 minutes
+tt-model-cohost-vision-p150.vision	Up 25 minutes
+tt-model-gpt-oss-20b-blackhole-fast-p150.llm	Up 25 minutes (health: starting)
+tt-model-xvla-base-p150-default	Up 36 minutes
+tt_studio_agent_dev	Up 29 hours (healthy)
+tt_studio_app_open-webui	Up 29 hours (healthy)
+tt_studio_backend_api_dev	Up 29 hours (healthy)
+tt_studio_chroma_dev	Up 29 hours (healthy)
+tt_studio_docker_control	Up 29 hours (healthy)
+tt_studio_frontend_dev	Up 29 hours (healthy)
+tt_studio_litellm	Up 29 hours (healthy)
+[exit 0]
+
+$ tt robotics serve --stack policy-perception --dry-run
+# 22:02:24Z
+ ○ vision     chip 0  already running (tt-model-cohost-vision-p150.vision), reused
+ ○ policy     chip 3  already running (tt-model-xvla-base-p150-default), reused on port 20000, not 21030
+Dry run, nothing started. tt robotics serve --stack policy-perception would start: nothing; reuse: vision, policy.
+[exit 0]
+
+$ tt robotics serve --stack reference --port 1234
+# 22:02:25Z
+╭─ ✗ --port cannot be used with --stack ──────────────────────────────────╮
+│                                                                         │
+│  Chips, ports and profiles come from the stack file.                    │
+│  Nothing was started.                                                   │
+│  → See what it would do: tt robotics serve --stack reference --dry-run  │
+│                                                                         │
+╰─────────────────────────────────────────────────────────────────────────╯
+[exit 2]
+
+$ docker ps --format "{{.Names}}\t{{.Status}}" | sort > /tmp/docs-ps-after.txt; diff <(cut -f1 /tmp/docs-ps-before.txt) <(cut -f1 /tmp/docs-ps-after.txt) && echo "same containers before and after"
+# 22:02:25Z
+same containers before and after
+[exit 0]

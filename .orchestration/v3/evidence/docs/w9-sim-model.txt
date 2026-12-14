@@ -1,0 +1,95 @@
+# using main's build from ~/tacit-wt/v3-docs with the forwarder's environment
+# sim MODEL, Thu Dec 10 10:23:59 PM UTC 2026, tt-robotics 2.0.0b2 (5fc1afc), load 6.37 7.25 8.20
+
+$ curl -s http://127.0.0.1:21060/health; echo
+# 22:24:01Z
+{"status": "ok", "model": "tt-robotics-reference", "device": "cpu", "ok": true, "policy": "965e1a57bd39cefdf3e2ac166c707dcd35bd0038540580f64b4062863aa220ff", "backend": "onnxruntime", "requests": 0, "errors": 0, "uptime_s": 0.3}
+[exit 0]
+
+$ tt robotics spec http://127.0.0.1:21060
+# 22:24:01Z
+tt-robotics-reference  http://127.0.0.1:21060
+  TT-Robotics reference policy (CPU)
+
+Cameras: none (state only)
+
+State (25 values)
+  obs   25  privileged simulator state in the robot base frame: tcp_x, tcp_y, tcp_z, finger_width, yaw_to_goal, goal_dx, goal_dy, goal_dz, target_dx, target_dy, target_dz, part_half_z, part_half_width, gripper_command, phase_pick, phase_place, phase_done, task_0, task_1, task_2, task_3, task_4, task_5, task_6, task_7
+
+Instruction
+  free text
+
+Actions (10 per chunk, 0.33 s at 30 Hz)
+  tcp_delta    3  metres, target minus current TCP, robot base frame
+  yaw_delta    1  radians, gripper yaw goal minus current yaw
+  gripper      1  probability of closing (close above 0.5)
+
+Notes
+  · CPU reference server of TT-Robotics: a small behaviour-cloning policy for the Robot Lab's simulated arm, run on the host CPU. It is not a Tenstorrent bundle; timing_ms.device is its CPU inference time.
+  · The instruction is accepted and ignored: the task (program) is fixed when the policy is trained.
+  · actions: relative to the TCP and yaw at the time of the query; one row per control step at 30 Hz
+
+→ tt robotics check http://127.0.0.1:21060
+[exit 0]
+
+$ tt robotics check http://127.0.0.1:21060
+# 22:24:01Z
+✓ tt-robotics-reference  http://127.0.0.1:21060
+  request   the server's demo request
+  actions   tcp_delta 10x3, yaw_delta 10x1, gripper 10x1
+  finite    yes
+  expected  matches: PCC 1.0 (gate 0.9999), largest difference 0
+  timing    client 0.78 ms · server 0.408 ms · device 0.291 ms
+  payload   ~/.local/share/tt-robotics-v3/docs-home/data/policy/predict-127.0.0.1-21060.json
+[exit 0]
+
+$ time tt robotics sim http://127.0.0.1:21060
+# 22:24:01Z
+ ✓ Ran TT-Robotics reference policy (CPU) in the Robot Lab's scene for 1 episode  4.7s
+   episode 0: 540/540 control steps (18.0 s simulated), 108 queries (client p50 1.4 ms, server 0.4, device 0.3), 0 holds
+   a smoke test: no task check, so no task success (add --task-check to measure it)
+   video   ~/.local/share/tt-robotics-v3/docs-home/data/sim/sim_20261210-222402-tt-robotics-reference/tt-robotics-reference.mp4
+   result  ~/.local/share/tt-robotics-v3/docs-home/data/sim/sim_20261210-222402-tt-robotics-reference/result.json
+
+real	0m5.261s
+user	0m9.002s
+sys	0m1.102s
+[exit 0]
+
+$ tt robotics sim http://127.0.0.1:21060 --task-check --episodes 2 --no-video
+# 22:24:07Z
+ ✓ Ran TT-Robotics reference policy (CPU) in the Robot Lab's scene for 2 episodes  1.2s
+   episode 0: 540/540 control steps (18.0 s simulated), 108 queries (client p50 0.5 ms, server 0.1, device 0.1), 0 holds
+   task check: 1/1 objects in their targets — done
+   episode 1: 540/540 control steps (18.0 s simulated), 108 queries (client p50 0.5 ms, server 0.1, device 0.1), 0 holds
+   task check: 1/1 objects in their targets — done
+   result  ~/.local/share/tt-robotics-v3/docs-home/data/sim/sim_20261210-222407-tt-robotics-reference/result.json
+[exit 0]
+
+$ tt robotics sim http://127.0.0.1:21060 --seconds 5 --sync --no-video --json | python3 -c "import json,sys; d=json.load(sys.stdin); print({k: d[k] for k in (\"kind\",\"model\",\"device\",\"contract\",\"smoke_test\",\"episodes\",\"state\",\"check\",\"notes\")})"
+# 22:24:08Z
+ ✓ Ran TT-Robotics reference policy (CPU) in the Robot Lab's scene for 1 episode  0.8s
+   episode 0: 150/150 control steps (5.0 s simulated), 30 queries (client p50 0.5 ms, server 0.1, device 0.1), 0 holds
+   a smoke test: no task check, so no task success (add --task-check to measure it)
+   result  ~/.local/share/tt-robotics-v3/docs-home/data/sim/sim_20261210-222409-tt-robotics-reference/result.json
+{'kind': 'policy', 'model': 'http://127.0.0.1:21060', 'device': 'cpu', 'contract': 'full', 'smoke_test': True, 'episodes': 1, 'state': 'done', 'check': None, 'notes': ["A smoke test: the served policy drove the Robot Lab's simulated arm through the policy-server contract. It says nothing about whether the task was done: no task check was asked for (--task-check)."]}
+[exit 0]
+
+$ tt robotics sim xvla-base-p150
+# 22:24:09Z
+ ✗ Run xvla-base-p150 in the Robot Lab's scene  1.0s
+╭─ ✗ xvla-base-p150 needs what the simulated scene cannot give ────────────────────────────────────────────────────────╮
+│                                                                                                                      │
+│  state group 'state' of width 8: the scene supplies joint_position (7), gripper_position (1), eef_9d (9), obs (25);  │
+│  action groups {'actions': 20}: the scene applies joint_position (7) [+ gripper_position (1)] or tcp_delta (3) +     │
+│  yaw_delta (1) + gripper (1)                                                                                         │
+│  Nothing ran.                                                                                                        │
+│  → See what it takes: tt robotics spec xvla-base-p150                                                                │
+│                                                                                                                      │
+╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+[exit 7]
+# server stopped; its log:
+/home/jashan/tacit-wt/v3-docs/sim/tt_robotics_sim/serve.py:136: DeprecationWarning: You are using the legacy TorchScript-based ONNX export. Starting in PyTorch 2.9, the new torch.export-based ONNX exporter has become the default. Learn more about the new export logic: https://docs.pytorch.org/docs/stable/onnx_export.html. For exporting control flow: https://pytorch.org/tutorials/beginner/onnx/export_control_flow_model_to_onnx_tutorial.html
+  torch.onnx.export(m, (torch.zeros(1, OBS_DIM),), str(out_path), input_names=["obs"], output_names=["chunk"],
+{"ready": true, "url": "http://127.0.0.1:21060", "backend": "onnxruntime"}
+# end Thu Dec 10 10:24:11 PM UTC 2026

@@ -1,0 +1,22 @@
+[22:44:54] stop dialog: Stop xvla-base-p150? tt stops its container and frees chip 3. It was started by tt serve, not by TT-Robotics. Make sure nobody needs it. $ tt robotics stop xvla-base-p150 The same in a terminal on the box. CANCEL STOP
+[22:44:58] stopped: Stopped. chip 3 is free.
+[22:44:58] chip 3: chip 3 FREE A run can use it. p300c · 46 °C · 24 W | free true
+[22:44:58] chip picked: true
+[22:44:58] install note: (none)
+[22:44:59] screenshot 680-ui-real-chip-form-light
+[22:44:59] command: tt robotics train cartpole --backend tt --chips 3 --iterations 30
+[22:45:14] screenshot 680-ui-real-chip-live-light
+[22:45:38] train job: done
+[22:45:38] done: Done: cartpole, 30/30 iterations, reward 261.5, on 1 Blackhole chip (3; tt_rsl_rl TTPPO, mesh 1x1). It is the newest run below.
+[22:45:38] log: 1	[22:44:59] INFO Training cartpole on 1 Blackhole chip (3; tt_rsl_rl TTPPO, mesh 1x1): 1024 envs × 24 steps × 30 iterations, seed 0 | 3	[22:45:34] INFO    iteration 1/30 · reward 22.1 · 34.8s | 4	[22:45:34] INFO    iteration 3/30 · reward 29.2 · 35.1s | 5	[22:45:35] INFO    iteration 6/30 · reward 65.5 · 35.4s | 6	[22:45:35] INFO    iteration 9/30 · reward 112.0 · 35.8s | 7	[22:45:35] INFO    iteration 12/30 · reward 163.0 · 36.1s  ...  12	[22:45:37] INFO    iteration 27/30 · reward 288.7 · 37.6s | 13	[22:45:37] INFO    iteration 30/30 · reward 261.5 · 37.9s | 14	[22:45:38] INFO  ✓ Trained cartpole  30/30 iterations · reward 261.5  38.8s | 15	[22:45:38] INFO    checkpoint  ~/.local/share/tt-robotics-v3/demo-home/data/train/tr_20261210-224459-cartpole/model_29.pt
+[22:45:38] run row: Cart-pole tr_20261210-224459-cartpole 1 Blackhole chip (3; tt_rsl_rl TTPPO, mesh 1x1) DONE 30/30 261.5 38.0s SHOWN BELOW
+[22:45:38] chart: Reward from 22.12 at iteration 1 to 262 at iteration 30. Arrow keys read each point.
+[22:45:38] checkpoint: /home/jashan/.local/share/tt-robotics-v3/demo-home/data/train/tr_20261210-224459-cartpole/model_29.pt
+[22:45:38] screenshot 680-ui-real-chip-run-light
+[22:45:38] play command: tt robotics sim --checkpoint tr_20261210-224459-cartpole
+[22:45:43] play job: done
+[22:45:43] playback: Task check: 0 of 64 the CPU: the policy with torch, in tt_rsl_rl's cartpole environment Rule: the pole stays up for the whole 500-step episode Video, on the box episodes 64 steps per episode 500 mean return 243.41 min return 205 max return 298 mean length 243.40 failed 64
+[22:45:43] video src: /api/robotics/sim/sim_20261210-224539-cartpole/video
+[22:45:43] screenshot 685-ui-real-chip-playback-light
+[22:45:44] chip 3 after: chip 3 FREE A run can use it. p300c · 46 °C · 24 W
+[22:45:44] console errors: []

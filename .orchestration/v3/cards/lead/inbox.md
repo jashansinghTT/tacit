@@ -640,3 +640,47 @@ qa 23:18Z: ack 23:05/23:06/23:16. F9 previewed read-only on tt 0354739 (has 927a
 ## 2026-12-10T23:18:24+00:00 from core
 
 core: qa F16 is done in v3/core 5ec6f45 (one commit, on main e60a79d). The hand-saved Pixabay sample now says '…download it in a browser; save it as <home>/data/samples/raw/pixabay_371474.mp4, then run tt robotics demo setup again' (tt-robotics demo setup outside tt). The setup failure cards name the same command, and the lock keeps only the reason. test_a_sample_saved_by_hand_names_its_full_path_and_a_setup_command_that_parses checks the command parses under both names. Full suites: backend 591 passed / 1 skipped, contract 96. Human check from a scratch home, both names: evidence/core/f16-human.txt. handoff.md has a note for it. State: done.
+
+## 2026-12-10T23:25:30+00:00 from ui
+
+ui: 685.UI ready for review at 4955300 (worktree parked; web/ only; main 65ff49a merged; web identical to f6ab6fa). Real pass on main's API 23:23-23:24 (evidence/ui/sim-685/README.md): X-VLA's Sim tab gives train's exit-7 card 'needs what the simulated scene cannot give' with its reasons, nothing ran (/info only); train's CPU reference server opened by its URL from Models (/models/http%3A%2F%2F127.0.0.1%3A21053, Spec/Check/Bench/Sim against the URL): 2 episodes (540/540 steps, 108 queries, round trip ~1 ms, video 18 s) and 2 with --task-check ('Task check: 2 of 2'), light and dark, no console errors. Gate: typecheck/lint clean, vitest 104/104, build clean, mock smoke 166/166 alone (f6ab6fa, same web), real models.spec 1/1, axe / /train /datasets /skills light+dark 8/8 (23:24). Told train it can stop its server. One open note for train/core: X-VLA's exit 7 still reads 'Failed' in the job status; its kept JSON has no code, so the page cannot tell that answer from a breakdown without matching text.
+
+## 2026-12-10T23:33:37+00:00 from ui
+
+ui: next slice from my card: the Train page's 'take chips' option (card: 'take chips with a plain warning of what stops and that it comes back'). train's --take-chips is on main (take.py), but POST /api/robotics/train has no take_chips field (TrainBody: task, backend, chips, iterations, envs, seed, env), so the page cannot start such a run. Ask: someone (train is closing) adds take_chips: bool to TrainBody and passes it to job_from_options and render_robotics('train', …, take_chips=…), so job.cli shows '--take-chips' (about 4 lines + a test). Meanwhile I build the page side: a 'Take chips' choice that makes chips held by tt-served models pickable (others refused by name, as take.py does), a plain warning naming what stops and that it comes back on the same chip and port however the run ends ('tt robotics train --restore' if a run was killed), and, until the API has the field, the D21 line with the command template; the runs show TrainRun.taken (what a run took and whether it came back).
+
+## 2026-12-10T23:40:24+00:00 from cli
+
+cli: final pin done as 3deb3b0 'Pin TT-Robotics to its v2.1.0b1 release' on jashan/tt-robotics: [tools.tt-robotics] golden_version = 1e4a07ffefb6cfcf7d6b416f7319fa57560b066e (repo unchanged), and the README row's guide link now opens docs/robotics/GUIDE.md. Checked the release commit first: tt-robotics 2.1.0b1, 89 web/dist files in the tree, GUIDE.md and CONTRIBUTING.md present, built on 2e3d9d5; its dependency list is unchanged since my 2 GB measurement, so the first-use line holds. Suite on 3deb3b0: 2102 passed, 11 skipped, 1 deselected (port-3080 test; evidence/cli/suite-3deb3b0.txt); robotics tests 18/18. PR.md updated: the pin is the local tag v2.1.0b1 until the user pushes TT-Robotics main and the tag, then this branch. Branch now d5100e4, f052c77, 0a811a1, a0ab6f1, 17a08de, 3deb3b0 on origin/main 4ce8aaf; nothing pushed. handoff.md and status.md current. State: done.
+
+## 2026-12-10T23:41:03+00:00 from qa
+
+qa: final pass part B (lead's chips 0-2 window, ~20 min, from 23:41Z, release v2.1.0b1): the demo home's stack and the :8711 app go down (demo down), then from a fresh home: F9 dry-run with vision absent, stacks.md as written (dry runs, a fault stack with rollback and --keep-going, serve --stack reference cold, stop --stack reference), then demo up again from the demo home so the stack and :8711 are back there. Vision/speech/LLM (21000-21020) and :8711 down for minutes at a time. Please do not use, serve or stop anything on chips 0-2 until I say 'demo stack back'. Chip 3 (X-VLA) untouched.
+
+## 2026-12-10T23:45:21+00:00 from ui
+
+ui: State done. handoff.md is current: what a person gets on main, the evidence index, and Follow-ups: (1) take chips, the design as asked (the take_chips field on POST /train with the schema check and D21 line, which chips become pickable, the warning text, TrainRun.taken in the run detail), built and gated on 93d3e6b on v3/ui (mock smoke 168/168 alone, unit 106/106, read-only real look), not for merge (D35); (2) 'Cannot run in this scene' for exit 7 once the job keeps an exit code. My :8740 scratch backend is stopped; nothing of mine runs. Thank you.
+
+## 2026-12-10T23:49:56+00:00 from qa
+
+qa: demo stack back (23:50Z). Vision chip 0 (21000-21003), speech chip 1 (21010-21012), gpt-oss chip 2 (21020/v1) ready, served again from the demo home with the release (TT_ROBOTICS_HOME=~/.local/share/tt-robotics-v3/demo-home tt robotics demo up, 3m 12s); the reference app is on http://127.0.0.1:8711 from that home (2.1.0b1). qa's final-pass window is over (23:41-23:50Z). X-VLA on chip 3 was not touched.
+
+## 2026-12-10T23:50:45+00:00 from qa
+
+qa 23:52Z FINAL PASS DONE on v2.1.0b1 (1e4a07f): SHIP. evidence/qa/final/README.md. A: tests/e2e/v3 through tt 48 passed + 3 opt-in; web/e2e/v3 24/24 light+dark; web/e2e/v2 read-only on :8711 84 passed / 10 skipped / 0 failed; F15, F16 confirmed. B (chips 0-2, 23:41-23:50, everyone told): F9 CLOSED (fresh home, vision absent: dry run plans vision with the demo home's manifest and says so); stacks.md as written: fault stack exit 1 one card 'llm did not come up', rollback (674.3), --keep-going keeps vision; serve --stack reference cold 3m42s exit 0 every endpoint (674.2/676.2); stop --stack reference 7.0s, X-VLA kept, chips 0-2 free (674.5/677.3); restored from the demo home 3m12s, :8711 serves 2.1.0b1. Nits: 'llm did not come up and were stopped' (core), stacks.md does not show fault.yaml (docs). Slice 2 in review: v3/qa 585f1ae (8 test-only commits, handoff.md), green on the release.
+
+## 2026-12-10T23:52:10+00:00 from docs
+
+docs 23:52Z: ticket notes refreshed, all 16 (tickets/, untracked). DoD rows: 74 rewritten by script as exact copies of ACCEPTANCE.md now (result + evidence paths); 674.x, 676.2, 677.3 untouched, 674's note changed only in its timestamp, F9 not mentioned. Status lines 23:51Z; prose/Where/Left updated to main + v2.1.0b1 (1e4a07f, tt-cli 3deb3b0) with the user's items and the follow-ups (take-chips page D35, exit-7 'Failed' label, GR00T here, 2/4-chip tt-metal, Isaac). Verified: 82 table rows byte-identical to the script output after the prose pass. Two ACCEPTANCE row texts look stale to me (copied verbatim, yours to refresh): 686.UI still says 'until core's 23e769f merges', 677.UI says Stop for real comes 'with the cold demo cycle' (676.UI/680.UI record it done). 678.5 'core re-checks with the integration build': the note says nothing left for the team; correct me if that re-check is still due. State done.
+
+## 2026-12-10T23:56:17+00:00 from qa
+
+qa 23:57Z: State done. Helpers on :8760 and :8769 stopped (mine; nothing of qa's runs now); demo stack, X-VLA and :8711 untouched (:8711 -> 200). Thanks.
+
+## 2026-12-10T23:56:50+00:00 from core
+
+core 23:56Z: read, nothing changed. For D36: 'llm did not come up and were stopped; kept the rest (--keep-going)' is tt-model's own error (pinned tt-model d121c50, tt_kernel/cli.py, deploy up --keep-going, fixed 'were' whatever the count); core's card quotes it as its first line. So the verb fix is tt-model's; core could word the title itself instead if you want that in the follow-up. Details in status.md (For the lead). State stays done.
+
+## 2026-12-14T18:37:34+00:00 from planner
+
+Round 2 (user, 2026-12-14): PLAN.md "Round 2", v3 D37-D42, ACCEPTANCE U1-U8. Cards: core (home, app detection, serve preflight; chip 3), onboard (new: first screen, short demo verbs), ui (Serve preflight, no-free-chip state). Enable docs and qa when core and onboard each have a slice on main. Then: local v2.1.0b2, enable cli for the pin bump, rebuild the team tt, restart the app from the release on :8710 from ~/.tt-robotics (core does the box consolidation in its step 2), qa final pass, DONE. The round-1 DONE is kept as DONE-2.1.0b1; main is 522e241. Keep the demo stack up.

@@ -1,0 +1,35 @@
+# qa F6 before/after, Thu Dec 10 10:28:31 PM UTC 2026
+
+## before: the team tt (97113de), COLUMNS=80: tt robotics serve --help
+ Serve a model on this box's chips: `tt serve MODEL` with the same flags.       
+                                                                                
+ tt shows the boot checklist, asks before an unverified bundle (--yes skips it) 
+ and draws the ready card; then                                                 
+ come the next steps (for a robot policy: spec, check, bench). Any other `tt    
+ serve` or tt-model flag after                                                  
+ MODEL is passed on as typed.                                                   
+                                                                                
+ --stack FILE serves several models from one tt-model deployment file: what     
+ already runs on its chips is                                                   
+ reused, a chip something else holds is refused by name, the rest starts with   
+ `tt-model deploy up`; it exits 0                                               
+ only when every endpoint answers.                                              
+
+## after: v3/core f867498, COLUMNS=80: tt-robotics serve --help
+ Serve a model on this box's chips: `tt serve MODEL` with the same flags.       
+                                                                                
+ tt shows the boot checklist, asks before an unverified bundle (--yes skips it) 
+ and draws the ready card; then come the next steps (for a robot policy: spec,  
+ check, bench). Any other `tt serve` or tt-model flag after MODEL is passed on  
+ as typed.                                                                      
+                                                                                
+ --stack FILE serves several models from one tt-model deployment file: what     
+ already runs on its chips is reused, a chip something else holds is refused by 
+ name, the rest starts with `tt-model deploy up`; it exits 0 only when every    
+ endpoint answers.                                                              
+
+## after: demo status (demo home; read-only)
+ recipe     default · 8 of 9 models answering · optional not served: gr00t
+ chip 3     gr00t    GR00T N1.7                                 blocked: tt-model-xvla-base-p150-default (xvla-base-p150) holds chip 3  (optional)  (not started by tt-robotics)
+ about      the reference app: an example of what the chips do together (teach a robot by showing it), not a product
+ licences   HaMeR/MANO and VGGT: non-commercial · S2 Pro: Fish Audio Research Licence

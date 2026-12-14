@@ -1,0 +1,20 @@
+# qa F16 human check, Thu Dec 10 11:18:14 PM UTC 2026, v3/core 5ec6f45, scratch home /tmp/core-f16.KZXX (models and samples copied in: nothing to fetch)
+
+$ TT_ROBOTICS_FRONTEND= tt-robotics demo setup
+ ✓ smp_vase  present
+ ✓ smp_jars  present
+ ○ smp_fake  skipped (optional): Pixabay answers scripts with a browser check: download it in a browser; save it as /tmp/core-f16.KZXX/data/samples/raw/pixabay_371474.mp4, then run tt-robotics demo setup again
+   smp_vase: Anastasia Shuraeva (https://www.pexels.com/@anastasia-shuraeva/) · Pexels License (https://www.pexels.com/license/) · https://www.pexels.com/video/person-placing-flowers-on-a-vase-6608029/
+   smp_jars: Anna Shvets (https://www.pexels.com/@shvetsa/) · Pexels License (https://www.pexels.com/license/) · https://www.pexels.com/video/a-woman-checking-things-on-the-table-5893752/
+
+$ TT_ROBOTICS_FRONTEND=tt tt-robotics demo setup
+ ✓ smp_vase  present
+ ✓ smp_jars  present
+ ○ smp_fake  skipped (optional): Pixabay answers scripts with a browser check: download it in a browser; save it as /tmp/core-f16.KZXX/data/samples/raw/pixabay_371474.mp4, then run tt robotics demo setup again
+   smp_vase: Anastasia Shuraeva (https://www.pexels.com/@anastasia-shuraeva/) · Pexels License (https://www.pexels.com/license/) · https://www.pexels.com/video/person-placing-flowers-on-a-vase-6608029/
+   smp_jars: Anna Shvets (https://www.pexels.com/@shvetsa/) · Pexels License (https://www.pexels.com/license/) · https://www.pexels.com/video/a-woman-checking-things-on-the-table-5893752/
+
+$ tt robotics demo setup --help (the command it names)
+ Usage: tt robotics demo setup [OPTIONS]                                        
+                                                                                
+ Fetch the MediaPipe models and the sample videos, checked against their sha256 

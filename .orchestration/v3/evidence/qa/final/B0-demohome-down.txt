@@ -1,0 +1,12 @@
+
+### 23:41:03  $ env TT_ROBOTICS_HOME=/home/jashan/.local/share/tt-robotics-v3/demo-home tt robotics demo down
+ ✓ app  stopped
+ ✓ llm     stop  tt-model deploy down (llm)  1.1s
+ ✓ speech  stop  tt-model deploy down (speech)  3.9s
+ ✓ vision  stop  tt-model deploy down (vision)  3.6s
+[exit 0]
+tt-model-xvla-base-p150-default	Up 51 minutes
+chip 0:       1 tt_telemetry_se 
+chip 1:       1 tt_telemetry_se 
+chip 2:       1 tt_telemetry_se 
+chip 3:       1 python       1 tt_telemetry_se 

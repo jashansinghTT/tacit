@@ -1,15 +1,15 @@
 # Status: docs
 
-State: running
-Updated: 2026-12-10 21:35 UTC
+State: paused
+Updated: 2026-12-14 18:37 UTC
 
 ## Works
 
-Enabled by the lead in data's slot (v3 D25); worktree ~/tacit-wt/v3-docs on v3/docs at main f4f3f6f.
+Round 1 done (v2.1.0b1). Round 2 is staged: the lead enables this card after core and onboard land.
 
 ## Next
 
-Read the card and the lead's brief in inbox.md; start with the guide and the first walkthrough.
+Wait for the lead.
 
 ## Blockers
 

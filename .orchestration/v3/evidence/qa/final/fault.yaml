@@ -1,0 +1,8 @@
+# core's cold cycle (v3 D30), 674.3: a deployment with one instance that cannot come up.
+# vision is the reference stack's co-host (comes up in ~30 s); llm is gpt-oss with a flag vLLM does not know, so its
+# server exits at argument parsing (before it opens the chip) and tt-model sees the container exit during the wait.
+deployment: fault
+instances:
+  - {name: vision, model: tt-robotics/cohost-vision, profile: p150, chips: [0], port: 21000}
+  - {name: llm, model: jashansinghTT/gpt-oss-20b-blackhole-fast, profile: p150, chips: [2], port: 21020,
+     args: ["--tt-robotics-fault-injection"]}

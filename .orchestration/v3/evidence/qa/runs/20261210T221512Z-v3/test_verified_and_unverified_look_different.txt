@@ -1,0 +1,23 @@
+$ tt robotics list    # 20261210T221521Z, exit 0, 0.26 s
+MODEL                                  NAME                               ROLE        HARDWARE     CACHED  VERIFIED
+changh95/diffusion-planner-p150        diffusion planner                  policy      p150         no      unverified
+changh95/GR00T-N1.5-3B-p150            GR00T N1.5 3B                      policy      p150         yes     ✓ verified
+changh95/GR00T-N1.6-3B-p150            GR00T N1.6 3B                      policy      p150         yes     ✓ verified
+changh95/GR00T-N1.7-3B-p150            GR00T N1.7 3B                      policy      p150         yes     ✓ verified
+changh95/meteor-p150                   meteor                             policy      p150         no      unverified
+changh95/pi05-base-p150                pi05 base                          policy      p150         no      unverified
+changh95/pi05-base-p300x2              pi05 base                          policy      p300,p300x2  no      unverified
+changh95/rdt2-base-p150                rdt2 base                          policy      p150         no      unverified
+changh95/RLDX-1-PT-IMG-p150            RLDX 1 PT IMG                      policy      p150         no      ✓ verified
+changh95/RLDX-1-PT-p150                RLDX 1 PT                          policy      p150         no      ✓ verified
+changh95/vla-jepa-base-p150            vla jepa base                      policy      p150         no      unverified
+changh95/xvla-base-p150                xvla base                          policy      p150         yes     ✓ verified
+changh95/hamer-p150                    HaMeR                              perception  p150         yes     ✓ verified
+changh95/gaze-lle-p150                 Gaze-LLE                           perception  p150         yes     ✓ verified
+changh95/rf-detr-p150                  RF-DETR                            perception  p150         yes     ✓ verified
+changh95/vggt-1b-p150                  VGGT-1B                            perception  p150         yes     ✓ verified
+jashansinghTT/cohost-speech-blackhole  Whisper large-v3 (Speech co-host)  perception  p150         yes     unverified
+ ✓ tt's model catalog  17 robotics models for p300x2
+   An unverified bundle asks for confirmation before it serves (--yes skips it).
+   From tt model list --include-unverified --json --hw p300x2, read 1.6s ago (--refresh reads it again).
+→ Serve one: tt robotics serve MODEL

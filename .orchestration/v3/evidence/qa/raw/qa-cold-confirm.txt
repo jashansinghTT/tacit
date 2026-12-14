@@ -1,0 +1,35 @@
+Thu Dec 10 09:40:45 PM UTC 2026
+### tt robotics status --stack reference (demo home)
+NAME     MODEL                                     ROLE        CHIPS  HEALTH  ENDPOINT                   UPTIME   GROUP
+hamer    HaMeR                                     perception  0      ready   http://127.0.0.1:21000     4m 07s   vision (reference)
+gaze     Gaze-LLE                                  perception  0      ready   http://127.0.0.1:21001     4m 07s   vision (reference)
+rfdetr   RF-DETR                                   perception  0      ready   http://127.0.0.1:21002     4m 07s   vision (reference)
+vggt     VGGT-1B                                   perception  0      ready   http://127.0.0.1:21003     4m 07s   vision (reference)
+whisper  Whisper large-v3                          perception  1      ready   http://127.0.0.1:21010     13m 34s  speech (reference)
+s2pro    S2 Pro                                    -           1      ready   http://127.0.0.1:21011     13m 34s  speech (reference)
+music3   MiniMax Music 3                           -           1      ready   http://127.0.0.1:21012     13m 34s  speech (reference)
+llm      jashansinghTT/gpt-oss-20b-blackhole-fast  -           2      ready   http://127.0.0.1:21020/v1  4m 07s   (reference)
+exit 0
+### demo status (demo home)
+ tt-robotics 2.0.0b2 (2c3f153)
+ home       ~/.local/share/tt-robotics-v3/demo-home
+ app        running at http://127.0.0.1:8711 (pid 2188587)
+ recipe     default · 8 of 9 models answering · degraded: an optional group is not ready
+ chip 0     vision   HaMeR, Gaze-LLE, RF-DETR, VGGT-1B          ready
+ chip 1     speech   Whisper large-v3, S2 Pro, MiniMax Music 3  ready
+ chip 2     llm      gpt-oss-20b                                ready
+ chip 3     gr00t    GR00T N1.7                                 blocked: tt-model-xvla-base-p150-default (xvla-base-p150) holds chip 3  (optional)  (not started by tt-robotics)
+ licences   HaMeR/MANO and VGGT: non-commercial · S2 Pro: Fish Audio Research Licence
+exit 0
+### the app
+{"ok":true,"version":"2.0.0b2","home":"/home/jashan/.local/share/tt-robotics-v3/demo-home","data":"/home/jashan/.local/share/tt-robotics-v3/demo-home/data","recipe":"default","pid":2188587}
+### docker
+tt-model-gpt-oss-20b-blackhole-fast-p150.llm	Up 4 minutes (health: starting)	8000/tcp, 0.0.0.0:21020->21020/tcp, [::]:21020->21020/tcp
+tt-model-cohost-vision-p150.vision	Up 4 minutes	0.0.0.0:21000-21004->21000-21004/tcp, [::]:21000-21004->21000-21004/tcp
+tt-model-cohost-speech-blackhole-p150.speech	Up 13 minutes	0.0.0.0:21010-21013->21010-21013/tcp, [::]:21010-21013->21010-21013/tcp
+tt-model-xvla-base-p150-default	Up 14 minutes	0.0.0.0:20000->20000/tcp, [::]:20000->20000/tcp
+### holders
+chip 0:       1 python       1 tt_telemetry_se 
+chip 1:       1 python       1 tt_telemetry_se 
+chip 2:       1 tt_telemetry_se       1 VLLM::EngineCor 
+chip 3:       1 python       1 tt_telemetry_se 

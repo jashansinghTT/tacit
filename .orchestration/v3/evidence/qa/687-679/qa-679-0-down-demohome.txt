@@ -1,0 +1,15 @@
+# qa chips 0-2 window (lead 22:48Z): stop the demo home stack so demo.md can be followed from a fresh home
+
+### 22:54:34  $ env TT_ROBOTICS_HOME=/home/jashan/.local/share/tt-robotics-v3/demo-home tt robotics demo down
+ ✓ app  stopped
+ ✓ llm     stop  tt-model deploy down (llm)  0.8s
+ ✓ speech  stop  tt-model deploy down (speech)  3.3s
+ ✓ vision  stop  tt-model deploy down (vision)  3.1s
+[exit 0]
+--- docker
+tt-model-xvla-base-p150-default	Up 5 minutes
+chip 0:       1 tt_telemetry_se 
+chip 1:       1 tt_telemetry_se 
+chip 2:       1 tt_telemetry_se 
+chip 3:       1 python       1 tt_telemetry_se 
+Thu Dec 10 10:54:42 PM UTC 2026

@@ -89,3 +89,32 @@ updated to what you built. Then set State: review and message the lead.
 Commits: small, imperative subject, a body that says why, no AI attribution, never push. Only the files the change
 needs. `source ~/tacit/.orchestration/v3/env.sh` in every shell. Read `inbox.md` between steps; keep `status.md`
 true (State, what works, next, blockers).
+
+## Round 2 (2026-12-14): one home, a serve preflight (v3 D37-D39, D42; ACCEPTANCE U1-U3, U8)
+
+Your card again; `git merge main` first (main = v2.1.0b1 + the round-2 plan). Scope as before plus `config.py`,
+`_legacy.py`, `robotics/running.py`, `robotics/serving.py`, `cli/run.py`, `cli/demo.py` (only the home and app parts;
+onboard owns the first screen and the short verbs), the contract tests and their fixtures.
+
+1. **One home (U1, U2, D38).** `~/.tt-robotics` (or `TT_ROBOTICS_HOME`) is the only default. A legacy `~/.tacit`:
+   moved into it when nothing runs from it, after a backup, or the CLI prints the one command that does it; never deleted.
+   `status`, `demo status` and `ui` find a TT-Robotics app answering on the recipe's port even when this home did not start
+   it, name its version and home, say how to replace it, and never start a second app beside it. Tests: a foreign app on
+   the port, a legacy home, a running app in the legacy home.
+2. **This box (D38).** Consolidate into `~/.tt-robotics`: the demo home's records and skills (it holds the release app on
+   :8711, the reference stack's records, the skills qa and the planning session made) and `~/.tacit`'s data; keep the demo
+   home in place as a backup. Stop the 2.0.0b2 app on :8710 (pid 4189498, started by `tacit up` on 2026-12-10; the app
+   process only, never a model) and the release app on :8711, then start the release app on :8710 from `~/.tt-robotics`.
+   Afterwards, from a plain `bash -l` with only the team's tt on PATH: `tt robotics status` and `demo status` show the
+   release app and every model, with no variable set.
+3. **Serve preflight (U3, D39).** Before tt serve starts anything: resolve the chip(s) and port; a taken one is refused with
+   a card naming the holder and the freeing command; nothing requested → pick a free chip and port and say which; none free
+   → list holders and their stop commands. Same in `--dry-run` and `POST /serve` (put the preflight in the job's result and
+   in a `GET /api/robotics/serve/preflight?model=` so ui can show it before Start; write it in CONTRACT 3).
+   On chip 3 (D42): show the refusal while X-VLA holds it, then stop X-VLA, serve it again with `tt robotics serve
+   changh95/xvla-base-p150` letting the preflight choose, and leave it serving. Tell the lead before and after.
+4. **Small (U8).** Contract tests must not rewrite tracked fixtures; a checkout run must not leave `cache/` in the repo
+   (remove the stray `~/tacit/cache/` once nothing writes it).
+
+Gate per slice as before (suites, human pass from a plain `bash -l` with no `TT_ROBOTICS_*` variable, evidence, verification
+report). Tell ui the new API shape through the lead.

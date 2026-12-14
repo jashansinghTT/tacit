@@ -1,0 +1,16 @@
+$ tt robotics logs qa-nothing-runs-under-this-name    # 20261210T224753Z, exit 5, 1.23 s
+  ○ Installing TT-Robotics for its first use (once per version, about 2 GB on disk)…
+  ○ Waiting for another tt command to finish installing tt-robotics…
+╭──────────────────────────── error [TOOL_FAILED] ─────────────────────────────╮
+│ uv (installing tt-robotics) exited with status 2.                            │
+│ Resolved 80 packages in 13ms                                                 │
+│ error: failed to remove directory                                            │
+│ `/home/jashan/.local/share/tenstorrent/tools/tt-robotics/lib`: Directory not │
+│ empty (os error 39)                                                          │
+│ → Full output:                                                               │
+│ /home/jashan/.local/share/tenstorrent/logs/20261210-224753-uv--installing-tt │
+│ -robotics.log                                                                │
+│ Full output:                                                                 │
+│ /home/jashan/.local/share/tenstorrent/logs/20261210-224753-uv--installing-tt │
+│ -robotics.log                                                                │
+╰──────────────────────────────────────────────────────────────────────────────╯

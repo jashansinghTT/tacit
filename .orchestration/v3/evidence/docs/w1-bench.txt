@@ -1,0 +1,94 @@
+
+$ tt robotics bench
+# 21:54:54Z load 3.72 6.17 7.79
+ ✓ 50 queries back to back to http://127.0.0.1:20000  6.2s
+✓ xvla-base-p150  http://127.0.0.1:20000  (contract: reduced)
+  50 queries back to back (8.58/s), 0 error(s)
+  latency ms        p50      p95      max
+  client          113.2    146.0    182.9
+  server          110.9    143.2    181.1
+  device          108.6    138.1    179.0
+  control     6.85 fresh chunks/s of 30 actions; executing 30 per chunk keeps up with 206 actions/s (pipelined)
+  · X-VLA through TT-Robotics' adapter (reduced contract): its server does not publish structured inputs or a demo.
+  · timing_ms.device is X-VLA's timing_ms.inference: the policy call, including the vision encoder on the host CPU.
+  · The demo request is made by the adapter (a grey frame in every view, zero state); there is no expected output.
+[exit 0]
+
+$ tt robotics bench xvla-base-p150 -n 100 --control-hz 10
+# 21:55:01Z load 4.08 6.16 7.77
+ ✓ 100 queries back to back to http://127.0.0.1:20000  12.7s
+✓ xvla-base-p150  http://127.0.0.1:20000  (contract: reduced)
+  100 queries back to back (8.09/s), 0 error(s)
+  latency ms        p50      p95      max
+  client          119.7    147.8    169.1
+  server          117.7    144.0    165.9
+  device          114.9    140.9    161.1
+  control     6.76 fresh chunks/s of 30 actions; executing 30 per chunk keeps up with 203 actions/s (pipelined)
+              at 10 Hz: 2 stale action(s) per chunk pipelined; 9.53 Hz average if blocking
+  · X-VLA through TT-Robotics' adapter (reduced contract): its server does not publish structured inputs or a demo.
+  · timing_ms.device is X-VLA's timing_ms.inference: the policy call, including the vision encoder on the host CPU.
+  · The demo request is made by the adapter (a grey frame in every view, zero state); there is no expected output.
+[exit 0]
+
+$ tt robotics bench xvla-base-p150 -n 20 --rate 2 --execute 10 --control-hz 10
+# 21:55:14Z load 5.61 6.42 7.84
+ ✓ 20 queries at 2 Hz to http://127.0.0.1:20000  10.0s
+✓ xvla-base-p150  http://127.0.0.1:20000  (contract: reduced)
+  20 queries at 2 Hz (2/s), 0 error(s)
+  latency ms        p50      p95      max
+  client          115.5    131.8    272.7
+  server          113.1    129.1    269.9
+  device          110.5    124.2    267.3
+  control     7.59 fresh chunks/s of 30 actions; executing 10 per chunk keeps up with 75.9 actions/s (pipelined)
+              at 10 Hz: 2 stale action(s) per chunk pipelined; 8.84 Hz average if blocking
+  · X-VLA through TT-Robotics' adapter (reduced contract): its server does not publish structured inputs or a demo.
+  · timing_ms.device is X-VLA's timing_ms.inference: the policy call, including the vision encoder on the host CPU.
+  · The demo request is made by the adapter (a grey frame in every view, zero state); there is no expected output.
+[exit 0]
+
+$ tt robotics bench xvla-base-p150 -n 20 --json > /tmp/docs-bench.json; python3 -c "import json; d=json.load(open(\"/tmp/docs-bench.json\")); print(json.dumps({k: d[k] for k in (\"n\",\"rate_hz\",\"achieved_hz\",\"errors\",\"latency_ms\",\"horizon\",\"control\",\"load\",\"loaded\")}, indent=1))"
+# 21:55:24Z load 6.11 6.48 7.84
+ ✓ 20 queries back to back to http://127.0.0.1:20000  2.9s
+{
+ "n": 20,
+ "rate_hz": null,
+ "achieved_hz": 7.81,
+ "errors": 0,
+ "latency_ms": {
+  "client": {
+   "p50": 118.19,
+   "p95": 187.38,
+   "max": 194.24,
+   "mean": 127.18,
+   "n": 20
+  },
+  "server": {
+   "p50": 116.0,
+   "p95": 185.21,
+   "max": 192.14,
+   "mean": 125.12,
+   "n": 20
+  },
+  "device": {
+   "p50": 112.91,
+   "p95": 182.71,
+   "max": 189.82,
+   "mean": 122.48,
+   "n": 20
+  }
+ },
+ "horizon": 30,
+ "control": {
+  "latency_ms": 187.38,
+  "horizon": 30,
+  "execute": 30,
+  "requery_hz": 5.34,
+  "supported_control_hz": 160.1,
+  "at_hz": null,
+  "explain": "One chunk per 187 ms (p95 round trip) is 5.3 fresh chunks per second. Executing 30 of every 30 actions while the next chunk is computed, the loop keeps up with a robot running at up to 160 actions per second."
+ },
+ "load": false,
+ "loaded": null
+}
+[exit 0]
+# end Thu Dec 10 09:55:28 PM UTC 2026 load 6.11 6.48 7.84

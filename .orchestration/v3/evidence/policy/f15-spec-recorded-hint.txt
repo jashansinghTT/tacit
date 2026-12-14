@@ -1,0 +1,12 @@
+== 2026-12-10T23:06:38Z (fresh bash -l; tt-robotics from v3/policy)
+$ tt-robotics spec --recorded /home/jashan/tacit-wt/v3-policy/tests/fixtures/policy/GR00T-N1.7-3B-p150 | tail -1
+→ tt robotics check --recorded /home/jashan/tacit-wt/v3-policy/tests/fixtures/policy/GR00T-N1.7-3B-p150
+
+$ tt-robotics check --recorded /home/jashan/tacit-wt/v3-policy/tests/fixtures/policy/GR00T-N1.7-3B-p150   # the suggested command, as printed
+✓ GR00T-N1.7-3B-p150  recorded:/home/jashan/tacit-wt/v3-policy/tests/fixtures/policy/GR00T-N1.7-3B-p150
+  request   the server's demo request
+  actions   eef_9d 40x9, gripper_position 40x1, joint_position 40x7
+  finite    yes
+  expected  matches: PCC 1.0 (gate 0.999), largest difference 0
+  timing    server 108.11 ms · device 66.28 ms
+[exit 0]

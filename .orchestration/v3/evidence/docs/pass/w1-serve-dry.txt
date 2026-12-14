@@ -1,0 +1,66 @@
+
+$ docker ps --format "{{.Names}}" | sort > /tmp/docs-ps1.txt; wc -l < /tmp/docs-ps1.txt
+# 22:01:25Z
+11
+[exit 0]
+
+$ tt robotics serve changh95/xvla-base-p150 --device-id 3 --port 20000 --dry-run
+# 22:01:25Z
+   Running: tt serve changh95/xvla-base-p150 --device-id 3 --port 20000 --dry-run
+        tt serve changh95/xvla-base-p150 — dry run         
+┌──────────────────┬──────────────────────────────────────┐
+│ backend          │ tt-model (bundle)                    │
+│ device           │ p150  (blackhole, 1 chips)           │
+│ engine           │ tt-dit-server                        │
+│ docker image     │ tt-model/xvla-base-p150:7861d179766c │
+│ tool-call parser │ —                                    │
+│ reasoning parser │ —                                    │
+│ tt config        │ —                                    │
+│ weights          │ lerobot/xvla-base                    │
+│ tt-metal         │ 0.65.2.dev5447                       │
+│ profiles         │ default                              │
+│ port             │ 20000  (--port override)             │
+│ passthrough      │ --device-id 3                        │
+└──────────────────┴──────────────────────────────────────┘
+
+command:
+/home/jashan/.local/share/tenstorrent/bin/tt-model --verbose serve changh95/xvla-base-p150 --detach --port 20000 
+--device-id 3
+[exit 0]
+
+$ tt robotics serve changh95/meteor-p150 --dry-run --json < /dev/null | head -c 600; echo
+# 22:01:26Z
+warning: changh95/meteor-p150 is not a verified community bundle.
+  Untested: Tenstorrent hasn't run it on hardware, so it may not work.
+  Unreviewed: Tenstorrent hasn't checked its code for security issues.
+  We recommend a verified bundle instead (`tt model list` shows them).
+{
+  "ok": true,
+  "model": "changh95/meteor-p150",
+  "dry_run": true,
+  "command": "tt serve changh95/meteor-p150 --dry-run --json",
+  "plan": {
+    "bundle": null,
+    "backend": "tt-model",
+    "model": "changh95/meteor-p150",
+    "offline": false,
+    "port": null,
+    "serve_flags": [],
+    "extra_args": [],
+    "installed": true,
+    "argv": [
+      "/home/jashan/.local/share/tenstorrent/bin/tt-model",
+      "--verbose",
+      "serve",
+      "changh95/meteor-p150",
+      "--detach"
+    ]
+  }
+}
+
+[exit 0]
+
+$ docker ps --format "{{.Names}}" | sort > /tmp/docs-ps2.txt; diff /tmp/docs-ps1.txt /tmp/docs-ps2.txt && echo "same containers before and after"
+# 22:01:27Z
+same containers before and after
+[exit 0]

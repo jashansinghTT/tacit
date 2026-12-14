@@ -1,0 +1,98 @@
+$ tt robotics train cartpole --backend cpu --iterations 5 --json    # 20261210T214233Z, exit 0, 9.52 s
+{
+  "id": "tr_20261210-214224-cartpole",
+  "task": "cartpole",
+  "framework": "tt_rsl_rl",
+  "commit": "69b06dc",
+  "backend": "cpu",
+  "chips": [],
+  "mesh": null,
+  "where": "the CPU (upstream rsl_rl PPO, 8 threads)",
+  "state": "done",
+  "iteration": 5,
+  "iterations": 5,
+  "reward": 50.23,
+  "episode_length": 50.23,
+  "elapsed_s": 6.12,
+  "checkpoint": "/home/jashan/.cache/tt-robotics-qa/home-8760/data/train/tr_20261210-214224-cartpole/model_4.pt",
+  "num_envs": 1024,
+  "num_steps": 24,
+  "seed": 0,
+  "dir": "/home/jashan/.cache/tt-robotics-qa/home-8760/data/train/tr_20261210-214224-cartpole",
+  "log": "/home/jashan/.cache/tt-robotics-qa/home-8760/data/train/tr_20261210-214224-cartpole/train.log",
+  "started_at": "2026-12-10T21:42:26Z",
+  "finished_at": "2026-12-10T21:42:33Z",
+  "pid": null,
+  "container": null,
+  "machine": {
+    "cpus": 16,
+    "load_1m_start": 12.32,
+    "load_1m_end": 12.32
+  },
+  "error": null,
+  "job": {
+    "kind": "train",
+    "inputs": {
+      "task": "cartpole",
+      "config": {
+        "backend": "cpu",
+        "iterations": 5
+      }
+    },
+    "target": "local",
+    "outputs": {
+      "checkpoint": "/home/jashan/.cache/tt-robotics-qa/home-8760/data/train/tr_20261210-214224-cartpole/model_4.pt"
+    }
+  }
+}
+ ✓ Fetch tt_rsl_rl 69b06dc  0.9s
+ ✓ Create its Python 3.12 environment
+ ✓ Install torch 2.11 (CPU) and rsl_rl  1.3s
+Training cartpole on the CPU (upstream rsl_rl PPO, 8 threads): 1024 envs × 24 steps × 5 iterations, seed 0
+   run tr_20261210-214224-cartpole · ~/.cache/tt-robotics-qa/home-8760/data/train/tr_20261210-214224-cartpole
+   iteration 1/5 · reward 22.1 · 5.3s
+   iteration 2/5 · reward 26.4 · 5.5s
+   iteration 3/5 · reward 30.4 · 5.7s
+   iteration 4/5 · reward 41.3 · 5.9s
+   iteration 5/5 · reward 50.2 · 6.1s
+ ✓ Trained cartpole  5/5 iterations · reward 50.2  7.0s
+   checkpoint  ~/.cache/tt-robotics-qa/home-8760/data/train/tr_20261210-214224-cartpole/model_4.pt
+   log         ~/.cache/tt-robotics-qa/home-8760/data/train/tr_20261210-214224-cartpole/train.log
+$ tt robotics sim --checkpoint tr_20261210-214224-cartpole --episodes 4 --no-video --json    # 20261210T214236Z, exit 0, 2.69 s
+{
+  "id": "sim_20261210-214234-cartpole",
+  "kind": "checkpoint",
+  "task": "cartpole",
+  "checkpoint": "/home/jashan/.cache/tt-robotics-qa/home-8760/data/train/tr_20261210-214224-cartpole/model_4.pt",
+  "run": "tr_20261210-214224-cartpole",
+  "trained_on": "the CPU (upstream rsl_rl PPO, 8 threads)",
+  "where": "the CPU: the policy with torch, in tt_rsl_rl's cartpole environment",
+  "episodes": 4,
+  "seed": 0,
+  "state": "done",
+  "metrics": {
+    "episodes": 4,
+    "steps_per_episode": 500,
+    "mean_return": 372.0,
+    "min_return": 291.0,
+    "max_return": 500.0,
+    "mean_length": 372.0,
+    "failed": 3
+  },
+  "check": {
+    "rule": "the pole stays up for the whole 500-step episode",
+    "passed": 1,
+    "of": 4
+  },
+  "video": null,
+  "video_url": null,
+  "dir": "/home/jashan/.cache/tt-robotics-qa/home-8760/data/sim/sim_20261210-214234-cartpole",
+  "log": "/home/jashan/.cache/tt-robotics-qa/home-8760/data/sim/sim_20261210-214234-cartpole/sim.log",
+  "elapsed_s": 1.37,
+  "error": null
+}
+ ✓ Install MuJoCo, the video encoder and pyzmq
+ ✓ Played cartpole (model_4.pt) on the CPU: the policy with torch, in tt_rsl_rl's cartpole environment  2.1s
+   4 episodes: return 372.0 on average (min 291.0, max 500.0), length 372.0 of 500 steps
+   task check: 1/4 — the pole stays up for the whole 500-step episode
+   result  ~/.cache/tt-robotics-qa/home-8760/data/sim/sim_20261210-214234-cartpole/result.json

@@ -1,0 +1,153 @@
+$ tt robotics dataset validate /home/jashan/tacit-wt/v3-qa/tests/fixtures/datasets/lerobot-v3-xvla --model xvla-base-p150 --json    # 20261210T222316Z, exit 0, 1.59 s
+{
+  "ok": true,
+  "dataset": {
+    "path": "/home/jashan/tacit-wt/v3-qa/tests/fixtures/datasets/lerobot-v3-xvla",
+    "summary": "LeRobot v3.0: 1 episode, 8 frames, 30 fps",
+    "format": "lerobot",
+    "version": "v3.0",
+    "episodes": 1,
+    "frames": 8,
+    "fps": 30.0,
+    "layout": "feature names",
+    "cameras": [
+      {
+        "key": "observation.images.image",
+        "kind": "camera",
+        "name": "image",
+        "width": 64,
+        "height": 64,
+        "start": null,
+        "end": null,
+        "encoding": "image",
+        "fps": 30.0,
+        "source": "observation.images.image"
+      },
+      {
+        "key": "observation.images.image2",
+        "kind": "camera",
+        "name": "image2",
+        "width": 64,
+        "height": 64,
+        "start": null,
+        "end": null,
+        "encoding": "image",
+        "fps": 30.0,
+        "source": "observation.images.image2"
+      },
+      {
+        "key": "observation.images.image3",
+        "kind": "camera",
+        "name": "image3",
+        "width": 64,
+        "height": 64,
+        "start": null,
+        "end": null,
+        "encoding": "image",
+        "fps": 30.0,
+        "source": "observation.images.image3"
+      }
+    ],
+    "state": [
+      {
+        "key": "observation.state",
+        "kind": "state",
+        "name": "state",
+        "width": 8,
+        "height": null,
+        "start": null,
+        "end": null,
+        "encoding": null,
+        "fps": 30.0,
+        "source": "observation.state"
+      }
+    ],
+    "actions": [
+      {
+        "key": "action",
+        "kind": "action",
+        "name": "action",
+        "width": 20,
+        "height": null,
+        "start": null,
+        "end": null,
+        "encoding": null,
+        "fps": 30.0,
+        "source": "action"
+      }
+    ],
+    "tasks": {
+      "count": 1,
+      "examples": [
+        "push the T"
+      ],
+      "longest_chars": 10
+    },
+    "problems": [],
+    "bookkeeping": [],
+    "ignored": [],
+    "notes": []
+  },
+  "policy": {
+    "model": "X-VLA (lerobot/xvla-base): Florence-2 + SoftPromptedTransformer VLA, base checkpoint",
+    "name": "xvla-base-p150",
+    "url": "http://127.0.0.1:20000",
+    "contract": "reduced",
+    "takes": "3 cameras (sides 8-4096 px), 1 state group and an instruction; returns 1 action group x 30 steps"
+  },
+  "fields": [
+    {
+      "field": "images.image",
+      "ok": true,
+      "expected": "1 frame; sides 8-4096 px",
+      "found": "observation.images.image: 64x64 image",
+      "source": "observation.images.image",
+      "paired": "name"
+    },
+    {
+      "field": "images.image2",
+      "ok": true,
+      "expected": "1 frame; sides 8-4096 px",
+      "found": "observation.images.image2: 64x64 image",
+      "source": "observation.images.image2",
+      "paired": "name"
+    },
+    {
+      "field": "images.image3",
+      "ok": true,
+      "expected": "1 frame; sides 8-4096 px",
+      "found": "observation.images.image3: 64x64 image",
+      "source": "observation.images.image3",
+      "paired": "name"
+    },
+    {
+      "field": "state.state",
+      "ok": true,
+      "expected": "8 values",
+      "found": "observation.state: 8 values",
+      "source": "observation.state",
+      "paired": "name"
+    },
+    {
+      "field": "instruction",
+      "ok": true,
+      "expected": "a task string",
+      "found": "1 task string, the longest 10 characters",
+      "source": null,
+      "paired": null
+    },
+    {
+      "field": "actions.actions",
+      "ok": true,
+      "expected": "20 values per step",
+      "found": "action: 20 values",
+      "source": "action",
+      "paired": "only one"
+    }
+  ],
+  "errors": [],
+  "unused": [],
+  "notes": [],
+  "suggest": [],
+  "command": "tt robotics dataset validate /home/jashan/tacit-wt/v3-qa/tests/fixtures/datasets/lerobot-v3-xvla --model xvla-base-p150"
+}

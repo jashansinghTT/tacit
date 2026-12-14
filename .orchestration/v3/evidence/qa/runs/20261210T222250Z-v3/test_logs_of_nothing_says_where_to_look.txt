@@ -1,0 +1,9 @@
+$ tt robotics logs qa-nothing-runs-under-this-name    # 20261210T222300Z, exit 1, 0.56 s
+tt-robotics: reading the old state directory /home/jashan/.tacit; move it with `mv /home/jashan/.tacit /home/jashan/.tt-robotics` when nothing uses it
+╭─ ✗ Nothing called qa-nothing-runs-under-this-name is running ─╮
+│                                                               │
+│  Logs are read from a running model or a job.                 │
+│  → See what runs: tt robotics status                          │
+│  → List the jobs: tt robotics demo jobs                       │
+│                                                               │
+╰───────────────────────────────────────────────────────────────╯

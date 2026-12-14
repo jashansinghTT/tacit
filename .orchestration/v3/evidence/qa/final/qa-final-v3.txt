@@ -1,0 +1,30 @@
+
+Running 24 tests using 1 worker
+
+  ✓   1 [light] › e2e/v3/pages.qa.ts:32:1 › 680.UI Train shows each chip as /chips does, the tasks, and the runs with a checkpoint (1.9s)
+  ✓   2 [light] › e2e/v3/pages.qa.ts:58:1 › 686.UI Datasets names every field a dataset misses against a spec on disk, and passes one that fits (6.3s)
+  ✓   3 [light] › e2e/v3/pages.qa.ts:82:1 › 686.UI Finetune says why not and what a job would need (517ms)
+  ✓   4 [light] › e2e/v3/pages.qa.ts:88:1 › 684.UI Bench splits the latencies and gives the control rate (5 requests) (5.6s)
+  ✓   5 [light] › e2e/v3/robotics.qa.ts:39:1 › 675.UI 677.UI Models lists the API rows, marks verified, shows the commands (2.5s)
+  ✓   6 [light] › e2e/v3/robotics.qa.ts:56:1 › 676.UI Serve asks before an unverified bundle and names the command (not started) (2.0s)
+  ✓   7 [light] › e2e/v3/robotics.qa.ts:72:1 › 677.UI Logs shows the container log and the follow command; Stop names what it stops (not started) (4.0s)
+  ✓   8 [light] › e2e/v3/robotics.qa.ts:91:1 › 682.UI Spec tab shows what /api/robotics/spec reads from /info (3.0s)
+  ✓   9 [light] › e2e/v3/robotics.qa.ts:105:1 › 683.UI Check runs the shown command and passes, with timings and a curl (3.4s)
+  ✓  10 [light] › e2e/v3/robotics.qa.ts:118:1 › 683.UI a wrong observation names each field and sends nothing (F2) (2.7s)
+  ✓  11 [light] › e2e/v3/robotics.qa.ts:137:1 › 685.UI Sim runs the shown command, or names only a command the CLI has (F3) (5.5s)
+  ✓  12 [light] › e2e/v3/robotics.qa.ts:172:1 › Runs lists the robotics jobs with their command (2.0s)
+  ✓  13 [dark] › e2e/v3/pages.qa.ts:32:1 › 680.UI Train shows each chip as /chips does, the tasks, and the runs with a checkpoint (1.8s)
+  ✓  14 [dark] › e2e/v3/pages.qa.ts:58:1 › 686.UI Datasets names every field a dataset misses against a spec on disk, and passes one that fits (6.3s)
+  ✓  15 [dark] › e2e/v3/pages.qa.ts:82:1 › 686.UI Finetune says why not and what a job would need (522ms)
+  ✓  16 [dark] › e2e/v3/pages.qa.ts:88:1 › 684.UI Bench splits the latencies and gives the control rate (5 requests) (5.1s)
+  ✓  17 [dark] › e2e/v3/robotics.qa.ts:39:1 › 675.UI 677.UI Models lists the API rows, marks verified, shows the commands (2.2s)
+  ✓  18 [dark] › e2e/v3/robotics.qa.ts:56:1 › 676.UI Serve asks before an unverified bundle and names the command (not started) (2.1s)
+  ✓  19 [dark] › e2e/v3/robotics.qa.ts:72:1 › 677.UI Logs shows the container log and the follow command; Stop names what it stops (not started) (3.3s)
+  ✓  20 [dark] › e2e/v3/robotics.qa.ts:91:1 › 682.UI Spec tab shows what /api/robotics/spec reads from /info (2.1s)
+  ✓  21 [dark] › e2e/v3/robotics.qa.ts:105:1 › 683.UI Check runs the shown command and passes, with timings and a curl (2.6s)
+  ✓  22 [dark] › e2e/v3/robotics.qa.ts:118:1 › 683.UI a wrong observation names each field and sends nothing (F2) (2.4s)
+  ✓  23 [dark] › e2e/v3/robotics.qa.ts:137:1 › 685.UI Sim runs the shown command, or names only a command the CLI has (F3) (4.7s)
+  ✓  24 [dark] › e2e/v3/robotics.qa.ts:172:1 › Runs lists the robotics jobs with their command (1.7s)
+
+  24 passed (1.3m)
+v3 exit 0

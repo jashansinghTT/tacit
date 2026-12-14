@@ -1,0 +1,43 @@
+
+$ tt robotics ui --port 8770
+# 22:05:42Z
+ ✓ app  http://127.0.0.1:8770 · log ~/.local/share/tt-robotics-v3/docs-home/logs/app.log  1.8s
+http://127.0.0.1:8770
+   From another machine: ssh -L 8770:127.0.0.1:8770 <this box>, then open http://127.0.0.1:8770
+[exit 0]
+
+$ tt robotics ui --json
+# 22:05:44Z
+ ○ app     http://127.0.0.1:8770  already running
+{
+  "ok": true,
+  "url": "http://127.0.0.1:8770",
+  "started": false,
+  "pid": 3133126
+}
+   From another machine: ssh -L 8770:127.0.0.1:8770 <this box>, then open http://127.0.0.1:8770
+[exit 0]
+
+$ curl -s -o /dev/null -w "%{http_code}\n" http://127.0.0.1:8770/; curl -s http://127.0.0.1:8770/api/robotics/status | python3 -c "import json,sys; d=json.load(sys.stdin); print(len(d[\"models\"]), \"rows\", d[\"command\"])"
+# 22:05:44Z
+200
+9 rows tt robotics status
+[exit 0]
+
+$ tt robotics demo open
+# 22:05:45Z
+http://127.0.0.1:8770
+   TT-Robotics 2.0.0b2 · home /home/jashan/.local/share/tt-robotics-v3/docs-home
+   From another machine: ssh -L 8770:127.0.0.1:8770 <this box>, then open http://127.0.0.1:8770
+[exit 0]
+
+$ tt robotics demo down --keep-models
+# 22:05:45Z
+ ✓ app  stopped
+[exit 0]
+
+$ curl -s -m 3 -o /dev/null -w "%{http_code}\n" http://127.0.0.1:8770/ || echo "nothing on :8770"
+# 22:05:46Z
+000
+nothing on :8770
+[exit 0]

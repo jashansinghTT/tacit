@@ -1,0 +1,25 @@
+# restore · fresh login shell: Thu Dec 10 09:36:34 PM UTC 2026  login=yes  load 4.93 6.64 7.79
+# TT_ROBOTICS_HOME=/home/jashan/.local/share/tt-robotics-v3/demo-home  TT_ROBOTICS_DATA=/home/jashan/tacit-wt/v3-train/data  7b51608 Let train --restore serve what it can and name what holds the rest  tt=/home/jashan/.local/share/tt-robotics-v3/bin/tt
+
+### 21:36:34  $ tt-robotics train --restore
+Run tr_20261210-211351-cartpole took chips 0, 1, 2, 3 at 2026-12-10T21:13:52Z and could not serve every model again
+ ○ jashansinghTT/cohost-speech-blackhole is running again  chip 1, port 21010 · tt-model-cohost-speech-blackhole-p150.speech
+ ○ changh95/xvla-base-p150 is running again  chip 3, port 20000 · tt-model-xvla-base-p150-default
+   serving vision, llm again: tt-robotics serve --stack reference (these instances only)
+ ✓ Served vision again  chip 0, port 21000  3m 44s
+ ✓ Served llm again  chip 2, port 21020  3m 44s
+Run tr_20261210-211351-cartpole: every model it stopped is served again
+[exit 0]
+
+### 21:40:22  tt model ps (model · container · chips · port · profile)
+  tt-robotics/cohost-vision                  tt-model-cohost-vision-p150.vision             chips [0]    port 21000  p150
+  jashansinghTT/cohost-speech-blackhole      tt-model-cohost-speech-blackhole-p150.speech   chips [1]    port 21010  p150
+  jashansinghTT/gpt-oss-20b-blackhole-fast   tt-model-gpt-oss-20b-blackhole-fast-p150.llm   chips [2]    port 21020  p150
+  changh95/xvla-base-p150                    tt-model-xvla-base-p150-default                chips [3]    port 20000  default
+  chip 0: tt-model-cohost-vision-p150.vision (model cohost-vision)
+  chip 1: tt-model-cohost-speech-blackhole-p150.speech (model cohost-speech-blackhole)
+  chip 2: tt-model-gpt-oss-20b-blackhole-fast-p150.llm (model gpt-oss-20b-blackhole-fast)
+  chip 3: tt-model-xvla-base-p150-default (model xvla-base-p150)
+
+# done Thu Dec 10 09:40:23 PM UTC 2026
+exit 0

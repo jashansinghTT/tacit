@@ -1,0 +1,78 @@
+# sim MODEL, Thu Dec 10 10:29:37 PM UTC 2026, tt-robotics 2.0.0b2 (d2c3517), load 8.84 10.07 9.12
+
+$ curl -s http://127.0.0.1:21060/health; echo
+# 22:29:39Z
+{"status": "ok", "model": "tt-robotics-reference", "device": "cpu", "ok": true, "policy": "965e1a57bd39cefdf3e2ac166c707dcd35bd0038540580f64b4062863aa220ff", "backend": "onnxruntime", "requests": 0, "errors": 0, "uptime_s": 0.5}
+[exit 0]
+
+$ tt robotics spec http://127.0.0.1:21060
+# 22:29:39Z
+tt-robotics-reference  http://127.0.0.1:21060
+  TT-Robotics reference policy (CPU)
+
+Cameras: none (state only)
+
+State (25 values)
+  obs   25  privileged simulator state in the robot base frame: tcp_x, tcp_y, tcp_z, finger_width, yaw_to_goal, goal_dx, goal_dy, goal_dz, target_dx, target_dy, target_dz, part_half_z, part_half_width, gripper_command, phase_pick, phase_place, phase_done, task_0, task_1, task_2, task_3, task_4, task_5, task_6, task_7
+
+Instruction
+  free text
+
+Actions (10 per chunk, 0.33 s at 30 Hz)
+  tcp_delta    3  metres, target minus current TCP, robot base frame
+  yaw_delta    1  radians, gripper yaw goal minus current yaw
+  gripper      1  probability of closing (close above 0.5)
+
+Notes
+  · CPU reference server of TT-Robotics: a small behaviour-cloning policy for the Robot Lab's simulated arm, run on the host CPU. It is not a Tenstorrent bundle; timing_ms.device is its CPU inference time.
+  · The instruction is accepted and ignored: the task (program) is fixed when the policy is trained.
+  · actions: relative to the TCP and yaw at the time of the query; one row per control step at 30 Hz
+
+→ tt robotics check http://127.0.0.1:21060
+[exit 0]
+
+$ tt robotics check http://127.0.0.1:21060
+# 22:29:40Z
+✓ tt-robotics-reference  http://127.0.0.1:21060
+  request   the server's demo request
+  actions   tcp_delta 10x3, yaw_delta 10x1, gripper 10x1
+  finite    yes
+  expected  matches: PCC 1.0 (gate 0.9999), largest difference 0
+  timing    client 1.56 ms · server 1.205 ms · device 1.1 ms
+  payload   ~/.local/share/tt-robotics-v3/docs-home/data/policy/predict-127.0.0.1-21060.json
+[exit 0]
+
+$ time tt robotics sim http://127.0.0.1:21060
+# 22:29:40Z
+ ✓ Ran TT-Robotics reference policy (CPU) in the Robot Lab's scene for 1 episode  4.4s
+   episode 0: 540/540 control steps (18.0 s simulated), 108 queries (client p50 1.3 ms, server 0.3, device 0.2), 0 holds
+   a smoke test: no task check, so no task success (add --task-check to measure it)
+   video   ~/.local/share/tt-robotics-v3/docs-home/data/sim/sim_20261210-222941-tt-robotics-reference/tt-robotics-reference.mp4
+   result  ~/.local/share/tt-robotics-v3/docs-home/data/sim/sim_20261210-222941-tt-robotics-reference/result.json
+
+real	0m5.014s
+user	0m9.055s
+sys	0m0.924s
+[exit 0]
+
+$ tt robotics sim http://127.0.0.1:21060 --task-check --episodes 2 --no-video
+# 22:29:45Z
+ ✓ Ran TT-Robotics reference policy (CPU) in the Robot Lab's scene for 2 episodes  1.3s
+   episode 0: 540/540 control steps (18.0 s simulated), 108 queries (client p50 0.4 ms, server 0.1, device 0.0), 0 holds
+   task check: 1/1 objects in their targets — done
+   episode 1: 540/540 control steps (18.0 s simulated), 102 queries (client p50 1.0 ms, server 0.3, device 0.2), 0 holds
+   task check: 1/1 objects in their targets — done
+   result  ~/.local/share/tt-robotics-v3/docs-home/data/sim/sim_20261210-222946-tt-robotics-reference/result.json
+[exit 0]
+
+$ tt robotics sim http://127.0.0.1:21060 --seconds 5 --sync --no-video --json | python3 -c "import json,sys; d=json.load(sys.stdin); print({k: d[k] for k in (\"kind\",\"model\",\"device\",\"contract\",\"smoke_test\",\"episodes\",\"state\",\"check\",\"notes\")})"
+# 22:29:47Z
+ ✓ Ran TT-Robotics reference policy (CPU) in the Robot Lab's scene for 1 episode  0.8s
+   episode 0: 150/150 control steps (5.0 s simulated), 30 queries (client p50 0.4 ms, server 0.1, device 0.1), 0 holds
+   a smoke test: no task check, so no task success (add --task-check to measure it)
+   result  ~/.local/share/tt-robotics-v3/docs-home/data/sim/sim_20261210-222948-tt-robotics-reference/result.json
+{'kind': 'policy', 'model': 'http://127.0.0.1:21060', 'device': 'cpu', 'contract': 'full', 'smoke_test': True, 'episodes': 1, 'state': 'done', 'check': None, 'notes': ["A smoke test: the served policy drove the Robot Lab's simulated arm through the policy-server contract. It says nothing about whether the task was done: no task check was asked for (--task-check)."]}
+[exit 0]
+# server stopped; its log:
+{"ready": true, "url": "http://127.0.0.1:21060", "backend": "onnxruntime"}
+# end Thu Dec 10 10:29:48 PM UTC 2026

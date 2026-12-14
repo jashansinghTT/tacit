@@ -1,0 +1,50 @@
+# F12 app restart, Thu Dec 10 09:59:19 PM UTC 2026; tt = /home/jashan/.local/share/tt-robotics-v3/bin/tt (tt-robotics 2.0.0b2 (97113de))
+
+$ curl -s -m 5 http://127.0.0.1:8711/api/health; echo; docker ps --format "{{.Names}} {{.Status}}" | grep -E "tt-model-(cohost|gpt|xvla)" | sort
+# 21:59:19Z
+{"ok":true,"version":"2.0.0b2","home":"/home/jashan/.local/share/tt-robotics-v3/demo-home","data":"/home/jashan/.local/share/tt-robotics-v3/demo-home/data","recipe":"default","pid":2188587}
+tt-model-cohost-speech-blackhole-p150.speech Up 32 minutes
+tt-model-cohost-vision-p150.vision Up 22 minutes
+tt-model-gpt-oss-20b-blackhole-fast-p150.llm Up 22 minutes (health: starting)
+tt-model-xvla-base-p150-default Up 32 minutes
+[exit 0]
+
+$ tt robotics demo down --keep-models
+# 21:59:19Z
+ ✓ app  stopped
+ ○ llm     kept (--keep-models)
+ ○ speech  kept (--keep-models)
+ ○ vision  kept (--keep-models)
+[exit 0]
+
+$ tt robotics ui --port 8711
+# 21:59:20Z
+ ✓ app  http://127.0.0.1:8711 · log ~/.local/share/tt-robotics-v3/demo-home/logs/app.log  3.6s
+http://127.0.0.1:8711
+   From another machine: ssh -L 8711:127.0.0.1:8711 <this box>, then open http://127.0.0.1:8711
+[exit 0]
+
+$ curl -s -m 5 http://127.0.0.1:8711/api/health; echo; curl -s -m 5 http://127.0.0.1:8711/ | grep -o "<title>[^<]*</title>"; tr "\0" " " < /proc/$(curl -s -m 5 http://127.0.0.1:8711/api/health | python3 -c "import json,sys; print(json.load(sys.stdin)[\"pid\"])")/cmdline; echo
+# 21:59:24Z
+{"ok":true,"version":"2.0.0b2","home":"/home/jashan/.local/share/tt-robotics-v3/demo-home","data":"/home/jashan/.local/share/tt-robotics-v3/demo-home/data","recipe":"default","pid":3025363}
+<title>TT-Robotics</title>
+/home/jashan/.local/share/tenstorrent/tools/tt-robotics/bin/python -m tt_robotics.cli demo serve --port 8711 
+[exit 0]
+
+$ tt robotics demo status | head -8; docker ps --format "{{.Names}} {{.Status}}" | grep -E "tt-model-(cohost|gpt|xvla)" | sort
+# 21:59:24Z
+ tt-robotics 2.0.0b2 (97113de)
+ home       ~/.local/share/tt-robotics-v3/demo-home
+ app        running at http://127.0.0.1:8711 (pid 3025363)
+ recipe     default · 8 of 9 models answering · degraded: an optional group is not ready
+ chip 0     vision   HaMeR, Gaze-LLE, RF-DETR, VGGT-1B          ready
+ chip 1     speech   Whisper large-v3, S2 Pro, MiniMax Music 3  ready
+ chip 2     llm      gpt-oss-20b                                ready
+ chip 3     gr00t    GR00T N1.7                                 blocked: tt-model-xvla-base-p150-default (xvla-base-p150) holds chip 3  (optional)  (not started by tt-robotics)
+tt-model-cohost-speech-blackhole-p150.speech Up 32 minutes
+tt-model-cohost-vision-p150.vision Up 22 minutes
+tt-model-gpt-oss-20b-blackhole-fast-p150.llm Up 22 minutes (health: starting)
+tt-model-xvla-base-p150-default Up 33 minutes
+[exit 0]
+
+# done Thu Dec 10 09:59:24 PM UTC 2026

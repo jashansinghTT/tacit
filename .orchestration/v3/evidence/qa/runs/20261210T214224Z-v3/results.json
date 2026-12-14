@@ -1,0 +1,19 @@
+{
+ "cli": [
+  "tt",
+  "robotics"
+ ],
+ "url": "http://127.0.0.1:8760",
+ "strict": false,
+ "owner": false,
+ "load": true,
+ "results": [
+  {
+   "test": "test_680_685_train_sim.py::test_a_short_cpu_run_checkpoints_and_plays_back",
+   "row": "680.2",
+   "outcome": "passed",
+   "seconds": 12.94,
+   "reason": null
+  }
+ ]
+}

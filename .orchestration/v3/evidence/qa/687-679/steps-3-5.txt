@@ -1,0 +1,150 @@
+
+### 22:49:43  $ tt robotics spec
+xvla-base-p150  http://127.0.0.1:20000  (contract: reduced)
+  X-VLA (lerobot/xvla-base): Florence-2 + SoftPromptedTransformer VLA, base checkpoint
+
+Cameras (3)
+  image   1 frame · any size, sides 8-4096 px
+  image2  1 frame · any size, sides 8-4096 px
+  image3  1 frame · any size, sides 8-4096 px
+
+State (8 values)
+  state    8  robot proprio state, 8 values (the server takes 1 to 20)
+
+Instruction
+  free text
+
+Actions (30 per chunk)
+  actions   20  raw model space (ee6d: two slots of xyz 3, rotation 6, gripper 1), not robot units
+
+Notes
+  · Base (non-fine-tuned) checkpoint: no dataset stats ship, so actions are raw model-space ee6d values (xyz, 6-D rotation, gripper, padding) and are not directly usable on a robot.
+  · num_denoising_steps=1 costs <0.05% open-loop PCC vs 10 steps; closed-loop use usually wants 4-10.
+  · X-VLA through TT-Robotics' adapter (reduced contract): its server does not publish structured inputs or a demo.
+  · timing_ms.device is X-VLA's timing_ms.inference: the policy call, including the vision encoder on the host CPU.
+  · The demo request is made by the adapter (a grey frame in every view, zero state); there is no expected output.
+
+→ tt robotics check http://127.0.0.1:20000
+[exit 0]
+
+### 22:49:43  $ tt robotics check
+✓ xvla-base-p150  http://127.0.0.1:20000  (contract: reduced)
+  request   the server's demo request
+  actions   actions 30x20
+  finite    yes
+  expected  none shipped by the server
+  timing    client 114.66 ms · server 112.53 ms · device 109.58 ms
+  · X-VLA through TT-Robotics' adapter (reduced contract): its server does not publish structured inputs or a demo.
+  · timing_ms.device is X-VLA's timing_ms.inference: the policy call, including the vision encoder on the host CPU.
+  · The demo request is made by the adapter (a grey frame in every view, zero state); there is no expected output.
+  payload   ~/.cache/tt-robotics-qa/home-687/data/policy/predict-127.0.0.1-20000.json
+[exit 0]
+
+### 22:49:44  $ tt robotics check xvla-base-p150 --observation obs.json
+✓ xvla-base-p150  http://127.0.0.1:20000  (contract: reduced)
+  request   your observation
+  actions   actions 30x20
+  finite    yes
+  timing    client 109.08 ms · server 107.15 ms · device 105.84 ms
+  · X-VLA through TT-Robotics' adapter (reduced contract): its server does not publish structured inputs or a demo.
+  · timing_ms.device is X-VLA's timing_ms.inference: the policy call, including the vision encoder on the host CPU.
+  · The demo request is made by the adapter (a grey frame in every view, zero state); there is no expected output.
+  payload   ~/.cache/tt-robotics-qa/home-687/data/policy/predict-127.0.0.1-20000.json
+[exit 0]
+
+### 22:49:45  $ tt robotics check xvla-base-p150 --observation obs-wrong.json
+✗ xvla-base-p150  http://127.0.0.1:20000  (contract: reduced)
+  request   your observation (not sent)
+  ✗ images.image3  missing camera; expected 1 frame(s); got nothing
+  ✗ state.state  wrong state width; expected 8; got 7
+  · X-VLA through TT-Robotics' adapter (reduced contract): its server does not publish structured inputs or a demo.
+  · timing_ms.device is X-VLA's timing_ms.inference: the policy call, including the vision encoder on the host CPU.
+  · The demo request is made by the adapter (a grey frame in every view, zero state); there is no expected output.
+  · the observation does not fit /info; nothing was sent
+[exit 1]
+
+### 22:49:45  $ tt robotics check xvla-base-p150 --print
+✓ xvla-base-p150  http://127.0.0.1:20000  (contract: reduced)
+  request   the server's demo request
+  actions   actions 30x20
+  finite    yes
+  expected  none shipped by the server
+  timing    client 106.97 ms · server 105.2 ms · device 102.65 ms
+  · X-VLA through TT-Robotics' adapter (reduced contract): its server does not publish structured inputs or a demo.
+  · timing_ms.device is X-VLA's timing_ms.inference: the policy call, including the vision encoder on the host CPU.
+  · The demo request is made by the adapter (a grey frame in every view, zero state); there is no expected output.
+  payload   ~/.cache/tt-robotics-qa/home-687/data/policy/predict-127.0.0.1-20000.json
+curl -sS -X POST http://127.0.0.1:20000/predict -H 'Content-Type: application/json' --data-binary @/home/jashan/.cache/tt-robotics-qa/home-687/data/policy/predict-127.0.0.1-20000.json
+(The payload is this server's own request format, through the adapter: --observation takes the contract's format.)
+[exit 0]
+
+### 22:49:46  $ tt robotics check xvla-base-p150 --record /tmp/qa-687/rec.Mifa/rec
+✓ xvla-base-p150  http://127.0.0.1:20000  (contract: reduced)
+  request   the server's demo request
+  actions   actions 30x20
+  finite    yes
+  expected  none shipped by the server
+  timing    client 108.5 ms · server 106.84 ms · device 104.35 ms
+  · X-VLA through TT-Robotics' adapter (reduced contract): its server does not publish structured inputs or a demo.
+  · timing_ms.device is X-VLA's timing_ms.inference: the policy call, including the vision encoder on the host CPU.
+  · The demo request is made by the adapter (a grey frame in every view, zero state); there is no expected output.
+  payload   ~/.cache/tt-robotics-qa/home-687/data/policy/predict-127.0.0.1-20000.json
+   responses saved to /tmp/qa-687/rec.Mifa/rec
+[exit 0]
+health.json
+info.json
+predict.json
+
+### 22:49:47  $ tt robotics check --recorded /tmp/qa-687/rec.Mifa/rec
+✓ xvla-base-p150  recorded:/tmp/qa-687/rec.Mifa/rec  (contract: reduced)
+  request   the server's demo request
+  actions   actions 30x20
+  finite    yes
+  expected  none shipped by the server
+  timing    server 106.84 ms · device 104.35 ms
+  · X-VLA through TT-Robotics' adapter (reduced contract): its server does not publish structured inputs or a demo.
+  · timing_ms.device is X-VLA's timing_ms.inference: the policy call, including the vision encoder on the host CPU.
+  · The demo request is made by the adapter (a grey frame in every view, zero state); there is no expected output.
+[exit 0]
+
+### 22:49:47  $ tt robotics spec --recorded /tmp/qa-687/rec.Mifa/rec
+xvla-base-p150  recorded:/tmp/qa-687/rec.Mifa/rec  (contract: reduced)
+  X-VLA (lerobot/xvla-base): Florence-2 + SoftPromptedTransformer VLA, base checkpoint
+
+Cameras (3)
+  image   1 frame · any size, sides 8-4096 px
+  image2  1 frame · any size, sides 8-4096 px
+  image3  1 frame · any size, sides 8-4096 px
+
+State (8 values)
+  state    8  robot proprio state, 8 values (the server takes 1 to 20)
+
+Instruction
+  free text
+
+Actions (30 per chunk)
+  actions   20  raw model space (ee6d: two slots of xyz 3, rotation 6, gripper 1), not robot units
+
+Notes
+  · Base (non-fine-tuned) checkpoint: no dataset stats ship, so actions are raw model-space ee6d values (xyz, 6-D rotation, gripper, padding) and are not directly usable on a robot.
+  · num_denoising_steps=1 costs <0.05% open-loop PCC vs 10 steps; closed-loop use usually wants 4-10.
+  · X-VLA through TT-Robotics' adapter (reduced contract): its server does not publish structured inputs or a demo.
+  · timing_ms.device is X-VLA's timing_ms.inference: the policy call, including the vision encoder on the host CPU.
+  · The demo request is made by the adapter (a grey frame in every view, zero state); there is no expected output.
+
+→ tt robotics check recorded:/tmp/qa-687/rec.Mifa/rec
+[exit 0]
+
+### 22:49:47  $ tt robotics bench
+ ✓ 50 queries back to back to http://127.0.0.1:20000  6.1s
+✓ xvla-base-p150  http://127.0.0.1:20000  (contract: reduced)
+  50 queries back to back (8.72/s), 0 error(s)
+  latency ms        p50      p95      max
+  client          114.0    122.0    126.4
+  server          112.0    118.2    121.6
+  device          109.7    115.7    119.3
+  control     8.2 fresh chunks/s of 30 actions; executing 30 per chunk keeps up with 246 actions/s (pipelined)
+  · X-VLA through TT-Robotics' adapter (reduced contract): its server does not publish structured inputs or a demo.
+  · timing_ms.device is X-VLA's timing_ms.inference: the policy call, including the vision encoder on the host CPU.
+  · The demo request is made by the adapter (a grey frame in every view, zero state); there is no expected output.
+[exit 0]

@@ -1,0 +1,33 @@
+
+### 23:41:17  $ tt robotics serve --stack reference --dry-run
+ ◉ vision     chip 0  to start: tt-robotics/cohost-vision
+ ◉ speech     chip 1  to start: jashansinghTT/cohost-speech-blackhole
+ ◉ llm        chip 2  to start: jashansinghTT/gpt-oss-20b-blackhole-fast
+   vision: this home has no co-host build; using /home/jashan/.local/share/tt-robotics-v3/demo-home/build/cohost-vision/tt_kernel_manifest.json (image tt-model/cohost-vision:f4c68ec51343)
+     NAME    MODEL                                                                                           PROFILE  CHIPS  ENDPOINT
+     vision  /home/jashan/.local/share/tt-robotics-v3/demo-home/build/cohost-vision/tt_kernel_manifest.json  p150     0      http://127.0.0.1:21000
+     speech  jashansinghTT/cohost-speech-blackhole                                                           p150     1      http://127.0.0.1:21010
+     llm     jashansinghTT/gpt-oss-20b-blackhole-fast                                                        p150     2      http://127.0.0.1:21020
+Dry run, nothing started. tt robotics serve --stack reference would start: vision, speech, llm; reuse: nothing.
+[exit 0]
+
+### 23:41:18  $ tt robotics serve --stack policy-perception --dry-run
+ ◉ vision     chip 0  to start: tt-robotics/cohost-vision
+ ○ policy     chip 3  already running (tt-model-xvla-base-p150-default), reused on port 20000, not 21030
+   vision: this home has no co-host build; using /home/jashan/.local/share/tt-robotics-v3/demo-home/build/cohost-vision/tt_kernel_manifest.json (image tt-model/cohost-vision:f4c68ec51343)
+     NAME    MODEL                                                                                           PROFILE  CHIPS  ENDPOINT
+     vision  /home/jashan/.local/share/tt-robotics-v3/demo-home/build/cohost-vision/tt_kernel_manifest.json  p150     0      http://127.0.0.1:21000
+Dry run, nothing started. tt robotics serve --stack policy-perception would start: vision; reuse: policy.
+[exit 0]
+
+### 23:41:19  $ tt robotics serve --stack reference --port 1234
+╭─ ✗ --port cannot be used with --stack ──────────────────────────────────╮
+│                                                                         │
+│  Chips, ports and profiles come from the stack file.                    │
+│  Nothing was started.                                                   │
+│  → See what it would do: tt robotics serve --stack reference --dry-run  │
+│                                                                         │
+╰─────────────────────────────────────────────────────────────────────────╯
+[exit 2]
+
+docker unchanged: tt-model-xvla-base-p150-default tt_studio_agent_dev tt_studio_app_open-webui tt_studio_backend_api_dev tt_studio_chroma_dev tt_studio_docker_control tt_studio_frontend_dev tt_studio_litellm 

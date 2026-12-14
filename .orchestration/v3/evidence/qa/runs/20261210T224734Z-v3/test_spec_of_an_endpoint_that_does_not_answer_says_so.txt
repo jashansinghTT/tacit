@@ -1,0 +1,28 @@
+$ tt robotics spec http://127.0.0.1:9 --json    # 20261210T224757Z, exit 1, 0.27 s
+{
+  "ok": false,
+  "error": {
+    "cause": "No policy answers at http://127.0.0.1:9",
+    "detail": "",
+    "evidence": "http://127.0.0.1:9/info: ConnectError: [Errno 111] Connection refused",
+    "consequence": "",
+    "actions": [
+      {
+        "label": "tt robotics status",
+        "kind": "command"
+      },
+      {
+        "label": "tt robotics serve changh95/GR00T-N1.6-3B-p150",
+        "kind": "command"
+      }
+    ],
+    "log_path": null
+  }
+}
+╭─ ✗ No policy answers at http://127.0.0.1:9 ─────────────────────────────╮
+│                                                                         │
+│  http://127.0.0.1:9/info: ConnectError: [Errno 111] Connection refused  │
+│  → tt robotics status                                                   │
+│  → tt robotics serve changh95/GR00T-N1.6-3B-p150                        │
+│                                                                         │
+╰─────────────────────────────────────────────────────────────────────────╯

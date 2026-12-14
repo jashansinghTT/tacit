@@ -1,0 +1,19 @@
+Thu Dec 10 10:30:09 PM UTC 2026
+### smoke (no task check)
+ ✓ Ran TT-Robotics reference policy (CPU) in the Robot Lab's scene for 1 episode  0.9s
+   episode 0: 540/540 control steps (18.0 s simulated), 108 queries (client p50 0.5 ms, server 0.1, device 0.0), 0 holds
+   a smoke test: no task check, so no task success (add --task-check to measure it)
+   result  ~/.cache/tt-robotics-qa/home-8760/data/sim/sim_20261210-223010-tt-robotics-reference/result.json
+exit 0
+### --json smoke fields
+{'kind': 'policy', 'policy': 'TT-Robotics reference policy (CPU)', 'state': 'done', 'smoke_test': True, 'check': None, 'success': None, 'where': "the Robot Lab's scene (MuJoCo) on this machine's CPU; the policy at http://127.0.0.1:8769 on cpu"}
+notes: ["A smoke test: the served policy drove the Robot Lab's simulated arm through the policy-server contract. It says nothing about whether the task was done: no task check was asked for (--task-check)."]
+### with --task-check, 2 episodes
+ ✓ Ran TT-Robotics reference policy (CPU) in the Robot Lab's scene for 2 episodes  1.1s
+   episode 0: 540/540 control steps (18.0 s simulated), 108 queries (client p50 0.3 ms, server 0.1, device 0.0), 0 holds
+   task check: 1/1 objects in their targets — done
+   episode 1: 540/540 control steps (18.0 s simulated), 108 queries (client p50 0.4 ms, server 0.1, device 0.1), 0 holds
+   task check: 1/1 objects in their targets — done
+   result  ~/.cache/tt-robotics-qa/home-8760/data/sim/sim_20261210-223012-tt-robotics-reference/result.json
+exit 0
+Thu Dec 10 10:30:13 PM UTC 2026

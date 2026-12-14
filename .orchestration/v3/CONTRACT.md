@@ -64,7 +64,7 @@ file in its first slice.
 | `tt_robotics.robotics.serving` | core | built: `serve_argv(model, device_id=, port=, profile=, yes=, dry_run=, detach=, offline=, json=, extra=) -> list[str]` (`tt serve …`); `role_of(model) -> "policy"\|"perception"\|None` (kept catalog copy, no tt call); `running_container(model, container=None)`. Stop and logs are the CLI's (`tt model stop\|logs`, a tail via `docker logs`). Stacks: step 6. |
 | `tt_robotics.robotics.policy` | policy | built (policy slice 1): `client.connect(url=None, recorded=None, record=None) -> PolicyClient` (`health() info() demo() predict(body) -> Reply reset() wire(body)`; `.contract` "full", or "reduced" for the X-VLA adapter); `client.target(model) -> url` (URL as is; None -> the one running row with role policy; else core's `running.resolve`, preferring role policy; raises `NoPolicy`, `Ambiguous(names)`, `NoTarget`); `contract.validate(kind, doc) -> [FieldError]`, `contract.parse(kind, doc)`, `contract.validate_observation(body, inputs) -> [FieldError]`; `spec.describe(info, url, contract) -> Spec`; `check.run(client, observation=None) -> CheckResult`; `bench.run(client, n, rate_hz, warmup, observation, execute, control_hz, load=Load|None) -> BenchResult`; `load.Load(cpu=None, perception=True)` |
 | `tt_robotics.robotics.chips` | train | built (train): `chip_ids()`; `holders(watchers=None, include_claims=True) -> dict[int, Holder \| None]` from the driver's `/proc/driver/tenstorrent/N/pids` (every user's processes; a container's by its cgroup), containers given a chip (`--device` or tt-model's devices label) and TT-Robotics claims; telemetry readers are watchers, not holders; what cannot be seen is held by `unknown`; never opens a node (v3 D17); `free()`; `facts(chip)` (sysfs: card, firmware, temp_c, power_w); `board()` (the `/chips` shape); `claim(chips, label, allow=()) -> Claim` (box-wide flock per chip in /tmp, then a look; raises `ChipBusy(busy)` naming holders, `NoSuchChip`) |
-| `tt_robotics.robotics.train` | train | built (train): `tasks() -> list[Task]`; `task(name)`; `job_from_options(task, **config)`, `read_job(path)`; `plan(job, out=None) -> Plan` (task defaults, backend `tt`\|`cpu`, chips: the asked ones or the first free one; with `take_chips`, chips held by models tt serves are allowed; raises `Failure` with exit codes 2/7); `run(plan, ui, on_event, on_stop) -> TrainRun` (installs what it needs, claims the chips for the run, with `take_chips` stops the models on them just before the trainer starts and serves them again before the claim ends, follows `driver.py`'s events); `runs(limit) -> [TrainRun]`; `tool.ensure(components, ui)`, `tool.status()` (components `base`, `tt`, `sim`); `take.plan(chips) -> [Model]` (refuses, before anything stops, a chip held by anything tt does not serve and a stack instance that could not be served again from this home), `take.pending() -> [TakeRecord]`, `take.restore_pending(ui)` (`train --restore`) |
+| `tt_robotics.robotics.train` | train | built (train): `tasks() -> list[Task]`; `task(name)`; `job_from_options(task, **config)`, `read_job(path)`; `plan(job, out=None) -> Plan` (task defaults, backend `tt`\|`cpu`, chips: the asked ones or the first free one; with `take_chips`, chips held by models tt serves are allowed; raises `Failure` with exit codes 2/7); `run(plan, ui, on_event, on_stop) -> TrainRun` (installs what it needs, claims the chips for the run, with `take_chips` stops the models on them just before the trainer starts and serves them again before the claim ends, follows `driver.py`'s events); `runs(limit) -> [TrainRun]`; `tool.ensure(components, ui)`, `tool.status()` (components `base`, `tt`, `sim`); `take.plan(chips) -> [Model]` (refuses, before anything stops, a chip held by anything tt does not serve, and a stack instance that could not come back as it ran: a locally built co-host needs a build of the image that ran, in any home, `stacks.render(..., images=)`), `take.pending() -> [TakeRecord]`, `take.restore_pending(ui)` (`train --restore`) |
 | `tt_robotics.robotics.sim` | train | built (train): `resolve_checkpoint(ref, task=None)` (a run id, a run dir or a `.pt`); `play(ref, ui, task_name=None, episodes=None, seed=0, video=True, out=None) -> SimResult`; `run_policy_loop(model, ui, *, episodes=1, seed=0, seconds=None, task_check=False, requery=None, asynchronous=True, video=True, out=None) -> SimResult` (a served policy on the contract in the closed loop; refuses with exit 7 what the scene cannot give, from `/info` alone). The loop itself is `sim/tt_robotics_sim/gr00t.py`: `ContractController(env, inputs, predict, …)`, `served_episode(program, inputs, predict, …)`, `problems(inputs)` |
 | `tt_robotics.robotics.data` | data | built (data slice 1): `read.read(path) -> Dataset` (LeRobot v3.0/v2.1, with GR00T's `meta/modality.json`; ROS 2 MCAP: a file, a rosbag2 dir, a dir of episodes; raises `NotADataset`, `Unsupported` (ROS 1, rosbag2 sqlite3; `.next_step`)); `validate.load_spec(path) -> (Info, policy, notes)` (a recording dir, an /info JSON, `spec --json` output); `validate.validate(ds, info, policy, maps) -> ValidationReport` (one /predict body from the dataset's first step through `contract.validate_observation`, plus action groups and fps; no per-model code); `validate.parse_maps(["FIELD=KEY[a:b]"])`; `convert.convert(src, dst, to, maps, task, fps) -> ConvertResult` (`to`: `lerobot`, `lerobot-v21`, `mcap`); `finetune.plan(job) -> Plan`, `finetune.run(plan) -> FinetuneRun` (claims with `chips.claim`), `finetune.backends()`, `finetune.BACKENDS` (empty: exit 7, v3 D10) |
 
@@ -131,6 +131,7 @@ Shapes (JSON as the API returns them; dataclasses in Python):
 // (Ctrl-C: after the iteration, with a checkpoint) | interrupted (a second Ctrl-C) | failed (error filled)
 {"id": "tr_20261210-181611-cartpole", "task": "cartpole", "framework": "tt_rsl_rl", "commit": "69b06dc",
  "backend": "cpu", "chips": [], "mesh": null, "where": "the CPU (upstream rsl_rl PPO, 8 threads)",   // tt: "1 Blackhole chip (3; tt_rsl_rl TTPPO, mesh 1x1)"
+                                                     // mesh: what the chips' descriptor declares (2 of a p300c: 1x2, 4 of a QuietBox 2: 2x2)
  "state": "done", "iteration": 100, "iterations": 100, "reward": 500.0, "episode_length": 500.0, "elapsed_s": 21.2,
  "checkpoint": "…/model_99.pt", "num_envs": 1024, "num_steps": 24, "seed": 0, "dir": "…/data/train/tr_…", "log": "…/train.log",
  "started_at": "…Z", "finished_at": "…Z", "pid": null, "container": null,           // tt: the trainer container's name
@@ -140,10 +141,12 @@ Shapes (JSON as the API returns them; dataclasses in Python):
                     // state: running (not stopped) | stopped | restored | failed (not served again: train --restore)
  "job": {"kind": "train", "inputs": {"task": "cartpole", "config": {"backend": "cpu"}}, "target": "local",
          "outputs": {"checkpoint": "…/model_99.pt"}}}
-// TakeRecord (DATA/train/take-chips/<run id>.json, written before anything stops; train --restore --json: {ok, restored, records, pending})
+// TakeRecord (DATA/train/take-chips/<run id>.json, written before anything stops; train --restore --json: {ok, restored, records, pending});
+// train --restore serves again every model whose chips are free and leaves the others failed, "error" naming the chip's holder
 {"run": "tr_…", "pid": 4242, "pid_since": "…Z", "chips": [1, 2], "at": "…Z", "state": "taking|taken|restoring|restored|failed",
  "models": [{"name": "jashansinghTT/cohost-speech-blackhole", "target": "…", "container": "tt-model-…", "chips": [1], "port": 21010,
              "profile": "p150", "stack": "…/stacks/reference.yaml", "instance": "speech",   // null, null: served again with `tt serve`
+             "image": "tt-model/cohost-speech-blackhole:…",   // what it ran; a local package (vision) comes back only as that build
              "state": "restored", "error": null, "commands": {"stop": "tt model stop …", "restore": "tt robotics serve --stack reference"}}]}
 // Task (train --list --json: {tasks, tool}; GET /train/tasks)
 {"name": "cartpole", "title": "Cart-pole", "env": "cartpole", "about": "…", "num_envs": 1024, "num_steps": 24,
@@ -153,7 +156,9 @@ Shapes (JSON as the API returns them; dataclasses in Python):
  "dataset": {"path": "…", "summary": "LeRobot v2.1: 1 episode, 16 frames, 15 fps", "format": "lerobot",   // lerobot | ros2
              "version": "v2.1", "episodes": 1, "frames": 16, "fps": 15.0, "layout": "feature names",   // | meta/modality.json | topic names
              "cameras": [Stream], "state": [Stream], "actions": [Stream],
-             "tasks": {"count": 1, "examples": ["pick up the block"], "longest_chars": 17}, "problems": [], "ignored": []},
+             "tasks": {"count": 1, "examples": ["pick up the block"], "longest_chars": 17}, "problems": [], "ignored": [],
+             "bookkeeping": [],    // what LeRobot's loader also wants (stats, totals): a note, not a misfit (data slice 2)
+             "notes": []},         // what the reader could not look at (a video it cannot decode)
  "policy": {"model": "NVIDIA Isaac GR00T N1.7-3B", "name": "GR00T-N1.7-3B-p150", "url": "http://…" | "recorded:DIR" | "file:F",
             "contract": "full", "takes": "2 cameras (2 frames each at steps [-15, 0]; …), 3 state groups and an instruction; returns 3 action groups x 40 steps"},
  "fields": [{"field": "images.exterior_image_1_left", "ok": false, "expected": "2 frames at steps [-15, 0]; width/height 1.686-1.814, sides 64-4096 px",
@@ -161,7 +166,8 @@ Shapes (JSON as the API returns them; dataclasses in Python):
              "paired": "name"}],                                                     // one per policy field, then instruction (and fps); paired: name | only one | --map | null
  "errors": [{"field": "images.wrist_image_left", "problem": "missing camera", "expected": "2 frame(s)",
              "got": "nothing named wrist_image_left (the dataset's cameras: …)"}],   // policy's FieldError; also field "dataset" (layout) and "fps"
- "unused": ["observation.images.top"], "notes": ["…"]}
+ "unused": ["observation.images.top"], "notes": ["…"],   // only notes about the dataset (not the policy's own)
+ "suggest": ["images.wrist_image_left=observation.images.wrist_left"]}   // --map pairs by the closest unused name; never applied
 // Stream: {"key": "observation.state.joint_position" | "/joint_states", "kind": "camera|state|action", "name": "joint_position",
 //          "width": 7, "height": null, "start": null, "end": null, "encoding": "image|video|sensor_msgs/msg/CompressedImage|…" | null,
 //          "fps": 15.0, "source": "/joint_states[0:7]"}
@@ -184,11 +190,11 @@ Shapes (JSON as the API returns them; dataclasses in Python):
 {"id": "sim_…-reference", "kind": "policy", "model": "reference", "policy": "…", "endpoint": "http://127.0.0.1:21053",
  "device": "cpu", "contract": "full", "program": [{"op": "pick", "object": "bracket"}, …], "where": "…", "smoke_test": true,
  "episodes": 1, "seed": 0, "state": "done|failed",
- "metrics": {"steps": 540, "queries": 108, "failed_queries": 0, "holds": 0,
-             "episodes": [{"seed": 0, "steps": 540, "of": 540, "seconds": 18.0, "wall_s": 3.4, "error": null, "queries": 108,
-                           "answered": 108, "failed": 0, "holds": 0, "stale": 0, "pipelined": 161,
-                           "latency_ms": {"client": {"p50": 1.8, "p95": 2.3, "max": 2.7}, "server": {…}, "device": {…}},
-                           "success": true, "tasks": {"done": 1, "of": 1}}]},   // success, tasks: with --task-check only
+ "metrics": {"episodes": 1, "steps": 540, "queries": 108, "failed_queries": 0, "holds": 0},   // numbers only, as a checkpoint's
+ "runs": [{"seed": 0, "steps": 540, "of": 540, "seconds": 18.0, "wall_s": 3.4, "error": null, "queries": 108,
+           "answered": 108, "failed": 0, "holds": 0, "stale": 0, "pipelined": 161,
+           "latency_ms": {"client": {"p50": 1.8, "p95": 2.3, "max": 2.7}, "server": {…}, "device": {…}},
+           "success": true, "tasks": {"done": 1, "of": 1}}],   // one per episode; success, tasks: with --task-check only
  "check": {"rule": "the program's tasks are done: every object in its target at the end", "passed": 1, "of": 1} | null,
  "video": "…/….mp4" | null, "video_url": "/api/robotics/sim/sim_…/video" | null, "dir": "…", "log": null,
  "elapsed_s": 44.0, "error": null, "notes": ["A smoke test: …"]}
@@ -213,7 +219,7 @@ card that owns the command.
 |---|---|---|
 | GET `/models?all=&cached=&refresh=` | core | built: `{models: [ModelRow], catalog}` as `list --json`; 502 `catalog_unavailable` (`detail.next_step` = the tt command) when tt fails and no earlier copy exists |
 | GET `/status` | core | built: the `status --json` document above (rows carry `bundle`); 502 `status_unavailable` when tt cannot be read |
-| POST `/serve` | core | built (slice 2): `{model, yes?, offline?, device_id?, port?, profile?}` → `{job, command}` (kind `serve`; result `{ok, name, model, chips, endpoint, container, ready, command, tt}`); 409 `confirm_required` (`detail.risks`, `detail.next_step` = the `--yes` command); 409 `already_running` (`detail.container`, `detail.chips`); 404 `not_found` (not in `list`); 400 without a model; `{stack}` instead of a model (core slice 4) → `{job, command}` running `tt robotics serve --stack NAME --json`; 400 `bad_request` for both, 404 `not_found` for an unknown stack |
+| POST `/serve` | core | built (slice 2): `{model, yes?, offline?, device_id?, port?, profile?}` → `{job, command}` (kind `serve`; result `{ok, name, model, chips, endpoint, container, ready, command, tt}`); 409 `confirm_required` (`detail.risks`, `detail.next_step` = the `--yes` command); 409 `already_running` (`detail.container`, `detail.chips`); 404 `not_found` (not in `list`); 400 without a model; `{stack, dry_run?}` instead of a model (core slice 4; `dry_run` and 400 for one-model fields with a stack: 7842435) → `{job, command}` running `tt robotics serve --stack NAME --json`; 400 `bad_request` for both, 404 `not_found` for an unknown stack |
 | POST `/stop` | core | built: `{name}` → `{job, command}` (kind `stop`, runs `tt robotics stop NAME --json`); 404 `not_found`; 400 `cohost_member` (`detail.group`, `detail.next_step` = stop the co-host); `{stack}` instead (core slice 4) → `{job, command}` running `tt robotics stop --stack NAME --json`; 400 `bad_request` for both, 404 `not_found` for an unknown stack |
 | GET `/logs/{name}?tail=200` | core | built: `{name, lines, command, code}` (the container's last lines; a member's are its co-host's; `command` = `tt robotics logs NAME --follow`); 404 `not_found`. No follow job (poll this). |
 | POST `/demo/{up,down}`, GET `/demo/status` | core | `{job}` / the `demo status --json` shape |
@@ -246,6 +252,14 @@ paths, status port, the vision build, the optional GR00T group).
   `up(stack, keep_going=False)` (one `tt-model deploy up` on a rendered file of only the absent instances; records
   what it started in `run/stacks/<name>.json`; raises `StackError(instance=…)`); `down(stack)` (`tt-model deploy
   down` on what it started; leaves the rest).
+- Refusals before anything starts (core 6c93eff): `blocked` also covers a chip `chips.holders()` reports held (a
+  TT-Robotics claim, a process; the calling process's own claim excepted, so `train --take-chips` can restore while
+  it holds its chips) and an instance whose container name (`tt-model-<name>-<profile>.<instance>`) a running
+  instance of another stack has on other chips. One bring-up at a time on the box (`stacks.bring_up_lock`, a lock
+  file in `chips.LOCKS`): `up` and `demo up` refuse while another runs, naming it. Tests fake
+  `stacks._chip_holders` and `chips.LOCKS`.
+- `preview(stack) -> {dry_run, to_start, reused, instances, placement}`: the plan plus `tt-model deploy up --print`
+  for what it would start; starts nothing, writes no record (`serve --stack … --dry-run`, POST /serve `dry_run`).
 - CLI: `serve --stack FILE [--keep-going] [--json]` (exit 0 only when every endpoint answers; the failure card names
   the instance), `stop --stack FILE`, `status --stack FILE [--json]` → `{stack, path, instances: [InstanceState],
   models: [RunningModel], command}`.

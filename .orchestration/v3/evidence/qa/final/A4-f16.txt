@@ -1,0 +1,13 @@
+v2.1.0b1:backend/tt_robotics/steps.py:51:    """What `tt-robotics setup` has fetched, against assets.lock.json: the two MediaPipe models and the cut sample
+Thu Dec 10 11:40:39 PM UTC 2026
+ ✓ hand_landmarker  present
+ ✓ pose_landmarker_full  present
+ ✓ smp_vase  present
+ ✓ smp_jars  present
+ ○ smp_fake  skipped (optional): Pixabay answers scripts with a browser check: download it in a browser; save it as /home/jashan/.cache/tt-robotics-qa/home-679/data/samples/raw/pixabay_371474.mp4, then run tt robotics demo setup again
+Credits
+   hand_landmarker: MediaPipe Hand Landmarker, Google · Apache-2.0 · https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/latest/hand_landmarker.task
+   pose_landmarker_full: MediaPipe Pose Landmarker (full), Google · Apache-2.0 · https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_full/float16/latest/pose_landmarker_full.task
+   smp_vase: Anastasia Shuraeva (https://www.pexels.com/@anastasia-shuraeva/) · Pexels License (https://www.pexels.com/license/) · https://www.pexels.com/video/person-placing-flowers-on-a-vase-6608029/
+   smp_jars: Anna Shvets (https://www.pexels.com/@shvetsa/) · Pexels License (https://www.pexels.com/license/) · https://www.pexels.com/video/a-woman-checking-things-on-the-table-5893752/
+[exit 0]

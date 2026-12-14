@@ -1,0 +1,10 @@
+$ tt robotics status --stack qa-no-such-stack    # 20261210T220003Z, exit 2, 0.3 s
+tt-robotics: reading the old state directory /home/jashan/.tacit; move it with `mv /home/jashan/.tacit /home/jashan/.tt-robotics` when nothing uses it
+╭─ ✗ No stack file qa-no-such-stack ───────────────────────────────────────────╮
+│                                                                              │
+│  Not a file, and not one of the stacks in                                    │
+│  /home/jashan/.local/share/tenstorrent/tools/tt-robotics/lib/python3.12/sit  │
+│  e-packages/tt_robotics/_stacks: policy-perception, reference                │
+│  Nothing was started or stopped.                                             │
+│                                                                              │
+╰──────────────────────────────────────────────────────────────────────────────╯

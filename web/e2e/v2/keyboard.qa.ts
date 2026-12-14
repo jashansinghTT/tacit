@@ -69,7 +69,7 @@ test('menus and modals: Escape closes and focus returns', async ({ page }) => {
   await page.keyboard.press('Enter')
   const menu = page.getByRole('menu')
   await expect(menu).toBeVisible()
-  await expect(menu.getByRole('menuitem', { name: /open box/i })).toBeVisible()
+  await expect(menu.getByRole('menuitem', { name: /open (box|models)/i })).toBeVisible()   // Robotics pages: the models menu (ui cded7e3)
   await page.keyboard.press('Escape')
   await expect(menu).toBeHidden()
   await expect(boxMenu).toBeFocused()

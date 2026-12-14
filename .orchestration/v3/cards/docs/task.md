@@ -39,3 +39,11 @@ The docs test green; every walkthrough re-run by you on this box from a fresh `b
 Write for the reader (a robotics developer new to Tenstorrent): plain, short, exact commands, real output. Commits:
 small, imperative, body says why, no AI attribution, never push. `source ~/tacit/.orchestration/v3/env.sh`. Read
 `inbox.md` between steps; keep `status.md` true.
+
+## Round 2 (2026-12-14): docs from a plain shell (v3 D37; ACCEPTANCE U7)
+
+Starts when the lead enables it (after core's and onboard's first slices). Every user doc (README, `docs/robotics/*`,
+`docs/LIFECYCLE.md`): no `TT_ROBOTICS_HOME` in a user path, the short demo verbs, the first screen, serve's preflight
+messages as real output, one line (in GUIDE and first-steps) on how to get `tt robotics` until tt-cli is released, and how
+to open the UI from a laptop (the `ssh -L` line). Re-run every changed walkthrough from a plain `bash -l`; the docs
+agreement test green. Update the ticket notes in `.orchestration/v3/tickets/` that the round changes.

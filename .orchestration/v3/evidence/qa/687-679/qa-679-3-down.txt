@@ -1,0 +1,26 @@
+### 22:59:57  $ time tt robotics demo down
+ ✓ app  stopped
+ ✓ llm     stop  tt-model deploy down (llm)  1.3s
+ ✓ speech  stop  tt-model deploy down (speech)  3.6s
+ ✓ vision  stop  tt-model deploy down (vision)  2.9s
+
+real	0m8.485s
+user	0m1.049s
+sys	0m0.204s
+[exit 0]
+--- docker
+tt-model-xvla-base-p150-default	Up 10 minutes
+--- chip holders (driver)
+chip 0:       1 tt_telemetry_se 
+chip 1:       1 tt_telemetry_se 
+chip 2:       1 tt_telemetry_se 
+chip 3:       1 python       1 tt_telemetry_se 
+--- :8711
+nothing listens on :8711
+--- processes of this home
+none
+   Reference app: not running (tt robotics ui starts it)
+   Free chips: 0, 1, 2
+NAME            MODEL                    ROLE    CHIPS  HEALTH  ENDPOINT                UPTIME   GROUP
+xvla-base-p150  changh95/xvla-base-p150  policy  3      ready   http://127.0.0.1:20000  10m 53s  -
+Thu Dec 10 11:00:06 PM UTC 2026

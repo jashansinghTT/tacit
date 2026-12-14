@@ -1,0 +1,270 @@
+# walkthrough 1 read-only steps, Thu Dec 10 22:01:14 UTC 2026, <box>
+
+$ command -v tt; tt --version; tt robotics --version
+# 22:01:14Z
+/home/jashan/.local/share/tt-robotics-v3/bin/tt
+tt 1.3.1
+tt-robotics 2.0.0b2 (97113de)
+[exit 0]
+
+$ time tt robotics list
+# 22:01:14Z
+ ✓ tt's model catalog  17 robotics models for p300x2  1.7s
+MODEL                                  NAME                               ROLE        HARDWARE     CACHED  VERIFIED
+changh95/diffusion-planner-p150        diffusion planner                  policy      p150         no      unverified
+changh95/GR00T-N1.5-3B-p150            GR00T N1.5 3B                      policy      p150         yes     ✓ verified
+changh95/GR00T-N1.6-3B-p150            GR00T N1.6 3B                      policy      p150         yes     ✓ verified
+changh95/GR00T-N1.7-3B-p150            GR00T N1.7 3B                      policy      p150         yes     ✓ verified
+changh95/meteor-p150                   meteor                             policy      p150         no      unverified
+changh95/pi05-base-p150                pi05 base                          policy      p150         no      unverified
+changh95/pi05-base-p300x2              pi05 base                          policy      p300,p300x2  no      unverified
+changh95/rdt2-base-p150                rdt2 base                          policy      p150         no      unverified
+changh95/RLDX-1-PT-IMG-p150            RLDX 1 PT IMG                      policy      p150         no      ✓ verified
+changh95/RLDX-1-PT-p150                RLDX 1 PT                          policy      p150         no      ✓ verified
+changh95/vla-jepa-base-p150            vla jepa base                      policy      p150         no      unverified
+changh95/xvla-base-p150                xvla base                          policy      p150         yes     ✓ verified
+changh95/hamer-p150                    HaMeR                              perception  p150         yes     ✓ verified
+changh95/gaze-lle-p150                 Gaze-LLE                           perception  p150         yes     ✓ verified
+changh95/rf-detr-p150                  RF-DETR                            perception  p150         yes     ✓ verified
+changh95/vggt-1b-p150                  VGGT-1B                            perception  p150         yes     ✓ verified
+jashansinghTT/cohost-speech-blackhole  Whisper large-v3 (Speech co-host)  perception  p150         yes     unverified
+   An unverified bundle asks for confirmation before it serves (--yes skips it).
+   From tt model list --include-unverified --json --hw p300x2, read just now (--refresh reads it again).
+→ Serve one: tt robotics serve MODEL
+
+real	0m2.116s
+user	0m1.242s
+sys	0m0.188s
+[exit 0]
+
+$ tt robotics list --cached
+# 22:01:17Z
+ ✓ tt's model catalog  9 robotics models for p300x2
+MODEL                                  NAME                               ROLE        HARDWARE  CACHED  VERIFIED
+changh95/GR00T-N1.5-3B-p150            GR00T N1.5 3B                      policy      p150      yes     ✓ verified
+changh95/GR00T-N1.6-3B-p150            GR00T N1.6 3B                      policy      p150      yes     ✓ verified
+changh95/GR00T-N1.7-3B-p150            GR00T N1.7 3B                      policy      p150      yes     ✓ verified
+changh95/xvla-base-p150                xvla base                          policy      p150      yes     ✓ verified
+changh95/hamer-p150                    HaMeR                              perception  p150      yes     ✓ verified
+changh95/gaze-lle-p150                 Gaze-LLE                           perception  p150      yes     ✓ verified
+changh95/rf-detr-p150                  RF-DETR                            perception  p150      yes     ✓ verified
+changh95/vggt-1b-p150                  VGGT-1B                            perception  p150      yes     ✓ verified
+jashansinghTT/cohost-speech-blackhole  Whisper large-v3 (Speech co-host)  perception  p150      yes     unverified
+   An unverified bundle asks for confirmation before it serves (--yes skips it).
+   From tt model list --include-unverified --json --hw p300x2, read just now (--refresh reads it again).
+→ Serve one: tt robotics serve MODEL
+[exit 0]
+
+$ tt robotics list --json | python3 -c "import json,sys; d=json.load(sys.stdin); print(json.dumps(d[\"models\"][0], indent=1)); print(d[\"catalog\"])"
+# 22:01:17Z
+ ✓ tt's model catalog  17 robotics models for p300x2
+{
+ "id": "changh95/diffusion-planner-p150",
+ "name": "diffusion planner",
+ "role": "policy",
+ "hardware": [
+  "p150"
+ ],
+ "runs_here": true,
+ "cached": false,
+ "verified": false,
+ "source": "HuggingFace",
+ "size_gb": null,
+ "command": "tt robotics serve changh95/diffusion-planner-p150"
+}
+{'device': 'p300x2', 'command': 'tt model list --include-unverified --json --hw p300x2', 'fetched_at': 1796940077.010995, 'age_s': 0.7, 'stale': False, 'error': None, 'filter': 'pipeline_tag'}
+[exit 0]
+
+$ tt robotics status
+# 22:01:17Z
+NAME            MODEL                                     ROLE        CHIPS  HEALTH  ENDPOINT                   UPTIME   GROUP
+xvla-base-p150  changh95/xvla-base-p150                   policy      3      ready   http://127.0.0.1:20000     34m 55s  -
+hamer           HaMeR                                     perception  0      ready   http://127.0.0.1:21000     24m 39s  vision (reference)
+gaze            Gaze-LLE                                  perception  0      ready   http://127.0.0.1:21001     24m 39s  vision (reference)
+rfdetr          RF-DETR                                   perception  0      ready   http://127.0.0.1:21002     24m 39s  vision (reference)
+vggt            VGGT-1B                                   perception  0      ready   http://127.0.0.1:21003     24m 39s  vision (reference)
+whisper         Whisper large-v3                          perception  1      ready   http://127.0.0.1:21010     34m 06s  speech (reference)
+s2pro           S2 Pro                                    -           1      ready   http://127.0.0.1:21011     34m 06s  speech (reference)
+music3          MiniMax Music 3                           -           1      ready   http://127.0.0.1:21012     34m 06s  speech (reference)
+llm             jashansinghTT/gpt-oss-20b-blackhole-fast  -           2      ready   http://127.0.0.1:21020/v1  24m 39s  (reference)
+   Reference app: not running (tt robotics ui starts it)
+   Free chips: none
+[exit 0]
+
+$ tt robotics spec
+# 22:01:18Z
+xvla-base-p150  http://127.0.0.1:20000  (contract: reduced)
+  X-VLA (lerobot/xvla-base): Florence-2 + SoftPromptedTransformer VLA, base checkpoint
+
+Cameras (3)
+  image   1 frame · any size, sides 8-4096 px
+  image2  1 frame · any size, sides 8-4096 px
+  image3  1 frame · any size, sides 8-4096 px
+
+State (8 values)
+  state    8  robot proprio state, 8 values (the server takes 1 to 20)
+
+Instruction
+  free text
+
+Actions (30 per chunk)
+  actions   20  raw model space (ee6d: two slots of xyz 3, rotation 6, gripper 1), not robot units
+
+Notes
+  · Base (non-fine-tuned) checkpoint: no dataset stats ship, so actions are raw model-space ee6d values (xyz, 6-D rotation, gripper, padding) and are not directly usable on a robot.
+  · num_denoising_steps=1 costs <0.05% open-loop PCC vs 10 steps; closed-loop use usually wants 4-10.
+  · X-VLA through TT-Robotics' adapter (reduced contract): its server does not publish structured inputs or a demo.
+  · timing_ms.device is X-VLA's timing_ms.inference: the policy call, including the vision encoder on the host CPU.
+  · The demo request is made by the adapter (a grey frame in every view, zero state); there is no expected output.
+
+→ tt robotics check http://127.0.0.1:20000
+[exit 0]
+
+$ tt robotics spec xvla-base-p150
+# 22:01:19Z
+xvla-base-p150  http://127.0.0.1:20000  (contract: reduced)
+  X-VLA (lerobot/xvla-base): Florence-2 + SoftPromptedTransformer VLA, base checkpoint
+
+Cameras (3)
+  image   1 frame · any size, sides 8-4096 px
+  image2  1 frame · any size, sides 8-4096 px
+  image3  1 frame · any size, sides 8-4096 px
+
+State (8 values)
+  state    8  robot proprio state, 8 values (the server takes 1 to 20)
+
+Instruction
+  free text
+
+Actions (30 per chunk)
+  actions   20  raw model space (ee6d: two slots of xyz 3, rotation 6, gripper 1), not robot units
+
+Notes
+  · Base (non-fine-tuned) checkpoint: no dataset stats ship, so actions are raw model-space ee6d values (xyz, 6-D rotation, gripper, padding) and are not directly usable on a robot.
+  · num_denoising_steps=1 costs <0.05% open-loop PCC vs 10 steps; closed-loop use usually wants 4-10.
+  · X-VLA through TT-Robotics' adapter (reduced contract): its server does not publish structured inputs or a demo.
+  · timing_ms.device is X-VLA's timing_ms.inference: the policy call, including the vision encoder on the host CPU.
+  · The demo request is made by the adapter (a grey frame in every view, zero state); there is no expected output.
+
+→ tt robotics check http://127.0.0.1:20000
+[exit 0]
+
+$ tt robotics spec http://127.0.0.1:20000 --json
+# 22:01:19Z
+{
+  "model": "X-VLA (lerobot/xvla-base): Florence-2 + SoftPromptedTransformer VLA, base checkpoint",
+  "name": "xvla-base-p150",
+  "url": "http://127.0.0.1:20000",
+  "contract": "reduced",
+  "embodiment": null,
+  "cameras": [
+    {
+      "name": "image",
+      "frames": 1,
+      "offsets_steps": null,
+      "spacing_s": null,
+      "size": "any size, sides 8-4096 px",
+      "canonical_wh": null
+    },
+    {
+      "name": "image2",
+      "frames": 1,
+      "offsets_steps": null,
+      "spacing_s": null,
+      "size": "any size, sides 8-4096 px",
+      "canonical_wh": null
+    },
+    {
+      "name": "image3",
+      "frames": 1,
+      "offsets_steps": null,
+      "spacing_s": null,
+      "size": "any size, sides 8-4096 px",
+      "canonical_wh": null
+    }
+  ],
+  "state": [
+    {
+      "name": "state",
+      "width": 8,
+      "units": "robot proprio state, 8 values (the server takes 1 to 20)",
+      "steps": 1
+    }
+  ],
+  "instruction": {
+    "max_chars": null,
+    "token_budget": null
+  },
+  "actions": [
+    {
+      "name": "actions",
+      "width": 20,
+      "units": "raw model space (ee6d: two slots of xyz 3, rotation 6, gripper 1), not robot units",
+      "steps": null
+    }
+  ],
+  "horizon": 30,
+  "fps": null,
+  "chunk_s": null,
+  "notes": [
+    "Base (non-fine-tuned) checkpoint: no dataset stats ship, so actions are raw model-space ee6d values (xyz, 6-D rotation, gripper, padding) and are not directly usable on a robot.",
+    "num_denoising_steps=1 costs <0.05% open-loop PCC vs 10 steps; closed-loop use usually wants 4-10.",
+    "X-VLA through TT-Robotics' adapter (reduced contract): its server does not publish structured inputs or a demo.",
+    "timing_ms.device is X-VLA's timing_ms.inference: the policy call, including the vision encoder on the host CPU.",
+    "The demo request is made by the adapter (a grey frame in every view, zero state); there is no expected output."
+  ]
+}
+[exit 0]
+
+$ tt robotics check
+# 22:01:20Z
+✓ xvla-base-p150  http://127.0.0.1:20000  (contract: reduced)
+  request   the server's demo request
+  actions   actions 30x20
+  finite    yes
+  expected  none shipped by the server
+  timing    client 145.46 ms · server 142.75 ms · device 139.09 ms
+  · X-VLA through TT-Robotics' adapter (reduced contract): its server does not publish structured inputs or a demo.
+  · timing_ms.device is X-VLA's timing_ms.inference: the policy call, including the vision encoder on the host CPU.
+  · The demo request is made by the adapter (a grey frame in every view, zero state); there is no expected output.
+  payload   ~/.local/share/tt-robotics-v3/docs-home/data/policy/predict-127.0.0.1-20000.json
+[exit 0]
+
+$ tt robotics check xvla-base-p150 --print
+# 22:01:21Z
+✓ xvla-base-p150  http://127.0.0.1:20000  (contract: reduced)
+  request   the server's demo request
+  actions   actions 30x20
+  finite    yes
+  expected  none shipped by the server
+  timing    client 210.92 ms · server 205.67 ms · device 134.25 ms
+  · X-VLA through TT-Robotics' adapter (reduced contract): its server does not publish structured inputs or a demo.
+  · timing_ms.device is X-VLA's timing_ms.inference: the policy call, including the vision encoder on the host CPU.
+  · The demo request is made by the adapter (a grey frame in every view, zero state); there is no expected output.
+  payload   ~/.local/share/tt-robotics-v3/docs-home/data/policy/predict-127.0.0.1-20000.json
+curl -sS -X POST http://127.0.0.1:20000/predict -H 'Content-Type: application/json' --data-binary @/home/jashan/.local/share/tt-robotics-v3/docs-home/data/policy/predict-127.0.0.1-20000.json
+(The payload is this server's own request format, through the adapter: --observation takes the contract's format.)
+[exit 0]
+
+$ tt robotics check xvla-base-p150 --record /tmp/docs-xvla-rec && ls /tmp/docs-xvla-rec && tt robotics spec --recorded /tmp/docs-xvla-rec | head -5
+# 22:01:22Z
+✓ xvla-base-p150  http://127.0.0.1:20000  (contract: reduced)
+  request   the server's demo request
+  actions   actions 30x20
+  finite    yes
+  expected  none shipped by the server
+  timing    client 145.49 ms · server 141.8 ms · device 139.06 ms
+  · X-VLA through TT-Robotics' adapter (reduced contract): its server does not publish structured inputs or a demo.
+  · timing_ms.device is X-VLA's timing_ms.inference: the policy call, including the vision encoder on the host CPU.
+  · The demo request is made by the adapter (a grey frame in every view, zero state); there is no expected output.
+  payload   ~/.local/share/tt-robotics-v3/docs-home/data/policy/predict-127.0.0.1-20000.json
+   responses saved to /tmp/docs-xvla-rec
+health.json
+info.json
+predict.json
+xvla-base-p150  recorded:/tmp/docs-xvla-rec  (contract: reduced)
+  X-VLA (lerobot/xvla-base): Florence-2 + SoftPromptedTransformer VLA, base checkpoint
+
+Cameras (3)
+  image   1 frame · any size, sides 8-4096 px
+[exit 0]

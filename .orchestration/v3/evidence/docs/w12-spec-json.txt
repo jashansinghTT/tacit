@@ -1,0 +1,13 @@
+# 22:39:18Z tt-robotics 2.0.0b2 (d2c3517)
+$ tt robotics spec --recorded tests/fixtures/policy/xvla-base-p150 --json > xvla-spec.json
+[exit 0]
+$ tt robotics dataset validate svla_so101_pickplace --spec xvla-spec.json
+Dataset  svla_so101_pickplace
+         LeRobot v3.0: 50 episodes, 11,939 frames, 30 fps; names from feature names
+Policy   xvla-base-p150  file:xvla-spec.json  (contract reduced)
+         takes 3 cameras (any size), 1 state group and an instruction; returns 1 action group x 30 steps
+
+   FIELD            DATASET HAS                                     
+✗  images.image     nothing  missing camera                         
+✗  images.image2    nothing  missing camera                         
+[exit 1]

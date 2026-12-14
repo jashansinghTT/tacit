@@ -1,0 +1,114 @@
+$ tt robotics finetune --list --json    # 20261210T230620Z, exit 0, 0.27 s
+{
+  "families": [
+    {
+      "name": "GR00T N1.x",
+      "models": [
+        "changh95/GR00T-N1.5-3B-p150",
+        "changh95/GR00T-N1.6-3B-p150",
+        "changh95/GR00T-N1.7-3B-p150"
+      ],
+      "params_b": 3.0,
+      "needs": "About 3B parameters: a full fine-tune with AdamW keeps about 16 bytes per parameter (weights, gradients, two moments), about 48 GB before activations, so at least 2 Blackhole chips (32 GB each) with the model split across them; tuning only the action head and its projector, as GR00T's fine-tuning script does by default (the vision-language backbone frozen), needs far less. An estimate, not a measurement.",
+      "meanwhile": "Fine-tune with NVIDIA's Isaac GR00T code on a GPU host; serving that checkpoint here needs the bundle rebuilt from it by its author.",
+      "available": false,
+      "backend": null,
+      "framework": null,
+      "why_not": "No framework fine-tunes a vision-language-action policy on Tenstorrent hardware yet: it needs the model's backward pass and an optimizer on the chips, and a checkpoint its bundle can serve. Hyunggi Chang, who ported these bundles, plans one for Q1 2027."
+    },
+    {
+      "name": "X-VLA",
+      "models": [
+        "changh95/xvla-base-p150"
+      ],
+      "params_b": 0.9,
+      "needs": "About 0.9B parameters: a full fine-tune with AdamW keeps about 16 bytes per parameter (weights, gradients, two moments), about 14 GB before activations, within one Blackhole chip's 32 GB. An estimate, not a measurement.",
+      "meanwhile": "Fine-tune where X-VLA's training code runs (LeRobot, on a GPU host); serving that checkpoint here needs the bundle rebuilt from it by its author.",
+      "available": false,
+      "backend": null,
+      "framework": null,
+      "why_not": "No framework fine-tunes a vision-language-action policy on Tenstorrent hardware yet: it needs the model's backward pass and an optimizer on the chips, and a checkpoint its bundle can serve. Hyunggi Chang, who ported these bundles, plans one for Q1 2027."
+    },
+    {
+      "name": "RLDX-1",
+      "models": [
+        "changh95/RLDX-1-PT-p150",
+        "changh95/RLDX-1-PT-IMG-p150"
+      ],
+      "params_b": null,
+      "needs": "Not estimated: its size is not recorded here.",
+      "meanwhile": "Ask the bundle's author how it was trained.",
+      "available": false,
+      "backend": null,
+      "framework": null,
+      "why_not": "No framework fine-tunes a vision-language-action policy on Tenstorrent hardware yet: it needs the model's backward pass and an optimizer on the chips, and a checkpoint its bundle can serve. Hyunggi Chang, who ported these bundles, plans one for Q1 2027."
+    }
+  ],
+  "why_not": "No framework fine-tunes a vision-language-action policy on Tenstorrent hardware yet: it needs the model's backward pass and an optimizer on the chips, and a checkpoint its bundle can serve. Hyunggi Chang, who ported these bundles, plans one for Q1 2027."
+}
+$ tt robotics finetune changh95/GR00T-N1.6-3B-p150 --dataset /home/jashan/tacit-wt/v3-qa/tests/fixtures/datasets/lerobot-v3-droid --json    # 20261210T230621Z, exit 7, 1.13 s
+{
+  "ok": false,
+  "job": {
+    "kind": "finetune",
+    "inputs": {
+      "model": "changh95/GR00T-N1.6-3B-p150",
+      "dataset": "/home/jashan/tacit-wt/v3-qa/tests/fixtures/datasets/lerobot-v3-droid",
+      "config": {}
+    },
+    "target": "local",
+    "outputs": {
+      "checkpoint": null
+    }
+  },
+  "family": {
+    "name": "GR00T N1.x",
+    "models": [
+      "changh95/GR00T-N1.5-3B-p150",
+      "changh95/GR00T-N1.6-3B-p150",
+      "changh95/GR00T-N1.7-3B-p150"
+    ],
+    "params_b": 3.0,
+    "needs": "About 3B parameters: a full fine-tune with AdamW keeps about 16 bytes per parameter (weights, gradients, two moments), about 48 GB before activations, so at least 2 Blackhole chips (32 GB each) with the model split across them; tuning only the action head and its projector, as GR00T's fine-tuning script does by default (the vision-language backbone frozen), needs far less. An estimate, not a measurement.",
+    "meanwhile": "Fine-tune with NVIDIA's Isaac GR00T code on a GPU host; serving that checkpoint here needs the bundle rebuilt from it by its author."
+  },
+  "error": {
+    "cause": "Fine-tuning GR00T N1.x is not available on Tenstorrent hardware yet",
+    "detail": "No framework fine-tunes a vision-language-action policy on Tenstorrent hardware yet: it needs the model's backward pass and an optimizer on the chips, and a checkpoint its bundle can serve. Hyunggi Chang, who ported these bundles, plans one for Q1 2027.",
+    "evidence": "What a job would need: About 3B parameters: a full fine-tune with AdamW keeps about 16 bytes per parameter (weights, gradients, two moments), about 48 GB before activations, so at least 2 Blackhole chips (32 GB each) with the model split across them; tuning only the action head and its projector, as GR00T's fine-tuning script does by default (the vision-language backbone frozen), needs far less. An estimate, not a measurement.",
+    "consequence": "Nothing was started.",
+    "actions": [
+      {
+        "label": "Meanwhile: Fine-tune with NVIDIA's Isaac GR00T code on a GPU host; serving that checkpoint here needs the bundle rebuilt from it by its author.",
+        "kind": "command"
+      },
+      {
+        "label": "Check the dataset fits the model: tt robotics dataset validate /home/jashan/tacit-wt/v3-qa/tests/fixtures/datasets/lerobot-v3-droid --model changh95/GR00T-N1.6-3B-p150",
+        "kind": "command"
+      }
+    ],
+    "log_path": null
+  }
+}
+╭─ ✗ Fine-tuning GR00T N1.x is not available on Tenstorrent hardware yet ──────╮
+│                                                                              │
+│  No framework fine-tunes a vision-language-action policy on Tenstorrent      │
+│  hardware yet: it needs the model's backward pass and an optimizer on the    │
+│  chips, and a checkpoint its bundle can serve. Hyunggi Chang, who ported     │
+│  these bundles, plans one for Q1 2027.                                       │
+│  What a job would need: About 3B parameters: a full fine-tune with AdamW     │
+│  keeps about 16 bytes per parameter (weights, gradients, two moments),       │
+│  about 48 GB before activations, so at least 2 Blackhole chips (32 GB each)  │
+│  with the model split across them; tuning only the action head and its       │
+│  projector, as GR00T's fine-tuning script does by default (the               │
+│  vision-language backbone frozen), needs far less. An estimate, not a        │
+│  measurement.                                                                │
+│  Nothing was started.                                                        │
+│  → Meanwhile: Fine-tune with NVIDIA's Isaac GR00T code on a GPU host;        │
+│  serving that checkpoint here needs the bundle rebuilt from it by its        │
+│  author.                                                                     │
+│  → Check the dataset fits the model: tt robotics dataset validate            │
+│  /home/jashan/tacit-wt/v3-qa/tests/fixtures/datasets/lerobot-v3-droid        │
+│  --model changh95/GR00T-N1.6-3B-p150                                         │
+│                                                                              │
+╰──────────────────────────────────────────────────────────────────────────────╯

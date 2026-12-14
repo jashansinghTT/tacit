@@ -23,5 +23,5 @@ tests/test_serve.py::test_without_onnx_the_server_serves_torch_and_says_so
     setup_onnx_logging(verbose) as log_ctx,
 
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
-179 passed, 6 skipped, 10 warnings in 81.63s (0:01:21)
+179 passed, 6 skipped, 10 warnings in 76.02s (0:01:16)
 exit 0

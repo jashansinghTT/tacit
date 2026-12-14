@@ -1,0 +1,43 @@
+
+### 22:59:27  $ tt robotics demo up
+ ✓ recipe default · 4 groups  vision ready, speech ready, llm ready, gr00t blocked
+ ○ gr00t   chip 3  not served (optional): tt-model-xvla-base-p150-default (xvla-base-p150) holds chip 3
+The reference app is already running: http://127.0.0.1:8711
+   An example of what the chips do together (teach a robot by showing it), not a product.
+   Licences: HaMeR/MANO and VGGT: non-commercial · S2 Pro: Fish Audio Research Licence
+[exit 0]
+
+### 22:59:28  $ tt robotics demo open
+http://127.0.0.1:8711
+   TT-Robotics 2.0.0b2 · home /home/jashan/.cache/tt-robotics-qa/home-679
+   From another machine: ssh -L 8711:127.0.0.1:8711 <this box>, then open http://127.0.0.1:8711
+[exit 0]
+
+### 22:59:28  $ tt robotics demo status
+ tt-robotics 2.0.0b2 (0354739)
+ home       ~/.cache/tt-robotics-qa/home-679
+ app        running at http://127.0.0.1:8711 (pid 3909095)
+ recipe     default · 8 of 9 models answering · optional not served: gr00t
+ chip 0     vision   HaMeR, Gaze-LLE, RF-DETR, VGGT-1B          ready
+ chip 1     speech   Whisper large-v3, S2 Pro, MiniMax Music 3  ready
+ chip 2     llm      gpt-oss-20b                                ready
+ chip 3     gr00t    GR00T N1.7                                 blocked: tt-model-xvla-base-p150-default (xvla-base-p150) holds chip 3  (optional)  (not started by tt-robotics)
+ about      the reference app: an example of what the chips do together (teach a robot by showing it), not a product
+ licences   HaMeR/MANO and VGGT: non-commercial · S2 Pro: Fish Audio Research Licence
+[exit 0]
+
+### 22:59:29  $ tt robotics status
+NAME            MODEL                                     ROLE        CHIPS  HEALTH    ENDPOINT                   UPTIME   GROUP
+xvla-base-p150  changh95/xvla-base-p150                   policy      3      ready     http://127.0.0.1:20000     10m 16s  -
+hamer           HaMeR                                     perception  0      starting  http://127.0.0.1:21000     4m 19s   vision (reference)
+gaze            Gaze-LLE                                  perception  0      ready     http://127.0.0.1:21001     4m 19s   vision (reference)
+rfdetr          RF-DETR                                   perception  0      ready     http://127.0.0.1:21002     4m 19s   vision (reference)
+vggt            VGGT-1B                                   perception  0      ready     http://127.0.0.1:21003     4m 19s   vision (reference)
+whisper         Whisper large-v3                          perception  1      ready     http://127.0.0.1:21010     4m 19s   speech (reference)
+s2pro           S2 Pro                                    -           1      ready     http://127.0.0.1:21011     4m 19s   speech (reference)
+music3          MiniMax Music 3                           -           1      ready     http://127.0.0.1:21012     4m 19s   speech (reference)
+llm             jashansinghTT/gpt-oss-20b-blackhole-fast  -           2      ready     http://127.0.0.1:21020/v1  4m 18s   (reference)
+   hamer: starting, warming up on the chip
+   Reference app: running at http://127.0.0.1:8711
+   Free chips: none
+[exit 0]

@@ -1,0 +1,80 @@
+$ tt robotics sim http://127.0.0.1:8769 --seconds 5 --no-video --json    # 20261210T224805Z, exit 0, 2.41 s
+{
+  "id": "sim_20261210-224804-tt-robotics-reference",
+  "kind": "policy",
+  "model": "http://127.0.0.1:8769",
+  "policy": "TT-Robotics reference policy (CPU)",
+  "endpoint": "http://127.0.0.1:8769",
+  "device": "cpu",
+  "contract": "full",
+  "program": [
+    {
+      "op": "pick",
+      "object": "part"
+    },
+    {
+      "op": "place",
+      "target": "vase"
+    }
+  ],
+  "where": "the Robot Lab's scene (MuJoCo) on this machine's CPU; the policy at http://127.0.0.1:8769 on cpu",
+  "smoke_test": true,
+  "episodes": 1,
+  "seed": 0,
+  "state": "done",
+  "runs": [
+    {
+      "seed": 0,
+      "steps": 150,
+      "of": 150,
+      "seconds": 5.0,
+      "wall_s": 0.06,
+      "error": null,
+      "queries": 30,
+      "answered": 30,
+      "failed": 0,
+      "holds": 0,
+      "stale": 0,
+      "pipelined": 35,
+      "latency_ms": {
+        "client": {
+          "p50": 0.5,
+          "p95": 1.2,
+          "max": 1.5
+        },
+        "server": {
+          "p50": 0.1,
+          "p95": 0.2,
+          "max": 0.4
+        },
+        "device": {
+          "p50": 0.1,
+          "p95": 0.1,
+          "max": 0.2
+        }
+      },
+      "success": null
+    }
+  ],
+  "metrics": {
+    "episodes": 1,
+    "steps": 150,
+    "queries": 30,
+    "failed_queries": 0,
+    "holds": 0
+  },
+  "check": null,
+  "video": null,
+  "video_url": null,
+  "dir": "/home/jashan/.tacit/data/sim/sim_20261210-224804-tt-robotics-reference",
+  "log": null,
+  "elapsed_s": 0.15,
+  "error": null,
+  "notes": [
+    "A smoke test: the served policy drove the Robot Lab's simulated arm through the policy-server contract. It says nothing about whether the task was done: no task check was asked for (--task-check)."
+  ]
+}
+ ✓ Ran TT-Robotics reference policy (CPU) in the Robot Lab's scene for 1 episode  1.8s
+   episode 0: 150/150 control steps (5.0 s simulated), 30 queries (client p50 0.5 ms, server 0.1, device 0.1), 0 holds
+   a smoke test: no task check, so no task success (add --task-check to measure it)
+   result  ~/.tacit/data/sim/sim_20261210-224804-tt-robotics-reference/result.json
