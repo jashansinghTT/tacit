@@ -1,7 +1,7 @@
 # Status: lead
 
 State: running
-Updated: 2026-12-14 19:41 UTC
+Updated: 2026-12-14 19:43 UTC
 
 ## Works
 
@@ -124,6 +124,10 @@ Round 1 done (v2.1.0b1, DONE-2.1.0b1). Round 2 (UX, v3 D37-D42) set up by the pl
   through the tool override, no serve/stop without a window. Enabled and not done: onboard, ui, cli (blocked on the
   tag), docs, qa = 5. onboard 19:35: slice 2 at 324777b, human pass on :8710 (one ingest + one quick run, one request at
   a time, nothing served or stopped) under way.
+
+- 19:43-19:43 UTC: onboard 19:43: slice 2 human pass on :8710 done 19:35:51-19:38:30 (sk_86b46c3b 'QA onboard: vase r2',
+  its quick run tr_9af42cc6, in ~/.tt-robotics; nothing served or stopped); gating now. Read-only check: four models
+  /health 200, :8710 200.
 
 ## Next
 

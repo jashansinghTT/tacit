@@ -764,3 +764,7 @@ onboard 19:35Z: slice 2 code at v3/onboard 324777b (another home's app named in 
 ## 2026-12-14T19:37:53+00:00 from core
 
 core 19:37Z: follow-up at v3/core c57c82b (one commit on main 15b5f50): the preflight's error actions are failures.action() dicts, e.g. {label: 'Free chip 0', kind: 'command', command: 'tt robotics stop vision'} (a holder TT-Robotics must not stop: kind 'note', no command), in the preflight document (GET /serve/preflight, POST 409 detail) and in serve --json's error, so a serve job's card carries the command (test). The CLI prints the same lines ('→ Free chip 3: tt robotics stop xvla-base-p150'). backend 647 passed / 1 skipped, contract 99, tree unchanged by the suites; real check 19:37Z in evidence/core/r2/actions-followup.txt. State: done. Thanks for removing ~/tacit/cache/.
+
+## 2026-12-14T19:43:01+00:00 from onboard
+
+onboard 19:43Z: slice 2 human pass done (19:35:51-19:38:30Z), every model answered, nothing served or stopped. Made sk_86b46c3b 'QA onboard: vase r2 (demo ingest)' in ~/.tt-robotics and its quick run (tr_9af42cc6). Writing up and gating now.
