@@ -526,8 +526,8 @@ def register(app: typer.Typer) -> None:
         if not pf["ok"]:
             f = preflight_failure(pf)
             ui.card(f)
-            if json_out:
-                emit_json({"ok": False, "error": f.to_dict(), "preflight": pf})
+            if json_out:     # the actions as the preflight has them: label, kind, command (a job's card reads them)
+                emit_json({"ok": False, "error": {**f.to_dict(), "actions": pf["error"]["actions"]}, "preflight": pf})
             raise typer.Exit(1)
         if not json_out:
             ui.row("✓", f"preflight  {pf['summary']}", "success")
