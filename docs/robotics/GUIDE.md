@@ -17,9 +17,11 @@ instead ([demo.md](demo.md)).
   ○ Installing TT-Robotics for its first use (once per version, about 2 GB on disk)…
   ```
 
-- Until a tt-cli release includes the `robotics` command (it is ready but not released yet), run `tt-robotics` from a
-  checkout of this repository ([CONTRIBUTING.md](../../CONTRIBUTING.md) has the install) and type `tt-robotics`
-  wherever this guide says `tt robotics`. It is the same program; `tt robotics` only forwards to it.
+- Until a tt-cli release includes the `robotics` command (it is ready but not released yet), install TT-Robotics
+  from a checkout of this repository ([CONTRIBUTING.md](../../CONTRIBUTING.md) has the steps) and type
+  `.venv/bin/tt-robotics` in the checkout wherever this guide says `tt robotics`. It is the same program;
+  `tt robotics` only forwards to it. One difference: from a checkout it keeps its state in the checkout (`data/`),
+  not in `~/.tt-robotics` (`.venv/bin/tt-robotics home` says which).
 
 ## Start here: `tt robotics`
 
@@ -72,7 +74,8 @@ stderr), and the exit codes are the same everywhere: 0 ok, 1 failed, 2 usage, 7 
 
 Each one was written by running every step on a QuietBox 2; the output in it is real. Paths are shown for the one
 home, `~/.tt-robotics`; some of the earlier runs used other homes on this box (a scratch home, the demo stack's home, a
-worktree's data directory). Your user and host in an `ssh -L` line are shown as `you@192.0.2.10`.
+worktree's data directory). Your user and host in an `ssh -L` line are shown as `you@192.0.2.10`, and a checkout of
+this repository as `~/tt-robotics`.
 
 | Walkthrough | Commands |
 |---|---|
@@ -84,7 +87,7 @@ worktree's data directory). Your user and host in an `ssh -L` line are shown as 
 | [Simulate](sim.md) | `sim`: a served policy in a MuJoCo closed loop, a checkpoint, the env bridge, Isaac Sim |
 | [Datasets](datasets.md) | `dataset validate`, `dataset convert` |
 | [Fine-tuning](finetune.md) | `finetune`: what exists today and what does not |
-| [The reference app](demo.md) | `demo`, `ui` |
+| [The reference app](demo.md) | `demo`, `ui`, `home` |
 
 How a policy server must answer so that every command works with it: [the policy-server contract](../POLICY-SERVER.md).
 How to add a bundle or a command: [CONTRIBUTING.md](../../CONTRIBUTING.md).
@@ -128,5 +131,6 @@ Nothing in TT-Robotics opens a chip just to look at it: chip holders come from t
 Everything TT-Robotics writes lives in one home, `~/.tt-robotics`. Training runs are in `data/train/<run>/`, simulation
 results in `data/sim/<id>/`, saved requests in `data/policy/`. `tt robotics home` says which home is in use and which
 app answers; a TT-Robotics from before December 2026 kept its state in `~/.tacit`, and `tt robotics home migrate` moves
-that in while nothing runs from it, keeping the old directory as a backup ([demo.md](demo.md#the-home-tt-robotics-home)).
-Models, their weights and their containers are tt's and tt-model's (`tt model list --cached`, `tt model ps`).
+that in while nothing runs from it, keeping the old directory as a backup
+([demo.md](demo.md#the-home-which-one-which-app)). Models, their weights and their containers are tt's and tt-model's
+(`tt model list --cached`, `tt model ps`).

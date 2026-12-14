@@ -5,7 +5,9 @@ minutes, most of it the first download. Every output below is real, from a Quiet
 Back to the [guide](GUIDE.md).
 
 You need Tenstorrent's `tt` with the `robotics` command. Until a tt-cli release includes it (it is ready but not
-released yet), use `tt-robotics` from a checkout of this repository instead ([CONTRIBUTING.md](../../CONTRIBUTING.md)).
+released yet), install TT-Robotics from a checkout of this repository ([CONTRIBUTING.md](../../CONTRIBUTING.md)) and
+type `.venv/bin/tt-robotics` there for `tt robotics`; it then keeps its state in the checkout, not in
+`~/.tt-robotics`.
 
 ## 0. What does this box run?
 
@@ -152,9 +154,10 @@ $ tt robotics serve changh95/xvla-base-p150 --yes
 question.) Ready in 22 seconds from the cache; the first serve on this box took 66 seconds, compiling the model's
 kernels. The lines after the ready card are the next steps, which are the rest of this walkthrough.
 
-After the chip check, `tt robotics serve` runs `tt serve` with the same flags, so the boot checklist, the confirmation for an unverified
-bundle and the ready card are tt's own; then it prints the next steps for a robot policy. The first serve downloads
-the bundle's image and weights (3.5 GB of weights for X-VLA); later ones start from the cache. Useful flags:
+After the chip check, `tt robotics serve` runs `tt serve` with the same flags, so the boot checklist, the confirmation
+for an unverified bundle and the ready card are tt's own; then it prints the next steps for a robot policy. The first
+serve downloads the bundle's image and weights (3.5 GB of weights for X-VLA); later ones start from the cache. Useful
+flags:
 
 - `--dry-run` makes the same chip check, then shows tt's plan and the command, and runs nothing.
 - `--yes` serves an unverified bundle without asking (without a terminal, or with `--json`, an unverified bundle is
