@@ -395,3 +395,9 @@ Numbered, newest last, one paragraph each: what was decided and why. Cite them a
     0). The old local branches (v2/*, merged v3/*) keep the old history and are never pushed or merged again; a card
     with work in progress re-creates its branch from the new main. Untracked evidence that holds an address (Playwright
     traces, v2 research) stays out of every commit. Then v2.1.0b2 is tagged on the rewritten main and cli pins it.
+
+49. **Round 2's release is 2.1.0b2, tagged locally on the scrubbed main (lead, 2026-12-14).** All of round 2's slices
+    are on main (core, onboard, ui, docs, qa's tests) and the host name is out of the unpushed history (D48), so the
+    version becomes 2.1.0b2 and `deploy/release.sh` makes the release commit (main plus the built web UI) and the local
+    tag `v2.1.0b2`. cli pins that release commit; the team's tt is rebuilt once and only the app on :8710 restarts
+    (D46, D33); qa's final pass runs on it. Nothing is pushed by the team.
