@@ -116,7 +116,9 @@ def gather(prog_name: str | None = None) -> dict:
     except (OSError, RuntimeError, ValueError, subprocess.TimeoutExpired) as e:
         rows, error = [], str(e) or type(e).__name__
     status = status_dict(rows)
-    app = {**status["app"], "command": f"{p} ui"}
+    app = dict(status["app"])
+    said = app.get("command") or f"{prog()} ui"   # status's: `ui`, or `ui --replace` for another home's app (D38)
+    app["command"] = p + said[len(prog()):] if said.startswith(prog()) else said
     if app.get("running") and not app.get("home"):   # the app found answering names its home (app.json)
         app["home"] = (lifecycle.app_info() or {}).get("home")
     app.setdefault("home", None)

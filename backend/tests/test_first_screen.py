@@ -28,11 +28,22 @@ def _invoke(*args, env=None):
                                                **(env or {})})
 
 
+def _app(monkeypatch, **app):
+    """The app `status` reports (however it finds it: core's one home, D38), from the real status document."""
+    from tt_robotics.cli import run
+    real = run.status_dict
+
+    def status_dict(rows):
+        out = real(rows)
+        out["app"].update(app)
+        return out
+    monkeypatch.setattr(run, "status_dict", status_dict)
+
+
 @pytest.fixture()
 def app_up(monkeypatch):
-    """This home's app answers at :8710."""
-    monkeypatch.setattr(lifecycle, "app_status", lambda _: {"running": True, "pid": 4242, "url": URL, "healthy": True})
-    monkeypatch.setattr(lifecycle, "app_info", lambda: {"url": URL, "pid": 4242, "version": "2.1.0b1"})
+    """An app answers at :8710."""
+    _app(monkeypatch, running=True, url=URL, version="2.1.0b1")
 
 
 # ------------------------------------------------------------------------------------------- the ssh line
@@ -131,9 +142,9 @@ def test_without_ssh_there_is_no_ssh_line(box, app_up):  # noqa: F811
     assert res.exit_code == 0 and "ssh -L" not in res.output and f"  {URL}" in res.stdout.splitlines()
 
 
-def test_nothing_running_and_no_app(box):  # noqa: F811
+def test_nothing_running_and_no_app(box, monkeypatch):  # noqa: F811
     box.ps([])
-    (config.RUN_DIR / "app.json").unlink(missing_ok=True)
+    _app(monkeypatch, running=False, url=None, version=None)
     res = _invoke(env=SSH)
     assert res.exit_code == 0, res.output
     lines = res.stdout.splitlines()
@@ -165,7 +176,8 @@ def test_json_is_the_same_screen_as_one_document(box, app_up):  # noqa: F811
         ("vision", [0], "perception", "reference"), ("speech", [1], "perception", "reference"),
         ("llm", [2], None, "reference"), ("xvla-base-p150", [3], "policy", None)]
     assert d["running"][0]["models"] == ["HaMeR", "Gaze-LLE", "RF-DETR", "VGGT-1B"]
-    assert d["app"] == {"running": True, "url": URL, "version": "2.1.0b1", "home": None, "command": "tt robotics ui"}
+    assert {k: d["app"][k] for k in ("running", "url", "version", "home", "command")} == {
+        "running": True, "url": URL, "version": "2.1.0b1", "home": None, "command": "tt robotics ui"}
     assert d["ssh"] == "ssh -L 8710:127.0.0.1:8710 maria@192.0.2.10"
     assert d["try"][0]["argv"] == ["tt", "robotics", "spec", "xvla-base-p150"]
     assert d["newcomer"] is False          # X-VLA is someone's own serve, not the reference app's
@@ -179,11 +191,24 @@ def test_newcomer_while_only_the_reference_app_runs():
 
 
 def test_an_app_of_another_version_or_home_is_named(box, monkeypatch):  # noqa: F811
-    monkeypatch.setattr(lifecycle, "app_status", lambda _: {"running": True, "pid": 7, "url": URL, "healthy": True})
-    monkeypatch.setattr(lifecycle, "app_info", lambda: {"url": URL, "version": "2.0.0b2", "home": "/home/maria/.tacit"})
+    _app(monkeypatch, running=True, url=URL, version="2.0.0b2", home="/home/maria/.tacit")
     res = _invoke()
     assert f"  {URL}  (TT-Robotics 2.0.0b2 · home /home/maria/.tacit)" in res.stdout.splitlines()
     assert json.loads(_invoke("--json").stdout)["app"]["home"] == "/home/maria/.tacit"
+
+
+def test_an_app_status_names_without_a_home_gets_it_from_its_record(box, monkeypatch):  # noqa: F811
+    """Before core's one home, status's `app` has no `home`: this home's app.json says it."""
+    from tt_robotics.cli import run
+    real = run.status_dict
+
+    def status_dict(rows):
+        out = real(rows)
+        out["app"] = {"running": True, "url": URL, "version": "2.1.0b1", "command": "tt robotics ui"}
+        return out
+    monkeypatch.setattr(run, "status_dict", status_dict)
+    monkeypatch.setattr(lifecycle, "app_info", lambda: {"url": URL, "home": "/home/maria/.tt-robotics"})
+    assert json.loads(_invoke("--json").stdout)["app"]["home"] == "/home/maria/.tt-robotics"
 
 
 def test_get_first_is_the_same_document_with_tt_robotics_commands(box, app_up):  # noqa: F811
@@ -220,7 +245,7 @@ def test_help_is_still_the_full_help():
 
 # --------------------------------------------------------------------------- ui, demo open and demo up end alike
 def test_ui_ends_with_the_ssh_line(monkeypatch):
-    monkeypatch.setattr(demo, "start_ui", lambda ui, port: {"url": URL, "started": False, "pid": 4242})
+    monkeypatch.setattr(demo, "start_ui", lambda ui, port, **kw: {"url": URL, "started": False, "pid": 4242})
     res = _invoke("ui", env=SSH)
     assert res.exit_code == 0 and res.stdout == f"{URL}\n"
     assert f"From your laptop: ssh -L 8710:127.0.0.1:8710 maria@192.0.2.10, then open {URL}" in res.stderr
@@ -253,3 +278,22 @@ def test_demo_up_ends_with_the_ssh_line_and_the_first_step(monkeypatch, tmp_path
     res = _invoke("demo", "up", "--json")
     assert res.stderr.splitlines()[-1] == f"Next: tt robotics demo ingest {tmp_path / 'vase.mp4'}"
     assert json.loads(res.stdout)["url"] == URL
+
+
+def test_the_app_command_is_the_one_status_gives(box, app_up, monkeypatch):  # noqa: F811
+    """core's one home (D38): with another home's app answering, status says `ui --replace`; the first screen keeps
+    status's command and only writes it as the CLI or the page types it."""
+    from tt_robotics.cli import run
+    from tt_robotics.cli.first_screen import gather
+    real = run.status_dict
+
+    def another_home(rows):
+        out = real(rows)
+        out["app"]["command"] += " --replace"
+        return out
+    monkeypatch.setattr(run, "status_dict", another_home)
+    assert json.loads(_invoke("--json").stdout)["app"]["command"] == "tt robotics ui --replace"
+    plain = runner.invoke(app, ["--json"], env={"COLUMNS": "200", "TT_ROBOTICS_FRONTEND": ""})
+    assert json.loads(plain.stdout)["app"]["command"] == "tt-robotics ui --replace"
+    monkeypatch.delenv("TT_ROBOTICS_FRONTEND", raising=False)
+    assert gather("tt robotics")["app"]["command"] == "tt robotics ui --replace"     # GET /first's

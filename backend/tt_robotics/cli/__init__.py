@@ -80,7 +80,7 @@ def _main(
     json_out: bool = typer.Option(False, "--json", hidden=True, help="With no command: the first screen as JSON."),
 ) -> None:
     """Robot policies on Tenstorrent: serve them on this box's chips, check and benchmark them, train, simulate."""
-    if ctx.invoked_subcommand is None:   # `tt robotics` alone: what runs, the app's address, what to try (cli/first_screen.py)
+    if ctx.invoked_subcommand is None:   # `tt robotics` alone: the first screen (cli/first_screen.py)
         from .first_screen import show
         show(json_out)
     elif json_out:
