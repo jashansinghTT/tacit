@@ -296,7 +296,7 @@ const who = (h: PreflightHolder) => {
 const freeActions = (holders: PreflightHolder[]) =>
   holders.map((h) => {
     const where = h.chip != null ? `chip ${h.chip}` : `port ${h.port}`
-    return h.stop ? { label: `Free ${where}`, kind: 'command' as const, command: h.stop } : { label: `${where}: ${who(h)} is not TT-Robotics' to stop; free it where it was started`, kind: 'note' as const, command: null }
+    return h.stop ? { label: `Free ${where}`, kind: 'command' as const, command: h.stop } : { label: `${where}: ${who(h)} is not TT-Robotics' to stop; free it where it was started`, kind: 'note' as const }
   })
 
 /** core's serve preflight (D39): the chip and port serve would use, or what holds them and the command that frees it. */
