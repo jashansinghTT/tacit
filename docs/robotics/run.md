@@ -33,8 +33,9 @@ started it). **HEALTH** is probed as you run the command:
 | `down` | Anything else. |
 
 A row that is not ready gets one more line saying why (`llm: starting, not answering yet (no answer)`). The last lines
-say whether the reference app runs and which chips are free. `status` starts and stops nothing and exits 0 even when
-nothing runs. With `--json`, the same as one document, the shape that the web UI reads too:
+say whether the reference app runs (and, when the app that answers belongs to another home, how to replace it:
+[the home](demo.md#the-home-which-one-which-app)) and which chips are free. `status` starts and stops nothing and exits
+0 even when nothing runs. With `--json`, the same as one document, the shape that the web UI reads too:
 
 ```console
 $ tt robotics status --json

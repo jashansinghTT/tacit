@@ -17,9 +17,46 @@ instead ([demo.md](demo.md)).
   ○ Installing TT-Robotics for its first use (once per version, about 2 GB on disk)…
   ```
 
-- Without `tt`: run `tt-robotics` from a checkout of this repository ([CONTRIBUTING.md](../../CONTRIBUTING.md) has
-  the install) and type `tt-robotics` wherever this guide says `tt robotics`. It is the same program; `tt robotics`
-  only forwards to it.
+- Until a tt-cli release includes the `robotics` command (it is ready but not released yet), install TT-Robotics
+  from a checkout of this repository ([CONTRIBUTING.md](../../CONTRIBUTING.md) has the steps) and type
+  `.venv/bin/tt-robotics` in the checkout wherever this guide says `tt robotics`. It is the same program;
+  `tt robotics` only forwards to it. One difference: from a checkout it keeps its state in the checkout (`data/`),
+  not in `~/.tt-robotics` (`.venv/bin/tt-robotics home` says which).
+
+## Start here: `tt robotics`
+
+`tt robotics` on its own says what this box runs, where the web app is, and three commands to try next:
+
+```console
+$ tt robotics
+TT-Robotics 2.1.0b1 (15b5f50) · robot policies on Tenstorrent
+
+Running on this box
+  chip 0  vision          HaMeR, Gaze-LLE, RF-DETR, VGGT-1B          reference app
+  chip 1  speech          Whisper large-v3, S2 Pro, MiniMax Music 3  reference app
+  chip 2  llm             jashansinghTT/gpt-oss-20b-blackhole-fast   reference app
+  chip 3  xvla-base-p150  changh95/xvla-base-p150                    policy
+  Free chips: none · health and endpoints: tt robotics status
+
+Web app
+  http://127.0.0.1:8710
+  From your laptop: ssh -L 8710:127.0.0.1:8710 you@192.0.2.10, then open http://127.0.0.1:8710
+
+Try
+  tt robotics spec xvla-base-p150   what the policy takes and returns
+  tt robotics check xvla-base-p150  send it its demo request and check the answer
+  tt robotics bench xvla-base-p150  measure its latency
+
+Every command: tt robotics --help
+```
+
+It opens no chip and reaches no network: it reads what `tt robotics status` reads. The `ssh -L` line appears when you
+are logged in over SSH, with your own user and host in it: run it on your laptop, then open the address there. If the
+app that answers belongs to another home, a line under its address says so and names `tt robotics ui --replace`; if
+an old `~/.tacit` is here, a line under the version names `tt robotics home`
+([the home](demo.md#the-home-which-one-which-app)). The three commands follow what runs (here a policy, so the
+Integrate stage); on an idle box they start with `list` and `serve`. `tt robotics --json` prints the same as one
+document, and `tt robotics --help` lists every command.
 
 ## The stages, in the order you use them
 
@@ -30,7 +67,7 @@ instead ([demo.md](demo.md)).
 | Train | `train` | Train an RL task with tt_rsl_rl on a chip (or the CPU) and keep a checkpoint. |
 | Simulate | `sim` | Drive a simulated arm with a served policy in a closed loop (a smoke test unless you ask for the task check); play a trained checkpoint and film it; connect a remote simulator over the env bridge. |
 | Adapt | `dataset`, `finetune` | Check a LeRobot dataset or a ROS 2 bag against a policy's spec, convert between them; plan a fine-tuning job. |
-| Reference app | `demo`, `ui`, `home` | The example app that runs nine models on the four chips together, and the web UI. |
+| Reference app | `demo`, `ui`, `home` | The example app that runs nine models on the four chips together; the web UI; which home and which app are in use. |
 
 A first session goes `list → serve → spec → check → bench` ([first-steps.md](first-steps.md)). Every command has
 `--help`, every command that returns data has `--json` (stdout then holds exactly one JSON document; progress goes to
@@ -38,9 +75,10 @@ stderr), and the exit codes are the same everywhere: 0 ok, 1 failed, 2 usage, 7 
 
 ## Walkthroughs
 
-Each one was written by running every step on a QuietBox 2; the output in it is real. Paths are shown for the
-default home `~/.tt-robotics`; the runs used other homes on this box (a scratch home, the demo stack's home, a
-worktree's data directory).
+Each one was written by running every step on a QuietBox 2; the output in it is real. Paths are shown for the one
+home, `~/.tt-robotics`; some of the earlier runs used other homes on this box (a scratch home, the demo stack's home, a
+worktree's data directory). Your user and host in an `ssh -L` line are shown as `you@192.0.2.10`, and a checkout of
+this repository as `~/tt-robotics`.
 
 | Walkthrough | Commands |
 |---|---|
@@ -52,7 +90,7 @@ worktree's data directory).
 | [Simulate](sim.md) | `sim`: a served policy in a MuJoCo closed loop, a checkpoint, the env bridge, Isaac Sim |
 | [Datasets](datasets.md) | `dataset validate`, `dataset convert` |
 | [Fine-tuning](finetune.md) | `finetune`: what exists today and what does not |
-| [The reference app](demo.md) | `demo`, `ui` |
+| [The reference app](demo.md) | `demo`, `ui`, `home` |
 
 How a policy server must answer so that every command works with it: [the policy-server contract](../POLICY-SERVER.md).
 How to add a bundle or a command: [CONTRIBUTING.md](../../CONTRIBUTING.md).
@@ -93,6 +131,9 @@ Nothing in TT-Robotics opens a chip just to look at it: chip holders come from t
 
 ## Where things are kept
 
-Everything TT-Robotics writes lives in one home: `~/.tt-robotics` (or `TT_ROBOTICS_HOME`). Training runs are in
-`data/train/<run>/`, simulation results in `data/sim/<id>/`, saved requests in `data/policy/`. Models, their weights
-and their containers are tt's and tt-model's (`tt model list --cached`, `tt model ps`).
+Everything TT-Robotics writes lives in one home, `~/.tt-robotics`. Training runs are in `data/train/<run>/`, simulation
+results in `data/sim/<id>/`, saved requests in `data/policy/`. `tt robotics home` says which home is in use and which
+app answers; a TT-Robotics from before December 2026 kept its state in `~/.tacit`, and `tt robotics home migrate` moves
+that in while nothing runs from it, keeping the old directory as a backup
+([demo.md](demo.md#the-home-which-one-which-app)). Models, their weights and their containers are tt's and tt-model's
+(`tt model list --cached`, `tt model ps`).

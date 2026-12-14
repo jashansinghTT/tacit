@@ -110,9 +110,9 @@ aside); `TT_ROBOTICS_WRITE_FIXTURES=1` rewrites them.
 
 ## Where it keeps records
 
-Under `$TT_ROBOTICS_HOME` (the repository root in a checkout, `~/.tt-robotics` when installed, and nothing else by
-default: an old `~/.tacit` is not read; `tt-robotics home migrate` moves it in when nothing runs from it and keeps it as
-`~/.tacit-backup-<time>`):
+In the home: `~/.tt-robotics` when installed, the repository root in a checkout, and nothing else by default
+(`tt robotics home` says which; `TT_ROBOTICS_HOME` overrides it). An old `~/.tacit` is not read;
+`tt robotics home migrate` moves it in when nothing runs from it and keeps it as `~/.tacit-backup-<time>`:
 
 | File | Written by | Holds |
 |---|---|---|

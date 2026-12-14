@@ -92,7 +92,7 @@ the web app. Nothing below needs a Tenstorrent box.
 ```bash
 uv venv --python 3.12 .venv
 uv pip install --python .venv/bin/python -e '.[robot]' pytest pytest-asyncio respx trimesh
-.venv/bin/tt-robotics setup                         # MediaPipe models into data/models (the backend tests need them)
+.venv/bin/tt-robotics demo setup                    # MediaPipe models into data/models (the backend tests need them)
 .venv/bin/python -m pytest backend/tests            # backend, models mocked
 .venv/bin/python -m pytest tests/contract           # the tt-cli contract, against a fake box
 (cd sim && ../.venv/bin/python -m pytest tests)     # simulation

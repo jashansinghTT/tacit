@@ -152,7 +152,7 @@ def _resolve(tokens):
     cmd, flags = ROOT_CMD, []
     for i, tok in enumerate(tokens):
         if tok.startswith("-"):
-            flags.append(tok.split("=")[0].rstrip(").,;:"))   # "(… --restore)" in prose or output
+            flags.append(tok.split("=")[0].rstrip(").,;:`"))   # "(… --restore)" or "`… --replace`" in output
         elif hasattr(cmd, "commands"):
             sub = cmd.get_command(_ctx(cmd), tok)
             if sub is None:
