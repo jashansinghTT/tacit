@@ -1,7 +1,7 @@
 # Status: lead
 
 State: running
-Updated: 2026-12-14 20:21 UTC
+Updated: 2026-12-14 20:23 UTC
 
 ## Works
 
@@ -195,6 +195,14 @@ Round 1 done (v2.1.0b1, DONE-2.1.0b1). Round 2 (UX, v3 D37-D42) set up by the pl
   ^origin/main). Told qa (re-create v3/qa from new main; delete pw scratch), docs, cli. Version 2.1.0b2 (4182d1a4, D49;
   backend 653/1, contract 99 in a scratch); deploy/release.sh: release 89faaab3, tag v2.1.0b2, wheel with UI; release
   clean (0 hits) and a fast-forward. cli's window started: pin, staging, live rebuild, app-only restart on :8710.
+
+- 20:22-20:23 UTC: lead loop. docs 20:19 scrubbed its evidence (scrub.py: host name, hostname -I addresses, both SSH ends
+  -> <box>) incl. two tracked round-1 logs with the Docker bridge address; committed those (12e575b1) with D48 amended:
+  Docker's default bridge (172.17.0.x, 17 tracked files) is not box-identifying and stays in history; staged diffs are
+  checked for host name, LAN/cluster/SSH-client addresses (0). qa 20:21: v3/qa re-created on the new main (main..v3/qa =
+  4cf4b9fd uv.lock, 7aa834e9 U6 browser tests; no old-history commit), U6 30/30 on its scratch app; I gate it against
+  :8710 once it serves 2.1.0b2. cli: release checks and staging build done (2.1.0b2 89faaab), live rebuild next after
+  it tells me. Box: four models 200, :8710 still 2.1.0b1.
 
 ## Next
 

@@ -1,4 +1,52 @@
-# Handoff: docs (DEVSTACK-687 and the docs rows of 679, 680, 684, 685, 686, 706) — done
+# Handoff: docs, round 2 (U7: every user doc from a plain shell) — review
+
+Updated 2026-12-14 20:19 UTC. Merged: main `9ff9093` (docs round 2) and `77d8ca4` (API.md), SHAs after D48's rewrite; the old
+`v3/docs` takes no more commits. qa's U7 walk is left.
+Nothing pushed.
+
+## What changed (13 commits and one merge of main, over main 6a25f22)
+
+- `docs/robotics/GUIDE.md`: "Start here: `tt robotics`" with the real first screen (and when it adds the other-home
+  and old-home lines); how to get the command until tt-cli ships it (a checkout's `.venv/bin/tt-robotics`, whose home
+  is the checkout); the stage table and walkthrough table name `home`; one home `~/.tt-robotics` and `home migrate`.
+- `first-steps.md`: step 0 is the first screen; step 2 is serve's preflight as real output (my refusal on chip 3 through
+  `tt robotics`, 19:36Z, docker unchanged; core's 19:21Z stop and the serve whose preflight picked chip 3 / port 20000,
+  quoted with the lead's OK); the dry run that now refuses is gone; serve's reference rows match `--help`.
+- `demo.md`: `demo open` and `ui` with the `ssh -L` line (only over SSH); a section "The home: which one, which app"
+  (`home`, another home's app, `ui --replace`, `home migrate`, all real output); the current `demo status`; `demo up`
+  requoted from a guarded run (19:53Z, started nothing) with its `ssh -L` and `Next:` lines; `demo ingest` / `demo run`
+  as the verbs to start with.
+- `README.md` quick start opens with `tt robotics`; `docs/DEMO.md` and `OVERVIEW.md` say `demo ingest`; `OVERVIEW.md`
+  and `LIFECYCLE.md` name the home before the variable and no longer say an old `~/.tacit` is used; `run.md` explains
+  status's other-home line.
+- `CONTRIBUTING.md`: the install runs `.venv/bin/tt-robotics demo setup` (was the old `setup`; qa); `docs/API.md:343`
+  names `demo setup` too.
+- `backend/tests/test_docs_help.py` (27): a flag quoted in backticks in real output (`ui --replace`) is read as the flag.
+
+## Checked
+
+Backend 647 passed / 2 skipped, contract 99, `git status` clean after both (`evidence/docs/r2/suite-*.txt`). Every
+command the changed docs show re-run from `bash -l` through the team's tt with main's build and the installed home
+(`r2-walk.txt` 19:42Z, `r2-walk-2.txt` 19:49Z on the merged build): all match. No live user, IP or home path in the
+docs (`you@192.0.2.10`, `/home/you`, `~/tt-robotics`). Evidence index: `evidence/docs/r2/README.md`.
+
+## For qa (U7 walk)
+
+GUIDE "Start here", first-steps steps 0 and 2 (the refusal; the stop/serve part only in a chip-3 window), demo.md
+"Open it", "The home", "See what it runs", README quick start: from a plain `bash -l`, no `TT_ROBOTICS_*` variable.
+
+## Left
+
+- After the end-of-round rebuild: `WALK_PLAIN=1 bash -l evidence/docs/r2/r2-walk.sh` as verification only (D47);
+  version/commit lines in the quotes will read 2.1.0b1 until a later refresh.
+- Follow-ups, not this round: demo up's `Next:` prints the sample's full path (`/home/<user>/…`), not `~/…`
+  (onboard's call); `docs/API.md` still renders its example commands as `tt tacit …` (17 lines; the contract's owner); `docs/TESTING.md` still shows `tt tacit …` lines under its old-names note (a developer doc,
+  outside U7).
+- Ticket notes 673, 675, 676, 677, 679, 687 have a round-2 section.
+
+---
+
+# Round 1 handoff: docs (DEVSTACK-687 and the docs rows of 679, 680, 684, 685, 686, 706) — done
 
 Updated 2026-12-10 23:15 UTC. Everything is on TT-Robotics `main` (last docs merge 944a638 = v3/docs e8af852).
 Nothing pushed.

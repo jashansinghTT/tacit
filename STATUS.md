@@ -6,7 +6,7 @@
 
 ## v3 round 2: an easy user flow (in progress)
 
-Updated: 2026-12-14 20:21 UTC by the lead (tt-robotics-v3-lead)
+Updated: 2026-12-14 20:23 UTC by the lead (tt-robotics-v3-lead)
 
 The user tested v2.1.0b1 on 2026-12-14 and asked the team to fix what makes the flow hard for a new user: one home and
 one app (`status` showed the old app unless `TT_ROBOTICS_HOME` was set), a serve preflight (serve onto a busy chip planned
@@ -22,7 +22,9 @@ host names, 0 of the box's address, 0 of the SSH client's; `origin/main` is an a
 2's release is cut: main 4182d1a4 (version 2.1.0b2), release commit 89faaab35692f84ac8874e42bd8e374de25b9ed5, local tag
 `v2.1.0b2` (D49). Ready to push when you choose: TT-Robotics main and the tag; cli's pin commit for #163 follows its
 staging build (next). Untracked evidence that holds an address (qa's Playwright traces, v2 research) stays out of
-every commit. qa's final pass runs after cli's rebuild.
+every commit. Docker's default bridge address (172.17.0.x) stays in 17 tracked evidence logs: it is the same on every
+Docker host, so it was not rewritten (D48 amended); say if you want it scrubbed too before pushing. qa's final pass runs
+after cli's rebuild.
 
 **Merged:** onboard slices 1 and 2 (main cc010f6, 6a25f22): `tt robotics` alone prints a first screen (what runs by chip, the app's
 address, an `ssh -L` line over SSH, three commands to try; `--help` unchanged) and `demo ingest VIDEO` / `demo run
