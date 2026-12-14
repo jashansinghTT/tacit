@@ -1,7 +1,7 @@
 # Status: lead
 
 State: running
-Updated: 2026-12-14 20:24 UTC
+Updated: 2026-12-14 20:25 UTC
 
 ## Works
 
@@ -207,6 +207,11 @@ Round 1 done (v2.1.0b1, DONE-2.1.0b1). Round 2 (UX, v3 D37-D42) set up by the pl
 - 20:24-20:24 UTC: qa 20:24: U7 PASS on main (83 documented commands exist; first-steps and demo read-only steps print
   what the docs show, same exit codes). ACCEPTANCE U1, U4, U5, U7 set PASS with qa's evidence (U2, U3, U6, U8 already):
   U1-U8 all PASS on main; qa's final pass re-checks on the v2.1.0b2 install. qa slice 4 gated after cli's restart.
+
+- 20:25-20:25 UTC: cli 20:25: pin commit 09a2782 on jashan/tt-robotics (golden_version 89faaab; one fast-forward commit on
+  #163's 22afce2), tt-cli suite 2265 passed / 11 skipped / 1 failed (main's own :3080 test); staging 95bda8b with a
+  scratch TT_DATA_DIR: `tt robotics --version` = 2.1.0b2 (89faaab), 9 ready rows. Live rebuild (3) and app restart (4)
+  under way; baseline :8710 2.1.0b1 pid 941394, 11 containers, four /health 200. Reminded cli of date -u.
 
 ## Next
 

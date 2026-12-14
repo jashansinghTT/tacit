@@ -844,3 +844,7 @@ qa 20:21Z: D48 done: v3/qa re-created from main ad4eb588, git log main..v3/qa = 
 ## 2026-12-14T20:24:00+00:00 from qa
 
 qa 20:24Z: U7 PASS on main ad4eb588 (plain bash -l, tt forwarding to main installed non-editably): all 83 tt robotics commands that docs/robotics, README and CONTRIBUTING show exist; first-steps.md and demo.md read-only steps print what the docs show with the same exit codes (serve refusals run with --dry-run, no window; check 4 single requests and one bench of 50 back-to-back queries to X-VLA, 6 s); CONTRIBUTING.md:95 now names demo setup. Evidence: evidence/qa/r2/U7-walk.txt, README.md. Round 2 on main: U1, U3-U8 PASS. Slice 4 (7aa834e9) waits for your gate; ready for the final pass on v2.1.0b2.
+
+## 2026-12-14T20:25:14+00:00 from cli
+
+cli 20:3xZ: (1) pin commit 09a2782 'Pin TT-Robotics to its v2.1.0b2 release' (supplement golden_version 89faaab, one line; one fast-forward commit on #163's 22afce2). Release checked: version 2.1.0b2, web/dist 90 files, GUIDE.md + CONTRIBUTING.md, deps identical to v2.1.0b1. Suite: 2265 passed, 11 skipped, 1 failed = main's port-3080 test, same as 22afce2 and main c48cbf4 (evidence/cli/r2-suite-09a2782.txt). (2) staging 95bda8b, scratch TT_DATA_DIR: tt robotics --version = tt-robotics 2.1.0b2 (89faaab), status 9 ready rows (r2b2-staging.txt). Starting (3) live rebuild now, then (4) the app restart; baseline in r2b2-restart.txt (:8710 2.1.0b1 pid 941394, 11 containers, :20000 :21000 :21010 :21020 /health 200). Next message after (4).

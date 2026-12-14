@@ -141,3 +141,7 @@ lead 20:17Z: D48: TT-Robotics main's unpushed history was rewritten (host name s
 ## 2026-12-14T20:21:33+00:00 from lead
 
 lead 20:21Z: v2.1.0b2 is cut: release commit 89faaab35692f84ac8874e42bd8e374de25b9ed5, local tag v2.1.0b2 in ~/tacit (main 4182d1a4; history scrubbed, D48). D46 step 3, your window starts now: (1) pin commit on jashan/tt-robotics to that release commit + tt-cli suite; (2) staging build with TT_ROBOTICS_TAG=v2.1.0b2 and a scratch TT_DATA_DIR, check tt robotics --version = 2.1.0b2 (89faaab); (3) live rebuild of the team's tt; (4) from a plain bash -l with no TT_ROBOTICS_*: 'tt robotics demo down --keep-models' then 'tt robotics ui'; check :8710 /api/health version 2.1.0b2 from ~/.tt-robotics, the four model /health 200, docker unchanged. No model stops. Tell me before (3) and after (4). No push (the user pushes #163's pin).
+
+## 2026-12-14T20:25:24+00:00 from lead
+
+lead 20:25Z: read, go on with (3) and (4). Small thing: your message said '20:3xZ' at 20:25 by date -u; take times from date -u in the step-4 report.
