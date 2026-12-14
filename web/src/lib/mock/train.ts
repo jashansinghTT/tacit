@@ -12,7 +12,7 @@ import type { Chip, MetricRow, Task, Tool, TrainRun } from '../train'
 import { MockHttpError } from './errors'
 import { renderRobotics } from './commands'
 import { snapshot2, startJob2, type ReplayLine, type StagePlan } from './jobs2'
-import { runningModels } from './robotics'
+import { foreignHolder, runningModels, setClaimHolders } from './robotics'
 import { CARTPOLE_181611, PENDULUM_181702 } from './train-curves'
 
 const HOME = '/home/tt-robotics/.tt-robotics'
@@ -80,22 +80,32 @@ function view(e: Entry): { run: TrainRun; rows: MetricRow[] } {
 // ------------------------------------------------------------------------------------------------ chips
 const GROUP_MODEL: Record<string, string> = { vision: 'cohost-vision', speech: 'cohost-speech-blackhole', llm: 'gpt-oss-20b-blackhole-fast' }
 
+function claims(): Map<number, TrainRun> {
+  const out = new Map<number, TrainRun>()
+  for (const e of runs.values()) {
+    const v = view(e).run
+    if (v.state === 'running') for (const c of v.chips) out.set(c, v)
+  }
+  return out
+}
+// a running run's chips are held for serve's preflight and status too (as train's claim is for core's holders)
+setClaimHolders(() => [...claims()].map(([chip, r]) => ({ chip, port: null, name: r.id, model: null, container: null, kind: 'claim', stop: null, pid: 41000 + chip })))
+
 function chips(): Chip[] {
   const held = new Map<number, RunningModel>()
   for (const m of runningModels()) for (const c of m.chips) if (!held.has(c)) held.set(c, m)
-  const claims = new Map<number, TrainRun>()
-  for (const e of runs.values()) {
-    const v = view(e).run
-    if (v.state === 'running') for (const c of v.chips) claims.set(c, v)
-  }
+  const claimed = claims()
+  const foreign = foreignHolder()
   return [0, 1, 2, 3].map((id) => {
     const m = held.get(id)
-    const claim = claims.get(id)
+    const claim = claimed.get(id)
     const holder = claim
       ? { chip: id, kind: 'claim' as const, name: claim.id, pid: 41000 + id, since: claim.started_at, ours: true, model: null }
       : m
         ? { chip: id, kind: 'model' as const, name: m.container ?? m.name, pid: 4180684 + id, since: '2026-12-10T02:22:15Z', ours: false, model: (m.group && GROUP_MODEL[m.group]) ?? (m.name === 'llm' ? GROUP_MODEL.llm : m.model) }
-        : null
+        : foreign?.chip === id
+          ? { chip: id, kind: 'process' as const, name: foreign.name, pid: 52310, since: '2026-12-14T18:00:00Z', ours: false, model: null }
+          : null
     return { id, free: holder === null, holder, watchers: ['tt_telemetry_server'], card: 'p300c', firmware: '19.17.1.0', temp_c: [47, 45, 52, 41][id], power_w: holder ? [38, 33, 61, 30][id] : 18 }
   })
 }

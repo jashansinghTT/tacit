@@ -80,6 +80,9 @@ export function StopDialog({ target, onClose }: { target: StopTarget | null; onC
         : target
           ? `tt stops its container and frees ${chipsLabel(target.model.chips)}.`
           : ''
+  // a closed Stop dialog leaves nothing in the page (a native <dialog> stays in the DOM otherwise, and a second
+  // StopDialog nested in the Serve dialog would duplicate every test id)
+  if (target === null) return null
   return (
     <Modal open={target !== null} onOpenChange={(o) => !o && onClose()} title={title} description={description} width={640} data-testid="stop-dialog" className="max-h-[90vh]">
       <div className="flex flex-col gap-vesper-5">

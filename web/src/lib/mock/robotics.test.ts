@@ -3,7 +3,7 @@
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { JobFailure, JobV2 } from '../api/types'
-import type { CatalogResponse, StackInfo, StatusResponse } from '../robotics'
+import type { CatalogResponse, FirstScreen, Preflight, StackInfo, StatusResponse } from '../robotics'
 import { snapshot2 } from './jobs2'
 import { MockHttpError } from './errors'
 import { resetRobotics, roboticsRoutes } from './robotics'
@@ -83,18 +83,88 @@ describe('mock /api/robotics', () => {
     expect(() => call('POST', '/api/robotics/serve', { model: 'changh95/GR00T-N1.7-3B-p150' })).toThrow(/is already serving \(tt-model-gr00t-n1.7-3b-p150-default, chip 3\)/)
   })
 
-  it('fails a serve with no free chip, naming what holds the chips and how to free one', () => {
-    const { job } = call<{ job: JobV2 }>('POST', '/api/robotics/serve', { model: 'mock-only/unverified-example-p150', yes: true })
-    expect(job.cli).toBe('tt robotics serve mock-only/unverified-example-p150 --yes')
-    at(30)
-    const done = snapshot2(job.id)!
-    expect(done.status).toBe('failed')
-    const card = done.error as JobFailure
-    expect(card.cause).toBe('No free chip')
-    expect(card.detail).toContain('chip 3 (gr00t)')
-    expect(card.actions).toContainEqual(expect.objectContaining({ command: 'tt robotics stop gr00t' }))
-    // nothing was pulled before the chip check
-    expect(done.stages.find((s) => s.name === 'pull')!.status).toBe('pending')
+  it("the preflight (D39): with no free chip it names every chip's holder and its stop command; serve refuses before a job", () => {
+    const pf = call<Preflight>('GET', '/api/robotics/serve/preflight?model=' + encodeURIComponent('changh95/GR00T-N1.6-3B-p150'))
+    expect(pf).toMatchObject({ ok: false, reason: 'no_free_chip', chips: null, need: { chips: 1, ports: 1 }, adds: [], command: 'tt robotics serve changh95/GR00T-N1.6-3B-p150' })
+    expect(pf.holders.map((h) => [h.chip, h.name, h.stop])).toEqual([
+      [0, 'vision', 'tt robotics stop vision'],
+      [1, 'speech', 'tt robotics stop speech'],
+      [2, 'llm', 'tt robotics stop llm'],
+      [3, 'gr00t', 'tt robotics stop gr00t'],
+    ])
+    // core's card: the cause, each holder in the detail, a Free action per holder and "See what runs"
+    expect(pf.error).toMatchObject({ cause: 'No free chip for changh95/GR00T-N1.6-3B-p150', consequence: 'Nothing was started.' })
+    expect(pf.error?.detail).toBe('It needs 1 chip; chip 0: vision (tt-robotics/cohost-vision); chip 1: speech (jashansinghTT/cohost-speech-blackhole); chip 2: llm (jashansinghTT/gpt-oss-20b-blackhole-fast); chip 3: gr00t (changh95/GR00T-N1.7-3B-p150).')
+    expect(pf.error?.actions?.map((a) => (typeof a === 'string' ? a : [a.label, a.command]))).toEqual([
+      ['Free chip 0', 'tt robotics stop vision'],
+      ['Free chip 1', 'tt robotics stop speech'],
+      ['Free chip 2', 'tt robotics stop llm'],
+      ['Free chip 3', 'tt robotics stop gr00t'],
+      ['See what runs', 'tt robotics status'],
+    ])
+    // POST /serve answers the same before anything starts: core's 409, the document itself as the detail
+    expect(() => call('POST', '/api/robotics/serve', { model: 'mock-only/unverified-example-p150', yes: true })).toThrow(
+      expect.objectContaining({ status: 409, code: 'preflight', message: 'No free chip for mock-only/unverified-example-p150', detail: expect.objectContaining({ ok: false, reason: 'no_free_chip', model: 'mock-only/unverified-example-p150' }) }),
+    )
+  })
+
+  it('the preflight: a requested chip that is taken is refused by name; with one free it picks the chip and a port and says so', () => {
+    const q = (extra = '') => call<Preflight>('GET', `/api/robotics/serve/preflight?model=${encodeURIComponent('changh95/GR00T-N1.6-3B-p150')}${extra}`)
+    expect(q('&chips=3')).toMatchObject({ ok: false, reason: 'chip_taken', holders: [expect.objectContaining({ chip: 3, name: 'gr00t', stop: 'tt robotics stop gr00t' })], error: { cause: 'Chip 3 is held by gr00t' } })
+    expect(q('&chips=7')).toMatchObject({ ok: false, reason: 'no_such_chip', holders: [], error: { cause: 'There is no chip 7 on this box', detail: 'This box has chips 0, 1, 2, 3.' } })
+    const stop = call<{ job: JobV2 }>('POST', '/api/robotics/stop', { name: 'gr00t' }).job
+    at(10)
+    expect(snapshot2(stop.id)!.status).toBe('done')
+    // tt-model's picks: the lowest free chip, the first free port from 20000
+    expect(q()).toMatchObject({ ok: true, picked: true, chips: [3], port: 20000, reason: null, error: null, adds: [], summary: 'tt serves it on chip 3, port 20000 (picked: the first free chip and port)', holders: [] })
+    // a port something listens on is refused, naming it, with a free one to try
+    const taken = q('&port=21040')
+    expect(taken).toMatchObject({ ok: false, reason: 'port_taken', holders: [expect.objectContaining({ name: 'reference-policy', port: 21040, kind: 'process' })], error: { cause: 'Port 21040 is in use by reference-policy' } })
+    expect(taken.error?.actions?.map((a) => (typeof a === 'string' ? a : a.command))).toContain('tt robotics serve changh95/GR00T-N1.6-3B-p150 --port 21041')
+  })
+
+  it("the first screen's data (D40, D45): groups by chip, three commands in stage order, newcomer while only the reference stack runs", () => {
+    const f = call<FirstScreen>('GET', '/api/robotics/first')
+    expect(f.running.map((r) => [r.name, r.chips, r.role, r.stack])).toEqual([
+      ['vision', [0], 'perception', 'reference'],
+      ['speech', [1], 'perception', 'reference'],
+      ['llm', [2], null, 'reference'],
+      ['gr00t', [3], 'policy', null],
+      ['reference-policy', [], 'policy', null],
+    ])
+    expect(f.running[0].models).toEqual(['HaMeR', 'Gaze-LLE', 'RF-DETR', 'VGGT-1B'])
+    // a policy serves: spec, check, bench of the first one (onboard's first_steps)
+    expect(f.try.map((t) => t.command)).toEqual(['tt robotics spec gr00t', 'tt robotics check gr00t', 'tt robotics bench gr00t'])
+    expect(f.try[0].argv).toEqual(['tt', 'robotics', 'spec', 'gr00t'])
+    expect(f).toMatchObject({ newcomer: false, free_chips: [], error: null, commands: { status: 'tt robotics status' } })
+    // only the reference stack (what demo up leaves): a newcomer; serve one on the free chip, then teach the app a skill
+    localStorage.setItem('tt-robotics.mock.robotics', 'reference')
+    resetRobotics()
+    const r = call<FirstScreen>('GET', '/api/robotics/first')
+    expect(r).toMatchObject({ newcomer: true, free_chips: [3] })
+    expect(r.try.map((t) => [t.command, t.why])).toEqual([
+      ['tt robotics list', 'the robot policies this box can serve'],
+      ['tt robotics serve MODEL', 'serve one on a free chip'],
+      ['tt robotics demo ingest VIDEO', 'teach the reference app a skill from a video'],
+    ])
+    // nothing runs and the app is down: start the reference app
+    localStorage.setItem('tt-robotics.mock.robotics', 'empty')
+    resetRobotics()
+    const e = call<FirstScreen>('GET', '/api/robotics/first')
+    expect(e).toMatchObject({ running: [], newcomer: true, app: { running: false, command: 'tt robotics ui' } })
+    expect(e.try.map((t) => t.command)).toEqual(['tt robotics list', 'tt robotics serve MODEL', 'tt robotics demo up'])
+  })
+
+  it("lists round 2's reads in the backend's OpenAPI document only when the build has them", () => {
+    const paths = () => Object.keys(call<{ paths: Record<string, unknown> }>('GET', '/openapi.json').paths)
+    expect(paths()).toEqual(expect.arrayContaining(['/api/robotics/serve/preflight', '/api/robotics/first']))
+    localStorage.setItem('tt-robotics.mock.round2', 'absent')
+    expect(paths()).not.toContain('/api/robotics/serve/preflight')
+    expect(paths()).not.toContain('/api/robotics/first')
+    expect(() => call('GET', '/api/robotics/first')).toThrow(expect.objectContaining({ status: 404 }))
+    expect(() => call('GET', '/api/robotics/serve/preflight?model=' + encodeURIComponent('changh95/GR00T-N1.6-3B-p150'))).toThrow(expect.objectContaining({ status: 404 }))
+    localStorage.setItem('tt-robotics.mock.endpoints', 'models')
+    expect(paths()).toEqual(['/api/robotics/models'])
   })
 
   it('stops a model, frees its chip, and then serves there', () => {

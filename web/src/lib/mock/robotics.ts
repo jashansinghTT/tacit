@@ -9,11 +9,17 @@
 // Switches, in localStorage before the page loads:
 //   tt-robotics.mock.robotics = 'empty'  nothing robotics runs (and the reference app is down)
 //   tt-robotics.mock.robotics = 'ready'  GR00T N1.7 answers instead of hanging at start
+//   tt-robotics.mock.robotics = 'reference' only the reference stack runs (chips 0-2), as `demo up` leaves a box:
+//                                          a newcomer's box for the first screen (chip 3 free)
 //   tt-robotics.mock.catalog = 'stale'   tt's catalog failed just now: the rows are an older copy
 //   tt-robotics.mock.catalog = 'down'    tt's catalog failed and there is no copy (502 catalog_unavailable)
 //   tt-robotics.mock.endpoints = 'models' only GET /models exists, as on main before core's next slices: the rest
 //                                          answer as the backend's catch-all does (GET 404 with the path, POST 405)
-import { chipsLabel, type AppInfo, type Health, type ModelRow, type RunningModel, type StackInfo, type StackInstance } from '../robotics'
+//   tt-robotics.mock.round2 = 'absent'   a backend before round 2's reads: no GET /serve/preflight, no GET /first (404,
+//                                          and /openapi.json does not list them)
+//   tt-robotics.mock.foreign = '3'       a process tt did not start (tt-lab, as v3 D42 warns) holds chip 3 after
+//                                          whatever runs there stops; the page names it and does not stop it
+import { chipsLabel, type AppInfo, type FirstScreen, type Health, type ModelRow, type Preflight, type PreflightHolder, type RunningModel, type StackInfo, type StackInstance } from '../robotics'
 import { MockHttpError } from './errors'
 import { renderRobotics, renderTt, type Rendered } from './commands'
 import { snapshot2, startJob2, type StagePlan } from './jobs2'
@@ -88,6 +94,7 @@ function seed() {
   add({ name: 's2pro', model: 'S2 Pro', role: null, endpoint: 'http://127.0.0.1:21011', health: 'ready', why: 'answers', ...speech }, up)
   add({ name: 'music3', model: 'MiniMax Music 3', role: null, endpoint: 'http://127.0.0.1:21012', health: 'ready', why: 'answers', ...speech }, up)
   add({ name: 'llm', model: 'jashansinghTT/gpt-oss-20b-blackhole-fast', role: null, group: null, chips: [2], endpoint: 'http://127.0.0.1:21020/v1', health: 'ready', why: 'answers', container: 'tt-model-gpt-oss-20b-blackhole-fast-p150', stack: 'reference', started_by: 'tt', bundle: 'jashansinghTT/gpt-oss-20b-blackhole-fast' }, up)
+  if (scenario() === 'reference') return
   // GR00T N1.7 hangs at start on this box (v2 DECISIONS 37), unless the scenario says otherwise
   add(
     { name: 'gr00t', model: 'changh95/GR00T-N1.7-3B-p150', role: 'policy', group: null, chips: [3], endpoint: 'http://127.0.0.1:21030', health: 'starting', why: 'has not answered since its container started', container: 'tt-model-gr00t-n1.7-3b-p150-default', stack: null, started_by: 'tt', bundle: 'changh95/GR00T-N1.7-3B-p150' },
@@ -128,10 +135,27 @@ function app(): AppInfo {
   return { running: true, url: 'http://127.0.0.1:8710', version: '3.0.0.dev0', command: renderRobotics('demo status').command }
 }
 
-/** chip -> the name of what holds it (a co-host group by its group name). */
+/** Chip holders that are not served models: a training run's claim (the Train mock registers them) and the
+ *  `foreign` switch's process. */
+let claimHolders: () => PreflightHolder[] = () => []
+export function setClaimHolders(fn: () => PreflightHolder[]) {
+  claimHolders = fn
+}
+export function foreignHolder(): PreflightHolder | null {
+  const chip = Number.parseInt(setting('tt-robotics.mock.foreign'), 10)
+  if (!CHIPS.includes(chip) || [...live.values()].some((l) => l.row.chips.includes(chip))) return null
+  return { chip, port: null, name: 'tt-lab', model: null, container: null, kind: 'process', stop: null, pid: 52310 }
+}
+function otherHolders(): PreflightHolder[] {
+  const f = foreignHolder()
+  return [...claimHolders(), ...(f ? [f] : [])]
+}
+
+/** chip -> the name of what holds it (a co-host group by its group name, a run by its id, a process by its name). */
 function holders(): Map<number, string> {
   const out = new Map<number, string>()
   for (const l of live.values()) for (const c of l.row.chips) out.set(c, l.row.group ?? l.row.name)
+  for (const h of otherHolders()) if (h.chip != null && !out.has(h.chip)) out.set(h.chip, h.name)
   return out
 }
 
@@ -205,15 +229,138 @@ function stackInfo(d: StackDef): StackInfo {
 // -------------------------------------------------------------------------------------------- jobs
 const job = (kind: string, plan: StagePlan[], cli: Rendered, extra: Partial<Parameters<typeof startJob2>[0]> = {}) => startJob2({ kind, skillId: null, plan, cli, ...extra })
 
-function noFreeChipCard(held: { chip: number; by: string }[]) {
-  const last = held[held.length - 1]
-  return {
-    cause: 'No free chip',
-    detail: `Every Blackhole chip on this box is in use: ${held.map((h) => `chip ${h.chip} (${h.by})`).join(', ')}. tt serves a model only on a free chip.`,
-    evidence: `tt serve: no free p150 device; holders: ${held.map((h) => `/dev/tenstorrent/${h.chip}=${h.by}`).join(' ')}`,
-    consequence: 'Nothing was started.',
-    actions: [{ label: `Stop ${last.by} to free chip ${last.chip}`, kind: 'command' as const, command: renderRobotics('stop', [last.by]).command }],
+// ------------------------------------------------------------------------------------------ first screen
+/** onboard's first screen (`tt robotics --json`, D40, D45; cli/first_screen.py `gather`): what runs by group, three
+ *  commands in stage order (commands.py `first_steps`), and `newcomer` while nothing or only the reference stack runs. */
+function firstScreen(): FirstScreen {
+  const rows = running()
+  const groups = new Map<string, FirstScreen['running'][number]>()
+  for (const r of rows) {
+    const k = r.group ?? r.name
+    const g = groups.get(k) ?? { name: k, models: [], chips: r.chips, role: null, stack: r.stack }
+    g.models.push(r.model ?? r.name)
+    if (r.role === 'policy' || (r.role && !g.role)) g.role = r.role
+    groups.set(k, g)
   }
+  const free = CHIPS.filter((c) => !holders().has(c))
+  const a = app()
+  const policy = rows.find((r) => r.role === 'policy')
+  const steps: [Rendered, string][] = policy
+    ? [
+        [renderRobotics('spec', [policy.name]), 'what the policy takes and returns'],
+        [renderRobotics('check', [policy.name]), 'send it its demo request and check the answer'],
+        [renderRobotics('bench', [policy.name]), 'measure its latency'],
+      ]
+    : [
+        [renderRobotics('list'), 'the robot policies this box can serve'],
+        [renderRobotics('serve', ['MODEL']), free.length ? 'serve one on a free chip' : 'serve one (no chip is free now: status shows what holds them)'],
+        rows.some((r) => r.stack === 'reference') && a.running ? [renderRobotics('demo ingest', ['VIDEO']), 'teach the reference app a skill from a video'] : [renderRobotics('demo up'), 'the reference app: its models and the web UI'],
+      ]
+  return {
+    version: '3.0.0.dev0',
+    commit: 'd73a102',
+    running: [...groups.values()].sort((x, y) => (Math.min(...x.chips, 1 << 20) - Math.min(...y.chips, 1 << 20)) || x.name.localeCompare(y.name)),
+    free_chips: free,
+    error: null,
+    app: { running: a.running, url: a.url ?? null, version: a.version ?? null, home: a.running ? '~/.tt-robotics' : null, command: renderRobotics('ui').command },
+    ssh: null,
+    try: steps.map(([r, why]) => ({ ...r, why })),
+    newcomer: rows.every((r) => r.stack === 'reference'),
+    old_home: null,
+    commands: { status: renderRobotics('status').command, help: 'tt robotics --help', home: renderRobotics('home').command },
+  }
+}
+
+// ---------------------------------------------------------------------------------------------- preflight
+// core's preflight as built (serving.py `preflight`, v3/core 9bdb2bd): its wording, tt-model's picks (the lowest free
+// chip; the first free port from 20000), the card's actions
+const portOf = (endpoint: string | null) => Number(endpoint?.split(':').pop()?.split('/')[0]) || null
+const DEFAULT_PORT = 20000
+const portOpen = (port: number) => [...live.values()].some((l) => portOf(l.row.endpoint) === port)
+
+/** What holds `chip`, as the preflight names it: a model as `status` names it (a co-host by its group), with the
+ *  `stop` that frees it; a run's claim or a process with its pid and no stop. */
+function holderOf(chip: number): PreflightHolder | null {
+  const l = [...live.values()].find((x) => x.row.chips.includes(chip))
+  if (!l) return otherHolders().find((h) => h.chip === chip) ?? null
+  const who = l.row.group ?? l.row.name
+  return { chip, port: null, name: who, model: l.row.bundle ?? l.row.model, container: l.row.container, kind: 'model', stop: renderRobotics('stop', [who]).command }
+}
+
+/** core's `_who`: a holder and what it is, as the card's detail names it */
+const who = (h: PreflightHolder) => {
+  const what: Record<string, string> = { model: h.model ?? 'a model container', claim: `a TT-Robotics run, pid ${h.pid}`, container: 'a container tt did not start', process: `pid ${h.pid}`, unknown: 'cannot tell' }
+  return `${h.name} (${what[h.kind] ?? h.kind})`
+}
+
+/** core's `_free_actions`: the stop command of each holder, or a note that it is not TT-Robotics' to stop */
+const freeActions = (holders: PreflightHolder[]) =>
+  holders.map((h) => {
+    const where = h.chip != null ? `chip ${h.chip}` : `port ${h.port}`
+    return h.stop ? { label: `Free ${where}`, kind: 'command' as const, command: h.stop } : { label: `${where}: ${who(h)} is not TT-Robotics' to stop; free it where it was started`, kind: 'note' as const }
+  })
+
+/** core's serve preflight (D39): the chip and port serve would use, or what holds them and the command that frees it. */
+export function preflight(id: string, chips?: number[] | null, port?: number | null): Preflight {
+  const command = renderRobotics('serve', [id], { device_id: chips?.length ? chips.join(',') : null, port }).command
+  const pick = renderRobotics('serve', [id], { port }).command
+  const doc: Preflight = { model: id, ok: true, picked: false, chips: chips?.length ? chips : null, port: port ?? null, need: { chips: 1, ports: 1 }, summary: '', holders: [], reason: null, error: null, adds: [], command }
+  const refuse = (reason: string, cause: string, detail: string, holders: PreflightHolder[], more: { label: string; kind: 'command'; command: string }[] = []): Preflight => ({
+    ...doc,
+    ok: false,
+    reason,
+    holders,
+    summary: cause,
+    error: { cause, detail, consequence: 'Nothing was started.', actions: [...freeActions(holders), ...more] },
+  })
+  let use: number[]
+  if (chips?.length) {
+    const unknown = chips.filter((c) => !CHIPS.includes(c))
+    if (unknown.length) return refuse('no_such_chip', `There is no chip ${unknown.join(', ')} on this box`, `This box has chips ${CHIPS.join(', ')}.`, [], [{ label: 'Let serve pick a free chip', kind: 'command', command: pick }])
+    const taken = chips.map(holderOf).filter((h): h is PreflightHolder => h !== null)
+    if (taken.length)
+      return refuse('chip_taken', `Chip ${taken[0].chip} is held by ${taken[0].name}`, `${taken.map((t) => `chip ${t.chip}: ${who(t)}`).join('; ')}.`, taken, [{ label: 'Or let serve pick a free chip', kind: 'command', command: pick }])
+    use = chips
+  } else {
+    const held = CHIPS.map(holderOf).filter((h): h is PreflightHolder => h !== null)
+    const free = CHIPS.filter((c) => !held.some((h) => h.chip === c))
+    if (!free.length)
+      return refuse('no_free_chip', `No free chip for ${id}`, `It needs 1 chip; ${held.map((h) => `chip ${h.chip}: ${who(h)}`).join('; ')}.`, held, [{ label: 'See what runs', kind: 'command', command: renderRobotics('status').command }])
+    use = [free[0]]
+    doc.picked = true
+    // tt-model sees only containers: a run's claim or a process outside docker on its pick is passed on
+    const ttModelPick = CHIPS.find((c) => !held.some((h) => h.chip === c && (h.kind === 'model' || h.kind === 'container')))
+    if (ttModelPick !== use[0]) doc.adds = ['--device-id', String(use[0])]
+  }
+  doc.chips = use
+  let chosen: number
+  if (port != null) {
+    if (portOpen(port)) {
+      const l = [...live.values()].find((x) => portOf(x.row.endpoint) === port)!
+      const h: PreflightHolder = { ...(holderOf(l.row.chips[0] ?? -1) ?? { chip: null, name: l.row.name, model: l.row.model, container: l.row.container, kind: l.row.container ? 'model' : 'process', stop: l.row.container ? renderRobotics('stop', [l.row.name]).command : null, pid: l.row.container ? undefined : 52201 }), port }
+      let next = port + 1
+      while (portOpen(next)) next++
+      return refuse('port_taken', `Port ${port} is in use by ${h.name}`, `port ${port}: ${who(h)}.`, [h], [
+        { label: 'Or use a free port', kind: 'command', command: renderRobotics('serve', [id], { device_id: chips?.length ? chips.join(',') : null, port: next }).command },
+        { label: 'Or let serve pick one', kind: 'command', command: renderRobotics('serve', [id], { device_id: chips?.length ? chips.join(',') : null }).command },
+      ])
+    }
+    chosen = port
+  } else {
+    chosen = DEFAULT_PORT
+    while (portOpen(chosen)) chosen++
+    doc.picked = true
+  }
+  doc.port = chosen
+  const chipTxt = `chip ${use.join(',')}`
+  doc.summary = doc.adds.length
+    ? `tt serves it on ${chipTxt} (the first free one: a process outside docker holds the one tt-model would take, so ${doc.adds.join(' ')} is passed), port ${chosen}${port != null ? ' (as asked)' : ' (the first free one)'}`
+    : !chips?.length && port == null
+      ? `tt serves it on ${chipTxt}, port ${chosen} (picked: the first free chip and port)`
+      : chips?.length && port != null
+        ? `tt serves it on ${chipTxt}, port ${chosen} (as asked)`
+        : `tt serves it on ${chipTxt} (${chips?.length ? 'as asked' : 'the first free one'}), port ${chosen} (${port != null ? 'as asked' : 'the first free one'})`
+  return doc
 }
 
 function serveModel(id: string, yes: boolean, offline: boolean) {
@@ -226,12 +373,14 @@ function serveModel(id: string, yes: boolean, offline: boolean) {
   if (!s.cached && offline) throw new MockHttpError(400, 'not_cached', `${id} is not on disk and --offline forbids a download`)
   // job.cli is the command as a person types it, without --json (CONTRACT 3: the runner adds it)
   const cli = renderRobotics('serve', [id], { yes: !s.verified && yes, offline })
-  const h = holders()
-  const free = CHIPS.filter((c) => !h.has(c))
-  const chip = free[free.length - 1]
+  // core's preflight decides before tt serve starts anything (D39): a refusal is the API's answer, no job
+  const pf = preflight(id)
+  // core's 409: the cause, and the document itself as the detail
+  if (!pf.ok) throw new MockHttpError(409, 'preflight', pf.error?.cause ?? 'Serve would not start', pf as unknown as Record<string, unknown>)
+  const chip = pf.chips![0]
   // tt names the instance after tt-model's name for the container, as status shows X-VLA: xvla-base-p150
   const name = s.id.split('/')[1].toLowerCase()
-  const port = 21030 + [...live.values()].filter((l) => l.row.role === 'policy').length * 2
+  const port = pf.port!
   const plan: StagePlan[] = [
     { name: 'resolve', label: 'Find the bundle', secs: 0.8, detail: `${s.id} · ${s.verified ? 'verified' : 'unverified, confirmed'}` },
     { name: 'chip', label: 'Pick a free chip', secs: 0.6, detail: chip != null ? `chip ${chip}` : undefined },
@@ -243,13 +392,9 @@ function serveModel(id: string, yes: boolean, offline: boolean) {
     { name: 'start', label: 'Start the container', secs: 2, detail: `tt-model-${name}-default` },
     { name: 'health', label: 'Wait for /health', secs: 7, detail: 'answered' },
   ]
-  if (chip == null) {
-    const held = CHIPS.map((c) => ({ chip: c, by: h.get(c)! }))
-    return job('serve', plan, cli, { fail: { stage: 'chip', atFrac: 0.5, card: noFreeChipCard(held), lines: [{ level: 'warn', text: `  chips held: ${held.map((x) => `${x.chip}=${x.by}`).join(' ')}` }] } })
-  }
   return job('serve', plan, cli, {
     // as `tt robotics serve --json` prints it (core, cli/run.py)
-    result: (_el, done) => (done ? { ok: true, name, model: id, chips: [chip], endpoint: `http://127.0.0.1:${port}`, container: `tt-model-${name}-default`, ready: true, command: cli.command } : null),
+    result: (_el, done) => (done ? { ok: true, name, model: id, chips: [chip], endpoint: `http://127.0.0.1:${port}`, container: `tt-model-${name}-default`, ready: true, command: cli.command, preflight: pf } : null),
     onDone: () =>
       add({ name, model: id, role: s.role, group: null, chips: [chip], endpoint: `http://127.0.0.1:${port}`, health: 'ready', container: `tt-model-${name}-default`, stack: null, started_by: 'tt-robotics', bundle: id }, 0),
   })
@@ -373,7 +518,19 @@ export function roboticsRoutes(): Route[] {
     if (setting('tt-robotics.mock.endpoints') !== 'models') return
     throw method === 'GET' ? new MockHttpError(404, 'not_found', url.pathname) : new MockHttpError(405, 'bad_request', 'Method Not Allowed')
   }
+  // round 2's reads (core's preflight, onboard's first screen), absent from a backend before them
+  const round2 = (url: URL) => {
+    built('GET', url)
+    if (setting('tt-robotics.mock.round2') === 'absent') throw new MockHttpError(404, 'not_found', url.pathname)
+  }
+  // the backend's own OpenAPI document: the Robotics paths this build serves (the pages ask before reading round 2's)
+  const paths = () => {
+    if (setting('tt-robotics.mock.endpoints') === 'models') return ['/api/robotics/models']
+    const r2 = setting('tt-robotics.mock.round2') === 'absent' ? [] : ['/api/robotics/serve/preflight', '/api/robotics/first']
+    return ['/api/robotics/models', '/api/robotics/status', '/api/robotics/stacks', '/api/robotics/serve', '/api/robotics/stop', ...r2]
+  }
   return [
+    ['GET', /^\/openapi\.json$/, () => ({ openapi: '3.1.0', info: { title: 'TT-Robotics (mock)' }, paths: Object.fromEntries(paths().map((x) => [x, {}])) })],
     ['GET', /^\/api\/robotics\/models$/, ({ url }) => {
       const all = flag(url, 'all')
       const cached = flag(url, 'cached')
@@ -391,6 +548,15 @@ export function roboticsRoutes(): Route[] {
     }],
     ['GET', /^\/api\/robotics\/status$/, ({ url }) => (built('GET', url), { models: running(), app: app(), free_chips: CHIPS.filter((c) => !holders().has(c)), command: renderRobotics('status').command })],
     ['GET', /^\/api\/robotics\/stacks$/, ({ url }) => (built('GET', url), { stacks: STACKS.map(stackInfo) })],
+    ['GET', /^\/api\/robotics\/serve\/preflight$/, ({ url }) => {
+      round2(url)
+      const id = url.searchParams.get('model') ?? ''
+      if (!byId(id)) throw new MockHttpError(404, 'not_found', `${id} is not in tt's catalog`)
+      const chips = url.searchParams.get('chips')
+      const port = url.searchParams.get('port')
+      return preflight(id, chips ? chips.split(',').map(Number) : null, port ? Number(port) : null)
+    }],
+    ['GET', /^\/api\/robotics\/first$/, ({ url }) => (round2(url), firstScreen())],
     ['POST', /^\/api\/robotics\/serve$/, ({ url, body }) => {
       built('POST', url)
       const stack = str(body, 'stack')
