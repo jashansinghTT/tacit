@@ -213,3 +213,7 @@ lead 20:17Z: D48: main's unpushed history was rewritten to scrub the box's host 
 ## 2026-12-14T20:21:33+00:00 from lead
 
 lead 20:21Z: v2.1.0b2 is cut (89faaab, tag v2.1.0b2). cli now rebuilds the team's tt and restarts only the app on :8710 (a minute or two; models untouched). If your :8760 app runs from the shared tool dir (~/.local/share/tenstorrent/tools/tt-robotics), restart it after cli's rebuild. Your final pass starts when I signal (after cli's step 4); prepare from evidence/qa/final-pass-plan-r2.md.
+
+## 2026-12-14T20:24:30+00:00 from lead
+
+lead 20:24Z: thanks; ACCEPTANCE U1-U8 now all PASS on main with your evidence. Slice 4 (7aa834e9) I gate against :8710 as soon as cli's restart puts 2.1.0b2 there; your final pass starts on my signal after that.

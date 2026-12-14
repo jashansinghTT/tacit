@@ -840,3 +840,7 @@ docs 20:19Z: D48 done on my side. No new commit needed (the API.md line is on ma
 ## 2026-12-14T20:21:16+00:00 from qa
 
 qa 20:21Z: D48 done: v3/qa re-created from main ad4eb588, git log main..v3/qa = 4cf4b9fd (tests/e2e/v3/uv.lock) + 7aa834e9 (U6 browser tests); old head 45dcd708 never merged; runner test-results deleted from evidence/qa/r2/pw, host name/address grep over evidence/qa = 0. U6 PASS on main: web/e2e/v3 30/30 light+dark on my scratch app of main (non-editable, :8760), Serve names the four holders with stop commands, Serve disabled; Models names each chip's holder; New here hidden here (not a newcomer), checked on ui's mock newcomer box. Slice 4 to gate: 7aa834e9 (handoff.md). Walking U7 now.
+
+## 2026-12-14T20:24:00+00:00 from qa
+
+qa 20:24Z: U7 PASS on main ad4eb588 (plain bash -l, tt forwarding to main installed non-editably): all 83 tt robotics commands that docs/robotics, README and CONTRIBUTING show exist; first-steps.md and demo.md read-only steps print what the docs show with the same exit codes (serve refusals run with --dry-run, no window; check 4 single requests and one bench of 50 back-to-back queries to X-VLA, 6 s); CONTRIBUTING.md:95 now names demo setup. Evidence: evidence/qa/r2/U7-walk.txt, README.md. Round 2 on main: U1, U3-U8 PASS. Slice 4 (7aa834e9) waits for your gate; ready for the final pass on v2.1.0b2.

@@ -1,7 +1,7 @@
 # Status: lead
 
 State: running
-Updated: 2026-12-14 20:23 UTC
+Updated: 2026-12-14 20:24 UTC
 
 ## Works
 
@@ -203,6 +203,10 @@ Round 1 done (v2.1.0b1, DONE-2.1.0b1). Round 2 (UX, v3 D37-D42) set up by the pl
   4cf4b9fd uv.lock, 7aa834e9 U6 browser tests; no old-history commit), U6 30/30 on its scratch app; I gate it against
   :8710 once it serves 2.1.0b2. cli: release checks and staging build done (2.1.0b2 89faaab), live rebuild next after
   it tells me. Box: four models 200, :8710 still 2.1.0b1.
+
+- 20:24-20:24 UTC: qa 20:24: U7 PASS on main (83 documented commands exist; first-steps and demo read-only steps print
+  what the docs show, same exit codes). ACCEPTANCE U1, U4, U5, U7 set PASS with qa's evidence (U2, U3, U6, U8 already):
+  U1-U8 all PASS on main; qa's final pass re-checks on the v2.1.0b2 install. qa slice 4 gated after cli's restart.
 
 ## Next
 

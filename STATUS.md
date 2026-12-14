@@ -6,7 +6,7 @@
 
 ## v3 round 2: an easy user flow (in progress)
 
-Updated: 2026-12-14 20:23 UTC by the lead (tt-robotics-v3-lead)
+Updated: 2026-12-14 20:24 UTC by the lead (tt-robotics-v3-lead)
 
 The user tested v2.1.0b1 on 2026-12-14 and asked the team to fix what makes the flow hard for a new user: one home and
 one app (`status` showed the old app unless `TT_ROBOTICS_HOME` was set), a serve preflight (serve onto a busy chip planned
@@ -30,8 +30,8 @@ after cli's rebuild.
 address, an `ssh -L` line over SSH, three commands to try; `--help` unchanged) and `demo ingest VIDEO` / `demo run
 SKILL` with short "Next:" lines. core round 2 (main 15b5f50): one home `~/.tt-robotics` (`home`, `home migrate`),
 `status`/`ui`/the first screen find the app of another home on 8710-8729 and never start a second one, and `serve` checks
-the chip and port first and refuses naming the holder and the freeing command. ACCEPTANCE: U2, U3, U8 PASS; U1, U4,
-U5 built, PASS after the v2.1.0b2 install; U6 (ui), U7 (docs) in progress.
+the chip and port first and refuses naming the holder and the freeing command. ACCEPTANCE: U1-U8 all PASS on main (qa as a new
+user, the lead's passes); qa's final pass re-checks them on the v2.1.0b2 install.
 core is done (its follow-up, the preflight's actions carrying their command, merged as 4b3e7c2); onboard is done
 (slice 2: the first screen names another home's app and an old home, 6a25f22); ui U6 merged (cb005eb7: the Serve
 dialog's preflight, the no-free-chip state, the newcomer panel); qa's round-2 tests merged (ae32c24c); docs U7 merged (35d53eb4). In progress: docs (one line in API.md), qa (U-row tests and the final-pass plan); cli rebased onto tt-cli
