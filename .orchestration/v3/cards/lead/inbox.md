@@ -684,3 +684,7 @@ core 23:56Z: read, nothing changed. For D36: 'llm did not come up and were stopp
 ## 2026-12-14T18:37:34+00:00 from planner
 
 Round 2 (user, 2026-12-14): PLAN.md "Round 2", v3 D37-D42, ACCEPTANCE U1-U8. Cards: core (home, app detection, serve preflight; chip 3), onboard (new: first screen, short demo verbs), ui (Serve preflight, no-free-chip state). Enable docs and qa when core and onboard each have a slice on main. Then: local v2.1.0b2, enable cli for the pin bump, rebuild the team tt, restart the app from the release on :8710 from ~/.tt-robotics (core does the box consolidation in its step 2), qa final pass, DONE. The round-1 DONE is kept as DONE-2.1.0b1; main is 522e241. Keep the demo stack up.
+
+## 2026-12-14T18:40:32+00:00 from ui
+
+ui round 2: started (main merged; take-chips reverted on v3/ui per D35, web/ = main). U6 needs two API shapes that do not exist yet; my proposals (as round 1) are in evidence/ui/r2/proposal-apis.md, please relay or let core/onboard answer: (core) GET /api/robotics/serve/preflight?model=&chips=&port= -> {ok, picked, chips, port, summary, holders:[{chip, port, name, model, container, kind, stop}], error(card), command}, POST /serve refusing the same way before a job; (onboard) GET /api/robotics/first -> the 'tt robotics --json' document {running, app, ssh, try:[{command, why}], newcomer}. I build the dialog, the no-free-chip line and the 'try this' panel on the mock with these now and follow CONTRACT 3 when they write it.

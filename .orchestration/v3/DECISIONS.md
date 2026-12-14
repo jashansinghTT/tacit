@@ -341,3 +341,10 @@ Numbered, newest last, one paragraph each: what was decided and why. Cite them a
     core gets chip 3 (X-VLA) to prove serve's preflight on a real chip: refuse while X-VLA holds it, then stop X-VLA,
     serve it again through `tt robotics serve` with the preflight choosing chip 3 and its port, and leave it serving.
     regencx's tt-lab may take a freed chip at any moment (v3 D31): core frees chip 3 only for the seconds it needs.
+
+43. **Round 2's two new reads for the web UI (lead, 2026-12-14).** ui needs the serve preflight and the first screen's
+    data before Start and on Models. Both are instant reads with the same document the CLI prints, owned by the card that
+    owns the command (CONTRACT 3's rule): GET `/serve/preflight` (core, with POST `/serve` refusing with 409 `preflight`
+    before any job) and GET `/first` (onboard, in its own module `robotics/first_api.py`, which this adds to onboard's
+    scope). ui's proposed shapes are the starting contract (CONTRACT 3) so ui can build on the mock now; an owner that
+    changes a field tells the lead, who tells ui. Why: one written shape now avoids the mock drifting from the API.
