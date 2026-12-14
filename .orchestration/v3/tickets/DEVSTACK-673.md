@@ -1,8 +1,7 @@
 # DEVSTACK-673: Q4 Use Case Deliverables -- tt robotics
 
-Status on 2026-12-10 23:51 UTC: Done except 6 rows that are NOT RUN for reasons that are not the team's (the user's
-org moves and publishing, a tt-cli release with #139, tt-model-manager, no VLA fine-tuning framework until Q1 2027).
-Release `v2.1.0b1` cut locally; nothing is pushed.
+Status on 2026-12-14 19:43 UTC: Round 1 done except 6 rows NOT RUN for reasons that are not the team's. Round 2 (the
+user flow, v3 D37-D46) in progress: U2, U3 and U8 PASS; U1, U4-U7 pending.
 
 ## What was done
 
@@ -47,6 +46,23 @@ sim 186 passed, 6 skipped; web vitest 104, mock smoke 166/166. qa's final pass o
 | DEVSTACK-686 | `tt robotics dataset` and `finetune` | Done except 686.2 (no framework until Q1 2027) | `DEVSTACK-686.md` |
 | DEVSTACK-687 | docs | Done except publishing, 687.3 (the user's push) | `DEVSTACK-687.md` |
 | DEVSTACK-706 | publish (transfer skipped, v3 D13) | Done except 706.1 (org move, deferred by the user) and fetching the tag from GitHub, 706.2 (the user's push) | `DEVSTACK-706.md` |
+
+## Round 2 (2026-12-14): the user flow, as a new user (v3 D37-D46)
+
+Round 2 makes the flow work for a new user from a plain shell: one home and one app (U1, U2), serve's preflight (U3),
+the first screen (U4), the short demo verbs (U5), the preflight in the web UI (U6), the docs (U7) and tests that leave
+the tree clean (U8). Each row's detail is in its ticket: 675 (U4), 676 (U3, U6), 677 (U1), 679 (U1, U2, U5), 687 (U7).
+
+| # | Done means | How | Status |
+|---|---|---|---|
+| U1 | `tt robotics status`, `demo status` and `ui` name the current app (the release) with no environment variable; one app runs, on :8710; no legacy-home notice after the migration | human + tests (a foreign app on the port, a legacy home) | PENDING: built (core, main 15b5f50). Box consolidated 19:01-19:04 (one app, the release, on :8710 from `~/.tt-robotics`; `evidence/core/r2/box-move.txt`); lead's pass through the team's tt on main+core with no variable: the first screen, `home`, `status` and `ui` name that app and its home, `ui` starts nothing. PASS once the v2.1.0b2 install shows it and qa confirms |
+| U2 | A legacy `~/.tacit` is migrated safely (backup, only when idle) or the CLI prints the one command that does it; nothing deleted | tests + human on this box | PASS: `home migrate` moved `~/.tacit` in only when nothing ran from it, kept `~/.tacit-backup-20261214T190420Z` (280M) and the demo home in place; lead's counts: skills 9 = 5+4, jobs 31 = 22+9, users 9 (2 added, 5 shared); refused in a checkout unless the home is named, refused while anything runs from the source (tests) (`evidence/core/r2/U1-U2-human.md`, `box-move.txt`) |
+| U3 | `serve MODEL` onto a taken chip or port refuses before anything starts, naming the holder and the freeing command; with nothing requested it picks a free chip and port and says so; `--dry-run` and `POST /serve` say the same | human on chip 3 + tests | PASS: chip 3 (D42): serve onto the held chip and with no free chip refused, nothing started; then X-VLA stopped and served again through the preflight (chip 3, port 20000 picked, ready 22.3 s); `--dry-run --json` and POST `/serve` 409 `preflight` the same (`evidence/core/r2/chip3.txt`, `U3-U8-human.md`); lead's dry runs from a plain shell on main+core: both refusals with each holder's stop command, docker unchanged |
+| U4 | `tt robotics` with no arguments prints the first screen: what runs, the URL, an `ssh -L` line over SSH, three commands to try | human (over SSH and not) + tests | PENDING: built in onboard slice 1 (main cc010f6). Lead's pass from a fresh `bash -l`: the first screen in 0.5 s with what runs by chip and three commands to try, `--help` byte-identical, `--json` as CONTRACT 3; from a checkout the app reads "Not running" and so no `ssh -L` line until core's app detection lands (onboard slice 2 reruns with no variable) |
+| U5 | `demo ingest VIDEO` and `demo run SKILL` work; every "Next:" line names a short form; the long forms still work | human + tests | PENDING: built in onboard slice 1 (main cc010f6): `demo ingest` and `demo run` with their help; onboard ran both and the long form on the release app (`evidence/onboard/U4-U5-human.md`); the plain-shell rerun follows core's one-home slice |
+| U6 | The web UI's Serve dialog shows the preflight (the chip and port it will use, or the holder and the command that frees it) before Start; Models shows what to do when no chip is free | human, browser, light and dark | PENDING |
+| U7 | Every user doc (`docs/robotics/`, README) works from a plain shell: no `TT_ROBOTICS_HOME`, the short verbs, one line on how to get `tt robotics` until tt-cli is released | docs re-run, qa walk | PENDING |
+| U8 | Contract tests leave the tree clean; a checkout run leaves no `cache/` in the repository | `git status` after the suites | PASS: contract tests compare their fixtures instead of rewriting them (06ada53); the lead's gate ran backend 646 and contract 99 on main+core with `git status` unchanged; the stray `~/tacit/cache/` (12-10 copy, nothing writes it since 154a767) removed |
 
 ## Where
 

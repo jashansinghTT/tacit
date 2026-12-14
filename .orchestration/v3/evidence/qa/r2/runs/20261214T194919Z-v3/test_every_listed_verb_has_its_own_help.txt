@@ -1,0 +1,15 @@
+$ tt robotics list --help -> exit 0
+$ tt robotics serve --help -> exit 0
+$ tt robotics status --help -> exit 0
+$ tt robotics stop --help -> exit 0
+$ tt robotics logs --help -> exit 0
+$ tt robotics train --help -> exit 0
+$ tt robotics spec --help -> exit 0
+$ tt robotics check --help -> exit 0
+$ tt robotics bench --help -> exit 0
+$ tt robotics sim --help -> exit 0
+$ tt robotics dataset --help -> exit 0
+$ tt robotics finetune --help -> exit 0
+$ tt robotics demo --help -> exit 0
+$ tt robotics ui --help -> exit 0
+$ tt robotics home --help -> exit 0

@@ -1,0 +1,10 @@
+$ tt robotics ui --json    # 20261214T203331Z, exit 0, 0.3 s
+{
+  "ok": true,
+  "url": "http://127.0.0.1:8710",
+  "started": false,
+  "pid": 1996096,
+  "home": "/home/jashan/.tt-robotics",
+  "this_home": true
+}
+ ○ app     http://127.0.0.1:8710  already running

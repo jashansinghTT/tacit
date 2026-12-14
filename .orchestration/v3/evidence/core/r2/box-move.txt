@@ -1,0 +1,303 @@
+### 19:01:42Z  $ tt --version; tt robotics --version
+(env: 0 TT_ROBOTICS_/TACIT_ variables)
+tt 1.3.1
+tt-robotics 2.1.0b1 (1e4a07f)
+[exit 0]  19:01:42Z
+
+### 19:01:42Z  $ for p in 8710 8711; do curl -s -m 2 http://127.0.0.1:$p/api/health; echo; done; ps -o pid,args -p 4189498,150580
+(env: 0 TT_ROBOTICS_/TACIT_ variables)
+{"ok":true,"version":"2.0.0b2","home":"/home/jashan/.tacit","data":"/home/jashan/.tacit/data","recipe":"default","pid":4189498}
+{"ok":true,"version":"2.1.0b1","home":"/home/jashan/.local/share/tt-robotics-v3/demo-home","data":"/home/jashan/.local/share/tt-robotics-v3/demo-home/data","recipe":"default","pid":150580}
+    PID COMMAND
+ 150580 /home/jashan/.local/share/tenstorrent/tools/tt-robotics/bin/python -m tt_robotics.cli demo serve --port 8711
+4189498 /home/jashan/.local/share/tenstorrent/tools/tacit/bin/python -m tacit.cli serve --port 8710
+[exit 0]  19:01:42Z
+
+### 19:01:42Z  $ docker ps --format "{{.Names}}\t{{.Status}}" | grep tt-model
+(env: 0 TT_ROBOTICS_/TACIT_ variables)
+tt-model-gpt-oss-20b-blackhole-fast-p150.llm	Up 3 days (unhealthy)
+tt-model-cohost-speech-blackhole-p150.speech	Up 3 days
+tt-model-cohost-vision-p150.vision	Up 3 days
+tt-model-xvla-base-p150-default	Up 3 days
+[exit 0]  19:01:42Z
+
+### 19:01:42Z  $ COLUMNS=200 tt robotics demo status
+(env: 0 TT_ROBOTICS_/TACIT_ variables)
+ tt-robotics 2.1.0b1 (1e4a07f)
+ home       ~/.tacit
+ app        running at http://127.0.0.1:8710 (pid 4189498)
+ recipe     default · 8 of 9 models answering · optional not served: gr00t
+ chip 0     vision   HaMeR, Gaze-LLE, RF-DETR, VGGT-1B          blocked: tt-model-cohost-vision-p150.vision (cohost-vision) holds chip 0  (not started by tt-robotics)
+ chip 1     speech   Whisper large-v3, S2 Pro, MiniMax Music 3  blocked: tt-model-cohost-speech-blackhole-p150.speech (cohost-speech-blackhole) holds chip 1
+ chip 2     llm      gpt-oss-20b                                blocked: tt-model-gpt-oss-20b-blackhole-fast-p150.llm (gpt-oss-20b-blackhole-fast) holds chip 2
+ chip 3     gr00t    GR00T N1.7                                 blocked: tt-model-xvla-base-p150-default (xvla-base-p150) holds chip 3  (optional)
+ about      the reference app: an example of what the chips do together (teach a robot by showing it), not a product
+ licences   HaMeR/MANO and VGGT: non-commercial · S2 Pro: Fish Audio Research Licence
+[exit 0]  19:01:43Z
+
+### 19:01:43Z  $ ls -d ~/.tt-robotics ~/.tacit* 2>&1
+(env: 0 TT_ROBOTICS_/TACIT_ variables)
+ls: cannot access '/home/jashan/.tt-robotics': No such file or directory
+/home/jashan/.tacit
+[exit 2]  19:01:43Z
+
+### 19:01:54Z  $ COLUMNS=200 TT_ROBOTICS_HOME=$HOME/.tacit tt robotics demo down --keep-models
+(env: 0 TT_ROBOTICS_/TACIT_ variables)
+ ✓ app  stopped
+ ○ gr00t   kept (--keep-models)
+ ○ llm     kept (--keep-models)
+ ○ speech  kept (--keep-models)
+ ○ vision  left running (it was running before demo up)
+[exit 0]  19:01:55Z
+
+### 19:01:55Z  $ COLUMNS=200 TT_ROBOTICS_HOME=$HOME/.local/share/tt-robotics-v3/demo-home tt robotics demo down --keep-models
+(env: 0 TT_ROBOTICS_/TACIT_ variables)
+ ✓ app  stopped
+ ○ llm     kept (--keep-models)
+ ○ speech  kept (--keep-models)
+ ○ vision  kept (--keep-models)
+[exit 0]  19:01:55Z
+
+### 19:01:55Z  $ for p in 8710 8711; do curl -s -m 2 -o /dev/null -w "$p %{http_code}\n" http://127.0.0.1:$p/api/health; done; ps -o pid,args -p 4189498,150580; docker ps --format "{{.Names}}\t{{.Status}}" | grep tt-model
+(env: 0 TT_ROBOTICS_/TACIT_ variables)
+8710 000
+8711 000
+    PID COMMAND
+tt-model-gpt-oss-20b-blackhole-fast-p150.llm	Up 3 days (unhealthy)
+tt-model-cohost-speech-blackhole-p150.speech	Up 3 days
+tt-model-cohost-vision-p150.vision	Up 3 days
+tt-model-xvla-base-p150-default	Up 3 days
+[exit 0]  19:01:55Z
+
+### 19:02:02Z  $ COLUMNS=200 $WT/tt-robotics home migrate --from ~/.local/share/tt-robotics-v3/demo-home --dry-run
+(env: 0 TT_ROBOTICS_/TACIT_ variables)
+ ✓ nothing runs from ~/.local/share/tt-robotics-v3/demo-home
+ ✓ 39773 files (2.7 GB) would be copied into ~/tacit-wt/v3-core  2 already there
+ ✓ database: tt_robotics.db would be copied as tt_robotics.db
+ ○ ~/.local/share/tt-robotics-v3/demo-home left in place
+Dry run: nothing was written. Run it without --dry-run to copy it.
+[exit 0]  19:02:05Z
+
+### 19:02:05Z  $ COLUMNS=200 $WT/tt-robotics home migrate --from ~/.local/share/tt-robotics-v3/demo-home
+(env: 0 TT_ROBOTICS_/TACIT_ variables)
+ ✓ nothing runs from ~/.local/share/tt-robotics-v3/demo-home
+ ✓ 39773 files (2.7 GB) copied into ~/tacit-wt/v3-core  2 already there
+ ✓ database: tt_robotics.db copied as tt_robotics.db
+ ○ ~/.local/share/tt-robotics-v3/demo-home left in place
+The home is ~/tacit-wt/v3-core.
+[exit 0]  19:02:11Z
+
+### 19:02:11Z  $ COLUMNS=200 $WT/tt-robotics home migrate --dry-run
+(env: 0 TT_ROBOTICS_/TACIT_ variables)
+ ✓ nothing runs from ~/.tacit
+ ✓ 144 files (107.6 MB) would be copied into ~/tacit-wt/v3-core  137 already there
+ ○ 9 kept as the home has them (they differ; the source keeps its copy)  build/cohost-vision/README.md, build/cohost-vision/tt_kernel_manifest.json, build/cohost-vision/code/models/cohost_vision/__init__.py, build/cohost-vision-ctx/tt-model.yaml, build/cohost-vision-ctx/code/models/cohost_vision/__init__.py …
+ ✓ database: would be added from tacit.db into tt_robotics.db: 9 jobrow, 4 skillrow, 2 user
+ ✓ ~/.tacit would be kept as ~/.tacit-backup-20261214T190211Z, the backup (nothing is deleted)
+Dry run: nothing was written. Run it without --dry-run to move it.
+[exit 0]  19:02:11Z
+
+### 19:02:11Z  $ COLUMNS=200 $WT/tt-robotics home migrate
+(env: 0 TT_ROBOTICS_/TACIT_ variables)
+ ✓ nothing runs from ~/.tacit
+ ✓ 144 files (107.6 MB) copied into ~/tacit-wt/v3-core  137 already there
+ ○ 9 kept as the home has them (they differ; the source keeps its copy)  build/cohost-vision/README.md, build/cohost-vision/tt_kernel_manifest.json, build/cohost-vision/code/models/cohost_vision/__init__.py, build/cohost-vision-ctx/tt-model.yaml, build/cohost-vision-ctx/code/models/cohost_vision/__init__.py …
+ ✓ database: added from tacit.db into tt_robotics.db: 9 jobrow, 4 skillrow, 2 user
+ ✓ ~/.tacit kept as ~/.tacit-backup-20261214T190211Z, the backup (nothing is deleted)
+The home is ~/tacit-wt/v3-core.
+[exit 0]  19:02:12Z
+
+### 19:02:12Z  $ ls -d ~/.tt-robotics ~/.tacit* ~/.local/share/tt-robotics-v3/demo-home; du -sh ~/.tt-robotics; ls ~/.tt-robotics ~/.tt-robotics/data/skills
+(env: 0 TT_ROBOTICS_/TACIT_ variables)
+ls: cannot access '/home/jashan/.tt-robotics': No such file or directory
+/home/jashan/.local/share/tt-robotics-v3/demo-home
+/home/jashan/.tacit-backup-20261214T190211Z
+du: cannot access '/home/jashan/.tt-robotics': No such file or directory
+ls: cannot access '/home/jashan/.tt-robotics': No such file or directory
+ls: cannot access '/home/jashan/.tt-robotics/data/skills': No such file or directory
+[exit 2]  19:02:12Z
+
+### NOTE (core): the two migrations above ran the worktree's tt-robotics, which is a source checkout, so its home was
+### the repository (~/tacit-wt/v3-core): both homes were copied there, and ~/.tacit was renamed to its backup. The dry
+### run said "into ~/tacit-wt/v3-core"; core missed it. Nothing was lost (the copy never overwrites; ~/.tacit was only
+### renamed). Undone at 19:03Z: the 45545 entries the run created in the worktree (born 19:02:04-19:02:13: build/,
+### logs/, tools/ and ten entries under data/ and run/) were removed, and the backup renamed back to ~/.tacit.
+### Fixed in the branch: `home migrate` refuses in a checkout unless TT_ROBOTICS_HOME names the target.
+### 19:03:25Z  $ mv ~/.tacit-backup-20261214T190211Z ~/.tacit && ls -d ~/.tacit* && du -sh ~/.tacit
+(env: 0 TT_ROBOTICS_/TACIT_ variables)
+/home/jashan/.tacit
+280M	/home/jashan/.tacit
+[exit 0]  19:03:25Z
+
+### 19:03:58Z  $ COLUMNS=200 $WT/tt-robotics home migrate
+(env: 0 TT_ROBOTICS_/TACIT_ variables)
+╭─ ✗ This is a source checkout: its home is the repository ───────────────────────────────────╮
+│                                                                                             │
+│  The home here is ~/tacit-wt/v3-core.                                                       │
+│  Nothing was copied or moved.                                                               │
+│  → Name the home to move it into: TT_ROBOTICS_HOME=~/.tt-robotics tt-robotics home migrate  │
+│                                                                                             │
+╰─────────────────────────────────────────────────────────────────────────────────────────────╯
+[exit 2]  19:03:58Z
+
+### 19:03:58Z  $ COLUMNS=200 TT_ROBOTICS_HOME=$HOME/.tt-robotics $WT/tt-robotics home migrate --from ~/.local/share/tt-robotics-v3/demo-home --dry-run
+(env: 0 TT_ROBOTICS_/TACIT_ variables)
+ ✓ nothing runs from ~/.local/share/tt-robotics-v3/demo-home
+ ✓ 39775 files (2.7 GB) would be copied into ~/.tt-robotics
+ ✓ database: tt_robotics.db would be copied as tt_robotics.db
+ ○ ~/.local/share/tt-robotics-v3/demo-home left in place
+Dry run: nothing was written. Run it without --dry-run to copy it.
+[exit 0]  19:04:00Z
+
+### 19:04:04Z  $ COLUMNS=200 TT_ROBOTICS_HOME=$HOME/.tt-robotics $WT/tt-robotics home migrate --from ~/.local/share/tt-robotics-v3/demo-home
+(env: 0 TT_ROBOTICS_/TACIT_ variables)
+ ✓ nothing runs from ~/.local/share/tt-robotics-v3/demo-home
+ ✓ 39775 files (2.7 GB) copied into ~/.tt-robotics
+ ✓ database: tt_robotics.db copied as tt_robotics.db
+ ○ ~/.local/share/tt-robotics-v3/demo-home left in place
+The home is ~/.tt-robotics.
+[exit 0]  19:04:09Z
+
+### 19:04:09Z  $ COLUMNS=200 TT_ROBOTICS_HOME=$HOME/.tt-robotics $WT/tt-robotics home migrate --dry-run
+(env: 0 TT_ROBOTICS_/TACIT_ variables)
+ ✓ nothing runs from ~/.tacit
+ ✓ 144 files (107.6 MB) would be copied into ~/.tt-robotics  137 already there
+ ○ 9 kept as the home has them (they differ; the source keeps its copy)  build/cohost-vision/README.md, build/cohost-vision/tt_kernel_manifest.json, build/cohost-vision/code/models/cohost_vision/__init__.py, build/cohost-vision-ctx/tt-model.yaml, build/cohost-vision-ctx/code/models/cohost_vision/__init__.py …
+ ✓ database: would be added from tacit.db into tt_robotics.db: 9 jobrow, 4 skillrow, 2 user
+ ✓ ~/.tacit would be kept as ~/.tacit-backup-20261214T190409Z, the backup (nothing is deleted)
+Dry run: nothing was written. Run it without --dry-run to move it.
+[exit 0]  19:04:09Z
+
+### 19:04:19Z  $ COLUMNS=200 TT_ROBOTICS_HOME=$HOME/.tt-robotics $WT/tt-robotics home migrate --json
+(env: 0 TT_ROBOTICS_/TACIT_ variables)
+{
+  "ok": true,
+  "source": "/home/jashan/.tacit",
+  "target": "/home/jashan/.tt-robotics",
+  "moved": true,
+  "backup": "/home/jashan/.tacit-backup-20261214T190420Z",
+  "dry_run": false,
+  "files": 144,
+  "bytes": 112786861,
+  "same": 137,
+  "conflicts": [
+    "build/cohost-vision/README.md",
+    "build/cohost-vision/tt_kernel_manifest.json",
+    "build/cohost-vision/code/models/cohost_vision/__init__.py",
+    "build/cohost-vision-ctx/tt-model.yaml",
+    "build/cohost-vision-ctx/code/models/cohost_vision/__init__.py",
+    "logs/app.log",
+    "logs/serve.log",
+    "logs/vision-build.log",
+    "run/state.json"
+  ],
+  "database": {
+    "source": "tacit.db",
+    "target": "tt_robotics.db",
+    "added": {
+      "jobrow": 9,
+      "skillrow": 4,
+      "user": 2
+    },
+    "left_out": []
+  }
+}
+ ✓ nothing runs from ~/.tacit
+ ✓ 144 files (107.6 MB) copied into ~/.tt-robotics  137 already there
+ ○ 9 kept as the home has them (they differ; the source keeps its copy)  build/cohost-vision/README.md, build/cohost-vision/tt_kernel_manifest.json, build/cohost-vision/code/models/cohost_vision/__init__.py, build/cohost-vision-ctx/tt-model.yaml, build/cohost-vision-ctx/code/models/cohost_vision/__init__.py …
+ ✓ database: added from tacit.db into tt_robotics.db: 9 jobrow, 4 skillrow, 2 user
+ ✓ ~/.tacit kept as ~/.tacit-backup-20261214T190420Z, the backup (nothing is deleted)
+The home is ~/.tt-robotics.
+[exit 0]  19:04:20Z
+
+### 19:04:20Z  $ ls -d ~/.tt-robotics ~/.tacit* ~/.local/share/tt-robotics-v3/demo-home; du -sh ~/.tt-robotics ~/.tacit-backup-*; ls ~/.tt-robotics ~/.tt-robotics/data/skills
+(env: 0 TT_ROBOTICS_/TACIT_ variables)
+/home/jashan/.local/share/tt-robotics-v3/demo-home
+/home/jashan/.tacit-backup-20261214T190420Z
+/home/jashan/.tt-robotics
+3.0G	/home/jashan/.tt-robotics
+280M	/home/jashan/.tacit-backup-20261214T190420Z
+/home/jashan/.tt-robotics:
+build
+data
+logs
+run
+tools
+
+/home/jashan/.tt-robotics/data/skills:
+sk_1638bd38
+sk_1bb711cd
+sk_31d2fd7f
+sk_4b00bc19
+sk_5c1fa179
+sk_6c666232
+sk_7ea1b33d
+sk_806fc782
+sk_cb6619cf
+[exit 0]  19:04:20Z
+
+### 19:04:25Z  $ COLUMNS=200 tt robotics ui
+(env: 0 TT_ROBOTICS_/TACIT_ variables)
+ ✓ app  http://127.0.0.1:8710 · log ~/.tt-robotics/logs/app.log  2.3s
+http://127.0.0.1:8710
+   From another machine: ssh -L 8710:127.0.0.1:8710 <this box>, then open http://127.0.0.1:8710
+[exit 0]  19:04:28Z
+
+### 19:04:28Z  $ curl -s -m 2 http://127.0.0.1:8710/api/health; echo; curl -s -m 2 -o /dev/null -w "8711 %{http_code}\n" http://127.0.0.1:8711/api/health; cat ~/.tt-robotics/run/app.json
+(env: 0 TT_ROBOTICS_/TACIT_ variables)
+{"ok":true,"version":"2.1.0b1","home":"/home/jashan/.tt-robotics","data":"/home/jashan/.tt-robotics/data","recipe":"default","pid":941394}
+8711 000
+{
+  "pid": 941394,
+  "host": "127.0.0.1",
+  "port": 8710,
+  "url": "http://127.0.0.1:8710",
+  "home": "/home/jashan/.tt-robotics",
+  "version": "2.1.0b1",
+  "started_at": 1797275068.0685244,
+  "log": "/home/jashan/.tt-robotics/logs/app.log"
+}[exit 0]  19:04:28Z
+
+### 19:04:37Z  $ COLUMNS=200 tt robotics demo status
+(env: 0 TT_ROBOTICS_/TACIT_ variables)
+ tt-robotics 2.1.0b1 (1e4a07f)
+ home       ~/.tt-robotics
+ app        running at http://127.0.0.1:8710 (pid 941394)
+ recipe     default · 8 of 9 models answering · optional not served: gr00t
+ chip 0     vision   HaMeR, Gaze-LLE, RF-DETR, VGGT-1B          ready
+ chip 1     speech   Whisper large-v3, S2 Pro, MiniMax Music 3  ready
+ chip 2     llm      gpt-oss-20b                                ready
+ chip 3     gr00t    GR00T N1.7                                 blocked: tt-model-xvla-base-p150-default (xvla-base-p150) holds chip 3  (optional)  (not started by tt-robotics)
+ about      the reference app: an example of what the chips do together (teach a robot by showing it), not a product
+ licences   HaMeR/MANO and VGGT: non-commercial · S2 Pro: Fish Audio Research Licence
+[exit 0]  19:04:37Z
+
+### 19:04:37Z  $ COLUMNS=200 tt robotics status
+(env: 0 TT_ROBOTICS_/TACIT_ variables)
+NAME            MODEL                                     ROLE        CHIPS  HEALTH  ENDPOINT                   UPTIME   GROUP
+xvla-base-p150  changh95/xvla-base-p150                   policy      3      ready   http://127.0.0.1:20000     92h 15m  -
+hamer           HaMeR                                     perception  0      ready   http://127.0.0.1:21000     91h 18m  vision (reference)
+gaze            Gaze-LLE                                  perception  0      ready   http://127.0.0.1:21001     91h 18m  vision (reference)
+rfdetr          RF-DETR                                   perception  0      ready   http://127.0.0.1:21002     91h 18m  vision (reference)
+vggt            VGGT-1B                                   perception  0      ready   http://127.0.0.1:21003     91h 18m  vision (reference)
+whisper         Whisper large-v3                          perception  1      ready   http://127.0.0.1:21010     91h 18m  speech (reference)
+s2pro           S2 Pro                                    -           1      ready   http://127.0.0.1:21011     91h 18m  speech (reference)
+music3          MiniMax Music 3                           -           1      ready   http://127.0.0.1:21012     91h 18m  speech (reference)
+llm             jashansinghTT/gpt-oss-20b-blackhole-fast  -           2      ready   http://127.0.0.1:21020/v1  91h 18m  (reference)
+   Reference app: running at http://127.0.0.1:8710
+   Free chips: none
+[exit 0]  19:04:40Z
+
+### 19:04:40Z  $ curl -s -m 5 http://127.0.0.1:8710/api/skills | python3 -c "import json,sys; d=json.load(sys.stdin); d=d.get(\"items\", d) if isinstance(d, dict) else d; print(len(d), \"skills:\", sorted(s.get(\"title\",\"?\")[:30] for s in d))"
+(env: 0 TT_ROBOTICS_/TACIT_ variables)
+7 skills: ['Arrange dried stems in vase', 'Arrange flowers in a vase (smo', 'Checking candle jars and bottl', 'Insert Stems into Vase', 'Place flowers in a vase', 'Recorded skill', 'Upstream check']
+[exit 0]  19:04:40Z
+
+### 19:04:40Z  $ docker ps --format "{{.Names}}\t{{.Status}}" | grep tt-model
+(env: 0 TT_ROBOTICS_/TACIT_ variables)
+tt-model-gpt-oss-20b-blackhole-fast-p150.llm	Up 3 days (unhealthy)
+tt-model-cohost-speech-blackhole-p150.speech	Up 3 days
+tt-model-cohost-vision-p150.vision	Up 3 days
+tt-model-xvla-base-p150-default	Up 3 days
+[exit 0]  19:04:40Z
+

@@ -1,0 +1,14 @@
+# Mon Dec 14 07:28:26 PM UTC 2026 baseline: tt-cli origin/main c48cbf4
+E         
+E         - http://localhost:3080
+E         ?                     ^
+E         + http://localhost:3081
+E         ?                     ^
+
+tests/unit/test_launchers.py:334: AssertionError
+=========================== short test summary info ============================
+SKIPPED [10] tests/hardware/test_smoke.py: hardware-only test; pass --hardware to run
+SKIPPED [1] tests/hardware/test_smoke.py:114: hardware-only test; pass --hardware to run
+FAILED tests/unit/test_launchers.py::test_openwebui_plans_a_pull_and_a_run_and_asks_first
+1 failed, 2243 passed, 11 skipped in 195.34s (0:03:15)
+# end Mon Dec 14 07:31:42 PM UTC 2026

@@ -1,0 +1,31 @@
+### 19:15:30Z row counts (read-only) and files per home
+demo home (source, in place): tt_robotics.db {'jobrow': 22, 'ledgerentry': 0, 'lessonprogress': 0, 'license': 0, 'listing': 0, 'skillrow': 5, 'user': 7}; skill dirs 5; train runs (tr_*) 3; datasets (ds_*) 0
+~/.tacit backup (source): tacit.db {'jobrow': 9, 'ledgerentry': 0, 'lessonprogress': 0, 'license': 0, 'listing': 0, 'skillrow': 4, 'user': 7}; skill dirs 4; train runs (tr_*) 0; datasets (ds_*) 0
+~/.tt-robotics (target): tt_robotics.db {'jobrow': 31, 'ledgerentry': 0, 'lessonprogress': 0, 'license': 0, 'listing': 0, 'skillrow': 9, 'user': 9}; skill dirs 9; train runs (tr_*) 3; datasets (ds_*) 0
+
+### 19:15:30Z model health
+21000 /health 200
+21010 /health 200
+21020 /health 200
+20000 /health 200
+tt-model-gpt-oss-20b-blackhole-fast-p150.llm	Up 3 days (unhealthy)
+tt-model-cohost-speech-blackhole-p150.speech	Up 3 days
+tt-model-cohost-vision-p150.vision	Up 3 days
+tt-model-xvla-base-p150-default	Up 3 days
+
+3.0G	/home/jashan/.tt-robotics
+280M	/home/jashan/.tacit-backup-20261214T190420Z
+2.8G	/home/jashan/.local/share/tt-robotics-v3/demo-home
+/dev/nvme0n1p2  3.6T  3.2T  230G  94% /
+== /home/jashan/.local/share/tt-robotics-v3/demo-home
+== /home/jashan/.tt-robotics
+
+### 19:15:43Z onboard's run and dataset live under its skill; the copy matches the demo home
+/home/jashan/.tt-robotics/data/skills/sk_806fc782/robot/datasets/ds_aead7244
+/home/jashan/.tt-robotics/data/skills/sk_806fc782/robot/runs/tr_5112c0eb
+sk_806fc782: identical
+sk_1638bd38: identical
+sk_1bb711cd (from ~/.tacit): identical
+sk_7ea1b33d (from ~/.tacit): identical
+sk_6c666232 (from ~/.tacit): identical
+sk_5c1fa179 (from ~/.tacit): identical

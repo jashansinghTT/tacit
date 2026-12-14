@@ -1,0 +1,192 @@
+# r2 read-only, Mon Dec 14 07:34:09 PM UTC 2026, tt-robotics 2.1.0b1 (15b5f50); TT_ROBOTICS_ vars: 0; SSH_CONNECTION set: yes
+
+$ tt robotics
+# 19:34:09Z
+TT-Robotics 2.1.0b1 (15b5f50) · robot policies on Tenstorrent
+
+Running on this box
+  chip 0  vision          HaMeR, Gaze-LLE, RF-DETR, VGGT-1B          reference app
+  chip 1  speech          Whisper large-v3, S2 Pro, MiniMax Music 3  reference app
+  chip 2  llm             jashansinghTT/gpt-oss-20b-blackhole-fast   reference app
+  chip 3  xvla-base-p150  changh95/xvla-base-p150                    policy
+  Free chips: none · health and endpoints: tt robotics status
+
+Web app
+  http://127.0.0.1:8710  (home ~/.tt-robotics)
+  From your laptop: ssh -L 8710:127.0.0.1:8710 jashan@<box>, then open http://127.0.0.1:8710
+
+Try
+  tt robotics spec xvla-base-p150   what the policy takes and returns
+  tt robotics check xvla-base-p150  send it its demo request and check the answer
+  tt robotics bench xvla-base-p150  measure its latency
+
+Every command: tt robotics --help
+[exit 0]
+
+$ tt robotics --json | python3 -c "import json,sys; d=json.load(sys.stdin); print(sorted(d)); print(d.get(\"app\")); print(d.get(\"try\"))"
+# 19:34:10Z
+['app', 'commands', 'commit', 'error', 'free_chips', 'newcomer', 'running', 'ssh', 'try', 'version']
+{'running': True, 'url': 'http://127.0.0.1:8710', 'version': '2.1.0b1', 'home': '/home/jashan/.tt-robotics', 'this_home': False, 'command': 'tt robotics ui --replace'}
+[{'command': 'tt robotics spec xvla-base-p150', 'argv': ['tt', 'robotics', 'spec', 'xvla-base-p150'], 'why': 'what the policy takes and returns'}, {'command': 'tt robotics check xvla-base-p150', 'argv': ['tt', 'robotics', 'check', 'xvla-base-p150'], 'why': 'send it its demo request and check the answer'}, {'command': 'tt robotics bench xvla-base-p150', 'argv': ['tt', 'robotics', 'bench', 'xvla-base-p150'], 'why': 'measure its latency'}]
+[exit 0]
+
+$ tt robotics home
+# 19:34:10Z
+ home      ~/tacit-wt/v3-docs
+ app       http://127.0.0.1:8710 · 2.1.0b1 · home ~/.tt-robotics
+   Replace another home's app with this home's: tt robotics ui --replace
+[exit 0]
+
+$ tt robotics home migrate --dry-run
+# 19:34:11Z
+Nothing to migrate: there is no ~/.tacit here.
+[exit 0]
+
+$ tt robotics status
+# 19:34:11Z
+NAME            MODEL                                     ROLE        CHIPS  HEALTH  ENDPOINT                   UPTIME   GROUP
+xvla-base-p150  changh95/xvla-base-p150                   policy      3      ready   http://127.0.0.1:20000     12m 14s  -
+hamer           HaMeR                                     perception  0      ready   http://127.0.0.1:21000     91h 47m  vision (reference)
+gaze            Gaze-LLE                                  perception  0      ready   http://127.0.0.1:21001     91h 47m  vision (reference)
+rfdetr          RF-DETR                                   perception  0      ready   http://127.0.0.1:21002     91h 47m  vision (reference)
+vggt            VGGT-1B                                   perception  0      ready   http://127.0.0.1:21003     91h 47m  vision (reference)
+whisper         Whisper large-v3                          perception  1      ready   http://127.0.0.1:21010     91h 47m  speech (reference)
+s2pro           S2 Pro                                    -           1      ready   http://127.0.0.1:21011     91h 47m  speech (reference)
+music3          MiniMax Music 3                           -           1      ready   http://127.0.0.1:21012     91h 47m  speech (reference)
+llm             jashansinghTT/gpt-oss-20b-blackhole-fast  -           2      ready   http://127.0.0.1:21020/v1  91h 47m  (reference)
+   Reference app: running at http://127.0.0.1:8710: TT-Robotics 2.1.0b1 from ~/.tt-robotics, not this home's (~/tacit-wt/v3-docs); `tt robotics ui --replace` replaces it
+   Free chips: none
+[exit 0]
+
+$ tt robotics demo status
+# 19:34:13Z
+ tt-robotics 2.1.0b1 (15b5f50)
+ home       ~/tacit-wt/v3-docs
+ app        running at http://127.0.0.1:8710: TT-Robotics 2.1.0b1 from ~/.tt-robotics, not this home's (~/tacit-wt/v3-docs); `tt robotics ui --replace` replaces it
+ recipe     default · 8 of 9 models answering · optional not served: gr00t
+ chip 0     vision   HaMeR, Gaze-LLE, RF-DETR, VGGT-1B          ready  (not started by tt-robotics)
+ chip 1     speech   Whisper large-v3, S2 Pro, MiniMax Music 3  ready  (not started by tt-robotics)
+ chip 2     llm      gpt-oss-20b                                ready  (not started by tt-robotics)
+ chip 3     gr00t    GR00T N1.7                                 blocked: tt-model-xvla-base-p150-default (xvla-base-p150) holds chip 3  (optional)  (not started by tt-robotics)
+ about      the reference app: an example of what the chips do together (teach a robot by showing it), not a product
+ licences   HaMeR/MANO and VGGT: non-commercial · S2 Pro: Fish Audio Research Licence
+[exit 0]
+
+$ tt robotics demo open
+# 19:34:13Z
+http://127.0.0.1:8710
+   TT-Robotics 2.1.0b1 · home /home/jashan/.tt-robotics
+   From your laptop: ssh -L 8710:127.0.0.1:8710 jashan@<box>, then open http://127.0.0.1:8710
+[exit 0]
+
+$ tt robotics ui
+# 19:34:14Z
+ ! app     http://127.0.0.1:8710  answers: TT-Robotics 2.1.0b1 from ~/.tt-robotics, not this home's (~/tacit-wt/v3-docs); `tt robotics ui --replace` replaces it
+http://127.0.0.1:8710
+   From your laptop: ssh -L 8710:127.0.0.1:8710 jashan@<box>, then open http://127.0.0.1:8710
+[exit 0]
+
+$ tt robotics serve changh95/xvla-base-p150 --device-id 3 --dry-run
+# 19:34:14Z
+╭─ ✗ Chip 3 is held by xvla-base-p150 ─────────────────────────────────────────╮
+│                                                                              │
+│  chip 3: xvla-base-p150 (changh95/xvla-base-p150).                           │
+│  Nothing was started.                                                        │
+│  → Free chip 3: tt robotics stop xvla-base-p150                              │
+│  → Or let serve pick a free chip: tt robotics serve changh95/xvla-base-p150  │
+│                                                                              │
+╰──────────────────────────────────────────────────────────────────────────────╯
+[exit 1]
+
+$ tt robotics serve changh95/xvla-base-p150 --dry-run
+# 19:34:15Z
+╭─ ✗ No free chip for changh95/xvla-base-p150 ─────────────────────────────────────────────────────────────────────────╮
+│                                                                                                                      │
+│  It needs 1 chip; chip 0: vision (tt-robotics/cohost-vision); chip 1: speech                                         │
+│  (jashansinghTT/cohost-speech-blackhole); chip 2: llm (jashansinghTT/gpt-oss-20b-blackhole-fast); chip 3:            │
+│  xvla-base-p150 (changh95/xvla-base-p150).                                                                           │
+│  Nothing was started.                                                                                                │
+│  → Free chip 0: tt robotics stop vision                                                                              │
+│  → Free chip 1: tt robotics stop speech                                                                              │
+│  → Free chip 2: tt robotics stop llm                                                                                 │
+│  → Free chip 3: tt robotics stop xvla-base-p150                                                                      │
+│  → See what runs: tt robotics status                                                                                 │
+│                                                                                                                      │
+╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+[exit 1]
+
+$ tt robotics serve changh95/GR00T-N1.6-3B-p150 --dry-run
+# 19:34:16Z
+╭─ ✗ No free chip for changh95/GR00T-N1.6-3B-p150 ─────────────────────────────────────────────────────────────────────╮
+│                                                                                                                      │
+│  It needs 1 chip; chip 0: vision (tt-robotics/cohost-vision); chip 1: speech                                         │
+│  (jashansinghTT/cohost-speech-blackhole); chip 2: llm (jashansinghTT/gpt-oss-20b-blackhole-fast); chip 3:            │
+│  xvla-base-p150 (changh95/xvla-base-p150).                                                                           │
+│  Nothing was started.                                                                                                │
+│  → Free chip 0: tt robotics stop vision                                                                              │
+│  → Free chip 1: tt robotics stop speech                                                                              │
+│  → Free chip 2: tt robotics stop llm                                                                                 │
+│  → Free chip 3: tt robotics stop xvla-base-p150                                                                      │
+│  → See what runs: tt robotics status                                                                                 │
+│                                                                                                                      │
+╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+[exit 1]
+
+$ tt robotics demo ingest --help | head -12
+# 19:34:17Z
+                                                                                                                        
+ Usage: tt robotics demo ingest [OPTIONS] {video}                                                                       
+                                                                                                                        
+ Upload a video and turn it into a skill: hands, gaze and parts, the steps and the why, a 3D check.                     
+                                                                                                                        
+╭─ Arguments ──────────────────────────────────────────────────────────────────────────────────────────────────────────╮
+│ *    video      <path>  The video of the expert doing the task. [required]                                           │
+╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+╭─ Options ────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
+│ --title            <str>   The skill's name (kept; without it the writer names the skill).                           │
+│ --expert           <str>   The expert in the video (a name).                                                         │
+│ --consent          <bool>  The expert agrees to their motion data being used (needed to export it).                  │
+[exit 0]
+
+$ tt robotics demo --help | sed -n "1,40p"
+# 19:34:17Z
+                                                                                                                        
+ Usage: tt robotics demo [OPTIONS] COMMAND [ARGS]...                                                                    
+                                                                                                                        
+ The reference app: teach a robot by showing it. An example of what the chips do together, not the product.             
+                                                                                                                        
+╭─ Options ────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
+│ --help  -h      <bool>  Show this message and exit.                                                                  │
+╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+╭─ The app and its models ─────────────────────────────────────────────────────────────────────────────────────────────╮
+│ recipes  The model recipes this TT-Robotics can run (which group on which chip). No network, no probes.              │
+│ status   Is TT-Robotics running, and what each chip is serving. Exits 0 even when nothing runs.                      │
+│ up       Serve the reference stack (stacks/reference.yaml; reusing what runs) and start the app.                     │
+│ down     Stop what demo up started (the app, and the model groups it served). Reused groups keep running.            │
+│ serve    Run the app (API and web UI) in the foreground on 127.0.0.1. `demo up` and `ui` run this detached.          │
+│ setup    Fetch the MediaPipe models and the sample videos, checked against their sha256 (resumes).                   │
+│ open     Print the web app's address (and open it with --browser).                                                   │
+│ vision   The local vision group (HaMeR, Gaze-LLE, RF-DETR, VGGT-1B in one co-host).                                  │
+╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+╭─ Skills and lessons ─────────────────────────────────────────────────────────────────────────────────────────────────╮
+│ ingest   Upload a video and turn it into a skill: hands, gaze and parts, the steps and the why, a 3D check.          │
+│ run      Run every stage: the skill (from a video), the task check, a dataset, training and evaluation.              │
+│ skill    Turn a video of an expert into a skill; list, show and process skills.                                      │
+│ audit    Compare a worker's recorded run with the expert's skill.                                                    │
+│ lesson   Lessons made from skills: list them, show one (in another language).                                        │
+╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+╭─ Jobs ───────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
+│ jobs     TT-Robotics' jobs, newest first: the same jobs the web UI's step panels show.                               │
+│ cancel   Stop a running job (it ends as cancelled; work in progress is dropped).                                     │
+╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+╭─ Robot (simulation) ─────────────────────────────────────────────────────────────────────────────────────────────────╮
+│ train    Train a policy on a dataset: episode-level validation, checkpoints chosen in simulation.                    │
+│ eval     Evaluate on fixed test seeds: success with Wilson 95% intervals, paired against a baseline.                 │
+│ export   Write a dataset, a policy or the expert's demonstration in a format other tools load, validated.            │
+│ deploy   Serve a policy on the CPU: health, parity with training, latency; optionally a soak test.                   │
+│ task     The task a skill's robot program becomes: scene, variation, splits.                                         │
+│ dataset  Demonstrations in simulation, written as LeRobot datasets.                                                  │
+│ sim      The simulation environment bridge (for a remote GPU simulator).                                             │
+╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+
+[exit 0]

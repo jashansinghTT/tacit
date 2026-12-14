@@ -1,0 +1,24 @@
+
+$ docker ps --format "{{.Names}}" | sort > /tmp/docs-r2-ps1; tt robotics status | grep -E "^xvla|Free chips"
+# 19:36:17Z
+   Reference app: running at http://127.0.0.1:8710
+   Free chips: none
+xvla-base-p150  changh95/xvla-base-p150                   policy      3      ready   http://127.0.0.1:20000     14m 21s  -
+[exit 0]
+
+$ tt robotics serve changh95/xvla-base-p150 --device-id 3
+# 19:36:18Z
+╭─ ✗ Chip 3 is held by xvla-base-p150 ─────────────────────────────────────────╮
+│                                                                              │
+│  chip 3: xvla-base-p150 (changh95/xvla-base-p150).                           │
+│  Nothing was started.                                                        │
+│  → Free chip 3: tt robotics stop xvla-base-p150                              │
+│  → Or let serve pick a free chip: tt robotics serve changh95/xvla-base-p150  │
+│                                                                              │
+╰──────────────────────────────────────────────────────────────────────────────╯
+[exit 1]
+
+$ docker ps --format "{{.Names}}" | sort > /tmp/docs-r2-ps2; diff /tmp/docs-r2-ps1 /tmp/docs-r2-ps2 && echo "docker unchanged"
+# 19:36:19Z
+docker unchanged
+[exit 0]

@@ -1,0 +1,110 @@
+{
+ "cli": [
+  "tt",
+  "robotics"
+ ],
+ "url": "http://127.0.0.1:8760",
+ "strict": false,
+ "owner": false,
+ "load": false,
+ "results": [
+  {
+   "test": "test_r2_user_flow.py::test_the_first_screen_orients_a_newcomer",
+   "row": "U4",
+   "outcome": "passed",
+   "seconds": 0.83,
+   "reason": null
+  },
+  {
+   "test": "test_r2_user_flow.py::test_over_ssh_the_first_screen_says_how_to_reach_the_app",
+   "row": "U4",
+   "outcome": "passed",
+   "seconds": 0.82,
+   "reason": null
+  },
+  {
+   "test": "test_r2_user_flow.py::test_the_first_screen_json_is_the_contract",
+   "row": "U4",
+   "outcome": "passed",
+   "seconds": 0.0,
+   "reason": null
+  },
+  {
+   "test": "test_r2_user_flow.py::test_help_is_still_the_full_help",
+   "row": "U4",
+   "outcome": "passed",
+   "seconds": 0.38,
+   "reason": null
+  },
+  {
+   "test": "test_r2_user_flow.py::test_status_names_the_app_a_person_reaches",
+   "row": "U1",
+   "outcome": "passed",
+   "seconds": 0.91,
+   "reason": null
+  },
+  {
+   "test": "test_r2_user_flow.py::test_home_says_which_home_and_which_app",
+   "row": "U1",
+   "outcome": "passed",
+   "seconds": 1.18,
+   "reason": null
+  },
+  {
+   "test": "test_r2_user_flow.py::test_ui_starts_nothing_when_an_app_answers",
+   "row": "U1",
+   "outcome": "passed",
+   "seconds": 0.84,
+   "reason": null
+  },
+  {
+   "test": "test_r2_user_flow.py::test_serve_onto_a_held_chip_is_refused_before_anything_starts",
+   "row": "U3",
+   "outcome": "passed",
+   "seconds": 2.6,
+   "reason": null
+  },
+  {
+   "test": "test_r2_user_flow.py::test_with_nothing_asked_it_picks_a_free_chip_or_lists_every_holder",
+   "row": "U3",
+   "outcome": "passed",
+   "seconds": 1.23,
+   "reason": null
+  },
+  {
+   "test": "test_r2_user_flow.py::test_the_api_preflight_and_post_serve_say_the_same",
+   "row": "U3",
+   "outcome": "passed",
+   "seconds": 0.96,
+   "reason": null
+  },
+  {
+   "test": "test_r2_user_flow.py::test_the_short_verbs_and_the_long_form_exist[verb0]",
+   "row": "U5",
+   "outcome": "passed",
+   "seconds": 0.38,
+   "reason": null
+  },
+  {
+   "test": "test_r2_user_flow.py::test_the_short_verbs_and_the_long_form_exist[verb1]",
+   "row": "U5",
+   "outcome": "passed",
+   "seconds": 0.38,
+   "reason": null
+  },
+  {
+   "test": "test_r2_user_flow.py::test_the_short_verbs_and_the_long_form_exist[verb2]",
+   "row": "U5",
+   "outcome": "passed",
+   "seconds": 0.37,
+   "reason": null
+  },
+  {
+   "test": "test_r2_user_flow.py::test_the_demo_help_lists_the_short_verbs",
+   "row": "U5",
+   "outcome": "passed",
+   "seconds": 0.39,
+   "reason": null
+  }
+ ]
+}

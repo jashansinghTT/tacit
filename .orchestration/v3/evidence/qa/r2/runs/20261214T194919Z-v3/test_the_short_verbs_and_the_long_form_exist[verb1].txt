@@ -1,0 +1,21 @@
+$ tt robotics demo run --help    # 20261214T195023Z, exit 0, 0.48 s
+                                                                                                                                                                                                        
+ Usage: tt robotics demo run [OPTIONS] {target}                                                                                                                                                         
+                                                                                                                                                                                                        
+ Run every stage: the skill (from a video), the task check, a dataset, training and evaluation.                                                                                                         
+                                                                                                                                                                                                        
+ One job in the app (the web UI's "Run remaining steps" is the same job); this follows its log.                                                                                                         
+                                                                                                                                                                                                        
+╭─ Arguments ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
+│ *    target      <str>  A video to make a skill from, or an existing skill id. [required]                                                                                                            │
+╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+╭─ Options ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
+│ --preset           <str>   realistic (1,000 episodes, 20k steps x 3 seeds) or quick. [default: realistic]                                                                                            │
+│ --from             <str>   Start at this step (skill, task, dataset, train, eval); later steps use the newest results of the earlier ones.                                                           │
+│ --title            <str>   For a video: the skill's name.                                                                                                                                            │
+│ --expert           <str>   For a video: the expert in it.                                                                                                                                            │
+│ --consent          <bool>  For a video: the expert agrees to their motion data being used.                                                                                                           │
+│ --detach           <bool>  Start the run and return; follow it with `logs`.                                                                                                                          │
+│ --json             <bool>  Print the result as JSON on stdout.                                                                                                                                       │
+│ --help     -h      <bool>  Show this message and exit.                                                                                                                                               │
+╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯

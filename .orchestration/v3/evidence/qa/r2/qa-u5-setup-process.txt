@@ -1,0 +1,54 @@
+
+### 19:44:42  $ tt robotics demo setup
+ ✓ hand_landmarker  downloaded 7.8 MB
+ ✓ pose_landmarker_full  downloaded 9.4 MB
+ ✓ smp_vase  downloaded 28.1 MB, cut 44.5 s  3.9s
+ ✓ smp_jars  downloaded 110.3 MB, cut 38.0 s  9.1s
+ ○ smp_fake  skipped (optional): Pixabay answers scripts with a browser check: download it in a browser; save it as /home/jashan/.cache/tt-robotics-qa/home-8760/data/samples/raw/pixabay_371474.mp4, then run tt robotics demo setup again
+Credits
+   hand_landmarker: MediaPipe Hand Landmarker, Google · Apache-2.0 · https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/latest/hand_landmarker.task
+   pose_landmarker_full: MediaPipe Pose Landmarker (full), Google · Apache-2.0 · https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_full/float16/latest/pose_landmarker_full.task
+   smp_vase: Anastasia Shuraeva (https://www.pexels.com/@anastasia-shuraeva/) · Pexels License (https://www.pexels.com/license/) · https://www.pexels.com/video/person-placing-flowers-on-a-vase-6608029/
+   smp_jars: Anna Shvets (https://www.pexels.com/@shvetsa/) · Pexels License (https://www.pexels.com/license/) · https://www.pexels.com/video/a-woman-checking-things-on-the-table-5893752/
+[exit 0]
+### 19:44:55  $ time tt robotics demo skill process sk_fa798f93
+▸ Decode the video: transcode for the browser, sample at 10 fps
+✓ Decode the video 0.1s: 1280x720, 38.2 s
+▸ Hands, gaze and parts (MediaPipe@cpu, HaMeR@0, Gaze-LLE@0, RF-DETR@0)
+  10 / 382 frames
+  60 / 382 frames
+  100 / 382 frames
+  140 / 382 frames
+  180 / 382 frames
+  220 / 382 frames
+  260 / 382 frames
+  300 / 382 frames
+  340 / 382 frames
+  380 / 382 frames
+✓ Hands, gaze and parts 22.7s: 382 frames
+▸ Find the steps: carried objects, hand activity and gaze
+✓ Find the steps 0.0s: 6 steps; objects: clock
+▸ Write steps, why and SOP (gpt-oss-20b@2)
+  steps, why notes and robot program written
+✓ Write steps, why and SOP 16.5s: "Sort parts into trays"
+▸ 3D check (VGGT-1B@0)
+✓ 3D check 3.4s: score 0.92: verified
+▸ 3D twin: body, hands, gaze and parts in the rebuilt scene
+✓ 3D twin 0.3s: 382 frames, 60000 points
+▸ Narration (S2 Pro@1)
+  1 / 2 lines
+  2 / 2 lines
+✓ Narration 34.6s: 2 of 2 lines now, the rest in the background
+▸ Ready
+✓ Ready 0.0s: 1 steps, verification verified
+Done
+Skill sk_fa798f93 is ready: http://127.0.0.1:8760/skills/sk_fa798f93
+   “Sort parts into trays” · 1 steps · 3D check verified · 0.92
+Next: tt robotics demo run sk_fa798f93 --preset quick
+   the task check, a dataset, training and evaluation in one job: minutes on the CPU (--preset realistic: 10-15 minutes)
+
+real	1m18.482s
+user	0m1.977s
+sys	0m0.296s
+[exit 0]
+Mon Dec 14 07:46:14 PM UTC 2026

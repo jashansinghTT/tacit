@@ -1,0 +1,161 @@
+# round 2 staging proof, Mon Dec 14 07:32:20 PM UTC 2026: staging tt = tt-cli integration f436d8c (jashan/tt-robotics 22afce2 on tt-cli main c48cbf4 with #139; no merge on top) + local supplement pinning TT-Robotics v2.1.0b1 = 1e4a07f. Scratch TT_DATA_DIR=/tmp/tt-staging-r2.viM8jH (D33).
+
+$ tt --version        # 19:32:20Z
+tt 1.3.1
+[exit 0 after 0s]
+
+$ tt --help | sed -n '/Workloads/,/^╰/p;/Configuration/,/^╰/p'
+╭─ Workloads ──────────────────────────────────────────────────────────────────╮
+│ serve     Serve a model for inference via tt-inference-server, TT-Studio, or │
+│           tt-model (for a bundle id neither catalog covers).                 │
+│ robotics  Robot policies on Tenstorrent: serve, check, bench, train,         │
+│           simulate (TT-Robotics).                                            │
+│ agent     Set up Claude Code with Tenstorrent skills for today's task, then  │
+│           launch it.                                                         │
+│ launch    Connect a client to a model tt is already serving.                 │
+╰──────────────────────────────────────────────────────────────────────────────╯
+╭─ Configuration ──────────────────────────────────────────────────────────────╮
+│ config    Persistent CLI configuration (TOML, comments preserved).           │
+│ secrets   Experimental: secrets (API keys, service tokens) kept in OpenBao,  │
+│           which tt runs and unseals. The command and library may change.     │
+╰──────────────────────────────────────────────────────────────────────────────╯
+
+$ tt robotics --version        # 19:32:21Z
+  ○ Installing TT-Robotics for its first use (once per version, about 2 GB on disk)…
+  ✓ 80 packages installed
+  ✓ 29 packages installed
+tt-robotics 2.1.0b1 (1e4a07f)
+[exit 0 after 1s]
+
+$ tt robotics --version        # 19:32:22Z
+tt-robotics 2.1.0b1 (1e4a07f)
+[exit 0 after 0s]
+
+$ tt robotics --help        # 19:32:22Z
+                                                                                
+ Usage: tt robotics [OPTIONS] COMMAND [ARGS]...                                 
+                                                                                
+ Robot policies on Tenstorrent: serve them on this box's chips, check and       
+ benchmark them, train, simulate.                                               
+                                                                                
+╭─ Options ────────────────────────────────────────────────────────────────────╮
+│ --version  -V      <bool>  Print the version (and git commit) and exit.      │
+│ --help     -h      <bool>  Show this message and exit.                       │
+╰──────────────────────────────────────────────────────────────────────────────╯
+╭─ Run ────────────────────────────────────────────────────────────────────────╮
+│ list      Robotics models you can serve on this box, from tt's catalog.      │
+│ serve     Serve a model on this box's chips: `tt serve MODEL` with the same  │
+│           flags.                                                             │
+│ status    Every model this box serves: one row per model (each co-host       │
+│           member too), its chips, endpoint and health.                       │
+│ stop      Stop a served model: `tt model stop` for its container. A co-host  │
+│           stops with all its members.                                        │
+│ logs      A served model's log (`tt model logs` for its container), or a     │
+│           job's log, on stdout (`> file` keeps it).                          │
+╰──────────────────────────────────────────────────────────────────────────────╯
+╭─ Train ──────────────────────────────────────────────────────────────────────╮
+│ train     Train a task with tt_rsl_rl on this box's chips (or on the CPU)    │
+│           and save a checkpoint.                                             │
+╰──────────────────────────────────────────────────────────────────────────────╯
+╭─ Integrate ──────────────────────────────────────────────────────────────────╮
+│ spec      What a served policy expects and returns: cameras, frames, sizes,  │
+│           state, instruction, actions, horizon.                              │
+│ check     Send one observation and check the answer: action groups, widths,  │
+│           horizon, finite values, timing.                                    │
+│ bench     Latency of a served policy (client round trip, server total,       │
+│           device time: p50, p95, max) and the control rate it sustains, from │
+│           its horizon and the measured latency.                              │
+╰──────────────────────────────────────────────────────────────────────────────╯
+╭─ Simulate ───────────────────────────────────────────────────────────────────╮
+│ sim       Run a policy in a simulator: a served policy in a closed loop, or  │
+│           a trained checkpoint; measure it, film it.                         │
+╰──────────────────────────────────────────────────────────────────────────────╯
+╭─ Adapt ──────────────────────────────────────────────────────────────────────╮
+│ dataset   Robot datasets (LeRobot, ROS 2 bags): check one against a policy's │
+│           spec, convert it.                                                  │
+│ finetune  Fine-tune a robot policy on your dataset: dataset in, checkpoint   │
+│           out, on free chips.                                                │
+╰──────────────────────────────────────────────────────────────────────────────╯
+╭─ Reference app ──────────────────────────────────────────────────────────────╮
+│ demo      The reference app: teach a robot by showing it. An example of what │
+│           the chips do together, not the product.                            │
+│ ui        The web UI: start the app (in this home) if it is not running,     │
+│           then print its address.                                            │
+╰──────────────────────────────────────────────────────────────────────────────╯
+
+[exit 0 after 0s]
+
+$ tt robotics status        # 19:32:22Z
+NAME            MODEL                                     ROLE        CHIPS  HEALTH  ENDPOINT                   UPTIME   GROUP
+xvla-base-p150  changh95/xvla-base-p150                   policy      3      ready   http://127.0.0.1:20000     10m 26s  -
+hamer           HaMeR                                     perception  0      ready   http://127.0.0.1:21000     91h 45m  vision (reference)
+gaze            Gaze-LLE                                  perception  0      ready   http://127.0.0.1:21001     91h 45m  vision (reference)
+rfdetr          RF-DETR                                   perception  0      ready   http://127.0.0.1:21002     91h 45m  vision (reference)
+vggt            VGGT-1B                                   perception  0      ready   http://127.0.0.1:21003     91h 45m  vision (reference)
+whisper         Whisper large-v3                          perception  1      ready   http://127.0.0.1:21010     91h 45m  speech (reference)
+s2pro           S2 Pro                                    -           1      ready   http://127.0.0.1:21011     91h 45m  speech (reference)
+music3          MiniMax Music 3                           -           1      ready   http://127.0.0.1:21012     91h 45m  speech (reference)
+llm             jashansinghTT/gpt-oss-20b-blackhole-fast  -           2      ready   http://127.0.0.1:21020/v1  91h 45m  (reference)
+   Reference app: running at http://127.0.0.1:8710
+   Free chips: none
+[exit 0 after 1s]
+
+$ tt robotics no-such-verb        # 19:32:23Z
+Usage: tt robotics [OPTIONS] COMMAND [ARGS]...
+Try 'tt robotics -h' for help.
+╭─ Error ──────────────────────────────────────────────────────────────────────╮
+│ No such command 'no-such-verb'.                                              │
+╰──────────────────────────────────────────────────────────────────────────────╯
+[exit 2 after 1s]
+
+$ tt model ps        # 19:32:24Z
+                                 Served models                                  
+┏━━━━━━━━━━━━━┳━━━━━━━━━━━━━┳━━━━━━━━━━━━━┳━━━━━━━┳━━━━━━━━━┳━━━━━━━━━┳━━━━━━━━┓
+┃ name        ┃ backend     ┃ container   ┃ port  ┃ devices ┃ health  ┃ uptime ┃
+┡━━━━━━━━━━━━━╇━━━━━━━━━━━━━╇━━━━━━━━━━━━━╇━━━━━━━╇━━━━━━━━━╇━━━━━━━━━╇━━━━━━━━┩
+│ changh95/xv │ model-mana… │ tt-model-x… │ 20000 │ 3       │ healthy │ 10m    │
+│ la-base-p15 │             │             │       │         │         │        │
+│ 0           │             │             │       │         │         │        │
+│ tt-robotics │ model-mana… │ tt-model-c… │ 21000 │ 0       │ healthy │ 3d 19h │
+│ /cohost-vis │             │             │       │         │         │        │
+│ ion         │             │             │       │         │         │        │
+│ jashansingh │ model-mana… │ tt-model-c… │ 21010 │ 1       │ healthy │ 3d 19h │
+│ TT/cohost-s │             │             │       │         │         │        │
+│ peech-black │             │             │       │         │         │        │
+│ hole        │             │             │       │         │         │        │
+│ jashansingh │ model-mana… │ tt-model-g… │ 21020 │ 2       │ healthy │ 3d 19h │
+│ TT/gpt-oss- │             │             │       │         │         │        │
+│ 20b-blackho │             │             │       │         │         │        │
+│ le-fast     │             │             │       │         │         │        │
+└─────────────┴─────────────┴─────────────┴───────┴─────────┴─────────┴────────┘
+ health: healthy answers GET /v1/models (a co-host group: every member ready; a 
+ server without the OpenAI API: GET /health); starting is running but not ready 
+yet (docker logs -f <container>); stopped appears only with --all; unknown means
+                        not probed or no published port.                        
+[exit 0 after 0s]
+
+$ tt serve --help > /dev/null
+[exit 0]
+
+$ tt self tools | grep -E 'tt-robotics|tt-model'
+│ tt-model    │ uv-tool  │ d121c509cc… │ d121c509cc… │ installed │ /tmp/tt-st… │
+│ tt-robotics │ uv-tool  │ 1e4a07ffef… │ 1e4a07ffef… │ installed │ /tmp/tt-st… │
+# end Mon Dec 14 07:32:24 PM UTC 2026
+
+## Reading (cli, 2026-12-14 19:32 UTC)
+Round 2 (D46): jashan/tt-robotics rebased onto tt-cli origin/main c48cbf4 (#139 and tt secrets in main), now
+ca50d2a 14b7270 6df3945 6c57165 3ae8ba1 22afce2; pre-rebase head kept as jashan/tt-robotics-r1 = 3deb3b0.
+build-integration.sh no longer merges #139 (it is in the base) and takes TT_ROBOTICS_TAG for an existing release tag;
+this staging build used TT_ROBOTICS_TAG=v2.1.0b1 (1e4a07f, the commit the branch pins). Live team tt NOT rebuilt (D46).
+- tt --version 1.3.1; tt --help lists robotics (Workloads) and secrets (Configuration): both main's and this branch's
+  commands are in one tt. PASS
+- First use in the scratch data dir: the D23 line, then "tt-robotics 2.1.0b1 (1e4a07f)", exit 0 in 1 s (uv cache);
+  second use: no install. PASS
+- tt robotics --help (exit 0), tt robotics status (9 rows, all ready: X-VLA chip 3, vision/speech/llm chips 0-2),
+  tt robotics no-such-verb (exit 2 passed through). PASS
+- tt model ps: the co-host groups (vision chip 0 :21000, speech chip 1 :21010) as one healthy row each, from #139,
+  and the co-host health note; exit 0. PASS
+- tt serve --help exit 0; tt self tools: tt-robotics at 1e4a07f, tt-model at d121c509. PASS
+Suites (fake mode, .venv/bin/python -m pytest): branch 22afce2 2265 passed, 11 skipped, 1 failed; main c48cbf4 2243
+passed, 11 skipped, the same 1 failed (test_openwebui_plans_a_pull_and_a_run_and_asks_first: :3080 held by TT Studio
+here). ruff: no new finding in any changed file (same count as main per file). community_catalog --check: up to date.

@@ -1,0 +1,460 @@
+Mon Dec 14 20:28:16 UTC 2026
+TT_ROBOTICS_* set: 0 · TT_TOOL_BIN_*: 0
+/home/jashan/.local/share/tt-robotics-v3/bin/tt
+## 1. version and help
+
+$ tt robotics --version
+tt-robotics 2.1.0b2 (89faaab)
+[exit 0, 0.3 s]
+
+$ tt robotics --help
+                                                                                
+ Usage: tt robotics [OPTIONS] COMMAND [ARGS]...                                 
+                                                                                
+ Robot policies on Tenstorrent: serve them on this box's chips, check and       
+ benchmark them, train, simulate.                                               
+                                                                                
+╭─ Options ────────────────────────────────────────────────────────────────────╮
+│ --version  -V      <bool>  Print the version (and git commit) and exit.      │
+│ --help     -h      <bool>  Show this message and exit.                       │
+╰──────────────────────────────────────────────────────────────────────────────╯
+╭─ Run ────────────────────────────────────────────────────────────────────────╮
+│ list      Robotics models you can serve on this box, from tt's catalog.      │
+│ serve     Serve a model on this box's chips: `tt serve MODEL` with the same  │
+│           flags.                                                             │
+│ status    Every model this box serves: one row per model (each co-host       │
+│           member too), its chips, endpoint and health.                       │
+│ stop      Stop a served model: `tt model stop` for its container. A co-host  │
+│           stops with all its members.                                        │
+│ logs      A served model's log (`tt model logs` for its container), or a     │
+│           job's log, on stdout (`> file` keeps it).                          │
+╰──────────────────────────────────────────────────────────────────────────────╯
+╭─ Train ──────────────────────────────────────────────────────────────────────╮
+│ train     Train a task with tt_rsl_rl on this box's chips (or on the CPU)    │
+│           and save a checkpoint.                                             │
+╰──────────────────────────────────────────────────────────────────────────────╯
+╭─ Integrate ──────────────────────────────────────────────────────────────────╮
+│ spec      What a served policy expects and returns: cameras, frames, sizes,  │
+│           state, instruction, actions, horizon.                              │
+│ check     Send one observation and check the answer: action groups, widths,  │
+│           horizon, finite values, timing.                                    │
+│ bench     Latency of a served policy (client round trip, server total,       │
+│           device time: p50, p95, max) and the control rate it sustains, from │
+│           its horizon and the measured latency.                              │
+╰──────────────────────────────────────────────────────────────────────────────╯
+╭─ Simulate ───────────────────────────────────────────────────────────────────╮
+│ sim       Run a policy in a simulator: a served policy in a closed loop, or  │
+│           a trained checkpoint; measure it, film it.                         │
+╰──────────────────────────────────────────────────────────────────────────────╯
+╭─ Adapt ──────────────────────────────────────────────────────────────────────╮
+│ dataset   Robot datasets (LeRobot, ROS 2 bags): check one against a policy's │
+│           spec, convert it.                                                  │
+│ finetune  Fine-tune a robot policy on your dataset: dataset in, checkpoint   │
+│           out, on free chips.                                                │
+╰──────────────────────────────────────────────────────────────────────────────╯
+╭─ Reference app ──────────────────────────────────────────────────────────────╮
+│ demo      The reference app: teach a robot by showing it. An example of what │
+│           the chips do together, not the product.                            │
+│ ui        The web UI: start the app (in this home) if no app answers, then   │
+│           print its address.                                                 │
+│ home      Where TT-Robotics keeps its state (skills, jobs, records), and     │
+│           moving an old one in.                                              │
+╰──────────────────────────────────────────────────────────────────────────────╯
+
+[exit 0, 0.3 s]
+## 2. U4 first screen
+
+$ tt robotics
+TT-Robotics 2.1.0b2 (89faaab) · robot policies on Tenstorrent
+
+Running on this box
+  chip 0  vision          HaMeR, Gaze-LLE, RF-DETR, VGGT-1B          reference app
+  chip 1  speech          Whisper large-v3, S2 Pro, MiniMax Music 3  reference app
+  chip 2  llm             jashansinghTT/gpt-oss-20b-blackhole-fast   reference app
+  chip 3  xvla-base-p150  changh95/xvla-base-p150                    policy
+  Free chips: none · health and endpoints: tt robotics status
+
+Web app
+  http://127.0.0.1:8710
+
+Try
+  tt robotics spec xvla-base-p150   what the policy takes and returns
+  tt robotics check xvla-base-p150  send it its demo request and check the answer
+  tt robotics bench xvla-base-p150  measure its latency
+
+Every command: tt robotics --help
+[exit 0, 0.6 s]
+
+$ tt robotics
+TT-Robotics 2.1.0b2 (89faaab) · robot policies on Tenstorrent
+
+Running on this box
+  chip 0  vision          HaMeR, Gaze-LLE, RF-DETR, VGGT-1B          reference app
+  chip 1  speech          Whisper large-v3, S2 Pro, MiniMax Music 3  reference app
+  chip 2  llm             jashansinghTT/gpt-oss-20b-blackhole-fast   reference app
+  chip 3  xvla-base-p150  changh95/xvla-base-p150                    policy
+  Free chips: none · health and endpoints: tt robotics status
+
+Web app
+  http://127.0.0.1:8710
+  From your laptop: ssh -L 8710:127.0.0.1:8710 jashan@198.51.100.20, then open http://127.0.0.1:8710
+
+Try
+  tt robotics spec xvla-base-p150   what the policy takes and returns
+  tt robotics check xvla-base-p150  send it its demo request and check the answer
+  tt robotics bench xvla-base-p150  measure its latency
+
+Every command: tt robotics --help
+[exit 0, 0.6 s]
+
+$ tt robotics --json
+{
+  "version": "2.1.0b2",
+  "commit": "89faaab",
+  "running": [
+    {
+      "name": "vision",
+      "models": [
+        "HaMeR",
+        "Gaze-LLE",
+        "RF-DETR",
+        "VGGT-1B"
+      ],
+      "chips": [
+        0
+      ],
+      "role": "perception",
+      "stack": "reference"
+    },
+    {
+      "name": "speech",
+      "models": [
+        "Whisper large-v3",
+        "S2 Pro",
+        "MiniMax Music 3"
+      ],
+      "chips": [
+        1
+      ],
+      "role": "perception",
+      "stack": "reference"
+    },
+    {
+      "name": "llm",
+      "models": [
+        "jashansinghTT/gpt-oss-20b-blackhole-fast"
+      ],
+      "chips": [
+        2
+      ],
+      "role": null,
+      "stack": "reference"
+    },
+    {
+      "name": "xvla-base-p150",
+      "models": [
+        "changh95/xvla-base-p150"
+      ],
+      "chips": [
+        3
+      ],
+      "role": "policy",
+      "stack": null
+    }
+  ],
+  "free_chips": [],
+  "error": null,
+  "app": {
+    "running": true,
+    "url": "http://127.0.0.1:8710",
+    "version": "2.1.0b2",
+    "home": "/home/jashan/.tt-robotics",
+    "this_home": true,
+    "command": "tt robotics ui"
+  },
+  "ssh": null,
+  "try": [
+    {
+      "command": "tt robotics spec xvla-base-p150",
+      "argv": [
+        "tt",
+        "robotics",
+        "spec",
+        "xvla-base-p150"
+      ],
+      "why": "what the policy takes and returns"
+    },
+    {
+      "command": "tt robotics check xvla-base-p150",
+      "argv": [
+        "tt",
+        "robotics",
+        "check",
+        "xvla-base-p150"
+      ],
+      "why": "send it its demo request and check the answer"
+    },
+    {
+      "command": "tt robotics bench xvla-base-p150",
+      "argv": [
+        "tt",
+        "robotics",
+        "bench",
+        "xvla-base-p150"
+      ],
+      "why": "measure its latency"
+    }
+  ],
+  "newcomer": false,
+  "old_home": null,
+  "commands": {
+    "status": "tt robotics status",
+    "home": "tt robotics home",
+    "help": "tt robotics --help"
+  }
+}
+[exit 0, 0.6 s]
+## 3. U1 one home, the app it finds
+
+$ tt robotics status
+NAME            MODEL                                     ROLE        CHIPS  HEALTH  ENDPOINT                   UPTIME   GROUP
+xvla-base-p150  changh95/xvla-base-p150                   policy      3      ready   http://127.0.0.1:20000     1h 06m   -
+hamer           HaMeR                                     perception  0      ready   http://127.0.0.1:21000     92h 41m  vision (reference)
+gaze            Gaze-LLE                                  perception  0      ready   http://127.0.0.1:21001     92h 41m  vision (reference)
+rfdetr          RF-DETR                                   perception  0      ready   http://127.0.0.1:21002     92h 41m  vision (reference)
+vggt            VGGT-1B                                   perception  0      ready   http://127.0.0.1:21003     92h 41m  vision (reference)
+whisper         Whisper large-v3                          perception  1      ready   http://127.0.0.1:21010     92h 41m  speech (reference)
+s2pro           S2 Pro                                    -           1      ready   http://127.0.0.1:21011     92h 41m  speech (reference)
+music3          MiniMax Music 3                           -           1      ready   http://127.0.0.1:21012     92h 41m  speech (reference)
+llm             jashansinghTT/gpt-oss-20b-blackhole-fast  -           2      ready   http://127.0.0.1:21020/v1  92h 41m  (reference)
+   Reference app: running at http://127.0.0.1:8710
+   Free chips: none
+[exit 0, 0.6 s]
+
+$ tt robotics demo status
+ tt-robotics 2.1.0b2 (89faaab)
+ home       ~/.tt-robotics
+ app        running at http://127.0.0.1:8710 (pid 1996096)
+ recipe     default · 8 of 9 models answering · optional not served: gr00t
+ chip 0     vision   HaMeR, Gaze-LLE, RF-DETR, VGGT-1B          ready
+ chip 1     speech   Whisper large-v3, S2 Pro, MiniMax Music 3  ready
+ chip 2     llm      gpt-oss-20b                                ready
+ chip 3     gr00t    GR00T N1.7                                 blocked: tt-model-xvla-base-p150-default (xvla-base-p150) holds chip 3  (optional)  (not started by tt-robotics)
+ about      the reference app: an example of what the chips do together (teach a robot by showing it), not a product
+ licences   HaMeR/MANO and VGGT: non-commercial · S2 Pro: Fish Audio Research Licence
+[exit 0, 0.4 s]
+
+$ tt robotics home
+ home      ~/.tt-robotics
+ app       http://127.0.0.1:8710 · 2.1.0b2 · this home
+[exit 0, 0.3 s]
+
+$ tt robotics ui
+ ○ app     http://127.0.0.1:8710  already running
+http://127.0.0.1:8710
+[exit 0, 0.3 s]
+listening: 127.0.0.1:8710
+## 4. U3 preflight
+
+$ tt robotics serve changh95/xvla-base-p150 --device-id 3 --dry-run
+╭─ ✗ Chip 3 is held by xvla-base-p150 ─────────────────────────────────────────╮
+│                                                                              │
+│  chip 3: xvla-base-p150 (changh95/xvla-base-p150).                           │
+│  Nothing was started.                                                        │
+│  → Free chip 3: tt robotics stop xvla-base-p150                              │
+│  → Or let serve pick a free chip: tt robotics serve changh95/xvla-base-p150  │
+│                                                                              │
+╰──────────────────────────────────────────────────────────────────────────────╯
+[exit 1, 0.9 s]
+
+$ tt robotics serve changh95/GR00T-N1.6-3B-p150 --dry-run
+╭─ ✗ No free chip for changh95/GR00T-N1.6-3B-p150 ─────────────────────────────╮
+│                                                                              │
+│  It needs 1 chip; chip 0: vision (tt-robotics/cohost-vision); chip 1:        │
+│  speech (jashansinghTT/cohost-speech-blackhole); chip 2: llm                 │
+│  (jashansinghTT/gpt-oss-20b-blackhole-fast); chip 3: xvla-base-p150          │
+│  (changh95/xvla-base-p150).                                                  │
+│  Nothing was started.                                                        │
+│  → Free chip 0: tt robotics stop vision                                      │
+│  → Free chip 1: tt robotics stop speech                                      │
+│  → Free chip 2: tt robotics stop llm                                         │
+│  → Free chip 3: tt robotics stop xvla-base-p150                              │
+│  → See what runs: tt robotics status                                         │
+│                                                                              │
+╰──────────────────────────────────────────────────────────────────────────────╯
+[exit 1, 0.9 s]
+
+$ tt robotics serve changh95/GR00T-N1.6-3B-p150 --device-id 0 --port 20000 --dry-run
+╭─ ✗ Chip 0 is held by vision, port 20000 by xvla-base-p150 ───────────────────╮
+│                                                                              │
+│  chip 0: vision (tt-robotics/cohost-vision); chip 3 and port 20000:          │
+│  xvla-base-p150 (changh95/xvla-base-p150).                                   │
+│  Nothing was started.                                                        │
+│  → Free chip 0: tt robotics stop vision                                      │
+│  → Free chip 3 and port 20000: tt robotics stop xvla-base-p150               │
+│  → Or let serve pick a free chip and port: tt robotics serve                 │
+│  changh95/GR00T-N1.6-3B-p150                                                 │
+│                                                                              │
+╰──────────────────────────────────────────────────────────────────────────────╯
+[exit 1, 1.0 s]
+GET /serve/preflight: False no_free_chip [(0, 'vision', 'tt robotics stop vision'), (1, 'speech', 'tt robotics stop speech'), (2, 'llm', 'tt robotics stop llm'), (3, 'xvla-base-p150', 'tt robotics stop xvla-base-p150')]
+docker unchanged
+## 5a. U5 short verbs
+
+$ tt robotics demo ingest --help
+                                                                                
+ Usage: tt robotics demo ingest [OPTIONS] {video}                               
+                                                                                
+ Upload a video and turn it into a skill: hands, gaze and parts, the steps and  
+ the why, a 3D check.                                                           
+                                                                                
+╭─ Arguments ──────────────────────────────────────────────────────────────────╮
+│ *    video      <path>  The video of the expert doing the task. [required]   │
+╰──────────────────────────────────────────────────────────────────────────────╯
+╭─ Options ────────────────────────────────────────────────────────────────────╮
+│ --title            <str>   The skill's name (kept; without it the writer     │
+│                            names the skill).                                 │
+│ --expert           <str>   The expert in the video (a name).                 │
+│ --consent          <bool>  The expert agrees to their motion data being used │
+│                            (needed to export it).                            │
+│ --detach           <bool>  Start processing and return; follow it with       │
+│                            `logs`.                                           │
+│ --json             <bool>  Print the result as JSON on stdout.               │
+│ --help     -h      <bool>  Show this message and exit.                       │
+╰──────────────────────────────────────────────────────────────────────────────╯
+
+[exit 0, 0.3 s]
+
+$ tt robotics demo run --help
+                                                                                
+ Usage: tt robotics demo run [OPTIONS] {target}                                 
+                                                                                
+ Run every stage: the skill (from a video), the task check, a dataset, training 
+ and evaluation.                                                                
+                                                                                
+ One job in the app (the web UI's "Run remaining steps" is the same job); this  
+ follows its log.                                                               
+                                                                                
+╭─ Arguments ──────────────────────────────────────────────────────────────────╮
+│ *    target      <str>  A video to make a skill from, or an existing skill   │
+│                         id.                                                  │
+│                         [required]                                           │
+╰──────────────────────────────────────────────────────────────────────────────╯
+╭─ Options ────────────────────────────────────────────────────────────────────╮
+│ --preset           <str>   realistic (1,000 episodes, 20k steps x 3 seeds)   │
+│                            or quick.                                         │
+│                            [default: realistic]                              │
+│ --from             <str>   Start at this step (skill, task, dataset, train,  │
+│                            eval); later steps use the newest results of the  │
+│                            earlier ones.                                     │
+│ --title            <str>   For a video: the skill's name.                    │
+│ --expert           <str>   For a video: the expert in it.                    │
+│ --consent          <bool>  For a video: the expert agrees to their motion    │
+│                            data being used.                                  │
+│ --detach           <bool>  Start the run and return; follow it with `logs`.  │
+│ --json             <bool>  Print the result as JSON on stdout.               │
+│ --help     -h      <bool>  Show this message and exit.                       │
+╰──────────────────────────────────────────────────────────────────────────────╯
+
+[exit 0, 0.3 s]
+## 7. U7 docs' read-only steps (first-steps.md, demo.md)
+
+$ tt robotics list
+ ✓ tt's model catalog  17 robotics models for p300x2
+MODEL                                  NAME                               ROLE        HARDWARE     CACHED  VERIFIED
+changh95/diffusion-planner-p150        diffusion planner                  policy      p150         no      unverified
+changh95/GR00T-N1.5-3B-p150            GR00T N1.5 3B                      policy      p150         yes     ✓ verified
+changh95/GR00T-N1.6-3B-p150            GR00T N1.6 3B                      policy      p150         yes     ✓ verified
+changh95/GR00T-N1.7-3B-p150            GR00T N1.7 3B                      policy      p150         yes     ✓ verified
+changh95/meteor-p150                   meteor                             policy      p150         no      unverified
+changh95/pi05-base-p150                pi05 base                          policy      p150         no      unverified
+changh95/pi05-base-p300x2              pi05 base                          policy      p300,p300x2  no      unverified
+changh95/rdt2-base-p150                rdt2 base                          policy      p150         no      unverified
+changh95/RLDX-1-PT-IMG-p150            RLDX 1 PT IMG                      policy      p150         no      ✓ verified
+changh95/RLDX-1-PT-p150                RLDX 1 PT                          policy      p150         no      ✓ verified
+changh95/vla-jepa-base-p150            vla jepa base                      policy      p150         no      unverified
+changh95/xvla-base-p150                xvla base                          policy      p150         yes     ✓ verified
+changh95/hamer-p150                    HaMeR                              perception  p150         yes     ✓ verified
+changh95/gaze-lle-p150                 Gaze-LLE                           perception  p150         yes     ✓ verified
+changh95/rf-detr-p150                  RF-DETR                            perception  p150         yes     ✓ verified
+changh95/vggt-1b-p150                  VGGT-1B                            perception  p150         yes     ✓ verified
+jashansinghTT/cohost-speech-blackhole  Whisper large-v3 (Speech co-host)  perception  p150         yes     unverified
+   An unverified bundle asks for confirmation before it serves (--yes skips it).
+   From tt model list --include-unverified --json --hw p300x2, read 5m 13s ago (--refresh reads it again).
+→ Serve one: tt robotics serve MODEL
+[exit 0, 0.3 s]
+
+$ tt robotics spec
+xvla-base-p150  http://127.0.0.1:20000  (contract: reduced)
+  X-VLA (lerobot/xvla-base): Florence-2 + SoftPromptedTransformer VLA, base checkpoint
+
+Cameras (3)
+  image   1 frame · any size, sides 8-4096 px
+  image2  1 frame · any size, sides 8-4096 px
+  image3  1 frame · any size, sides 8-4096 px
+
+State (8 values)
+  state    8  robot proprio state, 8 values (the server takes 1 to 20)
+
+Instruction
+  free text
+
+Actions (30 per chunk)
+  actions   20  raw model space (ee6d: two slots of xyz 3, rotation 6, gripper 1), not robot units
+
+Notes
+  · Base (non-fine-tuned) checkpoint: no dataset stats ship, so actions are raw model-space ee6d values (xyz, 6-D rotation, gripper, padding) and are not directly usable on a robot.
+  · num_denoising_steps=1 costs <0.05% open-loop PCC vs 10 steps; closed-loop use usually wants 4-10.
+  · X-VLA through TT-Robotics' adapter (reduced contract): its server does not publish structured inputs or a demo.
+  · timing_ms.device is X-VLA's timing_ms.inference: the policy call, including the vision encoder on the host CPU.
+  · The demo request is made by the adapter (a grey frame in every view, zero state); there is no expected output.
+
+→ tt robotics check http://127.0.0.1:20000
+[exit 0, 0.6 s]
+
+$ tt robotics check
+✓ xvla-base-p150  http://127.0.0.1:20000  (contract: reduced)
+  request   the server's demo request
+  actions   actions 30x20
+  finite    yes
+  expected  none shipped by the server
+  timing    client 107.82 ms · server 106.07 ms · device 103.7 ms
+  · X-VLA through TT-Robotics' adapter (reduced contract): its server does not publish structured inputs or a demo.
+  · timing_ms.device is X-VLA's timing_ms.inference: the policy call, including the vision encoder on the host CPU.
+  · The demo request is made by the adapter (a grey frame in every view, zero state); there is no expected output.
+  payload   ~/.tt-robotics/data/policy/predict-127.0.0.1-20000.json
+[exit 0, 0.7 s]
+
+$ tt robotics bench
+ ✓ 50 queries back to back to http://127.0.0.1:20000  5.7s
+✓ xvla-base-p150  http://127.0.0.1:20000  (contract: reduced)
+  50 queries back to back (9.34/s), 0 error(s)
+  latency ms        p50      p95      max
+  client          106.3    113.0    122.6
+  server          104.3    110.2    111.2
+  device          102.2    107.9    109.1
+  control     8.85 fresh chunks/s of 30 actions; executing 30 per chunk keeps up with 266 actions/s (pipelined)
+  · X-VLA through TT-Robotics' adapter (reduced contract): its server does not publish structured inputs or a demo.
+  · timing_ms.device is X-VLA's timing_ms.inference: the policy call, including the vision encoder on the host CPU.
+  · The demo request is made by the adapter (a grey frame in every view, zero state); there is no expected output.
+[exit 0, 6.3 s]
+
+$ tt robotics demo open
+http://127.0.0.1:8710
+   TT-Robotics 2.1.0b2 · home /home/jashan/.tt-robotics
+[exit 0, 0.3 s]
+
+$ tt robotics home migrate --dry-run
+Nothing to migrate: there is no ~/.tacit here.
+[exit 0, 0.3 s]
+Mon Dec 14 20:28:32 UTC 2026
+
+## 5b. U5 the long form (20:37:41)
+$ tt robotics demo skill ingest --help
+                                                                                                    
+ Usage: tt robotics demo skill ingest [OPTIONS] {video}                                             
+                                                                                                    
+ Upload a video and turn it into a skill: hands, gaze and parts, the steps and the why, a 3D check. 
+[exit 1]
+$ tt robotics demo skill ingest --help > /dev/null   (untruncated: head above closes the pipe)
+[exit 0]

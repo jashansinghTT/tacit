@@ -1,0 +1,144 @@
+# r2 walk, Mon Dec 14 07:42:37 PM UTC 2026, tt-robotics 2.1.0b1 (6a3df73); TT_ROBOTICS_ vars: 1; SSH_CONNECTION set: yes
+## README quick start, GUIDE 'Start here', first-steps step 0
+
+$ tt robotics
+# 19:42:37Z
+TT-Robotics 2.1.0b1 (6a3df73) · robot policies on Tenstorrent
+
+Running on this box
+  chip 0  vision          HaMeR, Gaze-LLE, RF-DETR, VGGT-1B          reference app
+  chip 1  speech          Whisper large-v3, S2 Pro, MiniMax Music 3  reference app
+  chip 2  llm             jashansinghTT/gpt-oss-20b-blackhole-fast   reference app
+  chip 3  xvla-base-p150  changh95/xvla-base-p150                    policy
+  Free chips: none · health and endpoints: tt robotics status
+
+Web app
+  http://127.0.0.1:8710
+  From your laptop: ssh -L 8710:127.0.0.1:8710 jashan@<box>, then open http://127.0.0.1:8710
+
+Try
+  tt robotics spec xvla-base-p150   what the policy takes and returns
+  tt robotics check xvla-base-p150  send it its demo request and check the answer
+  tt robotics bench xvla-base-p150  measure its latency
+
+Every command: tt robotics --help
+[exit 0]
+
+$ env -u SSH_CONNECTION tt robotics | sed -n "/^Web app/,/^$/p"
+# 19:42:38Z
+Web app
+  http://127.0.0.1:8710
+
+[exit 0]
+
+$ tt robotics --json | python3 -c "import json,sys; d=json.load(sys.stdin); print(sorted(d))"
+# 19:42:38Z
+['app', 'commands', 'commit', 'error', 'free_chips', 'newcomer', 'running', 'ssh', 'try', 'version']
+[exit 0]
+## first-steps step 2
+
+$ tt robotics status | tail -2
+# 19:42:39Z
+   Reference app: running at http://127.0.0.1:8710
+   Free chips: none
+music3          MiniMax Music 3                           -           1      ready   http://127.0.0.1:21012     91h 56m  speech (reference)
+llm             jashansinghTT/gpt-oss-20b-blackhole-fast  -           2      ready   http://127.0.0.1:21020/v1  91h 56m  (reference)
+[exit 0]
+
+$ tt robotics serve changh95/xvla-base-p150 --device-id 3
+# 19:42:40Z
+╭─ ✗ Chip 3 is held by xvla-base-p150 ─────────────────────────────────────────╮
+│                                                                              │
+│  chip 3: xvla-base-p150 (changh95/xvla-base-p150).                           │
+│  Nothing was started.                                                        │
+│  → Free chip 3: tt robotics stop xvla-base-p150                              │
+│  → Or let serve pick a free chip: tt robotics serve changh95/xvla-base-p150  │
+│                                                                              │
+╰──────────────────────────────────────────────────────────────────────────────╯
+[exit 1]
+
+$ tt robotics serve changh95/xvla-base-p150 --dry-run
+# 19:42:40Z
+╭─ ✗ No free chip for changh95/xvla-base-p150 ─────────────────────────────────────────────────────────────────────────╮
+│                                                                                                                      │
+│  It needs 1 chip; chip 0: vision (tt-robotics/cohost-vision); chip 1: speech                                         │
+│  (jashansinghTT/cohost-speech-blackhole); chip 2: llm (jashansinghTT/gpt-oss-20b-blackhole-fast); chip 3:            │
+│  xvla-base-p150 (changh95/xvla-base-p150).                                                                           │
+│  Nothing was started.                                                                                                │
+│  → Free chip 0: tt robotics stop vision                                                                              │
+│  → Free chip 1: tt robotics stop speech                                                                              │
+│  → Free chip 2: tt robotics stop llm                                                                                 │
+│  → Free chip 3: tt robotics stop xvla-base-p150                                                                      │
+│  → See what runs: tt robotics status                                                                                 │
+│                                                                                                                      │
+╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+[exit 1]
+## demo.md: open it, the home, see what it runs
+
+$ tt robotics demo open
+# 19:42:41Z
+http://127.0.0.1:8710
+   TT-Robotics 2.1.0b1 · home /home/jashan/.tt-robotics
+   From your laptop: ssh -L 8710:127.0.0.1:8710 jashan@<box>, then open http://127.0.0.1:8710
+[exit 0]
+
+$ env -u SSH_CONNECTION tt robotics demo open
+# 19:42:42Z
+http://127.0.0.1:8710
+   TT-Robotics 2.1.0b1 · home /home/jashan/.tt-robotics
+[exit 0]
+
+$ tt robotics ui
+# 19:42:42Z
+ ○ app     http://127.0.0.1:8710  already running
+http://127.0.0.1:8710
+   From your laptop: ssh -L 8710:127.0.0.1:8710 jashan@<box>, then open http://127.0.0.1:8710
+[exit 0]
+
+$ tt robotics home
+# 19:42:42Z
+ home      ~/.tt-robotics
+ app       http://127.0.0.1:8710 · 2.1.0b1 · this home
+[exit 0]
+
+$ tt robotics home migrate --dry-run
+# 19:42:43Z
+Nothing to migrate: there is no ~/.tacit here.
+[exit 0]
+
+$ tt robotics demo status
+# 19:42:43Z
+ tt-robotics 2.1.0b1 (6a3df73)
+ home       ~/.tt-robotics
+ app        running at http://127.0.0.1:8710 (pid 941394)
+ recipe     default · 8 of 9 models answering · optional not served: gr00t
+ chip 0     vision   HaMeR, Gaze-LLE, RF-DETR, VGGT-1B          ready
+ chip 1     speech   Whisper large-v3, S2 Pro, MiniMax Music 3  ready
+ chip 2     llm      gpt-oss-20b                                ready
+ chip 3     gr00t    GR00T N1.7                                 blocked: tt-model-xvla-base-p150-default (xvla-base-p150) holds chip 3  (optional)  (not started by tt-robotics)
+ about      the reference app: an example of what the chips do together (teach a robot by showing it), not a product
+ licences   HaMeR/MANO and VGGT: non-commercial · S2 Pro: Fish Audio Research Licence
+[exit 0]
+
+$ tt robotics demo ingest --help | sed -n 2,4p; tt robotics demo run --help | grep -- --preset
+# 19:42:43Z
+ Usage: tt robotics demo ingest [OPTIONS] {video}                                                                       
+                                                                                                                        
+ Upload a video and turn it into a skill: hands, gaze and parts, the steps and the why, a 3D check.                     
+│ --preset           <str>   realistic (1,000 episodes, 20k steps x 3 seeds) or quick. [default: realistic]            │
+[exit 0]
+
+$ docker ps --format "{{.Names}}" | sort
+# 19:42:44Z
+tt-model-cohost-speech-blackhole-p150.speech
+tt-model-cohost-vision-p150.vision
+tt-model-gpt-oss-20b-blackhole-fast-p150.llm
+tt-model-xvla-base-p150-default
+tt_studio_agent_prod
+tt_studio_app_open-webui
+tt_studio_backend_api_prod
+tt_studio_chroma_prod
+tt_studio_docker_control
+tt_studio_frontend_prod
+tt_studio_litellm
+[exit 0]

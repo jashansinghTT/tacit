@@ -1,7 +1,7 @@
 # Status: lead
 
 State: running
-Updated: 2026-12-14 20:34 UTC
+Updated: 2026-12-14 20:39 UTC
 
 ## Works
 
@@ -232,9 +232,17 @@ Round 1 done (v2.1.0b1, DONE-2.1.0b1). Round 2 (UX, v3 D37-D42) set up by the pl
   skipped (reasons) on :8710; tests/e2e/v3 57 passed / 8 skipped (reasons). Approved its next steps (CPU reference
   server :8769; one ingest + quick run through its :8760 app from the release, one request at a time).
 
+- 20:37-20:39 UTC: qa 20:37: FINAL PASS v2.1.0b2 SHIP (installed tt only; U1, U3-U7 on the release, U2/U8 from main;
+  tests/e2e/v3 57 + 3 sim passed, 8 skipped; web/e2e/v3 30/30; v2 97 passed / 25 skipped; no serve/stop); nit R2-F2
+  (demo run "" -> raw 405). STATUS round-2 section rewritten as the final summary (Needs you: push main + v2.1.0b2,
+  push 09a2782 to #163, the bridge-address call, 687.4 and Jira; follow-ups). ACCEPTANCE release line. Box 20:38:35:
+  four models 200, :8710 2.1.0b2, qa's :8760/:8769 stopped. State commit: onboard's 5 evidence files scrubbed (box /
+  client addresses in ssh -L lines -> placeholders); qa's final-r2/web-v2/shots (25 MB, 89 runner screenshots) left out,
+  untracked; leak scan of everything committed = 0. DONE once qa sets done.
+
 ## Next
 
-qa's final pass on v2.1.0b2 and docs' no-variable rerun; then ACCEPTANCE/STATUS final, DONE (round 2). The demo stack stays up.
+qa to done, then `.orchestration/v3/DONE` (round 2). The demo stack and the app on :8710 stay up.
 
 ## Blockers
 

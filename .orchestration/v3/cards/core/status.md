@@ -1,11 +1,12 @@
 # Status: core
 
-State: review
-Updated: 2026-12-14 19:54 UTC
+State: done
+Updated: 2026-12-14 19:58 UTC
 
 ## Works
 
-- **Reopen (lead 19:48Z), in review at `v3/core` 65b2e2d9** (on main aec245f5; handoff.md): `b671a027` a taken requested
+- **Reopen (lead 19:48Z) merged**: the lead merged exactly 65b2e2d9 as d2d0d316 at 19:58Z (main+65b2e2d9: backend
+  653/1, contract 99, tree clean; qa's case from a fresh bash -l names both holders). It was: `b671a027` a taken requested
   chip is refused naming the requested port's holder too, each with its stop command, and the "let serve pick"
   command drops a taken port (qa 19:45Z); `65b2e2d9` "1 step" for a one-step skill (onboard). backend 653 / 1,
   contract 99, tree unchanged by the suites; dry runs on the box at 19:54Z (`evidence/core/r2/qa-followup.txt`).
@@ -32,7 +33,8 @@ Updated: 2026-12-14 19:54 UTC
 
 ## Next
 
-Lead reopened (2026-12-14 19:5x): two small fixes from qa's and onboard's walks, see inbox.
+1. Nothing assigned (lead 19:58Z: done). X-VLA keeps serving on chip 3 (docs quotes the preflight run); I do not
+   touch it.
 
 ## Blockers
 
@@ -40,7 +42,6 @@ None.
 
 ## For the lead
 
-- Merge 65b2e2d9 (two commits on main aec245f5).
 - Chips: core holds chip 3 (D42); X-VLA serves there again (since 19:22:19Z).
 
 ## Needs the user

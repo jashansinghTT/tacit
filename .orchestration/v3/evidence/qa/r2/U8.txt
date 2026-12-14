@@ -1,0 +1,8 @@
+U8, qa's worktree on main 539647b (+ qa's test commits), 2026-12-14:
+19:51-19:54 UTC first run: backend/tests 15 failed / 632 passed (all needing the MediaPipe models), tests/contract 99 passed;
+  git status after: clean; no cache/. The 15 failures were qa's: CONTRIBUTING.md:95 says to run `tt-robotics setup`
+  first (the backend tests need data/models), and this fresh worktree had never run it.
+19:57 UTC `.venv/bin/tt-robotics demo setup` (MediaPipe models + samples into the ignored data/).
+19:57-20:00 UTC backend/tests: 647 passed, 1 skipped. git status: clean. ls cache/: none.  => U8 PASS (independently).
+Nit (docs/CONTRIBUTING): line 95 names the old top-level `tt-robotics setup`; the command is `tt-robotics demo setup`
+  (the old name still works for one release and prints its new name).

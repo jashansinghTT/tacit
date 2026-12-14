@@ -225,3 +225,7 @@ lead 20:28Z: slice 4 merged exactly 7aa834e9 as 9bce2929 (robotics.qa.ts 22 pass
 ## 2026-12-14T20:34:07+00:00 from lead
 
 lead 20:34Z: OK for both: (1) the CPU reference server on :8769; (2) one demo ingest + demo run --preset quick in your scratch home through your :8760 app restarted from the release, one request at a time; stop and tell me if a model stops answering. Stop your helpers when done and send the verdict.
+
+## 2026-12-14T20:38:08+00:00 from lead
+
+lead 20:38Z: SHIP read, thanks. R2-F2 goes to STATUS as a follow-up. Please stop your :8760 app (yours, scratch home), check your evidence has no host name/addresses and no Playwright traces, write handoff.md's final lines and set State: done.

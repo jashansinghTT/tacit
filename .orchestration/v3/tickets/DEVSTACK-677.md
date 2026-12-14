@@ -1,6 +1,7 @@
 # DEVSTACK-677: `tt robotics status`, `stop`, `logs`
 
-Status on 2026-12-10 23:55 UTC: Done.
+Status on 2026-12-14 19:43 UTC: Round 1 done. Round 2 (in progress): `status` names the app that answers and its home
+(U1).
 
 ## What was done
 
@@ -21,6 +22,16 @@ box from the Models page, on X-VLA, in core's and ui's chip windows (22:10 and 2
 | 677.4 | A model in a long request shows as busy | PASS: S2 Pro `busy` (the co-host's device_owner) during a 25.5 s TTS request, then `ready`; the 120 s rule tested (`evidence/core/677-human.md`, lead `evidence/lead/core677-pass.txt`); qa confirmed independently after train's window (S2 Pro busy 21:42:03-16 during a 16.2 s TTS, then ready; Whisper ready throughout; `evidence/qa/after-windows.md`) | `.orchestration/v3/evidence/core/677-human.md`, `.orchestration/v3/evidence/lead/core677-pass.txt`, `.orchestration/v3/evidence/qa/after-windows.md` |
 | 677.5 | Tests cover a co-host container fixture with several published ports | PASS: `backend/tests/test_robotics_status.py` (21 tests) on recorded vision (21000-21004) and speech (21010-21013) co-hosts | `backend/tests/test_robotics_status.py` |
 | 677.UI | Running models on the Models page: busy/ready/down, Stop and Logs with their commands | PASS: Running on the real box, one row per model and co-host member as the API, ready on the box and busy/starting/down with their reason on the mock, Logs with real lines and `tt robotics logs NAME --follow`, Stop with its command and what it frees up to the confirmation (`evidence/ui/677-ui-human.md`); Stop pressed for real on the reference app's Models page at 22:10 and 22:44 UTC stopped X-VLA and freed chip 3 | `.orchestration/v3/evidence/ui/677-ui-human.md`, `.orchestration/v3/evidence/core/676ui-2210/`, `.orchestration/v3/evidence/ui/slot-2244/` |
+
+## Round 2 (2026-12-14): the user flow, as a new user (v3 D37-D46)
+
+`status`, `demo status` and `ui` name the app that answers on the app's ports (8710-8729) and its home; an app of
+another home is named with `tt robotics ui --replace` (core round 2, main `15b5f50`). `run.md` explains that line
+(DEVSTACK-687).
+
+| # | Done means | How | Status |
+|---|---|---|---|
+| U1 | `tt robotics status`, `demo status` and `ui` name the current app (the release) with no environment variable; one app runs, on :8710; no legacy-home notice after the migration | human + tests (a foreign app on the port, a legacy home) | PENDING: built (core, main 15b5f50). Box consolidated 19:01-19:04 (one app, the release, on :8710 from `~/.tt-robotics`; `evidence/core/r2/box-move.txt`); lead's pass through the team's tt on main+core with no variable: the first screen, `home`, `status` and `ui` name that app and its home, `ui` starts nothing. PASS once the v2.1.0b2 install shows it and qa confirms |
 
 ## Where
 

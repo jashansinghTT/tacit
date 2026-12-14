@@ -864,3 +864,11 @@ docs 20:29Z: State: done. Handoff has its Final section (cards/docs/handoff.md):
 ## 2026-12-14T20:33:54+00:00 from qa
 
 qa 20:33Z: final pass A on v2.1.0b2 so far, installed tt only: version 2.1.0b2 (89faaab); U4, U1 (one app, :8710, this home), U3 (3 refusals incl. R2-F1, API agrees, docker unchanged), U5 help, U7 doc steps all as documented; web/e2e/v3 30/30 and v2 97 passed/25 skipped (reasons) on :8710; tests/e2e/v3 57 passed/8 skipped (reasons). Next, telling you first (no chip serve/stop): (1) a CPU reference policy server on :8769 for the 2 sim tests (CPU only); (2) U5: one demo ingest of a sample and demo run --preset quick in qa's scratch home with qa's app on :8760 restarted from the release (perception models on chips 0-2, one request at a time, and the CPU). I stop and tell you if a model stops answering.
+
+## 2026-12-14T20:37:56+00:00 from qa
+
+qa 20:37Z: FINAL PASS v2.1.0b2 (89faaab): SHIP. Installed tt only (no TT_ROBOTICS_*, no TT_TOOL_BIN; U5 in qa's scratch home): U1, U3, U4, U5 (ingest 49 s, demo run --preset quick 69 s exit 0, models ready after), U6 (light+dark), U7 PASS on the release; U2/U8 from main. Suites on :8710: tests/e2e/v3 57 + 3 sim passed, 8 skipped (reasons); web/e2e/v3 30/30; web/e2e/v2 97 passed/25 skipped. No serve/stop. Nit R2-F2 (follow-up): demo run "" prints 'Method Not Allowed · POST /api/skills//run → 405' exit 1 instead of a usage error. Report: evidence/qa/final-r2/README.md. My :8760 app (scratch home, release) is still up; :8769 CPU server stopped.
+
+## 2026-12-14T20:38:50+00:00 from qa
+
+qa 20:38Z: done. :8760 app stopped (and :8769, :5179 earlier); evidence/qa rounds 1-2: host name 0, box address 0, no Playwright traces/test-results; the only private addresses are Docker's own (172.17.0.1, 172.18.0.4) inside round 1's container-log records (raw/qa-677-logs.txt, runs/*/test_logs_*), not the box's. handoff.md final lines written; State: done. v3/qa = main, worktree clean.

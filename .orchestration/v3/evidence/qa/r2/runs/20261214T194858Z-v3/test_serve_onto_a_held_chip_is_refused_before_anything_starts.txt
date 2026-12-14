@@ -1,0 +1,85 @@
+$ tt robotics serve changh95/xvla-base-p150 --device-id 3 --dry-run    # 20261214T194906Z, exit 1, 1.23 s
+╭─ ✗ Chip 3 is held by xvla-base-p150 ─────────────────────────────────────────╮
+│                                                                              │
+│  chip 3: xvla-base-p150 (changh95/xvla-base-p150).                           │
+│  Nothing was started.                                                        │
+│  → Free chip 3: tt robotics stop xvla-base-p150                              │
+│  → Or let serve pick a free chip: tt robotics serve changh95/xvla-base-p150  │
+│                                                                              │
+╰──────────────────────────────────────────────────────────────────────────────╯
+$ tt robotics serve changh95/xvla-base-p150 --device-id 3 --dry-run --json    # 20261214T194907Z, exit 1, 1.31 s
+{
+  "ok": false,
+  "error": {
+    "cause": "Chip 3 is held by xvla-base-p150",
+    "detail": "chip 3: xvla-base-p150 (changh95/xvla-base-p150).",
+    "evidence": "",
+    "consequence": "Nothing was started.",
+    "actions": [
+      {
+        "label": "Free chip 3",
+        "kind": "command",
+        "command": "tt robotics stop xvla-base-p150"
+      },
+      {
+        "label": "Or let serve pick a free chip",
+        "kind": "command",
+        "command": "tt robotics serve changh95/xvla-base-p150"
+      }
+    ],
+    "log_path": null
+  },
+  "preflight": {
+    "model": "changh95/xvla-base-p150",
+    "ok": false,
+    "picked": false,
+    "chips": [
+      3
+    ],
+    "port": null,
+    "need": {
+      "chips": 1,
+      "ports": 1
+    },
+    "summary": "Chip 3 is held by xvla-base-p150",
+    "holders": [
+      {
+        "chip": 3,
+        "port": null,
+        "name": "xvla-base-p150",
+        "model": "changh95/xvla-base-p150",
+        "container": "tt-model-xvla-base-p150-default",
+        "kind": "model",
+        "stop": "tt robotics stop xvla-base-p150"
+      }
+    ],
+    "reason": "chip_taken",
+    "error": {
+      "cause": "Chip 3 is held by xvla-base-p150",
+      "detail": "chip 3: xvla-base-p150 (changh95/xvla-base-p150).",
+      "consequence": "Nothing was started.",
+      "actions": [
+        {
+          "label": "Free chip 3",
+          "kind": "command",
+          "command": "tt robotics stop xvla-base-p150"
+        },
+        {
+          "label": "Or let serve pick a free chip",
+          "kind": "command",
+          "command": "tt robotics serve changh95/xvla-base-p150"
+        }
+      ]
+    },
+    "adds": [],
+    "command": "tt robotics serve changh95/xvla-base-p150 --device-id 3"
+  }
+}
+╭─ ✗ Chip 3 is held by xvla-base-p150 ─────────────────────────────────────────╮
+│                                                                              │
+│  chip 3: xvla-base-p150 (changh95/xvla-base-p150).                           │
+│  Nothing was started.                                                        │
+│  → Free chip 3: tt robotics stop xvla-base-p150                              │
+│  → Or let serve pick a free chip: tt robotics serve changh95/xvla-base-p150  │
+│                                                                              │
+╰──────────────────────────────────────────────────────────────────────────────╯

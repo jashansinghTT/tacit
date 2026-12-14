@@ -1,6 +1,6 @@
 # DEVSTACK-675: the `tt robotics` group and `tt robotics list`
 
-Status on 2026-12-10 23:51 UTC: Done.
+Status on 2026-12-14 19:43 UTC: Round 1 done. Round 2 (in progress): `tt robotics` alone prints a first screen (U4).
 
 ## What was done
 
@@ -23,6 +23,17 @@ release, and a `tt robotics` that waited for another install now runs it instead
 | 675.4 | `tt robotics list` and `tt model list` return the same data for the same model | PASS: 11 models compared on this box, 0 different (verified, cached, hardware) (`evidence/core/675-human.md`, lead `evidence/lead/core675-pass.txt`); `test_an_installed_bundle_is_one_row_with_tt_s_data` | `.orchestration/v3/evidence/core/675-human.md`, `.orchestration/v3/evidence/lead/core675-pass.txt` |
 | 675.5 | Tests cover the filter and the JSON shape | PASS: `backend/tests/test_robotics_list.py` (21 tests) | `backend/tests/test_robotics_list.py` |
 | 675.UI | The Models page lists the same rows, with the same verified marking, and shows the command | PASS: the Models list on main's real API shows the same 11 rows, ids and order as the API, Verified/Unverified at a glance, the catalog's tt command copyable (`evidence/ui/675-ui-human.md`; lead's look on the real backend `evidence/lead/ui-step1-real-home-light.png`, merged a729af3) | `.orchestration/v3/evidence/ui/675-ui-human.md`, `.orchestration/v3/evidence/lead/ui-step1-real-home-light.png` |
+
+## Round 2 (2026-12-14): the user flow, as a new user (v3 D37-D46)
+
+`tt robotics` with no arguments now prints a first screen: what runs on each chip, the web app's address with an `ssh
+-L` line when the shell came in over SSH, and three commands to try next; `--json` prints the same (GET
+`/api/robotics/first`), `--help` is unchanged (onboard slice 1, main `cc010f6`). The guide, first steps and the README
+open with it (DEVSTACK-687).
+
+| # | Done means | How | Status |
+|---|---|---|---|
+| U4 | `tt robotics` with no arguments prints the first screen: what runs, the URL, an `ssh -L` line over SSH, three commands to try | human (over SSH and not) + tests | PENDING: built in onboard slice 1 (main cc010f6). Lead's pass from a fresh `bash -l`: the first screen in 0.5 s with what runs by chip and three commands to try, `--help` byte-identical, `--json` as CONTRACT 3; from a checkout the app reads "Not running" and so no `ssh -L` line until core's app detection lands (onboard slice 2 reruns with no variable) |
 
 ## Where
 

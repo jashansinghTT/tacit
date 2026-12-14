@@ -171,6 +171,9 @@ fine-tuning on Tenstorrent hardware yet.
 
 ## Round 2 (2026-12-14): the user flow, as a new user (v3 D37-D42)
 
+Release v2.1.0b2 (local tag, 89faaab): qa's final pass on the installed release, as a new user with the installed tt
+only: SHIP (`evidence/qa/final-r2/README.md`); U1-U8 all PASS.
+
 Each row is checked from a plain `bash -l` on this box with only the team's tt on PATH (until tt-cli is released) and no
 `TT_ROBOTICS_*` variable, and in a real browser on the app at its default URL.
 

@@ -1,0 +1,37 @@
+# U4 supplement, Mon Dec 14 06:54:39 PM UTC 2026, v3/onboard 560339a
+# A stand-in for core's one-home slice (D38): this ONE run sets TT_ROBOTICS_HOME to the release's demo home, whose
+# app (2.1.0b1) answers on :8711, so the first screen has a running app of its own home to show. Read only.
+
+$ TT_ROBOTICS_HOME=~/.local/share/tt-robotics-v3/demo-home tt robotics
+# 18:54:39Z
+TT-Robotics 2.1.0b1 (560339a) · robot policies on Tenstorrent
+
+Running on this box
+  chip 0  vision          HaMeR, Gaze-LLE, RF-DETR, VGGT-1B          reference app
+  chip 1  speech          Whisper large-v3, S2 Pro, MiniMax Music 3  reference app
+  chip 2  llm             jashansinghTT/gpt-oss-20b-blackhole-fast   reference app
+  chip 3  xvla-base-p150  changh95/xvla-base-p150                    policy
+  Free chips: none · health and endpoints: tt robotics status
+
+Web app
+  http://127.0.0.1:8711
+  From your laptop: ssh -L 8711:127.0.0.1:8711 jashan@<box-ip>, then open http://127.0.0.1:8711
+
+Try
+  tt robotics spec xvla-base-p150   what the policy takes and returns
+  tt robotics check xvla-base-p150  send it its demo request and check the answer
+  tt robotics bench xvla-base-p150  measure its latency
+
+Every command: tt robotics --help
+[exit 0]
+
+$ (same, without SSH_CONNECTION) | sed -n /Web app/,/^$/p
+Web app
+  http://127.0.0.1:8711
+
+[exit 0]
+
+$ TT_ROBOTICS_HOME=… tt robotics --json | app, ssh
+{'running': True, 'url': 'http://127.0.0.1:8711', 'version': '2.1.0b1', 'command': 'tt robotics ui', 'home': '/home/jashan/.local/share/tt-robotics-v3/demo-home'}
+ssh -L 8711:127.0.0.1:8711 jashan@<box-ip>
+[exit 0]

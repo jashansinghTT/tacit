@@ -1,0 +1,122 @@
+Mon Dec 14 20:34:50 UTC 2026
+tt-robotics 2.1.0b2 (89faaab)
+ home      ~/.cache/tt-robotics-qa/home-8760
+ app       http://127.0.0.1:8710 · 2.1.0b2 · home ~/.tt-robotics
+   Replace another home's app with this home's: tt robotics ui --replace
+
+$ tt robotics demo ingest vase.mp4 --title "Arrange the vase" --expert "QA Expert" --consent
+Uploading vase.mp4 (4.5 MB) to http://127.0.0.1:8760
+Processing sk_2ee1f664
+▸ Decode the video: transcode for the browser, sample at 10 fps
+✓ Decode the video 1.1s: 1280x720, 44.5 s
+▸ Hands, gaze and parts (MediaPipe@cpu, HaMeR@0, Gaze-LLE@0, RF-DETR@0)
+  10 / 445 frames
+  60 / 445 frames
+  120 / 445 frames
+  180 / 445 frames
+  230 / 445 frames
+  280 / 445 frames
+  330 / 445 frames
+  390 / 445 frames
+✓ Hands, gaze and parts 18.6s: 445 frames
+▸ Find the steps: carried objects, hand activity and gaze
+✓ Find the steps 0.0s: 5 steps; objects: vase
+▸ Write steps, why and SOP (gpt-oss-20b@2)
+  steps, why notes and robot program written
+✓ Write steps, why and SOP 11.2s: "Arrange the vase"
+▸ 3D check (VGGT-1B@0)
+✓ 3D check 3.4s: score 0.90: verified
+▸ 3D twin: body, hands, gaze and parts in the rebuilt scene
+✓ 3D twin 0.1s: 445 frames, 60000 points
+▸ Narration (S2 Pro@1)
+  1 / 2 lines
+  2 / 2 lines
+✓ Narration 14.1s: 2 of 2 lines now, the rest in the background
+▸ Ready
+✓ Ready 0.0s: 1 steps, verification verified
+Done
+Skill sk_2ee1f664 is ready: http://127.0.0.1:8760/skills/sk_2ee1f664
+   “Arrange the vase” · 1 step · 3D check verified · 0.90
+Next: tt robotics demo run sk_2ee1f664 --preset quick
+   the task check, a dataset, training and evaluation in one job: minutes on the CPU (--preset realistic: 10-15 minutes)
+[exit 0, 49 s]
+
+$ tt robotics demo run  --preset quick
+╭─ ✗ Method Not Allowed ────────╮
+│                               │
+│  POST /api/skills//run → 405  │
+│                               │
+╰───────────────────────────────╯
+[exit 1, 1 s]
+health after: ['ready']
+Mon Dec 14 20:35:41 UTC 2026
+
+### 20:35:51 (the script above passed an empty SKILL; the id from the ingest's Next: line)
+$ tt robotics demo run sk_2ee1f664 --preset quick
+Run job_ef426f4a: tt robotics demo run sk_2ee1f664 --preset quick
+▸ Check the task
+  job job_bfa5e3c8: tt robotics demo task check sk_2ee1f664
+  ▸ Scripted expert per split (MuJoCo@cpu): scripted expert, 20 episodes per split
+    1/80 episodes
+    68/80 episodes
+    80/80 episodes
+  ✓ Scripted expert per split 3.7s: train 20/20, val 20/20, test_id 20/20, test_ood 20/20
+  Done
+✓ Check the task 3.8s: job_bfa5e3c8
+▸ Build a dataset
+  job job_992f3ec9: tt robotics demo dataset build sk_2ee1f664 --preset quick
+  ▸ Generate demonstrations (MuJoCo@cpu): 200 episodes on 6 workers
+    1/200 episodes, 1 kept
+    91/200 episodes, 87 kept
+    174/200 episodes, 165 kept
+    200/200 episodes, 186 kept
+  ✓ Generate demonstrations 7.1s: 186/200 kept
+  ▸ Validate the LeRobot dataset: LeRobot v3.0 layout
+  ✓ Validate the LeRobot dataset 0.0s: valid
+  Done
+✓ Build a dataset 7.3s: job_992f3ec9
+▸ Train a policy
+  job job_29665577: tt robotics demo train ds_7c7906bc --preset quick
+  ▸ Train the policy (PyTorch@cpu, MuJoCo@cpu): 5000 steps x 1 seeds
+    seed 0 100/5000 loss 0.2044
+    seed 0 400/5000 loss 0.0526
+    seed 0 700/5000 loss 0.0477
+    seed 0 1000/5000 loss 0.0453
+    seed 0 1300/5000 loss 0.0429
+    seed 0 1600/5000 loss 0.0419
+    seed 0 1900/5000 loss 0.0413
+    seed 0 2200/5000 loss 0.0407
+  seed 0 step 2500: validation loss 0.0461, simulated validation 16/20 = 80% (95% CI 58.4-91.9)
+    seed 0 2500/5000 loss 0.0396
+    seed 0 2800/5000 loss 0.0381
+    seed 0 3100/5000 loss 0.0376
+    seed 0 3400/5000 loss 0.0363
+    seed 0 3700/5000 loss 0.0363
+    seed 0 4000/5000 loss 0.0351
+    seed 0 4300/5000 loss 0.0345
+    seed 0 4600/5000 loss 0.0340
+    seed 0 4900/5000 loss 0.0334
+  seed 0 step 5000: validation loss 0.0493, simulated validation 17/20 = 85% (95% CI 64.0-94.8)
+    seed 0 5000/5000 loss 0.0339
+  ✓ Train the policy 51.3s: best seed 0 @ step 5000, sim-val 17/20 = 85% (95% CI 64.0-94.8)
+  Done
+✓ Train a policy 51.5s: job_29665577
+▸ Evaluate against the scripted expert
+  job job_845cc342: tt robotics demo eval tr_c9ff3d84 --skill sk_2ee1f664 --baseline scripted --preset quick
+  ▸ Evaluate in simulation (MuJoCo@cpu, TT-Robotics-BC@cpu): test_id: 50 episodes each, paired with scripted
+    1/100 episodes
+    69/100 episodes
+    100/100 episodes
+  ✓ Evaluate in simulation 4.5s: test_id 38/50 = 76% (95% CI 62.6-85.7)
+  Done
+✓ Evaluate against the scripted expert 4.8s: job_845cc342
+Next: tt robotics demo export ds_7c7906bc --format lerobot · tt robotics demo deploy tr_c9ff3d84
+Done
+
+Skill sk_2ee1f664 is ready: http://127.0.0.1:8760/skills/sk_2ee1f664
+   “Arrange the vase” · 1 step · 3D check verified · 0.90
+Split    N   Success   95% CI     Baseline  Paired diff  McNemar p  Top failure
+test-id  50  38 (76%)  62.6-85.7  49/50     -22 pts      <0.001     timed out during place vase x10
+[exit 0, 69 s]
+health after: ['ready']
+Mon Dec 14 20:37:00 UTC 2026

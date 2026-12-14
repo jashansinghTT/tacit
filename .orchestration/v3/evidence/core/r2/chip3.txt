@@ -1,0 +1,134 @@
+### 19:21:00Z  $ docker ps --format "{{.Names}}\t{{.Status}}" | grep tt-model; curl -s -m 5 -o /dev/null -w "20000 /health %{http_code}\n" http://127.0.0.1:20000/health
+(env: 0 TT_ROBOTICS_/TACIT_ variables)
+tt-model-gpt-oss-20b-blackhole-fast-p150.llm	Up 3 days (unhealthy)
+tt-model-cohost-speech-blackhole-p150.speech	Up 3 days
+tt-model-cohost-vision-p150.vision	Up 3 days
+tt-model-xvla-base-p150-default	Up 3 days
+20000 /health 200
+[exit 0]  19:21:00Z
+
+### 19:21:00Z  $ COLUMNS=200 $WT/tt-robotics serve changh95/xvla-base-p150 --device-id 3
+(env: 0 TT_ROBOTICS_/TACIT_ variables)
+╭─ ✗ Chip 3 is held by xvla-base-p150 ──────────────────────────────────────────╮
+│                                                                               │
+│  chip 3: xvla-base-p150 (changh95/xvla-base-p150). tt serve was not started.  │
+│  Nothing was started.                                                         │
+│  → Free chip 3: tt robotics stop xvla-base-p150                               │
+│  → Or let serve pick a free chip: tt robotics serve changh95/xvla-base-p150   │
+│                                                                               │
+╰───────────────────────────────────────────────────────────────────────────────╯
+[exit 1]  19:21:01Z
+
+### 19:21:01Z  $ COLUMNS=200 $WT/tt-robotics serve changh95/xvla-base-p150
+(env: 0 TT_ROBOTICS_/TACIT_ variables)
+╭─ ✗ No free chip for changh95/xvla-base-p150 ─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
+│                                                                                                                                                                                                      │
+│  It needs 1 chip; chip 0: vision (tt-robotics/cohost-vision); chip 1: speech (jashansinghTT/cohost-speech-blackhole); chip 2: llm (jashansinghTT/gpt-oss-20b-blackhole-fast); chip 3:                │
+│  xvla-base-p150 (changh95/xvla-base-p150).                                                                                                                                                           │
+│  Nothing was started.                                                                                                                                                                                │
+│  → Free chip 0: tt robotics stop vision                                                                                                                                                              │
+│  → Free chip 1: tt robotics stop speech                                                                                                                                                              │
+│  → Free chip 2: tt robotics stop llm                                                                                                                                                                 │
+│  → Free chip 3: tt robotics stop xvla-base-p150                                                                                                                                                      │
+│  → See what runs: tt robotics status                                                                                                                                                                 │
+│                                                                                                                                                                                                      │
+╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+[exit 1]  19:21:02Z
+
+### 19:21:02Z  $ COLUMNS=200 $WT/tt-robotics serve changh95/xvla-base-p150 --port 20000 --device-id 3 --dry-run --json | python3 -c "import json,sys; d=json.load(sys.stdin); p=d[\"preflight\"]; print(\"ok:\", d[\"ok\"], \"| reason:\", p[\"reason\"], \"| cause:\", d[\"error\"][\"cause\"], \"| holders:\", [(h[\"chip\"], h[\"name\"], h[\"stop\"]) for h in p[\"holders\"]])"
+(env: 0 TT_ROBOTICS_/TACIT_ variables)
+╭─ ✗ Chip 3 is held by xvla-base-p150 ──────────────────────────────────────────────────────╮
+│                                                                                           │
+│  chip 3: xvla-base-p150 (changh95/xvla-base-p150). tt serve was not started.              │
+│  Nothing was started.                                                                     │
+│  → Free chip 3: tt robotics stop xvla-base-p150                                           │
+│  → Or let serve pick a free chip: tt robotics serve changh95/xvla-base-p150 --port 20000  │
+│                                                                                           │
+╰───────────────────────────────────────────────────────────────────────────────────────────╯
+ok: False | reason: chip_taken | cause: Chip 3 is held by xvla-base-p150 | holders: [(3, 'xvla-base-p150', 'tt robotics stop xvla-base-p150')]
+[exit 0]  19:21:03Z
+
+### 19:21:15Z  $ X=$(mktemp -d /tmp/core-api-XXXX); TT_ROBOTICS_HOME=$X/home $WT/tt-robotics demo serve --port 18731 > $X/app.log 2>&1 & P=$!; for i in $(seq 60); do curl -s -m 1 http://127.0.0.1:18731/api/health >/dev/null && break; sleep 0.5; done; echo "scratch app pid $P"; curl -s -m 60 "http://127.0.0.1:18731/api/robotics/serve/preflight?model=changh95/xvla-base-p150&chips=3" | python3 -c "import json,sys; d=json.load(sys.stdin); print(\"GET preflight chips=3:\", d[\"ok\"], d[\"reason\"], [(h[\"chip\"], h[\"stop\"]) for h in d[\"holders\"]])"; curl -s -m 60 "http://127.0.0.1:18731/api/robotics/serve/preflight?model=changh95/xvla-base-p150" | python3 -c "import json,sys; d=json.load(sys.stdin); print(\"GET preflight:\", d[\"ok\"], d[\"reason\"], len(d[\"holders\"]), \"holders\")"; curl -s -m 120 -o $X/post.json -w "POST /serve -> %{http_code}\n" -H "content-type: application/json" -d "{\"model\": \"changh95/xvla-base-p150\", \"device_id\": 3, \"yes\": true}" http://127.0.0.1:18731/api/robotics/serve; python3 -c "import json; e=json.load(open(\"$X/post.json\"))[\"error\"]; print(e[\"code\"], \"|\", e[\"message\"], \"| detail.reason:\", e[\"detail\"].get(\"reason\"))"; curl -s -m 5 http://127.0.0.1:18731/api/jobs | python3 -c "import json,sys; d=json.load(sys.stdin); d=d.get(\"jobs\", d) if isinstance(d, dict) else d; print(\"jobs in the scratch app:\", len(d))"; kill $P; wait $P 2>/dev/null; echo "scratch app stopped"
+(env: 0 TT_ROBOTICS_/TACIT_ variables)
+scratch app pid 1133959
+GET preflight chips=3: False chip_taken [(3, 'tt robotics stop xvla-base-p150')]
+GET preflight: False no_free_chip 4 holders
+POST /serve -> 409
+already_running | changh95/xvla-base-p150 is already serving (tt-model-xvla-base-p150-default, chip 3). | detail.reason: None
+jobs in the scratch app: 0
+scratch app stopped
+[exit 0]  19:21:19Z
+
+### 19:21:33Z  $ X=$(mktemp -d /tmp/core-api-XXXX); TT_ROBOTICS_HOME=$X/home $WT/tt-robotics demo serve --port 18731 > $X/app.log 2>&1 & P=$!; for i in $(seq 60); do curl -s -m 1 http://127.0.0.1:18731/api/health >/dev/null && break; sleep 0.5; done; for body in "{\"model\": \"changh95/GR00T-N1.6-3B-p150\", \"device_id\": 3, \"yes\": true}" "{\"model\": \"changh95/GR00T-N1.6-3B-p150\", \"yes\": true}"; do echo "POST /serve $body"; curl -s -m 180 -o $X/post.json -w "  -> %{http_code}\n" -H "content-type: application/json" -d "$body" http://127.0.0.1:18731/api/robotics/serve; python3 -c "import json; d=json.load(open(\"$X/post.json\")); e=d.get(\"error\") or {}; print(\"  \", e.get(\"code\"), \"|\", e.get(\"message\"), \"| detail.reason:\", (e.get(\"detail\") or {}).get(\"reason\"), \"| job:\", \"job\" in d)"; done; curl -s -m 5 http://127.0.0.1:18731/api/jobs | python3 -c "import json,sys; d=json.load(sys.stdin); d=d.get(\"jobs\", d) if isinstance(d, dict) else d; print(\"jobs in the scratch app:\", len(d))"; kill $P; wait $P 2>/dev/null; echo "scratch app stopped"; docker ps --format "{{.Names}}" | grep -c tt-model
+(env: 0 TT_ROBOTICS_/TACIT_ variables)
+POST /serve {"model": "changh95/GR00T-N1.6-3B-p150", "device_id": 3, "yes": true}
+  -> 409
+   preflight | Chip 3 is held by xvla-base-p150 | detail.reason: chip_taken | job: False
+POST /serve {"model": "changh95/GR00T-N1.6-3B-p150", "yes": true}
+  -> 409
+   preflight | No free chip for changh95/GR00T-N1.6-3B-p150 | detail.reason: no_free_chip | job: False
+jobs in the scratch app: 0
+scratch app stopped
+4
+[exit 0]  19:21:38Z
+
+### 19:21:51Z  $ COLUMNS=200 tt robotics stop xvla-base-p150
+(env: 0 TT_ROBOTICS_/TACIT_ variables)
+   Running: tt model stop changh95/xvla-base-p150
+Stopping changh95/xvla-base-p150 via tt-model …
+stopping tt-model-xvla-base-p150-default…
+✓ stopping tt-model-xvla-base-p150-default  clean shutdown  2.8s
+  ✓ stopped 1 container(s)
+[exit 0]  19:21:55Z
+
+### 19:21:55Z  $ COLUMNS=200 $WT/tt-robotics serve changh95/xvla-base-p150 --yes < /dev/null
+(env: 0 TT_ROBOTICS_/TACIT_ variables)
+ ✓ preflight  tt serves it on chip 3, port 20000 (picked: the first free chip and port)
+   Running: tt serve changh95/xvla-base-p150 --yes
+  ○ changh95/xvla-base-p150 is in the community catalog — serving it with tt-model
+✓ Container runtime  docker
+✓ Resolving tt-model  d121c50
+  ○ Raw output: tt model logs changh95/xvla-base-p150 --follow
+  ✓ weights lerobot/xvla-base@cdb7964e  /home/jashan/.cache/huggingface/hub/models--lerobot--xvla-base/snapshots/cdb7964e4fe842935d671bfab5a5ebe00a96648c
+  ✓ host ready  docker 29.8.0 · tt devices · hugepages
+  ✓ image tt-model/xvla-base-p150:7861d179766c
+  ✓ container started
+  ✓ server started
+  ✓ Tenstorrent device opened
+  ✓ endpoint answering
+╭─ changh95/xvla-base-p150 ready ────────────────────────────────────────────╮
+│                                                                            │
+│  endpoint  http://127.0.0.1:20000                                          │
+│  health    curl http://127.0.0.1:20000/health                              │
+│                                                                            │
+│  Ready in 22.3s · via tt-model                                             │
+│  Logs · tt model logs changh95/xvla-base-p150 --follow                     │
+│  Stop · tt model stop changh95/xvla-base-p150                              │
+│                                                                            │
+╰────────────────────────────────────────────────────────────────────────────╯
+→ See what runs: tt-robotics status
+→ Its log: tt-robotics logs changh95/xvla-base-p150 --follow
+→ What it takes and returns: tt-robotics spec changh95/xvla-base-p150
+→ Send it its demo request: tt-robotics check changh95/xvla-base-p150
+→ Measure it: tt-robotics bench changh95/xvla-base-p150
+→ Stop it: tt-robotics stop changh95/xvla-base-p150
+[exit 0]  19:22:19Z
+
+### 19:22:28Z  $ COLUMNS=200 tt robotics status 2>&1 | head -3; for p in 20000 21000 21010 21020; do curl -s -m 5 -o /dev/null -w "$p /health %{http_code}\n" http://127.0.0.1:$p/health; done; docker ps --format "{{.Names}}\t{{.Status}}" | grep tt-model; COLUMNS=200 $WT/tt-robotics serve changh95/xvla-base-p150 --dry-run 2>&1 | head -3
+(env: 0 TT_ROBOTICS_/TACIT_ variables)
+NAME            MODEL                                     ROLE        CHIPS  HEALTH  ENDPOINT                   UPTIME   GROUP
+xvla-base-p150  changh95/xvla-base-p150                   policy      3      ready   http://127.0.0.1:20000     31.0s    -
+hamer           HaMeR                                     perception  0      ready   http://127.0.0.1:21000     91h 35m  vision (reference)
+20000 /health 200
+21000 /health 200
+21010 /health 200
+21020 /health 200
+tt-model-xvla-base-p150-default	Up 32 seconds
+tt-model-gpt-oss-20b-blackhole-fast-p150.llm	Up 3 days (unhealthy)
+tt-model-cohost-speech-blackhole-p150.speech	Up 3 days
+tt-model-cohost-vision-p150.vision	Up 3 days
+╭─ ✗ No free chip for changh95/xvla-base-p150 ─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
+│                                                                                                                                                                                                      │
+│  It needs 1 chip; chip 0: vision (tt-robotics/cohost-vision); chip 1: speech (jashansinghTT/cohost-speech-blackhole); chip 2: llm (jashansinghTT/gpt-oss-20b-blackhole-fast); chip 3:                │
+[exit 0]  19:22:29Z
+

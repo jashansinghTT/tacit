@@ -1,0 +1,16 @@
+$ tt robotics home --json    # 20261214T195014Z, exit 0, 0.54 s
+{
+  "home": "/home/jashan/.tt-robotics",
+  "data": "/home/jashan/.tt-robotics/data",
+  "legacy": null,
+  "apps": [
+    {
+      "url": "http://127.0.0.1:8710",
+      "port": 8710,
+      "version": "2.1.0b1",
+      "home": "/home/jashan/.tt-robotics",
+      "pid": 941394,
+      "this_home": true
+    }
+  ]
+}

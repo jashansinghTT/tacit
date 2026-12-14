@@ -1,0 +1,56 @@
+# staging proof, Mon Dec 14 08:22:15 PM UTC 2026, tt-cli jashan/tt-robotics-integration 95bda8b (branch 09a2782 + local supplement), TT_DATA_DIR=/tmp/tmp.1ynpYTP11d (scratch, D33)
+$ env | grep ^TT_ROBOTICS_
+(none)
+$ tt --help | grep -E 'robotics|secrets'
+│ robotics  Robot policies on Tenstorrent: serve, check, bench, train,         │
+│ secrets   Experimental: secrets (API keys, service tokens) kept in OpenBao,  │
+$ tt robotics --version   (first use)
+  ○ Installing TT-Robotics for its first use (once per version, about 2 GB on disk)…
+  ✓ 80 packages installed
+  ✓ 29 packages installed
+tt-robotics 2.1.0b2 (89faaab)
+exit=0
+$ tt robotics --version   (second)
+tt-robotics 2.1.0b2 (89faaab)
+exit=0
+$ installed.toml
+[tools.tt-robotics]
+version = "89faaab35692f84ac8874e42bd8e374de25b9ed5"
+path = "/tmp/tmp.1ynpYTP11d/bin/tt-robotics"
+installed_at = "2026-12-14T20:22:19+00:00"
+
+[tools.tt-model]
+version = "d121c509cc703dc14cbafa7cc18ff4be56de0586"
+path = "/tmp/tmp.1ynpYTP11d/bin/tt-model"
+installed_at = "2026-12-14T20:22:19+00:00"
+$ tt robotics bogus-verb
+exit=2
+Mon Dec 14 08:22:20 PM UTC 2026
+$ tt robotics --help | head -12
+                                                                                
+ Usage: tt robotics [OPTIONS] COMMAND [ARGS]...                                 
+                                                                                
+ Robot policies on Tenstorrent: serve them on this box's chips, check and       
+ benchmark them, train, simulate.                                               
+                                                                                
+╭─ Options ────────────────────────────────────────────────────────────────────╮
+│ --version  -V      <bool>  Print the version (and git commit) and exit.      │
+│ --help     -h      <bool>  Show this message and exit.                       │
+╰──────────────────────────────────────────────────────────────────────────────╯
+╭─ Run ────────────────────────────────────────────────────────────────────────╮
+│ list      Robotics models you can serve on this box, from tt's catalog.      │
+$ tt robotics status
+NAME            MODEL                                     ROLE        CHIPS  HEALTH  ENDPOINT                   UPTIME   GROUP
+xvla-base-p150  changh95/xvla-base-p150                   policy      3      ready   http://127.0.0.1:20000     1h 00m   -
+hamer           HaMeR                                     perception  0      ready   http://127.0.0.1:21000     92h 35m  vision (reference)
+gaze            Gaze-LLE                                  perception  0      ready   http://127.0.0.1:21001     92h 35m  vision (reference)
+rfdetr          RF-DETR                                   perception  0      ready   http://127.0.0.1:21002     92h 35m  vision (reference)
+vggt            VGGT-1B                                   perception  0      ready   http://127.0.0.1:21003     92h 35m  vision (reference)
+whisper         Whisper large-v3                          perception  1      ready   http://127.0.0.1:21010     92h 35m  speech (reference)
+s2pro           S2 Pro                                    -           1      ready   http://127.0.0.1:21011     92h 35m  speech (reference)
+music3          MiniMax Music 3                           -           1      ready   http://127.0.0.1:21012     92h 35m  speech (reference)
+llm             jashansinghTT/gpt-oss-20b-blackhole-fast  -           2      ready   http://127.0.0.1:21020/v1  92h 35m  (reference)
+   Reference app: running at http://127.0.0.1:8710
+   Free chips: none
+exit=0
+Mon Dec 14 08:22:28 PM UTC 2026

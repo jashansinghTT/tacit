@@ -4,50 +4,57 @@
 > as written on 2026-12-01 and keeps the old name, command (`tacit`), state directory (`~/.tacit`) and variables
 > (`TACIT_*`). The old names still work: `backend/tt_robotics/_legacy.py` lists exactly what is kept and when to remove it.
 
-## v3 round 2: an easy user flow (in progress)
+## v3 round 2: an easy user flow (done)
 
-Updated: 2026-12-14 20:29 UTC by the lead (tt-robotics-v3-lead)
+Updated: 2026-12-14 20:38 UTC by the lead (tt-robotics-v3-lead)
 
-The user tested v2.1.0b1 on 2026-12-14 and asked the team to fix what makes the flow hard for a new user: one home and
-one app (`status` showed the old app unless `TT_ROBOTICS_HOME` was set), a serve preflight (serve onto a busy chip planned
-and exited 0), a first screen for `tt robotics`, short verbs for the reference app. Plan: `.orchestration/v3/PLAN.md`
-"Round 2"; decisions v3 D37-D42; checks ACCEPTANCE U1-U8. Cards: core, onboard, ui (docs, qa staged). The demo stack stays
-up. Ends with a local `v2.1.0b2`.
+**State: done.** The user tested v2.1.0b1 on 2026-12-14 and asked the team to fix what makes the flow hard for a new
+user. Every fix is on main, released locally as `v2.1.0b2` (release commit
+89faaab35692f84ac8874e42bd8e374de25b9ed5, main 4182d1a4 + the built web UI; D49), installed by the team's tt and running
+as the one app on :8710. qa's final pass on the installed release, as a new user with the installed tt only: **SHIP**
+(`.orchestration/v3/evidence/qa/final-r2/README.md`). ACCEPTANCE U1-U8: all PASS. Plan: `.orchestration/v3/PLAN.md`
+"Round 2"; decisions v3 D37-D49; checks ACCEPTANCE U1-U8. Nothing is pushed.
 
-**For the planning session / the user (20:21 UTC):** the host name is scrubbed from the unpushed history (D48:
-`git filter-repo --replace-text` on a fresh clone, limited to commits after GitHub's main 82ee28cd so every pushed
-commit keeps its id; the 444 unpushed commits kept, authors and subjects unchanged; the v2.1.0b1 tag moved to b203bcb;
-the two evidence scripts no longer write `hostname`). Checked: `git log -p origin/main..main` and `..v2.1.0b2` hold 0
-host names, 0 of the box's address, 0 of the SSH client's; `origin/main` is an ancestor (a fast-forward push). Round
-2's release is cut: main 4182d1a4 (version 2.1.0b2), release commit 89faaab35692f84ac8874e42bd8e374de25b9ed5, local tag
-`v2.1.0b2` (D49). Ready to push when you choose: TT-Robotics main and the tag; cli's pin commit for #163 follows its
-build: 09a2782 (one line, golden_version 89faaab, a fast-forward on #163's 22afce2; tt-cli suite 2265 passed,
-11 skipped, 1 failed = main's own :3080 test). Untracked evidence that holds an address (qa's Playwright traces, v2 research) stays out of
-every commit. Docker's default bridge address (172.17.0.x) stays in 17 tracked evidence logs: it is the same on every
-Docker host, so it was not rewritten (D48 amended); say if you want it scrubbed too before pushing. qa's final pass runs
-after cli's rebuild.
+**What a new user gets now (from a plain `bash -l`, no variable):**
+- One home, `~/.tt-robotics`, and one app on :8710 that `tt robotics status`, `demo status`, `home` and `ui` all name;
+  `ui` never starts a second app (`ui --replace` replaces another home's); an old `~/.tacit` is moved in by
+  `tt robotics home migrate` with a backup, nothing deleted (this box was consolidated that way). U1, U2.
+- `serve` checks the chip and port before anything starts: a held chip or port is refused naming the holder and the
+  command that frees it (both holders when both are taken); with nothing asked it picks a free chip and port; `--dry-run`,
+  GET `/serve/preflight` and POST `/serve` (409) say the same. Proven on chip 3 with X-VLA. U3.
+- `tt robotics` alone prints a first screen: what runs on each chip, the web app's address, an `ssh -L` line over SSH,
+  three commands to try; `--help` unchanged. U4.
+- `demo ingest VIDEO` and `demo run SKILL` for the reference app's common path, every "Next:" line names them, the long
+  forms still work. U5.
+- The web UI's Serve dialog shows the preflight before Start (holders, stop commands, a Stop), Models names every chip's
+  holder when none is free and shows the first screen's three commands to a newcomer. U6.
+- Every user doc works from a plain shell: one home, the short verbs, the preflight as real output, the `ssh -L` line,
+  how to get `tt robotics` before tt-cli's release. U7. Tests leave the tree clean, no `cache/` in the checkout. U8.
 
-**Merged:** onboard slices 1 and 2 (main cc010f6, 6a25f22): `tt robotics` alone prints a first screen (what runs by chip, the app's
-address, an `ssh -L` line over SSH, three commands to try; `--help` unchanged) and `demo ingest VIDEO` / `demo run
-SKILL` with short "Next:" lines. core round 2 (main 15b5f50): one home `~/.tt-robotics` (`home`, `home migrate`),
-`status`/`ui`/the first screen find the app of another home on 8710-8729 and never start a second one, and `serve` checks
-the chip and port first and refuses naming the holder and the freeing command. ACCEPTANCE: U1-U8 all PASS on main (qa as a new
-user, the lead's passes); qa's final pass re-checks them on the v2.1.0b2 install.
-core is done (its follow-up, the preflight's actions carrying their command, merged as 4b3e7c2); onboard is done
-(slice 2: the first screen names another home's app and an old home, 6a25f22); ui U6 merged (cb005eb7: the Serve
-dialog's preflight, the no-free-chip state, the newcomer panel); qa's round-2 tests merged (ae32c24c); docs U7 merged (35d53eb4). In progress: docs (one line in API.md), qa (U-row tests and the final-pass plan); cli rebased onto tt-cli
-main with #139 and waits for the v2.1.0b2 tag (D46).
+**Suites:** main (the release's base + qa's tests): backend 653 passed, 1 skipped; contract 99; web vitest 108; mock
+smoke 172/172. On the release through the installed tt (qa): tests/e2e/v3 57 passed + 3 sim passed, 8 skipped (reasons);
+web/e2e/v3 30/30 light and dark; web/e2e/v2 97 passed, 25 skipped (reasons).
 
-**Follow-ups (round 2, not in v2.1.0b2):** six quoted outputs in the docs still show `2.1.0b1 (15b5f50)` (GUIDE.md,
-first-steps.md, demo.md); docs/API.md renders its example commands as `tt tacit …`; the "Next:" line after `demo up`
-prints the sample's full path; TESTING.md uses old names; Models shifts as it loads (CLS 0.147, from round 1) and the
-Serve dialog grows on a bundle's first preflight; the backend started without tt renders commands as `tt-robotics …`.
+**Needs you (the planning session / the user):**
+1. Push TT-Robotics main and the tag `v2.1.0b2` (a fast-forward from GitHub's main 82ee28cd). The box's host name is out
+   of every unpushed commit and both release tags (D48: filter-repo on a fresh clone, limited to commits after 82ee28cd
+   so pushed ids are kept; the v2.1.0b1 tag now points at b203bcb). Checked: 0 host names, 0 of the box's LAN address,
+   0 of the SSH client's in `origin/main..main` and `..v2.1.0b2`. Docker's default bridge address (172.17.0.x) stays in
+   17 old evidence logs because it is the same on every Docker host (D48 amended): say if you want it scrubbed too.
+2. Push tt-cli `jashan/tt-robotics` 09a2782 to #163 (one line: the pin to 89faaab; a fast-forward on 22afce2; tt-cli
+   suite 2265 passed, 11 skipped, 1 failed = main's own :3080 test) and mark #163 ready.
+3. Review the release post draft (687.4) and paste the round-2 sections of the ticket notes into Jira.
 
-**Runs where (20:28 UTC):** the team's tt is rebuilt (integration 8f67ccb, tt 1.3.1 + the 09a2782 pin) and runs
-TT-Robotics 2.1.0b2 (89faaab); the one app, the release, runs on :8710 from `~/.tt-robotics` (restarted 20:25 by cli with
-`demo down --keep-models` and `ui`, no model touched); chips 0-2 the demo stack, chip 3 X-VLA, all answering. qa's
-final pass on the release is running; docs' no-variable rerun on the release matched (done); core, onboard, ui, cli,
-docs done.
+**Follow-ups (not in v2.1.0b2):** `demo run ""` prints a raw 405 instead of a usage error (qa R2-F2); six quoted outputs in
+the docs still show `2.1.0b1 (15b5f50)`; docs/API.md renders its examples as `tt tacit …`; the "Next:" line after
+`demo up` prints the sample's full path; TESTING.md uses old names; Models shifts as it loads (CLS 0.147, from round 1)
+and the Serve dialog grows on a bundle's first preflight; a backend started without tt renders commands as
+`tt-robotics …`.
+
+**Runs where (20:38 UTC):** the team's tt (integration 8f67ccb: tt 1.3.1 + the 09a2782 pin) runs TT-Robotics 2.1.0b2
+(89faaab); the one app runs on http://127.0.0.1:8710 from `~/.tt-robotics`; chips 0-2 the reference stack (vision,
+speech, LLM), chip 3 X-VLA, all answering and left running. `~/.tacit-backup-20261214T190420Z` and the old demo home
+are kept as backups. No team worker runs.
 
 ## v3: the `tt robotics` experience (done)
 

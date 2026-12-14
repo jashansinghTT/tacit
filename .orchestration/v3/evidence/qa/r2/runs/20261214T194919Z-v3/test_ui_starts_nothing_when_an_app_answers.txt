@@ -1,0 +1,11 @@
+$ tt robotics ui --json    # 20261214T195016Z, exit 0, 0.37 s
+{
+  "ok": true,
+  "url": "http://127.0.0.1:8710",
+  "started": false,
+  "pid": 941394,
+  "home": "/home/jashan/.tt-robotics",
+  "this_home": true
+}
+ ○ app     http://127.0.0.1:8710  already running
+   From your laptop: ssh -L 8710:127.0.0.1:8710 jashan@<box-ip>, then open http://127.0.0.1:8710

@@ -1,0 +1,103 @@
+# U5 human pass (release app stand-in), Mon Dec 14 06:55:35 PM UTC 2026, v3/onboard 560339a
+
+$ tt robotics demo --help | sed -n "/Skills and lessons/,/╰/p"
+# 18:55:35Z
+╭─ Skills and lessons ───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
+│ ingest   Upload a video and turn it into a skill: hands, gaze and parts, the steps and the why, a 3D check.                                        │
+│ run      Run every stage: the skill (from a video), the task check, a dataset, training and evaluation.                                            │
+│ skill    Turn a video of an expert into a skill; list, show and process skills.                                                                    │
+│ audit    Compare a worker's recorded run with the expert's skill.                                                                                  │
+│ lesson   Lessons made from skills: list them, show one (in another language).                                                                      │
+╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+[exit 0]
+
+$ tt robotics demo ingest --help | head -4
+# 18:55:36Z
+                                                                                                                                                      
+ Usage: tt robotics demo ingest [OPTIONS] {video}                                                                                                     
+                                                                                                                                                      
+ Upload a video and turn it into a skill: hands, gaze and parts, the steps and the why, a 3D check.                                                   
+[exit 0]
+
+$ time tt robotics demo ingest "$S/vase.mp4" --title "QA onboard: vase (demo ingest)" --expert "Onboard QA" --consent 2>&1 | tail -12
+# 18:55:36Z
+✓ 3D twin 0.3s: 445 frames, 60000 points
+▸ Narration (S2 Pro@1)
+  1 / 2 lines
+  2 / 2 lines
+✓ Narration 19.7s: 2 of 2 lines now, the rest in the background
+▸ Ready
+✓ Ready 0.0s: 1 steps, verification verified
+Done
+Skill sk_806fc782 is ready: http://127.0.0.1:8711/skills/sk_806fc782
+   “QA onboard: vase (demo ingest)” · 1 steps · 3D check verified · 0.90
+Next: tt robotics demo run sk_806fc782 --preset quick
+   the task check, a dataset, training and evaluation in one job: minutes on the CPU (--preset realistic: 10-15 minutes)
+
+real	0m59.446s
+user	0m1.342s
+sys	0m0.196s
+[exit 0]
+# skill: sk_806fc782
+
+$ time tt robotics demo run sk_806fc782 --preset quick 2>&1 | tail -30
+# 18:56:35Z
+    seed 0 3500/5000 loss 0.0369
+    seed 0 3700/5000 loss 0.0363
+    seed 0 3900/5000 loss 0.0354
+    seed 0 4100/5000 loss 0.0347
+    seed 0 4300/5000 loss 0.0345
+    seed 0 4500/5000 loss 0.0343
+    seed 0 4700/5000 loss 0.0341
+    seed 0 4900/5000 loss 0.0334
+  seed 0 step 5000: validation loss 0.0493, simulated validation 17/20 = 85% (95% CI 64.0-94.8)
+    seed 0 5000/5000 loss 0.0339
+  ✓ Train the policy 69.9s: best seed 0 @ step 5000, sim-val 17/20 = 85% (95% CI 64.0-94.8)
+  Done
+✓ Train a policy 69.9s: job_0102369e
+▸ Evaluate against the scripted expert
+  job job_1748c710: tt robotics demo eval tr_5112c0eb --skill sk_806fc782 --baseline scripted --preset quick
+  ▸ Evaluate in simulation (MuJoCo@cpu, TT-Robotics-BC@cpu): test_id: 50 episodes each, paired with scripted
+    1/100 episodes
+    46/100 episodes
+    86/100 episodes
+    100/100 episodes
+  ✓ Evaluate in simulation 7.1s: test_id 38/50 = 76% (95% CI 62.6-85.7)
+  Done
+✓ Evaluate against the scripted expert 7.3s: job_1748c710
+Next: tt robotics demo export ds_aead7244 --format lerobot · tt robotics demo deploy tr_5112c0eb
+Done
+
+Skill sk_806fc782 is ready: http://127.0.0.1:8711/skills/sk_806fc782
+   “QA onboard: vase (demo ingest)” · 1 steps · 3D check verified · 0.90
+Split    N   Success   95% CI     Baseline  Paired diff  McNemar p  Top failure
+test-id  50  38 (76%)  62.6-85.7  49/50     -22 pts      <0.001     timed out during place vase x10
+
+real	1m32.348s
+user	0m2.336s
+sys	0m0.414s
+[exit 0]
+
+$ time tt robotics demo skill ingest "$S/jars.mp4" --title "QA onboard: jars (skill ingest)" 2>&1 | tail -6
+# 18:58:08Z
+✓ Ready 0.0s: 6 steps, verification verified
+Done
+Skill sk_1638bd38 is ready: http://127.0.0.1:8711/skills/sk_1638bd38
+   “QA onboard: jars (skill ingest)” · 6 steps · 3D check verified · 0.95
+Next: tt robotics demo run sk_1638bd38 --preset quick
+   the task check, a dataset, training and evaluation in one job: minutes on the CPU (--preset realistic: 10-15 minutes)
+
+real	2m14.821s
+user	0m3.464s
+sys	0m0.553s
+[exit 0]
+
+$ tt robotics demo task init --help | head -4
+# 19:00:22Z
+                                                                                                                                                      
+ Usage: tt robotics demo task init [OPTIONS] {skill}                                                                                                  
+                                                                                                                                                      
+ Save the skill's task spec (the defaults for its program) and print it.                                                                              
+[exit 0]
+
+# done Mon Dec 14 07:00:23 PM UTC 2026

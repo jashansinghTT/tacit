@@ -1,0 +1,43 @@
+### 19:46:25  $ tt robotics demo ingest sort.mp4 --title "Sort parts (short verb)" --expert "QA Expert" --consent
+Uploading sort.mp4 (487.0 KB) to http://127.0.0.1:8760
+Processing sk_1906689f
+▸ Decode the video: transcode for the browser, sample at 10 fps
+✓ Decode the video 3.4s: 1280x720, 38.2 s
+▸ Hands, gaze and parts (MediaPipe@cpu, HaMeR@0, Gaze-LLE@0, RF-DETR@0)
+  10 / 382 frames
+  50 / 382 frames
+  90 / 382 frames
+  120 / 382 frames
+  160 / 382 frames
+  200 / 382 frames
+  240 / 382 frames
+  280 / 382 frames
+  330 / 382 frames
+  370 / 382 frames
+✓ Hands, gaze and parts 22.9s: 382 frames
+▸ Find the steps: carried objects, hand activity and gaze
+✓ Find the steps 0.0s: 6 steps; objects: clock
+▸ Write steps, why and SOP (gpt-oss-20b@2)
+  steps, why notes and robot program written
+✓ Write steps, why and SOP 17.9s: "Sort parts (short verb)"
+▸ 3D check (VGGT-1B@0)
+✓ 3D check 3.4s: score 0.92: verified
+▸ 3D twin: body, hands, gaze and parts in the rebuilt scene
+✓ 3D twin 0.3s: 382 frames, 60000 points
+▸ Narration (S2 Pro@1)
+  1 / 3 lines
+  2 / 3 lines
+  3 / 3 lines
+✓ Narration 44.4s: 3 of 3 lines now, the rest in the background
+▸ Ready
+✓ Ready 0.0s: 2 steps, verification verified
+Done
+Skill sk_1906689f is ready: http://127.0.0.1:8760/skills/sk_1906689f
+   “Sort parts (short verb)” · 2 steps · 3D check verified · 0.92
+Next: tt robotics demo run sk_1906689f --preset quick
+   the task check, a dataset, training and evaluation in one job: minutes on the CPU (--preset realistic: 10-15 minutes)
+
+real	1m33.150s
+user	0m2.316s
+sys	0m0.390s
+[exit 0]

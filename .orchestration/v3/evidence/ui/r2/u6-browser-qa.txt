@@ -1,0 +1,14 @@
+2026-12-14T19:38:04Z smoke: Models ready (catalog, running, held-chips line) in 885 ms
+2026-12-14T19:38:06Z smoke: Core Web Vitals {"lcp":380,"cls":0.2649375274432147,"inp":24} (ms, ms, score)
+2026-12-14T19:38:13Z nav: 8 links: / → "Models"; /train → "Train"; /datasets → "Datasets"; /skills → "Skills"; /new → "New skill"; /lessons → "Lessons"; /runs → "Runs"; /box → "Box" (NOT FOUND?)
+2026-12-14T19:38:15Z keyboard: Enter on Serve opens the dialog; 14 Tabs: in:command | in:command-copy | in:preflight-stop-vision | in:command | in:command-copy | in:preflight-stop-speech | in:command | in:command-copy | in:preflight-stop-llm | in:command | in:command-copy | in:preflight-stop-xvla-base-p150 | in:command | in:command-copy
+2026-12-14T19:38:15Z keyboard: Escape closes it; focus back on: serve-changh95/GR00T-N1.6-3B-p150
+2026-12-14T19:38:18Z light@375: page overflow 0px; held-chips line {"w":327,"right":351,"vw":375,"overflow":false}; dialog {"left":32,"right":343,"vw":375,"scrollable":true,"overflowingChildren":0}; axe (dialog open) clean
+2026-12-14T19:38:21Z light@768: page overflow 0px; held-chips line {"w":720,"right":744,"vw":768,"overflow":false}; dialog {"left":32,"right":736,"vw":768,"scrollable":true,"overflowingChildren":0}; axe (dialog open) clean
+2026-12-14T19:38:24Z light@1440: page overflow 0px; held-chips line {"w":1120,"right":1400,"vw":1440,"overflow":false}; dialog {"left":360,"right":1080,"vw":1440,"scrollable":true,"overflowingChildren":0}; axe (dialog open) clean
+2026-12-14T19:38:27Z dark@375: page overflow 0px; held-chips line {"w":327,"right":351,"vw":375,"overflow":false}; dialog {"left":32,"right":343,"vw":375,"scrollable":true,"overflowingChildren":0}; axe (dialog open) clean
+2026-12-14T19:38:30Z dark@768: page overflow 0px; held-chips line {"w":720,"right":744,"vw":768,"overflow":false}; dialog {"left":32,"right":736,"vw":768,"scrollable":true,"overflowingChildren":0}; axe (dialog open) clean
+2026-12-14T19:38:33Z dark@1440: page overflow 0px; held-chips line {"w":1120,"right":1400,"vw":1440,"overflow":false}; dialog {"left":360,"right":1080,"vw":1440,"scrollable":true,"overflowingChildren":0}; axe (dialog open) clean
+2026-12-14T19:38:34Z landmarks: nav, header, main, footer; headings: H1:Models | H2:Running | H2:Models | H2:Stacks | H2:Serve | H2:Log | H2:Settings
+2026-12-14T19:38:34Z problems (console errors, 4xx/5xx, non-GET requests): 
+  nav NOT A GET: POST http://127.0.0.1:8740/api/pipeline/preview

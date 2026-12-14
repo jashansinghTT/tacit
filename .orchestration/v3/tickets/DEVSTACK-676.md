@@ -1,7 +1,7 @@
 # DEVSTACK-676: `tt robotics serve`
 
-Status on 2026-12-10 23:55 UTC: Done except a GR00T serve (676.1): N1.5, N1.6 and N1.7 stall at load on this box
-(the bundles' author, through the user).
+Status on 2026-12-14 19:43 UTC: Round 1 done except a GR00T serve (676.1). Round 2 (in progress): serve's preflight PASS
+(U3); the web UI's Serve dialog shows it next (U6).
 
 ## What was done
 
@@ -23,6 +23,17 @@ ready; merged with core slice 7, `ccf9e4a`).
 | 676.4 | `--dry-run`, `--detach`, `--offline`, `--json` behave as on `tt serve` | PASS: `--dry-run` is tt's plan, `--offline`, `--json`, `--detach` as on `tt serve` (`evidence/core/676-human.md`, lead `evidence/lead/core676-pass.txt`) | `.orchestration/v3/evidence/core/676-human.md`, `.orchestration/v3/evidence/lead/core676-pass.txt` |
 | 676.5 | Same tt-model invocation as `tt serve` for the same input | PASS: both give `tt-model --verbose serve changh95/GR00T-N1.6-3B-p150 --detach --device-id 3` on this box; `test_the_cli_hands_tt_serve_exactly_what_was_typed` (`evidence/core/676-human.md`, lead `evidence/lead/core676-pass.txt`) | `.orchestration/v3/evidence/core/676-human.md`, `.orchestration/v3/evidence/lead/core676-pass.txt` |
 | 676.UI | Serve from the Models page: confirmation for unverified, the command, a live log, the ready state | PASS: confirmation for an unverified bundle and the command on main's API (`evidence/ui/675-ui-human.md`); a real serve from the reference app's Models page (:8711, the team's tt 97113de) on 22:10 UTC: Stop on X-VLA, then Serve from the catalog; the job log streamed tt's checklist live (container started 22:10:24, server started 22:10:44, endpoint answering 22:10:49) and the ready card said `It answers at http://127.0.0.1:20000` (no `/v1`); stop to ready 33 s, through tt, no refusal (`evidence/core/676ui-2210/`) | `.orchestration/v3/evidence/ui/675-ui-human.md`, `.orchestration/v3/evidence/core/676ui-2210/` |
+
+## Round 2 (2026-12-14): the user flow, as a new user (v3 D37-D46)
+
+`serve MODEL` now checks the chips and port before anything starts: a held chip is refused, naming its model and the
+command that frees it; with nothing asked for, it picks the first free chip and port and says so; `--dry-run` and `POST
+/serve` say the same (core round 2, main `15b5f50`). First steps' serve step shows both as real output (DEVSTACK-687).
+
+| # | Done means | How | Status |
+|---|---|---|---|
+| U3 | `serve MODEL` onto a taken chip or port refuses before anything starts, naming the holder and the freeing command; with nothing requested it picks a free chip and port and says so; `--dry-run` and `POST /serve` say the same | human on chip 3 + tests | PASS: chip 3 (D42): serve onto the held chip and with no free chip refused, nothing started; then X-VLA stopped and served again through the preflight (chip 3, port 20000 picked, ready 22.3 s); `--dry-run --json` and POST `/serve` 409 `preflight` the same (`evidence/core/r2/chip3.txt`, `U3-U8-human.md`); lead's dry runs from a plain shell on main+core: both refusals with each holder's stop command, docker unchanged |
+| U6 | The web UI's Serve dialog shows the preflight (the chip and port it will use, or the holder and the command that frees it) before Start; Models shows what to do when no chip is free | human, browser, light and dark | PENDING |
 
 ## Where
 

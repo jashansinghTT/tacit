@@ -1,0 +1,2 @@
+GET /serve/preflight -> 200 chip_taken Chip 3 is held by xvla-base-p150
+POST /serve (chip 3) -> 409 {"error":{"code":"preflight","message":"Chip 3 is held by xvla-base-p150","detail":{"model":"changh95/meteor-p150","ok":false,"picked":false,"chips":[3],"port":null,"need":{"chips":1,"ports":1},"summary":"Chip 3 is held by xvla-base-p150","holders":[{"chip":3,"port":null,"name":"xvla-base-p150","mod

@@ -1,6 +1,7 @@
 # DEVSTACK-679: `tt robotics demo`
 
-Status on 2026-12-10 23:51 UTC: Done.
+Status on 2026-12-14 19:43 UTC: Round 1 done. Round 2 (in progress): one home and `home migrate` PASS (U2); the current
+app by name (U1) and the short `demo ingest` / `demo run` (U5) pending their plain-shell reruns.
 
 ## What was done
 
@@ -24,6 +25,20 @@ not served, and an app started without a web build says so (qa F12).
 | 679.4 | A new person starts and stops it from the documentation alone | PASS (qa, 22:54-23:04 UTC, `evidence/qa/687-679.md`): `docs/robotics/demo.md` alone, from a fresh home: `demo up` cold in 4m 21s (exit 0), a second `demo up` starts nothing, `demo open`, `demo status`, `demo down` in 8.5 s with chips 0-2 free and nothing on :8711; the stack then brought back from the demo home (4m 12s, app on :8711). Nit F16: `demo up` names the old setup command (core) | `.orchestration/v3/evidence/qa/687-679.md`, `docs/robotics/demo.md` |
 | 679.5 | Output says reference app, not a product; names the non-commercial models | PASS: "an example of what the chips do together, not a product" and the licences (HaMeR/MANO and VGGT non-commercial) in `demo up`/`status` output (`evidence/core/674-679-human.md`, lead `evidence/lead/core674-pass.txt`) | `.orchestration/v3/evidence/core/674-679-human.md`, `.orchestration/v3/evidence/lead/core674-pass.txt` |
 | 679.6 | `deploy/stack.sh`, `deploy/pull-models.sh`, hard-coded paths replaced by a stack file | PASS (main ea23c0b): `deploy/stack.sh`, `pull-models.sh`, `stack.yaml` and the v1 scripts are gone, the stack is `stacks/reference.yaml`, scripts derive the repo root (9e0f717), and qa F10's leftovers are gone (22eab70: the showreel's defaults and the vision co-host's README/tt-model.yaml paths come from the checkout). `git grep` outside the team's own tooling finds one doc example left, `docs/SPEC.md` (`~/tt-robotics/data/`, docs card); `deploy/team/**` is the team's tooling (706) | `stacks/reference.yaml`, `docs/SPEC.md`, `~/tt-robotics/data/` |
+
+## Round 2 (2026-12-14): the user flow, as a new user (v3 D37-D46)
+
+One home, `~/.tt-robotics` (D38): `tt robotics home` says which home and which app; `home migrate` moves an old
+`~/.tacit` in only while nothing runs from it and keeps a backup; `ui --replace` swaps another home's app (core round 2,
+main `15b5f50`). `demo ingest VIDEO` and `demo run SKILL` are the short forms, every `Next:` line names them, and `demo
+up`, `demo open` and `ui` print the `ssh -L` line over SSH (onboard slice 1, main `cc010f6`). `demo.md` explains each
+with real output (DEVSTACK-687).
+
+| # | Done means | How | Status |
+|---|---|---|---|
+| U1 | `tt robotics status`, `demo status` and `ui` name the current app (the release) with no environment variable; one app runs, on :8710; no legacy-home notice after the migration | human + tests (a foreign app on the port, a legacy home) | PENDING: built (core, main 15b5f50). Box consolidated 19:01-19:04 (one app, the release, on :8710 from `~/.tt-robotics`; `evidence/core/r2/box-move.txt`); lead's pass through the team's tt on main+core with no variable: the first screen, `home`, `status` and `ui` name that app and its home, `ui` starts nothing. PASS once the v2.1.0b2 install shows it and qa confirms |
+| U2 | A legacy `~/.tacit` is migrated safely (backup, only when idle) or the CLI prints the one command that does it; nothing deleted | tests + human on this box | PASS: `home migrate` moved `~/.tacit` in only when nothing ran from it, kept `~/.tacit-backup-20261214T190420Z` (280M) and the demo home in place; lead's counts: skills 9 = 5+4, jobs 31 = 22+9, users 9 (2 added, 5 shared); refused in a checkout unless the home is named, refused while anything runs from the source (tests) (`evidence/core/r2/U1-U2-human.md`, `box-move.txt`) |
+| U5 | `demo ingest VIDEO` and `demo run SKILL` work; every "Next:" line names a short form; the long forms still work | human + tests | PENDING: built in onboard slice 1 (main cc010f6): `demo ingest` and `demo run` with their help; onboard ran both and the long form on the release app (`evidence/onboard/U4-U5-human.md`); the plain-shell rerun follows core's one-home slice |
 
 ## Where
 

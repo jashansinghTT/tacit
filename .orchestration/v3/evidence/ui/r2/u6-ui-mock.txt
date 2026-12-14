@@ -1,0 +1,27 @@
+2026-12-14T19:10:06Z === light
+2026-12-14T19:10:07Z Models, no free chip: "Every chip is in use; stop one to serve another: chip 0: vision STOP chip 1: speech STOP chip 2: llm STOP chip 3: gr00t STOP"
+2026-12-14T19:10:07Z   "try this" panel shown: false (a model the user served through TT-Robotics runs)
+2026-12-14T19:10:08Z Serve changh95/GR00T-N1.6-3B-p150: preflight "No free chip. Every Blackhole chip on this box is in use: chip 0 (vision), chip 1 (speech), chip 2 (llm), chip 3 (gr00t). Nothing starts until one is free. Chip 0: vision (tt-robotics/cohost-vision) $ tt robotics stop vision STOP Chip 1: speech (jashansinghTT/cohost-speech-blackhole) $ tt robotics stop speech STOP Chip 2: llm (jashansinghTT/gpt-oss-20b-blackhole-fast) $ tt robotics stop llm STOP Chip 3: gr00t (changh95/GR00T-N1.7-3B-p150) $ tt robotics stop gr00t STOP"
+2026-12-14T19:10:08Z   Serve button disabled: true
+2026-12-14T19:10:08Z   Stop from the preflight opens: "Stop gr00t?"
+2026-12-14T19:10:11Z   Stop dialog: "Stopped. chip 3 is free."
+2026-12-14T19:10:11Z   preflight again: "It will use chip 3, port 21032: free now, chosen because nothing else was asked for."; Serve disabled: false
+2026-12-14T19:10:22Z   Serve: "Ready. It answers at http://127.0.0.1:21032. It is listed under Running."
+2026-12-14T19:10:26Z   Stop dialog: "Stopped. chip 3 is free."
+2026-12-14T19:10:28Z Models after gr00t stopped, tt-lab on chip 3: "Every chip is in use; stop one to serve another: chip 0: vision STOP chip 1: speech STOP chip 2: llm STOP chip 3: tt-lab (tt did not start it)"; Stop on chip 3: 0
+2026-12-14T19:10:29Z   Serve: "Chip 3: tt-lab (a process) tt did not start it, so TT-Robotics does not stop it."; Serve disabled: true
+2026-12-14T19:10:30Z Empty box: "New here? Three things to try The same commands tt robotics suggests in a terminal, in the order you would run them. 1. The robot policies this box can serve $ tt robotics list 2. Serve one on a free chip $ tt robotics serve MODEL 3. The reference app: its models and the web UI $ tt robotics demo up"
+2026-12-14T19:10:30Z === dark
+2026-12-14T19:10:30Z Models, no free chip: "Every chip is in use; stop one to serve another: chip 0: vision STOP chip 1: speech STOP chip 2: llm STOP chip 3: gr00t STOP"
+2026-12-14T19:10:30Z   "try this" panel shown: false (a model the user served through TT-Robotics runs)
+2026-12-14T19:10:31Z Serve changh95/GR00T-N1.6-3B-p150: preflight "No free chip. Every Blackhole chip on this box is in use: chip 0 (vision), chip 1 (speech), chip 2 (llm), chip 3 (gr00t). Nothing starts until one is free. Chip 0: vision (tt-robotics/cohost-vision) $ tt robotics stop vision STOP Chip 1: speech (jashansinghTT/cohost-speech-blackhole) $ tt robotics stop speech STOP Chip 2: llm (jashansinghTT/gpt-oss-20b-blackhole-fast) $ tt robotics stop llm STOP Chip 3: gr00t (changh95/GR00T-N1.7-3B-p150) $ tt robotics stop gr00t STOP"
+2026-12-14T19:10:31Z   Serve button disabled: true
+2026-12-14T19:10:31Z   Stop from the preflight opens: "Stop gr00t?"
+2026-12-14T19:10:34Z   Stop dialog: "Stopped. chip 3 is free."
+2026-12-14T19:10:35Z   preflight again: "It will use chip 3, port 21032: free now, chosen because nothing else was asked for."; Serve disabled: false
+2026-12-14T19:10:45Z   Serve: "Ready. It answers at http://127.0.0.1:21032. It is listed under Running."
+2026-12-14T19:10:49Z   Stop dialog: "Stopped. chip 3 is free."
+2026-12-14T19:10:51Z Models after gr00t stopped, tt-lab on chip 3: "Every chip is in use; stop one to serve another: chip 0: vision STOP chip 1: speech STOP chip 2: llm STOP chip 3: tt-lab (tt did not start it)"; Stop on chip 3: 0
+2026-12-14T19:10:52Z   Serve: "Chip 3: tt-lab (a process) tt did not start it, so TT-Robotics does not stop it."; Serve disabled: true
+2026-12-14T19:10:53Z Empty box: "New here? Three things to try The same commands tt robotics suggests in a terminal, in the order you would run them. 1. The robot policies this box can serve $ tt robotics list 2. Serve one on a free chip $ tt robotics serve MODEL 3. The reference app: its models and the web UI $ tt robotics demo up"
+2026-12-14T19:10:53Z console errors seen: none
