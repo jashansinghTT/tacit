@@ -33,6 +33,9 @@ class FakeDocker:
     def containers(self):
         return list(self._c)
 
+    def port_open(self, host, port):        # no app answers on the app's ports (stack.find_apps)
+        return False
+
 
 @pytest.fixture()
 def box(tmp_path, monkeypatch):
@@ -155,7 +158,7 @@ def test_status_json_is_stable(box):
     assert res.exit_code == 0, res.stderr
     out = json.loads(res.stdout)
     assert set(out) == {"models", "app", "free_chips", "command"} and out["command"] == "tt-robotics status"
-    assert set(out["app"]) == {"running", "url", "version", "command"}
+    assert set(out["app"]) == {"running", "url", "version", "home", "this_home", "command"}
     x = out["models"][-1]
     assert x == {"name": "xvla-base-p150", "model": XVLA, "bundle": XVLA, "role": "policy", "group": None, "chips": [3],
                  "endpoint": "http://127.0.0.1:21030", "health": "ready", "why": "answers", "uptime_s": 183,

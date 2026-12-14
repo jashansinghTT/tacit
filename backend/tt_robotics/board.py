@@ -119,6 +119,25 @@ class Box:
     def alive(self, pid: int) -> bool:
         return self.kill(pid, 0) and bool(self.cmdline(pid))
 
+    def processes(self) -> list[dict]:
+        """This user's processes: pid, command line, and the state directory their environment names
+        (`TT_ROBOTICS_HOME`, else the old `TACIT_HOME`; "" when neither). Nothing else of the environment is kept."""
+        out, uid = [], os.getuid()
+        for d in Path("/proc").iterdir():
+            if not d.name.isdigit():
+                continue
+            try:
+                if d.stat().st_uid != uid:
+                    continue
+                cmd = (d / "cmdline").read_bytes().replace(b"\0", b" ").decode(errors="replace").strip()
+                env = (d / "environ").read_bytes().split(b"\0")
+            except OSError:
+                continue
+            homes = {k: v for k, _, v in (e.decode(errors="replace").partition("=") for e in env)
+                     if k in ("TT_ROBOTICS_HOME", "TACIT_HOME")}
+            out.append({"pid": int(d.name), "cmd": cmd, "home": homes.get("TT_ROBOTICS_HOME") or homes.get("TACIT_HOME") or ""})
+        return out
+
 
 def _container(c: dict) -> Container:
     devices = (c.get("HostConfig") or {}).get("Devices") or []

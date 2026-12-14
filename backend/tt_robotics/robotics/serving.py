@@ -58,3 +58,301 @@ def running_container(model: str, container: str | None = None):
         return None
     return next((c for c in live if container and c.name == container), None) or \
         next((c for c in live if c.labels.get("org.tenstorrent.tt-model.repo") == model), None)
+
+
+# ------------------------------------------------------------------------------------------------ preflight
+#: tt-model's port when none is given ("default: 20000, walking up 20001, 20002, ... past busy ports; the manifest's
+#: port is not used"); the preflight walks the same way, at most PORT_WALK ports.
+DEFAULT_PORT = 20000
+PORT_WALK = 200
+_PLANS: dict[tuple, dict] = {}   # tt's plan per (model, profile, extra): what a bundle needs does not change while we run
+
+
+def parse_chips(device_id) -> list[int] | None:
+    """`3`, `"3"` or `"0,1"` (tt-model's --device-id) as a list of chips; None when nothing was asked for."""
+    if device_id is None or device_id == "":
+        return None
+    try:
+        return [int(x) for x in str(device_id).split(",") if x.strip() != ""]
+    except ValueError:
+        raise ValueError(f"--device-id takes chip numbers (3, or 0,1), not {device_id!r}") from None
+
+
+def plan(model: str, *, profile: str | None = None, offline: bool = False, extra: tuple = ()) -> dict:
+    """What tt says the model needs (`tt serve MODEL --dry-run --json`: the bundle's `device_count`, its co-host
+    `members`), cached for this process; {} when tt cannot say (then one chip and one port are assumed, and tt reports
+    its own error when the serve runs)."""
+    import json as _json
+    import subprocess
+    fake = _seam()
+    if fake is not None:
+        return fake.get("plan") or {}
+    key = (model, profile, offline, tuple(extra))
+    if key not in _PLANS:
+        argv = serve_argv(model, profile=profile, offline=offline, dry_run=True, json=True, extra=extra)
+        try:
+            p = subprocess.run(argv, capture_output=True, text=True, timeout=120, check=False)
+            doc = _json.loads(p.stdout) if p.returncode == 0 and p.stdout.strip().startswith("{") else {}
+        except (OSError, subprocess.TimeoutExpired, ValueError):
+            doc = {}
+        _PLANS[key] = doc if isinstance(doc, dict) else {}
+    return _PLANS[key]
+
+
+def _chip_holders() -> tuple[list[int], dict]:
+    """This box's chips and who holds each (train's `chips.holders`: driver and docker, never opening a chip, v3 D17),
+    leaving out this process's own claims and the telemetry readers."""
+    from . import chips
+    ids = chips.chip_ids()
+    try:
+        found = chips.holders()
+    except (OSError, ValueError, RuntimeError):
+        found = {}
+    import os
+    return ids, {c: h for c, h in found.items()
+                 if h is not None and h.kind != "unknown" and not (h.kind == "claim" and h.pid == os.getpid())}
+
+
+def _listener(port: int) -> tuple[int, str] | None:
+    """The pid and command line of this user's process listening on `port` (from /proc/net/tcp*), else None."""
+    from pathlib import Path
+    inodes = set()
+    for f in ("/proc/net/tcp", "/proc/net/tcp6"):
+        try:
+            lines = Path(f).read_text().splitlines()[1:]
+        except OSError:
+            continue
+        for ln in lines:
+            parts = ln.split()
+            if len(parts) > 9 and parts[3] == "0A" and int(parts[1].rsplit(":", 1)[1], 16) == port:
+                inodes.add(parts[9])
+    if not inodes:
+        return None
+    from .. import board
+    for p in board.Box().processes():
+        try:
+            fds = list(Path(f"/proc/{p['pid']}/fd").iterdir())
+        except OSError:
+            continue
+        for fd in fds:
+            try:
+                target = fd.readlink().as_posix()
+            except OSError:
+                continue
+            if target.startswith("socket:[") and target[8:-1] in inodes:
+                return p["pid"], p["cmd"]
+    return None
+
+
+def _seam() -> dict | None:
+    """Tests that run the CLI in a subprocess (a serve job) name a fake box here: {"ids", "held": {chip: {kind, name,
+    model, pid}}, "open_ports", "plan"}. Never set outside the test suite."""
+    import json as _json
+    import os
+    path = os.environ.get("TT_ROBOTICS_PREFLIGHT_BOX")
+    if not path:
+        return None
+    from pathlib import Path
+    return _json.loads(Path(path).read_text())
+
+
+class _Box:
+    """What the preflight reads, in one place so tests replace it: chips and holders, running models, containers,
+    open ports, listening processes."""
+
+    def __init__(self):
+        self.fake = _seam()
+
+    def chips(self):
+        if self.fake is not None:
+            from .chips import Holder
+            return self.fake.get("ids", [0, 1, 2, 3]), {int(c): Holder(int(c), h["kind"], h["name"], h.get("pid"), model=h.get("model"))
+                                                        for c, h in (self.fake.get("held") or {}).items()}
+        return _chip_holders()
+
+    def rows(self):
+        if self.fake is not None:
+            return []
+        from . import running
+        try:
+            return running.running(probe=False)
+        except (OSError, RuntimeError, ValueError):
+            return []
+
+    def containers(self):
+        if self.fake is not None:
+            return []
+        from .. import board
+        try:
+            return [c for c in board.Box().containers() if c.running]
+        except board.DockerUnavailable:
+            return []
+
+    def port_open(self, port: int) -> bool:
+        if self.fake is not None:
+            return port in (self.fake.get("open_ports") or [])
+        from .. import board
+        return board.Box().port_open("127.0.0.1", port)
+
+    def listener(self, port: int):
+        return None if self.fake is not None else _listener(port)
+
+
+def _choose(free: list[int], need: int) -> list[int] | None:
+    """tt-model's rule (`container.pick_free_devices`): the lowest free chip, or for a multi-chip bundle a whole board
+    (`need` chips from a multiple of `need`, all free); None when there is no such set."""
+    if need == 1:
+        return free[:1] or None
+    have = set(free)
+    return next(([b + i for i in range(need)] for b in sorted(have) if b % need == 0 and all(b + i in have for i in range(need))), None)
+
+
+def _stop_command(name: str) -> str:
+    from .. import commands
+    return commands.render_robotics("stop", name)["command"]
+
+
+def _model_holder(container: str, model: str | None, rows) -> dict:
+    """A tt-model container as a holder: named as `status` names it, with the `stop` that frees it (a co-host member's
+    container stops with its group)."""
+    row = next((r for r in rows if r.container == container), None)
+    if row is not None:
+        name = row.group or row.name
+        return {"name": name, "model": row.bundle or row.model, "container": container, "kind": "model", "stop": _stop_command(name)}
+    return {"name": model or container, "model": model, "container": container, "kind": "model",
+            "stop": _stop_command(model or container)}
+
+
+def _chip_holder(chip: int, h, rows) -> dict:
+    if h.kind == "model":
+        return {"chip": chip, "port": None, **_model_holder(h.name, h.model, rows)}
+    return {"chip": chip, "port": None, "name": h.name, "model": h.model, "container": h.name if h.kind == "container" else None,
+            "kind": h.kind, "pid": h.pid, "stop": None}
+
+
+def _port_holder(port: int, box, rows, containers) -> dict:
+    for c in containers:
+        if port in c.ports:
+            if c.labels.get("org.tenstorrent.tt-model") or c.name.startswith("tt-model-"):
+                return {"chip": (c.chips or [None])[0], "port": port, **_model_holder(c.name, c.labels.get("org.tenstorrent.tt-model"), rows)}
+            return {"chip": None, "port": port, "name": c.name, "model": None, "container": c.name, "kind": "container", "stop": None}
+    found = box.listener(port)
+    if found:
+        return {"chip": None, "port": port, "name": found[1][:120] or f"pid {found[0]}", "model": None, "container": None,
+                "kind": "process", "pid": found[0], "stop": None}
+    return {"chip": None, "port": port, "name": f"something answers on port {port}", "model": None, "container": None,
+            "kind": "unknown", "stop": None}
+
+
+def _who(h: dict) -> str:
+    what = {"model": f"{h['model']}" if h.get("model") else "a model container", "claim": f"a TT-Robotics run, pid {h.get('pid')}",
+            "container": "a container tt did not start", "process": f"pid {h.get('pid')}", "unknown": "cannot tell"}[h["kind"]]
+    return f"{h['name']} ({what})"
+
+
+def _free_actions(holders: list[dict]) -> list[dict]:
+    out = []
+    for h in holders:
+        where = f"chip {h['chip']}" if h.get("chip") is not None else f"port {h['port']}"
+        if h["stop"]:
+            out.append({"label": f"Free {where}", "kind": "command", "command": h["stop"]})
+        else:
+            out.append({"label": f"{where}: {_who(h)} is not TT-Robotics' to stop; free it where it was started", "kind": "note",
+                        "command": None})
+    return out
+
+
+def preflight(model: str, *, device_id=None, port: int | None = None, profile: str | None = None, offline: bool = False,
+              extra: tuple | list = (), box=None) -> dict:
+    """Before `tt serve` starts anything (v3 D39): the chip(s) and port it would use, checked against what holds them.
+
+    A requested chip or port that is taken is refused (`chip_taken`, `port_taken`) with the holder and the command that
+    frees it; with nothing requested, the first free chip(s) and the first free port from 20000 are picked (as tt-model
+    would) and named; with not enough free chips, every holder is listed with its stop command (`no_free_chip`).
+    Reads only what never opens a chip (v3 D17). The document is what `serve --dry-run --json`, the job's result, POST
+    /serve's 409 and GET /serve/preflight carry (CONTRACT 3)."""
+    from .. import commands
+    box = box or _Box()
+    want_chips = parse_chips(device_id)
+    p = plan(model, profile=profile, offline=offline, extra=tuple(extra)).get("bundle") or {}
+    need = max(1, int(p.get("device_count") or 1))
+    block = max(1, len(p.get("members") or []))           # a co-host publishes one port per member, from its base port
+    ids, held = box.chips()
+    rows = box.rows()
+    containers = box.containers()
+    cmd = commands.render_robotics("serve", model, device_id=device_id, port=port, profile=profile)["command"]
+    doc = {"model": model, "ok": True, "picked": False, "chips": want_chips, "port": port, "need": {"chips": need, "ports": block},
+           "summary": "", "holders": [], "reason": None, "error": None, "adds": [], "command": cmd}
+
+    def refuse(reason: str, cause: str, detail: str, holders: list[dict], more: list[dict] = ()) -> dict:
+        doc.update(ok=False, reason=reason, holders=holders, summary=cause,
+                   error={"cause": cause, "detail": detail, "consequence": "Nothing was started.",
+                          "actions": [*_free_actions(holders), *more]})
+        return doc
+
+    # the chips
+    if want_chips is not None:
+        taken = [_chip_holder(c, held[c], rows) for c in want_chips if c in held]
+        unknown = [c for c in want_chips if ids and c not in ids]
+        if unknown:
+            return refuse("no_such_chip", f"There is no chip {', '.join(map(str, unknown))} on this box",
+                          f"This box has chips {', '.join(map(str, ids))}.", [],
+                          [{"label": "Let serve pick a free chip", "kind": "command",
+                            "command": commands.render_robotics("serve", model, port=port, profile=profile)["command"]}])
+        if taken:
+            h = taken[0]
+            return refuse("chip_taken", f"Chip {h['chip']} is held by {h['name']}",
+                          "; ".join(f"chip {t['chip']}: {_who(t)}" for t in taken) + ".", taken,
+                          [{"label": "Or let serve pick a free chip", "kind": "command",
+                            "command": commands.render_robotics("serve", model, port=port, profile=profile)["command"]}])
+        chips = want_chips
+    else:
+        free = [c for c in ids if c not in held]
+        chips = _choose(free, need)
+        if chips is None:
+            holders = [_chip_holder(c, held[c], rows) for c in ids if c in held]
+            return refuse("no_free_chip", f"No free chip for {model}" if need == 1 else f"Not {need} free chips for {model}",
+                          f"It needs {need} chip{'s' if need > 1 else ''}; " + (
+                              "; ".join(f"chip {h['chip']}: {_who(h)}" for h in holders) or "this box has none") + ".",
+                          holders, [{"label": "See what runs", "kind": "command", "command": commands.render_robotics("status")["command"]}])
+        doc["picked"] = True
+        # tt-model picks the same way but sees only containers; when a process outside docker (or a TT-Robotics run's
+        # claim) holds the chip it would take, the pick is passed on so tt serve does not land on a held chip
+        if _choose([c for c in ids if c not in held or held[c].kind not in ("model", "container")], need) != chips:
+            doc["adds"] = ["--device-id", ",".join(map(str, chips))]
+    doc["chips"] = chips
+
+    # the port (a block of `block` ports from it, for a co-host)
+    if port is not None:
+        busy = [q for q in range(port, port + block) if box.port_open(q)]
+        if busy:
+            h = _port_holder(busy[0], box, rows, containers)
+            nxt = next((q for q in range(port + 1, port + PORT_WALK) if not any(box.port_open(x) for x in range(q, q + block))), None)
+            more = [{"label": "Or use a free port", "kind": "command",
+                     "command": commands.render_robotics("serve", model, device_id=device_id, port=nxt, profile=profile)["command"]}] if nxt else []
+            more.append({"label": "Or let serve pick one", "kind": "command",
+                         "command": commands.render_robotics("serve", model, device_id=device_id, profile=profile)["command"]})
+            return refuse("port_taken", f"Port {busy[0]} is in use by {h['name']}", f"port {busy[0]}: {_who(h)}.",
+                          [h], more)
+        chosen = port
+    else:
+        chosen = next((q for q in range(DEFAULT_PORT, DEFAULT_PORT + PORT_WALK)
+                       if not any(box.port_open(x) for x in range(q, q + block))), None)
+        if chosen is None:
+            return refuse("port_taken", f"No free port from {DEFAULT_PORT} to {DEFAULT_PORT + PORT_WALK - 1}",
+                          "Every port tt-model would walk to answers already.", [])
+        doc["picked"] = True
+    doc["port"] = chosen
+    chip_txt = f"chip{'s' if len(chips) > 1 else ''} {','.join(map(str, chips))}"
+    if doc["adds"]:
+        doc["summary"] = (f"tt serves it on {chip_txt} (the first free one: a process outside docker holds the one tt-model "
+                          f"would take, so {' '.join(doc['adds'])} is passed), port {chosen}"
+                          + (" (as asked)" if port is not None else " (the first free one)"))
+    elif want_chips is None and port is None:
+        doc["summary"] = f"tt serves it on {chip_txt}, port {chosen} (picked: the first free chip and port)"
+    elif want_chips is not None and port is not None:
+        doc["summary"] = f"tt serves it on {chip_txt}, port {chosen} (as asked)"
+    else:
+        doc["summary"] = (f"tt serves it on {chip_txt} ({'as asked' if want_chips is not None else 'the first free one'}), "
+                          f"port {chosen} ({'as asked' if port is not None else 'the first free one'})")
+    return doc

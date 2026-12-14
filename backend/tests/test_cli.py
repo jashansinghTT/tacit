@@ -44,7 +44,7 @@ def test_help_shows_the_panels_in_the_order_of_the_work_and_hides_the_old_verbs(
     assert panels[0] == "Run" and panels[-1] == "Reference app"
     assert [p for p in panels] == sorted(panels, key=out.index)
     rows = [line.split()[1] for line in out.splitlines() if line.startswith("│ ") and line[2] not in " -"]
-    assert rows[:5] == ["list", "serve", "status", "stop", "logs"] and rows[-2:] == ["demo", "ui"]
+    assert rows[:5] == ["list", "serve", "status", "stop", "logs"] and rows[-3:] == ["demo", "ui", "home"]
     assert not {"up", "down", "skill", "recipes", "jobs"} & set(rows)   # hidden aliases (v3 D3)
 
 
@@ -138,16 +138,20 @@ def test_serve_leaves_another_apps_record_alone(tmp_path, monkeypatch):
 
 def test_ui_prints_the_address_of_a_running_app_without_starting_another(monkeypatch):
     from tt_robotics import stack
-    monkeypatch.setattr(stack, "app_status", lambda box: {"running": True, "pid": 41, "url": "http://127.0.0.1:8710", "healthy": True})
+    from tt_robotics import config
+    monkeypatch.setattr(stack, "app_status", lambda box, *a: {"running": True, "pid": 41, "url": "http://127.0.0.1:8710",
+                                                              "healthy": True, "elsewhere": []})
     monkeypatch.setattr(stack, "start_app", lambda *a, **k: pytest.fail("started a second app"))
     res = runner.invoke(app, ["ui", "--json"])
-    assert res.exit_code == 0 and json.loads(res.stdout) == {"ok": True, "url": "http://127.0.0.1:8710", "started": False, "pid": 41}
+    assert res.exit_code == 0 and json.loads(res.stdout) == {"ok": True, "url": "http://127.0.0.1:8710", "started": False, "pid": 41,
+                                                             "home": str(config.HOME), "this_home": True}
 
 
 def test_ui_starts_the_app_when_it_is_not_running_and_records_it_for_demo_down(monkeypatch):
     from tt_robotics import stack
     started = []
-    monkeypatch.setattr(stack, "app_status", lambda box: {"running": False, "pid": None, "url": None, "healthy": False})
+    monkeypatch.setattr(stack, "app_status", lambda box, *a: {"running": False, "pid": None, "url": None, "healthy": False,
+                                                              "elsewhere": []})
 
     def start_app(box, host, port, default_port, wait=90.0):
         started.append((host, port, default_port))
@@ -164,7 +168,8 @@ def test_ui_starts_the_app_when_it_is_not_running_and_records_it_for_demo_down(m
 def test_an_app_started_without_the_web_build_says_so(monkeypatch, tmp_path):
     """qa F12: the app answered GET / with "web not built yet" and nothing had said so when it started."""
     from tt_robotics import config, stack
-    monkeypatch.setattr(stack, "app_status", lambda box: {"running": False, "pid": None, "url": None, "healthy": False})
+    monkeypatch.setattr(stack, "app_status", lambda box, *a: {"running": False, "pid": None, "url": None, "healthy": False,
+                                                              "elsewhere": []})
     monkeypatch.setattr(stack, "start_app", lambda *a, **k: {"pid": 4242, "port": 8711, "url": "http://127.0.0.1:8711"})
     monkeypatch.setattr(config, "WEB_DIST", tmp_path / "no-dist")
     res = runner.invoke(app, ["ui"], env={"COLUMNS": "300"})

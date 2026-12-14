@@ -40,7 +40,7 @@ class ServeBody(BaseModel):
     stack: str | None = None
     yes: bool = False
     offline: bool = False
-    device_id: int | None = None
+    device_id: int | str | None = None     # a chip, or "0,1" for a two-chip bundle (tt-model's --device-id)
     port: int | None = None
     profile: str | None = None
     dry_run: bool = False          # the plan only: `serve … --dry-run` (a stack: `tt-model deploy up --print`)
@@ -89,10 +89,29 @@ def serve(body: ServeBody):
     if c is not None:
         return _err(409, "already_running", f"{body.model} is already serving ({c.name}, chip {','.join(map(str, c.chips))}).",
                     {"container": c.name, "chips": c.chips, "next_step": commands.render_robotics("stop", body.model)["command"]})
+    try:      # the preflight (v3 D39): a taken chip or port is refused here, before any job, with the same document
+        pf = serving.preflight(body.model, device_id=body.device_id, port=body.port, profile=body.profile, offline=body.offline)
+    except ValueError as e:
+        return _err(400, "bad_request", str(e), {"next_step": commands.render_robotics("serve", body.model)["command"]})
+    if not pf["ok"]:
+        return _err(409, "preflight", pf["error"]["cause"], pf)
     cmd = commands.render_robotics("serve", body.model, device_id=body.device_id, port=body.port, profile=body.profile,
                                    yes=body.yes, offline=body.offline, dry_run=body.dry_run, json=True)
     job = jobs.run_command(cmd["argv"], "serve")
     return {"job": job.to_dict(), "command": job.cli}
+
+
+@router.get("/serve/preflight")
+def serve_preflight(model: str, chips: str | None = None, port: int | None = None, profile: str | None = None):
+    """What `serve MODEL` would use and whether it may start (v3 D39, D43): the chip(s) and port, picked when not given,
+    or why not (`reason` chip_taken | port_taken | no_free_chip | no_such_chip, the `holders` with their `stop`
+    commands, the `error` card). An instant read: nothing is started and no chip is opened. `serve MODEL --dry-run
+    --json`, POST /serve's 409 `preflight` and a serve job's result carry the same document."""
+    from . import serving
+    try:
+        return serving.preflight(model, device_id=chips, port=port, profile=profile)
+    except ValueError as e:
+        return _err(400, "bad_request", str(e))
 
 
 @router.get("/status")

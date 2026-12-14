@@ -41,6 +41,20 @@ def _optional_note(s: dict) -> str:
     return f" · optional not served: {', '.join(off)}" if off else " · degraded: an optional group is not ready"
 
 
+def _app_line(app: dict) -> str:
+    """This home's app, else the app of another home that answers on the app's ports, named (v3 D38)."""
+    from ..stack import not_this_home
+    if app["healthy"]:
+        line = f"running at {app['url']} (pid {app['pid']})"
+    elif app.get("elsewhere"):
+        a = app["elsewhere"][0]
+        return f"running at {a['url']}: {not_this_home(a)}"
+    else:
+        line = f"not answering at {app['url']}" if app["running"] else "not running"
+    others = [a["url"] for a in app.get("elsewhere") or []]
+    return line + (f"; another home's app also answers at {', '.join(others)}" if others else "")
+
+
 def _print_status(s: dict, recipe: dict) -> None:
     """The status as fixed-width lines (tt's style); lines never hard-wrap."""
     from rich.console import Console
@@ -52,8 +66,7 @@ def _print_status(s: dict, recipe: dict) -> None:
     rows: list[tuple[str, Text]] = [
         ("tt-robotics", Text(version_line().removeprefix("tt-robotics "))),
         ("home", Text(tilde(s["home"]))),
-        ("app", Text(f"running at {app['url']} (pid {app['pid']})" if app["healthy"] else
-                     f"not answering at {app['url']}" if app["running"] else "not running")),
+        ("app", Text(_app_line(app))),
         ("recipe", Text(f"{s['recipe']} · {ok} of {n} models answering" + ("" if s["docker"] else " (docker not readable)")
                         + _optional_note(s))),
     ]

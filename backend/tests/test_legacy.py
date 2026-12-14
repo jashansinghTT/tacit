@@ -134,30 +134,31 @@ def test_under_tt_the_notice_names_the_tt_robotics_command(monkeypatch):
 
 
 # ----------------------------------------------------------------------------------------------- old state
-def test_an_old_state_directory_is_used_in_place_until_a_new_one_exists(tmp_path, monkeypatch, capsys):
+def test_an_old_state_directory_is_never_the_home(tmp_path, monkeypatch, capsys):
+    """v3 D38 (round 2): one home, never a guess. Until 2.1.0b1 an old ~/.tacit was read in place while no
+    ~/.tt-robotics existed, so the home depended on what happened to be on disk. Now `home migrate` moves it in."""
     monkeypatch.setattr(Path, "home", classmethod(lambda cls: tmp_path))
     monkeypatch.setattr(sys, "argv", ["tt-robotics", "serve"])
-    assert _legacy.default_home() == tmp_path / ".tt-robotics"          # nothing exists: the new name
+    assert _legacy.default_home() == tmp_path / ".tt-robotics" and _legacy._old_home is None
     (tmp_path / ".tacit").mkdir()
-    assert _legacy.default_home() == tmp_path / ".tacit"
+    assert _legacy.default_home() == tmp_path / ".tt-robotics" and _legacy._old_home == tmp_path / ".tacit"
     assert capsys.readouterr().err == ""          # choosing the home says nothing: it runs for every command
     _legacy.home_notice()                         # a command that reads the state says it
-    assert "reading the old state directory" in capsys.readouterr().err
-    (tmp_path / ".tt-robotics").mkdir()
-    assert _legacy.default_home() == tmp_path / ".tt-robotics"          # the new one wins as soon as it exists
+    assert "is here and is not read; `tt-robotics home migrate` moves it" in capsys.readouterr().err
 
 
 def test_the_old_home_is_named_only_by_commands_that_read_state(tmp_path, monkeypatch):
     """lead, 19:14 UTC: every command printed it, --help and list too. Now only demo …, status, stop, logs; once."""
     monkeypatch.setattr(Path, "home", classmethod(lambda cls: tmp_path))  # the once-a-day mark: never the real one
     monkeypatch.setattr(_legacy, "_old_home", tmp_path / ".tacit")        # what default_home() records for ~/.tacit
+    (tmp_path / ".tacit").mkdir()
     for args, says in ((["--help"], False), (["--version"], False), (["list", "--help"], False), (["demo", "--help"], False),
                        (["demo", "recipes"], True), (["demo", "recipes", "--json"], False)):
         monkeypatch.setattr(_legacy, "_told", False)
         monkeypatch.setattr(sys, "argv", ["tt-robotics", *args])          # as a real run has them (--json: silent)
         res = _invoke(*args)
-        assert ("reading the old state directory" in res.stderr) is says, (args, res.stderr)
-        assert res.stderr.count("reading the old state directory") <= 1
+        assert ("an old state directory" in res.stderr) is says, (args, res.stderr)
+        assert res.stderr.count("an old state directory") <= 1
 
 
 def test_the_old_database_is_kept_until_a_new_one_exists(tmp_path):
@@ -227,12 +228,15 @@ def test_the_old_home_notice_is_said_once_a_day_and_names_the_command_as_typed(t
     """qa F6: on a box that keeps ~/.tacit every state-reading command said it, and `tt-robotics:` under `tt robotics`."""
     monkeypatch.setattr(Path, "home", classmethod(lambda cls: tmp_path))
     monkeypatch.setattr(_legacy, "_old_home", tmp_path / ".tacit")
+    (tmp_path / ".tacit").mkdir()
     monkeypatch.setattr(sys, "argv", ["tt-robotics", "demo", "status"])
     monkeypatch.setenv("TT_ROBOTICS_FRONTEND", "tt")
     monkeypatch.setattr(_legacy, "_told", False)
     _legacy.home_notice()
     said = capsys.readouterr().err
-    assert said.startswith("tt robotics: reading the old state directory") and "once a day" in said
+    assert said.startswith("tt robotics: an old state directory ") and ".tacit is here and is not read" in said
+    assert "once a day" in said
+    assert "`tt robotics home migrate`" in said
     monkeypatch.setattr(_legacy, "_told", False)                         # the next command, the same day: quiet
     _legacy.home_notice()
     assert capsys.readouterr().err == ""
@@ -241,4 +245,4 @@ def test_the_old_home_notice_is_said_once_a_day_and_names_the_command_as_typed(t
     os.utime(mark, (old, old))                                           # a day later: said again
     monkeypatch.setattr(_legacy, "_told", False)
     _legacy.home_notice()
-    assert "reading the old state directory" in capsys.readouterr().err
+    assert "an old state directory" in capsys.readouterr().err

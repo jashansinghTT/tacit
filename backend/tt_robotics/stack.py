@@ -89,16 +89,81 @@ def _is_ours(cmdline: str) -> bool:
     return "tt_robotics" in cmdline or "tt-robotics" in cmdline or _legacy.is_old_process(cmdline)
 
 
-def app_status(box: board.Box) -> dict:
-    """Is this home's app running and answering? (Another checkout's app on the port does not count.)"""
+def find_apps(box: board.Box, host: str | None = None, port: int | None = None) -> list[dict]:
+    """Every TT-Robotics app answering on the app's ports (the recipe's port and the next APP_PORT_TRIES - 1, where
+    an app is started), from any home: url, port, version, home, pid, this_home. Only open ports are asked
+    `/api/health`; an answer without `home` is not a TT-Robotics app (v3 D38)."""
+    if host is None or port is None:
+        h, p = config.backend_bind()
+        host, port = host or h, port or p
+    found = []
+    for p in range(port, port + APP_PORT_TRIES):
+        if not box.port_open(host, p):
+            continue
+        url = f"http://{host}:{p}"
+        code, body = box.get(f"{url}/api/health", timeout=1.0)
+        if code == 200 and isinstance(body, dict) and body.get("home"):
+            found.append({"url": url, "port": p, "version": body.get("version"), "home": body["home"],
+                          "pid": body.get("pid"), "this_home": body["home"] == str(config.HOME)})
+    return found
+
+
+def app_status(box: board.Box, host: str | None = None, port: int | None = None) -> dict:
+    """Is this home's app running and answering? (`running`, `pid`, `url`, `healthy`: this home's only, the v2 shape.)
+    `elsewhere` lists the TT-Robotics apps of other homes answering on the app's ports (v3 D38: status names the app
+    that answers even when this home did not start it, and nothing starts a second one beside it)."""
     info = app_info()
+    elsewhere = [a for a in find_apps(box, host, port) if not a["this_home"]]
     if not info:
-        return {"running": False, "pid": None, "url": None, "healthy": False}
+        return {"running": False, "pid": None, "url": None, "healthy": False, "version": None, "home": None,
+                "elsewhere": elsewhere}
     pid, url = info.get("pid"), info.get("url")
     alive = bool(pid) and box.alive(pid) and _is_ours(box.cmdline(pid))
     code, body = box.get(f"{url}/api/health") if alive else (0, None)
     healthy = code == 200 and isinstance(body, dict) and body.get("home") == str(config.HOME)
-    return {"running": alive, "pid": pid if alive else None, "url": url, "healthy": healthy}
+    return {"running": alive, "pid": pid if alive else None, "url": url, "healthy": healthy,
+            "version": body.get("version") if healthy else None, "home": str(config.HOME) if healthy else None,
+            "elsewhere": elsewhere}
+
+
+def answering(app: dict) -> dict | None:
+    """The app a person reaches: this home's when it answers, else the first other home's (url, version, home, pid,
+    this_home); None when no TT-Robotics app answers."""
+    if app.get("healthy"):
+        return {"url": app["url"], "port": int(str(app["url"]).rsplit(":", 1)[1]), "version": app.get("version"),
+                "home": str(config.HOME), "pid": app["pid"], "this_home": True}
+    return (app.get("elsewhere") or [None])[0]
+
+
+def replace_hint() -> str:
+    return f"{prog()} ui --replace"
+
+
+def not_this_home(a: dict) -> str:
+    """`2.0.0b2 from ~/.tacit, not this home's (… replaces it)`: said wherever an app of another home is shown."""
+    return (f"{('TT-Robotics ' + a['version']) if a.get('version') else 'TT-Robotics'} from {tilde(a['home'])}, not this "
+            f"home's ({tilde(config.HOME)}); `{replace_hint()}` replaces it")
+
+
+def stop_other_apps(box: board.Box, wait: float = 10.0) -> list[dict]:
+    """Stop the TT-Robotics apps of other homes answering on the app's ports (`ui --replace`): the app process only,
+    never a model. Each is signalled only when the pid its `/api/health` names is alive, is TT-Robotics' (or the old
+    tacit's) and still answers for that home; SIGKILL only if it is still there after `wait`. Returns each app with
+    `stopped` true, or false and `why`."""
+    out = []
+    for a in [x for x in find_apps(box) if not x["this_home"]]:
+        pid = a.get("pid")
+        if not pid or not box.alive(pid) or not _is_ours(box.cmdline(pid)):
+            out.append({**a, "stopped": False, "why": f"pid {pid or '?'} is not a TT-Robotics process here"})
+            continue
+        box.kill(pid, signal.SIGTERM)
+        t0 = time.monotonic()
+        while box.alive(pid) and time.monotonic() - t0 < wait:
+            time.sleep(0.1)
+        if box.alive(pid) and _is_ours(box.cmdline(pid)):
+            box.kill(pid, signal.SIGKILL)
+        out.append({**a, "stopped": True})
+    return out
 
 
 def _free_port(box: board.Box, host: str, start: int) -> int | None:
@@ -119,7 +184,14 @@ def web_note() -> str | None:
 
 
 def start_app(box: board.Box, host: str, port: int | None, default_port: int, wait: float = 90.0) -> dict:
-    """Start `tt-robotics demo serve` detached on `port` (pinned) or the first free port from `default_port`."""
+    """Start `tt-robotics demo serve` detached on `port` (pinned) or the first free port from `default_port`. Never
+    beside a TT-Robotics app of another home (v3 D38): that is refused, naming it and the command that replaces it."""
+    other = [a for a in find_apps(box, host, default_port) if not a["this_home"]]
+    if other:
+        a = other[0]
+        raise Failure(f"A TT-Robotics app already answers at {a['url']}", detail=not_this_home(a),
+                      consequence="No second app was started.",
+                      actions=[f"Use it: open {a['url']}", f"Replace it with this home's app: {replace_hint()}"])
     if port is not None:
         if box.port_open(host, port):
             raise Failure(f"Port {port} is in use", detail="--port pins the app's port, and something already answers there.",
@@ -179,7 +251,7 @@ def status(recipe: dict, box: board.Box | None = None) -> dict:
     box = box or board.Box()
     st = read_state()
     b = board.read(recipe, box, st)
-    app = app_status(box)
+    app = app_status(box, recipe.get("host", "127.0.0.1"), int(recipe.get("app_port", 8710)))
     required = [g for g in b["groups"] if not g["optional"]]
     ready = bool(required) and all(g["state"] == "ready" for g in required) and app["healthy"]
     degraded = any(g["state"] != "ready" for g in b["groups"] if g["optional"])
@@ -234,16 +306,20 @@ def up(recipe: dict, ui: Ui, *, port: int | None = None, wait: float = 1800.0, b
                       detail=g["blocked_by"], consequence="Nothing was pulled, built or served.",
                       actions=["See what holds it: tt model ps", "Stop it if it is yours: tt model stop <name>"]
                       + [f"Also blocked: {x['name']} ({x['blocked_by']})" for x in blocked[1:]])
-    app = app_status(box)
-    if all(g["state"] == "ready" for g in b["groups"] if not g["optional"]) and app["healthy"]:
+    app = app_status(box, recipe.get("host", "127.0.0.1"), int(recipe.get("app_port", 8710)))
+    reach = answering(app)
+    if all(g["state"] == "ready" for g in b["groups"] if not g["optional"]) and reach:
         for g in b["groups"]:
             if g["state"] in ("ready", "booting"):
                 st["groups"].setdefault(g["name"], {"container": g["container"], "started_by_tt_robotics": False})
         write_state(st)
         _note_optional(b["groups"], ui)
-        ui.say(f"The reference app is already running: {app['url']}")
+        if not reach["this_home"]:      # never a second app beside another home's (v3 D38)
+            ui.row("!", f"app     {reach['url']}  answers: {not_this_home(reach)}", "warning")
+        ui.say(f"The reference app is already running: {reach['url']}")
         _about(recipe, ui)
-        return {"already_running": True, "url": app["url"], "started": [], "reused": [g["name"] for g in b["groups"] if g["state"] in ("ready", "booting")]}
+        return {"already_running": True, "url": reach["url"], "started": [],
+                "reused": [g["name"] for g in b["groups"] if g["state"] in ("ready", "booting")]}
 
     noted: set[str] = set()   # optional groups already reported
     absent = [by_name[g["name"]] for g in b["groups"] if g["state"] == "absent"]
@@ -373,6 +449,10 @@ def up(recipe: dict, ui: Ui, *, port: int | None = None, wait: float = 1800.0, b
     if app["healthy"]:
         ui.row("○", f"app     {app['url']}  already running, reused", "muted")
         url = app["url"]
+    elif app["elsewhere"]:              # never a second app beside another home's (v3 D38)
+        a = app["elsewhere"][0]
+        ui.row("!", f"app     {a['url']}  answers: {not_this_home(a)}", "warning")
+        url = a["url"]
     else:
         with ui.step("app") as s:
             info = start_app(box, recipe.get("host", "127.0.0.1"), port, int(recipe.get("app_port", 8710)))

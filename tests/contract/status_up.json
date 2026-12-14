@@ -1,5 +1,5 @@
 {
-  "version": "2.0.0b2",
+  "version": "2.1.0b1",
   "home": "/home/user/.tt-robotics",
   "recipe": "default",
   "ready": true,
@@ -9,7 +9,10 @@
     "running": true,
     "pid": 41233,
     "url": "http://127.0.0.1:8710",
-    "healthy": true
+    "healthy": true,
+    "version": "2.1.0b1",
+    "home": "/home/user/.tt-robotics",
+    "elsewhere": []
   },
   "groups": [
     {
