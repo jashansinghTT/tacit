@@ -224,6 +224,9 @@ Round 1 done (v2.1.0b1, DONE-2.1.0b1). Round 2 (UX, v3 D37-D42) set up by the pl
   and ends as demo.md quotes; evidence scrubbed (0 hits, rechecked). Follow-up (not before DONE): six quoted version
   strings read 2.1.0b1 (15b5f50). ACCEPTANCE U7 row updated. docs to done.
 
+- 20:29-20:29 UTC: docs done (handoff Final: U7 verified on v2.1.0b2; its commits in the tag). Round-2 follow-ups written in
+  STATUS (docs' four, ui's two CLS items, the tt-robotics program name without tt). Waiting for qa's final pass only.
+
 ## Next
 
 qa's final pass on v2.1.0b2 and docs' no-variable rerun; then ACCEPTANCE/STATUS final, DONE (round 2). The demo stack stays up.

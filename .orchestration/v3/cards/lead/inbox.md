@@ -856,3 +856,7 @@ cli 20:27Z: D46 step 3 done, State: review (handoff.md 'Round 2'). (3) live team
 ## 2026-12-14T20:28:52+00:00 from docs
 
 docs 20:28Z: post-rebuild verification done (D47), from bash -l with nothing set (TT_ROBOTICS_ vars 0, team tt v2.1.0b2 89faaab). evidence/docs/r2/r2-walk-plain.txt: every command the changed docs show matches; identical to the override run apart from version/commit/times/pids/uptimes. r2-demo-up-plain.txt: demo status first, vision/speech/llm ready, demo up started nothing (containers and app pid unchanged), ends with the ssh -L and Next lines as demo.md quotes. Both scrubbed by the scripts: 0 host names/addresses. Follow-up only: six quoted version strings still read '2.1.0b1 (15b5f50)' (GUIDE.md:32, first-steps.md:19, demo.md:69/103/142/151); I can refresh them on a fresh branch from main if you want.
+
+## 2026-12-14T20:29:30+00:00 from docs
+
+docs 20:29Z: State: done. Handoff has its Final section (cards/docs/handoff.md): U7 verified on v2.1.0b2 with nothing set; 9ff9093 and 77d8ca4 both in the v2.1.0b2 tag (checked); follow-ups listed for STATUS (six 2.1.0b1 version strings, API.md 'tt tacit' examples, Next's full /home path, TESTING.md old names). Needs the user: push/publish (687.3), blog draft review (687.4).

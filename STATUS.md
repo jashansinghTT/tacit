@@ -38,6 +38,11 @@ core is done (its follow-up, the preflight's actions carrying their command, mer
 dialog's preflight, the no-free-chip state, the newcomer panel); qa's round-2 tests merged (ae32c24c); docs U7 merged (35d53eb4). In progress: docs (one line in API.md), qa (U-row tests and the final-pass plan); cli rebased onto tt-cli
 main with #139 and waits for the v2.1.0b2 tag (D46).
 
+**Follow-ups (round 2, not in v2.1.0b2):** six quoted outputs in the docs still show `2.1.0b1 (15b5f50)` (GUIDE.md,
+first-steps.md, demo.md); docs/API.md renders its example commands as `tt tacit …`; the "Next:" line after `demo up`
+prints the sample's full path; TESTING.md uses old names; Models shifts as it loads (CLS 0.147, from round 1) and the
+Serve dialog grows on a bundle's first preflight; the backend started without tt renders commands as `tt-robotics …`.
+
 **Runs where (20:28 UTC):** the team's tt is rebuilt (integration 8f67ccb, tt 1.3.1 + the 09a2782 pin) and runs
 TT-Robotics 2.1.0b2 (89faaab); the one app, the release, runs on :8710 from `~/.tt-robotics` (restarted 20:25 by cli with
 `demo down --keep-models` and `ui`, no model touched); chips 0-2 the demo stack, chip 3 X-VLA, all answering. qa's

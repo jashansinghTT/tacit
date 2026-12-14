@@ -1,7 +1,7 @@
-# Handoff: docs, round 2 (U7: every user doc from a plain shell) — review
+# Handoff: docs, round 2 (U7: every user doc from a plain shell) — done
 
-Updated 2026-12-14 20:19 UTC. Merged: main `9ff9093` (docs round 2) and `77d8ca4` (API.md), SHAs after D48's rewrite; the old
-`v3/docs` takes no more commits. qa's U7 walk is left.
+Updated 2026-12-14 20:29 UTC. Merged: main `9ff9093` (docs round 2) and `77d8ca4` (API.md), SHAs after D48's rewrite; the old
+`v3/docs` takes no more commits. Both are in the v2.1.0b2 tag; verified on it with nothing set (D47).
 Nothing pushed.
 
 ## What changed (13 commits and one merge of main, over main 6a25f22)
@@ -37,12 +37,23 @@ GUIDE "Start here", first-steps steps 0 and 2 (the refusal; the stop/serve part 
 
 ## Left
 
-- After the end-of-round rebuild: `WALK_PLAIN=1 bash -l evidence/docs/r2/r2-walk.sh` as verification only (D47);
-  version/commit lines in the quotes will read 2.1.0b1 until a later refresh.
+- Verified after the rebuild (20:28Z, v2.1.0b2, nothing set): every command matches; the guarded `demo up` started
+  nothing. Follow-up: six quoted version strings still read `2.1.0b1 (15b5f50)` (GUIDE.md:32, first-steps.md:19,
+  demo.md:69/103/142/151).
 - Follow-ups, not this round: demo up's `Next:` prints the sample's full path (`/home/<user>/…`), not `~/…`
   (onboard's call); `docs/API.md` still renders its example commands as `tt tacit …` (17 lines; the contract's owner); `docs/TESTING.md` still shows `tt tacit …` lines under its old-names note (a developer doc,
   outside U7).
 - Ticket notes 673, 675, 676, 677, 679, 687 have a round-2 section.
+
+## Final
+
+- U7 done: every user doc works from a plain shell on v2.1.0b2 (20:28 UTC, nothing set; `evidence/docs/r2/r2-walk-plain.txt`,
+  `r2-demo-up-plain.txt`). The lead set the card done at 20:29 UTC.
+- Follow-ups (STATUS, not before the release; main's docs stay as tagged): six quoted version strings read
+  `2.1.0b1 (15b5f50)` (GUIDE.md:32, first-steps.md:19, demo.md:69/103/142/151); `docs/API.md` renders example commands
+  as `tt tacit …`; demo up's `Next:` prints the sample's full `/home/<user>/…` path; `docs/TESTING.md` keeps old names.
+- Evidence carries no host name or address (D48): `evidence/docs/r2/scrub.py`, used by every `r2-*.sh`.
+- Nothing pushed. Needs the user: push and publish (687.3), review the blog draft (687.4).
 
 ---
 
