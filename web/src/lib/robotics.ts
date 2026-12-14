@@ -142,7 +142,9 @@ export interface FirstScreen {
   try: { command: string; argv: string[]; why: string }[]
   /** nothing runs, or only the reference stack: Models shows the three commands then */
   newcomer: boolean
-  commands: { status: string; help: string }
+  /** a legacy home that `tt robotics home` would move (onboard slice 2), else null */
+  old_home?: string | null
+  commands: { status: string; help: string; home?: string }
 }
 
 /** A shipped stack file (`stacks/*.yaml`, tt-model deployment YAML) and how much of it runs. */

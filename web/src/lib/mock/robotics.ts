@@ -266,7 +266,8 @@ function firstScreen(): FirstScreen {
     ssh: null,
     try: steps.map(([r, why]) => ({ ...r, why })),
     newcomer: rows.every((r) => r.stack === 'reference'),
-    commands: { status: renderRobotics('status').command, help: 'tt robotics --help' },
+    old_home: null,
+    commands: { status: renderRobotics('status').command, help: 'tt robotics --help', home: renderRobotics('home').command },
   }
 }
 
