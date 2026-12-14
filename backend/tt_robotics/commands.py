@@ -44,13 +44,17 @@ def _out(argv: list[str]) -> dict:
     return {"command": shlex.join(argv), "argv": argv}
 
 
+#: The common path's short forms (v3 D41): a verb path here is written as its short form, the same command.
+SHORT = {"skill ingest": "ingest"}
+
+
 def render(verb: str, *args: Any, **opts: Any) -> dict:
     """`tt robotics demo <verb> <args> <--opts>`: a verb of the reference app. `verb` is a verb path with spaces
-    ("skill ingest").
+    ("skill ingest"); one with a short form (SHORT) is written short (`tt robotics demo ingest …`).
 
     Positionals are kept in order (None dropped). Options: `seeds=3` -> `--seeds 3`, `True` -> a bare
     flag, `None` and `False` dropped, lists joined by commas, `snake_case` -> `--kebab-case`."""
-    return _out(_argv(["tt", "robotics", "demo", *verb.split()], args, opts))
+    return _out(_argv(["tt", "robotics", "demo", *SHORT.get(verb, verb).split()], args, opts))
 
 
 def render_robotics(verb: str, *args: Any, **opts: Any) -> dict:

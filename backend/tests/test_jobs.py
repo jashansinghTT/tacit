@@ -43,8 +43,8 @@ def test_render_flags_lists_none_and_kebab_case():
 
 def test_render_quotes_what_the_shell_would_split():
     out = commands.render("skill ingest", "my clip.mp4", title="Check candle jars", expert="Maria Chen", consent=True)
-    assert out["command"] == "tt robotics demo skill ingest 'my clip.mp4' --title 'Check candle jars' --expert 'Maria Chen' --consent"
-    assert out["argv"][4:6] == ["ingest", "my clip.mp4"]
+    assert out["command"] == "tt robotics demo ingest 'my clip.mp4' --title 'Check candle jars' --expert 'Maria Chen' --consent"
+    assert out["argv"][3:5] == ["ingest", "my clip.mp4"]   # `skill ingest` is written in its short form (v3 D41)
 
 
 def test_render_robotics_for_the_group_s_own_verbs_and_a_job_s_log():
@@ -732,11 +732,11 @@ def test_preview_of_new_skill_is_the_ingest_of_a_recorded_file(api):  # noqa: F8
     """DECISIONS 32: a sample renders the path `tt-robotics setup` stored it at; live capture has no CLI form."""
     got = _preview(api, skill_id=None, key="ingest", params={"source": "sample", "sample_id": "smp_unit", "title": "Check candle jars",
                                                              "expert": "Ana Silva", "consent": True}).json()
-    assert got["argv"] == ["tt", "robotics", "demo", "skill", "ingest", str(config.SAMPLES / "unit.mp4"), "--title", "Check candle jars",
+    assert got["argv"] == ["tt", "robotics", "demo", "ingest", str(config.SAMPLES / "unit.mp4"), "--title", "Check candle jars",
                            "--expert", "Ana Silva", "--consent"]
     got = _preview(api, skill_id=None, key="ingest", params={"source": "upload", "video": "C:\\fakepath\\vase.mp4", "title": "",
                                                              "expert": "  ", "consent": False}).json()
-    assert got["command"] == "tt robotics demo skill ingest vase.mp4"
+    assert got["command"] == "tt robotics demo ingest vase.mp4"
     got = _preview(api, skill_id=None, key="ingest", params={"source": "upload"}).json()
     assert got["command"] is None and got["missing"] == ["video"]   # no file chosen yet: nothing to copy
     got = _preview(api, skill_id=None, key="ingest", params={"source": "live", "title": "Sort parts"}).json()
