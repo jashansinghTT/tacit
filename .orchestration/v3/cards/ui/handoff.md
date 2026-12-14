@@ -1,5 +1,51 @@
 # Handoff: ui (v3), done
 
+## Round 2 (U6): merged (lead 20:09 UTC: exactly `6f928a1dbc10d817c45b3d88824e0ecd9d3c0156` as `cb005eb7`)
+
+The lead's gate: typecheck, lint, vitest 108, build, mock smoke 172/172; a real-browser pass light and dark on main +
+ui (the no-free-chip line, Serve's refusal with four holders and Stop, Serve disabled, 0 console errors, 0 writes).
+U6: PASS. The two layout-shift items are in STATUS as follow-ups (lead).
+
+`v3/ui` = main `ab15e61` merged + round 2's commits: `04f85da`, `28931d5`, `a19db77`, `c8a8ae0`, `da4c689`, `7e5d397`,
+`d9b58a7`, `76d16d6`, `a5082d5`, `0585390`, `26bba2e` (and `ea981f3`, which takes the not-merged take-chips commit off
+the branch, D35). Only `web/` changes.
+
+What a person gets:
+- **Serve dialog**: before Start, core's preflight: "It will use chip 3, port 20000: free now, chosen because nothing
+  else was asked for" (and when core passes `--device-id`, why), or the refusal: the cause, "Nothing starts until one
+  is free", each holder (chip, name, model, or a process by its pid) with the command that frees it and a Stop that
+  opens the Stop dialog over the Serve dialog and asks again after it; a training run points to Train; a process or
+  container tt did not start is named without a Stop. The subtitle says what a refused serve needs. Serve stays
+  disabled while the preflight is read or refuses; a chip taken between the preflight and Start shows core's 409 in
+  the preflight's place. Hovering or focusing a Serve for 150 ms reads its preflight ahead.
+- **Models with no free chip**: "Every chip is in use; stop one to serve another: chip 0: vision Stop · …", from
+  train's `/chips` so a run or a foreign process is named too, Stop only for what tt served.
+- **"New here? Three things to try"** on Models: `GET /first`'s three commands, only while `newcomer` (onboard's
+  rule: nothing runs, or only the reference stack).
+- **Any merge order**: the pages read the backend's `/openapi.json` once and ask for the preflight or `/first` only
+  when it lists them (no 404 in the console; without them the pages are as before).
+- Skills' empty-page example in the short form `tt robotics demo ingest <video>` (D45).
+- Mock: core's preflight ported (wording, picks from 20000, card actions), `/first` in onboard's shape, switches
+  `tt-robotics.mock.foreign=3` (a process takes chip 3 when it frees), `round2=absent`, `robotics=reference`.
+
+Gates at `6f928a1`: typecheck, lint, unit 108/108, build, Models browser tests 19/19 with axe light/dark; full mock
+smoke 172/172 at `43b51bd` (19:52:34 UTC; since then only a type and mock data). Real API (main `ab15e61`), read-only:
+`evidence/ui/r2/u6-ui-real.md` (U6 PASS, light and dark, axe clean, no console errors, nothing posted),
+`u6-ui-real-fallback.md` (a backend without the preflight), `u6-browser-qa.md` (SHIP WITH FIXES, 0 blockers),
+`u6-ui-mock.md` (every state on the mock, light and dark).
+
+Round 2 follow-ups:
+1. Models' load shift (CLS 0.147): the catalog moves down when the Running table replaces its 240 px skeleton. The same
+   on round 1's build (`r2/qa/cls-main.txt`); a skeleton sized from the row count, or the catalog first, would fix it.
+2. The Serve dialog still grows (CLS 0.118) when a person clicks Serve within about a second of reaching it, on a
+   bundle's first preflight per backend process (core asks tt for the bundle's plan): 0 once read or after 1.5 s of
+   hover (`r2/qa/cls-v3-ui-hover.txt`). Core caching plans at start, or a top-anchored dialog, would remove the rest.
+3. Not mine, seen on the way: `web/e2e/v2/new-skill.qa.ts:26` (qa's v2 suite) expects `tt robotics demo skill ingest`
+   from the preview, which writes `tt robotics demo ingest` since D45. (status's `command` read `tt-robotics status` on
+   my scratch backend only: a backend run without tt says so; installed apps say `tt robotics status`, lead 20:09.)
+
+## Round 1
+
 The card is complete (lead, 23:37 and 23:40 UTC): every `*.UI` row in ACCEPTANCE is PASS and the release v2.1.0b1
 (`1e4a07f`) carries the pages. Last merge of this branch: `cdbb34e` (685.UI, exactly `4955300`); `v3/ui` was then
 fast-forwarded to main `2e3d9d5`. One later commit on `v3/ui`, **`93d3e6b` (take chips), is not for merge** (lead 23:40,

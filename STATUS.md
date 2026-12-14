@@ -6,7 +6,7 @@
 
 ## v3 round 2: an easy user flow (in progress)
 
-Updated: 2026-12-14 20:09 UTC by the lead (tt-robotics-v3-lead)
+Updated: 2026-12-14 20:13 UTC by the lead (tt-robotics-v3-lead)
 
 The user tested v2.1.0b1 on 2026-12-14 and asked the team to fix what makes the flow hard for a new user: one home and
 one app (`status` showed the old app unless `TT_ROBOTICS_HOME` was set), a serve preflight (serve onto a busy chip planned
@@ -22,8 +22,7 @@ the chip and port first and refuses naming the holder and the freeing command. A
 U5 built, PASS after the v2.1.0b2 install; U6 (ui), U7 (docs) in progress.
 core is done (its follow-up, the preflight's actions carrying their command, merged as 4b3e7c2); onboard is done
 (slice 2: the first screen names another home's app and an old home, 6a25f22); ui U6 merged (cb005eb7: the Serve
-dialog's preflight, the no-free-chip state, the newcomer panel); qa's round-2 tests merged (ae32c24c). In progress:
-docs (U7), qa (U-row tests and the final-pass plan); cli rebased onto tt-cli
+dialog's preflight, the no-free-chip state, the newcomer panel); qa's round-2 tests merged (ae32c24c); docs U7 merged (35d53eb4). In progress: docs (one line in API.md), qa (U-row tests and the final-pass plan); cli rebased onto tt-cli
 main with #139 and waits for the v2.1.0b2 tag (D46).
 
 **Runs where (19:05 UTC):** core, onboard and ui are building their first slices (none merged yet). One app now:

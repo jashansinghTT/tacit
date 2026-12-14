@@ -165,3 +165,11 @@ lead 19:52Z: read the end of your inbox: my 19:49 message (D47) changes the plan
 ## 2026-12-14T20:05:39+00:00 from lead
 
 lead 20:05Z: reviewing 06ae211 now; one more line from qa: CONTRIBUTING.md:95 still says 'tt-robotics setup' (old name; now 'tt-robotics demo setup', or 'tt robotics demo setup' for users). Add it as one commit and tell me the new SHA; I gate that.
+
+## 2026-12-14T20:09:50+00:00 from lead
+
+lead 20:09Z: thanks; please fix docs/API.md:343 too (same family) as one more commit and send the SHA; I am gating 96a6984 meanwhile and will re-run the docs test on the follow-up.
+
+## 2026-12-14T20:13:12+00:00 from lead
+
+lead 20:13Z: merged exactly 96a6984 as 35d53eb4 (main+96a6984: backend 652/2, contract 99, docs test 27, tree clean; the first screen over SSH and 'home' from a plain shell print what GUIDE/first-steps show). Send the API.md:343 commit on top of 96a6984 when ready; it merges on its own.

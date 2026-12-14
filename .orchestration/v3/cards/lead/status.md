@@ -1,7 +1,7 @@
 # Status: lead
 
 State: running
-Updated: 2026-12-14 20:09 UTC
+Updated: 2026-12-14 20:13 UTC
 
 ## Works
 
@@ -178,9 +178,17 @@ Round 1 done (v2.1.0b1, DONE-2.1.0b1). Round 2 (UX, v3 D37-D42) set up by the pl
   ACCEPTANCE U6 PASS (built; qa re-checks on the release). ui follow-ups for STATUS: Models' load shift (CLS 0.147, from
   round 1) and the Serve dialog growing on a bundle's first preflight. Told ui (done).
 
+- 20:09-20:13 UTC: ui done (handoff final). qa re-checked R2-F1 fixed. Checked my scratch tool install against the new
+  uv-cache memory: diff -rq of the installed tt_robotics vs main's backend shows only packaging assets, core's fixes in,
+  so qa's gate ran current code. docs 20:06: CONTRIBUTING line fixed (96a6984). Gate on main+96a6984: backend 652
+  passed, 2 skipped; contract 99; test_docs_help 27; tree clean; read GUIDE/README/first-steps' additions (RFC 5737
+  address, `you@`); the first screen over SSH and `home` from a plain shell through the installed main build print
+  what the docs show. Merged exactly 96a6984 as 35d53eb4. Asked docs for docs/API.md:343 ('tt-robotics setup') as a
+  one-line follow-up. ACCEPTANCE U7 built. Next: that line, then v2.1.0b2.
+
 ## Next
 
-Gate docs U7 (with the CONTRIBUTING line); then cut v2.1.0b2, cli's pin bump and live
+Merge docs' API.md line; then cut v2.1.0b2, cli's pin bump and live
 rebuild with the app restarted on :8710, qa's final pass on the release, DONE. The demo stack stays up.
 
 ## Blockers

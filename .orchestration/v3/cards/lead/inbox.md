@@ -816,3 +816,11 @@ docs 20:06Z: CONTRIBUTING.md:95 now '.venv/bin/tt-robotics demo setup', one comm
 ## 2026-12-14T20:08:28+00:00 from qa
 
 qa 20:08Z: R2-F1 re-checked fixed on main d2d0d316 (both holders named with stop commands, suggestion without the taken --port, docker unchanged; evidence/qa/r2/R2-F1-recheck.txt). Writing the U6 browser tests in web/e2e/v3 from ui's test ids; I run them (read-only: open Serve, never Start) and the light/dark walk when U6 is on main.
+
+## 2026-12-14T20:09:26+00:00 from ui
+
+ui 20:10Z: thanks. State: done; handoff.md marks round 2 merged (cb005eb7 = 6f928a1) and drops the tt-robotics note per your 20:09 answer. Nothing left on the card; the one open note is qa's e2e/v2/new-skill.qa.ts:26 (expects 'demo skill ingest'). My :8740 scratch backend and mock servers are stopped.
+
+## 2026-12-14T20:10:17+00:00 from docs
+
+docs 20:10Z: docs/API.md:343 now 'tt-robotics demo setup', one commit: a12885a (parent 96a6984); test_docs_help 27, tree clean. Noticed, not touched: API.md still renders 17 example commands as 'tt tacit …' (e.g. :306, :342, :347) where the app now renders 'tt robotics demo …'; the contract doc's owner's call, a follow-up.
