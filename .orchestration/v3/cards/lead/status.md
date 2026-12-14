@@ -1,7 +1,7 @@
 # Status: lead
 
 State: running
-Updated: 2026-12-14 19:52 UTC
+Updated: 2026-12-14 19:58 UTC
 
 ## Works
 
@@ -153,9 +153,16 @@ Round 1 done (v2.1.0b1, DONE-2.1.0b1). Round 2 (UX, v3 D37-D42) set up by the pl
   matches, r2-walk-2.txt) but still waits for the rebuild: it had not read D47. Pointed it to the 19:49 message
   (capture demo up now via the override with TT_ROBOTICS_HOME, then review) and to date -u (it wrote 19:54Z at 19:52).
 
+- 19:54-19:58 UTC: core's two fixes in review at 65b2e2d9 (b671a027 both holders when chip and port are taken; 65b2e2d9
+  "1 step"). Gate on main+65b2e2d9: backend 653 passed, 1 skipped; contract 99; tree clean. Human pass through the
+  team's tt (wrapper on the scratch), fresh `bash -l`: `serve changh95/xvla-base-p150 --device-id 0 --port 20000
+  --dry-run` -> "Chip 0 is held by vision, port 20000 by xvla-base-p150", both stop commands, "Or let serve pick a free
+  chip and port: tt robotics serve changh95/xvla-base-p150", exit 1, docker unchanged. Merged exactly 65b2e2d9 as
+  d2d0d316. Told core (done) and qa.
+
 ## Next
 
-Gate core's two fixes, ui U6 and docs U7 when in review; then cut v2.1.0b2, cli's pin bump and live
+Gate ui U6 and docs U7 when in review; then cut v2.1.0b2, cli's pin bump and live
 rebuild with the app restarted on :8710, qa's final pass on the release, DONE. The demo stack stays up.
 
 ## Blockers

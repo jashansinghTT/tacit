@@ -1,10 +1,14 @@
 # Status: core
 
-State: running
-Updated: 2026-12-14 19:48 UTC
+State: review
+Updated: 2026-12-14 19:54 UTC
 
 ## Works
 
+- **Reopen (lead 19:48Z), in review at `v3/core` 65b2e2d9** (on main aec245f5; handoff.md): `b671a027` a taken requested
+  chip is refused naming the requested port's holder too, each with its stop command, and the "let serve pick"
+  command drops a taken port (qa 19:45Z); `65b2e2d9` "1 step" for a one-step skill (onboard). backend 653 / 1,
+  contract 99, tree unchanged by the suites; dry runs on the box at 19:54Z (`evidence/core/r2/qa-followup.txt`).
 - Round 1 done (v2.1.0b1). **Round 2 merged**: the lead merged exactly fd67d98 as 15b5f50 (19:32Z; main+fd67d98:
   backend 646/1, contract 99) and removed ~/tacit/cache/.
 - Follow-up (lead 19:32Z) **merged**: the lead merged exactly c57c82b as 4b3e7c2 at 19:41Z (main+c57c82b: backend
@@ -36,6 +40,7 @@ None.
 
 ## For the lead
 
+- Merge 65b2e2d9 (two commits on main aec245f5).
 - Chips: core holds chip 3 (D42); X-VLA serves there again (since 19:22:19Z).
 
 ## Needs the user

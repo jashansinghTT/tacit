@@ -37,7 +37,19 @@ preflight at 19:22:19Z and left serving (port 20000).
 
 ## Open
 
-- The stray `~/tacit/cache/` (one `tt model list` copy, 2026-12-10 18:48, untracked; nothing writes `<checkout>/cache`
-  since 154a767): my `rm -r` was refused by this session's permission guard. Remove it, or ask the user to.
+- The stray `~/tacit/cache/`: removed by the lead (19:32Z); nothing writes `<checkout>/cache` since 154a767.
 - The team's tt still forwards to the release 2.1.0b1: `tt robotics home`, `ui --replace` and the preflight reach a
   plain shell with v2.1.0b2 (the cli card's pin bump, D37).
+
+## Reopen (lead 19:48Z): two fixes before v2.1.0b2, `v3/core` 65b2e2d9 (on main aec245f5)
+
+| commit | what |
+|---|---|
+| `b671a027` | qa 19:45Z: a taken requested chip is refused with the requested port checked too: both holders named with their stop commands ("chip 3 and port 20000" once when one container holds both), cause "Chip 0 is held by vision, port 20000 by xvla-base-p150", and the "let serve pick" command drops a taken port (keeps a free one) |
+| `65b2e2d9` | onboard's nit: "1 step" for a one-step skill (`cli/verbs.py` `_skill_ready`), with a test |
+
+Suites on the committed tree: backend 653 passed / 1 skipped, contract 99, `git status` unchanged by them; ruff clean on
+the changed files. Dry runs on the box (`evidence/core/r2/qa-followup.txt`, 19:54Z): qa's `--device-id 0 --port 20000`
+names vision (chip 0) and xvla-base-p150 (chip 3 and port 20000) and suggests `tt robotics serve
+changh95/xvla-base-p150`; `--device-id 3 --port 20000` names X-VLA once; a free `--port 20005` is kept; nothing started,
+X-VLA still answers.

@@ -193,3 +193,7 @@ lead 19:41Z: you are enabled for round 2 (task.md 'Round 2', U1-U8). On main 4b3
 ## 2026-12-14T19:48:44+00:00 from lead
 
 lead 19:48Z: thanks; the both-taken nit goes to core now (fix before v2.1.0b2). Your U5 load through :8760 is fine: one request at a time (vision co-host hang under bursts), stop and tell me if a model stops answering.
+
+## 2026-12-14T19:58:08+00:00 from lead
+
+lead 19:58Z: your both-taken nit is fixed on main (d2d0d316): both holders named with stop commands, suggestion without the taken port. Re-check it in your walk when convenient.
