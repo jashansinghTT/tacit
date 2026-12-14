@@ -117,18 +117,6 @@ const running = () => [...live.values()].map(snapshot)
 /** Everything running now (the Train mock reads who holds each chip from it). */
 export const runningModels = () => running()
 
-/** train --take-chips (the Train mock): stop the models served on `chips`, every member of a co-host with it. */
-export function takeModels(chips: number[]): { row: Live['row']; since: number }[] {
-  const out = [...live.values()].filter((l) => l.row.chips.some((c) => chips.includes(c)))
-  out.forEach((l) => live.delete(l.row.name))
-  return out.map((l) => ({ row: l.row, since: l.since }))
-}
-
-/** ... and serve them again, on the same chips and ports, when the run ends. */
-export function giveBack(taken: { row: Live['row'] }[]) {
-  for (const t of taken) add(t.row, 0)
-}
-
 /** One running model by name, as `status` reports it (the Integrate mock resolves `model` with it). */
 export const runningModel = (name: string) => {
   const l = live.get(name)

@@ -12,7 +12,7 @@ import type { Chip, MetricRow, Task, Tool, TrainRun } from '../train'
 import { MockHttpError } from './errors'
 import { renderRobotics } from './commands'
 import { snapshot2, startJob2, type ReplayLine, type StagePlan } from './jobs2'
-import { giveBack, runningModels, takeModels } from './robotics'
+import { runningModels } from './robotics'
 import { CARTPOLE_181611, PENDULUM_181702 } from './train-curves'
 
 const HOME = '/home/tt-robotics/.tt-robotics'
@@ -36,9 +36,6 @@ interface Entry {
   rows: MetricRow[]
   /** a run the mock is playing: performance.now() at its start and how long it lasts */
   live?: { since: number; secs: number }
-  /** --take-chips: the models it stopped, served again once the run is done */
-  took?: ReturnType<typeof takeModels>
-  restored?: boolean
 }
 const runs = new Map<string, Entry>()
 
@@ -74,15 +71,9 @@ function view(e: Entry): { run: TrainRun; rows: MetricRow[] } {
   const rows = e.rows.slice(0, n)
   const last = rows[rows.length - 1]
   const done = frac >= 1
-  // the models a run took come back when it ends, on the same chips and ports (train's take.restore)
-  if (done && e.took && !e.restored) {
-    giveBack(e.took)
-    e.restored = true
-  }
-  const taken = e.run.taken?.map((t) => ({ ...t, state: done ? 'restored' : 'stopped' }))
   return {
     rows,
-    run: { ...e.run, ...(taken ? { taken } : {}), state: done ? 'done' : 'running', iteration: done ? e.run.iterations : last.iteration, reward: last.reward, episode_length: last.episode_length, elapsed_s: Math.round(last.wall_s * 10) / 10, finished_at: done ? e.run.finished_at : null },
+    run: { ...e.run, state: done ? 'done' : 'running', iteration: done ? e.run.iterations : last.iteration, reward: last.reward, episode_length: last.episode_length, elapsed_s: Math.round(last.wall_s * 10) / 10, finished_at: done ? e.run.finished_at : null },
   }
 }
 
@@ -136,22 +127,13 @@ function startTrain(body: Record<string, unknown>) {
   if (task.name === 'remote') throw refuse(400, 'bad_request', 'The remote task needs an environment server', 'Start isaac_env_server.py on the GPU host, then pass --env tcp://HOST:5555 (from a terminal).', [{ label: 'See how', command: renderRobotics('train', ['remote'], { help: true }).command }])
   if (task.name === 'g1-walk' && backend === 'cpu') throw refuse(400, 'bad_request', 'G1 walking trains on the chips', 'Its policy update runs on Blackhole; choose a chip (MuJoCo itself runs on the CPU).')
   let picked: number[] = []
-  const take = body.take_chips === true && takesChips()
-  let takenChips: number[] = []
   if (backend === 'tt') {
     const board = chips()
     const asked = Array.isArray(body.chips) ? (body.chips as number[]) : null
     const free = board.filter((c) => c.free).map((c) => c.id)
     picked = asked ?? (free.length ? [free[free.length - 1]] : [])
     const busy = board.filter((c) => picked.includes(c.id) && !c.free)
-    // --take-chips (when this build's API takes it): only models served through tt can be taken; a chip another run
-    // claims is refused by name before anything stops (train's take.py)
-    if (take && asked && busy.length) {
-      const claimed = busy.filter((c) => c.holder?.kind !== 'model')
-      if (claimed.length)
-        throw refuse(409, 'chips_busy', `Chip${claimed.length > 1 ? 's' : ''} ${claimed.map((c) => c.id).join(', ')} cannot be taken`, `${claimed.map((c) => `chip ${c.id}: ${c.holder!.name}`).join('; ')}: only models served through tt can be taken. Nothing was stopped.`)
-      takenChips = busy.map((c) => c.id)
-    } else if (picked.length === 0 || busy.length) {
+    if (picked.length === 0 || busy.length) {
       const holders = (busy.length ? busy : board).filter((c) => c.holder)
       const h = holders[holders.length - 1]
       throw refuse(409, 'chips_busy', picked.length === 0 ? 'No free chip' : `${busy.map((c) => `Chip ${c.id}`).join(' and ')} ${busy.length === 1 ? 'is' : 'are'} in use`,
@@ -168,29 +150,19 @@ function startTrain(body: Record<string, unknown>) {
   const where = backend === 'cpu' ? CPU_WHERE : `${picked.length} Blackhole chip${picked.length === 1 ? '' : 's'} (${picked.join(', ')}; tt_rsl_rl TTPPO, mesh 1x${picked.length})`
   const dir = `${HOME}/data/train/${id}`
   const run: TrainRun = { ...base(id, task.name, {}), backend, chips: picked, mesh: backend === 'tt' ? `1x${picked.length}` : null, where, state: 'running', iteration: 0, iterations, num_envs: envs ?? task.num_envs, seed: seed ?? 0, checkpoint: `${dir}/model_${iterations - 1}.pt`, started_at: new Date().toISOString().replace(/\.\d+Z$/, 'Z') }
-  const cli = renderRobotics('train', [task.name], { backend: body.backend ? backend : null, chips: backend === 'tt' ? picked : null, iterations: body.iterations ? iterations : null, envs, seed, take_chips: takenChips.length > 0 })
-  // stop what holds the taken chips (once per container: a co-host's members go together), before the run claims them
-  const took = takenChips.length ? takeModels(takenChips) : undefined
-  const byContainer = new Map<string, { name: string; chips: number[]; port: number | null }>()
-  for (const t of took ?? []) {
-    const key = t.row.container ?? t.row.name
-    if (!byContainer.has(key)) byContainer.set(key, { name: t.row.group ?? t.row.name, chips: t.row.chips, port: Number(t.row.endpoint?.split(':').pop()?.split('/')[0]) || null })
-  }
-  if (took) run.taken = [...byContainer.values()].map((t) => ({ ...t, state: 'stopped', error: null }))
+  const cli = renderRobotics('train', [task.name], { backend: body.backend ? backend : null, chips: backend === 'tt' ? picked : null, iterations: body.iterations ? iterations : null, envs, seed })
   const k = secs / realSecs
   const every = Math.max(1, Math.round(rows.length / 10))
   const replay: ReplayLine[] = [
-    ...(run.taken ?? []).map((t) => ({ at: 0, level: 'info', text: ` ✓ Stopped ${t.name} on chip ${t.chips.join(', ')} through tt (served again when the run ends)` })),
     { at: 0, level: 'info', text: `Training ${task.name} on ${where}: ${run.num_envs} envs × ${task.num_steps} steps × ${iterations} iterations, seed ${run.seed}` },
     { at: 0, level: 'info', text: `   run ${id} · ${dir}` },
     ...(recorded ? [] : [{ at: 0, level: 'info', text: '   (mock: no run of this task on this box to replay; a smooth curve towards its reference)' }]),
     ...rows.filter((_, i) => i % every === every - 1 || i === 0).map((r) => ({ at: Math.min(secs - 0.4, r.wall_s * k), level: 'info', text: `  (live) iteration ${r.iteration}/${iterations} · reward ${r.reward.toFixed(1)} · ${r.wall_s.toFixed(1)}s` })),
     { at: secs - 0.2, level: 'info', text: ` ✓ Trained ${task.name}  ${iterations}/${iterations} iterations · reward ${rows[rows.length - 1].reward.toFixed(1)}  ${realSecs.toFixed(1)}s` },
     { at: secs - 0.1, level: 'info', text: `   checkpoint  ${run.checkpoint}` },
-    ...(run.taken ?? []).map((t) => ({ at: secs - 0.05, level: 'info', text: ` ✓ Served ${t.name} again on chip ${t.chips.join(', ')}${t.port ? `, port ${t.port}` : ''}` })),
   ]
   const plan: StagePlan[] = [{ name: 'train', label: `Train ${task.title}`, secs, count: { total: iterations, unit: 'iterations' } }]
-  runs.set(id, { run: { ...run, finished_at: null }, rows, live: { since: performance.now(), secs }, took })
+  runs.set(id, { run: { ...run, finished_at: null }, rows, live: { since: performance.now(), secs } })
   const result = () => ({ ...view(runs.get(id)!).run }) as unknown as Record<string, unknown>
   return startJob2({ kind: 'train', skillId: null, plan, cli, replay, result: (el) => (el >= secs ? result() : null) })
 }
@@ -246,19 +218,8 @@ function built(method: string, url: URL) {
   throw method === 'GET' ? new MockHttpError(404, 'not_found', url.pathname) : new MockHttpError(405, 'bad_request', 'Method Not Allowed')
 }
 
-/** `tt-robotics.mock.take-chips = 'unbuilt'`: a POST /train without take_chips, as main's before its field. */
-function takesChips(): boolean {
-  try {
-    return localStorage.getItem('tt-robotics.mock.take-chips') !== 'unbuilt'
-  } catch {
-    return true
-  }
-}
-
 export function trainRoutes(): Route[] {
   return [
-    // FastAPI's own schema, read by the Train page to know whether POST /train takes `take_chips`
-    ['GET', /^\/openapi\.json$/, () => ({ components: { schemas: { TrainBody: { properties: Object.fromEntries(['task', 'backend', 'chips', 'iterations', 'envs', 'seed', 'env', ...(takesChips() ? ['take_chips'] : [])].map((k) => [k, {}])) } } } })],
     ['GET', /^\/api\/robotics\/chips$/, ({ url }) => (built('GET', url), { chips: chips() })],
     ['GET', /^\/api\/robotics\/train\/tasks$/, ({ url }) => (built('GET', url), { tasks: TASKS, tool: TOOL })],
     ['GET', /^\/api\/robotics\/train\/runs$/, ({ url }) => (built('GET', url), { runs: [...runs.values()].map((e) => view(e).run).sort((a, b) => String(b.started_at).localeCompare(String(a.started_at))) })],

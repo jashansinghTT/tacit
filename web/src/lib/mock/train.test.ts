@@ -101,30 +101,6 @@ describe('mock /api/robotics train', () => {
     expect(chips()[3]).toMatchObject({ free: false, holder: { kind: 'claim', ours: true } })
   })
 
-  it('takes a chip a served model holds: stops it for the run and serves it again after, on the same chip and port', () => {
-    const status = () => call<{ models: { name: string; chips: number[]; endpoint: string | null }[] }>('GET', '/api/robotics/status').models
-    expect(status().find((m) => m.name === 'gr00t')).toMatchObject({ chips: [3], endpoint: 'http://127.0.0.1:21030' })
-    const { job } = call<{ job: JobV2 }>('POST', '/api/robotics/train', { task: 'cartpole', backend: 'tt', chips: [3], take_chips: true })
-    expect(job.cli).toBe('tt robotics train cartpole --backend tt --chips 3 --take-chips')
-    at(2)
-    expect(status().find((m) => m.name === 'gr00t')).toBeUndefined()
-    expect(runs()[0]).toMatchObject({ state: 'running', chips: [3], taken: [{ name: 'gr00t', chips: [3], port: 21030, state: 'stopped', error: null }] })
-    expect(chips()[3]).toMatchObject({ free: false, holder: { kind: 'claim' } })
-    // a chip another run claims cannot be taken: refused by name before anything stops
-    expect(() => call('POST', '/api/robotics/train', { task: 'pendulum', backend: 'tt', chips: [3], take_chips: true })).toThrow(expect.objectContaining({ status: 409, message: 'Chip 3 cannot be taken' }))
-    at(30)
-    expect(runs()[0]).toMatchObject({ state: 'done', taken: [{ name: 'gr00t', state: 'restored' }] })
-    expect(status().find((m) => m.name === 'gr00t')).toMatchObject({ chips: [3], endpoint: 'http://127.0.0.1:21030' })
-  })
-
-  it("the API's schema says whether POST /train takes take_chips; without it a held chip is refused as before", () => {
-    const takes = () => Boolean((call<{ components: { schemas: { TrainBody: { properties: Record<string, unknown> } } } }>('GET', '/openapi.json')).components.schemas.TrainBody.properties.take_chips)
-    expect(takes()).toBe(true)
-    localStorage.setItem('tt-robotics.mock.take-chips', 'unbuilt')
-    expect(takes()).toBe(false)
-    expect(() => call('POST', '/api/robotics/train', { task: 'cartpole', backend: 'tt', chips: [3], take_chips: true })).toThrow(expect.objectContaining({ status: 409, code: 'chips_busy' }))
-  })
-
   it('plays a checkpoint: the command, a task check for cartpole, the video on the box and its URL', () => {
     const res = playCheckpoint({ checkpoint: 'tr_20261210-181611-cartpole' })
     expect(Object.keys(res)).toEqual(['job'])
