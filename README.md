@@ -30,6 +30,19 @@ and a walkthrough written from real runs on a QuietBox 2.
 Every policy server these commands talk to follows one HTTP contract, so a new policy needs no code here:
 [the policy-server contract](docs/POLICY-SERVER.md). To add a bundle or a command: [CONTRIBUTING.md](CONTRIBUTING.md).
 
+### What it looks like
+
+Captured on a QuietBox 2 with the reference stack on chips 0-2 and X-VLA on chip 3 (TT-Robotics 2.1.0b2).
+
+| | |
+|---|---|
+| `tt robotics`: what runs, the web app, what to try | ![The first screen of tt robotics](docs/media/screenshots/tt-robotics/first-screen.png) |
+| `tt robotics list`: robotics bundles from tt's catalog, verified ones marked | ![tt robotics list](docs/media/screenshots/tt-robotics/list.png) |
+| `tt robotics status`: every model and co-host member, its chip, endpoint and health | ![tt robotics status](docs/media/screenshots/tt-robotics/status.png) |
+| `tt robotics serve … --dry-run` on a busy box: nothing starts, each holder and how to free it | ![tt robotics serve refusing with no free chip](docs/media/screenshots/tt-robotics/serve-dry.png) |
+| `tt robotics check` and `bench` on a served policy | ![tt robotics check](docs/media/screenshots/tt-robotics/check.png) ![tt robotics bench](docs/media/screenshots/tt-robotics/bench.png) |
+| The web UI (`tt robotics ui`): Models, light and dark | ![Models page, light](docs/media/screenshots/tt-robotics/ui-models-light.png) ![Models page, dark](docs/media/screenshots/tt-robotics/ui-models-dark.png) |
+
 ## The reference app
 
 **Teach a robot by showing it.** The reference app is an example of what the four chips do together, built on the
