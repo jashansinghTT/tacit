@@ -63,7 +63,8 @@ def _skill_ready(skill_id: str, ui: Ui, hint: bool = True) -> dict:
     ver = sk.get("verification") or {}
     score = f" · {ver['score']:.2f}" if isinstance(ver.get("score"), (int, float)) else ""
     ui.say(f"Skill {skill_id} is {sk.get('status')}: {client.app_url()}/skills/{skill_id}", "success" if sk.get("status") == "ready" else None)
-    ui.note(f"“{sk.get('title')}” · {len(sk.get('steps') or [])} steps · 3D check {ver.get('status', 'pending')}{score}")
+    n = len(sk.get("steps") or [])
+    ui.note(f"“{sk.get('title')}” · {n} step{'' if n == 1 else 's'} · 3D check {ver.get('status', 'pending')}{score}")
     if sk.get("status") == "ready" and hint:   # the short form (v3 D41); `task init` … `eval` stay for step by step
         ui.say(f"Next: {demo(f'run {skill_id} --preset quick')}")
         ui.note("the task check, a dataset, training and evaluation in one job: minutes on the CPU "
