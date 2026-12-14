@@ -64,8 +64,10 @@ def _skill_ready(skill_id: str, ui: Ui, hint: bool = True) -> dict:
     score = f" · {ver['score']:.2f}" if isinstance(ver.get("score"), (int, float)) else ""
     ui.say(f"Skill {skill_id} is {sk.get('status')}: {client.app_url()}/skills/{skill_id}", "success" if sk.get("status") == "ready" else None)
     ui.note(f"“{sk.get('title')}” · {len(sk.get('steps') or [])} steps · 3D check {ver.get('status', 'pending')}{score}")
-    if sk.get("status") == "ready" and hint:
-        ui.say(f"Next: {demo(f'task init {skill_id}')}")
+    if sk.get("status") == "ready" and hint:   # the short form (v3 D41); `task init` … `eval` stay for step by step
+        ui.say(f"Next: {demo(f'run {skill_id} --preset quick')}")
+        ui.note("the task check, a dataset, training and evaluation in one job: minutes on the CPU "
+                "(--preset realistic: 10-15 minutes)")
     return sk
 
 
@@ -73,7 +75,6 @@ def register(app: typer.Typer) -> None:
     skill_app = typer.Typer(help="Turn a video of an expert into a skill; list, show and process skills.", no_args_is_help=True)
     app.add_typer(skill_app, name="skill", rich_help_panel=PANEL_SKILLS)
 
-    @skill_app.command("ingest")
     def skill_ingest(
         video: Path = typer.Argument(..., help="The video of the expert doing the task."),
         title: str = typer.Option(None, "--title", help="The skill's name (kept; without it the writer names the skill)."),
@@ -96,6 +97,8 @@ def register(app: typer.Typer) -> None:
             if json_out:
                 emit_json(out)
         run_verb(go, json_out)
+    skill_app.command("ingest")(skill_ingest)
+    app.command("ingest", rich_help_panel=PANEL_SKILLS)(skill_ingest)   # the short form: `demo ingest VIDEO` (v3 D41)
 
     @skill_app.command("list")
     def skill_list(json_out: bool = typer.Option(False, "--json", help="Print the skills as JSON on stdout.")) -> None:
@@ -106,7 +109,7 @@ def register(app: typer.Typer) -> None:
                 emit_json(items)
                 return
             if not items:
-                typer.echo(f"No skills yet. Make one: {demo('skill ingest <video>')}")
+                typer.echo(f"No skills yet. Make one: {demo('ingest VIDEO')}")
                 return
             typer.echo(_table([[s["id"], s["status"], s["title"], s.get("steps_count", 0), s.get("verification_status", ""),
                                 s.get("created_at", "")] for s in items], ["SKILL", "STATUS", "TITLE", "STEPS", "3D CHECK", "CREATED"]))
@@ -332,9 +335,9 @@ def register(app: typer.Typer) -> None:
             typer.echo(url)
             if h.get("home"):
                 Ui().note(f"TT-Robotics {h.get('version')} · home {h['home']}")
-            if url.startswith(("http://127.0.0.1", "http://localhost")):
-                port = url.rsplit(":", 1)[1]
-                Ui().note(f"From another machine: ssh -L {port}:127.0.0.1:{port} <this box>, then open {url}")
+            from .first_screen import tunnel_note
+            if note := tunnel_note(url):   # the first screen's line (v3 D40)
+                Ui().note(note)
             if browser:
                 import webbrowser
                 webbrowser.open(url)

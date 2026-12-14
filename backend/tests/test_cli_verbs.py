@@ -58,7 +58,7 @@ def test_skill_ingest_uploads_processes_and_follows_the_job(cli, tmp_path):
     assert out["skill"]["status"] == "ready" and out["skill"]["title"] == "Check candle jars"   # --title is kept
     assert "Uploading check candle jars.mp4 (" in res.stderr and f"Processing {sid}" in res.stderr
     assert "▸ Decode the video" in res.stderr and "✓ Ready" in res.stderr
-    assert f"Skill {sid} is ready: " in res.stderr and f"Next: tt-robotics demo task init {sid}" in res.stderr
+    assert f"Skill {sid} is ready: " in res.stderr and f"Next: tt-robotics demo run {sid} --preset quick" in res.stderr
 
     listed = cli("demo", "skill", "list", "--json")
     assert any(s["id"] == sid for s in json.loads(listed.stdout))
@@ -77,6 +77,28 @@ def test_skill_ingest_uploads_processes_and_follows_the_job(cli, tmp_path):
 
     again = cli("demo", "cancel", jid, "--json")
     assert again.exit_code == 1 and json.loads(again.stdout)["error"]["cause"] == f"job {jid} is already done"
+
+
+def test_demo_ingest_is_the_short_form_of_skill_ingest(cli, tmp_path):
+    """v3 D41: `demo ingest VIDEO` does what `demo skill ingest VIDEO` does, and its Next line names `demo run`."""
+    clip = tmp_path / "vase.mp4"
+    _video(clip)
+    res = cli("demo", "ingest", str(clip), "--title", "Arrange stems", "--expert", "Ana Silva", "--consent", "--json",
+              env={"TT_ROBOTICS_FRONTEND": "tt"})
+    assert res.exit_code == 0, res.stderr
+    out = json.loads(res.stdout)
+    sid = out["skill_id"]
+    assert out["ok"] and out["command"] == f"tt robotics demo skill process {sid}" and out["job"]["status"] == "done"
+    sk = out["skill"]
+    assert sk["status"] == "ready" and sk["title"] == "Arrange stems" and (sk["consent"] or {}).get("motion_data")
+    assert f"Next: tt robotics demo run {sid} --preset quick" in res.stderr and "task init" not in res.stderr
+    assert cli("demo", "ingest", str(tmp_path / "nope.mp4")).exit_code == 1   # the same checks as the long form
+
+
+def test_no_skills_yet_names_the_short_form(cli, monkeypatch):
+    monkeypatch.setattr("tt_robotics.cli.verbs.call", lambda *a, **k: [])
+    res = cli("demo", "skill", "list", env={"TT_ROBOTICS_FRONTEND": "tt"})
+    assert res.exit_code == 0 and res.stdout == "No skills yet. Make one: tt robotics demo ingest VIDEO\n"
 
 
 def test_ingest_refuses_a_missing_or_non_video_file_before_uploading(cli, tmp_path):

@@ -57,9 +57,9 @@ def register(app: typer.Typer) -> None:
             emit_json({"ok": True, **out})
         else:
             typer.echo(out["url"])
-        if out["url"].startswith(("http://127.0.0.1", "http://localhost")):
-            p = out["url"].rsplit(":", 1)[1]
-            ui.note(f"From another machine: ssh -L {p}:127.0.0.1:{p} <this box>, then open {out['url']}")
+        from .first_screen import tunnel_note
+        if note := tunnel_note(out["url"]):   # the first screen's line (v3 D40)
+            ui.note(note)
         if browser:
             import webbrowser
             webbrowser.open(out["url"])

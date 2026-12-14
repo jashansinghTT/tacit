@@ -213,6 +213,17 @@ def test_tt_robotics_run_starts_the_run_job_and_follows_its_one_log(cli, robot):
     assert client.call("GET", f"/api/jobs/{out['job_id']}")["kind"] == "run"
 
 
+def test_demo_run_skill_is_the_whole_pipeline_a_ready_skill_points_to(cli, robot):
+    """v3 D41: the Next line after a skill is ready names `demo run SKILL --preset quick`; it runs every step."""
+    robot["eval_id"] = None
+    sid = client.call("POST", "/api/skills", json={"source": "sample", "sample_id": "smp_unit"})["skill_id"]
+    res = cli("demo", "run", sid, "--preset", "quick", "--json")
+    assert res.exit_code == 0, res.stderr
+    out = json.loads(res.stdout)
+    assert out["command"] == f"tt robotics demo run {sid} --preset quick" and out["run_id"] == "tr_fake1"
+    assert sorted(out["jobs"]) == ["dataset", "eval", "skill", "task", "train"]
+
+
 def test_tt_robotics_run_makes_the_skill_from_a_video_first(cli, robot, tmp_path):
     clip = tmp_path / "clip.mp4"
     _video(clip, seconds=1.0)

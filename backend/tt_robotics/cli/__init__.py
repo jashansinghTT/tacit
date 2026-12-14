@@ -58,7 +58,7 @@ app = typer.Typer(
     name="tt-robotics",
     cls=OrderedGroup,
     help="Robot policies on Tenstorrent: serve them on this box's chips, check and benchmark them, train, simulate.",
-    no_args_is_help=True,
+    no_args_is_help=False,   # no arguments: the first screen (v3 D40); --help is the full help
     add_completion=False,
     rich_markup_mode="rich",
     context_settings={"help_option_names": ["-h", "--help"]},
@@ -72,12 +72,21 @@ def _print_version(value: bool) -> None:
         raise typer.Exit()
 
 
-@app.callback()
+@app.callback(invoke_without_command=True)
 def _main(
+    ctx: typer.Context,
     version: bool = typer.Option(False, "--version", "-V", callback=_print_version, is_eager=True,
                                  help="Print the version (and git commit) and exit."),
+    json_out: bool = typer.Option(False, "--json", hidden=True, help="With no command: the first screen as JSON."),
 ) -> None:
     """Robot policies on Tenstorrent: serve them on this box's chips, check and benchmark them, train, simulate."""
+    if ctx.invoked_subcommand is None:   # `tt robotics` alone: the first screen (cli/first_screen.py)
+        from .first_screen import show
+        show(json_out)
+    elif json_out:
+        from .common import prog
+        raise typer.BadParameter(f"it goes after the command: {prog()} {ctx.invoked_subcommand} --json",
+                                 param_hint="'--json'")
 
 
 for _module in MODULES:
