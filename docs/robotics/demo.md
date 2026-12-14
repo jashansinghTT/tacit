@@ -106,10 +106,9 @@ $ tt robotics demo status
  licences   HaMeR/MANO and VGGT: non-commercial · S2 Pro: Fish Audio Research Licence
 ```
 
-`optional not served: gr00t` only means the optional GR00T group is not serving: chip 3 holds X-VLA here. `tt robotics
-status` shows the same models one row per
-model, with endpoints ([run.md](run.md)). `demo status --json` keeps the shape documented in
-[LIFECYCLE.md](../LIFECYCLE.md), which tools that read it rely on.
+`optional not served: gr00t` only means the optional GR00T group is not serving: chip 3 holds X-VLA here.
+`tt robotics status` shows the same models one row per model, with endpoints ([run.md](run.md)). `demo status --json`
+keeps the shape documented in [LIFECYCLE.md](../LIFECYCLE.md), which tools that read it rely on.
 
 ## Stop it
 
@@ -148,8 +147,8 @@ http://127.0.0.1:8710
    From your laptop: ssh -L 8710:127.0.0.1:8710 you@192.0.2.10, then open http://127.0.0.1:8710
 ```
 
-`home`, `status` and `demo status` print the same `ui --replace` line. `tt robotics ui --replace` stops that other
-app (the app process only, never a model) and starts this home's.
+`tt robotics` alone, `home`, `status` and `demo status` print the same `ui --replace` line. `tt robotics ui --replace`
+stops that other app (the app process only, never a model) and starts this home's.
 
 A TT-Robotics from before December 2026 kept its state in `~/.tacit`. Nothing reads it any more; `tt robotics home`
 says when one is still there, and `tt robotics home migrate` moves it in: only while nothing runs from it (otherwise it

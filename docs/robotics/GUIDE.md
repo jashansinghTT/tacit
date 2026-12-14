@@ -51,9 +51,12 @@ Every command: tt robotics --help
 ```
 
 It opens no chip and reaches no network: it reads what `tt robotics status` reads. The `ssh -L` line appears when you
-are logged in over SSH, with your own user and host in it: run it on your laptop, then open the address there. The
-three commands follow what runs (here a policy, so the Integrate stage); on an idle box they start with `list` and
-`serve`. `tt robotics --json` prints the same as one document, and `tt robotics --help` lists every command.
+are logged in over SSH, with your own user and host in it: run it on your laptop, then open the address there. If the
+app that answers belongs to another home, a line under its address says so and names `tt robotics ui --replace`; if
+an old `~/.tacit` is here, a line under the version names `tt robotics home`
+([the home](demo.md#the-home-which-one-which-app)). The three commands follow what runs (here a policy, so the
+Integrate stage); on an idle box they start with `list` and `serve`. `tt robotics --json` prints the same as one
+document, and `tt robotics --help` lists every command.
 
 ## The stages, in the order you use them
 
