@@ -250,13 +250,19 @@ def _who(h: dict) -> str:
     return f"{h['name']} ({what})"
 
 
+def _where(h: dict) -> str:
+    """`chip 3`, `port 20000` or `chip 3 and port 20000`: what a holder holds."""
+    return " and ".join([*([f"chip {h['chip']}"] if h.get("chip") is not None else []),
+                         *([f"port {h['port']}"] if h.get("port") is not None else [])])
+
+
 def _free_actions(holders: list[dict]) -> list[dict]:
     """Each holder's freeing command (`failures.action`: label, kind, command), or a note for what TT-Robotics must not
     stop."""
     from ..failures import action
     out = []
     for h in holders:
-        where = f"chip {h['chip']}" if h.get("chip") is not None else f"port {h['port']}"
+        where = _where(h)
         out.append(action(f"Free {where}", "command", h["stop"]) if h["stop"] else
                    action(f"{where}: {_who(h)} is not TT-Robotics' to stop; free it where it was started", "note"))
     return out
@@ -298,28 +304,54 @@ def preflight(model: str, *, device_id=None, port: int | None = None, profile: s
                           "actions": [*_free_actions(holders), *more]})
         return doc
 
+    # a requested port is checked with the chips, so a refusal names every holder and never suggests a taken port
+    # again (qa, 19:45Z: --device-id 0 --port 20000 named only chip 0's holder and suggested --port 20000)
+    port_busy = [q for q in range(port, port + block) if box.port_open(q)] if port is not None else []
+    port_h = _port_holder(port_busy[0], box, rows, containers) if port_busy else None
+    keep_port = None if port_busy else port
+    pick = "Or let serve pick a free chip" + (" and port" if port_busy else "")
+
+    def with_port(holders: list[dict]) -> list[dict]:
+        """The port's holder too: on the chip holder's entry when it is the same container, else its own entry."""
+        if port_h is None:
+            return holders
+        same = next((h for h in holders if h.get("container") and h["container"] == port_h.get("container")), None)
+        if same is not None:
+            same["port"] = port_h["port"]
+            return holders
+        return [*holders, port_h]
+
     # the chips
     if want_chips is not None:
-        taken = [_chip_holder(c, held[c], rows) for c in want_chips if c in held]
+        taken = with_port([_chip_holder(c, held[c], rows) for c in want_chips if c in held])
         unknown = [c for c in want_chips if ids and c not in ids]
         if unknown:
+            holders = with_port([])
             return refuse("no_such_chip", f"There is no chip {', '.join(map(str, unknown))} on this box",
-                          f"This box has chips {', '.join(map(str, ids))}.", [],
-                          [_cmd_action("Let serve pick a free chip", serve_cmd(port=port))])
-        if taken:
-            h = taken[0]
-            return refuse("chip_taken", f"Chip {h['chip']} is held by {h['name']}",
-                          "; ".join(f"chip {t['chip']}: {_who(t)}" for t in taken) + ".", taken,
-                          [_cmd_action("Or let serve pick a free chip", serve_cmd(port=port))])
+                          f"This box has chips {', '.join(map(str, ids))}"
+                          + "".join(f"; {_where(h)}: {_who(h)}" for h in holders) + ".",
+                          holders, [_cmd_action(pick.replace("Or let", "Let"), serve_cmd(port=keep_port))])
+        chip_held = [t for t in taken if t.get("chip") is not None and t["chip"] in want_chips]
+        if chip_held:
+            h = chip_held[0]
+            if h.get("port") is not None:
+                cause = f"Chip {h['chip']} and port {h['port']} are held by {h['name']}"
+            elif port_h is not None:
+                cause = f"Chip {h['chip']} is held by {h['name']}, port {port_h['port']} by {port_h['name']}"
+            else:
+                cause = f"Chip {h['chip']} is held by {h['name']}"
+            return refuse("chip_taken", cause,
+                          "; ".join(f"{_where(t)}: {_who(t)}" for t in taken) + ".", taken,
+                          [_cmd_action(pick, serve_cmd(port=keep_port))])
         chips = want_chips
     else:
         free = [c for c in ids if c not in held]
         chips = _choose(free, need)
         if chips is None:
-            holders = [_chip_holder(c, held[c], rows) for c in ids if c in held]
+            holders = with_port([_chip_holder(c, held[c], rows) for c in ids if c in held])
             return refuse("no_free_chip", f"No free chip for {model}" if need == 1 else f"Not {need} free chips for {model}",
                           f"It needs {need} chip{'s' if need > 1 else ''}; " + (
-                              "; ".join(f"chip {h['chip']}: {_who(h)}" for h in holders) or "this box has none") + ".",
+                              "; ".join(f"{_where(h)}: {_who(h)}" for h in holders) or "this box has none") + ".",
                           holders, [_cmd_action("See what runs", commands.render_robotics("status")["command"])])
         doc["picked"] = True
         # tt-model picks the same way but sees only containers; when a process outside docker (or a TT-Robotics run's
@@ -330,9 +362,9 @@ def preflight(model: str, *, device_id=None, port: int | None = None, profile: s
 
     # the port (a block of `block` ports from it, for a co-host)
     if port is not None:
-        busy = [q for q in range(port, port + block) if box.port_open(q)]
+        busy = port_busy
         if busy:
-            h = _port_holder(busy[0], box, rows, containers)
+            h = port_h
             nxt = next((q for q in range(port + 1, port + PORT_WALK) if not any(box.port_open(x) for x in range(q, q + block))), None)
             more = [_cmd_action("Or use a free port", serve_cmd(device_id=device_id, port=nxt))] if nxt else []
             more.append(_cmd_action("Or let serve pick one", serve_cmd(device_id=device_id)))

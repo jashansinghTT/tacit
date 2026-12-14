@@ -208,3 +208,36 @@ def test_post_serve_refuses_with_409_preflight_before_any_job(client, monkeypatc
     assert r.status_code == 409
     e = r.json()["error"]
     assert e["code"] == "preflight" and e["message"] == "Chip 3 is held by xvla-base-p150" and e["detail"]["reason"] == "chip_taken"
+
+
+def test_a_taken_chip_and_a_taken_port_name_both_holders_and_suggest_no_taken_port(tt, monkeypatch):
+    """qa, 19:45Z: `--device-id 0 --port 20000` with both taken named only chip 0's holder and suggested
+    `serve … --port 20000` again. Now both holders, each with its stop command, and a suggestion without that port."""
+    x = board.Container("tt-model-xvla-base-p150-default", True, [3], {"org.tenstorrent.tt-model": "xvla-base-p150"}, ports=[20000])
+    _box(monkeypatch, **_both(XVLA_HOLDS_3, DEMO_ON_0_2), containers=[x], open_ports={20000})
+    res = _invoke("serve", "changh95/other-p150", "--device-id", "0", "--port", "20000", "--json")
+    out = json.loads(res.stdout)
+    pf = out["preflight"]
+    assert res.exit_code == 1 and pf["reason"] == "chip_taken" and tt() == []
+    assert pf["error"]["cause"] == "Chip 0 is held by vision, port 20000 by xvla-base-p150"
+    assert [(h["chip"], h["port"], h["name"], h["stop"]) for h in pf["holders"]] == [
+        (0, None, "vision", "tt robotics stop vision"), (3, 20000, "xvla-base-p150", "tt robotics stop xvla-base-p150")]
+    assert pf["error"]["actions"] == [
+        {"label": "Free chip 0", "kind": "command", "command": "tt robotics stop vision"},
+        {"label": "Free chip 3 and port 20000", "kind": "command", "command": "tt robotics stop xvla-base-p150"},
+        {"label": "Or let serve pick a free chip and port", "kind": "command", "command": "tt robotics serve changh95/other-p150"}]
+    assert "20000" not in pf["error"]["actions"][-1]["command"] and out["error"]["actions"] == pf["error"]["actions"]
+    printed = _invoke("serve", "changh95/other-p150", "--device-id", "0", "--port", "20000").stderr
+    assert "Free chip 0: tt robotics stop vision" in printed and "Free chip 3 and port 20000: tt robotics stop xvla-base-p150" in printed
+
+
+def test_one_holder_of_both_the_chip_and_the_port_is_named_once(tt, monkeypatch):
+    x = board.Container("tt-model-xvla-base-p150-default", True, [3], {"org.tenstorrent.tt-model": "xvla-base-p150"}, ports=[20000])
+    _box(monkeypatch, **XVLA_HOLDS_3, containers=[x], open_ports={20000})
+    pf = serving.preflight(XVLA, device_id=3, port=20000)
+    assert pf["error"]["cause"] == "Chip 3 and port 20000 are held by xvla-base-p150" and len(pf["holders"]) == 1
+    assert pf["error"]["actions"][0] == {"label": "Free chip 3 and port 20000", "kind": "command", "command": "tt robotics stop xvla-base-p150"}
+    assert pf["error"]["actions"][-1]["command"] == f"tt robotics serve {XVLA}"
+    pf = serving.preflight(XVLA, device_id=3, port=20005)                # a free port is kept in the suggestion
+    assert pf["error"]["actions"][-1] == {"label": "Or let serve pick a free chip", "kind": "command",
+                                          "command": f"tt robotics serve {XVLA} --port 20005"}
