@@ -104,8 +104,9 @@ stack works without it). Each group's `state` is `ready`, `booting`, `absent` or
 `app.healthy` needs the app at that address to answer for this home, so another checkout's app on the port does not
 count; `app.version` and `app.home` are that app's when it answers. `app.elsewhere` lists the TT-Robotics apps of other
 homes answering on 8710-8729 (`url`, `port`, `version`, `home`, `pid`, `this_home`), and the line without `--json` names
-the first one when this home's app does not answer. The fixtures `tests/contract/status_up.json`, `status_down.json`, `status_degraded.json` and `recipes.json`
-are written from the real commands by the contract tests.
+the first one when this home's app does not answer. The fixtures `tests/contract/status_up.json`, `status_down.json`,
+`status_degraded.json` and `recipes.json` are checked against the real commands by the contract tests (versions
+aside); `TT_ROBOTICS_WRITE_FIXTURES=1` rewrites them.
 
 ## Where it keeps records
 
