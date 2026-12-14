@@ -104,6 +104,7 @@ def test_the_commands_to_try_exist():
                     break
                 cmd = cmd.commands[word]
             assert not hasattr(cmd, "commands") and cmd is not root, s["command"]
+    assert {"status", "home", "ui"} <= set(root.commands)   # the screen's other commands (D44: `home`)
 
 
 # ------------------------------------------------------------------------------------------ the screen
@@ -170,8 +171,8 @@ def test_json_is_the_same_screen_as_one_document(box, app_up):  # noqa: F811
     res = _invoke("--json", env=SSH)
     assert res.exit_code == 0, res.output
     d = json.loads(res.stdout)
-    assert sorted(d) == ["app", "commands", "commit", "error", "free_chips", "newcomer", "running", "ssh", "try",
-                         "version"]
+    assert sorted(d) == ["app", "commands", "commit", "error", "free_chips", "newcomer", "old_home", "running", "ssh",
+                         "try", "version"]
     assert [(g["name"], g["chips"], g["role"], g["stack"]) for g in d["running"]] == [
         ("vision", [0], "perception", "reference"), ("speech", [1], "perception", "reference"),
         ("llm", [2], None, "reference"), ("xvla-base-p150", [3], "policy", None)]
@@ -190,25 +191,41 @@ def test_newcomer_while_only_the_reference_app_runs():
     assert not newcomer([{"name": "hamer", "stack": "reference"}, {"name": "xvla-base-p150", "stack": None}])
 
 
-def test_an_app_of_another_version_or_home_is_named(box, monkeypatch):  # noqa: F811
-    _app(monkeypatch, running=True, url=URL, version="2.0.0b2", home="/home/maria/.tacit")
+def test_another_home_s_app_is_named_with_how_to_replace_it_and_reached_over_ssh(box, monkeypatch):  # noqa: F811
+    """D38 (core's detection): an app of another home answers on :8710. The screen says whose it is in status's words,
+    and the ssh line still shows over SSH (lead 19:25Z: whenever an app answers)."""
+    _app(monkeypatch, running=True, url=URL, version="2.0.0b2", home="/home/maria/.tacit", this_home=False,
+         command="tt robotics ui --replace")
+    lines = _invoke(env=SSH).stdout.splitlines()
+    i = lines.index(f"  {URL}")
+    assert lines[i + 1].startswith("  TT-Robotics 2.0.0b2 from /home/maria/.tacit, not this home's (")   # status's
+    assert lines[i + 1].endswith("`tt robotics ui --replace` replaces it")
+    assert lines[i + 2] == f"  From your laptop: ssh -L 8710:127.0.0.1:8710 maria@192.0.2.10, then open {URL}"
+    d = json.loads(_invoke("--json", env=SSH).stdout)
+    assert d["app"]["home"] == "/home/maria/.tacit" and d["app"]["this_home"] is False and d["ssh"]
+
+
+def test_this_home_s_app_of_another_version_is_named(box, monkeypatch):  # noqa: F811
+    _app(monkeypatch, running=True, url=URL, version="2.0.0b2", this_home=True)
+    lines = _invoke().stdout.splitlines()
+    assert f"  {URL}  (TT-Robotics 2.0.0b2)" in lines and not any("not this home's" in ln for ln in lines)
+
+
+def test_an_old_home_is_named_with_the_home_command_only_when_it_is_here(box, app_up, monkeypatch, tmp_path):  # noqa: F811
+    """D44: `tt robotics home` is named on the first screen only when an old ~/.tacit is here (and not read)."""
+    from tt_robotics import _legacy
+    old = tmp_path / ".tacit"
+    monkeypatch.setattr(_legacy, "_old_home", old)
+    assert "An old home" not in _invoke().stdout and json.loads(_invoke("--json").stdout)["old_home"] is None  # gone
+    old.mkdir()
     res = _invoke()
-    assert f"  {URL}  (TT-Robotics 2.0.0b2 · home /home/maria/.tacit)" in res.stdout.splitlines()
-    assert json.loads(_invoke("--json").stdout)["app"]["home"] == "/home/maria/.tacit"
-
-
-def test_an_app_status_names_without_a_home_gets_it_from_its_record(box, monkeypatch):  # noqa: F811
-    """Before core's one home, status's `app` has no `home`: this home's app.json says it."""
-    from tt_robotics.cli import run
-    real = run.status_dict
-
-    def status_dict(rows):
-        out = real(rows)
-        out["app"] = {"running": True, "url": URL, "version": "2.1.0b1", "command": "tt robotics ui"}
-        return out
-    monkeypatch.setattr(run, "status_dict", status_dict)
-    monkeypatch.setattr(lifecycle, "app_info", lambda: {"url": URL, "home": "/home/maria/.tt-robotics"})
-    assert json.loads(_invoke("--json").stdout)["app"]["home"] == "/home/maria/.tt-robotics"
+    assert res.stdout.splitlines()[1] == (f"An old home, {old}, is here and is not read: tt robotics home says how to "
+                                          "move it in")
+    assert "is not read" not in res.stderr          # said once, on the screen, not again by home_notice
+    d = json.loads(_invoke("--json").stdout)
+    assert d["old_home"] == str(old) and d["commands"]["home"] == "tt robotics home"
+    monkeypatch.setattr(_legacy, "_old_home", None)   # a checkout, or no old home
+    assert "An old home" not in _invoke().stdout
 
 
 def test_get_first_is_the_same_document_with_tt_robotics_commands(box, app_up):  # noqa: F811
