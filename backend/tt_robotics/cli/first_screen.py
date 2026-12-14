@@ -104,8 +104,7 @@ def newcomer(models: list[dict]) -> bool:
 def gather(prog_name: str | None = None) -> dict:
     """The first screen as data: `tt robotics --json`, and GET /api/robotics/first (v3 D43). Commands are written as
     `prog_name` (default: as this person runs it; the web UI's: `tt robotics`)."""
-    from .. import __version__, commands
-    from .. import stack as lifecycle
+    from .. import __version__, _legacy, commands
     from ..robotics import running
     from .common import git_sha, prog
     from .run import status_dict
@@ -119,16 +118,15 @@ def gather(prog_name: str | None = None) -> dict:
     app = dict(status["app"])
     said = app.get("command") or f"{prog()} ui"   # status's: `ui`, or `ui --replace` for another home's app (D38)
     app["command"] = p + said[len(prog()):] if said.startswith(prog()) else said
-    if app.get("running") and not app.get("home"):   # the app found answering names its home (app.json)
-        app["home"] = (lifecycle.app_info() or {}).get("home")
-    app.setdefault("home", None)
+    old = _legacy._old_home   # an old ~/.tacit beside an installed run's home, as `home_notice` reads it (v3 D44)
     video = sample_video()
     return {"version": __version__, "commit": git_sha(), "running": groups(status["models"]),
             "free_chips": status["free_chips"], "error": error, "app": app,
             "ssh": ssh_tunnel(app.get("url")) if app.get("running") else None,
             "try": [_typed(c, p) for c in commands.first_steps(status, str(video) if video else None)],
             "newcomer": newcomer(status["models"]) if error is None else True,
-            "commands": {"status": f"{p} status", "help": f"{p} --help"}}
+            "old_home": str(old) if old is not None and old.is_dir() else None,
+            "commands": {"status": f"{p} status", "home": f"{p} home", "help": f"{p} --help"}}
 
 
 def _tag(g: dict) -> str:
@@ -142,7 +140,8 @@ def render(d: dict) -> None:
     from rich.console import Console
     from rich.text import Text
 
-    from .. import __version__, config
+    from .. import __version__
+    from .. import stack as lifecycle
     from .ui import tilde
     con = Console(highlight=False, soft_wrap=True)
 
@@ -154,6 +153,9 @@ def render(d: dict) -> None:
 
     commit = f" ({d['commit']})" if d["commit"] else ""
     line(f"TT-Robotics {d['version']}", "bold", f"{commit} · robot policies on Tenstorrent")
+    if d.get("old_home"):   # named only when one is here (v3 D44)
+        line(f"An old home, {tilde(d['old_home'])}, is here and is not read: {d['commands']['home']} says how to "
+             "move it in", "yellow")
     line()
     line("Running on this box", "bold")
     free = f"Free chips: {', '.join(map(str, d['free_chips'])) or 'none'}"
@@ -172,11 +174,11 @@ def render(d: dict) -> None:
     line()
     line("Web app", "bold")
     a = d["app"]
-    if a.get("running"):   # another version or home than this command's is named, so an old app is not mistaken
-        other = [x for x in (
-            f"TT-Robotics {a['version']}" if a.get("version") and a["version"] != __version__ else "",
-            f"home {tilde(a['home'])}" if a.get("home") and a["home"] != str(config.HOME) else "") if x]
-        line(f"  {a['url']}", dim=f"  ({' · '.join(other)})" if other else "")
+    if a.get("running"):   # an app of another home or version is named, so an old app is not mistaken (v3 D38)
+        older = a.get("this_home", True) and a.get("version") and a["version"] != __version__
+        line(f"  {a['url']}", dim=f"  (TT-Robotics {a['version']})" if older else "")
+        if a.get("this_home") is False:
+            line(f"  {lifecycle.not_this_home(a)}", "yellow")
         if d.get("ssh"):
             line(f"  From your laptop: {d['ssh']}, then open {a['url']}")
     else:
@@ -191,10 +193,8 @@ def render(d: dict) -> None:
 
 
 def show(json_out: bool = False) -> None:
-    from .. import _legacy
     from .common import emit_json
-    _legacy.home_notice()   # quiet with --json
-    d = gather()
+    d = gather()   # an old home is a line of the screen itself, not home_notice's stderr line
     if json_out:
         emit_json(d)
     else:
