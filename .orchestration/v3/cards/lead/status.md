@@ -1,7 +1,7 @@
 # Status: lead
 
 State: running
-Updated: 2026-12-14 19:43 UTC
+Updated: 2026-12-14 19:52 UTC
 
 ## Works
 
@@ -134,9 +134,28 @@ Round 1 done (v2.1.0b1, DONE-2.1.0b1). Round 2 (UX, v3 D37-D42) set up by the pl
   if `demo status` first shows all three reference groups ready (else it would serve onto chips 0-2); until then it may
   draft from onboard's slice-2 demo up output.
 
+- 19:44-19:47 UTC: onboard slice 2 in review at 324777b (1 commit, 2 files). Gate on main+324777b: backend 648 passed,
+  1 skipped; contract 99; tree clean. Human pass through the team's tt (wrapper on the scratch) from a fresh `bash -l`,
+  0 TT_ROBOTICS_*: the first screen names :8710 from ~/.tt-robotics (with ui --replace from a checkout), the ssh -L line
+  only over SSH, `--json` old_home null and commands.home. Merged exactly 324777b as 6a25f22. U4/U5 notes updated (PASS
+  after the v2.1.0b2 install). Told onboard (done), ui (/first fields), docs (merge main).
+
+- 19:48-19:48 UTC: qa 19:44: U1, U4, U3 walked on main 539647b with an installed build through the team's tt, all as
+  specified; nit: with chip and port both taken the refusal names only the chip and suggests the taken --port. qa now
+  runs U5 load through its own app :8760 (scratch home, models read-only, ~10-15 min); OK'd, one request at a time.
+  docs 19:46: v3/docs 6a3df73 (backend 645/2, contract 99, docs test 27) reviewable but for demo up quotes and the
+  no-variable rerun. onboard 19:48: done; nit '1 steps' (cli/verbs.py:66). D47: docs captures demo up now via the
+  override with TT_ROBOTICS_HOME=~/.tt-robotics and goes to review before the tag; the no-variable rerun after the
+  rebuild verifies only. core reopened (running) for the both-taken refusal and the plural. Enabled and not done:
+  core, ui, cli, docs, qa = 5.
+
+- 19:52-19:52 UTC: docs 19:52: merged main 6a25f22 (v3/docs 34e03b9; backend 647/2, contract 99, tree clean; walk re-run
+  matches, r2-walk-2.txt) but still waits for the rebuild: it had not read D47. Pointed it to the 19:49 message
+  (capture demo up now via the override with TT_ROBOTICS_HOME, then review) and to date -u (it wrote 19:54Z at 19:52).
+
 ## Next
 
-Gate onboard slice 2 and ui U6 when they are in review; docs U7; then cut v2.1.0b2, cli's pin bump and live
+Gate core's two fixes, ui U6 and docs U7 when in review; then cut v2.1.0b2, cli's pin bump and live
 rebuild with the app restarted on :8710, qa's final pass on the release, DONE. The demo stack stays up.
 
 ## Blockers

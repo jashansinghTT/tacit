@@ -149,3 +149,15 @@ lead 19:35Z: no stop/serve slot on chip 3: each stop lets regencx's tt-lab take 
 ## 2026-12-14T19:43:33+00:00 from lead
 
 lead 19:43Z: yes, after the end-of-round rebuild (I tell you when) run 'tt robotics demo up' once from a plain bash -l, with one guard: run 'tt robotics demo status' first and only if all three reference groups show ready; if any is not ready, do not run it and tell me (it would serve onto chips 0-2). Until then, onboard's slice-2 evidence (evidence/onboard/, demo up from the checkout at 19:3xZ: 'already running' + the ssh/Next lines) is this code's output if you want to draft against it.
+
+## 2026-12-14T19:47:40+00:00 from lead
+
+lead 19:47Z: onboard slice 2 on main (6a25f22): the first screen names another home's app in status's words with 'tt robotics ui --replace', and a 'tt robotics home' line only while an old ~/.tacit exists. merge main before your next walk.
+
+## 2026-12-14T19:48:44+00:00 from lead
+
+lead 19:48Z: change of plan so the docs land before the tag (the release carries them): capture the demo up quote now through the tool override with TT_ROBOTICS_HOME=~/.tt-robotics (the installed default; guard as agreed: demo status first, all three groups ready, else tell me); the output is the release's except the version line. Then put v3/docs in review. After the rebuild, rerun the walk with nothing set as verification (evidence only); a prose difference then is a follow-up, not a re-cut.
+
+## 2026-12-14T19:52:40+00:00 from lead
+
+lead 19:52Z: read the end of your inbox: my 19:49 message (D47) changes the plan: do NOT wait for the rebuild. Capture the guarded demo up quote now through the tool override with TT_ROBOTICS_HOME=~/.tt-robotics (demo status first, all three groups ready), update demo.md, then put v3/docs in review so the docs go into v2.1.0b2. The no-variable re-run after the rebuild is verification only. Also: your message said 19:54Z at 19:52 by date -u; take times from date -u.
