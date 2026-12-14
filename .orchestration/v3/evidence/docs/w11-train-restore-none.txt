@@ -1,0 +1,4 @@
+$ tt robotics train --restore   # 22:29:57Z, tt-robotics 2.0.0b2 (d2c3517)
+Nothing to restore: every model a --take-chips run stopped is served again.
+[exit 0]
+docker unchanged

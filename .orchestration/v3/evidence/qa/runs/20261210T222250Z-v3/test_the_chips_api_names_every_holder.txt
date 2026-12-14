@@ -1,0 +1,82 @@
+[
+ {
+  "id": 0,
+  "free": false,
+  "holder": {
+   "chip": 0,
+   "kind": "model",
+   "name": "tt-model-cohost-vision-p150.vision",
+   "pid": 2663611,
+   "since": "2026-12-10T21:36:39Z",
+   "ours": false,
+   "model": "cohost-vision"
+  },
+  "watchers": [
+   "tt_telemetry_server"
+  ],
+  "card": "p300c",
+  "firmware": "19.17.1.0",
+  "temp_c": 45.7,
+  "power_w": 37.0
+ },
+ {
+  "id": 1,
+  "free": false,
+  "holder": {
+   "chip": 1,
+   "kind": "model",
+   "name": "tt-model-cohost-speech-blackhole-p150.speech",
+   "pid": 2530399,
+   "since": "2026-12-10T21:27:12Z",
+   "ours": false,
+   "model": "cohost-speech-blackhole"
+  },
+  "watchers": [
+   "tt_telemetry_server"
+  ],
+  "card": "p300c",
+  "firmware": "19.17.1.0",
+  "temp_c": 48.9,
+  "power_w": 36.0
+ },
+ {
+  "id": 2,
+  "free": false,
+  "holder": {
+   "chip": 2,
+   "kind": "model",
+   "name": "tt-model-gpt-oss-20b-blackhole-fast-p150.llm",
+   "pid": 2680503,
+   "since": "2026-12-10T21:36:39Z",
+   "ours": false,
+   "model": "gpt-oss-20b-blackhole-fast"
+  },
+  "watchers": [
+   "tt_telemetry_server"
+  ],
+  "card": "p300c",
+  "firmware": "19.17.1.0",
+  "temp_c": 44.8,
+  "power_w": 35.0
+ },
+ {
+  "id": 3,
+  "free": false,
+  "holder": {
+   "chip": 3,
+   "kind": "model",
+   "name": "tt-model-xvla-base-p150-default",
+   "pid": 3282174,
+   "since": "2026-12-10T22:16:35Z",
+   "ours": false,
+   "model": "xvla-base-p150"
+  },
+  "watchers": [
+   "tt_telemetry_server"
+  ],
+  "card": "p300c",
+  "firmware": "19.17.1.0",
+  "temp_c": 46.9,
+  "power_w": 31.0
+ }
+]

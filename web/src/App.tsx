@@ -6,6 +6,10 @@ import { Navigate, Route, Routes, useLocation, useParams } from 'react-router-do
 import { AppShell } from '@/components/layout/AppShell'
 import { MOCK } from '@/lib/api/client'
 
+const Models = lazy(() => import('@/pages/Models'))
+const ModelPage = lazy(() => import('@/pages/Model'))
+const TrainPage = lazy(() => import('@/pages/Train'))
+const DatasetsPage = lazy(() => import('@/pages/Datasets'))
 const Skills = lazy(() => import('@/pages/Skills'))
 const NewSkill = lazy(() => import('@/pages/NewSkill'))
 const SkillPage = lazy(() => import('@/pages/Skill'))
@@ -47,7 +51,11 @@ export default function App() {
     <AppShell>
       <Suspense fallback={<PageFallback />}>
         <Routes>
-          <Route path="/" element={<Skills />} />
+          <Route path="/" element={<Models />} />
+          <Route path="/models/:name" element={<ModelPage />} />
+          <Route path="/train" element={<TrainPage />} />
+          <Route path="/datasets" element={<DatasetsPage />} />
+          <Route path="/skills" element={<Skills />} />
           <Route path="/new" element={<NewSkill />} />
           <Route path="/skills/:id" element={<SkillPage />} />
           <Route path="/lessons" element={<Lessons />} />
@@ -57,14 +65,14 @@ export default function App() {
           <Route path="/robot/:skillId" element={<RobotLabRedirect />} />
 
           <Route path="/studio" element={<Redirect to="/new" />} />
-          <Route path="/skills" element={<Redirect to="/" />} />
+          <Route path="/models" element={<Redirect to="/" />} />
           <Route path="/learn" element={<Redirect to="/lessons" />} />
           <Route path="/learn/:id" element={<Redirect to={(p) => `/lessons/${p.id}`} />} />
           <Route path="/team" element={<Redirect to="/lessons?tab=progress" />} />
-          <Route path="/robot" element={<Redirect to="/" />} />
-          <Route path="/exchange/*" element={<Redirect to="/" />} />
-          <Route path="/library" element={<Redirect to="/" />} />
-          <Route path="/earnings" element={<Redirect to="/" />} />
+          <Route path="/robot" element={<Redirect to="/skills" />} />
+          <Route path="/exchange/*" element={<Redirect to="/skills" />} />
+          <Route path="/library" element={<Redirect to="/skills" />} />
+          <Route path="/earnings" element={<Redirect to="/skills" />} />
           <Route path="/home" element={<Redirect to="/" />} />
           {Primitives && <Route path="/_primitives" element={<Primitives />} />}
           <Route path="*" element={<NotFound />} />

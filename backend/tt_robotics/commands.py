@@ -1,14 +1,16 @@
 # SPDX-License-Identifier: Apache-2.0
 # SPDX-FileCopyrightText: 2025-2026 Tenstorrent USA, Inc.
 
-"""The one place a `tt ...` command string is made (CONTRACT 2c).
+"""The one place a `tt ...` command string is made (CONTRACT 2c, v3 D11).
 
-Every `job.cli`, `stages[i].cli` and pipeline step `command` comes from `render` or `render_tt`, so
-the command the UI shows is the command the CLI runs. Nobody else formats a `tt ...` string.
+Every `job.cli`, `stages[i].cli` and pipeline step `command` comes from `render`, `render_robotics` or
+`render_tt`, so the command the UI shows is the command the CLI runs. Nobody else formats a `tt ...` string.
 
-    render("train", "ds_8k2m", steps=20000, seeds=3)
-    -> {"command": "tt tacit train ds_8k2m --steps 20000 --seeds 3",
-        "argv": ["tt", "tacit", "train", "ds_8k2m", "--steps", "20000", "--seeds", "3"]}
+    render("train", "ds_8k2m", steps=20000, seeds=3)          # the reference app's verbs live under `demo`
+    -> {"command": "tt robotics demo train ds_8k2m --steps 20000 --seeds 3",
+        "argv": ["tt", "robotics", "demo", "train", "ds_8k2m", "--steps", "20000", "--seeds", "3"]}
+    render_robotics("serve", "changh95/GR00T-N1.6-3B-p150", yes=True)
+    -> {"command": "tt robotics serve changh95/GR00T-N1.6-3B-p150 --yes", ...}
 """
 from __future__ import annotations
 
@@ -42,16 +44,26 @@ def _out(argv: list[str]) -> dict:
     return {"command": shlex.join(argv), "argv": argv}
 
 
+#: The common path's short forms (v3 D41): a verb path here is written as its short form, the same command.
+SHORT = {"skill ingest": "ingest"}
+
+
 def render(verb: str, *args: Any, **opts: Any) -> dict:
-    """`tt tacit <verb> <args> <--opts>`. `verb` is a CONTRACT 4 verb path with spaces ("skill ingest").
+    """`tt robotics demo <verb> <args> <--opts>`: a verb of the reference app. `verb` is a verb path with spaces
+    ("skill ingest"); one with a short form (SHORT) is written short (`tt robotics demo ingest …`).
 
     Positionals are kept in order (None dropped). Options: `seeds=3` -> `--seeds 3`, `True` -> a bare
     flag, `None` and `False` dropped, lists joined by commas, `snake_case` -> `--kebab-case`."""
-    return _out(_argv(["tt", "tacit", *verb.split()], args, opts))
+    return _out(_argv(["tt", "robotics", "demo", *SHORT.get(verb, verb).split()], args, opts))
+
+
+def render_robotics(verb: str, *args: Any, **opts: Any) -> dict:
+    """`tt robotics <verb> <args> <--opts>`: a verb of the robotics group itself (`list`, `serve`, `logs`, ...)."""
+    return _out(_argv(["tt", "robotics", *verb.split()], args, opts))
 
 
 def render_tt(*argv: Any, **opts: Any) -> dict:
-    """Any other `tt` command (`tt serve ...`, `tt model logs ...`, `tt launch tacit`), same rules."""
+    """Any other `tt` command (`tt serve ...`, `tt model logs ...`), same rules."""
     return _out(_argv(["tt"], argv, opts))
 
 
@@ -69,7 +81,7 @@ def audit_run(skill_id: str, video: str, worker: str | None = None) -> dict:
 
 
 def logs(job_id: str, follow: bool = True) -> dict:
-    return render("logs", job_id, follow=follow)
+    return render_robotics("logs", job_id, follow=follow)   # a job's log is `tt robotics logs JOB`, whatever the job
 
 
 def cancel(job_id: str) -> dict:
@@ -77,11 +89,34 @@ def cancel(job_id: str) -> dict:
 
 
 def status() -> dict:
-    return render("status")
+    return render_robotics("status")   # every model on the box, chips and health (the reference app's: `demo status`)
 
 
 def setup() -> dict:
     return render("setup")
+
+
+def first_steps(status: dict, video: str | None = None) -> list[dict]:
+    """Three commands to try next, in stage order, from the `status --json` document (v3 D40): a robot policy
+    serves → look at it, check it, measure it; none → see what can serve, serve one, then the reference app (start
+    it, or with its models and app running, give it a video: `video`, else a placeholder). Each is a rendered
+    command plus `why`; the first screen prints them and the web UI can show the same ones."""
+    policy = next((m["name"] for m in status.get("models") or [] if m.get("role") == "policy"), None)
+    if policy:
+        steps = [(render_robotics("spec", policy), "what the policy takes and returns"),
+                 (render_robotics("check", policy), "send it its demo request and check the answer"),
+                 (render_robotics("bench", policy), "measure its latency")]
+    else:
+        free = status.get("free_chips")
+        reference = any(m.get("stack") == "reference" for m in status.get("models") or [])
+        steps = [(render_robotics("list"), "the robot policies this box can serve"),
+                 (render_robotics("serve", "MODEL"), "serve one on a free chip" if free or free is None else
+                  "serve one (no chip is free now: status shows what holds them)")]
+        if reference and (status.get("app") or {}).get("running"):
+            steps.append((render("ingest", video or "VIDEO"), "teach the reference app a skill from a video"))
+        else:
+            steps.append((render("up"), "the reference app: its models and the web UI"))
+    return [{**r, "why": why} for r, why in steps]
 
 
 # ------------------------------------------------------------------- run params → the CONTRACT 4 grammar

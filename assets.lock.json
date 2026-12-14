@@ -105,7 +105,7 @@
       "page": "https://pixabay.com/videos/ai-generated-market-food-shopping-371474/",
       "size": null,
       "sha256": null,
-      "manual": "Pixabay answers scripts with a browser check: download it in a browser and save it as data/samples/raw/pixabay_371474.mp4, then run tt-robotics setup again",
+      "manual": "Pixabay answers scripts with a browser check: download it in a browser",
       "credit": "flutie8211 (https://pixabay.com/users/flutie8211-17475707/)",
       "license": "Pixabay Content License (https://pixabay.com/service/license-summary/); labeled AI generated on Pixabay",
       "cut": {

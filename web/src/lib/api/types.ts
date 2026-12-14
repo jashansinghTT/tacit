@@ -632,7 +632,7 @@ export interface LogLine {
 /** One thing to try, from the failure card. The backend may send a plain sentence instead. */
 export interface FailureAction {
   label: string
-  kind?: 'retry' | 'log' | 'command' | 'link'
+  kind?: 'retry' | 'log' | 'command' | 'link' | 'note'
   command?: string | null
   href?: string | null
 }

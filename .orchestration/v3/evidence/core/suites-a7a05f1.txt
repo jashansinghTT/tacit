@@ -1,0 +1,3 @@
+# Suites on v3/core a7a05f1 (bc80714 + qa F11), worktree venv; recorded Thu Dec 10 09:48:55 PM UTC 2026
+backend/tests:  536 passed, 2 skipped, 5 warnings in 174.22s
+tests/contract: 94 passed in 3.78s

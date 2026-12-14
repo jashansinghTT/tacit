@@ -1,0 +1,5 @@
+Thu Dec 10 11:40:32 PM UTC 2026
+tt-robotics 2.1.0b1 (1e4a07f)
+
+→ tt robotics check --recorded /tmp/qa-687/rec.Mifa/rec
+check --recorded exit 0

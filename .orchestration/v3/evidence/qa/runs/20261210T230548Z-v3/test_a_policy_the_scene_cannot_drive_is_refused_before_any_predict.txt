@@ -1,0 +1,12 @@
+$ tt robotics sim xvla-base-p150 --no-video    # 20261210T230613Z, exit 7, 1.38 s
+ ✗ Run xvla-base-p150 in the Robot Lab's scene  0.9s
+╭─ ✗ xvla-base-p150 needs what the simulated scene cannot give ────────────────╮
+│                                                                              │
+│  state group 'state' of width 8: the scene supplies joint_position (7),      │
+│  gripper_position (1), eef_9d (9), obs (25); action groups {'actions': 20}:  │
+│  the scene applies joint_position (7) [+ gripper_position (1)] or tcp_delta  │
+│  (3) + yaw_delta (1) + gripper (1)                                           │
+│  Nothing ran.                                                                │
+│  → See what it takes: tt robotics spec xvla-base-p150                        │
+│                                                                              │
+╰──────────────────────────────────────────────────────────────────────────────╯

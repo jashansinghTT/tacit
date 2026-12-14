@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: Apache-2.0
 # SPDX-FileCopyrightText: 2025-2026 Tenstorrent USA, Inc.
 
-"""The `tt-robotics` command line: version, `serve`, and where it keeps its files."""
+"""The `tt-robotics` command line: version, the layout (v3 D3), `demo serve`, `ui`, `logs`, and where it keeps its files."""
 from __future__ import annotations
 
 import json
@@ -11,6 +11,7 @@ import subprocess
 import sys
 from pathlib import Path
 
+import pytest
 from typer.testing import CliRunner
 
 from tt_robotics import __version__
@@ -35,19 +36,51 @@ def test_version_prints_the_version_and_the_checkout_commit():
         assert f"({sha})" in res.stdout
 
 
-def test_help_lists_serve():
-    res = runner.invoke(app, ["--help"])
-    assert res.exit_code == 0 and "serve" in res.stdout
+def test_help_shows_the_panels_in_the_order_of_the_work_and_hides_the_old_verbs():
+    res = runner.invoke(app, ["--help"], env={"COLUMNS": "200"})
+    assert res.exit_code == 0
+    out = res.stdout
+    panels = [p for p in ("Run", "Train", "Integrate", "Simulate", "Adapt", "Reference app") if f"─ {p} " in out]
+    assert panels[0] == "Run" and panels[-1] == "Reference app"
+    assert [p for p in panels] == sorted(panels, key=out.index)
+    rows = [line.split()[1] for line in out.splitlines() if line.startswith("│ ") and line[2] not in " -"]
+    assert rows[:5] == ["list", "serve", "status", "stop", "logs"] and rows[-3:] == ["demo", "ui", "home"]
+    assert not {"up", "down", "skill", "recipes", "jobs"} & set(rows)   # hidden aliases (v3 D3)
 
 
-def test_serve_refuses_a_port_in_use_and_names_the_next_step():
+def test_under_tt_the_usage_line_names_tt_robotics():
+    import subprocess as sp
+    code = "import sys; sys.argv = ['tt-robotics', '--help']; from tt_robotics.cli import app; app()"
+    out = sp.run([sys.executable, "-c", code], env=_tt_robotics_env(TT_ROBOTICS_FRONTEND="tt", COLUMNS="200"),
+                 capture_output=True, text=True, timeout=60).stdout
+    assert "Usage: tt robotics [OPTIONS] COMMAND" in out
+    out = sp.run([sys.executable, "-c", code], env=_tt_robotics_env(COLUMNS="200"), capture_output=True, text=True, timeout=60).stdout
+    assert "Usage: tt-robotics [OPTIONS] COMMAND" in out
+
+
+def test_the_order_does_not_depend_on_registration_order():
+    """A card's module may register a group before a command (Typer lists commands first); the order is core's."""
+    import typer.main
+
+    from tt_robotics.cli import ORDER, OrderedGroup
+    sub = typer.Typer()
+    probe = typer.Typer(cls=OrderedGroup)
+    probe.add_typer(sub, name="sim", rich_help_panel="Simulate")
+    probe.command("ui", rich_help_panel="Reference app")(lambda: None)
+    probe.command("spec", rich_help_panel="Integrate")(lambda: None)
+    probe.command("list", rich_help_panel="Run")(lambda: None)
+    group = typer.main.get_command(probe)
+    assert group.list_commands(None) == ["list", "spec", "sim", "ui"] and ORDER.index("sim") > ORDER.index("spec")
+
+
+def test_demo_serve_refuses_a_port_in_use_and_names_the_next_step():
     with socket.socket() as s:
         s.bind(("127.0.0.1", 0))
         s.listen()
         port = s.getsockname()[1]
-        res = runner.invoke(app, ["serve", "--port", str(port)])
+        res = runner.invoke(app, ["demo", "serve", "--port", str(port)])
     assert res.exit_code == 1
-    assert f"Port {port}" in res.stderr and "tt-robotics serve --port" in res.stderr
+    assert f"Port {port}" in res.stderr and "tt-robotics demo serve --port" in res.stderr
     assert res.stdout == ""
 
 
@@ -101,3 +134,76 @@ def test_serve_leaves_another_apps_record_alone(tmp_path, monkeypatch):
     monkeypatch.setattr(serve, "app_file", lambda: p)
     serve.remove_app_file()
     assert p.exists()
+
+
+def test_ui_prints_the_address_of_a_running_app_without_starting_another(monkeypatch):
+    from tt_robotics import stack
+    from tt_robotics import config
+    monkeypatch.setattr(stack, "app_status", lambda box, *a: {"running": True, "pid": 41, "url": "http://127.0.0.1:8710",
+                                                              "healthy": True, "elsewhere": []})
+    monkeypatch.setattr(stack, "start_app", lambda *a, **k: pytest.fail("started a second app"))
+    res = runner.invoke(app, ["ui", "--json"])
+    assert res.exit_code == 0 and json.loads(res.stdout) == {"ok": True, "url": "http://127.0.0.1:8710", "started": False, "pid": 41,
+                                                             "home": str(config.HOME), "this_home": True}
+
+
+def test_ui_starts_the_app_when_it_is_not_running_and_records_it_for_demo_down(monkeypatch):
+    from tt_robotics import stack
+    started = []
+    monkeypatch.setattr(stack, "app_status", lambda box, *a: {"running": False, "pid": None, "url": None, "healthy": False,
+                                                              "elsewhere": []})
+
+    def start_app(box, host, port, default_port, wait=90.0):
+        started.append((host, port, default_port))
+        return {"pid": 4242, "port": 8711, "url": "http://127.0.0.1:8711"}
+    monkeypatch.setattr(stack, "start_app", start_app)
+    res = runner.invoke(app, ["ui"])
+    assert res.exit_code == 0 and res.stdout.strip() == "http://127.0.0.1:8711"
+    assert started == [("127.0.0.1", None, 8710)]
+    assert stack.read_state()["app"] == {"started_by_tt_robotics": True, "pid": 4242, "port": 8711, "url": "http://127.0.0.1:8711"}
+    assert "ssh -L 8711:127.0.0.1:8711" in res.stderr
+    stack.state_path().unlink()
+
+
+def test_an_app_started_without_the_web_build_says_so(monkeypatch, tmp_path):
+    """qa F12: the app answered GET / with "web not built yet" and nothing had said so when it started."""
+    from tt_robotics import config, stack
+    monkeypatch.setattr(stack, "app_status", lambda box, *a: {"running": False, "pid": None, "url": None, "healthy": False,
+                                                              "elsewhere": []})
+    monkeypatch.setattr(stack, "start_app", lambda *a, **k: {"pid": 4242, "port": 8711, "url": "http://127.0.0.1:8711"})
+    monkeypatch.setattr(config, "WEB_DIST", tmp_path / "no-dist")
+    res = runner.invoke(app, ["ui"], env={"COLUMNS": "300"})
+    assert res.exit_code == 0 and "This install has no web build" in res.stderr and "web not built yet" in res.stderr
+    (tmp_path / "no-dist").mkdir()
+    (tmp_path / "no-dist" / "index.html").write_text("<!doctype html>")
+    stack.state_path().unlink()
+    res = runner.invoke(app, ["ui"], env={"COLUMNS": "300"})
+    assert res.exit_code == 0 and "no web build" not in res.stderr
+    stack.state_path().unlink()
+
+
+def test_help_paragraphs_are_not_broken_where_the_docstring_was_wrapped():
+    """qa F6: Typer kept the docstrings' hard line breaks after the first paragraph, so at 80 columns `list`, `serve`
+    and others broke sentences in the middle. Every command's paragraphs are single lines now; lists and indented
+    examples are kept as written."""
+    import typer as _typer
+    from tt_robotics.cli import _reflow
+    assert _reflow("Head.\n\nA sentence that\nwraps here.\n\n- one\n- two\n\nExample:\n  tt robotics x") == (
+        "Head.\n\nA sentence that wraps here.\n\n- one\n- two\n\nExample:\n  tt robotics x")
+    broken = []
+
+    def walk(c, prefix):
+        for name in (c.list_commands(None) if hasattr(c, "list_commands") else []):
+            sub = c.get_command(None, name)
+            if sub is None:
+                continue
+            for para in (sub.help or "").partition("\f")[0].split("\n\n")[1:]:
+                lines = para.split("\n")
+                if len(lines) > 1 and not any(ln.startswith((" ", "- ", "* ", "$ ")) for ln in lines):
+                    broken.append(" ".join(prefix + [name]))
+            walk(sub, prefix + [name])
+    walk(_typer.main.get_command(app), [])
+    assert broken == []
+    res = runner.invoke(app, ["serve", "--help"], env={"COLUMNS": "80"})
+    assert "and draws the ready card; then come the next steps" in " ".join(res.stdout.split())
+    assert "then\n come" not in res.stdout

@@ -1,0 +1,9 @@
+# Baseline suites, untouched v3/core base 33b1ec4, worktree venv (/tmp/core-baseline checkout, PYTHONPATH to it)
+## backend/tests
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+243 passed, 1 skipped, 5 warnings in 119.48s (0:01:59)
+## tests/contract
+........................................................................ [ 80%]
+..................                                                       [100%]
+90 passed in 2.89s

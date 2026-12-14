@@ -1,11 +1,12 @@
 # SPDX-License-Identifier: Apache-2.0
 # SPDX-FileCopyrightText: 2025-2026 Tenstorrent USA, Inc.
 
-"""`tt-robotics recipes`, `tt-robotics status`, `tt-robotics up`, `tt-robotics down`: TT-Robotics' side of the tt contract (CONTRACT 5).
+"""`tt-robotics demo recipes|status|up|down`: the reference app's stack (v3 D3; the v2 tt contract, CONTRACT 5).
 
-tt calls `recipes --json` and `status --json` (fast, no side effects; status probes with 2 s timeouts and
-exits 0 even when nothing runs), `up --recipe <path> [--port N]` (progress on stderr, exit 0 only when
-every member and the app answer) and `down [--keep-models]` (idempotent; stops only what `up` started).
+`recipes --json` and `status --json` are fast with no side effects (status probes with 2 s timeouts and exits 0
+even when nothing runs; its JSON keeps the v2 shape, docs/LIFECYCLE.md), `up --recipe <path> [--port N]` (progress
+on stderr, exit 0 only when every member and the app answer) and `down [--keep-models]` (idempotent; stops only
+what `up` started).
 """
 from __future__ import annotations
 
@@ -31,6 +32,29 @@ def _fail(ui: Ui, f: Failure, json_out: bool) -> None:
     raise typer.Exit(1)
 
 
+def _optional_note(s: dict) -> str:
+    """The recipe line's note when an optional group is not up: which, said as a fact, not "degraded" (qa F6: it read
+    as a fault while chip 3 served X-VLA on purpose). `degraded` stays in --json."""
+    if not s.get("degraded"):
+        return ""
+    off = [g["name"] for g in s["groups"] if g.get("optional") and g["state"] != "ready"]
+    return f" · optional not served: {', '.join(off)}" if off else " · degraded: an optional group is not ready"
+
+
+def _app_line(app: dict) -> str:
+    """This home's app, else the app of another home that answers on the app's ports, named (v3 D38)."""
+    from ..stack import not_this_home
+    if app["healthy"]:
+        line = f"running at {app['url']} (pid {app['pid']})"
+    elif app.get("elsewhere"):
+        a = app["elsewhere"][0]
+        return f"running at {a['url']}: {not_this_home(a)}"
+    else:
+        line = f"not answering at {app['url']}" if app["running"] else "not running"
+    others = [a["url"] for a in app.get("elsewhere") or []]
+    return line + (f"; another home's app also answers at {', '.join(others)}" if others else "")
+
+
 def _print_status(s: dict, recipe: dict) -> None:
     """The status as fixed-width lines (tt's style); lines never hard-wrap."""
     from rich.console import Console
@@ -42,16 +66,17 @@ def _print_status(s: dict, recipe: dict) -> None:
     rows: list[tuple[str, Text]] = [
         ("tt-robotics", Text(version_line().removeprefix("tt-robotics "))),
         ("home", Text(tilde(s["home"]))),
-        ("app", Text(f"running at {app['url']} (pid {app['pid']})" if app["healthy"] else
-                     f"not answering at {app['url']}" if app["running"] else "not running")),
+        ("app", Text(_app_line(app))),
         ("recipe", Text(f"{s['recipe']} · {ok} of {n} models answering" + ("" if s["docker"] else " (docker not readable)")
-                        + (" · degraded: an optional group is not ready" if s.get("degraded") else ""))),
+                        + _optional_note(s))),
     ]
     style = {"ready": "green", "booting": "yellow", "absent": "dim", "blocked": "bold red"}
     width = max(len(", ".join(m["model"] for m in g["members"])) for g in s["groups"]) if s["groups"] else 0
     for g in s["groups"]:
         line = Text(f"{g['name']:<8} {', '.join(m['model'] for m in g['members']):<{width}}  ")
-        line.append(g["state"], style=style.get(g["state"], ""))
+        # an optional group that is not served (GR00T is only with --with-optional, chip 3 may serve something else)
+        # is not a fault: not in red (qa F6)
+        line.append(g["state"], style="yellow" if g.get("optional") and g["state"] == "blocked" else style.get(g["state"], ""))
         if g.get("blocked_by"):
             line.append(f": {g['blocked_by']}")
         if g.get("optional"):
@@ -59,6 +84,8 @@ def _print_status(s: dict, recipe: dict) -> None:
         if not g["started_by_tt_robotics"] and g["state"] != "absent":
             line.append("  (not started by tt-robotics)", style="dim")
         rows.append((f"chip {','.join(map(str, g['chips']))}", line))
+    rows.append(("about", Text("the reference app: an example of what the chips do together (teach a robot by showing "
+                               "it), not a product")))
     if recipe.get("licences"):
         rows.append(("licences", Text(recipe["licences"])))
     for label, text in rows:
@@ -82,7 +109,7 @@ def register(app: typer.Typer) -> None:
     @app.command(rich_help_panel="The app and its models")
     def status(
         json_out: bool = typer.Option(False, "--json", help="Print the status as JSON on stdout."),
-        recipe: str = typer.Option(None, "--recipe", help="Recipe name or path (default: the one tt-robotics up runs, else default)."),
+        recipe: str = typer.Option(None, "--recipe", help="Recipe name or path (default: the one demo up runs, else default)."),
     ) -> None:
         """Is TT-Robotics running, and what each chip is serving. Exits 0 even when nothing runs."""
         from .. import stack
@@ -102,15 +129,21 @@ def register(app: typer.Typer) -> None:
         recipe: str = typer.Option("default", "--recipe", help="Recipe name or path."),
         port: int = typer.Option(None, "--port", help="Pin the app's port (default: 8710, or the next free one)."),
         wait: float = typer.Option(1800.0, "--wait", help="Seconds to wait for the models to be ready."),
+        with_optional: bool = typer.Option(False, "--with-optional", help="Also serve the recipe's optional groups "
+                                                                         "(GR00T on chip 3), not waited for."),
         json_out: bool = typer.Option(False, "--json", help="Print the result as JSON on stdout."),
     ) -> None:
-        """Serve the recipe's model groups (reusing any already running) and start the app."""
+        """Serve the reference stack (stacks/reference.yaml; reusing what runs) and start the app."""
         from .. import stack
         ui = Ui()
         try:
-            out = stack.up(_recipe(recipe), ui, port=port, wait=wait)
+            out = stack.up(_recipe(recipe), ui, port=port, wait=wait, with_optional=with_optional)
         except Failure as f:
             _fail(ui, f, json_out)
+        from .first_screen import ingest_next, tunnel_note
+        if note := tunnel_note(out.get("url")):   # the first screen's lines (v3 D40, D41)
+            ui.note(note)
+        ui.say(f"Next: {ingest_next()}")
         if json_out:
             emit_json({"ok": True, **out})
 
@@ -119,7 +152,7 @@ def register(app: typer.Typer) -> None:
         keep_models: bool = typer.Option(False, "--keep-models", help="Stop only the app; leave the models serving."),
         json_out: bool = typer.Option(False, "--json", help="Print the result as JSON on stdout."),
     ) -> None:
-        """Stop what tt-robotics up started (the app, and the model groups it served). Reused groups keep running."""
+        """Stop what demo up started (the app, and the model groups it served). Reused groups keep running."""
         from .. import recipes as rec, stack
         ui = Ui()
         st = stack.read_state()

@@ -1,0 +1,15 @@
+Mon Dec 14 08:06:40 PM UTC 2026
+$ tt robotics serve changh95/GR00T-N1.6-3B-p150 --device-id 0 --port 20000 --dry-run
+╭─ ✗ Chip 0 is held by vision, port 20000 by xvla-base-p150 ───────────────────╮
+│                                                                              │
+│  chip 0: vision (tt-robotics/cohost-vision); chip 3 and port 20000:          │
+│  xvla-base-p150 (changh95/xvla-base-p150).                                   │
+│  Nothing was started.                                                        │
+│  → Free chip 0: tt robotics stop vision                                      │
+│  → Free chip 3 and port 20000: tt robotics stop xvla-base-p150               │
+│  → Or let serve pick a free chip and port: tt robotics serve                 │
+│  changh95/GR00T-N1.6-3B-p150                                                 │
+│                                                                              │
+╰──────────────────────────────────────────────────────────────────────────────╯
+[exit 1]
+docker unchanged

@@ -1,0 +1,20 @@
+   Running: tt model stop tacit/cohost-vision  (hamer, gaze, rfdetr, vggt)
+Stopping tacit/cohost-vision via tt-model …
+tacit/cohost-vision is not a pulled container package (nor a container manifest path). Pull it first:  tt-model pull tacit/cohost-vision
+╭────────── error [TOOL_FAILED] ───────────╮
+│ tt-model exited with status 1.           │
+│ → The tool printed its own output above. │
+╰──────────────────────────────────────────╯
+Stopping /home/jashan/.tacit/build/cohost-vision/tt_kernel_manifest.json via 
+tt-model …
+stopping tt-model-cohost-vision-p150…
+✓ stopping tt-model-cohost-vision-p150  killed — mesh reset ran  2m 42s
+  ⚠ the server did not exit on SIGTERM, so the mesh was left dirty; tt-smi -r
+  ran to reset it. A force-killed teardown can still leave the device unusable
+  until the HOST is rebooted (see issue #107) — if the next boot hangs early
+  (dmesg: 'could only pin N of M pages'), reboot rather than retrying
+  ⚠ chip(s) 1, 2, 3 were not reset with these chips (in use, or not provably
+  free). A later mesh that uses both can fail to bring up its fabric (a hang
+  at device open, or 'Fabric Router Sync: Timeout'); before such a mesh, reset
+  every chip (tt-smi -r) once nothing else uses them
+  ✓ stopped 1 container(s)

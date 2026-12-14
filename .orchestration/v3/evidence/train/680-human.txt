@@ -1,0 +1,211 @@
+# fresh login shell: Thu Dec 10 19:44:26 UTC 2026  shell=/home/jashan/tacit/.orchestration/v3/evidence/train/680-human.sh login=yes  load 15.21 15.06 14.57
+
+### 19:44:26  $ tt-robotics --version
+tt-robotics 2.0.0b2 (1d7cdae)
+[exit 0]
+
+### 19:44:26  $ tt-robotics --help
+                                                                                
+ Usage: tt-robotics [OPTIONS] COMMAND [ARGS]...                                 
+                                                                                
+ Robot policies on Tenstorrent: serve them on this box's chips, check and       
+ benchmark them, train, simulate.                                               
+                                                                                
+╭─ Options ────────────────────────────────────────────────────────────────────╮
+│ --version  -V      <bool>  Print the version (and git commit) and exit.      │
+│ --help     -h      <bool>  Show this message and exit.                       │
+╰──────────────────────────────────────────────────────────────────────────────╯
+╭─ Run ────────────────────────────────────────────────────────────────────────╮
+│ list    Robotics models you can serve on this box, from tt's catalog.        │
+│ serve   Serve a model on this box's chips: `tt serve MODEL` with the same    │
+│         flags.                                                               │
+│ status  Every model this box serves: one row per model (each co-host member  │
+│         too), its chips, endpoint and health.                                │
+│ stop    Stop a served model: `tt model stop` for its container. A co-host    │
+│         stops with all its members.                                          │
+│ logs    A served model's log (`tt model logs` for its container), or a job's │
+│         log, on stdout (`> file` keeps it).                                  │
+╰──────────────────────────────────────────────────────────────────────────────╯
+╭─ Train ──────────────────────────────────────────────────────────────────────╮
+│ train   Train a task with tt_rsl_rl on this box's chips (or on the CPU) and  │
+│         save a checkpoint.                                                   │
+╰──────────────────────────────────────────────────────────────────────────────╯
+╭─ Simulate ───────────────────────────────────────────────────────────────────╮
+│ sim     Run a policy in a simulator: play a trained checkpoint, measure it   │
+│         and film it.                                                         │
+╰──────────────────────────────────────────────────────────────────────────────╯
+╭─ Reference app ──────────────────────────────────────────────────────────────╮
+│ demo    The reference app: teach a robot by showing it. An example of what   │
+│         the chips do together, not the product.                              │
+│ ui      The web UI: start the app (in this home) if it is not running, then  │
+│         print its address.                                                   │
+╰──────────────────────────────────────────────────────────────────────────────╯
+
+[exit 0]
+
+### 19:44:27  $ tt-robotics train --help
+                                                                                
+ Usage: tt-robotics train [OPTIONS] [task]                                      
+                                                                                
+ Train a task with tt_rsl_rl on this box's chips (or on the CPU) and save a     
+ checkpoint.                                                                    
+                                                                                
+╭─ Arguments ──────────────────────────────────────────────────────────────────╮
+│   task      <str>  The task to train (see --list): cartpole, pendulum,       │
+│                    tracking12, g1-walk, remote.                              │
+╰──────────────────────────────────────────────────────────────────────────────╯
+╭─ Options ────────────────────────────────────────────────────────────────────╮
+│ --list                <bool>              List the tasks and what a trained  │
+│                                           run looks like, then exit.         │
+│ --backend             <str>               tt: PPO on Blackhole chips         │
+│                                           (default). cpu: upstream rsl_rl    │
+│                                           PPO on the CPU, the reference.     │
+│ --chips               <str>               Chips to train on, e.g. 3 or 2,3   │
+│                                           (default: free chips).             │
+│ --iterations          <int range> [x>=1]  Training iterations (default: the  │
+│                                           task's).                           │
+│ --envs                <int range> [x>=1]  Environments simulated in parallel │
+│                                           (default: the task's).             │
+│ --seed                <int range> [x>=0]  Random seed (default 0).           │
+│ --out                 <path>              Directory for checkpoints, metrics │
+│                                           and the log (default: a new run    │
+│                                           directory under the data           │
+│                                           directory).                        │
+│ --job                 <path>              Run a job file ({"kind": "train",  │
+│                                           "inputs": {"task": …, "config":    │
+│                                           {…}}, "target": "local"}); options │
+│                                           given here override it.            │
+│ --env                 <str>               Train an environment served over   │
+│                                           tt_rsl_rl's bridge, e.g. Isaac Lab │
+│                                           on a GPU host: tcp://HOST:5555     │
+│                                           (the remote task).                 │
+│ --setup               <bool>              Install tt_rsl_rl (what TASK       │
+│                                           needs, or everything) and exit.    │
+│ --json                <bool>              Print the run's record (TrainRun)  │
+│                                           as JSON on stdout.                 │
+│ --help        -h      <bool>              Show this message and exit.        │
+╰──────────────────────────────────────────────────────────────────────────────╯
+
+[exit 0]
+
+### 19:44:27  $ tt-robotics train --list
+Training tasks (tt_rsl_rl 69b06dc, https://github.com/changh95/tt_rsl_rl):
+  cartpole    Cart-pole · 1024 envs × 24 steps × 100 iterations
+              trained: return 500 (the maximum); upstream PPO on the CPU: about 20 s
+  pendulum    Pendulum swing-up · 1024 envs × 32 steps × 200 iterations
+              trained: return about -152; upstream PPO on the CPU: about 50 s
+  tracking12  12-joint tracking · 2048 envs × 24 steps × 300 iterations
+              trained: return about 191; upstream PPO on the CPU: about 230 s
+  g1-walk     Unitree G1 walks on command · 4096 envs × 24 steps × 1500 iterations
+              trained: walks at 0.39 and 0.78 m/s when asked for 0.4 and 0.8; 1.35 s per iteration on one chip, 3.9 s with upstream PPO on the CPU (tt_rsl_rl's run: 28 min on 8 chips)
+  remote      An environment served over tt_rsl_rl's bridge · size and configuration from the server (--env tcp://HOST:5555)
+              trained: tt_rsl_rl's loopback check: tracking12 over the bridge trains exactly as in process (83 s vs 77 s for 300 iterations on one chip)
+   installed: base, tt, sim, g1 · ~/tacit-wt/v3-train/tools/tt_rsl_rl
+   Train one: tt-robotics train cartpole   (on the CPU: --backend cpu)
+[exit 0]
+
+### 19:44:27  $ tt-robotics train cartpole --backend cpu
+Training cartpole on the CPU (upstream rsl_rl PPO, 8 threads): 1024 envs × 24 steps × 100 iterations, seed 0
+   run tr_20261210-194427-cartpole · ~/tacit-wt/v3-train/data/train/tr_20261210-194427-cartpole
+   iteration 1/100 · reward 22.1 · 1.3s
+   iteration 10/100 · reward 124.4 · 2.4s
+   iteration 20/100 · reward 287.8 · 3.6s
+   iteration 30/100 · reward 264.6 · 5.1s
+   iteration 40/100 · reward 265.1 · 6.2s
+   iteration 50/100 · reward 305.9 · 7.4s
+   iteration 60/100 · reward 361.9 · 8.5s
+   iteration 70/100 · reward 500.0 · 9.8s
+   iteration 80/100 · reward 500.0 · 11.0s
+   iteration 90/100 · reward 500.0 · 12.6s
+   iteration 100/100 · reward 500.0 · 14.9s
+ ✓ Trained cartpole  100/100 iterations · reward 500.0  15.6s
+   checkpoint  ~/tacit-wt/v3-train/data/train/tr_20261210-194427-cartpole/model_99.pt
+   log         ~/tacit-wt/v3-train/data/train/tr_20261210-194427-cartpole/train.log
+[exit 0]
+
+### 19:44:43  $ tt-robotics sim --help
+                                                                                
+ Usage: tt-robotics sim [OPTIONS]                                               
+                                                                                
+ Run a policy in a simulator: play a trained checkpoint, measure it and film    
+ it.                                                                            
+                                                                                
+╭─ Options ────────────────────────────────────────────────────────────────────╮
+│ --checkpoint          <str>               Play a checkpoint of `train`: a    │
+│                                           run id (tr_…), a run directory or  │
+│                                           a model_<iteration>.pt file.       │
+│ --env                 <str>               Check an environment served over   │
+│                                           tt_rsl_rl's bridge (Isaac Lab on a │
+│                                           GPU host: tcp://HOST:5555): what   │
+│                                           it serves, random steps, the round │
+│                                           trip.                              │
+│ --steps               <int range> [x>=1]  --env: random steps to check.      │
+│                                           [default: 50]                      │
+│ --task                <str>               The task of a checkpoint that is   │
+│                                           not in a run directory.            │
+│ --episodes            <int range> [x>=1]  Episodes to measure (G1: robots;   │
+│                                           default 64).                       │
+│ --seed                <int range> [x>=0]  Seed of the measured episodes.     │
+│                                           [default: 0]                       │
+│ --no-video            <bool>              Measure only; no video.            │
+│ --out                 <path>              Directory for the video and the    │
+│                                           result (default: a new one under   │
+│                                           the data directory).               │
+│ --json                <bool>              Print the result (SimResult) as    │
+│                                           JSON on stdout.                    │
+│ --help        -h      <bool>              Show this message and exit.        │
+╰──────────────────────────────────────────────────────────────────────────────╯
+
+[exit 0]
+
+### 19:44:43  $ tt-robotics sim --checkpoint tr_20261210-194427-cartpole
+ ✓ Played cartpole (model_99.pt) on the CPU: the policy with torch, in tt_rsl_rl's cartpole environment  2.9s
+   64 episodes: return 500.0 on average (min 500.0, max 500.0), length 500.0 of 500 steps
+   task check: 64/64 — the pole stays up for the whole 500-step episode
+   video   ~/tacit-wt/v3-train/data/sim/sim_20261210-194443-cartpole/cartpole.mp4
+   result  ~/tacit-wt/v3-train/data/sim/sim_20261210-194443-cartpole/result.json
+[exit 0]
+
+### 19:44:46  $ tt-robotics train cartpole
+╭─ ✗ Chips 0, 1, 2, 3 are in use ──────────────────────────────────────────────╮
+│                                                                              │
+│  chip 0: tt-model-cohost-vision-p150 (model cohost-vision); chip 1:          │
+│  tt-model-cohost-speech-blackhole-p150 (model cohost-speech-blackhole);      │
+│  chip 2: tt-model-gpt-oss-20b-blackhole-fast-p150 (model                     │
+│  gpt-oss-20b-blackhole-fast); chip 3: tt-model-xvla-base-p150-default        │
+│  (model xvla-base-p150)                                                      │
+│  Nothing was started; a run never opens a chip someone else holds.           │
+│  → Train on the CPU instead: tt-robotics train cartpole --backend cpu        │
+│  → See who holds what: tt-robotics status                                    │
+│                                                                              │
+╰──────────────────────────────────────────────────────────────────────────────╯
+[exit 1]
+
+### 19:44:46  $ tt-robotics train cartpole --chips 0
+╭─ ✗ Chip 0 is in use ───────────────────────────────────────────────────╮
+│                                                                        │
+│  chip 0: tt-model-cohost-vision-p150 (model cohost-vision)             │
+│  Nothing was started; a run never opens a chip someone else holds.     │
+│  → Train on the CPU instead: tt-robotics train cartpole --backend cpu  │
+│  → See who holds what: tt-robotics status                              │
+│                                                                        │
+╰────────────────────────────────────────────────────────────────────────╯
+[exit 1]
+
+### 19:44:46  $ tt-robotics train cartpole --backend cpu --chips 3
+╭─ ✗ --chips needs the tt backend ────────────────────────────────────────╮
+│                                                                         │
+│  The cpu backend trains with upstream PPO on the CPU and uses no chip.  │
+│                                                                         │
+╰─────────────────────────────────────────────────────────────────────────╯
+[exit 2]
+
+### 19:44:47  $ tt-robotics train --job /dev/null
+╭─ ✗ The job file /dev/null is not JSON ──────╮
+│                                             │
+│  Expecting value: line 1 column 1 (char 0)  │
+│                                             │
+╰─────────────────────────────────────────────╯
+[exit 2]
+
+# done Thu Dec 10 19:44:47 UTC 2026

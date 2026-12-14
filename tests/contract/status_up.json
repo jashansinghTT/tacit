@@ -1,5 +1,5 @@
 {
-  "version": "2.0.0b2",
+  "version": "2.1.0b1",
   "home": "/home/user/.tt-robotics",
   "recipe": "default",
   "ready": true,
@@ -9,7 +9,10 @@
     "running": true,
     "pid": 41233,
     "url": "http://127.0.0.1:8710",
-    "healthy": true
+    "healthy": true,
+    "version": "2.1.0b1",
+    "home": "/home/user/.tt-robotics",
+    "elsewhere": []
   },
   "groups": [
     {
@@ -19,7 +22,7 @@
       "chips": [
         0
       ],
-      "container": "tt-model-cohost-vision-p150",
+      "container": "tt-model-cohost-vision-p150.vision",
       "optional": false,
       "started_by_tt_robotics": false,
       "members": [
@@ -62,7 +65,7 @@
       "chips": [
         1
       ],
-      "container": "tt-model-cohost-speech-blackhole-p150",
+      "container": "tt-model-cohost-speech-blackhole-p150.speech",
       "optional": false,
       "started_by_tt_robotics": true,
       "members": [
@@ -98,7 +101,7 @@
       "chips": [
         2
       ],
-      "container": "tt-model-gpt-oss-20b-blackhole-fast-p150",
+      "container": "tt-model-gpt-oss-20b-blackhole-fast-p150.llm",
       "optional": false,
       "started_by_tt_robotics": true,
       "members": [

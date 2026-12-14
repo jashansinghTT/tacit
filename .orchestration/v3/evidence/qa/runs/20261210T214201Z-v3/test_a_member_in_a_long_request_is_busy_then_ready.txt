@@ -1,0 +1,10 @@
+tts: {'code': 200, 'seconds': 16.2}
+('21:42:03', 'busy', 'running a request on the chip', 'ready')
+('21:42:05', 'busy', 'running a request on the chip', 'ready')
+('21:42:06', 'busy', 'running a request on the chip', 'ready')
+('21:42:08', 'busy', 'running a request on the chip', 'ready')
+('21:42:10', 'busy', 'running a request on the chip', 'ready')
+('21:42:12', 'busy', 'running a request on the chip', 'ready')
+('21:42:14', 'busy', 'running a request on the chip', 'ready')
+('21:42:16', 'busy', 'running a request on the chip', 'ready')
+('21:42:19', 'ready', 'answers', 'ready')

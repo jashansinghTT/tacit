@@ -1,0 +1,104 @@
+# GET /api/robotics/first on the real app object (in-process TestClient, no port bound), this box, Mon Dec 14 06:56:05 PM UTC 2026, v3/onboard 560339a, no TT_ROBOTICS_* set
+GET /api/robotics/first -> 200 in 0.39 s; route in openapi: True
+{
+ "version": "2.1.0b1",
+ "commit": "560339a",
+ "running": [
+  {
+   "name": "vision",
+   "models": [
+    "HaMeR",
+    "Gaze-LLE",
+    "RF-DETR",
+    "VGGT-1B"
+   ],
+   "chips": [
+    0
+   ],
+   "role": "perception",
+   "stack": "reference"
+  },
+  {
+   "name": "speech",
+   "models": [
+    "Whisper large-v3",
+    "S2 Pro",
+    "MiniMax Music 3"
+   ],
+   "chips": [
+    1
+   ],
+   "role": "perception",
+   "stack": "reference"
+  },
+  {
+   "name": "llm",
+   "models": [
+    "jashansinghTT/gpt-oss-20b-blackhole-fast"
+   ],
+   "chips": [
+    2
+   ],
+   "role": null,
+   "stack": "reference"
+  },
+  {
+   "name": "xvla-base-p150",
+   "models": [
+    "changh95/xvla-base-p150"
+   ],
+   "chips": [
+    3
+   ],
+   "role": "policy",
+   "stack": null
+  }
+ ],
+ "free_chips": [],
+ "error": null,
+ "app": {
+  "running": false,
+  "url": null,
+  "version": null,
+  "command": "tt robotics ui",
+  "home": null
+ },
+ "ssh": null,
+ "try": [
+  {
+   "command": "tt robotics spec xvla-base-p150",
+   "argv": [
+    "tt",
+    "robotics",
+    "spec",
+    "xvla-base-p150"
+   ],
+   "why": "what the policy takes and returns"
+  },
+  {
+   "command": "tt robotics check xvla-base-p150",
+   "argv": [
+    "tt",
+    "robotics",
+    "check",
+    "xvla-base-p150"
+   ],
+   "why": "send it its demo request and check the answer"
+  },
+  {
+   "command": "tt robotics bench xvla-base-p150",
+   "argv": [
+    "tt",
+    "robotics",
+    "bench",
+    "xvla-base-p150"
+   ],
+   "why": "measure its latency"
+  }
+ ],
+ "newcomer": false,
+ "commands": {
+  "status": "tt robotics status",
+  "help": "tt robotics --help"
+ }
+}

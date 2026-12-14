@@ -1,0 +1,49 @@
+# Mon Dec 14 08:28:22 PM UTC 2026, tt-robotics 2.1.0b2 (89faaab); TT_ROBOTICS_ vars: 0; SSH_CONNECTION set: yes
+
+$ docker ps --format "{{.Names}}\t{{.Status}}" | sort > /tmp/docs-up-ps1; cat /tmp/docs-up-ps1 | grep tt-model
+# 20:28:23Z
+tt-model-cohost-speech-blackhole-p150.speech	Up 3 days
+tt-model-cohost-vision-p150.vision	Up 3 days
+tt-model-gpt-oss-20b-blackhole-fast-p150.llm	Up 3 days (unhealthy)
+tt-model-xvla-base-p150-default	Up About an hour
+[exit 0]
+
+$ tt robotics demo status
+# 20:28:23Z
+ tt-robotics 2.1.0b2 (89faaab)
+ home       ~/.tt-robotics
+ app        running at http://127.0.0.1:8710 (pid 1996096)
+ recipe     default · 8 of 9 models answering · optional not served: gr00t
+ chip 0     vision   HaMeR, Gaze-LLE, RF-DETR, VGGT-1B          ready
+ chip 1     speech   Whisper large-v3, S2 Pro, MiniMax Music 3  ready
+ chip 2     llm      gpt-oss-20b                                ready
+ chip 3     gr00t    GR00T N1.7                                 blocked: tt-model-xvla-base-p150-default (xvla-base-p150) holds chip 3  (optional)  (not started by tt-robotics)
+ about      the reference app: an example of what the chips do together (teach a robot by showing it), not a product
+ licences   HaMeR/MANO and VGGT: non-commercial · S2 Pro: Fish Audio Research Licence
+[exit 0]
+
+# guard: all three reference groups ready: yes
+
+$ tt robotics demo up
+# 20:28:24Z
+ ✓ recipe default · 4 groups  vision ready, speech ready, llm ready, gr00t blocked
+ ○ gr00t   chip 3  not served (optional): tt-model-xvla-base-p150-default (xvla-base-p150) holds chip 3
+The reference app is already running: http://127.0.0.1:8710
+   An example of what the chips do together (teach a robot by showing it), not a product.
+   Licences: HaMeR/MANO and VGGT: non-commercial · S2 Pro: Fish Audio Research Licence
+   From your laptop: ssh -L 8710:127.0.0.1:8710 jashan@<box>, then open http://127.0.0.1:8710
+Next: tt robotics demo ingest /home/jashan/.tt-robotics/data/samples/vase.mp4
+[exit 0]
+
+$ docker ps --format "{{.Names}}\t{{.Status}}" | sort > /tmp/docs-up-ps2; diff <(cut -f1 /tmp/docs-up-ps1) <(cut -f1 /tmp/docs-up-ps2) && echo "containers unchanged"
+# 20:28:24Z
+containers unchanged
+[exit 0]
+
+$ tt robotics demo status | sed -n 1,4p
+# 20:28:24Z
+ tt-robotics 2.1.0b2 (89faaab)
+ home       ~/.tt-robotics
+ app        running at http://127.0.0.1:8710 (pid 1996096)
+ recipe     default · 8 of 9 models answering · optional not served: gr00t
+[exit 0]

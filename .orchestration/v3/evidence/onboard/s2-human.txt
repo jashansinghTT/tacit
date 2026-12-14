@@ -1,0 +1,120 @@
+# slice 2 human pass, Mon Dec 14 07:35:51 PM UTC 2026, v3/onboard 324777b
+# TT_ROBOTICS_* variables set: 0
+# SSH_CONNECTION set: yes
+
+$ time tt robotics
+# 19:35:51Z
+TT-Robotics 2.1.0b1 (324777b) · robot policies on Tenstorrent
+
+Running on this box
+  chip 0  vision          HaMeR, Gaze-LLE, RF-DETR, VGGT-1B          reference app
+  chip 1  speech          Whisper large-v3, S2 Pro, MiniMax Music 3  reference app
+  chip 2  llm             jashansinghTT/gpt-oss-20b-blackhole-fast   reference app
+  chip 3  xvla-base-p150  changh95/xvla-base-p150                    policy
+  Free chips: none · health and endpoints: tt robotics status
+
+Web app
+  http://127.0.0.1:8710
+  TT-Robotics 2.1.0b1 from ~/.tt-robotics, not this home's (~/tacit-wt/v3-onboard); `tt robotics ui --replace` replaces it
+  From your laptop: ssh -L 8710:127.0.0.1:8710 jashan@<box-ip>, then open http://127.0.0.1:8710
+
+Try
+  tt robotics spec xvla-base-p150   what the policy takes and returns
+  tt robotics check xvla-base-p150  send it its demo request and check the answer
+  tt robotics bench xvla-base-p150  measure its latency
+
+Every command: tt robotics --help
+
+real	0m0.640s
+user	0m0.527s
+sys	0m0.069s
+[exit 0]
+
+$ env -u SSH_CONNECTION tt robotics | sed -n "/Web app/,/^\$/p"
+# 19:35:51Z
+Web app
+  http://127.0.0.1:8710
+  TT-Robotics 2.1.0b1 from ~/.tt-robotics, not this home's (~/tacit-wt/v3-onboard); `tt robotics ui --replace` replaces it
+
+[exit 0]
+
+$ tt robotics --json | python3 -c "import json,sys; d=json.load(sys.stdin); print(\"app:\", d[\"app\"]); print(\"ssh:\", d[\"ssh\"]); print(\"old_home:\", d[\"old_home\"]); print(\"commands:\", d[\"commands\"])"
+# 19:35:52Z
+app: {'running': True, 'url': 'http://127.0.0.1:8710', 'version': '2.1.0b1', 'home': '/home/jashan/.tt-robotics', 'this_home': False, 'command': 'tt robotics ui --replace'}
+ssh: ssh -L 8710:127.0.0.1:8710 jashan@<box-ip>
+old_home: None
+commands: {'status': 'tt robotics status', 'home': 'tt robotics home', 'help': 'tt robotics --help'}
+[exit 0]
+
+$ tt robotics ui
+# 19:35:53Z
+ ! app     http://127.0.0.1:8710  answers: TT-Robotics 2.1.0b1 from ~/.tt-robotics, not this home's (~/tacit-wt/v3-onboard); `tt robotics ui --replace` replaces it
+http://127.0.0.1:8710
+   From your laptop: ssh -L 8710:127.0.0.1:8710 jashan@<box-ip>, then open http://127.0.0.1:8710
+[exit 0]
+
+$ env -u SSH_CONNECTION tt robotics ui
+# 19:35:53Z
+ ! app     http://127.0.0.1:8710  answers: TT-Robotics 2.1.0b1 from ~/.tt-robotics, not this home's (~/tacit-wt/v3-onboard); `tt robotics ui --replace` replaces it
+http://127.0.0.1:8710
+[exit 0]
+
+# every reference member ready: yes
+
+$ tt robotics demo up
+# 19:35:55Z
+ ✓ recipe default · 4 groups  vision ready, speech ready, llm ready, gr00t blocked
+ ○ gr00t   chip 3  not served (optional): tt-model-xvla-base-p150-default (xvla-base-p150) holds chip 3
+ ! app     http://127.0.0.1:8710  answers: TT-Robotics 2.1.0b1 from ~/.tt-robotics, not this home's (~/tacit-wt/v3-onboard); `tt robotics ui --replace` replaces it
+The reference app is already running: http://127.0.0.1:8710
+   An example of what the chips do together (teach a robot by showing it), not a product.
+   Licences: HaMeR/MANO and VGGT: non-commercial · S2 Pro: Fish Audio Research Licence
+   From your laptop: ssh -L 8710:127.0.0.1:8710 jashan@<box-ip>, then open http://127.0.0.1:8710
+Next: tt robotics demo ingest VIDEO
+[exit 0]
+
+$ curl -s -m 2 http://127.0.0.1:8710/api/health; echo; for p in $(seq 8711 8729); do curl -s -m 1 -o /dev/null -w "%{http_code} $p\n" http://127.0.0.1:$p/api/health; done | grep -v "^000" || echo "no other app on 8711-8729"
+# 19:35:55Z
+{"ok":true,"version":"2.1.0b1","home":"/home/jashan/.tt-robotics","data":"/home/jashan/.tt-robotics/data","recipe":"default","pid":941394}
+no other app on 8711-8729
+[exit 0]
+
+$ time tt robotics demo ingest "$S/vase.mp4" --title "QA onboard: vase r2 (demo ingest)" --expert "Onboard QA" --consent 2>&1 | tail -6
+# 19:35:55Z
+✓ Ready 0.0s: 1 steps, verification verified
+Done
+Skill sk_86b46c3b is ready: http://127.0.0.1:8710/skills/sk_86b46c3b
+   “QA onboard: vase r2 (demo ingest)” · 1 steps · 3D check verified · 0.90
+Next: tt robotics demo run sk_86b46c3b --preset quick
+   the task check, a dataset, training and evaluation in one job: minutes on the CPU (--preset realistic: 10-15 minutes)
+
+real	1m13.937s
+user	0m1.794s
+sys	0m0.258s
+[exit 0]
+# skill: sk_86b46c3b
+
+$ time tt robotics demo run sk_86b46c3b --preset quick 2>&1 | tail -8
+# 19:37:09Z
+✓ Evaluate against the scripted expert 5.0s: job_7a3ba7ca
+Next: tt robotics demo export ds_d95f756a --format lerobot · tt robotics demo deploy tr_9af42cc6
+Done
+
+Skill sk_86b46c3b is ready: http://127.0.0.1:8710/skills/sk_86b46c3b
+   “QA onboard: vase r2 (demo ingest)” · 1 steps · 3D check verified · 0.90
+Split    N   Success   95% CI     Baseline  Paired diff  McNemar p  Top failure
+test-id  50  38 (76%)  62.6-85.7  49/50     -22 pts      <0.001     timed out during place vase x10
+
+real	1m20.636s
+user	0m1.992s
+sys	0m0.275s
+[exit 0]
+
+$ tt robotics demo open
+# 19:38:30Z
+http://127.0.0.1:8710
+   TT-Robotics 2.1.0b1 · home /home/jashan/.tt-robotics
+   From your laptop: ssh -L 8710:127.0.0.1:8710 jashan@<box-ip>, then open http://127.0.0.1:8710
+[exit 0]
+
+# done Mon Dec 14 07:38:30 PM UTC 2026

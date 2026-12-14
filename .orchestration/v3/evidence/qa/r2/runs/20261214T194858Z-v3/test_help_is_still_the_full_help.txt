@@ -1,0 +1,53 @@
+$ tt robotics --help    # 20261214T194901Z, exit 0, 0.38 s
+                                                                                
+ Usage: tt robotics [OPTIONS] COMMAND [ARGS]...                                 
+                                                                                
+ Robot policies on Tenstorrent: serve them on this box's chips, check and       
+ benchmark them, train, simulate.                                               
+                                                                                
+╭─ Options ────────────────────────────────────────────────────────────────────╮
+│ --version  -V      <bool>  Print the version (and git commit) and exit.      │
+│ --help     -h      <bool>  Show this message and exit.                       │
+╰──────────────────────────────────────────────────────────────────────────────╯
+╭─ Run ────────────────────────────────────────────────────────────────────────╮
+│ list      Robotics models you can serve on this box, from tt's catalog.      │
+│ serve     Serve a model on this box's chips: `tt serve MODEL` with the same  │
+│           flags.                                                             │
+│ status    Every model this box serves: one row per model (each co-host       │
+│           member too), its chips, endpoint and health.                       │
+│ stop      Stop a served model: `tt model stop` for its container. A co-host  │
+│           stops with all its members.                                        │
+│ logs      A served model's log (`tt model logs` for its container), or a     │
+│           job's log, on stdout (`> file` keeps it).                          │
+╰──────────────────────────────────────────────────────────────────────────────╯
+╭─ Train ──────────────────────────────────────────────────────────────────────╮
+│ train     Train a task with tt_rsl_rl on this box's chips (or on the CPU)    │
+│           and save a checkpoint.                                             │
+╰──────────────────────────────────────────────────────────────────────────────╯
+╭─ Integrate ──────────────────────────────────────────────────────────────────╮
+│ spec      What a served policy expects and returns: cameras, frames, sizes,  │
+│           state, instruction, actions, horizon.                              │
+│ check     Send one observation and check the answer: action groups, widths,  │
+│           horizon, finite values, timing.                                    │
+│ bench     Latency of a served policy (client round trip, server total,       │
+│           device time: p50, p95, max) and the control rate it sustains, from │
+│           its horizon and the measured latency.                              │
+╰──────────────────────────────────────────────────────────────────────────────╯
+╭─ Simulate ───────────────────────────────────────────────────────────────────╮
+│ sim       Run a policy in a simulator: a served policy in a closed loop, or  │
+│           a trained checkpoint; measure it, film it.                         │
+╰──────────────────────────────────────────────────────────────────────────────╯
+╭─ Adapt ──────────────────────────────────────────────────────────────────────╮
+│ dataset   Robot datasets (LeRobot, ROS 2 bags): check one against a policy's │
+│           spec, convert it.                                                  │
+│ finetune  Fine-tune a robot policy on your dataset: dataset in, checkpoint   │
+│           out, on free chips.                                                │
+╰──────────────────────────────────────────────────────────────────────────────╯
+╭─ Reference app ──────────────────────────────────────────────────────────────╮
+│ demo      The reference app: teach a robot by showing it. An example of what │
+│           the chips do together, not the product.                            │
+│ ui        The web UI: start the app (in this home) if no app answers, then   │
+│           print its address.                                                 │
+│ home      Where TT-Robotics keeps its state (skills, jobs, records), and     │
+│           moving an old one in.                                              │
+╰──────────────────────────────────────────────────────────────────────────────╯

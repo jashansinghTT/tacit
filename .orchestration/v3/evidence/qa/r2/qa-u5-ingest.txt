@@ -1,0 +1,31 @@
+### 19:44:33  $ tt robotics demo ingest sort.mp4 --title "Sort parts into trays" --expert "QA Expert" --consent
+Uploading sort.mp4 (487.0 KB) to http://127.0.0.1:8760
+Processing sk_fa798f93
+▸ Decode the video: transcode for the browser, sample at 10 fps
+✓ Decode the video 1.0s: 1280x720, 38.2 s
+▸ Hands, gaze and parts (MediaPipe@cpu, HaMeR@0, Gaze-LLE@0, RF-DETR@0)
+FileNotFoundError: Unable to open file at /home/jashan/.cache/tt-robotics-qa/home-8760/data/models/hand_landmarker.task
+✗ The MediaPipe hand and pose models are missing
+╭─ ✗ The MediaPipe hand and pose models are missing ───────────────────────────╮
+│                                                                              │
+│  Not found: Unable to open file at                                           │
+│  /home/jashan/.cache/tt-robotics-qa/home-8760/data/models/hand_landmarker.t  │
+│  ask                                                                         │
+│  log line 4: FileNotFoundError: Unable to open file at                       │
+│  /home/jashan/.cache/tt-robotics-qa/home-8760/data/models/hand_landmarker.t  │
+│  ask                                                                         │
+│  The job stopped at “Hands, gaze and parts”; the 6 stages after it did not   │
+│  run.                                                                        │
+│  → Fetch them: tt robotics demo setup                                        │
+│  → Run it again: tt robotics demo skill process sk_fa798f93                  │
+│  → Read the log: tt robotics logs job_3195d9d7                               │
+│  Log:                                                                        │
+│  /home/jashan/.cache/tt-robotics-qa/home-8760/data/jobs/job_3195d9d7.jsonl   │
+│                                                                              │
+╰──────────────────────────────────────────────────────────────────────────────╯
+
+real	0m1.381s
+user	0m0.317s
+sys	0m0.043s
+[exit 1]
+Mon Dec 14 07:44:34 PM UTC 2026

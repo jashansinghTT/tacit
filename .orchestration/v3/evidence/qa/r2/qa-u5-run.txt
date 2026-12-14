@@ -1,0 +1,80 @@
+### 19:48:03  $ time tt robotics demo run sk_1906689f --preset quick
+Run job_03de8204: tt robotics demo run sk_1906689f --preset quick
+▸ Check the task
+  job job_9ad1b982: tt robotics demo task check sk_1906689f
+  ▸ Scripted expert per split (MuJoCo@cpu): scripted expert, 20 episodes per split
+    1/80 episodes
+    59/80 episodes
+    80/80 episodes
+  ✓ Scripted expert per split 4.4s: train 20/20, val 20/20, test_id 20/20, test_ood 20/20
+  Done
+✓ Check the task 4.5s: job_9ad1b982
+▸ Build a dataset
+  job job_8b672eae: tt robotics demo dataset build sk_1906689f --preset quick
+  ▸ Generate demonstrations (MuJoCo@cpu): 200 episodes on 6 workers
+    1/200 episodes, 1 kept
+    76/200 episodes, 73 kept
+    151/200 episodes, 143 kept
+    200/200 episodes, 186 kept
+  ✓ Generate demonstrations 8.3s: 186/200 kept
+  ▸ Validate the LeRobot dataset: LeRobot v3.0 layout
+  ✓ Validate the LeRobot dataset 0.0s: valid
+  Done
+✓ Build a dataset 8.5s: job_8b672eae
+▸ Train a policy
+  job job_e3db82f4: tt robotics demo train ds_ece889b0 --preset quick
+  ▸ Train the policy (PyTorch@cpu, MuJoCo@cpu): 5000 steps x 1 seeds
+    seed 0 100/5000 loss 0.2044
+    seed 0 300/5000 loss 0.0537
+    seed 0 500/5000 loss 0.0501
+    seed 0 700/5000 loss 0.0477
+    seed 0 900/5000 loss 0.0463
+    seed 0 1100/5000 loss 0.0443
+    seed 0 1300/5000 loss 0.0429
+    seed 0 1600/5000 loss 0.0419
+    seed 0 1800/5000 loss 0.0422
+    seed 0 2000/5000 loss 0.0409
+    seed 0 2200/5000 loss 0.0407
+    seed 0 2400/5000 loss 0.0395
+  seed 0 step 2500: validation loss 0.0461, simulated validation 16/20 = 80% (95% CI 58.4-91.9)
+    seed 0 2500/5000 loss 0.0396
+    seed 0 2700/5000 loss 0.0389
+    seed 0 2900/5000 loss 0.0387
+    seed 0 3100/5000 loss 0.0376
+    seed 0 3300/5000 loss 0.0372
+    seed 0 3500/5000 loss 0.0369
+    seed 0 3700/5000 loss 0.0363
+    seed 0 3900/5000 loss 0.0354
+    seed 0 4100/5000 loss 0.0347
+    seed 0 4300/5000 loss 0.0345
+    seed 0 4500/5000 loss 0.0343
+    seed 0 4700/5000 loss 0.0341
+    seed 0 4900/5000 loss 0.0334
+  seed 0 step 5000: validation loss 0.0493, simulated validation 17/20 = 85% (95% CI 64.0-94.8)
+    seed 0 5000/5000 loss 0.0339
+  ✓ Train the policy 63.7s: best seed 0 @ step 5000, sim-val 17/20 = 85% (95% CI 64.0-94.8)
+  Done
+✓ Train a policy 63.9s: job_e3db82f4
+▸ Evaluate against the scripted expert
+  job job_eb9435c9: tt robotics demo eval tr_964a14b7 --skill sk_1906689f --baseline scripted --preset quick
+  ▸ Evaluate in simulation (MuJoCo@cpu, TT-Robotics-BC@cpu): test_id: 50 episodes each, paired with scripted
+    1/100 episodes
+    42/100 episodes
+    89/100 episodes
+    100/100 episodes
+  ✓ Evaluate in simulation 6.8s: test_id 38/50 = 76% (95% CI 62.6-85.7)
+  Done
+✓ Evaluate against the scripted expert 6.8s: job_eb9435c9
+Next: tt robotics demo export ds_ece889b0 --format lerobot · tt robotics demo deploy tr_964a14b7
+Done
+
+Skill sk_1906689f is ready: http://127.0.0.1:8760/skills/sk_1906689f
+   “Sort parts (short verb)” · 2 steps · 3D check verified · 0.92
+Split    N   Success   95% CI     Baseline  Paired diff  McNemar p  Top failure
+test-id  50  38 (76%)  62.6-85.7  49/50     -22 pts      <0.001     timed out during place tray x10
+
+real	1m24.684s
+user	0m2.035s
+sys	0m0.319s
+[exit 0]
+Mon Dec 14 07:49:28 PM UTC 2026

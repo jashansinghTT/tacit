@@ -1,0 +1,80 @@
+// 680.UI / 685.UI human pass on the real API: main's backend on :8740 (scratch home), the CPU only (every chip is held)
+import { chromium } from '/home/jashan/tacit-wt/v3-ui/web/node_modules/playwright/index.mjs'
+const BASE = 'http://127.0.0.1:8740'
+const EV = '/home/jashan/tacit/.orchestration/v3/evidence/ui'
+const now = () => new Date().toISOString().slice(11, 19)
+const log = (...a) => console.log(`[${now()}]`, ...a)
+const browser = await chromium.launch()
+const page = await browser.newPage({ viewport: { width: 1440, height: 1000 } })
+const errors = []
+page.on('console', (m) => m.type() === 'error' && errors.push(m.text()))
+page.on('pageerror', (e) => errors.push(e.message))
+await page.addInitScript(() => localStorage.setItem('tt-robotics-theme', 'light'))
+const shot = async (name) => { await page.waitForTimeout(400); await page.screenshot({ path: `${EV}/${name}.png` }); log('screenshot', name) }
+
+await page.goto(`${BASE}/train`)
+await page.getByTestId('chip-3').waitFor()
+for (const id of [0, 1, 2, 3]) log(`chip ${id}:`, (await page.getByTestId(`chip-${id}`).innerText()).replace(/\s+/g, ' '))
+log('backend cpu checked:', await page.getByTestId('backend-cpu').isChecked())
+await page.getByTestId('task-cartpole').click()
+log('form note:', (await page.getByTestId('page-train').innerText()).match(/The first run installs[^\n]*/)?.[0] ?? '(none)')
+await shot('680-ui-real-train-form-light')
+
+await page.getByTestId('train-start').click()
+const job = page.getByTestId('job-view')
+await job.waitFor({ timeout: 30000 })
+log('command:', await job.getByTestId('command').first().innerText())
+await page.waitForTimeout(8000)
+await job.scrollIntoViewIfNeeded()
+await shot('680-ui-real-train-live-light')
+// the first run installs tt_rsl_rl's base (minutes), then trains ~20 s
+await page.getByTestId('train-done').waitFor({ timeout: 20 * 60_000 })
+log('done:', await page.getByTestId('train-done').innerText())
+const logText = await job.getByRole('log').innerText()
+log('log lines:', logText.split('\n').filter((l) => /Fetch|Create|Install|iteration|Trained|checkpoint/.test(l)).slice(-8).join(' | '))
+
+const first = page.getByTestId('runs-table').locator('tbody tr').first()
+const runId = (await first.getAttribute('data-testid')).replace(/^run-/, '')
+log('run:', runId, 'state', await first.getAttribute('data-state'), '|', (await first.innerText()).replace(/\s+/g, ' '))
+await page.getByTestId(`open-run-${runId}`).click()
+const detail = page.getByTestId('run-detail')
+const chart = detail.getByTestId('reward-chart').getByRole('img')
+await chart.waitFor({ timeout: 20000 })
+log('chart:', await chart.getAttribute('aria-label'))
+log('checkpoint:', await page.getByTestId('run-checkpoint').locator('input').inputValue())
+await detail.scrollIntoViewIfNeeded()
+await shot('680-ui-real-run-curve-light')
+
+await page.getByTestId('run-play').click()
+const pj = detail.getByTestId('job-view')
+await pj.waitFor({ timeout: 30000 })
+log('play command:', await pj.getByTestId('command').first().innerText())
+const result = detail.getByTestId('sim-result')
+await result.waitFor({ timeout: 20 * 60_000 })
+log('check:', await result.getByTestId('sim-checked').innerText().catch(() => '(no check)'))
+const video = result.getByTestId('sim-video')
+log('video src:', await video.getAttribute('src'))
+const v = await video.evaluate(async (el) => {
+  await new Promise((r) => (el.readyState >= 1 ? r() : el.addEventListener('loadedmetadata', r, { once: true })))
+  el.currentTime = 0
+  await el.play().catch(() => {})
+  await new Promise((r) => setTimeout(r, 2000))
+  el.pause()
+  return { src: el.currentSrc, ready: el.readyState, w: el.videoWidth, h: el.videoHeight, duration: el.duration, t: el.currentTime, error: el.error && el.error.code }
+})
+log('video:', JSON.stringify(v))
+log('path:', await result.getByTestId('sim-video-path').locator('input').inputValue())
+await page.evaluate(() => document.querySelector('[data-testid=sim-result]').scrollIntoView({ block: 'start' }))
+await shot('685-ui-real-playback-light')
+
+// the same run's detail in dark
+await page.evaluate(() => localStorage.setItem('tt-robotics-theme', 'dark'))
+await page.addInitScript(() => localStorage.setItem('tt-robotics-theme', 'dark'))
+await page.goto(`${BASE}/train`)
+await page.getByTestId(`open-run-${runId}`).click()
+await page.getByTestId('run-detail').getByTestId('reward-chart').waitFor()
+await page.getByTestId('run-detail').scrollIntoViewIfNeeded()
+await shot('680-ui-real-run-curve-dark')
+log('run id for curl:', runId)
+log('console errors:', JSON.stringify(errors))
+await browser.close()

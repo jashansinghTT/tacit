@@ -1,0 +1,85 @@
+### 23:42:34  $ time tt robotics serve --stack reference
+ ◉ vision     chip 0  to start: tt-robotics/cohost-vision
+ ◉ speech     chip 1  to start: jashansinghTT/cohost-speech-blackhole
+ ◉ llm        chip 2  to start: jashansinghTT/gpt-oss-20b-blackhole-fast
+   vision: this home has no co-host build; using /home/jashan/.local/share/tt-robotics-v3/demo-home/build/cohost-vision/tt_kernel_manifest.json (image tt-model/cohost-vision:f4c68ec51343)
+     NAME    MODEL                                                                                           PROFILE  CHIPS  ENDPOINT
+     vision  /home/jashan/.local/share/tt-robotics-v3/demo-home/build/cohost-vision/tt_kernel_manifest.json  p150     0      http://127.0.0.1:21000
+     speech  jashansinghTT/cohost-speech-blackhole                                                           p150     1      http://127.0.0.1:21010
+     llm     jashansinghTT/gpt-oss-20b-blackhole-fast                                                        p150     2      http://127.0.0.1:21020
+   weights changh95/hamer-weights@e8217b46…
+   ✓ weights changh95/hamer-weights@e8217b46
+   /home/jashan/.cache/huggingface/hub/models--changh95--hamer-weights/snapshots/e8
+   217b46d54b4e8afaaf0dd6efb6b62341c97d32
+   weights changh95/gaze-lle-weights@f83e53f0…
+   ✓ weights changh95/gaze-lle-weights@f83e53f0
+   /home/jashan/.cache/huggingface/hub/models--changh95--gaze-lle-weights/snapshots
+   /f83e53f0f17dd2175f31ceaf9fa650044147ada1
+   weights Roboflow/rf-detr-base@7b95b089…
+   ✓ weights Roboflow/rf-detr-base@7b95b089
+   /home/jashan/.cache/huggingface/hub/models--Roboflow--rf-detr-base/snapshots/7b9
+   5b089788e6c7db56d5ea9b0a07ca08ea6ac0a
+   weights facebook/VGGT-1B@860abec7…
+   ✓ weights facebook/VGGT-1B@860abec7
+   /home/jashan/.cache/huggingface/hub/models--facebook--VGGT-1B/snapshots/860abec7
+   937da0a4c03c41d3c269c366e82abdf9
+     ✓ host ready  docker 29.8.0 · tt devices · hugepages
+     ✓ image tt-model/cohost-vision:f4c68ec51343
+     ✓ container started
+     → endpoint (once ready):  http://127.0.0.1:21000
+     → follow the boot:        tt-model logs
+     /home/jashan/.local/share/tt-robotics-v3/demo-home/build/cohost-vision/tt_ke
+     rnel_manifest.json --name vision -f
+   weights fishaudio/s2-pro@1de9996b…
+   ✓ weights fishaudio/s2-pro@1de9996b
+   /home/jashan/.cache/huggingface/hub/models--fishaudio--s2-pro/snapshots/1de9996b
+   6be38b745688de084d87a5633f714e4e
+   weights openai/whisper-large-v3@06f233fe…
+   ✓ weights openai/whisper-large-v3@06f233fe
+   /home/jashan/.cache/huggingface/hub/models--openai--whisper-large-v3/snapshots/0
+   6f233fe06e710322aca913c1bc4249a0d71fce1
+   weights MiniMaxAI/MiniMax-Music3@fbdf52fb…
+   ✓ weights MiniMaxAI/MiniMax-Music3@fbdf52fb
+   /home/jashan/.cache/huggingface/hub/models--MiniMaxAI--MiniMax-Music3/snapshots/
+   fbdf52fbaaca799592917417eb05f1899f1255ec
+     ✓ host ready  docker 29.8.0 · tt devices · hugepages
+     ✓ image tt-model/cohost-speech-blackhole:1fec826b8447
+     ✓ container started
+     → endpoint (once ready):  http://127.0.0.1:21010
+     → follow the boot:        tt-model logs
+     jashansinghTT/cohost-speech-blackhole --name speech -f
+   weights openai/gpt-oss-20b@6cee5e81…
+   ✓ weights openai/gpt-oss-20b@6cee5e81
+   /home/jashan/.cache/huggingface/hub/models--openai--gpt-oss-20b/snapshots/6cee5e
+   81ee83917806bbde320786a8fb61efebee
+     ✓ host ready  docker 29.8.0 · tt devices · hugepages
+     ✓ image tt-model/gpt-oss-20b-fast:1773301189d9-dp
+     ✓ container started
+     → endpoint (once ready):  http://127.0.0.1:21020
+     → follow the boot:        tt-model logs
+     jashansinghTT/gpt-oss-20b-blackhole-fast --name llm -f
+   waiting for 3 instance(s) to be ready…
+   ✓ waiting for 3 instance(s) to be ready  3m 37s
+     ✓ reference: 3 of 3 instance(s) ready
+     NAME    MODEL                                                                                           PROFILE  CHIPS  ENDPOINT
+     vision  /home/jashan/.local/share/tt-robotics-v3/demo-home/build/cohost-vision/tt_kernel_manifest.json  p150     0      http://127.0.0.1:21000
+     speech  jashansinghTT/cohost-speech-blackhole                                                           p150     1      http://127.0.0.1:21010
+     llm     jashansinghTT/gpt-oss-20b-blackhole-fast                                                        p150     2      http://127.0.0.1:21020
+NAME     MODEL                                     ROLE        CHIPS  HEALTH  ENDPOINT                   UPTIME  GROUP
+hamer    HaMeR                                     perception  0      ready   http://127.0.0.1:21000     3m 39s  vision (reference)
+gaze     Gaze-LLE                                  perception  0      ready   http://127.0.0.1:21001     3m 39s  vision (reference)
+rfdetr   RF-DETR                                   perception  0      ready   http://127.0.0.1:21002     3m 39s  vision (reference)
+vggt     VGGT-1B                                   perception  0      ready   http://127.0.0.1:21003     3m 39s  vision (reference)
+whisper  Whisper large-v3                          perception  1      ready   http://127.0.0.1:21010     3m 38s  speech (reference)
+s2pro    S2 Pro                                    -           1      ready   http://127.0.0.1:21011     3m 38s  speech (reference)
+music3   MiniMax Music 3                           -           1      ready   http://127.0.0.1:21012     3m 38s  speech (reference)
+llm      jashansinghTT/gpt-oss-20b-blackhole-fast  -           2      ready   http://127.0.0.1:21020/v1  3m 38s  (reference)
+Stack reference: every instance answers (8 models; started: vision, speech, llm; reused: none)
+   tt-model's output: ~/.cache/tt-robotics-qa/home-final/logs/stack-reference.log
+→ Stop what this stack started: tt robotics stop --stack reference
+
+real	3m41.721s
+user	0m2.409s
+sys	0m0.693s
+[exit 0]
+Thu Dec 10 11:46:16 PM UTC 2026

@@ -172,3 +172,21 @@ def test_the_real_lock_pins_every_fetched_asset():
 def test_setup_state_reads_what_setup_wrote(site):
     assets.run(quiet())
     assert steps.setup_state(lock=site["lock"]) == {"done": True, "summary": "MediaPipe models present · 1 of 2 sample videos (1 optional skipped)"}
+
+
+@pytest.mark.parametrize("frontend, prog", [("", "tt-robotics"), ("tt", "tt robotics")])
+def test_a_sample_saved_by_hand_names_its_full_path_and_a_setup_command_that_parses(site, monkeypatch, frontend, prog):
+    """qa F16: it said "save it as data/samples/raw/… then run tt-robotics setup again": a path relative to the home
+    and the old command. Now the full path, and the command as typed (`tt robotics demo setup` under tt)."""
+    import re
+    if frontend:
+        monkeypatch.setenv("TT_ROBOTICS_FRONTEND", frontend)
+    res = CliRunner().invoke(app, ["demo", "setup"], env={"COLUMNS": "400"})
+    assert res.exit_code == 0, res.stderr
+    said = " ".join(res.stderr.split())
+    byhand = next(a for a in site["lock"]["assets"] if a["id"] == "smp_byhand")
+    assert f"save it as {config.DATA / byhand['dest']}," in said
+    cmd = re.search(r"then run (.+?) again", said).group(1)
+    assert cmd == f"{prog} demo setup"
+    words = cmd.removeprefix(prog).split()
+    assert CliRunner().invoke(app, [*words, "--help"]).exit_code == 0          # the command it names exists

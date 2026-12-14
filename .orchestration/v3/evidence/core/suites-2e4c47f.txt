@@ -1,0 +1,3 @@
+# Suites on v3/core 2e4c47f (main 2edb86c + 1b6a732, cc01326, 2e4c47f), worktree venv; recorded Thu Dec 10 10:04:13 PM UTC 2026
+backend/tests:  539 passed, 1 skipped, 5 warnings in 198.22s (web/dist built in the worktree, so the packaging test runs)
+tests/contract: 95 passed in 5.83s

@@ -5,17 +5,18 @@ from simulation (MuJoCo, Franka Panda, on the CPU); none is a real-robot result.
 
 ## 0. Before you start (once, a few minutes)
 
-1. Start TT-Robotics: `tt launch tacit` serves the model groups on the four chips and starts the app. If it is
-   already up, `tt tacit status` shows what each chip serves and says `ready`, or `degraded` when the
-   optional GR00T group is not up (expected on this box, see below).
-2. Fetch the samples once: `tt tacit setup` (the MediaPipe models and the sample videos, pinned by
-   sha256). Without tt: `tt-robotics setup && tt-robotics up`.
-3. Open **http://127.0.0.1:8710**. From a laptop, `tt-robotics open` prints the `ssh -L` line to reach it.
+1. Start the reference app: `tt robotics demo up` serves the model groups on chips 0-2, fetches the samples the
+   first time (the MediaPipe models and the sample videos, pinned by sha256) and starts the app
+   ([walkthrough](robotics/demo.md)). If it is already up, `tt robotics demo status` shows what each chip serves
+   and says `ready`, or `degraded` when the optional GR00T group is not up (expected on this box, see below).
+2. Without tt, the same from a checkout: `tt-robotics demo up`.
+3. Open the address `demo up` printed (**http://127.0.0.1:8710** unless that port was taken). From a laptop,
+   `tt robotics demo open` prints the `ssh -L` line to reach it.
 4. The header's box menu should read **9/9 models**, or **8/9 models** in amber when GR00T is down (fine
    for the whole demo). A red dot on **Box** means a required group is down: see "If something goes
    wrong".
 5. So step 4 has results to show, take one skill through the robot steps beforehand:
-   `tt tacit run <skill> --preset quick` (or **Run remaining steps** on its pipeline; it takes minutes
+   `tt robotics demo run <skill> --preset quick` (or **Run remaining steps** on its pipeline; it takes minutes
    on the CPU).
 
 ## 1. New skill (60 s)
@@ -27,7 +28,7 @@ from simulation (MuJoCo, Franka Panda, on the CPU); none is a real-robot result.
   shows under the clip).
 - **Expert**: type a name. Tick the consent box: "The expert agrees that motion, gaze and text from this
   recording can be exported. The video never leaves this box."
-- Point at the command block: `tt tacit skill ingest …/vase.mp4 --expert '…' --consent`, "Same as
+- Point at the command block: `tt robotics demo ingest …/vase.mp4 --expert '…' --consent`, "Same as
   pressing Start, from a terminal on the box." Every step in TT-Robotics shows its exact command.
 - **Start** opens the skill's **Pipeline**.
 - With a camera, **Record with the webcam** instead: the coach asks why at each step, out loud, and the
@@ -36,7 +37,7 @@ from simulation (MuJoCo, Franka Panda, on the CPU); none is a real-robot result.
 ## 2. Skill → Pipeline, step 01 (60 s)
 
 - **01 Turn the video into a skill**: "Hands, gaze and parts on chip 0, the steps and the why on chip 2,
-  narration on chip 1." Its command is `tt tacit skill process sk_…`.
+  narration on chip 1." Its command is `tt robotics demo skill process sk_…`.
 - While it runs: the checklist names each stage with the model and chip that runs it, and the live log
   follows (**Full log** opens all of it). If a step fails, its failure card says why, what did not run,
   and what to try.
@@ -93,13 +94,13 @@ On the skill you prepared:
 
 | What you see | What it means, and what to do |
 |---|---|
-| **8/9 models** in amber, GR00T **booting** or **Off (optional)**, `tt tacit status` says `degraded` | Expected. GR00T stays optional and down on this box (DECISIONS 37: its bundle hangs after the vision tower on this stack). Everything in this script works without it; baselines are the scripted expert. |
-| A red dot on **Box**, "A model is down" | A required group is down. `tt tacit status` names it; `tt-robotics up` serves the groups that are not running and reuses the rest. |
+| **8/9 models** in amber, GR00T **booting** or **Off (optional)**, `tt robotics demo status` says `degraded` | Expected. GR00T stays optional and down on this box (DECISIONS 37: its bundle hangs after the vision tower on this stack). Everything in this script works without it; baselines are the scripted expert. |
+| A red dot on **Box**, "A model is down" | A required group is down. `tt robotics demo status` names it; `tt robotics demo up` serves the groups that are not running and reuses the rest. |
 | A step's failure card | It names the cause, what did not run and what to try (**Retry**, the log at the first error, a command). The same log is in **Runs**. |
 | "… did not start" on a step | The box refused the run (not ready yet, no consent, a format whose package is not installed); the panel shows the next step. |
-| New skill shows "No sample videos on this box yet" | `tt tacit setup`. |
+| New skill shows "No sample videos on this box yet" | `tt robotics demo setup`. |
 | No camera | Use **Use a sample**; every flow works from the samples. |
-| The app does not answer | `tt tacit status`; `tt-robotics up` starts what is not running. |
+| The app does not answer | `tt robotics demo status`; `tt robotics demo up` starts what is not running. |
 
 ## Talking points
 
@@ -111,7 +112,7 @@ On the skill you prepared:
   99/100. It does not generalise to new variation yet.
 - **Why local**: the video shows the plant's process and its people; it never leaves the box. Only
   motion, gaze and text are ever exported, and only with the expert's consent.
-- **Nothing hidden behind buttons**: every step shows the `tt tacit …` command that does the same from a
+- **Nothing hidden behind buttons**: every step shows the `tt robotics demo …` command that does the same from a
   terminal, and every job has a live log.
 - **Licences**: HaMeR (with MANO) and VGGT are for non-commercial use; S2 Pro is under its research
   licence; sample footage is credited where it plays.

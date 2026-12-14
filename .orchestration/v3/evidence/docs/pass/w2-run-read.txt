@@ -1,0 +1,92 @@
+# run.md read-only steps, Thu Dec 10 22:02:16 UTC 2026
+
+$ tt robotics status
+# 22:02:16Z
+NAME            MODEL                                     ROLE        CHIPS  HEALTH  ENDPOINT                   UPTIME   GROUP
+xvla-base-p150  changh95/xvla-base-p150                   policy      3      ready   http://127.0.0.1:20000     35m 54s  -
+hamer           HaMeR                                     perception  0      ready   http://127.0.0.1:21000     25m 38s  vision (reference)
+gaze            Gaze-LLE                                  perception  0      ready   http://127.0.0.1:21001     25m 38s  vision (reference)
+rfdetr          RF-DETR                                   perception  0      ready   http://127.0.0.1:21002     25m 38s  vision (reference)
+vggt            VGGT-1B                                   perception  0      ready   http://127.0.0.1:21003     25m 38s  vision (reference)
+whisper         Whisper large-v3                          perception  1      ready   http://127.0.0.1:21010     35m 05s  speech (reference)
+s2pro           S2 Pro                                    -           1      ready   http://127.0.0.1:21011     35m 05s  speech (reference)
+music3          MiniMax Music 3                           -           1      ready   http://127.0.0.1:21012     35m 05s  speech (reference)
+llm             jashansinghTT/gpt-oss-20b-blackhole-fast  -           2      ready   http://127.0.0.1:21020/v1  25m 38s  (reference)
+   Reference app: not running (tt robotics ui starts it)
+   Free chips: none
+[exit 0]
+
+$ tt robotics status --json | python3 -c "import json,sys; d=json.load(sys.stdin); print(sorted(d)); print(json.dumps(d[\"models\"][0], indent=1)); print(d[\"free_chips\"], d[\"app\"])"
+# 22:02:17Z
+['app', 'command', 'free_chips', 'models']
+{
+ "name": "xvla-base-p150",
+ "model": "changh95/xvla-base-p150",
+ "role": "policy",
+ "group": null,
+ "chips": [
+  3
+ ],
+ "endpoint": "http://127.0.0.1:20000",
+ "health": "ready",
+ "why": "answers",
+ "uptime_s": 2154,
+ "container": "tt-model-xvla-base-p150-default",
+ "stack": null,
+ "started_by": "tt",
+ "bundle": "changh95/xvla-base-p150",
+ "commands": {
+  "logs": "tt robotics logs xvla-base-p150",
+  "stop": "tt robotics stop xvla-base-p150"
+ }
+}
+[] {'running': False, 'url': None, 'version': None, 'command': 'tt robotics ui'}
+[exit 0]
+
+$ tt robotics logs xvla-base-p150 --tail 8
+# 22:02:18Z
+   Running: docker logs --tail 8 tt-model-xvla-base-p150-default
+INFO:     <box>:44962 - "POST /predict HTTP/1.1" 200 OK
+INFO:     <box>:44962 - "POST /predict HTTP/1.1" 200 OK
+INFO:     <box>:44962 - "POST /predict HTTP/1.1" 200 OK
+INFO:     <box>:44962 - "POST /predict HTTP/1.1" 200 OK
+INFO:     <box>:44962 - "POST /predict HTTP/1.1" 200 OK
+INFO:     <box>:44962 - "POST /predict HTTP/1.1" 200 OK
+INFO:     <box>:39910 - "GET /health HTTP/1.1" 200 OK
+INFO:     <box>:39918 - "GET /health HTTP/1.1" 200 OK
+[exit 0]
+
+$ tt robotics logs whisper --tail 5
+# 22:02:18Z
+   whisper runs in the co-host speech: this is the co-host's log, every member's lines
+   Running: docker logs --tail 5 tt-model-cohost-speech-blackhole-p150.speech
+INFO:     <box>:36272 - "GET /v1/models HTTP/1.1" 200 OK
+INFO:     <box>:59314 - "GET /v1/models HTTP/1.1" 200 OK
+INFO:     <box>:36288 - "GET /v1/models HTTP/1.1" 200 OK
+INFO:     <box>:59320 - "GET /v1/models HTTP/1.1" 200 OK
+INFO:     <box>:32812 - "GET /health HTTP/1.1" 200 OK
+[exit 0]
+
+$ tt robotics logs xvla-base-p150 --tail 3 --json
+# 22:02:19Z
+{
+  "name": "xvla-base-p150",
+  "lines": [
+    "INFO:     <box>:44962 - \"POST /predict HTTP/1.1\" 200 OK",
+    "INFO:     <box>:39910 - \"GET /health HTTP/1.1\" 200 OK",
+    "INFO:     <box>:39918 - \"GET /health HTTP/1.1\" 200 OK"
+  ],
+  "command": "docker logs --tail 3 tt-model-xvla-base-p150-default"
+}
+[exit 0]
+
+$ tt robotics logs nothing-by-this-name --tail 3
+# 22:02:20Z
+╭─ ✗ Nothing called nothing-by-this-name is running ─╮
+│                                                    │
+│  Logs are read from a running model or a job.      │
+│  → See what runs: tt robotics status               │
+│  → List the jobs: tt robotics demo jobs            │
+│                                                    │
+╰────────────────────────────────────────────────────╯
+[exit 1]

@@ -4,6 +4,142 @@
 > as written on 2026-12-01 and keeps the old name, command (`tacit`), state directory (`~/.tacit`) and variables
 > (`TACIT_*`). The old names still work: `backend/tt_robotics/_legacy.py` lists exactly what is kept and when to remove it.
 
+## v3 round 2: an easy user flow (done)
+
+Updated: 2026-12-14 20:38 UTC by the lead (tt-robotics-v3-lead)
+
+**State: done.** The user tested v2.1.0b1 on 2026-12-14 and asked the team to fix what makes the flow hard for a new
+user. Every fix is on main, released locally as `v2.1.0b2` (release commit
+89faaab35692f84ac8874e42bd8e374de25b9ed5, main 4182d1a4 + the built web UI; D49), installed by the team's tt and running
+as the one app on :8710. qa's final pass on the installed release, as a new user with the installed tt only: **SHIP**
+(`.orchestration/v3/evidence/qa/final-r2/README.md`). ACCEPTANCE U1-U8: all PASS. Plan: `.orchestration/v3/PLAN.md`
+"Round 2"; decisions v3 D37-D49; checks ACCEPTANCE U1-U8. Nothing is pushed.
+
+**What a new user gets now (from a plain `bash -l`, no variable):**
+- One home, `~/.tt-robotics`, and one app on :8710 that `tt robotics status`, `demo status`, `home` and `ui` all name;
+  `ui` never starts a second app (`ui --replace` replaces another home's); an old `~/.tacit` is moved in by
+  `tt robotics home migrate` with a backup, nothing deleted (this box was consolidated that way). U1, U2.
+- `serve` checks the chip and port before anything starts: a held chip or port is refused naming the holder and the
+  command that frees it (both holders when both are taken); with nothing asked it picks a free chip and port; `--dry-run`,
+  GET `/serve/preflight` and POST `/serve` (409) say the same. Proven on chip 3 with X-VLA. U3.
+- `tt robotics` alone prints a first screen: what runs on each chip, the web app's address, an `ssh -L` line over SSH,
+  three commands to try; `--help` unchanged. U4.
+- `demo ingest VIDEO` and `demo run SKILL` for the reference app's common path, every "Next:" line names them, the long
+  forms still work. U5.
+- The web UI's Serve dialog shows the preflight before Start (holders, stop commands, a Stop), Models names every chip's
+  holder when none is free and shows the first screen's three commands to a newcomer. U6.
+- Every user doc works from a plain shell: one home, the short verbs, the preflight as real output, the `ssh -L` line,
+  how to get `tt robotics` before tt-cli's release. U7. Tests leave the tree clean, no `cache/` in the checkout. U8.
+
+**Suites:** main (the release's base + qa's tests): backend 653 passed, 1 skipped; contract 99; web vitest 108; mock
+smoke 172/172. On the release through the installed tt (qa): tests/e2e/v3 57 passed + 3 sim passed, 8 skipped (reasons);
+web/e2e/v3 30/30 light and dark; web/e2e/v2 97 passed, 25 skipped (reasons).
+
+**Needs you (the planning session / the user):**
+1. Push TT-Robotics main and the tag `v2.1.0b2` (a fast-forward from GitHub's main 82ee28cd). The box's host name is out
+   of every unpushed commit and both release tags (D48: filter-repo on a fresh clone, limited to commits after 82ee28cd
+   so pushed ids are kept; the v2.1.0b1 tag now points at b203bcb). Checked: 0 host names, 0 of the box's LAN address,
+   0 of the SSH client's in `origin/main..main` and `..v2.1.0b2`. Docker's default bridge address (172.17.0.x) stays in
+   17 old evidence logs because it is the same on every Docker host (D48 amended): say if you want it scrubbed too.
+2. Push tt-cli `jashan/tt-robotics` 09a2782 to #163 (one line: the pin to 89faaab; a fast-forward on 22afce2; tt-cli
+   suite 2265 passed, 11 skipped, 1 failed = main's own :3080 test) and mark #163 ready.
+3. Review the release post draft (687.4) and paste the round-2 sections of the ticket notes into Jira.
+
+**Follow-ups (not in v2.1.0b2):** `demo run ""` prints a raw 405 instead of a usage error (qa R2-F2); six quoted outputs in
+the docs still show `2.1.0b1 (15b5f50)`; docs/API.md renders its examples as `tt tacit …`; the "Next:" line after
+`demo up` prints the sample's full path; TESTING.md uses old names; Models shifts as it loads (CLS 0.147, from round 1)
+and the Serve dialog grows on a bundle's first preflight; a backend started without tt renders commands as
+`tt-robotics …`.
+
+**Runs where (20:38 UTC):** the team's tt (integration 8f67ccb: tt 1.3.1 + the 09a2782 pin) runs TT-Robotics 2.1.0b2
+(89faaab); the one app runs on http://127.0.0.1:8710 from `~/.tt-robotics`; chips 0-2 the reference stack (vision,
+speech, LLM), chip 3 X-VLA, all answering and left running. `~/.tacit-backup-20261214T190420Z` and the old demo home
+are kept as backups. No team worker runs.
+
+## v3: the `tt robotics` experience (done)
+
+Updated: 2026-12-11 00:33 UTC by the lead (tt-robotics-v3-lead)
+
+**State: done.** The team's part of every ticket of DEVSTACK-673 (674-687, 706 without the org move) is built,
+merged and checked end to end from the terminal and the web UI on this QuietBox 2. All eight cards are done. Main holds every card's work;
+the local tag `v2.1.0b1` = `1e4a07f` (main 2e3d9d5 plus the built web UI; D34) is what ships, and nothing is pushed.
+The team's tt installs exactly that release; tt-cli's branch `jashan/tt-robotics` pins it (3deb3b0, not pushed).
+qa's final pass on the release: **SHIP** (`.orchestration/v3/evidence/qa/final/README.md`). ACCEPTANCE: 76 of 82 rows
+PASS; the other 6 are yours or not possible here yet (678.2, 678.4 publish, 678.5, 706.1: yours; 683.4: tt-model-manager's
+`tt model check`; 686.2: no VLA fine-tuning on Tenstorrent hardware yet). Plan, decisions (36), contract, checks:
+`.orchestration/v3/{PLAN,DECISIONS,CONTRACT,ACCEPTANCE}.md`. Ticket notes to paste into Jira, one per ticket:
+`.orchestration/v3/tickets/`.
+
+**Works end to end (in the release v2.1.0b1, through the team's tt):**
+- `tt robotics …` through tt (integration tt `~/.local/share/tt-robotics-v3/bin/tt`: tt-cli `jashan/tt-robotics` + #139,
+  TT-Robotics v2.1.0b1): `tt --help` lists `robotics`; its help is TT-Robotics' own, in stage order. 675.1.
+- `tt robotics list`: tt's catalog filtered on `pipeline_tag` (17 robotics bundles, verified ones marked), no chip
+  probe. 675.2-675.5.
+- `tt robotics serve MODEL`: exactly `tt serve`; X-VLA served this way on chip 3 to tt's ready card (19.8 s, again
+  22.6 s). 676.1 (with X-VLA; GR00T N1.7/N1.6 stall at load here), 676.3-676.5.
+- `tt robotics status`, `stop NAME`, `logs NAME`: one row per model and co-host member, ready/busy/down from probing
+  (busy seen live). 677.1, .2, .4, .5.
+- `tt robotics spec`, `check`, `bench` on one written policy-server contract (`docs/POLICY-SERVER.md`, schemas,
+  recorded responses for GR00T N1.5/N1.6/N1.7 and X-VLA): on X-VLA (chip 3) a check passes with client/server/device
+  timing, the `--print` curl works when pasted, a wrong observation names its field; bench p50 about 116-129 ms quiet,
+  768.6 ms with the perception stack and host loaded. 681.3, 681.4, 682.1-682.5, 683.1-683.3, 683.5, 684.1-684.4.
+- `tt robotics train TASK`: installs tt_rsl_rl and trains on the CPU or on a claimed chip in a container that sees
+  only that chip (cartpole to return 500 on chip 3); Ctrl-C stops after the iteration with a checkpoint and frees the
+  chip; `--take-chips` stops the served models on the chips it needs, trains, and serves exactly those again
+  (`train --restore` finishes a killed run); `sim --checkpoint` plays it back with a video; `sim MODEL` drives the
+  Robot Lab's scene with a served policy on the contract (a smoke test unless `--task-check`). 2 and 4 chips do not
+  open on this board with tt-metal 0.81.1. 680.1 (one chip), 680.2-680.5, 685.1 (reference server), 685.2 (bridge),
+  685.3.
+- The demo on one stack file: `demo up` cold in about 4-5 minutes (all nine models, the app at its URL), `demo down` in
+  11 s freeing the chips, `serve`/`stop --stack` with rollback naming the failed instance and `--keep-going`; a dry run
+  only plans, and a bring-up refuses by name when another runs, a chip is held or another stack's instance has the
+  name (D31); the v1 deploy scripts and hard-coded paths are gone. 674.1-674.6, 676.2, 677.3, 679.1-679.3, 679.5,
+  679.6.
+- `tt robotics dataset validate` and `convert` (LeRobot, ROS 2) against a served policy, each mismatch named by field,
+  on real Hub and GR00T datasets too (AV1 video cameras decoded; `--map` pairs suggested);
+  `finetune` refuses honestly (no VLA fine-tuning on these chips yet) with what a job would need. 686.1, 686.3.
+- Web UI: Models is home (Running from `/status`, the catalog, serve with tt's confirmation, stack instance states);
+  Train (chips and holders, a run with live log, curve, checkpoint, playback); Datasets (validate against a served
+  policy or a spec on disk, convert, fine-tuning's honest answer); a running policy's Spec and Check; serving a model
+  from the Models page with tt's live log and the ready state. 675.UI, 676.UI, 677.UI, 680.UI (CPU),
+  682.UI, 683.UI, 686.UI. Evidence for all of these: `evidence/core/`, `evidence/ui/`, `evidence/lead/`.
+
+**Suites on main (2e3d9d5, the release's base):** backend 591 passed, 1 skipped; contract 96; sim 186 passed, 6
+skipped; web vitest 104, mock smoke 166/166. On the release: qa's live suites through tt 48 passed, 3 opt-in skipped;
+browser v3 24/24 light and dark; v2 read-only on :8711 84 passed, 10 skipped, 0 failed. After the tag only qa's tests
+(7c763fa, no product file) and the lead's records went into main.
+
+**Runs where (00:33 UTC):** the demo stack is left running from the demo home on the release: vision on chip 0
+(21000-21003), speech on chip 1 (21010-21012), the LLM on chip 2 (21020), X-VLA on chip 3 (20000), all answering;
+the reference app on http://127.0.0.1:8711 runs `tt-robotics 2.1.0b1 (1e4a07f)`. Docker shows the LLM as "unhealthy"
+only because of the bundle's health-check port (below). Stop it with
+`TT_ROBOTICS_HOME=~/.local/share/tt-robotics-v3/demo-home tt robotics demo down` with the team's tt (`source
+.orchestration/v3/env.sh`). No team worker runs.
+
+**Needs you, in this order:**
+1. Push TT-Robotics `main` and the tag `v2.1.0b1`.
+2. Push the tt-cli branch `jashan/tt-robotics` (3deb3b0, pins the tag's commit) and open its pull request (text in its
+   `PR.md`); close tt-cli #140, #141, #149 in its favour; merge and release #139 (675, 687.3, 706.2; then 678.5).
+3. Move `jashansinghTT/tt-cohost` and this repository into the tenstorrent org; OSPO review (678.2, 706.1).
+4. Publish the vision co-host package (678.4).
+5. Review the release post draft `docs/robotics/blog-draft.md` (687.4); paste the ticket notes into Jira.
+6. Pass on: GR00T N1.5, N1.6 and N1.7 stall at load on this box (`evidence/policy/bundles-on-qb2.md`, for the bundles'
+   author, with the policy-server contract 681.1 and the X-VLA contract patch 681.2); the vision co-host hangs under
+   bursts of concurrent requests (`evidence/core/vision-cohost-hang.md`); tt-cli has no timeout on its tt-smi probe
+   (`tickets/tt-cli-smi-timeout.md`); the gpt-oss bundle's health check probes port 8000 inside while the stack
+   serves it on 21020; regen-cx's `tt-lab` opens any free chip on this box (it blocked a restore at 21:14 on 12-10).
+7. tt-model-manager: publish the policy-server contract in its docs (681.1); a pull request so `tt model check`
+   sends the contract's request (683.4).
+8. Decide whether the team tooling `deploy/team/**` ships when the repository is published.
+
+**Follow-ups, not in the release (D35, D36):** the Train page's take-chips option (`v3/ui` 93d3e6b; needs a
+`take_chips` field in POST /api/robotics/train; design in `.orchestration/v3/cards/ui/handoff.md`); an exit-7 answer
+(X-VLA in the Sim tab) reads "Failed" in the job status; tt-model's `deploy up --keep-going` says "llm did not come up
+and were stopped" (plural verb; tt-model-manager's `src/tt_kernel/cli.py`), which `serve --stack` quotes; `stacks.md`
+runs `serve --stack fault.yaml` without showing the file; training on 2 or 4 chips (tt-metal 0.81.1 does not open
+them on this board, 680.1); Isaac Sim on a GPU host (685.4); a kill or Ctrl-C during `train --take-chips` tried on
+the box.
+
 ## v2 (in progress)
 
 Updated: 2026-12-01 00:54 UTC by the lead (tacit-v2-lead)

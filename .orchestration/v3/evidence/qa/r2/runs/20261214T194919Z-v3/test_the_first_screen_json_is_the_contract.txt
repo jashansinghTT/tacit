@@ -1,0 +1,1 @@
+{'app': {'running': True, 'url': 'http://127.0.0.1:8710', 'version': '2.1.0b1', 'home': '/home/jashan/.tt-robotics', 'this_home': True, 'command': 'tt robotics ui'}, 'free_chips': [], 'newcomer': False}

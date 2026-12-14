@@ -1,0 +1,39 @@
+$ tt robotics serve changh95/diffusion-planner-p150 --offline    # 20261210T233818Z, exit 2, 0.59 s
+   Running: tt serve changh95/diffusion-planner-p150 --offline
+warning: changh95/diffusion-planner-p150 is not a verified community bundle.
+  Untested: Tenstorrent hasn't run it on hardware, so it may not work.
+  Unreviewed: Tenstorrent hasn't checked its code for security issues.
+  We recommend a verified bundle instead (`tt model list` shows them).
+╭─────────────────────────────── error [USAGE] ────────────────────────────────╮
+│ Refusing to serve unverified bundle changh95/diffusion-planner-p150 without  │
+│ confirmation.                                                                │
+│ stdin is not a terminal (or --json/--quiet is in effect), so there is no way │
+│ to ask.                                                                      │
+│ → Re-run with --yes to serve it anyway.                                      │
+╰──────────────────────────────────────────────────────────────────────────────╯
+$ tt robotics serve changh95/diffusion-planner-p150 --offline --json    # 20261210T233819Z, exit 2, 0.55 s
+{
+  "ok": false,
+  "error": {
+    "cause": "Refusing to serve unverified bundle changh95/diffusion-planner-p150 without confirmation.",
+    "detail": "stdin is not a terminal (or --json/--quiet is in effect), so there is no way to ask.",
+    "evidence": "",
+    "consequence": "",
+    "actions": [
+      {
+        "label": "Re-run with --yes to serve it anyway.",
+        "kind": "command"
+      }
+    ],
+    "log_path": null
+  }
+}
+warning: changh95/diffusion-planner-p150 is not a verified community bundle.
+  Untested: Tenstorrent hasn't run it on hardware, so it may not work.
+  Unreviewed: Tenstorrent hasn't checked its code for security issues.
+  We recommend a verified bundle instead (`tt model list` shows them).
+╭────────────────────────────────────── error [USAGE] ──────────────────────────────────────╮
+│ Refusing to serve unverified bundle changh95/diffusion-planner-p150 without confirmation. │
+│ stdin is not a terminal (or --json/--quiet is in effect), so there is no way to ask.      │
+│ → Re-run with --yes to serve it anyway.                                                   │
+╰───────────────────────────────────────────────────────────────────────────────────────────╯

@@ -1,0 +1,104 @@
+# Before the live rebuild and app restart, Mon Dec 14 08:23:04 PM UTC 2026
+$ docker ps (id name status)
+10e0de39e003 tt-model-xvla-base-p150-default Up About an hour
+ff155518127a tt_studio_frontend_prod Up 3 days (healthy)
+acc6e3fc93d8 tt_studio_agent_prod Up 3 days (healthy)
+1eceef6f3dda tt_studio_backend_api_prod Up 3 days (healthy)
+b2e4d2ea40fe tt_studio_docker_control Up 3 days (healthy)
+8d5baf46fa0f tt_studio_chroma_prod Up 3 days (healthy)
+3fa9a9f62cb5 tt-model-gpt-oss-20b-blackhole-fast-p150.llm Up 3 days (unhealthy)
+fc12fa79c76e tt-model-cohost-speech-blackhole-p150.speech Up 3 days
+cf1fd2f4c583 tt-model-cohost-vision-p150.vision Up 3 days
+091fd5e45eba tt_studio_app_open-webui Up 5 days (healthy)
+2609f014d781 tt_studio_litellm Up 5 days (healthy)
+$ curl :8710/api/health
+{"ok":true,"version":"2.1.0b1","home":"/home/jashan/.tt-robotics","data":"/home/jashan/.tt-robotics/data","recipe":"default","pid":941394}
+$ ~/.tt-robotics/run/state.json app
+{'started_by_tt_robotics': True, 'pid': 941394, 'port': 8710, 'url': 'http://127.0.0.1:8710'}
+$ ps of the app pid
+    PID                  STARTED COMMAND
+ 941394 Mon Dec 14 19:04:25 2026 /home/jashan/.local/share/tenstorrent/tools/tt-robotics/bin/python -m tt_robotics.cli demo serve --port 8710
+$ model /health
+20000 200
+21000 200
+21010 200
+21020 200
+21001 200
+21002 200
+21003 200
+21011 404
+21012 404
+$ live tt
+tt 1.3.1
+$ live installed.toml [tools.tt-robotics]
+[tools.tt-robotics]
+version = "1e4a07ffefb6cfcf7d6b416f7319fa57560b066e"
+path = "/home/jashan/.local/share/tenstorrent/bin/tt-robotics"
+installed_at = "2026-12-10T23:37:20+00:00"
+$ installed tt-robotics --version
+tt-robotics 2.1.0b1 (1e4a07f)
+
+# (4) app restart, Mon Dec 14 08:25:35 PM UTC 2026: env -i HOME USER LOGNAME TERM bash -l, then source env.sh (team tt first on PATH)
+$ command -v tt; tt --version; env | grep ^TT_ROBOTICS_
+/home/jashan/.local/share/tt-robotics-v3/bin/tt
+tt 1.3.1
+(no TT_ROBOTICS_*)
+$ tt robotics demo down --keep-models
+  ○ Installing TT-Robotics for its first use (once per version, about 2 GB on disk)…
+  ✓ 80 packages installed
+ ✓ app  stopped
+ ○ llm     kept (--keep-models)
+ ○ speech  kept (--keep-models)
+ ○ vision  kept (--keep-models)
+exit=0
+Mon Dec 14 08:25:36 PM UTC 2026
+$ (check) old pid 941394 / :8710 between the two steps
+pid 941394 gone
+:8710 http 000
+:8710 not answering
+$ tt robotics ui
+ ✓ app  http://127.0.0.1:8710 · log ~/.tt-robotics/logs/app.log  3.1s
+http://127.0.0.1:8710
+exit=0
+Mon Dec 14 08:25:44 PM UTC 2026
+
+# After the restart, Mon Dec 14 08:25:52 PM UTC 2026
+$ curl :8710/api/health
+{"ok":true,"version":"2.1.0b2","home":"/home/jashan/.tt-robotics","data":"/home/jashan/.tt-robotics/data","recipe":"default","pid":1996096}
+$ state.json app
+{'started_by_tt_robotics': True, 'pid': 1996096, 'port': 8710, 'url': 'http://127.0.0.1:8710'}
+['llm', 'speech', 'vision']
+$ ps of the new app pid
+    PID                  STARTED COMMAND
+1996096 Mon Dec 14 20:25:40 2026 /home/jashan/.local/share/tenstorrent/tools/tt-robotics/bin/python -m tt_robotics.cli demo serve --port 8710
+$ model /health
+20000 200
+21000 200
+21010 200
+21020 200
+21001 200
+21002 200
+21003 200
+21011 404
+21012 404
+$ docker ps (id name status)
+10e0de39e003 tt-model-xvla-base-p150-default Up About an hour
+ff155518127a tt_studio_frontend_prod Up 3 days (healthy)
+acc6e3fc93d8 tt_studio_agent_prod Up 3 days (healthy)
+1eceef6f3dda tt_studio_backend_api_prod Up 3 days (healthy)
+b2e4d2ea40fe tt_studio_docker_control Up 3 days (healthy)
+8d5baf46fa0f tt_studio_chroma_prod Up 3 days (healthy)
+3fa9a9f62cb5 tt-model-gpt-oss-20b-blackhole-fast-p150.llm Up 3 days (unhealthy)
+fc12fa79c76e tt-model-cohost-speech-blackhole-p150.speech Up 3 days
+cf1fd2f4c583 tt-model-cohost-vision-p150.vision Up 3 days
+091fd5e45eba tt_studio_app_open-webui Up 5 days (healthy)
+2609f014d781 tt_studio_litellm Up 5 days (healthy)
+$ diff of docker id+name, before vs after
+unchanged (same 11 container ids and names)
+$ live installed.toml [tools.tt-robotics]
+[tools.tt-robotics]
+version = "89faaab35692f84ac8874e42bd8e374de25b9ed5"
+path = "/home/jashan/.local/share/tenstorrent/bin/tt-robotics"
+installed_at = "2026-12-14T20:25:35+00:00"
+$ installed tt-robotics --version
+tt-robotics 2.1.0b2 (89faaab)

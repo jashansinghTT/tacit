@@ -1,0 +1,17 @@
+$ tt robotics serve changh95/diffusion-planner-p150 --offline    # in a terminal, typed 'n\n'; 20261214T194933Z, exit 1
+n
+
+[2K[?25h[1;31m╭─[0m[1;31m ✗ No free chip for changh95/diffusion-planner-p150 [0m[1;31m────────────────────────[0m[1;31m─╮[0m
+[1;31m│[0m                                                                              [1;31m│[0m
+[1;31m│[0m  It needs 1 chip; chip 0: vision (tt-robotics/cohost-vision); chip 1:        [1;31m│[0m
+[1;31m│[0m  speech (jashansinghTT/cohost-speech-blackhole); chip 2: llm                 [1;31m│[0m
+[1;31m│[0m  (jashansinghTT/gpt-oss-20b-blackhole-fast); chip 3: xvla-base-p150          [1;31m│[0m
+[1;31m│[0m  (changh95/xvla-base-p150).                                                  [1;31m│[0m
+[1;31m│[0m  [33mNothing was started.[0m                                                        [1;31m│[0m
+[1;31m│[0m  [36m→ Free chip 0: tt robotics stop vision[0m                                      [1;31m│[0m
+[1;31m│[0m  [36m→ Free chip 1: tt robotics stop speech[0m                                      [1;31m│[0m
+[1;31m│[0m  [36m→ Free chip 2: tt robotics stop llm[0m                                         [1;31m│[0m
+[1;31m│[0m  [36m→ Free chip 3: tt robotics stop xvla-base-p150[0m                              [1;31m│[0m
+[1;31m│[0m  [36m→ See what runs: tt robotics status[0m                                         [1;31m│[0m
+[1;31m│[0m                                                                              [1;31m│[0m
+[1;31m╰──────────────────────────────────────────────────────────────────────────────╯[0m

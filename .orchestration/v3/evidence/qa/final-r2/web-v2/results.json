@@ -1,0 +1,4917 @@
+{
+  "config": {
+    "argv": [
+      "/home/jashan/.local/opt/node-v24.22.3-linux-x64/bin/node",
+      "/home/jashan/tacit-wt/v3-qa/web/node_modules/.bin/playwright",
+      "test",
+      "-c",
+      "e2e/v2/qa.config.ts"
+    ],
+    "configFile": "/home/jashan/tacit-wt/v3-qa/web/e2e/v2/qa.config.ts",
+    "rootDir": "/home/jashan/tacit-wt/v3-qa/web/e2e/v2",
+    "failOnFlakyTests": false,
+    "forbidOnly": false,
+    "fullyParallel": false,
+    "globalSetup": null,
+    "globalTeardown": null,
+    "globalTimeout": 0,
+    "grep": {},
+    "grepInvert": null,
+    "maxFailures": 0,
+    "metadata": {
+      "actualWorkers": 2
+    },
+    "preserveOutput": "always",
+    "projects": [
+      {
+        "outputDir": "/home/jashan/.local/state/tt-robotics-qa/final-r2/pw/final-r2-v2-real/test-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "theme": "light"
+        },
+        "id": "light",
+        "name": "light",
+        "testDir": "/home/jashan/tacit-wt/v3-qa/web/e2e/v2",
+        "testIgnore": [],
+        "testMatch": [
+          "/\\.qa\\.ts$/"
+        ],
+        "timeout": 180000
+      },
+      {
+        "outputDir": "/home/jashan/.local/state/tt-robotics-qa/final-r2/pw/final-r2-v2-real/test-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "theme": "dark"
+        },
+        "id": "dark",
+        "name": "dark",
+        "testDir": "/home/jashan/tacit-wt/v3-qa/web/e2e/v2",
+        "testIgnore": [],
+        "testMatch": [
+          "/\\.qa\\.ts$/"
+        ],
+        "timeout": 180000
+      }
+    ],
+    "filteredProjects": [
+      {
+        "grep": {},
+        "grepInvert": null,
+        "outputDir": "/home/jashan/.local/state/tt-robotics-qa/final-r2/pw/final-r2-v2-real/test-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "theme": "light"
+        },
+        "name": "light",
+        "testDir": "/home/jashan/tacit-wt/v3-qa/web/e2e/v2",
+        "snapshotDir": "/home/jashan/tacit-wt/v3-qa/web/e2e/v2",
+        "testIgnore": [],
+        "testMatch": {},
+        "timeout": 180000,
+        "use": {
+          "baseURL": "http://127.0.0.1:8710",
+          "trace": "retain-on-failure",
+          "screenshot": "only-on-failure",
+          "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/156.0.8078.4 Safari/537.36",
+          "viewport": {
+            "width": 1440,
+            "height": 900
+          },
+          "screen": {
+            "width": 1920,
+            "height": 1080
+          },
+          "deviceScaleFactor": 1,
+          "isMobile": false,
+          "hasTouch": false,
+          "defaultBrowserType": "chromium",
+          "colorScheme": "light"
+        },
+        "dependencies": [],
+        "ignoreSnapshots": false,
+        "__projectId": "light"
+      },
+      {
+        "grep": {},
+        "grepInvert": null,
+        "outputDir": "/home/jashan/.local/state/tt-robotics-qa/final-r2/pw/final-r2-v2-real/test-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "theme": "dark"
+        },
+        "name": "dark",
+        "testDir": "/home/jashan/tacit-wt/v3-qa/web/e2e/v2",
+        "snapshotDir": "/home/jashan/tacit-wt/v3-qa/web/e2e/v2",
+        "testIgnore": [],
+        "testMatch": {},
+        "timeout": 180000,
+        "use": {
+          "baseURL": "http://127.0.0.1:8710",
+          "trace": "retain-on-failure",
+          "screenshot": "only-on-failure",
+          "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/156.0.8078.4 Safari/537.36",
+          "viewport": {
+            "width": 1440,
+            "height": 900
+          },
+          "screen": {
+            "width": 1920,
+            "height": 1080
+          },
+          "deviceScaleFactor": 1,
+          "isMobile": false,
+          "hasTouch": false,
+          "defaultBrowserType": "chromium",
+          "colorScheme": "dark"
+        },
+        "dependencies": [],
+        "ignoreSnapshots": false,
+        "__projectId": "dark"
+      }
+    ],
+    "quiet": false,
+    "reporter": [
+      [
+        "list",
+        null
+      ],
+      [
+        "json",
+        {
+          "outputFile": "/home/jashan/.local/state/tt-robotics-qa/final-r2/pw/final-r2-v2-real/results.json"
+        }
+      ]
+    ],
+    "reportSlowTests": {
+      "max": 5,
+      "threshold": 300000
+    },
+    "shard": null,
+    "tags": [],
+    "updateSnapshots": "default",
+    "updateSourceMethod": "patch",
+    "version": "1.64.1",
+    "workers": 2,
+    "webServer": null
+  },
+  "suites": [
+    {
+      "title": "d40.qa.ts",
+      "file": "d40.qa.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "DECISIONS 40: step 01 says the skill was written without the language model until it runs with it",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 180000,
+              "annotations": [
+                {
+                  "type": "skip",
+                  "description": "driven by test_done3_written_without_llm.py (QA_D40_SKILL)",
+                  "location": {
+                    "file": "/home/jashan/tacit-wt/v3-qa/web/e2e/v2/d40.qa.ts",
+                    "line": 11,
+                    "column": 6
+                  }
+                }
+              ],
+              "expectedStatus": "skipped",
+              "projectId": "light",
+              "projectName": "light",
+              "results": [
+                {
+                  "workerIndex": -1,
+                  "parallelIndex": -1,
+                  "status": "skipped",
+                  "duration": 0,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-14T20:30:16.398Z",
+                  "annotations": [
+                    {
+                      "type": "skip",
+                      "description": "driven by test_done3_written_without_llm.py (QA_D40_SKILL)",
+                      "location": {
+                        "file": "/home/jashan/tacit-wt/v3-qa/web/e2e/v2/d40.qa.ts",
+                        "line": 11,
+                        "column": 6
+                      }
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "skipped"
+            }
+          ],
+          "id": "f8bd6b9f9a45fd32cd38-d1f856845ad9ea8046d7",
+          "file": "d40.qa.ts",
+          "line": 15,
+          "column": 1
+        },
+        {
+          "title": "DECISIONS 40: step 01 says the skill was written without the language model until it runs with it",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 180000,
+              "annotations": [
+                {
+                  "type": "skip",
+                  "description": "driven by test_done3_written_without_llm.py (QA_D40_SKILL)",
+                  "location": {
+                    "file": "/home/jashan/tacit-wt/v3-qa/web/e2e/v2/d40.qa.ts",
+                    "line": 11,
+                    "column": 6
+                  }
+                }
+              ],
+              "expectedStatus": "skipped",
+              "projectId": "dark",
+              "projectName": "dark",
+              "results": [
+                {
+                  "workerIndex": -1,
+                  "parallelIndex": -1,
+                  "status": "skipped",
+                  "duration": 0,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-14T20:31:34.275Z",
+                  "annotations": [
+                    {
+                      "type": "skip",
+                      "description": "driven by test_done3_written_without_llm.py (QA_D40_SKILL)",
+                      "location": {
+                        "file": "/home/jashan/tacit-wt/v3-qa/web/e2e/v2/d40.qa.ts",
+                        "line": 11,
+                        "column": 6
+                      }
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "skipped"
+            }
+          ],
+          "id": "f8bd6b9f9a45fd32cd38-3970f75b98ee6b16c782",
+          "file": "d40.qa.ts",
+          "line": 15,
+          "column": 1
+        }
+      ]
+    },
+    {
+      "title": "design.qa.ts",
+      "file": "design.qa.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "R-TOK-1 canvas colour, dot grid and color-scheme follow the theme",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 180000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "light",
+              "projectName": "light",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 187,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-14T20:30:16.590Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "bddb977b36d6208748bc-95c414f120e51557285f",
+          "file": "design.qa.ts",
+          "line": 12,
+          "column": 1
+        },
+        {
+          "title": "R-TYP-1 Inter Tight and IBM Plex Mono, self-hosted; no Geist or Instrument Serif",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 180000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "light",
+              "projectName": "light",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 160,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-14T20:30:16.817Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "bddb977b36d6208748bc-12122550159426d83f6e",
+          "file": "design.qa.ts",
+          "line": 35,
+          "column": 1
+        },
+        {
+          "title": "R-SHL-1 shell metrics: sidebar 240 / rail 76 / drawer, header 64, footer 48",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 180000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "light",
+              "projectName": "light",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 3981,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-14T20:30:16.982Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "bddb977b36d6208748bc-0d49ade8203cc28e4da4",
+          "file": "design.qa.ts",
+          "line": 60,
+          "column": 1
+        },
+        {
+          "title": "R-SHL-2 one box-status control and the theme switcher in the header; Mock tag only on the mock",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 180000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "light",
+              "projectName": "light",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 160,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-14T20:30:20.967Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "bddb977b36d6208748bc-1461105d67890db4eaba",
+          "file": "design.qa.ts",
+          "line": 79,
+          "column": 1
+        },
+        {
+          "title": "R-TYP-2 buttons are uppercase mono by CSS, sentence case in the DOM",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 180000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "light",
+              "projectName": "light",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 3588,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-14T20:30:21.131Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "bddb977b36d6208748bc-d34560e6603a049d21fb",
+          "file": "design.qa.ts",
+          "line": 89,
+          "column": 1
+        },
+        {
+          "title": "R-A11Y-1 the focus ring has at least 3:1 contrast on the page",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 180000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "light",
+              "projectName": "light",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 199,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-14T20:30:24.724Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "bddb977b36d6208748bc-8451d6a5b2fa50a0f843",
+          "file": "design.qa.ts",
+          "line": 111,
+          "column": 1
+        },
+        {
+          "title": "R-THM-1 the theme choice persists across a reload",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 180000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "light",
+              "projectName": "light",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 261,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-14T20:30:24.933Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "bddb977b36d6208748bc-3abfc8e2abbed6808cc0",
+          "file": "design.qa.ts",
+          "line": 135,
+          "column": 1
+        },
+        {
+          "title": "R-MOT-1 reduced motion stops pulses and spinners",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 180000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "light",
+              "projectName": "light",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 2816,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-14T20:30:25.198Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "bddb977b36d6208748bc-501be60347df9c6b7fb0",
+          "file": "design.qa.ts",
+          "line": 147,
+          "column": 1
+        },
+        {
+          "title": "R-LAY-1 content is one centred column no wider than 60rem on pipeline and forms",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 180000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "light",
+              "projectName": "light",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 932,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-14T20:30:28.018Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "bddb977b36d6208748bc-a3e28eb8b0c2fe310d2b",
+          "file": "design.qa.ts",
+          "line": 166,
+          "column": 1
+        },
+        {
+          "title": "R-TOK-1 canvas colour, dot grid and color-scheme follow the theme",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 180000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "dark",
+              "projectName": "dark",
+              "results": [
+                {
+                  "workerIndex": 2,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 372,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-14T20:31:34.758Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "bddb977b36d6208748bc-86b73e89518eb40e7511",
+          "file": "design.qa.ts",
+          "line": 12,
+          "column": 1
+        },
+        {
+          "title": "R-TYP-1 Inter Tight and IBM Plex Mono, self-hosted; no Geist or Instrument Serif",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 180000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "dark",
+              "projectName": "dark",
+              "results": [
+                {
+                  "workerIndex": 2,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 295,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-14T20:31:35.214Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "bddb977b36d6208748bc-26e0989ff8f44662c9f5",
+          "file": "design.qa.ts",
+          "line": 35,
+          "column": 1
+        },
+        {
+          "title": "R-SHL-1 shell metrics: sidebar 240 / rail 76 / drawer, header 64, footer 48",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 180000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "dark",
+              "projectName": "dark",
+              "results": [
+                {
+                  "workerIndex": 2,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 4235,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-14T20:31:35.517Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "bddb977b36d6208748bc-0d5cc3bcc5eb1ad81fc6",
+          "file": "design.qa.ts",
+          "line": 60,
+          "column": 1
+        },
+        {
+          "title": "R-SHL-2 one box-status control and the theme switcher in the header; Mock tag only on the mock",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 180000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "dark",
+              "projectName": "dark",
+              "results": [
+                {
+                  "workerIndex": 2,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 174,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-14T20:31:39.760Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "bddb977b36d6208748bc-02f4bd20e33926ae7a43",
+          "file": "design.qa.ts",
+          "line": 79,
+          "column": 1
+        },
+        {
+          "title": "R-TYP-2 buttons are uppercase mono by CSS, sentence case in the DOM",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 180000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "dark",
+              "projectName": "dark",
+              "results": [
+                {
+                  "workerIndex": 2,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 3839,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-14T20:31:39.946Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "bddb977b36d6208748bc-da347d22c146090e2a7d",
+          "file": "design.qa.ts",
+          "line": 89,
+          "column": 1
+        },
+        {
+          "title": "R-A11Y-1 the focus ring has at least 3:1 contrast on the page",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 180000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "dark",
+              "projectName": "dark",
+              "results": [
+                {
+                  "workerIndex": 2,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 185,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-14T20:31:43.789Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "bddb977b36d6208748bc-75f496e3ca02e37e6995",
+          "file": "design.qa.ts",
+          "line": 111,
+          "column": 1
+        },
+        {
+          "title": "R-THM-1 the theme choice persists across a reload",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 180000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "dark",
+              "projectName": "dark",
+              "results": [
+                {
+                  "workerIndex": 2,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 299,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-14T20:31:43.978Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "bddb977b36d6208748bc-4d17e61ec3d334c807ae",
+          "file": "design.qa.ts",
+          "line": 135,
+          "column": 1
+        },
+        {
+          "title": "R-MOT-1 reduced motion stops pulses and spinners",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 180000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "dark",
+              "projectName": "dark",
+              "results": [
+                {
+                  "workerIndex": 2,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 2798,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-14T20:31:44.281Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "bddb977b36d6208748bc-82c9112441e1d4942876",
+          "file": "design.qa.ts",
+          "line": 147,
+          "column": 1
+        },
+        {
+          "title": "R-LAY-1 content is one centred column no wider than 60rem on pipeline and forms",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 180000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "dark",
+              "projectName": "dark",
+              "results": [
+                {
+                  "workerIndex": 2,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 913,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-14T20:31:47.083Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "bddb977b36d6208748bc-59591a59aafcb1cc2d7b",
+          "file": "design.qa.ts",
+          "line": 166,
+          "column": 1
+        }
+      ]
+    },
+    {
+      "title": "keyboard.qa.ts",
+      "file": "keyboard.qa.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "keyboard only: New skill, then a skill pipeline: expand, copy, log",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 180000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "light",
+              "projectName": "light",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 2709,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-14T20:30:16.590Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "82205b1fe104e1a6b0c0-d8e4a37f929211b35ebf",
+          "file": "keyboard.qa.ts",
+          "line": 32,
+          "column": 1
+        },
+        {
+          "title": "menus and modals: Escape closes and focus returns",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 180000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "light",
+              "projectName": "light",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 187,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-14T20:30:19.340Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "82205b1fe104e1a6b0c0-f11d8b2cf7681d824cc4",
+          "file": "keyboard.qa.ts",
+          "line": 65,
+          "column": 1
+        },
+        {
+          "title": "keyboard only: New skill, then a skill pipeline: expand, copy, log",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 180000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "dark",
+              "projectName": "dark",
+              "results": [
+                {
+                  "workerIndex": 3,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 2447,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-14T20:31:44.566Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "82205b1fe104e1a6b0c0-84c4e15194f7f9a80703",
+          "file": "keyboard.qa.ts",
+          "line": 32,
+          "column": 1
+        },
+        {
+          "title": "menus and modals: Escape closes and focus returns",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 180000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "dark",
+              "projectName": "dark",
+              "results": [
+                {
+                  "workerIndex": 3,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 220,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-14T20:31:47.055Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "82205b1fe104e1a6b0c0-bc5fc572127cf236914c",
+          "file": "keyboard.qa.ts",
+          "line": 65,
+          "column": 1
+        }
+      ]
+    },
+    {
+      "title": "lessons.qa.ts",
+      "file": "lessons.qa.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "Lessons: who is learning first, lesson cards with progress, and a Progress tab",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 180000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "light",
+              "projectName": "light",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 1276,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-14T20:30:19.535Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "37fcbddfea345a69228b-c92117d09f9dc8f52fd0",
+          "file": "lessons.qa.ts",
+          "line": 11,
+          "column": 1
+        },
+        {
+          "title": "lesson player: steps rail, Watch/Practise, language, video, why, controls, Ask the expert",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 180000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "light",
+              "projectName": "light",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 2792,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-14T20:30:20.814Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "37fcbddfea345a69228b-c662cdee3b3553157952",
+          "file": "lessons.qa.ts",
+          "line": 33,
+          "column": 1
+        },
+        {
+          "title": "Lessons: who is learning first, lesson cards with progress, and a Progress tab",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 180000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "dark",
+              "projectName": "dark",
+              "results": [
+                {
+                  "workerIndex": 3,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 1343,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-14T20:31:47.282Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "37fcbddfea345a69228b-10453cc2ccf1d2f10fa7",
+          "file": "lessons.qa.ts",
+          "line": 11,
+          "column": 1
+        },
+        {
+          "title": "lesson player: steps rail, Watch/Practise, language, video, why, controls, Ask the expert",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 180000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "dark",
+              "projectName": "dark",
+              "results": [
+                {
+                  "workerIndex": 3,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 2775,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-14T20:31:48.630Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "37fcbddfea345a69228b-cfaea4fefe1307c3a0db",
+          "file": "lessons.qa.ts",
+          "line": 33,
+          "column": 1
+        }
+      ]
+    },
+    {
+      "title": "new-skill.qa.ts",
+      "file": "new-skill.qa.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "New skill: visible labels, consent, and a command preview that follows the form",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 180000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "light",
+              "projectName": "light",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 3738,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-14T20:30:23.613Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "08d83ee2f357f2f5667e-ee2c3278f0a6921f21c1",
+          "file": "new-skill.qa.ts",
+          "line": 13,
+          "column": 1
+        },
+        {
+          "title": "New skill from an upload becomes a ready skill on the real models",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 1800000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "light",
+              "projectName": "light",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 76944,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-14T20:30:27.356Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "08d83ee2f357f2f5667e-77666bf55db4d968a521",
+          "file": "new-skill.qa.ts",
+          "line": 38,
+          "column": 1
+        },
+        {
+          "title": "New skill: visible labels, consent, and a command preview that follows the form",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 180000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "dark",
+              "projectName": "dark",
+              "results": [
+                {
+                  "workerIndex": 2,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 3725,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-14T20:31:48.004Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "08d83ee2f357f2f5667e-cba3a51412e7e1ef8817",
+          "file": "new-skill.qa.ts",
+          "line": 13,
+          "column": 1
+        },
+        {
+          "title": "New skill from an upload becomes a ready skill on the real models",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 180000,
+              "annotations": [
+                {
+                  "type": "skip",
+                  "description": "one ingest per run is enough (it takes minutes on the chips)",
+                  "location": {
+                    "file": "/home/jashan/tacit-wt/v3-qa/web/e2e/v2/new-skill.qa.ts",
+                    "line": 40,
+                    "column": 8
+                  }
+                }
+              ],
+              "expectedStatus": "skipped",
+              "projectId": "dark",
+              "projectName": "dark",
+              "results": [
+                {
+                  "workerIndex": 2,
+                  "parallelIndex": 1,
+                  "status": "skipped",
+                  "duration": 36,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-14T20:31:51.732Z",
+                  "annotations": [
+                    {
+                      "type": "skip",
+                      "description": "one ingest per run is enough (it takes minutes on the chips)",
+                      "location": {
+                        "file": "/home/jashan/tacit-wt/v3-qa/web/e2e/v2/new-skill.qa.ts",
+                        "line": 40,
+                        "column": 8
+                      }
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "skipped"
+            }
+          ],
+          "id": "08d83ee2f357f2f5667e-8565df18f98d51a991b8",
+          "file": "new-skill.qa.ts",
+          "line": 38,
+          "column": 1
+        }
+      ]
+    },
+    {
+      "title": "pages.qa.ts",
+      "file": "pages.qa.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "Runs: one row per job with its command, and ?job= opens the log modal",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 180000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "light",
+              "projectName": "light",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 1742,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-14T20:30:28.961Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "15808b74029766c629e3-78fc60f1986db96e7c88",
+          "file": "pages.qa.ts",
+          "line": 10,
+          "column": 1
+        },
+        {
+          "title": "Box: four chips, one serve panel per group with its tt serve command, no reset",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 180000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "light",
+              "projectName": "light",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 925,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-14T20:30:30.712Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "15808b74029766c629e3-2f3d2cf9191f0de4bca4",
+          "file": "pages.qa.ts",
+          "line": 44,
+          "column": 1
+        },
+        {
+          "title": "Skills: table with pipeline dots that have text, and an empty state that names the command",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 180000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "light",
+              "projectName": "light",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 1044,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-14T20:30:31.642Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "15808b74029766c629e3-ed04949bf873620a690d",
+          "file": "pages.qa.ts",
+          "line": 68,
+          "column": 1
+        },
+        {
+          "title": "Runs: one row per job with its command, and ?job= opens the log modal",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 180000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "dark",
+              "projectName": "dark",
+              "results": [
+                {
+                  "workerIndex": 3,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 1505,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-14T20:31:51.412Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "15808b74029766c629e3-7deddcb4d82237aa83e3",
+          "file": "pages.qa.ts",
+          "line": 10,
+          "column": 1
+        },
+        {
+          "title": "Box: four chips, one serve panel per group with its tt serve command, no reset",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 180000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "dark",
+              "projectName": "dark",
+              "results": [
+                {
+                  "workerIndex": 3,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 863,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-14T20:31:52.921Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "15808b74029766c629e3-acf56fe80fecc1123229",
+          "file": "pages.qa.ts",
+          "line": 44,
+          "column": 1
+        },
+        {
+          "title": "Skills: table with pipeline dots that have text, and an empty state that names the command",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 180000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "dark",
+              "projectName": "dark",
+              "results": [
+                {
+                  "workerIndex": 3,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 1012,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-14T20:31:53.788Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "15808b74029766c629e3-c14b5272982de124114e",
+          "file": "pages.qa.ts",
+          "line": 68,
+          "column": 1
+        }
+      ]
+    },
+    {
+      "title": "pipeline.qa.ts",
+      "file": "pipeline.qa.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "every step panel shows its exact command, and on the real stack it is the API command",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 180000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "light",
+              "projectName": "light",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 3203,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-14T20:30:32.697Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "9a540b4dc01036b87246-d4509ed9df8ffc513b16",
+          "file": "pipeline.qa.ts",
+          "line": 24,
+          "column": 1
+        },
+        {
+          "title": "step states read in words, not colour alone, and a waiting step says what it needs",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 180000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "light",
+              "projectName": "light",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 1899,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-14T20:30:35.906Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "9a540b4dc01036b87246-007cc3abc9c9c04a5802",
+          "file": "pipeline.qa.ts",
+          "line": 68,
+          "column": 1
+        },
+        {
+          "title": "copy works on localhost (secure context)",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 180000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "light",
+              "projectName": "light",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 1943,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-14T20:30:37.812Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "9a540b4dc01036b87246-27011a8509226d120077",
+          "file": "pipeline.qa.ts",
+          "line": 90,
+          "column": 1
+        },
+        {
+          "title": "copy works over plain HTTP (no navigator.clipboard): the textarea fallback",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 180000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "light",
+              "projectName": "light",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 1978,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-14T20:30:39.759Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "9a540b4dc01036b87246-eba65b4c360f8ddf9bcb",
+          "file": "pipeline.qa.ts",
+          "line": 99,
+          "column": 1
+        },
+        {
+          "title": "copy on the real LAN address (QA_LAN_URL)",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 180000,
+              "annotations": [
+                {
+                  "type": "skip",
+                  "description": "set QA_LAN_URL=http://<box-ip>:8710 (with TT_ROBOTICS_ALLOWED_HOSTS) to run this on a real insecure origin",
+                  "location": {
+                    "file": "/home/jashan/tacit-wt/v3-qa/web/e2e/v2/pipeline.qa.ts",
+                    "line": 122,
+                    "column": 8
+                  }
+                }
+              ],
+              "expectedStatus": "skipped",
+              "projectId": "light",
+              "projectName": "light",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 1,
+                  "status": "skipped",
+                  "duration": 50,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-14T20:30:41.742Z",
+                  "annotations": [
+                    {
+                      "type": "skip",
+                      "description": "set QA_LAN_URL=http://<box-ip>:8710 (with TT_ROBOTICS_ALLOWED_HOSTS) to run this on a real insecure origin",
+                      "location": {
+                        "file": "/home/jashan/tacit-wt/v3-qa/web/e2e/v2/pipeline.qa.ts",
+                        "line": 122,
+                        "column": 8
+                      }
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "skipped"
+            }
+          ],
+          "id": "9a540b4dc01036b87246-c7af11aeae34e4c6820b",
+          "file": "pipeline.qa.ts",
+          "line": 120,
+          "column": 1
+        },
+        {
+          "title": "Run streams the live log into the panel, and the panel shows the job the API ran",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 900000,
+              "annotations": [
+                {
+                  "type": "skip",
+                  "description": "set QA_SKILL_ID to a skill this run may run steps on (the API suite makes one)",
+                  "location": {
+                    "file": "/home/jashan/tacit-wt/v3-qa/web/e2e/v2/pipeline.qa.ts",
+                    "line": 146,
+                    "column": 8
+                  }
+                }
+              ],
+              "expectedStatus": "skipped",
+              "projectId": "light",
+              "projectName": "light",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 1,
+                  "status": "skipped",
+                  "duration": 45,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-14T20:30:41.796Z",
+                  "annotations": [
+                    {
+                      "type": "skip",
+                      "description": "set QA_SKILL_ID to a skill this run may run steps on (the API suite makes one)",
+                      "location": {
+                        "file": "/home/jashan/tacit-wt/v3-qa/web/e2e/v2/pipeline.qa.ts",
+                        "line": 146,
+                        "column": 8
+                      }
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "skipped"
+            }
+          ],
+          "id": "9a540b4dc01036b87246-cf43bea6711aee4d3033",
+          "file": "pipeline.qa.ts",
+          "line": 142,
+          "column": 1
+        },
+        {
+          "title": "a failed step shows the failure card: cause, evidence, consequence, Retry",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 180000,
+              "annotations": [
+                {
+                  "type": "skip",
+                  "description": "no failed step on this stack to look at",
+                  "location": {
+                    "file": "/home/jashan/tacit-wt/v3-qa/web/e2e/v2/pipeline.qa.ts",
+                    "line": 196,
+                    "column": 8
+                  }
+                }
+              ],
+              "expectedStatus": "skipped",
+              "projectId": "light",
+              "projectName": "light",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 1,
+                  "status": "skipped",
+                  "duration": 80,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-14T20:30:41.845Z",
+                  "annotations": [
+                    {
+                      "type": "skip",
+                      "description": "no failed step on this stack to look at",
+                      "location": {
+                        "file": "/home/jashan/tacit-wt/v3-qa/web/e2e/v2/pipeline.qa.ts",
+                        "line": 196,
+                        "column": 8
+                      }
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "skipped"
+            }
+          ],
+          "id": "9a540b4dc01036b87246-31f8e3dd92bd4a8ba6a4",
+          "file": "pipeline.qa.ts",
+          "line": 177,
+          "column": 1
+        },
+        {
+          "title": "a live failure (fault instance) is announced as an alert, then is plain content after a reload",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 180000,
+              "annotations": [
+                {
+                  "type": "skip",
+                  "description": "set QA_FAULT_URL to a QA app started with TT_ROBOTICS_FAULT=process (DECISIONS 17)",
+                  "location": {
+                    "file": "/home/jashan/tacit-wt/v3-qa/web/e2e/v2/pipeline.qa.ts",
+                    "line": 211,
+                    "column": 8
+                  }
+                }
+              ],
+              "expectedStatus": "skipped",
+              "projectId": "light",
+              "projectName": "light",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 1,
+                  "status": "skipped",
+                  "duration": 60,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-14T20:30:41.930Z",
+                  "annotations": [
+                    {
+                      "type": "skip",
+                      "description": "set QA_FAULT_URL to a QA app started with TT_ROBOTICS_FAULT=process (DECISIONS 17)",
+                      "location": {
+                        "file": "/home/jashan/tacit-wt/v3-qa/web/e2e/v2/pipeline.qa.ts",
+                        "line": 211,
+                        "column": 8
+                      }
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "skipped"
+            }
+          ],
+          "id": "9a540b4dc01036b87246-86269ae3ff553c9498b2",
+          "file": "pipeline.qa.ts",
+          "line": 209,
+          "column": 1
+        },
+        {
+          "title": "robot results: training curve, simulated validation and evaluation with intervals (§10.10, DECISIONS 7)",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 180000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "light",
+              "projectName": "light",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 1830,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-14T20:30:41.994Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "9a540b4dc01036b87246-172d71fafdb2ba272a4d",
+          "file": "pipeline.qa.ts",
+          "line": 250,
+          "column": 1
+        },
+        {
+          "title": "every step panel shows its exact command, and on the real stack it is the API command",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 180000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "dark",
+              "projectName": "dark",
+              "results": [
+                {
+                  "workerIndex": 2,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 2971,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-14T20:31:51.777Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "9a540b4dc01036b87246-3d6b7cda43ea82258535",
+          "file": "pipeline.qa.ts",
+          "line": 24,
+          "column": 1
+        },
+        {
+          "title": "step states read in words, not colour alone, and a waiting step says what it needs",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 180000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "dark",
+              "projectName": "dark",
+              "results": [
+                {
+                  "workerIndex": 2,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 1828,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-14T20:31:54.752Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "9a540b4dc01036b87246-52bbd3c7630190667840",
+          "file": "pipeline.qa.ts",
+          "line": 68,
+          "column": 1
+        },
+        {
+          "title": "copy works on localhost (secure context)",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 180000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "dark",
+              "projectName": "dark",
+              "results": [
+                {
+                  "workerIndex": 2,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 1877,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-14T20:31:56.583Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "9a540b4dc01036b87246-0c515dfd22cdd6112d8b",
+          "file": "pipeline.qa.ts",
+          "line": 90,
+          "column": 1
+        },
+        {
+          "title": "copy works over plain HTTP (no navigator.clipboard): the textarea fallback",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 180000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "dark",
+              "projectName": "dark",
+              "results": [
+                {
+                  "workerIndex": 2,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 1848,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-14T20:31:58.464Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "9a540b4dc01036b87246-6ff8324e36e001f050ec",
+          "file": "pipeline.qa.ts",
+          "line": 99,
+          "column": 1
+        },
+        {
+          "title": "copy on the real LAN address (QA_LAN_URL)",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 180000,
+              "annotations": [
+                {
+                  "type": "skip",
+                  "description": "set QA_LAN_URL=http://<box-ip>:8710 (with TT_ROBOTICS_ALLOWED_HOSTS) to run this on a real insecure origin",
+                  "location": {
+                    "file": "/home/jashan/tacit-wt/v3-qa/web/e2e/v2/pipeline.qa.ts",
+                    "line": 122,
+                    "column": 8
+                  }
+                }
+              ],
+              "expectedStatus": "skipped",
+              "projectId": "dark",
+              "projectName": "dark",
+              "results": [
+                {
+                  "workerIndex": 2,
+                  "parallelIndex": 1,
+                  "status": "skipped",
+                  "duration": 35,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-14T20:32:00.316Z",
+                  "annotations": [
+                    {
+                      "type": "skip",
+                      "description": "set QA_LAN_URL=http://<box-ip>:8710 (with TT_ROBOTICS_ALLOWED_HOSTS) to run this on a real insecure origin",
+                      "location": {
+                        "file": "/home/jashan/tacit-wt/v3-qa/web/e2e/v2/pipeline.qa.ts",
+                        "line": 122,
+                        "column": 8
+                      }
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "skipped"
+            }
+          ],
+          "id": "9a540b4dc01036b87246-6dd80e9b3c760dc769bc",
+          "file": "pipeline.qa.ts",
+          "line": 120,
+          "column": 1
+        },
+        {
+          "title": "Run streams the live log into the panel, and the panel shows the job the API ran",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 900000,
+              "annotations": [
+                {
+                  "type": "skip",
+                  "description": "set QA_SKILL_ID to a skill this run may run steps on (the API suite makes one)",
+                  "location": {
+                    "file": "/home/jashan/tacit-wt/v3-qa/web/e2e/v2/pipeline.qa.ts",
+                    "line": 146,
+                    "column": 8
+                  }
+                }
+              ],
+              "expectedStatus": "skipped",
+              "projectId": "dark",
+              "projectName": "dark",
+              "results": [
+                {
+                  "workerIndex": 2,
+                  "parallelIndex": 1,
+                  "status": "skipped",
+                  "duration": 48,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-14T20:32:00.355Z",
+                  "annotations": [
+                    {
+                      "type": "skip",
+                      "description": "set QA_SKILL_ID to a skill this run may run steps on (the API suite makes one)",
+                      "location": {
+                        "file": "/home/jashan/tacit-wt/v3-qa/web/e2e/v2/pipeline.qa.ts",
+                        "line": 146,
+                        "column": 8
+                      }
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "skipped"
+            }
+          ],
+          "id": "9a540b4dc01036b87246-fe2d92c7200dc04b0ac9",
+          "file": "pipeline.qa.ts",
+          "line": 142,
+          "column": 1
+        },
+        {
+          "title": "a failed step shows the failure card: cause, evidence, consequence, Retry",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 180000,
+              "annotations": [
+                {
+                  "type": "skip",
+                  "description": "no failed step on this stack to look at",
+                  "location": {
+                    "file": "/home/jashan/tacit-wt/v3-qa/web/e2e/v2/pipeline.qa.ts",
+                    "line": 196,
+                    "column": 8
+                  }
+                }
+              ],
+              "expectedStatus": "skipped",
+              "projectId": "dark",
+              "projectName": "dark",
+              "results": [
+                {
+                  "workerIndex": 2,
+                  "parallelIndex": 1,
+                  "status": "skipped",
+                  "duration": 63,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-14T20:32:00.406Z",
+                  "annotations": [
+                    {
+                      "type": "skip",
+                      "description": "no failed step on this stack to look at",
+                      "location": {
+                        "file": "/home/jashan/tacit-wt/v3-qa/web/e2e/v2/pipeline.qa.ts",
+                        "line": 196,
+                        "column": 8
+                      }
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "skipped"
+            }
+          ],
+          "id": "9a540b4dc01036b87246-843a1f765086e4f8c3a6",
+          "file": "pipeline.qa.ts",
+          "line": 177,
+          "column": 1
+        },
+        {
+          "title": "a live failure (fault instance) is announced as an alert, then is plain content after a reload",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 180000,
+              "annotations": [
+                {
+                  "type": "skip",
+                  "description": "set QA_FAULT_URL to a QA app started with TT_ROBOTICS_FAULT=process (DECISIONS 17)",
+                  "location": {
+                    "file": "/home/jashan/tacit-wt/v3-qa/web/e2e/v2/pipeline.qa.ts",
+                    "line": 211,
+                    "column": 8
+                  }
+                }
+              ],
+              "expectedStatus": "skipped",
+              "projectId": "dark",
+              "projectName": "dark",
+              "results": [
+                {
+                  "workerIndex": 2,
+                  "parallelIndex": 1,
+                  "status": "skipped",
+                  "duration": 46,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-14T20:32:00.473Z",
+                  "annotations": [
+                    {
+                      "type": "skip",
+                      "description": "set QA_FAULT_URL to a QA app started with TT_ROBOTICS_FAULT=process (DECISIONS 17)",
+                      "location": {
+                        "file": "/home/jashan/tacit-wt/v3-qa/web/e2e/v2/pipeline.qa.ts",
+                        "line": 211,
+                        "column": 8
+                      }
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "skipped"
+            }
+          ],
+          "id": "9a540b4dc01036b87246-536263924657ab1d1d60",
+          "file": "pipeline.qa.ts",
+          "line": 209,
+          "column": 1
+        },
+        {
+          "title": "robot results: training curve, simulated validation and evaluation with intervals (§10.10, DECISIONS 7)",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 180000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "dark",
+              "projectName": "dark",
+              "results": [
+                {
+                  "workerIndex": 2,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 1608,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-14T20:32:00.523Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "9a540b4dc01036b87246-01f40ad2849830c3055d",
+          "file": "pipeline.qa.ts",
+          "line": 250,
+          "column": 1
+        }
+      ]
+    },
+    {
+      "title": "primitives.qa.ts",
+      "file": "primitives.qa.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "step panel anatomy, states and actions (§10.3, §10.4)",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 180000,
+              "annotations": [
+                {
+                  "type": "skip",
+                  "description": "the gallery exists only in mock builds",
+                  "location": {
+                    "file": "/home/jashan/tacit-wt/v3-qa/web/e2e/v2/primitives.qa.ts",
+                    "line": 11,
+                    "column": 6
+                  }
+                }
+              ],
+              "expectedStatus": "skipped",
+              "projectId": "light",
+              "projectName": "light",
+              "results": [
+                {
+                  "workerIndex": -1,
+                  "parallelIndex": -1,
+                  "status": "skipped",
+                  "duration": 0,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-14T20:30:43.829Z",
+                  "annotations": [
+                    {
+                      "type": "skip",
+                      "description": "the gallery exists only in mock builds",
+                      "location": {
+                        "file": "/home/jashan/tacit-wt/v3-qa/web/e2e/v2/primitives.qa.ts",
+                        "line": 11,
+                        "column": 6
+                      }
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "skipped"
+            }
+          ],
+          "id": "f48e72a2adcc9de9ea13-f2c1dd5a629299a9f625",
+          "file": "primitives.qa.ts",
+          "line": 15,
+          "column": 1
+        },
+        {
+          "title": "checklist, progress and log follow tt-cli (§10.7, §10.8)",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 180000,
+              "annotations": [
+                {
+                  "type": "skip",
+                  "description": "the gallery exists only in mock builds",
+                  "location": {
+                    "file": "/home/jashan/tacit-wt/v3-qa/web/e2e/v2/primitives.qa.ts",
+                    "line": 11,
+                    "column": 6
+                  }
+                }
+              ],
+              "expectedStatus": "skipped",
+              "projectId": "light",
+              "projectName": "light",
+              "results": [
+                {
+                  "workerIndex": -1,
+                  "parallelIndex": -1,
+                  "status": "skipped",
+                  "duration": 0,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-14T20:30:43.829Z",
+                  "annotations": [
+                    {
+                      "type": "skip",
+                      "description": "the gallery exists only in mock builds",
+                      "location": {
+                        "file": "/home/jashan/tacit-wt/v3-qa/web/e2e/v2/primitives.qa.ts",
+                        "line": 11,
+                        "column": 6
+                      }
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "skipped"
+            }
+          ],
+          "id": "f48e72a2adcc9de9ea13-aaeba81faf6a8f421fd6",
+          "file": "primitives.qa.ts",
+          "line": 58,
+          "column": 1
+        },
+        {
+          "title": "failure card: cause, evidence, consequence, at most two buttons, no alert on load (§10.9)",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 180000,
+              "annotations": [
+                {
+                  "type": "skip",
+                  "description": "the gallery exists only in mock builds",
+                  "location": {
+                    "file": "/home/jashan/tacit-wt/v3-qa/web/e2e/v2/primitives.qa.ts",
+                    "line": 11,
+                    "column": 6
+                  }
+                }
+              ],
+              "expectedStatus": "skipped",
+              "projectId": "light",
+              "projectName": "light",
+              "results": [
+                {
+                  "workerIndex": -1,
+                  "parallelIndex": -1,
+                  "status": "skipped",
+                  "duration": 0,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-14T20:30:43.829Z",
+                  "annotations": [
+                    {
+                      "type": "skip",
+                      "description": "the gallery exists only in mock builds",
+                      "location": {
+                        "file": "/home/jashan/tacit-wt/v3-qa/web/e2e/v2/primitives.qa.ts",
+                        "line": 11,
+                        "column": 6
+                      }
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "skipped"
+            }
+          ],
+          "id": "f48e72a2adcc9de9ea13-9474b9b51bca049453ce",
+          "file": "primitives.qa.ts",
+          "line": 81,
+          "column": 1
+        },
+        {
+          "title": "editing a parameter previews the command and says the job shows the exact one (§10.2, DECISIONS 25)",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 180000,
+              "annotations": [
+                {
+                  "type": "skip",
+                  "description": "the gallery exists only in mock builds",
+                  "location": {
+                    "file": "/home/jashan/tacit-wt/v3-qa/web/e2e/v2/primitives.qa.ts",
+                    "line": 11,
+                    "column": 6
+                  }
+                }
+              ],
+              "expectedStatus": "skipped",
+              "projectId": "light",
+              "projectName": "light",
+              "results": [
+                {
+                  "workerIndex": -1,
+                  "parallelIndex": -1,
+                  "status": "skipped",
+                  "duration": 0,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-14T20:30:43.829Z",
+                  "annotations": [
+                    {
+                      "type": "skip",
+                      "description": "the gallery exists only in mock builds",
+                      "location": {
+                        "file": "/home/jashan/tacit-wt/v3-qa/web/e2e/v2/primitives.qa.ts",
+                        "line": 11,
+                        "column": 6
+                      }
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "skipped"
+            }
+          ],
+          "id": "f48e72a2adcc9de9ea13-c11ab7b432349d923e5f",
+          "file": "primitives.qa.ts",
+          "line": 94,
+          "column": 1
+        },
+        {
+          "title": "gallery command block copies on localhost and over plain HTTP",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 180000,
+              "annotations": [
+                {
+                  "type": "skip",
+                  "description": "the gallery exists only in mock builds",
+                  "location": {
+                    "file": "/home/jashan/tacit-wt/v3-qa/web/e2e/v2/primitives.qa.ts",
+                    "line": 11,
+                    "column": 6
+                  }
+                }
+              ],
+              "expectedStatus": "skipped",
+              "projectId": "light",
+              "projectName": "light",
+              "results": [
+                {
+                  "workerIndex": -1,
+                  "parallelIndex": -1,
+                  "status": "skipped",
+                  "duration": 0,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-14T20:30:43.829Z",
+                  "annotations": [
+                    {
+                      "type": "skip",
+                      "description": "the gallery exists only in mock builds",
+                      "location": {
+                        "file": "/home/jashan/tacit-wt/v3-qa/web/e2e/v2/primitives.qa.ts",
+                        "line": 11,
+                        "column": 6
+                      }
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "skipped"
+            }
+          ],
+          "id": "f48e72a2adcc9de9ea13-c369e12ec2c88d8cf6a6",
+          "file": "primitives.qa.ts",
+          "line": 112,
+          "column": 1
+        },
+        {
+          "title": "step panel anatomy, states and actions (§10.3, §10.4)",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 180000,
+              "annotations": [
+                {
+                  "type": "skip",
+                  "description": "the gallery exists only in mock builds",
+                  "location": {
+                    "file": "/home/jashan/tacit-wt/v3-qa/web/e2e/v2/primitives.qa.ts",
+                    "line": 11,
+                    "column": 6
+                  }
+                }
+              ],
+              "expectedStatus": "skipped",
+              "projectId": "dark",
+              "projectName": "dark",
+              "results": [
+                {
+                  "workerIndex": -1,
+                  "parallelIndex": -1,
+                  "status": "skipped",
+                  "duration": 0,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-14T20:31:54.805Z",
+                  "annotations": [
+                    {
+                      "type": "skip",
+                      "description": "the gallery exists only in mock builds",
+                      "location": {
+                        "file": "/home/jashan/tacit-wt/v3-qa/web/e2e/v2/primitives.qa.ts",
+                        "line": 11,
+                        "column": 6
+                      }
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "skipped"
+            }
+          ],
+          "id": "f48e72a2adcc9de9ea13-1c013a6668b494c0d533",
+          "file": "primitives.qa.ts",
+          "line": 15,
+          "column": 1
+        },
+        {
+          "title": "checklist, progress and log follow tt-cli (§10.7, §10.8)",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 180000,
+              "annotations": [
+                {
+                  "type": "skip",
+                  "description": "the gallery exists only in mock builds",
+                  "location": {
+                    "file": "/home/jashan/tacit-wt/v3-qa/web/e2e/v2/primitives.qa.ts",
+                    "line": 11,
+                    "column": 6
+                  }
+                }
+              ],
+              "expectedStatus": "skipped",
+              "projectId": "dark",
+              "projectName": "dark",
+              "results": [
+                {
+                  "workerIndex": -1,
+                  "parallelIndex": -1,
+                  "status": "skipped",
+                  "duration": 0,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-14T20:31:54.805Z",
+                  "annotations": [
+                    {
+                      "type": "skip",
+                      "description": "the gallery exists only in mock builds",
+                      "location": {
+                        "file": "/home/jashan/tacit-wt/v3-qa/web/e2e/v2/primitives.qa.ts",
+                        "line": 11,
+                        "column": 6
+                      }
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "skipped"
+            }
+          ],
+          "id": "f48e72a2adcc9de9ea13-4eaf636d4d20b205bbc1",
+          "file": "primitives.qa.ts",
+          "line": 58,
+          "column": 1
+        },
+        {
+          "title": "failure card: cause, evidence, consequence, at most two buttons, no alert on load (§10.9)",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 180000,
+              "annotations": [
+                {
+                  "type": "skip",
+                  "description": "the gallery exists only in mock builds",
+                  "location": {
+                    "file": "/home/jashan/tacit-wt/v3-qa/web/e2e/v2/primitives.qa.ts",
+                    "line": 11,
+                    "column": 6
+                  }
+                }
+              ],
+              "expectedStatus": "skipped",
+              "projectId": "dark",
+              "projectName": "dark",
+              "results": [
+                {
+                  "workerIndex": -1,
+                  "parallelIndex": -1,
+                  "status": "skipped",
+                  "duration": 0,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-14T20:31:54.805Z",
+                  "annotations": [
+                    {
+                      "type": "skip",
+                      "description": "the gallery exists only in mock builds",
+                      "location": {
+                        "file": "/home/jashan/tacit-wt/v3-qa/web/e2e/v2/primitives.qa.ts",
+                        "line": 11,
+                        "column": 6
+                      }
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "skipped"
+            }
+          ],
+          "id": "f48e72a2adcc9de9ea13-68a85c41f5e392cf8698",
+          "file": "primitives.qa.ts",
+          "line": 81,
+          "column": 1
+        },
+        {
+          "title": "editing a parameter previews the command and says the job shows the exact one (§10.2, DECISIONS 25)",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 180000,
+              "annotations": [
+                {
+                  "type": "skip",
+                  "description": "the gallery exists only in mock builds",
+                  "location": {
+                    "file": "/home/jashan/tacit-wt/v3-qa/web/e2e/v2/primitives.qa.ts",
+                    "line": 11,
+                    "column": 6
+                  }
+                }
+              ],
+              "expectedStatus": "skipped",
+              "projectId": "dark",
+              "projectName": "dark",
+              "results": [
+                {
+                  "workerIndex": -1,
+                  "parallelIndex": -1,
+                  "status": "skipped",
+                  "duration": 0,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-14T20:31:54.805Z",
+                  "annotations": [
+                    {
+                      "type": "skip",
+                      "description": "the gallery exists only in mock builds",
+                      "location": {
+                        "file": "/home/jashan/tacit-wt/v3-qa/web/e2e/v2/primitives.qa.ts",
+                        "line": 11,
+                        "column": 6
+                      }
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "skipped"
+            }
+          ],
+          "id": "f48e72a2adcc9de9ea13-3646663ad72d3ba0283b",
+          "file": "primitives.qa.ts",
+          "line": 94,
+          "column": 1
+        },
+        {
+          "title": "gallery command block copies on localhost and over plain HTTP",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 180000,
+              "annotations": [
+                {
+                  "type": "skip",
+                  "description": "the gallery exists only in mock builds",
+                  "location": {
+                    "file": "/home/jashan/tacit-wt/v3-qa/web/e2e/v2/primitives.qa.ts",
+                    "line": 11,
+                    "column": 6
+                  }
+                }
+              ],
+              "expectedStatus": "skipped",
+              "projectId": "dark",
+              "projectName": "dark",
+              "results": [
+                {
+                  "workerIndex": -1,
+                  "parallelIndex": -1,
+                  "status": "skipped",
+                  "duration": 0,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-14T20:31:54.805Z",
+                  "annotations": [
+                    {
+                      "type": "skip",
+                      "description": "the gallery exists only in mock builds",
+                      "location": {
+                        "file": "/home/jashan/tacit-wt/v3-qa/web/e2e/v2/primitives.qa.ts",
+                        "line": 11,
+                        "column": 6
+                      }
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "skipped"
+            }
+          ],
+          "id": "f48e72a2adcc9de9ea13-bfac00c3232b9c273148",
+          "file": "primitives.qa.ts",
+          "line": 112,
+          "column": 1
+        }
+      ]
+    },
+    {
+      "title": "shell.qa.ts",
+      "file": "shell.qa.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "route /: landmarks, title, axe, no overflow",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 180000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "light",
+              "projectName": "light",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 4835,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-14T20:30:43.834Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "45a9d8ff57fb8348688c-ca40d7746503b4e5776f",
+          "file": "shell.qa.ts",
+          "line": 12,
+          "column": 3
+        },
+        {
+          "title": "route /skills: landmarks, title, axe, no overflow",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 180000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "light",
+              "projectName": "light",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 3046,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-14T20:30:48.673Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "45a9d8ff57fb8348688c-2ff8a0225b9b5be40066",
+          "file": "shell.qa.ts",
+          "line": 12,
+          "column": 3
+        },
+        {
+          "title": "route /new: landmarks, title, axe, no overflow",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 180000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "light",
+              "projectName": "light",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 2979,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-14T20:30:51.723Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "45a9d8ff57fb8348688c-630189bda4b0c06b1239",
+          "file": "shell.qa.ts",
+          "line": 12,
+          "column": 3
+        },
+        {
+          "title": "route :skill: landmarks, title, axe, no overflow",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 180000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "light",
+              "projectName": "light",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 4114,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-14T20:30:54.706Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "45a9d8ff57fb8348688c-6744e21b75e6a8def14e",
+          "file": "shell.qa.ts",
+          "line": 12,
+          "column": 3
+        },
+        {
+          "title": "route /lessons: landmarks, title, axe, no overflow",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 180000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "light",
+              "projectName": "light",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 3258,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-14T20:30:58.824Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "45a9d8ff57fb8348688c-14e7dbae3e4abfe4bc25",
+          "file": "shell.qa.ts",
+          "line": 12,
+          "column": 3
+        },
+        {
+          "title": "route :lesson: landmarks, title, axe, no overflow",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 180000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "light",
+              "projectName": "light",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 4258,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-14T20:31:02.086Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "45a9d8ff57fb8348688c-fa246633d19aacfd0226",
+          "file": "shell.qa.ts",
+          "line": 12,
+          "column": 3
+        },
+        {
+          "title": "route /runs: landmarks, title, axe, no overflow",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 180000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "light",
+              "projectName": "light",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 3654,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-14T20:31:06.348Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "45a9d8ff57fb8348688c-32a523835cb056e75250",
+          "file": "shell.qa.ts",
+          "line": 12,
+          "column": 3
+        },
+        {
+          "title": "route /box: landmarks, title, axe, no overflow",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 180000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "light",
+              "projectName": "light",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 2478,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-14T20:31:10.006Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "45a9d8ff57fb8348688c-246f075d7ca0ddd60c04",
+          "file": "shell.qa.ts",
+          "line": 12,
+          "column": 3
+        },
+        {
+          "title": "skip link is the first focusable element and lands on main",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 180000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "light",
+              "projectName": "light",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 315,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-14T20:31:12.488Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "45a9d8ff57fb8348688c-abd6902ed5978bb57e1d",
+          "file": "shell.qa.ts",
+          "line": 41,
+          "column": 1
+        },
+        {
+          "title": "sidebar: New skill on top, workspace links with aria-current, Settings at the bottom",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 180000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "light",
+              "projectName": "light",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 588,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-14T20:31:12.810Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "45a9d8ff57fb8348688c-026859d4a963b8e0717d",
+          "file": "shell.qa.ts",
+          "line": 50,
+          "column": 1
+        },
+        {
+          "title": "sidebar collapses, is persisted, and hides the recents from the DOM",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 180000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "light",
+              "projectName": "light",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 1246,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-14T20:31:13.409Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "45a9d8ff57fb8348688c-4a77569def29d86b1888",
+          "file": "shell.qa.ts",
+          "line": 66,
+          "column": 1
+        },
+        {
+          "title": "Settings is a modal with General, Box, Data and About; Escape closes it",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 180000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "light",
+              "projectName": "light",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 1106,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-14T20:31:14.662Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "45a9d8ff57fb8348688c-910681b7bdbc1b6e7027",
+          "file": "shell.qa.ts",
+          "line": 81,
+          "column": 1
+        },
+        {
+          "title": "redirect /studio",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 180000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "light",
+              "projectName": "light",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 172,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-14T20:31:15.772Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "45a9d8ff57fb8348688c-7710c252eaf3c6a97202",
+          "file": "shell.qa.ts",
+          "line": 96,
+          "column": 3
+        },
+        {
+          "title": "redirect /models",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 180000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "light",
+              "projectName": "light",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 183,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-14T20:31:15.948Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "45a9d8ff57fb8348688c-a4e2c9276d50c0e19abf",
+          "file": "shell.qa.ts",
+          "line": 96,
+          "column": 3
+        },
+        {
+          "title": "redirect /learn",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 180000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "light",
+              "projectName": "light",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 210,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-14T20:31:16.136Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "45a9d8ff57fb8348688c-138664705c62bd878ff0",
+          "file": "shell.qa.ts",
+          "line": 96,
+          "column": 3
+        },
+        {
+          "title": "redirect /team",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 180000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "light",
+              "projectName": "light",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 194,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-14T20:31:16.351Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "45a9d8ff57fb8348688c-db0146e73a1d8472a6d6",
+          "file": "shell.qa.ts",
+          "line": 96,
+          "column": 3
+        },
+        {
+          "title": "redirect /robot",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 180000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "light",
+              "projectName": "light",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 195,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-14T20:31:16.549Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "45a9d8ff57fb8348688c-013eba5b3a266df328d3",
+          "file": "shell.qa.ts",
+          "line": 96,
+          "column": 3
+        },
+        {
+          "title": "redirect /exchange",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 180000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "light",
+              "projectName": "light",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 178,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-14T20:31:16.749Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "45a9d8ff57fb8348688c-78d5d1663ac1b7d0d603",
+          "file": "shell.qa.ts",
+          "line": 96,
+          "column": 3
+        },
+        {
+          "title": "redirect /library",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 180000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "light",
+              "projectName": "light",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 181,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-14T20:31:16.930Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "45a9d8ff57fb8348688c-aafbe7facfcf5806fe10",
+          "file": "shell.qa.ts",
+          "line": 96,
+          "column": 3
+        },
+        {
+          "title": "redirect /earnings",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 180000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "light",
+              "projectName": "light",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 195,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-14T20:31:17.116Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "45a9d8ff57fb8348688c-ed5b3557bf2b1a55c40d",
+          "file": "shell.qa.ts",
+          "line": 96,
+          "column": 3
+        },
+        {
+          "title": "redirect /home",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 180000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "light",
+              "projectName": "light",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 185,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-14T20:31:17.316Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "45a9d8ff57fb8348688c-0123662e431e7888cdd2",
+          "file": "shell.qa.ts",
+          "line": 96,
+          "column": 3
+        },
+        {
+          "title": "an unknown route shows Page not found with a way back",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 180000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "light",
+              "projectName": "light",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 472,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-14T20:31:17.505Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "45a9d8ff57fb8348688c-481a48f72fb8579d42d4",
+          "file": "shell.qa.ts",
+          "line": 102,
+          "column": 1
+        },
+        {
+          "title": "shell states for the review: drawer, box menu, Settings, collapsed rail",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 180000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "light",
+              "projectName": "light",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 2742,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-14T20:31:17.982Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "45a9d8ff57fb8348688c-535ffbfca8307b79e465",
+          "file": "shell.qa.ts",
+          "line": 108,
+          "column": 1
+        },
+        {
+          "title": "route /: landmarks, title, axe, no overflow",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 180000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "dark",
+              "projectName": "dark",
+              "results": [
+                {
+                  "workerIndex": 3,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 4208,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-14T20:31:54.809Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "45a9d8ff57fb8348688c-bc732c5ed9e7b0a797f1",
+          "file": "shell.qa.ts",
+          "line": 12,
+          "column": 3
+        },
+        {
+          "title": "route /skills: landmarks, title, axe, no overflow",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 180000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "dark",
+              "projectName": "dark",
+              "results": [
+                {
+                  "workerIndex": 3,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 3029,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-14T20:31:59.021Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "45a9d8ff57fb8348688c-d3706195d22c1aa34568",
+          "file": "shell.qa.ts",
+          "line": 12,
+          "column": 3
+        },
+        {
+          "title": "route /new: landmarks, title, axe, no overflow",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 180000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "dark",
+              "projectName": "dark",
+              "results": [
+                {
+                  "workerIndex": 3,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 2945,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-14T20:32:02.054Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "45a9d8ff57fb8348688c-71a3641ba5a2a3b3578e",
+          "file": "shell.qa.ts",
+          "line": 12,
+          "column": 3
+        },
+        {
+          "title": "route :skill: landmarks, title, axe, no overflow",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 180000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "dark",
+              "projectName": "dark",
+              "results": [
+                {
+                  "workerIndex": 3,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 4046,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-14T20:32:05.003Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "45a9d8ff57fb8348688c-97e670b11c0191849c37",
+          "file": "shell.qa.ts",
+          "line": 12,
+          "column": 3
+        },
+        {
+          "title": "route /lessons: landmarks, title, axe, no overflow",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 180000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "dark",
+              "projectName": "dark",
+              "results": [
+                {
+                  "workerIndex": 3,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 3157,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-14T20:32:09.052Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "45a9d8ff57fb8348688c-27fb15719d798439c405",
+          "file": "shell.qa.ts",
+          "line": 12,
+          "column": 3
+        },
+        {
+          "title": "route :lesson: landmarks, title, axe, no overflow",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 180000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "dark",
+              "projectName": "dark",
+              "results": [
+                {
+                  "workerIndex": 3,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 4077,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-14T20:32:12.213Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "45a9d8ff57fb8348688c-760c3f5e62f95237c87f",
+          "file": "shell.qa.ts",
+          "line": 12,
+          "column": 3
+        },
+        {
+          "title": "route /runs: landmarks, title, axe, no overflow",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 180000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "dark",
+              "projectName": "dark",
+              "results": [
+                {
+                  "workerIndex": 3,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 3422,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-14T20:32:16.295Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "45a9d8ff57fb8348688c-b1c35225682e89c84622",
+          "file": "shell.qa.ts",
+          "line": 12,
+          "column": 3
+        },
+        {
+          "title": "route /box: landmarks, title, axe, no overflow",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 180000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "dark",
+              "projectName": "dark",
+              "results": [
+                {
+                  "workerIndex": 3,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 2293,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-14T20:32:19.720Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "45a9d8ff57fb8348688c-79bcc4978704ffb15f3d",
+          "file": "shell.qa.ts",
+          "line": 12,
+          "column": 3
+        },
+        {
+          "title": "skip link is the first focusable element and lands on main",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 180000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "dark",
+              "projectName": "dark",
+              "results": [
+                {
+                  "workerIndex": 3,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 177,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-14T20:32:22.017Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "45a9d8ff57fb8348688c-570367315eeb71e3f883",
+          "file": "shell.qa.ts",
+          "line": 41,
+          "column": 1
+        },
+        {
+          "title": "sidebar: New skill on top, workspace links with aria-current, Settings at the bottom",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 180000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "dark",
+              "projectName": "dark",
+              "results": [
+                {
+                  "workerIndex": 3,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 174,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-14T20:32:22.198Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "45a9d8ff57fb8348688c-8207fc43deca57b4f196",
+          "file": "shell.qa.ts",
+          "line": 50,
+          "column": 1
+        },
+        {
+          "title": "sidebar collapses, is persisted, and hides the recents from the DOM",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 180000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "dark",
+              "projectName": "dark",
+              "results": [
+                {
+                  "workerIndex": 3,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 786,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-14T20:32:22.376Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "45a9d8ff57fb8348688c-db1771d67647bde7461d",
+          "file": "shell.qa.ts",
+          "line": 66,
+          "column": 1
+        },
+        {
+          "title": "Settings is a modal with General, Box, Data and About; Escape closes it",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 180000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "dark",
+              "projectName": "dark",
+              "results": [
+                {
+                  "workerIndex": 3,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 996,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-14T20:32:23.166Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "45a9d8ff57fb8348688c-f75719bb65403e2e35d8",
+          "file": "shell.qa.ts",
+          "line": 81,
+          "column": 1
+        },
+        {
+          "title": "redirect /studio",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 180000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "dark",
+              "projectName": "dark",
+              "results": [
+                {
+                  "workerIndex": 3,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 155,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-14T20:32:24.165Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "45a9d8ff57fb8348688c-7d213d561b4462628579",
+          "file": "shell.qa.ts",
+          "line": 96,
+          "column": 3
+        },
+        {
+          "title": "redirect /models",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 180000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "dark",
+              "projectName": "dark",
+              "results": [
+                {
+                  "workerIndex": 3,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 147,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-14T20:32:24.326Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "45a9d8ff57fb8348688c-9a1c24bf765703ec43cb",
+          "file": "shell.qa.ts",
+          "line": 96,
+          "column": 3
+        },
+        {
+          "title": "redirect /learn",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 180000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "dark",
+              "projectName": "dark",
+              "results": [
+                {
+                  "workerIndex": 3,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 145,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-14T20:32:24.477Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "45a9d8ff57fb8348688c-3338aa69a180ef1006f2",
+          "file": "shell.qa.ts",
+          "line": 96,
+          "column": 3
+        },
+        {
+          "title": "redirect /team",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 180000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "dark",
+              "projectName": "dark",
+              "results": [
+                {
+                  "workerIndex": 3,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 146,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-14T20:32:24.627Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "45a9d8ff57fb8348688c-277cff5cdfc7fe9d9587",
+          "file": "shell.qa.ts",
+          "line": 96,
+          "column": 3
+        },
+        {
+          "title": "redirect /robot",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 180000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "dark",
+              "projectName": "dark",
+              "results": [
+                {
+                  "workerIndex": 3,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 166,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-14T20:32:24.776Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "45a9d8ff57fb8348688c-bccfa2364dc4a90af7d2",
+          "file": "shell.qa.ts",
+          "line": 96,
+          "column": 3
+        },
+        {
+          "title": "redirect /exchange",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 180000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "dark",
+              "projectName": "dark",
+              "results": [
+                {
+                  "workerIndex": 3,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 160,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-14T20:32:24.945Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "45a9d8ff57fb8348688c-4e5430aa613f120e6672",
+          "file": "shell.qa.ts",
+          "line": 96,
+          "column": 3
+        },
+        {
+          "title": "redirect /library",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 180000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "dark",
+              "projectName": "dark",
+              "results": [
+                {
+                  "workerIndex": 3,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 146,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-14T20:32:25.109Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "45a9d8ff57fb8348688c-d3c0f1466bc23578b945",
+          "file": "shell.qa.ts",
+          "line": 96,
+          "column": 3
+        },
+        {
+          "title": "redirect /earnings",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 180000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "dark",
+              "projectName": "dark",
+              "results": [
+                {
+                  "workerIndex": 3,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 147,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-14T20:32:25.258Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "45a9d8ff57fb8348688c-a502c5ff08e64dbe331b",
+          "file": "shell.qa.ts",
+          "line": 96,
+          "column": 3
+        },
+        {
+          "title": "redirect /home",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 180000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "dark",
+              "projectName": "dark",
+              "results": [
+                {
+                  "workerIndex": 3,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 146,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-14T20:32:25.409Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "45a9d8ff57fb8348688c-cc9bb17417fe0af8b202",
+          "file": "shell.qa.ts",
+          "line": 96,
+          "column": 3
+        },
+        {
+          "title": "an unknown route shows Page not found with a way back",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 180000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "dark",
+              "projectName": "dark",
+              "results": [
+                {
+                  "workerIndex": 3,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 414,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-14T20:32:25.558Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "45a9d8ff57fb8348688c-4a940d8940eee0338038",
+          "file": "shell.qa.ts",
+          "line": 102,
+          "column": 1
+        },
+        {
+          "title": "shell states for the review: drawer, box menu, Settings, collapsed rail",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 180000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "dark",
+              "projectName": "dark",
+              "results": [
+                {
+                  "workerIndex": 3,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 2427,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-14T20:32:25.975Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "45a9d8ff57fb8348688c-732e0a7445d882517454",
+          "file": "shell.qa.ts",
+          "line": 108,
+          "column": 1
+        }
+      ]
+    },
+    {
+      "title": "skilltabs.qa.ts",
+      "file": "skilltabs.qa.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "Skill → Lesson: video with overlay chips, steps with their why, work instruction, quiz, open as a trainee",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 180000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "light",
+              "projectName": "light",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 5886,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-14T20:31:20.735Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "e58a80d89c0f40de48dd-2e4fb0fb076732cf0ff0",
+          "file": "skilltabs.qa.ts",
+          "line": 35,
+          "column": 1
+        },
+        {
+          "title": "Skill → Audit: a step panel with the upload, the worker’s name and the exact command; past audits below",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 180000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "light",
+              "projectName": "light",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 6002,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-14T20:31:26.629Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "e58a80d89c0f40de48dd-9998cddc15c41f7a344c",
+          "file": "skilltabs.qa.ts",
+          "line": 75,
+          "column": 1
+        },
+        {
+          "title": "Settings: General, Box, Data and About as the brief lists them",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 180000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "light",
+              "projectName": "light",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 1586,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-14T20:31:32.636Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "e58a80d89c0f40de48dd-8ca3bdd25d5c622249a2",
+          "file": "skilltabs.qa.ts",
+          "line": 101,
+          "column": 1
+        },
+        {
+          "title": "Skill → Lesson: video with overlay chips, steps with their why, work instruction, quiz, open as a trainee",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 180000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "dark",
+              "projectName": "dark",
+              "results": [
+                {
+                  "workerIndex": 2,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 2625,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-14T20:32:02.140Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "e58a80d89c0f40de48dd-841fb0092f14efab6229",
+          "file": "skilltabs.qa.ts",
+          "line": 35,
+          "column": 1
+        },
+        {
+          "title": "Skill → Audit: a step panel with the upload, the worker’s name and the exact command; past audits below",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 180000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "dark",
+              "projectName": "dark",
+              "results": [
+                {
+                  "workerIndex": 2,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 3210,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-14T20:32:04.769Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "e58a80d89c0f40de48dd-710f51f488e42e1a65f9",
+          "file": "skilltabs.qa.ts",
+          "line": 75,
+          "column": 1
+        },
+        {
+          "title": "Settings: General, Box, Data and About as the brief lists them",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 180000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "dark",
+              "projectName": "dark",
+              "results": [
+                {
+                  "workerIndex": 2,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 1424,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-14T20:32:07.982Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "e58a80d89c0f40de48dd-e2e79c2bb2f1d5169f69",
+          "file": "skilltabs.qa.ts",
+          "line": 101,
+          "column": 1
+        }
+      ]
+    },
+    {
+      "title": "walkthrough.qa.ts",
+      "file": "walkthrough.qa.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "walkthrough: from the skills list to a lesson and a robot-ready policy, with the command behind every step",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 600000,
+              "annotations": [
+                {
+                  "type": "skip",
+                  "description": "records only with QA_WALKTHROUGH=1",
+                  "location": {
+                    "file": "/home/jashan/tacit-wt/v3-qa/web/e2e/v2/walkthrough.qa.ts",
+                    "line": 18,
+                    "column": 6
+                  }
+                }
+              ],
+              "expectedStatus": "skipped",
+              "projectId": "light",
+              "projectName": "light",
+              "results": [
+                {
+                  "workerIndex": -1,
+                  "parallelIndex": -1,
+                  "status": "skipped",
+                  "duration": 0,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-14T20:31:34.275Z",
+                  "annotations": [
+                    {
+                      "type": "skip",
+                      "description": "records only with QA_WALKTHROUGH=1",
+                      "location": {
+                        "file": "/home/jashan/tacit-wt/v3-qa/web/e2e/v2/walkthrough.qa.ts",
+                        "line": 18,
+                        "column": 6
+                      }
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "skipped"
+            }
+          ],
+          "id": "efc88a06c4206430208a-df6bc501653de042d28a",
+          "file": "walkthrough.qa.ts",
+          "line": 60,
+          "column": 1
+        },
+        {
+          "title": "walkthrough: from the skills list to a lesson and a robot-ready policy, with the command behind every step",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 600000,
+              "annotations": [
+                {
+                  "type": "skip",
+                  "description": "records only with QA_WALKTHROUGH=1",
+                  "location": {
+                    "file": "/home/jashan/tacit-wt/v3-qa/web/e2e/v2/walkthrough.qa.ts",
+                    "line": 18,
+                    "column": 6
+                  }
+                }
+              ],
+              "expectedStatus": "skipped",
+              "projectId": "dark",
+              "projectName": "dark",
+              "results": [
+                {
+                  "workerIndex": -1,
+                  "parallelIndex": -1,
+                  "status": "skipped",
+                  "duration": 0,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-14T20:32:09.458Z",
+                  "annotations": [
+                    {
+                      "type": "skip",
+                      "description": "records only with QA_WALKTHROUGH=1",
+                      "location": {
+                        "file": "/home/jashan/tacit-wt/v3-qa/web/e2e/v2/walkthrough.qa.ts",
+                        "line": 18,
+                        "column": 6
+                      }
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "skipped"
+            }
+          ],
+          "id": "efc88a06c4206430208a-34db26447ade274c1136",
+          "file": "walkthrough.qa.ts",
+          "line": 60,
+          "column": 1
+        }
+      ]
+    },
+    {
+      "title": "watch.qa.ts",
+      "file": "watch.qa.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "Watch: a failed evaluated episode replays and the backend says it is the one that was counted",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 180000,
+              "annotations": [
+                {
+                  "type": "skip",
+                  "description": "set QA_SKILL_ID to a skill whose evaluation has finished",
+                  "location": {
+                    "file": "/home/jashan/tacit-wt/v3-qa/web/e2e/v2/watch.qa.ts",
+                    "line": 15,
+                    "column": 8
+                  }
+                }
+              ],
+              "expectedStatus": "skipped",
+              "projectId": "light",
+              "projectName": "light",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 1,
+                  "status": "skipped",
+                  "duration": 42,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-14T20:31:34.229Z",
+                  "annotations": [
+                    {
+                      "type": "skip",
+                      "description": "set QA_SKILL_ID to a skill whose evaluation has finished",
+                      "location": {
+                        "file": "/home/jashan/tacit-wt/v3-qa/web/e2e/v2/watch.qa.ts",
+                        "line": 15,
+                        "column": 8
+                      }
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "skipped"
+            }
+          ],
+          "id": "4efa223348da395a5150-988a0fb772df54ac2ae3",
+          "file": "watch.qa.ts",
+          "line": 12,
+          "column": 1
+        },
+        {
+          "title": "Watch: a failed evaluated episode replays and the backend says it is the one that was counted",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 180000,
+              "annotations": [
+                {
+                  "type": "skip",
+                  "description": "set QA_SKILL_ID to a skill whose evaluation has finished",
+                  "location": {
+                    "file": "/home/jashan/tacit-wt/v3-qa/web/e2e/v2/watch.qa.ts",
+                    "line": 15,
+                    "column": 8
+                  }
+                }
+              ],
+              "expectedStatus": "skipped",
+              "projectId": "dark",
+              "projectName": "dark",
+              "results": [
+                {
+                  "workerIndex": 2,
+                  "parallelIndex": 1,
+                  "status": "skipped",
+                  "duration": 41,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-14T20:32:09.413Z",
+                  "annotations": [
+                    {
+                      "type": "skip",
+                      "description": "set QA_SKILL_ID to a skill whose evaluation has finished",
+                      "location": {
+                        "file": "/home/jashan/tacit-wt/v3-qa/web/e2e/v2/watch.qa.ts",
+                        "line": 15,
+                        "column": 8
+                      }
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "skipped"
+            }
+          ],
+          "id": "4efa223348da395a5150-4eb85b7f318d2e833ffd",
+          "file": "watch.qa.ts",
+          "line": 12,
+          "column": 1
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "stats": {
+    "startTime": "2026-12-14T20:30:16.347Z",
+    "duration": 132114.796,
+    "expected": 97,
+    "skipped": 25,
+    "unexpected": 0,
+    "flaky": 0
+  }
+}

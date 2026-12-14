@@ -1,0 +1,96 @@
+# fresh login shell: Thu Dec 10 20:27:49 UTC 2026  login=yes  load 9.62 14.91 12.92
+
+### 20:27:49  $ tt-robotics sim --help
+                                                                                
+ Usage: tt-robotics sim [OPTIONS] [model]                                       
+                                                                                
+ Run a policy in a simulator: a served policy in a closed loop, or a trained    
+ checkpoint; measure it, film it.                                               
+                                                                                
+╭─ Arguments ──────────────────────────────────────────────────────────────────╮
+│   model      <str>  A served policy to drive the simulated arm: an instance  │
+│                     name from `tt robotics status`, a Hub id or a URL        │
+│                     (default: the one policy that runs).                     │
+╰──────────────────────────────────────────────────────────────────────────────╯
+╭─ Options ────────────────────────────────────────────────────────────────────╮
+│ --checkpoint          <str>                   Play a checkpoint of `train`:  │
+│                                               a run id (tr_…), a run         │
+│                                               directory or a                 │
+│                                               model_<iteration>.pt file.     │
+│ --env                 <str>                   Check an environment served    │
+│                                               over tt_rsl_rl's bridge (Isaac │
+│                                               Lab on a GPU host:             │
+│                                               tcp://HOST:5555): what it      │
+│                                               serves, random steps, the      │
+│                                               round trip.                    │
+│ --steps               <int range> [x>=1]      --env: random steps to check.  │
+│                                               [default: 50]                  │
+│ --task                <str>                   The task of a checkpoint that  │
+│                                               is not in a run directory.     │
+│ --episodes            <int range> [x>=1]      Episodes (default: 1 with a    │
+│                                               served policy, 64 for a        │
+│                                               checkpoint; G1: robots).       │
+│ --seconds             <float range> [x>=0.1]  A served policy: seconds per   │
+│                                               episode (default: the whole    │
+│                                               episode).                      │
+│ --task-check          <bool>                  A served policy: say whether   │
+│                                               the program's tasks were done  │
+│                                               (without it the loop is a      │
+│                                               smoke test).                   │
+│ --requery             <int range> [x>=1]      A served policy: actions       │
+│                                               between queries (default: half │
+│                                               its chunk, at most 8).         │
+│ --sync                <bool>                  A served policy: wait for each │
+│                                               answer instead of pipelining.  │
+│ --seed                <int range> [x>=0]      Seed of the first episode.     │
+│                                               [default: 0]                   │
+│ --no-video            <bool>                  Measure only; no video.        │
+│ --out                 <path>                  Directory for the video and    │
+│                                               the result (default: a new one │
+│                                               under the data directory).     │
+│ --json                <bool>                  Print the result (SimResult)   │
+│                                               as JSON on stdout.             │
+│ --help        -h      <bool>                  Show this message and exit.    │
+╰──────────────────────────────────────────────────────────────────────────────╯
+
+[exit 0]
+
+### 20:27:49  $ tt-robotics sim http://127.0.0.1:21053
+ ✓ Ran TT-Robotics reference policy (CPU) in the Robot Lab's scene for 1 episode  4.4s
+   episode 0: 540/540 control steps (18.0 s simulated), 108 queries (client p50 1.8 ms, server 0.7, device 0.6), 0 holds
+   a smoke test: no task check, so no task success (add --task-check to measure it)
+   video   ~/tacit-wt/v3-train/data/sim/sim_20261210-202750-tt-robotics-reference/tt-robotics-reference.mp4
+   result  ~/tacit-wt/v3-train/data/sim/sim_20261210-202750-tt-robotics-reference/result.json
+[exit 0]
+
+### 20:27:54  $ tt-robotics sim http://127.0.0.1:21053 --task-check --episodes 2 --no-video
+ ✓ Ran TT-Robotics reference policy (CPU) in the Robot Lab's scene for 2 episodes  1.2s
+   episode 0: 540/540 control steps (18.0 s simulated), 108 queries (client p50 0.5 ms, server 0.2, device 0.2), 0 holds
+   task check: 1/1 objects in their targets — done
+   episode 1: 540/540 control steps (18.0 s simulated), 108 queries (client p50 0.5 ms, server 0.2, device 0.1), 0 holds
+   task check: 1/1 objects in their targets — done
+   result  ~/tacit-wt/v3-train/data/sim/sim_20261210-202755-tt-robotics-reference/result.json
+[exit 0]
+
+### 20:27:56  $ tt-robotics sim http://127.0.0.1:21053 --seconds 5 --sync --no-video
+ ✓ Ran TT-Robotics reference policy (CPU) in the Robot Lab's scene for 1 episode  0.8s
+   episode 0: 150/150 control steps (5.0 s simulated), 30 queries (client p50 0.7 ms, server 0.2, device 0.2), 0 holds
+   a smoke test: no task check, so no task success (add --task-check to measure it)
+   result  ~/tacit-wt/v3-train/data/sim/sim_20261210-202757-tt-robotics-reference/result.json
+[exit 0]
+
+### 20:27:57  $ tt-robotics sim xvla-base-p150
+ ✗ Run xvla-base-p150 in the Robot Lab's scene  1.1s
+╭─ ✗ xvla-base-p150 needs what the simulated scene cannot give ────────────────╮
+│                                                                              │
+│  state group 'state' of width 8: the scene supplies joint_position (7),      │
+│  gripper_position (1), eef_9d (9), obs (25); action groups {'actions': 20}:  │
+│  the scene applies joint_position (7) [+ gripper_position (1)] or tcp_delta  │
+│  (3) + yaw_delta (1) + gripper (1)                                           │
+│  Nothing ran.                                                                │
+│  → See what it takes: tt-robotics spec xvla-base-p150                        │
+│                                                                              │
+╰──────────────────────────────────────────────────────────────────────────────╯
+[exit 7]
+
+# done Thu Dec 10 20:27:59 UTC 2026

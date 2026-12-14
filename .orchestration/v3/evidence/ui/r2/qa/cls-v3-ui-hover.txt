@@ -1,0 +1,19 @@
+v3-ui hover=0ms load: CLS 0.1473
+  468 ms +0.1469: section[section-catalog] "ModelsRobot policies from tt's catalog a" | form[policy-by-url] "A policy server tt did not startOpen" | div "9/9 running"
+v3-ui hover=0ms Serve dialog: CLS 0.1176
+  4143 ms +0.1176: ::before ""
+Terminated
+stopped pid 1442954; 8740 listeners: 0
+v3-ui hover=600ms load: CLS 0.1472
+  131 ms +0: div[footer-stats] "Running---CPU---RAM---Temp---" | div "Hardware:---" | #text "Running"
+  552 ms +0.1469: section[section-catalog] "ModelsRobot policies from tt's catalog a" | form[policy-by-url] "A policy server tt did not startOpen" | div "9/9 running"
+v3-ui hover=600ms Serve dialog: CLS 0.1176
+  5051 ms +0.1176: ::before ""
+Terminated
+stopped pid 1445151; 8740 listeners: 0
+v3-ui hover=1500ms load: CLS 0.1472
+  295 ms +0: div[footer-stats] "Running---CPU---RAM---Temp---" | div "Hardware:---" | #text "Running"
+  1125 ms +0.1469: section[section-catalog] "ModelsRobot policies from tt's catalog a" | form[policy-by-url] "A policy server tt did not startOpen" | div "9/9 running"
+v3-ui hover=1500ms Serve dialog: CLS 0.0000
+Terminated
+stopped pid 1448573; 8740 listeners: 0

@@ -1,0 +1,858 @@
+# 686 slice 2 human pass, raw: fresh bash -l, build = ~/tacit-wt/v3-data/.venv/bin/tt-robotics (v3/data fc783f3). Real datasets downloaded read-only to /tmp/claude-1002/hub: lerobot/pusht and lerobot/svla_so101_pickplace (Hugging Face Hub, LeRobot v3.0, AV1 video) and Isaac-GR00T's demo_data/droid_sample (GitHub, GR00T-format LeRobot v2.1 + modality.json). Policies: recordings in tests/fixtures/policy (train's --take-chips window holds chips 0-3). Thu Dec 10 09:22:08 PM UTC 2026
+
+$ tt-robotics dataset validate droid_sample --spec /home/jashan/tacit-wt/v3-data/tests/fixtures/policy/GR00T-N1.7-3B-p150   # 21:22:08Z
+Dataset  droid_sample
+         LeRobot v2.1: 3 episodes, 844 frames, 15 fps; names from 
+meta/modality.json
+Policy   GR00T-N1.7-3B-p150  
+recorded:/home/jashan/tacit-wt/v3-data/tests/fixtures/policy/GR00T-N1.7-3B-p150
+         takes 2 cameras (2 frames each at steps [-15, 0]; width/height 
+1.686-1.814, sides 64-4096 px), 3 state groups and an instruction; returns 3 
+action groups x 40 steps
+
+   FIELD                         DATASET HAS                              
+✗  images.exterior_image_1_left  nothing  missing camera                  
+✗  images.wrist_image_left       nothing  missing camera                  
+✓  state.eef_9d                  observation.state[0:9]: 9 values         
+✓  state.gripper_position        observation.state[9:10]: 1 value         
+✓  state.joint_position          observation.state[10:17]: 7 values       
+✓  instruction                   3 task strings, the longest 50 characters
+✓  actions.eef_9d                action[0:9]: 9 values                    
+✓  actions.gripper_position      action[9:10]: 1 value                    
+✓  actions.joint_position        action[10:17]: 7 values                  
+Not used: observation.images.exterior_1_left, observation.images.wrist_left
+   1 of 3 task strings are empty: those episodes carry no instruction (DROID has such episodes; the policy learns them without one).
+   Not needed to fit the policy: LeRobot's own loader would also want more in meta/info.json, meta/episodes_stats.jsonl, meta/stats.json (statistics and totals; dataset.bookkeeping lists them).
+   The policy takes 2 frames per camera: a request at step t carries steps t-15, t (1 s apart at the dataset's 15 fps).
+╭─ ✗ 2 fields of the dataset do not fit GR00T-N1.7-3B-p150 ────────────────────╮
+│                                                                              │
+│  images.exterior_image_1_left: missing camera; expected 2 frame(s); got      │
+│  nothing named exterior_image_1_left (the dataset's cameras:                 │
+│  observation.images.exterior_1_left, observation.images.wrist_left)          │
+│  images.wrist_image_left: missing camera; expected 2 frame(s); got nothing   │
+│  named wrist_image_left (the dataset's cameras:                              │
+│  observation.images.exterior_1_left, observation.images.wrist_left)          │
+│  → Pair the fields named differently (check the pairs): tt-robotics dataset  │
+│  validate droid_sample --spec                                                │
+│  /home/jashan/tacit-wt/v3-data/tests/fixtures/policy/GR00T-N1.7-3B-p150      │
+│  --map                                                                       │
+│  images.exterior_image_1_left=observation.images.exterior_1_left,images.wri  │
+│  st_image_left=observation.images.wrist_left                                 │
+│  → What the policy takes: tt-robotics spec --recorded                        │
+│  /home/jashan/tacit-wt/v3-data/tests/fixtures/policy/GR00T-N1.7-3B-p150      │
+│                                                                              │
+╰──────────────────────────────────────────────────────────────────────────────╯
+[exit 1]
+
+$ tt-robotics dataset validate droid_sample --spec /home/jashan/tacit-wt/v3-data/tests/fixtures/policy/GR00T-N1.7-3B-p150 --map images.exterior_image_1_left=observation.images.exterior_1_left,images.wrist_image_left=observation.images.wrist_left   # 21:22:10Z
+Dataset  droid_sample
+         LeRobot v2.1: 3 episodes, 844 frames, 15 fps; names from 
+meta/modality.json
+Policy   GR00T-N1.7-3B-p150  
+recorded:/home/jashan/tacit-wt/v3-data/tests/fixtures/policy/GR00T-N1.7-3B-p150
+         takes 2 cameras (2 frames each at steps [-15, 0]; width/height 
+1.686-1.814, sides 64-4096 px), 3 state groups and an instruction; returns 3 
+action groups x 40 steps
+
+   FIELD                         DATASET HAS                                    
+✓  images.exterior_image_1_left  observation.images.exterior_1_left: 320x180    
+                                 video  (--map)                                 
+✓  images.wrist_image_left       observation.images.wrist_left: 320x180 video   
+                                 (--map)                                        
+✓  state.eef_9d                  observation.state[0:9]: 9 values               
+✓  state.gripper_position        observation.state[9:10]: 1 value               
+✓  state.joint_position          observation.state[10:17]: 7 values             
+✓  instruction                   3 task strings, the longest 50 characters      
+✓  actions.eef_9d                action[0:9]: 9 values                          
+✓  actions.gripper_position      action[9:10]: 1 value                          
+✓  actions.joint_position        action[10:17]: 7 values                        
+✓ The dataset fits GR00T-N1.7-3B-p150: every camera, state group, action group 
+and the instruction.
+   1 of 3 task strings are empty: those episodes carry no instruction (DROID has such episodes; the policy learns them without one).
+   Not needed to fit the policy: LeRobot's own loader would also want more in meta/info.json, meta/episodes_stats.jsonl, meta/stats.json (statistics and totals; dataset.bookkeeping lists them).
+   The policy takes 2 frames per camera: a request at step t carries steps t-15, t (1 s apart at the dataset's 15 fps).
+[exit 0]
+
+$ tt-robotics dataset validate svla_so101_pickplace --spec /home/jashan/tacit-wt/v3-data/tests/fixtures/policy/xvla-base-p150   # 21:22:11Z
+Dataset  svla_so101_pickplace
+         LeRobot v3.0: 50 episodes, 11,939 frames, 30 fps; names from feature 
+names
+Policy   xvla-base-p150  
+recorded:/home/jashan/tacit-wt/v3-data/tests/fixtures/policy/xvla-base-p150  
+(contract reduced)
+         takes 3 cameras (sides 8-4096 px), 1 state group and an instruction; 
+returns 1 action group x 30 steps
+
+   FIELD            DATASET HAS                                     
+✗  images.image     nothing  missing camera                         
+✗  images.image2    nothing  missing camera                         
+✗  images.image3    nothing  missing camera                         
+✗  state.state      observation.state: 6 values  wrong state width  
+✓  instruction      1 task string, the longest 40 characters        
+✗  actions.actions  action: 6 values  (only one)  wrong action width
+Not used: observation.images.up, observation.images.side
+╭─ ✗ 5 fields of the dataset do not fit xvla-base-p150 ────────────────────────╮
+│                                                                              │
+│  images.image: missing camera; expected 1 frame(s); got nothing named image  │
+│  (the dataset's cameras: observation.images.up, observation.images.side)     │
+│  images.image2: missing camera; expected 1 frame(s); got nothing named       │
+│  image2 (the dataset's cameras: observation.images.up,                       │
+│  observation.images.side)                                                    │
+│  images.image3: missing camera; expected 1 frame(s); got nothing named       │
+│  image3 (the dataset's cameras: observation.images.up,                       │
+│  observation.images.side)                                                    │
+│  state.state: wrong state width; expected 8; got 6                           │
+│  actions.actions: wrong action width; expected 20; got 6                     │
+│  → Pair the fields named differently (check the pairs): tt-robotics dataset  │
+│  validate svla_so101_pickplace --spec                                        │
+│  /home/jashan/tacit-wt/v3-data/tests/fixtures/policy/xvla-base-p150 --map    │
+│  images.image=observation.images.side                                        │
+│  → What the policy takes: tt-robotics spec --recorded                        │
+│  /home/jashan/tacit-wt/v3-data/tests/fixtures/policy/xvla-base-p150          │
+│                                                                              │
+╰──────────────────────────────────────────────────────────────────────────────╯
+[exit 1]
+
+$ tt-robotics dataset validate pusht --spec /home/jashan/tacit-wt/v3-data/tests/fixtures/policy/GR00T-N1.6-3B-p150 --json   # 21:22:12Z
+╭─ ✗ 10 fields of the dataset do not fit GR00T-N1.6-3B-p150 ───────────────────╮
+│                                                                              │
+│  state.left_arm: missing state group; expected 7 values; got nothing named   │
+│  left_arm (the dataset's state vectors: observation.state (2))               │
+│  state.right_arm: missing state group; expected 7 values; got nothing named  │
+│  right_arm (the dataset's state vectors: observation.state (2))              │
+│  state.left_hand: missing state group; expected 6 values; got nothing named  │
+│  left_hand (the dataset's state vectors: observation.state (2))              │
+│  state.right_hand: missing state group; expected 6 values; got nothing       │
+│  named right_hand (the dataset's state vectors: observation.state (2))       │
+│  state.waist: missing state group; expected 3 values; got nothing named      │
+│  waist (the dataset's state vectors: observation.state (2))                  │
+│  actions.left_arm: missing action group; expected 7 values; got nothing      │
+│  named left_arm (the dataset's action vectors: action (2))                   │
+│  actions.right_arm: missing action group; expected 7 values; got nothing     │
+│  named right_arm (the dataset's action vectors: action (2))                  │
+│  actions.left_hand: missing action group; expected 6 values; got nothing     │
+│  named left_hand (the dataset's action vectors: action (2))                  │
+│  actions.right_hand: missing action group; expected 6 values; got nothing    │
+│  named right_hand (the dataset's action vectors: action (2))                 │
+│  actions.waist: missing action group; expected 3 values; got nothing named   │
+│  waist (the dataset's action vectors: action (2))                            │
+│  → Pair the fields named differently (check the pairs): tt-robotics dataset  │
+│  validate pusht --spec                                                       │
+│  /home/jashan/tacit-wt/v3-data/tests/fixtures/policy/GR00T-N1.6-3B-p150      │
+│  --map state.waist=observation.state                                         │
+│  → What the policy takes: tt-robotics spec --recorded                        │
+│  /home/jashan/tacit-wt/v3-data/tests/fixtures/policy/GR00T-N1.6-3B-p150      │
+│                                                                              │
+╰──────────────────────────────────────────────────────────────────────────────╯
+{
+  "ok": false,
+  "dataset": {
+    "path": "pusht",
+    "summary": "LeRobot v3.0: 206 episodes, 25,650 frames, 10 fps",
+    "format": "lerobot",
+    "version": "v3.0",
+    "episodes": 206,
+    "frames": 25650,
+    "fps": 10.0,
+    "layout": "feature names",
+    "cameras": [
+      {
+        "key": "observation.image",
+        "kind": "camera",
+        "name": "image",
+        "width": 96,
+        "height": 96,
+        "start": null,
+        "end": null,
+        "encoding": "video",
+        "fps": 10.0,
+        "source": "observation.image"
+      }
+    ],
+    "state": [
+      {
+        "key": "observation.state",
+        "kind": "state",
+        "name": "state",
+        "width": 2,
+        "height": null,
+        "start": null,
+        "end": null,
+        "encoding": null,
+        "fps": 10.0,
+        "source": "observation.state"
+      }
+    ],
+    "actions": [
+      {
+        "key": "action",
+        "kind": "action",
+        "name": "action",
+        "width": 2,
+        "height": null,
+        "start": null,
+        "end": null,
+        "encoding": null,
+        "fps": 10.0,
+        "source": "action"
+      }
+    ],
+    "tasks": {
+      "count": 1,
+      "examples": [
+        "Push the T-shaped block onto the T-shaped target."
+      ],
+      "longest_chars": 49
+    },
+    "problems": [],
+    "bookkeeping": [],
+    "ignored": [
+      "next.done",
+      "next.success"
+    ],
+    "notes": []
+  },
+  "policy": {
+    "model": "NVIDIA Isaac GR00T N1.6-3B",
+    "name": "GR00T-N1.6-3B-p150",
+    "url": "recorded:/home/jashan/tacit-wt/v3-data/tests/fixtures/policy/GR00T-N1.6-3B-p150",
+    "contract": "full",
+    "takes": "1 camera (sides 64-4096 px), 5 state groups and an instruction; returns 5 action groups x 16 steps"
+  },
+  "fields": [
+    {
+      "field": "images.ego_view_bg_crop_pad_res256_freq20",
+      "ok": true,
+      "expected": "1 frame; sides 64-4096 px",
+      "found": "observation.image: 96x96 video",
+      "source": "observation.image",
+      "paired": "only one"
+    },
+    {
+      "field": "state.left_arm",
+      "ok": false,
+      "expected": "7 values",
+      "found": "nothing",
+      "source": null,
+      "paired": null
+    },
+    {
+      "field": "state.right_arm",
+      "ok": false,
+      "expected": "7 values",
+      "found": "nothing",
+      "source": null,
+      "paired": null
+    },
+    {
+      "field": "state.left_hand",
+      "ok": false,
+      "expected": "6 values",
+      "found": "nothing",
+      "source": null,
+      "paired": null
+    },
+    {
+      "field": "state.right_hand",
+      "ok": false,
+      "expected": "6 values",
+      "found": "nothing",
+      "source": null,
+      "paired": null
+    },
+    {
+      "field": "state.waist",
+      "ok": false,
+      "expected": "3 values",
+      "found": "nothing",
+      "source": null,
+      "paired": null
+    },
+    {
+      "field": "instruction",
+      "ok": true,
+      "expected": "a task string, at most 2,000 characters",
+      "found": "1 task string, the longest 49 characters",
+      "source": null,
+      "paired": null
+    },
+    {
+      "field": "actions.left_arm",
+      "ok": false,
+      "expected": "7 values per step",
+      "found": "nothing",
+      "source": null,
+      "paired": null
+    },
+    {
+      "field": "actions.right_arm",
+      "ok": false,
+      "expected": "7 values per step",
+      "found": "nothing",
+      "source": null,
+      "paired": null
+    },
+    {
+      "field": "actions.left_hand",
+      "ok": false,
+      "expected": "6 values per step",
+      "found": "nothing",
+      "source": null,
+      "paired": null
+    },
+    {
+      "field": "actions.right_hand",
+      "ok": false,
+      "expected": "6 values per step",
+      "found": "nothing",
+      "source": null,
+      "paired": null
+    },
+    {
+      "field": "actions.waist",
+      "ok": false,
+      "expected": "3 values per step",
+      "found": "nothing",
+      "source": null,
+      "paired": null
+    }
+  ],
+  "errors": [
+    {
+      "field": "state.left_arm",
+      "problem": "missing state group",
+      "expected": "7 values",
+      "got": "nothing named left_arm (the dataset's state vectors: observation.state (2))"
+    },
+    {
+      "field": "state.right_arm",
+      "problem": "missing state group",
+      "expected": "7 values",
+      "got": "nothing named right_arm (the dataset's state vectors: observation.state (2))"
+    },
+    {
+      "field": "state.left_hand",
+      "problem": "missing state group",
+      "expected": "6 values",
+      "got": "nothing named left_hand (the dataset's state vectors: observation.state (2))"
+    },
+    {
+      "field": "state.right_hand",
+      "problem": "missing state group",
+      "expected": "6 values",
+      "got": "nothing named right_hand (the dataset's state vectors: observation.state (2))"
+    },
+    {
+      "field": "state.waist",
+      "problem": "missing state group",
+      "expected": "3 values",
+      "got": "nothing named waist (the dataset's state vectors: observation.state (2))"
+    },
+    {
+      "field": "actions.left_arm",
+      "problem": "missing action group",
+      "expected": "7 values",
+      "got": "nothing named left_arm (the dataset's action vectors: action (2))"
+    },
+    {
+      "field": "actions.right_arm",
+      "problem": "missing action group",
+      "expected": "7 values",
+      "got": "nothing named right_arm (the dataset's action vectors: action (2))"
+    },
+    {
+      "field": "actions.left_hand",
+      "problem": "missing action group",
+      "expected": "6 values",
+      "got": "nothing named left_hand (the dataset's action vectors: action (2))"
+    },
+    {
+      "field": "actions.right_hand",
+      "problem": "missing action group",
+      "expected": "6 values",
+      "got": "nothing named right_hand (the dataset's action vectors: action (2))"
+    },
+    {
+      "field": "actions.waist",
+      "problem": "missing action group",
+      "expected": "3 values",
+      "got": "nothing named waist (the dataset's action vectors: action (2))"
+    }
+  ],
+  "unused": [
+    "observation.state",
+    "action",
+    "next.reward"
+  ],
+  "notes": [],
+  "suggest": [
+    "state.waist=observation.state"
+  ],
+  "command": "tt-robotics dataset validate pusht --spec /home/jashan/tacit-wt/v3-data/tests/fixtures/policy/GR00T-N1.6-3B-p150",
+  "error": {
+    "cause": "10 fields of the dataset do not fit GR00T-N1.6-3B-p150",
+    "detail": "state.left_arm: missing state group; expected 7 values; got nothing named left_arm (the dataset's state vectors: observation.state (2))\nstate.right_arm: missing state group; expected 7 values; got nothing named right_arm (the dataset's state vectors: observation.state (2))\nstate.left_hand: missing state group; expected 6 values; got nothing named left_hand (the dataset's state vectors: observation.state (2))\nstate.right_hand: missing state group; expected 6 values; got nothing named right_hand (the dataset's state vectors: observation.state (2))\nstate.waist: missing state group; expected 3 values; got nothing named waist (the dataset's state vectors: observation.state (2))\nactions.left_arm: missing action group; expected 7 values; got nothing named left_arm (the dataset's action vectors: action (2))\nactions.right_arm: missing action group; expected 7 values; got nothing named right_arm (the dataset's action vectors: action (2))\nactions.left_hand: missing action group; expected 6 values; got nothing named left_hand (the dataset's action vectors: action (2))\nactions.right_hand: missing action group; expected 6 values; got nothing named right_hand (the dataset's action vectors: action (2))\nactions.waist: missing action group; expected 3 values; got nothing named waist (the dataset's action vectors: action (2))",
+    "evidence": "",
+    "consequence": "",
+    "actions": [
+      {
+        "label": "Pair the fields named differently (check the pairs): tt-robotics dataset validate pusht --spec /home/jashan/tacit-wt/v3-data/tests/fixtures/policy/GR00T-N1.6-3B-p150 --map state.waist=observation.state",
+        "kind": "command"
+      },
+      {
+        "label": "What the policy takes: tt-robotics spec --recorded /home/jashan/tacit-wt/v3-data/tests/fixtures/policy/GR00T-N1.6-3B-p150",
+        "kind": "command"
+      }
+    ],
+    "log_path": null
+  }
+}
+[exit 1]
+
+$ tt-robotics dataset convert droid_sample out/droid-bag --to mcap   # 21:22:13Z
+   episode 1: 167 frames
+   episode 2: 266 frames
+   episode 3: 411 frames
+ ✓ Converting droid_sample to mcap  3 episodes, 844 frames  1.3s
+✓ out/droid-bag  ROS 2 bag (MCAP): 3 episodes, 844 frames, 15 fps
+  observation.images.exterior_1_left → /observation/images/exterior_1_left/compressed
+  observation.images.wrist_left → /observation/images/wrist_left/compressed
+  observation.state[0:9] → /observation/state/eef_9d
+  observation.state[9:10] → /observation/state/gripper_position
+  observation.state[10:17] → /observation/state/joint_position
+  action[0:9] → /action/eef_9d
+  action[9:10] → /action/gripper_position
+  action[10:17] → /action/joint_position
+Next: tt-robotics dataset validate out/droid-bag --model MODEL
+[exit 0]
+
+$ tt-robotics dataset validate out/droid-bag --spec /home/jashan/tacit-wt/v3-data/tests/fixtures/policy/GR00T-N1.7-3B-p150 --map images.exterior_image_1_left=/observation/images/exterior_1_left/compressed,images.wrist_image_left=/observation/images/wrist_left/compressed   # 21:22:15Z
+Dataset  out/droid-bag
+         ROS 2 bag (MCAP): 3 episodes, 844 frames, 15 fps; names from topic 
+names
+Policy   GR00T-N1.7-3B-p150  
+recorded:/home/jashan/tacit-wt/v3-data/tests/fixtures/policy/GR00T-N1.7-3B-p150
+         takes 2 cameras (2 frames each at steps [-15, 0]; width/height 
+1.686-1.814, sides 64-4096 px), 3 state groups and an instruction; returns 3 
+action groups x 40 steps
+
+   FIELD                         DATASET HAS                                    
+✓  images.exterior_image_1_left  /observation/images/exterior_1_left/compressed:
+                                 320x180 CompressedImage  (--map)               
+✓  images.wrist_image_left       /observation/images/wrist_left/compressed:     
+                                 320x180 CompressedImage  (--map)               
+✓  state.eef_9d                  /observation/state/eef_9d: 9 values            
+✓  state.gripper_position        /observation/state/gripper_position: 1 value   
+✓  state.joint_position          /observation/state/joint_position: 7 values    
+✓  instruction                   3 task strings, the longest 50 characters      
+✓  actions.eef_9d                /action/eef_9d: 9 values                       
+✓  actions.gripper_position      /action/gripper_position: 1 value              
+✓  actions.joint_position        /action/joint_position: 7 values               
+✓ The dataset fits GR00T-N1.7-3B-p150: every camera, state group, action group 
+and the instruction.
+   1 of 3 task strings are empty: those episodes carry no instruction (DROID has such episodes; the policy learns them without one).
+   The policy takes 2 frames per camera: a request at step t carries steps t-15, t (1 s apart at the dataset's 15 fps).
+[exit 0]
+
+$ tt-robotics dataset convert out/droid-bag out/droid-v21 --to lerobot-v21   # 21:22:15Z
+   episode 1: 167 frames
+   episode 2: 266 frames
+   episode 3: 411 frames
+ ✗ Converting out/droid-bag to lerobot-v21
+╭─ ✗ Cannot convert ───────────────────────────────────────────────────────────╮
+│                                                                              │
+│  out/droid-bag has no task topic (task, instruction or prompt): pass --task  │
+│  TEXT                                                                        │
+│                                                                              │
+╰──────────────────────────────────────────────────────────────────────────────╯
+[exit 1]
+
+$ tt-robotics dataset validate out/droid-v21 --spec /home/jashan/tacit-wt/v3-data/tests/fixtures/policy/GR00T-N1.7-3B-p150 --map images.exterior_image_1_left=observation.images.exterior_1_left,images.wrist_image_left=observation.images.wrist_left   # 21:22:16Z
+Usage: tt-robotics dataset validate [OPTIONS] {path}
+Try 'tt-robotics dataset validate -h' for help.
+╭─ Error ──────────────────────────────────────────────────────────────────────╮
+│ Invalid value for 'path': path 'out/droid-v21' does not exist.               │
+╰──────────────────────────────────────────────────────────────────────────────╯
+[exit 2]
+
+$ tt-robotics dataset convert pusht out/pusht-bag --to mcap   # 21:22:16Z
+   episode 1: 161 frames
+   episode 2: 118 frames
+   episode 3: 141 frames
+   episode 4: 159 frames
+   episode 5: 159 frames
+   episode 50: 83 frames
+   episode 100: 82 frames
+   episode 150: 137 frames
+   episode 200: 153 frames
+ ✓ Converting pusht to mcap  206 episodes, 25,650 frames  2.8s
+✓ out/pusht-bag  ROS 2 bag (MCAP): 206 episodes, 25,650 frames, 10 fps
+  observation.image → /observation/images/image/compressed
+  observation.state → /observation/state
+  action → /action
+Next: tt-robotics dataset validate out/pusht-bag --model MODEL
+[exit 0]
+
+$ tt-robotics dataset convert svla_so101_pickplace --to mcap   # 21:22:19Z
+   episode 1: 303 frames
+   episode 2: 266 frames
+   episode 3: 230 frames
+   episode 4: 183 frames
+   episode 5: 215 frames
+   episode 50: 271 frames
+ ✓ Converting svla_so101_pickplace to mcap  50 episodes, 11,939 frames  14.5s
+✓ svla_so101_pickplace-mcap  ROS 2 bag (MCAP): 50 episodes, 11,939 frames, 30 fps
+  action → /action
+  observation.state → /observation/state
+  observation.images.up → /observation/images/up/compressed
+  observation.images.side → /observation/images/side/compressed
+Next: tt-robotics dataset validate svla_so101_pickplace-mcap --model MODEL
+[exit 0]
+# 21:25Z: found two things above: the DROID bag (episode 1 has an empty instruction) was refused as having no task topic, and pusht vs N1.6 suggested state.waist=observation.state (names alike, widths 3 vs 2). Fixed: an empty instruction is kept, only a bag with no task topic is refused; suggestions need a close name (0.6) and, for a vector, the same width. Re-run:
+
+$ tt-robotics dataset convert out/droid-bag out/droid-v21 --to lerobot-v21   # 21:23:25Z
+   episode 1: 167 frames
+   episode 2: 266 frames
+   episode 3: 411 frames
+ ✓ Converting out/droid-bag to lerobot-v21  3 episodes, 844 frames  1.3s
+✓ out/droid-v21  LeRobot v2.1: 3 episodes, 844 frames, 15 fps
+  /observation/images/exterior_1_left/compressed → observation.images.exterior_1_left
+  /observation/images/wrist_left/compressed → observation.images.wrist_left
+  /observation/state/eef_9d → observation.state.eef_9d
+  /observation/state/gripper_position → observation.state.gripper_position
+  /observation/state/joint_position → observation.state.joint_position
+  /action/eef_9d → action.eef_9d
+  /action/gripper_position → action.gripper_position
+  /action/joint_position → action.joint_position
+Next: tt-robotics dataset validate out/droid-v21 --model MODEL
+[exit 0]
+
+$ tt-robotics dataset validate out/droid-v21 --spec /home/jashan/tacit-wt/v3-data/tests/fixtures/policy/GR00T-N1.7-3B-p150 --map images.exterior_image_1_left=observation.images.exterior_1_left,images.wrist_image_left=observation.images.wrist_left   # 21:23:27Z
+Dataset  out/droid-v21
+         LeRobot v2.1: 3 episodes, 844 frames, 15 fps; names from feature names
+Policy   GR00T-N1.7-3B-p150  
+recorded:/home/jashan/tacit-wt/v3-data/tests/fixtures/policy/GR00T-N1.7-3B-p150
+         takes 2 cameras (2 frames each at steps [-15, 0]; width/height 
+1.686-1.814, sides 64-4096 px), 3 state groups and an instruction; returns 3 
+action groups x 40 steps
+
+   FIELD                         DATASET HAS                                    
+✓  images.exterior_image_1_left  observation.images.exterior_1_left: 320x180    
+                                 image  (--map)                                 
+✓  images.wrist_image_left       observation.images.wrist_left: 320x180 image   
+                                 (--map)                                        
+✓  state.eef_9d                  observation.state.eef_9d: 9 values             
+✓  state.gripper_position        observation.state.gripper_position: 1 value    
+✓  state.joint_position          observation.state.joint_position: 7 values     
+✓  instruction                   3 task strings, the longest 50 characters      
+✓  actions.eef_9d                action.eef_9d: 9 values                        
+✓  actions.gripper_position      action.gripper_position: 1 value               
+✓  actions.joint_position        action.joint_position: 7 values                
+✓ The dataset fits GR00T-N1.7-3B-p150: every camera, state group, action group 
+and the instruction.
+   1 of 3 task strings are empty: those episodes carry no instruction (DROID has such episodes; the policy learns them without one).
+   The policy takes 2 frames per camera: a request at step t carries steps t-15, t (1 s apart at the dataset's 15 fps).
+[exit 0]
+
+$ tt-robotics dataset validate pusht --spec /home/jashan/tacit-wt/v3-data/tests/fixtures/policy/GR00T-N1.6-3B-p150   # 21:23:29Z
+Dataset  pusht
+         LeRobot v3.0: 206 episodes, 25,650 frames, 10 fps; names from feature 
+names
+Policy   GR00T-N1.6-3B-p150  
+recorded:/home/jashan/tacit-wt/v3-data/tests/fixtures/policy/GR00T-N1.6-3B-p150
+         takes 1 camera (sides 64-4096 px), 5 state groups and an instruction; 
+returns 5 action groups x 16 steps
+
+   FIELD                                  DATASET HAS                           
+✓  images.ego_view_bg_crop_pad_res256_f…  observation.image: 96x96 video  (only 
+                                          one)                                  
+✗  state.left_arm                         nothing  missing state group          
+✗  state.right_arm                        nothing  missing state group          
+✗  state.left_hand                        nothing  missing state group          
+✗  state.right_hand                       nothing  missing state group          
+✗  state.waist                            nothing  missing state group          
+✓  instruction                            1 task string, the longest 49         
+                                          characters                            
+✗  actions.left_arm                       nothing  missing action group         
+✗  actions.right_arm                      nothing  missing action group         
+✗  actions.left_hand                      nothing  missing action group         
+✗  actions.right_hand                     nothing  missing action group         
+✗  actions.waist                          nothing  missing action group         
+Not used: observation.state, action, next.reward
+╭─ ✗ 10 fields of the dataset do not fit GR00T-N1.6-3B-p150 ───────────────────╮
+│                                                                              │
+│  state.left_arm: missing state group; expected 7 values; got nothing named   │
+│  left_arm (the dataset's state vectors: observation.state (2))               │
+│  state.right_arm: missing state group; expected 7 values; got nothing named  │
+│  right_arm (the dataset's state vectors: observation.state (2))              │
+│  state.left_hand: missing state group; expected 6 values; got nothing named  │
+│  left_hand (the dataset's state vectors: observation.state (2))              │
+│  state.right_hand: missing state group; expected 6 values; got nothing       │
+│  named right_hand (the dataset's state vectors: observation.state (2))       │
+│  state.waist: missing state group; expected 3 values; got nothing named      │
+│  waist (the dataset's state vectors: observation.state (2))                  │
+│  actions.left_arm: missing action group; expected 7 values; got nothing      │
+│  named left_arm (the dataset's action vectors: action (2))                   │
+│  actions.right_arm: missing action group; expected 7 values; got nothing     │
+│  named right_arm (the dataset's action vectors: action (2))                  │
+│  actions.left_hand: missing action group; expected 6 values; got nothing     │
+│  named left_hand (the dataset's action vectors: action (2))                  │
+│  actions.right_hand: missing action group; expected 6 values; got nothing    │
+│  named right_hand (the dataset's action vectors: action (2))                 │
+│  actions.waist: missing action group; expected 3 values; got nothing named   │
+│  waist (the dataset's action vectors: action (2))                            │
+│  → A field named differently in the dataset: tt-robotics dataset validate    │
+│  pusht --spec                                                                │
+│  /home/jashan/tacit-wt/v3-data/tests/fixtures/policy/GR00T-N1.6-3B-p150      │
+│  --map state.left_arm=KEY                                                    │
+│  → What the policy takes: tt-robotics spec --recorded                        │
+│  /home/jashan/tacit-wt/v3-data/tests/fixtures/policy/GR00T-N1.6-3B-p150      │
+│                                                                              │
+╰──────────────────────────────────────────────────────────────────────────────╯
+[exit 1]
+# 21:40:44Z: train window over (21:40Z); the merged build (main f4f3f6f) against the served X-VLA, read-only (GET /info)
+
+$ tt-robotics status   # 21:40:44Z
+NAME            MODEL                                     ROLE        CHIPS  HEALTH  ENDPOINT                   UPTIME   GROUP
+xvla-base-p150  changh95/xvla-base-p150                   policy      3      ready   http://127.0.0.1:20000     14m 22s  -
+hamer           HaMeR                                     perception  0      ready   http://127.0.0.1:21000     4m 06s   vision (reference)
+gaze            Gaze-LLE                                  perception  0      ready   http://127.0.0.1:21001     4m 06s   vision (reference)
+rfdetr          RF-DETR                                   perception  0      ready   http://127.0.0.1:21002     4m 06s   vision (reference)
+vggt            VGGT-1B                                   perception  0      ready   http://127.0.0.1:21003     4m 06s   vision (reference)
+whisper         Whisper large-v3                          perception  1      ready   http://127.0.0.1:21010     13m 33s  speech (reference)
+s2pro           S2 Pro                                    -           1      ready   http://127.0.0.1:21011     13m 33s  speech (reference)
+music3          MiniMax Music 3                           -           1      ready   http://127.0.0.1:21012     13m 33s  speech (reference)
+llm             jashansinghTT/gpt-oss-20b-blackhole-fast  -           2      ready   http://127.0.0.1:21020/v1  4m 06s   (reference)
+   Reference app: not running (tt-robotics ui starts it)
+   Free chips: none
+[exit 0]
+
+$ tt-robotics dataset validate tests/fixtures/datasets/lerobot-v3-xvla --model xvla-base-p150   # 21:40:45Z
+Dataset  tests/fixtures/datasets/lerobot-v3-xvla
+         LeRobot v3.0: 1 episode, 8 frames, 30 fps; names from feature names
+Policy   xvla-base-p150  http://127.0.0.1:20000  (contract reduced)
+         takes 3 cameras (sides 8-4096 px), 1 state group and an instruction; 
+returns 1 action group x 30 steps
+
+   FIELD            DATASET HAS                             
+✓  images.image     observation.images.image: 64x64 image   
+✓  images.image2    observation.images.image2: 64x64 image  
+✓  images.image3    observation.images.image3: 64x64 image  
+✓  state.state      observation.state: 8 values             
+✓  instruction      1 task string, the longest 10 characters
+✓  actions.actions  action: 20 values  (only one)           
+✓ The dataset fits xvla-base-p150: every camera, state group, action group and 
+the instruction.
+[exit 0]
+
+$ tt-robotics dataset validate /tmp/claude-1002/hub/svla_so101_pickplace --model xvla-base-p150 --json   # 21:40:47Z
+╭─ ✗ 5 fields of the dataset do not fit xvla-base-p150 ────────────────────────╮
+│                                                                              │
+│  images.image: missing camera; expected 1 frame(s); got nothing named image  │
+│  (the dataset's cameras: observation.images.up, observation.images.side)     │
+│  images.image2: missing camera; expected 1 frame(s); got nothing named       │
+│  image2 (the dataset's cameras: observation.images.up,                       │
+│  observation.images.side)                                                    │
+│  images.image3: missing camera; expected 1 frame(s); got nothing named       │
+│  image3 (the dataset's cameras: observation.images.up,                       │
+│  observation.images.side)                                                    │
+│  state.state: wrong state width; expected 8; got 6                           │
+│  actions.actions: wrong action width; expected 20; got 6                     │
+│  → A field named differently in the dataset: tt-robotics dataset validate    │
+│  /tmp/claude-1002/hub/svla_so101_pickplace --model xvla-base-p150 --map      │
+│  images.image=KEY                                                            │
+│  → What the policy takes: tt-robotics spec xvla-base-p150                    │
+│                                                                              │
+╰──────────────────────────────────────────────────────────────────────────────╯
+{
+  "ok": false,
+  "dataset": {
+    "path": "/tmp/claude-1002/hub/svla_so101_pickplace",
+    "summary": "LeRobot v3.0: 50 episodes, 11,939 frames, 30 fps",
+    "format": "lerobot",
+    "version": "v3.0",
+    "episodes": 50,
+    "frames": 11939,
+    "fps": 30.0,
+    "layout": "feature names",
+    "cameras": [
+      {
+        "key": "observation.images.up",
+        "kind": "camera",
+        "name": "up",
+        "width": 640,
+        "height": 480,
+        "start": null,
+        "end": null,
+        "encoding": "video",
+        "fps": 30.0,
+        "source": "observation.images.up"
+      },
+      {
+        "key": "observation.images.side",
+        "kind": "camera",
+        "name": "side",
+        "width": 640,
+        "height": 480,
+        "start": null,
+        "end": null,
+        "encoding": "video",
+        "fps": 30.0,
+        "source": "observation.images.side"
+      }
+    ],
+    "state": [
+      {
+        "key": "observation.state",
+        "kind": "state",
+        "name": "state",
+        "width": 6,
+        "height": null,
+        "start": null,
+        "end": null,
+        "encoding": null,
+        "fps": 30.0,
+        "source": "observation.state"
+      }
+    ],
+    "actions": [
+      {
+        "key": "action",
+        "kind": "action",
+        "name": "action",
+        "width": 6,
+        "height": null,
+        "start": null,
+        "end": null,
+        "encoding": null,
+        "fps": 30.0,
+        "source": "action"
+      }
+    ],
+    "tasks": {
+      "count": 1,
+      "examples": [
+        "pink lego brick into the transparent box"
+      ],
+      "longest_chars": 40
+    },
+    "problems": [],
+    "bookkeeping": [],
+    "ignored": [],
+    "notes": []
+  },
+  "policy": {
+    "model": "X-VLA (lerobot/xvla-base): Florence-2 + SoftPromptedTransformer VLA, base checkpoint",
+    "name": "xvla-base-p150",
+    "url": "http://127.0.0.1:20000",
+    "contract": "reduced",
+    "takes": "3 cameras (sides 8-4096 px), 1 state group and an instruction; returns 1 action group x 30 steps"
+  },
+  "fields": [
+    {
+      "field": "images.image",
+      "ok": false,
+      "expected": "1 frame; sides 8-4096 px",
+      "found": "nothing",
+      "source": null,
+      "paired": null
+    },
+    {
+      "field": "images.image2",
+      "ok": false,
+      "expected": "1 frame; sides 8-4096 px",
+      "found": "nothing",
+      "source": null,
+      "paired": null
+    },
+    {
+      "field": "images.image3",
+      "ok": false,
+      "expected": "1 frame; sides 8-4096 px",
+      "found": "nothing",
+      "source": null,
+      "paired": null
+    },
+    {
+      "field": "state.state",
+      "ok": false,
+      "expected": "8 values",
+      "found": "observation.state: 6 values",
+      "source": "observation.state",
+      "paired": "name"
+    },
+    {
+      "field": "instruction",
+      "ok": true,
+      "expected": "a task string",
+      "found": "1 task string, the longest 40 characters",
+      "source": null,
+      "paired": null
+    },
+    {
+      "field": "actions.actions",
+      "ok": false,
+      "expected": "20 values per step",
+      "found": "action: 6 values",
+      "source": "action",
+      "paired": "only one"
+    }
+  ],
+  "errors": [
+    {
+      "field": "images.image",
+      "problem": "missing camera",
+      "expected": "1 frame(s)",
+      "got": "nothing named image (the dataset's cameras: observation.images.up, observation.images.side)"
+    },
+    {
+      "field": "images.image2",
+      "problem": "missing camera",
+      "expected": "1 frame(s)",
+      "got": "nothing named image2 (the dataset's cameras: observation.images.up, observation.images.side)"
+    },
+    {
+      "field": "images.image3",
+      "problem": "missing camera",
+      "expected": "1 frame(s)",
+      "got": "nothing named image3 (the dataset's cameras: observation.images.up, observation.images.side)"
+    },
+    {
+      "field": "state.state",
+      "problem": "wrong state width",
+      "expected": 8,
+      "got": 6
+    },
+    {
+      "field": "actions.actions",
+      "problem": "wrong action width",
+      "expected": 20,
+      "got": 6
+    }
+  ],
+  "unused": [
+    "observation.images.up",
+    "observation.images.side"
+  ],
+  "notes": [],
+  "suggest": [],
+  "command": "tt-robotics dataset validate /tmp/claude-1002/hub/svla_so101_pickplace --model xvla-base-p150",
+  "error": {
+    "cause": "5 fields of the dataset do not fit xvla-base-p150",
+    "detail": "images.image: missing camera; expected 1 frame(s); got nothing named image (the dataset's cameras: observation.images.up, observation.images.side)\nimages.image2: missing camera; expected 1 frame(s); got nothing named image2 (the dataset's cameras: observation.images.up, observation.images.side)\nimages.image3: missing camera; expected 1 frame(s); got nothing named image3 (the dataset's cameras: observation.images.up, observation.images.side)\nstate.state: wrong state width; expected 8; got 6\nactions.actions: wrong action width; expected 20; got 6",
+    "evidence": "",
+    "consequence": "",
+    "actions": [
+      {
+        "label": "A field named differently in the dataset: tt-robotics dataset validate /tmp/claude-1002/hub/svla_so101_pickplace --model xvla-base-p150 --map images.image=KEY",
+        "kind": "command"
+      },
+      {
+        "label": "What the policy takes: tt-robotics spec xvla-base-p150",
+        "kind": "command"
+      }
+    ],
+    "log_path": null
+  }
+}
+[exit 1]

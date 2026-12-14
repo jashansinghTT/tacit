@@ -1,0 +1,95 @@
+
+### 22:49:06  $ tt robotics --version
+tt-robotics 2.0.0b2 (0354739)
+[exit 0]
+
+### 22:49:06  $ tt robotics status
+NAME            MODEL                                     ROLE        CHIPS  HEALTH  ENDPOINT                   UPTIME  GROUP
+xvla-base-p150  changh95/xvla-base-p150                   policy      3      ready   http://127.0.0.1:20000     3m 14s  -
+hamer           HaMeR                                     perception  0      ready   http://127.0.0.1:21000     1h 12m  vision (reference)
+gaze            Gaze-LLE                                  perception  0      ready   http://127.0.0.1:21001     1h 12m  vision (reference)
+rfdetr          RF-DETR                                   perception  0      ready   http://127.0.0.1:21002     1h 12m  vision (reference)
+vggt            VGGT-1B                                   perception  0      ready   http://127.0.0.1:21003     1h 12m  vision (reference)
+whisper         Whisper large-v3                          perception  1      ready   http://127.0.0.1:21010     1h 21m  speech (reference)
+s2pro           S2 Pro                                    -           1      ready   http://127.0.0.1:21011     1h 21m  speech (reference)
+music3          MiniMax Music 3                           -           1      ready   http://127.0.0.1:21012     1h 21m  speech (reference)
+llm             jashansinghTT/gpt-oss-20b-blackhole-fast  -           2      ready   http://127.0.0.1:21020/v1  1h 12m  (reference)
+   Reference app: not running (tt robotics ui starts it)
+   Free chips: none
+[exit 0]
+
+### 22:49:08  $ tt robotics stop xvla-base-p150
+   Running: tt model stop changh95/xvla-base-p150
+Stopping changh95/xvla-base-p150 via tt-model …
+stopping tt-model-xvla-base-p150-default…
+✓ stopping tt-model-xvla-base-p150-default  clean shutdown  2.2s
+  ✓ stopped 1 container(s)
+[exit 0]
+
+### 22:49:11  $ tt robotics status
+NAME     MODEL                                     ROLE        CHIPS  HEALTH  ENDPOINT                   UPTIME  GROUP
+hamer    HaMeR                                     perception  0      ready   http://127.0.0.1:21000     1h 12m  vision (reference)
+gaze     Gaze-LLE                                  perception  0      ready   http://127.0.0.1:21001     1h 12m  vision (reference)
+rfdetr   RF-DETR                                   perception  0      ready   http://127.0.0.1:21002     1h 12m  vision (reference)
+vggt     VGGT-1B                                   perception  0      ready   http://127.0.0.1:21003     1h 12m  vision (reference)
+whisper  Whisper large-v3                          perception  1      ready   http://127.0.0.1:21010     1h 22m  speech (reference)
+s2pro    S2 Pro                                    -           1      ready   http://127.0.0.1:21011     1h 22m  speech (reference)
+music3   MiniMax Music 3                           -           1      ready   http://127.0.0.1:21012     1h 22m  speech (reference)
+llm      jashansinghTT/gpt-oss-20b-blackhole-fast  -           2      ready   http://127.0.0.1:21020/v1  1h 12m  (reference)
+   Reference app: not running (tt robotics ui starts it)
+   Free chips: 3
+[exit 0]
+
+### 22:49:12  $ tt robotics serve changh95/xvla-base-p150 --device-id 3 --port 20000 --dry-run
+   Running: tt serve changh95/xvla-base-p150 --device-id 3 --port 20000 --dry-run
+        tt serve changh95/xvla-base-p150 — dry run         
+┌──────────────────┬──────────────────────────────────────┐
+│ backend          │ tt-model (bundle)                    │
+│ device           │ p150  (blackhole, 1 chips)           │
+│ engine           │ tt-dit-server                        │
+│ docker image     │ tt-model/xvla-base-p150:7861d179766c │
+│ tool-call parser │ —                                    │
+│ reasoning parser │ —                                    │
+│ tt config        │ —                                    │
+│ weights          │ lerobot/xvla-base                    │
+│ tt-metal         │ 0.65.2.dev5447                       │
+│ profiles         │ default                              │
+│ port             │ 20000  (--port override)             │
+│ passthrough      │ --device-id 3                        │
+└──────────────────┴──────────────────────────────────────┘
+
+command:
+/home/jashan/.local/share/tenstorrent/bin/tt-model --verbose serve 
+changh95/xvla-base-p150 --detach --port 20000 --device-id 3
+[exit 0]
+
+### 22:49:12  $ tt robotics serve changh95/xvla-base-p150 --device-id 3 --port 20000
+   Running: tt serve changh95/xvla-base-p150 --device-id 3 --port 20000
+  ○ changh95/xvla-base-p150 is in the community catalog — serving it with tt-model
+✓ Container runtime  docker
+✓ Resolving tt-model  d121c50
+  ○ Raw output: tt model logs changh95/xvla-base-p150 --follow
+  ✓ weights lerobot/xvla-base@cdb7964e  3.5 GB
+  ✓ host ready  docker 29.8.0 · tt devices · hugepages
+  ✓ image tt-model/xvla-base-p150:7861d179766c
+  ✓ container started
+  ✓ server started
+  ✓ Tenstorrent device opened
+  ✓ endpoint answering
+╭─ changh95/xvla-base-p150 ready ────────────────────────────────────────────╮
+│                                                                            │
+│  endpoint  http://127.0.0.1:20000                                          │
+│  health    curl http://127.0.0.1:20000/health                              │
+│                                                                            │
+│  Ready in 19.5s · via tt-model                                             │
+│  Logs · tt model logs changh95/xvla-base-p150 --follow                     │
+│  Stop · tt model stop changh95/xvla-base-p150                              │
+│                                                                            │
+╰────────────────────────────────────────────────────────────────────────────╯
+→ See what runs: tt robotics status
+→ Its log: tt robotics logs changh95/xvla-base-p150 --follow
+→ What it takes and returns: tt robotics spec changh95/xvla-base-p150
+→ Send it its demo request: tt robotics check changh95/xvla-base-p150
+→ Measure it: tt robotics bench changh95/xvla-base-p150
+→ Stop it: tt robotics stop changh95/xvla-base-p150
+[exit 0]

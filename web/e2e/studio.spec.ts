@@ -38,7 +38,7 @@ test('live capture with the fake camera reaches the coach and processing', async
   // Stop opens the skill's pipeline with step 01 at work
   await expect(page.getByTestId('page-skill')).toBeVisible({ timeout: 60_000 })
   await expect(page.getByTestId('step-skill')).toHaveAttribute('data-status', /queued|running|done/)
-  await expect(page.getByTestId('step-skill-command').getByTestId('command')).toHaveText(/^tt tacit skill process sk_/)
+  await expect(page.getByTestId('step-skill-command').getByTestId('command')).toHaveText(/^tt robotics demo skill process sk_/)
 })
 
 test('the source picker offers upload, webcam and sample', async ({ page }) => {
@@ -64,7 +64,7 @@ test('Start with a sample records the expert and consent and opens the pipeline'
   await page.getByTestId('new-expert').locator('input').fill('Ana Ruiz')
   await page.getByTestId('new-consent').click()
   // the command it is the same as, from the backend's preview
-  await expect(page.getByTestId('new-command').getByTestId('command')).toHaveText(/^tt tacit skill ingest .+ --title 'Kit a bracket set' --expert 'Ana Ruiz' --consent$/)
+  await expect(page.getByTestId('new-command').getByTestId('command')).toHaveText(/^tt robotics demo ingest .+ --title 'Kit a bracket set' --expert 'Ana Ruiz' --consent$/)
   await page.getByTestId('new-start').click()
   await expect(page.getByTestId('page-skill')).toBeVisible()
   await expect(page.getByTestId('page-title')).toHaveText('Kit a bracket set')
@@ -79,7 +79,7 @@ test('a box without samples says how to fetch them', async ({ page }) => {
   await page.goto('/new?source=sample')
   const empty = page.getByTestId('samples-empty')
   await expect(empty).toContainText('No sample videos on this box yet.')
-  await expect(empty.getByTestId('samples-setup-command').getByTestId('command')).toHaveText('tt tacit setup')
+  await expect(empty.getByTestId('samples-setup-command').getByTestId('command')).toHaveText('tt robotics demo setup')
   await expect(page.getByTestId('new-start')).toBeDisabled()
   // nothing to preview without a sample (the backend 404s an unknown one)
   await expect(page.getByTestId('new-command')).toHaveCount(0)

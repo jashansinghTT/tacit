@@ -1,0 +1,56 @@
+Thu Dec 10 08:43:09 PM UTC 2026
+                                                                                
+ Usage: tt robotics serve [OPTIONS] {MODEL}                                     
+                                                                                
+ Serve a model on this box's chips: `tt serve MODEL` with the same flags.       
+                                                                                
+ tt shows the boot checklist, asks before an unverified bundle (--yes skips it) 
+ and draws the ready card; then                                                 
+ come the next steps (for a robot policy: spec, check, bench). Any other `tt    
+ serve` or tt-model flag after                                                  
+ MODEL is passed on as typed.                                                   
+                                                                                
+╭─ Arguments ──────────────────────────────────────────────────────────────────╮
+│ *    MODEL      <str>  A model from `list` (a bundle id such as              │
+│                        changh95/GR00T-N1.6-3B-p150), a tt catalog name, or a │
+│                        local package's tt_kernel_manifest.json.              │
+│                        [required]                                            │
+╰──────────────────────────────────────────────────────────────────────────────╯
+╭─ Options ────────────────────────────────────────────────────────────────────╮
+│ --device-id          <int>   The chip to serve it on (tt-model's             │
+│                              --device-id).                                   │
+│ --port               <int>   Host port for its API (default: the server's    │
+│                              own).                                           │
+│ --profile            <str>   A bundle profile other than its default.        │
+│ --yes        -y      <bool>  Serve an unverified bundle without asking (tt   │
+│                              asks otherwise).                                │
+│ --dry-run            <bool>  Show tt's plan and the command, run nothing.    │
+│ --detach             <bool>  Return once the container is up, without        │
+│                              following the boot.                             │
+│ --offline            <bool>  Use only what is cached here; never download.   │
+│ --json               <bool>  Print the result as JSON on stdout.             │
+│ --help       -h      <bool>  Show this message and exit.                     │
+╰──────────────────────────────────────────────────────────────────────────────╯
+
+exit 0
+====
+   Running: tt serve changh95/GR00T-N1.6-3B-p150 --dry-run
+        tt serve changh95/GR00T-N1.6-3B-p150 — dry run         
+┌──────────────────┬──────────────────────────────────────────┐
+│ backend          │ tt-model (bundle)                        │
+│ device           │ p150  (blackhole, 1 chips)               │
+│ engine           │ tt-dit-server                            │
+│ docker image     │ tt-model/gr00t-n1.6-3b-p150:91a79bbf258e │
+│ tool-call parser │ —                                        │
+│ reasoning parser │ —                                        │
+│ tt config        │ —                                        │
+│ weights          │ nvidia/GR00T-N1.6-3B                     │
+│ tt-metal         │ 0.65.2.dev10011+g668c290757              │
+│ profiles         │ default                                  │
+│ port             │ 20000  (from the bundle)                 │
+└──────────────────┴──────────────────────────────────────────┘
+
+command:
+/home/jashan/.local/share/tenstorrent/bin/tt-model --verbose serve 
+changh95/GR00T-N1.6-3B-p150 --detach
+exit 0

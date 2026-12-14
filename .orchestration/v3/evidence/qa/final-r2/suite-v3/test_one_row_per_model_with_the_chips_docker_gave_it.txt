@@ -1,0 +1,4 @@
+tt-model-xvla-base-p150-default: docker chips [3]; rows [('xvla-base-p150', [3], 'http://127.0.0.1:20000')]
+tt-model-cohost-vision-p150.vision: docker chips [0]; rows [('hamer', [0], 'http://127.0.0.1:21000'), ('gaze', [0], 'http://127.0.0.1:21001'), ('rfdetr', [0], 'http://127.0.0.1:21002'), ('vggt', [0], 'http://127.0.0.1:21003')]
+tt-model-cohost-speech-blackhole-p150.speech: docker chips [1]; rows [('whisper', [1], 'http://127.0.0.1:21010'), ('s2pro', [1], 'http://127.0.0.1:21011'), ('music3', [1], 'http://127.0.0.1:21012')]
+tt-model-gpt-oss-20b-blackhole-fast-p150.llm: docker chips [2]; rows [('llm', [2], 'http://127.0.0.1:21020/v1')]

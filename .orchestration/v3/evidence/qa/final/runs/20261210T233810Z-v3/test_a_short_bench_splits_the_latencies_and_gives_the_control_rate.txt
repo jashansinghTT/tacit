@@ -1,0 +1,51 @@
+$ tt robotics bench -n 5 --warmup 1 --json    # 20261210T233830Z, exit 0, 1.35 s
+{
+  "model": "xvla-base-p150",
+  "url": "http://127.0.0.1:20000",
+  "contract": "reduced",
+  "n": 5,
+  "rate_hz": null,
+  "achieved_hz": 8.12,
+  "errors": 0,
+  "latency_ms": {
+    "client": {
+      "p50": 122.84,
+      "p95": 125.26,
+      "max": 125.83,
+      "mean": 121.67,
+      "n": 5
+    },
+    "server": {
+      "p50": 120.75,
+      "p95": 123.23,
+      "max": 123.82,
+      "mean": 119.6,
+      "n": 5
+    },
+    "device": {
+      "p50": 117.94,
+      "p95": 120.73,
+      "max": 121.36,
+      "mean": 117.09,
+      "n": 5
+    }
+  },
+  "horizon": 30,
+  "control": {
+    "latency_ms": 125.26,
+    "horizon": 30,
+    "execute": 30,
+    "requery_hz": 7.98,
+    "supported_control_hz": 239.5,
+    "at_hz": null,
+    "explain": "One chunk per 125 ms (p95 round trip) is 8.0 fresh chunks per second. Executing 30 of every 30 actions while the next chunk is computed, the loop keeps up with a robot running at up to 240 actions per second."
+  },
+  "load": false,
+  "loaded": null,
+  "notes": [
+    "X-VLA through TT-Robotics' adapter (reduced contract): its server does not publish structured inputs or a demo.",
+    "timing_ms.device is X-VLA's timing_ms.inference: the policy call, including the vision encoder on the host CPU.",
+    "The demo request is made by the adapter (a grey frame in every view, zero state); there is no expected output."
+  ]
+}
+ ✓ 5 queries back to back to http://127.0.0.1:20000

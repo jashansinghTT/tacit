@@ -1,0 +1,266 @@
+# SPDX-License-Identifier: Apache-2.0
+# SPDX-FileCopyrightText: 2025-2026 Tenstorrent USA, Inc.
+
+"""`tt robotics status`: every model this machine serves, one row per model (v3 D4, DEVSTACK-677).
+
+What runs comes from tt (`tt model ps --json --no-probe`) and docker's container list (chips, start time, published
+ports, tt-model labels); nothing opens a chip (v3 D17). A co-host is one container with several models: each member
+is its own row, read from the co-host's status endpoint (`GET /` on its last published port: `{members: {name:
+{port, ready}}, device_owner}`). The reference stack's recipe adds what it knows (its group names, member names and
+health paths).
+
+Health is probed here, never taken from docker's health field (it says `unhealthy` for gpt-oss while gpt-oss
+answers): `ready` (the health URL answers, and a co-host says the member is ready), `busy` (a co-host member holding
+the chip right now, or a health check that timed out from a model that answered in the last BUSY_GRACE_S, as
+`models/base.py` does), `starting` (it has not answered since its container started, for up to STARTING_GRACE_S),
+`down` (anything else). When each endpoint last answered is kept in `$TT_ROBOTICS_HOME/run/health.json`, so busy
+and down survive between commands.
+"""
+from __future__ import annotations
+
+import json
+import subprocess
+import time
+from concurrent.futures import ThreadPoolExecutor
+from dataclasses import asdict, dataclass, field
+from datetime import datetime
+from pathlib import Path
+
+import httpx
+
+from .. import commands, config
+from . import catalog, tools
+
+BUSY_GRACE_S = 120.0
+STARTING_GRACE_S = 3600.0
+PROBE_TIMEOUT_S = 2.0
+HOST = "127.0.0.1"
+
+
+class NotRunning(LookupError):
+    """No running model goes by that name."""
+
+
+@dataclass
+class RunningModel:
+    name: str                    # instance name: a co-host member's, the reference stack's group, else tt-model's name
+    model: str                   # what it is: the bundle id, or a co-host member's model
+    role: str | None             # policy | perception | None
+    group: str | None            # the co-host this member runs in (its instance name)
+    chips: list[int]
+    endpoint: str
+    health: str                  # ready | busy | starting | down
+    why: str                     # what the health is based on
+    uptime_s: int | None
+    container: str
+    stack: str | None            # the stack it belongs to (the reference stack's groups: "reference")
+    started_by: str              # tt-robotics (demo up) | tt | other
+    bundle: str = ""             # the bundle its container serves, as tt lists it (a co-host's, for its members)
+    target: str = ""             # what `tt model stop|logs` take for its container: tt's own name for it
+    commands: dict = field(default_factory=dict)
+
+    def to_dict(self) -> dict:
+        d = asdict(self)
+        d.pop("target")
+        return d
+
+
+# ------------------------------------------------------------------------------------------- inputs
+def tt_ps() -> list[dict]:
+    """tt's served models (no probing: health is probed here)."""
+    out = subprocess.run([tools.tt(), "model", "ps", "--json", "--no-probe"], capture_output=True, text=True, timeout=60,
+                         stdin=subprocess.DEVNULL, check=False)
+    if out.returncode != 0:
+        tail = [ln for ln in out.stderr.splitlines() if ln.strip()]
+        raise RuntimeError(f"tt model ps exited {out.returncode}" + (f": {tail[-1]}" if tail else ""))
+    return [s for s in json.loads(out.stdout or "{}").get("served", []) if s.get("status", "running") == "running"]
+
+
+def _recipe() -> dict:
+    from .. import recipes
+    try:
+        return recipes.load("default")
+    except (OSError, KeyError, ValueError):
+        return {"groups": []}
+
+
+def _state() -> dict:
+    from .. import stack
+    return stack.read_state()
+
+
+def _get(url: str) -> tuple[str, object]:
+    """("ok" | "timeout" | "refused" | "http <code>" | "error", JSON body or None)."""
+    try:
+        r = httpx.get(url, timeout=PROBE_TIMEOUT_S)
+    except httpx.TimeoutException:
+        return "timeout", None
+    except httpx.ConnectError:
+        return "refused", None
+    except httpx.HTTPError:
+        return "error", None
+    try:
+        body = r.json()
+    except ValueError:
+        body = None
+    return ("ok" if r.status_code < 400 else f"http {r.status_code}"), body
+
+
+# ------------------------------------------------------------------------------------------- health
+def _health_file() -> Path:
+    return config.RUN_DIR / "health.json"
+
+
+def _read_seen() -> dict:
+    try:
+        return json.loads(_health_file().read_text())
+    except (OSError, ValueError):
+        return {}
+
+
+def _write_seen(seen: dict) -> None:
+    p = _health_file()
+    try:
+        p.parent.mkdir(parents=True, exist_ok=True)
+        tmp = p.with_suffix(".part")
+        tmp.write_text(json.dumps(seen, indent=1))
+        tmp.replace(p)
+    except OSError:
+        pass   # a read-only home: health still works, busy/down just do not carry over
+
+
+def judge(result: str, *, key: str, since: str, uptime_s: int | None, seen: dict, now: float,
+          member_ready: bool | None = None, owner: bool = False) -> tuple[str, str]:
+    """(health, why) for one endpoint from this probe and what was seen before; records a good answer in `seen`."""
+    rec = seen.get(key) if isinstance(seen.get(key), dict) else {}
+    answered = bool(rec.get("ok_at")) and rec.get("since") == since
+    if owner:   # holding the chip: a request, or (not answered since its container started, still young) its warm-up
+        if not answered and (uptime_s is None or uptime_s < STARTING_GRACE_S):
+            return "starting", "warming up on the chip"
+        return "busy", "running a request on the chip"
+    if result == "ok" and member_ready is not False:
+        seen[key] = {"ok_at": now, "since": since}
+        return "ready", "answers"
+    if result == "ok":
+        return ("down", "the co-host says it is not ready") if answered else ("starting", "the co-host says it is still starting")
+    if result == "timeout" and answered and now - rec["ok_at"] < BUSY_GRACE_S:
+        return "busy", f"its health check timed out; it answered {now - rec['ok_at']:.0f} s ago"
+    said = {"timeout": f"no answer in {PROBE_TIMEOUT_S:.0f} s: a long request, or hung", "refused": "connection refused",
+            "error": "no answer"}.get(result, result)
+    if not answered and (uptime_s is None or uptime_s < STARTING_GRACE_S):
+        return "starting", f"not answering yet ({said})"
+    return "down", f"not answering ({said})" + (f"; it last answered {_ago(int(now - rec['ok_at']))} ago" if answered else "")
+
+
+def _ago(seconds: int | None) -> str:
+    from ..cli.ui import elapsed
+    return elapsed(float(seconds or 0))
+
+
+# --------------------------------------------------------------------------------------------- rows
+def _uptime(c, s: dict) -> int | None:
+    if s.get("uptime_s") is not None:
+        return int(s["uptime_s"])
+    try:
+        return int(time.time() - datetime.fromisoformat(c.started_at.replace("Z", "+00:00")[:26] + "+00:00").timestamp())
+    except (AttributeError, ValueError):
+        return None
+
+
+def _recipe_group(recipe: dict, container: str) -> dict | None:
+    return next((g for g in recipe.get("groups", []) if container in (g.get("containers") or [g.get("container")])), None)
+
+
+def running(probe: bool = True) -> list[RunningModel]:
+    """One row per running model on this machine, co-host members included, in the order tt lists them."""
+    from .. import board, recipes
+    served = tt_ps()
+    try:
+        containers = {c.name: c for c in board.Box().containers()}
+    except board.DockerUnavailable:
+        containers = {}
+    recipe, state = _recipe(), _state()
+    role_of = catalog.roles(fetch=probe).get   # the same with or without a catalog copy on disk
+    rows: list[tuple[RunningModel, str, str, int | None, bool | None, bool]] = []   # row, probe url, since, uptime, ready, owner
+    statuses: dict[str, tuple[str, object]] = {}
+    for s in served:
+        c = containers.get(s.get("container", ""))
+        labels = c.labels if c else {}
+        g = _recipe_group(recipe, s.get("container", ""))
+        name = g["name"] if g else labels.get("org.tenstorrent.tt-model") or s.get("name", "?")
+        started = (state.get("groups") or {}).get(name, {}) if g else {}
+        target = s.get("name", "")   # `tt model stop|logs` take the names `tt model ps` lists ...
+        if g and g.get("source") == "local":   # ... except a locally built package: tt-model takes its manifest path
+            local = started.get("target") or recipes.serve_target(g)
+            if not Path(local).is_file():   # built in another home: its manifest, if it is this container's package
+                from . import stacks
+                found = stacks.vision_manifest(labels.get("org.tenstorrent.tt-model"), c.image if c else None)
+                local = str(found) if found else local
+            target = local if Path(local).is_file() else target
+        common = {"bundle": s.get("name", ""), "chips": c.chips if c else [], "uptime_s": _uptime(c, s), "container": s.get("container", ""),
+                  "stack": "reference" if g else None, "target": target,
+                  "started_by": "tt-robotics" if started.get("started_by_tt_robotics") else
+                  ("tt" if s.get("backend") == "model-manager" else "other")}
+        since = c.started_at if c else str(s.get("started_at"))
+        if labels.get("tt.model.kind") == "cohost":
+            ports = c.ports if c else []
+            status_port = (g or {}).get("status_port") or (ports[-1] if ports else None)
+            got = _get(f"http://{HOST}:{status_port}/") if status_port and probe else ("error", None)
+            statuses[name] = got
+            body = got[1] if isinstance(got[1], dict) else {}
+            members = body.get("members") if isinstance(body.get("members"), dict) else {}
+            known = {m["name"]: m for m in (g or {}).get("members", [])}
+            if not members:   # status not answering: the recipe's members, else the container as one row
+                members = {m: {"port": known[m]["port"]} for m in known} or {name: {"port": s.get("port")}}
+            for m, info in members.items():
+                info = info if isinstance(info, dict) else {}
+                km = known.get(m, {})
+                port = info.get("port") or km.get("port")
+                role = "perception" if set(km.get("roles", [])) & catalog.PERCEPTION_ROLES else None   # a member's own
+                row = RunningModel(name=m, model=km.get("model", m), role=role, group=name, endpoint=f"http://{HOST}:{port}",
+                                   health="", why="", **common)
+                rows.append((row, f"http://{HOST}:{port}{km.get('health', '/health')}", since, common["uptime_s"],
+                             info.get("ready") if "ready" in info else None, body.get("device_owner") == m))
+        else:
+            openai = labels.get("tt.model.openai_compatible") == "true"
+            km = (g or {}).get("members", [{}])[0] if g else {}
+            base = f"http://{HOST}:{s.get('port')}"
+            health = km.get("health") or ("/v1/models" if openai else "/health")
+            role = role_of(s.get("name", ""))
+            row = RunningModel(name=name, model=s.get("name", ""), role=role, group=None,
+                               endpoint=s.get("base_url") if openai and s.get("base_url") else base, health="", why="", **common)
+            rows.append((row, base + health, since, common["uptime_s"], None, False))
+    seen, now = _read_seen(), time.time()
+    with ThreadPoolExecutor(max_workers=max(1, len(rows))) as pool:
+        results = list(pool.map(lambda r: _get(r[1])[0] if probe else "error", rows))
+    p = commands.render_robotics
+    out = []
+    for (row, url, since, uptime, ready, owner), result in zip(rows, results):
+        row.health, row.why = judge(result, key=url, since=since, uptime_s=uptime, seen=seen, now=now,
+                                    member_ready=ready, owner=owner) if probe else ("", "not probed")
+        whole = row.group or row.name
+        row.commands = {"logs": p("logs", whole)["command"], "stop": p("stop", whole)["command"]}
+        out.append(row)
+    if probe:
+        _write_seen(seen)
+    return out
+
+
+def free_chips(rows: list[RunningModel]) -> list[int]:
+    """This box's chips (sysfs) that no running model holds."""
+    held = {c for r in rows for c in r.chips}
+    ids = sorted(int(d.name.split("!", 1)[1]) for d in catalog.SYSFS.glob("tenstorrent!*") if d.name.split("!", 1)[1].isdigit())
+    return [i for i in ids if i not in held]
+
+
+def resolve(name: str, rows: list[RunningModel] | None = None) -> list[RunningModel]:
+    """The rows `name` means: an instance or co-host name, a model or bundle id, an endpoint URL, or a container.
+    Raises NotRunning when nothing matches."""
+    rows = running(probe=False) if rows is None else rows
+    key = name.rstrip("/")
+    for match in (lambda r: r.name == key, lambda r: r.group == key, lambda r: key in (r.model, r.target, r.container),
+                  lambda r: r.endpoint.rstrip("/") == key or r.endpoint.rstrip("/").removesuffix("/v1") == key):
+        found = [r for r in rows if match(r)]
+        if found:
+            return found
+    raise NotRunning(name)

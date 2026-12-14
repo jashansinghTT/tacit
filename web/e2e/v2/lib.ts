@@ -16,9 +16,10 @@ export const COPY = /^copy (.+ )?command$/i
 export const REAL = !process.env.QA_MOCK
 export const RUN_DIR = process.env.QA_RUN_DIR ?? '/tmp/tt-robotics-qa'
 
-/** The seven routes of design brief 8.1; `:skill` and `:lesson` are filled from the app's own links. */
+/** The routes (design brief 8.1, and v3's Models at `/`); `:skill` and `:lesson` are filled from the app's own links. */
 export const ROUTES = [
-  { path: '/', title: 'Skills' },
+  { path: '/', title: 'Models' },
+  { path: '/skills', title: 'Skills' },
   { path: '/new', title: 'New skill' },
   { path: ':skill', title: '' }, // "Skills › <name>": the name varies
   { path: '/lessons', title: 'Lessons' },
@@ -30,13 +31,13 @@ export const ROUTES = [
 /** Redirects that keep v1 links working (design brief 8.3). */
 export const REDIRECTS: [string, RegExp][] = [
   ['/studio', /\/new$/],
-  ['/skills', /\/$/],
+  ['/models', /\/$/],
   ['/learn', /\/lessons$/],
   ['/team', /\/lessons\?tab=progress$/],
-  ['/robot', /\/$/],
-  ['/exchange', /\/$/],
-  ['/library', /\/$/],
-  ['/earnings', /\/$/],
+  ['/robot', /\/skills$/],
+  ['/exchange', /\/skills$/],
+  ['/library', /\/skills$/],
+  ['/earnings', /\/skills$/],
   ['/home', /\/$/],
 ]
 
@@ -97,7 +98,7 @@ export async function resolvePath(page: Page, path: string): Promise<string | nu
   if (!path.startsWith(':')) return path
   // on the real stack, a named skill: the newest one may be a test's own, deleted while another test opens it
   if (path === ':skill' && REAL && process.env.QA_SKILL_ID) return `/skills/${process.env.QA_SKILL_ID}`
-  const from = path === ':skill' ? '/' : '/lessons'
+  const from = path === ':skill' ? '/skills' : '/lessons'
   const re = path === ':skill' ? /^\/skills\/[a-z]{2,5}_[0-9a-z]+/ : /^\/lessons\/[a-z]{2,5}_[0-9a-z]+/
   await page.goto(from)
   await page.waitForLoadState('networkidle')

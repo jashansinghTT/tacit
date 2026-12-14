@@ -1,0 +1,54 @@
+== 19:19:30Z status
+NAME     MODEL                                     ROLE        CHIPS  HEALTH  ENDPOINT                   UPTIME   GROUP
+hamer    HaMeR                                     perception  0      down    http://127.0.0.1:21000     16h 57m  vision (reference)
+gaze     Gaze-LLE                                  perception  0      down    http://127.0.0.1:21001     16h 57m  vision (reference)
+rfdetr   RF-DETR                                   perception  0      down    http://127.0.0.1:21002     16h 57m  vision (reference)
+vggt     VGGT-1B                                   perception  0      down    http://127.0.0.1:21003     16h 57m  vision (reference)
+whisper  Whisper large-v3                          perception  1      ready   http://127.0.0.1:21010     17h 30m  speech (reference)
+s2pro    S2 Pro                                    -           1      ready   http://127.0.0.1:21011     17h 30m  speech (reference)
+music3   MiniMax Music 3                           -           1      ready   http://127.0.0.1:21012     17h 30m  speech (reference)
+llm      jashansinghTT/gpt-oss-20b-blackhole-fast  -           2      ready   http://127.0.0.1:21020/v1  17h 30m  (reference)
+   hamer: down, not answering (no answer in 2 s: a long request, or hung); it last answered 23m 28s ago
+   gaze: down, not answering (no answer in 2 s: a long request, or hung); it last answered 23m 28s ago
+   rfdetr: down, not answering (no answer in 2 s: a long request, or hung); it last answered 23m 28s ago
+   vggt: down, not answering (no answer in 2 s: a long request, or hung); it last answered 23m 28s ago
+   Reference app: not running (tt robotics ui starts it)
+   Free chips: 3
+4.37s
+== status --json (summary)
+keys ['app', 'command', 'free_chips', 'models']
+app {'running': False, 'url': None, 'version': None, 'command': 'tt robotics ui'}
+free [3]
+  hamer [0] down not answering (no answer in 2 s: a long request, or hung); it last answered 23m 32s ago {'logs': 'tt robotics logs vision', 'stop': 'tt robotics stop vision'}
+  gaze [0] down not answering (no answer in 2 s: a long request, or hung); it last answered 23m 32s ago {'logs': 'tt robotics logs vision', 'stop': 'tt robotics stop vision'}
+  rfdetr [0] down not answering (no answer in 2 s: a long request, or hung); it last answered 23m 32s ago {'logs': 'tt robotics logs vision', 'stop': 'tt robotics stop vision'}
+  vggt [0] down not answering (no answer in 2 s: a long request, or hung); it last answered 23m 32s ago {'logs': 'tt robotics logs vision', 'stop': 'tt robotics stop vision'}
+  whisper [1] ready answers {'logs': 'tt robotics logs speech', 'stop': 'tt robotics stop speech'}
+  s2pro [1] ready answers {'logs': 'tt robotics logs speech', 'stop': 'tt robotics stop speech'}
+  music3 [1] ready answers {'logs': 'tt robotics logs speech', 'stop': 'tt robotics stop speech'}
+  llm [2] ready answers {'logs': 'tt robotics logs llm', 'stop': 'tt robotics stop llm'}
+== logs whisper --tail 3
+   whisper runs in the co-host speech: this is the co-host's log, every member's lines
+   Running: docker logs --tail 3 tt-model-cohost-speech-blackhole-p150
+INFO:     172.17.0.1:54674 - "GET /v1/models HTTP/1.1" 200 OK
+INFO:     172.17.0.1:59614 - "GET /health HTTP/1.1" 200 OK
+INFO:     172.17.0.1:55820 - "GET /v1/models HTTP/1.1" 200 OK
+rc=0
+== stop hamer (co-host member alone: expect refusal, exit 2, nothing stopped)
+╭─ ✗ hamer runs in the co-host vision with gaze, rfdetr, vggt ───╮
+│                                                                │
+│  A co-host's members share one container: they stop together.  │
+│  Nothing was stopped.                                          │
+│  → Stop all of them: tt robotics stop vision                   │
+│                                                                │
+╰────────────────────────────────────────────────────────────────╯
+rc=0
+== stop nosuch
+│  Nothing was stopped.                 │
+│  → See what runs: tt robotics status  │
+│                                       │
+╰───────────────────────────────────────╯
+rc=0
+== who listens on 8710/8711
+users:(("python",pid=4189498,fd=13))    
+== done 19:19:40Z

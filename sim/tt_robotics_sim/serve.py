@@ -6,15 +6,19 @@
     export_onnx("run/best.pt", "run/policy.onnx")        # + policy.onnx.json (schema, parity samples)
     python -m tt_robotics_sim.serve --policy run/best.pt --port 21031
 
-The server (stdlib `http.server`, so the sim needs no web framework) answers:
+The server (stdlib `http.server`, so the sim needs no web framework) follows TT-Robotics' policy-server
+contract (`docs/POLICY-SERVER.md`): it is the CPU reference server, the policy that always serves on any box
+and the target of the contract's tests. It never runs on a Tenstorrent device and says so (`device: "cpu"`).
 
-- `POST /predict` `{"obs": [OBS_DIM floats]}` -> `{"actions": {"tcp_delta": [[dx, dy, dz] x H],
-  "yaw_delta": [H], "gripper": [H]}, "action_horizon": H, "timing_ms": {"decode", "infer", "total"}}`
-  (GR00T's bundle shape: actions by group, a horizon and a timing breakdown), 400 on a bad request;
-- `GET /health` -> `{"ok": true, "policy", "backend", "requests", "errors"}`;
-- `GET /info` -> the observation and action schema, the program, the task hash, the observation mode,
-  the model's sha256, and 8 parity samples (observations with the training framework's outputs) that a
-  client checks at connect.
+- `POST /predict` `{"images": {}, "state": {"obs": [OBS_DIM floats]}, "instruction": "..."}` (or the older
+  `{"obs": [...]}`) -> `{"actions": {"tcp_delta": [[dx, dy, dz] x H], "yaw_delta": [H], "gripper": [H]},
+  "action_horizon": H, "timing_ms": {"decode", "infer", "device", "total"}}`, 400 naming the field on a bad request;
+- `GET /health` -> `{"status": "ok", "model", "device": "cpu", "ok": true, "policy", "backend", "requests", ...}`;
+- `GET /info` -> the contract's `inputs` (no cameras, one state group, three action groups, horizon, 30 Hz) and
+  `outputs`, plus the program, the task hash, the observation mode, the model's sha256, and 8 parity samples
+  (observations with the training framework's outputs) that a client checks at connect;
+- `GET /demo` -> the first parity sample as a ready `/predict` body and the training framework's output for it;
+- `POST /reset` -> `{"status": "reset"}` (the policy keeps no state between requests).
 
 Inference runs on ONNX Runtime (one thread) when the `serve` extra is installed, else on torch.
 """
@@ -53,10 +57,10 @@ def _sha256(path) -> str:
 def _load(policy_path):
     import torch
 
-    from .policy import FORMAT, ChunkMLP
+    from .policy import FORMAT, FORMATS, ChunkMLP
 
     ck = torch.load(policy_path, map_location="cpu", weights_only=False)
-    if ck.get("format") != FORMAT:
+    if ck.get("format") not in FORMATS:
         raise ValueError(f"{policy_path}: not a {FORMAT} checkpoint")
     cfg = ck["config"]
     model = ChunkMLP(cfg["obs_dim"], cfg["chunk"], cfg["act_dim"], cfg["hidden"], cfg["layers"])
@@ -166,6 +170,82 @@ def info_for(policy_path, ck=None) -> dict:
     }
 
 
+MODEL_NAME = "tt-robotics-reference"
+REFERENCE_NOTES = [
+    ("CPU reference server of TT-Robotics: a small behaviour-cloning policy for the Robot Lab's simulated arm, run "
+     "on the host CPU. It is not a Tenstorrent bundle; timing_ms.device is its CPU inference time."),
+    "The instruction is accepted and ignored: the task (program) is fixed when the policy is trained.",
+]
+
+
+def _instruction(program) -> str:
+    """The program in words ("pick bracket, then place left bin"): the demo's instruction (ignored by the policy)."""
+    words = [" ".join(str(v) for v in op.values() if v) for op in (program or []) if isinstance(op, dict)]
+    return ", then ".join(words) or "do the trained task"
+
+
+def contract_view(info: dict) -> dict:
+    """The policy-server contract's fields of `/info` (inputs, outputs) and the `/demo` body, from `info_for`."""
+    groups = info["action"]["groups"]
+    hz = info.get("control_hz") or 30
+    out = {
+        "model": "TT-Robotics reference policy (CPU)", "name": MODEL_NAME, "status": "ok",
+        "inputs": {
+            "cameras": [], "frames_per_camera": 1, "fps": hz,
+            "state_groups": {"obs": OBS_DIM},
+            "state_units": {"obs": "privileged simulator state in the robot base frame: " + ", ".join(OBS_NAMES)},
+            "action_groups": {"tcp_delta": 3, "yaw_delta": 1, "gripper": 1}, "action_horizon": CHUNK,
+            "action_units": dict(groups),
+        },
+        "outputs": {"actions": f"relative to {info['action']['relative_to']}; one row per control step at {hz} Hz",
+                    "timing_ms": ["decode", "infer", "device", "total"]},
+        "notes": list(REFERENCE_NOTES),
+    }
+    par = info.get("parity") or {}
+    if par.get("obs") and par.get("reference"):
+        ref = np.asarray(par["reference"][0], dtype=np.float32)
+        out["demo"] = {
+            "request": {"images": {}, "state": {"obs": [float(v) for v in par["obs"][0]]},
+                        "instruction": _instruction(info.get("program"))},
+            "expected": {"actions": _groups(ref), "gates": {"smoke_pcc_min_actions": 0.9999},
+                         "note": "the training framework's (torch) output for this observation"},
+        }
+    return out
+
+
+def _groups(chunk: np.ndarray) -> dict:
+    return {"tcp_delta": chunk[:, :3].tolist(), "yaw_delta": chunk[:, 3].tolist(), "gripper": chunk[:, 4].tolist()}
+
+
+def _observation(body) -> np.ndarray:
+    """The observation of a `/predict` body (contract or the older `{"obs": [...]}`), ValueError naming the field."""
+    if not isinstance(body, dict):
+        raise ValueError("the body must be a JSON object")
+    if "state" not in body and "obs" in body:
+        obs = body["obs"]
+        where = "obs"
+    else:
+        state = body.get("state")
+        if not isinstance(state, dict) or set(state) != {"obs"}:
+            got = sorted(state) if isinstance(state, dict) else type(state).__name__
+            raise ValueError(f"state must carry exactly the groups ['obs'] (got {got})")
+        images = body.get("images") or {}
+        if images:
+            raise ValueError(f"this policy takes no images; unexpected cameras {sorted(images)}: images must be {{}}")
+        obs = state["obs"]
+        if isinstance(obs, list) and len(obs) == 1 and isinstance(obs[0], list):
+            obs = obs[0]                                    # one state step as a row
+        where = "state 'obs'"
+    try:
+        arr = np.asarray(obs, dtype=np.float32)
+    except (TypeError, ValueError):
+        arr = None
+    if arr is None or arr.shape != (OBS_DIM,) or not np.isfinite(arr).all():
+        got = "non-numbers" if arr is None else f"{arr.size} values" + ("" if arr.size != OBS_DIM else ", not all finite")
+        raise ValueError(f"{where} must be {OBS_DIM} finite numbers, got {got}")
+    return arr
+
+
 def _session(path, ort):
     so = ort.SessionOptions()
     so.intra_op_num_threads = 1
@@ -240,28 +320,32 @@ class _Handler(BaseHTTPRequestHandler):
     def do_GET(self):  # noqa: N802
         s = self.server
         if self.path == "/health":
-            self._send(200, {"ok": True, "policy": s.info.get("sha256"), "backend": s.backend.name,
-                             "requests": s.requests, "errors": s.errors, "uptime_s": round(time.time() - s.started, 1)})
+            self._send(200, {"status": "ok", "model": MODEL_NAME, "device": "cpu", "ok": True,
+                             "policy": s.info.get("sha256"), "backend": s.backend.name, "requests": s.requests,
+                             "errors": s.errors, "uptime_s": round(time.time() - s.started, 1)})
         elif self.path == "/info":
-            self._send(200, {**s.info, "backend": s.backend.name})
+            self._send(200, {k: v for k, v in s.info.items() if k != "demo"} | {"backend": s.backend.name})
+        elif self.path == "/demo" and s.info.get("demo"):
+            self._send(200, s.info["demo"])
         else:
             self._send(404, {"error": "not found"})
 
     def do_POST(self):  # noqa: N802
         s = self.server
-        if self.path != "/predict":
+        if self.path not in ("/predict", "/reset"):
             self._send(404, {"error": "not found"})
             return
         t0 = time.perf_counter()
         try:
             n = int(self.headers.get("Content-Length") or 0)
             body = json.loads(self.rfile.read(n) or b"{}")
-            obs = np.asarray(body.get("obs"), dtype=np.float32)
-            if obs.shape != (OBS_DIM,) or not np.isfinite(obs).all():
-                raise ValueError(f"obs must be {OBS_DIM} finite numbers")
+            if self.path == "/reset":
+                self._send(200, {"status": "reset"})
+                return
+            obs = _observation(body)
         except (ValueError, TypeError) as e:
             s.errors += 1
-            self._send(400, {"error": str(e)})
+            self._send(400, {"error": str(e), "detail": str(e)})
             return
         t1 = time.perf_counter()
         if s.stall_s:
@@ -269,10 +353,9 @@ class _Handler(BaseHTTPRequestHandler):
         chunk = s.backend.run(obs)
         t2 = time.perf_counter()
         s.requests += 1
-        self._send(200, {"actions": {"tcp_delta": chunk[:, :3].tolist(), "yaw_delta": chunk[:, 3].tolist(),
-                                     "gripper": chunk[:, 4].tolist()},
-                         "action_horizon": int(chunk.shape[0]),
-                         "timing_ms": {"decode": round(1000 * (t1 - t0), 3), "infer": round(1000 * (t2 - t1), 3),
+        infer = round(1000 * (t2 - t1), 3)
+        self._send(200, {"actions": _groups(chunk), "action_horizon": int(chunk.shape[0]),
+                         "timing_ms": {"decode": round(1000 * (t1 - t0), 3), "infer": infer, "device": infer,
                                        "total": round(1000 * (time.perf_counter() - t0), 3)}})
 
 
@@ -311,7 +394,7 @@ def make_server(policy_path, host: str = "127.0.0.1", port: int = 21031, onnx: b
         note = "ONNX Runtime is not installed; serving the ONNX-exported policy's torch original"
     if note:
         info = {**info, "note": note}
-    return PolicyServer((host, port), backend, info)
+    return PolicyServer((host, port), backend, info | contract_view(info))
 
 
 def main(argv=None) -> int:

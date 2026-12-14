@@ -1,0 +1,6 @@
+{
+ "bundle": "changh95/GR00T-N1.6-3B-p150",
+ "revision": "5fc9e2d5aa506083f159e8d83d31fe32bf327ccf",
+ "source": "derived",
+ "how": "Built from the bundle's server code (code/gr00t_p150/server/app.py: health(), info(), demo(), predict(); schemas.py ObservationSpec.describe()) and the files it ships (code/gr00t_p150/demo/n16/: observation.json, frames, noise.json, expected.json); no server ran. predict.json is the response shape filled with the shipped expected actions (fp32 reference) and the timing_ms of the model card's example response. Runtime-only /info keys (policy, stage, weights, source, noise, device_facts, warmup_*, license) are left out."
+}

@@ -1,0 +1,15 @@
+$ tt robotics serve changh95/diffusion-planner-p150 --offline    # 20261214T194931Z, exit 1, 0.99 s
+╭─ ✗ No free chip for changh95/diffusion-planner-p150 ─────────────────────────╮
+│                                                                              │
+│  It needs 1 chip; chip 0: vision (tt-robotics/cohost-vision); chip 1:        │
+│  speech (jashansinghTT/cohost-speech-blackhole); chip 2: llm                 │
+│  (jashansinghTT/gpt-oss-20b-blackhole-fast); chip 3: xvla-base-p150          │
+│  (changh95/xvla-base-p150).                                                  │
+│  Nothing was started.                                                        │
+│  → Free chip 0: tt robotics stop vision                                      │
+│  → Free chip 1: tt robotics stop speech                                      │
+│  → Free chip 2: tt robotics stop llm                                         │
+│  → Free chip 3: tt robotics stop xvla-base-p150                              │
+│  → See what runs: tt robotics status                                         │
+│                                                                              │
+╰──────────────────────────────────────────────────────────────────────────────╯

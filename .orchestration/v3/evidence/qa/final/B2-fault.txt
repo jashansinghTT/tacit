@@ -1,0 +1,176 @@
+
+### 23:41:30  $ tt robotics serve --stack fault.yaml
+ ◉ vision     chip 0  to start: tt-robotics/cohost-vision
+ ◉ llm        chip 2  to start: jashansinghTT/gpt-oss-20b-blackhole-fast
+   vision: this home has no co-host build; using /home/jashan/.local/share/tt-robotics-v3/demo-home/build/cohost-vision/tt_kernel_manifest.json (image tt-model/cohost-vision:f4c68ec51343)
+     NAME    MODEL                                                                                           PROFILE  CHIPS  ENDPOINT
+     vision  /home/jashan/.local/share/tt-robotics-v3/demo-home/build/cohost-vision/tt_kernel_manifest.json  p150     0      http://127.0.0.1:21000
+     llm     jashansinghTT/gpt-oss-20b-blackhole-fast                                                        p150     2      http://127.0.0.1:21020
+   weights changh95/hamer-weights@e8217b46…
+   ✓ weights changh95/hamer-weights@e8217b46
+   /home/jashan/.cache/huggingface/hub/models--changh95--hamer-weights/snapshots/e8
+   217b46d54b4e8afaaf0dd6efb6b62341c97d32
+   weights changh95/gaze-lle-weights@f83e53f0…
+   ✓ weights changh95/gaze-lle-weights@f83e53f0
+   /home/jashan/.cache/huggingface/hub/models--changh95--gaze-lle-weights/snapshots
+   /f83e53f0f17dd2175f31ceaf9fa650044147ada1
+   weights Roboflow/rf-detr-base@7b95b089…
+   ✓ weights Roboflow/rf-detr-base@7b95b089
+   /home/jashan/.cache/huggingface/hub/models--Roboflow--rf-detr-base/snapshots/7b9
+   5b089788e6c7db56d5ea9b0a07ca08ea6ac0a
+   weights facebook/VGGT-1B@860abec7…
+   ✓ weights facebook/VGGT-1B@860abec7
+   /home/jashan/.cache/huggingface/hub/models--facebook--VGGT-1B/snapshots/860abec7
+   937da0a4c03c41d3c269c366e82abdf9
+     ✓ host ready  docker 29.8.0 · tt devices · hugepages
+     ✓ image tt-model/cohost-vision:f4c68ec51343
+     ✓ container started
+     → endpoint (once ready):  http://127.0.0.1:21000
+     → follow the boot:        tt-model logs
+     /home/jashan/.local/share/tt-robotics-v3/demo-home/build/cohost-vision/tt_ke
+     rnel_manifest.json --name vision -f
+   weights openai/gpt-oss-20b@6cee5e81…
+   ✓ weights openai/gpt-oss-20b@6cee5e81
+   /home/jashan/.cache/huggingface/hub/models--openai--gpt-oss-20b/snapshots/6cee5e
+   81ee83917806bbde320786a8fb61efebee
+     ✓ host ready  docker 29.8.0 · tt devices · hugepages
+     ✓ image tt-model/gpt-oss-20b-fast:1773301189d9-dp
+     ✓ container started
+     → endpoint (once ready):  http://127.0.0.1:21020
+     → follow the boot:        tt-model logs
+     jashansinghTT/gpt-oss-20b-blackhole-fast --name llm -f
+   waiting for 2 instance(s) to be ready…
+   stopping tt-model-cohost-vision-p150.vision…
+   ✓ stopping tt-model-cohost-vision-p150.vision  clean shutdown  3.4s
+   ✗ waiting for 2 instance(s) to be ready  llm did not come up  11.9s
+     ○ nothing running
+     ✓ stopped 1 container(s)
+     ✗ llm: the container exited before the server was ready
+       The engine stopped during boot. The reason is in what it printed on the
+     way out.
+       log · api_server.py: error: unrecognized arguments:
+     --tt-robotics-fault-injection
+       try:
+         full log:  tt-model logs jashansinghTT/gpt-oss-20b-blackhole-fast
+       last output:
+                              [--weight-transfer-config WEIGHT_TRANSFER_CONFIG]
+                              [--disable-log-stats] [--aggregate-engine-logging]
+                              [--fail-on-environ-validation |
+     --no-fail-on-environ-validation]
+                              [--shutdown-timeout SHUTDOWN_TIMEOUT]
+                              [--gdn-prefill-backend {flashinfer,triton,cutedsl}]
+                              [--enable-log-requests | --no-enable-log-requests]
+                              [model_tag]
+         api_server.py: error: unrecognized arguments:
+     --tt-robotics-fault-injection
+   fault: llm did not come up; stopped the deployment (pass --keep-going to keep the instances that did)
+╭─ ✗ llm did not come up ──────────────────────────────────────────────────────╮
+│                                                                              │
+│  fault: llm did not come up; stopped the deployment (pass --keep-going to    │
+│  keep the instances that did)                                                │
+│  tt-model stopped what this run started; what ran before keeps running.      │
+│  → Read tt-model's output: less                                              │
+│  ~/.cache/tt-robotics-qa/home-final/logs/stack-fault.log                     │
+│  → Try again: tt robotics serve --stack fault.yaml                           │
+│  Log: /home/jashan/.cache/tt-robotics-qa/home-final/logs/stack-fault.log     │
+│                                                                              │
+╰──────────────────────────────────────────────────────────────────────────────╯
+[exit 1]
+--- docker: tt-model-xvla-base-p150-default 
+chip 0:       1 tt_telemetry_se 
+chip 1:       1 tt_telemetry_se 
+chip 2:       1 tt_telemetry_se 
+
+### 23:41:44  $ tt robotics serve --stack fault.yaml --keep-going
+ ◉ vision     chip 0  to start: tt-robotics/cohost-vision
+ ◉ llm        chip 2  to start: jashansinghTT/gpt-oss-20b-blackhole-fast
+   vision: this home has no co-host build; using /home/jashan/.local/share/tt-robotics-v3/demo-home/build/cohost-vision/tt_kernel_manifest.json (image tt-model/cohost-vision:f4c68ec51343)
+     NAME    MODEL                                                                                           PROFILE  CHIPS  ENDPOINT
+     vision  /home/jashan/.local/share/tt-robotics-v3/demo-home/build/cohost-vision/tt_kernel_manifest.json  p150     0      http://127.0.0.1:21000
+     llm     jashansinghTT/gpt-oss-20b-blackhole-fast                                                        p150     2      http://127.0.0.1:21020
+   weights changh95/hamer-weights@e8217b46…
+   ✓ weights changh95/hamer-weights@e8217b46
+   /home/jashan/.cache/huggingface/hub/models--changh95--hamer-weights/snapshots/e8
+   217b46d54b4e8afaaf0dd6efb6b62341c97d32
+   weights changh95/gaze-lle-weights@f83e53f0…
+   ✓ weights changh95/gaze-lle-weights@f83e53f0
+   /home/jashan/.cache/huggingface/hub/models--changh95--gaze-lle-weights/snapshots
+   /f83e53f0f17dd2175f31ceaf9fa650044147ada1
+   weights Roboflow/rf-detr-base@7b95b089…
+   ✓ weights Roboflow/rf-detr-base@7b95b089
+   /home/jashan/.cache/huggingface/hub/models--Roboflow--rf-detr-base/snapshots/7b9
+   5b089788e6c7db56d5ea9b0a07ca08ea6ac0a
+   weights facebook/VGGT-1B@860abec7…
+   ✓ weights facebook/VGGT-1B@860abec7
+   /home/jashan/.cache/huggingface/hub/models--facebook--VGGT-1B/snapshots/860abec7
+   937da0a4c03c41d3c269c366e82abdf9
+     ✓ host ready  docker 29.8.0 · tt devices · hugepages
+     ✓ image tt-model/cohost-vision:f4c68ec51343
+     ✓ container started
+     → endpoint (once ready):  http://127.0.0.1:21000
+     → follow the boot:        tt-model logs
+     /home/jashan/.local/share/tt-robotics-v3/demo-home/build/cohost-vision/tt_ke
+     rnel_manifest.json --name vision -f
+   weights openai/gpt-oss-20b@6cee5e81…
+   ✓ weights openai/gpt-oss-20b@6cee5e81
+   /home/jashan/.cache/huggingface/hub/models--openai--gpt-oss-20b/snapshots/6cee5e
+   81ee83917806bbde320786a8fb61efebee
+     ✓ host ready  docker 29.8.0 · tt devices · hugepages
+     ✓ image tt-model/gpt-oss-20b-fast:1773301189d9-dp
+     ✓ container started
+     → endpoint (once ready):  http://127.0.0.1:21020
+     → follow the boot:        tt-model logs
+     jashansinghTT/gpt-oss-20b-blackhole-fast --name llm -f
+   waiting for 2 instance(s) to be ready…
+   ✗ waiting for 2 instance(s) to be ready  llm did not come up  31.7s
+     ✗ llm: the container exited before the server was ready
+       The engine stopped during boot. The reason is in what it printed on the
+     way out.
+       log · api_server.py: error: unrecognized arguments:
+     --tt-robotics-fault-injection
+       try:
+         full log:  tt-model logs jashansinghTT/gpt-oss-20b-blackhole-fast
+       last output:
+                              [--weight-transfer-config WEIGHT_TRANSFER_CONFIG]
+                              [--disable-log-stats] [--aggregate-engine-logging]
+                              [--fail-on-environ-validation |
+     --no-fail-on-environ-validation]
+                              [--shutdown-timeout SHUTDOWN_TIMEOUT]
+                              [--gdn-prefill-backend {flashinfer,triton,cutedsl}]
+                              [--enable-log-requests | --no-enable-log-requests]
+                              [model_tag]
+         api_server.py: error: unrecognized arguments:
+     --tt-robotics-fault-injection
+     ○ nothing running
+     ✓ fault: 1 of 2 instance(s) ready
+   fault: llm did not come up and were stopped; kept the rest (--keep-going)
+     NAME    MODEL                                                                                           PROFILE  CHIPS  ENDPOINT
+     vision  /home/jashan/.local/share/tt-robotics-v3/demo-home/build/cohost-vision/tt_kernel_manifest.json  p150     0      http://127.0.0.1:21000
+╭─ ✗ llm did not come up ──────────────────────────────────────────────────────╮
+│                                                                              │
+│  fault: llm did not come up and were stopped; kept the rest (--keep-going)   │
+│  The instances that came up keep running; the ones that failed were          │
+│  stopped.                                                                    │
+│  → Read tt-model's output: less                                              │
+│  ~/.cache/tt-robotics-qa/home-final/logs/stack-fault.log                     │
+│  → Try again: tt robotics serve --stack fault.yaml                           │
+│  Log: /home/jashan/.cache/tt-robotics-qa/home-final/logs/stack-fault.log     │
+│                                                                              │
+╰──────────────────────────────────────────────────────────────────────────────╯
+[exit 1]
+--- docker: tt-model-cohost-vision-p150.vision tt-model-xvla-base-p150-default 
+chip 0:       1 python       1 tt_telemetry_se 
+chip 1:       1 tt_telemetry_se 
+chip 2:       1 tt_telemetry_se 
+
+### 23:42:18  $ tt robotics stop --stack fault.yaml
+   stopping tt-model-cohost-vision-p150.vision…
+   ✓ stopping tt-model-cohost-vision-p150.vision  clean shutdown  2.6s
+     ✓ stopped 1 container(s)
+ ✓ vision     stopped
+[exit 0]
+--- docker: tt-model-xvla-base-p150-default 
+chip 0:       1 tt_telemetry_se 
+chip 1:       1 tt_telemetry_se 
+chip 2:       1 tt_telemetry_se 
+Thu Dec 10 11:42:22 PM UTC 2026

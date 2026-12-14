@@ -1,0 +1,31 @@
+import { chromium } from '/home/jashan/tacit-wt/v3-ui/web/node_modules/playwright/index.mjs'
+const BASE = 'http://127.0.0.1:8740', D = '/tmp/ui-686', EV = process.argv[2] ?? '/tmp/v3-ui-look'
+const now = () => new Date().toISOString().slice(11, 19)
+const log = (...a) => console.log(`[${now()}]`, ...a)
+const browser = await chromium.launch()
+for (const theme of ['light', 'dark']) {
+  const ctx = await browser.newContext({ viewport: { width: 1440, height: 1000 } })
+  const page = await ctx.newPage()
+  const errors = []
+  page.on('console', (m) => m.type() === 'error' && errors.push(m.text()))
+  await page.addInitScript((t) => localStorage.setItem('tt-robotics-theme', t), theme)
+  await page.goto(`${BASE}/datasets`)
+  await page.getByTestId('validate-on-disk').waitFor({ timeout: 60000 })
+  await page.getByTestId('validate-on-disk').check()
+  await page.getByTestId('validate-path').fill(`${D}/ros2-droid-lerobot`)
+  await page.getByTestId('validate-spec').fill(`${D}/specs/GR00T-N1.7-3B-p150`)
+  await page.getByTestId('validate-run').click()
+  const jv = page.getByTestId('section-validate').getByTestId('job-view')
+  log(theme, 'command:', await jv.getByTestId('command').first().innerText())
+  await page.waitForFunction(() => ['done', 'failed'].includes(document.querySelector('[data-testid="section-validate"] [data-testid="job-view"]')?.getAttribute('data-status') ?? ''), null, { timeout: 90000 })
+  log(theme, 'job:', await jv.getAttribute('data-status'))
+  if (await page.getByTestId('validation').count()) log(theme, 'verdict:', await page.getByTestId('validation').getAttribute('data-ok'))
+  if (await page.getByTestId('validate-problems').count()) log(theme, 'problems:', (await page.getByTestId('validate-problems').innerText()).replace(/\n+/g, ' | ').slice(0, 500))
+  await page.waitForFunction(() => document.getAnimations().every((a) => a.playState !== 'running' || a.effect?.getComputedTiming().iterations === Infinity))
+  await page.evaluate(() => document.querySelector('[data-testid="validation"], [data-testid="validate-problems"]')?.scrollIntoView({ block: 'center' }))
+  await page.waitForTimeout(300)
+  await page.screenshot({ path: `${EV}/686-ui-real-validate-copy-spec-${theme}.png` })
+  log(theme, 'console errors:', JSON.stringify(errors))
+  await ctx.close()
+}
+await browser.close()

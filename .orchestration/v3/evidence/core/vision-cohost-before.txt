@@ -1,0 +1,17 @@
+# vision co-host before the restart, Thu Dec 10 07:17:29 PM UTC 2026
+21000/health -> 000 3.007684s
+21001/health -> 000 3.002997s
+21002/health -> 000 3.002883s
+21003/health -> 000 3.002174s
+21004/ -> 000 3.001966s
+container /tt-model-cohost-vision-p150 started 2026-12-10T02:22:15.919364285Z devices /dev/tenstorrent/0 
+    PID     ELAPSED     TIME %CPU COMMAND
+4180684    16:55:29 00:33:26  3.2 python -m tt_cohost.launch
+log tail:
+2026-12-10T19:02:40.686606000Z INFO:     172.17.0.1:43652 - "POST /predict HTTP/1.1" 200 OK
+2026-12-10T19:02:40.718846593Z INFO:     172.17.0.1:35644 - "POST /predict HTTP/1.1" 200 OK
+2026-12-10T19:02:40.733272183Z INFO:     172.17.0.1:54920 - "POST /predict HTTP/1.1" 200 OK
+clients now:
+      4 users:(("python",pid=4189498
+      4 users:(("python",pid=833479
+      8 users:(("tacit",pid=1028453

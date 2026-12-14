@@ -1,0 +1,124 @@
+{
+ "cli": [
+  "tt",
+  "robotics"
+ ],
+ "url": "http://127.0.0.1:8760",
+ "strict": false,
+ "owner": false,
+ "load": false,
+ "results": [
+  {
+   "test": "test_cli.py::test_help_shows_the_stages_in_order",
+   "row": "675.1",
+   "outcome": "passed",
+   "seconds": 0.24,
+   "reason": null
+  },
+  {
+   "test": "test_cli.py::test_every_listed_verb_has_its_own_help",
+   "row": null,
+   "outcome": "passed",
+   "seconds": 4.29,
+   "reason": null
+  },
+  {
+   "test": "test_cli.py::test_a_usage_error_exits_2",
+   "row": null,
+   "outcome": "passed",
+   "seconds": 0.69,
+   "reason": null
+  },
+  {
+   "test": "test_cli.py::test_version_is_quick",
+   "row": null,
+   "outcome": "passed",
+   "seconds": 0.28,
+   "reason": null
+  },
+  {
+   "test": "test_cli.py::test_an_old_top_level_name_says_its_new_name_once",
+   "row": null,
+   "outcome": "passed",
+   "seconds": 0.62,
+   "reason": null
+  },
+  {
+   "test": "test_675_list.py::test_the_list_has_the_policies_and_only_robotics_models",
+   "row": "675.2",
+   "outcome": "passed",
+   "seconds": 0.0,
+   "reason": null
+  },
+  {
+   "test": "test_675_list.py::test_verified_and_unverified_look_different",
+   "row": "675.3",
+   "outcome": "passed",
+   "seconds": 0.26,
+   "reason": null
+  },
+  {
+   "test": "test_675_list.py::test_list_and_tt_model_list_agree",
+   "row": "675.4",
+   "outcome": "passed",
+   "seconds": 0.0,
+   "reason": null
+  },
+  {
+   "test": "test_675_list.py::test_the_api_lists_the_same_rows",
+   "row": "675.UI",
+   "outcome": "passed",
+   "seconds": 0.0,
+   "reason": null
+  },
+  {
+   "test": "test_686_dataset_finetune.py::test_a_dataset_that_fits_validates[lerobot-v3-droid]",
+   "row": "686.1",
+   "outcome": "passed",
+   "seconds": 1.25,
+   "reason": null
+  },
+  {
+   "test": "test_686_dataset_finetune.py::test_a_dataset_that_fits_validates[ros2-droid]",
+   "row": "686.1",
+   "outcome": "passed",
+   "seconds": 0.32,
+   "reason": null
+  },
+  {
+   "test": "test_686_dataset_finetune.py::test_a_lerobot_mismatch_names_each_field",
+   "row": "686.1",
+   "outcome": "passed",
+   "seconds": 1.22,
+   "reason": null
+  },
+  {
+   "test": "test_686_dataset_finetune.py::test_a_ros2_mismatch_names_each_field_and_map_pairs_them",
+   "row": "686.1",
+   "outcome": "passed",
+   "seconds": 0.29,
+   "reason": null
+  },
+  {
+   "test": "test_686_dataset_finetune.py::test_convert_writes_a_dataset_that_validates",
+   "row": "686.1",
+   "outcome": "passed",
+   "seconds": 2.86,
+   "reason": null
+  },
+  {
+   "test": "test_686_dataset_finetune.py::test_finetune_says_why_not_and_what_a_job_needs",
+   "row": "686.2",
+   "outcome": "passed",
+   "seconds": 1.53,
+   "reason": null
+  },
+  {
+   "test": "test_686_dataset_finetune.py::test_the_api_validates_as_a_job_running_the_shown_command",
+   "row": "686.UI",
+   "outcome": "passed",
+   "seconds": 2.02,
+   "reason": null
+  }
+ ]
+}

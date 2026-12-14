@@ -1,0 +1,25 @@
+[20:21:06] chip 0: chip 0 HELD Held by cohost-vision p300c · 46 °C · 36 W
+[20:21:06] chip 1: chip 1 HELD Held by cohost-speech-blackhole p300c · 49 °C · 36 W
+[20:21:06] chip 2: chip 2 HELD Held by gpt-oss-20b-blackhole-fast p300c · 45 °C · 35 W
+[20:21:06] chip 3: chip 3 HELD Held by xvla-base-p150 p300c · 47 °C · 31 W
+[20:21:06] backend cpu checked: true
+[20:21:06] form note: The first run installs base for tt_rsl_rl; later runs reuse them.
+[20:21:06] screenshot 680-ui-real-train-form-light
+[20:21:06] command: tt robotics train cartpole --backend cpu
+[20:21:15] screenshot 680-ui-real-train-live-light
+[20:21:57] done: Done: cartpole, 100/100 iterations, reward 500.0, on the CPU (upstream rsl_rl PPO, 8 threads). It is the newest run below.
+[20:21:57] log lines: 11	[20:21:46] INFO    iteration 50/100 · reward 305.9 · 37.6s | 12	[20:21:48] INFO    iteration 60/100 · reward 361.9 · 39.4s | 13	[20:21:50] INFO    iteration 70/100 · reward 500.0 · 41.2s | 14	[20:21:51] INFO    iteration 80/100 · reward 500.0 · 42.7s | 15	[20:21:53] INFO    iteration 90/100 · reward 500.0 · 44.5s | 16	[20:21:55] INFO    iteration 100/100 · reward 500.0 · 46.7s | 17	[20:21:56] INFO  ✓ Trained cartpole  100/100 iterations · reward 500.0  47.5s | 18	[20:21:56] INFO    checkpoint  /tmp/ui-main-home.Pf2S/data/train/tr_20261210-202106-cartpole/model_99.pt
+[20:21:57] run: tr_20261210-202106-cartpole state done | Cart-pole tr_20261210-202106-cartpole the CPU (upstream rsl_rl PPO, 8 threads) DONE 100/100 500.0 46.7s SHOWN BELOW
+[20:21:57] chart: Reward from 22.08 at iteration 1 to 500 at iteration 100. Arrow keys read each point.
+[20:21:57] checkpoint: /tmp/ui-main-home.Pf2S/data/train/tr_20261210-202106-cartpole/model_99.pt
+[20:21:57] screenshot 680-ui-real-run-curve-light
+[20:21:57] play command: tt robotics sim --checkpoint tr_20261210-202106-cartpole
+[20:22:00] check: Task check: 64 of 64
+[20:22:00] video src: /api/robotics/sim/sim_20261210-202157-cartpole/video
+[20:22:02] video: {"src":"http://127.0.0.1:8740/api/robotics/sim/sim_20261210-202157-cartpole/video","ready":4,"w":480,"h":320,"duration":9.98,"t":2.0004,"error":null}
+[20:22:02] path: /tmp/ui-main-home.Pf2S/data/sim/sim_20261210-202157-cartpole/cartpole.mp4
+[20:22:03] screenshot 685-ui-real-playback-light
+[20:22:04] screenshot 680-ui-real-run-curve-dark
+[20:22:04] run id for curl: tr_20261210-202106-cartpole
+[20:22:04] console errors: []
+exit 0

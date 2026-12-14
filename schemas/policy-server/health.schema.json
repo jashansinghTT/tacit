@@ -1,0 +1,48 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/tenstorrent/tt-robotics/schemas/policy-server/health.schema.json",
+  "additionalProperties": true,
+  "description": "`GET /health`: 200 with `status` \"ok\" once `/predict` answers; \"starting\" (or a 503) before.",
+  "properties": {
+    "status": {
+      "description": "\"ok\" when /predict answers, \"starting\" before",
+      "enum": [
+        "ok",
+        "starting"
+      ],
+      "title": "Status",
+      "type": "string"
+    },
+    "model": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "the served model, e.g. GR00T-N1.7-3B-p150",
+      "title": "Model"
+    },
+    "device": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "where it runs, e.g. \"blackhole:3\" or \"cpu\"",
+      "title": "Device"
+    }
+  },
+  "required": [
+    "status"
+  ],
+  "title": "Health",
+  "type": "object"
+}

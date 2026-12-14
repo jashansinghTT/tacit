@@ -1,0 +1,4 @@
+tt=/home/jashan/.local/share/tt-robotics-v3/bin/tt  TT_DATA_DIR=default
+tt-robotics 2.1.0b1 (1e4a07f)
+list serve status stop logs train spec check bench sim dataset finetune demo ui 
+→ tt robotics check --recorded /home/jashan/tacit/tests/fixtures/policy/xvla-base-p150

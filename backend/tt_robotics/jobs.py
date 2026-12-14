@@ -20,6 +20,9 @@ import contextvars
 import json
 import logging
 import os
+import shlex
+import signal
+import sys
 import threading
 import time
 import traceback
@@ -420,6 +423,101 @@ def cancel(job_id: str) -> dict | None:
     if job._task:
         job._task.cancel()
     return job.to_dict()
+
+
+# ------------------------------------------------------------------------------------------ command jobs
+STOP_GRACE_S = 10.0   # a cancelled command gets this long after SIGTERM before SIGKILL
+
+
+class CommandFailed(RuntimeError):
+    """A command job's command exited non-zero. `card` is the failure card it printed as `--json` (if any)."""
+
+    def __init__(self, card: dict | None, code: int, cli: str):
+        self.card, self.code, self.cli = card or {}, code, cli
+        super().__init__(self.card.get("cause") or f"{cli} exited {code}")
+
+
+def _command_card(e: BaseException, job) -> dict | None:
+    """The command's own failure card as the job's: its cause, detail (with its evidence), consequence and actions."""
+    c = e.card if isinstance(e, CommandFailed) else {}
+    if not c:
+        return None
+    detail = "\n".join(x for x in (c.get("detail"), c.get("evidence")) if x)
+    acts = [failures.action(a.get("label", ""), a.get("kind", "command"), a.get("command")) for a in c.get("actions") or []
+            if isinstance(a, dict)]
+    return {"cause": c.get("cause") or str(e), "detail": detail, "consequence": c.get("consequence") or None,
+            "actions": acts}
+
+
+failures.register(CommandFailed, _command_card)
+
+
+def _command(argv: list[str]) -> tuple[list[str], list[str]]:
+    """(what a person types, what the job runs) for a `tt robotics …` argv as `commands.render_robotics` makes it.
+    The job runs this install's own CLI (`python -m tt_robotics.cli`), always with `--json`."""
+    words = list(argv[2:]) if list(argv[:2]) == ["tt", "robotics"] else list(argv[1:])
+    shown = ["tt", "robotics", *[w for w in words if w != "--json"]]
+    return shown, [sys.executable, "-m", "tt_robotics.cli", *words] + ([] if "--json" in words else ["--json"])
+
+
+async def _stop(proc: asyncio.subprocess.Process) -> None:
+    """SIGTERM the command's process group, then SIGKILL it if it is still there after STOP_GRACE_S."""
+    for sig, wait in ((signal.SIGTERM, STOP_GRACE_S), (signal.SIGKILL, 5.0)):
+        if proc.returncode is not None:
+            return
+        try:
+            os.killpg(proc.pid, sig)
+        except (ProcessLookupError, PermissionError):
+            return
+        try:
+            await asyncio.wait_for(proc.wait(), wait)
+        except TimeoutError:
+            continue
+
+
+def run_command(argv: list[str], kind: str) -> Job:
+    """Run a `tt robotics …` command as a job (v3 D11, CONTRACT 3): `job.cli` is the command without `--json` (what a
+    person types), its stderr lines are the job's log, its stdout JSON is `job.result`; a non-zero exit fails the job
+    with the command's own failure card and keeps its stdout JSON as `job.result` all the same. Cancelling sends SIGTERM to its process group, then SIGKILL. Called from a
+    sync endpoint (FastAPI's worker thread), it starts the job on the app's event loop."""
+    try:
+        asyncio.get_running_loop()
+    except RuntimeError:
+        from anyio import from_thread
+        return from_thread.run_sync(run_command, argv, kind)
+    from .config import HOME
+    shown, exe = _command(argv)
+    job = create(kind, None, [], cli={"command": shlex.join(shown), "argv": shown})
+
+    async def go(job: Job) -> dict:
+        env = {**os.environ, "TT_ROBOTICS_HOME": str(HOME), "TT_ROBOTICS_FRONTEND": "tt", "NO_COLOR": "1", "COLUMNS": "160",
+               "TT_ROBOTICS_NO_LEGACY_NOTICE": "1"}
+        proc = await asyncio.create_subprocess_exec(*exe, stdin=asyncio.subprocess.DEVNULL, stdout=asyncio.subprocess.PIPE,
+                                                    stderr=asyncio.subprocess.PIPE, env=env, start_new_session=True)
+        out = asyncio.ensure_future(proc.stdout.read())
+        try:
+            async for raw in proc.stderr:
+                line = raw.decode(errors="replace").rstrip()
+                if line.strip():
+                    job.log(line)
+            code = await proc.wait()
+            text = (await out).decode(errors="replace").strip()
+        except asyncio.CancelledError:
+            job.log("Stopping the command (SIGTERM, then SIGKILL)", "warn")
+            await asyncio.shield(_stop(proc))
+            raise
+        try:
+            doc = json.loads(text) if text else None
+        except ValueError:
+            doc = None
+        if code != 0:
+            if isinstance(doc, dict):   # a failed command's own --json result (a failed check's CheckResult) is kept
+                job.result = doc
+            raise CommandFailed(doc.get("error") if isinstance(doc, dict) and isinstance(doc.get("error"), dict) else None,
+                                code, job.cli or "")
+        return doc if isinstance(doc, dict) else {"output": doc if doc is not None else text}
+
+    return run(job, go)
 
 
 def _from_row(row: JobRow) -> dict:

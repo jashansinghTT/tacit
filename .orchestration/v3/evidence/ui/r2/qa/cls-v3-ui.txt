@@ -1,0 +1,10 @@
+v3-ui serves: index-DFoY7Pdk.js
+v3-ui load: CLS 0.1472
+  82 ms +0.0001: div "Hardware:---"
+  97 ms +0: div[footer-stats] "Running---CPU---RAM---Temp---" | div "Hardware:---" | #text "Running"
+  264 ms +0.0002: div[footer-stats] "Running---CPU10.6%RAM50.5%Temp47.2°C"
+  401 ms +0.1469: section[section-catalog] "ModelsRobot policies from tt's catalog a" | form[policy-by-url] "A policy server tt did not startOpen" | div "9/9 running"
+v3-ui Serve dialog: CLS 0.1176
+  4015 ms +0.1176: ::before ""
+v3-ui /box text matching /not found|404/: ["04\n04\nServe language model\nSERVING\nchip 2"]
+stopped pid 1394736; 8740 listeners: 0

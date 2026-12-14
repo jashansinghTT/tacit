@@ -66,7 +66,7 @@ test('Box: four chips, one serve panel per group with its tt serve command, no r
 })
 
 test('Skills: table with pipeline dots that have text, and an empty state that names the command', async ({ page }, info) => {
-  await page.goto('/')
+  await page.goto('/skills')
   await page.waitForLoadState('networkidle')
   const table = page.getByRole('table').first()
   if (await table.count()) {
@@ -75,7 +75,7 @@ test('Skills: table with pipeline dots that have text, and an empty state that n
     if (await dots.count()) await expect(dots).toHaveAttribute('aria-label', /pipeline: \d+ of \d+ done/i)
   } else {
     await expect(page.getByText(/no skills yet/i)).toBeVisible()
-    await expect(page.locator(CMD).first()).toHaveText(/^tt tacit /)
+    await expect(page.locator(CMD).first()).toHaveText(/^tt robotics /)
   }
   await shot(page, info, 'skills')
 })

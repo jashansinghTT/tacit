@@ -61,7 +61,7 @@ const day = (iso: string) => new Date(iso).toLocaleDateString(undefined, { month
 const cell = 'px-vesper-4 py-vesper-3 whitespace-nowrap'
 
 /**
- * Skills (`/`): every skill in TT Studio's table, with search and status filters (design brief 9).
+ * Skills (`/skills`): every skill in TT Studio's table, with search and status filters (design brief 9).
  * The pipeline column shows each skill's steps from its pipeline; Robot is its newest evaluation.
  */
 export default function SkillsPage() {
@@ -90,7 +90,7 @@ export default function SkillsPage() {
               New skill
             </Button>
           }
-          command={<CommandBlock command="tt tacit skill ingest <video>" label="Example command" note="Or from a terminal on the box." />}
+          command={<CommandBlock command="tt robotics demo ingest <video>" label="Example command" note="Or from a terminal on the box." />}
         >
           Record or upload a video of an expert doing the task. TT-Robotics turns it into steps with the reasons behind them, a lesson, and a task a robot can learn.
         </EmptyState>

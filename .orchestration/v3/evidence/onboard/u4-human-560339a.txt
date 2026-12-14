@@ -1,0 +1,115 @@
+# U4 human pass, Mon Dec 14 06:53:58 PM UTC 2026, v3/onboard 560339a
+# TT_ROBOTICS_* variables set: 0
+# SSH_CONNECTION=<client-ip> 58956 <box-ip> 22  USER=jashan
+
+$ time tt robotics
+# 18:53:58Z
+TT-Robotics 2.1.0b1 (560339a) · robot policies on Tenstorrent
+
+Running on this box
+  chip 0  vision          HaMeR, Gaze-LLE, RF-DETR, VGGT-1B          reference app
+  chip 1  speech          Whisper large-v3, S2 Pro, MiniMax Music 3  reference app
+  chip 2  llm             jashansinghTT/gpt-oss-20b-blackhole-fast   reference app
+  chip 3  xvla-base-p150  changh95/xvla-base-p150                    policy
+  Free chips: none · health and endpoints: tt robotics status
+
+Web app
+  Not running. Start it: tt robotics ui
+
+Try
+  tt robotics spec xvla-base-p150   what the policy takes and returns
+  tt robotics check xvla-base-p150  send it its demo request and check the answer
+  tt robotics bench xvla-base-p150  measure its latency
+
+Every command: tt robotics --help
+
+real	0m0.491s
+user	0m0.417s
+sys	0m0.059s
+[exit 0]
+
+$ env -u SSH_CONNECTION tt robotics
+# 18:53:59Z
+TT-Robotics 2.1.0b1 (560339a) · robot policies on Tenstorrent
+
+Running on this box
+  chip 0  vision          HaMeR, Gaze-LLE, RF-DETR, VGGT-1B          reference app
+  chip 1  speech          Whisper large-v3, S2 Pro, MiniMax Music 3  reference app
+  chip 2  llm             jashansinghTT/gpt-oss-20b-blackhole-fast   reference app
+  chip 3  xvla-base-p150  changh95/xvla-base-p150                    policy
+  Free chips: none · health and endpoints: tt robotics status
+
+Web app
+  Not running. Start it: tt robotics ui
+
+Try
+  tt robotics spec xvla-base-p150   what the policy takes and returns
+  tt robotics check xvla-base-p150  send it its demo request and check the answer
+  tt robotics bench xvla-base-p150  measure its latency
+
+Every command: tt robotics --help
+[exit 0]
+
+$ strace -f -qq -e trace=open,openat -o /tmp/onboard-u4.strace tt robotics >/dev/null; echo "opened /dev/tenstorrent nodes: $(grep -c "/dev/tenstorrent" /tmp/onboard-u4.strace)"; echo "children: $(grep -oE "execve|clone" /tmp/onboard-u4.strace | wc -l)"
+# 18:53:59Z
+opened /dev/tenstorrent nodes: 1
+children: 2
+[exit 0]
+
+$ for i in 1 2 3; do /usr/bin/time -f "%e s" tt robotics >/dev/null; done
+# 18:54:00Z
+0.48 s
+0.49 s
+0.49 s
+[exit 0]
+
+$ tt robotics --json | python3 -c "import json,sys; d=json.load(sys.stdin); print(sorted(d)); print(\"running:\", [(g[\"name\"], g[\"chips\"]) for g in d[\"running\"]]); print(\"app:\", d[\"app\"]); print(\"ssh:\", d[\"ssh\"]); print(\"newcomer:\", d[\"newcomer\"]); [print(\"try:\", t[\"command\"], \"-\", t[\"why\"]) for t in d[\"try\"]]"
+# 18:54:01Z
+['app', 'commands', 'commit', 'error', 'free_chips', 'newcomer', 'running', 'ssh', 'try', 'version']
+running: [('vision', [0]), ('speech', [1]), ('llm', [2]), ('xvla-base-p150', [3])]
+app: {'running': False, 'url': None, 'version': None, 'command': 'tt robotics ui', 'home': None}
+ssh: None
+newcomer: False
+try: tt robotics spec xvla-base-p150 - what the policy takes and returns
+try: tt robotics check xvla-base-p150 - send it its demo request and check the answer
+try: tt robotics bench xvla-base-p150 - measure its latency
+[exit 0]
+
+$ tt robotics --json status
+# 18:54:02Z
+Usage: tt robotics [OPTIONS] COMMAND [ARGS]...
+Try 'tt robotics -h' for help.
+╭─ Error ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
+│ Invalid value for '--json': it goes after the command: tt robotics status --json                                                                   │
+╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+[exit 2]
+
+$ diff <(TT_TOOL_BIN_TT_ROBOTICS= tt robotics --help) <(tt robotics --help) && echo "--help: identical to the release"
+# 18:54:02Z
+--help: identical to the release
+[exit 0]
+
+$ ~/tacit-wt/v3-onboard/.venv/bin/tt-robotics | tail -6
+# 18:54:02Z
+Try
+  tt-robotics spec xvla-base-p150   what the policy takes and returns
+  tt-robotics check xvla-base-p150  send it its demo request and check the answer
+  tt-robotics bench xvla-base-p150  measure its latency
+
+Every command: tt-robotics --help
+[exit 0]
+
+$ tt robotics demo open
+# 18:54:03Z
+http://127.0.0.1:8710
+   TT-Robotics 2.0.0b2 · home /home/jashan/.tacit
+   From your laptop: ssh -L 8710:127.0.0.1:8710 jashan@<box-ip>, then open http://127.0.0.1:8710
+[exit 0]
+
+$ env -u SSH_CONNECTION tt robotics demo open
+# 18:54:03Z
+http://127.0.0.1:8710
+   TT-Robotics 2.0.0b2 · home /home/jashan/.tacit
+[exit 0]
+
+# done Mon Dec 14 06:54:03 PM UTC 2026

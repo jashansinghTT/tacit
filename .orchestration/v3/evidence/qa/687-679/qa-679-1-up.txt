@@ -1,0 +1,35 @@
+
+### 22:54:51  $ tt robotics status
+NAME            MODEL                    ROLE    CHIPS  HEALTH  ENDPOINT                UPTIME  GROUP
+xvla-base-p150  changh95/xvla-base-p150  policy  3      ready   http://127.0.0.1:20000  5m 39s  -
+   Reference app: not running (tt robotics ui starts it)
+   Free chips: 0, 1, 2
+[exit 0]
+### 22:54:54  $ time tt robotics demo up
+ ✓ recipe default · 4 groups  vision absent, speech absent, llm absent, gr00t blocked
+ ○ gr00t   chip 3  not served (optional): tt-model-xvla-base-p150-default (xvla-base-p150) holds chip 3
+ ✓ tt-model with the co-host runtime and deploy  ~/.local/share/tenstorrent/bin/tt-model
+ ✓ changh95/vggt-1b-p150@5904b641  image present
+ ✓ changh95/hamer-p150@843986ed  image present
+ ✓ changh95/gaze-lle-p150@d833eaf3  image present
+ ✓ changh95/rf-detr-p150@4d1ac7a8  image present
+ ✓ co-host image and manifest  tt-model/cohost-vision:d84e142e1b80  14.8s
+ ✓ serve vision, speech, llm (tt-model deploy up ~/.local/share/tenstorrent/tools/tt-robotics/lib/python3.12/site-packages/tt_robotics/_stacks/reference.yaml)  every instance ready  3m 45s
+ ✓ speech  chip 1  ready
+ ✓ vision  chip 0  ready
+ ✓ llm     chip 2  ready
+ ✓ hand_landmarker  downloaded 7.8 MB
+ ✓ pose_landmarker_full  downloaded 9.4 MB  2.1s
+ ✓ smp_vase  downloaded 28.1 MB, cut 44.5 s  6.1s
+ ✓ smp_jars  downloaded 110.3 MB, cut 38.0 s  10.1s
+ ○ smp_fake  skipped (optional): Pixabay answers scripts with a browser check: download it in a browser and save it as data/samples/raw/pixabay_371474.mp4, then run tt-robotics setup again
+ ✓ app  http://127.0.0.1:8711  1.8s
+The reference app is running: http://127.0.0.1:8711
+   An example of what the chips do together (teach a robot by showing it), not a product.
+   Licences: HaMeR/MANO and VGGT: non-commercial · S2 Pro: Fish Audio Research Licence
+
+real	4m21.361s
+user	1m20.932s
+sys	0m4.725s
+[exit 0]
+Thu Dec 10 10:59:15 PM UTC 2026

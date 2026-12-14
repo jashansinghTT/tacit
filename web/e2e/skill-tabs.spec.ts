@@ -94,13 +94,13 @@ test.describe('Skill → Audit', () => {
     await expect(page.getByTestId('audit-drop')).toContainText('sort.mp4')
     await panel.getByRole('textbox', { name: "Worker's name" }).fill('Ravi Iyer')
     const command = page.getByTestId('step-audit-command').getByTestId('command')
-    await expect(command).toHaveText("tt tacit audit run sk_sort sort.mp4 --worker 'Ravi Iyer'")
+    await expect(command).toHaveText("tt robotics demo audit run sk_sort sort.mp4 --worker 'Ravi Iyer'")
     await expect(page.getByTestId('step-audit-command')).toContainText('Same as pressing Run.')
 
     await page.getByTestId('step-audit-run').click()
     await expect(panel).toHaveAttribute('data-status', /queued|running/)
     // The job runs the command the panel showed.
-    await expect(command).toHaveText("tt tacit audit run sk_sort sort.mp4 --worker 'Ravi Iyer'")
+    await expect(command).toHaveText("tt robotics demo audit run sk_sort sort.mp4 --worker 'Ravi Iyer'")
     await expect(panel).toContainText('Decode the video')
     await expect(panel).toHaveAttribute('data-status', 'done', { timeout: 30_000 })
     await expect(page.getByTestId('audit-report')).toContainText("Ravi Iyer's run")

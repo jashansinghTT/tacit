@@ -1,0 +1,41 @@
+Thu Dec 10 09:36:54 PM UTC 2026
+tt-robotics: reading the old state directory /home/jashan/.tacit; move it with `mv /home/jashan/.tacit /home/jashan/.tt-robotics` when nothing uses it
+NAME            MODEL                                     ROLE        CHIPS  HEALTH    ENDPOINT                   UPTIME   GROUP
+xvla-base-p150  changh95/xvla-base-p150                   policy      3      ready     http://127.0.0.1:20000     10m 32s  -
+hamer           HaMeR                                     perception  0      starting  http://127.0.0.1:21000     16.0s    vision (reference)
+gaze            Gaze-LLE                                  perception  0      starting  http://127.0.0.1:21001     16.0s    vision (reference)
+rfdetr          RF-DETR                                   perception  0      starting  http://127.0.0.1:21002     16.0s    vision (reference)
+vggt            VGGT-1B                                   perception  0      busy      http://127.0.0.1:21003     16.0s    vision (reference)
+whisper         Whisper large-v3                          perception  1      ready     http://127.0.0.1:21010     9m 43s   speech (reference)
+s2pro           S2 Pro                                    -           1      ready     http://127.0.0.1:21011     9m 43s   speech (reference)
+music3          MiniMax Music 3                           -           1      ready     http://127.0.0.1:21012     9m 43s   speech (reference)
+llm             jashansinghTT/gpt-oss-20b-blackhole-fast  -           2      starting  http://127.0.0.1:21020/v1  16.0s    (reference)
+   hamer: starting, not answering yet (no answer)
+   gaze: starting, not answering yet (no answer)
+   rfdetr: starting, not answering yet (no answer)
+   vggt: busy, running a request on the chip
+   llm: starting, not answering yet (no answer)
+   Reference app: running at http://127.0.0.1:8710
+   Free chips: none
+exit 0
+xvla-base-p150 ready | answers | [3] tt-model-xvla-base-p150-default
+hamer starting | not answering yet (no answer) | [0] tt-model-cohost-vision-p150.vision
+gaze starting | not answering yet (no answer) | [0] tt-model-cohost-vision-p150.vision
+rfdetr starting | not answering yet (no answer) | [0] tt-model-cohost-vision-p150.vision
+vggt busy | running a request on the chip | [0] tt-model-cohost-vision-p150.vision
+whisper ready | answers | [1] tt-model-cohost-speech-blackhole-p150.speech
+s2pro ready | answers | [1] tt-model-cohost-speech-blackhole-p150.speech
+music3 ready | answers | [1] tt-model-cohost-speech-blackhole-p150.speech
+llm starting | not answering yet (no answer) | [2] tt-model-gpt-oss-20b-blackhole-fast-p150.llm
+free []
+tt-model-gpt-oss-20b-blackhole-fast-p150.llm	Up 17 seconds (health: starting)
+tt-model-cohost-vision-p150.vision	Up 18 seconds
+tt-model-cohost-speech-blackhole-p150.speech	Up 9 minutes
+tt-model-xvla-base-p150-default	Up 10 minutes
+tt-model-cohost-ornith-35b-qwen3vl-ornith35b-vision	Exited (0) 3 weeks ago
+tt-model-ornith-1.5-35b-a3b-p300	Exited (2) 4 weeks ago
+tt-model-qwen3-coder-30b-a3b-p300x2	Exited (0) 2 months ago
+chip 0 pids: 2663611 2663611 2656732 2656732 2656732 2656732 2656732 
+chip 1 pids: 2656732 2656732 2656732 2656732 2656732 2530399 2530399 
+chip 2 pids: 2656732 2656732 2656732 2656732 2656732 
+chip 3 pids: 2656732 2656732 2656732 2656732 2656732 2521408 2521408 

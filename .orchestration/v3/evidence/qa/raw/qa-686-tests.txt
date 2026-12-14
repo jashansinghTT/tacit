@@ -1,0 +1,10 @@
+Thu Dec 10 09:16:59 PM UTC 2026
+asyncio: mode=Mode.STRICT, debug=False, asyncio_default_fixture_loop_scope=None, asyncio_default_test_loop_scope=function
+collected 8 items / 1 deselected / 7 selected
+
+tests/e2e/v3/test_686_dataset_finetune.py .......                        [100%]
+qa v3: record in /home/jashan/tacit/.orchestration/v3/evidence/qa/runs/20261210T211659Z-v3
+
+
+======================= 7 passed, 1 deselected in 13.36s =======================
+Thu Dec 10 09:17:12 PM UTC 2026

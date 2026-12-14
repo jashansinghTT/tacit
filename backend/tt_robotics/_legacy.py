@@ -11,20 +11,26 @@ name, because four things outside this repository could not change in the same s
    `adopt_env()` copies each one to its `TT_ROBOTICS_*` name unless that is already set.
 2. The `tacit` command: tt-cli runs `tacit status --json`, `tacit up --recipe ...` and `tacit down`
    (tt-cli PRs #140 and #141, `[tools.tacit]`). `tacit_main` is the console script behind it.
-3. State that older versions wrote: the state directory `~/.tacit`, the database `tacit.db`, the
+3. State that older versions wrote: the state directory `~/.tacit` (not read since round 2 of v3, D38: named once a
+   day with the command that moves it in, `tt-robotics home migrate`), the database `tacit.db`, the
    `started_by_tacit` flags in `run/state.json`, app and policy-server processes whose command line says `tacit`,
    and the `X-Tacit-User` request header.
 4. `tacit status --json` consumers: tt-cli reads `started_by_tacit`, so the status keeps both spellings.
+   Robot Lab policy files from before the rename say `tacit-bc-chunk-mlp/1` (`tt_robotics_sim.policy.FORMATS`).
+5. The reference app's verbs were top-level until v3 (`up`, `down`, `skill`, `run`, ...); they are `demo up`, ...
+   now (v3 D3). `add_aliases` keeps the old names for one release as hidden commands that say the new name once on
+   stderr. Five old names are robotics verbs now (`TAKEN`); the `tacit` command still means the reference app's.
 
 WHEN TO DELETE THIS FILE: when tt-cli runs `tt-robotics` instead of `tacit` and sets `TT_ROBOTICS_*` (its
-`tt tacit` and `tt launch tacit` become `tt robotics ...`), and no box keeps state in `~/.tacit`. Then remove this
-file, the `tacit = ...` line under `[project.scripts]` in pyproject.toml, and the call sites:
-`grep -rn "_legacy" backend sim pyproject.toml`. Nothing else in the repository needs to change.
+`tt tacit` and `tt launch tacit` become `tt robotics ...`), no box keeps state in `~/.tacit`, and the release after
+v3 has shipped. Then remove this file, the `tacit = ...` line under `[project.scripts]` in pyproject.toml, and the
+call sites: `grep -rn "_legacy" backend sim pyproject.toml`. Nothing else in the repository needs to change.
 """
 from __future__ import annotations
 
 import os
 import sys
+import time
 from pathlib import Path
 
 OLD_PREFIX = "TACIT_"
@@ -75,25 +81,99 @@ def adopt_env(environ=None) -> list[str]:
 
 
 def tacit_main() -> None:
-    """The deprecated `tacit` console script: the same command line as `tt-robotics`."""
+    """The deprecated `tacit` console script: the same command line as `tt-robotics`, except that the five verbs
+    the robotics group took over (`TAKEN`) keep their old meaning, the reference app's (old tt-cli builds run
+    `tacit status --json` and read the reference app's status)."""
     line = "tt-robotics: `tacit` is deprecated, run `tt-robotics` instead"
     if _adopted:
         line += f" (and use {NEW_PREFIX}* for {', '.join(sorted(_adopted))})"
     notice(line)
     from .cli import app
-    app(prog_name="tt-robotics")
+    argv = sys.argv[1:]
+    if argv[:1] and argv[0] in TAKEN:
+        argv = ["demo", *argv]
+    app(args=argv, prog_name="tt-robotics")
+
+
+# --------------------------------------------------------------------------- the old top-level verbs (v3 D3)
+#: The reference app's verbs that were top-level before v3 and live under `demo` now: hidden aliases for one release.
+OLD_VERBS = ("up", "down", "open", "setup", "recipes", "vision", "skill", "lesson", "audit", "run", "jobs", "cancel",
+             "task", "eval", "export", "deploy")
+#: Old top-level names that are robotics verbs now (`tt-robotics status` is every model's status, not the app's).
+TAKEN = ("serve", "status", "dataset", "train", "sim")
+
+
+def _name(info) -> str:
+    """A Typer command's or group's name as Typer derives it."""
+    return info.name or info.callback.__name__.lower().replace("_", "-")
+
+
+def add_aliases(app, demo_app) -> list[str]:
+    """Register each OLD_VERBS command and group of `demo_app` on `app` too, hidden, unless `app` already has that
+    name. Returns the names added."""
+    import copy
+    taken = {_name(i) for i in app.registered_commands} | {i.name for i in app.registered_groups}
+    added = []
+    for infos, target in ((demo_app.registered_commands, app.registered_commands),
+                          (demo_app.registered_groups, app.registered_groups)):
+        for info in infos:
+            name = _name(info) if infos is demo_app.registered_commands else info.name
+            if name in OLD_VERBS and name not in taken:
+                alias = copy.copy(info)
+                alias.name, alias.hidden = name, True
+                target.append(alias)
+                added.append(name)
+    return added
+
+
+def alias_notice(name: str, args: list[str], prog: str) -> None:
+    """The one stderr line an old top-level verb prints (`notice`: none with --json)."""
+    notice(f"{prog}: `{name}` is now `{prog} demo {name}`; the old name works until the next release", args)
 
 
 # ------------------------------------------------------------------------------------- state written before
-def default_home() -> Path:
-    """The state directory of an installed (non-checkout) run: `~/.tt-robotics`, or `~/.tacit` when only that exists.
+_old_home: Path | None = None   # set when default_home() found an old ~/.tacit beside the home; home_notice() says so
 
-    Read in place, never moved: an older version may still be running against it."""
+
+def default_home() -> Path:
+    """The state directory of an installed (non-checkout) run: `~/.tt-robotics`, always (v3 D38: one home, never a
+    guess). An old `~/.tacit` is not read; `tt-robotics home migrate` moves it in (cli/home.py). Says nothing itself:
+    it runs when the config is imported, for every command, and only commands that read the state say so
+    (`home_notice`)."""
+    global _old_home
     new, old = Path.home() / ".tt-robotics", Path.home() / ".tacit"
-    if not new.exists() and old.is_dir():
-        notice(f"tt-robotics: reading the old state directory {old}; move it with `mv {old} {new}` when nothing uses it")
-        return old
+    _old_home = old if old.is_dir() else None
     return new
+
+
+HOME_NOTICE_EVERY_S = 24 * 3600
+
+
+def home_notice() -> None:
+    """From a command that reads the state directory (`demo …`, `status`, `stop`, `logs`, `ui`): one line saying an old
+    `~/.tacit` is here, is not read, and the command that moves it in (none with --json; never from --help, --version
+    or `list`, which read no state). At most once a day (qa F6: every command said it on a box that keeps ~/.tacit),
+    named as the person typed the command. After `home migrate` there is no ~/.tacit, so nothing is said."""
+    if _old_home is None or not _old_home.is_dir():
+        return
+    mark = Path.home() / ".cache" / "tt-robotics" / "old-home-notice"
+    try:
+        if time.time() - mark.stat().st_mtime < HOME_NOTICE_EVERY_S:
+            return
+    except OSError:
+        pass
+    from .cli.common import prog
+    from .cli.ui import tilde
+    before = _told
+    new = _old_home.with_name(".tt-robotics")
+    notice(f"{prog()}: an old state directory {tilde(_old_home)} is here and is not read; `{prog()} home migrate` moves "
+           f"it into {tilde(new)} (said once a day; TT_ROBOTICS_NO_LEGACY_NOTICE=1 silences it)")
+    if _told and not before:
+        try:
+            mark.parent.mkdir(parents=True, exist_ok=True)
+            mark.touch()
+        except OSError:
+            pass
 
 
 def db_name(data: Path) -> str:

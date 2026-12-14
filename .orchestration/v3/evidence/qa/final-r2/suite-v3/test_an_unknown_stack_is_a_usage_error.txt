@@ -1,0 +1,9 @@
+$ tt robotics status --stack qa-no-such-stack    # 20261214T203253Z, exit 2, 0.28 s
+╭─ ✗ No stack file qa-no-such-stack ───────────────────────────────────────────╮
+│                                                                              │
+│  Not a file, and not one of the stacks in                                    │
+│  /home/jashan/.local/share/tenstorrent/tools/tt-robotics/lib/python3.12/sit  │
+│  e-packages/tt_robotics/_stacks: policy-perception, reference                │
+│  Nothing was started or stopped.                                             │
+│                                                                              │
+╰──────────────────────────────────────────────────────────────────────────────╯

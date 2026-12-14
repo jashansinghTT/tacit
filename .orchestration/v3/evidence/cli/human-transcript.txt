@@ -1,0 +1,195 @@
+# cli human pass, Thu Dec 10 07:13:51 PM UTC 2026
+
+$ command -v tt; tt --version        # 19:13:52Z
+/home/jashan/.local/share/tt-robotics-v3/bin/tt
+tt 1.3.1
+[exit 0]
+
+$ tt --help        # 19:13:52Z
+                                                                                                    
+ Usage: tt [OPTIONS] COMMAND [ARGS]...                                                              
+                                                                                                    
+ Tenstorrent CLI: the single entry point to the Tenstorrent software stack.                         
+                                                                                                    
+╭─ Options ────────────────────────────────────────────────────────────────────────────────────────╮
+│ --install-completion          <bool>  Install completion for the current shell.                  │
+│ --show-completion             <bool>  Show completion for the current shell, to copy it or       │
+│                                       customize the installation.                                │
+│ --help                -h      <bool>  Show this message and exit.                                │
+╰──────────────────────────────────────────────────────────────────────────────────────────────────╯
+╭─ Output ─────────────────────────────────────────────────────────────────────────────────────────╮
+│ --json              <bool>  Emit machine-readable JSON on stdout.                                │
+│ --quiet     -q      <bool>  Suppress everything except errors.                                   │
+│ --verbose   -v      <bool>  Show the detail a normal run folds away.                             │
+│ --no-color          <bool>  Disable colour and styling (also honours NO_COLOR).                  │
+│ --no-pager          <bool>  Never page long listings; TT_NO_PAGER=1 or `tt config set            │
+│                             output.pager false` does the same.                                   │
+╰──────────────────────────────────────────────────────────────────────────────────────────────────╯
+╭─ Global ─────────────────────────────────────────────────────────────────────────────────────────╮
+│ --offline        <bool>  Never touch the network; fail with guidance instead.                    │
+│ --version        <bool>  Show the CLI version and exit.                                          │
+╰──────────────────────────────────────────────────────────────────────────────────────────────────╯
+╭─ Software ───────────────────────────────────────────────────────────────────────────────────────╮
+│ update    Get the latest stable, tested "golden" versions for this system.                       │
+│ self      Manage the tt CLI itself: upgrade it, inspect its managed tools and telemetry.         │
+╰──────────────────────────────────────────────────────────────────────────────────────────────────╯
+╭─ Workloads ──────────────────────────────────────────────────────────────────────────────────────╮
+│ serve     Serve a model for inference via tt-inference-server, TT-Studio, or                     │
+│           tt-model (for a bundle id neither catalog covers).                                     │
+│ robotics  Robot policies on Tenstorrent: serve, check, bench, train, simulate (TT-Robotics).     │
+│ agent     Set up Claude Code with Tenstorrent skills for today's task, then launch it.           │
+│ launch    Connect a client to a model tt is already serving.                                     │
+╰──────────────────────────────────────────────────────────────────────────────────────────────────╯
+╭─ Devices ────────────────────────────────────────────────────────────────────────────────────────╮
+│ device    Hardware inventory, health checks, and resets.                                         │
+╰──────────────────────────────────────────────────────────────────────────────────────────────────╯
+╭─ Models ─────────────────────────────────────────────────────────────────────────────────────────╮
+│ model     Model management: browse, search, pull, query, stop and remove models.                 │
+╰──────────────────────────────────────────────────────────────────────────────────────────────────╯
+╭─ Configuration ──────────────────────────────────────────────────────────────────────────────────╮
+│ config    Persistent CLI configuration (TOML, comments preserved).                               │
+╰──────────────────────────────────────────────────────────────────────────────────────────────────╯
+╭─ Troubleshooting ────────────────────────────────────────────────────────────────────────────────╮
+│ report    Report issues and feedback to Tenstorrent.                                             │
+╰──────────────────────────────────────────────────────────────────────────────────────────────────╯
+
+[exit 0]
+
+$ tt self tools | grep -E "Name|tt-robotics|tt-model"        # 19:13:52Z
+│ tt-model         │ uv-tool  │ d121c509cc703dc… │ d121c509cc703dc… │ installed │ /home/jashan/.l… │
+│ tt-robotics      │ uv-tool  │ 105362483348c78… │ —                │ missing   │ —                │
+[exit 0]
+
+$ time tt robotics --help        # 19:13:53Z
+  ○ Installing TT-Robotics for its first use (once per version, about 2 GB on disk)…
+  ✓ 80 packages installed
+tt-robotics: reading the old state directory /home/jashan/.tacit; move it with `mv /home/jashan/.tacit /home/jashan/.tt-robotics` when nothing uses it
+                                                                                                    
+ Usage: tt robotics [OPTIONS] COMMAND [ARGS]...                                                     
+                                                                                                    
+ Robot policies on Tenstorrent: serve them on this box's chips, check and benchmark them, train,    
+ simulate.                                                                                          
+                                                                                                    
+╭─ Options ────────────────────────────────────────────────────────────────────────────────────────╮
+│ --version  -V      <bool>  Print the version (and git commit) and exit.                          │
+│ --help     -h      <bool>  Show this message and exit.                                           │
+╰──────────────────────────────────────────────────────────────────────────────────────────────────╯
+╭─ Run ────────────────────────────────────────────────────────────────────────────────────────────╮
+│ list   Robotics models you can serve on this box, from tt's catalog.                             │
+│ serve  Serve a model on this box's chips: `tt serve MODEL` with the same flags.                  │
+│ logs   A job's log on stdout (`> job.log` keeps it): its stages, progress and what the models    │
+│        said.                                                                                     │
+╰──────────────────────────────────────────────────────────────────────────────────────────────────╯
+╭─ Reference app ──────────────────────────────────────────────────────────────────────────────────╮
+│ demo   The reference app: teach a robot by showing it. An example of what the chips do together, │
+│        not the product.                                                                          │
+│ ui     The web UI: start the app (in this home) if it is not running, then print its address.    │
+╰──────────────────────────────────────────────────────────────────────────────────────────────────╯
+
+
+real	0m0.967s
+user	0m0.680s
+sys	0m0.300s
+[exit 0]
+
+$ tt robotics --version        # 19:13:54Z
+tt-robotics 2.0.0b2 (1053624)
+[exit 0]
+
+$ tt robotics status --json        # 19:13:54Z
+Usage: tt robotics [OPTIONS] COMMAND [ARGS]...
+Try 'tt robotics -h' for help.
+╭─ Error ──────────────────────────────────────────────────────────────────────────────────────────╮
+│ No such command 'status'. Did you mean 'task'?                                                   │
+╰──────────────────────────────────────────────────────────────────────────────────────────────────╯
+[exit 2]
+
+$ tt robotics no-such-verb        # 19:13:55Z
+tt-robotics: reading the old state directory /home/jashan/.tacit; move it with `mv /home/jashan/.tacit /home/jashan/.tt-robotics` when nothing uses it
+Usage: tt robotics [OPTIONS] COMMAND [ARGS]...
+Try 'tt robotics -h' for help.
+╭─ Error ──────────────────────────────────────────────────────────────────────────────────────────╮
+│ No such command 'no-such-verb'.                                                                  │
+╰──────────────────────────────────────────────────────────────────────────────────────────────────╯
+[exit 2]
+
+$ tt self tools | grep -E "tt-robotics|tt-model"        # 19:13:55Z
+│ tt-model         │ uv-tool  │ d121c509cc703dc… │ d121c509cc703dc… │ installed │ /home/jashan/.l… │
+│ tt-robotics      │ uv-tool  │ 105362483348c78… │ 105362483348c78… │ installed │ /home/jashan/.l… │
+[exit 0]
+
+$ tt serve --help        # 19:13:56Z
+                                                                                                    
+ Usage: tt serve [OPTIONS] [model]                                                                  
+                                                                                                    
+ Serve a model for inference via tt-inference-server, TT-Studio, or tt-model (for a bundle id       
+ neither catalog covers).                                                                           
+                                                                                                    
+ The boot is shown as a live checklist — image, weights, device, KV cache,                          
+ warmup — and the command returns once the endpoint answers. The server's own                       
+ output is saved to a file the run names; `--verbose` also prints it.                               
+                                                                                                    
+ For a bundle id, anything tt serve does not recognize is passed to tt-model —                      
+ its own flags and its vLLM passthrough: `tt serve ns/model -- --max-model-len 4096`.               
+                                                                                                    
+╭─ Arguments ──────────────────────────────────────────────────────────────────────────────────────╮
+│   model      <str>  Catalog model name (Llama-3.1-8B-Instruct), a tt-model bundle id             │
+│                     (namespace/name), or the path of a local package's tt_kernel_manifest.json.  │
+│                     Omit it with --inference-server/--studio/--model-manager to pick from a      │
+│                     list.                                                                        │
+╰──────────────────────────────────────────────────────────────────────────────────────────────────╯
+╭─ Options ────────────────────────────────────────────────────────────────────────────────────────╮
+│ --inference-server          <bool>                     Serve through tt-inference-server         │
+│                                                        (default when its spec has the model).    │
+│ --studio                    <bool>                     Serve through TT-Studio: any model in its │
+│                                                        catalog, tt-inference-server's included   │
+│                                                        (default for the models only studio       │
+│                                                        carries).                                 │
+│ --model-manager             <bool>                     Serve through tt-model (default for a     │
+│                                                        bundle id, namespace/name).               │
+│ --workflow                  <server|benchmarks|evals>  server, benchmarks, or evals.             │
+│                                                        [default: server]                         │
+│ --device                    <str>                      Device config override (e.g. p300x2);     │
+│                                                        default: auto-detect on host.             │
+│ --port                      <int range> [1<=x<=65535]  Host port for the OpenAI-compatible API   │
+│                                                        (default: the server's own).              │
+│ --offline                   <bool>                     Use only pre-seeded caches; never         │
+│                                                        download.                                 │
+│ --force                     <bool>                     Serve even on a board tt records the      │
+│                                                        model as failing on.                      │
+│ --dry-run                   <bool>                     Show the resolved configuration and the   │
+│                                                        command, without running it.              │
+│ --help              -h      <bool>                     Show this message and exit.               │
+╰──────────────────────────────────────────────────────────────────────────────────────────────────╯
+╭─ tt-model bundles ───────────────────────────────────────────────────────────────────────────────╮
+│ --profile                  <str>   Bundles: serve this profile instead of the bundle's default   │
+│                                    (`tt model profiles NAME` lists them).                        │
+│ --detach                   <bool>  Bundles: return once the container is up instead of following │
+│                                    the boot.                                                     │
+│ --print                    <bool>  Bundles: print the exact launch command and environment       │
+│                                    instead of running it.                                        │
+│ --refresh                  <bool>  Bundles: update to the Hub's newest revision before serving.  │
+│ --no-update-check          <bool>  Bundles: skip the advisory about a newer revision on the Hub. │
+│ --no-weights               <bool>  Bundles: do not pre-fetch the weights on the host; the engine │
+│                                    loads them itself.                                            │
+│ --yes              -y      <bool>  Bundles: serve an unverified bundle without asking.           │
+╰──────────────────────────────────────────────────────────────────────────────────────────────────╯
+╭─ Output ─────────────────────────────────────────────────────────────────────────────────────────╮
+│ --json              <bool>  Emit machine-readable JSON on stdout.                                │
+│ --quiet     -q      <bool>  Suppress everything except errors.                                   │
+│ --verbose   -v      <bool>  Show the detail a normal run folds away.                             │
+│ --no-color          <bool>  Disable colour and styling (also honours NO_COLOR).                  │
+╰──────────────────────────────────────────────────────────────────────────────────────────────────╯
+
+[exit 0]
+
+$ tt model list --community --json --hw p300x2 | jq -r '.models[] | select(.pipeline_tag=="robotics") | .name'        # 19:13:56Z
+changh95/GR00T-N1.5-3B-p150
+changh95/GR00T-N1.6-3B-p150
+changh95/GR00T-N1.7-3B-p150
+changh95/RLDX-1-PT-IMG-p150
+changh95/RLDX-1-PT-p150
+changh95/xvla-base-p150
+[exit 0]
+
+# end Thu Dec 10 07:13:57 PM UTC 2026

@@ -1,0 +1,33 @@
+### 23:00:12  $ time TT_ROBOTICS_HOME=…/demo-home tt robotics demo up
+ ✓ recipe default · 4 groups  vision absent, speech absent, llm absent, gr00t blocked
+ ○ gr00t   chip 3  not served (optional): tt-model-xvla-base-p150-default (xvla-base-p150) holds chip 3
+ ✓ tt-model with the co-host runtime and deploy  ~/.local/share/tenstorrent/bin/tt-model
+ ✓ changh95/vggt-1b-p150@5904b641  image present
+ ✓ changh95/hamer-p150@843986ed  image present
+ ✓ changh95/gaze-lle-p150@d833eaf3  image present
+ ✓ changh95/rf-detr-p150@4d1ac7a8  image present
+ ✓ co-host image and manifest  tt-model/cohost-vision:f4c68ec51343  16.5s
+ ✓ serve vision, speech, llm (tt-model deploy up ~/.local/share/tenstorrent/tools/tt-robotics/lib/python3.12/site-packages/tt_robotics/_stacks/reference.yaml)  every instance ready  3m 53s
+ ✓ speech  chip 1  ready
+ ✓ llm     chip 2  ready
+ ✓ vision  chip 0  ready
+ ✓ app  http://127.0.0.1:8711  1.5s
+The reference app is running: http://127.0.0.1:8711
+   An example of what the chips do together (teach a robot by showing it), not a product.
+   Licences: HaMeR/MANO and VGGT: non-commercial · S2 Pro: Fish Audio Research Licence
+
+real	4m12.155s
+user	0m3.568s
+sys	0m2.918s
+[exit 0]
+ tt-robotics 2.0.0b2 (0354739)
+ home       ~/.local/share/tt-robotics-v3/demo-home
+ app        running at http://127.0.0.1:8711 (pid 3956191)
+ recipe     default · 8 of 9 models answering · optional not served: gr00t
+ chip 0     vision   HaMeR, Gaze-LLE, RF-DETR, VGGT-1B          ready
+ chip 1     speech   Whisper large-v3, S2 Pro, MiniMax Music 3  ready
+ chip 2     llm      gpt-oss-20b                                ready
+ chip 3     gr00t    GR00T N1.7                                 blocked: tt-model-xvla-base-p150-default (xvla-base-p150) holds chip 3  (optional)  (not started by tt-robotics)
+ about      the reference app: an example of what the chips do together (teach a robot by showing it), not a product
+ licences   HaMeR/MANO and VGGT: non-commercial · S2 Pro: Fish Audio Research Licence
+Thu Dec 10 11:04:24 PM UTC 2026

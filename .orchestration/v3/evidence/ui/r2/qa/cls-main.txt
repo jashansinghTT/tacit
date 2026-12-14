@@ -1,0 +1,8 @@
+main serves: index-CFVwZ_4v.js
+main load: CLS 0.1471
+  90 ms +0.0002: div[footer-stats] "Running---CPU---RAM---Temp---" | div "Hardware:---" | #text "Running"
+  257 ms +0.0002: div[footer-stats] "Running---CPU15.9%RAM50.4%Temp47.3°C"
+  377 ms +0.1467: section[section-catalog] "ModelsRobot policies from tt's catalog a" | form[policy-by-url] "A policy server tt did not startOpen" | div "9/9 running"
+main Serve dialog: CLS 0.0000
+main /box text matching /not found|404/: ["04\n04\nServe language model\nSERVING\nchip 2"]
+stopped pid 1393079; 8740 listeners: 0

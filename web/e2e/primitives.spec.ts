@@ -67,15 +67,15 @@ test('the failure card diagnoses, and the log opens at the first error', async (
 test('editing a param previews the command; Run queues and locks the params', async ({ page }) => {
   const panel = page.getByTestId('step-train')
   const command = panel.getByTestId('step-train-command').getByTestId('command')
-  await expect(command).toHaveText('tt tacit train ds_8k2m --steps 20000 --seeds 3')
+  await expect(command).toHaveText('tt robotics demo train ds_8k2m --steps 20000 --seeds 3')
   const steps = panel.getByRole('spinbutton').first()
   await steps.fill('5000')
   await steps.press('Enter') // Enter in a field never runs the step
   await expect(panel).toHaveAttribute('data-status', 'idle')
   // the backend renders the edited command (POST /api/pipeline/preview, DECISIONS 25)
-  await expect(command).toHaveText('tt tacit train ds_8k2m --steps 5000 --seeds 3')
+  await expect(command).toHaveText('tt robotics demo train ds_8k2m --steps 5000 --seeds 3')
   await panel.getByText('DAgger', { exact: true }).click()
-  await expect(command).toHaveText('tt tacit train ds_8k2m --steps 5000 --seeds 3 --dagger')
+  await expect(command).toHaveText('tt robotics demo train ds_8k2m --steps 5000 --seeds 3 --dagger')
   await expect(panel.getByTestId('step-train-command')).toContainText('With your settings')
   await page.getByTestId('step-train-run').click()
   await expect(panel).toHaveAttribute('data-status', 'queued')
@@ -102,7 +102,7 @@ test('copy uses the Clipboard API where it can', async ({ page, context }) => {
   await block.getByTestId('command-copy').click()
   await expect(block.getByRole('status')).toHaveText('Command copied')
   expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(
-    "tt tacit skill ingest ~/videos/checking-candle-jars.mp4 --title 'Check candle jars' --expert 'Maria Chen' --consent",
+    "tt robotics demo skill ingest ~/videos/checking-candle-jars.mp4 --title 'Check candle jars' --expert 'Maria Chen' --consent",
   )
 })
 
@@ -123,7 +123,7 @@ test('copy falls back on plain HTTP, where there is no Clipboard API', async ({ 
   const block = page.getByTestId('step-train-command')
   await block.getByTestId('command-copy').click()
   await expect(block.getByRole('status')).toHaveText('Train a policy command copied')
-  expect(await page.evaluate(() => (window as unknown as { __copied: string[] }).__copied)).toEqual(['tt tacit train ds_8k2m --steps 20000 --seeds 3'])
+  expect(await page.evaluate(() => (window as unknown as { __copied: string[] }).__copied)).toEqual(['tt robotics demo train ds_8k2m --steps 20000 --seeds 3'])
 })
 
 test('when nothing can copy, the command is selected and a toast says so', async ({ page }) => {
@@ -136,7 +136,7 @@ test('when nothing can copy, the command is selected and a toast says so', async
   await page.getByTestId('demo-command').getByTestId('command-copy').click()
   // (Vesper toasts repeat their text in a hidden live region)
   await expect(page.getByText("Couldn't copy. The command is selected: press Ctrl+C.").filter({ visible: true })).toBeVisible()
-  expect(await page.evaluate(() => window.getSelection()?.toString())).toContain('tt tacit skill ingest')
+  expect(await page.evaluate(() => window.getSelection()?.toString())).toContain('tt robotics demo skill ingest')
 })
 
 test('the full log follows new lines, stops when scrolled up, and jumps back', async ({ page }) => {
@@ -220,7 +220,7 @@ test('a command is always whole on screen, also on a phone (Done means 5)', asyn
     sel.addRange(r)
     return sel.toString()
   })
-  expect(selected).toBe("tt tacit skill ingest ~/videos/checking-candle-jars.mp4 --title 'Check candle jars' --expert 'Maria Chen' --consent")
+  expect(selected).toBe("tt robotics demo skill ingest ~/videos/checking-candle-jars.mp4 --title 'Check candle jars' --expert 'Maria Chen' --consent")
   await page.goto('/box')
   await expect(page.getByTestId('serve-steps').locator('section[data-status]').first()).toBeVisible()
   await expectCommandsWhole(page)

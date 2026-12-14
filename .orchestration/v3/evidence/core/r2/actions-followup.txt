@@ -1,0 +1,12 @@
+### 19:37:34Z  $ COLUMNS=200 $WT/tt-robotics serve changh95/xvla-base-p150 --device-id 3 --dry-run 2>&1 | grep -E "Chip 3|Free chip 3|pick a free"
+(env: 0 TT_ROBOTICS_/TACIT_ variables)
+╭─ ✗ Chip 3 is held by xvla-base-p150 ─────────────────────────────────────────╮
+│  → Free chip 3: tt robotics stop xvla-base-p150                              │
+│  → Or let serve pick a free chip: tt robotics serve changh95/xvla-base-p150  │
+[exit 0]  19:37:36Z
+
+### 19:37:36Z  $ COLUMNS=200 $WT/tt-robotics serve changh95/xvla-base-p150 --dry-run --json 2>/dev/null | python3 -c "import json,sys; d=json.load(sys.stdin); print(json.dumps(d[\"error\"][\"actions\"]))"
+(env: 0 TT_ROBOTICS_/TACIT_ variables)
+[{"label": "Free chip 0", "kind": "command", "command": "tt robotics stop vision"}, {"label": "Free chip 1", "kind": "command", "command": "tt robotics stop speech"}, {"label": "Free chip 2", "kind": "command", "command": "tt robotics stop llm"}, {"label": "Free chip 3", "kind": "command", "command": "tt robotics stop xvla-base-p150"}, {"label": "See what runs", "kind": "command", "command": "tt robotics status"}]
+[exit 0]  19:37:37Z
+

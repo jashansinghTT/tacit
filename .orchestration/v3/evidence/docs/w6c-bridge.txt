@@ -1,0 +1,31 @@
+
+$ tt robotics sim --env tcp://127.0.0.1:21059 --steps 50
+# 21:52:37Z
+ ✓ The environment at tcp://127.0.0.1:21059 answers  1.7s
+   2048 environments, 12 actions, observation groups policy (36,), privileged (48,)
+   50 random steps: round trip 1.72 ms (p95 4.89), 812.9 kB per step
+   the server sent an rsl_rl 5.x training configuration: ready for `train --env`
+   result  ~/.local/share/tt-robotics-v3/docs-home/data/sim/sim_20261210-215237-bridge/result.json
+[exit 0]
+
+$ tt robotics train --env tcp://127.0.0.1:21059 --backend cpu --iterations 10
+# 21:52:39Z
+Training the environment at tcp://127.0.0.1:21059 on the CPU (upstream rsl_rl PPO, 8 threads): 10 iterations, seed 0 (its size and configuration come from the server)
+   run tr_20261210-215239-remote · ~/.local/share/tt-robotics-v3/docs-home/data/train/tr_20261210-215239-remote
+   iteration 1/10 · reward 3.0 · 1.9s
+   iteration 2/10 · reward 6.4 · 2.7s
+   iteration 3/10 · reward 7.0 · 3.3s
+   iteration 4/10 · reward 5.9 · 4.0s
+   iteration 5/10 · reward 5.6 · 4.7s
+   iteration 6/10 · reward 6.2 · 5.3s
+   iteration 7/10 · reward 7.9 · 6.0s
+   iteration 8/10 · reward 9.8 · 7.0s
+   iteration 9/10 · reward 11.2 · 8.0s
+   iteration 10/10 · reward 11.5 · 8.6s
+ ✓ Trained remote  10/10 iterations · reward 11.5  9.3s
+   checkpoint  ~/.local/share/tt-robotics-v3/docs-home/data/train/tr_20261210-215239-remote/model_9.pt
+   log         ~/.local/share/tt-robotics-v3/docs-home/data/train/tr_20261210-215239-remote/train.log
+[exit 0]
+# server log:
+[env server] serving 2048 environments on tcp://127.0.0.1:21059
+[env server] stopped after 290 steps

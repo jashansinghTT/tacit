@@ -1,0 +1,40 @@
+# Mon Dec 14 07:48:00 PM UTC 2026, tt-robotics 2.1.0b1 (7bcaa52)
+
+$ TT_ROBOTICS_HOME=$HOME/.tt-robotics tt robotics
+# 19:48:00Z
+TT-Robotics 2.1.0b1 (7bcaa52) · robot policies on Tenstorrent
+
+Running on this box
+  chip 0  vision          HaMeR, Gaze-LLE, RF-DETR, VGGT-1B          reference app
+  chip 1  speech          Whisper large-v3, S2 Pro, MiniMax Music 3  reference app
+  chip 2  llm             jashansinghTT/gpt-oss-20b-blackhole-fast   reference app
+  chip 3  xvla-base-p150  changh95/xvla-base-p150                    policy
+  Free chips: none · health and endpoints: tt robotics status
+
+Web app
+  http://127.0.0.1:8710
+  From your laptop: ssh -L 8710:127.0.0.1:8710 jashan@<box>, then open http://127.0.0.1:8710
+
+Try
+  tt robotics spec xvla-base-p150   what the policy takes and returns
+  tt robotics check xvla-base-p150  send it its demo request and check the answer
+  tt robotics bench xvla-base-p150  measure its latency
+
+Every command: tt robotics --help
+[exit 0]
+
+$ tt robotics | sed -n "1,2p;/^Web app/,/^$/p"
+# 19:48:00Z
+TT-Robotics 2.1.0b1 (7bcaa52) · robot policies on Tenstorrent
+
+Web app
+  http://127.0.0.1:8710
+  TT-Robotics 2.1.0b1 from ~/.tt-robotics, not this home's (~/tacit-wt/v3-docs); `tt robotics ui --replace` replaces it
+  From your laptop: ssh -L 8710:127.0.0.1:8710 jashan@<box>, then open http://127.0.0.1:8710
+
+[exit 0]
+
+$ tt robotics --json | python3 -c "import json,sys; d=json.load(sys.stdin); print(d[\"old_home\"], d[\"commands\"])"
+# 19:48:01Z
+None {'status': 'tt robotics status', 'home': 'tt robotics home', 'help': 'tt robotics --help'}
+[exit 0]

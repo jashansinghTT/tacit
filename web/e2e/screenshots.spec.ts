@@ -11,7 +11,10 @@ const out = (process.env.TT_ROBOTICS_SHOTS_DIR ?? fileURLToPath(new URL(`../test
 mkdirSync(out, { recursive: true })
 
 const ROUTES: [string, string, string][] = [
-  ['skills', '/', 'page-skills'],
+  ['models', '/', 'page-models'],
+  ['train', '/train', 'page-train'],
+  ['datasets', '/datasets', 'page-datasets'],
+  ['skills', '/skills', 'page-skills'],
   ['new-skill', '/new', 'page-studio'],
   ['skill', '/skills/sk_sort', 'page-skill'],
   ['lessons', '/lessons', 'page-learn'],

@@ -1,0 +1,34 @@
+{
+ "ok": true,
+ "url": "http://127.0.0.1:20000",
+ "model": "xvla-base-p150",
+ "contract": "reduced",
+ "request": "demo",
+ "sent": true,
+ "shape_ok": true,
+ "finite": true,
+ "matches_expected": null,
+ "pcc": null,
+ "pcc_min": null,
+ "max_abs_err": null,
+ "horizon": 30,
+ "actions": {
+  "actions": [
+   30,
+   20
+  ]
+ },
+ "errors": [],
+ "timing_ms": {
+  "client": 106.93,
+  "server": 105.34,
+  "device": 103.22
+ },
+ "payload": "/home/jashan/.tacit/data/policy/predict-127.0.0.1-20000.json",
+ "payload_format": "server",
+ "notes": [
+  "X-VLA through TT-Robotics' adapter (reduced contract): its server does not publish structured inputs or a demo.",
+  "timing_ms.device is X-VLA's timing_ms.inference: the policy call, including the vision encoder on the host CPU.",
+  "The demo request is made by the adapter (a grey frame in every view, zero state); there is no expected output."
+ ]
+}

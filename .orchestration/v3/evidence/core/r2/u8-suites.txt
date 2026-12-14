@@ -1,0 +1,17 @@
+### 19:23:59Z suites on the working tree (U8 check: git status before and after)
+before:
+ M backend/tests/test_home.py
+ M backend/tt_robotics/robotics/serving.py
+ M docs/LIFECYCLE.md
+ M tests/contract/test_fixtures.py
+621 passed, 1 skipped, 5 warnings in 152.71s (0:02:32)
+98 passed in 3.70s
+after:
+ M backend/tests/test_home.py
+ M backend/tt_robotics/robotics/serving.py
+ M docs/LIFECYCLE.md
+ M tests/contract/test_fixtures.py
+untracked or ignored files new under the repo root (cache/ etc.):
+!! .claude/
+!! .ruff_cache/
+19:26:37Z

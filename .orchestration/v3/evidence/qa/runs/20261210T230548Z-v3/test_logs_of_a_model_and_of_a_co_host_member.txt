@@ -1,0 +1,10 @@
+$ tt robotics logs xvla-base-p150 --tail 3    # 20261210T230600Z, exit 0, 0.5 s
+INFO:     172.17.0.1:54158 - "GET /health HTTP/1.1" 200 OK
+INFO:     172.17.0.1:54178 - "GET /health HTTP/1.1" 200 OK
+INFO:     172.17.0.1:54188 - "GET /health HTTP/1.1" 200 OK
+   Running: docker logs --tail 3 tt-model-xvla-base-p150-default
+$ tt robotics logs hamer --tail 1    # 20261210T230600Z, exit 0, 0.51 s
+INFO:     172.17.0.1:50684 - "GET /health HTTP/1.1" 200 OK
+   hamer runs in the co-host vision: this is the co-host's log, every member's lines
+   Running: docker logs --tail 1 tt-model-cohost-vision-p150.vision
+GET /api/robotics/logs/xvla-base-p150?tail=3 -> 200 {"name":"xvla-base-p150","lines":["INFO:     172.17.0.1:54158 - \"GET /health HTTP/1.1\" 200 OK","INFO:     172.17.0.1:54178 - \"GET /health HTTP/1.1\" 200 OK","INFO:     172.17.0.1:54188 - \"GET /health HTTP/1.1\" 200 OK"],"command":"tt robotics logs xvla-base-p150 --follow","code":0}

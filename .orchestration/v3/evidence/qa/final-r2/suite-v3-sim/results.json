@@ -1,0 +1,33 @@
+{
+ "cli": [
+  "tt",
+  "robotics"
+ ],
+ "url": "http://127.0.0.1:8710",
+ "strict": false,
+ "owner": false,
+ "load": false,
+ "results": [
+  {
+   "test": "test_685_sim.py::test_without_a_task_check_it_is_a_smoke_test_and_claims_nothing",
+   "row": "685.3",
+   "outcome": "passed",
+   "seconds": 1.26,
+   "reason": null
+  },
+  {
+   "test": "test_685_sim.py::test_full_episodes_with_a_task_check",
+   "row": "685.1",
+   "outcome": "passed",
+   "seconds": 1.53,
+   "reason": null
+  },
+  {
+   "test": "test_685_sim.py::test_a_policy_the_scene_cannot_drive_is_refused_before_any_predict",
+   "row": "685.3",
+   "outcome": "passed",
+   "seconds": 1.92,
+   "reason": null
+  }
+ ]
+}

@@ -1,0 +1,17 @@
+changh95/diffusion-planner-p150  policy  verified=False
+changh95/GR00T-N1.5-3B-p150  policy  verified=True
+changh95/GR00T-N1.6-3B-p150  policy  verified=True
+changh95/GR00T-N1.7-3B-p150  policy  verified=True
+changh95/meteor-p150  policy  verified=False
+changh95/pi05-base-p150  policy  verified=False
+changh95/pi05-base-p300x2  policy  verified=False
+changh95/rdt2-base-p150  policy  verified=False
+changh95/RLDX-1-PT-IMG-p150  policy  verified=True
+changh95/RLDX-1-PT-p150  policy  verified=True
+changh95/vla-jepa-base-p150  policy  verified=False
+changh95/xvla-base-p150  policy  verified=True
+changh95/hamer-p150  perception  verified=True
+changh95/gaze-lle-p150  perception  verified=True
+changh95/rf-detr-p150  perception  verified=True
+changh95/vggt-1b-p150  perception  verified=True
+jashansinghTT/cohost-speech-blackhole  perception  verified=False

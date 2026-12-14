@@ -1,0 +1,29 @@
+== 2026-12-10T22:47:30Z (fresh bash -l; tt = /home/jashan/.local/share/tt-robotics-v3/bin/tt)
+$ tt robotics status (xvla row)
+NAME            MODEL                                     ROLE        CHIPS  HEALTH  ENDPOINT                   UPTIME  GROUP
+xvla-base-p150  changh95/xvla-base-p150                   policy      3      ready   http://127.0.0.1:20000     1m 38s  -
+
+$ tt robotics check xvla-base-p150
+✓ xvla-base-p150  http://127.0.0.1:20000  (contract: reduced)
+  request   the server's demo request
+  actions   actions 30x20
+  finite    yes
+  expected  none shipped by the server
+  timing    client 392.31 ms · server 388.66 ms · device 376.34 ms
+  · X-VLA through TT-Robotics' adapter (reduced contract): its server does not publish structured inputs or a demo.
+  · timing_ms.device is X-VLA's timing_ms.inference: the policy call, including the vision encoder on the host CPU.
+  · The demo request is made by the adapter (a grey frame in every view, zero state); there is no expected output.
+  payload   ~/.tacit/data/policy/predict-127.0.0.1-20000.json
+[exit 0] 22:47:33
+
+co-host after ui --load (read-only):
+  21000 200
+  21001 200
+  21002 200
+  21003 200
+  21004 200
+
+Note (22:47:39Z): the check's 392 ms (vs ~115-130 ms all day) is host contention, not X-VLA or the bench: at that
+moment the 1-min load average was 10.80, train's worktree ran 8 CPU-bound spawned processes (started ~8 s earlier)
+and a release build ran tsc; X-VLA's vision encoder runs on the host CPU. No process of ui's 22:46:25-22:47:12
+Bench --load (the :8711 app's tt-robotics) was left running.

@@ -6,20 +6,21 @@
 #
 #   scripts/e2e/make_media.sh [capture_video] [practice_video]
 #
-# Writes to ${TT_ROBOTICS_E2E_MEDIA:-~/tt-robotics/data/e2e} (gitignored):
+# Writes to ${TT_ROBOTICS_E2E_MEDIA:-<repo>/data/e2e} (gitignored; <repo> is this script's checkout):
 #   capture.y4m    640x360 at 15 fps, the expert at work (Studio live capture)
 #   practice.y4m   640x360 at 15 fps, the same kind of motion for Learn practice
 #   answer.wav     16 kHz mono: silence, a spoken "why" answer, silence (the browser's VAD cuts it)
 #   question.wav   16 kHz mono: a spoken question for the tutor
 #   *.txt          the text spoken in each WAV, for the tests to compare transcripts against
 #
-# Videos default to the first real sample in ~/tt-robotics/data/samples/samples.json. Speech comes from S2 Pro
+# Videos default to the first real sample in <repo>/data/samples/samples.json. Speech comes from S2 Pro
 # through the backend (POST /api/speech/tts), so the backend must be up.
 set -euo pipefail
 
 BASE="${TT_ROBOTICS_URL:-http://127.0.0.1:8710}"
-SAMPLES="${TT_ROBOTICS_SAMPLES:-$HOME/tt-robotics/data/samples}"
-OUT="${TT_ROBOTICS_E2E_MEDIA:-$HOME/tt-robotics/data/e2e}"
+ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
+SAMPLES="${TT_ROBOTICS_SAMPLES:-$ROOT/data/samples}"
+OUT="${TT_ROBOTICS_E2E_MEDIA:-$ROOT/data/e2e}"
 SECONDS_MAX="${E2E_VIDEO_SECONDS:-40}"
 ANSWER_TEXT="Because the parts on the left are already sorted, so I check them before I place them in the tray."
 QUESTION_TEXT="What should I check before I start this task?"

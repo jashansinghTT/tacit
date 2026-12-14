@@ -1,0 +1,22 @@
+Thu Dec 10 11:15:33 PM UTC 2026
+-rw-rw---- 1 jashan jashan 3508 Dec 10 23:15 obs.json
+-rw-rw---- 1 jashan jashan 2373 Dec 10 23:15 obs-wrong.json
+✓ xvla-base-p150  http://127.0.0.1:20000  (contract: reduced)
+  request   your observation
+  actions   actions 30x20
+  finite    yes
+  timing    client 106.15 ms · server 104.52 ms · device 102.75 ms
+  · X-VLA through TT-Robotics' adapter (reduced contract): its server does not publish structured inputs or a demo.
+  · timing_ms.device is X-VLA's timing_ms.inference: the policy call, including the vision encoder on the host CPU.
+  · The demo request is made by the adapter (a grey frame in every view, zero state); there is no expected output.
+  payload   ~/.cache/tt-robotics-qa/home-687/data/policy/predict-127.0.0.1-20000.json
+[exit 0]
+✗ xvla-base-p150  http://127.0.0.1:20000  (contract: reduced)
+  request   your observation (not sent)
+  ✗ images.image3  missing camera; expected 1 frame(s); got nothing
+  ✗ state.state  wrong state width; expected 8; got 7
+  · X-VLA through TT-Robotics' adapter (reduced contract): its server does not publish structured inputs or a demo.
+  · timing_ms.device is X-VLA's timing_ms.inference: the policy call, including the vision encoder on the host CPU.
+  · The demo request is made by the adapter (a grey frame in every view, zero state); there is no expected output.
+  · the observation does not fit /info; nothing was sent
+[exit 1]

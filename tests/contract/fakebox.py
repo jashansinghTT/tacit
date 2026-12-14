@@ -69,6 +69,8 @@ class FakeBox(board.Box):
     # what tt-robotics does -------------------------------------------------------------
     def run(self, argv, log: Path, env=None):
         self.runs.append(list(argv))
+        if argv[1] == "deploy":
+            return self._deploy(argv[2], Path(argv[3]), log)
         verb, target = argv[1], argv[2]
         g = next((g for g in self.recipe["groups"] if recipes.serve_target(g) == target), None)
         if verb == "serve" and g is not None:
@@ -86,12 +88,42 @@ class FakeBox(board.Box):
             return 0
         return 2
 
+    def _deploy(self, action: str, file: Path, log: Path) -> int:
+        """`tt-model deploy up|down FILE`, as tt-model does it: up starts every instance in the file and, when one
+        fails, stops all it started; down stops the file's instances."""
+        import yaml
+        groups = [self.group(i["name"]) for i in yaml.safe_load(file.read_text())["instances"]]
+        if action == "down":
+            for g in groups:
+                self.items = [c for c in self.items if c.name not in g["containers"]]
+                self.silence(g["name"])
+            return 0
+        ok, bad = [], []
+        for g in groups:
+            how = self.behaviour.get(g["name"], "ready")
+            if how in ("fail", "crash"):
+                bad.append(g["name"])
+                continue
+            ok.append(g["name"])
+            self.running(g["name"], "ready" if how == "ready" else "boot")
+        if bad:
+            for n in ok:
+                self.items = [c for c in self.items if c.name not in self.group(n)["containers"]]
+                self.silence(n)
+            log.parent.mkdir(parents=True, exist_ok=True)
+            with log.open("a") as f:
+                f.write("".join(f"  ✗ {n}: boot failed\n" for n in bad))
+                f.write(f"error: reference: {', '.join(bad)} did not come up; stopped the deployment\n")
+            return 1
+        return 0
+
     def app_up(self, port: int, home: str | None = None, pid: int | None = None) -> int:
         pid = pid or self.next_pid
         self.next_pid += 1
         url = f"http://{self.host}:{port}"
-        self.procs[pid] = {"cmd": f"/venv/bin/python -m tt_robotics.cli serve --port {port}", "url": url}
-        self.health[f"{url}/api/health"] = (200, {"ok": True, "home": home or str(config.HOME), "pid": pid})
+        self.procs[pid] = {"cmd": f"/venv/bin/python -m tt_robotics.cli serve --port {port}", "url": url,
+                           "home": home or str(config.HOME)}
+        self.health[f"{url}/api/health"] = (200, {"ok": True, "home": home or str(config.HOME), "pid": pid, "version": "2.1.0b1"})
         self.ports.add(port)
         return pid
 
@@ -120,9 +152,18 @@ class FakeBox(board.Box):
     def alive(self, pid):
         return pid in self.procs
 
+    def processes(self):
+        return [{"pid": pid, "cmd": p["cmd"], "home": p.get("home", "")} for pid, p in self.procs.items()]
+
     # assertions ------------------------------------------------------------------
     def served(self) -> list[list[str]]:
         return [a for a in self.runs if a[1] == "serve"]
+
+    def deployed(self) -> list[tuple[str, list[str]]]:
+        """Each `tt-model deploy up|down` run: (up | down, the instance names in its file)."""
+        import yaml
+        return [(a[2], [i["name"] for i in yaml.safe_load(Path(a[3]).read_text())["instances"]])
+                for a in self.runs if a[1] == "deploy"]
 
     def stopped(self) -> list[str]:
         return [a[2] for a in self.runs if a[1] == "stop"]

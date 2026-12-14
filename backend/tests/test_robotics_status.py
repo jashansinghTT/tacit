@@ -1,0 +1,366 @@
+# SPDX-License-Identifier: Apache-2.0
+# SPDX-FileCopyrightText: 2025-2026 Tenstorrent USA, Inc.
+
+"""`tt-robotics status`, `stop NAME`, `logs NAME` and their API (DEVSTACK-677, v3 D4) against this box recorded at
+18:56 UTC on 2026-12-10 (`fixtures/running/`: tt's `model ps --json`, docker's containers, the two co-hosts' status
+bodies): the reference stack on chips 0-2 (two co-hosts with several published ports, the LLM) and X-VLA on chip 3."""
+from __future__ import annotations
+
+import json
+import os
+import sys
+from pathlib import Path
+
+import pytest
+from fastapi import FastAPI
+from fastapi.testclient import TestClient
+from typer.testing import CliRunner
+
+from tt_robotics import board, config, jobs
+from tt_robotics.cli import app
+from tt_robotics.robotics import api as robotics_api
+from tt_robotics.robotics import running
+
+FIX = Path(__file__).parent / "fixtures" / "running"
+runner = CliRunner()
+XVLA = "changh95/xvla-base-p150"
+
+
+class FakeDocker:
+    def __init__(self, containers):
+        self._c = containers
+
+    def containers(self):
+        return list(self._c)
+
+    def port_open(self, host, port):        # no app answers on the app's ports (stack.find_apps)
+        return False
+
+
+@pytest.fixture()
+def box(tmp_path, monkeypatch):
+    """The recorded box: a fake `tt` (ps, stop, logs), docker's containers, and each URL's answer (all `ok` unless
+    a test says otherwise)."""
+    monkeypatch.setenv("HOME", str(tmp_path / "user"))          # the other homes' vision builds: never the real ones
+    log = tmp_path / "argv.jsonl"
+    (tmp_path / "ps.json").write_text((FIX / "tt-model-ps.json").read_text())
+    exe = tmp_path / "tt"
+    exe.write_text(f"""#!{sys.executable}
+import json, os, sys
+open({str(log)!r}, "a").write(json.dumps(sys.argv[1:]) + "\\n")
+a = sys.argv[1:]
+if a[:2] == ["model", "ps"]:
+    print(open({str(tmp_path / 'ps.json')!r}).read())
+elif a[:2] == ["model", "stop"]:
+    print(json.dumps({{"stopped": [a[2]]}}) if "--json" in a else f"Stopped {{a[2]}}")
+elif a[:2] == ["model", "list"] and os.path.exists({str(tmp_path / 'catalog-ok')!r}):
+    print(open({str(Path(__file__).parent / 'fixtures' / 'tt-model-list-p300x2.json')!r}).read())
+elif a[:2] == ["model", "logs"]:
+    n = int(a[a.index("--tail") + 1]) if "--tail" in a else 3
+    print("\\n".join(f"{{a[2]}} line {{i}}" for i in range(1, n + 1)))
+""")
+    exe.chmod(0o755)
+    monkeypatch.setenv("TT_ROBOTICS_TT", str(exe))
+    docker = tmp_path / "docker"                 # `docker logs --tail N CONTAINER` (tt's advice for a bundle's tail)
+    docker.write_text(f"""#!{sys.executable}
+import json, sys
+open({str(log)!r}, "a").write(json.dumps(["docker", *sys.argv[1:]]) + "\\n")
+a = sys.argv[1:]
+n = int(a[a.index("--tail") + 1])
+print("\\n".join(f"{{a[-1]}} line {{i}}" for i in range(1, n + 1)))
+""")
+    docker.chmod(0o755)
+    monkeypatch.setenv("PATH", f"{tmp_path}{os.pathsep}{os.environ['PATH']}")
+    containers = [board.Container(**c) for c in json.loads((FIX / "containers.json").read_text())]
+    monkeypatch.setattr(board, "Box", lambda: FakeDocker(containers))
+    bodies = {"http://127.0.0.1:21013/": json.loads((FIX / "status-speech.json").read_text()),
+              "http://127.0.0.1:21004/": json.loads((FIX / "status-vision.json").read_text())}
+    answers: dict[str, str] = {}
+    monkeypatch.setattr(running, "_get", lambda url: (answers.get(url, "ok"), bodies.get(url)))
+    (config.RUN_DIR / "health.json").unlink(missing_ok=True)
+    for f in (config.RUN_DIR / "cache").glob("tt-model-list-*.json"):
+        f.unlink()
+    sysfs = tmp_path / "sysfs"
+    for i in range(4):
+        (sysfs / f"tenstorrent!{i}").mkdir(parents=True)
+    monkeypatch.setattr(running.catalog, "SYSFS", sysfs)
+
+    class B:
+        def catalog(self, answers: bool):
+            (tmp_path / "catalog-ok").write_text("1") if answers else (tmp_path / "catalog-ok").unlink(missing_ok=True)
+
+        def answer(self, url, result):
+            answers[url] = result
+
+        bodies_ = bodies
+
+        @property
+        def calls(self):
+            return [json.loads(x) for x in log.read_text().splitlines()] if log.exists() else []
+
+        def ps(self, served):
+            (tmp_path / "ps.json").write_text(json.dumps({"served": served, "probed": False}))
+    return B()
+
+
+def _invoke(*args):
+    return runner.invoke(app, list(args), env={"COLUMNS": "200"})
+
+
+# ---------------------------------------------------------------------------------------------- rows
+def test_one_row_per_model_with_each_co_host_member_its_chips_and_endpoints(box):
+    """677.1 / 677.5: two co-host containers publishing several ports become one row per member."""
+    rows = running.running()
+    assert [(r.name, r.group, r.chips, r.endpoint) for r in rows] == [
+        ("hamer", "vision", [0], "http://127.0.0.1:21000"), ("gaze", "vision", [0], "http://127.0.0.1:21001"),
+        ("rfdetr", "vision", [0], "http://127.0.0.1:21002"), ("vggt", "vision", [0], "http://127.0.0.1:21003"),
+        ("whisper", "speech", [1], "http://127.0.0.1:21010"), ("s2pro", "speech", [1], "http://127.0.0.1:21011"),
+        ("music3", "speech", [1], "http://127.0.0.1:21012"), ("llm", None, [2], "http://127.0.0.1:21020/v1"),
+        ("xvla-base-p150", None, [3], "http://127.0.0.1:21030")]
+    by = {r.name: r for r in rows}
+    assert by["hamer"].role == "perception" and by["xvla-base-p150"].role == "policy" and by["llm"].role is None
+    manifest = config.HOME / "build" / "cohost-vision" / "tt_kernel_manifest.json"     # another test may have built it
+    assert by["whisper"].target == "jashansinghTT/cohost-speech-blackhole"
+    assert by["hamer"].target == (str(manifest) if manifest.is_file() else "tacit/cohost-vision")
+    assert by["llm"].stack == "reference" and by["xvla-base-p150"].stack is None
+    assert {r.health for r in rows} == {"ready"} and running.free_chips(rows) == []
+
+
+def test_roles_are_the_same_with_or_without_a_catalog_copy(box, monkeypatch):
+    """lead, 19:31 UTC: S2 Pro and MiniMax Music 3 were `perception` with the copy under run/ and `-` without it.
+    A member's role is its own (speech synthesis and music are not perception); a bundle's does not hang on the copy."""
+    monkeypatch.setenv("TT_ROBOTICS_HW", "p300x2")
+    want = {"hamer": "perception", "vggt": "perception", "whisper": "perception", "s2pro": None, "music3": None,
+            "llm": None, "xvla-base-p150": "policy"}
+    seen = []
+    for case in ("no copy, tt fails", "no copy, tt answers", "the copy from that read"):
+        if case == "no copy, tt answers":
+            box.catalog(True)
+        roles = {r.name: r.role for r in running.running()}
+        seen.append(case)
+        assert {k: roles[k] for k in want} == want, case
+    assert (config.RUN_DIR / "cache").exists() and seen[-1] == "the copy from that read"
+
+
+def test_a_co_host_outside_the_recipe_is_read_from_its_status_endpoint(box, monkeypatch):
+    """No recipe group: the members and their ports come from the co-host's own status (its last published port)."""
+    monkeypatch.setattr(running, "_recipe", lambda: {"groups": []})
+    rows = [r for r in running.running() if r.container == "tt-model-cohost-speech-blackhole-p150"]
+    assert [(r.name, r.group, r.endpoint) for r in rows] == [
+        ("whisper", "cohost-speech-blackhole", "http://127.0.0.1:21010"),
+        ("s2pro", "cohost-speech-blackhole", "http://127.0.0.1:21011"),
+        ("music3", "cohost-speech-blackhole", "http://127.0.0.1:21012")]
+
+
+def test_status_json_is_stable(box):
+    """677.2: the shape the web UI and scripts read."""
+    res = _invoke("status", "--json")
+    assert res.exit_code == 0, res.stderr
+    out = json.loads(res.stdout)
+    assert set(out) == {"models", "app", "free_chips", "command"} and out["command"] == "tt-robotics status"
+    assert set(out["app"]) == {"running", "url", "version", "home", "this_home", "command"}
+    x = out["models"][-1]
+    assert x == {"name": "xvla-base-p150", "model": XVLA, "bundle": XVLA, "role": "policy", "group": None, "chips": [3],
+                 "endpoint": "http://127.0.0.1:21030", "health": "ready", "why": "answers", "uptime_s": 183,
+                 "container": "tt-model-xvla-base-p150-default", "stack": None, "started_by": "tt",
+                 "commands": {"logs": "tt robotics logs xvla-base-p150", "stop": "tt robotics stop xvla-base-p150"}}
+    assert out["models"][0]["commands"] == {"logs": "tt robotics logs vision", "stop": "tt robotics stop vision"}
+    # ui: a co-host member names its model, and `bundle` the co-host the catalog lists (so it can say "running")
+    whisper = next(m for m in out["models"] if m["name"] == "whisper")
+    assert (whisper["model"], whisper["bundle"]) == ("Whisper large-v3", "jashansinghTT/cohost-speech-blackhole")
+
+
+# -------------------------------------------------------------------------------------------- health
+def test_a_member_holding_the_chip_is_busy(box):
+    """677.4: the co-host says which member runs on the chip now (its `device_owner`)."""
+    box.bodies_["http://127.0.0.1:21013/"]["device_owner"] = "music3"
+    by = {r.name: r for r in running.running()}
+    assert (by["music3"].health, by["music3"].why) == ("busy", "running a request on the chip")
+    assert by["whisper"].health == "ready"
+
+
+def test_a_member_holding_the_chip_before_it_ever_answered_is_warming_up_not_busy(box):
+    """qa F11: VGGT, 16 s into the co-host's boot, is the co-host's device_owner while it warms up; it has not
+    answered since the container started, so it is starting, not serving a request. Once it has answered, holding the
+    chip is a request: busy."""
+    served = json.loads((FIX / "tt-model-ps.json").read_text())["served"]
+    for s in served:
+        if s["container"] == "tt-model-cohost-vision-p150":
+            s["uptime_s"] = 16
+    box.ps(served)
+    vision_status = "http://127.0.0.1:21004/"
+    box.bodies_[vision_status]["device_owner"] = "vggt"
+    by = {r.name: r for r in running.running()}
+    assert (by["vggt"].health, by["vggt"].why) == ("starting", "warming up on the chip")
+    box.bodies_[vision_status]["device_owner"] = None
+    assert {r.name: r for r in running.running()}["vggt"].health == "ready"       # it answered: recorded
+    box.bodies_[vision_status]["device_owner"] = "vggt"
+    assert ({r.name: r for r in running.running()}["vggt"].health) == "busy"
+
+
+def test_a_timed_out_check_is_busy_after_a_recent_answer_and_down_after_the_grace(box, monkeypatch):
+    """677.4 (D4): as models/base.py does, a time-out from a model that answered in the last 120 s is busy."""
+    running.running()                                           # every endpoint answered: recorded
+    box.answer("http://127.0.0.1:21030/health", "timeout")
+    x = {r.name: r for r in running.running()}["xvla-base-p150"]
+    assert x.health == "busy" and "timed out" in x.why
+    seen = json.loads((config.RUN_DIR / "health.json").read_text())
+    seen["http://127.0.0.1:21030/health"]["ok_at"] -= running.BUSY_GRACE_S + 1
+    (config.RUN_DIR / "health.json").write_text(json.dumps(seen))
+    assert {r.name: r for r in running.running()}["xvla-base-p150"].health == "down"
+
+
+@pytest.mark.parametrize("result,uptime,ready,expect", [
+    ("refused", 60, None, "starting"),        # booting: never answered since its container started
+    ("http 503", 60, None, "starting"),
+    ("refused", 7200, None, "down"),          # never answered in an hour: not starting any more
+    ("ok", 60, False, "starting"),            # answers, but the co-host says the member is not ready yet
+    ("ok", 60, True, "ready"),
+])
+def test_health_rules(result, uptime, ready, expect):
+    seen: dict = {}
+    assert running.judge(result, key="u", since="t0", uptime_s=uptime, seen=seen, now=1000.0, member_ready=ready)[0] == expect
+
+
+def test_a_model_that_answered_then_stopped_answering_is_down():
+    seen = {"u": {"ok_at": 900.0, "since": "t0"}}
+    assert running.judge("refused", key="u", since="t0", uptime_s=50, seen=seen, now=1000.0)[0] == "down"
+    # a new container (another start time) is judged afresh: starting
+    assert running.judge("refused", key="u", since="t1", uptime_s=50, seen=seen, now=1000.0)[0] == "starting"
+
+
+def test_status_says_why_a_row_is_not_ready(box):
+    box.answer("http://127.0.0.1:21030/health", "refused")
+    res = _invoke("status")
+    assert res.exit_code == 0
+    line = next(ln for ln in res.stdout.splitlines() if ln.startswith("xvla-base-p150"))
+    assert " starting " in line and "xvla-base-p150: starting, not answering yet (connection refused)" in res.stderr
+    assert "Free chips: none" in res.stderr and "Reference app:" in res.stderr
+
+
+def test_nothing_serving_says_how_to_serve(box):
+    box.ps([])
+    res = _invoke("status")
+    assert res.exit_code == 0 and "Nothing is serving on this box." in res.stderr and "Free chips: 0, 1, 2, 3" in res.stderr
+
+
+# ------------------------------------------------------------------------------------------- resolve
+def test_a_name_can_be_an_instance_a_co_host_a_bundle_id_an_endpoint_or_a_container(box):
+    rows = running.running(probe=False)
+    assert [r.name for r in running.resolve("whisper", rows)] == ["whisper"]
+    assert [r.name for r in running.resolve("speech", rows)] == ["whisper", "s2pro", "music3"]
+    assert [r.name for r in running.resolve(XVLA, rows)] == ["xvla-base-p150"]
+    assert [r.name for r in running.resolve("http://127.0.0.1:21030/", rows)] == ["xvla-base-p150"]
+    assert [r.name for r in running.resolve("http://127.0.0.1:21020", rows)] == ["llm"]
+    assert [r.name for r in running.resolve("tt-model-cohost-vision-p150", rows)] == ["hamer", "gaze", "rfdetr", "vggt"]
+    with pytest.raises(running.NotRunning):
+        running.resolve("gr00t", rows)
+
+
+# ---------------------------------------------------------------------------------------------- stop
+def test_stop_runs_tt_model_stop_for_the_container(box):
+    res = _invoke("stop", "xvla-base-p150")
+    assert res.exit_code == 0, res.stderr
+    assert box.calls[-1] == ["model", "stop", XVLA] and f"Running: tt model stop {XVLA}" in res.stderr
+
+
+def test_stop_a_co_host_stops_all_its_members_and_a_member_alone_is_refused(box):
+    res = _invoke("stop", "speech", "--json")
+    assert res.exit_code == 0, res.stderr
+    out = json.loads(res.stdout)
+    assert out["stopped"] == ["whisper", "s2pro", "music3"] and out["name"] == "speech" and out["chips"] == [1]
+    assert box.calls[-1] == ["model", "stop", "jashansinghTT/cohost-speech-blackhole", "--json"]
+    n = len(box.calls)
+    res = _invoke("stop", "whisper")
+    assert res.exit_code == 2 and "whisper runs in the co-host speech with s2pro, music3" in res.stderr
+    assert "Stop all of them: tt-robotics stop speech" in res.stderr and len(box.calls) == n + 1   # only the ps
+
+
+def test_a_locally_built_co_host_stops_by_its_manifest_path(box):
+    """tt-model stops a local package only by its manifest ("tacit/cohost-vision is not a pulled container package
+    (nor a container manifest path)", 2026-12-10 19:17 UTC): the reference stack's vision group uses the one it was
+    served from, when this home has it."""
+    manifest = config.HOME / "build" / "cohost-vision" / "tt_kernel_manifest.json"
+    manifest.parent.mkdir(parents=True, exist_ok=True)
+    manifest.write_text("{}")
+    try:
+        res = _invoke("stop", "vision")
+        assert res.exit_code == 0, res.stderr
+        assert box.calls[-1] == ["model", "stop", str(manifest)]
+    finally:
+        manifest.unlink()
+    assert {r.name: r for r in running.running(probe=False)}["hamer"].target == "tacit/cohost-vision"   # no manifest here
+
+
+def test_a_co_host_built_in_another_home_stops_by_that_manifest_if_it_is_this_package(box, tmp_path):
+    """Lead 20:58Z: from a home without the build (a checkout, a scratch home) `stop vision` named
+    `tacit/cohost-vision`, which tt refuses. Another home's manifest is taken when its name is the container's label."""
+    other = tmp_path / "user" / ".tacit" / "build" / "cohost-vision" / "tt_kernel_manifest.json"
+    other.parent.mkdir(parents=True, exist_ok=True)
+    other.write_text(json.dumps({"name": "someone-else"}))
+    assert {r.name: r for r in running.running(probe=False)}["hamer"].target == "tacit/cohost-vision"
+    other.write_text(json.dumps({"name": "cohost-vision"}))
+    assert {r.name: r for r in running.running(probe=False)}["hamer"].target == str(other)
+    res = _invoke("stop", "vision")
+    assert res.exit_code == 0, res.stderr
+    assert box.calls[-1] == ["model", "stop", str(other)]
+
+
+def test_stop_something_not_running_is_a_card(box):
+    res = _invoke("stop", "gr00t", "--json")
+    assert res.exit_code == 1 and json.loads(res.stdout)["error"]["cause"] == "Nothing called gr00t is running"
+
+
+# ---------------------------------------------------------------------------------------------- logs
+def test_logs_of_a_model_is_tt_model_logs_for_its_container_and_a_tail_is_docker_s(box, capfd):
+    res = _invoke("logs", "xvla-base-p150")                      # tt writes to this terminal (fd 1) itself
+    assert res.exit_code == 0 and capfd.readouterr().out.splitlines() == [f"{XVLA} line {i}" for i in (1, 2, 3)]
+    assert box.calls[-1] == ["model", "logs", XVLA]
+    res = _invoke("logs", "xvla-base-p150", "--tail", "2")       # tt's bundle logs take no --tail; docker's do
+    assert res.exit_code == 0 and capfd.readouterr().out.splitlines() == [
+        "tt-model-xvla-base-p150-default line 1", "tt-model-xvla-base-p150-default line 2"]
+    assert box.calls[-1] == ["docker", "logs", "--tail", "2", "tt-model-xvla-base-p150-default"]
+    out = json.loads(_invoke("logs", "hamer", "--json", "--tail", "1").stdout)
+    assert out == {"name": "hamer", "lines": ["tt-model-cohost-vision-p150 line 1"],
+                   "command": "docker logs --tail 1 tt-model-cohost-vision-p150"}
+    assert "this is the co-host's log" in _invoke("logs", "hamer").stderr
+    assert _invoke("logs", "llm", "--follow", "--json").exit_code == 2
+
+
+# ----------------------------------------------------------------------------------------------- API
+@pytest.fixture()
+def api(box):
+    a = FastAPI()
+    a.include_router(robotics_api.router)
+    return TestClient(a)
+
+
+def test_api_status_is_status_json(api):
+    got = api.get("/api/robotics/status").json()
+    assert [m["name"] for m in got["models"]] == [m["name"] for m in json.loads(_invoke("status", "--json").stdout)["models"]]
+    assert got["command"] == "tt-robotics status"
+
+
+def test_api_stop_starts_a_job_and_refuses_unknown_names_and_lone_members(api, monkeypatch):
+    ran = []
+
+    class Job:
+        cli = "tt robotics stop speech"
+
+        def to_dict(self):
+            return {"id": "job_1", "kind": "stop", "cli": self.cli}
+    monkeypatch.setattr(jobs, "run_command", lambda argv, kind: ran.append((argv, kind)) or Job())
+    r = api.post("/api/robotics/stop", json={"name": "speech"})
+    assert r.status_code == 200 and r.json()["command"] == "tt robotics stop speech"
+    assert ran == [(["tt", "robotics", "stop", "speech", "--json"], "stop")]
+    assert api.post("/api/robotics/stop", json={"name": "gr00t"}).status_code == 404
+    r = api.post("/api/robotics/stop", json={"name": "whisper"})
+    assert r.status_code == 400 and r.json()["error"]["detail"]["next_step"] == "tt robotics stop speech"
+
+
+def test_api_logs_gives_the_last_lines_and_the_command(api):
+    got = api.get("/api/robotics/logs/xvla-base-p150", params={"tail": 2}).json()
+    assert got["lines"] == ["tt-model-xvla-base-p150-default line 1", "tt-model-xvla-base-p150-default line 2"]
+    assert got["command"] == "tt robotics logs xvla-base-p150 --follow"
+    assert api.get("/api/robotics/logs/whisper", params={"tail": 1}).json()["lines"] == ["tt-model-cohost-speech-blackhole-p150 line 1"]
+    assert api.get("/api/robotics/logs/gr00t").status_code == 404

@@ -1,0 +1,98 @@
+### tt robotics demo --help
+                                                                                
+ Usage: tt robotics demo [OPTIONS] COMMAND [ARGS]...                            
+                                                                                
+ The reference app: teach a robot by showing it. An example of what the chips   
+ do together, not the product.                                                  
+                                                                                
+╭─ Options ────────────────────────────────────────────────────────────────────╮
+│ --help  -h      <bool>  Show this message and exit.                          │
+╰──────────────────────────────────────────────────────────────────────────────╯
+╭─ The app and its models ─────────────────────────────────────────────────────╮
+│ recipes  The model recipes this TT-Robotics can run (which group on which    │
+│          chip). No network, no probes.                                       │
+│ status   Is TT-Robotics running, and what each chip is serving. Exits 0 even │
+│          when nothing runs.                                                  │
+│ up       Serve the reference stack (stacks/reference.yaml; reusing what      │
+│          runs) and start the app.                                            │
+│ down     Stop what demo up started (the app, and the model groups it         │
+│          served). Reused groups keep running.                                │
+│ serve    Run the app (API and web UI) in the foreground on 127.0.0.1. `demo  │
+│          up` and `ui` run this detached.                                     │
+│ setup    Fetch the MediaPipe models and the sample videos, checked against   │
+│          their sha256 (resumes).                                             │
+│ open     Print the web app's address (and open it with --browser).           │
+│ vision   The local vision group (HaMeR, Gaze-LLE, RF-DETR, VGGT-1B in one    │
+[exit 1]
+### tt robotics demo ingest --help
+                                                                                
+ Usage: tt robotics demo ingest [OPTIONS] {video}                               
+                                                                                
+ Upload a video and turn it into a skill: hands, gaze and parts, the steps and  
+ the why, a 3D check.                                                           
+                                                                                
+╭─ Arguments ──────────────────────────────────────────────────────────────────╮
+│ *    video      <path>  The video of the expert doing the task. [required]   │
+╰──────────────────────────────────────────────────────────────────────────────╯
+╭─ Options ────────────────────────────────────────────────────────────────────╮
+│ --title            <str>   The skill's name (kept; without it the writer     │
+│                            names the skill).                                 │
+│ --expert           <str>   The expert in the video (a name).                 │
+│ --consent          <bool>  The expert agrees to their motion data being used │
+│                            (needed to export it).                            │
+│ --detach           <bool>  Start processing and return; follow it with       │
+│                            `logs`.                                           │
+│ --json             <bool>  Print the result as JSON on stdout.               │
+│ --help     -h      <bool>  Show this message and exit.                       │
+╰──────────────────────────────────────────────────────────────────────────────╯
+
+[exit 0]
+### tt robotics demo run --help
+                                                                                
+ Usage: tt robotics demo run [OPTIONS] {target}                                 
+                                                                                
+ Run every stage: the skill (from a video), the task check, a dataset, training 
+ and evaluation.                                                                
+                                                                                
+ One job in the app (the web UI's "Run remaining steps" is the same job); this  
+ follows its log.                                                               
+                                                                                
+╭─ Arguments ──────────────────────────────────────────────────────────────────╮
+│ *    target      <str>  A video to make a skill from, or an existing skill   │
+│                         id.                                                  │
+│                         [required]                                           │
+╰──────────────────────────────────────────────────────────────────────────────╯
+╭─ Options ────────────────────────────────────────────────────────────────────╮
+│ --preset           <str>   realistic (1,000 episodes, 20k steps x 3 seeds)   │
+│                            or quick.                                         │
+│                            [default: realistic]                              │
+│ --from             <str>   Start at this step (skill, task, dataset, train,  │
+│                            eval); later steps use the newest results of the  │
+│                            earlier ones.                                     │
+│ --title            <str>   For a video: the skill's name.                    │
+│ --expert           <str>   For a video: the expert in it.                    │
+│ --consent          <bool>  For a video: the expert agrees to their motion    │
+[exit 1]
+### tt robotics demo skill ingest --help
+                                                                                
+ Usage: tt robotics demo skill ingest [OPTIONS] {video}                         
+                                                                                
+ Upload a video and turn it into a skill: hands, gaze and parts, the steps and  
+ the why, a 3D check.                                                           
+                                                                                
+╭─ Arguments ──────────────────────────────────────────────────────────────────╮
+│ *    video      <path>  The video of the expert doing the task. [required]   │
+╰──────────────────────────────────────────────────────────────────────────────╯
+╭─ Options ────────────────────────────────────────────────────────────────────╮
+│ --title            <str>   The skill's name (kept; without it the writer     │
+│                            names the skill).                                 │
+│ --expert           <str>   The expert in the video (a name).                 │
+│ --consent          <bool>  The expert agrees to their motion data being used │
+│                            (needed to export it).                            │
+│ --detach           <bool>  Start processing and return; follow it with       │
+│                            `logs`.                                           │
+│ --json             <bool>  Print the result as JSON on stdout.               │
+│ --help     -h      <bool>  Show this message and exit.                       │
+╰──────────────────────────────────────────────────────────────────────────────╯
+
+[exit 0]

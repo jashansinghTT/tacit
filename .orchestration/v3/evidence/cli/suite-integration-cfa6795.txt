@@ -1,0 +1,6 @@
+# Thu Dec 10 07:09:55 PM UTC 2026 integration cfa6795 = Integration: install TT-Robotics from the local release commit integration-22bdfb6
+=========================== short test summary info ============================
+SKIPPED [10] tests/hardware/test_smoke.py: hardware-only test; pass --hardware to run
+SKIPPED [1] tests/hardware/test_smoke.py:114: hardware-only test; pass --hardware to run
+2143 passed, 11 skipped, 1 deselected in 212.14s (0:03:32)
+# end Thu Dec 10 07:13:29 PM UTC 2026

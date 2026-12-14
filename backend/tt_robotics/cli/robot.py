@@ -21,7 +21,7 @@ from pathlib import Path
 
 import typer
 
-from .client import call, run_verb, start, tt
+from .client import call, demo, run_verb, start
 from .common import EXIT_ERROR, emit_json
 from .ui import Failure, Ui
 
@@ -105,7 +105,7 @@ def register(app: typer.Typer) -> None:
         _say(False, f"Spawn    x {s['spawn']['x']} y {s['spawn']['y']} · observation {s['observation']}")
         _say(False, "Splits   " + ", ".join(f"{k} {v['episodes']}" for k, v in s["splits"].items() if k != "train")
              + " episodes (seeds disjoint from training)")
-        _say(False, f"Next: {tt(f'task check {skill}')}")
+        _say(False, f"Next: {demo(f'task check {skill}')}")
 
     @task_app.command("check")
     @_verb
@@ -122,7 +122,7 @@ def register(app: typer.Typer) -> None:
                 _say(False, f"{name:<9} {fmt_rate(r)}")
             _say(False, "OK: the expert can do this task" if res["ok"] else f"Not learnable: {res['reason']}")
             if res["ok"]:
-                _say(False, f"Next: {tt(f'dataset build {skill}')}")
+                _say(False, f"Next: {demo(f'dataset build {skill}')}")
         if not res["ok"]:
             raise typer.Exit(EXIT_ERROR)
 
@@ -153,7 +153,7 @@ def register(app: typer.Typer) -> None:
         _say(False, f"Frames   {m['frames']:,} ({m['robot_hours']} robot-hours) · {m['size_bytes'] / 1e6:.0f} MB · "
                     f"{', '.join(m['formats'])} · LeRobot {'validated' if m['lerobot_validated'] else 'NOT valid'}")
         _say(False, f"Path     {m['path']}")
-        _say(False, f"Next: {tt(f'train {m['id']}')}")
+        _say(False, f"Next: {demo(f'train {m['id']}')}")
 
     @dataset_app.command("inspect")
     @_verb
@@ -213,7 +213,7 @@ def register(app: typer.Typer) -> None:
         _say(False, f"Best     seed {b.get('seed')} @ step {b.get('step')}" + (f" (DAgger round {b['round']})" if b.get("round") else "")
                     + f" · sim-val {fmt_rate(b.get('sim_val'))}")
         _say(False, f"Run      {run['id']} · {', '.join(run.get('files') or [])}")
-        _say(False, f"Next: {tt(f'eval {run['id']} --skill {run['skill_id']} --baseline scripted')}")
+        _say(False, f"Next: {demo(f'eval {run['id']} --skill {run['skill_id']} --baseline scripted')}")
 
     @app.command("eval", rich_help_panel=PANEL)
     @_verb
@@ -325,7 +325,7 @@ def register(app: typer.Typer) -> None:
             r = client_mod.check(endpoint, steps=steps, timeout_s=timeout)
         except client_mod.BridgeTimeout as e:
             raise Failure(str(e), consequence="Nothing was checked.",
-                          actions=[f"Start one: {tt('sim serve <skill> --endpoint tcp://*:5555')}"]) from None
+                          actions=[f"Start one: {demo('sim serve <skill> --endpoint tcp://*:5555')}"]) from None
         if json_out:
             emit_json(r)
         else:
@@ -385,7 +385,7 @@ def _deploy_lines(st: dict, stopped: bool = False) -> None:
                     f"{sk.get('timeouts')} timeouts, {sk.get('fallbacks')} fallbacks · p50 {sl.get('p50', 0):.2f} ms, "
                     f"p99 {sl.get('p99', 0):.2f} ms")
     if not stopped and st.get("healthy"):
-        _say(False, f"Stop: {tt('deploy --stop')}")
+        _say(False, f"Stop: {demo('deploy --stop')}")
 
 
 def eval_table(ev: dict) -> str:

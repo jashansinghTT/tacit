@@ -1,0 +1,264 @@
+
+$ tt robotics dataset validate svla_so101_pickplace
+# 22:02:27Z
+Dataset  svla_so101_pickplace
+         LeRobot v3.0: 50 episodes, 11,939 frames, 30 fps; names from feature names
+Policy   xvla-base-p150  http://127.0.0.1:20000  (contract reduced)
+         takes 3 cameras (sides 8-4096 px), 1 state group and an instruction; returns 1 action group x 30 steps
+
+   FIELD            DATASET HAS                                     
+✗  images.image     nothing  missing camera                         
+✗  images.image2    nothing  missing camera                         
+✗  images.image3    nothing  missing camera                         
+✗  state.state      observation.state: 6 values  wrong state width  
+✓  instruction      1 task string, the longest 40 characters        
+✗  actions.actions  action: 6 values  (only one)  wrong action width
+Not used: observation.images.up, observation.images.side
+╭─ ✗ 5 fields of the dataset do not fit xvla-base-p150 ────────────────────────────────────────────────────────────────╮
+│                                                                                                                      │
+│  images.image: missing camera; expected 1 frame(s); got nothing named image (the dataset's cameras:                  │
+│  observation.images.up, observation.images.side)                                                                     │
+│  images.image2: missing camera; expected 1 frame(s); got nothing named image2 (the dataset's cameras:                │
+│  observation.images.up, observation.images.side)                                                                     │
+│  images.image3: missing camera; expected 1 frame(s); got nothing named image3 (the dataset's cameras:                │
+│  observation.images.up, observation.images.side)                                                                     │
+│  state.state: wrong state width; expected 8; got 6                                                                   │
+│  actions.actions: wrong action width; expected 20; got 6                                                             │
+│  → A field named differently in the dataset: tt robotics dataset validate svla_so101_pickplace --map                 │
+│  images.image=KEY                                                                                                    │
+│  → What the policy takes: tt robotics spec                                                                           │
+│                                                                                                                      │
+╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+[exit 1]
+
+$ tt robotics dataset validate droid_sample --spec tests/fixtures/policy/GR00T-N1.7-3B-p150
+# 22:02:29Z
+Dataset  droid_sample
+         LeRobot v2.1: 3 episodes, 844 frames, 15 fps; names from meta/modality.json
+Policy   GR00T-N1.7-3B-p150  recorded:tests/fixtures/policy/GR00T-N1.7-3B-p150
+         takes 2 cameras (2 frames each at steps [-15, 0]; width/height 1.686-1.814, sides 64-4096 px), 3 state groups 
+and an instruction; returns 3 action groups x 40 steps
+
+   FIELD                         DATASET HAS                              
+✗  images.exterior_image_1_left  nothing  missing camera                  
+✗  images.wrist_image_left       nothing  missing camera                  
+✓  state.eef_9d                  observation.state[0:9]: 9 values         
+✓  state.gripper_position        observation.state[9:10]: 1 value         
+✓  state.joint_position          observation.state[10:17]: 7 values       
+✓  instruction                   3 task strings, the longest 50 characters
+✓  actions.eef_9d                action[0:9]: 9 values                    
+✓  actions.gripper_position      action[9:10]: 1 value                    
+✓  actions.joint_position        action[10:17]: 7 values                  
+Not used: observation.images.exterior_1_left, observation.images.wrist_left
+   1 of 3 task strings are empty: those episodes carry no instruction, and the policy learns them without one.
+   Not needed to fit the policy: LeRobot's own loader would also want more in meta/info.json, meta/episodes_stats.jsonl, meta/stats.json (statistics and totals; dataset.bookkeeping lists them).
+   The policy takes 2 frames per camera: a request at step t carries steps t-15, t (1 s apart at the dataset's 15 fps).
+╭─ ✗ 2 fields of the dataset do not fit GR00T-N1.7-3B-p150 ────────────────────────────────────────────────────────────╮
+│                                                                                                                      │
+│  images.exterior_image_1_left: missing camera; expected 2 frame(s); got nothing named exterior_image_1_left (the     │
+│  dataset's cameras: observation.images.exterior_1_left, observation.images.wrist_left)                               │
+│  images.wrist_image_left: missing camera; expected 2 frame(s); got nothing named wrist_image_left (the dataset's     │
+│  cameras: observation.images.exterior_1_left, observation.images.wrist_left)                                         │
+│  → Pair the fields named differently (check the pairs): tt robotics dataset validate droid_sample --spec             │
+│  tests/fixtures/policy/GR00T-N1.7-3B-p150 --map                                                                      │
+│  images.exterior_image_1_left=observation.images.exterior_1_left,images.wrist_image_left=observation.images.wrist_l  │
+│  eft                                                                                                                 │
+│  → What the policy takes: tt robotics spec --recorded tests/fixtures/policy/GR00T-N1.7-3B-p150                       │
+│                                                                                                                      │
+╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+[exit 1]
+
+$ tt robotics dataset validate droid_sample --spec tests/fixtures/policy/GR00T-N1.7-3B-p150 --map images.exterior_image_1_left=observation.images.exterior_1_left,images.wrist_image_left=observation.images.wrist_left
+# 22:02:31Z
+Dataset  droid_sample
+         LeRobot v2.1: 3 episodes, 844 frames, 15 fps; names from meta/modality.json
+Policy   GR00T-N1.7-3B-p150  recorded:tests/fixtures/policy/GR00T-N1.7-3B-p150
+         takes 2 cameras (2 frames each at steps [-15, 0]; width/height 1.686-1.814, sides 64-4096 px), 3 state groups 
+and an instruction; returns 3 action groups x 40 steps
+
+   FIELD                         DATASET HAS                                               
+✓  images.exterior_image_1_left  observation.images.exterior_1_left: 320x180 video  (--map)
+✓  images.wrist_image_left       observation.images.wrist_left: 320x180 video  (--map)     
+✓  state.eef_9d                  observation.state[0:9]: 9 values                          
+✓  state.gripper_position        observation.state[9:10]: 1 value                          
+✓  state.joint_position          observation.state[10:17]: 7 values                        
+✓  instruction                   3 task strings, the longest 50 characters                 
+✓  actions.eef_9d                action[0:9]: 9 values                                     
+✓  actions.gripper_position      action[9:10]: 1 value                                     
+✓  actions.joint_position        action[10:17]: 7 values                                   
+✓ The dataset fits GR00T-N1.7-3B-p150: every camera, state group, action group and the instruction.
+   1 of 3 task strings are empty: those episodes carry no instruction, and the policy learns them without one.
+   Not needed to fit the policy: LeRobot's own loader would also want more in meta/info.json, meta/episodes_stats.jsonl, meta/stats.json (statistics and totals; dataset.bookkeeping lists them).
+   The policy takes 2 frames per camera: a request at step t carries steps t-15, t (1 s apart at the dataset's 15 fps).
+[exit 0]
+
+$ time tt robotics dataset convert droid_sample droid-bag --to mcap
+# 22:02:34Z
+   episode 1: 167 frames
+   episode 2: 266 frames
+   episode 3: 411 frames
+ ✓ Converting droid_sample to mcap  3 episodes, 844 frames  1.9s
+✓ droid-bag  ROS 2 bag (MCAP): 3 episodes, 844 frames, 15 fps
+  observation.images.exterior_1_left → /observation/images/exterior_1_left/compressed
+  observation.images.wrist_left → /observation/images/wrist_left/compressed
+  observation.state[0:9] → /observation/state/eef_9d
+  observation.state[9:10] → /observation/state/gripper_position
+  observation.state[10:17] → /observation/state/joint_position
+  action[0:9] → /action/eef_9d
+  action[9:10] → /action/gripper_position
+  action[10:17] → /action/joint_position
+Next: tt robotics dataset validate droid-bag --model MODEL
+
+real	0m2.794s
+user	0m3.891s
+sys	0m0.806s
+[exit 0]
+
+$ ls droid-bag | head
+# 22:02:36Z
+episode_000000.mcap
+episode_000001.mcap
+episode_000002.mcap
+[exit 0]
+
+$ tt robotics dataset validate droid-bag --spec tests/fixtures/policy/GR00T-N1.7-3B-p150 --map images.exterior_image_1_left=/observation/images/exterior_1_left/compressed,images.wrist_image_left=/observation/images/wrist_left/compressed
+# 22:02:36Z
+Dataset  droid-bag
+         ROS 2 bag (MCAP): 3 episodes, 844 frames, 15 fps; names from topic names
+Policy   GR00T-N1.7-3B-p150  recorded:tests/fixtures/policy/GR00T-N1.7-3B-p150
+         takes 2 cameras (2 frames each at steps [-15, 0]; width/height 1.686-1.814, sides 64-4096 px), 3 state groups 
+and an instruction; returns 3 action groups x 40 steps
+
+   FIELD                         DATASET HAS                                                                     
+✓  images.exterior_image_1_left  /observation/images/exterior_1_left/compressed: 320x180 CompressedImage  (--map)
+✓  images.wrist_image_left       /observation/images/wrist_left/compressed: 320x180 CompressedImage  (--map)     
+✓  state.eef_9d                  /observation/state/eef_9d: 9 values                                             
+✓  state.gripper_position        /observation/state/gripper_position: 1 value                                    
+✓  state.joint_position          /observation/state/joint_position: 7 values                                     
+✓  instruction                   3 task strings, the longest 50 characters                                       
+✓  actions.eef_9d                /action/eef_9d: 9 values                                                        
+✓  actions.gripper_position      /action/gripper_position: 1 value                                               
+✓  actions.joint_position        /action/joint_position: 7 values                                                
+✓ The dataset fits GR00T-N1.7-3B-p150: every camera, state group, action group and the instruction.
+   1 of 3 task strings are empty: those episodes carry no instruction, and the policy learns them without one.
+   The policy takes 2 frames per camera: a request at step t carries steps t-15, t (1 s apart at the dataset's 15 fps).
+[exit 0]
+
+$ time tt robotics dataset convert droid-bag droid-v21 --to lerobot-v21
+# 22:02:37Z
+   episode 1: 167 frames
+   episode 2: 266 frames
+   episode 3: 411 frames
+ ✓ Converting droid-bag to lerobot-v21  3 episodes, 844 frames  1.4s
+✓ droid-v21  LeRobot v2.1: 3 episodes, 844 frames, 15 fps
+  /observation/images/exterior_1_left/compressed → observation.images.exterior_1_left
+  /observation/images/wrist_left/compressed → observation.images.wrist_left
+  /observation/state/eef_9d → observation.state.eef_9d
+  /observation/state/gripper_position → observation.state.gripper_position
+  /observation/state/joint_position → observation.state.joint_position
+  /action/eef_9d → action.eef_9d
+  /action/gripper_position → action.gripper_position
+  /action/joint_position → action.joint_position
+Next: tt robotics dataset validate droid-v21 --model MODEL
+
+real	0m2.565s
+user	0m2.986s
+sys	0m0.186s
+[exit 0]
+
+$ tt robotics dataset validate droid-v21 --spec tests/fixtures/policy/GR00T-N1.7-3B-p150 --map images.exterior_image_1_left=observation.images.exterior_1_left,images.wrist_image_left=observation.images.wrist_left --json | python3 -c "import json,sys; d=json.load(sys.stdin); print(d[\"ok\"], d[\"dataset\"][\"summary\"]); print(d[\"policy\"]); [print(f[\"field\"], f[\"ok\"], f[\"found\"]) for f in d[\"fields\"]]"
+# 22:02:39Z
+   1 of 3 task strings are empty: those episodes carry no instruction, and the policy learns them without one.
+   The policy takes 2 frames per camera: a request at step t carries steps t-15, t (1 s apart at the dataset's 15 fps).
+True LeRobot v2.1: 3 episodes, 844 frames, 15 fps
+{'model': 'NVIDIA Isaac GR00T N1.7-3B', 'name': 'GR00T-N1.7-3B-p150', 'url': 'recorded:tests/fixtures/policy/GR00T-N1.7-3B-p150', 'contract': 'full', 'takes': '2 cameras (2 frames each at steps [-15, 0]; width/height 1.686-1.814, sides 64-4096 px), 3 state groups and an instruction; returns 3 action groups x 40 steps'}
+images.exterior_image_1_left True observation.images.exterior_1_left: 320x180 image
+images.wrist_image_left True observation.images.wrist_left: 320x180 image
+state.eef_9d True observation.state.eef_9d: 9 values
+state.gripper_position True observation.state.gripper_position: 1 value
+state.joint_position True observation.state.joint_position: 7 values
+instruction True 3 task strings, the longest 50 characters
+actions.eef_9d True action.eef_9d: 9 values
+actions.gripper_position True action.gripper_position: 1 value
+actions.joint_position True action.joint_position: 7 values
+[exit 0]
+
+$ time tt robotics dataset convert svla_so101_pickplace --to mcap
+# 22:02:41Z
+   episode 1: 303 frames
+   episode 2: 266 frames
+   episode 3: 230 frames
+   episode 4: 183 frames
+   episode 5: 215 frames
+   episode 50: 271 frames
+ ✓ Converting svla_so101_pickplace to mcap  50 episodes, 11,939 frames  30.6s
+✓ svla_so101_pickplace-mcap  ROS 2 bag (MCAP): 50 episodes, 11,939 frames, 30 fps
+  action → /action
+  observation.state → /observation/state
+  observation.images.up → /observation/images/up/compressed
+  observation.images.side → /observation/images/side/compressed
+Next: tt robotics dataset validate svla_so101_pickplace-mcap --model MODEL
+
+real	0m31.667s
+user	0m41.168s
+sys	0m5.667s
+[exit 0]
+
+$ tt robotics finetune --list
+# 22:03:13Z
+GR00T N1.x  not available here yet
+  changh95/GR00T-N1.5-3B-p150, changh95/GR00T-N1.6-3B-p150, changh95/GR00T-N1.7-3B-p150
+  Needs: About 3B parameters: a full fine-tune with AdamW keeps about 16 bytes per parameter (weights, gradients, two moments), about 48 GB before activations, so at least 2 Blackhole chips (32 GB each) with the model split across them; tuning only the action head and its projector, as GR00T's fine-tuning script does by default (the vision-language backbone frozen), needs far less. An estimate, not a measurement.
+  Meanwhile: Fine-tune with NVIDIA's Isaac GR00T code on a GPU host; serving that checkpoint here needs the bundle rebuilt from it by its author.
+X-VLA  not available here yet
+  changh95/xvla-base-p150
+  Needs: About 0.9B parameters: a full fine-tune with AdamW keeps about 16 bytes per parameter (weights, gradients, two moments), about 14 GB before activations, within one Blackhole chip's 32 GB. An estimate, not a measurement.
+  Meanwhile: Fine-tune where X-VLA's training code runs (LeRobot, on a GPU host); serving that checkpoint here needs the bundle rebuilt from it by its author.
+RLDX-1  not available here yet
+  changh95/RLDX-1-PT-p150, changh95/RLDX-1-PT-IMG-p150
+  Needs: Not estimated: its size is not recorded here.
+  Meanwhile: Ask the bundle's author how it was trained.
+
+Why not yet: No framework fine-tunes a vision-language-action policy on Tenstorrent hardware yet: it needs the model's backward pass and an optimizer on the chips, and a checkpoint its bundle can serve. Hyunggi Chang, who ported these bundles, plans one for Q1 2027.
+[exit 0]
+
+$ tt robotics finetune changh95/GR00T-N1.6-3B-p150 --dataset droid-v21
+# 22:03:13Z
+╭─ ✗ Fine-tuning GR00T N1.x is not available on Tenstorrent hardware yet ──────────────────────────────────────────────╮
+│                                                                                                                      │
+│  No framework fine-tunes a vision-language-action policy on Tenstorrent hardware yet: it needs the model's backward  │
+│  pass and an optimizer on the chips, and a checkpoint its bundle can serve. Hyunggi Chang, who ported these          │
+│  bundles, plans one for Q1 2027.                                                                                     │
+│  What a job would need: About 3B parameters: a full fine-tune with AdamW keeps about 16 bytes per parameter          │
+│  (weights, gradients, two moments), about 48 GB before activations, so at least 2 Blackhole chips (32 GB each) with  │
+│  the model split across them; tuning only the action head and its projector, as GR00T's fine-tuning script does by   │
+│  default (the vision-language backbone frozen), needs far less. An estimate, not a measurement.                      │
+│  Nothing was started.                                                                                                │
+│  → Meanwhile: Fine-tune with NVIDIA's Isaac GR00T code on a GPU host; serving that checkpoint here needs the bundle  │
+│  rebuilt from it by its author.                                                                                      │
+│  → Check the dataset fits the model: tt robotics dataset validate droid-v21 --model changh95/GR00T-N1.6-3B-p150      │
+│                                                                                                                      │
+╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+[exit 7]
+
+$ tt robotics finetune changh95/GR00T-N1.6-3B-p150 --dataset droid-v21 --chips 2,3 --steps 2000 --json | python3 -c "import json,sys; d=json.load(sys.stdin); print(d[\"ok\"]); print(json.dumps(d[\"job\"])); print(d[\"error\"][\"cause\"] if isinstance(d.get(\"error\"), dict) else d.get(\"error\"))"
+# 22:03:16Z
+╭─ ✗ Fine-tuning GR00T N1.x is not available on Tenstorrent hardware yet ──────────────────────────────────────────────╮
+│                                                                                                                      │
+│  No framework fine-tunes a vision-language-action policy on Tenstorrent hardware yet: it needs the model's backward  │
+│  pass and an optimizer on the chips, and a checkpoint its bundle can serve. Hyunggi Chang, who ported these          │
+│  bundles, plans one for Q1 2027.                                                                                     │
+│  What a job would need: About 3B parameters: a full fine-tune with AdamW keeps about 16 bytes per parameter          │
+│  (weights, gradients, two moments), about 48 GB before activations, so at least 2 Blackhole chips (32 GB each) with  │
+│  the model split across them; tuning only the action head and its projector, as GR00T's fine-tuning script does by   │
+│  default (the vision-language backbone frozen), needs far less. An estimate, not a measurement.                      │
+│  Nothing was started.                                                                                                │
+│  → Meanwhile: Fine-tune with NVIDIA's Isaac GR00T code on a GPU host; serving that checkpoint here needs the bundle  │
+│  rebuilt from it by its author.                                                                                      │
+│  → Check the dataset fits the model: tt robotics dataset validate droid-v21 --model changh95/GR00T-N1.6-3B-p150      │
+│                                                                                                                      │
+╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+False
+{"kind": "finetune", "inputs": {"model": "changh95/GR00T-N1.6-3B-p150", "dataset": "droid-v21", "config": {"chips": "2,3", "steps": 2000}}, "target": "local", "outputs": {"checkpoint": null}}
+Fine-tuning GR00T N1.x is not available on Tenstorrent hardware yet
+[exit 0]

@@ -1,0 +1,19 @@
+{
+ "cli": [
+  "tt",
+  "robotics"
+ ],
+ "url": "http://127.0.0.1:8760",
+ "strict": false,
+ "owner": false,
+ "load": true,
+ "results": [
+  {
+   "test": "test_677_status.py::test_a_member_in_a_long_request_is_busy_then_ready",
+   "row": "677.4",
+   "outcome": "passed",
+   "seconds": 16.56,
+   "reason": null
+  }
+ ]
+}

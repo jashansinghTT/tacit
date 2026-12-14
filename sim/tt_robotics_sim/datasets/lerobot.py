@@ -11,12 +11,15 @@ v3.0  meta/info.json, meta/stats.json, meta/tasks.parquet (index: task), meta/ep
 v2.1  meta/info.json, meta/episodes.jsonl, meta/tasks.jsonl, meta/episodes_stats.jsonl, meta/stats.json,
       data/chunk-XXX/episode_NNNNNN.parquet (one file per episode)
 
-Frames (`Frames`) are plain arrays per feature, one block per episode. `validate(root)` checks the
-layout without LeRobot installed; tests also load the result with LeRobot when it is available.
+Frames (`Frames`) are plain arrays per feature, one block per episode; camera frames (`Schema.images`,
+`Episode.images`) are encoded PNG or JPEG images stored in the data files (LeRobot's `image` dtype).
+`validate(root)` checks the layout without LeRobot installed; tests also load the result with LeRobot when it
+is available.
 """
 
 from __future__ import annotations
 
+import io
 import json
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -37,6 +40,7 @@ INDEX_FEATURES = {
     "index": {"dtype": "int64", "shape": [1], "names": None},
     "task_index": {"dtype": "int64", "shape": [1], "names": None},
 }
+IMAGE_TYPE = pa.struct([("bytes", pa.binary()), ("path", pa.string())])   # how datasets stores an image
 
 
 @dataclass
@@ -46,6 +50,7 @@ class Episode:
     features: dict[str, np.ndarray]
     task: str
     extra: dict = field(default_factory=dict)      # per-episode metadata kept in tt-robotics's manifest
+    images: dict[str, list[bytes]] = field(default_factory=dict)   # camera key -> one PNG/JPEG per frame
 
     @property
     def length(self) -> int:
@@ -58,10 +63,13 @@ class Schema:
     robot_type: str
     names: dict[str, list[str]]                    # feature key -> per-dimension names
     notes: dict = field(default_factory=dict)      # written to info.json under "tt_robotics"
+    images: dict[str, tuple[int, int]] = field(default_factory=dict)   # camera key -> (height, width)
 
     def features(self) -> dict:
         out = {k: {"dtype": "float32", "shape": [len(v)], "names": list(v)} for k, v in self.names.items()}
-        return {**out, **INDEX_FEATURES}
+        cams = {k: {"dtype": "image", "shape": [h, w, 3], "names": ["height", "width", "channel"]}
+                for k, (h, w) in self.images.items()}
+        return {**out, **cams, **INDEX_FEATURES}
 
 
 # ---------------------------------------------------------------------------------------- helpers
@@ -78,6 +86,7 @@ def _fixed(arr: np.ndarray) -> pa.Array:
 def _hf_metadata(schema: Schema) -> bytes:
     feats = {k: {"feature": {"dtype": "float32", "_type": "Value"}, "length": len(v), "_type": "List"}
              if len(v) > 1 else {"dtype": "float32", "_type": "Value"} for k, v in schema.names.items()}
+    feats.update({k: {"_type": "Image"} for k in schema.images})
     feats["timestamp"] = {"dtype": "float32", "_type": "Value"}
     for k in ("frame_index", "episode_index", "index", "task_index"):
         feats[k] = {"dtype": "int64", "_type": "Value"}
@@ -87,6 +96,8 @@ def _hf_metadata(schema: Schema) -> bytes:
 def _table(schema: Schema, ep: Episode, ep_index: int, start: int, task_index: int) -> pa.Table:
     n = ep.length
     cols = {k: _fixed(ep.features[k]) for k in schema.names}
+    cols.update({k: pa.array([{"bytes": b, "path": None} for b in ep.images[k]], type=IMAGE_TYPE)
+                 for k in schema.images})
     cols.update({
         "timestamp": pa.array(np.arange(n, dtype=np.float32) / np.float32(schema.fps)),
         "frame_index": pa.array(np.arange(n, dtype=np.int64)),
@@ -106,6 +117,24 @@ def _columns(schema: Schema, ep: Episode, ep_index: int, start: int, task_index:
     out["episode_index"] = np.full((n, 1), ep_index, dtype=np.float64)
     out["index"] = np.arange(start, start + n, dtype=np.float64)[:, None]
     out["task_index"] = np.full((n, 1), task_index, dtype=np.float64)
+    return out
+
+
+def image_stats(frames: list[bytes], quantiles: bool = True, side: int = 64, most: int = 100) -> dict:
+    """LeRobot's statistics of a camera: per channel over the pixels (0-1) of up to `most` frames, each scaled down
+    to about `side` pixels; every value has shape [3, 1, 1] and `count` is the number of frames."""
+    from PIL import Image
+
+    step = max(1, len(frames) // most)
+    pixels = []
+    for b in frames[::step]:
+        with Image.open(io.BytesIO(b)) as im:
+            im = im.convert("RGB")
+            im.thumbnail((side, side))
+            pixels.append(np.asarray(im, dtype=np.float64).reshape(-1, 3) / 255.0)
+    out = feature_stats(np.concatenate(pixels), quantiles)
+    out = {k: [[[v]] for v in vals] for k, vals in out.items() if k != "count"}
+    out["count"] = [len(frames)]
     return out
 
 
@@ -155,6 +184,7 @@ def write_v3(root, schema: Schema, episodes: list[Episode]) -> Path:
     tasks = _tasks(episodes)
     rows: list[dict] = []
     all_cols: dict[str, list[np.ndarray]] = {}
+    all_images: dict[str, list[bytes]] = {}
     writer = None
     file_idx, file_frames, start = 0, 0, 0
 
@@ -181,6 +211,10 @@ def write_v3(root, schema: Schema, episodes: list[Episode]) -> Path:
                 for s, val in feature_stats(v).items():
                     row[f"stats/{k}/{s}"] = val
                 all_cols.setdefault(k, []).append(v)
+            for k in schema.images:
+                for s, val in image_stats(ep.images[k]).items():
+                    row[f"stats/{k}/{s}"] = val
+                all_images.setdefault(k, []).extend(ep.images[k])
             row["meta/episodes/chunk_index"] = 0
             row["meta/episodes/file_index"] = 0
             rows.append(row)
@@ -192,6 +226,7 @@ def write_v3(root, schema: Schema, episodes: list[Episode]) -> Path:
     if rows:
         pq.write_table(pa.Table.from_pylist(rows), root / "meta" / "episodes" / "chunk-000" / "file-000.parquet")
     stats = {k: feature_stats(np.concatenate(v)) for k, v in all_cols.items()}
+    stats.update({k: image_stats(v) for k, v in all_images.items()})
     (root / "meta" / "stats.json").write_text(json.dumps(stats))
     _write_tasks_parquet(root / "meta" / "tasks.parquet", tasks)
     (root / "meta" / "info.json").write_text(json.dumps(_info(schema, V3, episodes), indent=1))
@@ -221,6 +256,7 @@ def write_v21(root, schema: Schema, episodes: list[Episode]) -> Path:
     tasks = _tasks(episodes)
     ep_lines, stat_lines = [], []
     all_cols: dict[str, list[np.ndarray]] = {}
+    all_images: dict[str, list[bytes]] = {}
     start = 0
     for i, ep in enumerate(episodes):
         t_idx = tasks.index(ep.task)
@@ -229,17 +265,22 @@ def write_v21(root, schema: Schema, episodes: list[Episode]) -> Path:
         pq.write_table(_table(schema, ep, i, start, t_idx), p)
         cols = _columns(schema, ep, i, start, t_idx)
         ep_lines.append({"episode_index": i, "tasks": [ep.task], "length": ep.length})
-        stat_lines.append({"episode_index": i, "stats": {k: feature_stats(v, quantiles=False) for k, v in cols.items()}})
+        ep_stats = {k: feature_stats(v, quantiles=False) for k, v in cols.items()}
+        ep_stats.update({k: image_stats(ep.images[k], quantiles=False) for k in schema.images})
+        stat_lines.append({"episode_index": i, "stats": ep_stats})
         for k, v in cols.items():
             all_cols.setdefault(k, []).append(v)
+        for k in schema.images:
+            all_images.setdefault(k, []).extend(ep.images[k])
         start += ep.length
     (root / "meta" / "info.json").write_text(json.dumps(_info(schema, V21, episodes), indent=1))
     (root / "meta" / "tasks.jsonl").write_text("".join(json.dumps({"task_index": i, "task": t}) + "\n"
                                                        for i, t in enumerate(tasks)))
     (root / "meta" / "episodes.jsonl").write_text("".join(json.dumps(x) + "\n" for x in ep_lines))
     (root / "meta" / "episodes_stats.jsonl").write_text("".join(json.dumps(x) + "\n" for x in stat_lines))
-    (root / "meta" / "stats.json").write_text(json.dumps({k: feature_stats(np.concatenate(v), quantiles=False)
-                                                          for k, v in all_cols.items()}))
+    stats = {k: feature_stats(np.concatenate(v), quantiles=False) for k, v in all_cols.items()}
+    stats.update({k: image_stats(v, quantiles=False) for k, v in all_images.items()})
+    (root / "meta" / "stats.json").write_text(json.dumps(stats))
     return root
 
 
@@ -267,7 +308,8 @@ def validate(root) -> dict:
     for k in INDEX_FEATURES:
         if k not in feats:
             errors.append(f"features: {k} is missing")
-    vector = {k: f for k, f in feats.items() if f.get("dtype") not in ("video", "image") and k not in INDEX_FEATURES}
+    vector = {k: f for k, f in feats.items()        # numbers per frame; flags (next.done) and strings are not checked
+              if f.get("dtype") not in ("video", "image", "bool", "string") and k not in INDEX_FEATURES}
     checks.append("info")
     if version == V3:
         n_eps, n_frames = _validate_v3(root, info, vector, errors, checks)
@@ -343,9 +385,11 @@ def _validate_v3(root: Path, info: dict, vector: dict, errors: list[str], checks
     else:
         tt = pq.read_table(tp)
         meta = json.loads((tt.schema.metadata or {}).get(b"pandas", b"{}") or b"{}")
-        if meta.get("index_columns") != ["task"]:
-            errors.append("meta/tasks.parquet: the task strings must be the index (pandas index_columns ['task'])")
-        tasks = tt.column("task").to_pylist() if "task" in tt.column_names else []
+        index = meta.get("index_columns") or []         # LeRobot leaves the index unnamed (__index_level_0__)
+        col = index[0] if len(index) == 1 and isinstance(index[0], str) and index[0] in tt.column_names else None
+        if col is None:
+            errors.append("meta/tasks.parquet: the task strings must be the index (pandas index_columns)")
+        tasks = tt.column(col).to_pylist() if col else []
         if tt.column("task_index").to_pylist() != list(range(len(tasks))):
             errors.append("meta/tasks.parquet: task_index must be 0..N-1")
     checks.append("tasks")

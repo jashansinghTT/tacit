@@ -1,0 +1,12 @@
+$ tt robotics list --no-such-flag    # 20261214T195110Z, exit 2, 0.55 s
+Usage: tt robotics list [OPTIONS]
+Try 'tt robotics list -h' for help.
+╭─ Error ──────────────────────────────────────────────────────────────────────╮
+│ No such option: --no-such-flag                                               │
+╰──────────────────────────────────────────────────────────────────────────────╯
+$ tt robotics no-such-verb    # 20261214T195111Z, exit 2, 0.54 s
+Usage: tt robotics [OPTIONS] COMMAND [ARGS]...
+Try 'tt robotics -h' for help.
+╭─ Error ──────────────────────────────────────────────────────────────────────╮
+│ No such command 'no-such-verb'.                                              │
+╰──────────────────────────────────────────────────────────────────────────────╯

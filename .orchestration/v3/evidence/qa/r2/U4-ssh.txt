@@ -1,0 +1,12 @@
+### no SSH_CONNECTION
+Web app
+  http://127.0.0.1:8710
+
+Try
+
+real	0m0.536s
+user	0m0.455s
+sys	0m0.068s
+### SSH_CONNECTION=192.0.2.10 51000 198.51.100.20 22
+  From your laptop: ssh -L 8710:127.0.0.1:8710 jashan@198.51.100.20, then open http://127.0.0.1:8710
+ssh -L 8710:127.0.0.1:8710 jashan@198.51.100.20

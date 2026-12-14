@@ -28,9 +28,17 @@ function argvOf(words: string[], args: (string | number | null | undefined)[], o
 
 const out = (argv: string[]): Rendered => ({ command: formatArgv(argv), argv })
 
-/** `tt tacit <verb> <args> <--opts>` */
+/** The common path's short forms (v3 D41): a verb path here is written as its short form, the same command. */
+export const SHORT: Record<string, string> = { 'skill ingest': 'ingest' }
+
+/** `tt robotics demo <verb> <args> <--opts>`: a verb of the reference app (v3 D3); `skill ingest` is written `ingest` */
 export function render(verb: string, args: (string | number | null | undefined)[] = [], opts: Record<string, Opt> = {}): Rendered {
-  return out(argvOf(['tt', 'tacit', ...verb.split(' ')], args, opts))
+  return out(argvOf(['tt', 'robotics', 'demo', ...(SHORT[verb] ?? verb).split(' ')], args, opts))
+}
+
+/** `tt robotics <verb> <args> <--opts>` (v3 D11: what the commands renderer writes for the Robotics section). */
+export function renderRobotics(verb: string, args: (string | number | null | undefined)[] = [], opts: Record<string, Opt> = {}): Rendered {
+  return out(argvOf(['tt', 'robotics', ...verb.split(' ')], args, opts))
 }
 
 /** Any other `tt` command (`tt serve …`, `tt model logs …`). */
@@ -38,5 +46,5 @@ export function renderTt(args: (string | number)[], opts: Record<string, Opt> = 
   return out(argvOf(['tt'], args, opts))
 }
 
-export const logsCommand = (jobId: string, follow = true) => render('logs', [jobId], { follow }).command
+export const logsCommand = (jobId: string, follow = true) => renderRobotics('logs', [jobId], { follow }).command
 export const cancelCommand = (jobId: string) => render('cancel', [jobId]).command

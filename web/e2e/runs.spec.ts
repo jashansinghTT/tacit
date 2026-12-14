@@ -13,7 +13,7 @@ test('runs list every job, newest first, with its exact command', async ({ page 
   if (REAL) return
   // the job that is processing started last
   await expect(rows.first()).toContainText('Process')
-  await expect(rows.first()).toContainText('tt tacit skill process sk_flange')
+  await expect(rows.first()).toContainText('tt robotics demo skill process sk_flange')
   await expect(page.getByTestId('runs-table').locator('tr[data-status="failed"]')).toHaveCount(1)
 })
 
@@ -55,7 +55,7 @@ test('a run opens its log in a modal, by link too, and opening a failure clears 
   await expect(page).toHaveURL(new RegExp(`/runs\\?job=${id}$`))
   const modal = page.getByTestId('job-log-modal')
   await expect(modal).toBeVisible()
-  await expect(modal).toContainText('tt tacit eval tr_9b2d --skill sk_bearing --split test-id --episodes 100 --baseline scripted')
+  await expect(modal).toContainText('tt robotics demo eval tr_9b2d --skill sk_bearing --split test-id --episodes 100 --baseline scripted')
   await expect(modal.getByTestId('log-viewer')).toContainText('The app stopped while this job ran')
   await expect(runsLink).not.toHaveAccessibleDescription('A run failed: open it in Runs')
   await page.keyboard.press('Escape')
@@ -78,7 +78,7 @@ test('a box with no runs gets the empty state with an action and the command', a
   await page.goto('/runs')
   await expect(page.getByTestId('page-runs')).toContainText('No runs yet')
   await expect(page.getByRole('link', { name: 'New skill' }).last()).toBeVisible()
-  await expect(page.getByTestId('page-runs').getByTestId('command')).toHaveText('tt tacit jobs')
+  await expect(page.getByTestId('page-runs').getByTestId('command')).toHaveText('tt robotics demo jobs')
 })
 
 for (const theme of ['light', 'dark'] as const) {

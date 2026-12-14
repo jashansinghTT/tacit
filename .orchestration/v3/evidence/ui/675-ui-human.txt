@@ -1,0 +1,39 @@
+2026-12-10T19:14:09Z opened / : title "Models", catalog rows 11 after 0.4 s
+2026-12-10T19:14:09Z   row changh95/GR00T-N1.5-3B-p150 | Verified | SERVE
+2026-12-10T19:14:09Z   row changh95/GR00T-N1.6-3B-p150 | Verified | SERVE
+2026-12-10T19:14:09Z   row changh95/GR00T-N1.7-3B-p150 | Verified | SERVE
+2026-12-10T19:14:09Z   row changh95/RLDX-1-PT-IMG-p150 | Verified | SERVE
+2026-12-10T19:14:09Z   row changh95/RLDX-1-PT-p150 | Verified | SERVE
+2026-12-10T19:14:09Z   row changh95/xvla-base-p150 | Verified | SERVE
+2026-12-10T19:14:09Z   row changh95/hamer-p150 | Verified | SERVE
+2026-12-10T19:14:09Z   row changh95/gaze-lle-p150 | Verified | SERVE
+2026-12-10T19:14:09Z   row changh95/rf-detr-p150 | Verified | SERVE
+2026-12-10T19:14:09Z   row changh95/vggt-1b-p150 | Verified | SERVE
+2026-12-10T19:14:09Z   row jashansinghTT/cohost-speech-blackhole | Unverified | SERVE
+2026-12-10T19:14:09Z   source: "$ tt model list --include-unverified --json --hw p300x2 tt's catalog for p300x2, read 2 min ago. This tt has no pipeline tags, so robotics models are found by their ids."
+2026-12-10T19:14:09Z running section: "Not in this build of the app yet. tt robotics status shows what runs, from a terminal on the box."
+2026-12-10T19:14:09Z stacks section: "Not in this build of the app yet. tt robotics serve --stack FILE serves one from a terminal on the box."
+2026-12-10T19:14:09Z filter Policies: 6 rows
+2026-12-10T19:14:09Z filter Perception: 5 rows
+2026-12-10T19:14:10Z filter All: 11 rows
+2026-12-10T19:14:10Z On disk only: rows on screen while it loaded: 11; loaded after 0.0 s
+2026-12-10T19:14:10Z On disk only: 9 rows; command "tt model list --include-unverified --json --hw p300x2"
+2026-12-10T19:14:10Z Other boards too: 11 rows after 0.1 s; command "tt model list --include-unverified --json --all"
+2026-12-10T19:14:10Z copied: "tt model list --include-unverified --json --hw p300x2"
+2026-12-10T19:14:10Z Serve GR00T N1.6: command "tt robotics serve changh95/GR00T-N1.6-3B-p150", confirmation shown: false
+2026-12-10T19:14:10Z Serve the unverified speech co-host: Serve disabled until ticked: true
+2026-12-10T19:14:11Z   after ticking and Serve: "jashansinghTT/cohost-speech-blackhole is already serving (tt-model-cohost-speech-blackhole-p150, chip 1). $ tt model stop jashansinghTT/cohost-speech-blackhole What to run instead, in a terminal on the box."; job started: false
+2026-12-10T19:14:11Z Serve X-VLA: skipped, its container is not running now, so Serve would start it on chip 3 (policy's)
+2026-12-10T19:14:13Z keyboard: Tab reached serve-changh95/GR00T-N1.5-3B-p150, Enter opened the dialog: true, Escape closed it: true, focus back on serve-changh95/GR00T-N1.5-3B-p150
+2026-12-10T19:14:14Z dark: html data-vesper-theme=dark
+2026-12-10T19:14:15Z /models/gr00t: "Not in this build of the app yet. tt robotics status shows gr00t and what else runs, from a terminal on the box."
+2026-12-10T19:14:16Z /skills: title "Skills"
+2026-12-10T19:14:16Z console errors seen: 
+  Failed to load resource: the server responded with a status of 404 (Not Found) @ http://127.0.0.1:8740/api/robotics/status
+  Failed to load resource: the server responded with a status of 404 (Not Found) @ http://127.0.0.1:8740/api/robotics/stacks
+  Failed to load resource: the server responded with a status of 409 (Conflict) @ http://127.0.0.1:8740/api/robotics/serve
+  Failed to load resource: the server responded with a status of 404 (Not Found) @ http://127.0.0.1:8740/api/robotics/status
+  Failed to load resource: the server responded with a status of 404 (Not Found) @ http://127.0.0.1:8740/api/robotics/stacks
+  Failed to load resource: the server responded with a status of 404 (Not Found) @ http://127.0.0.1:8740/api/robotics/status
+  Failed to load resource: the server responded with a status of 404 (Not Found) @ http://127.0.0.1:8740/api/robotics/stacks
+  Failed to load resource: the server responded with a status of 404 (Not Found) @ http://127.0.0.1:8740/api/robotics/status

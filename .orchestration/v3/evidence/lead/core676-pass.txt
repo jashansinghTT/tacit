@@ -1,0 +1,85 @@
+== 18:52:13Z serve --help
+                                                                                
+ Usage: tt robotics serve [OPTIONS] {MODEL}                                     
+                                                                                
+ Serve a model on this box's chips: `tt serve MODEL` with the same flags.       
+                                                                                
+ tt shows the boot checklist, asks before an unverified bundle (--yes skips it) 
+ and draws the ready card; then                                                 
+ come the next steps (for a robot policy: spec, check, bench). Any other `tt    
+ serve` or tt-model flag after                                                  
+ MODEL is passed on as typed.                                                   
+                                                                                
+╭─ Arguments ──────────────────────────────────────────────────────────────────╮
+│ *    MODEL      <str>  A model from `list` (a bundle id such as              │
+│                        changh95/GR00T-N1.6-3B-p150), a tt catalog name, or a │
+│                        local package's tt_kernel_manifest.json.              │
+│                        [required]                                            │
+╰──────────────────────────────────────────────────────────────────────────────╯
+╭─ Options ────────────────────────────────────────────────────────────────────╮
+│ --device-id          <int>   The chip to serve it on (tt-model's             │
+│                              --device-id).                                   │
+│ --port               <int>   Host port for its API (default: the server's    │
+│                              own).                                           │
+│ --profile            <str>   A bundle profile other than its default.        │
+│ --yes        -y      <bool>  Serve an unverified bundle without asking (tt   │
+│                              asks otherwise).                                │
+│ --dry-run            <bool>  Show tt's plan and the command, run nothing.    │
+│ --detach             <bool>  Return once the container is up, without        │
+│                              following the boot.                             │
+│ --offline            <bool>  Use only what is cached here; never download.   │
+│ --json               <bool>  Print the result as JSON on stdout.             │
+== serve GR00T N1.6 --dry-run
+│ engine           │ tt-dit-server                            │
+│ docker image     │ tt-model/gr00t-n1.6-3b-p150:91a79bbf258e │
+│ tool-call parser │ —                                        │
+│ reasoning parser │ —                                        │
+│ tt config        │ —                                        │
+│ weights          │ nvidia/GR00T-N1.6-3B                     │
+│ tt-metal         │ 0.65.2.dev10011+g668c290757              │
+│ profiles         │ default                                  │
+│ port             │ 20000  (from the bundle)                 │
+│ passthrough      │ --device-id 3                            │
+└──────────────────┴──────────────────────────────────────────┘
+
+command:
+/home/jashan/.local/share/tenstorrent/bin/tt-model --verbose serve 
+changh95/GR00T-N1.6-3B-p150 --detach --device-id 3
+rc=0
+== tt serve same --dry-run (compare)
+│ passthrough      │ --device-id 3                            │
+└──────────────────┴──────────────────────────────────────────┘
+
+command:
+/home/jashan/.local/share/tenstorrent/bin/tt-model --verbose serve 
+changh95/GR00T-N1.6-3B-p150 --detach --device-id 3
+== unverified with --json (no TTY): expect refusal card, exit 2
+warning: jashansinghTT/cohost-speech-blackhole is not a verified community 
+bundle.
+  Untested: Tenstorrent hasn't run it on hardware, so it may not work.
+  Unreviewed: Tenstorrent hasn't checked its code for security issues.
+  We recommend a verified bundle instead (`tt model list` shows them).
+{
+  "ok": false,
+  "error": {
+    "cause": "Refusing to serve unverified bundle jashansinghTT/cohost-speech-blackhole without confirmation.",
+    "detail": "stdin is not a terminal (or --json/--quiet is in effect), so there is no way to ask.",
+    "evidence": "",
+    "consequence": "",
+    "actions": [
+      {
+        "label": "Re-run with --yes to serve it anyway.",
+        "kind": "command"
+      }
+    ],
+    "log_path": null
+  }
+}
+rc=2
+== serve with no model
+Usage: tt robotics serve [OPTIONS] {MODEL}
+Try 'tt robotics serve -h' for help.
+╭─ Error ──────────────────────────────────────────────────────────────────────╮
+│ Missing argument 'MODEL'.                                                    │
+╰──────────────────────────────────────────────────────────────────────────────╯
+rc=2

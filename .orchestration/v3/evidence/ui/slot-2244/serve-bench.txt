@@ -1,0 +1,27 @@
+[22:45:52] serve dialog: Serve xvla base tt serves it on a free Blackhole chip and waits until it answers. Bundle changh95/xvla-base-p150 Role policy Source HuggingFace Verified Hardware p150 Download On disk $ tt robotics serve changh95/xvla-base-p150 The same in 
+[22:46:15] ready: Ready. It answers at http://127.0.0.1:20000. It is listed under Running.
+[22:46:16] screenshot 676-ui-real-serve-back-light
+[22:46:23] bench alone: done | tt robotics bench xvla-base-p150 --requests 50
+[22:46:23] alone: Quiet 50 requests, one at a time, 8.5 per second achieved, 0 errors ms p50 p95 max mean Client (round trip) 110.6 164.1 170.0 117.1 Server 108.6 161.3 167.5 114.8 Device 106.2 157.8 164.8 112.4 Control rate it supports 182.8 Hz asking for the next chunk while executing 30 of 30 actions Fresh chunks 
+[22:46:23] screenshot 684-ui-real-bench-alone-light
+[22:46:25] bench command: tt robotics bench xvla-base-p150 --requests 50 --load
+[22:47:12] bench job: done
+[22:47:12] bench-quiet Quiet 50 requests, one at a time, 9.3 per second achieved, 0 errors ms p50 p95 max mean Client (round trip) 107.8 114.6 120.3 107.7 Server 105.9 110.9 118.3 105.6 Device 103.8 108.7 115.9 103.5 Control rate it supports 261.7 Hz asking for the next chunk while executing 30 of 30 actions Fresh chunks 8.7 per s one request at a time, p95 round trip 114.6 ms One chunk per 115 ms (p95 round trip) is 8.
+[22:47:12] bench-loaded Under load 50 requests, one at a time, 1.2 per second achieved, 0 errors. Load: 8 busy CPU processes on 16 cores, 4.8 perception requests a second, load average 13.9 ms p50 p95 max mean Client (round trip) 758.3 1334.3 1623.1 809.2 Server 753.7 1329.5 1615.6 804.3 Device 725.8 1228.8 1508.9 737.2 Control rate it supports 22.5 Hz asking for the next chunk while executing 30 of 30 actions Fresh chun
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+locator.innerText: Error: strict mode violation: getByTestId('bench-note') resolved to 3 elements:
+    1) <p data-testid="bench-note" class="vesper-typography vesper-typography-copy-xs text-vesper-text-secondary">X-VLA through TT-Robotics' adapter (reduced contr…</p> aka getByText('X-VLA through TT-Robotics\'')
+    2) <p data-testid="bench-note" class="vesper-typography vesper-typography-copy-xs text-vesper-text-secondary">timing_ms.device is X-VLA's timing_ms.inference: …</p> aka getByText('timing_ms.device is X-VLA\'s')
+    3) <p data-testid="bench-note" class="vesper-typography vesper-typography-copy-xs text-vesper-text-secondary">The demo request is made by the adapter (a grey f…</p> aka getByText('The demo request is made by')
+
+Call log:
+[2m  - waiting for getByTestId('bench-note')[22m
+
+    at /tmp/v3-ui-look/slot-chip.mjs:140:106 {
+  log: [ "  - waiting for getByTestId('bench-note')" ]
+}
+
+Node.js v24.22.3

@@ -1,0 +1,7140 @@
+{
+  "device": "p300x2",
+  "scope": "all",
+  "models": [
+    {
+      "name": "Adartras/qwen3.6-a3b-blackhole",
+      "source": "HuggingFace",
+      "kind": "container",
+      "engine": "vllm-plugin",
+      "arch": [
+        "blackhole"
+      ],
+      "hardware": [
+        "p150"
+      ],
+      "downloads": 0,
+      "installed": false,
+      "weights_repo": null,
+      "weights_bytes": null,
+      "verified": false,
+      "copy_of": null,
+      "type": null,
+      "engines": [
+        "vllm-plugin"
+      ],
+      "cached": false,
+      "cache_size_bytes": null,
+      "backends": [
+        "tt-model"
+      ]
+    },
+    {
+      "name": "anirud/devstral-small-2-24b-instruct-2512",
+      "source": "HuggingFace",
+      "kind": "container",
+      "engine": "vllm-plugin",
+      "arch": [
+        "blackhole"
+      ],
+      "hardware": [
+        "p150x4",
+        "p300",
+        "p300x2"
+      ],
+      "downloads": null,
+      "installed": false,
+      "weights_repo": null,
+      "weights_bytes": null,
+      "verified": true,
+      "copy_of": null,
+      "type": null,
+      "engines": [
+        "vllm-plugin"
+      ],
+      "cached": false,
+      "cache_size_bytes": null,
+      "backends": [
+        "tt-model"
+      ]
+    },
+    {
+      "name": "bge-m3",
+      "hf_repo": "BAAI/bge-m3",
+      "model_type": "embedding",
+      "engines": [
+        "forge"
+      ],
+      "tt_model_id": "bge-m3",
+      "hardware": [
+        "p300x2"
+      ],
+      "devices": {
+        "p300x2": {
+          "engines": [
+            "forge"
+          ],
+          "status": "EXPERIMENTAL",
+          "max_context": 65536,
+          "supported": true,
+          "unsupported": null,
+          "docker_image": "ghcr.io/tenstorrent/tt-media-inference-server-forge:0.20.0-de59f8a",
+          "impl_id": "forge_vllm_plugin",
+          "version": "0.20.0",
+          "tool_call_parser": null,
+          "reasoning_parser": null,
+          "override_tt_config": null,
+          "serve_overrides": null,
+          "serve_as": null,
+          "mesh_graph_desc": "/home/container_app_user/app/server/venv-worker/lib/python3.12/site-packages/pjrt_plugin_tt/tt-metal/tt_metal/fabric/mesh_graph_descriptors/p150_mesh_graph_descriptor.textproto",
+          "support_source": "spec",
+          "note": ""
+        }
+      },
+      "param_count": null,
+      "min_disk_gb": 15,
+      "min_ram_gb": 6.0,
+      "cached": false,
+      "cache_size_bytes": null,
+      "backends": [
+        "inference-server",
+        "studio"
+      ],
+      "source": "tt-inference-server",
+      "type": "embedding",
+      "verified": true
+    },
+    {
+      "name": "changh95/all-MiniLM-L6-v2",
+      "source": "HuggingFace",
+      "kind": "container",
+      "engine": "tt-dit-server",
+      "arch": [
+        "blackhole"
+      ],
+      "hardware": [
+        "p150"
+      ],
+      "downloads": 0,
+      "installed": false,
+      "weights_repo": null,
+      "weights_bytes": null,
+      "verified": false,
+      "copy_of": null,
+      "type": null,
+      "engines": [
+        "tt-dit-server"
+      ],
+      "cached": false,
+      "cache_size_bytes": null,
+      "backends": [
+        "tt-model"
+      ]
+    },
+    {
+      "name": "changh95/Alpamayo2-Super-p300x2",
+      "source": "HuggingFace",
+      "kind": "container",
+      "engine": "tt-dit-server",
+      "arch": [
+        "blackhole"
+      ],
+      "hardware": [
+        "p150"
+      ],
+      "downloads": null,
+      "installed": false,
+      "weights_repo": null,
+      "weights_bytes": null,
+      "verified": true,
+      "copy_of": null,
+      "type": null,
+      "engines": [
+        "tt-dit-server"
+      ],
+      "cached": false,
+      "cache_size_bytes": null,
+      "backends": [
+        "tt-model"
+      ]
+    },
+    {
+      "name": "changh95/bevdet-p150",
+      "source": "HuggingFace",
+      "kind": "container",
+      "engine": "tt-dit-server",
+      "arch": [
+        "blackhole"
+      ],
+      "hardware": [
+        "p150"
+      ],
+      "downloads": 0,
+      "installed": false,
+      "weights_repo": null,
+      "weights_bytes": null,
+      "verified": false,
+      "copy_of": null,
+      "type": null,
+      "engines": [
+        "tt-dit-server"
+      ],
+      "cached": false,
+      "cache_size_bytes": null,
+      "backends": [
+        "tt-model"
+      ]
+    },
+    {
+      "name": "changh95/bevformer-p150",
+      "source": "HuggingFace",
+      "kind": "container",
+      "engine": "tt-dit-server",
+      "arch": [
+        "blackhole"
+      ],
+      "hardware": [
+        "p150"
+      ],
+      "downloads": 0,
+      "installed": false,
+      "weights_repo": null,
+      "weights_bytes": null,
+      "verified": false,
+      "copy_of": null,
+      "type": null,
+      "engines": [
+        "tt-dit-server"
+      ],
+      "cached": false,
+      "cache_size_bytes": null,
+      "backends": [
+        "tt-model"
+      ]
+    },
+    {
+      "name": "changh95/bevfusion-p150",
+      "source": "HuggingFace",
+      "kind": "container",
+      "engine": "tt-dit-server",
+      "arch": [
+        "blackhole"
+      ],
+      "hardware": [
+        "p150"
+      ],
+      "downloads": 0,
+      "installed": false,
+      "weights_repo": null,
+      "weights_bytes": null,
+      "verified": false,
+      "copy_of": null,
+      "type": null,
+      "engines": [
+        "tt-dit-server"
+      ],
+      "cached": false,
+      "cache_size_bytes": null,
+      "backends": [
+        "tt-model"
+      ]
+    },
+    {
+      "name": "changh95/centerpoint-p150",
+      "source": "HuggingFace",
+      "kind": "container",
+      "engine": "tt-dit-server",
+      "arch": [
+        "blackhole"
+      ],
+      "hardware": [
+        "p150"
+      ],
+      "downloads": 0,
+      "installed": false,
+      "weights_repo": null,
+      "weights_bytes": null,
+      "verified": false,
+      "copy_of": null,
+      "type": null,
+      "engines": [
+        "tt-dit-server"
+      ],
+      "cached": false,
+      "cache_size_bytes": null,
+      "backends": [
+        "tt-model"
+      ]
+    },
+    {
+      "name": "changh95/DeepSeek-OCR",
+      "source": "HuggingFace",
+      "kind": "container",
+      "engine": "tt-dit-server",
+      "arch": [
+        "blackhole"
+      ],
+      "hardware": [
+        "p150"
+      ],
+      "downloads": 0,
+      "installed": false,
+      "weights_repo": null,
+      "weights_bytes": null,
+      "verified": false,
+      "copy_of": null,
+      "type": null,
+      "engines": [
+        "tt-dit-server"
+      ],
+      "cached": false,
+      "cache_size_bytes": null,
+      "backends": [
+        "tt-model"
+      ]
+    },
+    {
+      "name": "changh95/DeepSeek-OCR-2",
+      "source": "HuggingFace",
+      "kind": "container",
+      "engine": "tt-dit-server",
+      "arch": [
+        "blackhole"
+      ],
+      "hardware": [
+        "p150"
+      ],
+      "downloads": 0,
+      "installed": false,
+      "weights_repo": null,
+      "weights_bytes": null,
+      "verified": false,
+      "copy_of": null,
+      "type": null,
+      "engines": [
+        "tt-dit-server"
+      ],
+      "cached": false,
+      "cache_size_bytes": null,
+      "backends": [
+        "tt-model"
+      ]
+    },
+    {
+      "name": "changh95/depth-anything-3-p150",
+      "source": "HuggingFace",
+      "kind": "container",
+      "engine": "tt-dit-server",
+      "arch": [
+        "blackhole"
+      ],
+      "hardware": [
+        "p150"
+      ],
+      "downloads": null,
+      "installed": false,
+      "weights_repo": null,
+      "weights_bytes": null,
+      "verified": true,
+      "copy_of": null,
+      "type": null,
+      "engines": [
+        "tt-dit-server"
+      ],
+      "cached": false,
+      "cache_size_bytes": null,
+      "backends": [
+        "tt-model"
+      ]
+    },
+    {
+      "name": "changh95/DepthPro2",
+      "source": "HuggingFace",
+      "kind": "container",
+      "engine": "tt-dit-server",
+      "arch": [
+        "blackhole"
+      ],
+      "hardware": [
+        "p150"
+      ],
+      "downloads": 0,
+      "installed": false,
+      "weights_repo": null,
+      "weights_bytes": null,
+      "verified": false,
+      "copy_of": null,
+      "type": null,
+      "engines": [
+        "tt-dit-server"
+      ],
+      "cached": false,
+      "cache_size_bytes": null,
+      "backends": [
+        "tt-model"
+      ]
+    },
+    {
+      "name": "changh95/diffusion-planner-p150",
+      "source": "HuggingFace",
+      "kind": "container",
+      "engine": "tt-dit-server",
+      "arch": [
+        "blackhole"
+      ],
+      "hardware": [
+        "p150"
+      ],
+      "downloads": 0,
+      "installed": false,
+      "weights_repo": null,
+      "weights_bytes": null,
+      "verified": false,
+      "copy_of": null,
+      "type": null,
+      "engines": [
+        "tt-dit-server"
+      ],
+      "cached": false,
+      "cache_size_bytes": null,
+      "backends": [
+        "tt-model"
+      ]
+    },
+    {
+      "name": "changh95/embeddinggemma-2",
+      "source": "HuggingFace",
+      "kind": "container",
+      "engine": "tt-dit-server",
+      "arch": [
+        "blackhole"
+      ],
+      "hardware": [
+        "p150"
+      ],
+      "downloads": 0,
+      "installed": false,
+      "weights_repo": null,
+      "weights_bytes": null,
+      "verified": false,
+      "copy_of": null,
+      "type": null,
+      "engines": [
+        "tt-dit-server"
+      ],
+      "cached": false,
+      "cache_size_bytes": null,
+      "backends": [
+        "tt-model"
+      ]
+    },
+    {
+      "name": "changh95/frnet-p150",
+      "source": "HuggingFace",
+      "kind": "container",
+      "engine": "tt-dit-server",
+      "arch": [
+        "blackhole"
+      ],
+      "hardware": [
+        "p150"
+      ],
+      "downloads": 0,
+      "installed": false,
+      "weights_repo": null,
+      "weights_bytes": null,
+      "verified": false,
+      "copy_of": null,
+      "type": null,
+      "engines": [
+        "tt-dit-server"
+      ],
+      "cached": false,
+      "cache_size_bytes": null,
+      "backends": [
+        "tt-model"
+      ]
+    },
+    {
+      "name": "changh95/gaze-lle-p150",
+      "source": "HuggingFace",
+      "kind": "container",
+      "engine": "tt-dit-server",
+      "arch": [
+        "blackhole"
+      ],
+      "hardware": [
+        "p150"
+      ],
+      "downloads": null,
+      "installed": true,
+      "weights_repo": "changh95/gaze-lle-weights",
+      "weights_bytes": 358884504,
+      "verified": true,
+      "copy_of": null,
+      "type": null,
+      "engines": [
+        "tt-dit-server"
+      ],
+      "cached": true,
+      "cache_size_bytes": 358884504,
+      "backends": [
+        "tt-model"
+      ]
+    },
+    {
+      "name": "changh95/gaze-lle-p150",
+      "source": "local",
+      "kind": "container",
+      "engine": "tt-dit-server",
+      "arch": [
+        "blackhole"
+      ],
+      "hardware": [
+        "p150"
+      ],
+      "downloads": null,
+      "installed": true,
+      "weights_repo": "changh95/gaze-lle-weights",
+      "weights_bytes": 358884504,
+      "verified": true,
+      "copy_of": null,
+      "type": null,
+      "engines": [
+        "tt-dit-server"
+      ],
+      "cached": true,
+      "cache_size_bytes": 358884504,
+      "backends": [
+        "tt-model"
+      ]
+    },
+    {
+      "name": "changh95/GLM-OCR",
+      "source": "HuggingFace",
+      "kind": "container",
+      "engine": "tt-dit-server",
+      "arch": [
+        "blackhole"
+      ],
+      "hardware": [
+        "p150"
+      ],
+      "downloads": 0,
+      "installed": false,
+      "weights_repo": null,
+      "weights_bytes": null,
+      "verified": false,
+      "copy_of": null,
+      "type": null,
+      "engines": [
+        "tt-dit-server"
+      ],
+      "cached": false,
+      "cache_size_bytes": null,
+      "backends": [
+        "tt-model"
+      ]
+    },
+    {
+      "name": "changh95/GR00T-N1.5-3B-p150",
+      "source": "HuggingFace",
+      "kind": "container",
+      "engine": "tt-dit-server",
+      "arch": [
+        "blackhole"
+      ],
+      "hardware": [
+        "p150"
+      ],
+      "downloads": null,
+      "installed": false,
+      "weights_repo": null,
+      "weights_bytes": null,
+      "verified": true,
+      "copy_of": null,
+      "type": null,
+      "engines": [
+        "tt-dit-server"
+      ],
+      "cached": false,
+      "cache_size_bytes": null,
+      "backends": [
+        "tt-model"
+      ]
+    },
+    {
+      "name": "changh95/GR00T-N1.6-3B-p150",
+      "source": "HuggingFace",
+      "kind": "container",
+      "engine": "tt-dit-server",
+      "arch": [
+        "blackhole"
+      ],
+      "hardware": [
+        "p150"
+      ],
+      "downloads": null,
+      "installed": false,
+      "weights_repo": null,
+      "weights_bytes": null,
+      "verified": true,
+      "copy_of": null,
+      "type": null,
+      "engines": [
+        "tt-dit-server"
+      ],
+      "cached": false,
+      "cache_size_bytes": null,
+      "backends": [
+        "tt-model"
+      ]
+    },
+    {
+      "name": "changh95/GR00T-N1.7-3B-p150",
+      "source": "HuggingFace",
+      "kind": "container",
+      "engine": "tt-dit-server",
+      "arch": [
+        "blackhole"
+      ],
+      "hardware": [
+        "p150"
+      ],
+      "downloads": null,
+      "installed": true,
+      "weights_repo": "nvidia/GR00T-N1.7-3B",
+      "weights_bytes": 6914926913,
+      "verified": true,
+      "copy_of": null,
+      "type": null,
+      "engines": [
+        "tt-dit-server"
+      ],
+      "cached": true,
+      "cache_size_bytes": 6914926913,
+      "backends": [
+        "tt-model"
+      ]
+    },
+    {
+      "name": "changh95/GR00T-N1.7-3B-p150",
+      "source": "local",
+      "kind": "container",
+      "engine": "tt-dit-server",
+      "arch": [
+        "blackhole"
+      ],
+      "hardware": [
+        "p150"
+      ],
+      "downloads": null,
+      "installed": true,
+      "weights_repo": "nvidia/GR00T-N1.7-3B",
+      "weights_bytes": 6914926913,
+      "verified": true,
+      "copy_of": null,
+      "type": null,
+      "engines": [
+        "tt-dit-server"
+      ],
+      "cached": true,
+      "cache_size_bytes": 6914926913,
+      "backends": [
+        "tt-model"
+      ]
+    },
+    {
+      "name": "changh95/hamer-p150",
+      "source": "HuggingFace",
+      "kind": "container",
+      "engine": "tt-dit-server",
+      "arch": [
+        "blackhole"
+      ],
+      "hardware": [
+        "p150"
+      ],
+      "downloads": null,
+      "installed": true,
+      "weights_repo": "changh95/hamer-weights",
+      "weights_bytes": 2689537344,
+      "verified": true,
+      "copy_of": null,
+      "type": null,
+      "engines": [
+        "tt-dit-server"
+      ],
+      "cached": true,
+      "cache_size_bytes": 2689537344,
+      "backends": [
+        "tt-model"
+      ]
+    },
+    {
+      "name": "changh95/hamer-p150",
+      "source": "local",
+      "kind": "container",
+      "engine": "tt-dit-server",
+      "arch": [
+        "blackhole"
+      ],
+      "hardware": [
+        "p150"
+      ],
+      "downloads": null,
+      "installed": true,
+      "weights_repo": "changh95/hamer-weights",
+      "weights_bytes": 2689537344,
+      "verified": true,
+      "copy_of": null,
+      "type": null,
+      "engines": [
+        "tt-dit-server"
+      ],
+      "cached": true,
+      "cache_size_bytes": 2689537344,
+      "backends": [
+        "tt-model"
+      ]
+    },
+    {
+      "name": "changh95/Kokoro-82M",
+      "source": "HuggingFace",
+      "kind": "container",
+      "engine": "tt-dit-server",
+      "arch": [
+        "blackhole"
+      ],
+      "hardware": [
+        "p150"
+      ],
+      "downloads": 0,
+      "installed": false,
+      "weights_repo": null,
+      "weights_bytes": null,
+      "verified": false,
+      "copy_of": null,
+      "type": null,
+      "engines": [
+        "tt-dit-server"
+      ],
+      "cached": false,
+      "cache_size_bytes": null,
+      "backends": [
+        "tt-model"
+      ]
+    },
+    {
+      "name": "changh95/laya",
+      "source": "HuggingFace",
+      "kind": "container",
+      "engine": "tt-dit-server",
+      "arch": [
+        "blackhole"
+      ],
+      "hardware": [
+        "p150"
+      ],
+      "downloads": 0,
+      "installed": false,
+      "weights_repo": null,
+      "weights_bytes": null,
+      "verified": false,
+      "copy_of": null,
+      "type": null,
+      "engines": [
+        "tt-dit-server"
+      ],
+      "cached": false,
+      "cache_size_bytes": null,
+      "backends": [
+        "tt-model"
+      ]
+    },
+    {
+      "name": "changh95/locate-anything-3b-p150",
+      "source": "HuggingFace",
+      "kind": "container",
+      "engine": "tt-dit-server",
+      "arch": [
+        "blackhole"
+      ],
+      "hardware": [
+        "p150"
+      ],
+      "downloads": null,
+      "installed": false,
+      "weights_repo": null,
+      "weights_bytes": null,
+      "verified": true,
+      "copy_of": null,
+      "type": null,
+      "engines": [
+        "tt-dit-server"
+      ],
+      "cached": false,
+      "cache_size_bytes": null,
+      "backends": [
+        "tt-model"
+      ]
+    },
+    {
+      "name": "changh95/mast3r-p150",
+      "source": "HuggingFace",
+      "kind": "container",
+      "engine": "tt-dit-server",
+      "arch": [
+        "blackhole"
+      ],
+      "hardware": [
+        "p150"
+      ],
+      "downloads": null,
+      "installed": false,
+      "weights_repo": null,
+      "weights_bytes": null,
+      "verified": true,
+      "copy_of": null,
+      "type": null,
+      "engines": [
+        "tt-dit-server"
+      ],
+      "cached": false,
+      "cache_size_bytes": null,
+      "backends": [
+        "tt-model"
+      ]
+    },
+    {
+      "name": "changh95/meteor-p150",
+      "source": "HuggingFace",
+      "kind": "container",
+      "engine": "tt-dit-server",
+      "arch": [
+        "blackhole"
+      ],
+      "hardware": [
+        "p150"
+      ],
+      "downloads": 0,
+      "installed": false,
+      "weights_repo": null,
+      "weights_bytes": null,
+      "verified": false,
+      "copy_of": null,
+      "type": null,
+      "engines": [
+        "tt-dit-server"
+      ],
+      "cached": false,
+      "cache_size_bytes": null,
+      "backends": [
+        "tt-model"
+      ]
+    },
+    {
+      "name": "changh95/moge-2-p150",
+      "source": "HuggingFace",
+      "kind": "container",
+      "engine": "tt-dit-server",
+      "arch": [
+        "blackhole"
+      ],
+      "hardware": [
+        "p150"
+      ],
+      "downloads": null,
+      "installed": false,
+      "weights_repo": null,
+      "weights_bytes": null,
+      "verified": true,
+      "copy_of": null,
+      "type": null,
+      "engines": [
+        "tt-dit-server"
+      ],
+      "cached": false,
+      "cache_size_bytes": null,
+      "backends": [
+        "tt-model"
+      ]
+    },
+    {
+      "name": "changh95/PaddleOCR-VL",
+      "source": "HuggingFace",
+      "kind": "container",
+      "engine": "tt-dit-server",
+      "arch": [
+        "blackhole"
+      ],
+      "hardware": [
+        "p150"
+      ],
+      "downloads": 0,
+      "installed": false,
+      "weights_repo": null,
+      "weights_bytes": null,
+      "verified": false,
+      "copy_of": null,
+      "type": null,
+      "engines": [
+        "tt-dit-server"
+      ],
+      "cached": false,
+      "cache_size_bytes": null,
+      "backends": [
+        "tt-model"
+      ]
+    },
+    {
+      "name": "changh95/pi05-base-p150",
+      "source": "HuggingFace",
+      "kind": "container",
+      "engine": "tt-dit-server",
+      "arch": [
+        "blackhole"
+      ],
+      "hardware": [
+        "p150"
+      ],
+      "downloads": 0,
+      "installed": false,
+      "weights_repo": null,
+      "weights_bytes": null,
+      "verified": false,
+      "copy_of": null,
+      "type": null,
+      "engines": [
+        "tt-dit-server"
+      ],
+      "cached": false,
+      "cache_size_bytes": null,
+      "backends": [
+        "tt-model"
+      ]
+    },
+    {
+      "name": "changh95/pi05-base-p300x2",
+      "source": "HuggingFace",
+      "kind": "container",
+      "engine": "tt-dit-server",
+      "arch": [
+        "blackhole"
+      ],
+      "hardware": [
+        "p300",
+        "p300x2"
+      ],
+      "downloads": 0,
+      "installed": false,
+      "weights_repo": null,
+      "weights_bytes": null,
+      "verified": false,
+      "copy_of": null,
+      "type": null,
+      "engines": [
+        "tt-dit-server"
+      ],
+      "cached": false,
+      "cache_size_bytes": null,
+      "backends": [
+        "tt-model"
+      ]
+    },
+    {
+      "name": "changh95/pointpainting-p150",
+      "source": "HuggingFace",
+      "kind": "container",
+      "engine": "tt-dit-server",
+      "arch": [
+        "blackhole"
+      ],
+      "hardware": [
+        "p150"
+      ],
+      "downloads": 0,
+      "installed": false,
+      "weights_repo": null,
+      "weights_bytes": null,
+      "verified": false,
+      "copy_of": null,
+      "type": null,
+      "engines": [
+        "tt-dit-server"
+      ],
+      "cached": false,
+      "cache_size_bytes": null,
+      "backends": [
+        "tt-model"
+      ]
+    },
+    {
+      "name": "changh95/ptv3-p150",
+      "source": "HuggingFace",
+      "kind": "container",
+      "engine": "tt-dit-server",
+      "arch": [
+        "blackhole"
+      ],
+      "hardware": [
+        "p150"
+      ],
+      "downloads": 0,
+      "installed": false,
+      "weights_repo": null,
+      "weights_bytes": null,
+      "verified": false,
+      "copy_of": null,
+      "type": null,
+      "engines": [
+        "tt-dit-server"
+      ],
+      "cached": false,
+      "cache_size_bytes": null,
+      "backends": [
+        "tt-model"
+      ]
+    },
+    {
+      "name": "changh95/qwen-image-2.1-p150",
+      "source": "HuggingFace",
+      "kind": "container",
+      "engine": "tt-dit-server",
+      "arch": [
+        "blackhole"
+      ],
+      "hardware": [
+        "p150"
+      ],
+      "downloads": null,
+      "installed": false,
+      "weights_repo": null,
+      "weights_bytes": null,
+      "verified": true,
+      "copy_of": null,
+      "type": null,
+      "engines": [
+        "tt-dit-server"
+      ],
+      "cached": false,
+      "cache_size_bytes": null,
+      "backends": [
+        "tt-model"
+      ]
+    },
+    {
+      "name": "changh95/Qwen3-ASR",
+      "source": "HuggingFace",
+      "kind": "container",
+      "engine": "tt-dit-server",
+      "arch": [
+        "blackhole"
+      ],
+      "hardware": [
+        "p150"
+      ],
+      "downloads": 0,
+      "installed": false,
+      "weights_repo": null,
+      "weights_bytes": null,
+      "verified": false,
+      "copy_of": null,
+      "type": null,
+      "engines": [
+        "tt-dit-server"
+      ],
+      "cached": false,
+      "cache_size_bytes": null,
+      "backends": [
+        "tt-model"
+      ]
+    },
+    {
+      "name": "changh95/Qwen3-TTS",
+      "source": "HuggingFace",
+      "kind": "container",
+      "engine": "tt-dit-server",
+      "arch": [
+        "blackhole"
+      ],
+      "hardware": [
+        "p150"
+      ],
+      "downloads": 0,
+      "installed": false,
+      "weights_repo": null,
+      "weights_bytes": null,
+      "verified": false,
+      "copy_of": null,
+      "type": null,
+      "engines": [
+        "tt-dit-server"
+      ],
+      "cached": false,
+      "cache_size_bytes": null,
+      "backends": [
+        "tt-model"
+      ]
+    },
+    {
+      "name": "changh95/qwen3.8-27b-p150x2",
+      "source": "HuggingFace",
+      "kind": "container",
+      "engine": "vllm-plugin",
+      "arch": [
+        "blackhole"
+      ],
+      "hardware": [
+        "p150x2"
+      ],
+      "downloads": null,
+      "installed": false,
+      "weights_repo": null,
+      "weights_bytes": null,
+      "verified": true,
+      "copy_of": null,
+      "type": null,
+      "engines": [
+        "vllm-plugin"
+      ],
+      "cached": false,
+      "cache_size_bytes": null,
+      "backends": [
+        "tt-model"
+      ]
+    },
+    {
+      "name": "changh95/qwen3.8-27b-p300x2",
+      "source": "HuggingFace",
+      "kind": "container",
+      "engine": "vllm-plugin",
+      "arch": [
+        "blackhole"
+      ],
+      "hardware": [
+        "p300x2"
+      ],
+      "downloads": null,
+      "installed": false,
+      "weights_repo": null,
+      "weights_bytes": null,
+      "verified": true,
+      "copy_of": null,
+      "type": null,
+      "engines": [
+        "vllm-plugin"
+      ],
+      "cached": false,
+      "cache_size_bytes": null,
+      "backends": [
+        "tt-model"
+      ]
+    },
+    {
+      "name": "changh95/Raon-Speech-9B",
+      "source": "HuggingFace",
+      "kind": "container",
+      "engine": "tt-dit-server",
+      "arch": [
+        "blackhole"
+      ],
+      "hardware": [
+        "p150"
+      ],
+      "downloads": 0,
+      "installed": false,
+      "weights_repo": null,
+      "weights_bytes": null,
+      "verified": false,
+      "copy_of": null,
+      "type": null,
+      "engines": [
+        "tt-dit-server"
+      ],
+      "cached": false,
+      "cache_size_bytes": null,
+      "backends": [
+        "tt-model"
+      ]
+    },
+    {
+      "name": "changh95/rdt2-base-p150",
+      "source": "HuggingFace",
+      "kind": "container",
+      "engine": "tt-dit-server",
+      "arch": [
+        "blackhole"
+      ],
+      "hardware": [
+        "p150"
+      ],
+      "downloads": 0,
+      "installed": false,
+      "weights_repo": null,
+      "weights_bytes": null,
+      "verified": false,
+      "copy_of": null,
+      "type": null,
+      "engines": [
+        "tt-dit-server"
+      ],
+      "cached": false,
+      "cache_size_bytes": null,
+      "backends": [
+        "tt-model"
+      ]
+    },
+    {
+      "name": "changh95/rf-detr-p150",
+      "source": "HuggingFace",
+      "kind": "container",
+      "engine": "tt-dit-server",
+      "arch": [
+        "blackhole"
+      ],
+      "hardware": [
+        "p150"
+      ],
+      "downloads": null,
+      "installed": true,
+      "weights_repo": "Roboflow/rf-detr-base",
+      "weights_bytes": 128763705,
+      "verified": true,
+      "copy_of": null,
+      "type": null,
+      "engines": [
+        "tt-dit-server"
+      ],
+      "cached": true,
+      "cache_size_bytes": 128763705,
+      "backends": [
+        "tt-model"
+      ]
+    },
+    {
+      "name": "changh95/rf-detr-p150",
+      "source": "local",
+      "kind": "container",
+      "engine": "tt-dit-server",
+      "arch": [
+        "blackhole"
+      ],
+      "hardware": [
+        "p150"
+      ],
+      "downloads": null,
+      "installed": true,
+      "weights_repo": "Roboflow/rf-detr-base",
+      "weights_bytes": 128763705,
+      "verified": true,
+      "copy_of": null,
+      "type": null,
+      "engines": [
+        "tt-dit-server"
+      ],
+      "cached": true,
+      "cache_size_bytes": 128763705,
+      "backends": [
+        "tt-model"
+      ]
+    },
+    {
+      "name": "changh95/RLDX-1-PT-IMG-p150",
+      "source": "HuggingFace",
+      "kind": "container",
+      "engine": "tt-dit-server",
+      "arch": [
+        "blackhole"
+      ],
+      "hardware": [
+        "p150"
+      ],
+      "downloads": null,
+      "installed": false,
+      "weights_repo": null,
+      "weights_bytes": null,
+      "verified": true,
+      "copy_of": null,
+      "type": null,
+      "engines": [
+        "tt-dit-server"
+      ],
+      "cached": false,
+      "cache_size_bytes": null,
+      "backends": [
+        "tt-model"
+      ]
+    },
+    {
+      "name": "changh95/RLDX-1-PT-p150",
+      "source": "HuggingFace",
+      "kind": "container",
+      "engine": "tt-dit-server",
+      "arch": [
+        "blackhole"
+      ],
+      "hardware": [
+        "p150"
+      ],
+      "downloads": null,
+      "installed": false,
+      "weights_repo": null,
+      "weights_bytes": null,
+      "verified": true,
+      "copy_of": null,
+      "type": null,
+      "engines": [
+        "tt-dit-server"
+      ],
+      "cached": false,
+      "cache_size_bytes": null,
+      "backends": [
+        "tt-model"
+      ]
+    },
+    {
+      "name": "changh95/sam3-p150",
+      "source": "HuggingFace",
+      "kind": "container",
+      "engine": "tt-dit-server",
+      "arch": [
+        "blackhole"
+      ],
+      "hardware": [
+        "p150"
+      ],
+      "downloads": null,
+      "installed": false,
+      "weights_repo": null,
+      "weights_bytes": null,
+      "verified": true,
+      "copy_of": null,
+      "type": null,
+      "engines": [
+        "tt-dit-server"
+      ],
+      "cached": false,
+      "cache_size_bytes": null,
+      "backends": [
+        "tt-model"
+      ]
+    },
+    {
+      "name": "changh95/sceneseg-p150",
+      "source": "HuggingFace",
+      "kind": "container",
+      "engine": "tt-dit-server",
+      "arch": [
+        "blackhole"
+      ],
+      "hardware": [
+        "p150"
+      ],
+      "downloads": 0,
+      "installed": false,
+      "weights_repo": null,
+      "weights_bytes": null,
+      "verified": false,
+      "copy_of": null,
+      "type": null,
+      "engines": [
+        "tt-dit-server"
+      ],
+      "cached": false,
+      "cache_size_bytes": null,
+      "backends": [
+        "tt-model"
+      ]
+    },
+    {
+      "name": "changh95/schift-ocr-1-beta",
+      "source": "HuggingFace",
+      "kind": "container",
+      "engine": "tt-dit-server",
+      "arch": [
+        "blackhole"
+      ],
+      "hardware": [
+        "p150"
+      ],
+      "downloads": 0,
+      "installed": false,
+      "weights_repo": null,
+      "weights_bytes": null,
+      "verified": false,
+      "copy_of": null,
+      "type": null,
+      "engines": [
+        "tt-dit-server"
+      ],
+      "cached": false,
+      "cache_size_bytes": null,
+      "backends": [
+        "tt-model"
+      ]
+    },
+    {
+      "name": "changh95/streampetr-p150",
+      "source": "HuggingFace",
+      "kind": "container",
+      "engine": "tt-dit-server",
+      "arch": [
+        "blackhole"
+      ],
+      "hardware": [
+        "p150"
+      ],
+      "downloads": 0,
+      "installed": false,
+      "weights_repo": null,
+      "weights_bytes": null,
+      "verified": false,
+      "copy_of": null,
+      "type": null,
+      "engines": [
+        "tt-dit-server"
+      ],
+      "cached": false,
+      "cache_size_bytes": null,
+      "backends": [
+        "tt-model"
+      ]
+    },
+    {
+      "name": "changh95/superpoint-p150",
+      "source": "HuggingFace",
+      "kind": "container",
+      "engine": "tt-dit-server",
+      "arch": [
+        "blackhole"
+      ],
+      "hardware": [
+        "p150"
+      ],
+      "downloads": null,
+      "installed": false,
+      "weights_repo": null,
+      "weights_bytes": null,
+      "verified": true,
+      "copy_of": null,
+      "type": null,
+      "engines": [
+        "tt-dit-server"
+      ],
+      "cached": false,
+      "cache_size_bytes": null,
+      "backends": [
+        "tt-model"
+      ]
+    },
+    {
+      "name": "changh95/transfusion-p150",
+      "source": "HuggingFace",
+      "kind": "container",
+      "engine": "tt-dit-server",
+      "arch": [
+        "blackhole"
+      ],
+      "hardware": [
+        "p150"
+      ],
+      "downloads": 0,
+      "installed": false,
+      "weights_repo": null,
+      "weights_bytes": null,
+      "verified": false,
+      "copy_of": null,
+      "type": null,
+      "engines": [
+        "tt-dit-server"
+      ],
+      "cached": false,
+      "cache_size_bytes": null,
+      "backends": [
+        "tt-model"
+      ]
+    },
+    {
+      "name": "changh95/Unlimited-OCR-2",
+      "source": "HuggingFace",
+      "kind": "container",
+      "engine": "tt-dit-server",
+      "arch": [
+        "blackhole"
+      ],
+      "hardware": [
+        "p150"
+      ],
+      "downloads": 0,
+      "installed": false,
+      "weights_repo": null,
+      "weights_bytes": null,
+      "verified": false,
+      "copy_of": null,
+      "type": null,
+      "engines": [
+        "tt-dit-server"
+      ],
+      "cached": false,
+      "cache_size_bytes": null,
+      "backends": [
+        "tt-model"
+      ]
+    },
+    {
+      "name": "changh95/vggt-1b-p150",
+      "source": "HuggingFace",
+      "kind": "container",
+      "engine": "tt-dit-server",
+      "arch": [
+        "blackhole"
+      ],
+      "hardware": [
+        "p150"
+      ],
+      "downloads": null,
+      "installed": true,
+      "weights_repo": "facebook/VGGT-1B",
+      "weights_bytes": 5026367286,
+      "verified": true,
+      "copy_of": null,
+      "type": null,
+      "engines": [
+        "tt-dit-server"
+      ],
+      "cached": true,
+      "cache_size_bytes": 5026367286,
+      "backends": [
+        "tt-model"
+      ]
+    },
+    {
+      "name": "changh95/vggt-1b-p150",
+      "source": "local",
+      "kind": "container",
+      "engine": "tt-dit-server",
+      "arch": [
+        "blackhole"
+      ],
+      "hardware": [
+        "p150"
+      ],
+      "downloads": null,
+      "installed": true,
+      "weights_repo": "facebook/VGGT-1B",
+      "weights_bytes": 5026367286,
+      "verified": true,
+      "copy_of": null,
+      "type": null,
+      "engines": [
+        "tt-dit-server"
+      ],
+      "cached": true,
+      "cache_size_bytes": 5026367286,
+      "backends": [
+        "tt-model"
+      ]
+    },
+    {
+      "name": "changh95/vla-jepa-base-p150",
+      "source": "HuggingFace",
+      "kind": "container",
+      "engine": "tt-dit-server",
+      "arch": [
+        "blackhole"
+      ],
+      "hardware": [
+        "p150"
+      ],
+      "downloads": 0,
+      "installed": false,
+      "weights_repo": null,
+      "weights_bytes": null,
+      "verified": false,
+      "copy_of": null,
+      "type": null,
+      "engines": [
+        "tt-dit-server"
+      ],
+      "cached": false,
+      "cache_size_bytes": null,
+      "backends": [
+        "tt-model"
+      ]
+    },
+    {
+      "name": "changh95/xvla-base-p150",
+      "source": "HuggingFace",
+      "kind": "container",
+      "engine": "tt-dit-server",
+      "arch": [
+        "blackhole"
+      ],
+      "hardware": [
+        "p150"
+      ],
+      "downloads": null,
+      "installed": false,
+      "weights_repo": null,
+      "weights_bytes": null,
+      "verified": true,
+      "copy_of": null,
+      "type": null,
+      "engines": [
+        "tt-dit-server"
+      ],
+      "cached": false,
+      "cache_size_bytes": null,
+      "backends": [
+        "tt-model"
+      ]
+    },
+    {
+      "name": "changh95/yolox-p150",
+      "source": "HuggingFace",
+      "kind": "container",
+      "engine": "tt-dit-server",
+      "arch": [
+        "blackhole"
+      ],
+      "hardware": [
+        "p150"
+      ],
+      "downloads": 0,
+      "installed": false,
+      "weights_repo": null,
+      "weights_bytes": null,
+      "verified": false,
+      "copy_of": null,
+      "type": null,
+      "engines": [
+        "tt-dit-server"
+      ],
+      "cached": false,
+      "cache_size_bytes": null,
+      "backends": [
+        "tt-model"
+      ]
+    },
+    {
+      "name": "DeAIafdeling/qwen38-flash-next",
+      "source": "HuggingFace",
+      "kind": "container",
+      "engine": "http-server",
+      "arch": [
+        "blackhole"
+      ],
+      "hardware": [
+        "p300x2"
+      ],
+      "downloads": 0,
+      "installed": false,
+      "weights_repo": null,
+      "weights_bytes": null,
+      "verified": false,
+      "copy_of": null,
+      "type": null,
+      "engines": [
+        "http-server"
+      ],
+      "cached": false,
+      "cache_size_bytes": null,
+      "backends": [
+        "tt-model"
+      ]
+    },
+    {
+      "name": "DeAIafdeling/qwen38-flash-next-qb2-256k",
+      "source": "HuggingFace",
+      "kind": "container",
+      "engine": "vllm-plugin",
+      "arch": [
+        "blackhole"
+      ],
+      "hardware": [
+        "p300x2"
+      ],
+      "downloads": 0,
+      "installed": false,
+      "weights_repo": null,
+      "weights_bytes": null,
+      "verified": false,
+      "copy_of": null,
+      "type": null,
+      "engines": [
+        "vllm-plugin"
+      ],
+      "cached": false,
+      "cache_size_bytes": null,
+      "backends": [
+        "tt-model"
+      ]
+    },
+    {
+      "name": "diffusiongemma-26B-A4B-it",
+      "hf_repo": "google/diffusiongemma-26B-A4B-it",
+      "model_type": "llm",
+      "engines": [
+        "vLLM"
+      ],
+      "tt_model_id": "diffusiongemma-26B-A4B-it",
+      "hardware": [
+        "p150x4",
+        "p300x2"
+      ],
+      "devices": {
+        "p150x4": {
+          "engines": [
+            "vLLM"
+          ],
+          "status": "EXPERIMENTAL",
+          "max_context": 262144,
+          "supported": true,
+          "unsupported": null,
+          "docker_image": "ghcr.io/tenstorrent/tt-inference-server/vllm-tt-metal-src-release-ubuntu-22.04-amd64:0.21.0-bc4c4df-be7d805",
+          "impl_id": "diffusion_gemma",
+          "version": "0.21.0",
+          "tool_call_parser": null,
+          "reasoning_parser": null,
+          "override_tt_config": {
+            "sample_on_device_mode": "all",
+            "enable_model_warmup": true,
+            "trace_mode": "all",
+            "trace_region_size": 3758096384
+          },
+          "serve_overrides": null,
+          "serve_as": "p300x2",
+          "mesh_graph_desc": null,
+          "support_source": "mesh-equivalent",
+          "note": ""
+        },
+        "p300x2": {
+          "engines": [
+            "vLLM"
+          ],
+          "status": "EXPERIMENTAL",
+          "max_context": 262144,
+          "supported": true,
+          "unsupported": null,
+          "docker_image": "ghcr.io/tenstorrent/tt-inference-server/vllm-tt-metal-src-release-ubuntu-22.04-amd64:0.21.0-bc4c4df-be7d805",
+          "impl_id": "diffusion_gemma",
+          "version": "0.21.0",
+          "tool_call_parser": null,
+          "reasoning_parser": null,
+          "override_tt_config": {
+            "sample_on_device_mode": "all",
+            "enable_model_warmup": true,
+            "trace_mode": "all",
+            "trace_region_size": 3758096384
+          },
+          "serve_overrides": null,
+          "serve_as": null,
+          "mesh_graph_desc": null,
+          "support_source": "spec",
+          "note": ""
+        }
+      },
+      "param_count": 4,
+      "min_disk_gb": 28,
+      "min_ram_gb": 10.0,
+      "cached": false,
+      "cache_size_bytes": null,
+      "backends": [
+        "inference-server",
+        "studio"
+      ],
+      "source": "tt-inference-server",
+      "type": "llm",
+      "verified": true
+    },
+    {
+      "name": "distil-large-v3",
+      "hf_repo": "distil-whisper/distil-large-v3",
+      "model_type": "audio",
+      "engines": [
+        "media"
+      ],
+      "tt_model_id": "distil-large-v3",
+      "hardware": [
+        "galaxy",
+        "n150",
+        "p150",
+        "t3k"
+      ],
+      "devices": {
+        "n150": {
+          "engines": [
+            "media"
+          ],
+          "status": "COMPLETE",
+          "max_context": 65536,
+          "supported": true,
+          "unsupported": null,
+          "docker_image": "ghcr.io/tenstorrent/tt-media-inference-server:0.11.1-bac8b34",
+          "impl_id": "whisper",
+          "version": "0.11.1",
+          "tool_call_parser": null,
+          "reasoning_parser": null,
+          "override_tt_config": null,
+          "serve_overrides": null,
+          "serve_as": null,
+          "mesh_graph_desc": null,
+          "support_source": "spec",
+          "note": ""
+        },
+        "n300": {
+          "engines": [
+            "media"
+          ],
+          "status": "COMPLETE",
+          "max_context": 65536,
+          "supported": true,
+          "unsupported": null,
+          "docker_image": "ghcr.io/tenstorrent/tt-media-inference-server:0.11.1-bac8b34",
+          "impl_id": "whisper",
+          "version": "0.11.1",
+          "tool_call_parser": null,
+          "reasoning_parser": null,
+          "override_tt_config": null,
+          "serve_overrides": null,
+          "serve_as": null,
+          "mesh_graph_desc": null,
+          "support_source": "spec",
+          "note": ""
+        },
+        "t3k": {
+          "engines": [
+            "media"
+          ],
+          "status": "COMPLETE",
+          "max_context": 65536,
+          "supported": true,
+          "unsupported": null,
+          "docker_image": "ghcr.io/tenstorrent/tt-media-inference-server:0.11.1-bac8b34",
+          "impl_id": "whisper",
+          "version": "0.11.1",
+          "tool_call_parser": null,
+          "reasoning_parser": null,
+          "override_tt_config": null,
+          "serve_overrides": null,
+          "serve_as": null,
+          "mesh_graph_desc": null,
+          "support_source": "spec",
+          "note": ""
+        },
+        "galaxy": {
+          "engines": [
+            "media"
+          ],
+          "status": "COMPLETE",
+          "max_context": 65536,
+          "supported": true,
+          "unsupported": null,
+          "docker_image": "ghcr.io/tenstorrent/tt-media-inference-server:0.17.0-8c48a10",
+          "impl_id": "whisper",
+          "version": "0.17.0",
+          "tool_call_parser": null,
+          "reasoning_parser": null,
+          "override_tt_config": null,
+          "serve_overrides": null,
+          "serve_as": null,
+          "mesh_graph_desc": null,
+          "support_source": "spec",
+          "note": ""
+        },
+        "p150": {
+          "engines": [
+            "media"
+          ],
+          "status": "COMPLETE",
+          "max_context": 65536,
+          "supported": true,
+          "unsupported": null,
+          "docker_image": "ghcr.io/tenstorrent/tt-media-inference-server:0.15.0-25891d3",
+          "impl_id": "whisper",
+          "version": "0.15.0",
+          "tool_call_parser": null,
+          "reasoning_parser": null,
+          "override_tt_config": null,
+          "serve_overrides": null,
+          "serve_as": null,
+          "mesh_graph_desc": "../../tt-metal/tt_metal/fabric/mesh_graph_descriptors/p150_mesh_graph_descriptor.textproto",
+          "support_source": "spec",
+          "note": ""
+        },
+        "p150x4": {
+          "engines": [
+            "media"
+          ],
+          "status": "COMPLETE",
+          "max_context": 65536,
+          "supported": true,
+          "unsupported": null,
+          "docker_image": "ghcr.io/tenstorrent/tt-media-inference-server:0.15.0-25891d3",
+          "impl_id": "whisper",
+          "version": "0.15.0",
+          "tool_call_parser": null,
+          "reasoning_parser": null,
+          "override_tt_config": null,
+          "serve_overrides": null,
+          "serve_as": "p150",
+          "mesh_graph_desc": "../../tt-metal/tt_metal/fabric/mesh_graph_descriptors/p150_mesh_graph_descriptor.textproto",
+          "support_source": "single-chip",
+          "note": ""
+        },
+        "p300x2": {
+          "engines": [
+            "media"
+          ],
+          "status": "COMPLETE",
+          "max_context": 65536,
+          "supported": true,
+          "unsupported": null,
+          "docker_image": "ghcr.io/tenstorrent/tt-media-inference-server:0.15.0-25891d3",
+          "impl_id": "whisper",
+          "version": "0.15.0",
+          "tool_call_parser": null,
+          "reasoning_parser": null,
+          "override_tt_config": null,
+          "serve_overrides": null,
+          "serve_as": null,
+          "mesh_graph_desc": "../../tt-metal/tt_metal/fabric/mesh_graph_descriptors/p300_x2_mesh_graph_descriptor.textproto",
+          "support_source": "spec",
+          "note": ""
+        }
+      },
+      "param_count": null,
+      "min_disk_gb": 15,
+      "min_ram_gb": 6.0,
+      "cached": false,
+      "cache_size_bytes": null,
+      "backends": [
+        "inference-server",
+        "studio"
+      ],
+      "source": "tt-inference-server",
+      "type": "audio",
+      "verified": true
+    },
+    {
+      "name": "episod/aion-1.0-instruct-2.3b-blackhole",
+      "source": "HuggingFace",
+      "kind": "thin",
+      "engine": "tt-dit-server",
+      "arch": [
+        "blackhole"
+      ],
+      "hardware": [
+        "p300x2"
+      ],
+      "downloads": 0,
+      "installed": false,
+      "weights_repo": null,
+      "weights_bytes": null,
+      "verified": false,
+      "copy_of": null,
+      "type": null,
+      "engines": [
+        "tt-dit-server"
+      ],
+      "cached": false,
+      "cache_size_bytes": null,
+      "backends": [
+        "tt-model"
+      ]
+    },
+    {
+      "name": "episod/berkelium-qwen3-32b-cadquery-p300",
+      "source": "HuggingFace",
+      "kind": "container",
+      "engine": "vllm-plugin",
+      "arch": [
+        "blackhole"
+      ],
+      "hardware": [
+        "p150x4",
+        "p300"
+      ],
+      "downloads": 0,
+      "installed": false,
+      "weights_repo": null,
+      "weights_bytes": null,
+      "verified": false,
+      "copy_of": null,
+      "type": null,
+      "engines": [
+        "vllm-plugin"
+      ],
+      "cached": false,
+      "cache_size_bytes": null,
+      "backends": [
+        "tt-model"
+      ]
+    },
+    {
+      "name": "episod/clef-p300",
+      "source": "HuggingFace",
+      "kind": "thin",
+      "engine": "vllm",
+      "arch": [
+        "blackhole"
+      ],
+      "hardware": [
+        "p150x2"
+      ],
+      "downloads": 0,
+      "installed": false,
+      "weights_repo": null,
+      "weights_bytes": null,
+      "verified": false,
+      "copy_of": null,
+      "type": null,
+      "engines": [
+        "vllm"
+      ],
+      "cached": false,
+      "cache_size_bytes": null,
+      "backends": [
+        "tt-model"
+      ]
+    },
+    {
+      "name": "episod/minicpm3-4b-blackhole",
+      "source": "HuggingFace",
+      "kind": "thin",
+      "engine": "tt-dit-server",
+      "arch": [
+        "blackhole"
+      ],
+      "hardware": [
+        "p150"
+      ],
+      "downloads": 0,
+      "installed": false,
+      "weights_repo": null,
+      "weights_bytes": null,
+      "verified": false,
+      "copy_of": null,
+      "type": null,
+      "engines": [
+        "tt-dit-server"
+      ],
+      "cached": false,
+      "cache_size_bytes": null,
+      "backends": [
+        "tt-model"
+      ]
+    },
+    {
+      "name": "episod/rag-gate-27b-p300",
+      "source": "HuggingFace",
+      "kind": "thin",
+      "engine": "vllm",
+      "arch": [
+        "blackhole"
+      ],
+      "hardware": [
+        "p150x2"
+      ],
+      "downloads": 0,
+      "installed": false,
+      "weights_repo": null,
+      "weights_bytes": null,
+      "verified": false,
+      "copy_of": null,
+      "type": null,
+      "engines": [
+        "vllm"
+      ],
+      "cached": false,
+      "cache_size_bytes": null,
+      "backends": [
+        "tt-model"
+      ]
+    },
+    {
+      "name": "episod/sensenova-6.8-code2video-p300",
+      "source": "HuggingFace",
+      "kind": "thin",
+      "engine": "vllm",
+      "arch": [
+        "blackhole"
+      ],
+      "hardware": [
+        "p150x2"
+      ],
+      "downloads": 0,
+      "installed": false,
+      "weights_repo": null,
+      "weights_bytes": null,
+      "verified": false,
+      "copy_of": null,
+      "type": null,
+      "engines": [
+        "vllm"
+      ],
+      "cached": false,
+      "cache_size_bytes": null,
+      "backends": [
+        "tt-model"
+      ]
+    },
+    {
+      "name": "FLUX.1-dev",
+      "hf_repo": "black-forest-labs/FLUX.1-dev",
+      "model_type": "image",
+      "engines": [
+        "media"
+      ],
+      "tt_model_id": "FLUX.1-dev",
+      "hardware": [
+        "galaxy",
+        "p300",
+        "p300x2",
+        "t3k"
+      ],
+      "devices": {
+        "t3k": {
+          "engines": [
+            "media"
+          ],
+          "status": "COMPLETE",
+          "max_context": 65536,
+          "supported": true,
+          "unsupported": null,
+          "docker_image": "ghcr.io/tenstorrent/tt-media-inference-server:0.10.0-555f240",
+          "impl_id": "tt_transformers",
+          "version": "0.10.0",
+          "tool_call_parser": null,
+          "reasoning_parser": null,
+          "override_tt_config": null,
+          "serve_overrides": null,
+          "serve_as": null,
+          "mesh_graph_desc": null,
+          "support_source": "spec",
+          "note": ""
+        },
+        "galaxy": {
+          "engines": [
+            "media"
+          ],
+          "status": "COMPLETE",
+          "max_context": 65536,
+          "supported": true,
+          "unsupported": null,
+          "docker_image": "ghcr.io/tenstorrent/tt-media-inference-server:0.10.0-555f240",
+          "impl_id": "tt_transformers",
+          "version": "0.10.0",
+          "tool_call_parser": null,
+          "reasoning_parser": null,
+          "override_tt_config": null,
+          "serve_overrides": null,
+          "serve_as": null,
+          "mesh_graph_desc": null,
+          "support_source": "spec",
+          "note": ""
+        },
+        "p150x4": {
+          "engines": [
+            "media"
+          ],
+          "status": "COMPLETE",
+          "max_context": 65536,
+          "supported": true,
+          "unsupported": null,
+          "docker_image": "ghcr.io/tenstorrent/tt-media-inference-server:0.10.0-555f240",
+          "impl_id": "tt_transformers",
+          "version": "0.10.0",
+          "tool_call_parser": null,
+          "reasoning_parser": null,
+          "override_tt_config": null,
+          "serve_overrides": {
+            "docker_image": "ghcr.io/tenstorrent/tt-media-inference-server:0.17.0-8c48a10"
+          },
+          "serve_as": null,
+          "mesh_graph_desc": null,
+          "support_source": "spec",
+          "note": ""
+        },
+        "p150x8": {
+          "engines": [
+            "media"
+          ],
+          "status": "COMPLETE",
+          "max_context": 65536,
+          "supported": true,
+          "unsupported": null,
+          "docker_image": "ghcr.io/tenstorrent/tt-media-inference-server:0.10.0-555f240",
+          "impl_id": "tt_transformers",
+          "version": "0.10.0",
+          "tool_call_parser": null,
+          "reasoning_parser": null,
+          "override_tt_config": null,
+          "serve_overrides": null,
+          "serve_as": null,
+          "mesh_graph_desc": null,
+          "support_source": "spec",
+          "note": ""
+        },
+        "p300": {
+          "engines": [
+            "media"
+          ],
+          "status": "COMPLETE",
+          "max_context": 65536,
+          "supported": true,
+          "unsupported": null,
+          "docker_image": "ghcr.io/tenstorrent/tt-media-inference-server:0.10.0-555f240",
+          "impl_id": "tt_transformers",
+          "version": "0.10.0",
+          "tool_call_parser": null,
+          "reasoning_parser": null,
+          "override_tt_config": null,
+          "serve_overrides": null,
+          "serve_as": null,
+          "mesh_graph_desc": null,
+          "support_source": "spec",
+          "note": ""
+        },
+        "p300x2": {
+          "engines": [
+            "media"
+          ],
+          "status": "COMPLETE",
+          "max_context": 65536,
+          "supported": true,
+          "unsupported": null,
+          "docker_image": "ghcr.io/tenstorrent/tt-media-inference-server:0.17.0-8c48a10",
+          "impl_id": "tt_transformers",
+          "version": "0.17.0",
+          "tool_call_parser": null,
+          "reasoning_parser": null,
+          "override_tt_config": {
+            "trace_region_size": 55000000
+          },
+          "serve_overrides": null,
+          "serve_as": null,
+          "mesh_graph_desc": null,
+          "support_source": "spec",
+          "note": ""
+        }
+      },
+      "param_count": null,
+      "min_disk_gb": 15,
+      "min_ram_gb": 6.0,
+      "cached": false,
+      "cache_size_bytes": null,
+      "backends": [
+        "inference-server",
+        "studio"
+      ],
+      "source": "tt-inference-server",
+      "type": "image",
+      "verified": true
+    },
+    {
+      "name": "FLUX.1-schnell",
+      "hf_repo": "black-forest-labs/FLUX.1-schnell",
+      "model_type": "image",
+      "engines": [
+        "media"
+      ],
+      "tt_model_id": "FLUX.1-schnell",
+      "hardware": [
+        "galaxy",
+        "p150x8",
+        "p300",
+        "p300x2",
+        "t3k"
+      ],
+      "devices": {
+        "t3k": {
+          "engines": [
+            "media"
+          ],
+          "status": "COMPLETE",
+          "max_context": 65536,
+          "supported": true,
+          "unsupported": null,
+          "docker_image": "ghcr.io/tenstorrent/tt-media-inference-server:0.10.0-555f240",
+          "impl_id": "tt_transformers",
+          "version": "0.10.0",
+          "tool_call_parser": null,
+          "reasoning_parser": null,
+          "override_tt_config": null,
+          "serve_overrides": null,
+          "serve_as": null,
+          "mesh_graph_desc": null,
+          "support_source": "spec",
+          "note": ""
+        },
+        "galaxy": {
+          "engines": [
+            "media"
+          ],
+          "status": "COMPLETE",
+          "max_context": 65536,
+          "supported": true,
+          "unsupported": null,
+          "docker_image": "ghcr.io/tenstorrent/tt-media-inference-server:0.10.0-555f240",
+          "impl_id": "tt_transformers",
+          "version": "0.10.0",
+          "tool_call_parser": null,
+          "reasoning_parser": null,
+          "override_tt_config": null,
+          "serve_overrides": null,
+          "serve_as": null,
+          "mesh_graph_desc": null,
+          "support_source": "spec",
+          "note": ""
+        },
+        "p150x4": {
+          "engines": [
+            "media"
+          ],
+          "status": "COMPLETE",
+          "max_context": 65536,
+          "supported": true,
+          "unsupported": null,
+          "docker_image": "ghcr.io/tenstorrent/tt-media-inference-server:0.10.0-555f240",
+          "impl_id": "tt_transformers",
+          "version": "0.10.0",
+          "tool_call_parser": null,
+          "reasoning_parser": null,
+          "override_tt_config": null,
+          "serve_overrides": {
+            "docker_image": "ghcr.io/tenstorrent/tt-media-inference-server:0.18.0-c49bb76"
+          },
+          "serve_as": null,
+          "mesh_graph_desc": null,
+          "support_source": "spec",
+          "note": ""
+        },
+        "p150x8": {
+          "engines": [
+            "media"
+          ],
+          "status": "COMPLETE",
+          "max_context": 65536,
+          "supported": true,
+          "unsupported": null,
+          "docker_image": "ghcr.io/tenstorrent/tt-media-inference-server:0.10.1-555f240",
+          "impl_id": "tt_transformers",
+          "version": "0.10.1",
+          "tool_call_parser": null,
+          "reasoning_parser": null,
+          "override_tt_config": null,
+          "serve_overrides": null,
+          "serve_as": null,
+          "mesh_graph_desc": null,
+          "support_source": "spec",
+          "note": ""
+        },
+        "p300": {
+          "engines": [
+            "media"
+          ],
+          "status": "COMPLETE",
+          "max_context": 65536,
+          "supported": true,
+          "unsupported": null,
+          "docker_image": "ghcr.io/tenstorrent/tt-media-inference-server:0.10.0-555f240",
+          "impl_id": "tt_transformers",
+          "version": "0.10.0",
+          "tool_call_parser": null,
+          "reasoning_parser": null,
+          "override_tt_config": null,
+          "serve_overrides": null,
+          "serve_as": null,
+          "mesh_graph_desc": null,
+          "support_source": "spec",
+          "note": ""
+        },
+        "p300x2": {
+          "engines": [
+            "media"
+          ],
+          "status": "COMPLETE",
+          "max_context": 65536,
+          "supported": true,
+          "unsupported": null,
+          "docker_image": "ghcr.io/tenstorrent/tt-media-inference-server:0.18.0-c49bb76",
+          "impl_id": "tt_transformers",
+          "version": "0.18.0",
+          "tool_call_parser": null,
+          "reasoning_parser": null,
+          "override_tt_config": {
+            "trace_region_size": 55000000
+          },
+          "serve_overrides": null,
+          "serve_as": null,
+          "mesh_graph_desc": null,
+          "support_source": "spec",
+          "note": ""
+        }
+      },
+      "param_count": null,
+      "min_disk_gb": 15,
+      "min_ram_gb": 6.0,
+      "cached": false,
+      "cache_size_bytes": null,
+      "backends": [
+        "inference-server",
+        "studio"
+      ],
+      "source": "tt-inference-server",
+      "type": "image",
+      "verified": true
+    },
+    {
+      "name": "gemma-4-12B-it",
+      "hf_repo": "google/gemma-4-12B-it",
+      "model_type": "llm",
+      "engines": [
+        "vLLM"
+      ],
+      "tt_model_id": "gemma-4-12B-it",
+      "hardware": [
+        "blackhole_galaxy",
+        "p150x4",
+        "p300x2"
+      ],
+      "devices": {
+        "p150x4": {
+          "engines": [
+            "vLLM"
+          ],
+          "status": "COMPLETE",
+          "max_context": 262144,
+          "supported": true,
+          "unsupported": null,
+          "docker_image": "ghcr.io/tenstorrent/tt-inference-server/vllm-tt-metal-src-release-ubuntu-22.04-amd64:0.25.0-978f93b-a723030",
+          "impl_id": "tt_transformers",
+          "version": "0.25.0",
+          "tool_call_parser": "gemma4",
+          "reasoning_parser": "gemma4",
+          "override_tt_config": {
+            "fabric_config": "FABRIC_1D",
+            "trace_region_size": 512000000,
+            "l1_small_size": 24576,
+            "sample_on_device_mode": "decode_only"
+          },
+          "serve_overrides": null,
+          "serve_as": "p300x2",
+          "mesh_graph_desc": null,
+          "support_source": "mesh-equivalent",
+          "note": ""
+        },
+        "p300x2": {
+          "engines": [
+            "vLLM"
+          ],
+          "status": "COMPLETE",
+          "max_context": 262144,
+          "supported": true,
+          "unsupported": null,
+          "docker_image": "ghcr.io/tenstorrent/tt-inference-server/vllm-tt-metal-src-release-ubuntu-22.04-amd64:0.25.0-978f93b-a723030",
+          "impl_id": "tt_transformers",
+          "version": "0.25.0",
+          "tool_call_parser": "gemma4",
+          "reasoning_parser": "gemma4",
+          "override_tt_config": {
+            "fabric_config": "FABRIC_1D",
+            "trace_region_size": 512000000,
+            "l1_small_size": 24576,
+            "sample_on_device_mode": "decode_only"
+          },
+          "serve_overrides": null,
+          "serve_as": null,
+          "mesh_graph_desc": null,
+          "support_source": "spec",
+          "note": ""
+        },
+        "blackhole_galaxy": {
+          "engines": [
+            "vLLM"
+          ],
+          "status": "COMPLETE",
+          "max_context": 262144,
+          "supported": true,
+          "unsupported": null,
+          "docker_image": "ghcr.io/tenstorrent/tt-inference-server/vllm-tt-metal-src-release-ubuntu-22.04-amd64:0.25.0-978f93b-a723030",
+          "impl_id": "tt_transformers",
+          "version": "0.25.0",
+          "tool_call_parser": "gemma4",
+          "reasoning_parser": "gemma4",
+          "override_tt_config": {
+            "fabric_config": "FABRIC_1D",
+            "trace_region_size": 512000000,
+            "l1_small_size": 24576,
+            "sample_on_device_mode": "decode_only"
+          },
+          "serve_overrides": null,
+          "serve_as": null,
+          "mesh_graph_desc": null,
+          "support_source": "spec",
+          "note": ""
+        }
+      },
+      "param_count": 12,
+      "min_disk_gb": 44,
+      "min_ram_gb": 30.0,
+      "cached": false,
+      "cache_size_bytes": null,
+      "backends": [
+        "inference-server",
+        "studio"
+      ],
+      "source": "tt-inference-server",
+      "type": "llm",
+      "verified": true
+    },
+    {
+      "name": "gemma-4-26B-A4B-it",
+      "hf_repo": "google/gemma-4-26B-A4B-it",
+      "model_type": "llm",
+      "engines": [
+        "vLLM"
+      ],
+      "tt_model_id": "gemma-4-26B-A4B-it",
+      "hardware": [
+        "p150x4",
+        "p300x2"
+      ],
+      "devices": {
+        "p150x4": {
+          "engines": [
+            "vLLM"
+          ],
+          "status": "FUNCTIONAL",
+          "max_context": 262144,
+          "supported": true,
+          "unsupported": null,
+          "docker_image": "ghcr.io/tenstorrent/tt-inference-server/vllm-tt-metal-src-release-ubuntu-22.04-amd64:0.26.0-09acccb-6098002",
+          "impl_id": "gemma4_26b_a4b_qb2",
+          "version": "0.26.0",
+          "tool_call_parser": "gemma4",
+          "reasoning_parser": "gemma4",
+          "override_tt_config": {
+            "fabric_config": "FABRIC_1D",
+            "trace_region_size": 1000000000,
+            "sample_on_device_mode": "all",
+            "trace_mode": "decode_only",
+            "enable_model_warmup": false
+          },
+          "serve_overrides": null,
+          "serve_as": "p300x2",
+          "mesh_graph_desc": null,
+          "support_source": "mesh-equivalent",
+          "note": ""
+        },
+        "p300x2": {
+          "engines": [
+            "vLLM"
+          ],
+          "status": "FUNCTIONAL",
+          "max_context": 262144,
+          "supported": true,
+          "unsupported": null,
+          "docker_image": "ghcr.io/tenstorrent/tt-inference-server/vllm-tt-metal-src-release-ubuntu-22.04-amd64:0.26.0-09acccb-6098002",
+          "impl_id": "gemma4_26b_a4b_qb2",
+          "version": "0.26.0",
+          "tool_call_parser": "gemma4",
+          "reasoning_parser": "gemma4",
+          "override_tt_config": {
+            "fabric_config": "FABRIC_1D",
+            "trace_region_size": 1000000000,
+            "sample_on_device_mode": "all",
+            "trace_mode": "decode_only",
+            "enable_model_warmup": false
+          },
+          "serve_overrides": null,
+          "serve_as": null,
+          "mesh_graph_desc": null,
+          "support_source": "spec",
+          "note": ""
+        }
+      },
+      "param_count": 4,
+      "min_disk_gb": 28,
+      "min_ram_gb": 10.0,
+      "cached": false,
+      "cache_size_bytes": null,
+      "backends": [
+        "inference-server",
+        "studio"
+      ],
+      "source": "tt-inference-server",
+      "type": "llm",
+      "verified": true
+    },
+    {
+      "name": "gemma-4-31B-it",
+      "hf_repo": "google/gemma-4-31B-it",
+      "model_type": "llm",
+      "engines": [
+        "vLLM"
+      ],
+      "tt_model_id": "gemma-4-31B-it",
+      "hardware": [
+        "blackhole_galaxy",
+        "p150x4",
+        "p300x2"
+      ],
+      "devices": {
+        "p150x4": {
+          "engines": [
+            "vLLM"
+          ],
+          "status": "COMPLETE",
+          "max_context": 262144,
+          "supported": true,
+          "unsupported": null,
+          "docker_image": "ghcr.io/tenstorrent/tt-inference-server/vllm-tt-metal-src-release-ubuntu-22.04-amd64:0.25.0-978f93b-a723030",
+          "impl_id": "tt_transformers",
+          "version": "0.25.0",
+          "tool_call_parser": "gemma4",
+          "reasoning_parser": "gemma4",
+          "override_tt_config": {
+            "fabric_config": "FABRIC_1D",
+            "trace_region_size": 512000000,
+            "l1_small_size": 24576,
+            "sample_on_device_mode": "decode_only"
+          },
+          "serve_overrides": null,
+          "serve_as": "p300x2",
+          "mesh_graph_desc": null,
+          "support_source": "mesh-equivalent",
+          "note": ""
+        },
+        "p300x2": {
+          "engines": [
+            "vLLM"
+          ],
+          "status": "COMPLETE",
+          "max_context": 262144,
+          "supported": true,
+          "unsupported": null,
+          "docker_image": "ghcr.io/tenstorrent/tt-inference-server/vllm-tt-metal-src-release-ubuntu-22.04-amd64:0.25.0-978f93b-a723030",
+          "impl_id": "tt_transformers",
+          "version": "0.25.0",
+          "tool_call_parser": "gemma4",
+          "reasoning_parser": "gemma4",
+          "override_tt_config": {
+            "fabric_config": "FABRIC_1D",
+            "trace_region_size": 512000000,
+            "l1_small_size": 24576,
+            "sample_on_device_mode": "decode_only"
+          },
+          "serve_overrides": null,
+          "serve_as": null,
+          "mesh_graph_desc": null,
+          "support_source": "spec",
+          "note": ""
+        },
+        "blackhole_galaxy": {
+          "engines": [
+            "vLLM"
+          ],
+          "status": "COMPLETE",
+          "max_context": 262144,
+          "supported": true,
+          "unsupported": null,
+          "docker_image": "ghcr.io/tenstorrent/tt-inference-server/vllm-tt-metal-src-release-ubuntu-22.04-amd64:0.25.0-978f93b-a723030",
+          "impl_id": "tt_transformers",
+          "version": "0.25.0",
+          "tool_call_parser": "gemma4",
+          "reasoning_parser": "gemma4",
+          "override_tt_config": {
+            "fabric_config": "FABRIC_1D",
+            "trace_region_size": 960000000,
+            "l1_small_size": 24576,
+            "sample_on_device_mode": "decode_only"
+          },
+          "serve_overrides": null,
+          "serve_as": null,
+          "mesh_graph_desc": null,
+          "support_source": "spec",
+          "note": ""
+        }
+      },
+      "param_count": 31,
+      "min_disk_gb": 82,
+      "min_ram_gb": 77.5,
+      "cached": false,
+      "cache_size_bytes": null,
+      "backends": [
+        "inference-server",
+        "studio"
+      ],
+      "source": "tt-inference-server",
+      "type": "llm",
+      "verified": true
+    },
+    {
+      "name": "granite-4.2-30b",
+      "hf_repo": "ibm-granite/granite-4.2-30b",
+      "model_type": "llm",
+      "engines": [
+        "vLLM"
+      ],
+      "tt_model_id": "granite-4.2-30b",
+      "hardware": [
+        "p150x4",
+        "p300x2"
+      ],
+      "devices": {
+        "p150x4": {
+          "engines": [
+            "vLLM"
+          ],
+          "status": "FUNCTIONAL",
+          "max_context": 131072,
+          "supported": true,
+          "unsupported": null,
+          "docker_image": "ghcr.io/tenstorrent/tt-inference-server/vllm-tt-metal-src-release-ubuntu-22.04-amd64:0.26.0-09acccb-6098002",
+          "impl_id": "granite42_30b_qb2",
+          "version": "0.26.0",
+          "tool_call_parser": "qwen3_xml",
+          "reasoning_parser": "qwen3",
+          "override_tt_config": {
+            "fabric_config": "FABRIC_1D_RING",
+            "trace_region_size": 134217728,
+            "sample_on_device_mode": "all"
+          },
+          "serve_overrides": null,
+          "serve_as": "p300x2",
+          "mesh_graph_desc": null,
+          "support_source": "mesh-equivalent",
+          "note": ""
+        },
+        "p300x2": {
+          "engines": [
+            "vLLM"
+          ],
+          "status": "FUNCTIONAL",
+          "max_context": 131072,
+          "supported": true,
+          "unsupported": null,
+          "docker_image": "ghcr.io/tenstorrent/tt-inference-server/vllm-tt-metal-src-release-ubuntu-22.04-amd64:0.26.0-09acccb-6098002",
+          "impl_id": "granite42_30b_qb2",
+          "version": "0.26.0",
+          "tool_call_parser": "qwen3_xml",
+          "reasoning_parser": "qwen3",
+          "override_tt_config": {
+            "fabric_config": "FABRIC_1D_RING",
+            "trace_region_size": 134217728,
+            "sample_on_device_mode": "all"
+          },
+          "serve_overrides": null,
+          "serve_as": null,
+          "mesh_graph_desc": null,
+          "support_source": "spec",
+          "note": ""
+        }
+      },
+      "param_count": 30,
+      "min_disk_gb": 80,
+      "min_ram_gb": 75.0,
+      "cached": false,
+      "cache_size_bytes": null,
+      "backends": [
+        "inference-server",
+        "studio"
+      ],
+      "source": "tt-inference-server",
+      "type": "llm",
+      "verified": true
+    },
+    {
+      "name": "jashansinghTT/cohost-llm-blackhole",
+      "source": "HuggingFace",
+      "kind": "container",
+      "engine": "vllm",
+      "arch": [
+        "blackhole"
+      ],
+      "hardware": [
+        "p150x4"
+      ],
+      "downloads": 0,
+      "installed": false,
+      "weights_repo": null,
+      "weights_bytes": null,
+      "verified": false,
+      "copy_of": null,
+      "type": null,
+      "engines": [
+        "vllm"
+      ],
+      "cached": false,
+      "cache_size_bytes": null,
+      "backends": [
+        "tt-model"
+      ]
+    },
+    {
+      "name": "jashansinghTT/cohost-speech-blackhole",
+      "source": "HuggingFace",
+      "kind": "container",
+      "engine": "cohost",
+      "arch": [
+        "blackhole"
+      ],
+      "hardware": [
+        "p150"
+      ],
+      "downloads": 0,
+      "installed": true,
+      "weights_repo": "fishaudio/s2-pro",
+      "weights_bytes": 11011629649,
+      "verified": false,
+      "copy_of": null,
+      "type": null,
+      "engines": [
+        "cohost"
+      ],
+      "cached": true,
+      "cache_size_bytes": 11011629649,
+      "backends": [
+        "tt-model"
+      ]
+    },
+    {
+      "name": "jashansinghTT/cohost-speech-blackhole",
+      "source": "local",
+      "kind": "container",
+      "engine": "cohost",
+      "arch": [
+        "blackhole"
+      ],
+      "hardware": [
+        "p150"
+      ],
+      "downloads": null,
+      "installed": true,
+      "weights_repo": "fishaudio/s2-pro",
+      "weights_bytes": 11011629649,
+      "verified": false,
+      "copy_of": null,
+      "type": null,
+      "engines": [
+        "cohost"
+      ],
+      "cached": true,
+      "cache_size_bytes": 11011629649,
+      "backends": [
+        "tt-model"
+      ]
+    },
+    {
+      "name": "jashansinghTT/gpt-oss-120b-blackhole-fast",
+      "source": "HuggingFace",
+      "kind": "container",
+      "engine": "vllm-plugin",
+      "arch": [
+        "blackhole"
+      ],
+      "hardware": [
+        "p150x4"
+      ],
+      "downloads": 0,
+      "installed": true,
+      "weights_repo": "openai/gpt-oss-120b",
+      "weights_bytes": null,
+      "verified": false,
+      "copy_of": null,
+      "type": null,
+      "engines": [
+        "vllm-plugin"
+      ],
+      "cached": false,
+      "cache_size_bytes": null,
+      "backends": [
+        "tt-model"
+      ]
+    },
+    {
+      "name": "jashansinghTT/gpt-oss-120b-blackhole-fast",
+      "source": "local",
+      "kind": "container",
+      "engine": "vllm-plugin",
+      "arch": [
+        "blackhole"
+      ],
+      "hardware": [
+        "p150x4"
+      ],
+      "downloads": null,
+      "installed": true,
+      "weights_repo": "openai/gpt-oss-120b",
+      "weights_bytes": null,
+      "verified": false,
+      "copy_of": null,
+      "type": null,
+      "engines": [
+        "vllm-plugin"
+      ],
+      "cached": false,
+      "cache_size_bytes": null,
+      "backends": [
+        "tt-model"
+      ]
+    },
+    {
+      "name": "jashansinghTT/gpt-oss-20b-blackhole-fast",
+      "source": "HuggingFace",
+      "kind": "container",
+      "engine": "vllm-plugin",
+      "arch": [
+        "blackhole"
+      ],
+      "hardware": [
+        "p150",
+        "p150x2",
+        "p150x4"
+      ],
+      "downloads": null,
+      "installed": true,
+      "weights_repo": "openai/gpt-oss-20b",
+      "weights_bytes": 13789264674,
+      "verified": true,
+      "copy_of": null,
+      "type": null,
+      "engines": [
+        "vllm-plugin"
+      ],
+      "cached": true,
+      "cache_size_bytes": 13789264674,
+      "backends": [
+        "tt-model"
+      ]
+    },
+    {
+      "name": "jashansinghTT/gpt-oss-20b-blackhole-fast",
+      "source": "local",
+      "kind": "container",
+      "engine": "vllm-plugin",
+      "arch": [
+        "blackhole"
+      ],
+      "hardware": [
+        "p150",
+        "p150x2",
+        "p150x4"
+      ],
+      "downloads": null,
+      "installed": true,
+      "weights_repo": "openai/gpt-oss-20b",
+      "weights_bytes": 13789264674,
+      "verified": true,
+      "copy_of": null,
+      "type": null,
+      "engines": [
+        "vllm-plugin"
+      ],
+      "cached": true,
+      "cache_size_bytes": 13789264674,
+      "backends": [
+        "tt-model"
+      ]
+    },
+    {
+      "name": "jashansinghTT/kimi-linear-48b-a3b-instruct-blackhole",
+      "source": "HuggingFace",
+      "kind": "container",
+      "engine": "vllm-plugin",
+      "arch": [
+        "blackhole"
+      ],
+      "hardware": [
+        "p300",
+        "p300x2"
+      ],
+      "downloads": null,
+      "installed": false,
+      "weights_repo": null,
+      "weights_bytes": null,
+      "verified": true,
+      "copy_of": null,
+      "type": null,
+      "engines": [
+        "vllm-plugin"
+      ],
+      "cached": false,
+      "cache_size_bytes": null,
+      "backends": [
+        "tt-model"
+      ]
+    },
+    {
+      "name": "jashansinghTT/minimax-h3-blackhole",
+      "source": "HuggingFace",
+      "kind": "container",
+      "engine": "tt-dit-server",
+      "arch": [
+        "blackhole"
+      ],
+      "hardware": [
+        "p150",
+        "p300x2"
+      ],
+      "downloads": null,
+      "installed": false,
+      "weights_repo": null,
+      "weights_bytes": null,
+      "verified": true,
+      "copy_of": null,
+      "type": null,
+      "engines": [
+        "tt-dit-server"
+      ],
+      "cached": false,
+      "cache_size_bytes": null,
+      "backends": [
+        "tt-model"
+      ]
+    },
+    {
+      "name": "jashansinghTT/minimax-music3-blackhole",
+      "source": "HuggingFace",
+      "kind": "container",
+      "engine": "tt-dit-server",
+      "arch": [
+        "blackhole"
+      ],
+      "hardware": [
+        "p100",
+        "p150"
+      ],
+      "downloads": null,
+      "installed": false,
+      "weights_repo": null,
+      "weights_bytes": null,
+      "verified": true,
+      "copy_of": null,
+      "type": null,
+      "engines": [
+        "tt-dit-server"
+      ],
+      "cached": false,
+      "cache_size_bytes": null,
+      "backends": [
+        "tt-model"
+      ]
+    },
+    {
+      "name": "jashansinghTT/olmo-3.1-32b-instruct-blackhole",
+      "source": "HuggingFace",
+      "kind": "container",
+      "engine": "vllm-plugin",
+      "arch": [
+        "blackhole"
+      ],
+      "hardware": [
+        "p150",
+        "p300",
+        "p300x2"
+      ],
+      "downloads": null,
+      "installed": false,
+      "weights_repo": null,
+      "weights_bytes": null,
+      "verified": true,
+      "copy_of": null,
+      "type": null,
+      "engines": [
+        "vllm-plugin"
+      ],
+      "cached": false,
+      "cache_size_bytes": null,
+      "backends": [
+        "tt-model"
+      ]
+    },
+    {
+      "name": "jashansinghTT/s2-pro-blackhole",
+      "source": "HuggingFace",
+      "kind": "container",
+      "engine": "tt-dit-server",
+      "arch": [
+        "blackhole"
+      ],
+      "hardware": [
+        "p100",
+        "p150",
+        "p300",
+        "p300x2",
+        "p300x4"
+      ],
+      "downloads": null,
+      "installed": true,
+      "weights_repo": "fishaudio/s2-pro",
+      "weights_bytes": 11011629649,
+      "verified": true,
+      "copy_of": null,
+      "type": null,
+      "engines": [
+        "tt-dit-server"
+      ],
+      "cached": true,
+      "cache_size_bytes": 11011629649,
+      "backends": [
+        "tt-model"
+      ]
+    },
+    {
+      "name": "jashansinghTT/s2-pro-blackhole",
+      "source": "local",
+      "kind": "container",
+      "engine": "tt-dit-server",
+      "arch": [
+        "blackhole"
+      ],
+      "hardware": [
+        "p100",
+        "p150",
+        "p300",
+        "p300x2"
+      ],
+      "downloads": null,
+      "installed": true,
+      "weights_repo": "fishaudio/s2-pro",
+      "weights_bytes": 11011629649,
+      "verified": true,
+      "copy_of": null,
+      "type": null,
+      "engines": [
+        "tt-dit-server"
+      ],
+      "cached": true,
+      "cache_size_bytes": 11011629649,
+      "backends": [
+        "tt-model"
+      ]
+    },
+    {
+      "name": "joel000/lfm2.5-24b-a2b-p150x4",
+      "source": "HuggingFace",
+      "kind": "container",
+      "engine": "vllm-plugin",
+      "arch": [
+        "blackhole"
+      ],
+      "hardware": [
+        "p150x4"
+      ],
+      "downloads": 0,
+      "installed": false,
+      "weights_repo": null,
+      "weights_bytes": null,
+      "verified": false,
+      "copy_of": null,
+      "type": null,
+      "engines": [
+        "vllm-plugin"
+      ],
+      "cached": false,
+      "cache_size_bytes": null,
+      "backends": [
+        "tt-model"
+      ]
+    },
+    {
+      "name": "K2-Horizon-7B",
+      "hf_repo": "IFM/K2-Horizon-7B",
+      "model_type": "llm",
+      "engines": [
+        "vLLM"
+      ],
+      "tt_model_id": "K2-Horizon-7B",
+      "hardware": [
+        "p150x4",
+        "p300x2"
+      ],
+      "devices": {
+        "p150x4": {
+          "engines": [
+            "vLLM"
+          ],
+          "status": "COMPLETE",
+          "max_context": 524288,
+          "supported": true,
+          "unsupported": null,
+          "docker_image": "ghcr.io/tenstorrent/tt-inference-server/vllm-tt-metal-src-release-ubuntu-22.04-amd64:0.26.1-09acccb-6098002",
+          "impl_id": "k2_horizon_7b_qb2",
+          "version": "0.26.1",
+          "tool_call_parser": "k2_horizon",
+          "reasoning_parser": "k2_horizon",
+          "override_tt_config": {
+            "sample_on_device_mode": "all",
+            "trace_mode": "all",
+            "trace_region_size": 200000000,
+            "fabric_config": "FABRIC_1D_RING"
+          },
+          "serve_overrides": null,
+          "serve_as": "p300x2",
+          "mesh_graph_desc": null,
+          "support_source": "mesh-equivalent",
+          "note": ""
+        },
+        "p300x2": {
+          "engines": [
+            "vLLM"
+          ],
+          "status": "COMPLETE",
+          "max_context": 524288,
+          "supported": true,
+          "unsupported": null,
+          "docker_image": "ghcr.io/tenstorrent/tt-inference-server/vllm-tt-metal-src-release-ubuntu-22.04-amd64:0.26.1-09acccb-6098002",
+          "impl_id": "k2_horizon_7b_qb2",
+          "version": "0.26.1",
+          "tool_call_parser": "k2_horizon",
+          "reasoning_parser": "k2_horizon",
+          "override_tt_config": {
+            "sample_on_device_mode": "all",
+            "trace_mode": "all",
+            "trace_region_size": 200000000,
+            "fabric_config": "FABRIC_1D_RING"
+          },
+          "serve_overrides": null,
+          "serve_as": null,
+          "mesh_graph_desc": null,
+          "support_source": "spec",
+          "note": ""
+        }
+      },
+      "param_count": 7,
+      "min_disk_gb": 34,
+      "min_ram_gb": 17.5,
+      "cached": false,
+      "cache_size_bytes": null,
+      "backends": [
+        "inference-server",
+        "studio"
+      ],
+      "source": "tt-inference-server",
+      "type": "llm",
+      "verified": true
+    },
+    {
+      "name": "Kolibri-1-BF16",
+      "hf_repo": "Aleph-Alpha/Kolibri-1-BF16",
+      "model_type": "llm",
+      "engines": [
+        "vLLM"
+      ],
+      "tt_model_id": "Kolibri-1-BF16",
+      "hardware": [
+        "p150x4",
+        "p300x2"
+      ],
+      "devices": {
+        "p150x4": {
+          "engines": [
+            "vLLM"
+          ],
+          "status": "EXPERIMENTAL",
+          "max_context": 262144,
+          "supported": true,
+          "unsupported": null,
+          "docker_image": "ghcr.io/tenstorrent/tt-inference-server/vllm-tt-metal-src-release-ubuntu-22.04-amd64:0.26.0-09acccb-6098002",
+          "impl_id": "kolibri_1_qb2",
+          "version": "0.26.0",
+          "tool_call_parser": null,
+          "reasoning_parser": "kolibri1",
+          "override_tt_config": {
+            "sample_on_device_mode": "all",
+            "trace_mode": "all",
+            "trace_region_size": 200000000,
+            "fabric_config": "FABRIC_1D",
+            "decode_interleave_enabled": true,
+            "decode_interleave_prefill_steps": 1,
+            "decode_interleave_decode_steps": 1
+          },
+          "serve_overrides": null,
+          "serve_as": "p300x2",
+          "mesh_graph_desc": null,
+          "support_source": "mesh-equivalent",
+          "note": ""
+        },
+        "p300x2": {
+          "engines": [
+            "vLLM"
+          ],
+          "status": "EXPERIMENTAL",
+          "max_context": 262144,
+          "supported": true,
+          "unsupported": null,
+          "docker_image": "ghcr.io/tenstorrent/tt-inference-server/vllm-tt-metal-src-release-ubuntu-22.04-amd64:0.26.0-09acccb-6098002",
+          "impl_id": "kolibri_1_qb2",
+          "version": "0.26.0",
+          "tool_call_parser": null,
+          "reasoning_parser": "kolibri1",
+          "override_tt_config": {
+            "sample_on_device_mode": "all",
+            "trace_mode": "all",
+            "trace_region_size": 200000000,
+            "fabric_config": "FABRIC_1D",
+            "decode_interleave_enabled": true,
+            "decode_interleave_prefill_steps": 1,
+            "decode_interleave_decode_steps": 1
+          },
+          "serve_overrides": null,
+          "serve_as": null,
+          "mesh_graph_desc": null,
+          "support_source": "spec",
+          "note": ""
+        }
+      },
+      "param_count": null,
+      "min_disk_gb": 180,
+      "min_ram_gb": 128.0,
+      "cached": false,
+      "cache_size_bytes": null,
+      "backends": [
+        "inference-server",
+        "studio"
+      ],
+      "source": "tt-inference-server",
+      "type": "llm",
+      "verified": true
+    },
+    {
+      "name": "Llama-3.1-8B",
+      "hf_repo": "meta-llama/Llama-3.1-8B",
+      "model_type": "llm",
+      "engines": [
+        "vLLM"
+      ],
+      "tt_model_id": "Llama-3.1-8B",
+      "hardware": [
+        "galaxy",
+        "galaxy_t3k",
+        "gpu",
+        "n150",
+        "n300",
+        "p150x4",
+        "p150x8",
+        "p300",
+        "p300x2",
+        "t3k"
+      ],
+      "devices": {
+        "n150": {
+          "engines": [
+            "vLLM"
+          ],
+          "status": "COMPLETE",
+          "max_context": 65536,
+          "supported": true,
+          "unsupported": null,
+          "docker_image": "ghcr.io/tenstorrent/tt-inference-server/vllm-tt-metal-src-release-ubuntu-22.04-amd64:0.2.0-9b67e09-a91b644",
+          "impl_id": "tt_transformers",
+          "version": "0.2.0",
+          "tool_call_parser": "llama3_json",
+          "reasoning_parser": null,
+          "override_tt_config": {
+            "trace_region_size": 52000000
+          },
+          "serve_overrides": null,
+          "serve_as": null,
+          "mesh_graph_desc": null,
+          "support_source": "spec",
+          "note": ""
+        },
+        "n300": {
+          "engines": [
+            "vLLM"
+          ],
+          "status": "COMPLETE",
+          "max_context": 131072,
+          "supported": true,
+          "unsupported": null,
+          "docker_image": "ghcr.io/tenstorrent/tt-inference-server/vllm-tt-metal-src-release-ubuntu-22.04-amd64:0.2.0-9b67e09-a91b644",
+          "impl_id": "tt_transformers",
+          "version": "0.2.0",
+          "tool_call_parser": "llama3_json",
+          "reasoning_parser": null,
+          "override_tt_config": {
+            "trace_region_size": 70000000
+          },
+          "serve_overrides": null,
+          "serve_as": null,
+          "mesh_graph_desc": null,
+          "support_source": "spec",
+          "note": ""
+        },
+        "t3k": {
+          "engines": [
+            "vLLM"
+          ],
+          "status": "COMPLETE",
+          "max_context": 131072,
+          "supported": true,
+          "unsupported": null,
+          "docker_image": "ghcr.io/tenstorrent/tt-inference-server/vllm-tt-metal-src-release-ubuntu-22.04-amd64:0.2.0-9b67e09-a91b644",
+          "impl_id": "tt_transformers",
+          "version": "0.2.0",
+          "tool_call_parser": "llama3_json",
+          "reasoning_parser": null,
+          "override_tt_config": {
+            "trace_region_size": 117000000
+          },
+          "serve_overrides": null,
+          "serve_as": null,
+          "mesh_graph_desc": null,
+          "support_source": "spec",
+          "note": ""
+        },
+        "galaxy_t3k": {
+          "engines": [
+            "vLLM"
+          ],
+          "status": "FUNCTIONAL",
+          "max_context": 131072,
+          "supported": true,
+          "unsupported": null,
+          "docker_image": "ghcr.io/tenstorrent/tt-inference-server/vllm-tt-metal-src-release-ubuntu-22.04-amd64:0.11.1-bac8b34-7c6685a",
+          "impl_id": "tt_transformers",
+          "version": "0.11.1",
+          "tool_call_parser": "llama3_json",
+          "reasoning_parser": null,
+          "override_tt_config": {
+            "fabric_config": "FABRIC_1D"
+          },
+          "serve_overrides": null,
+          "serve_as": null,
+          "mesh_graph_desc": "../../tt-metal/tt_metal/fabric/mesh_graph_descriptors/t3k_mesh_graph_descriptor.textproto",
+          "support_source": "spec",
+          "note": ""
+        },
+        "galaxy": {
+          "engines": [
+            "vLLM"
+          ],
+          "status": "FUNCTIONAL",
+          "max_context": 131072,
+          "supported": true,
+          "unsupported": null,
+          "docker_image": "ghcr.io/tenstorrent/tt-inference-server/vllm-tt-metal-src-release-ubuntu-22.04-amd64:0.11.1-bac8b34-7c6685a",
+          "impl_id": "tt_transformers",
+          "version": "0.11.1",
+          "tool_call_parser": "llama3_json",
+          "reasoning_parser": null,
+          "override_tt_config": {
+            "trace_region_size": 50000000,
+            "sample_on_device_mode": "all"
+          },
+          "serve_overrides": null,
+          "serve_as": null,
+          "mesh_graph_desc": null,
+          "support_source": "spec",
+          "note": ""
+        },
+        "p150x4": {
+          "engines": [
+            "vLLM"
+          ],
+          "status": "FUNCTIONAL",
+          "max_context": 131072,
+          "supported": true,
+          "unsupported": null,
+          "docker_image": "ghcr.io/tenstorrent/tt-inference-server/vllm-tt-metal-src-release-ubuntu-22.04-amd64:0.17.0-8c48a10-f52987a",
+          "impl_id": "tt_transformers",
+          "version": "0.17.0",
+          "tool_call_parser": "llama3_json",
+          "reasoning_parser": null,
+          "override_tt_config": {
+            "sample_on_device_mode": "decode_only",
+            "trace_region_size": 155000000
+          },
+          "serve_overrides": null,
+          "serve_as": "p300x2",
+          "mesh_graph_desc": null,
+          "support_source": "mesh-equivalent",
+          "note": ""
+        },
+        "p150x8": {
+          "engines": [
+            "vLLM"
+          ],
+          "status": "FUNCTIONAL",
+          "max_context": 131072,
+          "supported": true,
+          "unsupported": null,
+          "docker_image": "ghcr.io/tenstorrent/tt-inference-server/vllm-tt-metal-src-release-ubuntu-22.04-amd64:0.10.1-555f240-22be241",
+          "impl_id": "tt_transformers",
+          "version": "0.10.1",
+          "tool_call_parser": "llama3_json",
+          "reasoning_parser": null,
+          "override_tt_config": {
+            "sample_on_device_mode": "decode_only"
+          },
+          "serve_overrides": null,
+          "serve_as": null,
+          "mesh_graph_desc": null,
+          "support_source": "spec",
+          "note": ""
+        },
+        "p300": {
+          "engines": [
+            "vLLM"
+          ],
+          "status": "FUNCTIONAL",
+          "max_context": 131072,
+          "supported": true,
+          "unsupported": null,
+          "docker_image": "ghcr.io/tenstorrent/tt-inference-server/vllm-tt-metal-src-release-ubuntu-22.04-amd64:0.19.0-b204341-9bd099c",
+          "impl_id": "tt_transformers",
+          "version": "0.19.0",
+          "tool_call_parser": "llama3_json",
+          "reasoning_parser": null,
+          "override_tt_config": {
+            "sample_on_device_mode": "decode_only",
+            "trace_region_size": 56000000
+          },
+          "serve_overrides": null,
+          "serve_as": null,
+          "mesh_graph_desc": "../../tt-metal/tt_metal/fabric/mesh_graph_descriptors/p300_mesh_graph_descriptor.textproto",
+          "support_source": "spec",
+          "note": ""
+        },
+        "p300x2": {
+          "engines": [
+            "vLLM"
+          ],
+          "status": "FUNCTIONAL",
+          "max_context": 131072,
+          "supported": true,
+          "unsupported": null,
+          "docker_image": "ghcr.io/tenstorrent/tt-inference-server/vllm-tt-metal-src-release-ubuntu-22.04-amd64:0.17.0-8c48a10-f52987a",
+          "impl_id": "tt_transformers",
+          "version": "0.17.0",
+          "tool_call_parser": "llama3_json",
+          "reasoning_parser": null,
+          "override_tt_config": {
+            "sample_on_device_mode": "decode_only",
+            "trace_region_size": 155000000
+          },
+          "serve_overrides": null,
+          "serve_as": null,
+          "mesh_graph_desc": null,
+          "support_source": "spec",
+          "note": ""
+        },
+        "gpu": {
+          "engines": [
+            "vLLM"
+          ],
+          "status": "COMPLETE",
+          "max_context": 131072,
+          "supported": true,
+          "unsupported": null,
+          "docker_image": "ghcr.io/tenstorrent/tt-inference-server/vllm-tt-metal-src-release-ubuntu-22.04-amd64:0.2.0-9b67e09-a91b644",
+          "impl_id": "tt_transformers",
+          "version": "0.2.0",
+          "tool_call_parser": "llama3_json",
+          "reasoning_parser": null,
+          "override_tt_config": null,
+          "serve_overrides": null,
+          "serve_as": null,
+          "mesh_graph_desc": null,
+          "support_source": "spec",
+          "note": ""
+        }
+      },
+      "param_count": 8,
+      "min_disk_gb": 36,
+      "min_ram_gb": 20.0,
+      "cached": false,
+      "cache_size_bytes": null,
+      "backends": [
+        "inference-server",
+        "studio"
+      ],
+      "source": "tt-inference-server",
+      "type": "llm",
+      "verified": true
+    },
+    {
+      "name": "Llama-3.1-8B-Instruct",
+      "hf_repo": "meta-llama/Llama-3.1-8B-Instruct",
+      "model_type": "llm",
+      "engines": [
+        "vLLM",
+        "forge"
+      ],
+      "tt_model_id": "Llama-3.1-8B-Instruct",
+      "hardware": [
+        "galaxy",
+        "galaxy_t3k",
+        "gpu",
+        "n150",
+        "n300",
+        "p150",
+        "p150x4",
+        "p150x8",
+        "p300",
+        "p300x2",
+        "t3k"
+      ],
+      "devices": {
+        "n150": {
+          "engines": [
+            "vLLM"
+          ],
+          "status": "COMPLETE",
+          "max_context": 65536,
+          "supported": true,
+          "unsupported": null,
+          "docker_image": "ghcr.io/tenstorrent/tt-inference-server/vllm-tt-metal-src-release-ubuntu-22.04-amd64:0.2.0-9b67e09-a91b644",
+          "impl_id": "tt_transformers",
+          "version": "0.2.0",
+          "tool_call_parser": "llama3_json",
+          "reasoning_parser": null,
+          "override_tt_config": {
+            "trace_region_size": 52000000
+          },
+          "serve_overrides": null,
+          "serve_as": null,
+          "mesh_graph_desc": null,
+          "support_source": "spec",
+          "note": ""
+        },
+        "n300": {
+          "engines": [
+            "vLLM"
+          ],
+          "status": "COMPLETE",
+          "max_context": 131072,
+          "supported": true,
+          "unsupported": null,
+          "docker_image": "ghcr.io/tenstorrent/tt-inference-server/vllm-tt-metal-src-release-ubuntu-22.04-amd64:0.2.0-9b67e09-a91b644",
+          "impl_id": "tt_transformers",
+          "version": "0.2.0",
+          "tool_call_parser": "llama3_json",
+          "reasoning_parser": null,
+          "override_tt_config": {
+            "trace_region_size": 70000000
+          },
+          "serve_overrides": null,
+          "serve_as": null,
+          "mesh_graph_desc": null,
+          "support_source": "spec",
+          "note": ""
+        },
+        "t3k": {
+          "engines": [
+            "vLLM"
+          ],
+          "status": "COMPLETE",
+          "max_context": 131072,
+          "supported": true,
+          "unsupported": null,
+          "docker_image": "ghcr.io/tenstorrent/tt-inference-server/vllm-tt-metal-src-release-ubuntu-22.04-amd64:0.2.0-9b67e09-a91b644",
+          "impl_id": "tt_transformers",
+          "version": "0.2.0",
+          "tool_call_parser": "llama3_json",
+          "reasoning_parser": null,
+          "override_tt_config": {
+            "trace_region_size": 117000000
+          },
+          "serve_overrides": null,
+          "serve_as": null,
+          "mesh_graph_desc": null,
+          "support_source": "spec",
+          "note": ""
+        },
+        "galaxy_t3k": {
+          "engines": [
+            "vLLM"
+          ],
+          "status": "FUNCTIONAL",
+          "max_context": 131072,
+          "supported": true,
+          "unsupported": null,
+          "docker_image": "ghcr.io/tenstorrent/tt-inference-server/vllm-tt-metal-src-release-ubuntu-22.04-amd64:0.11.1-bac8b34-7c6685a",
+          "impl_id": "tt_transformers",
+          "version": "0.11.1",
+          "tool_call_parser": "llama3_json",
+          "reasoning_parser": null,
+          "override_tt_config": {
+            "fabric_config": "FABRIC_1D"
+          },
+          "serve_overrides": null,
+          "serve_as": null,
+          "mesh_graph_desc": "../../tt-metal/tt_metal/fabric/mesh_graph_descriptors/t3k_mesh_graph_descriptor.textproto",
+          "support_source": "spec",
+          "note": ""
+        },
+        "galaxy": {
+          "engines": [
+            "vLLM"
+          ],
+          "status": "FUNCTIONAL",
+          "max_context": 131072,
+          "supported": true,
+          "unsupported": null,
+          "docker_image": "ghcr.io/tenstorrent/tt-inference-server/vllm-tt-metal-src-release-ubuntu-22.04-amd64:0.11.0-bac8b34-7c6685a",
+          "impl_id": "tt_transformers",
+          "version": "0.11.0",
+          "tool_call_parser": "llama3_json",
+          "reasoning_parser": null,
+          "override_tt_config": {
+            "trace_region_size": 50000000,
+            "sample_on_device_mode": "all"
+          },
+          "serve_overrides": null,
+          "serve_as": null,
+          "mesh_graph_desc": null,
+          "support_source": "spec",
+          "note": ""
+        },
+        "p150": {
+          "engines": [
+            "vLLM",
+            "forge"
+          ],
+          "status": "EXPERIMENTAL",
+          "max_context": 65536,
+          "supported": true,
+          "unsupported": null,
+          "docker_image": "ghcr.io/tenstorrent/tt-inference-server/vllm-tt-metal-src-release-ubuntu-22.04-amd64:0.18.0-c49bb76-6b4a3a7",
+          "impl_id": "tt_transformers",
+          "version": "0.18.0",
+          "tool_call_parser": "llama3_json",
+          "reasoning_parser": null,
+          "override_tt_config": {
+            "trace_region_size": 900000000
+          },
+          "serve_overrides": null,
+          "serve_as": null,
+          "mesh_graph_desc": null,
+          "support_source": "spec",
+          "note": ""
+        },
+        "p150x4": {
+          "engines": [
+            "vLLM"
+          ],
+          "status": "FUNCTIONAL",
+          "max_context": 131072,
+          "supported": true,
+          "unsupported": null,
+          "docker_image": "ghcr.io/tenstorrent/tt-inference-server/vllm-tt-metal-src-release-ubuntu-22.04-amd64:0.17.0-8c48a10-f52987a",
+          "impl_id": "tt_transformers",
+          "version": "0.17.0",
+          "tool_call_parser": "llama3_json",
+          "reasoning_parser": null,
+          "override_tt_config": {
+            "sample_on_device_mode": "decode_only",
+            "trace_region_size": 155000000
+          },
+          "serve_overrides": null,
+          "serve_as": "p300x2",
+          "mesh_graph_desc": null,
+          "support_source": "mesh-equivalent",
+          "note": ""
+        },
+        "p150x8": {
+          "engines": [
+            "vLLM"
+          ],
+          "status": "FUNCTIONAL",
+          "max_context": 131072,
+          "supported": true,
+          "unsupported": null,
+          "docker_image": "ghcr.io/tenstorrent/tt-inference-server/vllm-tt-metal-src-release-ubuntu-22.04-amd64:0.10.0-555f240-22be241",
+          "impl_id": "tt_transformers",
+          "version": "0.10.0",
+          "tool_call_parser": "llama3_json",
+          "reasoning_parser": null,
+          "override_tt_config": {
+            "sample_on_device_mode": "decode_only"
+          },
+          "serve_overrides": null,
+          "serve_as": null,
+          "mesh_graph_desc": null,
+          "support_source": "spec",
+          "note": ""
+        },
+        "p300": {
+          "engines": [
+            "vLLM"
+          ],
+          "status": "FUNCTIONAL",
+          "max_context": 131072,
+          "supported": true,
+          "unsupported": null,
+          "docker_image": "ghcr.io/tenstorrent/tt-inference-server/vllm-tt-metal-src-release-ubuntu-22.04-amd64:0.19.0-b204341-9bd099c",
+          "impl_id": "tt_transformers",
+          "version": "0.19.0",
+          "tool_call_parser": "llama3_json",
+          "reasoning_parser": null,
+          "override_tt_config": {
+            "sample_on_device_mode": "decode_only",
+            "trace_region_size": 56000000
+          },
+          "serve_overrides": null,
+          "serve_as": null,
+          "mesh_graph_desc": "../../tt-metal/tt_metal/fabric/mesh_graph_descriptors/p300_mesh_graph_descriptor.textproto",
+          "support_source": "spec",
+          "note": ""
+        },
+        "p300x2": {
+          "engines": [
+            "vLLM"
+          ],
+          "status": "FUNCTIONAL",
+          "max_context": 131072,
+          "supported": true,
+          "unsupported": null,
+          "docker_image": "ghcr.io/tenstorrent/tt-inference-server/vllm-tt-metal-src-release-ubuntu-22.04-amd64:0.17.0-8c48a10-f52987a",
+          "impl_id": "tt_transformers",
+          "version": "0.17.0",
+          "tool_call_parser": "llama3_json",
+          "reasoning_parser": null,
+          "override_tt_config": {
+            "sample_on_device_mode": "decode_only",
+            "trace_region_size": 155000000
+          },
+          "serve_overrides": null,
+          "serve_as": null,
+          "mesh_graph_desc": null,
+          "support_source": "spec",
+          "note": ""
+        },
+        "gpu": {
+          "engines": [
+            "vLLM"
+          ],
+          "status": "COMPLETE",
+          "max_context": 131072,
+          "supported": true,
+          "unsupported": null,
+          "docker_image": "ghcr.io/tenstorrent/tt-inference-server/vllm-tt-metal-src-release-ubuntu-22.04-amd64:0.2.0-9b67e09-a91b644",
+          "impl_id": "tt_transformers",
+          "version": "0.2.0",
+          "tool_call_parser": "llama3_json",
+          "reasoning_parser": null,
+          "override_tt_config": null,
+          "serve_overrides": null,
+          "serve_as": null,
+          "mesh_graph_desc": null,
+          "support_source": "spec",
+          "note": ""
+        }
+      },
+      "param_count": 8,
+      "min_disk_gb": 36,
+      "min_ram_gb": 20.0,
+      "cached": true,
+      "cache_size_bytes": 16069780550,
+      "backends": [
+        "inference-server",
+        "studio"
+      ],
+      "source": "tt-inference-server",
+      "type": "llm",
+      "verified": true
+    },
+    {
+      "name": "Llama-3.3-70B-Instruct",
+      "hf_repo": "meta-llama/Llama-3.3-70B-Instruct",
+      "model_type": "llm",
+      "engines": [
+        "vLLM"
+      ],
+      "tt_model_id": "Llama-3.3-70B-Instruct",
+      "hardware": [
+        "galaxy",
+        "galaxy_t3k",
+        "p150x4",
+        "p150x8",
+        "p300x2",
+        "t3k"
+      ],
+      "devices": {
+        "t3k": {
+          "engines": [
+            "vLLM"
+          ],
+          "status": "FUNCTIONAL",
+          "max_context": 131072,
+          "supported": true,
+          "unsupported": null,
+          "docker_image": "ghcr.io/tenstorrent/tt-inference-server/vllm-tt-metal-src-release-ubuntu-22.04-amd64:0.11.1-750ca54-38dee8c",
+          "impl_id": "tt_transformers",
+          "version": "0.11.1",
+          "tool_call_parser": "llama3_json",
+          "reasoning_parser": null,
+          "override_tt_config": {
+            "trace_region_size": 30000000
+          },
+          "serve_overrides": null,
+          "serve_as": null,
+          "mesh_graph_desc": null,
+          "support_source": "spec",
+          "note": ""
+        },
+        "galaxy_t3k": {
+          "engines": [
+            "vLLM"
+          ],
+          "status": "FUNCTIONAL",
+          "max_context": 131072,
+          "supported": true,
+          "unsupported": null,
+          "docker_image": "ghcr.io/tenstorrent/tt-inference-server/vllm-tt-metal-src-release-ubuntu-22.04-amd64:0.2.0-v0.62.0-rc33-e7c329b",
+          "impl_id": "tt_transformers",
+          "version": "0.2.0",
+          "tool_call_parser": "llama3_json",
+          "reasoning_parser": null,
+          "override_tt_config": {
+            "fabric_config": "FABRIC_1D"
+          },
+          "serve_overrides": null,
+          "serve_as": null,
+          "mesh_graph_desc": "../../tt-metal/tt_metal/fabric/mesh_graph_descriptors/t3k_mesh_graph_descriptor.textproto",
+          "support_source": "spec",
+          "note": ""
+        },
+        "galaxy": {
+          "engines": [
+            "vLLM"
+          ],
+          "status": "COMPLETE",
+          "max_context": 131072,
+          "supported": true,
+          "unsupported": null,
+          "docker_image": "ghcr.io/tenstorrent/tt-inference-server/vllm-tt-metal-src-release-ubuntu-22.04-amd64:0.9.0-65718bb-409b1cd",
+          "impl_id": "llama3_70b_galaxy",
+          "version": "0.9.0",
+          "tool_call_parser": "llama3_json",
+          "reasoning_parser": null,
+          "override_tt_config": {
+            "dispatch_core_axis": "col",
+            "sample_on_device_mode": "all",
+            "fabric_config": "FABRIC_1D_RING",
+            "worker_l1_size": 1344544,
+            "trace_region_size": 215000000
+          },
+          "serve_overrides": null,
+          "serve_as": null,
+          "mesh_graph_desc": null,
+          "support_source": "spec",
+          "note": ""
+        },
+        "p150x4": {
+          "engines": [
+            "vLLM"
+          ],
+          "status": "FUNCTIONAL",
+          "max_context": 131072,
+          "supported": true,
+          "unsupported": null,
+          "docker_image": "ghcr.io/tenstorrent/tt-inference-server/vllm-tt-metal-src-release-ubuntu-22.04-amd64:0.16.0-669d59e-3334377",
+          "impl_id": "tt_transformers",
+          "version": "0.16.0",
+          "tool_call_parser": "llama3_json",
+          "reasoning_parser": null,
+          "override_tt_config": {
+            "trace_region_size": 402653184
+          },
+          "serve_overrides": null,
+          "serve_as": "p300x2",
+          "mesh_graph_desc": null,
+          "support_source": "mesh-equivalent",
+          "note": "its own p150x4 spec is unusable: Trace region size is set to 30MB; this model needs at least 57MB. Its p300x2 spec is unaffected and stays available."
+        },
+        "p150x8": {
+          "engines": [
+            "vLLM"
+          ],
+          "status": "FUNCTIONAL",
+          "max_context": 131072,
+          "supported": true,
+          "unsupported": null,
+          "docker_image": "ghcr.io/tenstorrent/tt-inference-server/vllm-tt-metal-src-release-ubuntu-22.04-amd64:0.10.0-555f240-22be241",
+          "impl_id": "tt_transformers",
+          "version": "0.10.0",
+          "tool_call_parser": "llama3_json",
+          "reasoning_parser": null,
+          "override_tt_config": {
+            "trace_region_size": 268435456
+          },
+          "serve_overrides": null,
+          "serve_as": null,
+          "mesh_graph_desc": null,
+          "support_source": "spec",
+          "note": ""
+        },
+        "p300x2": {
+          "engines": [
+            "vLLM"
+          ],
+          "status": "FUNCTIONAL",
+          "max_context": 131072,
+          "supported": true,
+          "unsupported": null,
+          "docker_image": "ghcr.io/tenstorrent/tt-inference-server/vllm-tt-metal-src-release-ubuntu-22.04-amd64:0.16.0-669d59e-3334377",
+          "impl_id": "tt_transformers",
+          "version": "0.16.0",
+          "tool_call_parser": "llama3_json",
+          "reasoning_parser": null,
+          "override_tt_config": {
+            "trace_region_size": 402653184
+          },
+          "serve_overrides": null,
+          "serve_as": null,
+          "mesh_graph_desc": null,
+          "support_source": "spec",
+          "note": ""
+        }
+      },
+      "param_count": 70,
+      "min_disk_gb": 160,
+      "min_ram_gb": 175.0,
+      "cached": false,
+      "cache_size_bytes": null,
+      "backends": [
+        "inference-server",
+        "studio"
+      ],
+      "source": "tt-inference-server",
+      "type": "llm",
+      "verified": true
+    },
+    {
+      "name": "Lottolabs/gemma-4-12B-it-TT-BFP8-P150-tt-model",
+      "source": "HuggingFace",
+      "kind": "container",
+      "engine": "vllm-plugin",
+      "arch": [
+        "blackhole"
+      ],
+      "hardware": [
+        "p150"
+      ],
+      "downloads": 0,
+      "installed": false,
+      "weights_repo": null,
+      "weights_bytes": null,
+      "verified": false,
+      "copy_of": null,
+      "type": null,
+      "engines": [
+        "vllm-plugin"
+      ],
+      "cached": false,
+      "cache_size_bytes": null,
+      "backends": [
+        "tt-model"
+      ]
+    },
+    {
+      "name": "Lottolabs/Inkling-2-Mini-TT-Mixed-BFP4-BFP8-P150-tt-model",
+      "source": "HuggingFace",
+      "kind": "container",
+      "engine": "vllm-plugin",
+      "arch": [
+        "blackhole"
+      ],
+      "hardware": [
+        "p150"
+      ],
+      "downloads": 0,
+      "installed": false,
+      "weights_repo": null,
+      "weights_bytes": null,
+      "verified": false,
+      "copy_of": null,
+      "type": null,
+      "engines": [
+        "vllm-plugin"
+      ],
+      "cached": false,
+      "cache_size_bytes": null,
+      "backends": [
+        "tt-model"
+      ]
+    },
+    {
+      "name": "Lottolabs/LFM2.5-24B-A2B-TT-Mixed-BFP4-BFP8-P150-tt-model",
+      "source": "HuggingFace",
+      "kind": "container",
+      "engine": "vllm-plugin",
+      "arch": [
+        "blackhole"
+      ],
+      "hardware": [
+        "p150"
+      ],
+      "downloads": 0,
+      "installed": false,
+      "weights_repo": null,
+      "weights_bytes": null,
+      "verified": false,
+      "copy_of": null,
+      "type": null,
+      "engines": [
+        "vllm-plugin"
+      ],
+      "cached": false,
+      "cache_size_bytes": null,
+      "backends": [
+        "tt-model"
+      ]
+    },
+    {
+      "name": "Lottolabs/LFM3-1.7B-TT-Mixed-BFP4-BFP8-P150-tt-model",
+      "source": "HuggingFace",
+      "kind": "container",
+      "engine": "vllm-plugin",
+      "arch": [
+        "blackhole"
+      ],
+      "hardware": [
+        "p150"
+      ],
+      "downloads": 0,
+      "installed": false,
+      "weights_repo": null,
+      "weights_bytes": null,
+      "verified": false,
+      "copy_of": null,
+      "type": null,
+      "engines": [
+        "vllm-plugin"
+      ],
+      "cached": false,
+      "cache_size_bytes": null,
+      "backends": [
+        "tt-model"
+      ]
+    },
+    {
+      "name": "Lottolabs/Qwen3.5-9B-TT-BFP4-P150-tt-model",
+      "source": "HuggingFace",
+      "kind": "container",
+      "engine": "vllm-plugin",
+      "arch": [
+        "blackhole"
+      ],
+      "hardware": [
+        "p150"
+      ],
+      "downloads": 0,
+      "installed": false,
+      "weights_repo": null,
+      "weights_bytes": null,
+      "verified": false,
+      "copy_of": null,
+      "type": null,
+      "engines": [
+        "vllm-plugin"
+      ],
+      "cached": false,
+      "cache_size_bytes": null,
+      "backends": [
+        "tt-model"
+      ]
+    },
+    {
+      "name": "Lottolabs/Qwen3.5-9B-TT-Mixed-BFP4-BFP8-P150-tt-model",
+      "source": "HuggingFace",
+      "kind": "container",
+      "engine": "vllm-plugin",
+      "arch": [
+        "blackhole"
+      ],
+      "hardware": [
+        "p150"
+      ],
+      "downloads": 0,
+      "installed": false,
+      "weights_repo": null,
+      "weights_bytes": null,
+      "verified": false,
+      "copy_of": null,
+      "type": null,
+      "engines": [
+        "vllm-plugin"
+      ],
+      "cached": false,
+      "cache_size_bytes": null,
+      "backends": [
+        "tt-model"
+      ]
+    },
+    {
+      "name": "Lottolabs/Qwen3.6-35B-A3B-TT-Mixed-BFP4-BFP8-P150-batched-tt-model",
+      "source": "HuggingFace",
+      "kind": "container",
+      "engine": "vllm-plugin",
+      "arch": [
+        "blackhole"
+      ],
+      "hardware": [
+        "p150"
+      ],
+      "downloads": 0,
+      "installed": false,
+      "weights_repo": null,
+      "weights_bytes": null,
+      "verified": false,
+      "copy_of": null,
+      "type": null,
+      "engines": [
+        "vllm-plugin"
+      ],
+      "cached": false,
+      "cache_size_bytes": null,
+      "backends": [
+        "tt-model"
+      ]
+    },
+    {
+      "name": "Lottolabs/Qwen3.6-35B-A3B-TT-Mixed-BFP4-BFP8-P150-tt-model",
+      "source": "HuggingFace",
+      "kind": "container",
+      "engine": "vllm-plugin",
+      "arch": [
+        "blackhole"
+      ],
+      "hardware": [
+        "p150"
+      ],
+      "downloads": 0,
+      "installed": false,
+      "weights_repo": null,
+      "weights_bytes": null,
+      "verified": false,
+      "copy_of": null,
+      "type": null,
+      "engines": [
+        "vllm-plugin"
+      ],
+      "cached": false,
+      "cache_size_bytes": null,
+      "backends": [
+        "tt-model"
+      ]
+    },
+    {
+      "name": "Lottolabs/Qwen3.8-27B-TT-Mixed-BFP4-BFP8-P150-tt-model",
+      "source": "HuggingFace",
+      "kind": "container",
+      "engine": "vllm-plugin",
+      "arch": [
+        "blackhole"
+      ],
+      "hardware": [
+        "p150"
+      ],
+      "downloads": 0,
+      "installed": false,
+      "weights_repo": null,
+      "weights_bytes": null,
+      "verified": false,
+      "copy_of": null,
+      "type": null,
+      "engines": [
+        "vllm-plugin"
+      ],
+      "cached": false,
+      "cache_size_bytes": null,
+      "backends": [
+        "tt-model"
+      ]
+    },
+    {
+      "name": "Lottolabs/Qwen3.8-Flash-Next-Coder-P150-tt-model",
+      "source": "HuggingFace",
+      "kind": "container",
+      "engine": "http-server",
+      "arch": [
+        "blackhole"
+      ],
+      "hardware": [
+        "p150"
+      ],
+      "downloads": 0,
+      "installed": false,
+      "weights_repo": null,
+      "weights_bytes": null,
+      "verified": false,
+      "copy_of": null,
+      "type": null,
+      "engines": [
+        "http-server"
+      ],
+      "cached": false,
+      "cache_size_bytes": null,
+      "backends": [
+        "tt-model"
+      ]
+    },
+    {
+      "name": "mando2222/laguna-s-2.1-v51",
+      "source": "HuggingFace",
+      "kind": "container",
+      "engine": "vllm-plugin",
+      "arch": [
+        "blackhole"
+      ],
+      "hardware": [
+        "p150x4"
+      ],
+      "downloads": null,
+      "installed": false,
+      "weights_repo": null,
+      "weights_bytes": null,
+      "verified": true,
+      "copy_of": null,
+      "type": null,
+      "engines": [
+        "vllm-plugin"
+      ],
+      "cached": false,
+      "cache_size_bytes": null,
+      "backends": [
+        "tt-model"
+      ]
+    },
+    {
+      "name": "mando2222/qwen3-32b-blackhole-v51",
+      "source": "HuggingFace",
+      "kind": "container",
+      "engine": "vllm-plugin",
+      "arch": [
+        "blackhole"
+      ],
+      "hardware": [
+        "p150x4"
+      ],
+      "downloads": null,
+      "installed": false,
+      "weights_repo": null,
+      "weights_bytes": null,
+      "verified": true,
+      "copy_of": null,
+      "type": null,
+      "engines": [
+        "vllm-plugin"
+      ],
+      "cached": false,
+      "cache_size_bytes": null,
+      "backends": [
+        "tt-model"
+      ]
+    },
+    {
+      "name": "mando2222/qwen3.8-27b-dflash2-p300x2-q4kv",
+      "source": "HuggingFace",
+      "kind": null,
+      "engine": "vllm-plugin",
+      "arch": [
+        "blackhole"
+      ],
+      "hardware": [
+        "p300x2"
+      ],
+      "downloads": null,
+      "installed": false,
+      "weights_repo": null,
+      "weights_bytes": null,
+      "verified": true,
+      "copy_of": null,
+      "type": null,
+      "engines": [
+        "vllm-plugin"
+      ],
+      "cached": false,
+      "cache_size_bytes": null,
+      "backends": [
+        "tt-model"
+      ]
+    },
+    {
+      "name": "mando2222/vibethinker-3b-blackhole-v51",
+      "source": "HuggingFace",
+      "kind": "container",
+      "engine": "vllm-plugin",
+      "arch": [
+        "blackhole"
+      ],
+      "hardware": [
+        "p150"
+      ],
+      "downloads": null,
+      "installed": false,
+      "weights_repo": null,
+      "weights_bytes": null,
+      "verified": true,
+      "copy_of": null,
+      "type": null,
+      "engines": [
+        "vllm-plugin"
+      ],
+      "cached": false,
+      "cache_size_bytes": null,
+      "backends": [
+        "tt-model"
+      ]
+    },
+    {
+      "name": "Muse-Glimmer-30B",
+      "hf_repo": "meta-models/Muse-Glimmer-30B",
+      "model_type": "llm",
+      "engines": [
+        "vLLM"
+      ],
+      "tt_model_id": "Muse-Glimmer-30B",
+      "hardware": [
+        "p150x4",
+        "p300x2"
+      ],
+      "devices": {
+        "p150x4": {
+          "engines": [
+            "vLLM"
+          ],
+          "status": "COMPLETE",
+          "max_context": 131072,
+          "supported": true,
+          "unsupported": null,
+          "docker_image": "ghcr.io/tenstorrent/tt-inference-server/vllm-tt-metal-src-release-ubuntu-22.04-amd64:0.26.1-09acccb-6098002",
+          "impl_id": "muse_glimmer_30b_qb2",
+          "version": "0.26.1",
+          "tool_call_parser": "muse_glimmer",
+          "reasoning_parser": "muse_glimmer",
+          "override_tt_config": {
+            "sample_on_device_mode": "all",
+            "trace_region_size": 0,
+            "fabric_config": "FABRIC_1D_RING"
+          },
+          "serve_overrides": null,
+          "serve_as": "p300x2",
+          "mesh_graph_desc": "../../tt-metal/tt_metal/fabric/mesh_graph_descriptors/p300_x2_mesh_graph_descriptor.textproto",
+          "support_source": "mesh-equivalent",
+          "note": ""
+        },
+        "p300x2": {
+          "engines": [
+            "vLLM"
+          ],
+          "status": "COMPLETE",
+          "max_context": 131072,
+          "supported": true,
+          "unsupported": null,
+          "docker_image": "ghcr.io/tenstorrent/tt-inference-server/vllm-tt-metal-src-release-ubuntu-22.04-amd64:0.26.1-09acccb-6098002",
+          "impl_id": "muse_glimmer_30b_qb2",
+          "version": "0.26.1",
+          "tool_call_parser": "muse_glimmer",
+          "reasoning_parser": "muse_glimmer",
+          "override_tt_config": {
+            "sample_on_device_mode": "all",
+            "trace_region_size": 0,
+            "fabric_config": "FABRIC_1D_RING"
+          },
+          "serve_overrides": null,
+          "serve_as": null,
+          "mesh_graph_desc": "../../tt-metal/tt_metal/fabric/mesh_graph_descriptors/p300_x2_mesh_graph_descriptor.textproto",
+          "support_source": "spec",
+          "note": ""
+        }
+      },
+      "param_count": 30,
+      "min_disk_gb": 80,
+      "min_ram_gb": 75.0,
+      "cached": false,
+      "cache_size_bytes": null,
+      "backends": [
+        "inference-server",
+        "studio"
+      ],
+      "source": "tt-inference-server",
+      "type": "llm",
+      "verified": true
+    },
+    {
+      "name": "ndaly/MiMo-V2.6-Distill-Qwen-9B",
+      "source": "HuggingFace",
+      "kind": "container",
+      "engine": "vllm-plugin",
+      "arch": [
+        "blackhole"
+      ],
+      "hardware": [
+        "p150"
+      ],
+      "downloads": null,
+      "installed": false,
+      "weights_repo": null,
+      "weights_bytes": null,
+      "verified": true,
+      "copy_of": null,
+      "type": null,
+      "engines": [
+        "vllm-plugin"
+      ],
+      "cached": false,
+      "cache_size_bytes": null,
+      "backends": [
+        "tt-model"
+      ]
+    },
+    {
+      "name": "ndaly/Mistral-Small-4-119B-2603",
+      "source": "HuggingFace",
+      "kind": "container",
+      "engine": "vllm-plugin",
+      "arch": [
+        "blackhole"
+      ],
+      "hardware": [
+        "p300x2"
+      ],
+      "downloads": null,
+      "installed": false,
+      "weights_repo": null,
+      "weights_bytes": null,
+      "verified": true,
+      "copy_of": null,
+      "type": null,
+      "engines": [
+        "vllm-plugin"
+      ],
+      "cached": false,
+      "cache_size_bytes": null,
+      "backends": [
+        "tt-model"
+      ]
+    },
+    {
+      "name": "ndaly/Nemotron-3.5-Super-VL-120B-A12B-BF16",
+      "source": "HuggingFace",
+      "kind": "container",
+      "engine": "vllm-plugin",
+      "arch": [
+        "blackhole"
+      ],
+      "hardware": [
+        "p300x2"
+      ],
+      "downloads": null,
+      "installed": false,
+      "weights_repo": null,
+      "weights_bytes": null,
+      "verified": true,
+      "copy_of": null,
+      "type": null,
+      "engines": [
+        "vllm-plugin"
+      ],
+      "cached": false,
+      "cache_size_bytes": null,
+      "backends": [
+        "tt-model"
+      ]
+    },
+    {
+      "name": "ndaly/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-NVFP4",
+      "source": "HuggingFace",
+      "kind": "container",
+      "engine": "vllm-plugin",
+      "arch": [
+        "blackhole"
+      ],
+      "hardware": [
+        "p300x2"
+      ],
+      "downloads": null,
+      "installed": false,
+      "weights_repo": null,
+      "weights_bytes": null,
+      "verified": true,
+      "copy_of": null,
+      "type": null,
+      "engines": [
+        "vllm-plugin"
+      ],
+      "cached": false,
+      "cache_size_bytes": null,
+      "backends": [
+        "tt-model"
+      ]
+    },
+    {
+      "name": "ndaly/Voxtral-Mini-4B-Realtime-2602",
+      "source": "HuggingFace",
+      "kind": "container",
+      "engine": "vllm-plugin",
+      "arch": [
+        "blackhole"
+      ],
+      "hardware": [
+        "p300x2"
+      ],
+      "downloads": null,
+      "installed": false,
+      "weights_repo": null,
+      "weights_bytes": null,
+      "verified": true,
+      "copy_of": null,
+      "type": null,
+      "engines": [
+        "vllm-plugin"
+      ],
+      "cached": false,
+      "cache_size_bytes": null,
+      "backends": [
+        "tt-model"
+      ]
+    },
+    {
+      "name": "Qwen3-32B",
+      "hf_repo": "Qwen/Qwen3-32B",
+      "model_type": "llm",
+      "engines": [
+        "vLLM"
+      ],
+      "tt_model_id": "Qwen3-32B",
+      "hardware": [
+        "blackhole_galaxy",
+        "galaxy",
+        "galaxy_t3k",
+        "p150x4",
+        "p150x8",
+        "p300x2",
+        "t3k"
+      ],
+      "devices": {
+        "t3k": {
+          "engines": [
+            "vLLM"
+          ],
+          "status": "FUNCTIONAL",
+          "max_context": 131072,
+          "supported": true,
+          "unsupported": null,
+          "docker_image": "ghcr.io/tenstorrent/tt-inference-server/vllm-tt-metal-src-release-ubuntu-22.04-amd64:0.4.0-e95ffa5-48eba14",
+          "impl_id": "tt_transformers",
+          "version": "0.4.0",
+          "tool_call_parser": "hermes",
+          "reasoning_parser": "qwen3",
+          "override_tt_config": {
+            "trace_region_size": 54000000
+          },
+          "serve_overrides": null,
+          "serve_as": null,
+          "mesh_graph_desc": null,
+          "support_source": "spec",
+          "note": ""
+        },
+        "galaxy_t3k": {
+          "engines": [
+            "vLLM"
+          ],
+          "status": "FUNCTIONAL",
+          "max_context": 131072,
+          "supported": true,
+          "unsupported": null,
+          "docker_image": "ghcr.io/tenstorrent/tt-inference-server/vllm-tt-metal-src-release-ubuntu-22.04-amd64:0.4.0-e95ffa5-48eba14",
+          "impl_id": "tt_transformers",
+          "version": "0.4.0",
+          "tool_call_parser": "hermes",
+          "reasoning_parser": "qwen3",
+          "override_tt_config": {
+            "fabric_config": "FABRIC_1D"
+          },
+          "serve_overrides": null,
+          "serve_as": null,
+          "mesh_graph_desc": "../../tt-metal/tt_metal/fabric/mesh_graph_descriptors/t3k_mesh_graph_descriptor.textproto",
+          "support_source": "spec",
+          "note": ""
+        },
+        "galaxy": {
+          "engines": [
+            "vLLM"
+          ],
+          "status": "COMPLETE",
+          "max_context": 131072,
+          "supported": true,
+          "unsupported": null,
+          "docker_image": "ghcr.io/tenstorrent/tt-inference-server/vllm-tt-metal-src-release-ubuntu-22.04-amd64:0.21.0-bc4c4df-be7d805",
+          "impl_id": "qwen3_32b_galaxy",
+          "version": "0.21.0",
+          "tool_call_parser": "hermes",
+          "reasoning_parser": "qwen3",
+          "override_tt_config": {
+            "dispatch_core_axis": "col",
+            "sample_on_device_mode": "all",
+            "fabric_config": "FABRIC_1D_RING",
+            "worker_l1_size": 1344544,
+            "trace_region_size": 184915840
+          },
+          "serve_overrides": null,
+          "serve_as": null,
+          "mesh_graph_desc": null,
+          "support_source": "spec",
+          "note": ""
+        },
+        "p150x4": {
+          "engines": [
+            "vLLM"
+          ],
+          "status": "FUNCTIONAL",
+          "max_context": 131072,
+          "supported": true,
+          "unsupported": null,
+          "docker_image": "ghcr.io/tenstorrent/tt-inference-server/vllm-tt-metal-src-release-ubuntu-22.04-amd64:0.17.0-8c48a10-f52987a",
+          "impl_id": "tt_transformers",
+          "version": "0.17.0",
+          "tool_call_parser": "hermes",
+          "reasoning_parser": "qwen3",
+          "override_tt_config": {
+            "trace_region_size": 402653184
+          },
+          "serve_overrides": null,
+          "serve_as": "p300x2",
+          "mesh_graph_desc": null,
+          "support_source": "mesh-equivalent",
+          "note": ""
+        },
+        "p150x8": {
+          "engines": [
+            "vLLM"
+          ],
+          "status": "FUNCTIONAL",
+          "max_context": 131072,
+          "supported": true,
+          "unsupported": null,
+          "docker_image": "ghcr.io/tenstorrent/tt-inference-server/vllm-tt-metal-src-release-ubuntu-22.04-amd64:0.10.0-555f240-22be241",
+          "impl_id": "tt_transformers",
+          "version": "0.10.0",
+          "tool_call_parser": "hermes",
+          "reasoning_parser": "qwen3",
+          "override_tt_config": {
+            "trace_region_size": 61341696
+          },
+          "serve_overrides": null,
+          "serve_as": null,
+          "mesh_graph_desc": null,
+          "support_source": "spec",
+          "note": ""
+        },
+        "p300x2": {
+          "engines": [
+            "vLLM"
+          ],
+          "status": "FUNCTIONAL",
+          "max_context": 131072,
+          "supported": true,
+          "unsupported": null,
+          "docker_image": "ghcr.io/tenstorrent/tt-inference-server/vllm-tt-metal-src-release-ubuntu-22.04-amd64:0.17.0-8c48a10-f52987a",
+          "impl_id": "tt_transformers",
+          "version": "0.17.0",
+          "tool_call_parser": "hermes",
+          "reasoning_parser": "qwen3",
+          "override_tt_config": {
+            "trace_region_size": 402653184
+          },
+          "serve_overrides": null,
+          "serve_as": null,
+          "mesh_graph_desc": null,
+          "support_source": "spec",
+          "note": ""
+        },
+        "blackhole_galaxy": {
+          "engines": [
+            "vLLM"
+          ],
+          "status": "FUNCTIONAL",
+          "max_context": 131072,
+          "supported": true,
+          "unsupported": null,
+          "docker_image": "ghcr.io/tenstorrent/tt-inference-server/vllm-tt-metal-src-release-ubuntu-22.04-amd64:0.25.0-978f93b-a723030",
+          "impl_id": "qwen3_32b_galaxy",
+          "version": "0.25.0",
+          "tool_call_parser": "hermes",
+          "reasoning_parser": "qwen3",
+          "override_tt_config": {
+            "dispatch_core_axis": "col",
+            "sample_on_device_mode": "all",
+            "fabric_config": "FABRIC_2D_TORUS_XY",
+            "worker_l1_size": 1344544,
+            "trace_region_size": 184915840
+          },
+          "serve_overrides": null,
+          "serve_as": null,
+          "mesh_graph_desc": null,
+          "support_source": "spec",
+          "note": ""
+        }
+      },
+      "param_count": 32,
+      "min_disk_gb": 84,
+      "min_ram_gb": 80.0,
+      "cached": false,
+      "cache_size_bytes": null,
+      "backends": [
+        "inference-server",
+        "studio"
+      ],
+      "source": "tt-inference-server",
+      "type": "llm",
+      "verified": true
+    },
+    {
+      "name": "Qwen3-Embedding-0.6B",
+      "hf_repo": "Qwen/Qwen3-Embedding-0.6B",
+      "model_type": "embedding",
+      "engines": [
+        "forge"
+      ],
+      "tt_model_id": "Qwen3-Embedding-0.6B",
+      "hardware": [
+        "p300x2"
+      ],
+      "devices": {
+        "p300x2": {
+          "engines": [
+            "forge"
+          ],
+          "status": "EXPERIMENTAL",
+          "max_context": 65536,
+          "supported": true,
+          "unsupported": null,
+          "docker_image": "ghcr.io/tenstorrent/tt-media-inference-server-forge:0.20.0-de59f8a",
+          "impl_id": "forge_vllm_plugin",
+          "version": "0.20.0",
+          "tool_call_parser": null,
+          "reasoning_parser": null,
+          "override_tt_config": null,
+          "serve_overrides": null,
+          "serve_as": null,
+          "mesh_graph_desc": "/home/container_app_user/app/server/venv-worker/lib/python3.12/site-packages/pjrt_plugin_tt/tt-metal/tt_metal/fabric/mesh_graph_descriptors/p150_mesh_graph_descriptor.textproto",
+          "support_source": "spec",
+          "note": ""
+        }
+      },
+      "param_count": 0,
+      "min_disk_gb": 15,
+      "min_ram_gb": 6.0,
+      "cached": false,
+      "cache_size_bytes": null,
+      "backends": [
+        "inference-server",
+        "studio"
+      ],
+      "source": "tt-inference-server",
+      "type": "embedding",
+      "verified": true
+    },
+    {
+      "name": "Qwen3-Embedding-4B",
+      "hf_repo": "Qwen/Qwen3-Embedding-4B",
+      "model_type": "embedding",
+      "engines": [
+        "forge"
+      ],
+      "tt_model_id": "Qwen3-Embedding-4B",
+      "hardware": [
+        "p300x2"
+      ],
+      "devices": {
+        "p300x2": {
+          "engines": [
+            "forge"
+          ],
+          "status": "EXPERIMENTAL",
+          "max_context": 65536,
+          "supported": true,
+          "unsupported": null,
+          "docker_image": "ghcr.io/tenstorrent/tt-media-inference-server-forge:0.20.0-de59f8a",
+          "impl_id": "forge_vllm_plugin",
+          "version": "0.20.0",
+          "tool_call_parser": null,
+          "reasoning_parser": null,
+          "override_tt_config": null,
+          "serve_overrides": null,
+          "serve_as": null,
+          "mesh_graph_desc": "/home/container_app_user/app/server/venv-worker/lib/python3.12/site-packages/pjrt_plugin_tt/tt-metal/tt_metal/fabric/mesh_graph_descriptors/p150_mesh_graph_descriptor.textproto",
+          "support_source": "spec",
+          "note": ""
+        }
+      },
+      "param_count": 4,
+      "min_disk_gb": 15,
+      "min_ram_gb": 6.0,
+      "cached": false,
+      "cache_size_bytes": null,
+      "backends": [
+        "inference-server",
+        "studio"
+      ],
+      "source": "tt-inference-server",
+      "type": "embedding",
+      "verified": true
+    },
+    {
+      "name": "Qwen3.5-27B",
+      "hf_repo": "Qwen/Qwen3.5-27B",
+      "model_type": "llm",
+      "engines": [
+        "vLLM"
+      ],
+      "tt_model_id": "Qwen3.5-27B",
+      "hardware": [
+        "p150x4",
+        "p300x2"
+      ],
+      "devices": {
+        "p150x4": {
+          "engines": [
+            "vLLM"
+          ],
+          "status": "EXPERIMENTAL",
+          "max_context": 262144,
+          "supported": true,
+          "unsupported": null,
+          "docker_image": "ghcr.io/tenstorrent/tt-inference-server/vllm-tt-metal-src-release-ubuntu-22.04-amd64:0.26.0-09acccb-6098002",
+          "impl_id": "qwen36_blackhole",
+          "version": "0.26.0",
+          "tool_call_parser": "qwen3_coder",
+          "reasoning_parser": "qwen3",
+          "override_tt_config": {
+            "fabric_config": "FABRIC_1D",
+            "trace_region_size": 1073741824,
+            "l1_small_size": 24576,
+            "sample_on_device_mode": "decode_only"
+          },
+          "serve_overrides": null,
+          "serve_as": null,
+          "mesh_graph_desc": null,
+          "support_source": "spec",
+          "note": ""
+        },
+        "p300x2": {
+          "engines": [
+            "vLLM"
+          ],
+          "status": "EXPERIMENTAL",
+          "max_context": 262144,
+          "supported": true,
+          "unsupported": null,
+          "docker_image": "ghcr.io/tenstorrent/tt-inference-server/vllm-tt-metal-src-release-ubuntu-22.04-amd64:0.26.0-09acccb-6098002",
+          "impl_id": "qwen36_blackhole",
+          "version": "0.26.0",
+          "tool_call_parser": "qwen3_coder",
+          "reasoning_parser": "qwen3",
+          "override_tt_config": {
+            "fabric_config": "FABRIC_1D",
+            "trace_region_size": 1073741824,
+            "l1_small_size": 24576,
+            "sample_on_device_mode": "decode_only"
+          },
+          "serve_overrides": null,
+          "serve_as": "p150x4",
+          "mesh_graph_desc": null,
+          "support_source": "mesh-equivalent",
+          "note": ""
+        }
+      },
+      "param_count": 27,
+      "min_disk_gb": 74,
+      "min_ram_gb": 67.5,
+      "cached": false,
+      "cache_size_bytes": null,
+      "backends": [
+        "inference-server",
+        "studio"
+      ],
+      "source": "tt-inference-server",
+      "type": "llm",
+      "verified": true
+    },
+    {
+      "name": "Qwen3.5-9B",
+      "hf_repo": "Qwen/Qwen3.5-9B",
+      "model_type": "llm",
+      "engines": [
+        "vLLM"
+      ],
+      "tt_model_id": null,
+      "hardware": [
+        "p150",
+        "p300cx4"
+      ],
+      "devices": {
+        "p150": {
+          "engines": [
+            "vLLM"
+          ],
+          "status": "EXPERIMENTAL",
+          "max_context": null,
+          "supported": true,
+          "unsupported": null,
+          "docker_image": null,
+          "impl_id": null,
+          "version": null,
+          "tool_call_parser": null,
+          "reasoning_parser": null,
+          "override_tt_config": null,
+          "serve_overrides": null,
+          "serve_as": null,
+          "mesh_graph_desc": null,
+          "support_source": "spec",
+          "note": ""
+        },
+        "p300x2": {
+          "engines": [
+            "vLLM"
+          ],
+          "status": "EXPERIMENTAL",
+          "max_context": null,
+          "supported": true,
+          "unsupported": null,
+          "docker_image": null,
+          "impl_id": null,
+          "version": null,
+          "tool_call_parser": null,
+          "reasoning_parser": null,
+          "override_tt_config": null,
+          "serve_overrides": null,
+          "serve_as": null,
+          "mesh_graph_desc": null,
+          "support_source": "single-chip",
+          "note": "single-chip model; studio runs it on one chip of the board"
+        },
+        "p300cx4": {
+          "engines": [
+            "vLLM"
+          ],
+          "status": "EXPERIMENTAL",
+          "max_context": null,
+          "supported": true,
+          "unsupported": null,
+          "docker_image": null,
+          "impl_id": null,
+          "version": null,
+          "tool_call_parser": null,
+          "reasoning_parser": null,
+          "override_tt_config": null,
+          "serve_overrides": null,
+          "serve_as": null,
+          "mesh_graph_desc": null,
+          "support_source": "single-chip",
+          "note": "single-chip model; studio runs it on one chip of the board"
+        },
+        "p150x4": {
+          "engines": [
+            "vLLM"
+          ],
+          "status": "EXPERIMENTAL",
+          "max_context": null,
+          "supported": true,
+          "unsupported": null,
+          "docker_image": null,
+          "impl_id": null,
+          "version": null,
+          "tool_call_parser": null,
+          "reasoning_parser": null,
+          "override_tt_config": null,
+          "serve_overrides": null,
+          "serve_as": null,
+          "mesh_graph_desc": null,
+          "support_source": "single-chip",
+          "note": "single-chip model; studio runs it on one chip of the board"
+        },
+        "p150x8": {
+          "engines": [
+            "vLLM"
+          ],
+          "status": "EXPERIMENTAL",
+          "max_context": null,
+          "supported": true,
+          "unsupported": null,
+          "docker_image": null,
+          "impl_id": null,
+          "version": null,
+          "tool_call_parser": null,
+          "reasoning_parser": null,
+          "override_tt_config": null,
+          "serve_overrides": null,
+          "serve_as": null,
+          "mesh_graph_desc": null,
+          "support_source": "single-chip",
+          "note": "single-chip model; studio runs it on one chip of the board"
+        }
+      },
+      "param_count": 9,
+      "min_disk_gb": null,
+      "min_ram_gb": null,
+      "cached": false,
+      "cache_size_bytes": null,
+      "backends": [
+        "studio"
+      ],
+      "source": "tt-studio",
+      "type": "llm",
+      "verified": true
+    },
+    {
+      "name": "Qwen3.6-27B",
+      "hf_repo": "Qwen/Qwen3.6-27B",
+      "model_type": "llm",
+      "engines": [
+        "vLLM"
+      ],
+      "tt_model_id": "Qwen3.6-27B",
+      "hardware": [
+        "p150x4",
+        "p300x2"
+      ],
+      "devices": {
+        "p150x4": {
+          "engines": [
+            "vLLM"
+          ],
+          "status": "EXPERIMENTAL",
+          "max_context": 262144,
+          "supported": true,
+          "unsupported": null,
+          "docker_image": "ghcr.io/tenstorrent/tt-inference-server/vllm-tt-metal-src-release-ubuntu-22.04-amd64:0.26.0-09acccb-6098002",
+          "impl_id": "qwen36_blackhole",
+          "version": "0.26.0",
+          "tool_call_parser": "qwen3_coder",
+          "reasoning_parser": "qwen3",
+          "override_tt_config": {
+            "fabric_config": "FABRIC_1D",
+            "trace_region_size": 1073741824,
+            "l1_small_size": 24576,
+            "sample_on_device_mode": "decode_only"
+          },
+          "serve_overrides": null,
+          "serve_as": null,
+          "mesh_graph_desc": null,
+          "support_source": "spec",
+          "note": ""
+        },
+        "p300x2": {
+          "engines": [
+            "vLLM"
+          ],
+          "status": "EXPERIMENTAL",
+          "max_context": 262144,
+          "supported": true,
+          "unsupported": null,
+          "docker_image": "ghcr.io/tenstorrent/tt-inference-server/vllm-tt-metal-src-release-ubuntu-22.04-amd64:0.20.0-de59f8a-03fa3af",
+          "impl_id": "qwen36_blackhole",
+          "version": "0.20.0",
+          "tool_call_parser": "qwen3_coder",
+          "reasoning_parser": "qwen3",
+          "override_tt_config": {
+            "fabric_config": "FABRIC_1D",
+            "trace_region_size": 1073741824,
+            "l1_small_size": 24576,
+            "sample_on_device_mode": "decode_only"
+          },
+          "serve_overrides": null,
+          "serve_as": null,
+          "mesh_graph_desc": "../../tt-metal/tt_metal/fabric/mesh_graph_descriptors/p300_x2_mesh_graph_descriptor.textproto",
+          "support_source": "spec",
+          "note": ""
+        }
+      },
+      "param_count": 27,
+      "min_disk_gb": 74,
+      "min_ram_gb": 67.5,
+      "cached": false,
+      "cache_size_bytes": null,
+      "backends": [
+        "inference-server",
+        "studio"
+      ],
+      "source": "tt-inference-server",
+      "type": "llm",
+      "verified": true
+    },
+    {
+      "name": "Qwen3.8-27B",
+      "hf_repo": "Qwen/Qwen3.8-27B",
+      "model_type": "llm",
+      "engines": [
+        "vLLM"
+      ],
+      "tt_model_id": "Qwen3.8-27B",
+      "hardware": [
+        "p150x4",
+        "p300x2"
+      ],
+      "devices": {
+        "p150x4": {
+          "engines": [
+            "vLLM"
+          ],
+          "status": "COMPLETE",
+          "max_context": 262144,
+          "supported": true,
+          "unsupported": null,
+          "docker_image": "ghcr.io/tenstorrent/tt-inference-server/vllm-tt-metal-src-release-ubuntu-22.04-amd64:0.25.0-978f93b-a723030",
+          "impl_id": "qwen38_27b_qb2",
+          "version": "0.25.0",
+          "tool_call_parser": "qwen3_coder",
+          "reasoning_parser": "qwen3",
+          "override_tt_config": {
+            "fabric_config": "FABRIC_1D_RING",
+            "fabric_max_packet_payload_size_bytes": 8192,
+            "l1_small_size": 24576,
+            "sample_on_device_mode": "all",
+            "trace_mode": "decode_only",
+            "trace_region_size": 134217728
+          },
+          "serve_overrides": null,
+          "serve_as": "p300x2",
+          "mesh_graph_desc": "../../tt-metal/tt_metal/fabric/mesh_graph_descriptors/p300_x2_mesh_graph_descriptor.textproto",
+          "support_source": "mesh-equivalent",
+          "note": ""
+        },
+        "p300x2": {
+          "engines": [
+            "vLLM"
+          ],
+          "status": "COMPLETE",
+          "max_context": 262144,
+          "supported": true,
+          "unsupported": null,
+          "docker_image": "ghcr.io/tenstorrent/tt-inference-server/vllm-tt-metal-src-release-ubuntu-22.04-amd64:0.25.0-978f93b-a723030",
+          "impl_id": "qwen38_27b_qb2",
+          "version": "0.25.0",
+          "tool_call_parser": "qwen3_coder",
+          "reasoning_parser": "qwen3",
+          "override_tt_config": {
+            "fabric_config": "FABRIC_1D_RING",
+            "fabric_max_packet_payload_size_bytes": 8192,
+            "l1_small_size": 24576,
+            "sample_on_device_mode": "all",
+            "trace_mode": "decode_only",
+            "trace_region_size": 134217728
+          },
+          "serve_overrides": null,
+          "serve_as": null,
+          "mesh_graph_desc": "../../tt-metal/tt_metal/fabric/mesh_graph_descriptors/p300_x2_mesh_graph_descriptor.textproto",
+          "support_source": "spec",
+          "note": ""
+        }
+      },
+      "param_count": 27,
+      "min_disk_gb": 74,
+      "min_ram_gb": 67.5,
+      "cached": false,
+      "cache_size_bytes": null,
+      "backends": [
+        "inference-server",
+        "studio"
+      ],
+      "source": "tt-inference-server",
+      "type": "llm",
+      "verified": true
+    },
+    {
+      "name": "raahemnabeel/glm-4.5-air",
+      "source": "HuggingFace",
+      "kind": "container",
+      "engine": "vllm-plugin",
+      "arch": [
+        "blackhole"
+      ],
+      "hardware": [
+        "p150x4",
+        "p300x2"
+      ],
+      "downloads": null,
+      "installed": false,
+      "weights_repo": null,
+      "weights_bytes": null,
+      "verified": true,
+      "copy_of": null,
+      "type": null,
+      "engines": [
+        "vllm-plugin"
+      ],
+      "cached": false,
+      "cache_size_bytes": null,
+      "backends": [
+        "tt-model"
+      ]
+    },
+    {
+      "name": "raahemnabeel/hy4-flash",
+      "source": "HuggingFace",
+      "kind": "container",
+      "engine": "vllm-plugin",
+      "arch": [
+        "blackhole"
+      ],
+      "hardware": [
+        "p300x2"
+      ],
+      "downloads": 0,
+      "installed": false,
+      "weights_repo": null,
+      "weights_bytes": null,
+      "verified": false,
+      "copy_of": null,
+      "type": null,
+      "engines": [
+        "vllm-plugin"
+      ],
+      "cached": false,
+      "cache_size_bytes": null,
+      "backends": [
+        "tt-model"
+      ]
+    },
+    {
+      "name": "raahemnabeel/inkling-2-mini",
+      "source": "HuggingFace",
+      "kind": "container",
+      "engine": "vllm-plugin",
+      "arch": [
+        "blackhole"
+      ],
+      "hardware": [
+        "p150",
+        "p150x2",
+        "p150x4",
+        "p300",
+        "p300x2"
+      ],
+      "downloads": 0,
+      "installed": false,
+      "weights_repo": null,
+      "weights_bytes": null,
+      "verified": false,
+      "copy_of": null,
+      "type": null,
+      "engines": [
+        "vllm-plugin"
+      ],
+      "cached": false,
+      "cache_size_bytes": null,
+      "backends": [
+        "tt-model"
+      ]
+    },
+    {
+      "name": "raahemnabeel/inkling-small-hybrid-qb2",
+      "source": "HuggingFace",
+      "kind": "container",
+      "engine": "vllm-plugin",
+      "arch": [
+        "blackhole"
+      ],
+      "hardware": [
+        "p300x2"
+      ],
+      "downloads": 0,
+      "installed": false,
+      "weights_repo": null,
+      "weights_bytes": null,
+      "verified": false,
+      "copy_of": null,
+      "type": null,
+      "engines": [
+        "vllm-plugin"
+      ],
+      "cached": false,
+      "cache_size_bytes": null,
+      "backends": [
+        "tt-model"
+      ]
+    },
+    {
+      "name": "raahemnabeel/minimax-m2.7-hybrid-qb2",
+      "source": "HuggingFace",
+      "kind": "container",
+      "engine": "vllm-plugin",
+      "arch": [
+        "blackhole"
+      ],
+      "hardware": [
+        "p150x4",
+        "p300x2"
+      ],
+      "downloads": 0,
+      "installed": false,
+      "weights_repo": null,
+      "weights_bytes": null,
+      "verified": false,
+      "copy_of": null,
+      "type": null,
+      "engines": [
+        "vllm-plugin"
+      ],
+      "cached": false,
+      "cache_size_bytes": null,
+      "backends": [
+        "tt-model"
+      ]
+    },
+    {
+      "name": "raahemnabeel/mira-sft-35b-a3b",
+      "source": "HuggingFace",
+      "kind": "container",
+      "engine": "vllm-plugin",
+      "arch": [
+        "blackhole"
+      ],
+      "hardware": [
+        "p100",
+        "p150",
+        "p150x2",
+        "p150x4",
+        "p300",
+        "p300x2"
+      ],
+      "downloads": 0,
+      "installed": false,
+      "weights_repo": null,
+      "weights_bytes": null,
+      "verified": false,
+      "copy_of": null,
+      "type": null,
+      "engines": [
+        "vllm-plugin"
+      ],
+      "cached": false,
+      "cache_size_bytes": null,
+      "backends": [
+        "tt-model"
+      ]
+    },
+    {
+      "name": "raahemnabeel/mirothinker-1.7-mini",
+      "source": "HuggingFace",
+      "kind": "container",
+      "engine": "vllm-plugin",
+      "arch": [
+        "blackhole"
+      ],
+      "hardware": [
+        "p150",
+        "p150x2",
+        "p150x4",
+        "p300",
+        "p300x2"
+      ],
+      "downloads": 0,
+      "installed": false,
+      "weights_repo": null,
+      "weights_bytes": null,
+      "verified": false,
+      "copy_of": null,
+      "type": null,
+      "engines": [
+        "vllm-plugin"
+      ],
+      "cached": false,
+      "cache_size_bytes": null,
+      "backends": [
+        "tt-model"
+      ]
+    },
+    {
+      "name": "raahemnabeel/ornith-1.5-122b",
+      "source": "HuggingFace",
+      "kind": "container",
+      "engine": "vllm-plugin",
+      "arch": [
+        "blackhole"
+      ],
+      "hardware": [
+        "p150x4",
+        "p300x2"
+      ],
+      "downloads": 0,
+      "installed": false,
+      "weights_repo": null,
+      "weights_bytes": null,
+      "verified": false,
+      "copy_of": null,
+      "type": null,
+      "engines": [
+        "vllm-plugin"
+      ],
+      "cached": false,
+      "cache_size_bytes": null,
+      "backends": [
+        "tt-model"
+      ]
+    },
+    {
+      "name": "raahemnabeel/ornith-1.5-35b-a3b",
+      "source": "HuggingFace",
+      "kind": "container",
+      "engine": "vllm-plugin",
+      "arch": [
+        "blackhole"
+      ],
+      "hardware": [
+        "p100",
+        "p150",
+        "p300x2"
+      ],
+      "downloads": null,
+      "installed": false,
+      "weights_repo": null,
+      "weights_bytes": null,
+      "verified": true,
+      "copy_of": null,
+      "type": null,
+      "engines": [
+        "vllm-plugin"
+      ],
+      "cached": false,
+      "cache_size_bytes": null,
+      "backends": [
+        "tt-model"
+      ]
+    },
+    {
+      "name": "raahemnabeel/ornith-1.5-397b-hybrid-qb2",
+      "source": "HuggingFace",
+      "kind": "container",
+      "engine": "vllm-plugin",
+      "arch": [
+        "blackhole"
+      ],
+      "hardware": [
+        "p300x2"
+      ],
+      "downloads": 0,
+      "installed": false,
+      "weights_repo": null,
+      "weights_bytes": null,
+      "verified": false,
+      "copy_of": null,
+      "type": null,
+      "engines": [
+        "vllm-plugin"
+      ],
+      "cached": false,
+      "cache_size_bytes": null,
+      "backends": [
+        "tt-model"
+      ]
+    },
+    {
+      "name": "raahemnabeel/quest-35b-rl",
+      "source": "HuggingFace",
+      "kind": "container",
+      "engine": "vllm-plugin",
+      "arch": [
+        "blackhole"
+      ],
+      "hardware": [
+        "p100",
+        "p150",
+        "p150x2",
+        "p150x4",
+        "p300",
+        "p300x2"
+      ],
+      "downloads": 0,
+      "installed": false,
+      "weights_repo": null,
+      "weights_bytes": null,
+      "verified": false,
+      "copy_of": null,
+      "type": null,
+      "engines": [
+        "vllm-plugin"
+      ],
+      "cached": false,
+      "cache_size_bytes": null,
+      "backends": [
+        "tt-model"
+      ]
+    },
+    {
+      "name": "raahemnabeel/qwen3-5-122b-a10b",
+      "source": "HuggingFace",
+      "kind": "container",
+      "engine": "vllm-plugin",
+      "arch": [
+        "blackhole"
+      ],
+      "hardware": [
+        "p150x4",
+        "p300x2"
+      ],
+      "downloads": null,
+      "installed": false,
+      "weights_repo": null,
+      "weights_bytes": null,
+      "verified": true,
+      "copy_of": null,
+      "type": null,
+      "engines": [
+        "vllm-plugin"
+      ],
+      "cached": false,
+      "cache_size_bytes": null,
+      "backends": [
+        "tt-model"
+      ]
+    },
+    {
+      "name": "raahemnabeel/qwen3-coder-30b-a3b",
+      "source": "HuggingFace",
+      "kind": "container",
+      "engine": "vllm-plugin",
+      "arch": [
+        "blackhole"
+      ],
+      "hardware": [
+        "p150x4",
+        "p300x2"
+      ],
+      "downloads": null,
+      "installed": false,
+      "weights_repo": null,
+      "weights_bytes": null,
+      "verified": true,
+      "copy_of": null,
+      "type": null,
+      "engines": [
+        "vllm-plugin"
+      ],
+      "cached": false,
+      "cache_size_bytes": null,
+      "backends": [
+        "tt-model"
+      ]
+    },
+    {
+      "name": "raahemnabeel/qwen3-coder-next",
+      "source": "HuggingFace",
+      "kind": "container",
+      "engine": "vllm-plugin",
+      "arch": [
+        "blackhole"
+      ],
+      "hardware": [
+        "p150x2",
+        "p150x4",
+        "p300",
+        "p300x2"
+      ],
+      "downloads": null,
+      "installed": false,
+      "weights_repo": null,
+      "weights_bytes": null,
+      "verified": true,
+      "copy_of": null,
+      "type": null,
+      "engines": [
+        "vllm-plugin"
+      ],
+      "cached": false,
+      "cache_size_bytes": null,
+      "backends": [
+        "tt-model"
+      ]
+    },
+    {
+      "name": "raahemnabeel/qwen3-reranker-4b",
+      "source": "HuggingFace",
+      "kind": "container",
+      "engine": "tt-dit-server",
+      "arch": [
+        "blackhole"
+      ],
+      "hardware": [
+        "p150",
+        "p150x2",
+        "p150x4",
+        "p300",
+        "p300x2"
+      ],
+      "downloads": 0,
+      "installed": false,
+      "weights_repo": null,
+      "weights_bytes": null,
+      "verified": false,
+      "copy_of": null,
+      "type": null,
+      "engines": [
+        "tt-dit-server"
+      ],
+      "cached": false,
+      "cache_size_bytes": null,
+      "backends": [
+        "tt-model"
+      ]
+    },
+    {
+      "name": "raahemnabeel/qwen3-vl-embedding-8b",
+      "source": "HuggingFace",
+      "kind": "container",
+      "engine": "tt-dit-server",
+      "arch": [
+        "blackhole"
+      ],
+      "hardware": [
+        "p150",
+        "p150x2",
+        "p150x4",
+        "p300",
+        "p300x2"
+      ],
+      "downloads": 0,
+      "installed": false,
+      "weights_repo": null,
+      "weights_bytes": null,
+      "verified": false,
+      "copy_of": null,
+      "type": null,
+      "engines": [
+        "tt-dit-server"
+      ],
+      "cached": false,
+      "cache_size_bytes": null,
+      "backends": [
+        "tt-model"
+      ]
+    },
+    {
+      "name": "raahemnabeel/qwen3-vl-reranker-8b",
+      "source": "HuggingFace",
+      "kind": "container",
+      "engine": "tt-dit-server",
+      "arch": [
+        "blackhole"
+      ],
+      "hardware": [
+        "p150",
+        "p150x2",
+        "p150x4",
+        "p300",
+        "p300x2"
+      ],
+      "downloads": 0,
+      "installed": false,
+      "weights_repo": null,
+      "weights_bytes": null,
+      "verified": false,
+      "copy_of": null,
+      "type": null,
+      "engines": [
+        "tt-dit-server"
+      ],
+      "cached": false,
+      "cache_size_bytes": null,
+      "backends": [
+        "tt-model"
+      ]
+    },
+    {
+      "name": "raahemnabeel/tongyi-deepresearch-30b-a3b",
+      "source": "HuggingFace",
+      "kind": "container",
+      "engine": "vllm-plugin",
+      "arch": [
+        "blackhole"
+      ],
+      "hardware": [
+        "p150",
+        "p150x2",
+        "p150x4",
+        "p300",
+        "p300x2"
+      ],
+      "downloads": 0,
+      "installed": false,
+      "weights_repo": null,
+      "weights_bytes": null,
+      "verified": false,
+      "copy_of": null,
+      "type": null,
+      "engines": [
+        "vllm-plugin"
+      ],
+      "cached": false,
+      "cache_size_bytes": null,
+      "backends": [
+        "tt-model"
+      ]
+    },
+    {
+      "name": "rothgar/deepseek-v4.1-flash-p300x2",
+      "source": "HuggingFace",
+      "kind": "container",
+      "engine": "tt-dit-server",
+      "arch": [
+        "blackhole"
+      ],
+      "hardware": [
+        "p300x2"
+      ],
+      "downloads": 0,
+      "installed": false,
+      "weights_repo": null,
+      "weights_bytes": null,
+      "verified": false,
+      "copy_of": null,
+      "type": null,
+      "engines": [
+        "tt-dit-server"
+      ],
+      "cached": false,
+      "cache_size_bytes": null,
+      "backends": [
+        "tt-model"
+      ]
+    },
+    {
+      "name": "rothgar/qwen3.6-35b-a3b-p300x2",
+      "source": "HuggingFace",
+      "kind": "container",
+      "engine": "vllm-plugin",
+      "arch": [
+        "blackhole"
+      ],
+      "hardware": [
+        "p150",
+        "p150x2",
+        "p150x4",
+        "p300",
+        "p300x2"
+      ],
+      "downloads": 0,
+      "installed": false,
+      "weights_repo": null,
+      "weights_bytes": null,
+      "verified": false,
+      "copy_of": null,
+      "type": null,
+      "engines": [
+        "vllm-plugin"
+      ],
+      "cached": false,
+      "cache_size_bytes": null,
+      "backends": [
+        "tt-model"
+      ]
+    },
+    {
+      "name": "sjettTT/qwen3.8-flash-next_p150x4",
+      "source": "HuggingFace",
+      "kind": "container",
+      "engine": "tt-dit-server",
+      "arch": [
+        "blackhole"
+      ],
+      "hardware": [
+        "p150x4",
+        "p300x2"
+      ],
+      "downloads": null,
+      "installed": false,
+      "weights_repo": null,
+      "weights_bytes": null,
+      "verified": true,
+      "copy_of": null,
+      "type": null,
+      "engines": [
+        "tt-dit-server"
+      ],
+      "cached": false,
+      "cache_size_bytes": null,
+      "backends": [
+        "tt-model"
+      ]
+    },
+    {
+      "name": "speecht5_tts",
+      "hf_repo": "microsoft/speecht5_tts",
+      "model_type": "text_to_speech",
+      "engines": [
+        "media"
+      ],
+      "tt_model_id": "speecht5_tts",
+      "hardware": [
+        "p150"
+      ],
+      "devices": {
+        "p150": {
+          "engines": [
+            "media"
+          ],
+          "status": "EXPERIMENTAL",
+          "max_context": 65536,
+          "supported": true,
+          "unsupported": null,
+          "docker_image": "ghcr.io/tenstorrent/tt-media-inference-server:0.15.0-25891d3",
+          "impl_id": "speecht5_tts",
+          "version": "0.15.0",
+          "tool_call_parser": null,
+          "reasoning_parser": null,
+          "override_tt_config": null,
+          "serve_overrides": null,
+          "serve_as": null,
+          "mesh_graph_desc": "../../tt-metal/tt_metal/fabric/mesh_graph_descriptors/p150_mesh_graph_descriptor.textproto",
+          "support_source": "spec",
+          "note": ""
+        },
+        "p150x4": {
+          "engines": [
+            "media"
+          ],
+          "status": "EXPERIMENTAL",
+          "max_context": 65536,
+          "supported": true,
+          "unsupported": null,
+          "docker_image": "ghcr.io/tenstorrent/tt-media-inference-server:0.15.0-25891d3",
+          "impl_id": "speecht5_tts",
+          "version": "0.15.0",
+          "tool_call_parser": null,
+          "reasoning_parser": null,
+          "override_tt_config": null,
+          "serve_overrides": null,
+          "serve_as": "p150",
+          "mesh_graph_desc": "../../tt-metal/tt_metal/fabric/mesh_graph_descriptors/p150_mesh_graph_descriptor.textproto",
+          "support_source": "single-chip",
+          "note": ""
+        },
+        "p300x2": {
+          "engines": [
+            "media"
+          ],
+          "status": "EXPERIMENTAL",
+          "max_context": 65536,
+          "supported": true,
+          "unsupported": null,
+          "docker_image": "ghcr.io/tenstorrent/tt-media-inference-server:0.15.0-25891d3",
+          "impl_id": "speecht5_tts",
+          "version": "0.15.0",
+          "tool_call_parser": null,
+          "reasoning_parser": null,
+          "override_tt_config": null,
+          "serve_overrides": null,
+          "serve_as": null,
+          "mesh_graph_desc": "../../tt-metal/tt_metal/fabric/mesh_graph_descriptors/p300_x2_mesh_graph_descriptor.textproto",
+          "support_source": "spec",
+          "note": ""
+        }
+      },
+      "param_count": null,
+      "min_disk_gb": 15,
+      "min_ram_gb": 6.0,
+      "cached": false,
+      "cache_size_bytes": null,
+      "backends": [
+        "inference-server",
+        "studio"
+      ],
+      "source": "tt-inference-server",
+      "type": "text_to_speech",
+      "verified": true
+    },
+    {
+      "name": "stisiTT/flux2-dev-qb2",
+      "source": "HuggingFace",
+      "kind": "container",
+      "engine": "tt-dit-server",
+      "arch": [
+        "blackhole"
+      ],
+      "hardware": [
+        "p300x2"
+      ],
+      "downloads": null,
+      "installed": false,
+      "weights_repo": null,
+      "weights_bytes": null,
+      "verified": true,
+      "copy_of": null,
+      "type": null,
+      "engines": [
+        "tt-dit-server"
+      ],
+      "cached": false,
+      "cache_size_bytes": null,
+      "backends": [
+        "tt-model"
+      ]
+    },
+    {
+      "name": "stisiTT/gemma-4-12b-it-p150",
+      "source": "HuggingFace",
+      "kind": "container",
+      "engine": "vllm-plugin",
+      "arch": [
+        "blackhole"
+      ],
+      "hardware": [
+        "p100",
+        "p150"
+      ],
+      "downloads": null,
+      "installed": true,
+      "weights_repo": "google/gemma-4-12B-it",
+      "weights_bytes": null,
+      "verified": true,
+      "copy_of": null,
+      "type": null,
+      "engines": [
+        "vllm-plugin"
+      ],
+      "cached": false,
+      "cache_size_bytes": null,
+      "backends": [
+        "tt-model"
+      ]
+    },
+    {
+      "name": "stisiTT/gemma-4-12b-it-p150",
+      "source": "local",
+      "kind": "container",
+      "engine": "vllm-plugin",
+      "arch": [
+        "blackhole"
+      ],
+      "hardware": [
+        "p100",
+        "p150"
+      ],
+      "downloads": null,
+      "installed": true,
+      "weights_repo": "google/gemma-4-12B-it",
+      "weights_bytes": null,
+      "verified": true,
+      "copy_of": null,
+      "type": null,
+      "engines": [
+        "vllm-plugin"
+      ],
+      "cached": false,
+      "cache_size_bytes": null,
+      "backends": [
+        "tt-model"
+      ]
+    },
+    {
+      "name": "stisiTT/llama-3.2-3b-blackhole-v51",
+      "source": "HuggingFace",
+      "kind": "container",
+      "engine": "vllm-plugin",
+      "arch": [
+        "blackhole"
+      ],
+      "hardware": [
+        "p100",
+        "p150"
+      ],
+      "downloads": null,
+      "installed": false,
+      "weights_repo": null,
+      "weights_bytes": null,
+      "verified": true,
+      "copy_of": null,
+      "type": null,
+      "engines": [
+        "vllm-plugin"
+      ],
+      "cached": false,
+      "cache_size_bytes": null,
+      "backends": [
+        "tt-model"
+      ]
+    },
+    {
+      "name": "stisiTT/smollm2-135m-instruct-p150",
+      "source": "HuggingFace",
+      "kind": "container",
+      "engine": "vllm-plugin",
+      "arch": [
+        "blackhole"
+      ],
+      "hardware": [
+        "p100",
+        "p150"
+      ],
+      "downloads": null,
+      "installed": true,
+      "weights_repo": "HuggingFaceTB/SmolLM2-135M-Instruct",
+      "weights_bytes": 1832693206,
+      "verified": true,
+      "copy_of": null,
+      "type": null,
+      "engines": [
+        "vllm-plugin"
+      ],
+      "cached": true,
+      "cache_size_bytes": 1832693206,
+      "backends": [
+        "tt-model"
+      ]
+    },
+    {
+      "name": "stisiTT/smollm2-135m-instruct-p150",
+      "source": "local",
+      "kind": "container",
+      "engine": "vllm-plugin",
+      "arch": [
+        "blackhole"
+      ],
+      "hardware": [
+        "p100",
+        "p150"
+      ],
+      "downloads": null,
+      "installed": true,
+      "weights_repo": "HuggingFaceTB/SmolLM2-135M-Instruct",
+      "weights_bytes": 1832693206,
+      "verified": true,
+      "copy_of": null,
+      "type": null,
+      "engines": [
+        "vllm-plugin"
+      ],
+      "cached": true,
+      "cache_size_bytes": 1832693206,
+      "backends": [
+        "tt-model"
+      ]
+    },
+    {
+      "name": "tomo-o/elyza-thinking-1.0-llm-jp-4-33b-p300x2",
+      "source": "HuggingFace",
+      "kind": "container",
+      "engine": "vllm-plugin",
+      "arch": [
+        "blackhole"
+      ],
+      "hardware": [
+        "p300x2"
+      ],
+      "downloads": 0,
+      "installed": false,
+      "weights_repo": null,
+      "weights_bytes": null,
+      "verified": false,
+      "copy_of": null,
+      "type": null,
+      "engines": [
+        "vllm-plugin"
+      ],
+      "cached": false,
+      "cache_size_bytes": null,
+      "backends": [
+        "tt-model"
+      ]
+    },
+    {
+      "name": "tomo-o/elyza-thinking-1.0-llm-jp-4-33b-p300x2-fast",
+      "source": "HuggingFace",
+      "kind": "container",
+      "engine": "vllm-plugin",
+      "arch": [
+        "blackhole"
+      ],
+      "hardware": [
+        "p300x2"
+      ],
+      "downloads": 0,
+      "installed": false,
+      "weights_repo": null,
+      "weights_bytes": null,
+      "verified": false,
+      "copy_of": null,
+      "type": null,
+      "engines": [
+        "vllm-plugin"
+      ],
+      "cached": false,
+      "cache_size_bytes": null,
+      "backends": [
+        "tt-model"
+      ]
+    },
+    {
+      "name": "tomo-o/llm-jp-4-33b-thinking-p300x2",
+      "source": "HuggingFace",
+      "kind": "container",
+      "engine": "vllm-plugin",
+      "arch": [
+        "blackhole"
+      ],
+      "hardware": [
+        "p300x2"
+      ],
+      "downloads": 0,
+      "installed": false,
+      "weights_repo": null,
+      "weights_bytes": null,
+      "verified": false,
+      "copy_of": null,
+      "type": null,
+      "engines": [
+        "vllm-plugin"
+      ],
+      "cached": false,
+      "cache_size_bytes": null,
+      "backends": [
+        "tt-model"
+      ]
+    },
+    {
+      "name": "tomo-o/llm-jp-4-8b-thinking-p150",
+      "source": "HuggingFace",
+      "kind": "container",
+      "engine": "vllm-plugin",
+      "arch": [
+        "blackhole"
+      ],
+      "hardware": [
+        "p150"
+      ],
+      "downloads": 0,
+      "installed": false,
+      "weights_repo": null,
+      "weights_bytes": null,
+      "verified": false,
+      "copy_of": null,
+      "type": null,
+      "engines": [
+        "vllm-plugin"
+      ],
+      "cached": false,
+      "cache_size_bytes": null,
+      "backends": [
+        "tt-model"
+      ]
+    },
+    {
+      "name": "tomo-o/llm-jp-4.1-8b-thinking-p150",
+      "source": "HuggingFace",
+      "kind": "container",
+      "engine": "vllm-plugin",
+      "arch": [
+        "blackhole"
+      ],
+      "hardware": [
+        "p150"
+      ],
+      "downloads": 0,
+      "installed": false,
+      "weights_repo": null,
+      "weights_bytes": null,
+      "verified": false,
+      "copy_of": null,
+      "type": null,
+      "engines": [
+        "vllm-plugin"
+      ],
+      "cached": false,
+      "cache_size_bytes": null,
+      "backends": [
+        "tt-model"
+      ]
+    },
+    {
+      "name": "tt-hous/clef",
+      "source": "HuggingFace",
+      "kind": "container",
+      "engine": "tt-dit-server",
+      "arch": [
+        "blackhole"
+      ],
+      "hardware": [
+        "p150x2"
+      ],
+      "downloads": null,
+      "installed": false,
+      "weights_repo": null,
+      "weights_bytes": null,
+      "verified": true,
+      "copy_of": null,
+      "type": null,
+      "engines": [
+        "tt-dit-server"
+      ],
+      "cached": false,
+      "cache_size_bytes": null,
+      "backends": [
+        "tt-model"
+      ]
+    },
+    {
+      "name": "tt-hous/clm-v0.1-8b",
+      "source": "HuggingFace",
+      "kind": "container",
+      "engine": "tt-dit-server",
+      "arch": [
+        "blackhole"
+      ],
+      "hardware": [
+        "p150",
+        "p150x4"
+      ],
+      "downloads": null,
+      "installed": false,
+      "weights_repo": null,
+      "weights_bytes": null,
+      "verified": true,
+      "copy_of": null,
+      "type": null,
+      "engines": [
+        "tt-dit-server"
+      ],
+      "cached": false,
+      "cache_size_bytes": null,
+      "backends": [
+        "tt-model"
+      ]
+    },
+    {
+      "name": "tt-hous/embeddinggemma-2",
+      "source": "HuggingFace",
+      "kind": "container",
+      "engine": "tt-dit-server",
+      "arch": [
+        "blackhole"
+      ],
+      "hardware": [
+        "p150"
+      ],
+      "downloads": 0,
+      "installed": false,
+      "weights_repo": null,
+      "weights_bytes": null,
+      "verified": false,
+      "copy_of": null,
+      "type": null,
+      "engines": [
+        "tt-dit-server"
+      ],
+      "cached": false,
+      "cache_size_bytes": null,
+      "backends": [
+        "tt-model"
+      ]
+    },
+    {
+      "name": "tt-hous/gemma-4-26b-a4b-it",
+      "source": "HuggingFace",
+      "kind": "container",
+      "engine": "vllm-plugin",
+      "arch": [
+        "blackhole"
+      ],
+      "hardware": [
+        "p150",
+        "p150x2",
+        "p150x4"
+      ],
+      "downloads": null,
+      "installed": false,
+      "weights_repo": null,
+      "weights_bytes": null,
+      "verified": true,
+      "copy_of": null,
+      "type": null,
+      "engines": [
+        "vllm-plugin"
+      ],
+      "cached": false,
+      "cache_size_bytes": null,
+      "backends": [
+        "tt-model"
+      ]
+    },
+    {
+      "name": "tt-hous/gpt-oss-120b",
+      "source": "HuggingFace",
+      "kind": "container",
+      "engine": "vllm-plugin",
+      "arch": [
+        "blackhole"
+      ],
+      "hardware": [
+        "p150x4"
+      ],
+      "downloads": null,
+      "installed": false,
+      "weights_repo": null,
+      "weights_bytes": null,
+      "verified": true,
+      "copy_of": null,
+      "type": null,
+      "engines": [
+        "vllm-plugin"
+      ],
+      "cached": false,
+      "cache_size_bytes": null,
+      "backends": [
+        "tt-model"
+      ]
+    },
+    {
+      "name": "tt-hous/gpt-oss-20b",
+      "source": "HuggingFace",
+      "kind": "container",
+      "engine": "vllm-plugin",
+      "arch": [
+        "blackhole"
+      ],
+      "hardware": [
+        "p150",
+        "p150x2",
+        "p150x4"
+      ],
+      "downloads": null,
+      "installed": false,
+      "weights_repo": null,
+      "weights_bytes": null,
+      "verified": true,
+      "copy_of": null,
+      "type": null,
+      "engines": [
+        "vllm-plugin"
+      ],
+      "cached": false,
+      "cache_size_bytes": null,
+      "backends": [
+        "tt-model"
+      ]
+    },
+    {
+      "name": "tt-hous/gpt-oss-20b-p150",
+      "source": "local",
+      "kind": "container",
+      "engine": "vllm-plugin",
+      "arch": [
+        "blackhole"
+      ],
+      "hardware": [
+        "p150",
+        "p150x2",
+        "p150x4"
+      ],
+      "downloads": null,
+      "installed": true,
+      "weights_repo": "openai/gpt-oss-20b",
+      "weights_bytes": 13789264674,
+      "verified": false,
+      "copy_of": null,
+      "type": null,
+      "engines": [
+        "vllm-plugin"
+      ],
+      "cached": true,
+      "cache_size_bytes": 13789264674,
+      "backends": [
+        "tt-model"
+      ]
+    },
+    {
+      "name": "tt-hous/laguna-xs-2.1",
+      "source": "HuggingFace",
+      "kind": "container",
+      "engine": "vllm-plugin",
+      "arch": [
+        "blackhole"
+      ],
+      "hardware": [
+        "p150x2",
+        "p150x4"
+      ],
+      "downloads": null,
+      "installed": false,
+      "weights_repo": null,
+      "weights_bytes": null,
+      "verified": true,
+      "copy_of": null,
+      "type": null,
+      "engines": [
+        "vllm-plugin"
+      ],
+      "cached": false,
+      "cache_size_bytes": null,
+      "backends": [
+        "tt-model"
+      ]
+    },
+    {
+      "name": "tt-hous/laya",
+      "source": "HuggingFace",
+      "kind": "container",
+      "engine": "tt-dit-server",
+      "arch": [
+        "blackhole"
+      ],
+      "hardware": [
+        "p150",
+        "p150x4"
+      ],
+      "downloads": null,
+      "installed": false,
+      "weights_repo": null,
+      "weights_bytes": null,
+      "verified": true,
+      "copy_of": null,
+      "type": null,
+      "engines": [
+        "tt-dit-server"
+      ],
+      "cached": false,
+      "cache_size_bytes": null,
+      "backends": [
+        "tt-model"
+      ]
+    },
+    {
+      "name": "tt-hous/laya-typed-decisions",
+      "source": "HuggingFace",
+      "kind": "container",
+      "engine": "tt-dit-server",
+      "arch": [
+        "blackhole"
+      ],
+      "hardware": [
+        "p150",
+        "p150x4"
+      ],
+      "downloads": null,
+      "installed": false,
+      "weights_repo": null,
+      "weights_bytes": null,
+      "verified": true,
+      "copy_of": null,
+      "type": null,
+      "engines": [
+        "tt-dit-server"
+      ],
+      "cached": false,
+      "cache_size_bytes": null,
+      "backends": [
+        "tt-model"
+      ]
+    },
+    {
+      "name": "tt-hous/muse-glimmer-30b",
+      "source": "HuggingFace",
+      "kind": "container",
+      "engine": "vllm-plugin",
+      "arch": [
+        "blackhole"
+      ],
+      "hardware": [
+        "p300x2"
+      ],
+      "downloads": null,
+      "installed": false,
+      "weights_repo": null,
+      "weights_bytes": null,
+      "verified": true,
+      "copy_of": null,
+      "type": null,
+      "engines": [
+        "vllm-plugin"
+      ],
+      "cached": false,
+      "cache_size_bytes": null,
+      "backends": [
+        "tt-model"
+      ]
+    },
+    {
+      "name": "tt-hous/ornith-1.0-35b",
+      "source": "HuggingFace",
+      "kind": "container",
+      "engine": "vllm-fork",
+      "arch": [
+        "blackhole"
+      ],
+      "hardware": [
+        "p100",
+        "p150",
+        "p150x2",
+        "p150x4"
+      ],
+      "downloads": null,
+      "installed": false,
+      "weights_repo": null,
+      "weights_bytes": null,
+      "verified": true,
+      "copy_of": null,
+      "type": null,
+      "engines": [
+        "vllm-fork"
+      ],
+      "cached": false,
+      "cache_size_bytes": null,
+      "backends": [
+        "tt-model"
+      ]
+    },
+    {
+      "name": "tt-hous/ornith-1.5-9b",
+      "source": "HuggingFace",
+      "kind": "container",
+      "engine": "vllm-plugin",
+      "arch": [
+        "blackhole"
+      ],
+      "hardware": [
+        "p150",
+        "p150x2",
+        "p150x4"
+      ],
+      "downloads": null,
+      "installed": false,
+      "weights_repo": null,
+      "weights_bytes": null,
+      "verified": true,
+      "copy_of": null,
+      "type": null,
+      "engines": [
+        "vllm-plugin"
+      ],
+      "cached": false,
+      "cache_size_bytes": null,
+      "backends": [
+        "tt-model"
+      ]
+    },
+    {
+      "name": "tt-hous/qwen3-tts-1.7b-base",
+      "source": "HuggingFace",
+      "kind": "container",
+      "engine": "http-server",
+      "arch": [
+        "blackhole"
+      ],
+      "hardware": [
+        "p150"
+      ],
+      "downloads": 0,
+      "installed": false,
+      "weights_repo": null,
+      "weights_bytes": null,
+      "verified": false,
+      "copy_of": null,
+      "type": null,
+      "engines": [
+        "http-server"
+      ],
+      "cached": false,
+      "cache_size_bytes": null,
+      "backends": [
+        "tt-model"
+      ]
+    },
+    {
+      "name": "tt-hous/qwen3-tts-1.7b-customvoice",
+      "source": "HuggingFace",
+      "kind": "container",
+      "engine": "http-server",
+      "arch": [
+        "blackhole"
+      ],
+      "hardware": [
+        "p150"
+      ],
+      "downloads": 0,
+      "installed": false,
+      "weights_repo": null,
+      "weights_bytes": null,
+      "verified": false,
+      "copy_of": null,
+      "type": null,
+      "engines": [
+        "http-server"
+      ],
+      "cached": false,
+      "cache_size_bytes": null,
+      "backends": [
+        "tt-model"
+      ]
+    },
+    {
+      "name": "tt-hous/qwen3-tts-1.7b-voicedesign",
+      "source": "HuggingFace",
+      "kind": "container",
+      "engine": "http-server",
+      "arch": [
+        "blackhole"
+      ],
+      "hardware": [
+        "p150"
+      ],
+      "downloads": 0,
+      "installed": false,
+      "weights_repo": null,
+      "weights_bytes": null,
+      "verified": false,
+      "copy_of": null,
+      "type": null,
+      "engines": [
+        "http-server"
+      ],
+      "cached": false,
+      "cache_size_bytes": null,
+      "backends": [
+        "tt-model"
+      ]
+    },
+    {
+      "name": "tt-hous/qwen3.6-27b",
+      "source": "HuggingFace",
+      "kind": "container",
+      "engine": "vllm-plugin",
+      "arch": [
+        "blackhole"
+      ],
+      "hardware": [
+        "p150x4"
+      ],
+      "downloads": null,
+      "installed": false,
+      "weights_repo": null,
+      "weights_bytes": null,
+      "verified": true,
+      "copy_of": null,
+      "type": null,
+      "engines": [
+        "vllm-plugin"
+      ],
+      "cached": false,
+      "cache_size_bytes": null,
+      "backends": [
+        "tt-model"
+      ]
+    },
+    {
+      "name": "tt-hous/qwen3.8-27b",
+      "source": "HuggingFace",
+      "kind": "container",
+      "engine": "vllm-plugin",
+      "arch": [
+        "blackhole"
+      ],
+      "hardware": [
+        "p150x4"
+      ],
+      "downloads": null,
+      "installed": false,
+      "weights_repo": null,
+      "weights_bytes": null,
+      "verified": true,
+      "copy_of": null,
+      "type": null,
+      "engines": [
+        "vllm-plugin"
+      ],
+      "cached": false,
+      "cache_size_bytes": null,
+      "backends": [
+        "tt-model"
+      ]
+    },
+    {
+      "name": "tt-hous/qwen3.8-flash-next",
+      "source": "HuggingFace",
+      "kind": "container",
+      "engine": "vllm-plugin",
+      "arch": [
+        "blackhole"
+      ],
+      "hardware": [
+        "p300x2"
+      ],
+      "downloads": null,
+      "installed": false,
+      "weights_repo": null,
+      "weights_bytes": null,
+      "verified": true,
+      "copy_of": null,
+      "type": null,
+      "engines": [
+        "vllm-plugin"
+      ],
+      "cached": false,
+      "cache_size_bytes": null,
+      "backends": [
+        "tt-model"
+      ]
+    },
+    {
+      "name": "tt-hous/qwen4-35b-a3b-p150-regen",
+      "source": "HuggingFace",
+      "kind": "thin",
+      "engine": null,
+      "arch": [
+        "blackhole"
+      ],
+      "hardware": [
+        "p150"
+      ],
+      "downloads": 0,
+      "installed": false,
+      "weights_repo": null,
+      "weights_bytes": null,
+      "verified": false,
+      "copy_of": null,
+      "type": null,
+      "engines": [],
+      "cached": false,
+      "cache_size_bytes": null,
+      "backends": [
+        "tt-model"
+      ]
+    },
+    {
+      "name": "Wan2.2-T2V-A14B-Diffusers",
+      "hf_repo": "Wan-AI/Wan2.2-T2V-A14B-Diffusers",
+      "model_type": "video",
+      "engines": [
+        "media"
+      ],
+      "tt_model_id": "Wan2.2-T2V-A14B-Diffusers",
+      "hardware": [
+        "blackhole_galaxy",
+        "galaxy",
+        "p150x4",
+        "p300x2",
+        "t3k"
+      ],
+      "devices": {
+        "t3k": {
+          "engines": [
+            "media"
+          ],
+          "status": "COMPLETE",
+          "max_context": 65536,
+          "supported": true,
+          "unsupported": null,
+          "docker_image": "ghcr.io/tenstorrent/tt-media-inference-server:0.10.0-555f240",
+          "impl_id": "tt_transformers",
+          "version": "0.10.0",
+          "tool_call_parser": null,
+          "reasoning_parser": null,
+          "override_tt_config": null,
+          "serve_overrides": {
+            "docker_image": "ghcr.io/tenstorrent/tt-media-inference-server:0.17.0-8c48a10"
+          },
+          "serve_as": null,
+          "mesh_graph_desc": null,
+          "support_source": "spec",
+          "note": ""
+        },
+        "galaxy": {
+          "engines": [
+            "media"
+          ],
+          "status": "COMPLETE",
+          "max_context": 65536,
+          "supported": true,
+          "unsupported": null,
+          "docker_image": "ghcr.io/tenstorrent/tt-media-inference-server:0.10.0-555f240",
+          "impl_id": "tt_transformers",
+          "version": "0.10.0",
+          "tool_call_parser": null,
+          "reasoning_parser": null,
+          "override_tt_config": null,
+          "serve_overrides": {
+            "docker_image": "ghcr.io/tenstorrent/tt-media-inference-server:0.17.0-8c48a10"
+          },
+          "serve_as": null,
+          "mesh_graph_desc": null,
+          "support_source": "spec",
+          "note": ""
+        },
+        "p150x4": {
+          "engines": [
+            "media"
+          ],
+          "status": "COMPLETE",
+          "max_context": 65536,
+          "supported": true,
+          "unsupported": null,
+          "docker_image": "ghcr.io/tenstorrent/tt-media-inference-server:0.10.0-555f240",
+          "impl_id": "tt_transformers",
+          "version": "0.10.0",
+          "tool_call_parser": null,
+          "reasoning_parser": null,
+          "override_tt_config": {
+            "trace_region_size": 30000000
+          },
+          "serve_overrides": {
+            "docker_image": "ghcr.io/tenstorrent/tt-media-inference-server:0.17.0-8c48a10"
+          },
+          "serve_as": null,
+          "mesh_graph_desc": null,
+          "support_source": "spec",
+          "note": ""
+        },
+        "p150x8": {
+          "engines": [
+            "media"
+          ],
+          "status": "COMPLETE",
+          "max_context": 65536,
+          "supported": true,
+          "unsupported": null,
+          "docker_image": "ghcr.io/tenstorrent/tt-media-inference-server:0.10.0-555f240",
+          "impl_id": "tt_transformers",
+          "version": "0.10.0",
+          "tool_call_parser": null,
+          "reasoning_parser": null,
+          "override_tt_config": {
+            "trace_region_size": 30000000
+          },
+          "serve_overrides": {
+            "docker_image": "ghcr.io/tenstorrent/tt-media-inference-server:0.17.0-8c48a10"
+          },
+          "serve_as": null,
+          "mesh_graph_desc": null,
+          "support_source": "spec",
+          "note": ""
+        },
+        "p300x2": {
+          "engines": [
+            "media"
+          ],
+          "status": "COMPLETE",
+          "max_context": 65536,
+          "supported": true,
+          "unsupported": null,
+          "docker_image": "ghcr.io/tenstorrent/tt-media-inference-server:0.17.0-8c48a10",
+          "impl_id": "tt_transformers",
+          "version": "0.17.0",
+          "tool_call_parser": null,
+          "reasoning_parser": null,
+          "override_tt_config": {
+            "trace_region_size": 30000000
+          },
+          "serve_overrides": {
+            "docker_image": "ghcr.io/tenstorrent/tt-media-inference-server:0.17.0-8c48a10"
+          },
+          "serve_as": null,
+          "mesh_graph_desc": null,
+          "support_source": "spec",
+          "note": ""
+        },
+        "blackhole_galaxy": {
+          "engines": [
+            "media"
+          ],
+          "status": "COMPLETE",
+          "max_context": 65536,
+          "supported": true,
+          "unsupported": null,
+          "docker_image": "ghcr.io/tenstorrent/tt-media-inference-server:0.25.0-978f93b",
+          "impl_id": "tt_transformers",
+          "version": "0.25.0",
+          "tool_call_parser": null,
+          "reasoning_parser": null,
+          "override_tt_config": null,
+          "serve_overrides": {
+            "docker_image": "ghcr.io/tenstorrent/tt-media-inference-server:0.17.0-8c48a10"
+          },
+          "serve_as": null,
+          "mesh_graph_desc": null,
+          "support_source": "spec",
+          "note": ""
+        }
+      },
+      "param_count": 14,
+      "min_disk_gb": 60,
+      "min_ram_gb": 32.0,
+      "cached": false,
+      "cache_size_bytes": null,
+      "backends": [
+        "inference-server",
+        "studio"
+      ],
+      "source": "tt-inference-server",
+      "type": "video",
+      "verified": true
+    },
+    {
+      "name": "whisper-large-v3",
+      "hf_repo": "openai/whisper-large-v3",
+      "model_type": "audio",
+      "engines": [
+        "media"
+      ],
+      "tt_model_id": "whisper-large-v3",
+      "hardware": [
+        "galaxy",
+        "n150",
+        "p150",
+        "t3k"
+      ],
+      "devices": {
+        "n150": {
+          "engines": [
+            "media"
+          ],
+          "status": "COMPLETE",
+          "max_context": 65536,
+          "supported": true,
+          "unsupported": null,
+          "docker_image": "ghcr.io/tenstorrent/tt-media-inference-server:0.11.1-bac8b34",
+          "impl_id": "whisper",
+          "version": "0.11.1",
+          "tool_call_parser": null,
+          "reasoning_parser": null,
+          "override_tt_config": null,
+          "serve_overrides": null,
+          "serve_as": null,
+          "mesh_graph_desc": null,
+          "support_source": "spec",
+          "note": ""
+        },
+        "n300": {
+          "engines": [
+            "media"
+          ],
+          "status": "COMPLETE",
+          "max_context": 65536,
+          "supported": true,
+          "unsupported": null,
+          "docker_image": "ghcr.io/tenstorrent/tt-media-inference-server:0.11.1-bac8b34",
+          "impl_id": "whisper",
+          "version": "0.11.1",
+          "tool_call_parser": null,
+          "reasoning_parser": null,
+          "override_tt_config": null,
+          "serve_overrides": null,
+          "serve_as": null,
+          "mesh_graph_desc": null,
+          "support_source": "spec",
+          "note": ""
+        },
+        "t3k": {
+          "engines": [
+            "media"
+          ],
+          "status": "COMPLETE",
+          "max_context": 65536,
+          "supported": true,
+          "unsupported": null,
+          "docker_image": "ghcr.io/tenstorrent/tt-media-inference-server:0.11.1-bac8b34",
+          "impl_id": "whisper",
+          "version": "0.11.1",
+          "tool_call_parser": null,
+          "reasoning_parser": null,
+          "override_tt_config": null,
+          "serve_overrides": null,
+          "serve_as": null,
+          "mesh_graph_desc": null,
+          "support_source": "spec",
+          "note": ""
+        },
+        "galaxy": {
+          "engines": [
+            "media"
+          ],
+          "status": "COMPLETE",
+          "max_context": 65536,
+          "supported": true,
+          "unsupported": null,
+          "docker_image": "ghcr.io/tenstorrent/tt-media-inference-server:0.17.0-8c48a10",
+          "impl_id": "whisper",
+          "version": "0.17.0",
+          "tool_call_parser": null,
+          "reasoning_parser": null,
+          "override_tt_config": null,
+          "serve_overrides": null,
+          "serve_as": null,
+          "mesh_graph_desc": null,
+          "support_source": "spec",
+          "note": ""
+        },
+        "p150": {
+          "engines": [
+            "media"
+          ],
+          "status": "COMPLETE",
+          "max_context": 65536,
+          "supported": true,
+          "unsupported": null,
+          "docker_image": "ghcr.io/tenstorrent/tt-media-inference-server:0.15.0-25891d3",
+          "impl_id": "whisper",
+          "version": "0.15.0",
+          "tool_call_parser": null,
+          "reasoning_parser": null,
+          "override_tt_config": null,
+          "serve_overrides": null,
+          "serve_as": null,
+          "mesh_graph_desc": "../../tt-metal/tt_metal/fabric/mesh_graph_descriptors/p150_mesh_graph_descriptor.textproto",
+          "support_source": "spec",
+          "note": ""
+        },
+        "p150x4": {
+          "engines": [
+            "media"
+          ],
+          "status": "COMPLETE",
+          "max_context": 65536,
+          "supported": true,
+          "unsupported": null,
+          "docker_image": "ghcr.io/tenstorrent/tt-media-inference-server:0.15.0-25891d3",
+          "impl_id": "whisper",
+          "version": "0.15.0",
+          "tool_call_parser": null,
+          "reasoning_parser": null,
+          "override_tt_config": null,
+          "serve_overrides": null,
+          "serve_as": "p150",
+          "mesh_graph_desc": "../../tt-metal/tt_metal/fabric/mesh_graph_descriptors/p150_mesh_graph_descriptor.textproto",
+          "support_source": "single-chip",
+          "note": ""
+        },
+        "p300x2": {
+          "engines": [
+            "media"
+          ],
+          "status": "COMPLETE",
+          "max_context": 65536,
+          "supported": true,
+          "unsupported": null,
+          "docker_image": "ghcr.io/tenstorrent/tt-media-inference-server:0.15.0-25891d3",
+          "impl_id": "whisper",
+          "version": "0.15.0",
+          "tool_call_parser": null,
+          "reasoning_parser": null,
+          "override_tt_config": null,
+          "serve_overrides": null,
+          "serve_as": null,
+          "mesh_graph_desc": "../../tt-metal/tt_metal/fabric/mesh_graph_descriptors/p300_x2_mesh_graph_descriptor.textproto",
+          "support_source": "spec",
+          "note": ""
+        }
+      },
+      "param_count": null,
+      "min_disk_gb": 15,
+      "min_ram_gb": 6.0,
+      "cached": true,
+      "cache_size_bytes": 3091543112,
+      "backends": [
+        "inference-server",
+        "studio"
+      ],
+      "source": "tt-inference-server",
+      "type": "audio",
+      "verified": true
+    }
+  ]
+}

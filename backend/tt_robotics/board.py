@@ -3,9 +3,9 @@
 
 """What each recipe group is doing on this box (ttcli.md D9), from docker and the models themselves.
 
-A group is ours and running when a container named `tt-model-<manifest_name>-<profile>` holds exactly
-the group's chips; it is recognised by that name, never by the bundle's `.repo` label or the manifest
-path it was served from. Its state is one of:
+A group is ours and running when a container named `tt-model-<manifest_name>-<profile>` (or, served by
+`tt-model deploy up` from the stack file, `tt-model-<manifest_name>-<profile>.<instance>`) holds exactly the group's
+chips; it is recognised by that name, never by the bundle's `.repo` label or the manifest path it was served from. Its state is one of:
 
 - `ready`: every member answers its health URL (and the co-host status says every member is ready);
 - `booting`: our container runs but is not ready yet (wait for it; not a conflict);
@@ -40,6 +40,8 @@ class Container:
     chips: list[int]
     labels: dict = field(default_factory=dict)
     image: str = ""
+    started_at: str = ""   # docker's State.StartedAt: tells a fresh start from the same container still running
+    ports: list[int] = field(default_factory=list)   # host ports it publishes (a co-host publishes one per member)
 
     @property
     def serves(self) -> str:
@@ -117,6 +119,25 @@ class Box:
     def alive(self, pid: int) -> bool:
         return self.kill(pid, 0) and bool(self.cmdline(pid))
 
+    def processes(self) -> list[dict]:
+        """This user's processes: pid, command line, and the state directory their environment names
+        (`TT_ROBOTICS_HOME`, else the old `TACIT_HOME`; "" when neither). Nothing else of the environment is kept."""
+        out, uid = [], os.getuid()
+        for d in Path("/proc").iterdir():
+            if not d.name.isdigit():
+                continue
+            try:
+                if d.stat().st_uid != uid:
+                    continue
+                cmd = (d / "cmdline").read_bytes().replace(b"\0", b" ").decode(errors="replace").strip()
+                env = (d / "environ").read_bytes().split(b"\0")
+            except OSError:
+                continue
+            homes = {k: v for k, _, v in (e.decode(errors="replace").partition("=") for e in env)
+                     if k in ("TT_ROBOTICS_HOME", "TACIT_HOME")}
+            out.append({"pid": int(d.name), "cmd": cmd, "home": homes.get("TT_ROBOTICS_HOME") or homes.get("TACIT_HOME") or ""})
+        return out
+
 
 def _container(c: dict) -> Container:
     devices = (c.get("HostConfig") or {}).get("Devices") or []
@@ -126,7 +147,10 @@ def _container(c: dict) -> Container:
     if not chips and labels.get("org.tenstorrent.tt-model.devices"):
         chips = [int(x) for x in labels["org.tenstorrent.tt-model.devices"].split(",") if x.strip().isdigit()]
     return Container(name=(c.get("Name") or "").lstrip("/"), running=bool((c.get("State") or {}).get("Running")),
-                     chips=chips, labels=labels, image=(c.get("Config") or {}).get("Image", ""))
+                     chips=chips, labels=labels, image=(c.get("Config") or {}).get("Image", ""),
+                     started_at=(c.get("State") or {}).get("StartedAt") or "",
+                     ports=sorted({int(b["HostPort"]) for v in ((c.get("NetworkSettings") or {}).get("Ports") or {}).values()
+                                   for b in (v or []) if str(b.get("HostPort", "")).isdigit()}))
 
 
 def member_url(host: str, m: dict) -> str:
@@ -164,7 +188,8 @@ def group_state(group: dict, containers: list[Container] | None, host: str, box:
     if containers is None:   # no docker: judge by the models alone
         row["state"] = "ready" if all_ready else ("booting" if any(m["ready"] for m in members) else "absent")
         return row
-    ours = next((c for c in containers if c.running and c.name == group["container"]), None)
+    names = group.get("containers") or [group["container"]]
+    ours = next((c for c in containers if c.running and c.name in names), None)
     if ours is not None and sorted(ours.chips) != sorted(chips):
         row.update(state="blocked", blocked_by=f"{ours.name} runs on chip {','.join(map(str, ours.chips)) or '?'}, "
                                                f"not chip {group['chips']}")
@@ -180,6 +205,7 @@ def group_state(group: dict, containers: list[Container] | None, host: str, box:
             row.update(state="blocked", blocked_by=f"port {busy['port']} answers, but no {group['container']} container runs")
             return row
         return row
+    row["container"] = ours.name
     row["state"] = "ready" if all_ready else "booting"
     return row
 

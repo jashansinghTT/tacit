@@ -8,7 +8,10 @@ import { test, expect } from './fixtures'
 // axe (WCAG 2.2 AA) on every rebuilt route, light and dark (checklist 14). v1 legacy pages join as they
 // are rebuilt; Box and the primitives gallery have their own runs in box.spec and primitives.spec.
 const ROUTES: [string, string][] = [
-  ['/', 'page-skills'],
+  ['/', 'page-models'],
+  ['/train', 'page-train'],
+  ['/datasets', 'page-datasets'],
+  ['/skills', 'page-skills'],
   ['/new', 'page-studio'],
   ['/new?source=sample', 'sample-list'],
   ['/new?source=webcam', 'live-capture'],
@@ -64,7 +67,7 @@ test('keyboard only: New skill, its pipeline, run a step, copy a command, read i
   await tabTo(page, skillStep.getByTestId('command-copy'))
   await page.keyboard.press('Enter')
   await expect(skillStep.getByTestId('step-skill-command').getByRole('status')).toHaveText(/copied/)
-  expect(await page.evaluate(() => navigator.clipboard.readText())).toMatch(/^tt tacit skill process sk_/)
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toMatch(/^tt robotics demo skill process sk_/)
   await tabTo(page, skillStep.getByTestId('log-full'))
   await page.keyboard.press('Enter')
   const modal = page.getByTestId('job-log-modal')

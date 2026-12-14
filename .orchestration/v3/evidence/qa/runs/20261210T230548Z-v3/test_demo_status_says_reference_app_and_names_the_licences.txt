@@ -1,0 +1,66 @@
+$ tt robotics demo --help    # 20261210T230551Z, exit 0, 0.29 s
+                                                                                
+ Usage: tt robotics demo [OPTIONS] COMMAND [ARGS]...                            
+                                                                                
+ The reference app: teach a robot by showing it. An example of what the chips   
+ do together, not the product.                                                  
+                                                                                
+╭─ Options ────────────────────────────────────────────────────────────────────╮
+│ --help  -h      <bool>  Show this message and exit.                          │
+╰──────────────────────────────────────────────────────────────────────────────╯
+╭─ The app and its models ─────────────────────────────────────────────────────╮
+│ recipes  The model recipes this TT-Robotics can run (which group on which    │
+│          chip). No network, no probes.                                       │
+│ status   Is TT-Robotics running, and what each chip is serving. Exits 0 even │
+│          when nothing runs.                                                  │
+│ up       Serve the reference stack (stacks/reference.yaml; reusing what      │
+│          runs) and start the app.                                            │
+│ down     Stop what demo up started (the app, and the model groups it         │
+│          served). Reused groups keep running.                                │
+│ serve    Run the app (API and web UI) in the foreground on 127.0.0.1. `demo  │
+│          up` and `ui` run this detached.                                     │
+│ setup    Fetch the MediaPipe models and the sample videos, checked against   │
+│          their sha256 (resumes).                                             │
+│ open     Print the web app's address (and open it with --browser).           │
+│ vision   The local vision group (HaMeR, Gaze-LLE, RF-DETR, VGGT-1B in one    │
+│          co-host).                                                           │
+╰──────────────────────────────────────────────────────────────────────────────╯
+╭─ Skills and lessons ─────────────────────────────────────────────────────────╮
+│ run      Run every stage: the skill (from a video), the task check, a        │
+│          dataset, training and evaluation.                                   │
+│ skill    Turn a video of an expert into a skill; list, show and process      │
+│          skills.                                                             │
+│ audit    Compare a worker's recorded run with the expert's skill.            │
+│ lesson   Lessons made from skills: list them, show one (in another           │
+│          language).                                                          │
+╰──────────────────────────────────────────────────────────────────────────────╯
+╭─ Jobs ───────────────────────────────────────────────────────────────────────╮
+│ jobs     TT-Robotics' jobs, newest first: the same jobs the web UI's step    │
+│          panels show.                                                        │
+│ cancel   Stop a running job (it ends as cancelled; work in progress is       │
+│          dropped).                                                           │
+╰──────────────────────────────────────────────────────────────────────────────╯
+╭─ Robot (simulation) ─────────────────────────────────────────────────────────╮
+│ train    Train a policy on a dataset: episode-level validation, checkpoints  │
+│          chosen in simulation.                                               │
+│ eval     Evaluate on fixed test seeds: success with Wilson 95% intervals,    │
+│          paired against a baseline.                                          │
+│ export   Write a dataset, a policy or the expert's demonstration in a format │
+│          other tools load, validated.                                        │
+│ deploy   Serve a policy on the CPU: health, parity with training, latency;   │
+│          optionally a soak test.                                             │
+│ task     The task a skill's robot program becomes: scene, variation, splits. │
+│ dataset  Demonstrations in simulation, written as LeRobot datasets.          │
+│ sim      The simulation environment bridge (for a remote GPU simulator).     │
+╰──────────────────────────────────────────────────────────────────────────────╯
+$ tt robotics demo status    # 20261210T230552Z, exit 0, 0.33 s
+ tt-robotics 2.0.0b2 (0354739)
+ home       ~/.tacit
+ app        running at http://127.0.0.1:8710 (pid 4189498)
+ recipe     default · 8 of 9 models answering · optional not served: gr00t
+ chip 0     vision   HaMeR, Gaze-LLE, RF-DETR, VGGT-1B          blocked: tt-model-cohost-vision-p150.vision (cohost-vision) holds chip 0  (not started by tt-robotics)
+ chip 1     speech   Whisper large-v3, S2 Pro, MiniMax Music 3  blocked: tt-model-cohost-speech-blackhole-p150.speech (cohost-speech-blackhole) holds chip 1
+ chip 2     llm      gpt-oss-20b                                blocked: tt-model-gpt-oss-20b-blackhole-fast-p150.llm (gpt-oss-20b-blackhole-fast) holds chip 2
+ chip 3     gr00t    GR00T N1.7                                 blocked: tt-model-xvla-base-p150-default (xvla-base-p150) holds chip 3  (optional)
+ about      the reference app: an example of what the chips do together (teach a robot by showing it), not a product
+ licences   HaMeR/MANO and VGGT: non-commercial · S2 Pro: Fish Audio Research Licence

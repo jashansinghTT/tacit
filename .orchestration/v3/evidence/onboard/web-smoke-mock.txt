@@ -1,0 +1,172 @@
+warm-up: 16 lazy modules loaded in 3.1 s
+
+Running 166 tests using 2 workers
+
+[1/166] [smoke] › e2e/box.spec.ts:9:1 › the box shows its cards, chips, models and serve steps
+[2/166] [smoke] › e2e/a11y.spec.ts:24:5 › / has no axe violations (light)
+[3/166] [smoke] › e2e/box.spec.ts:32:1 › a model row tells how to follow its log
+[4/166] [smoke] › e2e/box.spec.ts:42:1 › a required group that is down is called out everywhere
+[5/166] [smoke] › e2e/a11y.spec.ts:24:5 › /train has no axe violations (light)
+[6/166] [smoke] › e2e/box.spec.ts:55:1 › an optional group that is off is a note, not an alarm
+[7/166] [smoke] › e2e/box.spec.ts:65:1 › an optional group that is booting reads as degraded, not as an error (DECISIONS 22)
+[8/166] [smoke] › e2e/a11y.spec.ts:24:5 › /datasets has no axe violations (light)
+[9/166] [smoke] › e2e/box.spec.ts:87:3 › the box page has no axe violations (light)
+[10/166] [smoke] › e2e/a11y.spec.ts:24:5 › /skills has no axe violations (light)
+[11/166] [smoke] › e2e/box.spec.ts:87:3 › the box page has no axe violations (dark)
+[12/166] [smoke] › e2e/a11y.spec.ts:24:5 › /new has no axe violations (light)
+[13/166] [smoke] › e2e/datasets.spec.ts:25:1 › a ROS 2 bag that does not fit the running policy: "does not fit", its fields, and what to try
+[14/166] [smoke] › e2e/a11y.spec.ts:24:5 › /new?source=sample has no axe violations (light)
+[15/166] [smoke] › e2e/a11y.spec.ts:24:5 › /new?source=webcam has no axe violations (light)
+[16/166] [smoke] › e2e/datasets.spec.ts:48:1 › in a build that keeps no result for a failed command, the card names each field
+[17/166] [smoke] › e2e/a11y.spec.ts:24:5 › /runs has no axe violations (light)
+[18/166] [smoke] › e2e/datasets.spec.ts:60:1 › a LeRobot dataset recorded for the policy fits it, field by field
+[19/166] [smoke] › e2e/a11y.spec.ts:24:5 › /no-such-page has no axe violations (light)
+[20/166] [smoke] › e2e/a11y.spec.ts:24:5 › / has no axe violations (dark)
+[21/166] [smoke] › e2e/datasets.spec.ts:74:1 › with no policy running, a dataset is checked against a spec on disk (a recording)
+[22/166] [smoke] › e2e/a11y.spec.ts:24:5 › /train has no axe violations (dark)
+[23/166] [smoke] › e2e/a11y.spec.ts:24:5 › /datasets has no axe violations (dark)
+[24/166] [smoke] › e2e/datasets.spec.ts:89:1 › convert the bag to LeRobot, see each stream renamed, then validate the copy from the same page
+[25/166] [smoke] › e2e/a11y.spec.ts:24:5 › /skills has no axe violations (dark)
+[26/166] [smoke] › e2e/a11y.spec.ts:24:5 › /new has no axe violations (dark)
+[27/166] [smoke] › e2e/a11y.spec.ts:24:5 › /new?source=sample has no axe violations (dark)
+[28/166] [smoke] › e2e/a11y.spec.ts:24:5 › /new?source=webcam has no axe violations (dark)
+[29/166] [smoke] › e2e/datasets.spec.ts:108:1 › a path with no dataset is refused at once; fine-tuning says why not and what a job would need
+[30/166] [smoke] › e2e/a11y.spec.ts:24:5 › /runs has no axe violations (dark)
+[31/166] [smoke] › e2e/datasets.spec.ts:119:1 › in a build without the data card's endpoints the actions name their command
+[32/166] [smoke] › e2e/datasets.spec.ts:132:3 › Datasets, a validation and a conversion have no axe violations (light)
+[33/166] [smoke] › e2e/a11y.spec.ts:24:5 › /no-such-page has no axe violations (dark)
+[34/166] [smoke] › e2e/a11y.spec.ts:45:1 › keyboard only: New skill, its pipeline, run a step, copy a command, read its log
+[35/166] [smoke] › e2e/lessons.spec.ts:36:3 › Lessons › a trainee picks their name once; the cards show their progress and one primary action
+[36/166] [smoke] › e2e/lessons.spec.ts:67:3 › Lessons › Progress lists everyone, one line per person and lesson, and filters to the trainee
+[37/166] [smoke] › e2e/lessons.spec.ts:87:3 › Lesson player › watch: the rail, narration with captions, the step text with its why, and the way through
+[38/166] [smoke] › e2e/lessons.spec.ts:126:3 › Lesson player › ask the expert: the answer streams in with its sources, and a source opens its step
+[39/166] [smoke] › e2e/datasets.spec.ts:132:3 › Datasets, a validation and a conversion have no axe violations (dark)
+[40/166] [smoke] › e2e/lessons.spec.ts:140:3 › Lesson player › practise: the name is asked once, then the camera scores the match with one hint at a time
+[41/166] [smoke] › e2e/lessons.spec.ts:161:3 › Lesson player › quiz: a wrong answer is explained; a pass is saved under the trainee and shows in Progress
+[42/166] [smoke] › e2e/lessons.spec.ts:187:3 › Lesson player › a failed quiz says how many were right and offers another try
+[43/166] [smoke] › e2e/lessons.spec.ts:199:3 › Lesson player › narrower screens: Ask moves into a sheet below 1440px, the rail into a select below 1024px
+[44/166] [smoke] › e2e/lessons.spec.ts:220:3 › Lesson player › an unknown lesson says so and points back
+[45/166] [smoke] › e2e/lessons.spec.ts:227:3 › Lesson player › old links land on the new pages
+[46/166] [smoke] › e2e/lessons.spec.ts:241:7 › axe (light) › lessons has no violations
+[47/166] [smoke] › e2e/model.spec.ts:18:1 › a running policy opens from Models with its overview: where it runs, its endpoint and log
+[48/166] [smoke] › e2e/lessons.spec.ts:241:7 › axe (light) › progress has no violations
+[49/166] [smoke] › e2e/model.spec.ts:32:1 › Spec shows what the policy expects and returns, read from its /info
+[50/166] [smoke] › e2e/lessons.spec.ts:241:7 › axe (light) › player has no violations
+[51/166] [smoke] › e2e/model.spec.ts:45:1 › a policy still starting says so on Spec; a perception model has only its overview
+[52/166] [smoke] › e2e/model.spec.ts:56:1 › Check runs the demo request, and names the wrong field of a pasted observation
+[53/166] [smoke] › e2e/lessons.spec.ts:250:5 › axe (light) › player: practise, quiz with results and a tutor answer have no violations
+[54/166] [smoke] › e2e/lessons.spec.ts:241:7 › axe (dark) › lessons has no violations
+[55/166] [smoke] › e2e/model.spec.ts:83:1 › a failed check in a build that keeps no result names the fields from its card and does not crash (qa F2)
+[56/166] [smoke] › e2e/lessons.spec.ts:241:7 › axe (dark) › progress has no violations
+[57/166] [smoke] › e2e/model.spec.ts:94:1 › Bench measures quiet and under load side by side, with the control rate a robot loop gets
+[58/166] [smoke] › e2e/lessons.spec.ts:241:7 › axe (dark) › player has no violations
+[59/166] [smoke] › e2e/lessons.spec.ts:250:5 › axe (dark) › player: practise, quiz with results and a tutor answer have no violations
+[60/166] [smoke] › e2e/models.spec.ts:40:1 › the catalog lists exactly what the API lists, with its verified marking and source command
+[61/166] [smoke] › e2e/models.spec.ts:61:1 › the home page is Models: what runs, what can run, and the stacks
+[62/166] [smoke] › e2e/models.spec.ts:99:1 › a stack: Serve refuses while a chip it needs is held, then starts only what is absent; Stop stops only that
+[63/166] [smoke] › e2e/model.spec.ts:113:1 › Sim runs the closed loop and labels it a smoke test, with its video
+[64/166] [smoke] › e2e/model.spec.ts:138:1 › in a build without the status endpoint, the page names the command instead of failing
+[65/166] [smoke] › e2e/model.spec.ts:144:1 › a policy server tt did not start opens by its URL: its spec, and a closed loop on the Sim tab
+[66/166] [smoke] › e2e/models.spec.ts:147:1 › verified and unverified bundles differ at a glance, and the list command follows the filters
+[67/166] [smoke] › e2e/models.spec.ts:182:1 › serving an unverified bundle asks first; with every chip held it fails naming the holder
+[68/166] [smoke] › e2e/models.spec.ts:204:1 › stop a model, then serve a policy on the freed chip until it is ready
+[69/166] [smoke] › e2e/model.spec.ts:161:1 › Sim in a build whose sim takes no model yet names no command that fails, only what runs today
+[70/166] [smoke] › e2e/model.spec.ts:173:3 › the model page and its results have no axe violations (light)
+[71/166] [smoke] › e2e/models.spec.ts:235:1 › stopping a co-host member says its whole group goes; a model's log opens with its command
+[72/166] [smoke] › e2e/models.spec.ts:252:1 › rows from an older read say so and can be read again
+[73/166] [smoke] › e2e/models.spec.ts:266:1 › a catalog tt cannot read says why and what to run
+[74/166] [smoke] › e2e/models.spec.ts:277:1 › in a build with only the catalog, the other sections name their command instead of failing
+[75/166] [smoke] › e2e/models.spec.ts:295:1 › a box where nothing runs says how to serve the first model
+[76/166] [smoke] › e2e/models.spec.ts:305:3 › Models and its dialogs have no axe violations (light)
+[77/166] [smoke] › e2e/models.spec.ts:305:3 › Models and its dialogs have no axe violations (dark)
+[78/166] [smoke] › e2e/model.spec.ts:173:3 › the model page and its results have no axe violations (dark)
+[79/166] [smoke] › e2e/pipeline.spec.ts:14:1 › every step shows the exact command the backend gives
+[80/166] [smoke] › e2e/pipeline.spec.ts:31:1 › a step waiting on an earlier one says what it needs and has no command yet
+[81/166] [smoke] › e2e/pipeline.spec.ts:39:1 › the results: task splits, dataset, training curves, evaluation with intervals
+[82/166] [smoke] › e2e/pipeline.spec.ts:79:1 › editing a param previews the backend command; Run starts the job with that command
+[83/166] [smoke] › e2e/pipeline.spec.ts:99:1 › Cancel stops a running step
+[84/166] [smoke] › e2e/pipeline.spec.ts:107:1 › a step that fails shows a failure card with what to try
+[85/166] [smoke] › e2e/pipeline.spec.ts:127:1 › Run remaining steps is one job with its own command, and each step shows its part
+[86/166] [smoke] › e2e/primitives.spec.ts:15:1 › each step state shows its status, action and body
+[87/166] [smoke] › e2e/primitives.spec.ts:42:1 › a running step shows its checklist, a real counter and the live tail
+[88/166] [smoke] › e2e/primitives.spec.ts:52:1 › the failure card diagnoses, and the log opens at the first error
+[89/166] [smoke] › e2e/primitives.spec.ts:67:1 › editing a param previews the command; Run queues and locks the params
+[90/166] [smoke] › e2e/primitives.spec.ts:89:1 › the step title toggles the body
+[91/166] [smoke] › e2e/primitives.spec.ts:99:1 › copy uses the Clipboard API where it can
+[92/166] [smoke] › e2e/primitives.spec.ts:109:1 › copy falls back on plain HTTP, where there is no Clipboard API
+[93/166] [smoke] › e2e/primitives.spec.ts:129:1 › when nothing can copy, the command is selected and a toast says so
+[94/166] [smoke] › e2e/primitives.spec.ts:142:1 › the full log follows new lines, stops when scrolled up, and jumps back
+[95/166] [smoke] › e2e/primitives.spec.ts:169:3 › the gallery has no axe violations (light)
+[96/166] [smoke] › e2e/primitives.spec.ts:169:3 › the gallery has no axe violations (dark)
+[97/166] [smoke] › e2e/primitives.spec.ts:197:1 › a command is always whole on screen, also on a phone (Done means 5)
+[98/166] [smoke] › e2e/robot.spec.ts:29:1 › old Robot Lab links open the pipeline step that has their part
+[99/166] [smoke] › e2e/pipeline.spec.ts:157:1 › the export result reads the LeRobot validator report
+[100/166] [smoke] › e2e/robot.spec.ts:48:1 › the task step shows the robot program and the scene it becomes
+[101/166] [smoke] › e2e/robot.spec.ts:82:1 › the task step previews the program in simulation, replay then the scripted expert
+[102/166] [smoke] › e2e/pipeline.spec.ts:171:1 › robot steps wait for the processed skill (DECISIONS 34)
+[103/166] [smoke] › e2e/pipeline.spec.ts:180:1 › old tab links land on the new tabs; consent is edited from the menu
+[104/166] [smoke] › e2e/pipeline.spec.ts:197:3 › the pipeline has no axe violations (light)
+[105/166] [smoke] › e2e/robot.spec.ts:123:1 › watch an evaluated episode: it replays as it was counted, and says it matches
+[106/166] [smoke] › e2e/pipeline.spec.ts:197:3 › the pipeline has no axe violations (dark)
+[107/166] [smoke] › e2e/pipeline.spec.ts:224:1 › exports: ROS 2 MCAP from the dataset, ONNX from the newest trained run
+[108/166] [smoke] › e2e/robot.spec.ts:150:3 › the simulation preview has no axe violations (light)
+[109/166] [smoke] › e2e/robot.spec.ts:150:3 › the simulation preview has no axe violations (dark)
+[110/166] [smoke] › e2e/pipeline.spec.ts:247:1 › a Run the box refuses says why and what to do instead
+[111/166] [smoke] › e2e/runs.spec.ts:9:1 › runs list every job, newest first, with its exact command
+[112/166] [smoke] › e2e/runs.spec.ts:20:1 › a running job's time ticks
+[113/166] [smoke] › e2e/pipeline.spec.ts:263:1 › a step's results name the command that produced them
+[114/166] [smoke] › e2e/pipeline.spec.ts:273:1 › deploy serves the policy, says how it matches training, and stops
+[115/166] [smoke] › e2e/runs.spec.ts:31:1 › filters by step and by status
+[116/166] [smoke] › e2e/runs.spec.ts:45:1 › a run opens its log in a modal, by link too, and opening a failure clears the red dot
+[117/166] [smoke] › e2e/runs.spec.ts:75:1 › a box with no runs gets the empty state with an action and the command
+[118/166] [smoke] › e2e/runs.spec.ts:85:3 › runs and the log modal have no axe violations (light)
+[119/166] [smoke] › e2e/runs.spec.ts:85:3 › runs and the log modal have no axe violations (dark)
+[120/166] [smoke] › e2e/settings.spec.ts:25:1 › General: the lesson language is remembered and lessons open in it
+[121/166] [smoke] › e2e/settings.spec.ts:41:1 › Box: where the app answers, each group on its chip and ports, and the backend command
+[122/166] [smoke] › e2e/settings.spec.ts:53:1 › Data: the data directory, where exports go, and the consent text New skill asks for
+[123/166] [smoke] › e2e/settings.spec.ts:64:1 › About credits the sample footage, links the third-party notices, and the version keeps its case
+[124/166] [smoke] › e2e/settings.spec.ts:83:1 › the dialog keeps one height across its tabs
+[125/166] [smoke] › e2e/settings.spec.ts:95:1 › About opens from the footer; the tab is kept while the dialog is open
+[126/166] [smoke] › e2e/skill-tabs.spec.ts:24:3 › Skill → Lesson › what trainees get, with an inline answer that replaces an inferred why
+[127/166] [smoke] › e2e/settings.spec.ts:106:3 › every tab has no axe violations (light)
+[128/166] [smoke] › e2e/skill-tabs.spec.ts:73:3 › Skill → Lesson › old tab links land on the part they named
+[129/166] [smoke] › e2e/settings.spec.ts:106:3 › every tab has no axe violations (dark)
+[130/166] [smoke] › e2e/skill-tabs.spec.ts:85:3 › Skill → Audit › a worker's run audited as a job: the backend's command, the stages, the report and the past audits
+[131/166] [smoke] › e2e/skills.spec.ts:6:1 › the skills table searches, filters and opens a skill
+[132/166] [smoke] › e2e/skills.spec.ts:29:1 › a skill can be renamed and deleted from its menu
+[133/166] [smoke] › e2e/skills.spec.ts:44:1 › the Lesson tab shows what trainees get: video, steps with their whys, work instruction and quiz
+[134/166] [smoke] › e2e/skill-tabs.spec.ts:117:3 › Skill → Audit › a step row plays that step in both videos
+[135/166] [smoke] › e2e/skills.spec.ts:56:1 › an expert can answer a drafted why by typing
+[136/166] [smoke] › e2e/skill-tabs.spec.ts:126:3 › Lesson and Audit tabs have no axe violations (light)
+[137/166] [smoke] › e2e/skills.spec.ts:76:1 › a supervisor audits a worker run against the skill
+[138/166] [smoke] › e2e/skill-tabs.spec.ts:126:3 › Lesson and Audit tabs have no axe violations (dark)
+[139/166] [smoke] › e2e/smoke.spec.ts:8:1 › the sidebar reaches every page and marks the current one
+[140/166] [smoke] › e2e/studio.spec.ts:9:1 › live capture with the fake camera reaches the coach and processing
+[141/166] [smoke] › e2e/smoke.spec.ts:37:1 › the skip link is the first stop and lands on the page
+[142/166] [smoke] › e2e/smoke.spec.ts:46:1 › recent skills sit in the sidebar of the reference app and open the skill
+[143/166] [smoke] › e2e/smoke.spec.ts:60:1 › the box menu counts the models and lists each group with its chip
+[144/166] [smoke] › e2e/smoke.spec.ts:71:1 › the footer shows the hardware and the box figures
+[145/166] [smoke] › e2e/smoke.spec.ts:85:1 › the theme switcher sets and remembers the theme
+[146/166] [smoke] › e2e/smoke.spec.ts:97:1 › the sidebar collapses to a rail and stays collapsed
+[147/166] [smoke] › e2e/smoke.spec.ts:112:1 › below 1024px the sidebar is a drawer
+[148/166] [smoke] › e2e/smoke.spec.ts:128:1 › old links redirect to their new homes
+[149/166] [smoke] › e2e/studio.spec.ts:44:1 › the source picker offers upload, webcam and sample
+[150/166] [smoke] › e2e/smoke.spec.ts:150:1 › unknown routes show the not-found page inside the shell
+[151/166] [smoke] › e2e/studio.spec.ts:60:1 › Start with a sample records the expert and consent and opens the pipeline
+[152/166] [smoke] › e2e/smoke.spec.ts:158:1 › on a phone the header keeps its title; the theme switcher moves into the drawer
+[153/166] [smoke] › e2e/smoke.spec.ts:174:1 › the footer names the v2 app (CONTRACT 1)
+[154/166] [smoke] › e2e/smoke.spec.ts:181:1 › three.js loads only when a 3D view opens
+[155/166] [smoke] › e2e/studio.spec.ts:76:1 › a box without samples says how to fetch them
+[156/166] [smoke] › e2e/studio.spec.ts:92:1 › processing follows a job the box re-ran after a restart
+[157/166] [smoke] › e2e/train.spec.ts:19:1 › Train shows who holds each chip, the tasks, and the runs made on this box
+[158/166] [smoke] › e2e/train.spec.ts:38:1 › a chip run with no free chip is refused, naming the holders and what frees one
+[159/166] [smoke] › e2e/train.spec.ts:51:1 › train cart-pole on the CPU: the exact command, the live log, then the run with its curve and checkpoint
+[160/166] [smoke] › e2e/train.spec.ts:68:1 › a run's reward curve and checkpoint, and playing it in the simulator
+[161/166] [smoke] › e2e/train.spec.ts:83:1 › in a build without train's endpoints the page names the commands instead of failing
+[162/166] [smoke] › e2e/studio.spec.ts:106:1 › hands-free answers a question before its voice arrives
+[163/166] [smoke] › e2e/train.spec.ts:93:3 › Train and a run's detail have no axe violations (light)
+[164/166] [smoke] › e2e/train.spec.ts:93:3 › Train and a run's detail have no axe violations (dark)
+[165/166] [smoke] › e2e/studio.spec.ts:118:1 › sample clips carry their footage credit
+[166/166] [smoke] › e2e/studio.spec.ts:133:1 › a sample-based skill credits its footage where the video plays
+  166 passed (6.3m)
+exit=0

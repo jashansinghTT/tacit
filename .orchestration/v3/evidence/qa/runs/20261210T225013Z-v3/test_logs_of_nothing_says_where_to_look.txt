@@ -1,0 +1,8 @@
+$ tt robotics logs qa-nothing-runs-under-this-name    # 20261210T225020Z, exit 1, 0.57 s
+╭─ ✗ Nothing called qa-nothing-runs-under-this-name is running ─╮
+│                                                               │
+│  Logs are read from a running model or a job.                 │
+│  → See what runs: tt robotics status                          │
+│  → List the jobs: tt robotics demo jobs                       │
+│                                                               │
+╰───────────────────────────────────────────────────────────────╯

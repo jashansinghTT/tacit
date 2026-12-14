@@ -6,6 +6,7 @@ failure rollback of only what this run started (D3), provenance, the app's port 
 from __future__ import annotations
 
 import json
+from pathlib import Path
 
 import pytest
 from fakebox import FakeBox
@@ -27,10 +28,26 @@ def states(box: FakeBox) -> dict:
     return {g["name"]: (g["state"], g.get("blocked_by")) for g in board.read(box.recipe, box)["groups"]}
 
 
+def _build(built: list):
+    """A vision build that writes the manifest `tt-model deploy up` is handed (`demo vision build` does)."""
+    def build(g, ui):
+        built.append(g["name"])
+        m = Path(g["manifest_path"])
+        m.parent.mkdir(parents=True, exist_ok=True)
+        m.write_text(json.dumps({"name": "cohost-vision"}))
+    return build
+
+
+def deploy_file(box: FakeBox, n: int = 0) -> list[dict]:
+    """The instances of the n-th `tt-model deploy` file this run handed tt-model."""
+    import yaml
+    return yaml.safe_load(Path([a for a in box.runs if a[1] == "deploy"][n][3]).read_text())["instances"]
+
+
 def up(box: FakeBox, **kw):
     built = kw.pop("built", [])
     setups = kw.pop("setups", [])
-    return stack.up(box.recipe, quiet_ui(), box=box, tt_model=TT, poll=0, build_vision=lambda g, ui: built.append(g["name"]),
+    return stack.up(box.recipe, quiet_ui(), box=box, tt_model=TT, poll=0, build_vision=_build(built),
                     wait=kw.pop("wait", 0.2), setup=lambda ui: setups.append(1), **kw)
 
 
@@ -54,7 +71,7 @@ def test_the_same_bundle_on_the_wrong_chip_blocks():
 def test_a_foreign_server_on_a_member_port_blocks():
     box = FakeBox()
     box.ports.add(21020)
-    assert states(box)["llm"] == ("blocked", "port 21020 answers, but no tt-model-gpt-oss-20b-blackhole-fast-p150 container runs")
+    assert states(box)["llm"] == ("blocked", "port 21020 answers, but no tt-model-gpt-oss-20b-blackhole-fast-p150.llm container runs")
 
 
 def test_a_cohost_with_one_member_not_ready_is_booting():
@@ -83,10 +100,10 @@ def test_without_docker_the_board_judges_by_the_models_alone():
 # --------------------------------------------------------------------------------------- status
 def test_status_json_when_nothing_runs_exits_zero_with_every_group_absent(monkeypatch):
     monkeypatch.setattr(board, "Box", FakeBox)
-    res = CliRunner().invoke(app, ["status", "--json"])
+    res = CliRunner().invoke(app, ["demo", "status", "--json"])
     assert res.exit_code == 0
     s = json.loads(res.stdout)
-    assert s["ready"] is False and s["app"] == {"running": False, "pid": None, "url": None, "healthy": False}
+    assert s["ready"] is False and s["app"] == {"running": False, "pid": None, "url": None, "healthy": False, "version": None, "home": None, "elsewhere": []}
     assert [(g["name"], g["state"], g["chips"]) for g in s["groups"]] == [
         ("vision", "absent", [0]), ("speech", "absent", [1]), ("llm", "absent", [2]), ("gr00t", "absent", [3])]
     assert set(s) == {"version", "home", "recipe", "ready", "degraded", "docker", "app", "groups"}
@@ -96,30 +113,56 @@ def test_status_human_output_names_every_chip(monkeypatch):
     box = FakeBox()
     box.running("llm")
     monkeypatch.setattr(board, "Box", lambda: box)
-    res = CliRunner().invoke(app, ["status"], env={"COLUMNS": "200"})
+    res = CliRunner().invoke(app, ["demo", "status"], env={"COLUMNS": "200"})
     assert res.exit_code == 0
     assert "recipe     default · 1 of 9 models answering" in res.stdout
     assert "chip 2     llm" in res.stdout and "ready  (not started by tt-robotics)" in res.stdout
 
 
+def test_status_says_what_the_app_is_and_an_unserved_optional_group_as_a_fact(monkeypatch):
+    """qa F6: `demo status` named the licences but not "not a product", and "degraded: an optional group is not
+    ready" read as a fault while chip 3 served another model on purpose."""
+    box = FakeBox()
+    for g in ("vision", "speech", "llm"):
+        box.running(g)
+    monkeypatch.setattr(board, "Box", lambda: box)
+    res = CliRunner().invoke(app, ["demo", "status"], env={"COLUMNS": "200"})
+    assert res.exit_code == 0
+    assert "· optional not served: gr00t" in res.stdout and "degraded" not in res.stdout
+    assert "about      the reference app: an example of what the chips do together" in res.stdout and "not a product" in res.stdout
+    js = CliRunner().invoke(app, ["demo", "status", "--json"])
+    assert json.loads(js.stdout)["degraded"] is True                       # --json keeps the field
+
+
 # ------------------------------------------------------------------------------------------- up
-def test_a_free_board_serves_every_group_in_parallel_then_starts_the_app():
+def test_a_free_board_serves_the_stack_with_one_deploy_up_then_starts_the_app():
+    """v3 D7: the reference stack's groups come from stacks/reference.yaml, all in one `tt-model deploy up`; the
+    optional GR00T group is not served unless asked."""
     box = FakeBox()
     built = []
     out = up(box, built=built)
     assert built == ["vision"]                       # the local vision group is built before it is served
-    home = config.HOME
-    assert sorted(box.served()) == sorted([
-        [TT, "serve", str(home / "build/cohost-vision/tt_kernel_manifest.json"), "--device-id", "0", "--port", "21000", "--profile", "p150", "--detach"],
-        [TT, "serve", "jashansinghTT/cohost-speech-blackhole", "--device-id", "1", "--port", "21010", "--profile", "p150", "--detach"],
-        [TT, "serve", "jashansinghTT/gpt-oss-20b-blackhole-fast", "--device-id", "2", "--port", "21020", "--profile", "p150", "--detach"],
-        [TT, "serve", "changh95/GR00T-N1.7-3B-p150", "--device-id", "3", "--port", "21030", "--detach"]])
-    assert out["url"] == "http://127.0.0.1:8710" and sorted(out["started"]) == ["gr00t", "llm", "speech", "vision"]
+    assert box.deployed() == [("up", ["vision", "speech", "llm"])] and box.served() == []
+    assert [(i["name"], i["model"], i["chips"], i["port"], i["profile"]) for i in deploy_file(box)] == [
+        ("vision", str(config.HOME / "build/cohost-vision/tt_kernel_manifest.json"), [0], 21000, "p150"),
+        ("speech", "jashansinghTT/cohost-speech-blackhole", [1], 21010, "p150"),
+        ("llm", "jashansinghTT/gpt-oss-20b-blackhole-fast", [2], 21020, "p150")]
+    assert out["url"] == "http://127.0.0.1:8710" and out["started"] == ["vision", "speech", "llm"]
     st = stack.read_state()
     assert st["recipe"] == "default" and all(g["started_by_tt_robotics"] for g in st["groups"].values())
-    assert st["groups"]["llm"]["target"] == "jashansinghTT/gpt-oss-20b-blackhole-fast"
+    assert st["groups"]["llm"] == {**st["groups"]["llm"], "container": "tt-model-gpt-oss-20b-blackhole-fast-p150.llm",
+                                   "stack_instance": "llm"}
     assert st["app"]["started_by_tt_robotics"] is True and st["app"]["port"] == 8710
-    assert stack.status(box.recipe, box)["ready"] is True
+    s = stack.status(box.recipe, box)
+    assert s["ready"] is True and s["degraded"] is True          # GR00T, optional, is not there
+
+
+def test_with_optional_also_serves_gr00t_detached():
+    box = FakeBox()
+    out = up(box, with_optional=True)
+    assert box.deployed() == [("up", ["vision", "speech", "llm"])]
+    assert box.served() == [[TT, "serve", "changh95/GR00T-N1.7-3B-p150", "--device-id", "3", "--port", "21030", "--detach"]]
+    assert out["started"] == ["vision", "speech", "llm", "gr00t"]
 
 
 def test_everything_running_means_already_running_and_nothing_is_started():
@@ -135,16 +178,17 @@ def test_everything_running_means_already_running_and_nothing_is_started():
 
 
 def test_running_groups_are_reused_by_container_name_and_only_the_absent_one_is_served():
-    """The vision group served from another checkout's manifest path is still ours by name (D9): no build."""
+    """A group that runs under the name `tt serve`/v2 gave it (no `.instance`) is ours too (D9): no build, reused."""
     box = FakeBox()
-    for g in ("vision", "speech", "llm"):
-        box.running(g)
+    box.container("tt-model-cohost-vision-p150", [0])           # the running stack's vision group, served before deploy
+    box.answer("vision")
+    box.running("speech")
     built = []
     out = up(box, built=built)
-    assert built == [] and [a[2] for a in box.served()] == ["changh95/GR00T-N1.7-3B-p150"]
+    assert built == [] and box.deployed() == [("up", ["llm"])]
     st = stack.read_state()["groups"]
-    assert {n: g["started_by_tt_robotics"] for n, g in st.items()} == {"vision": False, "speech": False, "llm": False, "gr00t": True}
-    assert sorted(out["reused"]) == ["llm", "speech", "vision"]
+    assert {n: g["started_by_tt_robotics"] for n, g in st.items()} == {"vision": False, "speech": False, "llm": True}
+    assert sorted(out["reused"]) == ["speech", "vision"]
 
 
 def test_a_booting_group_is_waited_for_not_restarted():
@@ -187,60 +231,106 @@ def test_a_blocked_board_runs_nothing_and_names_the_holder():
     assert box.runs == [] and not stack.state_path().exists()
 
 
+def test_a_chip_another_run_claimed_refuses_the_deploy_naming_the_claim(monkeypatch):
+    """Lead 21:25Z: what docker does not show (train's claim on chips it took) also refuses, before `deploy up`."""
+    from tt_robotics.robotics import chips, stacks
+    monkeypatch.setattr(stacks, "_chip_holders", lambda: {1: chips.Holder(1, "claim", "tt-robotics train cartpole (tr_1)",
+                                                                          pid=4242, ours=True)})
+    box = FakeBox()
+    with pytest.raises(Failure) as e:
+        up(box)
+    assert e.value.cause == "speech: chip 1 is held by tt-robotics train cartpole (tr_1) (a TT-Robotics run, pid 4242)"
+    assert e.value.consequence == "Nothing was started for the stack."
+    assert box.deployed() == []
+
+
+def test_a_second_bring_up_on_the_box_waits_its_turn_by_refusing():
+    import fcntl
+    from tt_robotics.robotics import chips
+    box = FakeBox()
+    with (chips.LOCKS / "tt-robotics-stack-up.lock").open("a+") as f:        # another process's hold: its own flock
+        fcntl.flock(f, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        f.write(json.dumps({"pid": 4242, "label": "serve --stack policy-perception"}))
+        f.flush()
+        with pytest.raises(Failure) as e:
+            up(box)
+        fcntl.flock(f, fcntl.LOCK_UN)
+    assert e.value.cause == "another stack is being brought up: serve --stack policy-perception (pid 4242, since ?)"
+    assert box.deployed() == []
+    assert up(box)["started"] == ["vision", "speech", "llm"]                  # and goes once the other is done
+
+
 def test_a_failure_stops_only_what_this_run_started_and_did_not_come_up():
     box = FakeBox()
     box.running("vision", state="boot")       # reused, never gets ready
     box.running("gr00t")                      # reused, ready (optional)
-    box.behaviour.update(speech="fail", llm="boot")
+    box.behaviour.update(speech="fail")
     with pytest.raises(Failure) as e:
         up(box)
-    assert box.stopped() == ["jashansinghTT/gpt-oss-20b-blackhole-fast"]   # started by this run, never ready
-    assert e.value.cause == "llm, speech, vision did not come up"
-    assert "Stopped what this run started and did not come up: llm." in e.value.consequence
+    assert box.deployed() == [("up", ["speech", "llm"])] and box.stopped() == []   # tt-model rolled its deploy back
+    assert e.value.cause == "speech, vision did not come up"
+    assert "tt-model stopped what this run's deploy started: speech, llm." in e.value.consequence
     assert "Left running (it was running before): vision" in e.value.consequence
-    assert e.value.actions[-1] == "Try again: tt-robotics up"
+    assert e.value.actions[-1] == "Try again: tt-robotics demo up"
     st = stack.read_state()
-    assert "llm" not in st["groups"] and st["groups"]["vision"]["started_by_tt_robotics"] is False
+    assert "llm" not in st["groups"] and "speech" not in st["groups"] and st["groups"]["vision"]["started_by_tt_robotics"] is False
     assert not box.procs   # the app was not started
 
 
-def test_under_tt_the_failure_card_says_tt_launch_tacit(monkeypatch):
-    """cli's H16: under TT_ROBOTICS_FRONTEND=tt the next step is tt's command (CONTRACT 4)."""
+def test_under_tt_the_failure_card_names_the_tt_robotics_command(monkeypatch):
+    """cli's H16: under TT_ROBOTICS_FRONTEND=tt the next step is tt's command (`tt robotics demo up`, v3 D3)."""
     monkeypatch.setenv("TT_ROBOTICS_FRONTEND", "tt")
     box = FakeBox()
     box.behaviour.update(llm="boot")
     with pytest.raises(Failure) as e:
         up(box)
-    assert e.value.actions[-1] == "Try again: tt launch tacit"
+    assert e.value.actions[-1] == "Try again: tt robotics demo up"
 
 
-def test_a_container_left_by_a_failed_serve_is_stopped():
+def test_a_group_that_boots_but_never_answers_is_stopped_with_deploy_down():
     box = FakeBox()
     for g in ("vision", "speech", "gr00t"):
         box.running(g)
-    box.behaviour.update(llm="crash")
-    with pytest.raises(Failure):
+    box.behaviour.update(llm="boot")
+    with pytest.raises(Failure) as e:
         up(box)
-    assert box.stopped() == ["jashansinghTT/gpt-oss-20b-blackhole-fast"] and "llm" not in stack.read_state()["groups"]
+    assert box.deployed() == [("up", ["llm"]), ("down", ["llm"])] and "llm" not in stack.read_state()["groups"]
+    assert "Stopped what this run started and did not come up: llm." in e.value.consequence
 
 
-def test_a_ready_group_this_run_started_is_kept_when_another_fails():
+def test_a_failed_deploy_keeps_nothing_it_started():
+    """tt-model deploy up rolls back every instance of the run when one fails (no --keep-going for the demo)."""
     box = FakeBox()
     box.behaviour.update(llm="fail")
-    with pytest.raises(Failure):
+    with pytest.raises(Failure) as e:
         up(box)
-    st = stack.read_state()["groups"]
-    assert sorted(st) == ["gr00t", "speech", "vision"] and all(g["started_by_tt_robotics"] for g in st.values())
-    assert box.stopped() == []
+    assert stack.read_state()["groups"] == {} and box.items == []
+    assert e.value.cause == "llm did not come up" and "vision, speech, llm" in e.value.consequence
 
 
-def test_the_app_takes_the_next_port_when_8710_is_taken_by_another_tt_robotics():
+def test_up_never_starts_a_second_app_beside_another_homes_app():
+    """v3 D38 (the user, 2026-12-14): the 2.0.0b2 app of ~/.tacit held 8710, so `demo up` from the demo home started the
+    release app on 8711 and `status` showed the old one. Now up uses the app that answers, names it, starts none."""
     box = FakeBox()
     for g in ("vision", "speech", "llm", "gr00t"):
         box.running(g)
-    box.app_up(8710, home="/home/someone/tt-robotics")
+    box.app_up(8710, home="/home/someone/.tacit")
     out = up(box)
-    assert out["url"] == "http://127.0.0.1:8711"
+    assert out["url"] == "http://127.0.0.1:8710" and out["already_running"] is True
+    assert 8711 not in box.ports and [p["url"] for p in box.procs.values()] == ["http://127.0.0.1:8710"]
+
+
+def test_an_app_of_another_home_on_a_later_port_is_found_too():
+    box = FakeBox()
+    for g in ("vision", "speech", "llm"):
+        box.running(g)
+    box.app_up(8711, home="/home/someone/demo-home")
+    s = stack.status(box.recipe, box)
+    assert s["app"]["healthy"] is False and [a["url"] for a in s["app"]["elsewhere"]] == ["http://127.0.0.1:8711"]
+    assert s["app"]["elsewhere"][0]["home"] == "/home/someone/demo-home" and s["app"]["elsewhere"][0]["this_home"] is False
+    with pytest.raises(Failure) as e:
+        stack.start_app(box, "127.0.0.1", None, 8710)
+    assert e.value.cause == "A TT-Robotics app already answers at http://127.0.0.1:8711" and "ui --replace" in e.value.detail
 
 
 def test_a_pinned_busy_port_is_refused():
@@ -259,10 +349,9 @@ def test_down_stops_the_app_and_what_up_started_and_leaves_reused_groups():
     box.running("vision")
     up(box)
     out = stack.down(box.recipe, quiet_ui(), box=box, tt_model=TT)
-    assert sorted(box.stopped()) == ["changh95/GR00T-N1.7-3B-p150", "jashansinghTT/cohost-speech-blackhole",
-                                     "jashansinghTT/gpt-oss-20b-blackhole-fast"]
+    assert box.deployed() == [("up", ["speech", "llm"]), ("down", ["llm"]), ("down", ["speech"])] and box.stopped() == []
     assert out["left_running"] == ["vision"] and out["app"] == "stopped" and not box.procs
-    assert not stack.state_path().exists()
+    assert sorted(out["stopped"]) == ["llm", "speech"] and not stack.state_path().exists()
     again = stack.down(box.recipe, quiet_ui(), box=box, tt_model=TT)
     assert again == {"app": None, "stopped": [], "left_running": [], "gone": []}
 
@@ -276,15 +365,16 @@ def test_down_names_a_group_served_outside_tt_robotics_after_up_ran():
     stack.write_state(st)
     ui = Ui(Console(record=True, width=200, file=open("/dev/null", "w")))
     out = stack.down(box.recipe, ui, box=box, tt_model=TT)
-    assert out["left_running"] == ["llm"] and "jashansinghTT/gpt-oss-20b-blackhole-fast" not in box.stopped()
-    assert "llm     left running (not started by tt-robotics up)" in ui.console.export_text()
+    assert out["left_running"] == ["llm"] and ("down", ["llm"]) not in box.deployed()
+    assert "llm     left running (not started by demo up)" in ui.console.export_text()
 
 
 def test_down_keep_models_stops_only_the_app():
     box = FakeBox()
     up(box)
     out = stack.down(box.recipe, quiet_ui(), box=box, tt_model=TT, keep_models=True)
-    assert box.stopped() == [] and out["app"] == "stopped" and sorted(out["left_running"]) == ["gr00t", "llm", "speech", "vision"]
+    assert box.deployed() == [("up", ["vision", "speech", "llm"])] and out["app"] == "stopped"
+    assert sorted(out["left_running"]) == ["llm", "speech", "vision"]
     assert all(g["started_by_tt_robotics"] for g in stack.read_state()["groups"].values())
 
 
@@ -311,7 +401,7 @@ def test_down_leaves_an_app_that_answers_for_another_home():
 
 def test_down_cli_is_idempotent_and_json_keeps_stdout_clean(monkeypatch):
     monkeypatch.setattr(board, "Box", FakeBox)
-    res = CliRunner().invoke(app, ["down", "--json"])
+    res = CliRunner().invoke(app, ["demo", "down", "--json"])
     assert res.exit_code == 0
     assert json.loads(res.stdout) == {"ok": True, "app": None, "stopped": [], "left_running": [], "gone": []}
     assert "Nothing to stop." in res.stderr
@@ -321,7 +411,7 @@ def test_up_cli_refusal_is_a_card_on_stderr_and_json_on_stdout(monkeypatch):
     box = FakeBox()
     box.container("tt-inference-server-llama", [2])
     monkeypatch.setattr(board, "Box", lambda: box)
-    res = CliRunner().invoke(app, ["up", "--json"], env={"COLUMNS": "200"})
+    res = CliRunner().invoke(app, ["demo", "up", "--json"], env={"COLUMNS": "200"})
     assert res.exit_code == 1
     assert json.loads(res.stdout)["error"]["cause"] == "Chip 2 is not free for the llm group"
     assert "Chip 2 is not free for the llm group" in res.stderr and "tt model ps" in res.stderr
@@ -365,7 +455,7 @@ def test_an_absent_optional_group_is_served_but_not_waited_for_and_down_stops_it
     for g in ("vision", "speech", "llm"):
         box.running(g)
     box.behaviour.update(gr00t="boot")
-    out = up(box, wait=30)
+    out = up(box, wait=30, with_optional=True)
     assert [a[2] for a in box.served()] == ["changh95/GR00T-N1.7-3B-p150"] and out["started"] == ["gr00t"]
     assert stack.read_state()["groups"]["gr00t"]["started_by_tt_robotics"] is True
     stack.down(box.recipe, quiet_ui(), box=box, tt_model=TT)
@@ -380,6 +470,8 @@ def test_a_blocked_optional_group_is_noted_not_refused():
     out = up(box)
     assert out["url"] and box.served() == []
     assert stack.status(box.recipe, box)["degraded"] is True
+    again = up(box)                     # already running: the blocked optional group is not "reused"
+    assert again["already_running"] is True and again["reused"] == ["vision", "speech", "llm"]
 
 
 def test_an_optional_group_whose_serve_fails_does_not_stop_the_app():
@@ -387,7 +479,7 @@ def test_an_optional_group_whose_serve_fails_does_not_stop_the_app():
     for g in ("vision", "speech", "llm"):
         box.running(g)
     box.behaviour.update(gr00t="fail")
-    out = up(box)
+    out = up(box, with_optional=True)
     assert out["url"] and box.stopped() == [] and "gr00t" not in stack.read_state()["groups"]
 
 
@@ -400,3 +492,15 @@ def test_already_running_ignores_an_optional_group_that_is_not_ready():
     config.RUN_DIR.mkdir(parents=True, exist_ok=True)
     (config.RUN_DIR / "app.json").write_text(json.dumps({"pid": pid, "url": "http://127.0.0.1:8710"}))
     assert up(box)["already_running"] is True and box.runs == []
+
+
+def test_up_says_when_the_app_it_starts_has_no_web_build(monkeypatch, tmp_path):
+    """qa F12, `demo up`: the line comes before the app's URL, and only when there is no web build."""
+    import io
+    monkeypatch.setattr(config, "WEB_DIST", tmp_path / "no-dist")
+    out = io.StringIO()
+    box = FakeBox()
+    stack.up(box.recipe, Ui(Console(file=out, width=300)), box=box, tt_model=TT, poll=0, build_vision=_build([]),
+             wait=0.2, setup=lambda ui: None)
+    said = out.getvalue()
+    assert "This install has no web build" in said and said.index("no web build") < said.index("The reference app is running")

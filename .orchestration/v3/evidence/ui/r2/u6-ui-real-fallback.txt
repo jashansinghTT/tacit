@@ -1,0 +1,8 @@
+2026-12-14T19:25:23Z GET /api/robotics/first: keys version,commit,running,free_chips,error,app,ssh,try,newcomer,commands; running [["vision",[0],"perception","reference"],["speech",[1],"perception","reference"],["llm",[2],null,"reference"],["xvla-base-p150",[3],"policy",null]]; try ["tt robotics spec xvla-base-p150","tt robotics check xvla-base-p150","tt robotics bench xvla-base-p150"]; newcomer false
+2026-12-14T19:25:23Z GET /openapi.json: 86 paths; /api/robotics/serve/preflight listed: false; /api/robotics/first listed: true
+2026-12-14T19:25:26Z Models: "try this" panel shown: false; free-chips line: "Every chip is in use; stop one to serve another: chip 0: vision STOP chip 1: speech STOP chip 2: llm STOP chip 3: xvla-base-p150 STOP"
+2026-12-14T19:25:27Z Serve changh95/GR00T-N1.6-3B-p150: subtitle "tt serves it on a free Blackhole chip and waits until it answers."; preflight line: 0; checking line: 0; Serve enabled: true
+2026-12-14T19:25:28Z   cancelled; nothing was posted
+2026-12-14T19:25:28Z API reads: 200 /api/jobs, 200 /api/health, 200 /api/pipeline, 200 /api/box, 200 /openapi.json, 200 /api/robotics/models, 200 /api/robotics/status, 200 /api/robotics/chips, 200 /api/robotics/stacks, 200 /api/robotics/first
+2026-12-14T19:25:28Z requests that failed or were not GETs: none
+2026-12-14T19:25:28Z console errors seen: none

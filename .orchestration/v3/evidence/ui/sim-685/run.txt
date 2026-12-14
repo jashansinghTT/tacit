@@ -1,0 +1,32 @@
+[23:23:48] xvla command: tt robotics sim xvla-base-p150 --episodes 1
+[23:23:49] xvla job: failed | status: FAILED
+[23:23:49] xvla card: xvla-base-p150 needs what the simulated scene cannot give log line 10: CommandFailed: xvla-base-p150 needs what the simulated scene cannot give (log line 10) Nothing ran. → See what it takes: tt robotics spec xvla-base-p150 Run it again $ tt robotics sim xvla-base-p150 --episodes 1 Read the log $ tt robotics logs job_9d70602d
+[23:23:49] xvla problems: What is wrong | state group 'state' of width 8: the scene supplies joint_position (7), gripper_position (1), eef_9d (9), obs (25); action groups {'actions': 20}: the scene applies joint_position (7) [+ gripper_position (1)] or tcp_delta (3) + yaw_delta (1) + gripper (1)
+[23:23:49] xvla sim-result shown: 0
+[23:23:50] screenshot 685-ui-real-xvla-cannot-light
+[23:23:51] light url page: /models/http%3A%2F%2F127.0.0.1%3A21053 | A policy server tt did not start: status does not list it.
+[23:23:51] light spec: tt robotics spec http://127.0.0.1:21053 | Spec Check Bench Sim A policy server tt did not start: status does not list it. TT-Robotics reference policy (CPU) Full contract 10 actions per request at 30 Hz (0.3333 s a chunk) · read from http://127.0.0.1:21053/info Cameras None: this policy reads state on
+[23:23:51] light sim command: tt robotics sim http://127.0.0.1:21053 --episodes 2
+[23:23:56] light sim job: done
+[23:23:56] light result: Smoke test the Robot Lab's scene (MuJoCo) on this machine's CPU; the policy at http://127.0.0.1:21053 on cpu A smoke test: the served policy drove the Robot Lab's simulated arm through the policy-server contract. It says nothing about whether the task was done: no task check was asked for (--task-check). Video, on the box Seed Steps Queries Holds Round trip p50 / p95 (ms) 0 540 of 540 108 0 1 / 1.4 1 540 of 540 108 0 0.4 / 0.6 episodes 2 steps 1080 queries 216 failed queries 0 holds 0
+[23:23:56]    episode: 0 540 of 540 108 0 1 / 1.4
+[23:23:56]    episode: 1 540 of 540 108 0 0.4 / 0.6
+[23:23:56]    video: {"src":"http://127.0.0.1:8740/api/robotics/sim/sim_20261210-232352-tt-robotics-reference/video","w":320,"h":180,"d":18}
+[23:23:56] screenshot 685-ui-real-loop-smoke-light
+[23:23:58] check command: tt robotics sim http://127.0.0.1:21053 --episodes 2 --task-check
+[23:24:01] check job: done
+[23:24:01] checked: Task check: 2 of 2
+[23:24:01]    episode: 0 540 of 540 108 0 1 / 1.3 done (1 of 1)
+[23:24:01]    episode: 1 540 of 540 108 0 0.4 / 0.6 done (1 of 1)
+[23:24:01] screenshot 685-ui-real-loop-task-check-light
+[23:24:01] light console errors: []
+[23:24:03] dark url page: /models/http%3A%2F%2F127.0.0.1%3A21053 | A policy server tt did not start: status does not list it.
+[23:24:03] dark spec: tt robotics spec http://127.0.0.1:21053 | Spec Check Bench Sim A policy server tt did not start: status does not list it. TT-Robotics reference policy (CPU) Full contract 10 actions per request at 30 Hz (0.3333 s a chunk) · read from http://127.0.0.1:21053/info Cameras None: this policy reads state on
+[23:24:03] dark sim command: tt robotics sim http://127.0.0.1:21053 --episodes 2
+[23:24:07] dark sim job: done
+[23:24:07] dark result: Smoke test the Robot Lab's scene (MuJoCo) on this machine's CPU; the policy at http://127.0.0.1:21053 on cpu A smoke test: the served policy drove the Robot Lab's simulated arm through the policy-server contract. It says nothing about whether the task was done: no task check was asked for (--task-check). Video, on the box Seed Steps Queries Holds Round trip p50 / p95 (ms) 0 540 of 540 108 0 1 / 1.4 1 540 of 540 108 0 0.3 / 0.4 episodes 2 steps 1080 queries 216 failed queries 0 holds 0
+[23:24:07]    episode: 0 540 of 540 108 0 1 / 1.4
+[23:24:07]    episode: 1 540 of 540 108 0 0.3 / 0.4
+[23:24:07]    video: {"src":"http://127.0.0.1:8740/api/robotics/sim/sim_20261210-232403-tt-robotics-reference/video","w":320,"h":180,"d":18}
+[23:24:07] screenshot 685-ui-real-loop-smoke-dark
+[23:24:07] dark console errors: []

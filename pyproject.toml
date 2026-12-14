@@ -62,7 +62,7 @@ path = "backend/tt_robotics/__init__.py"
 allow-direct-references = true
 
 [tool.hatch.build.targets.sdist]
-only-include = ["pyproject.toml", "hatch_build.py", "README.md", "assets.lock.json", "backend/tt_robotics", "sim/tt_robotics_sim",
+only-include = ["pyproject.toml", "hatch_build.py", "README.md", "assets.lock.json", "backend/tt_robotics", "sim/tt_robotics_sim", "stacks",
                 "sim/third_party", "models/cohost-vision", "web/dist"]
 
 [tool.hatch.build.targets.wheel]

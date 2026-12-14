@@ -1,0 +1,2 @@
+POST /api/robotics/serve {} -> 400 {"error":{"code":"bad_request","message":"Say which model to serve.","detail":{"next_step":"tt robotics list"}}}
+POST /api/robotics/serve qa/not-a-robotics-model -> 404 {"error":{"code":"not_found","message":"qa/not-a-robotics-model is not a robotics model tt lists for this box.","detail":{"next_step":"tt robotics list"}}}
