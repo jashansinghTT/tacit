@@ -198,6 +198,9 @@ test('serving an unverified bundle asks first; with every chip held the prefligh
   await expect(pf).toHaveAttribute('data-ok', 'false')
   await expect(pf).toHaveAttribute('data-reason', 'no_free_chip')
   await expect(pf).toContainText('No free chip')
+  // the subtitle says what it needs instead of promising a free chip
+  await expect(dialog).toContainText('It needs a free Blackhole chip, and none is free now.')
+  await expect(dialog).not.toContainText('tt serves it on a free Blackhole chip')
   await expect(dialog.getByTestId('preflight-holder-gr00t')).toContainText('Chip 3: gr00t')
   await expect(dialog.getByTestId('preflight-stop-command-gr00t').getByTestId('command')).toHaveText('tt robotics stop gr00t')
   await expect(dialog.getByTestId('preflight-holder-vision')).toContainText('Chip 0: vision')
@@ -359,6 +362,32 @@ test('a box where nothing runs says how to serve the first model', async ({ page
   expect(await axe(page)).toEqual([])
   await expect(page.getByTestId('app-line')).toContainText('not running')
   await expect(page.getByTestId('stack-reference')).toHaveAttribute('data-state', 'down')
+})
+
+test("a backend without round 2's reads: no preflight line, Serve enabled, no panel, no console error", async ({ page }) => {
+  test.skip(REAL, 'mock data')
+  test.setTimeout(60_000)
+  await page.addInitScript(() => {
+    localStorage.setItem('tt-robotics.mock.round2', 'absent')
+    localStorage.setItem('tt-robotics.mock.robotics', 'empty')
+  })
+  const errors: string[] = []
+  page.on('console', (m) => m.type() === 'error' && errors.push(m.text()))
+  page.on('pageerror', (e) => errors.push(e.message))
+  await page.goto('/')
+  await expect(page.getByTestId('running-empty')).toBeVisible()
+  await expect(page.getByTestId('catalog-table')).toBeVisible()
+  await page.waitForTimeout(500)
+  await expect(page.getByTestId('models-try')).toHaveCount(0)
+  await page.getByTestId(`serve-${N16}`).click()
+  const dialog = page.getByTestId('serve-dialog')
+  await expect(dialog).toContainText('tt serves it on a free Blackhole chip and waits until it answers.')
+  await expect(page.getByTestId('serve-start')).toBeEnabled()
+  await expect(dialog.getByTestId('serve-preflight')).toHaveCount(0)
+  await expect(dialog.getByTestId('serve-preflight-checking')).toHaveCount(0)
+  await page.getByTestId('serve-start').click()
+  await expect(page.getByTestId('serve-ready')).toBeVisible({ timeout: 40_000 })
+  expect(errors).toEqual([])
 })
 
 test('a box where only the reference stack runs is a newcomer\'s: the three commands to try, from the first screen', async ({ page }) => {

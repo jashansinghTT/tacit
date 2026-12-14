@@ -408,8 +408,23 @@ export function usePreflight(model: string | null) {
 }
 
 /** The first screen's data (`tt robotics --json`, onboard): what runs, the app, and three commands to try. */
-export function useFirstScreen() {
-  return useQuery({ queryKey: ['robotics', 'first'], queryFn: robotics.first, staleTime: 15_000, ...missingOk })
+export function useFirstScreen(enabled = true) {
+  return useQuery({ queryKey: ['robotics', 'first'], queryFn: robotics.first, enabled, staleTime: 15_000, ...missingOk })
+}
+
+/** Whether this backend serves `path` (GET), from its own OpenAPI document, read once: a page asks only for an endpoint
+ *  the build has, so a backend without it gets no request (the browser logs every 404 as a console error). undefined
+ *  while the document is read; true when it cannot be read (then the endpoint is asked and a 404 handled). */
+export function useApiHas(path: string): boolean | undefined {
+  const doc = useQuery({
+    queryKey: ['api', 'paths'],
+    queryFn: () => request<{ paths?: Record<string, unknown> }>('/openapi.json').then((d) => Object.keys(d.paths ?? {})),
+    staleTime: Infinity,
+    gcTime: Infinity,
+    retry: false,
+  })
+  if (doc.isPending) return undefined
+  return doc.isError ? true : doc.data.includes(path)
 }
 
 export function useStacks() {

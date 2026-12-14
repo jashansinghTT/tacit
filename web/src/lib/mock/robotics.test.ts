@@ -142,6 +142,18 @@ describe('mock /api/robotics', () => {
     expect(e.try.map((t) => t.command)).toEqual(['tt robotics list', 'tt robotics serve MODEL', 'tt robotics demo up'])
   })
 
+  it("lists round 2's reads in the backend's OpenAPI document only when the build has them", () => {
+    const paths = () => Object.keys(call<{ paths: Record<string, unknown> }>('GET', '/openapi.json').paths)
+    expect(paths()).toEqual(expect.arrayContaining(['/api/robotics/serve/preflight', '/api/robotics/first']))
+    localStorage.setItem('tt-robotics.mock.round2', 'absent')
+    expect(paths()).not.toContain('/api/robotics/serve/preflight')
+    expect(paths()).not.toContain('/api/robotics/first')
+    expect(() => call('GET', '/api/robotics/first')).toThrow(expect.objectContaining({ status: 404 }))
+    expect(() => call('GET', '/api/robotics/serve/preflight?model=' + encodeURIComponent('changh95/GR00T-N1.6-3B-p150'))).toThrow(expect.objectContaining({ status: 404 }))
+    localStorage.setItem('tt-robotics.mock.endpoints', 'models')
+    expect(paths()).toEqual(['/api/robotics/models'])
+  })
+
   it('stops a model, frees its chip, and then serves there', () => {
     const stop = call<{ job: JobV2 }>('POST', '/api/robotics/stop', { name: 'gr00t' }).job
     expect(stop.cli).toBe('tt robotics stop gr00t')

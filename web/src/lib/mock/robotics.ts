@@ -15,6 +15,8 @@
 //   tt-robotics.mock.catalog = 'down'    tt's catalog failed and there is no copy (502 catalog_unavailable)
 //   tt-robotics.mock.endpoints = 'models' only GET /models exists, as on main before core's next slices: the rest
 //                                          answer as the backend's catch-all does (GET 404 with the path, POST 405)
+//   tt-robotics.mock.round2 = 'absent'   a backend before round 2's reads: no GET /serve/preflight, no GET /first (404,
+//                                          and /openapi.json does not list them)
 //   tt-robotics.mock.foreign = '3'       a process tt did not start (tt-lab, as v3 D42 warns) holds chip 3 after
 //                                          whatever runs there stops; the page names it and does not stop it
 import { chipsLabel, type AppInfo, type FirstScreen, type Health, type ModelRow, type Preflight, type PreflightHolder, type RunningModel, type StackInfo, type StackInstance } from '../robotics'
@@ -465,7 +467,19 @@ export function roboticsRoutes(): Route[] {
     if (setting('tt-robotics.mock.endpoints') !== 'models') return
     throw method === 'GET' ? new MockHttpError(404, 'not_found', url.pathname) : new MockHttpError(405, 'bad_request', 'Method Not Allowed')
   }
+  // round 2's reads (core's preflight, onboard's first screen), absent from a backend before them
+  const round2 = (url: URL) => {
+    built('GET', url)
+    if (setting('tt-robotics.mock.round2') === 'absent') throw new MockHttpError(404, 'not_found', url.pathname)
+  }
+  // the backend's own OpenAPI document: the Robotics paths this build serves (the pages ask before reading round 2's)
+  const paths = () => {
+    if (setting('tt-robotics.mock.endpoints') === 'models') return ['/api/robotics/models']
+    const r2 = setting('tt-robotics.mock.round2') === 'absent' ? [] : ['/api/robotics/serve/preflight', '/api/robotics/first']
+    return ['/api/robotics/models', '/api/robotics/status', '/api/robotics/stacks', '/api/robotics/serve', '/api/robotics/stop', ...r2]
+  }
   return [
+    ['GET', /^\/openapi\.json$/, () => ({ openapi: '3.1.0', info: { title: 'TT-Robotics (mock)' }, paths: Object.fromEntries(paths().map((x) => [x, {}])) })],
     ['GET', /^\/api\/robotics\/models$/, ({ url }) => {
       const all = flag(url, 'all')
       const cached = flag(url, 'cached')
@@ -484,14 +498,14 @@ export function roboticsRoutes(): Route[] {
     ['GET', /^\/api\/robotics\/status$/, ({ url }) => (built('GET', url), { models: running(), app: app(), free_chips: CHIPS.filter((c) => !holders().has(c)), command: renderRobotics('status').command })],
     ['GET', /^\/api\/robotics\/stacks$/, ({ url }) => (built('GET', url), { stacks: STACKS.map(stackInfo) })],
     ['GET', /^\/api\/robotics\/serve\/preflight$/, ({ url }) => {
-      built('GET', url)
+      round2(url)
       const id = url.searchParams.get('model') ?? ''
       if (!byId(id)) throw new MockHttpError(404, 'not_found', `${id} is not in tt's catalog`)
       const chips = url.searchParams.get('chips')
       const port = url.searchParams.get('port')
       return preflight(id, chips ? chips.split(',').map(Number) : null, port ? Number(port) : null)
     }],
-    ['GET', /^\/api\/robotics\/first$/, ({ url }) => (built('GET', url), firstScreen())],
+    ['GET', /^\/api\/robotics\/first$/, ({ url }) => (round2(url), firstScreen())],
     ['POST', /^\/api\/robotics\/serve$/, ({ url, body }) => {
       built('POST', url)
       const stack = str(body, 'stack')

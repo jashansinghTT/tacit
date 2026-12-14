@@ -18,7 +18,7 @@ import { ApiError } from '@/lib/api/client'
 import { copyText } from '@/lib/clipboard'
 import { cn } from '@/lib/cn'
 import { formatDuration } from '@/lib/duration'
-import { ageLabel, chipsLabel, instanceNote, notInThisBuild, runningById, useFirstScreen, useCatalog, useRefreshCatalog, useRunning, useStacks, type CatalogSource, type ModelRow, type RunningModel, type StackInfo } from '@/lib/robotics'
+import { ageLabel, chipsLabel, instanceNote, notInThisBuild, runningById, useApiHas, useFirstScreen, useCatalog, useRefreshCatalog, useRunning, useStacks, type CatalogSource, type ModelRow, type RunningModel, type StackInfo } from '@/lib/robotics'
 import { useChips, type Holder } from '@/lib/train'
 import { CommandBlock } from '@/components/ui/CommandBlock'
 import { EmptyState } from '@/components/ui/EmptyPill'
@@ -283,7 +283,7 @@ function ChipsHeld({ models, onStop }: { models: RunningModel[]; onStop: (m: Run
 /** Where a newcomer lands: the three commands the terminal's first screen suggests (onboard, D40), from the same data,
  *  while nothing they served runs. */
 function TryThis() {
-  const first = useFirstScreen()
+  const first = useFirstScreen(useApiHas('/api/robotics/first') === true)
   const f = first.data
   if (!f?.newcomer || !f.try.length) return null
   return (

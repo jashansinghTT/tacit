@@ -12,7 +12,7 @@ import { ApiError } from '@/lib/api/client'
 import type { JobV2 } from '@/lib/api/types'
 import { cn } from '@/lib/cn'
 import { isFinal, useCancelJob } from '@/lib/jobs'
-import { chipsLabel, instanceNote, notInThisBuild, usePreflight, useRefreshRunning, useRunning, useServe, type ModelRow, type Preflight, type PreflightHolder, type StackInfo } from '@/lib/robotics'
+import { chipsLabel, instanceNote, notInThisBuild, useApiHas, usePreflight, useRefreshRunning, useRunning, useServe, type ModelRow, type Preflight, type PreflightHolder, type StackInfo } from '@/lib/robotics'
 import { CommandBlock } from '@/components/ui/CommandBlock'
 import { JobView } from './JobView'
 import { NotInThisBuild } from './NotInThisBuild'
@@ -49,8 +49,10 @@ export function ServeDialog({ target, onClose }: { target: ServeTarget | null; o
   const [error, setError] = useState<{ message: string; next: string | null } | null>(null)
   // this build cannot serve from the browser yet (v3 D21): the terminal can
   const [missing, setMissing] = useState(false)
-  // core's preflight (D39): the chip and port serve would use, or what holds them, before Start
-  const pf = usePreflight(target?.kind === 'model' && !jobId ? target.row.id : null)
+  // core's preflight (D39): the chip and port serve would use, or what holds them, before Start; asked only when this
+  // build serves it (a backend without it gets no request)
+  const pfHas = useApiHas('/api/robotics/serve/preflight')
+  const pf = usePreflight(target?.kind === 'model' && !jobId && pfHas ? target.row.id : null)
   const status = useRunning()
   const [stopping, setStopping] = useState<StopTarget | null>(null)
   const stopHolder = (h: PreflightHolder) => {
@@ -59,8 +61,9 @@ export function ServeDialog({ target, onClose }: { target: ServeTarget | null; o
     if (row) setStopping({ kind: 'model', model: row, all })
   }
   // an older build without the preflight serves as before; while it is read, or while it refuses, Start waits
-  const pfMissing = notInThisBuild(pf.error)
-  const pfBlocks = target?.kind === 'model' && !pfMissing && (pf.isPending || pf.data?.ok === false)
+  const pfMissing = pfHas === false || notInThisBuild(pf.error)
+  const pfBlocks = target?.kind === 'model' && !pfMissing && (pfHas === undefined || pf.isPending || pf.data?.ok === false)
+  const refused = target?.kind === 'model' && !jobId && pf.data?.ok === false ? pf.data : null
 
   const key = target ? (target.kind === 'model' ? target.row.id : target.stack.path) : null
   useEffect(() => {
@@ -104,7 +107,11 @@ export function ServeDialog({ target, onClose }: { target: ServeTarget | null; o
       description={
         target?.kind === 'stack'
           ? 'tt-model starts the instances that are not running, reuses the ones that are, and waits until each endpoint answers.'
-          : 'tt serves it on a free Blackhole chip and waits until it answers.'
+          : refused
+            ? refused.reason === 'no_free_chip'
+              ? 'It needs a free Blackhole chip, and none is free now.'
+              : 'It needs a free chip and port, and something holds them now.'
+            : 'tt serves it on a free Blackhole chip and waits until it answers.'
       }
       width={720}
       data-testid="serve-dialog"
@@ -117,6 +124,10 @@ export function ServeDialog({ target, onClose }: { target: ServeTarget | null; o
             {target.kind === 'model' && !pfMissing && (pf.data ? <PreflightView pf={pf.data} onStop={stopHolder} canStop={(h) => (status.data?.models ?? []).some((m) => (m.group ?? m.name) === h.name)} /> : pf.isPending ? (
               <Typography variant="copy-sm" className="text-vesper-text-secondary" data-testid="serve-preflight-checking">
                 Checking which chip and port it would use…
+              </Typography>
+            ) : pf.error ? (
+              <Typography variant="copy-sm" className="text-vesper-text-secondary" data-testid="serve-preflight-error">
+                Which chip and port it would use could not be read ({refusal(pf.error).message}). Serve still checks before it starts anything.
               </Typography>
             ) : null)}
             {unverified && (
