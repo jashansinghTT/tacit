@@ -1,6 +1,6 @@
 # Status: lead
 
-State: running
+State: done
 Updated: 2026-12-14 20:39 UTC
 
 ## Works
@@ -240,9 +240,11 @@ Round 1 done (v2.1.0b1, DONE-2.1.0b1). Round 2 (UX, v3 D37-D42) set up by the pl
   client addresses in ssh -L lines -> placeholders); qa's final-r2/web-v2/shots (25 MB, 89 runner screenshots) left out,
   untracked; leak scan of everything committed = 0. DONE once qa sets done.
 
+- 20:39-20:39 UTC: qa done (helpers stopped; its evidence clean). Every card done; wrote .orchestration/v3/DONE.
+
 ## Next
 
-qa to done, then `.orchestration/v3/DONE` (round 2). The demo stack and the app on :8710 stay up.
+Nothing. Round 2 is done; the user's steps are in STATUS.md (Needs you). The demo stack and :8710 stay up.
 
 ## Blockers
 
