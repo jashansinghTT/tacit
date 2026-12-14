@@ -1,7 +1,7 @@
 # Status: lead
 
 State: running
-Updated: 2026-12-14 18:41 UTC
+Updated: 2026-12-14 18:49 UTC
 
 ## Works
 
@@ -17,6 +17,11 @@ Round 1 done (v2.1.0b1, DONE-2.1.0b1). Round 2 (UX, v3 D37-D42) set up by the pl
   GET /serve/preflight (core; POST /serve refuses 409 'preflight' before any job; job result carries it) and GET /first
   (onboard, own module robotics/first_api.py, added to its task scope); ui's shapes are the starting contract, written
   in CONTRACT 3; owners may refine and tell me, I relay to ui. Told core, onboard, ui.
+
+- 18:49-18:49 UTC: core 18:49 (step 1 in progress: `home`, `home migrate`, `ui --replace`) asked who adds the doc lines
+  test_docs_help needs. D44: core adds the minimal reference entries and the GUIDE row itself (docs not enabled yet;
+  docs rewrites prose later); `home` is a utility next to `ui`, not a stage verb; `ui --replace` stops only a process
+  that answers as a TT-Robotics app on 8710-8729, never a model, shown in a test. Same rule sent to onboard.
 
 ## Next
 

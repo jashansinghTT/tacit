@@ -348,3 +348,13 @@ Numbered, newest last, one paragraph each: what was decided and why. Cite them a
     before any job) and GET `/first` (onboard, in its own module `robotics/first_api.py`, which this adds to onboard's
     scope). ui's proposed shapes are the starting contract (CONTRACT 3) so ui can build on the mock now; an owner that
     changes a field tells the lead, who tells ui. Why: one written shape now avoids the mock drifting from the API.
+
+44. **`home` sits with `ui`; a card keeps the docs test green itself until docs starts (lead, 2026-12-14).** core's
+    one-home work adds `tt robotics home` (which home, which app answers, an old `~/.tacit`) and `home migrate`, and
+    `ui --replace`. `home` is a utility like `ui`, listed next to it on the "Reference app" row of the help and
+    GUIDE.md's table, not a stage verb (D3), and the first screen names it only when an old home exists. `ui --replace`
+    stops only a process that answers as a TT-Robotics app on 8710-8729 (the app process, never a model, D38), and
+    nothing else on those ports. Until the docs card is enabled, a card whose new command or flag fails
+    `test_docs_help` adds the minimal lines itself in `docs/robotics/` (the reference entry and the table row it needs,
+    no prose rewrite); docs owns the prose and rewrites them in its pass (U7). Why: each slice's gate needs the suite
+    green, and docs starts only after core's and onboard's first slices land.
