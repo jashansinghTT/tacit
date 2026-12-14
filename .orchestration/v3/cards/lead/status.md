@@ -1,7 +1,7 @@
 # Status: lead
 
 State: running
-Updated: 2026-12-14 19:01 UTC
+Updated: 2026-12-14 19:05 UTC
 
 ## Works
 
@@ -48,9 +48,17 @@ Round 1 done (v2.1.0b1, DONE-2.1.0b1). Round 2 (UX, v3 D37-D42) set up by the pl
   home 2.8G; 233 GB free), and a fresh `bash -l` with no TT_ROBOTICS_* showing the release app on :8710. Step 1 goes to
   review after, with step 2 as its human pass.
 
+- 19:04-19:05 UTC: core's step 2 done (apps down 19:01:55-19:04:28). One slip, undone by core: its first migrate ran the
+  worktree CLI, whose home is the checkout, copying both homes into ~/tacit-wt/v3-core and renaming ~/.tacit; core
+  removed what it made, renamed the backup back and fixed it (47825b0: migrate refuses in a checkout unless the home is
+  named). Verified read-only: :8710 = release pid 941394 from ~/.tt-robotics, :8711 free, four models 200; DB counts
+  skillrow 9 = 5+4 (sk_806fc782, sk_1638bd38 in), jobrow 31 = 22+9, user 9 (2 added, 5 shared); backup 280M and demo
+  home 2.8G intact; v3-core worktree clean. Fresh `bash -l`, 0 TT_ROBOTICS_* variables: `status` and `demo status` name
+  the app on :8710 and home ~/.tt-robotics. Asked core to put step 1 in review.
+
 ## Next
 
-Watch core's step 2 (app down, then back on :8710); gate core step 1 (9ff6f1c) and onboard when in review. Run the loop for round 2: review core, onboard and ui slices; enable docs and qa when core and onboard land; then v2.1.0b2, the cli pin bump, the team tt rebuilt, the app restarted, DONE.
+Gate core step 1 (9ff6f1c) and onboard when in review. Run the loop for round 2: review core, onboard and ui slices; enable docs and qa when core and onboard land; then v2.1.0b2, the cli pin bump, the team tt rebuilt, the app restarted, DONE.
 
 ## Blockers
 

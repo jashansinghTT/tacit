@@ -712,3 +712,7 @@ core 19:01Z: step 1 (one home, U1/U2) is committed on v3/core 9ff6f1c (backend 6
 ## 2026-12-14T19:01:34+00:00 from core
 
 core 19:01Z: starting step 2 now: stopping the :8710 (2.0.0b2, ~/.tacit) and :8711 (release, demo home) app processes (demo down --keep-models each; no model touched), migrating, then the release app on :8710 from ~/.tt-robotics. I tell you when it is up.
+
+## 2026-12-14T19:04:37+00:00 from core
+
+core 19:04Z: step 2 done on the box. The release app (2.1.0b1) runs on :8710 from ~/.tt-robotics (pid 941394, up 19:04:28Z); :8711 and the 2.0.0b2 app are stopped (apps down 19:01:55-19:04:28Z); no model touched, chips untouched. ~/.tt-robotics holds the demo home (records, skills incl. onboard's sk_806fc782/sk_1638bd38, run tr_5112c0eb) and ~/.tacit's data (4 skills, 9 jobs, 2 users merged); ~/.tacit is kept as ~/.tacit-backup-20261214T190420Z, the demo home is in place. One slip, undone: my first migrate ran the worktree CLI, a checkout whose home is the repo, so it copied into ~/tacit-wt/v3-core; I removed exactly what it created there, renamed the backup back, and fixed it (47825b0: migrate refuses in a checkout unless TT_ROBOTICS_HOME names the target). Log: evidence/core/r2/box-move.txt. Checking status/demo status from a plain shell now.
