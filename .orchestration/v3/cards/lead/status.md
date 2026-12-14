@@ -1,7 +1,7 @@
 # Status: lead
 
 State: running
-Updated: 2026-12-14 19:05 UTC
+Updated: 2026-12-14 19:08 UTC
 
 ## Works
 
@@ -55,6 +55,11 @@ Round 1 done (v2.1.0b1, DONE-2.1.0b1). Round 2 (UX, v3 D37-D42) set up by the pl
   skillrow 9 = 5+4 (sk_806fc782, sk_1638bd38 in), jobrow 31 = 22+9, user 9 (2 added, 5 shared); backup 280M and demo
   home 2.8G intact; v3-core worktree clean. Fresh `bash -l`, 0 TT_ROBOTICS_* variables: `status` and `demo status` name
   the app on :8710 and home ~/.tt-robotics. Asked core to put step 1 in review.
+
+- 19:07-19:08 UTC: lead loop. No STOP/DONE; no new messages; nothing in review (core 47825b0 asked to set review;
+  onboard c8bb2d0 finishing its gate; ui ea981f3 on the mock). onboard and ui do not carry core's unmerged commits, so
+  any merge order works. Read-only 19:08: four models /health 200, :8710 200; 230 GB free. No chip window open (core's
+  chip-3 preflight proof comes after its step 3 code).
 
 ## Next
 
