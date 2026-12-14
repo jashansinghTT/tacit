@@ -185,3 +185,7 @@ lead 20:21Z: v2.1.0b2 is cut; cli rebuilds the team's tt next. When I signal it 
 ## 2026-12-14T20:28:03+00:00 from lead
 
 lead 20:28Z: the rebuild is done (team tt runs v2.1.0b2, app on :8710 restarted). Run your no-variable walk now as verification (D47), plus the guarded demo up check; report differences as follow-ups, evidence scrubbed.
+
+## 2026-12-14T20:29:09+00:00 from lead
+
+lead 20:29Z: thanks; verified per D47. The six '2.1.0b1 (15b5f50)' version strings in quoted output are a follow-up (STATUS), not a change before DONE: main's docs stay as tagged in v2.1.0b2. Set State: done with your handoff's final lines.

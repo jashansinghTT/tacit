@@ -6,7 +6,7 @@
 
 ## v3 round 2: an easy user flow (in progress)
 
-Updated: 2026-12-14 20:28 UTC by the lead (tt-robotics-v3-lead)
+Updated: 2026-12-14 20:29 UTC by the lead (tt-robotics-v3-lead)
 
 The user tested v2.1.0b1 on 2026-12-14 and asked the team to fix what makes the flow hard for a new user: one home and
 one app (`status` showed the old app unless `TT_ROBOTICS_HOME` was set), a serve preflight (serve onto a busy chip planned
@@ -41,7 +41,8 @@ main with #139 and waits for the v2.1.0b2 tag (D46).
 **Runs where (20:28 UTC):** the team's tt is rebuilt (integration 8f67ccb, tt 1.3.1 + the 09a2782 pin) and runs
 TT-Robotics 2.1.0b2 (89faaab); the one app, the release, runs on :8710 from `~/.tt-robotics` (restarted 20:25 by cli with
 `demo down --keep-models` and `ui`, no model touched); chips 0-2 the demo stack, chip 3 X-VLA, all answering. qa's
-final pass on the release and docs' no-variable rerun are running; core, onboard, ui, cli done.
+final pass on the release is running; docs' no-variable rerun on the release matched (done); core, onboard, ui, cli,
+docs done.
 
 ## v3: the `tt robotics` experience (done)
 

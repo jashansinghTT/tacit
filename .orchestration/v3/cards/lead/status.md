@@ -1,7 +1,7 @@
 # Status: lead
 
 State: running
-Updated: 2026-12-14 20:28 UTC
+Updated: 2026-12-14 20:29 UTC
 
 ## Works
 
@@ -219,6 +219,10 @@ Round 1 done (v2.1.0b1, DONE-2.1.0b1). Round 2 (UX, v3 D37-D42) set up by the pl
   ~/.tt-robotics (pid 1996096); four /health 200; 11 containers; pin 09a2782 = one line (golden_version 89faaab). cli
   review accepted (done). qa slice 4 gated against :8710: robotics.qa.ts 22 passed; no old-history commit, 0 host-name
   hits; merged exactly 7aa834e9 as 9bce2929. Signalled qa's final pass on v2.1.0b2 and docs' no-variable rerun.
+
+- 20:28-20:29 UTC: docs 20:28: no-variable walk on the v2.1.0b2 install matches the docs; guarded demo up started nothing
+  and ends as demo.md quotes; evidence scrubbed (0 hits, rechecked). Follow-up (not before DONE): six quoted version
+  strings read 2.1.0b1 (15b5f50). ACCEPTANCE U7 row updated. docs to done.
 
 ## Next
 
