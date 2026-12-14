@@ -92,6 +92,29 @@ def setup() -> dict:
     return render("setup")
 
 
+def first_steps(status: dict, video: str | None = None) -> list[dict]:
+    """Three commands to try next, in stage order, from the `status --json` document (v3 D40): a robot policy
+    serves → look at it, check it, measure it; none → see what can serve, serve one, then the reference app (start
+    it, or with its models and app running, give it a video: `video`, else a placeholder). Each is a rendered
+    command plus `why`; the first screen prints them and the web UI can show the same ones."""
+    policy = next((m["name"] for m in status.get("models") or [] if m.get("role") == "policy"), None)
+    if policy:
+        steps = [(render_robotics("spec", policy), "what the policy takes and returns"),
+                 (render_robotics("check", policy), "send it its demo request and check the answer"),
+                 (render_robotics("bench", policy), "measure its latency")]
+    else:
+        free = status.get("free_chips")
+        reference = any(m.get("stack") == "reference" for m in status.get("models") or [])
+        steps = [(render_robotics("list"), "the robot policies this box can serve"),
+                 (render_robotics("serve", "MODEL"), "serve one on a free chip" if free or free is None else
+                  "serve one (no chip is free now: status shows what holds them)")]
+        if reference and (status.get("app") or {}).get("running"):
+            steps.append((render("ingest", video or "VIDEO"), "teach the reference app a skill from a video"))
+        else:
+            steps.append((render("up"), "the reference app: its models and the web UI"))
+    return [{**r, "why": why} for r, why in steps]
+
+
 # ------------------------------------------------------------------- run params → the CONTRACT 4 grammar
 # For each verb a step runs: which of its API params (CONTRACT 3 names) are positionals, and which are
 # flags (and the flag's name). `preview` uses it so an edited step shows the command it would run.

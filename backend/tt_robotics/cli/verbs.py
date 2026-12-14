@@ -335,9 +335,9 @@ def register(app: typer.Typer) -> None:
             typer.echo(url)
             if h.get("home"):
                 Ui().note(f"TT-Robotics {h.get('version')} · home {h['home']}")
-            if url.startswith(("http://127.0.0.1", "http://localhost")):
-                port = url.rsplit(":", 1)[1]
-                Ui().note(f"From another machine: ssh -L {port}:127.0.0.1:{port} <this box>, then open {url}")
+            from .first_screen import tunnel_note
+            if note := tunnel_note(url):   # the first screen's line (v3 D40)
+                Ui().note(note)
             if browser:
                 import webbrowser
                 webbrowser.open(url)
