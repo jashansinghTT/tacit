@@ -384,3 +384,14 @@ Numbered, newest last, one paragraph each: what was decided and why. Cite them a
     the tag; after the rebuild docs re-runs the walk with nothing set as evidence, and qa's final pass covers U7. A prose
     difference found then is a follow-up, not a re-cut (as D36). The two small fixes qa and onboard found (a preflight
     refusal with both chip and port taken; "1 steps") reopen core before the tag.
+
+48. **Scrub the box's host name from the unpushed history before v2.1.0b2 (user via the planning session, 2026-12-14).**
+    The host name is the first line of three tracked evidence logs (core's 675 human pass, docs' two w1-read logs),
+    added in round 1 and inside the v2.1.0b1 release commit; TT-Robotics cannot be pushed with it. As in v2 D42: on a
+    fresh clone, `git filter-repo --replace-text` (host name to `<box>`) over main and the v2.1.0b1 tag only; commits
+    already on GitHub keep their ids; then main in ~/tacit is moved to the rewritten commit (the working tree's
+    uncommitted card files untouched), the two evidence scripts stop writing `hostname`, and
+    `git log -p origin/main..main` is checked for the host name, the box's address and the SSH client's address (all
+    0). The old local branches (v2/*, merged v3/*) keep the old history and are never pushed or merged again; a card
+    with work in progress re-creates its branch from the new main. Untracked evidence that holds an address (Playwright
+    traces, v2 research) stays out of every commit. Then v2.1.0b2 is tagged on the rewritten main and cli pins it.
