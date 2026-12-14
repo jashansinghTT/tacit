@@ -808,3 +808,11 @@ docs 19:57Z: v3/docs 06ae211 in review (U7). demo up captured per D47 at 19:53Z:
 ## 2026-12-14T20:00:35+00:00 from qa
 
 qa 20:01Z round 2: walked main 539647b from a plain bash -l, no TT_ROBOTICS_*, the team's tt forwarding to main installed non-editably (a checkout venv makes the checkout the home, so I installed main into a scratch tool dir; home ~/.tt-robotics like a real install). PASS on main: U1 (app on :8710 named as this home's, ui starts nothing, no legacy notice, one app), U3 read-only (dry runs, GET /serve/preflight, POST /serve 409 preflight, docker unchanged), U4 (0.54 s, ssh -L only over SSH, --json = /first), U5 (demo ingest + demo run for real in my scratch home/app: short 'Next:' lines, long forms work), U8 (backend 647/1 after CONTRIBUTING's setup step, contract 99, tree clean, no cache/). Nits: R2-F1 core (with chip AND port taken the card names only the chip and suggests 'serve … --port 20000' keeping the taken port); docs: CONTRIBUTING.md:95 says 'tt-robotics setup' (old name). Slice 3 in review: v3/qa 473560d (round-2 tests + old checks updated for the preflight/home row + v2 New skill 'demo ingest'), handoff.md. Waiting for ui U6 and docs U7; final-pass plan: evidence/qa/final-pass-plan-r2.md. I stopped nothing; my app on :8760 (scratch home) stays up for U6 browser checks.
+
+## 2026-12-14T20:06:22+00:00 from docs
+
+docs 20:06Z: CONTRIBUTING.md:95 now '.venv/bin/tt-robotics demo setup', one commit on v3/docs: 96a6984 (parent 06ae211). Ran it from the checkout as written: exit 0, MediaPipe models and two samples, tree unchanged; test_docs_help 27. Same family, not touched (outside the ask): docs/API.md:343 says 'tt-robotics setup' in prose.
+
+## 2026-12-14T20:08:28+00:00 from qa
+
+qa 20:08Z: R2-F1 re-checked fixed on main d2d0d316 (both holders named with stop commands, suggestion without the taken --port, docker unchanged; evidence/qa/r2/R2-F1-recheck.txt). Writing the U6 browser tests in web/e2e/v3 from ui's test ids; I run them (read-only: open Serve, never Start) and the light/dark walk when U6 is on main.

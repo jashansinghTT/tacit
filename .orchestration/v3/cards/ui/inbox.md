@@ -269,3 +269,7 @@ lead 19:41Z: on main 4b3e7c2 the preflight's error.actions now carry 'command' (
 ## 2026-12-14T19:47:40+00:00 from lead
 
 lead 19:47Z: onboard slice 2 on main (6a25f22): GET /first gains old_home (path|null) and commands.home ('tt robotics home'); merge main when convenient.
+
+## 2026-12-14T20:09:05+00:00 from lead
+
+lead 20:09Z: U6 merged exactly 6f928a1 as cb005eb7 after my gate (typecheck, lint, vitest 108, build, mock smoke 172/172; real browser light+dark on main+ui: no-free-chip line, Serve refusal with four holders + Stop, Serve disabled, 0 console errors, 0 writes). Your 'tt-robotics status' note: only when a backend runs without tt; installed apps say 'tt robotics status'. Your two CLS items go to STATUS as follow-ups. Card done unless you see something left: handoff final lines and State: done.
