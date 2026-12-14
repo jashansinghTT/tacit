@@ -18,7 +18,8 @@ import { ApiError } from '@/lib/api/client'
 import { copyText } from '@/lib/clipboard'
 import { cn } from '@/lib/cn'
 import { formatDuration } from '@/lib/duration'
-import { ageLabel, chipsLabel, instanceNote, notInThisBuild, runningById, useCatalog, useRefreshCatalog, useRunning, useStacks, type CatalogSource, type ModelRow, type RunningModel, type StackInfo } from '@/lib/robotics'
+import { ageLabel, chipsLabel, instanceNote, notInThisBuild, runningById, useFirstScreen, useCatalog, useRefreshCatalog, useRunning, useStacks, type CatalogSource, type ModelRow, type RunningModel, type StackInfo } from '@/lib/robotics'
+import { useChips, type Holder } from '@/lib/train'
 import { CommandBlock } from '@/components/ui/CommandBlock'
 import { EmptyState } from '@/components/ui/EmptyPill'
 import { LogsDialog } from '@/components/robotics/LogsDialog'
@@ -228,6 +229,85 @@ function CatalogError({ error }: { error: unknown }) {
   )
 }
 
+/** No free chip: one line naming what holds each chip, with Stop where a model tt served holds it. Train's chip read
+ *  names every holder (a training run, a process tt did not start); a build without it names the models only. */
+function ChipsHeld({ models, onStop }: { models: RunningModel[]; onStop: (m: RunningModel) => void }) {
+  const box = useChips()
+  const byChip = new Map<number, RunningModel>()
+  for (const m of models) for (const c of m.chips) if (!byChip.has(c)) byChip.set(c, m)
+  const other = new Map<number, Holder>()
+  for (const c of box.data?.chips ?? []) if (c.holder && !byChip.has(c.id)) other.set(c.id, c.holder)
+  const chips = [...new Set([...byChip.keys(), ...other.keys()])].sort((a, b) => a - b)
+  return (
+    <div className="flex flex-wrap items-center gap-x-vesper-4 gap-y-vesper-2" data-testid="free-chips">
+      <Typography as="span" variant="copy-sm" className="text-vesper-text-secondary">
+        Every chip is in use; stop one to serve another:
+      </Typography>
+      {chips.map((c) => {
+        const m = byChip.get(c)
+        if (!m) {
+          const h = other.get(c)!
+          return (
+            <Typography as="span" key={c} variant="copy-sm" data-testid={`chip-held-${c}`}>
+              chip {c}: <span className="font-vesper-mono">{h.name}</span>{' '}
+              {h.kind === 'claim' ? (
+                <span className="text-vesper-text-secondary">
+                  (a training run,{' '}
+                  <Link to="/train" className="underline">
+                    on Train
+                  </Link>
+                  )
+                </span>
+              ) : (
+                <span className="text-vesper-text-secondary">(tt did not start it)</span>
+              )}
+            </Typography>
+          )
+        }
+        const who = m.group ?? m.name
+        return (
+          <span key={c} className="flex items-center gap-vesper-2" data-testid={`chip-held-${c}`}>
+            <Typography as="span" variant="copy-sm">
+              chip {c}: <span className="font-vesper-mono">{who}</span>
+            </Typography>
+            <TextButton type="button" variant="contrast" size="sm" onClick={() => onStop(m)} aria-label={`Stop ${who} to free chip ${c}`} data-testid={`chip-held-stop-${c}`}>
+              Stop
+            </TextButton>
+          </span>
+        )
+      })}
+    </div>
+  )
+}
+
+/** Where a newcomer lands: the three commands the terminal's first screen suggests (onboard, D40), from the same data,
+ *  while nothing they served runs. */
+function TryThis() {
+  const first = useFirstScreen()
+  const f = first.data
+  if (!f?.newcomer || !f.try.length) return null
+  return (
+    <section className="flex flex-col gap-vesper-3 rounded-vesper-2 border border-vesper-border-secondary p-vesper-5" aria-labelledby="models-try" data-testid="models-try">
+      <Typography as="h2" id="models-try" variant="heading-xs">
+        New here? Three things to try
+      </Typography>
+      <Typography variant="copy-sm" className="text-vesper-text-secondary">
+        The same commands <code className="font-vesper-mono">tt robotics</code> suggests in a terminal, in the order a robot app needs them.
+      </Typography>
+      <ol className="grid gap-vesper-4 md:grid-cols-3">
+        {f.try.map((t, i) => (
+          <li key={t.command} className="flex flex-col gap-vesper-2" data-testid={`models-try-${i}`}>
+            <Typography as="span" variant="copy-sm">
+              {i + 1}. {t.why}
+            </Typography>
+            <CommandBlock command={t.command} label={t.why} />
+          </li>
+        ))}
+      </ol>
+    </section>
+  )
+}
+
 /** A policy server tt did not start (the CPU reference server, one on another machine) has no row in Running:
  *  its page is opened by its URL, as `tt robotics spec URL` reads it. */
 function PolicyByUrl() {
@@ -389,6 +469,8 @@ export default function ModelsPage() {
           </Admonition>
         )}
 
+        <TryThis />
+
         <Section
           id="models-running"
           testId="section-running"
@@ -413,9 +495,10 @@ export default function ModelsPage() {
             </EmptyState>
           )}
           {models.length > 0 && <RunningTable models={models} onLogs={setLogsFor} onStop={(m) => setStopTarget({ kind: 'model', model: m, all: models })} />}
-          {status.data?.free_chips && models.length > 0 && (
+          {status.data?.free_chips?.length === 0 && <ChipsHeld models={models} onStop={(m) => setStopTarget({ kind: 'model', model: m, all: models })} />}
+          {!!status.data?.free_chips?.length && models.length > 0 && (
             <Typography variant="copy-sm" className="text-vesper-text-secondary" data-testid="free-chips">
-              {status.data.free_chips.length ? `Free: ${status.data.free_chips.map((c) => `chip ${c}`).join(', ')}. A model you serve goes there.` : 'Every chip is in use: stop a model to serve another.'}
+              Free: {status.data.free_chips.map((c) => `chip ${c}`).join(', ')}. A model you serve goes there.
             </Typography>
           )}
           {app && (
