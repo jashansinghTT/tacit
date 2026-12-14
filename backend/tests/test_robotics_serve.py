@@ -50,6 +50,8 @@ sys.exit(how.get("code", 0))
     exe.chmod(0o755)
     monkeypatch.setenv("TT_ROBOTICS_TT", str(exe))
     monkeypatch.setenv("TT_ROBOTICS_HW", "p300x2")
+    (tmp_path / "box.json").write_text(json.dumps({"ids": [0, 1, 2, 3], "held": {}, "open_ports": []}))
+    monkeypatch.setenv("TT_ROBOTICS_PREFLIGHT_BOX", str(tmp_path / "box.json"))   # a serve job's CLI: a free box too
     monkeypatch.setattr(serving, "running_container", lambda model, container=None: None)   # never the real docker
     for f in (config.RUN_DIR / "cache").glob("tt-model-list-*.json"):
         f.unlink()
@@ -304,6 +306,8 @@ async def test_a_failed_command_fails_the_job_with_the_command_s_own_card(tt):
     assert {a["kind"] for a in e["actions"]} >= {"retry", "log"} and e["actions"][-2]["command"] == f"tt robotics serve {SPEECH}"
     # the command's own --json result is kept, not {} (policy's and data's ask; qa F2: a failed check showed nothing)
     assert snap["result"]["ok"] is False and snap["result"]["error"]["cause"] == e["cause"]
+    # the preflight it passed (v3 D39): the chip and port tt-model was going to take
+    assert snap["result"]["preflight"]["ok"] is True and snap["result"]["preflight"]["chips"] == [0]
 
 
 async def test_cancelling_a_command_job_stops_its_process_group(tt, monkeypatch):

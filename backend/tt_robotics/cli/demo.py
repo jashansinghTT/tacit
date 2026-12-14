@@ -38,16 +38,25 @@ def register(app: typer.Typer) -> None:
     app.add_typer(demo_app, name="demo", rich_help_panel=PANEL)
     _legacy.add_aliases(app, demo_app)
 
+    from . import home
+    home.register(app)
+
     @app.command("ui", rich_help_panel=PANEL)
     def ui_(
         port: int = typer.Option(None, "--port", help="Pin the app's port if it has to start (default: 8710, or the next free one)."),
+        replace: bool = typer.Option(False, "--replace", help="Stop the app of another home that answers on the app's "
+                                     "ports (the app process only, never a model), then start this home's."),
         browser: bool = typer.Option(False, "--browser", help="Also try to open a browser on this machine."),
         json_out: bool = typer.Option(False, "--json", help="Print the result as JSON on stdout."),
     ) -> None:
-        """The web UI: start the app (in this home) if it is not running, then print its address."""
+        """The web UI: start the app (in this home) if no app answers, then print its address.
+
+        If the app of another home answers (an older TT-Robotics, another TT_ROBOTICS_HOME), its address is printed with
+        its version and home, and no second app is started: --replace stops it and starts this home's."""
+        _legacy.home_notice()
         ui = Ui()
         try:
-            out = start_ui(ui, port)
+            out = start_ui(ui, port, replace=replace)
         except Failure as f:
             ui.card(f)
             if json_out:
@@ -65,17 +74,33 @@ def register(app: typer.Typer) -> None:
             webbrowser.open(out["url"])
 
 
-def start_ui(ui: Ui, port: int | None = None) -> dict:
-    """The app's address, starting it detached first if this home's app is not answering. A started app is
-    recorded in `run/state.json` like `demo up` records it, so `demo down` stops it."""
+def start_ui(ui: Ui, port: int | None = None, replace: bool = False) -> dict:
+    """The app's address, starting it detached first if no TT-Robotics app answers. The app of another home that
+    answers is named and used, never doubled (v3 D38); `replace` stops it first (`stack.stop_other_apps`). A started
+    app is recorded in `run/state.json` like `demo up` records it, so `demo down` stops it."""
     from .. import board, config
     from .. import stack as lifecycle
     box = board.Box()
-    now = lifecycle.app_status(box)
+    host, default_port = config.backend_bind()
+    now = lifecycle.app_status(box, host, default_port)
+    if replace and now["elsewhere"]:
+        for a in lifecycle.stop_other_apps(box):
+            if a["stopped"]:
+                ui.row("✓", f"stopped the app at {a['url']}", "success",
+                       detail=f"{a.get('version') or 'TT-Robotics'} from {tilde(a['home'])}, pid {a['pid']} (models untouched)")
+            else:
+                raise Failure(f"Cannot stop the app at {a['url']}", detail=f"{a['why']} ({a['home']})",
+                              consequence="Nothing was stopped or started.",
+                              actions=[f"Stop it from its home: TT_ROBOTICS_HOME={a['home']} {prog()} demo down --keep-models"])
+        now = lifecycle.app_status(box, host, default_port)
     if now["healthy"]:
         ui.row("○", f"app     {now['url']}  already running", "muted")
-        return {"url": now["url"], "started": False, "pid": now["pid"]}
-    host, default_port = config.backend_bind()
+        return {"url": now["url"], "started": False, "pid": now["pid"], "home": str(config.HOME), "this_home": True}
+    if now["elsewhere"]:
+        a = now["elsewhere"][0]
+        ui.row("!", f"app     {a['url']}  answers: {lifecycle.not_this_home(a)}", "warning")
+        return {"url": a["url"], "started": False, "pid": a.get("pid"), "version": a.get("version"), "home": a["home"],
+                "this_home": False}
     with ui.step("app") as s:
         try:
             info = lifecycle.start_app(box, host, port, default_port)
@@ -89,4 +114,4 @@ def start_ui(ui: Ui, port: int | None = None) -> dict:
     lifecycle.write_state(st)
     if lifecycle.web_note():
         ui.say(lifecycle.web_note(), "warning")
-    return {"url": info["url"], "started": True, "pid": info["pid"]}
+    return {"url": info["url"], "started": True, "pid": info["pid"], "home": str(config.HOME), "this_home": True}

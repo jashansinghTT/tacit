@@ -121,8 +121,9 @@ class FakeBox(board.Box):
         pid = pid or self.next_pid
         self.next_pid += 1
         url = f"http://{self.host}:{port}"
-        self.procs[pid] = {"cmd": f"/venv/bin/python -m tt_robotics.cli serve --port {port}", "url": url}
-        self.health[f"{url}/api/health"] = (200, {"ok": True, "home": home or str(config.HOME), "pid": pid})
+        self.procs[pid] = {"cmd": f"/venv/bin/python -m tt_robotics.cli serve --port {port}", "url": url,
+                           "home": home or str(config.HOME)}
+        self.health[f"{url}/api/health"] = (200, {"ok": True, "home": home or str(config.HOME), "pid": pid, "version": "2.1.0b1"})
         self.ports.add(port)
         return pid
 
@@ -150,6 +151,9 @@ class FakeBox(board.Box):
 
     def alive(self, pid):
         return pid in self.procs
+
+    def processes(self):
+        return [{"pid": pid, "cmd": p["cmd"], "home": p.get("home", "")} for pid, p in self.procs.items()]
 
     # assertions ------------------------------------------------------------------
     def served(self) -> list[list[str]]:

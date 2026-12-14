@@ -1,13 +1,15 @@
 # SPDX-License-Identifier: Apache-2.0
 # SPDX-FileCopyrightText: 2025-2026 Tenstorrent USA, Inc.
 
-"""The reference app's contract files (v2 CONTRACT 5, kept by `demo` in v3). These tests write
+"""The reference app's contract files (v2 CONTRACT 5, kept by `demo` in v3). These tests check
 `tests/contract/recipes.json`, `status_up.json` and `status_down.json` from the real `demo recipes` and `demo status`;
-tools that read the v2 shape copy them. Paths are written as an installed TT-Robotics would report them (home
+tools that read the v2 shape copy them. A run compares (versions aside) and rewrites them only with
+TT_ROBOTICS_WRITE_FIXTURES=1, so the suite leaves the tree clean (round 2, U8). Paths are written as an installed TT-Robotics would report them (home
 `~/.tt-robotics`, recipes inside the package). The last tests check the v3 command layout (v3 D3)."""
 from __future__ import annotations
 
 import json
+import os
 from pathlib import Path
 
 from fakebox import FakeBox
@@ -25,10 +27,27 @@ def _installed_paths(text: str) -> str:
     return text.replace(str(config.RECIPES_DIR), f"{SITE}/_recipes").replace(str(config.HOME), HOME)
 
 
+def _versionless(obj):
+    """The document without its `version` keys: they move with every release, the shape does not."""
+    if isinstance(obj, dict):
+        return {k: _versionless(v) for k, v in obj.items() if k != "version"}
+    if isinstance(obj, list):
+        return [_versionless(v) for v in obj]
+    return obj
+
+
 def _write(name: str, obj) -> dict | list:
+    """The contract file as the command prints it now, compared with the tracked copy (versions aside). Rewritten only
+    with TT_ROBOTICS_WRITE_FIXTURES=1: a suite run leaves the tree clean (ACCEPTANCE U8)."""
     text = _installed_paths(json.dumps(obj, indent=2)) + "\n"
-    (HERE / name).write_text(text)
-    return json.loads(text)
+    new = json.loads(text)
+    if os.environ.get("TT_ROBOTICS_WRITE_FIXTURES"):
+        (HERE / name).write_text(text)
+        return new
+    assert _versionless(json.loads((HERE / name).read_text())) == _versionless(new), (
+        f"tests/contract/{name} is not what the command prints now: rewrite it with "
+        f"TT_ROBOTICS_WRITE_FIXTURES=1 .venv/bin/python -m pytest tests/contract/test_fixtures.py, and commit it")
+    return new
 
 
 def _invoke(*args) -> str:
@@ -72,7 +91,8 @@ def test_status_up_json_is_written_for_tt_cli(monkeypatch):
     monkeypatch.setattr(board, "Box", lambda: box)
     s = _write("status_up.json", json.loads(_invoke("demo", "status", "--json")))
     assert s["ready"] is True and s["home"] == HOME and s["recipe"] == "default"
-    assert s["app"] == {"running": True, "pid": 41233, "url": "http://127.0.0.1:8710", "healthy": True}
+    assert s["app"] == {"running": True, "pid": 41233, "url": "http://127.0.0.1:8710", "healthy": True, "version": "2.1.0b1",
+                        "home": HOME, "elsewhere": []}
     assert [(g["name"], g["state"], g["chips"], g["started_by_tt_robotics"]) for g in s["groups"]] == [
         ("vision", "ready", [0], False), ("speech", "ready", [1], True), ("llm", "ready", [2], True), ("gr00t", "ready", [3], True)]
     assert s["groups"][0]["members"][0] == {"name": "hamer", "key": "hamer", "model": "HaMeR", "url": "http://127.0.0.1:21000", "ready": True}
@@ -119,3 +139,17 @@ def test_status_degraded_json_is_written_for_tt_cli(monkeypatch):
     assert s["ready"] is True and s["degraded"] is True
     assert [(g["name"], g["state"], g["optional"]) for g in s["groups"]] == [
         ("vision", "ready", False), ("speech", "ready", False), ("llm", "ready", False), ("gr00t", "booting", True)]
+
+
+def test_a_fixture_that_differs_fails_and_is_left_as_it_was(tmp_path, monkeypatch):
+    """U8: the suite used to rewrite these tracked files on every run (a version bump showed as a change)."""
+    import pytest
+    monkeypatch.setitem(globals(), "HERE", tmp_path)
+    (tmp_path / "x.json").write_text(json.dumps({"version": "1.0", "ready": True}, indent=2) + "\n")
+    assert _write("x.json", {"version": "9.9", "ready": True}) == {"version": "9.9", "ready": True}   # a version: same shape
+    with pytest.raises(AssertionError, match="TT_ROBOTICS_WRITE_FIXTURES=1"):
+        _write("x.json", {"version": "1.0", "ready": False})
+    assert json.loads((tmp_path / "x.json").read_text()) == {"version": "1.0", "ready": True}
+    monkeypatch.setenv("TT_ROBOTICS_WRITE_FIXTURES", "1")
+    _write("x.json", {"version": "1.0", "ready": False})
+    assert json.loads((tmp_path / "x.json").read_text())["ready"] is False

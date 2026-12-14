@@ -57,7 +57,8 @@ def test_up_on_a_chosen_port_records_the_pid_and_the_port_and_status_agrees():
     assert rec["port"] == 18720 and rec["url"] == "http://127.0.0.1:18720" and rec["pid"] in box.procs
     assert stack.read_state()["app"] == {"started_by_tt_robotics": True, "pid": rec["pid"], "port": 18720, "url": "http://127.0.0.1:18720"}
     status = stack.status(box.recipe, box)
-    assert status["app"] == {"running": True, "pid": rec["pid"], "url": "http://127.0.0.1:18720", "healthy": True}
+    assert status["app"] == {"running": True, "pid": rec["pid"], "url": "http://127.0.0.1:18720", "healthy": True,
+                             "version": "2.1.0b1", "home": str(config.HOME), "elsewhere": []}
     assert status["ready"] is True
 
 
@@ -98,7 +99,7 @@ def test_status_json_has_the_documented_keys_and_follows_up_and_down(monkeypatch
 
     before = status()
     assert set(before) == {"version", "home", "recipe", "ready", "degraded", "docker", "app", "groups"}
-    assert before["ready"] is False and before["app"] == {"running": False, "pid": None, "url": None, "healthy": False}
+    assert before["ready"] is False and before["app"] == {"running": False, "pid": None, "url": None, "healthy": False, "version": None, "home": None, "elsewhere": []}
 
     assert runner.invoke(app, ["demo", "up", "--port", "18723", "--json"]).exit_code == 0
     running = status()
@@ -112,7 +113,7 @@ def test_status_json_has_the_documented_keys_and_follows_up_and_down(monkeypatch
     assert set(down) == {"ok", "app", "stopped", "left_running", "gone"} and down["app"] == "stopped"
     assert sorted(down["left_running"]) == sorted(GROUPS)     # the groups were already running: down leaves them
     after = status()
-    assert after["ready"] is False and after["app"] == {"running": False, "pid": None, "url": None, "healthy": False}
+    assert after["ready"] is False and after["app"] == {"running": False, "pid": None, "url": None, "healthy": False, "version": None, "home": None, "elsewhere": []}
     assert not (config.RUN_DIR / "app.json").exists()
 
 

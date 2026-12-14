@@ -234,10 +234,29 @@ Build the vision co-host image from pinned member images and render its manifest
 
 ### `tt robotics ui`
 
-The web UI: start the app (in this home) if it is not running, then print its address.
+The web UI: start the app (in this home) if no app answers, then print its address.
+
+If the app of another home answers (an older TT-Robotics, another `TT_ROBOTICS_HOME`), its address is printed with its
+version and home, and no second app is started: `--replace` stops it and starts this home's.
 
 | Option | What it does |
 |---|---|
 | `--port N` | Pin the app's port if it has to start (default: 8710, or the next free one). |
+| `--replace` | Stop the app of another home that answers on the app's ports (the app process only, never a model), then start this home's. |
 | `--browser` | Also try to open a browser on this machine. |
+| `--json` | Print the result as JSON on stdout. |
+
+### The home: `tt robotics home`
+
+The state directory in use (`~/.tt-robotics`, or `TT_ROBOTICS_HOME`), the TT-Robotics app that answers, and an old
+`~/.tacit` if one is here. `--json` prints it as JSON.
+
+### `tt robotics home migrate`
+
+Move an old ~/.tacit into this home: only when nothing runs from it, then kept as ~/.tacit-backup-<time>.
+
+| Option | What it does |
+|---|---|
+| `--from DIR` | Copy this state directory in and leave it in place (default: move `~/.tacit` in and keep it as a backup). |
+| `--dry-run` | Say what would be copied and merged; write nothing. |
 | `--json` | Print the result as JSON on stdout. |

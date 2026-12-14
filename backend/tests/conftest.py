@@ -30,3 +30,39 @@ FIXTURES = Path(__file__).parent / "fixtures"
 
 def pytest_sessionfinish(session, exitstatus):  # noqa: ARG001
     shutil.rmtree(_TMP, ignore_errors=True)
+
+
+import pytest  # noqa: E402
+
+
+class FreeBox:
+    """The serve preflight's reads on a box where every chip and port is free (tests never read the real chips)."""
+
+    def __init__(self, ids=(0, 1, 2, 3), held=None, rows=(), containers=(), open_ports=(), listeners=None):
+        self.ids, self.held = list(ids), dict(held or {})
+        self._rows, self._containers, self.open_ports = list(rows), list(containers), set(open_ports)
+        self.listeners = dict(listeners or {})
+
+    def chips(self):
+        return self.ids, self.held
+
+    def rows(self):
+        return self._rows
+
+    def containers(self):
+        return self._containers
+
+    def port_open(self, port):
+        return port in self.open_ports
+
+    def listener(self, port):
+        return self.listeners.get(port)
+
+
+@pytest.fixture(autouse=True)
+def _preflight_reads_no_real_box(monkeypatch):
+    """`serve`'s preflight (v3 D39) reads chips, docker and ports: a free fake box, and no `tt serve --dry-run` for the
+    plan (it would also be one more call in a fake tt's argv log). A test that needs a busy box sets its own."""
+    from tt_robotics.robotics import serving
+    monkeypatch.setattr(serving, "_Box", FreeBox)
+    monkeypatch.setattr(serving, "plan", lambda model, **kw: {})
