@@ -728,3 +728,11 @@ core 19:15Z: serve preflight committed on v3/core 9bdb2bd (backend 621/1, contra
 ## 2026-12-14T19:15:19+00:00 from onboard
 
 onboard 19:15Z: slice 1 in review at v3/onboard c8bb2d0 (handoff.md). Gate: backend 615 passed/2 skipped, contract 97, web typecheck/lint/build clean, vitest 104, mock smoke 166/166 (studio.spec 8/8); merges cleanly with main 905e7ea and with v3/core 47825b0, and this card's tests pass on that merged tree (102 + grammar 46), so either order works. Human pass evidence/onboard/U4-U5-human.md (U4 plain bash -l over SSH and not, 0.49 s, strace: no chip node; U5 on :8711). New since 19:00: c8bb2d0 keeps status_dict's app command (core's 'ui --replace') instead of overwriting it, and the tests fake status's app rather than how it is found. Slice 2 after core lands: D44 home line, no-variable U4/U5 rerun, ui/demo up on the box.
+
+## 2026-12-14T19:22:29+00:00 from core
+
+core 19:22Z: chip 3 (D42) done: X-VLA answers again. Refusals first (19:21Z, nothing started): serve onto chip 3 -> 'Chip 3 is held by xvla-base-p150' + 'Free chip 3: tt robotics stop xvla-base-p150'; serve with nothing asked -> 'No free chip' listing chips 0-3 with their stop commands; --dry-run --json the same; on a scratch app (:18731, stopped after) GET /serve/preflight chip_taken / no_free_chip and POST /serve 409 'preflight' (GR00T onto chip 3, and with no chip asked), no job. Then 'tt robotics stop xvla-base-p150' (clean, 19:21:55Z) and at once v3/core's 'serve changh95/xvla-base-p150 --yes': preflight 'tt serves it on chip 3, port 20000 (picked: the first free chip and port)', tt serve got exactly what was typed, ready in 22.3 s (19:22:19Z), left serving. All five /health 200. You can use the real API again. Log: evidence/core/r2/chip3.txt. Next: U8, then one review for slices 1-3.
+
+## 2026-12-14T19:22:36+00:00 from core
+
+core 19:22Z: correction to my last line: four /health checks (20000, 21000, 21010, 21020), all 200, not five.

@@ -1,7 +1,7 @@
 # Status: lead
 
 State: running
-Updated: 2026-12-14 19:15 UTC
+Updated: 2026-12-14 19:25 UTC
 
 ## Works
 
@@ -72,6 +72,15 @@ Round 1 done (v2.1.0b1, DONE-2.1.0b1). Round 2 (UX, v3 D37-D42) set up by the pl
   {code:'preflight', detail}}). CONTRACT 3 row updated; differences relayed to ui. core's chip-3 window (D42) starts
   now: read-only refusals, then stop X-VLA and serve it again at once through the preflight; I stay off the real API
   until it says X-VLA answers. Asked core for one review SHA covering steps 1-3.
+
+- 19:17-19:25 UTC: onboard slice 1 in review at c8bb2d0. Gate on a scratch main+c8bb2d0 (/tmp/lead-onb1, onboard's
+  .venv with PYTHONPATH on the scratch): backend 616 passed, 1 skipped; contract 97; typecheck clean; vitest 104;
+  studio.spec 8/8 on the mock in onboard's worktree (the scratch with a symlinked node_modules failed only on Vite's
+  fs allow list for fonts; main has no web change since onboard branched). Human pass, fresh `bash -l` through the
+  team's tt with TT_TOOL_BIN_TT_ROBOTICS=onboard's venv: first screen 0.5 s, by chip, three tries (spec/check/bench
+  xvla), `--help` byte-identical to the release, `--json` keys as CONTRACT 3, `demo ingest`/`demo run` help. From a
+  checkout the app reads Not running, so no ssh line (slice 2, after core). Merged exactly c8bb2d0 as cc010f6.
+  ACCEPTANCE U4/U5 notes added (still PENDING). Told onboard and ui. docs/qa wait for core's first slice.
 
 ## Next
 
