@@ -59,33 +59,33 @@ The reference app is already running: http://127.0.0.1:8711
 
 ```console
 $ tt robotics demo open
-http://127.0.0.1:8711
-   TT-Robotics 2.0.0b2 · home ~/.tt-robotics
-   From another machine: ssh -L 8711:127.0.0.1:8711 <this box>, then open http://127.0.0.1:8711
+http://127.0.0.1:8710
+   TT-Robotics 2.1.0b1 · home /home/you/.tt-robotics
+   From your laptop: ssh -L 8710:127.0.0.1:8710 you@192.0.2.10, then open http://127.0.0.1:8710
 ```
 
-The app listens on 127.0.0.1 only. From your laptop, run the `ssh -L` line it prints, then open the address in a
-browser. `--browser` also tries to open a browser on the box itself.
+The app listens on 127.0.0.1 only. When you are logged in over SSH, `demo open`, `demo up`, `ui` and `tt robotics`
+alone print the `ssh -L` line with your user and the box's address in it: run it on your laptop, then open the address
+in a browser there. On the box itself the line is left out; open the address there. `--browser` also tries to open a
+browser on the box.
 
-`tt robotics ui` gives you the web UI without the reference models: it starts the app in your TT-Robotics home if it
-is not running, and prints its address. Its Models, Train and Datasets pages are the robotics commands in a browser.
+`tt robotics ui` gives you the web UI without the reference models: it starts the app in your home if no app answers,
+on port 8710 or the next free one (`--port` pins it), and prints its address. Its Models, Train and Datasets pages are
+the robotics commands in a browser. Here the app was already running:
 
 ```console
-$ tt robotics ui --port 8770
- ✓ app  http://127.0.0.1:8770 · log ~/.tt-robotics/logs/app.log  1.8s
-http://127.0.0.1:8770
-   From another machine: ssh -L 8770:127.0.0.1:8770 <this box>, then open http://127.0.0.1:8770
+$ tt robotics ui
+ ○ app     http://127.0.0.1:8710  already running
+http://127.0.0.1:8710
+   From your laptop: ssh -L 8710:127.0.0.1:8710 you@192.0.2.10, then open http://127.0.0.1:8710
 ```
 
-`tt robotics demo down --keep-models` stops that app again (and only the app). Started from a checkout where the web
-app was never built (`cd web && npm run build`), `ui` and `demo up` say so, because the pages would only show "web not
-built yet":
+When it starts the app, its log is `~/.tt-robotics/logs/app.log`; `tt robotics demo down --keep-models` stops that app
+again (and only the app). Started from a checkout where the web app was never built (`cd web && npm run build`), `ui`
+and `demo up` say so, because the pages would only show "web not built yet":
 
-```console
-$ .venv/bin/tt-robotics ui --port 8770
- ✓ app  http://127.0.0.1:8770 · log ~/.tt-robotics/logs/app.log  1.5s
-This install has no web build (~/tacit-wt/v3-docs/web/dist): the app answers its API, but its pages only say "web not built yet". Build it (cd web && npm run build, in a checkout), or start the app from an installed tt robotics.
-http://127.0.0.1:8770
+```
+This install has no web build (~/tt-robotics/web/dist): the app answers its API, but its pages only say "web not built yet". Build it (cd web && npm run build, in a checkout), or start the app from an installed tt robotics.
 ```
 
 An installed `tt robotics` ships the built web app.
@@ -94,18 +94,20 @@ An installed `tt robotics` ships the built web app.
 
 ```console
 $ tt robotics demo status
- tt-robotics 2.0.0b2 (2c3f153)
+ tt-robotics 2.1.0b1 (15b5f50)
  home       ~/.tt-robotics
- app        running at http://127.0.0.1:8711 (pid 2188587)
- recipe     default · 8 of 9 models answering · degraded: an optional group is not ready
+ app        running at http://127.0.0.1:8710 (pid 941394)
+ recipe     default · 8 of 9 models answering · optional not served: gr00t
  chip 0     vision   HaMeR, Gaze-LLE, RF-DETR, VGGT-1B          ready
  chip 1     speech   Whisper large-v3, S2 Pro, MiniMax Music 3  ready
  chip 2     llm      gpt-oss-20b                                ready
  chip 3     gr00t    GR00T N1.7                                 blocked: tt-model-xvla-base-p150-default (xvla-base-p150) holds chip 3  (optional)  (not started by tt-robotics)
+ about      the reference app: an example of what the chips do together (teach a robot by showing it), not a product
  licences   HaMeR/MANO and VGGT: non-commercial · S2 Pro: Fish Audio Research Licence
 ```
 
-`degraded` only means the optional GR00T group is not serving. `tt robotics status` shows the same models one row per
+`optional not served: gr00t` only means the optional GR00T group is not serving: chip 3 holds X-VLA here. `tt robotics
+status` shows the same models one row per
 model, with endpoints ([run.md](run.md)). `demo status --json` keeps the shape documented in
 [LIFECYCLE.md](../LIFECYCLE.md), which tools that read it rely on.
 
@@ -123,10 +125,51 @@ $ tt robotics demo down
 already running before `demo up` (reused) keeps running, and so does anything else on the box. `--keep-models` stops
 only the app.
 
+## The home: which one, which app
+
+Everything the app and the commands write (skills, jobs, training runs, logs, the app's database) lives in one home,
+`~/.tt-robotics`. `tt robotics home` says which home this TT-Robotics uses and which app answers on the app's ports
+(8710 to 8729):
+
+```console
+$ tt robotics home
+ home      ~/.tt-robotics
+ app       http://127.0.0.1:8710 · 2.1.0b1 · this home
+```
+
+One app serves the box. If the one that answers belongs to another home, every command that would use it says so and
+none starts a second one. A checkout of this repository keeps its state in the checkout, so here `tt robotics` ran a
+checkout's TT-Robotics while the installed one's app was running:
+
+```console
+$ tt robotics ui
+ ! app     http://127.0.0.1:8710  answers: TT-Robotics 2.1.0b1 from ~/.tt-robotics, not this home's (~/tt-robotics); `tt robotics ui --replace` replaces it
+http://127.0.0.1:8710
+   From your laptop: ssh -L 8710:127.0.0.1:8710 you@192.0.2.10, then open http://127.0.0.1:8710
+```
+
+`home`, `status` and `demo status` print the same `ui --replace` line. `tt robotics ui --replace` stops that other
+app (the app process only, never a model) and starts this home's.
+
+A TT-Robotics from before December 2026 kept its state in `~/.tacit`. Nothing reads it any more; `tt robotics home`
+says when one is still there, and `tt robotics home migrate` moves it in: only while nothing runs from it (otherwise it
+names what does, with the command that stops it), copying every file the home does not have yet and merging the old
+database into the new one, then renaming `~/.tacit` to `~/.tacit-backup-<time>`. Nothing is deleted. `--dry-run` says
+what it would copy and merge; `--from DIR` copies another old home in and leaves it where it is. On this box there was
+nothing left to move:
+
+```console
+$ tt robotics home migrate --dry-run
+Nothing to migrate: there is no ~/.tacit here.
+```
+
 ## What the app does
 
 Once it runs, everything is in the web app, and every step there shows the `tt robotics demo …` command that does the
-same from a terminal. These are the app's own commands; `tt robotics demo VERB --help` has their options.
+same from a terminal. The two you start with are short: `tt robotics demo ingest VIDEO` turns a video into a skill
+(the same as `demo skill ingest`), and when the skill is ready its last line says what to run next,
+`tt robotics demo run SKILL --preset quick` (every later stage, on a small budget). These are the app's own commands;
+`tt robotics demo VERB --help` has their options.
 
 | Command | What it does |
 |---|---|
@@ -138,7 +181,7 @@ same from a terminal. These are the app's own commands; `tt robotics demo VERB -
 | `tt robotics demo eval` | Evaluate on fixed test seeds: success with Wilson 95% intervals, paired against a baseline. |
 | `tt robotics demo export` | Write a dataset, a policy or the expert's demonstration in a format other tools load, validated. |
 | `tt robotics demo deploy` | Serve a policy on the CPU: health, parity with training, latency; optionally a soak test. |
-| `tt robotics demo skill ingest` | Upload a video and turn it into a skill: hands, gaze and parts, the steps and the why, a 3D check. |
+| `tt robotics demo skill ingest` | The long form of `demo ingest`. Upload a video and turn it into a skill: hands, gaze and parts, the steps and the why, a 3D check. |
 | `tt robotics demo skill list` | The skills in this TT-Robotics, newest first. |
 | `tt robotics demo skill show` | One skill: its steps, why, 3D check and where to open it. |
 | `tt robotics demo skill consent` | Record the expert's consent to use their motion data (exports need it), or withdraw it. |
