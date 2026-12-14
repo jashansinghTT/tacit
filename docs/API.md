@@ -340,7 +340,7 @@ Commands come from one renderer, `tt_robotics.commands` (CONTRACT 2c): `render(v
   404 for an unknown skill.
   Key `ingest` with `skill_id: null` (DECISIONS 32) previews New skill: `params {source: upload|sample|live,
   video, sample_id, title, expert, consent}` → `tt tacit skill ingest <video> [--title T] [--expert NAME]
-  [--consent]`. A sample renders the path `tt-robotics setup` stored it at, an upload the file's name; no file
+  [--consent]`. A sample renders the path `tt-robotics demo setup` stored it at, an upload the file's name; no file
   yet gives `missing: ["video"]`; `source: live` gives `command: null` and `note` ("live capture runs in the
   browser; the CLI ingests a recorded file"). 404 for an unknown sample.
   Key `audit` with a skill (Skill → Audit) previews the check of a worker's run: `params {video, worker}` →
