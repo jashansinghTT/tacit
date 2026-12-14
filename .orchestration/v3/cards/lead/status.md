@@ -1,7 +1,7 @@
 # Status: lead
 
 State: running
-Updated: 2026-12-14 19:08 UTC
+Updated: 2026-12-14 19:13 UTC
 
 ## Works
 
@@ -60,6 +60,12 @@ Round 1 done (v2.1.0b1, DONE-2.1.0b1). Round 2 (UX, v3 D37-D42) set up by the pl
   onboard c8bb2d0 finishing its gate; ui ea981f3 on the mock). onboard and ui do not carry core's unmerged commits, so
   any merge order works. Read-only 19:08: four models /health 200, :8710 200; 230 GB free. No chip window open (core's
   chip-3 preflight proof comes after its step 3 code).
+
+- 19:13-19:13 UTC: ui 19:13: U6 on the mock at v3/ui c8a8ae0 (Serve dialog preflight, no-free-chip holders with Stop,
+  'New here' from /first; typecheck, lint, unit 107, build, mock smoke 169/169, axe light/dark; evidence/ui/r2/). Not in
+  review: waits for core's preflight and onboard's /first on main for the real-browser pass. Looked at the refused
+  screenshot (clear); asked ui to make the pages work on a backend without the two endpoints (404: no preflight line,
+  Start enabled, no panel, no console error) so merge order does not matter, and to fix one contradicting subtitle.
 
 ## Next
 
