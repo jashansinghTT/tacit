@@ -9,9 +9,9 @@ file in its first slice.
 
 - Entry: `backend/tt_robotics/cli/__init__.py` (Typer). Each module adds commands with `register(app)`.
 - Help panels, in this order: **Run**, **Train**, **Integrate**, **Simulate**, **Adapt**, then **Reference app**
-  (`demo`, `ui`). A card's module sets `rich_help_panel` to its panel name, exactly one of those strings; core owns
+  (`demo`, `ui`, `home`). A card's module sets `rich_help_panel` to its panel name, exactly one of those strings; core owns
   the order (built, core slice 1): `cli.OrderedGroup` sorts by `PANELS`, then by the verb order `ORDER` (`list serve
-  status stop logs train spec check bench sim dataset finetune demo ui`), because Typer lists commands before groups
+  status stop logs train spec check bench sim dataset finetune demo ui home`), because Typer lists commands before groups
   whatever order they were registered in. A verb not in `ORDER` goes last in its panel.
 - `demo` (built): the reference app's verbs, `demo up|down|status|serve|setup|open|recipes|vision`, `demo skill|run|
   audit|lesson|jobs|cancel`, `demo task|dataset|train|eval|export|deploy|sim` (`demo sim` is the old env bridge,
@@ -20,8 +20,20 @@ file in its first slice.
   deploy`) are hidden aliases for one release: one stderr line (`tt-robotics: \`up\` is now \`tt-robotics demo up\`…`),
   none with `--json`. `serve status dataset train sim` (`_legacy.TAKEN`) are robotics verbs now; only the deprecated
   `tacit` command still maps them to `demo`. A job's log is the top-level `logs JOB` (every job), so there is no
-  `demo logs`. `ui` starts the app in this home if it is not answering (recorded in `run/state.json`, so `demo down`
-  stops it) and prints its URL; `--json` → `{ok, url, started, pid}`.
+  `demo logs`. `ui` starts the app in this home if no app answers (recorded in `run/state.json`, so `demo down`
+  stops it) and prints its URL; `--json` → `{ok, url, started, pid, home, this_home}` (+ `version` for another home's).
+- One home (round 2, D38, D44; built on v3/core 9ff6f1c, 47825b0): `~/.tt-robotics` (or `TT_ROBOTICS_HOME`) is the
+  only default home; an old `~/.tacit` is not read, and state-reading commands say once a day that `home migrate`
+  moves it in. `home [--json]` → `{home, data, legacy (path | null), apps: [{url, port, version, home, pid,
+  this_home}]}`. `home migrate [--from DIR] [--dry-run] [--json]` → `{ok, source, target, moved, backup (path | null),
+  dry_run, files, bytes, same, conflicts: [rel paths kept as the home has them], database: {source, copied | target +
+  added: {table: rows} + left_out}}`; refused (exit 1, `Failure`) while anything runs from the source (its app, a
+  TT-Robotics process whose environment names it, and for a move a container serving a file under it), exit 2 in a
+  checkout unless `TT_ROBOTICS_HOME` names the target. Nothing is deleted: `~/.tacit` becomes
+  `~/.tacit-backup-<UTC time>`; `--from DIR` leaves DIR. `status`, `demo status`, `ui` and `demo up` find a
+  TT-Robotics app of another home on 8710-8729 by its `/api/health` (`home`), name its version and home, and never
+  start a second app beside it; `ui --replace` stops only such an app process (never a model, nothing else on those
+  ports) and starts this home's.
 - Hints and rendered commands (built): `commands.render(verb)` = `tt robotics demo <verb> …` (the reference app's
   verbs; `GRAMMAR` keys unchanged), `commands.render_robotics(verb)` = `tt robotics <verb> …`, `commands.logs(job)` =
   `tt robotics logs JOB --follow`; in the CLI `client.tt(cmd)` / `client.demo(cmd)` and `common.prog()` print
@@ -80,7 +92,11 @@ Shapes (JSON as the API returns them; dataclasses in Python):
 {"device": "p300x2", "command": "tt model list --include-unverified --json --hw p300x2", "fetched_at": 1797000000.0,
  "age_s": 12.0, "stale": false, "error": null, "filter": "pipeline_tag"}               // or "known ids" (older tt)
 // status --json and GET /status (built, core slice 3): {"models": [RunningModel], "app": {running, url, version,
-//   command}, "free_chips": [3], "command": "tt robotics status"}
+//   home, this_home, command}, "free_chips": [3], "command": "tt robotics status"}
+//   app (round 2, D38): the app a person reaches: this home's, else another home's TT-Robotics app answering on
+//   8710-8729 (running true, this_home false, command = "tt robotics ui --replace"); demo status --json's app keeps
+//   the v2 keys {running, pid, url, healthy} (this home's) and adds version, home and elsewhere: [{url, port,
+//   version, home, pid, this_home}]
 // RunningModel — one per model; a co-host member is its own row (name = member, group = its co-host's instance name)
 {"name": "xvla-base-p150", "model": "changh95/xvla-base-p150", "role": "policy", "group": null,   // role: policy | perception | null
  "chips": [3], "endpoint": "http://127.0.0.1:21030", "health": "ready",               // ready | busy | starting | down

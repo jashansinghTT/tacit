@@ -121,7 +121,7 @@
     },
     {
       "id": "docs",
-      "enabled": false,
+      "enabled": true,
       "title": "User guide, walkthroughs, demo walkthrough, contribution guide, README tables, blog draft, ticket notes",
       "tickets": [
         "DEVSTACK-687"

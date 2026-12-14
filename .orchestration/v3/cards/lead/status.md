@@ -1,7 +1,7 @@
 # Status: lead
 
 State: running
-Updated: 2026-12-14 19:27 UTC
+Updated: 2026-12-14 19:33 UTC
 
 ## Works
 
@@ -93,6 +93,17 @@ Round 1 done (v2.1.0b1, DONE-2.1.0b1). Round 2 (UX, v3 D37-D42) set up by the pl
   (board), task.md "Round 2" written, status set running: keep jashan/tt-robotics-r1, rebase onto c48cbf4, suite, PR.md,
   build script without the #139 merge proved by staging only; the live team-tt rebuild comes once at the end with the
   v2.1.0b2 pin and an app-only restart (D33). Enabled and not done: core, onboard (blocked), ui, cli = 4 of 5.
+
+- 19:28-19:33 UTC: core round 2 in review at fd67d98 (steps 1-3 + U8). Gate on a scratch main(with onboard)+fd67d98:
+  backend 646 passed, 1 skipped; contract 99; `git status` unchanged by the suites. Human pass through the team's tt
+  (TT_TOOL_BIN_TT_ROBOTICS = a wrapper on the scratch) from a fresh `bash -l`, 0 TT_ROBOTICS_*: first screen names
+  :8710 (home ~/.tt-robotics) and over SSH the ssh -L line; `home`, `status`, `ui` (starts nothing) name the release
+  app; `serve GR00T-N1.6 --device-id 3 --dry-run` refused (chip 3 held by xvla, stop command), with no chip asked
+  refused (no free chip, four holders with stop commands), `--json` carries preflight; docker and app ports unchanged
+  (evidence/lead/r2/core-r2-pass*.txt). Merged exactly fd67d98 as 15b5f50; core's CONTRACT 1 edits committed; ~/tacit/cache/
+  removed (one 12-10 file). Nit to core (then done): preflight error.actions lack `command`. ACCEPTANCE U2, U3, U8 PASS,
+  U1 built. docs enabled (5 enabled-not-done: core, onboard, ui, cli, docs); qa when core is done. Told docs, core,
+  onboard (start slice 2), ui (real-browser pass).
 
 ## Next
 
