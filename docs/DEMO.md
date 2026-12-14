@@ -28,7 +28,7 @@ from simulation (MuJoCo, Franka Panda, on the CPU); none is a real-robot result.
   shows under the clip).
 - **Expert**: type a name. Tick the consent box: "The expert agrees that motion, gaze and text from this
   recording can be exported. The video never leaves this box."
-- Point at the command block: `tt robotics demo skill ingest …/vase.mp4 --expert '…' --consent`, "Same as
+- Point at the command block: `tt robotics demo ingest …/vase.mp4 --expert '…' --consent`, "Same as
   pressing Start, from a terminal on the box." Every step in TT-Robotics shows its exact command.
 - **Start** opens the skill's **Pipeline**.
 - With a camera, **Record with the webcam** instead: the coach asks why at each step, out loud, and the

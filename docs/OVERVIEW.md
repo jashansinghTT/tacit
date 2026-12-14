@@ -34,9 +34,9 @@ With Tenstorrent's `tt` CLI (`tt robotics` installs TT-Robotics on first use; [w
 
 ```bash
 tt robotics demo up             # serves the model groups of stacks/reference.yaml on chips 0-2, starts the app
-tt robotics demo status         # what each chip serves; `ready`, and `degraded` if the optional GR00T is not up
-tt robotics demo skill ingest clip.mp4 --expert "Maria Chen" --consent   # a video becomes a skill
-tt robotics demo run sk_1a2b3c4d --preset quick                          # task check, dataset, train, eval
+tt robotics demo status         # what each chip serves, and whether the optional GR00T is served
+tt robotics demo ingest clip.mp4 --expert "Maria Chen" --consent   # a video becomes a skill
+tt robotics demo run sk_1a2b3c4d --preset quick                    # task check, dataset, train, eval
 tt robotics demo jobs · tt robotics logs <job> --follow · tt robotics demo cancel <job>
 tt robotics demo down           # stops the app and the groups `demo up` started; reused groups keep running
 ```
@@ -58,16 +58,18 @@ tt-robotics demo down                 # stops the app and the groups `up` starte
 `train`, `sim`, `dataset`) are in [the tt robotics guide](robotics/GUIDE.md).
 
 Every step in the web app shows the exact `tt robotics demo …` command that does the same thing, and every
-job (from the UI or the CLI) has a live log and a failure card. State lives in `TT_ROBOTICS_HOME`
-(`~/.tt-robotics` when installed; the repository root in a checkout, with data in `data/`).
+job (from the UI or the CLI) has a live log and a failure card. State lives in one home: `~/.tt-robotics` when
+installed, the repository root in a checkout (with data in `data/`); `tt robotics home` says which, and which app
+answers ([the home](robotics/demo.md#the-home-which-one-which-app)).
 
 ## Renamed from Tacit
 
 TT-Robotics was called Tacit until 2026-12-04. The old names still work, and only `backend/tt_robotics/_legacy.py`
 knows them (it also says when to delete it): the `TACIT_*` variables are read as `TT_ROBOTICS_*` (and say so once on
-stderr), the `tacit` command is a deprecated alias for `tt-robotics`, an existing `~/.tacit` (and the `tacit.db` in it)
-is used in place when `~/.tt-robotics` does not exist, and `status --json` still carries `started_by_tacit` next to
-`started_by_tt_robotics`, which tools that read the old shape rely on. tt-cli's `tt tacit …` and `tt launch tacit`
+stderr), the `tacit` command is a deprecated alias for `tt-robotics`, and `status --json` still carries
+`started_by_tacit` next to `started_by_tt_robotics`, which tools that read the old shape rely on. An old `~/.tacit` is
+no longer read: commands that read the state say once a day that it is there, and `tt robotics home migrate` moves it
+(and the `tacit.db` in it) into `~/.tt-robotics`, keeping it as a backup. tt-cli's `tt tacit …` and `tt launch tacit`
 are replaced by `tt robotics …`, which forwards to `tt-robotics`.
 
 ## Develop
