@@ -11,7 +11,8 @@ name, because four things outside this repository could not change in the same s
    `adopt_env()` copies each one to its `TT_ROBOTICS_*` name unless that is already set.
 2. The `tacit` command: tt-cli runs `tacit status --json`, `tacit up --recipe ...` and `tacit down`
    (tt-cli PRs #140 and #141, `[tools.tacit]`). `tacit_main` is the console script behind it.
-3. State that older versions wrote: the state directory `~/.tacit`, the database `tacit.db`, the
+3. State that older versions wrote: the state directory `~/.tacit` (not read since round 2 of v3, D38: named once a
+   day with the command that moves it in, `tt-robotics home migrate`), the database `tacit.db`, the
    `started_by_tacit` flags in `run/state.json`, app and policy-server processes whose command line says `tacit`,
    and the `X-Tacit-User` request header.
 4. `tacit status --json` consumers: tt-cli reads `started_by_tacit`, so the status keeps both spellings.
@@ -131,19 +132,17 @@ def alias_notice(name: str, args: list[str], prog: str) -> None:
 
 
 # ------------------------------------------------------------------------------------- state written before
-_old_home: Path | None = None   # set when default_home() picked ~/.tacit; home_notice() says so
+_old_home: Path | None = None   # set when default_home() found an old ~/.tacit beside the home; home_notice() says so
 
 
 def default_home() -> Path:
-    """The state directory of an installed (non-checkout) run: `~/.tt-robotics`, or `~/.tacit` when only that exists.
-
-    Read in place, never moved: an older version may still be running against it. Says nothing itself: it runs when
-    the config is imported, for every command, and only commands that read the state say so (`home_notice`)."""
+    """The state directory of an installed (non-checkout) run: `~/.tt-robotics`, always (v3 D38: one home, never a
+    guess). An old `~/.tacit` is not read; `tt-robotics home migrate` moves it in (cli/home.py). Says nothing itself:
+    it runs when the config is imported, for every command, and only commands that read the state say so
+    (`home_notice`)."""
     global _old_home
     new, old = Path.home() / ".tt-robotics", Path.home() / ".tacit"
-    if not new.exists() and old.is_dir():
-        _old_home = old
-        return old
+    _old_home = old if old.is_dir() else None
     return new
 
 
@@ -151,10 +150,11 @@ HOME_NOTICE_EVERY_S = 24 * 3600
 
 
 def home_notice() -> None:
-    """From a command that reads the state directory (`demo …`, `status`, `stop`, `logs`): one line saying it is the
-    old one, if it is (none with --json; never from --help, --version or `list`, which read no state). At most once a
-    day (qa F6: every command said it on a box that keeps ~/.tacit), named as the person typed the command."""
-    if _old_home is None:
+    """From a command that reads the state directory (`demo …`, `status`, `stop`, `logs`, `ui`): one line saying an old
+    `~/.tacit` is here, is not read, and the command that moves it in (none with --json; never from --help, --version
+    or `list`, which read no state). At most once a day (qa F6: every command said it on a box that keeps ~/.tacit),
+    named as the person typed the command. After `home migrate` there is no ~/.tacit, so nothing is said."""
+    if _old_home is None or not _old_home.is_dir():
         return
     mark = Path.home() / ".cache" / "tt-robotics" / "old-home-notice"
     try:
@@ -163,10 +163,11 @@ def home_notice() -> None:
     except OSError:
         pass
     from .cli.common import prog
+    from .cli.ui import tilde
     before = _told
     new = _old_home.with_name(".tt-robotics")
-    notice(f"{prog()}: reading the old state directory {_old_home}; move it with `mv {_old_home} {new}` when nothing "
-           "uses it (said once a day; TT_ROBOTICS_NO_LEGACY_NOTICE=1 silences it)")
+    notice(f"{prog()}: an old state directory {tilde(_old_home)} is here and is not read; `{prog()} home migrate` moves "
+           f"it into {tilde(new)} (said once a day; TT_ROBOTICS_NO_LEGACY_NOTICE=1 silences it)")
     if _told and not before:
         try:
             mark.parent.mkdir(parents=True, exist_ok=True)

@@ -22,7 +22,7 @@ from typer.core import TyperGroup
 
 PANELS = ("Run", "Train", "Integrate", "Simulate", "Adapt", "Reference app")
 ORDER = ("list", "serve", "status", "stop", "logs", "train", "spec", "check", "bench", "sim", "dataset", "finetune",
-         "demo", "ui")
+         "demo", "ui", "home")
 #: One module per card (CONTRACT 1); a module that does not exist yet is skipped.
 MODULES = ("run", "train", "policy", "simulate", "adapt", "demo")
 

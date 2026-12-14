@@ -48,8 +48,10 @@ without the `robot` extra).
    `/api/health` to answer for this home.
 
 **The port.** With `--port N` the app listens on N, and `up` refuses (exit 1, "Port N is in use") if something answers
-there; models are left running. Without it the app takes 8710 or the next free port up to 8729, and another
-TT-Robotics home on 8710 counts as taken. Nothing is ever killed to free a port.
+there; models are left running. Without it the app takes 8710 or the next free port up to 8729. Never beside the app of
+another home (v3 D38): if a TT-Robotics app of another home answers on 8710-8729, `up` names it (its version and home)
+and uses it instead of starting a second one; `tt-robotics ui --replace` stops that app (the app process only) and starts
+this home's. Nothing is ever killed to free a port.
 
 Running `up` again changes nothing: if every required group is ready and the app answers, it prints
 `The reference app is already running: <url>` and exits 0.
@@ -89,8 +91,9 @@ gone) is removed without sending any signal. With `--json`:
 `status --json` always exits 0, also when nothing runs, and every probe times out after 2 s:
 
 ```json
-{"version": "2.0.0b2", "home": "/home/me/.tt-robotics", "recipe": "default", "ready": true, "degraded": false,
- "docker": true, "app": {"running": true, "pid": 41233, "url": "http://127.0.0.1:8710", "healthy": true},
+{"version": "2.1.0b1", "home": "/home/me/.tt-robotics", "recipe": "default", "ready": true, "degraded": false,
+ "docker": true, "app": {"running": true, "pid": 41233, "url": "http://127.0.0.1:8710", "healthy": true,
+                         "version": "2.1.0b1", "home": "/home/me/.tt-robotics", "elsewhere": []},
  "groups": [{"name": "vision", "title": "...", "bundle": "...", "state": "ready", "chips": [0], "container": "...",
              "optional": false, "started_by_tt_robotics": false,
              "members": [{"name": "hamer", "key": "hamer", "model": "HaMeR", "url": "...", "ready": true}]}]}
@@ -99,12 +102,16 @@ gone) is removed without sending any signal. With `--json`:
 `docker` says whether Docker answered. `ready` means every required group is ready and the app answers; `degraded` means an optional group is not ready (the
 stack works without it). Each group's `state` is `ready`, `booting`, `absent` or `blocked` (with `blocked_by`).
 `app.healthy` needs the app at that address to answer for this home, so another checkout's app on the port does not
-count. The fixtures `tests/contract/status_up.json`, `status_down.json`, `status_degraded.json` and `recipes.json`
+count; `app.version` and `app.home` are that app's when it answers. `app.elsewhere` lists the TT-Robotics apps of other
+homes answering on 8710-8729 (`url`, `port`, `version`, `home`, `pid`, `this_home`), and the line without `--json` names
+the first one when this home's app does not answer. The fixtures `tests/contract/status_up.json`, `status_down.json`, `status_degraded.json` and `recipes.json`
 are written from the real commands by the contract tests.
 
 ## Where it keeps records
 
-Under `$TT_ROBOTICS_HOME` (the repository root in a checkout, `~/.tt-robotics` when installed):
+Under `$TT_ROBOTICS_HOME` (the repository root in a checkout, `~/.tt-robotics` when installed, and nothing else by
+default: an old `~/.tacit` is not read; `tt-robotics home migrate` moves it in when nothing runs from it and keeps it as
+`~/.tacit-backup-<time>`):
 
 | File | Written by | Holds |
 |---|---|---|

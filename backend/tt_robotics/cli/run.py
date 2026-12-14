@@ -201,10 +201,11 @@ def status_dict(rows) -> dict:
     from .. import board, stack
     from ..robotics import running
     app = stack.app_status(board.Box())
-    info = stack.app_info() or {}
+    a = stack.answering(app)       # this home's app, else another home's that answers on the app's ports (v3 D38)
     return {"models": [r.to_dict() for r in rows],
-            "app": {"running": bool(app["healthy"]), "url": app["url"], "version": info.get("version") if app["healthy"] else None,
-                    "command": f"{prog()} ui"},
+            "app": {"running": a is not None, "url": a["url"] if a else app["url"], "version": a["version"] if a else None,
+                    "home": a["home"] if a else None, "this_home": bool(a and a["this_home"]),
+                    "command": f"{prog()} ui" if not a or a["this_home"] else stack.replace_hint()},
             "free_chips": running.free_chips(rows), "command": f"{prog()} status"}
 
 
@@ -217,7 +218,11 @@ def print_status(out: dict) -> None:
     else:
         print_rows(out["models"])
     a = out["app"]
-    ui.note(f"Reference app: running at {a['url']}" if a["running"] else f"Reference app: not running ({a['command']} starts it)")
+    if a["running"] and not a.get("this_home", True):
+        from .. import stack
+        ui.note(f"Reference app: running at {a['url']}: {stack.not_this_home(a)}")
+    else:
+        ui.note(f"Reference app: running at {a['url']}" if a["running"] else f"Reference app: not running ({a['command']} starts it)")
     ui.note(f"Free chips: {', '.join(map(str, out['free_chips']))}" if out["free_chips"] else "Free chips: none")
 
 

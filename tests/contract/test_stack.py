@@ -103,7 +103,7 @@ def test_status_json_when_nothing_runs_exits_zero_with_every_group_absent(monkey
     res = CliRunner().invoke(app, ["demo", "status", "--json"])
     assert res.exit_code == 0
     s = json.loads(res.stdout)
-    assert s["ready"] is False and s["app"] == {"running": False, "pid": None, "url": None, "healthy": False}
+    assert s["ready"] is False and s["app"] == {"running": False, "pid": None, "url": None, "healthy": False, "version": None, "home": None, "elsewhere": []}
     assert [(g["name"], g["state"], g["chips"]) for g in s["groups"]] == [
         ("vision", "absent", [0]), ("speech", "absent", [1]), ("llm", "absent", [2]), ("gr00t", "absent", [3])]
     assert set(s) == {"version", "home", "recipe", "ready", "degraded", "docker", "app", "groups"}
@@ -308,13 +308,29 @@ def test_a_failed_deploy_keeps_nothing_it_started():
     assert e.value.cause == "llm did not come up" and "vision, speech, llm" in e.value.consequence
 
 
-def test_the_app_takes_the_next_port_when_8710_is_taken_by_another_tt_robotics():
+def test_up_never_starts_a_second_app_beside_another_homes_app():
+    """v3 D38 (the user, 2026-12-14): the 2.0.0b2 app of ~/.tacit held 8710, so `demo up` from the demo home started the
+    release app on 8711 and `status` showed the old one. Now up uses the app that answers, names it, starts none."""
     box = FakeBox()
     for g in ("vision", "speech", "llm", "gr00t"):
         box.running(g)
-    box.app_up(8710, home="/home/someone/tt-robotics")
+    box.app_up(8710, home="/home/someone/.tacit")
     out = up(box)
-    assert out["url"] == "http://127.0.0.1:8711"
+    assert out["url"] == "http://127.0.0.1:8710" and out["already_running"] is True
+    assert 8711 not in box.ports and [p["url"] for p in box.procs.values()] == ["http://127.0.0.1:8710"]
+
+
+def test_an_app_of_another_home_on_a_later_port_is_found_too():
+    box = FakeBox()
+    for g in ("vision", "speech", "llm"):
+        box.running(g)
+    box.app_up(8711, home="/home/someone/demo-home")
+    s = stack.status(box.recipe, box)
+    assert s["app"]["healthy"] is False and [a["url"] for a in s["app"]["elsewhere"]] == ["http://127.0.0.1:8711"]
+    assert s["app"]["elsewhere"][0]["home"] == "/home/someone/demo-home" and s["app"]["elsewhere"][0]["this_home"] is False
+    with pytest.raises(Failure) as e:
+        stack.start_app(box, "127.0.0.1", None, 8710)
+    assert e.value.cause == "A TT-Robotics app already answers at http://127.0.0.1:8711" and "ui --replace" in e.value.detail
 
 
 def test_a_pinned_busy_port_is_refused():

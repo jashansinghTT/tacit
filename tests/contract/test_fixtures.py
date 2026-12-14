@@ -72,7 +72,8 @@ def test_status_up_json_is_written_for_tt_cli(monkeypatch):
     monkeypatch.setattr(board, "Box", lambda: box)
     s = _write("status_up.json", json.loads(_invoke("demo", "status", "--json")))
     assert s["ready"] is True and s["home"] == HOME and s["recipe"] == "default"
-    assert s["app"] == {"running": True, "pid": 41233, "url": "http://127.0.0.1:8710", "healthy": True}
+    assert s["app"] == {"running": True, "pid": 41233, "url": "http://127.0.0.1:8710", "healthy": True, "version": "2.1.0b1",
+                        "home": HOME, "elsewhere": []}
     assert [(g["name"], g["state"], g["chips"], g["started_by_tt_robotics"]) for g in s["groups"]] == [
         ("vision", "ready", [0], False), ("speech", "ready", [1], True), ("llm", "ready", [2], True), ("gr00t", "ready", [3], True)]
     assert s["groups"][0]["members"][0] == {"name": "hamer", "key": "hamer", "model": "HaMeR", "url": "http://127.0.0.1:21000", "ready": True}

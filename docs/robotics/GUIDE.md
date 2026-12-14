@@ -30,7 +30,7 @@ instead ([demo.md](demo.md)).
 | Train | `train` | Train an RL task with tt_rsl_rl on a chip (or the CPU) and keep a checkpoint. |
 | Simulate | `sim` | Drive a simulated arm with a served policy in a closed loop (a smoke test unless you ask for the task check); play a trained checkpoint and film it; connect a remote simulator over the env bridge. |
 | Adapt | `dataset`, `finetune` | Check a LeRobot dataset or a ROS 2 bag against a policy's spec, convert between them; plan a fine-tuning job. |
-| Reference app | `demo`, `ui` | The example app that runs nine models on the four chips together, and the web UI. |
+| Reference app | `demo`, `ui`, `home` | The example app that runs nine models on the four chips together, and the web UI. |
 
 A first session goes `list → serve → spec → check → bench` ([first-steps.md](first-steps.md)). Every command has
 `--help`, every command that returns data has `--json` (stdout then holds exactly one JSON document; progress goes to
