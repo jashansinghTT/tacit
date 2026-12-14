@@ -13,7 +13,7 @@ import qa3
 
 PANELS = ("Run", "Train", "Integrate", "Simulate", "Adapt", "Reference app")
 VERBS = {"Run": ["list", "serve", "status", "stop", "logs"], "Train": ["train"], "Integrate": ["spec", "check", "bench"],
-         "Simulate": ["sim"], "Adapt": ["dataset", "finetune"], "Reference app": ["demo", "ui"]}
+         "Simulate": ["sim"], "Adapt": ["dataset", "finetune"], "Reference app": ["demo", "ui", "home"]}
 
 
 def panels(help_text: str) -> dict[str, list[str]]:
@@ -42,7 +42,7 @@ def test_help_shows_the_stages_in_order(rec):
     for p in shown:
         assert got[p] == [v for v in VERBS[p] if v in got[p]], f"{p}: {got[p]} not in the order {VERBS[p]}"
     assert got.get("Run") == VERBS["Run"], f"Run panel: {got.get('Run')}"
-    assert got.get("Reference app") == VERBS["Reference app"]
+    assert got.get("Reference app", [])[:2] == ["demo", "ui"]   # `home` joins them in round 2 (v3 D44)
     missing = [p for p in ("Train", "Integrate", "Simulate") if p not in got]
     if missing:
         qa3.not_landed(f"panels {missing} in `{' '.join(qa3.CLI)} --help` (merged on main; the build under test is older?)")

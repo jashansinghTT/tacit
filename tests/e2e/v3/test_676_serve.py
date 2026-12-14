@@ -24,8 +24,21 @@ def unverified() -> str:
     return rows[0]["id"]
 
 
+def _preflight_first(args: list[str], rec) -> None:
+    """With no free chip the serve preflight refuses before tt plans or asks (v3 D39): check that, then skip the rest."""
+    s = qa3.run(["status", "--json"], timeout=120).doc
+    if s["free_chips"]:
+        return
+    before = qa3.docker_names()
+    r = qa3.run(args, rec=rec)
+    assert r.code == 1 and "Nothing was started" in r.text, r.text[-1500:]
+    assert qa3.docker_names() == before
+    pytest.skip("no free chip: the preflight refuses before tt plans or asks (D39); checked when a chip is free")
+
+
 @pytest.mark.row("676.4")
 def test_dry_run_shows_tt_s_plan_and_starts_nothing(unverified, rec):
+    _preflight_first(["serve", unverified, "--dry-run", "--offline", "--yes"], rec)
     before = qa3.docker_names()
     r = qa3.run(["serve", unverified, "--dry-run", "--offline", "--yes"], rec=rec)
     assert r.code == 0, r.text[-1500:]
@@ -36,6 +49,7 @@ def test_dry_run_shows_tt_s_plan_and_starts_nothing(unverified, rec):
 
 @pytest.mark.row("676.3")
 def test_unverified_without_a_terminal_is_refused_with_exit_2(unverified, rec):
+    _preflight_first(["serve", unverified, "--offline"], rec)
     before = qa3.docker_names()
     r = qa3.run(["serve", unverified, "--offline"], rec=rec)
     assert r.code == 2, r.text[-1500:]
@@ -49,6 +63,7 @@ def test_unverified_without_a_terminal_is_refused_with_exit_2(unverified, rec):
 
 @pytest.mark.row("676.3")
 def test_answering_no_in_a_terminal_serves_nothing(unverified, rec):
+    _preflight_first(["serve", unverified, "--offline"], rec)
     before = qa3.docker_names()
     r = qa3.run_tty(shlex.join([*qa3.CLI, "serve", unverified, "--offline"]), "n\n", rec=rec)
     assert "[y/N]" in r.out, r.out[-1500:]
