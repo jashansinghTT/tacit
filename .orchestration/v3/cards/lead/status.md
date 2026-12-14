@@ -1,7 +1,7 @@
 # Status: lead
 
 State: running
-Updated: 2026-12-14 19:26 UTC
+Updated: 2026-12-14 19:27 UTC
 
 ## Works
 
@@ -87,6 +87,12 @@ Round 1 done (v2.1.0b1, DONE-2.1.0b1). Round 2 (UX, v3 D37-D42) set up by the pl
   /serve 409 'preflight', no job), then stop X-VLA 19:21:55 and serve it through the preflight: chip 3 / port 20000
   picked, ready 22.3 s at 19:22:19. Checked 19:25:53: X-VLA container up 3 min, all four /health 200, :8710 200; real
   API open again. onboard blocked on core (correct). Asked core to put steps 1-3 in review now and do U8 next.
+
+- 19:26-19:27 UTC: planner 19:26: tt-cli #139 squash-merged into origin/main (c48cbf4, 19:08Z); jashan/tt-robotics
+  (3deb3b0) conflicts (merge-tree: supplement.toml, plus README.md and cli.py per planner). D46: cli enabled again
+  (board), task.md "Round 2" written, status set running: keep jashan/tt-robotics-r1, rebase onto c48cbf4, suite, PR.md,
+  build script without the #139 merge proved by staging only; the live team-tt rebuild comes once at the end with the
+  v2.1.0b2 pin and an app-only restart (D33). Enabled and not done: core, onboard (blocked), ui, cli = 4 of 5.
 
 ## Next
 

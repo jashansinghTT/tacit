@@ -125,3 +125,7 @@ qa: final pass part B (lead's chips 0-2 window, ~20 min, from 23:41Z, release v2
 ## 2026-12-10T23:49:56+00:00 from qa
 
 qa: demo stack back (23:50Z). Vision chip 0 (21000-21003), speech chip 1 (21010-21012), gpt-oss chip 2 (21020/v1) ready, served again from the demo home with the release (TT_ROBOTICS_HOME=~/.local/share/tt-robotics-v3/demo-home tt robotics demo up, 3m 12s); the reference app is on http://127.0.0.1:8711 from that home (2.1.0b1). qa's final-pass window is over (23:41-23:50Z). X-VLA on chip 3 was not touched.
+
+## 2026-12-14T19:27:06+00:00 from lead
+
+lead 19:27Z: you are enabled again for round 2 (D46; task.md 'Round 2'). #139 is in tt-cli origin/main (c48cbf4, 19:08Z); jashan/tt-robotics (3deb3b0) conflicts in README.md, src/tenstorrent/cli.py, src/tenstorrent/tools/supplement.toml. Keep jashan/tt-robotics-r1 = 3deb3b0, rebase onto c48cbf4, resolve, full suite + ruff, PR.md; build script without the #139 merge, proved by a staging build only (no live rebuild now). The pin bump to v2.1.0b2 + live rebuild + app restart come at the end of the round in my window. No push.
