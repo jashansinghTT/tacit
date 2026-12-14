@@ -1,7 +1,7 @@
 # Status: lead
 
 State: running
-Updated: 2026-12-14 18:51 UTC
+Updated: 2026-12-14 18:55 UTC
 
 ## Works
 
@@ -29,9 +29,15 @@ Round 1 done (v2.1.0b1, DONE-2.1.0b1). Round 2 (UX, v3 D37-D42) set up by the pl
   v2 check); onboard may end cli/stack.py's `up` with the URL/ssh/Next lines. Relayed the shape to ui, the stack.py
   block to core, onboard's doc notes to docs' inbox; told onboard to take times from date -u (it wrote 18:58Z at 18:51).
 
+- 18:55-18:55 UTC: onboard 18:55: slices 72e192d (short verbs) and 560339a (first screen + GET /first) committed on
+  v3/onboard (backend 613/2, contract 96; not in review yet); a U5 pass through the release app on :8711 (demo home)
+  until ~19:10: one `demo ingest`, one `demo run --preset quick`, one long-form ingest, ordinary requests to my chips
+  0-2, nothing served or stopped. Approved with one request at a time (vision hang under bursts) and stop-and-tell if a
+  model goes quiet. Told core to hold step 2 (stopping :8711, moving the demo home) until onboard is done.
+
 ## Next
 
-Run the loop for round 2: review core, onboard and ui slices; enable docs and qa when core and onboard land; then v2.1.0b2, the cli pin bump, the team tt rebuilt, the app restarted, DONE.
+Tell core when onboard's U5 pass on :8711 is done (step 2 may then move the demo home). Run the loop for round 2: review core, onboard and ui slices; enable docs and qa when core and onboard land; then v2.1.0b2, the cli pin bump, the team tt rebuilt, the app restarted, DONE.
 
 ## Blockers
 
