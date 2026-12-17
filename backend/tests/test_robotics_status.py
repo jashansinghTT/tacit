@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import json
 import os
+import shutil
 import sys
 from pathlib import Path
 
@@ -80,6 +81,13 @@ print("\\n".join(f"{{a[-1]}} line {{i}}" for i in range(1, n + 1)))
     (config.RUN_DIR / "health.json").unlink(missing_ok=True)
     for f in (config.RUN_DIR / "cache").glob("tt-model-list-*.json"):
         f.unlink()
+    # as recorded: this home's `demo up` started the reference stack's three groups (its state.json says so)
+    state = config.RUN_DIR / "state.json"
+    state.parent.mkdir(parents=True, exist_ok=True)
+    state.write_text(json.dumps({"recipe": "default", "app": {}, "groups": {
+        g: {"container": c, "started_by_tt_robotics": True} for g, c in (
+            ("vision", "tt-model-cohost-vision-p150"), ("speech", "tt-model-cohost-speech-blackhole-p150"),
+            ("llm", "tt-model-gpt-oss-20b-blackhole-fast-p150"))}}))
     sysfs = tmp_path / "sysfs"
     for i in range(4):
         (sysfs / f"tenstorrent!{i}").mkdir(parents=True)
@@ -100,7 +108,9 @@ print("\\n".join(f"{{a[-1]}} line {{i}}" for i in range(1, n + 1)))
 
         def ps(self, served):
             (tmp_path / "ps.json").write_text(json.dumps({"served": served, "probed": False}))
-    return B()
+    yield B()
+    state.unlink(missing_ok=True)
+    shutil.rmtree(config.RUN_DIR / "stacks", ignore_errors=True)
 
 
 def _invoke(*args):
@@ -124,6 +134,27 @@ def test_one_row_per_model_with_each_co_host_member_its_chips_and_endpoints(box)
     assert by["hamer"].target == (str(manifest) if manifest.is_file() else "tacit/cohost-vision")
     assert by["llm"].stack == "reference" and by["xvla-base-p150"].stack is None
     assert {r.health for r in rows} == {"ready"} and running.free_chips(rows) == []
+
+
+def test_a_row_names_the_stack_that_started_its_container_and_no_other(box):
+    """Nate's QB2 test, finding 20: the policy-perception stack's members, and a GR00T served on its own, were labelled
+    "(reference)": any container whose name matched a recipe group was. The stack is the one whose record (this home's
+    `demo up` state, or a `serve --stack` record) started that very container."""
+    (config.RUN_DIR / "state.json").unlink()                            # nobody here ran `demo up`
+    rows = running.running()
+    assert {r.name: r.stack for r in rows if r.stack} == {}
+    assert {r.name: r.started_by for r in rows}["hamer"] == "tt"
+    rec = config.RUN_DIR / "stacks" / "policy-perception.json"         # `serve --stack policy-perception` started vision
+    rec.parent.mkdir(parents=True, exist_ok=True)
+    rec.write_text(json.dumps({"started": {"vision": {"container": "tt-model-cohost-vision-p150",
+                                                      "since": "2026-12-10T02:22:15.919364285Z", "at": 0}}}))
+    by = {r.name: r for r in running.running()}
+    assert {n for n, r in by.items() if r.stack} == {"hamer", "gaze", "rfdetr", "vggt"}
+    assert by["hamer"].stack == "policy-perception" and by["hamer"].started_by == "tt-robotics"
+    rec.write_text(json.dumps({"started": {"vision": {"container": "tt-model-cohost-vision-p150", "since": "earlier"}}}))
+    assert running.running()[0].stack is None                         # a record of an older container with that name
+    res = _invoke("status")
+    assert "reference" not in res.stdout + res.stderr and "policy-perception" not in res.stdout + res.stderr
 
 
 def test_roles_are_the_same_with_or_without_a_catalog_copy(box, monkeypatch):
@@ -157,13 +188,14 @@ def test_status_json_is_stable(box):
     res = _invoke("status", "--json")
     assert res.exit_code == 0, res.stderr
     out = json.loads(res.stdout)
-    assert set(out) == {"models", "app", "free_chips", "command"} and out["command"] == "tt-robotics status"
+    assert set(out) == {"models", "app", "free_chips", "held", "command"} and out["command"] == "tt-robotics status"
     assert set(out["app"]) == {"running", "url", "version", "home", "this_home", "command"}
     x = out["models"][-1]
     assert x == {"name": "xvla-base-p150", "model": XVLA, "bundle": XVLA, "role": "policy", "group": None, "chips": [3],
                  "endpoint": "http://127.0.0.1:21030", "health": "ready", "why": "answers", "uptime_s": 183,
                  "container": "tt-model-xvla-base-p150-default", "stack": None, "started_by": "tt",
-                 "commands": {"logs": "tt robotics logs xvla-base-p150", "stop": "tt robotics stop xvla-base-p150"}}
+                 "commands": {"logs": "tt robotics logs xvla-base-p150", "stop": "tt robotics stop xvla-base-p150"},
+                 "owner": None}
     assert out["models"][0]["commands"] == {"logs": "tt robotics logs vision", "stop": "tt robotics stop vision"}
     # ui: a co-host member names its model, and `bundle` the co-host the catalog lists (so it can say "running")
     whisper = next(m for m in out["models"] if m["name"] == "whisper")
@@ -238,10 +270,49 @@ def test_status_says_why_a_row_is_not_ready(box):
     assert "Free chips: none" in res.stderr and "Reference app:" in res.stderr
 
 
+def test_the_status_table_fits_the_terminal_and_a_file_gets_every_cell(box):
+    """Nate's QB2 test, finding 20: the table needed 113 columns and wrapped mid-word at 110 ("vision (r" /
+    "eference)"). On a terminal the widest columns give up width, cut with …; a file or a pipe gets every cell."""
+    whole = runner.invoke(app, ["status"], env={"COLUMNS": None}).stdout.splitlines()
+    assert max(map(len, whole)) > 110 and not any("…" in ln for ln in whole)
+    for cols in (110, 100):
+        lines = runner.invoke(app, ["status"], env={"COLUMNS": str(cols)}).stdout.splitlines()
+        assert max(map(len, lines)) <= cols, cols
+        assert [ln.split()[0] for ln in lines] == [ln.split()[0] for ln in whole]      # every row, one line each
+        llm = next(ln for ln in lines if ln.startswith("llm "))
+        assert "gpt-oss-20b" in llm and "http://127.0.0.1:21020/v1" in llm and llm.rstrip().endswith(" -")
+        assert any(ln.rstrip().endswith(" vision") for ln in lines)                  # GROUP whole: MODEL gave first
+    res = runner.invoke(app, ["status"], env={"COLUMNS": "110"})
+    assert "Started by the reference stack: vision, speech, llm" in res.stderr       # the stack, under the table
+    from tt_robotics.cli.run import cut
+    assert cut("jashansinghTT/gpt-oss-20b-blackhole-fast", 30) == "gpt-oss-20b-blackhole-fast"
+    assert cut("jashansinghTT/gpt-oss-20b-blackhole-fast", 20) == "gpt-oss-20b-blackho…"
+    assert cut("Whisper large-v3", 10) == "Whisper l…" and cut("llm", 10) == "llm"
+
+
 def test_nothing_serving_says_how_to_serve(box):
     box.ps([])
     res = _invoke("status")
     assert res.exit_code == 0 and "Nothing is serving on this box." in res.stderr and "Free chips: 0, 1, 2, 3" in res.stderr
+
+
+def test_a_chip_a_training_run_holds_is_not_free(box, monkeypatch):
+    """Nate's QB2 test, finding 10: with `train g1-walk --chips 2` running, `status` said "Free chips: 2" while
+    `serve --dry-run` named the training run as chip 2's holder. Free chips are counted with the preflight's holders."""
+    from conftest import FreeBox
+    from tt_robotics.robotics import chips, serving
+
+    served = json.loads((FIX / "tt-model-ps.json").read_text())["served"]
+    box.ps([s for s in served if s["container"] == "tt-model-xvla-base-p150-default"])     # X-VLA on chip 3
+    run = chips.Holder(2, "claim", "tt-robotics train g1-walk (run_1)", pid=4242, ours=True)
+    monkeypatch.setattr(serving, "_Box", lambda: FreeBox(held={2: run}))
+    out = json.loads(_invoke("status", "--json").stdout)
+    assert out["free_chips"] == [0, 1]
+    assert out["held"] == [{"chip": 2, "kind": "claim", "by": "tt-robotics train g1-walk (run_1) (a TT-Robotics run, pid 4242)"}]
+    res = _invoke("status")
+    assert "Free chips: 0, 1" in res.stderr and "Chip 2: held by tt-robotics train g1-walk (run_1)" in res.stderr
+    from tt_robotics.cli import first_screen
+    assert first_screen.gather()["free_chips"] == [0, 1]                 # the first screen reads the same count
 
 
 # ------------------------------------------------------------------------------------------- resolve
@@ -259,9 +330,60 @@ def test_a_name_can_be_an_instance_a_co_host_a_bundle_id_an_endpoint_or_a_contai
 
 # ---------------------------------------------------------------------------------------------- stop
 def test_stop_runs_tt_model_stop_for_the_container(box):
-    res = _invoke("stop", "xvla-base-p150")
+    res = _invoke("stop", "xvla-base-p150", "--yes")
     assert res.exit_code == 0, res.stderr
     assert box.calls[-1] == ["model", "stop", XVLA] and f"Running: tt model stop {XVLA}" in res.stderr
+
+
+def _as_user(uid: int):
+    """The recorded containers, as if each ran as `uid` (tt-model's `--user uid:gid`)."""
+    return [board.Container(**{**c, "user": f"{uid}:{uid}"}) for c in json.loads((FIX / "containers.json").read_text())]
+
+
+def test_stop_asks_before_stopping_a_model_tt_robotics_did_not_start_and_says_whose(box, monkeypatch):
+    """Nate's QB2 test, finding 19: `stop NAME` stopped whatever tt-model container matched the name, anyone's.
+    X-VLA here was served with tt serve, not by TT-Robotics: without a terminal stop refuses, naming whose it is."""
+    import pwd
+    n = len(box.calls)
+    res = _invoke("stop", "xvla-base-p150", "--json")
+    err = json.loads(res.stdout)["error"]
+    assert res.exit_code == 1 and len(box.calls) == n + 1          # only `tt model ps`: nothing was stopped
+    assert err["cause"] == "TT-Robotics did not start xvla-base-p150" and err["consequence"] == "Nothing was stopped."
+    assert "with tt serve, 3m 03s ago; it runs on chip 3" in err["detail"]
+    assert [a["label"] for a in err["actions"]] == ["Stop it anyway: tt-robotics stop xvla-base-p150 --yes"]
+    other = next((u for u in pwd.getpwall() if u.pw_uid not in (0, os.getuid())), None)
+    if other is not None:                                           # another person's model: named, and ask them
+        monkeypatch.setattr(board, "Box", lambda: FakeDocker(_as_user(other.pw_uid)))
+        err = json.loads(_invoke("stop", "xvla-base-p150", "--json").stdout)["error"]
+        assert err["detail"].startswith(f"It was started by {other.pw_name}, with tt serve")
+        assert err["actions"][0]["label"] == f"Ask {other.pw_name} before you stop it"
+    monkeypatch.setattr(board, "Box", lambda: FakeDocker(_as_user(os.getuid())))
+    err = json.loads(_invoke("stop", "xvla-base-p150", "--json").stdout)["error"]
+    assert f"It was started by you ({pwd.getpwuid(os.getuid()).pw_name}), with tt serve" in err["detail"]
+
+
+def test_stop_asks_at_a_terminal_and_stops_on_yes(box, monkeypatch):
+    from tt_robotics.cli import run
+    monkeypatch.setattr(run, "interactive", lambda: True)
+    res = runner.invoke(app, ["stop", "xvla-base-p150"], input="n\n", env={"COLUMNS": "200"})
+    assert res.exit_code == 1 and "Stop it anyway?" in res.stderr and "Nothing was stopped." in res.stderr
+    assert box.calls[-1][:2] != ["model", "stop"]
+    res = runner.invoke(app, ["stop", "xvla-base-p150"], input="y\n", env={"COLUMNS": "200"})
+    assert res.exit_code == 0 and box.calls[-1] == ["model", "stop", XVLA]
+
+
+def test_a_model_this_home_served_stops_without_asking(box):
+    """What TT-Robotics started (`serve`, `serve --stack`, `demo up`) is stopped without a question."""
+    from tt_robotics.robotics import serving
+    xvla = next(board.Container(**c) for c in json.loads((FIX / "containers.json").read_text())
+                if c["name"] == "tt-model-xvla-base-p150-default")
+    serving.note_served(xvla, XVLA)
+    try:
+        assert {r.name: r.started_by for r in running.running(probe=False)}["xvla-base-p150"] == "tt-robotics"
+        res = _invoke("stop", "xvla-base-p150")
+        assert res.exit_code == 0 and box.calls[-1] == ["model", "stop", XVLA], res.stderr
+    finally:
+        (config.RUN_DIR / "served.json").unlink()
 
 
 def test_stop_a_co_host_stops_all_its_members_and_a_member_alone_is_refused(box):
@@ -356,6 +478,13 @@ def test_api_stop_starts_a_job_and_refuses_unknown_names_and_lone_members(api, m
     assert api.post("/api/robotics/stop", json={"name": "gr00t"}).status_code == 404
     r = api.post("/api/robotics/stop", json={"name": "whisper"})
     assert r.status_code == 400 and r.json()["error"]["detail"]["next_step"] == "tt robotics stop speech"
+    # X-VLA was served with tt serve, not by TT-Robotics: the page asks first, then passes --yes
+    r = api.post("/api/robotics/stop", json={"name": "xvla-base-p150"})
+    assert r.status_code == 409 and r.json()["error"]["code"] == "confirm_required" and len(ran) == 1
+    assert r.json()["error"]["message"].startswith("TT-Robotics did not start xvla-base-p150: It was started by")
+    assert r.json()["error"]["detail"]["next_step"] == "tt robotics stop xvla-base-p150 --yes"
+    assert api.post("/api/robotics/stop", json={"name": "xvla-base-p150", "yes": True}).status_code == 200
+    assert ran[-1] == (["tt", "robotics", "stop", "xvla-base-p150", "--yes", "--json"], "stop")
 
 
 def test_api_logs_gives_the_last_lines_and_the_command(api):

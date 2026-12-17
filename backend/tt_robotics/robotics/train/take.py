@@ -11,8 +11,8 @@ file's args and local packages apply); any other model through `tt serve MODEL -
 PROFILE --yes`, which returns once the endpoint answers. A run killed before it gave the models back leaves its record
 pending: `train --restore` finishes it.
 
-Only models served through tt can be taken. A chip held by a process, a container tt did not start or another run is
-refused by name before anything stops. Each model is stopped once with `tt model stop`; a refusal is a card (v3 D29),
+Only models served through tt can be taken, and only your own: a chip held by a process, a container tt did not start,
+another run or a model another user served is refused by name before anything stops. Each model is stopped once with `tt model stop`; a refusal is a card (v3 D29),
 and what was already stopped is served again."""
 from __future__ import annotations
 
@@ -104,6 +104,7 @@ def plan(chips: list[int]) -> list[Model]:
         files = stacks.all_stacks()
     except stacks.StackError:
         files = []
+    recipe = running._recipe()
     out = []
     for name in names:
         s, c = served.get(name), containers.get(name)
@@ -112,6 +113,15 @@ def plan(chips: list[int]) -> list[Model]:
             raise Failure(f"{name} holds a chip this run needs, and tt does not list it",
                           detail="--take-chips stops and restores only models served through tt (`tt model ps`).",
                           consequence="Nothing was stopped.", actions=[f"See who holds what: {_prog()} status"], code=1)
+        owner = mine[0].owner
+        if owner is not None and owner != running.me():   # Nate's QB2 test, finding 19: never another person's model
+            held_here = sorted(set(c.chips) & set(chips))
+            raise Failure(f"{name} on chip {', '.join(map(str, held_here))} is {owner}'s",
+                          detail=f"Its container runs as {owner}: --take-chips stops, and serves again, only models "
+                                 "that are yours.",
+                          consequence="Nothing was stopped.",
+                          actions=[f"Ask {owner} to free chip {', '.join(map(str, held_here))}",
+                                   f"See which chips are free: {_prog()} status"], code=1)
         target = mine[0].target or s.get("name", "")
         also = sorted({r.container for r in rows if r.target == target and r.container != name})
         if also:
@@ -124,7 +134,11 @@ def plan(chips: list[int]) -> list[Model]:
                  and (i.chips is None or sorted(i.chips) == m.chips) and (i.port is None or i.port == m.port)
                  and (not i.profile or not m.profile or i.profile == m.profile)]
         if found:   # several stack files can hold the same instance (vision): the one that runs it
-            st, inst = max(found, key=lambda f: _owns(f[0], f[1], name, mine[0].stack, list(containers.values())))
+            # the stack that started it, else the reference app's when the container has the name its recipe gives
+            # (status labels a row only with the stack that started it; a restore only needs the likeliest file)
+            hint = mine[0].stack or ((recipe.get("stack_name") or "reference")
+                                     if running._recipe_group(recipe, name) else None)
+            st, inst = max(found, key=lambda f: _owns(f[0], f[1], name, hint, list(containers.values())))
             m.stack, m.instance = st.path, inst.name
         m.commands = {"stop": _shown([_tt(), "model", "stop", m.target]),
                       "restore": (f"{_prog()} serve --stack {Path(m.stack).stem}" if m.stack else _shown(_serve_argv(m)))}
@@ -341,8 +355,13 @@ def restore(rec: dict, ui: Ui, *, skip: dict[str, str] | None = None) -> bool:
             continue
         t0 = time.monotonic()
         ui.note(f"serving {m.name} again on {m.where()}: {m.commands['restore']}")
+        from .. import serving
+        before = serving.running_container(m.target, m.container)
         err = _serve(m, log)
         m.state, m.error = ("failed", err) if err else ("restored", None)
+        c = serving.running_container(m.target, m.container)
+        if c is not None and (before is None or c.started_at != before.started_at):
+            serving.note_served(c, m.target)   # TT-Robotics started it, also when tt failed and left it running
         _save(rec, ms)
         ui.row("✓" if not err else "✗", f"Served {m.name} again" if not err else f"{m.name} was not served again",
                "success" if not err else "error", time.monotonic() - t0, m.where())

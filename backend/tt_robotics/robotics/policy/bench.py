@@ -27,7 +27,7 @@ from collections.abc import Callable
 from dataclasses import asdict, dataclass, field
 
 from . import contract
-from .client import Unreachable
+from .client import HttpError, Starting, Unreachable
 
 
 class BenchError(Exception):
@@ -101,7 +101,7 @@ def measure(client, body: dict, n: int, rate_hz: float | None = None, warmup: in
     for _ in range(warmup):
         r = client.predict(body)
         if not r.ok:
-            raise BenchError(f"the server refuses the request (HTTP {r.status}): {str(r.doc)[:300]}")
+            _refused(r)
     client_ms: list[float] = []
     server_ms: list[float] = []
     device_ms: list[float] = []
@@ -118,6 +118,10 @@ def measure(client, body: dict, n: int, rate_hz: float | None = None, warmup: in
                 time.sleep(delay)
         starts.append(time.perf_counter())
         r = client.predict(body)
+        if not r.ok and i == 0 and r.status == 503:
+            raise Starting(f"{client.url}/predict: HTTP 503; got {str(r.doc)[:300]}")
+        if not r.ok and i == 0 and (off := _off_contract(r)):   # it takes no request of this shape: nothing to time
+            raise off
         if not r.ok:
             errors += 1
         else:
@@ -144,18 +148,38 @@ def measure(client, body: dict, n: int, rate_hz: float | None = None, warmup: in
             "achieved_hz": round((done - 1) / span, 2) if done > 1 and span > 0 else None}
 
 
+def _off_contract(r) -> contract.ContractError | None:
+    """A refusal that says the server's own request schema is not the contract's (`check.request_schema_refusal`)."""
+    from .check import request_schema_refusal
+
+    detail = r.doc.get("detail", r.doc) if isinstance(r.doc, dict) else r.doc
+    wants = request_schema_refusal(r.status, detail)
+    return contract.ContractError("predict-request", [contract.FieldError(
+        "/predict", f"takes its own request format, not the contract's (HTTP {r.status}): {wants}")]) if wants else None
+
+
+def _refused(r) -> None:
+    if r.status == 503:
+        raise Starting(f"/predict: HTTP 503; got {str(r.doc)[:300]}")
+    raise _off_contract(r) or BenchError(f"the server refuses the request (HTTP {r.status}): {str(r.doc)[:300]}")
+
+
 def run(client, n: int = 50, rate_hz: float | None = None, warmup: int = 3, observation: dict | None = None,
         execute: int | None = None, control_hz: float | None = None,
         on_progress: Callable[[int, int], None] | None = None, load=None) -> BenchResult:
     """Bench the policy behind `client` quietly, then, with `load` (a `load.Load`), the same again under it.
-    Raises BenchError or Unreachable when it cannot run."""
-    try:
-        info = client.info()
-    except contract.ContractError as e:
-        raise BenchError(str(e)) from None
+    Raises BenchError or Unreachable when it cannot run, Starting when the server says it is not ready yet (status
+    `starting`, or HTTP 503), and contract.ContractError when the server's /info, /demo or request schema does not
+    follow the policy-server contract."""
+    info = client.info()
     inputs = info.inputs
+    if info.status == "starting":
+        raise Starting(f"{client.url}/info: status starting")
     if observation is None:
-        demo = client.demo()
+        try:
+            demo = client.demo()
+        except HttpError as e:     # a failing server, not a document of another shape
+            raise BenchError(f"its /demo answered HTTP {e.status}: {str(e.doc)[:300]}") from None
         if demo is None:
             raise BenchError("the server ships no /demo request; pass one with --observation FILE")
         observation = demo.request.model_dump()
@@ -185,4 +209,4 @@ def run(client, n: int = 50, rate_hz: float | None = None, warmup: int = 3, obse
                        load=load is not None, loaded=loaded, notes=notes)
 
 
-__all__ = ["BenchError", "BenchResult", "Unreachable", "control", "measure", "percentiles", "run"]
+__all__ = ["BenchError", "BenchResult", "Starting", "Unreachable", "control", "measure", "percentiles", "run"]

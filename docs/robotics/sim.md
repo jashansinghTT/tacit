@@ -81,21 +81,23 @@ Training the environment at tcp://127.0.0.1:21059 on the CPU (upstream rsl_rl PP
 ```
 
 Over a network, the bytes per step (here 813 kB for 2048 environments) and the round trip set the pace. The same
-loopback on chip 3 trained at 0.29 s per iteration against 0.80 s on the CPU. When nothing answers, `sim --env` says
-so after 30 s and points at the server:
+loopback on chip 3 trained at 0.29 s per iteration against 0.80 s on the CPU. When nothing listens at the address,
+`sim --env` says so at once, before it installs or starts anything, and points at the server:
 
 ```console
 $ tt robotics sim --env tcp://127.0.0.1:5599 --steps 5
- ✗ Check the environment at tcp://127.0.0.1:5599  31.8s
-╭─ ✗ The environment at tcp://127.0.0.1:5599 did not pass ────────────────────────────────────────────────╮
-│                                                                                                        │
-│  no reply to 'info' from the environment server at tcp://127.0.0.1:5599 within 30 s                    │
-│  …                                                                                                     │
-│  → Is the server running there? tt_rsl_rl's scripts/isaac_env_server.py                                │
-│  → Read the log: less ~/.tt-robotics/data/sim/sim_20261210-215138-bridge/sim.log                       │
-│                                                                                                        │
-╰────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+╭─ ✗ No environment answers at tcp://127.0.0.1:5599 ──────────────────╮
+│                                                                     │
+│  Nothing listens on 127.0.0.1:5599.                                 │
+│  Nothing was checked.                                               │
+│  → Start the server there: tt_rsl_rl's scripts/isaac_env_server.py  │
+│  → Or check the address: tcp://HOST:PORT, as the server printed it  │
+│                                                                     │
+╰─────────────────────────────────────────────────────────────────────╯
 ```
+
+A server that listens but does not reply is given 30 s; then the card names the request it was waiting on and the
+log, without the traceback (it is in the log).
 
 ## A served policy in a closed loop
 

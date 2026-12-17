@@ -30,27 +30,66 @@ PANEL = "Run"
 JOB_ID = re.compile(r"^job_[0-9a-z]+$")
 
 
+CONTRACT_STYLE = {"yes": "green", "adapter": "yellow", "no": "red", "unknown": "dim", "-": "dim"}
+
+
+def table_width() -> int | None:
+    """How wide a table may be: the terminal's width when stdout is one (`COLUMNS` when set otherwise); None when the
+    table goes to a file or a pipe, which gets every cell whole."""
+    if sys.stdout.isatty():
+        import shutil
+        return shutil.get_terminal_size().columns
+    cols = os.environ.get("COLUMNS", "")
+    return int(cols) if cols.isdigit() else None
+
+
+def fit(head: list[str], cells: list[list[str]], shrink: list[tuple[int, int]], width: int | None) -> list[int]:
+    """Column widths for a fixed-width table (two spaces between columns): each column as wide as its widest cell, and
+    when that is wider than `width`, the columns in `shrink` ((column, narrowest)) give up width in that order, so a
+    row never wraps on the terminal mid-word (Nate's QB2 test, finding 20: `status` needed 113 columns)."""
+    widths = [max([len(h)] + [len(c[i]) for c in cells]) for i, h in enumerate(head)]
+    over = (sum(widths) + 2 * (len(widths) - 1) - width) if width else 0
+    for i, least in shrink:
+        if over <= 0:
+            break
+        give = min(over, widths[i] - max(len(head[i]), least))
+        if give > 0:
+            widths[i] -= give
+            over -= give
+    return widths
+
+
+def cut(text: str, w: int) -> str:
+    """`text` in at most `w` characters: a bundle id first without its owner (`gpt-oss-20b-blackhole-fast`), then
+    anything cut with …."""
+    if len(text) > w and "/" in text and " " not in text:
+        text = text.split("/", 1)[1]
+    return text if len(text) <= w else text[:max(w - 1, 0)] + "…"
+
+
 def print_listing(listing, show_runs_here: bool) -> None:
     """The rows as a fixed-width table on stdout; verified and unverified bundles look different, and one that never
     becomes ready on this box says so (tacit#6)."""
     from rich.console import Console
     from rich.text import Text
     con = Console(highlight=False, soft_wrap=True)
-    head = ["MODEL", "NAME", "ROLE", "HARDWARE", "CACHED", "VERIFIED"] + (["RUNS HERE"] if show_runs_here else [])
+    head = ["MODEL", "NAME", "ROLE", "HARDWARE", "CACHED", "VERIFIED", "CONTRACT"] + (["RUNS HERE"] if show_runs_here else [])
     rows = []
     for m in listing.models:
         cells = [(m.id, ""), (m.name, ""), (m.role, "cyan" if m.role == "policy" else ""), (",".join(m.hardware) or "-", ""),
                  ("yes" if m.cached else "no", "" if m.cached else "dim"),
                  ("! never ready" if m.known_issue else "✓ verified" if m.verified else "unverified",
-                  "yellow" if m.known_issue or not m.verified else "green")]
+                  "yellow" if m.known_issue or not m.verified else "green"),
+                 (m.contract or "-", CONTRACT_STYLE.get(m.contract or "-", ""))]
         if show_runs_here:
             cells.append(({True: "yes", False: "no", None: "?"}[m.runs_here], ""))
         rows.append(cells)
-    widths = [max([len(h)] + [len(r[i][0]) for r in rows]) for i, h in enumerate(head)]
+    widths = fit(head, [[c[0] for c in r] for r in rows], [(1, 8), (3, 8)], table_width())   # MODEL is what serve takes
     con.print(Text("  ".join(h.ljust(w) for h, w in zip(head, widths)).rstrip(), style="bold"))
     for r in rows:
         line = Text()
         for i, ((text, style), w) in enumerate(zip(r, widths)):
+            text = cut(text, w)
             line.append(text.ljust(w) if i < len(r) - 1 else text, style=style)
             if i < len(r) - 1:
                 line.append("  ")
@@ -219,11 +258,15 @@ def serve_model(ctx: typer.Context, argv: list[str], model: str, *, json_out: bo
             signal.signal(signal.SIGINT, old)
             if not dry_run and "--print" not in argv:
                 _downloaded()
-        after = serving.running_container(model) if code == 0 and not dry_run and "--print" not in argv else None
+        after = serving.running_container(model) if not dry_run and "--print" not in argv else None
         # tt exits 0 also when the user declines; next steps only for a model this run started
         if after is not None and (before is None or after.started_at != before.started_at):
-            for line in next_steps(ctx, model):
-                ui.say(f"→ {line}")
+            # TT-Robotics started it, whatever tt exited with: on Ctrl-C while it boots (5) or when it is not ready in
+            # time, tt exits non-zero and the container keeps running; `stop` must still stop it without asking
+            serving.note_served(after, model)
+            if code == 0:
+                for line in next_steps(ctx, model):
+                    ui.say(f"→ {line}")
         return code
     if dry_run or "--print" in argv:   # the plan: tt's own JSON
         proc = subprocess.run(argv, stdout=subprocess.PIPE, text=True, check=False)
@@ -240,19 +283,22 @@ def serve_model(ctx: typer.Context, argv: list[str], model: str, *, json_out: bo
     # until the end (policy's browser serve, 21Z). Its progress goes to stderr as it comes; the result is read back.
     human = [a for a in argv if a != "--json"]
     shown = shlex.join(["tt", *human[1:]])
+    from ..robotics import serving
+    before = serving.running_container(model)
     try:
         code, out, said = _run_streaming(human)
     finally:
         _downloaded()
+    try:
+        payload = json.loads(out) if code == 0 and out.strip().startswith("{") else {}
+    except ValueError:
+        payload = {}
+    c = serving.running_container(model, payload.get("container"))
+    if c is not None and (before is None or c.started_at != before.started_at):
+        serving.note_served(c, model)   # also when tt failed and left it running (a cancelled wait, a timeout)
     if code != 0:
         emit_json({"ok": False, "error": _tt_failure(out, code, human, said).to_dict()})
         return code
-    try:
-        payload = json.loads(out) if out.strip().startswith("{") else {}
-    except ValueError:
-        payload = {}
-    from ..robotics import serving
-    c = serving.running_container(model, payload.get("container"))
     if c is None:   # tt exits 0 when there is nothing to serve (a declined prompt): no endpoint to give
         emit_json({"ok": True, "name": model, "model": model, "chips": None, "endpoint": None, "container": None,
                    "ready": False, "command": shown, "tt": payload})
@@ -273,11 +319,14 @@ def status_dict(rows) -> dict:
     from ..robotics import running
     app = stack.app_status(board.Box())
     a = stack.answering(app)       # this home's app, else another home's that answers on the app's ports (v3 D38)
+    others = running.other_holders(rows)   # a training run, another container: not a model row, still not free
     return {"models": [r.to_dict() for r in rows],
             "app": {"running": a is not None, "url": a["url"] if a else app["url"], "version": a["version"] if a else None,
                     "home": a["home"] if a else None, "this_home": bool(a and a["this_home"]),
                     "command": f"{prog()} ui" if not a or a["this_home"] else stack.replace_hint()},
-            "free_chips": running.free_chips(rows), "command": f"{prog()} status"}
+            "free_chips": running.free_chips(rows, others),
+            "held": [{"chip": c, "kind": h.kind, "by": h.describe()} for c, h in others.items()],
+            "command": f"{prog()} status"}
 
 
 def print_status(out: dict) -> None:
@@ -295,6 +344,8 @@ def print_status(out: dict) -> None:
     else:
         ui.note(f"Reference app: running at {a['url']}" if a["running"] else f"Reference app: not running ({a['command']} starts it)")
     ui.note(f"Free chips: {', '.join(map(str, out['free_chips']))}" if out["free_chips"] else "Free chips: none")
+    for h in out.get("held", []):
+        ui.note(f"Chip {h['chip']}: held by {h['by']}")
 
 
 def print_rows(rows: list[dict]) -> None:
@@ -305,20 +356,26 @@ def print_rows(rows: list[dict]) -> None:
     if rows:
         head = ["NAME", "MODEL", "ROLE", "CHIPS", "HEALTH", "ENDPOINT", "UPTIME", "GROUP"]
         cells = [[r["name"], r["model"], r["role"] or "-", ",".join(map(str, r["chips"])) or "-", r["health"], r["endpoint"],
-                  elapsed(r["uptime_s"]) if r["uptime_s"] is not None else "-",
-                  " ".join(x for x in (r["group"], f"({r['stack']})" if r["stack"] else "") if x) or "-"] for r in rows]
-        widths = [max([len(h)] + [len(c[i]) for c in cells]) for i, h in enumerate(head)]
+                  elapsed(r["uptime_s"]) if r["uptime_s"] is not None else "-", r["group"] or "-"] for r in rows]
+        widths = fit(head, cells, [(1, 10), (7, 6)], table_width())   # MODEL, then GROUP; never NAME, which logs/stop take
         con.print(Text("  ".join(h.ljust(w) for h, w in zip(head, widths)).rstrip(), style="bold"))
         for c in cells:
             line = Text()
             for i, (text, w) in enumerate(zip(c, widths)):
-                line.append(text.ljust(w) if i < len(c) - 1 else text, style=HEALTH_STYLE.get(text, "") if i == 4 else "")
+                shown = cut(text, w)
+                line.append(shown.ljust(w) if i < len(c) - 1 else shown, style=HEALTH_STYLE.get(text, "") if i == 4 else "")
                 if i < len(c) - 1:
                     line.append("  ")
             con.print(line)
         for r in rows:
             if r["health"] != "ready":
                 ui.note(f"{r['name']}: {r['health']}, {r['why']}")
+        stacks: dict[str, list[str]] = {}   # under the table, not in a column: the table stays narrow
+        for r in rows:
+            if r["stack"] and (r["group"] or r["name"]) not in stacks.setdefault(r["stack"], []):
+                stacks[r["stack"]].append(r["group"] or r["name"])
+        for name, started in stacks.items():
+            ui.note(f"Started by the {name} stack: {', '.join(started)}")
 
 
 def _stack_failure(e, name: str, *, keep_going: bool = False, verb: str = "serve") -> Failure:
@@ -526,6 +583,47 @@ def stack_status(name: str, *, json_out: bool) -> int:
     return 0
 
 
+def not_ours(name: str, rows) -> Failure | None:
+    """The refusal for stopping a model this TT-Robotics home did not start (Nate's QB2 test, finding 19: `stop`
+    stopped whatever matched the name, anyone's), naming whose it is; None when TT-Robotics started it."""
+    from ..robotics import running
+    first = rows[0]
+    if first.started_by == "tt-robotics":
+        return None
+    what = first.group or first.name
+    since = f", {elapsed(first.uptime_s)} ago" if first.uptime_s is not None else ""
+    other = first.owner is not None and first.owner != running.me()
+    return Failure(f"TT-Robotics did not start {what}",
+                   detail=f"It was started by {running.whose(first)}{since}"
+                          + (f"; it runs on chip {','.join(map(str, first.chips))}." if first.chips else "."),
+                   consequence="Nothing was stopped.",
+                   actions=([f"Ask {first.owner} before you stop it"] if other else [])
+                   + [f"Stop it anyway: {prog()} stop {name} --yes"])
+
+
+def interactive() -> bool:
+    """A person at a terminal can answer a question."""
+    return sys.stdin.isatty() and sys.stderr.isatty()
+
+
+def confirm_stop(name: str, rows, *, json_out: bool) -> bool:
+    """True when `stop` may go on: TT-Robotics started it, or the person at the terminal says yes after reading whose
+    it is. Without a terminal (a script, the web UI's job) the refusal card, unless --yes was given."""
+    f = not_ours(name, rows)
+    if f is None:
+        return True
+    if not json_out and interactive():
+        Ui().say(f"{f.cause}. {f.detail}", "warning")
+        if typer.confirm("Stop it anyway?", default=False, err=True):
+            return True
+        Ui().say("Nothing was stopped.")
+        return False
+    Ui().card(f)
+    if json_out:
+        emit_json({"ok": False, "error": f.to_dict()})
+    return False
+
+
 def _one_container(name: str, rows) -> tuple[str, list]:
     """The container `name` means, as (tt's name for it, its rows). A co-host member alone is a usage error: it
     stops and logs with its co-host."""
@@ -588,6 +686,8 @@ def register(app: typer.Typer) -> None:
             ui.note("This tt reports no pipeline_tag: robot policies are matched by the ids TT-Robotics knows (update tt).")
         if any(not m.verified for m in listing.models):
             ui.note("An unverified bundle asks for confirmation before it serves (--yes skips it).")
+        if any(m.contract and m.contract != "yes" for m in listing.models):
+            ui.note("CONTRACT: can spec, check and bench test it (adapter: through an adapter; unknown: not checked yet).")
         ui.note(f"From {catalog_info['command']}, read {read} (--refresh reads it again).")
         ui.say(f"→ Serve one: {prog()} serve MODEL")
 
@@ -709,10 +809,13 @@ def register(app: typer.Typer) -> None:
         name: str = typer.Argument(None, metavar="[NAME]",
                                    help="A name from `status` (a model, or a co-host to stop all its members), a bundle id or an endpoint."),
         stack: str = typer.Option(None, "--stack", help="Stop what this stack started (a built-in stack's name, or a deployment file)."),
+        yes: bool = typer.Option(False, "--yes", "-y", help="Stop it without asking, also when TT-Robotics did not start it."),
         json_out: bool = typer.Option(False, "--json", help="Print the result as JSON on stdout."),
     ) -> None:
         """Stop a served model: `tt model stop` for its container. A co-host stops with all its members.
 
+        A model this TT-Robotics home did not start (served with tt serve, by another user, or outside tt) is
+        stopped only after a yes: stop says whose it is and asks, or without a terminal refuses unless --yes.
         --stack FILE stops what `serve --stack FILE` started (`tt-model deploy down`), and nothing that was running
         before it."""
         from .. import _legacy
@@ -745,6 +848,8 @@ def register(app: typer.Typer) -> None:
             if json_out:
                 emit_json({"ok": False, "error": f.to_dict()})
             raise typer.Exit(f.code) from None
+        if not yes and not confirm_stop(name, rows_, json_out=json_out):
+            raise typer.Exit(1)
         argv = [running.tools.tt(), "model", "stop", target] + (["--json"] if json_out else [])
         names = [r.name for r in rows_]
         if not json_out:

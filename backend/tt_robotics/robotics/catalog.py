@@ -47,6 +47,14 @@ EXAMPLE_POLICY = "changh95/xvla-base-p150"
 #: one CPU thread spins, for as long as anyone waited (12 minutes).
 KNOWN_ISSUES = {"p300x2": {m: "stalls while loading and never reports ready" for m in (
     "changh95/GR00T-N1.5-3B-p150", "changh95/GR00T-N1.6-3B-p150", "changh95/GR00T-N1.7-3B-p150")}}
+#: Whether `spec`, `check` and `bench` can talk to each robot policy tt's catalog verifies, from its server at the
+#: revision tests/fixtures/policy/<bundle>/source.json names (RLDX-1: its server code and Nate's QB2 test of tt-cli#163,
+#: 2026-12-17): "yes" it follows the policy-server contract, "adapter" it is read through `policy/adapter.py`
+#: (contract: reduced), "no" it does not (spec may read it; check and bench refuse it in one card). Data about bundles,
+#: not code per model: `list` shows it so a user picks a policy the commands can test. Any other policy: "unknown".
+CONTRACT = {"changh95/GR00T-N1.5-3B-p150": "yes", "changh95/GR00T-N1.6-3B-p150": "yes",
+            "changh95/GR00T-N1.7-3B-p150": "yes", "changh95/xvla-base-p150": "adapter",
+            "changh95/RLDX-1-PT-p150": "no", "changh95/RLDX-1-PT-IMG-p150": "no"}
 #: Recipe member roles that make a model a perception model.
 PERCEPTION_ROLES = frozenset({"hands", "gaze", "objects", "geometry", "stt"})
 # tt's device configs by (board family, number of boards), as tt maps a tt-smi snapshot (inference_server.py).
@@ -77,6 +85,7 @@ class ModelRow:
     size_gb: float | None
     command: str                 # how to serve it
     known_issue: str | None = None   # why it does not serve on this box today (KNOWN_ISSUES), else None
+    contract: str | None = None  # a policy: yes | adapter | no | unknown (CONTRACT); None for a perception model
 
     def to_dict(self) -> dict:
         return asdict(self)
@@ -251,7 +260,8 @@ def _row(r: dict, role: str, name: str, runs_here: bool | None, here: str | None
                     cached=bool(r.get("cached")), verified=bool(r.get("verified")), source=str(r.get("source") or ""),
                     size_gb=round(r["_size"] / 1e9, 1) if r.get("_size") else None,
                     command=commands.render_robotics("serve", r["name"])["command"],
-                    known_issue=known_issue(r["name"], here or ""))
+                    known_issue=known_issue(r["name"], here or ""),
+                    contract=CONTRACT.get(r["name"], "unknown") if role == "policy" else None)
 
 
 def _by_id(models: list) -> dict[str, list[dict]]:

@@ -89,8 +89,8 @@ http://127.0.0.1:8710
    From your laptop: ssh -L 8710:127.0.0.1:8710 you@192.0.2.10, then open http://127.0.0.1:8710
 ```
 
-When it starts the app, its log is `~/.tt-robotics/logs/app.log`; `tt robotics demo down --keep-models` stops that app
-again (and only the app). Started from a checkout where the web app was never built (`cd web && npm run build`), `ui`
+When it starts the app, its log is `~/.tt-robotics/logs/app.log`; `tt robotics ui --stop` stops that app again (and
+only the app). A plain `demo down` leaves it running, since `demo up` did not start it, and says so. Started from a checkout where the web app was never built (`cd web && npm run build`), `ui`
 and `demo up` say so, because the pages would only show "web not built yet":
 
 ```
@@ -130,8 +130,9 @@ $ tt robotics demo down
 ```
 
 `demo down` stops the app and the groups `demo up` started (11 seconds here), and frees chips 0-2; a group that was
-already running before `demo up` (reused) keeps running, and so does anything else on the box. `--keep-models` stops
-only the app.
+already running before `demo up` (reused) keeps running, and so does anything else on the box, the web app that
+`tt robotics ui` started included (`ui --stop` stops it). `--keep-models` stops only the app, whichever command
+started it.
 
 ## The home: which one, which app
 
@@ -296,6 +297,7 @@ version and home, and no second app is started: `--replace` stops it and starts 
 | `--port N` | Pin the app's port if it has to start (default: 8710, or the next free one). |
 | `--replace` | Stop the app of another home that answers on the app's ports (the app process only, never a model), then start this home's. |
 | `--browser` | Also try to open a browser on this machine. |
+| `--stop` | Stop this home's app (never a model), then exit. |
 | `--json` | Print the result as JSON on stdout. |
 
 ### The home: `tt robotics home`

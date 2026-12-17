@@ -126,18 +126,51 @@ def test_post_sim_checks_the_checkpoint_then_runs_the_command(home, monkeypatch)
     assert len(started) == 1
 
 
-def test_sim_env_checks_an_environment_over_the_bridge(home, monkeypatch):
-    r = CliRunner().invoke(_app(), ["sim", "--env", "tcp://127.0.0.1:21050", "--steps", "20", "--json"], env=WIDE)
+@pytest.fixture()
+def bridge():
+    """Something listening where the environment server would (the fake player answers for it)."""
+    import socket
+
+    srv = socket.socket()
+    srv.bind(("127.0.0.1", 0))
+    srv.listen(4)
+    yield f"tcp://127.0.0.1:{srv.getsockname()[1]}"
+    srv.close()
+
+
+def test_sim_env_checks_an_environment_over_the_bridge(home, monkeypatch, bridge):
+    r = CliRunner().invoke(_app(), ["sim", "--env", bridge, "--steps", "20", "--json"], env=WIDE)
     assert r.exit_code == 0, r.stderr
     res = json.loads(r.stdout)
-    assert (res["kind"], res["endpoint"], res["state"]) == ("bridge", "tcp://127.0.0.1:21050", "done")
+    assert (res["kind"], res["endpoint"], res["state"]) == ("bridge", bridge, "done")
     assert res["metrics"]["steps"] == 20 and res["metrics"]["num_envs"] == 2048
     assert "answers" in r.stderr and "2048 environments, 12 actions" in r.stderr and "ready for `train --env`" in r.stderr
     monkeypatch.setenv("FAKE_BRIDGE_BAD", "1")
-    r = CliRunner().invoke(_app(), ["sim", "--env", "tcp://127.0.0.1:21050"], env=WIDE)
+    r = CliRunner().invoke(_app(), ["sim", "--env", bridge], env=WIDE)
     assert r.exit_code == 1 and "did not pass" in r.stderr and "not finite" in r.stderr
     r = CliRunner().invoke(_app(), ["sim", "--env", "gpu-host:5555"], env=WIDE)
     assert r.exit_code == 2 and "Not a bridge address" in r.stderr
+
+
+def test_sim_env_with_nothing_listening_says_so_at_once(home, monkeypatch, bridge):
+    """Nate's QB2 test, finding 20: with nothing listening, `sim --env` waited 30 s and then showed traceback lines in
+    its card. A refused connection is said before the tool installs or the player starts."""
+    import time
+    closed = bridge.rsplit(":", 1)[0] + ":1"                               # nothing listens on port 1
+    monkeypatch.setattr(tool, "ensure", lambda *a, **k: pytest.fail("installed the tool for an address nothing serves"))
+    t0 = time.monotonic()
+    r = CliRunner().invoke(_app(), ["sim", "--env", closed, "--json"], env=WIDE)
+    err = json.loads(r.stdout)["error"]
+    assert r.exit_code == 1 and time.monotonic() - t0 < 5
+    assert err["cause"] == f"No environment answers at {closed}" and err["detail"] == "Nothing listens on 127.0.0.1:1."
+    assert "Traceback" not in r.output and not list(sim.sims_dir().glob("sim_*-bridge"))   # no player ran
+
+
+def test_a_card_shows_the_log_s_last_words_not_a_traceback():
+    lines = ["loading", "Traceback (most recent call last):", '  File "player.py", line 165, in main',
+             "    env = RemoteVecEnv(spec['endpoint'])", "TimeoutError: no reply to 'info' within 30 s"]
+    assert sim.evidence(lines, "no reply to 'info' within 30 s") == "loading"
+    assert sim.evidence(lines, "the player exited with 1") == "loading\nTimeoutError: no reply to 'info' within 30 s"
 
 
 def test_get_video_serves_a_playbacks_mp4_and_nothing_else(home, tmp_path):

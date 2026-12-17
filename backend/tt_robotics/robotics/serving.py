@@ -43,6 +43,46 @@ def serve_argv(model: str, *, device_id: int | None = None, port: int | None = N
     return argv + extra
 
 
+SERVED_KEEP = 50   # records of `serve` kept per home (a stale one matches nothing: it names a container start time)
+
+
+def _served_file():
+    from .. import config
+    return config.RUN_DIR / "served.json"
+
+
+def served_here() -> set[tuple[str, str]]:
+    """(container, docker's start time) of every model this home's `serve` started: `status` says TT-Robotics started
+    them, and `stop` stops them without asking."""
+    import json as _json
+    try:
+        doc = _json.loads(_served_file().read_text())
+    except (OSError, ValueError):
+        return set()
+    return {(name, r.get("since") or "") for name, r in doc.items() if isinstance(r, dict)} if isinstance(doc, dict) else set()
+
+
+def note_served(container, model: str) -> None:
+    """Record that this home's `serve` started `container` (a board.Container) for `model`."""
+    import json as _json
+    import time
+    p = _served_file()
+    try:
+        doc = _json.loads(p.read_text())
+        doc = doc if isinstance(doc, dict) else {}
+    except (OSError, ValueError):
+        doc = {}
+    doc[container.name] = {"since": container.started_at, "model": model, "at": time.time()}
+    doc = dict(sorted(doc.items(), key=lambda kv: (kv[1] or {}).get("at", 0) if isinstance(kv[1], dict) else 0)[-SERVED_KEEP:])
+    try:
+        p.parent.mkdir(parents=True, exist_ok=True)
+        tmp = p.with_suffix(".part")
+        tmp.write_text(_json.dumps(doc, indent=1))
+        tmp.replace(p)
+    except OSError:
+        pass   # a read-only home: the model serves; stop just asks before stopping it
+
+
 def role_of(model: str) -> str | None:
     """`policy`, `perception` or None for a bundle (`catalog.roles`: the same with or without a catalog copy)."""
     return catalog.roles().get(model)
@@ -111,6 +151,12 @@ def _chip_holders() -> tuple[list[int], dict]:
     import os
     return ids, {c: h for c, h in found.items()
                  if h is not None and h.kind != "unknown" and not (h.kind == "claim" and h.pid == os.getpid())}
+
+
+def held_chips() -> dict:
+    """chip -> Holder of every held chip, exactly as the preflight reads them (`status` counts free chips the same
+    way, so a chip a training run holds is not called free)."""
+    return _Box().chips()[1]
 
 
 def _listener(port: int) -> tuple[int, str] | None:

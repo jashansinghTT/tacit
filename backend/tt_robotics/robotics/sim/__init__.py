@@ -142,10 +142,54 @@ def _player(t_tool: tool.Tool, spec: dict, out: Path, result: dict, on_event: Ca
         code = 130
     if result["state"] != "done":
         err = last if last and last.get("event") == "error" else {}
+        message = err.get("message") or f"the player exited with {code}"
         lines = [ln for ln in (out / "sim.log").read_text(errors="replace").splitlines() if ln.strip()]
-        result.update(state="failed", error={"exit_code": code, "type": err.get("type"),
-                                             "message": err.get("message") or f"the player exited with {code}",
-                                             "evidence": "\n".join(lines[-3:])[-600:]})
+        result.update(state="failed", error={"exit_code": code, "type": err.get("type"), "message": message,
+                                             "evidence": evidence(lines, message)})
+
+
+def evidence(lines: list[str], message: str) -> str:
+    """The log's last words for a card: its last lines that are not a traceback's frames (`Traceback …`, `  File …`
+    and their source lines), and nothing when they only repeat `message` (the card says it already; the frames are in
+    the log the card names)."""
+    said = [ln for ln in lines if not ln.startswith((" ", "\t", "Traceback ", "During handling", "The above exception"))]
+    said = [ln for ln in said[-2:] if message.strip() not in ln]
+    return "\n".join(said)[-600:]
+
+
+def require_bridge(endpoint: str) -> None:
+    """A Failure card unless `endpoint` is a bridge address something listens on: said at once, before the tool is
+    installed or the player waits 30 s for a reply that cannot come (Nate's QB2 test, finding 20)."""
+    import re
+
+    if not re.fullmatch(r"(tcp://\S+:\d+|ipc://\S+)", endpoint):
+        raise Failure(f"Not a bridge address: {endpoint!r}", detail="Like tcp://gpu-host:5555 or tcp://127.0.0.1:5555.", code=2)
+    why = bridge_listens(endpoint)
+    if why:
+        raise Failure(f"No environment answers at {endpoint}", detail=why[:1].upper() + why[1:] + ".",
+                      consequence="Nothing was checked.",
+                      actions=["Start the server there: tt_rsl_rl's scripts/isaac_env_server.py",
+                               "Or check the address: tcp://HOST:PORT, as the server printed it"])
+
+
+def bridge_listens(endpoint: str, timeout_s: float = 3.0) -> str | None:
+    """Why nothing can answer at a bridge address, before a 30 s wait for a reply that cannot come: "nothing listens"
+    (TCP refused, no ipc socket) or "no answer" (no TCP handshake in `timeout_s`); None when something listens."""
+    import socket
+
+    kind, _, where = endpoint.partition("://")
+    if kind == "ipc":
+        return None if Path(where).exists() else f"there is no socket {where}"
+    host, _, port = where.rpartition(":")
+    try:
+        with socket.create_connection((host.strip("[]") or "127.0.0.1", int(port)), timeout=timeout_s):
+            return None
+    except ConnectionRefusedError:
+        return f"nothing listens on {host}:{port}"
+    except (TimeoutError, socket.timeout):
+        return f"{host}:{port} did not answer in {timeout_s:g} s"
+    except (OSError, ValueError) as e:
+        return f"{host}:{port} cannot be reached: {e}"
 
 
 def check_env(endpoint: str, ui: Ui, *, steps: int = 50, seed: int = 0, timeout_s: float = 30.0, out: Path | None = None,
@@ -153,10 +197,7 @@ def check_env(endpoint: str, ui: Ui, *, steps: int = 50, seed: int = 0, timeout_
     """Connect to an environment served over tt_rsl_rl's env bridge (Isaac Lab on a GPU host: its isaac_env_server.py)
     and check it with random actions: what it serves, shapes, dtypes, finite values, round trip (SimResult, kind "bridge").
     The server keeps running. Isaac Sim itself needs an NVIDIA GPU, which this box does not have (v3 D10)."""
-    import re
-
-    if not re.fullmatch(r"(tcp|ipc)://\S+", endpoint):
-        raise Failure(f"Not a bridge address: {endpoint!r}", detail="Like tcp://gpu-host:5555 or tcp://127.0.0.1:5555.", code=2)
+    require_bridge(endpoint)
     t_tool = tool.ensure({"base", "sim"}, ui)
     sid = time.strftime("sim_%Y%m%d-%H%M%S-bridge", time.gmtime())
     out = Path(out).expanduser().resolve() if out else sims_dir() / sid

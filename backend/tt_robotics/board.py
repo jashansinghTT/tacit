@@ -42,6 +42,7 @@ class Container:
     image: str = ""
     started_at: str = ""   # docker's State.StartedAt: tells a fresh start from the same container still running
     ports: list[int] = field(default_factory=list)   # host ports it publishes (a co-host publishes one per member)
+    user: str = ""         # docker's Config.User: tt-model runs a model as `uid:gid` of whoever served it
 
     @property
     def serves(self) -> str:
@@ -150,7 +151,8 @@ def _container(c: dict) -> Container:
                      chips=chips, labels=labels, image=(c.get("Config") or {}).get("Image", ""),
                      started_at=(c.get("State") or {}).get("StartedAt") or "",
                      ports=sorted({int(b["HostPort"]) for v in ((c.get("NetworkSettings") or {}).get("Ports") or {}).values()
-                                   for b in (v or []) if str(b.get("HostPort", "")).isdigit()}))
+                                   for b in (v or []) if str(b.get("HostPort", "")).isdigit()}),
+                     user=str((c.get("Config") or {}).get("User") or ""))
 
 
 def member_url(host: str, m: dict) -> str:
