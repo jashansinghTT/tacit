@@ -154,6 +154,8 @@ export interface StackInfo {
   description?: string | null
   instances: StackInstance[]
   state: 'up' | 'partial' | 'down'
+  /** the instances whose bundle tt's catalog does not verify: serving them asks first, as for one model (older builds: absent) */
+  unverified?: { name: string; model: string }[]
   commands: { serve: string; stop: string; status?: string }
 }
 

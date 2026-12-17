@@ -23,7 +23,13 @@ from .ui import Failure, Ui, tilde
 
 PANEL = "Integrate"
 MODEL_HELP = "A policy: its URL (http://127.0.0.1:21030) or a name from `tt robotics status`. Default: the one that runs."
-SERVE_HINT = "tt robotics serve changh95/GR00T-N1.6-3B-p150"
+
+
+def serve_hint() -> str:
+    """The serve a "no policy" card suggests: a policy that becomes ready on this box (tacit#6: it named GR00T N1.6,
+    which never finishes loading on a QuietBox 2)."""
+    from ..robotics import catalog
+    return f"tt robotics serve {catalog.example_policy()}"
 
 
 def command_for(verb: str, url: str) -> str:
@@ -51,12 +57,12 @@ def resolve_url(model: str | None) -> str:
     except NoTarget:
         if model is None:
             raise Failure("No policy given", detail="Name the policy server to talk to by its URL.",
-                          actions=["tt robotics spec http://127.0.0.1:PORT", f"Or serve one: {SERVE_HINT}"]) from None
+                          actions=["tt robotics spec http://127.0.0.1:PORT", f"Or serve one: {serve_hint()}"]) from None
         raise Failure(f"Cannot look up {model!r} here", detail="This build resolves policies by URL only.",
                       actions=["Pass its URL: http://127.0.0.1:PORT"], code=2) from None
     except NoPolicy as e:
         raise Failure("No robotics policy is running" if model is None else f"No policy {model!r} is running",
-                      detail=str(e).capitalize() + ".", actions=[SERVE_HINT, "tt robotics status"]) from None
+                      detail=str(e).capitalize() + ".", actions=[serve_hint(), "tt robotics status"]) from None
     except Ambiguous as e:
         if sys.stdin.isatty() and sys.stderr.isatty():
             choice = typer.prompt("Several policies run (" + ", ".join(e.names) + "); which one",
@@ -75,7 +81,7 @@ def _connect(model: str | None, recorded: Path | None = None, record: Path | Non
         return pc.connect(recorded=recorded) if recorded else pc.connect(target, record=record)
     except pc.Unreachable as e:
         raise Failure(f"No policy answers at {target}", evidence=str(e),
-                      actions=["tt robotics status", SERVE_HINT]) from None
+                      actions=["tt robotics status", serve_hint()]) from None
     except FileNotFoundError as e:
         raise Failure(f"Not a recording: {target}", evidence=str(e), code=2) from None
     except ContractError as e:

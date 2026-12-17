@@ -284,6 +284,7 @@ def test_demo_up_ends_with_the_ssh_line_and_the_first_step(monkeypatch, tmp_path
         ui.say(f"The reference app is running: {URL}")
         return {"already_running": True, "url": URL, "started": [], "reused": ["vision", "speech", "llm"]}
     monkeypatch.setattr(lifecycle, "up", up)
+    monkeypatch.setattr("tt_robotics.cli.stack._unverified_to_start", lambda recipe, with_optional: [])   # never the box's docker
     monkeypatch.setattr(config, "SAMPLES", tmp_path)
     res = _invoke("demo", "up", env=SSH)
     assert res.exit_code == 0, res.output

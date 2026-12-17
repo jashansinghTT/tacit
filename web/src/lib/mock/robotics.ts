@@ -209,6 +209,9 @@ function plan(d: StackDef): StackInstance[] {
   })
 }
 
+/** core's `stacks.unverified`: the instances whose bundle the catalog does not verify (a local build never counts). */
+const unverifiedOf = (d: StackDef) => d.instances.filter((i) => byId(i.model)?.verified === false).map(({ name, model }) => ({ name, model }))
+
 function stackInfo(d: StackDef): StackInfo {
   const instances = plan(d)
   const up = instances.filter((i) => i.state === 'running').length
@@ -218,6 +221,7 @@ function stackInfo(d: StackDef): StackInfo {
     description: d.description,
     instances,
     state: up === instances.length ? 'up' : up === 0 ? 'down' : 'partial',
+    unverified: unverifiedOf(d),
     commands: {
       serve: renderRobotics('serve', [], { stack: d.name }).command,
       stop: renderRobotics('stop', [], { stack: d.name }).command,
@@ -406,11 +410,19 @@ const noStack = (ref: string) =>
   new MockHttpError(404, 'not_found', `No stack ${ref}.`, { next_step: `Stacks here: ${STACKS.map((x) => x.name).join(', ')}` })
 
 /** As core's up(): a blocked instance refuses before anything starts; else start only the absent ones, reuse the rest. */
-function serveStack(ref: string) {
+function serveStack(ref: string, yes: boolean) {
   const d = findStack(ref)
   if (!d) throw noStack(ref)
-  const cli = renderRobotics('serve', [], { stack: ref })
+  const cli = renderRobotics('serve', [], { stack: ref, yes })
   const states = plan(d)
+  // core asks once for the unverified bundles it would start, as tt asks for one (Nate #11)
+  const ask = unverifiedOf(d).filter((u) => states.find((x) => x.name === u.name)?.state === 'absent')
+  if (ask.length && !yes)
+    throw new MockHttpError(409, 'confirm_required', `${ask.map((u) => u.model).join(', ')} ${ask.length === 1 ? 'is not a verified bundle' : 'are not verified bundles'}: serve anyway?`, {
+      stack: ref,
+      members: ask,
+      next_step: renderRobotics('serve', [], { stack: ref, yes: true }).command,
+    })
   const blocked = states.filter((i) => i.state === 'blocked')
   const absent = d.instances.filter((i) => states.find((x) => x.name === i.name)?.state === 'absent')
   const stages: StagePlan[] = [
@@ -562,7 +574,7 @@ export function roboticsRoutes(): Route[] {
       const stack = str(body, 'stack')
       const model = str(body, 'model')
       if (stack) {
-        const id = serveStack(stack)
+        const id = serveStack(stack, bool(body, 'yes'))
         return started(id)
       }
       if (!model) throw new MockHttpError(400, 'bad_request', 'give a model or a stack')

@@ -31,7 +31,8 @@ JOB_ID = re.compile(r"^job_[0-9a-z]+$")
 
 
 def print_listing(listing, show_runs_here: bool) -> None:
-    """The rows as a fixed-width table on stdout; verified and unverified bundles look different."""
+    """The rows as a fixed-width table on stdout; verified and unverified bundles look different, and one that never
+    becomes ready on this box says so (tacit#6)."""
     from rich.console import Console
     from rich.text import Text
     con = Console(highlight=False, soft_wrap=True)
@@ -40,7 +41,8 @@ def print_listing(listing, show_runs_here: bool) -> None:
     for m in listing.models:
         cells = [(m.id, ""), (m.name, ""), (m.role, "cyan" if m.role == "policy" else ""), (",".join(m.hardware) or "-", ""),
                  ("yes" if m.cached else "no", "" if m.cached else "dim"),
-                 ("✓ verified" if m.verified else "unverified", "green" if m.verified else "yellow")]
+                 ("! never ready" if m.known_issue else "✓ verified" if m.verified else "unverified",
+                  "yellow" if m.known_issue or not m.verified else "green")]
         if show_runs_here:
             cells.append(({True: "yes", False: "no", None: "?"}[m.runs_here], ""))
         rows.append(cells)
@@ -53,6 +55,26 @@ def print_listing(listing, show_runs_here: bool) -> None:
             if i < len(r) - 1:
                 line.append("  ")
         con.print(line)
+
+
+def _known_issues(models) -> dict[str, list[str]]:
+    """{what happens: the names of the rows it happens to}, in list order."""
+    out: dict[str, list[str]] = {}
+    for m in models:
+        if m.known_issue:
+            out.setdefault(m.known_issue, []).append(m.name)
+    return out
+
+
+def _and(names: list[str]) -> str:
+    return names[0] if len(names) == 1 else f"{', '.join(names[:-1])} and {names[-1]}"
+
+
+def _plural(why: str, n: int) -> str:
+    """`stalls while loading and never reports ready` said of several: `stall … never report ready`."""
+    if n == 1:
+        return why
+    return " ".join(w[:-1] if w in ("stalls", "reports", "fails", "hangs", "loads") else w for w in why.split())
 
 
 def _tt_failure(out: str, code: int, argv: list[str], said: list[str] | None = None) -> Failure:
@@ -121,20 +143,53 @@ def _run_streaming(argv: list[str]) -> tuple[int, str, list[str]]:
     return code, "".join(out), said
 
 
-def next_steps(ctx: typer.Context, model: str) -> list[str]:
+def next_steps(ctx: typer.Context, model: str, name: str | None = None) -> list[str]:
     """What to do with a model that serves: look at it, read its log, stop it, and for a robot policy the Integrate
-    verbs, naming only commands this install has."""
+    verbs, naming only commands this install has. `name`: the name `status` gives it, if known (else the model)."""
     from ..robotics import serving
     have = set(ctx.find_root().command.commands)
     p = prog()
+    model, bundle = name or model, model
     steps = [f"See what runs: {p} status" if "status" in have else "See what runs: tt model ps",
              f"Its log: {p} logs {model} --follow" if "status" in have else f"Its log: tt model logs {model} --follow"]
-    if serving.role_of(model) == "policy":
+    if serving.role_of(bundle) == "policy":
         steps += [line for verb, line in (("spec", f"What it takes and returns: {p} spec {model}"),
                                           ("check", f"Send it its demo request: {p} check {model}"),
                                           ("bench", f"Measure it: {p} bench {model}")) if verb in have]
     steps.append(f"Stop it: {p} stop {model}" if "stop" in have else f"Stop it: tt model stop {model}")
     return steps
+
+
+def report_already_serving(ctx: typer.Context, model: str, pf: dict, *, json_out: bool, dry_run: bool) -> int:
+    """The bundle serves already (tt-cli#176): where, how it is now, what to do with it; nothing starts and the exit
+    code is 0, as `tt serve` says of a model it already serves. The preflight said it before any chip was picked."""
+    from ..robotics import running
+    s = pf["serving"]
+    try:
+        rows = [r for r in running.running() if r.container == s["container"]]
+    except (OSError, RuntimeError, ValueError, subprocess.TimeoutExpired):
+        rows = []
+    worst = next((r for r in rows if r.health != "ready"), rows[0] if rows else None)
+    health = worst.health if worst else None
+    if json_out:
+        emit_json({"ok": True, "already_serving": True, "name": s["name"], "model": model, "chips": s["chips"],
+                   "endpoint": s["endpoint"], "container": s["container"], "ready": health == "ready", "health": health,
+                   "dry_run": dry_run, "command": None, "preflight": pf})
+        return 0
+    ui = Ui()
+    ui.row("○", f"{pf['summary']}: {s['endpoint']}" + (f" ({health})" if health else ""), "muted")
+    if worst is not None and health != "ready":
+        ui.note(f"{worst.name}: {health}, {worst.why}")
+    ui.note("Nothing was started" + (" (dry run)." if dry_run else ": it serves already."))
+    for line in next_steps(ctx, model, s["name"]):
+        ui.say(f"→ {line}")
+    return 0
+
+
+def _downloaded() -> None:
+    """A serve may have downloaded the bundle and its weights: `list` reads CACHED from tt again (tacit#7)."""
+    from ..robotics import catalog
+    catalog.invalidate()
 
 
 def preflight_failure(pf: dict) -> Failure:
@@ -162,6 +217,8 @@ def serve_model(ctx: typer.Context, argv: list[str], model: str, *, json_out: bo
             code = subprocess.run(argv, check=False).returncode
         finally:
             signal.signal(signal.SIGINT, old)
+            if not dry_run and "--print" not in argv:
+                _downloaded()
         after = serving.running_container(model) if code == 0 and not dry_run and "--print" not in argv else None
         # tt exits 0 also when the user declines; next steps only for a model this run started
         if after is not None and (before is None or after.started_at != before.started_at):
@@ -183,7 +240,10 @@ def serve_model(ctx: typer.Context, argv: list[str], model: str, *, json_out: bo
     # until the end (policy's browser serve, 21Z). Its progress goes to stderr as it comes; the result is read back.
     human = [a for a in argv if a != "--json"]
     shown = shlex.join(["tt", *human[1:]])
-    code, out, said = _run_streaming(human)
+    try:
+        code, out, said = _run_streaming(human)
+    finally:
+        _downloaded()
     if code != 0:
         emit_json({"ok": False, "error": _tt_failure(out, code, human, said).to_dict()})
         return code
@@ -284,7 +344,7 @@ def _stack_rows(states: list) -> list:
     return [r for r in running.running() if r.container in mine]
 
 
-def _plan_rows(ui: Ui, states) -> None:
+def _plan_rows(ui: Ui, states, unverified: set[str] = frozenset()) -> None:
     for s in states:
         chips = ",".join(map(str, s.chips or [])) or "auto"
         if s.state == "running":
@@ -293,17 +353,60 @@ def _plan_rows(ui: Ui, states) -> None:
         elif s.state == "blocked":
             ui.row("✗", f"{s.name:<10} chip {chips}  {s.why}", "error")
         else:
-            ui.row("◉", f"{s.name:<10} chip {chips}  to start: {s.model}", "accent")
+            ui.row("◉", f"{s.name:<10} chip {chips}  to start: {s.model}" + (" (unverified)" if s.name in unverified else ""),
+                   "accent")
+
+
+#: What tt says before it serves an unverified bundle; a stack says the same once for all of them (Nate #11).
+UNVERIFIED_RISKS = ("Untested: Tenstorrent has not run it on hardware, so it may not work.",
+                    "Unreviewed: Tenstorrent has not checked its code for security issues.")
+
+
+def _can_ask() -> bool:
+    """A person can answer a question here: stdin and stderr are a terminal."""
+    return sys.stdin.isatty() and sys.stderr.isatty()
+
+
+def confirm_unverified(ui: Ui, members: list[tuple[str, str]], *, yes: bool, json_out: bool, again: str) -> bool:
+    """Ask once before a stack serves bundles tt's catalog does not verify (`members`: instance, bundle), as `tt serve`
+    asks for one: a stack serves through `tt-model deploy up`, which never asks (Nate #11). True: go on (none, --yes,
+    or answered yes); False: declined, nothing served. With no terminal or with --json there is no way to ask: a
+    Failure (exit 2, as tt's) that names --yes."""
+    if not members:
+        return True
+    listed = ", ".join(f"{n} ({m})" for n, m in members)
+    if yes:
+        ui.note(f"Not verified by Tenstorrent, served as asked (--yes): {listed}")
+        return True
+    one = len(members) == 1
+    if json_out or not _can_ask():
+        raise Failure(f"Refusing to serve {'an unverified bundle' if one else f'{len(members)} unverified bundles'} without "
+                      f"confirmation: {listed}",
+                      detail=("--json is in effect" if json_out else "stdin is not a terminal") + ", so there is no way to "
+                      "ask. " + " ".join(UNVERIFIED_RISKS), consequence="Nothing was started.",
+                      actions=[f"Serve {'it' if one else 'them'} anyway: {again}"], code=2)
+    ui.say(f"! Not verified by Tenstorrent: {listed}", "warning")
+    for risk in UNVERIFIED_RISKS:
+        ui.note(risk)
+    if typer.confirm(f"Serve {'this unverified bundle' if one else f'these {len(members)} unverified bundles'}?",
+                     default=False, err=True):
+        return True
+    ui.say("Nothing was served.")
+    return False
 
 
 def preview_stack(name: str, *, json_out: bool) -> int:
-    """`serve --stack --dry-run`: the plan and tt-model's placement (`deploy up --print`); starts nothing."""
+    """`serve --stack --dry-run`: the plan and tt-model's placement (`deploy up --print`); starts nothing. The bundles
+    it would start that are not verified are marked (a real run asks for them)."""
     from ..robotics import stacks
     ui = Ui()
     try:
         st = stacks.load(name)
-        _plan_rows(ui, stacks.plan(st))
+        states = stacks.plan(st)
+        ask = stacks.unverified(st, [s.name for s in states if s.state == "absent"])
+        _plan_rows(ui, states, {i.name for i in ask})
         out = stacks.preview(st, on_line=ui.note)
+        out["unverified"] = [i.name for i in ask]
     except stacks.StackError as e:
         f = _stack_failure(e, name)
         f.consequence = "Nothing was started (dry run)."
@@ -317,20 +420,40 @@ def preview_stack(name: str, *, json_out: bool) -> int:
         return 0
     ui.say(f"Dry run, nothing started. {cmd} would start: {', '.join(out['to_start']) or 'nothing'}; "
            f"reuse: {', '.join(out['reused']) or 'nothing'}.", "success")
+    if out["unverified"]:
+        ui.note(f"Not verified by Tenstorrent: {', '.join(out['unverified'])}. The real run asks first (--yes skips it).")
     return 0
 
 
-def serve_stack(name: str, *, keep_going: bool, json_out: bool) -> int:
-    """`serve --stack`: reuse what runs, refuse a held chip by name, start the rest with `tt-model deploy up`, then
-    check every endpoint answers. Exit 0 only then."""
+def serve_stack(name: str, *, keep_going: bool, json_out: bool, yes: bool = False) -> int:
+    """`serve --stack`: reuse what runs, refuse a held chip by name, ask once for the bundles to start that are not
+    verified (--yes skips it), start the rest with `tt-model deploy up`, then check every endpoint answers. Exit 0
+    only then (or when the question was declined: nothing started)."""
     from ..robotics import stacks
     from .ui import tilde
     ui = Ui()
     try:
         st = stacks.load(name)
         with stacks.bring_up_lock(f"serve --stack {st.name}"):   # refused before the plan is shown, not after
-            _plan_rows(ui, stacks.plan(st))
-            out = stacks.up(st, keep_going=keep_going, on_line=ui.note)
+            states = stacks.plan(st)
+            # a held chip refuses the bring-up before anything starts: nothing to ask about then
+            blocked = any(s.state == "blocked" for s in states)
+            ask = [] if blocked else stacks.unverified(st, [s.name for s in states if s.state == "absent"])
+            _plan_rows(ui, states, {i.name for i in ask})
+            try:
+                go = confirm_unverified(ui, [(i.name, i.model) for i in ask], yes=yes, json_out=json_out,
+                                        again=f"{prog()} serve --stack {name} --yes")
+            except Failure as f:
+                ui.card(f)
+                if json_out:
+                    emit_json({"ok": False, "error": f.to_dict(), "unverified": [i.name for i in ask]})
+                return f.code
+            if not go:
+                return 0
+            try:
+                out = stacks.up(st, keep_going=keep_going, on_line=ui.note)
+            finally:
+                _downloaded()
         rows = _stack_rows(out["instances"])
         bad = [r for r in rows if r.health not in ("ready", "busy")]
         if bad:
@@ -457,6 +580,10 @@ def register(app: typer.Typer) -> None:
                 ui.say(f"→ Every device: {prog()} list --all")
             return
         print_listing(listing, show_runs_here=all_)
+        for why, names in _known_issues(listing.models).items():
+            ui.say(f"! never ready: {_and(names)} {'is' if len(names) == 1 else 'are'} verified, but on this box "
+                   f"({catalog.device_config()}) {'it' if len(names) == 1 else 'they'} {_plural(why, len(names))}. "
+                   f"A policy that does: {prog()} serve {catalog.example_policy()}", "warning")
         if listing.by_id:
             ui.note("This tt reports no pipeline_tag: robot policies are matched by the ids TT-Robotics knows (update tt).")
         if any(not m.verified for m in listing.models):
@@ -469,17 +596,18 @@ def register(app: typer.Typer) -> None:
     def serve_(
         ctx: typer.Context,
         model: str = typer.Argument(None, metavar="[MODEL]",
-                                    help="A model from `list` (a bundle id such as changh95/GR00T-N1.6-3B-p150), a tt catalog "
+                                    help="A model from `list` (a bundle id such as changh95/xvla-base-p150), a tt catalog "
                                          "name, or a local package's tt_kernel_manifest.json."),
-        stack: str = typer.Option(None, "--stack", help="Serve a stack instead: a tt-model deployment file, or a name from "
-                                                       "stacks/ (reference, policy-perception)."),
+        stack: str = typer.Option(None, "--stack", help="Serve a stack instead: a built-in one by name (reference, "
+                                                       "policy-perception), or a tt-model deployment file."),
         keep_going: bool = typer.Option(False, "--keep-going", help="--stack: keep the instances that came up when another "
                                                                    "fails (default: tt-model stops what it started)."),
         device_id: str = typer.Option(None, "--device-id", help="The chip(s) to serve it on: 3, or 0,1 for a two-chip "
                                                                  "bundle (default: the first free ones)."),
         port: int = typer.Option(None, "--port", help="Host port for its API (default: the first free one from 20000)."),
         profile: str = typer.Option(None, "--profile", help="A bundle profile other than its default."),
-        yes: bool = typer.Option(False, "--yes", "-y", help="Serve an unverified bundle without asking (tt asks otherwise)."),
+        yes: bool = typer.Option(False, "--yes", "-y", help="Serve an unverified bundle without asking (tt asks otherwise); "
+                                                            "with --stack, the stack's unverified bundles."),
         dry_run: bool = typer.Option(False, "--dry-run", help="Show tt's plan and the command, run nothing."),
         detach: bool = typer.Option(False, "--detach", help="Return once the container is up, without following the boot."),
         offline: bool = typer.Option(False, "--offline", help="Use only what is cached here; never download."),
@@ -493,19 +621,22 @@ def register(app: typer.Typer) -> None:
         before an unverified bundle (--yes skips it) and draws the ready card; then come the next steps (for a robot
         policy: spec, check, bench). Any other `tt serve` or tt-model flag after MODEL is passed on as typed.
 
-        --stack FILE serves several models from one tt-model deployment file: what already runs on its chips is
-        reused, a chip something else holds is refused by name, the rest starts with `tt-model deploy up`; it exits 0
-        only when every endpoint answers."""
+        --stack NAME serves several models from one tt-model deployment file (a built-in stack by name, or your own
+        file): what already runs on its chips is reused, a chip something else holds is refused by name, the rest
+        starts with `tt-model deploy up`; it exits 0 only when every endpoint answers."""
         if (model is None) == (stack is None):
-            Ui().card(Failure("Give MODEL or --stack FILE", detail="serve takes one model, or one stack file.",
-                              actions=[f"Models: {prog()} list", "Stacks: stacks/reference.yaml, stacks/policy-perception.yaml"],
-                              code=2))
+            from ..robotics import stacks
+            # the built-in stacks as they are typed: their files are in the installed package, so `stacks/…` paths
+            # exist only in a checkout (tacit#8)
+            Ui().card(Failure("Give MODEL or --stack NAME", detail="serve takes one model, or one stack: a built-in one "
+                              "by name, or a tt-model deployment file.",
+                              actions=[f"Models: {prog()} list", f"Stacks: {stacks.typed()}, or --stack FILE"], code=2))
             raise typer.Exit(2)
         if stack is not None:
             # a flag that means something only for one model is refused, never dropped: --dry-run once was, and a
             # "dry" run started a deployment (planner, 21:19Z)
             only_model = [f for f, v in (("--device-id", device_id is not None), ("--port", port is not None),
-                                         ("--profile", profile is not None), ("--yes", yes), ("--detach", detach),
+                                         ("--profile", profile is not None), ("--detach", detach),
                                          ("--offline", offline)) if v] + list(ctx.args)
             if only_model:
                 Ui().card(Failure(f"{', '.join(only_model)} cannot be used with --stack",
@@ -515,7 +646,7 @@ def register(app: typer.Typer) -> None:
                 raise typer.Exit(2)
             if dry_run:
                 raise typer.Exit(preview_stack(stack, json_out=json_out))
-            raise typer.Exit(serve_stack(stack, keep_going=keep_going, json_out=json_out))
+            raise typer.Exit(serve_stack(stack, keep_going=keep_going, json_out=json_out, yes=yes))
         from ..robotics import serving
         ui = Ui()
         try:
@@ -523,6 +654,8 @@ def register(app: typer.Typer) -> None:
         except ValueError as e:     # --device-id that is not chip numbers
             ui.card(Failure(str(e), consequence="Nothing was started.", code=2))
             raise typer.Exit(2) from None
+        if pf["reason"] == "already_serving":   # not a failure: it is up (tt-cli#176)
+            raise typer.Exit(report_already_serving(ctx, model, pf, json_out=json_out, dry_run=dry_run))
         if not pf["ok"]:
             f = preflight_failure(pf)
             ui.card(f)
@@ -531,6 +664,10 @@ def register(app: typer.Typer) -> None:
             raise typer.Exit(1)
         if not json_out:
             ui.row("✓", f"preflight  {pf['summary']}", "success")
+            if pf.get("known_issue"):   # not refused (it may be fixed since), but never handed out blind (tacit#6)
+                from ..robotics import catalog
+                ui.say(f"! {model} {pf['known_issue']} on this box ({catalog.device_config()}) so far. "
+                       f"A policy that does: {prog()} serve {catalog.example_policy()}", "warning")
         # tt serve gets what was typed (676.5); the preflight adds --device-id only when tt-model's own pick is held
         # by something it cannot see (a process outside docker)
         argv = serving.serve_argv(model, device_id=device_id if device_id is not None else (pf["adds"][1] if pf["adds"] else None),
@@ -540,7 +677,7 @@ def register(app: typer.Typer) -> None:
 
     @app.command("status", rich_help_panel=PANEL)
     def status_(
-        stack: str = typer.Option(None, "--stack", help="Only this stack's instances (a deployment file or a name from stacks/)."),
+        stack: str = typer.Option(None, "--stack", help="Only this stack's instances (a built-in stack's name, or a deployment file)."),
         json_out: bool = typer.Option(False, "--json", help="Print the status as JSON on stdout."),
     ) -> None:
         """Every model this box serves: one row per model (each co-host member too), its chips, endpoint and health.
@@ -571,7 +708,7 @@ def register(app: typer.Typer) -> None:
     def stop_(
         name: str = typer.Argument(None, metavar="[NAME]",
                                    help="A name from `status` (a model, or a co-host to stop all its members), a bundle id or an endpoint."),
-        stack: str = typer.Option(None, "--stack", help="Stop what this stack started (a deployment file or a name from stacks/)."),
+        stack: str = typer.Option(None, "--stack", help="Stop what this stack started (a built-in stack's name, or a deployment file)."),
         json_out: bool = typer.Option(False, "--json", help="Print the result as JSON on stdout."),
     ) -> None:
         """Stop a served model: `tt model stop` for its container. A co-host stops with all its members.

@@ -10,6 +10,8 @@ what `up` started).
 """
 from __future__ import annotations
 
+import shlex
+
 import typer
 
 from .. import _legacy
@@ -92,6 +94,27 @@ def _print_status(s: dict, recipe: dict) -> None:
         con.print(Text(f" {label:<10} ", style="dim") + text)
 
 
+def _unverified_to_start(recipe: dict, with_optional: bool) -> list[tuple[str, str]]:
+    """(group, bundle) of what `demo up` would serve that tt's catalog does not verify: the recipe stack's instances
+    that do not run, and with --with-optional its optional groups. Nothing when the stack cannot be read or planned,
+    or a chip it needs is held: demo up then says what is wrong itself."""
+    from ..robotics import stacks
+    try:
+        st = stacks.load(recipe["stack_path"])
+        states = stacks.plan(st)
+    except (stacks.StackError, KeyError):
+        return []
+    if any(s.state == "blocked" for s in states):
+        return []     # demo up refuses a held chip before anything starts: nothing to ask about
+    absent = [s.name for s in states if s.state == "absent"]
+    out = [(i.name, i.model) for i in stacks.unverified(st, absent)]
+    optional = [stacks.Instance(g["name"], g["bundle"]) for g in recipe.get("groups", [])
+                if with_optional and g.get("optional") and g.get("bundle")]
+    if optional:
+        out += [(i.name, i.model) for i in stacks.unverified(stacks.Stack(st.name, st.path, optional))]
+    return out
+
+
 def register(app: typer.Typer) -> None:
     @app.command(rich_help_panel="The app and its models")
     def recipes(json_out: bool = typer.Option(False, "--json", help="Print the recipes as JSON on stdout.")) -> None:
@@ -130,14 +153,34 @@ def register(app: typer.Typer) -> None:
         port: int = typer.Option(None, "--port", help="Pin the app's port (default: 8710, or the next free one)."),
         wait: float = typer.Option(1800.0, "--wait", help="Seconds to wait for the models to be ready."),
         with_optional: bool = typer.Option(False, "--with-optional", help="Also serve the recipe's optional groups "
-                                                                         "(GR00T on chip 3), not waited for."),
+                                                                         "(GR00T N1.7 on chip 3, which stalls while loading "
+                                                                         "on a QuietBox 2 today), not waited for."),
+        yes: bool = typer.Option(False, "--yes", "-y", help="Serve the stack's unverified bundles without asking."),
         json_out: bool = typer.Option(False, "--json", help="Print the result as JSON on stdout."),
     ) -> None:
         """Serve the reference stack (stacks/reference.yaml; reusing what runs) and start the app."""
         from .. import stack
+        from .common import prog
+        from .run import confirm_unverified
         ui = Ui()
         try:
-            out = stack.up(_recipe(recipe), ui, port=port, wait=wait, with_optional=with_optional)
+            r = _recipe(recipe)
+        except Failure as f:
+            _fail(ui, f, json_out)
+        again = [*(["--recipe", recipe] if recipe != "default" else []), *(["--port", str(port)] if port else []),
+                 *(["--with-optional"] if with_optional else []), "--yes"]
+        try:     # asked once, before anything is pulled, built or served (Nate #11)
+            go = confirm_unverified(ui, _unverified_to_start(r, with_optional), yes=yes, json_out=json_out,
+                                    again=f"{prog()} demo up {shlex.join(again)}")
+        except Failure as f:
+            ui.card(f)
+            if json_out:
+                emit_json({"ok": False, "error": f.to_dict()})
+            raise typer.Exit(f.code) from None
+        if not go:
+            return
+        try:
+            out = stack.up(r, ui, port=port, wait=wait, with_optional=with_optional)
         except Failure as f:
             _fail(ui, f, json_out)
         from .first_screen import ingest_next, tunnel_note

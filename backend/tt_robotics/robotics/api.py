@@ -54,21 +54,37 @@ UNVERIFIED_RISKS = ["Untested: Tenstorrent has not run it on hardware, so it may
 def serve(body: ServeBody):
     """Start `tt robotics serve MODEL --json` as a job (kind `serve`); its result names the instance, its chips and
     its endpoint. Refused before anything starts: an unverified bundle without `yes` (409 confirm_required, as tt
-    would ask), a model already serving (409 already_running), a model `tt robotics list` does not show (404)."""
+    would ask; for a stack, the unverified bundles it would start, in `members`), a model already serving (409
+    already_running), a model `tt robotics list` does not show (404)."""
     from .. import commands, jobs
     from . import serving
     if body.stack and body.model:
         return _err(400, "bad_request", "Give a model or a stack, not both.", {"next_step": commands.render_robotics("list")["command"]})
     if body.stack:
         only_model = [k for k, v in (("device_id", body.device_id is not None), ("port", body.port is not None),
-                                     ("profile", body.profile is not None), ("yes", body.yes), ("offline", body.offline)) if v]
+                                     ("profile", body.profile is not None), ("offline", body.offline)) if v]
         if only_model:   # refused, never dropped (as the CLI): chips, ports and profiles come from the stack file
             return _err(400, "bad_request", f"{', '.join(only_model)} cannot be used with a stack.",
                         {"next_step": commands.render_robotics("serve", stack=body.stack, dry_run=True)["command"]})
         got = _stack_or_error(body.stack)
         if isinstance(got, JSONResponse):
             return got
-        cmd = commands.render_robotics("serve", stack=body.stack, dry_run=body.dry_run, json=True)
+        if not body.yes and not body.dry_run:   # the bundles it would start that are not verified: asked once (Nate #11)
+            from . import stacks
+            try:
+                states = stacks.plan(got)
+            except stacks.StackError as e:
+                return _err(502, "docker_unavailable", str(e), {"detail": e.detail})
+            # a held chip: the job's card says so before anything starts, so nothing to ask about
+            blocked = any(x.state == "blocked" for x in states)
+            ask = [] if blocked else stacks.unverified(got, [x.name for x in states if x.state == "absent"])
+            if ask:
+                again = commands.render_robotics("serve", stack=body.stack, yes=True)["command"]
+                return _err(409, "confirm_required", f"{', '.join(i.model for i in ask)} "
+                            f"{'is not a verified bundle' if len(ask) == 1 else 'are not verified bundles'}: serve anyway?",
+                            {"stack": body.stack, "members": [{"name": i.name, "model": i.model} for i in ask],
+                             "risks": UNVERIFIED_RISKS, "next_step": again})
+        cmd = commands.render_robotics("serve", stack=body.stack, dry_run=body.dry_run, yes=body.yes, json=True)
         job = jobs.run_command(cmd["argv"], "serve")
         return {"job": job.to_dict(), "command": job.cli}
     if not body.model:
@@ -104,8 +120,9 @@ def serve(body: ServeBody):
 @router.get("/serve/preflight")
 def serve_preflight(model: str, chips: str | None = None, port: int | None = None, profile: str | None = None):
     """What `serve MODEL` would use and whether it may start (v3 D39, D43): the chip(s) and port, picked when not given,
-    or why not (`reason` chip_taken | port_taken | no_free_chip | no_such_chip, the `holders` with their `stop`
-    commands, the `error` card). An instant read: nothing is started and no chip is opened. `serve MODEL --dry-run
+    or why not (`reason` already_serving (with `serving`: where it answers) | no_such_model | chip_taken | port_taken |
+    no_free_chip | no_such_chip, the `holders` with their `stop` commands, the `error` card). An instant read: nothing
+    is started and no chip is opened. `serve MODEL --dry-run
     --json`, POST /serve's 409 `preflight` and a serve job's result carry the same document."""
     from . import serving
     try:
@@ -202,7 +219,8 @@ def _stack_or_error(name: str):
 @router.get("/stacks")
 def stacks_():
     """The stack files TT-Robotics ships (`stacks/`), each with its instances as they are now: running (and by which
-    container), absent, or blocked (and by what); `state` up | partial | down; the commands that act on it."""
+    container), absent, or blocked (and by what); `state` up | partial | down; `unverified`, the instances whose bundle
+    tt's catalog does not verify (serving them asks first); the commands that act on it."""
     from .. import commands
     from . import stacks
     out = []
@@ -213,6 +231,7 @@ def stacks_():
             return _err(502, "docker_unavailable", str(e), {"detail": e.detail})
         running = sum(1 for x in states if x["state"] == "running")
         out.append({"name": st.name, "path": st.path, "description": st.description, "instances": states,
+                    "unverified": [{"name": i.name, "model": i.model} for i in stacks.unverified(st)],
                     "state": "up" if running == len(states) else "down" if running == 0 else "partial",
                     "commands": {v: commands.render_robotics(v, stack=st.name)["command"] for v in ("serve", "stop", "status")}})
     return {"stacks": out}

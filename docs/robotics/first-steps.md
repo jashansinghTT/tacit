@@ -41,9 +41,9 @@ $ tt robotics list
  ✓ tt's model catalog  17 robotics models for p300x2  2.5s
 MODEL                                  NAME                               ROLE        HARDWARE     CACHED  VERIFIED
 changh95/diffusion-planner-p150        diffusion planner                  policy      p150         no      unverified
-changh95/GR00T-N1.5-3B-p150            GR00T N1.5 3B                      policy      p150         yes     ✓ verified
-changh95/GR00T-N1.6-3B-p150            GR00T N1.6 3B                      policy      p150         yes     ✓ verified
-changh95/GR00T-N1.7-3B-p150            GR00T N1.7 3B                      policy      p150         yes     ✓ verified
+changh95/GR00T-N1.5-3B-p150            GR00T N1.5 3B                      policy      p150         yes     ! never ready
+changh95/GR00T-N1.6-3B-p150            GR00T N1.6 3B                      policy      p150         yes     ! never ready
+changh95/GR00T-N1.7-3B-p150            GR00T N1.7 3B                      policy      p150         yes     ! never ready
 changh95/meteor-p150                   meteor                             policy      p150         no      unverified
 changh95/pi05-base-p150                pi05 base                          policy      p150         no      unverified
 changh95/pi05-base-p300x2              pi05 base                          policy      p300,p300x2  no      unverified
@@ -57,6 +57,7 @@ changh95/gaze-lle-p150                 Gaze-LLE                           percep
 changh95/rf-detr-p150                  RF-DETR                            perception  p150         yes     ✓ verified
 changh95/vggt-1b-p150                  VGGT-1B                            perception  p150         yes     ✓ verified
 jashansinghTT/cohost-speech-blackhole  Whisper large-v3 (Speech co-host)  perception  p150         yes     unverified
+! never ready: GR00T N1.5 3B, GR00T N1.6 3B and GR00T N1.7 3B are verified, but on this box (p300x2) they stall while loading and never report ready. A policy that does: tt robotics serve changh95/xvla-base-p150
    An unverified bundle asks for confirmation before it serves (--yes skips it).
    From tt model list --include-unverified --json --hw p300x2, read just now (--refresh reads it again).
 → Serve one: tt robotics serve MODEL
@@ -66,16 +67,19 @@ The rows are tt's own catalog (`tt model list`), filtered to the bundles the Hug
 `tt robotics list` and `tt model list` never disagree. **ROLE** `policy` is a robot policy (observations in, actions
 out); `perception` is a model the reference app uses to see and hear. **HARDWARE** `p150` is one Blackhole chip, so
 it runs on any one chip of a QuietBox 2's two p300c cards. **CACHED** `yes` means the weights are already on this box.
-**VERIFIED** comes from tt's catalog; an unverified bundle asks before it serves.
+**VERIFIED** comes from tt's catalog; an unverified bundle asks before it serves. **! never ready** marks a verified
+bundle that does not become ready on this kind of box today, and the line under the table says what happens and which
+policy to serve instead; `--json` has it as `known_issue`.
 
 `--cached` shows only what is on the box, `--all` adds bundles built for other devices, `--refresh` reads tt's catalog
-again (a copy is kept for ten minutes), and `--json` gives the same rows to a script:
+again (a copy is kept for ten minutes, and read again sooner after a serve or a `tt model pull`, so CACHED is current),
+and `--json` gives the same rows to a script:
 
 ```console
 $ tt robotics list --json
 {"models": [{"id": "changh95/diffusion-planner-p150", "name": "diffusion planner", "role": "policy",
   "hardware": ["p150"], "runs_here": true, "cached": false, "verified": false, "source": "HuggingFace",
-  "size_gb": null, "command": "tt robotics serve changh95/diffusion-planner-p150"}, …],
+  "size_gb": null, "command": "tt robotics serve changh95/diffusion-planner-p150", "known_issue": null}, …],
  "catalog": {"device": "p300x2", "command": "tt model list --include-unverified --json --hw p300x2",
   "fetched_at": 1796938665.29, "age_s": 0.7, "stale": false, "error": null, "filter": "pipeline_tag"}}
 ```
@@ -83,31 +87,35 @@ $ tt robotics list --json
 (Wrapped here; the real output is one document.)
 
 **Which policy to pick on a QuietBox 2 today.** The three GR00T bundles are verified, but on this box they stall
-while loading (the bundles' author has the details), so this walkthrough uses X-VLA (`changh95/xvla-base-p150`),
-which serves on one chip in about a minute.
+while loading (the bundles' author has the details): `list` marks them "never ready", `serve` says so before it
+starts one, and the hints name X-VLA instead. This walkthrough uses X-VLA (`changh95/xvla-base-p150`), which serves
+on one chip in about a minute.
 
 ## 2. Serve it
 
-`tt robotics serve MODEL` looks at the chips before it starts anything. Without `--device-id` it picks the first free
-chip and port and says which; with `--device-id N` it refuses a chip another model holds, names that model and how to
-free the chip, and starts nothing. On this box every chip was busy, with X-VLA already on chip 3:
+`tt robotics serve MODEL` looks before it starts anything. A name that is neither in tt's catalog nor on the Hugging
+Face Hub is refused with the closest one tt lists (`No bundle named changh95/xvla-base-p15O … Did you mean
+changh95/xvla-base-p150?`). A model that already serves is not started twice: serve says where it answers and how it
+is, and exits 0. On this box X-VLA was already on chip 3:
 
 ```console
-$ tt robotics serve changh95/xvla-base-p150 --device-id 3
-╭─ ✗ Chip 3 is held by xvla-base-p150 ─────────────────────────────────────────╮
-│                                                                              │
-│  chip 3: xvla-base-p150 (changh95/xvla-base-p150).                           │
-│  Nothing was started.                                                        │
-│  → Free chip 3: tt robotics stop xvla-base-p150                              │
-│  → Or let serve pick a free chip: tt robotics serve changh95/xvla-base-p150  │
-│                                                                              │
-╰──────────────────────────────────────────────────────────────────────────────╯
+$ tt robotics serve changh95/xvla-base-p150
+ ○ xvla-base-p150 is already serving on chip 3: http://127.0.0.1:20000 (ready)
+   Nothing was started: it serves already.
+→ See what runs: tt robotics status
+→ Its log: tt robotics logs xvla-base-p150 --follow
+→ What it takes and returns: tt robotics spec xvla-base-p150
+→ Send it its demo request: tt robotics check xvla-base-p150
+→ Measure it: tt robotics bench xvla-base-p150
+→ Stop it: tt robotics stop xvla-base-p150
 $ echo $?
-1
+0
 ```
 
-Without `--device-id` and with no chip free, it lists every chip's model with the command that frees it, and starts
-nothing either. If the policy you want is already in `tt robotics status`, it is served: go on to step 3. Otherwise
+Then the chips: without `--device-id` it picks the first free chip and port and says which; with `--device-id N` it
+refuses a chip another model holds, names that model and how to free the chip, and starts nothing. Without
+`--device-id` and with no chip free, it lists every chip's model with the command that frees it, and starts nothing
+either. If the policy you want is already in `tt robotics status`, it is served: go on to step 3. Otherwise
 free a chip you are allowed to use with `tt robotics stop NAME` ([run.md](run.md#stopping-a-model)). Here X-VLA was
 stopped and served again, and serve picked the chip that had just been freed:
 
@@ -361,12 +369,12 @@ package's `tt_kernel_manifest.json`. Any other `tt serve` or tt-model flag after
 | `--device-id N` | The chip(s) to serve it on: 3, or 0,1 for a two-chip bundle (default: the first free ones). |
 | `--port N` | Host port for its API (default: the first free one from 20000). |
 | `--profile NAME` | A bundle profile other than its default. |
-| `--yes`, `-y` | Serve an unverified bundle without asking (tt asks otherwise). |
+| `--yes`, `-y` | Serve an unverified bundle without asking (tt asks otherwise); with `--stack`, the stack's unverified bundles. |
 | `--dry-run` | Show tt's plan and the command, run nothing. |
 | `--detach` | Return once the container is up, without following the boot. |
 | `--offline` | Use only what is cached here; never download. |
 | `--json` | Print the result as JSON on stdout. |
-| `--stack FILE` | Serve a stack instead: a tt-model deployment file, or a name from `stacks/` ([stacks.md](stacks.md)). |
+| `--stack NAME` | Serve a stack instead: a built-in one by name (`reference`, `policy-perception`), or a tt-model deployment file ([stacks.md](stacks.md)). |
 | `--keep-going` | With `--stack`: keep the instances that came up when another fails. |
 
 ### `tt robotics spec`

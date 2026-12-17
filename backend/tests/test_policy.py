@@ -371,6 +371,17 @@ def test_spec_with_no_policy_says_so_and_points_to_serve(box):
     assert not out["ok"] and any("tt robotics serve" in a["label"] for a in out["error"]["actions"])
 
 
+@pytest.mark.parametrize("verb", ["spec", "check", "bench"])
+def test_the_no_policy_card_suggests_a_policy_that_becomes_ready_here(box, monkeypatch, verb):
+    """tacit#6, Nate #3: every "No robotics policy is running" card said `tt robotics serve changh95/GR00T-N1.6-3B-p150`,
+    which never finishes loading on a QuietBox 2. It names X-VLA, which serves there end to end."""
+    monkeypatch.setenv("TT_ROBOTICS_HW", "p300x2")
+    res = runner.invoke(app, [verb, "--json"])
+    labels = [a["label"] for a in json.loads(res.stdout)["error"]["actions"]]
+    assert res.exit_code == 1 and "tt robotics serve changh95/xvla-base-p150" in labels
+    assert "GR00T" not in res.stdout + res.stderr
+
+
 def test_model_names_resolve_through_tt_robotics_status(box, live):
     _, url = live("GR00T-N1.6-3B-p150")
     box += _rows(("cohost-vision", "tacit/cohost-vision", "perception", "http://127.0.0.1:21000"),

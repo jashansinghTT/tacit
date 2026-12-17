@@ -20,7 +20,8 @@ from tt_robotics.robotics import api as robotics_api
 from tt_robotics.robotics import catalog
 
 FIXTURE = Path(__file__).parent / "fixtures" / "tt-model-list-p300x2.json"
-ROW_KEYS = {"id", "name", "role", "hardware", "runs_here", "cached", "verified", "source", "size_gb", "command"}
+ROW_KEYS = {"id", "name", "role", "hardware", "runs_here", "cached", "verified", "source", "size_gb", "command", "known_issue"}
+STALLS = "stalls while loading and never reports ready"
 runner = CliRunner()
 
 
@@ -67,6 +68,7 @@ def tt(tmp_path, monkeypatch):
     monkeypatch.setenv("TT_ROBOTICS_HW", "p300x2")
     for f in (config.RUN_DIR / "cache").glob("tt-model-list-*.json"):
         f.unlink()
+    catalog.tt_model_index().unlink(missing_ok=True)
     return FakeTT(tmp_path, monkeypatch)
 
 
@@ -179,6 +181,52 @@ def test_the_catalog_is_kept_for_a_while_and_refresh_reads_it_again(tt):
     assert len(tt.calls) == 2
 
 
+def _xvla_now_cached(tt) -> None:
+    """What tt reports once X-VLA's bundle and weights are on this box (a serve or a pull downloaded them)."""
+    for r in tt.payload["models"]:
+        if r["name"] == "changh95/xvla-base-p150":
+            r["cached"] = True
+    tt.write()
+
+
+def _cached(model_id: str) -> bool:
+    return next(m.cached for m in catalog.list_models().models if m.id == model_id)
+
+
+def test_cached_is_read_again_once_tt_model_installed_something(tt):
+    """tacit#7: after `tt robotics serve changh95/xvla-base-p150` downloaded it, `list` said CACHED no until --refresh
+    or the copy expired. tt-model writes its install index on every pull, so a copy older than that is read again."""
+    import os
+    import time
+    assert _cached("changh95/xvla-base-p150") is False
+    _xvla_now_cached(tt)
+    assert _cached("changh95/xvla-base-p150") is False and len(tt.calls) == 1     # nothing installed: the copy holds
+    index = catalog.tt_model_index()
+    index.parent.mkdir(parents=True, exist_ok=True)
+    index.write_text('{"changh95/xvla-base-p150": {}}')                          # `tt model pull`, or a serve that pulled
+    now = time.time()
+    os.utime(index, (now, now))                                                  # after the copy was asked for
+    assert _cached("changh95/xvla-base-p150") is True and len(tt.calls) == 2
+    assert _cached("changh95/xvla-base-p150") is True and len(tt.calls) == 2     # then the new copy holds again
+
+
+def test_a_serve_here_has_the_next_list_read_tt_again(tt, monkeypatch):
+    """tacit#7, when the index did not move (the bundle was installed before, only its weights came now): a serve
+    through TT-Robotics marks the copy, and the next list reads tt again; `roles` still reads the marked copy."""
+    from tt_robotics.robotics import serving
+    monkeypatch.setattr(serving, "running_container", lambda model, container=None: None)
+    assert _cached("changh95/xvla-base-p150") is False
+    _xvla_now_cached(tt)
+    assert runner.invoke(app, ["serve", "changh95/xvla-base-p150", "--dry-run"]).exit_code == 0
+    assert _cached("changh95/xvla-base-p150") is False                          # a dry run downloads nothing
+    res = runner.invoke(app, ["serve", "changh95/xvla-base-p150", "--yes"])
+    assert res.exit_code == 0, res.stderr
+    assert catalog.roles(fetch=False)["changh95/xvla-base-p150"] == "policy"
+    lists = len([c for c in tt.calls if c[:2] == ["model", "list"]])
+    assert _cached("changh95/xvla-base-p150") is True
+    assert len([c for c in tt.calls if c[:2] == ["model", "list"]]) == lists + 1
+
+
 def test_when_tt_fails_an_older_copy_is_used_and_marked_stale(tt, monkeypatch):
     catalog.list_models()
     tt.fail = True
@@ -208,7 +256,8 @@ def test_list_json_is_the_listing_and_nothing_else_on_stdout(tt):
     g = next(m for m in out["models"] if m["id"] == "changh95/GR00T-N1.6-3B-p150")
     assert g == {"id": "changh95/GR00T-N1.6-3B-p150", "name": "GR00T N1.6 3B", "role": "policy", "hardware": ["p150"],
                  "runs_here": True, "cached": False, "verified": True, "source": "HuggingFace", "size_gb": None,
-                 "command": "tt robotics serve changh95/GR00T-N1.6-3B-p150"}
+                 "command": "tt robotics serve changh95/GR00T-N1.6-3B-p150", "known_issue": STALLS}
+    assert next(m for m in out["models"] if m["id"] == "changh95/xvla-base-p150")["known_issue"] is None
 
 
 def test_list_table_marks_verified_and_unverified_differently_and_says_where_it_came_from(tt):
@@ -217,10 +266,40 @@ def test_list_table_marks_verified_and_unverified_differently_and_says_where_it_
     lines = res.stdout.splitlines()
     assert lines[0].split() == ["MODEL", "NAME", "ROLE", "HARDWARE", "CACHED", "VERIFIED"]
     speech = next(ln for ln in lines if ln.startswith("jashansinghTT/cohost-speech-blackhole"))
-    gr00t = next(ln for ln in lines if ln.startswith("changh95/GR00T-N1.6-3B-p150"))
-    assert speech.endswith("unverified") and gr00t.endswith("✓ verified")
+    xvla = next(ln for ln in lines if ln.startswith("changh95/xvla-base-p150"))
+    assert speech.endswith("unverified") and xvla.endswith("✓ verified")
     assert "asks for confirmation before it serves" in res.stderr and "→ Serve one: tt-robotics serve MODEL" in res.stderr
     assert "From tt model list --include-unverified --json --hw p300x2" in res.stderr
+
+
+def test_the_gr00t_bundles_are_marked_never_ready_on_a_quietbox_2_and_the_note_names_one_that_is(tt):
+    """tacit#6, Nate #3: the GR00T bundles are verified, but on a QuietBox 2 (p300x2) they stall while loading and never
+    report ready; `list` showed them like any verified bundle. There they are marked, and the note says why and
+    which policy to serve instead."""
+    res = runner.invoke(app, ["list"], env={"COLUMNS": "200", "TT_ROBOTICS_FRONTEND": "tt"})
+    assert res.exit_code == 0, res.stderr
+    rows = {ln.split()[0]: ln for ln in res.stdout.splitlines()[1:]}
+    for v in ("1.5", "1.6", "1.7"):
+        assert rows[f"changh95/GR00T-N{v}-3B-p150"].endswith("! never ready")
+    assert rows["changh95/xvla-base-p150"].endswith("✓ verified") and rows["changh95/RLDX-1-PT-p150"].endswith("✓ verified")
+    assert ("! never ready: GR00T N1.5 3B, GR00T N1.6 3B and GR00T N1.7 3B are verified, but on this box (p300x2) they "
+            "stall while loading and never report ready. A policy that does: tt robotics serve changh95/xvla-base-p150"
+            ) in " ".join(res.stderr.split())
+
+
+def test_on_another_board_nothing_is_marked(tt, monkeypatch):
+    """The mark is for the board it was seen on: on a p150 box the GR00T rows read verified, and the JSON says no issue."""
+    monkeypatch.setenv("TT_ROBOTICS_HW", "p150")
+    res = runner.invoke(app, ["list"], env={"COLUMNS": "200"})
+    assert "never ready" not in res.stdout + res.stderr
+    assert all(m.known_issue is None for m in catalog.list_models().models)
+    assert catalog.example_policy() == catalog.EXAMPLE_POLICY == "changh95/xvla-base-p150"
+
+
+def test_the_example_policy_is_one_with_no_known_issue_on_this_board(monkeypatch):
+    monkeypatch.setitem(catalog.KNOWN_ISSUES, "p150", {"changh95/xvla-base-p150": "stalls"})
+    assert catalog.example_policy("p300x2") == "changh95/xvla-base-p150"
+    assert catalog.example_policy("p150") == "changh95/GR00T-N1.5-3B-p150"     # the first known one that does not stall
 
 
 def test_under_tt_the_next_step_names_tt_robotics(tt):

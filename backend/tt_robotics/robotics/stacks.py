@@ -79,16 +79,26 @@ class InstanceState:
 
 
 # ---------------------------------------------------------------------------------------------- files
+def builtin_names() -> list[str]:
+    """The stacks TT-Robotics ships, as `--stack` takes them (`policy-perception`, `reference`): their files live in
+    the installed package, so a path such as `stacks/reference.yaml` exists only in a checkout (tacit#8)."""
+    return sorted(f.stem for f in config.STACKS_DIR.glob("*.yaml"))
+
+
+def typed(names: list[str] | None = None) -> str:
+    """The built-in stacks the way they are typed: `--stack policy-perception, --stack reference`."""
+    return ", ".join(f"--stack {n}" for n in (builtin_names() if names is None else names))
+
+
 def find(name_or_path: str) -> Path:
-    """A stack file by path, or by name from `stacks/` (`reference`, `policy-perception`)."""
+    """A stack file by path, or a built-in stack by name (`reference`, `policy-perception`)."""
     p = Path(name_or_path).expanduser()
     if p.is_file():
         return p
     for cand in (config.STACKS_DIR / name_or_path, config.STACKS_DIR / f"{name_or_path}.yaml"):
         if cand.is_file():
             return cand
-    raise StackError(f"No stack file {name_or_path}", detail=f"Not a file, and not one of the stacks in {config.STACKS_DIR}: "
-                     + ", ".join(sorted(f.stem for f in config.STACKS_DIR.glob("*.yaml"))), code=2)
+    raise StackError(f"No stack file {name_or_path}", detail=f"Not a file, and not a built-in stack ({typed()}).", code=2)
 
 
 def _description(text: str) -> str:
@@ -128,6 +138,24 @@ def load(name_or_path: str) -> Stack:
         raise StackError(f"{path}: an instance name is used twice", code=2)
     return Stack(name=str(raw.get("deployment") or path.stem), path=str(path), instances=out,
                  description=_description(text))
+
+
+def is_local(model: str) -> bool:
+    """A package built on this box (the vision co-host, or a manifest path): the author's own build, which tt never
+    asks about."""
+    return model == LOCAL_VISION or model.endswith(".json")
+
+
+def unverified(stack: Stack, names: list[str] | None = None) -> list[Instance]:
+    """The instances (of `names`, default every one) whose bundle tt's catalog does not mark verified: `tt serve` asks
+    before it serves one, and a stack serves through `tt-model deploy up`, which does not, so the CLI and the API ask
+    for them once (Nate #11). When tt's catalog cannot be read, every bundle counts (tt fails closed too)."""
+    from . import catalog
+    candidates = [i for i in stack.instances if (names is None or i.name in names) and not is_local(i.model)]
+    if not candidates:
+        return []     # nothing to look up: tt is not asked
+    verified = catalog.verified_ids()
+    return [i for i in candidates if verified is None or i.model.lower() not in verified]
 
 
 def all_stacks() -> list[Stack]:

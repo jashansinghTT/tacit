@@ -7,7 +7,8 @@ file, and stops exactly what it started. Back to the [guide](GUIDE.md).
 ## The file
 
 A stack is a tt-model deployment file, unchanged: `tt-model deploy up|down|status` read the same file, and unknown
-keys are refused. Two ship with TT-Robotics in `stacks/`:
+keys are refused. Two ship with TT-Robotics, inside the installed package; name them as `--stack reference` and
+`--stack policy-perception`:
 
 ```yaml
 # stacks/policy-perception.yaml: a robot policy with the perception models a robot app feeds it
@@ -64,8 +65,12 @@ $ tt robotics serve --stack reference --port 1234
 ```console
 $ tt robotics serve --stack reference
  ◉ vision     chip 0  to start: tt-robotics/cohost-vision
- ◉ speech     chip 1  to start: jashansinghTT/cohost-speech-blackhole
+ ◉ speech     chip 1  to start: jashansinghTT/cohost-speech-blackhole (unverified)
  ◉ llm        chip 2  to start: jashansinghTT/gpt-oss-20b-blackhole-fast
+! Not verified by Tenstorrent: speech (jashansinghTT/cohost-speech-blackhole)
+   Untested: Tenstorrent has not run it on hardware, so it may not work.
+   Unreviewed: Tenstorrent has not checked its code for security issues.
+Serve this unverified bundle? [y/N]: y
      NAME    MODEL                                                     PROFILE  CHIPS  ENDPOINT
      vision  ~/.tt-robotics/build/cohost-vision/tt_kernel_manifest.json  p150     0      http://127.0.0.1:21000
      speech  jashansinghTT/cohost-speech-blackhole                     p150     1      http://127.0.0.1:21010
@@ -95,7 +100,9 @@ That was a cold start of all three on a QuietBox 2 (3m 58s in all, the language 
 
 1. Each instance is looked at first. One that already runs the same model on the same chips is **reused** (left as it
    is, even on another port, and said so). One whose chip something else holds is **refused** before anything starts,
-   naming the holder. The rest are **to start**.
+   naming the holder. The rest are **to start**. A bundle to start that tt's catalog does not verify is marked
+   `(unverified)`, and serve asks once for all of them, as `tt robotics serve` asks for one (`--yes` answers for you;
+   without a terminal, or with `--json`, it refuses and names `--yes`). Answering no starts nothing.
 2. One `tt-model deploy up` starts the instances to start, with what tt-model needs pulled first.
 3. The command exits 0 only when every endpoint answers.
 
