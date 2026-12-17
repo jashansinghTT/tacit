@@ -66,6 +66,18 @@ def resolve_url(model: str | None) -> str:
                       actions=[f"tt robotics spec {e.names[0]}", "tt robotics status"], code=2) from None
 
 
+def unreachable(url: str, e: Exception) -> Failure:
+    """No answer at `url`: "NAME is still starting" when status says so, else "No policy answers"."""
+    from ..robotics.policy.client import starting
+
+    name = starting(url)
+    if name:
+        return Failure(f"{name} is still starting", detail=f"Its server does not answer at {url} yet.",
+                       evidence=str(e), actions=["Try again when tt robotics status shows it ready: tt robotics status",
+                                                 f"Follow its boot: tt robotics logs {name} --follow"])
+    return Failure(f"No policy answers at {url}", evidence=str(e), actions=["tt robotics status", SERVE_HINT])
+
+
 def _connect(model: str | None, recorded: Path | None = None, record: Path | None = None):
     from ..robotics.policy import client as pc
     from ..robotics.policy.contract import ContractError
@@ -74,8 +86,7 @@ def _connect(model: str | None, recorded: Path | None = None, record: Path | Non
     try:
         return pc.connect(recorded=recorded) if recorded else pc.connect(target, record=record)
     except pc.Unreachable as e:
-        raise Failure(f"No policy answers at {target}", evidence=str(e),
-                      actions=["tt robotics status", SERVE_HINT]) from None
+        raise unreachable(target, e) from None
     except FileNotFoundError as e:
         raise Failure(f"Not a recording: {target}", evidence=str(e), code=2) from None
     except ContractError as e:

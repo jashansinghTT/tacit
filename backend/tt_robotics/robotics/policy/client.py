@@ -26,7 +26,7 @@ READ_TIMEOUT_S = 10.0
 
 
 class Unreachable(Exception):
-    """No answer from the server (refused, timed out)."""
+    """No answer from the server: refused, reset, closed early or timed out (any httpx transport error)."""
 
 
 class NoTarget(Exception):
@@ -70,6 +70,18 @@ def target(model: str | None) -> str:
     return rows[0].endpoint.rstrip("/")
 
 
+def starting(url: str) -> str | None:
+    """The name `tt robotics status` gives the model at `url` while its health is `starting` (its container is up, its
+    server does not answer yet), else None: also when nothing runs there or what runs cannot be read here."""
+    try:
+        from .. import running
+        rows = running.running()
+    except Exception:   # noqa: BLE001 - only a better message hangs on it, never the command
+        return None
+    row = next((r for r in rows if r.endpoint.rstrip("/") == url.rstrip("/")), None)
+    return (row.group or row.name) if row is not None and row.health == "starting" else None
+
+
 @dataclass
 class Reply:
     status: int
@@ -101,7 +113,7 @@ class HttpTransport:
         t0 = time.perf_counter()
         try:
             r = self._http.request(method, path, json=body, timeout=timeout)
-        except (httpx.ConnectError, httpx.TimeoutException, httpx.RemoteProtocolError) as e:
+        except httpx.TransportError as e:   # also a reset (ReadError) from a container whose server is not up yet
             raise Unreachable(f"{self.url}{path}: {type(e).__name__}: {e}") from None
         ms = 1000.0 * (time.perf_counter() - t0)
         try:

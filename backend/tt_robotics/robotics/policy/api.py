@@ -31,7 +31,7 @@ def _err(status: int, code: str, message: str, next_step: str | None = None, **d
 @router.get("/spec")
 def spec(model: str | None = None):
     """What the policy expects and returns, from its /info (the `tt robotics spec --json` shape) + `command`."""
-    from .client import Ambiguous, NoPolicy, NoTarget, Unreachable, connect, target
+    from .client import Ambiguous, NoPolicy, NoTarget, Unreachable, connect, starting, target
     from .contract import ContractError
     from .spec import describe
 
@@ -49,6 +49,9 @@ def spec(model: str | None = None):
         c = connect(url)
         info = c.info()
     except Unreachable as e:
+        if name := starting(url):
+            return _err(503, "starting", f"{name} is still starting.", "tt robotics status", evidence=str(e),
+                        command=command)
         return _err(502, "unreachable", f"No policy answers at {url}.", "tt robotics status", evidence=str(e),
                     command=command)
     except ContractError as e:

@@ -391,9 +391,81 @@ def test_several_policies_exit_2_naming_them(box):
     assert out["error"]["detail"] == "xvla, gr00t"
 
 
-def test_spec_of_a_url_where_nothing_answers():
+def test_spec_of_a_url_where_nothing_answers(box):
     res = runner.invoke(app, ["spec", "http://127.0.0.1:9", "--json"])
     assert res.exit_code == 1 and "No policy answers" in json.loads(res.stdout)["error"]["cause"]
+
+
+@pytest.fixture()
+def resetting():
+    """A port that accepts and resets every connection, as a policy container does while its server is not up yet
+    (docker's proxy takes the connection; httpx raises ReadError, not ConnectError: tacit#5)."""
+    import socket
+    import struct
+
+    srv = socket.socket()
+    srv.bind(("127.0.0.1", 0))
+    srv.listen(16)
+    srv.settimeout(0.2)
+    stop = threading.Event()
+
+    def serve():
+        while not stop.is_set():
+            try:
+                c, _ = srv.accept()
+            except OSError:
+                continue
+            c.settimeout(1)
+            try:
+                c.recv(65536)
+            except OSError:
+                pass
+            c.setsockopt(socket.SOL_SOCKET, socket.SO_LINGER, struct.pack("ii", 1, 0))
+            c.close()
+
+    t = threading.Thread(target=serve, daemon=True)
+    t.start()
+    yield f"http://127.0.0.1:{srv.getsockname()[1]}"
+    stop.set()
+    t.join()
+    srv.close()
+
+
+@pytest.mark.parametrize("verb", ["spec", "check", "bench"])
+def test_a_server_that_resets_the_connection_gets_the_card_not_a_traceback(box, resetting, verb):
+    """tacit#5: `spec`, `check` and `bench` on a policy that is still starting printed ~300 lines of httpx traceback
+    ending in ReadError. Every transport error is "no answer": the card, exit 1."""
+    res = runner.invoke(app, [verb, resetting, "--json"])
+    assert res.exit_code == 1 and isinstance(res.exception, SystemExit), res.exception
+    err = json.loads(res.stdout)["error"]
+    assert err["cause"] == f"No policy answers at {resetting}" and "ReadError" in err["evidence"]
+    res = runner.invoke(app, [verb, resetting])
+    assert res.exit_code == 1 and "Traceback" not in res.output and f"No policy answers at {resetting}" in res.stderr
+
+
+def test_a_policy_status_calls_starting_is_said_to_be_starting(box, resetting):
+    """tacit#5: when `status` says the model at that address is starting, the card says so and when to try again."""
+    box += _rows(("gr00t-n1.6-3b-p150", "changh95/GR00T-N1.6-3B-p150", "policy", resetting))
+    box[0].health = "starting"
+    for argv in (["spec", resetting], ["check", "gr00t-n1.6-3b-p150"], ["bench"]):
+        res = runner.invoke(app, argv + ["--json"])
+        err = json.loads(res.stdout)["error"]
+        assert res.exit_code == 1 and err["cause"] == "gr00t-n1.6-3b-p150 is still starting", (argv, err)
+        assert [a["label"] for a in err["actions"]] == [
+            "Try again when tt robotics status shows it ready: tt robotics status",
+            "Follow its boot: tt robotics logs gr00t-n1.6-3b-p150 --follow"]
+    box[0].health = "down"
+    res = runner.invoke(app, ["spec", resetting, "--json"])
+    assert json.loads(res.stdout)["error"]["cause"] == f"No policy answers at {resetting}"
+
+
+def test_api_spec_of_a_policy_still_starting_is_503(api, box, resetting):
+    """The web UI's Spec tab asks again every 5 s on a 503 "starting"; a reset while it boots is that, not a 502."""
+    box += _rows(("gr00t", "changh95/GR00T-N1.6-3B-p150", "policy", resetting))
+    box[0].health = "starting"
+    r = api.get("/api/robotics/spec", params={"model": resetting})
+    assert r.status_code == 503 and r.json()["error"]["code"] == "starting"
+    assert r.json()["error"]["message"] == "gr00t is still starting."
 
 
 # ------------------------------------------------------------------------------------------------ the reference server
