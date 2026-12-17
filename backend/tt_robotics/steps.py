@@ -80,8 +80,27 @@ BOARD_TTL = 4.0
 _board_cache: dict = {"at": 0.0, "data": None}
 
 
-def _serve_step(group: dict, row: dict) -> dict:
-    """A group's serve step from its board row (ready, booting, blocked, absent; ttcli.md D9)."""
+def requested_groups(recipe: dict) -> set[str]:
+    """The recipe's groups someone asked for: all of them once `demo up` ran in this home (run/state.json names the
+    recipe until `demo down`), else the reference stack's instances `serve --stack` started (run/stacks/<name>.json).
+    A group nobody asked for is not down when it does not serve: it was never started (tacit#9)."""
+    from . import stack
+    st = stack.read_state()
+    if st.get("recipe"):
+        return {g["name"] for g in recipe.get("groups", [])}
+    out = set(st.get("groups") or {})
+    if recipe.get("stack"):
+        from .robotics import stacks
+        try:
+            out |= set(stacks.read_record(stacks.load(recipe.get("stack_path") or recipe["stack"])).get("started") or {})
+        except (stacks.StackError, OSError):
+            pass
+    return out
+
+
+def _serve_step(group: dict, row: dict, requested: bool = True) -> dict:
+    """A group's serve step from its board row (ready, booting, blocked, absent; ttcli.md D9). A group nobody asked
+    for (`requested` false) that does not serve is idle and "Not started", whatever holds its chips."""
     target = recipes.serve_target(group)
     profile = group.get("profile")
     cli = commands.render_tt("serve", target, device_id=group["chips"], port=group["port"],
@@ -89,15 +108,20 @@ def _serve_step(group: dict, row: dict) -> dict:
     members = row.get("members") or []
     up = sum(1 for m in members if m.get("ready"))
     state = row.get("state", "absent")
+    status = BOARD_STATUS.get(state, "idle")
     summary = {"ready": f"{up} of {len(members)} answering", "booting": f"Booting · {up} of {len(members)} answering",
                "blocked": f"Blocked: {row.get('blocked_by', '')}", "absent": "Not serving"}.get(state, state)
+    if not requested and state in ("absent", "blocked"):
+        status = "idle"
+        summary = "Not started" + (f" · chip {group['chips']} runs {row['held_by']}" if row.get("held_by")
+                                   else f" · {row['blocked_by']}" if row.get("blocked_by") else "")
     if group.get("optional"):
         summary += " · optional"
     names = ", ".join(m["model"] for m in group["members"])
     out = step("serve", f"Serve {group.get('title', group['name']).lower()}", f"{names} on chip {group['chips']}.", cli,
                runs_on=f"chip:{group['chips']}" if len(group["chip_list"]) == 1 else f"chips:{group['chips']}",
-               status=BOARD_STATUS.get(state, "idle"), summary=summary, group=group["name"], bundle=group["bundle"],
-               state=state, optional=bool(group.get("optional")))
+               status=status, summary=summary, group=group["name"], bundle=group["bundle"],
+               state=state, optional=bool(group.get("optional")), requested=requested, held_by=row.get("held_by"))
     out["logs_command"] = commands.render_tt("model", "logs", target, follow=True)["command"]
     out["cancel_command"] = commands.render_tt("model", "stop", target)["command"]
     return out
@@ -119,7 +143,8 @@ async def _board(recipe: dict) -> dict:
 async def box_steps() -> list[dict]:
     recipe = recipes.load()
     rows = {g["name"]: g for g in (await _board(recipe))["groups"]}
-    return [_setup_step()] + [_serve_step(g, rows.get(g["name"], {})) for g in recipe.get("groups", [])]
+    asked = requested_groups(recipe)
+    return [_setup_step()] + [_serve_step(g, rows.get(g["name"], {}), g["name"] in asked) for g in recipe.get("groups", [])]
 
 
 # ------------------------------------------------------------------------------------------ skill

@@ -409,7 +409,16 @@ def test_the_box_pipeline_has_setup_then_one_serve_step_per_group(api, board_of)
     assert by["gr00t"]["optional"] is True and by["llm"]["optional"] is False
 
 
-def test_serve_steps_show_a_booting_group_as_running_and_a_blocked_one_as_failed(api, board_of, monkeypatch):  # noqa: F811
+@pytest.fixture()
+def demo_up():
+    """`demo up` ran in this home: run/state.json names the recipe, so every group of it was asked for."""
+    from tt_robotics import stack
+    stack.write_state({"recipe": "default", "groups": {}, "app": {}})
+    yield
+    stack.state_path().unlink(missing_ok=True)
+
+
+def test_serve_steps_show_a_booting_group_as_running_and_a_blocked_one_as_failed(api, board_of, demo_up, monkeypatch):  # noqa: F811
     from tt_robotics import board
     board_of["llm"] = ("tt-inference-server-qwen", [2])          # someone else holds chip 2
     real_get = board.Box.get
@@ -418,6 +427,55 @@ def test_serve_steps_show_a_booting_group_as_running_and_a_blocked_one_as_failed
     by = {s.get("group"): s for s in api.get("/api/pipeline").json()[1:]}
     assert (by["gr00t"]["status"], by["gr00t"]["summary"]) == ("running", "Booting · 0 of 1 answering · optional")
     assert (by["llm"]["status"], by["llm"]["summary"]) == ("failed", "Blocked: tt-inference-server-qwen (tt-inference-server-qwen) holds chip 2")
+    assert by["llm"]["requested"] is True
+
+
+@pytest.fixture()
+def only_xvla(monkeypatch):
+    """The box of tacit#9: X-VLA served alone with `tt robotics serve` on chip 0 (the vision group's chip), nothing
+    else runs and no reference model answers."""
+    from tt_robotics import board, steps
+    xvla = board.Container("tt-model-xvla-base-p150-default", True, [0], {"org.tenstorrent.tt-model": "changh95/xvla-base-p150"})
+    monkeypatch.setattr(board.Box, "containers", lambda self: [xvla])
+    monkeypatch.setattr(board.Box, "get", lambda self, url, timeout=2.0: (0, None))
+    monkeypatch.setattr(board.Box, "port_open", lambda self, host, port: False)
+    monkeypatch.setattr(steps, "_board_cache", {"at": 0.0, "data": None})
+
+
+def test_serve_steps_of_a_reference_app_nobody_started_are_not_started_not_down(api, only_xvla):  # noqa: F811
+    """tacit#9: without `demo up` the reference app's groups were never asked for. Their steps are idle, "Not started"
+    (and name what runs on a group's chip), not failed or down, and say `requested: false` so the UI shows no alarm."""
+    by = {s.get("group"): s for s in api.get("/api/pipeline").json()[1:]}
+    assert {g: (s["status"], s["state"], s["requested"], s["summary"]) for g, s in by.items()} == {
+        "vision": ("idle", "blocked", False, "Not started · chip 0 runs changh95/xvla-base-p150"),
+        "speech": ("idle", "absent", False, "Not started"),
+        "llm": ("idle", "absent", False, "Not started"),
+        "gr00t": ("idle", "absent", False, "Not started · optional")}
+    assert by["vision"]["held_by"] == "changh95/xvla-base-p150" and by["speech"]["held_by"] is None
+
+
+def test_serve_steps_are_down_again_once_demo_up_asked_for_them(api, only_xvla, demo_up):  # noqa: F811
+    by = {s.get("group"): s for s in api.get("/api/pipeline").json()[1:]}
+    assert {g: (s["status"], s["requested"], s["summary"]) for g, s in by.items()} == {
+        "vision": ("failed", True, "Blocked: tt-model-xvla-base-p150-default (changh95/xvla-base-p150) holds chip 0"),
+        "speech": ("idle", True, "Not serving"),
+        "llm": ("idle", True, "Not serving"),
+        "gr00t": ("idle", True, "Not serving · optional")}
+
+
+def test_a_group_serve_stack_started_is_asked_for_and_the_rest_is_not(api, only_xvla):  # noqa: F811
+    """`tt robotics serve --stack reference` records what it started (run/stacks/reference.json): those groups were asked
+    for, so one that stopped is down; the others of the recipe are still not started."""
+    record = config.RUN_DIR / "stacks" / "reference.json"
+    record.parent.mkdir(parents=True, exist_ok=True)
+    record.write_text(json.dumps({"started": {"speech": {"container": "tt-model-cohost-speech-blackhole-p150.speech"}}}))
+    try:
+        by = {s.get("group"): s for s in api.get("/api/pipeline").json()[1:]}
+    finally:
+        record.unlink()
+    assert {g: s["requested"] for g, s in by.items()} == {"vision": False, "speech": True, "llm": False, "gr00t": False}
+    assert (by["speech"]["status"], by["speech"]["summary"]) == ("idle", "Not serving")
+    assert (by["llm"]["status"], by["llm"]["summary"]) == ("idle", "Not started")
 
 
 def test_a_skill_pipeline_lists_seven_steps_with_the_robot_stub(api, monkeypatch):  # noqa: F811

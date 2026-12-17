@@ -17,7 +17,7 @@ import { isRoboticsPath, routeTitle } from '@/lib/routes'
 import { MONO_STATUS } from '@/components/step/status'
 import { usePageTitle } from './title'
 
-const HEALTH_DOT: Record<BoxHealth, StatusIndicatorState> = { ok: 'ready', degraded: 'progress', partial: 'progress', offline: 'error', loading: 'queued' }
+const HEALTH_DOT: Record<BoxHealth, StatusIndicatorState> = { ok: 'ready', degraded: 'progress', partial: 'progress', idle: 'cancelled', offline: 'error', loading: 'queued' }
 
 /** The header's one control (Open WebUI's model-selector slot): how many models answer, and where. */
 function BoxMenu() {

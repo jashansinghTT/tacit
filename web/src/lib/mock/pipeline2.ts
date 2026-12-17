@@ -10,6 +10,7 @@ import { MockHttpError } from './errors'
 import { samples } from './data'
 import * as robot from './robot2'
 import { groupName } from '../box'
+import { runningModels } from './robotics'
 
 export { MockHttpError } from './errors'
 
@@ -46,7 +47,8 @@ export function mockGr00tMode(): 'up' | 'booting' | 'down' {
   }
 }
 
-/** `localStorage['tt-robotics.mock.down']`: a group to take down (e.g. 'cohost-speech'), for a required group's outage. */
+/** `localStorage['tt-robotics.mock.down']`: a group to take down (e.g. 'cohost-speech'), for a required group's outage.
+ *  Before `demo up` (robotics 'empty' or 'xvla') it is the one group `serve --stack reference` started (tacit#9). */
 export function mockDownGroup(): string | null {
   try {
     return localStorage.getItem('tt-robotics.mock.down')
@@ -80,13 +82,19 @@ export function boxSteps(box: BoxStatus): PipelineStep[] {
     const argv = (c.serve_command ?? `tt serve ${target} --device-id ${c.id} --detach`).split(' ')
     // the board's state (main: ready, booting, blocked, absent); booting = our container runs, not ready yet
     const booting = c.group === 'gr00t' && mockGr00tMode() === 'booting'
-    const state = up === c.models.length ? 'ready' : booting || up ? 'booting' : 'absent'
+    // a group nobody asked for (`demo up` never ran) is not started; a robotics model may hold its chip (tacit#9)
+    const requested = c.requested !== false
+    const holder = requested ? undefined : runningModels().find((r) => r.chips.includes(c.id))
+    const state = !requested ? (holder ? 'blocked' : 'absent') : up === c.models.length ? 'ready' : booting || up ? 'booting' : 'absent'
+    const held = holder ? ` · chip ${c.id} runs ${holder.bundle}` : ''
     return step('serve', `Serve ${SERVE_TITLE[c.group] ?? groupName(c)}`, `${c.models.map((m) => m.name).join(', ')} on chip ${c.id}.`, { command: argv.join(' '), argv }, {
       runs_on: `chip:${c.id}`,
       status: state === 'ready' ? 'done' : state === 'booting' ? 'running' : 'idle',
-      summary: state === 'ready' ? `${up} of ${c.models.length} answering` : state === 'booting' ? `Booting · ${up} of ${c.models.length} answering` : 'Not serving',
+      summary: !requested ? `Not started${held}` : state === 'ready' ? `${up} of ${c.models.length} answering` : state === 'booting' ? `Booting · ${up} of ${c.models.length} answering` : 'Not serving',
       optional: OPTIONAL_GROUPS.has(c.group),
       state,
+      requested,
+      held_by: holder?.bundle ?? null,
       group: c.group,
       bundle: target,
       logs_command: renderTt(['model', 'logs', target], { follow: true }).command,
