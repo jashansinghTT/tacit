@@ -696,12 +696,15 @@ def test_demo_up_asks_before_anything_is_pulled_built_or_served(box, monkeypatch
     assert f"Refusing to serve an unverified bundle without confirmation: speech ({SPEECH})" in said
     assert "Serve it anyway: tt-robotics demo up --yes" in said
     assert "tt-robotics demo up --with-optional --yes" in " ".join(_invoke("demo", "up", "--with-optional").stderr.split())
+    res = _invoke("demo", "up", "--json")      # never asked with --json: refused, one document (the e2e 679.3 adds --yes)
+    assert res.exit_code == 2 and json.loads(res.stdout)["ok"] is False and called == []
     _asks(monkeypatch)
     res = runner.invoke(app, ["demo", "up"], input="n\n", env={"COLUMNS": "200"})
     assert res.exit_code == 0 and called == [] and "Nothing was served." in res.stderr
     assert _invoke("demo", "up", "--yes").exit_code == 0 and len(called) == 1
+    assert _invoke("demo", "up", "--yes", "--json").exit_code == 0 and len(called) == 2
     box.run("tt-model-cohost-speech-blackhole-p150.speech", [1], SPEECH, 21010, "cohost-speech-blackhole", "speech")
-    assert _invoke("demo", "up").exit_code == 0 and len(called) == 2           # it runs already: reused, nothing to ask
+    assert _invoke("demo", "up").exit_code == 0 and len(called) == 3           # it runs already: reused, nothing to ask
 
 
 def test_a_held_chip_is_refused_before_any_question_and_nothing_is_looked_up_for_nothing(box, monkeypatch):
