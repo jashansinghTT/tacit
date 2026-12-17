@@ -359,6 +359,72 @@ def test_ctrl_c_while_waiting_leaves_groups_it_found_running(monkeypatch):
     assert stack.read_state()["groups"]["vision"]["started_by_tt_robotics"] is False
 
 
+def test_ctrl_c_during_setup_after_the_models_are_up_stops_what_this_run_started():
+    box = FakeBox()
+    ui, out = recording_ui()
+
+    def setup(_ui):
+        raise KeyboardInterrupt                  # downloading the MediaPipe models
+
+    with pytest.raises(KeyboardInterrupt):
+        stack.up(box.recipe, ui, box=box, tt_model=TT, poll=0, build_vision=_build([]), wait=0.2, setup=setup)
+    said = out.getvalue()
+    assert "Ctrl-C: stopping what this run started (vision, speech, llm)" in said
+    assert box.items == [] and stack.read_state()["groups"] == {}
+    assert "Stopped. Nothing this run started is left running" in said
+
+
+def test_ctrl_c_while_the_app_starts_stops_the_app_and_the_models():
+    class SlowApp(FakeBox):
+        spawned = False
+
+        def spawn(self, argv, log, env=None):
+            self.spawned = True
+            return super().spawn(argv, log, env)
+
+        def get(self, url, timeout=board.PROBE_TIMEOUT):
+            if self.spawned and url.endswith("/api/health"):
+                raise KeyboardInterrupt             # waiting for the app to answer
+            return super().get(url, timeout)
+
+    box = SlowApp()
+    ui, out = recording_ui()
+    with pytest.raises(KeyboardInterrupt):
+        up(box, ui)
+    assert box.spawned and box.procs == {}                   # the app it spawned is gone
+    assert box.items == [] and stack.read_state()["groups"] == {}
+    assert "Stopped. Nothing this run started is left running" in out.getvalue()
+
+
+def test_ctrl_c_while_serving_the_optional_group_stops_it_and_the_stack():
+    class InterruptedServe(FakeBox):
+        def run(self, argv, log, env=None):
+            if argv[1] == "serve":
+                super().run(argv, log, env)              # its container is up
+                raise KeyboardInterrupt
+            return super().run(argv, log, env)
+
+    box = InterruptedServe()
+    ui, out = recording_ui()
+    with pytest.raises(KeyboardInterrupt):
+        up(box, ui, with_optional=True)
+    assert "Ctrl-C: stopping what this run started (vision, speech, llm, gr00t)" in out.getvalue()
+    assert box.stopped() == ["changh95/GR00T-N1.7-3B-p150"]
+    assert box.items == [] and stack.read_state()["groups"] == {}
+
+
+def test_ctrl_c_before_anything_is_pulled_says_nothing_was_started():
+    box = FakeBox().fresh(free_gb=400)
+    ui, out = recording_ui()
+
+    def ask(_p):
+        raise KeyboardInterrupt
+
+    with pytest.raises(KeyboardInterrupt):
+        up(box, ui, confirm=ask)
+    assert box.runs == [] and "Stopped. Nothing was pulled, built or served." in out.getvalue()
+
+
 def test_ctrl_c_while_pulling_serves_nothing_and_says_how_to_go_on():
     class InterruptedPull(FakeBox):
         def run(self, argv, log, env=None):

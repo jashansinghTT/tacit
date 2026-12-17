@@ -16,6 +16,7 @@ import re
 import signal
 import sys
 import time
+from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Callable
 
@@ -284,13 +285,17 @@ def start_app(box: board.Box, host: str, port: int | None, default_port: int, wa
     pid = box.spawn([sys.executable, "-m", "tt_robotics.cli", "demo", "serve", "--port", str(chosen)], log, env=env)
     url = f"http://{host}:{chosen}"
     t0 = time.monotonic()
-    while time.monotonic() - t0 < wait:
-        code, body = box.get(f"{url}/api/health", timeout=1.0)
-        if code == 200 and isinstance(body, dict) and body.get("home") == str(config.HOME):
-            return {"pid": pid, "port": chosen, "url": url}
-        if not box.alive(pid):
-            break
-        time.sleep(0.25)
+    try:
+        while time.monotonic() - t0 < wait:
+            code, body = box.get(f"{url}/api/health", timeout=1.0)
+            if code == 200 and isinstance(body, dict) and body.get("home") == str(config.HOME):
+                return {"pid": pid, "port": chosen, "url": url}
+            if not box.alive(pid):
+                break
+            time.sleep(0.25)
+    except KeyboardInterrupt:   # it runs in its own session, so the Ctrl-C did not reach it: nothing has it on record yet
+        box.kill(pid)
+        raise
     tail = [ln for ln in log.read_text(errors="replace").splitlines() if ln.strip()] if log.exists() else []
     box.kill(pid)
     raise Failure("The app did not start", evidence=tail[-1][:300] if tail else "", log_path=str(log),
@@ -353,6 +358,18 @@ def _stop_group(box: board.Box, tt_model: str, group: dict, target: str | None =
     return box.run([tt_model, "stop", target or recipes.serve_target(group)], config.LOGS_DIR / "serve.log")
 
 
+@dataclass
+class _Run:
+    """What one `up` has started so far, for its Ctrl-C handler (`_interrupted`)."""
+    box: board.Box
+    by_name: dict
+    tt_model: str | None = None
+    st: dict = field(default_factory=lambda: {"groups": {}})
+    groups: list[str] = field(default_factory=list)   # recorded in state.json before tt-model was asked to start them
+    pulling: bool = False                              # pulls or the vision build began
+    app: bool = False                                  # this run started the app
+
+
 def up(recipe: dict, ui: Ui, *, port: int | None = None, wait: float = 1800.0, box: board.Box | None = None,
        tt_model: str | None = None, build_vision: Callable[[dict, Ui], dict] | None = None, poll: float = 5.0,
        setup: Callable[[Ui], object] | None = None, with_optional: bool = False,
@@ -364,15 +381,27 @@ def up(recipe: dict, ui: Ui, *, port: int | None = None, wait: float = 1800.0, b
     Before anything is pulled, built or served, what the absent groups still download and write is stated and checked
     against the free space (`disk.plan`), and `confirm(plan)` is asked; False raises Declined. Without `confirm` a run
     that downloads or writes anything is refused (nothing can ask). Bundles tt-model has not pulled are pulled, with
-    their weights, before the deploy."""
-    box = box or board.Box()
-    by_name = {g["name"]: g for g in recipe.get("groups", [])}
+    their weights, before the deploy. Ctrl-C at any point stops what this run started, and says so (`_interrupted`)."""
+    run = _Run(box or board.Box(), {g["name"]: g for g in recipe.get("groups", [])}, tt_model)
+    try:
+        return _up(recipe, ui, run, port=port, wait=wait, build_vision=build_vision, poll=poll, setup=setup,
+                   with_optional=with_optional, confirm=confirm)
+    except KeyboardInterrupt:
+        _interrupted(run, ui)
+        raise
+
+
+def _up(recipe: dict, ui: Ui, run: _Run, *, port: int | None, wait: float, build_vision: Callable[[dict, Ui], dict] | None,
+        poll: float, setup: Callable[[Ui], object] | None, with_optional: bool,
+        confirm: Callable[[disk.Plan], bool] | None) -> dict:
+    """`up`, keeping `run` current: the state it writes, the groups it recorded, the app it started."""
+    box, by_name, tt_model = run.box, run.by_name, run.tt_model
     st = read_state()
     if st.get("recipe") and st.get("recipe") != recipe["name"] and any(v.get("started_by_tt_robotics") for v in st.get("groups", {}).values()):
         raise Failure(f"TT-Robotics is running recipe {st['recipe']}", consequence="Nothing was started.",
                       actions=[f"Stop it first: {stop_hint()}", f"Or keep it: {start_hint()} --recipe {st['recipe']}"])
     groups = {n: g for n, g in st.get("groups", {}).items() if n in by_name or g.get("started_by_tt_robotics")}
-    st = {"recipe": recipe["name"], "recipe_path": recipe["path"], "groups": groups, "app": st.get("app", {})}
+    st = run.st = {"recipe": recipe["name"], "recipe_path": recipe["path"], "groups": groups, "app": st.get("app", {})}
     with ui.step(f"recipe {recipe['name']} · {len(by_name)} groups") as s:
         b = board.read(recipe, box, st)
         s.detail = ", ".join(f"{g['name']} {g['state']}" for g in b["groups"])
@@ -427,23 +456,20 @@ def up(recipe: dict, ui: Ui, *, port: int | None = None, wait: float = 1800.0, b
         if tt_model is None:
             from .cli import tt_model as ttm
             with ui.step("tt-model with the co-host runtime and deploy") as s:
-                tt_model = str(ttm.require_cohost(deploy=any(g.get("stack_instance") for g in absent)))
+                tt_model = run.tt_model = str(ttm.require_cohost(deploy=any(g.get("stack_instance") for g in absent)))
                 s.detail = tilde(tt_model)
         log = config.LOGS_DIR / "serve.log"
         plan = _check_disk(recipe, absent, box, tt_model, ui, confirm)
         pulls = {n.group: n for n in plan.to_pull}
-        try:
-            for g in absent:
-                if g.get("source") == "local":
-                    if build_vision is None:
-                        from .cli import vision
-                        build_vision = lambda grp, u: vision.build(grp, u, checked_tt_model=tt_model)  # noqa: E731 - shown above
-                    build_vision(g, ui)
-                elif g["name"] in pulls:
-                    _pull(box, tt_model, pulls[g["name"]], log, ui)
-        except KeyboardInterrupt:
-            ui.say(f"Stopped before anything was served; what was downloaded stays. Go on: {start_hint()}", "warning")
-            raise
+        run.pulling = True
+        for g in absent:
+            if g.get("source") == "local":
+                if build_vision is None:
+                    from .cli import vision
+                    build_vision = lambda grp, u: vision.build(grp, u, checked_tt_model=tt_model)  # noqa: E731 - shown above
+                build_vision(g, ui)
+            elif g["name"] in pulls:
+                _pull(box, tt_model, pulls[g["name"]], log, ui)
         in_stack = [g for g in absent if g.get("stack_instance")]
         if in_stack:
             from .robotics import stacks
@@ -459,38 +485,38 @@ def up(recipe: dict, ui: Ui, *, port: int | None = None, wait: float = 1800.0, b
                     for name in names:   # recorded first: what a run stopped half-way leaves, `demo down` stops
                         st["groups"][name] = {"container": by_name[name]["container"], "started_by_tt_robotics": True,
                                               "stack_instance": by_name[name]["stack_instance"], "started_at": time.time()}
+                    run.groups += names
                     write_state(st)
-                    try:
-                        with ui.step(f"serve {', '.join(names)} (tt-model deploy up {tilde(recipe['stack_path'])})") as s:
-                            st_file = stacks.render(stacks.load(recipe["stack_path"]), [g["stack_instance"] for g in in_stack],
-                                                    config.RUN_DIR / "stacks" / f"{recipe.get('stack_name', 'stack')}.up.yaml")
-                            mark = log.stat().st_size if log.exists() else 0
-                            rc = box.run([tt_model, "deploy", "up", str(st_file)], log)
-                            if rc == 0:
-                                started += names
-                                s.detail = "every instance ready"
-                            else:
-                                lines = log_since(log, mark)
-                                failed = stacks._failed_instances(lines, names) or names
-                                rolled_back = names
-                                evidence, missing = first_error(lines, names), _not_pulled(lines)
-                                for name in names:          # tt-model stopped what its deploy started
-                                    st["groups"].pop(name, None)
-                                s.detail = f"tt-model deploy up failed for {', '.join(failed)}; it stopped what it started"
-                    except KeyboardInterrupt:
-                        _interrupted(box, tt_model, by_name, st, names, ui)
-                        raise
+                    with ui.step(f"serve {', '.join(names)} (tt-model deploy up {tilde(recipe['stack_path'])})") as s:
+                        st_file = stacks.render(stacks.load(recipe["stack_path"]), [g["stack_instance"] for g in in_stack],
+                                                config.RUN_DIR / "stacks" / f"{recipe.get('stack_name', 'stack')}.up.yaml")
+                        mark = log.stat().st_size if log.exists() else 0
+                        rc = box.run([tt_model, "deploy", "up", str(st_file)], log)
+                        if rc == 0:
+                            started += names
+                            s.detail = "every instance ready"
+                        else:
+                            lines = log_since(log, mark)
+                            failed = stacks._failed_instances(lines, names) or names
+                            rolled_back = names
+                            evidence, missing = first_error(lines, names), _not_pulled(lines)
+                            for name in names:          # tt-model stopped what its deploy started
+                                st["groups"].pop(name, None)
+                            s.detail = f"tt-model deploy up failed for {', '.join(failed)}; it stopped what it started"
             except stacks.StackError as e:
                 raise Failure(str(e), detail=e.detail, consequence="Nothing was started for the stack.",
                               actions=[f"See who holds what: {prog()} status", f"Then: {start_hint()}"], code=1) from None
             write_state(st)
         for g in [g for g in absent if not g.get("stack_instance")]:   # optional, asked for: served, not waited for
+            st["groups"][g["name"]] = {"container": g["container"], "started_by_tt_robotics": True,   # recorded first too
+                                       "target": recipes.serve_target(g), "started_at": time.time()}
+            run.groups.append(g["name"])
+            write_state(st)
             rc = box.run(serve_argv(tt_model, g), log)
             if rc == 0:
                 started.append(g["name"])
-                st["groups"][g["name"]] = {"container": g["container"], "started_by_tt_robotics": True,
-                                           "target": recipes.serve_target(g), "started_at": time.time()}
             else:
+                st["groups"].pop(g["name"], None)
                 ui.note(f"{g['name']} (optional) did not start: tt-model serve exited {rc}; see {tilde(log)}")
             write_state(st)
     else:
@@ -500,24 +526,19 @@ def up(recipe: dict, ui: Ui, *, port: int | None = None, wait: float = 1800.0, b
     waiting = {g["name"] for g in b["groups"] if g["state"] == "booting" and not g["optional"]} | \
         {n for n in started if not by_name[n]["optional"]}
     t0 = time.monotonic()
-    try:
-        while waiting and time.monotonic() - t0 < wait:
-            now = board.read({**recipe, "groups": [by_name[n] for n in waiting]}, box, st)
-            for g in now["groups"]:
-                if g["state"] == "ready":
-                    waiting.discard(g["name"])
-                    ui.row("✓", f"{g['name']:<7} chip {','.join(map(str, g['chips']))}  ready", "success", time.monotonic() - t0)
-                elif g["state"] in ("absent", "blocked"):
-                    waiting.discard(g["name"])
-                    failed.append(g["name"])
-                    ui.row("✗", f"{g['name']:<7} chip {','.join(map(str, g['chips']))}  {g['state']}"
-                           + (f": {g['blocked_by']}" if g.get("blocked_by") else " (its container stopped)"), "error")
-            if waiting:
-                time.sleep(poll)
-    except KeyboardInterrupt:   # every group this run started, the ready ones too: Ctrl-C stops what this run started
-        _interrupted(box, tt_model, by_name, st,
-                     [n for n in attempted if st["groups"].get(n, {}).get("started_by_tt_robotics")], ui)
-        raise
+    while waiting and time.monotonic() - t0 < wait:
+        now = board.read({**recipe, "groups": [by_name[n] for n in waiting]}, box, st)
+        for g in now["groups"]:
+            if g["state"] == "ready":
+                waiting.discard(g["name"])
+                ui.row("✓", f"{g['name']:<7} chip {','.join(map(str, g['chips']))}  ready", "success", time.monotonic() - t0)
+            elif g["state"] in ("absent", "blocked"):
+                waiting.discard(g["name"])
+                failed.append(g["name"])
+                ui.row("✗", f"{g['name']:<7} chip {','.join(map(str, g['chips']))}  {g['state']}"
+                       + (f": {g['blocked_by']}" if g.get("blocked_by") else " (its container stopped)"), "error")
+        if waiting:
+            time.sleep(poll)
     timed_out = sorted(waiting)
     for n in timed_out:
         ui.row("✗", f"{n:<7} chip {by_name[n]['chips']}  not ready after {elapsed(wait)}", "error")
@@ -566,6 +587,7 @@ def up(recipe: dict, ui: Ui, *, port: int | None = None, wait: float = 1800.0, b
             info = start_app(box, recipe.get("host", "127.0.0.1"), port, int(recipe.get("app_port", 8710)))
             s.detail = info["url"]
         st["app"] = {"started_by_tt_robotics": True, "pid": info["pid"], "port": info["port"], "url": info["url"]}
+        run.app = True
         url = info["url"]
         if web_note():
             ui.say(web_note(), "warning")
@@ -631,22 +653,48 @@ def _rollback(box: board.Box, tt_model: str | None, by_name: dict, st: dict, nam
     return stopped
 
 
-def _interrupted(box: board.Box, tt_model: str | None, by_name: dict, st: dict, names: list[str], ui: Ui) -> None:
-    """Ctrl-C while groups this run started were coming up. tt-model's `deploy up` got the same Ctrl-C and was stopped
-    with this run before it could stop them, so they are stopped here; state.json still names them until each is
-    stopped, so a second Ctrl-C leaves them to `demo down`, and the last line names what it left."""
-    if names:
-        ui.say(f"Ctrl-C: stopping what this run started ({', '.join(names)}); Ctrl-C again leaves them running.",
-               "warning")
-        try:
-            _rollback(box, tt_model, by_name, st, names, ui, only_live=False)
-        except KeyboardInterrupt:
-            write_state(st)     # what stopped before the second Ctrl-C, if its own write was cut short
-    left = [n for n in names if n in st["groups"]]
+def _interrupted(run: _Run, ui: Ui) -> None:
+    """Ctrl-C during `up`: stop what this run started and say what is left, whatever step it was in. That is the app it
+    started and each group it recorded and has not stopped (tt-model's `deploy up` got the same Ctrl-C and was
+    stopped with this run before it could stop them; a start under way may land, so each is stopped, answering yet or
+    not). A second Ctrl-C leaves the rest to `demo down`, and the last line names them."""
+    _clear_echo(ui)
+    st = run.st
+    names = [n for n in run.groups if st["groups"].get(n, {}).get("started_by_tt_robotics")]
+    app = run.app and bool(st.get("app"))
+    if not names and not app:
+        if run.groups:      # tt-model or this run's failure path stopped them already
+            ui.say(f"Stopped. Nothing this run started is left running; {start_hint()} starts again.")
+        elif run.pulling:
+            ui.say(f"Stopped before anything was served; what was downloaded stays. Go on: {start_hint()}", "warning")
+        else:
+            ui.say("Stopped. Nothing was pulled, built or served.")
+        return
+    ui.say(f"Ctrl-C: stopping what this run started ({', '.join((['the app'] if app else []) + names)}); "
+           "Ctrl-C again leaves them running.", "warning")
+    try:
+        if app:
+            res = stop_app(run.box)
+            ok = res == "stopped" or res.startswith("not running")
+            ui.row("✓" if ok else "✗", f"{'app':<7} {'stopped (this run started it)' if ok else res}", "muted" if ok else "error")
+            if ok:
+                st["app"] = {}
+                write_state(st)
+        _rollback(run.box, run.tt_model, run.by_name, st, names, ui, only_live=False)
+    except KeyboardInterrupt:
+        _clear_echo(ui)
+        write_state(st)     # what stopped before the second Ctrl-C, if its own write was cut short
+    left = (["the app"] if app and st.get("app") else []) + [n for n in names if n in st["groups"]]
     if left:
         ui.say(f"Left running: {', '.join(left)}. Stop them: {stop_hint()}", "warning")
     else:
         ui.say(f"Stopped. Nothing this run started is left running; {start_hint()} starts again.")
+
+
+def _clear_echo(ui: Ui) -> None:
+    """Start the line again: the terminal echoed ^C where the cursor was (a no-op when stderr is not a terminal)."""
+    from rich.control import Control, ControlType
+    ui.console.control(Control((ControlType.CARRIAGE_RETURN,), (ControlType.ERASE_IN_LINE, 2)))
 
 
 def _check_disk(recipe: dict, groups: list[dict], box: board.Box, tt_model: str, ui: Ui,

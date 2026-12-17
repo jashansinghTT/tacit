@@ -51,11 +51,16 @@ without the `robot` extra).
 6. If a group does not come up, tt-model **stops every group that deploy started**, and `up` stops any group this
    run started that still does not answer; groups that were already running stay. The card names the group that
    failed and quotes the first error tt-model wrote to `logs/serve.log`. The app is not started. Exit 1.
-   Ctrl-C while the groups start stops what this run started (`tt-model deploy down`); a second Ctrl-C leaves them, and
-   `down` stops them later. Exit 130.
 7. Runs `tt-robotics demo setup` if the MediaPipe models or sample videos are missing.
 8. **Starts the app** detached: `python -m tt_robotics.cli demo serve --port P` on 127.0.0.1, waiting up to 90 s for
    `/api/health` to answer for this home.
+
+**Ctrl-C** (exit 130). From step 4's deploy on, at any step, `up` stops what this run started: each group it recorded,
+ready or not (`tt-model deploy down`; `tt-model stop` for an optional one), and the app if it started it. Groups that
+were running before are left. Each group leaves `run/state.json` as it stops, so a second Ctrl-C leaves the rest, the
+last line names them, and `down` stops them later; otherwise the last line is "Stopped. Nothing this run started is
+left running". Before the deploy (at the question, or while pulling) nothing has been served: Ctrl-C says so, and what
+was downloaded stays.
 
 **The port.** With `--port N` the app listens on N, and `up` refuses (exit 1, "Port N is in use") if something answers
 there; models are left running. Without it the app takes 8710 or the next free port up to 8729. Never beside the app of

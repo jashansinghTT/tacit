@@ -73,9 +73,13 @@ When a group does not come up, the card quotes the first error tt-model wrote to
 its hints are ones that work as typed: the `tt model pull` line for a bundle tt-model says is not pulled, the log to
 read, and `tt model logs` only for a model whose container still runs.
 
-Ctrl-C while the models start stops what this run started (each with `tt-model deploy down`) and says so; a second
-Ctrl-C leaves them running and `demo down` stops them later, because `demo up` records each group before it starts it.
-Ctrl-C while it downloads starts nothing; what was downloaded stays, and the next `demo up` goes on from there.
+Ctrl-C once the models are being served stops what this run started, whatever step `demo up` is in (the models
+starting, the setup downloads after them, the app starting): each group it served, ready or not (`tt-model deploy
+down`), and its app. The last line says "Stopped. Nothing this run started is left running". A second Ctrl-C leaves
+the rest running and the last line names them with `tt robotics demo down`, which stops them later, because `demo up`
+records each group before it starts it. Groups that were running before `demo up` are never stopped. Ctrl-C while it
+downloads starts nothing; what was downloaded stays, and the next `demo up` goes on from there. Ctrl-C at the question
+starts nothing either. Each of these exits 130.
 
 GR00T N1.7 on chip 3 is optional and only served with `--with-optional`. On a QuietBox 2 it stalls while loading
 (December 2026), and here chip 3 served X-VLA, so `demo up` left it out and said why.
