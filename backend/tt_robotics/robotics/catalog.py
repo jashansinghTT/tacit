@@ -38,6 +38,15 @@ SYSFS = Path("/sys/class/tenstorrent")
 #: The robotics bundles tt's catalog had on 2026-12-10, used only with a tt that reports no pipeline_tag.
 KNOWN_POLICIES = ("changh95/GR00T-N1.5-3B-p150", "changh95/GR00T-N1.6-3B-p150", "changh95/GR00T-N1.7-3B-p150",
                   "changh95/RLDX-1-PT-IMG-p150", "changh95/RLDX-1-PT-p150", "changh95/xvla-base-p150")
+#: The robot policy that hints and examples name: verified, and it serves end to end on a QuietBox 2 (from nothing in
+#: about 2 minutes, then spec, check and bench; tacit#6).
+EXAMPLE_POLICY = "changh95/xvla-base-p150"
+#: Bundles that never become ready on a device config, with what happens, by config: `list` marks them "never ready"
+#: there, `serve` says so before it starts one, and no hint or example names them there (tacit#6). The GR00T bundles
+#: on QuietBox 2s, 2026-12-10 and again 2026-12-16: image and weights come down, then the server stops logging while
+#: one CPU thread spins, for as long as anyone waited (12 minutes).
+KNOWN_ISSUES = {"p300x2": {m: "stalls while loading and never reports ready" for m in (
+    "changh95/GR00T-N1.5-3B-p150", "changh95/GR00T-N1.6-3B-p150", "changh95/GR00T-N1.7-3B-p150")}}
 #: Recipe member roles that make a model a perception model.
 PERCEPTION_ROLES = frozenset({"hands", "gaze", "objects", "geometry", "stt"})
 # tt's device configs by (board family, number of boards), as tt maps a tt-smi snapshot (inference_server.py).
@@ -67,6 +76,7 @@ class ModelRow:
     source: str                  # tt's source: HuggingFace, local, tt-inference-server, or "recipe"
     size_gb: float | None
     command: str                 # how to serve it
+    known_issue: str | None = None   # why it does not serve on this box today (KNOWN_ISSUES), else None
 
     def to_dict(self) -> dict:
         return asdict(self)
@@ -110,6 +120,17 @@ def device_config(root: Path | None = None) -> str | None:
     if len(families) != 1:
         return None
     return _BOARDS.get((families.pop(), len(boards)))
+
+
+def known_issue(model_id: str, device: str | None = None) -> str | None:
+    """Why a bundle does not serve on this box's device config (KNOWN_ISSUES), or None."""
+    return KNOWN_ISSUES.get(device if device is not None else device_config() or "", {}).get(model_id)
+
+
+def example_policy(device: str | None = None) -> str:
+    """The robot policy to name in a hint on this box: EXAMPLE_POLICY, else the first known one with no known issue
+    here."""
+    return next((m for m in (EXAMPLE_POLICY, *KNOWN_POLICIES) if known_issue(m, device) is None), EXAMPLE_POLICY)
 
 
 # -------------------------------------------------------------------------------------------- tt
@@ -225,11 +246,12 @@ def _merge(rows: list[dict]) -> dict:
     return {**first, "cached": any(r.get("cached") for r in rows), "verified": any(r.get("verified") for r in rows), "_size": size}
 
 
-def _row(r: dict, role: str, name: str, runs_here: bool | None) -> ModelRow:
+def _row(r: dict, role: str, name: str, runs_here: bool | None, here: str | None = None) -> ModelRow:
     return ModelRow(id=r["name"], name=name, role=role, hardware=list(r.get("hardware") or []), runs_here=runs_here,
                     cached=bool(r.get("cached")), verified=bool(r.get("verified")), source=str(r.get("source") or ""),
                     size_gb=round(r["_size"] / 1e9, 1) if r.get("_size") else None,
-                    command=commands.render_robotics("serve", r["name"])["command"])
+                    command=commands.render_robotics("serve", r["name"])["command"],
+                    known_issue=known_issue(r["name"], here or ""))
 
 
 def _by_id(models: list) -> dict[str, list[dict]]:
@@ -284,8 +306,9 @@ def list_models(all: bool = False, cached: bool = False, refresh: bool = False) 
         except CatalogError:
             here = None
     runs = (lambda i: True) if not all else (lambda i: (i in here) if here is not None else None)
+    box = device_config()   # what does not serve on this box is marked, with --all too
     policies, tagged = _policy_ids(by_id)
-    rows = [_row(_merge(by_id[i]), "policy", display_name(i), runs(i)) for i in policies]
+    rows = [_row(_merge(by_id[i]), "policy", display_name(i), runs(i), box) for i in policies]
     rows.sort(key=lambda m: m.id.lower())
     try:
         perception = perception_models()
@@ -294,7 +317,7 @@ def list_models(all: bool = False, cached: bool = False, refresh: bool = False) 
     for model_id, name in perception:
         group = by_id.get(model_id)
         if group:
-            rows.append(_row(_merge(group), "perception", name, runs(model_id)))
+            rows.append(_row(_merge(group), "perception", name, runs(model_id), box))
     if cached:
         rows = [m for m in rows if m.cached]
     return Listing(models=rows, device=payload.get("device"), argv=argv, fetched_at=fetched_at, stale=error is not None,

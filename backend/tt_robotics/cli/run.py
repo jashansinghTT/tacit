@@ -31,7 +31,8 @@ JOB_ID = re.compile(r"^job_[0-9a-z]+$")
 
 
 def print_listing(listing, show_runs_here: bool) -> None:
-    """The rows as a fixed-width table on stdout; verified and unverified bundles look different."""
+    """The rows as a fixed-width table on stdout; verified and unverified bundles look different, and one that never
+    becomes ready on this box says so (tacit#6)."""
     from rich.console import Console
     from rich.text import Text
     con = Console(highlight=False, soft_wrap=True)
@@ -40,7 +41,8 @@ def print_listing(listing, show_runs_here: bool) -> None:
     for m in listing.models:
         cells = [(m.id, ""), (m.name, ""), (m.role, "cyan" if m.role == "policy" else ""), (",".join(m.hardware) or "-", ""),
                  ("yes" if m.cached else "no", "" if m.cached else "dim"),
-                 ("✓ verified" if m.verified else "unverified", "green" if m.verified else "yellow")]
+                 ("! never ready" if m.known_issue else "✓ verified" if m.verified else "unverified",
+                  "yellow" if m.known_issue or not m.verified else "green")]
         if show_runs_here:
             cells.append(({True: "yes", False: "no", None: "?"}[m.runs_here], ""))
         rows.append(cells)
@@ -53,6 +55,26 @@ def print_listing(listing, show_runs_here: bool) -> None:
             if i < len(r) - 1:
                 line.append("  ")
         con.print(line)
+
+
+def _known_issues(models) -> dict[str, list[str]]:
+    """{what happens: the names of the rows it happens to}, in list order."""
+    out: dict[str, list[str]] = {}
+    for m in models:
+        if m.known_issue:
+            out.setdefault(m.known_issue, []).append(m.name)
+    return out
+
+
+def _and(names: list[str]) -> str:
+    return names[0] if len(names) == 1 else f"{', '.join(names[:-1])} and {names[-1]}"
+
+
+def _plural(why: str, n: int) -> str:
+    """`stalls while loading and never reports ready` said of several: `stall … never report ready`."""
+    if n == 1:
+        return why
+    return " ".join(w[:-1] if w in ("stalls", "reports", "fails", "hangs", "loads") else w for w in why.split())
 
 
 def _tt_failure(out: str, code: int, argv: list[str], said: list[str] | None = None) -> Failure:
@@ -471,6 +493,10 @@ def register(app: typer.Typer) -> None:
                 ui.say(f"→ Every device: {prog()} list --all")
             return
         print_listing(listing, show_runs_here=all_)
+        for why, names in _known_issues(listing.models).items():
+            ui.say(f"! never ready: {_and(names)} {'is' if len(names) == 1 else 'are'} verified, but on this box "
+                   f"({catalog.device_config()}) {'it' if len(names) == 1 else 'they'} {_plural(why, len(names))}. "
+                   f"A policy that does: {prog()} serve {catalog.example_policy()}", "warning")
         if listing.by_id:
             ui.note("This tt reports no pipeline_tag: robot policies are matched by the ids TT-Robotics knows (update tt).")
         if any(not m.verified for m in listing.models):
@@ -483,7 +509,7 @@ def register(app: typer.Typer) -> None:
     def serve_(
         ctx: typer.Context,
         model: str = typer.Argument(None, metavar="[MODEL]",
-                                    help="A model from `list` (a bundle id such as changh95/GR00T-N1.6-3B-p150), a tt catalog "
+                                    help="A model from `list` (a bundle id such as changh95/xvla-base-p150), a tt catalog "
                                          "name, or a local package's tt_kernel_manifest.json."),
         stack: str = typer.Option(None, "--stack", help="Serve a stack instead: a built-in one by name (reference, "
                                                        "policy-perception), or a tt-model deployment file."),
@@ -548,6 +574,10 @@ def register(app: typer.Typer) -> None:
             raise typer.Exit(1)
         if not json_out:
             ui.row("✓", f"preflight  {pf['summary']}", "success")
+            if pf.get("known_issue"):   # not refused (it may be fixed since), but never handed out blind (tacit#6)
+                from ..robotics import catalog
+                ui.say(f"! {model} {pf['known_issue']} on this box ({catalog.device_config()}) so far. "
+                       f"A policy that does: {prog()} serve {catalog.example_policy()}", "warning")
         # tt serve gets what was typed (676.5); the preflight adds --device-id only when tt-model's own pick is held
         # by something it cannot see (a process outside docker)
         argv = serving.serve_argv(model, device_id=device_id if device_id is not None else (pf["adds"][1] if pf["adds"] else None),

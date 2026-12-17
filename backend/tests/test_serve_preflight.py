@@ -241,3 +241,30 @@ def test_one_holder_of_both_the_chip_and_the_port_is_named_once(tt, monkeypatch)
     pf = serving.preflight(XVLA, device_id=3, port=20005)                # a free port is kept in the suggestion
     assert pf["error"]["actions"][-1] == {"label": "Or let serve pick a free chip", "kind": "command",
                                           "command": f"tt robotics serve {XVLA} --port 20005"}
+
+
+# ---------------------------------------------------------------------------------------- known issues (tacit#6)
+def test_a_bundle_that_never_becomes_ready_here_is_said_before_tt_runs(tt, monkeypatch):
+    """tacit#6, Nate #3: GR00T N1.6 never finishes loading on a QuietBox 2. Serving it is not refused (it may be fixed
+    since), but the line before tt runs says so and names a policy that does become ready; X-VLA gets no such line."""
+    monkeypatch.setenv("TT_ROBOTICS_HW", "p300x2")
+    _box(monkeypatch)
+    gr00t = "changh95/GR00T-N1.6-3B-p150"
+    assert serving.preflight(gr00t)["known_issue"] == "stalls while loading and never reports ready"
+    assert serving.preflight(XVLA)["known_issue"] is None
+    res = _invoke("serve", gr00t, "--dry-run")
+    said = " ".join(res.stderr.split())
+    assert res.exit_code == 0 and tt() == [["serve", gr00t, "--dry-run"]]
+    assert (f"! {gr00t} stalls while loading and never reports ready on this box (p300x2) so far. "
+            f"A policy that does: tt-robotics serve {XVLA}") in said
+    assert said.index("✓ preflight") < said.index(f"! {gr00t}") < said.index("Running: tt serve")
+    assert "never reports ready" not in _invoke("serve", XVLA, "--dry-run").stderr
+    monkeypatch.setenv("TT_ROBOTICS_HW", "p150")                          # another board: nothing to say
+    assert serving.preflight(gr00t)["known_issue"] is None
+
+
+def test_the_serve_and_finetune_help_name_a_policy_that_becomes_ready_on_a_quietbox_2():
+    """tacit#6: the help's examples were GR00T N1.6 (serve's MODEL and finetune's)."""
+    for verb in ("serve", "finetune"):
+        res = runner.invoke(app, [verb, "--help"], env={"COLUMNS": "300"})
+        assert res.exit_code == 0 and "changh95/xvla-base-p150" in res.stdout and "GR00T" not in res.stdout, verb

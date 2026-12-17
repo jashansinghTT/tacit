@@ -20,7 +20,8 @@ from tt_robotics.robotics import api as robotics_api
 from tt_robotics.robotics import catalog
 
 FIXTURE = Path(__file__).parent / "fixtures" / "tt-model-list-p300x2.json"
-ROW_KEYS = {"id", "name", "role", "hardware", "runs_here", "cached", "verified", "source", "size_gb", "command"}
+ROW_KEYS = {"id", "name", "role", "hardware", "runs_here", "cached", "verified", "source", "size_gb", "command", "known_issue"}
+STALLS = "stalls while loading and never reports ready"
 runner = CliRunner()
 
 
@@ -255,7 +256,8 @@ def test_list_json_is_the_listing_and_nothing_else_on_stdout(tt):
     g = next(m for m in out["models"] if m["id"] == "changh95/GR00T-N1.6-3B-p150")
     assert g == {"id": "changh95/GR00T-N1.6-3B-p150", "name": "GR00T N1.6 3B", "role": "policy", "hardware": ["p150"],
                  "runs_here": True, "cached": False, "verified": True, "source": "HuggingFace", "size_gb": None,
-                 "command": "tt robotics serve changh95/GR00T-N1.6-3B-p150"}
+                 "command": "tt robotics serve changh95/GR00T-N1.6-3B-p150", "known_issue": STALLS}
+    assert next(m for m in out["models"] if m["id"] == "changh95/xvla-base-p150")["known_issue"] is None
 
 
 def test_list_table_marks_verified_and_unverified_differently_and_says_where_it_came_from(tt):
@@ -264,10 +266,40 @@ def test_list_table_marks_verified_and_unverified_differently_and_says_where_it_
     lines = res.stdout.splitlines()
     assert lines[0].split() == ["MODEL", "NAME", "ROLE", "HARDWARE", "CACHED", "VERIFIED"]
     speech = next(ln for ln in lines if ln.startswith("jashansinghTT/cohost-speech-blackhole"))
-    gr00t = next(ln for ln in lines if ln.startswith("changh95/GR00T-N1.6-3B-p150"))
-    assert speech.endswith("unverified") and gr00t.endswith("✓ verified")
+    xvla = next(ln for ln in lines if ln.startswith("changh95/xvla-base-p150"))
+    assert speech.endswith("unverified") and xvla.endswith("✓ verified")
     assert "asks for confirmation before it serves" in res.stderr and "→ Serve one: tt-robotics serve MODEL" in res.stderr
     assert "From tt model list --include-unverified --json --hw p300x2" in res.stderr
+
+
+def test_the_gr00t_bundles_are_marked_never_ready_on_a_quietbox_2_and_the_note_names_one_that_is(tt):
+    """tacit#6, Nate #3: the GR00T bundles are verified, but on a QuietBox 2 (p300x2) they stall while loading and never
+    report ready; `list` showed them like any verified bundle. There they are marked, and the note says why and
+    which policy to serve instead."""
+    res = runner.invoke(app, ["list"], env={"COLUMNS": "200", "TT_ROBOTICS_FRONTEND": "tt"})
+    assert res.exit_code == 0, res.stderr
+    rows = {ln.split()[0]: ln for ln in res.stdout.splitlines()[1:]}
+    for v in ("1.5", "1.6", "1.7"):
+        assert rows[f"changh95/GR00T-N{v}-3B-p150"].endswith("! never ready")
+    assert rows["changh95/xvla-base-p150"].endswith("✓ verified") and rows["changh95/RLDX-1-PT-p150"].endswith("✓ verified")
+    assert ("! never ready: GR00T N1.5 3B, GR00T N1.6 3B and GR00T N1.7 3B are verified, but on this box (p300x2) they "
+            "stall while loading and never report ready. A policy that does: tt robotics serve changh95/xvla-base-p150"
+            ) in " ".join(res.stderr.split())
+
+
+def test_on_another_board_nothing_is_marked(tt, monkeypatch):
+    """The mark is for the board it was seen on: on a p150 box the GR00T rows read verified, and the JSON says no issue."""
+    monkeypatch.setenv("TT_ROBOTICS_HW", "p150")
+    res = runner.invoke(app, ["list"], env={"COLUMNS": "200"})
+    assert "never ready" not in res.stdout + res.stderr
+    assert all(m.known_issue is None for m in catalog.list_models().models)
+    assert catalog.example_policy() == catalog.EXAMPLE_POLICY == "changh95/xvla-base-p150"
+
+
+def test_the_example_policy_is_one_with_no_known_issue_on_this_board(monkeypatch):
+    monkeypatch.setitem(catalog.KNOWN_ISSUES, "p150", {"changh95/xvla-base-p150": "stalls"})
+    assert catalog.example_policy("p300x2") == "changh95/xvla-base-p150"
+    assert catalog.example_policy("p150") == "changh95/GR00T-N1.5-3B-p150"     # the first known one that does not stall
 
 
 def test_under_tt_the_next_step_names_tt_robotics(tt):

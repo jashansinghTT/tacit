@@ -41,9 +41,9 @@ $ tt robotics list
  ✓ tt's model catalog  17 robotics models for p300x2  2.5s
 MODEL                                  NAME                               ROLE        HARDWARE     CACHED  VERIFIED
 changh95/diffusion-planner-p150        diffusion planner                  policy      p150         no      unverified
-changh95/GR00T-N1.5-3B-p150            GR00T N1.5 3B                      policy      p150         yes     ✓ verified
-changh95/GR00T-N1.6-3B-p150            GR00T N1.6 3B                      policy      p150         yes     ✓ verified
-changh95/GR00T-N1.7-3B-p150            GR00T N1.7 3B                      policy      p150         yes     ✓ verified
+changh95/GR00T-N1.5-3B-p150            GR00T N1.5 3B                      policy      p150         yes     ! never ready
+changh95/GR00T-N1.6-3B-p150            GR00T N1.6 3B                      policy      p150         yes     ! never ready
+changh95/GR00T-N1.7-3B-p150            GR00T N1.7 3B                      policy      p150         yes     ! never ready
 changh95/meteor-p150                   meteor                             policy      p150         no      unverified
 changh95/pi05-base-p150                pi05 base                          policy      p150         no      unverified
 changh95/pi05-base-p300x2              pi05 base                          policy      p300,p300x2  no      unverified
@@ -57,6 +57,7 @@ changh95/gaze-lle-p150                 Gaze-LLE                           percep
 changh95/rf-detr-p150                  RF-DETR                            perception  p150         yes     ✓ verified
 changh95/vggt-1b-p150                  VGGT-1B                            perception  p150         yes     ✓ verified
 jashansinghTT/cohost-speech-blackhole  Whisper large-v3 (Speech co-host)  perception  p150         yes     unverified
+! never ready: GR00T N1.5 3B, GR00T N1.6 3B and GR00T N1.7 3B are verified, but on this box (p300x2) they stall while loading and never report ready. A policy that does: tt robotics serve changh95/xvla-base-p150
    An unverified bundle asks for confirmation before it serves (--yes skips it).
    From tt model list --include-unverified --json --hw p300x2, read just now (--refresh reads it again).
 → Serve one: tt robotics serve MODEL
@@ -66,7 +67,9 @@ The rows are tt's own catalog (`tt model list`), filtered to the bundles the Hug
 `tt robotics list` and `tt model list` never disagree. **ROLE** `policy` is a robot policy (observations in, actions
 out); `perception` is a model the reference app uses to see and hear. **HARDWARE** `p150` is one Blackhole chip, so
 it runs on any one chip of a QuietBox 2's two p300c cards. **CACHED** `yes` means the weights are already on this box.
-**VERIFIED** comes from tt's catalog; an unverified bundle asks before it serves.
+**VERIFIED** comes from tt's catalog; an unverified bundle asks before it serves. **! never ready** marks a verified
+bundle that does not become ready on this kind of box today, and the line under the table says what happens and which
+policy to serve instead; `--json` has it as `known_issue`.
 
 `--cached` shows only what is on the box, `--all` adds bundles built for other devices, `--refresh` reads tt's catalog
 again (a copy is kept for ten minutes, and read again sooner after a serve or a `tt model pull`, so CACHED is current),
@@ -76,7 +79,7 @@ and `--json` gives the same rows to a script:
 $ tt robotics list --json
 {"models": [{"id": "changh95/diffusion-planner-p150", "name": "diffusion planner", "role": "policy",
   "hardware": ["p150"], "runs_here": true, "cached": false, "verified": false, "source": "HuggingFace",
-  "size_gb": null, "command": "tt robotics serve changh95/diffusion-planner-p150"}, …],
+  "size_gb": null, "command": "tt robotics serve changh95/diffusion-planner-p150", "known_issue": null}, …],
  "catalog": {"device": "p300x2", "command": "tt model list --include-unverified --json --hw p300x2",
   "fetched_at": 1796938665.29, "age_s": 0.7, "stale": false, "error": null, "filter": "pipeline_tag"}}
 ```
@@ -84,8 +87,9 @@ $ tt robotics list --json
 (Wrapped here; the real output is one document.)
 
 **Which policy to pick on a QuietBox 2 today.** The three GR00T bundles are verified, but on this box they stall
-while loading (the bundles' author has the details), so this walkthrough uses X-VLA (`changh95/xvla-base-p150`),
-which serves on one chip in about a minute.
+while loading (the bundles' author has the details): `list` marks them "never ready", `serve` says so before it
+starts one, and the hints name X-VLA instead. This walkthrough uses X-VLA (`changh95/xvla-base-p150`), which serves
+on one chip in about a minute.
 
 ## 2. Serve it
 

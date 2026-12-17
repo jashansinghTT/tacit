@@ -216,7 +216,7 @@ Serve the reference stack (stacks/reference.yaml; reusing what runs) and start t
 | `--recipe NAME` | Recipe name or path (default: `default`). |
 | `--port N` | Pin the app's port (default: 8710, or the next free one). |
 | `--wait SECONDS` | Seconds to wait for the models to be ready (default 1800). |
-| `--with-optional` | Also serve the recipe's optional groups (GR00T on chip 3), not waited for. |
+| `--with-optional` | Also serve the recipe's optional groups (GR00T N1.7 on chip 3, which stalls while loading on a QuietBox 2 today), not waited for. |
 | `--json` | Print the result as JSON on stdout. |
 
 ### `tt robotics demo down`

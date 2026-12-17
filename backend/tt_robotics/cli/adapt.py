@@ -268,7 +268,7 @@ def register(app: typer.Typer) -> None:
     @app.command("finetune", rich_help_panel=PANEL)
     def finetune(
         model: str = typer.Argument(None, show_default=False,
-                                    help="The policy to fine-tune: its Hub id (changh95/GR00T-N1.6-3B-p150) or a name "
+                                    help="The policy to fine-tune: its Hub id (changh95/xvla-base-p150) or a name "
                                          "from `tt robotics status`."),
         dataset: Path = typer.Option(None, "--dataset", "-d", show_default=False,
                                      help="Your dataset: LeRobot or a ROS 2 bag (check it first with dataset "

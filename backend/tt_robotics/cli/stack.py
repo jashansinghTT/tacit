@@ -130,7 +130,8 @@ def register(app: typer.Typer) -> None:
         port: int = typer.Option(None, "--port", help="Pin the app's port (default: 8710, or the next free one)."),
         wait: float = typer.Option(1800.0, "--wait", help="Seconds to wait for the models to be ready."),
         with_optional: bool = typer.Option(False, "--with-optional", help="Also serve the recipe's optional groups "
-                                                                         "(GR00T on chip 3), not waited for."),
+                                                                         "(GR00T N1.7 on chip 3, which stalls while loading "
+                                                                         "on a QuietBox 2 today), not waited for."),
         json_out: bool = typer.Option(False, "--json", help="Print the result as JSON on stdout."),
     ) -> None:
         """Serve the reference stack (stacks/reference.yaml; reusing what runs) and start the app."""

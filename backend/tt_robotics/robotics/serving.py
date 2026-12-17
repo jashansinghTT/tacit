@@ -293,7 +293,8 @@ def preflight(model: str, *, device_id=None, port: int | None = None, profile: s
     containers = box.containers()
     cmd = commands.render_robotics("serve", model, device_id=device_id, port=port, profile=profile)["command"]
     doc = {"model": model, "ok": True, "picked": False, "chips": want_chips, "port": port, "need": {"chips": need, "ports": block},
-           "summary": "", "holders": [], "reason": None, "error": None, "adds": [], "command": cmd}
+           "summary": "", "holders": [], "reason": None, "error": None, "adds": [], "command": cmd,
+           "known_issue": catalog.known_issue(model)}   # it never becomes ready on this box so far (tacit#6): said, not refused
 
     def serve_cmd(**opts) -> str:
         return commands.render_robotics("serve", model, **opts, profile=profile)["command"]
