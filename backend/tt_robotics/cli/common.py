@@ -54,6 +54,15 @@ def prog() -> str:
     return "tt robotics" if frontend_tt() else "tt-robotics"
 
 
+REPO_URL = "https://github.com/jashansinghTT/tacit"
+
+
+def doc_url(path: str) -> str:
+    """A page of TT-Robotics' documentation as a link at this release's tag (`docs/POLICY-SERVER.md` -> its URL on
+    GitHub): an installed TT-Robotics has no docs/ directory to point at."""
+    return f"{REPO_URL}/blob/v{__version__}/{path}"
+
+
 def start_hint() -> str:
     return f"{prog()} demo up"
 

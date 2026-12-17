@@ -49,6 +49,7 @@ class CheckResult:
     curl: str | None = None
     payload: str | None = None
     payload_format: str = "contract"          # "server": an adapted server's own wire format (not for --observation)
+    off_contract: list[str] = field(default_factory=list)   # the server's documents that do not follow the contract
     notes: list[str] = field(default_factory=list)
 
     def to_dict(self) -> dict:
@@ -115,6 +116,30 @@ def check_answer(doc: Any, inputs: contract.Inputs) -> tuple[list[FieldError], d
     return errors, shapes, finite
 
 
+CONTRACT_REQUEST_FIELDS = tuple(contract.PredictRequest.model_fields)
+
+
+def request_schema_refusal(status: int, detail: Any) -> str | None:
+    """When a server refuses a request that fits its /info because its own request schema has other field names
+    (HTTP 422 naming the contract's `images`, `state` or `instruction` as missing or not allowed): what it wants and
+    refuses, in words. None for any other refusal."""
+    if status != 422 or not isinstance(detail, list):
+        return None
+    missing, refused = [], []
+    for d in detail:
+        loc = d.get("loc") if isinstance(d, dict) else None
+        if not isinstance(loc, list) or len(loc) != 2 or loc[0] != "body" or not isinstance(loc[1], str):
+            continue
+        if d.get("type") == "missing":
+            missing.append(loc[1])
+        elif d.get("type") == "extra_forbidden":
+            refused.append(loc[1])
+    if not set(missing + refused) & set(CONTRACT_REQUEST_FIELDS):
+        return None
+    return "; ".join(x for x in (f"it wants {', '.join(missing)}" if missing else "",
+                                 f"it refuses {', '.join(refused)}" if refused else "") if x)
+
+
 def curl_for(url: str, payload: Path) -> str:
     return (f"curl -sS -X POST {shlex.quote(url + '/predict')} -H 'Content-Type: application/json' "
             f"--data-binary @{shlex.quote(str(payload))}")
@@ -150,6 +175,7 @@ def run(client, observation: dict | None = None, payload_dir: Path | None = None
         info = client.info()
     except contract.ContractError as e:
         res.errors += [FieldError(f"info.{x.field}", x.problem, x.expected, x.got).to_dict() for x in e.errors]
+        res.off_contract.append("/info")
         return res
     inputs = info.inputs
     res.model = info.name or info.model
@@ -162,6 +188,7 @@ def run(client, observation: dict | None = None, payload_dir: Path | None = None
             demo = client.demo()
         except contract.ContractError as e:
             res.errors += [FieldError(f"demo.{x.field}", x.problem, x.expected, x.got).to_dict() for x in e.errors]
+            res.off_contract.append("/demo")
             return res
         if demo is None:
             err(FieldError("/demo", "the server ships no demo request",
@@ -194,15 +221,23 @@ def run(client, observation: dict | None = None, payload_dir: Path | None = None
     res.timing_ms["client"] = None if reply.ms is None else round(reply.ms, 2)
     if not reply.ok:
         detail = reply.doc.get("detail", reply.doc) if isinstance(reply.doc, dict) else reply.doc
+        wants = request_schema_refusal(reply.status, detail)
+        if wants:
+            err(FieldError("/predict", f"takes its own request format, not the contract's (HTTP {reply.status}): {wants}"
+                           ).to_dict())
+            res.off_contract.append("/predict")
+            return res
         named = contract.fields_in(detail, inputs) or ["/predict"]
         text = detail if isinstance(detail, str) else json.dumps(detail)
-        for f in named:
-            err(FieldError(f, f"refused by the server (HTTP {reply.status})", got=text[:300]).to_dict())
+        for i, f in enumerate(named):   # the server's words once, not once per field they name
+            err(FieldError(f, f"refused by the server (HTTP {reply.status})", got=None if i else text[:300]).to_dict())
         return res
 
     # 4. the answer
     problems, res.actions, res.finite = check_answer(reply.doc, inputs)
     res.errors += [p.to_dict() for p in problems]
+    if any(p.field.startswith("response.") for p in problems):
+        res.off_contract.append("/predict")
     res.shape_ok = all(p.problem == NON_FINITE for p in problems)
     if isinstance(reply.doc, dict) and isinstance(reply.doc.get("timing_ms"), dict):
         t = reply.doc["timing_ms"]

@@ -55,8 +55,10 @@ def spec(model: str | None = None):
         return _err(502, "unreachable", f"No policy answers at {url}.", "tt robotics status", evidence=str(e),
                     command=command)
     except ContractError as e:
+        from ...cli.common import doc_url
         return _err(502, "not_on_contract", f"{url} does not follow the policy-server contract.",
-                    "See docs/POLICY-SERVER.md", errors=[x.to_dict() for x in e.errors], command=command)
+                    f"What a policy server must answer: {doc_url('docs/POLICY-SERVER.md')}",
+                    errors=[x.to_dict() for x in e.errors], command=command)
     if info.status == "starting":
         return _err(503, "starting", f"{url} is still starting.", "tt robotics status", command=command)
     return {**describe(info, url=url, contract=c.contract).to_dict(), "command": command}

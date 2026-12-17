@@ -10,6 +10,7 @@ policy that runs. Results go to stdout (`--json`: one JSON document); progress a
 from __future__ import annotations
 
 import json
+import re
 import shlex
 import sys
 from pathlib import Path
@@ -18,7 +19,7 @@ from typing import NoReturn
 import click
 import typer
 
-from .common import emit_json
+from .common import doc_url, emit_json
 from .ui import Failure, Ui, tilde
 
 PANEL = "Integrate"
@@ -78,6 +79,57 @@ def unreachable(url: str, e: Exception) -> Failure:
     return Failure(f"No policy answers at {url}", evidence=str(e), actions=["tt robotics status", SERVE_HINT])
 
 
+CONTRACT_DOC = "docs/POLICY-SERVER.md"
+_WHERE = {"info": "/info", "demo": "/demo", "predict-request": "/predict", "predict-response": "/predict"}
+
+
+def _problem(e) -> str:
+    """One contract problem as a line: a FieldError, or its dict (CheckResult.errors)."""
+    d = e if isinstance(e, dict) else e.to_dict()
+    return f"{d['field']}: {d['problem']}" + "".join(f"; {k} {d[k]}" for k in ("expected", "got") if d.get(k) is not None)
+
+
+def off_contract(who: str, url: str, problems: list, where: list[str]) -> Failure:
+    """One card for a server that does not follow the policy-server contract (Nate's QB2 test, finding 4: RLDX-1-PT
+    passed `spec`, then `check` listed fields and `bench` crashed): which of its answers break it, what that means
+    for spec, check and bench, and where to go next."""
+    from ..robotics.policy.client import bundle_at
+
+    if "/info" in where:
+        consequence = "spec, check and bench read a policy only through the contract, so they cannot read this one."
+    else:
+        consequence = ("Its /info does, so spec reads it; check and bench send the contract's requests, which this "
+                       "server does not take, so they cannot test it.")
+    actions = [f"What a policy server must answer: {doc_url(CONTRACT_DOC)}"]
+    bundle = None if url.startswith("recorded:") else bundle_at(url)
+    if bundle and re.fullmatch(r"[\w.-]+/[\w.-]+", bundle):
+        actions.append(f"Its own request format, on its model card: https://huggingface.co/{bundle}")
+    actions.append("Which bundles follow it: tt robotics list (column CONTRACT)")
+    lines = list(dict.fromkeys(_problem(e) for e in problems))
+    return Failure(f"{who} does not follow the policy-server contract",
+                   detail="\n".join(lines[:4] + ([f"… and {len(lines) - 4} more"] if len(lines) > 4 else [])),
+                   consequence=consequence, actions=actions)
+
+
+def who(model: str | None, client, url: str) -> str:
+    """What to call a policy in a message: the name it was asked for by, else the name its /info gives (`client`: a
+    connected client, a name, or None), else its URL."""
+    if model and not model.startswith(("http://", "https://")):
+        return model
+    name = client
+    if client is not None and not isinstance(client, str):
+        raw = getattr(client, "_raw_info", None)
+        name = raw.get("name") if isinstance(raw, dict) else None
+    return name if isinstance(name, str) and name else url
+
+
+def contract_failure(who: str, url: str, e) -> Failure:
+    """`off_contract` for a ContractError, its fields named by the document they are in (`demo.request.images`)."""
+    where = _WHERE.get(e.kind, f"/{e.kind}")
+    prefix = "" if e.kind.startswith("predict") else f"{e.kind}."
+    return off_contract(who, url, [{**x.to_dict(), "field": prefix + x.field} for x in e.errors], [where])
+
+
 def _connect(model: str | None, recorded: Path | None = None, record: Path | None = None):
     from ..robotics.policy import client as pc
     from ..robotics.policy.contract import ContractError
@@ -90,9 +142,7 @@ def _connect(model: str | None, recorded: Path | None = None, record: Path | Non
     except FileNotFoundError as e:
         raise Failure(f"Not a recording: {target}", evidence=str(e), code=2) from None
     except ContractError as e:
-        raise Failure(f"{target} does not follow the policy-server contract",
-                      detail="; ".join(map(str, e.errors[:6])),
-                      actions=["See docs/POLICY-SERVER.md for what /info must say"]) from None
+        raise contract_failure(who(model, None, target), target, e) from None
 
 
 # ------------------------------------------------------------------------------------------------ spec
@@ -294,9 +344,7 @@ def register(app: typer.Typer) -> None:
             try:
                 info = c.info()
             except ContractError as e:
-                raise Failure(f"{c.url} does not follow the policy-server contract",
-                              detail="; ".join(map(str, e.errors[:6])),
-                              actions=["See docs/POLICY-SERVER.md for what /info must say"]) from None
+                raise contract_failure(who(model, c, c.url), c.url, e) from None
             if info.status == "starting":
                 raise Failure(f"{c.url} is still starting", detail="Its /info will be complete once it is ready.",
                               actions=["tt robotics status"])
@@ -333,6 +381,12 @@ def register(app: typer.Typer) -> None:
             r = chk.run(_connect(model, recorded, record), observation=_read_observation(observation))
         except Failure as f:
             _fail(f, json_out)
+        if r.off_contract:   # one card, not a list of the fields a server of another shape lacks
+            f = off_contract(who(model, r.model, r.url), r.url, r.errors, r.off_contract)
+            Ui().card(f)
+            if json_out:
+                emit_json({**r.to_dict(), "error": f.to_dict()})
+            raise typer.Exit(1)
         if json_out:
             emit_json(r.to_dict() if r.ok else {**r.to_dict(), "error": _check_card(r).to_dict()})
         else:
@@ -369,6 +423,7 @@ def register(app: typer.Typer) -> None:
         """Latency of a served policy (client round trip, server total, device time: p50, p95, max) and the
         control rate it sustains, from its horizon and the measured latency."""
         from ..robotics.policy import bench as bn
+        from ..robotics.policy.contract import ContractError
         from ..robotics.policy.load import Load
 
         ui = Ui()
@@ -381,6 +436,8 @@ def register(app: typer.Typer) -> None:
         except bn.BenchError as e:
             _fail(Failure("The bench could not run", detail=str(e), actions=[f"tt robotics check {model or ''}".strip()]),
                   json_out)
+        except ContractError as e:
+            _fail(contract_failure(who(model, c, c.url), c.url, e), json_out)
         except bn.Unreachable as e:
             _fail(Failure("The policy stopped answering", evidence=str(e), actions=["tt robotics status"]), json_out)
         except Failure as f:

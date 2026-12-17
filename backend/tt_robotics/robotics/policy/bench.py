@@ -101,7 +101,7 @@ def measure(client, body: dict, n: int, rate_hz: float | None = None, warmup: in
     for _ in range(warmup):
         r = client.predict(body)
         if not r.ok:
-            raise BenchError(f"the server refuses the request (HTTP {r.status}): {str(r.doc)[:300]}")
+            _refused(r)
     client_ms: list[float] = []
     server_ms: list[float] = []
     device_ms: list[float] = []
@@ -118,6 +118,8 @@ def measure(client, body: dict, n: int, rate_hz: float | None = None, warmup: in
                 time.sleep(delay)
         starts.append(time.perf_counter())
         r = client.predict(body)
+        if not r.ok and i == 0 and (off := _off_contract(r)):   # it takes no request of this shape: nothing to time
+            raise off
         if not r.ok:
             errors += 1
         else:
@@ -144,15 +146,27 @@ def measure(client, body: dict, n: int, rate_hz: float | None = None, warmup: in
             "achieved_hz": round((done - 1) / span, 2) if done > 1 and span > 0 else None}
 
 
+def _off_contract(r) -> contract.ContractError | None:
+    """A refusal that says the server's own request schema is not the contract's (`check.request_schema_refusal`)."""
+    from .check import request_schema_refusal
+
+    detail = r.doc.get("detail", r.doc) if isinstance(r.doc, dict) else r.doc
+    wants = request_schema_refusal(r.status, detail)
+    return contract.ContractError("predict-request", [contract.FieldError(
+        "/predict", f"takes its own request format, not the contract's (HTTP {r.status}): {wants}")]) if wants else None
+
+
+def _refused(r) -> None:
+    raise _off_contract(r) or BenchError(f"the server refuses the request (HTTP {r.status}): {str(r.doc)[:300]}")
+
+
 def run(client, n: int = 50, rate_hz: float | None = None, warmup: int = 3, observation: dict | None = None,
         execute: int | None = None, control_hz: float | None = None,
         on_progress: Callable[[int, int], None] | None = None, load=None) -> BenchResult:
     """Bench the policy behind `client` quietly, then, with `load` (a `load.Load`), the same again under it.
-    Raises BenchError or Unreachable when it cannot run."""
-    try:
-        info = client.info()
-    except contract.ContractError as e:
-        raise BenchError(str(e)) from None
+    Raises BenchError or Unreachable when it cannot run, and contract.ContractError when the server's /info, /demo or
+    request schema does not follow the policy-server contract."""
+    info = client.info()
     inputs = info.inputs
     if observation is None:
         demo = client.demo()

@@ -308,6 +308,79 @@ def test_a_refusal_fails_naming_the_field(live):
     assert out["errors"][0]["field"] == "state.joint_position" and "HTTP 400" in out["errors"][0]["problem"]
 
 
+def test_a_refusal_naming_several_fields_carries_the_server_s_words_once(live):
+    """Nate's QB2 test, finding 4: one long refusal was printed once per field it named (seven times)."""
+    _, url = live("GR00T-N1.7-3B-p150", refuse="state 'joint_position' (1, 6) and 'eef_9d' (1, 8) are wrong")
+    out = json.loads(runner.invoke(app, ["check", url, "--json"]).stdout)
+    assert [e["field"] for e in out["errors"]] == ["state.joint_position", "state.eef_9d"]
+    assert out["errors"][0]["got"] and out["errors"][1]["got"] is None
+
+
+class _OwnSchema(_Fixture):
+    """A server whose /info follows the contract but whose /demo and /predict use its own field names (`video`,
+    `language`), refusing the contract's request with FastAPI's 422, as RLDX-1-PT's did on the QB2."""
+
+    def do_POST(self):  # noqa: N802
+        body = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
+        self.server.bodies.append(body)
+        if "video" in body:
+            return self._send(200, json.loads((self.server.dir / "predict.json").read_text()))
+        self._send(422, {"detail": [{"type": "missing", "loc": ["body", "video"], "msg": "Field required"},
+                                    {"type": "missing", "loc": ["body", "language"], "msg": "Field required"},
+                                    {"type": "extra_forbidden", "loc": ["body", "images"], "msg": "Extra inputs"},
+                                    {"type": "extra_forbidden", "loc": ["body", "instruction"], "msg": "Extra inputs"}]})
+
+
+@pytest.fixture()
+def own_schema(tmp_path):
+    rec = tmp_path / "own-schema"
+    shutil.copytree(FIX / "GR00T-N1.7-3B-p150", rec)
+    demo = json.loads((rec / "demo.json").read_text())
+    req = demo["request"]
+    demo["request"] = {"video": req.pop("images"), "language": req.pop("instruction"), **req}
+    (rec / "demo.json").write_text(json.dumps(demo))
+    srv = ThreadingHTTPServer(("127.0.0.1", 0), _OwnSchema)
+    srv.dir, srv.refuse, srv.bodies = rec, None, []
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    yield srv, f"http://127.0.0.1:{srv.server_address[1]}"
+    srv.shutdown()
+    srv.server_close()
+
+
+def test_a_server_off_the_contract_gets_one_card_from_check_and_bench(own_schema, box, tmp_path):
+    """Nate's QB2 test, finding 4: RLDX-1-PT served and `spec` worked, then `check` printed "demo.request.images
+    missing; demo.request.instruction missing", `bench` ended in a ContractError traceback, and `check -o` with the
+    contract's request got HTTP 422. Each now says, in one card, that the server does not follow the contract."""
+    srv, url = own_schema
+    assert runner.invoke(app, ["spec", url]).exit_code == 0           # its /info does follow it
+    (tmp_path / "obs.json").write_text(json.dumps(_doc("GR00T-N1.7-3B-p150", "demo")["request"]))
+    for argv in (["check", url], ["bench", url, "-n", "2"], ["check", url, "-o", str(tmp_path / "obs.json")],
+                 ["bench", url, "-n", "2", "-o", str(tmp_path / "obs.json")]):
+        res = runner.invoke(app, argv + ["--json"])
+        assert res.exit_code == 1 and isinstance(res.exception, SystemExit), (argv, res.exception)
+        err = json.loads(res.stdout)["error"]
+        assert err["cause"] == "GR00T-N1.7-3B-p150 does not follow the policy-server contract", (argv, err)
+        assert "spec reads it" in err["consequence"]
+        assert err["actions"][0]["label"].startswith("What a policy server must answer: https://github.com/")
+        if "-o" in argv:
+            assert err["detail"] == ("/predict: takes its own request format, not the contract's (HTTP 422): "
+                                     "it wants video, language; it refuses images, instruction"), err["detail"]
+        else:
+            assert err["detail"] == "demo.request.images: missing\ndemo.request.instruction: missing", err["detail"]
+        res = runner.invoke(app, argv)
+        assert res.stderr.count("does not follow the policy-server contract") == 1 and "Traceback" not in res.output
+        assert "✗ demo.request" not in res.stdout                     # the card, not the field list besides it
+
+
+def test_a_served_bundle_off_the_contract_points_at_its_model_card(own_schema, box):
+    _, url = own_schema
+    box += _rows(("rldx-1-pt-p150", "changh95/RLDX-1-PT-p150", "policy", url))
+    box[0].bundle = "changh95/RLDX-1-PT-p150"
+    err = json.loads(runner.invoke(app, ["check", "rldx-1-pt-p150", "--json"]).stdout)["error"]
+    assert "Its own request format, on its model card: https://huggingface.co/changh95/RLDX-1-PT-p150" in [
+        a["label"] for a in err["actions"]]
+
+
 def test_a_wrong_observation_is_not_sent(live, tmp_path):
     srv, url = live("GR00T-N1.7-3B-p150")
     req = _doc("GR00T-N1.7-3B-p150", "demo")["request"]

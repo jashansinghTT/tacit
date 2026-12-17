@@ -215,6 +215,17 @@ shape of its `/info`, never by name. Everything it prints says `contract: reduce
 A patch that brings the bundle onto the contract is prepared for its author; once a bundle serves `inputs` in
 `/info`, the adapter steps aside by itself.
 
+## Servers that do not follow it: what the commands say
+
+A server can follow part of the contract and not the rest. `changh95/RLDX-1-PT-p150` and `RLDX-1-PT-IMG-p150` serve a
+structured `/info`, so `spec` reads them, but their `/demo` and `/predict` name the request's fields `video` and
+`language` where the contract has `images` and `instruction`. `check` and `bench` then end in one card that says the
+server does not follow the contract, which of its answers do not (field by field, or the field names its `/predict`
+wants and refuses), what that means for the commands, and where to go next: this page, and the bundle's model card for
+its own request format. Exit 1. `tt robotics list` says the same per policy before anything is served, in its
+**CONTRACT** column: `yes`, `adapter` (read through the adapter above), `no`, or `unknown` for a policy TT-Robotics has
+not looked at (serve it and run `tt robotics check`).
+
 ## The reference server
 
 `python -m tt_robotics_sim.serve --policy best.pt` (and `tt-robotics deploy`) serves a policy trained in the Robot

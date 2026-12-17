@@ -39,25 +39,26 @@ serves, you can go straight to step 3; this walkthrough starts from the catalog.
 ```console
 $ tt robotics list
  ✓ tt's model catalog  17 robotics models for p300x2  2.5s
-MODEL                                  NAME                               ROLE        HARDWARE     CACHED  VERIFIED
-changh95/diffusion-planner-p150        diffusion planner                  policy      p150         no      unverified
-changh95/GR00T-N1.5-3B-p150            GR00T N1.5 3B                      policy      p150         yes     ✓ verified
-changh95/GR00T-N1.6-3B-p150            GR00T N1.6 3B                      policy      p150         yes     ✓ verified
-changh95/GR00T-N1.7-3B-p150            GR00T N1.7 3B                      policy      p150         yes     ✓ verified
-changh95/meteor-p150                   meteor                             policy      p150         no      unverified
-changh95/pi05-base-p150                pi05 base                          policy      p150         no      unverified
-changh95/pi05-base-p300x2              pi05 base                          policy      p300,p300x2  no      unverified
-changh95/rdt2-base-p150                rdt2 base                          policy      p150         no      unverified
-changh95/RLDX-1-PT-IMG-p150            RLDX 1 PT IMG                      policy      p150         no      ✓ verified
-changh95/RLDX-1-PT-p150                RLDX 1 PT                          policy      p150         no      ✓ verified
-changh95/vla-jepa-base-p150            vla jepa base                      policy      p150         no      unverified
-changh95/xvla-base-p150                xvla base                          policy      p150         yes     ✓ verified
-changh95/hamer-p150                    HaMeR                              perception  p150         yes     ✓ verified
-changh95/gaze-lle-p150                 Gaze-LLE                           perception  p150         yes     ✓ verified
-changh95/rf-detr-p150                  RF-DETR                            perception  p150         yes     ✓ verified
-changh95/vggt-1b-p150                  VGGT-1B                            perception  p150         yes     ✓ verified
-jashansinghTT/cohost-speech-blackhole  Whisper large-v3 (Speech co-host)  perception  p150         yes     unverified
+MODEL                                  NAME                               ROLE        HARDWARE     CACHED  VERIFIED    CONTRACT
+changh95/diffusion-planner-p150        diffusion planner                  policy      p150         no      unverified  unknown
+changh95/GR00T-N1.5-3B-p150            GR00T N1.5 3B                      policy      p150         yes     ✓ verified  yes
+changh95/GR00T-N1.6-3B-p150            GR00T N1.6 3B                      policy      p150         yes     ✓ verified  yes
+changh95/GR00T-N1.7-3B-p150            GR00T N1.7 3B                      policy      p150         yes     ✓ verified  yes
+changh95/meteor-p150                   meteor                             policy      p150         no      unverified  unknown
+changh95/pi05-base-p150                pi05 base                          policy      p150         no      unverified  unknown
+changh95/pi05-base-p300x2              pi05 base                          policy      p300,p300x2  no      unverified  unknown
+changh95/rdt2-base-p150                rdt2 base                          policy      p150         no      unverified  unknown
+changh95/RLDX-1-PT-IMG-p150            RLDX 1 PT IMG                      policy      p150         no      ✓ verified  no
+changh95/RLDX-1-PT-p150                RLDX 1 PT                          policy      p150         no      ✓ verified  no
+changh95/vla-jepa-base-p150            vla jepa base                      policy      p150         no      unverified  unknown
+changh95/xvla-base-p150                xvla base                          policy      p150         yes     ✓ verified  adapter
+changh95/hamer-p150                    HaMeR                              perception  p150         yes     ✓ verified  -
+changh95/gaze-lle-p150                 Gaze-LLE                           perception  p150         yes     ✓ verified  -
+changh95/rf-detr-p150                  RF-DETR                            perception  p150         yes     ✓ verified  -
+changh95/vggt-1b-p150                  VGGT-1B                            perception  p150         yes     ✓ verified  -
+jashansinghTT/cohost-speech-blackhole  Whisper large-v3 (Speech co-host)  perception  p150         yes     unverified  -
    An unverified bundle asks for confirmation before it serves (--yes skips it).
+   CONTRACT: can spec, check and bench test it (adapter: through an adapter; unknown: not checked yet).
    From tt model list --include-unverified --json --hw p300x2, read just now (--refresh reads it again).
 → Serve one: tt robotics serve MODEL
 ```
@@ -66,7 +67,10 @@ The rows are tt's own catalog (`tt model list`), filtered to the bundles the Hug
 `tt robotics list` and `tt model list` never disagree. **ROLE** `policy` is a robot policy (observations in, actions
 out); `perception` is a model the reference app uses to see and hear. **HARDWARE** `p150` is one Blackhole chip, so
 it runs on any one chip of a QuietBox 2's two p300c cards. **CACHED** `yes` means the weights are already on this box.
-**VERIFIED** comes from tt's catalog; an unverified bundle asks before it serves.
+**VERIFIED** comes from tt's catalog; an unverified bundle asks before it serves. **CONTRACT** says whether `spec`,
+`check` and `bench` can test the policy: `yes` it follows the [policy-server contract](../POLICY-SERVER.md),
+`adapter` it is read through TT-Robotics' adapter (X-VLA), `no` they cannot (RLDX-1 today: its server names the
+request's fields its own way), `unknown` TT-Robotics has not looked at it.
 
 `--cached` shows only what is on the box, `--all` adds bundles built for other devices, `--refresh` reads tt's catalog
 again (a copy is kept for ten minutes), and `--json` gives the same rows to a script:

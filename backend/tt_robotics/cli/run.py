@@ -30,17 +30,21 @@ PANEL = "Run"
 JOB_ID = re.compile(r"^job_[0-9a-z]+$")
 
 
+CONTRACT_STYLE = {"yes": "green", "adapter": "yellow", "no": "red", "unknown": "dim", "-": "dim"}
+
+
 def print_listing(listing, show_runs_here: bool) -> None:
     """The rows as a fixed-width table on stdout; verified and unverified bundles look different."""
     from rich.console import Console
     from rich.text import Text
     con = Console(highlight=False, soft_wrap=True)
-    head = ["MODEL", "NAME", "ROLE", "HARDWARE", "CACHED", "VERIFIED"] + (["RUNS HERE"] if show_runs_here else [])
+    head = ["MODEL", "NAME", "ROLE", "HARDWARE", "CACHED", "VERIFIED", "CONTRACT"] + (["RUNS HERE"] if show_runs_here else [])
     rows = []
     for m in listing.models:
         cells = [(m.id, ""), (m.name, ""), (m.role, "cyan" if m.role == "policy" else ""), (",".join(m.hardware) or "-", ""),
                  ("yes" if m.cached else "no", "" if m.cached else "dim"),
-                 ("✓ verified" if m.verified else "unverified", "green" if m.verified else "yellow")]
+                 ("✓ verified" if m.verified else "unverified", "green" if m.verified else "yellow"),
+                 (m.contract or "-", CONTRACT_STYLE.get(m.contract or "-", ""))]
         if show_runs_here:
             cells.append(({True: "yes", False: "no", None: "?"}[m.runs_here], ""))
         rows.append(cells)
@@ -466,6 +470,8 @@ def register(app: typer.Typer) -> None:
             ui.note("This tt reports no pipeline_tag: robot policies are matched by the ids TT-Robotics knows (update tt).")
         if any(not m.verified for m in listing.models):
             ui.note("An unverified bundle asks for confirmation before it serves (--yes skips it).")
+        if any(m.contract and m.contract != "yes" for m in listing.models):
+            ui.note("CONTRACT: can spec, check and bench test it (adapter: through an adapter; unknown: not checked yet).")
         ui.note(f"From {catalog_info['command']}, read {read} (--refresh reads it again).")
         ui.say(f"→ Serve one: {prog()} serve MODEL")
 

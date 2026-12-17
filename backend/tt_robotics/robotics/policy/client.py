@@ -82,6 +82,17 @@ def starting(url: str) -> str | None:
     return (row.group or row.name) if row is not None and row.health == "starting" else None
 
 
+def bundle_at(url: str) -> str | None:
+    """The bundle `tt robotics status` says serves at `url` (a Hub id or a local package), else None."""
+    try:
+        from .. import running
+        rows = running.running(probe=False)
+    except Exception:   # noqa: BLE001 - only a better message hangs on it, never the command
+        return None
+    row = next((r for r in rows if r.endpoint.rstrip("/") == url.rstrip("/")), None)
+    return (row.bundle or row.model) if row is not None else None
+
+
 @dataclass
 class Reply:
     status: int

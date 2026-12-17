@@ -76,16 +76,14 @@ def _policy_info(model: str | None, spec: Path | None):
                           actions=["tt robotics check MODEL --record DIR (a recording of a served policy)",
                                    "tt robotics spec MODEL --json > spec.json"]) from None
         except ContractError as e:
-            raise Failure(f"{tilde(spec)} does not follow the policy-server contract",
-                          detail="; ".join(map(str, e.errors[:6])),
-                          actions=["See docs/POLICY-SERVER.md for what /info must say"]) from None
-    from .policy import _connect
+            from .policy import contract_failure
+            raise contract_failure(tilde(spec), f"recorded:{spec}", e) from None
+    from .policy import _connect, contract_failure, who
     c = _connect(model)
     try:
         info = c.info()
     except ContractError as e:
-        raise Failure(f"{c.url} does not follow the policy-server contract", detail="; ".join(map(str, e.errors[:6])),
-                      actions=["See docs/POLICY-SERVER.md for what /info must say"]) from None
+        raise contract_failure(who(model, c, c.url), c.url, e) from None
     if info.status == "starting":
         raise Failure(f"{c.url} is still starting", detail="Its /info will be complete once it is ready.",
                       actions=["tt robotics status"])

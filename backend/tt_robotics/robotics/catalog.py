@@ -36,6 +36,14 @@ SYSFS = Path("/sys/class/tenstorrent")
 #: The robotics bundles tt's catalog had on 2026-12-10, used only with a tt that reports no pipeline_tag.
 KNOWN_POLICIES = ("changh95/GR00T-N1.5-3B-p150", "changh95/GR00T-N1.6-3B-p150", "changh95/GR00T-N1.7-3B-p150",
                   "changh95/RLDX-1-PT-IMG-p150", "changh95/RLDX-1-PT-p150", "changh95/xvla-base-p150")
+#: Whether `spec`, `check` and `bench` can talk to each robot policy tt's catalog verifies, from its server at the
+#: revision tests/fixtures/policy/<bundle>/source.json names (RLDX-1: its server code and Nate's QB2 test of tt-cli#163,
+#: 2026-12-17): "yes" it follows the policy-server contract, "adapter" it is read through `policy/adapter.py`
+#: (contract: reduced), "no" it does not (spec may read it; check and bench refuse it in one card). Data about bundles,
+#: not code per model: `list` shows it so a user picks a policy the commands can test. Any other policy: "unknown".
+CONTRACT = {"changh95/GR00T-N1.5-3B-p150": "yes", "changh95/GR00T-N1.6-3B-p150": "yes",
+            "changh95/GR00T-N1.7-3B-p150": "yes", "changh95/xvla-base-p150": "adapter",
+            "changh95/RLDX-1-PT-p150": "no", "changh95/RLDX-1-PT-IMG-p150": "no"}
 #: Recipe member roles that make a model a perception model.
 PERCEPTION_ROLES = frozenset({"hands", "gaze", "objects", "geometry", "stt"})
 # tt's device configs by (board family, number of boards), as tt maps a tt-smi snapshot (inference_server.py).
@@ -65,6 +73,7 @@ class ModelRow:
     source: str                  # tt's source: HuggingFace, local, tt-inference-server, or "recipe"
     size_gb: float | None
     command: str                 # how to serve it
+    contract: str | None = None  # a policy: yes | adapter | no | unknown (CONTRACT); None for a perception model
 
     def to_dict(self) -> dict:
         return asdict(self)
@@ -190,7 +199,8 @@ def _row(r: dict, role: str, name: str, runs_here: bool | None) -> ModelRow:
     return ModelRow(id=r["name"], name=name, role=role, hardware=list(r.get("hardware") or []), runs_here=runs_here,
                     cached=bool(r.get("cached")), verified=bool(r.get("verified")), source=str(r.get("source") or ""),
                     size_gb=round(r["_size"] / 1e9, 1) if r.get("_size") else None,
-                    command=commands.render_robotics("serve", r["name"])["command"])
+                    command=commands.render_robotics("serve", r["name"])["command"],
+                    contract=CONTRACT.get(r["name"], "unknown") if role == "policy" else None)
 
 
 def _by_id(models: list) -> dict[str, list[dict]]:

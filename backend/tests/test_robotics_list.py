@@ -20,7 +20,8 @@ from tt_robotics.robotics import api as robotics_api
 from tt_robotics.robotics import catalog
 
 FIXTURE = Path(__file__).parent / "fixtures" / "tt-model-list-p300x2.json"
-ROW_KEYS = {"id", "name", "role", "hardware", "runs_here", "cached", "verified", "source", "size_gb", "command"}
+ROW_KEYS = {"id", "name", "role", "hardware", "runs_here", "cached", "verified", "source", "size_gb", "command",
+            "contract"}
 runner = CliRunner()
 
 
@@ -208,19 +209,38 @@ def test_list_json_is_the_listing_and_nothing_else_on_stdout(tt):
     g = next(m for m in out["models"] if m["id"] == "changh95/GR00T-N1.6-3B-p150")
     assert g == {"id": "changh95/GR00T-N1.6-3B-p150", "name": "GR00T N1.6 3B", "role": "policy", "hardware": ["p150"],
                  "runs_here": True, "cached": False, "verified": True, "source": "HuggingFace", "size_gb": None,
-                 "command": "tt robotics serve changh95/GR00T-N1.6-3B-p150"}
+                 "command": "tt robotics serve changh95/GR00T-N1.6-3B-p150", "contract": "yes"}
 
 
 def test_list_table_marks_verified_and_unverified_differently_and_says_where_it_came_from(tt):
     res = runner.invoke(app, ["list"], env={"COLUMNS": "200"})
     assert res.exit_code == 0, res.stderr
     lines = res.stdout.splitlines()
-    assert lines[0].split() == ["MODEL", "NAME", "ROLE", "HARDWARE", "CACHED", "VERIFIED"]
+    assert lines[0].split() == ["MODEL", "NAME", "ROLE", "HARDWARE", "CACHED", "VERIFIED", "CONTRACT"]
     speech = next(ln for ln in lines if ln.startswith("jashansinghTT/cohost-speech-blackhole"))
     gr00t = next(ln for ln in lines if ln.startswith("changh95/GR00T-N1.6-3B-p150"))
-    assert speech.endswith("unverified") and gr00t.endswith("✓ verified")
+    assert speech.rstrip(" -").endswith("unverified") and gr00t.removesuffix("yes").rstrip().endswith("✓ verified")
     assert "asks for confirmation before it serves" in res.stderr and "→ Serve one: tt-robotics serve MODEL" in res.stderr
     assert "From tt model list --include-unverified --json --hw p300x2" in res.stderr
+
+
+def test_list_says_which_policies_follow_the_policy_server_contract(tt):
+    """Nate's QB2 test, finding 4: RLDX-1-PT was listed as a verified policy, served, then `check` and `bench`
+    could not talk to it. `list` says, per policy, whether spec, check and bench can (CONTRACT)."""
+    rows = {m.id: m.contract for m in catalog.list_models().models}
+    assert rows["changh95/GR00T-N1.7-3B-p150"] == "yes" and rows["changh95/xvla-base-p150"] == "adapter"
+    assert rows["changh95/RLDX-1-PT-p150"] == "no" and rows["changh95/RLDX-1-PT-IMG-p150"] == "no"
+    assert rows["changh95/hamer-p150"] is None                  # a perception model is not a policy
+    tt.payload["models"].append({**next(r for r in tt.payload["models"] if r["name"] == "changh95/xvla-base-p150"),
+                                 "name": "someone/new-policy-p150", "verified": False})
+    tt.write()
+    for m in catalog.KNOWN_POLICIES + ("someone/new-policy-p150",):
+        tt.tag(m, "robotics")
+    rows = {m.id: m.contract for m in catalog.list_models(refresh=True).models}
+    assert rows["someone/new-policy-p150"] == "unknown"
+    res = runner.invoke(app, ["list"], env={"COLUMNS": "200"})
+    rldx = next(ln for ln in res.stdout.splitlines() if ln.startswith("changh95/RLDX-1-PT-p150"))
+    assert rldx.split()[-1] == "no" and "CONTRACT: can spec, check and bench test it" in res.stderr
 
 
 def test_under_tt_the_next_step_names_tt_robotics(tt):
