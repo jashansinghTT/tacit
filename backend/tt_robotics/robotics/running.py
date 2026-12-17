@@ -246,9 +246,22 @@ def running(probe: bool = True) -> list[RunningModel]:
     return out
 
 
-def free_chips(rows: list[RunningModel]) -> list[int]:
-    """This box's chips (sysfs) that no running model holds."""
-    held = {c for r in rows for c in r.chips}
+def other_holders(rows: list[RunningModel]) -> dict:
+    """chip -> Holder for the chips something other than these rows holds (a training run's claim or its process,
+    another container, a process with the device open), as `serve`'s preflight sees them."""
+    from . import serving
+    try:
+        held = serving.held_chips()
+    except (OSError, RuntimeError, ValueError):
+        return {}
+    mine = {c for r in rows for c in r.chips}
+    return {c: h for c, h in sorted(held.items()) if c not in mine}
+
+
+def free_chips(rows: list[RunningModel], others: dict | None = None) -> list[int]:
+    """This box's chips (sysfs) that no running model holds, nor anything else `serve`'s preflight counts as a
+    holder (`others`, read with `other_holders` when not given)."""
+    held = {c for r in rows for c in r.chips} | set(other_holders(rows) if others is None else others)
     ids = sorted(int(d.name.split("!", 1)[1]) for d in catalog.SYSFS.glob("tenstorrent!*") if d.name.split("!", 1)[1].isdigit())
     return [i for i in ids if i not in held]
 

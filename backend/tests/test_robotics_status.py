@@ -157,7 +157,7 @@ def test_status_json_is_stable(box):
     res = _invoke("status", "--json")
     assert res.exit_code == 0, res.stderr
     out = json.loads(res.stdout)
-    assert set(out) == {"models", "app", "free_chips", "command"} and out["command"] == "tt-robotics status"
+    assert set(out) == {"models", "app", "free_chips", "held", "command"} and out["command"] == "tt-robotics status"
     assert set(out["app"]) == {"running", "url", "version", "home", "this_home", "command"}
     x = out["models"][-1]
     assert x == {"name": "xvla-base-p150", "model": XVLA, "bundle": XVLA, "role": "policy", "group": None, "chips": [3],
@@ -242,6 +242,25 @@ def test_nothing_serving_says_how_to_serve(box):
     box.ps([])
     res = _invoke("status")
     assert res.exit_code == 0 and "Nothing is serving on this box." in res.stderr and "Free chips: 0, 1, 2, 3" in res.stderr
+
+
+def test_a_chip_a_training_run_holds_is_not_free(box, monkeypatch):
+    """Nate's QB2 test, finding 10: with `train g1-walk --chips 2` running, `status` said "Free chips: 2" while
+    `serve --dry-run` named the training run as chip 2's holder. Free chips are counted with the preflight's holders."""
+    from conftest import FreeBox
+    from tt_robotics.robotics import chips, serving
+
+    served = json.loads((FIX / "tt-model-ps.json").read_text())["served"]
+    box.ps([s for s in served if s["container"] == "tt-model-xvla-base-p150-default"])     # X-VLA on chip 3
+    run = chips.Holder(2, "claim", "tt-robotics train g1-walk (run_1)", pid=4242, ours=True)
+    monkeypatch.setattr(serving, "_Box", lambda: FreeBox(held={2: run}))
+    out = json.loads(_invoke("status", "--json").stdout)
+    assert out["free_chips"] == [0, 1]
+    assert out["held"] == [{"chip": 2, "kind": "claim", "by": "tt-robotics train g1-walk (run_1) (a TT-Robotics run, pid 4242)"}]
+    res = _invoke("status")
+    assert "Free chips: 0, 1" in res.stderr and "Chip 2: held by tt-robotics train g1-walk (run_1)" in res.stderr
+    from tt_robotics.cli import first_screen
+    assert first_screen.gather()["free_chips"] == [0, 1]                 # the first screen reads the same count
 
 
 # ------------------------------------------------------------------------------------------- resolve

@@ -213,11 +213,14 @@ def status_dict(rows) -> dict:
     from ..robotics import running
     app = stack.app_status(board.Box())
     a = stack.answering(app)       # this home's app, else another home's that answers on the app's ports (v3 D38)
+    others = running.other_holders(rows)   # a training run, another container: not a model row, still not free
     return {"models": [r.to_dict() for r in rows],
             "app": {"running": a is not None, "url": a["url"] if a else app["url"], "version": a["version"] if a else None,
                     "home": a["home"] if a else None, "this_home": bool(a and a["this_home"]),
                     "command": f"{prog()} ui" if not a or a["this_home"] else stack.replace_hint()},
-            "free_chips": running.free_chips(rows), "command": f"{prog()} status"}
+            "free_chips": running.free_chips(rows, others),
+            "held": [{"chip": c, "kind": h.kind, "by": h.describe()} for c, h in others.items()],
+            "command": f"{prog()} status"}
 
 
 def print_status(out: dict) -> None:
@@ -235,6 +238,8 @@ def print_status(out: dict) -> None:
     else:
         ui.note(f"Reference app: running at {a['url']}" if a["running"] else f"Reference app: not running ({a['command']} starts it)")
     ui.note(f"Free chips: {', '.join(map(str, out['free_chips']))}" if out["free_chips"] else "Free chips: none")
+    for h in out.get("held", []):
+        ui.note(f"Chip {h['chip']}: held by {h['by']}")
 
 
 def print_rows(rows: list[dict]) -> None:

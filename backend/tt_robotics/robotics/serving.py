@@ -113,6 +113,12 @@ def _chip_holders() -> tuple[list[int], dict]:
                  if h is not None and h.kind != "unknown" and not (h.kind == "claim" and h.pid == os.getpid())}
 
 
+def held_chips() -> dict:
+    """chip -> Holder of every held chip, exactly as the preflight reads them (`status` counts free chips the same
+    way, so a chip a training run holds is not called free)."""
+    return _Box().chips()[1]
+
+
 def _listener(port: int) -> tuple[int, str] | None:
     """The pid and command line of this user's process listening on `port` (from /proc/net/tcp*), else None."""
     from pathlib import Path

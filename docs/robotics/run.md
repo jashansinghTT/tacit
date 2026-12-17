@@ -34,8 +34,10 @@ started it). **HEALTH** is probed as you run the command:
 
 A row that is not ready gets one more line saying why (`llm: starting, not answering yet (no answer)`). The last lines
 say whether the reference app runs (and, when the app that answers belongs to another home, how to replace it:
-[the home](demo.md#the-home-which-one-which-app)) and which chips are free. `status` starts and stops nothing and exits
-0 even when nothing runs. With `--json`, the same as one document, the shape that the web UI reads too:
+[the home](demo.md#the-home-which-one-which-app)) and which chips are free. A chip held by something that is not a
+served model (a training run, another container, a process with the chip open) is not free either: a line names what
+holds it (`Chip 2: held by tt-robotics train g1-walk (…) (a TT-Robotics run, pid 4242)`), the same holder `serve`'s
+preflight names. `status` starts and stops nothing and exits 0 even when nothing runs. With `--json`, the same as one document, the shape that the web UI reads too:
 
 ```console
 $ tt robotics status --json
@@ -45,7 +47,7 @@ $ tt robotics status --json
              "bundle": "changh95/xvla-base-p150",
              "commands": {"logs": "tt robotics logs xvla-base-p150", "stop": "tt robotics stop xvla-base-p150"}}, …],
  "app": {"running": false, "url": null, "version": null, "command": "tt robotics ui"},
- "free_chips": [], "command": "tt robotics status"}
+ "free_chips": [], "held": [], "command": "tt robotics status"}
 ```
 
 (Wrapped here.) `--stack FILE` shows only one stack's instances ([stacks.md](stacks.md)).
