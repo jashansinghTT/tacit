@@ -11,7 +11,8 @@
 //                                          so the Box page says the reference app's models are not started, tacit#9)
 //   tt-robotics.mock.robotics = 'xvla'   only X-VLA, served with `tt robotics serve` on chip 0; `demo up` never ran
 //                                          (tacit#9: the vision group's chip runs it, none of the reference app's models
-//                                          is down; the app itself runs)
+//                                          is down; the app itself runs). With `tt-robotics.mock.down` = a group, that
+//                                          group alone was asked for (`serve --stack reference`) and is down
 //   tt-robotics.mock.robotics = 'ready'  GR00T N1.7 answers instead of hanging at start
 //   tt-robotics.mock.robotics = 'reference' only the reference stack runs (chips 0-2), as `demo up` leaves a box:
 //                                          a newcomer's box for the first screen (chip 3 free)

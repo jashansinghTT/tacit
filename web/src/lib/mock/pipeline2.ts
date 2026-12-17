@@ -47,7 +47,8 @@ export function mockGr00tMode(): 'up' | 'booting' | 'down' {
   }
 }
 
-/** `localStorage['tt-robotics.mock.down']`: a group to take down (e.g. 'cohost-speech'), for a required group's outage. */
+/** `localStorage['tt-robotics.mock.down']`: a group to take down (e.g. 'cohost-speech'), for a required group's outage.
+ *  Before `demo up` (robotics 'empty' or 'xvla') it is the one group `serve --stack reference` started (tacit#9). */
 export function mockDownGroup(): string | null {
   try {
     return localStorage.getItem('tt-robotics.mock.down')

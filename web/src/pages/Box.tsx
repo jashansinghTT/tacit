@@ -360,7 +360,8 @@ export default function BoxPage() {
                 The reference app&apos;s models are not started (<code className="font-vesper-mono">tt robotics demo up</code> has not run here): nothing is down.
               </>
             ) : (
-              `${notStarted.map((c) => `${groupName(c)} on chip ${c.id}`).join(', ')} ${oneNotStarted ? 'is' : 'are'} not started: nothing is down.`
+              // another group was asked for and may be down (red alert above): say only that these were not asked for
+              `${notStarted.map((c) => `${groupName(c)} on chip ${c.id}`).join(', ')} ${oneNotStarted ? 'is' : 'are'} not started (nobody asked for ${oneNotStarted ? 'it' : 'them'}), so ${oneNotStarted ? 'it is' : 'they are'} not down.`
             )}{' '}
             {held.length > 0 && `${held.map((c) => `Chip ${c.id} runs ${serveFor(c, serves)?.held_by}`).join('; ')}. `}
             <code className="font-vesper-mono">tt robotics demo up</code> serves {oneNotStarted ? 'it' : 'them'}

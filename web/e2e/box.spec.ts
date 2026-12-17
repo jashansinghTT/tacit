@@ -116,6 +116,27 @@ test("the reference app's models nobody started are not down: no alarm, the chip
   await expect(page.getByTestId('nav-box')).not.toHaveAttribute('aria-describedby', /.+/)
 })
 
+test('a group someone asked for that stopped is down; the groups nobody asked for are only not started (tacit#9)', async ({ page }) => {
+  test.skip(REAL, 'mock switch')
+  // X-VLA on chip 0 (`tt robotics serve`), `serve --stack reference` started speech alone and it stopped; no `demo up`
+  await page.addInitScript(() => {
+    localStorage.setItem('tt-robotics.mock.robotics', 'xvla')
+    localStorage.setItem('tt-robotics.mock.down', 'cohost-speech')
+  })
+  await page.goto('/box')
+  await expect(page.getByTestId('box-alert')).toContainText('Speech on chip 1 is not serving')
+  await expect(page.getByTestId('device-1')).toHaveAttribute('data-state', 'down')
+  const note = page.getByTestId('box-not-started')
+  await expect(note).toContainText('Vision on chip 0, LLM on chip 2, GR00T on chip 3 are not started (nobody asked for them), so they are not down.')
+  await expect(note).toContainText('Chip 0 runs changh95/xvla-base-p150.')
+  await expect(note).toContainText('tt robotics demo up serves them once chip 0 is free')
+  // right under the red alert, the note must not say that nothing is down
+  await expect(note).not.toContainText('nothing is down')
+  await expect(page.getByTestId('page-box')).toContainText('0/3 models answering')
+  await expect(page.getByTestId('box-menu')).toHaveAccessibleName(/Speech down, Vision, LLM, GR00T not started/)
+  await expect(page.getByTestId('nav-box')).toHaveAccessibleDescription('A model is down')
+})
+
 for (const theme of ['light', 'dark'] as const) {
   test(`a box whose reference app's models were never started has no axe violations (${theme})`, async ({ page }) => {
     test.skip(REAL, 'mock switch')

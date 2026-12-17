@@ -56,6 +56,13 @@ describe("the reference app's models, nobody started (tacit#9)", () => {
     const s = summarizeBox(box(mixed), false, [serve(0, 'ready', { requested: false }), ...serves.slice(1)])
     expect(s).toMatchObject({ health: 'idle', requiredDown: false, healthy: 4, total: 4, label: '4/4 models', note: 'Speech, LLM, GR00T not started' })
   })
+
+  it('is down for the one group that was asked for and stopped, and names the rest not started', () => {
+    // `serve --stack reference` started speech alone and it stopped; X-VLA holds chip 0
+    const mixed = [chip(0, false, { requested: false }), chip(1, false, { requested: true }), ...[2, 3].map((i) => chip(i, false, { requested: false }))]
+    const s = summarizeBox(box(mixed), false, [serves[0], serve(1, 'absent', { requested: true }), ...serves.slice(2)])
+    expect(s).toMatchObject({ health: 'partial', requiredDown: true, healthy: 0, total: 3, label: '0/3 models', note: 'Speech down, Vision, LLM, GR00T not started', hardwareTone: 'warning' })
+  })
 })
 
 describe("the reference app's models, asked for", () => {
