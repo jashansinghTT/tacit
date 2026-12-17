@@ -13,13 +13,14 @@ chips; it is recognised by that name, never by the bundle's `.repo` label or the
 - `blocked`: something else holds one of its chips (another container, or the same bundle on another
   chip), or a member port answers with no container of ours behind it. `blocked_by` says what.
 
-Everything that touches the world goes through `Box` (docker, HTTP, ports, processes), so tests pass a
+Everything that touches the world goes through `Box` (docker, HTTP, ports, processes, the disk), so tests pass a
 fake one. Probes time out after 2 s.
 """
 from __future__ import annotations
 
 import json
 import os
+import shutil
 import signal
 import socket
 import subprocess
@@ -118,6 +119,54 @@ class Box:
 
     def alive(self, pid: int) -> bool:
         return self.kill(pid, 0) and bool(self.cmdline(pid))
+
+    # what `demo up` reads before it downloads anything (disk.plan) ------------------------------------------
+    def tt_model_state(self, tt_model: str, repos: list[str]) -> dict | None:
+        """Which of `repos` tt-model has pulled, and its cache directories (`cli.tt_model.local_state`)."""
+        from .cli import tt_model as ttm
+        return ttm.local_state(tt_model, repos)
+
+    def has_image(self, tag: str) -> bool:
+        try:
+            return subprocess.run(["docker", "image", "inspect", tag], capture_output=True, timeout=30,
+                                  check=False).returncode == 0
+        except (OSError, subprocess.TimeoutExpired):
+            return False
+
+    def docker_root(self) -> str:
+        """Where docker keeps its images (`docker info`), else its default."""
+        try:
+            out = subprocess.run(["docker", "info", "--format", "{{.DockerRootDir}}"], capture_output=True, text=True,
+                                 timeout=30, check=False)
+        except (OSError, subprocess.TimeoutExpired):
+            return "/var/lib/docker"
+        return out.stdout.strip() if out.returncode == 0 and out.stdout.strip().startswith("/") else "/var/lib/docker"
+
+    def disk(self, path: str) -> tuple[str, int]:
+        """(mount point, free bytes) of the filesystem that holds `path`, or would: its nearest existing parent."""
+        p = Path(path).expanduser()
+        while not p.exists() and p != p.parent:
+            p = p.parent
+        mount = p.resolve()
+        while not os.path.ismount(mount) and mount != mount.parent:
+            mount = mount.parent
+        return str(mount), shutil.disk_usage(p).free
+
+    def dir_bytes(self, path: str) -> int:
+        """Bytes on disk under `path`, each file once, counted where a link points (0 when it is missing): a Hugging
+        Face repo directory holds links into a blob store, its own `blobs/` or the `hub/blobs/` that newer
+        huggingface_hub releases share between repos."""
+        total, seen = 0, set()
+        for root, _dirs, files in os.walk(path):
+            for f in files:
+                try:
+                    st = os.stat(os.path.join(root, f))   # through a link; a broken one is skipped
+                except OSError:
+                    continue
+                if (st.st_dev, st.st_ino) not in seen:
+                    seen.add((st.st_dev, st.st_ino))
+                    total += st.st_blocks * 512
+        return total
 
     def processes(self) -> list[dict]:
         """This user's processes: pid, command line, and the state directory their environment names

@@ -10,11 +10,26 @@ what `up` started).
 """
 from __future__ import annotations
 
+import sys
+
 import typer
 
 from .. import _legacy
 from .common import emit_json, version_line
 from .ui import Failure, Ui, tilde
+
+
+def _can_ask() -> bool:
+    """A person can answer a question here: stdin is a terminal."""
+    return sys.stdin.isatty()
+
+
+def _again(recipe: str, port: int | None, wait: float, with_optional: bool, json_out: bool) -> str:
+    """This `demo up` as typed (the options that change what it does), for a hint that runs it again."""
+    from .common import start_hint
+    return (start_hint() + (f" --recipe {recipe}" if recipe != "default" else "") + (f" --port {port}" if port else "")
+            + (f" --wait {wait:g}" if wait != 1800.0 else "") + (" --with-optional" if with_optional else "")
+            + (" --json" if json_out else ""))
 
 
 def _recipe(name: str | None) -> dict:
@@ -29,7 +44,7 @@ def _fail(ui: Ui, f: Failure, json_out: bool) -> None:
     ui.card(f)
     if json_out:
         emit_json({"ok": False, "error": f.to_dict()})
-    raise typer.Exit(1)
+    raise typer.Exit(f.code)
 
 
 def _optional_note(s: dict) -> str:
@@ -131,15 +146,39 @@ def register(app: typer.Typer) -> None:
         wait: float = typer.Option(1800.0, "--wait", help="Seconds to wait for the models to be ready."),
         with_optional: bool = typer.Option(False, "--with-optional", help="Also serve the recipe's optional groups "
                                                                          "(GR00T on chip 3), not waited for."),
+        yes: bool = typer.Option(False, "--yes", "-y", help="Download and serve without asking first (the sizes are "
+                                                            "still printed, and a disk too small still refuses)."),
         json_out: bool = typer.Option(False, "--json", help="Print the result as JSON on stdout."),
     ) -> None:
-        """Serve the reference stack (stacks/reference.yaml; reusing what runs) and start the app."""
+        """Serve the reference stack (stacks/reference.yaml; reusing what runs) and start the app.
+
+        Before it pulls, builds or serves anything it says what it still has to download and what the models write on
+        their first start, refuses when the disk cannot hold it, and asks (--yes skips the question; without a
+        terminal, --yes is needed). Ctrl-C stops what this run started."""
         from .. import stack
         ui = Ui()
+        again = _again(recipe, port, wait, with_optional, json_out)
+
+        def confirm(plan) -> bool:
+            if yes:
+                return True
+            if json_out or not _can_ask():
+                raise stack.no_terminal(plan, again)
+            return typer.confirm(plan.question([n.group for n in plan.needs]), default=False, err=True)
+
         try:
-            out = stack.up(_recipe(recipe), ui, port=port, wait=wait, with_optional=with_optional)
+            out = stack.up(_recipe(recipe), ui, port=port, wait=wait, with_optional=with_optional, confirm=confirm)
         except Failure as f:
             _fail(ui, f, json_out)
+        except stack.Declined as d:
+            ui.say("Nothing was downloaded or served.")
+            for c in d.plan.pull_commands():
+                ui.say(f"→ Download it yourself: {c}")
+            if d.plan.pull_commands():
+                ui.say(f"→ Then: {again}")
+            raise typer.Exit(0) from None      # declining is not a failure (tt's rule)
+        except KeyboardInterrupt:
+            raise typer.Exit(130) from None
         from .first_screen import ingest_next, tunnel_note
         if note := tunnel_note(out.get("url")):   # the first screen's lines (v3 D40, D41)
             ui.note(note)
