@@ -287,6 +287,32 @@ def test_the_gr00t_bundles_are_marked_never_ready_on_a_quietbox_2_and_the_note_n
             ) in " ".join(res.stderr.split())
 
 
+@pytest.mark.parametrize("cols", [110, 100, 80])
+def test_the_notes_under_the_table_wrap_between_words_at_the_terminal_s_width(tt, cols):
+    """e2e-new-4: the never-ready note was printed as one line wider than the terminal, so at 110 columns the terminal
+    broke it mid-word ("they stal|l while loading"). It is wrapped like a card's text: no line is wider than the
+    terminal, the later lines hang two spaces under the text, and read back it is the same sentence, every word whole.
+    The command it names is never split across lines (at 100 columns it would be), so it can be copied."""
+    res = runner.invoke(app, ["list"], env={"COLUMNS": str(cols), "TT_ROBOTICS_FRONTEND": "tt"})
+    assert res.exit_code == 0, res.stderr
+    lines = res.stderr.splitlines()
+    assert [ln for ln in lines if len(ln) > cols] == []
+    start = next(i for i, ln in enumerate(lines) if ln.startswith("! never ready: "))
+    note = [lines[start]]
+    for ln in lines[start + 1:]:
+        if not (ln.startswith("  ") and ln[2] != " "):
+            break
+        note.append(ln)
+    assert len(note) > 1
+    assert " ".join(ln.strip() for ln in note) == (
+        "! never ready: GR00T N1.5 3B, GR00T N1.6 3B and GR00T N1.7 3B are verified, but on this box (p300x2) they "
+        "stall while loading and never report ready. A policy that does: tt robotics serve changh95/xvla-base-p150")
+    assert any(ln.strip().endswith("tt robotics serve changh95/xvla-base-p150") for ln in note)
+    said = " ".join(res.stderr.split())                                          # the notes after it are whole too
+    assert "From tt model list --include-unverified --json --hw p300x2, read just now (--refresh reads it again)." in said
+    assert any("tt model list --include-unverified --json --hw p300x2" in ln for ln in lines)
+
+
 def test_on_another_board_nothing_is_marked(tt, monkeypatch):
     """The mark is for the board it was seen on: on a p150 box the GR00T rows read verified, and the JSON says no issue."""
     monkeypatch.setenv("TT_ROBOTICS_HW", "p150")

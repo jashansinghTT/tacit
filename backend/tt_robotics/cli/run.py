@@ -581,14 +581,17 @@ def register(app: typer.Typer) -> None:
             return
         print_listing(listing, show_runs_here=all_)
         for why, names in _known_issues(listing.models).items():
+            instead = f"{prog()} serve {catalog.example_policy()}"
             ui.say(f"! never ready: {_and(names)} {'is' if len(names) == 1 else 'are'} verified, but on this box "
                    f"({catalog.device_config()}) {'it' if len(names) == 1 else 'they'} {_plural(why, len(names))}. "
-                   f"A policy that does: {prog()} serve {catalog.example_policy()}", "warning")
+                   f"A policy that does: {instead}", "warning", wrap=True, keep=(instead,))
         if listing.by_id:
-            ui.note("This tt reports no pipeline_tag: robot policies are matched by the ids TT-Robotics knows (update tt).")
+            ui.note("This tt reports no pipeline_tag: robot policies are matched by the ids TT-Robotics knows (update tt).",
+                    wrap=True)
         if any(not m.verified for m in listing.models):
-            ui.note("An unverified bundle asks for confirmation before it serves (--yes skips it).")
-        ui.note(f"From {catalog_info['command']}, read {read} (--refresh reads it again).")
+            ui.note("An unverified bundle asks for confirmation before it serves (--yes skips it).", wrap=True)
+        ui.note(f"From {catalog_info['command']}, read {read} (--refresh reads it again).", wrap=True,
+                keep=(catalog_info["command"],))
         ui.say(f"→ Serve one: {prog()} serve MODEL")
 
     @app.command("serve", rich_help_panel=PANEL,
@@ -666,8 +669,9 @@ def register(app: typer.Typer) -> None:
             ui.row("✓", f"preflight  {pf['summary']}", "success")
             if pf.get("known_issue"):   # not refused (it may be fixed since), but never handed out blind (tacit#6)
                 from ..robotics import catalog
+                instead = f"{prog()} serve {catalog.example_policy()}"
                 ui.say(f"! {model} {pf['known_issue']} on this box ({catalog.device_config()}) so far. "
-                       f"A policy that does: {prog()} serve {catalog.example_policy()}", "warning")
+                       f"A policy that does: {instead}", "warning", wrap=True, keep=(instead,))
         # tt serve gets what was typed (676.5); the preflight adds --device-id only when tt-model's own pick is held
         # by something it cannot see (a process outside docker)
         argv = serving.serve_argv(model, device_id=device_id if device_id is not None else (pf["adds"][1] if pf["adds"] else None),

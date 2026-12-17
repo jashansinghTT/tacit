@@ -57,7 +57,8 @@ changh95/gaze-lle-p150                 Gaze-LLE                           percep
 changh95/rf-detr-p150                  RF-DETR                            perception  p150         yes     ✓ verified
 changh95/vggt-1b-p150                  VGGT-1B                            perception  p150         yes     ✓ verified
 jashansinghTT/cohost-speech-blackhole  Whisper large-v3 (Speech co-host)  perception  p150         yes     unverified
-! never ready: GR00T N1.5 3B, GR00T N1.6 3B and GR00T N1.7 3B are verified, but on this box (p300x2) they stall while loading and never report ready. A policy that does: tt robotics serve changh95/xvla-base-p150
+! never ready: GR00T N1.5 3B, GR00T N1.6 3B and GR00T N1.7 3B are verified, but on this box (p300x2) they stall while
+  loading and never report ready. A policy that does: tt robotics serve changh95/xvla-base-p150
    An unverified bundle asks for confirmation before it serves (--yes skips it).
    From tt model list --include-unverified --json --hw p300x2, read just now (--refresh reads it again).
 → Serve one: tt robotics serve MODEL
@@ -196,7 +197,8 @@ Actions (30 per chunk)
   actions   20  raw model space (ee6d: two slots of xyz 3, rotation 6, gripper 1), not robot units
 
 Notes
-  · Base (non-fine-tuned) checkpoint: no dataset stats ship, so actions are raw model-space ee6d values (xyz, 6-D rotation, gripper, padding) and are not directly usable on a robot.
+  · Base (non-fine-tuned) checkpoint: no dataset stats ship, so actions are raw model-space ee6d values (xyz, 6-D
+    rotation, gripper, padding) and are not directly usable on a robot.
   · num_denoising_steps=1 costs <0.05% open-loop PCC vs 10 steps; closed-loop use usually wants 4-10.
   · X-VLA through TT-Robotics' adapter (reduced contract): its server does not publish structured inputs or a demo.
   · timing_ms.device is X-VLA's timing_ms.inference: the policy call, including the vision encoder on the host CPU.

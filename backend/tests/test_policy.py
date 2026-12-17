@@ -327,6 +327,46 @@ def test_xvla_live_goes_out_in_its_own_shape(live):
     assert json.loads(res.stdout)["contract"] == "reduced"
 
 
+def _bullets(lines: list[str], hang: int = 4) -> list[str]:
+    """The `  · ` notes in printed lines, each read back as one line: a note's later lines hang `hang` spaces in."""
+    notes: list[str] = []
+    for ln in lines:
+        if ln.startswith("  · "):
+            notes.append(ln[4:])
+        elif notes and ln.startswith(" " * hang) and ln[hang] != " " and not ln.lstrip().startswith(("·", "payload")):
+            notes[-1] += " " + ln.strip()
+    return notes
+
+
+@pytest.mark.parametrize("cols", [110, 80])
+def test_the_notes_of_spec_check_and_bench_wrap_between_words_at_the_terminal_s_width(live, cols):
+    """e2e-new-4: X-VLA's notes were printed one line each, wider than the terminal, which broke them mid-word at 110
+    columns ("no expected out|put"), and bench's control line too ("(pipelined|)"). They wrap like a card's text: no
+    line wider than the terminal, a note's later lines hang under its text, and read back each note is whole. At 80
+    columns spec's description and the action group's units are wrapped the same way."""
+    _, url = live("xvla-base-p150")
+    env = {"COLUMNS": str(cols)}
+    for verb in (["spec", url], ["check", url], ["bench", url, "-n", "3", "--warmup", "0", "--control-hz", "20"]):
+        human = runner.invoke(app, verb, env=env)
+        notes = json.loads(runner.invoke(app, [*verb, "--json"], env=env).stdout)["notes"]
+        assert human.exit_code == 0, human.output
+        lines = human.stdout.splitlines()
+        assert len(notes) >= 3 and _bullets(lines) == notes, verb[0]
+        first = [i for i, ln in enumerate(lines) if ln.startswith("  · ")]
+        assert [ln for ln in lines[first[0]:] if len(ln) > cols and not ln.lstrip().startswith(("payload", "→"))] == []
+        hung = [ln for ln in lines[first[0]:] if ln.startswith("    ") and ln[4] != " "]
+        assert any(len(n) + 4 > cols for n in notes) and hung, verb[0]                       # long ones, wrapped
+        if verb[0] == "spec":   # the model's description and an action group's units are prose too
+            assert [ln for ln in lines if len(ln) > cols and not ln.startswith("→")] == []
+            assert ("actions 20 raw model space (ee6d: two slots of xyz 3, rotation 6, gripper 1), not robot units"
+                    in " ".join(human.stdout.split()))
+    i = next(i for i, ln in enumerate(lines) if ln.startswith("  control  "))
+    j = next(j for j in range(i + 1, len(lines)) if not lines[j].startswith(" " * 14) or "at 20 Hz:" in lines[j])
+    assert [ln for ln in lines if len(ln) > cols] == []
+    assert re.fullmatch(r"control [\d.]+ fresh chunks/s of 30 actions; executing 30 per chunk keeps up with [\d.]+ actions/s "
+                        r"\(pipelined\)", " ".join(" ".join(lines[i:j]).split()))
+
+
 def test_spec_cli_prints_the_inputs(live):
     _, url = live("GR00T-N1.7-3B-p150")
     res = runner.invoke(app, ["spec", url])

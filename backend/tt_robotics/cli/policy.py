@@ -19,7 +19,7 @@ import click
 import typer
 
 from .common import emit_json
-from .ui import Failure, Ui, tilde
+from .ui import Failure, Ui, fill, tilde
 
 PANEL = "Integrate"
 MODEL_HELP = "A policy: its URL (http://127.0.0.1:21030) or a name from `tt robotics status`. Default: the one that runs."
@@ -103,7 +103,7 @@ def _print_spec(s) -> None:
         head.append(f"  (contract: {s.contract})", style="yellow")
     con.print(head)
     if s.name and s.name != s.model:
-        con.print(Text(f"  {s.model}", style="dim"))
+        con.print(Text(fill(s.model, con.width, "  "), style="dim"))
     if s.embodiment:
         con.print(Text(f"  embodiment {s.embodiment}", style="dim"))
 
@@ -125,11 +125,11 @@ def _print_spec(s) -> None:
     def groups(gs, extra=None) -> None:
         gw = max((len(g.name) for g in gs), default=0)
         for g in gs:
-            line = Text(f"  {g.name:<{gw}}  {g.width:>3}")
-            if extra and extra(g):
-                line.append(f"  {extra(g)}", style="dim")
-            if g.units:
-                line.append(f"  {g.units}", style="dim")
+            head = f"  {g.name:<{gw}}  {g.width:>3}"
+            line = Text(head)
+            tail = "  ".join(x for x in (extra(g) if extra else "", g.units) if x)
+            if tail:     # its later lines hang under the first word of the units
+                line.append(fill(tail, con.width, " " * (len(head) + 2))[len(head):], style="dim")
             con.print(line)
 
     section(f"State ({sum(g.width for g in s.state)} values)")
@@ -145,7 +145,7 @@ def _print_spec(s) -> None:
     if s.notes:
         section("Notes")
         for n in s.notes:
-            con.print(Text(f"  · {n}", style="dim"))
+            con.print(Text(fill(n, con.width, "  · "), style="dim"))
     con.print(Text(f"\n→ {command_for('check', s.url)}", style="cyan"))
 
 
@@ -188,7 +188,7 @@ def _print_check(r) -> None:
             line.append(tail, style="dim")
         con.print(line)
     for n in r.notes:
-        con.print(Text(f"  · {n}", style="dim"))
+        con.print(Text(fill(n, con.width, "  · "), style="dim"))
     if r.curl:
         con.print(Text(f"  payload   {tilde(r.payload)}", style="dim"))
 
@@ -247,25 +247,26 @@ def _print_bench(b) -> None:
         block(b.loaded, "under load: ")
         ld = b.loaded["load"]
         per = ", ".join(f"{k} {v}" for k, v in ld["perception"]["requests"].items()) or "none answered"
-        con.print(Text(f"  {'load':<12}{ld['cpu_processes']} busy processes on {ld['cores']} cores (1-min load "
-                       f"average {ld['loadavg_1m_before']} before, {ld['loadavg_1m']} at the end); perception "
-                       f"requests: {per}", style="dim"))
+        con.print(Text(fill(f"{ld['cpu_processes']} busy processes on {ld['cores']} cores (1-min load average "
+                            f"{ld['loadavg_1m_before']} before, {ld['loadavg_1m']} at the end); perception requests: "
+                            f"{per}", con.width, f"  {'load':<12}"), style="dim"))
         for name, why in ld["perception"]["not_answering"].items():
-            con.print(Text(f"  {'':<12}{name} left out, not answering before the run: {why}", style="dim"))
+            con.print(Text(fill(f"{name} left out, not answering before the run: {why}", con.width, " " * 14), style="dim"))
         if ld["perception"]["stopped_because"]:
-            con.print(Text(f"  {'':<12}stopped early: {ld['perception']['stopped_because']}", style="yellow"))
+            con.print(Text(fill(f"stopped early: {ld['perception']['stopped_because']}", con.width, " " * 14),
+                           style="yellow"))
     for label, c in [("control", b.control)] + ([("under load", b.loaded["control"])] if b.loaded else []):
         if not c:
             continue
-        con.print(Text(f"  {label:<12}{_rate(c['requery_hz'])} fresh chunks/s of {c['horizon']} actions; executing "
-                       f"{c['execute']} per chunk keeps up with {_rate(c['supported_control_hz'])} actions/s "
-                       "(pipelined)"))
+        con.print(Text(fill(f"{_rate(c['requery_hz'])} fresh chunks/s of {c['horizon']} actions; executing "
+                            f"{c['execute']} per chunk keeps up with {_rate(c['supported_control_hz'])} actions/s "
+                            "(pipelined)", con.width, f"  {label:<12}")))
         if c.get("at_hz"):
             a = c["at_hz"]
-            con.print(Text(f"  {'':<12}at {a['control_hz']:g} Hz: {a['stale_actions']} stale action(s) per chunk "
-                           f"pipelined; {a['blocking_hz']:g} Hz average if blocking"))
+            con.print(Text(fill(f"at {a['control_hz']:g} Hz: {a['stale_actions']} stale action(s) per chunk pipelined; "
+                                f"{a['blocking_hz']:g} Hz average if blocking", con.width, " " * 14)))
     for n in b.notes:
-        con.print(Text(f"  · {n}", style="dim"))
+        con.print(Text(fill(n, con.width, "  · "), style="dim"))
 
 
 def register(app: typer.Typer) -> None:

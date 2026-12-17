@@ -265,6 +265,27 @@ def test_a_bundle_that_never_becomes_ready_here_is_said_before_tt_runs(tt, monke
     assert serving.preflight(gr00t)["known_issue"] is None
 
 
+@pytest.mark.parametrize("cols", [110, 100, 80])
+def test_the_never_ready_line_before_tt_runs_wraps_between_words(tt, monkeypatch, cols):
+    """e2e-new-4: GR00T's warning was one line wider than the terminal, broken mid-word at 110 columns ("A poli|cy").
+    It wraps like a card's text: no line wider than the terminal, the later lines two spaces in, every word whole, and
+    the command it names on one line. (The preflight row above it is a row: rows are never wrapped.)"""
+    monkeypatch.setenv("TT_ROBOTICS_HW", "p300x2")
+    _box(monkeypatch)
+    gr00t = "changh95/GR00T-N1.6-3B-p150"
+    res = runner.invoke(app, ["serve", gr00t, "--dry-run"], env={"COLUMNS": str(cols)})
+    assert res.exit_code == 0, res.stderr
+    lines = res.stderr.splitlines()
+    start = next(i for i, ln in enumerate(lines) if ln.startswith(f"! {gr00t} "))
+    end = next(i for i, ln in enumerate(lines) if ln.lstrip().startswith("Running: tt serve"))
+    assert end - start > 1 and all(ln.startswith("  ") and ln[2] != " " for ln in lines[start + 1:end])
+    assert [ln for ln in lines[start:end] if len(ln) > cols] == []
+    assert any(ln.strip().endswith(f"tt-robotics serve {XVLA}") for ln in lines[start:end])
+    assert " ".join(ln.strip() for ln in lines[start:end]) == (
+        f"! {gr00t} stalls while loading and never reports ready on this box (p300x2) so far. "
+        f"A policy that does: tt-robotics serve {XVLA}")
+
+
 def test_the_serve_and_finetune_help_name_a_policy_that_becomes_ready_on_a_quietbox_2():
     """tacit#6: the help's examples were GR00T N1.6 (serve's MODEL and finetune's)."""
     for verb in ("serve", "finetune"):
