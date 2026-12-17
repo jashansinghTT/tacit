@@ -55,6 +55,11 @@ export interface RunningModel {
   /** tt's bundle id for its container, the same for every member of a co-host ("" when unknown; absent before core
    * slice 4): how the catalog knows a bundle runs */
   bundle?: string
+  /** tt-model's instance name (`serve --name`); null for the unnamed instance */
+  instance?: string | null
+  /** The other models its Stop takes down too, by name: the bundle's other instances, which tt-model stops together
+   * with the unnamed one */
+  also_stops?: string[]
   commands: { logs?: string; stop?: string } & Record<string, string | undefined>
 }
 
@@ -537,6 +542,16 @@ export function chipsLabel(chips: number[]): string {
 export function stopsWith(model: RunningModel, all: RunningModel[]): RunningModel[] {
   if (!model.group) return []
   return all.filter((m) => m.group === model.group && m.name !== model.name && m.container === model.container)
+}
+
+/** The other containers a stop takes down with this one (its `also_stops`: other instances of its bundle), one row each. */
+export function alsoStops(model: RunningModel, all: RunningModel[]): RunningModel[] {
+  const names = new Set(model.also_stops ?? [])
+  const out: RunningModel[] = []
+  for (const m of all) {
+    if (names.has(m.group ?? m.name) && !out.some((o) => o.container === m.container)) out.push(m)
+  }
+  return out
 }
 
 /** Text with `code` spans (core's stack descriptions mark commands with backticks): [text, code, text, …]. */

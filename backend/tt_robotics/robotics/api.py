@@ -149,8 +149,9 @@ class StopBody(BaseModel):
     yes: bool = False        # stop a model this TT-Robotics home did not start (the page asked, saying whose it is)
 
 
-def _container_of(name: str):
-    """(tt's name for the container, its rows) or an error response: 404 unknown, 400 a co-host member alone."""
+def _container_of(name: str, member_ok: bool = False):
+    """(tt's name for the container, its rows, every row) or an error response: 404 unknown, 400 a name several containers
+    answer to, or (unless `member_ok`) a co-host member alone."""
     from .. import commands
     from . import running
     try:
@@ -159,13 +160,19 @@ def _container_of(name: str):
     except running.NotRunning:
         return None, _err(404, "not_found", f"Nothing called {name} is running.",
                           {"next_step": commands.render_robotics("status")["command"]})
+    from ..cli.run import ambiguous
+    several = ambiguous(name, found, "stop")
+    if several is not None:   # a bundle id that runs more than once: the page names each by its status name
+        each = several.detail.replace("\n", "; ")
+        return None, _err(400, "ambiguous", f"{several.cause}: {each}.",
+                          {"next_step": commands.render_robotics("status")["command"]})
     first = found[0]
     every = [r for r in rows if r.container == first.container]
-    if first.group and name != first.group and len(every) > 1:
+    if first.group and name != first.group and len(every) > 1 and not member_ok:
         return None, _err(400, "cohost_member", f"{name} runs in the co-host {first.group} with "
                           f"{', '.join(r.name for r in every if r.name != first.name)}; they stop together.",
                           {"group": first.group, "next_step": commands.render_robotics("stop", first.group)["command"]})
-    return (first.target, every if not first.group or name == first.group else found), None
+    return (first.target, every if not first.group or name == first.group else found, rows), None
 
 
 @router.post("/stop")
@@ -188,13 +195,16 @@ def stop(body: StopBody):
     found, error = _container_of(body.name)
     if error is not None:
         return error
-    from ..cli.run import not_ours
-    refused = None if body.yes else not_ours(body.name, found[1])
-    if refused is not None:   # someone else's, or served outside TT-Robotics: the page asks first (Nate's finding 19)
-        first = found[1][0]
-        return _err(409, "confirm_required", f"{refused.cause}: {refused.detail} Stop it anyway?",
+    from ..cli.run import not_ours, stop_question
+    from . import running
+    plan = running.stop_plan(found[1][0], found[2])
+    refused = None if body.yes else not_ours(body.name, plan)
+    if refused is not None:   # someone else's, served outside TT-Robotics, or it takes other instances along: the page
+        first = found[1][0]   # asks first (Nate's finding 19)
+        detail = refused.detail.replace("\n", " ")
+        return _err(409, "confirm_required", f"{refused.cause}: {detail} {stop_question(plan)}",
                     {"name": first.group or first.name, "owner": first.owner, "started_by": first.started_by,
-                     "next_step": commands.render_robotics("stop", body.name, yes=True)["command"]})
+                     "also": plan.also, "next_step": commands.render_robotics("stop", body.name, yes=True)["command"]})
     job = jobs.run_command(commands.render_robotics("stop", body.name, yes=body.yes, json=True)["argv"], "stop")
     return {"job": job.to_dict(), "command": job.cli}
 
@@ -203,8 +213,8 @@ def stop(body: StopBody):
 def logs(name: str, tail: int = 200):
     """The last `tail` lines of a running model's container log (`tt model logs NAME --tail N`), and the command."""
     from ..cli.run import model_log
-    _, error = _container_of(name)
-    if error is not None and error.status_code != 400:
+    _, error = _container_of(name, member_ok=True)
+    if error is not None:
         return error
     from . import running
     row = running.resolve(name)[0]   # a co-host member's log is its co-host's

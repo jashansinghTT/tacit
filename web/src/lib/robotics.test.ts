@@ -3,7 +3,7 @@
 
 import { describe, expect, it } from 'vitest'
 import { ApiError } from './api/client'
-import { ageLabel, chipsLabel, notInThisBuild, runningById, stopsWith, toLogLines, type RunningModel } from './robotics'
+import { ageLabel, alsoStops, chipsLabel, notInThisBuild, runningById, stopsWith, toLogLines, type RunningModel } from './robotics'
 
 const model = (name: string, extra: Partial<RunningModel> = {}): RunningModel => ({
   name,
@@ -34,6 +34,19 @@ describe('robotics display helpers', () => {
     const all = [model('hamer', vision), model('gaze', vision), model('llm'), model('whisper', { group: 'speech', container: 'speech' })]
     expect(stopsWith(all[0], all).map((m) => m.name)).toEqual(['gaze'])
     expect(stopsWith(all[2], all)).toEqual([])
+  })
+
+  it("a stop of a bundle's unnamed instance also takes the other instances it names, one row per container", () => {
+    const xvla = { model: 'changh95/xvla-base-p150', bundle: 'changh95/xvla-base-p150' }
+    const all = [
+      model('xvla-base-p150', { ...xvla, also_stops: ['rf-e2e-other', 'pair'] }),
+      model('rf-e2e-other', { ...xvla, instance: 'rf-e2e-other', chips: [1] }),
+      model('a', { group: 'pair', container: 'c-pair' }),
+      model('b', { group: 'pair', container: 'c-pair' }),
+      model('llm'),
+    ]
+    expect(alsoStops(all[0], all).map((m) => m.group ?? m.name)).toEqual(['rf-e2e-other', 'pair'])
+    expect(alsoStops(all[1], all)).toEqual([])
   })
 
   it('says how old the catalog rows are', () => {
