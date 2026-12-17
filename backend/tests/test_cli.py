@@ -242,3 +242,26 @@ def test_help_paragraphs_are_not_broken_where_the_docstring_was_wrapped():
     res = runner.invoke(app, ["serve", "--help"], env={"COLUMNS": "80"})
     assert "and draws the ready card; then come the next steps" in " ".join(res.stdout.split())
     assert "then\n come" not in res.stdout
+
+
+def test_a_long_note_wraps_between_words_with_its_later_lines_hung_under_the_text():
+    """e2e-new-4: notes printed as one line wider than the terminal were broken by it mid-word. `fill` breaks them
+    between words like a card's text: within the width, later lines hung under the text, a bundle id never split at
+    its hyphens, a word longer than a line (a path) kept whole rather than cut, and a command it is asked to keep
+    moved to the next line whole."""
+    from tt_robotics.cli.ui import fill
+    note = ("changh95/GR00T-N1.6-3B-p150 stalls while loading and never reports ready on this box (p300x2) so far. "
+            "A policy that does: tt robotics serve changh95/xvla-base-p150")
+    for width in (110, 80, 40):
+        lines = fill(note, width, "  · ").splitlines()
+        assert lines[0].startswith("  · ") and all(ln.startswith("    ") and ln[4] != " " for ln in lines[1:])
+        assert all(len(ln) <= width for ln in lines) and " ".join(ln.strip() for ln in lines) == f"· {note}"
+    assert fill(note, 40, "! ", rest="  ").splitlines()[1].startswith("  ") and "changh95/GR00T-N1.6-3B-p150" in fill(note, 20)
+    long_path = "/home/someone/.tt-robotics/data/policy/predict-127.0.0.1-20000.json"
+    assert fill(f"payload {long_path} kept", 30).splitlines() == ["payload", long_path, "kept"]
+    assert fill("short", 80, "   ") == "   short"
+    cmd = "tt robotics serve changh95/xvla-base-p150"
+    for width in (100, 80, 50, 30):
+        lines = fill(note, width, "! ", rest="  ", keep=(cmd,)).splitlines()
+        assert any(ln.strip() == cmd or ln.endswith(f" {cmd}") for ln in lines), width
+        assert " ".join(ln.strip() for ln in lines) == f"! {note}" and "\0" not in "".join(lines)

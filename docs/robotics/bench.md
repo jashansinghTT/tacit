@@ -96,7 +96,8 @@ $ tt robotics bench http://127.0.0.1:21030 -n 100 --control-hz 10 --load
   client          768.6   1342.0   1806.0
   server          765.8   1332.3   1801.5
   device          705.8   1246.8   1745.1
-  load        8 busy processes on 16 cores (1-min load average 7.63 before, 19.67 at the end); perception requests: rfdetr 120, gaze 118, vggt 60
+  load        8 busy processes on 16 cores (1-min load average 7.63 before, 19.67 at the end); perception requests:
+              rfdetr 120, gaze 118, vggt 60
   control     3.52 fresh chunks/s of 30 actions; executing 30 per chunk keeps up with 106 actions/s (pipelined)
               at 10 Hz: 3 stale action(s) per chunk pipelined; 9.13 Hz average if blocking
   under load  0.75 fresh chunks/s of 30 actions; executing 30 per chunk keeps up with 22.4 actions/s (pipelined)
