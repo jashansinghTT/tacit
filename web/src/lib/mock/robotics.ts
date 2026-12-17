@@ -8,9 +8,10 @@
 //
 // Switches, in localStorage before the page loads:
 //   tt-robotics.mock.robotics = 'empty'  nothing robotics runs (and the reference app is down: `demo up` never ran,
-//                                          so the Box page's groups are not started, tacit#9)
+//                                          so the Box page says the reference app's models are not started, tacit#9)
 //   tt-robotics.mock.robotics = 'xvla'   only X-VLA, served with `tt robotics serve` on chip 0; `demo up` never ran
-//                                          (tacit#9: the vision group's chip runs it, nothing of the reference app is down)
+//                                          (tacit#9: the vision group's chip runs it, none of the reference app's models
+//                                          is down; the app itself runs)
 //   tt-robotics.mock.robotics = 'ready'  GR00T N1.7 answers instead of hanging at start
 //   tt-robotics.mock.robotics = 'reference' only the reference stack runs (chips 0-2), as `demo up` leaves a box:
 //                                          a newcomer's box for the first screen (chip 3 free)

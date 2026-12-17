@@ -35,7 +35,7 @@ export function groupRequested(chip: Pick<BoxChip, 'requested'>, serve?: Pipelin
 
 /** The board's word when the app has it (ready, booting, blocked, absent), else what the models say. */
 export function groupState(chip: BoxChip, serve?: PipelineStep): GroupState {
-  // a group nobody asked for (the reference app was never started) is not started, not down or blocked (tacit#9)
+  // a group nobody asked for (the reference app's models were never started) is not started, not down or blocked (tacit#9)
   const requested = groupRequested(chip, serve)
   switch (serve?.state) {
     case 'ready':
@@ -72,7 +72,7 @@ export function groupStateText(chip: BoxChip, serve?: PipelineStep) {
 }
 
 /** ok; degraded: only optional groups are not serving (DECISIONS 22); partial: a required one is not; idle: what was
- *  asked for serves and the rest was never started (the reference app is not up, tacit#9). */
+ *  asked for serves and the rest was never started (the reference app's models are not up, tacit#9). */
 export type BoxHealth = 'ok' | 'degraded' | 'partial' | 'idle' | 'offline' | 'loading'
 
 export interface BoxSummary {
@@ -85,7 +85,8 @@ export interface BoxSummary {
   hardware: string
   hardwareTone: 'success' | 'warning' | 'danger'
   avgTempC: number | null
-  /** The groups that are not serving, in words: "GR00T booting (optional)", "Reference app not started". */
+  /** The groups that are not serving, in words: "GR00T booting (optional)", "Reference app's models not started" (the
+   *  models, not the app: the web app that shows this note runs, tacit#9). */
   note: string | null
   /** A required group is not serving. */
   requiredDown: boolean
@@ -152,7 +153,7 @@ export function summarizeBox(box: BoxStatus | undefined, failed: boolean, serves
   const health: BoxHealth =
     notServing.length === 0 && healthy === total ? (notStarted.length ? 'idle' : 'ok') : requiredDown || notServing.length === 0 ? 'partial' : 'degraded'
   const notes = notServing.map((c) => `${groupName(c)} ${groupStateText(c, serveFor(c, serves))}`)
-  if (notStarted.length) notes.push(asked.length ? `${notStarted.map(groupName).join(', ')} not started` : 'Reference app not started')
+  if (notStarted.length) notes.push(asked.length ? `${notStarted.map(groupName).join(', ')} not started` : "Reference app's models not started")
   return {
     health,
     requiredDown: requiredDown || (notServing.length === 0 && healthy < total),

@@ -191,7 +191,7 @@ function mockBox() {
     m.calls += Math.floor((performance.now() / 1000) * (m.p50_ms! < 20 ? 10 : 0.2))
   }
   if (!referenceStarted()) {
-    // `demo up` never ran: no group of the reference app serves, and nobody asked for one (tacit#9)
+    // `demo up` never ran: none of the reference app's models serves, and nobody asked for them (tacit#9)
     for (const c of box.chips) {
       Object.assign(c, { status: 'down', requested: false, served_by: c.served_by && { ...c.served_by, container: null, started_by_tt_robotics: false }, memory: undefined })
       for (const m of c.models) Object.assign(m, { healthy: false, p50_ms: null, busy: false, calls: 0, dram_gib: undefined })

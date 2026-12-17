@@ -32,7 +32,7 @@ function serve(id: number, state: string, extra: Partial<PipelineStep> = {}): Pi
   }
 }
 
-describe('a reference app nobody started (tacit#9)', () => {
+describe("the reference app's models, nobody started (tacit#9)", () => {
   // only X-VLA serves, on chip 0 (`tt robotics serve`); `demo up` never ran
   const chips = [0, 1, 2, 3].map((i) => chip(i, false, { requested: false }))
   const serves = [serve(0, 'blocked', { requested: false, held_by: 'changh95/xvla-base-p150' }), ...[1, 2, 3].map((i) => serve(i, 'absent', { requested: false }))]
@@ -43,7 +43,7 @@ describe('a reference app nobody started (tacit#9)', () => {
 
   it('is idle, not partial: no model is down, nothing is counted, no alarm', () => {
     const s = summarizeBox(box(chips), false, serves)
-    expect(s).toMatchObject({ health: 'idle', requiredDown: false, healthy: 0, total: 0, label: 'Not started', note: 'Reference app not started', hardwareTone: 'success' })
+    expect(s).toMatchObject({ health: 'idle', requiredDown: false, healthy: 0, total: 0, label: 'Not started', note: "Reference app's models not started", hardwareTone: 'success' })
   })
 
   it('says the same before the pipeline answers, from the box alone', () => {
@@ -58,7 +58,7 @@ describe('a reference app nobody started (tacit#9)', () => {
   })
 })
 
-describe('a reference app someone asked for', () => {
+describe("the reference app's models, asked for", () => {
   it('is down when demo up ran and a required group does not serve', () => {
     const chips = [chip(0, false, { requested: true }), chip(1, true, { requested: true }), chip(2, true, { requested: true }), chip(3, true, { requested: true })]
     const serves = [serve(0, 'blocked', { requested: true, held_by: 'changh95/xvla-base-p150' }), serve(1, 'ready'), serve(2, 'ready'), serve(3, 'ready')]

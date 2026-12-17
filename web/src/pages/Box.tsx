@@ -301,8 +301,9 @@ export default function BoxPage() {
   const starting = chips.filter((c) => stateOf(c) === 'starting' && !optional(c))
   const optionalOff = chips.filter((c) => stateOf(c) !== 'serving' && stateOf(c) !== 'not_started' && optional(c))
   const blocked = chips.filter((c) => stateOf(c) === 'blocked')
-  // the reference app was never started (no `demo up`): its groups are not down, nobody asked for them (tacit#9)
+  // the reference app's models were never started (no `demo up`): their groups are not down, nobody asked for them (tacit#9)
   const notStarted = chips.filter((c) => stateOf(c) === 'not_started')
+  const oneNotStarted = notStarted.length === 1 && chips.length > 1
   const held = notStarted.filter((c) => serveFor(c, serves)?.held_by)
   const heldNeeded = held.filter((c) => !optional(c))   // `demo up` waits for these chips; an optional group is skipped
   const summary = summarizeBox(data, box.isError, serves)
@@ -315,7 +316,7 @@ export default function BoxPage() {
       <div className="flex items-center justify-end gap-vesper-5 p-vesper-6">
         {data && (
           <Typography as="span" variant="label-sm-mono" className="text-vesper-text-tertiary">
-            {data.host} · {summary.total || !notStarted.length ? `${summary.healthy}/${summary.total} models answering` : 'reference app not started'}
+            {data.host} · {summary.total || !notStarted.length ? `${summary.healthy}/${summary.total} models answering` : "reference app's models not started"}
           </Typography>
         )}
         <Button
@@ -353,13 +354,18 @@ export default function BoxPage() {
         )}
         {notStarted.length > 0 && (
           <Admonition variant="info" subtle className="mx-auto w-full max-w-3xl" data-testid="box-not-started">
-            {notStarted.length === chips.length
-              ? 'The reference app is not started, so its models are not serving: nothing is down.'
-              : `${notStarted.map((c) => `${groupName(c)} on chip ${c.id}`).join(', ')} ${notStarted.length === 1 ? 'is' : 'are'} not started: nothing is down.`}{' '}
+            {/* name what is not started, the models: the app itself may well run ("Reference app: running at …" on Models) */}
+            {notStarted.length === chips.length ? (
+              <>
+                The reference app&apos;s models are not started (<code className="font-vesper-mono">tt robotics demo up</code> has not run here): nothing is down.
+              </>
+            ) : (
+              `${notStarted.map((c) => `${groupName(c)} on chip ${c.id}`).join(', ')} ${oneNotStarted ? 'is' : 'are'} not started: nothing is down.`
+            )}{' '}
             {held.length > 0 && `${held.map((c) => `Chip ${c.id} runs ${serveFor(c, serves)?.held_by}`).join('; ')}. `}
-            <code className="font-vesper-mono">tt robotics demo up</code> starts the reference app
+            <code className="font-vesper-mono">tt robotics demo up</code> serves {oneNotStarted ? 'it' : 'them'}
             {heldNeeded.length > 0 && ` once chip${heldNeeded.length === 1 ? '' : 's'} ${heldNeeded.map((c) => c.id).join(', ')} ${heldNeeded.length === 1 ? 'is' : 'are'} free`}; the
-            Robotics pages (Models, Train, Datasets) do not need it.
+            Robotics pages (Models, Train, Datasets) do not need {oneNotStarted ? 'it' : 'them'}.
           </Admonition>
         )}
         {optionalOff.length > 0 && (

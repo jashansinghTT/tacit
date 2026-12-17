@@ -310,7 +310,7 @@ Commands come from one renderer, `tt_robotics.commands` (CONTRACT 2c): `render(v
   `running` ("Booting · k of n answering"), `blocked` → `failed` (the summary names the holder), `absent`
   → `idle`. `requested` says whether anyone asked for the group: every group once `demo up` ran in this home
   (until `demo down`), else the ones `serve --stack` started. A group nobody asked for that does not serve is
-  `idle` and "Not started", never `failed`: the reference app was not started, nothing is down (tacit#9).
+  `idle` and "Not started", never `failed`: the reference app's models were not started, nothing is down (tacit#9).
   `held_by` names what another container serves on the group's chips. The setup step is `done` when the
   MediaPipe models and every required sample are present.
 - `GET /api/skills/{id}/pipeline` → that skill's steps in order: `skill`, `task`, `dataset`, `train`,
