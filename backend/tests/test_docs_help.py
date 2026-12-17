@@ -202,3 +202,20 @@ def test_the_guide_lists_every_verb_in_its_panel():
     wrong = [f"{name} ({cmd.rich_help_panel})" for name, cmd in _children(ROOT_CMD).items()
              if not cmd.hidden and f"`{name}`" not in rows.get(cmd.rich_help_panel, "")]
     assert not wrong, f"GUIDE.md's stage table misses or misplaces: {wrong}"
+
+
+def test_the_help_links_the_guide_at_this_release_not_a_checkout_path():
+    """Nate's QB2 test, finding 20: messages cited docs/POLICY-SERVER.md, a path only a checkout has, and no help text
+    linked the guide. The help ends with the guide's address at this release's tag."""
+    from typer.testing import CliRunner
+
+    from tt_robotics import __version__
+    from tt_robotics.cli.common import doc_url
+
+    out = CliRunner().invoke(app, ["--help"], env={"COLUMNS": "200"}).stdout
+    assert f"https://github.com/jashansinghTT/tacit/blob/v{__version__}/docs/robotics/GUIDE.md" in out
+    assert doc_url("docs/POLICY-SERVER.md").endswith(f"/v{__version__}/docs/POLICY-SERVER.md")
+    for path in (ROOT / "backend" / "tt_robotics").rglob("*.py"):     # no card or hint names a checkout path
+        for line in path.read_text().splitlines():
+            if "actions=" in line or "next_step" in line:
+                assert "docs/POLICY-SERVER.md" not in line.replace("doc_url('docs/POLICY-SERVER.md')", ""), (path, line)
